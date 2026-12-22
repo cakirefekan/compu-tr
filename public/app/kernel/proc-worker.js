@@ -27,7 +27,8 @@ let kernel = null;                   // the MessageChannel port to the kernel
 const toKernel = (m, transfer = []) => kernel.postMessage(m, transfer);
 function sys(op, a = {}, bytes = null, snap = null) {
   Atomics.store(ctrl, 0, 0);
-  toKernel({ t: "sys", op, a, bytes, snap }, [...(bytes ? [bytes.buffer] : []), ...(snap ? [snap.memory.buffer] : [])]);
+  // mem: how much memory the program has now (the kernel's limits, docs/kernel.md)
+  toKernel({ t: "sys", op, a, bytes, snap, mem: memory ? memory.buffer.byteLength : 0 }, [...(bytes ? [bytes.buffer] : []), ...(snap ? [snap.memory.buffer] : [])]);
   Atomics.wait(ctrl, 0, 0);
   const ret = ctrl[1], n = ctrl[2], mask = ctrl[3];
   const out = n ? chanData.slice(0, n) : null;
@@ -327,7 +328,7 @@ const ctrlPid = () => (myPid ||= sys("getpid").ret);
 // ---------- computr: the process calls (return >= 0, or -errno) ----------
 // Strings and arrays are C pointers: char *, char *const argv[] (NULL-terminated).
 // WASI errno -> Linux errno (xcc's errno.h)
-const LINUX = { 1: 7, 2: 13, 6: 11, 8: 9, 10: 10, 20: 17, 27: 4, 28: 22, 29: 5, 31: 21, 33: 24, 44: 2, 45: 8, 52: 38, 54: 20, 55: 39, 58: 95,
+const LINUX = { 1: 7, 2: 13, 6: 11, 48: 12, 8: 9, 10: 10, 20: 17, 27: 4, 28: 22, 29: 5, 31: 21, 33: 24, 44: 2, 45: 8, 52: 38, 54: 20, 55: 39, 58: 95,
   59: 25, 63: 1, 64: 32, 68: 34, 70: 29, 71: 3, 75: 18 };
 const linux = (ret) => (ret < 0 ? -(LINUX[-ret] || -ret) : ret);
 // import names start with c_ (scripts/xcc-posix.py)

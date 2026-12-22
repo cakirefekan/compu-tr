@@ -5,7 +5,7 @@
 // offset, as on Unix: {kind: "file" | "dir" | "pipe" | "tty", path?, pos, append, refs, ...}.
 
 export const E = { SUCCESS: 0, TOOBIG: 1, ACCES: 2, AGAIN: 6, BADF: 8, CHILD: 10, EXIST: 20, INTR: 27, INVAL: 28, IO: 29, ISDIR: 31, MFILE: 33,
-  NOENT: 44, NOEXEC: 45, NOSYS: 52, NOTDIR: 54, NOTEMPTY: 55, NOTSUP: 58, NOTTY: 59, PERM: 63, PIPE: 64, SPIPE: 70, SRCH: 71, XDEV: 75 };
+  NOENT: 44, NOMEM: 48, NOEXEC: 45, NOSYS: 52, NOTDIR: 54, NOTEMPTY: 55, NOTSUP: 58, NOTTY: 59, PERM: 63, PIPE: 64, SPIPE: 70, SRCH: 71, XDEV: 75 };
 export const FT = { UNKNOWN: 0, CHAR: 2, DIR: 3, FILE: 4, FIFO: 6 };
 
 export function norm(p) {

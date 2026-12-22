@@ -128,13 +128,23 @@ await k.readFile(p), k.writeFile(p, bytes), k.stat(p), k.list(p), k.mkdir(p), k.
 - `mmap`, paylaşılan bellek, iş parçacıkları (pthreads) ve `ptrace` (dolayısıyla `gdb`) yok.
 - Sinyal işleyicileri yalnızca sistem çağrısı sınırlarında çalışır.
 - Süreçler kendi işçilerinde çalıştığı için `fork` bir işçi açılışı kadar sürer (milisaniyeler).
+- Kaynak sınırları (`kernel.js`'te `limits`; sayfa `init(fs, builtins, { limits })` ile değiştirebilir).
+  Bir program (fork bombası, durmayan `malloc`) sayfayı kilitleyemesin diye:
+  - **Süreç sayısı:** en çok 64 çalışan süreç (zombiler ve pid 1 sayılmaz). Fazlasında `fork` ve
+    başlatma EAGAIN döner; fork bombası 64'te durur, grubuna giden tek sinyal (Ctrl+C) hepsini bitirir.
+  - **Süreç başına bellek:** 256 MB. Programın bellek bölümünün üst sınırı yüklenirken buna
+    ayarlanır; `malloc` sınırda NULL döner. xcc'nin `brk`'ı büyüyemeyen belleği fark etmediği için
+    çekirdek yüklerken onu da düzeltir (`fixBrk`): `memory.grow` başarısızsa `brk` -1 döner.
+  - **Toplam bellek:** 1 GB. Bunu aşacak bir `fork` ENOMEM döner. Bir sistem çağrısında toplamın
+    aştığı görülürse en büyük süreç SIGKILL ile sonlandırılır (Linux'un bellek tükenince yaptığı
+    gibi). Süreçler bellek boyutlarını her sistem çağrısında bildirir.
 
 ## Durum
 
 Çekirdek, C süreç çağrıları, sinyaller ve `fork` çalışıyor; `tests/kernel.html` (yerelde
-`/__tests/kernel.html`) 12 senaryoyu sınar: exec, borular, SIGPIPE, `$(...)`, sinyal işleyicisi,
-durdurma/devam, tty, fork, birden çok fork, fork ile boru hattı, `chdir`/`pwd`. Kabuğun çekirdeğe
-bağlanması (iş kontrolü dahil) sürüyor.
+`/__tests/kernel.html`) 16 senaryoyu sınar: exec, borular, SIGPIPE, `$(...)`, sinyal işleyicisi,
+durdurma/devam, tty, fork, birden çok fork, fork ile boru hattı, `chdir`/`pwd`, süreç sınırı, fork
+bombası, süreç başına ve toplam bellek sınırı. Kabuk (iş kontrolü dahil) çekirdekte çalışıyor.
 
 `computr` içe aktarımlarının adları `c_` ile başlar (`c_fork`, `c_execve` ...): xcc'nin bağlayıcısı
 libc'de aynı adlı bir işlev varsa (`chdir`) içe aktarmayı onunla eşleştirir.

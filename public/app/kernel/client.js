@@ -45,8 +45,9 @@ export class Kernel {
     const id = ++this.seq;
     return new Promise((resolve) => { this.pending.set(id, resolve); this.worker.postMessage({ ...m, id }, transfer || []); });
   }
-  init(fs, builtins = {}) {
-    return new Promise((resolve) => { this.pending.set("ready", resolve); this.worker.postMessage({ t: "init", fs, builtins }); });
+  // limits (optional): { procs, pagesPerProc, totalBytes } (kernel.js)
+  init(fs, builtins = {}, { limits } = {}) {
+    return new Promise((resolve) => { this.pending.set("ready", resolve); this.worker.postMessage({ t: "init", fs, builtins, limits }); });
   }
   addBuiltins(builtins) { this.worker.postMessage({ t: "builtins", builtins }); }
   // a pipe for a pipeline; {read: true} / {write: true}: the page holds that end itself

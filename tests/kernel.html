@@ -51,6 +51,28 @@ int main(void) { int fd[2]; pipe(fd);
 #include <unistd.h>
 #include <sys/wait.h>
 int main(void) { chdir("sub"); char b[64]; printf("getcwd=%s\n", getcwd(b, 64)); fflush(stdout); if (fork() == 0) { char *v[] = {"pwd", 0}; execvp("pwd", v); _exit(127); } wait(0); return 0; }`,
+  // the process limit: fork until it fails, then end the children
+  limit: String.raw`#include <stdio.h>
+#include <errno.h>
+#include <signal.h>
+#include <unistd.h>
+#include <sys/wait.h>
+int main(void) { pid_t kids[100]; int n = 0, err = 0;
+  for (;;) { pid_t p = fork(); if (p < 0) { err = errno; break; } if (p == 0) { pause(); _exit(0); } kids[n++] = p; if (n == 100) break; }
+  for (int i = 0; i < n; i++) kill(kids[i], SIGTERM);
+  int ended = 0; while (wait(0) > 0) ended++;
+  printf("made=%d eagain=%d ended=%d\n", n, err == EAGAIN, ended); return 0; }`,
+  bomb: String.raw`#include <unistd.h>
+int main(void) { for (;;) fork(); }`,
+  // a program's memory stops growing at its limit (malloc returns NULL)
+  grow: String.raw`#include <stdio.h>
+#include <stdlib.h>
+int main(void) { int mb = 0; char *p; while ((p = malloc(1 << 20)) != NULL) { p[0] = 1; mb++; if (mb > 2000) break; }
+  printf("%s\n", mb >= 200 && mb <= 256 ? "stopped at the limit" : "mb=?"); if (mb < 200 || mb > 256) printf("mb=%d\n", mb); return 0; }`,
+  // all processes over the total: the largest is killed
+  hog: String.raw`#include <stdlib.h>
+#include <unistd.h>
+int main(void) { for (int i = 0; i < 200; i++) { char *p = malloc(1 << 20); if (p) p[0] = 1; getppid(); } return 0; }`,
 };
 const T = {
   exec: { run: (k) => one(k, "/execer"), want: "exit 0|before exec\nmerhaba exec\n" },
@@ -65,6 +87,21 @@ const T = {
   forkMany: { run: (k) => one(k, "/many"), want: "exit 0|sum=6\n" },
   forkPipeline: { run: (k) => one(k, "/forkpipe"), want: "exit 0|4\n3\n2\n1\ndone\n" },
   cwd: { run: (k) => one(k, "/cwd"), want: "exit 0|getcwd=/sub\n/sub\n" },
+  limit: { run: (k) => one(k, "/limit"), want: "exit 0|made=63 eagain=1 ended=63\n" },
+  // a fork bomb: it stops at the limit, the page stays responsive, and one signal to its group ends it
+  bomb: { run: async (k) => {
+    const pid = await k.spawn({ argv: ["/bomb"], fds: ["tty", "tty", "tty"], cwd: "/", pgid: 0 });
+    await sleep(4000);
+    const t0 = performance.now(); await sleep(0); const lag = performance.now() - t0;
+    const n = (await k.ps()).filter(p => p.state !== "zombie").length;
+    await k.kill(-pid, 9);
+    const s = st((await k.wait(pid)).status);
+    await sleep(300);
+    const left = (await k.ps()).filter(p => p.state !== "zombie").length;
+    return `${s}|at most 64: ${n <= 64}, responsive: ${lag < 200}, left: ${left}`;
+  }, want: "signal 9|at most 64: true, responsive: true, left: 0" },
+  grow: { run: (k) => one(k, "/grow"), want: "exit 0|stopped at the limit\n" },
+  hog: { limits: { totalBytes: 64 << 20 }, run: (k) => one(k, "/hog"), want: "signal 9|" },
 };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const until = async (o, text, ms = 5000) => { const t = performance.now() + ms; while (!o.tty.includes(text) && performance.now() < t) await sleep(30); };
@@ -88,9 +125,9 @@ document.getElementById("run").onclick = async () => {
     const o = { tty: "" };
     cur = o;
     const k = new Kernel({ onTty: (b) => { o.tty += new TextDecoder().decode(b); } });
-    await k.init(fs, Object.fromEntries(["echo", "seq", "sort", "yes", "head"].map(n => [n, cu])));
+    await k.init(fs, Object.fromEntries(["echo", "seq", "sort", "yes", "head"].map(n => [n, cu])), { limits: t.limits });
     let got;
-    try { got = await Promise.race([t.run(k, o), sleep(15000).then(() => "TIMEOUT|" + o.tty)]); } catch (e) { got = "ERR " + e.message; }
+    try { got = await Promise.race([t.run(k, o), sleep(30000).then(() => "TIMEOUT|" + o.tty)]); } catch (e) { got = "ERR " + e.message; }
     k.terminate();
     const ok = got === t.want;
     const tr = document.createElement("tr");

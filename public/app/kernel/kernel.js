@@ -27,6 +27,16 @@ const programs = { builtins: new Map(), cache: new Map() };   // command name ->
 const blocked = [];                  // system calls waiting for something: {proc, retry(): boolean}
 let changedPaths = new Set(), changeTimer = 0;
 const workerUrl = new URL("./proc-worker.js", import.meta.url);
+// Limits, so that a program (a fork bomb, a runaway malloc) cannot take the page down with it:
+// - procs: running processes (zombies and pid 1 not counted); fork and spawn beyond it: EAGAIN
+// - pagesPerProc: a program's memory can grow to at most this many 64 KiB pages (malloc then
+//   returns NULL); set in the program's module when it is loaded
+// - totalBytes: all processes' memory together. fork beyond it: ENOMEM; a process found over it
+//   at a system call: the largest process is killed (SIGKILL), as Linux's out-of-memory killer does
+// The page may set others: init(fs, builtins, { limits }).
+const limits = { procs: 64, pagesPerProc: 4096, totalBytes: 1 << 30 };
+const live = () => [...procs.values()].filter(p => p.pid !== 1 && p.state !== "zombie");
+const memoryInUse = () => live().reduce((s, p) => s + (p.mem || 0), 0);
 
 // ---------- the page ----------
 const page = (m, transfer) => postMessage(m, transfer || []);
@@ -43,6 +53,7 @@ onmessage = (ev) => {
   const m = ev.data;
   switch (m.t) {
     case "init":
+      if (m.limits) Object.assign(limits, m.limits);
       vfs = new VFS(m.fs);
       vfs.onChange = onChange;
       for (const [name, mod] of Object.entries(m.builtins || {})) programs.builtins.set(name, mod);
@@ -264,7 +275,7 @@ async function loadProgram(p) {
   const c = programs.cache.get(p);
   if (c && c.mtime === f.mtime && c.size === d.length) return { module: await c.module, path: p };
   const loading = (async () => {
-    let bytes = d.slice();
+    let bytes = fixBrk(capMemory(d.slice(), limits.pagesPerProc));
     let module = new WebAssembly.Module(bytes);
     if (WebAssembly.Module.imports(module).some(i => i.module === "computr" && i.name === "c_fork")) {
       bytes = await asyncify(bytes);
@@ -307,6 +318,7 @@ function preopen(fds, cwd) {
 async function start(parent, { argv, env, cwd, fds, pgid, path, foreground }) {
   const prog = await findProgram(path || argv[0], env, cwd);
   if (typeof prog === "number") { for (const o of fds.values()) unref(o); return -prog; }
+  if (live().length >= limits.procs) { for (const o of fds.values()) unref(o); return -E.AGAIN; }
   preopen(fds, cwd);
   const proc = newProc(parent, { cwd, fds, pgid, env });
   proc.argv = argv;
@@ -330,6 +342,85 @@ function run(proc, module, argv, env, snapshot = null, command = null) {
     init: { t: "start", pid: proc.pid, module, argv, env, cwd: proc.cwd, chan, handlers: handlerTable(proc), snapshot, command } }, [mc.port2]);
 }
 const handlerTable = (proc) => Object.fromEntries([...proc.sig].filter(([, d]) => typeof d === "number"));
+
+// all processes together have more memory than limits.totalBytes: the largest one is killed
+function outOfMemory() {
+  while (memoryInUse() > limits.totalBytes) {
+    const p = live().filter(q => q.mem).sort((a, b) => b.mem - a.mem)[0];
+    if (!p) return;
+    terminate(p, signaled(SIG.KILL), `out of memory: killed process ${p.pid} (${p.argv[0] || "?"})`);
+  }
+}
+// a program's memory may grow to at most `pages` 64 KiB pages: the maximum of its memory (the
+// module's memory section) is set to that, or to its initial size if that is larger. A program
+// that imports its memory, or has a shared or 64-bit one, is left as it is.
+function capMemory(bytes, pages) {
+  const leb = (b, i) => { let v = 0, sh = 0, c; do { c = b[i++]; v += (c & 0x7f) * 2 ** sh; sh += 7; } while (c & 0x80); return [v, i]; };
+  const put = (v) => { const out = []; do { let c = v % 128; v = Math.floor(v / 128); if (v) c |= 0x80; out.push(c); } while (v); return out; };
+  for (let i = 8; i < bytes.length;) {
+    const id = bytes[i];
+    const [len, start] = leb(bytes, i + 1);
+    const end = start + len;
+    if (id === 5) {
+      let [count, j] = leb(bytes, start);
+      const body = [...put(count)];
+      for (let k = 0; k < count; k++) {
+        const flags = bytes[j++];
+        if (flags > 1) return bytes;
+        let min, max = Infinity;
+        [min, j] = leb(bytes, j);
+        if (flags === 1) [max, j] = leb(bytes, j);
+        body.push(1, ...put(min), ...put(Math.max(min, Math.min(max, pages))));
+      }
+      const out = new Uint8Array(bytes.length - (end - i) + 1 + put(body.length).length + body.length);
+      out.set(bytes.subarray(0, i));
+      out.set([5, ...put(body.length), ...body], i);
+      out.set(bytes.subarray(end), i + 1 + put(body.length).length + body.length);
+      return out;
+    }
+    i = end;
+  }
+  return bytes;
+}
+
+// xcc's C library grows the memory in brk() without looking at the answer, so when the memory
+// cannot grow (the limit above), malloc returns a pointer past its end and the program crashes.
+// This makes brk return -1 then (malloc returns NULL, as on Linux): in the one small function that
+// has "memory.grow; drop", that becomes "memory.grow; if (it is -1) return -1".
+function fixBrk(bytes) {
+  const leb = (b, i) => { let v = 0, sh = 0, c; do { c = b[i++]; v += (c & 0x7f) * 2 ** sh; sh += 7; } while (c & 0x80); return [v, i]; };
+  const put = (v) => { const out = []; do { let c = v % 128; v = Math.floor(v / 128); if (v) c |= 0x80; out.push(c); } while (v); return out; };
+  const find = (b, pat, from = 0) => { for (let i = from; i + pat.length <= b.length; i++) { let k = 0; while (k < pat.length && b[i + k] === pat[k]) k++; if (k === pat.length) return i; } return -1; };
+  const GROW_DROP = [0x40, 0x00, 0x1a], SIZE = [0x3f, 0x00];
+  const CHECKED = [0x40, 0x00, 0x41, 0x7f, 0x46, 0x04, 0x40, 0x41, 0x7f, 0x0f, 0x0b];
+  for (let i = 8; i < bytes.length;) {
+    const id = bytes[i];
+    const [len, start] = leb(bytes, i + 1);
+    const end = start + len;
+    if (id === 10) {
+      let [count, j] = leb(bytes, start);
+      const bodies = [];
+      for (let k = 0; k < count; k++) { const [n, b0] = leb(bytes, j); bodies.push(bytes.subarray(b0, b0 + n)); j = b0 + n; }
+      const hits = bodies.map((b, k) => [k, find(b, GROW_DROP)]).filter(([, at]) => at >= 0);
+      if (hits.length !== 1) return bytes;
+      const [k, at] = hits[0], b = bodies[k];
+      if (b.length > 400 || find(b, SIZE) < 0 || find(b, GROW_DROP, at + 1) >= 0) return bytes;
+      bodies[k] = Uint8Array.from([...b.subarray(0, at), ...CHECKED, ...b.subarray(at + GROW_DROP.length)]);
+      const parts = [put(count), ...bodies.flatMap(x => [put(x.length), x])];
+      const size = parts.reduce((s, x) => s + x.length, 0);
+      const head = [10, ...put(size)];
+      const out = new Uint8Array(i + head.length + size + (bytes.length - end));
+      out.set(bytes.subarray(0, i));
+      let o = i;
+      out.set(head, o); o += head.length;
+      for (const x of parts) { out.set(x, o); o += x.length; }
+      out.set(bytes.subarray(end), o);
+      return out;
+    }
+    i = end;
+  }
+  return bytes;
+}
 
 // a process ended: exit code or signal
 function terminate(proc, status, error) {
@@ -489,6 +580,11 @@ function fromProc(proc, m) {
   if (m.t === "trap") { terminate(proc, signaled(m.sig || SIG.SEGV), m.error); return; }
   if (m.t !== "sys") return;
   if (proc.state === "zombie") return;
+  if (m.mem && m.mem !== proc.mem) {
+    proc.mem = m.mem;
+    if (memoryInUse() > limits.totalBytes) outOfMemory();
+    if (proc.state === "zombie") return;
+  }
   // a stopped process waits at its next system call until SIGCONT
   if (proc.state === "stop") { waitable(proc, () => syscall(proc, m), false); return; }
   const r = syscall(proc, m);
@@ -686,9 +782,13 @@ function syscall(proc, m) {
     case "fork": {
       // the child: the same program, a copy of the memory (m.snap), the same open files (shared
       // offsets), working folder, environment, process group and signal handlers
+      if (live().length >= limits.procs) return [-E.AGAIN];
+      const size = m.snap.memory.byteLength;
+      if (memoryInUse() + size > limits.totalBytes) return [-E.NOMEM];
       const child = newProc(proc, { cwd: proc.cwd, fds: new Map(), pgid: proc.pgid, env: proc.env, fork: true });
       for (const [fd, o] of proc.fds) child.fds.set(fd, ref(o));
       child.argv = proc.argv;
+      child.mem = size;
       run(child, proc.module, proc.argv, proc.env, m.snap);
       return [child.pid];
     }

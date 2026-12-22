@@ -19,10 +19,15 @@ function syntaxDiagnostics(state, label, source, tree = syntaxTree(state)) {
   const out = [];
   tree.iterate({
     enter(n) {
-      if (!n.type.isError || out.length >= 3) return;
+      if (!n.type.isError) return;
       const from = Math.max(0, Math.min(n.from, state.doc.length));
-      const to = Math.max(from, Math.min(n.to, state.doc.length));
-      out.push({ from, to: to > from ? to : Math.min(from + 1, state.doc.length), severity: "warning", message: label, source });
+      let to = Math.max(from, Math.min(n.to, state.doc.length));
+      if (to === from) to = Math.min(from + 1, state.doc.length);
+      // errors on one line are one mark (one message), spanning them all
+      const last = out[out.length - 1];
+      if (last && state.doc.lineAt(last.from).number === state.doc.lineAt(from).number) { last.to = Math.max(last.to, to); return; }
+      if (out.length >= 3) return;
+      out.push({ from, to, severity: "warning", message: label, source });
     },
   });
   return out;

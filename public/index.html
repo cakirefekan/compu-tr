@@ -18,7 +18,28 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
   if (g("code-font") === "system") d.dataset.font = "system";
   if (z >= 10 && z <= 24) d.style.setProperty("--code-size", z + "px");
   if (g("ligatures") === "1") d.dataset.ligatures = "on"; } catch (e) { }</script>
+<!-- modulepreload: scripts/build-site.py -->
 <link rel="modulepreload" href="/app/ide.js">
+<link rel="modulepreload" href="/app/files.js">
+<link rel="modulepreload" href="/app/seq.js">
+<link rel="modulepreload" href="/app/calls.js">
+<link rel="modulepreload" href="/app/uml.js">
+<link rel="modulepreload" href="/app/outline.js">
+<link rel="modulepreload" href="/runtime/engine.js">
+<link rel="modulepreload" href="/runtime/mutate.js">
+<link rel="modulepreload" href="/runtime/i18n.js">
+<link rel="modulepreload" href="/app/navigate.js">
+<link rel="modulepreload" href="/app/javalib.js">
+<link rel="modulepreload" href="/app/flow.js">
+<link rel="modulepreload" href="/app/examples.js">
+<link rel="modulepreload" href="/app/examples-c.js">
+<link rel="modulepreload" href="/app/strings.js">
+<link rel="modulepreload" href="/runtime/zip.js">
+<link rel="modulepreload" href="/runtime/vendor/editor/editor.js">
+<link rel="modulepreload" href="/app/project.js">
+<link rel="modulepreload" href="/runtime/stdin-channel.js">
+<link rel="modulepreload" href="/runtime/c-engine.js">
+<!-- /modulepreload -->
 </head>
 <body>
 <header class="top">

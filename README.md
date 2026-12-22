@@ -16,6 +16,8 @@ public/                 yayımlanan site (statik; Cloudflare Workers static asse
     vendor/teavm/       OpenJDK 25 javac + TeaVM (Java -> WebAssembly) ve sınıf kütüphanesi
     vendor/xcc/         xcc C derleyicisi (WebAssembly) ve libc
     vendor/editor/      CodeMirror 6 editörü (editor/ klasöründen üretilir)
+  sw.js                 dosyaları tarayıcıda saklar: sonraki ziyaretler yerel kopyadan, çevrimdışı da açılır
+  sw-manifest.json      dosyaların özetleri (scripts/build-site.py üretir; wrangler deploy önce onu çalıştırır)
 classlib/               TeaVM'in Java sınıf kütüphanesine eklenen modüller (aşağıda)
 editor/                 editörün kaynağı (IDE benzeri tamamlama dahil)
 scripts/dev-router.php  yerel önizleme (gerekli güvenlik başlıklarıyla)

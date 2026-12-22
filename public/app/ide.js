@@ -2021,6 +2021,7 @@ function warmCompiler(lang) {
   if (!running && (status.key === "loading" || status.key === "ready")) setStatus("loading");
   P.startCompiler(lang).then(() => {
     compiler[lang] = "ready";
+    keepOffline(lang);
     refreshCompiler();
     if (lang === ws && !running && (status.key === "loading" || status.key === "ready")) setStatus("ready");
   }, (e) => {
@@ -2433,3 +2434,14 @@ addEventListener("storage", (e) => {
   refreshCompiler();
   openSharedFromHash().then((shared) => { if (!shared) openLastProject(); });
 })();
+
+// ---------- offline copies ----------
+// sw.js keeps the site's files in the browser (scripts/build-site.py lists them with their hashes):
+// later visits start from local copies and work offline. Not on a development server, where the
+// files change without a new list (localStorage computr:sw = "1" turns it on there too).
+const swOn = "serviceWorker" in navigator && (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || F.pref.get("sw") === "1");
+if (swOn) navigator.serviceWorker.register("/sw.js").catch(() => { });
+function keepOffline(lang) {
+  if (!swOn) return;
+  navigator.serviceWorker.ready.then(reg => reg.active?.postMessage({ precache: ["common", lang] }), () => { });
+}

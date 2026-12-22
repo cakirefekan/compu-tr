@@ -6,7 +6,7 @@ const MAX_LINES = 400;
 
 
 onmessage = async (ev) => {
-  const { wasm, args, stdin, seed, clockBase, stdinBuffer } = ev.data;
+  const { wasm, args, stdin, seed, clockBase, stdinBuffer, replay } = ev.data;
   let sent = 0, truncated = false;
   const emit = (t, line) => {
     if (line.startsWith("##CHECK-") || line.startsWith("##OWN-RESULT##")) { postMessage({ t, line }); return; }
@@ -31,7 +31,8 @@ onmessage = async (ev) => {
   // compu.tr: stdin is the page's console; an unfinished output line (a prompt) is shown before waiting
   const reader = stdinBuffer ? stdinReader(stdinBuffer, () => { out.partial(); err.partial(); }) : null;
   const wasi = makeWasi({ args: ["prog", ...(args || [])], stdin: stdin || "", seed, clockBase, onStdout: b => out.write(b), onStderr: b => err.write(b),
-    readStdin: reader ? () => reader.readChunk() : null });
+    // with replay (no console channel), using up the given input asks the page for more (project.js run)
+    readStdin: reader ? () => reader.readChunk() : replay ? () => { out.partial(); err.partial(); postMessage({ t: "need-input" }); return null; } : null });
   try {
     const inst = await WebAssembly.instantiate(await WebAssembly.compile(wasm), wasi.imports);
     const code = wasi.start(inst);

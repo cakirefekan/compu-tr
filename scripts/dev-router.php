@@ -1,12 +1,20 @@
 <?php
 // Local preview of public/ with the headers the site needs (php -S localhost:8092 scripts/dev-router.php).
 // Cross-origin isolation (COOP + COEP) lets the console use SharedArrayBuffer for real input.
-header('Cross-Origin-Opener-Policy: same-origin');
-header('Cross-Origin-Embedder-Policy: require-corp');
-header('Cross-Origin-Resource-Policy: same-origin');
-header('Cache-Control: no-cache');
+// The same rules as public/_headers: the embedded editor (/embed/, /embed.js) may be shown in other
+// sites; tests/embed-host*.html stands for such a site (no isolation of its own).
 $root = realpath(__DIR__ . '/../public');
 $path = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+$embed = str_starts_with($path, '/embed/') || $path === '/embed';
+if (!str_starts_with($path, '/__tests/embed-host')) {
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Cross-Origin-Embedder-Policy: require-corp');
+}
+header('Cross-Origin-Resource-Policy: ' . ($embed || $path === '/embed.js' ? 'cross-origin' : 'same-origin'));
+if ($embed) header('Document-Isolation-Policy: isolate-and-require-corp');
+elseif ($path === '/embed.js') header('Access-Control-Allow-Origin: *');
+else header("Content-Security-Policy: frame-ancestors 'self'");
+header('Cache-Control: no-cache');
 // conformance tests (tests/), local only: /__tests/<file>
 if (str_starts_with($path, '/__tests/')) {
     $root = realpath(__DIR__ . '/../tests');

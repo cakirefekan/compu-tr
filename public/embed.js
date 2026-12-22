@@ -1,0 +1,93 @@
+/*! compu.tr embed: turns code on a page into compu.tr editors that run it.
+ *  <script src="https://compu.tr/embed.js" async></script>
+ *  <pre class="compu" data-lang="java"><code>public class Main { ... }</code></pre>
+ *  Several files: <div class="compu" data-lang="java"><pre data-file="Main.java">...</pre><pre data-file="Point.java">...</pre></div>
+ *  Options (data-*): lang (java | c), file (a file's name), height (px), theme (light | dark),
+ *  ui (tr | en; else the page's lang), release (Java 8 | 11 | 17 | 21 | 25), title (project name).
+ *  The code stays in the page (readable without JavaScript, by search engines and screen readers);
+ *  the editor is a frame of compu.tr placed before it. For code added later: window.compu.scan().
+ *  Source and license (Apache-2.0): https://github.com/cakirefekan/compu-tr */
+(function () {
+  "use strict";
+  if (window.compu && window.compu.scan) return;
+  var script = document.currentScript;
+  var ORIGIN = script && script.src ? new URL(script.src).origin : "https://compu.tr";
+  var CONSOLE_PX = 220, LINE_PX = 19.5, BAR_PX = 35;
+  var frames = {}, count = 0;
+
+  function langOf(el) {
+    var l = (el.getAttribute("data-lang") || "").toLowerCase();
+    if (l === "c" || l === "java") return l;
+    var code = el.querySelector("code");
+    return /\blang(?:uage)?-c\b/.test(el.className + " " + (code ? code.className : "")) ? "c" : "java";
+  }
+  function codeOf(el) {
+    var text = (el.querySelector("code") || el).textContent;
+    return text.replace(/^\r?\n/, "").replace(/\s+$/, "") + "\n";
+  }
+  function nameFor(lang, code, taken) {
+    var name;
+    if (lang === "c") name = "main.c";
+    else {
+      var m = /\bpublic\s+(?:final\s+|abstract\s+)*(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)/.exec(code)
+        || /\b(?:class|interface|enum|record)\s+([A-Za-z_$][\w$]*)/.exec(code);
+      name = (m ? m[1] : "Main") + ".java";
+    }
+    for (var i = 2; taken[name]; i++) name = name.replace(/(\d*)(\.\w+)$/, i + "$2");
+    return name;
+  }
+  function collect(el) {
+    var lang = langOf(el), files = {}, first = null;
+    var parts = el.tagName === "PRE" ? [el] : el.querySelectorAll("pre");
+    if (!parts.length) parts = [el];
+    for (var i = 0; i < parts.length; i++) {
+      var code = codeOf(parts[i]);
+      var name = parts[i].getAttribute("data-file") || (parts[i] === el && el.getAttribute("data-file")) || nameFor(lang, code, files);
+      files[name] = code;
+      if (!first) first = name;
+    }
+    return { name: el.getAttribute("data-title") || document.title || "", lang: lang, files: files, active: first, release: Number(el.getAttribute("data-release")) || null };
+  }
+  function mount(el) {
+    if (el.getAttribute("data-compu-done")) return;
+    el.setAttribute("data-compu-done", "1");
+    var project = collect(el), id = "c" + (++count) + "-" + Math.random().toString(36).slice(2, 8);
+    var lines = 0;
+    for (var f in project.files) lines = Math.max(lines, project.files[f].split("\n").length);
+    var base = Number(el.getAttribute("data-height")) || Math.round(Math.min(520, Math.max(150, BAR_PX + 16 + lines * LINE_PX)));
+    var ui = el.getAttribute("data-ui") || (/^tr\b/i.test(document.documentElement.lang || "") ? "tr" : "en");
+    var params = "id=" + id + "&lang=" + project.lang + "&ui=" + encodeURIComponent(ui);
+    var theme = el.getAttribute("data-theme");
+    if (theme === "light" || theme === "dark") params += "&theme=" + theme;
+    if (project.release) params += "&release=" + project.release;
+    var frame = document.createElement("iframe");
+    frame.src = ORIGIN + "/embed/?" + params;
+    frame.title = (ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + Object.keys(project.files).join(", ");
+    frame.loading = "lazy";
+    frame.allow = "cross-origin-isolated; clipboard-write";
+    frame.className = "compu-frame";
+    var s = frame.style;
+    s.display = "block"; s.width = "100%"; s.height = base + "px"; s.margin = "1em 0"; s.border = "1px solid rgba(127,127,127,.3)"; s.borderRadius = "6px"; s.colorScheme = "normal";
+    frames[id] = { frame: frame, project: project, base: base };
+    el.parentNode.insertBefore(frame, el);
+    el.hidden = true;           // the code stays in the page, for readers without the editor
+  }
+  function scan(root) {
+    var list = (root || document).querySelectorAll("pre.compu, div.compu, [data-compu]");
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];       // a <pre> in a several-file block belongs to that block
+      if (el.tagName === "PRE" && el.parentElement && el.parentElement.closest("div.compu, div[data-compu]")) continue;
+      mount(el);
+    }
+  }
+  window.addEventListener("message", function (e) {
+    if (e.origin !== ORIGIN || !e.data || !frames[e.data.id]) return;
+    var f = frames[e.data.id];
+    if (e.source !== f.frame.contentWindow) return;
+    if (e.data.type === "compu:ready") f.frame.contentWindow.postMessage({ type: "compu:project", project: f.project }, ORIGIN);
+    else if (e.data.type === "compu:console") f.frame.style.height = (f.base + (e.data.open ? CONSOLE_PX : 0)) + "px";
+  });
+  window.compu = { scan: scan, mount: mount };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { scan(); });
+  else scan();
+})();

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sitenize yerleştirin - compu.tr</title>
+<meta name="description" content="Java ve C kodunu web sitenizde çalıştırılabilir bir editörle gösterin: bir satırlık betik ya da iframe ile, ücretsiz ve kurulumsuz.">
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/yerlestir/yerlestir.css">
+</head>
+<body>
+<main>
+<p class="top"><a href="/" class="brand"><img src="/app/icon.svg" alt="" width="20" height="20"><span>compu<span>.tr</span></span></a> <a href="#en" class="lang" hreflang="en">English</a></p>
+<h1>Sitenize yerleştirin</h1>
+<p class="lead">Ders notlarınızdaki, blog yazılarınızdaki ya da dokümantasyonunuzdaki Java ve C kodunu, okurlarınızın sayfadan ayrılmadan düzenleyip çalıştırabileceği bir editöre dönüştürün. Programlar okurun kendi tarayıcısında derlenir ve çalışır; konsoldan girdi okuyabilir. Her editörde kodu tam IDE'de açan bir <b>compu.tr'de aç</b> düğmesi bulunur.</p>
+
+<h2>Deneyin</h2>
+<div class="gen">
+  <div class="gen-in">
+    <label>Dil <select id="genLang"><option value="java">Java</option><option value="c">C</option></select></label>
+    <label>Arayüz <select id="genUi"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+    <label>Tema <select id="genTheme"><option value="">Sayfaya uygun</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
+  </div>
+  <textarea id="genCode" spellcheck="false" autocapitalize="off" aria-label="Kod"></textarea>
+  <div id="genPreview" class="preview"></div>
+  <h3>Betikle <small>(önerilen)</small></h3>
+  <p>Kodunuz sayfada <code>&lt;pre&gt;</code> olarak kalır: JavaScript çalışmasa da okunur, arama motorları ve ekran okuyucular görür. Betik onu çalışan bir editörle gösterir.</p>
+  <div class="snip"><pre id="snipJs"></pre><button type="button" data-copy="snipJs">Kopyala</button></div>
+  <h3>iframe ile</h3>
+  <p>Betik eklenemeyen yerler için (bazı blog platformları, wiki'ler, LMS sayfaları). Kod, bağlantının içindedir.</p>
+  <div class="snip"><pre id="snipFrame"></pre><button type="button" data-copy="snipFrame">Kopyala</button></div>
+</div>
+
+<h2>Betikle kullanım</h2>
+<p>Betiği sayfaya bir kez ekleyin; <code>class="compu"</code> verilen her kod bloğu editöre dönüşür:</p>
+<pre class="code">&lt;script src="https://compu.tr/embed.js" async&gt;&lt;/script&gt;
+
+&lt;pre class="compu" data-lang="java"&gt;&lt;code&gt;public class Main {
+    public static void main(String[] args) {
+        System.out.println("Merhaba!");
+    }
+}&lt;/code&gt;&lt;/pre&gt;</pre>
+<p>Birden çok dosya için dosyaları bir <code>&lt;div class="compu"&gt;</code> içine koyun:</p>
+<pre class="code">&lt;div class="compu" data-lang="java"&gt;
+  &lt;pre data-file="Main.java"&gt;public class Main { ... }&lt;/pre&gt;
+  &lt;pre data-file="geometri/Nokta.java"&gt;package geometri; ...&lt;/pre&gt;
+&lt;/div&gt;</pre>
+<table>
+<tr><th>Ayar</th><th>Anlamı</th></tr>
+<tr><td><code>data-lang</code></td><td><code>java</code> ya da <code>c</code>. Yoksa <code>language-c</code> sınıfına bakılır, o da yoksa Java.</td></tr>
+<tr><td><code>data-file</code></td><td>Dosyanın adı; klasörlerle birlikte paket de olabilir (<code>geometri/Nokta.java</code>). Yoksa Java'da sınıfın adından, C'de <code>main.c</code>.</td></tr>
+<tr><td><code>data-height</code></td><td>Editörün piksel yüksekliği. Yoksa kodun uzunluğuna göre.</td></tr>
+<tr><td><code>data-theme</code></td><td><code>light</code> ya da <code>dark</code>. Yoksa okurun sistem teması.</td></tr>
+<tr><td><code>data-ui</code></td><td><code>tr</code> ya da <code>en</code>. Yoksa sayfanın dili (<code>&lt;html lang&gt;</code>).</td></tr>
+<tr><td><code>data-release</code></td><td>Java sürümü: <code>8</code>, <code>11</code>, <code>17</code>, <code>21</code> ya da <code>25</code> (varsayılan 25).</td></tr>
+<tr><td><code>data-title</code></td><td>compu.tr'de açılınca projenin adı. Yoksa sayfanın başlığı.</td></tr>
+</table>
+<p>Sayfaya sonradan eklenen kod blokları için <code>compu.scan()</code> çağırın.</p>
+
+<h2>Bilmeniz gerekenler</h2>
+<ul>
+<li>Ücretsizdir, hesap gerektirmez. Kod ve girdiler compu.tr'ye gönderilmez; derleme ve çalıştırma okurun tarayıcısında olur.</li>
+<li>Konsol girdisi, tarayıcı izin verdiğinde program çalışırken canlı okunur. İzin vermeyen tarayıcılarda program girdi bekleyince durur; okur bir satır yazınca o ana kadarki girdilerle yeniden çalışır. Ekrandaki görünüm iki durumda da aynıdır.</li>
+<li>Derleyici ilk çalıştırmada indirilir (Java için yaklaşık 6 MB, C için 0,5 MB'tan az), sonra tarayıcının önbelleğinden gelir.</li>
+<li>Editör ve betik açık kaynaktır: <a href="https://github.com/cakirefekan/compu-tr">github.com/cakirefekan/compu-tr</a> (<a href="/licenses/">lisanslar</a>).</li>
+</ul>
+
+<section id="en" lang="en">
+<h2>Embed compu.tr in your site</h2>
+<p>Turn the Java and C code in your course notes, blog posts or documentation into an editor your readers can edit and run without leaving the page. Programs compile and run in the reader's browser and can read console input. Every editor has an <b>Open in compu.tr</b> button that opens the code in the full IDE.</p>
+<p>Add the script once; every code block with <code>class="compu"</code> becomes an editor. The code stays in your page as a <code>&lt;pre&gt;</code>, readable without JavaScript and by search engines and screen readers. Where scripts are not allowed, use the iframe from the generator above. Options: <code>data-lang</code> (<code>java</code> | <code>c</code>), <code>data-file</code>, <code>data-height</code>, <code>data-theme</code> (<code>light</code> | <code>dark</code>), <code>data-ui</code> (<code>tr</code> | <code>en</code>; else the page's language), <code>data-release</code> (Java 8, 11, 17, 21, 25), <code>data-title</code>. Several files: put <code>&lt;pre data-file="..."&gt;</code> blocks in a <code>&lt;div class="compu"&gt;</code>.</p>
+<pre class="code">&lt;script src="https://compu.tr/embed.js" async&gt;&lt;/script&gt;
+&lt;pre class="compu" data-lang="java" data-ui="en"&gt;&lt;code&gt;...&lt;/code&gt;&lt;/pre&gt;</pre>
+<p>Free, no account. Code and input are not sent to compu.tr. Console input is read live where the browser allows it; elsewhere the program runs again with the input typed so far, and looks the same. The compiler is downloaded on the first run (about 6 MB for Java, under 0.5 MB for C) and then comes from the browser's cache. Open source: <a href="https://github.com/cakirefekan/compu-tr">github.com/cakirefekan/compu-tr</a>.</p>
+</section>
+</main>
+<script src="/embed.js"></script>
+<script type="module" src="/yerlestir/yerlestir.js"></script>
+</body>
+</html>

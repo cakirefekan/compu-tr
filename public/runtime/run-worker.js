@@ -6,7 +6,7 @@ import { seededRandom } from "./c-wasi.js";
 import { stdinReader } from "./stdin-channel.js";
 const MAX_LINES = 400;
 onmessage = async (ev) => {
-  const { wasm, args, seed, clockBase, stdinBuffer, locale } = ev.data;
+  const { wasm, args, seed, clockBase, stdinBuffer, locale, stdinText, replay } = ev.data;
   let out = "", err = "", sent = 0, truncated = false;
   const emit = (t, line) => {
     if (line.startsWith("##CHECK-") || line.startsWith("##OWN-RESULT##")) { postMessage({ t, line }); return; }
@@ -64,7 +64,22 @@ onmessage = async (ev) => {
         if (out) { postMessage({ t: "out", line: out, partial: true }); out = ""; }
         if (err) { postMessage({ t: "err", line: err, partial: true }); err = ""; }
       }) : null;
-      o.compuStdin = { read: () => (stdin ? stdin.read() : -1), available: () => (stdin ? stdin.available() : 0) };
+      // without a console channel: the input given (stdinText); with replay, using it up asks the
+      // page for more input (it runs the program again with the longer input, see project.js run)
+      const given = !stdin && stdinText != null ? new TextEncoder().encode(stdinText) : null;
+      let givenPos = 0;
+      const readGiven = () => {
+        if (givenPos < given.length) return given[givenPos++];
+        if (replay) {
+          if (out) { postMessage({ t: "out", line: out, partial: true }); out = ""; }
+          if (err) { postMessage({ t: "err", line: err, partial: true }); err = ""; }
+          postMessage({ t: "need-input" });
+        }
+        return -1;
+      };
+      o.compuStdin = stdin ? { read: () => stdin.read(), available: () => stdin.available() }
+        : given ? { read: readGiven, available: () => given.length - givenPos }
+        : { read: () => -1, available: () => 0 };
       // compu.tr classlib: Unicode character names (unicode-character module), loaded on first use
       let names = null, byName = null, nameBuf = "", lookup = "";
       const loadNames = () => {

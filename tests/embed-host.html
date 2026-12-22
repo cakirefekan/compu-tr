@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gömülü editör testi (başka bir site)</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<!-- Open at http://127.0.0.1:8092/__tests/embed-host.html: another origin than the editor (localhost:8092). -->
+<h1>Başka bir sitedeki compu.tr editörleri</h1>
+<p>Tek dosya, Scanner ile girdi:</p>
+<pre class="compu" data-lang="java"><code>import java.util.Scanner;
+
+public class Selam {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Adınız: ");
+        String ad = sc.nextLine();
+        System.out.print("Yaşınız: ");
+        int yas = sc.nextInt();
+        System.out.println("Merhaba " + ad + ", " + (yas + 1) + " yaşına az kaldı. Şans: " + Math.random());
+    }
+}</code></pre>
+<p>Birden çok dosya:</p>
+<div class="compu" data-lang="java" data-title="Noktalar">
+<pre data-file="Main.java">public class Main {
+    public static void main(String[] args) {
+        Point p = new Point(3, 4);
+        System.out.println(p + " uzaklık " + p.length());
+    }
+}</pre>
+<pre data-file="Point.java">public record Point(int x, int y) {
+    double length() { return Math.hypot(x, y); }
+}</pre>
+</div>
+<p>C:</p>
+<pre class="compu" data-lang="c"><code>#include &lt;stdio.h&gt;
+int main(void) {
+    int n;
+    printf("Bir sayı: ");
+    if (scanf("%d", &amp;n) == 1) printf("%d * %d = %d\n", n, n, n * n);
+    return 0;
+}</code></pre>
+<script src="http://localhost:8092/embed.js" async></script>
+</body>
+</html>

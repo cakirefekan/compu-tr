@@ -209,9 +209,12 @@ export function browserLocale() {
 // locale: the program's default locale (a tag such as "tr-TR"; see browserLocale()); none keeps
 // en-GB.
 // The time limit counts only the time the program runs, not the time it waits for input.
-export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale } = {}) {
+// Where there is no console channel (a page that is not cross-origin isolated), stdin is the input
+// given; with replay, a program that wants more ends with {status: "need-input"}, and the page runs
+// it again with the longer input (seed and clockBase keep Math.random and the clock the same).
+export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdin, replay = false, seed, clockBase } = {}) {
   const w = new Worker(lang === "c" ? "/runtime/c-run-worker.js" : "/runtime/run-worker.js", { type: "module" });
-  const buffer = interactive() ? new SharedArrayBuffer(SIZE) : null;
+  const buffer = interactive() && !replay ? new SharedArrayBuffer(SIZE) : null;
   const writer = buffer ? stdinWriter(buffer) : null;
   let finish, timer, waiting = false, ended = false, exc = null, queued = [];
   let left = limitSec * 1000, since = 0;
@@ -234,6 +237,7 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale } = {
     w.onmessage = (ev) => {
       const { t, line, partial } = ev.data;
       if (t === "stdin") { pause(); waiting = true; onWaiting?.(true); deliver(); return; }
+      if (t === "need-input") { finish({ status: "need-input" }); return; }
       if (t === "done") { finish(exc ? { status: "crash", error: exc } : { status: "done" }); return; }
       if (t === "exit") { finish(exc ? { status: "crash", error: exc, exitCode: +line } : { status: "done", exitCode: +line }); return; }
       if (t === "exc") { finish({ status: "crash", error: exc || line, trap: ev.data.kind }); return; }
@@ -243,7 +247,9 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale } = {
     w.onerror = (e) => finish({ status: "crash", error: e.message });
   });
   arm();
-  w.postMessage(lang === "c" ? { wasm, args: [], stdin: "", stdinBuffer: buffer } : { wasm, args: [], stdinBuffer: buffer, locale: locale || "" });
+  const given = buffer ? {} : { replay, seed, clockBase };
+  w.postMessage(lang === "c" ? { wasm, args: [], stdin: buffer ? "" : stdin || "", stdinBuffer: buffer, ...given }
+    : { wasm, args: [], stdinBuffer: buffer, locale: locale || "", ...(buffer ? {} : { stdinText: stdin ?? null }), ...given });
   return {
     promise,
     stop: () => finish({ status: "stopped" }),

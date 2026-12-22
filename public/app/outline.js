@@ -52,7 +52,7 @@ export function outline(code, lang) {
     if (top.type === "file" || top.type === "type") {
       const tm = TYPE_RE.exec(s);
       if (tm && opening && !/[=(]/.test(s.slice(0, tm.index))) {
-        return { kind: tm[1], name: tm[2], vis: vis(s.slice(0, tm.index)), isStatic: /\bstatic\b/.test(s.slice(0, tm.index)), line: lineAt(posOf(lead, s, tm[2])), children: [] };
+        return { kind: tm[1], name: tm[2], vis: vis(s.slice(0, tm.index)), isStatic: /\bstatic\b/.test(s.slice(0, tm.index)), isAbstract: /\babstract\b/.test(s.slice(0, tm.index)), line: lineAt(posOf(lead, s, tm[2])), children: [] };
       }
       if (top.type !== "type") return null;
       // enum constants: the first part of an enum body
@@ -71,16 +71,16 @@ export function outline(code, lang) {
         const before = clean(s.slice(0, mm.index));
         const ret = stripGenerics(before).replace(/\b(public|private|protected|static|final|abstract|synchronized|native|default|strictfp)\b/g, "").replace(/<.*>/, "").trim();
         const isCtor = !ret;
-        return { kind: isCtor ? "ctor" : "method", name: mm[1], detail: `(${paramTypes(mm[2])})`, ret: isCtor ? "" : clean(before.replace(/\b(public|private|protected|static|final|abstract|synchronized|native|default|strictfp)\b/g, "")).replace(/^<[^>]*>\s*/, ""), vis: vis(before), isStatic: /\bstatic\b/.test(before), line: lineAt(posOf(lead, s, mm[1] + "(") ), children: [] };
+        return { kind: isCtor ? "ctor" : "method", isAbstract: /\babstract\b/.test(before) || (top.node.kind === "interface" && !opening && !/\b(static|default|private)\b/.test(before)), name: mm[1], detail: `(${paramTypes(mm[2])})`, ret: isCtor ? "" : clean(before.replace(/\b(public|private|protected|static|final|abstract|synchronized|native|default|strictfp)\b/g, "")).replace(/^<[^>]*>\s*/, ""), vis: vis(before), isStatic: /\bstatic\b/.test(before), line: lineAt(posOf(lead, s, mm[1] + "(") ), children: [] };
       }
       if (!opening || s.includes("=")) {
         const decl = stripGenerics(clean(beforeEq));
-        if (!/^[\w$.\s\[\]]+$/.test(decl)) return null;
+        if (!/^[\w$.\s\[\],]+$/.test(decl)) return null;
         const mods = /\b(public|private|protected|static|final|transient|volatile)\b/g;
         const typeAndNames = decl.replace(mods, "").trim();
         const parts = typeAndNames.split(/\s+/);
         if (parts.length < 2) return null;
-        const type = clean(s.split("=")[0].replace(/\b(public|private|protected|static|final|transient|volatile)\b/g, "")).replace(/\s+[\w$]+(\s*\[\s*\])*$/, "").trim();
+        const type = clean(s.split("=")[0].replace(/\b(public|private|protected|static|final|transient|volatile)\b/g, "")).replace(/\s+[\w$]+(?:\s*\[\s*\])*(?:\s*,\s*[\w$]+(?:\s*\[\s*\])*)*\s*$/, "").trim();
         // several declarators: "double en, boy" (initializers are not split here)
         const names = (s.includes("=") ? [parts[parts.length - 1]] : stripGenerics(clean(s)).replace(mods, "").trim().replace(/^\S+\s+/, "").split(",").map(x => x.trim().replace(/\[\s*\]/g, "")))
           .filter(n => /^[A-Za-z_$][\w$]*$/.test(n));

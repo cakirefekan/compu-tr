@@ -46,6 +46,25 @@ Projeler klasör ağacıdır (`com/ornek/Main.java`), `package` satırları koru
 sınıf çalıştırılabilir (paketli adıyla). Java 25'in sınıfsız `void main()` dosyaları da çalışır.
 `module-info.java` projede durur ama derlemeye katılmaz: tarayıcıdaki derleyicinin modül sistemi yok.
 
+## Başka sitelere yerleştirme
+
+compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yerlestir/`):
+
+```html
+<script src="https://compu.tr/embed.js" async></script>
+<pre class="compu" data-lang="java"><code>public class Main { ... }</code></pre>
+```
+
+- `public/embed.js`: sayfadaki `pre.compu` / `div.compu` bloklarını bulur, her birinin önüne bir
+  `/embed/` çerçevesi koyar ve dosyaları ona `postMessage` ile verir; kod sayfada kalır.
+- `public/embed/` + `public/app/embed.js`: çerçevenin içi (düzenleyici, Çalıştır, konsol,
+  "compu.tr'de aç"). Betik kullanılamayan yerlerde doğrudan `<iframe src="https://compu.tr/embed/#p=...">`
+  (paylaşım bağlantısıyla aynı biçim).
+- Konsol girdisi: çerçeve izole olabiliyorsa (`Document-Isolation-Policy`, ya da izole bir sayfada
+  `allow="cross-origin-isolated"`) canlı; olamıyorsa program girdi isteyince durur, her satırdan
+  sonra o ana kadarki girdiyle aynı tohum ve saatle yeniden çalışır (`project.js` `run({replay})`).
+- Başlıklar `public/_headers`'ta: yalnızca `/embed/` başka sitelerde gösterilebilir.
+
 ## Sınıf kütüphanesi modülleri (`classlib/`)
 
 `python3 classlib/build.py` (JDK 25 gerekir) `classlib/modules/*/module.json`'daki her modülü

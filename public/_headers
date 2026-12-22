@@ -9,3 +9,17 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Cache-Control: no-cache
+  Content-Security-Policy: frame-ancestors 'self'
+
+# The embedded editor (/embed/, made by /embed.js or put in an <iframe> by hand) may be shown in any
+# site. Its page is isolated on its own where the browser can (Document-Isolation-Policy, Chrome),
+# so its console input is real there too; elsewhere it runs again with the input (app/embed.js).
+/embed/*
+  ! Content-Security-Policy
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Document-Isolation-Policy: isolate-and-require-corp
+/embed.js
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *

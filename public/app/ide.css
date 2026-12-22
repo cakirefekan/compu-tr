@@ -235,6 +235,24 @@ svg .fill { fill: currentColor; stroke: none; }
 .tref { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 2px; }
 .tref:hover { text-decoration-color: currentColor; }
 
+/* UML class diagram */
+.uml-pane { display: none; flex-direction: column; background: var(--bg); }
+.uml-pane.active { display: flex; }
+.uml-pane:focus, .uml-pane:focus-visible { outline: none; }
+.uml-bar { display: flex; align-items: center; gap: .4rem; padding: .35rem .6rem; border-bottom: 1px solid var(--rule); flex: none; flex-wrap: wrap; font-size: 13px; }
+.uml-bar .btn.sm { height: 26px; padding: 0 .55rem; font-size: 12.5px; }
+.uml-title { font-weight: 600; margin-right: .5rem; }
+.uml-opt { display: inline-flex; align-items: center; gap: .3rem; color: var(--fg-2); cursor: pointer; margin-right: .3rem; }
+.uml-opt input { accent-color: var(--accent); margin: 0; }
+.uml-zoom { min-width: 3.2rem; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.uml-canvas { flex: 1; min-height: 0; overflow: auto; padding: 12px; font-family: var(--code-font); }
+.uml-canvas svg.uml-svg { display: block; max-width: none; stroke-width: 1; }
+.uml-empty { padding: 1rem; }
+.dlg .uml-textblock { margin-top: .6rem; }
+.dlg .uml-texthead { display: flex; align-items: center; justify-content: space-between; margin-bottom: .3rem; font-size: 12.5px; font-weight: 600; color: var(--fg-2); }
+.dlg textarea.uml-text { width: 100%; resize: vertical; border: 1px solid var(--rule); border-radius: 4px; background: var(--code-bg); color: var(--fg); font: 12px/1.45 var(--mono); padding: .5rem; }
+.dlg:has(.uml-text) { width: min(640px, 94vw); }
+
 /* bottom panel: console and problems */
 .splitter { height: 9px; flex: none; cursor: row-resize; position: relative; margin: 0 1rem; touch-action: none; }
 .splitter::after { content: ""; position: absolute; left: 50%; top: 3px; width: 2.5rem; height: 3px; margin-left: -1.25rem; border-radius: 2px; background: var(--rule); }
@@ -339,6 +357,8 @@ a.sb-item { text-decoration: none; }
 .dlg .buttons { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .3rem; }
 .dlg .share-row { display: flex; gap: .5rem; }
 .dlg .share-row input { flex: 1; min-width: 0; }
+.dlg .share-embed { margin: .75rem 0 0; font-size: 13px; }
+.dlg .share-embed a { color: var(--accent); }
 .dlg table.keys { border-collapse: collapse; width: 100%; font-size: 13.5px; }
 .dlg table.keys td { padding: .35rem 0; border-bottom: 1px solid var(--rule); }
 .dlg table.keys td:last-child { text-align: right; }

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>compu.tr</title>
+<link rel="stylesheet" href="/embed/embed.css">
+<script>/* the theme asked for in the address (?theme=light|dark), before the page is drawn */
+try { var th = new URLSearchParams(location.search).get("theme"); if (th === "light" || th === "dark") document.documentElement.dataset.theme = th; } catch (e) { }</script>
+<link rel="modulepreload" href="/app/embed.js">
+</head>
+<body>
+<div class="bar">
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <span class="sp"></span>
+  <button class="act run" id="runBtn" type="button" disabled><span class="ico" aria-hidden="true">▶</span><span id="runText">Çalıştır</span></button>
+  <a class="act brand" id="openBtn" href="/" target="_blank" rel="noopener"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f6feb"/><path d="M12 9c-2.5 0-3 1.2-3 3v1.6c0 1.2-.6 2-2 2.4 1.4.4 2 1.2 2 2.4V20c0 1.8.5 3 3 3M20 9c2.5 0 3 1.2 3 3v1.6c0 1.2.6 2 2 2.4-1.4.4-2 1.2-2 2.4V20c0 1.8-.5 3-3 3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="openText"><b>compu<span>.tr</span></b></span></a>
+</div>
+<div id="ed"><p class="loading" id="loading">…</p></div>
+<section class="console" id="console" hidden aria-labelledby="consoleTitle">
+  <div class="chead"><b id="consoleTitle">Çıktı</b><span class="st" id="status" role="status"></span><button class="x" id="closeBtn" type="button" aria-label="Kapat">×</button></div>
+  <pre class="out" id="out" tabindex="0" aria-live="polite"></pre>
+  <form class="stdin" id="stdinBox" hidden><span aria-hidden="true">›</span><input id="stdin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></form>
+</section>
+<script type="module" src="/app/embed.js"></script>
+</body>
+</html>

@@ -9,6 +9,7 @@ import { EXAMPLES, starter } from "./examples.js";
 import { outline as outlineOf } from "./outline.js";
 import { library, docUrl, typeParts, typeParamParts, modifiers } from "./javalib.js";
 import { resolveJava, resolveC, identifierAt } from "./navigate.js";
+import { model as umlModel, layout as umlLayout, svg as umlSvg, mermaid as umlMermaid, plantuml as umlPlantuml } from "./uml.js";
 import * as F from "./files.js";
 
 // ---------- helpers ----------
@@ -68,6 +69,9 @@ const dirName = (p) => (p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "");
 const cmp = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 // a class of the Java library shown read-only (go to definition): tab path "jdk:java/lang/String"
 const isLibTab = (p) => typeof p === "string" && p.startsWith("jdk:");
+// the project's UML class diagram, a tab of its own
+const UML_TAB = "uml:";
+const isViewTab = (p) => isLibTab(p) || p === UML_TAB;
 const libTabName = (p) => p.slice(p.lastIndexOf("/") + 1).replace(/\$/g, ".");
 const isCode = (p, lang) => (lang === "c" ? /\.[ch]$/.test(p) : /\.java$/.test(p));
 
@@ -342,6 +346,7 @@ function menus() {
   const viewMenu = [
     { label: java ? t("v_explorer") : t("v_files"), checked: !$("ide").classList.contains("no-side"), act: () => toggleSide() },
     { label: t("v_outline"), checked: view.outline, act: () => setOutline(!view.outline) },
+    { label: t("uml"), act: () => openFile(UML_TAB) },
     { label: t("v_panel"), checked: view.panel, act: () => setPanel(!view.panel) },
     "-",
     { label: t("v_console"), act: () => showPanelTab("console") },
@@ -446,8 +451,8 @@ function openProject(p, { save = true } = {}) {
   editors.clear(); diags.clear();
   project = p;
   project.runTarget ||= "";
-  project.open = project.open.filter(x => project.files[x] !== undefined || isLibTab(x));
-  if (project.active && project.files[project.active] === undefined && !isLibTab(project.active)) project.active = project.open[0] || null;
+  project.open = project.open.filter(x => project.files[x] !== undefined || isViewTab(x));
+  if (project.active && project.files[project.active] === undefined && !isViewTab(project.active)) project.active = project.open[0] || null;
   selectedDir = project.active ? dirName(project.active) : "";
   if (save) persist(); else F.pref.set("last-" + ws, project.id);
   warmCompiler(ws);
@@ -683,9 +688,9 @@ function renderTabs() {
   const tabs = $("tabs");
   tabs.replaceChildren();
   for (const path of project.open) {
-    const tab = el("div", { class: "tab" + (path === project.active ? " active" : "") + (hasErr(path) ? " err" : "") + (isLibTab(path) ? " libtab" : ""), role: "tab", tabindex: "0", title: isLibTab(path) ? path.slice(4).replace(/[/$]/g, ".") : path, "aria-selected": String(path === project.active) },
-      isLibTab(path) ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "J" }) : ficon(path),
-      el("span", { class: "name", text: isLibTab(path) ? libTabName(path) + ".class" : baseName(path) }),
+    const tab = el("div", { class: "tab" + (path === project.active ? " active" : "") + (hasErr(path) ? " err" : "") + (isViewTab(path) ? " libtab" : ""), role: "tab", tabindex: "0", title: isLibTab(path) ? path.slice(4).replace(/[/$]/g, ".") : path === UML_TAB ? t("uml") : path, "aria-selected": String(path === project.active) },
+      isLibTab(path) ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "J" }) : path === UML_TAB ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "U" }) : ficon(path),
+      el("span", { class: "name", text: isLibTab(path) ? libTabName(path) + ".class" : path === UML_TAB ? t("uml_tab") : baseName(path) }),
       el("button", { class: "x", title: t("close_tab"), "aria-label": t("close_tab"), onclick: (e) => { e.stopPropagation(); closeTab(path); } }, svg(ICON.x)));
     tab.addEventListener("click", () => openFile(path));
     tab.addEventListener("auxclick", (e) => { if (e.button === 1) closeTab(path); });
@@ -700,6 +705,7 @@ const editorLang = (path) => (isCode(path, ws) ? ws : null);
 
 function makeEditor(path) {
   if (isLibTab(path)) return makeClassView(path);
+  if (path === UML_TAB) return makeUmlView();
   const pane = el("div", { class: "ed-pane" });
   $("editors").append(pane);
   const lang = editorLang(path);
@@ -755,7 +761,7 @@ function showEditor(path) {
   renderOutline(); updatePos();
 }
 function openFile(path, { focus = true } = {}) {
-  if (project.files[path] === undefined && !isLibTab(path)) return;
+  if (project.files[path] === undefined && !isViewTab(path)) return;
   if (!project.open.includes(path)) {
     const i = project.open.indexOf(project.active);
     project.open.splice(i < 0 ? project.open.length : i + 1, 0, path);
@@ -780,6 +786,7 @@ function closeTab(path) {
 }
 function onEdit(path, text) {
   project.files[path] = text;
+  scheduleUml();
   scheduleSave();
   scheduleCheck(path);
   scheduleMain();
@@ -1135,6 +1142,125 @@ async function deleteDialog(path, isDir) {
   renderTree(); renderTabs(); showEditor(project.active); updateMain(); renderProblems();
 }
 
+// ---------- UML class diagram ----------
+let umlTimer = null;
+function scheduleUml() {
+  clearTimeout(umlTimer);
+  umlTimer = setTimeout(() => { if (project?.active === UML_TAB) editors.get(UML_TAB)?.refresh(); }, 600);
+}
+const download = (blob, name) => {
+  const a = el("a", { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+function makeUmlView() {
+  const pane = el("div", { class: "ed-pane uml-pane", tabindex: "-1" });
+  const canvas = el("div", { class: "uml-canvas" });
+  const opts = { members: F.pref.get("uml-members", "1") === "1", library: F.pref.get("uml-library", "1") === "1", uses: F.pref.get("uml-uses", "1") === "1" };
+  let zoom = Math.min(3, Math.max(0.2, +F.pref.get("uml-zoom", 1) || 1)), lastKey = "", L = null, mdl = null, svgEl = null;
+  const zoomLabel = el("span", { class: "uml-zoom" });
+  const toggle = (key, label) => {
+    const cb = Object.assign(el("input", { type: "checkbox" }), { checked: opts[key] });
+    cb.addEventListener("change", () => { opts[key] = cb.checked; F.pref.set("uml-" + key, cb.checked ? "1" : "0"); render(true); });
+    return el("label", { class: "uml-opt" }, cb, label);
+  };
+  const libToggle = toggle("library", t("uml_library"));
+  const fileBase = () => (project.name.replace(/[\\/:*?"<>|]+/g, "_").trim() || "project") + "-uml";
+  const exportSvg = () => {
+    if (!svgEl) return;
+    const c = svgEl.cloneNode(true);
+    c.setAttribute("width", L.W); c.setAttribute("height", L.H);
+    download(new Blob([new XMLSerializer().serializeToString(c)], { type: "image/svg+xml" }), fileBase() + ".svg");
+  };
+  const exportPng = () => {
+    if (!svgEl) return;
+    const c = svgEl.cloneNode(true);
+    c.setAttribute("width", L.W); c.setAttribute("height", L.H);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(c)], { type: "image/svg+xml" }));
+    const img = new Image();
+    img.onload = () => {
+      const scale = 2, cv = el("canvas");
+      cv.width = L.W * scale; cv.height = L.H * scale;
+      const ctx = cv.getContext("2d");
+      ctx.scale(scale, scale); ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      cv.toBlob((b) => b && download(b, fileBase() + ".png"), "image/png");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast(t("uml_export_failed"), true); };
+    img.src = url;
+  };
+  const exportText = () => {
+    if (!mdl) return;
+    const block = (title, text) => {
+      const ta = el("textarea", { class: "uml-text", readonly: true, spellcheck: "false", rows: "8", "aria-label": title });
+      ta.value = text;
+      const copy = el("button", { class: "btn plain", type: "button", text: t("copy"), onclick: async () => { ta.select(); try { await navigator.clipboard.writeText(text); } catch { document.execCommand("copy"); } toast(t("uml_copied", { what: title })); } });
+      return el("div", { class: "uml-textblock" }, el("div", { class: "uml-texthead" }, el("span", { text: title }), copy), ta);
+    };
+    dialog({ title: t("uml_text_title"), text: t("uml_text_note"), extra: el("div", {}, block("Mermaid", umlMermaid(mdl)), block("PlantUML", umlPlantuml(mdl))), ok: t("close"), cancel: false });
+  };
+  const btn = (label, title, act) => el("button", { class: "btn sm", type: "button", title, text: label, onclick: act });
+  const applyZoom = () => {
+    zoomLabel.textContent = Math.round(zoom * 100) + "%";
+    if (svgEl && L) { svgEl.style.width = Math.round(L.W * zoom) + "px"; svgEl.style.height = Math.round(L.H * zoom) + "px"; }
+  };
+  const setZoom = (z) => { zoom = Math.min(3, Math.max(0.2, z)); F.pref.set("uml-zoom", String(zoom)); applyZoom(); };
+  const fit = () => { if (L) setZoom(Math.min(1.5, (canvas.clientWidth - 24) / L.W, (canvas.clientHeight - 24) / L.H)); };
+  const bar = el("div", { class: "uml-bar" },
+    el("span", { class: "uml-title", text: t("uml") }),
+    toggle("members", t("uml_members")), toggle("uses", t("uml_uses")), libToggle,
+    el("span", { class: "grow" }),
+    btn("−", t("uml_zoom_out"), () => setZoom(zoom / 1.2)), zoomLabel, btn("+", t("uml_zoom_in"), () => setZoom(zoom * 1.2)),
+    btn(t("uml_fit"), t("uml_fit_title"), fit),
+    el("span", { class: "tsep" }),
+    btn("SVG", t("uml_svg_title"), exportSvg), btn("PNG", t("uml_png_title"), exportPng), btn(t("uml_text"), t("uml_text_title"), exportText));
+  pane.append(bar, canvas);
+  $("editors").append(pane);
+
+  // a box or a member: its definition in the code
+  canvas.addEventListener("click", (e) => {
+    const g = e.target.closest?.("g.hit");
+    if (!g) return;
+    const line = +(e.target.closest("[data-line]")?.dataset.line || g.dataset.line);
+    gotoLocation(g.dataset.path, line);
+  });
+  canvas.addEventListener("wheel", (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+  }, { passive: false });
+
+  const measure = (font) => {
+    const ctx = el("canvas").getContext("2d");
+    ctx.font = `12px ${font}`;
+    return ctx.measureText("MMMMMMMMMM").width / 10 || 7.2;
+  };
+  function render(force) {
+    if (!project) return;
+    const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    const font = getComputedStyle(canvas).fontFamily;
+    const key = JSON.stringify([ws, project.files, opts, dark, font]);
+    if (!force && key === lastKey) return;
+    lastKey = key;
+    libToggle.hidden = ws !== "java";
+    mdl = umlModel(project.files, ws);
+    const shown = mdl.nodes.filter(n => !n.external);
+    if (!shown.length) { svgEl = null; L = null; canvas.replaceChildren(el("div", { class: "cls-note uml-empty", text: t(ws === "c" ? "uml_empty_c" : "uml_empty") })); return; }
+    const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+    const colors = { bg: v("--bg"), fg: v("--fg"), muted: v("--muted"), rule: v("--rule"), accent: v("--accent"), box: v("--code-bg") };
+    L = umlLayout(mdl, { ...opts, library: ws === "java" && opts.library, charW: measure(font), lineH: 17 });
+    canvas.innerHTML = umlSvg(L, { colors, font });
+    svgEl = canvas.querySelector("svg");
+    applyZoom();
+  }
+  render(true);
+  return {
+    pane, lang: null, view: null, getValue: () => "", focus: () => pane.focus({ preventScroll: true }), goto() { }, pos: () => null,
+    setDiags() { }, errorCount: () => 0, destroy: () => pane.remove(), refresh: () => render(false),
+  };
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => editors.get(UML_TAB)?.refresh());
+
 // ---------- go to definition ----------
 // Ctrl/Cmd + click (or F3) on a name: the project's code opens at its declaration; a class of the
 // Java library opens as a read-only class view of the chosen version (members, documentation).
@@ -1340,7 +1466,7 @@ function renderOutline() {
   box.replaceChildren();
   const path = project.active;
   if (!path) { box.append(el("div", { class: "onone", text: t("outline_nofile") })); return; }
-  if (!isCode(path, ws)) { box.append(el("div", { class: "onone", text: isLibTab(path) ? t("outline_lib") : t("outline_none") })); return; }
+  if (!isCode(path, ws)) { box.append(el("div", { class: "onone", text: isLibTab(path) ? t("outline_lib") : path === UML_TAB ? t("outline_uml") : t("outline_none") })); return; }
   let items = [];
   try { items = outlineOf(project.files[path], ws); } catch { items = []; }
   if (!items.length) { box.append(el("div", { class: "onone", text: t("outline_empty") })); return; }
@@ -1368,6 +1494,7 @@ function setOutline(on) {
   editors.get(project?.active)?.refresh();
 }
 $("tbOutline").addEventListener("click", () => setOutline(!view.outline));
+$("tbUml").addEventListener("click", () => openFile(UML_TAB));
 $("outlineCloseBtn").addEventListener("click", () => setOutline(false));
 
 // ---------- status bar ----------
@@ -1612,9 +1739,9 @@ const chosenLocale = () => $("localeSel").value || P.browserLocale();
 // ---------- share ----------
 async function share() {
   flushSave();
-  let url;
+  let url, data;
   try {
-    const data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: ws, release: ws === "java" && RELEASES.length ? releaseOf(project) : null });
+    data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: ws, release: ws === "java" && RELEASES.length ? releaseOf(project) : null });
     url = `${location.origin}${location.pathname}?lang=${ws}#p=${data}`;
   } catch (e) { toast(String(e.message || e), true); return; }
   const input = el("input", { type: "text", class: "mono", readonly: true, "aria-label": t("share_title"), "data-skip": "1" });
@@ -1625,7 +1752,9 @@ async function share() {
     toast(t("copied"));
   } });
   const box = el("div", { class: "share-row" }, input, copy);
-  const p = dialog({ title: t("share_title"), text: t("share_text"), warn: url.length > 8000 ? t("share_long", { n: url.length.toLocaleString(ui) }) : null, extra: box, ok: t("close"), cancel: false });
+  // the same project as a runnable editor in another site (/yerlestir/ writes the code to paste)
+  const embed = el("p", { class: "share-embed" }, el("a", { href: `/yerlestir/#p=${data}`, target: "_blank", rel: "noopener", text: t("share_embed") }));
+  const p = dialog({ title: t("share_title"), text: t("share_text"), warn: url.length > 8000 ? t("share_long", { n: url.length.toLocaleString(ui) }) : null, extra: el("div", {}, box, embed), ok: t("close"), cancel: false });
   input.addEventListener("focus", () => input.select());
   setTimeout(() => { input.focus(); input.select(); }, 0);
   await p;

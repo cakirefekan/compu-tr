@@ -19,3 +19,8 @@ index fae452d..75fdfea 100644
  
    FILE *fp = fopen(fn, "r");
    if (fp == NULL) {
+
+compu.tr change to the sysroot (scripts/xcc-stdio.py): usr/include/stdio.h gains inline wrappers
+so that the functions that read stdin (fgetc, getc, getchar, fgets, fread, getline, scanf, fscanf,
+vfscanf) flush stdout first, as a C library on a terminal does: a prompt printed without a newline
+is shown before the program waits for input.

@@ -28,7 +28,7 @@
     "sun/util/logging/PlatformLogger.java"
   ],
   "rt": [
-    "org/teavm/classlib/impl/CompuStreams.java"
+    "org/teavm/classlib/impl/ComputrStreams.java"
   ],
   "mixins": [
     {

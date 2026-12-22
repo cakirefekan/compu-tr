@@ -1,6 +1,6 @@
 // compu.tr: the signature of the enum registry; the build replaces this class with the one
 // tools/EnumRegistry.java generates for the enums of the ported classes.
-package jdk.internal.compu;
+package jdk.internal.computr;
 
 public final class EnumRegistry {
     private EnumRegistry() {

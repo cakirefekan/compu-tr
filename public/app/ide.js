@@ -104,7 +104,7 @@ let selectedDir = null;      // the folder/package the wizards start in
 const view = {
   outline: F.pref.get("show-outline", "1") === "1",
   panel: F.pref.get("show-panel", "1") === "1",
-  ptab: F.pref.get("panel-tab", "console") === "problems" ? "problems" : "console",
+  ptab: ["problems", "terminal"].includes(F.pref.get("panel-tab", "console")) ? F.pref.get("panel-tab") : "console",
   mode: F.pref.get("explorer-mode", "pkg") === "dir" ? "dir" : "pkg",
 };
 const explorerMode = () => (ws === "java" ? view.mode : "dir");
@@ -365,6 +365,7 @@ function menus() {
     "-",
     { label: t("v_console"), act: () => showPanelTab("console") },
     { label: t("v_problems"), act: () => showPanelTab("problems") },
+    { label: t("v_terminal"), key: "Ctrl+`", act: () => showPanelTab("terminal") },
     ...(java ? ["-", { label: t("v_mode_pkg"), radio: true, checked: view.mode === "pkg", act: () => setMode("pkg") }, { label: t("v_mode_dir"), radio: true, checked: view.mode === "dir", act: () => setMode("dir") }] : []),
     "-",
     { head: t("theme") },
@@ -470,6 +471,7 @@ function uniqueName(base) {
 function openProject(p, { save = true } = {}) {
   flushSave();
   stopRun();
+  if (term && project?.id !== p.id) term.reset();
   for (const ed of editors.values()) ed.destroy();
   editors.clear(); diags.clear();
   project = p;
@@ -1921,6 +1923,7 @@ function showPanelTab(tab) {
   for (const b of document.querySelectorAll("[data-ptab]")) b.setAttribute("aria-selected", String(b.dataset.ptab === tab));
   if (!view.panel) setPanel(true);
   if (narrow.matches) setView("output");
+  if (tab === "terminal") ensureTerm().then(x => x.focus());
 }
 for (const b of document.querySelectorAll("[data-ptab]")) b.addEventListener("click", () => showPanelTab(b.dataset.ptab));
 function setPanel(on) {
@@ -1929,6 +1932,56 @@ function setPanel(on) {
   editors.get(project?.active)?.refresh();
 }
 $("panelCloseBtn").addEventListener("click", () => setPanel(false));
+
+// ---------- terminal (terminal.js, loaded when first shown) ----------
+let term = null, termLoad = null;
+function ensureTerm() {
+  termLoad ||= import("./terminal.js").then(M => (term = M.createTerminal($("term"), {
+    files: () => project.files,
+    dirs: () => project.dirs,
+    apply: applyTerminal,
+    release: () => releaseOf(project),
+    t: (k, v) => t(k, v),
+    et: () => engineT(ui),
+    explain: (e) => explainException(e, engineT(ui)),
+    locale: () => chosenLocale(),
+    uiLang: () => ui,
+    openFile: (p) => openFile(p),
+  })));
+  return termLoad;
+}
+// files that terminal commands made, changed or removed
+function applyTerminal({ set, del, dirs }) {
+  let any = false;
+  for (const [p, text] of Object.entries(set)) {
+    project.files[p] = text;
+    const ed = editors.get(p);
+    if (ed && ed.getValue() !== text) {
+      if (ed.replaceAll) ed.replaceAll(text);
+      else { ed.destroy(); editors.delete(p); }
+    }
+    diags.delete(p);
+    any = true;
+  }
+  for (const p of del) {
+    delete project.files[p];
+    const ed = editors.get(p);
+    if (ed) { ed.destroy(); editors.delete(p); }
+    diags.delete(p);
+    any = true;
+  }
+  const sorted = (a) => JSON.stringify([...a].sort());
+  if (sorted(dirs) !== sorted(project.dirs)) { project.dirs = [...dirs]; any = true; }
+  if (!any) return;
+  project.open = project.open.filter(x => project.files[x] !== undefined || isViewTab(x));
+  if (project.active && project.files[project.active] === undefined && !isViewTab(project.active)) project.active = project.open[0] || null;
+  if (project.runTarget && !P.mains(ws, project.files, engineOpts()).some(m => m.cls === project.runTarget)) project.runTarget = "";
+  persist();
+  renderTree(); renderTabs(); showEditor(project.active); updateMain(); renderProblems();
+  scheduleUml(); scheduleOutline();
+  if (project.active) scheduleCheck(project.active, 300);
+  scheduleSweep(1500);
+}
 
 // ---------- console ----------
 const out = $("out");
@@ -2323,6 +2376,11 @@ addEventListener("keydown", (e) => {
   if (!e.isTrusted) return;
   if (mod && e.key === "Enter" && !$("dlg").open) { e.preventDefault(); e.stopPropagation(); runProject(); }
   else if (mod && (e.key === "s" || e.key === "S") && !e.shiftKey) { e.preventDefault(); saveNow(); }
+  else if (e.ctrlKey && (e.key === "`" || e.code === "Backquote") && !$("dlg").open) {
+    e.preventDefault(); e.stopPropagation();
+    if (view.panel && view.ptab === "terminal" && $("term").contains(document.activeElement)) setPanel(false);
+    else showPanelTab("terminal");
+  }
   else if (e.key === "Escape" && popState) closePopup();
   else if ((e.key === "F3" || e.key === "F12") && !$("dlg").open) {
     const ed = editors.get(project?.active);
@@ -2332,7 +2390,7 @@ addEventListener("keydown", (e) => {
 
 // another tab changed this project: take its files when this tab has nothing unsaved
 addEventListener("storage", (e) => {
-  if (!project || e.key !== "compu:project:" + project.id || saveTimer || running) return;
+  if (!project || e.key !== "computr:project:" + project.id || saveTimer || running) return;
   const p = F.loadProject(project.id);
   if (!p) return;
   // only when the other tab changed the code, the folders, the name or the Java version
@@ -2357,6 +2415,7 @@ addEventListener("storage", (e) => {
   // the tab shown before, without opening a panel that was closed
   $("panel").dataset.tab = view.ptab;
   for (const b of document.querySelectorAll("[data-ptab]")) b.setAttribute("aria-selected", String(b.dataset.ptab === view.ptab));
+  if (view.ptab === "terminal" && view.panel) ensureTerm();
   applyTexts();
   fillLocales();
   loadLocaleList();

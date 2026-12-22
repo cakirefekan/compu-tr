@@ -1,0 +1,23 @@
+{
+  "title": "java.util.Collections",
+  "description": "OpenJDK 25's java.util.Collections, unchanged (with its package-private helper java.util.Comparators), in place of TeaVM's own (which made its wrappers as anonymous classes): the unmodifiable, synchronized, checked, empty and singleton collections, reverse order, shuffle, frequency and the rest are the JDK's classes, with the JDK's names (Collections$UnmodifiableRandomAccessList ...) and behaviour. List.sort is the JDK's default method (TeaVM's called Collections.sort, which now calls List.sort).",
+  "origin": "OpenJDK 25 (src.zip, unchanged)",
+  "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+  "requires": [
+    "jdk-internal",
+    "stream"
+  ],
+  "jdk": [
+    "java/util/Collections.java",
+    "java/util/Comparators.java"
+  ],
+  "dropRuntime": [
+    "org/teavm/classlib/java/util/TCollections"
+  ],
+  "mixins": [
+    {
+      "target": "org/teavm/classlib/java/util/TList",
+      "source": "mixins/TList__Mixin.java"
+    }
+  ]
+}

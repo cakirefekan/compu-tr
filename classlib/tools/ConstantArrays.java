@@ -6,7 +6,7 @@
 // a table of thousands of numbers (Unicode script ranges, case tables) becomes a static
 // initializer of tens of thousands of instructions. TeaVM's compiler is slow on such methods and
 // every program that reaches the class pays for it. This tool replaces such a sequence with one
-// string constant and a call that decodes it (jdk.internal.compu.ArrayData):
+// string constant and a call that decodes it (jdk.internal.computr.ArrayData):
 //   int[], short[], char[], byte[], long[], boolean[], float[], double[] of constants;
 //   String[] of constants and nulls;
 //   arrays of the constants of one enum (by their ordinals; the array keeps its type).
@@ -21,7 +21,7 @@ import java.util.*;
 import java.util.stream.*;
 
 public class ConstantArrays {
-    static final ClassDesc DATA = ClassDesc.of("org.teavm.classlib.jdk.internal.compu.ArrayData");
+    static final ClassDesc DATA = ClassDesc.of("org.teavm.classlib.jdk.internal.computr.ArrayData");
     static int min = 64;
     static final Map<String, Boolean> ENUMS = new HashMap<>();   // internal name -> is an enum
     static Path lib;

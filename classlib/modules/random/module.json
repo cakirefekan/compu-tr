@@ -1,0 +1,19 @@
+{
+  "title": "java.util.Random",
+  "description": "OpenJDK 25's java.util.Random, unchanged, in place of TeaVM's: the same 48-bit linear congruential generator, seed scrambling and nextInt(bound)/nextDouble/nextGaussian algorithms as the JDK, so a Random with a given seed gives the JDK's numbers (Collections.shuffle(list, new Random(42)) shuffles as on a JVM), plus the RandomGenerator methods and the int/long/double streams.",
+  "origin": "OpenJDK 25 (src.zip, unchanged)",
+  "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+  "requires": [
+    "concurrent",
+    "jdk-internal",
+    "stream",
+    "vm-access"
+  ],
+  "jdk": [
+    "java/util/Random.java"
+  ],
+  "dropRuntime": [
+    "org/teavm/classlib/java/util/TRandom.class",
+    "org/teavm/classlib/java/util/TRandom$"
+  ]
+}

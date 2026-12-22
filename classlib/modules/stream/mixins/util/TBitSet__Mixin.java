@@ -3,6 +3,6 @@ package org.teavm.classlib.java.util;
 
 final class TBitSet__Mixin {
     public java.util.stream.IntStream stream() {
-        return org.teavm.classlib.impl.CompuStreams.setBits((java.util.BitSet) (Object) this);
+        return org.teavm.classlib.impl.ComputrStreams.setBits((java.util.BitSet) (Object) this);
     }
 }

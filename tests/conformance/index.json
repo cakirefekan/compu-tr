@@ -7,6 +7,13 @@
   "input": false
  },
  {
+  "name": "collections",
+  "files": [
+   "Main.java"
+  ],
+  "input": false
+ },
+ {
   "name": "concurrency",
   "files": [
    "Main.java"

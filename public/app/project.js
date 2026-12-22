@@ -89,12 +89,12 @@ function javaSources(files, release = LATEST) {
   return { sources, notes, errors };
 }
 
-const LAUNCHER = "CompuRun";
+const LAUNCHER = "ComputrRun";
 // The launcher ends the program as a JVM does: after main, it waits for every non-daemon thread,
 // then exits (daemon threads, such as idle pool workers, do not keep it alive). An exception out of
 // main is reported (##RUN-EXC##, shown by the page) and the exit status is 1.
 function launcher(main) {
-  const call = `${main.isStatic ? main.simple : `new ${main.simple}()`}.main(${main.withArgs ? "new String[0]" : ""})`;
+  const call = `${main.isStatic ? main.simple : `new ${main.simple}()`}.main(${main.withArgs ? "args" : ""})`;
   return `${main.pkg ? `package ${main.pkg};\n` : ""}public class ${LAUNCHER} {
     public static void main(String[] args) throws Exception {
         int status = 0;
@@ -212,7 +212,8 @@ export function browserLocale() {
 // Where there is no console channel (a page that is not cross-origin isolated), stdin is the input
 // given; with replay, a program that wants more ends with {status: "need-input"}, and the page runs
 // it again with the longer input (seed and clockBase keep Math.random and the clock the same).
-export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdin, replay = false, seed, clockBase } = {}) {
+// args: the program's command-line arguments (String[] args, argv after the program's name).
+export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdin, replay = false, seed, clockBase, args = [] } = {}) {
   const w = new Worker(lang === "c" ? "/runtime/c-run-worker.js" : "/runtime/run-worker.js", { type: "module" });
   const buffer = interactive() && !replay ? new SharedArrayBuffer(SIZE) : null;
   const writer = buffer ? stdinWriter(buffer) : null;
@@ -248,8 +249,8 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdi
   });
   arm();
   const given = buffer ? {} : { replay, seed, clockBase };
-  w.postMessage(lang === "c" ? { wasm, args: [], stdin: buffer ? "" : stdin || "", stdinBuffer: buffer, ...given }
-    : { wasm, args: [], stdinBuffer: buffer, locale: locale || "", ...(buffer ? {} : { stdinText: stdin ?? null }), ...given });
+  w.postMessage(lang === "c" ? { wasm, args, stdin: buffer ? "" : stdin || "", stdinBuffer: buffer, ...given }
+    : { wasm, args, stdinBuffer: buffer, locale: locale || "", ...(buffer ? {} : { stdinText: stdin ?? null }), ...given });
   return {
     promise,
     stop: () => finish({ status: "stopped" }),

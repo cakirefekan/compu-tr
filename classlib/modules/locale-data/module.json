@@ -72,7 +72,7 @@
         "getDefault()Lorg/teavm/classlib/java/util/TLocale;:getDefault$orig",
         "setDefault(Lorg/teavm/classlib/java/util/TLocale;)V:setDefault$orig"
       ],
-      "afterInit": "compuNormalize"
+      "afterInit": "computrNormalize"
     },
     {
       "target": "org/teavm/classlib/java/lang/TString",

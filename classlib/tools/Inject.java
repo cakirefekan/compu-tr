@@ -19,7 +19,7 @@
 // (an empty body; such methods are not copied) and calls it.
 // ctor=(Ljava/lang/ThreadGroup;Ljava/lang/Runnable;)V|(Ljava/lang/Runnable;)V|2 adds a constructor
 // that calls another constructor of the target with some of its arguments (numbered from 1).
-// afterInit=compuNormalize makes every constructor of the target call this()V method of the
+// afterInit=computrNormalize makes every constructor of the target call this()V method of the
 // mixin before it returns (constructors cannot be replaced by a mixin).
 import java.lang.classfile.*;
 import java.lang.classfile.attribute.*;
@@ -80,8 +80,21 @@ public class Inject {
     }
 
     public static void main(String[] args) throws Exception {
+        // cp=<dir>: a tree of the library's classes, so the stack maps of the target's own methods can
+        // be made when they use library classes (TList.reversed() and TReversedList, ...)
+        Path cp = null;
+        for (int i = 3; i < args.length; i++) if (args[i].startsWith("cp=")) cp = Path.of(args[i].substring(3));
+        ClassHierarchyResolver resolver = ClassHierarchyResolver.defaultResolver();
+        if (cp != null) {
+            Path root = cp;
+            resolver = resolver.orElse(ClassHierarchyResolver.ofResourceParsing(desc -> {
+                String d = desc.descriptorString();
+                Path f = root.resolve(d.substring(1, d.length() - 1) + ".class");
+                try { return Files.exists(f) ? Files.newInputStream(f) : null; } catch (java.io.IOException e) { return null; }
+            }));
+        }
         ClassFile cf = ClassFile.of(ClassFile.StackMapsOption.GENERATE_STACK_MAPS, ClassFile.DebugElementsOption.DROP_DEBUG,
-                ClassFile.ConstantPoolSharingOption.NEW_POOL);
+                ClassFile.ConstantPoolSharingOption.NEW_POOL, ClassFile.ClassHierarchyResolverOption.of(resolver));
         ClassModel target = cf.parse(Files.readAllBytes(Path.of(args[0])));
         ClassModel mixin = cf.parse(Files.readAllBytes(Path.of(args[1])));
         from = mixin.thisClass().asSymbol();

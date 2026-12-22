@@ -1,6 +1,6 @@
 // compu.tr: the locale data of JDK 25 (CLDR), as classlib/modules/locale-data/gen/LocaleData.java
 // writes it, for TeaVM's locale-sensitive classes. A locale's data is loaded from the worker running
-// the program ("compuLocale" imports, runtime/run-worker.js) the first time it is used: the file of
+// the program ("computrLocale" imports, runtime/run-worker.js) the first time it is used: the file of
 // the locale's tag, merged over its parents (the tag without its last subtag, then "und"), so only
 // the locales a program uses are fetched. The longest tag the JDK has data for is used
 // (tr-TR -> tr-TR, xx-YY -> und).
@@ -14,25 +14,25 @@ public final class LocaleDataStore {
     private LocaleDataStore() {
     }
 
-    @Import(module = "compuLocale", name = "begin")
+    @Import(module = "computrLocale", name = "begin")
     private static native void begin();
 
-    @Import(module = "compuLocale", name = "put")
+    @Import(module = "computrLocale", name = "put")
     private static native void put(char c);
 
     /** Loads the data of the tag sent with begin/put; its length in chars (read with get). */
-    @Import(module = "compuLocale", name = "load")
+    @Import(module = "computrLocale", name = "load")
     private static native int load();
 
     /** The JDK's locale tags, one per line; its length in chars (read with get). */
-    @Import(module = "compuLocale", name = "index")
+    @Import(module = "computrLocale", name = "index")
     private static native int index();
 
-    @Import(module = "compuLocale", name = "get")
+    @Import(module = "computrLocale", name = "get")
     private static native char get(int i);
 
     /** The default locale chosen for this run (a tag such as "tr-TR"); its length, 0 for none. */
-    @Import(module = "compuLocale", name = "defaultTag")
+    @Import(module = "computrLocale", name = "defaultTag")
     private static native int defaultTagLength();
 
     /** The default locale chosen where the program runs (the page's setting), or null. */

@@ -2,7 +2,7 @@
 // array initializer is one store instruction per element, which TeaVM's compiler is slow on).
 // Values: chars 0..0x7FFF, 14 bits each, the top bit (0x4000) marks a following char; numbers are
 // zigzag-encoded; the first value is the length.
-package jdk.internal.compu;
+package jdk.internal.computr;
 
 public final class ArrayData {
     private ArrayData() {

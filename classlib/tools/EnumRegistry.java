@@ -5,7 +5,7 @@
 //
 //   java EnumRegistry.java <classesDir> <outDir>
 //
-// Writes org/teavm/classlib/jdk/internal/compu/EnumRegistry.class:
+// Writes org/teavm/classlib/jdk/internal/computr/EnumRegistry.class:
 //   static Enum[] constants(Class c): c.values() for an enum of classesDir, else null;
 //   static Enum[] constantsOf(Class c): the same, else TeaVM's GenericEnumSet.getConstants(c).
 // Classes are named by their Java names (the registry is outside TeaVM's substitution).
@@ -36,7 +36,7 @@ public class EnumRegistry {
                 if (isEnum && hasValues) enums.add(ClassDesc.ofInternalName(javaName(m.thisClass().asInternalName())));
             }
         }
-        ClassDesc self = ClassDesc.of("org.teavm.classlib.jdk.internal.compu.EnumRegistry");
+        ClassDesc self = ClassDesc.of("org.teavm.classlib.jdk.internal.computr.EnumRegistry");
         ClassDesc enumArray = ClassDesc.of("java.lang.Enum").arrayType();
         byte[] b = ClassFile.of().build(self, cb -> {
             cb.withFlags(ClassFile.ACC_PUBLIC | ClassFile.ACC_FINAL);
@@ -64,7 +64,7 @@ public class EnumRegistry {
                 code.aload(0).invokestatic(ClassDesc.of("java.util.GenericEnumSet"), "getConstants", MethodTypeDesc.of(enumArray, ConstantDescs.CD_Class)).areturn();
             });
         });
-        Path out = Path.of(args[1], "org/teavm/classlib/jdk/internal/compu/EnumRegistry.class");
+        Path out = Path.of(args[1], "org/teavm/classlib/jdk/internal/computr/EnumRegistry.class");
         Files.createDirectories(out.getParent());
         Files.write(out, b);
         System.out.println(enums.size() + " enums registered");

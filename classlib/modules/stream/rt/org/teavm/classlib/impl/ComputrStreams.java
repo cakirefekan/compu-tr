@@ -17,8 +17,8 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-public final class CompuStreams {
-    private CompuStreams() {
+public final class ComputrStreams {
+    private ComputrStreams() {
     }
 
     public static IntStream chars(CharSequence s) {

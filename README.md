@@ -131,12 +131,14 @@ değiştirildiğini listeler.
 | `text-normalizer` | compu.tr, API OpenJDK 25 | `java.text.Normalizer` (tarayıcının Unicode normalleştirmesi); regex'in ihtiyaç duyduğu birleşim sınıfları JDK 25 verisinden |
 | `locale-category` | compu.tr, API OpenJDK 25 | `Locale.Category`, `Locale.getDefault(Category)` |
 | `fix-decimalformat-affixes` | compu.tr | `DecimalFormat` önek/sonekleri JDK'daki gibi `""` (TeaVM `null` veriyordu) |
+| `collections` | OpenJDK 25, değişmeden | `java.util.Collections` (ve yardımcısı `Comparators`): değiştirilemez, senkronize, denetimli, boş ve tekil koleksiyonlar JDK'daki sınıf adları ve davranışlarıyla (TeaVM'inkiler anonim sınıflardı); `List.sort` JDK'daki varsayılan uygulama |
 | `concurrent` | OpenJDK 25, değişmeden | `java.util.concurrent`, `.atomic`, `.locks` paketlerinin tamamı: executor'lar ve thread havuzları, `Future`/`CompletableFuture`, `ForkJoinPool`, `CountDownLatch`, `CyclicBarrier`, `Semaphore`, `Phaser`, `Exchanger`, engelleyen ve eşzamanlı kuyruklar, haritalar, kilitler ve koşullar, atomikler ve `LongAdder` |
 | `vm-access` | compu.tr | OpenJDK kodunun JVM'den istediği alan düzeyinde atomik erişim ve bekleme: `jdk.internal.misc.Unsafe` (üretilmiş, bütün erişim çeşitleri), `VarHandle` (alan ve dizi elemanı), `Lookup.findVarHandle`, TeaVM thread'leri üzerinde `park`/`unpark` |
 | `jdk-internal` | OpenJDK 25 + compu.tr | taşınan kodun dayandığı JDK iç sınıfları: açıklamalar ve arayüzler değişmeden; `SharedSecrets`, `JavaLangAccess`, thread kapsayıcıları, `CleanerFactory`, `VM` kullanılan kadarıyla |
 | `thread-api` | OpenJDK 25 + compu.tr | `Thread.State`/`getState`, `ThreadGroup`, `getAllStackTraces`, `onSpinWait` (diğer thread'lere sıra verir), nanosaniyeli `sleep`; `ExceptionInInitializerError`, `IllegalThreadStateException`; `Math.multiplyHigh`, `Class.getGenericInterfaces`... |
 | `thread-local` | compu.tr | `ThreadLocal` (TeaVM'inki, `get()` çağrılır çağrılmaz tarayıcı derleyicisini çökertiyordu) |
 | `locale-data` | compu.tr, veri JDK 25 (CLDR) | JDK'nın 1.378 yerel ayarı için sayı simgeleri ve kalıpları, ay ve gün adları, tarih/saat kalıpları, hafta verisi, dil/ülke adları, para birimi simgeleri; JDK 25'ten üretilir (`public/runtime/data/locale/`, yerel ayar başına üst yerel ayara göre yalnızca farklar, toplam 2,2 MB) ve program bir yerel ayarı ilk kullandığında yüklenir. Ayrıca Türkçe/Azerice büyük-küçük harf kuralları (`"TITLE".toLowerCase(tr)` -> "tıtle") ve `Locale.forLanguageTag`, `getISOLanguages`, `getISOCountries` |
+| `random` | OpenJDK 25, değişmeden | `java.util.Random`: JDK'nın algoritmaları, yani aynı tohum JVM'deki sayıları verir (`new Random(42)`, `Collections.shuffle(list, rnd)`) |
 | `stream` | OpenJDK 25, değişmeden (iki dosya düzeltildi) | `java.util.stream` paketinin tamamı (sıralı ve paralel akışlar, ilkel akışlar, `Collectors`, `Gatherers`), `RandomGenerator`, `StringJoiner`, `Int/Long/DoubleSummaryStatistics`; TeaVM'in kendi stream uygulaması kaldırıldı. `String`, `CharSequence`, `Collection`, `Arrays`, `BitSet`, `BufferedReader` akışlarını JDK'daki gibi kurar. `GathererOp` ve `StreamOpFlag`'de TeaVM derleyici hatalarını aşmak için birer küçük değişiklik (dosyalarda "compu.tr:" notu) |
 | `class-api` | compu.tr | `Class.getSimpleName` JDK kuralıyla (TeaVM'inki yerel ve adsız sınıflarda çöküyordu), `getGenericInterfaces`, `descriptorString` |
 | `enum-registry` | compu.tr | taşınan sınıfların enum'ları için derleme anında üretilen kayıt: `EnumSet`/`EnumMap` sabitlerini buradan alır (`tools/EnumRegistry.java`) |
@@ -225,5 +227,8 @@ Yapılamayanlar (TeaVM'in önceden derleme mimarisi): çalışma anında sınıf
 - Yerel ayar verisi (`public/runtime/data/locale/`): Unicode CLDR, JDK 25'in taşıdığı haliyle;
   Unicode License v3.
 - TeaVM: Apache-2.0. xcc: MIT. CodeMirror: MIT.
+- Terminal komutları (`public/app/vendor/coreutils/`): uutils coreutils 0.13.0, MIT; içindeki Rust
+  paketleri MIT, Apache-2.0, Unicode-3.0 ve benzeri izin veren lisanslarla (liste `NOTICE.txt`'te).
+  `scripts/build-coreutils.sh` ile yeniden derlenir.
 
 Ayrıntılar `public/runtime/vendor/*/NOTICE.txt` dosyalarında.

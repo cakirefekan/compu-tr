@@ -36,8 +36,8 @@ public class Main {
   import { runJava, browserLocale } from "./harness.js";
   const $ = (id) => document.getElementById(id);
   const src = $("src"), out = $("out"), inp = $("in"), state = $("state");
-  src.value = localStorage.getItem("compu-playground") ?? src.value;
-  src.addEventListener("input", () => localStorage.setItem("compu-playground", src.value));
+  src.value = localStorage.getItem("computr-playground") ?? src.value;
+  src.addEventListener("input", () => localStorage.setItem("computr-playground", src.value));
   src.addEventListener("keydown", (e) => {
     if (e.key === "Tab") { e.preventDefault(); document.execCommand("insertText", false, "    "); }
     if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("run").click(); }
@@ -62,9 +62,9 @@ public class Main {
   const g2 = document.createElement("optgroup"); g2.label = "JDK 25'in bütün yerel ayarları"; sel.append(g2);
   fetch("/runtime/data/locale/index.txt").then(r => r.text()).then(text => {
     for (const t of text.split("\n").filter(t => t && t !== "und")) add(g2, t, label(t));
-    sel.value = localStorage.getItem("compu-locale") ?? "";
+    sel.value = localStorage.getItem("computr-locale") ?? "";
   });
-  sel.addEventListener("change", () => localStorage.setItem("compu-locale", sel.value));
+  sel.addEventListener("change", () => localStorage.setItem("computr-locale", sel.value));
   const chosenLocale = () => sel.value || browserLocale();
   let handle = null;
   $("run").onclick = async () => {

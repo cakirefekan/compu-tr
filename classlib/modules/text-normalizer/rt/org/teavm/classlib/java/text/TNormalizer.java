@@ -1,6 +1,6 @@
 // compu.tr: java.text.Normalizer for TeaVM (which has none). The normalization itself is the
 // browser's (String.prototype.normalize, Unicode standard NFC/NFD/NFKC/NFKD), reached through the
-// "compuText" imports of the worker running the program (runtime/run-worker.js). The API and the
+// "computrText" imports of the worker running the program (runtime/run-worker.js). The API and the
 // argument checks follow OpenJDK 25's java.text.Normalizer.
 package org.teavm.classlib.java.text;
 
@@ -17,16 +17,16 @@ public final class TNormalizer {
         NFKC
     }
 
-    @Import(module = "compuText", name = "normalizeBegin")
+    @Import(module = "computrText", name = "normalizeBegin")
     private static native void begin();
 
-    @Import(module = "compuText", name = "normalizeChar")
+    @Import(module = "computrText", name = "normalizeChar")
     private static native void put(char c);
 
-    @Import(module = "compuText", name = "normalizeEnd")
+    @Import(module = "computrText", name = "normalizeEnd")
     private static native int end(int form);
 
-    @Import(module = "compuText", name = "normalizedChar")
+    @Import(module = "computrText", name = "normalizedChar")
     private static native char get(int index);
 
     public static String normalize(CharSequence src, Form form) {

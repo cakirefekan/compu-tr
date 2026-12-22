@@ -4,10 +4,10 @@
   "origin": "compu.tr",
   "license": "Apache-2.0",
   "internal": [
-    "jdk/internal/compu/EnumRegistry.java"
+    "jdk/internal/computr/EnumRegistry.java"
   ],
   "enumRegistry": true,
   "libraryRetarget": [
-    "java/util/GenericEnumSet.getConstants(Ljava/lang/Class;)[Ljava/lang/Enum; org/teavm/classlib/jdk/internal/compu/EnumRegistry.constantsOf"
+    "java/util/GenericEnumSet.getConstants(Ljava/lang/Class;)[Ljava/lang/Enum; org/teavm/classlib/jdk/internal/computr/EnumRegistry.constantsOf"
   ]
 }

@@ -5,28 +5,28 @@
 package org.teavm.classlib.java.lang;
 
 final class TThread__Mixin {
-    public boolean compuStarted;
+    public boolean computrStarted;
     // the threads started so far (for getAllStackTraces, and for ending the program as a JVM does:
     // once main and every non-daemon thread have finished)
-    public static java.util.ArrayList<Thread> compuThreads;
+    public static java.util.ArrayList<Thread> computrThreads;
 
     private void start$orig() {
     }
 
     public void start() {
-        compuStarted = true;
-        if (compuThreads == null) {
-            compuThreads = new java.util.ArrayList<>();
+        computrStarted = true;
+        if (computrThreads == null) {
+            computrThreads = new java.util.ArrayList<>();
         }
-        compuThreads.add((Thread) (Object) this);
+        computrThreads.add((Thread) (Object) this);
         start$orig();
     }
 
     public static java.util.Map<Thread, StackTraceElement[]> getAllStackTraces() {
         java.util.Map<Thread, StackTraceElement[]> out = new java.util.HashMap<>();
         out.put(Thread.currentThread(), new StackTraceElement[0]);
-        if (compuThreads != null) {
-            for (java.util.Iterator<Thread> it = compuThreads.iterator(); it.hasNext(); ) {
+        if (computrThreads != null) {
+            for (java.util.Iterator<Thread> it = computrThreads.iterator(); it.hasNext(); ) {
                 Thread t = it.next();
                 if (t.isAlive()) {
                     out.put(t, new StackTraceElement[0]);
@@ -40,7 +40,7 @@ final class TThread__Mixin {
 
     public Thread.State getState() {
         TThread t = (TThread) (Object) this;
-        if (!compuStarted && t != (Object) Thread.currentThread()) {
+        if (!computrStarted && t != (Object) Thread.currentThread()) {
             return Thread.State.NEW;
         }
         return t.isAlive() || t == (Object) Thread.currentThread() ? Thread.State.RUNNABLE : Thread.State.TERMINATED;
@@ -48,7 +48,7 @@ final class TThread__Mixin {
 
     public final ThreadGroup getThreadGroup() {
         TThread t = (TThread) (Object) this;
-        return compuStarted && !t.isAlive() ? null : (ThreadGroup) (Object) TThreadGroup.MAIN;
+        return computrStarted && !t.isAlive() ? null : (ThreadGroup) (Object) TThreadGroup.MAIN;
     }
 
     public static void onSpinWait() {

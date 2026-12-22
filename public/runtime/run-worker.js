@@ -77,7 +77,7 @@ onmessage = async (ev) => {
         }
         return -1;
       };
-      o.compuStdin = stdin ? { read: () => stdin.read(), available: () => stdin.available() }
+      o.computrStdin = stdin ? { read: () => stdin.read(), available: () => stdin.available() }
         : given ? { read: readGiven, available: () => given.length - givenPos }
         : { read: () => -1, available: () => 0 };
       // compu.tr classlib: Unicode character names (unicode-character module), loaded on first use
@@ -93,7 +93,7 @@ onmessage = async (ev) => {
           if (i > 0) { const cp = parseInt(line.slice(0, i), 16), n = line.slice(i + 1); names.set(cp, n); byName.set(n, cp); }
         }
       };
-      o.compuUnicode = {
+      o.computrUnicode = {
         nameLength(cp) { loadNames(); const n = names.get(cp); if (n === undefined) return -1; nameBuf = n; return n.length; },
         nameChar: (i) => nameBuf.charCodeAt(i),
         lookupBegin() { lookup = ""; },
@@ -133,7 +133,7 @@ onmessage = async (ev) => {
         localeMerged.set(t, text);
         return text;
       };
-      o.compuLocale = {
+      o.computrLocale = {
         begin() { localeTag = ""; },
         put(c) { localeTag += String.fromCharCode(c); },
         load() { localeText = mergedOf(localeTag); return localeText.length; },
@@ -145,7 +145,7 @@ onmessage = async (ev) => {
       // compu.tr classlib: java.text.Normalizer (text-normalizer module) uses the browser's Unicode
       // normalization (String.prototype.normalize)
       let normIn = "", normOut = "";
-      o.compuText = {
+      o.computrText = {
         normalizeBegin() { normIn = ""; },
         normalizeChar(c) { normIn += String.fromCharCode(c); },
         normalizeEnd(form) { normOut = normIn.normalize(["NFD", "NFC", "NFKD", "NFKC"][form]); return normOut.length; },

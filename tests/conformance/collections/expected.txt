@@ -1,0 +1,22 @@
+UnmodifiableRandomAccessList UnmodifiableList UnmodifiableSet UnmodifiableMap SynchronizedRandomAccessList EmptyList SingletonList CopiesList CheckedRandomAccessList
+UOE null
+[1, 3, 3, 5, 7, 9] max=9 min=9 freq3=2 bs7=4
+[9, 7, 5, 3, 3, 1]
+[3, 1, 9, 7, 5, 3]
+[3, 1, 9, 7, 5, 3]
+[1, 3, 5, 3, 7, 9]
+[9, 7, 5, 3, 3, 1]
+[y, y, y, y] [ab, ab, ab]
+true 1 3
+[8, 9, 0, 0]
+CCE Attempt to insert class java.lang.Integer element into collection with element type class java.lang.String
+{} {k=1} [7] 0
+[0, 1, 2, 3]
+[b, a]
+[4, 5, 6] [4, 5, 6]
+{a=1, b=2} {c=3, b=2, a=1}
+[3, 2, 1] true 1033689299 true
+[2, 4, 6, 8]
+[6, 7, 8]
+30 234785527 -5843495416241995736 0.30871945533265976 false 0.2669736057242196 [2, 6, 2]
+28 {a=1, b=2, c=3}

@@ -10,7 +10,10 @@
 <link rel="stylesheet" href="/app/ide.css">
 <link rel="preload" href="/app/fonts/JetBrainsMono-wght.woff2" as="font" type="font/woff2" crossorigin>
 <script>/* the theme and code font chosen in View, before the page is drawn */
-try { var d = document.documentElement, g = function (k) { return localStorage.getItem("compu:" + k); }, v = g("theme"), z = +g("code-size");
+try { Object.keys(localStorage).forEach(function (k) { /* keys saved as "compu:..." before (files.js moveOldKeys) */
+    if (k.indexOf("compu:") === 0) { var n = "computr:" + k.slice(6); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); } });
+} catch (e) { }
+try { var d = document.documentElement, g = function (k) { return localStorage.getItem("computr:" + k); }, v = g("theme"), z = +g("code-size");
   if (v === "light" || v === "dark") d.dataset.theme = v;
   if (g("code-font") === "system") d.dataset.font = "system";
   if (z >= 10 && z <= 24) d.style.setProperty("--code-size", z + "px");
@@ -84,6 +87,7 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
         <div class="ptabs" role="tablist">
           <button class="ptab" data-ptab="console" role="tab"><span data-i18n="v_console"></span></button>
           <button class="ptab" data-ptab="problems" role="tab"><span data-i18n="v_problems"></span><span id="problemsBadge" class="pbadge" hidden></span></button>
+          <button class="ptab" data-ptab="terminal" role="tab"><span data-i18n="v_terminal"></span></button>
         </div>
         <span id="status" class="status for-console"><span class="dot"></span><span id="statusText"></span></span>
         <span class="grow"></span>
@@ -101,6 +105,9 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
       </div>
       <div class="pbody pproblems">
         <div id="problems" class="problems" role="list"></div>
+      </div>
+      <div class="pbody pterm">
+        <div id="term" class="term"></div>
       </div>
     </div>
   </section>

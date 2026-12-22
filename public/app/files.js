@@ -2,10 +2,25 @@
 // the URL's #fragment, which never reaches a server) and zip import.
 
 // ---------- storage ----------
-// compu:projects  [{id, name, updated}]        the list, newest first
-// compu:project:<id>  {id, name, files, dirs, open, active, collapsed, created, updated}
+// computr:projects  [{id, name, updated}]        the list, newest first
+// computr:project:<id>  {id, name, files, dirs, open, active, collapsed, created, updated}
+// computr:<pref>  the page's settings (pref below)
 
-const INDEX = "compu:projects", KEY = (id) => "compu:project:" + id;
+const INDEX = "computr:projects", KEY = (id) => "computr:project:" + id;
+
+// The keys were "compu:..." before: move what this browser saved under them (once; index.html does
+// the same before the page is drawn).
+export function moveOldKeys() {
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (!k.startsWith("compu:")) continue;
+      const nk = "computr:" + k.slice(6);
+      if (localStorage.getItem(nk) === null) localStorage.setItem(nk, localStorage.getItem(k));
+      localStorage.removeItem(k);
+    }
+  } catch { /* storage unavailable or full */ }
+}
+moveOldKeys();
 
 const read = (k, fallback) => {
   try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
@@ -55,8 +70,8 @@ export function makeProject(name, files, active, lang) {
 }
 
 export const pref = {
-  get: (k, d = null) => { try { return localStorage.getItem("compu:" + k) ?? d; } catch { return d; } },
-  set: (k, v) => { try { localStorage.setItem("compu:" + k, v); } catch { } },
+  get: (k, d = null) => { try { return localStorage.getItem("computr:" + k) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem("computr:" + k, v); } catch { } },
 };
 
 // ---------- share links ----------

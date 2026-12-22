@@ -10,8 +10,8 @@
   ],
   "internal": [
     "jdk/internal/invoke/MhUtil.java",
-    "jdk/internal/compu/FieldTable.java",
-    "jdk/internal/compu/Park.java"
+    "jdk/internal/computr/FieldTable.java",
+    "jdk/internal/computr/Park.java"
   ],
   "generate": [
     {

@@ -1,6 +1,6 @@
 // compu.tr: the signatures of the field table. The build replaces this class with the one
 // tools/MemoryAccess.java generates for the fields the library's VarHandles and Unsafe offsets name.
-package jdk.internal.compu;
+package jdk.internal.computr;
 
 public final class FieldTable {
     private FieldTable() {

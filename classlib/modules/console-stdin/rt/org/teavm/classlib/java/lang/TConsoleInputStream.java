@@ -1,5 +1,5 @@
 // compu.tr: System.in for the browser. TeaVM's own version always reports end of input; this one
-// reads the page's console. Each byte comes from the "compuStdin" import of the worker running the
+// reads the page's console. Each byte comes from the "computrStdin" import of the worker running the
 // program (runtime/run-worker.js), which blocks until the user has typed a line (SharedArrayBuffer +
 // Atomics.wait), so a program really stops at Scanner.nextLine() and waits.
 package org.teavm.classlib.java.lang;
@@ -10,11 +10,11 @@ import org.teavm.interop.Import;
 
 class TConsoleInputStream extends TInputStream {
     /** The next byte of input, waiting for the user if there is none yet; -1 at end of input. */
-    @Import(module = "compuStdin", name = "read")
+    @Import(module = "computrStdin", name = "read")
     private static native int readByte();
 
     /** How many bytes can be read without waiting. */
-    @Import(module = "compuStdin", name = "available")
+    @Import(module = "computrStdin", name = "available")
     private static native int availableBytes();
 
     @Override

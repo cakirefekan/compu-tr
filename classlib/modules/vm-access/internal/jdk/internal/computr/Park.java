@@ -2,7 +2,7 @@
 // guarded by the permit object's monitor (Object.wait/notify, which TeaVM's threads support).
 // As in the JDK, park returns when the permit is available, on unpark, on interrupt (keeping the
 // interrupt flag) or when the time is up, and may return without a reason.
-package jdk.internal.compu;
+package jdk.internal.computr;
 
 import java.util.HashMap;
 import java.util.Map;

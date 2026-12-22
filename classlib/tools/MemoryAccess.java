@@ -8,14 +8,14 @@
 // classesDir: the ported classes to process; changed classes and the generated ones go to outDir.
 //
 // What changes:
-//  1. MethodHandles.lookup() becomes MethodHandles.Lookup.compuOf(ThisClass.class) (added by the
+//  1. MethodHandles.lookup() becomes MethodHandles.Lookup.computrOf(ThisClass.class) (added by the
 //     vm-access module): TeaVM has no caller-
 //     sensitive lookup, so the class is passed explicitly.
 //  2. VarHandle's signature-polymorphic calls (vh.compareAndSet(this, 0, 1), ...) become static
-//     calls to generated helpers in org.teavm.classlib.jdk.internal.compu.VH, which call TVarHandle's typed
+//     calls to generated helpers in org.teavm.classlib.jdk.internal.computr.VH, which call TVarHandle's typed
 //     methods (getInt, setInt, ..., see modules/vm-access). Reference values are passed as Object
 //     and the result is cast back.
-//  3. A field table (org.teavm.classlib.jdk.internal.compu.FieldTable) is generated for every field the classes
+//  3. A field table (org.teavm.classlib.jdk.internal.computr.FieldTable) is generated for every field the classes
 //     name when they ask for a VarHandle or an Unsafe offset (Lookup.findVarHandle(C.class, "f",
 //     ...), MhUtil.findVarHandle(lookup, "f", ...), Unsafe.objectFieldOffset(C.class, "f")): the
 //     field's number, and code reading and writing it. VarHandles and Unsafe offsets are those
@@ -42,8 +42,8 @@ public class MemoryAccess {
     static final ClassDesc TVARHANDLE = ClassDesc.of("org.teavm.classlib.java.lang.invoke.TVarHandle");
     static final ClassDesc LOOKUP = ClassDesc.of("java.lang.invoke.MethodHandles$Lookup");
     static final ClassDesc OBJECT = ConstantDescs.CD_Object;
-    static final ClassDesc VH = ClassDesc.of("org.teavm.classlib.jdk.internal.compu.VH");
-    static final ClassDesc FIELDS = ClassDesc.of("org.teavm.classlib.jdk.internal.compu.FieldTable");
+    static final ClassDesc VH = ClassDesc.of("org.teavm.classlib.jdk.internal.computr.VH");
+    static final ClassDesc FIELDS = ClassDesc.of("org.teavm.classlib.jdk.internal.computr.FieldTable");
     static final String UNSAFE = "org/teavm/classlib/jdk/internal/misc/Unsafe";
     static final String MHUTIL = "org/teavm/classlib/jdk/internal/invoke/MhUtil";
 
@@ -205,7 +205,7 @@ public class MemoryAccess {
                 }
                 if (owner.equals("java/lang/invoke/MethodHandles") && name.equals("lookup") && i.typeSymbol().parameterCount() == 0) {
                     cob.ldc(self);
-                    cob.invokestatic(LOOKUP, "compuOf", MethodTypeDesc.of(LOOKUP, ConstantDescs.CD_Class));
+                    cob.invokestatic(LOOKUP, "computrOf", MethodTypeDesc.of(LOOKUP, ConstantDescs.CD_Class));
                     changed[0] = true;
                     return;
                 }
@@ -447,10 +447,10 @@ public class MemoryAccess {
                 changed++;
             }
         }
-        Path vh = out.resolve("org/teavm/classlib/jdk/internal/compu/VH.class");
+        Path vh = out.resolve("org/teavm/classlib/jdk/internal/computr/VH.class");
         Files.createDirectories(vh.getParent());
         Files.write(vh, generateVH(cf));
-        Files.write(out.resolve("org/teavm/classlib/jdk/internal/compu/FieldTable.class"), generateFieldTable(cf));
+        Files.write(out.resolve("org/teavm/classlib/jdk/internal/computr/FieldTable.class"), generateFieldTable(cf));
         System.out.println(changed + " classes changed, " + HELPERS.size() + " VarHandle call forms, " + FIELD_IDS.size() + " fields: " + FIELD_IDS.keySet());
     }
 }

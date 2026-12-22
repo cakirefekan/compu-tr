@@ -171,8 +171,36 @@ export function startCompiler() {
   return readyPromise;
 }
 
+// The compiler on this page's main thread, for a compilation that overflowed the worker's stack:
+// Safari gives workers a smaller stack than TeaVM needs for some programs (it fails with "Maximum
+// call stack size exceeded"); the main thread's is larger. The page waits while it compiles.
+let local = null;
+const localPending = new Map();
+function localCompiler() {
+  local = local || import("./compile-core.js").then(({ createService }) => {
+    const service = createService((m) => {
+      if (m.type === "result") { const p = localPending.get(m.id); localPending.delete(m.id); p && p(m); }
+    });
+    service.handle({ type: "init", warmUp: false });
+    return service;
+  });
+  return local;
+}
+const overflowed = (r) => !r.ok && (r.diagnostics || []).some(d => d.type === "internal" && /Maximum call stack size exceeded|too much recursion/i.test(d.message || ""));
+
 // release: the Java version to compile for (8, 11, 17, 21, 25; none: the whole library)
-function compile(sources, mainClass, checkOnly = false, release = undefined) {
+async function compile(sources, mainClass, checkOnly = false, release = undefined) {
+  const r = await compileInWorker(sources, mainClass, checkOnly, release);
+  if (!overflowed(r)) return r;
+  await new Promise((done) => setTimeout(done, 30));   // let the page show that it is compiling first
+  const service = await localCompiler();
+  const id = ++compileSeq;
+  return new Promise((resolve) => {
+    localPending.set(id, resolve);
+    service.handle({ type: "compile", id, sources, mainClass, checkOnly, release });
+  });
+}
+function compileInWorker(sources, mainClass, checkOnly, release) {
   const id = ++compileSeq;
   return new Promise((resolve) => {
     const timer = setTimeout(() => {

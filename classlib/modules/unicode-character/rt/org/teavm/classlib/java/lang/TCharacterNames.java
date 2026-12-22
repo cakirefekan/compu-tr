@@ -1,6 +1,6 @@
 // compu.tr: Unicode character names for Character.getName / codePointOf. The name list
 // (runtime/data/unicode-names.txt, generated from JDK 25) is large, so it is not compiled into the
-// program: the worker running it loads the file the first time a name is asked for ("compuUnicode"
+// program: the worker running it loads the file the first time a name is asked for ("computrUnicode"
 // imports, see runtime/run-worker.js). The behaviour around it follows OpenJDK 25's Character.
 package org.teavm.classlib.java.lang;
 
@@ -12,20 +12,20 @@ final class TCharacterNames {
     }
 
     /** Length of the listed name of cp (then read with nameChar), or -1 if it has none. */
-    @Import(module = "compuUnicode", name = "nameLength")
+    @Import(module = "computrUnicode", name = "nameLength")
     private static native int nameLength(int cp);
 
-    @Import(module = "compuUnicode", name = "nameChar")
+    @Import(module = "computrUnicode", name = "nameChar")
     private static native char nameChar(int index);
 
-    @Import(module = "compuUnicode", name = "lookupBegin")
+    @Import(module = "computrUnicode", name = "lookupBegin")
     private static native void lookupBegin();
 
-    @Import(module = "compuUnicode", name = "lookupChar")
+    @Import(module = "computrUnicode", name = "lookupChar")
     private static native void lookupChar(char c);
 
     /** Code point of the name sent with lookupBegin/lookupChar, or -1. */
-    @Import(module = "compuUnicode", name = "lookupEnd")
+    @Import(module = "computrUnicode", name = "lookupEnd")
     private static native int lookupEnd();
 
     static String listedName(int cp) {

@@ -19,7 +19,7 @@ final class TLocale__Mixin {
 
     // after every constructor: language in lower case, country in upper case, ASCII only, as the
     // JDK's Locale(String, String, String) does (TeaVM kept them as given)
-    private void compuNormalize() {
+    private void computrNormalize() {
         if (languageCode != null) {
             languageCode = LocaleDataStore.ascii(languageCode, false);
         }
@@ -29,7 +29,7 @@ final class TLocale__Mixin {
     }
 
     private static TLocale defaultLocale;
-    private static boolean compuDefaultChosen;
+    private static boolean computrDefaultChosen;
 
     public static TLocale getDefault$orig() {
         return null;
@@ -39,8 +39,8 @@ final class TLocale__Mixin {
     }
 
     public static TLocale getDefault() {
-        if (!compuDefaultChosen) {
-            compuDefaultChosen = true;
+        if (!computrDefaultChosen) {
+            computrDefaultChosen = true;
             String tag = LocaleDataStore.defaultTag();
             if (tag != null) {
                 defaultLocale = forLanguageTag(tag);
@@ -50,7 +50,7 @@ final class TLocale__Mixin {
     }
 
     public static void setDefault(TLocale locale) {
-        compuDefaultChosen = true;
+        computrDefaultChosen = true;
         setDefault$orig(locale);
     }
 

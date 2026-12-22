@@ -303,7 +303,7 @@ def main():
                 target = mx["target"] + ".class"
                 extra = [f"rename={r}" for r in mx.get("rename", [])] + [f"ctor={c}" for c in mx.get("constructors", [])]
                 extra += [f"afterInit={mx['afterInit']}"] if mx.get("afterInit") else []
-                rt[target] = inject(tools, rt[target], mixin, mx.get("inner", []), tmp, extra)
+                rt[target] = inject(tools, rt[target], mixin, mx.get("inner", []), tmp, extra + [f"cp={d('rtcp2')}"])
                 report["runtime"][target] = "members added"
 
         # ---- memory access lowering (VarHandle calls, field table) on the added runtime classes

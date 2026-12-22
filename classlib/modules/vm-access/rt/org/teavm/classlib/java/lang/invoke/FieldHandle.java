@@ -2,7 +2,7 @@
 // (tools/MemoryAccess.java).
 package org.teavm.classlib.java.lang.invoke;
 
-import org.teavm.classlib.jdk.internal.compu.FieldTable;
+import org.teavm.classlib.jdk.internal.computr.FieldTable;
 
 public final class FieldHandle extends TVarHandle {
     private final int id;

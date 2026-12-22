@@ -10,6 +10,10 @@
  *  With code among the files (.c, .h, .sh, .java) an editor stands above the terminal and Run types
  *  "gcc ... -o prog && ./prog" (or "sh script.sh") into it; data-run: another command for Run,
  *  data-editor="false": no editor.
+ *  An exercise: data-task="..." (the task's text) and, among the <pre>s, data-step="label" (a button
+ *  that runs the command in it), data-expect (the output a command should print) or
+ *  data-expect-file="name" (what that file should hold). The page gets computr:check {ok: true}
+ *  through the "computr:check" event on the block when it is right.
  *  The code stays in the page (readable without JavaScript, by search engines and screen readers);
  *  the editor is a frame of compu.tr placed before it. For code added later: window.computr.scan().
  *  Source and license (Apache-2.0): https://github.com/cakirefekan/compu-tr */
@@ -52,9 +56,14 @@
   function collect(el) {
     var term = isTerminal(el), lang = term && !el.getAttribute("data-lang") ? "c" : langOf(el), files = {}, first = null;
     var parts = el.tagName === "PRE" ? [el] : el.querySelectorAll("pre");
-    if (!parts.length) parts = term && !el.textContent.trim() ? [] : [el];
+    if (!parts.length) parts = term ? [] : [el];
+    var steps = [], expect = null, expectFile = null;
     for (var i = 0; i < parts.length; i++) {
       var code = codeOf(parts[i]);
+      // an exercise's parts are not files: a step (a command for a button), the expected output or file
+      if (term && parts[i].hasAttribute("data-step")) { steps.push({ label: parts[i].getAttribute("data-step"), cmd: code.replace(/\s+$/, "") }); continue; }
+      if (term && parts[i].hasAttribute("data-expect")) { expect = code; continue; }
+      if (term && parts[i].getAttribute("data-expect-file")) { expectFile = { name: parts[i].getAttribute("data-expect-file"), text: code }; continue; }
       var name = parts[i].getAttribute("data-file") || (parts[i] === el && el.getAttribute("data-file")) || (term ? textName(files) : nameFor(lang, code, files));
       files[name] = code;
       if (!first) first = name;
@@ -64,6 +73,10 @@
       p.cmd = el.getAttribute("data-cmd") || "";
       p.run = el.getAttribute("data-run") || "";
       p.editor = el.getAttribute("data-editor") !== "false";
+      p.task = el.getAttribute("data-task") || "";
+      p.steps = steps;
+      if (expect !== null) p.expect = expect;
+      if (expectFile) p.expectFile = expectFile;
     }
     return p;
   }
@@ -78,7 +91,9 @@
     }
     // a terminal with code: the editor (as tall as the code, within limits) above the terminal
     var withCode = term && code && project.editor;
-    var base = Number(el.getAttribute("data-height")) || (withCode ? Math.round(BAR_PX + Math.min(320, Math.max(110, 16 + lines * LINE_PX)) + CODE_TERM_PX)
+    // an exercise: its task strip (the text, a row of buttons)
+    var taskPx = term && (project.task || project.steps.length || project.expect != null || project.expectFile) ? 44 + (project.task ? 19 * Math.ceil(project.task.length / 80) : 0) : 0;
+    var base = Number(el.getAttribute("data-height")) || taskPx + (withCode ? Math.round(BAR_PX + Math.min(320, Math.max(110, 16 + lines * LINE_PX)) + CODE_TERM_PX)
       : term ? TERM_PX : Math.round(Math.min(520, Math.max(150, BAR_PX + 16 + lines * LINE_PX))));
     var ui = el.getAttribute("data-ui") || (/^tr\b/i.test(document.documentElement.lang || "") ? "tr" : "en");
     var params = "id=" + id + "&lang=" + project.lang + "&ui=" + encodeURIComponent(ui);
@@ -94,7 +109,7 @@
     frame.className = "computr-frame";
     var s = frame.style;
     s.display = "block"; s.width = "100%"; s.height = base + "px"; s.margin = "1em 0"; s.border = "1px solid rgba(127,127,127,.3)"; s.borderRadius = "6px"; s.colorScheme = "normal";
-    frames[id] = { frame: frame, project: project, base: base };
+    frames[id] = { frame: frame, project: project, base: base, el: el };
     el.parentNode.insertBefore(frame, el);
     el.hidden = true;           // the code stays in the page, for readers without the editor
   }
@@ -112,6 +127,12 @@
     if (e.source !== f.frame.contentWindow) return;
     if (e.data.type === "computr:ready") f.frame.contentWindow.postMessage({ type: "computr:project", project: f.project }, ORIGIN);
     else if (e.data.type === "computr:console") f.frame.style.height = (f.base + (e.data.open ? CONSOLE_PX : 0)) + "px";
+    // an exercise is done: the page may listen on the block (el.addEventListener("computr:check", ...))
+    else if (e.data.type === "computr:check") {
+      var ev;
+      try { ev = new CustomEvent("computr:check", { bubbles: true, detail: { ok: !!e.data.ok } }); } catch (x) { ev = null; }
+      if (ev) f.el.dispatchEvent(ev);
+    }
   });
   window.computr = { scan: scan, mount: mount };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { scan(); });

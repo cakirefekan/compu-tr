@@ -1,5 +1,8 @@
 // /yerlestir/: the embed generator. Shows the code in a compu.tr editor (embed.js) and writes the
 // two ways to put it in a page: the script with a <pre>, and an iframe whose address holds the code.
+// Terminal mode: a file (its name and text), a command at the prompt, a task and the expected output
+// make a <div class="computr" data-mode="terminal"> (embed/terminal; an iframe holds only the files
+// and the command).
 import { encodeShare, decodeShare } from "/app/files.js";
 
 const $ = (id) => document.getElementById(id);
@@ -23,6 +26,8 @@ int main(void) {
     return 0;
 }`,
 };
+const TERM_SAMPLE = "elma\narmut\nelma\nkiraz\nelma\narmut";
+const TERM_EXPECT = "      3 elma\n      2 armut\n      1 kiraz";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const attr = (s) => esc(s).replace(/"/g, "&quot;");
 
@@ -32,9 +37,10 @@ function fileName(lang, code) {
   return (m ? m[1] : "Main") + ".java";
 }
 
-let timer = 0, lastLang = "java";
+let timer = 0, lastLang = "java", lastMode = "editor";
 let shared = null;          // {name, files, active, lang, release} from #p= (several files), else null
 async function update() {
+  if ($("genMode").value === "terminal") return updateTerminal();
   const lang = shared ? shared.lang : $("genLang").value, ui = $("genUi").value, theme = $("genTheme").value;
   let files, name;
   if (shared) { files = shared.files; name = shared.active; }
@@ -61,6 +67,54 @@ async function update() {
   $("genPreview").replaceChildren(block);
   window.computr?.mount(block);
 }
+// ---------- terminal ----------
+async function updateTerminal() {
+  const ui = $("genUi").value, theme = $("genTheme").value;
+  const cmd = $("genCmd").value.trim(), task = $("genTask").value.trim();
+  const expect = $("genExpect").value.replace(/\s+$/, "");
+  let files = {};
+  if (shared) files = shared.files;
+  else {
+    const name = $("genFile").value.trim().replace(/^\/+/, "");
+    if (name) files[name] = $("genCode").value.replace(/\s+$/, "") + "\n";
+  }
+  const paths = Object.keys(files);
+  const opts = ` data-mode="terminal"${ui !== "tr" ? ` data-ui="${ui}"` : ""}${theme ? ` data-theme="${theme}"` : ""}${cmd ? ` data-cmd="${attr(cmd)}"` : ""}${task ? ` data-task="${attr(task)}"` : ""}${shared?.name ? ` data-title="${attr(shared.name)}"` : ""}`;
+  const parts = paths.map(p => `<pre data-file="${attr(p)}">${esc(files[p].replace(/\s+$/, ""))}</pre>`);
+  if (expect) parts.push(`<pre data-expect>${esc(expect)}</pre>`);
+  $("snipJs").textContent = `<script src="https://compu.tr/embed.js" async></script>\n\n<div class="computr"${opts}>\n${parts.join("\n")}${parts.length ? "\n" : ""}</div>`;
+  const data = await encodeShare({ name: shared?.name || "", files, active: paths[0] || "", lang: shared?.lang || "c" });
+  const q = `ui=${ui}${theme ? `&theme=${theme}` : ""}${cmd ? `&cmd=${encodeURIComponent(cmd)}` : ""}`;
+  const code = paths.some(p => /\.(c|h|sh|java)$/i.test(p));
+  const lines = Math.max(1, ...paths.map(p => files[p].split("\n").length));
+  const h = code ? Math.round(35 + Math.min(320, Math.max(110, 16 + lines * 19.5)) + 230) : 340;
+  $("snipFrame").textContent = `<iframe src="https://compu.tr/embed/terminal?${q}#p=${data}" title="Terminal${paths.length ? ": " + attr(paths.join(", ")) : ""}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
+  $("frameNote").hidden = !(task || expect);
+  // the preview, as on a page
+  const block = document.createElement("div");
+  block.className = "computr";
+  block.dataset.mode = "terminal"; block.dataset.ui = ui; if (theme) block.dataset.theme = theme;
+  if (cmd) block.dataset.cmd = cmd;
+  if (task) block.dataset.task = task;
+  for (const p of paths) { const pre = document.createElement("pre"); pre.dataset.file = p; pre.textContent = files[p]; block.append(pre); }
+  if (expect) { const pre = document.createElement("pre"); pre.setAttribute("data-expect", ""); pre.textContent = expect; block.append(pre); }
+  $("genPreview").replaceChildren(block);
+  window.computr?.mount(block);
+}
+function setMode() {
+  const mode = $("genMode").value, term = mode === "terminal";
+  // the sample text follows the mode while it is untouched
+  const sample = (m) => (m === "terminal" ? TERM_SAMPLE : SAMPLE[$("genLang").value]);
+  if (!shared && $("genCode").value.trim() === sample(lastMode).trim()) $("genCode").value = sample(mode);
+  lastMode = mode;
+  $("genTerm").hidden = !term; $("genExpectBox").hidden = !term;
+  $("genLang").closest("label").hidden = term;
+  $("genCode").setAttribute("aria-label", term ? "Dosyanın içeriği" : "Kod");
+  if (!term) $("frameNote").hidden = true;
+  if (term && !$("genExpect").value && $("genCmd").value === "sort notlar.txt | uniq -c | sort -rn") $("genExpect").value = TERM_EXPECT;
+}
+$("genMode").addEventListener("change", () => { setMode(); update(); });
+for (const id of ["genFile", "genCmd", "genTask", "genExpect"]) $(id).addEventListener("input", () => later());
 const later = () => { clearTimeout(timer); timer = setTimeout(update, 600); };
 $("genCode").value = SAMPLE.java;
 $("genCode").addEventListener("input", later);
@@ -91,4 +145,6 @@ if (m) {
     else { $("genCode").hidden = true; $("genLang").disabled = true; }
   } catch { shared = null; }
 }
+// /yerlestir/?mode=terminal: the generator starts with a terminal
+if (new URLSearchParams(location.search).get("mode") === "terminal" && !shared) { $("genMode").value = "terminal"; setMode(); }
 update();

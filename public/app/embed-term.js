@@ -10,6 +10,10 @@
 // With code among the files (.c, .h, .sh, .java), an editor stands above the terminal (unless the
 // page says editor: false) and Run types its command into the terminal: the page's run, else
 // "gcc <the tab's program and the .c files with no main> -o <name> && ./<name>", or "sh <script>".
+// An exercise: task (its text), steps ([{label, cmd}]: buttons that run a command), expect (the
+// output a command line should print) and expectFile ({name, text}: what a file should hold). After
+// each command the result is checked; once it is right, the frame says so and tells the page
+// (computr:check {ok: true}).
 // The kernel needs a cross-origin isolated page (SharedArrayBuffer). Inside another site Chrome
 // gives it through Document-Isolation-Policy (public/_headers); where the browser does not, the
 // frame offers to open the terminal in compu.tr instead.
@@ -25,12 +29,12 @@ const ui = q.get("ui") === "en" || q.get("ui") === "tr" ? q.get("ui")
   : (navigator.languages || [navigator.language || "tr"]).some(l => /^tr\b/i.test(l)) ? "tr" : "en";
 const uiT = makeUiT(ui);
 const E = {
-  tr: { title: "Terminal", run_title: "Terminalde çalıştır (Ctrl+Enter): {cmd}", editor: "Kod düzenleyici", reset: "Sıfırla", reset_title: "Dosyaları ve terminali ilk hallerine döndürün",
+  tr: { task: "Görev", right: "✓ Doğru!", expect_show: "Beklenen sonuç", expect_file: "{name} dosyası:", step_title: "Terminalde çalıştır: {cmd}", title: "Terminal", run_title: "Terminalde çalıştır (Ctrl+Enter): {cmd}", editor: "Kod düzenleyici", reset: "Sıfırla", reset_title: "Dosyaları ve terminali ilk hallerine döndürün",
     open: "{brand}'de aç", open_title: "Bu dosyaları compu.tr'de terminaliyle açın: kurulum gerektirmeyen, tarayıcıda çalışan geliştirme ortamı",
     loading: "Yükleniyor…", welcome: "compu.tr terminali. Komutlar için help yazın.", files: "Dosyalar: {list}",
     off: "Bu tarayıcı, terminali başka bir sitenin içinde çalıştıramıyor.", off_go: "Terminali compu.tr'de açın",
     frame: "Terminal" },
-  en: { title: "Terminal", run_title: "Run in the terminal (Ctrl+Enter): {cmd}", editor: "Code editor", reset: "Reset", reset_title: "Bring the files and the terminal back as they were",
+  en: { task: "Task", right: "✓ Correct!", expect_show: "Expected result", expect_file: "File {name}:", step_title: "Run in the terminal: {cmd}", title: "Terminal", run_title: "Run in the terminal (Ctrl+Enter): {cmd}", editor: "Code editor", reset: "Reset", reset_title: "Bring the files and the terminal back as they were",
     open: "Open in {brand}", open_title: "Open these files in compu.tr with its terminal: an IDE that runs in your browser, with nothing to install",
     loading: "Loading…", welcome: "compu.tr terminal. Type help for the commands.", files: "Files: {list}",
     off: "This browser cannot run the terminal inside another site.", off_go: "Open the terminal in compu.tr",
@@ -61,7 +65,11 @@ function clean(p) {
   const paths = Object.keys(files);
   const editor = p.editor !== false && paths.some(isSource);
   const active = paths.includes(p.active) && isSource(p.active) ? p.active : paths.find(isSource) || paths[0] || null;
+  const text = (x, max) => (typeof x === "string" ? x.slice(0, max) : null);
+  const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, 12).map(st => ({ label: line(st?.label).slice(0, 80), cmd: line(st?.cmd) })).filter(st => st.cmd);
+  const ef = p.expectFile && F.cleanPath(p.expectFile.name) && typeof p.expectFile.text === "string" ? { name: F.cleanPath(p.expectFile.name), text: p.expectFile.text.slice(0, 20000) } : null;
   return { name: String(p.name || "").slice(0, 80), lang, files, cmd: line(p.cmd || q.get("cmd")), run: line(p.run), editor, active,
+    task: text(p.task, 600), steps, expect: text(p.expect, 20000), expectFile: ef,
     release: P.JAVA_RELEASES.includes(Number(p.release)) ? Number(p.release) : null };
 }
 const fresh = () => ({ files: { ...start.files }, dirs: [], modes: {} });
@@ -90,6 +98,7 @@ async function show(p) {
   state = fresh();
   active = start.active;
   updateOpenLink();
+  showTask();
   if (start.editor) showCode();
   if (!P.interactive()) { offline(); return; }
   const M = await import("/app/terminal.js");
@@ -119,6 +128,7 @@ async function show(p) {
     setModes: (m) => { state.modes = m; },
     history: false,
     welcome,
+    onCommand: (r) => check(r.output),
     // inside someone else's page: smaller limits than the IDE's (a fork bomb stays small)
     limits: { procs: 32, totalBytes: 512 << 20 },
   });
@@ -146,6 +156,7 @@ $("resetBtn").onclick = () => {
   state = fresh();
   updateOpenLink();
   if (start.editor) openTab(start.active);
+  solved = false; setCheck();
   term.reset();
   if (start.cmd) term.prefill(start.cmd);
   term.focus();
@@ -216,6 +227,55 @@ $("runBtn").onclick = runIt;
 addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !$("runBtn").hidden) { e.preventDefault(); runIt(); }
 });
+
+// ---------- an exercise: task, steps, check ----------
+let solved = false;
+function showTask() {
+  const any = start.task || start.steps.length || start.expect !== null || start.expectFile;
+  $("task").hidden = !any;
+  if (!any) return;
+  $("taskText").hidden = !start.task;
+  $("taskText").textContent = start.task ? `${t("task")}: ${start.task}` : "";
+  const box = $("steps");
+  box.textContent = "";
+  for (const st of start.steps) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "step"; b.title = t("step_title", { cmd: st.cmd });
+    const ico = document.createElement("span"); ico.className = "ico"; ico.setAttribute("aria-hidden", "true"); ico.textContent = "▶";
+    b.append(ico, st.label || st.cmd);
+    b.onclick = async () => { if (!term) return; term.focus(); await term.run(st.cmd); };
+    box.append(b);
+  }
+  const hasExpect = start.expect !== null || start.expectFile;
+  $("expectBtn").hidden = !hasExpect;
+  $("expectBtn").textContent = t("expect_show");
+  $("expect").textContent = [start.expect !== null ? start.expect.replace(/\n+$/, "") : null,
+    start.expectFile ? `${t("expect_file", { name: start.expectFile.name })}\n${start.expectFile.text.replace(/\n+$/, "")}` : null].filter(x => x !== null).join("\n\n");
+  setCheck();
+}
+$("expectBtn").onclick = () => {
+  const open = $("expect").hidden;
+  $("expect").hidden = !open;
+  $("expectBtn").setAttribute("aria-expanded", String(open));
+  // the frame's height stays; the terminal gives the room
+};
+function setCheck() {
+  $("check").textContent = solved ? t("right") : "";
+  $("check").classList.toggle("ok", solved);
+}
+// the same text, as a reader would see it: no colours, no spaces at the ends of lines, no empty
+// lines at the start or the end
+const plain = (x) => x.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").replace(/\r/g, "").split("\n").map(l => l.trim()).join("\n").replace(/^\n+|\n+$/g, "");
+function check(output) {
+  if (solved || !start || (start.expect === null && !start.expectFile)) return;
+  let ok = true;
+  if (start.expect !== null) ok = output !== null && plain(output) === plain(start.expect);
+  if (ok && start.expectFile) { const f = state.files[start.expectFile.name]; ok = f !== undefined && plain(f) === plain(start.expectFile.text); }
+  if (!ok) return;
+  solved = true;
+  setCheck();
+  tell({ type: "computr:check", ok: true });
+}
 
 async function fromHash() {
   const m = /^#p=([A-Za-z0-9_-]+)$/.exec(location.hash);

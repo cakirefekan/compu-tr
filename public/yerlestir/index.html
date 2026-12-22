@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sitenize yerleştirin - compu.tr</title>
-<meta name="description" content="Java ve C kodunu web sitenizde çalıştırılabilir bir editörle gösterin: bir satırlık betik ya da iframe ile, ücretsiz ve kurulumsuz.">
+<meta name="description" content="Java ve C kodunu web sitenizde çalıştırılabilir bir editörle, komut satırı alıştırmalarını gerçek bir terminalle gösterin: bir satırlık betik ya da iframe ile, ücretsiz ve kurulumsuz.">
 <link rel="icon" href="/app/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/yerlestir/yerlestir.css">
 </head>
@@ -12,22 +12,32 @@
 <main>
 <p class="top"><a href="/" class="brand"><img src="/app/icon.svg" alt="" width="20" height="20"><span>compu<span>.tr</span></span></a> <a href="#en" class="lang" hreflang="en">English</a></p>
 <h1>Sitenize yerleştirin</h1>
-<p class="lead">Ders notlarınızdaki, blog yazılarınızdaki ya da dokümantasyonunuzdaki Java ve C kodunu, okurlarınızın sayfadan ayrılmadan düzenleyip çalıştırabileceği bir editöre dönüştürün. Programlar okurun kendi tarayıcısında derlenir ve çalışır; konsoldan girdi okuyabilir. Her editörde kodu tam IDE'de açan bir <b>compu.tr'de aç</b> düğmesi bulunur.</p>
+<p class="lead">Ders notlarınızdaki, blog yazılarınızdaki ya da dokümantasyonunuzdaki Java ve C kodunu, okurlarınızın sayfadan ayrılmadan düzenleyip çalıştırabileceği bir editöre dönüştürün. Programlar okurun kendi tarayıcısında derlenir ve çalışır; konsoldan girdi okuyabilir. Her editörde kodu tam IDE'de açan bir <b>compu.tr'de aç</b> düğmesi bulunur. Komut satırı dersleri için bir <a href="#terminal">terminal</a> de yerleştirebilirsiniz.</p>
 
 <h2>Deneyin</h2>
 <div class="gen">
   <div class="gen-in">
+    <label>Tür <select id="genMode"><option value="editor">Editör</option><option value="terminal">Terminal</option></select></label>
     <label>Dil <select id="genLang"><option value="java">Java</option><option value="c">C</option></select></label>
     <label>Arayüz <select id="genUi"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
     <label>Tema <select id="genTheme"><option value="">Sayfaya uygun</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
   </div>
+  <div class="gen-term" id="genTerm" hidden>
+    <label>Dosya adı <input id="genFile" type="text" value="notlar.txt" spellcheck="false" autocapitalize="off"></label>
+    <label>Hazır komut <input id="genCmd" type="text" value="sort notlar.txt | uniq -c | sort -rn" spellcheck="false" autocapitalize="off"></label>
+    <label>Görev <small>(isteğe bağlı)</small> <input id="genTask" type="text" value="Her meyvenin kaç kez geçtiğini, en çok geçen başta olacak şekilde yazdırın." spellcheck="false"></label>
+  </div>
   <textarea id="genCode" spellcheck="false" autocapitalize="off" aria-label="Kod"></textarea>
+  <div class="gen-term" id="genExpectBox" hidden>
+    <label>Beklenen çıktı <small>(isteğe bağlı: doğru komutun yazdırması gereken)</small></label>
+    <textarea id="genExpect" class="small" spellcheck="false" autocapitalize="off" aria-label="Beklenen çıktı"></textarea>
+  </div>
   <div id="genPreview" class="preview"></div>
   <h3>Betikle <small>(önerilen)</small></h3>
   <p>Kodunuz sayfada <code>&lt;pre&gt;</code> olarak kalır: JavaScript çalışmasa da okunur, arama motorları ve ekran okuyucular görür. Betik onu çalışan bir editörle gösterir.</p>
   <div class="snip"><pre id="snipJs"></pre><button type="button" data-copy="snipJs">Kopyala</button></div>
   <h3>iframe ile</h3>
-  <p>Betik eklenemeyen yerler için (bazı blog platformları, wiki'ler, LMS sayfaları). Kod, bağlantının içindedir.</p>
+  <p>Betik eklenemeyen yerler için (bazı blog platformları, wiki'ler, LMS sayfaları). Kod, bağlantının içindedir.<span id="frameNote" hidden> Görev ve beklenen çıktı yalnızca betikle çalışır.</span></p>
   <div class="snip"><pre id="snipFrame"></pre><button type="button" data-copy="snipFrame">Kopyala</button></div>
 </div>
 
@@ -57,6 +67,41 @@
 </table>
 <p>Sayfaya sonradan eklenen kod blokları için <code>computr.scan()</code> çağırın.</p>
 
+<h2 id="terminal">Terminal</h2>
+<p>İşletim sistemi ve komut satırı dersleri için: okurlarınız sayfadan ayrılmadan gerçek bir kabukta komut çalıştırır. Borular, yönlendirmeler, arka plan işleri, Ctrl+C / Ctrl+Z, betikler; <code>ls</code>, <code>sort</code>, <code>sed</code>, <code>awk</code>, <code>grep</code>, <code>find</code> gibi araçlar ve <code>gcc</code> ile derlenen C programları (<code>fork</code>, <code>pipe</code>, <code>signal</code> dahil). Dosyalar okurun tarayıcısının belleğindedir; <b>Sıfırla</b> onları ilk haline döndürür.</p>
+<pre class="code">&lt;div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c"&gt;
+  &lt;pre data-file="notlar.txt"&gt;elma
+armut
+elma&lt;/pre&gt;
+&lt;/div&gt;</pre>
+<p>Dosyalar arasında kod varsa (<code>.c</code>, <code>.h</code>, <code>.sh</code>) terminalin üstünde bir editör durur ve <b>Çalıştır</b>, kodu terminalde derleyip çalıştırır (<code>gcc main.c -o main &amp;&amp; ./main</code> ya da <code>sh betik.sh</code>).</p>
+<p>Alıştırma yapmak için bir görev, adım düğmeleri ve beklenen sonuç ekleyin. Okurun bir komutu doğru sonucu verince terminal <b>✓ Doğru!</b> der ve sayfanıza <code>computr:check</code> olayını gönderir:</p>
+<pre class="code">&lt;div class="computr" data-mode="terminal" data-task="Sayıları sıralayıp sirali.txt dosyasına yazın."&gt;
+  &lt;pre data-file="sayilar.txt"&gt;30
+4
+100&lt;/pre&gt;
+  &lt;pre data-step="Dosyaya bakın"&gt;cat sayilar.txt&lt;/pre&gt;
+  &lt;pre data-expect-file="sirali.txt"&gt;4
+30
+100&lt;/pre&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  document.addEventListener("computr:check", (e) =&gt; { /* e.target: çözülen blok */ });
+&lt;/script&gt;</pre>
+<table>
+<tr><th>Ayar</th><th>Anlamı</th></tr>
+<tr><td><code>data-mode="terminal"</code></td><td>Editör yerine terminal. Hiç dosyası olmayan blok boş bir terminal olur.</td></tr>
+<tr><td><code>data-cmd</code></td><td>İstemde hazır yazılı gelen komut; okur Enter'a basınca çalışır.</td></tr>
+<tr><td><code>data-run</code></td><td><b>Çalıştır</b> düğmesinin komutu (yoksa <code>gcc ...</code> ya da <code>sh ...</code>).</td></tr>
+<tr><td><code>data-editor="false"</code></td><td>Kod olsa da editör gösterme.</td></tr>
+<tr><td><code>data-task</code></td><td>Görevin metni.</td></tr>
+<tr><td><code>&lt;pre data-step="etiket"&gt;</code></td><td>İçindeki komutu terminalde çalıştıran bir düğme.</td></tr>
+<tr><td><code>&lt;pre data-expect&gt;</code></td><td>Doğru komutun yazdırması gereken çıktı (satır başı ve sonundaki boşluklar sayılmaz).</td></tr>
+<tr><td><code>&lt;pre data-expect-file="ad"&gt;</code></td><td>Komuttan sonra o dosyada olması gereken metin.</td></tr>
+</table>
+<p>Terminal, tarayıcının sayfayı izole etmesini ister: Chrome ve Edge'de sayfanızın içinde çalışır. Bunu yapamayan tarayıcılarda (Firefox, Safari) okura terminali compu.tr'de, aynı dosyalarla açmayı önerir. Bir sayfadaki her terminal en çok 32 süreç ve 512 MB bellek kullanabilir.</p>
+
 <h2>Bilmeniz gerekenler</h2>
 <ul>
 <li>Ücretsizdir, hesap gerektirmez. Kod ve girdiler compu.tr'ye gönderilmez; derleme ve çalıştırma okurun tarayıcısında olur.</li>
@@ -71,6 +116,7 @@
 <p>Add the script once; every code block with <code>class="computr"</code> becomes an editor. The code stays in your page as a <code>&lt;pre&gt;</code>, readable without JavaScript and by search engines and screen readers. Where scripts are not allowed, use the iframe from the generator above. Options: <code>data-lang</code> (<code>java</code> | <code>c</code>), <code>data-file</code>, <code>data-height</code>, <code>data-theme</code> (<code>light</code> | <code>dark</code>), <code>data-ui</code> (<code>tr</code> | <code>en</code>; else the page's language), <code>data-release</code> (Java 8, 11, 17, 21, 25), <code>data-title</code>. Several files: put <code>&lt;pre data-file="..."&gt;</code> blocks in a <code>&lt;div class="computr"&gt;</code>.</p>
 <pre class="code">&lt;script src="https://compu.tr/embed.js" async&gt;&lt;/script&gt;
 &lt;pre class="computr" data-lang="java" data-ui="en"&gt;&lt;code&gt;...&lt;/code&gt;&lt;/pre&gt;</pre>
+<p><b>Terminal</b> (for operating-system and command-line courses): <code>&lt;div class="computr" data-mode="terminal" data-cmd="sort notes.txt | uniq -c"&gt;&lt;pre data-file="notes.txt"&gt;...&lt;/pre&gt;&lt;/div&gt;</code> gives a real shell over the files (pipes, jobs, signals, coreutils, sed, awk, grep, find, gcc). With C or shell files an editor stands above it and Run builds and runs them there. Exercises: <code>data-task</code>, <code>&lt;pre data-step="label"&gt;</code> buttons, and <code>&lt;pre data-expect&gt;</code> or <code>&lt;pre data-expect-file="name"&gt;</code>; when a command gets it right the terminal says so and the page gets a <code>computr:check</code> event. It runs in the page in Chrome and Edge; elsewhere it offers to open in compu.tr.</p>
 <p>Free, no account. Code and input are not sent to compu.tr. Console input is read live where the browser allows it; elsewhere the program runs again with the input typed so far, and looks the same. The compiler is downloaded on the first run (about 6 MB for Java, under 0.5 MB for C) and then comes from the browser's cache. Open source: <a href="https://github.com/cakirefekan/compu-tr">github.com/cakirefekan/compu-tr</a>.</p>
 </section>
 </main>

@@ -87,7 +87,12 @@ elma</pre>
   verir, `data-editor="false"` düzenleyiciyi kaldırır. Çalışan bir program önce Ctrl+C alır.
 - Çekirdek izole bir sayfa ister: Chrome'da `Document-Isolation-Policy` ile çerçevenin içinde çalışır;
   izole edemeyen tarayıcılarda (Firefox, Safari) çerçeve terminali compu.tr'de açmayı önerir.
-- Yerel deneme: `tests/embed-host-terminal.html` (`http://127.0.0.1:<port>/__tests/embed-host-terminal.html`).
+- Alıştırma: `data-task` (görev metni), `<pre data-step="etiket">komut</pre>` (komutu çalıştıran düğme),
+  `<pre data-expect>` (bir komutun yazdırması gereken çıktı; satır başı/sonu boşlukları ve renkler
+  sayılmaz) ya da `<pre data-expect-file="ad">` (komuttan sonra dosyada olması gereken). Doğru sonuçta
+  çerçeve "✓ Doğru!" der ve blokta `computr:check` olayı (`detail.ok`) tetiklenir. Rehber:
+  `/yerlestir/?mode=terminal`. iframe ile yalnızca dosyalar ve hazır komut taşınır.
+- Yerel deneme: `tests/terminal-exercise.html` (aynı kaynak, izole sayfa) ve `tests/embed-host-terminal.html` (`http://127.0.0.1:<port>/__tests/embed-host-terminal.html`).
 
 ## Sınıf kütüphanesi modülleri (`classlib/`)
 

@@ -118,3 +118,14 @@ button { font: inherit; color: inherit; }
 .code #ed { flex: 1; min-height: 0; }
 .code #ed[hidden] { display: none; }
 .code .txt { flex: 1; min-height: 0; margin: 0; padding: .5rem .8rem; border: 0; resize: none; outline: none; background: var(--code-bg); color: var(--fg); font: var(--code-size) / 1.5 var(--code-font); tab-size: 4; }
+/* an exercise: its task, step buttons (commands run in the terminal) and the check of the result */
+.task { flex: none; padding: .45rem .7rem; background: var(--bg); border-bottom: 1px solid var(--rule); font-size: 12.5px; }
+.task-text { margin: 0 0 .35rem; color: var(--fg); line-height: 1.45; }
+.task-row { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.steps { display: flex; gap: .35rem; flex-wrap: wrap; }
+.step { display: inline-flex; align-items: center; gap: .35rem; height: 24px; padding: 0 .55rem; border: 1px solid var(--rule); border-radius: 5px; background: var(--code-bg); color: var(--fg-2); font: 12px var(--mono); cursor: pointer; white-space: nowrap; }
+.step:hover { border-color: var(--accent); color: var(--fg); }
+.step .ico { color: var(--accent); font-size: 9px; }
+.check { font-weight: 600; }
+.check.ok { color: var(--pass); }
+.expect { margin: .4rem 0 0; padding: .35rem .55rem; max-height: 8.5em; overflow: auto; border-radius: 5px; background: var(--code-bg); color: var(--fg-2); font: 12px/1.4 var(--mono); }

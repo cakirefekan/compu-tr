@@ -51,8 +51,43 @@ int main(void) {
 <pre data-file="say.sh">for i in 1 2 3; do echo "adım $i"; sleep 1; done
 </pre>
 </div>
+<p>Alıştırma: adımlar ve denetim.</p>
+<div class="computr" data-mode="terminal" data-title="Meyve sayımı" data-task="notlar.txt dosyasında her meyvenin kaç kez geçtiğini, en çok geçen başta olacak şekilde yazdırın.">
+<pre data-file="notlar.txt">elma
+armut
+elma
+kiraz
+elma
+armut
+</pre>
+<pre data-step="Dosyaya bakın">cat notlar.txt</pre>
+<pre data-step="Sıralayın">sort notlar.txt</pre>
+<pre data-expect>      3 elma
+      2 armut
+      1 kiraz
+</pre>
+</div>
+<p>Alıştırma: çıktıyı dosyaya yazın.</p>
+<div class="computr" data-mode="terminal" data-task="Sayıları küçükten büyüğe sıralayıp sirali.txt dosyasına yazın." id="dosyaAlistirma">
+<pre data-file="sayilar.txt">30
+4
+100
+7
+</pre>
+<pre data-expect-file="sirali.txt">4
+7
+30
+100
+</pre>
+</div>
 <p>Boş bir terminal:</p>
 <div class="computr" data-mode="terminal" data-height="240"></div>
+<p id="sonuc">Henüz çözülmedi.</p>
+<script>
+  document.addEventListener("computr:check", function (e) {
+    document.getElementById("sonuc").textContent = "Çözüldü: " + (e.target.getAttribute("data-title") || e.target.id || "alıştırma");
+  });
+</script>
 <script>
   // the terminal's own origin: localhost on this page's port (this page is on 127.0.0.1)
   var s = document.createElement("script");

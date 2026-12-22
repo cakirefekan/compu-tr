@@ -13,7 +13,8 @@
 // host: {files(), dirs(), apply({set, del, dirs}), release(), t(key, vars) (the page's texts),
 //        et() (the engine's texts), explain(exception) (a hint), locale(), uiLang(), openFile(path),
 //        pref(key), modes(), setModes(m), history (false: the commands typed are not kept),
-//        welcome (the first line; null: none), limits (the kernel's: {procs, pagesPerProc, totalBytes})}. openFile may be missing (a terminal with no editor).
+//        welcome (the first line; null: none), onCommand({line, output, status}) (after each command
+//        line: what it wrote to the screen, escapes included), limits (the kernel's: {procs, pagesPerProc, totalBytes})}. openFile may be missing (a terminal with no editor).
 import * as P from "./project.js";
 import { parse, ParseError } from "./shell.js";
 import { Shell, ExitSignal, Interrupted, ShellError, BUILTIN_NAMES } from "./sh-run.js";
@@ -111,8 +112,12 @@ export function createTerminal(root, host) {
   xt.open(box);
   let last = "\n";                     // the last character written (for the line a message starts on)
   const SGR = { err: "31", note: "2", prompt: "1;32" };
+  // what a command line wrote to the screen, for host.onCommand (an embed's exercise check)
+  let capture = null;
+  const capDec = new TextDecoder();
   function write(text, cls = "") {
     if (!text) return;
+    if (capture) capture.push(text);
     last = text[text.length - 1];
     xt.write(SGR[cls] ? `\x1b[${SGR[cls]}m${text}\x1b[0m` : text);
   }
@@ -124,6 +129,7 @@ export function createTerminal(root, host) {
   function outBytes(b, sgr) {
     if (typeof b === "string") b = enc.encode(b);
     if (!b.length) return undefined;
+    if (capture) capture.push(capDec.decode(b, { stream: true }));
     // a line being typed for a program: output goes before it, the line is drawn again after
     const editing = ed.anchor && busy;
     if (editing) hideInput();
@@ -1463,6 +1469,7 @@ export function createTerminal(root, host) {
     }
     pending = ""; ps2 = false;
     busy = true;
+    if (host.onCommand) capture = [];
     // the line runs as a job of the shell (Ctrl+Z can stop it); its own view of the shell, so that a
     // stopped line does not take the shell's next commands with it
     const ctl = newCtl();
@@ -1502,6 +1509,9 @@ export function createTerminal(root, host) {
       hideInput(); ed.buf = ""; ed.pos = 0; unanchor();
       xt.write("\x1b[0m");
       try { syncOut(); } catch (e) { println(String(e && e.message || e), "err"); }
+      const output = capture ? capture.join("") + capDec.decode() : null;
+      capture = null;
+      if (host.onCommand) try { host.onCommand({ line: text, output, status: sh.status }); } catch (e) { console.error(e); }
       showPrompt();
     }
   }

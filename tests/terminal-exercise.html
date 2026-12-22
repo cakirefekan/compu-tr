@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Terminal alıştırmaları (aynı kaynak, izole sayfa)</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<!-- An isolated page on the terminal's own origin (http://localhost:<port>/__tests/terminal-exercise.html):
+     the embedded terminals run in browsers without Document-Isolation-Policy too. -->
+<h1>Terminal alıştırmaları</h1>
+<p>Alıştırma: adımlar ve denetim.</p>
+<div class="computr" data-mode="terminal" data-title="Meyve sayımı" data-task="notlar.txt dosyasında her meyvenin kaç kez geçtiğini, en çok geçen başta olacak şekilde yazdırın.">
+<pre data-file="notlar.txt">elma
+armut
+elma
+kiraz
+elma
+armut
+</pre>
+<pre data-step="Dosyaya bakın">cat notlar.txt</pre>
+<pre data-step="Sıralayın">sort notlar.txt</pre>
+<pre data-expect>      3 elma
+      2 armut
+      1 kiraz
+</pre>
+</div>
+<p>Alıştırma: çıktıyı dosyaya yazın.</p>
+<div class="computr" data-mode="terminal" data-task="Sayıları küçükten büyüğe sıralayıp sirali.txt dosyasına yazın." id="dosyaAlistirma">
+<pre data-file="sayilar.txt">30
+4
+100
+7
+</pre>
+<pre data-expect-file="sirali.txt">4
+7
+30
+100
+</pre>
+</div>
+<p id="sonuc">Henüz çözülmedi.</p>
+<script>
+  document.addEventListener("computr:check", function (e) {
+    document.getElementById("sonuc").textContent = "Çözüldü: " + (e.target.getAttribute("data-title") || e.target.id || "alıştırma");
+  });
+</script>
+<script src="/embed.js" async></script>
+</body>
+</html>

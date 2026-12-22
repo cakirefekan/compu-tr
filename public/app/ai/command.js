@@ -4,6 +4,7 @@
 //   computrai                             a conversation (/bye or Ctrl+D ends it)
 //   computrai -m qwen3:0.6b "soru"        another model; computrai run qwen3:0.6b ["soru"] too
 //   computrai list | pull M | rm M | help
+//   computrai agent [-y] "görev"         the default model works on the files (app/ai/agent.js)
 // Usage from terminal.js: builtins.computrai = (args, io, s) => computrai(args, io, s, { lang })
 // (lang: "tr" | "en"). The engine and wllama load only when the command runs.
 import { readLine, readAll } from "../sh-streams.js";
@@ -11,7 +12,9 @@ import { readLine, readAll } from "../sh-streams.js";
 const S = {
   tr: {
     help: `computrai: tarayıcınızda çalışan küçük dil modelleri
-  computrai "soru"                       varsayılan modele sorar
+  computrai "soru"                       varsayılan modele (qwen3:1.7b) sorar
+  computrai agent "görev"                görevi adım adım yapar: dosyaları okur, yazar, komut çalıştırır
+                                         (her adımda sorar; -y sormaz; yalnızca qwen3:1.7b ile)
   cat dosya | computrai "soru"           dosyayı da soruya ekler
   computrai                              sohbet (/bye ya da Ctrl+D ile çıkılır)
   computrai -m MODEL "soru"              başka bir modelle (ya da: computrai run MODEL)
@@ -20,7 +23,11 @@ const S = {
   computrai rm MODEL                     indirilen bir modeli siler
 Modeller Hugging Face'ten sizin tarayıcınıza iner ve orada kalır; sorular bilgisayarınızdan çıkmaz.
 Küçük modellerdir: yanılabilirler. Herhangi bir GGUF da olur: hf:sahip/depo/dosya.gguf\n`,
-    none: (m, size) => `computrai: henüz indirilmiş model yok. Örneğin: computrai pull ${m}  (${size})\n`,
+    none: (m, size) => `computrai: henüz indirilmiş model yok. Önce: computrai pull ${m}  (${size})\n`,
+    noDefault: (m, size) => `computrai: varsayılan model ${m} indirilmemiş. Önce: computrai pull ${m}  (${size}); ya da -m ile indirilmiş bir modeli seçin (computrai list).\n`,
+    agentOnly: (m) => `computrai agent: yalnızca varsayılan modelle (${m}) çalışır.\n`,
+    def: "varsayılan, agent",
+    agentOff: "computrai agent: gömülü terminallerde kapalı (dosya yazar, komut çalıştırır). compu.tr'de açılan terminalde kullanabilirsiniz.\n",
     notPulled: (m, size) => `computrai: ${m} indirilmemiş. Önce: computrai pull ${m}${size ? `  (${size})` : ""}\n`,
     unknown: (m) => `computrai: ${m}: bilinmeyen model (computrai list)\n`,
     usage: (c) => `computrai ${c}: model adı gerekli (computrai list)\n`,
@@ -40,7 +47,9 @@ Küçük modellerdir: yanılabilirler. Herhangi bir GGUF da olur: hf:sahip/depo/
   },
   en: {
     help: `computrai: small language models that run in your browser
-  computrai "question"                   asks the default model
+  computrai "question"                   asks the default model (qwen3:1.7b)
+  computrai agent "task"                 does a task step by step: reads and writes files, runs commands
+                                         (asks at each step; -y does not; only with qwen3:1.7b)
   cat file | computrai "question"        adds the file to the question
   computrai                              a conversation (/bye or Ctrl+D ends it)
   computrai -m MODEL "question"          another model (or: computrai run MODEL)
@@ -49,7 +58,11 @@ Küçük modellerdir: yanılabilirler. Herhangi bir GGUF da olur: hf:sahip/depo/
   computrai rm MODEL                     removes a downloaded model
 Models come from Hugging Face into your browser and stay there; questions do not leave your computer.
 They are small models: they can be wrong. Any GGUF works too: hf:owner/repo/file.gguf\n`,
-    none: (m, size) => `computrai: no model downloaded yet. For example: computrai pull ${m}  (${size})\n`,
+    none: (m, size) => `computrai: no model downloaded yet. First: computrai pull ${m}  (${size})\n`,
+    noDefault: (m, size) => `computrai: the default model ${m} is not downloaded. First: computrai pull ${m}  (${size}); or pick a downloaded one with -m (computrai list).\n`,
+    agentOnly: (m) => `computrai agent: works only with the default model (${m}).\n`,
+    def: "default, agent",
+    agentOff: "computrai agent: off in embedded terminals (it writes files and runs commands). You can use it in a terminal opened in compu.tr.\n",
     notPulled: (m, size) => `computrai: ${m} is not downloaded. First: computrai pull ${m}${size ? `  (${size})` : ""}\n`,
     unknown: (m) => `computrai: ${m}: unknown model (computrai list)\n`,
     usage: (c) => `computrai ${c}: a model name is needed (computrai list)\n`,
@@ -78,7 +91,8 @@ function interruptSignal(s) {
   return { signal: ac.signal, stop: () => clearInterval(timer), interrupted: () => ac.signal.aborted };
 }
 
-export async function computrai(args, io, s, { lang = "tr" } = {}) {
+// agent: false where the host keeps agent mode off (an embedded terminal)
+export async function computrai(args, io, s, { lang = "tr", agent: agentOn = true } = {}) {
   const T = S[lang] || S.tr;
   const AI = await import("./ai.js");
   const out = (x) => s.out(io, x), err = (x) => s.err(io, x);
@@ -89,7 +103,7 @@ export async function computrai(args, io, s, { lang = "tr" } = {}) {
 
   if (sub === "list" || sub === "ls") {
     const got = await AI.downloaded(), have = new Set(got.map((m) => m.name));
-    const rows = AI.MODELS.map((m) => [m.name, mb(m.size, lang), have.has(m.name) ? T.yes : "", m.about[lang] || m.about.en]);
+    const rows = AI.MODELS.map((m) => [m.name, mb(m.size, lang), have.has(m.name) ? T.yes : "", (m.name === AI.DEFAULT ? T.def + "; " : "") + (m.about[lang] || m.about.en)]);
     for (const d of got) if (!AI.MODELS.some((m) => m.name === d.name)) rows.push([d.name, d.size ? mb(d.size, lang) : "", T.yes, ""]);
     const w = [0, 1, 2].map((i) => Math.max(T.head[i].length, ...rows.map((r) => r[i].length)));
     await out([T.head, ...rows].map((r) => r.map((c, i) => (i < 3 ? c.padEnd(w[i]) : c)).join("  ").trimEnd()).join("\n") + "\n");
@@ -123,6 +137,19 @@ export async function computrai(args, io, s, { lang = "tr" } = {}) {
     return 0;
   }
 
+  // the agent: only the default model (trained to call tools)
+  if (sub === "agent") {
+    if (!agentOn) { await err(T.agentOff); return 1; }
+    const rest = args.slice(1);
+    const mi = rest.findIndex((x) => x === "-m" || x === "--model");
+    if (mi >= 0 && rest[mi + 1] !== AI.DEFAULT) { await err(T.agentOnly(AI.DEFAULT)); return 2; }
+    if (mi >= 0) rest.splice(mi, 2);
+    const have = await AI.downloaded(), def = AI.resolve(AI.DEFAULT);
+    if (!have.some((d) => d.name === AI.DEFAULT)) { await err((have.length ? T.noDefault : T.none)(AI.DEFAULT, mb(def.size, lang))); return 1; }
+    const { agent } = await import("./agent.js");
+    return agent(rest, io, s, { lang, AI, model: AI.DEFAULT });
+  }
+
   if (sub === "rm") {
     if (!args[1]) { await err(T.usage("rm")); return 2; }
     let code = 0;
@@ -143,10 +170,11 @@ export async function computrai(args, io, s, { lang = "tr" } = {}) {
     else break;
   }
   const have = await AI.downloaded();
+  const def = AI.resolve(AI.DEFAULT);
   if (!model) {
-    const first = AI.MODELS.find((m) => have.some((d) => d.name === m.name)) || have[0];
-    if (!first) { const m = AI.MODELS[0]; await err(T.none(m.name, mb(m.size, lang))); return 1; }
-    model = first.name;
+    // the default model: computrai's own (another one only with -m)
+    if (!have.some((d) => d.name === AI.DEFAULT)) { await err((have.length ? T.noDefault : T.none)(AI.DEFAULT, mb(def.size, lang))); return 1; }
+    model = AI.DEFAULT;
   }
   const m = AI.resolve(model);
   if (!m) { await err(T.unknown(model)); return 1; }

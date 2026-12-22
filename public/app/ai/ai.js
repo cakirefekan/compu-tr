@@ -14,10 +14,14 @@ export const MODELS = [
   { name: "qwen2.5-coder:0.5b", repo: "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF", file: "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf", size: 491400064, license: "Apache-2.0", about: { tr: "kod için, küçük", en: "for code, small" } },
   { name: "qwen2.5-coder:1.5b", repo: "Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF", file: "qwen2.5-coder-1.5b-instruct-q4_k_m.gguf", size: 1117320768, license: "Apache-2.0", about: { tr: "kod için, daha iyi", en: "for code, better" } },
   { name: "qwen3:0.6b", repo: "Qwen/Qwen3-0.6B-GGUF", file: "Qwen3-0.6B-Q8_0.gguf", size: 639446688, license: "Apache-2.0", about: { tr: "genel, çok dilli", en: "general, multilingual" }, kwargs: { enable_thinking: false } },
-  { name: "qwen3:1.7b", repo: "Qwen/Qwen3-1.7B-GGUF", file: "Qwen3-1.7B-Q8_0.gguf", size: 1834426016, license: "Apache-2.0", about: { tr: "genel, çok dilli, daha iyi", en: "general, multilingual, better" }, kwargs: { enable_thinking: false } },
+  { name: "qwen3:1.7b", repo: "Qwen/Qwen3-1.7B-GGUF", file: "Qwen3-1.7B-Q8_0.gguf", size: 1834426016, license: "Apache-2.0", about: { tr: "genel, çok dilli, daha iyi", en: "general, multilingual, better" }, kwargs: { enable_thinking: false }, nctx: 8192 },
   { name: "qwen2.5:0.5b", repo: "Qwen/Qwen2.5-0.5B-Instruct-GGUF", file: "qwen2.5-0.5b-instruct-q4_k_m.gguf", size: 491400032, license: "Apache-2.0", about: { tr: "genel, küçük", en: "general, small" } },
   { name: "smollm2:360m", repo: "HuggingFaceTB/SmolLM2-360M-Instruct-GGUF", file: "smollm2-360m-instruct-q8_0.gguf", size: 386404992, license: "Apache-2.0", about: { tr: "en küçüğü, yalnızca İngilizce", en: "the smallest, English only" } },
 ];
+
+// computrai's own model: questions without -m use it, and only it runs the agent (computrai agent;
+// Qwen3 is trained to call tools). The others can be downloaded and asked with -m.
+export const DEFAULT = "qwen3:1.7b";
 
 // a model by its short name or as hf:owner/repo/file.gguf -> {name, repo, file, url, size?, ...} or null
 export function resolve(name) {
@@ -88,27 +92,56 @@ async function load(m) {
   const model = (await manager.getModels()).find((x) => x.url === m.url && x.validate() === "valid");
   if (!model) { const e = new Error("not downloaded"); e.code = "NOT_PULLED"; throw e; }
   const w = new L.Wllama({ default: WASM }, { modelManager: manager, logger: L.LoggerWithoutDebug, suppressNativeLog: true, allowOffline: true });
-  await w.loadModel(model, { n_ctx: 4096 });
+  // the agent's model gets a longer context (files and command output go into it); its KV cache is
+  // small next to its weights
+  await w.loadModel(model, { n_ctx: m.nctx || 4096 });
   engine = w; loaded = m;
   return w;
 }
 
 // a chat answer, streamed: messages [{role, content}]; onToken(text) for each piece; signal aborts.
 // -> the whole answer
-export async function chat(name, messages, { onToken, signal, maxTokens = 512, temperature = 0.6 } = {}) {
+// kwargs: the chat template's options over the model's own (the agent turns Qwen3's thinking on)
+export async function chat(name, messages, { onToken, signal, maxTokens = 512, temperature = 0.6, kwargs } = {}) {
   const m = resolve(name);
   if (!m) throw new Error("unknown model");
   const w = await load(m);
   let text = "";
   await w.createChatCompletion({
     messages, stream: true, max_tokens: maxTokens, temperature, abortSignal: signal,
-    ...(m.kwargs ? { chat_template_kwargs: m.kwargs } : {}),
+    ...(m.kwargs || kwargs ? { chat_template_kwargs: { ...m.kwargs, ...kwargs } } : {}),
     onData: (chunk) => {
       const piece = chunk.choices?.[0]?.delta?.content;
       if (piece) { text += piece; onToken?.(piece); }
     },
   });
   return text;
+}
+
+// a chat answer with tools (OpenAI-style [{type: "function", function: {name, description,
+// parameters}}]): the model's own chat template gives it the tools and llama.cpp reads its calls.
+// -> {text, toolCalls: [{name, arguments (a JSON string)}]}
+export async function chatTools(name, messages, { tools, onToken, signal, maxTokens = 700, temperature = 0.3, kwargs } = {}) {
+  const m = resolve(name);
+  if (!m) throw new Error("unknown model");
+  const w = await load(m);
+  let text = "";
+  const calls = [];
+  await w.createChatCompletion({
+    messages, tools, stream: true, max_tokens: maxTokens, temperature, abortSignal: signal,
+    ...(m.kwargs || kwargs ? { chat_template_kwargs: { ...m.kwargs, ...kwargs } } : {}),
+    onData: (chunk) => {
+      const d = chunk.choices?.[0]?.delta || {};
+      if (d.content) { text += d.content; onToken?.(d.content); }
+      for (const tc of d.tool_calls || []) {
+        const i = tc.index ?? calls.length;
+        calls[i] ||= { name: "", arguments: "" };
+        if (tc.function?.name) calls[i].name += tc.function.name;
+        if (tc.function?.arguments) calls[i].arguments += tc.function.arguments;
+      }
+    },
+  });
+  return { text, toolCalls: calls.filter(Boolean) };
 }
 
 export const isLoaded = (name) => !!engine && loaded?.name === name;

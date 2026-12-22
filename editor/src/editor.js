@@ -23,10 +23,12 @@ function syntaxDiagnostics(state, label, source, tree = syntaxTree(state)) {
       const from = Math.max(0, Math.min(n.from, state.doc.length));
       let to = Math.max(from, Math.min(n.to, state.doc.length));
       if (to === from) to = Math.min(from + 1, state.doc.length);
-      // errors on one line are one mark (one message), spanning them all
-      const last = out[out.length - 1];
+      // one mark, on the first line that goes wrong: the errors after it are mostly the parser's
+      // recovery from that one (a missing word marks the next lines too); errors on that line are
+      // one mark (one message), spanning them all
+      const last = out[0];
       if (last && state.doc.lineAt(last.from).number === state.doc.lineAt(from).number) { last.to = Math.max(last.to, to); return; }
-      if (out.length >= 3) return;
+      if (last) return;
       out.push({ from, to, severity: "warning", message: label, source });
     },
   });

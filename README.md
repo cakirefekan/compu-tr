@@ -230,6 +230,11 @@ Yapılamayanlar (TeaVM'in önceden derleme mimarisi): çalışma anında sınıf
 - Terminal komutları (`public/app/vendor/coreutils/`): uutils coreutils 0.13.0, MIT; içindeki Rust
   paketleri MIT, Apache-2.0, Unicode-3.0 ve benzeri izin veren lisanslarla (liste `NOTICE.txt`'te).
   `scripts/build-coreutils.sh` ile yeniden derlenir.
+- Terminal araçları (`public/app/vendor/tools/`): uutils sed 0.3.0, findutils 0.11.0 (find) ve diffutils
+  0.6.0 (diff, cmp), MIT (diffutils MIT ya da Apache-2.0); awk: one-true-awk (Lucent, MIT tarzı); grep: FreeBSD
+  grep (BSD-2-Clause); FreeBSD releng/14.5'ten. `scripts/build-tools.sh` ile wasi-sdk 35 ve Rust ile yeniden
+  derlenir; C araçlarının WASI uyarlamaları `scripts/tools-compat/` altında. Ayrıntılar `NOTICE.txt`'te.
 - Terminal ekranı (`public/app/vendor/xterm/`): xterm.js 6.0.0 ve eklentileri (fit, unicode11), MIT; sürümler ve paket özetleri `NOTICE.txt`'te.
+- `fork` için (`public/app/vendor/binaryen/`): Binaryen 132.0.0 (tarayıcı sürümü), Apache-2.0; yalnızca `fork` kullanan bir program çalışınca yüklenir.
 
 Ayrıntılar `public/runtime/vendor/*/NOTICE.txt` dosyalarında.

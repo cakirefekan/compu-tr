@@ -1953,6 +1953,9 @@ function ensureTerm() {
     uiLang: () => ui,
     openFile: (p) => openFile(p),
     pref: (k) => F.pref.get(k),
+    // chmod: the permission bits of the project's files
+    modes: () => project.modes || {},
+    setModes: (m) => { project.modes = m; scheduleSave(); },
   }))));
   return termLoad;
 }

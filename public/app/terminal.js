@@ -1,23 +1,25 @@
-// The IDE's terminal: a shell (shell.js) over the project's files. Commands are uutils coreutils
-// compiled to WASI (vendor/coreutils), run in a worker (term-worker.js, wasi.js), the shell's own
-// commands (cd, export, grep, ...), and javac / java / gcc / ./program on top of the engine
-// (project.js build(), check(), run()).
+// The IDE's terminal: a POSIX shell (shell.js reads it, sh-run.js runs it) over the project's files.
+// Programs run in the kernel (kernel/, docs/kernel.md): uutils coreutils and the other tools
+// (vendor/coreutils, vendor/tools) and the students' compiled C programs, as processes with pipes,
+// process groups and signals. javac / java / gcc run on the page, on top of the engine (project.js).
 //
 // The file system is the project's: "/" is its folder. Text files that commands create or change
 // become project files; other files (compiled programs, .class files, binary output) stay in the
 // terminal until the page is closed.
 //
 // The screen is xterm.js (vendor/xterm); the line being typed is edited here (history, Tab
-// completion, pasted lines, Ctrl+C / Ctrl+D), for the shell and for a running program's input.
+// completion, pasted lines, Ctrl+C / Ctrl+D / Ctrl+Z), for the shell and for a program's input.
 //
 // host: {files(), dirs(), apply({set, del, dirs}), release(), t(key, vars) (the page's texts),
 //        et() (the engine's texts), explain(exception) (a hint), locale(), uiLang(), openFile(path),
-//        pref(key)}
+//        pref(key), modes(), setModes(m)}
 import * as P from "./project.js";
-import { parse, expand, segmentRegExp, splitSegments, SyntaxError as ShellSyntax } from "./shell.js";
-import { norm, parentOf } from "./wasi.js";
+import { parse, ParseError } from "./shell.js";
+import { Shell, ExitSignal, Interrupted, ShellError, BUILTIN_NAMES } from "./sh-run.js";
+import { EPIPE, readAll } from "./sh-streams.js";
+import { Kernel, WIFEXITED, WEXITSTATUS, WTERMSIG, WIFSTOPPED, WSTOPSIG } from "./kernel/client.js";
+import { norm, parentOf } from "./kernel/vfs.js";
 import { outline } from "./outline.js";
-import { stdinWriter, SIZE } from "/runtime/stdin-channel.js";
 import { Terminal } from "./vendor/xterm/xterm.mjs";
 import { FitAddon } from "./vendor/xterm/addon-fit.mjs";
 import { Unicode11Addon } from "./vendor/xterm/addon-unicode11.mjs";
@@ -29,16 +31,20 @@ export const ready = new Promise((resolve) => {
   document.head.append(link);
 });
 
-const COREUTILS = ["base64", "basename", "cat", "comm", "cp", "cut", "date", "dirname", "echo", "expand", "expr", "factor", "false",
-  "fmt", "fold", "head", "join", "ls", "mkdir", "mv", "nl", "numfmt", "od", "paste", "printenv", "printf", "realpath", "rm", "rmdir",
-  "seq", "shuf", "sleep", "sort", "split", "tac", "tail", "tee", "test", "touch", "tr", "true", "tsort", "unexpand", "uniq", "wc", "yes"];
-const BUILTINS = ["cd", "pwd", "export", "unset", "env", "clear", "history", "help", "exit", "which", "type", "grep", "sh", "bash", "source", "open", "["];
+const COREUTILS = ["sleep", "base64", "basename", "cat", "comm", "cp", "cut", "date", "dirname", "expand", "expr", "factor",
+  "fmt", "fold", "head", "join", "ls", "mkdir", "mv", "nl", "numfmt", "od", "paste", "printenv", "realpath", "rm", "rmdir",
+  "seq", "shuf", "sort", "split", "tac", "tail", "tee", "touch", "tr", "tsort", "unexpand", "uniq", "wc", "yes"];
 const COMPILERS = ["javac", "java", "gcc", "cc", "clang"];
+// the other tools (vendor/tools, scripts/build-tools.sh): name -> [wasm file, words before the arguments]
+const TOOLS = {
+  sed: ["sed", []], find: ["find", []], awk: ["awk", []], grep: ["grep", []], egrep: ["grep", ["-E"]], fgrep: ["grep", ["-F"]],
+  diff: ["diffutils", ["diff"]], cmp: ["diffutils", ["cmp"]],
+};
+// tools whose arguments are mostly patterns or programs: a "/..." is a path only when it exists
+const PATTERN_ARGS = new Set(["sed", "awk", "grep", "egrep", "fgrep"]);
 // commands whose arguments are text, not file names (their "/..." stays as it is)
-const TEXT_ARGS = new Set(["echo", "printf", "expr", "seq", "factor", "yes", "true", "false", "sleep", "numfmt", "basename", "dirname", "printenv", "date"]);
-const ALL_COMMANDS = [...new Set([...BUILTINS, ...COMPILERS, ...COREUTILS])].sort();
-const PIPE_CAP = 32 << 20;           // bytes a pipe or a redirection takes from one command
-const enc = new TextEncoder();
+const TEXT_ARGS = new Set(["expr", "seq", "factor", "yes", "numfmt", "basename", "dirname", "printenv", "date"]);
+const enc = new TextEncoder(), dec = new TextDecoder();
 const CLASS_MAGIC = [0xca, 0xfe, 0xba, 0xbe];
 const isWasm = (d) => d && d.length > 8 && d[0] === 0 && d[1] === 0x61 && d[2] === 0x73 && d[3] === 0x6d;
 const isClass = (d) => d && d.length > 4 && CLASS_MAGIC.every((b, i) => d[i] === b);
@@ -48,7 +54,8 @@ const textOf = (data, nul = false) => {
   if (!nul && data.includes(0)) return null;
   try { return strictDec.decode(data); } catch { return null; }
 };
-const MAX_TEXT = 1 << 20;
+const MAX_TEXT = 1 << 20;            // a bigger file stays in the terminal (the browser's storage is small)
+const TRAPS = { oob: 1, div0: 1, stack: 1, unreachable: 1, other: 1 };
 // columns a text takes on the screen (as Unicode 11 counts them, near enough: wide East Asian
 // characters and emoji 2, combining marks 0)
 function width(s) {
@@ -62,7 +69,7 @@ function width(s) {
       (c >= 0x1f900 && c <= 0x1f9ff) || (c >= 0x1f680 && c <= 0x1f6ff) || (c >= 0x20000 && c <= 0x3fffd) ? 2 : 1;
   }
   return w;
-}            // a bigger file stays in the terminal (the browser's storage is small)
+}
 
 export function createTerminal(root, host) {
   const t = host.t;
@@ -71,14 +78,6 @@ export function createTerminal(root, host) {
     return { focus() { }, reset() { }, refresh() { }, setScreenReader() { } };
   }
   // ---------- state ----------
-  let cwd = "/", status = 0, oldCwd = "/";
-  const vars = new Map();
-  const resetVars = () => {
-    vars.clear();
-    for (const [k, v] of Object.entries({ HOME: "/", USER: "computr", LOGNAME: "computr", HOSTNAME: "computr", SHELL: "/bin/sh", PATH: "/usr/bin:/bin",
-      TERM: "xterm-256color", LANG: host.uiLang() === "tr" ? "tr_TR.UTF-8" : "en_US.UTF-8" })) vars.set(k, v);
-  };
-  resetVars();
   let history = [];
   try { history = JSON.parse(localStorage.getItem("computr:term-history") || "[]"); } catch { history = []; }
   let hpos = history.length, draft = "";
@@ -87,9 +86,7 @@ export function createTerminal(root, host) {
   const known = new Map();      // path -> the project text it was made from
   const knownData = new Map();  // path -> the bytes made from that text (unchanged while the same object)
   const classes = new Map();    // .class id -> {files, release}
-  let running = null;           // {cancel(), input?: {send(text), end()}}
   let coreutils = null;         // Promise<WebAssembly.Module>
-  let worker = null;
 
   // ---------- screen: xterm.js ----------
   const box = el("div", { class: "term-x" });
@@ -117,34 +114,47 @@ export function createTerminal(root, host) {
     xt.write(SGR[cls] ? `\x1b[${SGR[cls]}m${text}\x1b[0m` : text);
   }
   const println = (s = "", cls = "") => write(s + "\n", cls);
-  const atLineStart = () => last === "\n";
   function clear() { hideInput(); xt.write("\x1b[2J\x1b[3J\x1b[H"); last = "\n"; }
-  // program output: bytes as they come (xterm decodes UTF-8 across chunks); done() once drawn
-  const ttyOut = { tty: true, write: (b, done) => outBytes(b, "", done) };
-  const ttyErr = { tty: true, write: (b, done) => outBytes(b, "31", done) };
-  function outBytes(b, sgr, done) {
-    if (!b.length) { done?.(); return; }
-    const editing = ed.anchor && running?.input;
+  // output to the screen: resolves once xterm has drawn it (so a fast program waits for the screen)
+  const ttyOut = { tty: true, write: (b) => outBytes(b, "") };
+  const ttyErr = { tty: true, write: (b) => outBytes(b, "31") };
+  function outBytes(b, sgr) {
+    if (typeof b === "string") b = enc.encode(b);
+    if (!b.length) return undefined;
+    // a line being typed for a program: output goes before it, the line is drawn again after
+    const editing = ed.anchor && busy;
     if (editing) hideInput();
     last = String.fromCharCode(b[b.length - 1]);
-    if (sgr) xt.write(`\x1b[${sgr}m`);
-    xt.write(b, sgr ? undefined : done);
-    if (sgr) xt.write("\x1b[39m", done);
+    const p = new Promise((resolve) => {
+      if (sgr) xt.write(`\x1b[${sgr}m`);
+      xt.write(b, sgr ? undefined : resolve);
+      if (sgr) xt.write("\x1b[39m", resolve);
+    });
     if (editing) startEdit();
+    return p;
   }
-  const prompt = () => `computr:${cwd}$ `;
+  let ps2 = false;                     // a command goes on: the "> " prompt
+  const prompt = () => (ps2 ? "> " : `computr:${sh.cwd}$ `);
   function showPrompt() {
     unanchor();
     // a program's output that did not end its line
     xt.write("", () => {
       if (xt.buffer.active.cursorX !== 0) xt.write("\r\n");
+      // jobs that ended or stopped in the background
+      if (!ps2 && notices.length) {
+        for (const job of notices.splice(0)) {
+          if (!jobs.includes(job)) continue;
+          const { cur, prev } = marks();
+          xt.write(jobLine(job, job === cur ? "+" : job === prev ? "-" : " ").replace(/ &\n$/, "\n"));
+          if (job.state === "done") removeJob(job);
+        }
+      }
       xt.write(`\x1b[1;32m${prompt()}\x1b[0m`);
       last = " ";
       startEdit();
     });
   }
   const columns = () => xt.cols;
-  function setWaiting(on) { box.classList.toggle("waiting", on); }
   // the IDE's theme and code font
   function look() {
     const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
@@ -179,63 +189,73 @@ export function createTerminal(root, host) {
   document.fonts?.ready.then(() => { xt.options.fontFamily = look().font; refit(); });
 
   // ---------- the project's files ----------
-  const proj = (abs) => abs.slice(1);
+  const proj = (a) => a.slice(1);
   function syncIn() {
     const files = host.files(), now = Date.now();
     const keep = new Map();
     for (const [p, text] of Object.entries(files)) {
-      const abs = "/" + p, old = fs.files.get(abs);
-      if (old && known.get(abs) === text) { keep.set(abs, old); continue; }
+      const a = "/" + p, old = fs.files.get(a);
+      if (old && known.get(a) === text) { keep.set(a, old); continue; }
       const data = enc.encode(text);
-      keep.set(abs, { data, mtime: now });
-      known.set(abs, text); knownData.set(abs, data);
+      keep.set(a, { data, mtime: now });
+      known.set(a, text); knownData.set(a, data);
+      pageWrites++; k?.setFile(a, data);   // the editor changed it: the kernel's copy too
     }
     // the terminal's own files (programs, binary output) stay
-    for (const [abs, f] of fs.files) if (!keep.has(abs) && !known.has(abs)) keep.set(abs, f);
-    for (const abs of [...known.keys()]) if (files[proj(abs)] === undefined) { known.delete(abs); knownData.delete(abs); keep.delete(abs); }
+    for (const [a, f] of fs.files) if (!keep.has(a) && !known.has(a)) keep.set(a, f);
+    for (const a of [...known.keys()]) if (files[proj(a)] === undefined) { known.delete(a); knownData.delete(a); keep.delete(a); k?.setFile(a, null); }
     const dirs = new Map([["/", fs.dirs.get("/") || now]]);
     const addDir = (d) => { for (let x = d; x !== "/"; x = parentOf(x)) if (!dirs.has(x)) dirs.set(x, fs.dirs.get(x) || now); };
-    for (const abs of keep.keys()) addDir(parentOf(abs));
+    for (const a of keep.keys()) addDir(parentOf(a));
     for (const d of host.dirs()) addDir("/" + d);
-    fs = { files: keep, dirs };
-    if (!fs.dirs.has(cwd)) cwd = "/";
+    // the project's folders in the kernel: new ones made, ones deleted in the editor removed
+    for (const d of dirs.keys()) if (d !== "/" && !fs.dirs.has(d)) k?.mkdir(d);
+    for (const d of knownDirs) if (!dirs.has(d)) { k?.remove(d); pageWrites++; }
+    knownDirs = new Set([...dirs.keys()].filter(d => d !== "/"));
+    fs.files = keep; fs.dirs = dirs;
+    if (!fs.dirs.has(sh.cwd)) sh.cwd = "/";
   }
   function syncOut() {
     const set = {}, del = [], big = [];
     const files = host.files();
-    const forget = (abs) => { known.delete(abs); knownData.delete(abs); };
-    for (const [abs, f] of fs.files) {
-      if (knownData.get(abs) === f.data && files[proj(abs)] === known.get(abs)) continue;   // not touched
-      const was = known.has(abs);
+    const forget = (a) => { known.delete(a); knownData.delete(a); };
+    for (const [a, f] of fs.files) {
+      if (knownData.get(a) === f.data && files[proj(a)] === known.get(a)) continue;   // not touched
+      const was = known.has(a);
       if (!was && (isWasm(f.data) || isClass(f.data))) continue;
       const text = textOf(f.data, was);
       if (text === null || f.data.length > MAX_TEXT) {     // binary or too big: the terminal keeps it
-        if (text !== null) big.push(proj(abs));
-        if (was) { forget(abs); del.push(proj(abs)); }
+        if (text !== null && !bigShown.has(a)) { big.push(proj(a)); bigShown.add(a); }
+        if (was) { forget(a); del.push(proj(a)); }
         continue;
       }
-      known.set(abs, text); knownData.set(abs, f.data);
-      if (files[proj(abs)] !== text) set[proj(abs)] = text;
+      known.set(a, text); knownData.set(a, f.data);
+      if (files[proj(a)] !== text) set[proj(a)] = text;
     }
-    for (const abs of [...known.keys()]) if (!fs.files.has(abs)) { forget(abs); if (files[proj(abs)] !== undefined) del.push(proj(abs)); }
+    for (const a of [...known.keys()]) if (!fs.files.has(a)) { forget(a); if (files[proj(a)] !== undefined) del.push(proj(a)); }
     // folders with no project file in them are the project's empty folders (the deepest ones)
     const used = new Set();
-    for (const abs of known.keys()) for (let d = parentOf(abs); d !== "/"; d = parentOf(d)) used.add(d);
+    for (const a of known.keys()) for (let d = parentOf(a); d !== "/"; d = parentOf(d)) used.add(d);
     const empty = [...fs.dirs.keys()].filter(d => d !== "/" && !used.has(d));
     const dirs = empty.filter(d => !empty.some(x => x.startsWith(d + "/"))).map(proj);
     host.apply({ set, del, dirs });
     for (const p of big) println(t("term_big", { name: p, size: (fs.files.get("/" + p).data.length / 1048576).toFixed(1) }), "note");
   }
-  const abs = (p) => norm(p.startsWith("/") ? p : cwd + "/" + p);
-  const rel = (a) => {
-    if (cwd === "/") return a.slice(1);
-    return a.startsWith(cwd + "/") ? a.slice(cwd.length + 1) : a;
-  };
+  const bigShown = new Set();
+  let knownDirs = new Set();          // the project's folders at the last sync
   const isDir = (a) => fs.dirs.has(a);
-  const fileData = (a) => fs.files.get(a)?.data;
-  function writeFile(a, data) {
+  const fileData = (a) => fs.files.get(a)?.data ?? null;
+  function writeFile(a, data, append = false) {
+    const old = fs.files.get(a);
+    if (append && old) {
+      const all = new Uint8Array(old.data.length + data.length);
+      all.set(old.data); all.set(data, old.data.length);
+      data = all;
+    }
     fs.files.set(a, { data, mtime: Date.now() });
     for (let d = parentOf(a); !fs.dirs.has(d); d = parentOf(d)) fs.dirs.set(d, Date.now());
+    pageWrites++;
+    k?.setFile(a, data);
   }
   const list = (dir) => {
     const pre = dir === "/" ? "/" : dir + "/", out = [];
@@ -243,147 +263,581 @@ export function createTerminal(root, host) {
     for (const p of fs.files.keys()) if (p.startsWith(pre) && !p.slice(pre.length).includes("/")) out.push([p.slice(pre.length), false]);
     return out.sort((a, b) => (a[0] < b[0] ? -1 : 1));
   };
-  function glob(parts) {
-    const segs = splitSegments(parts);
-    const absolute = !parts[0].q && parts[0].t.startsWith("/");
-    let found = [absolute ? "/" : cwd];
-    let names = [absolute ? "/" : ""];
-    for (const seg of segs) {
-      if (!seg.length) continue;
-      const text = seg.map(p => p.t).join("");
-      const wild = seg.some(p => !p.q && /[*?[]/.test(p.t));
-      const next = [], nextNames = [];
-      found.forEach((dir, i) => {
-        const base = names[i];
-        const join = (n) => (base === "" ? n : base.endsWith("/") ? base + n : base + "/" + n);
-        if (!wild) {
-          const a = norm(dir + "/" + text);
-          if (isDir(a) || fs.files.has(a) || text === "." || text === "..") { next.push(a); nextNames.push(join(text)); }
-          return;
-        }
-        const re = segmentRegExp(seg);
-        for (const [n] of list(dir)) {
-          if (n.startsWith(".") && !text.startsWith(".")) continue;
-          if (re.test(n)) { next.push(norm(dir + "/" + n)); nextNames.push(join(n)); }
-        }
-      });
-      found = next; names = nextNames;
-    }
-    return names.sort();
+  // permission bits (chmod), kept with the project: 644 for text, 755 for programs and folders
+  const modes = new Map(Object.entries(host.modes?.() || {}).map(([k, v]) => ["/" + k, v]));
+  const modeOf = (a) => modes.get(a) ?? (isDir(a) ? 0o755 : (isWasm(fileData(a)) ? 0o755 : 0o644));
+  function setMode(a, m) {
+    modes.set(a, m & 0o7777);
+    host.setModes?.(Object.fromEntries([...modes].filter(([k]) => fs.files.has(k) || fs.dirs.has(k)).map(([k, v]) => [proj(k), v])));
   }
+  const sysFs = {
+    abs: (p, cwd) => norm(p.startsWith("/") ? p : cwd + "/" + p),
+    mode: modeOf, setMode,
+    parent: parentOf,
+    isDir, isFile: (a) => fs.files.has(a),
+    read: fileData,
+    write: (a, data, append) => writeFile(a, data, append),
+    list, mtime: (a) => fs.files.get(a)?.mtime ?? fs.dirs.get(a) ?? null,
+    size: (a) => fs.files.get(a)?.data.length ?? 0,
+    executable: (a) => (modeOf(a) & 0o111) !== 0,
+  };
 
-  // ---------- running ----------
-  async function runLine(text, { positional = ["sh"] } = {}) {
-    let parsed;
-    try { parsed = parse(text); }
-    catch (e) {
-      if (e instanceof ShellSyntax) { println(t("term_syntax", { tok: e.message }), "err"); status = 2; return; }
-      throw e;
-    }
-    for (const { op, pipeline } of parsed) {
-      if (op === "&&" && status !== 0) continue;
-      if (op === "||" && status === 0) continue;
-      status = await runPipeline(pipeline, positional);
-      if (status === 130 && interrupted) break;
-    }
-  }
-  let interrupted = false;
-  async function runPipeline(cmds, positional) {
-    let stdin = "tty", code = 0;
-    for (let i = 0; i < cmds.length; i++) {
-      const last = i === cmds.length - 1;
-      const pipe = last ? null : collector();
-      code = await runCommand(cmds[i], { stdin, out: pipe || ttyOut, err: ttyErr, positional });
-      if (interrupted) return 130;
-      stdin = pipe ? pipe.bytes() : "tty";
-    }
-    return code;
-  }
-  function collector(cap = PIPE_CAP) {
-    const parts = [];
-    let n = 0;
+  // ---------- the terminal as a file: /dev/tty ----------
+  // The shell's own reads (read, a page builtin) take a line here: readFor(job) gives the next line
+  // typed (Enter), or what was typed before Ctrl+D; null at Ctrl+D on an empty line; PARKED when the
+  // job was stopped meanwhile. Programs in the kernel read the kernel's tty, which gets the lines the
+  // editor sends there (k.input / k.eof).
+  const PARKED = Symbol("parked");
+  let reader = null;                   // {resolve, job}: the shell's read waiting for a line
+  const ttyBack = [];
+  const ttyIn = {
+    readFor(job) {
+      if (ttyBack.length) return Promise.resolve(ttyBack.shift());
+      return new Promise((resolve) => { reader = { resolve, job }; startEdit(); });
+    },
+    unread(b) { if (b && b.length) ttyBack.unshift(b); },
+    // the reader ended: a line still being typed goes back to the shell
+    cancelFor(job, value = null) {
+      if (!reader || (job && reader.job !== job)) return;
+      const r = reader; reader = null;
+      inbox = ed.buf + inbox;
+      dropInput();
+      r.resolve(value);
+    },
+  };
+  // a job's terminal input: a job in the background that reads it stops (SIGTTIN), as with bash
+  function jobTty(job) {
     return {
-      tty: false, cap,
-      write(b, done) { if (n < cap) { const c = b.slice(0, cap - n); parts.push(c); n += c.length; } done?.(); },
-      bytes() { const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } return all; },
+      tty: true, kernelTty: true,
+      async read() {
+        for (;;) {
+          while (fgJob !== job) {
+            if (job.state === "done") return null;
+            if (job.state === "running") stopJob(job, SIG.TTIN);
+            await new Promise((r) => job.contWaiters.push(r));
+          }
+          const b = await ttyIn.readFor(job);
+          if (b !== PARKED) return b;
+        }
+      },
+      unread: (b) => ttyIn.unread(b),
+      cancel: () => ttyIn.cancelFor(job),
     };
   }
-  const opts = () => ({ vars: (k) => vars.get(k), glob, status });
-  async function runCommand(cmd, io) {
-    const ex = { ...opts(), positional: io.positional };
-    // NAME=value alone: a shell variable
-    const assigns = cmd.assigns.map(([k, w]) => [k, expand(w, { ...ex, glob: () => [] }).join(" ")]);
-    let argv = [];
-    for (const w of cmd.words) argv.push(...expand(w, ex));
-    const env = new Map(vars);
-    for (const [k, v] of assigns) env.set(k, v);
-    // redirections
-    let { stdin, out, err } = io;
-    const after = [];
-    for (const r of cmd.redirs) {
-      if (r.op === ">&") {
-        const to = r.target === 2 ? err : out;
-        if (r.fd === 1) out = to; else if (r.fd === 2) err = to;
-        continue;
-      }
-      const name = expand(r.target, ex);
-      if (name.length !== 1) { println(t("term_ambiguous"), "err"); return 1; }
-      const a = abs(name[0]);
-      if (r.op === "<") {
-        const d = fileData(a);
-        if (!d) { println(`sh: ${name[0]}: ${isDir(a) ? t("term_is_dir") : t("term_no_file")}`, "err"); return 1; }
-        stdin = d;
-        continue;
-      }
-      if (isDir(a)) { println(`sh: ${name[0]}: ${t("term_is_dir")}`, "err"); return 1; }
-      if (!isDir(parentOf(a))) { println(`sh: ${name[0]}: ${t("term_no_file")}`, "err"); return 1; }
-      const append = r.op === ">>";
-      const sink = collector();
-      if (!append) writeFile(a, new Uint8Array(0));
-      after.push(() => {
-        const old = append ? fileData(a) || new Uint8Array(0) : new Uint8Array(0), add = sink.bytes();
-        const all = new Uint8Array(old.length + add.length); all.set(old); all.set(add, old.length);
-        writeFile(a, all);
-      });
-      if (r.fd === "&") { out = sink; err = sink; }
-      else if (r.fd === 1) out = sink;
-      else if (r.fd === 2) err = sink;
+
+  // ---------- the kernel (kernel/, docs/kernel.md): programs, pipes, process groups, signals ----------
+  // The page shell is pid 1. The file system lives in the kernel; fs here is its mirror, which the
+  // shell reads (globs, tests, redirections) and the project sync uses: refreshed after each program
+  // and when the kernel reports changes; the shell's own writes go to both.
+  let k = null, kernelReady = null, registered = new Set(), pageWrites = 0, refreshTimer = 0;
+  const crashes = new Map();           // pid -> the error text of a trap (a crash)
+  function startKernel() {
+    k = new Kernel({
+      onTty: (b) => { outBytes(b, ""); },
+      onChanged: () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => refreshFs().then(() => { if (!busy) { try { syncOut(); } catch { /* next command */ } } }), 80); },
+      onExit: (pid, status, error) => { if (error) crashes.set(pid, error); },
+      onContinued: (pid) => { const job = jobOfPid(pid); if (job) resumePage(job); },
+      onPageSignal: (pid, sig) => pageSignal(pid, sig),
+      // a signal to the shell itself (kill 1): the interactive shell ignores all but SIGKILL
+      onSignal: (sig) => { if (sig === SIG.KILL) setTimeout(() => { println(sigText(sig), "err"); restart(); }); },
+    });
+    registered = new Set();
+    kernelReady = k.init(fs, {});
+  }
+  // the shell's own processes in the kernel (page processes): a "( ... ) &" job, a script. pid ->
+  // {job, ctl}. A signal to one is for the shell's interpreter running it.
+  const pageProcs = new Map();
+  function pageSignal(pid, sig) {
+    const rec = pageProcs.get(pid);
+    if (!rec) return;
+    const { job, ctl } = rec;
+    const kind = sigKind(sig);
+    if (kind === "term") {
+      if (sig === SIG.KILL) ctl.cancelled = new Interrupted(sig);
+      else ctl.signal = sig;
+      for (const kid of [...ctl.kids]) kid.cancel(sig);
+      if (job) { job.lastSignal = sig; ttyIn.cancelFor(job); if (job.state === "stopped") resumePage(job); }
+    } else if (kind === "stop" && job) pausePage(job, sig);
+    else if (kind === "cont" && job) resumePage(job);
+  }
+  // a page process for the shell s: its own group (pgid 0) or the group of its job
+  async function pageProcess(s, argv, job, { lead = false } = {}) {
+    await kernelReady;
+    const pp = await k.pageProcess({ argv, pgid: lead ? 0 : job?.pgid ?? 0, ppid: s.pid > 1 ? s.pid : undefined, cwd: s.cwd,
+      foreground: !!job && !job.pgid && fgJob === job });
+    if (job) { if (!job.pgid) job.pgid = pp.pgid; job.all.add(pp.pid); }
+    parentOfPage.set(pp.pid, s.pid > 1 ? s.pid : 0);
+    return pp.pid;
+  }
+  // a page process ends; its parent (the shell, or the page process that started it) collects it
+  const parentOfPage = new Map();
+  function endPage(pid, code, signal = 0) {
+    k.pageExit(pid, code, signal);
+    pageProcs.delete(pid);
+    k.wait(pid, 0, parentOfPage.get(pid) || 0);
+    parentOfPage.delete(pid);
+  }
+  async function refreshFs() {
+    for (;;) {
+      const before = pageWrites;
+      const r = await k.request({ t: "fs", op: "snapshot" });
+      if (before !== pageWrites) continue;   // the shell wrote meanwhile: ask again
+      if (r.fs) { fs.files = r.fs.files; fs.dirs = r.fs.dirs; }
+      return;
     }
+  }
+  // the commands the kernel runs by name (also for a C program's execvp)
+  const KERNEL_COREUTILS = ["cat", "cp", "echo", "head", "tail", "ls", "mkdir", "mv", "rm", "rmdir", "sort", "uniq", "wc", "tr", "cut", "touch", "seq",
+    "tee", "basename", "dirname", "printf", "true", "false", "test", "date", "sleep", "nl", "tac", "paste", "expr", "fold", "od", "yes", "comm", "join",
+    "expand", "unexpand", "fmt", "factor", "shuf", "split", "base64", "printenv", "realpath", "tsort", "numfmt"];
+  async function register(file) {
+    if (registered.has(file)) return;
+    if (file === "coreutils") {
+      const m = await loadCoreutils();
+      if (!registered.has(file)) k.addBuiltins(Object.fromEntries(KERNEL_COREUTILS.map(n => [n, m])));
+    } else {
+      const m = await loadTool(file);
+      if (!registered.has(file)) k.addBuiltins(file === "grep" ? { grep: m, egrep: m, fgrep: m } : { [file]: m });
+    }
+    registered.add(file);
+  }
+
+  // ---------- the shell ----------
+  const sys = {
+    fs: sysFs,
+    t,
+    tty: { in: { tty: true, kernelTty: true, read: () => ttyIn.readFor(fgJob), unread: (b) => ttyIn.unread(b) }, out: ttyOut, err: ttyErr },
+    external,
+    pipe: () => newPipe(),
+    noBuiltins: new Set(["sleep"]),
+    has: (n) => COREUTILS.includes(n) || COMPILERS.includes(n) || n in TOOLS,
+    pathOf: (n) => (COMPILERS.includes(n) ? "/usr/bin/" : "/bin/") + n,
+    isatty: (fd) => fd <= 2,
+    history: async (args, io, s) => {
+      if (args[0] === "-c") { history = []; saveHistory(); return 0; }
+      const n = args.length && /^\d+$/.test(args[0]) ? +args[0] : history.length;
+      const from = history.length - Math.min(n, history.length);
+      await s.out(io, history.slice(from).map((h, i) => `${String(from + i + 1).padStart(5)}  ${h}\n`).join(""));
+      return 0;
+    },
+    jobs: { background },
+    spawnScript: async (s, argv) => {
+      const job = s.ctl.job;
+      const pid = await pageProcess(s, argv, job);
+      pageProcs.set(pid, { job, ctl: s.ctl });
+      return { pid, end: (code) => endPage(pid, code ?? 0) };
+    },
+    builtins: {
+      jobs: (args, io, s) => jobsBuiltin(args, io, s),
+      fg: (args, io, s) => fgBuiltin(args, io, s),
+      bg: (args, io, s) => bgBuiltin(args, io, s),
+      wait: (args, io, s) => waitBuiltin(args, io, s),
+      kill: (args, io, s) => killBuiltin(args, io, s),
+      disown: (args, io, s) => disownBuiltin(args, io, s),
+      ps: (args, io, s) => psBuiltin(args, io, s),
+      open: async (args, io, s) => {
+        let code = 0;
+        for (const a of args) {
+          const p = sysFs.abs(a, s.cwd);
+          if (known.has(p) && host.files()[proj(p)] !== undefined) host.openFile(proj(p));
+          else { await s.err(io, `open: ${a}: ${fs.files.has(p) ? t("term_not_text") : t("term_no_file")}\n`); code = 1; }
+        }
+        return code;
+      },
+    },
+  };
+  let sh;
+  function newShell() {
+    sh = new Shell(sys, { name: "sh", pid: 1 });
+    sh.ppid = 0;
+    sh.interactive = true;
+    for (const [k2, v] of Object.entries({ HOME: "/", USER: "computr", LOGNAME: "computr", HOSTNAME: "computr", SHELL: "/bin/sh", PATH: "/usr/bin:/bin",
+      TERM: "xterm-256color", LANG: host.uiLang() === "tr" ? "tr_TR.UTF-8" : "en_US.UTF-8" })) sh.setVar(k2, v, { exported: true });
+    sh.setVar("IFS", " \t\n");
+    sh.setVar("PS1", "computr:\\w$ ");
+    sh.setVar("OPTIND", "1");
+  }
+
+  // ---------- jobs: kernel process groups, with the shell's numbers and notices ----------
+  // A job is a command line or a "cmd &". Its programs run in the kernel in one process group
+  // (job.pgid: the first program's pid); the shell's own part (builtins, loops, functions) runs on
+  // the page and pauses or ends with it (ctl: sh-run.js).
+  const SIG = { HUP: 1, INT: 2, QUIT: 3, KILL: 9, USR1: 10, SEGV: 11, USR2: 12, PIPE: 13, ALRM: 14, TERM: 15, CHLD: 17, CONT: 18, STOP: 19, TSTP: 20, TTIN: 21, TTOU: 22 };
+  const SIG_NAMES = Object.fromEntries(Object.entries(SIG).map(([n, v]) => [v, n]));
+  const sigNum = (x) => { const s2 = String(x).toUpperCase().replace(/^SIG/, ""); if (/^\d+$/.test(s2)) return +s2 <= 64 ? +s2 : null; return SIG[s2] ?? null; };
+  const sigKind = (sig) => ([SIG.STOP, SIG.TSTP, SIG.TTIN, SIG.TTOU].includes(sig) ? "stop" : sig === SIG.CONT ? "cont" : [SIG.CHLD, 23, 28].includes(sig) ? "ignore" : sig === 0 ? "none" : "term");
+  const jobs = [];                     // jobs with a number: in the background or stopped
+  let fgJob = null;                    // the job that has the terminal (Ctrl+C, Ctrl+Z, its reads)
+  const notices = [];                  // "[1]+  Done   sleep 3", shown before the next prompt
+  const scriptJobs = [];               // background jobs of scripts (no number; wait finds them)
+  const STOPPED = Symbol("stopped");
+  newShell();
+  startKernel();
+  const newCtl = () => ({ cancelled: null, signal: null, paused: null, resume: null, kids: new Set() });
+  function makeJob(text, ctl) {
+    const job = { id: 0, text, ctl, bg: false, state: "running", status: null, sig: null, pgid: null, pids: new Set(), all: new Set(),
+      promise: null, spawned: null, stopWaiters: [], contWaiters: [], touched: Date.now() };
+    ctl.job = job;
+    return job;
+  }
+  const jobOfPid = (pid) => jobs.concat(scriptJobs, fgJob ? [fgJob] : []).find(j => j.state !== "done" && (j.pgid === pid || j.all.has(pid))) || null;
+  // the page's part of a job stops (its programs were stopped by the kernel, or are being)
+  function pausePage(job, sig) {
+    if (job.state !== "running") return false;
+    job.state = "stopped"; job.sig = sig; job.touched = Date.now();
+    const ctl = job.ctl;
+    if (!ctl.paused) ctl.paused = new Promise((r) => { ctl.resume = r; });
+    for (const kid of ctl.kids) kid.stop();
+    // a read of the terminal it was doing waits until it is in the foreground again
+    ttyIn.cancelFor(job, PARKED);
+    for (const w of job.stopWaiters.splice(0)) w();
+    if (job.bg) { addJob(job); notices.push(job); }
+    return true;
+  }
+  function resumePage(job) {
+    if (job.state !== "stopped") return;
+    job.state = "running"; job.sig = null; job.touched = Date.now();
+    const ctl = job.ctl, r = ctl.resume;
+    ctl.paused = null; ctl.resume = null;
+    r?.();
+    for (const kid of ctl.kids) kid.cont();
+    for (const w of job.contWaiters.splice(0)) w();
+  }
+  // the job has processes in the kernel (programs, or the shell's own page processes): a signal to
+  // the job goes to them, and they decide what it does (a program may ignore or handle it); the
+  // kernel then reports the stop or the end. Otherwise it is only the shell's own work in pid 1.
+  const hasProcs = (job) => !!job.pgid && (job.pids.size > 0 || [...pageProcs.keys()].some(p => job.all.has(p)));
+  function stopJob(job, sig = SIG.TSTP) {
+    if (job.state !== "running") return;
+    if (hasProcs(job)) k.kill(-job.pgid, sig);   // stopped when the kernel says so (runKernel, onPageSignal)
+    else pausePage(job, sig);
+  }
+  function contJob(job) {
+    if (job.state !== "stopped") return;
+    resumePage(job);
+    if (job.pgid) k.kill(-job.pgid, SIG.CONT);
+  }
+  // a signal that ends: the programs get it from the kernel; the shell running the job takes it at
+  // its next step (a trap of the script, or the end)
+  function killJob(job, sig) {
+    if (job.state === "done") return;
+    const ctl = job.ctl;
+    // work run by the page itself (a Java program) does not handle signals: it ends
+    for (const kid of [...ctl.kids]) kid.cancel(sig);
+    if (hasProcs(job)) {
+      k.kill(-job.pgid, sig);
+      if (job.state === "stopped" && sig !== SIG.KILL) contJob(job);   // so that it gets it, as bash does
+      return;
+    }
+    if (sig === SIG.KILL) ctl.cancelled = new Interrupted(sig);
+    else ctl.signal = sig;
+    ttyIn.cancelFor(job);
+    if (job.state === "stopped") contJob(job);
+  }
+  function jobSignal(job, sig) {
+    const kind = sigKind(sig);
+    if (kind === "term") killJob(job, sig);
+    else if (kind === "stop") stopJob(job, sig);
+    else if (kind === "cont") contJob(job);
+  }
+  function addJob(job) {
+    if (job.id) return;
+    job.id = jobs.length ? Math.max(...jobs.map(j => j.id)) + 1 : 1;
+    jobs.push(job);
+  }
+  function removeJob(job) {
+    const i = jobs.indexOf(job);
+    if (i >= 0) jobs.splice(i, 1);
+  }
+  // + the current job (the last stopped, else the last started), - the one before
+  function marks() {
+    const list = [...jobs].sort((a, b) => (b.state === "stopped") - (a.state === "stopped") || b.touched - a.touched);
+    return { cur: list[0] || null, prev: list[1] || null };
+  }
+  const sigText = (sig) => ({ 1: "Hangup", 2: "Interrupt", 3: "Quit", 4: "Illegal instruction", 6: "Aborted", 8: "Floating point exception", 9: "Killed", 11: "Segmentation fault", 13: "Broken pipe", 14: "Alarm clock", 15: "Terminated", 10: "User defined signal 1", 12: "User defined signal 2" })[sig] || `Signal ${sig}`;
+  function stateText(job) {
+    if (job.state === "running") return "Running";
+    if (job.state === "stopped") return job.sig === SIG.TTIN ? "Stopped (tty input)" : job.sig === SIG.STOP ? "Stopped (signal)" : "Stopped";
+    if (job.status > 128 && job.killedBy) return sigText(job.status - 128);
+    return job.status ? `Exit ${job.status}` : "Done";
+  }
+  function jobLine(job, mark, { pid = false } = {}) {
+    const st = stateText(job);
+    return `[${job.id}]${mark} ${pid && job.pgid ? String(job.pgid).padStart(6) + " " : " "}${st.padEnd(24)}${job.text}${job.state === "running" ? " &" : ""}\n`;
+  }
+  // a job runs: fn() -> status; errors end it
+  function runJob(job, fn, onError) {
+    job.promise = (async () => {
+      let code;
+      try { code = await fn(); }
+      catch (e) {
+        if (e instanceof Interrupted) { code = 128 + e.sig; job.killedBy = e.sig; }
+        else if (e instanceof EPIPE) code = 141;
+        else if (onError) code = await onError(e);
+        else if (e instanceof ExitSignal) code = e.code;
+        else if (e instanceof ShellError || e instanceof ParseError) { println(`sh: ${e.message}`, "err"); code = e instanceof ParseError ? 2 : 1; }
+        else { println(String(e && e.message || e), "err"); console.error(e); code = 1; }
+      }
+      if (code > 128 && job.lastSignal === code - 128) job.killedBy = code - 128;
+      job.state = "done"; job.status = code; job.touched = Date.now();
+      job.spawned?.(null);
+      if (job.leader) endPage(job.leader, job.killedBy ? 0 : code, job.killedBy || 0);
+      for (const w of job.contWaiters.splice(0)) w();
+      if (job.bg && job.id) {
+        notices.push(job);
+        if (!busy) { refreshFs().then(() => { try { syncOut(); } catch { /* next command */ } }); }
+      }
+      return code;
+    })();
+    return job.promise;
+  }
+  // the job has the terminal until it ends or stops; returns its status (128 + signal when stopped)
+  async function foreground(job) {
+    const before = fgJob;
+    fgJob = job;
+    job.bg = false;
+    if (job.pgid) k.fg(job.pgid);
+    // fg of a program that reads the terminal: what is typed goes to it again
+    if (ttyReading() && !ed.anchor) startEdit();
+    const stopped = new Promise((r) => job.stopWaiters.push(() => r(STOPPED)));
+    const r = await Promise.race([job.promise, stopped]);
+    fgJob = before;
+    k.fg(before?.pgid || 1);
+    if (r === STOPPED) {
+      addJob(job);
+      const { cur } = marks();
+      write(`\n[${job.id}]${cur === job ? "+" : "-"}  ${stateText(job).padEnd(24)}${job.text}\n`);
+      return 128 + (job.sig || SIG.TSTP);
+    }
+    if (job.id) removeJob(job);
+    return r;
+  }
+  // cmd & : a job of its own, in its own process group
+  async function background(s, node, io) {
+    const c = s.clone();
+    c.ctl = newCtl();
+    const job = makeJob(node.text || "", c.ctl);
+    job.bg = true;
+    const bio = { ...io };
+    if (bio[0]?.kernelTty) bio[0] = jobTty(job);
+    const spawned = new Promise((r) => { job.spawned = r; });
+    const body = node.type === "andor" ? { type: "group", body: { type: "list", items: [{ node, bg: false }] }, redirs: [] } : node;
+    // $!: a single program is the job's process (it leads the group); a job of the shell's own
+    // commands (a loop, ( ... ), a function) is a page process that leads it, and its programs join
+    const first = node.type === "simple" && node.words.length ? node.words[0].map(p => p.v ?? "").join("") : null;
+    const program = first && !s.funcs.has(first) && (!BUILTIN_NAMES.includes(first) || sys.noBuiltins.has(first));
+    if (!program) {
+      job.leader = await pageProcess(s, [first || "sh"], job, { lead: true });
+      c.pid = job.leader;
+      pageProcs.set(job.leader, { job, ctl: c.ctl });
+    }
+    runJob(job, () => c.execIsolated(body, bio));
+    const pid = program ? await spawned : job.leader;
+    s.lastBg = pid ?? "";
+    if (s.interactive) { addJob(job); write(`[${job.id}] ${pid ?? ""}\n`); }
+    else { scriptJobs.push(job); for (let i = scriptJobs.length - 1; i >= 0; i--) if (scriptJobs[i].state === "done" && scriptJobs[i].reaped) scriptJobs.splice(i, 1); }
+    return 0;
+  }
+  // %1 %% %+ %- %name %?text, or a pid
+  function findJob(spec) {
+    const { cur, prev } = marks();
+    if (spec === undefined || spec === "%%" || spec === "%+" || spec === "%") return cur;
+    if (spec === "%-") return prev;
+    if (/^%\d+$/.test(spec)) return jobs.find(j => j.id === +spec.slice(1)) || null;
+    if (spec.startsWith("%?")) return jobs.find(j => j.text.includes(spec.slice(2))) || null;
+    if (spec.startsWith("%")) return jobs.find(j => j.text.startsWith(spec.slice(1))) || null;
+    if (/^\d+$/.test(spec)) return jobs.concat(scriptJobs).find(j => j.pgid === +spec || j.all.has(+spec)) || null;
+    return null;
+  }
+  async function jobsBuiltin(args, io, s) {
+    const l = args.includes("-l"), p = args.includes("-p"), r = args.includes("-r"), st = args.includes("-s");
+    const specs = args.filter(a => !a.startsWith("-"));
+    const { cur, prev } = marks();
+    let list = specs.length ? specs.map(x => findJob(x)).filter(Boolean) : [...jobs];
+    if (r) list = list.filter(j => j.state === "running");
+    if (st) list = list.filter(j => j.state === "stopped");
+    let out = "";
+    for (const j of list.sort((a, b) => a.id - b.id)) {
+      if (p) { out += (j.pgid ?? "") + "\n"; continue; }
+      out += jobLine(j, j === cur ? "+" : j === prev ? "-" : " ", { pid: l });
+      if (j.state === "done") { removeJob(j); const i = notices.indexOf(j); if (i >= 0) notices.splice(i, 1); }
+    }
+    await s.out(io, out);
+    return 0;
+  }
+  async function fgBuiltin(args, io, s) {
+    const job = findJob(args[0]);
+    if (!job) { await s.err(io, `fg: ${args[0] ?? "current"}: no such job\n`); return 1; }
+    await s.out(io, job.text + "\n");
+    const i = notices.indexOf(job); if (i >= 0) notices.splice(i, 1);
+    contJob(job);
+    return foreground(job);
+  }
+  async function bgBuiltin(args, io, s) {
+    const list = args.length ? args.map(a => findJob(a)) : [findJob(undefined)];
     let code = 0;
-    if (argv.length) code = await exec(argv, { stdin, out, err, env, positional: io.positional });
-    else for (const [k, v] of assigns) vars.set(k, v);
-    for (const f of after) f();
+    for (const job of list) {
+      if (!job) { await s.err(io, `bg: ${args[0] ?? "current"}: no such job\n`); code = 1; continue; }
+      if (job.state === "running") { await s.err(io, `bg: job ${job.id} already in background\n`); continue; }
+      job.bg = true;
+      contJob(job);
+      const { cur } = marks();
+      await s.out(io, `[${job.id}]${cur === job ? "+" : "-"} ${job.text} &\n`);
+    }
     return code;
   }
-  const say = (io, s) => io.out.write(enc.encode(s));
-  const sayErr = (io, s) => io.err.write(enc.encode(s));
-  async function exec(argv, io) {
-    const [name, ...args] = argv;
-    if (BUILTINS.includes(name) && builtins[name]) return builtins[name](args, io, name);
-    if (name === "javac") return javac(args, io);
-    if (name === "java") return java(args, io);
-    if (name === "gcc" || name === "cc" || name === "clang") return gcc(args, io, name);
+  async function waitBuiltin(args, io, s) {
+    const specs = args.filter(a => a !== "-n");
+    let targets;
+    if (specs.length) {
+      targets = [];
+      for (const a of specs) {
+        const job = findJob(a);
+        if (!job) { await s.err(io, `wait: ${a.startsWith("%") ? a + ": no such job" : "pid " + a + " is not a child of this shell"}\n`); targets.push(null); continue; }
+        targets.push(job);
+      }
+    } else targets = (s.interactive ? jobs : scriptJobs).filter(j => j.state !== "done");
+    let code = 0;
+    try {
+      if (args.includes("-n") && targets.filter(Boolean).length) code = await cancellable(s, Promise.race(targets.filter(Boolean).map(j => j.promise)));
+      else for (const job of targets) {
+        if (!job) { code = 127; continue; }
+        code = await cancellable(s, job.promise);
+        job.reaped = true;
+        if (job.id) { const i = notices.indexOf(job); if (i >= 0) notices.splice(i, 1); removeJob(job); }
+      }
+    } catch (e) {
+      if (!(e instanceof Interrupted)) throw e;
+      await s.gate();              // a trap for the signal, or the end
+      return 128 + (e.sig || 2);
+    }
+    return code;
+  }
+  async function killBuiltin(args, io, s) {
+    if (!args.length) { await s.err(io, "kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]\n"); return 2; }
+    if (args[0] === "-l" || args[0] === "-L") {
+      if (args[1] !== undefined) {
+        const n = /^\d+$/.test(args[1]) ? (+args[1] > 128 ? +args[1] - 128 : +args[1]) : sigNum(args[1]);
+        if (n === null || !SIG_NAMES[n]) { await s.err(io, `kill: ${args[1]}: invalid signal specification\n`); return 1; }
+        await s.out(io, (/^\d+$/.test(args[1]) ? SIG_NAMES[n] : String(n)) + "\n");
+        return 0;
+      }
+      let out = "";
+      Object.entries(SIG).forEach(([name, v], i) => { out += `${String(v).padStart(2)}) SIG${name}`.padEnd(16) + ((i + 1) % 5 === 0 ? "\n" : ""); });
+      await s.out(io, out.trimEnd() + "\n");
+      return 0;
+    }
+    let sig = SIG.TERM, i = 0;
+    if (args[0] === "-s" || args[0] === "-n") { sig = sigNum(args[1]); i = 2; }
+    else if (/^-[A-Za-z0-9]+$/.test(args[0]) && args[0] !== "--") { sig = sigNum(args[0].slice(1)); i = 1; }
+    if (args[i] === "--") i++;
+    if (sig === null) { await s.err(io, `kill: ${args[i - 1]}: invalid signal specification\n`); return 1; }
+    let code = 0;
+    for (const tg of args.slice(i)) {
+      if (tg.startsWith("%")) {
+        const job = findJob(tg);
+        if (!job) { await s.err(io, `kill: ${tg}: no such job\n`); code = 1; continue; }
+        if (sig !== 0) { job.lastSignal = sig; jobSignal(job, sig); }
+        continue;
+      }
+      if (!/^-?\d+$/.test(tg)) { await s.err(io, `kill: ${tg}: arguments must be process or job IDs\n`); code = 1; continue; }
+      const n = +tg;
+      // the shell itself: a script takes it at its next step (its trap, or the end); the
+      // interactive shell ignores all but SIGKILL
+      if (n === 1) { if (sig === SIG.KILL) setTimeout(() => { println(sigText(sig), "err"); restart(); }); continue; }
+      // a job's group (-pgid, or its leader's pid when the job is the shell's own work): the whole job
+      const job = n < 0 ? jobs.concat(scriptJobs).find(j => j.pgid === -n && j.state !== "done") : null;
+      if (job) { if (sig !== 0) { job.lastSignal = sig; jobSignal(job, sig); } continue; }
+      const own = jobOfPid(n);
+      if (own && sig !== 0) own.lastSignal = sig;
+      const r = await k.kill(n, sig);
+      if (r.error) { await s.err(io, `kill: (${tg}) - No such process\n`); code = 1; continue; }
+      // a stop or continue of one program: its job's page part follows
+      if (own && sigKind(sig) === "stop") pausePage(own, sig);
+      if (own && sigKind(sig) === "cont") resumePage(own);
+    }
+    return code;
+  }
+  async function disownBuiltin(args, io, s) {
+    const list = args.includes("-a") ? [...jobs] : [findJob(args.filter(a => !a.startsWith("-"))[0])];
+    for (const j of list) { if (!j) { await s.err(io, "disown: current: no such job\n"); return 1; } removeJob(j); }
+    return 0;
+  }
+  // ps: the kernel's processes and the shell (pid 1)
+  async function psBuiltin(args, io, s) {
+    await kernelReady;
+    const flags = args.join(" ");
+    const all = /(^|\s)(-[a-zA-Z]*[eA][a-zA-Z]*|a?x|aux|ax)(\s|$)/.test(flags);
+    const full = /-[a-zA-Z]*f/.test(flags), long = /-[a-zA-Z]*l/.test(flags), bsd = /(^|\s)[aux]+(\s|$)/.test(flags) && flags.includes("u");
+    const jobsFmt = /-[a-zA-Z]*j/.test(flags) || /(^|\s)j(\s|$)/.test(flags);
+    const oi = args.indexOf("-o");
+    const custom = oi >= 0 ? args[oi + 1]?.split(/[,\s]+/).filter(Boolean) : null;
+    void all;
+    const kps = await k.ps();
+    const list = [{ pid: 1, ppid: 0, pgid: 1, state: "run", argv: ["-sh"], shell: true }, ...kps].sort((a, b) => a.pid - b.pid);
+    const fgPgid = fgJob?.pgid;
+    const stat = (p) => (p.state === "zombie" ? "Z" : p.state === "stop" ? "T" : p.shell ? "S" : "R") + (p.shell ? "s" : "") + (fgPgid && p.pgid === fgPgid && p.state === "run" ? "+" : "");
+    const name = (p) => baseName(p.argv?.[0] || "?");
+    const cmd = (p) => (p.argv || []).join(" ");
+    const cols = {
+      pid: ["PID", 7, p => p.pid], ppid: ["PPID", 7, p => p.ppid], pgid: ["PGID", 7, p => p.pgid], sid: ["SID", 7, () => 1],
+      stat: ["STAT", 4, stat], s: ["S", 1, p => stat(p)[0]], state: ["S", 1, p => stat(p)[0]], tty: ["TTY", 8, () => "pts/0"],
+      time: ["TIME", 8, () => "00:00:00"], comm: ["COMMAND", 0, name], cmd: ["CMD", 0, cmd], args: ["COMMAND", 0, cmd],
+      user: ["USER", 8, () => "computr"], uid: ["UID", 5, () => "1000"], ni: ["NI", 3, () => "0"], pri: ["PRI", 3, () => "80"],
+    };
+    let fmt;
+    if (custom) fmt = custom.map(c2 => cols[c2.toLowerCase()] || [c2.toUpperCase(), 6, () => "-"]);
+    else if (bsd) fmt = [["USER", -9, () => "computr"], cols.pid, ["%CPU", 4, () => "0.0"], ["%MEM", 4, () => "0.1"], ["TTY", -8, () => "pts/0"], ["STAT", -4, stat], ["TIME", 5, () => "0:00"], ["COMMAND", 0, cmd]];
+    else if (jobsFmt) fmt = [cols.pid, cols.pgid, cols.sid, ["TTY", -8, () => "pts/0"], cols.time, ["CMD", 0, name]];
+    else if (long) fmt = [["F", 1, () => "0"], cols.s, cols.uid, cols.pid, cols.ppid, ["C", 2, () => "0"], cols.pri, cols.ni, ["TTY", -8, () => "pts/0"], cols.time, ["CMD", 0, name]];
+    else if (full) fmt = [["UID", -8, () => "computr"], cols.pid, cols.ppid, ["C", 2, () => "0"], ["TTY", -8, () => "pts/0"], cols.time, ["CMD", 0, cmd]];
+    else fmt = [cols.pid, ["TTY", -8, () => "pts/0"], cols.time, ["CMD", 0, name]];
+    const cell = ([, w], v) => { v = String(v); return w === 0 ? v : w < 0 ? v.padEnd(-w) : v.padStart(w); };
+    let out = fmt.map(c2 => cell(c2, c2[0])).join(" ").trimEnd() + "\n";
+    for (const p of list) out += fmt.map(c2 => cell(c2, c2[2](p))).join(" ").trimEnd() + "\n";
+    await s.out(io, out);
+    return 0;
+  }
+  const baseName = (x) => x.slice(x.lastIndexOf("/") + 1) || x;
+
+  // ---------- programs ----------
+  // the program named argv[0], or null when there is none
+  function external(argv, io, s, env) {
+    const name = argv[0], args = argv.slice(1);
+    if (name === "javac") return javac(args, io, s);
+    if (name === "java") return java(args, io, s);
+    if (name === "gcc" || name === "cc" || name === "clang") return gcc(args, io, s, name);
     if (name.includes("/")) {
-      const a = abs(name), d = fileData(a);
-      if (!d) { sayErr(io, `sh: ${name}: ${isDir(a) ? t("term_is_dir") : t("term_no_file")}\n`); return isDir(a) ? 126 : 127; }
-      if (isWasm(d)) return runWasm(await compileWasm(d), [name, ...args], io);
-      const text = textOf(d);
-      if (text !== null) return script(text, [name, ...args], io);
-      sayErr(io, `sh: ${name}: ${t("term_cannot_exec")}\n`);
-      return 126;
+      const a = sysFs.abs(name, s.cwd), d = fileData(a);
+      if (!d) return (async () => { await s.err(io, `sh: ${name}: ${isDir(a) ? t("term_is_dir") : t("term_no_file")}\n`); return isDir(a) ? 126 : 127; })();
+      if (!(modeOf(a) & 0o111)) return (async () => { await s.err(io, `sh: ${name}: ${t("term_perm")}\n`); return 126; })();
+      if (isWasm(d)) return runKernel(argv, io, s, env);
+      return (async () => { await s.err(io, `sh: ${name}: ${t("term_cannot_exec")}\n`); return 126; })();
     }
     if (COREUTILS.includes(name)) {
+      const rel = TEXT_ARGS.has(name) ? args : args.map(x => toRelative(x, s.cwd));
+      // ls -l: the permission bits and owner WASI does not give, from here
+      if (name === "ls" && args.some(a => /^-[a-zA-Z]*[lgno]/.test(a))) {
+        const lio = { ...io, 1: lsLong(io[1], s, args) };
+        return runKernel([name, ...(io[1]?.tty ? ["--color=always"] : []), ...rel], lio, s, env).finally(() => lio[1].flush());
+      }
       // as with the usual "alias ls='ls --color=auto'"
-      const extra = name === "ls" && io.out.tty ? ["--color=auto"] : [];
-      return runWasm(await loadCoreutils(), [name, ...extra, ...(TEXT_ARGS.has(name) ? args : name === "test" ? testArgs(args) : args.map(toRelative))], io);
+      return runKernel([name, ...(name === "ls" && io[1]?.tty ? ["--color=auto"] : []), ...rel], io, s, env);
     }
-    if (fileData(abs(name)) && isWasm(fileData(abs(name)))) sayErr(io, `sh: ${name}: ${t("term_not_found")}\n${t("term_try_dot", { name })}\n`);
-    else sayErr(io, `sh: ${name}: ${t("term_not_found")}\n`);
-    return 127;
+    if (name in TOOLS) {
+      const [file, pre] = TOOLS[name];
+      if (name === "find" && args.some(a => /^-(exec|execdir|ok|okdir)$/.test(a))) return findExec(args, io, s, env);
+      const rel = PATTERN_ARGS.has(name) ? args.map(x => (x.startsWith("/") && (isDir(norm(x)) || fs.files.has(norm(x))) ? toRelative(x, s.cwd) : x)) : args.map(x => toRelative(x, s.cwd));
+      return register(file).then(() => runKernel([file === "diffutils" ? "diffutils" : file, ...pre, ...rel], io, s, env));
+    }
+    if (fileData(sysFs.abs(name, s.cwd)) && isWasm(fileData(sysFs.abs(name, s.cwd)))) {
+      return (async () => { await s.err(io, `sh: ${name}: ${t("term_not_found")}\n${t("term_try_dot", { name })}\n`); return 127; })();
+    }
+    return null;
   }
   // wasi-libc takes the leading "/" off every path, so the commands would open "/a.txt" in the
   // working folder: a path from the root goes to them as one from the working folder ("../a.txt")
-  function toRelative(arg) {
+  function toRelative(arg, cwd) {
     if (!arg.startsWith("/") || cwd === "/") return arg;
     const to = norm(arg).split("/").filter(Boolean), from = cwd.split("/").filter(Boolean);
     let i = 0;
@@ -391,253 +845,235 @@ export function createTerminal(root, host) {
     const r = [...Array(from.length - i).fill(".."), ...to.slice(i)].join("/") || ".";
     return r + (arg.length > 1 && arg.endsWith("/") ? "/" : "");
   }
-  // test / [: only the operand of a file test (-e /a.txt) is a file name
-  const testArgs = (args) => args.map((a, i) => (i > 0 && /^-[bcdefghkLprsSuwxGO]$/.test(args[i - 1]) ? toRelative(a) : a));
+  const tools = new Map();
+  function loadTool(file) {
+    if (!tools.has(file)) tools.set(file, WebAssembly.compileStreaming(fetch(`/app/vendor/tools/${file}.wasm`)).catch((e) => { tools.delete(file); throw e; }));
+    return tools.get(file);
+  }
+  // a pipe between two commands of a pipeline: a kernel pipe. The page holds both ends until it
+  // knows which commands are programs: a program takes its end and the page lets go of its own;
+  // the shell's own commands write with writePipe and read everything with readPipe.
+  async function newPipe() {
+    await kernelReady;
+    const id = await k.pipe({ read: true, write: true });
+    let w = true, r = true, readDone = false;
+    const back = [];
+    const closeW = () => { if (w) { w = false; k.closePipe(id, "w"); } };
+    const closeR = () => { if (r) { r = false; k.closePipe(id, "r"); } };
+    return {
+      sink: {
+        write: (b) => { if (w) k.writePipe(id, typeof b === "string" ? enc.encode(b) : b.slice()); },
+        close: closeW,
+        kernel: () => ({ spec: { pipe: id, end: "w" }, id, taken: closeW }),
+      },
+      source: {
+        read: async () => {
+          if (back.length) return back.shift();
+          if (readDone || !r) return null;
+          readDone = true;
+          const b = await k.readPipe(id);
+          r = false;
+          return b.length ? b : null;
+        },
+        unread: (b) => { if (b && b.length) back.unshift(b); },
+        close: closeR,
+        kernel: () => ({ spec: { pipe: id, end: "r" }, id, taken: closeR }),
+      },
+    };
+  }
+  // a program in the kernel; its input and output are the shell's streams
+  async function runKernel(argv, io, s, env) {
+    await kernelReady;
+    await register("coreutils");          // also what a C program's execvp finds by name
+    const job = s.ctl.job;
+    const fds = [], release = [], taken = [], feeds = [], drains = [];
+    for (let fd = 0; fd < 3; fd++) {
+      const st = io[fd];
+      if (!st) { fds.push(null); continue; }
+      if (st === ttyOut || st === ttyErr || st.kernelTty) { fds.push("tty"); continue; }
+      if (st.kernel) { const x = st.kernel(); fds.push(x.spec); release.push(x.id); taken.push(x.taken); continue; }
+      if (st.file) { fds.push({ path: st.file, mode: fd === 0 ? "r" : "a" }); continue; }
+      // the shell's own streams (a here-document, $(...), a builtin's output or input): a pipe the page holds
+      const id = await k.pipe(fd === 0 ? { write: true } : { read: true });
+      release.push(id);
+      fds.push({ pipe: id, end: fd === 0 ? "r" : "w" });
+      if (fd === 0) feeds.push(async () => {
+        for (;;) {
+          const b = await st.read();
+          if (b === null || b === undefined) break;
+          k.writePipe(id, b.slice ? b.slice() : b);
+        }
+        k.closePipe(id, "w");
+      });
+      else drains.push(() => k.readPipe(id).then((b) => (b.length ? st.write(b) : undefined)));
+    }
+    const allEnv = { ...env, PWD: s.cwd, COLUMNS: String(columns()), LINES: String(xt.rows), TZ: tz() };
+    let pid;
+    try {
+      pid = await k.spawn({ argv, env: Object.fromEntries(Object.entries(allEnv).map(([a, b]) => [a, String(b)])), cwd: s.cwd, fds, pgid: job?.pgid ?? 0,
+        ppid: s.pid > 1 ? s.pid : undefined,
+        // a foreground job's first program: its group has the terminal before it starts
+        foreground: !!job && !job.pgid && fgJob === job, releasePipes: release });
+    } catch (e) {
+      for (const id of release) { k.closePipe(id, "w"); k.closePipe(id, "r"); }
+      await s.err(io, `sh: ${argv[0]}: ${e.errno === 45 ? t("term_cannot_exec") : t("term_not_found")}\n`);
+      return e.errno === 45 ? 126 : 127;
+    }
+    // the program holds those pipe ends now
+    for (const f of taken) f();
+    if (job) {
+      job.pids.add(pid); job.all.add(pid);
+      if (!job.pgid) job.pgid = pid;
+      job.spawned?.(pid); job.spawned = null;
+      if (job.state === "stopped") k.kill(-job.pgid, SIG.STOP);
+    }
+    const fed = Promise.all(feeds.map(f => f()));
+    const drained = Promise.all(drains.map(f => f()));
+    // the line typed while it runs goes to its input
+    const reads = fds[0] === "tty";
+    if (reads) {
+      if (job) job.ttyReads = (job.ttyReads || 0) + 1; else ttyReaders++;
+      if (ttyReading()) { if (!ed.anchor) startEdit(); else pump(); }
+    }
+    let code;
+    for (;;) {
+      const r = await k.wait(pid, 0, s.pid > 1 ? s.pid : 0);
+      if (r.error) { code = 1; break; }
+      // WUNTRACED: a stop comes back too; the job's page part follows it
+      if (WIFSTOPPED(r.status)) { if (job) pausePage(job, WSTOPSIG(r.status)); continue; }
+      if (WIFEXITED(r.status)) code = WEXITSTATUS(r.status);
+      else {
+        const sig = WTERMSIG(r.status);
+        code = 128 + sig;
+        if (job) job.lastSignal = sig;
+        // as bash: when a foreground program dies of Ctrl+C (or Ctrl+backslash), the rest of the line does
+        // not run. A program that handled the signal and exited does not stop it.
+        if (job && fgJob === job && (sig === SIG.INT || sig === SIG.QUIT) && !pageProcs.has(s.pid) && !s.ctl.signal) s.ctl.signal = sig;
+        const err = io[2] || ttyErr;
+        const crash = crashes.get(pid);
+        crashes.delete(pid);
+        if (crash || [SIG.SEGV, 8, 4, 6, 7].includes(sig)) {
+          const kind = trapKind(crash || "") || (sig === SIG.SEGV ? "oob" : sig === 8 ? "div0" : "other");
+          await err.write(enc.encode((last === "\n" || !err.tty ? "" : "\n") + t("term_trap_" + kind, { msg: crash || sigText(sig) }) + "\n"));
+        } else if (err.tty && fgJob === job && sig !== SIG.INT && sig !== SIG.PIPE) await err.write(enc.encode(sigText(sig) + "\n"));
+      }
+      break;
+    }
+    job?.pids.delete(pid);
+    if (reads) {
+      if (job) job.ttyReads--; else ttyReaders--;
+      // lines typed for it that it did not read: the shell takes them, as after a real terminal's program
+      if (fgJob === job && !ttyReading()) { const left = await k.takeInput(); if (left?.length) inbox = dec.decode(left) + inbox; }
+    }
+    await fed.catch(() => { });
+    await drained;
+    await refreshFs();
+    return code;
+  }
+  function trapKind(m) {
+    if (/out of bounds/i.test(m)) return "oob";
+    if (/divide by zero|division by zero|integer overflow/i.test(m)) return "div0";
+    if (/call stack|stack overflow|too much recursion/i.test(m)) return "stack";
+    if (/unreachable/i.test(m)) return "unreachable";
+    return m ? "other" : "";
+  }
+  // find ... -exec cmd {} \; / + : find prints the paths, the shell runs the commands
+  async function findExec(args, io, s, env) {
+    const k2 = args.findIndex(a => /^-(exec|execdir|ok|okdir)$/.test(a));
+    const before = args.slice(0, k2), actions = [];
+    let i = k2;
+    while (i < args.length && /^-(exec|execdir|ok|okdir)$/.test(args[i])) {
+      const kind = args[i++], cmd = [];
+      while (i < args.length && args[i] !== ";" && args[i] !== "+") cmd.push(args[i++]);
+      if (i >= args.length) { await s.err(io, `find: missing argument to \`${kind}'\n`); return 1; }
+      actions.push({ cmd, batch: args[i++] === "+", dir: kind.endsWith("dir") });
+    }
+    if (i < args.length) { await s.err(io, `find: ${t("term_find_exec")}\n`); return 1; }
+    const chunks = [];
+    const sink = { write(b) { chunks.push(b); } };
+    await register("find");
+    const code = await runKernel(["find", ...before.map(x => toRelative(x, s.cwd)), "-print0"], { ...io, 1: sink }, s, env);
+    const all = dec.decode(new Uint8Array(chunks.reduce((a, b) => [...a, ...b], [])));
+    const paths = all.split("\0").filter(Boolean);
+    let status = code;
+    for (const act of actions) {
+      const run = async (lst) => {
+        const argv = act.batch ? act.cmd.flatMap(w => (w === "{}" ? lst : [w])) : act.cmd.map(w => w.split("{}").join(lst[0]));
+        const sub = act.dir ? Object.assign(Object.create(s), { cwd: norm(s.cwd + "/" + parentOf("/" + lst[0]).slice(1)) }) : s;
+        const c = await sub.execArgv(act.dir ? argv.map(w => (w === lst[0] ? "./" + baseName(w) : w)) : argv, io);
+        if (c !== 0) status = 1;
+      };
+      if (act.batch) { if (paths.length) await run(paths); }
+      else for (const p of paths) await run([p]);
+    }
+    return status;
+  }
+  // ls -l through a sink that puts in the real permission bits and the owner
+  function lsLong(out, s, args) {
+    let buf = "", dir = s.cwd;
+    const dirs = args.filter(a => !a.startsWith("-"));
+    if (dirs.length === 1 && isDir(sysFs.abs(dirs[0], s.cwd))) dir = sysFs.abs(dirs[0], s.cwd);
+    const fix = (line) => {
+      const head = /^(.*):$/.exec(line);
+      if (head && !line.startsWith("-") && !line.startsWith("d")) { dir = sysFs.abs(head[1], s.cwd); return line; }
+      const m = /^([-dlcbps])([rwx-]{9})(\s+\d+\s+)(\S+)(\s+)(\S+)(.*?\d\d:\d\d|.*?\s\d{4})(\s)(.*)$/.exec(line);
+      if (!m) return line;
+      const name = m[9].replace(/\x1b\[[0-9;]*m/g, "").replace(/ -> .*$/, "");
+      const a = name.startsWith("/") ? norm(name) : sysFs.abs(name, dirs.length === 1 && !isDir(sysFs.abs(dirs[0], s.cwd)) ? s.cwd : dir);
+      if (!fs.files.has(a) && !isDir(a)) return m[1] + m[2] + m[3] + "computr" + m[5] + "computr" + m[7] + m[8] + m[9];
+      const md = modeOf(a);
+      const bits = [6, 3, 0].map(sh => ((md >> sh) & 4 ? "r" : "-") + ((md >> sh) & 2 ? "w" : "-") + ((md >> sh) & 1 ? "x" : "-")).join("");
+      // every line changes the same way, so the columns stay aligned
+      return m[1] + bits + m[3] + "computr" + m[5] + "computr" + m[7] + m[8] + m[9];
+    };
+    return {
+      tty: out?.tty,
+      write(b) {
+        buf += dec.decode(b, { stream: true });
+        const k = buf.lastIndexOf("\n");
+        if (k < 0) return undefined;
+        const done = buf.slice(0, k + 1).split("\n").map(fix).join("\n");
+        buf = buf.slice(k + 1);
+        return out?.write(enc.encode(done));
+      },
+      flush() { if (buf) { const r = out?.write(enc.encode(fix(buf))); buf = ""; return r; } return undefined; },
+    };
+  }
   function loadCoreutils() {
     coreutils ||= WebAssembly.compileStreaming(fetch("/app/vendor/coreutils/coreutils.wasm")).catch((e) => { coreutils = null; throw e; });
     return coreutils;
   }
-  const wasmCache = new WeakMap();
-  async function compileWasm(d) {
-    if (!wasmCache.has(d)) wasmCache.set(d, await WebAssembly.compile(d));
-    return wasmCache.get(d);
-  }
   function tz() {
-    const off = -new Date().getTimezoneOffset(), s = off >= 0 ? "+" : "-", a = Math.abs(off);
+    const off = -new Date().getTimezoneOffset(), sign = off >= 0 ? "+" : "-", a = Math.abs(off);
     const hh = String(Math.floor(a / 60)).padStart(2, "0"), mm = a % 60 ? String(a % 60).padStart(2, "0") : "";
-    return `<${s}${hh}${mm}>${off > 0 ? "-" : "+"}${Math.floor(a / 60)}${mm ? ":" + mm : ""}`;
+    return `<${sign}${hh}${mm}>${off > 0 ? "-" : "+"}${Math.floor(a / 60)}${mm ? ":" + mm : ""}`;
   }
-  // one WASI program in the worker
-  function runWasm(module, argv, io) {
-    return new Promise((resolve) => {
-      if (!worker) worker = new Worker("/app/term-worker.js", { type: "module" });
-      const w = worker;
-      const tty = io.stdin === "tty";
-      const buffer = tty ? new SharedArrayBuffer(SIZE) : null;
-      const credit = new SharedArrayBuffer(4), lag = new Int32Array(credit);
-      const writer = buffer ? stdinWriter(buffer) : null;
-      let waiting = false, queued = [], ended = false, done = false;
-      const deliver = () => {
-        if (!waiting) return;
-        if (queued.length) { const s = queued.join(""); queued = []; waiting = false; setWaiting(false); writer.send(enc.encode(s)); }
-        else if (ended) { waiting = false; setWaiting(false); writer.end(); }
-      };
-      const finish = (code) => {
-        if (done) return;
-        done = true; running = null; setWaiting(false);
-        // typed ahead and not read by the program: the shell gets it, as with a real terminal
-        if (code !== 130) inbox = queued.join("") + ed.buf + inbox;
-        dropInput(); resolve(code);
-      };
-      running = {
-        cancel: () => { w.terminate(); if (worker === w) worker = null; finish(130); },
-        input: tty ? { send: (s) => { queued.push(s); deliver(); }, end: () => { ended = true; deliver(); } } : null,
-      };
-      if (tty) startEdit();
-      w.onmessage = (ev) => {
-        const m = ev.data;
-        if (m.t === "out") {
-          const n = m.bytes.length;
-          (m.fd === 2 ? io.err : io.out).write(m.bytes, () => { Atomics.sub(lag, 0, n); Atomics.notify(lag, 0); });
-        }
-        else if (m.t === "stdin") { waiting = true; setWaiting(true); deliver(); }
-        else if (m.t === "exit") {
-          fs = m.fs;
-          if (m.trap) sayErr(io, (atLineStart() || !io.err.tty ? "" : "\n") + t("term_trap_" + (m.trap in TRAPS ? m.trap : "other"), { msg: m.error || "" }) + "\n");
-          finish(m.code);
-        }
-      };
-      w.onerror = (e) => { sayErr(io, String(e.message || e) + "\n"); w.terminate(); if (worker === w) worker = null; finish(126); };
-      const env = { ...Object.fromEntries(io.env), PWD: cwd, OLDPWD: oldCwd, COLUMNS: String(columns()), LINES: String(xt.rows), TZ: tz() };
-      w.postMessage({ module, args: argv, env: Object.fromEntries(Object.entries(env).map(([k, v]) => [k, String(v)])), cwd, fs,
-        stdin: tty ? "tty" : io.stdin instanceof Uint8Array ? io.stdin : null, stdinBuffer: buffer, ttyOut: io.out.tty, ttyErr: io.err.tty,
-        cap: io.out.tty ? Infinity : io.out.cap || PIPE_CAP, credit });
-    });
-  }
-  const TRAPS = { oob: 1, div0: 1, stack: 1, unreachable: 1, other: 1 };
-  async function script(text, positional, io) {
-    let code = 0;
-    const lines = text.replace(/^#!.*\n/, "").split("\n");
-    // a line ending with \ goes on
-    const joined = [];
-    for (const l of lines) { if (joined.length && joined[joined.length - 1].endsWith("\\")) joined[joined.length - 1] = joined[joined.length - 1].slice(0, -1) + l; else joined.push(l); }
-    for (const l of joined) {
-      if (!l.trim()) continue;
-      let parsed;
-      try { parsed = parse(l); }
-      catch (e) { if (e instanceof ShellSyntax) { sayErr(io, `${positional[0]}: ${t("term_syntax", { tok: e.message })}\n`); return 2; } throw e; }
-      for (const { op, pipeline } of parsed) {
-        if (op === "&&" && status !== 0) continue;
-        if (op === "||" && status === 0) continue;
-        status = code = await runPipelineIO(pipeline, positional, io);
-        if (interrupted) return 130;
-      }
-    }
-    return code;
-  }
-  async function runPipelineIO(cmds, positional, io) {
-    let stdin = io.stdin, code = 0;
-    for (let i = 0; i < cmds.length; i++) {
-      const last = i === cmds.length - 1;
-      const pipe = last ? null : collector();
-      code = await runCommand(cmds[i], { stdin, out: pipe || io.out, err: io.err, positional });
-      if (interrupted) return 130;
-      stdin = pipe ? pipe.bytes() : io.stdin;
-    }
-    return code;
-  }
-
-  // ---------- the shell's own commands ----------
-  const builtins = {
-    cd(args, io) {
-      let to = args[0] ?? vars.get("HOME") ?? "/";
-      if (to === "-") { to = oldCwd; say(io, to + "\n"); }
-      const a = abs(to);
-      if (!isDir(a)) { sayErr(io, `cd: ${to}: ${fs.files.has(a) ? t("term_not_dir") : t("term_no_file")}\n`); return 1; }
-      oldCwd = cwd; cwd = a;
-      return 0;
-    },
-    pwd(_a, io) { say(io, cwd + "\n"); return 0; },
-    export(args, io) {
-      if (!args.length) { for (const [k, v] of vars) say(io, `export ${k}="${v}"\n`); return 0; }
-      for (const a of args) { const m = /^([A-Za-z_][A-Za-z0-9_]*)(?:=(.*))?$/s.exec(a); if (!m) { sayErr(io, `export: ${a}: ${t("term_bad_name")}\n`); return 1; } if (m[2] !== undefined) vars.set(m[1], m[2]); }
-      return 0;
-    },
-    unset(args) { for (const a of args) vars.delete(a); return 0; },
-    async env(args, io) {
-      const env = new Map(io.env);
-      let i = 0;
-      for (; i < args.length; i++) { const m = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s.exec(args[i]); if (!m) break; env.set(m[1], m[2]); }
-      if (i >= args.length) { for (const [k, v] of env) say(io, `${k}=${v}\n`); return 0; }
-      return exec(args.slice(i), { ...io, env });
-    },
-    clear() { clear(); return 0; },
-    history(args, io) {
-      if (args[0] === "-c") { history = []; saveHistory(); return 0; }
-      history.forEach((h, i) => say(io, `${String(i + 1).padStart(5)}  ${h}\n`));
-      return 0;
-    },
-    help(_a, io) { say(io, t("term_help") + "\n"); return 0; },
-    exit() { restart(); return 0; },
-    which(args, io) {
-      let code = 0;
-      for (const a of args) {
-        if (BUILTINS.includes(a)) say(io, `${a}: ${t("term_builtin")}\n`);
-        else if (COMPILERS.includes(a)) say(io, `/usr/bin/${a}\n`);
-        else if (COREUTILS.includes(a)) say(io, `/bin/${a}\n`);
-        else { code = 1; }
-      }
-      return code;
-    },
-    type(args, io) { return builtins.which(args, io); },
-    "["(args, io) { return runWasm_test(args, io); },
-    async sh(args, io, name) {
-      if (!args.length) { sayErr(io, `${name}: ${t("term_sh_file")}\n`); return 2; }
-      const d = fileData(abs(args[0]));
-      const text = d && textOf(d);
-      if (text == null) { sayErr(io, `${name}: ${args[0]}: ${t("term_no_file")}\n`); return 127; }
-      return script(text, args, io);
-    },
-    bash(args, io) { return builtins.sh(args, io, "bash"); },
-    source(args, io) { return builtins.sh(args, io, "source"); },
-    open(args, io) {
-      let code = 0;
-      for (const a of args) {
-        const p = abs(a);
-        if (known.has(p) && host.files()[proj(p)] !== undefined) host.openFile(proj(p));
-        else { sayErr(io, `open: ${a}: ${fs.files.has(p) ? t("term_not_text") : t("term_no_file")}\n`); code = 1; }
-      }
-      return code;
-    },
-    grep(args, io) { return grep(args, io); },
-  };
-  async function runWasm_test(args, io) {
-    if (args[args.length - 1] !== "]") { sayErr(io, "[: missing ']'\n"); return 2; }
-    return runWasm(await loadCoreutils(), ["test", ...testArgs(args.slice(0, -1))], io);
-  }
-
-  // grep: the shell's own (coreutils has none); patterns are JavaScript regular expressions
-  function grep(args, io) {
-    const o = { i: false, v: false, n: false, c: false, l: false, r: false, w: false, F: false, o: false, h: null, q: false };
-    let pattern = null, k = 0;
-    const files = [];
-    for (; k < args.length; k++) {
-      const a = args[k];
-      if (a === "--") { k++; break; }
-      if (a === "-e") { pattern = args[++k]; continue; }
-      if (/^--color/.test(a)) continue;
-      if (a.startsWith("-") && a.length > 1 && !/^-\d/.test(a)) {
-        for (const f of a.slice(1)) {
-          if (f === "R") o.r = true; else if (f === "H") o.h = true; else if (f === "h") o.h = false; else if (f === "E" || f === "P" || f === "G") continue;
-          else if (f in o) o[f] = true; else { sayErr(io, `grep: -${f}: ${t("term_bad_option")}\n`); return 2; }
-        }
-        continue;
-      }
-      if (pattern === null) pattern = a; else files.push(a);
-    }
-    for (; k < args.length; k++) if (pattern === null) pattern = args[k]; else files.push(args[k]);
-    if (pattern === null) { sayErr(io, `${t("term_grep_usage")}\n`); return 2; }
-    let src = o.F ? pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") : pattern.replace(/\\([<>])/g, "\\b");
-    if (o.w) src = `\\b(?:${src})\\b`;
-    let re;
-    try { re = new RegExp(src, o.i ? "gi" : "g"); } catch (e) { sayErr(io, `grep: ${e.message}\n`); return 2; }
-    const inputs = [];
-    let bad = false;
-    const addFile = (a, shownName) => {
-      if (isDir(a)) {
-        if (!o.r) { sayErr(io, `grep: ${shownName}: ${t("term_is_dir")}\n`); bad = true; return; }
-        for (const [n] of list(a)) addFile(norm(a + "/" + n), shownName.replace(/\/$/, "") + "/" + n);
-        return;
-      }
-      const d = fileData(a);
-      if (!d) { sayErr(io, `grep: ${shownName}: ${t("term_no_file")}\n`); bad = true; return; }
-      const text = textOf(d);
-      if (text !== null) inputs.push([shownName, text]);
-    };
-    if (!files.length && o.r) files.push(".");
-    if (files.length) for (const f of files) addFile(abs(f), f === "." && o.r ? "." : f);
-    else inputs.push(["(standard input)", io.stdin instanceof Uint8Array ? new TextDecoder().decode(io.stdin) : ""]);
-    if (!files.length && io.stdin === "tty") { sayErr(io, `grep: ${t("term_grep_tty")}\n`); return 2; }
-    const prefix = o.h ?? (inputs.length > 1 || o.r);
-    const color = io.out.tty;
-    let any = false;
-    for (const [name, text] of inputs) {
-      const lines = text.split("\n");
-      if (lines[lines.length - 1] === "") lines.pop();
-      let count = 0;
-      for (let n = 0; n < lines.length; n++) {
-        re.lastIndex = 0;
-        const hit = re.test(lines[n]);
-        if (hit === o.v) continue;
-        count++; any = true;
-        if (o.q) return 0;
-        if (o.c || o.l) continue;
-        const head = (prefix ? (color ? `\x1b[35m${name}\x1b[0m:` : `${name}:`) : "") + (o.n ? (color ? `\x1b[32m${n + 1}\x1b[0m:` : `${n + 1}:`) : "");
-        if (o.o && !o.v) { for (const m of lines[n].matchAll(re)) if (m[0]) say(io, head + (color ? `\x1b[1;31m${m[0]}\x1b[0m` : m[0]) + "\n"); continue; }
-        say(io, head + (color && !o.v ? lines[n].replace(re, (m) => (m ? `\x1b[1;31m${m}\x1b[0m` : m)) : lines[n]) + "\n");
-      }
-      if (o.c) say(io, (prefix ? `${name}:` : "") + count + "\n");
-      if (o.l && count) say(io, name + "\n");
-    }
-    return bad ? 2 : any ? 0 : 1;
-  }
-
   // ---------- Java ----------
   const javaFiles = () => {
     const out = {};
-    for (const [a, f] of fs.files) if (a.endsWith(".java") && known.has(a)) out[proj(a)] = textOf(f.data) ?? "";
+    for (const [a, f] of fs.files) if (a.endsWith(".java") && known.has(a)) out[proj(a)] = textOf(f.data, true) ?? "";
     return out;
   };
   const releaseArg = (args, i) => { const n = parseInt(args[i + 1], 10); return P.JAVA_RELEASES.includes(n) ? n : null; };
-  async function javac(args, io) {
+  const relTo = (a, cwd) => (cwd === "/" ? a.slice(1) : a.startsWith(cwd + "/") ? a.slice(cwd.length + 1) : a);
+  // Ctrl+C while waiting for the engine (a compile): the command ends at once
+  function cancellable(s, promise) {
+    return new Promise((resolve, reject) => {
+      const kid = { cancel: (sig = SIG.INT) => { s.ctl.kids.delete(kid); reject(new Interrupted(sig)); }, stop() { }, cont() { } };
+      s.ctl.kids.add(kid);
+      promise.then((v) => { s.ctl.kids.delete(kid); resolve(v); }, (e) => { s.ctl.kids.delete(kid); reject(e); });
+    });
+  }
+  async function javac(args, io, s) {
+    const say = (x) => s.out(io, x), sayErr = (x) => s.err(io, x);
     let release = host.release(), outDir = null;
     const sources = [];
     for (let i = 0; i < args.length; i++) {
       const a = args[i];
-      if (a === "-version" || a === "--version") { say(io, `javac ${release}\n`); return 0; }
+      if (a === "-version" || a === "--version") { await say(`javac ${release}\n`); return 0; }
       if (a === "--release" || a === "-source" || a === "--source" || a === "-target") {
         const r = releaseArg(args, i);
-        if (r === null) { sayErr(io, `javac: ${t("term_javac_release", { list: P.JAVA_RELEASES.join(", ") })}\n`); return 2; }
+        if (r === null) { await sayErr(`javac: ${t("term_javac_release", { list: P.JAVA_RELEASES.join(", ") })}\n`); return 2; }
         if (a !== "-target") release = r;
         i++; continue;
       }
@@ -646,30 +1082,27 @@ export function createTerminal(root, host) {
       if (a.startsWith("-")) continue;   // -g, -Xlint, -nowarn, ...
       sources.push(a);
     }
-    if (!sources.length) { sayErr(io, `${t("term_javac_usage")}\n`); return 2; }
+    if (!sources.length) { await sayErr(`${t("term_javac_usage")}\n`); return 2; }
     const files = javaFiles();
     const paths = [];
-    for (const s of sources) {
-      const a = abs(s);
-      if (!s.endsWith(".java")) { sayErr(io, `error: ${t("term_javac_ext", { name: s })}\n`); return 2; }
-      if (!fs.files.has(a)) { sayErr(io, `error: ${t("term_javac_nofile", { name: s })}\n`); return 2; }
+    for (const src of sources) {
+      const a = sysFs.abs(src, s.cwd);
+      if (!src.endsWith(".java")) { await sayErr(`error: ${t("term_javac_ext", { name: src })}\n`); return 2; }
+      if (!fs.files.has(a)) { await sayErr(`error: ${t("term_javac_nofile", { name: src })}\n`); return 2; }
       paths.push(proj(a));
     }
-    if (outDir !== null && !isDir(abs(outDir))) { sayErr(io, `error: ${t("term_javac_nodir", { name: outDir })}\n`); return 2; }
+    if (outDir !== null && !isDir(sysFs.abs(outDir, s.cwd))) { await sayErr(`error: ${t("term_javac_nodir", { name: outDir })}\n`); return 2; }
     const ropts = P.JAVA_RELEASES.length ? { release } : undefined;
     let errors = 0, warnings = 0;
-    const cancel = guard();
     for (const p of paths) {
-      const list = await cancel.wait(P.check("java", files, p, host.et(), ropts));
-      if (cancel.done) return 130;
-      for (const d of list.sort((a, b) => a.line - b.line)) {
-        const err = d.severity === "error";
-        if (err) errors++; else warnings++;
-        sayErr(io, `${rel("/" + p)}:${d.line}: ${err ? "error" : "warning"}: ${d.message}\n`);
+      const diags = await cancellable(s, P.check("java", files, p, host.et(), ropts));
+      for (const d of diags.sort((a, b) => a.line - b.line)) {
+        const bad = d.severity === "error";
+        if (bad) errors++; else warnings++;
+        await sayErr(`${relTo("/" + p, s.cwd)}:${d.line}: ${bad ? "error" : "warning"}: ${d.message}\n`);
       }
     }
-    cancel.end();
-    if (errors || warnings) sayErr(io, [errors ? `${errors} error${errors > 1 ? "s" : ""}` : "", warnings ? `${warnings} warning${warnings > 1 ? "s" : ""}` : ""].filter(Boolean).join("\n") + "\n");
+    if (errors || warnings) await sayErr([errors ? `${errors} error${errors > 1 ? "s" : ""}` : "", warnings ? `${warnings} warning${warnings > 1 ? "s" : ""}` : ""].filter(Boolean).join("\n") + "\n");
     if (errors) return 1;
     // a .class file for each top-level type, next to its source or in its package under -d
     const id = Math.random().toString(36).slice(2);
@@ -677,35 +1110,19 @@ export function createTerminal(root, host) {
     for (const p of paths) {
       const code = files[p];
       const pkg = /^\s*package\s+([\w.]+)\s*;/m.exec(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""))?.[1] || "";
-      const dir = outDir !== null ? norm(abs(outDir) + "/" + pkg.replace(/\./g, "/")) : parentOf("/" + p);
+      const dir = outDir !== null ? norm(sysFs.abs(outDir, s.cwd) + "/" + pkg.replace(/\./g, "/")) : parentOf("/" + p);
       const types = outline(code, "java").filter(n => /^(class|interface|enum|record|annotation)$/.test(n.kind));
-      for (const ty of types) {
-        const data = new Uint8Array([...CLASS_MAGIC, ...enc.encode(`\ncomputr ${id} ${pkg ? pkg + "." : ""}${ty.name}\n`)]);
-        writeFile(norm(dir + "/" + ty.name + ".class"), data);
-      }
+      for (const ty of types) writeFile(norm(dir + "/" + ty.name + ".class"), new Uint8Array([...CLASS_MAGIC, ...enc.encode(`\ncomputr ${id} ${pkg ? pkg + "." : ""}${ty.name}\n`)]));
     }
     return 0;
   }
-  // Ctrl+C while waiting for the engine (a compile): the command ends at once
-  const CANCEL = Symbol("cancel");
-  function guard() {
-    let stop;
-    const stopped = new Promise((r) => { stop = r; });
-    const g = {
-      done: false,
-      wait: (p) => Promise.race([p, stopped]),
-      end: () => { if (running === mark) running = null; },
-    };
-    const mark = { cancel: () => { g.done = true; running = null; stop(CANCEL); } };
-    running = mark;
-    return g;
-  }
-  async function java(args, io) {
+  async function java(args, io, s) {
+    const say = (x) => s.out(io, x), sayErr = (x) => s.err(io, x);
     let cp = ".", release = host.release(), i = 0;
     for (; i < args.length; i++) {
       const a = args[i];
       if (a === "-version" || a === "--version" || a === "-showversion") {
-        say(io, `openjdk ${release} (compu.tr: TeaVM, WebAssembly)\n`);
+        await say(`openjdk ${release} (compu.tr: TeaVM, WebAssembly)\n`);
         if (a !== "-showversion") return 0;
         continue;
       }
@@ -715,113 +1132,119 @@ export function createTerminal(root, host) {
       break;
     }
     const target = args[i], progArgs = args.slice(i + 1);
-    if (!target) { sayErr(io, `${t("term_java_usage")}\n`); return 1; }
+    if (!target) { await sayErr(`${t("term_java_usage")}\n`); return 1; }
     let files, main;
     if (target.endsWith(".java")) {
       // source-file mode (java Main.java): compiles and runs the file
-      const a = abs(target);
-      if (!fs.files.has(a)) { sayErr(io, `error: ${t("term_javac_nofile", { name: target })}\n`); return 1; }
+      const a = sysFs.abs(target, s.cwd);
+      if (!fs.files.has(a)) { await sayErr(`error: ${t("term_javac_nofile", { name: target })}\n`); return 1; }
       files = javaFiles();
       main = P.mains("java", files, { release }).find(m => m.path === proj(a));
-      if (!main) { sayErr(io, `error: ${t("term_java_nomain_src", { name: target })}\n`); return 1; }
+      if (!main) { await sayErr(`error: ${t("term_java_nomain_src", { name: target })}\n`); return 1; }
     } else {
       const cls = target.replace(/\//g, ".");
-      const file = norm(abs(cp) + "/" + cls.replace(/\./g, "/") + ".class");
-      const d = fileData(file);
-      const id = d && isClass(d) ? new TextDecoder().decode(d.subarray(4)).split(" ")[1] : null;
+      const d = fileData(norm(sysFs.abs(cp, s.cwd) + "/" + cls.replace(/\./g, "/") + ".class"));
+      const id = d && isClass(d) ? dec.decode(d.subarray(4)).split(" ")[1] : null;
       const entry = id && classes.get(id);
-      if (!entry) { sayErr(io, `Error: Could not find or load main class ${target}\nCaused by: java.lang.ClassNotFoundException: ${cls}\n`); return 1; }
+      if (!entry) { await sayErr(`Error: Could not find or load main class ${target}\nCaused by: java.lang.ClassNotFoundException: ${cls}\n`); return 1; }
       files = entry.files; release = entry.release;
       main = P.mains("java", files, { release }).find(m => m.cls === cls);
-      if (!main) {
-        sayErr(io, `Error: Main method not found in class ${cls}, please define the main method as:\n   public static void main(String[] args)\n`);
-        return 1;
-      }
+      if (!main) { await sayErr(`Error: Main method not found in class ${cls}, please define the main method as:\n   public static void main(String[] args)\n`); return 1; }
     }
-    const g = guard();
-    const b = await g.wait(P.build("java", files, main, host.et(), P.JAVA_RELEASES.length ? { release } : undefined));
-    if (g.done) return 130;
-    g.end();
+    const b = await cancellable(s, P.build("java", files, main, host.et(), P.JAVA_RELEASES.length ? { release } : undefined));
     if (!b.ok) {
-      for (const d of b.diagnostics) sayErr(io, `${d.file ? rel("/" + d.file) + ":" + (d.line || 0) + ": " : ""}error: ${d.message}\n`);
+      for (const d of b.diagnostics) await sayErr(`${d.file ? relTo("/" + d.file, s.cwd) + ":" + (d.line || 0) + ": " : ""}error: ${d.message}\n`);
       return 1;
     }
-    return runEngine("java", b.wasm, progArgs, io);
+    return runEngine("java", b.wasm, progArgs, io, s);
   }
   // a program through project.js run() (Java)
-  function runEngine(lang, wasm, args, io) {
+  function runEngine(lang, wasm, args, io, s) {
     return new Promise((resolve) => {
       let done = false;
+      const out = io[1] || { write() { } }, err = io[2] || { write() { } };
+      let chain = Promise.resolve();
+      // a Java program cannot be paused: while its job is stopped, its output waits and it gets no input
+      let held = null, feeding = false;
+      const emit = (text, kind) => { chain = chain.then(() => (kind === "err" ? err : out).write(enc.encode(text))).catch(() => { h.stop(); }); };
       const h = P.run(lang, wasm, {
         args, limitSec: 86400, locale: host.locale(),
-        onText: (text, kind) => (kind === "err" ? io.err : io.out).write(enc.encode(text)),
-        onWaiting: (on) => setWaiting(on),
+        onText: (text, kind) => { if (held) held.push([text, kind]); else emit(text, kind); },
+        // input: one read of the program's stdin each time it waits for some
+        onWaiting: (on) => { if (on && !feeding) feed(); },
       });
-      const finish = (code) => {
+      const kid = {
+        cancel: (sig = SIG.INT) => { h.stop(); finish(128 + sig, sig); },
+        stop: () => { held ||= []; },
+        cont: () => { const list = held || []; held = null; for (const [x, k] of list) emit(x, k); },
+      };
+      s.ctl.kids.add(kid);
+      const finish = (code, sig = null) => {
         if (done) return;
-        done = true; running = null; setWaiting(false);
-        if (code !== 130) inbox = ed.buf + inbox;
-        dropInput(); resolve(code);
+        done = true;
+        s.ctl.kids.delete(kid);
+        if (feeding) io[0]?.cancel?.();
+        chain.then(() => resolve(code), () => resolve(code));
       };
-      running = {
-        cancel: () => { h.stop(); finish(130); },
-        input: io.stdin === "tty" ? { send: (s) => h.input(s), end: () => h.end() } : null,
-      };
-      if (io.stdin === "tty") startEdit();
-      if (io.stdin !== "tty") {
-        if (io.stdin instanceof Uint8Array && io.stdin.length) h.input(new TextDecoder().decode(io.stdin));
-        h.end();
+      async function feed() {
+        const src = io[0];
+        if (!src) { h.end(); return; }
+        feeding = true;
+        const b = await src.read();
+        feeding = false;
+        if (done) return;
+        if (b === null) h.end(); else h.input(dec.decode(b));
       }
-      h.promise.then((r) => {
+      h.promise.then(async (r) => {
         if (r.status === "crash") {
           const e = String(r.error || "");
-          sayErr(io, (atLineStart() || !io.err.tty ? "" : "\n") + (r.trap ? t("term_trap_" + (r.trap in TRAPS ? r.trap : "other"), { msg: e }) : `Exception in thread "main" ${e}`) + "\n");
-          const hint = !r.trap && io.err.tty ? host.explain(e) : "";
+          await chain;
+          await err.write(enc.encode((last === "\n" || !err.tty ? "" : "\n") + (r.trap ? t("term_trap_" + (r.trap in TRAPS ? r.trap : "other"), { msg: e }) : `Exception in thread "main" ${e}`) + "\n"));
+          const hint = !r.trap && err.tty ? host.explain(e) : "";
           if (hint) write(hint + "\n", "note");
           finish(r.exitCode || 1);
-        } else if (r.status === "stopped") finish(130);
+        } else if (r.status === "stopped") { if (!done) finish(130); }
         else finish(r.exitCode ?? 0);
       });
     });
   }
 
   // ---------- C ----------
-  async function gcc(args, io, name) {
+  async function gcc(args, io, s, name) {
+    const say = (x) => s.out(io, x), sayErr = (x) => s.err(io, x);
     let output = "a.out";
     const sources = [];
     for (let i = 0; i < args.length; i++) {
       const a = args[i];
-      if (a === "--version" || a === "-v") { say(io, `${name} (compu.tr: xcc, WebAssembly)\n`); return 0; }
-      if (a === "-o") { output = args[++i]; if (!output) { sayErr(io, `${name}: error: ${t("term_gcc_o")}\n`); return 1; } continue; }
-      if (a === "-c" || a === "-S" || a === "-E") { sayErr(io, `${name}: ${t("term_gcc_only_link", { opt: a })}\n`); return 1; }
+      if (a === "--version" || a === "-v") { await say(`${name} (compu.tr: xcc, WebAssembly)\n`); return 0; }
+      if (a === "-o") { output = args[++i]; if (!output) { await sayErr(`${name}: error: ${t("term_gcc_o")}\n`); return 1; } continue; }
+      if (a === "-c" || a === "-S" || a === "-E") { await sayErr(`${name}: ${t("term_gcc_only_link", { opt: a })}\n`); return 1; }
       if (a.startsWith("-o")) { output = a.slice(2); continue; }
       if (a.startsWith("-")) continue;   // -Wall, -std=c11, -O2, -lm, -g, ...
       sources.push(a);
     }
-    if (!sources.length) { sayErr(io, `${name}: fatal error: ${t("term_gcc_noinput")}\ncompilation terminated.\n`); return 1; }
+    if (!sources.length) { await sayErr(`${name}: fatal error: ${t("term_gcc_noinput")}\ncompilation terminated.\n`); return 1; }
     const files = {};
-    for (const [a, f] of fs.files) if (a.endsWith(".h") && known.has(a)) files[proj(a)] = textOf(f.data) ?? "";
-    for (const s of sources) {
-      const a = abs(s), d = fileData(a);
-      if (!d) { sayErr(io, `${name}: error: ${s}: ${t("term_no_file")}\n`); return 1; }
-      if (!a.endsWith(".c")) { sayErr(io, `${name}: ${t("term_gcc_only_c", { name: s })}\n`); return 1; }
-      files[proj(a)] = textOf(d) ?? "";
+    for (const [a, f] of fs.files) if (a.endsWith(".h") && known.has(a)) files[proj(a)] = textOf(f.data, true) ?? "";
+    for (const src of sources) {
+      const a = sysFs.abs(src, s.cwd), d = fileData(a);
+      if (!d) { await sayErr(`${name}: error: ${src}: ${t("term_no_file")}\n`); return 1; }
+      if (!a.endsWith(".c")) { await sayErr(`${name}: ${t("term_gcc_only_c", { name: src })}\n`); return 1; }
+      files[proj(a)] = textOf(d, true) ?? "";
     }
-    const g = guard();
-    const b = await g.wait(P.build("c", files, null, host.et()));
-    if (g.done) return 130;
-    g.end();
+    const b = await cancellable(s, P.build("c", files, null, host.et()));
     if (!b.ok) {
-      for (const d of b.diagnostics) sayErr(io, `${d.file ? rel("/" + d.file) + ":" + (d.line || 0) + ": " : ""}error: ${d.message}\n`);
+      for (const d of b.diagnostics) await sayErr(`${d.file ? relTo("/" + d.file, s.cwd) + ":" + (d.line || 0) + ": " : ""}error: ${d.message}\n`);
       return 1;
     }
-    const out = abs(output);
-    if (isDir(out)) { sayErr(io, `${name}: error: ${output}: ${t("term_is_dir")}\n`); return 1; }
+    const out = sysFs.abs(output, s.cwd);
+    if (isDir(out)) { await sayErr(`${name}: error: ${output}: ${t("term_is_dir")}\n`); return 1; }
     writeFile(out, new Uint8Array(b.wasm));
+    setMode(out, 0o755);
     return 0;
   }
 
-  // ---------- the line being typed (the shell's, or a running program's input) ----------
+  // ---------- the line being typed (the shell's, or a program's input) ----------
   // xterm only draws; the line is edited here: ed.buf with the cursor at ed.pos, drawn from ed.anchor
   // (the screen cell where it starts: after the prompt, or after a program's own prompt).
   const ed = { buf: "", pos: 0, anchor: null, cur: null };
@@ -829,7 +1252,11 @@ export function createTerminal(root, host) {
   // the line is not on the screen any more; a startEdit() still waiting for the screen is dropped
   function unanchor() { ed.anchor = null; editGen++; }
   let inbox = "";                      // typed or pasted input not taken yet (typeahead)
-  let busy = false;
+  let busy = false;                    // a command line is running
+  let pending = "";                    // the lines of a command that goes on (if ... without fi)
+  let ttyReaders = 0;                  // programs outside a job with the terminal as input
+  // a program of the foreground job has the terminal as its input (job.ttyReads counts them)
+  const ttyReading = () => fgJob ? (fgJob.ttyReads || 0) > 0 : ttyReaders > 0;
   const moveTo = (from, to) => {
     const dr = to.row - from.row;
     return (dr < 0 ? `\x1b[${-dr}A` : dr > 0 ? `\x1b[${dr}B` : "") + "\r" + (to.col ? `\x1b[${to.col}C` : "");
@@ -846,7 +1273,6 @@ export function createTerminal(root, host) {
     ed.cur = target;
     xt.write(seq);
   }
-  // a program ended: what was typed for it and not sent goes
   function dropInput() { hideInput(); ed.buf = ""; ed.pos = 0; unanchor(); }
   // takes the typed line off the screen (the cursor goes back to where it started)
   function hideInput() {
@@ -867,9 +1293,12 @@ export function createTerminal(root, host) {
       pump();
     });
   }
-  const accepting = () => !!ed.anchor && (!busy || !!running?.input);
+  // while a command runs, what is typed goes to its input: the shell's read, or a program in the
+  // foreground that has the terminal as its input; otherwise it waits for the next prompt
+  const accepting = () => !!ed.anchor && (!busy || !!reader || ttyReading());
   function onInput(data) {
     if (data === "\x03") { interrupt(); return; }
+    if (data === "\x1a") { suspend(); return; }
     inbox += data;
     pump();
   }
@@ -935,53 +1364,112 @@ export function createTerminal(root, host) {
   }
   function enter() {
     if (busy) {
-      // a line for the running program
+      // a line for the command that reads the terminal: the shell's read, or a program in the kernel
       const text = takeLine();
-      running?.input?.send(text + "\n");
-      startEdit();
+      const r = reader; reader = null;
+      if (r) r.resolve(enc.encode(text + "\n"));
+      else { k.input(enc.encode(text + "\n")); startEdit(); }
       return;
     }
     submit(takeLine());
   }
   function ctrlD() {
-    if (!busy || !running?.input) return;
+    if (!busy) {
+      // an empty line at the prompt: bash would end the shell; here it says how
+      if (!ed.buf && !pending) { takeLine(); println(t("term_ctrl_d"), "note"); showPrompt(); }
+      return;
+    }
     const text = ed.buf;
     ed.pos = ed.buf.length; render();
     ed.buf = ""; ed.pos = 0;
-    if (text) running.input.send(text);
-    running.input.end();
-    startEdit();
+    // what was typed goes without a newline; on an empty line, the end of input
+    const r = reader; reader = null;
+    unanchor();
+    if (r) r.resolve(text ? enc.encode(text) : null);
+    else { if (text) k.input(enc.encode(text)); else k.eof(); startEdit(); }
   }
   function interrupt() {
     inbox = "";
     if (busy) {
       hideInput(); ed.buf = ""; ed.pos = 0; unanchor();
       xt.write("^C\r\n"); last = "\n";
-      interrupted = true;
-      running?.cancel();
+      cancelLine();
+      // the terminal's input not read yet is thrown away (as a tty does on ^C); a program that
+      // handled the signal goes on reading
+      k?.takeInput().catch(() => { });
+      if (ttyReading() || reader) startEdit();
       return;
     }
     ed.pos = ed.buf.length; render();
     xt.write("^C\r\n"); last = "\n";
     ed.buf = ""; ed.pos = 0;
-    status = 130; hpos = history.length;
+    pending = ""; ps2 = false;
+    sh.status = 130; hpos = history.length;
     showPrompt();
   }
-  const saveHistory = () => { try { localStorage.setItem("computr:term-history", JSON.stringify(history.slice(-200))); } catch { /* full */ } };
-  async function submit(text) {
-    if (!text.trim()) { showPrompt(); return; }
-    if (history[history.length - 1] !== text) { history.push(text); saveHistory(); }
+  // Ctrl+C: the job in the foreground gets SIGINT
+  function cancelLine() {
+    if (fgJob) killJob(fgJob, SIG.INT);
+  }
+  // Ctrl+Z: the job in the foreground stops (SIGTSTP); the prompt comes back
+  function suspend() {
+    if (!busy || !fgJob) { xt.write("\x07"); return; }
+    inbox = "";
+    hideInput(); ed.buf = ""; ed.pos = 0; unanchor();
+    xt.write("^Z"); last = "Z";
+    stopJob(fgJob, SIG.TSTP);
+    // a program that ignores SIGTSTP goes on in the foreground; if it stops, the prompt comes back
+    if (ttyReading() || reader) startEdit();
+  }
+  const saveHistory = () => { try { localStorage.setItem("computr:term-history", JSON.stringify(history.slice(-500))); } catch { /* full */ } };
+  async function submit(line) {
+    const text = pending ? pending + "\n" + line : line;
+    if (line.trim() && history[history.length - 1] !== line) { history.push(line); saveHistory(); }
     hpos = history.length; draft = "";
-    busy = true; interrupted = false;
+    if (!text.trim()) { pending = ""; ps2 = false; showPrompt(); return; }
+    // a command that goes on: if, for, a quote, a here-document, a line ending with | or \
+    try { parse(text); }
+    catch (e) {
+      if (e instanceof ParseError && e.incomplete) { pending = text; ps2 = true; showPrompt(); return; }
+    }
+    pending = ""; ps2 = false;
+    busy = true;
+    // the line runs as a job of the shell (Ctrl+Z can stop it); its own view of the shell, so that a
+    // stopped line does not take the shell's next commands with it
+    const ctl = newCtl();
+    const lineSh = Object.create(sh);
+    lineSh.ctl = ctl;
+    const job = makeJob(text.replace(/\s*\n\s*/g, "; "), ctl, sh.pid);
+    let stoppedOnce = false, exitCode = null;
     try {
       syncIn();
-      await runLine(text);
+      runJob(job, () => lineSh.run(text, { 0: jobTty(job), 1: ttyOut, 2: ttyErr }), async (e) => {
+        if (e instanceof ExitSignal && !stoppedOnce) { exitCode = e.code; return e.code; }
+        if (e instanceof ExitSignal) return e.code;
+        if (e instanceof ParseError) { println(`sh: ${e.message}`, "err"); return 2; }
+        if (e instanceof ShellError) { println(`sh: ${e.message}`, "err"); return 1; }
+        println(String(e && e.message || e), "err"); console.error(e); return 1;
+      });
+      const code = await foreground(job);
+      if (job.state === "stopped") stoppedOnce = true;
+      else {
+        // the line ended: what it changed in the shell stays
+        for (const k of ["cwd", "status", "positional", "lastBg", "persistFds"]) if (Object.prototype.hasOwnProperty.call(lineSh, k)) sh[k] = lineSh[k];
+        sh.status = code;
+      }
+      if (exitCode !== null && !stoppedOnce) {
+        sh.status = exitCode;
+        await sh.runExitTrap({ 0: ttyIn, 1: ttyOut, 2: ttyErr }, exitCode);
+        println("exit");
+        const cwd = sh.cwd;
+        newShell();
+        sh.cwd = cwd;
+      }
     } catch (e) {
-      println(String(e && e.message || e), "err");
-      status = 1;
+      println(String(e && e.message || e), "err"); sh.status = 1; console.error(e);
     } finally {
-      busy = false; running = null; interrupted = false;
-      setWaiting(false);
+      busy = false;
+      reader = null;
       hideInput(); ed.buf = ""; ed.pos = 0; unanchor();
       xt.write("\x1b[0m");
       try { syncOut(); } catch (e) { println(String(e && e.message || e), "err"); }
@@ -992,14 +1480,19 @@ export function createTerminal(root, host) {
     const v = ed.buf, caret = ed.pos;
     const before = v.slice(0, caret);
     const word = /(\S*)$/.exec(before)[1];
-    const first = !before.slice(0, before.length - word.length).trim();
+    const first = !before.slice(0, before.length - word.length).trim() || /[;&|(]\s*$/.test(before.slice(0, before.length - word.length));
     let cands;
-    if (first && !word.includes("/")) cands = ALL_COMMANDS.filter(c => c.startsWith(word)).map(c => [c, false]);
-    else {
+    if (first && !word.includes("/")) {
+      const all = [...new Set([...BUILTIN_NAMES, ...COMPILERS, ...COREUTILS, ...sh.funcs.keys(), ...sh.aliases.keys()])].sort();
+      cands = all.filter(c => c.startsWith(word)).map(c => [c, false]);
+    } else if (word.startsWith("$")) {
+      const names = [...sh.vars.keys()].filter(n => ("$" + n).startsWith(word)).sort();
+      cands = names.map(n => ["$" + n, false]);
+    } else {
       syncIn();
       const slash = word.lastIndexOf("/");
       const dirPart = word.slice(0, slash + 1), base = word.slice(slash + 1);
-      const dir = abs(dirPart || ".");
+      const dir = sysFs.abs(dirPart || ".", sh.cwd);
       if (!isDir(dir)) return;
       cands = list(dir).filter(([n]) => n.startsWith(base) && (base.startsWith(".") || !n.startsWith("."))).map(([n, d]) => [dirPart + n, d]);
     }
@@ -1013,31 +1506,32 @@ export function createTerminal(root, host) {
     takeLine();
     const names = cands.map(([c, d]) => c.slice(c.lastIndexOf("/", c.length - 2) + 1) + (d ? "/" : ""));
     const w = Math.max(...names.map(n => width(n))) + 2, per = Math.max(1, Math.floor(columns() / w));
-    let s = "";
-    names.forEach((n, i) => { s += n + " ".repeat(w - width(n)); if ((i + 1) % per === 0) s += "\n"; });
-    write(s.trimEnd() + "\n");
+    let out = "";
+    names.forEach((n, i) => { out += n + " ".repeat(w - width(n)); if ((i + 1) % per === 0) out += "\n"; });
+    write(out.trimEnd() + "\n");
     ed.buf = keep.buf; ed.pos = keep.pos;
-    showPromptKeep();
-  }
-  // the prompt again with the line typed so far
-  function showPromptKeep() {
-    const keep = { buf: ed.buf, pos: ed.pos };
     showPrompt();
     ed.buf = keep.buf; ed.pos = keep.pos;
   }
   function restart() {
-    cwd = "/"; oldCwd = "/"; status = 0; resetVars();
+    newShell();
     clear();
     println(t("term_welcome"), "note");
     showPrompt();
   }
   // another project: its files only
   function reset() {
-    if (running) { interrupted = true; running.cancel(); }
-    if (worker) { worker.terminate(); worker = null; }
-    fs = { files: new Map(), dirs: new Map([["/", Date.now()]]) };
+    if (busy) cancelLine();
+    for (const j of [...jobs]) { killJob(j, SIG.KILL); removeJob(j); }
+    notices.length = 0;
+    // a new kernel for the other project's files
+    k.terminate();
+    fs.files = new Map(); fs.dirs = new Map([["/", Date.now()]]);
+    startKernel();
     known.clear(); knownData.clear(); classes.clear();
-    inbox = ""; ed.buf = ""; ed.pos = 0;
+    modes.clear();
+    for (const [k, v] of Object.entries(host.modes?.() || {})) modes.set("/" + k, v);
+    inbox = ""; ed.buf = ""; ed.pos = 0; pending = ""; ps2 = false;
     restart();
   }
 

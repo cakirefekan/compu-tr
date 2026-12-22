@@ -5,7 +5,7 @@
 import { EditorState, Compartment } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars, rectangularSelection } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { indentOnInput, bracketMatching, foldGutter, foldKeymap, syntaxHighlighting, syntaxTree, indentUnit } from "@codemirror/language";
+import { indentOnInput, bracketMatching, foldGutter, foldKeymap, syntaxHighlighting, syntaxTree, ensureSyntaxTree, indentUnit, language } from "@codemirror/language";
 import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { searchKeymap, highlightSelectionMatches } from "@codemirror/search";
 import { lintGutter, lintKeymap, setDiagnostics } from "@codemirror/lint";
@@ -15,9 +15,9 @@ import { cpp } from "@codemirror/lang-cpp";
 import { codeCompletion } from "./completions.js";
 
 // Parser error nodes -> "syntax error" marks (only the first few, so a half-typed line is quiet).
-function syntaxDiagnostics(state, label, source) {
+function syntaxDiagnostics(state, label, source, tree = syntaxTree(state)) {
   const out = [];
-  syntaxTree(state).iterate({
+  tree.iterate({
     enter(n) {
       if (!n.type.isError || out.length >= 3) return;
       const from = Math.max(0, Math.min(n.from, state.doc.length));
@@ -79,13 +79,28 @@ export function createEditor(parent, opts = {}) {
           if (!u.docChanged) return;
           compilerDiags = [];           // they describe the old text
           clearTimeout(timer);
-          timer = setTimeout(() => { syntaxDiags = syntaxDiagnostics(view.state, labels.syntax, labels.syntaxSource); push(view); }, 700);
+          schedule(700);
           if (!silent && opts.onChange) opts.onChange(u.state.doc.toString());
         }),
       ],
     }),
   });
 
+  // the syntax marks come from the whole text's parse: when the page is busy the parser stops part
+  // of the way and goes on later, and a tree cut short would mark correct code
+  // marks only from a fresh parse: the incremental tree (kept between edits) can carry errors of the
+  // text before an edit; a fresh parse of a student's file takes a few milliseconds
+  function check() {
+    const state = view.state;
+    let tree = ensureSyntaxTree(state, state.doc.length, 150);
+    if (!tree) { schedule(300); return; }
+    if (hasError(tree)) { const lang = state.facet(language); if (lang) tree = lang.parser.parse(state.doc.toString()); }
+    syntaxDiags = syntaxDiagnostics(state, labels.syntax, labels.syntaxSource, tree);
+    push(view);
+  }
+  const hasError = (tree) => { let found = false; tree.iterate({ enter: (n) => { if (found) return false; if (n.type.isError) found = true; } }); return found; };
+  function schedule(ms) { clearTimeout(timer); timer = setTimeout(check, ms); }
+  schedule(400);                       // the text it opens with is checked too
   return {
     view,
     getValue: () => view.state.doc.toString(),

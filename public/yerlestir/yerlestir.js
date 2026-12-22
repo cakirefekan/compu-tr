@@ -25,6 +25,7 @@ const S = {
     copy: "Kopyala", copied: "Kopyalandı", hidden: "gizli", shown: "sekmesi görünür",
     code_label: "Kod", file_label: "Dosyanın içeriği", expect_label: "Beklenen çıktı",
     g_preview: "Önizleme: okurlarınız bunu görecek",
+    syntax: "Sözdizimi hatası: kod burada eksik ya da bir parantez veya noktalı virgül eksik.", src_syntax: "sözdizimi", src_compiler: "derleyici",
     b_hint: "Dosyaları burada yazın: önizleme ve aşağıdaki kodlar tam olarak bunu sayfanıza koyar.",
     b_name: "Dosya adı", b_hidden: "Gizli (derlenir ve çalışır, sekmesi görünmez)", b_delete: "Sil", b_add: "+ Dosya", b_add_title: "Yeni dosya ekle",
     b_bad_name: "Geçersiz dosya adı", b_taken: "Bu adda bir dosya var", b_steps: "Adım düğmeleri", b_step_label: "Etiket", b_step_cmd: "Komut",
@@ -48,6 +49,7 @@ const S = {
     copy: "Copy", copied: "Copied", hidden: "hidden", shown: "tab shown",
     code_label: "Code", file_label: "The file's text", expect_label: "Expected output",
     g_preview: "Preview: what your readers will see",
+    syntax: "Syntax error: the code is not complete here, or a bracket or semicolon is missing.", src_syntax: "syntax", src_compiler: "compiler",
     b_hint: "Write the files here: the preview and the code below put exactly this into your page.",
     b_name: "File name", b_hidden: "Hidden (compiled and run, no tab)", b_delete: "Delete", b_add: "+ File", b_add_title: "Add a file",
     b_bad_name: "Not a valid file name", b_taken: "There is a file with this name", b_steps: "Step buttons", b_step_label: "Label", b_step_cmd: "Command",
@@ -184,6 +186,7 @@ async function showFile() {
       if (cm) return showFile();
       cm = createEditor($("bEd"), {
         doc: text, language: lang, getFiles: () => proj.files, ariaLabel: T("code_label"),
+        labels: { syntax: T("syntax"), syntaxSource: T("src_syntax"), compilerSource: T("src_compiler") },
         libraryUrls: { java: "/runtime/vendor/teavm/compile-classlib-teavm.bin", c: "/runtime/vendor/xcc/sysroot.bin" },
         onChange: (v) => { if (cmPath && cmPath in proj.files) { proj.files[cmPath] = v; edited(); } },
       });
@@ -402,7 +405,10 @@ function applyLang(l, first = false) {
   const q = new URLSearchParams(location.search);
   q.set("lang", l);
   history.replaceState(null, "", location.pathname + "?" + q + location.hash.replace(/^#(en|terminal(-en)?)$/, ""));
-  if (was !== l) { renderTabs(); renderSteps(); showFile(); update(); }
+  if (was !== l) {
+    if (cm) { cm.view.destroy(); cm = null; cmPath = null; $("bEd").textContent = ""; }
+    renderTabs(); renderSteps(); showFile(); update();
+  }
 }
 for (const b of document.querySelectorAll("[data-page-lang]")) b.addEventListener("click", () => applyLang(b.dataset.pageLang));
 applyLang(L, true);

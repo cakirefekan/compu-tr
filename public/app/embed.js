@@ -2,6 +2,8 @@
 // The project comes from the address (#p=..., the share-link format of files.js) or, when the page
 // was made by /embed.js, from the page around it (postMessage). "compu.tr'de aç" opens the files
 // as a project in the IDE.
+// Hidden files (the page's data-hidden, the link's h): compiled and run, with no tab; compu.tr keeps
+// them hidden too.
 //  Options in the address: lang=java|c, ui=tr|en, theme=light|dark, release=8|11|17|21|25, id=
 //  (set by embed.js). Real console input needs a cross-origin isolated page: inside another site
 //  Chrome gives it through Document-Isolation-Policy (public/_headers); elsewhere a program that
@@ -54,7 +56,11 @@ function clean(p) {
   const lang = p.lang === "c" || p.lang === "java" ? p.lang : F.langOfFiles(files) || (q.get("lang") === "c" ? "c" : "java");
   const paths = Object.keys(files);
   const release = Number(p.release || q.get("release"));
-  return { name: String(p.name || "").slice(0, 80), lang, files, active: paths.includes(p.active) ? p.active : paths[0], release: P.JAVA_RELEASES.includes(release) ? release : null };
+  // files with no tab; if that would be all of them, none
+  let hidden = new Set((Array.isArray(p.hidden) ? p.hidden : []).map(F.cleanPath).filter(x => x && x in files));
+  if (hidden.size >= paths.length) hidden = new Set();
+  const shown = paths.filter(x => !hidden.has(x));
+  return { name: String(p.name || "").slice(0, 80), lang, files, hidden, active: shown.includes(p.active) ? p.active : shown[0], release: P.JAVA_RELEASES.includes(release) ? release : null };
 }
 const opts = () => (project.lang === "java" && project.release ? { release: project.release } : undefined);
 const libraryUrls = () => (project.lang === "java" && project.release ? { ...LIBRARY, java: `/runtime/vendor/teavm/compile-classlib-teavm-${project.release}.bin` } : LIBRARY);
@@ -77,7 +83,7 @@ function show(p) {
 function renderTabs() {
   const tabs = $("tabs");
   tabs.textContent = "";
-  for (const path of Object.keys(project.files)) {
+  for (const path of Object.keys(project.files).filter(x => !project.hidden.has(x))) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "tab"; b.setAttribute("role", "tab"); b.textContent = path.slice(path.lastIndexOf("/") + 1); b.title = path;
     b.setAttribute("aria-selected", String(path === project.active));
@@ -111,7 +117,7 @@ fromHash().then((p) => {
 let openUrl = null;
 async function updateOpenLink() {
   try {
-    const data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: project.lang, release: project.release });
+    const data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: project.lang, release: project.release, hidden: [...project.hidden] });
     openUrl = `${location.origin}/?lang=${project.lang}#p=${data}`;
     $("openBtn").href = openUrl;
   } catch { openUrl = null; }

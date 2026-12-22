@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gizli dosyalı gömülü editör (aynı kaynak)</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<!-- http://localhost:<port>/__tests/embed-hidden.html: data-hidden files are compiled and run, with no tab. -->
+<h1>Gizli dosyalar</h1>
+<p>Java: okur yalnızca <code>Hesap</code> sınıfını görür; onu deneyen <code>Main</code> aynı pakette ve gizli.</p>
+<div class="computr" data-lang="java" data-title="Banka">
+<pre data-file="banka/Hesap.java">package banka;
+
+public class Hesap {
+    private int bakiye;
+
+    public void paraYatir(int miktar) {
+        // miktar pozitifse bakiyeye ekleyin
+    }
+
+    public int bakiye() {
+        return bakiye;
+    }
+}</pre>
+<pre data-file="banka/Main.java" data-hidden>package banka;
+
+public class Main {
+    public static void main(String[] args) {
+        Hesap h = new Hesap();
+        h.paraYatir(100);
+        h.paraYatir(-5);
+        System.out.println(h.bakiye() == 100 ? "Test geçti: bakiye 100" : "Test kaldı: bakiye " + h.bakiye() + ", beklenen 100");
+    }
+}</pre>
+</div>
+<p>C ve terminal: okur <code>topla.c</code>'yi yazar; <code>main.c</code> gizli.</p>
+<div class="computr" data-mode="terminal">
+<pre data-file="topla.c">int topla(int a, int b) {
+    return 0; // a ile b'nin toplamını döndürün
+}</pre>
+<pre data-file="main.c" data-hidden>#include &lt;stdio.h&gt;
+int topla(int a, int b);
+int main(void) {
+    printf("topla(2, 3) = %d %s\n", topla(2, 3), topla(2, 3) == 5 ? "(doğru)" : "(yanlış, beklenen 5)");
+    return 0;
+}</pre>
+</div>
+<script src="/embed.js" async></script>
+</body>
+</html>

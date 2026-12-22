@@ -4,6 +4,8 @@
  *  Several files: <div class="computr" data-lang="java"><pre data-file="Main.java">...</pre><pre data-file="Point.java">...</pre></div>
  *  Options (data-*): lang (java | c), file (a file's name), height (px), theme (light | dark),
  *  ui (tr | en; else the page's lang), release (Java 8 | 11 | 17 | 21 | 25), title (project name).
+ *  <pre data-file="..." data-hidden>: a file that is compiled and run but has no tab (a helper class,
+ *  a test's main), so that the reader works only on the files in view.
  *  A terminal over the files instead (a shell, coreutils, sed / awk / grep / find, gcc):
  *  <div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c"><pre data-file="notlar.txt">...</pre></div>
  *  (data-cmd: a command written at the prompt, not run; a terminal with no files is fine too).
@@ -57,7 +59,7 @@
     var term = isTerminal(el), lang = term && !el.getAttribute("data-lang") ? "c" : langOf(el), files = {}, first = null;
     var parts = el.tagName === "PRE" ? [el] : el.querySelectorAll("pre");
     if (!parts.length) parts = term ? [] : [el];
-    var steps = [], expect = null, expectFile = null;
+    var steps = [], expect = null, expectFile = null, hidden = [];
     for (var i = 0; i < parts.length; i++) {
       var code = codeOf(parts[i]);
       // an exercise's parts are not files: a step (a command for a button), the expected output or file
@@ -65,10 +67,11 @@
       if (term && parts[i].hasAttribute("data-expect")) { expect = code; continue; }
       if (term && parts[i].getAttribute("data-expect-file")) { expectFile = { name: parts[i].getAttribute("data-expect-file"), text: code }; continue; }
       var name = parts[i].getAttribute("data-file") || (parts[i] === el && el.getAttribute("data-file")) || (term ? textName(files) : nameFor(lang, code, files));
+      if (parts[i] !== el && parts[i].hasAttribute("data-hidden")) hidden.push(name);
       files[name] = code;
-      if (!first) first = name;
+      if (!first && hidden.indexOf(name) < 0) first = name;
     }
-    var p = { name: el.getAttribute("data-title") || document.title || "", lang: lang, files: files, active: first, release: Number(el.getAttribute("data-release")) || null };
+    var p = { name: el.getAttribute("data-title") || document.title || "", lang: lang, files: files, active: first, release: Number(el.getAttribute("data-release")) || null, hidden: hidden };
     if (term) {
       p.cmd = el.getAttribute("data-cmd") || "";
       p.run = el.getAttribute("data-run") || "";
@@ -86,6 +89,7 @@
     var project = collect(el), id = "c" + (++count) + "-" + Math.random().toString(36).slice(2, 8);
     var term = isTerminal(el), lines = 0, code = false;
     for (var f in project.files) {
+      if (project.hidden.indexOf(f) >= 0) continue;   // no tab: no room for it
       lines = Math.max(lines, project.files[f].split("\n").length);
       if (/\.(c|h|sh|java)$/i.test(f)) code = true;
     }

@@ -90,8 +90,11 @@ function fromB64url(text) {
 const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
 
 // {name, files, active} -> the text after "#p="
-export async function encodeShare({ name, files, active, lang, release }) {
-  const json = JSON.stringify({ v: 1, n: name, l: lang, f: files, a: active, ...(release ? { r: release } : {}) });
+// hidden (optional): files an embed compiles and runs but shows no tab for (the student's own file
+// stays in view; helper classes or a test's main stay out of it). The IDE shows them all.
+export async function encodeShare({ name, files, active, lang, release, hidden }) {
+  const h = (hidden || []).filter(p => p in files);
+  const json = JSON.stringify({ v: 1, n: name, l: lang, f: files, a: active, ...(release ? { r: release } : {}), ...(h.length ? { h } : {}) });
   return toB64url(await pipe(new TextEncoder().encode(json), new CompressionStream("deflate-raw")));
 }
 export async function decodeShare(text) {
@@ -105,7 +108,8 @@ export async function decodeShare(text) {
   }
   if (!Object.keys(files).length) throw new Error("empty");
   const lang = o.l === "c" || o.l === "java" ? o.l : langOfFiles(files) || "java";
-  return { name: String(o.n || "").slice(0, 80), files, active: o.a, lang, release: Number.isInteger(o.r) ? o.r : null };
+  const hidden = Array.isArray(o.h) ? o.h.map(cleanPath).filter(p => p && p in files) : [];
+  return { name: String(o.n || "").slice(0, 80), files, active: o.a, lang, release: Number.isInteger(o.r) ? o.r : null, hidden };
 }
 
 // ---------- paths ----------

@@ -37,3 +37,9 @@ input[type="text"] { font: inherit; font-size: .9rem; color: var(--fg); backgrou
 #genTask { font-family: inherit; }
 textarea.small { height: 5.5rem; }
 #genExpectBox { margin: .6rem 0 0; }
+.gen-files { margin: .6rem 0 0; padding: .5rem .8rem .6rem; border: 1px solid var(--rule); border-radius: 6px; }
+.gen-files legend { padding: 0 .3rem; font-size: .9rem; color: var(--muted); }
+.gen-files .hint { margin: 0 0 .4rem; font-size: .85rem; color: var(--muted); }
+.gen-files label { display: flex; align-items: center; gap: .5rem; font-size: .9rem; }
+.gen-files label code { background: none; padding: 0; }
+.gen-files .vis { margin-left: auto; color: var(--muted); font-size: .82rem; }

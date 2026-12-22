@@ -65,6 +65,14 @@ compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yer
 - Konsol girdisi: çerçeve izole olabiliyorsa (`Document-Isolation-Policy`, ya da izole bir sayfada
   `allow="cross-origin-isolated"`) canlı; olamıyorsa program girdi isteyince durur, her satırdan
   sonra o ana kadarki girdiyle aynı tohum ve saatle yeniden çalışır (`project.js` `run({replay})`).
+- Gizli dosyalar: `<pre data-file="banka/Main.java" data-hidden>` derlenir ve çalışır ama sekmesi
+  görünmez (okur yalnızca kendi yazacağı dosyayla uğraşır; yardımcı sınıflar ya da testleri çalıştıran
+  `main` gözden uzak durur). Paylaşım bağlantısında isteğe bağlı `h` alanı (`files.js`), IDE'de
+  `project.hidden`: dosya ağacında, sekmelerde, diyagramlarda, çalıştırma listesinde ve terminalin
+  klasöründe görünmez. Yalnızca derleyiciler kullanır: terminalin `gcc`'si gizli `.c`'leri bağlar (main'i
+  olmayanları her zaman, main'i olanı adı verilen dosyalarda main yoksa), `javac`/`java` gizli `.java`'ları
+  görür (`java banka.Main` gizli sınıfı çalıştırır). Gizli ≠ sır: dosyalar sayfanın kaynağında ve
+  bağlantıda durur. Yerel deneme: `tests/embed-hidden.html`.
 - Başlıklar `public/_headers`'ta: yalnızca `/embed/` başka sitelerde gösterilebilir.
 
 Terminal de konabilir (kabuk, coreutils, sed/awk/grep/find, gcc; borular, işler, sinyaller):

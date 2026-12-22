@@ -378,7 +378,7 @@ function menus() {
     "-",
     { label: t("font_settings"), key: `${appearance.size} px`, act: fontDialog },
   ];
-  const ms = project ? P.mains(ws, project.files, engineOpts()).sort((a, b) => cmp(a.cls, b.cls)) : [];
+  const ms = project ? P.mains(ws, project.files, engineOpts()).filter(m => !isHidden(m.path)).sort((a, b) => cmp(a.cls, b.cls)) : [];
   const auto = project ? P.pickMain(ws, project.files, project.active, engineOpts()) : null;
   const run = [
     { label: t("run"), key: isMac ? "⌘↵" : "Ctrl+Enter", icon: ICON.run, act: () => runProject() },
@@ -481,8 +481,10 @@ function openProject(p, { save = true } = {}) {
   editors.clear(); diags.clear();
   project = p;
   project.runTarget ||= "";
-  project.open = project.open.filter(x => project.files[x] !== undefined || isViewTab(x));
-  if (project.active && project.files[project.active] === undefined && !isViewTab(project.active)) project.active = project.open[0] || null;
+  project.hidden = (project.hidden || []).filter(x => project.files[x] !== undefined);
+  if (!project.hidden.length) delete project.hidden;
+  project.open = project.open.filter(x => (project.files[x] !== undefined && !isHidden(x)) || isViewTab(x));
+  if (project.active && ((project.files[project.active] === undefined && !isViewTab(project.active)) || isHidden(project.active))) project.active = project.open[0] || null;
   selectedDir = project.active ? dirName(project.active) : "";
   savedSnap = save ? "" : snapOf(project);
   if (save) persist(); else F.pref.set("last-" + ws, project.id);
@@ -495,8 +497,15 @@ function openProject(p, { save = true } = {}) {
   scheduleCheck(project.active, 300);
   scheduleSweep(1500);
 }
-function createProject(name, files, active) {
+function createProject(name, files, active, hidden = []) {
   const p = F.makeProject(uniqueName(name), files, active, ws);
+  // hidden files (a shared link's): never the open tab; if all are hidden, none is
+  const h = hidden.filter(x => files[x] !== undefined);
+  if (h.length && h.length < Object.keys(files).length) {
+    p.hidden = h;
+    const first = Object.keys(files).filter(x => !h.includes(x)).sort()[0];
+    if (h.includes(p.active)) { p.active = first; p.open = [first]; }
+  }
   openProject(p);
   return p;
 }
@@ -546,6 +555,7 @@ function duplicateProject() {
   flushSave();
   const p = F.makeProject(uniqueName(t("copy_suffix", { name: project.name })), project.files, project.active, ws);
   p.dirs = [...project.dirs]; p.open = [...project.open]; p.javaRelease = project.javaRelease;
+  if (project.hidden?.length) p.hidden = [...project.hidden];
   openProject(p);
 }
 async function deleteProjectDialog() {
@@ -571,9 +581,15 @@ const ficon = (path) => {
   const kind = m ? m[1].toLowerCase() : "txt";
   return el("span", { class: "ficon " + kind, "aria-hidden": "true", text: kind === "java" ? "J" : kind === "c" ? "C" : kind === "h" ? "H" : "·" });
 };
+// Hidden files (project.hidden: a shared link's or an embed's): compiled, run and checked with the
+// others, but not shown: no row in the tree, no tab, not in the diagrams or the run list, not in the
+// terminal's folder (only its compilers use them).
+const isHidden = (path) => !!project?.hidden?.includes(path);
+const shownPaths = () => Object.keys(project.files).filter(p => !isHidden(p));
+const shownFiles = () => (project.hidden?.length ? Object.fromEntries(Object.entries(project.files).filter(([p]) => !isHidden(p))) : project.files);
 function allDirs() {
   const set = new Set(project.dirs);
-  for (const p of Object.keys(project.files)) { const parts = p.split("/"); for (let i = 1; i < parts.length; i++) set.add(parts.slice(0, i).join("/")); }
+  for (const p of shownPaths()) { const parts = p.split("/"); for (let i = 1; i < parts.length; i++) set.add(parts.slice(0, i).join("/")); }
   return set;
 }
 const pkgOfDir = (dir) => (dir && dir.split("/").every(s => IDENT.test(s)) ? dir.replace(/\//g, ".") : null);
@@ -637,7 +653,7 @@ function renderTree() {
   if (focusedPath !== undefined && again && tree.contains(document.activeElement) === false && document.activeElement === document.body) again.focus();
 }
 function renderFolders(tree, prefix, depth) {
-  const dirs = allDirs(), files = Object.keys(project.files);
+  const dirs = allDirs(), files = shownPaths();
   for (const d of [...dirs].filter(d => dirName(d) === prefix).sort(cmp)) {
     const open = !isCollapsed(d);
     tree.append(treeRow({ kind: "dir", key: d, path: d, label: baseName(d), depth, open }));
@@ -647,7 +663,7 @@ function renderFolders(tree, prefix, depth) {
 }
 // Eclipse-like: every folder with files (or created empty) is a package, listed flat ("com.example")
 function renderPackages(tree) {
-  const files = Object.keys(project.files);
+  const files = shownPaths();
   const pkgDirs = new Set(project.dirs);
   for (const f of files) if (dirName(f)) pkgDirs.add(dirName(f));
   for (const d of [...pkgDirs].sort((a, b) => cmp(a.replace(/\//g, "."), b.replace(/\//g, ".")))) {
@@ -797,7 +813,7 @@ function showEditor(path) {
   renderOutline(); updatePos();
 }
 function openFile(path, { focus = true } = {}) {
-  if (project.files[path] === undefined && !isViewTab(path)) return;
+  if ((project.files[path] === undefined && !isViewTab(path)) || isHidden(path)) return;
   if (!project.open.includes(path)) {
     const i = project.open.indexOf(project.active);
     project.open.splice(i < 0 ? project.open.length : i + 1, 0, path);
@@ -853,7 +869,7 @@ function scheduleSweep(ms = 2500) {
   sweepTimer = setTimeout(async () => {
     if (!project) return;
     const pid = project.id;
-    const paths = Object.keys(project.files).filter(p => (ws === "c" ? p.endsWith(".c") : /\.java$/.test(p) && !/module-info\.java$/.test(p)) && p !== project.active).sort(cmp);
+    const paths = shownPaths().filter(p => (ws === "c" ? p.endsWith(".c") : /\.java$/.test(p) && !/module-info\.java$/.test(p)) && p !== project.active).sort(cmp);
     for (const p of paths) {
       if (gen !== sweepGen || running || !project || project.id !== pid) return;
       await runCheck(p);
@@ -933,7 +949,7 @@ function chosenMain() {
 function updateMain() {
   if (!project) return;
   const sel = $("runTarget");
-  const ms = P.mains(ws, project.files, engineOpts()).sort((a, b) => cmp(a.cls, b.cls));
+  const ms = P.mains(ws, project.files, engineOpts()).filter(m => !isHidden(m.path)).sort((a, b) => cmp(a.cls, b.cls));
   const auto = P.pickMain(ws, project.files, project.active, engineOpts());
   sel.replaceChildren(el("option", { value: "", text: auto ? t("run_auto", { name: auto.cls }) : t("no_main") }));
   for (const m of ms) sel.append(el("option", { value: m.cls, text: m.cls }));
@@ -1101,6 +1117,7 @@ function movePath(oldPath, newPath) {
   const text = fixJava(oldPath, newPath, project.files[oldPath]);
   delete project.files[oldPath];
   project.files[newPath] = text;
+  if (isHidden(oldPath)) project.hidden = project.hidden.map(p => (p === oldPath ? newPath : p));
   project.open = project.open.map(p => (p === oldPath ? newPath : p));
   if (project.active === oldPath) project.active = newPath;
   const ed = editors.get(oldPath);
@@ -1163,6 +1180,7 @@ async function deleteDialog(path, isDir) {
   const inside = isDir ? Object.keys(project.files).filter(f => f.startsWith(path + "/")) : [path];
   const q = isDir ? t("delete_folder_q", { name: explorerMode() === "pkg" && pkgOfDir(path) ? pkgOfDir(path) : path, n: inside.length }) : t("delete_file_q", { name: path });
   if (!(await confirmBox(t("delete_title"), q, t("delete")))) return;
+  if (project.hidden) project.hidden = project.hidden.filter(f => !inside.includes(f));
   for (const f of inside) {
     delete project.files[f];
     const ed = editors.get(f);
@@ -1288,7 +1306,7 @@ function makeUmlView() {
     if (!force && key === lastKey) return;
     lastKey = key;
     libToggle.hidden = ws !== "java";
-    mdl = umlModel(project.files, ws);
+    mdl = umlModel(shownFiles(), ws);
     const shown = mdl.nodes.filter(n => !n.external);
     if (!shown.length) { svgEl = null; L = null; canvas.replaceChildren(el("div", { class: "cls-note uml-empty", text: t(ws === "c" ? "uml_empty_c" : "uml_empty") })); return; }
     const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
@@ -1316,7 +1334,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { fo
 // opened on the method the cursor is in (else the one shown before, else main)
 function openFlow() {
   if (!project) return;
-  const list = Flow.methods(project.files, ws);
+  const list = Flow.methods(shownFiles(), ws);
   const ed = editors.get(project.active);
   const at = ed?.view && project.files[project.active] !== undefined ? Flow.methodAt(list, project.active, ed.view.state.selection.main.head) : null;
   if (at) project.flowKey = at.key;
@@ -1402,7 +1420,7 @@ function makeFlowView() {
     const key = JSON.stringify([ws, project.files, project.flowKey, opts, dark, font, ui]);
     if (!force && key === lastKey) return;
     lastKey = key;
-    list = Flow.methods(project.files, ws);
+    list = Flow.methods(shownFiles(), ws);
     sel.replaceChildren(...list.map(m => el("option", { value: m.key, text: m.label })));
     // the method shown: the chosen one, else the same name in the same file/class, else main
     cur = list.find(m => m.key === project.flowKey);
@@ -1448,7 +1466,7 @@ function diagramItems() {
 // a diagram of one method, opened on the method the cursor is in (else the one shown before, else main)
 function openAtCursor(tab, prop) {
   if (!project) return;
-  const list = Flow.methods(project.files, ws);
+  const list = Flow.methods(shownFiles(), ws);
   const ed = editors.get(project.active);
   const at = ed?.view && project.files[project.active] !== undefined ? Flow.methodAt(list, project.active, ed.view.state.selection.main.head) : null;
   if (at) project[prop] = at.key;
@@ -1469,7 +1487,7 @@ async function projectAnalysis() {
   let lib = null;
   if (ws === "java") { try { lib = await library(releaseOf(project) || 25); } catch { lib = null; } }
   const key = JSON.stringify([ws, project.files, releaseOf(project)]);
-  if (analysisCache.key !== key) analysisCache = { key, value: Calls.analysis(project.files, ws, lib) };
+  if (analysisCache.key !== key) analysisCache = { key, value: Calls.analysis(shownFiles(), ws, lib) };
   return analysisCache.value;
 }
 
@@ -1594,7 +1612,7 @@ function makeSeqView() {
     title: () => t("seq_tab"),
     keyOf: () => [project.seqKey, F.pref.get("seq-depth", "3"), F.pref.get("seq-lib", "one")],
     controls: () => {
-      const list = Flow.methods(project.files, ws);
+      const list = Flow.methods(shownFiles(), ws);
       const sel = el("select", { class: "flow-method", "aria-label": t("flow_method") }, ...methodOptions(list));
       sel.value = project.seqKey;
       sel.addEventListener("change", () => { project.seqKey = sel.value; scheduleSave(); rerender(); });
@@ -1624,7 +1642,7 @@ function makeCallsView() {
     title: () => t("calls_tab"),
     keyOf: () => [project.callsKey || ""],
     controls: () => {
-      const list = Flow.methods(project.files, ws);
+      const list = Flow.methods(shownFiles(), ws);
       const sel = el("select", { class: "flow-method", "aria-label": t("calls_scope") }, el("option", { value: "", text: t("calls_all") }), ...list.map(m => el("option", { value: m.key, text: t("calls_from", { name: m.label }) })));
       sel.value = list.some(m => m.key === project.callsKey) ? project.callsKey : "";
       sel.addEventListener("change", () => { project.callsKey = sel.value; scheduleSave(); rerender(); });
@@ -1671,11 +1689,11 @@ const libTargets = new Map();   // class view tab -> the member to show
 async function goToDefinition(path, pos) {
   if (!project || pos == null || isLibTab(path) || project.files[path] === undefined) return;
   let r = null;
-  if (ws === "c") r = resolveC(project.files, path, pos);
+  if (ws === "c") r = resolveC(shownFiles(), path, pos);
   else {
     let lib = null;
     try { lib = await library(releaseOf(project) || 25); } catch { lib = null; }
-    try { r = resolveJava(project.files, path, pos, lib); } catch { r = null; }
+    try { r = resolveJava(shownFiles(), path, pos, lib); } catch { r = null; }
   }
   const w = identifierAt(project.files[path], pos);
   if (!r) { if (w) toast(t("def_not_found", { name: w.name })); return; }
@@ -1946,6 +1964,7 @@ function ensureTerm() {
   termLoad ||= import("./terminal.js").then(M => M.ready.then(() => (term = M.createTerminal($("term"), {
     files: () => project.files,
     dirs: () => project.dirs,
+    hidden: () => project.hidden || [],
     apply: applyTerminal,
     release: () => releaseOf(project),
     t: (k, v) => t(k, v),
@@ -2226,7 +2245,7 @@ async function share() {
   flushSave();
   let url, data;
   try {
-    data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: ws, release: ws === "java" && RELEASES.length ? releaseOf(project) : null });
+    data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: ws, release: ws === "java" && RELEASES.length ? releaseOf(project) : null, hidden: project.hidden });
     url = `${location.origin}${location.pathname}?lang=${ws}#p=${data}`;
   } catch (e) { toast(String(e.message || e), true); return; }
   const input = el("input", { type: "text", class: "mono", readonly: true, "aria-label": t("share_title"), "data-skip": "1" });
@@ -2255,9 +2274,9 @@ async function openSharedFromHash() {
     for (const meta of F.listProjects(ws)) {
       if (meta.name !== name) continue;
       const p = F.loadProject(meta.id);
-      if (p && JSON.stringify(p.files) === JSON.stringify(s.files)) { openProject(p); return true; }
+      if (p && JSON.stringify(p.files) === JSON.stringify(s.files) && JSON.stringify(p.hidden || []) === JSON.stringify(s.hidden || [])) { openProject(p); return true; }
     }
-    const p = createProject(name, s.files, s.active);
+    const p = createProject(name, s.files, s.active, s.hidden || []);
     if (s.release && RELEASES.includes(s.release)) { p.javaRelease = s.release; persist(); applyTexts(); fillJavaVersions(); }
     toast(t("shared_opened"));
     return true;

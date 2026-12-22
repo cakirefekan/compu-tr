@@ -10,6 +10,8 @@
 // With code among the files (.c, .h, .sh, .java), an editor stands above the terminal (unless the
 // page says editor: false) and Run types its command into the terminal: the page's run, else
 // "gcc <the tab's program and the .c files with no main> -o <name> && ./<name>", or "sh <script>".
+// hidden: files with no tab and not in the terminal's folder (helpers, a test's main): only gcc,
+// javac and java take them in, so Run's command does not name them.
 // An exercise: task (its text), steps ([{label, cmd}]: buttons that run a command), expect (the
 // output a command line should print) and expectFile ({name, text}: what a file should hold). After
 // each command the result is checked; once it is right, the frame says so and tells the page
@@ -62,13 +64,16 @@ function clean(p) {
   for (const [path, text] of Object.entries(p.files || {})) { const c = F.cleanPath(path); if (c && typeof text === "string") files[c] = text; }
   const lang = p.lang === "java" || p.lang === "c" ? p.lang : F.langOfFiles(files) || "c";
   const line = (x) => String(x || "").replace(/[\r\n]+/g, " ").slice(0, 500);
-  const paths = Object.keys(files);
+  const all = Object.keys(files);
+  let hidden = new Set((Array.isArray(p.hidden) ? p.hidden : []).map(F.cleanPath).filter(x => x && x in files));
+  if (hidden.size >= all.length) hidden = new Set();
+  const paths = all.filter(x => !hidden.has(x));       // the files with a tab
   const editor = p.editor !== false && paths.some(isSource);
   const active = paths.includes(p.active) && isSource(p.active) ? p.active : paths.find(isSource) || paths[0] || null;
   const text = (x, max) => (typeof x === "string" ? x.slice(0, max) : null);
   const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, 12).map(st => ({ label: line(st?.label).slice(0, 80), cmd: line(st?.cmd) })).filter(st => st.cmd);
   const ef = p.expectFile && F.cleanPath(p.expectFile.name) && typeof p.expectFile.text === "string" ? { name: F.cleanPath(p.expectFile.name), text: p.expectFile.text.slice(0, 20000) } : null;
-  return { name: String(p.name || "").slice(0, 80), lang, files, cmd: line(p.cmd || q.get("cmd")), run: line(p.run), editor, active,
+  return { name: String(p.name || "").slice(0, 80), lang, files, hidden, cmd: line(p.cmd || q.get("cmd")), run: line(p.run), editor, active,
     task: text(p.task, 600), steps, expect: text(p.expect, 20000), expectFile: ef,
     release: P.JAVA_RELEASES.includes(Number(p.release)) ? Number(p.release) : null };
 }
@@ -81,12 +86,13 @@ const hasMain = (text) => /\bmain\s*\(/.test(text);
 function runCommand() {
   if (start.run) return start.run;
   if (/\.sh$/i.test(active || "") && active in state.files) return `sh ${quote(active)}`;
-  const files = state.files, cs = Object.keys(files).filter(f => /\.c$/i.test(f)).sort();
+  // the files in view (gcc takes the hidden ones in itself: helpers, or a test's main)
+  const files = state.files, cs = Object.keys(files).filter(f => /\.c$/i.test(f) && !start.hidden.has(f)).sort();
   if (cs.length) {
     const mains = cs.filter(f => hasMain(files[f]));
-    const main = mains.includes(active) ? active : mains[0] || cs[0];
+    const main = mains.includes(active) ? active : mains[0] || (cs.includes(active) ? active : cs[0]);
     const prog = main.replace(/^.*\//, "").replace(/\.c$/i, "") || "prog";
-    const srcs = cs.filter(f => f === main || !hasMain(files[f]));
+    const srcs = mains.length ? cs.filter(f => f === main || !hasMain(files[f])) : cs;
     return `gcc ${srcs.map(quote).join(" ")} -o ${quote(prog)} && ./${quote(prog)}`;
   }
   const sh = /\.sh$/i.test(active || "") ? active : Object.keys(files).sort().find(f => /\.sh$/i.test(f));
@@ -103,17 +109,19 @@ async function show(p) {
   if (!P.interactive()) { offline(); return; }
   const M = await import("/app/terminal.js");
   await M.ready;
-  const names = Object.keys(start.files).sort();
+  const names = Object.keys(start.files).filter(x => !start.hidden.has(x)).sort();
   const welcome = t("welcome") + (names.length ? "\n" + t("files", { list: names.slice(0, 8).join(", ") + (names.length > 8 ? ", …" : "") }) : "");
   term = M.createTerminal($("term"), {
     files: () => state.files,
     dirs: () => state.dirs,
+    hidden: () => [...start.hidden],
     apply: ({ set, del, dirs }) => {
       for (const [path, text] of Object.entries(set)) state.files[path] = text;
       for (const path of del) delete state.files[path];
       state.dirs = [...dirs];
       // a command changed or removed the file in the editor (sed -i, rm): the editor follows
-      if (start.editor && (active in set || del.includes(active))) openTab(active in state.files ? active : Object.keys(state.files).find(isSource) || Object.keys(state.files)[0] || null);
+      const shown = Object.keys(start.files).filter(f => f in state.files && !start.hidden.has(f));
+      if (start.editor && (active in set || del.includes(active))) openTab(active in state.files ? active : shown.find(isSource) || shown[0] || null);
       else if (start.editor && del.length) renderTabs();
       clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 300);
     },
@@ -176,7 +184,7 @@ function renderTabs() {
   const tabs = $("tabs");
   tabs.textContent = "";
   // the page's files that are still there (what commands make stays in the terminal: ls, cat)
-  for (const path of Object.keys(start.files).filter(f => f in state.files)) {
+  for (const path of Object.keys(start.files).filter(f => f in state.files && !start.hidden.has(f))) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "tab"; b.setAttribute("role", "tab"); b.textContent = path.slice(path.lastIndexOf("/") + 1); b.title = path;
     b.setAttribute("aria-selected", String(path === active));
@@ -299,7 +307,7 @@ let linkTimer = 0;
 async function updateOpenLink() {
   if (!start) return;
   try {
-    const data = await F.encodeShare({ name: start.name, files: state.files, active: active in state.files ? active : Object.keys(state.files)[0], lang: start.lang, release: start.release });
+    const data = await F.encodeShare({ name: start.name, files: state.files, active: active in state.files ? active : Object.keys(state.files)[0], lang: start.lang, release: start.release, hidden: [...start.hidden] });
     const cmd = start.cmd || (start.editor ? runCommand() : "");
     const url = `${location.origin}/?lang=${start.lang}&panel=terminal${cmd ? "&cmd=" + encodeURIComponent(cmd) : ""}#p=${data}`;
     $("openBtn").href = url;

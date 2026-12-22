@@ -13,7 +13,8 @@
 // host: {files(), dirs(), apply({set, del, dirs}), release(), t(key, vars) (the page's texts),
 //        et() (the engine's texts), explain(exception) (a hint), locale(), uiLang(), openFile(path),
 //        pref(key), modes(), setModes(m), history (false: the commands typed are not kept),
-//        welcome (the first line; null: none), onCommand({line, output, status}) (after each command
+//        hidden() (project files kept out of the terminal's folder: only gcc / javac / java use
+//        them), welcome (the first line; null: none), onCommand({line, output, status}) (after each command
 //        line: what it wrote to the screen, escapes included), limits (the kernel's: {procs, pagesPerProc, totalBytes})}. openFile may be missing (a terminal with no editor).
 import * as P from "./project.js";
 import { parse, ParseError } from "./shell.js";
@@ -199,8 +200,20 @@ export function createTerminal(root, host) {
 
   // ---------- the project's files ----------
   const proj = (a) => a.slice(1);
+  // hidden files (an exercise's helpers or tests): not in the terminal's folder (ls, cat, find and
+  // the programs do not see them); the compilers take them in (hiddenSources)
+  const hiddenList = () => host.hidden?.() || [];
+  function shownFiles() {
+    const all = host.files(), h = hiddenList();
+    if (!h.length) return all;
+    const out = {};
+    for (const [p, text] of Object.entries(all)) if (!h.includes(p)) out[p] = text;
+    return out;
+  }
+  // the hidden files with these extensions: path -> text
+  const hiddenSources = (re) => { const all = host.files(), out = {}; for (const p of hiddenList()) if (re.test(p) && typeof all[p] === "string") out[p] = all[p]; return out; };
   function syncIn() {
-    const files = host.files(), now = Date.now();
+    const files = shownFiles(), now = Date.now();
     const keep = new Map();
     for (const [p, text] of Object.entries(files)) {
       const a = "/" + p, old = fs.files.get(a);
@@ -226,9 +239,10 @@ export function createTerminal(root, host) {
   }
   function syncOut() {
     const set = {}, del = [], big = [];
-    const files = host.files();
+    const files = host.files(), hidden = hiddenList();
     const forget = (a) => { known.delete(a); knownData.delete(a); };
     for (const [a, f] of fs.files) {
+      if (hidden.includes(proj(a))) continue;      // a file made here with a hidden file's name stays here
       if (knownData.get(a) === f.data && files[proj(a)] === known.get(a)) continue;   // not touched
       const was = known.has(a);
       if (!was && (isWasm(f.data) || isClass(f.data))) continue;
@@ -1087,7 +1101,7 @@ export function createTerminal(root, host) {
   const javaFiles = () => {
     const out = {};
     for (const [a, f] of fs.files) if (a.endsWith(".java") && known.has(a)) out[proj(a)] = textOf(f.data, true) ?? "";
-    return out;
+    return { ...hiddenSources(/\.java$/), ...out };
   };
   const releaseArg = (args, i) => { const n = parseInt(args[i + 1], 10); return P.JAVA_RELEASES.includes(n) ? n : null; };
   const relTo = (a, cwd) => (cwd === "/" ? a.slice(1) : a.startsWith(cwd + "/") ? a.slice(cwd.length + 1) : a);
@@ -1181,9 +1195,11 @@ export function createTerminal(root, host) {
       const d = fileData(norm(sysFs.abs(cp, s.cwd) + "/" + cls.replace(/\./g, "/") + ".class"));
       const id = d && isClass(d) ? dec.decode(d.subarray(4)).split(" ")[1] : null;
       const entry = id && classes.get(id);
-      if (!entry) { await sayErr(`Error: Could not find or load main class ${target}\nCaused by: java.lang.ClassNotFoundException: ${cls}\n`); return 1; }
-      files = entry.files; release = entry.release;
-      main = P.mains("java", files, { release }).find(m => m.cls === cls);
+      // a hidden class with a main (an exercise's test): it runs with the project's sources
+      const hm = !entry && P.mains("java", javaFiles(), { release }).find(m => m.cls === cls && hiddenList().includes(m.path));
+      if (hm) { files = javaFiles(); main = hm; }
+      else if (!entry) { await sayErr(`Error: Could not find or load main class ${target}\nCaused by: java.lang.ClassNotFoundException: ${cls}\n`); return 1; }
+      if (!hm) { files = entry.files; release = entry.release; main = P.mains("java", files, { release }).find(m => m.cls === cls); }
       if (!main) { await sayErr(`Error: Main method not found in class ${cls}, please define the main method as:\n   public static void main(String[] args)\n`); return 1; }
     }
     const b = await cancellable(s, P.build("java", files, main, host.et(), P.JAVA_RELEASES.length ? { release } : undefined));
@@ -1259,13 +1275,24 @@ export function createTerminal(root, host) {
       sources.push(a);
     }
     if (!sources.length) { await sayErr(`${name}: fatal error: ${t("term_gcc_noinput")}\ncompilation terminated.\n`); return 1; }
-    const files = {};
+    const files = { ...hiddenSources(/\.h$/) };
     for (const [a, f] of fs.files) if (a.endsWith(".h") && known.has(a)) files[proj(a)] = textOf(f.data, true) ?? "";
     for (const src of sources) {
       const a = sysFs.abs(src, s.cwd), d = fileData(a);
       if (!d) { await sayErr(`${name}: error: ${src}: ${t("term_no_file")}\n`); return 1; }
       if (!a.endsWith(".c")) { await sayErr(`${name}: ${t("term_gcc_only_c", { name: src })}\n`); return 1; }
       files[proj(a)] = textOf(d, true) ?? "";
+    }
+    // hidden .c files are linked in: those with no main always (helpers), one with a main when the
+    // named sources have none (an exercise's test of the student's functions)
+    const hasMain = (text) => /\bmain\s*\(/.test(text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""));
+    const named = Object.keys(files).filter(p => p.endsWith(".c"));
+    const mainNamed = named.some(p => hasMain(files[p]));
+    let mainAdded = false;
+    for (const [p, text] of Object.entries(hiddenSources(/\.c$/))) {
+      if (p in files) continue;
+      if (!hasMain(text)) files[p] = text;
+      else if (!mainNamed && !mainAdded) { files[p] = text; mainAdded = true; }
     }
     const b = await cancellable(s, P.build("c", files, null, host.et()));
     if (!b.ok) {

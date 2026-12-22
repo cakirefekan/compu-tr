@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>compu.tr çekirdek testleri</title>
+<style>body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; } td, th { padding: .2rem .6rem; text-align: left; vertical-align: top; } .ok { color: #1d7a3e; } .bad { color: #b3261e; } pre { margin: 0; white-space: pre-wrap; font-size: 12px; }</style>
+</head>
+<body>
+<h1>Çekirdek testleri</h1>
+<p>Terminalin çekirdeği (docs/kernel.md): süreçler, borular, sinyaller, fork. C programları tarayıcıda derlenir, çekirdekte çalışır; çıktıları beklenenle karşılaştırılır.</p>
+<button id="run">Hepsini çalıştır</button>
+<table><thead><tr><th>Test</th><th>Sonuç</th><th>Çıktı</th></tr></thead><tbody id="rows"></tbody></table>
+<script type="module">
+import * as P from "/app/project.js";
+import { Kernel, WIFEXITED, WEXITSTATUS, WIFSIGNALED, WTERMSIG, WIFSTOPPED, WSTOPSIG } from "/app/kernel/client.js";
+
+const C = {
+  execer: String.raw`#include <stdio.h>
+#include <unistd.h>
+int main(void) { printf("before exec\n"); fflush(stdout); char *argv[] = {"echo", "merhaba", "exec", 0}; execvp("echo", argv); perror("execvp"); return 1; }`,
+  pipeself: String.raw`#include <stdio.h>
+#include <unistd.h>
+int main(void) { int fd[2]; if (pipe(fd) < 0) return 1; write(fd[1], "boru", 4); close(fd[1]); char b[16] = {0}; int n = read(fd[0], b, 15); printf("read %d [%s]\n", n, b); return 0; }`,
+  sig: String.raw`#include <stdio.h>
+#include <signal.h>
+#include <unistd.h>
+volatile int got = 0;
+void h(int s) { got = s; printf("handler %d\n", s); fflush(stdout); }
+int main(void) { signal(SIGINT, h); printf("ready\n"); fflush(stdout); int r = pause(); printf("after pause r=%d got=%d\n", r, got); signal(SIGTERM, SIG_IGN); fflush(stdout); sleep(1); printf("slept\n"); return 3; }`,
+  loop: String.raw`#include <stdio.h>
+#include <unistd.h>
+int main(void) { for (int i = 0; ; i++) { printf("%d\n", i); fflush(stdout); usleep(200000); } }`,
+  readtty: String.raw`#include <stdio.h>
+int main(void) { char line[64]; printf("Ad: "); fflush(stdout); if (fgets(line, 64, stdin)) printf("Selam %s", line); return 0; }`,
+  fork1: String.raw`#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+int main(void) { int x = 42; printf("once\n"); fflush(stdout); pid_t p = fork(); if (p == 0) { x++; printf("child ppid-ok=%d x=%d\n", getppid() > 0, x); return 7; } int st; pid_t w = waitpid(p, &st, 0); printf("parent waited=%d status=%d x=%d\n", w == p, WEXITSTATUS(st), x); return 0; }`,
+  many: String.raw`#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+int main(void) { for (int i = 0; i < 3; i++) if (fork() == 0) return i + 1; int s, sum = 0; while (wait(&s) > 0) sum += WEXITSTATUS(s); printf("sum=%d\n", sum); return 0; }`,
+  forkpipe: String.raw`#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+int main(void) { int fd[2]; pipe(fd);
+  if (fork() == 0) { dup2(fd[1], 1); close(fd[0]); close(fd[1]); char *v[] = {"seq", "4", 0}; execvp("seq", v); _exit(127); }
+  if (fork() == 0) { dup2(fd[0], 0); close(fd[0]); close(fd[1]); char *v[] = {"sort", "-r", 0}; execvp("sort", v); _exit(127); }
+  close(fd[0]); close(fd[1]); while (wait(0) > 0) ; printf("done\n"); return 0; }`,
+  cwd: String.raw`#include <stdio.h>
+#include <unistd.h>
+#include <sys/wait.h>
+int main(void) { chdir("sub"); char b[64]; printf("getcwd=%s\n", getcwd(b, 64)); fflush(stdout); if (fork() == 0) { char *v[] = {"pwd", 0}; execvp("pwd", v); _exit(127); } wait(0); return 0; }`,
+};
+const T = {
+  exec: { run: (k) => one(k, "/execer"), want: "exit 0|before exec\nmerhaba exec\n" },
+  pipe: { run: (k) => one(k, "/pipeself"), want: "exit 0|read 4 [boru]\n" },
+  pipeline: { run: async (k, o) => { const p = await k.pipe(); const a = await k.spawn({ argv: ["seq", "5"], fds: ["tty", { pipe: p, end: "w" }, "tty"], pgid: 0 }); const b = await k.spawn({ argv: ["sort", "-r"], fds: [{ pipe: p, end: "r" }, "tty", "tty"], pgid: a, releasePipes: [p] }); await k.wait(a); return st((await k.wait(b)).status) + "|" + o.tty; }, want: "exit 0|5\n4\n3\n2\n1\n" },
+  sigpipe: { run: async (k, o) => { const p = await k.pipe(); const a = await k.spawn({ argv: ["yes"], fds: ["tty", { pipe: p, end: "w" }, "tty"], pgid: 0 }); const b = await k.spawn({ argv: ["head", "-2"], fds: [{ pipe: p, end: "r" }, "tty", "tty"], pgid: a, releasePipes: [p] }); await k.wait(b); return st((await k.wait(a)).status) + "|" + o.tty; }, want: "signal 13|y\ny\n" },
+  capture: { run: async (k) => { const cap = await k.pipe({ read: true }); const a = await k.spawn({ argv: ["echo", "yakala"], fds: [null, { pipe: cap, end: "w" }, "tty"], releasePipes: [cap] }); const s = new TextDecoder().decode(await k.readPipe(cap)); await k.wait(a); return s; }, want: "yakala\n" },
+  signal: { run: async (k, o) => { const pid = await k.spawn({ argv: ["/sig"], fds: ["tty", "tty", "tty"] }); await until(o, "ready"); await k.kill(pid, 2); await sleep(200); await k.kill(pid, 15); return st((await k.wait(pid)).status) + "|" + o.tty; }, want: "exit 3|ready\nhandler 2\nafter pause r=-1 got=2\nslept\n" },
+  stopcont: { run: async (k, o) => { const pid = await k.spawn({ argv: ["/loop"], fds: ["tty", "tty", "tty"], pgid: 0 }); await until(o, "2\n"); await k.kill(-pid, 20); const w1 = await k.wait(pid, 2); const a = o.tty; await sleep(600); const quiet = a === o.tty; await k.kill(pid, 18); await sleep(500); await k.kill(pid, 2); return st(w1.status) + " quiet=" + quiet + " " + st((await k.wait(pid)).status); }, want: "stopped 20 quiet=true signal 2" },
+  tty: { run: async (k, o) => { const pid = await k.spawn({ argv: ["/readtty"], fds: ["tty", "tty", "tty"] }); await until(o, "Ad: "); k.input(new TextEncoder().encode("Efe\n")); return st((await k.wait(pid)).status) + "|" + o.tty; }, want: "exit 0|Ad: Selam Efe\n" },
+  fork: { run: (k) => one(k, "/fork1"), want: "exit 0|once\nchild ppid-ok=1 x=43\nparent waited=1 status=7 x=42\n" },
+  forkMany: { run: (k) => one(k, "/many"), want: "exit 0|sum=6\n" },
+  forkPipeline: { run: (k) => one(k, "/forkpipe"), want: "exit 0|4\n3\n2\n1\ndone\n" },
+  cwd: { run: (k) => one(k, "/cwd"), want: "exit 0|getcwd=/sub\n/sub\n" },
+};
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const until = async (o, text, ms = 5000) => { const t = performance.now() + ms; while (!o.tty.includes(text) && performance.now() < t) await sleep(30); };
+const st = (s) => WIFEXITED(s) ? "exit " + WEXITSTATUS(s) : WIFSIGNALED(s) ? "signal " + WTERMSIG(s) : WIFSTOPPED(s) ? "stopped " + WSTOPSIG(s) : "other " + s;
+let cur = null;
+async function one(k, path) { const pid = await k.spawn({ argv: [path], fds: ["tty", "tty", "tty"], cwd: "/" }); return st((await k.wait(pid)).status) + "|" + cur.tty; }
+
+document.getElementById("run").onclick = async () => {
+  const rows = document.getElementById("rows");
+  rows.textContent = "";
+  await P.startCompiler("c");
+  const fs = { files: new Map(), dirs: new Map([["/", Date.now()], ["/sub", Date.now()]]) };
+  for (const [name, src] of Object.entries(C)) {
+    const files = { "main.c": src };
+    const b = await P.build("c", files, P.pickMain("c", files, "main.c"), (x) => x);
+    if (b.ok) fs.files.set("/" + name, { data: b.wasm, mtime: Date.now() });
+    else rows.insertAdjacentHTML("beforeend", `<tr><td>${name}</td><td class="bad">derlenmedi</td><td><pre>${JSON.stringify(b.diagnostics)}</pre></td></tr>`);
+  }
+  const cu = await WebAssembly.compileStreaming(fetch("/app/vendor/coreutils/coreutils.wasm"));
+  for (const [name, t] of Object.entries(T)) {
+    const o = { tty: "" };
+    cur = o;
+    const k = new Kernel({ onTty: (b) => { o.tty += new TextDecoder().decode(b); } });
+    await k.init(fs, Object.fromEntries(["echo", "seq", "sort", "yes", "head"].map(n => [n, cu])));
+    let got;
+    try { got = await Promise.race([t.run(k, o), sleep(15000).then(() => "TIMEOUT|" + o.tty)]); } catch (e) { got = "ERR " + e.message; }
+    k.terminate();
+    const ok = got === t.want;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${name}</td><td class="${ok ? "ok" : "bad"}">${ok ? "geçti" : "farklı"}</td><td><pre></pre></td>`;
+    tr.querySelector("pre").textContent = ok ? "" : "beklenen: " + JSON.stringify(t.want) + "\ngelen:    " + JSON.stringify(got);
+    rows.append(tr);
+  }
+};
+</script>
+</body>
+</html>

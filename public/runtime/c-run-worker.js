@@ -34,7 +34,7 @@ onmessage = async (ev) => {
     // with replay (no console channel), using up the given input asks the page for more (project.js run)
     readStdin: reader ? () => reader.readChunk() : replay ? () => { out.partial(); err.partial(); postMessage({ t: "need-input" }); return null; } : null });
   try {
-    const inst = await WebAssembly.instantiate(await WebAssembly.compile(wasm), wasi.imports);
+    const inst = await WebAssembly.instantiate(await WebAssembly.compile(wasm), { ...wasi.imports, computr: computrAlone() });
     const code = wasi.start(inst);
     out.flush(); err.flush();
     postMessage({ t: "exit", line: String(code) });
@@ -43,3 +43,26 @@ onmessage = async (ev) => {
     postMessage({ t: "exc", line: String(e && e.message || e), kind: trapKind(e) });
   }
 };
+
+// The process calls of compu.tr's C headers (scripts/xcc-posix.py) come from the terminal's kernel
+// (public/app/kernel/proc-worker.js). A program run here, with the Run button, is one process with no
+// kernel: sleep waits, getpid answers, isatty looks at the console; fork, exec, pipe, kill and the
+// like fail with ENOSYS (38), and a message says to use the terminal.
+function computrAlone() {
+  const wait = new Int32Array(new SharedArrayBuffer(4));
+  let told = false;
+  const nosys = (name) => () => {
+    if (!told) { told = true; postMessage({ t: "err", line: `${name}(): processes run in the terminal (Terminal tab): ./program there.` }); }
+    return -38;
+  };
+  const calls = {
+    getpid: () => 2, getppid: () => 1, getpgid: () => 2, setpgid: () => 0, tcgetpgrp: () => 2, tcsetpgrp: () => 0,
+    isatty: (fd) => (fd <= 2 ? 1 : 0),
+    sleep_ms: (ms) => { if (ms > 0) Atomics.wait(wait, 0, 0, ms); return 0; },
+    alarm: () => 0,
+    signal: () => 0,
+    chdir: () => -38, getcwd: () => -38,
+  };
+  // import names start with c_ (scripts/xcc-posix.py)
+  return new Proxy(calls, { get: (t, k) => t[String(k).replace(/^c_/, "")] || nosys(String(k).replace(/^c_/, "")) });
+}

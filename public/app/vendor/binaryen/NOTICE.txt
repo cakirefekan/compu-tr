@@ -1,0 +1,8 @@
+Binaryen (https://github.com/WebAssembly/binaryen), its browser build from the npm package
+binaryen 132.0.0 (https://github.com/AssemblyScript/binaryen.js): index.js, unchanged, as
+binaryen.js. Apache License 2.0 (LICENSE). sha256 of the package tarball
+6543555fb29bb92548f325c7dc18e9ab7dbb1215edda25993d1e3f71d85b8618.
+Used by the terminal's kernel (public/app/kernel/) for fork(): a C program that calls fork is run
+through Binaryen's asyncify pass, so it can save its call stack and continue from it in another
+process. It loads only when such a program runs.
+To update: npm pack binaryen, and copy index.js.

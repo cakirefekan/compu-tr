@@ -1,6 +1,8 @@
 // Compiles C with xcc's wcc (vendor/xcc/cc.wasm, itself WebAssembly) in an in-memory file system.
-// Messages in:  {type:"init"} | {type:"compile", id, files:{name:text}, inputs:[name]}
+// Messages in:  {type:"init"} | {type:"compile", id, files:{name:text}, inputs:[name], extraArgs?}
 // Messages out: {type:"ready"} | {type:"fatal", message} | {type:"result", id, ok, stderr, wasm}
+// -Wl,--export-table (extraArgs replaces it): the terminal's kernel calls a program's signal handlers through its function
+// table (public/app/kernel/proc-worker.js); it changes nothing else.
 import { MemFS, loadBundle, makeWasi } from "./c-wasi.js";
 
 let ready = null, ccModule = null, baseFs = null;
@@ -24,7 +26,7 @@ async function compile(m) {
   let stderr = "";
   const dec = new TextDecoder();
   const wasi = makeWasi({
-    fs, args: ["/usr/bin/cc", "--stack-size=1048576", ...(m.objectOnly ? ["-c", "-o", "/work/a.o"] : ["-o", "/work/a.wasm"]), ...m.inputs.map(n => "/work/" + n)],
+    fs, args: ["/usr/bin/cc", "--stack-size=1048576", ...(m.extraArgs || ["-Wl,--export-table"]), ...(m.objectOnly ? ["-c", "-o", "/work/a.o"] : ["-o", "/work/a.wasm"]), ...m.inputs.map(n => "/work/" + n)],
     onStdout: (b) => { stderr += dec.decode(b); }, onStderr: (b) => { stderr += dec.decode(b); },
   });
   const inst = await WebAssembly.instantiate(ccModule, wasi.imports);

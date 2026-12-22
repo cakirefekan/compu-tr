@@ -230,5 +230,6 @@ Yapılamayanlar (TeaVM'in önceden derleme mimarisi): çalışma anında sınıf
 - Terminal komutları (`public/app/vendor/coreutils/`): uutils coreutils 0.13.0, MIT; içindeki Rust
   paketleri MIT, Apache-2.0, Unicode-3.0 ve benzeri izin veren lisanslarla (liste `NOTICE.txt`'te).
   `scripts/build-coreutils.sh` ile yeniden derlenir.
+- Terminal ekranı (`public/app/vendor/xterm/`): xterm.js 6.0.0 ve eklentileri (fit, unicode11), MIT; sürümler ve paket özetleri `NOTICE.txt`'te.
 
 Ayrıntılar `public/runtime/vendor/*/NOTICE.txt` dosyalarında.

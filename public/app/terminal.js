@@ -7,13 +7,27 @@
 // become project files; other files (compiled programs, .class files, binary output) stay in the
 // terminal until the page is closed.
 //
+// The screen is xterm.js (vendor/xterm); the line being typed is edited here (history, Tab
+// completion, pasted lines, Ctrl+C / Ctrl+D), for the shell and for a running program's input.
+//
 // host: {files(), dirs(), apply({set, del, dirs}), release(), t(key, vars) (the page's texts),
-//        et() (the engine's texts), explain(exception) (a hint), locale(), uiLang(), openFile(path)}
+//        et() (the engine's texts), explain(exception) (a hint), locale(), uiLang(), openFile(path),
+//        pref(key)}
 import * as P from "./project.js";
 import { parse, expand, segmentRegExp, splitSegments, SyntaxError as ShellSyntax } from "./shell.js";
 import { norm, parentOf } from "./wasi.js";
 import { outline } from "./outline.js";
 import { stdinWriter, SIZE } from "/runtime/stdin-channel.js";
+import { Terminal } from "./vendor/xterm/xterm.mjs";
+import { FitAddon } from "./vendor/xterm/addon-fit.mjs";
+import { Unicode11Addon } from "./vendor/xterm/addon-unicode11.mjs";
+
+// xterm's style sheet, before the first terminal is made (createTerminal waits for this)
+export const ready = new Promise((resolve) => {
+  const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href: "/app/vendor/xterm/xterm.css" });
+  link.onload = link.onerror = () => resolve();
+  document.head.append(link);
+});
 
 const COREUTILS = ["base64", "basename", "cat", "comm", "cp", "cut", "date", "dirname", "echo", "expand", "expr", "factor", "false",
   "fmt", "fold", "head", "join", "ls", "mkdir", "mv", "nl", "numfmt", "od", "paste", "printenv", "printf", "realpath", "rm", "rmdir",
@@ -24,7 +38,6 @@ const COMPILERS = ["javac", "java", "gcc", "cc", "clang"];
 const TEXT_ARGS = new Set(["echo", "printf", "expr", "seq", "factor", "yes", "true", "false", "sleep", "numfmt", "basename", "dirname", "printenv", "date"]);
 const ALL_COMMANDS = [...new Set([...BUILTINS, ...COMPILERS, ...COREUTILS])].sort();
 const PIPE_CAP = 32 << 20;           // bytes a pipe or a redirection takes from one command
-const KEEP_CHARS = 400000;           // terminal scrollback
 const enc = new TextEncoder();
 const CLASS_MAGIC = [0xca, 0xfe, 0xba, 0xbe];
 const isWasm = (d) => d && d.length > 8 && d[0] === 0 && d[1] === 0x61 && d[2] === 0x73 && d[3] === 0x6d;
@@ -35,10 +48,28 @@ const textOf = (data, nul = false) => {
   if (!nul && data.includes(0)) return null;
   try { return strictDec.decode(data); } catch { return null; }
 };
-const MAX_TEXT = 1 << 20;            // a bigger file stays in the terminal (the browser's storage is small)
+const MAX_TEXT = 1 << 20;
+// columns a text takes on the screen (as Unicode 11 counts them, near enough: wide East Asian
+// characters and emoji 2, combining marks 0)
+function width(s) {
+  let w = 0;
+  for (const ch of s) {
+    const c = ch.codePointAt(0);
+    if (c < 32 || (c >= 0x7f && c < 0xa0)) continue;
+    if ((c >= 0x300 && c <= 0x36f) || (c >= 0x1ab0 && c <= 0x1aff) || (c >= 0x20d0 && c <= 0x20ff) || (c >= 0xfe00 && c <= 0xfe0f) || (c >= 0xfe20 && c <= 0xfe2f) || c === 0x200b || c === 0x200c || c === 0x200d) continue;
+    w += (c >= 0x1100 && c <= 0x115f) || (c >= 0x2e80 && c <= 0xa4cf && c !== 0x303f) || (c >= 0xac00 && c <= 0xd7a3) || (c >= 0xf900 && c <= 0xfaff) ||
+      (c >= 0xfe30 && c <= 0xfe4f) || (c >= 0xff00 && c <= 0xff60) || (c >= 0xffe0 && c <= 0xffe6) || (c >= 0x1f300 && c <= 0x1f64f) ||
+      (c >= 0x1f900 && c <= 0x1f9ff) || (c >= 0x1f680 && c <= 0x1f6ff) || (c >= 0x20000 && c <= 0x3fffd) ? 2 : 1;
+  }
+  return w;
+}            // a bigger file stays in the terminal (the browser's storage is small)
 
 export function createTerminal(root, host) {
   const t = host.t;
+  if (!P.interactive()) {
+    root.replaceChildren(el("div", { class: "cls-note term-off", text: t("term_unavailable") }));
+    return { focus() { }, reset() { }, refresh() { }, setScreenReader() { } };
+  }
   // ---------- state ----------
   let cwd = "/", status = 0, oldCwd = "/";
   const vars = new Map();
@@ -60,89 +91,92 @@ export function createTerminal(root, host) {
   let coreutils = null;         // Promise<WebAssembly.Module>
   let worker = null;
 
-  // ---------- screen ----------
-  const scroller = el("div", { class: "term-scroll" });
-  const screen = el("pre", { class: "out term-out", "aria-live": "polite" });
-  const promptEl = el("span", { class: "term-prompt" });
-  const input = el("input", { class: "term-input", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", "aria-label": t("term_input") });
-  const line = el("div", { class: "term-line" }, promptEl, input);
-  scroller.append(screen, line);
-  const fitInput = () => { input.style.width = `${Math.max(2, input.value.length + 2)}ch`; };
-  input.addEventListener("input", fitInput);
-  root.replaceChildren(scroller);
-  let stick = true, chars = 0;
-  scroller.addEventListener("scroll", () => { stick = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 40; });
-  scroller.addEventListener("mouseup", () => { if (!String(getSelection())) input.focus({ preventScroll: true }); });
-  const scroll = () => { if (stick) scroller.scrollTop = scroller.scrollHeight; };
-  // text with ANSI colours (SGR); other escape sequences are dropped
-  const ansi = { fg: null, bold: false };
-  const decoders = { 1: new TextDecoder(), 2: new TextDecoder() };
+  // ---------- screen: xterm.js ----------
+  const box = el("div", { class: "term-x" });
+  root.replaceChildren(box);
+  const xt = new Terminal({
+    allowProposedApi: true,            // the Unicode 11 widths
+    convertEol: true,                  // "\n" from programs starts a new line
+    scrollback: 5000,
+    cursorBlink: true,
+    fontFamily: look().font, fontSize: look().size, lineHeight: 1.15,
+    theme: look().theme,
+    screenReaderMode: host.pref("term-screen-reader") === "1",
+    rightClickSelectsWord: true,
+  });
+  const fit = new FitAddon();
+  xt.loadAddon(fit);
+  xt.loadAddon(new Unicode11Addon());
+  xt.unicode.activeVersion = "11";
+  xt.open(box);
+  let last = "\n";                     // the last character written (for the line a message starts on)
+  const SGR = { err: "31", note: "2", prompt: "1;32" };
   function write(text, cls = "") {
     if (!text) return;
-    text = text.replace(/\r\n/g, "\n").replace(/\r/g, "");
-    const re = /\x1b(?:\[([0-9;?]*)([A-Za-z])|\][^\x07\x1b]*(?:\x07|\x1b\\)|[()][A-Z0-9]|.)/g;
-    let last = 0, m;
-    while ((m = re.exec(text))) {
-      put(text.slice(last, m.index), cls);
-      last = re.lastIndex;
-      if (m[2] === "m") sgr(m[1]);
-      else if (m[2] === "J" && m[1] === "2") clear();
-    }
-    put(text.slice(last), cls);
-    trim(); scroll();
+    last = text[text.length - 1];
+    xt.write(SGR[cls] ? `\x1b[${SGR[cls]}m${text}\x1b[0m` : text);
   }
-  function sgr(params) {
-    for (const p of (params || "0").split(";").map(Number)) {
-      if (p === 0) { ansi.fg = null; ansi.bold = false; }
-      else if (p === 1) ansi.bold = true;
-      else if (p === 22) ansi.bold = false;
-      else if ((p >= 30 && p <= 37) || (p >= 90 && p <= 97)) ansi.fg = p >= 90 ? p - 60 : p;
-      else if (p === 39) ansi.fg = null;
-    }
-  }
-  function put(s, cls) {
-    if (!s) return;
-    const c = [cls, ansi.fg ? `a${ansi.fg}` : "", ansi.bold ? "ab" : ""].filter(Boolean).join(" ");
-    const last = screen.lastChild;
-    if (last && last.nodeType === 1 && last.tagName === "SPAN" && last.className === c) last.append(s);
-    else screen.append(el("span", { class: c, text: s }));
-    chars += s.length;
-  }
-  // the oldest lines go when the screen holds too much
-  function trim() {
-    if (chars <= KEEP_CHARS) return;
-    let excess = chars - KEEP_CHARS * 0.8;
-    while (excess > 0 && screen.firstChild) {
-      const first = screen.firstChild, text = first.textContent;
-      if (text.length <= excess) { excess -= text.length; chars -= text.length; first.remove(); continue; }
-      const cut = text.indexOf("\n", excess);
-      const n = cut < 0 ? text.length : cut + 1;
-      first.textContent = text.slice(n); chars -= n; excess = 0;
-    }
-  }
-  function clear() { screen.replaceChildren(); chars = 0; }
-  const atLineStart = () => { const s = screen.textContent; return !s || s.endsWith("\n"); };
   const println = (s = "", cls = "") => write(s + "\n", cls);
-  const ttyOut = { tty: true, write: (b) => write(decoders[1].decode(b, { stream: true })) };
-  const ttyErr = { tty: true, write: (b) => write(decoders[2].decode(b, { stream: true }), "err") };
-  const shown = (p) => p;
-  const prompt = () => `computr:${shown(cwd)}$ `;
+  const atLineStart = () => last === "\n";
+  function clear() { hideInput(); xt.write("\x1b[2J\x1b[3J\x1b[H"); last = "\n"; }
+  // program output: bytes as they come (xterm decodes UTF-8 across chunks); done() once drawn
+  const ttyOut = { tty: true, write: (b, done) => outBytes(b, "", done) };
+  const ttyErr = { tty: true, write: (b, done) => outBytes(b, "31", done) };
+  function outBytes(b, sgr, done) {
+    if (!b.length) { done?.(); return; }
+    const editing = ed.anchor && running?.input;
+    if (editing) hideInput();
+    last = String.fromCharCode(b[b.length - 1]);
+    if (sgr) xt.write(`\x1b[${sgr}m`);
+    xt.write(b, sgr ? undefined : done);
+    if (sgr) xt.write("\x1b[39m", done);
+    if (editing) startEdit();
+  }
+  const prompt = () => `computr:${cwd}$ `;
   function showPrompt() {
-    promptEl.textContent = running ? "" : prompt();
-    line.classList.toggle("busy", !!running);
-    scroll();
+    unanchor();
+    // a program's output that did not end its line
+    xt.write("", () => {
+      if (xt.buffer.active.cursorX !== 0) xt.write("\r\n");
+      xt.write(`\x1b[1;32m${prompt()}\x1b[0m`);
+      last = " ";
+      startEdit();
+    });
   }
-  const columns = () => {
-    const w = scroller.clientWidth - 24, cw = measure();
-    return Math.max(20, Math.floor(w / cw) || 80);
-  };
-  let charW = 0;
-  function measure() {
-    if (charW) return charW;
-    const s = el("span", { text: "MMMMMMMMMM" }); screen.append(s);
-    charW = s.getBoundingClientRect().width / 10 || 7.8; s.remove();
-    return charW;
+  const columns = () => xt.cols;
+  function setWaiting(on) { box.classList.toggle("waiting", on); }
+  // the IDE's theme and code font
+  function look() {
+    const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+    const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    const ansi = dark
+      ? ["#5f5f62", v("--fail"), v("--pass"), v("--warn"), v("--accent"), "#d49cff", "#6fd3cf", "#d8d8d4", "#8a8a8e", "#ffb3ab", "#8ee0ad", "#ffd08a", "#b5ccff", "#e6c2ff", "#9be8e4", "#ffffff"]
+      : ["#131313", v("--fail"), v("--pass"), v("--warn"), v("--accent"), "#8e2a9c", "#0f7c78", "#6b6b68", "#5f5f5c", "#d8392f", "#23944c", "#a86a00", "#3a5fe0", "#a83bb8", "#159892", "#3b3b3a"];
+    const names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"];
+    const theme = { background: v("--code-bg"), foreground: v("--fg"), cursor: v("--accent"), cursorAccent: v("--code-bg"),
+      selectionBackground: v("--accent-line"), selectionInactiveBackground: v("--hover") };
+    names.forEach((n, i) => { theme[n] = ansi[i]; theme["bright" + n[0].toUpperCase() + n.slice(1)] = ansi[i + 8]; });
+    return { font: v("--code-font") || "monospace", size: parseFloat(v("--code-size")) || 13, theme };
   }
+  function applyLook() {
+    const l = look();
+    xt.options.theme = l.theme;
+    if (xt.options.fontFamily !== l.font || xt.options.fontSize !== l.size) { xt.options.fontFamily = l.font; xt.options.fontSize = l.size; refit(); }
+  }
+  new MutationObserver(applyLook).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-font", "style"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyLook);
+  // the terminal follows the panel's size; the line being typed is drawn again after the reflow
+  function refit() {
+    if (!box.offsetWidth || !box.offsetHeight) return;
+    const editing = !!ed.anchor;
+    if (editing) { hideInput(); unanchor(); }
+    xt.write("", () => {
+      try { fit.fit(); } catch { /* not shown yet */ }
+      if (editing) startEdit();
+    });
+  }
+  new ResizeObserver(() => refit()).observe(box);
+  document.fonts?.ready.then(() => { xt.options.fontFamily = look().font; refit(); });
 
   // ---------- the project's files ----------
   const proj = (abs) => abs.slice(1);
@@ -270,7 +304,7 @@ export function createTerminal(root, host) {
     let n = 0;
     return {
       tty: false, cap,
-      write(b) { if (n >= cap) return; const c = b.slice(0, cap - n); parts.push(c); n += c.length; },
+      write(b, done) { if (n < cap) { const c = b.slice(0, cap - n); parts.push(c); n += c.length; } done?.(); },
       bytes() { const all = new Uint8Array(n); let o = 0; for (const p of parts) { all.set(p, o); o += p.length; } return all; },
     };
   }
@@ -388,18 +422,23 @@ export function createTerminal(root, host) {
         if (queued.length) { const s = queued.join(""); queued = []; waiting = false; setWaiting(false); writer.send(enc.encode(s)); }
         else if (ended) { waiting = false; setWaiting(false); writer.end(); }
       };
-      const finish = (code) => { if (done) return; done = true; running = null; setWaiting(false); resolve(code); };
+      const finish = (code) => {
+        if (done) return;
+        done = true; running = null; setWaiting(false);
+        // typed ahead and not read by the program: the shell gets it, as with a real terminal
+        if (code !== 130) inbox = queued.join("") + ed.buf + inbox;
+        dropInput(); resolve(code);
+      };
       running = {
         cancel: () => { w.terminate(); if (worker === w) worker = null; finish(130); },
         input: tty ? { send: (s) => { queued.push(s); deliver(); }, end: () => { ended = true; deliver(); } } : null,
       };
-      showPrompt();
-      if (queue.length) setTimeout(drain);
+      if (tty) startEdit();
       w.onmessage = (ev) => {
         const m = ev.data;
         if (m.t === "out") {
-          (m.fd === 2 ? io.err : io.out).write(m.bytes);
-          Atomics.sub(lag, 0, m.bytes.length); Atomics.notify(lag, 0);
+          const n = m.bytes.length;
+          (m.fd === 2 ? io.err : io.out).write(m.bytes, () => { Atomics.sub(lag, 0, n); Atomics.notify(lag, 0); });
         }
         else if (m.t === "stdin") { waiting = true; setWaiting(true); deliver(); }
         else if (m.t === "exit") {
@@ -409,14 +448,13 @@ export function createTerminal(root, host) {
         }
       };
       w.onerror = (e) => { sayErr(io, String(e.message || e) + "\n"); w.terminate(); if (worker === w) worker = null; finish(126); };
-      const env = { ...Object.fromEntries(io.env), PWD: cwd, OLDPWD: oldCwd, COLUMNS: String(columns()), TZ: tz() };
+      const env = { ...Object.fromEntries(io.env), PWD: cwd, OLDPWD: oldCwd, COLUMNS: String(columns()), LINES: String(xt.rows), TZ: tz() };
       w.postMessage({ module, args: argv, env: Object.fromEntries(Object.entries(env).map(([k, v]) => [k, String(v)])), cwd, fs,
         stdin: tty ? "tty" : io.stdin instanceof Uint8Array ? io.stdin : null, stdinBuffer: buffer, ttyOut: io.out.tty, ttyErr: io.err.tty,
         cap: io.out.tty ? Infinity : io.out.cap || PIPE_CAP, credit });
     });
   }
   const TRAPS = { oob: 1, div0: 1, stack: 1, unreachable: 1, other: 1 };
-  function setWaiting(on) { line.classList.toggle("waiting", on); }
   async function script(text, positional, io) {
     let code = 0;
     const lines = text.replace(/^#!.*\n/, "").split("\n");
@@ -656,11 +694,10 @@ export function createTerminal(root, host) {
     const g = {
       done: false,
       wait: (p) => Promise.race([p, stopped]),
-      end: () => { if (running === mark) running = null; showPrompt(); },
+      end: () => { if (running === mark) running = null; },
     };
-    const mark = { cancel: () => { g.done = true; running = null; stop(CANCEL); showPrompt(); } };
+    const mark = { cancel: () => { g.done = true; running = null; stop(CANCEL); } };
     running = mark;
-    showPrompt();
     return g;
   }
   async function java(args, io) {
@@ -720,17 +757,21 @@ export function createTerminal(root, host) {
         onText: (text, kind) => (kind === "err" ? io.err : io.out).write(enc.encode(text)),
         onWaiting: (on) => setWaiting(on),
       });
-      const finish = (code) => { if (done) return; done = true; running = null; setWaiting(false); resolve(code); };
+      const finish = (code) => {
+        if (done) return;
+        done = true; running = null; setWaiting(false);
+        if (code !== 130) inbox = ed.buf + inbox;
+        dropInput(); resolve(code);
+      };
       running = {
         cancel: () => { h.stop(); finish(130); },
         input: io.stdin === "tty" ? { send: (s) => h.input(s), end: () => h.end() } : null,
       };
-      if (queue.length) setTimeout(drain);
+      if (io.stdin === "tty") startEdit();
       if (io.stdin !== "tty") {
         if (io.stdin instanceof Uint8Array && io.stdin.length) h.input(new TextDecoder().decode(io.stdin));
         h.end();
       }
-      showPrompt();
       h.promise.then((r) => {
         if (r.status === "crash") {
           const e = String(r.error || "");
@@ -780,100 +821,177 @@ export function createTerminal(root, host) {
     return 0;
   }
 
-  // ---------- keyboard ----------
-  input.addEventListener("keydown", (e) => {
-    const k = e.key;
-    if (e.ctrlKey && !e.metaKey && !e.altKey && (k === "c" || k === "C")) {
-      if (input.selectionStart !== input.selectionEnd && !running) return;   // copy
-      e.preventDefault();
-      if (running) { write("^C\n"); interrupted = true; running.cancel(); }
-      else { write(prompt() + input.value + "^C\n"); input.value = ""; fitInput(); status = 130; showPrompt(); }
-      return;
-    }
-    if (e.ctrlKey && (k === "d" || k === "D")) {
-      e.preventDefault();
-      if (running?.input) { if (input.value) { const v = input.value; input.value = ""; fitInput(); write(v, "in"); running.input.send(v); } running.input.end(); }
-      return;
-    }
-    if (e.ctrlKey && (k === "l" || k === "L")) { e.preventDefault(); clear(); return; }
-    if (e.ctrlKey && (k === "u" || k === "U")) { e.preventDefault(); input.value = ""; fitInput(); return; }
-    if (k === "Enter") { e.preventDefault(); submit(); return; }
-    if (running) return;
-    if (k === "Tab") { e.preventDefault(); complete(); return; }
-    if (k === "ArrowUp" || k === "ArrowDown") {
-      e.preventDefault();
-      if (hpos === history.length) draft = input.value;
-      hpos = Math.max(0, Math.min(history.length, hpos + (k === "ArrowUp" ? -1 : 1)));
-      input.value = hpos === history.length ? draft : history[hpos];
-      fitInput();
-      requestAnimationFrame(() => input.setSelectionRange(input.value.length, input.value.length));
-    }
+  // ---------- the line being typed (the shell's, or a running program's input) ----------
+  // xterm only draws; the line is edited here: ed.buf with the cursor at ed.pos, drawn from ed.anchor
+  // (the screen cell where it starts: after the prompt, or after a program's own prompt).
+  const ed = { buf: "", pos: 0, anchor: null, cur: null };
+  let editGen = 0;
+  // the line is not on the screen any more; a startEdit() still waiting for the screen is dropped
+  function unanchor() { ed.anchor = null; editGen++; }
+  let inbox = "";                      // typed or pasted input not taken yet (typeahead)
+  let busy = false;
+  const moveTo = (from, to) => {
+    const dr = to.row - from.row;
+    return (dr < 0 ? `\x1b[${-dr}A` : dr > 0 ? `\x1b[${dr}B` : "") + "\r" + (to.col ? `\x1b[${to.col}C` : "");
+  };
+  const at = (off) => ({ row: ed.anchor.row + Math.floor(off / xt.cols), col: off % xt.cols });
+  function render() {
+    if (!ed.anchor) return;
+    const A = ed.anchor, end = A.col + width(ed.buf);
+    let seq = moveTo(ed.cur, A) + "\x1b[J" + ed.buf;
+    // a line that ends right at the edge: xterm keeps the cursor there until the next character
+    if (ed.buf && end % xt.cols === 0) seq += " \b";
+    const target = at(A.col + width(ed.buf.slice(0, ed.pos)));
+    seq += moveTo(at(end), target);
+    ed.cur = target;
+    xt.write(seq);
+  }
+  // a program ended: what was typed for it and not sent goes
+  function dropInput() { hideInput(); ed.buf = ""; ed.pos = 0; unanchor(); }
+  // takes the typed line off the screen (the cursor goes back to where it started)
+  function hideInput() {
+    if (!ed.anchor) return;
+    xt.write(moveTo(ed.cur, ed.anchor) + "\x1b[J");
+    ed.cur = ed.anchor;
+  }
+  // the line starts where the cursor is once everything written so far is drawn
+  function startEdit() {
+    unanchor();
+    const gen = editGen;
+    xt.write("", () => {
+      if (gen !== editGen) return;     // drawn again since (a prompt, another program)
+      const b = xt.buffer.active;
+      ed.anchor = { row: b.baseY + b.cursorY, col: b.cursorX };
+      ed.cur = ed.anchor;
+      render();
+      pump();
+    });
+  }
+  const accepting = () => !!ed.anchor && (!busy || !!running?.input);
+  function onInput(data) {
+    if (data === "\x03") { interrupt(); return; }
+    inbox += data;
+    pump();
+  }
+  xt.onData(onInput);
+  // copy and paste keys: Ctrl+C copies when text is selected; Ctrl+V / Ctrl+Shift+V paste
+  xt.attachCustomKeyEventHandler((e) => {
+    if (e.type !== "keydown") return true;
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (mod && k === "c" && xt.hasSelection()) { navigator.clipboard?.writeText(xt.getSelection()); xt.clearSelection(); e.preventDefault(); return false; }
+    if (e.ctrlKey && e.shiftKey && k === "c") return false;
+    if (mod && k === "v") return false;          // the browser's paste event
+    if (e.ctrlKey && k === "`") return false;    // the IDE's Ctrl+`
+    if (e.metaKey && !e.ctrlKey && !e.altKey) return false;   // Cmd+S, Cmd+Enter, ...: the page's
+    // Ctrl+letter from a keyboard event with no key code (some virtual keyboards): xterm needs one
+    if (e.ctrlKey && !e.altKey && !e.metaKey && !e.keyCode && /^[a-z]$/.test(k)) { e.preventDefault(); onInput(String.fromCharCode(k.charCodeAt(0) - 96)); return false; }
+    return true;
   });
-  // pasted lines: each one as if typed and sent with Enter (to the shell, or to the running program)
-  const queue = [];
-  input.addEventListener("paste", (e) => {
-    const text = e.clipboardData?.getData("text/plain") || "";
-    if (!/[\r\n]/.test(text)) return;
-    e.preventDefault();
-    const lines = text.replace(/\r\n?/g, "\n").split("\n");
-    const caret = input.selectionStart ?? input.value.length;
-    lines[0] = input.value.slice(0, caret) + lines[0];
-    const rest = lines.pop() + input.value.slice(input.selectionEnd ?? caret);
-    queue.push(...lines);
-    input.value = rest; fitInput();
-    drain();
-  });
-  function drain() {
-    if (busy && !running?.input) return;     // the next line waits for the shell
-    while (queue.length) {
-      const l = queue.shift();
-      const keep = input.value;
-      input.value = l;
-      submit();
-      input.value = keep; fitInput();
-      if (busy && !running?.input) return;
+  function pump() {
+    while (inbox && accepting()) {
+      const m = /^(?:\x1b\[[0-9;]*[A-Za-z~]|\x1bO[A-Za-z]|\x1b.?|[^\x00-\x1f\x7f\x1b]+|[\s\S])/.exec(inbox);
+      inbox = inbox.slice(m[0].length);
+      key(m[0]);
     }
   }
-  const saveHistory = () => { try { localStorage.setItem("computr:term-history", JSON.stringify(history.slice(-200))); } catch { /* full */ } };
-  let busy = false;
-  async function submit() {
-    const text = input.value;
-    input.value = ""; fitInput();
-    if (running) {
+  const prevLen = (s, i) => (i >= 2 && /[\uDC00-\uDFFF]/.test(s[i - 1]) && /[\uD800-\uDBFF]/.test(s[i - 2]) ? 2 : i > 0 ? 1 : 0);
+  const nextLen = (s, i) => (i < s.length - 1 && /[\uD800-\uDBFF]/.test(s[i]) ? 2 : i < s.length ? 1 : 0);
+  function setLine(buf, pos = buf.length) { ed.buf = buf; ed.pos = pos; render(); }
+  function key(k) {
+    const { buf, pos } = ed;
+    const shell = !busy;
+    switch (k) {
+      case "\r": case "\n": enter(); return;
+      case "\x7f": case "\b": { const n = prevLen(buf, pos); if (n) setLine(buf.slice(0, pos - n) + buf.slice(pos), pos - n); return; }
+      case "\x1b[3~": { const n = nextLen(buf, pos); if (n) setLine(buf.slice(0, pos) + buf.slice(pos + n), pos); return; }
+      case "\x1b[D": case "\x02": setLine(buf, pos - prevLen(buf, pos)); return;
+      case "\x1b[C": case "\x06": setLine(buf, pos + nextLen(buf, pos)); return;
+      case "\x1b[H": case "\x1bOH": case "\x1b[1~": case "\x01": setLine(buf, 0); return;
+      case "\x1b[F": case "\x1bOF": case "\x1b[4~": case "\x05": setLine(buf, buf.length); return;
+      case "\x1b[1;5D": case "\x1b[1;3D": case "\x1bb": { const m = /\S+\s*$/.exec(buf.slice(0, pos)); setLine(buf, m ? m.index : 0); return; }
+      case "\x1b[1;5C": case "\x1b[1;3C": case "\x1bf": { const m = /^\s*\S+/.exec(buf.slice(pos)); setLine(buf, m ? pos + m[0].length : buf.length); return; }
+      case "\x15": setLine(buf.slice(pos), 0); return;                         // Ctrl+U
+      case "\x0b": setLine(buf.slice(0, pos), pos); return;                    // Ctrl+K
+      case "\x17": { const m = /\S+\s*$/.exec(buf.slice(0, pos)); const i = m ? m.index : 0; setLine(buf.slice(0, i) + buf.slice(pos), i); return; }
+      case "\x0c": clear(); if (shell) showPrompt(); else startEdit(); return;   // Ctrl+L
+      case "\x04": ctrlD(); return;
+      case "\t": if (shell) complete(); return;
+      case "\x1b[A": case "\x1b[B": if (shell) recall(k === "\x1b[A" ? -1 : 1); return;
+    }
+    if (/^[^\x00-\x1f\x7f\x1b]/.test(k)) setLine(buf.slice(0, pos) + k + buf.slice(pos), pos + k.length);
+  }
+  function recall(d) {
+    if (hpos === history.length) draft = ed.buf;
+    hpos = Math.max(0, Math.min(history.length, hpos + d));
+    setLine(hpos === history.length ? draft : history[hpos]);
+  }
+  // the typed line ends: the cursor goes after it, to a new line
+  function takeLine() {
+    const text = ed.buf;
+    ed.pos = ed.buf.length; render();
+    xt.write("\r\n"); last = "\n";
+    ed.buf = ""; ed.pos = 0; unanchor();
+    return text;
+  }
+  function enter() {
+    if (busy) {
       // a line for the running program
-      write(text + "\n", "in");
-      if (running.input) running.input.send(text + "\n");
+      const text = takeLine();
+      running?.input?.send(text + "\n");
+      startEdit();
       return;
     }
-    if (busy) return;
-    write(prompt(), "prompt"); write(text + "\n", "cmd");
+    submit(takeLine());
+  }
+  function ctrlD() {
+    if (!busy || !running?.input) return;
+    const text = ed.buf;
+    ed.pos = ed.buf.length; render();
+    ed.buf = ""; ed.pos = 0;
+    if (text) running.input.send(text);
+    running.input.end();
+    startEdit();
+  }
+  function interrupt() {
+    inbox = "";
+    if (busy) {
+      hideInput(); ed.buf = ""; ed.pos = 0; unanchor();
+      xt.write("^C\r\n"); last = "\n";
+      interrupted = true;
+      running?.cancel();
+      return;
+    }
+    ed.pos = ed.buf.length; render();
+    xt.write("^C\r\n"); last = "\n";
+    ed.buf = ""; ed.pos = 0;
+    status = 130; hpos = history.length;
+    showPrompt();
+  }
+  const saveHistory = () => { try { localStorage.setItem("computr:term-history", JSON.stringify(history.slice(-200))); } catch { /* full */ } };
+  async function submit(text) {
     if (!text.trim()) { showPrompt(); return; }
     if (history[history.length - 1] !== text) { history.push(text); saveHistory(); }
     hpos = history.length; draft = "";
     busy = true; interrupted = false;
     try {
       syncIn();
-      decoders[1] = new TextDecoder(); decoders[2] = new TextDecoder();
       await runLine(text);
     } catch (e) {
       println(String(e && e.message || e), "err");
       status = 1;
     } finally {
-      // a program's output that did not end its line
-      if (!atLineStart()) write("\n");
-      ansi.fg = null; ansi.bold = false;
       busy = false; running = null; interrupted = false;
       setWaiting(false);
+      hideInput(); ed.buf = ""; ed.pos = 0; unanchor();
+      xt.write("\x1b[0m");
       try { syncOut(); } catch (e) { println(String(e && e.message || e), "err"); }
       showPrompt();
     }
-    if (queue.length) setTimeout(drain);
   }
   function complete() {
-    const v = input.value, caret = input.selectionStart ?? v.length;
+    const v = ed.buf, caret = ed.pos;
     const before = v.slice(0, caret);
-    const m = /(\S*)$/.exec(before);
-    const word = m[1];
+    const word = /(\S*)$/.exec(before)[1];
     const first = !before.slice(0, before.length - word.length).trim();
     let cands;
     if (first && !word.includes("/")) cands = ALL_COMMANDS.filter(c => c.startsWith(word)).map(c => [c, false]);
@@ -885,23 +1003,27 @@ export function createTerminal(root, host) {
       if (!isDir(dir)) return;
       cands = list(dir).filter(([n]) => n.startsWith(base) && (base.startsWith(".") || !n.startsWith("."))).map(([n, d]) => [dirPart + n, d]);
     }
-    if (!cands.length) return;
+    if (!cands.length) { xt.write("\x07"); return; }
     const common = cands.reduce((a, [c]) => { let i = 0; while (i < a.length && a[i] === c[i]) i++; return a.slice(0, i); }, cands[0][0]);
     let add = common.slice(word.length);
     if (cands.length === 1) add += cands[0][1] ? "/" : " ";
-    if (add) {
-      input.value = before + add + v.slice(caret); fitInput();
-      const at = caret + add.length;
-      input.setSelectionRange(at, at);
-      return;
-    }
-    // several: show them
-    write(prompt() + v + "\n", "cmd");
+    if (add) { setLine(before + add + v.slice(caret), caret + add.length); return; }
+    // several: list them under the line, then the prompt and the same line again
+    const keep = { buf: ed.buf, pos: ed.pos };
+    takeLine();
     const names = cands.map(([c, d]) => c.slice(c.lastIndexOf("/", c.length - 2) + 1) + (d ? "/" : ""));
-    const w = Math.max(...names.map(n => n.length)) + 2, per = Math.max(1, Math.floor(columns() / w));
+    const w = Math.max(...names.map(n => width(n))) + 2, per = Math.max(1, Math.floor(columns() / w));
     let s = "";
-    names.forEach((n, i) => { s += n.padEnd(w); if ((i + 1) % per === 0) s += "\n"; });
+    names.forEach((n, i) => { s += n + " ".repeat(w - width(n)); if ((i + 1) % per === 0) s += "\n"; });
     write(s.trimEnd() + "\n");
+    ed.buf = keep.buf; ed.pos = keep.pos;
+    showPromptKeep();
+  }
+  // the prompt again with the line typed so far
+  function showPromptKeep() {
+    const keep = { buf: ed.buf, pos: ed.pos };
+    showPrompt();
+    ed.buf = keep.buf; ed.pos = keep.pos;
   }
   function restart() {
     cwd = "/"; oldCwd = "/"; status = 0; resetVars();
@@ -915,20 +1037,19 @@ export function createTerminal(root, host) {
     if (worker) { worker.terminate(); worker = null; }
     fs = { files: new Map(), dirs: new Map([["/", Date.now()]]) };
     known.clear(); knownData.clear(); classes.clear();
+    inbox = ""; ed.buf = ""; ed.pos = 0;
     restart();
   }
 
-  if (!P.interactive()) {
-    root.replaceChildren(el("div", { class: "cls-note term-off", text: t("term_unavailable") }));
-    return { focus() { }, reset() { }, refresh() { } };
-  }
   println(t("term_welcome"), "note");
   showPrompt();
+  refit();
   return {
-    focus: () => input.focus({ preventScroll: true }),
+    focus: () => xt.focus(),
     // another project: a new session
     reset,
-    refresh() { charW = 0; },
+    refresh: () => { applyLook(); refit(); },
+    setScreenReader: (on) => { xt.options.screenReaderMode = !!on; },
   };
 }
 

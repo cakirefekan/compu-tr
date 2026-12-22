@@ -439,30 +439,16 @@ a.sb-item { text-decoration: none; }
   .seg.ws button { padding: 0 .6rem; }
 }
 @media (pointer: coarse) {
-  .cm-content, .stdin input, .term-input, .dlg input[type=text] { font-size: 16px !important; }
+  .cm-content, .stdin input, .dlg input[type=text] { font-size: 16px !important; }
   .btn { height: 36px; }
   .btn.icon { width: 36px; }
 }
 
-/* ---------- terminal (terminal.js) ---------- */
+/* ---------- terminal (terminal.js, xterm.js) ---------- */
 .term { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.term-scroll { flex: 1; min-height: 0; overflow: auto; padding: .5rem .8rem; font: 13px/1.5 var(--mono); cursor: text; }
-.term-scroll .term-out { flex: none; overflow: visible; padding: 0; min-height: 0; display: inline; }
-/* the input line goes on right after the last output (a program's prompt), like in a terminal */
-.term-line { display: inline-flex; align-items: baseline; white-space: pre; max-width: 100%; vertical-align: baseline; }
-.term-prompt { color: var(--pass); font-weight: 600; flex: none; }
-.term-input { flex: none; width: 2ch; max-width: 100%; border: 0; outline: none; background: none; padding: 0; font: inherit; color: var(--fg); caret-color: var(--accent); }
-.term-line.waiting .term-input { box-shadow: inset 0 -1px 0 var(--accent); }
-.term-out .prompt { color: var(--pass); font-weight: 600; }
-.term-out .cmd { color: var(--fg); }
-.term-out .in { color: var(--accent); font-weight: 400; }
-.term-out .ab { font-weight: 700; }
-.term-out .a30 { color: var(--muted); }
-.term-out .a31 { color: var(--fail); }
-.term-out .a32 { color: var(--pass); }
-.term-out .a33 { color: #a8740e; }
-.term-out .a34 { color: var(--accent); }
-.term-out .a35 { color: #a347ba; }
-.term-out .a36 { color: #1f8f8a; }
-.term-out .a37 { color: var(--fg); }
+.term-x { flex: 1; min-height: 0; padding: .35rem 0 .2rem .7rem; overflow: hidden; }
+.term-x .xterm { height: 100%; }
+.term-x .xterm-viewport { background: transparent !important; }
+.term-x .xterm-viewport::-webkit-scrollbar { width: 10px; }
+.term-x .xterm-viewport::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; }
 .term-off { margin: 1rem; }

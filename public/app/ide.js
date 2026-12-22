@@ -366,6 +366,11 @@ function menus() {
     { label: t("v_console"), act: () => showPanelTab("console") },
     { label: t("v_problems"), act: () => showPanelTab("problems") },
     { label: t("v_terminal"), key: "Ctrl+`", act: () => showPanelTab("terminal") },
+    { label: t("term_sr"), checked: F.pref.get("term-screen-reader") === "1", act: () => {
+      const on = F.pref.get("term-screen-reader") !== "1";
+      F.pref.set("term-screen-reader", on ? "1" : "0");
+      term?.setScreenReader(on);
+    } },
     ...(java ? ["-", { label: t("v_mode_pkg"), radio: true, checked: view.mode === "pkg", act: () => setMode("pkg") }, { label: t("v_mode_dir"), radio: true, checked: view.mode === "dir", act: () => setMode("dir") }] : []),
     "-",
     { head: t("theme") },
@@ -1936,7 +1941,7 @@ $("panelCloseBtn").addEventListener("click", () => setPanel(false));
 // ---------- terminal (terminal.js, loaded when first shown) ----------
 let term = null, termLoad = null;
 function ensureTerm() {
-  termLoad ||= import("./terminal.js").then(M => (term = M.createTerminal($("term"), {
+  termLoad ||= import("./terminal.js").then(M => M.ready.then(() => (term = M.createTerminal($("term"), {
     files: () => project.files,
     dirs: () => project.dirs,
     apply: applyTerminal,
@@ -1947,7 +1952,8 @@ function ensureTerm() {
     locale: () => chosenLocale(),
     uiLang: () => ui,
     openFile: (p) => openFile(p),
-  })));
+    pref: (k) => F.pref.get(k),
+  }))));
   return termLoad;
 }
 // files that terminal commands made, changed or removed

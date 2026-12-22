@@ -98,12 +98,12 @@ async function fromHash() {
   try { return await F.decodeShare(m[1]); } catch { return null; }
 }
 addEventListener("message", (e) => {
-  if (e.source !== parent || !e.data || e.data.type !== "compu:project" || project) return;
+  if (e.source !== parent || !e.data || e.data.type !== "computr:project" || project) return;
   show(e.data.project || {});
 });
 fromHash().then((p) => {
   if (p) show(p);
-  else if (frameId) tell({ type: "compu:ready" });
+  else if (frameId) tell({ type: "computr:ready" });
   else $("loading").textContent = t("empty");
 });
 
@@ -143,7 +143,7 @@ function printEnd(text, bad) {
 const setStatus = (text) => { $("status").textContent = text || ""; };
 function openConsole(open) {
   $("console").hidden = !open;
-  tell({ type: "compu:console", open, live: P.interactive() });
+  tell({ type: "computr:console", open, live: P.interactive() });
 }
 $("closeBtn").onclick = () => { if (session) session.stop(); openConsole(false); };
 

@@ -32,16 +32,16 @@
 </div>
 
 <h2>Betikle kullanım</h2>
-<p>Betiği sayfaya bir kez ekleyin; <code>class="compu"</code> verilen her kod bloğu editöre dönüşür:</p>
+<p>Betiği sayfaya bir kez ekleyin; <code>class="computr"</code> verilen her kod bloğu editöre dönüşür:</p>
 <pre class="code">&lt;script src="https://compu.tr/embed.js" async&gt;&lt;/script&gt;
 
-&lt;pre class="compu" data-lang="java"&gt;&lt;code&gt;public class Main {
+&lt;pre class="computr" data-lang="java"&gt;&lt;code&gt;public class Main {
     public static void main(String[] args) {
         System.out.println("Merhaba!");
     }
 }&lt;/code&gt;&lt;/pre&gt;</pre>
-<p>Birden çok dosya için dosyaları bir <code>&lt;div class="compu"&gt;</code> içine koyun:</p>
-<pre class="code">&lt;div class="compu" data-lang="java"&gt;
+<p>Birden çok dosya için dosyaları bir <code>&lt;div class="computr"&gt;</code> içine koyun:</p>
+<pre class="code">&lt;div class="computr" data-lang="java"&gt;
   &lt;pre data-file="Main.java"&gt;public class Main { ... }&lt;/pre&gt;
   &lt;pre data-file="geometri/Nokta.java"&gt;package geometri; ...&lt;/pre&gt;
 &lt;/div&gt;</pre>
@@ -55,7 +55,7 @@
 <tr><td><code>data-release</code></td><td>Java sürümü: <code>8</code>, <code>11</code>, <code>17</code>, <code>21</code> ya da <code>25</code> (varsayılan 25).</td></tr>
 <tr><td><code>data-title</code></td><td>compu.tr'de açılınca projenin adı. Yoksa sayfanın başlığı.</td></tr>
 </table>
-<p>Sayfaya sonradan eklenen kod blokları için <code>compu.scan()</code> çağırın.</p>
+<p>Sayfaya sonradan eklenen kod blokları için <code>computr.scan()</code> çağırın.</p>
 
 <h2>Bilmeniz gerekenler</h2>
 <ul>
@@ -68,9 +68,9 @@
 <section id="en" lang="en">
 <h2>Embed compu.tr in your site</h2>
 <p>Turn the Java and C code in your course notes, blog posts or documentation into an editor your readers can edit and run without leaving the page. Programs compile and run in the reader's browser and can read console input. Every editor has an <b>Open in compu.tr</b> button that opens the code in the full IDE.</p>
-<p>Add the script once; every code block with <code>class="compu"</code> becomes an editor. The code stays in your page as a <code>&lt;pre&gt;</code>, readable without JavaScript and by search engines and screen readers. Where scripts are not allowed, use the iframe from the generator above. Options: <code>data-lang</code> (<code>java</code> | <code>c</code>), <code>data-file</code>, <code>data-height</code>, <code>data-theme</code> (<code>light</code> | <code>dark</code>), <code>data-ui</code> (<code>tr</code> | <code>en</code>; else the page's language), <code>data-release</code> (Java 8, 11, 17, 21, 25), <code>data-title</code>. Several files: put <code>&lt;pre data-file="..."&gt;</code> blocks in a <code>&lt;div class="compu"&gt;</code>.</p>
+<p>Add the script once; every code block with <code>class="computr"</code> becomes an editor. The code stays in your page as a <code>&lt;pre&gt;</code>, readable without JavaScript and by search engines and screen readers. Where scripts are not allowed, use the iframe from the generator above. Options: <code>data-lang</code> (<code>java</code> | <code>c</code>), <code>data-file</code>, <code>data-height</code>, <code>data-theme</code> (<code>light</code> | <code>dark</code>), <code>data-ui</code> (<code>tr</code> | <code>en</code>; else the page's language), <code>data-release</code> (Java 8, 11, 17, 21, 25), <code>data-title</code>. Several files: put <code>&lt;pre data-file="..."&gt;</code> blocks in a <code>&lt;div class="computr"&gt;</code>.</p>
 <pre class="code">&lt;script src="https://compu.tr/embed.js" async&gt;&lt;/script&gt;
-&lt;pre class="compu" data-lang="java" data-ui="en"&gt;&lt;code&gt;...&lt;/code&gt;&lt;/pre&gt;</pre>
+&lt;pre class="computr" data-lang="java" data-ui="en"&gt;&lt;code&gt;...&lt;/code&gt;&lt;/pre&gt;</pre>
 <p>Free, no account. Code and input are not sent to compu.tr. Console input is read live where the browser allows it; elsewhere the program runs again with the input typed so far, and looks the same. The compiler is downloaded on the first run (about 6 MB for Java, under 0.5 MB for C) and then comes from the browser's cache. Open source: <a href="https://github.com/cakirefekan/compu-tr">github.com/cakirefekan/compu-tr</a>.</p>
 </section>
 </main>

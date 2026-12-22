@@ -52,10 +52,10 @@ compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yer
 
 ```html
 <script src="https://compu.tr/embed.js" async></script>
-<pre class="compu" data-lang="java"><code>public class Main { ... }</code></pre>
+<pre class="computr" data-lang="java"><code>public class Main { ... }</code></pre>
 ```
 
-- `public/embed.js`: sayfadaki `pre.compu` / `div.compu` bloklarını bulur, her birinin önüne bir
+- `public/embed.js`: sayfadaki `pre.computr` / `div.computr` bloklarını bulur, her birinin önüne bir
   `/embed/` çerçevesi koyar ve dosyaları ona `postMessage` ile verir; kod sayfada kalır.
 - `public/embed/` + `public/app/embed.js`: çerçevenin içi (düzenleyici, Çalıştır, konsol,
   "compu.tr'de aç"). Betik kullanılamayan yerlerde doğrudan `<iframe src="https://compu.tr/embed/#p=...">`

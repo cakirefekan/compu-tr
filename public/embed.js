@@ -1,15 +1,15 @@
 /*! compu.tr embed: turns code on a page into compu.tr editors that run it.
  *  <script src="https://compu.tr/embed.js" async></script>
- *  <pre class="compu" data-lang="java"><code>public class Main { ... }</code></pre>
- *  Several files: <div class="compu" data-lang="java"><pre data-file="Main.java">...</pre><pre data-file="Point.java">...</pre></div>
+ *  <pre class="computr" data-lang="java"><code>public class Main { ... }</code></pre>
+ *  Several files: <div class="computr" data-lang="java"><pre data-file="Main.java">...</pre><pre data-file="Point.java">...</pre></div>
  *  Options (data-*): lang (java | c), file (a file's name), height (px), theme (light | dark),
  *  ui (tr | en; else the page's lang), release (Java 8 | 11 | 17 | 21 | 25), title (project name).
  *  The code stays in the page (readable without JavaScript, by search engines and screen readers);
- *  the editor is a frame of compu.tr placed before it. For code added later: window.compu.scan().
+ *  the editor is a frame of compu.tr placed before it. For code added later: window.computr.scan().
  *  Source and license (Apache-2.0): https://github.com/cakirefekan/compu-tr */
 (function () {
   "use strict";
-  if (window.compu && window.compu.scan) return;
+  if (window.computr && window.computr.scan) return;
   var script = document.currentScript;
   var ORIGIN = script && script.src ? new URL(script.src).origin : "https://compu.tr";
   var CONSOLE_PX = 220, LINE_PX = 19.5, BAR_PX = 35;
@@ -49,8 +49,8 @@
     return { name: el.getAttribute("data-title") || document.title || "", lang: lang, files: files, active: first, release: Number(el.getAttribute("data-release")) || null };
   }
   function mount(el) {
-    if (el.getAttribute("data-compu-done")) return;
-    el.setAttribute("data-compu-done", "1");
+    if (el.getAttribute("data-computr-done")) return;
+    el.setAttribute("data-computr-done", "1");
     var project = collect(el), id = "c" + (++count) + "-" + Math.random().toString(36).slice(2, 8);
     var lines = 0;
     for (var f in project.files) lines = Math.max(lines, project.files[f].split("\n").length);
@@ -65,7 +65,7 @@
     frame.title = (ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + Object.keys(project.files).join(", ");
     frame.loading = "lazy";
     frame.allow = "cross-origin-isolated; clipboard-write";
-    frame.className = "compu-frame";
+    frame.className = "computr-frame";
     var s = frame.style;
     s.display = "block"; s.width = "100%"; s.height = base + "px"; s.margin = "1em 0"; s.border = "1px solid rgba(127,127,127,.3)"; s.borderRadius = "6px"; s.colorScheme = "normal";
     frames[id] = { frame: frame, project: project, base: base };
@@ -73,10 +73,10 @@
     el.hidden = true;           // the code stays in the page, for readers without the editor
   }
   function scan(root) {
-    var list = (root || document).querySelectorAll("pre.compu, div.compu, [data-compu]");
+    var list = (root || document).querySelectorAll("pre.computr, div.computr, [data-computr]");
     for (var i = 0; i < list.length; i++) {
       var el = list[i];       // a <pre> in a several-file block belongs to that block
-      if (el.tagName === "PRE" && el.parentElement && el.parentElement.closest("div.compu, div[data-compu]")) continue;
+      if (el.tagName === "PRE" && el.parentElement && el.parentElement.closest("div.computr, div[data-computr]")) continue;
       mount(el);
     }
   }
@@ -84,10 +84,10 @@
     if (e.origin !== ORIGIN || !e.data || !frames[e.data.id]) return;
     var f = frames[e.data.id];
     if (e.source !== f.frame.contentWindow) return;
-    if (e.data.type === "compu:ready") f.frame.contentWindow.postMessage({ type: "compu:project", project: f.project }, ORIGIN);
-    else if (e.data.type === "compu:console") f.frame.style.height = (f.base + (e.data.open ? CONSOLE_PX : 0)) + "px";
+    if (e.data.type === "computr:ready") f.frame.contentWindow.postMessage({ type: "computr:project", project: f.project }, ORIGIN);
+    else if (e.data.type === "computr:console") f.frame.style.height = (f.base + (e.data.open ? CONSOLE_PX : 0)) + "px";
   });
-  window.compu = { scan: scan, mount: mount };
+  window.computr = { scan: scan, mount: mount };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { scan(); });
   else scan();
 })();

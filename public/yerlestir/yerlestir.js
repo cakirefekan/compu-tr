@@ -44,8 +44,8 @@ async function update() {
   const opts = `data-lang="${lang}"${ui !== "tr" ? ` data-ui="${ui}"` : ""}${theme ? ` data-theme="${theme}"` : ""}${release ? ` data-release="${release}"` : ""}${shared?.name ? ` data-title="${attr(shared.name)}"` : ""}`;
   const body = (p) => esc(files[p].replace(/\s+$/, ""));
   $("snipJs").textContent = `<script src="https://compu.tr/embed.js" async></script>\n\n` + (several
-    ? `<div class="compu" ${opts}>\n${paths.map(p => `<pre data-file="${attr(p)}">${body(p)}</pre>`).join("\n")}\n</div>`
-    : `<pre class="compu" ${opts}><code>${body(name)}</code></pre>`);
+    ? `<div class="computr" ${opts}>\n${paths.map(p => `<pre data-file="${attr(p)}">${body(p)}</pre>`).join("\n")}\n</div>`
+    : `<pre class="computr" ${opts}><code>${body(name)}</code></pre>`);
   const data = await encodeShare({ name: shared?.name || "", files, active: name, lang, release });
   const q = `lang=${lang}&ui=${ui}${theme ? `&theme=${theme}` : ""}${release ? `&release=${release}` : ""}`;
   const lines = Math.max(...paths.map(p => files[p].split("\n").length));
@@ -53,13 +53,13 @@ async function update() {
   $("snipFrame").textContent = `<iframe src="https://compu.tr/embed/?${q}#p=${data}" title="${attr((ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + paths.join(", "))}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
   // the preview: a new block each time, as on a page
   const block = document.createElement(several ? "div" : "pre");
-  block.className = "compu";
+  block.className = "computr";
   block.dataset.lang = lang; block.dataset.ui = ui; if (theme) block.dataset.theme = theme; if (release) block.dataset.release = release;
   if (shared?.name) block.dataset.title = shared.name;
   if (several) for (const p of paths) { const pre = document.createElement("pre"); pre.dataset.file = p; pre.textContent = files[p]; block.append(pre); }
   else block.textContent = files[name];
   $("genPreview").replaceChildren(block);
-  window.compu?.mount(block);
+  window.computr?.mount(block);
 }
 const later = () => { clearTimeout(timer); timer = setTimeout(update, 600); };
 $("genCode").value = SAMPLE.java;

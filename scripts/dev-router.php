@@ -24,6 +24,10 @@ $file = realpath($root . $path);
 if ($file && is_dir($file)) {
     $file = realpath($file . '/index.html');
 }
+// /x serves x.html, as Cloudflare does (which answers /x.html with a redirect to /x)
+if (!$file && !str_contains(basename($path), '.')) {
+    $file = realpath($root . $path . '.html');
+}
 if (!$file || !str_starts_with($file, $root) || !is_file($file)) {
     http_response_code(404);
     $file = $root . '/404.html';

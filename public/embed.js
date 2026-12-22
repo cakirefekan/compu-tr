@@ -86,7 +86,7 @@
     if (theme === "light" || theme === "dark") params += "&theme=" + theme;
     if (project.release) params += "&release=" + project.release;
     var frame = document.createElement("iframe");
-    frame.src = ORIGIN + (term ? "/embed/terminal.html?" : "/embed/?") + params;
+    frame.src = ORIGIN + (term ? "/embed/terminal?" : "/embed/?") + params;
     frame.title = term ? "Terminal" + (Object.keys(project.files).length ? ": " + Object.keys(project.files).join(", ") : "")
       : (ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + Object.keys(project.files).join(", ");
     frame.loading = "lazy";

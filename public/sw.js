@@ -29,9 +29,11 @@ function keyOf(url) {
   const p = url.pathname;
   return p.endsWith("/") ? p + "index.html" : p;
 }
-// the address a kept file is fetched from (the server answers /x/index.html with a redirect to /x/)
+// the address a kept file is fetched from: the server answers /x/index.html with a redirect to /x/,
+// and /x.html with a redirect to /x
 function urlOf(key) {
-  return key.endsWith("/index.html") ? key.slice(0, -"index.html".length) : key;
+  if (key.endsWith("/index.html")) return key.slice(0, -"index.html".length);
+  return key.endsWith(".html") ? key.slice(0, -".html".length) : key;
 }
 
 async function cachedManifest() {
@@ -87,13 +89,14 @@ async function fetchAndKeep(key, request) {
 
 async function answer(event, key, navigation) {
   const m = navigation ? await refreshManifest() : await currentManifest();
+  if (m && !m.files[key] && m.files[key + ".html"]) key += ".html";     // /embed/terminal
   const want = m && m.files[key];
   if (!want) return fetch(event.request);
   const cache = await caches.open(CACHE);
   const hit = await cache.match(key);
   if (hit && hit.headers.get(HASH) === want) return hit;
   try {
-    const { res, keep } = await fetchAndKeep(key, navigation ? null : event.request);
+    const { res, keep } = await fetchAndKeep(key, event.request);
     event.waitUntil(keep);
     return res;
   } catch (e) {

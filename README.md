@@ -48,6 +48,20 @@ Projeler klasör ağacıdır (`com/ornek/Main.java`), `package` satırları koru
 sınıf çalıştırılabilir (paketli adıyla). Java 25'in sınıfsız `void main()` dosyaları da çalışır.
 `module-info.java` projede durur ama derlemeye katılmaz: tarayıcıdaki derleyicinin modül sistemi yok.
 
+## computrai (terminalde küçük dil modelleri)
+
+Terminalin `computrai` komutu (`computrai "soru"`, `cat x.c | computrai "ne yapıyor?"`, `computrai`
+ile sohbet, `computrai list | pull | rm`) okurun tarayıcısında çalışan küçük dil modelleri kullanır.
+
+- `public/app/ai/ai.js`: motor (model kataloğu, indirme, sohbet); `public/app/ai/command.js`: komut.
+  Terminal (`terminal.js`) komutu ilk kullanıldığında yükler.
+- `public/app/vendor/wllama/`: wllama 4.1.0 (llama.cpp'nin WebAssembly hali; WebGPU varsa onu kullanır),
+  MIT; `NOTICE.txt` kaynağı ve sürümü yazar.
+- Modelleri compu.tr barındırmaz: okurun tarayıcısı Hugging Face'ten indirir ve tarayıcıda (OPFS) saklar;
+  her modelin kendi lisansı vardır.
+- IDE'de açık; gömülü terminallerde kapalıdır, blokta `data-ai="true"` ile açılır.
+- Deneme: `tests/ai.html` (1 MB'lık deneme modeliyle).
+
 ## Başka sitelere yerleştirme
 
 compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yerlestir/`):

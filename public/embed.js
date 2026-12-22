@@ -8,6 +8,8 @@
  *  a test's main), so that the reader works only on the files in view. data-hidden-pack="..." on
  *  the block: such files packed (compu.tr/yerlestir/ makes it), so that the page shows no code for them.
  *  In a terminal, data-access="wc grep" on a hidden file: those commands may read it, nothing else.
+ *  data-ai="true" on a terminal block: the computrai command (small language models in the browser)
+ *  works there; it is off by default (an exercise page is not a place for an answer machine).
  *  A terminal over the files instead (a shell, coreutils, sed / awk / grep / find, gcc):
  *  <div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c"><pre data-file="notlar.txt">...</pre></div>
  *  (data-cmd: a command written at the prompt, not run; a terminal with no files is fine too).
@@ -81,6 +83,7 @@
       p.run = el.getAttribute("data-run") || "";
       p.editor = el.getAttribute("data-editor") !== "false";
       p.access = access;
+      p.ai = el.getAttribute("data-ai") === "true";
       p.task = el.getAttribute("data-task") || "";
       p.steps = steps;
       if (expect !== null) p.expect = expect;

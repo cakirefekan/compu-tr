@@ -85,3 +85,4 @@ textarea.small { height: 5.5rem; }
 .b-note:empty { display: none; }
 .b-check input:disabled + span { opacity: .55; }
 .b-file .b-access input { width: 12rem; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.gen-term .b-ai { display: flex; align-items: center; gap: .45rem; }

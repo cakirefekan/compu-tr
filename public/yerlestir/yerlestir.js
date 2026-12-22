@@ -25,6 +25,7 @@ const S = {
     copy: "Kopyala", copied: "Kopyalandı", hidden: "gizli", shown: "sekmesi görünür",
     code_label: "Kod", file_label: "Dosyanın içeriği", expect_label: "Beklenen çıktı",
     g_preview: "Önizleme: okurlarınız bunu görecek",
+    g_ai: "computrai komutu açık (tarayıcıda çalışan küçük dil modelleri; alıştırmalarda kapalı tutun)",
     syntax: "Sözdizimi hatası: kod burada eksik ya da bir parantez veya noktalı virgül eksik.", src_syntax: "sözdizimi", src_compiler: "derleyici",
     b_hint: "Dosyaları burada yazın: önizleme ve aşağıdaki kodlar tam olarak bunu sayfanıza koyar.",
     b_name: "Dosya adı", b_hidden: "Gizli (derlenir ve çalışır, sekmesi görünmez)", b_delete: "Sil", b_add: "+ Dosya", b_add_title: "Yeni dosya ekle",
@@ -49,6 +50,7 @@ const S = {
     copy: "Copy", copied: "Copied", hidden: "hidden", shown: "tab shown",
     code_label: "Code", file_label: "The file's text", expect_label: "Expected output",
     g_preview: "Preview: what your readers will see",
+    g_ai: "The computrai command is on (small language models in the browser; keep it off for exercises)",
     syntax: "Syntax error: the code is not complete here, or a bracket or semicolon is missing.", src_syntax: "syntax", src_compiler: "compiler",
     b_hint: "Write the files here: the preview and the code below put exactly this into your page.",
     b_name: "File name", b_hidden: "Hidden (compiled and run, no tab)", b_delete: "Delete", b_add: "+ File", b_add_title: "Add a file",
@@ -310,14 +312,15 @@ async function updateTerminal() {
   const files = proj.files, all = paths(), hidden = hiddenList(), visible = all.filter(p => !hidden.includes(p));
   const pack = await packOf(hidden);
   const st = steps.filter(x => x.cmd.trim());
-  const opts = ` data-mode="terminal"${ui !== "tr" ? ` data-ui="${ui}"` : ""}${theme ? ` data-theme="${theme}"` : ""}${cmd ? ` data-cmd="${attr(cmd)}"` : ""}${task ? ` data-task="${attr(task)}"` : ""}${proj.name ? ` data-title="${attr(proj.name)}"` : ""}`;
+  const ai = $("genAi").checked;
+  const opts = ` data-mode="terminal"${ai ? ` data-ai="true"` : ""}${ui !== "tr" ? ` data-ui="${ui}"` : ""}${theme ? ` data-theme="${theme}"` : ""}${cmd ? ` data-cmd="${attr(cmd)}"` : ""}${task ? ` data-task="${attr(task)}"` : ""}${proj.name ? ` data-title="${attr(proj.name)}"` : ""}`;
   const parts = visible.map(p => `<pre data-file="${attr(p)}">${esc(files[p].replace(/\s+$/, ""))}</pre>`);
   for (const x of st) parts.push(`<pre data-step="${attr(x.label.trim())}">${esc(x.cmd.trim())}</pre>`);
   if (kind === "out" && expect) parts.push(`<pre data-expect>${esc(expect)}</pre>`);
   if (expectFile && expect) parts.push(`<pre data-expect-file="${attr(expectFile)}">${esc(expect)}</pre>`);
   $("snipJs").textContent = `<script src="https://compu.tr/embed.js" async></script>\n\n<div class="computr"${opts}${pack ? ` data-hidden-pack="${pack}"` : ""}>\n${parts.join("\n")}${parts.length ? "\n" : ""}</div>`;
   const data = await encodeShare({ name: proj.name, files, active: visible[0] || "", lang: "c", hidden, access: accessOf(hidden) });
-  const q = `ui=${ui}${theme ? `&theme=${theme}` : ""}${cmd ? `&cmd=${encodeURIComponent(cmd)}` : ""}`;
+  const q = `ui=${ui}${theme ? `&theme=${theme}` : ""}${cmd ? `&cmd=${encodeURIComponent(cmd)}` : ""}${ai ? "&ai=1" : ""}`;
   const code = visible.some(p => /\.(c|h|sh|java)$/i.test(p));
   const lines = Math.max(1, ...visible.map(p => files[p].split("\n").length));
   const h = code ? Math.round(35 + Math.min(320, Math.max(110, 16 + lines * 19.5)) + 230) : 340;
@@ -325,6 +328,7 @@ async function updateTerminal() {
   $("frameNote").hidden = !(task || st.length || (kind && expect));
   const block = el("div", { className: "computr" });
   block.dataset.mode = "terminal"; block.dataset.ui = ui; if (theme) block.dataset.theme = theme;
+  if (ai) block.dataset.ai = "true";
   if (cmd) block.dataset.cmd = cmd;
   if (task) block.dataset.task = task;
   for (const p of visible) { const pre = el("pre", { textContent: files[p] }); pre.dataset.file = p; block.append(pre); }
@@ -358,6 +362,7 @@ function setMode() {
 }
 $("genMode").addEventListener("change", () => { setMode(); update(); });
 for (const id of ["genCmd", "genTask", "genExpect", "bExpectFile"]) $(id).addEventListener("input", () => later());
+$("genAi").addEventListener("change", update);
 $("genLang").addEventListener("change", () => {
   if (proj.pristine) { sampleProject(); renderTabs(); showFile(); }
   else if (cm && cmPath) cm.setValue(proj.files[cmPath], codeLang(cmPath));

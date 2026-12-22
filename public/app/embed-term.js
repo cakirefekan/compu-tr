@@ -6,7 +6,7 @@
 // The project comes from the address (#p=..., the share-link format of files.js) or, when the page
 // was made by /embed.js (data-mode="terminal"), from the page around it (postMessage).
 //  Options in the address: ui=tr|en, theme=light|dark, cmd= (a command written at the prompt, not
-//  run), id= (set by embed.js).
+//  run), ai=1 (the computrai command on; off by default), id= (set by embed.js).
 // With code among the files (.c, .h, .sh, .java), an editor stands above the terminal (unless the
 // page says editor: false) and Run types its command into the terminal: the page's run, else
 // "gcc <the tab's program and the .c files with no main> -o <name> && ./<name>", or "sh <script>".
@@ -76,7 +76,7 @@ function clean(p) {
   const text = (x, max) => (typeof x === "string" ? x.slice(0, max) : null);
   const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, 12).map(st => ({ label: line(st?.label).slice(0, 80), cmd: line(st?.cmd) })).filter(st => st.cmd);
   const ef = p.expectFile && F.cleanPath(p.expectFile.name) && typeof p.expectFile.text === "string" ? { name: F.cleanPath(p.expectFile.name), text: p.expectFile.text.slice(0, 20000) } : null;
-  return { name: String(p.name || "").slice(0, 80), lang, files, hidden, access, cmd: line(p.cmd || q.get("cmd")), run: line(p.run), editor, active,
+  return { name: String(p.name || "").slice(0, 80), lang, files, hidden, access, ai: p.ai === true || q.get("ai") === "1", cmd: line(p.cmd || q.get("cmd")), run: line(p.run), editor, active,
     task: text(p.task, 600), steps, expect: text(p.expect, 20000), expectFile: ef,
     release: P.JAVA_RELEASES.includes(Number(p.release)) ? Number(p.release) : null };
 }
@@ -119,6 +119,7 @@ async function show(p) {
     dirs: () => state.dirs,
     hidden: () => [...start.hidden],
     access: () => start.access,
+    ai: start.ai,
     apply: ({ set, del, dirs }) => {
       for (const [path, text] of Object.entries(set)) state.files[path] = text;
       for (const path of del) delete state.files[path];

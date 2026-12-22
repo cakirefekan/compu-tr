@@ -15,7 +15,7 @@
 //        pref(key), modes(), setModes(m), history (false: the commands typed are not kept),
 //        hidden() (project files kept out of the terminal's folder: only gcc / javac / java use
 //        them), access() ({path: [patterns]}: hidden files that only those commands or programs
-//        may read, put in the kernel with that access and never in the page's copy), welcome (the first line; null: none), onCommand({line, output, status}) (after each command
+//        may read, put in the kernel with that access and never in the page's copy), ai (false: the computrai command is off), welcome (the first line; null: none), onCommand({line, output, status}) (after each command
 //        line: what it wrote to the screen, escapes included), limits (the kernel's: {procs, pagesPerProc, totalBytes})}. openFile may be missing (a terminal with no editor).
 import * as P from "./project.js";
 import { parse, ParseError } from "./shell.js";
@@ -39,6 +39,8 @@ const COREUTILS = ["sleep", "base64", "basename", "cat", "comm", "cp", "cut", "d
   "fmt", "fold", "head", "join", "ls", "mkdir", "mv", "nl", "numfmt", "od", "paste", "printenv", "realpath", "rm", "rmdir",
   "seq", "shuf", "sort", "split", "tac", "tail", "tee", "touch", "tr", "tsort", "unexpand", "uniq", "wc", "yes"];
 const COMPILERS = ["javac", "java", "gcc", "cc", "clang"];
+// small language models in the browser (app/ai/): run on the page, loaded when first used
+const PAGE_COMMANDS = ["computrai"];
 // the other tools (vendor/tools, scripts/build-tools.sh): name -> [wasm file, words before the arguments]
 const TOOLS = {
   sed: ["sed", []], find: ["find", []], awk: ["awk", []], grep: ["grep", []], egrep: ["grep", ["-E"]], fgrep: ["grep", ["-F"]],
@@ -477,8 +479,8 @@ export function createTerminal(root, host) {
     external,
     pipe: () => newPipe(),
     noBuiltins: new Set(["sleep"]),
-    has: (n) => COREUTILS.includes(n) || COMPILERS.includes(n) || n in TOOLS,
-    pathOf: (n) => (COMPILERS.includes(n) ? "/usr/bin/" : "/bin/") + n,
+    has: (n) => COREUTILS.includes(n) || COMPILERS.includes(n) || n in TOOLS || PAGE_COMMANDS.includes(n),
+    pathOf: (n) => (COMPILERS.includes(n) || PAGE_COMMANDS.includes(n) ? "/usr/bin/" : "/bin/") + n,
     isatty: (fd) => fd <= 2,
     history: async (args, io, s) => {
       if (args[0] === "-c") { history = []; saveHistory(); return 0; }
@@ -877,6 +879,7 @@ export function createTerminal(root, host) {
     if (name === "javac") return javac(args, io, s);
     if (name === "java") return java(args, io, s);
     if (name === "gcc" || name === "cc" || name === "clang") return gcc(args, io, s, name);
+    if (name === "computrai") return computrai(args, io, s);
     if (name.includes("/")) {
       const a = sysFs.abs(name, s.cwd), d = fileData(a);
       if (!d) return (async () => { await s.err(io, `sh: ${name}: ${isDir(a) ? t("term_is_dir") : t("term_no_file")}\n`); return isDir(a) ? 126 : 127; })();
@@ -1144,6 +1147,13 @@ export function createTerminal(root, host) {
       s.ctl.kids.add(kid);
       promise.then((v) => { s.ctl.kids.delete(kid); resolve(v); }, (e) => { s.ctl.kids.delete(kid); reject(e); });
     });
+  }
+  // computrai: the host may keep it off (an embed whose author did not turn it on: an exercise
+  // page is not a place for an answer machine)
+  async function computrai(args, io, s) {
+    if (host.ai === false) { await s.err(io, `computrai: ${t("term_ai_off")}\n`); return 1; }
+    const M = await import("./ai/command.js");
+    return M.computrai(args, io, s, { lang: host.uiLang?.() === "en" ? "en" : "tr" });
   }
   async function javac(args, io, s) {
     const say = (x) => s.out(io, x), sayErr = (x) => s.err(io, x);
@@ -1587,7 +1597,7 @@ export function createTerminal(root, host) {
     const first = !before.slice(0, before.length - word.length).trim() || /[;&|(]\s*$/.test(before.slice(0, before.length - word.length));
     let cands;
     if (first && !word.includes("/")) {
-      const all = [...new Set([...BUILTIN_NAMES, ...COMPILERS, ...COREUTILS, ...sh.funcs.keys(), ...sh.aliases.keys()])].sort();
+      const all = [...new Set([...BUILTIN_NAMES, ...COMPILERS, ...COREUTILS, ...Object.keys(TOOLS), ...(host.ai === false ? [] : PAGE_COMMANDS), ...sh.funcs.keys(), ...sh.aliases.keys()])].sort();
       cands = all.filter(c => c.startsWith(word)).map(c => [c, false]);
     } else if (word.startsWith("$")) {
       const names = [...sh.vars.keys()].filter(n => ("$" + n).startsWith(word)).sort();

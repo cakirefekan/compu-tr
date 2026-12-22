@@ -51,6 +51,7 @@ try { var q = new URLSearchParams(location.search).get("lang"), s = localStorage
   <div class="gen-term" id="genTerm" hidden>
     <label><span data-i18n="g_cmd"></span> <input id="genCmd" type="text" spellcheck="false" autocapitalize="off"></label>
     <label><span><span data-i18n="g_task"></span> <small data-i18n="g_optional"></small></span> <input id="genTask" type="text" spellcheck="false"></label>
+    <label class="b-check b-ai"><input id="genAi" type="checkbox"> <span data-i18n="g_ai"></span></label>
     <fieldset class="b-steps"><legend><span data-i18n="b_steps"></span> <small data-i18n="g_optional"></small></legend>
       <div id="bSteps"></div>
       <button type="button" id="bStepAdd" data-i18n="b_step_add"></button>
@@ -143,6 +144,7 @@ elma&lt;/pre&gt;
 <tr><td><code>data-cmd</code></td><td>İstemde hazır yazılı gelen komut; okur Enter'a basınca çalışır.</td></tr>
 <tr><td><code>data-run</code></td><td><b>Çalıştır</b> düğmesinin komutu (yoksa <code>gcc ...</code> ya da <code>sh ...</code>).</td></tr>
 <tr><td><code>data-editor="false"</code></td><td>Kod olsa da editör gösterme.</td></tr>
+<tr><td><code>data-ai="true"</code></td><td><code>computrai</code> komutunu açar (okurun tarayıcısında çalışan küçük dil modelleri). Kapalıyken komut "bu terminalde kapalı" der: bir alıştırma sayfası cevap makinesi olmasın.</td></tr>
 <tr><td><code>data-task</code></td><td>Görevin metni.</td></tr>
 <tr><td><code>&lt;pre data-step="etiket"&gt;</code></td><td>İçindeki komutu terminalde çalıştıran bir düğme.</td></tr>
 <tr><td><code>&lt;pre data-expect&gt;</code></td><td>Doğru komutun yazdırması gereken çıktı (satır başı ve sonundaki boşluklar sayılmaz).</td></tr>
@@ -233,6 +235,7 @@ apple&lt;/pre&gt;
 <tr><td><code>data-cmd</code></td><td>A command written at the prompt; it runs when the reader presses Enter.</td></tr>
 <tr><td><code>data-run</code></td><td>The <b>Run</b> button's command (else <code>gcc ...</code> or <code>sh ...</code>).</td></tr>
 <tr><td><code>data-editor="false"</code></td><td>No editor, even with code.</td></tr>
+<tr><td><code>data-ai="true"</code></td><td>Turns on the <code>computrai</code> command (small language models running in the reader's browser). Off, the command says it is off in this terminal: an exercise page should not be an answer machine.</td></tr>
 <tr><td><code>data-task</code></td><td>The task's text.</td></tr>
 <tr><td><code>&lt;pre data-step="label"&gt;</code></td><td>A button that runs the command in it in the terminal.</td></tr>
 <tr><td><code>&lt;pre data-expect&gt;</code></td><td>The output the right command prints (spaces at the start and end of lines do not count).</td></tr>

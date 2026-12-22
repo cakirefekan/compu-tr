@@ -19,4 +19,5 @@ CCE Attempt to insert class java.lang.Integer element into collection with eleme
 [2, 4, 6, 8]
 [6, 7, 8]
 30 234785527 -5843495416241995736 0.30871945533265976 false 0.2669736057242196 [2, 6, 2]
+[8, 4, 2] [a, b, c]
 28 {a=1, b=2, c=3}

@@ -1,4 +1,5 @@
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     static String cls(Object o) { return o.getClass().getSimpleName(); }
@@ -33,6 +34,10 @@ public class Main {
         LinkedList<Integer> ll = new LinkedList<>(List.of(4, 2, 8, 6)); Collections.sort(ll); ll.sort(null); System.out.println(ll);
         List<Integer> sub = new ArrayList<>(List.of(9, 8, 7, 6, 5)).subList(1, 4); Collections.sort(sub); System.out.println(sub);
         Random r = new Random(42); System.out.println(r.nextInt(100) + " " + r.nextInt() + " " + r.nextLong() + " " + r.nextDouble() + " " + r.nextBoolean() + " " + r.nextGaussian() + " " + r.ints(3, 0, 10).boxed().toList());
+        // List.sort of a list without its own sort, together with a stream that sorts into an ArrayDeque
+        // (TeaVM once inlined List.sort into code that ran past the end of its array here)
+        List<Integer> asl = Arrays.asList(4, 2, 8); asl.sort(Comparator.reverseOrder());
+        System.out.println(asl + " " + Stream.of("b", "a", "c", "a").distinct().sorted().collect(Collectors.toCollection(ArrayDeque::new)));
         System.out.println(Collections.unmodifiableCollection(base).stream().mapToInt(Integer::intValue).sum() + " " + Collections.synchronizedMap(new TreeMap<>(tm)));
     }
 }

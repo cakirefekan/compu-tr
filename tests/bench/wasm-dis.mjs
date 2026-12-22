@@ -30,7 +30,9 @@ while (p < buf.length) {
     if (nm === "name") { while (p < end) { const sid = buf[p++], ssz = leb(), send = p + ssz; if (sid === 1) { const n = leb(); for (let i = 0; i < n; i++) { const idx = leb(), l = leb(); names.set(idx, new TextDecoder().decode(buf.subarray(p, p + l))); p += l; } } p = send; } } }
   p = end;
 }
-const target = [...names].find(([, n]) => n.includes(process.argv[3]));
+// "=name" matches the whole name, else a part of it
+const want = process.argv[3];
+const target = [...names].find(([, n]) => (want.startsWith("=") ? n === want.slice(1) : n.includes(want)));
 if (!target) throw new Error("no such function");
 const [fi, fname] = target;
 const [start, stop] = bodies[fi - imports];
@@ -41,10 +43,10 @@ for (let g = 0; g < groups; g++) { const n = leb(); const t = buf[p++]; if (t ==
 const bt = () => { const b = buf[p]; if (b === 0x40) { p++; return "[]"; } if (b === 0x63 || b === 0x64) { p++; return (b === 0x63 ? "ref null " : "ref ") + sleb(); } if (b >= 0x6a) { p++; return "0x" + b.toString(16); } return "type " + sleb(); };
 const heap = () => { const b = buf[p]; if (b >= 0x69 && b <= 0x74) { p++; return "0x" + b.toString(16); } return String(sleb()); };
 let depth = 1;
-const out = (s) => console.log(String(p).padStart(8) + " " + "  ".repeat(depth) + s);
+const out = (s) => console.log(String(p).padStart(8) + " " + "  ".repeat(Math.max(0, depth)) + s);
 while (p < stop) {
   const at = p, op = buf[p++];
-  const line = (s) => console.log(String(at).padStart(8) + " " + "  ".repeat(depth) + s);
+  const line = (s) => console.log(String(at).padStart(8) + " " + "  ".repeat(Math.max(0, depth)) + s);
   switch (op) {
     case 0x02: line("block " + bt()); depth++; break;
     case 0x03: line("loop " + bt()); depth++; break;

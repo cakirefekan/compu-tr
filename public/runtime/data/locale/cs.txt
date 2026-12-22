@@ -1,0 +1,391 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	př. n. l.	n. l.
+ampm	dop.	odp.
+months	ledna	února	března	dubna	května	června	července	srpna	září	října	listopadu	prosince	
+shortMonths	led	úno	bře	dub	kvě	čvn	čvc	srp	zář	říj	lis	pro	
+weekdays		neděle	pondělí	úterý	středa	čtvrtek	pátek	sobota
+shortWeekdays		ne	po	út	st	čt	pá	so
+date	EEEE d. MMMM y	d. MMMM y	d. M. y	dd.MM.yy
+time	H:mm:ss, zzzz	H:mm:ss z	H:mm:ss	H:mm
+lang.aa	afarština
+lang.ab	abcházština
+lang.ae	avestánština
+lang.af	afrikánština
+lang.ak	akanština
+lang.am	amharština
+lang.an	aragonština
+lang.ar	arabština
+lang.as	ásámština
+lang.av	avarština
+lang.ay	ajmarština
+lang.az	ázerbájdžánština
+lang.ba	baškirština
+lang.be	běloruština
+lang.bg	bulharština
+lang.bi	bislamština
+lang.bm	bambarština
+lang.bn	bengálština
+lang.bo	tibetština
+lang.br	bretonština
+lang.bs	bosenština
+lang.ca	katalánština
+lang.ce	čečenština
+lang.ch	čamoro
+lang.co	korsičtina
+lang.cr	kríjština
+lang.cs	čeština
+lang.cu	staroslověnština
+lang.cv	čuvaština
+lang.cy	velština
+lang.da	dánština
+lang.de	němčina
+lang.dv	maledivština
+lang.dz	dzongkä
+lang.ee	eweština
+lang.el	řečtina
+lang.en	angličtina
+lang.eo	esperanto
+lang.es	španělština
+lang.et	estonština
+lang.eu	baskičtina
+lang.fa	perština
+lang.ff	fulbština
+lang.fi	finština
+lang.fj	fidžijština
+lang.fo	faerština
+lang.fr	francouzština
+lang.fy	fríština (západní)
+lang.ga	irština
+lang.gd	skotská gaelština
+lang.gl	galicijština
+lang.gn	guaranština
+lang.gu	gudžarátština
+lang.gv	manština
+lang.ha	hauština
+lang.he	hebrejština
+lang.hi	hindština
+lang.ho	hiri motu
+lang.hr	chorvatština
+lang.ht	haitština
+lang.hu	maďarština
+lang.hy	arménština
+lang.hz	hererština
+lang.ia	interlingua
+lang.id	indonéština
+lang.ie	interlingue
+lang.ig	igboština
+lang.ii	iština (sečuánská)
+lang.ik	inupiakština
+lang.in	indonéština
+lang.io	ido
+lang.is	islandština
+lang.it	italština
+lang.iu	inuktitutština
+lang.iw	hebrejština
+lang.ja	japonština
+lang.ji	jidiš
+lang.jv	javánština
+lang.ka	gruzínština
+lang.kg	konžština
+lang.ki	kikujština
+lang.kj	kuaňamština
+lang.kk	kazaština
+lang.kl	grónština
+lang.km	khmérština
+lang.kn	kannadština
+lang.ko	korejština
+lang.kr	kanuri
+lang.ks	kašmírština
+lang.ku	kurdština
+lang.kv	komijština
+lang.kw	kornština
+lang.ky	kyrgyzština
+lang.la	latina
+lang.lb	lucemburština
+lang.lg	gandština
+lang.li	limburština
+lang.ln	lingalština
+lang.lo	laoština
+lang.lt	litevština
+lang.lu	lubu-katanžština
+lang.lv	lotyština
+lang.mg	malgaština
+lang.mh	maršálština
+lang.mi	maorština
+lang.mk	makedonština
+lang.ml	malajálamština
+lang.mn	mongolština
+lang.mr	maráthština
+lang.ms	malajština
+lang.mt	maltština
+lang.my	barmština
+lang.na	naurština
+lang.nb	norština (bokmål)
+lang.nd	ndebele (Zimbabwe)
+lang.ne	nepálština
+lang.ng	ndondština
+lang.nl	nizozemština
+lang.nn	norština (nynorsk)
+lang.no	norština
+lang.nr	ndebele (Jižní Afrika)
+lang.nv	navažština
+lang.ny	ňandžština
+lang.oc	okcitánština
+lang.oj	odžibvejština
+lang.om	oromština
+lang.or	urijština
+lang.os	osetština
+lang.pa	paňdžábština
+lang.pi	pálí
+lang.pl	polština
+lang.ps	paštština
+lang.pt	portugalština
+lang.qu	kečuánština
+lang.rm	rétorománština
+lang.rn	kirundština
+lang.ro	rumunština
+lang.ru	ruština
+lang.rw	kiňarwandština
+lang.sa	sanskrt
+lang.sc	sardština
+lang.sd	sindhština
+lang.se	sámština (severní)
+lang.sg	sangština
+lang.si	sinhálština
+lang.sk	slovenština
+lang.sl	slovinština
+lang.sm	samojština
+lang.sn	šonština
+lang.so	somálština
+lang.sq	albánština
+lang.sr	srbština
+lang.ss	siswatština
+lang.st	sotština (jižní)
+lang.su	sundština
+lang.sv	švédština
+lang.sw	svahilština
+lang.ta	tamilština
+lang.te	telugština
+lang.tg	tádžičtina
+lang.th	thajština
+lang.ti	tigrinijština
+lang.tk	turkmenština
+lang.tl	tagalog
+lang.tn	setswanština
+lang.to	tongánština
+lang.tr	turečtina
+lang.ts	tsonga
+lang.tt	tatarština
+lang.tw	twi
+lang.ty	tahitština
+lang.ug	ujgurština
+lang.uk	ukrajinština
+lang.ur	urdština
+lang.uz	uzbečtina
+lang.ve	venda
+lang.vi	vietnamština
+lang.vo	volapük
+lang.wa	valonština
+lang.wo	wolofština
+lang.xh	xhoština
+lang.yi	jidiš
+lang.yo	jorubština
+lang.za	čuangština
+lang.zh	čínština
+lang.zu	zuluština
+country.AE	Spojené arabské emiráty
+country.AF	Afghánistán
+country.AG	Antigua a Barbuda
+country.AL	Albánie
+country.AM	Arménie
+country.AQ	Antarktida
+country.AS	Americká Samoa
+country.AT	Rakousko
+country.AU	Austrálie
+country.AX	Ålandy
+country.AZ	Ázerbájdžán
+country.BA	Bosna a Hercegovina
+country.BD	Bangladéš
+country.BE	Belgie
+country.BG	Bulharsko
+country.BH	Bahrajn
+country.BL	Svatý Bartoloměj
+country.BM	Bermudy
+country.BN	Brunej
+country.BO	Bolívie
+country.BQ	Karibské Nizozemsko
+country.BR	Brazílie
+country.BS	Bahamy
+country.BT	Bhútán
+country.BV	Bouvetův ostrov
+country.BY	Bělorusko
+country.CA	Kanada
+country.CC	Kokosové ostrovy
+country.CD	Kongo – Kinshasa
+country.CF	Středoafrická republika
+country.CG	Kongo – Brazzaville
+country.CH	Švýcarsko
+country.CI	Pobřeží slonoviny
+country.CK	Cookovy ostrovy
+country.CM	Kamerun
+country.CN	Čína
+country.CO	Kolumbie
+country.CR	Kostarika
+country.CU	Kuba
+country.CV	Kapverdy
+country.CX	Vánoční ostrov
+country.CY	Kypr
+country.CZ	Česko
+country.DE	Německo
+country.DJ	Džibutsko
+country.DK	Dánsko
+country.DM	Dominika
+country.DO	Dominikánská republika
+country.DZ	Alžírsko
+country.EC	Ekvádor
+country.EE	Estonsko
+country.EH	Západní Sahara
+country.ES	Španělsko
+country.ET	Etiopie
+country.FI	Finsko
+country.FJ	Fidži
+country.FK	Falklandské ostrovy
+country.FM	Mikronésie
+country.FO	Faerské ostrovy
+country.FR	Francie
+country.GB	Spojené království
+country.GE	Gruzie
+country.GF	Francouzská Guyana
+country.GL	Grónsko
+country.GM	Gambie
+country.GQ	Rovníková Guinea
+country.GR	Řecko
+country.GS	Jižní Georgie a Jižní Sandwichovy ostrovy
+country.HK	Hongkong – ZAO Číny
+country.HM	Heardův ostrov a McDonaldovy ostrovy
+country.HR	Chorvatsko
+country.HU	Maďarsko
+country.ID	Indonésie
+country.IE	Irsko
+country.IL	Izrael
+country.IM	Ostrov Man
+country.IN	Indie
+country.IO	Britské indickooceánské území
+country.IQ	Irák
+country.IR	Írán
+country.IS	Island
+country.IT	Itálie
+country.JM	Jamajka
+country.JO	Jordánsko
+country.JP	Japonsko
+country.KE	Keňa
+country.KG	Kyrgyzstán
+country.KH	Kambodža
+country.KM	Komory
+country.KN	Svatý Kryštof a Nevis
+country.KP	Severní Korea
+country.KR	Jižní Korea
+country.KW	Kuvajt
+country.KY	Kajmanské ostrovy
+country.KZ	Kazachstán
+country.LB	Libanon
+country.LC	Svatá Lucie
+country.LI	Lichtenštejnsko
+country.LK	Srí Lanka
+country.LR	Libérie
+country.LT	Litva
+country.LU	Lucembursko
+country.LV	Lotyšsko
+country.LY	Libye
+country.MA	Maroko
+country.MC	Monako
+country.MD	Moldavsko
+country.ME	Černá Hora
+country.MF	Svatý Martin (Francie)
+country.MG	Madagaskar
+country.MH	Marshallovy ostrovy
+country.MK	Severní Makedonie
+country.MM	Myanmar (Barma)
+country.MN	Mongolsko
+country.MO	Macao – ZAO Číny
+country.MP	Severní Mariany
+country.MQ	Martinik
+country.MR	Mauritánie
+country.MU	Mauricius
+country.MV	Maledivy
+country.MX	Mexiko
+country.MY	Malajsie
+country.MZ	Mosambik
+country.NA	Namibie
+country.NC	Nová Kaledonie
+country.NF	Norfolk
+country.NG	Nigérie
+country.NI	Nikaragua
+country.NL	Nizozemsko
+country.NO	Norsko
+country.NP	Nepál
+country.NZ	Nový Zéland
+country.OM	Omán
+country.PF	Francouzská Polynésie
+country.PG	Papua-Nová Guinea
+country.PH	Filipíny
+country.PK	Pákistán
+country.PL	Polsko
+country.PM	Saint-Pierre a Miquelon
+country.PN	Pitcairnovy ostrovy
+country.PR	Portoriko
+country.PS	Palestinská území
+country.PT	Portugalsko
+country.QA	Katar
+country.RO	Rumunsko
+country.RS	Srbsko
+country.RU	Rusko
+country.SA	Saúdská Arábie
+country.SB	Šalamounovy ostrovy
+country.SC	Seychely
+country.SD	Súdán
+country.SE	Švédsko
+country.SG	Singapur
+country.SH	Svatá Helena
+country.SI	Slovinsko
+country.SJ	Špicberky a Jan Mayen
+country.SK	Slovensko
+country.SO	Somálsko
+country.SR	Surinam
+country.SS	Jižní Súdán
+country.ST	Svatý Tomáš a Princův ostrov
+country.SV	Salvador
+country.SX	Svatý Martin (Nizozemsko)
+country.SY	Sýrie
+country.TC	Turks a Caicos
+country.TD	Čad
+country.TF	Francouzská jižní území
+country.TH	Thajsko
+country.TJ	Tádžikistán
+country.TL	Východní Timor
+country.TM	Turkmenistán
+country.TN	Tunisko
+country.TR	Turecko
+country.TT	Trinidad a Tobago
+country.TW	Tchaj-wan
+country.TZ	Tanzanie
+country.UA	Ukrajina
+country.UM	Menší odlehlé ostrovy USA
+country.US	Spojené státy
+country.UZ	Uzbekistán
+country.VA	Vatikán
+country.VC	Svatý Vincenc a Grenadiny
+country.VG	Britské Panenské ostrovy
+country.VI	Americké Panenské ostrovy
+country.WF	Wallis a Futuna
+country.YE	Jemen
+country.ZA	Jihoafrická republika
+country.ZM	Zambie
+cur.AUD	AU$
+cur.CZK	Kč
+cur.INR
+cur.VND
+cur.ILS
+cur.XXX
+cur.PHP

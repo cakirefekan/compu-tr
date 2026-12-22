@@ -1,0 +1,89 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+ampm	mbaꞌmbaꞌ	ŋka mbɔ́t nji
+months	Nduŋmbi Saŋ	Pɛsaŋ Pɛ́pá	Pɛsaŋ Pɛ́tát	Pɛsaŋ Pɛ́nɛ́kwa	Pɛsaŋ Pataa	Pɛsaŋ Pɛ́nɛ́ntúkú	Pɛsaŋ Saambá	Pɛsaŋ Pɛ́nɛ́fɔm	Pɛsaŋ Pɛ́nɛ́pfúꞋú	Pɛsaŋ Nɛgɛ́m	Pɛsaŋ Ntsɔ̌pmɔ́	Pɛsaŋ Ntsɔ̌ppá	
+shortMonths	Nduŋmbi Saŋ	Pɛsaŋ Pɛ́pá	Pɛsaŋ Pɛ́tát	Pɛsaŋ Pɛ́nɛ́kwa	Pɛsaŋ Pataa	Pɛsaŋ Pɛ́nɛ́ntúkú	Pɛsaŋ Saambá	Pɛsaŋ Pɛ́nɛ́fɔm	Pɛsaŋ Pɛ́nɛ́pfúꞋú	Pɛsaŋ Nɛgɛ́m	Pɛsaŋ Ntsɔ̌pmɔ́	Pɛsaŋ Ntsɔ̌ppá	
+weekdays		Sɔ́ndi	Mɔ́ndi	Ápta Mɔ́ndi	Wɛ́nɛsɛdɛ	Tɔ́sɛdɛ	Fɛlâyɛdɛ	Sásidɛ
+shortWeekdays		Sɔ́ndi	Mɔ́ndi	Ápta Mɔ́ndi	Wɛ́nɛsɛdɛ	Tɔ́sɛdɛ	Fɛlâyɛdɛ	Sásidɛ
+date	EEEE, y MMMM dd	y MMMM d	y MMM d	y-MM-dd
+lang.ar	Alâbɛ
+lang.de	Njáman
+lang.el	Ŋgɛlɛ̂k
+lang.en	Aŋgɛlúshi
+lang.fr	Fɛlánci
+lang.zh	Shinwâ
+country.AO	Aŋgɔ́la
+country.AR	Ajɛntîn
+country.BF	Mbulukína Fásɔ
+country.BI	Mbulundí
+country.BJ	Mbɛnɛ̂ŋ
+country.BO	Mbɔlivî
+country.BR	Mbɛlazîl
+country.BW	Mbɔtswána
+country.CA	Kanadâ
+country.CD	Kɔ́ŋgɔ-Kinshása
+country.CG	Kɔ́ŋgɔ-Mbɛlazavîl
+country.CH	Sẅísɛ
+country.CI	Kɔ́t Ndivwâ
+country.CL	Cíllɛ
+country.CM	Kamɛlûn
+country.CN	Shîn
+country.CO	Kɔllɔmbî
+country.CU	Kúba
+country.DE	Njáman
+country.DJ	Njimbúti
+country.DZ	Aljɛlî
+country.EC	Ɛkwandɔ̂
+country.EG	Ɛjíptɛ
+country.ER	Ɛlitɛlɛ́ya
+country.ES	Ɛspániya
+country.ET	Ɛtiyɔpî
+country.FR	Fɛlánci
+country.GA	Ŋgabɔ̂ŋ
+country.GH	Ŋgána
+country.GM	Ŋgambî
+country.GN	Ŋginɛ̂
+country.GQ	Ŋginɛ̂ Ɛkwatɔliyâl
+country.GR	Ŋgɛlɛ̂k
+country.GW	Ŋginɛ̂ Mbisáwu
+country.IL	Islayɛ̂l
+country.IN	Ándɛ
+country.IQ	Ilâk
+country.IT	Italî
+country.JP	Japɔ̂n
+country.KE	Kɛ́nya
+country.KM	Kɔmɔ́lɔshi
+country.LR	Libɛrî
+country.LS	Lɛsɔ́tɔ
+country.LY	Libî
+country.MA	Mɔlɔ̂k
+country.MG	Mándaŋgasɛkâ
+country.ML	Malî
+country.MR	Mɔlitanî
+country.MW	Maláwi
+country.MX	Mɛksîk
+country.MZ	Mɔzambîk
+country.NA	Namimbî
+country.NE	Nijɛ̂
+country.NG	Ninjɛliyâ
+country.NO	Nɔlɛvɛ́jɛ
+country.PE	Pɛlû
+country.RE	Lɛ́uniyɔ̂n
+country.RS	Sɛlɛbî
+country.RU	Lusî
+country.RW	Luwánda
+country.SC	Pɛsɛ́shɛl
+country.SD	Sundân
+country.SL	Siyɛ́la Lɛɔ̂n
+country.SN	Sɛnɛgâl
+country.SO	Sɔmalî
+country.ST	Sáwɔŋ Tɔmɛ́ nɛ́ Pɛlínsipɛ
+country.SZ	Swazilân
+country.TD	Cât
+country.TG	Tɔ́ŋgɔ
+country.TN	Tunizî
+country.TZ	Tanzanî
+country.UG	Uŋgánda
+country.VE	Vɛnɛzwɛ́la
+country.YT	Mayɔ̂t
+country.ZM	Zambî
+country.ZW	Zimbámbwɛ

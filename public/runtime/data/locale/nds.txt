@@ -1,0 +1,9 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+months	Januaar	Februaar	März	April	Mai	Juni	Juli	August	September	Oktover	November	Dezember	
+shortMonths	Januaar	Februaar	März	April	Mai	Juni	Juli	August	September	Oktover	November	Dezember	
+weekdays		Sünndag	Maandag	Dingsdag	Middeweken	Dunnersdag	Freedag	Sünnavend
+shortWeekdays		Sünndag	Maandag	Dingsdag	Middeweken	Dunnersdag	Freedag	Sünnavend
+lang.en	Engelsch
+country.DE	Düütschland
+country.NL	Nedderlannen

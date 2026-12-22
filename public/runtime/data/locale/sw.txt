@@ -1,0 +1,312 @@
+eras	KK	BK
+months	Januari	Februari	Machi	Aprili	Mei	Juni	Julai	Agosti	Septemba	Oktoba	Novemba	Desemba	
+shortMonths	Jan	Feb	Mac	Apr	Mei	Jun	Jul	Ago	Sep	Okt	Nov	Des	
+weekdays		Jumapili	Jumatatu	Jumanne	Jumatano	Alhamisi	Ijumaa	Jumamosi
+shortWeekdays		Jumapili	Jumatatu	Jumanne	Jumatano	Alhamisi	Ijumaa	Jumamosi
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.aa	Kiafar
+lang.ab	Kiabkhazi
+lang.af	Kiafrikana
+lang.ak	Kiakani
+lang.am	Kiamhari
+lang.an	Kiaragoni
+lang.ar	Kiarabu
+lang.as	Kiassam
+lang.av	Kiavari
+lang.ay	Kiaymara
+lang.az	Kiazerbaijani
+lang.ba	Kibashkiri
+lang.be	Kibelarusi
+lang.bg	Kibulgaria
+lang.bi	Kibislama
+lang.bm	Kibambara
+lang.bn	Kibengali
+lang.bo	Kitibeti
+lang.br	Kibretoni
+lang.bs	Kibosnia
+lang.ca	Kikatalani
+lang.ce	Kichechenia
+lang.ch	Kichamorro
+lang.co	Kikosikani
+lang.cs	Kicheki
+lang.cu	Kislovakia cha Kanisa
+lang.cv	Kichuvash
+lang.cy	Kiwelisi
+lang.da	Kidenmaki
+lang.de	Kijerumani
+lang.dv	Kidivehi
+lang.dz	Kizongkha
+lang.ee	Kiewe
+lang.el	Kigiriki
+lang.en	Kiingereza
+lang.eo	Kiesperanto
+lang.es	Kihispania
+lang.et	Kiestonia
+lang.eu	Kibaski
+lang.fa	Kiajemi
+lang.ff	Kifulani
+lang.fi	Kifini
+lang.fj	Kifiji
+lang.fo	Kifaroe
+lang.fr	Kifaransa
+lang.fy	Kifrisia cha Magharibi
+lang.ga	Kiayalandi
+lang.gd	Kigaeli cha Uskoti
+lang.gl	Kigalisi
+lang.gn	Kiguarani
+lang.gu	Kigujarati
+lang.gv	Kimanx
+lang.ha	Kihausa
+lang.he	Kiebrania
+lang.hi	Kihindi
+lang.hr	Kikorasia
+lang.ht	Kihaiti
+lang.hu	Kihungaria
+lang.hy	Kiarmenia
+lang.hz	Kiherero
+lang.ia	Kiintalingua
+lang.id	Kiindonesia
+lang.ie	lugha ya kisayansi
+lang.ig	Kiigbo
+lang.ii	Kiyi cha Sichuan
+lang.in	Kiindonesia
+lang.io	Kiido
+lang.is	Kiisilandi
+lang.it	Kiitaliano
+lang.iu	Kiinuktituti
+lang.iw	Kiebrania
+lang.ja	Kijapani
+lang.ji	Kiyiddi
+lang.jv	Kijava
+lang.ka	Kijojia
+lang.kg	Kikongo
+lang.ki	Kikikuyu
+lang.kj	Kikwanyama
+lang.kk	Kikazakh
+lang.kl	Kikalaallisut
+lang.km	Kikambodia
+lang.kn	Kikannada
+lang.ko	Kikorea
+lang.kr	Kikanuri
+lang.ks	Kikashmiri
+lang.ku	Kikurdi
+lang.kv	Kikomi
+lang.kw	Kikorni
+lang.ky	Kikyrgyz
+lang.la	Kilatini
+lang.lb	Kilasembagi
+lang.lg	Kiganda
+lang.ln	Kilingala
+lang.lo	Kilaosi
+lang.lt	Kilithuania
+lang.lu	Kiluba-Katanga
+lang.lv	Kilatvia
+lang.mg	Kimalagasi
+lang.mh	Kimashale
+lang.mi	Kimaori
+lang.mk	Kimacedonia
+lang.ml	Kimalayalamu
+lang.mn	Kimongolia
+lang.mr	Kimarathi
+lang.ms	Kimalei
+lang.mt	Kimalta
+lang.my	Kiburma
+lang.na	Kinauru
+lang.nb	Kinorwe cha Bokmal
+lang.nd	Kindebele cha Kaskazini
+lang.ne	Kinepali
+lang.ng	Kindonga
+lang.nl	Kiholanzi
+lang.nn	Kinorwe cha Nynorsk
+lang.no	Kinorwe
+lang.nr	Kindebele
+lang.nv	Kinavajo
+lang.ny	Kinyanja
+lang.oc	Kiokitani
+lang.om	Kioromo
+lang.or	Kioriya
+lang.os	Kiosetia
+lang.pa	Kipunjabi
+lang.pl	Kipolandi
+lang.ps	Kipashto
+lang.pt	Kireno
+lang.qu	Kikechua
+lang.rm	Kiromanshi
+lang.rn	Kirundi
+lang.ro	Kiromania
+lang.ru	Kirusi
+lang.sa	Kisanskriti
+lang.sc	Kisardinia
+lang.sd	Kisindhi
+lang.se	Kisami cha Kaskazini
+lang.sg	Kisango
+lang.si	Kisinhala
+lang.sk	Kislovakia
+lang.sl	Kislovenia
+lang.sm	Kisamoa
+lang.sn	Kishona
+lang.so	Kisomali
+lang.sq	Kialbania
+lang.sr	Kiserbia
+lang.ss	Kiswati
+lang.st	Kisotho
+lang.su	Kisunda
+lang.sv	Kiswidi
+lang.sw	Kiswahili
+lang.ta	Kitamili
+lang.te	Kitelugu
+lang.tg	Kitajiki
+lang.th	Kithai
+lang.ti	Kitigrinya
+lang.tk	Kiturukimeni
+lang.tn	Kitswana
+lang.to	Kitonga
+lang.tr	Kituruki
+lang.ts	Kitsonga
+lang.tt	Kitatari
+lang.ty	Kitahiti
+lang.ug	Kiuyghur
+lang.uk	Kiukraini
+lang.ur	Kiurdu
+lang.uz	Kiuzbeki
+lang.ve	Kivenda
+lang.vi	Kivietinamu
+lang.vo	Kivolapuk
+lang.wa	Kiwaloon
+lang.wo	Kiwolofu
+lang.xh	Kixhosa
+lang.yi	Kiyiddi
+lang.yo	Kiyoruba
+lang.za	Kizhuang
+lang.zh	Kichina
+lang.zu	Kizulu
+country.AE	Falme za Kiarabu
+country.AG	Antigua na Barbuda
+country.AQ	Antaktiki
+country.AR	Ajentina
+country.AS	Samoa ya Marekani
+country.AX	Visiwa vya Aland
+country.AZ	Azerbaijani
+country.BA	Bosnia na Hezegovina
+country.BB	Babadosi
+country.BD	Bangladeshi
+country.BE	Ubelgiji
+country.BF	Bukinafaso
+country.BH	Bahareni
+country.BL	St. Barthelemy
+country.BQ	Uholanzi ya Karibiani
+country.BS	Bahama
+country.BV	Kisiwa cha Bouvet
+country.CA	Kanada
+country.CC	Visiwa vya Cocos (Keeling)
+country.CD	Jamhuri ya Kidemokrasia ya Kongo
+country.CF	Jamhuri ya Afrika ya Kati
+country.CG	Kongo - Brazzaville
+country.CH	Uswisi
+country.CI	Cote d’Ivoire
+country.CK	Visiwa vya Cook
+country.CM	Kameruni
+country.CN	Uchina
+country.CO	Kolombia
+country.CR	Kostarika
+country.CU	Kuba
+country.CW	Curacao
+country.CX	Kisiwa cha Krismasi
+country.CY	Saiprasi
+country.CZ	Chechia
+country.DE	Ujerumani
+country.DJ	Jibuti
+country.DK	Denmaki
+country.DM	Dominika
+country.DO	Jamhuri ya Dominika
+country.DZ	Aljeria
+country.EG	Misri
+country.EH	Sahara Magharibi
+country.ES	Uhispania
+country.FI	Ufini
+country.FK	Visiwa vya Falkland
+country.FM	Mikronesia
+country.FO	Visiwa vya Faroe
+country.FR	Ufaransa
+country.GB	Ufalme wa Muungano
+country.GE	Jojia
+country.GF	Guiana ya Ufaransa
+country.GN	Gine
+country.GQ	Guinea ya Ikweta
+country.GR	Ugiriki
+country.GS	Visiwa vya Georgia Kusini na Sandwich Kusini
+country.GW	Ginebisau
+country.HM	Kisiwa cha Heard na Visiwa vya McDonald
+country.HU	Hungaria
+country.IE	Ayalandi
+country.IL	Israeli
+country.IM	Kisiwa cha Man
+country.IO	Eneo la Uingereza katika Bahari Hindi
+country.IQ	Iraki
+country.IS	Aisilandi
+country.IT	Italia
+country.JM	Jamaika
+country.JP	Japani
+country.KG	Kirigizistani
+country.KH	Kambodia
+country.KM	Komoro
+country.KN	St. Kitts na Nevis
+country.KP	Korea Kaskazini
+country.KR	Korea Kusini
+country.KY	Visiwa vya Cayman
+country.KZ	Kazakistani
+country.LS	Lesoto
+country.MG	Madagaska
+country.MH	Visiwa vya Marshall
+country.MK	Masedonia ya Kaskazini
+country.MO	Makau SAR China
+country.MP	Visiwa vya Mariana vya Kaskazini
+country.MR	Moritania
+country.MU	Morisi
+country.MV	Maldivi
+country.MX	Meksiko
+country.MY	Malesia
+country.MZ	Msumbiji
+country.NF	Kisiwa cha Norfolk
+country.NI	Nikaragwa
+country.NL	Uholanzi
+country.NZ	Nyuzilandi
+country.PF	Polynesia ya Ufaransa
+country.PH	Ufilipino
+country.PK	Pakistani
+country.PM	Santapierre na Miquelon
+country.PN	Visiwa vya Pitcairn
+country.PS	Maeneo ya Palestina
+country.PT	Ureno
+country.RE	Reunion
+country.RU	Urusi
+country.SA	Saudia
+country.SB	Visiwa vya Solomon
+country.SC	Ushelisheli
+country.SE	Uswidi
+country.SJ	Svalbard na Jan Mayen
+country.SL	Siera Leoni
+country.SN	Senegali
+country.SS	Sudan Kusini
+country.ST	Sao Tome na Principe
+country.TC	Visiwa vya Turks na Caicos
+country.TF	Himaya za Kusini za Kifaranza
+country.TH	Tailandi
+country.TJ	Tajikistani
+country.TR	Uturuki
+country.TT	Trinidad na Tobago
+country.UM	Visiwa Vidogo vya Nje vya Marekani
+country.US	Marekani
+country.UZ	Uzibekistani
+country.VA	Mji wa Vatican
+country.VC	St. Vincent na Grenadines
+country.VG	Visiwa vya Virgin, Uingereza
+country.VI	Visiwa vya Virgin, Marekani
+country.VN	Vietnamu
+country.WF	Wallis na Futuna
+country.YE	Yemeni
+country.ZA	Afrika Kusini
+cur.TZS	TSh
+cur.THB	฿
+cur.KES	Ksh
+cur.PHP

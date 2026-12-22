@@ -1,0 +1,7 @@
+ampm	LEEBI	SHWANE
+months	Aharabata	Oflɔ	Otsokrikri	Abɛibe	Agbiɛnaa	Otukwajaŋ	Maawɛ	Manyawale	Gbo	Antɔŋ	Alemle	Afuabe	
+shortMonths	Aharabata	Oflɔ	Otsokrikri	Abɛibe	Agbiɛnaa	Otukwajaŋ	Maawɛ	Manyawale	Gbo	Antɔŋ	Alemle	Afuabe	
+weekdays		Hɔgbaa	Ju	Jufɔ	Shɔ	Soo	Sohaa	Hɔɔ
+shortWeekdays		Hɔgbaa	Ju	Jufɔ	Shɔ	Soo	Sohaa	Hɔɔ
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.en	Blɔfo

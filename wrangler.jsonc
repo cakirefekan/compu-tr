@@ -1,0 +1,10 @@
+// compu.tr on Cloudflare Workers: the site is the static files of public/ (no Worker code).
+// Deploy: npx wrangler deploy (after npx wrangler login once).
+{
+  "name": "compu-tr",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

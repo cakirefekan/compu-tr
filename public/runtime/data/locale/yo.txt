@@ -1,0 +1,416 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BCE	AD
+ampm	Àárọ̀	Ọ̀sán
+months	Oṣù Ṣẹ́rẹ́	Oṣù Èrèlè	Oṣù Ẹrẹ̀nà	Oṣù Ìgbé	Oṣù Ẹ̀bibi	Oṣù Òkúdu	Oṣù Agẹmọ	Oṣù Ògún	Oṣù Owewe	Oṣù Ọ̀wàrà	Oṣù Bélú	Oṣù Ọ̀pẹ̀	
+shortMonths	Oṣù Ṣẹ́rẹ́	Oṣù Èrèlè	Oṣù Ẹrẹ̀nà	Oṣù Ìgbé	Oṣù Ẹ̀bibi	Oṣù Òkúdu	Oṣù Agẹmọ	Oṣù Ògún	Oṣù Owewe	Oṣù Ọ̀wàrà	Oṣù Bélú	Oṣù Ọ̀pẹ̀	
+weekdays		Ọjọ́ Àìkú	Ọjọ́ Ajé	Ọjọ́ Ìsẹ́gun	Ọjọ́rú	Ọjọ́bọ	Ọjọ́ Ẹtì	Ọjọ́ Àbámẹ́ta
+shortWeekdays		Àìkú	Ajé	Ìsẹ́gun	Ọjọ́rú	Ọjọ́bọ	Ẹtì	Àbámẹ́ta
+date	EEEE, d MMM y	d MMM y	d MM y	d/M/y
+time	HH:mm:ss zzzz	H:mm:ss z	H:m:s	H:m
+lang.ab	Èdè Abasia
+lang.af	Èdè Afrikani
+lang.ak	Èdè Akani
+lang.am	Èdè Amariki
+lang.an	Èdè Aragoni
+lang.ar	Èdè Lárúbáwá
+lang.as	Èdè Assam
+lang.av	Èdè Afariki
+lang.ay	Èdè Amara
+lang.az	Èdè Asabaijani
+lang.ba	Èdè Bashiri
+lang.be	Èdè Belarusi
+lang.bg	Èdè Bugaria
+lang.bi	Èdè Bisilama
+lang.bm	Èdè Báḿbàrà
+lang.bn	Èdè Bengali
+lang.bo	Tibetán
+lang.br	Èdè Bretoni
+lang.bs	Èdè Bosnia
+lang.ca	Èdè Katala
+lang.ce	Èdè Chechen
+lang.ch	Èdè S̩amoro
+lang.co	Èdè Corsican
+lang.cs	Èdè Seeki
+lang.cu	Èdè Síláfííkì Ilé Ìjọ́sìn
+lang.cv	Èdè Ṣufasi
+lang.cy	Èdè Welshi
+lang.da	Èdè Denmaki
+lang.de	Èdè Jámánì
+lang.dv	Èdè Difehi
+lang.dz	Èdè Dzongkha
+lang.ee	Èdè Ewè
+lang.el	Èdè Giriki
+lang.en	Èdè Gẹ̀ẹ́sì
+lang.eo	Èdè Esperanto
+lang.es	Èdè Sípáníìṣì
+lang.et	Èdè Estonia
+lang.eu	Èdè Baski
+lang.fa	Èdè Pasia
+lang.ff	Èdè Fúlàní
+lang.fi	Èdè Finisi
+lang.fj	Èdè Fiji
+lang.fo	Èdè Faroesi
+lang.fr	Èdè Faransé
+lang.fy	Èdè Frisia
+lang.ga	Èdè Ireland
+lang.gd	Èdè Gaelik ti Ilu Scotland
+lang.gl	Èdè Galicia
+lang.gn	Èdè Guarani
+lang.gu	Èdè Gujarati
+lang.gv	Máǹkì
+lang.ha	Èdè Hausa
+lang.he	Èdè Heberu
+lang.hi	Èdè Híńdì
+lang.hr	Èdè Kroatia
+lang.hu	Èdè Hungaria
+lang.hy	Èdè Armenia
+lang.hz	Èdè Herero
+lang.ia	Èdè pipo
+lang.id	Èdè Indonéṣíà
+lang.ie	Èdè àtọwọ́dá
+lang.ig	Èdè Yíbò
+lang.ii	Ṣíkuán Yì
+lang.in	Èdè Indonéṣíà
+lang.io	Èdè Ido
+lang.is	Èdè Icelandic
+lang.it	Èdè Ítálì
+lang.iu	Èdè Inukitu
+lang.iw	Èdè Heberu
+lang.ja	Èdè Jàpáànù
+lang.ji	Èdè Yiddishi
+lang.jv	Èdè Javanasi
+lang.ka	Èdè Georgia
+lang.ki	Kíkúyù
+lang.kj	Èdè Kuayama
+lang.kk	Kaṣakì
+lang.kl	Kalaalísùtì
+lang.km	Èdè kameri
+lang.kn	Èdè Kannada
+lang.ko	Èdè Kòríà
+lang.kr	Èdè Kanuri
+lang.ks	Kaṣímirì
+lang.ku	Kọdiṣì
+lang.kv	Èdè Komi
+lang.kw	Èdè Kọ́nììṣì
+lang.ky	Kírígíìsì
+lang.la	Èdè Latini
+lang.lb	Lùṣẹ́mbọ́ọ̀gì
+lang.li	Èdè Limbogishi
+lang.ln	Lìǹgálà
+lang.lo	Láò
+lang.lt	Èdè Lithuania
+lang.lu	Lúbà-Katanga
+lang.lv	Èdè látífíànì
+lang.mg	Malagasì
+lang.mh	Èdè Mashali
+lang.mi	Màórì
+lang.mk	Èdè Masidonia
+lang.ml	Málàyálámù
+lang.mn	Mòngólíà
+lang.mr	Èdè marathi
+lang.ms	Èdè Malaya
+lang.mt	Èdè Malta
+lang.my	Èdè Bumiisi
+lang.na	Èdè Nauru
+lang.nb	Nọ́ọ́wè Bokímàl
+lang.nd	Àríwá Ndebele
+lang.ne	Èdè Nepali
+lang.ng	Èdè Ndonga
+lang.nl	Èdè Dọ́ọ̀ṣì
+lang.nn	Nọ́ọ́wè Nínọ̀sìkì
+lang.no	Èdè Norway
+lang.nr	Èdè Gusu Ndebele
+lang.nv	Èdè Nafajo
+lang.ny	Ńyájà
+lang.oc	Èdè Ọ̀kísítáànì
+lang.om	Òròmọ́
+lang.or	Èdè Òdíà
+lang.os	Ọṣẹ́tíìkì
+lang.pa	Èdè Punjabi
+lang.pl	Èdè Póláǹdì
+lang.ps	Páshítò
+lang.pt	Èdè Pọtogí
+lang.qu	Kúẹ́ńjùà
+lang.rm	Rómáǹṣì
+lang.rn	Rúńdì
+lang.ro	Èdè Romania
+lang.ru	Èdè Rọ́ṣíà
+lang.rw	Èdè Ruwanda
+lang.sa	Èdè awon ara Indo
+lang.sc	Èdè Sadini
+lang.sd	Èdè Sindhi
+lang.se	Apáàríwá Sami
+lang.si	Èdè Sinhalese
+lang.sk	Èdè Slovaki
+lang.sl	Èdè Slovenia
+lang.sm	Sámóánù
+lang.sn	Ṣọnà
+lang.so	Èdè ara Somalia
+lang.sq	Èdè Albania
+lang.sr	Èdè Serbia
+lang.ss	Èdè Suwati
+lang.st	Èdè Sesoto
+lang.su	Èdè Sudanísì
+lang.sv	Èdè Suwidiisi
+lang.sw	Èdè Swahili
+lang.ta	Èdè Tamili
+lang.te	Èdè Telugu
+lang.tg	Èdè Tàjíìkì
+lang.th	Èdè Tai
+lang.ti	Èdè Tigrinya
+lang.tk	Èdè Turkmen
+lang.tn	Èdè Suwana
+lang.to	Tóńgàn
+lang.tr	Èdè Tọọkisi
+lang.ts	Èdè Songa
+lang.tt	Tátárì
+lang.ty	Èdè Tahiti
+lang.ug	Yúgọ̀
+lang.uk	Èdè Ukania
+lang.ur	Èdè Udu
+lang.uz	Èdè Uzbek
+lang.ve	Èdè Fenda
+lang.vi	Èdè Jetinamu
+lang.vo	Fọ́lápùùkù
+lang.wa	Èdè Waluni
+lang.wo	Wọ́lọ́ọ̀fù
+lang.xh	Èdè Xhosa
+lang.yi	Èdè Yiddishi
+lang.yo	Èdè Yorùbá
+lang.za	Ṣúwáànù
+lang.zh	Edè Ṣáínà
+lang.zu	Èdè Ṣulu
+country.AD	Ààndórà
+country.AE	Ẹmirate ti Awọn Arabu
+country.AF	Àfùgànístánì
+country.AG	Ààntígúà àti Báríbúdà
+country.AI	Ààngúlílà
+country.AL	Àlùbàníánì
+country.AM	Améníà
+country.AO	Ààngólà
+country.AQ	Antakítíkà
+country.AR	Agentínà
+country.AS	Sámóánì ti Orílẹ́ède Àméríkà
+country.AT	Asítíríà
+country.AU	Austrálíà
+country.AW	Árúbà
+country.AX	Àwọn Erékùsù ti Aland
+country.AZ	Asẹ́bájánì
+country.BA	Bọ̀síníà àti Ẹtisẹgófínà
+country.BB	Bábádósì
+country.BD	Bángáládésì
+country.BE	Bégíọ́mù
+country.BF	Bùùkíná Fasò
+country.BG	Bùùgáríà
+country.BH	Báránì
+country.BI	Bùùrúndì
+country.BJ	Bẹ̀nẹ̀
+country.BL	Ìlú Bátílẹ́mì
+country.BM	Bémúdà
+country.BN	Búrúnẹ́lì
+country.BO	Bọ̀lífíyà
+country.BQ	Kàríbíánì ti Nẹ́dálándì
+country.BR	Bàràsílì
+country.BS	Bàhámásì
+country.BT	Bútánì
+country.BV	Erékùsù Bouvet
+country.BW	Bọ̀tìsúwánà
+country.BY	Bélárúsì
+country.BZ	Bèlísẹ̀
+country.CA	Kánádà
+country.CC	Erékùsù Cocos (Keeling)
+country.CD	Kóńgò – Kinshasa
+country.CF	Àrin gùngun Áfíríkà
+country.CG	Kóńgò – Brazaville
+country.CH	switiṣilandi
+country.CI	Kóútè forà
+country.CK	Etíokun Kùúkù
+country.CL	Ṣílè
+country.CM	Kamerúúnì
+country.CN	Ṣáínà
+country.CO	Kòlómíbìa
+country.CR	Kuusita Ríkà
+country.CU	Kúbà
+country.CV	Etíokun Kápé féndè
+country.CX	Erékùsù Christmas
+country.CY	Kúrúsì
+country.CZ	Ṣẹ́ẹ́kì
+country.DE	Jámánì
+country.DJ	Díbọ́ótì
+country.DK	Dẹ́mákì
+country.DM	Dòmíníkà
+country.DO	Dòmíníkánì
+country.DZ	Àlùgèríánì
+country.EC	Ekuádò
+country.EE	Esitonia
+country.EG	Égípítì
+country.EH	Ìwọ̀òòrùn Sàhárà
+country.ER	Eritira
+country.ES	Sípéìnì
+country.ET	Etopia
+country.FI	Filandi
+country.FJ	Fíjì
+country.FK	Etikun Fakalandi
+country.FM	Makoronesia
+country.FO	Àwọn Erékùsù ti Faroe
+country.FR	Faranse
+country.GB	Gẹ̀ẹ́sì
+country.GD	Genada
+country.GE	Gọgia
+country.GF	Firenṣi Guana
+country.GH	Gana
+country.GI	Gibaratara
+country.GL	Gerelandi
+country.GN	Gene
+country.GP	Gadelope
+country.GQ	Ekutoria Gini
+country.GR	Gíríìsì
+country.GS	Gúúsù Georgia àti Gúúsù Àwọn Erékùsù Sandwich
+country.GT	Guatemálà
+country.GU	Guamu
+country.GW	Gene-Busau
+country.HK	Agbègbè Ìṣàkóso Ìṣúná Hong Kong Tí Ṣánà Ń Darí
+country.HM	Erékùsù Heard àti Erékùsù McDonald
+country.HN	Hondurasi
+country.HR	Kòróátíà
+country.HT	Haati
+country.HU	Hungari
+country.ID	Indonéṣíà
+country.IE	Ailandi
+country.IL	Iserẹli
+country.IM	Erékùṣù ilẹ̀ Man
+country.IN	Íńdíà
+country.IO	Etíkun Índíánì ti Ìlú Bírítísì
+country.IQ	Iraki
+country.IR	Irani
+country.IS	Aṣilandi
+country.IT	Itáli
+country.JE	Jẹsì
+country.JM	Jamaika
+country.JO	Jọdani
+country.JP	Japani
+country.KG	Kuriṣisitani
+country.KH	Kàmùbódíà
+country.KM	Kòmòrósì
+country.KN	Kiiti ati Neefi
+country.KP	Guusu Kọria
+country.KR	Ariwa Kọria
+country.KW	Kuweti
+country.KY	Etíokun Kámánì
+country.KZ	Kaṣaṣatani
+country.LA	Laosi
+country.LB	Lebanoni
+country.LC	Luṣia
+country.LI	Lẹṣitẹnisiteni
+country.LK	Siri Lanka
+country.LR	Laberia
+country.LS	Lesoto
+country.LT	Lituania
+country.LU	Lusemogi
+country.LV	Latifia
+country.LY	Libiya
+country.MA	Moroko
+country.MC	Monako
+country.MD	Modofia
+country.ME	Montenégrò
+country.MF	Ìlú Màtìnì
+country.MG	Madasika
+country.MH	Etikun Máṣali
+country.MK	Àríwá Macedonia
+country.MM	Manamari
+country.MN	Mogolia
+country.MO	Agbègbè Ìṣàkóso Pàtàkì Macao
+country.MP	Etikun Guusu Mariana
+country.MQ	Matinikuwi
+country.MR	Maritania
+country.MS	Motserati
+country.MT	Malata
+country.MU	Maritiusi
+country.MV	Maladifi
+country.MX	Mesiko
+country.MY	Malasia
+country.MZ	Moṣamibiku
+country.NC	Kaledonia Titun
+country.NE	Nàìjá
+country.NF	Erékùsù Nọ́úfókì
+country.NG	Nàìjíríà
+country.NI	Nikaragua
+country.NL	Nedalandi
+country.NO	Nọọwii
+country.NP	Nepa
+country.NZ	Ṣilandi Titun
+country.OM	Ọọma
+country.PA	Paramá
+country.PE	Pèérù
+country.PF	Firenṣi Polinesia
+country.PG	Paapu ti Giini
+country.PH	Filipini
+country.PK	Pakisitan
+country.PL	Polandi
+country.PM	Pẹẹri ati mikuloni
+country.PN	Pikarini
+country.PR	Pọto Riko
+country.PS	Agbègbè ara Palẹsítínì
+country.PT	Pọ́túgà
+country.PW	Paalu
+country.PY	Paraguye
+country.QA	Kota
+country.RE	Riuniyan
+country.RO	Romaniya
+country.RS	Sẹ́bíà
+country.RU	Rọṣia
+country.RW	Ruwanda
+country.SB	Etikun Solomoni
+country.SC	Ṣeṣẹlẹsi
+country.SD	Sudani
+country.SE	Swidini
+country.SG	Singapo
+country.SH	Hẹlena
+country.SI	Silofania
+country.SJ	Sífábáàdì àti Jánì Máyẹ̀nì
+country.SK	Silofakia
+country.SL	Siria looni
+country.SM	Sani Marino
+country.SN	Sẹnẹga
+country.SR	Surinami
+country.SS	Gúúsù Sudan
+country.ST	Sao tomi ati piriiṣipi
+country.SV	Ẹẹsáfádò
+country.SX	Síntì Mátẹ́ẹ̀nì
+country.SY	Siria
+country.SZ	Saṣiland
+country.TC	Tọọki ati Etikun Kakọsi
+country.TD	Ṣààdì
+country.TF	Agbègbè Gúúsù Faranṣé
+country.TH	Tailandi
+country.TJ	Takisitani
+country.TL	Tímọ̀ Lẹsiti
+country.TM	Tọ́kìmẹ́nísítànì
+country.TN	Tuniṣia
+country.TR	Tọọki
+country.TT	Tirinida ati Tobaga
+country.TV	Tufalu
+country.TW	Taiwani
+country.TZ	Tàǹsáníà
+country.UA	Ukarini
+country.UM	Àwọn Erékùsù Kékèké Agbègbè US
+country.US	Amẹrikà
+country.UY	Úrúgúwè
+country.UZ	Nṣibẹkisitani
+country.VA	Ìlú Vatican
+country.VC	Fisẹnnti ati Genadina
+country.VE	Fẹnẹṣuẹla
+country.VG	Etíkun Fágínì ti ìlú Bírítísì
+country.VI	Etikun Fagini ti Amẹrika
+country.VN	Fẹtinami
+country.VU	Faniatu
+country.WF	Wali ati futuna
+country.WS	Samọ
+country.YE	Yemeni
+country.YT	Mayote
+country.ZA	Gúúṣù Áfíríkà
+country.ZM	Ṣamibia
+country.ZW	Ṣimibabe
+cur.RUB	₽
+cur.USD	$
+cur.NGN	₦

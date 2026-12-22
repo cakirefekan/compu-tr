@@ -1,0 +1,9 @@
+{
+  "title": "java.text.Normalizer",
+  "description": "Unicode normalization (NFC, NFD, NFKC, NFKD) through the browser's String.prototype.normalize; the canonical combining classes OpenJDK's regex needs (sun.text.Normalizer.getCombiningClass) as a table computed from JDK 25. TeaVM had no Normalizer.",
+  "origin": "compu.tr (API: OpenJDK 25; combining classes: JDK 25 data)",
+  "license": "Apache-2.0",
+  "rt": ["org/teavm/classlib/java/text/TNormalizer.java"],
+  "generate": [{ "run": "gen/CombiningClass.java", "javaOptions": ["--add-exports", "java.base/sun.text=ALL-UNNAMED"] }],
+  "api": { "fromJdk": ["java/text/Normalizer*"] }
+}

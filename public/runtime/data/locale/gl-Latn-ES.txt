@@ -1,0 +1,4 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	€	EUR	%	‰	-
+week	2	4
+cur.XCD
+cur.PHP

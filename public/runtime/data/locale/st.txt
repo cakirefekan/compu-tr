@@ -1,0 +1,10 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+ampm	Hoseng	Thapama
+months	Pherekgong	Hlakola	Hlakubele	Mmesa	Motsheanong	Phupjane	Phupu	Phato	Lwetse	Mphalane	Pudungwana	Tshitwe	
+shortMonths	Phe	Kol	Ube	Mme	Mot	Jan	Upu	Pha	Leo	Mph	Pun	Tsh	
+weekdays		Sontaha	Mantaha	Labobedi	Laboraro	Labone	Labohlano	Moqebelo
+shortWeekdays		Son	Mma	Bed	Rar	Ne	Hla	Moq
+lang.en	Senyesemane
+lang.st	Sesotho
+country.ZA	Afrika Borwa
+cur.ZAR	R

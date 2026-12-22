@@ -1,0 +1,353 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+eras	JC	AD
+ampm	Sub	Ngo
+months	Samwiyee	Fewriyee	Mars	Awril	Mee	Suwe	Sulet	Ut	Sàttumbar	Oktoobar	Nowàmbar	Desàmbar	
+shortMonths	Sam	Few	Mar	Awr	Mee	Suw	Sul	Ut	Sàt	Okt	Now	Des	
+weekdays		Dibéer	Altine	Talaata	Àlarba	Alxamis	Àjjuma	Aseer
+shortWeekdays		Dib	Alt	Tal	Àla	Alx	Àjj	Ase
+date	EEEE, d MMM, y	d MMMM, y	d MMM, y	dd-MM-y
+datetime	{1} - {0}	{1} - {0}	{1} - {0}	{1} - {0}
+lang.am	Amharik
+lang.as	Asame
+lang.az	Aserbayjane
+lang.ba	Baskir
+lang.be	Belaris
+lang.bg	Bilgaar
+lang.bn	Baŋla
+lang.bs	Bosñak
+lang.ca	Katalan
+lang.co	Kors
+lang.cs	Cek
+lang.cy	Wels
+lang.da	Danuwa
+lang.de	Almaa
+lang.dv	Diweyi
+lang.dz	Dsongkaa
+lang.el	Gereg
+lang.en	Àngale
+lang.eo	Esperantoo
+lang.es	Español
+lang.et	Estoñiye
+lang.eu	Bask
+lang.fa	Pers
+lang.ff	Pël
+lang.fi	Feylànde
+lang.fo	Feroos
+lang.fr	Farañse
+lang.ga	Irlànde
+lang.gd	Galuwaa bu Ekos
+lang.gl	Galisiye
+lang.gn	Garani
+lang.ha	Hawsa
+lang.he	Ebrë
+lang.hi	Endo
+lang.hr	Krowat
+lang.ht	Kereyolu Ayti
+lang.hu	Ongruwaa
+lang.hy	Armaniye
+lang.id	Endonesiye
+lang.in	Endonesiye
+lang.is	Islànde
+lang.it	Italiye
+lang.iu	Inuktitit
+lang.iw	Ebrë
+lang.ja	Sapone
+lang.ji	Yidis
+lang.ka	Sorsiye
+lang.kk	Kasax
+lang.km	Xmer
+lang.kn	Kannadaa
+lang.ko	Koreye
+lang.ku	Kurdi
+lang.ky	Kirgiis
+lang.lb	Liksàmbursuwaa
+lang.lo	Laaw
+lang.lt	Lituyaniye
+lang.lv	Letoniye
+lang.mg	Malagasi
+lang.mi	Mawri
+lang.mk	Maseduwaane
+lang.mn	Mongoliye
+lang.mr	Marati
+lang.mt	Malt
+lang.my	Birmes
+lang.ne	Nepale
+lang.nl	Neyerlànde
+lang.no	Nerwesiye
+lang.ny	Sewa
+lang.oc	Ositan
+lang.or	Oja
+lang.pl	Polone
+lang.ps	Pasto
+lang.pt	Purtugees
+lang.qu	Kesuwa
+lang.rm	Romaas
+lang.ro	Rumaniyee
+lang.ru	Rus
+lang.rw	Kinyarwànda
+lang.sd	Sindi
+lang.se	Penku Sami
+lang.si	Sinala
+lang.sk	Eslowaki (Eslowak)
+lang.sl	Esloweniye
+lang.so	Somali (làkk)
+lang.sq	Albane
+lang.sr	Serb
+lang.sv	Suweduwaa
+lang.tg	Tajis
+lang.th	Tay
+lang.ti	Tigriña
+lang.tk	Tirkmen
+lang.tr	Tirk
+lang.ug	Uygur
+lang.uk	Ikreniye
+lang.uz	Usbek
+lang.ve	Wenda
+lang.vi	Wiyetnaamiye
+lang.yi	Yidis
+lang.zh	Sinuwaa
+country.AD	Andoor
+country.AE	Emira Arab Ini
+country.AF	Afganistaŋ
+country.AG	Antiguwa ak Barbuda
+country.AI	Angiiy
+country.AL	Albani
+country.AM	Armeni
+country.AO	Àngolaa
+country.AQ	Antarktik
+country.AR	Arsàntin
+country.AS	Samowa bu Amerig
+country.AT	Ótiriis
+country.AU	Ostarali
+country.AX	Duni Aalànd
+country.AZ	Aserbayjaŋ
+country.BA	Bosni Ersegowin
+country.BB	Barbad
+country.BD	Bengalades
+country.BE	Belsig
+country.BF	Burkina Faaso
+country.BG	Bilgari
+country.BH	Bahreyin
+country.BJ	Benee
+country.BL	Saŋ Bartalemi
+country.BM	Bermid
+country.BN	Burney
+country.BO	Boliwi
+country.BQ	Pays-Bas bu Caraïbe
+country.BR	Beresil
+country.BT	Butaŋ
+country.BV	Dunu Buwet
+country.BY	Belaris
+country.BZ	Belis
+country.CA	Kanadaa
+country.CC	Duni Koko (Kilin)
+country.CD	Kongo (R K D)
+country.CF	Repiblik Sàntar Afrik
+country.CG	Réewum Kongo
+country.CH	Siwis
+country.CI	Kodiwaar
+country.CK	Duni Kuuk
+country.CL	Sili
+country.CM	Kamerun
+country.CN	Siin
+country.CO	Kolombi
+country.CR	Kosta Rika
+country.CU	Kuba
+country.CV	Kabo Werde
+country.CW	Kursawo
+country.CX	Dunu Kirismas
+country.CY	Siipar
+country.CZ	Réewum Cek
+country.DE	Almaañ
+country.DJ	Jibuti
+country.DK	Danmàrk
+country.DM	Dominik
+country.DO	Repiblik Dominiken
+country.DZ	Alseri
+country.EC	Ekwaatër
+country.EE	Estoni
+country.EG	Esipt
+country.EH	Sahara bu sowwu
+country.ER	Eritere
+country.ES	Españ
+country.ET	Ecopi
+country.FI	Finlànd
+country.FJ	Fijji
+country.FK	Duni Falkland
+country.FM	Mikoronesi
+country.FO	Duni Faro
+country.FR	Faraans
+country.GA	Gaboŋ
+country.GB	Ruwaayom Ini
+country.GD	Garanad
+country.GE	Seworsi
+country.GF	Guyaan Farañse
+country.GG	Gernase
+country.GH	Gana
+country.GI	Sibraltaar
+country.GL	Girinlànd
+country.GM	Gàmbi
+country.GN	Gine
+country.GP	Guwaadelup
+country.GQ	Gine Ekuwatoriyal
+country.GR	Gerees
+country.GS	Seworsi di Sid ak Duni Sàndwiis di Sid
+country.GT	Guwatemala
+country.GU	Guwam
+country.GW	Gine-Bisaawóo
+country.GY	Giyaan
+country.HK	Ooŋ Koŋ
+country.HM	Duni Hërd ak Duni MakDonald
+country.HN	Onduraas
+country.HR	Korowasi
+country.HT	Ayti
+country.HU	Ongari
+country.ID	Indonesi
+country.IE	Irlànd
+country.IL	Israyel
+country.IM	Dunu Maan
+country.IN	End
+country.IO	Terituwaaru Brëtaañ ci Oseyaa Enjeŋ
+country.IQ	Irag
+country.IR	Iraŋ
+country.IS	Islànd
+country.IT	Itali
+country.JE	Serse
+country.JM	Samayig
+country.JO	Sordani
+country.JP	Sàppoŋ
+country.KE	Keeña
+country.KG	Kirgistaŋ
+country.KH	Kàmboj
+country.KM	Komoor
+country.KN	Saŋ Kits ak Newis
+country.KP	Kore Noor
+country.KR	Corée du Sud
+country.KW	Kowet
+country.KY	Duni Kaymaŋ
+country.KZ	Kasaxstaŋ
+country.LA	Lawos
+country.LB	Libaa
+country.LC	Saŋ Lusi
+country.LI	Liktensteyin
+country.LK	Siri Lànka
+country.LR	Liberiya
+country.LS	Lesoto
+country.LT	Litiyani
+country.LU	Liksàmbur
+country.LV	Letoni
+country.LY	Libi
+country.MA	Marog
+country.MC	Monako
+country.MD	Moldawi
+country.ME	Montenegoro
+country.MF	Saŋ Marteŋ
+country.MG	Madagaskaar
+country.MH	Duni Marsaal
+country.MK	Maseduwaan bëj Gànnaar
+country.MM	Miyanmaar
+country.MN	Mongoli
+country.MO	Makaawo
+country.MP	Duni Mariyaan Noor
+country.MQ	Martinik
+country.MR	Mooritani
+country.MS	Mooseraa
+country.MT	Malt
+country.MU	Moriis
+country.MV	Maldiiw
+country.MX	Meksiko
+country.MY	Malesi
+country.MZ	Mosàmbig
+country.NA	Namibi
+country.NC	Nuwel Kaledoni
+country.NE	Niiseer
+country.NF	Dunu Norfolk
+country.NG	Niseriya
+country.NI	Nikaraguwa
+country.NL	Peyi Baa
+country.NO	Norwees
+country.NP	Nepaal
+country.NR	Nawru
+country.NU	Niw
+country.NZ	Nuwel Selànd
+country.OM	Omaan
+country.PF	Polinesi Farañse
+country.PG	Papuwasi Gine Gu Bees
+country.PH	Filipin
+country.PK	Pakistaŋ
+country.PL	Poloñ
+country.PM	Saŋ Peer ak Mikeloŋ
+country.PN	Duni Pitkayirn
+country.PR	Porto Riko
+country.PS	réew yu Palestine
+country.PT	Portigaal
+country.PW	Palaw
+country.PY	Paraguwe
+country.QA	Kataar
+country.RE	Reeñoo
+country.RO	Rumani
+country.RS	Serbi
+country.RU	Risi
+country.RW	Ruwànda
+country.SA	Arabi Sawudi
+country.SB	Duni Salmoon
+country.SC	Seysel
+country.SD	Sudaŋ
+country.SE	Suwed
+country.SG	Singapuur
+country.SH	Saŋ Eleen
+country.SI	Esloweni
+country.SJ	Swalbaar ak Jan Mayen
+country.SK	Eslowaki
+country.SL	Siyera Lewon
+country.SN	Senegaal
+country.SO	Somali
+country.SR	Sirinam
+country.SS	Sudaŋ di Sid
+country.ST	Sawo Tome ak Pirinsipe
+country.SV	El Salwadoor
+country.SX	Sin Marten
+country.SY	Siri
+country.SZ	Suwasilànd
+country.TC	Duni Tirk ak Kaykos
+country.TD	Càdd
+country.TF	Teer Ostraal gu Fraas
+country.TH	Taylànd
+country.TJ	Tajikistaŋ
+country.TK	Tokoloo
+country.TL	Timor Leste
+country.TM	Tirkmenistaŋ
+country.TN	Tinisi
+country.TR	Tirki
+country.TT	Tirinite ak Tobago
+country.TV	Tuwalo
+country.TW	Taywan
+country.TZ	Taŋsani
+country.UA	Ikeren
+country.UG	Ugànda
+country.UM	Duni Amerig Utar meer
+country.US	Etaa Sini
+country.UY	Uruge
+country.UZ	Usbekistaŋ
+country.VA	Site bu Watikaa
+country.VC	Saŋ Weesaa ak Garanadin
+country.VE	Wenesiyela
+country.VG	Duni Wirsin yu Brëtaañ
+country.VI	Duni Wirsin yu Etaa-sini
+country.VN	Wiyetnam
+country.VU	Wanuatu
+country.WF	Walis ak Futuna
+country.WS	Samowa
+country.YE	Yaman
+country.YT	Mayot
+country.ZA	Afrik di Sid
+country.ZM	Sàmbi
+country.ZW	Simbabwe
+cur.EGP	EGPP
+cur.MDL	Vote MDL
+cur.GHS	GHS.
+cur.GIP	GIIP
+cur.GTQ	GT Q
+cur.USD	$
+cur.NGN	NGN.
+cur.HRK	HRKS

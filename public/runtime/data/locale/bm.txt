@@ -1,0 +1,262 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	J.-C. ɲɛ	ni J.-C.
+months	zanwuye	feburuye	marisi	awirili	mɛ	zuwɛn	zuluye	uti	sɛtanburu	ɔkutɔburu	nowanburu	desanburu	
+shortMonths	zan	feb	mar	awi	mɛ	zuw	zul	uti	sɛt	ɔku	now	des	
+weekdays		kari	ntɛnɛ	tarata	araba	alamisa	juma	sibiri
+shortWeekdays		kar	ntɛ	tar	ara	ala	jum	sib
+date	EEEE d MMMM y	d MMMM y	d MMM, y	d/M/y
+lang.ak	akankan
+lang.am	amarikikan
+lang.ar	larabukan
+lang.be	biyelorisikan
+lang.bg	buligarikan
+lang.bm	bamanakan
+lang.bn	bɛngalikan
+lang.cs	cɛkikan
+lang.de	alimaɲikan
+lang.el	gɛrɛsikan
+lang.en	angilɛkan
+lang.es	esipaɲolkan
+lang.fa	perisanikan
+lang.fr	tubabukan
+lang.ha	awusakan
+lang.hi	inidikan
+lang.hu	oŋirikan
+lang.id	Ɛndonezikan
+lang.ig	igibokan
+lang.in	Ɛndonezikan
+lang.it	italikan
+lang.ja	zapɔnekan
+lang.jv	javanekan
+lang.km	kambojikan
+lang.ko	korekan
+lang.ms	malɛzikan
+lang.my	birimanikan
+lang.ne	nepalekan
+lang.nl	olandekan
+lang.pa	pɛnijabikan
+lang.pl	polonekan
+lang.pt	pɔritigalikan
+lang.ro	rumanikan
+lang.ru	irisikan
+lang.rw	ruwandakan
+lang.so	somalikan
+lang.sv	suwɛdikan
+lang.ta	tamulikan
+lang.th	tayikan
+lang.tr	turikikan
+lang.uk	ukɛrɛnikan
+lang.ur	urudukan
+lang.vi	wiyɛtinamukan
+lang.yo	yorubakan
+lang.zh	siniwakan
+lang.zu	zulukan
+country.AD	Andɔr
+country.AE	Arabu mara kafoli
+country.AF	Afiganistaŋ
+country.AG	Antiga-ni-Barbuda
+country.AI	Angiya
+country.AL	Alibani
+country.AM	Arimeni
+country.AR	Arizantin
+country.AS	Samowa amerikani
+country.AT	Otirisi
+country.AU	Ositirali
+country.AZ	Azɛrbayjaŋ
+country.BA	Bozni-Ɛrizigovini
+country.BB	Barbadi
+country.BD	Bɛngiladɛsi
+country.BE	Bɛliziki
+country.BF	Burukina Faso
+country.BG	Buligari
+country.BH	Bareyini
+country.BJ	Benɛn
+country.BM	Bermudi
+country.BN	Burinɛyi
+country.BO	Bolivi
+country.BR	Berezili
+country.BS	Bahamasi
+country.BT	Butaŋ
+country.BW	Bɔtisiwana
+country.BY	Belarusi
+country.BZ	Belizi
+country.CA	Kanada
+country.CD	Kongo ka republiki demɔkratiki
+country.CF	Santarafiriki
+country.CG	Kongo
+country.CH	Suwisi
+country.CI	Kodiwari
+country.CK	Kuki Gun
+country.CL	Sili
+country.CM	Kameruni
+country.CN	Siniwajamana
+country.CO	Kolombi
+country.CR	Kɔsitarika
+country.CU	Kuba
+country.CV	Capivɛrdi
+country.CY	Cipri
+country.CZ	Ceki republiki
+country.DE	Alimaɲi
+country.DJ	Jibuti
+country.DK	Danemarki
+country.DM	Dɔminiki
+country.DO	Dɔmimiki republiki
+country.DZ	Alizeri
+country.EC	Ekwatɔr
+country.EE	Esetoni
+country.EG	Eziputi
+country.ER	Eritere
+country.ES	Esipaɲi
+country.ET	Etiopi
+country.FI	Finilandi
+country.FK	Maluwini Gun
+country.FM	Mikironesi
+country.FR	Faransi
+country.GA	Gabɔŋ
+country.GB	Angilɛtɛri
+country.GD	Granadi
+country.GE	Zeyɔrzi
+country.GF	Faransi ka gwiyani
+country.GH	Gana
+country.GI	Zibralitari
+country.GL	Gɔrɔhenelandi
+country.GM	Ganbi
+country.GN	Gine
+country.GP	Gwadelup
+country.GQ	Gine ekwatɔri
+country.GR	Gɛrɛsi
+country.GT	Gwatemala
+country.GU	Gwam
+country.GW	Gine Bisawo
+country.GY	Gwiyana
+country.HN	Hɔndirasi
+country.HR	Kroasi
+country.HT	Ayiti
+country.HU	Hɔngri
+country.ID	Ɛndonezi
+country.IE	Irilandi
+country.IL	Isirayeli
+country.IN	Ɛndujamana
+country.IQ	Iraki
+country.IR	Iraŋ
+country.IS	Isilandi
+country.IT	Itali
+country.JM	Zamayiki
+country.JO	Zɔrdani
+country.JP	Zapɔn
+country.KE	Keniya
+country.KG	Kirigizisitaŋ
+country.KH	Kamboji
+country.KM	Komɔri
+country.KN	Kristɔfo-Senu-ni-Ɲevɛs
+country.KP	Kɛɲɛka Kore
+country.KR	Worodugu Kore
+country.KW	Kowɛti
+country.KY	Bama Gun
+country.KZ	Kazakistaŋ
+country.LA	Layosi
+country.LB	Libaŋ
+country.LC	Lusi-Senu
+country.LI	Lisɛnsitayini
+country.LK	Sirilanka
+country.LR	Liberiya
+country.LS	Lesoto
+country.LT	Lituyani
+country.LU	Likisanburu
+country.LV	Letoni
+country.LY	Libi
+country.MA	Marɔku
+country.MC	Monako
+country.MD	Molidavi
+country.MG	Madagasikari
+country.MH	Marisali Gun
+country.MM	Myanimari
+country.MN	Moŋoli
+country.MP	Kɛɲɛka Mariyani Gun
+country.MQ	Maritiniki
+country.MR	Mɔritani
+country.MS	Moŋsera
+country.MT	Malti
+country.MU	Morisi
+country.MV	Maldivi
+country.MX	Meksiki
+country.MY	Malɛzi
+country.MZ	Mozanbiki
+country.NA	Namibi
+country.NC	Kaledoni Koura
+country.NE	Nizɛri
+country.NF	Nɔrofoliki Gun
+country.NG	Nizeriya
+country.NI	Nikaragwa
+country.NL	Peyiba
+country.NO	Nɔriwɛzi
+country.NP	Nepali
+country.NR	Nawuru
+country.NU	Nyuwe
+country.NZ	Zelandi Koura
+country.OM	Omaŋ
+country.PF	Faransi ka polinezi
+country.PG	Papuwasi-Gine-Koura
+country.PH	Filipini
+country.PK	Pakisitaŋ
+country.PL	Poloɲi
+country.PM	Piyɛri-Senu-ni-Mikelɔŋ
+country.PN	Pitikarini
+country.PR	Pɔrotoriko
+country.PS	Palesitini
+country.PT	Pɔritigali
+country.PW	Palawu
+country.PY	Paraguwayi
+country.QA	Katari
+country.RE	Reyuɲɔŋ
+country.RO	Rumani
+country.RU	Irisi
+country.RW	Ruwanda
+country.SA	Arabiya Sawudiya
+country.SB	Salomo Gun
+country.SC	Sesɛli
+country.SD	Sudaŋ
+country.SE	Suwɛdi
+country.SG	Sɛngapuri
+country.SH	Ɛlɛni Senu
+country.SI	Sloveni
+country.SK	Slowaki
+country.SL	Siyera Lewɔni
+country.SM	Marini-Senu
+country.SN	Senegali
+country.SO	Somali
+country.SR	Surinami
+country.ST	Sawo Tome-ni-Prinicipe
+country.SV	Salivadɔr
+country.SY	Siri
+country.SZ	Swazilandi
+country.TC	Turiki Gun ni Kayiki
+country.TD	Cadi
+country.TH	Tayilandi
+country.TJ	Tajikisitani
+country.TK	Tokelo
+country.TL	Kɔrɔn Timɔr
+country.TM	Turikimenisitani
+country.TN	Tunizi
+country.TR	Turiki
+country.TT	Trinite-ni-Tobago
+country.TW	Tayiwani
+country.TZ	Tanzani
+country.UA	Ukɛrɛni
+country.US	Ameriki
+country.UY	Urugwayi
+country.UZ	Uzebekisitani
+country.VA	Vatikaŋ
+country.VC	Vinisɛn-Senu-ni-Grenadini
+country.VE	Venezuwela
+country.VG	Angilɛ ka Sungurunnin Gun
+country.VI	Ameriki ka Sungurunnin Gun
+country.VN	Wiyɛtinamu
+country.VU	Vanuwatu
+country.WF	Walisi-ni-Futuna
+country.WS	Samowa
+country.YE	Yemɛni
+country.YT	Mayoti
+country.ZA	Worodugu Afriki
+country.ZM	Zanbi
+country.ZW	Zimbabuwe

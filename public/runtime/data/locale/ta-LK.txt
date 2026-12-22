@@ -1,0 +1,5 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	Rs.	LKR	%	‰	-
+time	HH:mm:ss zzzz	HH:mm:ss z	HH:mm:ss	HH:mm
+week	2	1
+cur.LKR	Rs.
+cur.PHP

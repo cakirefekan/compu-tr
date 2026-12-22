@@ -1,0 +1,9 @@
+cur.INR
+cur.JPY
+cur.KRW
+cur.MXN
+cur.VND
+cur.HKD
+cur.BRL
+cur.TWD
+cur.USD

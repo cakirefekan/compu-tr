@@ -1,0 +1,449 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	ບໍ່​ແມ່ນ​ໂຕ​ເລກ	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00;¤-#,##0.00
+eras	ກ່ອນ ຄ.ສ.	ຄ.ສ.
+ampm	ກ່ອນທ່ຽງ	ຫຼັງທ່ຽງ
+months	ມັງກອນ	ກຸມພາ	ມີນາ	ເມສາ	ພຶດສະພາ	ມິຖຸນາ	ກໍລະກົດ	ສິງຫາ	ກັນຍາ	ຕຸລາ	ພະຈິກ	ທັນວາ	
+shortMonths	ມ.ກ.	ກ.ພ.	ມ.ນ.	ມ.ສ.	ພ.ພ.	ມິ.ຖ.	ກ.ລ.	ສ.ຫ.	ກ.ຍ.	ຕ.ລ.	ພ.ຈ.	ທ.ວ.	
+weekdays		ວັນອາທິດ	ວັນຈັນ	ວັນອັງຄານ	ວັນພຸດ	ວັນພະຫັດ	ວັນສຸກ	ວັນເສົາ
+shortWeekdays		ອາທິດ	ຈັນ	ອັງຄານ	ພຸດ	ພະຫັດ	ສຸກ	ເສົາ
+date	EEEE, d MMMM y	d MMMM y	d MMM y	d/M/y
+time	H ໂມງ m ນາທີ ss ວິນາທີ zzzz	H ໂມງ m ນາທີ ss ວິນາທີ z	H:mm:ss	H:mm
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	ອະຟາ
+lang.ab	ແອບຄາຊຽນ
+lang.ae	ອາເວັສແຕນ
+lang.af	ອາຟຣິການ
+lang.ak	ອາການ
+lang.am	ອຳຮາຣິກ
+lang.an	ອາຣາໂກເນັດ
+lang.ar	ອາຣັບ
+lang.as	ອັສຊາມີສ
+lang.av	ອາວາຣິກ
+lang.ay	ອາຍມາລາ
+lang.az	ອາເຊີໄບຈານິ
+lang.ba	ບາຣກີ
+lang.be	ເບລາຣັສຊຽນ
+lang.bg	ບັງກາຣຽນ
+lang.bi	ບິສລະມາ
+lang.bm	ບາມບາຣາ
+lang.bn	ເບັງກາລີ
+lang.bo	ທິເບທັນ
+lang.br	ເບຣຕັນ
+lang.bs	ບອສນຽນ
+lang.ca	ຄາຕາລານ
+lang.ce	ຊີເຄນ
+lang.ch	ຊາມໍໂຣ
+lang.co	ຄໍຊິກາ
+lang.cr	ຄີ
+lang.cs	ເຊກ
+lang.cu	ໂບດສລາວິກ
+lang.cv	ຊູວາຊ
+lang.cy	ເວວ
+lang.da	ແດນິຊ
+lang.de	ເຢຍລະມັນ
+lang.dv	ດີວີຮີ
+lang.dz	ດີຊອງຄາ
+lang.ee	ອິວາ
+lang.el	ກຣີກ
+lang.en	ອັງກິດ
+lang.eo	ເອສປາຍ
+lang.es	ສະແປນນິຊ
+lang.et	ເອສໂຕນຽນ
+lang.eu	ບັສກີ
+lang.fa	ເປີຊຽນ
+lang.ff	ຟູລາ
+lang.fi	ຟິນນິຊ
+lang.fj	ຟິຈຽນ
+lang.fo	ຟາໂຣສ
+lang.fr	ຝຣັ່ງ
+lang.fy	ຟຣິຊຽນ ຕາເວັນຕົກ
+lang.ga	ໄອຣິສ
+lang.gd	ສະກັອດເກລິກ
+lang.gl	ກາລິຊຽນ
+lang.gn	ກົວຣານີ
+lang.gu	ກູຈາຣາຕິ
+lang.gv	ແມງຊ໌
+lang.ha	ເຮົາຊາ
+lang.he	ຮີບຣິວ
+lang.hi	ຮິນດິ
+lang.ho	ຮິຣິໂມຕູ
+lang.hr	ໂຄຣເອທຽນ
+lang.ht	ໄຮຕຽນ
+lang.hu	ຮັງກາຣຽນ
+lang.hy	ອາເມນຽນ
+lang.hz	ເຮິຮິໂຣ
+lang.ia	ອິນເຕີລິງລົວ
+lang.id	ອິນໂດເນຊຽນ
+lang.ie	ອິນເຕີລິງກຣີ
+lang.ig	ອິກໂບ
+lang.ii	ເສສວນ ອີ
+lang.ik	ອິນນູປຽກ
+lang.in	ອິນໂດເນຊຽນ
+lang.io	ອີໂດ
+lang.is	ໄອສແລນດິກ
+lang.it	ອິຕາລຽນ
+lang.iu	ອິນນຸກຕິຕັດ
+lang.iw	ຮີບຣິວ
+lang.ja	ຍີ່ປຸ່ນ
+lang.ji	ຢິວ
+lang.jv	ຈາແວນີສ
+lang.ka	ຈໍຈຽນ
+lang.kg	ຄອງໂກ
+lang.ki	ຄິຄູຢຸ
+lang.kj	ກວນຍາມາ
+lang.kk	ຄາຊັກ
+lang.kl	ກຣີນແລນລິດ
+lang.km	ຂະເໝນ
+lang.kn	ຄັນນາດາ
+lang.ko	ເກົາຫລີ
+lang.kr	ຄານຸລິ
+lang.ks	ຄາສເມຍຣິ
+lang.ku	ເຄີດິສ
+lang.kv	ໂຄມິ
+lang.kw	ຄໍນິຊ
+lang.ky	ເກຍກີສ
+lang.la	ລາຕິນ
+lang.lb	ລັກເຊມບວກກິຊ
+lang.lg	ແກນດາ
+lang.li	ລິມເບີກີຊ
+lang.ln	ລິງກາລາ
+lang.lo	ລາວ
+lang.lt	ລິທົວນຽນ
+lang.lu	ລູບາ-ຄາຕັງກາ
+lang.lv	ລັດວຽນ
+lang.mg	ມາລາກາສຊີ
+lang.mh	ມາຊານເລັດ
+lang.mi	ມາວຣິ
+lang.mk	ແມຊິໂດນຽນ
+lang.ml	ມາເລອາລຳ
+lang.mn	ມອງໂກເລຍ
+lang.mr	ມາຣາທີ
+lang.ms	ມາເລ
+lang.mt	ມອລທີສ
+lang.my	ມຽນມາ
+lang.na	ນາຢູລູ
+lang.nb	ນໍເວຈຽນ ບັອກມອລ
+lang.nd	ເອັນເດເບເລເໜືອ
+lang.ne	ເນປາລີ
+lang.ng	ເອັນດອງກາ
+lang.nl	ດັຊ
+lang.nn	ນໍເວຈຽນ ນີນອກ
+lang.no	ນໍເວຈຽນ
+lang.nr	ນີບີລີໃຕ້
+lang.nv	ນາວາໂຈ
+lang.ny	ນານຈາ
+lang.oc	ອັອກຊີຕານ
+lang.oj	ໂອຈິບວາ
+lang.om	ໂອໂຣໂມ
+lang.or	ໂອເດຍ
+lang.os	ອອດເຊຕິກ
+lang.pa	ປັນຈາບີ
+lang.pi	ປາລີ
+lang.pl	ໂປລິຊ
+lang.ps	ປາສໂຕ
+lang.pt	ປອກຕຸຍກິສ
+lang.qu	ຄີຊົວ
+lang.rm	ໂຣແມນຊ໌
+lang.rn	ຣຸນດິ
+lang.ro	ໂຣແມນຽນ
+lang.ru	ລັດເຊຍ
+lang.rw	ຄິນຢາວານດາ
+lang.sa	ສັນສະກຣິດ
+lang.sc	ສາດີນຽນ
+lang.sd	ສິນທິ
+lang.se	ຊາມິເໜືອ
+lang.sg	ແຊງໂກ
+lang.si	ສິນຫາລາ
+lang.sk	ສະໂລແວັກ
+lang.sl	ສະໂລເວນຽນ
+lang.sm	ຊາມົວ
+lang.sn	ໂຊນາ
+lang.so	ໂຊມາລີ
+lang.sq	ອານບານຽນ
+lang.sr	ເຊີບຽນ
+lang.ss	ສະວາຕິ
+lang.st	ໂຊໂທໃຕ້
+lang.su	ຊຸນແດນນີສ
+lang.sv	ສະວີດິຊ
+lang.sw	ຊວາຮີລິ
+lang.ta	ທາມິລ
+lang.te	ເຕລູກູ
+lang.tg	ທາຈິກ
+lang.th	ໄທ
+lang.ti	ຕິກຣິນຢາ
+lang.tk	ເທີກເມັນ
+lang.tl	ຕາກາລອກ
+lang.tn	ເຕສະວານາ
+lang.to	ທອງການ
+lang.tr	ເທີຄິຊ
+lang.ts	ເຕຊອງກາ
+lang.tt	ທາທາ
+lang.tw	ທວີ
+lang.ty	ຕາຮີຕຽນ
+lang.ug	ອຸຍເຄີ
+lang.uk	ຢູເຄຣນຽນ
+lang.ur	ອູຣດູ
+lang.uz	ອຸສເບກ
+lang.ve	ເວນດາ
+lang.vi	ຫວຽດນາມ
+lang.vo	ໂວລາພັກ
+lang.wa	ວໍລູມ
+lang.wo	ວໍລອບ
+lang.xh	ໂຮຊາ
+lang.yi	ຢິວ
+lang.yo	ໂຢຣູບາ
+lang.za	ຊວາງ
+lang.zh	ຈີນ
+lang.zu	ຊູລູ
+country.AD	ອັນດໍຣາ
+country.AE	ສະຫະລັດອາຣັບເອມິເຣດ
+country.AF	ອາຟການິດສະຖານ
+country.AG	ແອນທິກົວ ແລະ ບາບູດາ
+country.AI	ແອນກຸຍລາ
+country.AL	ແອວເບເນຍ
+country.AM	ອາເມເນຍ
+country.AO	ແອງໂກລາ
+country.AQ	ແອນຕາດຕິກາ
+country.AR	ອາເຈນທິນາ
+country.AS	ອາເມຣິກາ ຊາມົວ
+country.AT	ອອສເທຣຍ
+country.AU	ອອສເຕຣເລຍ
+country.AW	ອາຣູບາ
+country.AX	ຫມູ່ເກາະໂອລັນ
+country.AZ	ອາເຊີໄບຈານ
+country.BA	ບອດສະເນຍ ແລະ ແຮສໂກວີນາ
+country.BB	ບາບາໂດສ
+country.BD	ບັງກະລາເທດ
+country.BE	ເບວຢຽມ
+country.BF	ເບີກິນາ ຟາໂຊ
+country.BG	ບັງກາເຣຍ
+country.BH	ບາເຣນ
+country.BI	ບູຣຸນດິ
+country.BJ	ເບນິນ
+country.BL	ເຊນ ບາເທເລມີ
+country.BM	ເບີມິວດາ
+country.BN	ບຣູໄນ
+country.BO	ໂບລິເວຍ
+country.BQ	ຄາຣິບບຽນ ເນເທີແລນ
+country.BR	ບຣາຊິວ
+country.BS	ບາຮາມາສ
+country.BT	ພູຖານ
+country.BV	ເກາະບູເວດ
+country.BW	ບອດສະວານາ
+country.BY	ເບລາຣຸສ
+country.BZ	ເບລີຊ
+country.CA	ແຄນາດາ
+country.CC	ຫມູ່ເກາະໂກໂກສ
+country.CD	ຄອງໂກ - ຄິນຊາຊາ
+country.CF	ສາທາລະນະລັດອາຟຣິກາກາງ
+country.CG	ຄອງໂກ - ບຣາຊາວິວ
+country.CH	ສະວິດເຊີແລນ
+country.CI	ໂຄຕີ ວົວ
+country.CK	ໝູ່ເກາະຄຸກ
+country.CL	ຊິລີ
+country.CM	ຄາເມຣູນ
+country.CN	ຈີນ
+country.CO	ໂຄລົມເບຍ
+country.CR	ໂຄສຕາ ຣິກາ
+country.CU	ຄິວບາ
+country.CV	ເຄບ ເວີດ
+country.CW	ຄູຣາຊາວ
+country.CX	ເກາະຄຣິສມາດ
+country.CY	ໄຊປຣັສ
+country.CZ	ເຊັກເຊຍ
+country.DE	ເຢຍລະມັນ
+country.DJ	ຈິບູຕິ
+country.DK	ເດນມາກ
+country.DM	ໂດມີນິຄາ
+country.DO	ສາທາລະນະລັດ ໂດມິນິກັນ
+country.DZ	ອັລຈິເຣຍ
+country.EC	ເອກວາດໍ
+country.EE	ເອສໂຕເນຍ
+country.EG	ອີຢິບ
+country.EH	ຊາຮາຣາຕາເວັນຕົກ
+country.ER	ເອຣິເທຣຍ
+country.ES	ສະເປນ
+country.ET	ອີທິໂອເປຍ
+country.FI	ຟິນແລນ
+country.FJ	ຟິຈິ
+country.FK	ຫມູ່ເກາະຟອກແລນ
+country.FM	ໄມໂຄຣນີເຊຍ
+country.FO	ຫມູ່ເກາະແຟໂຣ
+country.FR	ຝຣັ່ງ
+country.GA	ກາບອນ
+country.GB	ສະຫະລາດຊະອະນາຈັກ
+country.GD	ເກຣເນດາ
+country.GE	ຈໍເຈຍ
+country.GF	ເຟຣນຊ໌ ກຸຍອານາ
+country.GG	ເກີນຊີ
+country.GH	ການາ
+country.GI	ຈິບບຣອນທາ
+country.GL	ກຣີນແລນ
+country.GM	ສາທາລະນະລັດແກມເບຍ
+country.GN	ກິນີ
+country.GP	ກົວດາລູບ
+country.GQ	ເອຄົວໂທຣຽວ ກີນີ
+country.GR	ກຣີຊ
+country.GS	ໝູ່ເກາະ ຈໍເຈຍຕອນໃຕ້ ແລະ ແຊນວິດຕອນໃຕ້
+country.GT	ກົວເທມາລາ
+country.GU	ກວາມ
+country.GW	ກິນີ-ບິສເຊົາ
+country.GY	ກາຍຢານາ
+country.HK	ຮົງກົງ ເຂດປົກຄອງພິເສດ ຈີນ
+country.HM	ໝູ່ເກາະເຮີດ & ແມັກໂດນອລ
+country.HN	ຮອນດູຣັສ
+country.HR	ໂຄຣເອເທຍ
+country.HT	ໄຮຕິ
+country.HU	ຮັງກາຣີ
+country.ID	ອິນໂດເນເຊຍ
+country.IE	ໄອແລນ
+country.IL	ອິສຣາເອວ
+country.IM	ເອວ ອອບ ແມນ
+country.IN	ອິນເດຍ
+country.IO	ເຂດແດນອັງກິດໃນມະຫາສະໝຸດອິນເດຍ
+country.IQ	ອີຣັກ
+country.IR	ອີຣານ
+country.IS	ໄອສແລນ
+country.IT	ອິຕາລີ
+country.JE	ເຈີຊີ
+country.JM	ຈາໄມຄາ
+country.JO	ຈໍແດນ
+country.JP	ຍີ່ປຸ່ນ
+country.KE	ເຄນຢາ
+country.KG	ຄຽກກິດສະຖານ
+country.KH	ກຳປູເຈຍ
+country.KI	ຄິຣິບາທິ
+country.KM	ໂຄໂມໂຣສ
+country.KN	ເຊນ ຄິດ ແລະ ເນວິສ
+country.KP	ເກົາຫລີເໜືອ
+country.KR	ເກົາຫລີໃຕ້
+country.KW	ກູເວດ
+country.KY	ໝູ່ເກາະ ເຄແມນ
+country.KZ	ຄາຊັກສະຖານ
+country.LA	ລາວ
+country.LB	ເລບານອນ
+country.LC	ເຊນ ລູເຊຍ
+country.LI	ລິດເທນສະຕາຍ
+country.LK	ສີລັງກາ
+country.LR	ລິເບີເຣຍ
+country.LS	ເລໂຊໂທ
+country.LT	ລິທົວເນຍ
+country.LU	ລຸກແຊມເບີກ
+country.LV	ລັດເວຍ
+country.LY	ລິເບຍ
+country.MA	ໂມຣັອກໂຄ
+country.MC	ໂມນາໂຄ
+country.MD	ໂມນໂດວາ
+country.ME	ມອນເຕເນໂກຣ
+country.MF	ເຊນ ມາທິນ
+country.MG	ມາດາກາສະກາ
+country.MH	ຫມູ່ເກາະມາແຊວ
+country.MK	ແມຊິໂດເນຍເໜືອ
+country.ML	ມາລີ
+country.MM	ມຽນມາ (ເບີມາ)
+country.MN	ມອງໂກເລຍ
+country.MO	ມາກາວ ເຂດປົກຄອງພິເສດ ຈີນ
+country.MP	ໝູ່ເກາະມາເຣຍນາຕອນເໜືອ
+country.MQ	ມາຕິນີກ
+country.MR	ມົວຣິເທເນຍ
+country.MS	ມອນເຊີຣາດ
+country.MT	ມອນທາ
+country.MU	ມົວຣິຊຽສ
+country.MV	ມັນດິຟ
+country.MW	ມາລາວີ
+country.MX	ເມັກຊິໂກ
+country.MY	ມາເລເຊຍ
+country.MZ	ໂມແຊມບິກ
+country.NA	ນາມີເບຍ
+country.NC	ນິວ ຄາເລໂດເນຍ
+country.NE	ນິເຈີ
+country.NF	ເກາະນໍໂຟກ
+country.NG	ໄນຈີເຣຍ
+country.NI	ນິກຄາຣາກົວ
+country.NL	ເນເທີແລນ
+country.NO	ນໍເວ
+country.NP	ເນປານ
+country.NR	ນາອູຣູ
+country.NU	ນີອູເອ
+country.NZ	ນິວຊີແລນ
+country.OM	ໂອມານ
+country.PA	ພານາມາ
+country.PE	ເປຣູ
+country.PF	ເຟຣນຊ໌ ໂພລິນີເຊຍ
+country.PG	ປາປົວນິວກີນີ
+country.PH	ຟິລິບປິນ
+country.PK	ປາກິດສະຖານ
+country.PL	ໂປແລນ
+country.PM	ເຊນ ປີແອ ມິເກວລອນ
+country.PN	ໝູ່ເກາະພິດແຄນ
+country.PR	ເພືອໂຕ ຣິໂກ
+country.PS	ດິນແດນປາເລດສະຕິນ
+country.PT	ພອລທູໂກ
+country.PW	ປາລາວ
+country.PY	ພາຣາກວຍ
+country.QA	ກາຕາ
+country.RE	ເຣອູນິຍົງ
+country.RO	ໂຣແມເນຍ
+country.RS	ເຊີເບຍ
+country.RU	ຣັດເຊຍ
+country.RW	ຣວັນດາ
+country.SA	ຊາອຸດິ ອາຣາເບຍ
+country.SB	ຫມູ່ເກາະໂຊໂລມອນ
+country.SC	ເຊເຊວເລສ
+country.SD	ຊູດານ
+country.SE	ສະວີເດັນ
+country.SG	ສິງກະໂປ
+country.SH	ເຊນ ເຮເລນາ
+country.SI	ສະໂລເວເນຍ
+country.SJ	ສະວາບາ ແລະ ແຢນ ມາເຢນ
+country.SK	ສະໂລວາເກຍ
+country.SL	ເຊຍຣາ ລີໂອນ
+country.SM	ແຊນ ມາຣິໂນ
+country.SN	ເຊນີໂກລ
+country.SO	ໂຊມາເລຍ
+country.SR	ຊູຣິນາມ
+country.SS	ຊູດານໃຕ້
+country.ST	ເຊົາທູເມ ແລະ ພຣິນຊິບ
+country.SV	ເອວ ຊໍວາດໍ
+country.SX	ຊິນ ມາເທັນ
+country.SY	ຊີເຣຍ
+country.SZ	​ເອ​ສະ​ວາ​ຕິ​ນີ
+country.TC	ໝູ່ເກາະ ເທີກ ແລະ ໄຄໂຄສ
+country.TD	ຊາດ
+country.TF	ເຂດແດນທາງໃຕ້ຂອງຝຮັ່ງ
+country.TG	ໂຕໂກ
+country.TH	ໄທ
+country.TJ	ທາຈິກິດສະຖານ
+country.TK	ໂຕເກເລົາ
+country.TL	ທິມໍ-ເລສເຕ
+country.TM	ເທີກເມນິສະຖານ
+country.TN	ຕູນິເຊຍ
+country.TO	ທອງກາ
+country.TR	ເທີຄີ
+country.TT	ທຣິນິແດດ ແລະ ໂທແບໂກ
+country.TV	ຕູວາລູ
+country.TW	ໄຕ້ຫວັນ
+country.TZ	ທານຊາເນຍ
+country.UA	ຢູເຄຣນ
+country.UG	ອູການດາ
+country.UM	ໝູ່ເກາະຮອບນອກຂອງສະຫະລັດຯ
+country.US	ສະຫະລັດ
+country.UY	ອູຣຸກວຍ
+country.UZ	ອຸສເບກິສະຖານ
+country.VA	ນະຄອນ ວາຕິກັນ
+country.VC	ເຊນ ວິນເຊນ ແລະ ເກຣເນດິນ
+country.VE	ເວເນຊູເອລາ
+country.VG	ໝູ່ເກາະ ເວີຈິນຂອງອັງກິດ
+country.VI	ໝູ່ເກາະ ເວີຈິນ ຂອງສະຫະລັດ
+country.VN	ຫວຽດນາມ
+country.VU	ວານົວຕູ
+country.WF	ວາລລິສ ແລະ ຟູຕູນາ
+country.WS	ຊາມົວ
+country.YE	ເຢເມນ
+country.YT	ມາຢັອດ
+country.ZA	ອາຟຣິກາໃຕ້
+country.ZM	ແຊມເບຍ
+country.ZW	ຊິມບັບເວ
+cur.LAK	₭
+cur.THB	฿
+cur.PHP

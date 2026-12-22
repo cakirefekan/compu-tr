@@ -1,0 +1,196 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+ampm	ǁgoagas	ǃuias
+months	ǃKhanni	ǃKhanǀgôab	ǀKhuuǁkhâb	ǃHôaǂkhaib	ǃKhaitsâb	Gamaǀaeb	ǂKhoesaob	Aoǁkhuumûǁkhâb	Taraǀkhuumûǁkhâb	ǂNûǁnâiseb	ǀHooǂgaeb	Hôasoreǁkhâb	
+weekdays		Sontaxtsees	Mantaxtsees	Denstaxtsees	Wunstaxtsees	Dondertaxtsees	Fraitaxtsees	Satertaxtsees
+shortWeekdays		Son	Ma	De	Wu	Do	Fr	Sat
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.ak	Akangowab
+lang.am	Amharicgowab
+lang.ar	Arabiǁî gowab
+lang.be	Belarusanǁî gowab
+lang.bg	Bulgariaǁî gowab
+lang.bn	Bengaliǁî gowab
+lang.cs	Czechǁî gowab
+lang.de	Duits
+lang.el	Xriks
+lang.en	Engels
+lang.es	Spaans
+lang.fa	Persiaǁî gowab
+lang.fr	Frans
+lang.ha	Hausagowab
+lang.hi	Hindigowab
+lang.hu	Hungariaǁî gowab
+lang.id	Indonesiaǁî gowab
+lang.ig	Igbogowab
+lang.in	Indonesiaǁî gowab
+lang.it	Italians
+lang.ja	Japanees
+lang.km	Khmerǁî gowab, Central
+lang.ko	Koreaǁî gowab
+lang.ms	Malayǁî gowab
+lang.my	Burmesǁî gowab
+lang.ne	Nepalǁî gowab
+lang.nl	Hollands
+lang.pa	Punjabigowab
+lang.pl	Poleǁî gowab
+lang.pt	Portugees
+lang.ro	Romaniaǁî gowab
+lang.ru	Russiaǁî gowab
+lang.rw	Rwandaǁî gowab
+lang.so	Somaliǁî gowab
+lang.sv	Swedeǁî gowab
+lang.ta	Tamilǁî gowab
+lang.th	Thaiǁî gowab
+lang.tr	Turkeǁî gowab
+lang.uk	Ukrainiaǁî gowab
+lang.ur	Urduǁî gowab
+lang.vi	Vietnamǁî gowab
+lang.yo	Yorubab
+lang.zh	Chineesǁî gowab, Mandarinni
+lang.zu	Zulub
+country.AD	Andorrab
+country.AF	Afghanistanni
+country.AG	Antiguab tsî Barbudab
+country.AI	Anguillab
+country.AL	Albaniab
+country.AM	Armeniab
+country.AO	Angolab
+country.AR	Argentinab
+country.AS	Americab Samoab
+country.AT	Austriab
+country.AU	Australieb
+country.AW	Arubab
+country.AZ	Azerbaijanni
+country.BA	Bosniab tsî Herzegovinab
+country.BD	Banglades
+country.BE	Belgiummi
+country.BF	Burkina Fasob
+country.BG	Bulgariab
+country.BI	Burundib
+country.BJ	Benins
+country.BM	Bermudas
+country.BO	Boliviab
+country.BR	Braziliab
+country.BT	Bhutans
+country.BW	Botswanab
+country.CA	Kanadab
+country.CD	Democratic Republic of the Congo
+country.CF	Central African Republiki
+country.CG	Congob
+country.CH	Switzerlandi
+country.CI	Ivoorkusi
+country.CL	Chilib
+country.CM	Cameroonni
+country.CN	Chinab
+country.CO	Colombiab
+country.CU	Cubab
+country.CV	Cape Verde Islands
+country.CZ	Czech Republiki
+country.DE	Duitslandi
+country.DK	Denmarki
+country.DM	Dominicab
+country.DZ	Algeriab
+country.EC	Ecuadori
+country.EE	Estoniab
+country.EG	Egipteb
+country.ER	Eritreab
+country.ES	Spanieb
+country.ET	Ethiopiab
+country.FI	Finlandi
+country.FJ	Fijib
+country.FR	Frankreiki
+country.GA	Gaboni
+country.GE	Georgiab
+country.GH	Ghanab
+country.GM	Gambiab
+country.GN	Guineab
+country.GQ	Equatorial Guineab
+country.GR	Xrikelandi
+country.HR	Croatiab
+country.HU	Hongareieb
+country.ID	Indonesiab
+country.IE	Irlandi
+country.IL	Israeli
+country.IN	Indiab
+country.IQ	Iraqi
+country.IR	Iranni
+country.IT	Italiab
+country.JM	Jamaicab
+country.JO	Jordanni
+country.JP	Japanni
+country.KE	Kenyab
+country.KG	Kyrgyzstanni
+country.KH	Cambodiab
+country.KN	Saint Kitts and Nevis
+country.KP	Koreab, Noord
+country.KR	Koreab, Suid
+country.KW	Kuwaiti
+country.KZ	Kazakhstanni
+country.LB	Lebanonni
+country.LC	Saint Lucia
+country.LI	Liechtensteinni
+country.LK	Sri Lankab
+country.LR	Liberiab
+country.LS	Lesothob
+country.LT	Lithuaniab
+country.LU	Luxembourgi
+country.LY	Libyab
+country.MG	Madagascari
+country.ML	Malib
+country.MM	Myanmar
+country.MW	Malawib
+country.MX	Mexicob
+country.MY	Malaysiab
+country.MZ	Mozambiki
+country.NA	Namibiab
+country.NE	Nigeri
+country.NG	Nigerieb
+country.NI	Nicaraguab
+country.NO	Noorweeb
+country.NP	Nepali
+country.NZ	New Zealandi
+country.PE	Perub
+country.PG	Papua New Guineab
+country.PH	Philippinni
+country.PK	Pakistanni
+country.PL	Polandi
+country.PM	Saint Pierre and Miquelon
+country.PN	Pitcairn
+country.PS	Palestinian West Bank and Gaza
+country.PT	Portugali
+country.PY	Paraguaib
+country.RU	Rasiab
+country.RW	Rwandab
+country.SA	Saudi Arabiab
+country.SD	Sudanni
+country.SE	Swedeb
+country.SH	Saint Helena
+country.SN	Senegali
+country.SO	Somaliab
+country.ST	São Tomé and Príncipe
+country.SV	El Salvadori
+country.SY	Syriab
+country.SZ	Swazilandi
+country.TC	Turks and Caicos Islands
+country.TD	Chadi
+country.TG	Togob
+country.TH	Thailandi
+country.TL	East Timor
+country.TN	Tunisiab
+country.TR	Turkeieb
+country.TT	Trinidad and Tobago
+country.TZ	Tanzaniab
+country.UG	Ugandab
+country.US	Amerikab
+country.UY	Uruguaib
+country.VA	Vatican State
+country.VC	Saint Vincent and the Grenadines
+country.VE	Venezuelab
+country.VN	Vietnammi
+country.WF	Wallis and Futuna
+country.ZA	Suid Afrikab
+country.ZM	Zambiab
+country.ZW	Zimbabweb
+cur.NAD	$

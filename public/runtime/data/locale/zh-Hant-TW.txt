@@ -1,0 +1,3 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	非數值	.	,	$	TWD	%	‰	-
+cur.XXX
+cur.PHP

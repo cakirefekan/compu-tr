@@ -1,0 +1,14 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	ден.	MKD	%	‰	-
+week	2	1
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.VND
+cur.GBP
+cur.ILS
+cur.HKD
+cur.TWD
+cur.AUD
+cur.PHP
+cur.CNY

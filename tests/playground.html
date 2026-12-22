@@ -1,0 +1,103 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>compu.tr deneme</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 1.5rem; max-width: 72rem }
+  textarea, #out, #in { font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace }
+  textarea { width: 100%; height: 22rem; box-sizing: border-box; padding: .6rem; tab-size: 4 }
+  #bar { display: flex; gap: .5rem; align-items: center; margin: .6rem 0 }
+  #state { color: #555 }
+  #console { border: 1px solid #ccc; border-radius: 4px; background: #111; color: #eee }
+  #out { margin: 0; padding: .6rem; min-height: 8rem; max-height: 24rem; overflow: auto; white-space: pre-wrap }
+  #out .err { color: #ff8a80 } #out .in { color: #8ab4f8 } #out .note { color: #aaa; font-style: italic }
+  #in { width: 100%; box-sizing: border-box; border: 0; border-top: 1px solid #333; background: #1b1b1b; color: #eee; padding: .5rem .6rem }
+  #in:disabled { opacity: .5 }
+</style>
+<h1>compu.tr deneme</h1>
+<p>Yerel deneme sayfası (yalnızca geliştirme sunucusunda). Kodu yaz, <b>Çalıştır</b>'a bas (⌘/Ctrl+Enter). Program girdi beklediğinde konsolun altındaki satıra yazıp Enter'a bas; girdiyi bitirmek için Ctrl+D. <b>Yerel ayar</b> programın varsayılan yerel ayarıdır (<code>Locale.getDefault()</code>): sayıların ve tarihlerin yazılışını, <code>Scanner</code>'ın ondalık ayırıcısını belirler; gerçek bir JVM bunu bilgisayarın dilinden alır.</p>
+<textarea id="src" spellcheck="false">import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Adın: ");
+        String ad = sc.nextLine();
+        System.out.print("İki sayı: ");
+        int a = sc.nextInt(), b = sc.nextInt();
+        System.out.println("Merhaba " + ad + ", toplam = " + (a + b));
+        System.out.println(Arrays.toString("a1b22c333".split("\\d+")));
+    }
+}
+</textarea>
+<div id="bar"><button id="run">▶ Çalıştır</button><button id="stop" disabled>■ Durdur</button>
+  <label>Yerel ayar <select id="locale"></select></label><span id="state"></span></div>
+<div id="console"><pre id="out"></pre><input id="in" placeholder="girdi (Enter gönderir, Ctrl+D girdiyi bitirir)" disabled></div>
+<script type="module">
+  import { runJava, browserLocale } from "./harness.js";
+  const $ = (id) => document.getElementById(id);
+  const src = $("src"), out = $("out"), inp = $("in"), state = $("state");
+  src.value = localStorage.getItem("compu-playground") ?? src.value;
+  src.addEventListener("input", () => localStorage.setItem("compu-playground", src.value));
+  src.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") { e.preventDefault(); document.execCommand("insertText", false, "    "); }
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); $("run").click(); }
+  });
+  const print = (text, cls) => {
+    const span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = text;
+    out.append(span);
+    out.scrollTop = out.scrollHeight;
+  };
+  // the program's default locale: the browser's language (as a JVM takes the computer's), or one
+  // chosen here; every locale of JDK 25 is listed, the common ones first
+  const sel = $("locale");
+  const names = new Intl.DisplayNames(["tr"], { type: "language" });
+  const label = (tag) => { try { return `${names.of(tag)} (${tag})`; } catch { return tag; } };
+  const add = (parent, value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; parent.append(o); };
+  add(sel, "", `Tarayıcının dili: ${label(browserLocale())}`);
+  const common = ["tr-TR", "en-US", "en-GB", "de-DE", "fr-FR", "es-ES", "it-IT", "nl-NL", "ru-RU", "ar-SA", "ja-JP", "zh-CN"];
+  const g1 = document.createElement("optgroup"); g1.label = "Sık kullanılan"; sel.append(g1);
+  for (const t of common) add(g1, t, label(t));
+  const g2 = document.createElement("optgroup"); g2.label = "JDK 25'in bütün yerel ayarları"; sel.append(g2);
+  fetch("/runtime/data/locale/index.txt").then(r => r.text()).then(text => {
+    for (const t of text.split("\n").filter(t => t && t !== "und")) add(g2, t, label(t));
+    sel.value = localStorage.getItem("compu-locale") ?? "";
+  });
+  sel.addEventListener("change", () => localStorage.setItem("compu-locale", sel.value));
+  const chosenLocale = () => sel.value || browserLocale();
+  let handle = null;
+  $("run").onclick = async () => {
+    handle?.stop();
+    out.textContent = "";
+    state.textContent = "derleniyor…";
+    $("run").disabled = true;
+    const r = await runJava({ "Main.java": src.value }, null, "Main.java", {
+      locale: chosenLocale(),
+      onText: (s, k) => print(s, k === "err" ? "err" : null),
+      onWaiting: (w) => { inp.disabled = !w; state.textContent = w ? "girdi bekliyor" : "çalışıyor"; if (w) inp.focus(); },
+    });
+    $("run").disabled = false;
+    if (r.diagnostics) {
+      state.textContent = `derlenmedi (${r.buildMs} ms)`;
+      for (const d of r.diagnostics) print(`${d.file ?? ""}${d.line > 0 ? ":" + d.line : ""} ${d.message}\n`, "err");
+      return;
+    }
+    handle = r.handle;
+    state.textContent = `çalışıyor (derleme ${r.buildMs} ms)`;
+    $("stop").disabled = false;
+    const { res, runMs } = await r.done;
+    handle = null;
+    $("stop").disabled = true; inp.disabled = true;
+    if (res.status === "crash") print(`Exception: ${res.error}\n`, "err");
+    const why = { done: "bitti", timeout: "süre doldu", stopped: "durduruldu", crash: "hatayla bitti" }[res.status] ?? res.status;
+    print(`\n[${why}${res.exitCode ? ", çıkış kodu " + res.exitCode : ""}]`, "note");
+    state.textContent = `derleme ${r.buildMs} ms, çalışma ${runMs} ms`;
+  };
+  $("stop").onclick = () => handle?.stop();
+  inp.addEventListener("keydown", (e) => {
+    if (!handle) return;
+    if (e.key === "Enter") { const line = inp.value + "\n"; inp.value = ""; print(line, "in"); handle.input(line); }
+    if (e.key === "d" && e.ctrlKey) { e.preventDefault(); print("^D\n", "note"); handle.end(); }
+  });
+</script>

@@ -1,0 +1,350 @@
+dfs	0	.	,	‰	%	#	;	−	E	∞	NaN	,	.	¤	XXX	%	‰	−
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	f.Kr.	e.Kr.
+months	januar	februar	mars	apríl	mai	juni	juli	august	september	oktober	november	desember	
+shortMonths	jan.	feb.	mar.	apr.	mai	jun.	jul.	aug.	sep.	okt.	nov.	des.	
+weekdays		sunnudagur	mánadagur	týsdagur	mikudagur	hósdagur	fríggjadagur	leygardagur
+shortWeekdays		sun.	mán.	týs.	mik.	hós.	frí.	ley.
+date	EEEE, d. MMMM y	d. MMMM y	dd.MM.y	dd.MM.yy
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	afar
+lang.ab	abkhasiskt
+lang.af	afrikaans
+lang.ak	akan
+lang.am	amhariskt
+lang.an	aragoniskt
+lang.ar	arabiskt
+lang.as	assamesiskt
+lang.av	avariskt
+lang.ay	aymara
+lang.az	aserbajdsjanskt
+lang.ba	bashkir
+lang.be	hvitarussiskt
+lang.bg	bulgarskt
+lang.bi	bislama
+lang.bm	bambara
+lang.bn	bangla
+lang.bo	tibetskt
+lang.br	bretonskt
+lang.bs	bosniskt
+lang.ca	katalani
+lang.ce	tjetjenskt
+lang.ch	chamorro
+lang.co	korsikanskt
+lang.cs	kekkiskt
+lang.cu	kirkju sláviskt
+lang.cv	chuvash
+lang.cy	walisiskt
+lang.da	danskt
+lang.de	týskt
+lang.dv	divehi
+lang.dz	dzongkha
+lang.ee	ewe
+lang.el	grikskt
+lang.en	enskt
+lang.eo	esperanto
+lang.es	spanskt
+lang.et	estiskt
+lang.eu	baskiskt
+lang.fa	persiskt
+lang.ff	fulah
+lang.fi	finskt
+lang.fj	fijimál
+lang.fo	føroyskt
+lang.fr	franskt
+lang.fy	vestur frísiskt
+lang.ga	írskt
+lang.gd	skotskt gæliskt
+lang.gl	galisiskt
+lang.gn	guarani
+lang.gu	gujarati
+lang.gv	manx
+lang.ha	hausa
+lang.he	hebraiskt
+lang.hi	hindi
+lang.hr	kroatiskt
+lang.ht	haitiskt creole
+lang.hu	ungarskt
+lang.hy	armenskt
+lang.hz	herero
+lang.ia	interlingua
+lang.id	indonesiskt
+lang.ie	interlingue
+lang.ig	igbo
+lang.ii	sichuan yi
+lang.in	indonesiskt
+lang.io	ido
+lang.is	íslendskt
+lang.it	italskt
+lang.iu	inuktitut
+lang.iw	hebraiskt
+lang.ja	japanskt
+lang.ji	jiddiskt
+lang.jv	javanskt
+lang.ka	georgiskt
+lang.ki	kikuyu
+lang.kj	kuanyama
+lang.kk	kazakh
+lang.kl	kalaallisut
+lang.km	khmer
+lang.kn	kannada
+lang.ko	koreanskt
+lang.kr	kanuri
+lang.ks	kashmiri
+lang.ku	kurdiskt
+lang.kv	komi
+lang.kw	corniskt
+lang.ky	kyrgyz
+lang.la	latín
+lang.lb	luksemborgskt
+lang.lg	ganda
+lang.li	limburgiskt
+lang.ln	lingala
+lang.lo	laoskt
+lang.lt	litaviskt
+lang.lu	luba-katanga
+lang.lv	lettiskt
+lang.mg	malagassiskt
+lang.mh	marshallesiskt
+lang.mi	maori
+lang.mk	makedónskt
+lang.ml	malayalam
+lang.mn	mongolskt
+lang.mr	marathi
+lang.ms	malaiiskt
+lang.mt	maltiskt
+lang.my	burmesiskt
+lang.na	nauru
+lang.nb	norskt bókmál
+lang.nd	norður ndebele
+lang.ne	nepalskt
+lang.ng	ndonga
+lang.nl	hálendskt
+lang.nn	nýnorskt
+lang.no	norskt
+lang.nr	suður ndebele
+lang.nv	navajo
+lang.ny	nyanja
+lang.oc	occitanskt
+lang.om	oromo
+lang.or	odia
+lang.os	ossetiskt
+lang.pa	punjabi
+lang.pl	pólskt
+lang.ps	pashto
+lang.pt	portugiskiskt
+lang.qu	quechua
+lang.rm	retoromanskt
+lang.rn	rundi
+lang.ro	rumenskt
+lang.ru	russiskt
+lang.rw	kinyarwanda
+lang.sa	sanskrit
+lang.sc	sardiskt
+lang.sd	sindhi
+lang.se	norður sámiskt
+lang.sg	sango
+lang.si	singalesiskt
+lang.sk	slovakiskt
+lang.sl	slovenskt
+lang.sm	sámoiskt
+lang.sn	shona
+lang.so	somaliskt
+lang.sq	albanskt
+lang.sr	serbiskt
+lang.ss	swatiskt
+lang.st	sesotho
+lang.su	sundanesiskt
+lang.sv	svenskt
+lang.sw	swahili
+lang.ta	tamilskt
+lang.te	telugu
+lang.tg	tajik
+lang.th	tailendskt
+lang.ti	tigrinya
+lang.tk	turkmenskt
+lang.tl	tagalog
+lang.tn	tswana
+lang.to	tonganskt
+lang.tr	turkiskt
+lang.ts	tsonga
+lang.tt	tatar
+lang.tw	twi
+lang.ty	tahitiskt
+lang.ug	uyghur
+lang.uk	ukrainskt
+lang.ur	urdu
+lang.uz	usbekiskt
+lang.ve	venda
+lang.vi	vjetnamesiskt
+lang.vo	volapykk
+lang.wa	walloon
+lang.wo	wolof
+lang.xh	xhosa
+lang.yi	jiddiskt
+lang.yo	yoruba
+lang.za	zhuang
+lang.zh	kinesiskt
+lang.zu	sulu
+country.AE	Sameindu Emirríkini
+country.AF	Afganistan
+country.AQ	Antarktis
+country.AS	Amerikanska Samoa
+country.AT	Eysturríki
+country.AU	Avstralia
+country.AX	Áland
+country.AZ	Aserbadjan
+country.BA	Bosnia-Hersegovina
+country.BD	Bangladesj
+country.BE	Belgia
+country.BH	Barein
+country.BQ	Niðurlonds Karibia
+country.BR	Brasil
+country.BS	Bahamaoyggjar
+country.BT	Butan
+country.BV	Bouvetoyggj
+country.BW	Botsvana
+country.BY	Hvítarussland
+country.BZ	Belis
+country.CA	Kanada
+country.CC	Kokosoyggjar
+country.CD	Kongo, Dem. Lýðveldið
+country.CF	Miðafrikalýðveldið
+country.CG	Kongo
+country.CH	Sveis
+country.CI	Fílabeinsstrondin
+country.CK	Cooksoyggjar
+country.CL	Kili
+country.CM	Kamerun
+country.CN	Kina
+country.CO	Kolombia
+country.CR	Kosta Rika
+country.CU	Kuba
+country.CV	Grønhøvdaoyggjar
+country.CX	Jólaoyggjin
+country.CY	Kýpros
+country.CZ	Kekkia
+country.DE	Týskland
+country.DJ	Djibuti
+country.DK	Danmark
+country.DM	Dominika
+country.DO	Dominikalýðveldið
+country.EC	Ekvador
+country.EE	Estland
+country.EG	Egyptaland
+country.EH	Vestursahara
+country.ES	Spania
+country.ET	Etiopia
+country.FI	Finnland
+country.FK	Falklandsoyggjar
+country.FM	Mikronesiasamveldið
+country.FO	Føroyar
+country.FR	Frakland
+country.GB	Stórabretland
+country.GF	Franska Gujana
+country.GH	Gana
+country.GL	Grønland
+country.GQ	Ekvatorguinea
+country.GR	Grikkaland
+country.GS	Suðurgeorgia og Suðursandwichoyggjar
+country.GY	Gujana
+country.HK	Hong Kong SAR Kina
+country.HM	Heard og McDonaldoyggjar
+country.HR	Kroatia
+country.HU	Ungarn
+country.IE	Írland
+country.IL	Ísrael
+country.IO	Stóra Bretlands Indiahavoyggjar
+country.IQ	Irak
+country.IS	Ísland
+country.IT	Italia
+country.JM	Jamaika
+country.KE	Kenja
+country.KG	Kirgisia
+country.KH	Kambodja
+country.KM	Komoroyggjar
+country.KP	Norðurkorea
+country.KR	Suðurkorea
+country.KW	Kuvait
+country.KY	Caymanoyggjar
+country.KZ	Kasakstan
+country.LB	Libanon
+country.LC	St. Lusia
+country.LI	Liktinstein
+country.LS	Lesoto
+country.LT	Litava
+country.LU	Luksemborg
+country.LV	Lettland
+country.MA	Marokko
+country.MC	Monako
+country.MF	St-Martin
+country.MG	Madagaskar
+country.MH	Marshalloyggjar
+country.MK	Norður Makedónia
+country.MO	Makao SAR Kina
+country.MP	Norðaru Mariuoyggjar
+country.MR	Móritania
+country.MU	Móritius
+country.MV	Maldivoyggjar
+country.MW	Malavi
+country.MX	Meksiko
+country.MY	Malaisia
+country.MZ	Mosambik
+country.NC	Nýkaledónia
+country.NF	Norfolksoyggj
+country.NI	Nikaragua
+country.NL	Niðurlond
+country.NO	Noreg
+country.NZ	Nýsæland
+country.PF	Franska Polynesia
+country.PG	Papua Nýguinea
+country.PH	Filipsoyggjar
+country.PL	Pólland
+country.PM	Saint Pierre & Miquelon
+country.PN	Pitcairnoyggjar
+country.PR	Puerto Riko
+country.PS	Palestinskt landøki
+country.PY	Paraguai
+country.QA	Katar
+country.RO	Rumenia
+country.RU	Russland
+country.RW	Ruanda
+country.SA	Saudiarabia
+country.SB	Salomonoyggjar
+country.SC	Seyskelloyggjar
+country.SE	Svøríki
+country.SG	Singapor
+country.SL	Sierra Leona
+country.SR	Surinam
+country.SS	Suðursudan
+country.ST	Sao Tome & Prinsipi
+country.SY	Sýria
+country.SZ	Esvatini
+country.TC	Turks- og Caicosoyggjar
+country.TD	Kjad
+country.TF	Fronsku sunnaru landaøki
+country.TH	Tailand
+country.TJ	Tadsjikistan
+country.TL	Eysturtimor
+country.TN	Tunesia
+country.TR	Turkaland
+country.TW	Taivan
+country.TZ	Tansania
+country.UA	Ukraina
+country.UM	Sambandsríki Amerikas fjarskotnu oyggjar
+country.US	Sambandsríki Amerika
+country.UY	Uruguai
+country.UZ	Usbekistan
+country.VA	Vatikanbýur
+country.VC	St. Vinsent & Grenadinoyggjar
+country.VE	Venesuela
+country.VG	Stóra Bretlands Jomfrúoyggjar
+country.VI	Sambandsríki Amerikas Jomfrúoyggjar
+country.VN	Vjetnam
+country.WF	Wallis- og Futunaoyggjar
+country.YE	Jemen
+country.ZA	Suðurafrika
+country.ZM	Sambia
+country.ZW	Simbabvi
+cur.DKK	kr
+cur.PHP

@@ -1,0 +1,9 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+months	pamba	wanja	mbiyɔ mɛndoŋgɔ	Nyɔlɔmbɔŋgɔ	Mɔnɔ ŋgbanja	Nyaŋgwɛ ŋgbanja	kuŋgwɛ	fɛ	njapi	nyukul	M11	ɓulɓusɛ	
+shortMonths	pamba	wanja	mbiyɔ mɛndoŋgɔ	Nyɔlɔmbɔŋgɔ	Mɔnɔ ŋgbanja	Nyaŋgwɛ ŋgbanja	kuŋgwɛ	fɛ	njapi	nyukul	M11	ɓulɓusɛ	
+weekdays		sɔndi	lundi	mardi	mɛrkɛrɛdi	yedi	vaŋdɛrɛdi	mɔnɔ sɔndi
+shortWeekdays		sɔndi	lundi	mardi	mɛrkɛrɛdi	yedi	vaŋdɛrɛdi	mɔnɔ sɔndi
+date	EEEE dd MMMM y	d MMMM y	d MMM y	dd/MM y
+lang.en	yaman
+lang.fr	numbu buy
+country.CM	Kamɛrun

@@ -1,0 +1,4 @@
+dfs	0	.	,	‰	%	#	;	−	E	∞	NaN	,	.	kr.	DKK	%	‰	−
+week	2	4
+cur.DKK	kr.
+cur.PHP

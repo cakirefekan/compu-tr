@@ -1,0 +1,6 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	$	SGD	%	‰	-
+cur.SGD	$
+cur.MXN
+cur.CAD
+cur.PHP
+cur.USD

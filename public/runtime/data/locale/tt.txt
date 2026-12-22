@@ -1,0 +1,381 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	б.э.к.	милади
+months	гыйнвар	февраль	март	апрель	май	июнь	июль	август	сентябрь	октябрь	ноябрь	декабрь	
+shortMonths	гыйн.	фев.	мар.	апр.	май	июнь	июль	авг.	сент.	окт.	нояб.	дек.	
+weekdays		якшәмбе	дүшәмбе	сишәмбе	чәршәмбе	пәнҗешәмбе	җомга	шимбә
+shortWeekdays		якш.	дүш.	сиш.	чәр.	пәнҗ.	җом.	шим.
+date	d MMMM, y 'ел', EEEE	d MMMM, y 'ел'	d MMM, y 'ел'	dd.MM.y
+time	H:mm:ss zzzz	H:mm:ss z	H:mm:ss	H:mm
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.af	африкаанс
+lang.am	амхар
+lang.ar	гарәп
+lang.as	ассам
+lang.az	әзәрбайҗан
+lang.ba	башкорт
+lang.be	белорус
+lang.bg	болгар
+lang.bn	бенгали
+lang.bo	тибет
+lang.br	бретон
+lang.bs	босния
+lang.ca	каталан
+lang.co	корсика
+lang.cs	чех
+lang.cy	уэльс
+lang.da	дания
+lang.de	алман
+lang.dv	мальдив
+lang.dz	дзонг-кха
+lang.el	грек
+lang.en	инглиз
+lang.eo	эсперанто
+lang.es	испан
+lang.et	эстон
+lang.eu	баск
+lang.fa	фарсы
+lang.ff	фула
+lang.fi	фин
+lang.fo	фарер
+lang.fr	француз
+lang.ga	ирланд
+lang.gd	шотланд гэль
+lang.gl	галисия
+lang.gn	гуарани
+lang.gu	гуҗарати
+lang.ha	хауса
+lang.he	яһүд
+lang.hi	һинд
+lang.hr	хорват
+lang.ht	гаити креол
+lang.hu	венгр
+lang.hy	әрмән
+lang.hz	гереро
+lang.id	индонезия
+lang.ig	игбо
+lang.in	индонезия
+lang.is	исланд
+lang.it	итальян
+lang.iu	инуктикут
+lang.iw	яһүд
+lang.ja	япон
+lang.ji	идиш
+lang.ka	грузин
+lang.kk	казакъ
+lang.km	кхмер
+lang.kn	каннада
+lang.ko	корея
+lang.kr	канури
+lang.ks	кашмири
+lang.ku	көрд
+lang.ky	кыргыз
+lang.la	латин
+lang.lb	люксембург
+lang.lo	лаос
+lang.lt	литва
+lang.lv	латыш
+lang.mg	малагаси
+lang.mi	маори
+lang.mk	македон
+lang.ml	малаялам
+lang.mn	монгол
+lang.mr	маратхи
+lang.ms	малай
+lang.mt	мальта
+lang.my	бирма
+lang.ne	непали
+lang.nl	голланд
+lang.ny	ньянҗа
+lang.oc	окситан
+lang.om	оромо
+lang.or	ория
+lang.pa	пәнҗаби
+lang.pl	поляк
+lang.ps	пушту
+lang.pt	португал
+lang.qu	кечуа
+lang.rm	ретороман
+lang.ro	румын
+lang.ru	рус
+lang.rw	руанда
+lang.sa	санскрит
+lang.sd	синдһи
+lang.se	төньяк саам
+lang.si	сингал
+lang.sk	словак
+lang.sl	словен
+lang.so	сомали
+lang.sq	албан
+lang.sr	серб
+lang.sv	швед
+lang.ta	тамил
+lang.te	телугу
+lang.tg	таҗик
+lang.th	тай
+lang.ti	тигринья
+lang.tk	төрекмән
+lang.to	тонга
+lang.tr	төрек
+lang.tt	татар
+lang.ug	уйгыр
+lang.uk	украин
+lang.ur	урду
+lang.uz	үзбәк
+lang.ve	венда
+lang.vi	вьетнам
+lang.wo	волоф
+lang.yi	идиш
+lang.yo	йоруба
+lang.zh	кытай
+country.AD	Андорра
+country.AE	Берләшкән Гарәп Әмирлекләре
+country.AF	Әфганстан
+country.AG	Антигуа һәм Барбуда
+country.AI	Ангилья
+country.AL	Албания
+country.AM	Әрмәнстан
+country.AO	Ангола
+country.AQ	Антарктика
+country.AR	Аргентина
+country.AS	Америка Самоасы
+country.AT	Австрия
+country.AU	Австралия
+country.AW	Аруба
+country.AX	Аланд утраулары
+country.AZ	Әзәрбайҗан
+country.BA	Босния һәм Герцеговина
+country.BB	Барбадос
+country.BD	Бангладеш
+country.BE	Бельгия
+country.BF	Буркина-Фасо
+country.BG	Болгария
+country.BH	Бәхрәйн
+country.BI	Бурунди
+country.BJ	Бенин
+country.BL	Сен-Бартельми
+country.BM	Бермуд утраулары
+country.BN	Бруней
+country.BO	Боливия
+country.BQ	Кариб Нидерландлары
+country.BR	Бразилия
+country.BS	Багам утраулары
+country.BT	Бутан
+country.BV	Буве утравы
+country.BW	Ботсвана
+country.BY	Беларусь
+country.BZ	Белиз
+country.CA	Канада
+country.CC	Кокос (Килинг) утраулары
+country.CD	Конго (КДР)
+country.CF	Үзәк Африка Республикасы
+country.CG	Конго - Браззавиль
+country.CH	Швейцария
+country.CI	Кот-д’Ивуар
+country.CK	Кук утраулары
+country.CL	Чили
+country.CM	Камерун
+country.CN	Кытай
+country.CO	Колумбия
+country.CR	Коста-Рика
+country.CU	Куба
+country.CV	Кабо-Верде
+country.CW	Кюрасао
+country.CX	Раштуа утравы
+country.CY	Кипр
+country.CZ	Чехия Республикасы
+country.DE	Германия
+country.DJ	Җибүти
+country.DK	Дания
+country.DM	Доминика
+country.DO	Доминикана Республикасы
+country.DZ	Алжир
+country.EC	Эквадор
+country.EE	Эстония
+country.EG	Мисыр
+country.EH	Көнбатыш Сахара
+country.ER	Эритрея
+country.ES	Испания
+country.ET	Эфиопия
+country.FI	Финляндия
+country.FJ	Фиджи
+country.FK	Фолкленд утраулары
+country.FM	Микронезия
+country.FO	Фарер утраулары
+country.FR	Франция
+country.GA	Габон
+country.GB	Берләшкән Корольлек
+country.GD	Гренада
+country.GE	Грузия
+country.GF	Француз Гвианасы
+country.GG	Гернси
+country.GH	Гана
+country.GI	Гибралтар
+country.GL	Гренландия
+country.GM	Гамбия
+country.GN	Гвинея
+country.GP	Гваделупа
+country.GQ	Экваториаль Гвинея
+country.GR	Греция
+country.GS	Көньяк Георгия һәм Көньяк Сандвич утраулары
+country.GT	Гватемала
+country.GU	Гуам
+country.GW	Гвинея-Бисау
+country.GY	Гайана
+country.HK	Гонконг Махсус Идарәле Төбәге
+country.HM	Херд утравы һәм Макдональд утраулары
+country.HN	Гондурас
+country.HR	Хорватия
+country.HT	Гаити
+country.HU	Венгрия
+country.ID	Индонезия
+country.IE	Ирландия
+country.IL	Израиль
+country.IM	Мэн утравы
+country.IN	Индия
+country.IO	Британиянең Һинд Океанындагы Территориясе
+country.IQ	Гыйрак
+country.IR	Иран
+country.IS	Исландия
+country.IT	Италия
+country.JE	Джерси
+country.JM	Ямайка
+country.JO	Иордания
+country.JP	Япония
+country.KE	Кения
+country.KG	Кыргызстан
+country.KH	Камбоджа
+country.KI	Кирибати
+country.KM	Комор утраулары
+country.KN	Сент-Китс һәм Невис
+country.KP	Төньяк Корея
+country.KR	Көньяк Корея
+country.KW	Күвәйт
+country.KY	Кайман утраулары
+country.KZ	Казахстан
+country.LA	Лаос
+country.LB	Ливан
+country.LC	Сент-Люсия
+country.LI	Лихтенштейн
+country.LK	Шри-Ланка
+country.LR	Либерия
+country.LS	Лесото
+country.LT	Литва
+country.LU	Люксембург
+country.LV	Латвия
+country.LY	Ливия
+country.MA	Марокко
+country.MC	Монако
+country.MD	Молдова
+country.ME	Черногория
+country.MF	Сент-Мартин
+country.MG	Мадагаскар
+country.MH	Маршалл утраулары
+country.MK	Төньяк Македония
+country.ML	Мали
+country.MM	Мьянма (Бирма)
+country.MN	Монголия
+country.MO	Макао Махсус Идарәле Төбәге
+country.MP	Төньяк Мариана утраулары
+country.MQ	Мартиника
+country.MR	Мавритания
+country.MS	Монтсеррат
+country.MT	Мальта
+country.MU	Маврикий
+country.MV	Мальдив утраулары
+country.MW	Малави
+country.MX	Мексика
+country.MY	Малайзия
+country.MZ	Мозамбик
+country.NA	Намибия
+country.NC	Яңа Каледония
+country.NE	Нигер
+country.NF	Норфолк утравы
+country.NG	Нигерия
+country.NI	Никарагуа
+country.NL	Нидерланд
+country.NO	Норвегия
+country.NP	Непал
+country.NR	Науру
+country.NU	Ниуэ
+country.NZ	Яңа Зеландия
+country.OM	Оман
+country.PA	Панама
+country.PE	Перу
+country.PF	Француз Полинезиясе
+country.PG	Папуа - Яңа Гвинея
+country.PH	Филиппин
+country.PK	Пакистан
+country.PL	Польша
+country.PM	Сен-Пьер һәм Микелон
+country.PN	Питкэрн утраулары
+country.PR	Пуэрто-Рико
+country.PS	Фәләстин территорияләре
+country.PT	Португалия
+country.PW	Палау
+country.PY	Парагвай
+country.QA	Катар
+country.RE	Реюньон
+country.RO	Румыния
+country.RS	Сербия
+country.RU	Россия
+country.RW	Руанда
+country.SA	Согуд Гарәбстаны
+country.SB	Сөләйман утраулары
+country.SC	Сейшел утраулары
+country.SD	Судан
+country.SE	Швеция
+country.SG	Сингапур
+country.SH	Изге Елена утравы
+country.SI	Словения
+country.SJ	Шпицберген һәм Ян-Майен
+country.SK	Словакия
+country.SL	Сьерра-Леоне
+country.SM	Сан-Марино
+country.SN	Сенегал
+country.SO	Сомали
+country.SR	Суринам
+country.SS	Көньяк Судан
+country.ST	Сан-Томе һәм Принсипи
+country.SV	Сальвадор
+country.SX	Синт-Мартен
+country.SY	Сүрия
+country.SZ	Свазиленд
+country.TC	Теркс һәм Кайкос утраулары
+country.TD	Чад
+country.TF	Франциянең Көньяк Территорияләре
+country.TG	Того
+country.TH	Тайланд
+country.TJ	Таҗикстан
+country.TK	Токелау
+country.TL	Тимор-Лесте
+country.TM	Төркмәнстан
+country.TN	Тунис
+country.TO	Тонга
+country.TR	Төркия
+country.TT	Тринидад һәм Тобаго
+country.TV	Тувалу
+country.TW	Тайвань
+country.TZ	Танзания
+country.UA	Украина
+country.UG	Уганда
+country.UM	АКШ Кече Читтәге утраулары
+country.US	АКШ
+country.UY	Уругвай
+country.UZ	Үзбәкстан
+country.VA	Ватикан
+country.VC	Сент-Винсент һәм Гренадин
+country.VE	Венесуэла
+country.VG	Британия Виргин утраулары
+country.VI	АКШ Виргин утраулары
+country.VN	Вьетнам
+country.VU	Вануату
+country.WF	Уоллис һәм Футуна
+country.WS	Самоа
+country.YE	Йәмән
+country.YT	Майотта
+country.ZA	Көньяк Африка
+country.ZM	Замбия
+country.ZW	Зимбабве
+cur.RUB	₽
+cur.USD	$

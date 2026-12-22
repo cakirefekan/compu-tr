@@ -1,0 +1,4 @@
+dfs	۰	٬	٫	؉	٪	#	؛	-	×۱۰^	∞	NaN	٫	٬	د.ع.‏	IQD	٪	؉	‎-‎
+numpat	#,##0.###	#,##0	#,##0%	¤ #,##0.000
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+week	7	1

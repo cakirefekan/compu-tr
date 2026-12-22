@@ -1,0 +1,3 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	₹	INR	%	‰	-
+cur.XXX
+cur.PHP

@@ -1,0 +1,329 @@
+dfs	0	’	.	‰	%	#	;	−	E	∞	NaN	.	’	¤	XXX	%	‰	−
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	av. Cr.	s. Cr.
+months	da schaner	da favrer	da mars	d’avrigl	da matg	da zercladur	da fanadur	d’avust	da settember	d’october	da november	da december	
+shortMonths	schan.	favr.	mars	avr.	matg	zercl.	fan.	avust	sett.	oct.	nov.	dec.	
+weekdays		dumengia	glindesdi	mardi	mesemna	gievgia	venderdi	sonda
+shortWeekdays		du	gli	ma	me	gie	ve	so
+date	EEEE, 'ils' d MMMM y	d MMMM y	dd-MM-y	dd-MM-yy
+lang.aa	afar
+lang.ab	abchasian
+lang.ae	avestic
+lang.af	afrikaans
+lang.ak	akan
+lang.am	amaric
+lang.an	aragonais
+lang.ar	arab
+lang.as	assami
+lang.av	avaric
+lang.ay	aymara
+lang.az	aserbeidschanic
+lang.ba	baschkir
+lang.be	bieloruss
+lang.bg	bulgar
+lang.bi	bislama
+lang.bm	bambara
+lang.bn	bengal
+lang.bo	tibetan
+lang.br	breton
+lang.bs	bosniac
+lang.ca	catalan
+lang.ce	tschetschen
+lang.ch	chamorro
+lang.co	cors
+lang.cr	cree
+lang.cs	tschec
+lang.cu	slav da baselgia
+lang.cv	tschuvasch
+lang.cy	kimric
+lang.da	danais
+lang.de	tudestg
+lang.dv	maledivic
+lang.dz	dzongkha
+lang.ee	ewe
+lang.el	grec
+lang.en	englais
+lang.eo	esperanto
+lang.es	spagnol
+lang.et	eston
+lang.eu	basc
+lang.fa	persian
+lang.ff	fulah
+lang.fi	finlandais
+lang.fj	fidschian
+lang.fo	feroais
+lang.fr	franzos
+lang.fy	fris
+lang.ga	irlandais
+lang.gd	gaelic scot
+lang.gl	galician
+lang.gn	guarani
+lang.gu	gujarati
+lang.gv	manx
+lang.ha	haussa
+lang.he	ebraic
+lang.hi	hindi
+lang.ho	hiri motu
+lang.hr	croat
+lang.ht	creol haitian
+lang.hu	ungarais
+lang.hy	armen
+lang.hz	herero
+lang.ia	interlingua
+lang.id	indonais
+lang.ie	interlingue
+lang.ig	igbo
+lang.ii	sichuan yi
+lang.ik	inupiak
+lang.in	indonais
+lang.io	ido
+lang.is	islandais
+lang.it	talian
+lang.iu	inuktitut
+lang.iw	ebraic
+lang.ja	giapunais
+lang.ji	jiddic
+lang.jv	javanais
+lang.ka	georgian
+lang.kg	kongo
+lang.ki	kikuyu
+lang.kj	kuanyama
+lang.kk	casac
+lang.kl	grönlandais
+lang.km	cambodschan
+lang.kn	kannada
+lang.ko	corean
+lang.kr	kanuri
+lang.ks	kashmiri
+lang.ku	curd
+lang.kv	komi
+lang.kw	cornic
+lang.ky	kirghis
+lang.la	latin
+lang.lb	luxemburgais
+lang.lg	ganda
+lang.li	limburgais
+lang.ln	lingala
+lang.lo	laot
+lang.lt	lituan
+lang.lu	luba-katanga
+lang.lv	letton
+lang.mg	malagassi
+lang.mh	marschallais
+lang.mi	maori
+lang.mk	macedon
+lang.ml	malayalam
+lang.mn	mongolic
+lang.mr	marathi
+lang.ms	malaic
+lang.mt	maltais
+lang.my	birman
+lang.na	nauru
+lang.nb	norvegais bokmål
+lang.nd	ndebele dal nord
+lang.ne	nepalais
+lang.ng	ndonga
+lang.nl	ollandais
+lang.nn	norvegiais nynorsk
+lang.no	norvegiais
+lang.nr	ndebele dal sid
+lang.nv	navajo
+lang.ny	nyanja
+lang.oc	occitan
+lang.oj	ojibwa
+lang.om	oromo
+lang.or	oriya
+lang.os	ossetic
+lang.pa	punjabi
+lang.pi	pali
+lang.pl	polac
+lang.ps	paschto
+lang.pt	portugais
+lang.qu	quechua
+lang.rm	rumantsch
+lang.rn	rundi
+lang.ro	rumen
+lang.ru	russ
+lang.rw	kinyarwanda
+lang.sa	sanscrit
+lang.sc	sard
+lang.sd	sindhi
+lang.se	sami dal nord
+lang.sg	sango
+lang.si	singalais
+lang.sk	slovac
+lang.sl	sloven
+lang.sm	samoan
+lang.sn	shona
+lang.so	somali
+lang.sq	albanais
+lang.sr	serb
+lang.ss	swazi
+lang.st	sotho dal sid
+lang.su	sundanais
+lang.sv	svedais
+lang.sw	suahili
+lang.ta	tamil
+lang.te	telugu
+lang.tg	tadjik
+lang.th	tailandais
+lang.ti	tigrinya
+lang.tk	turkmen
+lang.tl	tagalog
+lang.tn	tswana
+lang.to	tonga
+lang.tr	tirc
+lang.ts	tsonga
+lang.tt	tatar
+lang.tw	twi
+lang.ty	tahitian
+lang.ug	uiguric
+lang.uk	ucranais
+lang.ur	urdu
+lang.uz	usbec
+lang.ve	venda
+lang.vi	vietnamais
+lang.vo	volapuk
+lang.wa	vallon
+lang.wo	wolof
+lang.xh	xhosa
+lang.yi	jiddic
+lang.yo	yoruba
+lang.za	zhuang
+lang.zh	chinais
+lang.zu	zulu
+country.AE	Emirats Arabs Unids
+country.AG	Antigua e Barbuda
+country.AR	Argentinia
+country.AS	Samoa Americana
+country.AX	Inslas Aland
+country.AZ	Aserbaidschan
+country.BA	Bosnia ed Erzegovina
+country.BD	Bangladesch
+country.BE	Belgia
+country.BL	Son Barthélemy
+country.BM	Bermudas
+country.BQ	Antillas Ollandaisas
+country.BR	Brasilia
+country.BV	Insla Bouvet
+country.BY	Bielorussia
+country.CC	Inslas Cocos
+country.CF	Republica Centralafricana
+country.CG	Congo
+country.CH	Svizra
+country.CI	Costa d’Ivur
+country.CK	Inslas Cook
+country.CM	Camerun
+country.CO	Columbia
+country.CV	Cap Verd
+country.CX	Insla da Nadal
+country.CY	Cipra
+country.CZ	Tschechia
+country.DE	Germania
+country.DJ	Dschibuti
+country.DK	Danemarc
+country.DO	Republica Dominicana
+country.EG	Egipta
+country.EH	Sahara Occidentala
+country.ES	Spagna
+country.ET	Etiopia
+country.FI	Finlanda
+country.FJ	Fidschi
+country.FK	Inslas dal Falkland
+country.FO	Inslas Feroe
+country.FR	Frantscha
+country.GA	Gabun
+country.GB	Reginavel Unì
+country.GF	Guyana Franzosa
+country.GL	Grönlanda
+country.GQ	Guinea Equatoriala
+country.GR	Grezia
+country.GS	Georgia dal Sid e las Inslas Sandwich dal Sid
+country.HK	Regiun d’administraziun speziala da Hongkong, China
+country.HM	Inslas da Heard e da McDonald
+country.HR	Croazia
+country.HU	Ungaria
+country.IE	Irlanda
+country.IM	Insla da Man
+country.IQ	Irac
+country.IS	Islanda
+country.IT	Italia
+country.JM	Giamaica
+country.JO	Jordania
+country.JP	Giapun
+country.KE	Kenia
+country.KG	Kirgisistan
+country.KH	Cambodscha
+country.KM	Comoras
+country.KN	Saint Kitts e Nevis
+country.KP	Corea dal Nord
+country.KR	Corea dal Sid
+country.KY	Inslas Cayman
+country.KZ	Kasachstan
+country.LB	Libanon
+country.LC	Saint Lucia
+country.LT	Lituania
+country.LU	Luxemburg
+country.LV	Lettonia
+country.LY	Libia
+country.MA	Maroc
+country.MD	Moldavia
+country.MF	Saint Martin
+country.MH	Inslas da Marshall
+country.MK	Macedonia dal Nord
+country.MO	Regiun d’administraziun speziala Macao, China
+country.MP	Inslas Mariannas dal Nord
+country.MR	Mauretania
+country.MV	Maldivas
+country.MY	Malaisia
+country.MZ	Mosambic
+country.NC	Nova Caledonia
+country.NF	Insla Norfolk
+country.NL	Pajais Bass
+country.NO	Norvegia
+country.NZ	Nova Zelanda
+country.PF	Polinesia Franzosa
+country.PG	Papua Nova Guinea
+country.PH	Filippinas
+country.PL	Pologna
+country.PM	Saint Pierre e Miquelon
+country.PN	Pitcairn
+country.PS	Territori Palestinais
+country.PY	Paraguai
+country.QA	Katar
+country.RO	Rumenia
+country.RW	Ruanda
+country.SA	Arabia Saudita
+country.SB	Inslas Salomonas
+country.SC	Seychellas
+country.SE	Svezia
+country.SG	Singapur
+country.SH	Sontg’Elena
+country.SJ	Svalbard e Jan Mayen
+country.SK	Slovachia
+country.SR	Surinam
+country.SS	Sudan dal Sid
+country.SY	Siria
+country.TC	Inslas Turks e Caicos
+country.TD	Tschad
+country.TF	Territoris Franzos Meridiunals
+country.TH	Tailanda
+country.TJ	Tadschikistan
+country.TL	Timor da l’Ost
+country.TN	Tunesia
+country.TR	Tirchia
+country.TT	Trinidad e Tobago
+country.TZ	Tansania
+country.UA	Ucraina
+country.UM	Inslas Pitschnas Perifericas dals Stadis Unids da l’America
+country.US	Stadis Unids da l’America
+country.UZ	Usbekistan
+country.VA	Citad dal Vatican
+country.VC	Saint Vincent e las Grenadinas
+country.VG	Inslas Virginas Britannicas
+country.VI	Inslas Virginas Americanas
+country.YE	Jemen
+country.ZA	Africa dal Sid
+country.ZM	Sambia
+country.ZW	Simbabwe
+cur.USD	$

@@ -1,0 +1,333 @@
+eras	ବିସି	ଏଡି
+ampm	ଏ ଏମ	ପି ଏମ
+months	ପୁସୁ ଲେଞ୍ଜୁ	ମାହାକା ଲେଞ୍ଜୁ	ପାଗୁଣି ଲେଞ୍ଜୁ	ହିରେ ଲେଞ୍ଜୁ	ବେସେ ଲେଞ୍ଜୁ	ଜାଟା ଲେଞ୍ଜୁ	ଆସାଡ଼ି ଲେଞ୍ଜୁ	ସ୍ରାବାଁ ଲେଞ୍ଜୁ	ବଦ ଲେଞ୍ଜୁ	ଦାସାରା ଲେଞ୍ଜୁ	ଦିୱିଡ଼ି ଲେଞ୍ଜୁ	ପାଣ୍ଡେ ଲେଞ୍ଜୁ	
+shortMonths	ପୁସୁ	ମାହା	ପାଗୁ	ହିରେ	ବେସେ	ଜାଟା	ଆସାଡ଼ି	ସ୍ରାବାଁ	ବଦ	ଦାସାରା	ଦିୱି	ପାଣ୍ଡେ	
+weekdays		ଆଦି ୱାରା	ସମ୍ବାରା	ମାଙ୍ଗାଡ଼ା	ପୁଦାରା	ଲାକି ୱାରା	ସୁକ୍ରୁ ୱାରା	ସାନି ୱାରା
+shortWeekdays		ଆଦି	ସମ୍ବା	ମାଙ୍ଗା	ପୁଦା	ଲାକି	ସୁକ୍ରୁ	ସାନି
+datetime	{1} ଆଁ {0}	{1} ଆଁ {0}	{1}, {0}	{1}, {0}
+lang.af	ଆପ୍ରୀକାନ୍‍ସ
+lang.am	ଆମ୍‍ହେରି
+lang.ar	ଆରବିକ
+lang.as	ଆସାମିଜ୍
+lang.az	ଆଜେରବେଇଜାନି
+lang.be	ବେଲାରୁଷିଆନ୍
+lang.bg	ବୁଲଗାରିଆନ୍
+lang.bn	ବଙ୍ଗାଲି
+lang.bo	ତିବତି
+lang.bs	ବସନିଆନ୍
+lang.ca	କାଟଲାନ୍
+lang.cs	ଚେକ୍
+lang.da	ଡେନିସ୍
+lang.de	ଜର୍ମାନ୍
+lang.el	ଗ୍ରୀକ୍
+lang.en	ଇଂରାଜୀ
+lang.es	ସ୍ପାନିସ୍
+lang.et	ଏସ୍ଟନିଆ
+lang.eu	ବାସ୍କ
+lang.fa	ପର୍ସିୟାନ୍
+lang.fi	ପିନିସ୍
+lang.fr	ପ୍ରେଞ୍ଚ‍
+lang.gl	ଗଲସିଆତି
+lang.gu	ଗୁଜୁରାଟି
+lang.he	ହିବ୍ରୁ
+lang.hi	ହିନ୍ଦି
+lang.hr	କ୍ରଏସିଆତି
+lang.hu	ହଙ୍ଗେରୀୟାତି
+lang.hy	ଆର୍ମେନିଆତି
+lang.id	ଇଣ୍ଡନେସୀୟା ତି
+lang.in	ଇଣ୍ଡନେସୀୟା ତି
+lang.is	ଆଇସଲାଣ୍ଡିକ୍
+lang.it	ଇଟାଲି ତି
+lang.iw	ହିବ୍ରୁ
+lang.ja	ଜାପାନିଜ୍
+lang.ka	ଜର୍ଜିୟାତି
+lang.kk	କାଜାକ୍
+lang.km	କାମେର୍
+lang.kn	କାନ୍ନାଡ଼ା
+lang.ko	କରିଆନ୍ ତି
+lang.ks	କାସ୍ମିର
+lang.ky	କୀରଗୀଜ୍
+lang.lo	ଲାଅ
+lang.lt	ଲିଥୁଆନିଆତି
+lang.lv	ଲାଟବିଆତି
+lang.mk	ମାସେଡୋନିଆ ତି
+lang.ml	ମାଲାୟଲମ୍
+lang.mn	ମଙ୍ଗଲିୟ ତି
+lang.mr	ମରାଟୀ
+lang.ms	ମଲୟ
+lang.my	ବର୍ମୀଜ୍
+lang.nb	ନରୱେଜିଆନ୍ ବୋକମଲ୍
+lang.ne	ନେପାଳୀ
+lang.nl	ଡଚ୍
+lang.or	ଅଡ଼ିଆ
+lang.pa	ପଞ୍ଜାବୀ
+lang.pl	ପଲିସ୍
+lang.pt	ପର୍ତୁଗୀଜ୍‌
+lang.ro	ରମାନିଆ ତି
+lang.ru	ରୁଷିଆ ତି
+lang.sa	ସଂସ୍କୃତ
+lang.sd	ସିନ୍ଦୀ
+lang.si	ସିଂହଲା
+lang.sk	ସ୍ଲବାକ୍
+lang.sl	ସ୍ଲବେନିଆ ତି
+lang.sq	ଆଲବାନିଆନ୍ ତି
+lang.sr	ସର୍ବିୟ ତି
+lang.sv	ସ୍ୱିଡିସ୍
+lang.sw	ସ୍ୱାହିଲି
+lang.ta	ତାମିଲ୍
+lang.te	ତେଲୁଗୁ
+lang.th	ତାଇ
+lang.tr	ତୁର୍କିସ୍
+lang.uk	ୟୁକ୍ରାନିଆତି
+lang.ur	ଉର୍ଦୁ
+lang.uz	ଉଜବେକ୍
+lang.vi	ୱିଏତନାମ ତି
+lang.zh	ଚାଇନା ତି
+lang.zu	ଜୁଲୁ
+country.AD	ଆଣ୍ଡୋରା
+country.AE	ଆଣ୍ଡିତି ଆରବ ଏମିରେଟସ୍
+country.AF	ଆପଗାନିସ୍ତାନ୍
+country.AG	ଏଣ୍ଟିଗୁଆ ଅଡ଼େ ବାରବୁଦା
+country.AI	ଏଙ୍ଗ୍ୱିଲା
+country.AL	ଆଲବାନିଆ
+country.AM	ଆର୍ମେନିଆ
+country.AO	ଅଙ୍ଗଲା
+country.AQ	ଆଣ୍ଟାର୍କଟିକା
+country.AR	ଅର୍ଜେଣ୍ଟିନା
+country.AS	ଅମେରିକା ତି ସମୱା
+country.AT	ଅଷ୍ଟ୍ରିଆ
+country.AU	ଅଷ୍ଟ୍ରେଲିଆ
+country.AW	ଅରୁବା
+country.AX	ଏଲେଣ୍ଡ
+country.AZ	ଅଜେର୍‍‍ବାଇଜାନ୍
+country.BA	ବସ୍ନିଆ ଅଡ଼େ ହର୍ଜଗୱିନା
+country.BB	ବାର୍‍ବଡସ
+country.BD	ବାଂଲାଦେଶ
+country.BE	ବେଲଜିୟମ୍
+country.BF	ବୁର୍କିନା ପାସ୍ୱ
+country.BG	ବୁଲ୍‍ଗାରିଆ
+country.BH	ବହରେନ୍
+country.BI	ବୁରୁନ୍ଦି
+country.BJ	ବେନିନ୍
+country.BL	ସେଣ୍ଟ ବାର୍ତେଲେମି
+country.BM	ବର୍‍ମୁଣ୍ଡା
+country.BN	ବ୍ରୂନେଇ
+country.BO	ବଲିୱିୟା
+country.BQ	କାରିବିୟନ ନେଦରଲ୍ୟାଣ୍ଡସ୍
+country.BR	ବ୍ରାଜିଲ୍
+country.BS	ବାହାମାସ୍
+country.BT	ବୁଟାନ
+country.BW	ବସ୍ଟୱାନା
+country.BY	ବେଲାରୂସ୍
+country.BZ	ବେଲିଜ୍
+country.CA	କାନାଡା
+country.CC	କକସ୍ (କିଲିଂ) ଦିପ
+country.CD	କଙ୍ଗ-କିଂସାସା
+country.CF	ମାଦିନି ଆପ୍ରିକା ରିପବ୍ଲିକ୍
+country.CG	କଂଙ୍ଗ- ବ୍ରାଜାୱିଲି
+country.CH	ସ୍ୱୀଜଅର୍‍ଲାଣ୍ଡ
+country.CI	କଟ ଡି ୱା
+country.CK	କୁକ ଦିପ
+country.CL	ଚିଲି
+country.CM	କାମେରନ୍
+country.CN	ଚିନ୍
+country.CO	କଲମ୍ବିଆ
+country.CR	କସ୍ଟା ରିକା
+country.CU	କ୍ୟୁବା
+country.CV	କେପ୍ ୱଡ଼
+country.CW	କ୍ୟୁରାସାଅ
+country.CX	କ୍ରିସ୍ଟମାସ୍ ଦିପ
+country.CY	ସାଇପ୍ରସ୍
+country.CZ	ଚେକିଆ
+country.DE	ଜର୍ମାନି
+country.DJ	ଜିବୁତି
+country.DK	ଡେନମାର୍କ
+country.DM	ଡମିନିକା
+country.DO	ଡମିନିକା ତି ରିପବ୍ଲିକ୍
+country.DZ	ଅଲଜେରିଆ
+country.EC	ଇକ୍ୱାଡର
+country.EE	ଏସ୍ଟନିଆ
+country.EG	ଇଜିପ୍ଟ
+country.EH	ୱେଡ଼ାକୁଣ୍ପୁ ସାହାରା
+country.ER	ଇରିଟ୍ରିଆ
+country.ES	ସ୍ପେନ୍
+country.ET	ଇତିୟପିଆ
+country.FI	ପିନ୍‍ଲାଣ୍ଡ
+country.FJ	ପିଜି
+country.FK	ପାକ୍‍ଲାଣ୍ଡ ଦିପ
+country.FM	ମାକ୍ରନେସିଆ
+country.FO	ପେରୋ ଦୀପ
+country.FR	ପ୍ରାନ୍ସ
+country.GA	ଗାବନ
+country.GB	ଇଉନାଇଟେଡ୍ କିଂଡମ୍
+country.GD	ଗ୍ରେନାଡା
+country.GE	ଜର୍ଜିଆ
+country.GF	ପ୍ରେଞ୍ଚ୍ ଗୁୟାନା
+country.GG	ଗର୍ନସି
+country.GH	ଗାନା
+country.GI	ଜିବ୍ରାଲଟର
+country.GL	ଗ୍ରୀନ୍ ଲାଣ୍ଡ
+country.GM	ଗାମ୍ବିଆ
+country.GN	ଗିନି
+country.GP	ଗ୍ୱାଡେଲୁପ
+country.GQ	ଇକ୍ୟୁଏଟେରିୟଲ ଗିନି
+country.GR	ଗ୍ରିସ୍
+country.GS	ଦକିନ ଜର୍ଜିଆ ଅଡ଼େ ଦକିନ ସାଣ୍ଡୱିଚ୍ ଦୀପ
+country.GT	ଗ୍ୱାଟେମାଲା
+country.GU	ଗୁଆମ୍
+country.GW	ଗିନି ବିସାଉ
+country.GY	ଗୁୟାନା
+country.HK	ହଂଗ କଂଗ (ଏସଏଆର୍ ଚିନା)
+country.HN	ହଣ୍ଡୁରାସ
+country.HR	କ୍ରସିଆ
+country.HT	ହାଇତି
+country.HU	ହଙ୍ଗେରି
+country.ID	ଇଣ୍ଡନେସିୟା
+country.IE	ଅଇରଲାଣ୍ଡ
+country.IL	ଇସରାଇଲ
+country.IM	ମାଣିସି ତା ଦିପ
+country.IN	ବାରତ
+country.IO	ବ୍ରିଟିସ୍ ହିନ୍ଦ ସାମୁଦ୍ରି ହାନ୍ଦି
+country.IQ	ଇରାକ
+country.IR	ଇରାନ
+country.IS	ଆଇସଲାଣ୍ଡ
+country.IT	ଇଟାଲି
+country.JE	ଜରସି
+country.JM	ଜାମାଇକା
+country.JO	ଜର୍ଡାନ
+country.JP	ଜାପାନ
+country.KE	କେନ୍ୟା
+country.KG	କିରଗିସ୍ତାନ
+country.KH	କମ୍ବଡିଆ
+country.KI	କିରିବାତି
+country.KM	କମରସ
+country.KN	ସେଣ୍ଟ. କିଟ୍ସ ଅଡ଼େ ନେବିସ
+country.KP	ଉତର କରିୟା
+country.KR	ଦକିଣ କରିୟା
+country.KW	କୁୱେତ୍
+country.KY	କାଇମାନ ଦିପ
+country.KZ	କାଜାକସ୍ତାନ
+country.LA	ଲାଅସ୍
+country.LB	ଲେବନାନ
+country.LC	ସେଣ୍ଟ. ଲୁସିଆ
+country.LI	ଲିକ୍‍ଟନ୍‍ସ୍ଟାଇନ୍
+country.LK	ସ୍ରି ଲଙ୍କା
+country.LR	ଲାଇବେରିଆ
+country.LS	ଲେସତ
+country.LT	ଲିତୁଆନିଆ
+country.LU	ଲଗ୍ଜମବର୍ଗ
+country.LV	ଲାତ୍‍ୱିୟା
+country.LY	ଲିବିୟା
+country.MA	ମରକ
+country.MC	ମନାକ
+country.MD	ମଲ୍‍ଡୱା
+country.ME	ମଣ୍ଟେନେଗ୍ର
+country.MF	ସେଣ୍ଟ ମାର୍ଟିନ
+country.MG	ମାଡ଼ାଗାସ୍କାର
+country.MH	ମାର୍ସାଲ ଦିପ
+country.MK	ଉତର ମାସାଡନିୟା
+country.ML	ମାଲି
+country.MM	ମିୟାଁମାର (ବର୍ମା)
+country.MN	ମଙ୍ଗଲିୟା
+country.MO	ମକାଉ ଏସଏଆର ଚିନା
+country.MP	ଉତର ମାରିୟାନ ଦିପ
+country.MQ	ମାର୍ଟିନିକ୍
+country.MR	ମଉରିଟାନିୟା
+country.MS	ମଣ୍ଟସେରେଟ
+country.MT	ମାଲ୍ଟା
+country.MU	ମରିସସ୍
+country.MV	ମାଲଦୀପି
+country.MW	ମଲାୱି
+country.MX	ମେକ୍ସିକ
+country.MY	ମାଲେସିଆ
+country.MZ	ମଜାମ୍ବିକ
+country.NA	ନାମିବିୟା
+country.NC	ନ୍ୟୁ କେଲେଡନିୟା
+country.NE	ନାଇଜର
+country.NF	ନର୍‍ପକ୍ ଦିପ
+country.NG	ନାଇଜେରିଆ
+country.NI	ନିକାରଗୁଆ
+country.NL	ନେଦରଲାଣ୍ଡ
+country.NO	ନରୱେ
+country.NP	ନେପାଲ
+country.NR	ନାଉରୁ
+country.NU	ନିୟୁ
+country.NZ	ନିୟୁଜିଲାଣ୍ଡ
+country.OM	ଅମାନ
+country.PA	ପନମା
+country.PE	ପେରୁ
+country.PF	ପ୍ରେଞ୍ଚ୍ ପଲିନେସିୟା
+country.PG	ପପୁଆ ନିୟୁ ଗିନି
+country.PH	ପିଲିପାଇନ୍ସ
+country.PK	ପାକିସ୍ତାନ
+country.PL	ପଲାଣ୍ଡ
+country.PM	ସେଣ୍ଟ ପିଏରେ ଅଡ଼େ ମିକ୍ୱେଲାନ
+country.PN	ପିଟ୍‍କଇର୍ନ୍ ଦିପ
+country.PR	ପର୍ଟ ରିକ
+country.PS	ପାଲେସ୍ଟିଆତି ହାନ୍ଦି
+country.PT	ପର୍ତୁଗାଲ
+country.PW	ପଲାଉ
+country.PY	ପରଗ୍ୱେ
+country.QA	କତର
+country.RE	ରିୟୁନିୟନ
+country.RO	ରମାନିଆ
+country.RS	ସର୍ବିୟା
+country.RU	ରୁସିଆ
+country.RW	ର୍‍ୱାଣ୍ଡା
+country.SA	ସାଉଦି ଆରବ
+country.SB	ସଲମନ ଦିପ
+country.SC	ସିସେଲ୍ସ
+country.SD	ସୁଡାନ
+country.SE	ସ୍ୱିଡେନ
+country.SG	ସିଙ୍ଗାପୁର
+country.SH	ସେଣ୍ଟ ହେଲେନ
+country.SI	ସ୍ଲବେନିଆ
+country.SJ	ସ୍ୱାଲବାର୍ଡ ଅଡ଼େ ଜାନ ମାୟେନ
+country.SK	ସ୍ଲବାକିୟା
+country.SL	ସିଏରା ଲିୟନ
+country.SM	ସନ ମାରିନ
+country.SN	ସେନେଗାଲ
+country.SO	ସମାଲିଆ
+country.SR	ସୁରିନାମ
+country.SS	ଦକିଣ ସୁଡାନ
+country.ST	ସାଅ ଟମ ଅଡ଼େ ପ୍ରିନ୍ସିପେ
+country.SV	ଅଲ ସଲବାଡର
+country.SX	ସିଣ୍ଟ ମାର୍ଟିନ
+country.SY	ସିରିୟା
+country.SZ	ଏସ୍ୱାଟିନି
+country.TC	ତୁର୍କ ଅଡ଼େ କାଇକସ ଦିପ
+country.TD	ଚାଡ
+country.TF	ପ୍ରେଞ୍ଚ ଦକିନୀୟ ଟେରିଟୋରୀ
+country.TG	ଟଗ
+country.TH	ତାଇଲାଣ୍ଡ
+country.TJ	ତାଜିକିସ୍ତାନ
+country.TK	ତକେଲାଉ
+country.TL	ତିମର-ଲେସ୍ତେ
+country.TM	ତୁର୍କମେନିସ୍ତାନ
+country.TN	ଟ୍ୟୁନିସିୟା
+country.TO	ଟଙ୍ଗ
+country.TR	ତୁର୍କି
+country.TT	ତ୍ରିନିଡାଡ ଅଡ଼େ ଟବାଗ
+country.TV	ତୁୱାଲୁ
+country.TW	ତାଇୱାନ
+country.TZ	ତାଞ୍ଜାନିୟା
+country.UA	ୟୁକ୍ରେନ୍
+country.UG	ଉଗାଣ୍ଡା
+country.UM	ୟୁ ଏସ୍ ଆଉଟଲାଇଙ୍କ ଦିପ
+country.US	ଆଣ୍ଡିତି ରାଜ୍ୟ
+country.UY	ଉରୁଗ୍ୱେ
+country.UZ	ଉଜବେକିସ୍ତାନ
+country.VA	ବାଟିକାନ୍ ସିଟି
+country.VC	ସେଣ୍ଟ ୱିନସେଣ୍ଟ ଅଡ଼େ ଗ୍ରିନାଡାଇନ୍ସ
+country.VE	ୱେନେଜୁଏଲ
+country.VG	ବ୍ରିଟିସ୍ ୱିରଜିନ ଦିପ
+country.VI	ୟୁ ଏସ ୱିରଜିନ ଦିପ
+country.VN	ୱିଏତନାମ
+country.VU	ୱାନୁଆତୁ
+country.WF	ୱାଲିସ ଅଡ଼େ ପୁଟୁନା
+country.WS	ସମୱା
+country.YE	ୟମନ
+country.YT	ମାୟତେ
+country.ZA	ଦକିଣ ଆପ୍ରିକା
+country.ZM	ଜାମ୍ବିୟା
+country.ZW	ଜିମ୍ବାୱେ

@@ -1,0 +1,5 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	Bs	BOB	%	‰	-
+week	2	1
+cur.BOB	Bs
+cur.PEN
+cur.PHP

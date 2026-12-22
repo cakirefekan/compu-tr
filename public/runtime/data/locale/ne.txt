@@ -1,0 +1,445 @@
+dfs	०	,	.	‰	%	#	;	-	E	∞	NaN	.	,	¤	XXX	%	‰	-
+eras	ईसा पूर्व	सन्
+ampm	पूर्वाह्न	अपराह्न
+months	जनवरी	फेब्रुअरी	मार्च	अप्रिल	मे	जुन	जुलाई	अगस्ट	सेप्टेम्बर	अक्टोबर	नोभेम्बर	डिसेम्बर	
+shortMonths	जनवरी	फेब्रुअरी	मार्च	अप्रिल	मे	जुन	जुलाई	अगस्ट	सेप्टेम्बर	अक्टोबर	नोभेम्बर	डिसेम्बर	
+weekdays		आइतबार	सोमबार	मङ्गलबार	बुधबार	बिहिबार	शुक्रबार	शनिबार
+shortWeekdays		आइत	सोम	मङ्गल	बुध	बिहि	शुक्र	शनि
+date	y MMMM d, EEEE	y MMMM d	y MMM d	yy/M/d
+datetime	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}
+lang.aa	अफार
+lang.ab	अब्खाजियाली
+lang.ae	अवेस्तान
+lang.af	अफ्रिकान्स
+lang.ak	आकान
+lang.am	अम्हारिक
+lang.an	अरागोनी
+lang.ar	अरबी
+lang.as	आसामी
+lang.av	अवारिक
+lang.ay	ऐमारा
+lang.az	अजरबैजानी
+lang.ba	बास्किर
+lang.be	बेलारुसी
+lang.bg	बुल्गेरियाली
+lang.bi	बिस्लाम
+lang.bm	बाम्बारा
+lang.bn	बंगाली
+lang.bo	तिब्बती
+lang.br	ब्रेटन
+lang.bs	बोस्नियाली
+lang.ca	क्याटालन
+lang.ce	चेचेन
+lang.ch	चामोर्रो
+lang.co	कोर्सिकन
+lang.cr	क्री
+lang.cs	चेक
+lang.cu	चर्च स्लाभिक
+lang.cv	चुभास
+lang.cy	वेल्श
+lang.da	डेनिस
+lang.de	जर्मन
+lang.dv	दिबेही
+lang.dz	जोङ्खा
+lang.ee	इवी
+lang.el	ग्रीक
+lang.en	अङ्ग्रेजी
+lang.eo	एस्पेरान्तो
+lang.es	स्पेनी
+lang.et	इस्टोनियन
+lang.eu	बास्क
+lang.fa	फारसी
+lang.ff	फुलाह
+lang.fi	फिनिस
+lang.fj	फिजियन
+lang.fo	फारोज
+lang.fr	फ्रान्सेली
+lang.fy	पश्चिमी फ्रिसियन
+lang.ga	आइरिस
+lang.gd	स्कटिस गाएलिक
+lang.gl	गलिसियाली
+lang.gn	गुवारानी
+lang.gu	गुजराती
+lang.gv	मान्क्स
+lang.ha	हाउसा
+lang.he	हिब्रु
+lang.hi	हिन्दी
+lang.ho	हिरी मोटु
+lang.hr	क्रोयसियाली
+lang.ht	हैटियाली क्रियोल
+lang.hu	हङ्गेरियाली
+lang.hy	आर्मेनियाली
+lang.hz	हेरेरो
+lang.ia	इन्टर्लिङ्गुआ
+lang.id	इन्डोनेसियाली
+lang.ie	इन्टरलिङ्ग्वे
+lang.ig	इग्बो
+lang.ii	सिचुआन यि
+lang.ik	इनुपिआक्
+lang.in	इन्डोनेसियाली
+lang.io	इडो
+lang.is	आइसल्यान्डियाली
+lang.it	इटालेली
+lang.iu	इनुक्टिटुट
+lang.iw	हिब्रु
+lang.ja	जापानी
+lang.ji	यिद्दिस
+lang.jv	जाभानी
+lang.ka	जर्जियाली
+lang.kg	कोङ्गो
+lang.ki	किकुयु
+lang.kj	कुआन्यामा
+lang.kk	काजाख
+lang.kl	कालालिसुट
+lang.km	खमेर
+lang.kn	कन्नाडा
+lang.ko	कोरियाली
+lang.kr	कानुरी
+lang.ks	कास्मिरी
+lang.ku	कुर्दी
+lang.kv	कोमी
+lang.kw	कोर्निस
+lang.ky	किर्गिज
+lang.la	ल्याटिन
+lang.lb	लक्जेम्बर्गी
+lang.lg	गान्डा
+lang.li	लिम्बुर्गी
+lang.ln	लिङ्गाला
+lang.lo	लाओ
+lang.lt	लिथुआनियाली
+lang.lu	लुबा-काताङ्गा
+lang.lv	लात्भियाली
+lang.mg	मलागासी
+lang.mh	मार्साली
+lang.mi	माओरी
+lang.mk	म्यासेडोनियन
+lang.ml	मलयालम
+lang.mn	मङ्गोलियाली
+lang.mr	मराठी
+lang.ms	मलाय
+lang.mt	माल्टिज
+lang.my	बर्मेली
+lang.na	नाउरू
+lang.nb	नर्वेली बोकमाल
+lang.nd	उत्तरी न्डेबेले
+lang.ne	नेपाली
+lang.ng	न्दोन्गा
+lang.nl	डच
+lang.nn	नर्वेली नाइनोर्स्क
+lang.no	नर्वेली
+lang.nr	दक्षिण न्देबेले
+lang.nv	नाभाजो
+lang.ny	न्यान्जा
+lang.oc	अक्सिटन
+lang.oj	ओजिब्वा
+lang.om	ओरोमो
+lang.or	उडिया
+lang.os	ओस्सेटिक
+lang.pa	पंजाबी
+lang.pi	पाली
+lang.pl	पोलिस
+lang.ps	पास्तो
+lang.pt	पोर्तुगी
+lang.qu	क्वेचुवा
+lang.rm	रोमानिस
+lang.rn	रुन्डी
+lang.ro	रोमानियाली
+lang.ru	रसियाली
+lang.rw	किन्यारवान्डा
+lang.sa	संस्कृत
+lang.sc	सार्डिनियाली
+lang.sd	सिन्धी
+lang.se	उत्तरी सामी
+lang.sg	साङ्गो
+lang.si	सिन्हाली
+lang.sk	स्लोभाकियाली
+lang.sl	स्लोभेनियाली
+lang.sm	सामोआ
+lang.sn	शोना
+lang.so	सोमाली
+lang.sq	अल्बानियाली
+lang.sr	सर्बियाली
+lang.ss	स्वाती
+lang.st	दक्षिणी सोथो
+lang.su	सुडानी
+lang.sv	स्विडिस
+lang.sw	स्वाहिली
+lang.ta	तामिल
+lang.te	तेलुगु
+lang.tg	ताजिक
+lang.th	थाई
+lang.ti	टिग्रिन्या
+lang.tk	टर्कमेन
+lang.tn	ट्स्वाना
+lang.to	टोङ्गन
+lang.tr	टर्किश
+lang.ts	ट्सोङ्गा
+lang.tt	तातार
+lang.ty	टाहिटियन
+lang.ug	उइघुर
+lang.uk	युक्रेनी
+lang.ur	उर्दु
+lang.uz	उज्बेकी
+lang.ve	भेन्डा
+lang.vi	भियतनामी
+lang.vo	भोलापिक
+lang.wa	वाल्लुन
+lang.wo	वुलुफ
+lang.xh	खोसा
+lang.yi	यिद्दिस
+lang.yo	योरूवा
+lang.za	झुुआङ्ग
+lang.zh	चिनियाँ
+lang.zu	जुलु
+country.AD	अन्डोर्रा
+country.AE	संयुक्त अरब इमिराट्स
+country.AF	अफगानिस्तान
+country.AG	एन्टिगुआ र बारबुडा
+country.AI	आङ्गुइला
+country.AL	अल्बेनिया
+country.AM	आर्मेनिया
+country.AO	अङ्गोला
+country.AQ	अन्टारटिका
+country.AR	अर्जेन्टिना
+country.AS	अमेरिकी समोआ
+country.AT	अष्ट्रिया
+country.AU	अस्ट्रेलिया
+country.AW	अरुबा
+country.AX	अलान्ड टापुहरु
+country.AZ	अजरबैजान
+country.BA	बोस्निया एण्ड हर्जगोभिनिया
+country.BB	बार्बाडोस
+country.BD	बङ्गलादेश
+country.BE	बेल्जियम
+country.BF	बुर्किना फासो
+country.BG	बुल्गेरिया
+country.BH	बहराइन
+country.BI	बुरूण्डी
+country.BJ	बेनिन
+country.BL	सेन्ट बार्थेलेमी
+country.BM	बर्मुडा
+country.BN	ब्रुनाइ
+country.BO	बोलिभिया
+country.BQ	क्यारिवियन नेदरल्याण्ड्स
+country.BR	ब्राजिल
+country.BS	बहामास
+country.BT	भुटान
+country.BV	बुभेट टापु
+country.BW	बोट्स्वाना
+country.BY	बेलारूस
+country.BZ	बेलिज
+country.CA	क्यानाडा
+country.CC	कोकोस (किलिंग) टापुहरु
+country.CD	कङ्गो - किन्शासा
+country.CF	मध्य अफ्रिकी गणतन्त्र
+country.CG	कङ्गो ब्राजाभिल
+country.CH	स्विजरल्याण्ड
+country.CI	कोट दिभोर
+country.CK	कुक टापुहरु
+country.CL	चिली
+country.CM	क्यामरून
+country.CN	चीन
+country.CO	कोलोम्बिया
+country.CR	कोष्टारिका
+country.CU	क्युबा
+country.CV	केप भर्डे
+country.CW	कुराकाओ
+country.CX	क्रिष्टमस टापु
+country.CY	साइप्रस
+country.CZ	चेकिया
+country.DE	जर्मनी
+country.DJ	डिजिबुटी
+country.DK	डेनमार्क
+country.DM	डोमिनिका
+country.DO	डोमिनिकन गणतन्त्र
+country.DZ	अल्जेरिया
+country.EC	इक्वेडोर
+country.EE	इस्टोनिया
+country.EG	इजिप्ट
+country.EH	पश्चिमी साहारा
+country.ER	एरिट्रीया
+country.ES	स्पेन
+country.ET	इथियोपिया
+country.FI	फिनल्याण्ड
+country.FJ	फिजी
+country.FK	फकल्याण्ड टापुहरु
+country.FM	माइक्रोनेसिया
+country.FO	फारो टापुहरू
+country.FR	फ्रान्स
+country.GA	गावोन
+country.GB	संयुक्त अधिराज्य
+country.GD	ग्रेनाडा
+country.GE	जर्जिया
+country.GF	फ्रान्सेली गायना
+country.GG	ग्यूर्न्सी
+country.GH	घाना
+country.GI	जिब्राल्टार
+country.GL	ग्रिनल्याण्ड
+country.GM	गाम्विया
+country.GN	गिनी
+country.GP	ग्वाडेलुप
+country.GQ	भू-मध्यीय गिनी
+country.GR	ग्रीस
+country.GS	दक्षिण जर्जिया र दक्षिण स्यान्डवीच टापुहरू
+country.GT	ग्वाटेमाला
+country.GU	गुवाम
+country.GW	गिनी-बिसाउ
+country.GY	गुयाना
+country.HK	हङकङ चिनियाँ विशेष प्रशासनिक क्षेत्र
+country.HM	हर्ड टापु र म्याकडोनाल्ड टापुहरु
+country.HN	हन्डुरास
+country.HR	क्रोएशिया
+country.HT	हैटी
+country.HU	हङ्गेरी
+country.ID	इन्डोनेशिया
+country.IE	आयरल्याण्ड
+country.IL	इजरायल
+country.IM	आइल अफ म्यान
+country.IN	भारत
+country.IO	बेलायती हिन्द महासागर क्षेत्र
+country.IQ	इराक
+country.IR	इरान
+country.IS	आइस्ल्याण्ड
+country.IT	इटली
+country.JE	जर्सी
+country.JM	जमैका
+country.JO	जोर्डन
+country.JP	जापान
+country.KE	केन्या
+country.KG	किर्गिस्तान
+country.KH	कम्बोडिया
+country.KI	किरिबाटी
+country.KM	कोमोरोस
+country.KN	सेन्ट किट्स र नेभिस
+country.KP	उत्तर कोरिया
+country.KR	दक्षिण कोरिया
+country.KW	कुवेत
+country.KY	केयमान टापु
+country.KZ	काजाकस्तान
+country.LA	लाओस
+country.LB	लेबनन
+country.LC	सेन्ट लुसिया
+country.LI	लिकटेन्सटाइन
+country.LK	श्रीलङ्का
+country.LR	लाइबेरिया
+country.LS	लेसोथो
+country.LT	लिथुएनिया
+country.LU	लक्जेमबर्ग
+country.LV	लाट्भिया
+country.LY	लिबिया
+country.MA	मोरोक्को
+country.MC	मोनाको
+country.MD	माल्डोभा
+country.ME	मोन्टेनिग्रो
+country.MF	सेन्ट मार्टिन
+country.MG	माडागास्कर
+country.MH	मार्शल टापुहरु
+country.MK	उत्तर म्यासेडोनिया
+country.ML	माली
+country.MM	म्यान्मार (बर्मा)
+country.MN	मङ्गोलिया
+country.MO	मकाउ चिनियाँ विशेष प्रशासनिक क्षेत्र
+country.MP	उत्तरी मारिआना टापु
+country.MQ	मार्टिनिक
+country.MR	माउरिटानिया
+country.MS	मोन्टसेर्राट
+country.MT	माल्टा
+country.MU	मौरिसियस
+country.MV	माल्दिभ्स
+country.MW	मालावी
+country.MX	मेक्सिको
+country.MY	मलेसिया
+country.MZ	मोजाम्बिक
+country.NA	नामिबिया
+country.NC	न्यु क्यालेडोनिया
+country.NE	नाइजर
+country.NF	नोरफोल्क टापु
+country.NG	नाइजेरिया
+country.NI	निकारागुवा
+country.NL	नेदरल्याण्ड
+country.NO	नर्वे
+country.NP	नेपाल
+country.NR	नाउरू
+country.NU	नियुइ
+country.NZ	न्युजिल्याण्ड
+country.OM	ओमन
+country.PA	प्यानामा
+country.PE	पेरू
+country.PF	फ्रान्सेली पोलिनेसिया
+country.PG	पपुआ न्यू गाइनिया
+country.PH	फिलिपिन्स
+country.PK	पाकिस्तान
+country.PL	पोल्याण्ड
+country.PM	सेन्ट पिर्रे र मिक्केलोन
+country.PN	पिटकाइर्न टापुहरु
+country.PR	पुएर्टो रिको
+country.PS	प्यालेस्टिनी भू-भागहरू
+country.PT	पोर्चुगल
+country.PW	पलाउ
+country.PY	प्याराग्वे
+country.QA	कतार
+country.RE	रियुनियन
+country.RO	रोमेनिया
+country.RS	सर्बिया
+country.RU	रूस
+country.RW	रवाण्डा
+country.SA	साउदी अरब
+country.SB	सोलोमन टापुहरू
+country.SC	सेचेलेस
+country.SD	सुडान
+country.SE	स्विडेन
+country.SG	सिङ्गापुर
+country.SH	सेन्ट हेलेना
+country.SI	स्लोभेनिया
+country.SJ	सभाल्बार्ड र जान मायेन
+country.SK	स्लोभाकिया
+country.SL	सिएर्रा लिओन
+country.SM	सान् मारिनो
+country.SN	सेनेगल
+country.SO	सोमालिया
+country.SR	सुरिनेम
+country.SS	दक्षिण सुडान
+country.ST	साओ टोमे र प्रिन्सिप
+country.SV	एल् साल्भाडोर
+country.SX	सिन्ट मार्टेन
+country.SY	सिरिया
+country.SZ	स्वाजिल्याण्ड
+country.TC	तुर्क र काइकोस टापु
+country.TD	चाड
+country.TF	फ्रेन्च दक्षिणी राज्यहरू
+country.TG	टोगो
+country.TH	थाइल्याण्ड
+country.TJ	ताजिकिस्तान
+country.TK	तोकेलाउ
+country.TL	टिमोर-लेस्टे
+country.TM	तुर्कमेनिस्तान
+country.TN	ट्युनिसिया
+country.TO	टोंगा
+country.TR	तुर्किये
+country.TT	त्रिनिडाड एण्ड टोबागो
+country.TV	तुभालु
+country.TW	ताइवान
+country.TZ	तान्जानिया
+country.UA	युक्रेन
+country.UG	युगाण्डा
+country.UM	संयुक्त राज्यका बाह्य टापुहरु
+country.US	संयुक्त राज्य
+country.UY	उरूग्वे
+country.UZ	उज्बेकिस्तान
+country.VA	भेटिकन सिटी
+country.VC	सेन्ट भिन्सेन्ट र ग्रेनाडिन्स
+country.VE	भेनेजुएला
+country.VG	बेलायती भर्जिन टापुहरू
+country.VI	संयुक्त राज्य भर्जिन टापुहरु
+country.VN	भिएतनाम
+country.VU	भानुआतु
+country.WF	वालिस र फुटुना
+country.WS	सामोआ
+country.YE	येमेन
+country.YT	मायोट्ट
+country.ZA	दक्षिण अफ्रिका
+country.ZM	जाम्बिया
+country.ZW	जिम्बाबवे
+cur.NPR	नेरू
+cur.THB	฿
+cur.PHP

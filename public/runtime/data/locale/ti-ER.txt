@@ -1,0 +1,6 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	Nfk	ERN	%	‰	-
+week	2	1
+lang.sr	ሰርብኛ
+cur.ERN	Nfk
+cur.JPY
+cur.CNY

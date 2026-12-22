@@ -1,0 +1,46 @@
+diff --git a/compiler/src/main/java/org/teavm/javac/Compiler.java b/compiler/src/main/java/org/teavm/javac/Compiler.java
+index 7379383..cb62c59 100644
+--- a/compiler/src/main/java/org/teavm/javac/Compiler.java
++++ b/compiler/src/main/java/org/teavm/javac/Compiler.java
+@@ -17,6 +17,8 @@
+ package org.teavm.javac;
+ 
+ import com.sun.tools.javac.main.JavaCompiler;
++import com.sun.tools.javac.main.Option;
++import com.sun.tools.javac.util.Options;
+ import com.sun.tools.javac.util.Context;
+ import java.io.ByteArrayInputStream;
+ import java.io.ByteArrayOutputStream;
+@@ -59,6 +61,8 @@ public final class Compiler {
+     private ByteArrayResourceProvider teavmClasslib;
+     private TeaVMBootstrapCompiler teavmCompiler;
+     private boolean wasmCompilationInProgress;
++    // compu.tr: the language level javac compiles for (javac's -source), null for the latest
++    private String sourceVersion;
+ 
+     Compiler() {
+     }
+@@ -203,6 +207,13 @@ public final class Compiler {
+         return data;
+     }
+ 
++    // compu.tr: compile as Java <version> ("8", "11", "17", "21"); null or "" for the latest.
++    @JSExport
++    public void setSourceVersion(String version) {
++        sourceVersion = version == null || version.isEmpty() ? null : version;
++        compiler = null;
++    }
++
+     @JSExport
+     public boolean compile() {
+         initCompiler();
+@@ -320,6 +331,9 @@ public final class Compiler {
+             return;
+         }
+         var context = new Context();
++        if (sourceVersion != null) {
++            Options.instance(context).put(Option.SOURCE, sourceVersion);
++        }
+         context.put(DiagnosticListener.class, new DiagnosticListenerImpl(diagnosticListeners));
+         var fileManager = new FileManagerImpl(sourceFiles, classFiles, sdkFiles, outputFiles);
+         context.put(JavaFileManager.class, fileManager);

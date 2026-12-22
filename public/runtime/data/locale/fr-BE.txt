@@ -1,0 +1,12 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	€	EUR	%	‰	-
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/MM/yy
+time	H 'h' mm 'min' ss 's' zzzz	HH:mm:ss z	HH:mm:ss	HH:mm
+week	2	4
+lang.gu	gujarati
+country.GS	Îles Géorgie du Sud et Sandwich du Sud
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

@@ -1,0 +1,529 @@
+eras	PM	AD
+ampm	am	pm
+months	Janwari	Parwari	Márch	Aprél	Mai	Jun	Jólái	Agast	Satambar	Aktubar	Nawambar	Dasambar	
+shortMonths	Jan	Par	Már	Apr	Mai	Jun	Jól	Aga	Sat	Akt	Naw	Das	
+weekdays		Yakshambeh	Doshambeh	Sayshambeh	Chárshambeh	Panchshambeh	Jomah	Shambeh
+shortWeekdays		Yak	Do	Say	Chá	Pan	Jom	Sha
+date	dd,MM,y	d MMMM, y	d MMM, y	d/M/yy
+time	hh:mm:ss a zzzz	hh:mm:ss a zzz	hh:mm:ss a	hh:mm a
+lang.aa	Apar
+lang.ab	Abkházi
+lang.af	Aprikái
+lang.am	Amhari
+lang.an	Aragóni
+lang.ar	Arabi
+lang.as	Asámi
+lang.az	Ázerbáijáni
+lang.ba	Bashkar
+lang.be	Bélárusi
+lang.bg	Bolgáriái
+lang.bm	Bambará
+lang.bn	Bangáli
+lang.bo	Tebbati
+lang.br	Brétón
+lang.bs	Busniái
+lang.ca	Katálan
+lang.co	Korsiki
+lang.cs	Chek
+lang.cu	Charch Sláwi
+lang.cv	Chuwash
+lang.cy	Wéli
+lang.da	Denmárki
+lang.de	Jarman
+lang.dv	Diwéhi
+lang.dz	Dzongká
+lang.el	Yunáni
+lang.en	Engrézi
+lang.eo	Esperántu
+lang.es	Espini
+lang.et	Estóniái
+lang.eu	Bask
+lang.fa	Pársi
+lang.ff	Pulá
+lang.fi	Fenlándi
+lang.fo	Paróese
+lang.fr	Paránsi
+lang.fy	Ferisi (Róbarkati)
+lang.ga	Áeri
+lang.gd	Eskáti Géli
+lang.gl	Galéki
+lang.gn	Guárián
+lang.gu	Gojráti
+lang.gv	Manks
+lang.ha	Hausá
+lang.he	Ebráni
+lang.hi	Hendi
+lang.hr	Króshiái
+lang.hu	Hangári
+lang.hy	Arminiái
+lang.ia	Myánzobáni
+lang.id	Endónési
+lang.ie	Myánzobán
+lang.ig	Igbó
+lang.ii	Sichuái Yi
+lang.in	Endónési
+lang.io	Idó
+lang.is	Islándi
+lang.it	Itáliái
+lang.iw	Ebráni
+lang.ja	Jápáni
+lang.ji	Yeddi
+lang.jv	Jáwáni
+lang.ka	Járjiái
+lang.kk	Kázák
+lang.kl	Kalállisut
+lang.km	Khmér
+lang.kn	Kannadá
+lang.ko	Kuriái
+lang.ku	Kordi
+lang.kw	Kornesh
+lang.ky	Kirgez
+lang.la	Látini
+lang.lb	Logzemborgi
+lang.lg	Gandá
+lang.ln	Lingálá
+lang.lo	Láó
+lang.lt	Litwániái
+lang.lu	Lubá-Katangá
+lang.lv	Latwiái
+lang.mg	Malagase
+lang.mi	Muri
+lang.mk	Makduni
+lang.ml	Malyálam
+lang.mn	Mangóli
+lang.mr	Maráthi
+lang.ms	Malai
+lang.mt	Maltiz
+lang.my	Barmái
+lang.nb	Nárwiji Bokmál
+lang.nd	Shemáli Nedébéle
+lang.ne	Népáli
+lang.nl	Dacch
+lang.nn	Nárwiji Nókén
+lang.no	Nárwiji
+lang.nr	Zerbári Nedebéli
+lang.nv	Nawájó
+lang.ny	Nyanjá
+lang.oc	Ositi
+lang.om	Oromó
+lang.or	Odi
+lang.os	Oséti
+lang.pa	Panjábi
+lang.pl	Pólayndi
+lang.ps	Pashtó
+lang.pt	Portagáli
+lang.qu	Kwichu
+lang.rm	Rumansh
+lang.rn	Róndi
+lang.ro	Rumániái
+lang.ru	Rusi
+lang.rw	Kenyarwandá
+lang.sa	Sanskeret
+lang.sc	Sardéniái
+lang.sd	Sendi
+lang.se	Shemáli Sámi
+lang.sg	Sangó
+lang.si	Senhálá
+lang.sk	Solwák
+lang.sl	Solwiniái
+lang.sn	Shoná
+lang.so	Sómáli
+lang.sq	Albániái
+lang.sr	Sarbiái
+lang.ss	Swáti
+lang.st	Zerbári Sutó
+lang.su	Sudáni
+lang.sv	Swidi
+lang.sw	Swáhéli
+lang.ta	Támel
+lang.te	Telgó
+lang.tg	Tájek
+lang.th	Tái
+lang.ti	Tigriniá
+lang.tk	Trkm
+lang.tn	Tuswáná
+lang.tr	Tork
+lang.ts	Tesungá
+lang.tt	Tátar
+lang.ug	Yughor
+lang.uk	Yukrini
+lang.uz	Ozbek
+lang.ve	Wendá
+lang.vi	Wietnámi
+lang.vo	Wolápuk
+lang.wa	Wallun
+lang.wo	Wolop
+lang.xh	Khushá
+lang.yi	Yeddi
+lang.yo	Yorobá
+lang.za	Zhuáng
+lang.zh	Chini
+country.AD	Andorrá
+country.AE	Emárát
+country.AF	Awghánestán
+country.AG	Antiga o Barbuda
+country.AI	Angwila
+country.AL	Albániá
+country.AM	Árminiá
+country.AO	Angólá
+country.AQ	Antárktiká
+country.AR	Arjentiná
+country.AS	Amriki Samóá
+country.AT	Ástriá
+country.AU	Ásthréliá
+country.AX	Áwlánd Islánd
+country.AZ	Ázerbáiján
+country.BA	Bósniá
+country.BB	Barbadós
+country.BD	Bangaladésh
+country.BE	Béljiam
+country.BF	Burkiná Pásó
+country.BG	Balgáriá
+country.BH	Bahren
+country.BI	Borondi
+country.BL	St. Bartélémi
+country.BM	Barmudá
+country.BN	Brunái
+country.BO	Boliwiá
+country.BQ	Kerébi Nedarlánd
+country.BR	Brázil
+country.BT	Buthán
+country.BV	Bówet Islánd
+country.BW	Bostwáná
+country.BY	Bélárus
+country.CA	Kaynadhá
+country.CC	Kukus Islánd (Kileng)
+country.CD	Kángó-Kenshásá
+country.CF	Myáni Apriki Eshtán
+country.CG	Kángó-Brázáwille
+country.CH	Swizarlánd
+country.CI	Kóté diáwóri
+country.CK	Kuk Islánd
+country.CL	Chilay
+country.CM	Kaymrun
+country.CN	Chin
+country.CO	Kólambiá
+country.CR	Kóstá Riká
+country.CU	Kyubá
+country.CV	Kap Wardé
+country.CW	Churácháó
+country.CX	Kresmes Islánd
+country.CY	Sáipras
+country.CZ	Chéchiá
+country.DE	Jarmani
+country.DJ	Djebuti
+country.DK	Denmárk
+country.DM	Duminiká
+country.DO	Duminiki Están
+country.DZ	Aljiriá
+country.EC	Ekwádór
+country.EE	Estóniá
+country.EG	Mesr
+country.EH	Róbarkati Sahárá
+country.ER	Eritiriá
+country.ES	Espin
+country.ET	Etupiá
+country.FI	Fenlánd
+country.FK	Páklánd Islánd
+country.FM	Mikrónéshiá
+country.FO	Faróé Islánd
+country.FR	Paráns
+country.GB	Bartániá
+country.GD	Gerená
+country.GE	Járjiá
+country.GF	Pránsi Gwiáná
+country.GG	Gwernsay
+country.GH	Gáná
+country.GI	Gibráltar
+country.GL	Grinlánd
+country.GM	Gambiá
+country.GN	Giniá
+country.GP	Gwádelóp
+country.GQ	Ekwáturi Giniá
+country.GR	Yunán
+country.GS	Zerbári Járjiá
+country.GT	Gwátémálá
+country.GU	Guám
+country.GW	Giniá-Bissáu
+country.GY	Goyáná
+country.HK	Háng Káng o SAR Chin
+country.HM	Hard o Mekdónald Islánd
+country.HR	Króshiá
+country.HT	Hayti
+country.HU	Hangari
+country.ID	Endhonéshiá
+country.IE	Áerlánd
+country.IL	Esráil
+country.IM	Áisale Mardom
+country.IN	Hendostán
+country.IO	Bartáni Hendi Zerdamag
+country.IQ	Erák
+country.IR	Érán
+country.IS	Áeslánd
+country.IT	Itáliá
+country.JE	Jersé
+country.JM	Jamáeká
+country.JO	Ordon
+country.JP	Jápán
+country.KE	Kiniá
+country.KG	Karghazestán
+country.KH	Kambódhiá
+country.KI	Kiribáti
+country.KM	Komórós
+country.KN	St. Kitts o Newis
+country.KP	Shamáli Kóriá
+country.KR	Zerbári Kóriá
+country.KW	Kwayt
+country.KY	Kaymi Islánd
+country.KZ	Kázakhestán
+country.LA	Láus
+country.LB	Lebnán
+country.LC	St. Lusiá
+country.LI	Lichtenstén
+country.LK	Sari Lanká
+country.LR	Láibériá
+country.LS	Lesótó
+country.LT	Lituániá
+country.LU	Loksembórg
+country.LV	Latwiá
+country.LY	Libyá
+country.MA	Morókó
+country.MC	Monákó
+country.MD	Moldowá
+country.ME	Montenegró
+country.MF	St. Mártin
+country.MG	Madagáskar
+country.MH	Marshall Islánd
+country.MK	Shemáli Makduniá
+country.ML	Máli
+country.MM	Myanmár (Barmá)
+country.MN	Mangóliá
+country.MO	Makaó SAR Chin
+country.MP	Shemáli Máriáná Islánd
+country.MQ	Mártinik
+country.MR	Muritániá
+country.MT	Máltá
+country.MU	Murishias
+country.MV	Máldip
+country.MW	Maláwi
+country.MX	Meksikó
+country.MY	Maléshiá
+country.MZ	Mózambik
+country.NA	Namibiá
+country.NC	Niu Káledóniá
+country.NE	Náiger
+country.NF	Nórfolk Islánd
+country.NG	Náijériá
+country.NI	Nekárágóá
+country.NL	Nedarlánd
+country.NO	Nárway
+country.NP	Népál
+country.NR	Náuru
+country.NU	Niué
+country.NZ	Nyu Zilánd
+country.OM	Omán
+country.PA	Pánámá
+country.PE	Péru
+country.PF	Paránsi Pulinishiá
+country.PG	Pápuá Niu Giniá
+country.PH	Pelpin
+country.PK	Pákestán
+country.PL	Pólánd
+country.PM	St. Péri o Mikwélin
+country.PN	Pitkarén Islánd
+country.PR	Piuró Rikó
+country.PS	Palastinay Damag
+country.PT	Portogál
+country.PW	Paláu
+country.PY	Parágóay
+country.QA	Gatar
+country.RE	Réyunian
+country.RO	Rumániá
+country.RS	Sarbiá
+country.RU	Rus
+country.RW	Rwándhá
+country.SA	Saudi Arab
+country.SB	Solomán Islánd
+country.SC	Sécheles
+country.SD	Sudán
+country.SE	Swidhan
+country.SG	Sengápur
+country.SH	St. Heléná
+country.SI	Slowiniá
+country.SJ	Swalbard o Jan Mayén
+country.SK	Slowákiá
+country.SL	Sierrá Leóne
+country.SM	San Mariánó
+country.SN	Senigál
+country.SO	Sómáliá
+country.SR	Surinaym
+country.SS	Zerbári Sudán
+country.ST	Sáó Tóme o Prensip
+country.SV	El Salwadór
+country.SX	Sint Márten
+country.SY	Suriá
+country.TC	Tork o Káikói Islánd
+country.TD	Chád
+country.TF	Pránsi Zerbári Damag
+country.TG	Tógó
+country.TH	Táilánd
+country.TJ	Tájekestán
+country.TK	Tokéláu
+country.TL	Témur-Leste
+country.TM	Torkmenestán
+country.TN	Tunishiá
+country.TO	Tongá
+country.TR	Turkiye
+country.TT	Trinidad o Tobágó
+country.TV	Tuwalu
+country.TW	Táiwán
+country.TZ	Tanzániá
+country.UA	Yukrén
+country.UG	Yugandhá
+country.UM	U.S. Daráén Islánd
+country.US	Amrikáay Tepákén Están
+country.UY	Yurógóay
+country.UZ	Ozbekestán
+country.VA	Wátikán Sethi
+country.VC	St. Wensent o Grenádin
+country.VE	Wenezwélá
+country.VG	Bretáni Ajgén Islánd
+country.VI	Amriki Ajgén Islánd
+country.VN	Wietnám
+country.VU	Wanuátu
+country.WF	Wális o Futuná
+country.WS	Samóá
+country.YE	Yaman
+country.ZA	Zerbári Apriká
+country.ZM	Zambiá
+country.ZW	Zembábwé
+cur.BBD	BRBD
+cur.EGP	MSRP
+cur.KPW	SHKW
+cur.INR	HNDR
+cur.MDL	MLDL
+cur.UYU	YRGP
+cur.MYR	MLRG
+cur.BIF	BRDF
+cur.KYD	KMID
+cur.DKK	DNMK
+cur.CNY	CHNY
+cur.ISK	ISLK
+cur.PKR	PKRS
+cur.GBP	BRTP
+cur.LRD	LBRD
+cur.SZL	SWZL
+cur.SDG	SDNP
+cur.AFN	AWGA
+cur.MAD	MRKD
+cur.AWG	ARBF
+cur.BWP	BTSP
+cur.COP	KLBP
+cur.GEL	JRJL
+cur.GHS	GNAS
+cur.LBP	LBNP
+cur.GIP	GBRP
+cur.NIO	NKGC
+cur.MVR	MLDR
+cur.JMD	JMKD
+cur.BSD	BHMD
+cur.BMD	BRMD
+cur.MWK	MLWK
+cur.BZD	BLZD
+cur.LYD	LBYD
+cur.MZN	MZBM
+cur.RWF	RWDF
+cur.SHP	SHLP
+cur.JPY	¥
+cur.PAB	PNMB
+cur.UAH	YKNH
+cur.PEN	PRSL
+cur.SEK	SWDK
+cur.KRW	ZBKW
+cur.HUF	HGRF
+cur.KMF	KMRF
+cur.ETB	ETPB
+cur.TRY	TRKL
+cur.RUB	RUSR
+cur.CVE	KWRE
+cur.GTQ	GTMK
+cur.XOF	RACF
+cur.UZS	OZBS
+cur.CRC	KRK
+cur.TWD	NTWD
+cur.NAD	NMBD
+cur.STN	STPD
+cur.CHF	SWZF
+cur.AZN	AZRM
+cur.RON	RMNL
+cur.KGS	KGSS
+cur.NOK	NRWK
+cur.SOS	SÓMS
+cur.MKD	MKDD
+cur.VND	WTND
+cur.MOP	MKNP
+cur.KZT	KZKT
+cur.PLN	PLNZ
+cur.SGD	SGPD
+cur.TND	TNSD
+cur.CAD	KN$
+cur.USD	$
+cur.LSL	LSTL
+cur.SYP	SURP
+cur.ALL	ALBL
+cur.BGN	BLGL
+cur.TZS	TNZS
+cur.VES	WNZB
+cur.BDT	BGDT
+cur.KHR	KMBR
+cur.LKR	SRLR
+cur.RSD	SRBD
+cur.AOA	ANGK
+cur.CZK	CHKK
+cur.NPR	NPLR
+cur.HKD	HGKD
+cur.SCR	SCLR
+cur.ZAR	ZAPR
+cur.BTN	BTNN
+cur.HTG	HTNG
+cur.ANG	NLAG
+cur.MRU	MRTU
+cur.MXN	MKS$
+cur.CUP	CBAP
+cur.BAM	BHBM
+cur.PHP	PLPP
+cur.AMD	ARMD
+cur.NGN	NJRN
+cur.MMK	MNMK
+cur.LAK	LTKK
+cur.BND	BRND
+cur.MUR	MURR
+cur.DZD	ALJD
+cur.IDR	ENDR
+cur.HNL	HNDL
+cur.PYG	PRGG
+cur.SRD	SRND
+cur.ERN	ERTN
+cur.ARS	ARJP
+cur.IRR	ERNR
+cur.XCD	RKB$
+cur.MGA	MLGA
+cur.GNF	GWNF
+cur.DJF	DJBF
+cur.DOP	DOMP
+cur.THB	TÁIB
+cur.KES	KINS
+cur.BOB	BLWB
+cur.SLE	SLNL
+cur.CUC	KBKP
+cur.UGX	YUGS
+cur.BYN	BLRR
+cur.SLL	SRLL
+cur.TTD	TDTD
+cur.CDF	KNGF
+cur.SSP	ZRSP
+cur.ZMW	ZMBK
+cur.GMD	GMBD
+cur.XAF	DARF
+cur.HRK	KRSK
+cur.MNT	MNGT

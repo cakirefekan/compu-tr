@@ -1,0 +1,81 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+ampm	N’ụtụtụ	N’abali
+months	Jenụwarị	Febrụwarị	Maachị	Epreel	Mee	Jun	Julaị	Ọgọọst	Septemba	Ọktoba	Novemba	Disemba	
+shortMonths	Jen	Feb	Maa	Epr	Mee	Juu	Jul	Ọgọ	Sep	Ọkt	Nov	Dis	
+weekdays		Sọndee	Mọnde	Tiuzdee	Wenezdee	Tọọzdee	Fraịdee	Satọdee
+shortWeekdays		Sọn	Mọn	Tiu	Wen	Tọọ	Fraị	Sat
+date	EEEE, d MMMM y	d MMMM y	d MMM y	d/M/yy
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.ab	Abkaziani
+lang.am	Amariikị
+lang.an	Aragonisị
+lang.ar	Arabiikị
+lang.as	Asamisị
+lang.av	Avarịk
+lang.cu	Church slavic
+lang.dz	Dọzngọka
+lang.el	Grik
+lang.en	Bekee
+lang.fa	Asụsụ Persia
+lang.ff	Fula
+lang.fj	Fijanị
+lang.fy	Ọdịda anyanwụ Frisian
+lang.gd	Asụsụ Scottish Gaelic
+lang.gv	Mansị
+lang.ht	Haịtịan ndị Cerọle
+lang.hy	Armenianị
+lang.mi	Māori
+lang.mn	Mọngolịan
+lang.mr	Asụsụ Marathi
+lang.mt	Asụsụ Malta
+lang.oc	Asụsụ Osịtan
+lang.or	Ọdịa
+lang.pl	Asụsụ Polish
+lang.ps	Pashọ
+lang.pt	Pọrtụgụese
+lang.qu	Asụsụ Quechua
+lang.rm	Asụsụ Romansh
+lang.ro	Asụsụ Romanian
+lang.ru	Asụsụ Russia
+lang.sa	Asụsụ Sanskrit
+lang.sc	Asụsụ Sardini
+lang.sd	Asụsụ Sindhi
+lang.sk	Asụsụ Slovak
+lang.sl	Asụsụ Slovenia
+lang.sq	Asụsụ Albania
+lang.sr	Asụsụ Serbia
+lang.su	Asụsụ Sundan
+lang.sv	Sụwidiishi
+lang.sw	Asụsụ Swahili
+lang.tt	Asụsụ Tatar
+lang.uk	Asụsụ Ukrain
+lang.zh	Chaịniiz
+country.AG	Antigua na Barbuda
+country.BM	Bemuda
+country.CC	Agwaetiti Cocos (Keeling)
+country.CF	Central African Republik
+country.CG	Congo
+country.CK	Agwaetiti Cook
+country.CR	Kosta Rika
+country.CW	Kurakao
+country.CX	Agwaetiti Christmas
+country.DO	Dominican Republik
+country.EH	Ọdịda Anyanwụ Sahara
+country.HM	Agwaetiti Heard na Agwaetiti McDonald
+country.JM	Jamaika
+country.LY	Libia
+country.MH	Agwaetiti Marshall
+country.MP	Agwaetiti Northern Mariana
+country.MV	Maldivesa
+country.NF	Agwaetiti Norfolk
+country.NG	Naịjịrịa
+country.PN	Agwaetiti Pitcairn
+country.PS	Mpaghara ndị Palestine
+country.SB	Agwaetiti Solomon
+country.TF	Ụmụ ngalaba Frenchi Southern
+country.TT	Trinidad na Tobago
+country.UM	Obere Agwaetiti Dị Na Mpụga U.S
+cur.JPY	¥
+cur.USD	$
+cur.NGN	₦

@@ -1,0 +1,7 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	RSD	RSD	%	‰	-
+week	2	1
+cur.KRW
+cur.NZD
+cur.VND
+cur.AUD
+cur.PHP

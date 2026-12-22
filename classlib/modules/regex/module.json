@@ -1,0 +1,30 @@
+{
+  "title": "java.util.regex",
+  "description": "OpenJDK 25's regular expressions (Pattern, Matcher and their helpers, unchanged from src.zip) instead of TeaVM's older engine, which did not know Java 7+ syntax such as \\x{...} (OpenJDK's Scanner needs it for nextInt). TeaVM's own engine is removed as a whole; without its PatternFactory, TeaVM's compiler no longer precompiles constant patterns into that engine's internals.",
+  "origin": "OpenJDK 25 (src.zip, unchanged)",
+  "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+  "requires": [
+    "unicode-character",
+    "text-normalizer"
+  ],
+  "jdk": [
+    "java/util/regex/ASCII.java",
+    "java/util/regex/CharPredicates.java",
+    "java/util/regex/IntHashSet.java",
+    "java/util/regex/MatchResult.java",
+    "java/util/regex/Matcher.java",
+    "java/util/regex/Pattern.java",
+    "java/util/regex/PatternSyntaxException.java"
+  ],
+  "internal": [
+    "jdk/internal/util/regex/Grapheme.java",
+    "jdk/internal/util/regex/IndicConjunctBreak.java",
+    "jdk/internal/util/ArraysSupport.java"
+  ],
+  "dropRuntime": [
+    "org/teavm/classlib/java/util/regex/"
+  ],
+  "linkGaps": {
+    "class java.io.ObjectInputStream": "Pattern.readObject (deserialization), which a program in the browser cannot reach"
+  }
+}

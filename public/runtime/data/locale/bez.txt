@@ -1,0 +1,276 @@
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00¤
+eras	KM	BM
+ampm	pamilau	pamunyi
+months	pa mwedzi gwa hutala	pa mwedzi gwa wuvili	pa mwedzi gwa wudatu	pa mwedzi gwa wutai	pa mwedzi gwa wuhanu	pa mwedzi gwa sita	pa mwedzi gwa saba	pa mwedzi gwa nane	pa mwedzi gwa tisa	pa mwedzi gwa kumi	pa mwedzi gwa kumi na moja	pa mwedzi gwa kumi na mbili	
+shortMonths	Hut	Vil	Dat	Tai	Han	Sit	Sab	Nan	Tis	Kum	Kmj	Kmb	
+weekdays		pa mulungu	pa shahuviluha	pa hivili	pa hidatu	pa hitayi	pa hihanu	pa shahulembela
+shortWeekdays		Mul	Vil	Hiv	Hid	Hit	Hih	Lem
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	Hiakan
+lang.am	Hiamhari
+lang.ar	Hiharabu
+lang.be	Hibelarusi
+lang.bg	Hibulgaria
+lang.bn	Hibangla
+lang.cs	Hicheki
+lang.de	Hijerumani
+lang.el	Higiriki
+lang.en	Hiingereza
+lang.es	Hihispania
+lang.fa	Hiajemi
+lang.fr	Hifaransa
+lang.ha	Hihausa
+lang.hi	Hihindi
+lang.hu	Hihungari
+lang.id	Hiindonesia
+lang.ig	Hiibo
+lang.in	Hiindonesia
+lang.it	Hiitaliano
+lang.ja	Hijapani
+lang.jv	Hijava
+lang.km	Hikambodia
+lang.ko	Hikorea
+lang.ms	Himalesia
+lang.my	Hiburma
+lang.ne	Hinepali
+lang.nl	Hiholanzi
+lang.pa	Hipunjabi
+lang.pl	Hipolandi
+lang.pt	Hileno
+lang.ro	Hilomania
+lang.ru	Hilusi
+lang.rw	Hinyarwanda
+lang.so	Hisomali
+lang.sv	Hiswidi
+lang.ta	Hitamil
+lang.th	Hitailand
+lang.tr	Hituluki
+lang.uk	Hiukrania
+lang.ur	Hiurdu
+lang.vi	Hivietinamu
+lang.yo	Hiyoruba
+lang.zh	Hichina
+lang.zu	Hizulu
+country.AD	Huandola
+country.AE	Hufalme dza Hihalabu
+country.AF	Huafuganistani
+country.AG	Huantigua na Hubarubuda
+country.AI	Huanguila
+country.AL	Hualbania
+country.AM	Huamenia
+country.AO	Huangola
+country.AR	Huajendina
+country.AS	Husamoa ya Humalekani
+country.AT	Huastlia
+country.AU	Huaustlalia
+country.AW	Hualuba
+country.AZ	Huazabajani
+country.BA	Hubosinia na Huhezegovina
+country.BB	Hubabadosi
+country.BD	Hubangaladeshi
+country.BE	Huubelgiji
+country.BF	Hubukinafaso
+country.BG	Hubulgaria
+country.BH	Hubahaleni
+country.BI	Huburundi
+country.BJ	Hubenini
+country.BM	Hubelmuda
+country.BN	Hubrunei
+country.BO	Hubolivia
+country.BR	Hublazili
+country.BS	Hubahama
+country.BT	Hubutani
+country.BW	Hubotiswana
+country.BY	Hubelalusi
+country.BZ	Hubelize
+country.CA	Hukanada
+country.CD	Ijamhuri ya Hidemokrasi ya Hukongo
+country.CF	Ijamhuri ya Afrika ya Pagati
+country.CG	Hukongo
+country.CH	Huuswisi
+country.CI	Hukodivaa
+country.CK	Ifisima fya Kook
+country.CL	Huchile
+country.CM	Hukameruni
+country.CN	Huchina
+country.CO	Hukolombia
+country.CR	Hukostarika
+country.CU	Hukuba
+country.CV	Hukepuvede
+country.CY	Hukuprosi
+country.CZ	Ijamhuri ya Cheki
+country.DE	Huujerumani
+country.DJ	Hujibuti
+country.DK	Hudenmaki
+country.DM	Hudominika
+country.DO	Ijamhuri ya Hudominika
+country.DZ	Hualjelia
+country.EC	Huekwado
+country.EE	Huestonia
+country.EG	Humisri
+country.ER	Hueritrea
+country.ES	Huhispania
+country.ET	Huuhabeshi
+country.FI	Huufini
+country.FJ	Hufiji
+country.FK	Ifisima fya Falkland
+country.FM	Humikronesia
+country.FR	Huufaransa
+country.GA	Hugaboni
+country.GB	Huuingereza
+country.GD	Hugrenada
+country.GE	Hujojia
+country.GF	Hugwiyana ya Huufaransa
+country.GH	Hughana
+country.GI	Hujiblalta
+country.GL	Hujinlandi
+country.GM	Hugambia
+country.GN	Hujine
+country.GP	Hugwadelupe
+country.GQ	Huginekweta
+country.GR	Huugiliki
+country.GT	Hugwatemala
+country.GU	Hugwam
+country.GW	Huginebisau
+country.GY	Huguyana
+country.HN	Huhondulasi
+country.HR	Hukorasia
+country.HT	Huhaiti
+country.HU	Huhungalia
+country.ID	Huindonesia
+country.IE	Huayalandi
+country.IL	Huislaheli
+country.IN	Huindia
+country.IQ	Huilaki
+country.IR	Huuajemi
+country.IS	Huaislandi
+country.IT	Huitalia
+country.JM	Hujamaika
+country.JO	Huyolodani
+country.JP	Hujapani
+country.KE	Hukenya
+country.KG	Hukiligizistani
+country.KH	Hukambodia
+country.KI	Hukilibati
+country.KM	Hukomoro
+country.KN	Husantakitzi na Hunevis
+country.KP	Hukolea Kaskazini
+country.KR	Hukolea Kusini
+country.KW	Hukuwaiti
+country.KY	Ifisima fya Kayman
+country.KZ	Hukazakistani
+country.LA	Hulaosi
+country.LB	Hulebanoni
+country.LC	Husantalusia
+country.LI	Hulishenteni
+country.LK	Husirilanka
+country.LR	Hulibelia
+country.LS	Hulesoto
+country.LT	Hulitwania
+country.LU	Hulasembagi
+country.LV	Hulativia
+country.LY	Hulibiya
+country.MA	Humoloko
+country.MC	Humonako
+country.MD	Humoldova
+country.MG	Hubukini
+country.MH	Ifisima fya Marshal
+country.ML	Humali
+country.MM	Humyama
+country.MN	Humongolia
+country.MP	Ifisima fya Mariana fya Hukaskazini
+country.MQ	Humartiniki
+country.MR	Humolitania
+country.MS	Humontserrati
+country.MT	Humalta
+country.MU	Humolisi
+country.MV	Humodivu
+country.MW	Humalawi
+country.MX	Humeksiko
+country.MY	Humalesia
+country.MZ	Humusumbiji
+country.NA	Hunamibia
+country.NC	Hunyukaledonia
+country.NE	Hunijeli
+country.NF	Ihisima sha Norfok
+country.NG	Hunijelia
+country.NI	Hunikaragwa
+country.NL	Huuholanzi
+country.NO	Hunolwe
+country.NP	Hunepali
+country.NR	Hunauru
+country.NU	Huniue
+country.NZ	Hunyuzilandi
+country.OM	Huomani
+country.PA	Hupanama
+country.PE	Hupelu
+country.PF	Hupolinesia ya Huufaransa
+country.PG	Hupapua
+country.PH	Hufilipino
+country.PK	Hupakistani
+country.PL	Hupolandi
+country.PM	Husantapieri na Humikeloni
+country.PN	Hupitkaini
+country.PR	Hupwetoriko
+country.PS	Ulubali lwa Magharibi nu Gaza wa Hupalestina
+country.PT	Huuleno
+country.PW	Hupalau
+country.PY	Hupalagwai
+country.QA	Hukatali
+country.RE	Huliyunioni
+country.RO	Hulomania
+country.RU	Huulusi
+country.RW	Hulwanda
+country.SA	Husaudi
+country.SB	Ifisima fya Solomon
+country.SC	Hushelisheli
+country.SD	Husudani
+country.SE	Huuswidi
+country.SG	Husingapoo
+country.SH	Husantahelena
+country.SI	Huslovenia
+country.SK	Huslovakia
+country.SL	Husiela Lioni
+country.SM	Husamalino
+country.SN	Husenegali
+country.SO	Husomalia
+country.SR	Husurinamu
+country.ST	Husaotome na Huprinsipe
+country.SV	Huelsavado
+country.SY	Husilia
+country.SZ	Huuswazi
+country.TC	Ifisima fya Turki na Kaiko
+country.TD	Huchadi
+country.TG	Hutogo
+country.TH	Hutailandi
+country.TJ	Hutajikistani
+country.TK	Hutokelau
+country.TL	Hutimori ya Mashariki
+country.TM	Huuturukimenistani
+country.TN	Hutunisia
+country.TO	Hutonga
+country.TR	Huuturuki
+country.TT	Hutrinad na Hutobago
+country.TV	Hutuvalu
+country.TW	Hutaiwani
+country.TZ	Hutanzania
+country.UA	Huukraini
+country.UG	Huuganda
+country.US	Humalekani
+country.UY	Huulugwai
+country.UZ	Huuzibekistani
+country.VA	Huvatikani
+country.VC	Husantavisenti na Hugrenadini
+country.VE	Huvenezuela
+country.VG	Ifisima fya Virgin fya Huingereza
+country.VI	Ifisima fya Virgin fya Humelekani
+country.VN	Huvietinamu
+country.VU	Huvanuatu
+country.WF	Huwalis na Hufutuna
+country.WS	Husamoa
+country.YE	Huyemeni
+country.YT	Humayotte
+country.ZA	Huafrika iya Hukusini
+country.ZM	Huzambia
+country.ZW	Huzimbabwe
+cur.TZS	TSh

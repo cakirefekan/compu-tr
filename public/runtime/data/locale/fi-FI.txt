@@ -1,0 +1,18 @@
+dfs	0	 	,	‰	%	#	;	−	E	∞	epäluku	,	 	€	EUR	%	‰	−
+week	2	4
+cur.INR
+cur.KRW
+cur.NZD
+cur.MXN
+cur.XPF
+cur.VND
+cur.XCD
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.XXX
+cur.PHP
+cur.CNY

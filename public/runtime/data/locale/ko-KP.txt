@@ -1,0 +1,4 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	KPW	KPW	%	‰	-
+week	2	1
+country.KP	조선민주주의인민공화국
+cur.PHP

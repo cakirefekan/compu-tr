@@ -1,0 +1,335 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	bc	ad
+ampm	am	pm
+months	pusu lenju	maha lenju	pagu lenju	hire lenju	bese lenju	jaṭṭa lenju	aasaḍi lenju	srabĩ lenju	bado lenju	dasara lenju	divi lenju	pande lenju	
+shortMonths	pusu	maha	pagu	hire	bese	jaṭṭa	aasaḍi	srabĩ	bado	dasara	divi	pande	
+weekdays		aadi vara	smbara	mangaḍa	pudara	laki vara	sukru vara	sani vara
+shortWeekdays		aadi	smba	manga	puda	laki	sukru	sani
+date	EEEE, d MMMM y	d MMMM y	d MMM y	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.af	aprikaans
+lang.am	aarmenia
+lang.ar	arabic
+lang.as	aasamis
+lang.az	ajerbaijani
+lang.be	belarusiati
+lang.bg	bulgeriati
+lang.bn	bangali
+lang.bo	tibetī
+lang.bs	bajniati
+lang.ca	keṭelan
+lang.cs	cek
+lang.da	denis
+lang.de	jerman
+lang.el	grīk
+lang.en	ingrajī
+lang.es	spenis
+lang.et	esṭoniyati
+lang.eu	bask
+lang.fa	persiati
+lang.fi	pinnis
+lang.fr	prenc
+lang.gl	galesiati
+lang.gu	gujraṭī
+lang.he	hibru
+lang.hr	kroesiati
+lang.hu	hngeriyati
+lang.hy	aarmeniati
+lang.id	inḍonesiyati
+lang.in	inḍonesiyati
+lang.is	aislanḍik
+lang.it	iṭaliti
+lang.iw	hibru
+lang.ja	japanij
+lang.ka	jorjiati
+lang.kk	kjaak
+lang.km	kmer
+lang.kn	knnaḍa
+lang.ko	koriati
+lang.ks	kasmīrī
+lang.ky	kyrgyj
+lang.lo	lao
+lang.lt	lituaniyati
+lang.lv	laṭviati
+lang.mk	mesiḍoniyati
+lang.ml	malyalam
+lang.mn	mongoliyati
+lang.mr	maraṭi
+lang.ms	malei
+lang.my	burmij
+lang.nb	norvejiati būkmal
+lang.ne	nepaḷī
+lang.nl	ḍc
+lang.or	oḍiaa
+lang.pa	pnjabī
+lang.pl	polis
+lang.pt	portugīj
+lang.ro	romaniyati
+lang.ru	rusiyati
+lang.sa	sanskrit
+lang.sd	sindi
+lang.si	sinhali
+lang.sk	slovak
+lang.sl	sloveniyati
+lang.sq	albaniyati
+lang.sr	sarbiyati
+lang.sv	sviḍis
+lang.sw	svahili
+lang.ta	tamiḷ
+lang.te	telugu
+lang.th	tae
+lang.tr	turkis
+lang.uk	yukraniyati
+lang.ur	urdu
+lang.uz	ujbek
+lang.vi	vietnaamti
+lang.zh	cainati
+lang.zu	julu
+country.AD	ānḍorā
+country.AE	aanḍiti arab emireṭs
+country.AF	aapganistan
+country.AG	eṇṭigaa aḍe barbuḍaa
+country.AI	anguila
+country.AL	albania
+country.AM	aarmenia
+country.AO	angola
+country.AQ	ānṭarkṭikā
+country.AR	aarhenṭina
+country.AS	amerikati samva
+country.AT	austria
+country.AU	astrelia
+country.AW	aruba
+country.AX	eleṇḍ dīp
+country.AZ	ajerbaijan
+country.BA	bajnia aḍe hertsegovina
+country.BB	barbaḍos
+country.BD	banglades
+country.BE	beljiym
+country.BF	burkina paso
+country.BG	bulgaria
+country.BH	bāren
+country.BI	buruṇḍī
+country.BJ	benīn
+country.BL	se barṭelemi
+country.BM	bermuḍā
+country.BN	brunae
+country.BO	boliviā
+country.BQ	karibiyn nedrlends
+country.BR	brājil
+country.BS	bāhāmās
+country.BT	buṭān
+country.BW	boṭsvana
+country.BY	belarūs
+country.BZ	belīj
+country.CA	kanaḍa
+country.CC	kokos keling dīp
+country.CD	kongo - kinsasa
+country.CF	madini aaprika republik
+country.CG	kongo - brajavil
+country.CH	svitjerlaṇḍ
+country.CI	koṭ ḍi vaa
+country.CK	kuk dīp
+country.CL	cili
+country.CM	kemarun
+country.CN	caina
+country.CO	kolmbiaa
+country.CR	kosta rika
+country.CU	kyuba
+country.CV	kep vrḍi
+country.CW	kyurasao
+country.CX	kristmas dīp
+country.CY	saipras
+country.CZ	cekiya
+country.DE	jermanī
+country.DJ	jibutī
+country.DK	ḍenmark
+country.DM	dominika
+country.DO	dominikan republik
+country.DZ	aljīriaa
+country.EC	ekvaḍor
+country.EE	esṭoniya
+country.EG	ījipṭ
+country.EH	vedakuṇpu sahara
+country.ER	īriṭriaa
+country.ES	spein
+country.ET	ītiyopiya
+country.FI	pinlaṇd
+country.FJ	piji
+country.FK	paklaṇd dīp
+country.FM	micronesiaa
+country.FO	pēro dīp
+country.FR	prans
+country.GA	gbon
+country.GB	uniṭeḍ kingḍom
+country.GD	graneida
+country.GE	jeorjiaa
+country.GF	prenc guiyana
+country.GG	grnse
+country.GH	gana
+country.GI	jbralṭr
+country.GL	grīnlanḍ
+country.GM	gambia
+country.GN	gini
+country.GP	gvadelup
+country.GQ	ikveṭorial gini
+country.GR	grīs
+country.GS	dakiṇ jārjiā aḍe dakiṇ sandwich dīp
+country.GT	gvaṭemala
+country.GU	guām
+country.GW	gini-bisau
+country.GY	guyana
+country.HK	hong kong (sar) caina
+country.HN	honḍuras
+country.HR	kroesia
+country.HT	haiti
+country.HU	hungarī
+country.ID	inḍonesiya
+country.IE	aayarlanḍ
+country.IL	israel
+country.IM	aail āp man
+country.IN	inḍiā
+country.IO	briṭis inḍiāti samudra handi
+country.IQ	irak
+country.IR	iran
+country.IS	aislanḍ
+country.IT	iṭalī
+country.JE	jersī
+country.JM	jamaika
+country.JO	jorḍan
+country.JP	japan
+country.KE	kenya
+country.KG	kirgistan
+country.KH	kamboḍia
+country.KI	kiribaṭi
+country.KM	komoros
+country.KN	seint kiṭs āḍe nebis
+country.KP	uttar koriya
+country.KR	dkiṇ koriyaa
+country.KW	kuvet
+country.KY	keimen dīp
+country.KZ	kajakstan
+country.LA	laos
+country.LB	lebanon
+country.LC	seint lusiya
+country.LI	likṭensṭein
+country.LK	sri lanka
+country.LR	laiberīya
+country.LS	lesotho
+country.LT	liṭuaania
+country.LU	lksemborg
+country.LV	laṭviya
+country.LY	libya
+country.MA	morkko
+country.MC	monako
+country.MD	molḍovaa
+country.ME	monṭenegro
+country.MF	seint martin
+country.MG	madagascar
+country.MH	marsall dīp
+country.MK	uttar mesiḍoniya
+country.ML	mali
+country.MM	myanmar (brma)
+country.MN	mongolia
+country.MO	makao sar cina
+country.MP	uttar mariyana dīp
+country.MQ	marṭinik
+country.MR	mauriṭaniya
+country.MS	monṭserrarṭ
+country.MT	malṭaa
+country.MU	mauriss
+country.MV	māldīp
+country.MW	malavī
+country.MX	meksīko
+country.MY	maleseāā
+country.MZ	mojambik
+country.NA	namibia
+country.NC	nyu keleḍoniya
+country.NE	naījr
+country.NF	norpok dīp
+country.NG	naigeria
+country.NI	nikaraguaa
+country.NL	nederlanḍs
+country.NO	norvay
+country.NP	nepal
+country.NR	nauru
+country.NU	niyu
+country.NZ	nyu jīlanḍ
+country.OM	oman
+country.PA	panema
+country.PE	peru
+country.PF	prenc
+country.PG	papua nyu gini
+country.PH	pilippines
+country.PK	pakistan
+country.PL	polanḍ
+country.PM	seint pierri ande mikelon
+country.PN	piṭkarn dīp
+country.PR	puerto rico
+country.PS	palesṭiati handi
+country.PT	portugal
+country.PW	palau
+country.PY	pareguvai
+country.QA	katar
+country.RE	riyuniyn
+country.RO	romaniya
+country.RS	serbia
+country.RU	russia
+country.RW	rvanḍa
+country.SA	saūdi arabiya
+country.SB	soloman dīp
+country.SC	siselles
+country.SD	suḍan
+country.SE	sviḍen
+country.SG	singapor
+country.SH	seint helena
+country.SI	slovenia
+country.SJ	svalbard aḍe jan mayen
+country.SK	slovakia
+country.SL	sierra leyon
+country.SM	san marino
+country.SN	senegal
+country.SO	somaliya
+country.SR	surīname
+country.SS	dkiṇ sūdan
+country.ST	sao tom aḍe prinsipe
+country.SV	el salvador
+country.SX	sint mārṭen
+country.SY	sīriya
+country.SZ	esvaṭini
+country.TC	turks aḍe keikes dīp
+country.TD	cad
+country.TF	prēnch dakiṇ teritorī
+country.TG	ṭogo
+country.TH	tailanḍ
+country.TJ	tajākīstān
+country.TK	ṭokelau
+country.TL	ṭimor - leste
+country.TM	turkmenīstān
+country.TN	ṭunisiaa
+country.TO	ṭonga
+country.TR	turkī
+country.TT	ṭriniḍaḍ aḍe ṭobego
+country.TV	tuvala
+country.TW	taivan
+country.TZ	ṭanjaniya
+country.UA	yūkrain
+country.UG	yūganḍa
+country.UM	yu.es. aautlaing dīp
+country.US	yunaiṭeḍ stets
+country.UY	ūrugve
+country.UZ	ūjbekistaan
+country.VA	bāṭikān
+country.VC	seint vinseṇṭ aḍe grenaḍi
+country.VE	venejuela
+country.VG	briṭis vrjin dīp
+country.VI	yu.es. vrjin dīp
+country.VN	viyetnam
+country.VU	vanuaatu
+country.WF	vallis aḍe puṭuna
+country.WS	samoaa
+country.YE	yemen
+country.YT	mayoṭṭ
+country.ZA	dkīṇ aaprika
+country.ZM	jambiya
+country.ZW	jimbabve

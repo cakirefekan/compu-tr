@@ -1,0 +1,381 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	ПеМ	ПаМ
+months	Январ	Феврал	Март	Апрел	Май	Июн	Июл	Август	Сентябр	Октябр	Ноябр	Декабр	
+shortMonths	Янв	Фев	Мар	Апр	Май	Июн	Июл	Авг	Сен	Окт	Ноя	Дек	
+weekdays		Якшанбе	Душанбе	Сешанбе	Чоршанбе	Панҷшанбе	Ҷумъа	Шанбе
+shortWeekdays		Яшб	Дшб	Сшб	Чшб	Пшб	Ҷмъ	Шнб
+date	EEEE, dd MMMM y	dd MMMM y	dd MMM y	dd/MM/yy
+lang.af	африкаанс
+lang.am	амҳарӣ
+lang.ar	арабӣ
+lang.as	ассомӣ
+lang.az	озарбойҷонӣ
+lang.ba	бошқирдӣ
+lang.be	белорусӣ
+lang.bg	булғорӣ
+lang.bn	бинғолӣ
+lang.bo	тибетӣ
+lang.br	бретонӣ
+lang.bs	босниягӣ
+lang.ca	каталонӣ
+lang.co	корсиканӣ
+lang.cs	чехӣ
+lang.cy	валлӣ
+lang.da	даниягӣ
+lang.de	немисӣ
+lang.dv	дивеҳӣ
+lang.dz	дзонгха
+lang.el	юнонӣ
+lang.en	англисӣ
+lang.eo	эсперанто
+lang.es	испанӣ
+lang.et	эстонӣ
+lang.eu	баскӣ
+lang.fa	форсӣ
+lang.ff	фулаҳ
+lang.fi	финӣ
+lang.fo	фарерӣ
+lang.fr	франсузӣ
+lang.fy	фризии ғарбӣ
+lang.ga	ирландӣ
+lang.gd	шотландии гэлӣ
+lang.gl	галисиягӣ
+lang.gn	гуаранӣ
+lang.gu	гуҷаротӣ
+lang.ha	ҳауса
+lang.he	ибронӣ
+lang.hi	ҳиндӣ
+lang.hr	хорватӣ
+lang.ht	гаитии креолӣ
+lang.hu	маҷорӣ
+lang.hy	арманӣ
+lang.hz	ҳереро
+lang.id	индонезӣ
+lang.ig	игбо
+lang.in	индонезӣ
+lang.is	исландӣ
+lang.it	италиявӣ
+lang.iu	инуктитутӣ
+lang.iw	ибронӣ
+lang.ja	японӣ
+lang.ji	идиш
+lang.ka	гурҷӣ
+lang.kk	қазоқӣ
+lang.km	кхмерӣ
+lang.kn	каннада
+lang.ko	кореягӣ
+lang.kr	канурӣ
+lang.ks	кашмирӣ
+lang.ku	курдӣ
+lang.ky	қирғизӣ
+lang.la	лотинӣ
+lang.lb	люксембургӣ
+lang.lo	лаосӣ
+lang.lt	литвонӣ
+lang.lv	латишӣ
+lang.mg	малагасӣ
+lang.mi	маорӣ
+lang.mk	мақдунӣ
+lang.ml	малаяламӣ
+lang.mn	муғулӣ
+lang.mr	маратҳӣ
+lang.ms	малайӣ
+lang.mt	малтӣ
+lang.my	бирманӣ
+lang.ne	непалӣ
+lang.nl	голландӣ
+lang.no	норвегӣ
+lang.ny	нянҷа
+lang.oc	окситанӣ
+lang.om	оромо
+lang.or	одия
+lang.pa	панҷобӣ
+lang.pl	лаҳистонӣ
+lang.ps	пушту
+lang.pt	португалӣ
+lang.qu	кечуа
+lang.rm	ретороманӣ
+lang.ro	руминӣ
+lang.ru	русӣ
+lang.rw	киняруанда
+lang.sa	санскрит
+lang.sd	синдӣ
+lang.se	самии шимолӣ
+lang.si	сингалӣ
+lang.sk	словакӣ
+lang.sl	словенӣ
+lang.so	сомалӣ
+lang.sq	албанӣ
+lang.sr	сербӣ
+lang.sv	шведӣ
+lang.ta	тамилӣ
+lang.te	телугу
+lang.tg	тоҷикӣ
+lang.th	тайӣ
+lang.ti	тигриня
+lang.tk	туркманӣ
+lang.to	тонганӣ
+lang.tr	туркӣ
+lang.tt	тоторӣ
+lang.ug	ӯйғурӣ
+lang.uk	украинӣ
+lang.ur	урду
+lang.uz	ӯзбекӣ
+lang.ve	венда
+lang.vi	ветнамӣ
+lang.wo	волоф
+lang.yi	идиш
+lang.yo	йоруба
+lang.zh	хитоӣ
+country.AD	Андорра
+country.AE	Аморатҳои Муттаҳидаи Араб
+country.AF	Афғонистон
+country.AG	Антигуа ва Барбуда
+country.AI	Ангилия
+country.AL	Албания
+country.AM	Арманистон
+country.AO	Ангола
+country.AQ	Антарктида
+country.AR	Аргентина
+country.AS	Самоаи Америка
+country.AT	Австрия
+country.AU	Австралия
+country.AW	Аруба
+country.AX	Ҷазираҳои Аланд
+country.AZ	Озарбойҷон
+country.BA	Босния ва Ҳерсеговина
+country.BB	Барбадос
+country.BD	Бангладеш
+country.BE	Белгия
+country.BF	Буркина-Фасо
+country.BG	Булғория
+country.BH	Баҳрайн
+country.BI	Бурунди
+country.BJ	Бенин
+country.BL	Сент-Бартелми
+country.BM	Бермуда
+country.BN	Бруней
+country.BO	Боливия
+country.BQ	Кариби Нидерланд
+country.BR	Бразилия
+country.BS	Багам
+country.BT	Бутон
+country.BV	Ҷазираи Буве
+country.BW	Ботсвана
+country.BY	Белорус
+country.BZ	Белиз
+country.CA	Канада
+country.CC	Ҷазираҳои Кокос (Килинг)
+country.CD	Конго - Киншаса
+country.CF	Ҷумҳурии Африқои Марказӣ
+country.CG	Конго - Браззавил
+country.CH	Швейтсария
+country.CI	Кот-д’Ивуар
+country.CK	Ҷазираҳои Кук
+country.CL	Чили
+country.CM	Камерун
+country.CN	Хитой
+country.CO	Колумбия
+country.CR	Коста-Рика
+country.CU	Куба
+country.CV	Кабо-Верде
+country.CW	Кюрасао
+country.CX	Ҷазираи Крисмас
+country.CY	Кипр
+country.CZ	Ҷумҳурии Чех
+country.DE	Германия
+country.DJ	Ҷибути
+country.DK	Дания
+country.DM	Доминика
+country.DO	Ҷумҳурии Доминикан
+country.DZ	Алҷазоир
+country.EC	Эквадор
+country.EE	Эстония
+country.EG	Миср
+country.EH	Сахараи Ғарбӣ
+country.ER	Эритрея
+country.ES	Испания
+country.ET	Эфиопия
+country.FI	Финляндия
+country.FJ	Фиҷи
+country.FK	Ҷазираҳои Фолкленд
+country.FM	Штатҳои Федеративии Микронезия
+country.FO	Ҷазираҳои Фарер
+country.FR	Фаронса
+country.GA	Габон
+country.GB	Шоҳигарии Муттаҳида
+country.GD	Гренада
+country.GE	Гурҷистон
+country.GF	Гвианаи Фаронса
+country.GG	Гернси
+country.GH	Гана
+country.GI	Гибралтар
+country.GL	Гренландия
+country.GM	Гамбия
+country.GN	Гвинея
+country.GP	Гваделупа
+country.GQ	Гвинеяи Экваторӣ
+country.GR	Юнон
+country.GS	Ҷорҷияи Ҷанубӣ ва Ҷазираҳои Сандвич
+country.GT	Гватемала
+country.GU	Гуам
+country.GW	Гвинея-Бисау
+country.GY	Гайана
+country.HK	Ҳонконг (МММ)
+country.HM	Ҷазираи Ҳерд ва Ҷазираҳои Макдоналд
+country.HN	Гондурас
+country.HR	Хорватия
+country.HT	Гаити
+country.HU	Маҷористон
+country.ID	Индонезия
+country.IE	Ирландия
+country.IL	Исроил
+country.IM	Ҷазираи Мэн
+country.IN	Ҳиндустон
+country.IO	Қаламрави Британия дар уқёнуси Ҳинд
+country.IQ	Ироқ
+country.IR	Эрон
+country.IS	Исландия
+country.IT	Италия
+country.JE	Ҷерси
+country.JM	Ямайка
+country.JO	Урдун
+country.JP	Япония
+country.KE	Кения
+country.KG	Қирғизистон
+country.KH	Камбоҷа
+country.KI	Кирибати
+country.KM	Комор
+country.KN	Сент-Китс ва Невис
+country.KP	Кореяи Шимолӣ
+country.KR	Кореяи Ҷанубӣ
+country.KW	Қувайт
+country.KY	Ҷазираҳои Кайман
+country.KZ	Қазоқистон
+country.LA	Лаос
+country.LB	Лубнон
+country.LC	Сент-Люсия
+country.LI	Лихтенштейн
+country.LK	Шри-Ланка
+country.LR	Либерия
+country.LS	Лесото
+country.LT	Литва
+country.LU	Люксембург
+country.LV	Латвия
+country.LY	Либия
+country.MA	Марокаш
+country.MC	Монако
+country.MD	Молдова
+country.ME	Черногория
+country.MF	Ҷазираи Сент-Мартин
+country.MG	Мадагаскар
+country.MH	Ҷазираҳои Маршалл
+country.MK	Македонияи Шимолӣ
+country.ML	Мали
+country.MM	Мянма
+country.MN	Муғулистон
+country.MO	Макао (МММ)
+country.MP	Ҷазираҳои Марианаи Шимолӣ
+country.MQ	Мартиника
+country.MR	Мавритания
+country.MS	Монтсеррат
+country.MT	Малта
+country.MU	Маврикий
+country.MV	Малдив
+country.MW	Малави
+country.MX	Мексика
+country.MY	Малайзия
+country.MZ	Мозамбик
+country.NA	Намибия
+country.NC	Каледонияи Нав
+country.NE	Нигер
+country.NF	Ҷазираи Норфолк
+country.NG	Нигерия
+country.NI	Никарагуа
+country.NL	Нидерландия
+country.NO	Норвегия
+country.NP	Непал
+country.NR	Науру
+country.NU	Ниуэ
+country.NZ	Зеландияи Нав
+country.OM	Умон
+country.PA	Панама
+country.PE	Перу
+country.PF	Полинезияи Фаронса
+country.PG	Папуа Гвинеяи Нав
+country.PH	Филиппин
+country.PK	Покистон
+country.PL	Лаҳистон
+country.PM	Сент-Пер ва Микелон
+country.PN	Ҷазираҳои Питкейрн
+country.PR	Пуэрто-Рико
+country.PS	Қаламравҳои Фаластинӣ
+country.PT	Португалия
+country.PW	Палау
+country.PY	Парагвай
+country.QA	Қатар
+country.RE	Реюнион
+country.RO	Руминия
+country.RS	Сербия
+country.RU	Русия
+country.RW	Руанда
+country.SA	Арабистони Саудӣ
+country.SB	Ҷазираҳои Соломон
+country.SC	Сейшел
+country.SD	Судон
+country.SE	Шветсия
+country.SG	Сингапур
+country.SH	Сент Елена
+country.SI	Словения
+country.SJ	Шпитсберген ва Ян Майен
+country.SK	Словакия
+country.SL	Сиерра-Леоне
+country.SM	Сан-Марино
+country.SN	Сенегал
+country.SO	Сомалӣ
+country.SR	Суринам
+country.SS	Судони Ҷанубӣ
+country.ST	Сан Томе ва Принсипи
+country.SV	Эл-Салвадор
+country.SX	Синт-Маартен
+country.SY	Сурия
+country.SZ	Эсватини
+country.TC	Ҷазираҳои Теркс ва Кайкос
+country.TD	Чад
+country.TF	Минтақаҳои Ҷанубии Фаронса
+country.TG	Того
+country.TH	Таиланд
+country.TJ	Тоҷикистон
+country.TK	Токелау
+country.TL	Тимор-Лесте
+country.TM	Туркманистон
+country.TN	Тунис
+country.TO	Тонга
+country.TR	Туркия
+country.TT	Тринидад ва Тобаго
+country.TV	Тувалу
+country.TW	Тайван
+country.TZ	Танзания
+country.UA	Украина
+country.UG	Уганда
+country.UM	Ҷазираҳои Хурди Дурдасти ИМА
+country.US	Иёлоти Муттаҳида
+country.UY	Уругвай
+country.UZ	Ӯзбекистон
+country.VA	Шаҳри Вотикон
+country.VC	Сент-Винсент ва Гренадина
+country.VE	Венесуэла
+country.VG	Ҷазираҳои Виргини Британия
+country.VI	Ҷазираҳои Виргини ИМА
+country.VN	Ветнам
+country.VU	Вануату
+country.WF	Уоллис ва Футуна
+country.WS	Самоа
+country.YE	Яман
+country.YT	Майотта
+country.ZA	Африкаи Ҷанубӣ
+country.ZM	Замбия
+country.ZW	Зимбабве
+cur.USD	$
+cur.TJS	сом.

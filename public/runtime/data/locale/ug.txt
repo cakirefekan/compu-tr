@@ -1,0 +1,445 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BCE	مىلادىيە
+ampm	چۈشتىن بۇرۇن	چۈشتىن كېيىن
+months	يانۋار	فېۋرال	مارت	ئاپرېل	ماي	ئىيۇن	ئىيۇل	ئاۋغۇست	سېنتەبىر	ئۆكتەبىر	نويابىر	دېكابىر	
+shortMonths	يانۋار	فېۋرال	مارت	ئاپرېل	ماي	ئىيۇن	ئىيۇل	ئاۋغۇست	سېنتەبىر	ئۆكتەبىر	نويابىر	دېكابىر	
+weekdays		يەكشەنبە	دۈشەنبە	سەيشەنبە	چارشەنبە	پەيشەنبە	جۈمە	شەنبە
+shortWeekdays		يە	دۈ	سە	چا	پە	جۈ	شە
+date	y d-MMMM، EEEE	d-MMMM، y	d-MMM، y	y-MM-dd
+datetime	{1} {0}	{1} {0}	{1}، {0}	{1}، {0}
+lang.aa	ئافارچە
+lang.ab	ئابخازچە
+lang.ae	ئاۋېستاچە
+lang.af	ئافرىكانچە
+lang.ak	ئاكانچە
+lang.am	ئامھارچە
+lang.an	ئاراگونچە
+lang.ar	ئەرەبچە
+lang.as	ئاسامچە
+lang.av	ئاۋارچە
+lang.ay	ئايماراچە
+lang.az	ئەزەربەيجانچە
+lang.ba	باشقىرتچە
+lang.be	بېلارۇسچە
+lang.bg	بۇلغارچە
+lang.bi	بىسلاماچە
+lang.bm	بامباراچە
+lang.bn	بېنگالچە
+lang.bo	تىبەتچە
+lang.br	بىرېتونچە
+lang.bs	بوسىنچە
+lang.ca	كاتالانچە
+lang.ce	چېچىنچە
+lang.ch	چامورروچە
+lang.co	كورسۇچە
+lang.cr	كرىچە
+lang.cs	چېخچە
+lang.cu	قەدىمكى سلاۋيانچە
+lang.cv	چۇۋاشچە
+lang.cy	ۋېلشچە
+lang.da	دانىشچە
+lang.de	گېرمانچە
+lang.dv	دىۋېخچە
+lang.dz	زوڭخاچە
+lang.ee	ئېۋېچە
+lang.el	گىرېكچە
+lang.en	ئىنگلىزچە
+lang.eo	ئېسپرانتوچە
+lang.es	ئىسپانچە
+lang.et	ئېستونچە
+lang.eu	باسكىچە
+lang.fa	پارسچە
+lang.ff	فۇلاھچە
+lang.fi	فىنچە
+lang.fj	فىجىچە
+lang.fo	فائېروچە
+lang.fr	فىرانسۇزچە
+lang.fy	غەربىي فىرسچە
+lang.ga	ئىرېلاندچە
+lang.gd	شوتلاندىيە گايلچىسى
+lang.gl	گالىچە
+lang.gn	گۇئارانىچە
+lang.gu	گۇجاراتچە
+lang.gv	مانچە
+lang.ha	خائۇساچە
+lang.he	ئىبرانىيچە
+lang.hi	ھىندىچە
+lang.ho	ھىرى موتۇچە
+lang.hr	كىرودىچە
+lang.ht	ھايتىچە
+lang.hu	ۋېنگىرچە
+lang.hy	ئەرمېنچە
+lang.hz	خېرېروچە
+lang.ia	ئارىلىق تىل
+lang.id	ھىندونېزچە
+lang.ie	ئىنتىرلىڭچە
+lang.ig	ئىگبوچە
+lang.ii	يىچە (سىچۈەن)
+lang.ik	ئىنۇپىكچە
+lang.in	ھىندونېزچە
+lang.io	ئىدوچە
+lang.is	ئىسلاندچە
+lang.it	ئىتالىيانچە
+lang.iu	ئىنۇكتىتۇتچە
+lang.iw	ئىبرانىيچە
+lang.ja	ياپونچە
+lang.ji	يىددىشچە
+lang.jv	ياۋاچە
+lang.ka	گىرۇزچە
+lang.kg	كونگوچە
+lang.ki	كىكۇيۇچە
+lang.kj	كىۋانياماچە
+lang.kk	قازاقچە
+lang.kl	گىرېنلاندچە
+lang.km	كىمېرچە
+lang.kn	كانناداچە
+lang.ko	كورېيەچە
+lang.kr	كانۇرچە
+lang.ks	كەشمىرچە
+lang.ku	كۇردچە
+lang.kv	كومىچە
+lang.kw	كورنىشچە
+lang.ky	قىرغىزچە
+lang.la	لاتىنچە
+lang.lb	لىيۇكسېمبۇرگچە
+lang.lg	گانداچە
+lang.li	لىمبۇرگچە
+lang.ln	لىنگالاچە
+lang.lo	لائوسچە
+lang.lt	لىتۋانىچە
+lang.lu	لۇبا-كاتانگاچە
+lang.lv	لاتچە
+lang.mg	مالاگاسچە
+lang.mh	مارشالچە
+lang.mi	ماۋرىچە
+lang.mk	ماكېدونچە
+lang.ml	مالايالامچە
+lang.mn	موڭغۇلچە
+lang.mr	ماراتىچە
+lang.ms	مالايچە
+lang.mt	مالتاچە
+lang.my	بىرماچە
+lang.na	ناۋرۇچە
+lang.nb	نورۋىگىيە بوكمالچە
+lang.nd	شىمالى ندەبەلەچە
+lang.ne	نېپالچە
+lang.ng	ندونگاچە
+lang.nl	گوللاندچە
+lang.nn	يېڭى نورۋېگچە
+lang.no	نورۋېگچە
+lang.nr	جەنۇبى ندەبەلەچە
+lang.nv	ناۋاخوچە
+lang.ny	نىيانجاچە
+lang.oc	ئوكسىتچە
+lang.oj	ئوجىبۋاچە
+lang.om	ئوروموچە
+lang.or	ئودىياچە
+lang.os	ئوسسېتچەچە
+lang.pa	پەنجابچە
+lang.pi	پالىچە
+lang.pl	پولەكچە
+lang.ps	پۇشتۇچە
+lang.pt	پورتۇگالچە
+lang.qu	كېچىۋاچە
+lang.rm	رومانسچە
+lang.rn	رۇندىچە
+lang.ro	رومىنچە
+lang.ru	رۇسچە
+lang.rw	كېنىيەرىۋانداچە
+lang.sa	سانسكرىتچە
+lang.sc	ساردىنىيەچە
+lang.sd	سىندىچە
+lang.se	شىمالىي سامىچە
+lang.sg	سانگوچە
+lang.si	سىنگالچە
+lang.sk	سىلوۋاكچە
+lang.sl	سىلوۋېنچە
+lang.sm	ساموئاچە
+lang.sn	شوناچە
+lang.so	سومالىچە
+lang.sq	ئالبانچە
+lang.sr	سېربچە
+lang.ss	سىۋاتىچە
+lang.st	سوتوچە
+lang.su	سۇنداچە
+lang.sv	شىۋېدچە
+lang.sw	سىۋاھىلچە
+lang.ta	تامىلچە
+lang.te	تېلۇگۇچە
+lang.tg	تاجىكچە
+lang.th	تايلاندچە
+lang.ti	تىگرىنياچە
+lang.tk	تۈركمەنچە
+lang.tl	تاگالوگچە
+lang.tn	سىۋاناچە
+lang.to	تونگانچە
+lang.tr	تۈركچە
+lang.ts	سونگاچە
+lang.tt	تاتارچە
+lang.tw	تىۋىچە
+lang.ty	تاختىچە
+lang.ug	ئۇيغۇرچە
+lang.uk	ئۇكرائىنچە
+lang.ur	ئوردۇچە
+lang.uz	ئۆزبېكچە
+lang.ve	ۋېنداچە
+lang.vi	ۋىيېتنامچە
+lang.vo	ۋولاپۇكچە
+lang.wa	ۋاللۇنچە
+lang.wo	ۋولوفچە
+lang.xh	خوساچە
+lang.yi	يىددىشچە
+lang.yo	يورۇباچە
+lang.za	جۇاڭچە
+lang.zh	خەنزۇچە
+lang.zu	زۇلۇچە
+country.AD	ئاندوررا
+country.AE	ئەرەب بىرلەشمە خەلىپىلىكى
+country.AF	ئافغانىستان
+country.AG	ئانتىگۇئا ۋە باربۇدا
+country.AI	ئانگۋىللا
+country.AL	ئالبانىيە
+country.AM	ئەرمېنىيە
+country.AO	ئانگولا
+country.AQ	ئانتاركتىكا
+country.AR	ئارگېنتىنا
+country.AS	ئامېرىكا ساموئا
+country.AT	ئاۋىستىرىيە
+country.AU	ئاۋسترالىيە
+country.AW	ئارۇبا
+country.AX	ئالاند ئاراللىرى
+country.AZ	ئەزەربەيجان
+country.BA	بوسىنىيە ۋە گېرتسېگوۋىنا
+country.BB	باربادوس
+country.BD	بېنگال
+country.BE	بېلگىيە
+country.BF	بۇركىنا فاسو
+country.BG	بۇلغارىيە
+country.BH	بەھرەين
+country.BI	بۇرۇندى
+country.BJ	بېنىن
+country.BL	ساينت بارتېلېمى
+country.BM	بېرمۇدا
+country.BN	بىرۇنېي
+country.BO	بولىۋىيە
+country.BQ	كارىب دېڭىزى گوللاندىيە
+country.BR	بىرازىلىيە
+country.BS	باھاما
+country.BT	بۇتان
+country.BV	بوۋېت ئارىلى
+country.BW	بوتسۋانا
+country.BY	بېلارۇسىيە
+country.BZ	بېلىز
+country.CA	كانادا
+country.CC	كوكوس (كىلىڭ) ئاراللىرى
+country.CD	كونگو - كىنشاسا
+country.CF	ئوتتۇرا ئافرىقا جۇمھۇرىيىتى
+country.CG	كونگو - بىراززاۋىل
+country.CH	شىۋېتسارىيە
+country.CI	كوتې دې ئىۋوئىر
+country.CK	كۇك ئاراللىرى
+country.CL	چىلى
+country.CM	كامېرون
+country.CN	جۇڭگو
+country.CO	كولومبىيە
+country.CR	كوستارىكا
+country.CU	كۇبا
+country.CV	يېشىل تۇمشۇق
+country.CW	كۇراچاۋ
+country.CX	مىلاد ئارىلى
+country.CY	سىپرۇس
+country.CZ	چېخ جۇمھۇرىيىتى
+country.DE	گېرمانىيە
+country.DJ	جىبۇتى
+country.DK	دانىيە
+country.DM	دومىنىكا
+country.DO	دومىنىكا جۇمھۇرىيىتى
+country.DZ	ئالجىرىيە
+country.EC	ئېكۋاتور
+country.EE	ئېستونىيە
+country.EG	مىسىر
+country.EH	غەربىي ساخارا
+country.ER	ئېرىترىيە
+country.ES	ئىسپانىيە
+country.ET	ئېفىيوپىيە
+country.FI	فىنلاندىيە
+country.FJ	فىجى
+country.FK	فالكلاند ئاراللىرى
+country.FM	مىكرونېزىيە
+country.FO	فارو ئاراللىرى
+country.FR	فىرانسىيە
+country.GA	گابون
+country.GB	بىرلەشمە پادىشاھلىق
+country.GD	گىرېنادا
+country.GE	گىرۇزىيە
+country.GF	فىرانسىيەگە قاراشلىق گىۋىيانا
+country.GG	گۇرنسېي
+country.GH	گانا
+country.GI	جەبىلتارىق
+country.GL	گىرېنلاندىيە
+country.GM	گامبىيە
+country.GN	گىۋىنىيە
+country.GP	گىۋادېلۇپ
+country.GQ	ئېكۋاتور گىۋىنىيەسى
+country.GR	گىرېتسىيە
+country.GS	جەنۇبىي جورجىيە ۋە جەنۇبىي ساندۋىچ ئاراللىرى
+country.GT	گىۋاتېمالا
+country.GU	گۇئام
+country.GW	گىۋىنىيە بىسسائۇ
+country.GY	گىۋىيانا
+country.HK	شياڭگاڭ ئالاھىدە مەمۇرىي رايونى (جۇڭگو)
+country.HM	ھېرد ئارىلى ۋە ماكدونالد ئاراللىرى
+country.HN	ھوندۇراس
+country.HR	كىرودىيە
+country.HT	ھايتى
+country.HU	ۋېنگىرىيە
+country.ID	ھىندونېزىيە
+country.IE	ئىرېلاندىيە
+country.IL	ئىسرائىلىيە
+country.IM	مان ئارىلى
+country.IN	ھىندىستان
+country.IQ	ئىراق
+country.IR	ئىران
+country.IS	ئىسلاندىيە
+country.IT	ئىتالىيە
+country.JE	جېرسېي
+country.JM	يامايكا
+country.JO	ئىيوردانىيە
+country.JP	ياپونىيە
+country.KE	كېنىيە
+country.KG	قىرغىزىستان
+country.KH	كامبودژا
+country.KI	كىرىباتى
+country.KM	كومورو
+country.KN	ساينت كىتىس ۋە نېۋىس
+country.KP	چاۋشيەن
+country.KR	كورېيە
+country.KW	كۇۋەيت
+country.KY	كايمان ئاراللىرى
+country.KZ	قازاقىستان
+country.LA	لائوس
+country.LB	لىۋان
+country.LC	ساينت لۇسىيە
+country.LI	لىكتېنستېين
+country.LK	سىرىلانكا
+country.LR	لىبېرىيە
+country.LS	لېسوتو
+country.LT	لىتۋانىيە
+country.LU	لىيۇكسېمبۇرگ
+country.LV	لاتۋىيە
+country.LY	لىۋىيە
+country.MA	ماراكەش
+country.MC	موناكو
+country.MD	مولدوۋا
+country.ME	قارا تاغ
+country.MF	ساينت مارتىن
+country.MG	ماداغاسقار
+country.MH	مارشال ئاراللىرى
+country.MK	شىمالىي ماكېدونىيە
+country.ML	مالى
+country.MM	بىرما
+country.MN	موڭغۇلىيە
+country.MO	ئاۋمېن ئالاھىدە مەمۇرىي رايونى
+country.MP	شىمالىي مارىيانا ئاراللىرى
+country.MQ	مارتىنىكا
+country.MR	ماۋرىتانىيە
+country.MS	مونتسېررات
+country.MT	مالتا
+country.MU	ماۋرىتىيۇس
+country.MV	مالدىۋې
+country.MW	مالاۋى
+country.MX	مېكسىكا
+country.MY	مالايسىيا
+country.MZ	موزامبىك
+country.NA	نامىبىيە
+country.NC	يېڭى كالېدونىيە
+country.NE	نىگېر
+country.NF	نورفولك ئارىلى
+country.NG	نىگېرىيە
+country.NI	نىكاراگۇئا
+country.NL	گوللاندىيە
+country.NO	نورۋېگىيە
+country.NP	نېپال
+country.NR	ناۋرۇ
+country.NU	نيۇئې
+country.NZ	يېڭى زېلاندىيە
+country.OM	ئومان
+country.PA	پاناما
+country.PE	پېرۇ
+country.PF	فىرانسىيەگە قاراشلىق پولىنېزىيە
+country.PG	پاپۇئا يېڭى گىۋىنىيەسى
+country.PH	فىلىپپىن
+country.PK	پاكىستان
+country.PL	پولشا
+country.PM	ساينت پىيېر ۋە مىكېلون ئاراللىرى
+country.PN	پىتكايرن ئاراللىرى
+country.PR	پۇئېرتو رىكو
+country.PS	پەلەستىن زېمىنى
+country.PT	پورتۇگالىيە
+country.PW	پالائۇ
+country.PY	پاراگۋاي
+country.QA	قاتار
+country.RE	رېيۇنىيون
+country.RO	رومىنىيە
+country.RS	سېربىيە
+country.RU	رۇسىيە
+country.RW	رىۋاندا
+country.SA	سەئۇدىي ئەرەبىستان
+country.SB	سولومون ئاراللىرى
+country.SC	سېيشېل
+country.SD	سۇدان
+country.SE	شىۋېتسىيە
+country.SG	سىنگاپور
+country.SH	ساينىت ھېلېنا
+country.SI	سىلوۋېنىيە
+country.SJ	سىۋالبارد ۋە يان مايېن
+country.SK	سىلوۋاكىيە
+country.SL	سېررالېئون
+country.SM	سان مارىنو
+country.SN	سېنېگال
+country.SO	سومالى
+country.SR	سۇرىنام
+country.SS	جەنۇبىي سۇدان
+country.ST	سان تومې ۋە پرىنسىپې
+country.SV	سالۋادور
+country.SX	سىنت مارتېن
+country.SY	سۇرىيە
+country.SZ	سىۋېزىلاند
+country.TC	تۇركس ۋە كايكوس ئاراللىرى
+country.TD	چاد
+country.TF	فىرانسىيەنىڭ جەنۇبىي زېمىنى
+country.TG	توگو
+country.TH	تايلاند
+country.TJ	تاجىكىستان
+country.TK	توكېلاۋ
+country.TL	شەرقىي تىمور
+country.TM	تۈركمەنىستان
+country.TN	تۇنىس
+country.TO	تونگا
+country.TR	تۈركىيە
+country.TT	تىرىنىداد ۋە توباگو
+country.TV	تۇۋالۇ
+country.TW	تەيۋەن
+country.TZ	تانزانىيە
+country.UA	ئۇكرائىنا
+country.UG	ئۇگاندا
+country.UM	ئا ق ش تاشقى ئاراللىرى
+country.US	ئامېرىكا قوشما ئىشتاتلىرى
+country.UY	ئۇرۇگۋاي
+country.UZ	ئۆزبېكىستان
+country.VA	ۋاتىكان
+country.VC	ساينت ۋىنسېنت ۋە گىرېنادىنېس
+country.VE	ۋېنېسۇئېلا
+country.VG	ئەنگلىيە ۋىرگىن ئاراللىرى
+country.VI	ئا ق ش ۋىرگىن ئاراللىرى
+country.VN	ۋىيېتنام
+country.VU	ۋانۇئاتۇ
+country.WF	ۋاللىس ۋە فۇتۇنا
+country.WS	ساموئا
+country.YE	يەمەن
+country.YT	مايوتى
+country.ZA	جەنۇبىي ئافرىقا
+country.ZM	زامبىيە
+country.ZW	زىمبابۋې
+cur.CNY	￥
+cur.USD	$

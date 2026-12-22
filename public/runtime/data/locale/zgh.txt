@@ -1,0 +1,279 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00¤
+eras	ⴷⴰⵄ	ⴷⴼⵄ
+ampm	ⵜⵉⴼⴰⵡⵜ	ⵜⴰⴷⴳⴳⵯⴰⵜ
+months	ⵉⵏⵏⴰⵢⵔ	ⴱⵕⴰⵢⵕ	ⵎⴰⵕⵚ	ⵉⴱⵔⵉⵔ	ⵎⴰⵢⵢⵓ	ⵢⵓⵏⵢⵓ	ⵢⵓⵍⵢⵓⵣ	ⵖⵓⵛⵜ	ⵛⵓⵜⴰⵏⴱⵉⵔ	ⴽⵜⵓⴱⵔ	ⵏⵓⵡⴰⵏⴱⵉⵔ	ⴷⵓⵊⴰⵏⴱⵉⵔ	
+shortMonths	ⵉⵏⵏ	ⴱⵕⴰ	ⵎⴰⵕ	ⵉⴱⵔ	ⵎⴰⵢ	ⵢⵓⵏ	ⵢⵓⵍ	ⵖⵓⵛ	ⵛⵓⵜ	ⴽⵜⵓ	ⵏⵓⵡ	ⴷⵓⵊ	
+weekdays		ⴰⵙⴰⵎⴰⵙ	ⴰⵢⵏⴰⵙ	ⴰⵙⵉⵏⴰⵙ	ⴰⴽⵕⴰⵙ	ⴰⴽⵡⴰⵙ	ⴰⵙⵉⵎⵡⴰⵙ	ⴰⵙⵉⴹⵢⴰⵙ
+shortWeekdays		ⴰⵙⴰ	ⴰⵢⵏ	ⴰⵙⵉ	ⴰⴽⵕ	ⴰⴽⵡ	ⴰⵙⵉⵎ	ⴰⵙⵉⴹ
+date	EEEE d MMMM y	d MMMM y	d MMM, y	d/M/y
+lang.ak	ⵜⴰⴽⴰⵏⵜ
+lang.am	ⵜⴰⵎⵀⴰⵔⵉⵜ
+lang.ar	ⵜⴰⵄⵔⴰⴱⵜ
+lang.be	ⵜⴰⴱⵉⵍⴰⵔⵓⵙⵜ
+lang.bg	ⵜⴰⴱⵍⵖⴰⵔⵉⵜ
+lang.bn	ⵜⴰⴱⵏⵖⴰⵍⵉⵜ
+lang.cs	ⵜⴰⵜⵛⵉⴽⵉⵜ
+lang.de	ⵜⴰⵍⵉⵎⴰⵏⵜ
+lang.el	ⵜⴰⴳⵔⵉⴳⵉⵜ
+lang.en	ⵜⴰⵏⴳⵍⵉⵣⵜ
+lang.es	ⵜⴰⵙⴱⵏⵢⵓⵍⵉⵜ
+lang.fa	ⵜⴰⴼⵓⵔⵙⵉⵜ
+lang.fr	ⵜⴰⴼⵔⴰⵏⵙⵉⵙⵜ
+lang.ha	ⵜⴰⵀⴰⵡⵙⴰⵜ
+lang.hi	ⵜⴰⵀⵉⵏⴷⵉⵜ
+lang.hu	ⵜⴰⵀⵏⵖⴰⵔⵉⵜ
+lang.id	ⵜⴰⵏⴷⵓⵏⵉⵙⵉⵜ
+lang.ig	ⵜⵉⴳⴱⵓⵜ
+lang.in	ⵜⴰⵏⴷⵓⵏⵉⵙⵉⵜ
+lang.it	ⵜⴰⵟⴰⵍⵢⴰⵏⵜ
+lang.ja	ⵜⴰⵊⴰⴱⴱⵓⵏⵉⵜ
+lang.jv	ⵜⴰⵊⴰⴱⴰⵏⵉⵜ
+lang.km	ⵜⴰⵅⵎⵉⵔⵜ
+lang.ko	ⵜⴰⴽⵓⵔⵉⵜ
+lang.ms	ⵜⴰⵎⴰⵍⴰⵡⵉⵜ
+lang.my	ⵜⴰⴱⵉⵔⵎⴰⵏⵉⵜ
+lang.ne	ⵜⴰⵏⵉⴱⴰⵍⵉⵜ
+lang.nl	ⵜⴰⵀⵓⵍⴰⵏⴷⵉⵜ
+lang.pa	ⵜⴰⴱⵏⵊⴰⴱⵉⵜ
+lang.pl	ⵜⴰⴱⵓⵍⵓⵏⵉⵜ
+lang.pt	ⵜⴰⴱⵕⵟⵇⵉⵣⵜ
+lang.ro	ⵜⴰⵔⵓⵎⴰⵏⵉⵜ
+lang.ru	ⵜⴰⵔⵓⵙⵉⵜ
+lang.rw	ⵜⴰⵔⵓⵡⴰⵏⴷⵉⵜ
+lang.so	ⵜⴰⵙⵓⵎⴰⵍⵉⵜ
+lang.sv	ⵜⴰⵙⵡⵉⴷⵉⵜ
+lang.ta	ⵜⴰⵜⴰⵎⵉⵍⵜ
+lang.th	ⵜⴰⵜⴰⵢⵍⴰⵏⴷⵉⵜ
+lang.tr	ⵜⴰⵜⵓⵔⴽⵉⵜ
+lang.uk	ⵜⵓⴽⵔⴰⵏⵉⵜ
+lang.ur	ⵜⵓⵔⴷⵓⵜ
+lang.vi	ⵜⴰⴱⵉⵜⵏⴰⵎⵉⵜ
+lang.yo	ⵜⴰⵢⵔⵓⴱⴰⵜ
+lang.zh	ⵜⴰⵛⵉⵏⵡⵉⵜ
+lang.zu	ⵜⴰⵣⵓⵍⵓⵜ
+country.AD	ⴰⵏⴷⵓⵔⴰ
+country.AE	ⵍⵉⵎⴰⵔⴰⵜ
+country.AF	ⴰⴼⵖⴰⵏⵉⵙⵜⴰⵏ
+country.AG	ⴰⵏⵜⵉⴳⴰ ⴷ ⴱⵔⴱⵓⴷⴰ
+country.AI	ⴰⵏⴳⵉⵍⴰ
+country.AL	ⴰⵍⴱⴰⵏⵢⴰ
+country.AM	ⴰⵔⵎⵉⵏⵢⴰ
+country.AO	ⴰⵏⴳⵓⵍⴰ
+country.AR	ⴰⵔⵊⴰⵏⵜⵉⵏ
+country.AS	ⵙⴰⵎⵡⴰ ⵜⴰⵎⵉⵔⵉⴽⴰⵏⵉⵜ
+country.AT	ⵏⵏⵎⵙⴰ
+country.AU	ⵓⵙⵜⵔⴰⵍⵢⴰ
+country.AW	ⴰⵔⵓⴱⴰ
+country.AZ	ⴰⴷⵔⴰⴱⵉⵊⴰⵏ
+country.BA	ⴱⵓⵙⵏⴰ ⴷ ⵀⵉⵔⵙⵉⴽ
+country.BB	ⴱⴰⵔⴱⴰⴷ
+country.BD	ⴱⴰⵏⴳⵍⴰⴷⵉⵛ
+country.BE	ⴱⵍⵊⵉⴽⴰ
+country.BF	ⴱⵓⵔⴽⵉⵏⴰ ⴼⴰⵙⵓ
+country.BG	ⴱⵍⵖⴰⵔⵢⴰ
+country.BH	ⴱⵃⵔⴰⵢⵏ
+country.BI	ⴱⵓⵔⵓⵏⴷⵉ
+country.BJ	ⴱⵉⵏⵉⵏ
+country.BM	ⴱⵔⵎⵓⴷⴰ
+country.BN	ⴱⵔⵓⵏⵉ
+country.BO	ⴱⵓⵍⵉⴱⵢⴰ
+country.BR	ⴱⵔⴰⵣⵉⵍ
+country.BS	ⴱⴰⵀⴰⵎⴰⵙ
+country.BT	ⴱⵀⵓⵜⴰⵏ
+country.BW	ⴱⵓⵜⵙⵡⴰⵏⴰ
+country.BY	ⴱⵉⵍⴰⵔⵓⵙⵢⴰ
+country.BZ	ⴱⵉⵍⵉⵣ
+country.CA	ⴽⴰⵏⴰⴷⴰ
+country.CD	ⵜⴰⴳⴷⵓⴷⴰⵏⵜ ⵜⴰⴷⵉⵎⵓⵇⵔⴰⵜⵉⵜ ⵏ ⴽⵓⵏⴳⵓ
+country.CF	ⵜⴰⴳⴷⵓⴷⴰⵏⵜ ⵜⴰⵏⴰⵎⵎⴰⵙⵜ ⵏ ⵉⴼⵔⵉⵇⵢⴰ
+country.CG	ⴽⵓⵏⴳⵓ
+country.CH	ⵙⵡⵉⵙⵔⴰ
+country.CI	ⴽⵓⵜ ⴷⵉⴼⵡⴰⵔ
+country.CK	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵏ ⴽⵓⴽ
+country.CL	ⵛⵛⵉⵍⵉ
+country.CM	ⴽⴰⵎⵉⵔⵓⵏ
+country.CN	ⵛⵛⵉⵏⵡⴰ
+country.CO	ⴽⵓⵍⵓⵎⴱⵢⴰ
+country.CR	ⴽⵓⵙⵜⴰ ⵔⵉⴽⴰ
+country.CU	ⴽⵓⴱⴰ
+country.CV	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵏ ⴽⴰⴱⴱⵉⵔⴷⵉ
+country.CY	ⵇⵓⴱⵔⵓⵙ
+country.CZ	ⵜⴰⴳⴷⵓⴷⴰⵏⵜ ⵜⴰⵜⵛⵉⴽⵉⵜ
+country.DE	ⴰⵍⵎⴰⵏⵢⴰ
+country.DJ	ⴷⵊⵉⴱⵓⵜⵉ
+country.DK	ⴷⴰⵏⵎⴰⵔⴽ
+country.DM	ⴷⵓⵎⵉⵏⵉⴽ
+country.DO	ⵜⴰⴳⴷⵓⴷⴰⵏⵜ ⵜⴰⴷⵓⵎⵉⵏⵉⴽⵜ
+country.DZ	ⴷⵣⴰⵢⵔ
+country.EC	ⵉⴽⵡⴰⴷⵓⵔ
+country.EE	ⵉⵙⵜⵓⵏⵢⴰ
+country.EG	ⵎⵉⵚⵕ
+country.ER	ⵉⵔⵉⵜⵉⵔⵢⴰ
+country.ES	ⵙⴱⴰⵏⵢⴰ
+country.ET	ⵉⵜⵢⵓⴱⵢⴰ
+country.FI	ⴼⵉⵍⵍⴰⵏⴷⴰ
+country.FJ	ⴼⵉⴷⵊⵉ
+country.FK	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵏ ⵎⴰⵍⴰⵡⵉ
+country.FM	ⵎⵉⴽⵔⵓⵏⵉⵣⵢⴰ
+country.FR	ⴼⵔⴰⵏⵙⴰ
+country.GA	ⴳⴰⴱⵓⵏ
+country.GB	ⵜⴰⴳⵍⴷⵉⵜ ⵉⵎⵓⵏⵏ
+country.GD	ⵖⵔⵏⴰⵟⴰ
+country.GE	ⵊⵓⵔⵊⵢⴰ
+country.GF	ⴳⵡⵉⵢⴰⵏ ⵜⴰⴼⵔⴰⵏⵙⵉⵙⵜ
+country.GH	ⵖⴰⵏⴰ
+country.GI	ⴰⴷⵔⴰⵔ ⵏ ⵟⴰⵕⵉⵇ
+country.GL	ⴳⵔⵉⵍⴰⵏⴷ
+country.GM	ⴳⴰⵎⴱⵢⴰ
+country.GN	ⵖⵉⵏⵢⴰ
+country.GP	ⴳⵡⴰⴷⴰⵍⵓⴱ
+country.GQ	ⵖⵉⵏⵢⴰ ⵏ ⵉⴽⵡⴰⴷⵓⵔ
+country.GR	ⵍⵢⵓⵏⴰⵏ
+country.GT	ⴳⵡⴰⵜⵉⵎⴰⵍⴰ
+country.GU	ⴳⵡⴰⵎ
+country.GW	ⵖⵉⵏⵢⴰ ⴱⵉⵙⴰⵡ
+country.GY	ⴳⵡⵉⵢⴰⵏⴰ
+country.HN	ⵀⵓⵏⴷⵓⵔⴰⵙ
+country.HR	ⴽⵔⵡⴰⵜⵢⴰ
+country.HT	ⵀⴰⵢⵜⵉ
+country.HU	ⵀⵏⵖⴰⵔⵢⴰ
+country.ID	ⴰⵏⴷⵓⵏⵉⵙⵢⴰ
+country.IE	ⵉⵔⵍⴰⵏⴷⴰ
+country.IL	ⵉⵙⵔⴰⵢⵉⵍ
+country.IN	ⵍⵀⵉⵏⴷ
+country.IQ	ⵍⵄⵉⵔⴰⵇ
+country.IR	ⵉⵔⴰⵏ
+country.IS	ⵉⵙⵍⴰⵏⴷ
+country.IT	ⵉⵟⴰⵍⵢⴰ
+country.JM	ⵊⴰⵎⴰⵢⴽⴰ
+country.JO	ⵍⵓⵔⴷⵓⵏ
+country.JP	ⵍⵢⴰⴱⴰⵏ
+country.KE	ⴽⵉⵏⵢⴰ
+country.KG	ⴽⵉⵔⵖⵉⵣⵉⵙⵜⴰⵏ
+country.KH	ⴽⴰⵎⴱⵓⴷⵢⴰ
+country.KI	ⴽⵉⵔⵉⴱⴰⵜⵉ
+country.KM	ⵇⵓⵎⵓⵔ
+country.KN	ⵙⴰⵏⴽⵔⵉⵙ ⴷ ⵏⵉⴼⵉⵙ
+country.KP	ⴽⵓⵔⵢⴰ ⵏ ⵉⵥⵥⵍⵎⴹ
+country.KR	ⴽⵓⵔⵢⴰ ⵏ ⵉⴼⴼⵓⵙ
+country.KW	ⵍⴽⵡⵉⵜ
+country.KY	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵏ ⴽⴰⵢⵎⴰⵏ
+country.KZ	ⴽⴰⵣⴰⵅⵙⵜⴰⵏ
+country.LA	ⵍⴰⵡⵙ
+country.LB	ⵍⵓⴱⵏⴰⵏ
+country.LC	ⵙⴰⵏⵜⵍⵓⵙⵉ
+country.LI	ⵍⵉⴽⵉⵏⵛⵜⴰⵢⵏ
+country.LK	ⵙⵔⵉⵍⴰⵏⴽⴰ
+country.LR	ⵍⵉⴱⵉⵔⵢⴰ
+country.LS	ⵍⵉⵚⵓⵟⵓ
+country.LT	ⵍⵉⵜⵡⴰⵏⵢⴰ
+country.LU	ⵍⵓⴽⵙⴰⵏⴱⵓⵔⴳ
+country.LV	ⵍⴰⵜⴼⵢⴰ
+country.LY	ⵍⵉⴱⵢⴰ
+country.MA	ⵍⵎⵖⵔⵉⴱ
+country.MC	ⵎⵓⵏⴰⴽⵓ
+country.MD	ⵎⵓⵍⴷⵓⴼⵢⴰ
+country.ME	ⵎⵓⵏⵜⵉⵏⵉⴳⵔⵓ
+country.MG	ⵎⴰⴷⴰⵖⴰⵛⵇⴰⵔ
+country.MH	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵏ ⵎⴰⵔⵛⴰⵍ
+country.ML	ⵎⴰⵍⵉ
+country.MM	ⵎⵢⴰⵏⵎⴰⵔ
+country.MN	ⵎⵏⵖⵓⵍⵢⴰ
+country.MP	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵏ ⵎⴰⵔⵢⴰⵏ ⵏ ⵉⵥⵥⵍⵎⴹ
+country.MQ	ⵎⴰⵔⵜⵉⵏⵉⴽ
+country.MR	ⵎⵓⵕⵉⵟⴰⵏⵢⴰ
+country.MS	ⵎⵓⵏⵙⵉⵔⴰⵜ
+country.MT	ⵎⴰⵍⵟⴰ
+country.MU	ⵎⵓⵔⵉⵙ
+country.MV	ⵎⴰⵍⴷⵉⴼ
+country.MW	ⵎⴰⵍⴰⵡⵉ
+country.MX	ⵎⵉⴽⵙⵉⴽ
+country.MY	ⵎⴰⵍⵉⵣⵢⴰ
+country.MZ	ⵎⵓⵣⵏⴱⵉⵇ
+country.NA	ⵏⴰⵎⵉⴱⵢⴰ
+country.NC	ⴽⴰⵍⵉⴷⵓⵏⵢⴰ ⵜⴰⵎⴰⵢⵏⵓⵜ
+country.NE	ⵏⵏⵉⵊⵉⵔ
+country.NF	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵏ ⵏⵓⵔⴼⵓⵍⴽ
+country.NG	ⵏⵉⵊⵉⵔⵢⴰ
+country.NI	ⵏⵉⴽⴰⵔⴰⴳⵡⴰ
+country.NL	ⵀⵓⵍⴰⵏⴷⴰ
+country.NO	ⵏⵏⵔⵡⵉⵊ
+country.NP	ⵏⵉⴱⴰⵍ
+country.NR	ⵏⴰⵡⵔⵓ
+country.NU	ⵏⵉⵡⵉ
+country.NZ	ⵏⵢⵓⵣⵉⵍⴰⵏⴷⴰ
+country.OM	ⵄⵓⵎⴰⵏ
+country.PA	ⴱⴰⵏⴰⵎⴰ
+country.PE	ⴱⵉⵔⵓ
+country.PF	ⴱⵓⵍⵉⵏⵉⵣⵢⴰ ⵜⴰⴼⵔⴰⵏⵙⵉⵙⵜ
+country.PG	ⴱⴰⴱⵡⴰ ⵖⵉⵏⵢⴰ ⵜⴰⵎⴰⵢⵏⵓⵜ
+country.PH	ⴼⵉⵍⵉⴱⴱⵉⵏ
+country.PK	ⴱⴰⴽⵉⵙⵜⴰⵏ
+country.PL	ⴱⵓⵍⵓⵏⵢⴰ
+country.PM	ⵙⴰⵏⴱⵢⵉⵔ ⴷ ⵎⵉⴽⵍⵓⵏ
+country.PN	ⴱⵉⵜⴽⴰⵢⵔⵏ
+country.PR	ⴱⵓⵔⵜⵓ ⵔⵉⴽⵓ
+country.PS	ⴰⴳⵎⵎⴰⴹ ⵏ ⵜⴰⴳⵓⵜ ⴷ ⵖⵣⵣⴰ
+country.PT	ⴱⵕⵟⵇⵉⵣ
+country.PW	ⴱⴰⵍⴰⵡ
+country.PY	ⴱⴰⵔⴰⴳⵡⴰⵢ
+country.QA	ⵇⴰⵜⴰⵔ
+country.RE	ⵔⵉⵢⵓⵏⵢⵓⵏ
+country.RO	ⵔⵓⵎⴰⵏⵢⴰ
+country.RS	ⵙⵉⵔⴱⵢⴰ
+country.RU	ⵔⵓⵙⵢⴰ
+country.RW	ⵔⵡⴰⵏⴷⴰ
+country.SA	ⵙⵙⴰⵄⵓⴷⵉⵢⴰ
+country.SB	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵏ ⵙⴰⵍⵓⵎⴰⵏ
+country.SC	ⵙⵙⵉⵛⵉⵍ
+country.SD	ⵙⵙⵓⴷⴰⵏ
+country.SE	ⵙⵙⵡⵉⴷ
+country.SG	ⵙⵏⵖⴰⴼⵓⵔⴰ
+country.SH	ⵙⴰⵏⵜⵉⵍⵉⵏ
+country.SI	ⵙⵍⵓⴼⵉⵏⵢⴰ
+country.SK	ⵙⵍⵓⴼⴰⴽⵢⴰ
+country.SL	ⵙⵙⵉⵔⴰⵍⵢⵓⵏ
+country.SM	ⵙⴰⵏⵎⴰⵔⵉⵏⵓ
+country.SN	ⵙⵙⵉⵏⵉⴳⴰⵍ
+country.SO	ⵚⵚⵓⵎⴰⵍ
+country.SR	ⵙⵓⵔⵉⵏⴰⵎ
+country.SS	ⵙⵙⵓⴷⴰⵏ ⵏ ⵉⴼⴼⵓⵙ
+country.ST	ⵙⴰⵡⵟⵓⵎⵉ ⴷ ⴱⵔⴰⵏⵙⵉⴱ
+country.SV	ⵙⴰⵍⴼⴰⴷⵓⵔ
+country.SY	ⵙⵓⵔⵢⴰ
+country.SZ	ⵙⵡⴰⵣⵉⵍⴰⵏⴷⴰ
+country.TC	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵏ ⵜⵓⵔⴽⵢⴰ ⴷ ⴽⴰⵢⴽ
+country.TD	ⵜⵛⴰⴷ
+country.TG	ⵟⵓⴳⵓ
+country.TH	ⵟⴰⵢⵍⴰⵏⴷ
+country.TJ	ⵜⴰⴷⵊⴰⴽⵉⵙⵜⴰⵏ
+country.TK	ⵟⵓⴽⵍⴰⵡ
+country.TL	ⵜⵉⵎⵓⵔ ⵏ ⵍⵇⴱⵍⵜ
+country.TM	ⵜⵓⵔⴽⵎⴰⵏⵙⵜⴰⵏ
+country.TN	ⵜⵓⵏⵙ
+country.TO	ⵟⵓⵏⴳⴰ
+country.TR	ⵜⵓⵔⴽⵢⴰ
+country.TT	ⵜⵔⵉⵏⵉⴷⴰⴷ ⴷ ⵟⵓⴱⴰⴳⵓ
+country.TV	ⵜⵓⴼⴰⵍⵓ
+country.TW	ⵟⴰⵢⵡⴰⵏ
+country.TZ	ⵟⴰⵏⵥⴰⵏⵢⴰ
+country.UA	ⵓⴽⵔⴰⵏⵢⴰ
+country.UG	ⵓⵖⴰⵏⴷⴰ
+country.US	ⵉⵡⵓⵏⴰⴽ ⵎⵓⵏⵏⵉⵏ ⵏ ⵎⵉⵔⵉⴽⴰⵏ
+country.UY	ⵓⵔⵓⴳⵡⴰⵢ
+country.UZ	ⵓⵣⴱⴰⴽⵉⵙⵜⴰⵏ
+country.VA	ⴰⵡⴰⵏⴽ ⵏ ⴼⴰⵜⵉⴽⴰⵏ
+country.VC	ⵙⴰⵏⴼⴰⵏⵙⴰⵏ ⴷ ⴳⵔⵉⵏⴰⴷⵉⵏ
+country.VE	ⴼⵉⵏⵣⵡⵉⵍⴰ
+country.VG	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵜⵉⵎⴳⴰⴷ ⵏ ⵏⵏⴳⵍⵉⵣ
+country.VI	ⵜⵉⴳⵣⵉⵔⵉⵏ ⵜⵉⵎⴳⴰⴷ ⵏ ⵉⵡⵓⵏⴰⴽ ⵎⵓⵏⵏⵉⵏ
+country.VN	ⴼⵉⵜⵏⴰⵎ
+country.VU	ⴼⴰⵏⵡⴰⵟⵓ
+country.WF	ⵡⴰⵍⵉⵙ ⴷ ⴼⵓⵜⵓⵏⴰ
+country.WS	ⵙⴰⵎⵡⴰ
+country.YE	ⵢⴰⵎⴰⵏ
+country.YT	ⵎⴰⵢⵓⵟ
+country.ZA	ⴰⴼⵔⵉⵇⵢⴰ ⵏ ⵉⴼⴼⵓⵙ
+country.ZM	ⵣⴰⵎⴱⵢⴰ
+country.ZW	ⵣⵉⵎⴱⴰⴱⵡⵉ

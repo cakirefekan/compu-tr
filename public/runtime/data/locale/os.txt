@@ -1,0 +1,64 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	НН	,	 	¤	XXX	%	‰	-
+eras	н.д.а.	н.д.
+ampm	ӕмбисбоны размӕ	ӕмбисбоны фӕстӕ
+months	январы	февралы	мартъийы	апрелы	майы	июны	июлы	августы	сентябры	октябры	ноябры	декабры	
+shortMonths	янв.	фев.	мар.	апр.	майы	июны	июлы	авг.	сен.	окт.	ноя.	дек.	
+weekdays		хуыцаубон	къуырисӕр	дыццӕг	ӕртыццӕг	цыппӕрӕм	майрӕмбон	сабат
+shortWeekdays		хцб	крс	дцг	ӕрт	цпр	мрб	сбт
+date	EEEE, d MMMM, y 'аз'	d MMMM, y 'аз'	dd MMM y 'аз'	dd.MM.yy
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.ab	абхазаг
+lang.ae	авестӕ
+lang.af	африкаанс
+lang.ar	араббаг
+lang.av	авайраг
+lang.az	тӕтӕйраг
+lang.ba	башкираг
+lang.bg	болгайраг
+lang.bs	босниаг
+lang.ca	каталайнаг
+lang.ce	цӕцӕйнаг
+lang.cs	чехаг
+lang.cv	чувашаг
+lang.da	даниаг
+lang.de	немыцаг
+lang.el	бердзейнаг
+lang.en	англисаг
+lang.eo	есперанто
+lang.es	испайнаг
+lang.et	естойнаг
+lang.eu	баскаг
+lang.fa	персайнаг
+lang.fi	финнаг
+lang.fj	фиджи
+lang.fo	фарераг
+lang.fr	францаг
+lang.ga	ирландиаг
+lang.he	уираг
+lang.hr	хорватаг
+lang.hu	венгериаг
+lang.hy	сомихаг
+lang.it	италиаг
+lang.iw	уираг
+lang.ja	япойнаг
+lang.ka	гуырдзиаг
+lang.ku	курдаг
+lang.la	латинаг
+lang.mk	мӕчъидон
+lang.os	ирон
+lang.pt	португалиаг
+lang.ru	уырыссаг
+lang.zh	китайаг
+country.BR	Бразили
+country.CN	Китай
+country.DE	Герман
+country.FR	Франц
+country.GB	Стыр Британи
+country.GE	Гуырдзыстон
+country.IN	Инди
+country.IT	Итали
+country.JP	Япон
+country.RU	Уӕрӕсе
+country.US	АИШ
+cur.GEL	₾
+cur.USD	$

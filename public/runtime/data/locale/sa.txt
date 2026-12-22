@@ -1,0 +1,29 @@
+dfs	०	,	.	‰	%	#	;	-	E	∞	NaN	.	,	¤	XXX	%	‰	-
+ampm	पूर्वाह्न	अपराह्न
+months	जनवरीमासः	फरवरीमासः	मार्चमासः	अप्रैलमासः	मईमासः	जूनमासः	जुलाईमासः	अगस्तमासः	सितंबरमासः	अक्तूबरमासः	नवंबरमासः	दिसंबरमासः	
+shortMonths	जनवरी:	फरवरी:	मार्च:	अप्रैल:	मई	जून:	जुलाई:	अगस्त:	सितंबर:	अक्तूबर:	नवंबर:	दिसंबर:	
+weekdays		रविवासरः	सोमवासरः	मंगलवासरः	बुधवासरः	गुरुवासर:	शुक्रवासरः	शनिवासरः
+shortWeekdays		रवि	सोम	मंगल	बुध	गुरु	शुक्र	शनि
+date	EEEE, d MMMM y	d MMMM y	d MMM y	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.de	जर्मनभाषा:
+lang.en	आङ्ग्लभाषा
+lang.es	स्पेनीय भाषा:
+lang.fr	फ़्रांसदेशीय भाषा:
+lang.it	इटलीदेशीय भाषा:
+lang.ja	सूर्यमूलीय भाषा:
+lang.pt	पुर्तगालदेशीय भाषा:
+lang.ru	रष्यदेशीय भाषा:
+lang.sa	संस्कृत भाषा
+lang.zh	चीनी
+country.BR	ब्राजील
+country.CN	चीन:
+country.DE	जर्मनीदेश:
+country.FR	फ़्रांस:
+country.GB	संयुक्त राष्ट्र:
+country.IN	भारतः
+country.IT	इटली:
+country.JP	जापन:
+country.RU	रष्यदेश:
+country.US	संयुक्त राज्य:

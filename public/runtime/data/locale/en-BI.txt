@@ -1,0 +1,5 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	FBu	BIF	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0
+time	HH:mm:ss zzzz	HH:mm:ss z	HH:mm:ss	HH:mm
+week	2	1
+cur.BIF	FBu

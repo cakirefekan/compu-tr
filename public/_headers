@@ -1,0 +1,11 @@
+# compu.tr: real console input needs cross-origin isolation (SharedArrayBuffer), so every response
+# carries COOP + COEP (and CORP for the files themselves). Files are revalidated on each visit
+# (Cloudflare answers with 304 when they have not changed), so a new release is seen at once.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cache-Control: no-cache

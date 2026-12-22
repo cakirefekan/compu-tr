@@ -1,0 +1,4 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	Lekë	ALL	%	‰	-
+week	2	1
+cur.BRL
+cur.PHP

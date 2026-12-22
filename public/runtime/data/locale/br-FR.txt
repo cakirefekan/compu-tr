@@ -1,0 +1,12 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	€	EUR	%	‰	-
+week	2	4
+cur.JPY
+cur.KRW
+cur.VND
+cur.XCD
+cur.ILS
+cur.BRL
+cur.TWD
+cur.XXX
+cur.PHP
+cur.CNY

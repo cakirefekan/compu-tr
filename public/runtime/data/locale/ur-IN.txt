@@ -1,0 +1,27 @@
+dfs	۰	٬	٫	‰	%	#	;	-	×۱۰^	∞	NaN	٫	٬	₹	INR	%	‰	‎-‎
+numpat	#,##0.###	#,##0	#,##0%	¤ #,##0.00
+lang.hr	کروشین
+lang.jv	جاوانیز
+lang.ka	جارجيائى
+lang.kl	کلالیسٹ
+lang.kn	کنڑ
+lang.ku	کرد
+country.AX	جزائر آلینڈ
+country.BV	جزیرہ بوویت
+country.CC	جزائر (کیلنگ) کوکوس
+country.CK	جزائر کک
+country.FK	جزائر فاکلینڈ
+country.FO	جزائر فیرو
+country.GF	فرانسیسی گیانا
+country.HM	جزائر ہرڈ و مکڈونلڈ
+country.MH	جزائر مارشل
+country.MP	جزائر شمالی ماریانا
+country.NF	جزیرہ نارفوک
+country.PN	جزائر پٹکیرن
+country.SB	جزائر سلیمان
+country.TC	جزائر کیکس و ترکیہ
+country.UM	امریکی بیرونی جزائر
+country.VG	برطانوی جزائر ورجن
+country.VI	امریکی جزائر ورجن
+cur.PKR
+cur.PHP

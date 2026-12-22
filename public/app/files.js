@@ -1,0 +1,183 @@
+// Projects kept in this browser (localStorage), share links (the project's files compressed into
+// the URL's #fragment, which never reaches a server) and zip import.
+
+// ---------- storage ----------
+// compu:projects  [{id, name, updated}]        the list, newest first
+// compu:project:<id>  {id, name, files, dirs, open, active, collapsed, created, updated}
+
+const INDEX = "compu:projects", KEY = (id) => "compu:project:" + id;
+
+const read = (k, fallback) => {
+  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+};
+
+// the language of a project: its own, else what its files are
+export const langOfFiles = (files) => {
+  const paths = Object.keys(files || {});
+  if (paths.some(p => /\.java$/i.test(p))) return "java";
+  if (paths.some(p => /\.[ch]$/i.test(p))) return "c";
+  return null;
+};
+const allProjects = () => read(INDEX, []).filter(p => p && p.id).sort((a, b) => b.updated - a.updated);
+// the projects of one language (Java and C are separate workspaces)
+export function listProjects(lang) {
+  const list = allProjects();
+  if (!lang) return list;
+  return list.filter(m => (m.lang || (loadProject(m.id)?.lang)) === lang);
+}
+export const loadProject = (id) => {
+  const p = read(KEY(id), null);
+  if (!p || typeof p.files !== "object") return null;
+  p.dirs ||= []; p.open ||= []; p.collapsed ||= [];
+  p.lang ||= langOfFiles(p.files) || "java";
+  return p;
+};
+// throws if the browser refuses (storage full or blocked)
+export function saveProject(p) {
+  p.updated = Date.now();
+  localStorage.setItem(KEY(p.id), JSON.stringify(p));
+  const list = allProjects().filter(x => x.id !== p.id);
+  list.unshift({ id: p.id, name: p.name, lang: p.lang, updated: p.updated });
+  localStorage.setItem(INDEX, JSON.stringify(list));
+}
+export function deleteProject(id) {
+  try {
+    localStorage.removeItem(KEY(id));
+    localStorage.setItem(INDEX, JSON.stringify(allProjects().filter(x => x.id !== id)));
+  } catch { }
+}
+export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+export function makeProject(name, files, active, lang) {
+  const paths = Object.keys(files).sort();
+  const first = active && files[active] !== undefined ? active : paths[0] || null;
+  return { id: newId(), name, lang: lang || langOfFiles(files) || "java", files: { ...files }, dirs: [], open: first ? [first] : [], active: first, collapsed: [], runTarget: "", created: Date.now(), updated: Date.now() };
+}
+
+export const pref = {
+  get: (k, d = null) => { try { return localStorage.getItem("compu:" + k) ?? d; } catch { return d; } },
+  set: (k, v) => { try { localStorage.setItem("compu:" + k, v); } catch { } },
+};
+
+// ---------- share links ----------
+
+function toB64url(bytes) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function fromB64url(text) {
+  const s = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+
+// {name, files, active} -> the text after "#p="
+export async function encodeShare({ name, files, active, lang, release }) {
+  const json = JSON.stringify({ v: 1, n: name, l: lang, f: files, a: active, ...(release ? { r: release } : {}) });
+  return toB64url(await pipe(new TextEncoder().encode(json), new CompressionStream("deflate-raw")));
+}
+export async function decodeShare(text) {
+  const bytes = await pipe(fromB64url(text), new DecompressionStream("deflate-raw"));
+  const o = JSON.parse(new TextDecoder().decode(bytes));
+  if (!o || o.v !== 1 || typeof o.f !== "object") throw new Error("bad link");
+  const files = {};
+  for (const [p, t] of Object.entries(o.f)) {
+    const clean = cleanPath(p);
+    if (clean && typeof t === "string") files[clean] = t;
+  }
+  if (!Object.keys(files).length) throw new Error("empty");
+  const lang = o.l === "c" || o.l === "java" ? o.l : langOfFiles(files) || "java";
+  return { name: String(o.n || "").slice(0, 80), files, active: o.a, lang, release: Number.isInteger(o.r) ? o.r : null };
+}
+
+// ---------- paths ----------
+
+// a project path such as com/example/Main.java, or null if it cannot be one
+export function cleanPath(p) {
+  const s = String(p || "").replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^\/|\/$/g, "").trim();
+  if (!s || s.length > 200) return null;
+  const parts = s.split("/");
+  if (parts.some(x => !x || x === "." || x === ".." || /[\u0000-\u001f<>:"|?*]/.test(x) || x !== x.trim())) return null;
+  return s;
+}
+
+// ---------- zip import ----------
+
+// The entries of a zip file: [{name, bytes}] (stored and deflated entries; folders left out).
+export async function readZip(buffer) {
+  const bytes = new Uint8Array(buffer), dv = new DataView(buffer);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("not a zip file");
+  const count = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  const utf8 = new TextDecoder("utf-8"), out = [];
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error("bad central directory");
+    const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), size = dv.getUint32(p + 24, true);
+    const nlen = dv.getUint16(p + 28, true), xlen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    const local = dv.getUint32(p + 42, true);
+    const name = utf8.decode(bytes.subarray(p + 46, p + 46 + nlen));
+    p += 46 + nlen + xlen + clen;
+    if (name.endsWith("/") || size > 4 << 20) { if (!name.endsWith("/")) out.push({ name, bytes: null }); continue; }
+    const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+    const raw = bytes.subarray(start, start + csize);
+    let data = null;
+    if (method === 0) data = raw;
+    else if (method === 8) { try { data = await pipe(raw, new DecompressionStream("deflate-raw")); } catch { data = null; } }
+    out.push({ name, bytes: data });
+  }
+  return out;
+}
+
+const SKIP_DIR = /^(?:\..*|__MACOSX|bin|out|target|build|node_modules)$/;
+const SKIP_EXT = /\.(?:class|jar|war|o|obj|a|so|dll|exe|wasm|zip|gz|png|jpe?g|gif|bmp|ico|pdf|docx?|xlsx?|pptx?)$/i;
+const MAX_FILE = 512 * 1024, MAX_FILES = 300;
+
+// [{name, bytes}] -> {files: {path: text}, skipped}: text files only, the build output and IDE
+// settings left out, the common top folder and an Eclipse/Maven source folder (src/,
+// src/main/java/) taken away so that folders are the Java packages.
+export function filesFromEntries(entries) {
+  const dec = new TextDecoder("utf-8", { fatal: true });
+  let skipped = 0;
+  const kept = [];
+  for (const e of entries) {
+    const path = cleanPath(e.name);
+    const parts = path ? path.split("/") : [];
+    if (!path || !e.bytes || e.bytes.length > MAX_FILE || parts.slice(0, -1).some(d => SKIP_DIR.test(d)) || /^\./.test(parts[parts.length - 1]) || SKIP_EXT.test(path)) { skipped++; continue; }
+    let text;
+    try { text = dec.decode(e.bytes); } catch { skipped++; continue; }
+    if (text.includes("\u0000")) { skipped++; continue; }
+    kept.push([path, text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")]);
+  }
+  if (kept.length > MAX_FILES) { skipped += kept.length - MAX_FILES; kept.length = MAX_FILES; }
+  let paths = kept.map(k => k[0]);
+  const dir = (p) => (p.includes("/") ? p.slice(0, p.lastIndexOf("/") + 1) : "");
+  // Java: the folder above the packages, from each file's package line (a project folder, src/,
+  // src/main/java/...), taken away when every Java file agrees on it
+  const prefixes = new Set();
+  kept.forEach(([path, text]) => {
+    if (!/\.java$/i.test(path)) return;
+    const m = /^\s*package\s+([\w.]+)\s*;/m.exec(text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""));
+    const want = m ? m[1].replace(/\./g, "/") + "/" : "";
+    const d = dir(path);
+    prefixes.add(d.endsWith(want) ? d.slice(0, d.length - want.length) : null);
+  });
+  let prefix = prefixes.size === 1 ? [...prefixes][0] : null;
+  if (prefix === null && !prefixes.size) {
+    // no Java: one top folder around everything (the zip of a project folder), then src/
+    const first = paths[0]?.split("/")[0];
+    if (first && paths.every(p => p.startsWith(first + "/"))) paths = paths.map(p => p.slice(first.length + 1));
+    const code = paths.filter(p => /\.[ch]$/i.test(p));
+    prefix = code.length && code.every(p => p.startsWith("src/")) ? "src/" : "";
+  }
+  if (prefix) paths = paths.map(p => (p.startsWith(prefix) ? p.slice(prefix.length) : p));
+  const files = {};
+  kept.forEach(([, text], i) => { files[paths[i]] = text; });
+  return { files, skipped };
+}

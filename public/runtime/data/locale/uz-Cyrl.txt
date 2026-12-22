@@ -1,0 +1,438 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	ҳақиқий сон эмас	,	 	¤	XXX	%	‰	-
+eras	м.а.	милодий
+ampm	ТО	ТК
+months	январ	феврал	март	апрел	май	июн	июл	август	сентябр	октябр	ноябр	декабр	
+shortMonths	янв	фев	мар	апр	май	июн	июл	авг	сен	окт	ноя	дек	
+weekdays		якшанба	душанба	сешанба	чоршанба	пайшанба	жума	шанба
+shortWeekdays		якш	душ	сеш	чор	пай	жум	шан
+date	EEEE, dd MMMM, y	d MMMM, y	d MMM, y	dd/MM/yy
+time	HH:mm:ss (zzzz)	HH:mm:ss (z)	HH:mm:ss	HH:mm
+datetime	{1} {0}	{1} {0}	{1} {0}	{1} {0}
+lang.aa	афарча
+lang.ab	абхазча
+lang.af	африкаанс
+lang.ak	аканча
+lang.am	амхарча
+lang.an	арагон
+lang.ar	арабча
+lang.as	ассомча
+lang.av	аварча
+lang.ay	аймара
+lang.az	озарбайжонча
+lang.ba	бошқирдча
+lang.be	беларусча
+lang.bg	болгарча
+lang.bi	бислама
+lang.bm	бамбарча
+lang.bn	бенгалча
+lang.bo	тибетча
+lang.br	бретонча
+lang.bs	боснийча
+lang.ca	каталонча
+lang.ce	чечен тили
+lang.ch	чаморро
+lang.co	корсиканча
+lang.cs	чехча
+lang.cu	славянча (черков)
+lang.cv	чуваш тили
+lang.cy	уэлсча
+lang.da	датча
+lang.de	немисча
+lang.dv	дивехи
+lang.dz	дзонгка
+lang.ee	эвеча
+lang.el	грекча
+lang.en	инглизча
+lang.eo	эсперанто
+lang.es	испанча
+lang.et	эстонча
+lang.eu	баскча
+lang.fa	форсий
+lang.ff	фулаҳ
+lang.fi	финча
+lang.fj	фижича
+lang.fo	фарерча
+lang.fr	французча
+lang.fy	ғарбий фризча
+lang.ga	ирландча
+lang.gd	шотландча гаелик
+lang.gl	галицийча
+lang.gn	гуарани
+lang.gu	гужаротча
+lang.gv	мэнча
+lang.ha	хауса
+lang.he	иброний
+lang.hi	ҳинди
+lang.hr	хорватча
+lang.ht	гаитянча
+lang.hu	венгерча
+lang.hy	арманча
+lang.hz	гереро
+lang.ia	интерлингва
+lang.id	индонезча
+lang.ie	Interlingue
+lang.ig	игбо
+lang.ii	Sichuan Yi
+lang.in	индонезча
+lang.io	идо
+lang.is	исландча
+lang.it	италянча
+lang.iu	инуктитут
+lang.iw	иброний
+lang.ja	японча
+lang.ji	иддиш
+lang.jv	яванча
+lang.ka	грузинча
+lang.ki	кикую
+lang.kj	Kuanyama
+lang.kk	қозоқча
+lang.kl	гренландча
+lang.km	хмерча
+lang.kn	каннада
+lang.ko	корейсча
+lang.kr	канури
+lang.ks	кашмирча
+lang.ku	курдча
+lang.kv	Komi
+lang.kw	корнча
+lang.ky	қирғизча
+lang.la	лотинча
+lang.lb	люксембургча
+lang.lg	гандача
+lang.li	Limburgish
+lang.ln	лингалча
+lang.lo	лаосча
+lang.lt	литвача
+lang.lu	луба-катанга
+lang.lv	латишча
+lang.mg	малагасийча
+lang.mh	маршалл тили
+lang.mi	маори
+lang.mk	македонча
+lang.ml	малаялам
+lang.mn	мўғулча
+lang.mr	маратхи
+lang.ms	малай тил
+lang.mt	малтача
+lang.my	бирманча
+lang.na	Nauru
+lang.nb	норвегча бокмал
+lang.nd	шимолий ндебеле
+lang.ne	непалча
+lang.ng	Ndonga
+lang.nl	голландча
+lang.nn	норвегча нюнорск
+lang.no	Norwegian
+lang.nr	жанубий ндебелча
+lang.nv	Navajo
+lang.ny	чева
+lang.oc	окситанча
+lang.om	оромо
+lang.or	одия
+lang.os	Ossetic
+lang.pa	панжобча
+lang.pl	полякча
+lang.ps	пушту
+lang.pt	португалча
+lang.qu	кечуа
+lang.rm	романшча
+lang.rn	рунди
+lang.ro	руминча
+lang.ru	русча
+lang.rw	киняруанда
+lang.sa	санскрит
+lang.sc	Sardinian
+lang.sd	синдҳи
+lang.se	шимолий саамча
+lang.sg	санго
+lang.si	сингалча
+lang.sk	словакча
+lang.sl	словенча
+lang.sm	Samoan
+lang.sn	шона
+lang.so	сомалича
+lang.sq	албанча
+lang.sr	сербча
+lang.ss	свати
+lang.st	Southern Sotho
+lang.su	сунданча
+lang.sv	шведча
+lang.sw	суахили
+lang.ta	тамилча
+lang.te	телугу
+lang.tg	тожикча
+lang.th	тайча
+lang.ti	тигриняча
+lang.tk	туркманча
+lang.tn	Tswana
+lang.to	тонганча
+lang.tr	туркча
+lang.ts	Tsonga
+lang.tt	татарча
+lang.ty	Tahitian
+lang.ug	уйғурча
+lang.uk	украинча
+lang.ur	урду
+lang.uz	ўзбекча
+lang.ve	венда
+lang.vi	ветнамча
+lang.vo	волапюк
+lang.wa	Walloon
+lang.wo	волофча
+lang.xh	хоса
+lang.yi	иддиш
+lang.yo	йоруба
+lang.za	Zhuang
+lang.zh	хитойча
+lang.zu	зулу
+country.AD	Андорра
+country.AE	Бирлашган Араб Амирликлари
+country.AF	Афғонистон
+country.AG	Антигуа ва Барбуда
+country.AI	Ангилья
+country.AL	Албания
+country.AM	Арманистон
+country.AO	Ангола
+country.AQ	Антарктида
+country.AR	Аргентина
+country.AS	Америка Самоаси
+country.AT	Австрия
+country.AU	Австралия
+country.AW	Аруба
+country.AX	Аланд ороллари
+country.AZ	Озарбайжон
+country.BA	Босния ва Герцеговина
+country.BB	Барбадос
+country.BD	Бангладеш
+country.BE	Бельгия
+country.BF	Буркина-Фасо
+country.BG	Болгария
+country.BH	Баҳрайн
+country.BI	Бурунди
+country.BJ	Бенин
+country.BL	Сен-Бартелеми
+country.BM	Бермуда
+country.BN	Бруней
+country.BO	Боливия
+country.BQ	Бонейр, Синт-Эстатиус ва Саба
+country.BR	Бразилия
+country.BS	Багама ороллари
+country.BT	Бутан
+country.BV	Буве ороли
+country.BW	Ботсванна
+country.BY	Беларус
+country.BZ	Белиз
+country.CA	Канада
+country.CC	Кокос (Килинг) ороллари
+country.CD	Конго-Киншаса
+country.CF	Марказий Африка Республикаси
+country.CG	Конго Браззавиль
+country.CH	Швейцария
+country.CI	Кот-д’Ивуар
+country.CK	Кук ороллари
+country.CL	Чили
+country.CM	Камерун
+country.CN	Хитой
+country.CO	Колумбия
+country.CR	Коста-Рика
+country.CU	Куба
+country.CV	Кабо-Верде
+country.CW	Кюрасао
+country.CX	Рождество ороли
+country.CY	Кипр
+country.CZ	Чехия
+country.DE	Германия
+country.DJ	Жибути
+country.DK	Дания
+country.DM	Доминика
+country.DO	Доминикан Республикаси
+country.DZ	Жазоир
+country.EC	Эквадор
+country.EE	Эстония
+country.EG	Миср
+country.EH	Ғарбий Саҳрои Кабир
+country.ER	Эритрея
+country.ES	Испания
+country.ET	Эфиопия
+country.FI	Финляндия
+country.FJ	Фижи
+country.FK	Фолкленд ороллари
+country.FM	Микронезия
+country.FO	Фарер ороллари
+country.FR	Франция
+country.GA	Габон
+country.GB	Буюк Британия
+country.GD	Гренада
+country.GE	Грузия
+country.GF	Француз Гвианаси
+country.GG	Гернси
+country.GH	Гана
+country.GI	Гибралтар
+country.GL	Гренландия
+country.GM	Гамбия
+country.GN	Гвинея
+country.GP	Гваделупе
+country.GQ	Экваториал Гвинея
+country.GR	Греция
+country.GS	Жанубий Георгия ва Жанубий Сендвич ороллари
+country.GT	Гватемала
+country.GU	Гуам
+country.GW	Гвинея-Бисау
+country.GY	Гаяна
+country.HK	Гонконг (Хитой ММҲ)
+country.HM	Херд ва Макдоналд ороллари
+country.HN	Гондурас
+country.HR	Хорватия
+country.HT	Гаити
+country.HU	Венгрия
+country.ID	Индонезия
+country.IE	Ирландия
+country.IL	Исроил
+country.IM	Мэн ороли
+country.IN	Ҳиндистон
+country.IO	British Indian Ocean Territory
+country.IQ	Ироқ
+country.IR	Эрон
+country.IS	Исландия
+country.IT	Италия
+country.JE	Жерси
+country.JM	Ямайка
+country.JO	Иордания
+country.JP	Япония
+country.KE	Кения
+country.KG	Қирғизистон
+country.KH	Камбоджа
+country.KI	Кирибати
+country.KM	Комор ороллари
+country.KN	Сент-Китс ва Невис
+country.KP	Шимолий Корея
+country.KR	Жанубий Корея
+country.KW	Қувайт
+country.KY	Кайман ороллари
+country.KZ	Қозоғистон
+country.LA	Лаос
+country.LB	Ливан
+country.LC	Сент-Люсия
+country.LI	Лихтенштейн
+country.LK	Шри-Ланка
+country.LR	Либерия
+country.LS	Лесото
+country.LT	Литва
+country.LU	Люксембург
+country.LV	Латвия
+country.LY	Ливия
+country.MA	Марокаш
+country.MC	Монако
+country.MD	Молдова
+country.ME	Черногория
+country.MF	Сент-Мартин
+country.MG	Мадагаскар
+country.MH	Маршал ороллари
+country.MK	Шимолий Македония
+country.ML	Мали
+country.MM	Мьянма (Бирма)
+country.MN	Монголия
+country.MO	Макао (Хитой ММҲ)
+country.MP	Шимолий Марианна ороллари
+country.MQ	Мартиника
+country.MR	Мавритания
+country.MS	Монтсеррат
+country.MT	Мальта
+country.MU	Маврикий
+country.MV	Мальдив ороллари
+country.MW	Малави
+country.MX	Мексика
+country.MY	Малайзия
+country.MZ	Мозамбик
+country.NA	Намибия
+country.NC	Янги Каледония
+country.NE	Нигер
+country.NF	Норфолк ороллари
+country.NG	Нигерия
+country.NI	Никарагуа
+country.NL	Нидерландия
+country.NO	Норвегия
+country.NP	Непал
+country.NR	Науру
+country.NU	Ниуэ
+country.NZ	Янги Зеландия
+country.OM	Уммон
+country.PA	Панама
+country.PE	Перу
+country.PF	Француз Полинезияси
+country.PG	Папуа - Янги Гвинея
+country.PH	Филиппин
+country.PK	Покистон
+country.PL	Польша
+country.PM	Сент-Пьер ва Микелон
+country.PN	Питкэрн ороллари
+country.PR	Пуэрто-Рико
+country.PS	Фаластин ҳудуди
+country.PT	Португалия
+country.PW	Палау
+country.PY	Парагвай
+country.QA	Қатар
+country.RE	Реюнион
+country.RO	Руминия
+country.RS	Сербия
+country.RU	Россия
+country.RW	Руанда
+country.SA	Саудия Арабистони
+country.SB	Соломон ороллари
+country.SC	Сейшел ороллари
+country.SD	Судан
+country.SE	Швеция
+country.SG	Сингапур
+country.SH	Муқаддас Елена ороли
+country.SI	Словения
+country.SJ	Свалбард ва Ян-Майен
+country.SK	Словакия
+country.SL	Сьерра-Леоне
+country.SM	Сан-Марино
+country.SN	Сенегал
+country.SO	Сомали
+country.SR	Суринам
+country.SS	Жанубий Судан
+country.ST	Сан-Томе ва Принсипи
+country.SV	Салвадор
+country.SX	Синт-Мартен
+country.SY	Сурия
+country.SZ	Свазиленд
+country.TC	Туркс ва Кайкос ороллари
+country.TD	Чад
+country.TF	Француз жанубий ҳудудлари
+country.TG	Того
+country.TH	Таиланд
+country.TJ	Тожикистон
+country.TK	Токелау
+country.TL	Тимор-Лесте
+country.TM	Туркманистон
+country.TN	Тунис
+country.TO	Тонга
+country.TR	Туркия
+country.TT	Тринидад ва Тобаго
+country.TV	Тувалу
+country.TW	Тайван
+country.TZ	Танзания
+country.UA	Украина
+country.UG	Уганда
+country.UM	АҚШ ёндош ороллари
+country.US	Америка Қўшма Штатлари
+country.UY	Уругвай
+country.UZ	Ўзбекистон
+country.VA	Ватикан
+country.VC	Сент-Винсент ва Гренадин
+country.VE	Венесуэла
+country.VG	Британия Виргин ороллари
+country.VI	АҚШ Виргин ороллари
+country.VN	Вьетнам
+country.VU	Вануату
+country.WF	Уоллис ва Футуна
+country.WS	Самоа
+country.YE	Яман
+country.YT	Майотта
+country.ZA	Жанубий Африка Республикаси
+country.ZM	Замбия
+country.ZW	Зимбабве
+cur.UZS	сўм
+cur.THB	฿

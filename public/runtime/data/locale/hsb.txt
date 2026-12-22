@@ -1,0 +1,365 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	př.Chr.n.	po Chr.n.
+ampm	dopołdnja	popołdnju
+months	januara	februara	měrca	apryla	meje	junija	julija	awgusta	septembra	oktobra	nowembra	decembra	
+shortMonths	jan.	feb.	měr.	apr.	mej.	jun.	jul.	awg.	sep.	okt.	now.	dec.	
+weekdays		njedźela	póndźela	wutora	srjeda	štwórtk	pjatk	sobota
+shortWeekdays		nje	pón	wut	srj	štw	pja	sob
+date	EEEE, d. MMMM y	d. MMMM y	d.M.y	d.M.yy
+time	H:mm:ss zzzz	H:mm:ss z	H:mm:ss	H:mm 'hodź'.
+lang.aa	afaršćina
+lang.ab	abchazišćina
+lang.af	afrikaanšćina
+lang.ak	akanšćina
+lang.am	amharšćina
+lang.an	aragonšćina
+lang.ar	arabšćina
+lang.as	asamšćina
+lang.av	awaršćina
+lang.ay	aymaršćina
+lang.az	azerbajdźanšćina
+lang.ba	baškiršćina
+lang.be	běłorušćina
+lang.bg	bołharšćina
+lang.bi	bislamšćina
+lang.bm	bambara
+lang.bn	bengalšćina
+lang.bo	tibetšćina
+lang.br	bretonšćina
+lang.bs	bosnišćina
+lang.ca	katalanšćina
+lang.ce	čečenšćina
+lang.ch	čamoršćina
+lang.co	korsišćina
+lang.cr	kri
+lang.cs	čěšćina
+lang.cu	cyrkwinosłowjanšćina
+lang.cv	chuvashišćina
+lang.cy	walizišćina
+lang.da	danšćina
+lang.de	němčina
+lang.dv	divehi
+lang.dz	dzongkha
+lang.ee	ewe
+lang.el	grjekšćina
+lang.en	jendźelšćina
+lang.eo	esperanto
+lang.es	španišćina
+lang.et	estišćina
+lang.eu	baskišćina
+lang.fa	persišćina
+lang.ff	fulbšćina
+lang.fi	finšćina
+lang.fj	fidźišćina
+lang.fo	färöšćina
+lang.fr	francošćina
+lang.fy	frizišćina
+lang.ga	iršćina
+lang.gd	šotiska gelšćina
+lang.gl	galicišćina
+lang.gn	guarani
+lang.gu	gujarati
+lang.gv	manšćina
+lang.ha	hausa
+lang.he	hebrejšćina
+lang.hi	hindišćina
+lang.hr	chorwatšćina
+lang.ht	haitišćina
+lang.hu	madźaršćina
+lang.hy	armenšćina
+lang.hz	hererošćina
+lang.ia	interlingua
+lang.id	indonešćina
+lang.ie	interlinguešćina
+lang.ig	igbo
+lang.ii	sichuan yi
+lang.ik	inupiak
+lang.in	indonešćina
+lang.io	ido
+lang.is	islandšćina
+lang.it	italšćina
+lang.iu	inuitšćina
+lang.iw	hebrejšćina
+lang.ja	japanšćina
+lang.ji	jidišćina
+lang.jv	javašćina
+lang.ka	georgišćina
+lang.ki	kikuyu
+lang.kj	kuanyamašćina
+lang.kk	kazachšćina
+lang.kl	gröndlandšćina
+lang.km	khmeršćina
+lang.kn	kannadšćina
+lang.ko	korejšćina
+lang.kr	kanurišćina
+lang.ks	kašmiršćina
+lang.ku	kurdišćina
+lang.kv	komišćina
+lang.kw	kornišćina
+lang.ky	kirgišćina
+lang.la	łaćonšćina
+lang.lb	luxemburgšćina
+lang.lg	gandšćina
+lang.li	limburšćina
+lang.ln	lingala
+lang.lo	laošćina
+lang.lt	litawšćina
+lang.lu	luba-katanga
+lang.lv	letišćina
+lang.mg	malagassišćina
+lang.mh	marshallezišćina
+lang.mi	maoršćina
+lang.mk	makedonšćina
+lang.ml	malajamšćina
+lang.mn	mongolšćina
+lang.mr	maratišćina
+lang.ms	malajšćina
+lang.mt	maltašćina
+lang.my	burmašćina
+lang.na	naurušćina
+lang.nb	norwegšćina (bokmål)
+lang.nd	sewjero-ndebele
+lang.ne	nepalšćina
+lang.ng	ndongašćina
+lang.nl	nižozemšćina
+lang.nn	norwegšćina (nynorsk)
+lang.no	norwegšćina
+lang.nr	južna ndebelšćina
+lang.nv	navaho
+lang.ny	nyanja
+lang.oc	okcitanšćina
+lang.om	oromo
+lang.or	orijšćina
+lang.os	osetšćina
+lang.pa	pandźabšćina
+lang.pl	pólšćina
+lang.ps	paštunšćina
+lang.pt	portugalšćina
+lang.qu	kečua
+lang.rm	retoromanšćina
+lang.rn	kirundišćina
+lang.ro	rumunšćina
+lang.ru	rušćina
+lang.rw	kinjarwanda
+lang.sa	sanskrit
+lang.sc	sardinšćina
+lang.sd	sindhišćina
+lang.se	sewjerosamišćina
+lang.sg	sango
+lang.si	singhalšćina
+lang.sk	słowakšćina
+lang.sl	słowjenšćina
+lang.sm	samoašćina
+lang.sn	šonašćina
+lang.so	somališćina
+lang.sq	albanšćina
+lang.sr	serbišćina
+lang.ss	siswati
+lang.st	južnosotšćina (Sesotho)
+lang.su	sundanezišćina
+lang.sv	šwedšćina
+lang.sw	suahelšćina
+lang.ta	tamilšćina
+lang.te	telugu
+lang.tg	tadźikšćina
+lang.th	thailandšćina
+lang.ti	tigrinšćina
+lang.tk	turkmenšćina
+lang.tl	tagalog
+lang.tn	tswana
+lang.to	tongašćina
+lang.tr	turkowšćina
+lang.ts	tsonga
+lang.tt	tataršćina
+lang.tw	twi
+lang.ty	tahitišćina
+lang.ug	ujguršćina
+lang.uk	ukrainšćina
+lang.ur	urdušćina
+lang.uz	uzbekšćina
+lang.ve	vendašćina
+lang.vi	vietnamšćina
+lang.vo	volapük
+lang.wa	walonšćina
+lang.wo	wolof
+lang.xh	xhosa
+lang.yi	jidišćina
+lang.yo	jorubašćina
+lang.za	zhuang
+lang.zh	chinšćina
+lang.zu	zulušćina
+country.AE	Zjednoćene arabske emiraty
+country.AG	Antigua a Barbuda
+country.AL	Albanska
+country.AM	Armenska
+country.AQ	Antarktika
+country.AR	Argentinska
+country.AS	Ameriska Samoa
+country.AT	Awstriska
+country.AU	Awstralska
+country.AX	Åland
+country.AZ	Azerbajdźan
+country.BA	Bosniska a Hercegowina
+country.BD	Bangladeš
+country.BE	Belgiska
+country.BG	Bołharska
+country.BM	Bermudy
+country.BO	Boliwiska
+country.BQ	Karibiska Nižozemska
+country.BR	Brazilska
+country.BS	Bahamy
+country.BV	Bouvetowa kupa
+country.BY	Běłoruska
+country.CA	Kanada
+country.CC	Kokosowe kupy
+country.CD	Kongo-Kinshasa
+country.CF	Centralnoafriska republika
+country.CG	Kongo-Brazzaville
+country.CH	Šwicarska
+country.CK	Cookowe kupy
+country.CL	Chilska
+country.CM	Kamerun
+country.CO	Kolumbiska
+country.CR	Kosta Rika
+country.CU	Kuba
+country.CV	Kap Verde
+country.CX	Hodowna kupa
+country.CY	Cypern
+country.CZ	Čěska republika
+country.DE	Němska
+country.DJ	Dźibuti
+country.DK	Danska
+country.DM	Dominika
+country.DO	Dominikanska republika
+country.DZ	Algeriska
+country.EC	Ekwador
+country.EE	Estiska
+country.EG	Egyptowska
+country.EH	Zapadna Sahara
+country.ER	Eritreja
+country.ES	Španiska
+country.ET	Etiopiska
+country.FI	Finska
+country.FJ	Fidźi
+country.FK	Falklandske kupy
+country.FM	Mikroneziska
+country.FO	Färöske kupy
+country.FR	Francoska
+country.GA	Gabun
+country.GB	Zjednoćene kralestwo
+country.GE	Georgiska
+country.GF	Francoska Guyana
+country.GL	Grönlandska
+country.GM	Gambija
+country.GN	Gineja
+country.GQ	Ekwatorialna Gineja
+country.GR	Grjekska
+country.GS	Južna Georgiska a Južne Sandwichowe kupy
+country.GW	Gineja-Bissau
+country.HK	Wosebita zarjadniska cona Hongkong
+country.HM	Heardowa kupa a McDonaldowe kupy
+country.HR	Chorwatska
+country.HU	Madźarska
+country.ID	Indoneska
+country.IE	Irska
+country.IM	Man
+country.IN	Indiska
+country.IO	Britiski teritorij w Indiskim oceanje
+country.IQ	Irak
+country.IS	Islandska
+country.IT	Italska
+country.JM	Jamaika
+country.JO	Jordaniska
+country.JP	Japanska
+country.KE	Kenija
+country.KG	Kirgizistan
+country.KH	Kambodźa
+country.KM	Komory
+country.KN	St. Kitts a Nevis
+country.KP	Sewjerna Koreja
+country.KR	Južna Koreja
+country.KY	Kajmanske kupy
+country.KZ	Kazachstan
+country.LB	Libanon
+country.LR	Liberija
+country.LT	Litawska
+country.LU	Luxemburgska
+country.LV	Letiska
+country.LY	Libyska
+country.MA	Marokko
+country.MD	Moldawska
+country.MG	Madagaskar
+country.MH	Marshallowe kupy
+country.MK	Serwjerna Makedonska
+country.MM	Myanmar
+country.MN	Mongolska
+country.MO	Wosebita zarjadniska cona Macao
+country.MP	Sewjerne Mariany
+country.MR	Mawretanska
+country.MV	Malediwy
+country.MX	Mexiko
+country.MY	Malajzija
+country.MZ	Mosambik
+country.NA	Namibija
+country.NC	Nowa Kaledoniska
+country.NF	Norfolkowa kupa
+country.NG	Nigerija
+country.NI	Nikaragua
+country.NL	Nižozemska
+country.NO	Norwegska
+country.NZ	Nowoseelandska
+country.PF	Francoska Polyneziska
+country.PG	Papuwa-Nowa Gineja
+country.PH	Filipiny
+country.PL	Pólska
+country.PM	St. Pierre a Miquelon
+country.PN	Pitcairnowe kupy
+country.PS	Palestinski awtonomny teritorij
+country.PT	Portugalska
+country.QA	Katar
+country.RO	Rumunska
+country.RS	Serbiska
+country.RU	Ruska
+country.RW	Ruanda
+country.SA	Sawdi-Arabska
+country.SB	Salomony
+country.SC	Seychelle
+country.SE	Šwedska
+country.SG	Singapur
+country.SI	Słowjenska
+country.SJ	Svalbard a Jan Mayen
+country.SK	Słowakska
+country.SO	Somalija
+country.SR	Surinam
+country.SS	Južny Sudan
+country.ST	São Tomé a Príncipe
+country.SY	Syriska
+country.SZ	Swaziska
+country.TC	kupy Turks a Caicos
+country.TD	Čad
+country.TF	Francoski južny a antarktiski teritorij
+country.TH	Thailandska
+country.TJ	Tadźikistan
+country.TM	Turkmeniska
+country.TN	Tuneziska
+country.TR	Turkowska
+country.TT	Trinidad a Tobago
+country.TZ	Tansanija
+country.UA	Ukraina
+country.UM	Ameriska Oceaniska
+country.US	Zjednoćene staty Ameriki
+country.VA	Vatikanske město
+country.VC	St. Vincent a Grenadiny
+country.VG	Britiske knježniske kupy
+country.VI	Ameriske knježniske kupy
+country.WF	Wallis a Futuna
+country.YE	Jemen
+country.ZA	Južna Afrika (Republika)
+country.ZM	Sambija
+country.ZW	Simbabwe
+cur.JPY	¥
+cur.PLN	zł
+cur.USD	$
+cur.THB	฿
+cur.AUD

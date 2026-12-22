@@ -1,0 +1,10 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	LS	SYP	%	‰	-
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+week	7	1
+cur.SYP	LS
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

@@ -1,0 +1,16 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	kr.	ISK	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0 ¤
+week	2	4
+cur.INR
+cur.KRW
+cur.NZD
+cur.MXN
+cur.VND
+cur.GBP
+cur.CAD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.PHP
+cur.USD
+cur.EUR

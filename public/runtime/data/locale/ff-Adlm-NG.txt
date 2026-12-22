@@ -1,0 +1,4 @@
+dfs	0	,	.	‰	%	#	;	-	𞤉	∞	NaN	.	,	₦	NGN	%	‰	-
+week	2	1
+cur.NGN	₦
+cur.GNF

@@ -1,0 +1,363 @@
+dfs	0	 	,	‰	%	#	;	−	×10^	∞	NaN	,	 	¤	XXX	%	‰	−
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	eKr	pKr
+months	jaanuar	veebruar	märts	aprill	mai	juuni	juuli	august	september	oktoober	november	detsember	
+shortMonths	jaan	veebr	märts	apr	mai	juuni	juuli	aug	sept	okt	nov	dets	
+weekdays		pühapäev	esmaspäev	teisipäev	kolmapäev	neljapäev	reede	laupäev
+shortWeekdays		P	E	T	K	N	R	L
+date	EEEE, d. MMMM y	d. MMMM y	d. MMM y	dd.MM.yy
+lang.aa	afari
+lang.ab	abhaasi
+lang.ae	avesta
+lang.af	afrikaani
+lang.ak	akani
+lang.am	amhara
+lang.an	aragoni
+lang.ar	araabia
+lang.as	assami
+lang.av	avaari
+lang.ay	aimara
+lang.az	aserbaidžaani
+lang.ba	baškiiri
+lang.be	valgevene
+lang.bg	bulgaaria
+lang.bi	bislama
+lang.bm	bambara
+lang.bn	bengali
+lang.bo	tiibeti
+lang.br	bretooni
+lang.bs	bosnia
+lang.ca	katalaani
+lang.ce	tšetšeeni
+lang.ch	tšamorro
+lang.co	korsika
+lang.cr	krii
+lang.cs	tšehhi
+lang.cu	kirikuslaavi
+lang.cv	tšuvaši
+lang.cy	kõmri
+lang.da	taani
+lang.de	saksa
+lang.dv	maldiivi
+lang.dz	dzongkha
+lang.ee	eve
+lang.el	kreeka
+lang.en	inglise
+lang.eo	esperanto
+lang.es	hispaania
+lang.et	eesti
+lang.eu	baski
+lang.fa	pärsia
+lang.ff	fula
+lang.fi	soome
+lang.fj	fidži
+lang.fo	fääri
+lang.fr	prantsuse
+lang.fy	läänefriisi
+lang.ga	iiri
+lang.gd	gaeli
+lang.gl	galeegi
+lang.gn	guaranii
+lang.gu	gudžarati
+lang.gv	mänksi
+lang.ha	hausa
+lang.he	heebrea
+lang.hi	hindi
+lang.ho	hirimotu
+lang.hr	horvaadi
+lang.ht	haiti
+lang.hu	ungari
+lang.hy	armeenia
+lang.hz	herero
+lang.ia	interlingua
+lang.id	indoneesia
+lang.ie	interlingue
+lang.ig	ibo
+lang.ii	nuosu
+lang.ik	injupiaki
+lang.in	indoneesia
+lang.io	ido
+lang.is	islandi
+lang.it	itaalia
+lang.iu	inuktituti
+lang.iw	heebrea
+lang.ja	jaapani
+lang.ji	jidiši
+lang.jv	jaava
+lang.ka	gruusia
+lang.kg	kongo
+lang.ki	kikuju
+lang.kj	kvanjama
+lang.kk	kasahhi
+lang.kl	grööni
+lang.km	khmeeri
+lang.kn	kannada
+lang.ko	korea
+lang.kr	kanuri
+lang.ks	kašmiiri
+lang.ku	kurdi
+lang.kv	komi
+lang.kw	korni
+lang.ky	kirgiisi
+lang.la	ladina
+lang.lb	letseburgi
+lang.lg	ganda
+lang.li	limburgi
+lang.ln	lingala
+lang.lo	lao
+lang.lt	leedu
+lang.lu	Katanga luba
+lang.lv	läti
+lang.mg	malagassi
+lang.mh	maršalli
+lang.mi	maoori
+lang.mk	makedoonia
+lang.ml	malajalami
+lang.mn	mongoli
+lang.mr	marathi
+lang.ms	malai
+lang.mt	malta
+lang.my	birma
+lang.na	nauru
+lang.nb	norra bokmål
+lang.nd	põhjandebele
+lang.ne	nepali
+lang.ng	ndonga
+lang.nl	hollandi
+lang.nn	uusnorra
+lang.no	norra
+lang.nr	lõunandebele
+lang.nv	navaho
+lang.ny	njandža
+lang.oc	oksitaani
+lang.oj	odžibvei
+lang.om	oromo
+lang.or	oria
+lang.os	osseedi
+lang.pa	pandžabi
+lang.pi	paali
+lang.pl	poola
+lang.ps	puštu
+lang.pt	portugali
+lang.qu	ketšua
+lang.rm	romanši
+lang.rn	rundi
+lang.ro	rumeenia
+lang.ru	vene
+lang.rw	ruanda
+lang.sa	sanskriti
+lang.sc	sardi
+lang.sd	sindhi
+lang.se	põhjasaami
+lang.sg	sango
+lang.si	singali
+lang.sk	slovaki
+lang.sl	sloveeni
+lang.sm	samoa
+lang.sn	šona
+lang.so	somaali
+lang.sq	albaania
+lang.sr	serbia
+lang.ss	svaasi
+lang.st	lõunasotho
+lang.su	sunda
+lang.sv	rootsi
+lang.sw	suahiili
+lang.ta	tamili
+lang.te	telugu
+lang.tg	tadžiki
+lang.th	tai
+lang.ti	tigrinja
+lang.tk	türkmeeni
+lang.tl	tagalogi
+lang.tn	tsvana
+lang.to	tonga
+lang.tr	türgi
+lang.ts	tsonga
+lang.tt	tatari
+lang.tw	tvii
+lang.ty	tahiti
+lang.ug	uiguuri
+lang.uk	ukraina
+lang.ur	urdu
+lang.uz	usbeki
+lang.ve	venda
+lang.vi	vietnami
+lang.vo	volapüki
+lang.wa	vallooni
+lang.wo	volofi
+lang.xh	koosa
+lang.yi	jidiši
+lang.yo	joruba
+lang.za	tšuangi
+lang.zh	hiina
+lang.zu	suulu
+country.AE	Araabia Ühendemiraadid
+country.AF	Afganistan
+country.AG	Antigua ja Barbuda
+country.AL	Albaania
+country.AM	Armeenia
+country.AQ	Antarktika
+country.AS	Ameerika Samoa
+country.AU	Austraalia
+country.AX	Ahvenamaa
+country.AZ	Aserbaidžaan
+country.BA	Bosnia ja Hertsegoviina
+country.BE	Belgia
+country.BG	Bulgaaria
+country.BH	Bahrein
+country.BL	Saint-Barthélemy
+country.BO	Boliivia
+country.BQ	Kariibi Madalmaad
+country.BR	Brasiilia
+country.BS	Bahama
+country.BV	Bouvet’ saar
+country.BY	Valgevene
+country.CA	Kanada
+country.CC	Kookossaared
+country.CD	Kongo DV
+country.CF	Kesk-Aafrika Vabariik
+country.CG	Kongo Vabariik
+country.CH	Šveits
+country.CI	Elevandiluurannik
+country.CK	Cooki saared
+country.CL	Tšiili
+country.CM	Kamerun
+country.CN	Hiina
+country.CU	Kuuba
+country.CV	Roheneemesaared
+country.CX	Jõulusaar
+country.CY	Küpros
+country.CZ	Tšehhi
+country.DE	Saksamaa
+country.DK	Taani
+country.DO	Dominikaani Vabariik
+country.DZ	Alžeeria
+country.EE	Eesti
+country.EG	Egiptus
+country.EH	Lääne-Sahara
+country.ES	Hispaania
+country.ET	Etioopia
+country.FI	Soome
+country.FJ	Fidži
+country.FK	Falklandi saared
+country.FM	Mikroneesia
+country.FO	Fääri saared
+country.FR	Prantsusmaa
+country.GB	Ühendkuningriik
+country.GE	Gruusia
+country.GF	Prantsuse Guajaana
+country.GL	Gröönimaa
+country.GQ	Ekvatoriaal-Guinea
+country.GR	Kreeka
+country.GS	Lõuna-Georgia ja Lõuna-Sandwichi saared
+country.HK	Hongkongi erihalduspiirkond
+country.HM	Heardi ja McDonaldi saared
+country.HR	Horvaatia
+country.HU	Ungari
+country.ID	Indoneesia
+country.IE	Iirimaa
+country.IL	Iisrael
+country.IM	Mani saar
+country.IO	Briti India ookeani ala
+country.IQ	Iraak
+country.IR	Iraan
+country.IS	Island
+country.IT	Itaalia
+country.JO	Jordaania
+country.JP	Jaapan
+country.KE	Keenia
+country.KG	Kõrgõzstan
+country.KH	Kambodža
+country.KM	Komoorid
+country.KN	Saint Kitts ja Nevis
+country.KP	Põhja-Korea
+country.KR	Lõuna-Korea
+country.KW	Kuveit
+country.KY	Kaimanisaared
+country.KZ	Kasahstan
+country.LB	Liibanon
+country.LC	Saint Lucia
+country.LR	Libeeria
+country.LT	Leedu
+country.LU	Luksemburg
+country.LV	Läti
+country.LY	Liibüa
+country.MA	Maroko
+country.MF	Saint-Martin
+country.MG	Madagaskar
+country.MH	Marshalli Saared
+country.MK	Põhja-Makedoonia
+country.MM	Myanmar (Birma)
+country.MN	Mongoolia
+country.MO	Macau erihalduspiirkond
+country.MP	Põhja-Mariaanid
+country.MR	Mauritaania
+country.MV	Maldiivid
+country.MX	Mehhiko
+country.MY	Malaisia
+country.MZ	Mosambiik
+country.NA	Namiibia
+country.NC	Uus-Kaledoonia
+country.NF	Norfolk
+country.NG	Nigeeria
+country.NL	Holland
+country.NO	Norra
+country.NZ	Uus-Meremaa
+country.OM	Omaan
+country.PE	Peruu
+country.PF	Prantsuse Polüneesia
+country.PG	Paapua Uus-Guinea
+country.PH	Filipiinid
+country.PL	Poola
+country.PM	Saint-Pierre ja Miquelon
+country.PN	Pitcairni saared
+country.PS	Palestiina alad
+country.PW	Belau
+country.QA	Katar
+country.RO	Rumeenia
+country.RU	Venemaa
+country.SA	Saudi Araabia
+country.SB	Saalomoni Saared
+country.SC	Seišellid
+country.SD	Sudaan
+country.SE	Rootsi
+country.SG	Singapur
+country.SH	Saint Helena
+country.SI	Sloveenia
+country.SJ	Svalbard ja Jan Mayen
+country.SK	Slovakkia
+country.SO	Somaalia
+country.SS	Lõuna-Sudaan
+country.ST	São Tomé ja Príncipe
+country.SY	Süüria
+country.SZ	Svaasimaa
+country.TC	Turks ja Caicos
+country.TD	Tšaad
+country.TF	Prantsuse Lõunaalad
+country.TH	Tai
+country.TJ	Tadžikistan
+country.TL	Ida-Timor
+country.TM	Türkmenistan
+country.TN	Tuneesia
+country.TR	Türgi
+country.TT	Trinidad ja Tobago
+country.TZ	Tansaania
+country.UA	Ukraina
+country.UM	Ühendriikide hajasaared
+country.US	Ameerika Ühendriigid
+country.UZ	Usbekistan
+country.VA	Vatikan
+country.VC	Saint Vincent ja Grenadiinid
+country.VG	Briti Neitsisaared
+country.VI	USA Neitsisaared
+country.WF	Wallis ja Futuna
+country.YE	Jeemen
+country.ZA	Lõuna-Aafrika Vabariik
+country.ZM	Sambia
+cur.AUD	AU$
+cur.JPY	¥
+cur.USD	$
+cur.THB	฿
+cur.EEK	kr
+cur.PHP

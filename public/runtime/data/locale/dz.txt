@@ -1,0 +1,376 @@
+dfs	༠	,	.	‰	%	#	;	-	E	གྲངས་མེད	ཨང་མད	.	,	¤	XXX	%	‰	-
+ampm	སྔ་ཆ་	ཕྱི་ཆ་
+months	ཟླ་དངཔ་	ཟླ་གཉིས་པ་	ཟླ་གསུམ་པ་	ཟླ་བཞི་པ་	ཟླ་ལྔ་པ་	ཟླ་དྲུག་པ	ཟླ་བདུན་པ་	ཟླ་བརྒྱད་པ་	ཟླ་དགུ་པ་	ཟླ་བཅུ་པ་	ཟླ་བཅུ་གཅིག་པ་	ཟླ་བཅུ་གཉིས་པ་	
+shortMonths	༡	༢	༣	༤	༥	༦	༧	༨	༩	༡༠	༡༡	12	
+weekdays		གཟའ་ཟླ་བ་	གཟའ་མིག་དམར་	གཟའ་ལྷག་པ་	གཟའ་ཕུར་བུ་	གཟའ་པ་སངས་	གཟའ་སྤེན་པ་	གཟའ་ཉི་མ་
+shortWeekdays		ཟླ་	མིར་	ལྷག་	ཕུར་	སངས་	སྤེན་	ཉི་
+date	EEEE, སྤྱི་ལོ་y MMMM ཚེས་dd	སྤྱི་ལོ་y MMMM ཚེས་ dd	སྤྱི་ལོ་y ཟླ་MMM ཚེས་dd	y-MM-dd
+time	ཆུ་ཚོད་ h སྐར་མ་ mm:ss a zzzz	ཆུ་ཚོད་ h སྐར་མ་ mm:ss a z	ཆུ་ཚོད་h:mm:ss a	ཆུ་ཚོད་ h སྐར་མ་ mm a
+lang.aa	ཨ་ཕར་ཁ
+lang.ab	ཨཱབ་ཁ་ཟི་ཡ་ཁ
+lang.af	ཨཕ་རི་ཀཱནས་ཁ
+lang.am	ཨམ་ཧ་རིཀ་ཁ
+lang.ar	ཨེ་ར་བིཀ་ཁ
+lang.as	ཨ་ས་མིས་ཁ
+lang.az	ཨ་ཛར་བྷའི་ཇཱན་ཁ
+lang.be	བེལ་ཨ་རུས་ཁ
+lang.bg	བཱལ་གེ་རི་ཡཱན་ཁ
+lang.bn	བངྒ་ལ་ཁ
+lang.bo	བོད་ཁ
+lang.bs	བྷོས་ནི་ཡཱན་ཁ
+lang.ca	ཀེ་ཊ་ལཱན་ཁ
+lang.cs	ཅེཀ་ཁ
+lang.cy	ཝེལཤ་ཁ
+lang.da	ཌེ་ནིཤ་ཁ
+lang.de	ཇཱར་མཱན་ཁ
+lang.dv	དི་བེ་ཧི་ཁ
+lang.dz	རྫོང་ཁ
+lang.el	གྲིཀ་ཁ
+lang.en	ཨིང་ལིཤ་ཁ
+lang.eo	ཨེས་པ་རཱན་ཏོ་ཁ
+lang.es	ཨིས་པེ་ནིཤ་ཁ
+lang.et	ཨེས་ཊོ་ནི་ཡཱན་ཁ
+lang.eu	བཱསཀ་ཁ
+lang.fa	པར་ཤི་ཡཱན་ཁ
+lang.fi	ཕི་ནིཤ་ཁ
+lang.fj	ཕི་ཇི་ཡཱན་ཁ
+lang.fo	ཕཱ་རོ་ཨིས་ཁ
+lang.fr	ཕྲནཅ་ཁ
+lang.fy	ནུབ་ཕྼི་སི་ཡན་ཁ
+lang.ga	ཨཱའི་རིཤ་ཁ
+lang.gl	གལ་ཨིས་ཨི་ཡན་ཁ
+lang.gn	གུ་ཝ་ར་ནི་ཁ
+lang.gu	གུ་ཇ་ར་ཏི་ཁ
+lang.ha	ཧཝ་ས་ཁ
+lang.he	ཧེ་བྲུ་ཁ
+lang.hi	ཧིན་དི་ཁ
+lang.hr	ཀྲོ་ཨེ་ཤི་ཡཱན་ཁ
+lang.ht	ཧེ་ཏི་ཡཱན་ཁ
+lang.hu	ཧཱང་གྷ་རི་ཡཱན་ཁ
+lang.hy	ཨར་མི་ནི་ཡཱན་ཁ
+lang.id	ཨིན་ཌོ་ནེ་ཤི་ཡཱན་ཁ
+lang.ig	ཨིག་བོ་ཁ
+lang.in	ཨིན་ཌོ་ནེ་ཤི་ཡཱན་ཁ
+lang.is	ཨ་ཡིས་ལེན་ཌིཀ་ཁ
+lang.it	ཨི་ཊ་ལི་ཡཱན་ཁ
+lang.iw	ཧེ་བྲུ་ཁ
+lang.ja	ཇཱ་པཱ་ནིས་ཁ
+lang.jv	ཇཱ་བ་ནིས་ཁ
+lang.ka	ཇཽ་ཇི་ཡཱན་ཁ
+lang.kk	ཀ་ཛགས་ཁ
+lang.km	ཁེ་མེར་ཁ
+lang.kn	ཀ་ན་ཌ་ཁ
+lang.ko	ཀོ་རི་ཡཱན་ཁ
+lang.ks	ཀཱཤ་མི་རི་ཁ
+lang.ku	ཀར་ཌིཤ་ཁ
+lang.ky	ཀིར་གིས་ཁ
+lang.la	ལེ་ཊིན་ཁ
+lang.lb	ལག་ཛམ་བོརྒ་ཁ
+lang.lo	ལཱ་ཝོས་ཁ
+lang.lt	ལི་ཐུ་ཝེ་ནི་ཡཱན་ཁ
+lang.lv	ལཊ་བི་ཡཱན་ཁ
+lang.mg	མ་ལ་ག་སི་ཁ
+lang.mi	མ་ཨོ་རི་ཁ
+lang.mk	མ་སེ་ཌོ་ནི་ཡཱན་ཁ
+lang.ml	མ་ལ་ཡ་ལམ་ཁ
+lang.mr	མ་ར་ཐི་ཁ
+lang.ms	མ་ལེ་ཁ
+lang.mt	མཱལ་ཊ་ཁ
+lang.my	བར་མིས་ཁ
+lang.nb	ནོར་ཝེ་ཇི་ཡཱན་བོཀ་མཱལ་ཁ
+lang.ne	ནེ་པཱལི་ཁ
+lang.nl	ཌཆ་ཁ
+lang.nn	ནོར་ཝེ་ཇི་ཡཱན་ནོརསཀ་ཁ
+lang.no	ནོར་ཝི་ཇི་ཡན་ཁ
+lang.or	ཨོ་རི་ཡ་ཁ
+lang.pa	པཱན་ཇ་བི་ཁ
+lang.pl	པོ་ལིཤ་ཁ
+lang.ps	པཱཤ་ཏོ་ཁ
+lang.pt	པོར་ཅུ་གིས་ཁ
+lang.qu	ཀྭེ་ཆུ་ཨ་ཁ
+lang.rm	རོ་མེ་ནིཤ་ཁ
+lang.ro	རོ་མེ་ནི་ཡཱན་ཁ
+lang.ru	ཨུ་རུ་སུའི་ཁ
+lang.sa	སཾསྐྲྀཏ་ཁ
+lang.sd	སིན་དཱི་ཁ
+lang.si	སིང་ཧ་ལ་ཁ
+lang.sk	སུ་ལོ་བཱཀ་ཁ
+lang.sl	སུ་ལོ་བི་ནི་ཡཱན་ཁ
+lang.so	སོ་མ་ལི་ཁ
+lang.sq	ཨཱལ་བེ་ནི་ཡཱན་ཁ
+lang.sr	སཱར་བྷི་ཡཱན་ཁ
+lang.su	སཱུན་ད་ནིས་ཁ
+lang.sv	སུའི་ཌིཤ་ཁ
+lang.sw	སྭཱ་ཧི་ལི་ཁ
+lang.ta	ཏ་མིལ་ཁ
+lang.te	ཏེ་ལུ་གུ་ཁ
+lang.tg	ཏ་ཇིཀ་ཁ
+lang.th	ཐཱའི་ཁ
+lang.ti	ཏིག་རི་ཉ་ཁ
+lang.tk	ཊཱརཀ་མེན་ཁ
+lang.to	ཊོང་གྷན་ཁ
+lang.tr	ཊཱར་ཀིཤ་ཁ
+lang.tt	ཊ་ཊར་ཁ
+lang.ug	ཝི་གུར་ཁ
+lang.uk	ཡུ་ཀེ་རེ་ནི་ཡཱན་ཁ
+lang.ur	ཨུར་དུ་ཁ
+lang.uz	ཨུས་བེཀ་ཁ
+lang.vi	བེཊ་ནཱ་མིས་ཁ
+lang.wo	ཝོ་ལོཕ་ཁ
+lang.xh	ཞོ་ས་ཁ
+lang.yo	ཡོ་རུ་བ་ཁ
+lang.zh	རྒྱ་མི་ཁ
+lang.zu	ཟུ་ལུ་ཁ
+country.AD	ཨཱན་དོ་ར
+country.AE	ཡུ་ནཱའི་ཊེཌ་ ཨ་རབ་ ཨེ་མེ་རེཊས
+country.AF	ཨཕ་གྷ་ནི་སཏཱན
+country.AG	ཨན་ཊི་གུ་ཝ་ ཨེནཌ་ བྷར་བྷུ་ཌ
+country.AI	ཨང་གི་ལ
+country.AL	ཨཱལ་བེ་ནི་ཡ
+country.AM	ཨར་མི་ནི་ཡ
+country.AO	ཨང་གྷོ་ལ
+country.AQ	འཛམ་གླིང་ལྷོ་མཐའི་ཁྱགས་གླིང
+country.AR	ཨར་ཇེན་ཊི་ན
+country.AS	ས་མོ་ཨ་ཡུ་ཨེས་ཨེ་མངའ་ཁོངས
+country.AT	ཨཱོས་ཊྲི་ཡ
+country.AU	ཨཱོས་ཊྲེལ་ལི་ཡ
+country.AW	ཨ་རུ་བཱ
+country.AX	ཨ་ལནཌ་གླིང་ཚོམ
+country.AZ	ཨ་ཛར་བྷའི་ཇཱན
+country.BA	བྷོས་ནི་ཡ་ ཨེནཌ་ ཧར་ཛི་གྷོ་བི་ན
+country.BB	བྷར་བེ་ཌོས
+country.BD	བངྒ་ལ་དེཤ
+country.BE	བྷེལ་ཇམ
+country.BF	བྷར་ཀི་ན་ ཕེ་སོ
+country.BG	བུལ་ག་རི་ཡ
+country.BH	བྷ་རེན
+country.BI	བྷུ་རུན་ཌི
+country.BJ	བྷེ་ནིན
+country.BL	སེནཊ་ བར་ཐོ་ལོམ་མིའུ
+country.BM	བར་མུ་ཌ
+country.BN	བྷྲུ་ནའི
+country.BO	བྷེ་ལི་བི་ཡ
+country.BQ	ཀེ་རི་བི་ཡེན་ནེ་དར་ལནཌས྄
+country.BR	བྲ་ཛིལ
+country.BS	བྷ་ཧ་མས྄
+country.BT	འབྲུག
+country.BV	བོའུ་ཝེཊ་མཚོ་གླིང
+country.BW	བྷོཙ་ཝ་ན
+country.BY	བེལ་ཨ་རུ་སུ
+country.BZ	བྷེ་ལིཛ
+country.CA	ཀེ་ན་ཌ
+country.CC	ཀོ་ཀོས་གླིང་ཚོམ
+country.CD	ཀོང་གྷོ ཀིན་ཤ་ས
+country.CF	སེན་ཊལ་ ཨཕ་རི་ཀཱན་ རི་པབ་ལིཀ
+country.CG	ཀོང་གྷོ བྷྲ་ཛ་བིལ
+country.CH	སུ་ཝིཊ་ཛར་ལེནཌ
+country.CI	ཀོ་ཊེ་ ཌི་ཨི་ཝོ་རེ
+country.CK	ཀུག་གླིང་ཚོམ
+country.CL	ཅི་ལི
+country.CM	ཀེ་མ་རུན
+country.CN	རྒྱ་ནག
+country.CO	ཀོ་ལོམ་བྷི་ཡ
+country.CR	ཀོས་ཊ་རི་ཀ
+country.CU	ཀིའུ་བྷ
+country.CV	ཀེཔ་བཱཌ
+country.CW	ཀྱཱུར་ར་ཀོ
+country.CX	ཁི་རིསྟ་མེས་མཚོ་གླིང
+country.CY	སཱའི་པྲས
+country.CZ	ཅེཀ་ རི་པབ་ལིཀ
+country.DE	ཇཱར་མ་ནི
+country.DJ	ཇི་བྷུ་ཊི
+country.DK	ཌེན་མཱཀ
+country.DM	ཌོ་མི་ནི་ཀ
+country.DO	ཌོ་མི་ནི་ཀཱན་ རི་པབ་ལིཀ
+country.DZ	ཨཱལ་ཇི་རི་ཡ
+country.EC	ཨེ་ཁྭ་ཌོར
+country.EE	ཨེས་ཊོ་ནི་ཡ
+country.EG	ཨི་ཇིབཊ
+country.EH	ནུབ་ཕྱོགས་ ས་ཧཱ་ར
+country.ER	ཨེ་རི་ཊྲེ་ཡ
+country.ES	ཨིས་པེན
+country.ET	ཨི་ཐི་ཡོ་པི་ཡ
+country.FI	ཕིན་ལེནཌ
+country.FJ	ཕི་ཇི
+country.FK	ཕལྐ་ལནྜ་གླིང་ཚོམ
+country.FM	མའི་ཀྲོ་ནི་ཤི་ཡ
+country.FO	ཕཱའེ་རོ་གླིང་ཚོམ
+country.FR	ཕྲཱནས
+country.GA	གྷ་བྷོན
+country.GB	ཡུ་ནཱའི་ཊེཌ་ ཀིང་ཌམ
+country.GD	གྲྀ་ན་ཌ
+country.GE	ཇཽར་ཇཱ
+country.GF	གུའི་ཡ་ན་ ཕྲནས྄་མངའ་ཁོངས
+country.GG	གུ་ཨེརྣ་སི
+country.GH	གྷ་ན
+country.GI	ཇིབ་རཱལ་ཊར
+country.GL	གིརཱིན་ལནཌ྄
+country.GM	གྷེམ་བི་ཡ
+country.GN	གྷི་ནི
+country.GP	གོ་ཌེ་ལུ་པེ
+country.GQ	ཨེ་ཀུ་ཊོ་རེལ་ གི་ནི
+country.GR	གིརིས྄
+country.GS	སཱའུཐ་ཇཽར་ཇཱ་ དང་ སཱའུཐ་སེནཌ྄་ཝིཅ་གླིང་ཚོམ
+country.GT	གྷོ་ཊ་མ་ལ
+country.GU	གུ་འམ་ མཚོ་གླིང
+country.GW	གྷི་ནི་ བྷི་སཱའུ
+country.GY	གྷ་ཡ་ན
+country.HK	ཧོང་ཀོང་ཅཱའི་ན
+country.HM	ཧཱརཌ་མཚོ་གླིང་ དང་ མེཀ་ཌོ་ནལཌ྄་གླིང་ཚོམ
+country.HN	ཧཱན་ཌུ་རཱས྄
+country.HR	ཀྲོ་ཨེ་ཤ
+country.HT	ཧེ་ཊི
+country.HU	ཧཱང་གྷ་རི
+country.ID	ཨིན་ཌོ་ནེ་ཤི་ཡ
+country.IE	ཨཱ་ཡ་ལེནཌ
+country.IL	ཨིས་ར་ཡེལ
+country.IM	ཨ་ཡུལ་ ཨོཕ་ མཱན
+country.IN	རྒྱ་གར
+country.IQ	ཨི་རཱཀ
+country.IR	ཨི་རཱན
+country.IS	ཨཱའིས་ལེནཌ
+country.IT	ཨི་ཊ་ལི
+country.JE	ཇེར་སི
+country.JM	ཇཱ་མཻ་ཀ
+country.JO	ཇོར་ཌན
+country.JP	ཇ་པཱན
+country.KE	ཀེན་ཡ
+country.KG	ཀིར་གིས་སཏཱན
+country.KH	ཀམ་བྷོ་ཌི་ཡ
+country.KI	ཀི་རི་བ་ཏི་མཚོ་གླིང
+country.KM	ཀོ་མོ་རོས
+country.KN	སེནཊ་ ཀིཊས་ དང་ ནེ་བིས
+country.KP	བྱང་ ཀོ་རི་ཡ
+country.KR	ལྷོ་ ཀོ་རི་ཡ
+country.KW	ཀུ་ཝེཊ
+country.KY	ཁེ་མེན་གླིང་ཚོམ
+country.KZ	ཀ་ཛགས་སཏཱན
+country.LA	ལཱ་ཝོས
+country.LB	ལེ་བ་ནོན
+country.LC	སེནཊ་ ལུ་སི་ཡ
+country.LI	ལིཀ་ཏནས་ཏ་ཡིན
+country.LK	ཤྲཱི་ལང་ཀ
+country.LR	ལཱའི་བེ་རི་ཡ
+country.LS	ལཻ་སོ་ཐོ
+country.LT	ལི་ཐུ་ཝེ་ནི་ཡ
+country.LU	ལག་ཛམ་བོརྒ
+country.LV	ལཊ་བི་ཡ
+country.LY	ལི་བི་ཡ
+country.MA	མོ་རོ་ཀོ
+country.MC	མོ་ན་ཀོ
+country.MD	མོལ་དོ་བཱ
+country.ME	མོན་ཊི་ནེག་རོ
+country.MF	སེནཊ་ མཱར་ཊིན
+country.MG	མ་དཱ་གེས་ཀར
+country.MH	མར་ཤེལ་གླིང་ཚོམ
+country.ML	མཱ་ལི
+country.MM	མི་ཡཱན་མར་ (བྷར་མ)
+country.MN	སོག་པོ་ཡུལ
+country.MO	མཀ་ཨའུ་ཅཱའི་ན
+country.MP	བྱང་ཕྱོགས་ཀྱི་མ་ར་ཡ་ན་གླིང་ཚོམ
+country.MQ	མཱར་ཊི་ནིཀ
+country.MR	མོ་རི་ཊེ་ནི་ཡ
+country.MS	མོན་ས་རཊ
+country.MT	མཱལ་ཊ
+country.MU	མོ་རི་ཤཱས
+country.MV	མཱལ་དིབས
+country.MW	མ་ལ་ཝི
+country.MX	མེཀ་སི་ཀོ
+country.MY	མ་ལེ་ཤི་ཡ
+country.MZ	མོ་ཛམ་བྷིཀ
+country.NA	ན་མི་བི་ཡ
+country.NC	ནིའུ་ཀ་ལི་དོ་ནི་ཡ
+country.NE	ནཱའི་ཇཱ
+country.NF	ནོར་ཕོལཀ་མཚོ་གླིང༌
+country.NG	ནཱའི་ཇི་རི་ཡ
+country.NI	ནི་ཀྲ་ཝ་ག
+country.NL	ནེ་དར་ལནཌས྄
+country.NO	ནོར་ཝེ
+country.NP	བལ་ཡུལ
+country.NR	ནའུ་རུ་
+country.NU	ནི་ཨུ་ཨཻ
+country.NZ	ནིའུ་ཛི་ལེནཌ
+country.OM	ཨོ་མཱན
+country.PA	པ་ན་མ
+country.PE	པེ་རུ
+country.PF	ཕྲཱནས྄་ཀྱི་པོ་ལི་ནི་ཤི་ཡ
+country.PG	པ་པུ་ ནིའུ་གི་ནི
+country.PH	ཕི་ལི་པིནས
+country.PK	པ་ཀི་སཏཱན
+country.PL	པོ་ལེནཌ
+country.PM	སིནཊ་པི་ཡེར་ ཨེནཌ་ མིཀོ་ལེན
+country.PN	པིཊ་ཀེ་ཡེརན་གླིང་ཚོམ
+country.PR	པུ་འེར་ཊོ་རི་ཁོ
+country.PS	པེ་ལིསི་ཊི་ནི་ཡན་ཊེ་རི་ཐོ་རི
+country.PT	པོར་ཅུ་གཱལ
+country.PW	པ་ལའུ
+country.PY	པ་ར་གུ་ཝའི
+country.QA	ཀ་ཊར
+country.RE	རེ་ཡུ་ནི་ཡོན
+country.RO	རོ་མེ་ནི་ཡ
+country.RS	སཱར་བྷི་ཡ
+country.RU	ཨུ་རུ་སུ
+country.RW	རུ་ཝན་ཌ
+country.SA	སཱཝ་དི་ ཨ་རེ་བྷི་ཡ
+country.SB	སོ་ལོ་མོན་ གླིང་ཚོམ
+country.SC	སེ་ཤཱལས
+country.SD	སུ་ཌཱན
+country.SE	སུའི་ཌེན
+country.SG	སིང་ག་པོར
+country.SH	སེནཊ་ ཧེ་ལི་ན
+country.SI	སུ་ལོ་བི་ནི་ཡ
+country.SJ	སྭཱལ་བྷརྡ་ ཨེནཌ་ ཇཱན་མ་ཡེན
+country.SK	སུ་ལོ་བཱ་ཀི་ཡ
+country.SL	སི་ར་ ལི་འོན
+country.SM	སཱན་མ་རི་ནོ
+country.SN	སེ་ནི་གྷལ
+country.SO	སོ་མ་ལི་ཡ
+country.SR	སུ་རི་ནཱམ
+country.SS	སཱའུཐ་ སུ་ཌཱན
+country.ST	སཝ་ ཊོ་མེ་ ཨེནཌ་ པྲྀན་སི་པེ
+country.SV	ཨེལ་སལ་བ་ཌོར
+country.SX	སིནཊ་ མཱར་ཊེན
+country.SY	སི་རི་ཡ
+country.SZ	སུ་ཝ་ཛི་ལེནཌ
+country.TC	ཏུརྐས྄་ ཨེནཌ་ ཀ་ཀོས་གླིང་ཚོམ
+country.TD	ཅཱཌ
+country.TF	ཕྲནཅ་གི་ལྷོ་ཕྱོགས་མངའ་ཁོངས
+country.TG	ཊོ་གྷོ
+country.TH	ཐཱའི་ལེནཌ
+country.TJ	ཏ་ཇིག་གི་སཏཱན
+country.TK	ཏོ་ཀེ་ལའུ་ མཚོ་གླིང
+country.TL	ཏི་་མོར་ལེ་ཨེསཊ
+country.TM	ཊཱརཀ་མེནའི་སཏཱན
+country.TN	ཊུ་ནི་ཤི་ཡ
+country.TO	ཊོང་གྷ
+country.TR	ཊཱར་ཀི
+country.TT	ཊི་ནི་ཌཱཌ་ ཨེནཌ་ ཊོ་བྷེ་གྷོ
+country.TV	ཏུ་ཝ་ལུ
+country.TW	ཊཱའི་ཝཱན
+country.TZ	ཊཱན་ཛཱ་ནི་ཡ
+country.UA	ཡུ་ཀརེན
+country.UG	ཡུ་གྷན་ཌ
+country.UM	ཡུ་ཨེས་གྱི་མཐའ་མཚམས་མཚོ་གླིང་
+country.US	ཡུ་ཨེས་ཨེ
+country.UY	ཡུ་རུ་གུ་ཝའི
+country.UZ	ཨུས་བེག་གི་སཏཱན
+country.VA	བ་ཊི་ཀཱན་ སི་ཊི
+country.VC	སེནཊ་ཝིན་སེནཌ྄ ཨེནཌ་ གི་རེ་ན་དིནས྄
+country.VE	བེ་ནི་ཛུ་ཝེ་ལ
+country.VG	ཝརཇིན་གླིང་ཚོམ་ བྲཱི་ཊིཤ་མངའ་ཁོངས
+country.VI	ཝརཇིན་གླིང་ཚོམ་ ཡུ་ཨེས་ཨེ་མངའ་ཁོངས
+country.VN	བེཊ་ནཱམ
+country.VU	ཝ་ནུ་ཨ་ཏུ
+country.WF	ཝལ་ལིས྄་ ཨེནཌ་ ཕུ་ཏུ་ན་
+country.WS	ས་མོ་ཨ
+country.YE	ཡེ་མེན
+country.YT	མེ་ཡོཊ
+country.ZA	སཱའུཐ་ ཨཕ་རི་ཀ
+country.ZM	ཛམ་བྷི་ཡ
+country.ZW	ཛིམ་བྷབ་ཝེ
+cur.AUD	AU$
+cur.KRW	KR₩
+cur.BTN	Nu.
+cur.THB	TH฿
+cur.ILS
+cur.XAF

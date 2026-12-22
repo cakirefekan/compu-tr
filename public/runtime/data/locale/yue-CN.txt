@@ -1,0 +1,4 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	非數值	.	,	CN¥	CNY	%	‰	-
+week	2	1
+cur.XXX
+cur.PHP

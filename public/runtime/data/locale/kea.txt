@@ -1,0 +1,366 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	AK	DK
+ampm	am	pm
+months	Janeru	Febreru	Marsu	Abril	Maiu	Junhu	Julhu	Agostu	Setenbru	Otubru	Nuvenbru	Dizenbru	
+shortMonths	Jan	Feb	Mar	Abr	Mai	Jun	Jul	Ago	Set	Otu	Nuv	Diz	
+weekdays		dumingu	sigunda-fera	tersa-fera	kuarta-fera	kinta-fera	sesta-fera	sábadu
+shortWeekdays		dum	sig	ter	kua	kin	ses	sab
+date	EEEE, d 'di' MMMM 'di' y	d 'di' MMMM 'di' y	d MMM y	dd/MM/y
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.ab	abkáziu
+lang.af	afrikaner
+lang.ak	akan
+lang.am	amáriku
+lang.ar	árabi
+lang.as	asames
+lang.ay	aimara
+lang.az	azerbaijanu
+lang.ba	baxkir
+lang.be	bielorusu
+lang.bg	búlgaru
+lang.bm	bambara
+lang.bn	bengali
+lang.bo	tibetanu
+lang.br	bretãu
+lang.bs	bosniu
+lang.ca	katalãu
+lang.ce	txetxenu
+lang.co	kórsiku
+lang.cs	txeku
+lang.cu	slavu klériku
+lang.cv	txuvaxi
+lang.cy	gales
+lang.da	dinamarkes
+lang.de	alemon
+lang.dz	dzonka
+lang.ee	eve
+lang.el	gregu
+lang.en	ingles
+lang.eo	sperantu
+lang.es	spanhol
+lang.et	stonianu
+lang.eu	basku
+lang.fa	persa
+lang.ff	fula
+lang.fi	finlandes
+lang.fj	fijianu
+lang.fo	faroes
+lang.fr	franses
+lang.fy	fríziu osidental
+lang.ga	irlandes
+lang.gl	galegu
+lang.gn	guarani
+lang.gu	gujarati
+lang.gv	manks
+lang.ha	auza
+lang.he	ebraiku
+lang.hi	indi
+lang.hr	kroata
+lang.ht	aitianu
+lang.hu	úngaru
+lang.hy	arméniu
+lang.ia	interlingua
+lang.id	indonéziu
+lang.ig	ibo
+lang.ii	nuosu
+lang.in	indonéziu
+lang.is	islandes
+lang.it	italianu
+lang.iu	inuktitut
+lang.iw	ebraiku
+lang.ja	japones
+lang.jv	javanes
+lang.ka	jorjianu
+lang.ki	kikuiu
+lang.kk	kazak
+lang.kl	groenlandes
+lang.km	kmer
+lang.kn	kanares
+lang.ko	korianu
+lang.ks	kaxmira
+lang.ku	kurdu
+lang.kw	kórniku
+lang.ky	kirgiz
+lang.la	latin
+lang.lb	luxemburges
+lang.lg	luganda
+lang.ln	lingala
+lang.lo	lausianu
+lang.lt	lituanu
+lang.lu	luba-katanga
+lang.lv	letãu
+lang.mg	malgaxi
+lang.mi	maori
+lang.mk	masedóniu
+lang.ml	malaialam
+lang.mr	marati
+lang.ms	maláiu
+lang.mt	maltes
+lang.my	birmanes
+lang.nb	norueges bokmål
+lang.ne	nepales
+lang.nl	olandes
+lang.nn	norueges nynorsk
+lang.om	oromo
+lang.or	odía
+lang.os	osétiku
+lang.pa	pandjabi
+lang.pl	pulaku
+lang.ps	paxto
+lang.pt	purtuges
+lang.qu	kexua
+lang.rm	romanxi
+lang.rn	rundi
+lang.ro	rumenu
+lang.ru	rusu
+lang.rw	kiniaruanda
+lang.sa	sánskritu
+lang.sd	sindi
+lang.si	singales
+lang.sk	slovaku
+lang.sl	slovéniu
+lang.so	somali
+lang.sq	albanes
+lang.sr	sérviu
+lang.su	sundanes
+lang.sv	sueku
+lang.sw	suaíli
+lang.ta	tamil
+lang.te	telugu
+lang.tg	tadjiki
+lang.th	tailandes
+lang.ti	tigrinia
+lang.tk	turkmenu
+lang.to	tonganes
+lang.tr	turku
+lang.tt	tatar
+lang.ug	uigur
+lang.uk	ukranianu
+lang.ur	urdu
+lang.uz	uzbeki
+lang.vi	vietnamita
+lang.wo	uolof
+lang.xh	koza
+lang.yo	ioruba
+lang.zh	xines
+lang.zu	zulu
+country.AD	Andora
+country.AE	Emiradus Árabi Unidu
+country.AF	Afeganistãu
+country.AG	Antigua i Barbuda
+country.AI	Angila
+country.AL	Albánia
+country.AM	Arménia
+country.AQ	Antártika
+country.AR	Arjentina
+country.AS	Samoa Merkanu
+country.AT	Áustria
+country.AU	Austrália
+country.AX	Ilhas Åland
+country.AZ	Azerbaidjan
+country.BA	Bósnia i Erzegovina
+country.BB	Barbadus
+country.BD	Bangladexi
+country.BE	Béljika
+country.BF	Burkina Fasu
+country.BG	Bulgária
+country.BH	Barain
+country.BL	San Bartolomeu
+country.BM	Bermudas
+country.BO	Bolívia
+country.BQ	Karaibas Olandezas
+country.BS	Baamas
+country.BT	Butan
+country.BV	Ilha Buvê
+country.BW	Botsuana
+country.BZ	Belizi
+country.CA	Kanadá
+country.CC	Ilhas Kokus (Keeling)
+country.CD	Kongu - Kinxasa
+country.CF	Republika Sentru-Afrikanu
+country.CG	Kongu - Brazavili
+country.CH	Suisa
+country.CI	Kosta di Marfin
+country.CK	Ilhas Kuk
+country.CL	Xili
+country.CM	Kamarons
+country.CN	Xina
+country.CO	Kolómbia
+country.CR	Kosta Rika
+country.CU	Kuba
+country.CV	Kabu Verdi
+country.CW	Kurasau
+country.CX	Ilha di Natal
+country.CY	Xipri
+country.CZ	Txékia
+country.DE	Alimanha
+country.DJ	Djibuti
+country.DK	Dinamarka
+country.DM	Dominika
+country.DO	Repúblika Dominikana
+country.DZ	Arjélia
+country.EC	Ekuador
+country.EE	Stónia
+country.EG	Ejitu
+country.EH	Sara Osidental
+country.ER	Iritreia
+country.ES	Spanha
+country.ET	Etiópia
+country.FI	Finlándia
+country.FJ	Fidji
+country.FK	Ilhas Malvinas
+country.FM	Mikronézia
+country.FO	Ilhas Faroe
+country.FR	Fransa
+country.GB	Reinu Unidu
+country.GD	Granada
+country.GE	Jiórjia
+country.GF	Giana Franseza
+country.GG	Gernzi
+country.GH	Gana
+country.GI	Jibraltar
+country.GL	Gronelándia
+country.GM	Gámbia
+country.GN	Gine
+country.GP	Guadalupi
+country.GQ	Gine Ekuatorial
+country.GR	Grésia
+country.GS	Ilhas Jeórjia di Sul i Sanduixi di Sul
+country.GT	Guatimala
+country.GW	Gine-Bisau
+country.GY	Giana
+country.HK	Hong Kong, Rejion Administrativu Spesial di Xina
+country.HM	Ilhas Heard i McDonald
+country.HN	Onduras
+country.HR	Kroásia
+country.HT	Aití
+country.HU	Ungria
+country.ID	Indonézia
+country.IE	Irlanda
+country.IM	Ilha di Man
+country.IN	Índia
+country.IQ	Iraki
+country.IR	Irãu
+country.IS	Islándia
+country.IT	Itália
+country.JE	Jersi
+country.JM	Jamaika
+country.JO	Jordánia
+country.JP	Japon
+country.KE	Kénia
+country.KG	Kirgistan
+country.KH	Kambodja
+country.KM	Kamoris
+country.KN	San Kristovan i Nevis
+country.KP	Koreia di Norti
+country.KR	Koreia di Sul
+country.KW	Kueiti
+country.KY	Ilhas Kaimon
+country.KZ	Kazakistan
+country.LA	Laus
+country.LB	Líbanu
+country.LC	Santa Lúsia
+country.LI	Lixenstain
+country.LR	Libéria
+country.LS	Lezotu
+country.LT	Lituánia
+country.LU	Luxemburgu
+country.LV	Letónia
+country.LY	Líbia
+country.MA	Marokus
+country.MC	Mónaku
+country.MD	Moldávia
+country.ME	Montenegru
+country.MF	San Martinhu (Fransa)
+country.MG	Madagaskar
+country.MH	Ilhas Marxal
+country.MK	Masidónia di Norti
+country.MM	Mianmar (Birmánia)
+country.MN	Mongólia
+country.MO	Makau, Rejion Administrativu Spesial di Xina
+country.MP	Ilhas Marianas di Norti
+country.MQ	Martinika
+country.MR	Mauritánia
+country.MS	Monserat
+country.MU	Maurísia
+country.MV	Maldivas
+country.MW	Malaui
+country.MX	Méxiku
+country.MY	Malázia
+country.MZ	Musambiki
+country.NA	Namíbia
+country.NC	Nova Kalidónia
+country.NE	Nijer
+country.NF	Ilhas Norfolk
+country.NG	Nijéria
+country.NI	Nikarágua
+country.NL	Olanda
+country.NO	Noruega
+country.NZ	Nova Zilándia
+country.PA	Panamá
+country.PF	Polinézia Franseza
+country.PG	Papua-Nova Gine
+country.PH	Filipinas
+country.PL	Pulónia
+country.PM	San Piere i Mikelon
+country.PN	Ilhas Pitkairn
+country.PR	Portu Riku
+country.PS	Tiritóriu palistinianu
+country.PT	Purtugal
+country.PY	Paraguai
+country.QA	Katar
+country.RE	Runion
+country.RO	Ruménia
+country.RS	Sérvia
+country.RU	Rúsia
+country.RW	Ruanda
+country.SA	Arábia Saudita
+country.SB	Ilhas Salumãu
+country.SC	Seixelis
+country.SD	Sudon
+country.SE	Suésia
+country.SG	Singapura
+country.SH	Santa Ilena
+country.SI	Slovénia
+country.SJ	Svalbard i Jan Maien
+country.SK	Slovákia
+country.SL	Sera Lioa
+country.SM	San Marinu
+country.SO	Sumália
+country.SR	Surinami
+country.SS	Sudon di Sul
+country.ST	San Tume i Prínsipi
+country.SX	San Martinhu (Olanda)
+country.SY	Síria
+country.TC	Ilhas Turkas i Kaikus
+country.TD	Txadi
+country.TF	Terras Franses di Sul
+country.TG	Togu
+country.TH	Tailándia
+country.TJ	Tadjikistan
+country.TL	Timor Lesti
+country.TM	Turkumenistan
+country.TN	Tunízia
+country.TR	Turkia
+country.TT	Trinidad i Tobagu
+country.TW	Taiuan
+country.TZ	Tanzánia
+country.UA	Ukránia
+country.UM	Ilhas Minoris Distantis de Stadus Unidus
+country.US	Stadus Unidos di Merka
+country.UY	Uruguai
+country.VA	Vatikanu
+country.VC	San Bisenti i Granadinas
+country.VE	Vinizuela
+country.VG	Ilhas Virjens Británikas
+country.VI	Ilhas Virjens Merkanas
+country.WF	Ualis i Futuna
+country.YE	Iémen
+country.YT	Maiote
+country.ZA	Áfrika di Sul
+country.ZM	Zámbia
+country.ZW	Zimbábui
+cur.AUD	AU$
+cur.CVE	​
+cur.THB	฿

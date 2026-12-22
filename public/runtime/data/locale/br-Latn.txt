@@ -1,0 +1,10 @@
+cur.JPY
+cur.KRW
+cur.VND
+cur.XCD
+cur.ILS
+cur.BRL
+cur.TWD
+cur.XXX
+cur.PHP
+cur.CNY

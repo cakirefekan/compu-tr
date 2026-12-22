@@ -1,0 +1,247 @@
+dfs	0	 	.	‰	%	#	;	-	E	∞	NaN	.	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00¤
+eras	IJ	IZ
+ampm	Adduha	Aluula
+months	Žanwiye	Feewiriye	Marsi	Awiril	Me	Žuweŋ	Žuyye	Ut	Sektanbur	Oktoobur	Noowanbur	Deesanbur	
+shortMonths	Žan	Fee	Mar	Awi	Me	Žuw	Žuy	Ut	Sek	Okt	Noo	Dee	
+weekdays		Alhadi	Atini	Atalata	Alarba	Alhamiisa	Aljuma	Assabdu
+shortWeekdays		Alh	Ati	Ata	Ala	Alm	Alj	Ass
+date	EEEE d MMMM y	d MMMM y	d MMM, y	d/M/y
+lang.ak	Akan senni
+lang.am	Amhaarik senni
+lang.ar	Laaraw senni
+lang.be	Belaruus senni
+lang.bg	Bulagaari senni
+lang.bn	Bengali senni
+lang.cs	Cek senni
+lang.de	Almaŋ senni
+lang.el	Grek senni
+lang.en	Inglisi senni
+lang.es	Espaaɲe senni
+lang.fa	Farsi senni
+lang.fr	Fransee senni
+lang.ha	Hawsance senni
+lang.hi	Induu senni
+lang.hu	Hungaari senni
+lang.id	Indoneesi senni
+lang.ig	Iboo senni
+lang.in	Indoneesi senni
+lang.it	Itaali senni
+lang.ja	Japonee senni
+lang.jv	Javanee senni
+lang.km	Kmeer senni, Game here
+lang.ko	Koree senni
+lang.ms	Maleezi senni
+lang.my	Burme senni
+lang.ne	Neepal senni
+lang.nl	Holandee senni
+lang.pa	Punjaabi sennii
+lang.pl	Polonee senni
+lang.pt	Portugee senni
+lang.ro	Rumaani senni
+lang.ru	Ruusi senni
+lang.rw	Rwanda senni
+lang.so	Somaali senni
+lang.sv	Suweede senni
+lang.ta	Tamil senni
+lang.th	Taailandu senni
+lang.tr	Turku senni
+lang.uk	Ukreen senni
+lang.ur	Urdu senni
+lang.vi	Vietnaam senni
+lang.yo	Yorbance senni
+lang.zh	Sinuwa senni, Mandareŋ
+lang.zu	Julu senni
+country.AD	Andoora
+country.AE	Laaraw Imaarawey Margantey
+country.AF	Afgaanistan
+country.AG	Antigua nda Barbuuda
+country.AI	Angiiya
+country.AL	Albaani
+country.AM	Armeeni
+country.AO	Angoola
+country.AR	Argentine
+country.AS	Ameriki Samoa
+country.AT	Otriši
+country.AU	Ostraali
+country.AW	Aruuba
+country.AZ	Azerbaayijaŋ
+country.BA	Bosni nda Herzegovine
+country.BB	Barbaados
+country.BD	Bangladeši
+country.BE	Belgiiki
+country.BF	Burkina faso
+country.BG	Bulgaari
+country.BH	Bahareen
+country.BJ	Beniŋ
+country.BN	Bruunee
+country.BO	Boolivi
+country.BR	Breezil
+country.BT	Buutaŋ
+country.BW	Botswaana
+country.BY	Biloriši
+country.BZ	Beliizi
+country.CA	Kanaada
+country.CD	Kongoo demookaratiki laboo
+country.CF	Centraafriki koyra
+country.CG	Kongoo
+country.CH	Swisu
+country.CI	Kudwar
+country.CK	Kuuk gungey
+country.CL	Šiili
+country.CM	Kameruun
+country.CN	Šiin
+country.CO	Kolombi
+country.CR	Kosta rika
+country.CU	Kuuba
+country.CV	Kapuver gungey
+country.CY	Šiipur
+country.CZ	Cek labo
+country.DE	Almaaɲe
+country.DJ	Jibuuti
+country.DK	Danemark
+country.DM	Doominiki
+country.DO	Doominiki laboo
+country.DZ	Alžeeri
+country.EC	Ekwateer
+country.EE	Estooni
+country.EG	Misra
+country.ER	Eritree
+country.ES	Espaaɲe
+country.ET	Ecioopi
+country.FI	Finlandu
+country.FK	Kalkan gungey
+country.FM	Mikronezi
+country.FR	Faransi
+country.GA	Gaabon
+country.GB	Albaasalaama Marganta
+country.GD	Grenaada
+country.GE	Gorgi
+country.GF	Faransi Guyaan
+country.GH	Gaana
+country.GL	Grinland
+country.GM	Gambi
+country.GN	Gine
+country.GP	Gwadeluup
+country.GQ	Ginee Ekwatorial
+country.GT	Gwatemaala
+country.GW	Gine-Bisso
+country.GY	Guyaane
+country.HR	Krwaasi
+country.HU	Hungaari
+country.ID	Indoneezi
+country.IE	Irlandu
+country.IL	Israyel
+country.IN	Indu laboo
+country.IQ	Iraak
+country.IR	Iraan
+country.IS	Ayceland
+country.IT	Itaali
+country.JM	Jamaayik
+country.JO	Urdun
+country.JP	Jaapoŋ
+country.KE	Keeniya
+country.KH	Kamboogi
+country.KI	Kiribaati
+country.KM	Komoor
+country.KN	Seŋ Kitts nda Nevis
+country.KP	Kooree, Gurma
+country.KR	Kooree, Hawsa
+country.KW	Kuweet
+country.KY	Kayman gungey
+country.KZ	Kaazakstan
+country.LA	Laawos
+country.LB	Lubnaan
+country.LC	Seŋ Lussia
+country.LK	Srilanka
+country.LS	Leesoto
+country.LT	Lituaani
+country.LV	Letooni
+country.LY	Liibi
+country.MA	Maarok
+country.MC	Monako
+country.MD	Moldovi
+country.MH	Maršal gungey
+country.ML	Maali
+country.MM	Maynamar
+country.MN	Mongooli
+country.MP	Mariana Gurma Gungey
+country.MQ	Martiniiki
+country.MR	Mooritaani
+country.MU	Mooris gungey
+country.MV	Maldiivu
+country.MW	Malaawi
+country.MX	Mexiki
+country.MY	Maleezi
+country.MZ	Mozambik
+country.NA	Naamibi
+country.NC	Kaaledooni Taagaa
+country.NE	Nižer
+country.NF	Norfolk Gungoo
+country.NG	Naajiriia
+country.NI	Nikaragwa
+country.NL	Hollandu
+country.NO	Norveej
+country.NP	Neepal
+country.NZ	Zeelandu Taaga
+country.OM	Omaan
+country.PE	Peeru
+country.PF	Faransi Polineezi
+country.PG	Papua Ginee Taaga
+country.PH	Filipine
+country.PK	Paakistan
+country.PL	Poloɲe
+country.PM	Seŋ Piyer nda Mikelon
+country.PN	Pitikarin
+country.PR	Porto Riko
+country.PS	Palestine Dangay nda Gaaza
+country.PT	Portugaal
+country.PW	Palu
+country.PY	Paraguwey
+country.QA	Kataar
+country.RE	Reenioŋ
+country.RO	Rumaani
+country.RU	Iriši laboo
+country.SA	Saudiya
+country.SB	Solomon Gungey
+country.SC	Seešel
+country.SD	Suudaŋ
+country.SE	Sweede
+country.SG	Singapur
+country.SH	Seŋ Helena
+country.SI	Sloveeni
+country.SK	Slovaaki
+country.SL	Seera Leon
+country.SO	Somaali
+country.SR	Surinaam
+country.ST	Sao Tome nda Prinsipe
+country.SV	Salvador laboo
+country.SY	Suuria
+country.SZ	Swaziland
+country.TC	Turk nda Kayikos Gungey
+country.TD	Caadu
+country.TH	Taayiland
+country.TJ	Taažikistan
+country.TL	Timoor hawsa
+country.TM	Turkmenistaŋ
+country.TN	Tunizi
+country.TR	Turki
+country.TT	Trinidad nda Tobaago
+country.TW	Taayiwan
+country.TZ	Tanzaani
+country.UA	Ukreen
+country.US	Ameriki Laabu Margantey
+country.UY	Uruguwey
+country.UZ	Uzbeekistan
+country.VA	Vaatikan Laama
+country.VC	Seŋvinsaŋ nda Grenadine
+country.VE	Veneezuyeela
+country.VG	Britiši Virgin gungey
+country.VI	Ameerik Virgin Gungey
+country.VN	Vietnaam
+country.VU	Vanautu
+country.WF	Wallis nda Futuna
+country.YE	Yaman
+country.YT	Mayooti
+country.ZA	Hawsa Afriki Laboo
+country.ZM	Zambi

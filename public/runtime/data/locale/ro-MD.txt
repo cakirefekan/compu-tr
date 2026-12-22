@@ -1,0 +1,23 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	L	MDL	%	‰	-
+shortWeekdays		Dum	Lun	Mar	Mie	Joi	Vin	Sâm
+week	2	1
+country.MM	Myanmar
+cur.MDL	L
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.MXN
+cur.VND
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.PHP
+cur.CNY
+cur.USD
+cur.EUR

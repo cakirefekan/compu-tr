@@ -1,0 +1,15 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	Bs.S	VES	%	‰	-
+ampm	a. m.	p. m.
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.br	beretan
+lang.de	areman
+lang.lv	retan
+lang.wa	waran
+lang.zh	xinañeẽga
+country.BL	San Batulumeu
+country.BT	Butan
+country.CR	Koñta Rika
+country.GA	Gaban
+country.KN	San Kirituwan suí Newi
+country.PM	San Peduru asuí Mikelan
+cur.PHP

@@ -1,0 +1,368 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	MaL	.	,	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+ampm	GH	GD
+months	Janaayo	Febraayo	Maarso	Abriil	Maayo	Juun	Luulyo	Agosto	Sebtembar	Oktoobar	Noofeembar	Diseembar	
+shortMonths	Jan	Feb	Mar	Abr	May	Jun	Lul	Ogs	Seb	Okt	Nof	Dis	
+weekdays		Axad	Isniin	Talaado	Arbaco	Khamiis	Jimco	Sabti
+shortWeekdays		Axd	Isn	Tldo	Arbc	Khms	Jmc	Sbti
+date	EEEE, MMMM d, y	MMMM d, y	dd-MMM-y	dd/MM/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.ab	U dhashay Abkhazia
+lang.af	Afrikaanka
+lang.am	Axmaar
+lang.an	U dhashay Aragon
+lang.ar	Carabi
+lang.as	Asaamiis
+lang.av	U dhashay Avar
+lang.ay	U dhashay Aymar
+lang.az	Asarbayjan
+lang.be	Beleruusiyaan
+lang.bg	Bulgeeriyaan
+lang.bi	U dhashay Bislam
+lang.bm	Bambaara
+lang.bn	Bangladesh
+lang.bo	Tibeetaan
+lang.br	Biriton
+lang.bs	Bosniyaan
+lang.ca	Katalaan
+lang.ce	Jejen
+lang.co	Korsikan
+lang.cs	Jeeg
+lang.cu	Kaniisadda Islaafik
+lang.da	Dhaanish
+lang.de	Jarmal
+lang.dz	D’zongqa
+lang.ee	Eewe
+lang.el	Giriik
+lang.en	Ingiriisi
+lang.eo	Isberaanto
+lang.es	Isbaanish
+lang.et	Istooniyaan
+lang.eu	Basquu
+lang.fa	Faarisi
+lang.ff	Fuulah
+lang.fi	Finishka
+lang.fo	Farowsi
+lang.fr	Faransiis
+lang.fy	Firiisiyan Galbeed
+lang.ga	Ayrish
+lang.gd	Iskot Giilik
+lang.gl	Galiisiyaan
+lang.gu	Gujaraati
+lang.gv	Mankis
+lang.ha	Hawsa
+lang.he	Cibraani
+lang.hr	Koro’eeshiyaan
+lang.ht	Heeytiyaan Karawle
+lang.hu	Hangariyaan
+lang.hy	Armeeniyaan
+lang.ia	Interlinguwa
+lang.id	Indunusiyaan
+lang.ii	Sijuwan Yi
+lang.in	Indunusiyaan
+lang.is	Ayslandays
+lang.it	Talyaani
+lang.iw	Cibraani
+lang.ja	Jabaaniis
+lang.ji	Yadhish
+lang.jv	Jafaaniis
+lang.ka	Joorijiyaan
+lang.ki	Kikuuyu
+lang.kk	Kasaaq
+lang.kl	Kalaallisuut
+lang.km	Kamboodhian
+lang.kn	Kannadays
+lang.ko	Kuuriyaan
+lang.ks	Kaashmiir
+lang.ku	Kurdishka
+lang.kw	Kornish
+lang.ky	Kirgiis
+lang.la	Laatiin
+lang.lb	Luksaamboorgish
+lang.lg	Gandha
+lang.lt	Lituwaanays
+lang.lu	Luuba-kataanga
+lang.lv	Laatfiyaan
+lang.mg	Malagaasi
+lang.mi	Maaoori
+lang.mk	Masadooniyaan
+lang.mn	Mangooli
+lang.mr	Maarati
+lang.ms	Malaay
+lang.mt	Maltiis
+lang.nb	Nawrijii Bokmål
+lang.nd	Indhebeele Waqooyi
+lang.ne	Nebaali
+lang.nl	Holandays
+lang.nn	Nawriijiga Nynorsk
+lang.no	Nawriiji
+lang.ny	Inyaanja
+lang.or	Oodhiya
+lang.os	Oseetic
+lang.pa	Bunjaabi
+lang.pl	Boolish
+lang.ps	Bashtuu
+lang.pt	Boortaqiis
+lang.rm	Romaanis
+lang.rn	Rundhi
+lang.ro	Romanka
+lang.ru	Ruush
+lang.rw	Ruwaandha
+lang.sd	Siindhi
+lang.se	Sami Waqooyi
+lang.sk	Isloofaak
+lang.sl	Islofeeniyaan
+lang.sm	Samowan
+lang.sn	Shoona
+lang.so	Soomaali
+lang.sq	Albeeniyaan
+lang.sr	Seerbiyaan
+lang.st	Sesooto
+lang.su	Suudaaniis
+lang.sv	Iswiidhish
+lang.sw	Sawaaxili
+lang.ta	Tamiil
+lang.te	Teluugu
+lang.tg	Taajik
+lang.th	Taaylandays
+lang.tk	Turkumaanish
+lang.to	Toongan
+lang.tt	Taatar
+lang.ug	Uighur
+lang.uk	Yukreeniyaan
+lang.ur	Urduu
+lang.uz	Usbakis
+lang.vi	Fiitnaamays
+lang.vo	Folabuuk
+lang.wo	Woolof
+lang.yi	Yadhish
+lang.yo	Yoruuba
+lang.zh	Shinees
+lang.zu	Zuulu
+country.AD	Andora
+country.AE	Midawga Imaaraatka Carabta
+country.AF	Afgaanistaan
+country.AG	Antigua & Barbuuda
+country.AI	Anguula
+country.AL	Albaaniya
+country.AM	Armeeniya
+country.AO	Angoola
+country.AQ	Antaarktika
+country.AR	Arjentiina
+country.AS	Samowa Ameerika
+country.AT	Awsteriya
+country.AU	Awstaraaliya
+country.AX	Jasiiradda Aland
+country.AZ	Asarbajan
+country.BA	Boosniya & Harsegofina
+country.BB	Baarbadoos
+country.BD	Bangaladhesh
+country.BE	Biljam
+country.BF	Burkiina Faaso
+country.BG	Bulgaariya
+country.BH	Baxreyn
+country.BJ	Biniin
+country.BL	St. Baathelemiy
+country.BM	Barmuuda
+country.BN	Buruneey
+country.BO	Boliifiya
+country.BQ	Karibiyaan Nadarlands
+country.BR	Baraasiil
+country.BS	Bahaamas
+country.BT	Buutan
+country.BV	Buufet Island
+country.BW	Botuswaana
+country.BZ	Beliis
+country.CA	Kanada
+country.CC	Jasiiradda Kookoos
+country.CD	Jamhuuriyadda Dimuquraadiga Kongo
+country.CF	Jamhuuriyadda Afrikada Dhexe
+country.CG	Kongo
+country.CH	Swiiserlaand
+country.CI	Ayfori Koost
+country.CK	Jasiiradda Kook
+country.CL	Jili
+country.CM	Kaameruun
+country.CN	Shiinaha
+country.CO	Koloombiya
+country.CU	Kuuba
+country.CV	Jasiiradda Kayb Faarde
+country.CW	Kurakaaw
+country.CX	Jasiiradda Kirismas
+country.CY	Qubrus
+country.CZ	Jekiya
+country.DE	Jarmal
+country.DJ	Jabuuti
+country.DM	Dominika
+country.DO	Jamhuuriyaddda Dominika
+country.DZ	Aljeeriya
+country.EC	Ikuwadoor
+country.EE	Estooniya
+country.EG	Masar
+country.EH	Saxaraha Galbeed
+country.ER	Eritreeya
+country.ES	Isbeyn
+country.ET	Itoobiya
+country.FK	Jaziiradaha Fooklaan
+country.FM	Mikroneesiya
+country.FO	Jasiiradda Faroo
+country.FR	Faransiis
+country.GA	Gaaboon
+country.GB	Boqortooyada Midowday
+country.GD	Giriinaada
+country.GE	Joorjiya
+country.GF	Faransiis Gini
+country.GG	Guurnsey
+country.GH	Gaana
+country.GM	Gambiya
+country.GN	Gini
+country.GP	Guadeluub
+country.GQ	Ekuwatooriyal Gini
+country.GR	Giriig
+country.GS	Jasiiradda Joorjiyada Koonfureed & Sandwij
+country.GT	Guwaatamaala
+country.GU	Guaam
+country.GW	Gini-Bisaaw
+country.HK	Hong Kong
+country.HM	Jasiiradda Haad & MakDonald
+country.HR	Korweeshiya
+country.HU	Hangari
+country.ID	Indoneesiya
+country.IE	Ayrlaand
+country.IL	Israaʼiil
+country.IM	Jasiiradda Isle of Man
+country.IN	Hindiya
+country.IO	Dhul xadeedka Badweynta Hindiya ee Ingiriiska
+country.IQ	Ciraaq
+country.IR	Iiraan
+country.IS	Ayslaand
+country.IT	Talyaani
+country.JE	Jaarsey
+country.JM	Jamaaika
+country.JO	Urdun
+country.JP	Jabaan
+country.KG	Kirgistaan
+country.KH	Kamboodiya
+country.KM	Komooros
+country.KN	St. Kitts iyo Nevis
+country.KP	Kuuriyada Waqooyi
+country.KR	Kuuriyada Koonfureed
+country.KW	Kuwayt
+country.KZ	Kasaakhistaan
+country.LB	Lubnaan
+country.LC	St. Lusia
+country.LI	Liyjtensteyn
+country.LK	Sirilaanka
+country.LR	Laybeeriya
+country.LS	Losooto
+country.LT	Lituweeniya
+country.LU	Luksemboorg
+country.LV	Latfiya
+country.LY	Liibya
+country.MA	Morooko
+country.MC	Moonako
+country.MD	Moldofa
+country.ME	Moontenegro
+country.MF	St. Maartin
+country.MG	Madagaskar
+country.MH	Jasiiradda Maarshal
+country.MK	Masedooniya Waqooyi
+country.ML	Maali
+country.MM	Mayanmar
+country.MN	Mongooliya
+country.MO	Makaaw
+country.MP	Jasiiradda Waqooyiga Mariaana
+country.MQ	Maartinik
+country.MR	Muritaaniya
+country.MT	Maalta
+country.MU	Mawrishiyaas
+country.MV	Maaldiifis
+country.MW	Malaawi
+country.MX	Meksiko
+country.MY	Malaysiya
+country.MZ	Musambiik
+country.NA	Namiibiya
+country.NC	Jasiiradda Niyuu Kaledooniya
+country.NE	Nayjer
+country.NF	Jasiiradda Noorfolk
+country.NG	Nayjeeriya
+country.NI	Nikaraaguwa
+country.NL	Nederlaands
+country.NO	Noorweey
+country.NP	Nebaal
+country.NZ	Niyuusiilaand
+country.OM	Cumaan
+country.PA	Baanama
+country.PE	Beeru
+country.PF	Booliyneesiya Faransiiska
+country.PG	Babwa Niyuu Gini
+country.PH	Filibiin
+country.PK	Bakistaan
+country.PL	Booland
+country.PM	St. Pierre iyo Miquelon
+country.PN	Bitkairn
+country.PR	Bueerto Riiko
+country.PS	Dhulka Falastiiniyiinta daanta galbeed iyo marinka qasa
+country.PT	Bortugaal
+country.PW	Balaaw
+country.PY	Baraguaay
+country.QA	Qadar
+country.RE	Riyuuniyon
+country.RO	Rumaaniya
+country.RS	Seerbiya
+country.RU	Ruush
+country.RW	Ruwanda
+country.SA	Sacuudi Carabiya
+country.SB	Jasiiradda Solomon
+country.SC	Sishelis
+country.SD	Suudaan
+country.SE	Iswidhan
+country.SG	Singaboor
+country.SH	Saynt Helena
+country.SI	Islofeeniya
+country.SJ	Jasiiradda Sfaldbaad & Jaan Mayen
+country.SK	Islofaakiya
+country.SL	Siraaliyoon
+country.SN	Sinigaal
+country.SO	Soomaaliya
+country.SR	Surineym
+country.SS	Koonfur Suudaan
+country.ST	Sao Tome & Birincibal
+country.SV	El Salfadoor
+country.SX	Siint Maarteen
+country.SY	Suuriya
+country.SZ	Eswaatiini
+country.TC	Turks & Kaikos Island
+country.TD	Jaad
+country.TF	Dhul xadeedka Koonfureed ee Faransiiska
+country.TG	Toogo
+country.TH	Taylaand
+country.TK	Tokelaaw
+country.TN	Tuniisiya
+country.TR	Turki
+country.TT	Tirinidaad & Tobago
+country.TV	Tufaalu
+country.TW	Taywaan
+country.TZ	Tansaaniya
+country.UA	Yukrayn
+country.UG	Ugaanda
+country.UM	Jasiiradaha ka baxsan Maraykanka
+country.US	Maraykanka
+country.UY	Uruguwaay
+country.UZ	Usbakistan
+country.VA	Magaalada Faatikaan
+country.VC	St. Finsent & Girenadiins
+country.VE	Fenisuweela
+country.VG	Biritish Farjin Island
+country.VI	U.S Fargin Island
+country.VN	Fiyetnaam
+country.VU	Fanuaatu
+country.WF	Walis & Futuna
+country.WS	Samoowa
+country.YE	Yaman
+country.ZA	Koonfur Afrika
+country.ZM	Saambiya
+country.ZW	Simbaabwe
+cur.BBD	DBB
+cur.SOS	S

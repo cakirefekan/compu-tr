@@ -1,0 +1,350 @@
+numpat	#,##0.###	#,##0	#,##0 %	¤ #,##0.00
+eras	a.d.	d.C.
+ampm	a.m.	p.m.
+months	Enero	Febrero	Marzo	Abril	Mayo	Junio	Julio	Agosto	Setiembre	Octubre	Noviembre	Diciembre	
+shortMonths	Ene	Feb	Mar	Abr	May	Jun	Jul	Ago	Set	Oct	Nov	Dic	
+weekdays		Domingo	Lunes	Martes	Miércoles	Jueves	Viernes	Sábado
+shortWeekdays		Dom	Lun	Mar	Mié	Jue	Vie	Sab
+date	EEEE, d MMMM, y	d MMMM y	d MMM y	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1} {0}	{0} {1}	{1} {0}	{1} {0}
+lang.ab	Abjasia
+lang.af	Afrikaans Simi
+lang.ak	Akan Simi
+lang.am	Amarico Simi
+lang.an	Aragonesa
+lang.ar	Arabe Simi
+lang.as	Asames Simi
+lang.ay	Aymara Simi
+lang.az	Azerbaiyano Simi
+lang.ba	Baskir Simi
+lang.be	Bielorruso Simi
+lang.bg	Bulgaro Simi
+lang.bm	Bambara Simi
+lang.bn	Bangla Simi
+lang.bo	Tibetano Simi
+lang.br	Breton Simi
+lang.bs	Bosnio Simi
+lang.ca	Catalan Simi
+lang.ce	Checheno Simi
+lang.ch	Chamorro Simi
+lang.co	Corso Simi
+lang.cs	Checo Simi
+lang.cu	Eslavo Eclesiástico Simi
+lang.cv	Chuvash Simi
+lang.cy	Gales Simi
+lang.da	Danes Simi
+lang.de	Aleman Simi
+lang.dv	Divehi Simi
+lang.dz	Butanés Simi
+lang.ee	Ewé Simi
+lang.el	Griego Simi
+lang.en	Ingles Simi
+lang.eo	Esperanto Simi
+lang.es	Español Simi
+lang.et	Estonio Simi
+lang.eu	Euskera Simi
+lang.fa	Persa Simi
+lang.ff	Fulah Simi
+lang.fi	Fines Simi
+lang.fj	Fiyiano Simi
+lang.fo	Feroes Simi
+lang.fr	Frances Simi
+lang.fy	Frison Simi
+lang.ga	Irlandes Simi
+lang.gd	Gaelico Escoces Simi
+lang.gl	Gallego Simi
+lang.gn	Guaraní Simi
+lang.gu	Gujarati Simi
+lang.gv	Manés Simi
+lang.ha	Hausa Simi
+lang.he	Hebreo Simi
+lang.hi	Hindi Simi
+lang.hr	Croata Simi
+lang.ht	Haitiano Criollo Simi
+lang.hu	Hungaro Simi
+lang.hy	Armenio Simi
+lang.hz	Herero Simi
+lang.ia	Interlingua Simi
+lang.id	Indonesio Simi
+lang.ig	Igbo Simi
+lang.ii	Yi Simi
+lang.in	Indonesio Simi
+lang.io	Ido Simi
+lang.is	Islandes Simi
+lang.it	Italiano Simi
+lang.iu	Inuktitut Simi
+lang.iw	Hebreo Simi
+lang.ja	Japones Simi
+lang.ji	Yiddish Simi
+lang.jv	Javanés Simi
+lang.ka	Georgiano Simi
+lang.ki	Kikuyu Simi
+lang.kj	Kuanyama Simi
+lang.kk	Kazajo Simi
+lang.kl	Groenlandes Simi
+lang.km	Khmer Simi
+lang.kn	Kannada Simi
+lang.ko	Coreano Simi
+lang.kr	Kanuri Simi
+lang.ks	Cachemir Simi
+lang.ku	Kurdo Simi
+lang.kv	Komi Simi
+lang.kw	Córnico Simi
+lang.ky	Kirghiz Simi
+lang.la	Latín Simi
+lang.lb	Luxemburgues Simi
+lang.lg	Luganda Simi
+lang.li	Limburgues Simi
+lang.ln	Lingala Simi
+lang.lo	Lao Simi
+lang.lt	Lituano Simi
+lang.lu	Luba-Katanga Simi
+lang.lv	Leton Simi
+lang.mg	Malgache Simi
+lang.mh	Marshallese Simi
+lang.mi	Maori Simi
+lang.mk	Macedonio Simi
+lang.ml	Malayalam Simi
+lang.mn	Mongol Simi
+lang.mr	Marathi Simi
+lang.ms	Malayo Simi
+lang.mt	Maltes Simi
+lang.my	Birmano Simi
+lang.na	Nauru Simi
+lang.nb	Noruego Bokmål Simi
+lang.nd	Ndebele septentrional Simi
+lang.ne	Nepali Simi
+lang.ng	Ndonga Simi
+lang.nl	Neerlandes Simi
+lang.nn	Noruego Nynorsk Simi
+lang.no	Noruego Simi
+lang.nr	Ndebele del Sur Simi
+lang.nv	Navajo Simi
+lang.ny	Nyanja Simi
+lang.oc	Occitano Simi
+lang.om	Oromo Simi
+lang.or	Odia Simi
+lang.os	Osetio Simi
+lang.pa	Punyabi Simi
+lang.pl	Polaco Simi
+lang.ps	Pashto Simi
+lang.pt	Portugues Simi
+lang.qu	Runasimi
+lang.rm	Romanche Simi
+lang.rn	Rundi Simi
+lang.ro	Rumano Simi
+lang.ru	Ruso Simi
+lang.rw	Kinyarwanda Simi
+lang.sa	Sanscrito Simi
+lang.sc	Sardinian Simi
+lang.sd	Sindhi Simi
+lang.se	Chincha Sami Simi
+lang.sg	Sango Simi
+lang.si	Cingales Simi
+lang.sk	Eslovaco Simi
+lang.sl	Esloveno Simi
+lang.sm	Samoano Simi
+lang.sn	Shona Simi
+lang.so	Somali Simi
+lang.sq	Albanes Simi
+lang.sr	Serbio Simi
+lang.ss	Swati Simi
+lang.st	Soto Meridional Simi
+lang.su	Sundanés Simi
+lang.sv	Sueco Simi
+lang.sw	Suajili Simi
+lang.ta	Tamil Simi
+lang.te	Telugu Simi
+lang.tg	Tayiko Simi
+lang.th	Tailandes Simi
+lang.ti	Tigriña Simi
+lang.tk	Turcomano Simi
+lang.tn	Setsuana Simi
+lang.to	Tongano Simi
+lang.tr	Turco Simi
+lang.ts	Tsonga Simi
+lang.tt	Tartaro Simi
+lang.ty	Tahití Simi
+lang.ug	Uigur Simi
+lang.uk	Ucraniano Simi
+lang.ur	Urdu Simi
+lang.uz	Uzbeko Simi
+lang.ve	Venda Simi
+lang.vi	Vietnamita Simi
+lang.vo	Volapük Simi
+lang.wa	Valona Simi
+lang.wo	Wolof Simi
+lang.xh	Isixhosa Simi
+lang.yi	Yiddish Simi
+lang.yo	Yoruba Simi
+lang.zh	Chino Simi
+lang.zu	Isizulu Simi
+country.AE	Emiratos Árabes Unidos
+country.AF	Afganistán
+country.AG	Antigua y Barbuda
+country.AI	Anguila
+country.AQ	Antártida
+country.AS	Samoa Americana
+country.AX	Islas Åland
+country.AZ	Azerbaiyán
+country.BA	Bosnia y Herzegovina
+country.BE	Bélgica
+country.BH	Baréin
+country.BJ	Benín
+country.BL	San Bartolomé
+country.BM	Bermudas
+country.BN	Brunéi
+country.BQ	Bonaire
+country.BR	Brasil
+country.BT	Bután
+country.BV	Isla Bouvet
+country.BW	Botsuana
+country.BY	Belarús
+country.BZ	Belice
+country.CA	Canadá
+country.CC	Islas Cocos
+country.CD	Congo (RDC)
+country.CF	República Centroafricana
+country.CG	Congo
+country.CH	Suiza
+country.CK	Islas Cook
+country.CM	Camerún
+country.CV	Cabo Verde
+country.CW	Curazao
+country.CX	Isla Christmas
+country.CY	Chipre
+country.CZ	Chequia
+country.DE	Alemania
+country.DJ	Yibuti
+country.DK	Dinamarca
+country.DO	República Dominicana
+country.DZ	Argelia
+country.EG	Egipto
+country.EH	Sahara Occidental
+country.ES	España
+country.ET	Etiopía
+country.FI	Finlandia
+country.FJ	Fiyi
+country.FK	Islas Malvinas
+country.FO	Islas Feroe
+country.FR	Francia
+country.GA	Gabón
+country.GB	Reino Unido
+country.GD	Granada
+country.GF	Guayana Francesa
+country.GG	Guernesey
+country.GL	Groenlandia
+country.GP	Guadalupe
+country.GQ	Guinea Ecuatorial
+country.GR	Grecia
+country.GS	Georgia del Sur e Islas Sandwich del Sur
+country.GW	Guinea-Bisáu
+country.HK	Hong Kong RAE China
+country.HM	Islas Heard y McDonald
+country.HR	Croacia
+country.HT	Haití
+country.HU	Hungría
+country.IE	Irlanda
+country.IM	Isla de Man
+country.IO	Territorio Británico del Océano Índico
+country.IQ	Irak
+country.IR	Irán
+country.IS	Islandia
+country.IT	Italia
+country.JO	Jordania
+country.JP	Japón
+country.KE	Kenia
+country.KG	Kirguistán
+country.KH	Camboya
+country.KM	Comoras
+country.KN	San Cristóbal y Nieves
+country.KP	Corea del Norte
+country.KR	Corea del Sur
+country.KY	Islas Caimán
+country.KZ	Kazajistán
+country.LB	Líbano
+country.LC	Santa Lucia
+country.LS	Lesoto
+country.LT	Lituania
+country.LU	Luxemburgo
+country.LV	Letonia
+country.LY	Libia
+country.MA	Marruecos
+country.MC	Mónaco
+country.MF	San Martín
+country.MH	Islas Marshall
+country.MK	Macedonia del Norte
+country.ML	Malí
+country.MM	Myanmar
+country.MO	Macao RAE China
+country.MP	Islas Marianas del Norte
+country.MQ	Martinica
+country.MU	Mauricio
+country.MV	Maldivas
+country.MX	México
+country.MY	Malasia
+country.NC	Nueva Caledonia
+country.NE	Níger
+country.NF	Isla Norfolk
+country.NL	Países Bajos
+country.NO	Noruega
+country.NZ	Nueva Zelanda
+country.OM	Omán
+country.PA	Panamá
+country.PE	Perú
+country.PF	Polinesia Francesa
+country.PG	Papúa Nueva Guinea
+country.PH	Filipinas
+country.PK	Pakistán
+country.PL	Polonia
+country.PM	San Pedro y Miquelón
+country.PN	Islas Pitcairn
+country.PS	Palestina Kamachikuq
+country.PW	Palaos
+country.RE	Reunión
+country.RO	Rumania
+country.RU	Rusia
+country.RW	Ruanda
+country.SA	Arabia Saudí
+country.SB	Islas Salomón
+country.SD	Sudán
+country.SE	Suecia
+country.SG	Singapur
+country.SH	Santa Elena
+country.SI	Eslovenia
+country.SJ	Svalbard y Jan Mayen
+country.SK	Eslovaquia
+country.SL	Sierra Leona
+country.SR	Surinam
+country.SS	Sudán del Sur
+country.ST	Santo Tomé y Príncipe
+country.SY	Siria
+country.SZ	Esuatini
+country.TC	Islas Turcas y Caicos
+country.TF	Territorios Australes Franceses
+country.TH	Tailandia
+country.TJ	Tayikistán
+country.TM	Turkmenistán
+country.TN	Túnez
+country.TR	Turquía
+country.TT	Trinidad y Tobago
+country.TW	Taiwán
+country.UA	Ucrania
+country.UM	Islas menores alejadas de los EE.UU.
+country.US	Estados Unidos
+country.UZ	Uzbekistán
+country.VA	Santa Sede (Ciudad del Vaticano)
+country.VC	San Vicente y las Granadinas
+country.VG	Islas Vírgenes Británicas
+country.VI	EE.UU. Islas Vírgenes
+country.WF	Wallis y Futuna
+country.ZA	Sudáfrica
+country.ZW	Zimbabue
+cur.BBD	BBG
+cur.BMD	DBM
+cur.BZD	DBZ
+cur.PEN	S/
+cur.CAD	$CA
+cur.USD	$US
+cur.PHP

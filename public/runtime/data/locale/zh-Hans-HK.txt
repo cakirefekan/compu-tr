@@ -1,0 +1,6 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	HK$	HKD	%	‰	-
+date	y年M月d日EEEE	y年M月d日	y年M月d日	d/M/yy
+time	zzzz ah:mm:ss	z ah:mm:ss	ah:mm:ss	ah:mm
+cur.CNY	CN¥
+cur.XXX
+cur.PHP

@@ -1,0 +1,221 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	BL	PB
+ampm	maná	kugú
+months	ngwɛn matáhra	ngwɛn ńmba	ngwɛn ńlal	ngwɛn ńna	ngwɛn ńtan	ngwɛn ńtuó	ngwɛn hɛmbuɛrí	ngwɛn lɔmbi	ngwɛn rɛbvuâ	ngwɛn wum	ngwɛn wum navǔr	krísimin	
+shortMonths	ng1	ng2	ng3	ng4	ng5	ng6	ng7	ng8	ng9	ng10	ng11	kris	
+weekdays		sɔ́ndɔ	mɔ́ndɔ	sɔ́ndɔ mafú mába	sɔ́ndɔ mafú málal	sɔ́ndɔ mafú mána	mabágá má sukul	sásadi
+shortWeekdays		sɔ́n	mɔ́n	smb	sml	smn	mbs	sas
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+lang.ak	Kiɛl akan
+lang.am	Kiɛl amaria
+lang.ar	Kiɛl b’árabe
+lang.be	Kiɛl belarussie
+lang.bg	Kiɛl bulgaria
+lang.bn	Kiɛl bengalia
+lang.cs	Kiɛl bó tchɛk
+lang.de	Jáman
+lang.el	Kiɛl bó grɛk
+lang.en	Ngɛ̄lɛ̄n
+lang.es	Paŋá
+lang.fa	Kiɛl pɛrsia
+lang.fr	Fala
+lang.ha	Kiɛl máwúsá
+lang.hi	Kiɛl b’indien
+lang.hu	Kiɛl b’ɔ́ngrois
+lang.id	Kiɛl indonesie
+lang.ig	Kiɛl ikbo
+lang.in	Kiɛl indonesie
+lang.it	Kiɛl italia
+lang.ja	Kiɛl bó japonɛ̌
+lang.jv	Kiɛl bó javanɛ̌
+lang.km	Kiɛl bó mɛr
+lang.ko	Kiɛl koré
+lang.ms	Kiɛl Malɛ̌siā
+lang.my	Kiɛl birmania
+lang.ne	Kiɛl nepal
+lang.nl	Kiɛl bóllandais
+lang.pa	Kiɛl pɛndjabi
+lang.pl	Kiɛl pɔlɔŋe
+lang.pt	Kiɛl bó pɔ̄rtugɛ̂
+lang.ro	Kiɛl bó rumɛ̂n
+lang.ru	Kiɛl russia
+lang.rw	Kiɛl rwandā
+lang.so	Kiɛl somaliā
+lang.sv	Kiɛl bó suedois
+lang.ta	Kiɛl tamul
+lang.th	Kiɛl thaï
+lang.tr	Kiɛl bó turk
+lang.uk	Kiɛl b’ukrɛ̄nien
+lang.ur	Kiɛl úrdu
+lang.vi	Kiɛl viɛtnam
+lang.yo	Yorúbâ
+lang.zh	Kiɛl bó chinois
+country.AD	Andɔ́ra
+country.AE	Minlambɔ́ Nsaŋ́nsa mí Arabia
+country.AF	Afganistaŋ
+country.AG	Antíga bá Barbúda
+country.AI	Anguílla
+country.AM	Arménia
+country.AR	Argentína
+country.AS	Samoa m ́Amɛ́rka
+country.AT	Ötrish
+country.AU	Östraliá
+country.AW	Árúba
+country.AZ	Azerbaïjaŋ
+country.BA	Bosnia na Ɛrzegovina
+country.BB	Barbado
+country.BD	Bɛŋgladɛsh
+country.BE	Bɛlgik
+country.BM	Bɛrmuda
+country.BN	Brunɛi
+country.BR	Brésil
+country.BT	Butaŋ
+country.BZ	Bɛliz
+country.CA	Kanada
+country.CD	Kongó Zaïre
+country.CF	Sentrafríka
+country.CG	Kongo
+country.CH	Switzɛrland
+country.CI	Kote d´Ivoire
+country.CK	Maŋ́ má Kook
+country.CL	Tshili
+country.CM	Kamerun
+country.CN	Shine
+country.CO	Kɔlɔ́mbia
+country.CR	Kosta Ríka
+country.CU	Kuba
+country.CV	Maŋ́ má Kapvɛr
+country.CY	Sipria
+country.CZ	Nlambɔ́ bó tschɛk
+country.DE	Jaman
+country.DJ	Jibúti
+country.DK	Danemark
+country.DM	Dominíka
+country.DO	Nlambɔ́ Dominíka
+country.EC	Ekuateur
+country.EE	Ɛstonia
+country.EG	Ägyptɛn
+country.ER	Erytrea
+country.ES	Paŋá
+country.ET	Ethiopiá
+country.FI	Finlande
+country.FJ	Fijiá
+country.FK	Maŋ má Falkland
+country.FM	Mikronesia
+country.FR	Fala
+country.GA	Gabɔŋ
+country.GB	Nlambɔ́ Ngɛlɛn
+country.GE	Jɔrgia
+country.GF	Guyane Fala
+country.GH	Gána
+country.GI	Gilbratar
+country.GN	Guine
+country.GP	Guadeloup
+country.GQ	Guine Ekuatorial
+country.GR	Grɛce
+country.GW	Guine Bisso
+country.HN	Ɔndúras
+country.HR	Kroasia
+country.HT	Haïti
+country.HU	Ɔngría
+country.IE	Irland
+country.IL	Äsrɛl
+country.IQ	Irak
+country.IS	Island
+country.IT	Italia
+country.JM	Jamaika
+country.JO	Jɔrdania
+country.JP	Japɔn
+country.KE	Kɛnya
+country.KG	Kyrgystaŋ
+country.KH	Kambodia
+country.KM	Kɔmɔr
+country.KN	Saint Kitts na Nevis
+country.KP	Koré yí bvuɔ
+country.KR	Koré yí sí
+country.KW	Kowɛit
+country.KY	Maŋ́ má kumbi
+country.KZ	Kazakstaŋ
+country.LB	Libaŋ
+country.LC	Saint Lucia
+country.LI	Lishenstein
+country.LS	Lesoto
+country.LT	Lituaniá
+country.MA	Marɔk
+country.MC	Monako
+country.MD	Mɔldavia
+country.MG	Madagaskar
+country.MH	Maŋ́ má Marshall
+country.MM	Myanmar
+country.MN	Mɔngolia
+country.MP	Maŋ́ Mariá
+country.MQ	Martinika
+country.MR	Moritania
+country.MS	Mɔnserrat
+country.MU	Morisse
+country.MV	Maldivia
+country.MX	Mɛxik
+country.MZ	Mozambik
+country.NC	Kaledoni nwanah
+country.NF	Maŋ́ má Nɔrfɔrk
+country.NI	Nikaragua
+country.NL	Nedɛrland
+country.NO	Nɔrvɛg
+country.NR	Noru
+country.NU	Niuɛ
+country.NZ	Zeland nwanah
+country.PF	Polynesia Fala
+country.PG	Guine Papuasi
+country.PH	Filipin
+country.PL	Pɔlɔŋ
+country.PM	Saint Peter ba Mikelɔn
+country.PN	Pitkairn
+country.PR	Puɛrto Riko
+country.PS	Palɛstin
+country.PT	Pɔrtugal
+country.PW	Palo
+country.QA	Katar
+country.RE	Réuniɔn
+country.RO	Roumania
+country.RU	Russi
+country.SB	Maŋ́ má Salomɔn
+country.SC	Seychɛlle
+country.SD	Sudaŋ
+country.SE	Suɛd
+country.SG	Singapur
+country.SH	Saint Lina
+country.SL	Sierra Leɔn
+country.SO	Somália
+country.SR	Surinam
+country.ST	Sao Tomé ba Prinship
+country.SV	Salvadɔr
+country.SZ	Swaziland
+country.TC	Maŋ́ má Turk na Kaiko
+country.TD	Tshad
+country.TH	Taïland
+country.TJ	Tajikistaŋ
+country.TK	Tokelo
+country.TL	Timɔr tsindikēh
+country.TM	Turkmɛnistaŋ
+country.TN	Tunisiá
+country.TO	Tɔnga
+country.TR	Turki
+country.TT	Trinidad ba Tobágó
+country.TV	Tuvalú
+country.TW	Taïwan
+country.TZ	Tanzánía
+country.UA	Ukrɛn
+country.US	Amɛŕka
+country.UZ	Usbǝkistaŋ
+country.VA	Vatikaŋ
+country.VC	Saint Vincent ba Grenadines
+country.VE	Vǝnǝzuela
+country.VG	Minsilɛ́ mímaŋ mí ngɛ̄lɛ̄n
+country.VI	Minsilɛ mí maŋ́ m´Amɛrka
+country.VN	Viɛtnam
+country.WF	Wallis ba Futuna
+country.YE	Yǝmɛn
+country.YT	Mayɔt
+country.ZA	Afríka yí sí
+country.ZW	Zimbabwǝ

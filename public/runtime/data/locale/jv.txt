@@ -1,0 +1,287 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+eras	SM	M
+ampm	Isuk	Wengi
+months	Januari	Februari	Maret	April	Mei	Juni	Juli	Agustus	September	Oktober	November	Desember	
+shortMonths	Jan	Feb	Mar	Apr	Mei	Jun	Jul	Agt	Sep	Okt	Nov	Des	
+weekdays		Ahad	Senin	Selasa	Rabu	Kamis	Jumat	Sabtu
+shortWeekdays		Ahad	Sen	Sel	Rab	Kam	Jum	Sab
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd-MM-y
+datetime	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}
+lang.af	Afrika
+lang.am	Amharik
+lang.ar	Arab
+lang.as	Assam
+lang.az	Azerbaijan
+lang.be	Belarus
+lang.bg	Bulgaria
+lang.bn	Bengali
+lang.bo	Tibet
+lang.bs	Bosnia lan Hercegovina
+lang.ca	Katala
+lang.ch	Khamorro
+lang.co	Korsika
+lang.cs	Ceska
+lang.cu	Slavia Gerejani
+lang.cv	Khuvash
+lang.da	Dansk
+lang.de	Jérman
+lang.el	Yunani
+lang.en	Inggris
+lang.es	Spanyol
+lang.et	Estonia
+lang.fa	Persia
+lang.ff	Fula
+lang.fi	Suomi
+lang.fo	Faroe
+lang.fr	Prancis
+lang.fy	Frisia Sisih Kulon
+lang.ga	Irlandia
+lang.gd	Gaulia
+lang.gl	Galisia
+lang.gu	Gujarat
+lang.he	Ibrani
+lang.hi	India
+lang.hr	Kroasia
+lang.ht	Kreol Haiti
+lang.hu	Hungaria
+lang.hy	Armenia
+lang.id	Indonesia
+lang.ig	Iqbo
+lang.in	Indonesia
+lang.is	Islandia
+lang.it	Italia
+lang.iw	Ibrani
+lang.ja	Jepang
+lang.jv	Jawa
+lang.ka	Georgia
+lang.ko	Korea
+lang.ku	Kurdis
+lang.kw	Kernowek
+lang.ky	Kirgis
+lang.lb	Luksemburg
+lang.lo	Laos
+lang.lt	Lithuania
+lang.lv	Latvia
+lang.mg	Malagasi
+lang.mk	Makedonia
+lang.mn	Mongolia
+lang.ms	Melayu
+lang.mt	Malta
+lang.my	Myanmar
+lang.nb	Bokmål Norwegia
+lang.nd	Ndebele Lor
+lang.ne	Nepal
+lang.nl	Walanda
+lang.nn	Nynorsk Norwegia
+lang.no	Norwegia
+lang.nr	Ndebele Kidul
+lang.oc	Ossitan
+lang.os	Ossetia
+lang.pa	Punjab
+lang.pl	Polandia
+lang.pt	Portugis
+lang.rm	Roman
+lang.ro	Rumania
+lang.ru	Rusia
+lang.sa	Sanskerta
+lang.sc	Sardinia
+lang.se	Sami Sisih Lor
+lang.sk	Slowakia
+lang.sl	Slovenia
+lang.sm	Samoa
+lang.so	Somalia
+lang.sq	Albania
+lang.sr	Serbia
+lang.st	Sotho Sisih Kidul
+lang.su	Sunda
+lang.sv	Swedia
+lang.th	Thailand
+lang.to	Tonga
+lang.tr	Turki
+lang.ty	Tahiti
+lang.ug	Uighur
+lang.uk	Ukraina
+lang.vi	Vietnam
+lang.vo	Volapuk
+lang.zh	Tyonghwa
+country.AD	Andora
+country.AE	Uni Émirat Arab
+country.AF	Afganistan
+country.AG	Antigua lan Barbuda
+country.AL	Albani
+country.AM	Arménia
+country.AQ	Antartika
+country.AR	Argèntina
+country.AS	Samoa Amerika
+country.AT	Ostenrik
+country.AU	Ostrali
+country.AX	Kapuloan Alan
+country.BA	Bosnia lan Hèrségovina
+country.BB	Barbadhos
+country.BD	Banggaladésa
+country.BE	Bèlgi
+country.BG	Bulgari
+country.BJ	Bénin
+country.BL	Saint Barthélémi
+country.BN	Brunéi
+country.BQ	Karibia Walanda
+country.BR	Brasil
+country.BS	Bahama
+country.BV	Pulo Bovèt
+country.BY	Bélarus
+country.BZ	Bélisé
+country.CA	Kanada
+country.CC	Kapuloan Cocos (Keeling)
+country.CD	Kongo - Kinshasa
+country.CF	Républik Afrika Tengah
+country.CG	Kongo - Brassaville
+country.CH	Switserlan
+country.CI	Pasisir Gadhing
+country.CK	Kapuloan Cook
+country.CL	Cilé
+country.CM	Kamerun
+country.CN	Tyongkok
+country.CO	Kolombia
+country.CR	Kosta Rika
+country.CU	Kuba
+country.CV	Pongol Verdé
+country.CW	Kurasao
+country.CX	Pulo Natal
+country.CY	Siprus
+country.CZ	Céko
+country.DE	Jérman
+country.DJ	Jibuti
+country.DK	Dhènemarken
+country.DM	Dominika
+country.DO	Républik Dominika
+country.DZ	Aljasair
+country.EC	Ékuadhor
+country.EE	Éstonia
+country.EG	Mesir
+country.EH	Sahara Kulon
+country.ER	Éritréa
+country.ES	Sepanyol
+country.ET	Étiopia
+country.FI	Finlan
+country.FK	Kapuloan Falkland
+country.FM	Féderasi Mikronésia
+country.FO	Kapuloan Faro
+country.FR	Prancis
+country.GB	Karajan Manunggal
+country.GD	Grénada
+country.GE	Géorgia
+country.GF	Guyana Prancis
+country.GG	Guernsei
+country.GP	Guadélup
+country.GQ	Guinéa Katulistiwa
+country.GR	Grikenlan
+country.GS	Georgia Kidul lan Kapuloan Sandwich Kidul
+country.GT	Guatémala
+country.HK	Laladan Administratif Astamiwa Hong Kong
+country.HM	Kapuloan Heard lan McDonald
+country.HR	Kroasia
+country.HU	Honggari
+country.ID	Indonésia
+country.IE	Républik Irlan
+country.IL	Israèl
+country.IM	Pulo Man
+country.IN	Indhia
+country.IO	Wilayah Inggris ing Segara Hindia
+country.IQ	Irak
+country.IS	Èslan
+country.IT	Itali
+country.JM	Jamaika
+country.JO	Yordania
+country.JP	Jepang
+country.KE	Kénya
+country.KG	Kirgistan
+country.KH	Kamboja
+country.KM	Komoro
+country.KN	Saint Kits lan Nèvis
+country.KP	Korea Lor
+country.KR	Koréa Kidul
+country.KY	Kapuloan Kéman
+country.KZ	Kasakstan
+country.LB	Libanon
+country.LC	Santa Lusia
+country.LI	Liktenstén
+country.LR	Libèria
+country.LS	Lésotho
+country.LT	Litowen
+country.LU	Luksemburg
+country.MA	Maroko
+country.MC	Monako
+country.ME	Montenégro
+country.MF	Santa Martin
+country.MG	Madagaskar
+country.MH	Kapuloan Marshall
+country.MK	Républik Makédonia Lor
+country.MO	Laladan Administratif Astamiwa Makau
+country.MP	Kapuloan Mariana Lor
+country.MQ	Martinik
+country.MS	Monsérat
+country.MV	Maladéwa
+country.MX	Mèksiko
+country.MZ	Mosambik
+country.NC	Kalédonia Anyar
+country.NE	Nigér
+country.NF	Pulo Norfolk
+country.NG	Nigéria
+country.NI	Nikaragua
+country.NL	Walanda
+country.NO	Nurwègen
+country.NP	Népal
+country.NZ	Selandia Anyar
+country.PF	Polinesia Prancis
+country.PG	Papua Nugini
+country.PH	Pilipina
+country.PL	Polen
+country.PM	Saint Pièr lan Mikuélon
+country.PN	Kapuloan Pitcairn
+country.PR	Puèrto Riko
+country.PS	Tlatah Palèstina
+country.QA	Katar
+country.RO	Ruméni
+country.RS	Sèrbi
+country.RU	Rusia
+country.SA	Arab Saudi
+country.SB	Kapuloan Suleman
+country.SC	Sésèl
+country.SE	Swèdhen
+country.SG	Singapura
+country.SH	Saint Héléna
+country.SI	Slovénia
+country.SJ	Svalbard lan Jan Mayen
+country.SK	Slowak
+country.SL	Siéra Léoné
+country.SN	Sénégal
+country.SS	Sudan Kidul
+country.ST	Sao Tomé lan Principé
+country.SV	Èl Salvador
+country.SX	Sint Martén
+country.SY	Suriah
+country.SZ	Swasiland
+country.TC	Turks lan Kapuloan Kaikos
+country.TF	Wilayah Prancis nang Kutub Kidul
+country.TH	Tanah Thai
+country.TL	Timor Leste
+country.TM	Turkménistan
+country.TR	Turki
+country.TT	Trinidad lan Tobago
+country.TZ	Tansania
+country.UA	Ukrania
+country.UM	Kapuloan AS Paling Njaba
+country.US	Amérika Sarékat
+country.UZ	Usbèkistan
+country.VA	Kutha Vatikan
+country.VC	Saint Vinsen lan Grénadin
+country.VE	Vénésuéla
+country.VG	Kapuloan Virgin Britania
+country.VI	Kapuloan Virgin Amérika
+country.VN	Viètnam
+country.WF	Wallis lan Futuna
+country.YE	Yaman
+country.ZA	Afrika Kidul
+country.ZM	Sambia
+country.ZW	Simbabwe
+cur.IDR	Rp

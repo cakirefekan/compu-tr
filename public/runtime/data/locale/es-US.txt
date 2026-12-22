@@ -1,0 +1,46 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	$	USD	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	a.C.	d.C.
+ampm	a.m.	p.m.
+date	EEEE, d 'de' MMMM 'de' y	d 'de' MMMM 'de' y	d MMM y	d/M/y
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.gu	gurayatí
+lang.ks	cachemiro
+lang.ml	malabar
+lang.nd	ndebele del norte
+lang.pa	panyabí
+lang.sd	sindhi
+lang.se	sami del norte
+lang.ss	siswati
+lang.st	sesotho del sur
+lang.sw	swahili
+country.AX	Islas Åland
+country.CG	República del Congo
+country.CI	Costa de Marfil
+country.EH	Sahara Occidental
+country.GG	Guernsey
+country.GS	Islas Georgia del Sur y Sándwich del Sur
+country.RO	Rumania
+country.SA	Arabia Saudita
+country.TL	Timor Oriental
+cur.JPY	¥
+cur.USD	$
+cur.INR
+cur.KRW
+cur.NZD
+cur.MXN
+cur.XOF
+cur.THB
+cur.VND
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.XAF
+cur.AUD
+cur.PHP
+cur.CNY
+cur.EUR

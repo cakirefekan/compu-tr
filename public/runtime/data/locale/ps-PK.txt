@@ -1,0 +1,8 @@
+dfs	۰	٬	٫	؉	٪	#	؛	-	×۱۰^	∞	NaN	٫	٬	Rs	PKR	٪	؉	‎-‎
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.fo	فاروئے
+lang.nb	ناروے بوکمال
+country.PS	فلسطين سيمے
+country.TC	د ترکیے او کیکاسو ټاپو
+country.TF	د فرانسے جنوبي سیمے
+cur.PKR	Rs

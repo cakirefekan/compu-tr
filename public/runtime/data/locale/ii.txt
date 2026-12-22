@@ -1,0 +1,34 @@
+eras	ꃅꋊꂿ	ꃅꋊꊂ
+ampm	ꎸꄑ	ꁯꋒ
+months	ꋍꆪ	ꑍꆪ	ꌕꆪ	ꇖꆪ	ꉬꆪ	ꃘꆪ	ꏃꆪ	ꉆꆪ	ꈬꆪ	ꊰꆪ	ꊯꊪꆪ	ꊰꑋꆪ	
+shortMonths	ꋍꆪ	ꑍꆪ	ꌕꆪ	ꇖꆪ	ꉬꆪ	ꃘꆪ	ꏃꆪ	ꉆꆪ	ꈬꆪ	ꊰꆪ	ꊯꊪꆪ	ꊰꑋꆪ	
+weekdays		ꑬꆏꑍ	ꆏꊂꋍ	ꆏꊂꑍ	ꆏꊂꌕ	ꆏꊂꇖ	ꆏꊂꉬ	ꆏꊂꃘ
+shortWeekdays		ꑬꆏ	ꆏꋍ	ꆏꑍ	ꆏꌕ	ꆏꇖ	ꆏꉬ	ꆏꃘ
+lang.ar	ꀊꇁꀨꉙ
+lang.de	ꄓꇩꉙ
+lang.en	ꑱꇩꉙ
+lang.es	ꑭꀠꑸꉙ
+lang.fr	ꃔꇩꉙ
+lang.hi	ꑴꄃꉙ
+lang.ii	ꆈꌠꉙ
+lang.it	ꑴꄊꆺꉙ
+lang.ja	ꏝꀪꉙ
+lang.nl	ꉿꇂꉙ
+lang.pt	ꁍꄨꑸꉙ
+lang.ro	ꇆꂷꆀꑸꉙ
+lang.ru	ꊉꇩꉙ
+lang.sw	ꌖꑟꆺꉙ
+lang.zh	ꍏꇩꉙ
+country.BE	ꀘꆹꏃ
+country.BR	ꀠꑭ
+country.CN	ꍏꇩ
+country.DE	ꄓꇩ
+country.FR	ꃔꇩ
+country.GB	ꑱꇩ
+country.IN	ꑴꄗ
+country.IT	ꑴꄊꆺ
+country.JP	ꏝꀪ
+country.MX	ꃀꑭꇬ
+country.RU	ꊉꇆꌦ
+country.US	ꂰꇩ
+cur.CNY	¥

@@ -1,0 +1,4 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	КМ	BAM	%	‰	-
+week	2	1
+cur.THB
+cur.HRK

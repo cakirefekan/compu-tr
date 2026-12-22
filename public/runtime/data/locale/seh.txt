@@ -1,0 +1,218 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00¤
+eras	AC	AD
+months	Janeiro	Fevreiro	Marco	Abril	Maio	Junho	Julho	Augusto	Setembro	Otubro	Novembro	Decembro	
+shortMonths	Jan	Fev	Mar	Abr	Mai	Jun	Jul	Aug	Set	Otu	Nov	Dec	
+weekdays		Dimingu	Chiposi	Chipiri	Chitatu	Chinai	Chishanu	Sabudu
+shortWeekdays		Dim	Pos	Pir	Tat	Nai	Sha	Sab
+date	EEEE, d 'de' MMMM 'de' y	d 'de' MMMM 'de' y	d 'de' MMM 'de' y	d/M/y
+lang.ak	akan
+lang.am	amárico
+lang.ar	árabe
+lang.be	bielo-russo
+lang.bg	búlgaro
+lang.bn	bengali
+lang.cs	tcheco
+lang.de	alemão
+lang.el	grego
+lang.en	inglês
+lang.es	espanhol
+lang.fa	persa
+lang.fr	francês
+lang.ha	hausa
+lang.hi	hindi
+lang.hu	húngaro
+lang.id	indonésio
+lang.ig	ibo
+lang.in	indonésio
+lang.it	italiano
+lang.ja	japonês
+lang.jv	javanês
+lang.km	cmer
+lang.ko	coreano
+lang.ms	malaio
+lang.my	birmanês
+lang.ne	nepalês
+lang.nl	holandês
+lang.pa	panjabi
+lang.pl	polonês
+lang.pt	português
+lang.ro	romeno
+lang.ru	russo
+lang.rw	kinyarwanda
+lang.so	somali
+lang.sv	sueco
+lang.ta	tâmil
+lang.th	tailandês
+lang.tr	turco
+lang.uk	ucraniano
+lang.ur	urdu
+lang.vi	vietnamita
+lang.yo	iorubá
+lang.zh	chinês
+lang.zu	zulu
+country.AE	Emirados Árabes Unidos
+country.AF	Afeganistão
+country.AG	Antígua e Barbuda
+country.AL	Albânia
+country.AM	Armênia
+country.AS	Samoa Americana
+country.AT	Áustria
+country.AU	Austrália
+country.AZ	Azerbaijão
+country.BA	Bósnia-Herzegovina
+country.BE	Bélgica
+country.BF	Burquina Faso
+country.BG	Bulgária
+country.BM	Bermudas
+country.BO	Bolívia
+country.BR	Brasil
+country.BT	Butão
+country.BW	Botsuana
+country.CA	Canadá
+country.CD	Congo-Kinshasa
+country.CF	República Centro-Africana
+country.CG	Congo
+country.CH	Suíça
+country.CI	Costa do Marfim
+country.CK	Ilhas Cook
+country.CM	República dos Camarões
+country.CO	Colômbia
+country.CV	Cabo Verde
+country.CY	Chipre
+country.CZ	República Tcheca
+country.DE	Alemanha
+country.DJ	Djibuti
+country.DK	Dinamarca
+country.DO	República Dominicana
+country.DZ	Argélia
+country.EC	Equador
+country.EE	Estônia
+country.EG	Egito
+country.ER	Eritréia
+country.ES	Espanha
+country.ET	Etiópia
+country.FI	Finlândia
+country.FK	Ilhas Malvinas
+country.FM	Micronésia
+country.FR	França
+country.GA	Gabão
+country.GB	Reino Unido
+country.GD	Granada
+country.GE	Geórgia
+country.GF	Guiana Francesa
+country.GH	Gana
+country.GL	Groênlandia
+country.GM	Gâmbia
+country.GN	Guiné
+country.GP	Guadalupe
+country.GQ	Guiné Equatorial
+country.GR	Grécia
+country.GW	Guiné Bissau
+country.GY	Guiana
+country.HR	Croácia
+country.HU	Hungria
+country.ID	Indonésia
+country.IE	Irlanda
+country.IN	Índia
+country.IQ	Iraque
+country.IR	Irã
+country.IS	Islândia
+country.IT	Itália
+country.JO	Jordânia
+country.JP	Japão
+country.KE	Quênia
+country.KG	Quirguistão
+country.KH	Camboja
+country.KI	Quiribati
+country.KM	Comores
+country.KN	São Cristovão e Nevis
+country.KP	Coréia do Norte
+country.KR	Coréia do Sul
+country.KY	Ilhas Caiman
+country.KZ	Casaquistão
+country.LB	Líbano
+country.LC	Santa Lúcia
+country.LR	Libéria
+country.LS	Lesoto
+country.LT	Lituânia
+country.LU	Luxemburgo
+country.LV	Letônia
+country.LY	Líbia
+country.MA	Marrocos
+country.MC	Mônaco
+country.MD	Moldávia
+country.MH	Ilhas Marshall
+country.MM	Mianmar
+country.MN	Mongólia
+country.MP	Ilhas Marianas do Norte
+country.MQ	Martinica
+country.MR	Mauritânia
+country.MU	Maurício
+country.MV	Maldivas
+country.MX	México
+country.MY	Malásia
+country.MZ	Moçambique
+country.NA	Namíbia
+country.NC	Nova Caledônia
+country.NE	Níger
+country.NF	Ilhas Norfolk
+country.NG	Nigéria
+country.NI	Nicarágua
+country.NL	Holanda
+country.NO	Noruega
+country.NZ	Nova Zelândia
+country.OM	Omã
+country.PA	Panamá
+country.PF	Polinésia Francesa
+country.PG	Papua-Nova Guiné
+country.PH	Filipinas
+country.PK	Paquistão
+country.PL	Polônia
+country.PM	Saint Pierre e Miquelon
+country.PN	Pitcairn
+country.PR	Porto Rico
+country.PS	Território da Palestina
+country.PY	Paraguai
+country.QA	Catar
+country.RE	Reunião
+country.RO	Romênia
+country.RU	Rússia
+country.RW	Ruanda
+country.SA	Arábia Saudita
+country.SB	Ilhas Salomão
+country.SD	Sudão
+country.SE	Suécia
+country.SG	Cingapura
+country.SH	Santa Helena
+country.SI	Eslovênia
+country.SK	Eslováquia
+country.SL	Serra Leoa
+country.SO	Somália
+country.ST	São Tomé e Príncipe
+country.SY	Síria
+country.SZ	Suazilândia
+country.TC	Ilhas Turks e Caicos
+country.TD	Chade
+country.TH	Tailândia
+country.TJ	Tadjiquistão
+country.TL	Timor Leste
+country.TM	Turcomenistão
+country.TN	Tunísia
+country.TR	Turquia
+country.TT	Trinidad e Tobago
+country.UA	Ucrânia
+country.US	Estados Unidos
+country.UY	Uruguai
+country.UZ	Uzbequistão
+country.VA	Vaticano
+country.VC	São Vicente e Granadinas
+country.VG	Ilhas Virgens Britânicas
+country.VI	Ilhas Virgens dos EUA
+country.VN	Vietnã
+country.WF	Wallis e Futuna
+country.YE	Iêmen
+country.ZA	África do Sul
+country.ZM	Zâmbia
+country.ZW	Zimbábue
+cur.MZN	MTn

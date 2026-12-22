@@ -1,0 +1,279 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	CC	OC
+ampm	yb	yh
+months	Ionawr	Chwefror	Mawrth	Ebrill	Mai	Mehefin	Gorffennaf	Awst	Medi	Hydref	Tachwedd	Rhagfyr	
+shortMonths	Ion	Chwef	Maw	Ebr	Mai	Meh	Gorff	Awst	Medi	Hyd	Tach	Rhag	
+weekdays		Dydd Sul	Dydd Llun	Dydd Mawrth	Dydd Mercher	Dydd Iau	Dydd Gwener	Dydd Sadwrn
+shortWeekdays		Sul	Llun	Maw	Mer	Iau	Gwen	Sad
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/yy
+datetime	{1}, {0}	{1}, {0}	{1} {0}	{1} {0}
+lang.aa	Affareg
+lang.ab	Abchaseg
+lang.ae	Afestaneg
+lang.af	Affricaneg
+lang.ak	Acaneg
+lang.am	Amhareg
+lang.an	Aragoneg
+lang.ar	Arabeg
+lang.as	Asameg
+lang.av	Afareg
+lang.ay	Aymareg
+lang.az	Aserbaijaneg
+lang.ba	Bashcorteg
+lang.be	Belarwseg
+lang.bg	Bwlgareg
+lang.bm	Bambareg
+lang.bn	Bengaleg
+lang.bo	Tibeteg
+lang.br	Llydaweg
+lang.bs	Bosnieg
+lang.ca	Catalaneg
+lang.ce	Tsietsieneg
+lang.ch	Tsiamorro
+lang.co	Corseg
+lang.cr	Cri
+lang.cs	Tsieceg
+lang.cu	Hen Slafoneg
+lang.cv	Tshwfasheg
+lang.cy	Cymraeg
+lang.da	Daneg
+lang.de	Almaeneg
+lang.dv	Difehi
+lang.el	Groeg
+lang.en	Saesneg
+lang.es	Sbaeneg
+lang.et	Estoneg
+lang.eu	Basgeg
+lang.fa	Perseg
+lang.ff	Ffwla
+lang.fi	Ffinneg
+lang.fj	Ffijïeg
+lang.fo	Ffaröeg
+lang.fr	Ffrangeg
+lang.fy	Ffriseg y Gorllewin
+lang.ga	Gwyddeleg
+lang.gd	Gaeleg yr Alban
+lang.gl	Galisieg
+lang.gn	Guaraní
+lang.gu	Gwjarati
+lang.gv	Manaweg
+lang.ha	Hawsa
+lang.he	Hebraeg
+lang.hr	Croateg
+lang.ht	Creol Haiti
+lang.hu	Hwngareg
+lang.hy	Armeneg
+lang.id	Indoneseg
+lang.ii	Nwosw
+lang.ik	Inwpiaceg
+lang.in	Indoneseg
+lang.is	Islandeg
+lang.it	Eidaleg
+lang.iu	Inwctitwt
+lang.iw	Hebraeg
+lang.ja	Japaneeg
+lang.ji	Iddew-Almaeneg
+lang.jv	Jafanaeg
+lang.ka	Georgeg
+lang.kg	Congo
+lang.kk	Casacheg
+lang.km	Chmereg
+lang.ko	Coreeg
+lang.kr	Canwri
+lang.ks	Cashmireg
+lang.ku	Cwrdeg
+lang.kv	Comi
+lang.kw	Cernyweg
+lang.ky	Cirgiseg
+lang.la	Lladin
+lang.lb	Lwcsembwrgeg
+lang.li	Limbwrgeg
+lang.lo	Laoeg
+lang.lt	Lithwaneg
+lang.lv	Latfieg
+lang.mg	Malagaseg
+lang.mh	Marsialeg
+lang.mi	Māori
+lang.mk	Macedoneg
+lang.mn	Mongoleg
+lang.ms	Maleieg
+lang.mt	Malteg
+lang.my	Byrmaneg
+lang.na	Nawrŵeg
+lang.nb	Norwyeg Bokmål
+lang.nd	Ndebele Gogleddol
+lang.ne	Nepaleg
+lang.nl	Iseldireg
+lang.nn	Norwyeg Nynorsk
+lang.no	Norwyeg
+lang.nr	Ndebele Deheuol
+lang.nv	Nafaho
+lang.ny	Nianja
+lang.oc	Ocsitaneg
+lang.os	Oseteg
+lang.pa	Pwnjabeg
+lang.pl	Pwyleg
+lang.pt	Portiwgaleg
+lang.rm	Románsh
+lang.rn	Rwndi
+lang.ro	Rwmaneg
+lang.ru	Rwseg
+lang.rw	Ciniarŵandeg
+lang.sa	Sansgrit
+lang.sc	Sardeg
+lang.se	Sami Gogleddol
+lang.si	Sinhaleg
+lang.sk	Slofaceg
+lang.sl	Slofeneg
+lang.sm	Samöeg
+lang.so	Somaleg
+lang.sq	Albaneg
+lang.sr	Serbeg
+lang.st	Sesotheg Deheuol
+lang.su	Swndaneg
+lang.sv	Swedeg
+lang.ta	Tamileg
+lang.tg	Tajiceg
+lang.tk	Tyrcmeneg
+lang.to	Tongeg
+lang.tr	Tyrceg
+lang.ts	Tsongaeg
+lang.tt	Tatareg
+lang.ty	Tahitïeg
+lang.ug	Uighur
+lang.uk	Wcreineg
+lang.ur	Wrdw
+lang.uz	Wsbeceg
+lang.ve	Fendeg
+lang.vi	Fietnameg
+lang.vo	Folapük
+lang.wa	Walwneg
+lang.wo	Woloff
+lang.yi	Iddew-Almaeneg
+lang.yo	Iorwba
+lang.zh	Tsieinëeg
+lang.zu	Swlw
+country.AE	Emiradau Arabaidd Unedig
+country.AG	Antigua a Barbuda
+country.AR	Yr Ariannin
+country.AS	Samoa America
+country.AT	Awstria
+country.AU	Awstralia
+country.AX	Ynysoedd Åland
+country.AZ	Aserbaijan
+country.BA	Bosnia a Herzegovina
+country.BE	Gwlad Belg
+country.BG	Bwlgaria
+country.BL	Saint Barthélemy
+country.BO	Bolifia
+country.BQ	Antilles yr Iseldiroedd
+country.BR	Brasil
+country.BS	Y Bahamas
+country.BV	Ynys Bouvet
+country.BY	Belarws
+country.CC	Ynysoedd Cocos (Keeling)
+country.CD	Y Congo - Kinshasa
+country.CF	Gweriniaeth Canolbarth Affrica
+country.CG	Y Congo - Brazzaville
+country.CH	Y Swistir
+country.CK	Ynysoedd Cook
+country.CM	Camerŵn
+country.CN	Tsieina
+country.CU	Ciwba
+country.CV	Cabo Verde
+country.CX	Ynys y Nadolig
+country.CZ	Tsiecia
+country.DE	Yr Almaen
+country.DK	Denmarc
+country.DO	Gweriniaeth Dominica
+country.EG	Yr Aifft
+country.EH	Gorllewin Sahara
+country.ES	Sbaen
+country.FI	Y Ffindir
+country.FK	Ynysoedd y Falkland/Malvinas
+country.FO	Ynysoedd Ffaro
+country.FR	Ffrainc
+country.GB	Y Deyrnas Unedig
+country.GF	Guyane Ffrengig
+country.GG	Ynys y Garn
+country.GL	Yr Ynys Las
+country.GN	Gini
+country.GQ	Gini Gyhydeddol
+country.GR	Gwlad Groeg
+country.GS	De Georgia ac Ynysoedd Sandwich y De
+country.GW	Guiné-Bissau
+country.HK	Hong Kong SAR Tsieina
+country.HM	Ynys Heard ac Ynysoedd McDonald
+country.HU	Hwngari
+country.IE	Iwerddon
+country.IM	Ynys Manaw
+country.IO	Tiriogaeth Brydeinig Cefnfor India
+country.IQ	Irac
+country.IS	Gwlad yr Iâ
+country.IT	Yr Eidal
+country.JO	Gwlad Iorddonen
+country.KN	Saint Kitts a Nevis
+country.KP	Gogledd Corea
+country.KR	De Corea
+country.KY	Ynysoedd Cayman
+country.LB	Libanus
+country.LC	Saint Lucia
+country.LT	Lithwania
+country.LU	Lwcsembwrg
+country.LV	Latfia
+country.MA	Moroco
+country.MD	Moldofa
+country.MF	Saint Martin
+country.MH	Ynysoedd Marshall
+country.MK	Gogledd Macedonia
+country.MO	Macau SAR Tsieina
+country.MP	Ynysoedd Gogledd Mariana
+country.MV	Y Maldives
+country.MX	Mecsico
+country.NC	Caledonia Newydd
+country.NF	Ynys Norfolk
+country.NL	Yr Iseldiroedd
+country.NO	Norwy
+country.NZ	Seland Newydd
+country.PE	Periw
+country.PF	Polynesia Ffrengig
+country.PG	Papua Guinea Newydd
+country.PH	Y Philipinau
+country.PL	Gwlad Pwyl
+country.PM	Saint-Pierre-et-Miquelon
+country.PN	Ynysoedd Pitcairn
+country.PS	Tiriogaethau Palesteinaidd
+country.PT	Portiwgal
+country.RO	Rwmania
+country.RU	Rwsia
+country.SB	Ynysoedd Solomon
+country.SD	Swdan
+country.SH	Saint Helena
+country.SI	Slofenia
+country.SJ	Svalbard a Jan Mayen
+country.SK	Slofacia
+country.SS	De Swdan
+country.ST	São Tomé a Príncipe
+country.TC	Ynysoedd Turks a Caicos
+country.TD	Tsiad
+country.TF	Tiroedd Deheuol ac Antarctig Ffrainc
+country.TH	Gwlad Thai
+country.TJ	Tajicistan
+country.TM	Tyrcmenistan
+country.TN	Tiwnisia
+country.TR	Twrci
+country.TT	Trinidad a Tobago
+country.UA	Wcráin
+country.UM	Ynysoedd Pellennig UDA
+country.US	Yr Unol Daleithiau
+country.VA	Y Fatican
+country.VC	Saint Vincent a’r Grenadines
+country.VG	Ynysoedd Gwyryf Prydain
+country.VI	Ynysoedd Gwyryf yr Unol Daleithiau
+country.VN	Fietnam
+country.WF	Wallis a Futuna
+country.ZA	De Affrica
+cur.THB	฿
+cur.KRW
+cur.XXX
+cur.PHP

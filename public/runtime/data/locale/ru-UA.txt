@@ -1,0 +1,11 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	не число	,	 	₴	UAH	%	‰	-
+week	2	1
+country.AE	Объединенные Арабские Эмираты
+country.BV	О-в Буве
+country.CK	О-ва Кука
+country.CX	О-в Рождества
+country.HM	О-ва Херд и Макдональд
+country.NF	О-в Норфолк
+country.TL	Тимор-Лесте
+country.UM	Малые Тихоокеанские Отдаленные Острова США
+cur.PHP

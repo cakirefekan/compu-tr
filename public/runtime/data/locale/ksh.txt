@@ -1,0 +1,397 @@
+dfs	0	 	,	‰	%	#	;	−	×10^	∞	NaN	,	 	¤	XXX	%	‰	−
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	v. Chr.	n. Chr.
+ampm	Uhr vörmiddaachs	Uhr nommendaachs
+months	Jannewa	Fäbrowa	Määz	Aprell	Mai	Juuni	Juuli	Oujoß	Septämber	Oktohber	Novämber	Dezämber	
+shortMonths	Jan	Fäb	Mäz	Apr	Mai	Jun	Jul	Ouj	Säp	Okt	Nov	Dez	
+weekdays		Sunndaach	Mohndaach	Dinnsdaach	Metwoch	Dunnersdaach	Friidaach	Samsdaach
+shortWeekdays		Su.	Mo.	Di.	Me.	Du.	Fr.	Sa.
+date	EEEE, 'dä' d. MMMM y	d. MMMM y	d. MMM. y	d. M. y
+lang.aa	Afahresch
+lang.ab	Abchahsesch
+lang.ae	Avästahnesch
+lang.ak	Akahnesch
+lang.am	Amhahresch
+lang.an	Arrajonehsesch
+lang.ar	Arahbesch
+lang.as	Aßamehsesch
+lang.av	Avahresch
+lang.ay	Aimahresch
+lang.az	Asserbaidschahnesch
+lang.ba	Baschkihresch
+lang.be	Wiißrußesch
+lang.bg	Bulljahresch
+lang.bi	Bislahmesch
+lang.bn	Bängjahlesch
+lang.bo	Tibehtesch
+lang.br	Bettohnesch
+lang.bs	Boßnesch
+lang.ca	Kattalahnesch
+lang.ce	Tschätschehnesch
+lang.ch	Chamorru
+lang.co	Korsesch
+lang.cs	Tschäschesch
+lang.cu	Kerscheßlahwesch
+lang.cv	Tschowaschesch
+lang.cy	Wallihsesch
+lang.da	Dähnesch
+lang.de	Deutsch
+lang.dv	Divehjesch
+lang.dz	Butahnesch
+lang.el	Jrihschesch
+lang.en	Änglesch
+lang.es	Schpahnesch
+lang.et	Äßnesch
+lang.eu	Baskesch
+lang.fa	Pärsesch
+lang.ff	Fulfulde
+lang.fi	Finnesch
+lang.fj	Fihdschesch
+lang.fo	Färröhresch
+lang.fr	Franzühsesch
+lang.fy	Wäßfrihsesch
+lang.ga	Ihresch
+lang.gl	Jallihzesch
+lang.gn	Juwarahnesch
+lang.gu	Gutscharatesch
+lang.gv	Mangx
+lang.ha	Haußa
+lang.he	Hebrähjesch
+lang.hi	Hinndi
+lang.hr	Krowatesch
+lang.ht	Ha’iihtesch
+lang.hu	Unnjarresch
+lang.hy	Armehnesch
+lang.hz	Herrehro
+lang.ia	de Interlingua
+lang.id	Indonehsesch
+lang.in	Indonehsesch
+lang.io	Ihdo
+lang.is	Ißlänndesch
+lang.it	Etalljähnesch
+lang.iw	Hebrähjesch
+lang.ja	Japahnesch
+lang.ji	Jiddesch
+lang.jv	Javahnesch
+lang.ka	Je’orjesch
+lang.ki	Rekohjo
+lang.kj	Oschivambo
+lang.kk	Kassakkesch
+lang.kl	Jröhnländesch
+lang.ko	Korrejaanesch
+lang.kr	Kanuhresch
+lang.ks	Kaschmihresch
+lang.ku	Kurrdesch
+lang.kv	Kohmesch
+lang.kw	Kornesch
+lang.ky	Kirjihsesch
+lang.la	Lateijnesch
+lang.lb	Luxemborjesch
+lang.lg	Lugannda
+lang.li	Lemburjesch
+lang.ln	Lingjalla
+lang.lo	Lahootesch
+lang.lt	Littouesch
+lang.lu	Kiluba
+lang.lv	Lättesch
+lang.mg	Madajaßkesch
+lang.mh	Maschallehsesch
+lang.mi	Ma’ohresch
+lang.mk	Mazedohnesch
+lang.ml	Mallajalam
+lang.mn	Mongjohlesch
+lang.mr	Marrahtesch
+lang.ms	Mallaijesch
+lang.mt	Maltehsesch
+lang.my	Burmehsesch
+lang.na	Nauruhesch
+lang.nb	Norrwehjesch Bokmål
+lang.nd	Nood-Ndebele
+lang.ne	Nepallehsesch
+lang.ng	Ndongjahnesch
+lang.nl	Holländesch
+lang.nn	Neu Norrwehjesch
+lang.no	Norrwehjesch
+lang.nv	Navvacho
+lang.ny	Schi-Schewa
+lang.or	Oriija
+lang.os	Oßeetesch
+lang.pa	Panschaabesch
+lang.pl	Pollnesch
+lang.ps	Paschtuunesch
+lang.pt	Pochtojesesch
+lang.qu	Kättschowa
+lang.rm	Rätoromaanesch
+lang.rn	K-Rundesch
+lang.ro	Rumänesch
+lang.ru	Rußßesch
+lang.rw	Kinja-Ruandesch
+lang.sd	Sinndi
+lang.se	Nood-Lappländesch
+lang.sg	Sangjo
+lang.si	Singjaleesesch
+lang.sk	ẞlovakesch
+lang.sl	ẞloveenesch
+lang.sm	Sammohanesch
+lang.sn	Schi-Schona
+lang.so	Somahlesch
+lang.sq	Albahnesch
+lang.sr	Särbesch
+lang.ss	Si-Swatesch
+lang.st	Söd-Sooto
+lang.su	Sindanehsesch
+lang.sv	Schwehdesch
+lang.sw	Suahehlesch
+lang.ta	Tamihlesch
+lang.te	Telluhju
+lang.tg	Tadschihkesch
+lang.th	Tailändesch
+lang.ti	Tijrenejahnesch
+lang.tk	Törkmehnesch
+lang.tl	Tajalloch
+lang.tn	Se-Zwahnesch
+lang.to	Tongjahnesch
+lang.tr	Törkesch
+lang.ts	Xi-Zongjahnesch
+lang.tt	Tattahresch
+lang.ty	Tahihtesch
+lang.ug	Uj’juhresch
+lang.uk	Ukrainesch
+lang.ur	Urdu/Hindi
+lang.uz	Ußbehkesch
+lang.ve	Wenda
+lang.vi	Vijätnammehsesch
+lang.wa	Walohnesch
+lang.wo	Woloff
+lang.xh	Isi-Khohsa
+lang.yi	Jiddesch
+lang.yo	Joruhba
+lang.zh	Schinehsesch (Mandarin)
+lang.zu	Suhlu
+country.AE	Vereinschte Arrabesche Emmirate
+country.AF	Afjaanistahn
+country.AG	Antigwa un Barbuda
+country.AI	Anggwilla
+country.AL	Albaanije
+country.AM	Arrmeenije
+country.AO	Angjoola
+country.AQ	der Södpol
+country.AR	Ajjentiinije
+country.AS	Ammerikaanesch Sammoha
+country.AT	Öösterisch
+country.AU	Austraalije
+country.AX	de Ohland-Enselle
+country.AZ	Asserbaidschahn
+country.BA	Boßnije un Herzegovina
+country.BB	de Ensel Barbados
+country.BD	Bangladesch
+country.BE	Bellje
+country.BF	Bukkinna-Faase
+country.BG	Bulljaarije
+country.BH	Bachrain
+country.BJ	dä Benin
+country.BL	de Zint Battälmi-Enselle
+country.BM	de Bermudas
+country.BO	Bolliivije
+country.BQ	de karribbesche Nederläng
+country.BR	Brasilije
+country.BS	de Bahamas
+country.BT	Buttaan
+country.BV	de Buvee-Ensel
+country.BW	Bozwaana
+country.BY	Wießrußland
+country.CA	Kanada
+country.CC	de Kokkos-Enselle
+country.CD	dä Konggo (Kinschasa)
+country.CF	de Zäntraalaffrikaanesche Republik
+country.CG	dä Konggo (Brassavill)
+country.CH	de Schweiz
+country.CI	Älfebeijn-Köß
+country.CK	de Kuuk-Enselle
+country.CL	Schiile
+country.CM	Kammeruhn
+country.CN	Schiina
+country.CO	Kolumbije
+country.CR	Kostarika
+country.CU	Kuhba
+country.CV	de kapvärdesche Enselle
+country.CX	de Weihnaachs-Ensel
+country.CY	Züppere
+country.CZ	de Tschäschei
+country.DE	Doütschland
+country.DJ	Dschibutti
+country.DK	Dänemark
+country.DM	Dominnika
+country.DO	de Dommenekaanesche Reppublik
+country.DZ	Alljeerije
+country.EC	Äkwador
+country.EE	Äßland
+country.EG	Äjüpte
+country.EH	Wäß-Sahara
+country.ER	Äritreja
+country.ES	Schpaanije
+country.ET	Ättijoopije
+country.FI	Finnland
+country.FJ	de Fidschi-Endelle
+country.FK	de Falkland-Enselle
+country.FM	Mikroneesije
+country.FO	de Färrör-Enselle
+country.FR	Frankrisch
+country.GA	Jabuhn
+country.GB	Jruußbrettannije
+country.GD	Jrenahda
+country.GE	Jeorrjije
+country.GF	Franzüüsesch Jujaana
+country.GG	Jöönsei
+country.GH	Jaana
+country.GI	Jibralltaa
+country.GL	Jröhnland
+country.GM	Jambija
+country.GN	Jinneha
+country.GP	Juadelupp
+country.GQ	Äquatorial Jineeja
+country.GR	Jriescheland
+country.GS	Söd-Jeorjie un de södlijje Botteramms-Enselle
+country.GT	Juwatemahla
+country.GU	Juham
+country.GW	Jinneha_Bißau
+country.GY	Jujaana
+country.HK	Hongkong
+country.HM	de Heart Ensel un de McDonald-Enselle
+country.HR	Krowazije
+country.HT	Ha’itti
+country.HU	Unjann
+country.ID	Indoneesije
+country.IE	Irrland
+country.IL	Ißraäl
+country.IM	de Ensel Män
+country.IN	Indije
+country.IQ	Irak
+country.IR	Persije
+country.IS	Ißland
+country.IT	Itaalije
+country.JE	Jööseh
+country.JM	Jammaika
+country.JO	Jordaanije
+country.KE	Keenija
+country.KG	Kirrjiisije
+country.KH	Kambodscha
+country.KM	de Kommoore
+country.KN	Zint Kitts un Nevis
+country.KP	Nood-Koreja
+country.KR	Söd-Koreja
+country.KW	Kuweit
+country.KY	de Kaiman-Enselle
+country.KZ	Kassakstahn
+country.LA	La’os
+country.LB	Lebbannon
+country.LC	de Ensel Zint-Lutscha
+country.LI	Lischteschtein
+country.LR	Libeerija
+country.LS	Lesooto
+country.LT	Littaue
+country.LU	Luxembursch
+country.LV	Lätland
+country.LY	Libbije
+country.MA	Marokko
+country.MC	Monakko
+country.MD	Moldaavije
+country.ME	et Monteneejro
+country.MF	de Zint-Määtes-Ensel
+country.MG	Maddajaska
+country.MH	de Machschall-Enselle
+country.ML	Maali
+country.MM	Birma
+country.MN	Mongjolei
+country.MO	Makau
+country.MP	de nöödlijje Marijanne-Enselle
+country.MQ	Machtinik
+country.MR	Mautitaanije
+country.MS	Mongßerrat
+country.MU	Maurizijus
+country.MV	Mallediive
+country.MX	Mäxiko
+country.MY	Malaisije
+country.MZ	Mosambik
+country.NA	Namiibije
+country.NC	Neuschottland
+country.NE	Nijer
+country.NF	de Noofok-Ensel
+country.NG	Nikaraagua
+country.NI	Nikarahguwa
+country.NL	de Nederläng
+country.NO	Norrweeje
+country.NP	Nepall
+country.NZ	Neuseeland
+country.PA	Pannama
+country.PE	Perruh
+country.PF	Franzüüsesch Pollineesije
+country.PG	Papuwa Neujineeja
+country.PH	Fillipiine
+country.PK	Pakistahn
+country.PL	Pole
+country.PM	Zint Pjäär un Mikelong
+country.PN	de Pitkärn-Ensel
+country.PR	Pochtoriko
+country.PS	Palästina
+country.PT	Pochtojall
+country.PW	Pallau
+country.PY	Parraguwai
+country.QA	Kataa
+country.RE	Rehunjohn
+country.RO	Romäänije
+country.RS	Särbije
+country.RU	Rußland
+country.RW	Ruanda
+country.SA	Saudi Arraabije
+country.SB	de Solomone-Enselle
+country.SC	de Seischälle
+country.SD	Noodsudahn
+country.SE	Schweede
+country.SG	Singjapuur
+country.SH	de Ensel Zint Hellena
+country.SI	ẞloveenije
+country.SJ	de Enselle Svalbard un Jan Mayen
+country.SK	ẞlovakei
+country.SL	Sjärra Lejone
+country.SM	San-Marino
+country.SN	der Sennejall
+country.SO	Somaalije
+country.SR	Sürinamm
+country.SS	Södsudahn
+country.ST	Zint Tommeh un Printschipe
+country.SV	Äl Slavadohr
+country.SX	Zint Maarten
+country.SY	Sürije
+country.SZ	ẞwaasiland
+country.TC	de Enselle Turks un Kaikos
+country.TD	der Tschadd
+country.TF	Franzüüsesche Södsee-Enselle
+country.TG	Toojo
+country.TH	Tailand
+country.TJ	Tadschikistahn
+country.TL	Oß-Timor
+country.TM	Turkmenistahn
+country.TN	Tuneesije
+country.TO	Tongga
+country.TR	de Törkei
+country.TT	Trinidad un Tobähjo
+country.TZ	Tansanija
+country.UA	de Ukra’iine
+country.UG	Ujanda
+country.UM	de Vereineschte Schtaate vun Amärrika ier ußerhallef jelääje Enselsche
+country.US	de vereineschte Schtaate vun Ammärrika
+country.UY	Urrujwai
+country.UZ	Ußbeekistahn
+country.VA	der Vattikahn
+country.VC	Zint Vinzänz un de Jrenadines-Enselle
+country.VG	de brettesche Juffer-Enselle
+country.VI	de ammärrikahnesche Juffer-Enselle
+country.VN	Vijätnamm
+country.WF	Wallis un Futuna
+country.WS	Sammoha
+country.YE	Jämme
+country.YT	Majott
+country.ZA	de Republik Södaffrika
+country.ZM	Sambija
+country.ZW	Simbabwe

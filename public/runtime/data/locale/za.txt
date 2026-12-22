@@ -1,0 +1,8 @@
+ampm	banhaet	banringzgvaq
+months	ndwenit	ndwenngeih	ndwensam	ndwenseiq	ndwenngux	ndwenloeg	ndwencaet	ndwenbet	ndwengouj	ndwencib	ndwencib’it	ndwencibngeih	
+shortMonths	ndwenit	ndwenngeih	ndwensam	ndwenseiq	ndwenngux	ndwenloeg	ndwencaet	ndwenbet	ndwengouj	ndwencib	ndwencib’it	ndwencibngeih	
+weekdays		ngoenzsinghgiz	singhgizit	singhgizngeih	singhgizsam	singhgizseiq	singhgizhaj	singhgizroek
+shortWeekdays		ngoenzsinghgiz	singhgizit	singhgizngeih	singhgizsam	singhgizseiq	singhgizhaj	singhgizroek
+lang.en	Yinghyij
+lang.za	Vahcuengh
+country.CN	Cunghgoz

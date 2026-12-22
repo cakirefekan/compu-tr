@@ -1,0 +1,9 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	RC	AD
+ampm	a.m.	p.m.
+months	mis Genver	mis Hwevrer	mis Meurth	mis Ebrel	mis Me	mis Metheven	mis Gortheren	mis Est	mis Gwynngala	mis Hedra	mis Du	mis Kevardhu	
+shortMonths	Gen	Hwe	Meu	Ebr	Me	Met	Gor	Est	Gwn	Hed	Du	Kev	
+weekdays		dy Sul	dy Lun	dy Meurth	dy Merher	dy Yow	dy Gwener	dy Sadorn
+shortWeekdays		Sul	Lun	Mth	Mhr	Yow	Gwe	Sad
+lang.kw	kernewek
+country.GB	Rywvaneth Unys

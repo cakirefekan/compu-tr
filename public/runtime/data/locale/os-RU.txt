@@ -1,0 +1,4 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	НН	,	 	₽	RUB	%	‰	-
+week	2	4
+cur.RUB	₽
+cur.GEL

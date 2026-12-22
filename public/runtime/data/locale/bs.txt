@@ -1,0 +1,416 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	p. n. e.	n. e.
+ampm	prijepodne	popodne
+months	januar	februar	mart	april	maj	juni	juli	august	septembar	oktobar	novembar	decembar	
+shortMonths	jan	feb	mar	apr	maj	jun	jul	aug	sep	okt	nov	dec	
+weekdays		nedjelja	ponedjeljak	utorak	srijeda	četvrtak	petak	subota
+shortWeekdays		ned	pon	uto	sri	čet	pet	sub
+date	EEEE, d. MMMM y.	d. MMMM y.	d. MMM y.	d. M. y.
+datetime	{1}, {0}	{1}, {0}	{1} {0}	{1} {0}
+lang.aa	afarski
+lang.ab	abhaski
+lang.ae	avestanski
+lang.af	afrikans
+lang.ak	akan
+lang.am	amharski
+lang.an	aragonski
+lang.ar	arapski
+lang.as	asamski
+lang.av	avarski
+lang.ay	ajmara
+lang.az	azerbejdžanski
+lang.ba	baškirski
+lang.be	bjeloruski
+lang.bg	bugarski
+lang.bi	bislama
+lang.bm	bambara
+lang.bn	bengalski
+lang.bo	tibetanski
+lang.br	bretonski
+lang.bs	bosanski
+lang.ca	katalonski
+lang.ce	čečenski
+lang.ch	čamoro
+lang.co	korzikanski
+lang.cr	kri
+lang.cs	češki
+lang.cu	staroslavenski
+lang.cv	čuvaški
+lang.cy	velški
+lang.da	danski
+lang.de	njemački
+lang.dv	divehi
+lang.dz	džonga
+lang.ee	eve
+lang.el	grčki
+lang.en	engleski
+lang.eo	esperanto
+lang.es	španski
+lang.et	estonski
+lang.eu	baskijski
+lang.fa	perzijski
+lang.ff	fulah
+lang.fi	finski
+lang.fj	fidžijski
+lang.fo	farski
+lang.fr	francuski
+lang.fy	zapadni frizijski
+lang.ga	irski
+lang.gd	škotski galski
+lang.gl	galicijski
+lang.gn	gvarani
+lang.gu	gudžarati
+lang.gv	manks
+lang.ha	hausa
+lang.he	hebrejski
+lang.hi	hindi
+lang.ho	hiri motu
+lang.hr	hrvatski
+lang.ht	haićanski kreolski
+lang.hu	mađarski
+lang.hy	armenski
+lang.hz	herero
+lang.ia	interlingva
+lang.id	indonezijski
+lang.ie	interlingve
+lang.ig	igbo
+lang.ii	sičuan ji
+lang.ik	inupiak
+lang.in	indonezijski
+lang.io	ido
+lang.is	islandski
+lang.it	italijanski
+lang.iu	inuktitut
+lang.iw	hebrejski
+lang.ja	japanski
+lang.ji	jidiš
+lang.jv	javanski
+lang.ka	gruzijski
+lang.kg	kongo
+lang.ki	kikuju
+lang.kj	kuanjama
+lang.kk	kazaški
+lang.kl	kalalisutski
+lang.km	kmerski
+lang.kn	kanada
+lang.ko	korejski
+lang.kr	kanuri
+lang.ks	kašmirski
+lang.ku	kurdski
+lang.kv	komi
+lang.kw	kornski
+lang.ky	kirgiški
+lang.la	latinski
+lang.lb	luksemburški
+lang.lg	ganda
+lang.li	limburški
+lang.ln	lingala
+lang.lo	laoski
+lang.lt	litvanski
+lang.lu	luba-katanga
+lang.lv	latvijski
+lang.mg	malgaški
+lang.mh	maršalski
+lang.mi	maorski
+lang.mk	makedonski
+lang.ml	malajalam
+lang.mn	mongolski
+lang.mr	marati
+lang.ms	malajski
+lang.mt	malteški
+lang.my	burmanski
+lang.na	nauru
+lang.nb	norveški (Bokmal)
+lang.nd	sjeverni ndebele
+lang.ne	nepalski
+lang.ng	ndonga
+lang.nl	nizozemski
+lang.nn	norveški (Nynorsk)
+lang.no	norveški
+lang.nr	južni ndebele
+lang.nv	navaho
+lang.ny	njanja
+lang.oc	oksitanski
+lang.oj	ojibva
+lang.om	oromo
+lang.or	odija
+lang.os	osetski
+lang.pa	pandžapski
+lang.pi	pali
+lang.pl	poljski
+lang.ps	paštu
+lang.pt	portugalski
+lang.qu	kečua
+lang.rm	retoromanski
+lang.rn	rundi
+lang.ro	rumunski
+lang.ru	ruski
+lang.rw	kinjaruanda
+lang.sa	sanskrit
+lang.sc	sardinijski
+lang.sd	sindi
+lang.se	sjeverni sami
+lang.sg	sango
+lang.si	sinhaleški
+lang.sk	slovački
+lang.sl	slovenski
+lang.sm	samoanski
+lang.sn	šona
+lang.so	somalski
+lang.sq	albanski
+lang.sr	srpski
+lang.ss	svati
+lang.st	južni soto
+lang.su	sundanski
+lang.sv	švedski
+lang.sw	svahili
+lang.ta	tamilski
+lang.te	telugu
+lang.tg	tadžički
+lang.th	tajlandski
+lang.ti	tigrinja
+lang.tk	turkmenski
+lang.tl	tagalog
+lang.tn	tsvana
+lang.to	tonganski
+lang.tr	turski
+lang.ts	tsonga
+lang.tt	tatarski
+lang.tw	tvi
+lang.ty	tahićanski
+lang.ug	ujgurski
+lang.uk	ukrajinski
+lang.ur	urdu
+lang.uz	uzbečki
+lang.ve	venda
+lang.vi	vijetnamski
+lang.vo	volapuk
+lang.wa	valun
+lang.wo	volof
+lang.xh	hosa
+lang.yi	jidiš
+lang.yo	jorubanski
+lang.za	zuang
+lang.zh	kineski
+lang.zu	zulu
+country.AD	Andora
+country.AE	Ujedinjeni Arapski Emirati
+country.AF	Afganistan
+country.AG	Antigva i Barbuda
+country.AI	Angvila
+country.AL	Albanija
+country.AM	Armenija
+country.AQ	Antarktika
+country.AS	Američka Samoa
+country.AT	Austrija
+country.AU	Australija
+country.AX	Olandska ostrva
+country.AZ	Azerbejdžan
+country.BA	Bosna i Hercegovina
+country.BD	Bangladeš
+country.BE	Belgija
+country.BG	Bugarska
+country.BH	Bahrein
+country.BL	Sveti Bartolomej
+country.BN	Brunej
+country.BO	Bolivija
+country.BQ	Karipska Holandija
+country.BS	Bahami
+country.BT	Butan
+country.BV	Ostrvo Buve
+country.BW	Bocvana
+country.BY	Bjelorusija
+country.CA	Kanada
+country.CC	Kokosova (Keelingova) ostrva
+country.CD	Demokratska Republika Kongo
+country.CF	Centralnoafrička Republika
+country.CG	Kongo
+country.CH	Švicarska
+country.CI	Obala Slonovače
+country.CK	Kukova ostrva
+country.CL	Čile
+country.CM	Kamerun
+country.CN	Kina
+country.CO	Kolumbija
+country.CR	Kostarika
+country.CU	Kuba
+country.CV	Zelenortska Ostrva
+country.CW	Kurasao
+country.CX	Božićno ostrvo
+country.CY	Kipar
+country.CZ	Češka
+country.DE	Njemačka
+country.DJ	Džibuti
+country.DK	Danska
+country.DM	Dominika
+country.DO	Dominikanska Republika
+country.DZ	Alžir
+country.EC	Ekvador
+country.EE	Estonija
+country.EG	Egipat
+country.EH	Zapadna Sahara
+country.ER	Eritreja
+country.ES	Španija
+country.ET	Etiopija
+country.FI	Finska
+country.FJ	Fidži
+country.FK	Folklandska ostrva
+country.FM	Mikronezija
+country.FO	Farska ostrva
+country.FR	Francuska
+country.GB	Ujedinjeno Kraljevstvo
+country.GE	Gruzija
+country.GF	Francuska Gvajana
+country.GH	Gana
+country.GL	Grenland
+country.GM	Gambija
+country.GN	Gvineja
+country.GP	Gvadalupe
+country.GQ	Ekvatorijalna Gvineja
+country.GR	Grčka
+country.GS	Južna Džordžija i Južna Sendvič ostrva
+country.GT	Gvatemala
+country.GW	Gvineja-Bisao
+country.GY	Gvajana
+country.HK	Hong Kong (SAR Kina)
+country.HM	Ostrvo Heard i arhipelag McDonald
+country.HR	Hrvatska
+country.HU	Mađarska
+country.ID	Indonezija
+country.IE	Irska
+country.IL	Izrael
+country.IM	Ostrvo Man
+country.IN	Indija
+country.IO	Britanska Teritorija u Indijskom Okeanu
+country.IQ	Irak
+country.IS	Island
+country.IT	Italija
+country.JM	Jamajka
+country.KE	Kenija
+country.KG	Kirgistan
+country.KH	Kambodža
+country.KM	Komori
+country.KN	Sveti Kits i Nevis
+country.KP	Sjeverna Koreja
+country.KR	Južna Koreja
+country.KW	Kuvajt
+country.KY	Kajmanska ostrva
+country.KZ	Kazahstan
+country.LB	Liban
+country.LC	Sveta Lucija
+country.LI	Lihtenštajn
+country.LK	Šri Lanka
+country.LR	Liberija
+country.LS	Lesoto
+country.LT	Litvanija
+country.LU	Luksemburg
+country.LV	Latvija
+country.LY	Libija
+country.MA	Maroko
+country.MC	Monako
+country.MD	Moldavija
+country.ME	Crna Gora
+country.MF	Sveti Martin
+country.MG	Madagaskar
+country.MH	Maršalova ostrva
+country.MK	Sjeverna Makedonija
+country.MM	Mijanmar
+country.MN	Mongolija
+country.MO	Makao (SAR Kina)
+country.MP	Sjeverna Marijanska ostrva
+country.MQ	Martinik
+country.MR	Mauritanija
+country.MS	Monserat
+country.MU	Mauricijus
+country.MV	Maldivi
+country.MW	Malavi
+country.MX	Meksiko
+country.MY	Malezija
+country.MZ	Mozambik
+country.NA	Namibija
+country.NC	Nova Kaledonija
+country.NF	Ostrvo Norfolk
+country.NG	Nigerija
+country.NI	Nikaragva
+country.NL	Nizozemska
+country.NO	Norveška
+country.NZ	Novi Zeland
+country.PF	Francuska Polinezija
+country.PG	Papua Nova Gvineja
+country.PH	Filipini
+country.PL	Poljska
+country.PM	Sveti Petar i Mikelon
+country.PN	Pitkernska Ostrva
+country.PR	Porto Riko
+country.PS	Palestinska Teritorija
+country.PY	Paragvaj
+country.QA	Katar
+country.RE	Reunion
+country.RO	Rumunija
+country.RS	Srbija
+country.RU	Rusija
+country.RW	Ruanda
+country.SA	Saudijska Arabija
+country.SB	Solomonska Ostrva
+country.SC	Sejšeli
+country.SE	Švedska
+country.SG	Singapur
+country.SH	Sveta Helena
+country.SI	Slovenija
+country.SJ	Svalbard i Jan Mayen
+country.SK	Slovačka
+country.SL	Sijera Leone
+country.SO	Somalija
+country.SR	Surinam
+country.SS	Južni Sudan
+country.ST	Sao Tome i Principe
+country.SV	Salvador
+country.SX	Sint Marten
+country.SY	Sirija
+country.SZ	Esvatini
+country.TC	Ostrva Turks i Kaikos
+country.TD	Čad
+country.TF	Francuske Južne Teritorije
+country.TH	Tajland
+country.TJ	Tadžikistan
+country.TL	Istočni Timor
+country.TN	Tunis
+country.TR	Turska
+country.TT	Trinidad i Tobago
+country.TW	Tajvan
+country.TZ	Tanzanija
+country.UA	Ukrajina
+country.UM	Američka Vanjska Ostrva
+country.US	Sjedinjene Države
+country.UY	Urugvaj
+country.VA	Vatikan
+country.VC	Sveti Vinsent i Grenadin
+country.VE	Venecuela
+country.VG	Britanska Djevičanska ostrva
+country.VI	Američka Djevičanska ostrva
+country.VN	Vijetnam
+country.WF	Ostrva Valis i Futuna
+country.YE	Jemen
+country.YT	Majote
+country.ZA	Južnoafrička Republika
+country.ZM	Zambija
+country.ZW	Zimbabve
+cur.JPY	¥
+cur.RSD	din.
+cur.BAM	KM
+cur.THB	฿
+cur.HRK	kn
+cur.NZD
+cur.MXN
+cur.XPF
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.AUD
+cur.PHP
+cur.CNY
+cur.USD

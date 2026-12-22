@@ -1,0 +1,470 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	ليس رقمًا	.	,	¤	XXX	‎%‎	‰	‎-
+numpat	#,##0.###	#,##0	#,##0%	‏#,##0.00 ¤;‏-#,##0.00 ¤
+eras	ق.م	م
+ampm	ص	م
+months	يناير	فبراير	مارس	أبريل	مايو	يونيو	يوليو	أغسطس	سبتمبر	أكتوبر	نوفمبر	ديسمبر	
+shortMonths	يناير	فبراير	مارس	أبريل	مايو	يونيو	يوليو	أغسطس	سبتمبر	أكتوبر	نوفمبر	ديسمبر	
+weekdays		الأحد	الاثنين	الثلاثاء	الأربعاء	الخميس	الجمعة	السبت
+shortWeekdays		الأحد	الاثنين	الثلاثاء	الأربعاء	الخميس	الجمعة	السبت
+date	EEEE، d MMMM y	d MMMM y	dd‏/MM‏/y	d‏/M‏/y
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}، {0}	{1}، {0}	{1}، {0}	{1}، {0}
+lang.aa	الأفارية
+lang.ab	الأبخازية
+lang.ae	الأفستية
+lang.af	الأفريقانية
+lang.ak	الأكانية
+lang.am	الأمهرية
+lang.an	الأراغونية
+lang.ar	العربية
+lang.as	الأسامية
+lang.av	الأوارية
+lang.ay	الأيمارا
+lang.az	الأذربيجانية
+lang.ba	الباشكيرية
+lang.be	البيلاروسية
+lang.bg	البلغارية
+lang.bi	البيسلامية
+lang.bm	البامبارا
+lang.bn	البنغالية
+lang.bo	التبتية
+lang.br	البريتونية
+lang.bs	البوسنية
+lang.ca	الكتالانية
+lang.ce	الشيشانية
+lang.ch	التشامورو
+lang.co	الكورسيكية
+lang.cr	الكرى
+lang.cs	التشيكية
+lang.cu	سلافية كنسية
+lang.cv	التشوفاشي
+lang.cy	الويلزية
+lang.da	الدانمركية
+lang.de	الألمانية
+lang.dv	المالديفية
+lang.dz	دزونكا
+lang.ee	الإيوي
+lang.el	اليونانية
+lang.en	الإنجليزية
+lang.eo	الإسبرانتو
+lang.es	الإسبانية
+lang.et	الإستونية
+lang.eu	الباسكية
+lang.fa	الفارسية
+lang.ff	الفولانية
+lang.fi	الفنلندية
+lang.fj	الفيجية
+lang.fo	الفاروية
+lang.fr	الفرنسية
+lang.fy	الفريزيان
+lang.ga	الأيرلندية
+lang.gd	الغيلية الأسكتلندية
+lang.gl	الجاليكية
+lang.gn	الغوارانية
+lang.gu	الغوجاراتية
+lang.gv	المنكية
+lang.ha	الهوسا
+lang.he	العبرية
+lang.hi	الهندية
+lang.ho	الهيري موتو
+lang.hr	الكرواتية
+lang.ht	الكريولية الهايتية
+lang.hu	الهنغارية
+lang.hy	الأرمنية
+lang.hz	الهيريرو
+lang.ia	اللّغة الوسيطة
+lang.id	الإندونيسية
+lang.ie	الإنترلينج
+lang.ig	الإيجبو
+lang.ii	السيتشيون يي
+lang.ik	الإينبياك
+lang.in	الإندونيسية
+lang.io	الإيدو
+lang.is	الأيسلندية
+lang.it	الإيطالية
+lang.iu	الإينكتيتت
+lang.iw	العبرية
+lang.ja	اليابانية
+lang.ji	اليديشية
+lang.jv	الجاوية
+lang.ka	الجورجية
+lang.kg	الكونغو
+lang.ki	الكيكيو
+lang.kj	كوانياما
+lang.kk	الكازاخستانية
+lang.kl	الكالاليست
+lang.km	الخميرية
+lang.kn	الكانادا
+lang.ko	الكورية
+lang.kr	الكانوري
+lang.ks	الكشميرية
+lang.ku	الكردية
+lang.kv	الكومي
+lang.kw	الكورنية
+lang.ky	القيرغيزية
+lang.la	اللاتينية
+lang.lb	اللكسمبورغية
+lang.lg	الغاندا
+lang.li	الليمبورغية
+lang.ln	اللينجالا
+lang.lo	اللاوية
+lang.lt	الليتوانية
+lang.lu	اللوبا كاتانغا
+lang.lv	اللاتفية
+lang.mg	الملغاشي
+lang.mh	المارشالية
+lang.mi	الماورية
+lang.mk	المقدونية
+lang.ml	المالايالامية
+lang.mn	المنغولية
+lang.mr	الماراثية
+lang.ms	الماليزية
+lang.mt	المالطية
+lang.my	البورمية
+lang.na	النورو
+lang.nb	النرويجية بوكمال
+lang.nd	النديبيل الشمالية
+lang.ne	النيبالية
+lang.ng	الندونجا
+lang.nl	الهولندية
+lang.nn	النرويجية نينورسك
+lang.no	النرويجية
+lang.nr	النديبيل الجنوبي
+lang.nv	النافاجو
+lang.ny	النيانجا
+lang.oc	الأوكسيتانية
+lang.oj	الأوجيبوا
+lang.om	الأورومية
+lang.or	الأورية
+lang.os	الأوسيتيك
+lang.pa	البنجابية
+lang.pi	البالية
+lang.pl	البولندية
+lang.ps	البشتو
+lang.pt	البرتغالية
+lang.qu	كيشوا
+lang.rm	الرومانشية
+lang.rn	الرندي
+lang.ro	الرومانية
+lang.ru	الروسية
+lang.rw	الكينيارواندا
+lang.sa	السنسكريتية
+lang.sc	السردينية
+lang.sd	السندية
+lang.se	سامي الشمالية
+lang.sg	السانجو
+lang.si	السنهالية
+lang.sk	السلوفاكية
+lang.sl	السلوفانية
+lang.sm	الساموائية
+lang.sn	الشونا
+lang.so	الصومالية
+lang.sq	الألبانية
+lang.sr	الصربية
+lang.ss	السواتي
+lang.st	السوتو الجنوبية
+lang.su	السوندانية
+lang.sv	السويدية
+lang.sw	السواحلية
+lang.ta	التاميلية
+lang.te	التيلوغوية
+lang.tg	الطاجيكية
+lang.th	التايلاندية
+lang.ti	التغرينية
+lang.tk	التركمانية
+lang.tl	التاغالوغية
+lang.tn	التسوانية
+lang.to	التونغية
+lang.tr	التركية
+lang.ts	السونجا
+lang.tt	التترية
+lang.tw	التوي
+lang.ty	التاهيتية
+lang.ug	الأويغورية
+lang.uk	الأوكرانية
+lang.ur	الأوردية
+lang.uz	الأوزبكية
+lang.ve	الفيندا
+lang.vi	الفيتنامية
+lang.vo	لغة الفولابوك
+lang.wa	الولونية
+lang.wo	الولوفية
+lang.xh	الخوسا
+lang.yi	اليديشية
+lang.yo	اليوروبا
+lang.za	الزهيونج
+lang.zh	الصينية
+lang.zu	الزولو
+country.AD	أندورا
+country.AE	الإمارات العربية المتحدة
+country.AF	أفغانستان
+country.AG	أنتيغوا وبربودا
+country.AI	أنغويلا
+country.AL	ألبانيا
+country.AM	أرمينيا
+country.AO	أنغولا
+country.AQ	أنتاركتيكا
+country.AR	الأرجنتين
+country.AS	ساموا الأمريكية
+country.AT	النمسا
+country.AU	أستراليا
+country.AW	أروبا
+country.AX	جزر آلاند
+country.AZ	أذربيجان
+country.BA	البوسنة والهرسك
+country.BB	بربادوس
+country.BD	بنغلاديش
+country.BE	بلجيكا
+country.BF	بوركينا فاسو
+country.BG	بلغاريا
+country.BH	البحرين
+country.BI	بوروندي
+country.BJ	بنين
+country.BL	سان بارتليمي
+country.BM	برمودا
+country.BN	بروناي
+country.BO	بوليفيا
+country.BQ	هولندا الكاريبية
+country.BR	البرازيل
+country.BS	جزر البهاما
+country.BT	بوتان
+country.BV	جزيرة بوفيه
+country.BW	بوتسوانا
+country.BY	بيلاروس
+country.BZ	بليز
+country.CA	كندا
+country.CC	جزر كوكوس (كيلينغ)
+country.CD	الكونغو - كينشاسا
+country.CF	جمهورية أفريقيا الوسطى
+country.CG	الكونغو - برازافيل
+country.CH	سويسرا
+country.CI	ساحل العاج
+country.CK	جزر كوك
+country.CL	تشيلي
+country.CM	الكاميرون
+country.CN	الصين
+country.CO	كولومبيا
+country.CR	كوستاريكا
+country.CU	كوبا
+country.CV	الرأس الأخضر
+country.CW	كوراساو
+country.CX	جزيرة كريسماس
+country.CY	قبرص
+country.CZ	التشيك
+country.DE	ألمانيا
+country.DJ	جيبوتي
+country.DK	الدانمرك
+country.DM	دومينيكا
+country.DO	جمهورية الدومينيكان
+country.DZ	الجزائر
+country.EC	الإكوادور
+country.EE	إستونيا
+country.EG	مصر
+country.EH	الصحراء الغربية
+country.ER	إريتريا
+country.ES	إسبانيا
+country.ET	إثيوبيا
+country.FI	فنلندا
+country.FJ	فيجي
+country.FK	جزر فوكلاند
+country.FM	ميكرونيزيا
+country.FO	جزر فارو
+country.FR	فرنسا
+country.GA	الغابون
+country.GB	المملكة المتحدة
+country.GD	غرينادا
+country.GE	جورجيا
+country.GF	غويانا الفرنسية
+country.GG	غيرنزي
+country.GH	غانا
+country.GI	جبل طارق
+country.GL	غرينلاند
+country.GM	غامبيا
+country.GN	غينيا
+country.GP	غوادلوب
+country.GQ	غينيا الاستوائية
+country.GR	اليونان
+country.GS	جورجيا الجنوبية وجزر ساندويتش الجنوبية
+country.GT	غواتيمالا
+country.GU	غوام
+country.GW	غينيا بيساو
+country.GY	غيانا
+country.HK	هونغ كونغ الصينية (منطقة إدارية خاصة)
+country.HM	جزيرة هيرد وجزر ماكدونالد
+country.HN	هندوراس
+country.HR	كرواتيا
+country.HT	هايتي
+country.HU	هنغاريا
+country.ID	إندونيسيا
+country.IE	أيرلندا
+country.IL	إسرائيل
+country.IM	جزيرة مان
+country.IN	الهند
+country.IO	الإقليم البريطاني في المحيط الهندي
+country.IQ	العراق
+country.IR	إيران
+country.IS	آيسلندا
+country.IT	إيطاليا
+country.JE	جيرسي
+country.JM	جامايكا
+country.JO	الأردن
+country.JP	اليابان
+country.KE	كينيا
+country.KG	قيرغيزستان
+country.KH	كمبوديا
+country.KI	كيريباتي
+country.KM	جزر القمر
+country.KN	سانت كيتس ونيفيس
+country.KP	كوريا الشمالية
+country.KR	كوريا الجنوبية
+country.KW	الكويت
+country.KY	جزر كايمان
+country.KZ	كازاخستان
+country.LA	لاوس
+country.LB	لبنان
+country.LC	سانت لوسيا
+country.LI	ليختنشتاين
+country.LK	سريلانكا
+country.LR	ليبيريا
+country.LS	ليسوتو
+country.LT	ليتوانيا
+country.LU	لوكسمبورغ
+country.LV	لاتفيا
+country.LY	ليبيا
+country.MA	المغرب
+country.MC	موناكو
+country.MD	مولدوفا
+country.ME	الجبل الأسود
+country.MF	سان مارتن
+country.MG	مدغشقر
+country.MH	جزر مارشال
+country.MK	مقدونيا الشمالية
+country.ML	مالي
+country.MM	ميانمار (بورما)
+country.MN	منغوليا
+country.MO	منطقة ماكاو الإدارية الخاصة
+country.MP	جزر ماريانا الشمالية
+country.MQ	جزر المارتينيك
+country.MR	موريتانيا
+country.MS	مونتسرات
+country.MT	مالطا
+country.MU	موريشيوس
+country.MV	جزر المالديف
+country.MW	ملاوي
+country.MX	المكسيك
+country.MY	ماليزيا
+country.MZ	موزمبيق
+country.NA	ناميبيا
+country.NC	كاليدونيا الجديدة
+country.NE	النيجر
+country.NF	جزيرة نورفولك
+country.NG	نيجيريا
+country.NI	نيكاراغوا
+country.NL	هولندا
+country.NO	النرويج
+country.NP	نيبال
+country.NR	ناورو
+country.NU	نيوي
+country.NZ	نيوزيلندا
+country.OM	عُمان
+country.PA	بنما
+country.PE	بيرو
+country.PF	بولينيزيا الفرنسية
+country.PG	بابوا غينيا الجديدة
+country.PH	الفلبين
+country.PK	باكستان
+country.PL	بولندا
+country.PM	سان بيير ومكويلون
+country.PN	جزر بيتكيرن
+country.PR	بورتوريكو
+country.PS	الأراضي الفلسطينية
+country.PT	البرتغال
+country.PW	بالاو
+country.PY	باراغواي
+country.QA	قطر
+country.RE	روينيون
+country.RO	رومانيا
+country.RS	صربيا
+country.RU	روسيا
+country.RW	رواندا
+country.SA	المملكة العربية السعودية
+country.SB	جزر سليمان
+country.SC	سيشل
+country.SD	السودان
+country.SE	السويد
+country.SG	سنغافورة
+country.SH	سانت هيلينا
+country.SI	سلوفينيا
+country.SJ	سفالبارد وجان ماين
+country.SK	سلوفاكيا
+country.SL	سيراليون
+country.SM	سان مارينو
+country.SN	السنغال
+country.SO	الصومال
+country.SR	سورينام
+country.SS	جنوب السودان
+country.ST	ساو تومي وبرينسيبي
+country.SV	السلفادور
+country.SX	سانت مارتن
+country.SY	سوريا
+country.SZ	إسواتيني
+country.TC	جزر توركس وكايكوس
+country.TD	تشاد
+country.TF	الأقاليم الجنوبية الفرنسية
+country.TG	توغو
+country.TH	تايلاند
+country.TJ	طاجيكستان
+country.TK	توكيلاو
+country.TL	تيمور - ليشتي
+country.TM	تركمانستان
+country.TN	تونس
+country.TO	تونغا
+country.TR	تركيا
+country.TT	ترينيداد وتوباغو
+country.TV	توفالو
+country.TW	تايوان
+country.TZ	تنزانيا
+country.UA	أوكرانيا
+country.UG	أوغندا
+country.UM	جزر الولايات المتحدة النائية
+country.US	الولايات المتحدة
+country.UY	أورغواي
+country.UZ	أوزبكستان
+country.VA	الفاتيكان
+country.VC	سانت فنسنت وجزر غرينادين
+country.VE	فنزويلا
+country.VG	جزر فيرجن البريطانية
+country.VI	جزر فيرجن الأمريكية
+country.VN	فيتنام
+country.VU	فانواتو
+country.WF	جزر والس وفوتونا
+country.WS	ساموا
+country.YE	اليمن
+country.YT	مايوت
+country.ZA	جنوب أفريقيا
+country.ZM	زامبيا
+country.ZW	زيمبابوي
+cur.EGP	ج.م.‏
+cur.AUD	AU$
+cur.YER	ر.ي.‏
+cur.GBP	UK£
+cur.SDG	ج.س.
+cur.MAD	د.م.‏
+cur.AED	د.إ.‏
+cur.LBP	ل.ل.‏
+cur.JOD	د.أ.‏
+cur.LYD	د.ل.‏
+cur.SAR	ر.س.‏
+cur.SDD	د.س.‏
+cur.BHD	د.ب.‏
+cur.KWD	د.ك.‏
+cur.TND	د.ت.‏
+cur.SYP	ل.س.‏
+cur.QAR	ر.ق.‏
+cur.MRU	أ.م.
+cur.DZD	د.ج.‏
+cur.IQD	د.ع.‏
+cur.IRR	ر.إ.
+cur.THB	฿
+cur.OMR	ر.ع.‏
+cur.PHP

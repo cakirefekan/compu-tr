@@ -1,0 +1,6 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	$	SGD	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤ #,##0.00
+cur.MYR	RM
+cur.SGD	$
+cur.USD	US$
+cur.PHP

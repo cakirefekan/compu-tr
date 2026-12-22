@@ -1,0 +1,1836 @@
+// compu.tr IDE. Java and C are two separate workspaces (?lang=java / ?lang=c), each with its own
+// projects, examples, explorer and wizards. Compiling and running is project.js (not changed here).
+import * as P from "./project.js";
+import { createEditor } from "/runtime/vendor/editor/editor.js";
+import { makeZip } from "/runtime/zip.js";
+import { makeT as engineT, explainException } from "/runtime/i18n.js";
+import { pickUiLang, makeUiT } from "./strings.js";
+import { EXAMPLES, starter } from "./examples.js";
+import { outline as outlineOf } from "./outline.js";
+import { library, docUrl, typeParts, typeParamParts, modifiers } from "./javalib.js";
+import { resolveJava, resolveC, identifierAt } from "./navigate.js";
+import * as F from "./files.js";
+
+// ---------- helpers ----------
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids) if (c != null && c !== false) e.append(c);
+  return e;
+};
+const svg = (d) => { const s = document.createElement("span"); s.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`; return s.firstChild; };
+const ICON = {
+  pen: '<path d="M10.5 3l2.5 2.5L6 12.5H3.5V10z"/>',
+  trash: '<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/>',
+  plus: '<path d="M8 3.5v9M3.5 8h9"/>',
+  x: '<path d="M4 4l8 8M12 4l-8 8"/>',
+  tw: '<path d="M6 4l4 4-4 4"/>',
+  folder: '<path d="M2 4.5A1.5 1.5 0 013.5 3H6l1.5 1.5h5A1.5 1.5 0 0114 6v5.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 012 11.5v-7z"/>',
+  pkg: '<path d="M2.5 5.5L8 2.5l5.5 3v5L8 13.5l-5.5-3zM2.5 5.5L8 8.5l5.5-3M8 8.5v5"/>',
+  project: '<path d="M2 4.5A1.5 1.5 0 013.5 3H6l1.5 1.5h5A1.5 1.5 0 0114 6v5.5a1.5 1.5 0 01-1.5 1.5h-9A1.5 1.5 0 012 11.5v-7zM2 7h12"/>',
+  dots: '<circle cx="3.5" cy="8" r="1" class="fill"/><circle cx="8" cy="8" r="1" class="fill"/><circle cx="12.5" cy="8" r="1" class="fill"/>',
+  run: '<path d="M5 3.5v9l7-4.5z" class="fill"/>',
+  err: '<circle cx="8" cy="8" r="5.5"/><path d="M6 6l4 4M10 6l-4 4"/>',
+  warn: '<path d="M8 2.5l6 10.5H2zM8 6.5v3M8 11.2v.1"/>',
+  dl: '<path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M3 13h10"/>',
+  ul: '<path d="M8 10.5v-8M4.5 6L8 2.5 11.5 6M3 13h10"/>',
+  link: '<path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.8 2.8 0 014 4L11 8.5M9 11.5l-1.2 1.2a2.8 2.8 0 01-4-4L5 7.5"/>',
+  copy: '<rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M3 10.5V4a1 1 0 011-1h6.5"/>',
+};
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const MOD = isMac ? "⌘" : "Ctrl+";
+const LIBRARY = { java: "/runtime/vendor/teavm/compile-classlib-teavm.bin", c: "/runtime/vendor/xcc/sysroot.bin" };
+// completion offers what the chosen Java version has
+const libraryUrls = () => {
+  const r = ws === "java" && project ? releaseOf(project) : null;
+  return r ? { ...LIBRARY, java: `/runtime/vendor/teavm/compile-classlib-teavm-${r}.bin` } : LIBRARY;
+};
+const LIMIT_SEC = 60;
+const SOURCE_URL = "https://github.com/cakirefekan/compu-tr";
+const LANG_NAME = { java: "Java", c: "C" };
+// The Java versions the compiler can target: project.js exports JAVA_RELEASES (for example
+// [8, 11, 17, 21, 25]) once build/check take {release}. Until then the choice is not shown.
+const RELEASES = Array.isArray(P.JAVA_RELEASES) ? P.JAVA_RELEASES.filter(Number.isInteger) : [];
+const DEFAULT_RELEASE = RELEASES.length ? RELEASES[RELEASES.length - 1] : null;
+const releaseOf = (p) => (RELEASES.includes(p?.javaRelease) ? p.javaRelease : DEFAULT_RELEASE);
+const engineOpts = () => (ws === "java" && RELEASES.length ? { release: releaseOf(project) } : undefined);
+const narrow = matchMedia("(max-width: 760px)");
+const IDENT = /^[A-Za-z_$][\w$]*$/;
+const JAVA_WORDS = new Set("abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null var record yield".split(" "));
+const baseName = (p) => p.slice(p.lastIndexOf("/") + 1);
+const dirName = (p) => (p.includes("/") ? p.slice(0, p.lastIndexOf("/")) : "");
+const cmp = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+// a class of the Java library shown read-only (go to definition): tab path "jdk:java/lang/String"
+const isLibTab = (p) => typeof p === "string" && p.startsWith("jdk:");
+const libTabName = (p) => p.slice(p.lastIndexOf("/") + 1).replace(/\$/g, ".");
+const isCode = (p, lang) => (lang === "c" ? /\.[ch]$/.test(p) : /\.java$/.test(p));
+
+// ---------- state ----------
+let ui = pickUiLang();
+let t = makeUiT(ui);
+let ws = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "java" || q === "c") return q;
+  return F.pref.get("ws") === "c" ? "c" : "java";
+})();
+let project = null;
+const editors = new Map();   // path -> editor wrapper
+const diags = new Map();     // path -> [{line, message, severity}]
+let running = null;          // {handle, cancelled, ended, promise}
+const compiler = { java: "idle", c: "idle" };
+let selectedDir = null;      // the folder/package the wizards start in
+const view = {
+  outline: F.pref.get("show-outline", "1") === "1",
+  panel: F.pref.get("show-panel", "1") === "1",
+  ptab: F.pref.get("panel-tab", "console") === "problems" ? "problems" : "console",
+  mode: F.pref.get("explorer-mode", "pkg") === "dir" ? "dir" : "pkg",
+};
+const explorerMode = () => (ws === "java" ? view.mode : "dir");
+
+// ---------- appearance: theme, code font, size ----------
+const appearance = {
+  theme: ["light", "dark"].includes(F.pref.get("theme")) ? F.pref.get("theme") : "system",
+  font: F.pref.get("code-font") === "system" ? "system" : "jetbrains",
+  size: Math.min(24, Math.max(10, +F.pref.get("code-size", 13) || 13)),
+  ligatures: F.pref.get("ligatures") === "1",
+};
+const CODE_SIZES = [12, 13, 14, 15, 16, 18, 20];
+function applyAppearance() {
+  const d = document.documentElement;
+  if (appearance.theme === "system") delete d.dataset.theme; else d.dataset.theme = appearance.theme;
+  if (appearance.font === "system") d.dataset.font = "system"; else delete d.dataset.font;
+  if (appearance.ligatures) d.dataset.ligatures = "on"; else delete d.dataset.ligatures;
+  d.style.setProperty("--code-size", appearance.size + "px");
+  // the editors measure their characters again once the font is there
+  const refresh = () => { for (const ed of editors.values()) ed.refresh(); };
+  refresh();
+  if (document.fonts?.load) document.fonts.load(`${appearance.size}px "JetBrains Mono"`).then(refresh, refresh);
+}
+function setAppearance(key, value) {
+  appearance[key] = value;
+  F.pref.set({ theme: "theme", font: "code-font", size: "code-size", ligatures: "ligatures" }[key],
+    key === "ligatures" ? (value ? "1" : "0") : String(value));
+  applyAppearance();
+}
+
+// font, size and ligatures, shown while they are chosen; Cancel puts back the old ones
+async function fontDialog() {
+  const before = { ...appearance };
+  const v = await dialog({
+    title: t("font_settings").replace(/\.+$/, ""), ok: t("ok"),
+    fields: [
+      { name: "font", type: "radio", label: t("code_font"), value: appearance.font, options: [["jetbrains", "JetBrains Mono"], ["system", t("font_system")]] },
+      { name: "size", type: "radio", label: t("code_size"), value: String(appearance.size), options: CODE_SIZES.map(z => [String(z), String(z)]) },
+      { name: "ligatures", type: "check", label: t("ligatures"), value: appearance.ligatures },
+    ],
+    extra: el("p", { class: "small", text: t("font_note") }),
+    onInput: (x) => {
+      Object.assign(appearance, { font: x.font, size: +x.size, ligatures: x.ligatures });
+      applyAppearance();
+    },
+  });
+  if (!v) { Object.assign(appearance, before); applyAppearance(); return; }
+  for (const k of ["font", "size", "ligatures"]) setAppearance(k, appearance[k]);
+}
+
+// ---------- texts ----------
+function applyTexts() {
+  document.documentElement.lang = ui;
+  document.title = `${project ? project.name + " - " : ""}compu.tr ${LANG_NAME[ws]}`;
+  for (const e of document.querySelectorAll("[data-i18n]")) e.textContent = t(e.dataset.i18n);
+  for (const e of document.querySelectorAll("[data-i18n-title]")) e.title = t(e.dataset.i18nTitle);
+  for (const e of document.querySelectorAll("[data-i18n-aria-label]")) e.setAttribute("aria-label", t(e.dataset.i18nAriaLabel));
+  $("runBtn").title = t("run_title", { key: isMac ? "⌘+Enter" : "Ctrl+Enter" });
+  for (const b of document.querySelectorAll("[data-ui-lang]")) b.setAttribute("aria-pressed", String(b.dataset.uiLang === ui));
+  for (const b of document.querySelectorAll("[data-ws]")) { b.setAttribute("aria-checked", String(b.dataset.ws === ws)); b.setAttribute("aria-pressed", String(b.dataset.ws === ws)); }
+  document.body.dataset.ws = ws;
+  // workspace-specific toolbar
+  $("tbNewClass").title = ws === "java" ? t("new_class_t") : t("new_c_file_t");
+  $("tbNewPackage").title = ws === "java" ? t("new_package_t") : t("new_h_file_t");
+  $("sideNewBtn").title = ws === "java" ? t("new_class_t") : t("new_c_file_t");
+  $("sideModeBtn").hidden = ws !== "java";
+  $("sideModeBtn").title = view.mode === "pkg" ? t("v_mode_dir") : t("v_mode_pkg");
+  $("explorerTitle").textContent = explorerMode() === "pkg" ? t("v_explorer") : t("v_files");
+  $("sbSpaces").textContent = t("sb_spaces");
+  $("sbLang").textContent = ws === "java" && RELEASES.length ? `Java ${releaseOf(project)}` : LANG_NAME[ws];
+  $("javaVerBox").hidden = ws !== "java" || !RELEASES.length;
+  updateStdinPlaceholder();
+  renderMenubar();
+}
+function setUiLang(l) {
+  if (l === ui) return;
+  ui = l; t = makeUiT(ui); F.pref.set("ui-lang", ui);
+  for (const ed of editors.values()) ed.destroy();
+  editors.clear();
+  applyTexts(); fillLocales(); renderAll(); refreshStatus(); refreshCompiler();
+  if (project?.active) showEditor(project.active);
+}
+
+// ---------- toast ----------
+let toastTimer = null;
+function toast(text, bad = false) {
+  const e = $("toast");
+  e.textContent = text; e.classList.toggle("bad", bad); e.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { e.hidden = true; }, bad ? 6000 : 3200);
+}
+
+// ---------- dialogs ----------
+// fields: [{name, label, value, hint, type: "text"|"radio"|"check", options:[[value,label]], mono, readonly}]
+function dialog({ title, text, warn, fields = [], ok = t("ok"), danger = false, validate, extra, cancel = true, onInput }) {
+  const d = $("dlg"), f = $("dlgForm");
+  f.replaceChildren();
+  f.append(el("h2", { text: title }));
+  if (text) f.append(el("p", { text }));
+  if (warn) f.append(el("p", { class: "warn", text: warn }));
+  const inputs = {}, rows = {};
+  for (const fd of fields) {
+    let row;
+    if (fd.type === "radio") {
+      const box = el("div", { class: "radios", role: "radiogroup", "aria-label": fd.label });
+      for (const [v, l] of fd.options) box.append(el("label", {}, Object.assign(el("input", { type: "radio", name: fd.name, value: v }), { checked: v === fd.value }), l));
+      row = el("div", { class: "field" }, el("span", { class: "flabel", text: fd.label }), box);
+      inputs[fd.name] = () => box.querySelector("input:checked")?.value;
+    } else if (fd.type === "check") {
+      const cb = Object.assign(el("input", { type: "checkbox", name: fd.name }), { checked: !!fd.value });
+      row = el("label", { class: "check" }, cb, el("span", { text: fd.label }));
+      inputs[fd.name] = () => cb.checked;
+    } else {
+      const inp = el("input", { type: "text", name: fd.name, class: fd.mono ? "mono" : "", autocomplete: "off", spellcheck: "false", autocapitalize: "off", readonly: fd.readonly, placeholder: fd.placeholder });
+      inp.value = fd.value || "";
+      row = el("label", {}, fd.label, inp, fd.hint ? el("span", { class: "hint", text: fd.hint }) : null);
+      inputs[fd.name] = () => inp.value;
+    }
+    rows[fd.name] = row;
+    f.append(row);
+  }
+  if (extra) f.append(extra);
+  const err = el("div", { class: "error", "aria-live": "polite" });
+  if (validate) f.append(err);
+  const okBtn = el("button", { class: "btn " + (danger ? "danger" : "primary"), value: "ok", type: "submit", text: ok });
+  f.append(el("div", { class: "buttons" }, cancel ? el("button", { class: "btn plain", value: "cancel", type: "button", text: t("cancel"), onclick: () => d.close("cancel") }) : null, okBtn));
+  const values = () => Object.fromEntries(Object.entries(inputs).map(([k, g]) => [k, g()]));
+  if (onInput) { const upd = () => onInput(values(), rows); f.oninput = upd; f.onchange = upd; upd(); }
+  else { f.oninput = null; f.onchange = null; }
+  return new Promise((resolve) => {
+    f.onsubmit = (e) => {
+      const v = values();
+      const problem = validate ? validate(v) : null;
+      if (problem) { e.preventDefault(); err.textContent = problem; return; }
+      d._values = v;
+    };
+    d.onclose = () => { resolve(d.returnValue === "ok" ? (d._values || {}) : null); d._values = null; };
+    d.returnValue = "";
+    d.showModal();
+    const first = f.querySelector("input[type=text]:not([readonly]):not([data-skip])");
+    const pick = fields.find(x => x.focus);
+    const target = pick ? f.querySelector(`input[name="${pick.name}"]`) : first;
+    if (target) {
+      target.focus();
+      const v = target.value, dot = v.lastIndexOf("."), slash = v.lastIndexOf("/");
+      if (pick?.selectAll) target.select();
+      else if (target.type === "text") target.setSelectionRange(pick ? v.length : slash + 1, pick ? v.length : dot > slash ? dot : v.length);
+    } else okBtn.focus();
+  });
+}
+const confirmBox = (title, text, ok, danger = true) => dialog({ title, text, ok, danger }).then(v => v !== null);
+
+// ---------- popup menus (menu bar, context menus) ----------
+// items: {label, act, key, disabled, checked, radio, danger, icon, sub} | "-" | {head}
+const pop = $("menuPop");
+let popState = null;   // {owner, items}
+function openPopup(items, { rect, x, y, owner = null }) {
+  pop.replaceChildren();
+  for (const it of items) {
+    if (it === "-") { pop.append(el("div", { class: "sep", role: "separator" })); continue; }
+    if (it.head) { pop.append(el("div", { class: "head", text: it.head })); continue; }
+    const mark = it.checked === undefined ? null : it.checked ? (it.radio ? "●" : "✓") : "";
+    const b = el("button", { class: "item" + (it.danger ? " danger" : "") + (it.checked ? " on" : ""), role: it.checked === undefined ? "menuitem" : it.radio ? "menuitemradio" : "menuitemcheckbox", "aria-checked": it.checked === undefined ? null : String(!!it.checked), disabled: it.disabled },
+      el("span", { class: "mk" }, it.icon ? svg(it.icon) : mark !== null ? el("span", { text: mark }) : null),
+      el("span", { class: "lbl" }, it.label, it.sub ? el("span", { class: "sub", text: it.sub }) : null),
+      it.badge ? el("span", { class: "badge", text: it.badge }) : null,
+      it.key ? el("span", { class: "key", text: it.key }) : null);
+    b.addEventListener("click", () => { closePopup(); it.act?.(); });
+    pop.append(b);
+  }
+  pop.hidden = false;
+  pop.style.left = "0px"; pop.style.top = "0px";
+  const w = pop.offsetWidth, h = pop.offsetHeight, vw = innerWidth, vh = innerHeight;
+  let left = rect ? rect.left : x, top = rect ? rect.bottom + 2 : y;
+  if (left + w > vw - 6) left = Math.max(6, (rect ? rect.right : vw) - w);
+  if (top + h > vh - 6) top = Math.max(6, (rect ? rect.top - h - 2 : vh - h - 6));
+  pop.style.left = left + "px"; pop.style.top = top + "px";
+  if (popState?.owner && popState.owner !== owner) popState.owner.setAttribute("aria-expanded", "false");
+  popState = { owner, items };
+  owner?.setAttribute("aria-expanded", "true");
+  owner?.classList.add("open");
+  pop.querySelector(".item:not(:disabled)")?.focus({ preventScroll: true });
+}
+function closePopup() {
+  if (!popState) return;
+  pop.hidden = true;
+  popState.owner?.setAttribute("aria-expanded", "false");
+  popState.owner?.classList.remove("open");
+  popState = null;
+}
+document.addEventListener("pointerdown", (e) => {
+  if (popState && !pop.contains(e.target) && !(popState.owner && popState.owner.contains(e.target))) closePopup();
+});
+addEventListener("blur", closePopup);
+addEventListener("resize", closePopup);
+pop.addEventListener("keydown", (e) => {
+  const items = [...pop.querySelectorAll(".item:not(:disabled)")], i = items.indexOf(document.activeElement);
+  if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+  else if (e.key === "Home") { e.preventDefault(); items[0]?.focus(); }
+  else if (e.key === "End") { e.preventDefault(); items[items.length - 1]?.focus(); }
+  else if (e.key === "Escape" || e.key === "Tab") { e.preventDefault(); const o = popState?.owner; closePopup(); o?.focus(); }
+  else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && popState?.owner?.dataset.menu) {
+    e.preventDefault();
+    const btns = [...document.querySelectorAll("#menubar [data-menu]")];
+    const k = btns.indexOf(popState.owner);
+    const next = btns[(k + (e.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length];
+    openMenu(next);
+  }
+});
+
+// ---------- menu bar ----------
+function menus() {
+  const java = ws === "java";
+  const hasEd = !!editors.get(project?.active)?.view;
+  const projects = F.listProjects(ws);
+  const file = [
+    { label: t("new_project"), act: newProjectDialog },
+    "-",
+    java ? { label: t("new_class"), act: () => newClassDialog() } : { label: t("new_c_file"), act: () => newCFileDialog("c") },
+    java ? { label: t("new_package"), act: () => newPackageDialog() } : { label: t("new_h_file"), act: () => newCFileDialog("h") },
+    { label: t("new_file_m"), act: () => newFileDialog(selectedDirOr()) },
+    { label: t("new_folder_m"), act: newFolderDialog },
+    "-",
+    { head: t("recent") },
+    ...projects.slice(0, 8).map(m => ({ label: m.name, checked: m.id === project?.id, radio: true, act: () => { if (m.id !== project.id) { const p = F.loadProject(m.id); if (p) openProject(p); } } })),
+    "-",
+    { label: t("save"), key: MOD + "S", act: saveNow },
+    { label: t("rename_project"), act: renameProjectDialog },
+    { label: t("duplicate_project"), act: duplicateProject },
+    "-",
+    { label: t("export_zip"), icon: ICON.dl, act: exportZip },
+    { label: t("import_zip"), icon: ICON.ul, act: () => $("fileInput").click() },
+    { label: t("share_m"), icon: ICON.link, act: share },
+    "-",
+    { label: t("delete_project"), danger: true, act: deleteProjectDialog },
+  ];
+  const edit = [
+    { label: t("undo"), key: MOD + "Z", disabled: !hasEd, act: () => cmKey("z") },
+    { label: t("redo"), key: isMac ? "⇧⌘Z" : "Ctrl+Y", disabled: !hasEd, act: () => (isMac ? cmKey("z", { shift: true }) : cmKey("y")) },
+    "-",
+    { label: t("find"), key: MOD + "F", disabled: !hasEd, act: () => cmKey("f") },
+    { label: t("goto_line"), key: isMac ? "⌥⌘G" : "Ctrl+Alt+G", disabled: !hasEd, act: () => cmKey("g", { alt: true }) },
+    { label: t("toggle_comment"), key: MOD + "/", disabled: !hasEd, act: () => cmKey("/") },
+    { label: t("select_all"), key: MOD + "A", disabled: !hasEd, act: () => cmKey("a") },
+    "-",
+    { label: t("format"), key: isMac ? "⇧⌥F" : "Shift+Alt+F", disabled: !hasEd, act: formatActive },
+    "-",
+    { label: t("go_def"), key: "F3", disabled: !hasEd, act: () => { const ed = editors.get(project.active); goToDefinition(project.active, ed.view.state.selection.main.head); } },
+  ];
+  const viewMenu = [
+    { label: java ? t("v_explorer") : t("v_files"), checked: !$("ide").classList.contains("no-side"), act: () => toggleSide() },
+    { label: t("v_outline"), checked: view.outline, act: () => setOutline(!view.outline) },
+    { label: t("v_panel"), checked: view.panel, act: () => setPanel(!view.panel) },
+    "-",
+    { label: t("v_console"), act: () => showPanelTab("console") },
+    { label: t("v_problems"), act: () => showPanelTab("problems") },
+    ...(java ? ["-", { label: t("v_mode_pkg"), radio: true, checked: view.mode === "pkg", act: () => setMode("pkg") }, { label: t("v_mode_dir"), radio: true, checked: view.mode === "dir", act: () => setMode("dir") }] : []),
+    "-",
+    { head: t("theme") },
+    ...[["system", t("theme_system")], ["light", t("theme_light")], ["dark", t("theme_dark")]].map(([v, l]) => ({ label: l, radio: true, checked: appearance.theme === v, act: () => setAppearance("theme", v) })),
+    "-",
+    { label: t("font_settings"), key: `${appearance.size} px`, act: fontDialog },
+  ];
+  const ms = project ? P.mains(ws, project.files, engineOpts()).sort((a, b) => cmp(a.cls, b.cls)) : [];
+  const auto = project ? P.pickMain(ws, project.files, project.active, engineOpts()) : null;
+  const run = [
+    { label: t("run"), key: isMac ? "⌘↵" : "Ctrl+Enter", icon: ICON.run, act: () => runProject() },
+    { label: t("stop"), disabled: !running, act: stopRun },
+    "-",
+    { head: t("main_label") },
+    { label: auto ? t("run_auto", { name: auto.cls }) : t("run_auto_none"), radio: true, checked: !project?.runTarget, act: () => setRunTarget("") },
+    ...ms.map(m => ({ label: m.cls, radio: true, checked: project?.runTarget === m.cls, act: () => setRunTarget(m.cls) })),
+    "-",
+    ...(java && RELEASES.length ? [{ head: t("java_ver") }, ...RELEASES.map(r => ({ label: `Java ${r}`, radio: true, checked: releaseOf(project) === r, act: () => { const s = $("javaVer"); s.value = String(r); s.dispatchEvent(new Event("change")); } })), "-"] : []),
+    { label: t("clear_console"), act: clearConsole },
+    ...(java ? [{ label: t("locale_m"), act: () => { showPanelTab("console"); $("localeSel").focus(); } }] : []),
+  ];
+  const examples = EXAMPLES[ws][ui].map(ex => ({ label: ex.title, sub: ex.desc, act: () => openExample(ex) }));
+  const help = [
+    { label: t("shortcuts"), act: shortcutsDialog },
+    { label: t("about"), act: aboutDialog },
+    "-",
+    { label: t("licenses"), icon: ICON.link, act: () => window.open("/licenses/", "_blank", "noopener") },
+    { label: t("source_code"), icon: ICON.link, act: () => window.open(SOURCE_URL, "_blank", "noopener") },
+    "-",
+    { head: t("ui_lang") },
+    { label: "Türkçe", radio: true, checked: ui === "tr", act: () => setUiLang("tr") },
+    { label: "English", radio: true, checked: ui === "en", act: () => setUiLang("en") },
+  ];
+  return [["file", t("m_file"), file], ["edit", t("m_edit"), edit], ["view", t("m_view"), viewMenu], ["run", t("m_run"), run], ["examples", t("examples"), examples], ["help", t("m_help"), help]];
+}
+function renderMenubar() {
+  const bar = $("menubar");
+  bar.replaceChildren();
+  if (narrow.matches) {
+    bar.append(el("button", { class: "mb", "data-menu": "all", "aria-haspopup": "menu", "aria-expanded": "false", role: "menuitem", text: t("m_menu"), onclick: (e) => toggleMenuBtn(e.currentTarget) }));
+    return;
+  }
+  for (const [id, label] of menus()) {
+    const b = el("button", { class: "mb", "data-menu": id, "aria-haspopup": "menu", "aria-expanded": "false", role: "menuitem", text: label });
+    b.addEventListener("click", () => toggleMenuBtn(b));
+    b.addEventListener("pointerenter", () => { if (popState?.owner && popState.owner !== b && popState.owner.dataset.menu) openMenu(b); });
+    b.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); openMenu(b); } });
+    bar.append(b);
+  }
+}
+function toggleMenuBtn(b) { if (popState?.owner === b) closePopup(); else openMenu(b); }
+function openMenu(b) {
+  const all = menus();
+  let items;
+  if (b.dataset.menu === "all") {
+    items = [];
+    for (const [id, label, list] of all) {
+      if (items.length) items.push("-");
+      items.push({ head: label }, ...list.filter(x => x !== "-" && (!x.head || id === "help")));
+    }
+  } else items = all.find(m => m[0] === b.dataset.menu)[2];
+  openPopup(items, { rect: b.getBoundingClientRect(), owner: b });
+}
+
+// synthetic key presses for the editor's own commands (undo, search, comment...)
+function cmKey(key, { shift = false, alt = false } = {}) {
+  const ed = editors.get(project?.active);
+  if (!ed?.view) return;
+  ed.view.focus();
+  ed.view.contentDOM.dispatchEvent(new KeyboardEvent("keydown", {
+    key: shift ? key.toUpperCase() : key, code: /^[a-z]$/.test(key) ? "Key" + key.toUpperCase() : key === "/" ? "Slash" : "",
+    shiftKey: shift, altKey: alt, ctrlKey: !isMac, metaKey: isMac, bubbles: true, cancelable: true,
+  }));
+}
+
+// ---------- projects ----------
+function persist() {
+  if (!project) return false;
+  try { F.saveProject(project); F.pref.set("last-" + ws, project.id); return true; }
+  catch { toast(t("save_failed"), true); return false; }
+}
+let saveTimer = null;
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; persist(); }, 400); }
+function flushSave() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; persist(); } }
+function saveNow() { clearTimeout(saveTimer); saveTimer = null; if (persist()) toast(t("saved")); }
+addEventListener("pagehide", flushSave);
+document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); });
+
+function uniqueName(base) {
+  const names = new Set(F.listProjects(ws).map(p => p.name));
+  if (!names.has(base)) return base;
+  for (let i = 2; ; i++) if (!names.has(`${base} ${i}`)) return `${base} ${i}`;
+}
+function openProject(p, { save = true } = {}) {
+  flushSave();
+  stopRun();
+  for (const ed of editors.values()) ed.destroy();
+  editors.clear(); diags.clear();
+  project = p;
+  project.runTarget ||= "";
+  project.open = project.open.filter(x => project.files[x] !== undefined || isLibTab(x));
+  if (project.active && project.files[project.active] === undefined && !isLibTab(project.active)) project.active = project.open[0] || null;
+  selectedDir = project.active ? dirName(project.active) : "";
+  if (save) persist(); else F.pref.set("last-" + ws, project.id);
+  warmCompiler(ws);
+  renderAll();
+  applyTexts();
+  fillJavaVersions();
+  if (project.active) showEditor(project.active);
+  scheduleCheck(project.active, 300);
+  scheduleSweep(1500);
+}
+function createProject(name, files, active) {
+  const p = F.makeProject(uniqueName(name), files, active, ws);
+  openProject(p);
+  return p;
+}
+// switches the workspace (Java or C); with open = false the caller opens a project itself
+function switchWorkspace(lang, { open = true } = {}) {
+  if (lang === ws) return;
+  flushSave();
+  stopRun();
+  ws = lang;
+  F.pref.set("ws", ws);
+  const u = new URL(location.href);
+  u.searchParams.set("lang", ws);
+  history.replaceState(null, "", u.pathname + u.search + u.hash);
+  clearConsole();
+  setStatus(compiler[ws] === "ready" ? "ready" : "loading");
+  if (open) openLastProject();
+  applyTexts();
+  refreshCompiler();
+}
+function openLastProject() {
+  const last = F.pref.get("last-" + ws);
+  let p = last && F.loadProject(last);
+  if (p && p.lang !== ws) p = null;
+  if (!p) { const first = F.listProjects(ws)[0]; p = first && F.loadProject(first.id); }
+  if (p) openProject(p, { save: false });
+  else { const ex = EXAMPLES[ws][ui][0]; createProject(ex.title, ex.files, ex.active); }
+}
+
+async function newProjectDialog() {
+  const v = await dialog({
+    title: `${t("new_project_title")} (${LANG_NAME[ws]})`, ok: t("create"),
+    fields: [{ name: "name", label: t("project_name"), value: uniqueName(t("default_project")) },
+      ...(ws === "java" && RELEASES.length ? [{ name: "release", type: "radio", label: t("java_ver"), value: String(F.pref.get("java-release", DEFAULT_RELEASE)), options: RELEASES.map(r => [String(r), `Java ${r}`]) }] : [])],
+    validate: (v) => (v.name.trim() ? null : t("err_name_empty")),
+  });
+  if (!v) return;
+  const s = starter(ws, ui);
+  const p = createProject(v.name.trim().slice(0, 80), s.files, s.active);
+  if (v.release) { p.javaRelease = +v.release; F.pref.set("java-release", v.release); persist(); applyTexts(); fillJavaVersions(); }
+}
+async function renameProjectDialog() {
+  const v = await dialog({ title: t("rename_project").replace(/\.+$/, ""), ok: t("save"), fields: [{ name: "name", label: t("project_name"), value: project.name }], validate: (v) => (v.name.trim() ? null : t("err_name_empty")) });
+  if (!v) return;
+  project.name = v.name.trim().slice(0, 80); persist(); renderTree(); applyTexts();
+}
+function duplicateProject() {
+  flushSave();
+  const p = F.makeProject(uniqueName(t("copy_suffix", { name: project.name })), project.files, project.active, ws);
+  p.dirs = [...project.dirs]; p.open = [...project.open]; p.javaRelease = project.javaRelease;
+  openProject(p);
+}
+async function deleteProjectDialog() {
+  if (!(await confirmBox(t("delete_title"), t("delete_project_q", { name: project.name }), t("delete")))) return;
+  clearTimeout(saveTimer); saveTimer = null;
+  F.deleteProject(project.id);
+  project = null;
+  openLastProject();
+}
+function openExample(ex) {
+  for (const meta of F.listProjects(ws)) {
+    if (meta.name !== ex.title) continue;
+    const p = F.loadProject(meta.id);
+    if (p && JSON.stringify(p.files) === JSON.stringify(ex.files)) { openProject(p); toast(t("example_opened", { name: ex.title })); return; }
+  }
+  createProject(ex.title, ex.files, ex.active);
+  toast(t("example_opened", { name: ex.title }));
+}
+
+// ---------- explorer ----------
+const ficon = (path) => {
+  const m = /\.(java|c|h)$/i.exec(path);
+  const kind = m ? m[1].toLowerCase() : "txt";
+  return el("span", { class: "ficon " + kind, "aria-hidden": "true", text: kind === "java" ? "J" : kind === "c" ? "C" : kind === "h" ? "H" : "·" });
+};
+function allDirs() {
+  const set = new Set(project.dirs);
+  for (const p of Object.keys(project.files)) { const parts = p.split("/"); for (let i = 1; i < parts.length; i++) set.add(parts.slice(0, i).join("/")); }
+  return set;
+}
+const pkgOfDir = (dir) => (dir && dir.split("/").every(s => IDENT.test(s)) ? dir.replace(/\//g, ".") : null);
+const hasErr = (path) => (diags.get(path) || []).some(x => x.severity === "error");
+const isCollapsed = (key) => project.collapsed.includes(key);
+function toggleCollapsed(key, force) {
+  const s = new Set(project.collapsed);
+  const closed = force !== undefined ? !force : !s.has(key);
+  if (closed) s.add(key); else s.delete(key);
+  project.collapsed = [...s]; scheduleSave(); renderTree();
+}
+
+function treeRow({ kind, key, path, label, depth, open, title }) {
+  const isFile = kind === "file";
+  const row = el("div", {
+    class: `row ${kind}` + (isFile && path === project.active ? " active" : "") + (isFile && hasErr(path) ? " err" : "") + (!isFile && open ? " open" : "") + (!isFile && kind !== "root" && path === selectedDir ? " sel" : ""),
+    role: "treeitem", tabindex: "-1", style: `--depth:${depth}`, title: title || path || label, "aria-expanded": isFile ? null : String(!!open),
+  },
+    el("span", { class: "tw" }, isFile ? null : svg(ICON.tw)),
+    isFile ? ficon(path) : el("span", { class: "nico " + kind }, svg(kind === "pkg" ? ICON.pkg : kind === "root" ? ICON.project : ICON.folder)),
+    el("span", { class: "name", text: label }),
+    isFile && hasErr(path) ? el("span", { class: "emark" }, svg(ICON.err)) : null,
+    el("button", { class: "more", tabindex: "-1", title: t("more"), "aria-label": t("more"), onclick: (e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); openPopup(contextItems(kind, path), { rect: r }); } }, svg(ICON.dots)));
+  row.dataset.kind = kind;
+  if (path !== undefined) row.dataset.path = path;
+  const act = () => {
+    if (isFile) { selectedDir = dirName(path); openFile(path); if (narrow.matches) showSide(false); }
+    else { if (kind !== "root") selectedDir = path; toggleCollapsed(key); }
+  };
+  row.addEventListener("click", act);
+  row.addEventListener("contextmenu", (e) => {
+    e.preventDefault();
+    if (!isFile && kind !== "root") selectedDir = path;
+    openPopup(contextItems(kind, path), { x: e.clientX, y: e.clientY });
+  });
+  row.addEventListener("keydown", (e) => {
+    const rows = [...$("tree").querySelectorAll(".row")], i = rows.indexOf(row);
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); rows[i + 1]?.focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); rows[i - 1]?.focus(); }
+    else if (e.key === "ArrowRight" && !isFile && !open) { e.preventDefault(); toggleCollapsed(key, true); }
+    else if (e.key === "ArrowLeft" && !isFile && open) { e.preventDefault(); toggleCollapsed(key, false); }
+    else if (e.key === "F2" && kind !== "root") { e.preventDefault(); kind === "pkg" ? renamePackageDialog(path) : renameDialog(path, !isFile); }
+    else if (e.key === "Delete" && kind !== "root") { e.preventDefault(); deleteDialog(path, !isFile); }
+    else if (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) { e.preventDefault(); const r = row.getBoundingClientRect(); openPopup(contextItems(kind, path), { x: r.left + 24, y: r.bottom }); }
+  });
+  return row;
+}
+function renderTree() {
+  const tree = $("tree");
+  const focusedPath = document.activeElement?.closest?.(".row")?.dataset.path;
+  tree.replaceChildren();
+  const rootOpen = !isCollapsed("@root");
+  tree.append(treeRow({ kind: "root", key: "@root", label: project.name, depth: 0, open: rootOpen, title: project.name }));
+  if (rootOpen) {
+    if (explorerMode() === "pkg") renderPackages(tree); else renderFolders(tree, "", 1);
+  }
+  const rows = tree.querySelectorAll(".row");
+  const again = [...rows].find(r => r.dataset.path === focusedPath) || [...rows].find(r => r.classList.contains("active")) || rows[0];
+  if (again) again.tabIndex = 0;
+  if (focusedPath !== undefined && again && tree.contains(document.activeElement) === false && document.activeElement === document.body) again.focus();
+}
+function renderFolders(tree, prefix, depth) {
+  const dirs = allDirs(), files = Object.keys(project.files);
+  for (const d of [...dirs].filter(d => dirName(d) === prefix).sort(cmp)) {
+    const open = !isCollapsed(d);
+    tree.append(treeRow({ kind: "dir", key: d, path: d, label: baseName(d), depth, open }));
+    if (open) renderFolders(tree, d, depth + 1);
+  }
+  for (const f of files.filter(f => dirName(f) === prefix).sort(cmp)) tree.append(treeRow({ kind: "file", path: f, label: baseName(f), depth }));
+}
+// Eclipse-like: every folder with files (or created empty) is a package, listed flat ("com.example")
+function renderPackages(tree) {
+  const files = Object.keys(project.files);
+  const pkgDirs = new Set(project.dirs);
+  for (const f of files) if (dirName(f)) pkgDirs.add(dirName(f));
+  for (const d of [...pkgDirs].sort((a, b) => cmp(a.replace(/\//g, "."), b.replace(/\//g, ".")))) {
+    const open = !isCollapsed("pkg:" + d);
+    tree.append(treeRow({ kind: "pkg", key: "pkg:" + d, path: d, label: pkgOfDir(d) || d, depth: 1, open }));
+    if (open) for (const f of files.filter(f => dirName(f) === d).sort(cmp)) tree.append(treeRow({ kind: "file", path: f, label: baseName(f), depth: 2 }));
+  }
+  const rootJava = files.filter(f => !dirName(f) && /\.java$/.test(f)).sort(cmp);
+  if (rootJava.length) {
+    const open = !isCollapsed("pkg:");
+    tree.append(treeRow({ kind: "pkg", key: "pkg:", path: "", label: t("default_pkg"), depth: 1, open }));
+    if (open) for (const f of rootJava) tree.append(treeRow({ kind: "file", path: f, label: f, depth: 2 }));
+  }
+  for (const f of files.filter(f => !dirName(f) && !/\.java$/.test(f)).sort(cmp)) tree.append(treeRow({ kind: "file", path: f, label: f, depth: 1 }));
+}
+function contextItems(kind, path) {
+  const java = ws === "java";
+  const dir = kind === "file" ? dirName(path) : kind === "root" ? "" : path;
+  const creators = java
+    ? [{ label: t("new_class"), act: () => newClassDialog(dir) }, { label: t("new_package"), act: () => newPackageDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }]
+    : [{ label: t("new_c_file"), act: () => newCFileDialog("c", dir) }, { label: t("new_h_file"), act: () => newCFileDialog("h", dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }];
+  if (kind === "file") {
+    const m = P.mains(ws, project.files, engineOpts()).filter(x => x.path === path);
+    return [
+      { label: t("open"), act: () => openFile(path) },
+      ...m.map(x => ({ label: t("run_this", { name: x.cls }), icon: ICON.run, act: () => runProject(x) })),
+      "-",
+      ...creators,
+      "-",
+      { label: t("rename"), key: "F2", icon: ICON.pen, act: () => renameDialog(path, false) },
+      { label: t("delete"), key: isMac ? "⌫" : "Del", icon: ICON.trash, danger: true, act: () => deleteDialog(path, false) },
+    ];
+  }
+  if (kind === "root") {
+    return [...creators, "-", { label: t("rename_project"), icon: ICON.pen, act: renameProjectDialog }, { label: t("export_zip"), icon: ICON.dl, act: exportZip }, { label: t("share_m"), icon: ICON.link, act: share }, "-", { label: t("collapse_all"), act: collapseAll }];
+  }
+  if (kind === "pkg" && path === "") return creators;
+  return [
+    ...creators,
+    "-",
+    { label: t("rename"), key: "F2", icon: ICON.pen, act: () => (kind === "pkg" ? renamePackageDialog(path) : renameDialog(path, true)) },
+    { label: t("delete"), icon: ICON.trash, danger: true, act: () => deleteDialog(path, true) },
+  ];
+}
+$("tree").addEventListener("contextmenu", (e) => {
+  if (e.target.closest(".row")) return;
+  e.preventDefault();
+  openPopup(contextItems("root"), { x: e.clientX, y: e.clientY });
+});
+function collapseAll() {
+  const keys = explorerMode() === "pkg" ? ["pkg:", ...[...allDirs()].map(d => "pkg:" + d)] : [...allDirs()];
+  project.collapsed = [...new Set([...project.collapsed, ...keys])];
+  scheduleSave(); renderTree();
+}
+function setMode(m) { view.mode = m; F.pref.set("explorer-mode", m); applyTexts(); renderTree(); }
+function showSide(show) {
+  $("side").classList.toggle("show", show);
+  $("sideShade").hidden = !show;
+  $("filesBtn").setAttribute("aria-expanded", String(show));
+}
+function toggleSide() {
+  if (narrow.matches) { showSide(!$("side").classList.contains("show")); return; }
+  $("ide").classList.toggle("no-side");
+  editors.get(project?.active)?.refresh();
+}
+const selectedDirOr = () => (selectedDir ?? (project?.active ? dirName(project.active) : ""));
+
+// ---------- tabs and editors ----------
+function renderTabs() {
+  const tabs = $("tabs");
+  tabs.replaceChildren();
+  for (const path of project.open) {
+    const tab = el("div", { class: "tab" + (path === project.active ? " active" : "") + (hasErr(path) ? " err" : "") + (isLibTab(path) ? " libtab" : ""), role: "tab", tabindex: "0", title: isLibTab(path) ? path.slice(4).replace(/[/$]/g, ".") : path, "aria-selected": String(path === project.active) },
+      isLibTab(path) ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "J" }) : ficon(path),
+      el("span", { class: "name", text: isLibTab(path) ? libTabName(path) + ".class" : baseName(path) }),
+      el("button", { class: "x", title: t("close_tab"), "aria-label": t("close_tab"), onclick: (e) => { e.stopPropagation(); closeTab(path); } }, svg(ICON.x)));
+    tab.addEventListener("click", () => openFile(path));
+    tab.addEventListener("auxclick", (e) => { if (e.button === 1) closeTab(path); });
+    tab.addEventListener("keydown", (e) => { if (e.key === "Enter") openFile(path); });
+    tab.addEventListener("contextmenu", (e) => { e.preventDefault(); openPopup(contextItems("file", path), { x: e.clientX, y: e.clientY }); });
+    tabs.append(tab);
+    if (path === project.active) requestAnimationFrame(() => tab.scrollIntoView({ block: "nearest", inline: "nearest" }));
+  }
+  $("emptyEditor").hidden = !!project.active;
+}
+const editorLang = (path) => (isCode(path, ws) ? ws : null);
+
+function makeEditor(path) {
+  if (isLibTab(path)) return makeClassView(path);
+  const pane = el("div", { class: "ed-pane" });
+  $("editors").append(pane);
+  const lang = editorLang(path);
+  if (!lang) {
+    const ta = el("textarea", { spellcheck: "false", autocapitalize: "off", "aria-label": path });
+    ta.value = project.files[path] ?? "";
+    ta.addEventListener("input", () => onEdit(path, ta.value));
+    ta.addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "    "); } });
+    pane.append(ta);
+    return {
+      pane, lang, view: null, getValue: () => ta.value, focus: () => ta.focus(),
+      goto: (line) => { const lines = ta.value.split("\n"); let pos = 0; for (let i = 0; i < Math.min(line - 1, lines.length); i++) pos += lines[i].length + 1; ta.focus(); ta.setSelectionRange(pos, pos); },
+      pos: () => { const before = ta.value.slice(0, ta.selectionStart).split("\n"); return { line: before.length, col: before[before.length - 1].length + 1 }; },
+      setDiags() { }, errorCount: () => 0, destroy: () => pane.remove(), refresh() { },
+    };
+  }
+  const ed = createEditor(pane, {
+    doc: project.files[path] ?? "", language: lang,
+    getFiles: () => project.files, libraryUrls: libraryUrls(),
+    labels: { syntax: t("syntax"), syntaxSource: t("src_syntax"), compilerSource: t("src_compiler") },
+    ariaLabel: `${t("editor_label")}: ${path}`,
+    onChange: (text) => onEdit(path, text),
+    onFormat: () => formatActive(),
+  });
+  return {
+    pane, lang, view: ed.view, getValue: ed.getValue, focus: ed.focus,
+    goto(line) {
+      const doc = ed.view.state.doc;
+      const ln = doc.line(Math.max(1, Math.min(line, doc.lines)));
+      const lead = ln.text.length - ln.text.trimStart().length;
+      ed.view.dispatch({ selection: { anchor: ln.from + lead }, scrollIntoView: true });
+      ed.view.focus();
+    },
+    pos() { const s = ed.view.state, head = s.selection.main.head, ln = s.doc.lineAt(head); return { line: ln.number, col: head - ln.from + 1 }; },
+    setDiags: (list) => ed.setCompilerDiagnostics(list),
+    errorCount: ed.errorCount,
+    replaceAll: ed.replaceAll,
+    destroy: () => { ed.view.destroy(); pane.remove(); },
+    refresh: () => ed.view.requestMeasure(),
+  };
+}
+function showEditor(path) {
+  for (const [p, ed] of editors) ed.pane.classList.toggle("active", p === path);
+  if (path) {
+    let ed = editors.get(path);
+    if (!ed) {
+      ed = makeEditor(path); editors.set(path, ed);
+      if (diags.has(path)) ed.setDiags(diags.get(path));
+    }
+    ed.pane.classList.add("active");
+    ed.refresh();
+  }
+  renderOutline(); updatePos();
+}
+function openFile(path, { focus = true } = {}) {
+  if (project.files[path] === undefined && !isLibTab(path)) return;
+  if (!project.open.includes(path)) {
+    const i = project.open.indexOf(project.active);
+    project.open.splice(i < 0 ? project.open.length : i + 1, 0, path);
+  }
+  const changed = project.active !== path;
+  project.active = path;
+  scheduleSave();
+  renderTabs(); renderTree(); showEditor(path); updateMain();
+  if (narrow.matches) setView("code");
+  if (focus) editors.get(path)?.focus();
+  if (changed && !diags.has(path)) scheduleCheck(path, 200);
+}
+function closeTab(path) {
+  const i = project.open.indexOf(path);
+  if (i < 0) return;
+  project.open.splice(i, 1);
+  const ed = editors.get(path);
+  if (ed) { ed.destroy(); editors.delete(path); }
+  if (project.active === path) project.active = project.open[Math.min(i, project.open.length - 1)] || null;
+  scheduleSave();
+  renderTabs(); renderTree(); showEditor(project.active); updateMain();
+}
+function onEdit(path, text) {
+  project.files[path] = text;
+  scheduleSave();
+  scheduleCheck(path);
+  scheduleMain();
+  scheduleOutline();
+}
+
+// ---------- error marks and the Problems panel ----------
+let checkTimer = null;
+function scheduleCheck(path, ms = 900) {
+  clearTimeout(checkTimer);
+  if (!path) return;
+  checkTimer = setTimeout(() => runCheck(path).then(() => scheduleSweep()), ms);
+}
+async function runCheck(path) {
+  if (!project || !isCode(path, ws) || (ws === "c" && !path.endsWith(".c")) || /module-info\.java$/.test(path)) return;
+  const pid = project.id, text = project.files[path];
+  let list;
+  try { list = await P.check(ws, { ...project.files }, path, engineT(ui), engineOpts()); } catch { return; }
+  if (!project || project.id !== pid || project.files[path] !== text) return;
+  setDiags(path, list || []);
+}
+// the other files' errors (a change in one file can break another), one file at a time
+let sweepTimer = null, sweepGen = 0;
+function scheduleSweep(ms = 2500) {
+  clearTimeout(sweepTimer);
+  const gen = ++sweepGen;
+  sweepTimer = setTimeout(async () => {
+    if (!project) return;
+    const pid = project.id;
+    const paths = Object.keys(project.files).filter(p => (ws === "c" ? p.endsWith(".c") : /\.java$/.test(p) && !/module-info\.java$/.test(p)) && p !== project.active).sort(cmp);
+    for (const p of paths) {
+      if (gen !== sweepGen || running || !project || project.id !== pid) return;
+      await runCheck(p);
+    }
+  }, ms);
+}
+function setDiags(path, list) {
+  const before = hasErr(path);
+  diags.set(path, list);
+  editors.get(path)?.setDiags(list);
+  if (before !== hasErr(path)) { renderTabs(); renderTree(); }
+  renderProblems();
+}
+function renderProblems() {
+  const box = $("problems");
+  box.replaceChildren();
+  let errs = 0, warns = 0;
+  const files = [...diags.keys()].filter(p => project.files[p] !== undefined && diags.get(p).length).sort(cmp);
+  for (const f of files) {
+    const list = [...diags.get(f)].sort((a, b) => a.line - b.line);
+    box.append(el("div", { class: "pfile" }, ficon(f), el("span", { text: f }), el("span", { class: "pcount", text: String(list.length) })));
+    for (const d of list) {
+      const bad = d.severity === "error";
+      if (bad) errs++; else warns++;
+      const item = el("button", { class: "pitem " + (bad ? "e" : "w"), role: "listitem", title: d.message },
+        svg(bad ? ICON.err : ICON.warn), el("span", { class: "pmsg", text: d.message.split("\n")[0] }), el("span", { class: "ploc", text: `${baseName(f)}:${d.line}` }));
+      item.addEventListener("click", () => gotoLocation(f, d.line));
+      box.append(item);
+    }
+  }
+  if (!files.length) box.append(el("div", { class: "pnone", text: t("problems_none") }));
+  $("sbErr").textContent = errs; $("sbWarn").textContent = warns;
+  $("sbProblems").classList.toggle("has-err", errs > 0);
+  const badge = $("problemsBadge");
+  badge.hidden = errs + warns === 0;
+  badge.textContent = String(errs + warns);
+  badge.classList.toggle("e", errs > 0);
+}
+
+// ---------- Java version ----------
+function fillJavaVersions() {
+  const sel = $("javaVer");
+  if (!RELEASES.length || !project) return;
+  sel.replaceChildren(...RELEASES.map(r => el("option", { value: String(r), text: `Java ${r}` })));
+  sel.value = String(releaseOf(project));
+}
+$("javaVer").addEventListener("change", (e) => {
+  const r = +e.target.value;
+  if (!project || !RELEASES.includes(r) || r === releaseOf(project)) return;
+  project.javaRelease = r;
+  F.pref.set("java-release", String(r));
+  persist();
+  applyTexts();
+  // the old marks were for the other version; editors again for the version's completion
+  for (const p of [...diags.keys()]) setDiags(p, []);
+  for (const ed of editors.values()) ed.destroy();
+  editors.clear();
+  showEditor(project.active);
+  if (project.runTarget && !P.mains(ws, project.files, engineOpts()).some(m => m.cls === project.runTarget)) project.runTarget = "";
+  updateMain();
+  scheduleCheck(project.active, 100);
+  scheduleSweep(1500);
+  toast(t("java_ver_changed", { v: r }));
+});
+
+// ---------- the main that runs ----------
+let mainTimer = null;
+function scheduleMain() { clearTimeout(mainTimer); mainTimer = setTimeout(updateMain, 500); }
+function chosenMain() {
+  if (!project) return null;
+  if (project.runTarget) {
+    const m = P.mains(ws, project.files, engineOpts()).find(x => x.cls === project.runTarget);
+    if (m) return m;
+  }
+  return P.pickMain(ws, project.files, project.active, engineOpts());
+}
+function updateMain() {
+  if (!project) return;
+  const sel = $("runTarget");
+  const ms = P.mains(ws, project.files, engineOpts()).sort((a, b) => cmp(a.cls, b.cls));
+  const auto = P.pickMain(ws, project.files, project.active, engineOpts());
+  sel.replaceChildren(el("option", { value: "", text: auto ? t("run_auto", { name: auto.cls }) : t("no_main") }));
+  for (const m of ms) sel.append(el("option", { value: m.cls, text: m.cls }));
+  sel.value = ms.some(m => m.cls === project.runTarget) ? project.runTarget : "";
+}
+function setRunTarget(cls) { project.runTarget = cls; scheduleSave(); updateMain(); }
+$("runTarget").addEventListener("change", (e) => setRunTarget(e.target.value));
+
+// ---------- file operations ----------
+const exists = (path) => project.files[path] !== undefined || allDirs().has(path);
+function nameProblem(path, old) {
+  if (!path) return t("err_name_empty");
+  if (/\s/.test(path) || !F.cleanPath(path)) return t("err_name_bad");
+  if (ws === "java" && /\.[ch]$/i.test(path)) return t("err_lang_java");
+  if (ws === "c" && /\.java$/i.test(path)) return t("err_lang_c");
+  if (path !== old && exists(path)) return t("err_exists");
+  return null;
+}
+function templateFor(path) {
+  const name = baseName(path).replace(/\.[^.]+$/, "");
+  if (/\.java$/.test(path)) {
+    const pkg = pkgOfDir(dirName(path));
+    return `${pkg ? `package ${pkg};\n\n` : ""}public class ${IDENT.test(name) ? name : "Main"} {\n\n}\n`;
+  }
+  if (/\.c$/.test(path)) return "#include <stdio.h>\n\n";
+  if (/\.h$/.test(path)) {
+    const g = name.toUpperCase().replace(/[^A-Z0-9]/g, "_") + "_H";
+    return `#ifndef ${g}\n#define ${g}\n\n\n\n#endif\n`;
+  }
+  return "";
+}
+function addFile(path, text) {
+  project.files[path] = text;
+  project.dirs = project.dirs.filter(d => !path.startsWith(d + "/"));
+  uncollapse(dirName(path));
+  scheduleSave();
+}
+function uncollapse(dir) {
+  const keys = new Set(["@root", "pkg:" + dir]);
+  project.collapsed = project.collapsed.filter(c => !(keys.has(c) || dir === c || dir.startsWith(c + "/")));
+}
+async function newFileDialog(dir = "") {
+  const v = await dialog({
+    title: t("new_file_title"), ok: t("create"),
+    fields: [{ name: "path", label: t("new_file_label"), value: dir ? dir + "/" : "", hint: t("new_file_hint"), mono: true, focus: true }],
+    validate: (v) => nameProblem(v.path.trim().replace(/^\/+/, "")),
+  });
+  if (!v) return;
+  const path = F.cleanPath(v.path.trim());
+  addFile(path, templateFor(path));
+  renderTree(); openFile(path); scheduleMain();
+}
+function classSource(pkg, name, kind, withMain) {
+  const head = pkg ? `package ${pkg};\n\n` : "";
+  if (kind === "interface") return `${head}public interface ${name} {\n\n}\n`;
+  if (kind === "enum") return `${head}public enum ${name} {\n\n}\n`;
+  if (kind === "record") return `${head}public record ${name}() {\n\n}\n`;
+  const main = withMain ? "    public static void main(String[] args) {\n        \n    }\n" : "\n";
+  return `${head}public class ${name} {\n${main}}\n`;
+}
+const pkgProblem = (pkg) => (pkg && !pkg.split(".").every(s => IDENT.test(s) && !JAVA_WORDS.has(s)) ? t("err_pkg") : null);
+async function newClassDialog(dir = selectedDirOr()) {
+  const v = await dialog({
+    title: t("new_class_title"), ok: t("create"),
+    fields: [
+      { name: "pkg", label: t("class_pkg"), value: pkgOfDir(dir) || "", hint: t("class_pkg_hint"), mono: true, placeholder: t("default_pkg") },
+      { name: "name", label: t("class_name"), value: "", mono: true, focus: true },
+      { name: "kind", type: "radio", label: t("class_kind"), value: "class", options: [["class", t("k_class")], ["interface", t("k_interface")], ["enum", t("k_enum")], ["record", t("k_record")]] },
+      { name: "main", type: "check", label: t("with_main"), value: false },
+    ],
+    onInput: (v, rows) => { rows.main.hidden = v.kind !== "class"; },
+    validate: (v) => {
+      const name = v.name.trim().replace(/\.java$/, ""), pkg = v.pkg.trim();
+      if (!name) return t("err_name_empty");
+      if (!IDENT.test(name) || JAVA_WORDS.has(name)) return t("err_ident");
+      const pp = pkgProblem(pkg); if (pp) return pp;
+      const path = (pkg ? pkg.replace(/\./g, "/") + "/" : "") + name + ".java";
+      return exists(path) ? t("err_exists") : null;
+    },
+  });
+  if (!v) return;
+  const name = v.name.trim().replace(/\.java$/, ""), pkg = v.pkg.trim();
+  const path = (pkg ? pkg.replace(/\./g, "/") + "/" : "") + name + ".java";
+  addFile(path, classSource(pkg, name, v.kind, v.kind === "class" && v.main));
+  selectedDir = dirName(path);
+  renderTree(); openFile(path); scheduleMain();
+  if (v.main) {
+    const ed = editors.get(path);
+    if (ed?.view) { const line = (pkg ? 4 : 2) + 1; ed.goto(line); const s = ed.view.state, ln = s.doc.line(line); ed.view.dispatch({ selection: { anchor: ln.to } }); }
+  }
+}
+async function newPackageDialog(dir = selectedDirOr()) {
+  const base = pkgOfDir(dir);
+  const v = await dialog({
+    title: t("new_package_title"), ok: t("create"),
+    fields: [{ name: "pkg", label: t("package_name"), value: base || "", mono: true, focus: true, selectAll: true }],
+    validate: (v) => {
+      const pkg = v.pkg.trim().replace(/\.$/, "");
+      if (!pkg) return t("err_name_empty");
+      return pkgProblem(pkg) || (exists(pkg.replace(/\./g, "/")) && !project.dirs.includes(pkg.replace(/\./g, "/")) && Object.keys(project.files).some(f => dirName(f) === pkg.replace(/\./g, "/")) ? t("err_exists") : null);
+    },
+  });
+  if (!v) return;
+  const path = v.pkg.trim().replace(/\.$/, "").replace(/\./g, "/");
+  if (!project.dirs.includes(path)) project.dirs.push(path);
+  selectedDir = path;
+  uncollapse(path);
+  scheduleSave(); renderTree();
+}
+async function newCFileDialog(ext, dir = selectedDirOr()) {
+  const v = await dialog({
+    title: ext === "c" ? t("new_c_title") : t("new_h_title"), ok: t("create"),
+    fields: [
+      { name: "path", label: t("new_file_label"), value: dir ? dir + "/" : "", hint: ext === "c" ? t("c_file_hint") : t("h_file_hint"), mono: true, focus: true },
+      ...(ext === "c" ? [{ name: "header", type: "check", label: t("with_header"), value: false }] : []),
+    ],
+    validate: (v) => {
+      let p = v.path.trim();
+      if (!/\.[ch]$/.test(p)) p += "." + ext;
+      const pr = nameProblem(p); if (pr) return pr;
+      if (v.header && exists(p.replace(/\.c$/, ".h"))) return t("err_exists");
+      return null;
+    },
+  });
+  if (!v) return;
+  let path = F.cleanPath(v.path.trim());
+  if (!/\.[ch]$/.test(path)) path += "." + ext;
+  if (v.header) {
+    const h = path.replace(/\.c$/, ".h");
+    addFile(h, templateFor(h));
+    addFile(path, `#include <stdio.h>\n#include "${baseName(h)}"\n\n`);
+  } else addFile(path, templateFor(path));
+  renderTree(); openFile(path); scheduleMain();
+}
+async function newFolderDialog(dir = "") {
+  const v = await dialog({
+    title: t("new_folder_title"), ok: t("create"),
+    fields: [{ name: "path", label: t("new_folder_label"), value: dir ? dir + "/" : "", hint: ws === "java" ? t("new_folder_hint") : "", mono: true, focus: true }],
+    validate: (v) => nameProblem(v.path.trim()),
+  });
+  if (!v) return;
+  const path = F.cleanPath(v.path.trim());
+  project.dirs.push(path);
+  selectedDir = path;
+  uncollapse(path);
+  scheduleSave(); renderTree();
+}
+// a Java file moved to another folder: its package line follows (when it matched the old folder);
+// a renamed Java file: its top-level type of the same name follows
+function fixJava(oldPath, newPath, text) {
+  if (!/\.java$/.test(oldPath) || !/\.java$/.test(newPath)) return text;
+  const oldPkg = pkgOfDir(dirName(oldPath)) || "", newPkg = pkgOfDir(dirName(newPath));
+  if (newPkg !== null && oldPkg !== newPkg) {
+    const m = /^(\s*)package\s+([\w.]+)\s*;[ \t]*\n?/m.exec(text);
+    if (m && m[2] === oldPkg) text = newPkg ? text.replace(m[0], `${m[1]}package ${newPkg};\n`) : text.replace(m[0], m[1]);
+    else if (!m && !oldPkg && newPkg) text = `package ${newPkg};\n\n` + text;
+  }
+  const oldName = baseName(oldPath).replace(/\.java$/, ""), newName = baseName(newPath).replace(/\.java$/, "");
+  if (oldName !== newName && IDENT.test(newName)) {
+    text = text.replace(new RegExp(`\\b(class|interface|enum|record)(\\s+)${oldName.replace(/\$/g, "\\$")}\\b`), `$1$2${newName}`);
+  }
+  return text;
+}
+function movePath(oldPath, newPath) {
+  const text = fixJava(oldPath, newPath, project.files[oldPath]);
+  delete project.files[oldPath];
+  project.files[newPath] = text;
+  project.open = project.open.map(p => (p === oldPath ? newPath : p));
+  if (project.active === oldPath) project.active = newPath;
+  const ed = editors.get(oldPath);
+  if (ed) { ed.destroy(); editors.delete(oldPath); }
+  diags.delete(oldPath);
+}
+function moveDir(path, np) {
+  for (const f of Object.keys(project.files)) if (f.startsWith(path + "/")) movePath(f, np + f.slice(path.length));
+  project.dirs = project.dirs.map(d => (d === path || d.startsWith(path + "/") ? np + d.slice(path.length) : d));
+  project.collapsed = project.collapsed.filter(d => !(d === path || d.startsWith(path + "/") || d === "pkg:" + path || d.startsWith("pkg:" + path + "/")));
+  if (selectedDir === path) selectedDir = np;
+}
+function afterMove(np) {
+  uncollapse(dirName(np));
+  persist();
+  renderTree(); renderTabs(); showEditor(project.active); updateMain(); renderProblems();
+  scheduleCheck(project.active, 200);
+}
+async function renameDialog(path, isDir) {
+  const v = await dialog({
+    title: t("rename_title"), ok: t("save"),
+    fields: [{ name: "path", label: t("rename_label"), value: path, hint: isDir ? "" : t("rename_hint"), mono: true }],
+    validate: (v) => {
+      const np = v.path.trim();
+      if (isDir && np !== path && np.startsWith(path + "/")) return t("err_name_bad");
+      return np === path ? null : nameProblem(np, path);
+    },
+  });
+  if (!v) return;
+  const np = F.cleanPath(v.path.trim());
+  if (!np || np === path) return;
+  if (isDir) moveDir(path, np);
+  else { movePath(path, np); project.dirs = project.dirs.filter(d => !np.startsWith(d + "/")); }
+  afterMove(np);
+}
+// a package (only its own files; its subpackages stay)
+async function renamePackageDialog(dir) {
+  const v = await dialog({
+    title: t("rename_title"), ok: t("save"),
+    fields: [{ name: "pkg", label: t("package_name"), value: pkgOfDir(dir) || dir.replace(/\//g, "."), mono: true }],
+    validate: (v) => {
+      const pkg = v.pkg.trim();
+      if (!pkg) return t("err_name_empty");
+      const pp = pkgProblem(pkg); if (pp) return pp;
+      const nd = pkg.replace(/\./g, "/");
+      if (nd !== dir && Object.keys(project.files).some(f => dirName(f) === nd)) return t("err_exists");
+      return null;
+    },
+  });
+  if (!v) return;
+  const nd = v.pkg.trim().replace(/\./g, "/");
+  if (nd === dir) return;
+  for (const f of Object.keys(project.files)) if (dirName(f) === dir) movePath(f, nd + "/" + baseName(f));
+  project.dirs = project.dirs.filter(d => d !== dir);
+  if (!Object.keys(project.files).some(f => dirName(f) === nd)) project.dirs.push(nd);
+  selectedDir = nd;
+  afterMove(nd + "/x");
+}
+async function deleteDialog(path, isDir) {
+  const inside = isDir ? Object.keys(project.files).filter(f => f.startsWith(path + "/")) : [path];
+  const q = isDir ? t("delete_folder_q", { name: explorerMode() === "pkg" && pkgOfDir(path) ? pkgOfDir(path) : path, n: inside.length }) : t("delete_file_q", { name: path });
+  if (!(await confirmBox(t("delete_title"), q, t("delete")))) return;
+  for (const f of inside) {
+    delete project.files[f];
+    const ed = editors.get(f);
+    if (ed) { ed.destroy(); editors.delete(f); }
+    diags.delete(f);
+  }
+  if (isDir) project.dirs = project.dirs.filter(d => !(d === path || d.startsWith(path + "/")));
+  else if (dirName(path) && !allDirs().has(dirName(path))) project.dirs.push(dirName(path));   // keep the now empty folder
+  if (project.runTarget && !P.mains(ws, project.files, engineOpts()).some(m => m.cls === project.runTarget)) project.runTarget = "";
+  const wasActive = inside.includes(project.active);
+  project.open = project.open.filter(p => !inside.includes(p));
+  if (wasActive) project.active = project.open[0] || null;
+  persist();
+  renderTree(); renderTabs(); showEditor(project.active); updateMain(); renderProblems();
+}
+
+// ---------- go to definition ----------
+// Ctrl/Cmd + click (or F3) on a name: the project's code opens at its declaration; a class of the
+// Java library opens as a read-only class view of the chosen version (members, documentation).
+const libTargets = new Map();   // class view tab -> the member to show
+async function goToDefinition(path, pos) {
+  if (!project || pos == null || isLibTab(path) || project.files[path] === undefined) return;
+  let r = null;
+  if (ws === "c") r = resolveC(project.files, path, pos);
+  else {
+    let lib = null;
+    try { lib = await library(releaseOf(project) || 25); } catch { lib = null; }
+    try { r = resolveJava(project.files, path, pos, lib); } catch { r = null; }
+  }
+  const w = identifierAt(project.files[path], pos);
+  if (!r) { if (w) toast(t("def_not_found", { name: w.name })); return; }
+  if (r.kind === "source") gotoLocation(r.path, r.line);
+  else if (r.kind === "cdoc") window.open(`https://en.cppreference.com/mwiki/index.php?search=${encodeURIComponent(r.name)}`, "_blank", "noopener");
+  else if (r.kind === "lib") {
+    openLibTab(r.cls, r.member || null);
+    if (r.member?.gap) toast(t("gap_member", { name: r.member.name === "<init>" ? libTabName("x/" + r.cls) : r.member.name, v: releaseOf(project) || 25 }));
+  }
+}
+function openLibTab(internal, member) {
+  const path = "jdk:" + internal;
+  libTargets.set(path, member);
+  const ed = editors.get(path);
+  openFile(path);
+  ed?.highlight?.(member);
+}
+
+function makeClassView(path) {
+  const pane = el("div", { class: "ed-pane cls-pane", tabindex: "-1" });
+  $("editors").append(pane);
+  const internal = path.slice(4), release = releaseOf(project) || 25;
+  const box = el("div", { class: "cls-view" }, el("div", { class: "cls-note", text: t("cls_loading") }));
+  pane.append(box);
+  const view = {
+    pane, lang: null, view: null, getValue: () => "", focus: () => pane.focus({ preventScroll: true }), goto() { }, pos: () => null,
+    setDiags() { }, errorCount: () => 0, destroy: () => pane.remove(), refresh() { },
+    highlight(member) {
+      for (const r of box.querySelectorAll(".mrow.hit")) r.classList.remove("hit");
+      if (!member) { pane.scrollTop = 0; return; }
+      const rows = [...box.querySelectorAll(".mrow")];
+      const arity = (r) => +r.dataset.arity;
+      const row = (member.desc && rows.find(r => r.dataset.name === member.name && r.dataset.desc === member.desc))
+        || rows.find(r => r.dataset.name === member.name && r.dataset.kind === (member.call ? "m" : "f") && (member.args === undefined || arity(r) === member.args))
+        || rows.find(r => r.dataset.name === member.name);
+      if (row) { row.classList.add("hit"); row.scrollIntoView({ block: "center" }); }
+    },
+  };
+  library(release).then((lib) => {
+    renderClassView(box, lib, internal, release);
+    view.highlight(libTargets.get(path));
+  }, (e) => { box.replaceChildren(el("div", { class: "cls-note", text: String(e?.message || e) })); });
+  return view;
+}
+
+function renderClassView(box, lib, internal, release) {
+  box.replaceChildren();
+  const dotted = internal.replace(/[/$]/g, ".");
+  const c = lib.cls(internal);
+  const docLink = (cls, member, label) => el("a", { class: label ? "cls-docs" : "mdoc", href: docUrl(release, cls, member), target: "_blank", rel: "noopener", title: t("doc_open") }, label || "↗");
+  if (!c) {
+    const pseudo = { name: internal, simple: libTabName(internal) };
+    box.append(el("div", { class: "cls-pkg", text: dotted.slice(0, dotted.lastIndexOf(".")) }),
+      el("h2", { class: "cls-decl" }, el("span", { class: "cls-name", text: pseudo.simple })),
+      el("p", { class: "cls-note", text: lib.isGapClass(internal) ? t("cls_gap_class", { name: dotted, v: release }) : t("cls_missing", { name: dotted, v: release }) }),
+      el("div", { class: "cls-meta" }, docLink(pseudo, null, t("cls_docs", { v: release }))));
+    return;
+  }
+  // a type as code: class names that the library has are links to their class view
+  const code = (parts) => {
+    const out = el("span", { class: "sig" });
+    for (const p of parts) {
+      if (p.ref && lib.has(p.ref) && p.ref !== internal) {
+        const a = el("a", { class: "tref tok-typeName", href: "#", text: p.text, title: p.ref.replace(/[/$]/g, ".") });
+        a.addEventListener("click", (e) => { e.preventDefault(); openLibTab(p.ref, null); });
+        out.append(a);
+      } else out.append(el("span", { class: p.ref ? "tok-typeName" : p.kw ? "tok-keyword" : null, text: p.text }));
+    }
+    return out;
+  };
+  const kw = (words) => (words.length ? [{ text: words.join(" ") + " ", kw: true }] : []);
+  // the declaration
+  const g = c.generic;
+  const decl = [...kw([...modifiers(c.flags, { iface: c.isInterface }).filter(m => !(c.isInterface && m === "abstract")), c.kind])];
+  const supers = [];
+  if (c.kind === "class" || c.kind === "record") {
+    const sup = g ? g.superclass : c.superName && { cls: c.superName, args: [] };
+    if (sup && sup.cls !== "java/lang/Object" && sup.cls !== "java/lang/Record") supers.push([{ text: "extends ", kw: true }, ...typeParts(sup)]);
+  }
+  const ifaces = g ? g.interfaces : c.interfaces.map(i => ({ cls: i, args: [] }));
+  if (ifaces.length && c.kind !== "@interface") {
+    const parts = [{ text: (c.isInterface ? "extends " : "implements "), kw: true }];
+    ifaces.forEach((t2, i) => { if (i) parts.push({ text: ", " }); typeParts(t2, parts); });
+    supers.push(parts);
+  }
+  box.append(
+    el("div", { class: "cls-pkg", text: c.pkg }),
+    el("h2", { class: "cls-decl" }, code(decl), el("span", { class: "cls-name", text: c.simple }), code(typeParamParts(g?.typeParams))),
+    ...supers.map(p => el("div", { class: "cls-super" }, code(p))),
+    el("div", { class: "cls-meta" }, el("span", { class: "cls-ver", text: `Java ${release}` }), docLink(c, null, t("cls_docs", { v: release }))),
+    el("p", { class: "cls-note", text: t("cls_note", { v: release }) }));
+  // members
+  const memberRow = (m, gap) => {
+    const parts = [];
+    if (!gap) parts.push(...kw(modifiers(m.flags, { iface: c.isInterface }).filter(w => !(c.isInterface && (w === "abstract" || w === "public")))));
+    if (m.kind === "field") parts.push(...typeParts(m.type), { text: " " });
+    else {
+      if (m.typeParams?.length) parts.push(...typeParamParts(m.typeParams), { text: " " });
+      if (!m.ctor) parts.push(...typeParts(m.ret), { text: " " });
+    }
+    const row = el("div", { class: "mrow" + (gap ? " gap" : ""), "data-name": m.name, "data-desc": m.desc || "", "data-kind": m.kind === "field" ? "f" : "m", "data-arity": String(m.params ? m.params.length : -1) });
+    row.append(code(parts), el("span", { class: "mname", text: m.ctor ? c.simple.replace(/^.*\./, "") : m.name }));
+    if (m.kind !== "field") {
+      const ps = [{ text: "(" }];
+      m.params.forEach((p, i) => {
+        if (i) ps.push({ text: ", " });
+        const tp = typeParts(p);
+        if (m.varargs && i === m.params.length - 1 && tp[tp.length - 1]?.text === "[]") tp[tp.length - 1] = { text: "..." };
+        ps.push(...tp);
+      });
+      ps.push({ text: ")" });
+      row.append(code(ps));
+    }
+    row.append(docLink(c, m));
+    return row;
+  };
+  const section = (title, list, gap = false) => {
+    if (!list.length) return;
+    box.append(el("h3", { class: "cls-sec" + (gap ? " gap" : ""), text: title }));
+    if (gap) box.append(el("p", { class: "cls-note", text: t("cls_gaps_note") }));
+    for (const m of list) box.append(memberRow(m, gap));
+  };
+  const byName = (a, b) => a.name.localeCompare(b.name) || (a.params?.length || 0) - (b.params?.length || 0);
+  const nested = c.nested.filter(n => lib.has(n));
+  if (nested.length) {
+    box.append(el("h3", { class: "cls-sec", text: t("cls_nested") }));
+    for (const n of nested) box.append(el("div", { class: "mrow" }, code([{ text: n.slice(n.lastIndexOf("/") + 1).replace(/\$/g, "."), ref: n }])));
+  }
+  section(t("cls_fields"), [...c.fields].sort((a, b) => (b.flags & 8) - (a.flags & 8) || a.name.localeCompare(b.name)));
+  section(t("cls_ctors"), c.methods.filter(m => m.ctor && !c.isInterface));
+  section(t("cls_methods"), c.methods.filter(m => !m.ctor).sort(byName));
+  const gaps = lib.gapMembers(internal);
+  section(t("cls_gaps", { v: release, n: gaps.length }), gaps.sort(byName), true);
+}
+
+// the underline under a name while Ctrl/Cmd is held, as a link
+const linkHint = el("div", { class: "def-hint", hidden: true });
+$("editors").append(linkHint);
+const modKey = (e) => (isMac ? e.metaKey : e.ctrlKey);
+let lastMouse = null;
+function hideLinkHint() { linkHint.hidden = true; $("editors").classList.remove("linking"); }
+function showLinkHint(e) {
+  const ed = editors.get(project?.active);
+  if (!e || !modKey(e) || !ed?.view || !(e.target instanceof Element) || !e.target.closest(".cm-content") || project.files[project.active] === undefined) { hideLinkHint(); return; }
+  const pos = ed.view.posAtCoords({ x: e.clientX, y: e.clientY });
+  const w = pos == null ? null : identifierAt(project.files[project.active], pos);
+  if (!w) { hideLinkHint(); return; }
+  const a = ed.view.coordsAtPos(w.from), b = ed.view.coordsAtPos(w.to), box = $("editors").getBoundingClientRect();
+  if (!a || !b || Math.abs(a.bottom - b.bottom) > 2) { hideLinkHint(); return; }
+  Object.assign(linkHint.style, { left: `${a.left - box.left}px`, top: `${a.bottom - box.top - 1}px`, width: `${b.left - a.left}px` });
+  linkHint.hidden = false;
+  $("editors").classList.add("linking");
+}
+$("editors").addEventListener("mousemove", (e) => { lastMouse = e; showLinkHint(e); });
+$("editors").addEventListener("mouseleave", () => { lastMouse = null; hideLinkHint(); });
+addEventListener("keydown", (e) => { if ((e.key === "Meta" || e.key === "Control") && lastMouse) showLinkHint({ clientX: lastMouse.clientX, clientY: lastMouse.clientY, target: lastMouse.target, metaKey: true, ctrlKey: true }); });
+addEventListener("keyup", (e) => { if (e.key === "Meta" || e.key === "Control") hideLinkHint(); });
+addEventListener("blur", hideLinkHint);
+// capture phase: before the editor, which would add a cursor on Ctrl/Cmd + click
+$("editors").addEventListener("mousedown", (e) => {
+  if (!modKey(e) || e.button !== 0 || e.shiftKey || e.altKey) return;
+  const ed = editors.get(project?.active);
+  if (!ed?.view || !(e.target instanceof Element) || !e.target.closest(".cm-content")) return;
+  const pos = ed.view.posAtCoords({ x: e.clientX, y: e.clientY });
+  if (pos == null) return;
+  e.preventDefault(); e.stopPropagation();
+  hideLinkHint();
+  goToDefinition(project.active, pos);
+}, true);
+
+// ---------- formatting ----------
+async function formatActive() {
+  const path = project?.active, ed = path && editors.get(path);
+  if (!ed || !ed.lang || !ed.replaceAll) return;
+  if (ed.errorCount() > 0 && !(await confirmBox(t("format"), t("format_errors"), t("format"), false))) return;
+  try {
+    const { formatCode } = await import("/runtime/vendor/editor/format.js");
+    const before = ed.getValue();
+    const out = await formatCode(before, ed.lang, baseName(path));
+    if (out !== before && project.active === path) ed.replaceAll(out);
+  } catch (e) { toast(t("format_failed", { msg: e.message || e }), true); }
+}
+
+// ---------- outline ----------
+let outlineTimer = null;
+function scheduleOutline() { clearTimeout(outlineTimer); outlineTimer = setTimeout(renderOutline, 350); }
+const KIND_BADGE = { class: "C", interface: "I", enum: "E", record: "R", struct: "S" };
+function renderOutline() {
+  const box = $("outline");
+  if (!view.outline || !project) return;
+  box.replaceChildren();
+  const path = project.active;
+  if (!path) { box.append(el("div", { class: "onone", text: t("outline_nofile") })); return; }
+  if (!isCode(path, ws)) { box.append(el("div", { class: "onone", text: isLibTab(path) ? t("outline_lib") : t("outline_none") })); return; }
+  let items = [];
+  try { items = outlineOf(project.files[path], ws); } catch { items = []; }
+  if (!items.length) { box.append(el("div", { class: "onone", text: t("outline_empty") })); return; }
+  const walk = (list, depth) => {
+    for (const n of list) {
+      const isType = !!KIND_BADGE[n.kind];
+      const icon = isType ? el("span", { class: "oicon t " + n.kind, text: KIND_BADGE[n.kind] })
+        : el("span", { class: `oicon m ${n.kind} v-${n.vis || "public"}` });
+      const detail = n.kind === "method" || n.kind === "ctor" || n.kind === "function" ? n.detail : "";
+      const ret = n.ret && n.kind !== "ctor" ? ` : ${n.ret}` : "";
+      const row = el("button", { class: "orow" + (n.isStatic ? " static" : ""), style: `--depth:${depth}`, title: `${n.name}${detail}${ret}` },
+        icon, el("span", { class: "oname", text: n.name }), detail ? el("span", { class: "odetail", text: detail }) : null, ret ? el("span", { class: "oret", text: ret }) : null);
+      row.addEventListener("click", () => { editors.get(path)?.goto(n.line); });
+      box.append(row);
+      if (n.children?.length) walk(n.children, depth + 1);
+    }
+  };
+  walk(items, 0);
+}
+function setOutline(on) {
+  view.outline = on; F.pref.set("show-outline", on ? "1" : "0");
+  $("ide").classList.toggle("no-outline", !on);
+  $("tbOutline").setAttribute("aria-pressed", String(on));
+  renderOutline();
+  editors.get(project?.active)?.refresh();
+}
+$("tbOutline").addEventListener("click", () => setOutline(!view.outline));
+$("outlineCloseBtn").addEventListener("click", () => setOutline(false));
+
+// ---------- status bar ----------
+function updatePos() {
+  const ed = project?.active && editors.get(project.active);
+  const p = ed?.pos?.();
+  $("sbPos").textContent = p ? t("sb_pos", p) : "";
+  $("sbLocale").hidden = ws !== "java";
+  $("sbLocale").textContent = ws === "java" ? chosenLocale() : "";
+  $("sbLocale").title = t("locale_title");
+}
+let posQueued = false;
+const queuePos = () => { if (posQueued) return; posQueued = true; requestAnimationFrame(() => { posQueued = false; updatePos(); }); };
+document.addEventListener("selectionchange", queuePos);
+$("editors").addEventListener("keyup", queuePos);
+$("editors").addEventListener("pointerup", queuePos);
+$("sbProblems").addEventListener("click", () => showPanelTab("problems"));
+$("sbLocale").addEventListener("click", () => { showPanelTab("console"); $("localeSel").focus(); });
+function refreshCompiler() {
+  const s = compiler[ws];
+  const b = $("sbCompiler");
+  b.dataset.s = s === "ready" ? "ready" : s === "failed" ? "error" : "loading";
+  $("sbCompilerText").textContent = t(s === "ready" ? "sb_ready" : s === "failed" ? "sb_failed" : "sb_loading", { lang: LANG_NAME[ws] });
+}
+
+// ---------- bottom panel ----------
+function showPanelTab(tab) {
+  view.ptab = tab; F.pref.set("panel-tab", tab);
+  $("panel").dataset.tab = tab;
+  for (const b of document.querySelectorAll("[data-ptab]")) b.setAttribute("aria-selected", String(b.dataset.ptab === tab));
+  if (!view.panel) setPanel(true);
+  if (narrow.matches) setView("output");
+}
+for (const b of document.querySelectorAll("[data-ptab]")) b.addEventListener("click", () => showPanelTab(b.dataset.ptab));
+function setPanel(on) {
+  view.panel = on; F.pref.set("show-panel", on ? "1" : "0");
+  $("work").classList.toggle("no-panel", !on);
+  editors.get(project?.active)?.refresh();
+}
+$("panelCloseBtn").addEventListener("click", () => setPanel(false));
+
+// ---------- console ----------
+const out = $("out");
+let stick = true;
+out.addEventListener("scroll", () => { stick = out.scrollHeight - out.scrollTop - out.clientHeight < 60; });
+function scrollOut() { if (stick) out.scrollTop = out.scrollHeight; }
+function print(text, cls) {
+  const last = out.lastChild;
+  if (last && last.nodeType === 1 && last.tagName === "SPAN" && (last.className || "") === (cls || "") && !last.dataset.fixed) last.append(text);
+  else { const s = el("span", { class: cls || null }); s.textContent = text; out.append(s); }
+  scrollOut();
+}
+function printEnd(text, bad) { out.append(el("span", { class: "end" + (bad ? " bad" : ""), "data-fixed": "1", text })); scrollOut(); }
+function clearConsole() { out.replaceChildren(); stick = true; }
+function ensureNewline() { const txt = out.textContent; if (txt && !txt.endsWith("\n")) print("\n"); }
+
+let status = { key: "loading" };
+function setStatus(key, vars) { status = { key, vars }; refreshStatus(); }
+function refreshStatus() {
+  const map = { loading: "st_loading", ready: "st_ready", failed: "st_load_failed", compiling: "st_compiling", running: "st_running", waiting: "st_waiting", error: "st_compile_error", done: "st_done", crash: "st_crash", timeout: "st_timeout", stopped: "st_stopped" };
+  $("status").dataset.s = status.key === "failed" ? "error" : status.key;
+  $("statusText").textContent = t(map[status.key] || status.key, status.vars);
+}
+function warmCompiler(lang) {
+  if (compiler[lang] !== "idle") { refreshCompiler(); return; }
+  compiler[lang] = "loading";
+  refreshCompiler();
+  if (!running && (status.key === "loading" || status.key === "ready")) setStatus("loading");
+  P.startCompiler(lang).then(() => {
+    compiler[lang] = "ready";
+    refreshCompiler();
+    if (lang === ws && !running && (status.key === "loading" || status.key === "ready")) setStatus("ready");
+  }, (e) => {
+    compiler[lang] = "failed";
+    refreshCompiler();
+    if (lang === ws && !running) setStatus("failed");
+    print(t("load_failed", { lang: LANG_NAME[lang], msg: e?.message || e }) + "\n", "err");
+  });
+}
+
+const stdin = $("stdin"), stdinBox = stdin.parentElement;
+function updateStdinPlaceholder() { stdin.placeholder = running?.handle ? t("stdin_placeholder") : t("stdin_idle"); }
+function setInputEnabled(on) {
+  stdin.disabled = !on;
+  if (!on) { stdinBox.classList.remove("waiting"); stdin.value = ""; }
+  updateStdinPlaceholder();
+}
+function sendLine(text) {
+  if (!running?.handle || running.ended) return;
+  print(text + "\n", "in");
+  running.handle.input(text + "\n");
+}
+stdin.addEventListener("keydown", (e) => {
+  if (!running?.handle) return;
+  if (e.key === "Enter") { e.preventDefault(); const v = stdin.value; stdin.value = ""; sendLine(v); }
+  else if ((e.key === "d" || e.key === "D") && e.ctrlKey) {
+    e.preventDefault();
+    if (stdin.value) { const v = stdin.value; stdin.value = ""; print(v, "in"); running.handle.input(v); }
+    print("^D\n", "note"); running.ended = true; running.handle.end(); setInputEnabled(false);
+  } else if (e.key === "c" && e.ctrlKey && stdin.selectionStart === stdin.selectionEnd) { e.preventDefault(); stopRun(); }
+});
+stdin.addEventListener("paste", (e) => {
+  const text = e.clipboardData?.getData("text") || "";
+  if (!text.includes("\n") || !running?.handle) return;
+  e.preventDefault();
+  const all = (stdin.value.slice(0, stdin.selectionStart) + text + stdin.value.slice(stdin.selectionEnd)).replace(/\r\n?/g, "\n");
+  const lines = all.split("\n");
+  stdin.value = lines.pop();
+  for (const l of lines) sendLine(l);
+});
+out.addEventListener("click", (e) => {
+  const a = e.target.closest("a.loc");
+  if (a) { e.preventDefault(); gotoLocation(a.dataset.file, +a.dataset.line); return; }
+  if (running?.handle && !stdin.disabled && !getSelection().toString()) stdin.focus();
+});
+function gotoLocation(file, line) {
+  if (project.files[file] === undefined) return;
+  openFile(file, { focus: false });
+  if (line > 0) editors.get(file)?.goto(line);
+}
+
+// ---------- running ----------
+function stopRun() {
+  if (!running) return;
+  if (running.handle) running.handle.stop();
+  else running.cancelled = true;
+}
+async function runProject(override = null) {
+  if (!project) return;
+  if (running) { stopRun(); await running?.promise; }
+  flushSave();
+  clearTimeout(sweepTimer); sweepGen++;
+  const lang = ws, files = { ...project.files };
+  const main = override || chosenMain();
+  clearConsole();
+  showPanelTab("console");
+  if (!Object.keys(files).some(p => isCode(p, lang))) { printEnd(t("no_code"), true); return; }
+  if (!main) {
+    const only25 = lang === "java" && RELEASES.length && releaseOf(project) < 25 && P.mains("java", files, { release: 25 }).length;
+    printEnd(only25 ? t("no_main_old", { v: releaseOf(project) }) : t(lang === "c" ? "no_main_c" : "no_main_java"), true);
+    return;
+  }
+  const me = { handle: null, cancelled: false, ended: false };
+  running = me;
+  let finish; me.promise = new Promise(r => { finish = r; });
+  $("runBtn").disabled = true; $("stopBtn").disabled = false;
+  setStatus("compiling");
+  try {
+    let b;
+    try { b = await P.build(lang, files, main, engineT(ui), engineOpts()); }
+    catch (e) { b = { ok: false, diagnostics: [{ file: null, line: 0, message: t("build_failed", { msg: e?.message || e }) }] }; }
+    if (me.cancelled) { setStatus("stopped"); printEnd(t("end_stopped")); return; }
+    if (!b.ok) { showBuildErrors(b.diagnostics || []); setStatus("error"); return; }
+    for (const p of Object.keys(files)) if (hasErr(p)) setDiags(p, (diags.get(p) || []).filter(d => d.severity !== "error"));
+    if ((b.notes || []).includes("module-info")) print(t("note_module_info") + "\n", "note");
+    if (!P.interactive()) print(t("no_input") + "\n", "note");
+    const t0 = performance.now();
+    const h = P.run(lang, b.wasm, {
+      limitSec: LIMIT_SEC,
+      locale: lang === "java" ? chosenLocale() : undefined,
+      onText: (text, kind) => print(text, kind === "err" ? "err" : null),
+      onWaiting: (w) => {
+        if (running !== me) return;
+        stdinBox.classList.toggle("waiting", w);
+        setStatus(w ? "waiting" : "running");
+        if (w && !stdin.disabled && document.activeElement !== stdin && !(narrow.matches && $("work").dataset.view !== "output")) stdin.focus({ preventScroll: true });
+      },
+    });
+    me.handle = h;
+    setStatus("running");
+    setInputEnabled(true);
+    $("runBtn").disabled = false;
+    const res = await h.promise;
+    const sec = ((performance.now() - t0) / 1000).toLocaleString(ui, { maximumFractionDigits: 2 });
+    ensureNewline();
+    if (res.status === "crash") {
+      if (res.error) print((lang === "java" ? `Exception in thread "main" ${res.error}` : String(res.error)) + "\n", "err");
+      const hint = lang === "java" ? explainException(res.error, engineT(ui)) : "";
+      if (hint) print(t("hint", { text: hint }) + "\n", "note");
+      printEnd(res.exitCode !== undefined ? t("end_crash", { code: res.exitCode }) : t("end_crash_nocode"), true);
+      setStatus("crash");
+    } else if (res.status === "timeout") { printEnd(t("end_timeout", { sec: LIMIT_SEC }), true); setStatus("timeout"); }
+    else if (res.status === "stopped") { printEnd(t("end_stopped")); setStatus("stopped"); }
+    else { const code = res.exitCode ?? 0; printEnd(t("end_done", { code, sec }), code !== 0); setStatus("done"); }
+  } finally {
+    if (running === me) running = null;
+    setInputEnabled(false);
+    $("runBtn").disabled = false; $("stopBtn").disabled = true;
+    finish();
+  }
+}
+function showBuildErrors(list) {
+  print(t("compile_errors", { n: list.length }) + "\n", "err");
+  const byFile = new Map();
+  for (const d of list) {
+    const row = el("span", { class: "diag", "data-fixed": "1" });
+    if (d.file) {
+      row.append(el("a", { class: "loc", href: "#", "data-file": d.file, "data-line": String(d.line || 0), text: d.line > 0 ? `${d.file}:${d.line}` : d.file }), ": ");
+      if (!byFile.has(d.file)) byFile.set(d.file, []);
+      if (d.line > 0) byFile.get(d.file).push({ line: d.line, message: d.message, severity: "error" });
+    }
+    row.append(el("span", { class: "err", text: d.message }));
+    out.append(row);
+  }
+  scrollOut();
+  for (const [f, l] of byFile) if (project.files[f] !== undefined) setDiags(f, l);
+  const first = list.find(d => d.file && project.files[d.file] !== undefined && d.line > 0);
+  if (first && !narrow.matches) gotoLocation(first.file, first.line);
+}
+
+// ---------- locale (Java) ----------
+const COMMON_LOCALES = ["tr-TR", "en-US", "en-GB", "de-DE", "fr-FR", "es-ES", "it-IT", "nl-NL", "ru-RU", "ar-SA", "ja-JP", "zh-CN"];
+let allLocales = [];
+function fillLocales() {
+  const sel = $("localeSel"), keep = F.pref.get("locale", "");
+  let names = null;
+  try { names = new Intl.DisplayNames([ui], { type: "language" }); } catch { }
+  const label = (tag) => { try { return names ? `${names.of(tag)} (${tag})` : tag; } catch { return tag; } };
+  const opt = (v, text) => el("option", { value: v, text });
+  sel.replaceChildren(opt("", t("locale_browser", { name: label(P.browserLocale()) })));
+  const g1 = el("optgroup", { label: t("locale_common") });
+  for (const tag of COMMON_LOCALES) g1.append(opt(tag, label(tag)));
+  sel.append(g1);
+  if (allLocales.length) {
+    const g2 = el("optgroup", { label: t("locale_all") });
+    for (const tag of allLocales) g2.append(opt(tag, label(tag)));
+    sel.append(g2);
+  }
+  sel.value = keep;
+  if (sel.value !== keep) sel.value = "";
+  updatePos();
+}
+function loadLocaleList() {
+  fetch("/runtime/data/locale/index.txt").then(r => (r.ok ? r.text() : "")).then(text => {
+    allLocales = text.split("\n").map(s => s.trim()).filter(s => s && s !== "und");
+    fillLocales();
+  }).catch(() => { });
+}
+$("localeSel").addEventListener("change", (e) => { F.pref.set("locale", e.target.value); updatePos(); });
+const chosenLocale = () => $("localeSel").value || P.browserLocale();
+
+// ---------- share ----------
+async function share() {
+  flushSave();
+  let url;
+  try {
+    const data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: ws, release: ws === "java" && RELEASES.length ? releaseOf(project) : null });
+    url = `${location.origin}${location.pathname}?lang=${ws}#p=${data}`;
+  } catch (e) { toast(String(e.message || e), true); return; }
+  const input = el("input", { type: "text", class: "mono", readonly: true, "aria-label": t("share_title"), "data-skip": "1" });
+  input.value = url;
+  const copy = el("button", { class: "btn plain", type: "button", text: t("copy"), onclick: async () => {
+    input.select();
+    try { await navigator.clipboard.writeText(url); } catch { document.execCommand("copy"); }
+    toast(t("copied"));
+  } });
+  const box = el("div", { class: "share-row" }, input, copy);
+  const p = dialog({ title: t("share_title"), text: t("share_text"), warn: url.length > 8000 ? t("share_long", { n: url.length.toLocaleString(ui) }) : null, extra: box, ok: t("close"), cancel: false });
+  input.addEventListener("focus", () => input.select());
+  setTimeout(() => { input.focus(); input.select(); }, 0);
+  await p;
+}
+async function openSharedFromHash() {
+  const m = /^#p=([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if (!m) return false;
+  history.replaceState(null, "", location.pathname + location.search);
+  try {
+    const s = await F.decodeShare(m[1]);
+    if (s.lang !== ws) switchWorkspace(s.lang, { open: false });
+    const name = s.name || t("default_project");
+    for (const meta of F.listProjects(ws)) {
+      if (meta.name !== name) continue;
+      const p = F.loadProject(meta.id);
+      if (p && JSON.stringify(p.files) === JSON.stringify(s.files)) { openProject(p); return true; }
+    }
+    const p = createProject(name, s.files, s.active);
+    if (s.release && RELEASES.includes(s.release)) { p.javaRelease = s.release; persist(); applyTexts(); fillJavaVersions(); }
+    toast(t("shared_opened"));
+    return true;
+  } catch {
+    toast(t("shared_bad"), true);
+    return false;
+  }
+}
+addEventListener("hashchange", () => { openSharedFromHash(); });
+
+// ---------- zip ----------
+function exportZip() {
+  flushSave();
+  const folder = project.name.replace(/[\\/:*?"<>|]+/g, "_").trim() || "project";
+  const blob = makeZip(Object.keys(project.files).sort().map(p => ({ name: `${folder}/${p}`, text: project.files[p] })));
+  const a = el("a", { href: URL.createObjectURL(blob), download: `${folder}.zip` });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function importFiles(list) {
+  const files = [...list];
+  if (!files.length) return;
+  const zips = files.filter(f => /\.zip$/i.test(f.name) || f.type === "application/zip");
+  const others = files.filter(f => !zips.includes(f));
+  for (const z of zips) {
+    let entries;
+    try { entries = await F.readZip(await z.arrayBuffer()); } catch { toast(t("zip_bad"), true); continue; }
+    const { files: got, skipped } = F.filesFromEntries(entries);
+    const n = Object.keys(got).length;
+    if (!n) { toast(t("zip_none"), true); continue; }
+    const lang = F.langOfFiles(got) || ws;
+    if (lang !== ws) switchWorkspace(lang, { open: false });
+    const name = z.name.replace(/\.zip$/i, "").slice(0, 80) || t("default_project");
+    const sorted = Object.keys(got).sort();
+    const first = P.mains(lang, got).sort((a, b) => cmp(a.path, b.path))[0]?.path || sorted.find(p => isCode(p, lang)) || sorted[0];
+    createProject(name, got, first);
+    toast(t("zip_imported", { n }) + (skipped ? " " + t("files_skipped", { n: skipped }) : ""));
+  }
+  if (others.length) {
+    const entries = await Promise.all(others.map(async f => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
+    const { files: got, skipped: sk } = F.filesFromEntries(entries);
+    let skipped = sk;
+    const paths = Object.keys(got).filter(p => {
+      const other = ws === "java" ? /\.[ch]$/i.test(p) : /\.java$/i.test(p);
+      if (other) skipped++;
+      return !other;
+    });
+    if (!paths.length) { toast(t("zip_none") + (skipped ? " " + t("files_skipped", { n: skipped }) : ""), true); return; }
+    let last = null;
+    for (const p of paths) {
+      let dest = p;
+      const pkg = /\.java$/.test(p) && /^\s*package\s+([\w.]+)\s*;/m.exec(got[p]);
+      if (pkg && !p.includes("/")) dest = pkg[1].replace(/\./g, "/") + "/" + p;
+      addFile(dest, got[p]);
+      const ed = editors.get(dest);
+      if (ed) { ed.destroy(); editors.delete(dest); }
+      last = dest;
+    }
+    persist(); renderTree();
+    if (last) openFile(last);
+    scheduleSweep(500);
+    toast(t("files_added", { n: paths.length }) + (skipped ? " " + t("files_skipped", { n: skipped }) : ""));
+  }
+}
+$("fileInput").addEventListener("change", (e) => { importFiles(e.target.files); e.target.value = ""; });
+let dragDepth = 0;
+addEventListener("dragenter", (e) => { if (e.dataTransfer?.types?.includes("Files")) { dragDepth++; $("drop").hidden = false; } });
+addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; $("drop").hidden = true; } });
+addEventListener("dragover", (e) => { if (e.dataTransfer?.types?.includes("Files")) e.preventDefault(); });
+addEventListener("drop", (e) => {
+  dragDepth = 0; $("drop").hidden = true;
+  if (!e.dataTransfer?.files?.length) return;
+  e.preventDefault(); importFiles(e.dataTransfer.files);
+});
+
+// ---------- help ----------
+function shortcutsDialog() {
+  const rows = [
+    ["sc_run", isMac ? "⌘ Enter" : "Ctrl+Enter"], ["sc_save", MOD + "S"], ["sc_undo", MOD + "Z"], ["sc_redo", isMac ? "⇧⌘Z" : "Ctrl+Y"],
+    ["sc_find", MOD + "F"], ["sc_goto", isMac ? "⌥⌘G" : "Ctrl+Alt+G"], ["sc_comment", MOD + "/"], ["sc_format", isMac ? "⇧⌥F" : "Shift+Alt+F"],
+    ["sc_godef", `${isMac ? "⌘" : "Ctrl"}+${t("sc_click")}, F3`], ["sc_complete", "Ctrl+Space"], ["sc_eof", "Ctrl+D"], ["sc_rename", "F2"], ["sc_delete", isMac ? "fn ⌫" : "Delete"],
+  ];
+  const table = el("table", { class: "keys" }, ...rows.map(([k, v]) => el("tr", {}, el("td", { text: t(k) }), el("td", {}, el("kbd", { text: v })))));
+  dialog({ title: t("shortcuts"), extra: table, ok: t("close"), cancel: false });
+}
+function aboutDialog() {
+  const links = el("p", { class: "small" },
+    el("a", { href: "/licenses/", target: "_blank", rel: "noopener", text: t("licenses") }), " · ",
+    el("a", { href: SOURCE_URL, target: "_blank", rel: "noopener", text: t("source_code") }));
+  dialog({ title: "compu.tr", text: t("about_text"), extra: el("div", {}, el("p", { class: "small", text: `${t("about_java")} ${t("about_c")}` }), links), ok: t("close"), cancel: false });
+}
+
+// ---------- layout ----------
+function setView(v) {
+  $("work").dataset.view = v;
+  for (const b of document.querySelectorAll(".views [data-view]")) b.setAttribute("aria-selected", String(b.dataset.view === v));
+  if (v === "code") editors.get(project?.active)?.refresh();
+}
+for (const b of document.querySelectorAll(".views [data-view]")) b.addEventListener("click", () => setView(b.dataset.view));
+narrow.addEventListener("change", () => { showSide(false); setView("code"); renderMenubar(); closePopup(); });
+
+(function splitter() {
+  const sp = $("splitter"), con = $("panel"), work = $("work");
+  const saved = +F.pref.get("console-h", 0);
+  const apply = (h) => {
+    const max = work.clientHeight - 140;
+    h = Math.max(90, Math.min(h, max > 90 ? max : 90));
+    con.style.height = h + "px";
+    return h;
+  };
+  if (saved) requestAnimationFrame(() => apply(saved));
+  sp.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); sp.setPointerCapture(e.pointerId); sp.classList.add("drag");
+    const startY = e.clientY, startH = con.getBoundingClientRect().height;
+    const move = (ev) => apply(startH + (startY - ev.clientY));
+    const up = () => {
+      sp.classList.remove("drag"); sp.removeEventListener("pointermove", move); sp.removeEventListener("pointerup", up);
+      F.pref.set("console-h", String(Math.round(con.getBoundingClientRect().height)));
+      editors.get(project?.active)?.refresh();
+    };
+    sp.addEventListener("pointermove", move); sp.addEventListener("pointerup", up);
+  });
+  sp.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    const h = apply(con.getBoundingClientRect().height + (e.key === "ArrowUp" ? 24 : -24));
+    F.pref.set("console-h", String(Math.round(h)));
+  });
+  sp.addEventListener("dblclick", () => { con.style.height = ""; F.pref.set("console-h", ""); });
+})();
+
+// ---------- wiring ----------
+function renderAll() { renderTree(); renderTabs(); updateMain(); renderProblems(); renderOutline(); updatePos(); $("projectTitle").textContent = project?.name || ""; }
+
+$("runBtn").addEventListener("click", () => runProject());
+$("stopBtn").addEventListener("click", stopRun);
+$("formatBtn").addEventListener("click", formatActive);
+$("clearBtn").addEventListener("click", () => { clearConsole(); if (running?.handle) stdin.focus(); });
+$("shareBtn").addEventListener("click", share);
+$("tbNewClass").addEventListener("click", () => (ws === "java" ? newClassDialog() : newCFileDialog("c")));
+$("tbNewPackage").addEventListener("click", () => (ws === "java" ? newPackageDialog() : newCFileDialog("h")));
+$("tbNewFile").addEventListener("click", () => newFileDialog(selectedDirOr()));
+$("tbSave").addEventListener("click", saveNow);
+$("sideNewBtn").addEventListener("click", () => (ws === "java" ? newClassDialog() : newCFileDialog("c")));
+$("sideModeBtn").addEventListener("click", () => setMode(view.mode === "pkg" ? "dir" : "pkg"));
+$("sideCollapseBtn").addEventListener("click", collapseAll);
+$("filesBtn").addEventListener("click", () => showSide(!$("side").classList.contains("show")));
+$("sideShade").addEventListener("click", () => showSide(false));
+for (const b of document.querySelectorAll("[data-ui-lang]")) b.addEventListener("click", () => setUiLang(b.dataset.uiLang));
+for (const b of document.querySelectorAll("[data-ws]")) b.addEventListener("click", () => { if (b.dataset.ws !== ws) { switchWorkspace(b.dataset.ws); toast(t("switched_ws", { lang: LANG_NAME[ws] })); } });
+// capture phase: before the editor, whose own Mod-Enter inserts a line
+addEventListener("keydown", (e) => {
+  const mod = isMac ? e.metaKey : e.ctrlKey;
+  if (!e.isTrusted) return;
+  if (mod && e.key === "Enter" && !$("dlg").open) { e.preventDefault(); e.stopPropagation(); runProject(); }
+  else if (mod && (e.key === "s" || e.key === "S") && !e.shiftKey) { e.preventDefault(); saveNow(); }
+  else if (e.key === "Escape" && popState) closePopup();
+  else if ((e.key === "F3" || e.key === "F12") && !$("dlg").open) {
+    const ed = editors.get(project?.active);
+    if (ed?.view && ed.pane.contains(document.activeElement)) { e.preventDefault(); e.stopPropagation(); goToDefinition(project.active, ed.view.state.selection.main.head); }
+  }
+}, true);
+
+// another tab changed this project: take its files when this tab has nothing unsaved
+addEventListener("storage", (e) => {
+  if (!project || e.key !== "compu:project:" + project.id || saveTimer || running) return;
+  const p = F.loadProject(project.id);
+  if (!p) return;
+  const keepActive = project.active;
+  openProject(p, { save: false });
+  if (keepActive && p.files[keepActive] !== undefined) openFile(keepActive, { focus: false });
+});
+
+// ---------- start ----------
+(function start() {
+  applyAppearance();
+  const u = new URL(location.href);
+  if (u.searchParams.get("lang") !== ws) { u.searchParams.set("lang", ws); history.replaceState(null, "", u.pathname + u.search + u.hash); }
+  $("ide").classList.toggle("no-outline", !view.outline);
+  $("tbOutline").setAttribute("aria-pressed", String(view.outline));
+  $("work").classList.toggle("no-panel", !view.panel);
+  showPanelTab(view.ptab);
+  applyTexts();
+  fillLocales();
+  loadLocaleList();
+  setView("code");
+  setStatus("loading");
+  refreshCompiler();
+  openSharedFromHash().then((shared) => { if (!shared) openLastProject(); });
+})();

@@ -1,0 +1,447 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	ബി.സി.	എഡി
+months	ജനുവരി	ഫെബ്രുവരി	മാർച്ച്	ഏപ്രിൽ	മേയ്	ജൂൺ	ജൂലൈ	ഓഗസ്റ്റ്	സെപ്റ്റംബർ	ഒക്‌ടോബർ	നവംബർ	ഡിസംബർ	
+shortMonths	ജനു	ഫെബ്രു	മാർ	ഏപ്രി	മേയ്	ജൂൺ	ജൂലൈ	ഓഗ	സെപ്റ്റം	ഒക്ടോ	നവം	ഡിസം	
+weekdays		ഞായറാഴ്‌ച	തിങ്കളാഴ്‌ച	ചൊവ്വാഴ്ച	ബുധനാഴ്‌ച	വ്യാഴാഴ്‌ച	വെള്ളിയാഴ്‌ച	ശനിയാഴ്‌ച
+shortWeekdays		ഞായർ	തിങ്കൾ	ചൊവ്വ	ബുധൻ	വ്യാഴം	വെള്ളി	ശനി
+date	y, MMMM d, EEEE	y, MMMM d	y, MMM d	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.aa	അഫാർ
+lang.ab	അബ്‌ഖാസിയൻ
+lang.ae	അവസ്റ്റാൻ
+lang.af	ആഫ്രിക്കാൻസ്
+lang.ak	അകാൻ‌
+lang.am	അംഹാരിക്
+lang.an	അരഗോണീസ്
+lang.ar	അറബിക്
+lang.as	ആസ്സാമീസ്
+lang.av	അവാരിക്
+lang.ay	അയ്മാറ
+lang.az	അസർബൈജാനി
+lang.ba	ബഷ്ഖിർ
+lang.be	ബെലാറുഷ്യൻ
+lang.bg	ബൾഗേറിയൻ
+lang.bi	ബിസ്‌ലാമ
+lang.bm	ബംബാറ
+lang.bn	ബംഗ്ലാ
+lang.bo	ടിബറ്റൻ
+lang.br	ബ്രെട്ടൺ
+lang.bs	ബോസ്നിയൻ
+lang.ca	കറ്റാലാൻ
+lang.ce	ചെചൻ
+lang.ch	ചമോറോ
+lang.co	കോർസിക്കൻ
+lang.cr	ക്രീ
+lang.cs	ചെക്ക്
+lang.cu	ചർച്ച് സ്ലാവിക്
+lang.cv	ചുവാഷ്
+lang.cy	വെൽഷ്
+lang.da	ഡാനിഷ്
+lang.de	ജർമ്മൻ
+lang.dv	ദിവെഹി
+lang.dz	ദ്‌സോങ്ക
+lang.ee	യൂ
+lang.el	ഗ്രീക്ക്
+lang.en	ഇംഗ്ലീഷ്
+lang.eo	എസ്‌പരാന്റോ
+lang.es	സ്‌പാനിഷ്
+lang.et	എസ്റ്റോണിയൻ
+lang.eu	ബാസ്‌ക്
+lang.fa	പേർഷ്യൻ
+lang.ff	ഫുല
+lang.fi	ഫിന്നിഷ്
+lang.fj	ഫിജിയൻ
+lang.fo	ഫാറോസ്
+lang.fr	ഫ്രഞ്ച്
+lang.fy	പശ്ചിമ ഫ്രിഷിയൻ
+lang.ga	ഐറിഷ്
+lang.gd	സ്കോട്ടിഷ് ഗൈലിക്
+lang.gl	ഗലീഷ്യൻ
+lang.gn	ഗ്വരനി
+lang.gu	ഗുജറാത്തി
+lang.gv	മാൻസ്
+lang.ha	ഹൗസ
+lang.he	ഹീബ്രു
+lang.hi	ഹിന്ദി
+lang.ho	ഹിരി മോതു
+lang.hr	ക്രൊയേഷ്യൻ
+lang.ht	ഹെയ്‌തിയൻ ക്രിയോൾ
+lang.hu	ഹംഗേറിയൻ
+lang.hy	അർമേനിയൻ
+lang.hz	ഹെരേരൊ
+lang.ia	ഇന്റർലിംഗ്വ
+lang.id	ഇന്തോനേഷ്യൻ
+lang.ie	ഇന്റർലിംഗ്വേ
+lang.ig	ഇഗ്ബോ
+lang.ii	ഷുവാൻയി
+lang.ik	ഇനുപിയാക്
+lang.in	ഇന്തോനേഷ്യൻ
+lang.io	ഇഡോ
+lang.is	ഐസ്‌ലാൻഡിക്
+lang.it	ഇറ്റാലിയൻ
+lang.iu	ഇനുക്റ്റിറ്റുട്ട്
+lang.iw	ഹീബ്രു
+lang.ja	ജാപ്പനീസ്
+lang.ji	യിദ്ദിഷ്
+lang.jv	ജാവനീസ്
+lang.ka	ജോർജിയൻ
+lang.kg	കോംഗോ
+lang.ki	കികൂയു
+lang.kj	ക്വാന്യമ
+lang.kk	കസാഖ്
+lang.kl	കലാല്ലിസുട്ട്
+lang.km	ഖമെർ
+lang.kn	കന്നഡ
+lang.ko	കൊറിയൻ
+lang.kr	കനൂറി
+lang.ks	കശ്‌മീരി
+lang.ku	കുർദ്ദിഷ്
+lang.kv	കോമി
+lang.kw	കോർണിഷ്
+lang.ky	കിർഗിസ്
+lang.la	ലാറ്റിൻ
+lang.lb	ലക്‌സംബർഗിഷ്
+lang.lg	ഗാണ്ട
+lang.li	ലിംബർഗിഷ്
+lang.ln	ലിംഗാല
+lang.lo	ലാവോ
+lang.lt	ലിത്വാനിയൻ
+lang.lu	ലുബ-കറ്റംഗ
+lang.lv	ലാറ്റ്വിയൻ
+lang.mg	മലഗാസി
+lang.mh	മാർഷല്ലീസ്
+lang.mi	മവോറി
+lang.mk	മാസിഡോണിയൻ
+lang.ml	മലയാളം
+lang.mn	മംഗോളിയൻ
+lang.mr	മറാത്തി
+lang.ms	മലെയ്
+lang.mt	മാൾട്ടീസ്
+lang.my	ബർമീസ്
+lang.na	നൗറു
+lang.nb	നോർവീജിയൻ ബുക്‌മൽ
+lang.nd	നോർത്ത് ഡെബിൾ
+lang.ne	നേപ്പാളി
+lang.ng	ഡോങ്ക
+lang.nl	ഡച്ച്
+lang.nn	നോർവീജിയൻ നൈനോർക്‌സ്
+lang.no	നോർവീജിയൻ
+lang.nr	ദക്ഷിണ നെഡിബിൾ
+lang.nv	നവാജോ
+lang.ny	ന്യൻജ
+lang.oc	ഓക്‌സിറ്റൻ
+lang.oj	ഓജിബ്വാ
+lang.om	ഒറോമോ
+lang.or	ഒഡിയ
+lang.os	ഒസ്സെറ്റിക്
+lang.pa	പഞ്ചാബി
+lang.pi	പാലി
+lang.pl	പോളിഷ്
+lang.ps	പഷ്‌തോ
+lang.pt	പോർച്ചുഗീസ്
+lang.qu	ക്വെച്ചുവ
+lang.rm	റൊമാഞ്ച്
+lang.rn	റുണ്ടി
+lang.ro	റൊമാനിയൻ
+lang.ru	റഷ്യൻ
+lang.rw	കിന്യാർവാണ്ട
+lang.sa	സംസ്‌കൃതം
+lang.sc	സർഡിനിയാൻ
+lang.sd	സിന്ധി
+lang.se	വടക്കൻ സമി
+lang.sg	സാംഗോ
+lang.si	സിംഹള
+lang.sk	സ്ലോവാക്
+lang.sl	സ്ലോവേനിയൻ
+lang.sm	സമോവൻ
+lang.sn	ഷോണ
+lang.so	സോമാലി
+lang.sq	അൽബേനിയൻ
+lang.sr	സെർബിയൻ
+lang.ss	സ്വാറ്റി
+lang.st	തെക്കൻ സോതോ
+lang.su	സുണ്ടാനീസ്
+lang.sv	സ്വീഡിഷ്
+lang.sw	സ്വാഹിലി
+lang.ta	തമിഴ്
+lang.te	തെലുങ്ക്
+lang.tg	താജിക്
+lang.th	തായ്
+lang.ti	ടൈഗ്രിന്യ
+lang.tk	തുർക്‌മെൻ
+lang.tl	തഗാലോഗ്
+lang.tn	സ്വാന
+lang.to	ടോംഗൻ
+lang.tr	ടർക്കിഷ്
+lang.ts	സോംഗ
+lang.tt	ടാട്ടർ
+lang.tw	ട്വി
+lang.ty	താഹിതിയൻ
+lang.ug	ഉയ്ഘുർ
+lang.uk	ഉക്രേനിയൻ
+lang.ur	ഉറുദു
+lang.uz	ഉസ്‌ബെക്ക്
+lang.ve	വെന്ദ
+lang.vi	വിയറ്റ്നാമീസ്
+lang.vo	വോളാപുക്
+lang.wa	വല്ലൂൺ
+lang.wo	വൊളോഫ്
+lang.xh	ഖോസ
+lang.yi	യിദ്ദിഷ്
+lang.yo	യൊറൂബാ
+lang.za	സ്വാംഗ്
+lang.zh	ചൈനീസ്
+lang.zu	സുലു
+country.AD	അൻഡോറ
+country.AE	യുണൈറ്റഡ് അറബ് എമിറൈറ്റ്‌സ്
+country.AF	അഫ്‌ഗാനിസ്ഥാൻ
+country.AG	ആൻറിഗ്വയും ബർബുഡയും
+country.AI	ആൻഗ്വില്ല
+country.AL	അൽബേനിയ
+country.AM	അർമേനിയ
+country.AO	അംഗോള
+country.AQ	അന്റാർട്ടിക്ക
+country.AR	അർജന്റീന
+country.AS	അമേരിക്കൻ സമോവ
+country.AT	ഓസ്ട്രിയ
+country.AU	ഓസ്‌ട്രേലിയ
+country.AW	അറൂബ
+country.AX	അലൻഡ് ദ്വീപുകൾ
+country.AZ	അസർബൈജാൻ
+country.BA	ബോസ്നിയയും ഹെർസഗോവിനയും
+country.BB	ബാർബഡോസ്
+country.BD	ബംഗ്ലാദേശ്
+country.BE	ബെൽജിയം
+country.BF	ബർക്കിന ഫാസോ
+country.BG	ബൾഗേറിയ
+country.BH	ബഹ്റിൻ
+country.BI	ബറുണ്ടി
+country.BJ	ബെനിൻ
+country.BL	സെന്റ് ബാർത്തലമി
+country.BM	ബർമുഡ
+country.BN	ബ്രൂണൈ
+country.BO	ബൊളീവിയ
+country.BQ	കരീബിയൻ നെതർലാൻഡ്സ്
+country.BR	ബ്രസീൽ
+country.BS	ബഹാമാസ്
+country.BT	ഭൂട്ടാൻ
+country.BV	ബൗവെട്ട് ദ്വീപ്
+country.BW	ബോട്സ്വാന
+country.BY	ബെലറൂസ്
+country.BZ	ബെലീസ്
+country.CA	കാനഡ
+country.CC	കോക്കസ് (കീലിംഗ്) ദ്വീപുകൾ
+country.CD	കോംഗോ - കിൻഷാസ
+country.CF	സെൻട്രൽ ആഫ്രിക്കൻ റിപ്പബ്ലിക്ക്
+country.CG	കോംഗോ - ബ്രാസവില്ലി
+country.CH	സ്വിറ്റ്സർലാൻഡ്
+country.CI	കോട്ട് ഡി വാർ
+country.CK	കുക്ക് ദ്വീപുകൾ
+country.CL	ചിലി
+country.CM	കാമറൂൺ
+country.CN	ചൈന
+country.CO	കൊളംബിയ
+country.CR	കോസ്റ്ററിക്ക
+country.CU	ക്യൂബ
+country.CV	കേപ്പ് വേർഡ്
+country.CW	കുറാകാവോ
+country.CX	ക്രിസ്മസ് ദ്വീപ്
+country.CY	സൈപ്രസ്
+country.CZ	ചെക്കിയ
+country.DE	ജർമ്മനി
+country.DJ	ജിബൂത്തി
+country.DK	ഡെൻമാർക്ക്
+country.DM	ഡൊമിനിക്ക
+country.DO	ഡൊമിനിക്കൻ റിപ്പബ്ലിക്ക്
+country.DZ	അൾജീരിയ
+country.EC	ഇക്വഡോർ
+country.EE	എസ്റ്റോണിയ‍
+country.EG	ഈജിപ്ത്
+country.EH	പശ്ചിമ സഹാറ
+country.ER	എറിത്രിയ
+country.ES	സ്‌പെയിൻ
+country.ET	എത്യോപ്യ
+country.FI	ഫിൻലാൻഡ്
+country.FJ	ഫിജി
+country.FK	ഫാക്ക്‌ലാന്റ് ദ്വീപുകൾ
+country.FM	മൈക്രോനേഷ്യ
+country.FO	ഫറോ ദ്വീപുകൾ
+country.FR	ഫ്രാൻസ്
+country.GA	ഗാബൺ
+country.GB	യുണൈറ്റഡ് കിംഗ്ഡം
+country.GD	ഗ്രനേഡ
+country.GE	ജോർജ്ജിയ
+country.GF	ഫ്രഞ്ച് ഗയാന
+country.GG	ഗേൺസി
+country.GH	ഘാന
+country.GI	ജിബ്രാൾട്ടർ
+country.GL	ഗ്രീൻലൻഡ്
+country.GM	ഗാംബിയ
+country.GN	ഗിനിയ
+country.GP	ഗ്വാഡലൂപ്പ്
+country.GQ	ഇക്വറ്റോറിയൽ ഗിനിയ
+country.GR	ഗ്രീസ്
+country.GS	ദക്ഷിണ ജോർജ്ജിയയും ദക്ഷിണ സാൻഡ്‌വിച്ച് ദ്വീപുകളും
+country.GT	ഗ്വാട്ടിമാല
+country.GU	ഗ്വാം
+country.GW	ഗിനിയ-ബിസൗ
+country.GY	ഗയാന
+country.HK	ഹോങ്കോങ് (SAR) ചൈന
+country.HM	ഹേർഡ്, മക്ഡോണൾഡ് ദ്വീപുകൾ
+country.HN	ഹോണ്ടുറാസ്
+country.HR	ക്രൊയേഷ്യ
+country.HT	ഹെയ്തി
+country.HU	ഹംഗറി
+country.ID	ഇന്തോനേഷ്യ
+country.IE	അയർലൻഡ്
+country.IL	ഇസ്രായേൽ
+country.IM	ഐൽ ഓഫ് മാൻ
+country.IN	ഇന്ത്യ
+country.IO	ബ്രിട്ടീഷ് ഇന്ത്യൻ ഓഷ്യൻ ടെറിട്ടറി
+country.IQ	ഇറാഖ്
+country.IR	ഇറാൻ
+country.IS	ഐസ്‌ലാന്റ്
+country.IT	ഇറ്റലി
+country.JE	ജേഴ്സി
+country.JM	ജമൈക്ക
+country.JO	ജോർദ്ദാൻ
+country.JP	ജപ്പാൻ
+country.KE	കെനിയ
+country.KG	കിർഗിസ്ഥാൻ
+country.KH	കംബോഡിയ
+country.KI	കിരിബാട്ടി
+country.KM	കോമൊറോസ്
+country.KN	സെന്റ് കിറ്റ്‌സും നെവിസും
+country.KP	ഉത്തരകൊറിയ
+country.KR	ദക്ഷിണകൊറിയ
+country.KW	കുവൈറ്റ്
+country.KY	കേയ്മാൻ ദ്വീപുകൾ
+country.KZ	കസാഖിസ്ഥാൻ
+country.LA	ലാവോസ്
+country.LB	ലെബനൻ
+country.LC	സെന്റ് ലൂസിയ
+country.LI	ലിച്ചൺസ്റ്റൈൻ
+country.LK	ശ്രീലങ്ക
+country.LR	ലൈബീരിയ
+country.LS	ലെസോതോ
+country.LT	ലിത്വാനിയ
+country.LU	ലക്സംബർഗ്
+country.LV	ലാറ്റ്വിയ
+country.LY	ലിബിയ
+country.MA	മൊറോക്കൊ
+country.MC	മൊണാക്കോ
+country.MD	മൾഡോവ
+country.ME	മോണ്ടെനെഗ്രോ
+country.MF	സെന്റ് മാർട്ടിൻ
+country.MG	മഡഗാസ്കർ
+country.MH	മാർഷൽ ദ്വീപുകൾ
+country.MK	നോർത്ത് മാസിഡോണിയ
+country.ML	മാലി
+country.MM	മ്യാൻമാർ (ബർമ്മ)
+country.MN	മംഗോളിയ
+country.MO	മക്കാവു എസ്.എ.ആർ. ചൈന
+country.MP	ഉത്തര മറിയാനാ ദ്വീപുകൾ
+country.MQ	മാർട്ടിനിക്ക്
+country.MR	മൗറിറ്റാനിയ
+country.MS	മൊണ്ടെസരത്ത്
+country.MT	മാൾട്ട
+country.MU	മൗറീഷ്യസ്
+country.MV	മാലിദ്വീപ്
+country.MW	മലാവി
+country.MX	മെക്സിക്കോ
+country.MY	മലേഷ്യ
+country.MZ	മൊസാംബിക്ക്
+country.NA	നമീബിയ
+country.NC	ന്യൂ കാലിഡോണിയ
+country.NE	നൈജർ
+country.NF	നോർഫോക് ദ്വീപ്
+country.NG	നൈജീരിയ
+country.NI	നിക്കരാഗ്വ
+country.NL	നെതർലാൻഡ്‌സ്
+country.NO	നോർവെ
+country.NP	നേപ്പാൾ
+country.NR	നൗറു
+country.NU	ന്യൂയി
+country.NZ	ന്യൂസിലൻഡ്
+country.OM	ഒമാൻ
+country.PA	പനാമ
+country.PE	പെറു
+country.PF	ഫ്രഞ്ച് പോളിനേഷ്യ
+country.PG	പാപ്പുവ ന്യൂ ഗിനിയ
+country.PH	ഫിലിപ്പീൻസ്
+country.PK	പാക്കിസ്ഥാൻ
+country.PL	പോളണ്ട്
+country.PM	സെന്റ് പിയറി ആൻഡ് മിക്വലൻ
+country.PN	പിറ്റ്‌കെയ്‌ൻ ദ്വീപുകൾ
+country.PR	പോർട്ടോ റിക്കോ
+country.PS	പാലസ്‌തീൻ പ്രദേശങ്ങൾ
+country.PT	പോർച്ചുഗൽ
+country.PW	പലാവു
+country.PY	പരാഗ്വേ
+country.QA	ഖത്തർ
+country.RE	റീയൂണിയൻ
+country.RO	റൊമാനിയ
+country.RS	സെർബിയ
+country.RU	റഷ്യ
+country.RW	റുവാണ്ട
+country.SA	സൗദി അറേബ്യ
+country.SB	സോളമൻ ദ്വീപുകൾ
+country.SC	സീഷെൽസ്
+country.SD	സുഡാൻ
+country.SE	സ്വീഡൻ
+country.SG	സിംഗപ്പൂർ
+country.SH	സെന്റ് ഹെലീന
+country.SI	സ്ലോവേനിയ
+country.SJ	സ്വാൽബാഡും ജാൻ മായേനും
+country.SK	സ്ലോവാക്യ
+country.SL	സിയെറ ലിയോൺ
+country.SM	സാൻ മറിനോ
+country.SN	സെനഗൽ
+country.SO	സോമാലിയ
+country.SR	സുരിനാം
+country.SS	ദക്ഷിണ സുഡാൻ
+country.ST	സാവോ ടോമും പ്രിൻസിപെയും
+country.SV	എൽ സാൽവദോർ
+country.SX	സിന്റ് മാർട്ടെൻ
+country.SY	സിറിയ
+country.SZ	സ്വാസിലൻഡ്
+country.TC	ടർക്ക്‌സും കെയ്‌ക്കോ ദ്വീപുകളും
+country.TD	ഛാഡ്
+country.TF	ഫ്രഞ്ച് ദക്ഷിണ ഭൂപ്രദേശം
+country.TG	ടോഗോ
+country.TH	തായ്‌ലാൻഡ്
+country.TJ	താജിക്കിസ്ഥാൻ
+country.TK	ടോക്കെലൂ
+country.TL	തിമോർ-ലെസ്റ്റെ
+country.TM	തുർക്ക്മെനിസ്ഥാൻ
+country.TN	ടുണീഷ്യ
+country.TO	ടോംഗ
+country.TR	തുർക്കിയെ
+country.TT	ട്രിനിഡാഡും ടുബാഗോയും
+country.TV	ടുവാലു
+country.TW	തായ്‌വാൻ
+country.TZ	ടാൻസാനിയ
+country.UA	ഉക്രെയ്‌ൻ
+country.UG	ഉഗാണ്ട
+country.UM	യു.എസ്. ദ്വീപസമൂഹങ്ങൾ
+country.US	അമേരിക്കൻ ഐക്യനാടുകൾ
+country.UY	ഉറുഗ്വേ
+country.UZ	ഉസ്‌ബെക്കിസ്ഥാൻ
+country.VA	വത്തിക്കാൻ
+country.VC	സെന്റ് വിൻസെന്റും ഗ്രനെഡൈൻസും
+country.VE	വെനിസ്വേല
+country.VG	ബ്രിട്ടീഷ് വെർജിൻ ദ്വീപുകൾ
+country.VI	യു.എസ്. വെർജിൻ ദ്വീപുകൾ
+country.VN	വിയറ്റ്നാം
+country.VU	വന്വാതു
+country.WF	വാലിസ് ആന്റ് ഫ്യൂച്യുന
+country.WS	സമോവ
+country.YE	യെമൻ
+country.YT	മയോട്ടി
+country.ZA	ദക്ഷിണാഫ്രിക്ക
+country.ZM	സാംബിയ
+country.ZW	സിംബാബ്‌വേ
+cur.JPY	¥
+cur.USD	$
+cur.THB	฿
+cur.PHP

@@ -1,0 +1,120 @@
+dfs	۰	٬	٫	؉	٪	#	؛	−	×۱۰^	∞	ناعدد	٫	٬	؋	AFN	٪	؉	‎−
+numpat	#,##0.###	#,##0	#,##0%	¤ #,##0.00
+months	جنوری	فبروری	مارچ	اپریل	می	جون	جولای	اگست	سپتمبر	اکتوبر	نومبر	دسمبر	
+shortMonths	جنو	فبروری	مارچ	اپریل	می	جون	جول	اگست	سپتمبر	اکتوبر	نومبر	دسم	
+week	7	1
+lang.ab	افریکانس
+lang.as	اسامی
+lang.az	آذربایجانی
+lang.dv	مالدیوی
+lang.es	هسپانوی
+lang.fi	فنلندی
+lang.ga	آیرلندی
+lang.hr	کروشیایی
+lang.id	اندونیزیایی
+lang.in	اندونیزیایی
+lang.is	آیسلندی
+lang.it	ایتالوی
+lang.ja	جاپانی
+lang.ko	کوریایی
+lang.ky	قرغزی
+lang.mn	مغلی
+lang.nb	نروژی کتابی
+lang.ne	نیپالی
+lang.nl	هالندی
+lang.nn	نروژی نو
+lang.no	نارویژی
+lang.pl	پولندی
+lang.pt	پرتگالی
+lang.sq	البانیایی
+lang.sv	سویدنی
+lang.sw	سواحلی
+lang.tg	تاجکی
+country.AD	اندورا
+country.AG	انتیگوا و باربودا
+country.AL	البانیا
+country.AO	انگولا
+country.AQ	انترکتیکا
+country.AR	ارجنتاین
+country.BA	بوسنیا و هرزه‌گوینا
+country.BD	بنگله‌دیش
+country.BE	بلجیم
+country.BG	بلغاریا
+country.BN	برونی
+country.BO	بولیویا
+country.BR	برازیل
+country.BS	بهاماس
+country.CD	کانگو - کینشاسا
+country.CG	کانگو - برازویل
+country.CH	سویس
+country.CL	چلی
+country.CO	کولمبیا
+country.CR	کاستریکا
+country.CU	کیوبا
+country.DK	دنمارک
+country.EE	استونیا
+country.ER	اریتریا
+country.ES	هسپانیه
+country.ET	ایتوپیا
+country.FI	فنلند
+country.FM	میکرونزیا
+country.GD	گرینادا
+country.GH	گانا
+country.GN	گینیا
+country.GQ	گینیا استوایی
+country.GT	گواتیمالا
+country.GW	گینیا بیسائو
+country.GY	گیانا
+country.HK	هانگ کانگ، ناحیهٔ ویژهٔ حکومتی چین
+country.HN	هاندوراس
+country.HR	کروشیا
+country.HT	هایتی
+country.ID	اندونیزیا
+country.IE	آیرلند
+country.IS	آیسلند
+country.JP	جاپان
+country.KE	کینیا
+country.KH	کمپوچیا
+country.KP	کوریای شمالی
+country.KR	کوریای جنوبی
+country.LK	سریلانکا
+country.LS	لیسوتو
+country.LT	لتوانیا
+country.LV	لاتویا
+country.LY	لیبیا
+country.MG	مادغاسکر
+country.MN	منگولیا
+country.MR	موریتانیا
+country.MT	مالتا
+country.MX	مکسیکو
+country.MY	مالیزیا
+country.MZ	موزمبیق
+country.NG	نیجریا
+country.NI	نیکاراگوا
+country.NL	هالند
+country.NO	ناروی
+country.NP	نیپال
+country.NZ	زیلاند جدید
+country.PA	پانامه
+country.PE	پیرو
+country.PG	پاپوا نیو گینیا
+country.PL	پولند
+country.PT	پرتگال
+country.PY	پاراگوای
+country.RO	رومانیا
+country.SE	سویدن
+country.SG	سینگاپور
+country.SI	سلونیا
+country.SJ	اسوالبارد و جان ماین
+country.SK	سلواکیا
+country.SL	سیرالیون
+country.SN	سینیگال
+country.SO	سومالیه
+country.SV	السلوادور
+country.TJ	تاجکستان
+country.UG	یوگاندا
+country.UY	یوروگوای
+country.VC	سنت وینسنت و گرنادین‌ها
+country.VE	ونزویلا
+country.ZW	زیمبابوی
+cur.PHP

@@ -1,0 +1,400 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	son emas	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	m.a.	milodiy
+ampm	TO	TK
+months	yanvar	fevral	mart	aprel	may	iyun	iyul	avgust	sentabr	oktabr	noyabr	dekabr	
+shortMonths	yan	fev	mar	apr	may	iyn	iyl	avg	sen	okt	noy	dek	
+weekdays		yakshanba	dushanba	seshanba	chorshanba	payshanba	juma	shanba
+shortWeekdays		Yak	Dush	Sesh	Chor	Pay	Jum	Shan
+date	EEEE, d-MMMM, y	d-MMMM, y	d-MMM, y	dd/MM/yy
+time	H:mm:ss (zzzz)	H:mm:ss (z)	HH:mm:ss	HH:mm
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	afar
+lang.ab	abxaz
+lang.af	afrikaans
+lang.ak	akan
+lang.am	amxar
+lang.an	aragon
+lang.ar	arab
+lang.as	assam
+lang.av	avar
+lang.ay	aymara
+lang.az	ozarbayjon
+lang.ba	boshqird
+lang.be	belarus
+lang.bg	bolgar
+lang.bi	bislama
+lang.bm	bambara
+lang.bn	bengal
+lang.bo	tibet
+lang.br	breton
+lang.bs	bosniy
+lang.ca	katalan
+lang.ce	chechen
+lang.ch	chamorro
+lang.co	korsikan
+lang.cs	chex
+lang.cu	slavyan (cherkov)
+lang.cv	chuvash
+lang.cy	valliy
+lang.da	dan
+lang.de	nemischa
+lang.dv	divexi
+lang.dz	dzongka
+lang.ee	eve
+lang.el	grek
+lang.en	inglizcha
+lang.eo	esperanto
+lang.es	ispancha
+lang.et	estoncha
+lang.eu	bask
+lang.fa	fors
+lang.ff	fula
+lang.fi	fincha
+lang.fj	fiji
+lang.fo	farercha
+lang.fr	fransuzcha
+lang.fy	g‘arbiy friz
+lang.ga	irland
+lang.gd	shotland-gel
+lang.gl	galisiy
+lang.gn	guarani
+lang.gu	gujarot
+lang.gv	men
+lang.ha	xausa
+lang.he	ivrit
+lang.hi	hind
+lang.hr	xorvat
+lang.ht	gaityan
+lang.hu	venger
+lang.hy	arman
+lang.hz	gerero
+lang.ia	interlingva
+lang.id	indonez
+lang.ie	interlingve
+lang.ig	igbo
+lang.ii	sichuan
+lang.in	indonez
+lang.io	ido
+lang.is	island
+lang.it	italyan
+lang.iu	inuktitut
+lang.iw	ivrit
+lang.ja	yapon
+lang.ji	idish
+lang.jv	yavan
+lang.ka	gruzincha
+lang.ki	kikuyu
+lang.kj	kvanyama
+lang.kk	qozoqcha
+lang.kl	grenland
+lang.km	xmer
+lang.kn	kannada
+lang.ko	koreyscha
+lang.kr	kanuri
+lang.ks	kashmircha
+lang.ku	kurdcha
+lang.kv	komi
+lang.kw	korn
+lang.ky	qirgʻizcha
+lang.la	lotincha
+lang.lb	lyuksemburgcha
+lang.lg	ganda
+lang.li	limburg
+lang.ln	lingala
+lang.lo	laos
+lang.lt	litva
+lang.lu	luba-katanga
+lang.lv	latishcha
+lang.mg	malagasiy
+lang.mh	marshall
+lang.mi	maori
+lang.mk	makedon
+lang.ml	malayalam
+lang.mn	mongol
+lang.mr	maratxi
+lang.ms	malay
+lang.mt	maltiy
+lang.my	birman
+lang.na	nauru
+lang.nb	norveg-bokmal
+lang.nd	shimoliy ndebele
+lang.ne	nepal
+lang.ng	ndonga
+lang.nl	niderland
+lang.nn	norveg-nyunorsk
+lang.no	norveg
+lang.nr	janubiy ndebel
+lang.nv	navaxo
+lang.ny	cheva
+lang.oc	oksitan
+lang.om	oromo
+lang.or	oriya
+lang.os	osetin
+lang.pa	panjobcha
+lang.pl	polyakcha
+lang.ps	pushtu
+lang.pt	portugalcha
+lang.qu	kechua
+lang.rm	romansh
+lang.rn	rundi
+lang.ro	rumincha
+lang.ru	ruscha
+lang.rw	kinyaruanda
+lang.sa	sanskrit
+lang.sc	sardin
+lang.sd	sindhi
+lang.se	shimoliy saam
+lang.sg	sango
+lang.si	singal
+lang.sk	slovakcha
+lang.sl	slovencha
+lang.sm	samoa
+lang.sn	shona
+lang.so	somalicha
+lang.sq	alban
+lang.sr	serbcha
+lang.ss	svati
+lang.st	janubiy soto
+lang.su	sundan
+lang.sv	shved
+lang.sw	suaxili
+lang.ta	tamil
+lang.te	telugu
+lang.tg	tojik
+lang.th	tay
+lang.ti	tigrinya
+lang.tk	turkman
+lang.tn	tsvana
+lang.to	tongan
+lang.tr	turk
+lang.ts	tsonga
+lang.tt	tatar
+lang.ty	taiti
+lang.ug	uyg‘ur
+lang.uk	ukrain
+lang.ur	urdu
+lang.uz	o‘zbek
+lang.ve	venda
+lang.vi	vyetnam
+lang.vo	volapyuk
+lang.wa	vallon
+lang.wo	volof
+lang.xh	kxosa
+lang.yi	idish
+lang.yo	yoruba
+lang.za	Chjuan
+lang.zh	xitoy
+lang.zu	zulu
+country.AE	Birlashgan Arab Amirliklari
+country.AF	Afgʻoniston
+country.AG	Antigua va Barbuda
+country.AI	Angilya
+country.AL	Albaniya
+country.AM	Armaniston
+country.AQ	Antarktida
+country.AS	Amerika Samoasi
+country.AT	Avstriya
+country.AU	Avstraliya
+country.AX	Aland orollari
+country.AZ	Ozarbayjon
+country.BA	Bosniya va Gertsegovina
+country.BE	Belgiya
+country.BF	Burkina-Faso
+country.BG	Bolgariya
+country.BH	Bahrayn
+country.BL	Sen-Bartelemi
+country.BM	Bermuda orollari
+country.BN	Bruney
+country.BO	Boliviya
+country.BQ	Boneyr, Sint-Estatius va Saba
+country.BR	Braziliya
+country.BS	Bagama orollari
+country.BT	Butan
+country.BV	Buve oroli
+country.BW	Botsvana
+country.BZ	Beliz
+country.CA	Kanada
+country.CC	Kokos (Kiling) orollari
+country.CD	Kongo – Kinshasa
+country.CF	Markaziy Afrika Respublikasi
+country.CG	Kongo – Brazzavil
+country.CH	Shveytsariya
+country.CI	Kot-d’Ivuar
+country.CK	Kuk orollari
+country.CL	Chili
+country.CM	Kamerun
+country.CN	Xitoy
+country.CO	Kolumbiya
+country.CR	Kosta-Rika
+country.CU	Kuba
+country.CV	Kabo-Verde
+country.CW	Kyurasao
+country.CX	Rojdestvo oroli
+country.CY	Kipr
+country.CZ	Chexiya
+country.DE	Germaniya
+country.DJ	Jibuti
+country.DK	Daniya
+country.DM	Dominika
+country.DO	Dominikan Respublikasi
+country.DZ	Jazoir
+country.EC	Ekvador
+country.EE	Estoniya
+country.EG	Misr
+country.EH	G‘arbiy Sahroi Kabir
+country.ER	Eritreya
+country.ES	Ispaniya
+country.ET	Efiopiya
+country.FI	Finlandiya
+country.FK	Folklend orollari
+country.FM	Mikroneziya
+country.FO	Farer orollari
+country.FR	Fransiya
+country.GB	Buyuk Britaniya
+country.GE	Gruziya
+country.GF	Fransuz Gvianasi
+country.GG	Gernsi
+country.GH	Gana
+country.GL	Grenlandiya
+country.GM	Gambiya
+country.GN	Gvineya
+country.GP	Gvadelupe
+country.GQ	Ekvatorial Gvineya
+country.GR	Gretsiya
+country.GS	Janubiy Georgiya va Janubiy Sendvich orollari
+country.GT	Gvatemala
+country.GW	Gvineya-Bisau
+country.GY	Gayana
+country.HK	Gonkong (Xitoy MMH)
+country.HM	Xerd va Makdonald orollari
+country.HN	Gonduras
+country.HR	Xorvatiya
+country.HT	Gaiti
+country.HU	Vengriya
+country.ID	Indoneziya
+country.IE	Irlandiya
+country.IL	Isroil
+country.IM	Men oroli
+country.IN	Hindiston
+country.IO	Britaniyaning Hind okeanidagi hududi
+country.IQ	Iroq
+country.IR	Eron
+country.IS	Islandiya
+country.IT	Italiya
+country.JE	Jersi
+country.JM	Yamayka
+country.JO	Iordaniya
+country.JP	Yaponiya
+country.KE	Keniya
+country.KG	Qirgʻiziston
+country.KH	Kambodja
+country.KM	Komor orollari
+country.KN	Sent-Kits va Nevis
+country.KP	Shimoliy Koreya
+country.KR	Janubiy Koreya
+country.KW	Quvayt
+country.KY	Kayman orollari
+country.KZ	Qozogʻiston
+country.LB	Livan
+country.LC	Sent-Lyusiya
+country.LI	Lixtenshteyn
+country.LK	Shri-Lanka
+country.LR	Liberiya
+country.LS	Lesoto
+country.LT	Litva
+country.LU	Lyuksemburg
+country.LV	Latviya
+country.LY	Liviya
+country.MA	Marokash
+country.MC	Monako
+country.ME	Chernogoriya
+country.MF	Sent-Martin
+country.MG	Madagaskar
+country.MH	Marshall orollari
+country.MK	Shimoliy Makedoniya
+country.MM	Myanma (Birma)
+country.MN	Mongoliya
+country.MO	Makao (Xitoy MMH)
+country.MP	Shimoliy Mariana orollari
+country.MQ	Martinika
+country.MR	Mavritaniya
+country.MU	Mavrikiy
+country.MV	Maldiv orollari
+country.MW	Malavi
+country.MX	Meksika
+country.MY	Malayziya
+country.MZ	Mozambik
+country.NA	Namibiya
+country.NC	Yangi Kaledoniya
+country.NF	Norfolk oroli
+country.NG	Nigeriya
+country.NI	Nikaragua
+country.NL	Niderlandiya
+country.NO	Norvegiya
+country.NZ	Yangi Zelandiya
+country.OM	Ummon
+country.PF	Fransuz Polineziyasi
+country.PG	Papua – Yangi Gvineya
+country.PH	Filippin
+country.PK	Pokiston
+country.PL	Polsha
+country.PM	Sen-Pyer va Mikelon
+country.PN	Pitkern orollari
+country.PR	Puerto-Riko
+country.PS	Falastin hududlari
+country.PT	Portugaliya
+country.PY	Paragvay
+country.RE	Reyunion
+country.RO	Ruminiya
+country.RS	Serbiya
+country.RU	Rossiya
+country.RW	Ruanda
+country.SA	Saudiya Arabistoni
+country.SB	Solomon orollari
+country.SC	Seyshel orollari
+country.SE	Shvetsiya
+country.SG	Singapur
+country.SH	Muqaddas Yelena oroli
+country.SI	Sloveniya
+country.SJ	Shpitsbergen va Yan-Mayen
+country.SK	Slovakiya
+country.SL	Syerra-Leone
+country.SM	San-Marino
+country.SO	Somali
+country.SR	Surinam
+country.SS	Janubiy Sudan
+country.ST	San-Tome va Prinsipi
+country.SV	Salvador
+country.SX	Sint-Marten
+country.SY	Suriya
+country.SZ	Svazilend
+country.TC	Turks va Kaykos orollari
+country.TF	Fransuz Janubiy hududlari
+country.TH	Tailand
+country.TJ	Tojikiston
+country.TM	Turkmaniston
+country.TN	Tunis
+country.TR	Turkiya
+country.TT	Trinidad va Tobago
+country.TW	Tayvan
+country.TZ	Tanzaniya
+country.UA	Ukraina
+country.UM	AQSH yondosh orollari
+country.US	Amerika Qo‘shma Shtatlari
+country.UY	Urugvay
+country.UZ	Oʻzbekiston
+country.VA	Vatikan
+country.VC	Sent-Vinsent va Grenadin
+country.VE	Venesuela
+country.VG	Britaniya Virgin orollari
+country.VI	AQSH Virgin orollari
+country.VN	Vyetnam
+country.WF	Uollis va Futuna
+country.YE	Yaman
+country.YT	Mayotta
+country.ZA	Janubiy Afrika Respublikasi
+country.ZM	Zambiya
+country.ZW	Zimbabve
+cur.UZS	soʻm
+cur.PHP

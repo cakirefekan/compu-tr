@@ -1,0 +1,447 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+eras	K.s.	K.a.
+months	yepé	mukũi	musapíri	irũdí	pú	pú-yepé	pú-mukũi	pú-musapíri	pú-irũdí	yepé-putimaã	yepé-yepé	yepé-mukũi	
+shortMonths	ye	mk	ms	id	pu	py	pm	ps	pi	yp	yy	ym	
+weekdays		mituú	murakipí	murakí-mukũi	murakí-musapíri	supapá	yukuakú	saurú
+shortWeekdays		mit	mur	mmk	mms	sup	yuk	sau
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.aa	afari
+lang.ab	abikasiyu
+lang.ae	awesitiku
+lang.af	afiriķãner
+lang.ak	akã
+lang.am	amáriku
+lang.an	aragunẽi
+lang.ar	arabi
+lang.as	asamei
+lang.av	awariku
+lang.ay	aimará
+lang.az	aserbayanu
+lang.ba	baxikiri
+lang.be	bierurusu
+lang.bg	búgaru
+lang.bi	bisiramá
+lang.bm	bãbara
+lang.bn	bẽgari
+lang.bo	tibetanu
+lang.br	beretãu
+lang.bs	businiu
+lang.ca	katará
+lang.ce	xexenu
+lang.ch	xamuru
+lang.co	curisu
+lang.cr	kiri
+lang.cs	tieku
+lang.cu	isirawu ekeresiatiku
+lang.cv	tiuwaxi
+lang.cy	garei
+lang.da	dinamarikei
+lang.de	aremãu
+lang.dv	diweí
+lang.dz	disũga
+lang.ee	ewe
+lang.el	geregu
+lang.en	ẽgirixi
+lang.eo	esiperãtu
+lang.es	isipãyu
+lang.et	eituniyanu
+lang.eu	basiku
+lang.fa	perisa
+lang.ff	fura
+lang.fi	firãdes
+lang.fj	fiyianu
+lang.fo	faruwesi
+lang.fr	frãsei
+lang.fy	frísiu usidẽtawara
+lang.ga	irãdeixi médiu
+lang.gd	gaériku ekusei
+lang.gl	garegu
+lang.gn	guwarani
+lang.gu	guserate
+lang.gv	mãkisi
+lang.ha	hausá
+lang.he	heburaiku
+lang.hi	hĩdi
+lang.ho	hiri mutu
+lang.hr	kuruata
+lang.ht	haitianu
+lang.hu	ũgaru
+lang.hy	arimẽniu
+lang.hz	hereru
+lang.ia	neẽgasuí
+lang.id	ĩdunésiu
+lang.ie	neẽgapitera
+lang.ig	igibu
+lang.ii	sixuã yi
+lang.ik	inupiaki
+lang.in	ĩdunésiu
+lang.io	idu
+lang.is	isirãdei
+lang.it	itarianu
+lang.iu	inukitituti
+lang.iw	heburaiku
+lang.ja	yapunei
+lang.ji	yídixi
+lang.jv	yawanei
+lang.ka	geurgianu
+lang.kg	kũgurei
+lang.ki	kikuyu
+lang.kj	kuãyama
+lang.kk	kasaki
+lang.kl	guruẽrãdei
+lang.km	kimé
+lang.kn	kanarĩ
+lang.ko	kurianu
+lang.kr	kanúri
+lang.ks	kaxemira
+lang.ku	kurdu
+lang.kv	kumi
+lang.kw	kúriniku
+lang.ky	kirigixi
+lang.la	ratĩ
+lang.lb	ruxẽbugei
+lang.lg	rugãda
+lang.li	rĩburgei
+lang.ln	rĩgana
+lang.lo	rausianu
+lang.lt	rituanu
+lang.lu	ruba-katãga
+lang.lv	retãu
+lang.mg	maugaxe
+lang.mh	marixarei
+lang.mi	mauri
+lang.mk	masedũniu
+lang.ml	marayara
+lang.mn	mũgú
+lang.mr	marati
+lang.ms	marayu
+lang.mt	mautei
+lang.my	birimanei
+lang.na	nauruanu
+lang.nb	bukimau nuruegei
+lang.nd	ĩdebere nutiwara
+lang.ne	neparei
+lang.ng	dũgu
+lang.nl	hurãdei
+lang.nn	ninorisiki nuruegei
+lang.no	nuruegei
+lang.nr	ĩdebere suwara
+lang.nv	nawayu
+lang.ny	niãya
+lang.oc	usitãniku
+lang.oj	uyibua
+lang.om	urumu
+lang.or	uriá
+lang.os	usetu
+lang.pa	pãyabi
+lang.pi	pári
+lang.pl	purunei
+lang.ps	paxitu
+lang.pt	putugei
+lang.qu	kíxua
+lang.rm	rumãxi
+lang.rn	rũdi
+lang.ro	rumenu
+lang.ru	rusu
+lang.rw	kiniaruãda
+lang.sa	sãsikiritu
+lang.sc	saridú
+lang.sd	sĩdi
+lang.se	sami setẽtiriunau
+lang.sg	sãgú
+lang.si	sĩgarei
+lang.sk	esiruwaku
+lang.sl	esiruwenu
+lang.sm	samuanu
+lang.sn	xuna
+lang.so	sumari
+lang.sq	aubanei
+lang.sr	sériwiu
+lang.ss	suási
+lang.st	sutu suwara
+lang.su	sũdanei
+lang.sv	sueku
+lang.sw	suaíri
+lang.ta	tamiu
+lang.te	térugu
+lang.tg	tadiyike
+lang.th	tairãdei
+lang.ti	tigirínia
+lang.tk	turikumenu
+lang.tl	tagaru
+lang.tn	tisuana
+lang.to	tũganei
+lang.tr	turku
+lang.ts	tesũga
+lang.tt	táritaru
+lang.tw	tui
+lang.ty	taitianu
+lang.ug	wiguri
+lang.uk	ukaranianu
+lang.ur	urdu
+lang.uz	usibeki
+lang.ve	wẽda
+lang.vi	wietinamita
+lang.vo	wurapuke
+lang.wa	warãu
+lang.wo	worofi
+lang.xh	xosa
+lang.yi	yídixi
+lang.yo	yurubá
+lang.za	suãgi
+lang.zh	xinanheẽga
+lang.zu	suru
+country.AD	Ãdura
+country.AE	Emiradu Árabi Yepewasuwaitá
+country.AF	Afegãniretãma
+country.AG	Ãtigua asuí Babuda
+country.AI	Ãgira
+country.AL	Aubãniya
+country.AM	Arimẽniya
+country.AO	Ãgura
+country.AQ	Ãtartida
+country.AR	Argẽtina
+country.AS	Samua Amerikiwara
+country.AT	Ausitiriya
+country.AU	Ausitaraliya
+country.AX	Kapuãma-ita Arãdi
+country.AZ	Aseriretãma
+country.BA	Businiya asuí Eseguwina
+country.BB	Babadu
+country.BD	Bãgaradexi
+country.BE	Beujika
+country.BF	Bukina Fasu
+country.BG	Bugáriya
+country.BH	Barẽi
+country.BI	Burũdi
+country.BJ	Benĩ
+country.BL	Sã Batulumeu
+country.BM	Bemuda
+country.BN	Burunei
+country.BO	Buríwia
+country.BQ	Tetãma Iwiboí-ita Karíbi suí
+country.BR	Brasiu
+country.BS	Bayama
+country.BT	Butãu
+country.BV	Kapuãma Buweti
+country.BW	Butisuwana
+country.BY	Bieru-rúsiya
+country.BZ	Belisi
+country.CA	Kanadá
+country.CC	Kapuãma-ita Kuku (Keering)
+country.CD	Kũgu - Kĩxasa
+country.CF	Repubirika Afirika-Piterapura
+country.CG	Repubirika Kũguyara
+country.CH	Suwisa
+country.CI	Mafim Kupé
+country.CK	Kapuãma-ita Kooki
+country.CL	Xiri
+country.CM	Puty-ita
+country.CN	Xina
+country.CO	Kurũbiya
+country.CR	Kupé Rika
+country.CU	Kuba
+country.CV	Kabu Suikiri
+country.CW	Kurasau
+country.CX	Kapuãma Kiritima
+country.CY	Xipiri
+country.CZ	Xekiya
+country.DE	Aremãya
+country.DJ	Dijibuti
+country.DK	Dinamaka
+country.DM	Dominika
+country.DO	Repubirika Duminikana
+country.DZ	Argeriya
+country.EC	Ekuadú
+country.EE	Isituniya
+country.EG	Egitu
+country.EH	Saara Usidẽtawara
+country.ER	Eritireya
+country.ES	Isipãya
+country.ET	Etiupiya
+country.FI	Firãdiya
+country.FJ	Fiyi
+country.FK	Kapuãma-ita Mawina
+country.FM	Mikuruneziya
+country.FO	Kapuãma-ita Faruwe
+country.FR	Frãsa
+country.GA	Gabãu
+country.GB	Reyinu Yepewasú
+country.GD	Garanada
+country.GE	Geugiya
+country.GF	Giyana Frãsa yara
+country.GG	Guwẽnisei
+country.GH	Gana
+country.GI	Gibarautá
+country.GL	Guruẽrãdiya
+country.GM	Gãbiya
+country.GN	Giné
+country.GP	Guadarupi
+country.GQ	Giné Ekuaturiyau
+country.GR	Geresiya
+country.GS	Kapuãma-ita Geugiya Su asuí Sãduwixi Su
+country.GT	Guatemara
+country.GU	Guwã
+country.GW	Giné Bisau
+country.GY	Giyana
+country.HK	Hũgi Kũgi, RAE Xina yara
+country.HM	Kapuãma-ita Heard asuí McDonald
+country.HN	Ũdura
+country.HR	Kuruwasiya
+country.HT	Aití
+country.HU	Ũgiriya
+country.ID	Ĩdunesiya
+country.IE	Irãda
+country.IL	Isirayeu
+country.IM	Mã Kapuãma
+country.IN	Ĩdiya
+country.IQ	Iraki
+country.IR	Irã
+country.IS	Isirãdiya
+country.IT	Itariya
+country.JE	Yesei
+country.JM	Yamaika
+country.JO	Yudãniya
+country.JP	Nipõ
+country.KE	Kẽniya
+country.KG	Kirigiretãma
+country.KH	Kãbuya
+country.KM	Kumure-ita
+country.KN	Sã Kirituwãu suí Newi
+country.KP	Kureya Nuti suí
+country.KR	Kureya Su suí
+country.KW	Kuwaiti
+country.KY	Kapuãma-ita Kaimã
+country.KZ	Kasakiretãma
+country.LA	Rawo
+country.LB	Ribanu
+country.LC	Sãta Lusiya
+country.LI	Rixitẽxitaĩ
+country.LK	Siri Rãka
+country.LR	Ribériya
+country.LS	Resutu
+country.LT	Rituwãniya
+country.LU	Ruxẽbugu
+country.LV	Retuniya
+country.LY	Ribiya
+country.MA	Maruku
+country.MC	Mũnaku
+country.MD	Mũduwa
+country.ME	Mũteneguru
+country.MF	Sã Matiyũ
+country.MG	Madagasiká
+country.MH	Kapuãma-ita Marshall
+country.MK	Masedũniya
+country.ML	Mari
+country.MM	Miyamá (Bimãniya)
+country.MN	Mũguriya
+country.MO	Makau, RAE Xina yara
+country.MP	Kapuãma-ita Mariyãna Nuti suí
+country.MQ	Matinika
+country.MR	Mauritaniya
+country.MS	Mũtiserati
+country.MT	Mauta
+country.MU	Maurisiyu
+country.MV	Maudiwa-ita
+country.MW	Marawi
+country.MX	Mẽsiku
+country.MY	Malasiya
+country.MZ	Musãbiki
+country.NA	Namíbiya
+country.NC	Karedũniya Pisasú
+country.NE	Nige
+country.NF	Kapuãma Norfolk
+country.NG	Nigeriya
+country.NI	Nicaraguwa
+country.NL	Tetãma Iwiboí-ita
+country.NO	Nuruwega
+country.NP	Nepau
+country.NU	Niwe
+country.NZ	Serãdiya Pisasú
+country.OM	Umã
+country.PA	Panamã
+country.PF	Pulinesiya Frãsa yara
+country.PG	Papuwa-Giné Pisasú
+country.PH	Firipina
+country.PK	Pakiretãma
+country.PL	Puluniya
+country.PM	Sã Peduru asuí Mikelãu
+country.PN	Kapuãma-ita Pitcairn
+country.PR	Igarapawa Riku
+country.PS	Tetãma Paretinu-ita yara
+country.PT	Putugau
+country.PW	Parau
+country.PY	Paraguwai
+country.QA	Katara
+country.RE	Yumuatirisawa
+country.RO	Romẽniya
+country.RS	Sewiya
+country.RU	Rusiya
+country.RW	Huãda
+country.SA	Arawia Saudita
+country.SB	Kapuãma-ita Sarumũ
+country.SC	Seixeri
+country.SD	Ausudã
+country.SE	Suwesiya
+country.SG	Sĩgapura
+country.SH	Sãta Erena
+country.SI	Esiruwẽniya
+country.SJ	Siwaubati asuí Yã Mayeni
+country.SK	Esiruwakiya
+country.SL	Iwitera Leowa
+country.SM	Sã Marino
+country.SN	Senegau
+country.SO	Somariya
+country.SS	Ausudã Su suí
+country.ST	Sã Tumé asuí Pirĩsipe
+country.SV	Eru Sawadu
+country.SX	Sĩti Maatẽ
+country.SY	Siriya
+country.SZ	Esuatíni
+country.TC	Kapuãma-ita Tuka-ita asuí Kaiko-ita
+country.TD	Xade
+country.TF	Tetãma Su-ita Frãsa suí
+country.TG	Togu
+country.TH	Tairetãma
+country.TJ	Tayikiretãma
+country.TK	Tukerau
+country.TL	Timu-Semusawa
+country.TM	Turkuranaretãma
+country.TN	Tunisiya
+country.TO	Tõga
+country.TR	Tukíya
+country.TT	Tirinidadi asuí Tobagu
+country.TV	Tuwaru
+country.TW	Taiwã
+country.TZ	Tãsaniya
+country.UA	Ukarãniya
+country.UG	Ugãda
+country.UM	Kapuãma Kuiriwaita Apekatu EUA suí
+country.US	Tetãma-ita Yepewasú
+country.UY	Uruguwai
+country.UZ	Yũbuesara-retãma
+country.VA	Watikanu Tawa-wasu
+country.VC	Sã Wisẽti asuí Garanadĩna-ita
+country.VE	Wenesuera
+country.VG	Kapuã-ita Viyẽ-ita Biritãnika-ita
+country.VI	Kapuã-ira Viyẽ-ita Amerikana-ita
+country.VN	Wiyetinã
+country.VU	Wanuatu
+country.WF	Wari asuí Futuna
+country.WS	Samowa
+country.YE	Yemẽ
+country.YT	Mayuti
+country.ZA	Afirika Su suí
+country.ZM	Sãbiya
+country.ZW	Sĩbabuwe
+cur.AUD	AU$
+cur.COP	$
+cur.PTE	Esc.
+cur.XPF	CFP
+cur.XOF	CFA
+cur.VES	Bs.S
+cur.SCR	SCRu
+cur.THB	฿
+cur.BOB	BUB
+cur.XAF	FCF
+cur.PHP

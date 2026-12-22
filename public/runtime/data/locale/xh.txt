@@ -1,0 +1,284 @@
+dfs	0	 	.	‰	%	#	;	-	E	∞	NaN	.	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+months	Janyuwari	Februwari	Matshi	Epreli	Meyi	Juni	Julayi	Agasti	Septemba	Okthobha	Novemba	Disemba	
+shortMonths	Jan	Feb	Mat	Epr	Mey	Jun	Jul	Aga	Sept	Okt	Nov	Dis	
+weekdays		Cawe	Mvulo	Lwesibini	Lwesithathu	Lwesine	Lwesihlanu	Mgqibelo
+shortWeekdays		Caw	Mvu	Lwesb	Tha	Sin	Hla	Mgq
+date	EEEE, MMMM d, y	MMMM d, y	MMM d, y	M/d/yy
+lang.af	IsiBhulu
+lang.am	IsiAmharic
+lang.ar	Isi-Arabhu
+lang.bn	IsiBangla
+lang.de	IsiJamani
+lang.en	IsiNgesi
+lang.es	Isi-Spanish
+lang.fr	IsiFrentshi
+lang.hi	IsiHindi
+lang.id	Isi-Indonesia
+lang.in	Isi-Indonesia
+lang.it	IsiTaliyane
+lang.ja	IsiJapan
+lang.ko	Isi-Korean
+lang.nl	IsiDatshi
+lang.pl	Isi-Polish
+lang.pt	IsiPhuthukezi
+lang.ru	Isi-Russian
+lang.sq	IsiAlbania
+lang.th	Isi-Thai
+lang.tr	Isi-Turkish
+lang.xh	IsiXhosa
+lang.zh	IsiMandarin
+lang.zu	isiZulu
+country.AD	E-Andorra
+country.AE	E-United Arab Emirates
+country.AF	E-Afghanistan
+country.AG	E-Antigua & Barbuda
+country.AI	E-Anguilla
+country.AL	E-Albania
+country.AM	E-Armenia
+country.AO	E-Angola
+country.AQ	E-Antarctica
+country.AR	E-Argentina
+country.AS	E-American Samoa
+country.AT	E-Austria
+country.AU	E-Australia
+country.AW	E-Aruba
+country.AX	E-Åland Islands
+country.AZ	E-Azerbaijan
+country.BA	EBosnia & Herzegovina
+country.BB	EBarbados
+country.BD	EBangladesh
+country.BE	EBelgium
+country.BF	EBurkina Faso
+country.BG	EBulgaria
+country.BH	EBahrain
+country.BI	EBurundi
+country.BJ	EBenin
+country.BL	ESt. Barthélemy
+country.BM	EBermuda
+country.BN	eBrunei
+country.BO	EBolivia
+country.BQ	ECaribbean Netherlands
+country.BR	EBrazil
+country.BS	EBahamas
+country.BT	EBhutan
+country.BV	EBouvet Island
+country.BW	EBotswana
+country.BY	EBelarus
+country.BZ	EBelize
+country.CA	EKhanada
+country.CC	ECocos (Keeling) Islands
+country.CD	ECongo -Kinshasa
+country.CF	ECentral African Republic
+country.CG	ECongo - Brazzaville
+country.CH	ESwitzerland
+country.CI	ECôte d’Ivoire
+country.CK	ECook Islands
+country.CL	EChile
+country.CM	ECameroon
+country.CN	ETshayina
+country.CO	EColombia
+country.CR	ECosta Rica
+country.CU	ECuba
+country.CV	ECape Verde
+country.CW	ECuraçao
+country.CX	EChristmas Island
+country.CY	ECyprus
+country.CZ	ECzechia
+country.DE	EJamani
+country.DJ	EDjibouti
+country.DK	EDenmark
+country.DM	EDominica
+country.DO	EDominican Republic
+country.DZ	E-Algeria
+country.EC	EEcuador
+country.EE	E-Estonia
+country.EG	IYiputa
+country.EH	EWestern Sahara
+country.ER	E-Eritrea
+country.ES	ESpain
+country.ET	E-Ethiopia
+country.FI	EFinland
+country.FJ	EFiji
+country.FK	EFalkland Islands
+country.FM	EMicronesia
+country.FO	EFaroe Islands
+country.FR	EFrance
+country.GA	EGabon
+country.GB	E-United Kingdom
+country.GD	EGrenada
+country.GE	EGeorgia
+country.GF	EFrench Guiana
+country.GG	EGuernsey
+country.GH	EGhana
+country.GI	EGibraltar
+country.GL	EGreenland
+country.GM	EGambia
+country.GN	EGuinea
+country.GP	EGuadeloupe
+country.GQ	E-Equatorial Guinea
+country.GR	EGreece
+country.GS	ESouth Georgia & South Sandwich Islands
+country.GT	EGuatemala
+country.GU	EGuam
+country.GW	EGuinea-Bissau
+country.GY	EGuyana
+country.HK	EHong Kong SAR China
+country.HM	EHeard & McDonald Islands
+country.HN	EHonduras
+country.HR	ECroatia
+country.HT	EHaiti
+country.HU	EHungary
+country.ID	E-Indonesia
+country.IE	E-Ireland
+country.IL	E-Israel
+country.IM	E-Isle of Man
+country.IN	E-Indiya
+country.IO	EBritish Indian Ocean Territory
+country.IQ	E-Iraq
+country.IR	E-Iran
+country.IS	E-Iceland
+country.IT	E-Italy
+country.JE	EJersey
+country.JM	EJamaica
+country.JO	EJordan
+country.JP	EJapan
+country.KE	EKenya
+country.KG	EKyrgyzstan
+country.KH	ECambodia
+country.KI	EKiribati
+country.KM	EComoros
+country.KN	ESt. Kitts & Nevis
+country.KP	EMntla Korea
+country.KR	EMzantsi Korea
+country.KW	EKuwait
+country.KY	ECayman Islands
+country.KZ	EKazakhstan
+country.LA	ELaos
+country.LB	ELebanon
+country.LC	ESt. Lucia
+country.LI	ELiechtenstein
+country.LK	ESri Lanka
+country.LR	ELiberia
+country.LS	ELesotho
+country.LT	ELithuania
+country.LU	ELuxembourg
+country.LV	ELatvia
+country.LY	ELibya
+country.MA	EMorocco
+country.MC	EMonaco
+country.MD	EMoldova
+country.ME	EMontenegro
+country.MF	ESt. Martin
+country.MG	EMadagascar
+country.MH	EMarshall Islands
+country.MK	EMntla Macedonia
+country.ML	EMali
+country.MM	EMyanmar (Burma)
+country.MN	EMongolia
+country.MO	EMacao SAR China
+country.MP	ENorthern Mariana Islands
+country.MQ	EMartinique
+country.MR	EMauritania
+country.MS	EMontserrat
+country.MT	EMalta
+country.MU	EMauritius
+country.MV	EMaldives
+country.MW	EMalawi
+country.MX	EMexico
+country.MY	EMalaysia
+country.MZ	EMozambique
+country.NA	ENamibia
+country.NC	ENew Caledonia
+country.NE	ENiger
+country.NF	ENorfolk Island
+country.NG	ENigeria
+country.NI	ENicaragua
+country.NL	ENetherlands
+country.NO	ENorway
+country.NP	ENepal
+country.NR	ENauru
+country.NU	ENiue
+country.NZ	ENew Zealand
+country.OM	E-Oman
+country.PA	EPanama
+country.PE	EPeru
+country.PF	EFrench Polynesia
+country.PG	EPapua New Guinea
+country.PH	EPhilippines
+country.PK	EPakistan
+country.PL	EPoland
+country.PM	ESt. Pierre & Miquelon
+country.PN	EPitcairn Islands
+country.PR	EPuerto Rico
+country.PS	IPalestinian Territories
+country.PT	EPortugal
+country.PW	EPalau
+country.PY	EParaguay
+country.QA	EQatar
+country.RE	ERéunion
+country.RO	ERomania
+country.RS	ESerbia
+country.RU	ERashiya
+country.RW	ERwanda
+country.SA	ESaudi Arabia
+country.SB	ESolomon Islands
+country.SC	ESeychelles
+country.SD	ESudan
+country.SE	ESweden
+country.SG	ESingapore
+country.SH	ESt. Helena
+country.SI	ESlovenia
+country.SJ	ESvalbard & Jan Mayen
+country.SK	ESlovakia
+country.SL	ESierra Leone
+country.SM	ESan Marino
+country.SN	ESenegal
+country.SO	ESomalia
+country.SR	ESuriname
+country.SS	ESouth Sudan
+country.ST	ESão Tomé & Príncipe
+country.SV	E-El Salvador
+country.SX	ESint Maarten
+country.SY	ESiriya
+country.SZ	ESwatini
+country.TC	ETurks & Caicos Islands
+country.TD	EChad
+country.TF	EFrench Southern Territories
+country.TG	ETogo
+country.TH	EThailand
+country.TJ	ETajikistan
+country.TK	ETokelau
+country.TL	ETimor-Leste
+country.TM	ETurkmenistan
+country.TN	ETunisia
+country.TO	ETonga
+country.TR	ETurkey
+country.TT	ETrinidad & Tobago
+country.TV	ETuvalu
+country.TW	ETaiwan
+country.TZ	ETanzania
+country.UA	E-Ukraine
+country.UG	E-Uganda
+country.UM	I-U.S. Outlying Islands
+country.US	EMelika
+country.UY	E-Uruguay
+country.UZ	E-Uzbekistan
+country.VA	EVatican City
+country.VC	ESt. Vincent & Grenadines
+country.VE	EVenezuela
+country.VG	EBritish Virgin Islands
+country.VI	E-U.S. Virgin Islands
+country.VN	EVietnam
+country.VU	EVanuatu
+country.WF	EWallis & Futuna
+country.WS	ESamoa
+country.YE	EYemen
+country.YT	EMayotte
+country.ZA	EMzantsi Afrika
+country.ZM	EZambia
+country.ZW	EZimbabwe
+cur.JPY	¥
+cur.USD	$
+cur.ZAR	R

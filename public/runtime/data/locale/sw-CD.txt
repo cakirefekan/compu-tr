@@ -1,0 +1,36 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	FC	CDF	%	‰	-
+week	2	1
+lang.ak	Kiakan
+lang.az	Kiazabajani
+lang.gv	Kimanksi
+lang.ji	Kiyidi
+lang.ky	Kikirigizi
+lang.li	Kilimburgi
+lang.mk	Kimasedonia
+lang.yi	Kiyidi
+country.AF	Afuganistani
+country.AZ	Azabajani
+country.BJ	Benini
+country.CI	Kodivaa
+country.CX	Kisiwa cha Christmas
+country.HR	Kroeshia
+country.JO	Yordani
+country.LB	Lebanoni
+country.LI	Lishenteni
+country.LU	Lasembagi
+country.LV	Lativia
+country.MA	Moroko
+country.MM	Myama
+country.NE	Nijeri
+country.NG	Nijeria
+country.NO	Norwe
+country.NP	Nepali
+country.OM	Omani
+country.PR	Puetoriko
+country.QA	Katari
+country.SD	Sudani
+country.ST	Sao Tome na Prinsipe
+country.TD	Chadi
+country.TL	Timori ya Mashariki
+cur.CDF	FC
+cur.PHP

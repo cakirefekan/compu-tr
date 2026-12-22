@@ -1,0 +1,142 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	ArY	AtY
+months	Sanvie	Fébirie	Mars	Aburil	Mee	Sueŋ	Súuyee	Ut	Settembar	Oktobar	Novembar	Disambar	
+shortMonths	Sa	Fe	Ma	Ab	Me	Su	Sú	Ut	Se	Ok	No	De	
+weekdays		Dimas	Teneŋ	Talata	Alarbay	Aramisay	Arjuma	Sibiti
+shortWeekdays		Dim	Ten	Tal	Ala	Ara	Arj	Sib
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+lang.ak	akan
+lang.am	amharik
+lang.ar	arab
+lang.be	belarus
+lang.bg	bulgaari
+lang.bn	bengali
+lang.cs	sek
+lang.de	alman
+lang.el	greek
+lang.en	angle
+lang.es	español
+lang.fa	persan
+lang.fr	franse
+lang.ha	hausa
+lang.hi	endu
+lang.hu	ongrua
+lang.id	indoneesi
+lang.ig	igbo
+lang.in	indoneesi
+lang.it	italien
+lang.ja	saponee
+lang.jv	savanee
+lang.km	kmeer
+lang.ko	koree
+lang.ms	maleesi
+lang.my	birmani
+lang.ne	nepalees
+lang.nl	neerlande
+lang.pa	penjabi
+lang.pl	polonees
+lang.pt	portugees
+lang.ro	rumeen
+lang.ru	rus
+lang.rw	ruanda
+lang.so	somali
+lang.sv	suedi
+lang.ta	tamil
+lang.th	tay
+lang.tr	turki
+lang.uk	ukrain
+lang.ur	urdu
+lang.vi	vietnam
+lang.yo	yoruba
+lang.zh	sinua
+lang.zu	sulu
+country.AF	Afganistan
+country.AG	Antigua di Barbuda
+country.AI	Angiiya
+country.AL	Albani
+country.AM	Armeni
+country.AR	Arsantin
+country.AS	Samoa yati Amerik
+country.AT	Otris
+country.AU	Ostraalia
+country.AZ	Aserbaysan
+country.BA	Bosni di Hersegovin
+country.BB	Barbad
+country.BD	Banglades
+country.BE	Belsik
+country.BF	Burukiina Faso
+country.BG	Bulgari
+country.BH	Bahrayn
+country.BJ	Bene
+country.BM	Bermud
+country.BN	Buruney
+country.BO	Boliivi
+country.BR	Bresil
+country.BS	Bahama
+country.BT	Butan
+country.BW	Boswana
+country.BZ	Beliis
+country.CA	Kanada
+country.CD	Mofam demokratik mati Kongo
+country.CG	Kongo
+country.CI	Koddiwar
+country.CL	Cili
+country.CM	Kamerun
+country.CN	Siin
+country.CO	Kolombi
+country.CR	Kosta Rika
+country.CU	Kuba
+country.CV	Kap Ver
+country.CY	Siipr
+country.CZ	Mofam mati Cek
+country.DE	Almaañ
+country.DJ	Jibuti
+country.DK	Danmark
+country.DM	Dominika
+country.DO	Mofam mati Dominik
+country.DZ	Alseri
+country.EC	Ekuador
+country.EE	Estoni
+country.EG	Esípt
+country.ER	Eritree
+country.ES	Espaañ
+country.ET	Ecoopi
+country.FR	Frans
+country.GE	Seorsi
+country.GH	Gaana
+country.GI	Sipraltaar
+country.GM	Gambi
+country.GN	Giné
+country.GP	Guwadalup
+country.GR	Gres
+country.GW	Giné Bisaau
+country.GY	Giyan
+country.HN	Onduras
+country.HR	Kroasi
+country.HT	Ayti
+country.HU	Oŋri
+country.ID	Endonesi
+country.IE	Irland
+country.IN	End
+country.IQ	Irak
+country.IS	Iisland
+country.IT	Itali
+country.JM	Samaik
+country.JP	Sapoŋ
+country.KE	Keniya
+country.KH	Kamboj
+country.KM	Komor
+country.LC	Saŋ Lusia
+country.LK	Siri Lanka
+country.MG	Madagaskaar
+country.NF	Ecinkey yati Noorfok
+country.SA	Abari Saudi
+country.SG	Singapur
+country.SI	Sloveni
+country.SK	Slovaki
+country.SL	Serra Leon
+country.SO	Somali
+country.SV	Salvadoor
+country.TD	Cad
+country.TH	Tailand

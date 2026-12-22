@@ -1,0 +1,13 @@
+dfs	0	’	.	‰	%	#	;	-	E	∞	NaN	.	’	CHF	CHF	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤ #,##0.00;¤-#,##0.00
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd.MM.yy
+week	2	4
+cur.INR
+cur.JPY
+cur.KRW
+cur.MXN
+cur.VND
+cur.HKD
+cur.BRL
+cur.TWD
+cur.USD

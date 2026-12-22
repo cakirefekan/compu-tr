@@ -1,0 +1,3 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	MaL	.	,	Ksh	KES	%	‰	-
+time	HH:mm:ss zzzz	HH:mm:ss z	HH:mm:ss	HH:mm
+cur.KES	Ksh

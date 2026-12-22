@@ -1,0 +1,4 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	не число	,	 	L	MDL	%	‰	-
+week	2	1
+cur.MDL	L
+cur.PHP

@@ -1,0 +1,9 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	G	HTG	%	‰	-
+week	2	1
+cur.HTG	G
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

@@ -1,0 +1,4 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	£	GBP	%	‰	-
+week	2	4
+cur.XXX
+cur.PHP

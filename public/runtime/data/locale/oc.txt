@@ -1,0 +1,11 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00¤
+months	de genièr	de febrièr	de març	d’abril	de mai	de junh	de julhet	d’agost	de setembre	d’octòbre	de novembre	de decembre	
+shortMonths	de genièr	de febrièr	de març	d’abril	de mai	de junh	de julhet	d’agost	de setembre	d’octòbre	de novembre	de decembre	
+weekdays		dimenge	diluns	dimars	dimècres	dijòus	divendres	dissabte
+shortWeekdays		dimenge	diluns	dimars	dimècres	dijòus	divendres	dissabte
+lang.en	anglés
+lang.oc	occitan
+country.ES	Espanha
+country.FR	França
+country.HK	Hong Kong

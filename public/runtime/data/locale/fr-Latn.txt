@@ -1,0 +1,6 @@
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

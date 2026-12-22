@@ -1,0 +1,273 @@
+eras	daɛ	dfɛ
+ampm	tifawt	tadggʷat
+months	innayr	bṛayṛ	maṛṣ	ibrir	mayyu	yunyu	yulyuz	ɣuct	cutanbir	ktubr	nuwanbir	dujanbir	
+shortMonths	inn	bṛa	maṛ	ibr	may	yun	yul	ɣuc	cut	ktu	nuw	duj	
+weekdays		asamas	aynas	asinas	akṛas	akwas	asimwas	asiḍyas
+shortWeekdays		asa	ayn	asi	akṛ	akw	asim	asiḍ
+lang.ak	Takant
+lang.am	Tamharit
+lang.ar	Taɛrabt
+lang.be	Tabilarust
+lang.bg	Tablɣarit
+lang.bn	Tabnɣalit
+lang.cs	Tatcikit
+lang.de	Talimant
+lang.el	Tagrigit
+lang.en	Tanglizt
+lang.es	Tasbnyulit
+lang.fa	Tafursit
+lang.fr	Tafransist
+lang.ha	Tahawsat
+lang.hi	Tahindit
+lang.hu	Tahnɣarit
+lang.id	Tandunisit
+lang.ig	Tigbut
+lang.in	Tandunisit
+lang.it	Taṭalyant
+lang.ja	Tajabbunit
+lang.jv	Tajavanit
+lang.km	Taxmirt
+lang.ko	Takurit
+lang.ms	Tamalawit
+lang.my	Tabirmanit
+lang.ne	Tanibalit
+lang.nl	Tahulandit
+lang.pa	Tabnjabit
+lang.pl	Tabulunit
+lang.pt	Tabṛṭqizt
+lang.ro	Tarumanit
+lang.ru	Tarusit
+lang.rw	Taruwandit
+lang.so	Tasumalit
+lang.sv	Taswidit
+lang.ta	Tatamilt
+lang.th	Tataylandit
+lang.tr	Taturkit
+lang.uk	Tukranit
+lang.ur	Turdut
+lang.vi	Tafitnamit
+lang.yo	Tayrubat
+lang.zh	Tacinwit
+lang.zu	Tazulut
+country.AD	andura
+country.AE	limarat
+country.AF	afɣanistan
+country.AG	antiga d brbuda
+country.AI	angila
+country.AL	albanya
+country.AM	arminya
+country.AO	angula
+country.AR	arjantin
+country.AS	samwa tamirikanit
+country.AT	nnmsa
+country.AU	ustralya
+country.AW	aruba
+country.AZ	adrabijan
+country.BA	busna d hirsik
+country.BB	barbad
+country.BD	bangladic
+country.BE	bljika
+country.BF	burkina fasu
+country.BG	blɣara
+country.BH	bḥrayn
+country.BI	burundi
+country.BJ	binin
+country.BM	brmuda
+country.BN	bruni
+country.BO	bulibya
+country.BR	brazil
+country.BS	bahamas
+country.BT	bhutan
+country.BW	butswana
+country.BY	bilarusya
+country.BZ	biliz
+country.CA	kanada
+country.CD	tagdudant tadimukratit n Kongo
+country.CF	tagdudant tanammast n ifriqya
+country.CG	kungu
+country.CH	swisra
+country.CI	kut difwar
+country.CK	tigzirin n kuk
+country.CL	ccili
+country.CM	kamirun
+country.CN	ccinwa
+country.CO	culumbya
+country.CR	kusta rika
+country.CU	kuba
+country.CV	tigzirin n kabbirdi
+country.CY	qubrus
+country.CZ	tagdudant tatcikit
+country.DE	almanya
+country.DJ	djibuti
+country.DK	danmark
+country.DM	duminik
+country.DO	tagdudant taduminikt
+country.DZ	dzayr
+country.EC	ikwadur
+country.EE	istunya
+country.EG	miṣṛ
+country.ER	iritirya
+country.ES	sbanya
+country.ET	ityubya
+country.FI	fillanda
+country.FJ	fidji
+country.FK	tigzirin n malawi
+country.FM	mikrunizya
+country.FR	fransa
+country.GA	gabun
+country.GB	tagldit imunn
+country.GD	ɣrnaṭa
+country.GE	jurjya
+country.GF	gwiyan tafransist
+country.GH	ɣana
+country.GI	adrar n ṭaṛiq
+country.GL	griland
+country.GM	gambya
+country.GN	ɣinya
+country.GP	gwadalub
+country.GQ	ɣinya n ikwadur
+country.GR	lyunan
+country.GT	gwatimala
+country.GU	gwam
+country.GW	ɣinya bisaw
+country.GY	gwiyana
+country.HN	hunduras
+country.HR	krwatya
+country.HT	hayti
+country.HU	hnɣarya
+country.ID	andunisya
+country.IE	irlanda
+country.IL	israyil
+country.IN	lhind
+country.IQ	lɛiraq
+country.IR	iran
+country.IS	island
+country.IT	iṭalya
+country.JM	jamayka
+country.JO	lurdun
+country.JP	lyaban
+country.KE	kinya
+country.KG	kirɣizistan
+country.KH	kambudya
+country.KI	kiribati
+country.KM	cumur
+country.KN	sankris d nifis
+country.KP	kurya n iẓẓlmḍ
+country.KR	kurya n iffus
+country.KW	lkwit
+country.KY	tigzirin n kayman
+country.KZ	kazaxstan
+country.LA	laws
+country.LB	lubnan
+country.LC	santlusi
+country.LI	likinctayn
+country.LK	srilanka
+country.LR	libirya
+country.LS	liṣuṭu
+country.LT	litwanya
+country.LU	luksanburg
+country.LV	latfya
+country.LY	libya
+country.MA	lmɣrib
+country.MC	munaku
+country.MD	muldufya
+country.MG	madaɣacqar
+country.MH	tigzirin n marcal
+country.ML	mali
+country.MM	myanmar
+country.MN	mnɣulya
+country.MP	tigzirin n maryan n iẓẓlmḍ
+country.MQ	martinik
+country.MR	muṛiṭanya
+country.MS	munsirat
+country.MT	malṭa
+country.MU	muris
+country.MV	maldif
+country.MW	malawi
+country.MX	miksik
+country.MY	malizya
+country.MZ	muznbiq
+country.NA	namibya
+country.NC	kalidunya tamaynut
+country.NE	nnijir
+country.NF	tigzirin n nurfulk
+country.NG	nijirya
+country.NI	nikaragwa
+country.NL	hulanda
+country.NO	nnrwij
+country.NP	nibal
+country.NR	nawru
+country.NU	niwi
+country.NZ	nyuzilanda
+country.OM	ɛuman
+country.PA	banama
+country.PE	biru
+country.PF	bulinizya tafransist
+country.PG	babwa ɣinya tamaynut
+country.PH	filibbin
+country.PK	bakistan
+country.PL	bulunya
+country.PM	sanbyir d miklun
+country.PN	bitkayrn
+country.PR	burtu riku
+country.PS	agmmaḍ n tagut d ɣzza
+country.PT	bṛṭqiz
+country.PW	balaw
+country.PY	baragway
+country.QA	qatar
+country.RE	riyunyun
+country.RO	rumanya
+country.RU	rusya
+country.RW	rwanda
+country.SA	ssaɛudiya
+country.SB	tigzirin n saluman
+country.SC	ssicil
+country.SD	ssudan
+country.SE	sswid
+country.SG	snɣafura
+country.SH	santilin
+country.SI	slufinya
+country.SK	slufakya
+country.SL	ssiralyun
+country.SM	sanmarinu
+country.SN	ssinigal
+country.SO	ṣṣumal
+country.SR	surinam
+country.ST	sawṭumi d bransib
+country.SV	salfadur
+country.SY	surya
+country.SZ	swazilanda
+country.TC	tigzirin n turkya d kayk
+country.TD	tcad
+country.TG	ṭugu
+country.TH	ṭayland
+country.TJ	tadjakistan
+country.TK	ṭuklaw
+country.TL	timur n lqblt
+country.TM	turkmanstan
+country.TN	tuns
+country.TO	ṭunga
+country.TR	turkya
+country.TT	trinidad d ṭubagu
+country.TV	tufalu
+country.TW	ṭaywan
+country.TZ	ṭanẓanya
+country.UA	ukranya
+country.UG	uɣanda
+country.US	iwunak munnin n mirikan
+country.UY	urugway
+country.UZ	uzbakistan
+country.VA	awank n fatikan
+country.VC	sanfansan d grinadin
+country.VE	finzwila
+country.VG	tigzirin timgad n nngliz
+country.VI	tigzirin timgad n iwunak munnin
+country.VN	fitnam
+country.VU	fanwaṭu
+country.WF	walis d futuna
+country.WS	samwa
+country.YE	yaman
+country.YT	mayuṭ
+country.ZA	afriqya n iffus
+country.ZM	zambya
+country.ZW	zimbabwi

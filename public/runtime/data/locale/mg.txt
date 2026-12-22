@@ -1,0 +1,219 @@
+eras	BC	AD
+months	Janoary	Febroary	Martsa	Aprily	Mey	Jona	Jolay	Aogositra	Septambra	Oktobra	Novambra	Desambra	
+shortMonths	Jan	Feb	Mar	Apr	Mey	Jon	Jol	Aog	Sep	Okt	Nov	Des	
+weekdays		Alahady	Alatsinainy	Talata	Alarobia	Alakamisy	Zoma	Asabotsy
+shortWeekdays		Alah	Alats	Tal	Alar	Alak	Zom	Asab
+date	EEEE d MMMM y	d MMMM y	y MMM d	y-MM-dd
+lang.am	Amharika
+lang.ar	Arabo
+lang.be	Bielorosy
+lang.bg	Biolgara
+lang.bn	Bengali
+lang.cs	Tseky
+lang.de	Alemanina
+lang.el	Grika
+lang.en	Anglisy
+lang.es	Espaniola
+lang.fa	Persa
+lang.fr	Frantsay
+lang.ha	haoussa
+lang.hi	hindi
+lang.hu	hongroà
+lang.id	Indonezianina
+lang.ig	igbo
+lang.in	Indonezianina
+lang.it	Italianina
+lang.ja	Japoney
+lang.jv	Javaney
+lang.km	khmer
+lang.ko	Koreanina
+lang.my	Birmana
+lang.ne	Nepale
+lang.nl	Holandey
+lang.pa	Penjabi
+lang.pl	Poloney
+lang.pt	Portiogey
+lang.ro	Romanianina
+lang.ru	Rosianina
+lang.rw	Roande
+lang.so	Somalianina
+lang.sv	Soisa
+lang.ta	Tamoila
+lang.th	Taioaney
+lang.tr	Tiorka
+lang.uk	Okrainianina
+lang.ur	Ordò
+lang.vi	Vietnamianina
+lang.yo	Yôrobà
+lang.zh	Sinoa, Mandarin
+lang.zu	Zolò
+country.AE	Emirà Arabo mitambatra
+country.AG	Antiga sy Barboda
+country.AR	Arzantina
+country.AS	Samoa amerikanina
+country.AT	Aotrisy
+country.AU	Aostralia
+country.AW	Arobà
+country.AZ	Azerbaidjan
+country.BA	Bosnia sy Herzegovina
+country.BB	Barbady
+country.BD	Bangladesy
+country.BE	Belzika
+country.BF	Borkina Faso
+country.BG	Biolgaria
+country.BI	Borondi
+country.BM	Bermioda
+country.BR	Brezila
+country.BT	Bhotana
+country.BW	Botsoana
+country.BY	Belarosy
+country.CA	Kanada
+country.CD	Repoblikan’i Kongo
+country.CF	Repoblika Ivon’Afrika
+country.CG	Kôngô
+country.CH	Soisa
+country.CK	Nosy Kook
+country.CL	Shili
+country.CM	Kamerona
+country.CN	Sina
+country.CO	Kôlômbia
+country.CR	Kosta Rikà
+country.CU	Kiobà
+country.CV	Nosy Cap-Vert
+country.CY	Sypra
+country.CZ	Repoblikan’i Tseky
+country.DE	Alemaina
+country.DJ	Djiboti
+country.DK	Danmarka
+country.DM	Dominika
+country.DO	Repoblika Dominikanina
+country.DZ	Alzeria
+country.EC	Ekoatera
+country.EG	Ejypta
+country.ES	Espaina
+country.FI	Finlandy
+country.FJ	Fidji
+country.FK	Nosy Falkand
+country.FM	Mikrônezia
+country.FR	Frantsa
+country.GB	Angletera
+country.GD	Grenady
+country.GE	Zeorzia
+country.GF	Guyana frantsay
+country.GI	Zibraltara
+country.GL	Groenland
+country.GN	Ginea
+country.GP	Goadelopy
+country.GQ	Guinea Ekoatera
+country.GR	Gresy
+country.GT	Goatemalà
+country.GW	Giné-Bisao
+country.HN	Hondiorasy
+country.HR	Kroasia
+country.HU	Hongria
+country.ID	Indonezia
+country.IE	Irlandy
+country.IL	Israely
+country.IN	Indy
+country.IQ	Irak
+country.IS	Islandy
+country.IT	Italia
+country.JM	Jamaïka
+country.JO	Jordania
+country.JP	Japana
+country.KG	Kiordistan
+country.KH	Kambôdja
+country.KM	Kômaoro
+country.KN	Saint-Christophe-et-Niévès
+country.KP	Korea Avaratra
+country.KR	Korea Atsimo
+country.KW	Kôeity
+country.KY	Nosy Kayman
+country.LA	Laôs
+country.LB	Libana
+country.LC	Sainte-Lucie
+country.LI	Listenstein
+country.LT	Litoania
+country.LU	Lioksamboro
+country.LV	Letonia
+country.MA	Marôka
+country.MC	Mônakô
+country.MD	Môldavia
+country.MG	Madagasikara
+country.MH	Nosy Marshall
+country.MM	Myanmar
+country.MN	Môngôlia
+country.MP	Nosy Mariana Atsinanana
+country.MQ	Martinika
+country.MR	Maoritania
+country.MU	Maorisy
+country.MV	Maldiva
+country.MW	Malaoì
+country.MX	Meksika
+country.MY	Malaizia
+country.MZ	Mozambika
+country.NC	Nouvelle-Calédonie
+country.NF	Nosy Norfolk
+country.NG	Nizeria
+country.NI	Nikaragoà
+country.NL	Holanda
+country.NO	Nôrvezy
+country.NP	Nepala
+country.NR	Naorò
+country.NU	Nioé
+country.NZ	Nouvelle-Zélande
+country.PE	Peroa
+country.PF	Polynezia frantsay
+country.PG	Papouasie-Nouvelle-Guinée
+country.PH	Filipina
+country.PL	Pôlôna
+country.PM	Saint-Pierre-et-Miquelon
+country.PN	Pitkairn
+country.PR	Pôrtô Rikô
+country.PS	Palestina
+country.PT	Pôrtiogala
+country.PW	Palao
+country.PY	Paragoay
+country.QA	Katar
+country.RE	Larenion
+country.RU	Rosia
+country.RW	Roanda
+country.SA	Arabia saodita
+country.SB	Nosy Salomona
+country.SC	Seyshela
+country.SD	Sodan
+country.SE	Soedy
+country.SG	Singaporo
+country.SH	Sainte-Hélène
+country.SM	Saint-Marin
+country.SR	Sorinam
+country.ST	São Tomé-et-Príncipe
+country.SZ	Soazilandy
+country.TC	Nosy Turks sy Caïques
+country.TD	Tsady
+country.TH	Thailandy
+country.TK	Tokelao
+country.TL	Timor Atsinanana
+country.TM	Torkmenistan
+country.TN	Tonizia
+country.TO	Tongà
+country.TR	Torkia
+country.TT	Trinidad sy Tobagô
+country.TV	Tovalò
+country.TW	Taioana
+country.UA	Okraina
+country.UG	Oganda
+country.US	Etazonia
+country.UY	Orogoay
+country.UZ	Ozbekistan
+country.VA	Firenen’i Vatikana
+country.VC	Saint-Vincent-et-les Grenadines
+country.VE	Venezoelà
+country.VG	Nosy britanika virijiny
+country.VI	Nosy Virijiny Etazonia
+country.VU	Vanoatò
+country.WF	Wallis sy Futuna
+country.YT	Mayôty
+country.ZA	Afrika Atsimo
+country.ZW	Zimbaboe
+cur.MGA	Ar

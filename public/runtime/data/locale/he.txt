@@ -1,0 +1,450 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	¤	XXX	%	‰	‎-
+numpat	#,##0.###	#,##0	#,##0%	‏#,##0.00 ‏¤;‏-#,##0.00 ‏¤
+eras	לפנה״ס	לספירה
+months	ינואר	פברואר	מרץ	אפריל	מאי	יוני	יולי	אוגוסט	ספטמבר	אוקטובר	נובמבר	דצמבר	
+shortMonths	ינו׳	פבר׳	מרץ	אפר׳	מאי	יוני	יולי	אוג׳	ספט׳	אוק׳	נוב׳	דצמ׳	
+weekdays		יום ראשון	יום שני	יום שלישי	יום רביעי	יום חמישי	יום שישי	יום שבת
+shortWeekdays		יום א׳	יום ב׳	יום ג׳	יום ד׳	יום ה׳	יום ו׳	שבת
+date	EEEE, d בMMMM y	d בMMMM y	d בMMM y	d.M.y
+time	H:mm:ss zzzz	H:mm:ss z	H:mm:ss	H:mm
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	אפארית
+lang.ab	אבחזית
+lang.ae	אבסטן
+lang.af	אפריקאנס
+lang.ak	אקאן
+lang.am	אמהרית
+lang.an	אראגונית
+lang.ar	ערבית
+lang.as	אסאמית
+lang.av	אווארית
+lang.ay	איימארית
+lang.az	אזרית
+lang.ba	בשקירית
+lang.be	בלארוסית
+lang.bg	בולגרית
+lang.bi	ביסלמה
+lang.bm	במבארה
+lang.bn	בנגלית
+lang.bo	טיבטית
+lang.br	ברטונית
+lang.bs	בוסנית
+lang.ca	קטלאנית
+lang.ce	צ׳צ׳נית
+lang.ch	צ׳מורו
+lang.co	קורסיקנית
+lang.cr	קרי
+lang.cs	צ׳כית
+lang.cu	סלאבית כנסייתית עתיקה
+lang.cv	צ׳ובאש
+lang.cy	וולשית
+lang.da	דנית
+lang.de	גרמנית
+lang.dv	דיבהי
+lang.dz	דזונקה
+lang.ee	אווה
+lang.el	יוונית
+lang.en	אנגלית
+lang.eo	אספרנטו
+lang.es	ספרדית
+lang.et	אסטונית
+lang.eu	בסקית
+lang.fa	פרסית
+lang.ff	פולה
+lang.fi	פינית
+lang.fj	פיג׳ית
+lang.fo	פארואזית
+lang.fr	צרפתית
+lang.fy	פריזית מערבית
+lang.ga	אירית
+lang.gd	גאלית סקוטית
+lang.gl	גליציאנית
+lang.gn	גוארני
+lang.gu	גוג׳ארטי
+lang.gv	מאנית
+lang.ha	האוסה
+lang.he	עברית
+lang.hi	הינדי
+lang.ho	הירי מוטו
+lang.hr	קרואטית
+lang.ht	קריאולית (האיטי)
+lang.hu	הונגרית
+lang.hy	ארמנית
+lang.hz	הררו
+lang.ia	‏אינטרלינגואה
+lang.id	אינדונזית
+lang.ie	אינטרלינגה
+lang.ig	איגבו
+lang.ii	סצ׳ואן יי
+lang.ik	אינופיאק
+lang.in	אינדונזית
+lang.io	אידו
+lang.is	איסלנדית
+lang.it	איטלקית
+lang.iu	אינוקטיטוט
+lang.iw	עברית
+lang.ja	יפנית
+lang.ji	יידיש
+lang.jv	יאוואית
+lang.ka	גאורגית
+lang.kg	קונגו
+lang.ki	קיקויו
+lang.kj	קואניאמה
+lang.kk	קזחית
+lang.kl	גרינלנדית
+lang.km	חמרית
+lang.kn	קנאדה
+lang.ko	קוריאנית
+lang.kr	קאנורי
+lang.ks	קשמירית
+lang.ku	כורדית
+lang.kv	קומי
+lang.kw	קורנית
+lang.ky	קירגיזית
+lang.la	לטינית
+lang.lb	לוקסמבורגית
+lang.lg	גאנדה
+lang.li	לימבורגית
+lang.ln	לינגלה
+lang.lo	לאו
+lang.lt	ליטאית
+lang.lu	לובה-קטנגה
+lang.lv	לטבית
+lang.mg	מלגשית
+lang.mh	מרשלית
+lang.mi	מאורית
+lang.mk	מקדונית
+lang.ml	מליאלאם
+lang.mn	מונגולית
+lang.mr	מראטהית
+lang.ms	מלאית
+lang.mt	מלטית
+lang.my	בורמזית
+lang.na	נאורית
+lang.nb	נורווגית ספרותית
+lang.nd	נדבלה צפונית
+lang.ne	נפאלית
+lang.ng	נדונגה
+lang.nl	הולנדית
+lang.nn	נורווגית חדשה
+lang.no	נורווגית
+lang.nr	נדבלה דרומית
+lang.nv	נאוואחו
+lang.ny	ניאנג׳ה
+lang.oc	אוקסיטנית
+lang.oj	אוג׳יבווה
+lang.om	אורומו
+lang.or	אורייה
+lang.os	אוסטית
+lang.pa	פנג׳אבי
+lang.pi	פאלי
+lang.pl	פולנית
+lang.ps	פאשטו
+lang.pt	פורטוגזית
+lang.qu	קצ׳ואה
+lang.rm	רומאנש
+lang.rn	קירונדי
+lang.ro	רומנית
+lang.ru	רוסית
+lang.rw	קנירואנדית
+lang.sa	סנסקריט
+lang.sc	סרדינית
+lang.sd	סינדהית
+lang.se	סמי צפונית
+lang.sg	סנגו
+lang.si	סינהלה
+lang.sk	סלובקית
+lang.sl	סלובנית
+lang.sm	סמואית
+lang.sn	שונה
+lang.so	סומלית
+lang.sq	אלבנית
+lang.sr	סרבית
+lang.ss	סאווזי
+lang.st	סותו דרומית
+lang.su	סונדנזית
+lang.sv	שוודית
+lang.sw	סווהילי
+lang.ta	טמילית
+lang.te	טלוגו
+lang.tg	טג׳יקית
+lang.th	תאית
+lang.ti	תיגרינית
+lang.tk	טורקמנית
+lang.tl	טאגאלוג
+lang.tn	סוואנה
+lang.to	טונגאית
+lang.tr	טורקית
+lang.ts	טסונגה
+lang.tt	טטרית
+lang.tw	טווי
+lang.ty	טהיטית
+lang.ug	אויגורית
+lang.uk	אוקראינית
+lang.ur	אורדו
+lang.uz	אוזבקית
+lang.ve	וונדה
+lang.vi	וייטנאמית
+lang.vo	‏וולאפיק
+lang.wa	ולונית
+lang.wo	וולוף
+lang.xh	קוסה
+lang.yi	יידיש
+lang.yo	יורובה
+lang.za	זואנג
+lang.zh	סינית
+lang.zu	זולו
+country.AD	אנדורה
+country.AE	איחוד האמירויות הערביות
+country.AF	אפגניסטן
+country.AG	אנטיגואה וברבודה
+country.AI	אנגווילה
+country.AL	אלבניה
+country.AM	ארמניה
+country.AO	אנגולה
+country.AQ	אנטארקטיקה
+country.AR	ארגנטינה
+country.AS	סמואה האמריקנית
+country.AT	אוסטריה
+country.AU	אוסטרליה
+country.AW	ארובה
+country.AX	איי אולנד
+country.AZ	אזרבייג׳ן
+country.BA	בוסניה והרצגובינה
+country.BB	ברבדוס
+country.BD	בנגלדש
+country.BE	בלגיה
+country.BF	בורקינה פאסו
+country.BG	בולגריה
+country.BH	בחריין
+country.BI	בורונדי
+country.BJ	בנין
+country.BL	סנט ברתולומיאו
+country.BM	ברמודה
+country.BN	ברוניי
+country.BO	בוליביה
+country.BQ	האיים הקריביים ההולנדיים
+country.BR	ברזיל
+country.BS	איי בהאמה
+country.BT	בהוטן
+country.BV	האי בובה
+country.BW	בוטסואנה
+country.BY	בלארוס
+country.BZ	בליז
+country.CA	קנדה
+country.CC	איי קוקוס (קילינג)
+country.CD	קונגו - קינשאסה
+country.CF	הרפובליקה המרכז-אפריקאית
+country.CG	קונגו - ברזאויל
+country.CH	שווייץ
+country.CI	חוף השנהב
+country.CK	איי קוק
+country.CL	צ׳ילה
+country.CM	קמרון
+country.CN	סין
+country.CO	קולומביה
+country.CR	קוסטה ריקה
+country.CU	קובה
+country.CV	כף ורדה
+country.CW	קוראסאו
+country.CX	אי חג המולד
+country.CY	קפריסין
+country.CZ	צ׳כיה
+country.DE	גרמניה
+country.DJ	ג׳יבוטי
+country.DK	דנמרק
+country.DM	דומיניקה
+country.DO	הרפובליקה הדומיניקנית
+country.DZ	אלג׳יריה
+country.EC	אקוודור
+country.EE	אסטוניה
+country.EG	מצרים
+country.EH	סהרה המערבית
+country.ER	אריתריאה
+country.ES	ספרד
+country.ET	אתיופיה
+country.FI	פינלנד
+country.FJ	פיג׳י
+country.FK	איי פוקלנד
+country.FM	מיקרונזיה
+country.FO	איי פארו
+country.FR	צרפת
+country.GA	גבון
+country.GB	בריטניה
+country.GD	גרנדה
+country.GE	גאורגיה
+country.GF	גיאנה הצרפתית
+country.GG	גרנזי
+country.GH	גאנה
+country.GI	גיברלטר
+country.GL	גרינלנד
+country.GM	גמביה
+country.GN	גינאה
+country.GP	גוואדלופ
+country.GQ	גינאה המשוונית
+country.GR	יוון
+country.GS	ג׳ורג׳יה הדרומית ואיי סנדוויץ׳ הדרומיים
+country.GT	גואטמלה
+country.GU	גואם
+country.GW	גינאה-ביסאו
+country.GY	גיאנה
+country.HK	הונג קונג (אזור מנהלי מיוחד של סין)
+country.HM	איי הרד ומקדונלד
+country.HN	הונדורס
+country.HR	קרואטיה
+country.HT	האיטי
+country.HU	הונגריה
+country.ID	אינדונזיה
+country.IE	אירלנד
+country.IL	ישראל
+country.IM	האי מאן
+country.IN	הודו
+country.IO	הטריטוריה הבריטית באוקיינוס ההודי
+country.IQ	עיראק
+country.IR	איראן
+country.IS	איסלנד
+country.IT	איטליה
+country.JE	ג׳רזי
+country.JM	ג׳מייקה
+country.JO	ירדן
+country.JP	יפן
+country.KE	קניה
+country.KG	קירגיזסטן
+country.KH	קמבודיה
+country.KI	קיריבאטי
+country.KM	קומורו
+country.KN	סנט קיטס ונוויס
+country.KP	קוריאה הצפונית
+country.KR	קוריאה הדרומית
+country.KW	כווית
+country.KY	איי קיימן
+country.KZ	קזחסטן
+country.LA	לאוס
+country.LB	לבנון
+country.LC	סנט לוסיה
+country.LI	ליכטנשטיין
+country.LK	סרי לנקה
+country.LR	ליבריה
+country.LS	לסוטו
+country.LT	ליטא
+country.LU	לוקסמבורג
+country.LV	לטביה
+country.LY	לוב
+country.MA	מרוקו
+country.MC	מונקו
+country.MD	מולדובה
+country.ME	מונטנגרו
+country.MF	סן מרטן
+country.MG	מדגסקר
+country.MH	איי מרשל
+country.MK	מקדוניה הצפונית
+country.ML	מאלי
+country.MM	מיאנמר (בורמה)
+country.MN	מונגוליה
+country.MO	מקאו (אזור מנהלי מיוחד של סין)
+country.MP	איי מריאנה הצפוניים
+country.MQ	מרטיניק
+country.MR	מאוריטניה
+country.MS	מונסראט
+country.MT	מלטה
+country.MU	מאוריציוס
+country.MV	האיים המלדיביים
+country.MW	מלאווי
+country.MX	מקסיקו
+country.MY	מלזיה
+country.MZ	מוזמביק
+country.NA	נמיביה
+country.NC	קלדוניה החדשה
+country.NE	ניז׳ר
+country.NF	האי נורפוק
+country.NG	ניגריה
+country.NI	ניקרגואה
+country.NL	הולנד
+country.NO	נורווגיה
+country.NP	נפאל
+country.NR	נאורו
+country.NU	ניווה
+country.NZ	ניו זילנד
+country.OM	עומאן
+country.PA	פנמה
+country.PE	פרו
+country.PF	פולינזיה הצרפתית
+country.PG	פפואה גינאה החדשה
+country.PH	הפיליפינים
+country.PK	פקיסטן
+country.PL	פולין
+country.PM	סנט פייר ומיקלון
+country.PN	איי פיטקרן
+country.PR	פוארטו ריקו
+country.PS	השטחים הפלסטיניים
+country.PT	פורטוגל
+country.PW	פלאו
+country.PY	פרגוואי
+country.QA	קטאר
+country.RE	ראוניון
+country.RO	רומניה
+country.RS	סרביה
+country.RU	רוסיה
+country.RW	רואנדה
+country.SA	ערב הסעודית
+country.SB	איי שלמה
+country.SC	איי סיישל
+country.SD	סודן
+country.SE	שוודיה
+country.SG	סינגפור
+country.SH	סנט הלנה
+country.SI	סלובניה
+country.SJ	סבאלברד ויאן מאיין
+country.SK	סלובקיה
+country.SL	סיירה לאון
+country.SM	סן מרינו
+country.SN	סנגל
+country.SO	סומליה
+country.SR	סורינאם
+country.SS	דרום סודן
+country.ST	סאו טומה ופרינסיפה
+country.SV	אל סלבדור
+country.SX	סנט מארטן
+country.SY	סוריה
+country.SZ	אסוואטיני
+country.TC	איי טרקס וקייקוס
+country.TD	צ׳אד
+country.TF	הטריטוריות הדרומיות של צרפת
+country.TG	טוגו
+country.TH	תאילנד
+country.TJ	טג׳יקיסטן
+country.TK	טוקלאו
+country.TL	טימור-לסטה
+country.TM	טורקמניסטן
+country.TN	תוניסיה
+country.TO	טונגה
+country.TR	טורקיה
+country.TT	טרינידד וטובגו
+country.TV	טובאלו
+country.TW	טייוואן
+country.TZ	טנזניה
+country.UA	אוקראינה
+country.UG	אוגנדה
+country.UM	האיים המרוחקים הקטנים של ארה״ב
+country.US	ארצות הברית
+country.UY	אורוגוואי
+country.UZ	אוזבקיסטן
+country.VA	הוותיקן
+country.VC	סנט וינסנט והגרנדינים
+country.VE	ונצואלה
+country.VG	איי הבתולה הבריטיים
+country.VI	איי הבתולה של ארצות הברית
+country.VN	וייטנאם
+country.VU	ונואטו
+country.WF	איי ווליס ופוטונה
+country.WS	סמואה
+country.YE	תימן
+country.YT	מאיוט
+country.ZA	דרום אפריקה
+country.ZM	זמביה
+country.ZW	זימבבואה
+cur.CNY	‎CN¥‎
+cur.JPY	¥
+cur.USD	$
+cur.THB	฿
+cur.PHP

@@ -1,0 +1,106 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	Ksh	KES	%	‰	-
+lang.az	Kiazabaijani
+lang.bn	Kibangla
+lang.ce	Kichechen
+lang.ch	Kichamoro
+lang.cu	Kislovakia cha Kanisa la Jadi
+lang.cy	Kiwels
+lang.ff	Kifula
+lang.fo	Kifaro
+lang.fy	Kifrisi cha Magharibi
+lang.gv	Kimaniksi
+lang.hr	Kikroeshia
+lang.ht	Kikrioli cha Haiti
+lang.ia	Lugha ya kimataifa
+lang.ig	Kiibo
+lang.ii	Kiiyi cha Sichuan
+lang.is	Kiaisilandi
+lang.ji	Kiyidi
+lang.kj	Kikuanyama
+lang.kk	Kikazaki
+lang.km	Kikhema
+lang.kw	Kikoni
+lang.ky	Kikirigizi
+lang.li	Kilimbugi
+lang.mh	Kimashali
+lang.mk	Kimasedonia
+lang.ml	Kimalayalam
+lang.my	Kibama
+lang.nr	Kindebele cha Kusini
+lang.oc	Kiositia
+lang.or	Kiodia
+lang.rm	Kirumi
+lang.sc	Kisadini
+lang.st	Kisotho cha Kusini
+lang.su	Kisundani
+lang.tn	Kiswana
+lang.ts	Kisonga
+lang.tw	Kitwi
+lang.ug	Kiuiguri
+lang.uk	Kiukreni
+lang.wa	Kiwaluni
+lang.wo	Kiwolof
+lang.xh	Kikhosa
+lang.yi	Kiyidi
+country.AF	Afghanistani
+country.AG	Antigua na Babuda
+country.AI	Anguila
+country.AQ	Antaktika
+country.AZ	Azabajani
+country.BB	Babados
+country.BJ	Benini
+country.BS	Bahamas
+country.BT	Bhutani
+country.BY	Belarusi
+country.CC	Visiwa vya Kokos (Keeling)
+country.CD	Kongo - Kinshasa
+country.CV	Kepuvede
+country.CW	Kurakao
+country.EC	Ekwado
+country.GA	Gaboni
+country.GP	Gwadelupe
+country.GS	Visiwa vya Jojia Kusini na Sandwich Kusini
+country.GT	Gwatemala
+country.GU	Guami
+country.HR	Kroashia
+country.JO	Yordani
+country.LA	Laosi
+country.LB	Lebanoni
+country.LI	Lishenteni
+country.LS	Lesotho
+country.LU	Lasembagi
+country.LV	Lativia
+country.MA	Moroko
+country.MC	Monako
+country.MK	Masedonia
+country.MM	Myama (Burma)
+country.MS	Montserati
+country.NC	Nyukaledonia
+country.NE	Nijeri
+country.NO	Norwe
+country.NP	Nepali
+country.OM	Omani
+country.PF	Polinesia ya Ufaransa
+country.PG	Papua Guinea Mpya
+country.PL	Polandi
+country.PM	St. Pierre na Miquelon
+country.PR	Pwetoriko
+country.PS	Himaya za Palestina
+country.PY	Paragwai
+country.QA	Katari
+country.SG	Singapuri
+country.ST	Sao Tome na Prinsipe
+country.SV	Elsalvado
+country.SY	Shamu
+country.TD	Chadi
+country.TH	Thailandi
+country.TM	Turukimenstani
+country.TW	Taiwani
+country.UA	Ukreni
+country.UY	Urugwai
+country.VA	Mji wa Vatikani
+country.VG	Visiwa vya Virgin vya Uingereza
+country.VI	Visiwa vya Virgin vya Marekani
+country.YT	Mayote
+cur.USD	$
+cur.PHP

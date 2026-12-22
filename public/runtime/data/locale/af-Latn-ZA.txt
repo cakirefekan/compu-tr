@@ -1,0 +1,5 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	R	ZAR	%	‰	-
+cur.MXN
+cur.CAD
+cur.PHP
+cur.USD

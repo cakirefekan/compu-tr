@@ -1,0 +1,271 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	b.Y.K	m.Y.K
+ampm	I bikɛ̂glà	I ɓugajɔp
+months	Kɔndɔŋ	Màcɛ̂l	Màtùmb	Màtop	M̀puyɛ	Hìlòndɛ̀	Njèbà	Hìkaŋ	Dìpɔ̀s	Bìòôm	Màyɛsèp	Lìbuy li ńyèe	
+shortMonths	kɔn	mac	mat	mto	mpu	hil	nje	hik	dip	bio	may	liɓ	
+weekdays		ŋgwà nɔ̂y	ŋgwà njaŋgumba	ŋgwà ûm	ŋgwà ŋgê	ŋgwà mbɔk	ŋgwà kɔɔ	ŋgwà jôn
+shortWeekdays		nɔy	nja	uum	ŋge	mbɔ	kɔɔ	jon
+date	EEEE d MMMM y	d MMMM y	d MMM, y	d/M/y
+lang.ak	Hɔp u akan
+lang.am	Hɔp u amhārìk
+lang.ar	Hɔp u arâb
+lang.be	Hɔp u bièlòrûs
+lang.bg	Hɔp u bûlgâr
+lang.bn	Hɔp u bɛŋgàli
+lang.cs	Hɔp u cɛ̂k
+lang.de	Hɔp u jamân
+lang.el	Hɔp u gri ᷇kyà
+lang.en	Hɔp u ŋgisì
+lang.es	Hɔp u panyā
+lang.fa	Hɔp u pɛrsìà
+lang.fr	Hɔp u pulàsi
+lang.ha	Hɔp u ɓausa
+lang.hi	Hɔp u hindì
+lang.hu	Hɔp u hɔŋgrìi
+lang.id	Hɔp u indònesìà
+lang.ig	Hɔp u iɓò
+lang.in	Hɔp u indònesìà
+lang.it	Hɔp u italìà
+lang.ja	Hɔp u yapàn
+lang.jv	Hɔp u yavà
+lang.km	Hɔp u kmɛ̂r
+lang.ko	Hɔp u kɔrēà
+lang.ms	Hɔp u makɛ᷆
+lang.my	Hɔp u birmàn
+lang.ne	Hɔp u nepa᷆l
+lang.nl	Hɔp u nlɛ̀ndi
+lang.pa	Hɔp u pɛnjàbi
+lang.pl	Hɔp u pɔlɔ̄nà
+lang.pt	Hɔp u pɔtɔ̄kì
+lang.ro	Hɔp u rùmanìà
+lang.ru	Hɔp u ruslànd
+lang.rw	Hɔp u ruāndà
+lang.so	Hɔp u somàlî
+lang.sv	Hɔp u suɛ᷆d
+lang.ta	Hɔp u tamu᷆l
+lang.th	Hɔp u tây
+lang.tr	Hɔp u tûrk
+lang.uk	Hɔp u ukrǎnìà
+lang.ur	Hɔp u urdù
+lang.vi	Hɔp u vyɛ̄dnàm
+lang.yo	Hɔp u yorūbà
+lang.zh	Hɔp u kinà
+lang.zu	Hɔp u zulù
+country.AD	Àŋdɔ̂r
+country.AE	Àdnà i Bilɔ̀ŋ bi Arābìà
+country.AF	Àfgànìstâŋ
+country.AG	Àŋtigà ɓɔ Bàrbudà
+country.AI	Àŋgiyà
+country.AL	Àlbanìà
+country.AM	Àrmenìà
+country.AO	Àŋgolà
+country.AR	Àrgàŋtinà
+country.AT	Òstrǐk
+country.AU	Òstralìà
+country.AW	Àrubà
+country.AZ	Àzɛ̀rbajàŋ
+country.BA	Bòhnià Ɛrzègòvinà
+country.BB	Bàrbadò
+country.BD	Bàŋglàdɛ̂s
+country.BE	Bɛlgyùm
+country.BF	Bùrkìnà Fasò
+country.BG	Bùlgarìà
+country.BH	Bàraìn
+country.BI	Bùrundì
+country.BJ	Bènɛ̂ŋ
+country.BM	Bɛ̀rmudà
+country.BO	Bòlivìà
+country.BR	Bràsîl
+country.BS	Bàhamàs
+country.BT	Bùtân
+country.BW	Bòdsùanà
+country.BY	Bèlarùs
+country.BZ	Bèlîs
+country.CA	Kànadà
+country.CD	Kòŋgo ìkɛŋi
+country.CF	Ŋ̀ɛm Afrīkà
+country.CG	Kòŋgo
+country.CH	Sùwîs
+country.CI	Màŋ mi Njɔ̂k
+country.CK	Bìòn bi Kook
+country.CL	Kìlî
+country.CM	Kàmɛ̀rûn
+country.CN	Kinà
+country.CO	Kɔ̀lɔmbìà
+country.CR	Kòstà Rikà
+country.CU	Kubà
+country.CV	Kabwɛ᷆r
+country.CY	Kiprò
+country.DE	Jamân
+country.DJ	Jìbutì
+country.DK	Dànmârk
+country.DM	Dòmnîk
+country.DO	Dòmnikà
+country.DZ	Àlgerìà
+country.EC	Èkwàtorìà
+country.EE	Èstonìà
+country.EG	Ègîptò
+country.ER	Èrìtrěà
+country.ES	Pànya
+country.ET	Ètìopìà
+country.FI	Fìnlând
+country.FK	Bìòn bi Falkland
+country.FM	Mìkrònesìà
+country.FR	Pùlàsi / Fɛ̀lɛ̀nsi /
+country.GA	Gàbɔ̂ŋ
+country.GB	Àdnà i Lɔ̂ŋ
+country.GD	Grènadà
+country.GE	Gèɔrgìà
+country.GF	Gùyanà Pùlàsi
+country.GH	Ganà
+country.GI	Gìlbràtâr
+country.GL	Grǐnlànd
+country.GM	Gàmbià
+country.GN	Gìnê
+country.GP	Gwàdèlûp
+country.GQ	Gìne Èkwàtorìà
+country.GR	Grǐkyà
+country.GT	Gwàtèmalà
+country.GU	Gùâm
+country.GW	Gìne Bìsàô
+country.GY	Gùyanà
+country.HN	Ɔ̀ŋduràs
+country.HR	Kròasìà
+country.HT	Àitì
+country.HU	Ɔ̀ŋgriì
+country.ID	Indònèsià
+country.IE	Ìrlând
+country.IL	Isràɛ̂l
+country.IN	Indìà
+country.IQ	Ìrâk
+country.IR	Ìrâŋ
+country.IS	Ìslandìà
+country.IT	Ìtalìà
+country.JM	Jàmàikà
+country.JO	Yɔ̀rdanià
+country.KE	Kenìà
+country.KG	Kìrgìzìstàŋ
+country.KH	Kàmbodìà
+country.KI	Kìrìbatì
+country.KM	Kɔ̀mɔ̂r
+country.KN	Nûmpubi Kîts nì Nevìs
+country.KP	Kɔ̀re ì Ŋ̀ɔmbɔk
+country.KR	Kɔ̀re ì Ŋ̀wɛ̀lmbɔk
+country.KW	Kòwêt
+country.KY	Bìòn bi Kaymàn
+country.KZ	Kàzàkstâŋ
+country.LA	Làôs
+country.LB	Lèbanòn
+country.LC	Nûmpubi Lusì
+country.LI	Ligstɛntàn
+country.LK	Srìlaŋkà
+country.LR	Lìberìà
+country.LS	Lesòtò
+country.LT	Lìtùanìà
+country.LU	Lùgsàmbûr
+country.LV	Làdvià
+country.LY	Libìà
+country.MA	Màrokò
+country.MC	Mònakò
+country.MD	Moldavìà
+country.MG	Màdàgàskâr
+country.MH	Bìòn bi Marcàl
+country.ML	Màli
+country.MM	Myànmâr
+country.MN	Mòŋgolìà
+country.MP	Bìòn bi Marìanà ŋ̀ɔmbɔk
+country.MQ	Màrtìnîk
+country.MR	Mòrìtanìà
+country.MS	Mɔ̀ŋseràt
+country.MT	Maltà
+country.MU	Mòrîs
+country.MV	Màldîf
+country.MW	Màlàwi
+country.MX	Mɛ̀gsîk
+country.MY	Màlɛ̀sìà
+country.MZ	Mòsàmbîk
+country.NA	Nàmibìà
+country.NC	Kàlèdonìà Yɔ̀ndɔ
+country.NE	Nìjɛ̂r
+country.NF	Òn i Nɔrfɔ̂k
+country.NG	Nìgerìà
+country.NI	Nìkàragwà
+country.NL	Ǹlɛndi
+country.NO	Nɔ̀rvegìà
+country.NP	Nèpâl
+country.NR	Nerù
+country.NU	Nìuɛ̀
+country.NZ	Sìlând Yɔ̀ndɔ
+country.OM	Òmân
+country.PA	Pànàma
+country.PE	Pèrû
+country.PF	Pòlìnesìà Pùlàsi
+country.PG	Gìne ì Pàpu
+country.PH	Fìlìpîn
+country.PK	Pàkìstân
+country.PL	Pòlànd
+country.PM	Nûmpubi Petrò nì Mikèlôn
+country.PN	Pìdkaìrn
+country.PR	Pɔ̀rtò Rikò
+country.PS	Pàlɛ̀htinà Hyɔ̀ŋg nì Gazà
+country.PT	Pɔ̀tɔkì
+country.PW	Pàlaù
+country.PY	Pàràgwê
+country.QA	Kàtâr
+country.RE	Rèunyɔ̂ŋ
+country.RO	Rùmanìà
+country.RU	Ruslànd
+country.RW	Rùandà
+country.SA	Sàudi Àrabìà
+country.SB	Bìòn bi Salōmò
+country.SC	Sèsɛ̂l
+country.SD	Sùdâŋ
+country.SE	Swedɛ̀n
+country.SG	Sìŋgàpûr
+country.SH	Nûmpubi Ɛlēnà
+country.SI	Slòvanìà
+country.SK	Slòvakìà
+country.SL	Sièra Lèɔ̂n
+country.SM	Nûmpubi Māatìn
+country.SN	Sènègâl
+country.SO	Sòmalìà
+country.SR	Sùrinâm
+country.ST	Sào Tòme ɓɔ Prɛ̀ŋcipè
+country.SV	Sàlvàdɔ̂r
+country.SY	Sirìà
+country.SZ	Swàzìlând
+country.TC	Bìòn bi Tûrks nì Kalkòs
+country.TD	Câd
+country.TG	Tògo
+country.TH	Taylànd
+country.TJ	Tàjìkìstaŋ
+country.TK	Tòkèlaò
+country.TL	Tìmɔ̂r lìkòl
+country.TM	Tùrgmènìstân
+country.TN	Tùnisìà
+country.TO	Tɔŋgà
+country.TR	Tùrkây
+country.TT	Trìnidàd ɓɔ Tòbagò
+country.TV	Tùvàlù
+country.TW	Tàywân
+country.TZ	Tànzànià
+country.UA	Ùkrɛ̌n
+country.UG	Ùgandà
+country.US	Àdnà i Bilɔ̀ŋ bi Amerkà
+country.UY	Ùrùgwêy
+country.UZ	Ùzbèkìstân
+country.VA	Vàtìkâŋ
+country.VC	Nûmpubi Vɛ̂ŋsâŋ nì grènàdîn
+country.VE	Vènèzùelà
+country.VG	Bìòn bi kɔnji bi Ŋgisì
+country.VI	Bìòn bi kɔnji bi U.S.
+country.VN	Vìɛ̀dnâm
+country.VU	Vànùatù
+country.WF	Wàlîs nì Fùtunà
+country.WS	Sàmoà
+country.YE	Yèmɛ̂n
+country.YT	Màyɔ̂t
+country.ZA	Àfrǐkà Sɔ̀
+country.ZM	Zàmbià
+country.ZW	Zìmbàbwê

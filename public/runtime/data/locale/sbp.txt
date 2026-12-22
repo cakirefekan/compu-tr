@@ -1,0 +1,263 @@
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00¤
+eras	AK	PK
+ampm	Lwamilawu	Pashamihe
+months	Mupalangulwa	Mwitope	Mushende	Munyi	Mushende Magali	Mujimbi	Mushipepo	Mupuguto	Munyense	Mokhu	Musongandembwe	Muhaano	
+shortMonths	Mup	Mwi	Msh	Mun	Mag	Muj	Msp	Mpg	Mye	Mok	Mus	Muh	
+weekdays		Mulungu	Jumatatu	Jumanne	Jumatano	Alahamisi	Ijumaa	Jumamosi
+shortWeekdays		Mul	Jtt	Jnn	Jtn	Alh	Iju	Jmo
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	Ishiyakani
+lang.am	Ishiyamuhali
+lang.ar	Ishiyalabu
+lang.be	Ishibelalusi
+lang.bg	Ishibulugalia
+lang.bn	Ishibangila
+lang.cs	Ishisheki
+lang.de	Ishijelumani
+lang.el	Ishigiliki
+lang.en	Ishingelesa
+lang.es	Ishihisipaniya
+lang.fa	Ishiajemi
+lang.fr	Ishifalansa
+lang.ha	Ishihawusa
+lang.hi	Ishihindi
+lang.hu	Ishihungali
+lang.id	Ishihindonesia
+lang.ig	Ishihigibo
+lang.in	Ishihindonesia
+lang.it	Ishihitaliyano
+lang.ja	Ishijapani
+lang.jv	Ishijava
+lang.km	Ishikambodia
+lang.ko	Ishikoleya
+lang.ms	Ishimalesiya
+lang.my	Ishibuluma
+lang.ne	Ishinepali
+lang.nl	Ishiholansi
+lang.pa	Ishipunjabi
+lang.pl	Ishipolandi
+lang.pt	Ishileno
+lang.ro	Ishilomaniya
+lang.ru	Ishilusi
+lang.rw	Ishinyalwanda
+lang.so	Ishisomali
+lang.sv	Ishiswidi
+lang.ta	Ishitamili
+lang.th	Ishitayilandi
+lang.tr	Ishituluki
+lang.uk	Ishiyukilaniya
+lang.ur	Ishiwuludi
+lang.vi	Ishivietinamu
+lang.yo	Ishiyoluba
+lang.zh	Ishishina
+lang.zu	Ishisulu
+country.AD	Andola
+country.AE	Wutwa wa shiyalabu
+country.AF	Afuganisitani
+country.AG	Anitiguya ni Balubuda
+country.AL	Alubaniya
+country.AM	Alimeniya
+country.AR	Ajentina
+country.AS	Samoya ya Malekani
+country.AT	Awusitiliya
+country.AU	Awusitilaliya
+country.AW	Aluba
+country.AZ	Asabajani
+country.BA	Bosiniya ni Hesegovina
+country.BB	Babadosi
+country.BD	Bangiladeshi
+country.BE	Ubeligiji
+country.BF	Bukinafaso
+country.BG	Buligaliya
+country.BH	Bahaleni
+country.BI	Bulundi
+country.BJ	Benini
+country.BM	Belimuda
+country.BN	Buluneyi
+country.BO	Boliviya
+country.BR	Bulasili
+country.BS	Bahama
+country.BT	Butani
+country.BW	Botiswana
+country.BY	Belalusi
+country.BZ	Belise
+country.CA	Kanada
+country.CD	Jamuhuli ya Kidemokilasiya ya Kongo
+country.CF	Jamuhuli ya Afilika ya Pakhati
+country.CG	Kongo
+country.CH	Uswisi
+country.CI	Kodivaya
+country.CK	Figunguli fya Kooki
+country.CL	Shile
+country.CM	Kameruni
+country.CN	Shina
+country.CO	Kolombiya
+country.CR	Kositalika
+country.CU	Kuba
+country.CV	Kepuvede
+country.CY	Kupilosi
+country.CZ	Jamuhuli ya Sheki
+country.DE	Wujelumani
+country.DJ	Jibuti
+country.DK	Denimaki
+country.DM	Dominika
+country.DO	Jamuhuli ya Dominika
+country.DZ	Alijeliya
+country.EC	Ekwado
+country.EE	Esitoniya
+country.EG	Misili
+country.ER	Elitileya
+country.ES	Hisipaniya
+country.ET	Uhabeshi
+country.FI	Wufini
+country.FK	Figunguli fya Fokolendi
+country.FM	Mikilonesiya
+country.FR	Wufalansa
+country.GA	Gaboni
+country.GB	Uwingelesa
+country.GD	Gilenada
+country.GE	Jojiya
+country.GF	Gwiyana ya Wufalansa
+country.GH	Khana
+country.GI	Jibulalita
+country.GL	Gilinilandi
+country.GM	Gambiya
+country.GN	Gine
+country.GP	Gwadelupe
+country.GQ	Ginekweta
+country.GR	Wugiliki
+country.GT	Gwatemala
+country.GU	Gwamu
+country.GW	Ginebisawu
+country.HN	Hondulasi
+country.HR	Kolasiya
+country.HT	Hayiti
+country.HU	Hungaliya
+country.ID	Indonesiya
+country.IE	Ayalandi
+country.IL	Isilaeli
+country.IN	Indiya
+country.IQ	Ilaki
+country.IR	Uwajemi
+country.IS	Ayisilendi
+country.IT	Italiya
+country.JM	Jamaika
+country.JO	Yolodani
+country.JP	Japani
+country.KG	Kiligisisitani
+country.KH	Kambodiya
+country.KI	Kilibati
+country.KM	Komolo
+country.KN	Santakitisi ni Nevisi
+country.KP	Koleya ya luvala lwa Kunyamande
+country.KR	Koleya ya Kusini
+country.KW	Kuwaiti
+country.KY	Figunguli ifya Kayimayi
+country.KZ	Kasakisitani
+country.LA	Layosi
+country.LB	Lebanoni
+country.LC	Santalusiya
+country.LI	Lisheniteni
+country.LK	Sililanka
+country.LR	Libeliya
+country.LS	Lesoto
+country.LT	Litwaniya
+country.LU	Lasembagi
+country.LV	Lativiya
+country.LY	Libiya
+country.MA	Moloko
+country.MC	Monako
+country.MD	Molidova
+country.MG	Bukini
+country.MH	Figunguli ifya Malishali
+country.MM	Muyama
+country.MN	Mongoliya
+country.MP	Figunguli fya Maliyana ifya luvala lwa Kunyamande
+country.MQ	Malitiniki
+country.MR	Molitaniya
+country.MS	Monitiselati
+country.MT	Malita
+country.MU	Molisi
+country.MV	Modivu
+country.MX	Mekisiko
+country.MY	Malesiya
+country.MZ	Musumbiji
+country.NA	Namibiya
+country.NC	Nyukaledoniya
+country.NE	Nijeli
+country.NF	Shigunguli sha Nolifoki
+country.NG	Nijeliya
+country.NI	Nikalagwa
+country.NL	Wuholansi
+country.NO	Nolwe
+country.NP	Nepali
+country.NR	Nawulu
+country.NU	Niwue
+country.NZ	Nyusilendi
+country.OM	Omani
+country.PE	Pelu
+country.PF	Polinesiya ya Wufalansa
+country.PG	Papuwa
+country.PH	Filipino
+country.PK	Pakisitani
+country.PL	Polandi
+country.PM	Santapieli ni Mikeloni
+country.PN	Pitikailini
+country.PR	Pwetoliko
+country.PS	Munjema gwa Kusikha nu Luvala lwa Gasa lwa Palesit
+country.PT	Wuleno
+country.PW	Palawu
+country.PY	Palagwayi
+country.QA	Katali
+country.RE	Liyunioni
+country.RO	Lomaniya
+country.RU	Wulusi
+country.RW	Lwanda
+country.SA	Sawudi
+country.SB	Figunguli fya Solomoni
+country.SC	Shelisheli
+country.SD	Sudani
+country.SE	Uswidi
+country.SG	Singapoo
+country.SH	Santahelena
+country.SI	Siloveniya
+country.SK	Silovakiya
+country.SL	Siela Liyoni
+country.SM	Samalino
+country.SN	Senegali
+country.SO	Somaliya
+country.SR	Sulinamu
+country.ST	Sayo Tome ni Pilinikipe
+country.SV	Elisavado
+country.SY	Siliya
+country.SZ	Uswasi
+country.TC	Figunguli fya Tuliki ni Kaiko
+country.TD	Shadi
+country.TH	Tailandi
+country.TJ	Tajikisitani
+country.TK	Tokelawu
+country.TL	Timoli ya kunena
+country.TM	Tulukimenisitani
+country.TN	Tunisiya
+country.TR	Utuluki
+country.TT	Tilinidadi ni Tobago
+country.TW	Taiwani
+country.TZ	Tansaniya
+country.UA	Yukileini
+country.US	Malekani
+country.UY	Ulugwayi
+country.UZ	Usibekisitani
+country.VA	Vatikani
+country.VC	Santavisenti na Gilenadini
+country.VE	Venesuela
+country.VG	Figunguli ifya Viliginiya ifya Uwingelesa
+country.VI	Figunguli fya Viliginiya ifya Malekani
+country.VN	Vietinamu
+country.WF	Walisi ni Futuna
+country.WS	Samoya
+country.YE	Yemeni
+country.YT	Mayote
+country.ZA	Afilika Kusini
+country.ZM	Sambiya
+country.ZW	Simbabwe
+cur.TZS	TSh

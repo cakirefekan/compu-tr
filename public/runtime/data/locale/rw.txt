@@ -1,0 +1,111 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+months	Mutarama	Gashyantare	Werurwe	Mata	Gicurasi	Kamena	Nyakanga	Kanama	Nzeri	Ukwakira	Ugushyingo	Ukuboza	
+shortMonths	mut.	gas.	wer.	mat.	gic.	kam.	nya.	kan.	nze.	ukw.	ugu.	uku.	
+weekdays		Ku cyumweru	Kuwa mbere	Kuwa kabiri	Kuwa gatatu	Kuwa kane	Kuwa gatanu	Kuwa gatandatu
+shortWeekdays		cyu.	mbe.	kab.	gtu.	kan.	gnu.	gnd.
+lang.af	Ikinyafurikaneri
+lang.am	Inyamuhariki
+lang.ar	Icyarabu
+lang.as	Icyasamizi
+lang.az	Inyazeribayijani
+lang.be	Ikibelarusiya
+lang.bg	Urunyabuligariya
+lang.bn	Ikibengali
+lang.br	Inyebiritoni
+lang.bs	Inyebosiniya
+lang.ca	Igikatalani
+lang.cs	Igiceke
+lang.cy	Ikigaluwa
+lang.da	Ikidaninwa
+lang.de	Ikidage
+lang.el	Ikigereki
+lang.en	Icyongereza
+lang.eo	Icyesiperanto
+lang.es	Icyesipanyolo
+lang.et	Icyesitoniya
+lang.eu	Ikibasiki
+lang.fa	Inyeperisi
+lang.fi	Igifinilande
+lang.fo	Inyefaroyizi
+lang.fr	Igifaransa
+lang.fy	Igifiriziyani
+lang.ga	Ikirilandi
+lang.gd	Ikigaluwa cy’Igisweduwa
+lang.gl	Ikigalisiya
+lang.gn	Inyaguwarani
+lang.gu	Inyegujarati
+lang.he	Igiheburayo
+lang.hi	Igihindi
+lang.hr	Igikorowasiya
+lang.hu	Igihongiriya
+lang.hy	Ikinyarumeniya
+lang.ia	Ururimi Gahuzamiryango
+lang.id	Ikinyendoziya
+lang.ie	Uruhuzandimi
+lang.in	Ikinyendoziya
+lang.is	Igisilande
+lang.it	Igitaliyani
+lang.iw	Igiheburayo
+lang.ja	Ikiyapani
+lang.ji	Inyeyidishi
+lang.jv	Inyejava
+lang.ka	Inyejeworujiya
+lang.km	Igikambodiya
+lang.kn	Igikanada
+lang.ko	Igikoreya
+lang.ku	Inyekuridishi
+lang.ky	Inkerigizi
+lang.la	Ikilatini
+lang.ln	Ilingala
+lang.lo	Ikilawotiyani
+lang.lt	Ikilituwaniya
+lang.lv	Ikinyaletoviyani
+lang.mk	Ikimasedoniya
+lang.ml	Ikimalayalami
+lang.mn	Ikimongoli
+lang.mr	Ikimarati
+lang.ms	Ikimalayi
+lang.mt	Ikimaliteze
+lang.ne	Ikinepali
+lang.nl	Ikinerilande
+lang.nn	Inyenoruveji (Nyonorusiki)
+lang.no	Ikinoruveji
+lang.oc	Inyogusitani
+lang.or	Inyoriya
+lang.pa	Igipunjabi
+lang.pl	Igipolone
+lang.ps	Impashito
+lang.pt	Igiporutugali
+lang.ro	Ikinyarumaniya
+lang.ru	Ikirusiya
+lang.rw	Ikinyarwanda
+lang.sa	Igisansikiri
+lang.sd	Igisindi
+lang.si	Inyesimpaleze
+lang.sk	Igisilovaki
+lang.sl	Ikinyasiloveniya
+lang.so	Igisomali
+lang.sq	Icyalubaniya
+lang.sr	Igiseribe
+lang.st	Inyesesoto
+lang.su	Inyesudani
+lang.sv	Igisuweduwa
+lang.sw	Igiswahili
+lang.ta	Igitamili
+lang.te	Igitelugu
+lang.th	Igitayi
+lang.ti	Inyatigirinya
+lang.tk	Inyeturukimeni
+lang.tr	Igiturukiya
+lang.tw	Inyetuwi
+lang.ug	Ikiwiguri
+lang.uk	Ikinyayukereni
+lang.ur	Inyeyurudu
+lang.uz	Inyeyuzubeki
+lang.vi	Ikinyaviyetinamu
+lang.xh	Inyehawusa
+lang.yi	Inyeyidishi
+lang.zu	Inyezulu
+country.MK	Masedoniya y’Amajyaruguru
+country.RW	U Rwanda
+cur.RWF	RF

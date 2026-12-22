@@ -1,0 +1,86 @@
+{
+  "title": "java.util.stream and java.util.random",
+  "description": "OpenJDK 25's java.util.stream as a whole package, unchanged (sequential and parallel streams, the primitive streams, Collectors, Gatherers), in place of TeaVM's own stream implementation, which is removed; java.util.random.RandomGenerator with its nested interfaces, StringJoiner (TeaVM had none) and the summary statistics classes. String, CharSequence, Collection, Arrays and BufferedReader make their streams as the JDK does; Arrays.spliterator/parallelSort and Reader.transferTo are added.",
+  "origin": "OpenJDK 25 (src.zip, unchanged)",
+  "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+  "requires": [
+    "concurrent",
+    "jdk-internal",
+    "spliterators",
+    "vm-access"
+  ],
+  "jdk": [
+    "java/util/stream/*.java",
+    "java/util/random/RandomGenerator.java",
+    "java/util/StringJoiner.java",
+    "java/util/IntSummaryStatistics.java",
+    "java/util/LongSummaryStatistics.java",
+    "java/util/DoubleSummaryStatistics.java"
+  ],
+  "jdkExclude": [
+    "*/package-info.java"
+  ],
+  "dropRuntime": [
+    "org/teavm/classlib/java/util/stream/",
+    "org/teavm/classlib/java/util/TBitSet$BitSetStream"
+  ],
+  "internal": [
+    "sun/util/logging/PlatformLogger.java"
+  ],
+  "rt": [
+    "org/teavm/classlib/impl/CompuStreams.java"
+  ],
+  "mixins": [
+    {
+      "target": "org/teavm/classlib/java/lang/TString",
+      "source": "mixins/lang/TString__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/lang/TCharSequence",
+      "source": "mixins/lang/TCharSequence__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/util/TCollection",
+      "source": "mixins/util/TCollection__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/util/TArrays",
+      "source": "mixins/util/TArrays__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/io/TBufferedReader",
+      "source": "mixins/io/TBufferedReader__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/io/TReader",
+      "source": "mixins/io/TReader__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/util/TBitSet",
+      "source": "mixins/util/TBitSet__Mixin.java"
+    }
+  ],
+  "linkGaps": {
+    "class java.util.random.RandomGeneratorFactory": "RandomGenerator.of(name)/getDefault(): the registry of algorithms (ServiceLoader) is not supported; Random, SplittableRandom and ThreadLocalRandom are"
+  },
+  "api": {
+    "jdkMembers": {
+      "java/util/Collection": {
+        "members": [
+          "parallelStream"
+        ]
+      },
+      "java/util/Arrays": {
+        "members": [
+          "spliterator",
+          "parallelSort"
+        ]
+      },
+      "java/io/Reader": {
+        "members": [
+          "transferTo"
+        ]
+      }
+    }
+  }
+}

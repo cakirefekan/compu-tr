@@ -1,0 +1,275 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	k.Y.	+J.C.
+ampm	kiɛmɛ́ɛm	kisɛ́ndɛ
+months	pikítíkítie, oólí ú kutúan	siɛyɛ́, oóli ú kándíɛ	ɔnsúmbɔl, oóli ú kátátúɛ	mesiŋ, oóli ú kénie	ensil, oóli ú kátánuɛ	ɔsɔn	efute	pisuyú	imɛŋ i puɔs	imɛŋ i putúk,oóli ú kátíɛ	makandikɛ	pilɔndɔ́	
+shortMonths	o.1	o.2	o.3	o.4	o.5	o.6	o.7	o.8	o.9	o.10	o.11	o.12	
+weekdays		sɔ́ndiɛ	móndie	muányáŋmóndie	metúkpíápɛ	kúpélimetúkpiapɛ	feléte	séselé
+shortWeekdays		sd	md	mw	et	kl	fl	ss
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+lang.ak	akánɛ
+lang.am	amalíke
+lang.ar	́pakas
+lang.be	pielúse
+lang.bg	bulgálɛ
+lang.bn	pengálɛ́ɛ
+lang.cs	cɛ́kɛ́ɛ
+lang.de	ŋndiáman
+lang.el	yavánɛ
+lang.en	íŋgilísé
+lang.es	nuɛspanyɔ́lɛ
+lang.fa	nupɛ́lisɛ
+lang.fr	feleŋsí
+lang.ha	pakas
+lang.hi	índí
+lang.hu	ɔ́ŋgɛ
+lang.id	índonísiɛ
+lang.ig	íbo
+lang.in	índonísiɛ
+lang.it	itáliɛ
+lang.ja	ndiáman
+lang.jv	yávanɛ
+lang.km	kímɛɛ
+lang.ko	kolíe
+lang.ms	máliɛ
+lang.my	bímanɛ
+lang.ne	nunipálɛ
+lang.nl	nilándɛ
+lang.pa	nupunsapíɛ́
+lang.pl	nupolonɛ́ɛ
+lang.pt	nupɔlitukɛ́ɛ
+lang.ro	nulumɛ́ŋɛ
+lang.ru	nulúse
+lang.rw	nuluándɛ́ɛ
+lang.so	nusomalíɛ
+lang.sv	nusuetua
+lang.ta	nutámule
+lang.th	nutáyɛ
+lang.tr	nutúluke
+lang.uk	nukeleniɛ́ŋɛ
+lang.ur	nulutú
+lang.vi	nufiɛtnamíɛŋ
+lang.yo	nuyolúpa
+lang.zh	sinúɛ
+lang.zu	nusulú
+country.AD	Aŋtúla
+country.AE	imiláat i paaláap
+country.AF	Afkanistáŋ
+country.AG	Aŋtíka na Palpúta
+country.AI	Aŋkíla
+country.AL	Alpaní
+country.AM	Almanía
+country.AO	Aŋkúla
+country.AR	Alsaŋtín
+country.AS	Sámua u Amelíka
+country.AT	Otilís
+country.AU	Otalalí
+country.AW	Alúpa
+country.AZ	Asɛlpaisáŋ
+country.BA	Pusiní-ɛlkofína
+country.BB	Palpatós
+country.BD	Paŋkalatɛs
+country.BE	Pɛlsíik
+country.BF	Pulikínafásó
+country.BG	Pulukalíi
+country.BH	Palɛŋ
+country.BI	Púlúndí
+country.BJ	Penɛŋ
+country.BM	Pɛlmúta
+country.BN	Pulunéy
+country.BO	Polífia
+country.BR	Pilesíl
+country.BS	Pahámas
+country.BT	Putaŋ
+country.BW	Posuána
+country.BY	Pelalús
+country.BZ	Pelíse
+country.CA	Kánáta
+country.CD	kitɔŋ kí kongó
+country.CF	Santalafilíik
+country.CG	Kongó
+country.CH	suwíis
+country.CI	Kótifualɛ
+country.CK	Kúuke
+country.CL	Silí
+country.CM	Kemelún
+country.CN	Síine
+country.CO	Kɔlɔ́mbía
+country.CR	Kóstálíka
+country.CU	kúpa
+country.CV	Kápfɛl
+country.CY	síplɛ
+country.CZ	kitɔŋ kí cɛ́k
+country.DE	nsáman
+country.DJ	síputí
+country.DK	tanemálk
+country.DM	túmúnéke
+country.DO	kitɔŋ kí tumunikɛ́ŋ
+country.DZ	Alselí
+country.EC	ekuatɛ́l
+country.EE	ɛstoni
+country.EG	isípit
+country.ER	elitée
+country.ES	panyá
+country.ET	etiopí
+country.FI	fɛnlánd
+country.FJ	físi
+country.FK	maluwín
+country.FM	mikolonesí
+country.FR	felensí
+country.GA	kapɔ́ŋ
+country.GB	ingilíís
+country.GD	kelenáat
+country.GE	sɔlsíi
+country.GF	kuyáan u felensí
+country.GH	kaná
+country.GI	sílpalatáal
+country.GL	kuluɛnlánd
+country.GM	kambíi
+country.GN	kiiné
+country.GP	kuatelúup
+country.GQ	kinéekuatolial
+country.GR	kilɛ́ɛk
+country.GT	kuatemalá
+country.GU	kuamiɛ
+country.GW	kiinépisaó
+country.GY	kuyáan
+country.HN	ɔndúlas
+country.HR	Kolowasíi
+country.HT	ayíti
+country.HU	ɔngilí
+country.ID	ɛndonesí
+country.IE	ililánd
+country.IL	ísilayɛ́l
+country.IN	ɛ́ɛnd
+country.IQ	ilák
+country.IR	iláŋ
+country.IS	isláand
+country.IT	italí
+country.JM	samayíik
+country.JO	sɔltaní
+country.JP	sapɔ́ɔŋ
+country.KE	kénia
+country.KG	kilikisistáŋ
+country.KH	Kámbóse
+country.KI	kilipatí
+country.KM	Kɔmɔ́ɔl
+country.KN	sɛ́ŋkilistɔ́f eniɛ́f
+country.KP	kɔlé u muɛnɛ́
+country.KR	kɔlé wu mbát
+country.KW	kowéet
+country.KY	Káyímanɛ
+country.KZ	kasaksitáŋ
+country.LA	lawós
+country.LB	lipáŋ
+country.LC	sɛ́ŋtɛ́lusí
+country.LI	lístɛ́nsitáyin
+country.LK	silíláŋka
+country.LR	lipélia
+country.LS	lesotó
+country.LT	litiyaní
+country.LU	liksambúul
+country.LV	letoní
+country.LY	lipíi
+country.MA	malóok
+country.MC	monakó
+country.MD	moltafí
+country.MG	matakaskáal
+country.MH	ílmalasáal
+country.ML	malí
+country.MM	miaŋmáal
+country.MN	mongolí
+country.MP	il maliyanɛ u muɛnɛ́
+country.MQ	maltiníik
+country.MR	molitaní
+country.MS	mɔŋsilá
+country.MT	málɛ́t
+country.MU	molís
+country.MV	maletíif
+country.MW	malawí
+country.MX	mɛksíik
+country.MY	malesí
+country.MZ	mosambík
+country.NA	namipí
+country.NC	nufɛ́l kaletoní
+country.NE	nisɛ́ɛl
+country.NF	il nɔ́lfɔ́lɔk
+country.NG	nisélia
+country.NI	nikalaká
+country.NL	nitililáand
+country.NO	nɔlfɛ́ɛs
+country.NP	nepáal
+country.NR	nawulú
+country.NU	niyuwé
+country.NZ	nufɛ́l seláand
+country.OM	omáŋ
+country.PA	panamá
+country.PE	pelú
+country.PF	polinesí u felensí
+country.PG	papuasí nufɛ́l kiiné
+country.PH	filipíin
+country.PK	pakistáŋ
+country.PL	pɔlɔ́ɔny
+country.PM	sɛ́ŋpiɛ́l e mikelɔ́ŋ
+country.PN	pitikɛ́ɛlínɛ́
+country.PR	pólótolíko
+country.PS	kitɔŋ ki palɛstíin
+country.PT	pɔltukáal
+country.PW	palawú
+country.PY	palakúé
+country.QA	katáal
+country.RE	elewuniɔ́ŋ
+country.RO	ulumaní
+country.RU	ulusí
+country.RW	uluándá
+country.SA	alapísawutíit
+country.SB	il salomɔ́ŋ
+country.SC	sesɛ́ɛl
+country.SD	sutáaŋ
+country.SE	suɛ́t
+country.SG	singapúul
+country.SH	sɛ́ŋtɛ́ elɛ́ɛnɛ
+country.SI	silofení
+country.SK	silofakí
+country.SL	sieláleyɔ́ɔn
+country.SM	san malíno
+country.SN	senekáal
+country.SO	somalí
+country.SR	sulináam
+country.ST	sáwó tomé e pelensípe
+country.SV	salfatɔ́ɔl
+country.SZ	suasiláand
+country.TC	túluk na káyiik
+country.TD	Sáat
+country.TG	tokó
+country.TH	tayiláand
+country.TJ	tasikistáaŋ
+country.TK	tokeló
+country.TL	timɔ́ɔl u nipálɛ́n
+country.TM	tulukmenisitáaŋ
+country.TN	tunusí
+country.TO	tɔ́ŋka
+country.TR	tulukíi
+country.TT	tilinitáat na tupákɔ
+country.TV	tufalú
+country.TW	tayiwáan
+country.TZ	taŋsaní
+country.UA	ukilɛ́ɛn
+country.UG	ukánda
+country.US	amálíka
+country.UY	ulukuéy
+country.UZ	usupekistáaŋ
+country.VA	fatikáaŋ
+country.VC	sɛ́ŋ fɛŋsáŋ elekelenatíin
+country.VE	fenesuwelá
+country.VG	Filisíin ungilís
+country.VI	pindisúlɛ́ pi amálíka
+country.VN	fiɛtnáam
+country.VU	fanuatú
+country.WF	walíis na futúna
+country.WS	samowá
+country.YE	yémɛn
+country.YT	mayɔ́ɔt
+country.ZA	afilí mbátɛ́
+country.ZM	saambíi
+country.ZW	simbapuwé

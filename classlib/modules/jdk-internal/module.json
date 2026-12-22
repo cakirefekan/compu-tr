@@ -1,0 +1,24 @@
+{
+  "title": "JDK internals for ported code",
+  "description": "The jdk.internal classes OpenJDK's library code relies on: annotations and small interfaces unchanged from OpenJDK 25; SharedSecrets, JavaLangAccess, the thread containers, CleanerFactory and VM reduced to what ported code uses, on TeaVM (no virtual threads, no deserialization, no thread-dump registry).",
+  "origin": "OpenJDK 25 (src.zip, unchanged) and compu.tr",
+  "license": "GPL-2.0-only WITH Classpath-exception-2.0 (OpenJDK sources), Apache-2.0 (compu.tr)",
+  "internal": [
+    "jdk/internal/vm/annotation/Contended.java",
+    "jdk/internal/vm/annotation/Stable.java",
+    "jdk/internal/vm/annotation/ReservedStackAccess.java",
+    "jdk/internal/access/JavaUtilConcurrentFJPAccess.java",
+    "jdk/internal/access/JavaUtilConcurrentTLRAccess.java",
+    "jdk/internal/access/JavaLangAccess.java",
+    "jdk/internal/access/JavaObjectInputStreamAccess.java",
+    "jdk/internal/access/LangAccess.java",
+    "jdk/internal/access/SharedSecrets.java",
+    "jdk/internal/misc/VM.java",
+    "jdk/internal/ref/CleanerFactory.java",
+    "jdk/internal/vm/SharedThreadContainer.java",
+    "jdk/internal/vm/ThreadContainer.java",
+    "jdk/internal/vm/ThreadContainers.java",
+    "jdk/internal/access/JavaUtilCollectionAccess.java",
+    "jdk/internal/access/CollectionAccess.java"
+  ]
+}

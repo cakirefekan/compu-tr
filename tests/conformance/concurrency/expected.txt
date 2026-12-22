@@ -1,0 +1,14 @@
+squares: 385
+invokeAll: abc
+terminated: true
+atomic=4000 adder=4000 map={k0=1336, k1=1332, k2=1332}
+consumed: 150
+queue: xyz
+semaphore max inside: 2
+cf: answer=42
+cf exc: CompletionException:boom
+scheduled: late waited>=30ms: true
+barrier tripped
+exchanged: from-thread / from-main
+forkjoin: 4999950000
+state: NEW RUNNABLE

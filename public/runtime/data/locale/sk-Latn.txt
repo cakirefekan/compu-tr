@@ -1,0 +1,15 @@
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.VND
+cur.GBP
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.XXX
+cur.PHP
+cur.CNY
+cur.USD

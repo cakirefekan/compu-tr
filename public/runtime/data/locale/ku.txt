@@ -1,0 +1,398 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	%#,##0	#,##0.00 ¤
+eras	BZ	PZ
+ampm	BN	PN
+months	rêbendan	sibat	adar	nîsan	gulan	hezîran	tîrmeh	tebax	îlon	cotmeh	mijdar	berfanbar	
+shortMonths	rbn	sbt	adr	nsn	gln	hzr	trm	tbx	îln	cot	mjd	brf	
+weekdays		yekşem	duşem	sêşem	çarşem	pêncşem	înî	şemî
+shortWeekdays		yşm	dşm	sşm	çşm	pşm	înî	şem
+date	EEEE, d'ê' MMMM'a' y'an'	d'ê' MMMM'a' y'an'	d'ê' MMM'a' y'an'	dd.MM.y
+lang.aa	afarî
+lang.ab	abxazî
+lang.af	afrîkansî
+lang.ak	akanî
+lang.am	amharî
+lang.an	aragonî
+lang.ar	erebî
+lang.as	asamî
+lang.av	avarî
+lang.ay	aymarayî
+lang.az	azerî
+lang.ba	başkîrî
+lang.be	belarûsî
+lang.bg	bulgarî
+lang.bi	bîslamayî
+lang.bm	bambarayî
+lang.bn	bengalî
+lang.bo	tîbetî
+lang.br	bretonî
+lang.bs	bosnî
+lang.ca	katalanî
+lang.ce	çeçenî
+lang.ch	çamoroyî
+lang.co	korsîkayî
+lang.cs	çekî
+lang.cu	slavîya kenîseyî
+lang.cv	çuvaşî
+lang.cy	weylsî
+lang.da	danmarkî
+lang.de	almanî
+lang.dv	divehî
+lang.dz	conxayî
+lang.ee	eweyî
+lang.el	yûnanî
+lang.en	îngilîzî
+lang.eo	esperantoyî
+lang.es	spanî
+lang.et	estonî
+lang.eu	baskî
+lang.fa	farisî
+lang.ff	fulahî
+lang.fi	fînî
+lang.fj	fîjî
+lang.fo	ferî
+lang.fr	fransizî
+lang.fy	frîsî
+lang.ga	îrlendî
+lang.gd	gaelîka skotî
+lang.gl	galîsî
+lang.gn	guwaranî
+lang.gu	gujaratî
+lang.gv	manksî
+lang.ha	hawsayî
+lang.he	îbranî
+lang.hi	hindî
+lang.hr	xirwatî
+lang.ht	haîtî
+lang.hu	mecarî
+lang.hy	ermenî
+lang.hz	hereroyî
+lang.ia	înterlîngua
+lang.id	endonezyayî
+lang.ie	înterlîngue
+lang.ig	îgboyî
+lang.ii	yîyîya siçuwayî
+lang.in	endonezyayî
+lang.io	îdoyî
+lang.is	îzlendî
+lang.it	îtalî
+lang.iu	înuîtî
+lang.iw	îbranî
+lang.ja	japonî
+lang.ji	yidîşî
+lang.jv	javayî
+lang.ka	gurcî
+lang.ki	kîkûyûyî
+lang.kj	kwanyamayî
+lang.kk	qazaxî
+lang.kl	kalalîsûtî
+lang.km	ximêrî
+lang.kn	kannadayî
+lang.ko	koreyî
+lang.kr	kanurîyî
+lang.ks	keşmîrî
+lang.ku	kurdî (kurmancî)
+lang.kv	komî
+lang.kw	kornî
+lang.ky	kirgizî
+lang.la	latînî
+lang.lb	luksembûrgî
+lang.lg	lugandayî
+lang.li	lîmbûrgî
+lang.ln	lingalayî
+lang.lo	lawsî
+lang.lt	lîtwanî
+lang.lu	luba-katangayî
+lang.lv	latvîyayî
+lang.mg	malagasî
+lang.mh	marşalî
+lang.mi	maorî
+lang.mk	makedonî
+lang.ml	malayalamî
+lang.mn	moxolî
+lang.mr	maratî
+lang.ms	malezî
+lang.mt	maltayî
+lang.my	burmayî
+lang.na	nawrûyî
+lang.nb	norwecî (bokmål)
+lang.nd	ndebelîya bakurî
+lang.ne	nepalî
+lang.ng	ndongayî
+lang.nl	holendî
+lang.nn	norwecî (nynorsk)
+lang.no	norwecî
+lang.nr	ndebelîya başûrî
+lang.nv	navajoyî
+lang.ny	çîçewayî
+lang.oc	oksîtanî
+lang.om	oromoyî
+lang.or	oriyayî
+lang.os	osetî
+lang.pa	puncabî
+lang.pl	polonî
+lang.ps	peştûyî
+lang.pt	portugalî
+lang.qu	keçwayî
+lang.rm	romancî
+lang.rn	rundî
+lang.ro	romanî
+lang.ru	rûsî
+lang.rw	kînyariwandayî
+lang.sa	sanskrîtî
+lang.sc	sardînî
+lang.sd	sindhî
+lang.se	samîya bakur
+lang.sg	sangoyî
+lang.si	kîngalî
+lang.sk	slovakî
+lang.sl	slovenî
+lang.sm	samoayî
+lang.sn	şonayî
+lang.so	somalî
+lang.sq	arnawidî
+lang.sr	sirbî
+lang.ss	swazî
+lang.st	sotoyîya başûr
+lang.su	sundanî
+lang.sv	swêdî
+lang.sw	swahîlî
+lang.ta	tamîlî
+lang.te	telûgûyî
+lang.tg	tacikî
+lang.th	tayî
+lang.ti	tigrînî
+lang.tk	tirkmenî
+lang.tn	tswanayî
+lang.to	tongî
+lang.tr	tirkî
+lang.ts	tsongayî
+lang.tt	teterî
+lang.ty	tahîtî
+lang.ug	oygurî
+lang.uk	ukraynî
+lang.ur	urdûyî
+lang.uz	ozbekî
+lang.vi	vîetnamî
+lang.vo	volapûkî
+lang.wa	walonî
+lang.wo	wolofî
+lang.xh	xosayî
+lang.yi	yidîşî
+lang.yo	yorubayî
+lang.za	zhuangî
+lang.zh	çînî
+lang.zu	zuluyî
+country.AE	Mîrgehên Erebî yên Yekbûyî
+country.AF	Efxanistan
+country.AG	Antîgua û Berbûda
+country.AI	Anguîla
+country.AL	Albanya
+country.AM	Ermenistan
+country.AQ	Antarktîka
+country.AR	Arjantîn
+country.AS	Samoaya Amerîkanî
+country.AT	Awistirya
+country.AU	Awistralya
+country.AW	Arûba
+country.AX	Giravên Alandê
+country.AZ	Azerbeycan
+country.BA	Bosna û Hersek
+country.BD	Bengladeş
+country.BE	Belçîka
+country.BF	Burkîna Faso
+country.BG	Bulgaristan
+country.BH	Behreyn
+country.BI	Bûrûndî
+country.BJ	Bênîn
+country.BL	Saint Barthelemy
+country.BM	Bermûda
+country.BN	Brûney
+country.BO	Bolîvya
+country.BQ	Holendaya Karayîbê
+country.BR	Brezîlya
+country.BS	Bahama
+country.BT	Bûtan
+country.BV	Girava Bouvetê
+country.BY	Belarûs
+country.BZ	Belîze
+country.CA	Kanada
+country.CC	Giravên Kokosê (Keeling)
+country.CD	Kongo - Kînşasa
+country.CF	Komara Afrîkaya Navîn
+country.CG	Kongo - Brazzaville
+country.CH	Swîsre
+country.CK	Giravên Cookê
+country.CL	Şîle
+country.CM	Kamerûn
+country.CN	Çîn
+country.CO	Kolombîya
+country.CR	Kosta Rîka
+country.CU	Kuba
+country.CV	Kap Verde
+country.CX	Girava Christmasê
+country.CY	Qibris
+country.CZ	Çekya
+country.DE	Almanya
+country.DJ	Cîbûtî
+country.DK	Danîmarka
+country.DM	Domînîka
+country.DO	Komara Domînîkê
+country.DZ	Cezayîr
+country.EC	Ekwador
+country.EE	Estonya
+country.EG	Misir
+country.EH	Sahraya Rojava
+country.ER	Erître
+country.ES	Spanya
+country.ET	Etîyopya
+country.FI	Fînlenda
+country.FJ	Fîjî
+country.FK	Giravên Falklandê
+country.FM	Mîkronezya
+country.FO	Giravên Faroeyê
+country.FR	Fransa
+country.GB	Qiralîyeta Yekbûyî
+country.GE	Gurcistan
+country.GF	Guyanaya Fransî
+country.GH	Gana
+country.GI	Cebelîtariq
+country.GL	Grînlanda
+country.GM	Gambîya
+country.GN	Gîne
+country.GQ	Gîneya Ekwadorê
+country.GR	Yûnanistan
+country.GS	Giravên Georgîyaya Başûr û Sandwicha Başûr
+country.GW	Gîne-Bissau
+country.HK	Hong Konga HîT ya Çînê
+country.HM	Giravên Heard û MacDonaldê
+country.HN	Hondûras
+country.HR	Xirwatistan
+country.HT	Haîtî
+country.HU	Macaristan
+country.ID	Endonezya
+country.IE	Îrlanda
+country.IL	Îsraîl
+country.IM	Girava Manê
+country.IN	Hindistan
+country.IO	Herêma Okyanûsa Hindî ya Brîtanyayê
+country.IQ	Îraq
+country.IR	Îran
+country.IS	Îslanda
+country.IT	Îtalya
+country.JM	Jamaîka
+country.JO	Urdun
+country.JP	Japonya
+country.KG	Qirgizistan
+country.KH	Kamboçya
+country.KI	Kirîbatî
+country.KM	Komor
+country.KN	Saint Kitts û Nevîs
+country.KP	Koreya Bakur
+country.KR	Koreya Başûr
+country.KW	Kuweyt
+country.KY	Giravên Kaymanê
+country.KZ	Qazaxistan
+country.LB	Libnan
+country.LC	Saint Lucia
+country.LK	Srî Lanka
+country.LR	Lîberya
+country.LS	Lesoto
+country.LT	Lîtvanya
+country.LU	Luksembûrg
+country.LV	Letonya
+country.LY	Lîbya
+country.MA	Fas
+country.MC	Monako
+country.MF	Saint Martin
+country.MG	Madagaskar
+country.MH	Giravên Marşalê
+country.MK	Makendonyaya Bakur
+country.ML	Malî
+country.MM	Myanmar (Bûrma)
+country.MN	Moxolistan
+country.MO	Makaoya Hît ya Çînê
+country.MP	Giravên Bakurê Marianan
+country.MQ	Martînîk
+country.MR	Morîtanya
+country.MS	Montserat
+country.MV	Maldîva
+country.MW	Malawî
+country.MX	Meksîka
+country.MY	Malezya
+country.MZ	Mozambîk
+country.NA	Namîbya
+country.NC	Kaledonyaya Nû
+country.NE	Nîjer
+country.NF	Girava Norfolkê
+country.NG	Nîjerya
+country.NI	Nîkaragua
+country.NL	Holanda
+country.NO	Norwêc
+country.NR	Naûrû
+country.NU	Niûe
+country.NZ	Zelandaya Nû
+country.PE	Perû
+country.PF	Polînezyaya Fransizî
+country.PG	Papua Gîneya Nû
+country.PH	Fîlîpîn
+country.PL	Polonya
+country.PM	Saint-Pierre û Miquelon
+country.PN	Giravên Pitcairnê
+country.PR	Porto Rîko
+country.PS	Herêmên Filîstînî
+country.PT	Portûgal
+country.PY	Paragûay
+country.QA	Qeter
+country.RO	Romanya
+country.RS	Sirbistan
+country.RU	Rûsya
+country.SA	Erebistana Siûdî
+country.SB	Giravên Solomonê
+country.SC	Seyşel
+country.SD	Sûdan
+country.SE	Swêd
+country.SG	Sîngapûr
+country.SH	Saint Helena
+country.SI	Slovenya
+country.SJ	Svalbard û Jan Mayen
+country.SK	Slovakya
+country.SM	San Marîno
+country.SO	Somalya
+country.SR	Surînam
+country.SS	Sûdana Başûr
+country.ST	Sao Tome û Prînsîpe
+country.SX	Sint Marteen
+country.SY	Sûrîye
+country.SZ	Eswatînî
+country.TC	Giravên Turks û Kaîkosê
+country.TD	Çad
+country.TF	Herêmên Başûr ên Fransayê
+country.TH	Tayland
+country.TJ	Tacîkistan
+country.TL	Tîmor-Leste
+country.TM	Tirkmenistan
+country.TN	Tûnis
+country.TR	Tirkîye
+country.TT	Trînîdad û Tobago
+country.TV	Tûvalû
+country.TW	Taywan
+country.TZ	Tanzanya
+country.UA	Ûkrayna
+country.UG	Ûganda
+country.UM	Giravên Biçûk ên Derveyî DYAyê
+country.US	Dewletên Yekbûyî yên Amerîkayê
+country.UY	Ûrûguay
+country.UZ	Ozbekistan
+country.VA	Vatîkan
+country.VC	Saint Vincent û Giravên Grenadînê
+country.VG	Giravên Vîrjînê yên Brîtanyayê
+country.VI	Giravên Vîrjînê yên Amerîkayê
+country.VN	Vîetnam
+country.VU	Vanûatû
+country.WF	Wallis û Futuna
+country.ZA	Afrîkaya Başûr
+country.ZM	Zambîya
+country.ZW	Zîmbabwe
+cur.TRY	₺
+cur.USD	$

@@ -1,0 +1,290 @@
+eras	܏ܩܡ‌	܏ܫܡ‌
+ampm	܏ܩܛ‌	܏ܒܛ‌
+months	ܟܢܘܢ ܐܚܪܝܐ	ܫܒܛ	ܐܕܪ	ܢܝܣܢ	ܐܝܪ	ܚܙܝܪܢ	ܬܡܘܙ	ܐܒ	ܐܝܠܘܠ	ܬܫܪܝܢ ܩܕܡܝܐ	ܬܫܪܝܢ ܐܚܪܝܐ	ܟܢܘܢ ܩܕܡܝܐ	
+shortMonths	ܟܢܘܢ ܒ	ܫܒܛ	ܐܕܪ	ܢܝܣܢ	ܐܝܪ	ܚܙܝܪܢ	ܬܡܘܙ	ܐܒ	ܐܝܠܘܠ	ܬܫܪܝܢ ܐ	ܬܫܪܝܢ ܒ	ܟܢܘܢ ܐ	
+weekdays		ܚܕܒܫܒܐ	ܬܪܝܢܒܫܒܐ	ܬܠܬܒܫܒܐ	ܐܪܒܥܒܫܒܐ	ܚܡܫܒܫܒܐ	ܥܪܘܒܬܐ	ܫܒܬܐ
+shortWeekdays		ܚܕ	ܬܪܝܢ	ܬܠܬ	ܐܪܒܥ	ܚܡܫ	ܥܪܘ	ܫܒܬܐ
+date	EEEE، d ܒMMMM y	d ܒMMMM y	d ܒMMM y	d-MM-y
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}، {0}	{1}، {0}	{1}، {0}	{1}، {0}
+lang.ab	ܐܒܟܐܙܝܬ
+lang.am	ܐܡܪܢܝܬ
+lang.an	ܐܪܐܓܘܢܝܬ
+lang.ar	ܥܪܒܝܬ
+lang.az	ܐܙܪܒܝܓܐܢܝܬ
+lang.bn	ܒܢܓܐܠܝܐ
+lang.de	ܐܠܡܢܝܐ
+lang.el	ܝܘܢܐܝܬ
+lang.en	ܐܢܓܠܝܬ
+lang.es	ܣܦܢܝܝܐ
+lang.fa	ܦܪܣܝܬ
+lang.ff	ܦܘܠܐܗܝܬ
+lang.fi	ܦܝܢܠܢܕܝܬ
+lang.fr	ܦܪܢܣܝܬ
+lang.gl	ܓܠܝܩܝܬ
+lang.gu	ܓܘܓܐܪܝܬ
+lang.he	ܥܒܪܐܝܬ
+lang.hi	ܗܢܕܝܐ
+lang.hy	ܐܪܡܢܝܬ
+lang.it	ܐܝܛܠܝܬ
+lang.iw	ܥܒܪܐܝܬ
+lang.ji	ܝܕܝܬܝܬ
+lang.ka	ܓܘܪܓܝܐܝܬ
+lang.ku	ܩܘܪܕܝܬ
+lang.la	ܠܬܝܢܝܬ
+lang.lg	ܓܢܕܝܬ
+lang.nl	ܗܘܠܢܕܝܬ
+lang.no	ܢܘܪܒܝܓܐܝܬ
+lang.om	ܐܘܪܘܡܘܐܝܬ
+lang.pl	ܦܘܠܢܕܐܝܬ
+lang.pt	ܦܘܪܛܘܓܠܐܝܬ
+lang.ro	ܪܘܡܢܐܝܬ
+lang.ru	ܐܘܪܘܣܢܝܬ
+lang.sq	ܐܠܒܢܝܬ
+lang.sv	ܣܘܝܕܐܝܬ
+lang.sw	ܣܘܐܗܝܠܐܝܬ
+lang.tr	ܬܘܪܟܝܬ
+lang.uk	ܐܘܟܪܐܝܢܐܝܬ
+lang.ur	ܐܘܪܕܘܝܬ
+lang.vi	ܒܝܬܢܐܡܐܝܬ
+lang.yi	ܝܕܝܬܝܬ
+lang.zh	ܨܝܢܝܬ
+country.AD	ܐܢܕܘܪܐ
+country.AE	ܐܡܝܪ̈ܘܬܐ ܡܚܝܕ̈ܬܐ ܥܪ̈ܒܝܐ
+country.AF	ܐܦܓܐܢܣܬܐܢ
+country.AG	ܐܢܬܝܓܘܐ ܘܒܐܪܒܘܕܐ
+country.AI	ܐܢܓܘܝܠܐ
+country.AL	ܐܠܒܢܝܐ
+country.AM	ܐܪܡܢܝܐ
+country.AO	ܐܢܓܘܠܐ
+country.AQ	ܐܢܬܪܬܝܟܐ
+country.AR	ܐܪܓܢܬܝܢܐ
+country.AS	ܣܡܘܐ ܐܡܝܖ̈ܟܝܐ
+country.AT	ܐܘܣܛܪܝܐ
+country.AU	ܐܘܣܬܪܠܝܐ
+country.AW	ܐܪܘܒܐ
+country.AX	ܓܙܝܖ̈ܐ ܕܐܠܐܢܕ
+country.AZ	ܐܙܪܒܝܓܐܢ
+country.BA	ܒܘܣܢܐ ܘܗܪܬܣܓܘܒܝܢܐ
+country.BB	ܒܪܒܐܕܘܣ
+country.BD	ܒܢܓܠܐܕܝܫ
+country.BE	ܒܠܓܝܩܐ
+country.BF	ܒܘܪܩܝܢܐ ܦܐܣܘ
+country.BG	ܒܘܠܓܐܪܝܐ
+country.BH	ܒܚܪܝܢ
+country.BI	ܒܘܪܘܢܕܝ
+country.BJ	ܒܢܝܢ
+country.BL	ܡܪܬܝ ܒܪ ܬܘܠܡܝ
+country.BM	ܒܪܡܘܕܐ
+country.BN	ܒܪܘܢܐܝ
+country.BO	ܒܘܠܝܒܝܐ
+country.BQ	ܟܐܪܝܒܝܢ ܕܢܝܬܝܪܠܐܢܕܣ
+country.BR	ܒܪܐܙܝܠ
+country.BS	ܒܗܐܡܣ
+country.BT	ܒܘܬܐܢ
+country.BV	ܓܙܪܬܐ ܕܒܘܒܝܬ
+country.BW	ܒܘܛܣܘܐܢܐ
+country.BY	ܒܠܐܪܘܣ
+country.BZ	ܒܠܝܙ
+country.CA	ܟܢܕܐ
+country.CC	ܓܙܝܖ̈ܐ ܕܟܘܟܘܣ
+country.CD	ܟܘܢܓܘ - ܟܝܢܫܐܣܐ
+country.CF	ܩܘܛܢܝܘܬܐ ܕܐܦܪܝܩܐ ܡܨܥܝܬܐ
+country.CG	ܟܘܢܓܘ - ܒܪܐܙܐܒܝܠ
+country.CH	ܣܘܝܣܪܐ
+country.CI	ܩܘܛ ܕܝܒܘܐܪ
+country.CK	ܓܙܪܬܐ ܟܘܟ
+country.CL	ܬܫܝܠܝ
+country.CM	ܟܐܡܪܘܢ
+country.CN	ܨܝܢ
+country.CO	ܟܘܠܘܡܒܝܐ
+country.CR	ܟܘܣܬܐ ܪܝܩܐ
+country.CU	ܟܘܒܐ
+country.CV	ܟܐܦ ܒܝܪܕܝ (ܪܝܫܐ ܝܘܪܩܐ)
+country.CW	ܟܘܪܐܟܘ
+country.CX	ܓܙܪܬܐ ܕܟܪܝܣܬܡܣ
+country.CY	ܩܘܦܪܘܣ
+country.CZ	ܬܫܝܟܝܐ
+country.DE	ܐܠܡܢܝܐ
+country.DJ	ܓܝܒܘܛܝ
+country.DK	ܕܐܢܡܐܪܩ
+country.DM	ܕܘܡܝܢܝܩܐ
+country.DO	ܩܘܛܢܝܘܬܐ ܕܘܡܝܢܝܩܐܢܝܬܐ
+country.DZ	ܓܙܐܪ
+country.EC	ܐܩܘܐܕܘܪ
+country.EE	ܐܣܛܘܢܝܐ
+country.EG	ܡܨܪܝܢ
+country.EH	ܨܚܪܐ ܡܥܪܒܝܬܐ
+country.ER	ܐܪܬܪܝܐ
+country.ES	ܐܣܦܢܝܐ
+country.ET	ܟܘܫ
+country.FI	ܦܝܢܠܢܕ
+country.FJ	ܦܝܓܝ
+country.FK	ܓܙܪܬܐ ܕܦܠܟܠܢܕ
+country.FM	ܐܬܪܘܬܐ ܦܕܪܠܝܐ ܕܡܝܩܪܘܢܝܣܝܐ
+country.FO	ܓܙܝܖ̈ܐ ܕܦܪܘ
+country.FR	ܦܪܢܣܐ
+country.GA	ܓܒܘܢ
+country.GB	ܡܠܟܘܬܐ ܡܚܝܕܬܐ
+country.GD	ܓܪܝܢܐܕܐ
+country.GE	ܓܘܪܓܝܐ
+country.GF	ܓܘܝܐܢܐ ܦܪܢܣܝܬܐ
+country.GG	ܓܘܪܢܙܝ
+country.GH	ܓܐܢܐ
+country.GI	ܓܒܪܠܛܪ
+country.GL	ܓܪܝܢܠܢܕ
+country.GM	ܓܡܒܝܐ
+country.GN	ܓܝܢܝܐ
+country.GP	ܓܘܐܕܘܠܘܦܐܝ
+country.GQ	ܓܝܢܝܐ ܫܘܝܬܐ
+country.GR	ܝܘܢ
+country.GS	ܓܙܝܖ̈ܐ ܕܓܘܪܓܝܐ ܘܣܐܢܕܘܝܟ ܬܝܡܢܝ̈ܐ
+country.GT	ܓܘܐܬܝܡܐܠܐ
+country.GU	ܓܘܐܡ
+country.GW	ܓܝܢܝܐ ܒܝܣܐܘ
+country.GY	ܓܘܝܐܢܐ
+country.HK	ܗܘܢܓ ܟܘܢܓ
+country.HN	ܗܘܢܕܘܪܣ
+country.HR	ܩܪܘܐܛܝܐ
+country.HT	ܗܐܝܬܝ
+country.HU	ܡܓܪ
+country.ID	ܐܝܢܕܘܢܝܣܝܐ
+country.IE	ܐܝܪܠܢܕ
+country.IL	ܐܝܣܪܐܝܠ
+country.IM	ܓܙܪܬܐ ܕܡܐܢ
+country.IN	ܗܢܕܘ
+country.IO	ܩܠܝܡܐ ܕܒܪܝܛܢܝܐ ܓܘ ܐܘܩܝܢܘܣ ܗܢܕܘܝܐ
+country.IQ	ܥܝܪܩ
+country.IR	ܐܝܪܐܢ
+country.IS	ܐܝܣܠܢܕ
+country.IT	ܐܝܛܠܝܐ
+country.JE	ܓܝܪܙܝ
+country.JM	ܓܡܝܟܐ
+country.JO	ܐܘܪܕܘܢ
+country.JP	ܝܦܢ
+country.KE	ܩܝܢܝܐ
+country.KG	ܩܝܪܓܝܙܣܬܐܢ
+country.KH	ܟܡܒܘܕܝܐ
+country.KI	ܟܝܪܝܒܬܝ
+country.KM	ܓܙܪܬܐ ܕܩܡܪ
+country.KN	ܣܐܢܬ ܟܝܬܣ ܘܢܝܒܝܣ
+country.KP	ܟܘܪܝܐ ܕܓܪܒܝܐ
+country.KR	ܟܘܪܝܐ ܕܬܝܡܢܝܐ
+country.KW	ܟܘܝܬ
+country.KY	ܓܙܝܖ̈ܐ ܕܟܐܝܡܐܢ
+country.KZ	ܟܙܩܣܬܐܢ
+country.LA	ܠܐܘܣ
+country.LB	ܠܒܢܢ
+country.LC	ܡܪܬܝ ܠܘܫܐ
+country.LI	ܠܝܟܛܢܫܛܝܢ
+country.LK	ܫܪܝ ܠܐܢܟܐ
+country.LR	ܠܝܒܝܪܝܐ
+country.LS	ܠܣܘܛܘ
+country.LT	ܠܬܘܢܝܐ
+country.LU	ܠܘܟܣܡܒܘܪܓ
+country.LV	ܠܐܛܒܝܐ
+country.LY	ܠܘܒܐ
+country.MA	ܡܓܪܒ
+country.MC	ܡܘܢܐܩܘ
+country.MD	ܡܘܠܕܘܒܐ
+country.ME	ܡܘܢܛܝܢܝܓܪܘ
+country.MF	ܣܐܢܬ ܡܐܪܬܝܢ
+country.MG	ܡܕܓܣܩܪ
+country.MH	ܓܙܪܬܐ ܡܐܪܫܐܠ
+country.MK	ܓܪܒܝ ܡܩܕܘܢܝܐ
+country.ML	ܡܐܠܝ
+country.MM	ܡܝܐܢܡܐܪ (ܒܘܪܡܐ)
+country.MN	ܡܘܢܓܘܠܝܐ
+country.MP	ܓܙܝܖ̈ܐ ܕܡܪܝܢܐ ܓܪܒܝܐ
+country.MQ	ܡܐܪܬܝܢܝܩ
+country.MR	ܡܘܪܝܛܢܝܐ
+country.MS	ܡܘܢܣܝܪܐܬ
+country.MT	ܡܝܠܛܐ
+country.MU	ܡܘܪܝܛܝܘܣ
+country.MV	ܓܙܪܬܐ ܡܐܠܕܝܒܝܬܐ
+country.MW	ܡܠܐܘܝ
+country.MX	ܡܟܣܝܟܘ
+country.MY	ܡܠܝܙܝܐ
+country.MZ	ܡܘܙܡܒܝܩ
+country.NA	ܢܡܝܒܝܐ
+country.NE	ܢܝܓܪ
+country.NG	ܢܝܓܝܪܝܐ
+country.NI	ܢܝܟܪܐܓܘܐ
+country.NL	ܗܘܠܢܕܐ
+country.NO	ܢܘܪܒܝܓ
+country.NP	ܢܝܦܐܠ
+country.NR	ܢܐܘܪܘ
+country.NZ	ܢܝܘ ܙܝܠܢܕ
+country.OM	ܥܘܡܐܢ
+country.PA	ܦܢܡܐ
+country.PE	ܦܝܪܘ
+country.PG	ܦܐܦܘܐ ܓܝܢܝܐ ܚܕܬܐ
+country.PH	ܦܝܠܝܦܝܢܝܐ
+country.PK	ܦܐܟܣܬܐܢ
+country.PL	ܦܘܠܢܕ
+country.PM	ܣܐܢܬ ܦܝܥܪ ܘܡܩܘܠܘܢ
+country.PR	ܦܘܐܪܛܘ ܪܝܩܘ
+country.PS	ܐܬܖ̈ܘܬܐ ܕܦܠܣܛܝܢ
+country.PT	ܦܘܪܛܘܓܠ
+country.PW	ܦܠܐܘ
+country.PY	ܦܪܓܘܐܝ
+country.QA	ܩܛܪ
+country.RE	ܪܝܘܢܝܘܢ
+country.RO	ܪܘܡܢܝܐ
+country.RS	ܣܪܒܝܐ
+country.RU	ܪܘܣܝܐ
+country.RW	ܪܘܐܢܕܐ
+country.SA	ܣܥܘܕܝܐ
+country.SB	ܓܙܪܬܐ ܕܫܠܝܡܘܢ
+country.SC	ܣܐܝܫܝܠ
+country.SD	ܣܘܕܐܢ
+country.SE	ܣܘܝܕ
+country.SG	ܣܝܢܓܐܦܘܪ
+country.SH	ܡܪܬܝ ܗܝܠܝܢܐ
+country.SI	ܣܠܘܒܢܝܐ
+country.SJ	ܣܒܠܕܒܪܕ ܘܓܐܢ ܡܐܝܝܢ
+country.SK	ܣܠܘܒܩܝܐ
+country.SL	ܣܝܝܪܐ ܠܝܐܘܢܝ
+country.SM	ܣܢ ܡܪܝܢܘ
+country.SN	ܣܢܓܐܠ
+country.SO	ܨܘܡܐܠ
+country.SR	ܣܘܪܝܢܐܡ
+country.SS	ܬܝܡܢ ܣܘܕܐܢ
+country.ST	ܣܐܘ ܛܘܡܝ ܘܦܪܝܢܣܝܦܝ
+country.SV	ܐܠ ܣܠܒܐܕܘܪ
+country.SX	ܣܢܬ ܡܐܪܬܝܢ
+country.SY	ܣܘܪܝܐ
+country.SZ	ܐܣܘܐܛܝܢܝ
+country.TC	ܓܙܝܖ̈ܐ ܕܬܘܪܟܣ ܘܟܐܝܟܘܣ
+country.TD	ܬܫܐܕ
+country.TF	ܩܠܝܡ̈ܐ ܕܦܪܢܣܐ ܬܝܡܢܝܬܐ
+country.TG	ܬܘܓܘ
+country.TH	ܬܐܝܠܢܕ
+country.TJ	ܬܐܓܝܟܣܬܐܢ
+country.TL	ܬܝܡܘܪ-ܠܣܬܝ
+country.TM	ܬܘܪܟܡܢܣܬܐܢ
+country.TN	ܬܘܢܣ
+country.TO	ܬܘܢܓܐ
+country.TR	ܬܘܪܟܝܐ
+country.TT	ܬܪܝܢܝܕܐܕ ܘܬܘܒܐܓܘ
+country.TV	ܬܘܒܐܠܘ
+country.TW	ܬܐܝܘܐܢ
+country.TZ	ܛܢܙܢܝܐ
+country.UA	ܐܘܩܪܐܝܢܐ
+country.UG	ܐܘܓܢܕܐ
+country.US	ܐܘܚܕ̈ܢܐ ܡܚܝܕ̈ܐ
+country.UY	ܐܘܪܘܓܘܐܝ
+country.UZ	ܐܘܙܒܟܣܬܐܢ
+country.VA	ܡܕܝܢܬܐ ܕܘܛܝܩܢ
+country.VC	ܣܐܢܬ ܒܝܢܣܝܢܬ ܘܓܪܝܢܐܕܝܢܐܣ
+country.VE	ܒܢܙܘܝܠܐ
+country.VG	ܓܙܖ̈ܝܐ ܒܬܘ̈ܠܐ ܕܒܪܝܛܢܝܐ
+country.VI	ܓܙܖ̈ܝܐ ܒܬܘ̈ܠܐ ܕܐܡܝܪܟܐ
+country.VN	ܒܝܬܢܐܡ
+country.VU	ܒܐܢܘܐܛܘ
+country.WS	ܣܡܘܐ
+country.YE	ܝܡܢ
+country.YT	ܡܐܝܘܛ
+country.ZA	ܬܝܡܢ ܐܦܪܝܩܐ
+country.ZM	ܙܐܡܒܝܐ
+country.ZW	ܙܝܡܒܐܒܘܝ

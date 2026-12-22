@@ -1,0 +1,157 @@
+// Code editor for the practice checker: CodeMirror 6 with Java/C highlighting, syntax-error marks
+// from the parser while typing, compiler errors pushed in by the page, IDE-like completion
+// (completions.js), search, and Esc-then-Tab to leave the editor. Built into vendor/editor/editor.js
+// (see ../README.md).
+import { EditorState, Compartment } from "@codemirror/state";
+import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars, rectangularSelection } from "@codemirror/view";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
+import { indentOnInput, bracketMatching, foldGutter, foldKeymap, syntaxHighlighting, syntaxTree, indentUnit } from "@codemirror/language";
+import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import { searchKeymap, highlightSelectionMatches } from "@codemirror/search";
+import { lintGutter, lintKeymap, setDiagnostics } from "@codemirror/lint";
+import { classHighlighter, highlightCode } from "@lezer/highlight";
+import { java } from "@codemirror/lang-java";
+import { cpp } from "@codemirror/lang-cpp";
+import { codeCompletion } from "./completions.js";
+
+// Parser error nodes -> "syntax error" marks (only the first few, so a half-typed line is quiet).
+function syntaxDiagnostics(state, label, source) {
+  const out = [];
+  syntaxTree(state).iterate({
+    enter(n) {
+      if (!n.type.isError || out.length >= 3) return;
+      const from = Math.max(0, Math.min(n.from, state.doc.length));
+      const to = Math.max(from, Math.min(n.to, state.doc.length));
+      out.push({ from, to: to > from ? to : Math.min(from + 1, state.doc.length), severity: "warning", message: label, source });
+    },
+  });
+  return out;
+}
+
+const theme = EditorView.theme({
+  "&": { height: "100%", fontSize: "13px", backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)" },
+  ".cm-scroller": { fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace", lineHeight: "1.55" },
+  ".cm-content": { caretColor: "var(--ed-fg)" },
+  ".cm-gutters": { backgroundColor: "var(--ed-bg)", color: "var(--ed-muted)", border: "none" },
+  ".cm-activeLine": { backgroundColor: "var(--ed-active)" },
+  ".cm-activeLineGutter": { backgroundColor: "var(--ed-active)" },
+  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "var(--ed-sel) !important" },
+  ".cm-tooltip": { backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)", border: "1px solid var(--ed-line)" },
+  ".cm-tooltip-lint": { maxWidth: "36rem", whiteSpace: "pre-wrap" },
+  ".cm-panels": { backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)" },
+});
+
+export function createEditor(parent, opts = {}) {
+  const langConf = new Compartment();
+  const labels = Object.assign({ syntax: "Syntax error (the code is not complete or a bracket/semicolon is missing here)", syntaxSource: "syntax", compilerSource: "compiler" }, opts.labels || {});
+  let compilerDiags = [], syntaxDiags = [], timer = null, silent = false;
+  // opts.getFiles(): {fileName: text} of all the lab's files (what the other files declare);
+  // opts.libraryUrls: {java, c}: the compilers' class library / headers, read for completion
+  const langExt = (l) => {
+    const kind = l === "c" ? "c" : "java";
+    return [kind === "c" ? cpp() : java(),
+      autocompletion({ override: [codeCompletion(kind, opts.getFiles, opts.libraryUrls?.[kind])], activateOnTyping: true, maxRenderedOptions: 80 })];
+  };
+  let lang = opts.language || "java";
+
+  const push = (view) => {
+    const len = view.state.doc.length;
+    const clip = (d) => ({ ...d, from: Math.min(d.from, len), to: Math.min(Math.max(d.to, d.from), len) });
+    view.dispatch(setDiagnostics(view.state, [...syntaxDiags, ...compilerDiags].map(clip)));
+  };
+  const view = new EditorView({
+    parent,
+    state: EditorState.create({
+      doc: opts.doc || "",
+      extensions: [
+        lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(), history(), foldGutter(), drawSelection(),
+        EditorState.allowMultipleSelections.of(true), indentOnInput(), indentUnit.of("    "), EditorState.tabSize.of(4),
+        syntaxHighlighting(classHighlighter), bracketMatching(), closeBrackets(), rectangularSelection(),
+        highlightActiveLine(), highlightSelectionMatches(), lintGutter(),
+        keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, ...lintKeymap, indentWithTab,
+          ...(opts.onFormat ? [{ key: "Shift-Alt-f", run: () => { opts.onFormat(); return true; } }] : [])]),
+        langConf.of(langExt(lang)), theme,
+        EditorView.contentAttributes.of({ "aria-label": opts.ariaLabel || "Code editor", spellcheck: "false", autocapitalize: "off", autocorrect: "off" }),
+        EditorView.updateListener.of((u) => {
+          if (!u.docChanged) return;
+          compilerDiags = [];           // they describe the old text
+          clearTimeout(timer);
+          timer = setTimeout(() => { syntaxDiags = syntaxDiagnostics(view.state, labels.syntax, labels.syntaxSource); push(view); }, 700);
+          if (!silent && opts.onChange) opts.onChange(u.state.doc.toString());
+        }),
+      ],
+    }),
+  });
+
+  return {
+    view,
+    getValue: () => view.state.doc.toString(),
+    // replace the whole text (switching files); does not call onChange and starts a fresh undo history
+    setValue(text, language) {
+      silent = true;
+      compilerDiags = []; syntaxDiags = [];
+      if (language && language !== lang) { lang = language; view.dispatch({ effects: langConf.reconfigure(langExt(lang)) }); }
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+      silent = false;
+      push(view);
+    },
+    // replace the text as one undoable edit (formatting); calls onChange
+    replaceAll(text) {
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+    },
+    // [{line (1-based), message, severity: "error"|"warning"}]
+    setCompilerDiagnostics(list) {
+      const doc = view.state.doc;
+      compilerDiags = (list || []).filter(d => d.line >= 1 && d.line <= doc.lines).map(d => {
+        const ln = doc.line(d.line);
+        const lead = ln.text.length - ln.text.trimStart().length;
+        return { from: ln.from + lead, to: ln.to > ln.from + lead ? ln.to : ln.from + lead, severity: d.severity || "error", message: d.message, source: labels.compilerSource };
+      });
+      push(view);
+    },
+    focus: () => view.focus(),
+    errorCount: () => syntaxDiags.length + compilerDiags.filter(d => d.severity === "error").length,
+  };
+}
+
+// Static colouring of code shown in lab sheets: every <pre> (and code-like inline <code>) that
+// looks like Java/C source gets the same tok-* classes as the editor. Console sessions, program
+// output and ASCII pictures are left alone.
+const CODE_HINT = /[;{}]|\b(?:public|private|class|interface|static|void|int|double|char|boolean|String|return|new|struct|#include|#define|const|long|float|throws|extends|implements)\b/;
+const SIGNATURE = /^[\w<>\[\],.\s*&]+\s+\**\w+\s*\([^)]*\)\s*(?:throws\s+[\w.,\s]+)?;?$/;
+function looksLikeCode(text) {
+  const lines = text.split("\n").filter(l => l.trim());
+  if (!lines.length) return false;
+  const codey = lines.filter(l => CODE_HINT.test(l) || /^\s*(?:\/\/|\/\*|\*)/.test(l)).length;
+  const prompts = lines.filter(l => /^\s*(?:>|\$|Image \d|OK\b|Bye\b)/.test(l)).length;
+  return codey / lines.length >= 0.5 && prompts < lines.length / 3;
+}
+function paint(el, text, parser) {
+  const tree = parser.parse(text);
+  const frag = document.createDocumentFragment();
+  highlightCode(text, tree, classHighlighter,
+    (t, cls) => { if (cls) { const s = document.createElement("span"); s.className = cls; s.textContent = t; frag.appendChild(s); } else frag.appendChild(document.createTextNode(t)); },
+    () => frag.appendChild(document.createTextNode("\n")));
+  el.textContent = "";
+  el.appendChild(frag);
+  el.classList.add("tok-painted");
+}
+export function highlightIn(root, language) {
+  if (!root) return 0;
+  const parser = (language === "c" ? cpp() : java()).language.parser;
+  let n = 0;
+  for (const pre of root.querySelectorAll("pre")) {
+    const el = pre.querySelector(":scope > code") || pre;
+    if (el.classList.contains("tok-painted") || el.querySelector("b, i, strong, em, a, span")) continue;
+    const text = el.textContent;
+    if (!looksLikeCode(text)) continue;
+    paint(el, text, parser); n++;
+  }
+  for (const code of root.querySelectorAll("code")) {
+    if (code.closest("pre") || code.classList.contains("tok-painted") || code.children.length) continue;
+    const text = code.textContent.trim();
+    if (text.length < 8 || !(SIGNATURE.test(text) || /^(?:public|private|static|struct|#include|#define)\b/.test(text))) continue;
+    paint(code, code.textContent, parser); n++;
+  }
+  return n;
+}

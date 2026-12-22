@@ -1,0 +1,438 @@
+dfs	٠	٬	.	؉	٪	#	؛	-	اس	∞	NaN	.	٬	¤	XXX	٪؜	؉	؜-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	BC	CD
+ampm	صبح، منجهند	منجهند، شام
+months	جنوري	فيبروري	مارچ	اپريل	مئي	جون	جولاءِ	آگسٽ	سيپٽمبر	آڪٽوبر	نومبر	ڊسمبر	
+shortMonths	جنوري	فيبروري	مارچ	اپريل	مئي	جون	جولاءِ	آگسٽ	سيپٽمبر	آڪٽوبر	نومبر	ڊسمبر	
+weekdays		آچر	سومر	اڱارو	اربع	خميس	جمعو	ڇنڇر
+shortWeekdays		آچر	سومر	اڱارو	اربع	خميس	جمعو	ڇنڇر
+date	EEEE, MMMM d, y	y MMMM d	y MMM d	y-MM-dd
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.aa	افار
+lang.ab	ابقازیان
+lang.af	آفريڪي
+lang.ak	اڪان
+lang.am	امهاري
+lang.an	ارگني
+lang.ar	عربي
+lang.as	آسامي
+lang.av	اويرس
+lang.ay	ایمارا
+lang.az	آزربائيجاني
+lang.ba	ڪينيڊا
+lang.be	بيلاروسي
+lang.bg	بلغاريائي
+lang.bi	بسلاما
+lang.bm	بمبارا
+lang.bn	بنگلا
+lang.bo	تبيتائي
+lang.br	بريٽن
+lang.bs	بوسنيائي
+lang.ca	ڪيٽالان
+lang.ce	چیچن
+lang.ch	چمورو
+lang.co	ڪارسيڪائي
+lang.cs	چيڪ
+lang.cu	چرچ سلاوی
+lang.cv	چو واش
+lang.cy	ويلش
+lang.da	ڊينش
+lang.de	جرمن
+lang.dv	دويهي
+lang.dz	زونخا
+lang.ee	ايو
+lang.el	يوناني
+lang.en	انگريزي
+lang.eo	ايسپرانٽو
+lang.es	هسپانوي
+lang.et	ايستونائي
+lang.eu	باسق
+lang.fa	فارسي
+lang.ff	فلاهه
+lang.fi	فنش
+lang.fj	فجي
+lang.fo	فيروايس
+lang.fr	فرانسيسي
+lang.fy	مغربي فريشن
+lang.ga	آئرش
+lang.gd	اسڪاٽش گيلڪ
+lang.gl	گليشئين
+lang.gn	گواراني
+lang.gu	گجراتي
+lang.gv	مينڪس
+lang.ha	هوسا
+lang.he	عبراني
+lang.hi	هندي
+lang.hr	ڪروشيائي
+lang.ht	هيٽي ڪرولي
+lang.hu	هنگري
+lang.hy	ارماني
+lang.hz	هريرو
+lang.ia	انٽرلنگئا
+lang.id	انڊونيشي
+lang.ie	انٽرلنگئي
+lang.ig	اگبو
+lang.ii	سچوان يي
+lang.in	انڊونيشي
+lang.io	ادو
+lang.is	آئيس لينڊڪ
+lang.it	اطالوي
+lang.iu	انو ڪتوت
+lang.iw	عبراني
+lang.ja	جاپاني
+lang.ji	يدش
+lang.jv	جاونيز
+lang.ka	جارجيائي
+lang.ki	اڪويو
+lang.kj	ڪنياما
+lang.kk	قازق
+lang.kl	ڪالا ليسٽ
+lang.km	خمر
+lang.kn	ڪناڊا
+lang.ko	ڪوريائي
+lang.kr	ڪنوري
+lang.ks	ڪشميري
+lang.ku	ڪردي
+lang.kv	ڪومي
+lang.kw	ڪورنش
+lang.ky	ڪرغيز
+lang.la	لاطيني
+lang.lb	لگزمبرگ
+lang.lg	گاندا
+lang.li	لمبرگش
+lang.ln	لنگالا
+lang.lo	لائو
+lang.lt	ليٿونيائي
+lang.lu	لوبا-ڪتانگا
+lang.lv	لاتوين
+lang.mg	ملاگاسي
+lang.mh	مارشليز
+lang.mi	مائوري
+lang.mk	ميسي ڊونيائي
+lang.ml	مليالم
+lang.mn	منگولي
+lang.mr	مراٺي
+lang.ms	ملي
+lang.mt	مالٽي
+lang.my	برمي
+lang.na	نائو
+lang.nb	نارويائي بوڪمال
+lang.nd	اتر دبيلي
+lang.ne	نيپالي
+lang.ng	ڊونگا
+lang.nl	ڊچ
+lang.nn	نارويائي نيوناسڪ
+lang.no	نارويجيائي
+lang.nr	ڏکڻ دبيلي
+lang.nv	نواجو
+lang.ny	نيانجا
+lang.oc	آڪسيٽن
+lang.om	اورومو
+lang.or	اوڊيا
+lang.os	اوسيٽڪ
+lang.pa	پنجابي
+lang.pl	پولش
+lang.ps	پشتو
+lang.pt	پورٽگليز
+lang.qu	ڪيچوا
+lang.rm	رومانش
+lang.rn	رونڊي
+lang.ro	روماني
+lang.ru	روسي
+lang.rw	ڪنيار وانڊا
+lang.sa	سنسڪرت
+lang.sc	سارڊيني
+lang.sd	سنڌي
+lang.se	اتر سامي
+lang.sg	سانگو
+lang.si	سنهالا
+lang.sk	سلواڪي
+lang.sl	سلوويني
+lang.sm	سموئا
+lang.sn	شونا
+lang.so	سومالي
+lang.sq	الباني
+lang.sr	سربيائي
+lang.ss	سواتي
+lang.st	ڏکڻ سوٿي
+lang.su	سوڊاني
+lang.sv	سويڊش
+lang.sw	سواحيلي
+lang.ta	تامل
+lang.te	تلگو
+lang.tg	تاجڪ
+lang.th	ٿائي
+lang.ti	تگرينيائي
+lang.tk	ترڪمين
+lang.tn	تسوانا
+lang.to	تونگن
+lang.tr	ترڪي
+lang.ts	سونگا
+lang.tt	تاتار
+lang.ty	تاهيتي
+lang.ug	يوغور
+lang.uk	يوڪراني
+lang.ur	اردو
+lang.uz	ازبڪ
+lang.ve	وينڊا
+lang.vi	ويتنامي
+lang.vo	والپڪ
+lang.wa	ولون
+lang.wo	وولوف
+lang.xh	زھوسا
+lang.yi	يدش
+lang.yo	يوروبا
+lang.za	جوئنگ
+lang.zh	چيني
+lang.zu	زولو
+country.AD	اندورا
+country.AE	متحده عرب امارات
+country.AF	افغانستان
+country.AG	انٽيگا ۽ باربد
+country.AI	انگويلا
+country.AL	البانيا
+country.AM	ارمینیا
+country.AO	انگولا
+country.AQ	انٽارڪٽيڪا
+country.AR	ارجنٽينا
+country.AS	آمريڪي ساموا
+country.AT	آسٽريا
+country.AU	آسٽريليا
+country.AW	عروبا
+country.AX	الند ٻيٽ
+country.AZ	آذربائيجان
+country.BA	بوسنيا ۽ هرزوگووينا
+country.BB	باربڊوس
+country.BD	بنگلاديش
+country.BE	بيلجيم
+country.BF	برڪينا فاسو
+country.BG	بلغاريا
+country.BH	بحرين
+country.BI	برونڊي
+country.BJ	بينن
+country.BL	سینٽ برٿلیمی
+country.BM	برمودا
+country.BN	برونائي
+country.BO	بوليويا
+country.BQ	ڪيريبين نيدرلينڊ
+country.BR	برازيل
+country.BS	باهاماس
+country.BT	ڀوٽان
+country.BV	بووٽ ٻيٽ
+country.BW	بوٽسوانا
+country.BY	بیلارس
+country.BZ	بيليز
+country.CA	ڪينيڊا
+country.CC	ڪوڪوس ٻيٽ
+country.CD	ڪانگو -ڪنشاسا
+country.CF	وچ آفريقي جمهوريه
+country.CG	ڪانگو - برازاویل
+country.CH	سوئزرلينڊ
+country.CI	ڪوٽي ويرا
+country.CK	ڪوڪ ٻيٽ
+country.CL	چلي
+country.CM	ڪيمرون
+country.CN	چين
+country.CO	ڪولمبيا
+country.CR	ڪوسٽا ريڪا
+country.CU	ڪيوبا
+country.CV	ڪيپ وردي
+country.CW	ڪيوراسائو
+country.CX	ڪرسمس ٻيٽ
+country.CY	سائپرس
+country.CZ	چيڪيا
+country.DE	جرمني
+country.DJ	ڊجبيوتي
+country.DK	ڊينمارڪ
+country.DM	ڊومينيڪا
+country.DO	ڊومينيڪن جمهوريه
+country.DZ	الجيريا
+country.EC	ايڪواڊور
+country.EE	ايسٽونيا
+country.EG	مصر
+country.EH	اولهه صحارا
+country.ER	ايريٽيريا
+country.ES	اسپين
+country.ET	ايٿوپيا
+country.FI	فن لينڊ
+country.FJ	فجي
+country.FK	فاڪ لينڊ ٻيٽ
+country.FM	مائڪرونيشيا
+country.FO	فارو ٻيٽ
+country.FR	فرانس
+country.GA	گبون
+country.GB	برطانيہ
+country.GD	گريناڊا
+country.GE	جارجيا
+country.GF	فرانسيسي گيانا
+country.GG	گورنسي
+country.GH	گهانا
+country.GI	جبرالٽر
+country.GL	گرين لينڊ
+country.GM	گيمبيا
+country.GN	گني
+country.GP	گواڊیلوپ
+country.GQ	ايڪوٽوريل گائينا
+country.GR	يونان
+country.GS	ڏکڻ جارجيا ۽ ڏکڻ سينڊوچ ٻيٽ
+country.GT	گوئٽي مالا
+country.GU	گوام
+country.GW	گني بسائو
+country.GY	گيانا
+country.HK	هانگ ڪانگ SAR
+country.HM	هرڊ ۽ مڪڊونلڊ ٻيٽ
+country.HN	هنڊورس
+country.HR	ڪروئيشيا
+country.HT	هيٽي
+country.HU	هنگري
+country.ID	انڊونيشيا
+country.IE	آئرلينڊ
+country.IL	اسرائيل
+country.IM	انسانن جو ٻيٽ
+country.IN	ڀارت
+country.IO	برطانوي هندي سمنڊ خطو
+country.IQ	عراق
+country.IR	ايران
+country.IS	آئس لينڊ
+country.IT	اٽلي
+country.JE	جرسي
+country.JM	جميڪا
+country.JO	اردن
+country.JP	جاپان
+country.KE	ڪينيا
+country.KG	ڪرغستان
+country.KH	ڪمبوڊيا
+country.KI	ڪرباتي
+country.KM	ڪوموروس
+country.KN	سينٽ ڪٽس و نيوس
+country.KP	اتر ڪوريا
+country.KR	ڏکڻ ڪوريا
+country.KW	ڪويت
+country.KY	ڪي مين ٻيٽ
+country.KZ	قازقستان
+country.LA	لائوس
+country.LB	لبنان
+country.LC	سينٽ لوسيا
+country.LI	لچي ٽينسٽين
+country.LK	سري لنڪا
+country.LR	لائبیریا
+country.LS	ليسوٿو
+country.LT	لٿونيا
+country.LU	لگزمبرگ
+country.LV	لاتويا
+country.LY	لبيا
+country.MA	مراڪش
+country.MC	موناڪو
+country.MD	مالدووا
+country.ME	مونٽي نيگرو
+country.MF	سينٽ مارٽن
+country.MG	مدگاسڪر
+country.MH	مارشل ٻيٽ
+country.MK	اتر مقدونيا
+country.ML	مالي
+country.MM	ميانمار (برما)
+country.MN	منگوليا
+country.MO	مڪائو SAR چين
+country.MP	اتريان ماريانا ٻيٽ
+country.MQ	مارتينڪ
+country.MR	موريتانيا
+country.MS	مونٽسراٽ
+country.MT	مالٽا
+country.MU	موريشس
+country.MV	مالديپ
+country.MW	مالاوي
+country.MX	ميڪسيڪو
+country.MY	ملائيشيا
+country.MZ	موزمبیق
+country.NA	نيميبيا
+country.NC	نیو ڪالیڊونیا
+country.NE	نائيجر
+country.NF	نورفوڪ ٻيٽ
+country.NG	نائيجيريا
+country.NI	نڪراگوا
+country.NL	نيدرلينڊ
+country.NO	ناروي
+country.NP	نيپال
+country.NR	نائورو
+country.NU	نووي
+country.NZ	نيو زيلينڊ
+country.OM	عمان
+country.PA	پناما
+country.PE	پيرو
+country.PF	فرانسيسي پولينيشيا
+country.PG	پاپوا نیو گني
+country.PH	فلپائن
+country.PK	پاڪستان
+country.PL	پولينڊ
+country.PM	سینٽ پیئر و میڪوئیلون
+country.PN	پٽڪئرن ٻيٽ
+country.PR	پيوئرٽو ريڪو
+country.PS	فلسطيني علائقا
+country.PT	پرتگال
+country.PW	پلائو
+country.PY	پيراگوءِ
+country.QA	قطر
+country.RE	ري يونين
+country.RO	رومانيا
+country.RS	سربيا
+country.RU	روس
+country.RW	روانڊا
+country.SA	سعودي عرب
+country.SB	سولومون ٻيٽَ
+country.SC	شي شلز
+country.SD	سوڊان
+country.SE	سوئيڊن
+country.SG	سنگاپور
+country.SH	سينٽ ھيلينا
+country.SI	سلوینیا
+country.SJ	سوالبارڊ ۽ جان ماین
+country.SK	سلوواڪيا
+country.SL	سيرا ليون
+country.SM	سین مرینو
+country.SN	سينيگال
+country.SO	سوماليا
+country.SR	سورينام
+country.SS	ڏکڻ سوڊان
+country.ST	سائو ٽوم ۽ پرنسپیي
+country.SV	ال سلواڊور
+country.SX	سنٽ مارٽن
+country.SY	شام
+country.SZ	ايسواٽني
+country.TC	ترڪ ۽ ڪيڪوس ٻيٽ
+country.TD	چاڊ
+country.TF	فرانسيسي ڏاکڻي علائقا
+country.TG	ٽوگو
+country.TH	ٿائيليند
+country.TJ	تاجڪستان
+country.TK	ٽوڪلائو
+country.TL	تيمور ليستي
+country.TM	ترڪمانستان
+country.TN	تيونيسيا
+country.TO	ٽونگا
+country.TR	ترڪييي
+country.TT	ٽريني ڊيڊ ۽ ٽوباگو ٻيٽ
+country.TV	توالو
+country.TW	تائیوان
+country.TZ	تنزانيا
+country.UA	يوڪرين
+country.UG	يوگنڊا
+country.UM	آمريڪي خارجي ٻيٽ
+country.US	آمريڪا جون گڏيل رياستون
+country.UY	يوروگوءِ
+country.UZ	ازبڪستان
+country.VA	ويٽڪين سٽي
+country.VC	سینٽ ونسنت ۽ گریناڊینز
+country.VE	وينزويلا
+country.VG	برطانوي ورجن ٻيٽ
+country.VI	آمريڪي ورجن ٻيٽ
+country.VN	ويتنام
+country.VU	وينيٽيو
+country.WF	والس ۽ فتونا
+country.WS	ساموا
+country.YE	يمن
+country.YT	مياتي
+country.ZA	ڏکڻ آفريقا
+country.ZM	زيمبيا
+country.ZW	زمبابوي
+cur.PKR	Rs
+cur.PHP

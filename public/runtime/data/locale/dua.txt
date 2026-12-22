@@ -1,0 +1,10 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	ɓ.Ys	mb.Ys
+ampm	idiɓa	ebyámu
+months	dimɔ́di	ŋgɔndɛ	sɔŋɛ	diɓáɓá	emiasele	esɔpɛsɔpɛ	madiɓɛ́díɓɛ́	diŋgindi	nyɛtɛki	mayésɛ́	tiníní	eláŋgɛ́	
+shortMonths	di	ŋgɔn	sɔŋ	diɓ	emi	esɔ	mad	diŋ	nyɛt	may	tin	elá	
+weekdays		éti	mɔ́sú	kwasú	mukɔ́sú	ŋgisú	ɗónɛsú	esaɓasú
+shortWeekdays		ét	mɔ́s	kwa	muk	ŋgi	ɗón	esa
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+country.CM	Cameroun

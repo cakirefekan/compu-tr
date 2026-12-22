@@ -1,0 +1,8 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	Rp	IDR	%	‰	-
+date	EEEE, dd MMMM y	d MMMM y	d MMM y	dd/MM/yy
+time	HH.mm.ss zzzz	HH.mm.ss z	HH.mm.ss	HH.mm
+cur.IDR	Rp
+cur.MXN
+cur.CAD
+cur.PHP
+cur.USD

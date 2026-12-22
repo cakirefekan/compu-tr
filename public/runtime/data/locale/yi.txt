@@ -1,0 +1,309 @@
+ampm	פֿאַרמיטאָג	נאָכמיטאָג
+months	יאַנואַר	פֿעברואַר	מערץ	אַפּריל	מיי	יוני	יולי	אויגוסט	סעפּטעמבער	אקטאבער	נאוועמבער	דעצעמבער	
+shortMonths	יאַנואַר	פֿעברואַר	מערץ	אַפּריל	מיי	יוני	יולי	אויגוסט	סעפּטעמבער	אקטאבער	נאוועמבער	דעצעמבער	
+weekdays		זונטיק	מאָנטיק	דינסטיק	מיטוואך	דאנערשטיק	פֿרײַטיק	שבת
+shortWeekdays		זונטיק	מאָנטיק	דינסטיק	מיטוואך	דאנערשטיק	פֿרײַטיק	שבת
+date	EEEE, dטן MMMM y	dטן MMMM y	dטן MMM y	dd/MM/yy
+datetime	{1} {0}	{1} {0}	{1}, {0}	{1} {0}
+lang.aa	אַפֿאַר
+lang.af	אַפֿריקאַנס
+lang.am	אַמהאַריש
+lang.an	אַראַגאניש
+lang.ar	אַראַביש
+lang.as	אַסאַמיש
+lang.az	אַזערביידזשאַניש
+lang.be	בעלאַרוסיש
+lang.bg	בולגאַריש
+lang.bn	בענגאַליש
+lang.bo	טיבעטיש
+lang.br	ברעטאניש
+lang.bs	באסניש
+lang.ca	קאַטאַלאניש
+lang.cs	טשעכיש
+lang.cu	קלויסטער־סלאַוויש
+lang.cy	וועלשיש
+lang.da	דעניש
+lang.de	דײַטש
+lang.el	גריכיש
+lang.en	ענגליש
+lang.eo	עספּעראַנטא
+lang.es	שפּאַניש
+lang.et	עסטיש
+lang.eu	באַסקיש
+lang.fa	פּערסיש
+lang.fi	פֿיניש
+lang.fj	פֿידזשי
+lang.fo	פֿאַראיש
+lang.fr	פֿראַנצויזיש
+lang.fy	מערב־פֿריזיש
+lang.ga	איריש
+lang.gd	סקאטיש געליש
+lang.gl	גאַלישיש
+lang.gv	מאַנקס
+lang.ha	האַוסאַ
+lang.he	העברעאיש
+lang.hi	הינדי
+lang.hr	קראאַטיש
+lang.hu	אונגעריש
+lang.hy	אַרמעניש
+lang.id	אינדאנעזיש
+lang.in	אינדאנעזיש
+lang.io	אידא
+lang.is	איסלאַנדיש
+lang.it	איטאַליעניש
+lang.iw	העברעאיש
+lang.ja	יאַפּאַניש
+lang.ji	ייִדיש
+lang.jv	יאַוואַנעזיש
+lang.ka	גרוזיניש
+lang.kk	קאַזאַכיש
+lang.km	כמער
+lang.kn	קאַנאַדאַ
+lang.ko	קארעאיש
+lang.ku	קורדיש
+lang.kw	קארניש
+lang.ky	קירגיזיש
+lang.la	לאטייניש
+lang.lb	לוקסעמבורגיש
+lang.lo	לאַא
+lang.lt	ליטוויש
+lang.lv	לעטיש
+lang.mi	מאַאריש
+lang.mk	מאַקעדאניש
+lang.ml	מאַלאַיאַלאַם
+lang.mn	מאנגאליש
+lang.mt	מאַלטעזיש
+lang.my	בירמאַניש
+lang.ne	נעפּאַליש
+lang.nl	האלענדיש
+lang.nn	נײַ־נארוועגיש
+lang.no	נארוועגיש
+lang.oc	אקסיטאַניש
+lang.os	אסעטיש
+lang.pl	פּויליש
+lang.ps	פּאַשטאָ
+lang.pt	פּארטוגעזיש
+lang.ro	רומעניש
+lang.ru	רוסיש
+lang.sa	סאַנסקריט
+lang.sc	סאַרדיש
+lang.sd	סינדהי
+lang.se	נארדסאַמיש
+lang.si	סינהאַליש
+lang.sk	סלאוואַקיש
+lang.sl	סלאוועניש
+lang.sm	סאַמאאַניש
+lang.sn	שאנאַ
+lang.so	סאמאַליש
+lang.sq	אַלבאַניש
+lang.sr	סערביש
+lang.sv	שוועדיש
+lang.sw	סוואַהיליש
+lang.ta	טאַמיל
+lang.tk	טורקמעניש
+lang.tl	טאַגאַלאג
+lang.tt	טאָטעריש
+lang.uk	אוקראַאיניש
+lang.ur	אורדו
+lang.uz	אוזבעקיש
+lang.vi	וויעטנאַמעזיש
+lang.vo	וואלאַפּוק
+lang.yi	ייִדיש
+lang.zh	כינעזיש
+lang.zu	זולו
+country.AD	אַנדארע
+country.AF	אַפֿגהאַניסטאַן
+country.AG	אַנטיגוע און באַרבודע
+country.AL	אַלבאַניע
+country.AM	אַרמעניע
+country.AO	אַנגאלע
+country.AQ	אַנטאַרקטיקע
+country.AR	אַרגענטינע
+country.AT	עסטרייך
+country.AU	אויסטראַליע
+country.AW	אַרובאַ
+country.BA	באסניע הערצעגאווינע
+country.BB	באַרבאַדאס
+country.BD	באַנגלאַדעש
+country.BE	בעלגיע
+country.BF	בורקינע פֿאַסא
+country.BG	בולגאַריע
+country.BI	בורונדי
+country.BJ	בענין
+country.BM	בערמודע
+country.BN	ברוניי
+country.BO	באליוויע
+country.BR	בראַזיל
+country.BS	באַהאַמאַס
+country.BT	בהוטאַן
+country.BW	באצוואַנע
+country.BY	בעלאַרוס
+country.BZ	בעליז
+country.CA	קאַנאַדע
+country.CD	קאנגא־קינשאַזע
+country.CF	צענטראַל־אַפֿריקאַנישע רעפּובליק
+country.CH	שווייץ
+country.CI	העלפֿאַ נדביין בארטן
+country.CK	קוק אינזלען
+country.CL	טשילע
+country.CM	קאַמערון
+country.CN	כינע
+country.CO	קאלאמביע
+country.CR	קאסטאַ ריקאַ
+country.CU	קובאַ
+country.CV	קאַפּווערדישע אינזלען
+country.CW	קוראַסאַא
+country.CZ	טשעכיי
+country.DE	דייטשלאַנד
+country.DJ	דזשיבוטי
+country.DK	דענמאַרק
+country.DM	דאמיניקע
+country.DO	דאמיניקאַנישע רעפּובליק
+country.EC	עקוואַדאר
+country.EE	עסטלאַנד
+country.EG	עגיפּטן
+country.ER	עריטרעע
+country.ES	שפּאַניע
+country.ET	עטיאפּיע
+country.FI	פֿינלאַנד
+country.FJ	פֿידזשי
+country.FK	פֿאַלקלאַנד אינזלען
+country.FM	מיקראנעזיע
+country.FO	פֿאַרא אינזלען
+country.FR	פֿראַנקרייך
+country.GA	גאַבאן
+country.GB	פֿאַראייניגטע קעניגרייך
+country.GD	גרענאַדאַ
+country.GE	גרוזיע
+country.GF	פֿראַנצויזישע גויאַנע
+country.GG	גערנזי
+country.GH	גהאַנע
+country.GI	גיבראַלטאַר
+country.GL	גרינלאַנד
+country.GM	גאַמביע
+country.GN	גינע
+country.GP	גוואַדעלופ
+country.GQ	עקוואַטארישע גינע
+country.GR	גריכנלאַנד
+country.GT	גוואַטעמאַלע
+country.GU	גוואַם
+country.GW	גינע־ביסאַו
+country.GY	גויאַנע
+country.HN	האנדוראַס
+country.HR	קראאַטיע
+country.HT	האַיטי
+country.HU	אונגערן
+country.ID	אינדאנעזיע
+country.IE	אירלאַנד
+country.IL	ישראל
+country.IN	אינדיע
+country.IR	איראַן
+country.IS	איסלאַנד
+country.IT	איטאַליע
+country.JE	דזשערזי
+country.JM	דזשאַמייקע
+country.JP	יאַפּאַן
+country.KE	קעניע
+country.KH	קאַמבאדיע
+country.KI	קיריבאַטי
+country.KM	קאמאראס
+country.KY	קיימאַן אינזלען
+country.LA	לאַאס
+country.LB	לבנון
+country.LI	ליכטנשטיין
+country.LK	סרי־לאַנקאַ
+country.LR	ליבעריע
+country.LS	לעסאטא
+country.LT	ליטע
+country.LU	לוקסעמבורג
+country.LV	לעטלאַנד
+country.LY	ליביע
+country.MA	מאַראקא
+country.MC	מאנאַקא
+country.MD	מאלדאווע
+country.ME	מאנטענעגרא
+country.MG	מאַדאַגאַסקאַר
+country.MH	מאַרשאַל אינזלען
+country.ML	מאַלי
+country.MM	מיאַנמאַר
+country.MN	מאנגאליי
+country.MQ	מאַרטיניק
+country.MR	מאַריטאַניע
+country.MS	מאנטסעראַט
+country.MT	מאַלטאַ
+country.MU	מאריציוס
+country.MV	מאַלדיוון
+country.MW	מאַלאַווי
+country.MX	מעקסיקע
+country.MY	מאַלייזיע
+country.MZ	מאזאַמביק
+country.NA	נאַמיביע
+country.NC	נײַ קאַלעדאניע
+country.NE	ניזשער
+country.NF	נארפֿאלק אינזל
+country.NG	ניגעריע
+country.NI	ניקאַראַגוע
+country.NL	האלאַנד
+country.NO	נארוועגיע
+country.NP	נעפּאַל
+country.NZ	ניו זילאַנד
+country.PA	פּאַנאַמאַ
+country.PE	פּערו
+country.PF	פֿראַנצויזישע פּאלינעזיע
+country.PG	פּאַפּואַ נײַ גינע
+country.PH	פֿיליפּינען
+country.PK	פּאַקיסטאַן
+country.PL	פּוילן
+country.PN	פּיטקערן אינזלען
+country.PR	פּארטא־ריקא
+country.PT	פּארטוגאַל
+country.PY	פּאַראַגווײַ
+country.QA	קאַטאַר
+country.RE	רעאוניאן
+country.RO	רומעניע
+country.RS	סערביע
+country.RU	רוסלאַנד
+country.RW	רוואַנדע
+country.SB	סאלאמאן אינזלען
+country.SC	סיישעל
+country.SD	סודאַן
+country.SE	שוועדן
+country.SG	סינגאַפּור
+country.SH	סט העלענע
+country.SI	סלאוועניע
+country.SK	סלאוואַקיי
+country.SL	סיערע לעאנע
+country.SM	סאַן מאַרינא
+country.SN	סענעגאַל
+country.SO	סאמאַליע
+country.SR	סורינאַם
+country.SS	דרום־סודאַן
+country.ST	סאַא טאמע און פּרינסיפּע
+country.SV	על סאַלוואַדאר
+country.SY	סיריע
+country.SZ	סוואַזילאַנד
+country.TD	טשאַד
+country.TG	טאגא
+country.TH	טיילאַנד
+country.TL	מזרח טימאר
+country.TM	טורקמעניסטאַן
+country.TN	טוניסיע
+country.TO	טאנגאַ
+country.TR	טערקיי
+country.TT	טרינידאַד און טאבאַגא
+country.TV	טואוואַלו
+country.TZ	טאַנזאַניע
+country.UA	אוקראַינע
+country.UG	אוגאַנדע
+country.US	פֿאַראייניגטע שטאַטן
+country.UY	אורוגוויי
+country.VA	וואַטיקאַן שטאָט
+country.VE	ווענעזועלע
+country.VN	וויעטנאַם
+country.VU	וואַנואַטו
+country.WS	סאַמאאַ
+country.YE	תימן
+country.YT	מאַיאט
+country.ZA	דרום־אַפֿריקע
+country.ZM	זאַמביע
+country.ZW	זימבאַבווע

@@ -1,0 +1,18 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	лв.	BGN	%	‰	-
+week	2	4
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.MXN
+cur.VND
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.PHP
+cur.CNY

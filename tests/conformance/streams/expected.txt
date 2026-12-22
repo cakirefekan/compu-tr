@@ -1,0 +1,26 @@
+[Ali, Can, Ece]
+{Ankara=2, Bursa=1, İzmir=2}
+{25=[Ayşe, Deniz], 30=[Ali], 35=[Ece], 41=[Can]}
+{false=25.0, true=35.333333333333336}
+IntSummaryStatistics{count=5, sum=156, min=25, average=31.200000, max=41}
+[Can, Ali, Deniz, Ece, Ayşe]
+{Ali=30, Ayşe=25, Can=41, Deniz=25, Ece=35}
+Can
+[2, 4, 6, 8, 10] 123
+364 [1, 2, 4, 8, 16, 32, 64]
+[a, b, c]
+[1, 4, 9]
+[e2, E2, e4, E4]
+[1, 2, 3] [4, 5, 1]
+32 2.0 2432902008176640000
+h-e-l-l-o 3 [x, y, z]
+[BIR, IKI, ÜÇ]
+71071 156
+[[1, 2, 3], [4, 5, 6], [7]] [1, 3, 6, 10]
+3/6
+{a, b} bos
+[1, 5, 64] 3
+toList is unmodifiable
+stream has already been operated upon or closed
+[-35, 27, -99]
+[IDENTITY_FINISH] 3

@@ -1,0 +1,177 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	S.M.	TM
+ampm	PG	PTG
+months	Januari	Februari	Mac	April	Mei	Jun	Julai	Ogos	September	Oktober	November	Disember	
+shortMonths	Jan	Feb	Mac	Apr	Mei	Jun	Jul	Ogo	Sep	Okt	Nov	Dis	
+weekdays		Ahad	Isnin	Selasa	Rabu	Khamis	Jumaat	Sabtu
+shortWeekdays		Ahd	Isn	Sel	Rab	Kha	Jum	Sab
+date	EEEE, d MMMM y	d MMMM y	d MMM y	d/MM/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1} {0}	{1} {0}	{1}, {0}	{1}, {0}
+lang.ab	Abkhazia
+lang.an	Aragon
+lang.ar	Arab
+lang.as	Assam
+lang.az	Azerbaijan
+lang.be	Belarus
+lang.bg	Bulgaria
+lang.bn	Benggali
+lang.bo	Tibet
+lang.bs	Bosnia
+lang.ca	Catalonia
+lang.co	Corsica
+lang.cu	Slavik Gereja
+lang.cy	Wales
+lang.da	Denmark
+lang.de	Jerman
+lang.en	Inggeris
+lang.es	Sepanyol
+lang.et	Estonia
+lang.fa	Parsi
+lang.fi	Finland
+lang.fj	Fiji
+lang.fo	Faroe
+lang.fr	Perancis
+lang.fy	Frisian Barat
+lang.ga	Ireland
+lang.gd	Scots Gaelic
+lang.gl	Galicia
+lang.gu	Gujarat
+lang.he	Ibrani
+lang.hr	Croatia
+lang.ht	Kreol Haiti
+lang.hu	Hungary
+lang.hy	Armenia
+lang.id	Indonesia
+lang.in	Indonesia
+lang.is	Iceland
+lang.it	Itali
+lang.iw	Ibrani
+lang.ja	Jepun
+lang.jv	Jawa
+lang.ka	Georgia
+lang.ki	Kikuya
+lang.kk	Kazakhstan
+lang.ko	Korea
+lang.ks	Kashmir
+lang.ky	Kirghiz
+lang.lb	Luxembourg
+lang.lo	Laos
+lang.lt	Lithuania
+lang.lv	Latvia
+lang.mh	Marshall
+lang.mk	Macedonia
+lang.mn	Mongolia
+lang.ms	Melayu
+lang.mt	Malta
+lang.my	Burma
+lang.nb	Bokmal Norway
+lang.nd	Ndebele Utara
+lang.ne	Nepal
+lang.nl	Belanda
+lang.nn	Nynorsk Norway
+lang.no	Norway
+lang.nr	Ndebele Selatan
+lang.oc	Occitania
+lang.os	Ossete
+lang.pl	Poland
+lang.pt	Portugis
+lang.ro	Romania
+lang.ru	Rusia
+lang.sc	Sardinia
+lang.se	Sami Utara
+lang.sl	Slovenia
+lang.sm	Samoa
+lang.sq	Albania
+lang.sr	Serbia
+lang.st	Sotho Selatan
+lang.su	Sunda
+lang.sv	Sweden
+lang.to	Tonga
+lang.tr	Turki
+lang.ty	Tahiti
+lang.uk	Ukraine
+lang.uz	Uzbekistan
+lang.vi	Vietnam
+lang.zh	Cina
+country.AE	Emiriah Arab Bersatu
+country.AG	Antigua dan Barbuda
+country.AQ	Antartika
+country.AS	Samoa Amerika
+country.AX	Kepulauan Aland
+country.BA	Bosnia dan Herzegovina
+country.BL	St. Barthelemy
+country.BQ	Belanda Caribbean
+country.BV	Pulau Bouvet
+country.CA	Kanada
+country.CC	Kepulauan Cocos (Keeling)
+country.CF	Republik Afrika Tengah
+country.CI	Cote d’Ivoire
+country.CK	Kepulauan Cook
+country.CW	Curacao
+country.CX	Pulau Krismas
+country.DE	Jerman
+country.DO	Republik Dominica
+country.EG	Mesir
+country.EH	Sahara Barat
+country.ES	Sepanyol
+country.FK	Kepulauan Falkland
+country.FO	Kepulauan Faroe
+country.FR	Perancis
+country.GF	Guiana Perancis
+country.GQ	Guinea Khatulistiwa
+country.GS	Kepulauan Georgia Selatan & Sandwich Selatan
+country.GW	Guinea Bissau
+country.HM	Kepulauan Heard & McDonald
+country.IO	Wilayah Lautan Hindi British
+country.IT	Itali
+country.JP	Jepun
+country.KH	Kemboja
+country.KN	Saint Kitts dan Nevis
+country.KP	Korea Utara
+country.KR	Korea Selatan
+country.KY	Kepulauan Cayman
+country.LB	Lubnan
+country.LC	Saint Lucia
+country.MA	Maghribi
+country.MF	Saint Martin
+country.MG	Madagaskar
+country.MH	Kepulauan Marshall
+country.MK	Macedonia Utara
+country.MO	Macau SAR China
+country.MP	Kepulauan Mariana Utara
+country.NF	Pulau Norfolk
+country.NL	Belanda
+country.PF	Polinesia Perancis
+country.PH	Filipina
+country.PM	Saint Pierre dan Miquelon
+country.PN	Kepulauan Pitcairn
+country.PS	Wilayah Palestin
+country.RE	Reunion
+country.RU	Rusia
+country.SA	Arab Saudi
+country.SB	Kepulauan Solomon
+country.SG	Singapura
+country.SH	Saint Helena
+country.SJ	Svalbard dan Jan Mayen
+country.SR	Surinam
+country.SS	Sudan Selatan
+country.ST	Sao Tome dan Principe
+country.TC	Kepulauan Turks dan Caicos
+country.TF	Wilayah Selatan Perancis
+country.TR	Turkiye
+country.TT	Trinidad dan Tobago
+country.UM	Kepulauan Terpencil A.S.
+country.US	Amerika Syarikat
+country.VA	Kota Vatican
+country.VC	Saint Vincent dan Grenadines
+country.VG	Kepulauan Virgin British
+country.VI	Kepulauan Virgin A.S.
+country.WF	Wallis dan Futuna
+country.YE	Yaman
+country.ZA	Afrika Selatan
+cur.MYR	RM
+cur.MXN
+cur.CAD
+cur.PHP
+cur.USD

@@ -1,0 +1,6 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	Afl.	AWG	%	‰	-
+week	2	1
+cur.AWG	Afl.
+cur.XPF
+cur.XXX
+cur.PHP

@@ -1,0 +1,12 @@
+dfs	0	’	.	‰	%	#	;	-	E	∞	NaN	.	’	CHF	CHF	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤ #,##0.00;¤-#,##0.00
+week	2	4
+country.BN	Brunei
+country.BW	Botswana
+country.CV	Kapverden
+country.SB	Salomon-Inseln
+country.TL	Osttimor
+country.ZW	Zimbabwe
+cur.XXX
+cur.PHP
+cur.EUR

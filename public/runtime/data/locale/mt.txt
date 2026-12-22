@@ -1,0 +1,312 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	QK	WK
+months	Jannar	Frar	Marzu	April	Mejju	Ġunju	Lulju	Awwissu	Settembru	Ottubru	Novembru	Diċembru	
+shortMonths	Jan	Fra	Mar	Apr	Mej	Ġun	Lul	Aww	Set	Ott	Nov	Diċ	
+weekdays		Il-Ħadd	It-Tnejn	It-Tlieta	L-Erbgħa	Il-Ħamis	Il-Ġimgħa	Is-Sibt
+shortWeekdays		Ħad	Tne	Tli	Erb	Ħam	Ġim	Sib
+date	EEEE, d 'ta'’ MMMM y	d 'ta'’ MMMM y	dd MMM y	dd/MM/y
+lang.ab	Abkażjan
+lang.af	Afrikans
+lang.am	Amhariku
+lang.an	Aragoniż
+lang.ar	Għarbi
+lang.as	Assamiż
+lang.av	Avarik
+lang.az	Ażerbajġani
+lang.be	Belarussu
+lang.bg	Bulgaru
+lang.bn	Bengali
+lang.bo	Tibetjan
+lang.bs	Bożnijaku
+lang.ca	Katalan
+lang.co	Korsiku
+lang.cs	Ċek
+lang.cu	Slaviku tal-Knisja
+lang.da	Daniż
+lang.de	Ġermaniż
+lang.el	Grieg
+lang.en	Ingliż
+lang.es	Spanjol
+lang.et	Estonjan
+lang.eu	Bask
+lang.fa	Persjan
+lang.fi	Finlandiż
+lang.fj	Fiġjan
+lang.fr	Franċiż
+lang.fy	Frisian tal-Punent
+lang.ga	Irlandiż
+lang.gd	Galliku Skoċċiż
+lang.gl	Galiċjan
+lang.he	Ebrajk
+lang.hr	Kroat
+lang.ht	Creole ta’ Haiti
+lang.hu	Ungeriż
+lang.hy	Armen
+lang.id	Indoneżjan
+lang.ik	Inupjak
+lang.in	Indoneżjan
+lang.is	Iżlandiż
+lang.it	Taljan
+lang.iw	Ebrajk
+lang.ja	Ġappuniż
+lang.jv	Ġavaniż
+lang.ka	Ġorġjan
+lang.ki	Kikuju
+lang.kk	Każak
+lang.kl	Kalallisut
+lang.ku	Kurd
+lang.kw	Korniku
+lang.ky	Kirgiż
+lang.lb	Lussemburgiż
+lang.ln	Lingaljan
+lang.lo	Laosjan
+lang.lt	Litwan
+lang.lv	Latvjan
+lang.mh	Marshalljaniż
+lang.mk	Maċedonjan
+lang.mn	Mongoljan
+lang.mt	Malti
+lang.my	Burmiż
+lang.na	Naurujan
+lang.nb	Bokmal Norveġiż
+lang.nd	Ndebeli tat-Tramuntana
+lang.ne	Nepaliż
+lang.nl	Olandiż
+lang.nn	Ninorsk Norveġiż
+lang.no	Norveġiż
+lang.nr	Ndebele tan-Nofsinhar
+lang.oc	Oċċitan
+lang.oj	Oġibwa
+lang.os	Ossettiku
+lang.pl	Pollakk
+lang.pt	Portugiż
+lang.rm	Romanz
+lang.ro	Rumen
+lang.ru	Russu
+lang.rw	Kinjarwanda
+lang.sc	Sardinjan
+lang.se	Sami tat-Tramuntana
+lang.sk	Slovakk
+lang.sl	Sloven
+lang.sq	Albaniż
+lang.sr	Serb
+lang.st	Soto tan-Nofsinhar
+lang.su	Sundaniż
+lang.sv	Żvediż
+lang.tg	Taġik
+lang.th	Tajlandiż
+lang.tk	Turkmeni
+lang.tr	Tork
+lang.ty	Taħitjan
+lang.uk	Ukren
+lang.vi	Vjetnamiż
+lang.vo	Volapuk
+lang.zh	Ċiniż
+country.AE	l-Emirati Għarab Magħquda
+country.AF	l-Afganistan
+country.AG	Antigua u Barbuda
+country.AL	l-Albanija
+country.AM	l-Armenja
+country.AO	l-Angola
+country.AQ	l-Antartika
+country.AR	l-Arġentina
+country.AS	is-Samoa Amerikana
+country.AT	l-Awstrija
+country.AU	l-Awstralja
+country.AX	il-Gżejjer Aland
+country.AZ	l-Ażerbajġan
+country.BA	il-Bożnija-Ħerzegovina
+country.BD	il-Bangladesh
+country.BE	il-Belġju
+country.BF	il-Burkina Faso
+country.BG	il-Bulgarija
+country.BH	il-Bahrain
+country.BI	il-Burundi
+country.BJ	il-Benin
+country.BL	Saint Barthélemy
+country.BN	il-Brunei
+country.BO	il-Bolivja
+country.BQ	in-Netherlands tal-Karibew
+country.BR	Il-Brażil
+country.BS	il-Bahamas
+country.BT	il-Bhutan
+country.BV	Gżira Bouvet
+country.BW	il-Botswana
+country.BY	il-Belarussja
+country.BZ	il-Belize
+country.CA	il-Kanada
+country.CC	Gżejjer Cocos (Keeling)
+country.CD	ir-Repubblika Demokratika tal-Kongo
+country.CF	ir-Repubblika Ċentru-Afrikana
+country.CG	il-Kongo - Brazzaville
+country.CH	l-Iżvizzera
+country.CI	il-Kosta tal-Avorju
+country.CK	Gżejjer Cook
+country.CL	iċ-Ċili
+country.CM	il-Kamerun
+country.CN	iċ-Ċina
+country.CO	il-Kolombja
+country.CR	il-Costa Rica
+country.CU	Kuba
+country.CX	il-Gżira Christmas
+country.CY	Ċipru
+country.CZ	ir-Repubblika Ċeka
+country.DE	il-Ġermanja
+country.DJ	il-Djibouti
+country.DK	id-Danimarka
+country.DO	ir-Repubblika Dominicana
+country.DZ	l-Alġerija
+country.EC	l-Ekwador
+country.EE	l-Estonja
+country.EG	l-Eġittu
+country.EH	is-Saħara tal-Punent
+country.ER	l-Eritrea
+country.ES	Spanja
+country.ET	l-Etjopja
+country.FI	il-Finlandja
+country.FJ	Fiġi
+country.FK	il-Gżejjer Falkland
+country.FM	il-Mikroneżja
+country.FO	il-Gżejjer Faeroe
+country.FR	Franza
+country.GA	il-Gabon
+country.GB	ir-Renju Unit
+country.GE	il-Georgia
+country.GF	il-Guyana Franċiża
+country.GH	il-Ghana
+country.GI	Ġibiltà
+country.GM	il-Gambja
+country.GN	il-Guinea
+country.GQ	il-Guinea Ekwatorjali
+country.GR	il-Greċja
+country.GS	il-Georgia tan-Nofsinhar u l-Gżejjer Sandwich tan-Nofsinhar
+country.GT	il-Gwatemala
+country.GW	il-Guinea-Bissau
+country.GY	il-Guyana
+country.HK	ir-Reġjun Amministrattiv Speċjali ta’ Hong Kong tar-Repubblika tal-Poplu taċ-Ċina
+country.HM	il-Gżejjer Heard u l-Gżejjer McDonald
+country.HN	il-Honduras
+country.HR	il-Kroazja
+country.HT	il-Haiti
+country.HU	l-Ungerija
+country.ID	l-Indoneżja
+country.IE	l-Irlanda
+country.IL	Iżrael
+country.IN	l-Indja
+country.IQ	l-Iraq
+country.IR	l-Iran
+country.IS	l-Iżlanda
+country.IT	l-Italja
+country.JM	il-Ġamajka
+country.JO	il-Ġordan
+country.JP	il-Ġappun
+country.KE	il-Kenja
+country.KG	il-Kirgiżistan
+country.KH	il-Kambodja
+country.KN	Saint Kitts u Nevis
+country.KP	il-Korea ta’ Fuq
+country.KR	il-Korea t’Isfel
+country.KW	il-Kuwajt
+country.KY	il-Gżejjer Cayman
+country.KZ	il-Każakistan
+country.LA	il-Laos
+country.LB	il-Libanu
+country.LC	Saint Lucia
+country.LI	il-Liechtenstein
+country.LK	is-Sri Lanka
+country.LR	il-Liberja
+country.LS	il-Lesoto
+country.LT	il-Litwanja
+country.LU	il-Lussemburgu
+country.LV	il-Latvja
+country.LY	il-Libja
+country.MA	il-Marokk
+country.MD	il-Moldova
+country.ME	il-Montenegro
+country.MF	Saint Martin
+country.MH	Gżejjer Marshall
+country.MK	il-Maċedonja ta’ Fuq
+country.ML	il-Mali
+country.MM	il-Myanmar/Burma
+country.MN	il-Mongolja
+country.MO	ir-Reġjun Amministrattiv Speċjali tal-Macao tar-Repubblika tal-Poplu taċ-Ċina
+country.MP	Ġżejjer Mariana tat-Tramuntana
+country.MR	il-Mauritania
+country.MV	il-Maldivi
+country.MW	il-Malawi
+country.MX	il-Messiku
+country.MY	il-Malasja
+country.MZ	il-Mozambique
+country.NA	in-Namibja
+country.NE	in-Niġer
+country.NF	Gżira Norfolk
+country.NG	in-Niġerja
+country.NI	in-Nikaragwa
+country.NL	in-Netherlands
+country.NO	in-Norveġja
+country.NP	in-Nepal
+country.OM	l-Oman
+country.PA	il-Panama
+country.PE	il-Perù
+country.PF	Polineżja Franċiża
+country.PH	il-Filippini
+country.PK	il-Pakistan
+country.PL	il-Polonja
+country.PM	Saint Pierre u Miquelon
+country.PN	Gżejjer Pitcairn
+country.PS	it-Territorji Palestinjani
+country.PT	il-Portugall
+country.PY	il-Paragwaj
+country.QA	il-Qatar
+country.RO	ir-Rumanija
+country.RS	is-Serbja
+country.RU	ir-Russja
+country.RW	ir-Rwanda
+country.SA	l-Arabja Sawdija
+country.SB	il-Gżejjer Solomon
+country.SC	is-Seychelles
+country.SD	is-Sudan
+country.SE	l-Iżvezja
+country.SH	Saint Helena
+country.SI	is-Slovenja
+country.SJ	Svalbard u Jan Mayen
+country.SK	is-Slovakkja
+country.SN	is-Senegal
+country.SO	is-Somalja
+country.SR	is-Suriname
+country.SS	is-Sudan t’Isfel
+country.ST	São Tomé u Príncipe
+country.SY	is-Sirja
+country.SZ	l-Eswatini
+country.TC	il-Gżejjer Turks u Caicos
+country.TD	iċ-Chad
+country.TF	It-Territorji Franċiżi tan-Nofsinhar
+country.TG	it-Togo
+country.TH	it-Tajlandja
+country.TJ	it-Taġikistan
+country.TK	it-Tokelau
+country.TL	Timor Leste
+country.TM	it-Turkmenistan
+country.TN	it-Tuneżija
+country.TR	it-Turkija
+country.TT	Trinidad u Tobago
+country.TW	it-Tajwan
+country.TZ	it-Tanzanija
+country.UA	l-Ukrajna
+country.UG	l-Uganda
+country.UM	Il-Gżejjer Minuri Mbiegħda tal-Istati Uniti
+country.US	l-Istati Uniti
+country.UY	l-Urugwaj
+country.UZ	l-Użbekistan
+country.VA	l-Istat tal-Belt tal-Vatikan
+country.VC	Saint Vincent u l-Grenadini
+country.VE	il-Venezwela
+country.VG	il-Gżejjer Verġni Brittaniċi
+country.VI	il-Gżejjer Verġni tal-Istati Uniti
+country.VN	il-Vjetnam
+country.WF	Wallis u Futuna
+country.YE	il-Jemen
+country.ZA	l-Afrika t’Isfel
+country.ZM	iż-Żambja
+country.ZW	iż-Żimbabwe
+cur.PHP

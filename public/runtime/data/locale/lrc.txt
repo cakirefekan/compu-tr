@@ -1,0 +1,150 @@
+dfs	۰	٬	٫	؉	٪	#	؛	-	×۱۰^	∞	NaN	٫	٬	¤	XXX	٪	؉	‎-‎
+months	جانڤیە	فئڤریە	مارس	آڤریل	مئی	جوٙأن	جوٙلا	آگوست	سئپتامر	ئوکتوڤر	نوڤامر	دئسامر	
+shortMonths	جانڤیە	فئڤریە	مارس	آڤریل	مئی	جوٙأن	جوٙلا	آگوست	سئپتامر	ئوکتوڤر	نوڤامر	دئسامر	
+lang.ab	آذأربایئجانی
+lang.af	آفریکانس
+lang.ak	آکان
+lang.am	أمھأری
+lang.ar	أرأڤی
+lang.as	آسامی
+lang.az	آذأربایئجانی ھارگە
+lang.ba	باشکیری
+lang.be	بئلاروٙسی
+lang.bg	بولغاری
+lang.bm	بامبارا
+lang.bn	بأنگالی
+lang.bo	تأبأتی
+lang.br	بئرئتون
+lang.bs	بوسنیایی
+lang.ca	کاتالان
+lang.ce	چئچئنی
+lang.co	کوریسکان
+lang.cv	چواشی
+lang.cy	ڤئلزی
+lang.da	دانمارکی
+lang.de	آلمانی
+lang.dz	زوٙنگخا
+lang.ee	ئڤئ
+lang.el	یوٙنانی
+lang.en	ئینگیلیسی
+lang.eo	ئسپئرانتو
+lang.es	ئسپانیایی
+lang.et	ئستونیایی
+lang.eu	باسکی
+lang.fa	فارسی
+lang.fi	فأنلاندی
+lang.fj	فیجی
+lang.fo	فاروٙسی
+lang.fr	فآرانسئ ئی
+lang.fy	فئریسی أفتونئشین
+lang.ga	ئیرلأندی
+lang.gl	گالیسی
+lang.gn	گوٙآرانی
+lang.gu	گوجأراتی
+lang.gv	مانکس
+lang.ha	ھائوسا
+lang.he	عئبری
+lang.hi	ھئنی
+lang.hr	کوروڤاتی
+lang.ht	ھاییتی
+lang.hu	مأجاری
+lang.hy	أرمأنی
+lang.id	أندونئزیایی
+lang.ig	ئیگبو
+lang.ii	سی چوان یی
+lang.in	أندونئزیایی
+lang.is	ئیسلأندی
+lang.it	ئیتالیایی
+lang.iu	ئینوکتیتوٙت
+lang.iw	عئبری
+lang.ja	جاپوٙنی
+lang.jv	جاڤئ یی
+lang.ka	گورجی
+lang.ki	کیکیوٙ
+lang.kk	قأزاق
+lang.kl	کالالیسوٙت
+lang.km	خئمئر
+lang.kn	کاناد
+lang.ko	کورئ یی
+lang.ks	کأشمیری
+lang.ku	کوردی کورمانجی
+lang.kw	کورنیش
+lang.ky	قئرقیزی
+lang.la	لاتین
+lang.lb	لوٙکزامبوٙرگی
+lang.lg	گاندا
+lang.ln	لینگالا
+lang.lo	لاو
+lang.lt	لیتوڤانیایی
+lang.lu	لوٙبا کاتانگا
+lang.lv	لاتوڤیایی
+lang.mg	مالاگاشی
+lang.mi	مائوری
+lang.mk	مأقدوٙنی
+lang.ml	مالایام
+lang.mn	موغولی
+lang.mr	مأراتی
+lang.ms	مالایی
+lang.mt	مالتی
+lang.my	بئرمئ یی
+lang.nb	نورڤئجی بوٙکمال
+lang.nd	نئدئبئلئ شومالی
+lang.ne	نئپالی
+lang.nl	ھولأندی
+lang.nn	نورڤئجی نینورسک
+lang.om	ئوروموٙ
+lang.or	ئوریا
+lang.pa	پأنجابی
+lang.pl	لأھئستانی
+lang.ps	پأشتوٙ
+lang.pt	پورتئغالی
+lang.qu	کوچوٙا
+lang.rm	رومانش
+lang.rn	راندی
+lang.ro	رومانیایی
+lang.ru	روٙسی
+lang.rw	کینیاروآندا
+lang.sa	سانسکئریت
+lang.sd	سئندی
+lang.se	سامی شومالی
+lang.sg	سانگو
+lang.si	سینھالا
+lang.sk	ئسلوڤاکی
+lang.sl	ئسلوڤئنیایی
+lang.sn	شونا
+lang.so	سوٙمالی
+lang.sq	آلبانی
+lang.sr	سئربی
+lang.su	سوٙدانی
+lang.sv	سوٙئدی
+lang.sw	سأڤاحیلی
+lang.ta	تامیل
+lang.te	تئلئگو
+lang.tg	تاجیکی
+lang.th	تایلأندی
+lang.ti	تیگرینیا
+lang.tk	تورکأمأنی
+lang.to	توٙنگان
+lang.tr	تورکی
+lang.tt	تاتار
+lang.ug	ئویغوٙر
+lang.uk	ئوکراینی
+lang.ur	ئوردوٙ
+lang.uz	ئوزبأکی
+lang.vi	ڤییئتنامی
+lang.wo	ڤولوف
+lang.xh	خوٙسا
+lang.yo	یوروبا
+lang.zh	چینی
+lang.zu	زولو
+country.BR	بئرئزیل
+country.CN	چین
+country.DE	آلمان
+country.FR	فأرانسە
+country.GB	بیریتانیا گأپ
+country.IN	ھئن
+country.IT	ئیتالیا
+country.JP	جاپوٙن
+country.RU	روٙسیە
+country.US	ڤولاتیا یأکاگئرتە
+cur.IQD	د.ع.‏

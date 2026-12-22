@@ -1,0 +1,7 @@
+months	Januare	Febuare	Mas	Eprel	Mei	Jun	Julae	Ogus	Septemba	Oktoba	Novemba	Disemba	
+shortMonths	Januare	Febuare	Mas	Eprel	Mei	Jun	Julae	Ogus	Septemba	Oktoba	Novemba	Disemba	
+weekdays		Sande	Mande	Tiusde	Wenesde	Tosde	Fraede	Satade
+shortWeekdays		Sande	Mande	Tiusde	Wenesde	Tosde	Fraede	Satade
+lang.en	Ingglis
+country.SB	Solomon Aelan
+cur.SBD	$

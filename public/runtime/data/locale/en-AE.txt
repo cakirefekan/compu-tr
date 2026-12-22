@@ -1,0 +1,3 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	AED	AED	%	‰	-
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+week	2	1

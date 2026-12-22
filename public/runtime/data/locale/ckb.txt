@@ -1,0 +1,434 @@
+dfs	٠	٬	٫	؉	٪	#	؛	-	اس	∞	NaN	٫	٬	¤	XXX	٪	؉	‏-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	پێش زایین	زایینی
+ampm	ب.ن	د.ن
+months	کانوونی دووەم	شوبات	ئازار	نیسان	ئایار	حوزەیران	تەمووز	ئاب	ئەیلوول	تشرینی یەکەم	تشرینی دووەم	کانونی یەکەم	
+shortMonths	کانوونی دووەم	شوبات	ئازار	نیسان	ئایار	حوزەیران	تەمووز	ئاب	ئەیلوول	تشرینی یەکەم	تشرینی دووەم	کانونی یەکەم	
+weekdays		یەکشەممە	دووشەممە	سێشەممە	چوارشەممە	پێنجشەممە	ھەینی	شەممە
+shortWeekdays		یەکشەممە	دووشەممە	سێشەممە	چوارشەممە	پێنجشەممە	ھەینی	شەممە
+date	y MMMM d, EEEE	dی MMMMی y	y MMM d	y-MM-dd
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.aa	ئەفار
+lang.ab	ئەبخازی
+lang.af	ئەفریکانس
+lang.ak	ئاکان
+lang.am	ئەمھەری
+lang.an	ئاراگۆنی
+lang.ar	عەرەبی
+lang.as	ئاسامی
+lang.av	ئەڤاری
+lang.ay	ئایمارا
+lang.az	ئازەربایجانی
+lang.ba	باشکیەر
+lang.be	بیلاڕووسی
+lang.bg	بۆلگاری
+lang.bi	بیسلاما
+lang.bm	بامبارا
+lang.bn	بەنگلادێشی
+lang.bo	تەبەتی
+lang.br	برێتونی
+lang.bs	بۆسنی
+lang.ca	كاتالۆنی
+lang.ce	چیچانی
+lang.ch	چامۆرۆ
+lang.co	کۆرسیکی
+lang.cs	چێکی
+lang.cu	سلاویی کلیسەیی
+lang.cv	چووڤاشی
+lang.cy	وێلزی
+lang.da	دانماركی
+lang.de	ئەڵمانی
+lang.dv	دیڤێهی
+lang.dz	دزوونگخا
+lang.ee	ئێوێیی
+lang.el	یۆنانی
+lang.en	ئینگلیزی
+lang.eo	ئێسپیرانتۆ
+lang.es	ئیسپانی
+lang.et	ئیستۆنی
+lang.eu	باسکی
+lang.fa	فارسی
+lang.ff	فوولایی
+lang.fi	فینلەندی
+lang.fj	فیجی
+lang.fo	فەرۆیی
+lang.fr	فەرەنسی
+lang.fy	فریسیی ڕۆژاوا
+lang.ga	ئیرلەندی
+lang.gd	گه‌لیكی سكۆتله‌ندی
+lang.gl	گالیسی
+lang.gn	گووارانی
+lang.gu	گوجاراتی
+lang.gv	مانکی
+lang.ha	هائووسا
+lang.he	عیبری
+lang.hi	هیندی
+lang.hr	كرواتی
+lang.ht	کریولی هائیتی
+lang.hu	هەنگاری
+lang.hy	ئەرمەنی
+lang.hz	هێرێرۆ
+lang.ia	ئینترلینگووا
+lang.id	ئیندۆنیزی
+lang.ig	ئیگبۆ
+lang.ii	سیچوان یی
+lang.in	ئیندۆنیزی
+lang.io	ئیدۆ
+lang.is	ئیسلەندی
+lang.it	ئیتالی
+lang.iu	ئینوکتیتوت
+lang.iw	عیبری
+lang.ja	ژاپۆنی
+lang.ji	ییدیش
+lang.jv	جاڤایی
+lang.ka	گۆرجستانی
+lang.ki	کیکوویوو
+lang.kj	کوانیاما
+lang.kk	کازاخی
+lang.kl	کالالیسووت
+lang.km	خمێر
+lang.kn	کاننادا
+lang.ko	كۆری
+lang.kr	کانووری
+lang.ks	کەشمیری
+lang.ku	کوردی
+lang.kv	کۆمی
+lang.kw	کۆڕنی
+lang.ky	كرگیزی
+lang.la	لاتینی
+lang.lb	لوکسەمبورگی
+lang.lg	گاندا
+lang.li	لیمبورگی
+lang.ln	لينگالا
+lang.lo	لائۆیی
+lang.lt	لیتوانی
+lang.lu	لووبا کاتانگا
+lang.lv	لێتۆنی
+lang.mg	مالاگاسی
+lang.mh	مارشاڵی
+lang.mi	مائۆری
+lang.mk	ماكێدۆنی
+lang.ml	مالایالام
+lang.mn	مەنگۆلی
+lang.mr	ماراتی
+lang.ms	مالیزی
+lang.mt	ماڵتی
+lang.my	میانماری
+lang.na	نائوروو
+lang.nb	نەرویژیی بۆکمال
+lang.nd	ئندێبێلێی باکوور
+lang.ne	نیپالی
+lang.ng	ندۆنگا
+lang.nl	هۆڵەندی
+lang.nn	نەرویژیی نینۆرسک
+lang.no	نۆروێژی
+lang.nr	ئندێبێلێی باشوور
+lang.nv	ناڤاجۆ
+lang.ny	نیانجا
+lang.oc	ئۆکسیتانی
+lang.om	ئۆرۆمۆ
+lang.or	ئۆدیا
+lang.os	ئۆسێتی
+lang.pa	پەنجابی
+lang.pl	پۆڵەندی
+lang.ps	پەشتوو
+lang.pt	پورتوگالی
+lang.qu	کێچوا
+lang.rm	ڕۆمانش
+lang.rn	ڕووندی
+lang.ro	ڕۆمانی
+lang.ru	ڕووسی
+lang.rw	کینیارواندا
+lang.sa	سانسکريت
+lang.sc	ساردینی
+lang.sd	سيندی
+lang.se	سامیی باکوور
+lang.sg	سانگۆ
+lang.si	سینهالی
+lang.sk	سلۆڤاكی
+lang.sl	سلۆڤێنی
+lang.sm	سامۆیی
+lang.sn	شۆنا
+lang.so	سۆمالی
+lang.sq	ئەڵبانی
+lang.sr	سربی
+lang.ss	سواتی
+lang.st	سۆتۆی باشوور
+lang.su	سوندانی
+lang.sv	سویدی
+lang.sw	سواهیلی
+lang.ta	تامیلی
+lang.te	تێلووگوو
+lang.tg	تاجیکی
+lang.th	تایلەندی
+lang.ti	تیگرینیا
+lang.tk	تورکمانی
+lang.tn	تسوانا
+lang.to	تۆنگان
+lang.tr	تورکی
+lang.ts	تسۆنگا
+lang.tt	تاتاری
+lang.ty	تاهیتی
+lang.ug	ئۆیخۆری
+lang.uk	ئۆكراینی
+lang.ur	ئۆردوو
+lang.uz	ئوزبەکی
+lang.ve	ڤێندا
+lang.vi	ڤیەتنامی
+lang.vo	ڤۆلاپووک
+lang.wa	والوون
+lang.wo	وۆلۆف
+lang.xh	سسوسا
+lang.yi	ییدیش
+lang.yo	یۆرووبا
+lang.zh	چینی
+lang.zu	زوولوو
+country.AD	ئاندۆرا
+country.AE	میرنشینە یەکگرتووە عەرەبییەکان
+country.AF	ئەفغانستان
+country.AG	ئانتیگوا و باربودا
+country.AI	ئانگویلا
+country.AL	ئەڵبانیا
+country.AM	ئەرمەنستان
+country.AO	ئەنگۆلا
+country.AQ	ئانتارکتیکا
+country.AR	ئەرژەنتین
+country.AS	ساموای ئەمەریکایی
+country.AT	نەمسا
+country.AU	ئوسترالیا
+country.AW	ئارووبا
+country.AX	دوورگەکانی ئالاند
+country.AZ	ئازەربایجان
+country.BA	بۆسنیا و ھەرزەگۆڤینا
+country.BB	باربادۆس
+country.BD	بەنگلادیش
+country.BE	بەلژیک
+country.BF	بورکینافاسۆ
+country.BG	بولگاریا
+country.BH	بەحرەین
+country.BI	بوروندی
+country.BJ	بێنین
+country.BL	سەن بارتێلێمی
+country.BM	بێرموودا
+country.BN	بروونای
+country.BO	بۆلیڤیا
+country.BQ	دوورگە کاریبیەکانی هۆڵەندا
+country.BR	برازیل
+country.BS	بەھاما
+country.BT	بووتان
+country.BV	دوورگەی بووڤێ
+country.BW	بۆتسوانا
+country.BY	بیلاڕووس
+country.BZ	بەلیز
+country.CA	کەنەدا
+country.CC	دوورگەکانی کیلینگ
+country.CD	کۆنگۆ کینشاسا
+country.CF	کۆماری ئەفریقای ناوەڕاست
+country.CG	کۆنگۆ برازاڤیل
+country.CH	سویسڕا
+country.CI	کۆتدیڤوار
+country.CK	دوورگەکانی کوک
+country.CL	چیلی
+country.CM	کامیرۆن
+country.CN	چین
+country.CO	کۆلۆمبیا
+country.CR	کۆستاریکا
+country.CU	کووبا
+country.CV	کەیپڤەرد
+country.CW	کوراچاو
+country.CX	دوورگەی کریسمس
+country.CY	قیبرس
+country.CZ	کۆماری چیک
+country.DE	ئەڵمانیا
+country.DJ	جیبووتی
+country.DK	دانمارک
+country.DM	دۆمینیکا
+country.DO	کۆماری دۆمینیکا
+country.DZ	جەزایر
+country.EC	ئیکوادۆر
+country.EE	ئیستۆنیا
+country.EG	میسر
+country.EH	سەحرای ڕۆژاوا
+country.ER	ئەریتریا
+country.ES	ئیسپانیا
+country.ET	ئەتیۆپیا
+country.FI	فینلاند
+country.FJ	فیجی
+country.FK	دوورگەکانی مالڤیناس (دوورگەکانی فاڵکلاند)
+country.FM	مایکرۆنیزیا
+country.FO	دوورگەکانی فارەو
+country.FR	فەڕەنسا
+country.GA	گابۆن
+country.GB	شانشینی یەکگرتوو
+country.GD	گرینادا
+country.GE	گورجستان
+country.GF	گیانای فەرەنسا
+country.GG	گێرنزی
+country.GH	غەنا
+country.GI	گیبرالتار
+country.GL	گرینلاند
+country.GM	گامبیا
+country.GN	گینێ
+country.GP	گوادێلۆپ
+country.GQ	گینێی ئیستوایی
+country.GR	یۆنان
+country.GS	دوورگەکانی جۆرجیا و ساندویچی باشوور
+country.GT	گواتیمالا
+country.GU	گوام
+country.GW	گینێ بیساو
+country.GY	گویانا
+country.HK	هۆنگ کۆنگ
+country.HM	دوورگەکانی هێرد و مەکدانڵد
+country.HN	ھۆندووراس
+country.HR	کرۆواتیا
+country.HT	ھایتی
+country.HU	هەنگاریا
+country.ID	ئیندۆنیزیا
+country.IE	ئیرلەند
+country.IL	ئیسرائیل
+country.IM	دوورگەی مان
+country.IN	ھیندستان
+country.IQ	عێراق
+country.IR	ئێران
+country.IS	ئایسلەند
+country.IT	ئیتالیا
+country.JE	جێرسی
+country.JM	جامایکا
+country.JO	ئوردن
+country.JP	ژاپۆن
+country.KE	کینیا
+country.KG	کرگیزستان
+country.KH	کەمبۆدیا
+country.KI	کیریباس
+country.KM	دوورگەکانی کۆمۆر
+country.KN	سەن کیتس و نیڤیس
+country.KP	کۆریای باکوور
+country.KR	کۆریای باشوور
+country.KW	کوەیت
+country.KY	دوورگەکانی کایمان
+country.KZ	کازاخستان
+country.LA	لاوس
+country.LB	لوبنان
+country.LC	سەن لووسیا
+country.LI	لیختنشتاین
+country.LK	سریلانکا
+country.LR	لیبەریا
+country.LS	لەسۆتۆ
+country.LT	لیتوانایا
+country.LU	لوکسەمبورگ
+country.LV	لاتڤیا
+country.LY	لیبیا
+country.MA	مەغریب
+country.MC	مۆناکۆ
+country.MD	مۆلدۆڤا
+country.ME	مۆنتینیگرۆ
+country.MF	سەن مارتین
+country.MG	ماداگاسکار
+country.MH	دوورگەکانی مارشاڵ
+country.MK	مەکدۆنیای باکوور
+country.ML	مالی
+country.MM	میانمار
+country.MN	مەنگۆلیا
+country.MO	ماکائۆ
+country.MP	دوورگەکانی ماریانای باکوور
+country.MQ	مارتینیک
+country.MR	مۆریتانیا
+country.MS	مۆنتسێرات
+country.MT	ماڵتا
+country.MU	مووریتیووس
+country.MV	مالدیڤ
+country.MW	مالاوی
+country.MX	مەکسیک
+country.MY	مالیزیا
+country.MZ	مۆزامبیک
+country.NA	نامیبیا
+country.NC	نیووکالێدۆنیا
+country.NE	نیجەر
+country.NF	دوورگەی نۆرفۆڵک
+country.NG	نیجریا
+country.NI	نیکاراگوا
+country.NL	ھۆڵەندا
+country.NO	نۆرویژ
+country.NP	نیپال
+country.NR	نائوروو
+country.NU	نیووئی
+country.NZ	نیوزیلاند
+country.OM	عومان
+country.PA	پاناما
+country.PE	پێروو
+country.PF	پۆلینیسیای فەرەنسا
+country.PG	پاپوا گینێی نوێ
+country.PH	فلیپین
+country.PK	پاکستان
+country.PL	پۆڵەندا
+country.PM	سەن پیێر و میکێلۆن
+country.PN	دوورگەکانی پیتکەرن
+country.PR	پۆرتۆڕیکۆ
+country.PS	ناوچە فەلەستینیەکان
+country.PT	پورتوگال
+country.PW	پالاو
+country.PY	پاراگوای
+country.QA	قەتەر
+country.RE	ڕییوونیەن
+country.RO	ڕۆمانیا
+country.RS	سربیا
+country.RU	ڕووسیا
+country.RW	ڕواندا
+country.SA	عەرەبستانی سەعوودی
+country.SB	دوورگەکانی سلێمان
+country.SC	سیشێل
+country.SD	سوودان
+country.SE	سوید
+country.SG	سینگاپور
+country.SH	سەن هێلێنا
+country.SI	سلۆڤێنیا
+country.SJ	سڤالبارد و یان مایەن
+country.SK	سلۆڤاکیا
+country.SL	سیەرالیۆن
+country.SM	سان مارینۆ
+country.SN	سێنێگاڵ
+country.SO	سۆمالیا
+country.SR	سورینام
+country.SS	سوودانی باشوور
+country.ST	ساوتۆمێ و پرینسیپی
+country.SV	ئێلسالڤادۆر
+country.SX	سینت مارتن
+country.SY	سووریا
+country.SZ	سوازیلاند
+country.TC	دوورگەکانی تورکس و کایکۆس
+country.TD	چاد
+country.TF	هەرێمە باشووریەکانی فەرەنسا
+country.TG	تۆگۆ
+country.TH	تایلەند
+country.TJ	تاجیکستان
+country.TK	تۆکێلاو
+country.TL	تیمۆری ڕۆژھەڵات
+country.TM	تورکمانستان
+country.TN	توونس
+country.TO	تۆنگا
+country.TR	تورکیا
+country.TT	ترینیداد و تۆباگو
+country.TV	تووڤالوو
+country.TW	تایوان
+country.TZ	تانزانیا
+country.UA	ئۆکرانیا
+country.UG	ئوگاندا
+country.UM	دوورگەکانی دەرەوەی ئەمریکا
+country.US	ویلایەتە یەکگرتووەکان
+country.UY	ئوروگوای
+country.UZ	ئوزبەکستان
+country.VA	ڤاتیکان
+country.VC	سەینت ڤینسەنت و گرینادینز
+country.VE	ڤەنزوێلا
+country.VG	دوورگەکانی ڤیرجنی بەریتانیا
+country.VI	دوورگەکانی ڤیرجنی ئەمەریکا
+country.VN	ڤیەتنام
+country.VU	ڤانوواتوو
+country.WF	والیس و فوتونا
+country.WS	ساموا
+country.YE	یەمەن
+country.YT	مایۆت
+country.ZA	ئەفریقای باشوور
+country.ZM	زامبیا
+country.ZW	زیمبابوی
+cur.IQD	د.ع.‏

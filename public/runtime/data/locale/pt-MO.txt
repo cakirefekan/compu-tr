@@ -1,0 +1,102 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	MOP$	MOP	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+ampm	da manhã	da tarde
+shortWeekdays		domingo	segunda	terça	quarta	quinta	sexta	sábado
+date	EEEE, d 'de' MMMM 'de' y	d 'de' MMMM 'de' y	dd/MM/y	dd/MM/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.af	africanês
+lang.av	avar
+lang.bn	bengalês
+lang.co	córsico
+lang.cs	checo
+lang.cv	chuvash
+lang.et	estónio
+lang.fy	frísico ocidental
+lang.ha	haúça
+lang.hi	hindi
+lang.hy	arménio
+lang.kl	gronelandês
+lang.lg	ganda
+lang.mk	macedónio
+lang.mr	marata
+lang.nb	norueguês bokmål
+lang.nl	neerlandês
+lang.nn	norueguês nynorsk
+lang.oc	occitano
+lang.os	ossético
+lang.pl	polaco
+lang.ps	pastó
+lang.se	sami do norte
+lang.sn	shona
+lang.st	sesoto
+lang.te	telugu
+lang.tg	tajique
+lang.tk	turcomano
+lang.to	tonga
+lang.tt	tatar
+lang.uz	usbeque
+lang.wo	uólofe
+lang.xh	xosa
+lang.yo	ioruba
+country.AM	Arménia
+country.AX	Alanda
+country.BD	Bangladeche
+country.BH	Barém
+country.BJ	Benim
+country.BS	Baamas
+country.CC	Ilhas dos Cocos (Keeling)
+country.CD	Congo-Kinshasa
+country.CG	Congo-Brazzaville
+country.CI	Côte d’Ivoire (Costa do Marfim)
+country.CW	Curaçau
+country.CX	Ilha do Natal
+country.CZ	Chéquia
+country.DJ	Jibuti
+country.DM	Domínica
+country.EE	Estónia
+country.EH	Sara Ocidental
+country.FK	Ilhas Falkland
+country.GG	Guernesey
+country.GL	Gronelândia
+country.GU	Guame
+country.IR	Irão
+country.KE	Quénia
+country.KI	Quiribáti
+country.KN	São Cristóvão e Neves
+country.KW	Koweit
+country.KY	Ilhas Caimão
+country.LI	Listenstaine
+country.LK	Sri Lanca
+country.LV	Letónia
+country.MC	Mónaco
+country.MF	São Martinho (Saint-Martin)
+country.MG	Madagáscar
+country.MK	Macedónia do Norte
+country.MS	Monserrate
+country.MU	Maurícia
+country.MW	Maláui
+country.NC	Nova Caledónia
+country.NU	Niuê
+country.PL	Polónia
+country.PS	Territórios palestinianos
+country.RO	Roménia
+country.SI	Eslovénia
+country.SM	São Marinho
+country.SV	Salvador
+country.SX	São Martinho (Sint Maarten)
+country.TF	Territórios Austrais Franceses
+country.TJ	Tajiquistão
+country.TK	Toquelau
+country.TM	Turquemenistão
+country.TT	Trindade e Tobago
+country.UM	Ilhas Menores Afastadas dos EUA
+country.UZ	Usbequistão
+country.VI	Ilhas Virgens dos EUA
+country.VN	Vietname
+country.YE	Iémen
+country.YT	Maiote
+country.ZW	Zimbabué
+cur.PTE	​
+cur.MOP	MOP$
+cur.PHP

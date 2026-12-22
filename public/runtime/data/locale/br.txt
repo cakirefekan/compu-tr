@@ -1,0 +1,357 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	a-raok J.K.	goude J.K.
+ampm	A.M.	G.M.
+months	Genver	Cʼhwevrer	Meurzh	Ebrel	Mae	Mezheven	Gouere	Eost	Gwengolo	Here	Du	Kerzu	
+shortMonths	Gen.	Cʼhwe.	Meur.	Ebr.	Mae	Mezh.	Goue.	Eost	Gwen.	Here	Du	Kzu.	
+weekdays		Sul	Lun	Meurzh	Mercʼher	Yaou	Gwener	Sadorn
+shortWeekdays		Sul	Lun	Meu.	Mer.	Yaou	Gwe.	Sad.
+date	EEEE d MMMM y	d MMMM y	d MMM y	dd/MM/y
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1} {0}
+lang.aa	afar
+lang.ab	abkhazeg
+lang.ae	avesteg
+lang.af	afrikaans
+lang.ak	akan
+lang.am	amhareg
+lang.an	aragoneg
+lang.ar	arabeg
+lang.as	asameg
+lang.av	avar
+lang.ay	aymara
+lang.az	azerbaidjaneg
+lang.ba	bachkir
+lang.be	belaruseg
+lang.bg	bulgareg
+lang.bi	bislama
+lang.bm	bambara
+lang.bn	bengali
+lang.bo	tibetaneg
+lang.br	brezhoneg
+lang.bs	bosneg
+lang.ca	katalaneg
+lang.ce	tchetcheneg
+lang.ch	chamorru
+lang.co	korseg
+lang.cr	kri
+lang.cs	tchekeg
+lang.cu	slavoneg iliz
+lang.cv	tchouvatch
+lang.cy	kembraeg
+lang.da	daneg
+lang.de	alamaneg
+lang.dv	divehi
+lang.dz	dzongkha
+lang.ee	ewe
+lang.el	gresianeg
+lang.en	saozneg
+lang.eo	esperanteg
+lang.es	spagnoleg
+lang.et	estoneg
+lang.eu	euskareg
+lang.fa	perseg
+lang.ff	fula
+lang.fi	finneg
+lang.fj	fidjieg
+lang.fo	faeroeg
+lang.fr	galleg
+lang.fy	frizeg ar Cʼhornôg
+lang.ga	iwerzhoneg
+lang.gd	skoseg
+lang.gl	galizeg
+lang.gn	guarani
+lang.gu	gujarati
+lang.gv	manaveg
+lang.ha	haousa
+lang.he	hebraeg
+lang.hi	hindi
+lang.ho	hiri motu
+lang.hr	kroateg
+lang.ht	haitieg
+lang.hu	hungareg
+lang.hy	armenianeg
+lang.hz	herero
+lang.ia	interlingua
+lang.id	indonezeg
+lang.ie	interlingue
+lang.ig	igbo
+lang.ii	yieg Sichuan
+lang.ik	inupiaq
+lang.in	indonezeg
+lang.io	ido
+lang.is	islandeg
+lang.it	italianeg
+lang.iu	inuktitut
+lang.iw	hebraeg
+lang.ja	japaneg
+lang.ji	yiddish
+lang.jv	javaneg
+lang.ka	jorjianeg
+lang.kg	kongo
+lang.ki	kikuyu
+lang.kj	kwanyama
+lang.kk	kazak
+lang.kl	greunlandeg
+lang.km	khmer
+lang.kn	kanareg
+lang.ko	koreaneg
+lang.kr	kanouri
+lang.ks	kashmiri
+lang.ku	kurdeg
+lang.kv	komieg
+lang.kw	kerneveureg
+lang.ky	kirgiz
+lang.la	latin
+lang.lb	luksembourgeg
+lang.lg	ganda
+lang.li	limbourgeg
+lang.ln	lingala
+lang.lo	laoseg
+lang.lt	lituaneg
+lang.lu	luba-katanga
+lang.lv	latvieg
+lang.mg	malgacheg
+lang.mh	marshall
+lang.mi	maori
+lang.mk	makedoneg
+lang.ml	malayalam
+lang.mn	mongoleg
+lang.mr	marathi
+lang.ms	malayseg
+lang.mt	malteg
+lang.my	birmaneg
+lang.na	naurueg
+lang.nb	norvegeg bokmål
+lang.nd	ndebele an Norzh
+lang.ne	nepaleg
+lang.ng	ndonga
+lang.nl	nederlandeg
+lang.nn	norvegeg nynorsk
+lang.no	norvegeg
+lang.nr	ndebele ar Su
+lang.nv	navacʼho
+lang.ny	nyanja
+lang.oc	okitaneg
+lang.oj	ojibweg
+lang.om	oromoeg
+lang.or	oriya
+lang.os	oseteg
+lang.pa	punjabi
+lang.pi	pali
+lang.pl	poloneg
+lang.ps	pachto
+lang.pt	portugaleg
+lang.qu	kechuaeg
+lang.rm	romañcheg
+lang.rn	rundi
+lang.ro	roumaneg
+lang.ru	rusianeg
+lang.rw	kinyarwanda
+lang.sa	sanskriteg
+lang.sc	sardeg
+lang.sd	sindhi
+lang.se	sámi an Norzh
+lang.sg	sango
+lang.si	singhaleg
+lang.sk	slovakeg
+lang.sl	sloveneg
+lang.sm	samoan
+lang.sn	shona
+lang.so	somali
+lang.sq	albaneg
+lang.sr	serbeg
+lang.ss	swati
+lang.st	sotho ar Su
+lang.su	sundaneg
+lang.sv	svedeg
+lang.sw	swahili
+lang.ta	tamileg
+lang.te	telougou
+lang.tg	tadjik
+lang.th	thai
+lang.ti	tigrigna
+lang.tk	turkmeneg
+lang.tl	tagalog
+lang.tn	tswana
+lang.to	tonga
+lang.tr	turkeg
+lang.ts	tsonga
+lang.tt	tatar
+lang.tw	twi
+lang.ty	tahitianeg
+lang.ug	ouigoureg
+lang.uk	ukraineg
+lang.ur	ourdou
+lang.uz	ouzbekeg
+lang.ve	venda
+lang.vi	vietnameg
+lang.vo	volapük
+lang.wa	walloneg
+lang.wo	wolof
+lang.xh	xhosa
+lang.yi	yiddish
+lang.yo	yorouba
+lang.za	zhuang
+lang.zh	sinaeg
+lang.zu	zouloueg
+country.AE	Emirelezhioù Arab Unanet
+country.AG	Antigua ha Barbuda
+country.AQ	Antarktika
+country.AR	Arcʼhantina
+country.AS	Samoa Amerikan
+country.AT	Aostria
+country.AU	Aostralia
+country.AX	Inizi Åland
+country.AZ	Azerbaidjan
+country.BA	Bosnia ha Herzegovina
+country.BE	Belgia
+country.BH	Bahrein
+country.BL	Saint Barthélemy
+country.BQ	Karib Nederlandat
+country.BT	Bhoutan
+country.BV	Enez Bouvet
+country.CA	Kanada
+country.CC	Inizi Kokoz
+country.CD	Kongo - Kinshasa
+country.CF	Republik Kreizafrikan
+country.CG	Kongo - Brazzaville
+country.CH	Suis
+country.CI	Aod an Olifant
+country.CK	Inizi Cook
+country.CM	Kameroun
+country.CN	Sina
+country.CO	Kolombia
+country.CU	Kuba
+country.CV	Kab-Glas
+country.CX	Enez Christmas
+country.CY	Kiprenez
+country.CZ	Tchekia
+country.DE	Alamagn
+country.DK	Danmark
+country.DO	Republik Dominikan
+country.DZ	Aljeria
+country.EG	Egipt
+country.EH	Sahara ar Cʼhornôg
+country.ES	Spagn
+country.ET	Etiopia
+country.FJ	Fidji
+country.FK	Inizi Falkland
+country.FM	Mikronezia
+country.FO	Inizi Faero
+country.FR	Frañs
+country.GB	Rouantelezh-Unanet
+country.GE	Jorjia
+country.GF	Gwiana cʼhall
+country.GG	Gwernenez
+country.GI	Jibraltar
+country.GL	Greunland
+country.GN	Ginea
+country.GP	Gwadeloup
+country.GQ	Ginea ar Cʼheheder
+country.GR	Gres
+country.GS	Inizi Georgia ar Su hag Inizi Sandwich ar Su
+country.GW	Ginea-Bissau
+country.HK	Hong Kong RMD Sina
+country.HM	Inizi Heard ha McDonald
+country.HR	Kroatia
+country.HU	Hungaria
+country.ID	Indonezia
+country.IE	Iwerzhon
+country.IM	Enez Vanav
+country.IS	Island
+country.IT	Italia
+country.JE	Jerzenez
+country.JM	Jamaika
+country.JO	Jordania
+country.KH	Kambodja
+country.KM	Komorez
+country.KN	Saint Kitts ha Nevis
+country.KP	Korea an Norzh
+country.KR	Korea ar Su
+country.KW	Koweit
+country.KY	Inizi Cayman
+country.KZ	Kazakstan
+country.LB	Liban
+country.LC	Saint Lucia
+country.LT	Lituania
+country.LU	Luksembourg
+country.LY	Libia
+country.MA	Maroko
+country.MF	Saint Martin
+country.MG	Madagaskar
+country.MH	Inizi Marshall
+country.MK	Makedonia an Norzh
+country.MM	Myanmar (Birmania)
+country.MO	Macau RMD Sina
+country.MP	Inizi Mariana an Norzh
+country.MQ	Martinik
+country.MR	Maouritania
+country.MU	Moris
+country.MV	Maldivez
+country.MX	Mecʼhiko
+country.MZ	Mozambik
+country.NC	Kaledonia Nevez
+country.NF	Enez Norfolk
+country.NL	Izelvroioù
+country.NO	Norvegia
+country.NZ	Zeland-Nevez
+country.PA	Panamá
+country.PE	Perou
+country.PF	Polinezia Cʼhall
+country.PG	Papoua Ginea-Nevez
+country.PH	Filipinez
+country.PL	Polonia
+country.PM	Sant-Pêr-ha-Mikelon
+country.PN	Enez Pitcairn
+country.PS	Tiriadoù Palestina
+country.RE	Ar Reünion
+country.RO	Roumania
+country.RU	Rusia
+country.SA	Arabia Saoudat
+country.SB	Inizi Salomon
+country.SC	Sechelez
+country.SD	Soudan
+country.SE	Sveden
+country.SG	Singapour
+country.SH	Saint-Helena
+country.SJ	Svalbard
+country.SR	Surinam
+country.SS	Susoudan
+country.ST	São Tomé ha Príncipe
+country.SV	Salvador
+country.SY	Siria
+country.TC	Inizi Turks ha Caicos
+country.TD	Tchad
+country.TF	Douaroù aostral Frañs
+country.TJ	Tadjikistan
+country.TN	Tunizia
+country.TR	Turkia
+country.TT	Trinidad ha Tobago
+country.UA	Ukraina
+country.UG	Ouganda
+country.UM	Inizi diabell ar Stadoù-Unanet
+country.US	Stadoù-Unanet
+country.UZ	Ouzbekistan
+country.VA	Vatikan
+country.VC	Sant Visant hag ar Grenadinez
+country.VG	Inizi Gwercʼh Breizh-Veur
+country.VI	Inizi Gwercʼh ar Stadoù-Unanet
+country.VN	Viêt Nam
+country.WF	Wallis ha Futuna
+country.ZA	Suafrika
+cur.AUD	$A
+cur.GBP	£ RU
+cur.NZD	$ ZN
+cur.CAD	$CA
+cur.USD	$ SU
+cur.HKD	$ HK
+cur.JPY
+cur.KRW
+cur.VND
+cur.XCD
+cur.ILS
+cur.BRL
+cur.TWD
+cur.XXX
+cur.PHP
+cur.CNY

@@ -1,0 +1,102 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	AY	ƐY
+ampm	RW	TŊ
+months	Tiop thar pɛt	Pɛt	Duɔ̱ɔ̱ŋ	Guak	Duät	Kornyoot	Pay yie̱tni	Tho̱o̱r	Tɛɛr	Laath	Kur	Tio̱p in di̱i̱t	
+shortMonths	Tiop	Pɛt	Duɔ̱ɔ̱	Guak	Duä	Kor	Pay	Thoo	Tɛɛ	Laa	Kur	Tid	
+weekdays		Cäŋ kuɔth	Jiec la̱t	Rɛw lätni	Diɔ̱k lätni	Ŋuaan lätni	Dhieec lätni	Bäkɛl lätni
+shortWeekdays		Cäŋ	Jiec	Rɛw	Diɔ̱k	Ŋuaan	Dhieec	Bäkɛl
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/MM/y
+time	zzzz h:mm:ss a	z h:mm:ss a	h:mm:ss a	h:mm a
+lang.ak	Thok aka̱ni
+lang.am	Thok bunyni
+lang.ar	Thok Jalabni
+lang.be	Thok bälärutha
+lang.bg	Thok bälga̱a̱riani
+lang.bn	Thok bängali
+lang.cs	Thok cik
+lang.de	Thok jarmani
+lang.el	Thok girikni
+lang.en	Thok liŋli̱thni
+lang.es	Thok i̱thpaaniani
+lang.fa	Thok perthiani
+lang.fr	Thok pɔrɔthani
+lang.ha	Thok ɣowthani
+lang.hi	Thok ɣändini
+lang.hu	Thok ɣänga̱a̱riɛni
+lang.id	Thok indunithiani
+lang.ig	Thok i̱gboni
+lang.in	Thok indunithiani
+lang.it	Thok i̱taliani
+lang.ja	Thok japanni
+lang.jv	Thok jabanithni
+lang.km	Thok kameeri
+lang.ko	Thok kuriani
+lang.ms	Thok mayɛyni
+lang.my	Thok bormi̱thni
+lang.ne	Thok napalni
+lang.nl	Thok da̱c
+lang.pa	Thok puɔnjabani
+lang.pl	Thok pölicni
+lang.pt	Thok puɔtigali
+lang.ro	Thok ji̱ röm
+lang.ru	Thok ra̱ciaani
+lang.rw	Thok ruaandani
+lang.so	Thok thomaaliani
+lang.sv	Thok i̱thwidicni
+lang.ta	Thok tamilni
+lang.th	Thok tayni
+lang.tr	Thok turkicni
+lang.uk	Thok ukeraanini
+lang.ur	Thok udoni
+lang.vi	Thok betnaamni
+lang.yo	Thok yurubani
+lang.zh	Thok cayna
+lang.zu	Thok dhuluni
+country.AD	Andora
+country.AF	Abganithtan
+country.AG	Antiguaa kɛnɛ Barbuda
+country.AI	Aŋguɛla
+country.AL	Albänia
+country.AM	Aɛrmänia
+country.AO	Aŋgola
+country.AR	Aɛrgentin
+country.AS	Amerika thamow
+country.AT	Athtɛria
+country.AU	Athɔra̱lia
+country.AZ	Adhe̱rbe̱ja̱n
+country.BA	Bothnia kɛnɛ ɣärgobinia
+country.BB	Bärbadoth
+country.BD	Bengeladiec
+country.BE	Be̱lgim
+country.BF	Burkinɛ pa̱thu
+country.BG	Bulga̱a̱ria
+country.BH	Ba̱reen
+country.BJ	Be̱ni̱n
+country.BM	Be̱rmudaa
+country.BN	Burunɛy
+country.BO	Bulibia
+country.BR	Bäraadhiil
+country.BS	Bämuɔth
+country.BT	Buta̱n
+country.BW	Bothiwaana
+country.BY	Be̱lɛruth
+country.BZ	Bilidha
+country.CA	Känɛda
+country.CF	Cɛntrɔl aprika repuɔblic
+country.CG	Kɔŋgɔ
+country.CI	Kodibo̱o̱
+country.CK	Kuk ɣa̱ylɛn
+country.CL	Cili̱
+country.CM	Kɛmɛrun
+country.CN	Cayna
+country.CO	Kolombia
+country.CR	Kothtirika
+country.CV	Kɛp bedi ɣa̱ylɛn
+country.HR	Korwaatia
+country.KH	Kombodia
+country.KM	Komruth
+country.KY	Kaymɛn ɣa̱ylɛn
+country.TD	Ca̱d
+country.VG	Burutic dhuɔ̱ɔ̱l be̱rgin
+cur.GBP	GB£
+cur.SSP	£

@@ -1,0 +1,10 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+ampm	do połedniŏ	po połedniu
+months	stycznia	lutego	marca	kwietnia	moja	czyrwca	lipca	siyrpnia	września	października	listopada	grudnia	
+shortMonths	stycznia	lutego	marca	kwietnia	moja	czyrwca	lipca	siyrpnia	września	października	listopada	grudnia	
+weekdays		niydziela	pyńdziałek	wtorek	strzoda	sztwortek	piōntek	sobota
+shortWeekdays		niydziela	pyńdziałek	wtorek	strzoda	sztwortek	piōntek	sobota
+lang.en	angelski
+country.PL	Polska
+cur.PLN	zł

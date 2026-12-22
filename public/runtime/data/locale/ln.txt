@@ -1,0 +1,266 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	libóso ya	nsima ya Y
+ampm	ntɔ́ngɔ́	mpókwa
+months	sánzá ya yambo	sánzá ya míbalé	sánzá ya mísáto	sánzá ya mínei	sánzá ya mítáno	sánzá ya motóbá	sánzá ya nsambo	sánzá ya mwambe	sánzá ya libwa	sánzá ya zómi	sánzá ya zómi na mɔ̌kɔ́	sánzá ya zómi na míbalé	
+shortMonths	yan	fbl	msi	apl	mai	yun	yul	agt	stb	ɔtb	nvb	dsb	
+weekdays		eyenga	mokɔlɔ mwa yambo	mokɔlɔ mwa míbalé	mokɔlɔ mwa mísáto	mokɔlɔ ya mínéi	mokɔlɔ ya mítáno	mpɔ́sɔ
+shortWeekdays		eye	ybo	mbl	mst	min	mtn	mps
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+lang.ak	akan
+lang.am	liamariki
+lang.ar	lialabo
+lang.be	libyelorisí
+lang.bg	libiligali
+lang.bn	libengali
+lang.cs	litshekɛ
+lang.de	lialemá
+lang.el	ligeleki
+lang.en	lingɛlɛ́sa
+lang.es	lisipanye
+lang.fa	lipelésanɛ
+lang.fr	lifalansɛ́
+lang.ha	hausa
+lang.hi	lihindi
+lang.hu	liongili
+lang.id	lindonezi
+lang.ig	igbo
+lang.in	lindonezi
+lang.it	litaliano
+lang.ja	lizapɔ
+lang.jv	lizava
+lang.km	likambodza
+lang.ko	likoreya
+lang.ln	lingála
+lang.ms	limalezi
+lang.my	libilimá
+lang.ne	linepalɛ
+lang.nl	lifalamá
+lang.pa	lipendzabi
+lang.pl	lipolonɛ
+lang.pt	lipulutugɛ́si
+lang.ro	liromani
+lang.ru	lirisí
+lang.rw	kinyarwanda
+lang.so	lisomali
+lang.sv	lisuwedɛ
+lang.ta	litamuli
+lang.th	litaye
+lang.tr	litiliki
+lang.uk	likrɛni
+lang.ur	liurdu
+lang.vi	liviyetinámi
+lang.yo	yoruba
+lang.zh	lisinwa
+lang.zu	zulu
+country.AD	Andorɛ
+country.AE	Lɛmila alabo
+country.AF	Afiganisitá
+country.AG	Antiga mpé Barbuda
+country.AI	Angiyɛ
+country.AL	Alibani
+country.AM	Amɛni
+country.AO	Angóla
+country.AQ	Antarctique
+country.AR	Arizantinɛ
+country.AS	Samoa ya Ameriki
+country.AT	Otilisi
+country.AU	Ositáli
+country.AZ	Azɛlɛbaizá
+country.BA	Bosini mpé Hezegovine
+country.BB	Barɛbadɛ
+country.BD	Bengalidɛsi
+country.BE	Beleziki
+country.BF	Bukina Faso
+country.BG	Biligari
+country.BH	Bahrɛnɛ
+country.BJ	Benɛ
+country.BN	Brineyi
+country.BO	Bolivi
+country.BR	Brezílɛ
+country.BS	Bahamasɛ
+country.BT	Butáni
+country.BY	Byelorisi
+country.BZ	Belizɛ
+country.CA	Kanada
+country.CD	Republíki ya Kongó Demokratíki
+country.CF	Repibiki ya Afríka ya Káti
+country.CG	Kongo
+country.CH	Swisɛ
+country.CI	Kotídivualɛ
+country.CK	Bisanga bya Kookɛ
+country.CL	Síli
+country.CM	Kamɛrune
+country.CN	Sinɛ
+country.CO	Kolombi
+country.CR	Kositarika
+country.CU	Kiba
+country.CV	Bisanga bya Kapevɛrɛ
+country.CY	Sípɛlɛ
+country.CZ	Shekia
+country.DE	Alemani
+country.DJ	Dzibuti
+country.DK	Danɛmarike
+country.DM	Domínike
+country.DO	Repibiki ya Domínikɛ
+country.DZ	Alizɛri
+country.EC	Ekwatɛ́lɛ
+country.EE	Esitoni
+country.EG	Ezípite
+country.ER	Elitelɛ
+country.ES	Esipanye
+country.ET	Etsíopi
+country.FI	Filandɛ
+country.FJ	Fidzi
+country.FK	Bisanga bya Maluni
+country.FM	Mikronezi
+country.FR	Falánsɛ
+country.GA	Gabɔ
+country.GB	Angɛlɛtɛ́lɛ
+country.GD	Gelenadɛ
+country.GE	Zorzi
+country.GF	Giyanɛ ya Falánsɛ
+country.GG	Guernesey
+country.GH	Gana
+country.GI	Zibatalɛ
+country.GL	Gowelande
+country.GM	Gambi
+country.GN	Ginɛ
+country.GP	Gwadɛlupɛ
+country.GQ	Ginɛ́kwatɛ́lɛ
+country.GR	Geleki
+country.GS	Îles de Géorgie du Sud et Sandwich du Sud
+country.GT	Gwatémala
+country.GU	Gwamɛ
+country.GW	Ginɛbisau
+country.GY	Giyane
+country.HM	Ile Heard et Iles McDonald
+country.HN	Ondurasɛ
+country.HR	Krowasi
+country.HT	Ayiti
+country.HU	Ongili
+country.ID	Indonezi
+country.IE	Irelandɛ
+country.IL	Isirayelɛ
+country.IN	Índɛ
+country.IQ	Iraki
+country.IR	Irâ
+country.IS	Isilandɛ
+country.IT	Itali
+country.JM	Zamaiki
+country.JO	Zɔdani
+country.JP	Zapɔ
+country.KG	Kigizisitá
+country.KH	Kambodza
+country.KM	Komorɛ
+country.KN	Sántu krístofe mpé Nevɛ̀s
+country.KP	Korɛ ya nɔ́rdi
+country.KR	Korɛ ya súdi
+country.KW	Koweti
+country.KY	Bisanga bya Kayíma
+country.KZ	Kazakisitá
+country.LA	Lawosi
+country.LB	Libá
+country.LC	Sántu lisi
+country.LI	Lishɛteni
+country.LK	Sirilanka
+country.LR	Libériya
+country.LS	Lesoto
+country.LT	Litwani
+country.LU	Likisambulu
+country.LV	Letoni
+country.LY	Libí
+country.MA	Marokɛ
+country.MC	Monako
+country.MD	Molidavi
+country.ME	Monténégro
+country.MG	Madagasikari
+country.MH	Bisanga bya Marishalɛ
+country.ML	Malí
+country.MM	Birmanie
+country.MN	Mongolí
+country.MP	Bisanga bya Marianɛ ya nɔ́rdi
+country.MQ	Martiniki
+country.MR	Moritani
+country.MS	Mɔsera
+country.MT	Malitɛ
+country.MU	Morisɛ
+country.MV	Madívɛ
+country.MX	Meksike
+country.MY	Malezi
+country.MZ	Mozambíki
+country.NA	Namibi
+country.NC	Kaledoni ya sika
+country.NE	Nizɛrɛ
+country.NF	Esanga Norfokɛ
+country.NG	Nizerya
+country.NI	Nikaragwa
+country.NL	Olandɛ
+country.NO	Norivezɛ
+country.NP	Nepálɛ
+country.NU	Nyué
+country.NZ	Zelandɛ ya sika
+country.OM	Ománɛ
+country.PE	Péru
+country.PF	Polinezi ya Falánsɛ
+country.PG	Papwazi Ginɛ ya sika
+country.PH	Filipinɛ
+country.PK	Pakisitá
+country.PL	Poloni
+country.PM	Sántu pététo mpé Mikelɔ
+country.PN	Pikairni
+country.PR	Pɔtoriko
+country.PS	Palɛsine
+country.PT	Putúlugɛsi
+country.PY	Palagwei
+country.QA	Katari
+country.RE	Lenyo
+country.RO	Romani
+country.RS	Serbie
+country.RU	Risí
+country.SA	Alabi Sawuditɛ
+country.SB	Bisanga Solomɔ
+country.SC	Sɛshɛlɛ
+country.SD	Sudá
+country.SE	Swédɛ
+country.SG	Singapurɛ
+country.SH	Sántu eleni
+country.SI	Siloveni
+country.SK	Silovaki
+country.SL	Siera Leonɛ
+country.SM	Sántu Marinɛ
+country.SN	Senegalɛ
+country.SO	Somali
+country.SR	Surinamɛ
+country.ST	Sao Tomé mpé Presipɛ
+country.SV	Savadɔrɛ
+country.SY	Sirí
+country.SZ	Swazilandi
+country.TC	Bisanga bya Turki mpé Kaiko
+country.TD	Tsádi
+country.TF	Terres australes et antarctiques françaises
+country.TH	Tailandɛ
+country.TJ	Tazikisitá
+country.TL	Timorɛ ya Moniɛlɛ
+country.TM	Tikɛménisitá
+country.TN	Tinizi
+country.TR	Tiliki
+country.TT	Tinidadɛ mpé Tobago
+country.TW	Taiwanin
+country.TZ	Tanzani
+country.UA	Ikrɛni
+country.US	Ameriki
+country.UY	Irigwei
+country.UZ	Uzibɛkisitá
+country.VA	Vatiká
+country.VC	Sántu vesá mpé Gelenadinɛ
+country.VE	Venézuela
+country.VG	Bisanga bya Vierzi ya Angɛlɛtɛ́lɛ
+country.VI	Bisanga bya Vierzi ya Ameriki
+country.VN	Viyetinamɛ
+country.WF	Walisɛ mpé Futuna
+country.YE	Yemɛnɛ
+country.YT	Mayotɛ
+country.ZA	Afríka ya Súdi
+country.ZM	Zambi
+cur.CDF	FC

@@ -1,0 +1,10 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	FBu	BIF	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0 ¤
+week	2	1
+cur.BIF	FBu
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

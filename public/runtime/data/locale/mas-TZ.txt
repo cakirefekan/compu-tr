@@ -1,0 +1,3 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	TSh	TZS	%	‰	-
+week	2	1
+cur.TZS	TSh

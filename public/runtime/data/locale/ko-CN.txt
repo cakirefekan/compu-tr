@@ -1,0 +1,4 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	CN¥	CNY	%	‰	-
+time	zzzz HH:mm:ss	z HH:mm:ss	HH:mm:ss	HH:mm
+week	2	1
+cur.PHP

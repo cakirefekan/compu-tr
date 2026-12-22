@@ -1,0 +1,438 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BK	KIY
+ampm	Fọ mọ́nin	Fọ ívnin
+months	Jénúári	Fẹ́búári	Mach	Éprel	Mee	Jun	Julai	Ọgọst	Sẹptẹ́mba	Ọktóba	Nọvẹ́mba	Disẹ́mba	
+shortMonths	Jén	Fẹ́b	Mach	Épr	Mee	Jun	Jul	Ọgọ	Sẹp	Ọkt	Nọv	Dis	
+weekdays		Sọ́ndè	Mọ́ndè	Tiúzdè	Wẹ́nẹ́zdè	Tọ́zdè	Fraídè	Sátọdè
+shortWeekdays		Sọ́n	Mọ́n	Tiú	Wẹ́n	Tọ́z	Fraí	Sát
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+time	HH:mm:ss zzzz	H:mm:ss z	HH:mm:ss	HH:mm
+datetime	{1}, {0}	{1}, {0}	{1} {0}	{1} {0}
+lang.ab	Abkházian
+lang.af	Áfríkaans Lángwej
+lang.ak	Akan Lángwej
+lang.am	Amhárík Lángwej
+lang.an	Aragónẹ́sẹ Lángwej
+lang.ar	Arábík Lángwej
+lang.as	Asamíz Lángwej
+lang.av	Afarík Lángwej
+lang.ay	Aymára
+lang.az	Azẹrbaijáni Lángwej
+lang.ba	Bashkír
+lang.be	Bẹlarúsiá Lángwej
+lang.bg	Bọlgériá Lángwej
+lang.bi	Bisláma
+lang.bm	Bambára Lángwej
+lang.bn	Bángla Lángwej
+lang.bo	Tibẹ́tan
+lang.br	Brẹ́tọn Lángwej
+lang.bs	Bọ́sniá Lángwej
+lang.ca	Kátála Lángwej
+lang.ce	Chẹ́chẹn Lángwej
+lang.ch	Chamóro Lángwej
+lang.co	Kọsíkan Lángwej
+lang.cs	Chẹ́k Lángwej
+lang.cu	Chọ́ch Slávik
+lang.cv	Chúvash
+lang.cy	Wẹlsh
+lang.da	Dénísh Lángwej
+lang.de	Jámán Lángwej
+lang.dv	Divẹhí
+lang.dz	Zọ́ngka Lángwej
+lang.ee	Ẹ́wẹ́ Lángwej
+lang.el	Grík Lángwej
+lang.en	Ínglish
+lang.eo	Ẹsperánto Lángwej
+lang.es	Spánish Lángwej
+lang.et	Ẹstóniá Lángwej
+lang.eu	Básk Lángwej
+lang.fa	Pẹ́shiá Lángwej
+lang.ff	Fúlaní Lángwej
+lang.fi	Fínísh Lángwej
+lang.fj	Fíján Lángwej
+lang.fo	Fáróís Lángwej
+lang.fr	Frẹ́nch Lángwej
+lang.fy	Wẹ́stán Frísiá Lángwej
+lang.ga	Aírísh Lángwej
+lang.gd	Gaelík Lángwej ọf Gael Pípol fọ Skọ́tland
+lang.gl	Galísiá Lángwej
+lang.gn	Guáráni Lángwej
+lang.gu	Gujarátí Lángwej
+lang.gv	Mánks Lángwej
+lang.ha	Háusá Lángwej
+lang.he	Híbru Lángwej
+lang.hi	Híndi Lángwej
+lang.hr	Kroéshia Lángwej
+lang.ht	Haítí Kriol
+lang.hu	Họngári Lángwej
+lang.hy	Armẹ́niá Lángwej
+lang.hz	Hẹrẹ́ro
+lang.ia	Intalíngwuá Lángwej
+lang.id	Indoníshia Lángwej
+lang.ie	Intalíngwe Lángwej
+lang.ig	Igbo Lángwej
+lang.ii	Síchuan Yi
+lang.in	Indoníshia Lángwej
+lang.io	Idó Lángwej
+lang.is	Aíslánd Lángwej
+lang.it	Ítáli Lángwej
+lang.iu	Inuktítut
+lang.iw	Híbru Lángwej
+lang.ja	Japan Lángwej
+lang.ji	Yídish
+lang.jv	Javáníz Lángwej
+lang.ka	Jọ́jiá Lángwej
+lang.ki	Kikúyú Lángwej
+lang.kj	Kuanyáma Lángwej
+lang.kk	Kazák Lángwej
+lang.kl	Kalálísút Lángwej
+lang.km	Kmaí Lángwej
+lang.kn	Kánnáda Lángwej
+lang.ko	Koriá Lángwej
+lang.kr	Kánurí Lángwej
+lang.ks	Kashmírí Lángwej
+lang.ku	Kọ́dísh Lángwej
+lang.kv	Komi Lángwej
+lang.kw	Kọ́nish Lángwej
+lang.ky	Kiẹ́gíz Lángwej
+lang.la	Látín Lángwej
+lang.lb	Lọ́ksémbọ́g Lángwej
+lang.lg	Gánda Lángwej
+lang.li	Limbógísh Lángwej
+lang.ln	Lingálá Lángwej
+lang.lo	Láo Lángwej
+lang.lt	Lituéniá Lángwej
+lang.lu	Lúbá-Katángá Lángwej
+lang.lv	Látvián Lángwej
+lang.mg	Malagásí Lángwej
+lang.mh	Máshállís Lángwej
+lang.mi	Maórí Lángwej
+lang.mk	Masẹdóniá Lángwej
+lang.ml	Maléyálám Lángwej
+lang.mn	Mọngóliá Lángwej
+lang.mr	Marátí Lángwej
+lang.ms	Malé Lángwej
+lang.mt	Mọ́ltá Lángwej
+lang.my	Bọ́ma Lángwej
+lang.na	Naúru Lángwej
+lang.nb	Nọwẹ́jiá Bokmál Lángwej
+lang.nd	Nọ́tán Ndẹbẹlẹ Lángwej
+lang.ne	Nẹpálí Lángwej
+lang.ng	Ndónga Lángwej
+lang.nl	Dọch Lángwej
+lang.nn	Nọwẹ́jiá Niúnọsk
+lang.no	Nọ́wẹ́jiá Lángwej
+lang.nr	Sáút Ndẹbẹlẹ Lángwej
+lang.nv	Navájo Lángwej
+lang.ny	Nyánja
+lang.oc	Oksitán Lángwej
+lang.om	Orómó
+lang.or	Ódiá
+lang.os	Osẹ́tik
+lang.pa	Punjábi
+lang.pl	Pólánd Lángwej
+lang.ps	Páshto
+lang.pt	Pọtiugiz
+lang.qu	Kẹchuá
+lang.rm	Románsh
+lang.rn	Rúndi
+lang.ro	Romániá Lángwej
+lang.ru	Rọshiá Lángwej
+lang.rw	Kinyarwánda Lángwej
+lang.sa	Sánskrit
+lang.sc	Sadínián Lángwej
+lang.sd	Síndí
+lang.se	Nọ́tán Sámí Lángwej
+lang.sg	sàngo
+lang.si	Sínhala
+lang.sk	Slóvak
+lang.sl	Slovẹ́niá Lángwej
+lang.sm	Samóá Lángwej
+lang.sn	Shóna
+lang.so	Sọmáli
+lang.sq	Albéniá Lángwej
+lang.sr	Sẹrbiá Lángwej
+lang.ss	Swáti Lángwej
+lang.st	Saútán Sóto
+lang.su	Sọ́ndaniz
+lang.sv	Suwídẹ́n Lángwej
+lang.sw	Swahíli
+lang.ta	tàmil
+lang.te	Tẹlugu
+lang.tg	Tájik
+lang.th	Taí
+lang.ti	Tigrínyá
+lang.tk	Tọ́kmẹn
+lang.tn	Tswána Lángwej
+lang.to	Tóngan
+lang.tr	Tọ́ki
+lang.ts	Tsónga Lángwej
+lang.tt	Tatá
+lang.ty	Tahítián Lángwej
+lang.ug	Wiúgọ
+lang.uk	Yukrénia
+lang.ur	Úrdú
+lang.uz	Úzbẹk
+lang.ve	Vẹ́nda Lángwej
+lang.vi	Viẹ́tnám Lángwej
+lang.vo	Vólapiuk
+lang.wa	Wálun Lángwej
+lang.wo	Wólof
+lang.xh	Kọ́sa
+lang.yi	Yídish
+lang.yo	Yorubá
+lang.za	Zhuáng Lángwej
+lang.zh	Mandarín Chainíz Lángwej
+lang.zu	Zúlu
+country.AD	Andọ́ra
+country.AE	Yunaítẹ́d Áráb Ẹ́mírets
+country.AF	Afgánístan
+country.AG	Antígwua & Barbúda
+country.AI	Angwíla
+country.AL	Albénia
+country.AM	Armẹ́niá
+country.AO	Angóla
+country.AQ	Antáktíka
+country.AR	Ajẹntína
+country.AS	Amẹ́ríká Samoa
+country.AT	Ọ́stria
+country.AU	Ọstrélia
+country.AW	Arúba
+country.AX	Ọ́lánd Aílands
+country.AZ	Azẹrbaijan
+country.BA	Bọ́zniá & Hẹzẹgovína
+country.BB	Barbédọs
+country.BD	Bangladẹsh
+country.BE	Bẹ́ljọm
+country.BF	Burkína Fáso
+country.BG	Bọlgéria
+country.BH	Barein
+country.BI	Burúndi
+country.BJ	Binin
+country.BL	Sént Batẹlẹ́mi
+country.BM	Bẹmiúda
+country.BN	Brunẹi
+country.BO	Bolívia
+country.BQ	Karíbián Nẹ́dalands
+country.BR	Brázil
+country.BS	Bahámas
+country.BT	Butan
+country.BV	Buvẹ́ Aíland
+country.BW	Botswána
+country.BY	Bẹ́larus
+country.BZ	Bẹliz
+country.CA	Kánáda
+country.CC	Kókós Aílands
+country.CD	Kóngó – Kinshása
+country.CF	Sẹ́ntrál Áfríkán Ripọ́blik
+country.CG	Kóngo – Brázavil
+country.CH	Swítsaland
+country.CI	Aívri Kost
+country.CK	Kúk Aílands
+country.CL	Chílẹ
+country.CM	Kamẹrun
+country.CN	Chaína
+country.CO	Kolómbia
+country.CR	Kósta Ríka
+country.CU	Kiúbá
+country.CV	Kép Vẹ́d
+country.CW	Kiurásao
+country.CX	Krísmás Aíland
+country.CY	Saíprọs
+country.CZ	Chẹ́kia
+country.DE	Jámáni
+country.DJ	Jibúti
+country.DK	Dẹ́nmak
+country.DM	Dọmíníka
+country.DO	Dọmíníka Ripọ́blik
+country.DZ	Aljíria
+country.EC	Ẹ́kwuádọ
+country.EE	Ẹstónia
+country.EG	Íjipt
+country.EH	Wẹ́stán Sahára
+country.ER	Ẹritrẹ́a
+country.ES	Spen
+country.ET	Ẹtiópia
+country.FI	Fínland
+country.FJ	Fíji
+country.FK	Fọ́klánd Aílands
+country.FM	Maikroníshia
+country.FO	Fáro Aílands
+country.FR	Frans
+country.GA	Gabọn
+country.GB	Yunáítẹ́d Kíndọm
+country.GD	Grẹnéda
+country.GE	Jọ́jia
+country.GF	Frẹ́nch Giána
+country.GG	Guẹnzi
+country.GH	Gána
+country.GI	Jibrọ́lta
+country.GL	Grínland
+country.GM	Gámbia
+country.GN	Gíni
+country.GP	Guadalúpẹ
+country.GQ	Ikwétóriál Gíni
+country.GR	Gris
+country.GS	Saút Jọ́jia an Saút Sándwích Aílands
+country.GT	Guátẹmála
+country.GU	Guám
+country.GW	Gíní-Bisáu
+country.GY	Gayána
+country.HK	Họng Kọng SAR
+country.HM	Hiád & MakDónáld Aílands
+country.HN	Họndúras
+country.HR	Kroéshia
+country.HT	Haíti
+country.HU	Họ́ngári
+country.ID	Indoníshia
+country.IE	Ayaland
+country.IL	Ízrẹl
+country.IM	Aíl ọf Man
+country.IN	Índia
+country.IO	Brítísh Índián Óshen Tẹ́rẹ́tri
+country.IQ	Irak
+country.IR	Irán
+country.IS	Aísland
+country.IT	Ítáli
+country.JE	Jẹ́si
+country.JM	Jamaíka
+country.JO	Jọ́dan
+country.JP	Japán
+country.KE	Kẹ́nya
+country.KG	Kẹjístan
+country.KH	Kambódia
+country.KI	Kiribáti
+country.KM	Kọ́mọ́ros
+country.KN	Sent Kits & Nẹ́vis
+country.KP	Nọ́t Koria
+country.KR	Saút Koria
+country.KW	Kuwét
+country.KY	Kéman Aílands
+country.KZ	Kazakstan
+country.LA	Láos
+country.LB	Lẹ́bánọn
+country.LC	Sent Lúshia
+country.LI	Líktẹ́nstain
+country.LK	Sri Lánka
+country.LR	Laibẹ́ria
+country.LS	Lẹsóto
+country.LT	Lituénia
+country.LU	Lọ́ksẹ́mbọg
+country.LV	Látvia
+country.LY	Líbia
+country.MA	Morọko
+country.MC	Mọ́náko
+country.MD	Mọldóva
+country.ME	Mọntinígro
+country.MF	Sent Mátin
+country.MG	Madagáska
+country.MH	Máshál Aílands
+country.MK	Nọ́t Masidónia
+country.ML	Máli
+country.MM	Miánma (Bọ́ma)
+country.MN	Mọngólia
+country.MO	Makáo SAR Chaína
+country.MP	Nọ́tán Mariána Aílands
+country.MQ	Matínik
+country.MR	Mọriténia
+country.MS	Mọntsẹrat
+country.MT	Mọ́lta
+country.MU	Mọríshọs
+country.MV	Mọ́ldivs
+country.MW	Maláwi
+country.MX	Mẹ́ksíko
+country.MY	Maléshia
+country.MZ	Mozámbik
+country.NA	Namíbia
+country.NC	Niú Kalẹdónia
+country.NE	Nizhẹr
+country.NF	Nọ́fọlk Aíland
+country.NG	Naijíria
+country.NI	Nikarágwua
+country.NL	Nẹ́dalands
+country.NO	Nọ́we
+country.NP	Nẹ́pal
+country.NR	Náuru
+country.NU	Niúẹ
+country.NZ	Niú Zíland
+country.OM	Omán
+country.PA	Pánáma
+country.PE	Pẹ́ru
+country.PF	Frẹ́nch Poliníshia
+country.PG	Pápuá Niú Gíni
+country.PH	Fílípins
+country.PK	Pakístan
+country.PL	Póland
+country.PM	Sent Piẹr & Míkẹlọn
+country.PN	Pítkén Aílands
+country.PR	Puẹ́rto Ríkọ
+country.PS	Pálẹ́staín Éria-dẹm
+country.PT	Pọ́túgal
+country.PW	Paláu
+country.PY	Párágwue
+country.QA	Kata
+country.RE	Réyúniọn
+country.RO	Ruménia
+country.RS	Sẹ́bia
+country.RU	Rọ́shia
+country.RW	Ruwánda
+country.SA	Saúdí Arébia
+country.SB	Sólómọ́n Aílands
+country.SC	Sẹ́chẹls
+country.SD	Sudán
+country.SE	Swídẹn
+country.SG	Singapọ
+country.SH	Sent Hẹlẹ́na
+country.SI	Slovẹ́nia
+country.SJ	Sválbad & Jén Meyẹn
+country.SK	Slovékia
+country.SL	Siẹ́ra Líon
+country.SM	San Maríno
+country.SN	Sẹ́nẹ́gal
+country.SO	Sọmália
+country.SR	Súrínam
+country.SS	Saút Sudan
+country.ST	Sao Tómé & Prínsípẹ
+country.SV	El Sálvádọ
+country.SX	Sint Mátin
+country.SY	Síria
+country.SZ	Ẹswatíni
+country.TC	Tọks an Kaíkọ́s Aílands
+country.TD	Chád
+country.TF	Frẹ́nch Saútán Tẹ́rẹ́tris
+country.TG	Tógo
+country.TH	Taíland
+country.TJ	Tajíkstan
+country.TK	Tókẹ́lau
+country.TL	Íst Tímọ
+country.TM	Tọkmẹ́nístan
+country.TN	Tuníshia
+country.TO	Tónga
+country.TR	Tọ́ki
+country.TT	Trínídad & Tobágo
+country.TV	Tuválu
+country.TW	Taíwán
+country.TZ	Tanzánia
+country.UA	Yukrein
+country.UG	Yugánda
+country.UM	U.S. Faá Faá Aílands
+country.US	Yunaítẹ́d Stets
+country.UY	Yúrugwue
+country.UZ	Uzbẹ́kistan
+country.VA	Vátíkán Síti
+country.VC	Sent Vínsẹnt & Grẹ́nádians
+country.VE	Vẹnẹzuẹ́la
+country.VG	Brítísh Vájín Aílands
+country.VI	U.S. Vájín Aílands
+country.VN	Viẹ́tnam
+country.VU	Vanuátu
+country.WF	Wọ́lis & Fiutúna
+country.WS	Samóa
+country.YE	Yẹ́mẹn
+country.YT	Meyọt
+country.ZA	Saút Áfríka
+country.ZM	Zámbia
+country.ZW	Zimbábwẹ
+cur.CAD	KA$
+cur.NGN	₦
+cur.PHP

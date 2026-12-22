@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>compu.tr - tarayıcıda Java ve C</title>
+<meta name="description" content="Kurulum gerektirmeyen, tarayıcıda çalışan Java ve C geliştirme ortamı: kodunuz kendi tarayıcınızda derlenir ve çalışır.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app/ide.css">
+<link rel="preload" href="/app/fonts/JetBrainsMono-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>/* the theme and code font chosen in View, before the page is drawn */
+try { var d = document.documentElement, g = function (k) { return localStorage.getItem("compu:" + k); }, v = g("theme"), z = +g("code-size");
+  if (v === "light" || v === "dark") d.dataset.theme = v;
+  if (g("code-font") === "system") d.dataset.font = "system";
+  if (z >= 10 && z <= 24) d.style.setProperty("--code-size", z + "px");
+  if (g("ligatures") === "1") d.dataset.ligatures = "on"; } catch (e) { }</script>
+<link rel="modulepreload" href="/app/ide.js">
+</head>
+<body>
+<header class="top">
+  <button id="filesBtn" class="btn icon only-narrow" data-i18n-title="v_explorer" aria-controls="side" aria-expanded="false">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h4l1.5 1.5h5.5v7.5h-11z"/></svg>
+  </button>
+  <a class="brand" href="/" aria-label="compu.tr"><span class="brand-mark">{ }</span><span class="brand-name">compu<span class="brand-tld">.tr</span></span></a>
+  <div class="seg ws" role="radiogroup" data-i18n-aria-label="ws_label">
+    <button data-ws="java" role="radio" data-i18n-title="ws_java_title">Java</button><button data-ws="c" role="radio" data-i18n-title="ws_c_title">C</button>
+  </div>
+  <nav id="menubar" class="menubar" role="menubar"></nav>
+  <span class="grow"></span>
+  <span id="projectTitle" class="project-title hide-narrow"></span>
+  <span class="grow"></span>
+  <button id="shareBtn" class="btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.8 2.8 0 014 4L11 8.5M9 11.5l-1.2 1.2a2.8 2.8 0 01-4-4L5 7.5"/></svg><span data-i18n="share" class="hide-xs"></span></button>
+  <div id="uiLangSeg" class="seg hide-narrow" role="group" data-i18n-aria-label="ui_lang">
+    <button data-ui-lang="tr">TR</button><button data-ui-lang="en">EN</button>
+  </div>
+</header>
+
+<div class="toolbar" role="toolbar">
+  <button id="tbNewClass" class="btn icon hide-narrow" data-i18n-title="new_class_t"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="8" r="4.5"/><path d="M8.6 6.4a2.2 2.2 0 100 3.2M13 2v4M11 4h4"/></svg></button>
+  <button id="tbNewPackage" class="btn icon hide-narrow" data-i18n-title="new_package_t"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 5.5L7 3l4.5 2.5v5L7 13l-4.5-2.5zM2.5 5.5L7 8l4.5-2.5M7 8v5M13.5 1.5v4M11.5 3.5h4"/></svg></button>
+  <button id="tbNewFile" class="btn icon hide-narrow" data-i18n-title="new_file_t"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2H4.5A1.5 1.5 0 003 3.5v9A1.5 1.5 0 004.5 14h7a1.5 1.5 0 001.5-1.5V6L9 2zM9 2v4h4M8 8.5v3.5M6.25 10.25h3.5"/></svg></button>
+  <button id="tbSave" class="btn icon hide-narrow" data-i18n-title="save_t"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5A1.5 1.5 0 014.5 2h6L13 4.5v8a1.5 1.5 0 01-1.5 1.5h-7A1.5 1.5 0 013 12.5zM5.5 2v3h4V2M5 14v-4h6v4"/></svg></button>
+  <span class="tsep hide-narrow"></span>
+  <button id="runBtn" class="btn run"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" class="fill"/></svg><span data-i18n="run"></span></button>
+  <button id="stopBtn" class="btn stop" disabled data-i18n-title="stop_title"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1" class="fill"/></svg><span data-i18n="stop" class="hide-xs"></span></button>
+  <label class="run-target hide-narrow" data-i18n-title="main_title"><span data-i18n="run_target"></span>
+    <select id="runTarget"></select></label>
+  <label id="javaVerBox" class="run-target java-ver hide-narrow" data-i18n-title="java_ver_title" hidden><span data-i18n="java_ver"></span>
+    <select id="javaVer"></select></label>
+  <span class="tsep hide-narrow"></span>
+  <button id="formatBtn" class="btn hide-narrow" data-i18n-title="format_title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M6 7h7M6 10h7M3 13h10"/></svg><span data-i18n="format"></span></button>
+  <span class="grow"></span>
+  <div class="seg views only-narrow" role="tablist">
+    <button data-view="code" role="tab" data-i18n="tab_code"></button><button data-view="output" role="tab" data-i18n="tab_output"></button>
+  </div>
+  <button id="tbOutline" class="btn icon" data-i18n-title="v_outline" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11M5 6.5h8.5M5 9.5h8.5M2.5 12.5h11"/><circle cx="3" cy="6.5" r=".6" class="fill"/><circle cx="3" cy="9.5" r=".6" class="fill"/></svg></button>
+</div>
+
+<main id="ide" class="ide">
+  <aside id="side" class="side" data-i18n-aria-label="v_explorer">
+    <div class="pane-head">
+      <span id="explorerTitle"></span>
+      <span class="grow"></span>
+      <button id="sideNewBtn" class="btn icon sm" data-i18n-title="new_class_t"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
+      <button id="sideModeBtn" class="btn icon sm"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
+      <button id="sideCollapseBtn" class="btn icon sm" data-i18n-title="collapse_all"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4-3 4 3M4 12.5l4-3 4 3"/></svg></button>
+    </div>
+    <div id="tree" class="tree" role="tree" tabindex="-1"></div>
+  </aside>
+  <div id="sideShade" class="shade" hidden></div>
+
+  <section id="work" class="work" data-view="code">
+    <div class="editor-wrap">
+      <div id="tabs" class="tabs" role="tablist"></div>
+      <div id="editors" class="editors">
+        <div id="emptyEditor" class="empty" data-i18n="empty_editor"></div>
+      </div>
+    </div>
+    <div id="splitter" class="splitter" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-title="resize_console"></div>
+    <div id="panel" class="panel" data-tab="console">
+      <div class="panel-head">
+        <div class="ptabs" role="tablist">
+          <button class="ptab" data-ptab="console" role="tab"><span data-i18n="v_console"></span></button>
+          <button class="ptab" data-ptab="problems" role="tab"><span data-i18n="v_problems"></span><span id="problemsBadge" class="pbadge" hidden></span></button>
+        </div>
+        <span id="status" class="status for-console"><span class="dot"></span><span id="statusText"></span></span>
+        <span class="grow"></span>
+        <label class="locale for-console" data-i18n-title="locale_title"><span data-i18n="locale" class="hide-xs"></span>
+          <select id="localeSel"></select></label>
+        <button id="clearBtn" class="btn icon sm for-console" data-i18n-title="clear_title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg></button>
+        <button id="panelCloseBtn" class="btn icon sm hide-narrow" data-i18n-title="close_panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+      </div>
+      <div class="pbody pconsole">
+        <pre id="out" class="out" aria-live="polite"></pre>
+        <div class="stdin">
+          <span class="prompt" aria-hidden="true">&gt;</span>
+          <input id="stdin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" disabled data-i18n-aria-label="stdin_label">
+        </div>
+      </div>
+      <div class="pbody pproblems">
+        <div id="problems" class="problems" role="list"></div>
+      </div>
+    </div>
+  </section>
+
+  <aside id="outlinePane" class="outline-pane">
+    <div class="pane-head">
+      <span data-i18n="v_outline"></span>
+      <span class="grow"></span>
+      <button id="outlineCloseBtn" class="btn icon sm" data-i18n-title="close_panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <div id="outline" class="outline" role="tree"></div>
+  </aside>
+</main>
+
+<footer class="statusbar">
+  <button id="sbCompiler" class="sb-item"><span class="dot"></span><span id="sbCompilerText"></span></button>
+  <button id="sbProblems" class="sb-item" data-i18n-title="sb_problems_title"><span class="sb-err"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M6 6l4 4M10 6l-4 4"/></svg><span id="sbErr">0</span></span><span class="sb-warn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5l6 10.5H2zM8 6.5v3M8 11.2v.1"/></svg><span id="sbWarn">0</span></span></button>
+  <span class="grow"></span>
+  <span id="sbPos" class="sb-item static"></span>
+  <span id="sbLang" class="sb-item static hide-xs"></span>
+  <button id="sbLocale" class="sb-item hide-xs"></button>
+  <span class="sb-item static hide-narrow">UTF-8</span>
+  <span id="sbSpaces" class="sb-item static hide-narrow"></span>
+  <a id="sbLicenses" class="sb-item" href="/licenses/" target="_blank" rel="noopener" data-i18n="licenses_short" data-i18n-title="licenses"></a>
+</footer>
+
+<div id="menuPop" class="menu" role="menu" hidden></div>
+<div id="drop" class="drop" hidden><div data-i18n="drop_hint"></div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="dlg" class="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<input id="fileInput" type="file" multiple accept=".zip,.java,.c,.h,.txt,.md,.csv,.json" hidden>
+
+<script type="module" src="/app/ide.js"></script>
+</body>
+</html>

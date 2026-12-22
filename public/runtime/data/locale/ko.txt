@@ -1,0 +1,446 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+ampm	오전	오후
+months	1월	2월	3월	4월	5월	6월	7월	8월	9월	10월	11월	12월	
+shortMonths	1월	2월	3월	4월	5월	6월	7월	8월	9월	10월	11월	12월	
+weekdays		일요일	월요일	화요일	수요일	목요일	금요일	토요일
+shortWeekdays		일	월	화	수	목	금	토
+date	y년 MMMM d일 EEEE	y년 MMMM d일	y. M. d.	yy. M. d.
+time	a h시 m분 s초 zzzz	a h시 m분 s초 z	a h:mm:ss	a h:mm
+lang.aa	아파르어
+lang.ab	압카즈어
+lang.ae	아베스타어
+lang.af	아프리칸스어
+lang.ak	아칸어
+lang.am	암하라어
+lang.an	아라곤어
+lang.ar	아랍어
+lang.as	아삼어
+lang.av	아바릭어
+lang.ay	아이마라어
+lang.az	아제르바이잔어
+lang.ba	바슈키르어
+lang.be	벨라루스어
+lang.bg	불가리아어
+lang.bi	비슬라마어
+lang.bm	밤바라어
+lang.bn	벵골어
+lang.bo	티베트어
+lang.br	브르타뉴어
+lang.bs	보스니아어
+lang.ca	카탈로니아어
+lang.ce	체첸어
+lang.ch	차모로어
+lang.co	코르시카어
+lang.cr	크리어
+lang.cs	체코어
+lang.cu	교회 슬라브어
+lang.cv	추바시어
+lang.cy	웨일스어
+lang.da	덴마크어
+lang.de	독일어
+lang.dv	디베히어
+lang.dz	종카어
+lang.ee	에웨어
+lang.el	그리스어
+lang.en	영어
+lang.eo	에스페란토어
+lang.es	스페인어
+lang.et	에스토니아어
+lang.eu	바스크어
+lang.fa	페르시아어
+lang.ff	풀라어
+lang.fi	핀란드어
+lang.fj	피지어
+lang.fo	페로어
+lang.fr	프랑스어
+lang.fy	서부 프리지아어
+lang.ga	아일랜드어
+lang.gd	스코틀랜드 게일어
+lang.gl	갈리시아어
+lang.gn	과라니어
+lang.gu	구자라트어
+lang.gv	맹크스어
+lang.ha	하우사어
+lang.he	히브리어
+lang.hi	힌디어
+lang.ho	히리 모투어
+lang.hr	크로아티아어
+lang.ht	아이티어
+lang.hu	헝가리어
+lang.hy	아르메니아어
+lang.hz	헤레로어
+lang.ia	인터링구아
+lang.id	인도네시아어
+lang.ie	인테르링구에
+lang.ig	이그보어
+lang.ii	쓰촨 이어
+lang.ik	이누피아크어
+lang.in	인도네시아어
+lang.io	이도어
+lang.is	아이슬란드어
+lang.it	이탈리아어
+lang.iu	이눅티투트어
+lang.iw	히브리어
+lang.ja	일본어
+lang.ji	이디시어
+lang.jv	자바어
+lang.ka	조지아어
+lang.kg	콩고어
+lang.ki	키쿠유어
+lang.kj	쿠안야마어
+lang.kk	카자흐어
+lang.kl	그린란드어
+lang.km	크메르어
+lang.kn	칸나다어
+lang.ko	한국어
+lang.kr	칸누리어
+lang.ks	카슈미르어
+lang.ku	쿠르드어
+lang.kv	코미어
+lang.kw	콘월어
+lang.ky	키르기스어
+lang.la	라틴어
+lang.lb	룩셈부르크어
+lang.lg	간다어
+lang.li	림버거어
+lang.ln	링갈라어
+lang.lo	라오어
+lang.lt	리투아니아어
+lang.lu	루바-카탄가어
+lang.lv	라트비아어
+lang.mg	말라가시어
+lang.mh	마셜어
+lang.mi	마오리어
+lang.mk	마케도니아어
+lang.ml	말라얄람어
+lang.mn	몽골어
+lang.mr	마라티어
+lang.ms	말레이어
+lang.mt	몰타어
+lang.my	버마어
+lang.na	나우루어
+lang.nb	노르웨이어(보크말)
+lang.nd	북부 은데벨레어
+lang.ne	네팔어
+lang.ng	느동가어
+lang.nl	네덜란드어
+lang.nn	노르웨이어(니노르스크)
+lang.no	노르웨이어
+lang.nr	남부 은데벨레어
+lang.nv	나바호어
+lang.ny	냔자어
+lang.oc	오크어
+lang.oj	오지브와어
+lang.om	오로모어
+lang.or	오리야어
+lang.os	오세트어
+lang.pa	펀잡어
+lang.pi	팔리어
+lang.pl	폴란드어
+lang.ps	파슈토어
+lang.pt	포르투갈어
+lang.qu	케추아어
+lang.rm	로만시어
+lang.rn	룬디어
+lang.ro	루마니아어
+lang.ru	러시아어
+lang.rw	르완다어
+lang.sa	산스크리트어
+lang.sc	사르디니아어
+lang.sd	신디어
+lang.se	북부 사미어
+lang.sg	산고어
+lang.si	싱할라어
+lang.sk	슬로바키아어
+lang.sl	슬로베니아어
+lang.sm	사모아어
+lang.sn	쇼나어
+lang.so	소말리아어
+lang.sq	알바니아어
+lang.sr	세르비아어
+lang.ss	시스와티어
+lang.st	남부 소토어
+lang.su	순다어
+lang.sv	스웨덴어
+lang.sw	스와힐리어
+lang.ta	타밀어
+lang.te	텔루구어
+lang.tg	타지크어
+lang.th	태국어
+lang.ti	티그리냐어
+lang.tk	투르크멘어
+lang.tl	타갈로그어
+lang.tn	츠와나어
+lang.to	통가어
+lang.tr	튀르키예어
+lang.ts	총가어
+lang.tt	타타르어
+lang.tw	트위어
+lang.ty	타히티어
+lang.ug	위구르어
+lang.uk	우크라이나어
+lang.ur	우르두어
+lang.uz	우즈베크어
+lang.ve	벤다어
+lang.vi	베트남어
+lang.vo	볼라퓌크어
+lang.wa	왈론어
+lang.wo	월로프어
+lang.xh	코사어
+lang.yi	이디시어
+lang.yo	요루바어
+lang.za	주앙어
+lang.zh	중국어
+lang.zu	줄루어
+country.AD	안도라
+country.AE	아랍에미리트
+country.AF	아프가니스탄
+country.AG	앤티가 바부다
+country.AI	앵귈라
+country.AL	알바니아
+country.AM	아르메니아
+country.AO	앙골라
+country.AQ	남극 대륙
+country.AR	아르헨티나
+country.AS	아메리칸 사모아
+country.AT	오스트리아
+country.AU	오스트레일리아
+country.AW	아루바
+country.AX	올란드 제도
+country.AZ	아제르바이잔
+country.BA	보스니아 헤르체고비나
+country.BB	바베이도스
+country.BD	방글라데시
+country.BE	벨기에
+country.BF	부르키나파소
+country.BG	불가리아
+country.BH	바레인
+country.BI	부룬디
+country.BJ	베냉
+country.BL	생바르텔레미
+country.BM	버뮤다
+country.BN	브루나이
+country.BO	볼리비아
+country.BQ	네덜란드령 카리브
+country.BR	브라질
+country.BS	바하마
+country.BT	부탄
+country.BV	부베섬
+country.BW	보츠와나
+country.BY	벨라루스
+country.BZ	벨리즈
+country.CA	캐나다
+country.CC	코코스 제도
+country.CD	콩고-킨샤사
+country.CF	중앙 아프리카 공화국
+country.CG	콩고-브라자빌
+country.CH	스위스
+country.CI	코트디부아르
+country.CK	쿡 제도
+country.CL	칠레
+country.CM	카메룬
+country.CN	중국
+country.CO	콜롬비아
+country.CR	코스타리카
+country.CU	쿠바
+country.CV	카보베르데
+country.CW	퀴라소
+country.CX	크리스마스섬
+country.CY	키프로스
+country.CZ	체코
+country.DE	독일
+country.DJ	지부티
+country.DK	덴마크
+country.DM	도미니카
+country.DO	도미니카 공화국
+country.DZ	알제리
+country.EC	에콰도르
+country.EE	에스토니아
+country.EG	이집트
+country.EH	서사하라
+country.ER	에리트리아
+country.ES	스페인
+country.ET	에티오피아
+country.FI	핀란드
+country.FJ	피지
+country.FK	포클랜드 제도
+country.FM	미크로네시아
+country.FO	페로 제도
+country.FR	프랑스
+country.GA	가봉
+country.GB	영국
+country.GD	그레나다
+country.GE	조지아
+country.GF	프랑스령 기아나
+country.GG	건지
+country.GH	가나
+country.GI	지브롤터
+country.GL	그린란드
+country.GM	감비아
+country.GN	기니
+country.GP	과들루프
+country.GQ	적도 기니
+country.GR	그리스
+country.GS	사우스조지아 사우스샌드위치 제도
+country.GT	과테말라
+country.GU	괌
+country.GW	기니비사우
+country.GY	가이아나
+country.HK	홍콩(중국 특별행정구)
+country.HM	허드 맥도널드 제도
+country.HN	온두라스
+country.HR	크로아티아
+country.HT	아이티
+country.HU	헝가리
+country.ID	인도네시아
+country.IE	아일랜드
+country.IL	이스라엘
+country.IM	맨섬
+country.IN	인도
+country.IO	영국령 인도양 지역
+country.IQ	이라크
+country.IR	이란
+country.IS	아이슬란드
+country.IT	이탈리아
+country.JE	저지
+country.JM	자메이카
+country.JO	요르단
+country.JP	일본
+country.KE	케냐
+country.KG	키르기스스탄
+country.KH	캄보디아
+country.KI	키리바시
+country.KM	코모로
+country.KN	세인트키츠 네비스
+country.KP	북한
+country.KR	대한민국
+country.KW	쿠웨이트
+country.KY	케이맨 제도
+country.KZ	카자흐스탄
+country.LA	라오스
+country.LB	레바논
+country.LC	세인트루시아
+country.LI	리히텐슈타인
+country.LK	스리랑카
+country.LR	라이베리아
+country.LS	레소토
+country.LT	리투아니아
+country.LU	룩셈부르크
+country.LV	라트비아
+country.LY	리비아
+country.MA	모로코
+country.MC	모나코
+country.MD	몰도바
+country.ME	몬테네그로
+country.MF	생마르탱
+country.MG	마다가스카르
+country.MH	마셜 제도
+country.MK	북마케도니아
+country.ML	말리
+country.MM	미얀마
+country.MN	몽골
+country.MO	마카오(중국 특별행정구)
+country.MP	북마리아나제도
+country.MQ	마르티니크
+country.MR	모리타니
+country.MS	몬트세라트
+country.MT	몰타
+country.MU	모리셔스
+country.MV	몰디브
+country.MW	말라위
+country.MX	멕시코
+country.MY	말레이시아
+country.MZ	모잠비크
+country.NA	나미비아
+country.NC	뉴칼레도니아
+country.NE	니제르
+country.NF	노퍽섬
+country.NG	나이지리아
+country.NI	니카라과
+country.NL	네덜란드
+country.NO	노르웨이
+country.NP	네팔
+country.NR	나우루
+country.NU	니우에
+country.NZ	뉴질랜드
+country.OM	오만
+country.PA	파나마
+country.PE	페루
+country.PF	프랑스령 폴리네시아
+country.PG	파푸아뉴기니
+country.PH	필리핀
+country.PK	파키스탄
+country.PL	폴란드
+country.PM	생피에르 미클롱
+country.PN	핏케언 제도
+country.PR	푸에르토리코
+country.PS	팔레스타인 지구
+country.PT	포르투갈
+country.PW	팔라우
+country.PY	파라과이
+country.QA	카타르
+country.RE	레위니옹
+country.RO	루마니아
+country.RS	세르비아
+country.RU	러시아
+country.RW	르완다
+country.SA	사우디아라비아
+country.SB	솔로몬 제도
+country.SC	세이셸
+country.SD	수단
+country.SE	스웨덴
+country.SG	싱가포르
+country.SH	세인트헬레나
+country.SI	슬로베니아
+country.SJ	스발바르제도-얀마웬섬
+country.SK	슬로바키아
+country.SL	시에라리온
+country.SM	산마리노
+country.SN	세네갈
+country.SO	소말리아
+country.SR	수리남
+country.SS	남수단
+country.ST	상투메 프린시페
+country.SV	엘살바도르
+country.SX	신트마르턴
+country.SY	시리아
+country.SZ	에스와티니
+country.TC	터크스 케이커스 제도
+country.TD	차드
+country.TF	프랑스령 남방 지역
+country.TG	토고
+country.TH	태국
+country.TJ	타지키스탄
+country.TK	토켈라우
+country.TL	동티모르
+country.TM	투르크메니스탄
+country.TN	튀니지
+country.TO	통가
+country.TR	튀르키예
+country.TT	트리니다드 토바고
+country.TV	투발루
+country.TW	대만
+country.TZ	탄자니아
+country.UA	우크라이나
+country.UG	우간다
+country.UM	미국령 해외 제도
+country.US	미국
+country.UY	우루과이
+country.UZ	우즈베키스탄
+country.VA	바티칸 시국
+country.VC	세인트빈센트그레나딘
+country.VE	베네수엘라
+country.VG	영국령 버진아일랜드
+country.VI	미국령 버진아일랜드
+country.VN	베트남
+country.VU	바누아투
+country.WF	왈리스-푸투나 제도
+country.WS	사모아
+country.YE	예멘
+country.YT	마요트
+country.ZA	남아프리카
+country.ZM	잠비아
+country.ZW	짐바브웨
+cur.AUD	AU$
+cur.PHP

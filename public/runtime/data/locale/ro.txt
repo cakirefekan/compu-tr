@@ -1,0 +1,340 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	î.Hr.	d.Hr.
+ampm	a.m.	p.m.
+months	ianuarie	februarie	martie	aprilie	mai	iunie	iulie	august	septembrie	octombrie	noiembrie	decembrie	
+shortMonths	ian.	feb.	mar.	apr.	mai	iun.	iul.	aug.	sept.	oct.	nov.	dec.	
+weekdays		duminică	luni	marți	miercuri	joi	vineri	sâmbătă
+shortWeekdays		dum.	lun.	mar.	mie.	joi	vin.	sâm.
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd.MM.y
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	afar
+lang.ab	abhază
+lang.ae	avestană
+lang.af	afrikaans
+lang.ak	akan
+lang.am	amharică
+lang.an	aragoneză
+lang.ar	arabă
+lang.as	asameză
+lang.av	avară
+lang.ay	aymara
+lang.az	azeră
+lang.ba	bașkiră
+lang.be	belarusă
+lang.bg	bulgară
+lang.bi	bislama
+lang.bm	bambara
+lang.bn	bengaleză
+lang.bo	tibetană
+lang.br	bretonă
+lang.bs	bosniacă
+lang.ca	catalană
+lang.ce	cecenă
+lang.ch	chamorro
+lang.co	corsicană
+lang.cr	cree
+lang.cs	cehă
+lang.cu	slavonă
+lang.cv	ciuvașă
+lang.cy	galeză
+lang.da	daneză
+lang.de	germană
+lang.dv	divehi
+lang.dz	dzongkha
+lang.ee	ewe
+lang.el	greacă
+lang.en	engleză
+lang.eo	esperanto
+lang.es	spaniolă
+lang.et	estonă
+lang.eu	bască
+lang.fa	persană
+lang.ff	fulah
+lang.fi	finlandeză
+lang.fj	fijiană
+lang.fo	feroeză
+lang.fr	franceză
+lang.fy	frizonă occidentală
+lang.ga	irlandeză
+lang.gd	gaelică scoțiană
+lang.gl	galiciană
+lang.gn	guarani
+lang.gu	gujarati
+lang.gv	manx
+lang.ha	hausa
+lang.he	ebraică
+lang.hi	hindi
+lang.ho	hiri motu
+lang.hr	croată
+lang.ht	haitiană
+lang.hu	maghiară
+lang.hy	armeană
+lang.hz	herero
+lang.ia	interlingua
+lang.id	indoneziană
+lang.ie	interlingue
+lang.ig	igbo
+lang.ii	yi din Sichuan
+lang.ik	inupiak
+lang.in	indoneziană
+lang.io	ido
+lang.is	islandeză
+lang.it	italiană
+lang.iu	inuktitut
+lang.iw	ebraică
+lang.ja	japoneză
+lang.ji	idiș
+lang.jv	javaneză
+lang.ka	georgiană
+lang.kg	congoleză
+lang.ki	kikuyu
+lang.kj	kuanyama
+lang.kk	kazahă
+lang.kl	kalaallisut
+lang.km	khmeră
+lang.kn	kannada
+lang.ko	coreeană
+lang.kr	kanuri
+lang.ks	cașmiră
+lang.ku	kurdă
+lang.kv	komi
+lang.kw	cornică
+lang.ky	kârgâză
+lang.la	latină
+lang.lb	luxemburgheză
+lang.lg	ganda
+lang.li	limburgheză
+lang.ln	lingala
+lang.lo	laoțiană
+lang.lt	lituaniană
+lang.lu	luba-katanga
+lang.lv	letonă
+lang.mg	malgașă
+lang.mh	marshalleză
+lang.mi	maori
+lang.mk	macedoneană
+lang.ml	malayalam
+lang.mn	mongolă
+lang.mr	marathi
+lang.ms	malaeză
+lang.mt	malteză
+lang.my	birmană
+lang.na	nauru
+lang.nb	norvegiană bokmål
+lang.nd	ndebele de nord
+lang.ne	nepaleză
+lang.ng	ndonga
+lang.nl	neerlandeză
+lang.nn	norvegiană nynorsk
+lang.no	norvegiană
+lang.nr	ndebele de sud
+lang.nv	navajo
+lang.ny	nyanja
+lang.oc	occitană
+lang.oj	ojibwa
+lang.om	oromo
+lang.or	odia
+lang.os	osetă
+lang.pa	punjabi
+lang.pi	pali
+lang.pl	poloneză
+lang.ps	paștună
+lang.pt	portugheză
+lang.qu	quechua
+lang.rm	romanșă
+lang.rn	kirundi
+lang.ro	română
+lang.ru	rusă
+lang.rw	kinyarwanda
+lang.sa	sanscrită
+lang.sc	sardiniană
+lang.sd	sindhi
+lang.se	sami de nord
+lang.sg	sango
+lang.si	singhaleză
+lang.sk	slovacă
+lang.sl	slovenă
+lang.sm	samoană
+lang.sn	shona
+lang.so	somaleză
+lang.sq	albaneză
+lang.sr	sârbă
+lang.ss	swati
+lang.st	sesotho
+lang.su	sundaneză
+lang.sv	suedeză
+lang.sw	swahili
+lang.ta	tamilă
+lang.te	telugu
+lang.tg	tadjică
+lang.th	thailandeză
+lang.ti	tigrină
+lang.tk	turkmenă
+lang.tl	tagalog
+lang.tn	setswana
+lang.to	tongană
+lang.tr	turcă
+lang.ts	tsonga
+lang.tt	tătară
+lang.tw	twi
+lang.ty	tahitiană
+lang.ug	uigură
+lang.uk	ucraineană
+lang.ur	urdu
+lang.uz	uzbecă
+lang.ve	venda
+lang.vi	vietnameză
+lang.vo	volapuk
+lang.wa	valonă
+lang.wo	wolof
+lang.xh	xhosa
+lang.yi	idiș
+lang.yo	yoruba
+lang.za	zhuang
+lang.zh	chineză
+lang.zu	zulu
+country.AE	Emiratele Arabe Unite
+country.AF	Afganistan
+country.AG	Antigua și Barbuda
+country.AS	Samoa Americană
+country.AX	Insulele Åland
+country.AZ	Azerbaidjan
+country.BA	Bosnia și Herțegovina
+country.BE	Belgia
+country.BL	Saint-Barthélemy
+country.BQ	Insulele Caraibe Olandeze
+country.BR	Brazilia
+country.BV	Insula Bouvet
+country.CC	Insulele Cocos (Keeling)
+country.CF	Republica Centrafricană
+country.CH	Elveția
+country.CK	Insulele Cook
+country.CM	Camerun
+country.CO	Columbia
+country.CV	Capul Verde
+country.CX	Insula Christmas
+country.CY	Cipru
+country.CZ	Cehia
+country.DE	Germania
+country.DK	Danemarca
+country.DO	Republica Dominicană
+country.EG	Egipt
+country.EH	Sahara Occidentală
+country.ER	Eritreea
+country.ES	Spania
+country.ET	Etiopia
+country.FI	Finlanda
+country.FK	Insulele Falkland
+country.FM	Micronezia
+country.FO	Insulele Feroe
+country.FR	Franța
+country.GB	Regatul Unit
+country.GF	Guyana Franceză
+country.GL	Groenlanda
+country.GN	Guineea
+country.GP	Guadelupa
+country.GQ	Guineea Ecuatorială
+country.GR	Grecia
+country.GS	Georgia de Sud și Insulele Sandwich de Sud
+country.GW	Guineea-Bissau
+country.HK	R.A.S. Hong Kong, China
+country.HM	Insula Heard și Insulele McDonald
+country.HR	Croația
+country.HU	Ungaria
+country.ID	Indonezia
+country.IE	Irlanda
+country.IM	Insula Man
+country.IO	Teritoriul Britanic din Oceanul Indian
+country.IQ	Irak
+country.IS	Islanda
+country.IT	Italia
+country.JO	Iordania
+country.JP	Japonia
+country.KG	Kârgâzstan
+country.KH	Cambodgia
+country.KM	Comore
+country.KN	Saint Kitts și Nevis
+country.KP	Coreea de Nord
+country.KR	Coreea de Sud
+country.KW	Kuweit
+country.KY	Insulele Cayman
+country.KZ	Kazahstan
+country.LB	Liban
+country.LC	Sfânta Lucia
+country.LT	Lituania
+country.LU	Luxemburg
+country.LV	Letonia
+country.LY	Libia
+country.MA	Maroc
+country.MD	Republica Moldova
+country.ME	Muntenegru
+country.MF	Sfântul Martin
+country.MH	Insulele Marshall
+country.MK	Macedonia de Nord
+country.MM	Myanmar (Birmania)
+country.MO	R.A.S. Macao, China
+country.MP	Insulele Mariane de Nord
+country.MQ	Martinica
+country.MV	Maldive
+country.MX	Mexic
+country.MZ	Mozambic
+country.NC	Noua Caledonie
+country.NF	Insula Norfolk
+country.NL	Țările de Jos
+country.NO	Norvegia
+country.NZ	Noua Zeelandă
+country.PF	Polinezia Franceză
+country.PG	Papua-Noua Guinee
+country.PH	Filipine
+country.PL	Polonia
+country.PM	Saint-Pierre și Miquelon
+country.PN	Insulele Pitcairn
+country.PS	Teritoriile Palestiniene
+country.PT	Portugalia
+country.RO	România
+country.RU	Rusia
+country.SA	Arabia Saudită
+country.SB	Insulele Solomon
+country.SE	Suedia
+country.SH	Sfânta Elena
+country.SJ	Svalbard și Jan Mayen
+country.SK	Slovacia
+country.SS	Sudanul de Sud
+country.ST	São Tomé și Príncipe
+country.SX	Sint-Maarten
+country.SY	Siria
+country.TC	Insulele Turks și Caicos
+country.TD	Ciad
+country.TF	Teritoriile Australe și Antarctice Franceze
+country.TH	Thailanda
+country.TJ	Tadjikistan
+country.TR	Turcia
+country.TT	Trinidad și Tobago
+country.UA	Ucraina
+country.UM	Insulele Îndepărtate ale S.U.A.
+country.US	Statele Unite ale Americii
+country.VA	Statul Cetății Vaticanului
+country.VC	Saint Vincent și Grenadinele
+country.VG	Insulele Virgine Britanice
+country.VI	Insulele Virgine Americane
+country.WF	Wallis și Futuna
+country.ZA	Africa de Sud
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.MXN
+cur.VND
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.PHP
+cur.CNY
+cur.USD
+cur.EUR

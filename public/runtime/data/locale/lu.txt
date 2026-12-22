@@ -1,0 +1,249 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00¤
+eras	kmp. Y.K.	kny. Y. K.
+ampm	Dinda	Dilolo
+months	Ciongo	Lùishi	Lusòlo	Mùuyà	Lumùngùlù	Lufuimi	Kabàlàshìpù	Lùshìkà	Lutongolo	Lungùdi	Kaswèkèsè	Ciswà	
+shortMonths	Cio	Lui	Lus	Muu	Lum	Luf	Kab	Lush	Lut	Lun	Kas	Cis	
+weekdays		Lumingu	Nkodya	Ndàayà	Ndangù	Njòwa	Ngòvya	Lubingu
+shortWeekdays		Lum	Nko	Ndy	Ndg	Njw	Ngv	Lub
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+lang.ak	Liakan
+lang.am	Liamhariki
+lang.ar	Arabi
+lang.be	Belarusi
+lang.bg	Bulegari
+lang.bn	Bengali
+lang.cs	Tsheki
+lang.de	Lizelumani
+lang.el	Giliki
+lang.en	Lingelesa
+lang.es	Lihispania
+lang.fa	Mpepajemi
+lang.fr	Mfwàlànsa
+lang.hu	Hongili
+lang.id	Lindonezia
+lang.in	Lindonezia
+lang.it	Litali
+lang.ja	Liyapani
+lang.jv	Java
+lang.ko	Likoreya
+lang.lu	Tshiluba
+lang.ms	Limalezia
+lang.ne	nepali
+lang.nl	olandi
+lang.pa	Lipunjabi
+lang.pl	Mpoloni
+lang.pt	Mputulugɛsi
+lang.ro	Liromani
+lang.ru	Lirisi
+lang.rw	kinyarwanda
+lang.so	Lisomali
+lang.sv	Lisuwidi
+lang.ta	Mtamuili
+lang.th	Ntailandi
+lang.tr	Ntuluki
+lang.uk	Nkrani
+lang.vi	Liviyetinamu
+lang.yo	Nyoruba
+lang.zh	shinɛ
+lang.zu	Nzulu
+country.AD	Andore
+country.AE	Lemila alabu
+country.AF	Afuganisita
+country.AG	Antiga ne Barbuda
+country.AI	Angiye
+country.AL	Alubani
+country.AM	Ameni
+country.AR	Alijantine
+country.AS	Samoa wa Ameriki
+country.AT	Otilisi
+country.AU	Ositali
+country.AZ	Ajelbayidja
+country.BA	Mbosini ne Hezegovine
+country.BB	Barebade
+country.BD	Benguladeshi
+country.BE	Belejiki
+country.BF	Bukinafaso
+country.BG	Biligari
+country.BH	Bahrene
+country.BJ	Bene
+country.BN	Brineyi
+country.BO	Mbolivi
+country.BR	Mnulezile
+country.BS	Bahamase
+country.BT	Butani
+country.BW	Mbotswana
+country.BY	Byelorisi
+country.CA	Kanada
+country.CD	Ditunga wa Kongu
+country.CF	Ditunga dya Afrika wa munkatshi
+country.CG	Kongu
+country.CH	Swise
+country.CI	Kotedivuale
+country.CK	Lutanda lua Kookɛ
+country.CL	Shili
+country.CM	Kamerune
+country.CN	Shine
+country.CO	Kolombi
+country.CR	Kositarika
+country.CU	Kuba
+country.CV	Lutanda lua Kapevele
+country.CY	Shipele
+country.CZ	Ditunga dya Tsheka
+country.DE	Alemanu
+country.DJ	Djibuti
+country.DK	Danemalaku
+country.DM	Duminiku
+country.DO	Ditunga wa Duminiku
+country.DZ	Alijeri
+country.EC	Ekwatele
+country.EE	Esitoni
+country.EG	Mushidi
+country.ER	Elitele
+country.ES	Nsipani
+country.ET	Etshiopi
+country.FI	Filande
+country.FJ	Fuji
+country.FK	Lutanda lua Maluni
+country.FM	Mikronezi
+country.FR	Nfalanse
+country.GA	Ngabu
+country.GB	Angeletele
+country.GD	Ngelenade
+country.GE	Joriji
+country.GF	Giyane wa Nfalanse
+country.GH	Ngana
+country.GI	Jibeletale
+country.GL	Ngowelande
+country.GM	Gambi
+country.GN	Ngine
+country.GP	Ngwadelupe
+country.GQ	Gine Ekwatele
+country.GR	Ngeleka
+country.GT	Ngwatemala
+country.GU	Ngwame
+country.GW	Nginebisau
+country.GY	Ngiyane
+country.HN	Ondurase
+country.HR	Krowasi
+country.HT	Ayiti
+country.HU	Ongili
+country.ID	Indonezi
+country.IE	Irelande
+country.IL	Isirayele
+country.IN	Inde
+country.IQ	Iraki
+country.IR	Ira
+country.IS	Isilande
+country.IT	Itali
+country.JM	Jamaiki
+country.JO	Jodani
+country.JP	Japu
+country.KG	Kigizisita
+country.KH	Kambodza
+country.KM	Komoru
+country.KN	Santu krístofe ne Neves
+country.KP	Kore wa muulu
+country.KR	Kore wa mwinshi
+country.KW	Koweti
+country.KY	Lutanda lua Kayima
+country.KZ	Kazakusita
+country.LA	Lawosi
+country.LB	Liba
+country.LC	Santu lisi
+country.LI	Lishuteni
+country.LK	Sirilanka
+country.LR	Liberiya
+country.LS	Lesoto
+country.LT	Litwani
+country.LU	Likisambulu
+country.LV	Letoni
+country.LY	Libi
+country.MA	Maroke
+country.MC	Monaku
+country.MD	Molidavi
+country.MG	Madagasikari
+country.MH	Lutanda lua Marishale
+country.MM	Myamare
+country.MN	Mongoli
+country.MP	Lutanda lua Mariane wa muulu
+country.MQ	Martiniki
+country.MR	Moritani
+country.MS	Musera
+country.MT	Malite
+country.MU	Morise
+country.MV	Madive
+country.MX	Meksike
+country.MY	Malezi
+country.MZ	Mozambiki
+country.NA	Namibi
+country.NC	Kaledoni wa mumu
+country.NE	Nijere
+country.NF	Lutanda lua Norfok
+country.NG	Nijerya
+country.NI	Nikaragwa
+country.NL	Olandɛ
+country.NO	Noriveje
+country.NP	Nepálɛ
+country.NU	Nyue
+country.NZ	Zelanda wa mumu
+country.OM	Omane
+country.PF	Polinezi wa Nfalanse
+country.PG	Papwazi wa Nginɛ wa mumu
+country.PH	Nfilipi
+country.PK	Pakisita
+country.PL	Mpoloni
+country.PM	Santu pététo ne Mikelu
+country.PN	Pikairni
+country.PR	Mpotoriku
+country.PS	Palesine
+country.PT	Mputulugeshi
+country.PY	Palagwei
+country.QA	Katari
+country.RE	Lenyo
+country.RO	Romani
+country.RU	Risi
+country.SA	Alabu Nsawudi
+country.SB	Lutanda lua Solomu
+country.SC	Seshele
+country.SD	Suda
+country.SE	Suwedi
+country.SG	Singapure
+country.SH	Santu eleni
+country.SI	Siloveni
+country.SK	Silovaki
+country.SL	Siera Leone
+country.SM	Santu Marine
+country.SN	Senegale
+country.SO	Somali
+country.ST	Sao Tome ne Presipɛ
+country.SV	Savadore
+country.SY	Siri
+country.SZ	Swazilandi
+country.TC	Lutanda lua Tuluki ne Kaiko
+country.TD	Tshadi
+country.TG	Togu
+country.TH	Tayilanda
+country.TJ	Tazikisita
+country.TL	Timoru wa diboku
+country.TM	Tukemenisita
+country.TN	Tinizi
+country.TR	Tuluki
+country.TT	Tinidade ne Tobago
+country.TW	Taiwani
+country.TZ	Tanzani
+country.UA	Ukreni
+country.US	Ameriki
+country.UY	Irigwei
+country.UZ	Uzibekisita
+country.VA	Nvatika
+country.VC	Santu vesa ne Ngelenadine
+country.VG	Lutanda lua Vierzi wa Angeletele
+country.VI	Lutanda lua Vierzi wa Ameriki
+country.VN	Viyetiname
+country.WF	Walise ne Futuna
+country.YE	Yemenu
+country.YT	Mayote
+country.ZA	Afrika ya Súdi
+country.ZM	Zambi
+cur.CDF	FC

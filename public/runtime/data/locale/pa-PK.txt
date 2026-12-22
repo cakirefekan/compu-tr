@@ -1,0 +1,3 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	PKR	PKR	%	‰	-
+cur.XXX
+cur.PHP

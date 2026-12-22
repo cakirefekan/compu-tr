@@ -1,0 +1,390 @@
+dfs	۰	٬	٫	؉	٪	#	؛	-	×۱۰^	∞	NaN	٫	٬	¤	XXX	٪	؉	‎-‎
+eras	پ.م	م.
+months	ژانویه	فوریه	مارس	آوریل	مه	ژوئن	ژوئیه	اوت	سپتامبر	اکتبر	نوامبر	دسامبر	
+shortMonths	ژانویه	فوریه	مارس	آوریل	مه	ژوئن	ژوئیه	اوت	سپتامبر	اکتبر	نوامبر	دسامبر	
+lang.ab	آبخازی
+lang.af	آفریکانس
+lang.ak	آکان
+lang.am	امهری
+lang.ar	عربی
+lang.as	آسامی
+lang.az	آذری ِترکی
+lang.ba	باشقیری
+lang.be	بلاروسی
+lang.bg	بلغاری
+lang.bm	بامبارایی
+lang.bn	بنگالی
+lang.bo	تبتی
+lang.br	برِتونی
+lang.bs	بوسنیایی
+lang.ca	کاتالونی
+lang.ce	چچنی
+lang.co	کورسیکان
+lang.cs	چکی
+lang.cv	چوواشی
+lang.cy	ولزی
+lang.da	دانمارکی
+lang.de	آلمانی
+lang.dz	دزونگخا
+lang.ee	اوه‌یی
+lang.el	یونانی
+lang.en	انگلیسی
+lang.eo	اسپرانتو
+lang.es	ایسپانیولی
+lang.et	استونیایی
+lang.eu	باسکی
+lang.fa	فارسی
+lang.fi	فینیش
+lang.fj	فیجیایی
+lang.fo	فارویی
+lang.fr	فرانسوی
+lang.fy	غربی فیریزی
+lang.ga	ایریش
+lang.gl	گالیک
+lang.gn	گورانی
+lang.gu	گجراتی
+lang.gv	مانکس
+lang.ha	هوسا
+lang.he	عبری
+lang.hi	هندی
+lang.hr	کرواتی
+lang.ht	هائتیایی
+lang.hu	مجاری
+lang.hy	ارمنی
+lang.id	اندونزیایی
+lang.ig	ایگبو
+lang.ii	سیچوئان یی
+lang.in	اندونزیایی
+lang.is	ایسلندی
+lang.it	ایتالیایی
+lang.iu	انوکتیتوت
+lang.iw	عبری
+lang.ja	جاپونی
+lang.jv	جاوایی
+lang.ka	گرجی
+lang.ki	کیکویو
+lang.kk	قزاقی
+lang.kl	کالائلیسوت
+lang.km	خمری
+lang.kn	کانّادا
+lang.ko	کُره‌یی
+lang.ks	کشمیری
+lang.ku	کوردی
+lang.kw	کورنیش
+lang.ky	قرقیزی
+lang.la	لاتین
+lang.lb	لوکزامبورگی
+lang.lg	گاندا
+lang.ln	لینگالا
+lang.lo	لائویی
+lang.lt	لتونیایی
+lang.lu	لوبا-کاتانگا
+lang.lv	لاتویایی
+lang.mg	مالاگاسی
+lang.mi	مائوری
+lang.mk	مقدونی
+lang.ml	مالایالام
+lang.mn	مغولی
+lang.mr	ماراتی
+lang.ms	مالایی
+lang.mt	مالتی
+lang.my	برمه‌یی
+lang.nb	نروژی بوکمال
+lang.nd	شمالی ندبله
+lang.ne	نپالی
+lang.nl	هلندی
+lang.nn	نروژی نینورسک
+lang.om	اورومو
+lang.or	اوریا
+lang.pa	پنجابی
+lang.pl	لهستونی
+lang.ps	پشتو
+lang.pt	پرتغالی
+lang.qu	قوئچوئا
+lang.rm	رومانش
+lang.rn	روندی
+lang.ro	رومانیایی
+lang.ru	روسی
+lang.rw	کنیاروآندایی
+lang.sa	سانسکریت
+lang.sd	سندی
+lang.se	شمالی سامی
+lang.sg	سانگو
+lang.si	سینهالا
+lang.sk	اسلواکی
+lang.sl	اسلوونیایی
+lang.sn	شونا
+lang.so	سومالیایی
+lang.sq	آلبانیایی
+lang.sr	صربی
+lang.su	سوندانسی
+lang.sv	سوئدی
+lang.sw	سواحیلی
+lang.ta	تامیلی
+lang.te	تلوگویی
+lang.tg	تاجیکی
+lang.th	تایی
+lang.ti	تیگرینیایی
+lang.tk	ترکمونی
+lang.to	تونگانی
+lang.tr	ترکی
+lang.tt	تاتاری
+lang.ug	ئوغوری
+lang.uk	اوکراینی
+lang.ur	اردو
+lang.uz	ازبکی
+lang.vi	ویتنامی
+lang.wo	وولفی
+lang.xh	خوسا
+lang.yo	یوروبا
+lang.zh	چینی
+lang.zu	زولو
+country.AD	آندورا
+country.AE	متحده عربی امارات
+country.AF	افغانستون
+country.AG	آنتیگوا و باربودا
+country.AI	آنگویلا
+country.AL	آلبانی
+country.AM	ارمنستون
+country.AO	آنگولا
+country.AQ	جنوبی یخ‌بزه قطب
+country.AR	آرژانتین
+country.AS	آمریکای ِساموآ
+country.AT	اتریش
+country.AU	استرالیا
+country.AW	آروبا
+country.AX	آلند جزیره
+country.AZ	آذربایجون
+country.BA	بوسنی و هرزگوین
+country.BB	باربادوس
+country.BD	بنگلادش
+country.BE	بلژیک
+country.BF	بورکینا فاسو
+country.BG	بلغارستون
+country.BH	بحرین
+country.BI	بوروندی
+country.BJ	بنین
+country.BL	سنت بارتلمی
+country.BM	برمودا
+country.BN	برونئی
+country.BO	بولیوی
+country.BQ	هلند ِکاراییبی جزایر
+country.BR	برزیل
+country.BS	باهاما
+country.BT	بوتان
+country.BV	بووت جزیره
+country.BW	بوتساوانا
+country.BY	بلاروس
+country.BZ	بلیز
+country.CA	کانادا
+country.CC	کوک (کیلینگ) جزایر
+country.CD	کنگو کینشاسا
+country.CF	مرکزی آفریقای جمهوری
+country.CG	کنگو برازاویل
+country.CH	سوییس
+country.CI	عاج ِساحل
+country.CK	کوک جزایر
+country.CL	شیلی
+country.CM	کامرون
+country.CN	چین
+country.CO	کلمبیا
+country.CR	کاستاریکا
+country.CU	کوبا
+country.CV	کیپ ورد
+country.CW	کوراسائو
+country.CX	کریسمس جزیره
+country.CY	قبرس
+country.CZ	چک جمهوری
+country.DE	آلمان
+country.DJ	جیبوتی
+country.DK	دانمارک
+country.DM	دومنیکا
+country.DO	دومنیکن جمهوری
+country.DZ	الجزیره
+country.EC	اکوادر
+country.EE	استونی
+country.EG	مصر
+country.EH	غربی صحرا
+country.ER	اریتره
+country.ES	ایسپانیا
+country.ET	اتیوپی
+country.FI	فنلاند
+country.FJ	فیجی
+country.FK	فالکلند جزیره‌ئون
+country.FM	میکرونزی
+country.FO	فارو جزایر
+country.FR	فرانسه
+country.GA	گابون
+country.GB	بریتانیا
+country.GD	گرانادا
+country.GE	گرجستون
+country.GF	فرانسه‌ی ِگویان
+country.GG	گرنزی
+country.GH	غنا
+country.GI	جبل طارق
+country.GL	گرینلند
+country.GM	گامبیا
+country.GN	گینه
+country.GP	گوادلوپ
+country.GQ	استوایی گینه
+country.GR	یونان
+country.GS	جنوبی جورجیا و جنوبی ساندویچ جزایر
+country.GT	گواتمالا
+country.GU	گوئام
+country.GW	گینه بیسائو
+country.GY	گویان
+country.HK	هنگ کنگ
+country.HM	هارد و مک‌دونالد جزایر
+country.HN	هندوراس
+country.HR	کرواسی
+country.HT	هاییتی
+country.HU	مجارستون
+country.ID	اندونزی
+country.IE	ایرلند
+country.IL	ایسراییل
+country.IM	من ِجزیره
+country.IN	هند
+country.IQ	عراق
+country.IR	ایران
+country.IS	ایسلند
+country.IT	ایتالیا
+country.JE	جرسی
+country.JM	جاماییکا
+country.JO	اردن
+country.JP	جاپون
+country.KE	کنیا
+country.KG	قرقیزستون
+country.KH	کامبوج
+country.KI	کیریباتی
+country.KM	کومور
+country.KN	سنت کیتس و نویس
+country.KP	شمالی کُره
+country.KR	جنوبی کُره
+country.KW	کویت
+country.KY	کیمن جزیره‌ئون
+country.KZ	قزاقستون
+country.LA	لائوس
+country.LB	لبنان
+country.LC	سنت لوسیا
+country.LI	لیختن اشتاین
+country.LK	سریلانکا
+country.LR	لیبریا
+country.LS	لسوتو
+country.LT	لتونی
+country.LU	لوکزامبورگ
+country.LV	لاتویا
+country.LY	لیبی
+country.MA	مراکش
+country.MC	موناکو
+country.MD	مولداوی
+country.ME	مونته‌نگرو
+country.MF	سنت مارتین
+country.MG	ماداگاسکار
+country.MH	مارشال جزایر
+country.ML	مالی
+country.MM	میانمار
+country.MN	مغولستون
+country.MO	ماکائو (چین دله)
+country.MP	شمالی ماریانا جزایر
+country.MQ	مارتینیک جزیره‌ئون
+country.MR	موریتانی
+country.MS	مونتسرات
+country.MT	مالت
+country.MU	مورى تيوس
+country.MV	مالدیو
+country.MW	مالاوی
+country.MX	مکزیک
+country.MY	مالزی
+country.MZ	موزامبیک
+country.NA	نامبیا
+country.NC	نیو کالیدونیا
+country.NE	نیجر
+country.NF	نورفولک جزیره
+country.NG	نیجریه
+country.NI	نیکاراگوئه
+country.NL	هلند
+country.NO	نروژ
+country.NP	نپال
+country.NR	نائورو
+country.NU	نیئو
+country.NZ	نیوزلند
+country.OM	عمان
+country.PA	پاناما
+country.PE	پرو
+country.PF	فرانسه‌ی پولی‌نزی
+country.PG	پاپوا نو گینه
+country.PH	فیلیپین
+country.PK	پاکستون
+country.PL	لهستون
+country.PM	سن پییر و میکلن
+country.PN	پیتکارین جزایر
+country.PR	پورتوریکو
+country.PS	فلسطین ِسرزمین
+country.PT	پرتغال
+country.PW	پالائو
+country.PY	پاراگوئه
+country.QA	قطر
+country.RE	رئونیون
+country.RO	رومانی
+country.RS	صربستون
+country.RU	روسیه
+country.RW	روآندا
+country.SA	عربستون
+country.SB	سلیمون جزیره
+country.SC	سیشل
+country.SD	سودان
+country.SE	سوئد
+country.SG	سنگاپور
+country.SH	سنت هلنا
+country.SI	اسلوونی
+country.SJ	سوالبارد و يان ماين
+country.SK	اسلواکی
+country.SL	سیرالئون
+country.SM	سن مارینو
+country.SN	سنگال
+country.SO	سومالی
+country.SR	سورینام
+country.SS	جنوبی سودان
+country.ST	سائوتومه و پرینسیپ
+country.SV	السالوادور
+country.SX	سنت مارتن
+country.SY	سوریه
+country.SZ	سوازیلند
+country.TC	تورکس و کایکوس جزایر
+country.TD	چاد
+country.TF	فرانسه‌ی جنوبی مناطق
+country.TG	توگو
+country.TH	تایلند
+country.TJ	تاجیکستون
+country.TK	توکلائو
+country.TL	تیمور شرقی
+country.TM	ترکمونستون
+country.TN	تونس
+country.TO	تونگا
+country.TR	ترکیه
+country.TT	ترینیداد و توباگو
+country.TV	تووالو
+country.TW	تایوان
+country.TZ	تانزانیا
+country.UA	اوکراین
+country.UG	اوگاندا
+country.UM	آمریکای پَرتِ‌پِلا جزیره‌ئون
+country.US	متحده ایالات
+country.UY	اروگوئه
+country.UZ	ازبکستون
+country.VA	واتیکان
+country.VC	سنت وینسنت و گرنادین
+country.VE	ونزوئلا
+country.VG	بریتانیای ویرجین
+country.VI	آمریکای ویرجین
+country.VN	ویتنام
+country.VU	وانواتو
+country.WF	والیس و فوتونا
+country.WS	ساموآ
+country.YE	یمن
+country.YT	مایوت
+country.ZA	جنوبی افریقا
+country.ZM	زامبیا
+country.ZW	زیمبابوه
+cur.USD	$
+cur.PHP

@@ -1,0 +1,13 @@
+{
+  "title": "java.util.Locale.Category",
+  "description": "Locale.Category with Locale.getDefault(Category) / setDefault(Category, Locale). The browser has one locale, so every category uses the default locale, as on a JVM without category-specific settings.",
+  "origin": "compu.tr (API: OpenJDK 25)",
+  "license": "Apache-2.0",
+  "rt": ["org/teavm/classlib/java/util/TLocale$Category.java"],
+  "mixins": [{ "target": "org/teavm/classlib/java/util/TLocale", "source": "mixins/TLocale__Mixin.java",
+               "inner": ["org/teavm/classlib/java/util/TLocale$Category:Category:16409"] }],
+  "api": {
+    "fromJdk": ["java/util/Locale$Category"],
+    "mixins": [{ "target": "java/util/Locale", "source": "mixins/Locale__ApiMixin.java", "inner": ["java/util/Locale$Category:Category:16409"] }]
+  }
+}

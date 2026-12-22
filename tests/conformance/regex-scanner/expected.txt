@@ -1,0 +1,15 @@
+a=42 d=3.5 w=kelime line=tam satır burada
+[a, b, c]
+x|y|z
+2025/12 @0
+2026/01 @11
+false
+true
+false true
+true true
+1
+LATIN GREEK true
+LATIN CAPITAL LETTER A | 945
+[a, b, c]
+-a-a-a- World Hello
+Unclosed group @2

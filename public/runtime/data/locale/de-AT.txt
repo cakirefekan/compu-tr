@@ -1,0 +1,9 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	.	€	EUR	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	¤ #,##0.00
+months	Jänner	Februar	März	April	Mai	Juni	Juli	August	September	Oktober	November	Dezember	
+shortMonths	Jän.	Feb.	März	Apr.	Mai	Juni	Juli	Aug.	Sep.	Okt.	Nov.	Dez.	
+week	2	4
+lang.ha	Hausa
+country.SJ	Svalbard und Jan Mayen
+cur.XXX
+cur.PHP

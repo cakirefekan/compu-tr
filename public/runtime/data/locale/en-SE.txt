@@ -1,0 +1,19 @@
+dfs	0	 	,	‰	%	#	;	-	×10^	∞	NaN	,	 	kr	SEK	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+ampm	am	pm
+shortMonths	Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sept	Oct	Nov	Dec	
+date	EEEE, d MMMM y	d MMMM y	d MMM y	y-MM-dd
+time	HH:mm:ss zzzz	HH:mm:ss z	HH:mm:ss	HH:mm
+week	2	4
+country.BL	St Barthélemy
+country.KN	St Kitts & Nevis
+country.LC	St Lucia
+country.MF	St Martin
+country.PM	St Pierre & Miquelon
+country.SH	St Helena
+country.UM	US Outlying Islands
+country.VC	St Vincent & the Grenadines
+country.VI	US Virgin Islands
+cur.JPY	JP¥
+cur.SEK	kr
+cur.USD	US$

@@ -1,0 +1,275 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00¤
+eras	SK	BK
+ampm	a.g	a.k
+months	ndzɔ̀ŋɔ̀nùm	ndzɔ̀ŋɔ̀kƗ̀zùʔ	ndzɔ̀ŋɔ̀tƗ̀dʉ̀ghà	ndzɔ̀ŋɔ̀tǎafʉ̄ghā	ndzɔ̀ŋèsèe	ndzɔ̀ŋɔ̀nzùghò	ndzɔ̀ŋɔ̀dùmlo	ndzɔ̀ŋɔ̀kwîfɔ̀e	ndzɔ̀ŋɔ̀tƗ̀fʉ̀ghàdzughù	ndzɔ̀ŋɔ̀ghǔuwelɔ̀m	ndzɔ̀ŋɔ̀chwaʔàkaa wo	ndzɔ̀ŋèfwòo	
+shortMonths	nùm	kɨz	tɨd	taa	see	nzu	dum	fɔe	dzu	lɔm	kaa	fwo	
+weekdays		tsuʔntsɨ	tsuʔukpà	tsuʔughɔe	tsuʔutɔ̀mlò	tsuʔumè	tsuʔughɨ̂m	tsuʔndzɨkɔʔɔ
+shortWeekdays		nts	kpa	ghɔ	tɔm	ume	ghɨ	dzk
+date	EEEE d MMMM y	d MMMM y	d MMM, y	d/M/y
+lang.am	Àmalì
+lang.ar	Àlabì
+lang.be	Bɛ̀làlusàn
+lang.bg	Bùugɨlìa
+lang.bn	Bɨ̀ŋgalì
+lang.cs	Chɛ̂
+lang.de	Dzamɛ̀
+lang.el	Gɨ̀lêʔ
+lang.en	Kɨŋgele
+lang.es	Sɨ̀kpanìs
+lang.fa	Kpɛɛshìa
+lang.fr	Kɨ̀fàlàŋsi
+lang.ha	Kɨtsɔŋkaŋ
+lang.hi	Endì
+lang.hu	Hɔŋgalìa
+lang.id	Èndònɛshìa
+lang.ig	Egbò
+lang.in	Èndònɛshìa
+lang.it	Ètalìa
+lang.ja	Dzàkpànê
+lang.jv	Dzàbvànê
+lang.km	Kɨmɛ̀
+lang.ko	kùulîa
+lang.ms	Màlae
+lang.my	Bùumɛsɛ̀
+lang.ne	Nɛ̀kpalì
+lang.nl	Dɔ̂s
+lang.pa	Kpuwndzabì
+lang.pl	Kpɔlìs
+lang.pt	Kpotùwgîi
+lang.ro	Lùmanyìa
+lang.ru	Lushìa
+lang.rw	Lùwandà
+lang.so	Sòmalì
+lang.sv	Suedìs
+lang.ta	Tamì
+lang.th	Tàe
+lang.tr	Tʉʉkìs
+lang.uk	Ùkɛlɛnìa
+lang.ur	Uudùw
+lang.vi	Vìyɛtnàmê
+lang.yo	Yulùba
+lang.zh	Chàenê
+lang.zu	Zulù
+country.AD	Àndolà
+country.AE	Yùnaetɛ Alab ɛmelɛ̀
+country.AF	Àfɨ̀ganìsɨ̀tân
+country.AG	Àntigwà à Bàbudà
+country.AI	Àŋgwilà
+country.AL	Àabɛnìa
+country.AM	Àmɛnyìa
+country.AO	Àŋgolà
+country.AR	Àdzɛ̀ntinà
+country.AS	Àmɛlekan Samwà
+country.AT	Usɨtɨ̀là
+country.AU	Ùsɨ̀tɛ̀lɛlìa
+country.AW	Àlubà
+country.AZ	Àzɨbɛ̀dzân
+country.BA	Bosɨnyìa à Hɛ̀zɛ̀gòvinà
+country.BB	Bàbadòs
+country.BD	Baŋgɨ̀làdɛ̂
+country.BE	Bɛɛdzwùm
+country.BF	Bùkinà Fasò
+country.BG	Bùugɛlìa
+country.BH	Bàlaen
+country.BI	Bùlundì
+country.BJ	Bɛ̀nɨ̂ŋ
+country.BM	Bɛ̀mudà
+country.BN	Bɨ̀lunè
+country.BO	Bòlevà
+country.BR	Bɨ̀làzîi
+country.BS	Bàhamàs
+country.BT	Mbutàn
+country.BW	Bòtɨ̀swǎnà
+country.BY	Bɛlàlûs
+country.BZ	Bɛ̀lezɨ̀
+country.CA	Kanadà
+country.CD	Dɛ̀mùkàlatì Lèkpubèlè è Kuŋgù
+country.CF	Sɛnta Afɨlekan Lèkpobèlè
+country.CG	Kuŋgù
+country.CH	Suezàlân
+country.CI	Ku Dɨ̀vûa
+country.CK	Chwɨla ŋ̀ Kûʔ
+country.CL	Chilè
+country.CM	Kàmàlûŋ
+country.CN	Chaenà
+country.CO	Kòlombìa
+country.CR	Kòsɨ̀tà Lekà
+country.CU	Kuuwbà
+country.CV	Chwɨla ŋ̀ Kɛ̀b Vɛ̂ɛ
+country.CY	Saekpùlù
+country.CZ	Chɛ̂ Lèkpubèlè
+country.DE	Dzamanè
+country.DJ	Dzìbuwtì
+country.DK	Dɛnɨmà
+country.DM	Dòmenekà
+country.DO	Dòmenekà Lèkpubèlè
+country.DZ	Àadzɛlìa
+country.EC	Ekwadò
+country.EE	Èsɨ̀tonyìa
+country.EG	Edzì
+country.ER	Èletɨ̀là
+country.ES	Sɨ̀kpɛ̂n
+country.ET	Ètyǒpìa
+country.FI	Fɨnlàn
+country.FJ	Fidzi
+country.FK	Chwɨlà fɨ Fakɨlàn
+country.FM	Maekòlòneshìa
+country.FR	Fàlâŋnsì
+country.GA	Gàbûn
+country.GB	Yùnaetɛ Kiŋdɔ̀m
+country.GD	Gɨ̀lɛnadà
+country.GE	Dzɔɔdzìa
+country.GF	Gàyanà è Fàlâŋnsì
+country.GH	Gaanà
+country.GI	Dzibɨ̀latà
+country.GL	Gɨ̀lenlân
+country.GM	Gambìa
+country.GN	Ginè
+country.GP	Gwadalukpɛ̀
+country.GQ	Èkwɛ̀tolia Ginè
+country.GR	Gɨ̀lês
+country.GT	Gwàtɨ̀malà
+country.GU	Gwam
+country.GW	Ginè Bìsawù
+country.GY	Gùyanà
+country.HN	Hɔndulàs
+country.HR	Kòwɛshìa
+country.HT	Hǎetì
+country.HU	Hɔŋgàlè
+country.ID	Èndòneshìa
+country.IE	Aelɨ̀lân
+country.IL	Ezɨ̀lɛ̂
+country.IN	Endìa
+country.IQ	Èlâkɨ̀
+country.IR	Èlân
+country.IS	Aesɨ̀lân
+country.IT	Etalè
+country.JM	Dzàmɛkà
+country.JO	Dzodàn
+country.JP	Dzàkpân
+country.KE	Kɨnyà
+country.KG	Kìdzisɨ̀tân
+country.KH	Kàmbodìa
+country.KI	Kèlèbati
+country.KM	Komolòs
+country.KN	Sɛ̀n Kî à Nevì
+country.KP	Kùulîa, Ekùw
+country.KR	Kùulîa, Emàm
+country.KW	Kùwɛ̂
+country.KY	Chwɨlà ŋ̀ Kaemàn
+country.KZ	Kàzasɨ̀tân
+country.LA	Làwos
+country.LB	Lɛbanè
+country.LC	Sɛ̀n Lushìa
+country.LI	Letɨnshɨ̀n
+country.LK	Sɨ̀le Laŋkà
+country.LR	Làebɛlìa
+country.LS	Lɛ̀sotù
+country.LT	Lètwǎnyìa
+country.LU	Luzɨmbùʔ
+country.LV	Làtɨva
+country.LY	Lebìa
+country.MA	Mòlokò
+country.MC	Mùnaku
+country.MD	Mòodovà
+country.MG	Màdàgasɨkà
+country.MH	Chwɨlà fɨ Mashà
+country.ML	Malè
+country.MM	Mǐanmà
+country.MN	Mùŋgolìa
+country.MP	Chwɨlà m̀ Màlǐanà mɨ̀ Ekùw mò
+country.MQ	Màtìnekì
+country.MR	Mùlètanyìa
+country.MS	Mùŋtselà
+country.MT	Maatà
+country.MU	Mùleshwɨ̀s
+country.MV	Màdivè
+country.MW	Màlawì
+country.MX	Mɛkɨzikù
+country.MY	Màlɛshìa
+country.MZ	Mùzàmbî
+country.NA	Nàmibìa
+country.NC	Kàlèdonyìa È fūghū
+country.NE	Naedzà
+country.NF	Chwɨlà fɨ Nufòʔ
+country.NG	Gɨ̀anyɨ
+country.NI	Nikàlagwà
+country.NL	Nedàlân
+country.NO	Noowɛ̂ɛ
+country.NP	Nɛkpâa
+country.NR	Nàwulù
+country.NU	Niyu
+country.NZ	Zìlân È fūghū
+country.OM	Umàn
+country.PA	Kpanàma
+country.PE	Kpɛlû
+country.PF	Kpoleneshìa è Fàlâŋnsì
+country.PG	Kpakpua Ginè È fūghū
+country.PH	Felèkpî
+country.PK	Kpakìsɨ̀tân
+country.PL	Kpulàn
+country.PM	Sɛ̀n Kpiyɛ̀ à Mikelɔŋ
+country.PN	Kpitɨ̀kalè
+country.PR	Kpǒto Leko
+country.PS	Adzɨmā kɨ ŋgùŋ kɨ Palɛsɨtɨnyia à kɨ Gazà kò
+country.PT	Kputuwgà
+country.PW	Kpàlawù
+country.PY	Kpalàgwɛ̂
+country.QA	Katà
+country.RE	Lèyunyɔ̀ŋ
+country.RO	Lùmanyìa
+country.RU	Loshìa
+country.RW	Lùwandà
+country.SA	Sawudi Alabi
+country.SB	Chwɨlà fɨ Solomwɨ̀n
+country.SC	Sɛchɛ̀lɛ̀s
+country.SD	Sùdân
+country.SE	Suedɨ̀n
+country.SG	Siŋgàkpôo
+country.SH	Sɛ̀n Èlenà
+country.SI	Sɨ̀lòvɨnyìa
+country.SK	Sɨ̀lòvɨkɨ̀a
+country.SL	Silìa lûŋ
+country.SM	Sàn Màlenù
+country.SN	Sɛ̀nɛ̀gâa
+country.SO	Sòmalìa
+country.SR	Sulènamè
+country.ST	Sawo Tɔ̀me à Kpèlènsikpɛ̀
+country.SV	Esàvadò
+country.SY	Silîa
+country.SZ	Shǔazìlân
+country.TC	Chwɨla n Tɨtê à Kaekùs
+country.TD	Châ
+country.TG	Tugù
+country.TH	Taelàn
+country.TJ	Tàdzikìsɨ̀tân
+country.TK	Tuwkelawù
+country.TL	Ês Taemò
+country.TM	Tekɨmènèsɨ̀tân
+country.TN	Tùneshìa
+country.TO	Tuŋgà
+country.TR	Teekì
+country.TT	Tèlenedà à Tòbagù
+country.TV	Tuwvalùw
+country.TW	Taewàn
+country.TZ	Tàanzanyìa
+country.UA	Yùkɛ̀lɛ̂
+country.UG	Yùgandà
+country.US	USA
+country.UY	Yulùgwɛ̂
+country.UZ	Yùzɨ̀bɛkìsɨ̀tân
+country.VA	Vatikàn Sɨ̀tɛ̂
+country.VC	Sɛ̀n Vinsɨ̀n à Gɨlenadi Ù tē
+country.VE	Vɛ̀nɛ̀zǔɛɛlà
+country.VG	Chwɨlà m̀ Vidzinyìa m̀ Bɨ̀letì mò
+country.VI	U. S. Chwɨlà fɨ Mbuʔmbu
+country.VN	Vìyɛnàm
+country.VU	Vànǔatùw
+country.WF	Wales à Fùwtuwnà
+country.WS	Sàmowà
+country.YE	Yɛmɛ̀n
+country.YT	Màyotì
+country.ZA	Afɨlekà ghɨ Emàm ghò
+country.ZM	Zambìa
+country.ZW	Zìmbagbɛ̀

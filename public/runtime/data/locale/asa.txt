@@ -1,0 +1,230 @@
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	KM	BM
+ampm	icheheavo	ichamthi
+months	Januari	Februari	Machi	Aprili	Mei	Juni	Julai	Agosti	Septemba	Oktoba	Novemba	Desemba	
+shortMonths	Jan	Feb	Mac	Apr	Mei	Jun	Jul	Ago	Sep	Okt	Nov	Dec	
+weekdays		Jumapili	Jumatatu	Jumanne	Jumatano	Alhamisi	Ijumaa	Jumamosi
+shortWeekdays		Jpi	Jtt	Jnn	Jtn	Alh	Ijm	Jmo
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	Kiakan
+lang.am	Kiamhari
+lang.ar	Kiarabu
+lang.be	Kibelarusi
+lang.bg	Kibulgaria
+lang.bn	Kibangla
+lang.cs	Kicheki
+lang.de	Kijerumani
+lang.el	Kigiriki
+lang.en	Kiingeredha
+lang.es	Kihithpania
+lang.fa	Kiajemi
+lang.fr	Kifarantha
+lang.ha	Kihautha
+lang.hi	Kihindi
+lang.hu	Kihungari
+lang.id	Kiindonethia
+lang.ig	Kiigbo
+lang.in	Kiindonethia
+lang.it	Kiitaliaano
+lang.ja	Kijapani
+lang.jv	Kijava
+lang.km	Kikambodia
+lang.ko	Kikorea
+lang.ms	Kimalesia
+lang.my	Kiburma
+lang.ne	Kinepali
+lang.nl	Kiholandhi
+lang.pa	Kipunjabi
+lang.pl	Kipolandi
+lang.pt	Kireno
+lang.ro	Kiromania
+lang.ru	Kiruthi
+lang.rw	Kinyarandwa
+lang.so	Kithomali
+lang.sv	Kithwidi
+lang.ta	Kitamil
+lang.th	Kitailandi
+lang.tr	Kituruki
+lang.uk	Kiukrania
+lang.ur	Kiurdu
+lang.vi	Kivietinamu
+lang.yo	Kiyoruba
+lang.zh	Kichina
+lang.zu	Kidhulu
+country.AD	Andora
+country.AE	Falme dha Kiarabu
+country.AF	Afuganistani
+country.AG	Antigua na Barbuda
+country.AR	Ajentina
+country.AS	Thamoa ya Marekani
+country.AT	Authtria
+country.AU	Authtralia
+country.AZ	Adhabajani
+country.BA	Bothnia na Hedhegovina
+country.BB	Babadothi
+country.BD	Bangladeshi
+country.BE	Ubelgiji
+country.BF	Bukinafatho
+country.BH	Bahareni
+country.BJ	Benini
+country.BR	Brazili
+country.BS	Bahama
+country.BT	Butani
+country.BW	Botthwana
+country.BY	Belaruthi
+country.BZ	Belidhe
+country.CA	Kanada
+country.CD	Jamhuri ya Kidemokrathia ya Kongo
+country.CF	Jamhuri ya Afrika ya Kati
+country.CG	Kongo
+country.CH	Uthwithi
+country.CI	Kodivaa
+country.CK	Vithiwa vya Cook
+country.CM	Kameruni
+country.CO	Kolombia
+country.CR	Kothtarika
+country.CU	Kuba
+country.CV	Kepuvede
+country.CY	Kuprothi
+country.CZ	Jamhuri ya Cheki
+country.DE	Ujerumani
+country.DJ	Jibuti
+country.DK	Denmaki
+country.DM	Dominika
+country.DO	Jamhuri ya Dominika
+country.DZ	Aljeria
+country.EC	Ekwado
+country.EE	Ethtonia
+country.EG	Mithri
+country.ES	Hithpania
+country.ET	Uhabeshi
+country.FI	Ufini
+country.FK	Vithiwa vya Falkland
+country.FM	Mikronethia
+country.FR	Ufarantha
+country.GA	Gaboni
+country.GB	Uingeredha
+country.GE	Jojia
+country.GF	Gwiyana ya Ufarantha
+country.GI	Jibralta
+country.GL	Grinlandi
+country.GN	Gine
+country.GP	Gwadelupe
+country.GQ	Ginekweta
+country.GR	Ugiriki
+country.GT	Gwatemala
+country.GU	Gwam
+country.GW	Ginebisau
+country.HN	Hondurathi
+country.HR	Korathia
+country.HU	Hungaria
+country.ID	Indonethia
+country.IE	Ayalandi
+country.IL	Ithraeli
+country.IQ	Iraki
+country.IR	Uajemi
+country.IS	Aithlandi
+country.IT	Italia
+country.JM	Jamaika
+country.JO	Yordani
+country.JP	Japani
+country.KG	Kirigizithtani
+country.KH	Kambodia
+country.KM	Komoro
+country.KN	Thantakitdhi na Nevith
+country.KP	Korea Kathkazini
+country.KR	Korea Kuthini
+country.KW	Kuwaiti
+country.KY	Vithiwa vya Kayman
+country.KZ	Kazakithtani
+country.LA	Laothi
+country.LB	Lebanoni
+country.LC	Thantaluthia
+country.LI	Lishenteni
+country.LK	Thirilanka
+country.LS	Lethoto
+country.LT	Litwania
+country.LU	Lathembagi
+country.LV	Lativia
+country.MA	Moroko
+country.MC	Monako
+country.MG	Bukini
+country.MH	Vithiwa vya Marshal
+country.MM	Myama
+country.MP	Vithiwa vya Mariana vya Kathkazini
+country.MQ	Martiniki
+country.MR	Moritania
+country.MS	Monttherrati
+country.MU	Morithi
+country.MV	Modivu
+country.MX	Mekthiko
+country.MY	Malethia
+country.MZ	Mthumbiji
+country.NC	Nyukaledonia
+country.NE	Nijeri
+country.NF	Kithiwa cha Norfok
+country.NG	Nijeria
+country.NI	Nikaragwa
+country.NL	Uholandhi
+country.NO	Norwe
+country.NP	Nepali
+country.NZ	Nyudhilandi
+country.OM	Omani
+country.PF	Polinesia ya Ufarantha
+country.PG	Papua
+country.PH	Filipino
+country.PK	Pakithtani
+country.PL	Polandi
+country.PM	Thantapieri na Mikeloni
+country.PN	Pitkairni
+country.PR	Pwetoriko
+country.PS	Palestina
+country.PT	Ureno
+country.PY	Paragwai
+country.QA	Katari
+country.RE	Riyunioni
+country.RU	Uruthi
+country.SA	Thaudi
+country.SB	Vithiwa vya Tholomon
+country.SC	Shelisheli
+country.SD	Thudani
+country.SE	Uthwidi
+country.SG	Thingapoo
+country.SH	Thantahelena
+country.SI	Thlovenia
+country.SK	Tholvakia
+country.SL	Thiera Leoni
+country.SM	Thamarino
+country.SN	Thenegali
+country.SO	Thomalia
+country.SR	Thurinamu
+country.ST	Thao Tome na Principe
+country.SV	Elsavado
+country.SY	Thiria
+country.SZ	Uthwadhi
+country.TC	Vithiwa vya Turki na Kaiko
+country.TD	Chadi
+country.TH	Tailandi
+country.TJ	Tajikithtani
+country.TL	Timori ya Mashariki
+country.TM	Turukimenithtani
+country.TN	Tunithia
+country.TR	Uturuki
+country.TT	Trinidad na Tobago
+country.TW	Taiwani
+country.TZ	Tadhania
+country.US	Marekani
+country.UY	Urugwai
+country.UZ	Udhibekithtani
+country.VA	Vatikani
+country.VC	Thantavithenti na Grenadini
+country.VG	Vithiwa vya Virgin vya Uingeredha
+country.VI	Vithiwa vya Virgin vya Marekani
+country.VN	Vietinamu
+country.WF	Walith na Futuna
+country.WS	Thamoa
+country.YE	Yemeni
+country.ZA	Afrika Kuthini
+country.ZM	Dhambia
+country.ZW	Dhimbabwe
+cur.TZS	TSh

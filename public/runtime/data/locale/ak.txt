@@ -1,0 +1,319 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	AK	KE
+ampm	AN	EW
+months	Ɔpɛpɔn	Ɔgyefoɔ	Ɔbɛnem	Oforisuo	Kɔtɔnimma	Ayɛwohomumu	Kutawonsa	Ɔsanaa	Ɛbɔ	Ahinime	Obubuo	Ɔpɛnimma	
+shortMonths	Ɔpɛpɔn	Ɔgyefoɔ	Ɔbɛnem	Oforisuo	Kɔtɔnimma	Ayɛwohomumu	Kutawonsa	Ɔsanaa	Ɛbɔ	Ahinime	Obubuo	Ɔpɛnimma	
+weekdays		Kwasiada	Dwoada	Benada	Wukuada	Yawoada	Fiada	Memeneda
+shortWeekdays		Kwe	Dwo	Ben	Wuk	Yaw	Fia	Mem
+date	EEE, MMMM d, y	MMMM d, y	MMM d, y	M/d/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.am	Amarik
+lang.ar	Arabeke
+lang.as	Asamese
+lang.az	Asabegyanni
+lang.be	Belarus kasa
+lang.bg	Bɔlgeria kasa
+lang.bn	Bengali kasa
+lang.br	Britenni
+lang.bs	Bosniani
+lang.ca	Katalan
+lang.cs	Kyɛk kasa
+lang.cv	Kyuvahyi
+lang.cy	Wɛɛhye Kasa
+lang.da	Dane kasa
+lang.de	Gyaaman
+lang.el	Greek kasa
+lang.en	Borɔfo
+lang.es	Spain kasa
+lang.et	Estonia kasa
+lang.eu	Baske
+lang.fa	Pɛɛhyia kasa
+lang.ff	Fula kasa
+lang.fi	Finlande kasa
+lang.fo	Farosi
+lang.fr	Frɛnkye
+lang.fy	Atɔeɛ Fam Frihyia Kasa
+lang.ga	Aerelande kasa
+lang.gd	Skotlandfoɔ Galek Kasa
+lang.gl	Galisia kasa
+lang.gu	Gugyarata
+lang.he	Hibri kasa
+lang.hr	Kurowehyia kasa
+lang.hu	Hangri kasa
+lang.hy	Aameniani
+lang.ia	Kasa ntam
+lang.id	Indonihyia kasa
+lang.ie	Kasa afrafra
+lang.ig	Igbo kasa
+lang.in	Indonihyia kasa
+lang.is	Aeslande kasa
+lang.it	Italy kasa
+lang.iw	Hibri kasa
+lang.ja	Gyapan kasa
+lang.jv	Gyabanis kasa
+lang.ka	Gyɔɔgyia kasa
+lang.kk	kasaki kasa
+lang.km	Kambodia kasa
+lang.kn	Kanada
+lang.ko	Korea kasa
+lang.ks	Kahyimiɛ
+lang.ku	Kɛɛde kasa
+lang.ky	Kɛgyese kasa
+lang.lb	Lɔsimbɔge kasa
+lang.lo	Lawo kasa
+lang.lt	Lituania kasa
+lang.lv	Latvia kasa
+lang.mi	Mawori
+lang.mk	Mɛsidonia kasa
+lang.ml	Malayalam kasa
+lang.mn	Mongoliafoɔ kasa
+lang.mr	Marati
+lang.ms	Malay kasa
+lang.mt	Malta kasa
+lang.my	Bɛɛmis kasa
+lang.ne	Nɛpal kasa
+lang.nl	Dɛɛkye
+lang.nn	Nɔwefoɔ Ninɔso
+lang.no	Nɔwefoɔ kasa
+lang.oc	Osita kasa
+lang.pa	Pungyabi kasa
+lang.pl	Pɔland kasa
+lang.ps	Pahyito
+lang.pt	Pɔɔtugal kasa
+lang.qu	Kwɛkya
+lang.rm	Romanhye kasa
+lang.ro	Romenia kasa
+lang.ru	Rahyia kasa
+lang.rw	Rewanda kasa
+lang.sa	Sanskrit kasa
+lang.sc	Saadinia kasa
+lang.sd	Sindi
+lang.sk	Slovak Kasa
+lang.sl	Slovɛniafoɔ Kasa
+lang.so	Somalia kasa
+lang.sq	Aabeniani
+lang.sr	Sɛbia Kasa
+lang.su	Sunda Kasa
+lang.sv	Sweden kasa
+lang.ta	Tamil kasa
+lang.tg	Tɛgyeke kasa
+lang.th	Taeland kasa
+lang.ti	Tigrinya kasa
+lang.tk	Tɛkmɛnistan Kasa
+lang.to	Tonga kasa
+lang.tr	Tɛɛki kasa
+lang.tt	Tata kasa
+lang.ug	Yugaa Kasa
+lang.uk	Ukren kasa
+lang.ur	Urdu kasa
+lang.uz	Usbɛkistan Kasa
+lang.vi	Viɛtnam kasa
+lang.wo	Wolɔfo Kasa
+lang.xh	Hosa Kasa
+lang.za	Zuang
+lang.zh	Kyaena kasa
+country.AD	Andora
+country.AF	Afganistan
+country.AG	Antigua ne Baabuda
+country.AI	Anguila
+country.AL	Albenia
+country.AM	Aamenia
+country.AQ	Antaatika
+country.AR	Agyɛntina
+country.AS	Amɛrika Samoa
+country.AT	Ɔstria
+country.AU	Ɔstrelia
+country.AX	Aland Aeland
+country.AZ	Asabegyan
+country.BA	Bosnia ne Hɛzegovina
+country.BB	Baabados
+country.BD	Bangladɛhye
+country.BE	Bɛlgyium
+country.BF	Bɔkina Faso
+country.BG	Bɔlgeria
+country.BH	Baren
+country.BJ	Bɛnin
+country.BL	St. Baatilemi
+country.BM	Bɛmuda
+country.BN	Brunae
+country.BS	Bahama
+country.BT	Butan
+country.BW	Bɔtswana
+country.BY	Bɛlarus
+country.BZ	Beliz
+country.CA	Kanada
+country.CC	Kokoso Supɔ
+country.CD	Kongo Kinhyaahya
+country.CF	Afrika Finimfin Man
+country.CG	Kongo
+country.CH	Swetzaland
+country.CI	Kodivuwa
+country.CK	Kuk Nsupɔ
+country.CL	Kyili
+country.CM	Kamɛrun
+country.CN	Kyaena
+country.CO	Kolombia
+country.CR	Kɔsta Rika
+country.CU	Kuba
+country.CV	Kepvɛdfo Islands
+country.CW	Kurakaw
+country.CX	Buronya Supɔ
+country.CY	Saeprɔso
+country.CZ	Kyɛk
+country.DE	Gyaaman
+country.DJ	Gyibuti
+country.DK	Dɛnmak
+country.DM	Dɔmeneka
+country.DO	Dɔmeneka Man
+country.DZ	Ɔlgyeria
+country.EC	Yikuwedɔ
+country.EE	Ɛstonia
+country.EG	Misrim
+country.EH	Sahara Atɔeɛ
+country.ER	Ɛritrea
+country.ET	Ithiopia
+country.FJ	Figyi
+country.FK	Fɔkman Aeland
+country.FM	Maekronehyia
+country.FO	Faro Aeland
+country.FR	Franse
+country.GA	Gabɔn
+country.GB	UK
+country.GE	Gyɔgyea
+country.GF	Frɛnkye Gayana
+country.GG	Guɛnse
+country.GH	Gaana
+country.GI	Gyebralta
+country.GL	Greenman
+country.GN	Gini
+country.GP	Guwadelup
+country.GQ	Gini Ikuweta
+country.GR	Greekman
+country.GS	Gyɔɔgyia Anaafoɔ ne Sandwich Aeland Anaafoɔ
+country.GT	Guwatemala
+country.GW	Gini Bisaw
+country.GY	Gayana
+country.HK	Hɔnkɔn Kyaena
+country.HM	Heard ne McDonald Supɔ
+country.HN	Hɔnduras
+country.HR	Krowehyia
+country.HT	Heiti
+country.HU	Hangari
+country.ID	Indɔnehyia
+country.IE	Aereland
+country.IL	Israe
+country.IO	Britenfo Man Wɔ India Po No Mu
+country.IQ	Irak
+country.IS	Aesland
+country.IT	Itali
+country.JE	Gyɛsi
+country.JM	Gyameka
+country.JO	Gyɔdan
+country.JP	Gyapan
+country.KG	Kɛɛgestan
+country.KH	Kambodia
+country.KM	Kɔmɔrɔs
+country.KN	Saint Kitts ne Nɛves
+country.KP	Korea Atifi
+country.KR	Korea Anaafoɔ
+country.KW	Kuweti
+country.KY	Kemanfo Islands
+country.KZ	Kazakstan
+country.LB	Lɛbanɔn
+country.LC	Saint Lucia
+country.LI	Lektenstaen
+country.LR	Laeberia
+country.LS	Lesoto
+country.LT	Lituwenia
+country.LU	Lusimbɛg
+country.MA	Moroko
+country.MC	Monako
+country.MD	Mɔldova
+country.ME	Mɔntenegro
+country.MF	St. Maatin
+country.MG	Madagaska
+country.MH	Mahyaa Aeland
+country.MK	Mesidonia Atifi
+country.MM	Mayaama (Bɛɛma)
+country.MN	Mɔngolia
+country.MO	Makaw Kyaena
+country.MP	Mariana Atifi Fam Aeland
+country.MQ	Matinik
+country.MR	Mɔretenia
+country.MS	Mantserat
+country.MT	Mɔlta
+country.MU	Mɔrehyeɔs
+country.MX	Mɛksiko
+country.MY	Malehyia
+country.MZ	Mozambik
+country.NC	Kaledonia Foforo
+country.NE	Nigyɛɛ
+country.NF	Norfold Supɔ
+country.NG	Naegyeria
+country.NI	Nekaraguwa
+country.NL	Nɛdɛland
+country.NO	Nɔɔwe
+country.NP	Nɛpal
+country.NR	Naworu
+country.NU	Niyu
+country.NZ	Ziland Foforo
+country.PF	Frɛnkye Pɔlenehyia
+country.PG	Papua Gini Foforɔ
+country.PH	Filipin
+country.PL	Pɔland
+country.PM	Saint Pierre ne Miquelon
+country.PN	Pitkaan Nsupɔ
+country.PR	Puɛto Riko
+country.PS	Palestaen West Bank ne Gaza
+country.PT	Pɔtugal
+country.PY	Paraguae
+country.QA	Kata
+country.RE	Reyuniɔn
+country.RO	Romenia
+country.RS	Sɛbia
+country.RU	Rɔhyea
+country.RW	Rewanda
+country.SB	Solomɔn Aeland
+country.SC	Seyhyɛl
+country.SG	Singapɔ
+country.SH	Saint Helena
+country.SI	Slovinia
+country.SJ	Svalbard ne Jan Mayen
+country.SL	Sɛra Liɔn
+country.SS	Sudan Anaafoɔ
+country.ST	São Tomé ne Príncipe
+country.SV	Ɛl Salvadɔ
+country.SX	Sint Maaten
+country.SY	Siria
+country.SZ	Swaziland
+country.TC	Turks ne Caicos Islands
+country.TD	Kyad
+country.TF	Franse Anaafoɔ Nsaase
+country.TH	Taeland
+country.TJ	Tagyikistan
+country.TL	Timɔ Boka
+country.TM	Tɛkmɛnistan
+country.TN	Tunihyia
+country.TR	Tɛɛki
+country.TT	Trinidad ne Tobago
+country.TZ	Tansania
+country.UA	Ukren
+country.UG	Yuganda
+country.UM	U.S. Nkyɛnnkyɛn Supɔ Ahodoɔ
+country.US	Amɛrika
+country.UY	Yurugwae
+country.UZ	Usbɛkistan
+country.VA	Vatican Man
+country.VC	Saint Vincent ne Grenadines
+country.VG	Ngresifoɔ Virgin Island
+country.VI	Amɛrika Virgin Islands
+country.VN	Viɛtnam
+country.WF	Wallis ne Futuna
+country.YE	Yɛmɛn
+country.YT	Mayɔte
+country.ZA	Abibirem Anaafoɔ
+country.ZW	Zimbabue
+cur.GHS	GH₵
+cur.XOF	AAS
+cur.IQD	Irak dinaa

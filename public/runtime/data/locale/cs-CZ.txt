@@ -1,0 +1,7 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	Kč	CZK	%	‰	-
+week	2	4
+cur.INR
+cur.VND
+cur.ILS
+cur.XXX
+cur.PHP

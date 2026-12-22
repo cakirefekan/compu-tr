@@ -1,0 +1,418 @@
+months	Hānuere	Pēpuere	Māehe	Āpereira	Mei	Hune	Hūrae	Ākuhata	Hepetema	Oketopa	Noema	Tīhema	
+shortMonths	Hān	Pēp	Māe	Āpe	Mei	Hun	Hūr	Āku	Hep	Oke	Noe	Tīh	
+weekdays		Rātapu	Mane	Tūrei	Wenerei	Tāite	Paraire	Rāhoroi
+shortWeekdays		Rāt	Man	Tūr	Wen	Tāi	Par	Rāh
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd-MM-y
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.ab	Apakāhiana
+lang.af	Awherikāna
+lang.ak	Ākana
+lang.am	Amahereka
+lang.an	Arakonihi
+lang.ar	Ārapi
+lang.as	Āhamēhi
+lang.av	Āwhāriki
+lang.ay	Aimāra
+lang.az	Atepaihānia
+lang.ba	Pākīra
+lang.be	Perarūhiana
+lang.bg	Purukāriana
+lang.bi	Pihirāma
+lang.bm	Pāpara
+lang.bn	Pākara
+lang.bo	Tipete
+lang.br	Peretana
+lang.bs	Pōngiana
+lang.ca	Katarana
+lang.ce	Tietiene
+lang.ch	Tiamoro
+lang.co	Kōhikana
+lang.cs	Tieke
+lang.cv	Tiuwhāhi
+lang.cy	Werehi
+lang.da	Teina
+lang.de	Tiamana
+lang.dv	Tīwhehi
+lang.dz	Tonoka
+lang.el	Kariki
+lang.en	Ingarihi
+lang.eo	Eheperāto
+lang.es	Pāniora
+lang.et	Etōniana
+lang.eu	Pākihi
+lang.fa	Pāhiana
+lang.ff	Whūra
+lang.fi	Whinirānia
+lang.fj	Whītīana
+lang.fo	Wharoīhi
+lang.fr	Wīwī
+lang.fy	Whirīhiana ki te Uru
+lang.ga	Airihi
+lang.gd	Keiriki Kotimana
+lang.gl	Karīhia
+lang.gn	Kuaranī
+lang.gu	Kutarāti
+lang.gv	Manaki
+lang.ha	Hauha
+lang.he	Hīperu
+lang.hi	Hīni
+lang.hr	Koroātiana
+lang.ht	Kereō Haiti
+lang.hu	Hanekari
+lang.hy	Āmeniana
+lang.ia	Inarīngua
+lang.id	Initonīhiana
+lang.ig	Ikapo
+lang.ii	Hīhuana Eī
+lang.in	Initonīhiana
+lang.io	Īto
+lang.is	Tiorangi
+lang.it	Itāriana
+lang.iu	Inukitetūta
+lang.iw	Hīperu
+lang.ja	Hapanihi
+lang.ji	Irihi
+lang.jv	Hāwhanihi
+lang.ka	Hōriana
+lang.ki	Kikūiu
+lang.kj	Kuoniāma
+lang.kk	Kahāka
+lang.kl	Kararīhutu
+lang.km	Kimēra
+lang.kn	Kanara
+lang.ko	Kōreana
+lang.ks	Kahimiri
+lang.ku	Kūrihi
+lang.kw	Kōnihi
+lang.ky	Kiakihi
+lang.la	Rātini
+lang.lb	Rakapuō
+lang.lg	Kānata
+lang.li	Ripūkuihi
+lang.ln	Ringāra
+lang.lo	Rao
+lang.lt	Rituānia
+lang.lu	Rupa Katanga
+lang.lv	Rāwhia
+lang.mg	Marakāhi
+lang.mh	Mararīhi
+lang.mi	Māori
+lang.mk	Makerōnia
+lang.ml	Mareiārama
+lang.mn	Mongōria
+lang.mr	Marati
+lang.ms	Marei
+lang.mt	Mārata
+lang.my	Pēmīhi
+lang.nb	Pakamō Nōwei
+lang.nd	Enetepēra ki te Raki
+lang.ne	Nepari
+lang.ng	Natōka
+lang.nl	Tati
+lang.nn	Nīnōka Nōwei
+lang.no	Nōwei
+lang.nr	Enetepēra ki te Tonga
+lang.nv	Nawahō
+lang.ny	Niānia
+lang.oc	Ōkitana
+lang.om	Ōromo
+lang.or	Ōtia
+lang.os	Ōtītiki
+lang.pa	Punutapi
+lang.pl	Pōrihi
+lang.ps	Pāhitō
+lang.pt	Pōtukīhi
+lang.qu	Kētua
+lang.rm	Romānihi
+lang.rn	Rūniti
+lang.ro	Romeinia
+lang.ru	Ruhiana
+lang.rw	Kiniawāna
+lang.sa	Hanahiti
+lang.sc	Hārinia
+lang.sd	Hiniti
+lang.se	Hami ki te Raki
+lang.sg	Hāngo
+lang.si	Hinihāra
+lang.sk	Horowākia
+lang.sl	Horowinia
+lang.sm	Hāmoa
+lang.sn	Hōna
+lang.so	Hamāri
+lang.sq	Arapeiniana
+lang.sr	Hirupia
+lang.ss	Wāti
+lang.st	Hōto ki te Tonga
+lang.su	Hunanīhi
+lang.sv	Huitene
+lang.sw	Wāhīri
+lang.ta	Tamira
+lang.te	Teruku
+lang.tg	Tāhiki
+lang.th	Tai
+lang.ti	Tekirinia
+lang.tk	Tākamana
+lang.tn	Hawāna
+lang.to	Tonga
+lang.tr	Tākei
+lang.ts	Honga
+lang.tt	Tatā
+lang.ty	Tahiti
+lang.ug	Wīkura
+lang.uk	Ukareinga
+lang.ur	Ūrutu
+lang.uz	Ūpeke
+lang.ve	Wēnera
+lang.vi	Whitināmu
+lang.wa	Warūna
+lang.wo	Warawhe
+lang.xh	Tōha
+lang.yi	Irihi
+lang.yo	Ōrūpa
+lang.zh	Hainamana
+lang.zu	Tūru
+country.AD	Anatōra
+country.AE	Kotahitanga o ngā Whenua o Ārapi
+country.AF	Awhekenetāna
+country.AG	Motu Nehe me Pāputa
+country.AI	Anguira
+country.AL	Arapeinia
+country.AM	Āmenia
+country.AO	Anakora
+country.AQ	Te Kōpakatanga ki te Tonga
+country.AR	Āketina
+country.AS	Hāmoa-Amerika
+country.AT	Ataria
+country.AU	Ahitereiria
+country.AW	Arūpa
+country.AX	Motu Ōrana
+country.AZ	Atepaihānia
+country.BA	Pōngia-Herekōwini
+country.BB	Papatohe
+country.BD	Pākaratēhi
+country.BE	Peretiama
+country.BF	Pākina Wharo
+country.BG	Purukāria
+country.BH	Pāreina
+country.BI	Puruniti
+country.BJ	Penīna
+country.BL	Hato Pāteremi
+country.BM	Pāmura
+country.BN	Poronai
+country.BO	Poriwia
+country.BQ	Karapīana Hōrana
+country.BR	Parīhi
+country.BS	Pahama
+country.BT	Pūtana
+country.BV	Motu Pūwei
+country.BW	Poriwana
+country.BY	Pērara
+country.BZ	Perīhi
+country.CA	Kānata
+country.CC	Ngā Moutere Kokoko (Kirini)
+country.CD	Kōngo - Kinihāha
+country.CF	Te Whenua Tūhake o Āwherika Waenga
+country.CG	Kōngo - Pārawhe
+country.CH	Huiterangi
+country.CI	Te Tai Rei
+country.CK	Kuki Airani
+country.CL	Hiri
+country.CM	Kamarūna
+country.CN	Haina
+country.CO	Koromōpia
+country.CR	Koto Rīka
+country.CU	Kiupa
+country.CV	Te Kūrae Matomato
+country.CW	Kurahao
+country.CX	Te Moutere Kirihimete
+country.CY	Haipara
+country.CZ	Tiekia
+country.DE	Tiamana
+country.DJ	Tipūti
+country.DK	Tenemāka
+country.DM	Tominika
+country.DO	Te Whenua Tūhake o Tominika
+country.DZ	Aratiria
+country.EC	Ekuatoa
+country.EE	Etōnia
+country.EG	Īhipa
+country.EH	Hahāra ki te Tonga
+country.ER	Eritēria
+country.ES	Peina
+country.ET	Etiopia
+country.FI	Whinarana
+country.FJ	Whītī
+country.FK	Motu Whākarangi
+country.FM	Mekanēhia
+country.FO	Motu Wharau
+country.FR	Wīwī
+country.GA	Kāpona
+country.GB	Te Hononga o Piritene
+country.GD	Kerenāta
+country.GE	Hōria
+country.GF	Kiāna Wīwī
+country.GG	Kōnihi
+country.GH	Kāna
+country.GI	Kāmaka
+country.GL	Whenuakāriki
+country.GM	Kamopia
+country.GN	Kini
+country.GP	Kuatarupa
+country.GQ	Kini Ekuatoria
+country.GR	Kirihi
+country.GS	Hōria ki te Tonga me ngā Motu Hanawiti ki te Tonga
+country.GT	Kuatamāra
+country.GU	Kuama
+country.GW	Kini-Pihao
+country.GY	Kaiana
+country.HK	Hongipua Haina
+country.HM	Ngā Moutere Heriti me Makitānara
+country.HN	Honotura
+country.HR	Koroātia
+country.HU	Hanekari
+country.ID	Initonīhia
+country.IE	Airani
+country.IL	Iharaira
+country.IM	Te Moutere Mana
+country.IN	Inia
+country.IO	Te Rohe o te Moana Īniana Piritihi
+country.IQ	Irāka
+country.IR	Irāna
+country.IS	Tiorangi
+country.IT	Itāria
+country.JE	Tōrehe
+country.JM	Hemeika
+country.JO	Hōrano
+country.JP	Hapani
+country.KE	Kenia
+country.KG	Kikitānga
+country.KH	Kamapōtia
+country.KI	Kiripati
+country.KM	Komoro
+country.KN	Hato Kiti me Newhi
+country.KP	Kōrea ki te Raki
+country.KR	Kōrea ki te Tonga
+country.KW	Kūweiti
+country.KY	Ngā Motu Keimana
+country.KZ	Katatānga
+country.LA	Rāoho
+country.LB	Repanona
+country.LC	Hato Ruhia
+country.LI	Rīkenetaina
+country.LK	Hiri Rānaka
+country.LR	Raipiria
+country.LS	Teroto
+country.LT	Rituānia
+country.LU	Rakapuō
+country.LV	Rāwhia
+country.LY	Ripia
+country.MA	Moroko
+country.MC	Monāko
+country.MD	Morotawa
+country.ME	Maungakororiko
+country.MF	Hato Mātene
+country.MG	Matakāhika
+country.MH	Ngā Motu Māhara
+country.MK	Makerōnia ki te Raki
+country.ML	Māri
+country.MM	Pēma
+country.MN	Mongōria
+country.MO	Makau Haina
+country.MP	Ngā Motu Mariana ki te Raki
+country.MQ	Mātiniki
+country.MR	Mauritānia
+country.MS	Monoterā
+country.MT	Mārata
+country.MU	Marihi
+country.MV	Māratiri
+country.MW	Marāwi
+country.MX	Mēhiko
+country.MY	Mareia
+country.MZ	Mohapiki
+country.NA	Namipia
+country.NC	Whenua Kanaki
+country.NE	Ngāika
+country.NF	Te Moutere Nōpoke
+country.NG	Ngāitiria
+country.NI	Nikarāhua
+country.NL	Hōrana
+country.NO	Nōwei
+country.NP	Nepōra
+country.NZ	Aotearoa
+country.OM	Ōmana
+country.PF	Poronēhia Wīwī
+country.PG	Papua Nūkini
+country.PH	Piripīni
+country.PK	Pakitāne
+country.PL	Pōrana
+country.PM	Hato Piere & Mikerona
+country.PN	Pitikeina
+country.PR	Peta Riko
+country.PS	Ngā Rohe o Parihitini
+country.PT	Potukara
+country.PW	Pārau
+country.PY	Parakai
+country.QA	Katā
+country.RE	Reūnio
+country.RO	Romeinia
+country.RS	Hirupia
+country.RU	Rūhia
+country.RW	Rāwana
+country.SA	Hauri Arāpia
+country.SB	Ngā Motu Horomona
+country.SC	Heikere
+country.SD	Hūtāne
+country.SE	Huitene
+country.SG	Hingapoa
+country.SH	Hato Hērena
+country.SI	Horowinia
+country.SJ	Heopara me Iana Maiana
+country.SK	Horowākia
+country.SL	Te Araone
+country.SM	Hana Marino
+country.SN	Henekara
+country.SO	Hūmārie
+country.SR	Huriname
+country.SS	Hūtāne ki te Tonga
+country.ST	Hato Tomei me Pirinipei
+country.SV	Whakaora
+country.SX	Hiti Mātene
+country.SY	Hiria
+country.SZ	Ehiwatini
+country.TC	Koru-Kākoa
+country.TD	Kāta
+country.TF	Ngā Rohe o Wīwī ki te Tonga
+country.TG	Toko
+country.TH	Tairanga
+country.TJ	Takiritānga
+country.TK	Tokerau
+country.TL	Tīmoa ki te Rāwhiti
+country.TM	Tukumanatānga
+country.TN	Tūnihia
+country.TR	Tākei
+country.TT	Tirinaki Tōpako
+country.TV	Tūwaru
+country.TW	Taiwana
+country.TZ	Tānahia
+country.UA	Ukareinga
+country.UG	Ukānga
+country.UM	Ngā Moutere Amerika o Waho
+country.US	Hononga o Amerika
+country.UY	Urukoi
+country.UZ	Uhipeketāne
+country.VA	Te Poho-o-Pita
+country.VC	Hato Wēneti me Keretīni
+country.VE	Penehūera
+country.VG	Ngā Moutere Puhi Piritene
+country.VI	Ngā Moutere Puhi Amerika
+country.VN	Whitināmu
+country.VU	Whenuatū
+country.WF	Warihi me Whutuna
+country.WS	Hāmoa
+country.YE	Īmene
+country.YT	Māiota
+country.ZA	Āwherika ki te Tonga
+country.ZM	Tāmipia
+country.ZW	Timuwawe
+cur.JPY	¥
+cur.NZD	$

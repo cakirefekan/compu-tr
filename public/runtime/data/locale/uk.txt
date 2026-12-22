@@ -1,0 +1,464 @@
+dfs	0	 	,	‰	%	#	;	-	Е	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	до н. е.	н. е.
+ampm	дп	пп
+months	січня	лютого	березня	квітня	травня	червня	липня	серпня	вересня	жовтня	листопада	грудня	
+shortMonths	січ.	лют.	бер.	квіт.	трав.	черв.	лип.	серп.	вер.	жовт.	лист.	груд.	
+weekdays		неділя	понеділок	вівторок	середа	четвер	пʼятниця	субота
+shortWeekdays		нд	пн	вт	ср	чт	пт	сб
+date	EEEE, d MMMM y 'р'.	d MMMM y 'р'.	d MMM y 'р'.	dd.MM.yy
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	афарська
+lang.ab	абхазька
+lang.ae	авестійська
+lang.af	африкаанс
+lang.ak	акан
+lang.am	амхарська
+lang.an	арагонська
+lang.ar	арабська
+lang.as	асамська
+lang.av	аварська
+lang.ay	аймара
+lang.az	азербайджанська
+lang.ba	башкирська
+lang.be	білоруська
+lang.bg	болгарська
+lang.bi	біслама
+lang.bm	бамбара
+lang.bn	бенгальська
+lang.bo	тибетська
+lang.br	бретонська
+lang.bs	боснійська
+lang.ca	каталонська
+lang.ce	чеченська
+lang.ch	чаморро
+lang.co	корсиканська
+lang.cr	крі
+lang.cs	чеська
+lang.cu	церковнословʼянська
+lang.cv	чуваська
+lang.cy	валлійська
+lang.da	данська
+lang.de	німецька
+lang.dv	дивехі
+lang.dz	дзонг-ке
+lang.ee	еве
+lang.el	грецька
+lang.en	англійська
+lang.eo	есперанто
+lang.es	іспанська
+lang.et	естонська
+lang.eu	баскська
+lang.fa	перська
+lang.ff	фула
+lang.fi	фінська
+lang.fj	фіджі
+lang.fo	фарерська
+lang.fr	французька
+lang.fy	західнофризька
+lang.ga	ірландська
+lang.gd	шотландська гельська
+lang.gl	галісійська
+lang.gn	гуарані
+lang.gu	гуджараті
+lang.gv	менкська
+lang.ha	хауса
+lang.he	іврит
+lang.hi	гінді
+lang.ho	хірі-моту
+lang.hr	хорватська
+lang.ht	гаїтянська креольська
+lang.hu	угорська
+lang.hy	вірменська
+lang.hz	гереро
+lang.ia	інтерлінгва
+lang.id	індонезійська
+lang.ie	інтерлінгве
+lang.ig	ігбо
+lang.ii	сичуаньська ї
+lang.ik	інупіак
+lang.in	індонезійська
+lang.io	ідо
+lang.is	ісландська
+lang.it	італійська
+lang.iu	інуктитут
+lang.iw	іврит
+lang.ja	японська
+lang.ji	їдиш
+lang.jv	яванська
+lang.ka	грузинська
+lang.kg	конґолезька
+lang.ki	кікуйю
+lang.kj	кунама
+lang.kk	казахська
+lang.kl	калааллісут
+lang.km	кхмерська
+lang.kn	каннада
+lang.ko	корейська
+lang.kr	канурі
+lang.ks	кашмірська
+lang.ku	курдська
+lang.kv	комі
+lang.kw	корнська
+lang.ky	киргизька
+lang.la	латинська
+lang.lb	люксембурзька
+lang.lg	ганда
+lang.li	лімбургійська
+lang.ln	лінгала
+lang.lo	лаоська
+lang.lt	литовська
+lang.lu	луба-катанга
+lang.lv	латиська
+lang.mg	малагасійська
+lang.mh	маршалльська
+lang.mi	маорі
+lang.mk	македонська
+lang.ml	малаялам
+lang.mn	монгольська
+lang.mr	маратхі
+lang.ms	малайська
+lang.mt	мальтійська
+lang.my	бірманська
+lang.na	науру
+lang.nb	норвезька (букмол)
+lang.nd	північна ндебеле
+lang.ne	непальська
+lang.ng	ндонга
+lang.nl	нідерландська
+lang.nn	норвезька (нюношк)
+lang.no	норвезька
+lang.nr	ндебелє південна
+lang.nv	навахо
+lang.ny	ньянджа
+lang.oc	окситанська
+lang.oj	оджібва
+lang.om	оромо
+lang.or	одія
+lang.os	осетинська
+lang.pa	панджабі
+lang.pi	палі
+lang.pl	польська
+lang.ps	пушту
+lang.pt	португальська
+lang.qu	кечуа
+lang.rm	ретороманська
+lang.rn	рунді
+lang.ro	румунська
+lang.ru	російська
+lang.rw	кіньяруанда
+lang.sa	санскрит
+lang.sc	сардинська
+lang.sd	синдхі
+lang.se	північносаамська
+lang.sg	санго
+lang.si	сингальська
+lang.sk	словацька
+lang.sl	словенська
+lang.sm	самоанська
+lang.sn	шона
+lang.so	сомалі
+lang.sq	албанська
+lang.sr	сербська
+lang.ss	сисваті
+lang.st	південна сото
+lang.su	сунданська
+lang.sv	шведська
+lang.sw	суахілі
+lang.ta	тамільська
+lang.te	телугу
+lang.tg	таджицька
+lang.th	тайська
+lang.ti	тигринья
+lang.tk	туркменська
+lang.tl	тагальська
+lang.tn	тсвана
+lang.to	тонганська
+lang.tr	турецька
+lang.ts	тсонга
+lang.tt	татарська
+lang.tw	тві
+lang.ty	таїтянська
+lang.ug	уйгурська
+lang.uk	українська
+lang.ur	урду
+lang.uz	узбецька
+lang.ve	венда
+lang.vi	вʼєтнамська
+lang.vo	волапюк
+lang.wa	валлонська
+lang.wo	волоф
+lang.xh	кхоса
+lang.yi	їдиш
+lang.yo	йоруба
+lang.za	чжуан
+lang.zh	китайська
+lang.zu	зулуська
+country.AD	Андорра
+country.AE	Обʼєднані Арабські Емірати
+country.AF	Афганістан
+country.AG	Антигуа і Барбуда
+country.AI	Ангілья
+country.AL	Албанія
+country.AM	Вірменія
+country.AO	Ангола
+country.AQ	Антарктика
+country.AR	Аргентина
+country.AS	Американське Самоа
+country.AT	Австрія
+country.AU	Австралія
+country.AW	Аруба
+country.AX	Аландські Острови
+country.AZ	Азербайджан
+country.BA	Боснія і Герцеговина
+country.BB	Барбадос
+country.BD	Бангладеш
+country.BE	Бельгія
+country.BF	Буркіна-Фасо
+country.BG	Болгарія
+country.BH	Бахрейн
+country.BI	Бурунді
+country.BJ	Бенін
+country.BL	Сен-Бартелемі
+country.BM	Бермудські Острови
+country.BN	Бруней
+country.BO	Болівія
+country.BQ	Карибські Нідерланди
+country.BR	Бразилія
+country.BS	Багамські Острови
+country.BT	Бутан
+country.BV	Острів Буве
+country.BW	Ботсвана
+country.BY	Білорусь
+country.BZ	Беліз
+country.CA	Канада
+country.CC	Кокосові (Кілінг) Острови
+country.CD	Конго – Кіншаса
+country.CF	Центральноафриканська Республіка
+country.CG	Конго – Браззавіль
+country.CH	Швейцарія
+country.CI	Кот-дʼІвуар
+country.CK	Острови Кука
+country.CL	Чилі
+country.CM	Камерун
+country.CN	Китай
+country.CO	Колумбія
+country.CR	Коста-Рика
+country.CU	Куба
+country.CV	Кабо-Верде
+country.CW	Кюрасао
+country.CX	Острів Різдва
+country.CY	Кіпр
+country.CZ	Чехія
+country.DE	Німеччина
+country.DJ	Джибуті
+country.DK	Данія
+country.DM	Домініка
+country.DO	Домініканська Республіка
+country.DZ	Алжир
+country.EC	Еквадор
+country.EE	Естонія
+country.EG	Єгипет
+country.EH	Західна Сахара
+country.ER	Еритрея
+country.ES	Іспанія
+country.ET	Ефіопія
+country.FI	Фінляндія
+country.FJ	Фіджі
+country.FK	Фолклендські Острови
+country.FM	Мікронезія
+country.FO	Фарерські Острови
+country.FR	Франція
+country.GA	Габон
+country.GB	Велика Британія
+country.GD	Гренада
+country.GE	Грузія
+country.GF	Французька Гвіана
+country.GG	Гернсі
+country.GH	Гана
+country.GI	Гібралтар
+country.GL	Гренландія
+country.GM	Гамбія
+country.GN	Гвінея
+country.GP	Гваделупа
+country.GQ	Екваторіальна Гвінея
+country.GR	Греція
+country.GS	Південна Джорджія та Південні Сандвічеві Острови
+country.GT	Гватемала
+country.GU	Гуам
+country.GW	Гвінея-Бісау
+country.GY	Гаяна
+country.HK	Гонконг, ОАР Китаю
+country.HM	Острови Герд і Макдоналд
+country.HN	Гондурас
+country.HR	Хорватія
+country.HT	Гаїті
+country.HU	Угорщина
+country.ID	Індонезія
+country.IE	Ірландія
+country.IL	Ізраїль
+country.IM	Острів Мен
+country.IN	Індія
+country.IO	Британська територія в Індійському океані
+country.IQ	Ірак
+country.IR	Іран
+country.IS	Ісландія
+country.IT	Італія
+country.JE	Джерсі
+country.JM	Ямайка
+country.JO	Йорданія
+country.JP	Японія
+country.KE	Кенія
+country.KG	Киргизстан
+country.KH	Камбоджа
+country.KI	Кірибаті
+country.KM	Комори
+country.KN	Сент-Кітс і Невіс
+country.KP	Північна Корея
+country.KR	Південна Корея
+country.KW	Кувейт
+country.KY	Кайманові Острови
+country.KZ	Казахстан
+country.LA	Лаос
+country.LB	Ліван
+country.LC	Сент-Люсія
+country.LI	Ліхтенштейн
+country.LK	Шрі-Ланка
+country.LR	Ліберія
+country.LS	Лесото
+country.LT	Литва
+country.LU	Люксембург
+country.LV	Латвія
+country.LY	Лівія
+country.MA	Марокко
+country.MC	Монако
+country.MD	Молдова
+country.ME	Чорногорія
+country.MF	Сен-Мартен
+country.MG	Мадагаскар
+country.MH	Маршаллові Острови
+country.MK	Північна Македонія
+country.ML	Малі
+country.MM	Мʼянма (Бірма)
+country.MN	Монголія
+country.MO	Макао, ОАР Китаю
+country.MP	Північні Маріанські Острови
+country.MQ	Мартиніка
+country.MR	Мавританія
+country.MS	Монтсеррат
+country.MT	Мальта
+country.MU	Маврикій
+country.MV	Мальдіви
+country.MW	Малаві
+country.MX	Мексика
+country.MY	Малайзія
+country.MZ	Мозамбік
+country.NA	Намібія
+country.NC	Нова Каледонія
+country.NE	Нігер
+country.NF	Острів Норфолк
+country.NG	Нігерія
+country.NI	Нікарагуа
+country.NL	Нідерланди
+country.NO	Норвегія
+country.NP	Непал
+country.NR	Науру
+country.NU	Ніуе
+country.NZ	Нова Зеландія
+country.OM	Оман
+country.PA	Панама
+country.PE	Перу
+country.PF	Французька Полінезія
+country.PG	Папуа-Нова Гвінея
+country.PH	Філіппіни
+country.PK	Пакистан
+country.PL	Польща
+country.PM	Сен-Пʼєр і Мікелон
+country.PN	Острови Піткерн
+country.PR	Пуерто-Рико
+country.PS	Палестинські території
+country.PT	Португалія
+country.PW	Палау
+country.PY	Парагвай
+country.QA	Катар
+country.RE	Реюньйон
+country.RO	Румунія
+country.RS	Сербія
+country.RU	Росія
+country.RW	Руанда
+country.SA	Саудівська Аравія
+country.SB	Соломонові Острови
+country.SC	Сейшельські Острови
+country.SD	Судан
+country.SE	Швеція
+country.SG	Сінгапур
+country.SH	Острів Святої Єлени
+country.SI	Словенія
+country.SJ	Шпіцберген та Ян-Маєн
+country.SK	Словаччина
+country.SL	Сьєрра-Леоне
+country.SM	Сан-Марино
+country.SN	Сенегал
+country.SO	Сомалі
+country.SR	Суринам
+country.SS	Південний Судан
+country.ST	Сан-Томе і Принсіпі
+country.SV	Сальвадор
+country.SX	Сінт-Мартен
+country.SY	Сирія
+country.SZ	Есватіні
+country.TC	Острови Теркс і Кайкос
+country.TD	Чад
+country.TF	Французькі Південні Території
+country.TG	Того
+country.TH	Таїланд
+country.TJ	Таджикистан
+country.TK	Токелау
+country.TL	Тимор-Лешті
+country.TM	Туркменістан
+country.TN	Туніс
+country.TO	Тонга
+country.TR	Туреччина
+country.TT	Тринідад і Тобаго
+country.TV	Тувалу
+country.TW	Тайвань
+country.TZ	Танзанія
+country.UA	Україна
+country.UG	Уганда
+country.UM	Віддалені острови США
+country.US	Сполучені Штати
+country.UY	Уругвай
+country.UZ	Узбекистан
+country.VA	Ватикан
+country.VC	Сент-Вінсент і Гренадіни
+country.VE	Венесуела
+country.VG	Британські Віргінські острови
+country.VI	Віргінські Острови (США)
+country.VN	Вʼєтнам
+country.VU	Вануату
+country.WF	Уолліс і Футуна
+country.WS	Самоа
+country.YE	Ємен
+country.YT	Майотта
+country.ZA	Південно-Африканська Республіка
+country.ZM	Замбія
+country.ZW	Зімбабве
+cur.JPY	¥
+cur.UAH	₴
+cur.INR
+cur.KRW
+cur.NZD
+cur.MXN
+cur.VND
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.PHP
+cur.CNY
+cur.USD
+cur.EUR

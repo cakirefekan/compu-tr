@@ -1,0 +1,12 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	არ არის რიცხვი	,	 	₾	GEL	%	‰	-
+week	2	1
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.VND
+cur.ILS
+cur.HKD
+cur.AUD
+cur.PHP
+cur.CNY

@@ -1,0 +1,46 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	KM	BAM	%	‰	-
+ampm	prije podne	po podne
+weekdays		nedjelja	ponedjeljak	utorak	srijeda	četvrtak	petak	subota
+shortWeekdays		ned	pon	uto	sri	čet	pet	sub
+week	2	1
+lang.be	bjeloruski
+lang.bm	bamanankan
+lang.bn	bangla
+lang.de	njemački
+lang.ht	haićanski kreolski
+lang.nd	sjeverni ndebele
+lang.se	sjeverni sami
+country.AX	Olandska ostrva
+country.BL	Sen Bartelemi
+country.BN	Bruneji
+country.BV	ostrvo Buve
+country.BY	Bjelorusija
+country.CC	Kokosova (Kiling) ostrva
+country.CZ	Češka Republika
+country.DE	Njemačka
+country.FK	Foklandska ostrva
+country.FO	Farska ostrva
+country.GS	Južna Džordžija i Južna Sendvička ostrva
+country.GU	Gvam
+country.GW	Gvineja Bisao
+country.HK	Hongkong (SAO Kine)
+country.HM	ostrvo Herd i ostrva Makdonald
+country.KM	Komori
+country.KP	Sjeverna Koreja
+country.MK	Sjeverna Makedonija
+country.MM	Mjanmar (Burma)
+country.MP	Sjeverna Marijanska ostrva
+country.NF	ostrvo Norfok
+country.NU	Nijue
+country.PS	palestinske teritorije
+country.RE	Reunion
+country.TF	Francuske južne teritorije
+country.UM	Spoljna ostrva SAD
+country.VC	Sveti Vinsent i Grenadini
+country.VG	Britanska Djevičanska ostrva
+country.VI	Američka Djevičanska ostrva
+cur.KRW
+cur.NZD
+cur.VND
+cur.AUD
+cur.PHP

@@ -1,0 +1,446 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	በቁጥር ሊገለጽ የማይችል	.	,	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	ዓ/ዓ	ዓ/ም
+ampm	ጥዋት	ከሰዓት
+months	ጃንዋሪ	ፌብሩዋሪ	ማርች	ኤፕሪል	ሜይ	ጁን	ጁላይ	ኦገስት	ሴፕቴምበር	ኦክቶበር	ኖቬምበር	ዲሴምበር	
+shortMonths	ጃን	ፌብ	ማርች	ኤፕሪ	ሜይ	ጁን	ጁላይ	ኦገስ	ሴፕቴ	ኦክቶ	ኖቬም	ዲሴም	
+weekdays		እሑድ	ሰኞ	ማክሰኞ	ረቡዕ	ሐሙስ	ዓርብ	ቅዳሜ
+shortWeekdays		እሑድ	ሰኞ	ማክሰ	ረቡዕ	ሐሙስ	ዓርብ	ቅዳሜ
+date	EEEE d MMMM y	d MMMM y	d MMM y	dd/MM/y
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.aa	አፋርኛ
+lang.ab	አብሐዚኛ
+lang.ae	አቬስታን
+lang.af	አፍሪካንኛ
+lang.ak	አካንኛ
+lang.am	አማርኛ
+lang.an	አራጎንስ
+lang.ar	ዓረብኛ
+lang.as	አሳሜዝ
+lang.av	አቫሪክ
+lang.ay	አያማርኛ
+lang.az	አዘርባጃንኛ
+lang.ba	ባስኪርኛ
+lang.be	ቤላራሻኛ
+lang.bg	ቡልጋሪኛ
+lang.bi	ቢስላምኛ
+lang.bm	ባምባርኛ
+lang.bn	ቤንጋሊኛ
+lang.bo	ቲቤታንኛ
+lang.br	ብሬቶንኛ
+lang.bs	ቦስኒያንኛ
+lang.ca	ካታላንኛ
+lang.ce	ችችን
+lang.ch	ቻሞሮ
+lang.co	ኮርሲካኛ
+lang.cr	ክሪ
+lang.cs	ቼክኛ
+lang.cu	ቸርች ስላቪክ
+lang.cv	ቹቫሽኛ
+lang.cy	ዌልሽ
+lang.da	ዴኒሽ
+lang.de	ጀርመንኛ
+lang.dv	ዲቬሂ
+lang.dz	ድዞንግኻኛ
+lang.ee	ኢዊ
+lang.el	ግሪክኛ
+lang.en	እንግሊዝኛ
+lang.eo	ኤስፐራንቶ
+lang.es	ስፓኒሽ
+lang.et	ኢስቶኒያንኛ
+lang.eu	ባስክኛ
+lang.fa	ፐርሺያኛ
+lang.ff	ፉላኒኛ
+lang.fi	ፊንላንድኛ
+lang.fj	ፊጂኛ
+lang.fo	ፋሮኛ
+lang.fr	ፈረንሳይኛ
+lang.fy	ምዕራባዊ ፍሪሲኛ
+lang.ga	አየርላንድኛ
+lang.gd	የስኮትላንድ ጌይሊክ
+lang.gl	ጋሊሺያንኛ
+lang.gn	ጓራኒኛ
+lang.gu	ጉጃርቲኛ
+lang.gv	ማንክስ
+lang.ha	ሃውሳኛ
+lang.he	ዕብራይስጥ
+lang.hi	ሕንድኛ
+lang.hr	ክሮሽያንኛ
+lang.ht	ሃይትኛ ክሮሌ
+lang.hu	ሀንጋሪኛ
+lang.hy	አርሜንኛ
+lang.hz	ሄሬሮ
+lang.ia	ኢንቴርሊንጓ
+lang.id	ኢንዶኔዥያኛ
+lang.ie	እንተርሊንግወ
+lang.ig	ኢግቦኛ
+lang.ii	ሲቹዋን ዪ
+lang.ik	እኑፒያቅኛ
+lang.in	ኢንዶኔዥያኛ
+lang.io	ኢዶ
+lang.is	አይስላንድኛ
+lang.it	ጣሊያንኛ
+lang.iu	እኑክቲቱትኛ
+lang.iw	ዕብራይስጥ
+lang.ja	ጃፓንኛ
+lang.ji	ይዲሽኛ
+lang.jv	ጃቫኛ
+lang.ka	ጆርጂያንኛ
+lang.kg	ኮንጎኛ
+lang.ki	ኪኩዩ
+lang.kj	ኩዋንያማ
+lang.kk	ካዛክኛ
+lang.kl	ካላሊሱት
+lang.km	ክመር
+lang.kn	ካናዳ
+lang.ko	ኮሪያኛ
+lang.kr	ካኑሪ
+lang.ks	ካሽሚርኛ
+lang.ku	ኩርድሽ
+lang.kv	ኮሚ
+lang.kw	ኮርኒሽ
+lang.ky	ክይርግይዝ
+lang.la	ላቲንኛ
+lang.lb	ሉክሰምበርግኛ
+lang.lg	ጋንዳኛ
+lang.li	ሊምቡርጊሽ
+lang.ln	ሊንጋላ
+lang.lo	ላኦኛ
+lang.lt	ሊቱዌንያኛ
+lang.lu	ሉባ-ካታንጋ
+lang.lv	ላትቪያኛ
+lang.mg	ማላጋስይ
+lang.mh	ማርሻሊዝ
+lang.mi	ማኦሪ
+lang.mk	ሜቄዶንኛ
+lang.ml	ማላያላም
+lang.mn	ሞንጎሊያኛ
+lang.mr	ማራቲ
+lang.ms	ማላይ
+lang.mt	ማልቲዝኛ
+lang.my	ቡርማኛ
+lang.na	ናኡሩ
+lang.nb	የኖርዌይ ቦክማል
+lang.nd	ሰሜን ንዴብሌ
+lang.ne	ኔፓሊኛ
+lang.ng	ንዶንጋ
+lang.nl	ደች
+lang.nn	የኖርዌይ ናይኖርስክ
+lang.no	ኖርዌይኛ
+lang.nr	ደቡብ ንደቤሌ
+lang.nv	ናቫጆ
+lang.ny	ንያንጃ
+lang.oc	ኦሲታን
+lang.om	ኦሮሚኛ
+lang.or	ኦዲያ
+lang.os	ኦሴቲክ
+lang.pa	ፑንጃብኛ
+lang.pl	ፖሊሽ
+lang.ps	ፓሽቶ
+lang.pt	ፖርቹጋልኛ
+lang.qu	ኩዌቹዋ
+lang.rm	ሮማንሽ
+lang.rn	ሩንዲ
+lang.ro	ሮማኒያኛ
+lang.ru	ራሽያኛ
+lang.rw	ኪንያርዋንዳ
+lang.sa	ሳንስክሪት
+lang.sc	ሳርዲንያን
+lang.sd	ሲንዲ
+lang.se	ሰሜናዊ ሳሚ
+lang.sg	ሳንጎ
+lang.si	ሲንሃላ
+lang.sk	ስሎቫክኛ
+lang.sl	ስሎቬንኛ
+lang.sm	ሳሞኣን
+lang.sn	ሾና
+lang.so	ሱማልኛ
+lang.sq	አልባንያንኛ
+lang.sr	ሰርብያኛ
+lang.ss	ስዋቲ
+lang.st	ደቡባዊ ሶቶ
+lang.su	ሱዳንኛ
+lang.sv	ስዊድንኛ
+lang.sw	ስዋሂሊኛ
+lang.ta	ታሚል
+lang.te	ተሉጉ
+lang.tg	ታጂክ
+lang.th	ታይ
+lang.ti	ትግርኛ
+lang.tk	ቱርክሜን
+lang.tl	ታጋሎገኛ
+lang.tn	ጽዋና
+lang.to	ቶንጋን
+lang.tr	ቱርክኛ
+lang.ts	ጾንጋ
+lang.tt	ታታር
+lang.tw	ትዊኛ
+lang.ty	ታሂታንኛ
+lang.ug	ኡይግሁር
+lang.uk	ዩክሬንኛ
+lang.ur	ኡርዱኛ
+lang.uz	ኡዝቤክኛ
+lang.ve	ቬንዳ
+lang.vi	ቪየትናምኛ
+lang.vo	ቮላፑክኛ
+lang.wa	ዋሎን
+lang.wo	ዎሎፍኛ
+lang.xh	ዞሳኛ
+lang.yi	ይዲሽኛ
+lang.yo	ዮሩባዊኛ
+lang.za	ዡዋንግኛ
+lang.zh	ቻይንኛ
+lang.zu	ዙሉኛ
+country.AD	አንዶራ
+country.AE	የተባበሩት ዓረብ ኤምሬትስ
+country.AF	አፍጋኒስታን
+country.AG	አንቲጓ እና ባርቡዳ
+country.AI	አንጉይላ
+country.AL	አልባኒያ
+country.AM	አርሜኒያ
+country.AO	አንጐላ
+country.AQ	አንታርክቲካ
+country.AR	አርጀንቲና
+country.AS	የአሜሪካ ሳሞአ
+country.AT	ኦስትሪያ
+country.AU	አውስትራልያ
+country.AW	አሩባ
+country.AX	የአላንድ ደሴቶች
+country.AZ	አዘርባጃን
+country.BA	ቦስኒያ እና ሄርዞጎቪኒያ
+country.BB	ባርቤዶስ
+country.BD	ባንግላዲሽ
+country.BE	ቤልጄም
+country.BF	ቡርኪና ፋሶ
+country.BG	ቡልጋሪያ
+country.BH	ባህሬን
+country.BI	ብሩንዲ
+country.BJ	ቤኒን
+country.BL	ሴንት ባርቴሌሚ
+country.BM	ቤርሙዳ
+country.BN	ብሩኒ
+country.BO	ቦሊቪያ
+country.BQ	የካሪቢያን ኔዘርላንድስ
+country.BR	ብራዚል
+country.BS	ባሃማስ
+country.BT	ቡህታን
+country.BV	ቡቬት ደሴት
+country.BW	ቦትስዋና
+country.BY	ቤላሩስ
+country.BZ	በሊዝ
+country.CA	ካናዳ
+country.CC	ኮኮስ(ኬሊንግ) ደሴቶች
+country.CD	ኮንጎ-ኪንሻሳ
+country.CF	ማዕከላዊ አፍሪካ ሪፑብሊክ
+country.CG	ኮንጎ ብራዛቪል
+country.CH	ስዊዘርላንድ
+country.CI	ኮትዲቯር
+country.CK	ኩክ ደሴቶች
+country.CL	ቺሊ
+country.CM	ካሜሩን
+country.CN	ቻይና
+country.CO	ኮሎምቢያ
+country.CR	ኮስታሪካ
+country.CU	ኩባ
+country.CV	ኬፕቨርዴ
+country.CW	ኩራሳዎ
+country.CX	ክሪስማስ ደሴት
+country.CY	ሳይፕረስ
+country.CZ	ቼቺያ
+country.DE	ጀርመን
+country.DJ	ጂቡቲ
+country.DK	ዴንማርክ
+country.DM	ዶሚኒካ
+country.DO	ዶመኒካን ሪፑብሊክ
+country.DZ	አልጄሪያ
+country.EC	ኢኳዶር
+country.EE	ኤስቶኒያ
+country.EG	ግብጽ
+country.EH	ምዕራባዊ ሳህራ
+country.ER	ኤርትራ
+country.ES	ስፔን
+country.ET	ኢትዮጵያ
+country.FI	ፊንላንድ
+country.FJ	ፊጂ
+country.FK	የፎክላንድ ደሴቶች
+country.FM	ማይክሮኔዢያ
+country.FO	የፋሮ ደሴቶች
+country.FR	ፈረንሳይ
+country.GA	ጋቦን
+country.GB	ዩናይትድ ኪንግደም
+country.GD	ግሬናዳ
+country.GE	ጆርጂያ
+country.GF	የፈረንሳይ ጉዊአና
+country.GG	ጉርነሲ
+country.GH	ጋና
+country.GI	ጂብራልተር
+country.GL	ግሪንላንድ
+country.GM	ጋምቢያ
+country.GN	ጊኒ
+country.GP	ጉዋደሉፕ
+country.GQ	ኢኳቶሪያል ጊኒ
+country.GR	ግሪክ
+country.GS	ደቡብ ጆርጂያ እና የደቡብ ሳንድዊች ደሴቶች
+country.GT	ጉዋቲማላ
+country.GU	ጉዋም
+country.GW	ጊኒ-ቢሳው
+country.GY	ጉያና
+country.HK	ሆንግ ኮንግ ልዩ የአስተዳደር ክልል ቻይና
+country.HM	ኽርድ ኣና ማክዶናልድ ደሴቶች
+country.HN	ሆንዱራስ
+country.HR	ክሮኤሽያ
+country.HT	ሀይቲ
+country.HU	ሀንጋሪ
+country.ID	ኢንዶኔዢያ
+country.IE	አየርላንድ
+country.IL	እስራኤል
+country.IM	አይል ኦፍ ማን
+country.IN	ህንድ
+country.IO	የብሪታኒያ ህንድ ውቂያኖስ ግዛት
+country.IQ	ኢራቅ
+country.IR	ኢራን
+country.IS	አይስላንድ
+country.IT	ጣሊያን
+country.JE	ጀርዚ
+country.JM	ጃማይካ
+country.JO	ጆርዳን
+country.JP	ጃፓን
+country.KE	ኬንያ
+country.KG	ኪርጊስታን
+country.KH	ካምቦዲያ
+country.KI	ኪሪባቲ
+country.KM	ኮሞሮስ
+country.KN	ቅዱስ ኪትስ እና ኔቪስ
+country.KP	ሰሜን ኮሪያ
+country.KR	ደቡብ ኮሪያ
+country.KW	ኩዌት
+country.KY	ካይማን ደሴቶች
+country.KZ	ካዛኪስታን
+country.LA	ላኦስ
+country.LB	ሊባኖስ
+country.LC	ሴንት ሉቺያ
+country.LI	ሊችተንስታይን
+country.LK	ሲሪላንካ
+country.LR	ላይቤሪያ
+country.LS	ሌሶቶ
+country.LT	ሊቱዌኒያ
+country.LU	ሉክሰምበርግ
+country.LV	ላትቪያ
+country.LY	ሊቢያ
+country.MA	ሞሮኮ
+country.MC	ሞናኮ
+country.MD	ሞልዶቫ
+country.ME	ሞንተኔግሮ
+country.MF	ሴንት ማርቲን
+country.MG	ማዳጋስካር
+country.MH	ማርሻል ደሴቶች
+country.MK	ሰሜን መቄዶንያ
+country.ML	ማሊ
+country.MM	ማይናማር(በርማ)
+country.MN	ሞንጎሊያ
+country.MO	ማካኦ ልዩ የአስተዳደር ክልል ቻይና
+country.MP	የሰሜናዊ ማሪያና ደሴቶች
+country.MQ	ማርቲኒክ
+country.MR	ሞሪቴኒያ
+country.MS	ሞንትሴራት
+country.MT	ማልታ
+country.MU	ሞሪሸስ
+country.MV	ማልዲቭስ
+country.MW	ማላዊ
+country.MX	ሜክሲኮ
+country.MY	ማሌዢያ
+country.MZ	ሞዛምቢክ
+country.NA	ናሚቢያ
+country.NC	ኒው ካሌዶኒያ
+country.NE	ኒጀር
+country.NF	ኖርፎልክ ደሴት
+country.NG	ናይጄሪያ
+country.NI	ኒካራጓ
+country.NL	ኔዘርላንድ
+country.NO	ኖርዌይ
+country.NP	ኔፓል
+country.NR	ናኡሩ
+country.NU	ኒዌ
+country.NZ	ኒው ዚላንድ
+country.OM	ኦማን
+country.PA	ፓናማ
+country.PE	ፔሩ
+country.PF	የፈረንሳይ ፖሊኔዢያ
+country.PG	ፓፑዋ ኒው ጊኒ
+country.PH	ፊሊፒንስ
+country.PK	ፓኪስታን
+country.PL	ፖላንድ
+country.PM	ሴንት ፒዬር እና ሚኩኤሎን
+country.PN	ፒትካኢርን ደሴቶች
+country.PR	ፑዌርቶ ሪኮ
+country.PS	የፍልስጤም ግዛት
+country.PT	ፖርቱጋል
+country.PW	ፓላው
+country.PY	ፓራጓይ
+country.QA	ኳታር
+country.RE	ሪዩኒየን
+country.RO	ሮሜኒያ
+country.RS	ሰርብያ
+country.RU	ሩስያ
+country.RW	ሩዋንዳ
+country.SA	ሳውድአረቢያ
+country.SB	ሰለሞን ደሴቶች
+country.SC	ሲሼልስ
+country.SD	ሱዳን
+country.SE	ስዊድን
+country.SG	ሲንጋፖር
+country.SH	ሴንት ሄለና
+country.SI	ስሎቬኒያ
+country.SJ	ስቫልባርድ እና ጃን ማየን
+country.SK	ስሎቫኪያ
+country.SL	ሴራሊዮን
+country.SM	ሳን ማሪኖ
+country.SN	ሴኔጋል
+country.SO	ሶማሊያ
+country.SR	ሱሪናም
+country.SS	ደቡብ ሱዳን
+country.ST	ሳኦ ቶሜ እና ፕሪንሲፔ
+country.SV	ኤል ሳልቫዶር
+country.SX	ሲንት ማርተን
+country.SY	ሶሪያ
+country.SZ	ኤስዋቲኒ
+country.TC	የቱርኮችና የካኢኮስ ደሴቶች
+country.TD	ቻድ
+country.TF	የፈረንሳይ ደቡባዊ ግዛቶች
+country.TG	ቶጐ
+country.TH	ታይላንድ
+country.TJ	ታጃኪስታን
+country.TK	ቶክላው
+country.TL	ቲሞር ሌስቴ
+country.TM	ቱርክሜኒስታን
+country.TN	ቱኒዚያ
+country.TO	ቶንጋ
+country.TR	ቱርክ
+country.TT	ትሪናዳድ እና ቶቤጎ
+country.TV	ቱቫሉ
+country.TW	ታይዋን
+country.TZ	ታንዛኒያ
+country.UA	ዩክሬን
+country.UG	ዩጋንዳ
+country.UM	የዩ ኤስ ጠረፍ ላይ ያሉ ደሴቶች
+country.US	ዩናይትድ ስቴትስ
+country.UY	ኡራጓይ
+country.UZ	ኡዝቤኪስታን
+country.VA	ቫቲካን ከተማ
+country.VC	ሴንት ቪንሴንት እና ግሬናዲንስ
+country.VE	ቬንዙዌላ
+country.VG	የእንግሊዝ ቨርጂን ደሴቶች
+country.VI	የአሜሪካ ቨርጂን ደሴቶች
+country.VN	ቬትናም
+country.VU	ቫኑአቱ
+country.WF	ዋሊስ እና ፉቱና ደሴቶች
+country.WS	ሳሞአ
+country.YE	የመን
+country.YT	ሜይኦቴ
+country.ZA	ደቡብ አፍሪካ
+country.ZM	ዛምቢያ
+country.ZW	ዚምቧቤ
+cur.AUD	AU$
+cur.ETB	ብር
+cur.THB	฿
+cur.PHP

@@ -1,0 +1,20 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	RON	RON	%	‰	-
+week	2	1
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.MXN
+cur.VND
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.PHP
+cur.CNY
+cur.USD
+cur.EUR

@@ -1,0 +1,446 @@
+dfs	0	 	,	‰	%	#	;	−	×10^	∞	NaN	,	 	¤	XXX	%	‰	−
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	pr. Kr.	po Kr.
+ampm	priešpiet	popiet
+months	sausio	vasario	kovo	balandžio	gegužės	birželio	liepos	rugpjūčio	rugsėjo	spalio	lapkričio	gruodžio	
+shortMonths	saus.	vas.	kov.	bal.	geg.	birž.	liep.	rugp.	rugs.	spal.	lapkr.	gruod.	
+weekdays		sekmadienis	pirmadienis	antradienis	trečiadienis	ketvirtadienis	penktadienis	šeštadienis
+shortWeekdays		sk	pr	an	tr	kt	pn	št
+date	y 'm'. MMMM d 'd'., EEEE	y 'm'. MMMM d 'd'.	y-MM-dd	y-MM-dd
+lang.aa	afarų
+lang.ab	abchazų
+lang.ae	avestų
+lang.af	afrikanų
+lang.ak	akanų
+lang.am	amharų
+lang.an	aragonesų
+lang.ar	arabų
+lang.as	asamų
+lang.av	avarikų
+lang.ay	aimarų
+lang.az	azerbaidžaniečių
+lang.ba	baškirų
+lang.be	baltarusių
+lang.bg	bulgarų
+lang.bi	bislama
+lang.bm	bambarų
+lang.bn	bengalų
+lang.bo	tibetiečių
+lang.br	bretonų
+lang.bs	bosnių
+lang.ca	katalonų
+lang.ce	čečėnų
+lang.ch	čamorų
+lang.co	korsikiečių
+lang.cr	kry
+lang.cs	čekų
+lang.cu	bažnytinė slavų
+lang.cv	čiuvašų
+lang.cy	valų
+lang.da	danų
+lang.de	vokiečių
+lang.dv	divehų
+lang.dz	botijų
+lang.ee	evių
+lang.el	graikų
+lang.en	anglų
+lang.eo	esperanto
+lang.es	ispanų
+lang.et	estų
+lang.eu	baskų
+lang.fa	persų
+lang.ff	fulahų
+lang.fi	suomių
+lang.fj	fidžių
+lang.fo	farerų
+lang.fr	prancūzų
+lang.fy	vakarų fryzų
+lang.ga	airių
+lang.gd	škotų (gėlų)
+lang.gl	galisų
+lang.gn	gvaranių
+lang.gu	gudžaratų
+lang.gv	meniečių
+lang.ha	hausų
+lang.he	hebrajų
+lang.hi	hindi
+lang.ho	hiri motu
+lang.hr	kroatų
+lang.ht	Haičio
+lang.hu	vengrų
+lang.hy	armėnų
+lang.hz	hererų
+lang.ia	tarpinė
+lang.id	indoneziečių
+lang.ie	interkalba
+lang.ig	igbų
+lang.ii	sičuan ji
+lang.ik	inupiakų
+lang.in	indoneziečių
+lang.io	ido
+lang.is	islandų
+lang.it	italų
+lang.iu	inukitut
+lang.iw	hebrajų
+lang.ja	japonų
+lang.ji	jidiš
+lang.jv	javiečių
+lang.ka	gruzinų
+lang.ki	kikujų
+lang.kj	kuaniama
+lang.kk	kazachų
+lang.kl	kalalisut
+lang.km	khmerų
+lang.kn	kanadų
+lang.ko	korėjiečių
+lang.kr	kanurių
+lang.ks	kašmyrų
+lang.ku	kurdų
+lang.kv	komi
+lang.kw	kornų
+lang.ky	kirgizų
+lang.la	lotynų
+lang.lb	liuksemburgiečių
+lang.lg	ganda
+lang.li	limburgiečių
+lang.ln	ngalų
+lang.lo	laosiečių
+lang.lt	lietuvių
+lang.lu	luba katanga
+lang.lv	latvių
+lang.mg	malagasų
+lang.mh	Maršalo Salų
+lang.mi	maorių
+lang.mk	makedonų
+lang.ml	malajalių
+lang.mn	mongolų
+lang.mr	maratų
+lang.ms	malajiečių
+lang.mt	maltiečių
+lang.my	birmiečių
+lang.na	naurų
+lang.nb	norvegų bukmolas
+lang.nd	šiaurės ndebelų
+lang.ne	nepaliečių
+lang.ng	ndongų
+lang.nl	olandų
+lang.nn	naujoji norvegų
+lang.no	norvegų
+lang.nr	pietų ndebele
+lang.nv	navajų
+lang.ny	nianjų
+lang.oc	očitarų
+lang.oj	ojibva
+lang.om	oromų
+lang.or	odijų
+lang.os	osetinų
+lang.pa	pendžabų
+lang.pi	pali
+lang.pl	lenkų
+lang.ps	puštūnų
+lang.pt	portugalų
+lang.qu	kečujų
+lang.rm	retoromanų
+lang.rn	rundi
+lang.ro	rumunų
+lang.ru	rusų
+lang.rw	kinjaruandų
+lang.sa	sanskritas
+lang.sc	sardiniečių
+lang.sd	sindų
+lang.se	šiaurės samių
+lang.sg	sango
+lang.si	sinhalų
+lang.sk	slovakų
+lang.sl	slovėnų
+lang.sm	Samoa
+lang.sn	šonų
+lang.so	somaliečių
+lang.sq	albanų
+lang.sr	serbų
+lang.ss	svatų
+lang.st	pietų Soto
+lang.su	sundų
+lang.sv	švedų
+lang.sw	suahilių
+lang.ta	tamilų
+lang.te	telugų
+lang.tg	tadžikų
+lang.th	tajų
+lang.ti	tigrajų
+lang.tk	turkmėnų
+lang.tl	tagalogų
+lang.tn	tsvanų
+lang.to	tonganų
+lang.tr	turkų
+lang.ts	tsongų
+lang.tt	totorių
+lang.tw	tvi
+lang.ty	taitiečių
+lang.ug	uigūrų
+lang.uk	ukrainiečių
+lang.ur	urdų
+lang.uz	uzbekų
+lang.ve	vendų
+lang.vi	vietnamiečių
+lang.vo	volapiuko
+lang.wa	valonų
+lang.wo	volofų
+lang.xh	kosų
+lang.yi	jidiš
+lang.yo	jorubų
+lang.za	chuang
+lang.zh	kinų
+lang.zu	zulų
+country.AD	Andora
+country.AE	Jungtiniai Arabų Emyratai
+country.AF	Afganistanas
+country.AG	Antigva ir Barbuda
+country.AI	Angilija
+country.AL	Albanija
+country.AM	Armėnija
+country.AQ	Antarktida
+country.AS	Amerikos Samoa
+country.AT	Austrija
+country.AU	Australija
+country.AX	Alandų Salos
+country.AZ	Azerbaidžanas
+country.BA	Bosnija ir Hercegovina
+country.BB	Barbadosas
+country.BD	Bangladešas
+country.BE	Belgija
+country.BF	Burkina Fasas
+country.BG	Bulgarija
+country.BH	Bahreinas
+country.BI	Burundis
+country.BJ	Beninas
+country.BL	Sen Bartelemi
+country.BN	Brunėjus
+country.BO	Bolivija
+country.BQ	Karibų Nyderlandai
+country.BR	Brazilija
+country.BS	Bahamos
+country.BT	Butanas
+country.BV	Buvė Sala
+country.BW	Botsvana
+country.BY	Baltarusija
+country.BZ	Belizas
+country.CA	Kanada
+country.CC	Kokosų (Kilingo) Salos
+country.CD	Kongas-Kinšasa
+country.CF	Centrinės Afrikos Respublika
+country.CG	Kongas-Brazavilis
+country.CH	Šveicarija
+country.CI	Dramblio Kaulo Krantas
+country.CK	Kuko Salos
+country.CL	Čilė
+country.CM	Kamerūnas
+country.CN	Kinija
+country.CO	Kolumbija
+country.CR	Kosta Rika
+country.CU	Kuba
+country.CV	Žaliasis Kyšulys
+country.CW	Kiurasao
+country.CX	Kalėdų Sala
+country.CY	Kipras
+country.CZ	Čekija
+country.DE	Vokietija
+country.DJ	Džibutis
+country.DK	Danija
+country.DM	Dominika
+country.DO	Dominikos Respublika
+country.DZ	Alžyras
+country.EC	Ekvadoras
+country.EE	Estija
+country.EG	Egiptas
+country.EH	Vakarų Sachara
+country.ER	Eritrėja
+country.ES	Ispanija
+country.ET	Etiopija
+country.FI	Suomija
+country.FJ	Fidžis
+country.FK	Folklando Salos
+country.FM	Mikronezija
+country.FO	Farerų Salos
+country.FR	Prancūzija
+country.GA	Gabonas
+country.GB	Jungtinė Karalystė
+country.GE	Gruzija
+country.GF	Prancūzijos Gviana
+country.GG	Gernsis
+country.GH	Gana
+country.GI	Gibraltaras
+country.GL	Grenlandija
+country.GM	Gambija
+country.GN	Gvinėja
+country.GP	Gvadelupa
+country.GQ	Pusiaujo Gvinėja
+country.GR	Graikija
+country.GS	Pietų Džordžija ir Pietų Sandvičo salos
+country.GT	Gvatemala
+country.GU	Guamas
+country.GW	Bisau Gvinėja
+country.GY	Gajana
+country.HK	Ypatingasis Administracinis Kinijos Regionas Honkongas
+country.HM	Herdo ir Makdonaldo Salos
+country.HN	Hondūras
+country.HR	Kroatija
+country.HT	Haitis
+country.HU	Vengrija
+country.ID	Indonezija
+country.IE	Airija
+country.IL	Izraelis
+country.IM	Meno Sala
+country.IN	Indija
+country.IO	Indijos Vandenyno Britų Sritis
+country.IQ	Irakas
+country.IR	Iranas
+country.IS	Islandija
+country.IT	Italija
+country.JE	Džersis
+country.JM	Jamaika
+country.JO	Jordanija
+country.JP	Japonija
+country.KE	Kenija
+country.KG	Kirgizija
+country.KH	Kambodža
+country.KI	Kiribatis
+country.KM	Komorai
+country.KN	Sent Kitsas ir Nevis
+country.KP	Šiaurės Korėja
+country.KR	Pietų Korėja
+country.KW	Kuveitas
+country.KY	Kaimanų Salos
+country.KZ	Kazachstanas
+country.LA	Laosas
+country.LB	Libanas
+country.LC	Sent Lusija
+country.LI	Lichtenšteinas
+country.LK	Šri Lanka
+country.LR	Liberija
+country.LS	Lesotas
+country.LT	Lietuva
+country.LU	Liuksemburgas
+country.LV	Latvija
+country.LY	Libija
+country.MA	Marokas
+country.MC	Monakas
+country.ME	Juodkalnija
+country.MF	Sen Martenas
+country.MG	Madagaskaras
+country.MH	Maršalo Salos
+country.MK	Šiaurės Makedonija
+country.ML	Malis
+country.MM	Mianmaras (Birma)
+country.MN	Mongolija
+country.MO	Ypatingasis Administracinis Kinijos Regionas Makao
+country.MP	Marianos Šiaurinės Salos
+country.MQ	Martinika
+country.MR	Mauritanija
+country.MS	Montseratas
+country.MU	Mauricijus
+country.MV	Maldyvai
+country.MW	Malavis
+country.MX	Meksika
+country.MY	Malaizija
+country.MZ	Mozambikas
+country.NA	Namibija
+country.NC	Naujoji Kaledonija
+country.NE	Nigeris
+country.NF	Norfolko sala
+country.NG	Nigerija
+country.NI	Nikaragva
+country.NL	Nyderlandai
+country.NO	Norvegija
+country.NP	Nepalas
+country.NU	Niujė
+country.NZ	Naujoji Zelandija
+country.OM	Omanas
+country.PF	Prancūzijos Polinezija
+country.PG	Papua Naujoji Gvinėja
+country.PH	Filipinai
+country.PK	Pakistanas
+country.PL	Lenkija
+country.PM	Sen Pjeras ir Mikelonas
+country.PN	Pitkerno salos
+country.PR	Puerto Rikas
+country.PS	Palestinos teritorija
+country.PT	Portugalija
+country.PY	Paragvajus
+country.QA	Kataras
+country.RE	Reunjonas
+country.RO	Rumunija
+country.RS	Serbija
+country.RU	Rusija
+country.RW	Ruanda
+country.SA	Saudo Arabija
+country.SB	Saliamono Salos
+country.SC	Seišeliai
+country.SD	Sudanas
+country.SE	Švedija
+country.SG	Singapūras
+country.SH	Šv. Elenos Sala
+country.SI	Slovėnija
+country.SJ	Svalbardas ir Janas Majenas
+country.SK	Slovakija
+country.SL	Siera Leonė
+country.SM	San Marinas
+country.SN	Senegalas
+country.SO	Somalis
+country.SR	Surinamas
+country.SS	Pietų Sudanas
+country.ST	San Tomė ir Prinsipė
+country.SV	Salvadoras
+country.SX	Sint Martenas
+country.SY	Sirija
+country.SZ	Svazilandas
+country.TC	Terkso ir Kaikoso Salos
+country.TD	Čadas
+country.TF	Prancūzijos Pietų sritys
+country.TG	Togas
+country.TH	Tailandas
+country.TJ	Tadžikija
+country.TL	Rytų Timoras
+country.TM	Turkmėnistanas
+country.TN	Tunisas
+country.TR	Turkija
+country.TT	Trinidadas ir Tobagas
+country.TW	Taivanas
+country.TZ	Tanzanija
+country.UA	Ukraina
+country.UM	Jungtinių Valstijų Mažosios Tolimosios Salos
+country.US	Jungtinės Valstijos
+country.UY	Urugvajus
+country.UZ	Uzbekistanas
+country.VA	Vatikano Miesto Valstybė
+country.VC	Šventasis Vincentas ir Grenadinai
+country.VE	Venesuela
+country.VG	Didžiosios Britanijos Mergelių Salos
+country.VI	Jungtinių Valstijų Mergelių Salos
+country.VN	Vietnamas
+country.WF	Volisas ir Futūna
+country.YE	Jemenas
+country.YT	Majotas
+country.ZA	Pietų Afrika
+country.ZM	Zambija
+country.ZW	Zimbabvė
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.MXN
+cur.XOF
+cur.XPF
+cur.VND
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.XAF
+cur.AUD
+cur.PHP
+cur.CNY
+cur.USD

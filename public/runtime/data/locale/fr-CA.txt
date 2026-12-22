@@ -1,0 +1,76 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	$	CAD	%	‰	-
+ampm	a.m.	p.m.
+shortMonths	janv.	févr.	mars	avr.	mai	juin	juill.	août	sept.	oct.	nov.	déc.	
+date	EEEE d MMMM y	d MMMM y	d MMM y	y-MM-dd
+time	HH 'h' mm 'min' ss 's' zzzz	HH 'h' mm 'min' ss 's' z	HH 'h' mm 'min' ss 's'	HH 'h' mm
+lang.cr	cri
+lang.gu	gujarati
+lang.ii	yi de Sichuan
+lang.kl	kalaallisut
+lang.ks	kashmiri
+lang.lu	luba-katanga
+country.AX	îles d’Åland
+country.BN	Brunéi
+country.BV	île Bouvet
+country.BY	Bélarus
+country.BZ	Bélize
+country.CC	îles Cocos (Keeling)
+country.CK	îles Cook
+country.CX	île Christmas
+country.FK	îles Malouines
+country.FO	îles Féroé
+country.HM	îles Heard et McDonald
+country.IM	île de Man
+country.KG	Kirghizistan
+country.KN	Saint‑Kitts‑et‑Nevis
+country.LR	Libéria
+country.MF	Saint-Martin (France)
+country.MM	Myanmar
+country.MP	Mariannes du Nord
+country.NF	île Norfolk
+country.NG	Nigéria
+country.PN	îles Pitcairn
+country.RE	la Réunion
+country.SX	Saint-Martin (Pays-Bas)
+country.TL	Timor-Leste
+country.UM	îles mineures éloignées des États-Unis
+country.VA	Cité du Vatican
+country.VE	Vénézuéla
+country.VG	îles Vierges britanniques
+country.VI	îles Vierges américaines
+country.VN	Vietnam
+cur.AUD	$ AU
+cur.GBP	£
+cur.JPY	¥
+cur.NZD	$ NZ
+cur.SGD	$ SG
+cur.CAD	$
+cur.USD	$ US
+cur.HKD	$ HK
+cur.GIP
+cur.INR
+cur.SBD
+cur.KRW
+cur.MXN
+cur.FJD
+cur.FKP
+cur.XOF
+cur.XPF
+cur.VND
+cur.XCD
+cur.BZD
+cur.ILS
+cur.TTD
+cur.SRD
+cur.TWD
+cur.UYU
+cur.ARS
+cur.XAF
+cur.WST
+cur.NAD
+cur.CLP
+cur.PHP
+cur.BMD
+cur.COP
+cur.BND
+cur.LBP

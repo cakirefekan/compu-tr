@@ -1,0 +1,356 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	RC	AD
+ampm	m	f
+months	dhen Fhaoilleach	dhen Ghearran	dhen Mhàrt	dhen Ghiblean	dhen Chèitean	dhen Ògmhios	dhen Iuchar	dhen Lùnastal	dhen t-Sultain	dhen Dàmhair	dhen t-Samhain	dhen Dùbhlachd	
+shortMonths	Faoi	Gearr	Màrt	Gibl	Cèit	Ògmh	Iuch	Lùna	Sult	Dàmh	Samh	Dùbh	
+weekdays		DiDòmhnaich	DiLuain	DiMàirt	DiCiadain	DiarDaoin	DihAoine	DiSathairne
+shortWeekdays		DiD	DiL	DiM	DiC	Dia	Dih	DiS
+date	EEEE, d'mh' MMMM y	d'mh' MMMM y	d'mh' MMM y	dd/MM/y
+lang.ab	Abchasais
+lang.ae	Avestanais
+lang.af	Afraganais
+lang.am	Amtharais
+lang.an	Aragonais
+lang.ar	Arabais
+lang.as	Asamais
+lang.av	Avarais
+lang.az	Asarbaideànais
+lang.be	Bealaruisis
+lang.bg	Bulgarais
+lang.bo	Tibeitis
+lang.br	Breatnais
+lang.bs	Bosnais
+lang.ca	Catalanais
+lang.ce	Deideanais
+lang.co	Corsais
+lang.cs	Seicis
+lang.cu	Slàbhais na h-Eaglaise
+lang.cy	Cuimris
+lang.da	Danmhairgis
+lang.de	Gearmailtis
+lang.el	Greugais
+lang.en	Beurla
+lang.es	Spàinntis
+lang.et	Eastoinis
+lang.eu	Basgais
+lang.fa	Peirsis
+lang.fi	Fionnlannais
+lang.fj	Fìdis
+lang.fo	Fàrothais
+lang.fr	Fraingis
+lang.fy	Frìoslannais Shiarach
+lang.ga	Gaeilge
+lang.gd	Gàidhlig
+lang.gl	Gailìsis
+lang.gn	Guaraní
+lang.gv	Gaelg
+lang.he	Eabhra
+lang.hi	Hindis
+lang.hr	Cròthaisis
+lang.ht	Crìtheol Haidhti
+lang.hu	Ungairis
+lang.hy	Airmeinis
+lang.id	Innd-Innsis
+lang.ii	Yi Sichuan
+lang.in	Innd-Innsis
+lang.is	Innis Tìlis
+lang.it	Eadailtis
+lang.iw	Eabhra
+lang.ja	Seapanais
+lang.ji	Iùdhais
+lang.jv	Deàbhanais
+lang.ka	Cairtbheilis
+lang.kk	Casachais
+lang.km	Cmèar
+lang.ko	Coirèanais
+lang.ks	Caismiris
+lang.ku	Cùrdais
+lang.kw	Còrnais
+lang.ky	Cìorgasais
+lang.la	Laideann
+lang.lb	Lugsamburgais
+lang.li	Cànan Limburg
+lang.lo	Làtho
+lang.lt	Liotuainis
+lang.lv	Laitbheis
+lang.mg	Malagasais
+lang.mh	Marshallais
+lang.mi	Māori
+lang.mk	Masadonais
+lang.mn	Mongolais
+lang.ms	Malaidhis
+lang.mt	Maltais
+lang.my	Burmais
+lang.na	Nabhru
+lang.nb	Bokmål na Nirribhidh
+lang.nd	Ndebele Thuathach
+lang.ne	Neapàlais
+lang.nl	Duitsis
+lang.nn	Nynorsk na Nirribhidh
+lang.no	Nirribhis
+lang.nr	Ndebele Dheasach
+lang.oc	Ogsatanais
+lang.pa	Panjabi
+lang.pl	Pòlainnis
+lang.pt	Portagailis
+lang.rm	Rumains
+lang.rn	Kirundi
+lang.ro	Romàinis
+lang.ru	Ruisis
+lang.sc	Sàrdais
+lang.se	Sàmais Thuathach
+lang.sk	Slòbhacais
+lang.sl	Slòbhainis
+lang.sm	Samothais
+lang.so	Somàilis
+lang.sq	Albàinis
+lang.sr	Sèirbis
+lang.st	Sesotho
+lang.su	Cànan Sunda
+lang.sv	Suainis
+lang.sw	Kiswahili
+lang.ta	Taimilis
+lang.tg	Taidigis
+lang.th	Cànan nan Tàidh
+lang.tk	Turcmanais
+lang.to	Tonga
+lang.tr	Turcais
+lang.tt	Tatarais
+lang.ty	Cànan Tahiti
+lang.ug	Ùigiurais
+lang.uk	Ucràinis
+lang.ur	Ùrdu
+lang.uz	Usbagais
+lang.vi	Bhiet-Namais
+lang.yi	Iùdhais
+lang.zh	Sìnis
+country.AE	Na h-Iomaratan Arabach Aonaichte
+country.AF	Afghanastàn
+country.AG	Aintìoga is Barbuda
+country.AI	Anguillia
+country.AL	Albàinia
+country.AM	Airmeinea
+country.AO	Angòla
+country.AQ	An Antartaig
+country.AR	An Argantain
+country.AS	Samotha na h-Aimeireaga
+country.AT	An Ostair
+country.AU	Astràilia
+country.AW	Arùba
+country.AX	Na h-Eileanan Åland
+country.AZ	Asarbaideàn
+country.BA	Bosna is Hearsagobhana
+country.BD	Bangladais
+country.BE	A’ Bheilg
+country.BF	Buirciona Faso
+country.BG	A’ Bhulgair
+country.BH	Bachrain
+country.BI	Burundaidh
+country.BJ	Beinin
+country.BL	Saint Barthélemy
+country.BM	Bearmùda
+country.BN	Brùnaigh
+country.BO	Boilibhia
+country.BQ	Na Tìrean Ìsle Caraibeach
+country.BR	Braisil
+country.BS	Na h-Eileanan Bhathama
+country.BT	Butàn
+country.BV	Eilean Bouvet
+country.BW	Botsuana
+country.BY	A’ Bhealaruis
+country.BZ	A’ Bheilìs
+country.CC	Na h-Eileanan Chocos (Keeling)
+country.CF	Poblachd Meadhan Afraga
+country.CG	A’ Chongo - Brazzaville
+country.CH	An Eilbheis
+country.CK	Eileanan Cook
+country.CL	An t-Sile
+country.CM	Camarun
+country.CN	An t-Sìn
+country.CO	Coloimbia
+country.CR	Costa Rìcea
+country.CU	Cùba
+country.CV	An Ceap Uaine
+country.CX	Eilean na Nollaig
+country.CY	Cìopras
+country.CZ	An t-Seic
+country.DE	A’ Ghearmailt
+country.DJ	Diobùtaidh
+country.DK	An Danmhairg
+country.DM	Doiminicea
+country.DO	A’ Phoblachd Dhoiminiceach
+country.DZ	Aildiria
+country.EC	Eacuador
+country.EE	An Eastoin
+country.EG	An Èipheit
+country.EH	Sathara an Iar
+country.ER	Eartra
+country.ES	An Spàinnt
+country.ET	An Itiop
+country.FI	An Fhionnlann
+country.FJ	Fìdi
+country.FK	Na h-Eileanan Fàclannach
+country.FM	Na Meanbh-eileanan
+country.FO	Na h-Eileanan Fàro
+country.FR	An Fhraing
+country.GB	An Rìoghachd Aonaichte
+country.GD	Greanàda
+country.GE	A’ Chairtbheil
+country.GF	Guidheàna na Frainge
+country.GG	Geàrnsaidh
+country.GH	Gàna
+country.GI	Diobraltar
+country.GL	A’ Ghraonlann
+country.GM	A’ Ghaimbia
+country.GN	Gini
+country.GP	Guadalup
+country.GQ	Gini Mheadhan-Chriosach
+country.GR	A’ Ghreug
+country.GS	Seòirsea a Deas is na h-Eileanan Sandwich a Deas
+country.GT	Guatamala
+country.GW	Gini-Bioso
+country.GY	Guidheàna
+country.HK	Hong Kong SAR na Sìne
+country.HM	Eilean Heard is Eileanan MhicDhòmhnaill
+country.HN	Hondùras
+country.HR	A’ Chròthais
+country.HT	Haidhti
+country.HU	An Ungair
+country.ID	Na h-Innd-innse
+country.IE	Èirinn
+country.IL	Iosrael
+country.IM	Eilean Mhanainn
+country.IN	Na h-Innseachan
+country.IO	Ranntair Breatannach Cuan nan Innseachan
+country.IQ	Ioràc
+country.IR	Ioràn
+country.IS	Innis Tìle
+country.IT	An Eadailt
+country.JE	Deàrsaidh
+country.JM	Diameuga
+country.JO	Iòrdan
+country.JP	An t-Seapan
+country.KE	Ceinia
+country.KG	Cìorgastan
+country.KH	Cambuidea
+country.KI	Ciribeas
+country.KN	Naomh Crìstean is Nibheis
+country.KP	Coirèa a Tuath
+country.KR	Coirèa
+country.KW	Cuibhèit
+country.KY	Na h-Eileanan Caimean
+country.KZ	Casachstàn
+country.LA	Làthos
+country.LB	Leabanon
+country.LC	Naomh Lùisea
+country.LI	Lichtenstein
+country.LK	Sri Lanca
+country.LR	Libèir
+country.LS	Leasoto
+country.LT	An Liotuain
+country.LU	Lugsamburg
+country.LV	An Laitbhe
+country.LY	Libia
+country.MA	Moroco
+country.MD	A’ Mholdobha
+country.ME	Am Monadh Neagrach
+country.MF	Naomh Màrtainn
+country.MG	Madagasgar
+country.MH	Eileanan Mharshall
+country.MK	A’ Mhasadon a Tuath
+country.ML	Màili
+country.MM	Miànmar
+country.MN	Dùthaich nam Mongol
+country.MO	Macàthu SAR na Sìne
+country.MP	Na h-Eileanan Mairianach a Tuath
+country.MQ	Mairtinic
+country.MR	Moratàinea
+country.MS	Montsarat
+country.MU	Na h-Eileanan Mhoiriseas
+country.MV	Na h-Eileanan Mhaladaibh
+country.MW	Malabhaidh
+country.MX	Meagsago
+country.MY	Malaidhsea
+country.MZ	Mòsaimbic
+country.NA	An Namaib
+country.NC	Cailleann Nuadh
+country.NE	Nìgeir
+country.NF	Eilean Norfolk
+country.NG	Nigèiria
+country.NI	Niocaragua
+country.NL	Na Tìrean Ìsle
+country.NO	Nirribhidh
+country.NP	Neapàl
+country.NR	Nabhru
+country.NZ	Sealainn Nuadh
+country.OM	Omàn
+country.PE	Pearù
+country.PF	Poilinèis na Frainge
+country.PG	Gini Nuadh Phaputhach
+country.PH	Na h-Eileanan Filipineach
+country.PK	Pagastàn
+country.PL	A’ Phòlainn
+country.PM	Saint Pierre agus Miquelon
+country.PN	Eileanan Pheit a’ Chàirn
+country.PR	Porto Rìceo
+country.PS	Ùghdarras nam Palastaineach
+country.PT	A’ Phortagail
+country.PW	Palabh
+country.PY	Paraguaidh
+country.QA	Catar
+country.RO	Romàinia
+country.RS	An t-Sèirb
+country.RU	An Ruis
+country.RW	Rubhanda
+country.SA	Aràibia nan Sabhd
+country.SB	Eileanan Sholaimh
+country.SC	Na h-Eileanan Sheiseall
+country.SD	Sudàn
+country.SE	An t-Suain
+country.SG	Singeapòr
+country.SH	Eilean Naomh Eilidh
+country.SI	An t-Slòbhain
+country.SJ	Svalbard is Jan Mayen
+country.SK	An t-Slòbhac
+country.SL	Siarra Leòmhann
+country.SN	Seanagal
+country.SO	Somàilia
+country.SR	Suranam
+country.SS	Sudàn a Deas
+country.ST	São Tomé agus Príncipe
+country.SV	An Salbhador
+country.SY	Siridhea
+country.SZ	eSwatini
+country.TC	Na h-Eileanan Turcach is Caiceo
+country.TD	An t-Seàd
+country.TF	Ranntairean a Deas na Frainge
+country.TH	Dùthaich nan Tàidh
+country.TJ	Taidigeastàn
+country.TM	Turcmanastàn
+country.TN	Tuinisea
+country.TR	An Tuirc
+country.TT	Trianaid agus Tobago
+country.TV	Tubhalu
+country.TW	Taidh-Bhàn
+country.TZ	An Tansan
+country.UA	An Ucràin
+country.UM	Meanbh-Eileanan Iomallach nan SA
+country.US	Na Stàitean Aonaichte
+country.UY	Uruguaidh
+country.UZ	Usbagastàn
+country.VA	Cathair na Bhatacain
+country.VC	Naomh Bhionsant agus Eileanan Greanadach
+country.VE	A’ Bheiniseala
+country.VG	Eileanan Breatannach na Maighdinn
+country.VI	Eileanan na Maighdinn aig na SA
+country.VN	Bhiet-Nam
+country.WF	Uallas agus Futuna
+country.WS	Samotha
+country.YE	An Eaman
+country.ZA	Afraga a Deas
+country.ZM	Sàimbia
+country.ZW	An t-Sìombab
+cur.USD	$
+cur.THB	฿
+cur.XXX
+cur.PHP

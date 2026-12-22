@@ -1,0 +1,4 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	฿	THB	%	‰	-
+date	EEEEที่ d MMMM GGGG y	d MMMM y	d MMM y	d/M/yy
+cur.XXX
+cur.PHP

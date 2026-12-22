@@ -1,0 +1,113 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+months	Ndira	Kukadzi	Kurume	Kubvumbi	Chivabvu	Chikumi	Chikunguru	Nyamavhuvhu	Gunyana	Gumiguru	Mbudzi	Zvita	
+shortMonths	Ndi	Kuk	Kur	Kub	Chv	Chk	Chg	Nya	Gun	Gum	Mbu	Zvi	
+weekdays		Svondo	Muvhuro	Chipiri	Chitatu	China	Chishanu	Mugovera
+shortWeekdays		Svo	Muv	Chp	Cht	Chn	Chs	Mug
+lang.ak	chiAkani
+lang.am	chiAmaric
+lang.ar	chiArabu
+lang.be	chiBelarusi
+lang.bg	chiBulgarian
+lang.bn	chiBengali
+lang.cs	chiCzech
+lang.de	chiJerimani
+lang.el	chiGreek
+lang.en	Chirungu
+lang.es	chiSpanish
+lang.fa	chiPeshiya
+lang.fr	chiFurenchi
+lang.ha	chiHausa
+lang.hi	chiHindi
+lang.hu	chiHungari
+lang.id	chiIndonesia
+lang.ig	chiIgbo
+lang.in	chiIndonesia
+lang.it	chiTariana
+lang.ja	chiJapani
+lang.jv	chiJava
+lang.km	chiKhema
+lang.ko	chiKoria
+lang.ms	chiMalay
+lang.my	chiBurma
+lang.ne	chiNepali
+lang.nl	chiDutch
+lang.pa	chiPunjabi
+lang.pl	chiPolish
+lang.pt	chiPutukezi
+lang.ro	chiRomanian
+lang.ru	chiRashiya
+lang.rw	chiRwanda
+lang.sn	chiShona
+lang.so	chiSomali
+lang.sv	chiSwedish
+lang.ta	chiTamil
+lang.th	chiThai
+lang.tr	chiTurkish
+lang.uk	chiUkrenia
+lang.ur	chiUrdu
+lang.vi	chiVietnam
+lang.yo	chiYoruba
+lang.zh	chiChinese
+lang.zu	chiZulu
+country.AD	Andora
+country.AF	Afuganistani
+country.AG	Antigua ne Barbuda
+country.AI	Anguila
+country.AR	Ajentina
+country.AS	Samoa ye Amerika
+country.AW	Arubha
+country.AZ	Azabajani
+country.BA	Boznia ne Herzegovina
+country.BD	Bangladeshi
+country.BE	Beljium
+country.BF	Bukinafaso
+country.BH	Bahareni
+country.BJ	Benini
+country.BN	Burunei
+country.BS	Bahama
+country.BT	Bhutani
+country.BY	Belarusi
+country.CA	Kanada
+country.CD	Democratic Republic of the Congo
+country.CG	Kongo
+country.CI	Ivory Coast
+country.CK	Zvitsuwa zveCook
+country.CM	Kameruni
+country.CO	Kolombia
+country.CR	Kostarika
+country.CV	Zvitsuwa zveCape Verde
+country.CZ	Czech Republic
+country.DZ	Aljeria
+country.ET	Etiopia
+country.FK	Zvitsuwa zveFalklands
+country.HR	Korasia
+country.IL	Izuraeri
+country.KH	Kambodia
+country.KM	Komoro
+country.KN	Saint Kitts and Nevis
+country.KP	Korea, North
+country.KR	Korea, South
+country.KY	Zvitsuwa zveCayman
+country.LC	Saint Lucia
+country.MH	Zvitsuwa zveMarshall
+country.MM	Myanmar
+country.MP	Zvitsuwa zvekumaodzanyemba eMariana
+country.NF	Chitsuwa cheNorfolk
+country.PM	Saint Pierre and Miquelon
+country.PN	Pitcairn
+country.SB	Zvitsuwa zvaSolomon
+country.SH	Saint Helena
+country.ST	São Tomé and Príncipe
+country.SZ	Swaziland
+country.TC	Zvitsuwa zveTurk neCaico
+country.TD	Chadi
+country.TL	East Timor
+country.TR	Turkey
+country.TT	Trinidad and Tobago
+country.US	Amerika
+country.VA	Vatican State
+country.VC	Saint Vincent and the Grenadines
+country.VG	Zvitsuwa zveHingirandi
+country.VI	Zvitsuwa zveAmerika
+country.WF	Wallis and Futuna

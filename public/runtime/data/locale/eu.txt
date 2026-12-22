@@ -1,0 +1,341 @@
+dfs	0	.	,	‰	%	#	;	−	E	∞	NaN	,	.	¤	XXX	%	‰	−
+numpat	#,##0.###	#,##0	% #,##0	#,##0.00 ¤
+eras	K.a.	K.o.
+months	urtarrila	otsaila	martxoa	apirila	maiatza	ekaina	uztaila	abuztua	iraila	urria	azaroa	abendua	
+shortMonths	urt.	ots.	mar.	api.	mai.	eka.	uzt.	abu.	ira.	urr.	aza.	abe.	
+weekdays		igandea	astelehena	asteartea	asteazkena	osteguna	ostirala	larunbata
+shortWeekdays		ig.	al.	ar.	az.	og.	or.	lr.
+date	y('e')'ko' MMMM'ren' d('a'), EEEE	y('e')'ko' MMMM'ren' d('a')	y('e')'ko' MMM d('a')	yy/M/d
+time	HH:mm:ss (zzzz)	HH:mm:ss (z)	HH:mm:ss	HH:mm
+datetime	{1} ({0})	{1} ({0})	{1} ({0})	{1} ({0})
+lang.aa	afarera
+lang.ab	abkhaziera
+lang.af	afrikaansa
+lang.ak	akanera
+lang.am	amharera
+lang.an	aragoiera
+lang.ar	arabiera
+lang.as	assamera
+lang.av	avarera
+lang.ay	aimara
+lang.az	azerbaijanera
+lang.ba	baxkirera
+lang.be	bielorrusiera
+lang.bg	bulgariera
+lang.bi	bislama
+lang.bm	bambarera
+lang.bn	bengalera
+lang.bo	tibetera
+lang.br	bretoiera
+lang.bs	bosniera
+lang.ca	katalana
+lang.ce	txetxenera
+lang.ch	txamorroera
+lang.co	korsikera
+lang.cs	txekiera
+lang.cu	elizako eslaviera
+lang.cv	txuvaxera
+lang.cy	galesa
+lang.da	daniera
+lang.de	alemana
+lang.dv	dhivehia
+lang.dz	dzongkha
+lang.ee	eweera
+lang.el	greziera
+lang.en	ingelesa
+lang.eo	esperantoa
+lang.es	gaztelania
+lang.et	estoniera
+lang.eu	euskara
+lang.fa	persiera
+lang.ff	fula
+lang.fi	finlandiera
+lang.fj	fijiera
+lang.fo	faroera
+lang.fr	frantsesa
+lang.fy	mendebaldeko frisiera
+lang.ga	irlandera
+lang.gd	Eskoziako gaelikoa
+lang.gl	galiziera
+lang.gn	guaraniera
+lang.gu	gujaratera
+lang.gv	manxera
+lang.ha	hausa
+lang.he	hebreera
+lang.hi	hindia
+lang.hr	kroaziera
+lang.ht	Haitiko kreolera
+lang.hu	hungariera
+lang.hy	armeniera
+lang.hz	hereroera
+lang.ia	interlingua
+lang.id	indonesiera
+lang.ie	interlinguea
+lang.ig	igboera
+lang.ii	Sichuango yiera
+lang.in	indonesiera
+lang.io	idoa
+lang.is	islandiera
+lang.it	italiera
+lang.iu	inuitera
+lang.iw	hebreera
+lang.ja	japoniera
+lang.ji	yiddisha
+lang.jv	javera
+lang.ka	georgiera
+lang.kg	kikongoa
+lang.ki	kikuyuera
+lang.kj	kuanyama
+lang.kk	kazakhera
+lang.kl	groenlandiera
+lang.km	khemerera
+lang.kn	kannada
+lang.ko	koreera
+lang.kr	kanuriera
+lang.ks	kaxmirera
+lang.ku	kurduera
+lang.kv	komiera
+lang.kw	kornubiera
+lang.ky	kirgizera
+lang.la	latina
+lang.lb	luxenburgera
+lang.lg	luganda
+lang.li	limburgera
+lang.ln	lingala
+lang.lo	laosera
+lang.lt	lituaniera
+lang.lu	Katangako lubera
+lang.lv	letoniera
+lang.mg	malgaxea
+lang.mh	marshallera
+lang.mi	maoriera
+lang.mk	mazedoniera
+lang.ml	malabarera
+lang.mn	mongoliera
+lang.mr	marathera
+lang.ms	malaysiera
+lang.mt	maltera
+lang.my	birmaniera
+lang.na	nauruera
+lang.nb	bokmål (norvegiera)
+lang.nd	iparraldeko ndebeleera
+lang.ne	nepalera
+lang.ng	ndonga
+lang.nl	nederlandera
+lang.nn	nynorsk (norvegiera)
+lang.no	norvegiera
+lang.nr	hegoaldeko ndebeleera
+lang.nv	navajoera
+lang.ny	chewera
+lang.oc	okzitaniera
+lang.om	oromoera
+lang.or	oriya
+lang.os	osetiera
+lang.pa	punjabera
+lang.pl	poloniera
+lang.ps	paxtunera
+lang.pt	portugesa
+lang.qu	kitxua
+lang.rm	erretorromaniera
+lang.rn	rundiera
+lang.ro	errumaniera
+lang.ru	errusiera
+lang.rw	kinyaruanda
+lang.sa	sanskritoa
+lang.sc	sardiniera
+lang.sd	sindhia
+lang.se	iparraldeko samiera
+lang.sg	sangoa
+lang.si	sinhala
+lang.sk	eslovakiera
+lang.sl	esloveniera
+lang.sm	samoera
+lang.sn	shonera
+lang.so	somaliera
+lang.sq	albaniera
+lang.sr	serbiera
+lang.ss	swatiera
+lang.st	hegoaldeko sothoera
+lang.su	sundanera
+lang.sv	suediera
+lang.sw	swahilia
+lang.ta	tamilera
+lang.te	telugua
+lang.tg	tajikera
+lang.th	thailandiera
+lang.ti	tigrinyera
+lang.tk	turkmenera
+lang.tl	tagaloa
+lang.tn	tswanera
+lang.to	tongera
+lang.tr	turkiera
+lang.ts	tsongera
+lang.tt	tatarera
+lang.tw	twia
+lang.ty	tahitiera
+lang.ug	uigurrera
+lang.uk	ukrainera
+lang.ur	urdua
+lang.uz	uzbekera
+lang.ve	vendera
+lang.vi	vietnamera
+lang.vo	volapük
+lang.wa	valoniera
+lang.wo	wolofera
+lang.xh	xhosera
+lang.yi	yiddisha
+lang.yo	jorubera
+lang.za	zhuangera
+lang.zh	txinera
+lang.zu	zuluera
+country.AE	Arabiar Emirerri Batuak
+country.AF	Afganistan
+country.AG	Antigua eta Barbuda
+country.AI	Aingira
+country.AQ	Antartika
+country.AS	Samoa Estatubatuarra
+country.AX	Åland
+country.BA	Bosnia-Herzegovina
+country.BE	Belgika
+country.BL	Saint Barthélemy
+country.BQ	Karibeko Herbehereak
+country.BR	Brasil
+country.BS	Bahamak
+country.BV	Bouvet uhartea
+country.BY	Bielorrusia
+country.CA	Kanada
+country.CC	Cocos (Keeling) uharteak
+country.CD	Kongoko Errepublika Demokratikoa
+country.CF	Afrika Erdiko Errepublika
+country.CG	Kongo
+country.CH	Suitza
+country.CI	Boli Kosta
+country.CK	Cook uharteak
+country.CL	Txile
+country.CM	Kamerun
+country.CN	Txina
+country.CO	Kolonbia
+country.CU	Kuba
+country.CV	Cabo Verde
+country.CX	Christmas uhartea
+country.CY	Zipre
+country.CZ	Txekia
+country.DE	Alemania
+country.DJ	Djibuti
+country.DK	Danimarka
+country.DM	Dominika
+country.DO	Dominikar Errepublika
+country.DZ	Aljeria
+country.EC	Ekuador
+country.EG	Egipto
+country.EH	Mendebaldeko Sahara
+country.ES	Espainia
+country.ET	Etiopia
+country.FI	Finlandia
+country.FK	Falklandak
+country.FM	Mikronesia
+country.FO	Faroe uharteak
+country.FR	Frantzia
+country.GB	Erresuma Batua
+country.GF	Guyana Frantsesa
+country.GG	Guernesey
+country.GL	Groenlandia
+country.GN	Ginea
+country.GP	Guadalupe
+country.GQ	Ekuatore Ginea
+country.GR	Grezia
+country.GS	Hegoaldeko Georgia eta Hegoaldeko Sandwich uharteak
+country.GW	Ginea Bissau
+country.HK	Hong Kong Txinako AEB
+country.HM	Heard eta McDonald uharteak
+country.HR	Kroazia
+country.HU	Hungaria
+country.IE	Irlanda
+country.IM	Man uhartea
+country.IO	Indiako Ozeanoko lurralde britainiarra
+country.IQ	Irak
+country.IS	Islandia
+country.IT	Italia
+country.JM	Jamaika
+country.JO	Jordania
+country.JP	Japonia
+country.KG	Kirgizistan
+country.KH	Kanbodia
+country.KM	Komoreak
+country.KN	Saint Kitts eta Nevis
+country.KP	Ipar Korea
+country.KR	Hego Korea
+country.KY	Kaiman uharteak
+country.LB	Libano
+country.LC	Santa Luzia
+country.LT	Lituania
+country.LU	Luxenburgo
+country.LV	Letonia
+country.LY	Libia
+country.MA	Maroko
+country.MC	Monako
+country.MD	Moldavia
+country.MF	San Martin
+country.MG	Madagaskar
+country.MH	Marshall Uharteak
+country.MK	Ipar Mazedonia
+country.MM	Myanmar (Birmania)
+country.MO	Macau Txinako AEB
+country.MP	Ipar Mariana uharteak
+country.MQ	Martinika
+country.MU	Maurizio
+country.MV	Maldivak
+country.MX	Mexiko
+country.MZ	Mozambike
+country.NC	Kaledonia Berria
+country.NF	Norfolk uhartea
+country.NI	Nikaragua
+country.NL	Herbehereak
+country.NO	Norvegia
+country.NZ	Zeelanda Berria
+country.PF	Polinesia Frantsesa
+country.PG	Papua Ginea Berria
+country.PH	Filipinak
+country.PL	Polonia
+country.PM	Saint-Pierre eta Mikelune
+country.PN	Pitcairn uharteak
+country.PS	Palestinar Lurralde Okupatuak
+country.PY	Paraguai
+country.RE	Reunion
+country.RO	Errumania
+country.RU	Errusia
+country.RW	Ruanda
+country.SB	Salomon Uharteak
+country.SC	Seychelleak
+country.SE	Suedia
+country.SG	Singapur
+country.SH	Santa Helena
+country.SI	Eslovenia
+country.SJ	Svalbard eta Jan Mayen uharteak
+country.SK	Eslovakia
+country.SL	Sierra Leona
+country.SR	Surinam
+country.SS	Hego Sudan
+country.ST	Sao Tome eta Principe
+country.SY	Siria
+country.SZ	Swazilandia
+country.TC	Turk eta Caico uharteak
+country.TD	Txad
+country.TF	Hegoaldeko lurralde frantsesak
+country.TH	Thailandia
+country.TL	Ekialdeko Timor
+country.TR	Turkia
+country.TT	Trinidad eta Tobago
+country.UA	Ukraina
+country.UM	Ameriketako Estatu Batuetako Kanpoaldeko Uharte Txikiak
+country.US	Ameriketako Estatu Batuak
+country.UY	Uruguai
+country.VA	Vatikano Hiria
+country.VC	Saint Vincent eta Grenadinak
+country.VG	Birjina uharte britainiarrak
+country.VI	Birjina uharte amerikarrak
+country.WF	Wallis eta Futuna
+country.ZA	Hegoafrika
+cur.ESP	₧
+cur.THB	฿
+cur.PHP

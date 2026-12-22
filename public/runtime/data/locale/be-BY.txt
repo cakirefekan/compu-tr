@@ -1,0 +1,6 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	Br	BYN	%	‰	-
+week	2	1
+cur.NZD
+cur.CAD
+cur.BRL
+cur.PHP

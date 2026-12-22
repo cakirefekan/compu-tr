@@ -1,0 +1,217 @@
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00¤
+eras	KK	BK
+ampm	utuko	kyiukonyi
+months	Januari	Februari	Machi	Aprilyi	Mei	Junyi	Julyai	Agusti	Septemba	Oktoba	Novemba	Desemba	
+shortMonths	Jan	Feb	Mac	Apr	Mei	Jun	Jul	Ago	Sep	Okt	Nov	Des	
+weekdays		Jumapilyi	Jumatatuu	Jumanne	Jumatanu	Alhamisi	Ijumaa	Jumamosi
+shortWeekdays		Jpi	Jtt	Jnn	Jtn	Alh	Iju	Jmo
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	Kiakanyi
+lang.am	Kiamharyi
+lang.ar	Kyiarabu
+lang.be	Kyibelarusi
+lang.bg	Kyibulgaryia
+lang.bn	Kyibangla
+lang.cs	Kyichecki
+lang.de	Kyijerumani
+lang.el	Kyigiriki
+lang.en	Kyingereza
+lang.es	Kyihispania
+lang.fa	Kyiajemi
+lang.fr	Kyifaransa
+lang.ha	Kyihausa
+lang.hi	Kyihindi
+lang.hu	Kyihungari
+lang.id	Kyiindonesia
+lang.ig	Kyiigbo
+lang.in	Kyiindonesia
+lang.it	Kyiitaliano
+lang.ja	Kyijapani
+lang.jv	Kyijava
+lang.km	Kyikambodia
+lang.ko	Kyikorea
+lang.ms	Kyimalesia
+lang.my	Kyiburma
+lang.ne	Kyinepali
+lang.nl	Kyiholanzi
+lang.pa	Kyipunjabi
+lang.pl	Kyipolandi
+lang.pt	Kyireno
+lang.ro	Kyiromania
+lang.ru	Kyirusi
+lang.rw	Kyinyarwanda
+lang.so	Kyisomalyi
+lang.sv	Kyiswidi
+lang.ta	Kyitamil
+lang.th	Kyitailandi
+lang.tr	Kyiturukyi
+lang.uk	Kyiukrania
+lang.ur	Kyiurdu
+lang.vi	Kyivietinamu
+lang.yo	Kyiyoruba
+lang.zh	Kyichina
+lang.zu	Kyizulu
+country.AD	Andora
+country.AE	Falme za Kiarabu
+country.AF	Afuganistani
+country.AG	Antigua na Barbuda
+country.AR	Ajentina
+country.AS	Samoa ya Marekani
+country.AZ	Azabajani
+country.BA	Bosnia na Hezegovina
+country.BB	Babadosi
+country.BD	Bangladeshi
+country.BE	Ubelgiji
+country.BF	Bukinafaso
+country.BH	Bahareni
+country.BJ	Benini
+country.BR	Brazili
+country.BS	Bahama
+country.BT	Butani
+country.BY	Belarusi
+country.CA	Kanada
+country.CD	Jamhuri ya Kidemokrasia ya Kongo
+country.CF	Jamhuri ya Afrika ya Kati
+country.CG	Kongo
+country.CH	Uswisi
+country.CI	Kodivaa
+country.CK	Visiwa vya Cook
+country.CM	Kameruni
+country.CO	Kolombia
+country.CR	Kostarika
+country.CU	Kuba
+country.CV	Kepuvede
+country.CY	Kuprosi
+country.CZ	Jamhuri ya Cheki
+country.DE	Ujerumani
+country.DJ	Jibuti
+country.DK	Denmaki
+country.DM	Dominika
+country.DO	Jamhuri ya Dominika
+country.DZ	Aljeria
+country.EC	Ekwado
+country.EG	Misri
+country.ES	Hispania
+country.ET	Uhabeshi
+country.FI	Ufini
+country.FK	Visiwa vya Falkland
+country.FM	Mikronesia
+country.FR	Ufaransa
+country.GA	Gaboni
+country.GB	Uingereza
+country.GE	Jojia
+country.GF	Gwiyana ya Ufaransa
+country.GI	Jibralta
+country.GL	Grinlandi
+country.GN	Gine
+country.GP	Gwadelupe
+country.GQ	Ginekweta
+country.GR	Ugiriki
+country.GT	Gwatemala
+country.GU	Gwam
+country.GW	Ginebisau
+country.HN	Hondurasi
+country.HR	Korasia
+country.HU	Hungaria
+country.IE	Ayalandi
+country.IL	Israeli
+country.IQ	Iraki
+country.IR	Uajemi
+country.IS	Aislandi
+country.IT	Italia
+country.JM	Jamaika
+country.JO	Yordani
+country.JP	Japani
+country.KG	Kirigizistani
+country.KH	Kambodia
+country.KM	Komoro
+country.KN	Santakitzi na Nevis
+country.KP	Korea Kaskazini
+country.KR	Korea Kusini
+country.KW	Kuwaiti
+country.KY	Visiwa vya Kayman
+country.KZ	Kazakistani
+country.LA	Laosi
+country.LB	Lebanoni
+country.LC	Santalusia
+country.LI	Lishenteni
+country.LK	Sirilanka
+country.LS	Lesoto
+country.LT	Litwania
+country.LU	Lasembagi
+country.LV	Lativia
+country.MA	Moroko
+country.MC	Monako
+country.MG	Bukini
+country.MH	Visiwa vya Marshal
+country.MM	Myama
+country.MP	Visiwa vya Mariana vya Kaskazini
+country.MQ	Martiniki
+country.MR	Moritania
+country.MS	Montserrati
+country.MU	Morisi
+country.MV	Modivu
+country.MX	Meksiko
+country.MY	Malesia
+country.MZ	Msumbiji
+country.NC	Nyukaledonia
+country.NE	Nijeri
+country.NF	Kisiwa cha Norfok
+country.NG	Nijeria
+country.NI	Nikaragwa
+country.NL	Uholanzi
+country.NO	Norwe
+country.NP	Nepali
+country.NZ	Nyuzilandi
+country.OM	Omani
+country.PF	Polinesia ya Ufaransa
+country.PG	Papua
+country.PH	Filipino
+country.PK	Pakistani
+country.PL	Polandi
+country.PM	Santapieri na Mikeloni
+country.PN	Pitkairni
+country.PR	Pwetoriko
+country.PS	Ukingo wa Magharibi na Ukanda wa Gaza wa Palestina
+country.PT	Ureno
+country.PY	Paragwai
+country.QA	Katari
+country.RE	Riyunioni
+country.RU	Urusi
+country.SA	Saudi
+country.SB	Visiwa vya Solomon
+country.SC	Shelisheli
+country.SD	Sudani
+country.SE	Uswidi
+country.SG	Singapoo
+country.SH	Santahelena
+country.SL	Siera Leoni
+country.SM	Samarino
+country.SN	Senegali
+country.SR	Surinamu
+country.ST	Sao Tome na Principe
+country.SV	Elsavado
+country.SY	Siria
+country.SZ	Uswazi
+country.TC	Visiwa vya Turki na Kaiko
+country.TD	Chadi
+country.TH	Tailandi
+country.TJ	Tajikistani
+country.TL	Timori ya Mashariki
+country.TM	Turukimenistani
+country.TR	Uturuki
+country.TT	Trinidad na Tobago
+country.TW	Taiwani
+country.UA	Ukraini
+country.US	Marekani
+country.UY	Urugwai
+country.UZ	Uzibekistani
+country.VA	Vatikani
+country.VC	Santavisenti na Grenadini
+country.VG	Visiwa vya Virgin vya Uingereza
+country.VI	Visiwa vya Virgin vya Marekani
+country.VN	Vietinamu
+country.WF	Walis na Futuna
+country.YE	Yemeni
+country.ZA	Afrika Kusini
+cur.TZS	TSh

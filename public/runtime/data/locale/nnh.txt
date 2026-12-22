@@ -1,0 +1,14 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+eras	m.z.Y.	m.g.n.Y.
+ampm	mbaʼámbaʼ	ncwònzém
+months	saŋ tsetsɛ̀ɛ lùm	saŋ kàg ngwóŋ	saŋ lepyè shúm	saŋ cÿó	saŋ tsɛ̀ɛ cÿó	saŋ njÿoláʼ	saŋ tyɛ̀b tyɛ̀b mbʉ̀ŋ	saŋ mbʉ̀ŋ	saŋ ngwɔ̀ʼ mbÿɛ	saŋ tàŋa tsetsáʼ	saŋ mejwoŋó	saŋ lùm	
+shortMonths	saŋ tsetsɛ̀ɛ lùm	saŋ kàg ngwóŋ	saŋ lepyè shúm	saŋ cÿó	saŋ tsɛ̀ɛ cÿó	saŋ njÿoláʼ	saŋ tyɛ̀b tyɛ̀b mbʉ̀ŋ	saŋ mbʉ̀ŋ	saŋ ngwɔ̀ʼ mbÿɛ	saŋ tàŋa tsetsáʼ	saŋ mejwoŋó	saŋ lùm	
+weekdays		lyɛʼɛ́ sẅíŋtè	mvfò lyɛ̌ʼ	mbɔ́ɔntè mvfò lyɛ̌ʼ	tsètsɛ̀ɛ lyɛ̌ʼ	mbɔ́ɔntè tsetsɛ̀ɛ lyɛ̌ʼ	mvfò màga lyɛ̌ʼ	màga lyɛ̌ʼ
+shortWeekdays		lyɛʼɛ́ sẅíŋtè	mvfò lyɛ̌ʼ	mbɔ́ɔntè mvfò lyɛ̌ʼ	tsètsɛ̀ɛ lyɛ̌ʼ	mbɔ́ɔntè tsetsɛ̀ɛ lyɛ̌ʼ	mvfò màga lyɛ̌ʼ	màga lyɛ̌ʼ
+date	EEEE , 'lyɛ'̌ʼ d 'na' MMMM, y	'lyɛ'̌ʼ d 'na' MMMM, y	d MMM, y	dd/MM/yy
+datetime	{1},{0}	{1}, {0}	{1} {0}	{1} {0}
+lang.de	nzǎmɔ̂ɔn
+lang.en	ngilísè
+lang.ff	Shwóŋò menkesaŋ
+lang.fr	felaŋsée
+country.CM	Kàmalûm

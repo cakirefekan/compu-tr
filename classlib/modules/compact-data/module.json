@@ -1,0 +1,8 @@
+{
+  "title": "Compact array constants",
+  "description": "Large array constants in the runtime library (Unicode tables, case tables, number tables) become one string each, decoded at run time (tools/ConstantArrays.java). javac compiles an array initializer into one store per element; TeaVM's compiler is slow on such static initializers, and every program reaching the class paid for it. Applies to the whole runtime library, TeaVM's classes included; behaviour does not change.",
+  "origin": "compu.tr",
+  "license": "Apache-2.0",
+  "internal": ["jdk/internal/compu/ArrayData.java"],
+  "constantArrays": true
+}

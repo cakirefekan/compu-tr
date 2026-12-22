@@ -1,0 +1,10 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	UM	MRU	%	‰	-
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+week	2	1
+cur.MRU	UM
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

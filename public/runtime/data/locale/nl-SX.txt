@@ -1,0 +1,6 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	Cg.	XCG	%	‰	-
+week	2	1
+cur.ANG	NAf.
+cur.XPF
+cur.XXX
+cur.PHP

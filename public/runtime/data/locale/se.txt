@@ -1,0 +1,238 @@
+dfs	0	 	,	‰	%	#	;	−	·10^	∞	NaN	,	 	¤	XXX	%	‰	−
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	o.Kr.	m.Kr.
+ampm	iđitbeaivet	eahketbeaivet
+months	ođđajagemánnu	guovvamánnu	njukčamánnu	cuoŋománnu	miessemánnu	geassemánnu	suoidnemánnu	borgemánnu	čakčamánnu	golggotmánnu	skábmamánnu	juovlamánnu	
+shortMonths	ođđj	guov	njuk	cuo	mies	geas	suoi	borg	čakč	golg	skáb	juov	
+weekdays		sotnabeaivi	vuossárga	maŋŋebárga	gaskavahkku	duorasdat	bearjadat	lávvardat
+shortWeekdays		sotn	vuos	maŋ	gask	duor	bear	láv
+lang.af	afrikánsagiella
+lang.an	aragoniagiella
+lang.ar	arábagiella
+lang.be	vilges-ruoššagiella
+lang.bg	bulgáriagiella
+lang.bn	bengalgiella
+lang.bo	tibetagiella
+lang.br	bretonagiella
+lang.bs	bosniagiella
+lang.ca	katalánagiella
+lang.co	corsicagiella
+lang.cs	čeahkagiella
+lang.cy	kymragiella
+lang.da	dánskkagiella
+lang.de	duiskkagiella
+lang.dv	divehigiella
+lang.dz	dzongkhagiella
+lang.el	greikkagiella
+lang.en	eaŋgalsgiella
+lang.es	spánskkagiella
+lang.et	esttegiella
+lang.fa	persijagiella
+lang.fi	suomagiella
+lang.fj	fidjigiella
+lang.fo	fearagiella
+lang.fr	fránskkagiella
+lang.fy	oarjifriisagiella
+lang.ga	iirragiella
+lang.gu	gujaratagiella
+lang.gv	manksgiella
+lang.ha	haussagiella
+lang.hi	hindigiella
+lang.hr	kroátiagiella
+lang.ht	haitigiella
+lang.hu	ungárgiella
+lang.hy	armeenagiella
+lang.id	indonesiagiella
+lang.in	indonesiagiella
+lang.is	islánddagiella
+lang.it	itáliagiella
+lang.ja	japánagiella
+lang.jv	javagiella
+lang.ka	georgiagiella
+lang.kk	kazakgiella
+lang.km	kambodiagiella
+lang.ko	koreagiella
+lang.ku	kurdigiella
+lang.kv	komigiella
+lang.kw	kornagiella
+lang.la	láhtengiella
+lang.lb	luxemburggagiella
+lang.lo	laogiella
+lang.lt	liettuvagiella
+lang.lv	látviagiella
+lang.mi	maorigiella
+lang.mk	makedoniagiella
+lang.mn	mongoliagiella
+lang.mt	maltagiella
+lang.my	burmagiella
+lang.nb	girjedárogiella
+lang.ne	nepaligiella
+lang.nl	hollánddagiella
+lang.nn	ođđadárogiella
+lang.no	dárogiella
+lang.oc	oksitánagiella
+lang.pa	panjabigiella
+lang.pl	polskkagiella
+lang.pt	portugálagiella
+lang.rm	romanšgiella
+lang.ro	romániagiella
+lang.ru	ruoššagiella
+lang.sc	sardigiella
+lang.se	davvisámegiella
+lang.sk	slovákiagiella
+lang.sl	slovenagiella
+lang.sm	samoagiella
+lang.sq	albánagiella
+lang.sr	serbiagiella
+lang.sv	ruoŧagiella
+lang.th	ŧaigiella
+lang.tr	durkagiella
+lang.ty	tahitigiella
+lang.uk	ukrainagiella
+lang.ur	urdugiella
+lang.vi	vietnamgiella
+lang.wa	vallonagiella
+lang.zh	kiinnágiella
+country.AE	Ovttastuvvan Arábaemiráhtat
+country.AG	Antigua ja Barbuda
+country.AL	Albánia
+country.AQ	Antárktis
+country.AS	Amerihká Samoa
+country.AT	Nuortariika
+country.AU	Austrália
+country.AX	Ålánda
+country.AZ	Aserbaižan
+country.BA	Bosnia-Hercegovina
+country.BE	Belgia
+country.BG	Bulgária
+country.BL	Saint Barthélemy
+country.BR	Brasil
+country.BV	Bouvet-sullot
+country.BY	Vilges-Ruošša
+country.CA	Kanáda
+country.CC	Cocos-sullot
+country.CD	Kongo-Kinshasa
+country.CF	Gaska-Afrihká dásseváldi
+country.CG	Kongo-Brazzaville
+country.CH	Šveica
+country.CI	Elfenbenariddu
+country.CK	Cook-sullot
+country.CL	Čiile
+country.CM	Kamerun
+country.CN	Kiinná
+country.CO	Kolombia
+country.CU	Kuba
+country.CV	Kap Verde
+country.CX	Juovllat-sullot
+country.CY	Kypros
+country.CZ	Čeahkka
+country.DE	Duiska
+country.DK	Dánmárku
+country.DO	Dominikána dásseváldi
+country.EE	Estlánda
+country.EG	Egypta
+country.EH	Oarje-Sahára
+country.ES	Spánia
+country.ET	Etiopia
+country.FI	Suopma
+country.FJ	Fijisullot
+country.FK	Falklandsullot
+country.FM	Mikronesia
+country.FO	Fearsullot
+country.FR	Frankriika
+country.GB	Stuorra-Británnia
+country.GF	Frankriikka Guayana
+country.GL	Kalaallit Nunaat
+country.GM	Gámbia
+country.GQ	Ekvatoriála Guinea
+country.GR	Greika
+country.GS	Lulli Georgia ja Lulli Sandwich-sullot
+country.HK	Hongkong
+country.HM	Heard- ja McDonald-sullot
+country.HR	Kroátia
+country.HU	Ungár
+country.IE	Irlánda
+country.IM	Mann-sullot
+country.IQ	Irak
+country.IS	Islánda
+country.IT	Itália
+country.JO	Jordánia
+country.JP	Japána
+country.KE	Kenia
+country.KG	Kirgisistan
+country.KH	Kambodža
+country.KM	Komoros
+country.KN	Saint Kitts ja Nevis
+country.KP	Davvi-Korea
+country.KR	Mátta-Korea
+country.KY	Cayman-sullot
+country.KZ	Kasakstan
+country.LB	Libanon
+country.LC	Saint Lucia
+country.LT	Lietuva
+country.LV	Látvia
+country.MA	Marokko
+country.MD	Moldávia
+country.MF	Frankriikka Saint Martin
+country.MG	Madagaskar
+country.MH	Marshallsullot
+country.MM	Burma
+country.MO	Makáo
+country.MP	Davvi-Mariánat
+country.MR	Mauretánia
+country.MT	Málta
+country.MV	Malediivvat
+country.MX	Meksiko
+country.MY	Malesia
+country.MZ	Mosambik
+country.NC	Ođđa-Kaledonia
+country.NF	Norfolksullot
+country.NL	Vuolleeatnamat
+country.NO	Norga
+country.NZ	Ođđa-Selánda
+country.PF	Frankriikka Polynesia
+country.PG	Papua-Ođđa-Guinea
+country.PH	Filippiinnat
+country.PL	Polen
+country.PM	Saint Pierre ja Miquelon
+country.PN	Pitcairn
+country.PS	Palestina
+country.PT	Portugála
+country.RO	Románia
+country.RU	Ruošša
+country.SA	Saudi-Arábia
+country.SB	Salomon-sullot
+country.SC	Seychellsullot
+country.SD	Davvisudan
+country.SE	Ruoŧŧa
+country.SH	Saint Helena
+country.SJ	Svalbárda ja Jan Mayen
+country.SK	Slovákia
+country.SO	Somália
+country.SR	Surinam
+country.SS	Máttasudan
+country.ST	São Tomé ja Príncipe
+country.SX	Vuolleeatnamat Saint Martin
+country.SZ	Svazieana
+country.TC	Turks ja Caicos-sullot
+country.TD	Tčad
+country.TH	Thaieana
+country.TJ	Tažikistan
+country.TL	Nuorta-Timor
+country.TR	Durka
+country.TT	Trinidad ja Tobago
+country.TZ	Tanzánia
+country.UA	Ukraina
+country.US	Amerihká ovttastuvvan stáhtat
+country.UZ	Usbekistan
+country.VA	Vatikána
+country.VC	Saint Vincent ja Grenadine
+country.VG	Brittania Virgin-sullot
+country.VI	AOS Virgin-sullot
+country.WF	Wallis ja Futuna
+country.YE	Jemen
+country.ZA	Mátta-Afrihká
+cur.DKK	Dkr
+cur.SEK	Skr
+cur.NOK	kr
+cur.THB	฿

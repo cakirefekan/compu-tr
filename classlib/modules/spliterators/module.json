@@ -1,0 +1,7 @@
+{
+  "title": "java.util.Spliterators",
+  "description": "OpenJDK 25's Spliterators, unchanged, with its nested classes (AbstractSpliterator and its int/long/double forms, the array spliterators). TeaVM had only some factory methods, so Scanner.tokens() and findAll(), and any program extending Spliterators.AbstractSpliterator, did not link.",
+  "origin": "OpenJDK 25 (src.zip, unchanged)",
+  "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+  "jdk": ["java/util/Spliterators.java"]
+}

@@ -1,0 +1,328 @@
+dfs	0	 	,	‰	%	#	;	−	E	∞	NaN	,	 	¤	XXX	%	‰	−
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	f.Kr.	e.Kr.
+ampm	a.m.	p.m.
+months	januar	februar	mars	april	mai	juni	juli	august	september	oktober	november	desember	
+shortMonths	jan.	feb.	mars	apr.	mai	juni	juli	aug.	sep.	okt.	nov.	des.	
+weekdays		søndag	mandag	tirsdag	onsdag	torsdag	fredag	lørdag
+shortWeekdays		søn.	man.	tir.	ons.	tor.	fre.	lør.
+date	EEEE d. MMMM y	d. MMMM y	d. MMM y	dd.MM.y
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	afar
+lang.ab	abkhasisk
+lang.ae	avestisk
+lang.af	afrikaans
+lang.ak	akan
+lang.am	amharisk
+lang.an	aragonsk
+lang.ar	arabisk
+lang.as	assamesisk
+lang.av	avarisk
+lang.ay	aymara
+lang.az	aserbajdsjansk
+lang.ba	basjkirsk
+lang.be	belarusisk
+lang.bg	bulgarsk
+lang.bi	bislama
+lang.bm	bambara
+lang.bn	bengali
+lang.bo	tibetansk
+lang.br	bretonsk
+lang.bs	bosnisk
+lang.ca	katalansk
+lang.ce	tsjetsjensk
+lang.ch	chamorro
+lang.co	korsikansk
+lang.cr	cree
+lang.cs	tsjekkisk
+lang.cu	kirkeslavisk
+lang.cv	tsjuvasjisk
+lang.cy	walisisk
+lang.da	dansk
+lang.de	tysk
+lang.dv	divehi
+lang.dz	dzongkha
+lang.ee	ewe
+lang.el	gresk
+lang.en	engelsk
+lang.eo	esperanto
+lang.es	spansk
+lang.et	estisk
+lang.eu	baskisk
+lang.fa	persisk
+lang.ff	fulfulde
+lang.fi	finsk
+lang.fj	fijiansk
+lang.fo	færøysk
+lang.fr	fransk
+lang.fy	vestfrisisk
+lang.ga	irsk
+lang.gd	skotsk-gælisk
+lang.gl	galisisk
+lang.gn	guarani
+lang.gu	gujarati
+lang.gv	mansk
+lang.ha	hausa
+lang.he	hebraisk
+lang.hi	hindi
+lang.ho	hiri motu
+lang.hr	kroatisk
+lang.ht	haitisk
+lang.hu	ungarsk
+lang.hy	armensk
+lang.hz	herero
+lang.ia	interlingua
+lang.id	indonesisk
+lang.ie	interlingue
+lang.ig	ibo
+lang.ii	sichuan-yi
+lang.ik	inupiak
+lang.in	indonesisk
+lang.io	ido
+lang.is	islandsk
+lang.it	italiensk
+lang.iu	inuktitut
+lang.iw	hebraisk
+lang.ja	japansk
+lang.ji	jiddisk
+lang.jv	javanesisk
+lang.ka	georgisk
+lang.kg	kikongo
+lang.ki	kikuyu
+lang.kj	kuanyama
+lang.kk	kasakhisk
+lang.kl	grønlandsk
+lang.km	khmer
+lang.kn	kannada
+lang.ko	koreansk
+lang.kr	kanuri
+lang.ks	kasjmiri
+lang.ku	kurdisk
+lang.kv	komi
+lang.kw	kornisk
+lang.ky	kirgisisk
+lang.la	latin
+lang.lb	luxemburgsk
+lang.lg	ganda
+lang.li	limburgsk
+lang.ln	lingala
+lang.lo	laotisk
+lang.lt	litauisk
+lang.lu	luba-katanga
+lang.lv	latvisk
+lang.mg	gassisk
+lang.mh	marshallesisk
+lang.mi	maori
+lang.mk	makedonsk
+lang.ml	malayalam
+lang.mn	mongolsk
+lang.mr	marathi
+lang.ms	malayisk
+lang.mt	maltesisk
+lang.my	burmesisk
+lang.na	nauru
+lang.nb	norsk bokmål
+lang.nd	nord-ndebele
+lang.ne	nepali
+lang.ng	ndonga
+lang.nl	nederlandsk
+lang.nn	norsk nynorsk
+lang.no	norsk
+lang.nr	sør-ndebele
+lang.nv	navajo
+lang.ny	nyanja
+lang.oc	oksitansk
+lang.oj	ojibwa
+lang.om	oromo
+lang.or	odia
+lang.os	ossetisk
+lang.pa	panjabi
+lang.pi	pali
+lang.pl	polsk
+lang.ps	pashto
+lang.pt	portugisisk
+lang.qu	quechua
+lang.rm	retoromansk
+lang.rn	rundi
+lang.ro	rumensk
+lang.ru	russisk
+lang.rw	kinyarwanda
+lang.sa	sanskrit
+lang.sc	sardisk
+lang.sd	sindhi
+lang.se	nordsamisk
+lang.sg	sango
+lang.si	singalesisk
+lang.sk	slovakisk
+lang.sl	slovensk
+lang.sm	samoansk
+lang.sn	shona
+lang.so	somali
+lang.sq	albansk
+lang.sr	serbisk
+lang.ss	swati
+lang.st	sør-sotho
+lang.su	sundanesisk
+lang.sv	svensk
+lang.sw	swahili
+lang.ta	tamil
+lang.te	telugu
+lang.tg	tadsjikisk
+lang.th	thai
+lang.ti	tigrinja
+lang.tk	turkmensk
+lang.tl	tagalog
+lang.tn	setswana
+lang.to	tongansk
+lang.tr	tyrkisk
+lang.ts	tsonga
+lang.tt	tatarisk
+lang.tw	twi
+lang.ty	tahitisk
+lang.ug	uigurisk
+lang.uk	ukrainsk
+lang.ur	urdu
+lang.uz	usbekisk
+lang.ve	venda
+lang.vi	vietnamesisk
+lang.vo	volapyk
+lang.wa	vallonsk
+lang.wo	wolof
+lang.xh	xhosa
+lang.yi	jiddisk
+lang.yo	joruba
+lang.za	zhuang
+lang.zh	kinesisk
+lang.zu	zulu
+country.AE	De forente arabiske emirater
+country.AG	Antigua og Barbuda
+country.AQ	Antarktis
+country.AS	Amerikansk Samoa
+country.AT	Østerrike
+country.AX	Åland
+country.AZ	Aserbajdsjan
+country.BA	Bosnia-Hercegovina
+country.BE	Belgia
+country.BL	Saint-Barthélemy
+country.BQ	Karibisk Nederland
+country.BR	Brasil
+country.BV	Bouvetøya
+country.CC	Kokosøyene
+country.CD	Kongo
+country.CF	Den sentralafrikanske republikk
+country.CG	Kongo-Brazzaville
+country.CH	Sveits
+country.CI	Elfenbenskysten
+country.CK	Cookøyene
+country.CM	Kamerun
+country.CN	Kina
+country.CV	Kapp Verde
+country.CX	Christmasøya
+country.CY	Kypros
+country.CZ	Tsjekkia
+country.DE	Tyskland
+country.DK	Danmark
+country.DO	Den dominikanske republikk
+country.DZ	Algerie
+country.EE	Estland
+country.EH	Vest-Sahara
+country.ES	Spania
+country.ET	Etiopia
+country.FK	Falklandsøyene
+country.FM	Mikronesiaføderasjonen
+country.FO	Færøyene
+country.FR	Frankrike
+country.GB	Storbritannia
+country.GF	Fransk Guyana
+country.GL	Grønland
+country.GQ	Ekvatorial-Guinea
+country.GR	Hellas
+country.GS	Sør-Georgia og Sør-Sandwichøyene
+country.HK	Hongkong SAR Kina
+country.HM	Heard- og McDonaldøyene
+country.HR	Kroatia
+country.HU	Ungarn
+country.IE	Irland
+country.IM	Man
+country.IO	Det britiske territoriet i Indiahavet
+country.IQ	Irak
+country.IS	Island
+country.IT	Italia
+country.KG	Kirgisistan
+country.KH	Kambodsja
+country.KM	Komorene
+country.KN	Saint Kitts og Nevis
+country.KP	Nord-Korea
+country.KR	Sør-Korea
+country.KY	Caymanøyene
+country.KZ	Kasakhstan
+country.LB	Libanon
+country.LT	Litauen
+country.LU	Luxemburg
+country.MA	Marokko
+country.MF	Saint-Martin
+country.MG	Madagaskar
+country.MH	Marshalløyene
+country.MK	Nord-Makedonia
+country.MO	Macao SAR Kina
+country.MP	Nord-Marianene
+country.MV	Maldivene
+country.MZ	Mosambik
+country.NC	Ny-Caledonia
+country.NF	Norfolkøya
+country.NL	Nederland
+country.NO	Norge
+country.PF	Fransk Polynesia
+country.PG	Papua Ny-Guinea
+country.PH	Filippinene
+country.PL	Polen
+country.PM	Saint-Pierre-et-Miquelon
+country.PN	Pitcairnøyene
+country.PS	Det palestinske området
+country.RU	Russland
+country.SA	Saudi-Arabia
+country.SB	Salomonøyene
+country.SC	Seychellene
+country.SE	Sverige
+country.SJ	Svalbard og Jan Mayen
+country.SR	Surinam
+country.SS	Sør-Sudan
+country.ST	São Tomé og Príncipe
+country.TC	Turks- og Caicosøyene
+country.TD	Tsjad
+country.TF	De franske sørterritorier
+country.TJ	Tadsjikistan
+country.TL	Øst-Timor
+country.TR	Tyrkia
+country.TT	Trinidad og Tobago
+country.UA	Ukraina
+country.UM	USAs ytre øyer
+country.US	USA
+country.UZ	Usbekistan
+country.VA	Vatikanstaten
+country.VC	St. Vincent og Grenadinene
+country.VG	De britiske jomfruøyene
+country.VI	De amerikanske jomfruøyene
+country.WF	Wallis og Futuna
+country.YE	Jemen
+country.ZA	Sør-Afrika
+cur.NOK	kr
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.MXN
+cur.XPF
+cur.VND
+cur.XCD
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.XAF
+cur.AUD
+cur.XXX
+cur.PHP
+cur.CNY
+cur.USD

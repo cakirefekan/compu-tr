@@ -1,0 +1,16 @@
+{
+  "title": "java.util.Scanner",
+  "description": "OpenJDK 25's Scanner (TeaVM has none). Port changes: no ReadableByteChannel constructors, File constructors read through FileInputStream, useLocale has no locale-provider fallback. Scanner.java.openjdk25 is the unchanged original.",
+  "origin": "OpenJDK 25 (jdk-25, src.zip)",
+  "license": "GPL-2.0-only WITH Classpath-exception-2.0",
+  "requires": [
+    "console-stdin",
+    "fix-decimalformat-affixes",
+    "locale-category",
+    "regex",
+    "spliterators"
+  ],
+  "jdk": [
+    "java/util/Scanner.java"
+  ]
+}

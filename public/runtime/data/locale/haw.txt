@@ -1,0 +1,54 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+months	Ianuali	Pepeluali	Malaki	ʻApelila	Mei	Iune	Iulai	ʻAukake	Kepakemapa	ʻOkakopa	Nowemapa	Kekemapa	
+shortMonths	Ian.	Pep.	Mal.	ʻAp.	Mei	Iun.	Iul.	ʻAu.	Kep.	ʻOk.	Now.	Kek.	
+weekdays		Lāpule	Poʻakahi	Poʻalua	Poʻakolu	Poʻahā	Poʻalima	Poʻaono
+shortWeekdays		LP	P1	P2	P3	P4	P5	P6
+date	EEEE, d MMMM y	d MMMM y	d MMM y	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.ar	ʻAlapia
+lang.cy	Wale
+lang.da	Kenemaka
+lang.de	Kelemānia
+lang.el	Helene
+lang.en	Pelekānia
+lang.es	Paniolo
+lang.fj	Pīkī
+lang.fr	Palani
+lang.ga	ʻAiliki
+lang.he	Hebera
+lang.it	ʻĪkālia
+lang.iw	Hebera
+lang.ja	Kepanī
+lang.ko	Kōlea
+lang.la	Lākina
+lang.mi	Māori
+lang.nl	Hōlani
+lang.pt	Pukikī
+lang.ru	Lūkia
+lang.sm	Kāmoa
+lang.sv	Kuekene
+lang.to	Tonga
+lang.ty	Polapola
+lang.vi	Wiekanama
+lang.zh	Pākē
+country.AU	Nūhōlani
+country.CA	Kanakā
+country.CN	Kina
+country.DE	Kelemānia
+country.DK	Kenemaka
+country.ES	Kepania
+country.FR	Palani
+country.GB	Aupuni Mōʻī Hui Pū ʻIa
+country.GR	Helene
+country.IE	ʻIlelani
+country.IL	ʻIseraʻela
+country.IN	ʻĪnia
+country.IT	ʻĪkālia
+country.JP	Iāpana
+country.MX	Mekiko
+country.NL	Hōlani
+country.NZ	Aotearoa
+country.PH	ʻĀina Pilipino
+country.RU	Lūkia
+country.US	ʻAmelika Hui Pū ʻIa
+cur.USD	$

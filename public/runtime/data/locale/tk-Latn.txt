@@ -1,0 +1,3 @@
+cur.GBP
+cur.PHP
+cur.EUR

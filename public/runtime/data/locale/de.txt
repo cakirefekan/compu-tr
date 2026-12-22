@@ -1,0 +1,289 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	v. Chr.	n. Chr.
+months	Januar	Februar	März	April	Mai	Juni	Juli	August	September	Oktober	November	Dezember	
+shortMonths	Jan.	Feb.	März	Apr.	Mai	Juni	Juli	Aug.	Sept.	Okt.	Nov.	Dez.	
+weekdays		Sonntag	Montag	Dienstag	Mittwoch	Donnerstag	Freitag	Samstag
+shortWeekdays		So.	Mo.	Di.	Mi.	Do.	Fr.	Sa.
+date	EEEE, d. MMMM y	d. MMMM y	dd.MM.y	dd.MM.yy
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.ab	Abchasisch
+lang.ae	Avestisch
+lang.am	Amharisch
+lang.an	Aragonesisch
+lang.ar	Arabisch
+lang.as	Assamesisch
+lang.av	Awarisch
+lang.az	Aserbaidschanisch
+lang.ba	Baschkirisch
+lang.be	Belarussisch
+lang.bg	Bulgarisch
+lang.bn	Bengalisch
+lang.bo	Tibetisch
+lang.br	Bretonisch
+lang.bs	Bosnisch
+lang.ca	Katalanisch
+lang.ce	Tschetschenisch
+lang.co	Korsisch
+lang.cs	Tschechisch
+lang.cu	Kirchenslawisch
+lang.cv	Tschuwaschisch
+lang.cy	Walisisch
+lang.da	Dänisch
+lang.de	Deutsch
+lang.dv	Dhivehi
+lang.el	Griechisch
+lang.en	Englisch
+lang.es	Spanisch
+lang.et	Estnisch
+lang.eu	Baskisch
+lang.fa	Persisch
+lang.ff	Ful
+lang.fi	Finnisch
+lang.fj	Fidschi
+lang.fo	Färöisch
+lang.fr	Französisch
+lang.fy	Westfriesisch
+lang.ga	Irisch
+lang.gd	Gälisch (Schottland)
+lang.gl	Galicisch
+lang.gn	Guaraní
+lang.ha	Haussa
+lang.he	Hebräisch
+lang.ho	Hiri-Motu
+lang.hr	Kroatisch
+lang.ht	Haiti-Kreolisch
+lang.hu	Ungarisch
+lang.hy	Armenisch
+lang.id	Indonesisch
+lang.ii	Yi
+lang.ik	Inupiak
+lang.in	Indonesisch
+lang.is	Isländisch
+lang.it	Italienisch
+lang.iw	Hebräisch
+lang.ja	Japanisch
+lang.ji	Jiddisch
+lang.jv	Javanisch
+lang.ka	Georgisch
+lang.kg	Kongolesisch
+lang.kj	Kwanyama
+lang.kk	Kasachisch
+lang.kl	Grönländisch
+lang.ko	Koreanisch
+lang.ks	Kaschmiri
+lang.ku	Kurdisch
+lang.kw	Kornisch
+lang.ky	Kirgisisch
+lang.la	Latein
+lang.lb	Luxemburgisch
+lang.li	Limburgisch
+lang.lo	Laotisch
+lang.lt	Litauisch
+lang.lv	Lettisch
+lang.mh	Marschallesisch
+lang.mi	Māori
+lang.mk	Mazedonisch
+lang.mn	Mongolisch
+lang.ms	Malaiisch
+lang.mt	Maltesisch
+lang.my	Birmanisch
+lang.na	Nauruisch
+lang.nb	Norwegisch (Bokmål)
+lang.nd	Nord-Ndebele
+lang.ne	Nepalesisch
+lang.nl	Niederländisch
+lang.nn	Norwegisch (Nynorsk)
+lang.no	Norwegisch
+lang.nr	Süd-Ndebele
+lang.oc	Okzitanisch
+lang.or	Oriya
+lang.os	Ossetisch
+lang.pl	Polnisch
+lang.ps	Paschtu
+lang.pt	Portugiesisch
+lang.rm	Rätoromanisch
+lang.ro	Rumänisch
+lang.ru	Russisch
+lang.sc	Sardisch
+lang.se	Nordsamisch
+lang.si	Singhalesisch
+lang.sk	Slowakisch
+lang.sl	Slowenisch
+lang.sm	Samoanisch
+lang.sq	Albanisch
+lang.sr	Serbisch
+lang.ss	Swazi
+lang.st	Süd-Sotho
+lang.su	Sundanesisch
+lang.sv	Schwedisch
+lang.sw	Suaheli
+lang.tg	Tadschikisch
+lang.th	Thailändisch
+lang.tk	Turkmenisch
+lang.to	Tongaisch
+lang.tr	Türkisch
+lang.tt	Tatarisch
+lang.ty	Tahitisch
+lang.ug	Uigurisch
+lang.uk	Ukrainisch
+lang.uz	Usbekisch
+lang.vi	Vietnamesisch
+lang.wa	Wallonisch
+lang.yi	Jiddisch
+lang.zh	Chinesisch
+country.AE	Vereinigte Arabische Emirate
+country.AG	Antigua und Barbuda
+country.AL	Albanien
+country.AM	Armenien
+country.AQ	Antarktis
+country.AR	Argentinien
+country.AS	Amerikanisch-Samoa
+country.AT	Österreich
+country.AU	Australien
+country.AX	Ålandinseln
+country.AZ	Aserbaidschan
+country.BA	Bosnien und Herzegowina
+country.BD	Bangladesch
+country.BE	Belgien
+country.BG	Bulgarien
+country.BN	Brunei Darussalam
+country.BO	Bolivien
+country.BQ	Karibische Niederlande
+country.BR	Brasilien
+country.BV	Bouvetinsel
+country.BW	Botsuana
+country.CA	Kanada
+country.CC	Kokosinseln
+country.CD	Kongo-Kinshasa
+country.CF	Zentralafrikanische Republik
+country.CG	Kongo-Brazzaville
+country.CH	Schweiz
+country.CK	Cookinseln
+country.CM	Kamerun
+country.CO	Kolumbien
+country.CU	Kuba
+country.CV	Cabo Verde
+country.CX	Weihnachtsinsel
+country.CY	Zypern
+country.CZ	Tschechien
+country.DE	Deutschland
+country.DJ	Dschibuti
+country.DK	Dänemark
+country.DO	Dominikanische Republik
+country.DZ	Algerien
+country.EE	Estland
+country.EG	Ägypten
+country.EH	Westsahara
+country.ES	Spanien
+country.ET	Äthiopien
+country.FI	Finnland
+country.FJ	Fidschi
+country.FK	Falklandinseln
+country.FM	Mikronesien
+country.FO	Färöer
+country.FR	Frankreich
+country.GA	Gabun
+country.GB	Vereinigtes Königreich
+country.GE	Georgien
+country.GF	Französisch-Guayana
+country.GL	Grönland
+country.GQ	Äquatorialguinea
+country.GR	Griechenland
+country.GS	Südgeorgien und die Südlichen Sandwichinseln
+country.HK	Sonderverwaltungsregion Hongkong
+country.HM	Heard und McDonaldinseln
+country.HR	Kroatien
+country.HU	Ungarn
+country.ID	Indonesien
+country.IE	Irland
+country.IN	Indien
+country.IO	Britisches Territorium im Indischen Ozean
+country.IQ	Irak
+country.IS	Island
+country.IT	Italien
+country.JM	Jamaika
+country.JO	Jordanien
+country.KE	Kenia
+country.KG	Kirgisistan
+country.KH	Kambodscha
+country.KM	Komoren
+country.KN	St. Kitts und Nevis
+country.KP	Nordkorea
+country.KR	Südkorea
+country.KY	Kaimaninseln
+country.KZ	Kasachstan
+country.LB	Libanon
+country.LT	Litauen
+country.LU	Luxemburg
+country.LV	Lettland
+country.LY	Libyen
+country.MA	Marokko
+country.MD	Republik Moldau
+country.MG	Madagaskar
+country.MH	Marshallinseln
+country.MK	Nordmazedonien
+country.MM	Myanmar
+country.MN	Mongolei
+country.MO	Sonderverwaltungsregion Macau
+country.MP	Nördliche Marianen
+country.MR	Mauretanien
+country.MV	Malediven
+country.MX	Mexiko
+country.MZ	Mosambik
+country.NC	Neukaledonien
+country.NF	Norfolkinsel
+country.NL	Niederlande
+country.NO	Norwegen
+country.NZ	Neuseeland
+country.PF	Französisch-Polynesien
+country.PG	Papua-Neuguinea
+country.PH	Philippinen
+country.PL	Polen
+country.PM	St. Pierre und Miquelon
+country.PN	Pitcairninseln
+country.PS	Palästinensische Autonomiegebiete
+country.QA	Katar
+country.RO	Rumänien
+country.RS	Serbien
+country.RU	Russland
+country.RW	Ruanda
+country.SA	Saudi-Arabien
+country.SB	Salomonen
+country.SC	Seychellen
+country.SE	Schweden
+country.SG	Singapur
+country.SI	Slowenien
+country.SJ	Spitzbergen und Jan Mayen
+country.SK	Slowakei
+country.SS	Südsudan
+country.ST	São Tomé und Príncipe
+country.SY	Syrien
+country.TC	Turks- und Caicosinseln
+country.TD	Tschad
+country.TF	Französische Süd- und Antarktisgebiete
+country.TJ	Tadschikistan
+country.TN	Tunesien
+country.TR	Türkei
+country.TT	Trinidad und Tobago
+country.TZ	Tansania
+country.UM	Amerikanische Überseeinseln
+country.US	Vereinigte Staaten
+country.UZ	Usbekistan
+country.VA	Vatikanstadt
+country.VC	St. Vincent und die Grenadinen
+country.VG	Britische Jungferninseln
+country.VI	Amerikanische Jungferninseln
+country.WF	Wallis und Futuna
+country.YE	Jemen
+country.ZA	Südafrika
+country.ZM	Sambia
+country.ZW	Simbabwe
+cur.AUD	AU$
+cur.ATS	öS
+cur.JPY	¥
+cur.USD	$
+cur.DEM	DM
+cur.THB	฿
+cur.XXX
+cur.PHP

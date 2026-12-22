@@ -1,0 +1,6 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	RM	MYR	%	‰	-
+week	2	1
+cur.MXN
+cur.CAD
+cur.PHP
+cur.USD

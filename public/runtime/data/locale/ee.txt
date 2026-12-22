@@ -1,0 +1,389 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	mnn	.	,	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	HYV	Yŋ
+ampm	ŋdi	ɣetrɔ
+months	dzove	dzodze	tedoxe	afɔfĩe	dame	masa	siamlɔm	deasiamime	anyɔnyɔ	kele	adeɛmekpɔxe	dzome	
+shortMonths	dzv	dzd	ted	afɔ	dam	mas	sia	dea	any	kel	ade	dzm	
+weekdays		kɔsiɖa	dzoɖa	blaɖa	kuɖa	yawoɖa	fiɖa	memleɖa
+shortWeekdays		kɔs	dzo	bla	kuɖ	yaw	fiɖ	mem
+date	EEEE, MMMM d 'lia' y	MMMM d 'lia' y	MMM d 'lia', y	M/d/yy
+time	a 'ga' h:mm:ss zzzz	a 'ga' h:mm:ss z	a 'ga' h:mm:ss	a 'ga' h:mm
+datetime	{0} {1}	{0} {1}	{0} {1}	{0} {1}
+lang.ab	abkhaziagbe
+lang.af	afrikaangbe
+lang.ak	blugbe
+lang.am	amhariagbe
+lang.ar	Arabiagbe
+lang.as	assamegbe
+lang.ay	aymargbe
+lang.az	azerbaijangbe
+lang.be	belarusiagbe
+lang.bg	bulgariagbe
+lang.bm	bambaragbe
+lang.bn	Bengaligbe
+lang.bo	tibetagbe
+lang.br	bretongbe
+lang.bs	bosniagbe
+lang.ca	katalagbe
+lang.cs	tsɛkgbe
+lang.cy	walesgbe
+lang.da	denmarkgbe
+lang.de	Germaniagbe
+lang.dv	divehgbe
+lang.dz	dzongkhagbe
+lang.ee	eʋegbe
+lang.el	grisigbe
+lang.en	iŋlisigbe
+lang.eo	esperantogbe
+lang.es	Spanishgbe
+lang.et	estoniagbe
+lang.eu	basqugbe
+lang.fa	persiagbe
+lang.fi	finlanɖgbe
+lang.fj	fidzigbe
+lang.fr	Fransegbe
+lang.ga	irelanɖgbe
+lang.gl	galatagbe
+lang.gn	guarangbe
+lang.gu	gujarati
+lang.ha	hausagbe
+lang.he	hebrigbe
+lang.hi	Hindigbe
+lang.hr	kroatiagbe
+lang.ht	haitigbe
+lang.hu	hungarigbe
+lang.hy	armeniagbe
+lang.id	Indonesiagbe
+lang.ig	igbogbe
+lang.in	Indonesiagbe
+lang.is	icelanɖgbe
+lang.it	Italiagbe
+lang.iw	hebrigbe
+lang.ja	Japangbe
+lang.jv	dzavangbe
+lang.ka	gɔgiagbe
+lang.kk	kazakhstangbe
+lang.km	khmergbe
+lang.kn	kannadagbe
+lang.ko	Koreagbe
+lang.ks	kashmirgbe
+lang.ku	kurdiagbe
+lang.ky	kirghistangbe
+lang.la	latin
+lang.lb	laksembɔggbe
+lang.ln	lingala
+lang.lo	laogbe
+lang.lt	lithuaniagbe
+lang.lv	latviagbe
+lang.mg	malagasegbe
+lang.mi	maorgbe
+lang.mk	makedoniagbe
+lang.ml	malayagbe
+lang.mn	mongoliagbe
+lang.mr	marathiagbe
+lang.ms	malaygbe
+lang.mt	maltagbe
+lang.my	burmagbe
+lang.nb	nɔweigbe bokmål
+lang.nd	dziehe ndebelegbe
+lang.ne	nepalgbe
+lang.nl	Hollandgbe
+lang.nn	nɔweigbe ninɔsk
+lang.no	nɔweigbe
+lang.ny	nyanjagbe
+lang.or	oriyagbe
+lang.os	ossetiagbe
+lang.pa	pundzabgbe
+lang.pl	Polishgbe
+lang.ps	pashtogbe
+lang.pt	Portuguesegbe
+lang.qu	kwetsuagbe
+lang.rm	romanshgbe
+lang.rn	rundigbe
+lang.ro	romaniagbe
+lang.ru	Russiagbe
+lang.rw	ruwandagbe
+lang.sa	sanskrigbe
+lang.sd	sindhgbe
+lang.se	dziehe samigbe
+lang.sg	sangogbe
+lang.si	sinhalgbe
+lang.sk	slovakiagbe
+lang.sl	sloveniagbe
+lang.sm	samoagbe
+lang.sn	shonagbe
+lang.so	somaliagbe
+lang.sq	albaniagbe
+lang.sr	serbiagbe
+lang.ss	swatgbe
+lang.st	anyiehe sothogbe
+lang.sv	swedengbe
+lang.sw	swahili
+lang.ta	tamilgbe
+lang.te	telegugbe
+lang.tg	tadzikistangbe
+lang.th	Thailandgbe
+lang.ti	tigrinyagbe
+lang.tk	tɛkmengbe
+lang.tl	tagalogbe
+lang.tn	tswanagbe
+lang.to	tongagbe
+lang.tr	Turkishgbe
+lang.ts	tsongagbe
+lang.ty	tahitigbe
+lang.ug	uighurgbe
+lang.uk	ukraingbe
+lang.ur	urdugbe
+lang.uz	uzbekistangbe
+lang.ve	vendagbe
+lang.vi	vietnamgbe
+lang.wo	wolofgbe
+lang.xh	xhosagbe
+lang.yo	yorubagbe
+lang.zh	Chinagbe
+lang.zu	zulugbe
+country.AD	Andorra nutome
+country.AE	United Arab Emirates nutome
+country.AF	Afghanistan nutome
+country.AG	́Antigua kple Barbuda nutome
+country.AI	Anguilla nutome
+country.AL	Albania nutome
+country.AM	Armenia nutome
+country.AO	Angola nutome
+country.AQ	Antartica nutome
+country.AR	Argentina nutome
+country.AS	Amerika Samoa nutome
+country.AT	Austria nutome
+country.AU	Australia nutome
+country.AW	Aruba nutome
+country.AX	Åland ƒudomekpo nutome
+country.AZ	Azerbaijan nutome
+country.BA	Bosnia kple Herzergovina nutome
+country.BB	Barbados nutome
+country.BD	Bangladesh nutome
+country.BE	Belgium nutome
+country.BF	Burkina Faso nutome
+country.BG	Bulgaria nutome
+country.BH	Bahrain nutome
+country.BI	Burundi nutome
+country.BJ	Benin nutome
+country.BL	Saint Barthélemy nutome
+country.BM	Bermuda nutome
+country.BN	Brunei nutome
+country.BO	Bolivia nutome
+country.BR	Brazil nutome
+country.BS	Bahamas nutome
+country.BT	Bhutan nutome
+country.BV	Bouvet ƒudomekpo nutome
+country.BW	Botswana nutome
+country.BY	Belarus nutome
+country.BZ	Belize nutome
+country.CA	Canada nutome
+country.CC	Kokos (Kiling) fudomekpo nutome
+country.CD	Kongo Kinshasa nutome
+country.CF	Titina Afrika repɔblik nutome
+country.CG	Kongo Brazzaville nutome
+country.CH	Switzerland nutome
+country.CI	Kote d’Ivoire nutome
+country.CK	Kook ƒudomekpo nutome
+country.CL	Tsile nutome
+country.CM	Kamerun nutome
+country.CN	Tsaina nutome
+country.CO	Kolombia nutome
+country.CR	Kosta Rika nutome
+country.CU	Kuba nutome
+country.CV	Kape Verde nutome
+country.CX	Kristmas ƒudomekpo nutome
+country.CY	Saiprus nutome
+country.CZ	Tsɛk repɔblik nutome
+country.DE	Germania nutome
+country.DJ	Dzibuti nutome
+country.DK	Denmark nutome
+country.DM	Dominika nutome
+country.DO	Dominika repɔblik nutome
+country.DZ	Algeria nutome
+country.EC	Ekuadɔ nutome
+country.EE	Estonia nutome
+country.EG	Egypte nutome
+country.EH	Ɣetoɖoƒe Sahara nutome
+country.ER	Eritrea nutome
+country.ES	Spain nutome
+country.ET	Etiopia nutome
+country.FI	Finland nutome
+country.FJ	Fidzi nutome
+country.FK	Falkland ƒudomekpowo nutome
+country.FM	Mikronesia nutome
+country.FO	Faroe ƒudomekpowo nutome
+country.FR	France nutome
+country.GA	Gabɔn nutome
+country.GB	United Kingdom nutome
+country.GD	Grenada nutome
+country.GE	Georgia nutome
+country.GF	Frentsi Gayana nutome
+country.GG	Guernse nutome
+country.GH	Ghana nutome
+country.GI	Gibraltar nutome
+country.GL	Grinland nutome
+country.GM	Gambia nutome
+country.GN	Guini nutome
+country.GP	Guadelupe nutome
+country.GQ	Ekuatorial Guini nutome
+country.GR	Greece nutome
+country.GS	Anyiehe Georgia kple Anyiehe Sandwich ƒudomekpowo nutome
+country.GT	Guatemala nutome
+country.GU	Guam nutome
+country.GW	Gini-Bisao nutome
+country.GY	Guyanadu
+country.HK	Hɔng Kɔng SAR Tsaina nutome
+country.HM	Heard kple Mcdonald ƒudomekpowo nutome
+country.HN	Hondurasdu
+country.HR	Kroatsia nutome
+country.HT	Haiti nutome
+country.HU	Hungari nutome
+country.ID	Indonesia nutome
+country.IE	Ireland nutome
+country.IL	Israel nutome
+country.IM	Aisle of Man nutome
+country.IN	India nutome
+country.IQ	iraqdukɔ
+country.IR	Iran nutome
+country.IS	Aiseland nutome
+country.IT	Italia nutome
+country.JE	Dzɛse nutome
+country.JM	Dzamaika nutome
+country.JO	Yordan nutome
+country.JP	Dzapan nutome
+country.KE	Kenya nutome
+country.KG	Kirgizstan nutome
+country.KH	Kambodia nutome
+country.KI	Kiribati nutome
+country.KM	Komoros nutome
+country.KN	Saint Kitis kple Nevis nutome
+country.KP	Dziehe Korea nutome
+country.KR	Anyiehe Korea nutome
+country.KW	Kuwait nutome
+country.KY	Kayman ƒudomekpowo nutome
+country.KZ	Kazakstan nutome
+country.LA	Laos nutome
+country.LB	Lebanɔn nutome
+country.LC	Saint Lusia nutome
+country.LI	Litsenstein nutome
+country.LK	Sri Lanka nutome
+country.LR	Liberia nutome
+country.LS	Lɛsoto nutome
+country.LT	Lituania nutome
+country.LU	Lazembɔg nutome
+country.LV	Latvia nutome
+country.LY	Libya nutome
+country.MA	Moroko nutome
+country.MC	Monako nutome
+country.MD	Moldova nutome
+country.ME	Montenegro nutome
+country.MF	Saint Martin nutome
+country.MG	Madagaska nutome
+country.MH	Marshal ƒudomekpowo nutome
+country.ML	Mali nutome
+country.MM	Myanmar (Burma) nutome
+country.MN	Mongolia nutome
+country.MO	Macau SAR Tsaina nutome
+country.MP	Dziehe Marina ƒudomekpowo nutome
+country.MQ	Martiniki nutome
+country.MR	Mauritania nutome
+country.MS	Montserrat nutome
+country.MT	Malta nutome
+country.MU	mauritiusdukɔ
+country.MV	maldivesdukɔ
+country.MW	Malawi nutome
+country.MX	Mexico nutome
+country.MY	Malaysia nutome
+country.MZ	Mozambiki nutome
+country.NA	Namibia nutome
+country.NC	New Kaledonia nutome
+country.NE	Niger nutome
+country.NF	Norfolk ƒudomekpo nutome
+country.NG	Nigeria nutome
+country.NI	Nicaraguadukɔ
+country.NL	Netherlands nutome
+country.NO	Norway nutome
+country.NP	Nepal nutome
+country.NR	Nauru nutome
+country.NU	Niue nutome
+country.NZ	New Zealand nutome
+country.OM	Oman nutome
+country.PA	Panama nutome
+country.PE	Peru nutome
+country.PF	Frentsi Pɔlinesia nutome
+country.PG	Papua New Gini nutome
+country.PH	Filipini nutome
+country.PK	Pakistan nutome
+country.PL	Poland nutome
+country.PM	Saint Pierre kple Mikelɔn nutome
+country.PN	Pitkairn ƒudomekpo nutome
+country.PR	Puerto Riko nutome
+country.PS	Palestinia nutome
+country.PT	Portugal nutome
+country.PW	Palau nutome
+country.PY	Paragua nutome
+country.QA	Katar nutome
+country.RE	Réunion nutome
+country.RO	Romania nutome
+country.RU	Russia nutome
+country.RW	Rwanda nutome
+country.SA	Saudi Arabia nutome
+country.SB	Solomon ƒudomekpowo nutome
+country.SC	Seshɛls nutome
+country.SD	Sudan nutome
+country.SE	Sweden nutome
+country.SG	Singapɔr nutome
+country.SH	Saint Helena nutome
+country.SI	Slovenia nutome
+country.SJ	Svalbard kple Yan Mayen nutome
+country.SK	Slovakia nutome
+country.SL	Sierra Leone nutome
+country.SM	San Marino nutome
+country.SN	Senegal nutome
+country.SO	Somalia nutome
+country.SR	Suriname nutome
+country.ST	São Tomé kple Príncipe nutome
+country.SV	El Salvadɔ nutome
+country.SY	Siria nutome
+country.SZ	Swaziland nutome
+country.TC	Tɛks kple Kaikos ƒudomekpowo nutome
+country.TD	Tsad nutome
+country.TF	Anyiehe Franseme nutome
+country.TG	Togo nutome
+country.TH	Thailand nutome
+country.TJ	Tajikistan nutome
+country.TK	Tokelau nutome
+country.TL	Timor-Leste nutome
+country.TM	Tɛkmenistan nutome
+country.TN	Tunisia nutome
+country.TO	Tonga nutome
+country.TR	Tɛki nutome
+country.TT	Trinidad kple Tobago nutome
+country.TV	Tuvalu nutome
+country.TW	Taiwan nutome
+country.TZ	Tanzania nutome
+country.UA	Ukraine nutome
+country.UG	Uganda nutome
+country.UM	U.S. Minor Outlaying ƒudomekpowo nutome
+country.US	USA nutome
+country.UY	uruguaydukɔ
+country.UZ	Uzbekistan nutome
+country.VA	Vatikandu nutome
+country.VC	Saint Vincent kple Grenadine nutome
+country.VE	Venezuela nutome
+country.VG	Britaintɔwo ƒe Virgin ƒudomekpowo nutome
+country.VI	U.S. Vɛrgin ƒudomekpowo nutome
+country.VN	Vietnam nutome
+country.VU	Vanuatu nutome
+country.WF	Wallis kple Futuna nutome
+country.WS	Samoa nutome
+country.YE	Yemen nutome
+country.YT	Mayotte nutome
+country.ZA	Anyiehe Africa nutome
+country.ZM	Zambia nutome
+country.ZW	Zimbabwe nutome
+cur.AUD	AU$
+cur.GHS	GH₵
+cur.THB	฿

@@ -1,0 +1,60 @@
+{
+  "title": "Unicode in java.lang.Character",
+  "description": "Character.Subset, UnicodeBlock and UnicodeScript (OpenJDK 25 source, generated from src.zip), isMirrored, isIdeographic, the emoji properties and isExtendedPictographic, getDirectionality (tables computed from JDK 25), getName and codePointOf (names list from JDK 25, loaded on first use). TeaVM had none of these at run time although its compile library declared most of them.",
+  "origin": "OpenJDK 25 (Character.java; Unicode data of JDK 25) and compu.tr",
+  "license": "GPL-2.0-only WITH Classpath-exception-2.0 (generated classes), Apache-2.0 (compu.tr)",
+  "rt": [
+    "org/teavm/classlib/java/lang/TCharacterNames.java"
+  ],
+  "generate": [
+    {
+      "run": "gen/character_nested.py"
+    },
+    {
+      "run": "gen/UnicodeTables.java",
+      "args": [
+        "{public}/runtime/data"
+      ]
+    }
+  ],
+  "mixins": [
+    {
+      "target": "org/teavm/classlib/java/lang/TCharacter",
+      "source": "mixins/TCharacter__Mixin.java",
+      "inner": [
+        "org/teavm/classlib/java/lang/TCharacter$Subset:Subset:9",
+        "org/teavm/classlib/java/lang/TCharacter$UnicodeBlock:UnicodeBlock:25",
+        "org/teavm/classlib/java/lang/TCharacter$UnicodeScript:UnicodeScript:16409"
+      ]
+    }
+  ],
+  "api": {
+    "fromJdk": [
+      "java/lang/Character$Subset",
+      "java/lang/Character$UnicodeBlock",
+      "java/lang/Character$UnicodeScript"
+    ],
+    "jdkMembers": {
+      "java/lang/Character": {
+        "members": [
+          "isMirrored",
+          "isIdeographic",
+          "isEmoji",
+          "isEmojiPresentation",
+          "isEmojiModifier",
+          "isEmojiModifierBase",
+          "isEmojiComponent",
+          "isExtendedPictographic",
+          "getDirectionality",
+          "getName",
+          "codePointOf"
+        ],
+        "inner": [
+          "java/lang/Character$Subset:Subset:9",
+          "java/lang/Character$UnicodeBlock:UnicodeBlock:25",
+          "java/lang/Character$UnicodeScript:UnicodeScript:16409"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,257 @@
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00¤
+eras	BC	AD
+months	Janwaliyo	Febwaliyo	Marisi	Apuli	Maayi	Juuni	Julaayi	Agusito	Sebuttemba	Okitobba	Novemba	Desemba	
+shortMonths	Jan	Feb	Mar	Apu	Maa	Juu	Jul	Agu	Seb	Oki	Nov	Des	
+weekdays		Sabbiiti	Balaza	Lwakubiri	Lwakusatu	Lwakuna	Lwakutaano	Lwamukaaga
+shortWeekdays		Sab	Bal	Lw2	Lw3	Lw4	Lw5	Lw6
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	Lu-akaani
+lang.am	Lu-amhariki
+lang.ar	Luwarabu
+lang.be	Lubelarusi
+lang.bg	Lubulugariya
+lang.bn	Lubengali
+lang.cs	Luceeke
+lang.de	Ludaaki
+lang.el	Lugereeki/Luyonaani
+lang.en	Lungereza
+lang.es	Lusipanya
+lang.fa	Luperusi
+lang.fr	Lufalansa
+lang.ha	Luhawuza
+lang.hi	Luhindu
+lang.hu	Luhangare
+lang.id	Luyindonezya
+lang.ig	Luyibo
+lang.in	Luyindonezya
+lang.it	Luyitale
+lang.ja	Lujapani
+lang.jv	Lunnajjava
+lang.km	Lukme
+lang.ko	Lukoreya
+lang.lg	Luganda
+lang.ms	Lumalayi
+lang.my	Lubbama
+lang.ne	Lunepali
+lang.nl	Luholandi
+lang.pa	Lupunjabi
+lang.pl	Lupolandi
+lang.pt	Lupotugiizi
+lang.ro	Lulomaniya
+lang.ru	Lulasa
+lang.rw	Lunarwanda
+lang.so	Lusomaliya
+lang.sv	Luswideni
+lang.ta	Lutamiiru
+lang.th	Luttaayi
+lang.tr	Lutake
+lang.uk	Luyukurayine
+lang.ur	Lu-urudu
+lang.vi	Luvyetinaamu
+lang.yo	Luyoruba
+lang.zh	Lucayina
+lang.zu	Luzzulu
+country.AD	Andora
+country.AE	Emireeti
+country.AF	Afaganisitani
+country.AG	Antigwa ne Barabuda
+country.AI	Angwila
+country.AL	Alibaniya
+country.AM	Arameniya
+country.AR	Arigentina
+country.AS	Samowa omumerika
+country.AT	Awusituriya
+country.AU	Awusitureliya
+country.AZ	Azerebayijaani
+country.BA	Boziniya Hezegovina
+country.BB	Barabadosi
+country.BD	Bangaladesi
+country.BE	Bubirigi
+country.BF	Burukina Faso
+country.BG	Bulugariya
+country.BH	Baareeni
+country.BJ	Benini
+country.BM	Beremuda
+country.BN	Burunayi
+country.BO	Boliviya
+country.BR	Buraziiri
+country.BS	Bahamasi
+country.BT	Butaani
+country.BW	Botiswana
+country.BY	Belarusi
+country.CA	Kanada
+country.CD	Kongo - Zayire
+country.CF	Lipubulika eya Senturafiriki
+country.CG	Kongo
+country.CH	Switizirandi
+country.CI	Kote Divwa
+country.CK	Bizinga bya Kkuki
+country.CL	Cile
+country.CM	Kameruuni
+country.CN	Cayina
+country.CO	Kolombya
+country.CR	Kosita Rika
+country.CV	Bizinga by’e Kepu Veredi
+country.CY	Sipuriya
+country.CZ	Lipubulika ya Ceeka
+country.DE	Budaaki
+country.DJ	Jjibuti
+country.DK	Denimaaka
+country.DM	Dominika
+country.DO	Lipubulika ya Dominika
+country.DZ	Aligerya
+country.EC	Ekwado
+country.EE	Esitoniya
+country.EG	Misiri
+country.ER	Eritureya
+country.ES	Sipeyini
+country.ET	Esyopya
+country.FI	Finilandi
+country.FK	Bizinga by’eFalikalandi
+country.FM	Mikuronezya
+country.FR	Bufalansa
+country.GA	Gaboni
+country.GB	Bungereza
+country.GD	Gurenada
+country.GE	Gyogya
+country.GF	Guyana enfalansa
+country.GH	Gana
+country.GI	Giburalita
+country.GL	Gurenelandi
+country.GM	Gambya
+country.GN	Gini
+country.GP	Gwadalupe
+country.GQ	Gayana ey’oku ekweta
+country.GR	Bugereeki/Buyonaani
+country.GT	Gwatemala
+country.GU	Gwamu
+country.GW	Gini-Bisawu
+country.GY	Gayana
+country.HN	Hundurasi
+country.HR	Kurowesya
+country.HT	Hayiti
+country.HU	Hangare
+country.ID	Yindonezya
+country.IE	Ayalandi
+country.IL	Yisirayeri
+country.IN	Buyindi
+country.IQ	Yiraaka
+country.IR	Yiraani
+country.IS	Ayisirandi
+country.IT	Yitale
+country.JM	Jamayika
+country.JO	Yorodani
+country.JP	Japani
+country.KG	Kirigizisitaani
+country.KH	Kambodya
+country.KM	Bizinga by’eKomoro
+country.KN	Senti Kitisi ne Nevisi
+country.KP	Koreya ey’omumambuka
+country.KR	Koreya ey’omumaserengeta
+country.KW	Kuweti
+country.KY	Bizinga ebya Kayimaani
+country.KZ	Kazakisitaani
+country.LA	Lawosi
+country.LB	Lebanoni
+country.LC	Senti Luciya
+country.LI	Licitensitayini
+country.LK	Sirilanka
+country.LR	Liberya
+country.LS	Lesoso
+country.LT	Lisuwenya
+country.LU	Lukisembaaga
+country.LV	Lativya
+country.MA	Moroko
+country.MC	Monako
+country.MD	Molodova
+country.MG	Madagasika
+country.MH	Bizinga bya Mariso
+country.MM	Myanima
+country.MN	Mongoliya
+country.MP	Bizinga bya Mariyana eby’omumambuka
+country.MQ	Maritiniiki
+country.MR	Mawulitenya
+country.MS	Monteseraati
+country.MT	Malita
+country.MU	Mawulisyasi
+country.MV	Bizinga by’eMalidive
+country.MX	Mekisiko
+country.MY	Malezya
+country.MZ	Mozambiiki
+country.NA	Namibiya
+country.NC	Kaledonya mupya
+country.NE	Nije
+country.NF	Kizinga ky’eNorofoko
+country.NG	Nayijerya
+country.NI	Nikaraguwa
+country.NL	Holandi
+country.NO	Nowe
+country.NP	Nepalo
+country.NR	Nawuru
+country.NU	Niyuwe
+country.NZ	Niyuziirandi
+country.OM	Omaani
+country.PF	Polinesiya enfalansa
+country.PG	Papwa Nyugini
+country.PH	Bizinga bya Firipino
+country.PK	Pakisitaani
+country.PL	Polandi
+country.PM	Senti Piyere ne Mikeloni
+country.PN	Pitikeeni
+country.PR	Potoriko
+country.PS	Palesitayini
+country.PT	Potugaali
+country.PW	Palawu
+country.PY	Paragwayi
+country.QA	Kataa
+country.RE	Leyunyoni
+country.RO	Lomaniya
+country.RU	Lasa
+country.SA	Sawudarebya - Buwarabu
+country.SB	Bizanga by’eSolomooni
+country.SC	Sesere
+country.SD	Sudaani
+country.SE	Swideni
+country.SG	Singapowa
+country.SH	Senti Herena
+country.SI	Sirovenya
+country.SK	Sirovakya
+country.SL	Siyeralewone
+country.SM	Sanimarino
+country.SN	Senegaalo
+country.SO	Somaliya
+country.SR	Surinaamu
+country.ST	Sanitome ne Purincipe
+country.SV	El salivado
+country.SY	Siriya
+country.SZ	Swazirandi
+country.TC	Bizinga by’eTaaka ne Kayikosi
+country.TD	Caadi
+country.TH	Tayirandi
+country.TJ	Tajikisitaani
+country.TK	Tokelawu
+country.TL	Timowa
+country.TM	Takimenesitaani
+country.TN	Tunisya
+country.TR	Ttake
+country.TT	Turindaadi ne Tobago
+country.TW	Tayiwani
+country.TZ	Tanzaniya
+country.UA	Yukurayine
+country.UG	Yuganda
+country.US	Amerika
+country.UY	Wurugwayi
+country.UZ	Wuzibekisitaani
+country.VA	Vatikaani
+country.VC	Senti Vinsenti ne Gurendadiini
+country.VE	Venzwera
+country.VG	Bizinga ebya Virigini ebitwalibwa Bungereza
+country.VI	Bizinga bya Virigini eby’Amerika
+country.VN	Vyetinaamu
+country.VU	Vanawuwatu
+country.WF	Walisi ne Futuna
+country.WS	Samowa
+country.YE	Yemeni
+country.ZA	Sawusafirika
+country.ZM	Zambya
+cur.UGX	USh

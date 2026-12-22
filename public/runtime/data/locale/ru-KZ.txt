@@ -1,0 +1,4 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	не число	,	 	₸	KZT	%	‰	-
+week	2	1
+cur.KZT	₸
+cur.PHP

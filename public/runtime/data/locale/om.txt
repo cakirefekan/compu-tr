@@ -1,0 +1,340 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	DhKD	BA
+ampm	WD	WB
+months	Amajjii	Guraandhala	Bitootessa	Eebila	Caamsaa	Waxabajjii	Adoolessa	Hagayya	Fulbaana	Onkoloolessa	Sadaasa	Mudde	
+shortMonths	Ama	Gur	Bitootessa	Elb	Cam	Wax	Ado	Hag	Ful	Onk	Sadaasa	Mud	
+weekdays		Dilbata	Wiixata	Kibxata	Roobii	Kamisa	Jimaata	Sanbata
+shortWeekdays		Dil	Wix	Kib	Rob	Kam	Jim	San
+date	EEEE, MMMM d, y	MMMM d, y	MMM d, y	M/d/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.af	Afrikoota
+lang.am	Afaan Amaaraa
+lang.ar	Arabiffaa
+lang.az	Afaan Azerbaijani
+lang.be	Afaan Belarusia
+lang.bg	Afaan Bulgariya
+lang.bn	Afaan Baangladeshi
+lang.br	Bireetoon
+lang.bs	Afaan Bosniyaa
+lang.ca	Afaan Katalaa
+lang.cs	Afaan Czech
+lang.cy	Welishiffaa
+lang.da	Afaan Deenmaark
+lang.de	Afaan Jarmanii
+lang.el	Afaan Giriiki
+lang.en	Afaan Ingilizii
+lang.eo	Afaan Esperantoo
+lang.es	Afaan Ispeen
+lang.et	Afaan Istooniya
+lang.eu	Afaan Baskuu
+lang.fa	Afaan Persia
+lang.ff	Fula
+lang.fi	Afaan Fiilaandi
+lang.fo	Afaan Faroese
+lang.fr	Afaan Faransaayii
+lang.fy	Afaan Firisiyaani
+lang.ga	Afaan Ayirishii
+lang.gd	Scots Gaelic
+lang.gl	Afaan Galishii
+lang.gn	Afaan Guarani
+lang.gu	Afaan Gujarati
+lang.ha	Hawusaa
+lang.he	Afaan Hebrew
+lang.hi	Afaan Hindii
+lang.hr	Afaan Croatian
+lang.hu	Afaan Hangaari
+lang.hy	Armeeniyaa
+lang.id	Afaan Indoneziya
+lang.in	Afaan Indoneziya
+lang.is	Ayiislandiffaa
+lang.it	Afaan Xaaliyaani
+lang.iw	Afaan Hebrew
+lang.ja	Afaan Japanii
+lang.jv	Afaan Java
+lang.ka	Afaan Georgian
+lang.kn	Afaan Kannada
+lang.ko	Afaan Korea
+lang.la	Afaan Laatini
+lang.lt	Afaan Liituniyaa
+lang.lv	Afaan Lativiyaa
+lang.mk	Afaan Macedooniyaa
+lang.ml	Malayaalamiffaa
+lang.mr	Afaan Maratii
+lang.ms	Malaayiffaa
+lang.mt	Afaan Maltesii
+lang.my	Burmeesee
+lang.ne	Afaan Nepalii
+lang.nl	Afaan Dachii
+lang.nn	Afaan Norwegian
+lang.no	Afaan Norweyii
+lang.oc	Afaan Occit
+lang.om	Oromoo
+lang.pa	Afaan Punjabii
+lang.pl	Afaan Polandii
+lang.pt	Afaan Porchugaal
+lang.ro	Afaan Romaniyaa
+lang.ru	Afaan Rushiyaa
+lang.si	Afaan Sinhalese
+lang.sk	Afaan Slovak
+lang.sl	Afaan Islovaniyaa
+lang.sq	Afaan Albaniyaa
+lang.sr	Afaan Serbiya
+lang.su	Afaan Sudaanii
+lang.sv	Afaan Suwidiin
+lang.sw	Suwahilii
+lang.ta	Afaan Tamilii
+lang.te	Afaan Telugu
+lang.th	Afaan Tayii
+lang.ti	Afaan Tigiree
+lang.tk	Lammii Turkii
+lang.tr	Afaan Turkii
+lang.uk	Afaan Ukreenii
+lang.ur	Afaan Urdu
+lang.uz	Afaan Uzbek
+lang.vi	Afaan Veetinam
+lang.xh	Afaan Xhosa
+lang.zu	Afaan Zuulu
+country.AD	Andooraa
+country.AE	Yuunaatid Arab Emereet
+country.AF	Afgaanistaan
+country.AG	Antiiguyaa fi Barbuudaa
+country.AI	Anguyilaa
+country.AL	Albaaniyaa
+country.AM	Armeeniyaa
+country.AO	Angoolaa
+country.AQ	Antaarkitikaa
+country.AR	Arjentiinaa
+country.AS	Saamowa Ameerikaa
+country.AT	Awustiriyaa
+country.AU	Awustiraaliyaa
+country.AW	Arubaa
+country.AX	Odoloota Alaand
+country.AZ	Azerbaajiyaan
+country.BA	Bosiiniyaa fi Herzoogovinaa
+country.BB	Barbaaros
+country.BD	Banglaadish
+country.BE	Beeljiyeem
+country.BF	Burkiinaa Faasoo
+country.BG	Bulgaariyaa
+country.BH	Baahireen
+country.BI	Burundii
+country.BJ	Beenii
+country.BL	St. Barzeleemii
+country.BM	Beermudaa
+country.BN	Biruniyee
+country.BO	Boliiviyaa
+country.BQ	Neezerlaandota Kariibaan
+country.BR	Biraazil
+country.BS	Bahaamas
+country.BT	Bihuutan
+country.BV	Odola Bowuvet
+country.BW	Botosowaanaa
+country.BY	Beelaarus
+country.CA	Kanaadaa
+country.CC	Odoloota Kokos (Keeliing)
+country.CD	Koongoo - Kinshaasaa
+country.CF	Rippaablika Afrikaa Gidduugaleessaa
+country.CG	Koongoo - Biraazaavil
+country.CH	Siwizerlaand
+country.CI	Koti divoor
+country.CK	Odoloota Kuuk
+country.CL	Chiilii
+country.CM	Kaameruun
+country.CN	Chaayinaa
+country.CO	Kolombiyaa
+country.CR	Kostaa Rikaa
+country.CU	Kuubaa
+country.CV	Keeppi Vaardee
+country.CW	Kurakowaa
+country.CX	Odola Kirismaas
+country.CY	Qoophiroos
+country.CZ	Cheechiya
+country.DE	Jarmanii
+country.DJ	Jibuutii
+country.DK	Deenmaark
+country.DM	Dominiikaa
+country.DO	Dominikaa Rippaabilik
+country.DZ	Aljeeriyaa
+country.EC	Ekuwaador
+country.EE	Istooniyaa
+country.EG	Missir
+country.EH	Sahaaraa Dhihaa
+country.ER	Eertiraa
+country.ES	Ispeen
+country.ET	Itoophiyaa
+country.FI	Fiinlaand
+country.FJ	Fiijii
+country.FK	Odoloota Faalklaand
+country.FM	Maayikirooneeshiyaa
+country.FO	Odoloota Fafo’ee
+country.FR	Faransaay
+country.GA	Gaaboon
+country.GD	Girinaada
+country.GE	Joorjiyaa
+country.GF	Faransaay Guyiinaa
+country.GG	Guwernisey
+country.GH	Gaanaa
+country.GI	Gibraaltar
+country.GL	Giriinlaand
+country.GM	Gaambiyaa
+country.GN	Giinii
+country.GP	Gowadelowape
+country.GQ	Ikkuwaatooriyaal Giinii
+country.GR	Giriik
+country.GS	Joorjikaa Kibba fi Odoloota Saanduwiich Kibbaa
+country.GT	Guwaatimaalaa
+country.GU	Guwama
+country.GW	Giinii-Bisaawoo
+country.GY	Guyaanaa
+country.HK	Hoong Koong SAR Chaayinaa
+country.HM	Odoloota Herdii fi MaakDoonaald
+country.HN	Hondurus
+country.HR	Kirooshiyaa
+country.HT	Haayitii
+country.HU	Hangaarii
+country.ID	Indooneeshiyaa
+country.IE	Ayeerlaand
+country.IL	Israa’eel
+country.IM	Islee oof Maan
+country.IN	Hindii
+country.IO	Daangaa Galaana Hindii Biritish
+country.IQ	Iraaq
+country.IR	Iraan
+country.IS	Ayeslaand
+country.IT	Xaaliyaan
+country.JE	Jeersii
+country.JM	Jamaayikaa
+country.JO	Jirdaan
+country.JP	Jaappaan
+country.KE	Keeniyaa
+country.KG	Kiyirigiyizistan
+country.KH	Kamboodiyaa
+country.KI	Kiribaatii
+country.KM	Komoroos
+country.KN	St. Kiitis fi Neevis
+country.KP	Kooriyaa Kaaba
+country.KR	Kooriyaa Kibbaa
+country.KW	Kuweet
+country.KY	Odoloota Saaymaan
+country.KZ	Kazakistaan
+country.LA	Laa’oos
+country.LB	Libaanoon
+country.LC	St. Suusiyaa
+country.LI	Lichistensteyin
+country.LK	Siri Laankaa
+country.LR	Laayibeeriyaa
+country.LS	Leseettoo
+country.LT	Lutaaniyaa
+country.LU	Luksembarg
+country.LV	Lativiyaa
+country.LY	Liibiyaa
+country.MA	Morookoo
+country.MC	Moonaakoo
+country.MD	Moldoovaa
+country.ME	Montenegiroo
+country.MF	St. Martiin
+country.MG	Madagaaskaar
+country.MH	Odoloota Maarshaal
+country.MK	Maqdooniyaa Kaabaa
+country.ML	Maalii
+country.MM	Maayinaamar (Burma)
+country.MN	Mongoliyaa
+country.MO	Maka’oo SAR Chaayinaa
+country.MP	Odola Maariyaanaa Kaabaa
+country.MQ	Martinikuwee
+country.MR	Mawuritaaniyaa
+country.MS	Montiseerat
+country.MT	Maaltaa
+country.MU	Moorishiyees
+country.MV	Maaldiivs
+country.MW	Maalaawwii
+country.MX	Meeksiikoo
+country.MY	Maleeshiyaa
+country.MZ	Moozaambik
+country.NA	Namiibiyaa
+country.NC	Neewu Kaaleedoniyaa
+country.NE	Niijer
+country.NF	Odola Noorfoolk
+country.NG	Naayijeeriyaa
+country.NI	Nikaraguwaa
+country.NL	Neezerlaand
+country.NO	Noorwey
+country.NP	Neeppal
+country.NR	Naawuruu
+country.NU	Niwu’e
+country.NZ	Neewu Zilaand
+country.OM	Omaan
+country.PA	Paanamaa
+country.PE	Peeruu
+country.PF	Polineeshiyaa Faransaay
+country.PG	Papuwa Neawu Giinii
+country.PH	Filippiins
+country.PK	Paakistaan
+country.PL	Poolaand
+country.PM	Ql. Piyeeree fi Mikuyelon
+country.PN	Odoloota Pitikaayirin
+country.PR	Poortaar Riikoo
+country.PS	Daangaawwan Paalestaayin
+country.PT	Poorchugaal
+country.PW	Palaawu
+country.PY	Paaraguwaay
+country.QA	Kuwaatar
+country.RE	Riyuuniyeen
+country.RO	Roomaaniyaa
+country.RS	Serbiyaa
+country.RU	Raashiyaa
+country.RW	Ruwwandaa
+country.SA	Saawud Arabiyaa
+country.SB	Odoloota Solomoon
+country.SC	Siisheels
+country.SD	Sudaan
+country.SE	Siwiidin
+country.SG	Singaapoor
+country.SH	St. Helenaa
+country.SI	Islooveeniyaa
+country.SJ	Isvaalbaard fi Jan Mayeen
+country.SK	Isloovaakiyaa
+country.SL	Seeraaliyoon
+country.SM	Saan Mariinoo
+country.SN	Senegaal
+country.SO	Somaaliyaa
+country.SS	Sudaan Kibbaa
+country.ST	Sa’oo Toomee fi Prinsippee
+country.SV	El Salvaadoor
+country.SX	Siint Maarteen
+country.SY	Sooriyaa
+country.SZ	Iswaatinii
+country.TC	Turkis fi Odoloota Kaayikos
+country.TD	Chaad
+country.TF	Daangaawwan Kibbaa Faransaay
+country.TG	Toogoo
+country.TH	Taayilaand
+country.TJ	Tajikistaan
+country.TL	Tiimoor-Leestee
+country.TM	Turkimenistaan
+country.TN	Tuniiziyaa
+country.TR	Tarkiye
+country.TT	Tirinidan fi Tobaagoo
+country.TW	Taayiwwan
+country.TZ	Taanzaaniyaa
+country.UA	Yuukireen
+country.UG	Ugaandaa
+country.UM	U.S. Odoloota Alaa
+country.US	Yiinaayitid Isteet
+country.UY	Yuraagaay
+country.UZ	Uzbeekistaan
+country.VA	Vaatikaan Siitii
+country.VC	St. Vinseet fi Gireenadines
+country.VE	Veenzuweelaa
+country.VG	Odoloota Varjiin Biritish
+country.VI	U.S. Odoloota Varjiin
+country.VN	Veetinaam
+country.VU	Vanuwaatu
+country.WF	Waalis fi Futtuuna
+country.WS	Saamowa
+country.YT	Maayootee
+country.ZA	Afrikaa Kibbaa
+country.ZM	Zaambiyaa
+country.ZW	Zimbaabuwee
+cur.ETB	Br

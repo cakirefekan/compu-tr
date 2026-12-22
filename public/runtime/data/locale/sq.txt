@@ -1,0 +1,405 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	p.K.	mb.K.
+ampm	e paradites	e pasdites
+months	janar	shkurt	mars	prill	maj	qershor	korrik	gusht	shtator	tetor	nëntor	dhjetor	
+shortMonths	jan	shk	mar	pri	maj	qer	korr	gush	sht	tet	nën	dhj	
+weekdays		e diel	e hënë	e martë	e mërkurë	e enjte	e premte	e shtunë
+shortWeekdays		die	hën	mar	mër	enj	pre	sht
+date	EEEE, d MMMM y	d MMMM y	d MMM y	d.M.yy
+time	h:mm:ss a, zzzz	h:mm:ss a, z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	afarisht
+lang.ab	abkazisht
+lang.af	afrikanisht
+lang.ak	akanisht
+lang.am	amarisht
+lang.an	aragonezisht
+lang.ar	arabisht
+lang.as	asamezisht
+lang.av	avarikisht
+lang.ay	ajmarisht
+lang.az	azerbajxhanisht
+lang.ba	bashkirisht
+lang.be	bjellorusisht
+lang.bg	bullgarisht
+lang.bi	bislamisht
+lang.bm	bambarisht
+lang.bn	bengalisht
+lang.bo	tibetisht
+lang.br	bretonisht
+lang.bs	boshnjakisht
+lang.ca	katalonisht
+lang.ce	çeçenisht
+lang.ch	kamoroisht
+lang.co	korsikisht
+lang.cs	çekisht
+lang.cu	sllavishte kishtare
+lang.cv	çuvashisht
+lang.cy	uellsisht
+lang.da	danisht
+lang.de	gjermanisht
+lang.dv	divehisht
+lang.dz	xhongaisht
+lang.ee	eveisht
+lang.el	greqisht
+lang.en	anglisht
+lang.eo	esperanto
+lang.es	spanjisht
+lang.et	estonisht
+lang.eu	baskisht
+lang.fa	persisht
+lang.ff	fulaisht
+lang.fi	finlandisht
+lang.fj	fixhianisht
+lang.fo	faroisht
+lang.fr	frëngjisht
+lang.fy	frizianishte perëndimore
+lang.ga	irlandisht
+lang.gd	galishte skoceze
+lang.gl	galicisht
+lang.gn	guaranisht
+lang.gu	guxharatisht
+lang.gv	manksisht
+lang.ha	hausisht
+lang.he	hebraisht
+lang.hi	indisht
+lang.hr	kroatisht
+lang.ht	kreolishte e Haitit
+lang.hu	hungarisht
+lang.hy	armenisht
+lang.hz	hereroisht
+lang.ia	interlingua
+lang.id	indonezisht
+lang.ie	gjuha oksidentale
+lang.ig	igboisht
+lang.ii	sishuanisht
+lang.in	indonezisht
+lang.io	idoisht
+lang.is	islandisht
+lang.it	italisht
+lang.iu	inuktitutisht
+lang.iw	hebraisht
+lang.ja	japonisht
+lang.ji	jidisht
+lang.jv	javanisht
+lang.ka	gjeorgjisht
+lang.ki	kikujuisht
+lang.kj	kuanjamaisht
+lang.kk	kazakisht
+lang.kl	kalalisutisht
+lang.km	kmerisht
+lang.kn	kanadisht
+lang.ko	koreanisht
+lang.kr	kanurisht
+lang.ks	kashmirisht
+lang.ku	kurdisht
+lang.kv	komisht
+lang.kw	kornisht
+lang.ky	kirgizisht
+lang.la	latinisht
+lang.lb	luksemburgisht
+lang.lg	gandaisht
+lang.li	limburgisht
+lang.ln	lingalisht
+lang.lo	laosisht
+lang.lt	lituanisht
+lang.lu	luba-katangaisht
+lang.lv	letonisht
+lang.mg	madagaskarisht
+lang.mh	marshallisht
+lang.mi	maorisht
+lang.mk	maqedonisht
+lang.ml	malajalamisht
+lang.mn	mongolisht
+lang.mr	maratisht
+lang.ms	malajisht
+lang.mt	maltisht
+lang.my	birmanisht
+lang.na	nauruisht
+lang.nb	norvegjishte letrare
+lang.nd	ndebelishte veriore
+lang.ne	nepalisht
+lang.ng	ndongaisht
+lang.nl	holandisht
+lang.nn	norvegjishte nynorsk
+lang.no	norvegjisht
+lang.nr	ndebelishte jugore
+lang.nv	navahoisht
+lang.ny	nianjisht
+lang.oc	oksitanisht
+lang.om	oromoisht
+lang.or	odisht
+lang.os	osetisht
+lang.pa	punxhabisht
+lang.pl	polonisht
+lang.ps	pashtoisht
+lang.pt	portugalisht
+lang.qu	keçuaisht
+lang.rm	retoromanisht
+lang.rn	rundisht
+lang.ro	rumanisht
+lang.ru	rusisht
+lang.rw	kiniaruandisht
+lang.sa	sanskritisht
+lang.sc	sardenjisht
+lang.sd	sindisht
+lang.se	samishte veriore
+lang.sg	sangoisht
+lang.si	sinhalisht
+lang.sk	sllovakisht
+lang.sl	sllovenisht
+lang.sm	samoanisht
+lang.sn	shonisht
+lang.so	somalisht
+lang.sq	shqip
+lang.sr	serbisht
+lang.ss	suatisht
+lang.st	sotoishte jugore
+lang.su	sundanisht
+lang.sv	suedisht
+lang.sw	suahilisht
+lang.ta	tamilisht
+lang.te	teluguisht
+lang.tg	taxhikisht
+lang.th	tajlandisht
+lang.ti	tigrinjaisht
+lang.tk	turkmenisht
+lang.tn	cuanaisht
+lang.to	tonganisht
+lang.tr	turqisht
+lang.ts	congaisht
+lang.tt	tatarisht
+lang.tw	tuisht
+lang.ty	tahitisht
+lang.ug	ujgurisht
+lang.uk	ukrainisht
+lang.ur	urduisht
+lang.uz	uzbekisht
+lang.ve	vendaisht
+lang.vi	vietnamisht
+lang.vo	volapykisht
+lang.wa	ualunisht
+lang.wo	uolofisht
+lang.xh	xhosaisht
+lang.yi	jidisht
+lang.yo	jorubaisht
+lang.za	zhuangisht
+lang.zh	kinezisht
+lang.zu	zuluisht
+country.AD	Andorrë
+country.AE	Emiratet e Bashkuara Arabe
+country.AF	Afganistan
+country.AG	Antigua e Barbuda
+country.AI	Anguilë
+country.AL	Shqipëri
+country.AM	Armeni
+country.AO	Angolë
+country.AQ	Antarktikë
+country.AR	Argjentinë
+country.AS	Samoa Amerikane
+country.AT	Austri
+country.AU	Australi
+country.AW	Arubë
+country.AX	Ishujt Alandë
+country.AZ	Azerbajxhan
+country.BA	Bosnjë-Hercegovinë
+country.BE	Belgjikë
+country.BF	Burkina-Faso
+country.BG	Bullgari
+country.BH	Bahrejn
+country.BL	Sen-Bartelemi
+country.BM	Bermude
+country.BO	Bolivi
+country.BQ	Karaibet holandeze
+country.BS	Bahama
+country.BT	Butan
+country.BV	Ishulli Bove
+country.BW	Botsvanë
+country.BY	Bjellorusi
+country.BZ	Belizë
+country.CA	Kanada
+country.CC	Ishujt Kokos
+country.CD	Kongo-Kinshasa
+country.CF	Republika e Afrikës Qendrore
+country.CG	Kongo-Brazavilë
+country.CH	Zvicër
+country.CK	Ishujt Kuk
+country.CL	Kili
+country.CM	Kamerun
+country.CN	Kinë
+country.CO	Kolumbi
+country.CR	Kosta-Rikë
+country.CU	Kubë
+country.CV	Kepi i Gjelbër
+country.CW	Kurasao
+country.CX	Ishulli i Krishtlindjes
+country.CY	Qipro
+country.CZ	Çeki
+country.DE	Gjermani
+country.DJ	Xhibuti
+country.DK	Danimarkë
+country.DM	Dominikë
+country.DO	Republika Dominikane
+country.DZ	Algjeri
+country.EC	Ekuador
+country.EE	Estoni
+country.EG	Egjipt
+country.EH	Saharaja Perëndimore
+country.ER	Eritre
+country.ES	Spanjë
+country.ET	Etiopi
+country.FI	Finlandë
+country.FJ	Fixhi
+country.FK	Ishujt Falkland
+country.FM	Mikronezi
+country.FO	Ishujt Faroe
+country.FR	Francë
+country.GB	Mbretëria e Bashkuar
+country.GD	Granadë
+country.GE	Gjeorgji
+country.GF	Guajana Franceze
+country.GG	Gernsej
+country.GH	Ganë
+country.GI	Gjibraltar
+country.GL	Grënlandë
+country.GM	Gambi
+country.GN	Guine
+country.GP	Guadelupë
+country.GQ	Guineja Ekuatoriale
+country.GR	Greqi
+country.GS	Xhorxha Jugore dhe Ishujt Senduiçë të Jugut
+country.GT	Guatemalë
+country.GW	Guine-Bisau
+country.GY	Guajanë
+country.HK	RPA i Hong-Kongut
+country.HM	Ishujt Hërd e Mekdonald
+country.HR	Kroaci
+country.HU	Hungari
+country.ID	Indonezi
+country.IE	Irlandë
+country.IL	Izrael
+country.IM	Ishulli i Manit
+country.IN	Indi
+country.IO	Territori Britanik i Oqeanit Indian
+country.IQ	Irak
+country.IS	Islandë
+country.IT	Itali
+country.JE	Xhersej
+country.JM	Xhamajkë
+country.JO	Jordani
+country.JP	Japoni
+country.KE	Kenia
+country.KG	Kirgizi
+country.KH	Kamboxhia
+country.KM	Komore
+country.KN	Shën-Kits dhe Nevis
+country.KP	Kore e Veriut
+country.KR	Kore e Jugut
+country.KW	Kuvajt
+country.KY	Ishujt Kajman
+country.KZ	Kazakistan
+country.LB	Liban
+country.LC	Shën-Luçia
+country.LI	Lihtenshtajn
+country.LK	Sri-Lankë
+country.LR	Liberi
+country.LS	Lesoto
+country.LT	Lituani
+country.LU	Luksemburg
+country.LV	Letoni
+country.LY	Libi
+country.MA	Marok
+country.MC	Monako
+country.MD	Moldavi
+country.ME	Mal i Zi
+country.MF	Sen-Marten
+country.MG	Madagaskar
+country.MH	Ishujt Marshall
+country.MK	Maqedonia e Veriut
+country.MM	Mianmar (Burmë)
+country.MN	Mongoli
+country.MO	RPA i Makaos
+country.MP	Ishujt e Marianës Veriore
+country.MQ	Martinikë
+country.MR	Mauritani
+country.MS	Montserat
+country.MT	Maltë
+country.MV	Maldive
+country.MW	Malavi
+country.MX	Meksikë
+country.MY	Malajzi
+country.MZ	Mozambik
+country.NA	Namibi
+country.NC	Kaledoni e Re
+country.NF	Ishulli Norfolk
+country.NG	Nigeri
+country.NI	Nikaragua
+country.NL	Holandë
+country.NO	Norvegji
+country.NZ	Zelandë e Re
+country.PF	Polinezia Franceze
+country.PG	Guineja e Re-Papua
+country.PH	Filipine
+country.PL	Poloni
+country.PM	Shën-Pier dhe Mikelon
+country.PN	Ishujt Pitkern
+country.PR	Porto-Riko
+country.PS	Territoret Palestineze
+country.PT	Portugali
+country.PY	Paraguai
+country.QA	Katar
+country.RE	Reunion
+country.RO	Rumani
+country.RS	Serbi
+country.RU	Rusi
+country.RW	Ruandë
+country.SA	Arabi Saudite
+country.SB	Ishujt Solomon
+country.SC	Sejshelle
+country.SE	Suedi
+country.SG	Singapor
+country.SH	Shën-Elenë
+country.SI	Slloveni
+country.SJ	Svalbard e Jan-Majen
+country.SK	Sllovaki
+country.SL	Sierra-Leone
+country.SM	San-Marino
+country.SO	Somali
+country.SR	Surinami
+country.SS	Sudani i Jugut
+country.ST	Sao-Tome e Principe
+country.SV	Salvador
+country.SX	Sint-Marten
+country.SY	Siri
+country.SZ	Esvatini
+country.TC	Ishujt Turks dhe Kaikos
+country.TD	Çad
+country.TF	Territoret Jugore Franceze
+country.TH	Tajlandë
+country.TJ	Taxhikistan
+country.TN	Tunizi
+country.TR	Turqi
+country.TT	Trinidad e Tobago
+country.TW	Tajvan
+country.TZ	Tanzani
+country.UA	Ukrainë
+country.UG	Ugandë
+country.UM	Ishujt Periferikë të SHBA-së
+country.US	SHBA
+country.UY	Uruguai
+country.VA	Vatikan
+country.VC	Shën-Vincent dhe Grenadine
+country.VE	Venezuelë
+country.VG	Ishujt e Virgjër Britanikë
+country.VI	Ishujt e Virgjër të SHBA-së
+country.WF	Uollis e Futuna
+country.YE	Jemen
+country.YT	Majotë
+country.ZA	Afrika e Jugut
+country.ZM	Zambi
+country.ZW	Zimbabve
+cur.ALL	Lekë
+cur.THB	฿
+cur.BRL
+cur.PHP

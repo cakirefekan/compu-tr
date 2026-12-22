@@ -1,0 +1,81 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	чыыһыла буотах	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	б. э. и.	б. э
+ampm	ЭИ	ЭК
+months	Тохсунньу	Олунньу	Кулун тутар	Муус устар	Ыам ыйын	Бэс ыйын	От ыйын	Атырдьых ыйын	Балаҕан ыйын	Алтынньы	Сэтинньи	ахсынньы	
+shortMonths	Тохс	Олун	Клн	Мсу	Ыам	Бэс	Отй	Атр	Блҕ	Алт	Сэт	Ахс	
+weekdays		баскыһыанньа	бэнидиэнньик	оптуорунньук	сэрэдэ	чэппиэр	Бээтиҥсэ	субуота
+shortWeekdays		бс	бн	оп	сэ	чп	бэ	сб
+date	y 'сыл' MMMM d 'күнэ', EEEE	y, MMMM d	y, MMM d	yy/M/d
+lang.ab	Абхаастыы
+lang.af	Аппырыкааныстыы
+lang.am	Амхаардыы
+lang.ar	Араабтыы
+lang.av	Аваардыы
+lang.az	Адьырбайдьаанныы
+lang.be	Бөлөрүүстүү
+lang.bg	Булҕаардыы
+lang.bn	Бенгаллыы
+lang.bo	Тибиэттии
+lang.bs	Босныйалыы
+lang.ca	Каталаанныы
+lang.ce	Чэчиэннии
+lang.cs	Чиэхтии
+lang.da	Даатскайдыы
+lang.de	Ниэмэстии
+lang.el	Гириэктии
+lang.en	Ааҥыллыы
+lang.es	Ыспаанныы
+lang.et	Эстиэнийэлии
+lang.fa	Пиэристии
+lang.fi	Пииннии
+lang.fr	Боронсуустуу
+lang.hu	Бэҥгиэрдии
+lang.hy	Эрмээннии
+lang.it	Ытаалыйалыы
+lang.ja	Дьоппуоннуу
+lang.ka	Курусууннуу
+lang.kk	Хаһаахтыы
+lang.ko	Кэриэйдии
+lang.ky	Кыргыстыы
+lang.la	Латыынныы
+lang.mn	Моҕуоллуу
+lang.ms	Малаайдыы
+lang.ne	Ньыпааллыы
+lang.pa	Пандьаабтыы
+lang.pt	Португааллыы
+lang.ro	Румыынныы
+lang.ru	Нууччалыы
+lang.sk	Словаактыы
+lang.sq	Албаанныы
+lang.ta	Тамыллыы
+lang.te	Төлүгүлүү
+lang.tg	Тадьыыктыы
+lang.tt	Татаардыы
+lang.ug	Уйгуурдуу
+lang.uk	Украйыыньыстыы
+lang.uz	Үзбиэктии
+lang.zh	Кытайдыы
+lang.zu	Зуулулуу
+country.BR	Бразилия
+country.CA	Канаада
+country.CL	Чиили
+country.CN	Кытай
+country.CU	Кууба
+country.EE	Эстония
+country.FI	Финляндия
+country.GB	Улуу Британия
+country.IE	Ирландия
+country.IM	Мэн арыы
+country.IS	Исландия
+country.JM	Дьамаайка
+country.LT	Литва
+country.LV	Латвия
+country.LY	Лиибийэ
+country.MX	Миэксикэ
+country.NO	Норвегия
+country.RU	Арассыыйа
+country.SD	Судаан
+country.SE	Швеция
+country.US	Америка Холбоһуктаах Штааттара
+cur.RUB	₽

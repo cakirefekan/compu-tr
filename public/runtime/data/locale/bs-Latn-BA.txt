@@ -1,0 +1,15 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	KM	BAM	%	‰	-
+week	2	1
+cur.NZD
+cur.MXN
+cur.XPF
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.AUD
+cur.PHP
+cur.CNY
+cur.USD

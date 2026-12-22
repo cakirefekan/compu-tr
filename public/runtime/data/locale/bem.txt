@@ -1,0 +1,55 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+ampm	uluchelo	akasuba
+months	Januari	Februari	Machi	Epreo	Mei	Juni	Julai	Ogasti	Septemba	Oktoba	Novemba	Disemba	
+shortMonths	Jan	Feb	Mac	Epr	Mei	Jun	Jul	Oga	Sep	Okt	Nov	Dis	
+weekdays		Pa Mulungu	Palichimo	Palichibuli	Palichitatu	Palichine	Palichisano	Pachibelushi
+shortWeekdays		Pa Mulungu	Palichimo	Palichibuli	Palichitatu	Palichine	Palichisano	Pachibelushi
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.ak	Ichi Akan
+lang.am	Ichi Amhari
+lang.ar	Ichi Arab
+lang.be	Ichi Belarus
+lang.bg	Ichi Bulgariani
+lang.bn	Ichi Bengali
+lang.cs	Ichi Cheki
+lang.de	Ichi Jemani
+lang.el	Ichi Griki
+lang.en	Ichi Sungu
+lang.es	Ichi Spanishi
+lang.fa	Ichi Pesia
+lang.fr	Ichi Frenchi
+lang.ha	Ichi Hausa
+lang.hi	Ichi Hindu
+lang.hu	Ichi Hangarian
+lang.id	Ichi Indonesiani
+lang.ig	Ichi Ibo
+lang.in	Ichi Indonesiani
+lang.it	Ichi Italiani
+lang.ja	Ichi Japanisi
+lang.jv	Ichi Javanisi
+lang.km	Ichi Khmer
+lang.ko	Ichi Koriani
+lang.ms	Ichi Maleshani
+lang.my	Ichi Burma
+lang.ne	Ichi Nepali
+lang.nl	Ichi Dachi
+lang.pa	Ichi Punjabi
+lang.pl	Ichi Polishi
+lang.pt	Ichi Potogisi
+lang.ro	Ichi Romaniani
+lang.ru	Ichi Rusiani
+lang.rw	Ichi Rwanda
+lang.so	Ichi Somalia
+lang.sv	Ichi Swideni
+lang.ta	Ichi Tamil
+lang.th	Ichi Thai
+lang.tr	Ichi Takishi
+lang.uk	Ichi Ukraniani
+lang.ur	Ichi Urudu
+lang.vi	Ichi Vietinamu
+lang.yo	Ichi Yoruba
+lang.zh	Ichi Chainisi
+lang.zu	Ichi Zulu
+cur.ZMW	K

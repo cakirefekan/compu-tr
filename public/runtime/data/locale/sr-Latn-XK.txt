@@ -1,0 +1,26 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	€	EUR	%	‰	-
+shortMonths	jan	feb	mart	apr	maj	jun	jul	avg	sept	okt	nov	dec	
+week	2	1
+lang.bm	bamanankan
+lang.bn	bangla
+lang.ff	fulah
+lang.ht	haićanski kreolski
+lang.lo	laoški
+lang.si	sinhalski
+lang.xh	isikosa
+lang.zu	isizulu
+country.CG	Kongo
+country.CV	Kabo Verde
+country.CZ	Češka Republika
+country.HK	SAR Hongkong
+country.KN	Sveti Kits i Nevis
+country.MO	SAR Makao
+country.PM	Sveti Pjer i Mikelon
+country.RE	Reunion
+country.UM	Manja udaljena ostrva SAD
+country.VC	Sveti Vinsent i Grenadini
+cur.KRW
+cur.NZD
+cur.VND
+cur.AUD
+cur.PHP

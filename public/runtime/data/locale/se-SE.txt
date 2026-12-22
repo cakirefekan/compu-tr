@@ -1,0 +1,4 @@
+dfs	0	 	,	‰	%	#	;	−	·10^	∞	NaN	,	 	kr	SEK	%	‰	−
+week	2	4
+cur.SEK	kr
+cur.NOK	Nkr

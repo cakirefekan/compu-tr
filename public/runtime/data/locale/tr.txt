@@ -1,0 +1,358 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	%#,##0	¤#,##0.00
+eras	MÖ	MS
+ampm	ÖÖ	ÖS
+months	Ocak	Şubat	Mart	Nisan	Mayıs	Haziran	Temmuz	Ağustos	Eylül	Ekim	Kasım	Aralık	
+shortMonths	Oca	Şub	Mar	Nis	May	Haz	Tem	Ağu	Eyl	Eki	Kas	Ara	
+weekdays		Pazar	Pazartesi	Salı	Çarşamba	Perşembe	Cuma	Cumartesi
+shortWeekdays		Paz	Pzt	Sal	Çar	Per	Cum	Cmt
+date	d MMMM y EEEE	d MMMM y	d MMM y	d.MM.y
+lang.ab	Abhazca
+lang.ae	Avestçe
+lang.af	Afrikaanca
+lang.am	Amharca
+lang.an	Aragonca
+lang.ar	Arapça
+lang.as	Assamca
+lang.av	Avar dili
+lang.az	Azerbaycan dili
+lang.ba	Başkırtça
+lang.be	Belarusça
+lang.bg	Bulgarca
+lang.bn	Bengalce
+lang.bo	Tibetçe
+lang.br	Bretonca
+lang.bs	Boşnakça
+lang.ca	Katalanca
+lang.ce	Çeçence
+lang.ch	Çamorro dili
+lang.co	Korsikaca
+lang.cr	Krice
+lang.cs	Çekçe
+lang.cu	Kilise Slavcası
+lang.cv	Çuvaşça
+lang.cy	Galce
+lang.da	Danca
+lang.de	Almanca
+lang.dv	Divehi dili
+lang.el	Yunanca
+lang.en	İngilizce
+lang.es	İspanyolca
+lang.et	Estonca
+lang.eu	Baskça
+lang.fa	Farsça
+lang.ff	Fula dili
+lang.fi	Fince
+lang.fj	Fiji dili
+lang.fo	Faroe dili
+lang.fr	Fransızca
+lang.fy	Batı Frizcesi
+lang.ga	İrlandaca
+lang.gd	İskoç Gaelcesi
+lang.gl	Galiçyaca
+lang.gn	Guarani dili
+lang.gu	Güceratça
+lang.gv	Man dili
+lang.ha	Hausa dili
+lang.he	İbranice
+lang.hi	Hintçe
+lang.hr	Hırvatça
+lang.ht	Haiti Kreyolu
+lang.hu	Macarca
+lang.hy	Ermenice
+lang.hz	Herero dili
+lang.ia	İnterlingua
+lang.id	Endonezce
+lang.ig	İbo dili
+lang.ik	İnyupikçe
+lang.in	Endonezce
+lang.is	İzlandaca
+lang.it	İtalyanca
+lang.iu	İnuktitut dili
+lang.iw	İbranice
+lang.ja	Japonca
+lang.ji	Yidiş
+lang.jv	Cava dili
+lang.ka	Gürcüce
+lang.kg	Kongo dili
+lang.kk	Kazakça
+lang.kl	Grönland dili
+lang.km	Khmer dili
+lang.kn	Kannada dili
+lang.ko	Korece
+lang.kr	Kanuri dili
+lang.ks	Keşmir dili
+lang.ku	Kürtçe
+lang.kw	Kernevekçe
+lang.ky	Kırgızca
+lang.la	Latince
+lang.lb	Lüksemburgca
+lang.li	Limburgca
+lang.lo	Lao dili
+lang.lt	Litvanca
+lang.lv	Letonca
+lang.mg	Malgaşça
+lang.mh	Marshall Adaları dili
+lang.mi	Maori dili
+lang.mk	Makedonca
+lang.ml	Malayalam dili
+lang.mn	Moğolca
+lang.mr	Marathi dili
+lang.ms	Malayca
+lang.mt	Maltaca
+lang.my	Birman dili
+lang.na	Nauru dili
+lang.nb	Norveççe Bokmål
+lang.nd	Kuzey Ndebele
+lang.ne	Nepalce
+lang.nl	Felemenkçe
+lang.nn	Norveççe Nynorsk
+lang.no	Norveççe
+lang.nr	Güney Ndebele
+lang.nv	Navaho dili
+lang.oc	Oksitan dili
+lang.oj	Ojibva dili
+lang.om	Oromo dili
+lang.or	Oriya dili
+lang.os	Osetçe
+lang.pa	Pencapça
+lang.pl	Lehçe
+lang.ps	Peştuca
+lang.pt	Portekizce
+lang.qu	Keçuva dili
+lang.rm	Romanşça
+lang.rn	Kirundi
+lang.ro	Rumence
+lang.ru	Rusça
+lang.sc	Sardunya dili
+lang.sd	Sindhi dili
+lang.se	Kuzey Laponcası
+lang.si	Sinhali dili
+lang.sk	Slovakça
+lang.sl	Slovence
+lang.sm	Samoa dili
+lang.sn	Şona dili
+lang.so	Somalice
+lang.sq	Arnavutça
+lang.sr	Sırpça
+lang.ss	Sisvati
+lang.st	Güney Sotho dili
+lang.su	Sunda dili
+lang.sv	İsveççe
+lang.sw	Svahili dili
+lang.ta	Tamilce
+lang.te	Telugu dili
+lang.tg	Tacikçe
+lang.th	Tayca
+lang.ti	Tigrinya dili
+lang.tk	Türkmence
+lang.tl	Tagalogca
+lang.tn	Setsvana
+lang.to	Tonga dili
+lang.tr	Türkçe
+lang.tt	Tatarca
+lang.tw	Tvi
+lang.ty	Tahiti dili
+lang.ug	Uygurca
+lang.uk	Ukraynaca
+lang.ur	Urduca
+lang.uz	Özbekçe
+lang.ve	Venda dili
+lang.vi	Vietnamca
+lang.wa	Valonca
+lang.wo	Volofça
+lang.xh	Zosa dili
+lang.yi	Yidiş
+lang.yo	Yorubaca
+lang.za	Zhuangca
+lang.zh	Çince
+lang.zu	Zuluca
+country.AE	Birleşik Arap Emirlikleri
+country.AF	Afganistan
+country.AG	Antigua ve Barbuda
+country.AL	Arnavutluk
+country.AM	Ermenistan
+country.AQ	Antarktika
+country.AR	Arjantin
+country.AS	Amerikan Samoası
+country.AT	Avusturya
+country.AU	Avustralya
+country.AX	Åland Adaları
+country.AZ	Azerbaycan
+country.BA	Bosna-Hersek
+country.BD	Bangladeş
+country.BE	Belçika
+country.BG	Bulgaristan
+country.BH	Bahreyn
+country.BL	Saint Barthelemy
+country.BO	Bolivya
+country.BQ	Karayip Hollandası
+country.BR	Brezilya
+country.BS	Bahamalar
+country.BT	Butan
+country.BV	Bouvet Adası
+country.BW	Botsvana
+country.CA	Kanada
+country.CC	Cocos (Keeling) Adaları
+country.CD	Kongo - Kinşasa
+country.CF	Orta Afrika Cumhuriyeti
+country.CG	Kongo - Brazavil
+country.CH	İsviçre
+country.CK	Cook Adaları
+country.CL	Şili
+country.CM	Kamerun
+country.CN	Çin
+country.CO	Kolombiya
+country.CR	Kosta Rika
+country.CU	Küba
+country.CV	Cabo Verde
+country.CX	Christmas Adası
+country.CY	Kıbrıs
+country.CZ	Çekya
+country.DE	Almanya
+country.DJ	Cibuti
+country.DK	Danimarka
+country.DM	Dominika
+country.DO	Dominik Cumhuriyeti
+country.DZ	Cezayir
+country.EC	Ekvador
+country.EE	Estonya
+country.EG	Mısır
+country.EH	Batı Sahra
+country.ER	Eritre
+country.ES	İspanya
+country.ET	Etiyopya
+country.FI	Finlandiya
+country.FK	Falkland Adaları
+country.FM	Mikronezya
+country.FO	Faroe Adaları
+country.FR	Fransa
+country.GB	Birleşik Krallık
+country.GE	Gürcistan
+country.GF	Fransız Guyanası
+country.GH	Gana
+country.GI	Cebelitarık
+country.GL	Grönland
+country.GM	Gambiya
+country.GN	Gine
+country.GQ	Ekvator Ginesi
+country.GR	Yunanistan
+country.GS	Güney Georgia ve Güney Sandwich Adaları
+country.GW	Gine-Bissau
+country.HK	Çin Hong Kong ÖİB
+country.HM	Heard Adası ve McDonald Adaları
+country.HR	Hırvatistan
+country.HU	Macaristan
+country.ID	Endonezya
+country.IE	İrlanda
+country.IL	İsrail
+country.IM	Man Adası
+country.IN	Hindistan
+country.IO	Britanya Hint Okyanusu Toprakları
+country.IQ	Irak
+country.IR	İran
+country.IS	İzlanda
+country.IT	İtalya
+country.JM	Jamaika
+country.JO	Ürdün
+country.JP	Japonya
+country.KG	Kırgızistan
+country.KH	Kamboçya
+country.KM	Komorlar
+country.KN	Saint Kitts ve Nevis
+country.KP	Kuzey Kore
+country.KR	Güney Kore
+country.KW	Kuveyt
+country.KY	Cayman Adaları
+country.KZ	Kazakistan
+country.LB	Lübnan
+country.LC	Saint Lucia
+country.LR	Liberya
+country.LT	Litvanya
+country.LU	Lüksemburg
+country.LV	Letonya
+country.MA	Fas
+country.MC	Monako
+country.ME	Karadağ
+country.MF	Saint Martin
+country.MG	Madagaskar
+country.MH	Marshall Adaları
+country.MK	Kuzey Makedonya
+country.MN	Moğolistan
+country.MO	Çin Makao ÖİB
+country.MP	Kuzey Mariana Adaları
+country.MQ	Martinik
+country.MR	Moritanya
+country.MV	Maldivler
+country.MW	Malavi
+country.MX	Meksika
+country.MY	Malezya
+country.MZ	Mozambik
+country.NA	Namibya
+country.NC	Yeni Kaledonya
+country.NE	Nijer
+country.NF	Norfolk Adası
+country.NG	Nijerya
+country.NI	Nikaragua
+country.NL	Hollanda
+country.NO	Norveç
+country.NZ	Yeni Zelanda
+country.OM	Umman
+country.PF	Fransız Polinezyası
+country.PG	Papua Yeni Gine
+country.PH	Filipinler
+country.PL	Polonya
+country.PM	Saint Pierre ve Miquelon
+country.PN	Pitcairn Adaları
+country.PR	Porto Riko
+country.PS	Filistin Bölgeleri
+country.PT	Portekiz
+country.QA	Katar
+country.RE	Reunion
+country.RO	Romanya
+country.RS	Sırbistan
+country.RU	Rusya
+country.RW	Ruanda
+country.SA	Suudi Arabistan
+country.SB	Solomon Adaları
+country.SC	Seyşeller
+country.SE	İsveç
+country.SG	Singapur
+country.SH	Saint Helena
+country.SI	Slovenya
+country.SJ	Svalbard ve Jan Mayen
+country.SK	Slovakya
+country.SO	Somali
+country.SR	Surinam
+country.SS	Güney Sudan
+country.ST	Sao Tome ve Principe
+country.SY	Suriye
+country.SZ	Esvatini
+country.TC	Turks ve Caicos Adaları
+country.TD	Çad
+country.TF	Fransız Güney Toprakları
+country.TH	Tayland
+country.TJ	Tacikistan
+country.TM	Türkmenistan
+country.TN	Tunus
+country.TT	Trinidad ve Tobago
+country.TW	Tayvan
+country.TZ	Tanzanya
+country.UA	Ukrayna
+country.UM	ABD Küçük Harici Adaları
+country.US	Amerika Birleşik Devletleri
+country.UZ	Özbekistan
+country.VA	Vatikan
+country.VC	Saint Vincent ve Grenadinler
+country.VG	Britanya Virjin Adaları
+country.VI	ABD Virjin Adaları
+country.WF	Wallis ve Futuna
+country.ZA	Güney Afrika
+country.ZM	Zambiya
+country.ZW	Zimbabve
+cur.AUD	AU$
+cur.JPY	¥
+cur.TRY	₺
+cur.USD	$
+cur.THB	฿
+cur.PHP

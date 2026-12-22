@@ -1,0 +1,448 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	கி.மு.	கி.பி.
+months	ஜனவரி	பிப்ரவரி	மார்ச்	ஏப்ரல்	மே	ஜூன்	ஜூலை	ஆகஸ்ட்	செப்டம்பர்	அக்டோபர்	நவம்பர்	டிசம்பர்	
+shortMonths	ஜன.	பிப்.	மார்.	ஏப்.	மே	ஜூன்	ஜூலை	ஆக.	செப்.	அக்.	நவ.	டிச.	
+weekdays		ஞாயிறு	திங்கள்	செவ்வாய்	புதன்	வியாழன்	வெள்ளி	சனி
+shortWeekdays		ஞாயி.	திங்.	செவ்.	புத.	வியா.	வெள்.	சனி
+date	EEEE, d MMMM, y	d MMMM, y	d MMM, y	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	அஃபார்
+lang.ab	அப்காஜியான்
+lang.ae	அவெஸ்தான்
+lang.af	ஆஃப்ரிகான்ஸ்
+lang.ak	அகான்
+lang.am	அம்ஹாரிக்
+lang.an	ஆர்கோனீஸ்
+lang.ar	அரபிக்
+lang.as	அஸ்ஸாமீஸ்
+lang.av	அவேரிக்
+lang.ay	அய்மரா
+lang.az	அசர்பைஜானி
+lang.ba	பஷ்கிர்
+lang.be	பெலாருஷியன்
+lang.bg	பல்கேரியன்
+lang.bi	பிஸ்லாமா
+lang.bm	பம்பாரா
+lang.bn	வங்காளம்
+lang.bo	திபெத்தியன்
+lang.br	பிரெட்டன்
+lang.bs	போஸ்னியன்
+lang.ca	கேட்டலான்
+lang.ce	செச்சென்
+lang.ch	சாமோரோ
+lang.co	கார்சிகன்
+lang.cr	க்ரீ
+lang.cs	செக்
+lang.cu	சர்ச் ஸ்லாவிக்
+lang.cv	சுவாஷ்
+lang.cy	வேல்ஷ்
+lang.da	டேனிஷ்
+lang.de	ஜெர்மன்
+lang.dv	திவேஹி
+lang.dz	பூடானி
+lang.ee	ஈவ்
+lang.el	கிரேக்கம்
+lang.en	ஆங்கிலம்
+lang.eo	எஸ்பரேன்டோ
+lang.es	ஸ்பானிஷ்
+lang.et	எஸ்டோனியன்
+lang.eu	பாஸ்க்
+lang.fa	பெர்ஷியன்
+lang.ff	ஃபுலா
+lang.fi	ஃபின்னிஷ்
+lang.fj	ஃபிஜியன்
+lang.fo	ஃபரோயிஸ்
+lang.fr	பிரெஞ்சு
+lang.fy	மேற்கு ஃப்ரிஷியன்
+lang.ga	ஐரிஷ்
+lang.gd	ஸ்காட்ஸ் கேலிக்
+lang.gl	காலிஸியன்
+lang.gn	க்வாரனி
+lang.gu	குஜராத்தி
+lang.gv	மேங்க்ஸ்
+lang.ha	ஹௌஸா
+lang.he	ஹீப்ரூ
+lang.hi	இந்தி
+lang.ho	ஹிரி மோட்டு
+lang.hr	குரோஷியன்
+lang.ht	ஹைத்தியன் க்ரியோலி
+lang.hu	ஹங்கேரியன்
+lang.hy	ஆர்மேனியன்
+lang.hz	ஹெரேரோ
+lang.ia	இன்டர்லிங்வா
+lang.id	இந்தோனேஷியன்
+lang.ie	இன்டர்லிங்
+lang.ig	இக்போ
+lang.ii	சிசுவான் ஈ
+lang.ik	இனுபியாக்
+lang.in	இந்தோனேஷியன்
+lang.io	இடோ
+lang.is	ஐஸ்லேண்டிக்
+lang.it	இத்தாலியன்
+lang.iu	இனுகிடூட்
+lang.iw	ஹீப்ரூ
+lang.ja	ஜப்பானியம்
+lang.ji	யெட்டிஷ்
+lang.jv	ஜாவனீஸ்
+lang.ka	ஜார்ஜியன்
+lang.kg	காங்கோ
+lang.ki	கிகுயூ
+lang.kj	குவான்யாமா
+lang.kk	கசாக்
+lang.kl	கலாலிசூட்
+lang.km	கெமெர்
+lang.kn	கன்னடம்
+lang.ko	கொரியன்
+lang.kr	கனுரி
+lang.ks	காஷ்மிரி
+lang.ku	குர்திஷ்
+lang.kv	கொமி
+lang.kw	கார்னிஷ்
+lang.ky	கிர்கிஸ்
+lang.la	லத்தின்
+lang.lb	லக்ஸம்போர்கிஷ்
+lang.lg	கான்டா
+lang.li	லிம்பர்கிஷ்
+lang.ln	லிங்காலா
+lang.lo	லாவோ
+lang.lt	லிதுவேனியன்
+lang.lu	லுபா-கடாங்கா
+lang.lv	லாட்வியன்
+lang.mg	மலகாஸி
+lang.mh	மார்ஷெலீஸ்
+lang.mi	மௌரி
+lang.mk	மாஸிடோனியன்
+lang.ml	மலையாளம்
+lang.mn	மங்கோலியன்
+lang.mr	மராத்தி
+lang.ms	மலாய்
+lang.mt	மால்டிஸ்
+lang.my	பர்மீஸ்
+lang.na	நவ்ரூ
+lang.nb	நார்வேஜியன் பொக்மால்
+lang.nd	வடக்கு தெபெலே
+lang.ne	நேபாளி
+lang.ng	தோங்கா
+lang.nl	டச்சு
+lang.nn	நார்வேஜியன் நியூநார்ஸ்க்
+lang.no	நார்வேஜியன்
+lang.nr	தெற்கு தெபெலே
+lang.nv	நவாஜோ
+lang.ny	நயன்ஜா
+lang.oc	ஒக்கிடன்
+lang.oj	ஒஜிப்வா
+lang.om	ஒரோமோ
+lang.or	ஒடியா
+lang.os	ஒசெட்டிக்
+lang.pa	பஞ்சாபி
+lang.pi	பாலி
+lang.pl	போலிஷ்
+lang.ps	பஷ்தோ
+lang.pt	போர்ச்சுகீஸ்
+lang.qu	க்வெச்சுவா
+lang.rm	ரோமான்ஷ்
+lang.rn	ருண்டி
+lang.ro	ரோமேனியன்
+lang.ru	ரஷியன்
+lang.rw	கின்யாருவான்டா
+lang.sa	சமஸ்கிருதம்
+lang.sc	சார்தீனியன்
+lang.sd	சிந்தி
+lang.se	வடக்கு சமி
+lang.sg	சாங்கோ
+lang.si	சிங்களம்
+lang.sk	ஸ்லோவாக்
+lang.sl	ஸ்லோவேனியன்
+lang.sm	சமோவான்
+lang.sn	ஷோனா
+lang.so	சோமாலி
+lang.sq	அல்பேனியன்
+lang.sr	செர்பியன்
+lang.ss	ஸ்வாடீ
+lang.st	தெற்கு ஸோதோ
+lang.su	சுண்டானீஸ்
+lang.sv	ஸ்வீடிஷ்
+lang.sw	ஸ்வாஹிலி
+lang.ta	தமிழ்
+lang.te	தெலுங்கு
+lang.tg	தஜிக்
+lang.th	தாய்
+lang.ti	டிக்ரின்யா
+lang.tk	துருக்மென்
+lang.tl	டாகாலோக்
+lang.tn	ஸ்வானா
+lang.to	டோங்கான்
+lang.tr	துருக்கிஷ்
+lang.ts	ஸோங்கா
+lang.tt	டாடர்
+lang.tw	ட்வி
+lang.ty	தஹிதியன்
+lang.ug	உய்குர்
+lang.uk	உக்ரைனியன்
+lang.ur	உருது
+lang.uz	உஸ்பெக்
+lang.ve	வென்டா
+lang.vi	வியட்நாமீஸ்
+lang.vo	ஒலாபூக்
+lang.wa	ஒவாலூன்
+lang.wo	ஓலோஃப்
+lang.xh	ஹோசா
+lang.yi	யெட்டிஷ்
+lang.yo	யோருபா
+lang.za	ஜுவாங்
+lang.zh	சீனம்
+lang.zu	ஜுலு
+country.AD	அன்டோரா
+country.AE	ஐக்கிய அரபு எமிரேட்ஸ்
+country.AF	ஆஃப்கானிஸ்தான்
+country.AG	ஆண்டிகுவா மற்றும் பார்புடா
+country.AI	அங்கியுலா
+country.AL	அல்பேனியா
+country.AM	அர்மேனியா
+country.AO	அங்கோலா
+country.AQ	அண்டார்டிகா
+country.AR	அர்ஜென்டினா
+country.AS	அமெரிக்க சமோவா
+country.AT	ஆஸ்திரியா
+country.AU	ஆஸ்திரேலியா
+country.AW	அரூபா
+country.AX	ஆலந்து தீவுகள்
+country.AZ	அசர்பைஜான்
+country.BA	போஸ்னியா & ஹெர்ஸகோவினா
+country.BB	பார்படாஸ்
+country.BD	பங்களாதேஷ்
+country.BE	பெல்ஜியம்
+country.BF	புர்கினா ஃபாஸோ
+country.BG	பல்கேரியா
+country.BH	பஹ்ரைன்
+country.BI	புருண்டி
+country.BJ	பெனின்
+country.BL	செயின்ட் பார்தேலெமி
+country.BM	பெர்முடா
+country.BN	புருனே
+country.BO	பொலிவியா
+country.BQ	கரீபியன் நெதர்லாந்து
+country.BR	பிரேசில்
+country.BS	பஹாமாஸ்
+country.BT	பூடான்
+country.BV	பொவேட் தீவு
+country.BW	போட்ஸ்வானா
+country.BY	பெலாரஸ்
+country.BZ	பெலிஸ்
+country.CA	கனடா
+country.CC	கோகோஸ் (கீலிங்) தீவுகள்
+country.CD	காங்கோ - கின்ஷாசா
+country.CF	மத்திய ஆப்ரிக்கக் குடியரசு
+country.CG	காங்கோ - ப்ராஸாவில்லே
+country.CH	ஸ்விட்சர்லாந்து
+country.CI	கோட் தி’வாயர்
+country.CK	குக் தீவுகள்
+country.CL	சிலி
+country.CM	கேமரூன்
+country.CN	சீனா
+country.CO	கொலம்பியா
+country.CR	கோஸ்டாரிகா
+country.CU	கியூபா
+country.CV	கேப் வெர்டே
+country.CW	குராகவ்
+country.CX	கிறிஸ்துமஸ் தீவு
+country.CY	சைப்ரஸ்
+country.CZ	செசியா
+country.DE	ஜெர்மனி
+country.DJ	ஜிபௌட்டி
+country.DK	டென்மார்க்
+country.DM	டொமினிகா
+country.DO	டொமினிகன் குடியரசு
+country.DZ	அல்ஜீரியா
+country.EC	ஈக்வடார்
+country.EE	எஸ்டோனியா
+country.EG	எகிப்து
+country.EH	மேற்கு சஹாரா
+country.ER	எரிட்ரியா
+country.ES	ஸ்பெயின்
+country.ET	எத்தியோப்பியா
+country.FI	பின்லாந்து
+country.FJ	ஃபிஜி
+country.FK	ஃபாக்லாந்து தீவுகள்
+country.FM	மைக்ரோனேஷியா
+country.FO	ஃபாரோ தீவுகள்
+country.FR	பிரான்ஸ்
+country.GA	கேபான்
+country.GB	யுனைடெட் கிங்டம்
+country.GD	கிரனெடா
+country.GE	ஜார்ஜியா
+country.GF	பிரெஞ்சு கயானா
+country.GG	கெர்ன்சி
+country.GH	கானா
+country.GI	ஜிப்ரால்டர்
+country.GL	கிரீன்லாந்து
+country.GM	காம்பியா
+country.GN	கினியா
+country.GP	க்வாதேலோப்
+country.GQ	ஈக்வடோரியல் கினியா
+country.GR	கிரீஸ்
+country.GS	தெற்கு ஜார்ஜியா மற்றும் தெற்கு சாண்ட்விச் தீவுகள்
+country.GT	கவுதமாலா
+country.GU	குவாம்
+country.GW	கினியா-பிஸ்ஸாவ்
+country.GY	கயானா
+country.HK	ஹாங்காங் எஸ்ஏஆர் சீனா
+country.HM	ஹேர்ட் மற்றும் மெக்டொனால்டு தீவுகள்
+country.HN	ஹோண்டூராஸ்
+country.HR	குரோஷியா
+country.HT	ஹைட்டி
+country.HU	ஹங்கேரி
+country.ID	இந்தோனேசியா
+country.IE	அயர்லாந்து
+country.IL	இஸ்ரேல்
+country.IM	ஐல் ஆஃப் மேன்
+country.IN	இந்தியா
+country.IO	பிரிட்டிஷ் இந்தியப் பெருங்கடல் பிரதேசம்
+country.IQ	ஈராக்
+country.IR	ஈரான்
+country.IS	ஐஸ்லாந்து
+country.IT	இத்தாலி
+country.JE	ஜெர்சி
+country.JM	ஜமைகா
+country.JO	ஜோர்டான்
+country.JP	ஜப்பான்
+country.KE	கென்யா
+country.KG	கிர்கிஸ்தான்
+country.KH	கம்போடியா
+country.KI	கிரிபாட்டி
+country.KM	கோமரோஸ்
+country.KN	செயின்ட் கிட்ஸ் & நெவிஸ்
+country.KP	வட கொரியா
+country.KR	தென் கொரியா
+country.KW	குவைத்
+country.KY	கெய்மென் தீவுகள்
+country.KZ	கஸகஸ்தான்
+country.LA	லாவோஸ்
+country.LB	லெபனான்
+country.LC	செயின்ட் லூசியா
+country.LI	லிச்செண்ஸ்டெய்ன்
+country.LK	இலங்கை
+country.LR	லைபீரியா
+country.LS	லெசோதோ
+country.LT	லிதுவேனியா
+country.LU	லக்ஸ்சம்பர்க்
+country.LV	லாட்வியா
+country.LY	லிபியா
+country.MA	மொராக்கோ
+country.MC	மொனாக்கோ
+country.MD	மால்டோவா
+country.ME	மான்டேனெக்ரோ
+country.MF	செயின்ட் மார்ட்டீன்
+country.MG	மடகாஸ்கர்
+country.MH	மார்ஷல் தீவுகள்
+country.MK	வடக்கு மாசிடோனியா
+country.ML	மாலி
+country.MM	மியான்மார் (பர்மா)
+country.MN	மங்கோலியா
+country.MO	மகாவ் எஸ்ஏஆர் சீனா
+country.MP	வடக்கு மரியானா தீவுகள்
+country.MQ	மார்டினிக்
+country.MR	மௌரிடானியா
+country.MS	மாண்ட்செராட்
+country.MT	மால்டா
+country.MU	மொரிசியஸ்
+country.MV	மாலத்தீவு
+country.MW	மலாவி
+country.MX	மெக்சிகோ
+country.MY	மலேசியா
+country.MZ	மொசாம்பிக்
+country.NA	நமீபியா
+country.NC	நியூ கேலிடோனியா
+country.NE	நைஜர்
+country.NF	நார்ஃபோக் தீவு
+country.NG	நைஜீரியா
+country.NI	நிகரகுவா
+country.NL	நெதர்லாந்து
+country.NO	நார்வே
+country.NP	நேபாளம்
+country.NR	நௌரு
+country.NU	நியுவே
+country.NZ	நியூசிலாந்து
+country.OM	ஓமன்
+country.PA	பனாமா
+country.PE	பெரு
+country.PF	பிரெஞ்சு பாலினேஷியா
+country.PG	பப்புவா நியூ கினியா
+country.PH	பிலிப்பைன்ஸ்
+country.PK	பாகிஸ்தான்
+country.PL	போலந்து
+country.PM	செயின்ட் பியர் & மிக்வேலான்
+country.PN	பிட்கெய்ர்ன் தீவுகள்
+country.PR	பியூர்டோ ரிகோ
+country.PS	பாலஸ்தீனிய பிரதேசங்கள்
+country.PT	போர்ச்சுக்கல்
+country.PW	பாலோ
+country.PY	பராகுவே
+country.QA	கத்தார்
+country.RE	ரீயூனியன்
+country.RO	ருமேனியா
+country.RS	செர்பியா
+country.RU	ரஷ்யா
+country.RW	ருவாண்டா
+country.SA	சவுதி அரேபியா
+country.SB	சாலமன் தீவுகள்
+country.SC	சீஷெல்ஸ்
+country.SD	சூடான்
+country.SE	ஸ்வீடன்
+country.SG	சிங்கப்பூர்
+country.SH	செயின்ட் ஹெலெனா
+country.SI	ஸ்லோவேனியா
+country.SJ	ஸ்வல்பார்டு & ஜான் மேயன்
+country.SK	ஸ்லோவாகியா
+country.SL	சியாரா லியோன்
+country.SM	சான் மரினோ
+country.SN	செனெகல்
+country.SO	சோமாலியா
+country.SR	சுரினாம்
+country.SS	தெற்கு சூடான்
+country.ST	சாவ் தோம் & ப்ரின்சிபி
+country.SV	எல் சால்வடார்
+country.SX	சின்ட் மார்டென்
+country.SY	சிரியா
+country.SZ	எஸ்வாட்டீனி
+country.TC	டர்க்ஸ் & கைகோஸ் தீவுகள்
+country.TD	சாட்
+country.TF	பிரெஞ்சு தெற்கு பிரதேசங்கள்
+country.TG	டோகோ
+country.TH	தாய்லாந்து
+country.TJ	தஜிகிஸ்தான்
+country.TK	டோகேலோ
+country.TL	திமோர்-லெஸ்தே
+country.TM	துர்க்மெனிஸ்தான்
+country.TN	டுனிசியா
+country.TO	டோங்கா
+country.TR	துருக்கியே
+country.TT	டிரினிடாட் & டொபாகோ
+country.TV	துவாலு
+country.TW	தைவான்
+country.TZ	தான்சானியா
+country.UA	உக்ரைன்
+country.UG	உகாண்டா
+country.UM	யூ.எஸ். வெளிப்புறத் தீவுகள்
+country.US	அமெரிக்கா
+country.UY	உருகுவே
+country.UZ	உஸ்பெகிஸ்தான்
+country.VA	வாடிகன் நகரம்
+country.VC	செயின்ட் வின்சென்ட் & கிரெனடைன்ஸ்
+country.VE	வெனிசுலா
+country.VG	பிரிட்டீஷ் கன்னித் தீவுகள்
+country.VI	யூ.எஸ். கன்னித் தீவுகள்
+country.VN	வியட்நாம்
+country.VU	வனுவாட்டு
+country.WF	வாலிஸ் மற்றும் ஃபுடுனா
+country.WS	சமோவா
+country.YE	ஏமன்
+country.YT	மயோட்
+country.ZA	தென் ஆப்பிரிக்கா
+country.ZM	ஜாம்பியா
+country.ZW	ஜிம்பாப்வே
+cur.JPY	¥
+cur.USD	$
+cur.THB	฿
+cur.PHP

@@ -1,0 +1,3 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	₺	TRY	%	‰	-
+week	2	1
+cur.PHP

@@ -1,0 +1,26 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	€	EUR	%	‰	-
+shortMonths	јан	феб	март	апр	мај	јун	јул	авг	септ	окт	нов	дец	
+week	2	1
+lang.bm	бамананкан
+lang.bn	бангла
+lang.ff	фулах
+lang.ht	хаићански креолски
+lang.lo	лаошки
+lang.si	синхалски
+lang.xh	исикоса
+lang.zu	исизулу
+country.CG	Конго
+country.CV	Кабо Верде
+country.CZ	Чешка Република
+country.HK	САР Хонгконг
+country.KN	Свети Китс и Невис
+country.MO	САР Макао
+country.PM	Свети Пјер и Микелон
+country.RE	Реунион
+country.UM	Мања удаљена острва САД
+country.VC	Свети Винсент и Гренадини
+cur.KRW
+cur.NZD
+cur.VND
+cur.AUD
+cur.PHP

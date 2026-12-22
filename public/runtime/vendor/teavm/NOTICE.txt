@@ -1,0 +1,25 @@
+These files are the in-browser Java compiler from the TeaVM project and compu.tr's class library:
+  compiler.wasm, compiler.wasm-runtime.js        TeaVM's in-browser javac + TeaVM (teavm-javac)
+  runtime-classlib-teavm.bin                     the class library programs are compiled with
+  compile-classlib-teavm*.bin, api-gaps-*.json   the Java API javac sees (per Java version)
+
+TeaVM and teavm-javac (https://github.com/konsoletyper/teavm-javac) are licensed under the Apache
+License 2.0. compiler.wasm contains the OpenJDK javac compiler, licensed under GPLv2 with the
+Classpath Exception (source: https://github.com/openjdk/jdk25u).
+
+The class library archives are TeaVM's, extended by compu.tr's build (classlib/build.py, one
+module per folder in classlib/modules/): many classes are OpenJDK 25's own, compiled from the
+JDK's sources (GPLv2 with the Classpath Exception), the rest compu.tr's (Apache License 2.0) and
+TeaVM's. classlib/BUILD.json lists every class the build adds or replaces, with its module, origin
+and license. The archives as downloaded are kept in classlib/teavm-orig/. All sources:
+https://github.com/cakirefekan/compu-tr
+The archives are gzip-compressed lists of [u16 name length][name][u32 size][bytes] entries.
+
+compiler.wasm (2026-12-22) is rebuilt from teavm-javac b89345a (TeaVM 0.17.0, OpenJDK jdk25u
+6c48f4e) with one change, classlib/tools/teavm-javac-source-version.patch: Compiler gains
+setSourceVersion(version), which gives javac -source <version>, so a project compiles as Java 9,
+11, 17, 21 or 25 (Java 8 projects use 9, see compile-worker.js). classlib/teavm-orig/compiler.wasm.orig is the one
+downloaded before. Build: apply the patch in a teavm-javac checkout, then with JDK 25
+  ./gradlew :compiler:buildWasmGC
+and copy compiler/build/generated/teavm/wasm-gc/compiler.wasm here.
+compile-classlib-teavm-<N>.bin and api-gaps-<N>.json come from classlib/tools/ReleaseApi.java.

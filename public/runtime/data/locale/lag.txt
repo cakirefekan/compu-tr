@@ -1,0 +1,275 @@
+eras	KSA	KA
+ampm	TOO	MUU
+months	Kʉfúngatɨ	Kʉnaanɨ	Kʉkeenda	Kwiikumi	Kwiinyambála	Kwiidwaata	Kʉmʉʉnchɨ	Kʉvɨɨrɨ	Kʉsaatʉ	Kwiinyi	Kʉsaano	Kʉsasatʉ	
+shortMonths	Fúngatɨ	Naanɨ	Keenda	Ikúmi	Inyambala	Idwaata	Mʉʉnchɨ	Vɨɨrɨ	Saatʉ	Inyi	Saano	Sasatʉ	
+weekdays		Jumapíiri	Jumatátu	Jumaíne	Jumatáano	Alamíisi	Ijumáa	Jumamóosi
+shortWeekdays		Píili	Táatu	Íne	Táano	Alh	Ijm	Móosi
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	Kɨakáani
+lang.am	Kɨmʉháari
+lang.ar	Kɨaráabu
+lang.be	Kɨberalúusi
+lang.bg	Kɨbulugária
+lang.bn	Kɨbangála
+lang.cs	Kɨchéeki
+lang.de	Kɨjerʉmáani
+lang.el	Kɨgiríki
+lang.en	Kɨɨngeréesa
+lang.es	Kɨhispánia
+lang.fa	Kɨajéemi
+lang.fr	Kɨfaráansa
+lang.ha	Kɨhaúusa
+lang.hi	Kɨhíindi
+lang.hu	Kɨhungári
+lang.id	Kɨɨndonésia
+lang.ig	Kiígibo
+lang.in	Kɨɨndonésia
+lang.it	Kɨtaliáano
+lang.ja	Kɨjapáani
+lang.jv	Kɨjáava
+lang.km	Kɨkambódia
+lang.ko	Kɨkoréa
+lang.ms	Kɨmelésia
+lang.my	Kɨbáama
+lang.ne	Kɨnepáali
+lang.nl	Kɨholáanzi
+lang.pa	Kɨpúnjabi
+lang.pl	Kɨpólandi
+lang.pt	Kɨréeno
+lang.ro	Kɨromanía
+lang.ru	Kɨrúusi
+lang.rw	Kɨnyarwáanda
+lang.so	Kɨsómáali
+lang.sv	Kɨswíidi
+lang.ta	Kɨtamíili
+lang.th	Kɨtáilandi
+lang.tr	Kɨturúuki
+lang.uk	Kɨukɨranía
+lang.ur	Kɨúrdu
+lang.vi	Kɨvietináamu
+lang.yo	Kɨyorúuba
+lang.zh	Kɨchíina
+lang.zu	Kɨzúulu
+country.AD	Andóra
+country.AE	Ʉtemi wa Kɨaráabu
+country.AF	Afuganisitáani
+country.AG	Antigúua na Baribúuda
+country.AI	Anguíila
+country.AL	Alubánia
+country.AM	Ariménia
+country.AO	Angóola
+country.AR	Ajentíina
+country.AS	Samóoa ya Amerɨ́ka
+country.AT	Áusitiria
+country.AU	Ausiteréelia
+country.AW	Arúuba
+country.AZ	Azabajáani
+country.BA	Bósinia
+country.BB	Babadóosi
+country.BD	Bangaladéeshi
+country.BE	Ʉbeligíiji
+country.BF	Bukinafáaso
+country.BG	Buligaría
+country.BH	Baharéeni
+country.BI	Burúundi
+country.BJ	Beníini
+country.BM	Berimúuda
+country.BN	Burunéei
+country.BO	Bolívia
+country.BR	Brasíili
+country.BS	Baháama
+country.BT	Butáani
+country.BW	Botiswáana
+country.BY	Belarúusi
+country.BZ	Belíise
+country.CA	Kánada
+country.CD	Jamuhúuri ya Kɨdemokurasía ya Kóongo
+country.CF	Juhúuri ya Afɨrɨka ya katɨ katɨ
+country.CG	Kóongo
+country.CH	Uswíisi
+country.CI	Ivori Kositi
+country.CK	Visíiwa vya Kúuku
+country.CL	Chíile
+country.CM	Kamerúuni
+country.CN	Chíina
+country.CO	Kolómbia
+country.CR	Kósita Rɨ́ɨka
+country.CU	Kyúuba
+country.CV	Kepuvéede
+country.CY	Kupuróosi
+country.CZ	Jamuhúuri ya Chéeki
+country.DE	Ʉjerumáani
+country.DJ	Jibúuti
+country.DK	Denimaki
+country.DM	Domínɨka
+country.DO	Jamuhúuri ya Dominɨka
+country.DZ	Alijéria
+country.EC	Íkwado
+country.EE	Estonía
+country.EG	Mísiri
+country.ER	Eriterea
+country.ES	Hisipánia
+country.ET	Ʉhabéeshi
+country.FI	Ufíini
+country.FJ	Fíiji
+country.FK	Visíiwa vya Fakulandi
+country.FM	Mikironésia
+country.FR	Ʉfaráansa
+country.GA	Gabóoni
+country.GB	Ʉɨngeréesa
+country.GD	Girenáada
+country.GE	Jójia
+country.GF	Gwiyáana yʉ Ʉfaráansa
+country.GH	Gáana
+country.GI	Jiburálita
+country.GL	Giriniláandi
+country.GM	Gámbia
+country.GN	Gíine
+country.GP	Gwadelúupe
+country.GQ	Gíine Ikwéeta
+country.GR	Ugiríki
+country.GT	Gwatemáala
+country.GU	Gwani
+country.GW	Gíine Bisáau
+country.GY	Guyáana
+country.HN	Honduráasi
+country.HR	Koréshia
+country.HT	Haíiti
+country.HU	Hungária
+country.ID	Indonésia
+country.IE	Ayaláandi
+country.IL	Isiraéeli
+country.IN	Índia
+country.IQ	Iráaki
+country.IR	Ʉajéemi
+country.IS	Aisiláandi
+country.IT	Itália
+country.JM	Jamáika
+country.JO	Jódani
+country.JP	Japáani
+country.KE	Kéenya
+country.KG	Kirigisitáani
+country.KH	Kambódia
+country.KI	Kiribáati
+country.KM	Komóoro
+country.KN	Mʉtakatíifu kitisi na Nevíisi
+country.KP	Koréa yʉ ʉtʉrʉko
+country.KR	Koréa ya Saame
+country.KW	Kʉwáiti
+country.KY	Visíiwa vya Kayimani
+country.KZ	Kazakasitáani
+country.LA	Laóosi
+country.LB	Lebanóoni
+country.LC	Mʉtakatíifu Lusíia
+country.LI	Lishentéeni
+country.LK	Siriláanka
+country.LR	Liibéria
+country.LS	Lesóoto
+country.LT	Lisuánia
+country.LU	Lasembáagi
+country.LV	Lativia
+country.LY	Líbia
+country.MA	Moróoko
+country.MC	Monáako
+country.MD	Molidóova
+country.MG	Bukíini
+country.MH	Visíiwa vya Marisháali
+country.ML	Máali
+country.MM	Miáama
+country.MN	Mongólia
+country.MP	Visiwa vya Mariana vya Kaskazini
+country.MQ	Maritiníiki
+country.MR	Moritánia
+country.MS	Monteráati
+country.MT	Málita
+country.MU	Moríisi
+country.MV	Modíivu
+country.MW	Maláawi
+country.MX	Mekisiko
+country.MY	Maleísia
+country.MZ	Musumbíiji
+country.NA	Namíbia
+country.NC	Kaledónia Ifya
+country.NE	Níija
+country.NF	Kisíiwa cha Nofifóoki
+country.NG	Niijéria
+country.NI	Nikarágʉa
+country.NL	Ʉholáanzi
+country.NO	Norwe
+country.NP	Nepáali
+country.NR	Naúuru
+country.NU	Niúue
+country.NZ	Nyuzílandi
+country.OM	Ómani
+country.PA	Panáama
+country.PE	Péeru
+country.PF	Polinésia yʉ Ʉfaráansa
+country.PG	Papúua
+country.PH	Ufilipíino
+country.PK	Pakisitáani
+country.PL	Pólandi
+country.PM	Mʉtakatíifu Peéteri na Mɨkaéeli
+country.PN	Patikaírini
+country.PR	Pwetorɨ́ɨko
+country.PS	Mweemberera wa kʉmweeri wa Gáaza
+country.PT	Ʉréeno
+country.PW	Paláau
+country.PY	Paraguáai
+country.QA	Katáari
+country.RE	Reyunióoni
+country.RO	Romaníia
+country.RU	Urúusi
+country.RW	Rwáanda
+country.SA	Saudíia Arabíia
+country.SB	Visíiwa vya Solomóoni
+country.SC	Shelishéeli
+country.SD	Sudáani
+country.SE	Uswíidi
+country.SG	Singapoo
+country.SH	Mʉtakatíifu Heléena
+country.SI	Sulovénia
+country.SK	Sulováakia
+country.SL	Seraleóoni
+country.SM	Samaríino
+country.SN	Senegáali
+country.SO	Somália
+country.SR	Surináamu
+country.ST	Sao Tóome na Pirinsipe
+country.SV	Elisalivado
+country.SY	Síria
+country.SZ	Ʉswáazi
+country.TC	Visíiwa vya Turíiki na Kaíiko
+country.TD	Cháadi
+country.TG	Tóogo
+country.TH	Táilandi
+country.TJ	Tajikisitáani
+country.TK	Tokeláau
+country.TL	Timóori yi Itʉʉmba
+country.TM	Uturukimenisitáani
+country.TN	Tunísia
+country.TO	Tóonga
+country.TR	Uturúuki
+country.TT	Tiriníida ya Tobáago
+country.TV	Tuváalu
+country.TW	Taiwáani
+country.TZ	Taansanía
+country.UA	Ʉkɨréeni
+country.UG	Ʉgáanda
+country.US	Amerɨka
+country.UY	Uruguáai
+country.UZ	Usibekisitáani
+country.VA	Vatikáani
+country.VC	Mʉtakatíifu Viséenti na Gernadíini
+country.VE	Venezuéela
+country.VG	Visíiwa vya Vigíini vya Ʉɨngeréesa
+country.VI	Visíiwa vya Vigíini vya Amerɨ́ka
+country.VN	Vietináamu
+country.VU	Vanuáatu
+country.WF	Walíisi na Futúuna
+country.WS	Samóoa
+country.YE	Yémeni
+country.YT	Mayóote
+country.ZA	Afɨrɨka ya Saame
+country.ZM	Sámbia
+country.ZW	Simbáabwe
+cur.TZS	TSh

@@ -1,0 +1,11 @@
+dfs	0	.	,	‰	%	#	;	−	e	∞	NaN	,	.	€	EUR	%	‰	−
+week	2	1
+cur.NZD
+cur.MXN
+cur.XCD
+cur.GBP
+cur.CAD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.PHP

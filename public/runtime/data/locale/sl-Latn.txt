@@ -1,0 +1,9 @@
+cur.NZD
+cur.MXN
+cur.XCD
+cur.GBP
+cur.CAD
+cur.BRL
+cur.TWD
+cur.AUD
+cur.PHP

@@ -1,0 +1,11 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+months	January	February	March	April	May	June	July	August	September	October	November	December	
+weekdays		Sunday	Monday	Tuesday	Wednesday	Thursday	Friday	Saturday
+date	EEEE, MMMM d, y	MMMM d, y	MMM d, y	M/d/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.ff	Fula
+lang.mi	Māori
+cur.JPY	¥
+cur.USD	$

@@ -1,0 +1,9 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	$	BND	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤ #,##0.00
+date	dd MMMM y	d MMMM y	d MMM y	d/MM/yy
+week	2	1
+cur.BND	$
+cur.MXN
+cur.CAD
+cur.PHP
+cur.USD

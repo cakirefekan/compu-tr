@@ -1,0 +1,279 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	п. э.	х. э.
+months	кӑрлач	нарӑс	пуш	ака	ҫу	ҫӗртме	утӑ	ҫурла	авӑн	юпа	чӳк	раштав	
+shortMonths	кӑр.	нар.	пуш	ака	ҫу	ҫӗр.	утӑ	ҫур.	авӑн	юпа	чӳк	раш.	
+weekdays		вырсарникун	тунтикун	ытларикун	юнкун	кӗҫнерникун	эрнекун	шӑматкун
+shortWeekdays		выр.	тун.	ытл.	юн.	кӗҫ.	эр.	шӑм.
+date	EEEE, d MMMM y 'ҫ'.	d MMMM y 'ҫ'.	d MMM y 'ҫ'.	dd.MM.y
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.ar	арап
+lang.bn	бенгал
+lang.cv	чӑваш
+lang.de	нимӗҫ
+lang.en	акӑлчан
+lang.es	испани
+lang.fr	франци
+lang.hi	хинди
+lang.id	индонези
+lang.in	индонези
+lang.it	итали
+lang.ja	япони
+lang.ko	корей
+lang.nl	голланди
+lang.pl	поляк
+lang.pt	португали
+lang.ru	вырӑс
+lang.th	тай
+lang.tr	турккӑ
+lang.zh	китай
+country.AD	Андорра
+country.AE	Арапсен Пӗрлешӳллӗ Эмирачӗ
+country.AF	Афганистан
+country.AG	Антигуа тата Барбуда
+country.AI	Ангилья
+country.AL	Албани
+country.AM	Армени
+country.AO	Ангола
+country.AQ	Антарктида
+country.AR	Аргентина
+country.AS	Америка Самоа
+country.AT	Австри
+country.AU	Австрали
+country.AW	Аруба
+country.AX	Аланди утравӗсем
+country.AZ	Азербайджан
+country.BA	Боснипе Герцеговина
+country.BB	Барбадос
+country.BD	Бангладеш
+country.BE	Бельги
+country.BF	Буркина-Фасо
+country.BG	Болгари
+country.BH	Бахрейн
+country.BI	Бурунди
+country.BJ	Бенин
+country.BL	Сен-Бартелеми
+country.BM	Бермуд утравӗсем
+country.BN	Бруней-Даруссалам
+country.BO	Боливи
+country.BQ	Бонэйр, Синт-Эстатиус тата Саба
+country.BR	Бразили
+country.BS	Пахам утравӗсем
+country.BT	Бутан
+country.BV	Буве утравӗ
+country.BW	Ботсвана
+country.BY	Беларуҫ
+country.BZ	Белиз
+country.CA	Канада
+country.CC	Кокос утравӗсем
+country.CD	Конго - Киншаса
+country.CF	Тӗп Африка Республики
+country.CG	Конго - Браззавиль
+country.CH	Швейцари
+country.CI	Кот-д’Ивуар
+country.CK	Кук утравӗсем
+country.CL	Чили
+country.CM	Камерун
+country.CN	Китай
+country.CO	Колумби
+country.CR	Коста-Рика
+country.CU	Куба
+country.CV	Кабо-Верде
+country.CW	Кюрасао
+country.CX	Раштав утравӗ
+country.CY	Кипр
+country.CZ	Чехи
+country.DE	Германи
+country.DJ	Джибути
+country.DK	Дани
+country.DM	Доминика
+country.DO	Доминикан Республики
+country.DZ	Алжир
+country.EC	Эквадор
+country.EE	Эстони
+country.EG	Египет
+country.EH	Анӑҫ Сахара
+country.ER	Эритрей
+country.ES	Испани
+country.ET	Эфиопи
+country.FI	Финлянди
+country.FJ	Фиджи
+country.FK	Фолкленд утравӗсем
+country.FM	Микронези
+country.FO	Фарер утравӗсем
+country.FR	Франци
+country.GA	Габон
+country.GB	Аслӑ Британи
+country.GD	Гренада
+country.GE	Грузи
+country.GF	Франци Гвиана
+country.GG	Гернси
+country.GH	Гана
+country.GI	Гибралтар
+country.GL	Гренланди
+country.GM	Гамби
+country.GN	Гвиней
+country.GP	Гваделупа
+country.GQ	Экваториаллӑ Гвиней
+country.GR	Греци
+country.GS	Кӑнтӑр Георги тата Сандвичев утравӗсем
+country.GT	Гватемала
+country.GU	Гуам
+country.GW	Гвиней-Бисау
+country.GY	Гайана
+country.HK	Гонконг (САР)
+country.HM	Херд тата Макдональд утравӗ
+country.HN	Гондурас
+country.HR	Хорвати
+country.HT	Гаити
+country.HU	Венгри
+country.ID	Индонези
+country.IE	Ирланди
+country.IL	Израиль
+country.IM	Мэн утравӗ
+country.IN	Инди
+country.IQ	Ирак
+country.IR	Иран
+country.IS	Исланди
+country.IT	Итали
+country.JE	Джерси
+country.JM	Ямайка
+country.JO	Иордани
+country.JP	Япони
+country.KE	Кени
+country.KG	Киргизи
+country.KH	Камбоджа
+country.KI	Кирибати
+country.KM	Комор утравӗсем
+country.KN	Сент-Китс тата Невис
+country.KP	КХДР
+country.KR	Корей Республики
+country.KW	Кувейт
+country.KY	Кайман утравӗсем
+country.KZ	Казахстан
+country.LA	Лаос
+country.LB	Ливан
+country.LC	Сент-Люсия
+country.LI	Лихтенштейн
+country.LK	Шри-Ланка
+country.LR	Либери
+country.LS	Лесото
+country.LT	Литва
+country.LU	Люксембург
+country.LV	Латви
+country.LY	Ливи
+country.MA	Марокко
+country.MC	Монако
+country.MD	Молдова
+country.ME	Черногори
+country.MF	Сен-Мартен
+country.MG	Мадагаскар
+country.MH	Маршаллов утравӗсем
+country.MK	Ҫурҫӗр Македони
+country.ML	Мали
+country.MM	Мьянма (Бирма)
+country.MN	Монголи
+country.MO	Макао (САР)
+country.MP	Ҫурҫӗр Мариан утравӗсем
+country.MQ	Мартиника
+country.MR	Мавритани
+country.MS	Монтсеррат
+country.MT	Мальта
+country.MU	Маврики
+country.MV	Мальдивсем
+country.MW	Малави
+country.MX	Мексика
+country.MY	Малайзи
+country.MZ	Мозамбик
+country.NA	Намиби
+country.NC	Ҫӗнӗ Каледони
+country.NE	Нигер
+country.NF	Норфолк утравӗ
+country.NG	Нигери
+country.NI	Никарагуа
+country.NL	Нидерланд
+country.NO	Норвеги
+country.NP	Непал
+country.NR	Науру
+country.NU	Ниуэ
+country.NZ	Ҫӗнӗ Зеланди
+country.OM	Оман
+country.PA	Панама
+country.PE	Перу
+country.PF	Франци Полинези
+country.PG	Папуа — Ҫӗнӗ Гвиней
+country.PH	Филиппинсем
+country.PK	Пакистан
+country.PL	Польша
+country.PM	Сен-Пьер & Микелон
+country.PN	Питкэрн утравӗсем
+country.PR	Пуэрто-Рико
+country.PS	Палестинӑн территорийӗсем
+country.PT	Португали
+country.PW	Палау
+country.PY	Парагвай
+country.QA	Катар
+country.RE	Реюньон
+country.RO	Румыни
+country.RS	Серби
+country.RU	Раҫҫей
+country.RW	Руанда
+country.SA	Сауд Аравийӗ
+country.SB	Соломон утравӗсем
+country.SC	Сейшел утравӗсем
+country.SD	Судан
+country.SE	Швеци
+country.SG	Сингапур
+country.SH	Сӑваплӑ Елена утравӗ
+country.SI	Словени
+country.SJ	Шпицберген тата Ян-Майен
+country.SK	Словаки
+country.SL	Сьерра-Леоне
+country.SM	Сан-Марино
+country.SN	Сенегал
+country.SO	Сомали
+country.SR	Суринам
+country.SS	Кӑнтӑр Судан
+country.ST	Сан-Томе тата Принсипи
+country.SV	Сальвадор
+country.SX	Синт-Мартен
+country.SY	Сири
+country.SZ	Эсватини
+country.TC	Тёркс тата Кайкос утравӗсем
+country.TD	Чад
+country.TF	Франци Кӑнтӑр территорийӗсем
+country.TG	Того
+country.TH	Таиланд
+country.TJ	Таджикистан
+country.TK	Токелау
+country.TL	Хӗвелтухӑҫ Тимор
+country.TM	Туркменистан
+country.TN	Тунис
+country.TO	Тонга
+country.TR	Турци
+country.TT	Тринидад тата Тобаго
+country.TV	Тувалу
+country.TW	Тайвань
+country.TZ	Танзани
+country.UA	Украина
+country.UG	Уганда
+country.UM	Тулашӗнчи утравӗсем (АПШ)
+country.US	Пӗрлешӗннӗ Штатсем
+country.UY	Уругвай
+country.UZ	Узбекистан
+country.VA	Ватикан
+country.VC	Сент-Винсент тата Гренадины
+country.VE	Венесуэла
+country.VG	Британин Виргини утравӗсем
+country.VI	Виргини утравӗсем (АПШ)
+country.VN	Вьетнам
+country.VU	Вануату
+country.WF	Уоллис тата Футуна
+country.WS	Самоа
+country.YE	Йемен
+country.YT	Майотта
+country.ZA	Кӑнтӑр Африка Республики
+country.ZM	Замби
+country.ZW	Зимбабве
+cur.RUB	₽
+cur.USD	$

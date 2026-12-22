@@ -1,0 +1,73 @@
+{
+  "title": "Thread API of later JDKs",
+  "description": "Thread.State and getState, ThreadGroup and the constructors taking one, onSpinWait (gives other threads a turn), sleep with nanoseconds, getAllStackTraces (the live threads; TeaVM keeps no stacks); ExceptionInInitializerError and IllegalThreadStateException (OpenJDK 25); Math.multiplyHigh/unsignedMultiplyHigh, ClassLoader.loadClass, Reference.reachabilityFence. What OpenJDK's java.util.concurrent uses and TeaVM lacked.",
+  "origin": "OpenJDK 25 (src.zip, unchanged) and compu.tr",
+  "license": "GPL-2.0-only WITH Classpath-exception-2.0 (OpenJDK sources), Apache-2.0 (compu.tr)",
+  "jdk": [
+    "java/lang/ExceptionInInitializerError.java",
+    "java/lang/IllegalThreadStateException.java",
+    "java/io/ObjectStreamField.java",
+    "java/io/InvalidObjectException.java"
+  ],
+  "rt": [
+    "org/teavm/classlib/java/lang/TThread$State.java",
+    "org/teavm/classlib/java/lang/TThreadGroup.java"
+  ],
+  "mixins": [
+    {
+      "target": "org/teavm/classlib/java/lang/TThread",
+      "source": "mixins/TThread__Mixin.java",
+      "rename": [
+        "start()V:start$orig"
+      ],
+      "inner": [
+        "org/teavm/classlib/java/lang/TThread$State:State:16409"
+      ],
+      "constructors": [
+        "(Ljava/lang/ThreadGroup;Ljava/lang/Runnable;)V|(Lorg/teavm/classlib/java/lang/TRunnable;)V|2",
+        "(Ljava/lang/ThreadGroup;Ljava/lang/String;)V|(Ljava/lang/String;)V|2",
+        "(Ljava/lang/ThreadGroup;Ljava/lang/Runnable;Ljava/lang/String;)V|(Lorg/teavm/classlib/java/lang/TRunnable;Ljava/lang/String;)V|2,3",
+        "(Ljava/lang/ThreadGroup;Ljava/lang/Runnable;Ljava/lang/String;J)V|(Lorg/teavm/classlib/java/lang/TRunnable;Ljava/lang/String;)V|2,3",
+        "(Ljava/lang/ThreadGroup;Ljava/lang/Runnable;Ljava/lang/String;JZ)V|(Lorg/teavm/classlib/java/lang/TRunnable;Ljava/lang/String;)V|2,3"
+      ]
+    },
+    {
+      "target": "org/teavm/classlib/java/lang/TClassLoader",
+      "source": "mixins/TClassLoader__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/lang/TMath",
+      "source": "mixins/TMath__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/lang/ref/TReference",
+      "source": "mixins/ref/TReference__Mixin.java"
+    }
+  ],
+  "api": {
+    "fromJdk": [
+      "java/lang/Thread$State",
+      "java/lang/ThreadGroup"
+    ],
+    "jdkMembers": {
+      "java/lang/Thread": {
+        "members": [
+          "getState",
+          "getThreadGroup",
+          "onSpinWait",
+          "setContextClassLoader",
+          "sleep",
+          "threadId",
+          "isVirtual",
+          "getAllStackTraces"
+        ],
+        "inner": [
+          "java/lang/Thread$State:State:16409"
+        ]
+      }
+    }
+  },
+  "linkGaps": {
+    "method java.lang.ExceptionInInitializerError.setCause(Ljava/lang/Throwable;)V": "ExceptionInInitializerError.readObject (deserialization), which never runs here"
+  }
+}

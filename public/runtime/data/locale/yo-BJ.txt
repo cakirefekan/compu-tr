@@ -1,0 +1,117 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	F CFA	XOF	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0
+ampm	Àárɔ̀	Ɔ̀sán
+months	Oshù Shɛ́rɛ́	Oshù Èrèlè	Oshù Ɛrɛ̀nà	Oshù Ìgbé	Oshù Ɛ̀bibi	Oshù Òkúdu	Oshù Agɛmɔ	Oshù Ògún	Oshù Owewe	Oshù Ɔ̀wàrà	Oshù Bélú	Oshù Ɔ̀pɛ̀	
+shortMonths	Oshù Shɛ́rɛ́	Oshù Èrèlè	Oshù Ɛrɛ̀nà	Oshù Ìgbé	Oshù Ɛ̀bibi	Oshù Òkúdu	Oshù Agɛmɔ	Oshù Ògún	Oshù Owewe	Oshù Ɔ̀wàrà	Oshù Bélú	Oshù Ɔ̀pɛ̀	
+weekdays		Ɔjɔ́ Àìkú	Ɔjɔ́ Ajé	Ɔjɔ́ Ìsɛ́gun	Ɔjɔ́rú	Ɔjɔ́bɔ	Ɔjɔ́ Ɛtì	Ɔjɔ́ Àbámɛ́ta
+shortWeekdays		Àìkú	Ajé	Ìsɛ́gun	Ɔjɔ́rú	Ɔjɔ́bɔ	Ɛtì	Àbámɛ́ta
+week	2	1
+lang.cu	Èdè Síláfííkì Ilé Ìjɔ́sìn
+lang.cv	Èdè Shufasi
+lang.en	Èdè Gɛ̀ɛ́sì
+lang.es	Èdè Sípáníìshì
+lang.id	Èdè Indonéshíà
+lang.ie	Èdè àtɔwɔ́dá
+lang.ii	Shíkuán Yì
+lang.in	Èdè Indonéshíà
+lang.kk	Kashakì
+lang.ks	Kashímirì
+lang.ku	Kɔdishì
+lang.kw	Èdè Kɔ́nììshì
+lang.lb	Lùshɛ́mbɔ́ɔ̀gì
+lang.nb	Nɔ́ɔ́wè Bokímàl
+lang.nl	Èdè Dɔ́ɔ̀shì
+lang.nn	Nɔ́ɔ́wè Nínɔ̀sìkì
+lang.oc	Èdè Ɔ̀kísítáànì
+lang.om	Òròmɔ́
+lang.os	Ɔshɛ́tíìkì
+lang.pt	Èdè Pɔtogí
+lang.qu	Kúɛ́ńjùà
+lang.rm	Rómáǹshì
+lang.ru	Èdè Rɔ́shíà
+lang.sn	Shɔnà
+lang.tr	Èdè Tɔɔkisi
+lang.ug	Yúgɔ̀
+lang.vo	Fɔ́lápùùkù
+lang.wo	Wɔ́lɔ́ɔ̀fù
+lang.za	Shúwáànù
+lang.zh	Edè Sháínà
+lang.zu	Èdè Shulu
+country.AE	Ɛmirate ti Awɔn Arabu
+country.AS	Sámóánì ti Orílɛ́ède Àméríkà
+country.AX	Àwɔn Erékùsù ti Aland
+country.AZ	Asɛ́bájánì
+country.BA	Bɔ̀síníà àti Ɛtisɛgófínà
+country.BE	Bégíɔ́mù
+country.BJ	Bɛ̀nɛ̀
+country.BL	Ìlú Bátílɛ́mì
+country.BN	Búrúnɛ́lì
+country.BO	Bɔ̀lífíyà
+country.BQ	Kàríbíánì ti Nɛ́dálándì
+country.BW	Bɔ̀tìsúwánà
+country.BZ	Bèlísɛ̀
+country.CH	switishilandi
+country.CL	Shílè
+country.CN	Sháínà
+country.CZ	Shɛ́ɛ́kì
+country.DJ	Díbɔ́ótì
+country.DK	Dɛ́mákì
+country.EH	Ìwɔ̀òòrùn Sàhárà
+country.FO	Àwɔn Erékùsù ti Faroe
+country.GB	Gɛ̀ɛ́sì
+country.GE	Gɔgia
+country.GF	Firenshi Guana
+country.GS	Gúúsù Georgia àti Gúúsù Àwɔn Erékùsù Sandwich
+country.HK	Agbègbè Ìshàkóso Ìshúná Hong Kong Tí Shánà Ń Darí
+country.ID	Indonéshíà
+country.IL	Iserɛli
+country.IM	Erékùshù ilɛ̀ Man
+country.IS	Ashilandi
+country.JE	Jɛsì
+country.JO	Jɔdani
+country.KG	Kurishisitani
+country.KP	Guusu Kɔria
+country.KR	Ariwa Kɔria
+country.KZ	Kashashatani
+country.LC	Lushia
+country.LI	Lɛshitɛnisiteni
+country.MH	Etikun Máshali
+country.MO	Agbègbè Ìshàkóso Pàtàkì Macao
+country.MZ	Moshamibiku
+country.NF	Erékùsù Nɔ́úfókì
+country.NO	Nɔɔwii
+country.NZ	Shilandi Titun
+country.OM	Ɔɔma
+country.PF	Firenshi Polinesia
+country.PM	Pɛɛri ati mikuloni
+country.PR	Pɔto Riko
+country.PS	Agbègbè ara Palɛsítínì
+country.PT	Pɔ́túgà
+country.RS	Sɛ́bíà
+country.RU	Rɔshia
+country.SC	Sheshɛlɛsi
+country.SH	Hɛlena
+country.SJ	Sífábáàdì àti Jánì Máyɛ̀nì
+country.SN	Sɛnɛga
+country.ST	Sao tomi ati piriishipi
+country.SV	Ɛɛsáfádò
+country.SX	Síntì Mátɛ́ɛ̀nì
+country.SZ	Sashiland
+country.TC	Tɔɔki ati Etikun Kakɔsi
+country.TD	Shààdì
+country.TF	Agbègbè Gúúsù Faranshé
+country.TL	Tímɔ̀ Lɛsiti
+country.TM	Tɔ́kìmɛ́nísítànì
+country.TN	Tunishia
+country.TR	Tɔɔki
+country.UM	Àwɔn Erékùsù Kékèké Agbègbè US
+country.US	Amɛrikà
+country.UZ	Nshibɛkisitani
+country.VC	Fisɛnnti ati Genadina
+country.VE	Fɛnɛshuɛla
+country.VI	Etikun Fagini ti Amɛrika
+country.VN	Fɛtinami
+country.WS	Samɔ
+country.ZA	Gúúshù Áfíríkà
+country.ZM	Shamibia
+country.ZW	Shimibabe

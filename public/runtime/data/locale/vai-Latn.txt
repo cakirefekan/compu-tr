@@ -1,0 +1,296 @@
+months	Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sep	Oct	Nov	Dec	
+shortMonths	Jan	Feb	Mar	Apr	May	Jun	Jul	Aug	Sep	Oct	Nov	Dec	
+weekdays		lahadi	tɛɛnɛɛ	talata	alaba	aimisa	aijima	siɓiti
+shortWeekdays		lahadi	tɛɛnɛɛ	talata	alaba	aimisa	aijima	siɓiti
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.ak	Akaŋ
+lang.am	Amihári
+lang.ar	Lahabu
+lang.be	Bhelarusaŋ
+lang.bg	Bhɔgerɛŋ
+lang.bn	Bhɛŋgáli
+lang.cs	Chɛ
+lang.de	Jamáĩ
+lang.el	Hɛlɛŋ
+lang.en	Poo
+lang.es	Panyɛĩ
+lang.fa	Pɛɛsiyɛŋ
+lang.fr	Fɛŋsi
+lang.ha	Hawusa
+lang.hi	Híiŋdi
+lang.hu	Hɔŋgérɛŋ
+lang.id	Índonisiyɛŋ
+lang.ig	Ígbo
+lang.in	Índonisiyɛŋ
+lang.it	Itáliyɛŋ
+lang.ja	Japaníĩ
+lang.jv	Javaníĩ
+lang.km	Kimɛɛ̃ tɛ
+lang.ko	Koríyɛŋ
+lang.ms	Maléee
+lang.my	Bhɛmísi
+lang.ne	Nipali
+lang.nl	Dɔchi
+lang.pa	Puŋjabhi
+lang.pl	Pɔ́lési
+lang.pt	Potokíi
+lang.ro	Romíniyɛŋ
+lang.ru	Rɔshiyɛŋ
+lang.rw	Rawunda
+lang.so	Somáli
+lang.sv	Súwídɛŋ
+lang.ta	Tamíli
+lang.th	Tái
+lang.tr	Tɔ́ki
+lang.uk	Yukureniyɛŋ
+lang.ur	Ɔdu
+lang.vi	Viyamíĩ
+lang.yo	Yóróbha
+lang.zh	Chaniĩ
+lang.zu	Zúlu
+country.AD	Aŋdóra
+country.AE	Yunaitɛ Arabhi Ɛmire
+country.AF	Afigándesitaŋ
+country.AG	Aŋtígwa Ɓahabhuda
+country.AI	Aŋgíla
+country.AL	Abhaniya
+country.AM	Améniya
+country.AO	Aŋgóla
+country.AQ	Antarctica
+country.AR	Ajɛŋtína
+country.AS	Poo Sambowa
+country.AT	Ɔ́situwa
+country.AU	Ɔsituwéeliya
+country.AW	Arubha
+country.AX	Åland Islands
+country.AZ	Azabhaijaŋ
+country.BA	Bhɔsiniya
+country.BB	Bhabhedo
+country.BD	Bhangiladɛ̀shi
+country.BE	Bhɛgiyɔŋ
+country.BF	Bhokina Fáso
+country.BG	Bhɔgeriya
+country.BH	Bharɛŋ
+country.BI	Bhurundi
+country.BJ	Bhɛni
+country.BL	St. Barthélemy
+country.BM	Bhɛmuda
+country.BN	Bhurunɛĩ
+country.BO	Bholiviya
+country.BQ	Caribbean Netherlands
+country.BR	Bhurazeli
+country.BS	Bahámasi
+country.BT	Bhutaŋ
+country.BV	Bouvet Island
+country.BW	Bhosuwana
+country.BY	Bhɛlarusi
+country.BZ	Bheliz
+country.CA	Kánáda
+country.CC	Cocos (Keeling) Islands
+country.CD	Avorekoo
+country.CF	Áfíríka Lumaã Tɛ Boloe
+country.CG	Kóngo
+country.CH	Suweza Lumaã
+country.CI	Kódivówa
+country.CK	Kóki Tiŋŋɛ
+country.CL	Chéli
+country.CM	Kameruŋ
+country.CN	Cháína
+country.CO	Kɔlɔmbiya
+country.CR	Kósíta Ríko
+country.CU	Kiyubha
+country.CV	Kepi Vɛdi Tiŋŋɛ
+country.CW	Curaçao
+country.CX	Christmas Island
+country.CY	Saɛpurɔ
+country.CZ	Chɛki Boloe
+country.DE	Jamáĩ
+country.DJ	Jibhuti
+country.DK	Danimaha
+country.DM	Domíiníka
+country.DO	Domíiníka Ɓoloe
+country.DZ	Agiriya
+country.EC	Ɛ́kúwédɔ
+country.EE	Ɛsitóninya
+country.EG	Míséla
+country.EH	Western Sahara
+country.ER	Ɛritera
+country.ES	Panyɛĩ
+country.ET	Ítiyópiya
+country.FI	Fiŋlɛŋ
+country.FJ	Fíji
+country.FK	Fáháki Luma Tiŋŋɛ
+country.FM	Mikonisiya
+country.FO	Faroe Islands
+country.FR	Fɛŋsi
+country.GA	Gabhɔŋ
+country.GB	Yunaitɛ Kíŋdɔŋ
+country.GD	Gurinéda
+country.GE	Jɔɔjiya
+country.GF	Fɛŋsi Giwana
+country.GG	Guernsey
+country.GH	Gana
+country.GI	Jibhurata
+country.GL	Jamba Kuwa Lumaã
+country.GM	Gambiya
+country.GN	Gini
+country.GP	Guwadelupe
+country.GQ	Dúúnyá Tɛ Giini
+country.GR	Hɛlɛŋ
+country.GS	South Georgia & South Sandwich Islands
+country.GT	Guwatɛmala
+country.GU	Guwami
+country.GW	Gini Bhisawo
+country.GY	Guyana
+country.HM	Heard & McDonald Islands
+country.HN	Hɔndura
+country.HR	Koresiya
+country.HT	Háiti
+country.HU	Hɔ́ngare
+country.ID	Índonisiya
+country.IE	Áre Lumaã
+country.IL	Bhanísiláila
+country.IM	Isle of Man
+country.IN	Índiya
+country.IQ	Iraki
+country.IR	Iraŋ
+country.IS	Áisi Lumaã
+country.IT	Ítali
+country.JE	Jersey
+country.JM	Jamaika
+country.JO	Jɔɔdaŋ
+country.JP	Japaŋ
+country.KE	Kénya
+country.KG	Kigisitaŋ
+country.KH	Kaŋbhodiya
+country.KI	Kiribhati
+country.KM	Komorosi
+country.KN	Siŋ Kisi ɓɛ́ Nevisi
+country.KP	Koriya Kɔi Kaŋndɔ
+country.KR	Koriya Kɔi Leŋŋɛ Lɔ
+country.KW	Kuweti
+country.KY	Keemaŋ Tiŋŋɛ
+country.KZ	Kazasitaŋ
+country.LA	Lawosi
+country.LB	Lebhanɔ
+country.LC	Siŋ Lusiya
+country.LI	Liechtenstein
+country.LK	Suri Laŋka
+country.LR	Laibhiya
+country.LS	Lisóto
+country.LT	Lituweninya
+country.LU	Lusimbɔ
+country.LV	Lativiya
+country.LY	Lebhiya
+country.MA	Mɔroko
+country.MC	Mɔnako
+country.MD	Mɔlidova
+country.ME	Montenegro
+country.MF	St. Martin
+country.MG	Madagasita
+country.MH	Masha Tiŋŋɛ
+country.ML	Mali
+country.MM	Miyamaha
+country.MN	Mɔngoliya
+country.MO	Macao SAR China
+country.MP	Kɔi Kaŋndɔ Mariyana Tiŋŋɛ
+country.MQ	Matiniki
+country.MR	Mɔretaninya
+country.MS	Mɔserati
+country.MT	Malita
+country.MU	Mɔreshɔ
+country.MV	Malidavi
+country.MW	Malawi
+country.MX	Mɛsíko
+country.MY	Malesiya
+country.MZ	Mozambiki
+country.NA	Namibiya
+country.NC	Kalidoninya Námaá
+country.NE	Naĩja
+country.NF	Nɔfɔ Tiŋŋɛ
+country.NG	Naĩjiriya
+country.NI	Nikaraguwa
+country.NL	Nidɔlɛŋ
+country.NO	Nɔɔwe
+country.NP	Nepa
+country.NR	Noru
+country.NU	Niwe
+country.NZ	Zilɛŋ Námaá
+country.OM	Omaŋ
+country.PA	Panama
+country.PE	Pɛru
+country.PF	Fɛŋsi Polinísiya
+country.PG	Papuwa Gini Námaá
+country.PH	Félepiŋ
+country.PK	Pakisitaŋ
+country.PL	Pólɛŋ
+country.PM	Siŋ Piiyɛ ɓɛ́ Mikelɔŋ
+country.PN	Pitikɛŋ
+country.PR	Piyuto Riko
+country.PS	Palesitininya Tele Jii Kɔiyɛ lá hĩ Gaza
+country.PT	Potokíi
+country.PW	Palo
+country.PY	Paragɔe
+country.QA	Kataha
+country.RE	Renyɔɔ̃
+country.RO	Romininya
+country.RS	Serbia
+country.RU	Rɔshiya
+country.RW	Rawunda
+country.SA	Lahabu
+country.SB	Sulaimaãna Tiŋŋɛ
+country.SC	Seshɛɛ
+country.SD	Sudɛŋ
+country.SE	Suwidɛŋ
+country.SG	Síingapoo
+country.SH	Siŋ Hɛlina
+country.SI	Suloveninya
+country.SJ	Svalbard & Jan Mayen
+country.SK	Sulovakiya
+country.SL	Gbeya Bahawɔ
+country.SM	Saŋ Marindo
+country.SN	Sinigaha
+country.SO	Somaliya
+country.SR	Surinambe
+country.SS	South Sudan
+country.ST	Sawo Tombe ɓɛ a Gbawoe
+country.SV	Ɛlɛ Sávádɔ
+country.SX	Sint Maarten
+country.SY	Síyaŋ
+country.SZ	Suwazi Lumaã
+country.TC	Tukisi ɓɛ̀ Kaikóosi Tiŋŋɛ
+country.TD	Chádi
+country.TF	French Southern Territories
+country.TG	Togo
+country.TH	Tai Lumaã
+country.TJ	Tajikisitaŋ
+country.TK	Tokelo
+country.TL	Tele Ɓɔ́ Timɔɔ̃
+country.TM	Tukimɛnisitaŋ
+country.TN	Tunisiya
+country.TO	Tɔnga
+country.TR	Tɔ́ɔ́ki
+country.TT	Turindeda ɓɛ́ Tobhego
+country.TV	Tuválu
+country.TW	Taiwaŋ
+country.TZ	Taŋzaninya
+country.UA	Yukuréŋ
+country.UG	Yuganda
+country.UM	U.S. Outlying Islands
+country.US	Poo
+country.UY	Yuwegɔwe
+country.UZ	Yubhɛkisitaŋ
+country.VA	Vatikaŋ Ɓoloe
+country.VC	Siŋ Viŋsi
+country.VE	Vɛnɛzuwela
+country.VG	Jengéesi Bhɛɛ Lɔ Musu Tiŋŋɛ
+country.VI	Poo Bhɛɛ lɔ Musu Tiŋŋɛ
+country.VN	Viyanami
+country.VU	Vanuwátu
+country.WF	Walísi
+country.WS	Samowa
+country.YE	Yemɛni
+country.YT	Mavote
+country.ZA	Afirika Kɔi Leŋŋɛ Lɔ
+country.ZM	Zambiya
+country.ZW	Zimbabhuwe

@@ -1,0 +1,58 @@
+[
+ {
+  "name": "class-names",
+  "files": [
+   "Main.java"
+  ],
+  "input": false
+ },
+ {
+  "name": "concurrency",
+  "files": [
+   "Main.java"
+  ],
+  "input": false
+ },
+ {
+  "name": "locale-default-tr",
+  "files": [
+   "Main.java"
+  ],
+  "input": false
+ },
+ {
+  "name": "locale-format",
+  "files": [
+   "Main.java"
+  ],
+  "input": false
+ },
+ {
+  "name": "locale-numbers",
+  "files": [
+   "Main.java"
+  ],
+  "input": false
+ },
+ {
+  "name": "regex-scanner",
+  "files": [
+   "Main.java"
+  ],
+  "input": true
+ },
+ {
+  "name": "scanner-tokens",
+  "files": [
+   "Main.java"
+  ],
+  "input": false
+ },
+ {
+  "name": "streams",
+  "files": [
+   "Main.java"
+  ],
+  "input": false
+ }
+]

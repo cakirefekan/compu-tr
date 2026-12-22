@@ -1,0 +1,10 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	F CFA	XOF	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0 ¤
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+week	2	1
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

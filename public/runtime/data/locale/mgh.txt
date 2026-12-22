@@ -1,0 +1,187 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+eras	HY	YY
+ampm	wichishu	mchochil’l
+months	Mweri wo kwanza	Mweri wo unayeli	Mweri wo uneraru	Mweri wo unecheshe	Mweri wo unethanu	Mweri wo thanu na mocha	Mweri wo saba	Mweri wo nane	Mweri wo tisa	Mweri wo kumi	Mweri wo kumi na moja	Mweri wo kumi na yel’li	
+shortMonths	Kwa	Una	Rar	Che	Tha	Moc	Sab	Nan	Tis	Kum	Moj	Yel	
+weekdays		Sabato	Jumatatu	Jumanne	Jumatano	Arahamisi	Ijumaa	Jumamosi
+shortWeekdays		Sab	Jtt	Jnn	Jtn	Ara	Iju	Jmo
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	Ikan
+lang.am	Imhari
+lang.ar	Iarabu
+lang.be	Ibelausi
+lang.bg	Ibulgaria
+lang.bn	Ibangla
+lang.cs	Icheki
+lang.de	Ijerimani
+lang.el	Igiriki
+lang.en	Ingilishi
+lang.es	Ihispaniola
+lang.fa	Iajemi
+lang.fr	Ifaransa
+lang.ha	Ihausa
+lang.hi	Ihindi
+lang.hu	Ihungari
+lang.it	Italiano
+lang.ja	Ijapani
+lang.jv	Ijava
+lang.km	Ikambodia
+lang.ko	Ikorea
+lang.ms	Imalesia
+lang.my	Iburma
+lang.ne	Inepali
+lang.nl	Iholanzi
+lang.pa	Ipunjabi
+lang.pl	Ipolandi
+lang.pt	Nreno
+lang.ro	Iromania
+lang.ru	Irisi
+lang.rw	Inyaranda
+lang.so	Isomali
+lang.sv	Iswidi
+lang.ta	Itamil
+lang.th	Itailandi
+lang.tr	Ituruki
+lang.uk	Iukran
+lang.ur	Ihurdu
+lang.vi	Ivyetinamu
+lang.yo	Iyoruba
+lang.zh	Ichina
+lang.zu	Izulu
+country.AD	Uandora
+country.AF	Ufugustani
+country.AL	Ualbania
+country.AS	Usamoa ya Marekani
+country.AZ	Uazabajani
+country.BI	Urundi
+country.BJ	Ubelin
+country.CA	Ukanada
+country.CG	Ukongo
+country.CH	Uswisi
+country.CI	Ukodiva
+country.CL	Uchile
+country.CN	Uchina
+country.CO	Ukolombia
+country.CU	Ukuba
+country.CY	Ukuprosi
+country.CZ	Ucheki
+country.DJ	Ujibuti
+country.DK	Udenimaka
+country.DM	Udominika
+country.DZ	Alujeria
+country.EG	Umisiri
+country.ER	Uriterea
+country.ES	Uhispania
+country.ET	Uhabeshi
+country.FI	Ufini
+country.FJ	Ufiji
+country.FR	Ufaransa
+country.GA	Ugaboni
+country.GD	Ugrenada
+country.GE	Ujojia
+country.GF	Ufaransa yo Gwaya
+country.GH	Ugana
+country.GI	Ujibralta
+country.GL	Ugrinlandi
+country.GM	Ugambia
+country.GN	Ugine
+country.GP	Ugwadelupe
+country.GT	Ugwatemala
+country.GU	Ugwam
+country.GW	Uginebisau
+country.GY	Uguyana
+country.HN	Uhondurasi
+country.HR	Ukorasia
+country.HT	Uhaiti
+country.HU	Uhungaria
+country.ID	Undonesia
+country.IE	Uayalandi
+country.IL	Uisraeli
+country.IN	Uhindini
+country.IQ	Wiraki
+country.IT	Italia
+country.JM	Ujamaika
+country.JO	Uyordani
+country.JP	Ujapani
+country.KE	Ukenya
+country.KH	Ukambodia
+country.KM	Ukomoro
+country.KN	Usantakitzi na Nevis
+country.KP	Ukorea Kaskazini
+country.KR	Ukorea Kusini
+country.KZ	Ukazakistani
+country.LB	Ulebanoni
+country.LC	Usantalusia
+country.LI	Ushenteni
+country.LK	Usirilanka
+country.LR	Uliberia
+country.LS	Ulesoto
+country.LT	Utwania
+country.LU	Usembaji
+country.LV	Ulativia
+country.LY	Ulibya
+country.ME	Umantegro
+country.MG	Ubukini
+country.MW	Umalawi
+country.MZ	Umozambiki
+country.NE	Unijeri
+country.NG	Unijeria
+country.NO	Unorwe
+country.OM	Uomani
+country.PA	Upanama
+country.PE	Uperuu
+country.PF	Ufaransa yo Potina
+country.PG	Upapua
+country.PH	Ufilipino
+country.PK	Upakistani
+country.PL	Upolandi
+country.PM	Usantapieri na Mikeloni
+country.PN	Upitkairni
+country.PR	Upwetoriko
+country.PY	Paragwai
+country.QA	Ukatari
+country.RE	Uriyunioni
+country.RO	Uromania
+country.RW	Urwanda
+country.SA	Usaudi
+country.SC	Ushelisheli
+country.SD	Usudani
+country.SE	Uswidi
+country.SG	Usingapoo
+country.SH	Usantahelena
+country.SI	Uslovenia
+country.SK	Uslovakia
+country.SM	Usamarino
+country.SN	Usenegali
+country.SO	Usomalia
+country.SR	Usurinamu
+country.ST	Usao Tome na Principe
+country.SV	Usalavado
+country.SY	Usiria
+country.SZ	Uswazi
+country.TD	Uchadi
+country.TG	Utogo
+country.TH	Utailandi
+country.TJ	Ujikistani
+country.TK	Utokelau
+country.TL	Utimo Mashariki
+country.TM	Uturukimenistani
+country.TN	Utunisia
+country.TO	Utonga
+country.TR	Utuki
+country.TT	Utrinidad na Tobago
+country.TV	Utuvalu
+country.TZ	Utanzania
+country.US	Umarekani
+country.VA	Uvatikani
+country.VC	Usantavisenti na Grenadini
+country.VE	Uvenezuela
+country.VN	Uvietinamu
+country.VU	Uvanuatu
+country.WF	Uwalis na Futuna
+country.WS	Usamoa
+country.YE	Uyemeni
+country.ZA	Afrika du Sulu
+country.ZM	Uzambia
+country.ZW	Uzimbabwe
+cur.MZN	MTn

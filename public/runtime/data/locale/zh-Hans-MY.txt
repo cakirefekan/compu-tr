@@ -1,0 +1,5 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	MYR	MYR	%	‰	-
+time	zzzz ah:mm:ss	z ah:mm:ss	ah:mm:ss	ah:mm
+week	2	1
+cur.XXX
+cur.PHP

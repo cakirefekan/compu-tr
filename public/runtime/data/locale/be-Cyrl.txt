@@ -1,0 +1,4 @@
+cur.NZD
+cur.CAD
+cur.BRL
+cur.PHP

@@ -1,0 +1,450 @@
+dfs	0	.	,	‰	%	#	;	-	e	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	π.Χ.	μ.Χ.
+ampm	π.μ.	μ.μ.
+months	Ιανουαρίου	Φεβρουαρίου	Μαρτίου	Απριλίου	Μαΐου	Ιουνίου	Ιουλίου	Αυγούστου	Σεπτεμβρίου	Οκτωβρίου	Νοεμβρίου	Δεκεμβρίου	
+shortMonths	Ιαν	Φεβ	Μαρ	Απρ	Μαΐ	Ιουν	Ιουλ	Αυγ	Σεπ	Οκτ	Νοε	Δεκ	
+weekdays		Κυριακή	Δευτέρα	Τρίτη	Τετάρτη	Πέμπτη	Παρασκευή	Σάββατο
+shortWeekdays		Κυρ	Δευ	Τρί	Τετ	Πέμ	Παρ	Σάβ
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1} - {0}	{1} - {0}	{1}, {0}	{1}, {0}
+lang.aa	Αφάρ
+lang.ab	Αμπχαζικά
+lang.ae	Αβεστάν
+lang.af	Αφρικάανς
+lang.ak	Ακάν
+lang.am	Αμχαρικά
+lang.an	Αραγονικά
+lang.ar	Αραβικά
+lang.as	Ασαμικά
+lang.av	Αβαρικά
+lang.ay	Αϊμάρα
+lang.az	Αζερμπαϊτζανικά
+lang.ba	Μπασκίρ
+lang.be	Λευκορωσικά
+lang.bg	Βουλγαρικά
+lang.bi	Μπισλάμα
+lang.bm	Μπαμπάρα
+lang.bn	Βεγγαλικά
+lang.bo	Θιβετιανά
+lang.br	Βρετονικά
+lang.bs	Βοσνιακά
+lang.ca	Καταλανικά
+lang.ce	Τσετσενικά
+lang.ch	Τσαμόρο
+lang.co	Κορσικανικά
+lang.cr	Κρι
+lang.cs	Τσεχικά
+lang.cu	Εκκλησιαστικά Σλαβικά
+lang.cv	Τσουβασικά
+lang.cy	Ουαλικά
+lang.da	Δανικά
+lang.de	Γερμανικά
+lang.dv	Ντιβέχι
+lang.dz	Ντζόνγκχα
+lang.ee	Έουε
+lang.el	Ελληνικά
+lang.en	Αγγλικά
+lang.eo	Εσπεράντο
+lang.es	Ισπανικά
+lang.et	Εσθονικά
+lang.eu	Βασκικά
+lang.fa	Περσικά
+lang.ff	Φουλά
+lang.fi	Φινλανδικά
+lang.fj	Φίτζι
+lang.fo	Φεροϊκά
+lang.fr	Γαλλικά
+lang.fy	Δυτικά Φριζικά
+lang.ga	Ιρλανδικά
+lang.gd	Σκωτικά Κελτικά
+lang.gl	Γαλικιανά
+lang.gn	Γκουαρανί
+lang.gu	Γκουτζαρατικά
+lang.gv	Μανξ
+lang.ha	Χάουσα
+lang.he	Εβραϊκά
+lang.hi	Χίντι
+lang.ho	Χίρι Μότου
+lang.hr	Κροατικά
+lang.ht	Αϊτιανά
+lang.hu	Ουγγρικά
+lang.hy	Αρμενικά
+lang.hz	Χερέρο
+lang.ia	Ιντερλίνγκουα
+lang.id	Ινδονησιακά
+lang.ie	Ιντερλίνγκουε
+lang.ig	Ίγκμπο
+lang.ii	Σίτσουαν Γι
+lang.ik	Ινουπιάκ
+lang.in	Ινδονησιακά
+lang.io	Ίντο
+lang.is	Ισλανδικά
+lang.it	Ιταλικά
+lang.iu	Ινούκτιτουτ
+lang.iw	Εβραϊκά
+lang.ja	Ιαπωνικά
+lang.ji	Γίντις
+lang.jv	Ιαβανικά
+lang.ka	Γεωργιανά
+lang.kg	Κονγκό
+lang.ki	Κικούγιου
+lang.kj	Κουανιάμα
+lang.kk	Καζακικά
+lang.kl	Καλαάλισουτ
+lang.km	Χμερ
+lang.kn	Κανάντα
+lang.ko	Κορεατικά
+lang.kr	Κανούρι
+lang.ks	Κασμιρικά
+lang.ku	Κουρδικά
+lang.kv	Κόμι
+lang.kw	Κορνουαλικά
+lang.ky	Κιργιζικά
+lang.la	Λατινικά
+lang.lb	Λουξεμβουργιανά
+lang.lg	Γκάντα
+lang.li	Λιμβουργιανά
+lang.ln	Λινγκάλα
+lang.lo	Λαοτινά
+lang.lt	Λιθουανικά
+lang.lu	Λούμπα-Κατάνγκα
+lang.lv	Λετονικά
+lang.mg	Μαλγασικά
+lang.mh	Μαρσαλέζικα
+lang.mi	Μαορί
+lang.mk	Σλαβομακεδονικά
+lang.ml	Μαλαγιαλαμικά
+lang.mn	Μογγολικά
+lang.mr	Μαραθικά
+lang.ms	Μαλαισιανά
+lang.mt	Μαλτεζικά
+lang.my	Βιρμανικά
+lang.na	Ναούρου
+lang.nb	Νορβηγικά Μποκμάλ
+lang.nd	Βόρεια Ντεμπέλε
+lang.ne	Νεπαλικά
+lang.ng	Ντόνγκα
+lang.nl	Ολλανδικά
+lang.nn	Νορβηγικά Νινόρσκ
+lang.no	Νορβηγικά
+lang.nr	Νότια Ντεμπέλε
+lang.nv	Νάβαχο
+lang.ny	Νιάντζα
+lang.oc	Οξιτανικά
+lang.oj	Οζιβίγουα
+lang.om	Ορόμο
+lang.or	Όντια
+lang.os	Οσετικά
+lang.pa	Παντζαπικά
+lang.pi	Πάλι
+lang.pl	Πολωνικά
+lang.ps	Πάστο
+lang.pt	Πορτογαλικά
+lang.qu	Κέτσουα
+lang.rm	Ρομανικά
+lang.rn	Ρούντι
+lang.ro	Ρουμανικά
+lang.ru	Ρωσικά
+lang.rw	Κινιαρουάντα
+lang.sa	Σανσκριτικά
+lang.sc	Σαρδηνιακά
+lang.sd	Σίντι
+lang.se	Βόρεια Σάμι
+lang.sg	Σάνγκο
+lang.si	Σινχαλεζικά
+lang.sk	Σλοβακικά
+lang.sl	Σλοβενικά
+lang.sm	Σαμοανά
+lang.sn	Σόνα
+lang.so	Σομαλικά
+lang.sq	Αλβανικά
+lang.sr	Σερβικά
+lang.ss	Σουάτι
+lang.st	Νότια Σόθο
+lang.su	Σουνδανικά
+lang.sv	Σουηδικά
+lang.sw	Σουαχίλι
+lang.ta	Ταμιλικά
+lang.te	Τελούγκου
+lang.tg	Τατζικικά
+lang.th	Ταϊλανδικά
+lang.ti	Τιγκρινικά
+lang.tk	Τουρκμενικά
+lang.tl	Τάγκαλογκ
+lang.tn	Τσουάνα
+lang.to	Τονγκανικά
+lang.tr	Τουρκικά
+lang.ts	Τσόνγκα
+lang.tt	Ταταρικά
+lang.tw	Τούι
+lang.ty	Ταϊτιανά
+lang.ug	Ουιγουρικά
+lang.uk	Ουκρανικά
+lang.ur	Ούρντου
+lang.uz	Ουζμπεκικά
+lang.ve	Βέντα
+lang.vi	Βιετναμικά
+lang.vo	Βολαπιούκ
+lang.wa	Βαλλωνικά
+lang.wo	Γουόλοφ
+lang.xh	Κόσα
+lang.yi	Γίντις
+lang.yo	Γιορούμπα
+lang.za	Ζουάνγκ
+lang.zh	Κινεζικά
+lang.zu	Ζουλού
+country.AD	Ανδόρα
+country.AE	Ηνωμένα Αραβικά Εμιράτα
+country.AF	Αφγανιστάν
+country.AG	Αντίγκουα και Μπαρμπούντα
+country.AI	Ανγκουίλα
+country.AL	Αλβανία
+country.AM	Αρμενία
+country.AO	Αγκόλα
+country.AQ	Ανταρκτική
+country.AR	Αργεντινή
+country.AS	Αμερικανική Σαμόα
+country.AT	Αυστρία
+country.AU	Αυστραλία
+country.AW	Αρούμπα
+country.AX	Νήσοι Όλαντ
+country.AZ	Αζερμπαϊτζάν
+country.BA	Βοσνία - Ερζεγοβίνη
+country.BB	Μπαρμπέιντος
+country.BD	Μπανγκλαντές
+country.BE	Βέλγιο
+country.BF	Μπουρκίνα Φάσο
+country.BG	Βουλγαρία
+country.BH	Μπαχρέιν
+country.BI	Μπουρούντι
+country.BJ	Μπενίν
+country.BL	Άγιος Βαρθολομαίος
+country.BM	Βερμούδες
+country.BN	Μπρουνέι
+country.BO	Βολιβία
+country.BQ	Ολλανδία Καραϊβικής
+country.BR	Βραζιλία
+country.BS	Μπαχάμες
+country.BT	Μπουτάν
+country.BV	Νήσος Μπουβέ
+country.BW	Μποτσουάνα
+country.BY	Λευκορωσία
+country.BZ	Μπελίζ
+country.CA	Καναδάς
+country.CC	Νήσοι Κόκος (Κίλινγκ)
+country.CD	Κονγκό - Κινσάσα
+country.CF	Κεντροαφρικανική Δημοκρατία
+country.CG	Κονγκό - Μπραζαβίλ
+country.CH	Ελβετία
+country.CI	Ακτή Ελεφαντοστού
+country.CK	Νήσοι Κουκ
+country.CL	Χιλή
+country.CM	Καμερούν
+country.CN	Κίνα
+country.CO	Κολομβία
+country.CR	Κόστα Ρίκα
+country.CU	Κούβα
+country.CV	Πράσινο Ακρωτήριο
+country.CW	Κουρασάο
+country.CX	Νήσος των Χριστουγέννων
+country.CY	Κύπρος
+country.CZ	Τσεχία
+country.DE	Γερμανία
+country.DJ	Τζιμπουτί
+country.DK	Δανία
+country.DM	Ντομίνικα
+country.DO	Δομινικανή Δημοκρατία
+country.DZ	Αλγερία
+country.EC	Ισημερινός
+country.EE	Εσθονία
+country.EG	Αίγυπτος
+country.EH	Δυτική Σαχάρα
+country.ER	Ερυθραία
+country.ES	Ισπανία
+country.ET	Αιθιοπία
+country.FI	Φινλανδία
+country.FJ	Φίτζι
+country.FK	Νήσοι Φόκλαντ
+country.FM	Μικρονησία
+country.FO	Νήσοι Φερόες
+country.FR	Γαλλία
+country.GA	Γκαμπόν
+country.GB	Ηνωμένο Βασίλειο
+country.GD	Γρενάδα
+country.GE	Γεωργία
+country.GF	Γαλλική Γουιάνα
+country.GG	Γκέρνζι
+country.GH	Γκάνα
+country.GI	Γιβραλτάρ
+country.GL	Γροιλανδία
+country.GM	Γκάμπια
+country.GN	Γουινέα
+country.GP	Γουαδελούπη
+country.GQ	Ισημερινή Γουινέα
+country.GR	Ελλάδα
+country.GS	Νήσοι Νότια Γεωργία και Νότιες Σάντουιτς
+country.GT	Γουατεμάλα
+country.GU	Γκουάμ
+country.GW	Γουινέα Μπισάου
+country.GY	Γουιάνα
+country.HK	Χονγκ Κονγκ ΕΔΠ Κίνας
+country.HM	Νήσοι Χερντ και Μακντόναλντ
+country.HN	Ονδούρα
+country.HR	Κροατία
+country.HT	Αϊτή
+country.HU	Ουγγαρία
+country.ID	Ινδονησία
+country.IE	Ιρλανδία
+country.IL	Ισραήλ
+country.IM	Νήσος του Μαν
+country.IN	Ινδία
+country.IO	Βρετανικά Εδάφη Ινδικού Ωκεανού
+country.IQ	Ιράκ
+country.IR	Ιράν
+country.IS	Ισλανδία
+country.IT	Ιταλία
+country.JE	Τζέρζι
+country.JM	Τζαμάικα
+country.JO	Ιορδανία
+country.JP	Ιαπωνία
+country.KE	Κένυα
+country.KG	Κιργιστάν
+country.KH	Καμπότζη
+country.KI	Κιριμπάτι
+country.KM	Κομόρες
+country.KN	Σεν Κιτς και Νέβις
+country.KP	Βόρεια Κορέα
+country.KR	Νότια Κορέα
+country.KW	Κουβέιτ
+country.KY	Νήσοι Κέιμαν
+country.KZ	Καζακστάν
+country.LA	Λάος
+country.LB	Λίβανος
+country.LC	Αγία Λουκία
+country.LI	Λιχτενστάιν
+country.LK	Σρι Λάνκα
+country.LR	Λιβερία
+country.LS	Λεσότο
+country.LT	Λιθουανία
+country.LU	Λουξεμβούργο
+country.LV	Λετονία
+country.LY	Λιβύη
+country.MA	Μαρόκο
+country.MC	Μονακό
+country.MD	Μολδαβία
+country.ME	Μαυροβούνιο
+country.MF	Άγιος Μαρτίνος (Γαλλικό τμήμα)
+country.MG	Μαδαγασκάρη
+country.MH	Νήσοι Μάρσαλ
+country.MK	Βόρεια Μακεδονία
+country.ML	Μάλι
+country.MM	Μιανμάρ (Βιρμανία)
+country.MN	Μογγολία
+country.MO	Μακάο ΕΔΠ Κίνας
+country.MP	Νήσοι Βόρειες Μαριάνες
+country.MQ	Μαρτινίκα
+country.MR	Μαυριτανία
+country.MS	Μονσεράτ
+country.MT	Μάλτα
+country.MU	Μαυρίκιος
+country.MV	Μαλδίβες
+country.MW	Μαλάουι
+country.MX	Μεξικό
+country.MY	Μαλαισία
+country.MZ	Μοζαμβίκη
+country.NA	Ναμίμπια
+country.NC	Νέα Καληδονία
+country.NE	Νίγηρας
+country.NF	Νήσος Νόρφολκ
+country.NG	Νιγηρία
+country.NI	Νικαράγουα
+country.NL	Κάτω Χώρες
+country.NO	Νορβηγία
+country.NP	Νεπάλ
+country.NR	Ναουρού
+country.NU	Νιούε
+country.NZ	Νέα Ζηλανδία
+country.OM	Ομάν
+country.PA	Παναμάς
+country.PE	Περού
+country.PF	Γαλλική Πολυνησία
+country.PG	Παπούα Νέα Γουινέα
+country.PH	Φιλιππίνες
+country.PK	Πακιστάν
+country.PL	Πολωνία
+country.PM	Σεν Πιερ και Μικελόν
+country.PN	Νήσοι Πίτκερν
+country.PR	Πουέρτο Ρίκο
+country.PS	Παλαιστινιακά Εδάφη
+country.PT	Πορτογαλία
+country.PW	Παλάου
+country.PY	Παραγουάη
+country.QA	Κατάρ
+country.RE	Ρεϊνιόν
+country.RO	Ρουμανία
+country.RS	Σερβία
+country.RU	Ρωσία
+country.RW	Ρουάντα
+country.SA	Σαουδική Αραβία
+country.SB	Νήσοι Σολομώντος
+country.SC	Σεϋχέλλες
+country.SD	Σουδάν
+country.SE	Σουηδία
+country.SG	Σιγκαπούρη
+country.SH	Αγία Ελένη
+country.SI	Σλοβενία
+country.SJ	Σβάλμπαρντ και Γιαν Μαγιέν
+country.SK	Σλοβακία
+country.SL	Σιέρα Λεόνε
+country.SM	Άγιος Μαρίνος
+country.SN	Σενεγάλη
+country.SO	Σομαλία
+country.SR	Σουρινάμ
+country.SS	Νότιο Σουδάν
+country.ST	Σάο Τομέ και Πρίνσιπε
+country.SV	Ελ Σαλβαδόρ
+country.SX	Άγιος Μαρτίνος (Ολλανδικό τμήμα)
+country.SY	Συρία
+country.SZ	Εσουατίνι
+country.TC	Νήσοι Τερκς και Κάικος
+country.TD	Τσαντ
+country.TF	Γαλλικά Νότια Εδάφη
+country.TG	Τόγκο
+country.TH	Ταϊλάνδη
+country.TJ	Τατζικιστάν
+country.TK	Τοκελάου
+country.TL	Τιμόρ-Λέστε
+country.TM	Τουρκμενιστάν
+country.TN	Τυνησία
+country.TO	Τόνγκα
+country.TR	Τουρκία
+country.TT	Τρινιντάντ και Τομπάγκο
+country.TV	Τουβαλού
+country.TW	Ταϊβάν
+country.TZ	Τανζανία
+country.UA	Ουκρανία
+country.UG	Ουγκάντα
+country.UM	Απομακρυσμένες Νησίδες ΗΠΑ
+country.US	Ηνωμένες Πολιτείες
+country.UY	Ουρουγουάη
+country.UZ	Ουζμπεκιστάν
+country.VA	Βατικανό
+country.VC	Άγιος Βικέντιος και Γρεναδίνες
+country.VE	Βενεζουέλα
+country.VG	Βρετανικές Παρθένες Νήσοι
+country.VI	Αμερικανικές Παρθένες Νήσοι
+country.VN	Βιετνάμ
+country.VU	Βανουάτου
+country.WF	Γουάλις και Φουτούνα
+country.WS	Σαμόα
+country.YE	Υεμένη
+country.YT	Μαγιότ
+country.ZA	Νότια Αφρική
+country.ZM	Ζάμπια
+country.ZW	Ζιμπάμπουε
+cur.GRD	Δρχ
+cur.USD	$
+cur.THB	฿
+cur.PHP

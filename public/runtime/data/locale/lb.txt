@@ -1,0 +1,310 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	v. Chr.	n. Chr.
+ampm	moies	nomëttes
+months	Januar	Februar	Mäerz	Abrëll	Mee	Juni	Juli	August	September	Oktober	November	Dezember	
+shortMonths	Jan.	Feb.	Mäe.	Abr.	Mee	Juni	Juli	Aug.	Sep.	Okt.	Nov.	Dez.	
+weekdays		Sonndeg	Méindeg	Dënschdeg	Mëttwoch	Donneschdeg	Freideg	Samschdeg
+shortWeekdays		Son.	Méi.	Dën.	Mët.	Don.	Fre.	Sam.
+date	EEEE, d. MMMM y	d. MMMM y	d. MMM y	dd.MM.yy
+lang.ab	Abchasesch
+lang.ae	Avestesch
+lang.am	Amharesch
+lang.an	Aragonesesch
+lang.ar	Arabesch
+lang.as	Assamesesch
+lang.av	Awaresch
+lang.az	Aserbaidschanesch
+lang.ba	Baschkiresch
+lang.be	Wäissrussesch
+lang.bg	Bulgaresch
+lang.bm	Bambara-Sprooch
+lang.bn	Bengalesch
+lang.bo	Tibetesch
+lang.br	Bretonesch
+lang.bs	Bosnesch
+lang.ca	Katalanesch
+lang.ce	Tschetschenesch
+lang.ch	Chamorro-Sprooch
+lang.co	Korsesch
+lang.cs	Tschechesch
+lang.cu	Kiercheslawesch
+lang.cv	Tschuwaschesch
+lang.cy	Walisesch
+lang.da	Dänesch
+lang.de	Däitsch
+lang.dv	Maldivesch
+lang.dz	Bhutanesch
+lang.ee	Ewe-Sprooch
+lang.el	Griichesch
+lang.en	Englesch
+lang.es	Spuenesch
+lang.et	Estnesch
+lang.eu	Baskesch
+lang.fa	Persesch
+lang.ff	Ful
+lang.fi	Finnesch
+lang.fj	Fidschianesch
+lang.fo	Färöesch
+lang.fr	Franséisch
+lang.fy	Westfriesesch
+lang.ga	Iresch
+lang.gd	Schottescht Gällesch
+lang.gl	Galizesch
+lang.he	Hebräesch
+lang.ho	Hiri-Motu
+lang.hr	Kroatesch
+lang.ht	Haitianesch
+lang.hu	Ungaresch
+lang.hy	Armenesch
+lang.hz	Herero-Sprooch
+lang.id	Indonesesch
+lang.ig	Igbo-Sprooch
+lang.ik	Inupiak
+lang.in	Indonesesch
+lang.io	Ido-Sprooch
+lang.is	Islännesch
+lang.it	Italienesch
+lang.iu	Inukitut
+lang.iw	Hebräesch
+lang.ja	Japanesch
+lang.ji	Jiddesch
+lang.jv	Javanesch
+lang.ka	Georgesch
+lang.kg	Kongolesesch
+lang.ki	Kikuyu-Sprooch
+lang.kj	Kwanyama
+lang.kk	Kasachesch
+lang.kl	Grönlännesch
+lang.km	Kambodschanesch
+lang.ko	Koreanesch
+lang.kr	Kanuri-Sprooch
+lang.ks	Kaschmiresch
+lang.ku	Kurdesch
+lang.kv	Komi-Sprooch
+lang.kw	Kornesch
+lang.ky	Kirgisesch
+lang.la	Latäin
+lang.lb	Lëtzebuergesch
+lang.lg	Ganda-Sprooch
+lang.li	Limburgesch
+lang.lo	Laotesch
+lang.lt	Litauesch
+lang.lv	Lettesch
+lang.mg	Malagassi-Sprooch
+lang.mh	Marschallesesch
+lang.mk	Mazedonesch
+lang.mn	Mongolesch
+lang.ms	Malaiesch
+lang.mt	Maltesesch
+lang.my	Birmanesch
+lang.na	Nauruesch
+lang.nb	Norwegesch Bokmål
+lang.nd	Nord-Ndebele-Sprooch
+lang.ne	Nepalesesch
+lang.nl	Hollännesch
+lang.nn	Norwegesch Nynorsk
+lang.no	Norwegesch
+lang.nr	Süd-Ndebele-Sprooch
+lang.ny	Nyanja-Sprooch
+lang.oc	Okzitanesch
+lang.oj	Ojibwa-Sprooch
+lang.or	Orija
+lang.os	Ossetesch
+lang.pa	Pandschabesch
+lang.pl	Polnesch
+lang.ps	Paschtu
+lang.pt	Portugisesch
+lang.rm	Rätoromanesch
+lang.rn	Rundi-Sprooch
+lang.ro	Rumänesch
+lang.ru	Russesch
+lang.rw	Ruandesch
+lang.sc	Sardesch
+lang.se	Nordsamesch
+lang.si	Singhalesesch
+lang.sk	Slowakesch
+lang.sl	Slowenesch
+lang.sm	Samoanesch
+lang.sq	Albanesch
+lang.sr	Serbesch
+lang.ss	Swazi
+lang.st	Süd-Sotho-Sprooch
+lang.su	Sundanesesch
+lang.sv	Schwedesch
+lang.sw	Suaheli
+lang.ta	Tamilesch
+lang.tg	Tadschikesch
+lang.th	Thailännesch
+lang.ti	Tigrinja
+lang.tk	Turkmenesch
+lang.tl	Dagalog
+lang.tn	Tswana-Sprooch
+lang.to	Tongaesch
+lang.tr	Tierkesch
+lang.tt	Tataresch
+lang.ty	Tahitesch
+lang.ug	Uiguresch
+lang.uk	Ukrainesch
+lang.uz	Usbekesch
+lang.ve	Venda-Sprooch
+lang.vi	Vietnamesesch
+lang.wa	Wallounesch
+lang.yi	Jiddesch
+lang.zh	Chinesesch
+country.AE	Vereenegt Arabesch Emirater
+country.AG	Antigua a Barbuda
+country.AL	Albanien
+country.AM	Armenien
+country.AQ	Antarktis
+country.AR	Argentinien
+country.AS	Amerikanesch-Samoa
+country.AT	Éisträich
+country.AU	Australien
+country.AX	Ålandinselen
+country.AZ	Aserbaidschan
+country.BA	Bosnien an Herzegowina
+country.BD	Bangladesch
+country.BE	Belsch
+country.BG	Bulgarien
+country.BL	Saint-Barthélemy
+country.BO	Bolivien
+country.BQ	Karibescht Holland
+country.BR	Brasilien
+country.BV	Bouvetinsel
+country.BW	Botsuana
+country.BY	Wäissrussland
+country.CA	Kanada
+country.CC	Kokosinselen
+country.CD	Kongo-Kinshasa
+country.CF	Zentralafrikanesch Republik
+country.CG	Kongo-Brazzaville
+country.CH	Schwäiz
+country.CK	Cookinselen
+country.CM	Kamerun
+country.CO	Kolumbien
+country.CU	Kuba
+country.CV	Kap Verde
+country.CX	Chrëschtdagsinsel
+country.CY	Zypern
+country.CZ	Tschechien
+country.DE	Däitschland
+country.DJ	Dschibuti
+country.DK	Dänemark
+country.DO	Dominikanesch Republik
+country.DZ	Algerien
+country.EE	Estland
+country.EG	Egypten
+country.EH	Westsahara
+country.ES	Spanien
+country.ET	Ethiopien
+country.FI	Finnland
+country.FJ	Fidschi
+country.FK	Falklandinselen
+country.FM	Mikronesien
+country.FO	Färöer
+country.FR	Frankräich
+country.GA	Gabun
+country.GB	Groussbritannien
+country.GE	Georgien
+country.GF	Guayane
+country.GL	Grönland
+country.GQ	Equatorialguinea
+country.GR	Griicheland
+country.GS	Südgeorgien an déi Südlech Sandwichinselen
+country.HK	Spezialverwaltungszon Hong Kong
+country.HM	Heard- a McDonald-Inselen
+country.HR	Kroatien
+country.HU	Ungarn
+country.ID	Indonesien
+country.IE	Irland
+country.IN	Indien
+country.IQ	Irak
+country.IS	Island
+country.IT	Italien
+country.JM	Jamaika
+country.JO	Jordanien
+country.KE	Kenia
+country.KG	Kirgisistan
+country.KH	Kambodscha
+country.KM	Komoren
+country.KN	St. Kitts an Nevis
+country.KP	Nordkorea
+country.KR	Südkorea
+country.KY	Kaimaninselen
+country.KZ	Kasachstan
+country.LB	Libanon
+country.LT	Litauen
+country.LU	Lëtzebuerg
+country.LV	Lettland
+country.LY	Libyen
+country.MA	Marokko
+country.MD	Moldawien
+country.MG	Madagaskar
+country.MH	Marshallinselen
+country.MK	Nordmazedonien
+country.MM	Myanmar
+country.MN	Mongolei
+country.MO	Spezialverwaltungszon Macau
+country.MP	Nërdlech Marianen
+country.MR	Mauretanien
+country.MV	Maldiven
+country.MX	Mexiko
+country.MZ	Mosambik
+country.NC	Neikaledonien
+country.NF	Norfolkinsel
+country.NL	Holland
+country.NO	Norwegen
+country.NZ	Neiséiland
+country.PF	Franséisch-Polynesien
+country.PG	Papua-Neiguinea
+country.PH	Philippinnen
+country.PL	Polen
+country.PM	St. Pierre a Miquelon
+country.PN	Pitcairninselen
+country.PS	Palestinensesch Autonomiegebidder
+country.QA	Katar
+country.RO	Rumänien
+country.RS	Serbien
+country.RU	Russland
+country.RW	Ruanda
+country.SA	Saudi-Arabien
+country.SB	Salomonen
+country.SC	Seychellen
+country.SE	Schweden
+country.SG	Singapur
+country.SI	Slowenien
+country.SJ	Svalbard a Jan Mayen
+country.SK	Slowakei
+country.SS	Südsudan
+country.ST	São Tomé a Príncipe
+country.SY	Syrien
+country.SZ	Swasiland
+country.TC	Turks- a Caicosinselen
+country.TD	Tschad
+country.TF	Franséisch Süd- an Antarktisgebidder
+country.TJ	Tadschikistan
+country.TL	Osttimor
+country.TN	Tunesien
+country.TR	Tierkei
+country.TT	Trinidad an Tobago
+country.TZ	Tansania
+country.UA	Ukrain
+country.UM	Amerikanesch-Ozeanien
+country.US	Vereenegt Staaten
+country.UZ	Usbekistan
+country.VA	Vatikanstad
+country.VC	St. Vincent an d’Grenadinnen
+country.VG	Britesch Joffereninselen
+country.VI	Amerikanesch Joffereninselen
+country.WF	Wallis a Futuna
+country.YE	Jemen
+country.ZA	Südafrika
+country.ZM	Sambia
+country.ZW	Simbabwe
+cur.AUD	AU$
+cur.ATS	öS
+cur.JPY	¥
+cur.USD	$
+cur.THB	฿
+cur.PHP

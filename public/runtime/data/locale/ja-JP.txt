@@ -1,0 +1,4 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	￥	JPY	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0
+cur.XXX
+cur.PHP

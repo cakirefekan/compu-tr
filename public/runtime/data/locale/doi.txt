@@ -1,0 +1,31 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	ई.पू.	ईसवी
+ampm	सवेर	दपैहर बाद
+months	जनवरी	फरवरी	मार्च	अप्रैल	मेई	जून	जुलाई	अगस्त	सितंबर	अक्तूबर	नवंबर	दिसंबर	
+shortMonths	जन.	फर.	मार्च	अप्रैल	मेई	जून	जुलाई	अग.	सित.	अक्तू.	नव.	दिस.	
+weekdays		ऐतबार	सोमबार	मंगलबार	बुधबार	बीरबार	शुक्रबार	शनिबार
+shortWeekdays		ऐत	सोम	मंगल	बुध	बीर	शुक्र	शनि
+date	EEEE, d, MMMM y	d, MMMM y	d, MMM y	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.de	जर्मन
+lang.en	अंगरेजी
+lang.es	स्पैनिश
+lang.fr	फ्रेंच
+lang.it	इटालियन
+lang.ja	जापानी
+lang.pt	पुर्तगाली
+lang.ru	रूसी
+lang.zh	चीनी
+country.BR	ब्राजील
+country.CN	चीन
+country.DE	जर्मनी
+country.FR	फ्रांस
+country.GB	यूनाइटेड किंगडम
+country.IN	भारत
+country.IT	इटली
+country.JP	जापान
+country.RU	रूस
+country.US	यूएस
+cur.JPY	¥
+cur.USD	$

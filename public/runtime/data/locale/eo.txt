@@ -1,0 +1,373 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	a.n.e.	n.e.
+ampm	atm	ptm
+months	Januaro	Februaro	Marto	Aprilo	Majo	Junio	Julio	Aŭgusto	Septembro	Oktobro	Novembro	Decembro	
+shortMonths	Jan	Feb	Mar	Apr	Maj	Jun	Jul	Aŭg	Sep	Okt	Nov	Dec	
+weekdays		dimanĉo	lundo	mardo	merkredo	ĵaŭdo	vendredo	sabato
+shortWeekdays		di	lu	ma	me	ĵa	ve	sa
+date	EEEE, 'la' d-'a' 'de' MMMM y	y-MMMM-dd	y-MMM-dd	yy-MM-dd
+lang.aa	afara
+lang.ab	abĥaza
+lang.af	afrikansa
+lang.am	amhara
+lang.ar	araba
+lang.as	asama
+lang.ay	ajmara
+lang.az	azerbajĝana
+lang.ba	baŝkira
+lang.be	belorusa
+lang.bg	bulgara
+lang.bi	bislamo
+lang.bn	bengala
+lang.bo	tibeta
+lang.br	bretona
+lang.bs	bosna
+lang.ca	kataluna
+lang.co	korsika
+lang.cs	ĉeĥa
+lang.cy	kimra
+lang.da	dana
+lang.de	germana
+lang.dv	maldiva
+lang.dz	dzonko
+lang.el	greka
+lang.en	angla
+lang.es	hispana
+lang.et	estona
+lang.eu	eŭska
+lang.fa	persa
+lang.fi	finna
+lang.fj	fiĝia
+lang.fo	feroa
+lang.fr	franca
+lang.fy	okcident-frisa
+lang.ga	irlanda
+lang.gd	skot-gaela
+lang.gl	galega
+lang.gn	gvarania
+lang.gu	guĝarata
+lang.ha	haŭsa
+lang.he	hebrea
+lang.hi	hinda
+lang.hr	kroata
+lang.ht	haitia kreola
+lang.hu	hungara
+lang.hy	armena
+lang.ia	Interlingvao
+lang.id	indonezia
+lang.ie	Interlingveo
+lang.ik	eskima
+lang.in	indonezia
+lang.is	islanda
+lang.it	itala
+lang.iu	inuita
+lang.iw	hebrea
+lang.ja	japana
+lang.ji	jida
+lang.jv	java
+lang.ka	kartvela
+lang.kk	kazaĥa
+lang.kl	gronlanda
+lang.km	kmera
+lang.kn	kanara
+lang.ko	korea
+lang.ks	kaŝmira
+lang.ku	kurda
+lang.ky	kirgiza
+lang.la	latino
+lang.lb	luksemburga
+lang.ln	lingala
+lang.lo	laŭa
+lang.lt	litova
+lang.lv	latva
+lang.mg	malagasa
+lang.mi	maoria
+lang.mk	makedona
+lang.ml	malajalama
+lang.mn	mongola
+lang.mr	marata
+lang.ms	malaja
+lang.mt	malta
+lang.my	birma
+lang.na	naura
+lang.nb	dannorvega
+lang.ne	nepala
+lang.nl	nederlanda
+lang.nn	novnorvega
+lang.no	norvega
+lang.oc	okcitana
+lang.om	oroma
+lang.or	orijo
+lang.pa	panĝaba
+lang.pl	pola
+lang.ps	paŝtua
+lang.pt	portugala
+lang.qu	keĉua
+lang.rm	romanĉa
+lang.rn	burunda
+lang.ro	rumana
+lang.ru	rusa
+lang.rw	ruanda
+lang.sa	sanskrito
+lang.sd	sinda
+lang.sg	sangoa
+lang.si	sinhala
+lang.sk	slovaka
+lang.sl	slovena
+lang.sm	samoa
+lang.sn	ŝona
+lang.so	somala
+lang.sq	albana
+lang.sr	serba
+lang.ss	svazia
+lang.st	sota
+lang.su	sunda
+lang.sv	sveda
+lang.sw	svahila
+lang.ta	tamila
+lang.te	telugua
+lang.tg	taĝika
+lang.th	taja
+lang.ti	tigraja
+lang.tk	turkmena
+lang.tl	tagaloga
+lang.tn	cvana
+lang.to	tongana
+lang.tr	turka
+lang.ts	conga
+lang.tt	tatara
+lang.ug	ujgura
+lang.uk	ukraina
+lang.ur	urduo
+lang.uz	uzbeka
+lang.vi	vjetnama
+lang.vo	Volapuko
+lang.wo	volofa
+lang.xh	ksosa
+lang.yi	jida
+lang.yo	joruba
+lang.za	ĝuanga
+lang.zh	ĉina
+lang.zu	zulua
+country.AD	Andoro
+country.AE	Unuiĝintaj Arabaj Emirlandoj
+country.AF	Afganujo
+country.AG	Antigvo kaj Barbudo
+country.AI	Angvilo
+country.AL	Albanujo
+country.AM	Armenujo
+country.AO	Angolo
+country.AQ	Antarkto
+country.AR	Argentino
+country.AT	Aŭstrujo
+country.AU	Aŭstralio
+country.AW	Arubo
+country.AZ	Azerbajĝano
+country.BA	Bosnujo kaj Hercegovino
+country.BB	Barbado
+country.BD	Bangladeŝo
+country.BE	Belgujo
+country.BF	Burkino
+country.BG	Bulgarujo
+country.BH	Barejno
+country.BI	Burundo
+country.BJ	Benino
+country.BM	Bermudoj
+country.BN	Brunejo
+country.BO	Bolivio
+country.BR	Brazilo
+country.BS	Bahamoj
+country.BT	Butano
+country.BW	Bocvano
+country.BY	Belorusujo
+country.BZ	Belizo
+country.CA	Kanado
+country.CF	Centr-Afrika Respubliko
+country.CG	Kongo Brazavila
+country.CH	Svisujo
+country.CI	Ebur-Bordo
+country.CK	Kukinsuloj
+country.CL	Ĉilio
+country.CM	Kameruno
+country.CN	Ĉinujo
+country.CO	Kolombio
+country.CR	Kostariko
+country.CU	Kubo
+country.CV	Kaboverdo
+country.CY	Kipro
+country.CZ	Ĉeĥujo
+country.DE	Germanujo
+country.DJ	Ĝibutio
+country.DK	Danujo
+country.DM	Dominiko
+country.DO	Domingo
+country.DZ	Alĝerio
+country.EC	Ekvadoro
+country.EE	Estonujo
+country.EG	Egiptujo
+country.EH	Okcidenta Saharo
+country.ER	Eritreo
+country.ES	Hispanujo
+country.ET	Etiopujo
+country.FI	Finnlando
+country.FJ	Fiĝoj
+country.FM	Mikronezio
+country.FO	Ferooj
+country.FR	Francujo
+country.GA	Gabono
+country.GB	Unuiĝinta Reĝlando
+country.GD	Grenado
+country.GE	Kartvelujo
+country.GF	Franca Gviano
+country.GH	Ganao
+country.GI	Ĝibraltaro
+country.GL	Gronlando
+country.GM	Gambio
+country.GN	Gvineo
+country.GP	Gvadelupo
+country.GQ	Ekvatora Gvineo
+country.GR	Grekujo
+country.GS	Sud-Georgio kaj Sud-Sandviĉinsuloj
+country.GT	Gvatemalo
+country.GU	Gvamo
+country.GW	Gvineo-Bisaŭo
+country.GY	Gujano
+country.HM	Herda kaj Makdonaldaj Insuloj
+country.HN	Honduro
+country.HR	Kroatujo
+country.HT	Haitio
+country.HU	Hungarujo
+country.ID	Indonezio
+country.IE	Irlando
+country.IL	Israelo
+country.IN	Hindujo
+country.IQ	Irako
+country.IR	Irano
+country.IS	Islando
+country.IT	Italujo
+country.JM	Jamajko
+country.JO	Jordanio
+country.JP	Japanujo
+country.KE	Kenjo
+country.KG	Kirgizujo
+country.KH	Kamboĝo
+country.KI	Kiribato
+country.KM	Komoroj
+country.KN	Sankta Kristoforo kaj Neviso
+country.KP	Nord-Koreo
+country.KR	Sud-Koreo
+country.KW	Kuvajto
+country.KY	Kejmanoj
+country.KZ	Kazaĥujo
+country.LA	Laoso
+country.LB	Libano
+country.LC	Sankta Lucio
+country.LI	Liĥtenŝtejno
+country.LK	Srilanko
+country.LR	Liberio
+country.LS	Lesoto
+country.LT	Litovujo
+country.LU	Luksemburgo
+country.LV	Latvujo
+country.LY	Libio
+country.MA	Maroko
+country.MC	Monako
+country.MD	Moldavujo
+country.MG	Madagaskaro
+country.MH	Marŝaloj
+country.ML	Malio
+country.MM	Birmo
+country.MN	Mongolujo
+country.MP	Nord-Marianoj
+country.MQ	Martiniko
+country.MR	Maŭritanujo
+country.MT	Malto
+country.MU	Maŭricio
+country.MV	Maldivoj
+country.MW	Malavio
+country.MX	Meksiko
+country.MY	Malajzio
+country.MZ	Mozambiko
+country.NA	Namibio
+country.NC	Nov-Kaledonio
+country.NE	Niĝero
+country.NF	Norfolkinsulo
+country.NG	Niĝerio
+country.NI	Nikaragvo
+country.NL	Nederlando
+country.NO	Norvegujo
+country.NP	Nepalo
+country.NR	Nauro
+country.NU	Niuo
+country.NZ	Nov-Zelando
+country.OM	Omano
+country.PA	Panamo
+country.PE	Peruo
+country.PF	Franca Polinezio
+country.PG	Papuo-Nov-Gvineo
+country.PH	Filipinoj
+country.PK	Pakistano
+country.PL	Pollando
+country.PM	Sankta Piero kaj Mikelono
+country.PN	Pitkarna Insulo
+country.PR	Puertoriko
+country.PT	Portugalujo
+country.PW	Palaŭo
+country.PY	Paragvajo
+country.QA	Kataro
+country.RE	Reunio
+country.RO	Rumanujo
+country.RU	Rusujo
+country.RW	Ruando
+country.SA	Sauda Arabujo
+country.SB	Salomonoj
+country.SC	Sejŝeloj
+country.SD	Sudano
+country.SE	Svedujo
+country.SG	Singapuro
+country.SH	Sankta Heleno
+country.SI	Slovenujo
+country.SJ	Svalbardo kaj Janmajeno
+country.SK	Slovakujo
+country.SL	Sieraleono
+country.SM	Sanmarino
+country.SN	Senegalo
+country.SO	Somalujo
+country.SR	Surinamo
+country.ST	Santomeo kaj Principeo
+country.SV	Salvadoro
+country.SY	Sirio
+country.SZ	Svazilando
+country.TD	Ĉado
+country.TG	Togolando
+country.TH	Tajlando
+country.TJ	Taĝikujo
+country.TM	Turkmenujo
+country.TN	Tunizio
+country.TO	Tongo
+country.TR	Turkujo
+country.TT	Trinidado kaj Tobago
+country.TV	Tuvalo
+country.TW	Tajvano
+country.TZ	Tanzanio
+country.UA	Ukrainujo
+country.UG	Ugando
+country.UM	Usonaj malgrandaj insuloj
+country.US	Usono
+country.UY	Urugvajo
+country.UZ	Uzbekujo
+country.VA	Vatikano
+country.VC	Sankta Vincento kaj Grenadinoj
+country.VE	Venezuelo
+country.VG	Britaj Virgulininsuloj
+country.VI	Usonaj Virgulininsuloj
+country.VN	Vjetnamo
+country.VU	Vanuatuo
+country.WF	Valiso kaj Futuno
+country.WS	Samoo
+country.YE	Jemeno
+country.YT	Majoto
+country.ZA	Sud-Afriko
+country.ZM	Zambio
+country.ZW	Zimbabvo

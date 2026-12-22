@@ -1,0 +1,269 @@
+dfs	0	’	,	‰	%	#	;	-	E	∞	NaN	,	’	¤	XXX	%	‰	-
+eras	v. Chr.	n. Chr
+months	Jenner	Hornig	Märze	Abrille	Meije	Bráčet	Heiwet	Öigšte	Herbštmánet	Wímánet	Wintermánet	Chrištmánet	
+shortMonths	Jen	Hor	Mär	Abr	Mei	Brá	Hei	Öig	Her	Wím	Win	Chr	
+weekdays		Sunntag	Mäntag	Zištag	Mittwuč	Fróntag	Fritag	Samštag
+shortWeekdays		Sun	Män	Ziš	Mit	Fró	Fri	Sam
+date	EEEE, d. MMMM y	d. MMMM y	d. MMM y	y-MM-dd
+lang.ab	Abčasiš
+lang.af	Afrikáns
+lang.am	Amhariš
+lang.ar	Arabiš
+lang.as	Assamesiš
+lang.az	Serbaidšaniš
+lang.be	Wísrussiš
+lang.bg	Bulgariš
+lang.bn	Bengališ
+lang.bo	Tibetiš
+lang.bs	Bosniš
+lang.ca	Katalaniš
+lang.cs	Tšečiš
+lang.cy	Walisiš
+lang.da	Däniš
+lang.de	Titš
+lang.dv	Malediwiš
+lang.dz	Butaniš
+lang.el	Gričiš
+lang.en	Engliš
+lang.es	Schpaniš
+lang.et	Estniš
+lang.eu	Baskiš
+lang.fa	Persiš
+lang.fi	Finiš
+lang.fj	Fidšianiš
+lang.fr	Wälš
+lang.ga	Iriš
+lang.gl	Galiziš
+lang.he	Hebräiš
+lang.hr	Kroatiš
+lang.ht	Haitianiš
+lang.hu	Ungariš
+lang.hy	Armeniš
+lang.id	Indonesiš
+lang.in	Indonesiš
+lang.is	Iisländiš
+lang.it	Italieniš
+lang.iw	Hebräiš
+lang.ja	Japaniš
+lang.ka	Georgiš
+lang.kk	Kazačiš
+lang.km	Kambodšaniš
+lang.ko	Koreaniš
+lang.ks	Kašmiriš
+lang.ku	Kurdiš
+lang.ky	Kirgisiš
+lang.la	Latiniš
+lang.lb	Luxemburgiš
+lang.lo	Laotiš
+lang.lt	Litauiš
+lang.lv	Lettiš
+lang.mg	Malagási
+lang.mk	Mazedoniš
+lang.mn	Mongoliš
+lang.ms	Malaíš
+lang.mt	Maltesiš
+lang.my	Burmesiš
+lang.nb	Norwegiš Bokmål
+lang.nd	Nordndebele
+lang.ne	Nepalesiš
+lang.nl	Holändiš
+lang.nn	Norwegiš Nynorsk
+lang.or	Oriya
+lang.os	Osétiš
+lang.pa	Pandšabiš
+lang.pl	Polniš
+lang.ps	Paštu
+lang.pt	Portugisiš
+lang.qu	Quečua
+lang.rm	Rätromaniš
+lang.ro	Rumäniš
+lang.ru	Rusiš
+lang.rw	Ruandiš
+lang.se	Nordsamiš
+lang.si	Singalesiš
+lang.sk	Slowakiš
+lang.sl	Sloweniš
+lang.sm	Samoaniš
+lang.so	Somališ
+lang.sq	Albaniš
+lang.sr	Serbiš
+lang.ss	Swazi
+lang.st	Südsotho
+lang.su	Sundanesiš
+lang.sv	Schwediš
+lang.sw	Suaheliš
+lang.ta	Tamiliš
+lang.tg	Tadšikiš
+lang.th	Thailändiš
+lang.ti	Tigrinja
+lang.tk	Turkmeniš
+lang.to	Tonga
+lang.tr	Türkiš
+lang.ty	Taitiš
+lang.ug	Uiguriš
+lang.uk	Ukrainiš
+lang.uz	Usbekiš
+lang.vi	Vietnamesiš
+lang.zh	Chinesiš
+country.AE	Vereinigti Arabiše Emirat
+country.AF	Afganištan
+country.AG	Antigua und Barbuda
+country.AL	Albanie
+country.AM	Armenie
+country.AQ	Antarktis
+country.AR	Argentinie
+country.AS	Amerikaniš Samoa
+country.AT	Öštrič
+country.AU	Australie
+country.AX	Alandinslä
+country.AZ	Aserbaidšan
+country.BA	Bosnie und Herzegovina
+country.BD	Bangladeš
+country.BE	Belgie
+country.BG	Bulgarie
+country.BH	Bačrain
+country.BL	St. Bartholomäus-Insla
+country.BO	Boliwie
+country.BR	Brasilie
+country.BV	Bouvetinsla
+country.BY	Wísrussland
+country.CA	Kanada
+country.CC	Kokosinslä
+country.CD	Kongo-Kinshasa
+country.CF	Zentralafrikaniši Rebublik
+country.CG	Kongo Brazzaville
+country.CH	Schwiz
+country.CI	Elfebeiküšta
+country.CK	Cookinslä
+country.CL	Tšile
+country.CM	Kamerun
+country.CO	Kolumbie
+country.CU	Kuba
+country.CV	Kap Verde
+country.CX	Wienäčtsinslä
+country.CY	Zypre
+country.CZ	Tšečie
+country.DE	Titšland
+country.DJ	Dšibuti
+country.DK	Dänemark
+country.DM	Doninica
+country.DO	Dominikaniši Rebublik
+country.DZ	Algerie
+country.EE	Eštland
+country.EG	Egypte
+country.EH	Weštsahara
+country.ES	Schpanie
+country.ET	Ethiopie
+country.FI	Finnland
+country.FJ	Fidši
+country.FK	Falklandinslä
+country.FM	Mikronesie
+country.FO	Färöe
+country.FR	Frankrič
+country.GB	England
+country.GE	Georgie
+country.GF	Französiš Guiana
+country.GH	Gana
+country.GL	Grönland
+country.GN	Ginea
+country.GQ	Equatorialginea
+country.GR	Gričeland
+country.GS	Südgeorgie und d’südliče Senwičinslä
+country.GW	Ginea Bissau
+country.HK	Sonderverwaltigszona Hongkong
+country.HM	Heard- und McDonald-Inslä
+country.HR	Kroatie
+country.HU	Ungare
+country.ID	Indonesie
+country.IE	Irland
+country.IN	Indie
+country.IQ	Irak
+country.IS	Island
+country.IT	Italie
+country.JM	Jamaika
+country.JO	Jordanie
+country.KG	Kirgištan
+country.KH	Kambodša
+country.KM	Komore
+country.KN	St. Kitts und Nevis
+country.KP	Nordkorea
+country.KR	Südkorea
+country.KW	Kuweit
+country.KY	Kaimaninslä
+country.KZ	Kasačstan
+country.LB	Libanon
+country.LI	Liečteštei
+country.LT	Litaue
+country.LU	Luxeburg
+country.LV	Lettland
+country.LY	Lübie
+country.MA	Maroko
+country.MC	Monago
+country.MD	Moldau
+country.MG	Madagaskar
+country.MH	Maršalinslä
+country.MM	Burma
+country.MN	Mongolei
+country.MO	Sonderverwaltigszona Makau
+country.MP	Nördliči Mariane
+country.MR	Mauretanie
+country.MS	Monserrat
+country.MV	Malediwe
+country.MX	Mexiko
+country.MZ	Mosambik
+country.NC	Niwkaledonie
+country.NF	Norfolkinsla
+country.NL	Holand
+country.NO	Norwäge
+country.NZ	Niwséland
+country.PF	Französiš Polinesie
+country.PG	Papua Niwginea
+country.PH	Philippine
+country.PK	Pakištan
+country.PL	Pole
+country.PM	St. Pierre und Miquelon
+country.PN	Pitcairn
+country.PS	Paleština
+country.PY	Paraguai
+country.QA	Katar
+country.RO	Rumänie
+country.RS	Serbie
+country.RU	Russland
+country.RW	Ruanda
+country.SA	Saudi Arabie
+country.SB	Salomone
+country.SC	Sečelle
+country.SE	Schwede
+country.SG	Singapur
+country.SI	Slowenie
+country.SJ	Svalbard und Jan Mayen
+country.SK	Slowakei
+country.ST	São Tomé and Príncipe
+country.SY	Sürie
+country.SZ	Swasiland
+country.TC	Turks- und Caicosinslä
+country.TD	Tšad
+country.TF	Französiši Süd- und Antarktisgebiet
+country.TJ	Tadšikistan
+country.TL	Ošttimor
+country.TM	Turkmeništan
+country.TN	Tunesie
+country.TR	Türkei
+country.TT	Trinidad und Tobago
+country.TZ	Tansania
+country.UM	Amerikaniš Ozeanie
+country.US	Amerika
+country.UY	Urugauy
+country.UZ	Usbekištan
+country.VA	Vatikan
+country.VC	St. Vincent und d’Grenadine
+country.VG	Britiši Jungfröiwinslä
+country.VI	Amerikaniši Jungfröiwinslä
+country.WF	Wallis und Futuna
+country.YE	Jéme
+country.YT	Moyette
+country.ZA	Südafrika
+country.ZM	Sambia
+country.ZW	Simbabwe
+cur.JPY	¥
+cur.USD	$

@@ -1,0 +1,399 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	san däl	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	B.e.öň	B.e.
+ampm	günortadan öň	günortadan soň
+months	ýanwar	fewral	mart	aprel	maý	iýun	iýul	awgust	sentýabr	oktýabr	noýabr	dekabr	
+shortMonths	ýan	few	mart	apr	maý	iýun	iýul	awg	sen	okt	noý	dek	
+weekdays		ýekşenbe	duşenbe	sişenbe	çarşenbe	penşenbe	anna	şenbe
+shortWeekdays		ýek	duş	siş	çar	pen	ann	şen
+date	d MMMM y EEEE	d MMMM y	d MMM y	dd.MM.y
+lang.aa	afar dili
+lang.ab	abhaz dili
+lang.af	afrikaans dili
+lang.ak	akan dili
+lang.am	amhar dili
+lang.an	aragon dili
+lang.ar	arap dili
+lang.as	assam dili
+lang.av	awar dili
+lang.ay	aýmara dili
+lang.az	azerbaýjan dili
+lang.ba	başgyrt dili
+lang.be	belarus dili
+lang.bg	bolgar dili
+lang.bi	bislama dili
+lang.bm	bamana
+lang.bn	bengal dili
+lang.bo	tibet dili
+lang.br	breton dili
+lang.bs	bosniýa dili
+lang.ca	katalan dili
+lang.ce	çeçen dili
+lang.ch	çamorro
+lang.co	korsikan dili
+lang.cs	çeh dili
+lang.cu	buthana slaw dili
+lang.cv	çuwaş dili
+lang.cy	walliý dili
+lang.da	daniýa dili
+lang.de	nemes dili
+lang.dv	diwehi dili
+lang.dz	dzong-ke dili
+lang.ee	ewe dili
+lang.el	grek dili
+lang.en	iňlis dili
+lang.eo	esperanto dili
+lang.es	ispan dili
+lang.et	eston dili
+lang.eu	bask dili
+lang.fa	pars dili
+lang.ff	fula dili
+lang.fi	fin dili
+lang.fj	fiji dili
+lang.fo	farer dili
+lang.fr	fransuz dili
+lang.fy	günbatar friz dili
+lang.ga	irland dili
+lang.gd	şotland kelt dili
+lang.gl	galisiý dili
+lang.gn	guarani dili
+lang.gu	gujarati dili
+lang.gv	men dili
+lang.ha	hausa dili
+lang.he	ýewreý dili
+lang.hi	hindi dili
+lang.hr	horwat dili
+lang.ht	gaiti kreol dili
+lang.hu	wenger dili
+lang.hy	ermeni dili
+lang.hz	gerero dili
+lang.ia	interlingwa dili
+lang.id	indonez dili
+lang.ie	interlingwe dili
+lang.ig	igbo dili
+lang.ii	syçuan-i dili
+lang.in	indonez dili
+lang.io	ido dili
+lang.is	island dili
+lang.it	italýan dili
+lang.iu	inuktitut dili
+lang.iw	ýewreý dili
+lang.ja	ýapon dili
+lang.ji	idiş dili
+lang.jv	ýawa dili
+lang.ka	gruzin dili
+lang.ki	kikuýu dili
+lang.kj	kwanýama dili
+lang.kk	gazak dili
+lang.kl	grenland dili
+lang.km	khmer dili
+lang.kn	kannada dili
+lang.ko	koreý dili
+lang.kr	kanuri
+lang.ks	kaşmiri dili
+lang.ku	kürt dili
+lang.kv	komi dili
+lang.kw	korn dili
+lang.ky	gyrgyz dili
+lang.la	latyn dili
+lang.lb	lýuksemburg dili
+lang.lg	ganda dili
+lang.li	limburg dili
+lang.ln	lingala dili
+lang.lo	laos dili
+lang.lt	litwa dili
+lang.lu	luba-katanga dili
+lang.lv	latyş dili
+lang.mg	malagasiý dili
+lang.mh	marşall dili
+lang.mi	maori dili
+lang.mk	makedon dili
+lang.ml	malaýalam dili
+lang.mn	mongol dili
+lang.mr	marathi dili
+lang.ms	malaý dili
+lang.mt	malta dili
+lang.my	birma dili
+lang.na	nauru dili
+lang.nb	norwegiýa bukmol dili
+lang.nd	demirgazyk ndebele dili
+lang.ne	nepal dili
+lang.ng	ndonga dili
+lang.nl	niderland dili
+lang.nn	norwegiýa nýunorsk dili
+lang.no	norweg dili
+lang.nr	günorta ndebele dili
+lang.nv	nawaho dili
+lang.ny	nýanja dili
+lang.oc	oksitan dili
+lang.om	oromo dili
+lang.or	oriýa dili
+lang.os	osetin dili
+lang.pa	penjab dili
+lang.pl	polýak dili
+lang.ps	peştun dili
+lang.pt	portugal dili
+lang.qu	keçua dili
+lang.rm	retoroman dili
+lang.rn	rundi dili
+lang.ro	rumyn dili
+lang.ru	rus dili
+lang.rw	kinýaruanda dili
+lang.sa	sanskrit dili
+lang.sc	sardin dili
+lang.sd	sindhi dili
+lang.se	demirgazyk saam dili
+lang.sg	sango dili
+lang.si	singal dili
+lang.sk	slowak dili
+lang.sl	slowen dili
+lang.sm	samoa dili
+lang.sn	şona dili
+lang.so	somali dili
+lang.sq	alban dili
+lang.sr	serb dili
+lang.ss	swati dili
+lang.st	günorta soto dili
+lang.su	sundan dili
+lang.sv	şwed dili
+lang.sw	suahili dili
+lang.ta	tamil dili
+lang.te	telugu dili
+lang.tg	täjik dili
+lang.th	taý dili
+lang.ti	tigrinýa dili
+lang.tk	türkmen dili
+lang.tn	tswana dili
+lang.to	tongan dili
+lang.tr	türk dili
+lang.ts	tsonga dili
+lang.tt	tatar dili
+lang.ty	taiti dili
+lang.ug	uýgur dili
+lang.uk	ukrain dili
+lang.ur	urdu
+lang.uz	özbek dili
+lang.ve	wenda dili
+lang.vi	wýetnam dili
+lang.vo	wolapýuk dili
+lang.wa	wallon dili
+lang.wo	wolof dili
+lang.xh	kosa dili
+lang.yi	idiş dili
+lang.yo	ýoruba dili
+lang.za	çžuan dili
+lang.zh	hytaý dili
+lang.zu	zulu dili
+country.AE	Birleşen Arap Emirlikleri
+country.AF	Owganystan
+country.AG	Antigua we Barbuda
+country.AI	Angilýa
+country.AL	Albaniýa
+country.AM	Ermenistan
+country.AQ	Antarktika
+country.AS	Amerikan Samoasy
+country.AT	Awstriýa
+country.AU	Awstraliýa
+country.AX	Aland adalary
+country.AZ	Azerbaýjan
+country.BA	Bosniýa we Gersegowina
+country.BD	Bangladeş
+country.BE	Belgiýa
+country.BF	Burkina-Faso
+country.BG	Bolgariýa
+country.BH	Bahreýn
+country.BL	Sen-Bartelemi
+country.BN	Bruneý
+country.BO	Boliwiýa
+country.BQ	Karib Niderlandlary
+country.BR	Braziliýa
+country.BS	Bagama adalary
+country.BT	Butan
+country.BV	Buwe adasy
+country.BZ	Beliz
+country.CA	Kanada
+country.CC	Kokos (Kiling) adalary
+country.CD	Kongo - Kinşasa
+country.CF	Merkezi Afrika Respublikasy
+country.CG	Kongo - Brazzawil
+country.CH	Şweýsariýa
+country.CI	Kot-d’Iwuar
+country.CK	Kuk adalary
+country.CL	Çili
+country.CM	Kamerun
+country.CN	Hytaý
+country.CO	Kolumbiýa
+country.CR	Kosta-Rika
+country.CU	Kuba
+country.CV	Kabo-Werde
+country.CW	Kýurasao
+country.CX	Roždestwo adasy
+country.CY	Kipr
+country.CZ	Çehiýa
+country.DE	Germaniýa
+country.DJ	Jibuti
+country.DK	Daniýa
+country.DM	Dominika
+country.DO	Dominikan Respublikasy
+country.DZ	Alžir
+country.EC	Ekwador
+country.EE	Estoniýa
+country.EG	Müsür
+country.EH	Günbatar Sahara
+country.ER	Eritreýa
+country.ES	Ispaniýa
+country.ET	Efiopiýa
+country.FI	Finlýandiýa
+country.FK	Folklend adalary
+country.FM	Mikroneziýa
+country.FO	Farer adalary
+country.FR	Fransiýa
+country.GB	Birleşen Patyşalyk
+country.GE	Gruziýa
+country.GF	Fransuz Gwianasy
+country.GG	Gernsi
+country.GH	Gana
+country.GL	Grenlandiýa
+country.GM	Gambiýa
+country.GN	Gwineýa
+country.GP	Gwadelupa
+country.GQ	Ekwatorial Gwineýa
+country.GR	Gresiýa
+country.GS	Günorta Georgiýa we Günorta Sendwiç adasy
+country.GT	Gwatemala
+country.GW	Gwineýa-Bisau
+country.GY	Gaýana
+country.HK	Gonkong AAS Hytaý
+country.HM	Herd we Makdonald adalary
+country.HN	Gonduras
+country.HR	Horwatiýa
+country.HT	Gaiti
+country.HU	Wengriýa
+country.ID	Indoneziýa
+country.IE	Irlandiýa
+country.IL	Ysraýyl
+country.IM	Men adasy
+country.IN	Hindistan
+country.IO	Britaniýanyň Hindi okeanyndaky territoriýalary
+country.IQ	Yrak
+country.IR	Eýran
+country.IS	Islandiýa
+country.IT	Italiýa
+country.JE	Jersi
+country.JM	Ýamaýka
+country.JO	Iordaniýa
+country.JP	Ýaponiýa
+country.KE	Keniýa
+country.KG	Gyrgyzystan
+country.KH	Kamboja
+country.KM	Komor adalary
+country.KN	Sent-Kits we Newis
+country.KP	Demirgazyk Koreýa
+country.KR	Günorta Koreýa
+country.KW	Kuweýt
+country.KY	Kaýman adalary
+country.KZ	Gazagystan
+country.LB	Liwan
+country.LC	Sent-Lýusiýa
+country.LI	Lihtenşteýn
+country.LK	Şri-Lanka
+country.LR	Liberiýa
+country.LS	Lesoto
+country.LT	Litwa
+country.LU	Lýuksemburg
+country.LV	Latwiýa
+country.LY	Liwiýa
+country.MA	Marokko
+country.MC	Monako
+country.MD	Moldowa
+country.ME	Çernogoriýa
+country.MF	Sen-Marten
+country.MG	Madagaskar
+country.MH	Marşall adalary
+country.MK	Demirgazyk Makedoniýa
+country.MM	Mýanma (Birma)
+country.MN	Mongoliýa
+country.MO	Makao AAS Hytaý
+country.MP	Demirgazyk Mariana adalary
+country.MQ	Martinika
+country.MR	Mawritaniýa
+country.MS	Monserrat
+country.MU	Mawrikiý
+country.MV	Maldiwler
+country.MX	Meksika
+country.MY	Malaýziýa
+country.MZ	Mozambik
+country.NA	Namibiýa
+country.NC	Täze Kaledoniýa
+country.NF	Norfolk adasy
+country.NG	Nigeriýa
+country.NI	Nikaragua
+country.NL	Niderlandlar
+country.NO	Norwegiýa
+country.NZ	Täze Zelandiýa
+country.PF	Fransuz Polineziýasy
+country.PG	Papua - Täze Gwineýa
+country.PH	Filippinler
+country.PL	Polşa
+country.PM	Sen-Pýer we Mikelon
+country.PN	Pitkern adalary
+country.PR	Puerto-Riko
+country.PS	Palestina territoriýasy
+country.PT	Portugaliýa
+country.PY	Paragwaý
+country.QA	Katar
+country.RE	Reýunýon
+country.RO	Rumyniýa
+country.RS	Serbiýa
+country.RU	Russiýa
+country.RW	Ruanda
+country.SA	Saud Arabystany
+country.SB	Solomon adalary
+country.SC	Seýşel adalary
+country.SE	Şwesiýa
+country.SG	Singapur
+country.SH	Keramatly Ýelena adasy
+country.SI	Sloweniýa
+country.SJ	Şpisbergen we Ýan-Maýen
+country.SK	Slowakiýa
+country.SL	Sýerra-Leone
+country.SM	San-Marino
+country.SO	Somali
+country.SR	Surinam
+country.SS	Günorta Sudan
+country.ST	San-Tome we Prinsipi
+country.SV	Salwador
+country.SX	Sint-Marten
+country.SY	Siriýa
+country.TC	Terks we Kaýkos adalary
+country.TD	Çad
+country.TF	Fransuz günorta territoriýalary
+country.TH	Taýland
+country.TJ	Täjigistan
+country.TM	Türkmenistan
+country.TN	Tunis
+country.TR	Türkiýe
+country.TT	Trinidad we Tobago
+country.TV	Tuwalu
+country.TW	Taýwan
+country.TZ	Tanzaniýa
+country.UA	Ukraina
+country.UM	ABŞ-nyň daşarky adalary
+country.US	Amerikanyň Birleşen Ştatlary
+country.UY	Urugwaý
+country.UZ	Özbegistan
+country.VA	Watikan
+country.VC	Sent-Winsent we Grenadinler
+country.VE	Wenesuela
+country.VG	Britan Wirgin adalary
+country.VI	ABŞ-nyň Wirgin adalary
+country.VN	Wýetnam
+country.VU	Wanuatu
+country.WF	Uollis we Futuna
+country.YE	Ýemen
+country.YT	Maýotta
+country.ZA	Günorta Afrika
+country.ZM	Zambiýa
+cur.GBP
+cur.PHP
+cur.EUR

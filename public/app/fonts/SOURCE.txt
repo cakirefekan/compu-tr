@@ -1,0 +1,3 @@
+JetBrains Mono, from https://github.com/JetBrains/JetBrainsMono (commit 19371302b95d218af43299bce79ddbddd0bc364d,
+fonts/webfonts/JetBrainsMono[wght].woff2 and JetBrainsMono-Italic[wght].woff2), unmodified.
+Licensed under the SIL Open Font License 1.1 (OFL.txt in this folder).

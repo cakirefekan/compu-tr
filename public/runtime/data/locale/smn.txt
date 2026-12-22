@@ -1,0 +1,302 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	epiloho	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	oKr.	mKr.
+ampm	ip.	ep.
+months	uđđâivemáánu	kuovâmáánu	njuhčâmáánu	cuáŋuimáánu	vyesimáánu	kesimáánu	syeinimáánu	porgemáánu	čohčâmáánu	roovvâdmáánu	skammâmáánu	juovlâmáánu	
+shortMonths	uđiv	kuovâ	njuhčâ	cuáŋui	vyesi	kesi	syeini	porge	čohčâ	roovvâd	skammâ	juovlâ	
+weekdays		pasepeeivi	vuossaargâ	majebaargâ	koskoho	tuorâstuv	vástuppeeivi	lávurduv
+shortWeekdays		pas	vuo	maj	kos	tuo	vás	láv
+date	EEEE, MMMM d. y	MMMM d. y	MMM d. y	d.M.y
+time	H.mm.ss zzzz	H.mm.ss z	H.mm.ss	H.mm
+lang.aa	afar
+lang.ab	abhasiakielâ
+lang.af	afrikaans
+lang.ak	akankielâ
+lang.am	amharakielâ
+lang.an	aragoniakielâ
+lang.ar	arabiakielâ
+lang.as	assamkielâ
+lang.av	avarkielâ
+lang.ay	aymarakielâ
+lang.az	azerbaidžankielâ
+lang.ba	baškirkielâ
+lang.be	vielgisruošâkielâ
+lang.bg	bulgariakielâ
+lang.bi	bislama
+lang.bm	bambarakielâ
+lang.bn	banglakielâ
+lang.bo	tiibetkielâ
+lang.br	bretonkielâ
+lang.bs	bosniakielâ
+lang.ca	katalankielâ
+lang.ce	tšetšenkielâ
+lang.ch	chamorrokielâ
+lang.co	korsikakielâ
+lang.cs	tšeekikielâ
+lang.cu	kirkkoslaavi
+lang.cv	tšuvaskielâ
+lang.cy	kymrikielâ
+lang.da	tanskakielâ
+lang.de	saksakielâ
+lang.dv	divehikielâ
+lang.ee	ewekielâ
+lang.el	kreikakielâ
+lang.en	eŋgâlâskielâ
+lang.eo	esperantokielâ
+lang.es	espanjakielâ
+lang.et	eestikielâ
+lang.eu	baskikielâ
+lang.fa	persiakielâ
+lang.ff	fulakielâ
+lang.fi	suomâkielâ
+lang.fj	fidžikielâ
+lang.fo	fäärikielâ
+lang.fr	ranskakielâ
+lang.fy	viestârfriisi
+lang.ga	iirikielâ
+lang.gd	skottilâš gaelikielâ
+lang.gl	galiciakielâ
+lang.gn	guaranikielâ
+lang.gu	gudžaratikielâ
+lang.gv	manks
+lang.ha	hausakielâ
+lang.he	hepreakielâ
+lang.hi	hindikielâ
+lang.hr	kroatiakielâ
+lang.ht	Haiti kreoli
+lang.hu	uŋgarkielâ
+lang.hy	armeniakielâ
+lang.hz	hererokielâ
+lang.ia	interlingua
+lang.id	indonesiakielâ
+lang.ig	igbokielâ
+lang.in	indonesiakielâ
+lang.io	ido
+lang.is	islandkielâ
+lang.it	italiakielâ
+lang.iu	inuktitut
+lang.iw	hepreakielâ
+lang.ja	jaapaankielâ
+lang.ji	jiddish
+lang.jv	jaavakielâ
+lang.ka	georgiakielâ
+lang.ki	kikujukielâ
+lang.kj	kuanjama
+lang.kk	kazakkielâ
+lang.kl	kalaallisut
+lang.km	khmerkielâ
+lang.kn	kannada
+lang.ko	koreakielâ
+lang.kr	kanurikielâ
+lang.ks	kashmirkielâ
+lang.ku	kurdikielâ
+lang.kv	komikielâ
+lang.kw	kornikielâ
+lang.ky	kirgiskielâ
+lang.la	läättinkielâ
+lang.lb	luxemburgkielâ
+lang.lg	luganda
+lang.li	limburgkielâ
+lang.ln	lingala
+lang.lo	laokielâ
+lang.lt	liettuakielâ
+lang.lu	katangaluba
+lang.lv	latviakielâ
+lang.mg	malagaskielâ
+lang.mh	marshallkielâ
+lang.mi	maorikielâ
+lang.mk	makedoniakielâ
+lang.ml	malajam
+lang.mn	mongoliakielâ
+lang.mr	marathikielâ
+lang.ms	malaiji
+lang.mt	maltakielâ
+lang.my	burmakielâ
+lang.na	naurukielâ
+lang.nb	tárukielâ bokmål
+lang.nd	tave-nbedele
+lang.ne	nepalkielâ
+lang.ng	ndonga
+lang.nl	hollandkielâ
+lang.nn	tárukielâ nynorsk
+lang.no	tárukielâ
+lang.nr	maadâ-nbedele
+lang.nv	navajokielâ
+lang.ny	njanža
+lang.oc	oksitan
+lang.om	oromokielâ
+lang.or	orija
+lang.os	ossetkielâ
+lang.pa	pandžabi
+lang.pl	puolakielâ
+lang.ps	paštu
+lang.pt	portugalkielâ
+lang.qu	quechua
+lang.rm	retoroomaankielâ
+lang.rn	rundi
+lang.ro	romaniakielâ
+lang.ru	ruošâkielâ
+lang.rw	ruandakielâ
+lang.sa	sanskrit
+lang.sc	sardiniakielâ
+lang.sd	sindhi
+lang.se	tavekielâ
+lang.sg	sango
+lang.si	sinhala
+lang.sk	slovakiakielâ
+lang.sl	sloveniakielâ
+lang.sm	samoakielâ
+lang.sn	shona
+lang.so	somalikielâ
+lang.sq	albaniakielâ
+lang.sr	serbiakielâ
+lang.ss	swazikielâ
+lang.st	maadâsotho
+lang.su	sundakielâ
+lang.sv	ruotâkielâ
+lang.sw	swahilikielâ
+lang.ta	tamilkielâ
+lang.te	telugu
+lang.tg	tadžikkielâ
+lang.th	thaikielâ
+lang.ti	tigrinyakielâ
+lang.tk	turkmenkielâ
+lang.tn	tswanakielâ
+lang.to	tongakielâ
+lang.tr	tuurkikielâ
+lang.ts	tsongakielâ
+lang.tt	tatarkielâ
+lang.ty	tahitikielâ
+lang.ug	uigurkielâ
+lang.uk	ukrainakielâ
+lang.ur	urdu
+lang.uz	uzbekkielâ
+lang.ve	vendakielâ
+lang.vi	vietnamkielâ
+lang.vo	volapük
+lang.wa	walloonkielâ
+lang.wo	wolofkielâ
+lang.xh	xhosakielâ
+lang.yi	jiddish
+lang.yo	yorubakielâ
+lang.zh	mandarinkiinakielâ
+lang.zu	zulukielâ
+country.AE	Arabiemirkodeh
+country.AF	Afganistan
+country.AG	Antigua já Barbuda
+country.AQ	Antarktis
+country.AS	Amerika Samoa
+country.AT	Nuorttâriijkâ
+country.AX	Vuáskueennâm
+country.AZ	Azerbaidžan
+country.BA	Bosnia já Herzegovina
+country.BE	Belgia
+country.BR	Brasilia
+country.BS	Bahama
+country.BV	Bouvetsuálui
+country.BY	Vielgis-Ruoššâ
+country.CA	Kanada
+country.CC	Kookossuolluuh (Keelingsuolluuh)
+country.CD	Kongo demokraattisâš täsiväldi
+country.CF	Koskâ-Afrika täsiväldi
+country.CG	Kongo täsiväldi
+country.CH	Sveitsi
+country.CK	Cooksuolluuh
+country.CM	Kamerun
+country.CN	Kiina
+country.CO	Kolumbia
+country.CU	Kuuba
+country.CX	Juovlâsuálui
+country.CY	Kypros
+country.CZ	Tšekki
+country.DE	Saksa
+country.DK	Tanska
+country.DO	Dominikaanisâš täsiväldi
+country.EE	Eestieennâm
+country.EG	Egypti
+country.ES	Espanja
+country.ET	Etiopia
+country.FI	Suomâ
+country.FJ	Fidži
+country.FK	Falklandsuolluuh
+country.FM	Mikronesia littoväldi
+country.FO	Färsuolluuh
+country.FR	Ranska
+country.GB	Ovtâstum Kunâgâskodde
+country.GF	Ranska Guyana
+country.GL	Grönland
+country.GQ	Peeivitäsideijee Guinea
+country.GR	Kreikka
+country.GS	Maadâ-Georgia já Máddááh Sandwichsuolluuh
+country.HK	Hongkong – Kiina e.h.k.
+country.HM	Heard já McDonaldsuolluuh
+country.HR	Kroatia
+country.HU	Uŋgar
+country.IE	Irland
+country.IM	Mansuálui
+country.IQ	Irak
+country.IS	Island
+country.IT	Italia
+country.JM	Jamaika
+country.JP	Jaapaan
+country.KE	Kenia
+country.KG	Kirgisia
+country.KH	Kambodža
+country.KM	Komoreh
+country.KN	St. Kitts já Nevis
+country.KP	Tave-Korea
+country.KR	Maadâ-Korea
+country.KY	Caymansuolluuh
+country.KZ	Kazakstan
+country.LB	Libanon
+country.LT	Liettua
+country.LU	Luxemburg
+country.MA	Marokko
+country.MG	Madagaskar
+country.MH	Marshallsuolluuh
+country.MO	Macao - – Kiina e.h.k.
+country.MP	Tave-Marianeh
+country.MV	Malediveh
+country.MX	Meksiko
+country.MZ	Mosambik
+country.NC	Uđđâ-Kaledonia
+country.NF	Norfolksuálui
+country.NL	Vuáládâhenâmeh
+country.NO	Taažâ
+country.NZ	Uđđâ-Seeland
+country.PF	Ranska Polynesia
+country.PG	Papua-Uđđâ-Guinea
+country.PH	Filipineh
+country.PL	Puola
+country.PM	St. Pierre já Miquelon
+country.PN	Pitcairn
+country.RU	Ruoššâ
+country.RW	Ruanda
+country.SB	Salomosuolluuh
+country.SC	Seychelleh
+country.SE	Ruotâ
+country.SH	Saint Helena
+country.SJ	Čokkeväärih já Jan Mayen
+country.SR	Surinam
+country.SS	Maadâ-Sudan
+country.ST	São Tomé já Príncipe
+country.SZ	Swazieennâm
+country.TC	Turks- já Caicossuolluuh
+country.TD	Tšad
+country.TF	Ranska máddááh kuávluh
+country.TH	Thaieennâm
+country.TJ	Tadžikistan
+country.TR	Turkki
+country.TT	Trinidad já Tobago
+country.TZ	Tansania
+country.UA	Ukraina
+country.UM	Ovtâstum Staatâi sierânâssuolluuh
+country.US	Ovtâstum Staatah
+country.VA	Vatikan
+country.VC	St. Vincent já Grenadines
+country.VG	Brittiliih Nieidâsuolluuh
+country.VI	Ovtâstum Staatâi Nieidâsuolluuh
+country.WF	Wallis já Futuna
+country.YE	Jemen
+country.ZA	Maadâ-Afrikka
+country.ZM	Sambia

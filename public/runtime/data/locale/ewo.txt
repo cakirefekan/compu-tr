@@ -1,0 +1,275 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	oyk	ayk
+ampm	kíkíríg	ngəgógəle
+months	ngɔn osú	ngɔn bɛ̌	ngɔn lála	ngɔn nyina	ngɔn tána	ngɔn saməna	ngɔn zamgbála	ngɔn mwom	ngɔn ebulú	ngɔn awóm	ngɔn awóm ai dziá	ngɔn awóm ai bɛ̌	
+shortMonths	ngo	ngb	ngl	ngn	ngt	ngs	ngz	ngm	nge	nga	ngad	ngab	
+weekdays		sɔ́ndɔ	mɔ́ndi	sɔ́ndɔ məlú mə́bɛ̌	sɔ́ndɔ məlú mə́lɛ́	sɔ́ndɔ məlú mə́nyi	fúladé	séradé
+shortWeekdays		sɔ́n	mɔ́n	smb	sml	smn	fúl	sér
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+lang.ak	Ǹkɔ́bɔ akán
+lang.am	Ǹkɔ́bɔ amária
+lang.ar	Ǹkɔ́bɔ arábia
+lang.be	Ǹkɔ́bɔ belarúsian
+lang.bg	Ǹkɔ́bɔ buləgárian
+lang.bn	Ǹkɔ́bɔ bɛngalí
+lang.cs	Ǹkɔ́bɔ tsɛ́g
+lang.de	Ǹkɔ́bɔ ndzáman
+lang.el	Ǹkɔ́bɔ gəlɛ́g
+lang.en	Ǹkɔ́bɔ éngəlís
+lang.es	ǹkɔ́bɔ kpənyá
+lang.fa	ǹkɔ́bɔ fɛ́rəsian
+lang.fr	Ǹkɔ́bɔ fulɛnsí
+lang.ha	Ǹkɔ́bɔ aúsá
+lang.hi	Ǹkɔ́bɔ hindí
+lang.hu	Ǹkɔ́bɔ ungárían
+lang.id	Ǹkɔ́bɔ ɛndonésian
+lang.ig	Ǹkɔ́bɔ ibó
+lang.in	Ǹkɔ́bɔ ɛndonésian
+lang.it	Ǹkɔ́bɔ etáliɛn
+lang.ja	Ǹkɔ́bɔ hapɔ́n
+lang.jv	Ǹkɔ́bɔ havanís
+lang.km	Ǹkɔ́bɔ kəmɛ́r
+lang.ko	Ǹkɔ́bɔ koréan
+lang.ms	Ǹkɔ́bɔ malɛ́sian
+lang.my	Ǹkɔ́bɔ birəmán
+lang.ne	ǹkɔ́bɔ nefálian
+lang.nl	Ǹkɔ́bɔ nɛrəlándía
+lang.pa	ǹkɔ́bɔ funəhábia
+lang.pl	ǹkɔ́bɔ fólis
+lang.pt	ǹkɔ́bɔ fɔtugɛ́s
+lang.ro	ńkɔ́bɔ románía
+lang.ru	ǹkɔ́bɔ rúsian
+lang.rw	ǹkɔ́bɔ ruwandá
+lang.so	ǹkɔ́bɔ somália
+lang.sv	ǹkɔ́bɔ suwɛ́d
+lang.ta	ǹkɔ́bɔ tamíl
+lang.th	ǹkɔ́bɔ táilan
+lang.tr	ǹkɔ́bɔ túrəki
+lang.uk	ǹkɔ́bɔ ukelénia
+lang.ur	ǹkɔ́bɔ urudú
+lang.vi	ǹkɔ́bɔ hiɛdənám
+lang.yo	ǹkɔ́bɔ yorúba
+lang.zh	Ǹkɔ́bɔ tsainís
+lang.zu	ǹkɔ́bɔ zulú
+country.AD	Andór
+country.AE	Bemirá yá Arábə uní
+country.AF	Afəganisətán
+country.AG	Antígwa ai Barəbúda
+country.AI	Angíyə
+country.AL	Aləbánia
+country.AM	Arəménia
+country.AO	Angolá
+country.AR	Arəhenətína
+country.AS	Bəsamóa yá Amə́rəka
+country.AT	Osətəlía
+country.AU	Osətəlalí
+country.AW	Arúba
+country.AZ	Azɛrəbaidzáŋ
+country.BA	Bosəní ai ɛrəzegovín
+country.BB	Barəbád
+country.BD	Bangaladɛ́s
+country.BE	Bɛləhíg
+country.BF	Buləkiná Fasó
+country.BG	Buləgarí
+country.BH	Bahərɛ́n
+country.BI	Burundí
+country.BJ	Bəníŋ
+country.BM	Bɛrəmúd
+country.BN	Buluné
+country.BO	Bolívia
+country.BR	Bəlazíl
+country.BS	Bahámas
+country.BT	Butáŋ
+country.BW	Botswaná
+country.BY	Bəlarús
+country.BZ	Bəlís
+country.CA	kanadá
+country.CD	ǹnam Kongó Demokəlatíg
+country.CF	ǹnam Zǎŋ Afiriká
+country.CG	Kongó
+country.CH	Suís
+country.CI	Kód Divɔ́r
+country.CK	Minlán Mí kúg
+country.CL	Tsilí
+country.CM	Kamərún
+country.CN	Tsáina
+country.CO	Kolɔmbí
+country.CR	Kosta Ríka
+country.CU	Kubá
+country.CV	Minlán Mí Káb Vɛr
+country.CY	Sipəlús
+country.CZ	Ǹnam Tsɛ́g
+country.DE	Ndzáman
+country.DJ	Dzibutí
+country.DK	Danəmárəg
+country.DM	Dómənika
+country.DO	République dominicaine
+country.DZ	Aləyéria
+country.EC	Ekwatór
+country.EE	Esetoní
+country.EG	Ehíbətɛn
+country.ER	Elitəlé
+country.ES	Kpənyá
+country.ET	Etiopí
+country.FI	Finəlán
+country.FJ	Fidzí
+country.FK	Minlán Mi Fóləkəlan
+country.FM	Mikoronésia
+country.FR	Fulɛnsí
+country.GA	Gabóŋ
+country.GB	Ǹnam Engəlis
+country.GD	Gələnádə
+country.GE	Horə́yia
+country.GF	Guyán yá Fulɛnsí
+country.GH	Ganá
+country.GI	Yiləbalatár
+country.GL	Goelán
+country.GM	Gambí
+country.GN	Giné
+country.GP	Guadəlúb
+country.GQ	Giné Ekwató
+country.GR	Gəlɛ́s
+country.GT	Guatemalá
+country.GU	Guám
+country.GW	Giné Bisaó
+country.GY	Guyán
+country.HN	Ondurás
+country.HR	Kəlowásia
+country.HT	Aití
+country.HU	Ongirí
+country.ID	ɛndonésia
+country.IE	Irəlándə
+country.IL	Isəraɛ́l
+country.IN	ɛ́ndə
+country.IQ	Irág
+country.IR	Irán
+country.IS	Isəlándə
+country.IT	Itáliɛn
+country.JM	Hamaíka
+country.JO	Horədaní
+country.JP	Hapɔ́n
+country.KE	Keniá
+country.KG	Kirigisətán
+country.KH	kambodía
+country.KI	Kiribatí
+country.KM	Komɔ́r
+country.KN	Ǹfúfúb-Kilisətóv-ai-Nevis
+country.KP	Koré yá Nór
+country.KR	Koré yá Súd
+country.KW	Kowɛ́d
+country.KY	Minlán Mí Kalimáŋ
+country.KZ	Kazakətáŋ
+country.LA	Laós
+country.LB	Libáŋ
+country.LC	Ǹfúfúb-Lúsia
+country.LI	Lísə́sə́táin
+country.LK	Səri Laŋká
+country.LR	Libéria
+country.LS	Ləsotó
+country.LT	Lituaní
+country.LU	Lukəzambúd
+country.LV	Lətoní
+country.LY	Libí
+country.MA	Marɔ́g
+country.MC	Mɔnakó
+country.MD	Molədaví
+country.MG	Madagasəkárə
+country.MH	Minlán Mí Maresál
+country.ML	Malí
+country.MM	Mianəmár
+country.MN	Mɔngɔ́lia
+country.MP	Minlán Mi Marián yá Nór
+country.MQ	Marətiníg
+country.MR	Moritaní
+country.MS	Mɔ́ntserád
+country.MT	Málətə
+country.MU	Morís
+country.MV	Malədívə
+country.MW	Malawí
+country.MX	Mɛkəsíg
+country.MY	Malɛ́zia
+country.MZ	Mozambíg
+country.NA	Namibí
+country.NC	Ǹkpámɛn Kaledónia
+country.NE	Nihɛ́r
+country.NF	Minlán Nɔrəfɔ́ləkə
+country.NG	Nihéria
+country.NI	Nikarágua
+country.NL	Pɛíbá
+country.NO	Nɔrəvɛ́s
+country.NP	Nepál
+country.NR	Naurú
+country.NU	Niué
+country.NZ	Ǹkpámɛn Zeláŋ
+country.OM	Omán
+country.PA	Panamá
+country.PE	Perú
+country.PF	Polinesí yá Fulɛnsí
+country.PG	Papwazi yá Ǹkpámɛ́n Giné
+country.PH	Filipín
+country.PK	Pakisətán
+country.PL	fólis
+country.PM	Ǹfúfúb-Píɛr-ai-Mikəlɔ́ŋ
+country.PN	Pítə́kɛ́rɛnə
+country.PR	Pwɛrəto Ríko
+country.PS	Ǹnam Palɛsətín
+country.PT	fɔrətugɛ́s
+country.PY	Paragué
+country.QA	Katár
+country.RE	Reuniɔ́ŋ
+country.RO	Rumaní
+country.RU	Rúsian
+country.RW	Ruwandá
+country.SA	Arabí Saudí
+country.SB	Minlán Mí Solomɔ́n
+country.SC	Sɛsɛ́l
+country.SD	Sudáŋ
+country.SE	Suwɛ́d
+country.SG	Singapúr
+country.SH	Ǹfúfúb-Ɛlɛ́na
+country.SI	Səlovénia
+country.SK	Səlovakí
+country.SL	Sierá-leónə
+country.SM	Ǹfúfúb Maríno
+country.SN	Senegál
+country.SO	Somália
+country.SR	Surinám
+country.ST	Saó Tomé ai Pəlinəsípe
+country.SV	Saləvadór
+country.SY	Sirí
+country.SZ	Swazilándə
+country.TC	Minlán Mí túrə́g-ai-Kaíg
+country.TD	Tsád
+country.TG	Togó
+country.TH	Tailán
+country.TJ	Tadzikisətáŋ
+country.TK	Tokeló
+country.TL	Timôr
+country.TM	Turəkəmənisətáŋ
+country.TN	Tunisí
+country.TO	Tɔngá
+country.TR	Turəkí
+country.TT	Təlinité-ai-Tobágo
+country.TV	Tuvalú
+country.TW	Taiwán
+country.TZ	Taŋəzaní
+country.UA	Ukərɛ́n
+country.UG	Ugandá
+country.US	Ǹnam Amɛrəkə
+country.UY	Urugué
+country.UZ	Uzubekisətán
+country.VA	Ǹnam Vatikán
+country.VC	Ǹfúfúb-Vɛngəsáŋ-ai-Bə Gələnadín
+country.VE	Venezuéla
+country.VG	ńnam Minlán ɛ́ngəlís
+country.VI	Minlán Mi Amɛrəkə
+country.VN	Viɛdənám
+country.VU	Vanuátu
+country.WF	Walís-ai-Futúna
+country.WS	Samoá
+country.YE	Yemɛ́n
+country.YT	Mayɔ́d
+country.ZA	Afiríka yá Súd
+country.ZM	Zambí
+country.ZW	Zimbabwé

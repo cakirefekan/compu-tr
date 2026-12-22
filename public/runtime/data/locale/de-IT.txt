@@ -1,0 +1,6 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	€	EUR	%	‰	-
+months	Jänner	Februar	März	April	Mai	Juni	Juli	August	September	Oktober	November	Dezember	
+shortMonths	Jän.	Feb.	März	Apr.	Mai	Juni	Juli	Aug.	Sep.	Okt.	Nov.	Dez.	
+week	2	4
+cur.XXX
+cur.PHP

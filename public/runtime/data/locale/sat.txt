@@ -1,0 +1,37 @@
+dfs	᱐	,	.	‰	%	#	;	-	E	∞	NaN	.	,	¤	XXX	%	‰	-
+eras	ᱵᱤ ᱥᱤ	ᱤᱥᱣᱤ
+ampm	ᱥᱮᱛᱟᱜ	ᱧᱤᱫᱟᱹ
+months	ᱡᱟᱱᱣᱟᱨᱤ	ᱯᱷᱟᱨᱣᱟᱨᱤ	ᱢᱟᱨᱪ	ᱟᱯᱨᱮᱞ	ᱢᱮ	ᱡᱩᱱ	ᱡᱩᱞᱟᱭ	ᱟᱜᱟᱥᱛ	ᱥᱮᱯᱴᱮᱢᱵᱟᱨ	ᱚᱠᱴᱚᱵᱟᱨ	ᱱᱟᱣᱟᱢᱵᱟᱨ	ᱫᱤᱥᱟᱢᱵᱟᱨ	
+shortMonths	ᱡᱟᱱ	ᱯᱷᱟ	ᱢᱟᱨ	ᱟᱯᱨ	ᱢᱮ	ᱡᱩᱱ	ᱡᱩᱞ	ᱟᱜᱟ	ᱥᱮᱯ	ᱚᱠᱴ	ᱱᱟᱣ	ᱫᱤᱥ	
+weekdays		ᱥᱤᱸᱜᱮ	ᱚᱛᱮ	ᱵᱟᱞᱮ	ᱥᱟᱹᱜᱩᱱ	ᱥᱟᱹᱨᱫᱤ	ᱡᱟᱹᱨᱩᱢ	ᱧᱩᱦᱩᱢ
+shortWeekdays		ᱥᱤᱸ	ᱚᱛ	ᱵᱟ	ᱥᱟᱹ	ᱥᱟᱹᱨ	ᱡᱟᱹ	ᱧᱩ
+date	EEEE, d MMMM y	d MMMM y	d MMM y	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+lang.ab	ᱟᱹᱵᱠᱷᱟᱡᱤᱭᱟᱹᱱ
+lang.af	ᱟᱯᱷᱨᱤᱠᱟᱱᱥ
+lang.ak	ᱟᱠᱟᱱ
+lang.am	ᱟᱢᱦᱟᱨᱤᱠ
+lang.an	ᱟᱨᱟᱜᱚᱱᱤᱡᱽ
+lang.ar	ᱚᱨᱵᱤ
+lang.as	ᱟᱥᱟᱢᱤᱡᱽ
+lang.de	ᱡᱟᱨᱢᱟᱱ
+lang.en	ᱟᱝᱜᱽᱨᱮᱡᱤ
+lang.es	ᱥᱯᱮᱱᱤᱥ
+lang.fr	ᱯᱷᱨᱮᱧᱪ
+lang.hy	ᱟᱨᱢᱮᱱᱤᱭᱟᱹᱱ
+lang.it	ᱤᱴᱟᱞᱤᱟᱱ
+lang.ja	ᱡᱟᱯᱟᱱᱤ
+lang.pt	ᱯᱩᱨᱛᱜᱟᱞᱤ
+lang.ru	ᱨᱩᱥᱤᱭᱟᱱ
+lang.sq	ᱟᱞᱵᱟᱱᱤᱭᱟᱹᱱ
+lang.zh	ᱪᱟᱭᱱᱤᱡᱽ
+country.BR	ᱵᱨᱟᱡᱤᱞ
+country.CN	ᱪᱤᱱ
+country.DE	ᱡᱟᱨᱢᱟᱱᱤ
+country.FR	ᱯᱷᱨᱟᱱᱥ
+country.GB	ᱭᱩᱱᱤᱭᱴᱮᱰ ᱠᱤᱝᱰᱚᱢ
+country.IN	ᱤᱱᱰᱤᱭᱟ
+country.IT	ᱤᱴᱞᱤ
+country.JP	ᱡᱟᱯᱟᱱ
+country.RU	ᱨᱩᱥ
+country.US	ᱭᱩᱱᱟᱭᱴᱮᱰ ᱮᱥᱴᱮᱴ

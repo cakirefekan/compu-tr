@@ -1,0 +1,4 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	MaL	.	,	Fdj	DJF	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0
+week	7	1
+cur.DJF	Fdj

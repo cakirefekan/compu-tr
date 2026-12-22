@@ -1,0 +1,219 @@
+dfs	0	 	.	‰	%	#	;	-	E	∞	NaN	.	 	¤	XXX	%	‰	-
+eras	av. Z-K	ap. Z-K
+months	zanvie	fevriye	mars	avril	me	zin	zilye	out	septam	oktob	novam	desam	
+shortMonths	zan	fev	mar	avr	me	zin	zil	out	sep	okt	nov	des	
+weekdays		dimans	lindi	mardi	merkredi	zedi	vandredi	samdi
+shortWeekdays		dim	lin	mar	mer	ze	van	sam
+date	EEEE d MMMM y	d MMMM y	d MMM, y	d/M/y
+lang.ak	akan
+lang.am	amarik
+lang.ar	arab
+lang.be	bieloris
+lang.bg	bilgar
+lang.bn	bengali
+lang.cs	tchek
+lang.de	alman
+lang.el	grek
+lang.en	angle
+lang.es	espagnol
+lang.fa	persan
+lang.fr	franse
+lang.ha	haoussa
+lang.hi	hindi
+lang.hu	hongrwa
+lang.id	indonezien
+lang.ig	igbo
+lang.in	indonezien
+lang.it	italien
+lang.ja	zapone
+lang.jv	zavane
+lang.km	khmer, santral
+lang.ko	koreen
+lang.ms	male
+lang.my	birman
+lang.ne	nepale
+lang.nl	olande
+lang.pa	penjabi
+lang.pl	polone
+lang.pt	portige
+lang.ro	roumin
+lang.ru	ris
+lang.rw	rwanda
+lang.so	somali
+lang.sv	swedwa
+lang.ta	tamoul
+lang.th	thaï
+lang.tr	tirk
+lang.uk	ikrenien
+lang.ur	ourdou
+lang.vi	vietnamien
+lang.yo	yoruba
+lang.zh	sinwa, mandarin
+lang.zu	zoulou
+country.AD	Andor
+country.AE	Emira arab ini
+country.AF	Afganistan
+country.AG	Antigua-ek-Barbuda
+country.AL	Albani
+country.AM	Armeni
+country.AR	Larzantinn
+country.AS	Samoa amerikin
+country.AT	Lostris
+country.AU	Lostrali
+country.AZ	Azerbaïdjan
+country.BA	Bosni-Herzegovinn
+country.BB	Barbad
+country.BD	Banglades
+country.BE	Belzik
+country.BG	Bilgari
+country.BH	Bahreïn
+country.BM	Bermid
+country.BO	Bolivi
+country.BR	Brezil
+country.BT	Boutan
+country.BY	Belaris
+country.BZ	Beliz
+country.CA	Kanada
+country.CD	Repiblik demokratik Kongo
+country.CF	Repiblik Lafrik Santral
+country.CG	Kongo
+country.CH	Laswis
+country.CK	Zil Cook
+country.CL	Shili
+country.CM	Kamerounn
+country.CN	Lasinn
+country.CO	Kolonbi
+country.CV	Kap-Ver
+country.CZ	Repiblik Chek
+country.DE	Almagn
+country.DK	Dannmark
+country.DM	Dominik
+country.DO	Repiblik dominikin
+country.DZ	Alzeri
+country.EC	Ekwater
+country.EE	Estoni
+country.EG	Lezipt
+country.ER	Erythre
+country.ES	Lespagn
+country.ET	Letiopi
+country.FJ	Fidji
+country.FK	Zil malwinn
+country.FM	Mikronezi
+country.FR	Lafrans
+country.GD	Grenad
+country.GE	Zeorzi
+country.GF	Gwiyann franse
+country.GI	Zibraltar
+country.GM	Gambi
+country.GN	Gine
+country.GP	Guadloup
+country.GQ	Gine ekwatoryal
+country.GR	Gres
+country.GW	Gine-Bisau
+country.HR	Kroasi
+country.HT	Ayti
+country.HU	Ongri
+country.ID	Indonezi
+country.IE	Irland
+country.IL	Izrael
+country.IN	Lenn
+country.IQ	Irak
+country.IS	Island
+country.IT	Itali
+country.JM	Zamaik
+country.JO	Zordani
+country.JP	Zapon
+country.KG	Kirghizistan
+country.KH	Kambodj
+country.KM	Komor
+country.KN	Saint-Christophe-ek-Niévès
+country.KP	Lakore-dinor
+country.KR	Lakore-disid
+country.KW	Koweit
+country.KY	Zil Kayman
+country.KZ	Kazakstan
+country.LB	Liban
+country.LC	Sainte-Lucie
+country.LS	Lezoto
+country.LT	Lituani
+country.LV	Letoni
+country.LY	Libi
+country.MA	Marok
+country.MC	Monako
+country.MD	Moldavi
+country.MG	Madagaskar
+country.MH	Zil Marshall
+country.MM	Myanmar
+country.MN	Mongoli
+country.MP	Zil Maryann dinor
+country.MQ	Martinik
+country.MR	Moritani
+country.MS	Montsera
+country.MT	Malt
+country.MU	Moris
+country.MV	Maldiv
+country.MX	Mexik
+country.MY	Malezi
+country.MZ	Mozambik
+country.NA	Namibi
+country.NC	Nouvel-Kaledoni
+country.NE	Nizer
+country.NF	Lil Norfolk
+country.NG	Nizeria
+country.NL	Oland
+country.NO	Norvez
+country.NU	Niowe
+country.NZ	Nouvel Zeland
+country.PE	Perou
+country.PF	Polinezi franse
+country.PG	Papouazi-Nouvel-Gine
+country.PH	Filipinn
+country.PL	Pologn
+country.PM	Saint-Pierre-ek-Miquelon
+country.PN	Pitcairn
+country.PR	Porto Rico
+country.PS	Teritwar Palestinn
+country.PT	Portigal
+country.QA	Katar
+country.RE	Larenion
+country.RO	Roumani
+country.RU	Larisi
+country.SA	Larabi Saoudit
+country.SB	Zil Salomon
+country.SC	Sesel
+country.SD	Soudan
+country.SE	Laswed
+country.SG	Singapour
+country.SH	Sainte-Hélène
+country.SI	Sloveni
+country.SK	Slovaki
+country.SM	Saint-Marin
+country.SO	Somali
+country.SR	Surinam
+country.ST	São Tome-ek-Prínsip
+country.SV	Salvador
+country.SY	Lasiri
+country.SZ	Swaziland
+country.TC	Zil Tirk ek Caïcos
+country.TD	Tchad
+country.TH	Thayland
+country.TJ	Tadjikistan
+country.TL	Timor oriantal
+country.TN	Tinizi
+country.TR	Tirki
+country.TT	Trinite-ek-Tobago
+country.TZ	Tanzani
+country.UA	Ikrenn
+country.UG	Ouganda
+country.US	Lamerik
+country.UZ	Ouzbekistan
+country.VA	Lata Vatikan
+country.VC	Saint-Vincent-ek-Grenadines
+country.VG	Zil vierz britanik
+country.VI	Zil Vierz Lamerik
+country.WF	Wallis-ek-Futuna
+country.YE	Yemenn
+country.YT	Mayot
+country.ZA	Sid-Afrik
+country.ZM	Zambi
+cur.MUR	Rs

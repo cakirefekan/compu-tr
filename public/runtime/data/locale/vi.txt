@@ -1,0 +1,287 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	TCN	SCN
+ampm	SA	CH
+months	tháng 1	tháng 2	tháng 3	tháng 4	tháng 5	tháng 6	tháng 7	tháng 8	tháng 9	tháng 10	tháng 11	tháng 12	
+shortMonths	thg 1	thg 2	thg 3	thg 4	thg 5	thg 6	thg 7	thg 8	thg 9	thg 10	thg 11	thg 12	
+weekdays		Chủ Nhật	Thứ Hai	Thứ Ba	Thứ Tư	Thứ Năm	Thứ Sáu	Thứ Bảy
+shortWeekdays		CN	Th 2	Th 3	Th 4	Th 5	Th 6	Th 7
+date	EEEE, d MMMM, y	d MMMM, y	d MMM, y	d/M/yy
+datetime	{0} {1}	{0} {1}	{0} {1}	{0} {1}
+lang.aa	Tiếng Afar
+lang.ab	Tiếng Abkhazia
+lang.ae	Tiếng Avestan
+lang.af	Tiếng Hà Lan (Nam Phi)
+lang.ak	Tiếng Akan
+lang.am	Tiếng Amharic
+lang.an	Tiếng Aragon
+lang.ar	Tiếng Ả Rập
+lang.as	Tiếng Assam
+lang.av	Tiếng Avaric
+lang.ay	Tiếng Aymara
+lang.az	Tiếng Azerbaijan
+lang.ba	Tiếng Bashkir
+lang.be	Tiếng Belarus
+lang.bg	Tiếng Bulgaria
+lang.bi	Tiếng Bislama
+lang.bm	Tiếng Bambara
+lang.bn	Tiếng Bangla
+lang.bo	Tiếng Tây Tạng
+lang.br	Tiếng Breton
+lang.bs	Tiếng Bosnia
+lang.ca	Tiếng Catalan
+lang.ce	Tiếng Chechen
+lang.ch	Tiếng Chamorro
+lang.co	Tiếng Corsica
+lang.cr	Tiếng Cree
+lang.cs	Tiếng Séc
+lang.cu	Tiếng Slavơ Nhà thờ
+lang.cv	Tiếng Chuvash
+lang.cy	Tiếng Wales
+lang.da	Tiếng Đan Mạch
+lang.de	Tiếng Đức
+lang.dv	Tiếng Divehi
+lang.dz	Tiếng Dzongkha
+lang.ee	Tiếng Ewe
+lang.el	Tiếng Hy Lạp
+lang.en	Tiếng Anh
+lang.eo	Tiếng Quốc Tế Ngữ
+lang.es	Tiếng Tây Ban Nha
+lang.et	Tiếng Estonia
+lang.eu	Tiếng Basque
+lang.fa	Tiếng Ba Tư
+lang.ff	Tiếng Fulah
+lang.fi	Tiếng Phần Lan
+lang.fj	Tiếng Fiji
+lang.fo	Tiếng Faroe
+lang.fr	Tiếng Pháp
+lang.fy	Tiếng Frisia
+lang.ga	Tiếng Ireland
+lang.gd	Tiếng Gael Scotland
+lang.gl	Tiếng Galician
+lang.gn	Tiếng Guarani
+lang.gu	Tiếng Gujarati
+lang.gv	Tiếng Manx
+lang.ha	Tiếng Hausa
+lang.he	Tiếng Do Thái
+lang.hi	Tiếng Hindi
+lang.ho	Tiếng Hiri Motu
+lang.hr	Tiếng Croatia
+lang.ht	Tiếng Haiti
+lang.hu	Tiếng Hungary
+lang.hy	Tiếng Armenia
+lang.hz	Tiếng Herero
+lang.ia	Tiếng Khoa Học Quốc Tế
+lang.id	Tiếng Indonesia
+lang.ie	Tiếng Interlingue
+lang.ig	Tiếng Igbo
+lang.ii	Tiếng Di Tứ Xuyên
+lang.ik	Tiếng Inupiaq
+lang.in	Tiếng Indonesia
+lang.io	Tiếng Ido
+lang.is	Tiếng Iceland
+lang.it	Tiếng Italy
+lang.iu	Tiếng Inuktitut
+lang.iw	Tiếng Do Thái
+lang.ja	Tiếng Nhật
+lang.ji	Tiếng Yiddish
+lang.jv	Tiếng Java
+lang.ka	Tiếng Georgia
+lang.kg	Tiếng Kongo
+lang.ki	Tiếng Kikuyu
+lang.kj	Tiếng Kuanyama
+lang.kk	Tiếng Kazakh
+lang.kl	Tiếng Kalaallisut
+lang.km	Tiếng Khmer
+lang.kn	Tiếng Kannada
+lang.ko	Tiếng Hàn
+lang.kr	Tiếng Kanuri
+lang.ks	Tiếng Kashmir
+lang.ku	Tiếng Kurd
+lang.kv	Tiếng Komi
+lang.kw	Tiếng Cornwall
+lang.ky	Tiếng Kyrgyz
+lang.la	Tiếng La-tinh
+lang.lb	Tiếng Luxembourg
+lang.lg	Tiếng Ganda
+lang.li	Tiếng Limburg
+lang.ln	Tiếng Lingala
+lang.lo	Tiếng Lào
+lang.lt	Tiếng Litva
+lang.lu	Tiếng Luba-Katanga
+lang.lv	Tiếng Latvia
+lang.mg	Tiếng Malagasy
+lang.mh	Tiếng Marshall
+lang.mi	Tiếng Māori
+lang.mk	Tiếng Macedonia
+lang.ml	Tiếng Malayalam
+lang.mn	Tiếng Mông Cổ
+lang.mr	Tiếng Marathi
+lang.ms	Tiếng Mã Lai
+lang.mt	Tiếng Malta
+lang.my	Tiếng Miến Điện
+lang.na	Tiếng Nauru
+lang.nb	Tiếng Na Uy (Bokmål)
+lang.nd	Tiếng Ndebele Miền Bắc
+lang.ne	Tiếng Nepal
+lang.ng	Tiếng Ndonga
+lang.nl	Tiếng Hà Lan
+lang.nn	Tiếng Na Uy (Nynorsk)
+lang.no	Tiếng Na Uy
+lang.nr	Tiếng Ndebele Miền Nam
+lang.nv	Tiếng Navajo
+lang.ny	Tiếng Nyanja
+lang.oc	Tiếng Occitan
+lang.oj	Tiếng Ojibwa
+lang.om	Tiếng Oromo
+lang.or	Tiếng Odia
+lang.os	Tiếng Ossetic
+lang.pa	Tiếng Punjab
+lang.pi	Tiếng Pali
+lang.pl	Tiếng Ba Lan
+lang.ps	Tiếng Pashto
+lang.pt	Tiếng Bồ Đào Nha
+lang.qu	Tiếng Quechua
+lang.rm	Tiếng Romansh
+lang.rn	Tiếng Rundi
+lang.ro	Tiếng Romania
+lang.ru	Tiếng Nga
+lang.rw	Tiếng Kinyarwanda
+lang.sa	Tiếng Phạn
+lang.sc	Tiếng Sardinia
+lang.sd	Tiếng Sindhi
+lang.se	Tiếng Sami Miền Bắc
+lang.sg	Tiếng Sango
+lang.si	Tiếng Sinhala
+lang.sk	Tiếng Slovak
+lang.sl	Tiếng Slovenia
+lang.sm	Tiếng Samoa
+lang.sn	Tiếng Shona
+lang.so	Tiếng Somali
+lang.sq	Tiếng Albania
+lang.sr	Tiếng Serbia
+lang.ss	Tiếng Swati
+lang.st	Tiếng Sotho Miền Nam
+lang.su	Tiếng Sunda
+lang.sv	Tiếng Thụy Điển
+lang.sw	Tiếng Swahili
+lang.ta	Tiếng Tamil
+lang.te	Tiếng Telugu
+lang.tg	Tiếng Tajik
+lang.th	Tiếng Thái
+lang.ti	Tiếng Tigrinya
+lang.tk	Tiếng Turkmen
+lang.tl	Tiếng Tagalog
+lang.tn	Tiếng Tswana
+lang.to	Tiếng Tonga
+lang.tr	Tiếng Thổ Nhĩ Kỳ
+lang.ts	Tiếng Tsonga
+lang.tt	Tiếng Tatar
+lang.tw	Tiếng Twi
+lang.ty	Tiếng Tahiti
+lang.ug	Tiếng Uyghur
+lang.uk	Tiếng Ukraina
+lang.ur	Tiếng Urdu
+lang.uz	Tiếng Uzbek
+lang.ve	Tiếng Venda
+lang.vi	Tiếng Việt
+lang.vo	Tiếng Volapük
+lang.wa	Tiếng Walloon
+lang.wo	Tiếng Wolof
+lang.xh	Tiếng Xhosa
+lang.yi	Tiếng Yiddish
+lang.yo	Tiếng Yoruba
+lang.za	Tiếng Choang
+lang.zh	Tiếng Trung
+lang.zu	Tiếng Zulu
+country.AE	Các Tiểu Vương quốc Ả Rập Thống nhất
+country.AG	Antigua và Barbuda
+country.AQ	Nam Cực
+country.AS	Samoa thuộc Mỹ
+country.AT	Áo
+country.AX	Quần đảo Åland
+country.BA	Bosnia và Herzegovina
+country.BE	Bỉ
+country.BQ	Ca-ri-bê Hà Lan
+country.BV	Đảo Bouvet
+country.CC	Quần đảo Cocos (Keeling)
+country.CF	Cộng hòa Trung Phi
+country.CH	Thụy Sĩ
+country.CK	Quần đảo Cook
+country.CN	Trung Quốc
+country.CX	Đảo Giáng Sinh
+country.CY	Síp
+country.CZ	Séc
+country.DE	Đức
+country.DK	Đan Mạch
+country.DO	Cộng hòa Dominica
+country.EG	Ai Cập
+country.EH	Tây Sahara
+country.ES	Tây Ban Nha
+country.FI	Phần Lan
+country.FK	Quần đảo Falkland
+country.FO	Quần đảo Faroe
+country.FR	Pháp
+country.GB	Vương quốc Anh
+country.GF	Guiana thuộc Pháp
+country.GQ	Guinea Xích Đạo
+country.GR	Hy Lạp
+country.GS	Nam Georgia & Quần đảo Nam Sandwich
+country.HK	Đặc khu Hành chính Hồng Kông, Trung Quốc
+country.HM	Quần đảo Heard và McDonald
+country.IM	Đảo Man
+country.IN	Ấn Độ
+country.IO	Lãnh thổ Ấn Độ Dương thuộc Anh
+country.JP	Nhật Bản
+country.KH	Campuchia
+country.KN	St. Kitts và Nevis
+country.KP	Triều Tiên
+country.KR	Hàn Quốc
+country.KY	Quần đảo Cayman
+country.LA	Lào
+country.LB	Li-băng
+country.LT	Litva
+country.MA	Ma-rốc
+country.MH	Quần đảo Marshall
+country.MK	Bắc Macedonia
+country.MM	Myanmar (Miến Điện)
+country.MN	Mông Cổ
+country.MO	Đặc khu Hành chính Macao, Trung Quốc
+country.MP	Quần đảo Bắc Mariana
+country.NF	Đảo Norfolk
+country.NL	Hà Lan
+country.NO	Na Uy
+country.PF	Polynesia thuộc Pháp
+country.PL	Ba Lan
+country.PM	Saint Pierre và Miquelon
+country.PN	Quần đảo Pitcairn
+country.PS	Lãnh thổ Palestine
+country.PT	Bồ Đào Nha
+country.RU	Nga
+country.SA	Ả Rập Xê-út
+country.SB	Quần đảo Solomon
+country.SE	Thụy Điển
+country.SJ	Svalbard và Jan Mayen
+country.SS	Nam Sudan
+country.ST	São Tomé và Príncipe
+country.TC	Quần đảo Turks và Caicos
+country.TF	Lãnh thổ phía Nam Thuộc Pháp
+country.TH	Thái Lan
+country.TR	Thổ Nhĩ Kỳ
+country.TT	Trinidad và Tobago
+country.TW	Đài Loan
+country.UA	Ukraina
+country.UM	Các tiểu đảo xa của Hoa Kỳ
+country.US	Hoa Kỳ
+country.VA	Thành Vatican
+country.VC	St. Vincent và Grenadines
+country.VG	Quần đảo Virgin thuộc Anh
+country.VI	Quần đảo Virgin thuộc Hoa Kỳ
+country.VN	Việt Nam
+country.WF	Wallis và Futuna
+country.ZA	Nam Phi
+cur.AUD	AU$
+cur.JPY	¥
+cur.THB	฿
+cur.XXX
+cur.PHP

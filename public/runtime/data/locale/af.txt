@@ -1,0 +1,302 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	v.C.	n.C.
+ampm	vm.	nm.
+months	Januarie	Februarie	Maart	April	Mei	Junie	Julie	Augustus	September	Oktober	November	Desember	
+shortMonths	Jan.	Feb.	Mrt.	Apr.	Mei	Jun.	Jul.	Aug.	Sep.	Okt.	Nov.	Des.	
+weekdays		Sondag	Maandag	Dinsdag	Woensdag	Donderdag	Vrydag	Saterdag
+shortWeekdays		So.	Ma.	Di.	Wo.	Do.	Vr.	Sa.
+date	EEEE dd MMMM y	dd MMMM y	dd MMM y	y-MM-dd
+lang.ab	Abkasies
+lang.am	Amharies
+lang.an	Aragonees
+lang.ar	Arabies
+lang.as	Assamees
+lang.av	Avaries
+lang.az	Azerbeidjans
+lang.ba	Baskir
+lang.be	Belarussies
+lang.bg	Bulgaars
+lang.bn	Bengaals
+lang.bo	Tibettaans
+lang.br	Bretons
+lang.bs	Bosnies
+lang.ca	Katalaans
+lang.ce	Tsjetsjeens
+lang.co	Korsikaans
+lang.cs	Tsjeggies
+lang.cu	Kerkslawies
+lang.cy	Wallies
+lang.da	Deens
+lang.de	Duits
+lang.el	Grieks
+lang.en	Engels
+lang.es	Spaans
+lang.et	Estnies
+lang.eu	Baskies
+lang.fa	Persies
+lang.fi	Fins
+lang.fj	Fidjiaans
+lang.fo	Faroëes
+lang.fr	Frans
+lang.fy	Fries
+lang.ga	Iers
+lang.gd	Skotse Gallies
+lang.gl	Galisies
+lang.gu	Goedjarati
+lang.he	Hebreeus
+lang.hr	Kroaties
+lang.ht	Haïtiaans
+lang.hu	Hongaars
+lang.hy	Armeens
+lang.id	Indonesies
+lang.in	Indonesies
+lang.is	Yslands
+lang.it	Italiaans
+lang.iu	Inoektitoet
+lang.iw	Hebreeus
+lang.ja	Japannees
+lang.ji	Jiddisj
+lang.jv	Javaans
+lang.ka	Georgies
+lang.kg	Kongolees
+lang.kk	Kazaks
+lang.ko	Koreaans
+lang.ks	Kasjmiri
+lang.ku	Koerdies
+lang.kw	Kornies
+lang.ky	Kirgisies
+lang.la	Latyn
+lang.lb	Luxemburgs
+lang.li	Limburgs
+lang.ln	Lingaals
+lang.lt	Litaus
+lang.lv	Letties
+lang.mg	Malgassies
+lang.mh	Marshallees
+lang.mk	Masedonies
+lang.ml	Malabaars
+lang.mn	Mongools
+lang.ms	Maleis
+lang.mt	Maltees
+lang.my	Birmaans
+lang.nb	Boeknoors
+lang.nd	Noord-Ndebele
+lang.ne	Nepalees
+lang.nl	Nederlands
+lang.nn	Nuwe Noors
+lang.no	Noors
+lang.nr	Suid-Ndebele
+lang.oc	Oksitaans
+lang.or	Oriya
+lang.os	Osseties
+lang.pa	Pandjabi
+lang.pl	Pools
+lang.ps	Pasjtoe
+lang.pt	Portugees
+lang.rm	Reto-Romaans
+lang.ro	Roemeens
+lang.ru	Russies
+lang.rw	Rwandees
+lang.sc	Sardinies
+lang.se	Noord-Sami
+lang.sk	Slowaaks
+lang.sl	Sloweens
+lang.sm	Samoaans
+lang.so	Somalies
+lang.sq	Albanees
+lang.sr	Serwies
+lang.ss	Swazi
+lang.st	Suid-Sotho
+lang.su	Sundanees
+lang.sv	Sweeds
+lang.te	Teloegoe
+lang.tg	Tadjiks
+lang.ti	Tigrinja
+lang.tk	Turkmeens
+lang.to	Tongaans
+lang.tr	Turks
+lang.tt	Tataars
+lang.ty	Tahities
+lang.ug	Uighur
+lang.uk	Oekraïens
+lang.ur	Oerdoe
+lang.uz	Oesbekies
+lang.vi	Viëtnamees
+lang.yi	Jiddisj
+lang.yo	Joroeba
+lang.zh	Chinees
+lang.zu	Zoeloe
+country.AE	Verenigde Arabiese Emirate
+country.AF	Afganistan
+country.AG	Antigua en Barbuda
+country.AL	Albanië
+country.AM	Armenië
+country.AQ	Antarktika
+country.AR	Argentinië
+country.AS	Amerikaanse Samoa
+country.AT	Oostenryk
+country.AU	Australië
+country.AX	Ålandeilande
+country.AZ	Azerbeidjan
+country.BA	Bosnië en Herzegowina
+country.BD	Bangladesj
+country.BE	België
+country.BG	Bulgarye
+country.BH	Bahrein
+country.BL	Sint Barthélemy
+country.BN	Broenei
+country.BO	Bolivië
+country.BQ	Karibiese Nederland
+country.BR	Brasilië
+country.BT	Bhoetan
+country.BV	Bouvet-eiland
+country.CA	Kanada
+country.CC	Kokoseilande
+country.CD	Demokratiese Republiek van die Kongo
+country.CF	Sentraal-Afrikaanse Republiek
+country.CG	Kongo-Brazzaville
+country.CH	Switserland
+country.CI	Ivoorkus
+country.CK	Cookeilande
+country.CL	Chili
+country.CM	Kameroen
+country.CO	Colombië
+country.CU	Kuba
+country.CV	Kaap Verde
+country.CX	Kerseiland
+country.CY	Siprus
+country.CZ	Tsjeggië
+country.DE	Duitsland
+country.DJ	Djiboeti
+country.DK	Denemarke
+country.DO	Dominikaanse Republiek
+country.DZ	Algerië
+country.EE	Estland
+country.EG	Egipte
+country.EH	Wes-Sahara
+country.ES	Spanje
+country.ET	Ethiopië
+country.FJ	Fidji
+country.FK	Falklandeilande
+country.FM	Mikronesië
+country.FO	Faroëreilande
+country.FR	Frankryk
+country.GA	Gaboen
+country.GB	Verenigde Koninkryk
+country.GE	Georgië
+country.GF	Frans-Guyana
+country.GL	Groenland
+country.GM	Gambië
+country.GN	Guinee
+country.GQ	Ekwatoriaal-Guinee
+country.GR	Griekeland
+country.GS	Suid-Georgië en die Suidelike Sandwicheilande
+country.GW	Guinee-Bissau
+country.HK	Hongkong SAS China
+country.HM	Heardeiland en McDonaldeilande
+country.HR	Kroasië
+country.HT	Haïti
+country.HU	Hongarye
+country.ID	Indonesië
+country.IE	Ierland
+country.IM	Eiland Man
+country.IN	Indië
+country.IO	Brits-Indiese Oseaangebied
+country.IQ	Irak
+country.IS	Ysland
+country.IT	Italië
+country.JM	Jamaika
+country.JO	Jordanië
+country.KE	Kenia
+country.KG	Kirgistan
+country.KH	Kambodja
+country.KM	Comore
+country.KN	Sint Kitts en Nevis
+country.KP	Noord-Korea
+country.KR	Suid-Korea
+country.KW	Koeweit
+country.KY	Kaaimanseilande
+country.KZ	Kazakstan
+country.LB	Libanon
+country.LC	Sint Lucia
+country.LR	Liberië
+country.LT	Litaue
+country.LU	Luxemburg
+country.LV	Letland
+country.LY	Libië
+country.MA	Marokko
+country.MD	Moldowa
+country.MF	Sint Martin
+country.MG	Madagaskar
+country.MH	Marshalleilande
+country.MK	Noord-Macedonië
+country.MM	Mianmar (Birma)
+country.MN	Mongolië
+country.MO	Macau SAS China
+country.MP	Noord-Mariane-eilande
+country.MR	Mauritanië
+country.MV	Maledive
+country.MX	Meksiko
+country.MY	Maleisië
+country.MZ	Mosambiek
+country.NA	Namibië
+country.NC	Nieu-Kaledonië
+country.NF	Norfolkeiland
+country.NG	Nigerië
+country.NL	Nederland
+country.NO	Noorweë
+country.NZ	Nieu-Seeland
+country.PF	Frans-Polinesië
+country.PG	Papoea-Nieu-Guinee
+country.PH	Filippyne
+country.PL	Pole
+country.PM	Sint Pierre en Miquelon
+country.PN	Pitcairneilande
+country.PS	Palestynse Grondgebiede
+country.QA	Katar
+country.RO	Roemenië
+country.RS	Serwië
+country.RU	Rusland
+country.SA	Saoedi-Arabië
+country.SB	Salomonseilande
+country.SC	Seychelle
+country.SD	Soedan
+country.SE	Swede
+country.SG	Singapoer
+country.SH	Sint Helena
+country.SI	Slowenië
+country.SJ	Spitsbergen en Jan Mayen
+country.SK	Slowakye
+country.SO	Somalië
+country.SS	Suid-Soedan
+country.ST	São Tomé en Príncipe
+country.SY	Sirië
+country.TC	Turks- en Caicoseilande
+country.TD	Tsjad
+country.TF	Franse Suidelike Gebiede
+country.TJ	Tadjikistan
+country.TL	Oos-Timor
+country.TN	Tunisië
+country.TR	Turkye
+country.TT	Trinidad en Tobago
+country.TZ	Tanzanië
+country.UA	Oekraïne
+country.UM	Klein afgeleë eilande van die VSA
+country.US	Verenigde State van Amerika
+country.UZ	Oesbekistan
+country.VA	Vatikaanstad
+country.VC	Sint Vincent en die Grenadine
+country.VG	Britse Maagde-eilande
+country.VI	VSA se Maagde-eilande
+country.VN	Viëtnam
+country.WF	Wallis en Futuna
+country.YE	Jemen
+country.ZA	Suid-Afrika
+country.ZM	Zambië
+cur.ZAR	R
+cur.THB	฿
+cur.MXN
+cur.CAD
+cur.PHP
+cur.USD

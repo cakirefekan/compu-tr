@@ -1,0 +1,9 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	Rs	MUR	%	‰	-
+week	2	1
+cur.MUR	Rs
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

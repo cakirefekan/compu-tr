@@ -1,0 +1,431 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NS	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	p.m.ē.	m.ē.
+ampm	priekšpusdienā	pēcpusdienā
+months	janvāris	februāris	marts	aprīlis	maijs	jūnijs	jūlijs	augusts	septembris	oktobris	novembris	decembris	
+shortMonths	janv.	febr.	marts	apr.	maijs	jūn.	jūl.	aug.	sept.	okt.	nov.	dec.	
+weekdays		svētdiena	pirmdiena	otrdiena	trešdiena	ceturtdiena	piektdiena	sestdiena
+shortWeekdays		svētd.	pirmd.	otrd.	trešd.	ceturtd.	piektd.	sestd.
+date	EEEE, y. 'gada' d. MMMM	y. 'gada' d. MMMM	y. 'gada' d. MMM	dd.MM.yy
+lang.aa	afāru
+lang.ab	abhāzu
+lang.ae	avesta
+lang.af	afrikandu
+lang.ak	akanu
+lang.am	amharu
+lang.an	aragoniešu
+lang.ar	arābu
+lang.as	asamiešu
+lang.av	avāru
+lang.ay	aimaru
+lang.az	azerbaidžāņu
+lang.ba	baškīru
+lang.be	baltkrievu
+lang.bg	bulgāru
+lang.bi	bišlamā
+lang.bm	bambaru
+lang.bn	bengāļu
+lang.bo	tibetiešu
+lang.br	bretoņu
+lang.bs	bosniešu
+lang.ca	katalāņu
+lang.ce	čečenu
+lang.ch	čamorru
+lang.co	korsikāņu
+lang.cr	krī
+lang.cs	čehu
+lang.cu	baznīcslāvu
+lang.cv	čuvašu
+lang.cy	velsiešu
+lang.da	dāņu
+lang.de	vācu
+lang.dv	maldīviešu
+lang.dz	dzongke
+lang.ee	evu
+lang.el	grieķu
+lang.en	angļu
+lang.eo	esperanto
+lang.es	spāņu
+lang.et	igauņu
+lang.eu	basku
+lang.fa	persiešu
+lang.ff	fulu
+lang.fi	somu
+lang.fj	fidžiešu
+lang.fo	fēru
+lang.fr	franču
+lang.fy	rietumfrīzu
+lang.ga	īru
+lang.gd	skotu gēlu
+lang.gl	galisiešu
+lang.gn	gvaranu
+lang.gu	gudžaratu
+lang.gv	meniešu
+lang.ha	hausu
+lang.he	ivrits
+lang.hi	hindi
+lang.ho	hirimotu
+lang.hr	horvātu
+lang.ht	haitiešu
+lang.hu	ungāru
+lang.hy	armēņu
+lang.hz	hereru
+lang.ia	interlingva
+lang.id	indonēziešu
+lang.ie	interlingve
+lang.ig	igbo
+lang.ii	Sičuaņas ji
+lang.ik	inupiaku
+lang.in	indonēziešu
+lang.io	ido
+lang.is	islandiešu
+lang.it	itāļu
+lang.iu	inuītu
+lang.iw	ivrits
+lang.ja	japāņu
+lang.ji	jidišs
+lang.jv	javiešu
+lang.ka	gruzīnu
+lang.kg	kongu
+lang.ki	kikuju
+lang.kj	kvaņamu
+lang.kk	kazahu
+lang.kl	grenlandiešu
+lang.km	khmeru
+lang.kn	kannadu
+lang.ko	korejiešu
+lang.kr	kanuru
+lang.ks	kašmiriešu
+lang.ku	kurdu
+lang.kv	komiešu
+lang.kw	korniešu
+lang.ky	kirgīzu
+lang.la	latīņu
+lang.lb	luksemburgiešu
+lang.lg	gandu
+lang.li	limburgiešu
+lang.ln	lingala
+lang.lo	laosiešu
+lang.lt	lietuviešu
+lang.lu	lubakatanga
+lang.lv	latviešu
+lang.mg	malagasu
+lang.mh	māršaliešu
+lang.mi	maoru
+lang.mk	maķedoniešu
+lang.ml	malajalu
+lang.mn	mongoļu
+lang.mr	marathu
+lang.ms	malajiešu
+lang.mt	maltiešu
+lang.my	birmiešu
+lang.na	nauruiešu
+lang.nb	norvēģu bukmols
+lang.nd	ziemeļndebelu
+lang.ne	nepāliešu
+lang.ng	ndongu
+lang.nl	holandiešu
+lang.nn	jaunnorvēģu
+lang.no	norvēģu
+lang.nr	dienvidndebelu
+lang.nv	navahu
+lang.ny	čičeva
+lang.oc	oksitāņu
+lang.oj	odžibvu
+lang.om	oromu
+lang.or	oriju
+lang.os	osetīnu
+lang.pa	pandžabu
+lang.pi	pāli
+lang.pl	poļu
+lang.ps	puštu
+lang.pt	portugāļu
+lang.qu	kečvu
+lang.rm	retoromāņu
+lang.rn	rundu
+lang.ro	rumāņu
+lang.ru	krievu
+lang.rw	kiņaruanda
+lang.sa	sanskrits
+lang.sc	sardīniešu
+lang.sd	sindhu
+lang.se	ziemeļsāmu
+lang.sg	sango
+lang.si	singāļu
+lang.sk	slovāku
+lang.sl	slovēņu
+lang.sm	samoāņu
+lang.sn	šonu
+lang.so	somāļu
+lang.sq	albāņu
+lang.sr	serbu
+lang.ss	svatu
+lang.st	dienvidsotu
+lang.su	zundu
+lang.sv	zviedru
+lang.sw	svahili
+lang.ta	tamilu
+lang.te	telugu
+lang.tg	tadžiku
+lang.th	taju
+lang.ti	tigrinja
+lang.tk	turkmēņu
+lang.tl	tagalu
+lang.tn	cvanu
+lang.to	tongiešu
+lang.tr	turku
+lang.ts	congu
+lang.tt	tatāru
+lang.tw	tvī
+lang.ty	taitiešu
+lang.ug	uiguru
+lang.uk	ukraiņu
+lang.ur	urdu
+lang.uz	uzbeku
+lang.ve	vendu
+lang.vi	vjetnamiešu
+lang.vo	volapiks
+lang.wa	valoņu
+lang.wo	volofu
+lang.xh	khosu
+lang.yi	jidišs
+lang.yo	jorubu
+lang.za	džuanu
+lang.zh	ķīniešu
+lang.zu	zulu
+country.AD	Andora
+country.AE	Apvienotie Arābu Emirāti
+country.AF	Afganistāna
+country.AG	Antigva un Barbuda
+country.AI	Angilja
+country.AL	Albānija
+country.AM	Armēnija
+country.AQ	Antarktika
+country.AR	Argentīna
+country.AS	ASV Samoa
+country.AT	Austrija
+country.AU	Austrālija
+country.AX	Olandes salas
+country.AZ	Azerbaidžāna
+country.BA	Bosnija un Hercegovina
+country.BB	Barbadosa
+country.BD	Bangladeša
+country.BE	Beļģija
+country.BF	Burkinafaso
+country.BG	Bulgārija
+country.BH	Bahreina
+country.BI	Burundija
+country.BJ	Benina
+country.BL	Senbartelmī
+country.BM	Bermudu salas
+country.BN	Bruneja
+country.BO	Bolīvija
+country.BQ	Nīderlandes Karību salas
+country.BR	Brazīlija
+country.BS	Bahamu salas
+country.BT	Butāna
+country.BV	Buvē sala
+country.BW	Botsvāna
+country.BY	Baltkrievija
+country.BZ	Beliza
+country.CA	Kanāda
+country.CC	Kokosu (Kīlinga) salas
+country.CD	Kongo (Kinšasa)
+country.CF	Centrālāfrikas Republika
+country.CG	Kongo (Brazavila)
+country.CH	Šveice
+country.CI	Kotdivuāra
+country.CK	Kuka salas
+country.CL	Čīle
+country.CM	Kamerūna
+country.CN	Ķīna
+country.CO	Kolumbija
+country.CR	Kostarika
+country.CU	Kuba
+country.CV	Kaboverde
+country.CW	Kirasao
+country.CX	Ziemsvētku sala
+country.CY	Kipra
+country.CZ	Čehija
+country.DE	Vācija
+country.DJ	Džibutija
+country.DK	Dānija
+country.DM	Dominika
+country.DO	Dominikāna
+country.DZ	Alžīrija
+country.EC	Ekvadora
+country.EE	Igaunija
+country.EG	Ēģipte
+country.EH	Rietumsahāra
+country.ER	Eritreja
+country.ES	Spānija
+country.ET	Etiopija
+country.FI	Somija
+country.FJ	Fidži
+country.FK	Folklenda salas
+country.FM	Mikronēzija
+country.FO	Fēru salas
+country.FR	Francija
+country.GA	Gabona
+country.GB	Apvienotā Karaliste
+country.GD	Grenāda
+country.GE	Gruzija
+country.GF	Francijas Gviāna
+country.GG	Gērnsija
+country.GH	Gana
+country.GI	Gibraltārs
+country.GL	Grenlande
+country.GM	Gambija
+country.GN	Gvineja
+country.GP	Gvadelupa
+country.GQ	Ekvatoriālā Gvineja
+country.GR	Grieķija
+country.GS	Dienviddžordžija un Dienvidsendviču salas
+country.GT	Gvatemala
+country.GU	Guama
+country.GW	Gvineja-Bisava
+country.GY	Gajāna
+country.HK	Ķīnas īpašās pārvaldes apgabals Honkonga
+country.HM	Hērda sala un Makdonalda salas
+country.HN	Hondurasa
+country.HR	Horvātija
+country.HU	Ungārija
+country.ID	Indonēzija
+country.IE	Īrija
+country.IL	Izraēla
+country.IM	Menas sala
+country.IN	Indija
+country.IO	Indijas okeāna Britu teritorija
+country.IQ	Irāka
+country.IR	Irāna
+country.IS	Islande
+country.IT	Itālija
+country.JE	Džērsija
+country.JM	Jamaika
+country.JO	Jordānija
+country.JP	Japāna
+country.KE	Kenija
+country.KG	Kirgizstāna
+country.KH	Kambodža
+country.KM	Komoru salas
+country.KN	Sentkitsa un Nevisa
+country.KP	Ziemeļkoreja
+country.KR	Dienvidkoreja
+country.KW	Kuveita
+country.KY	Kaimanu salas
+country.KZ	Kazahstāna
+country.LA	Laosa
+country.LB	Libāna
+country.LC	Sentlūsija
+country.LI	Lihtenšteina
+country.LK	Šrilanka
+country.LR	Libērija
+country.LS	Lesoto
+country.LT	Lietuva
+country.LU	Luksemburga
+country.LV	Latvija
+country.LY	Lībija
+country.MA	Maroka
+country.MC	Monako
+country.ME	Melnkalne
+country.MF	Senmartēna
+country.MG	Madagaskara
+country.MH	Māršala salas
+country.MK	Ziemeļmaķedonija
+country.MM	Mjanma (Birma)
+country.MN	Mongolija
+country.MO	ĶTR īpašais administratīvais reģions Makao
+country.MP	Ziemeļu Marianas salas
+country.MQ	Martinika
+country.MR	Mauritānija
+country.MS	Montserrata
+country.MU	Maurīcija
+country.MV	Maldīvija
+country.MW	Malāvija
+country.MX	Meksika
+country.MY	Malaizija
+country.MZ	Mozambika
+country.NA	Namībija
+country.NC	Jaunkaledonija
+country.NE	Nigēra
+country.NF	Norfolkas sala
+country.NG	Nigērija
+country.NI	Nikaragva
+country.NL	Nīderlande
+country.NO	Norvēģija
+country.NP	Nepāla
+country.NZ	Jaunzēlande
+country.OM	Omāna
+country.PF	Francijas Polinēzija
+country.PG	Papua-Jaungvineja
+country.PH	Filipīnas
+country.PK	Pakistāna
+country.PL	Polija
+country.PM	Senpjēra un Mikelona
+country.PN	Pitkērnas salas
+country.PR	Puertoriko
+country.PS	Palestīnas teritorijas
+country.PT	Portugāle
+country.PY	Paragvaja
+country.QA	Katara
+country.RE	Reinjona
+country.RO	Rumānija
+country.RS	Serbija
+country.RU	Krievija
+country.RW	Ruanda
+country.SA	Saūda Arābija
+country.SB	Zālamana salas
+country.SC	Seišelu salas
+country.SD	Sudāna
+country.SE	Zviedrija
+country.SG	Singapūra
+country.SH	Sv.Helēnas sala
+country.SI	Slovēnija
+country.SJ	Svalbāra un Jana Majena sala
+country.SK	Slovākija
+country.SL	Sjerraleone
+country.SM	Sanmarīno
+country.SN	Senegāla
+country.SO	Somālija
+country.SR	Surinama
+country.SS	Dienvidsudāna
+country.ST	Santome un Prinsipi
+country.SV	Salvadora
+country.SX	Sintmārtena
+country.SY	Sīrija
+country.SZ	Svatini
+country.TC	Tērksas un Kaikosas salas
+country.TD	Čada
+country.TF	Francijas Dienvidjūru teritorija
+country.TH	Taizeme
+country.TJ	Tadžikistāna
+country.TL	Austrumtimora
+country.TM	Turkmenistāna
+country.TN	Tunisija
+country.TR	Turcija
+country.TT	Trinidāda un Tobāgo
+country.TW	Taivāna
+country.TZ	Tanzānija
+country.UA	Ukraina
+country.UM	ASV Mazās Aizjūras salas
+country.US	Amerikas Savienotās Valstis
+country.UY	Urugvaja
+country.UZ	Uzbekistāna
+country.VA	Vatikāns
+country.VC	Sentvinsenta un Grenadīnas
+country.VE	Venecuēla
+country.VG	Britu Virdžīnas
+country.VI	ASV Virdžīnas
+country.VN	Vjetnama
+country.WF	Volisa un Futunas salas
+country.YE	Jemena
+country.YT	Majota
+country.ZA	Dienvidāfrikas Republika
+country.ZM	Zambija
+country.ZW	Zimbabve
+cur.AUD	AU$
+cur.JPY	¥
+cur.USD	$
+cur.LVL	Ls
+cur.THB	฿
+cur.PHP

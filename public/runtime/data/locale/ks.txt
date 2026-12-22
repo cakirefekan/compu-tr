@@ -1,0 +1,445 @@
+dfs	۰	٬	٫	؉	٪	#	؛	-	×۱۰^	∞	NaN	٫	٬	¤	XXX	٪	؉	‎-‎
+eras	بی سی	اے ڈی
+ampm	اے ایم	پی ایم
+months	جنؤری	فرؤری	مارٕچ	اپریل	مئی	جوٗن	جُلَے	اگست	ستمبر	اکتوٗبر	نومبر	دَسَمبَر	
+shortMonths	جنؤری	فرؤری	مارٕچ	اپریل	مئی	جوٗن	جُلَے	اگست	ستمبر	اکتوٗبر	نومبر	دسمبر	
+weekdays		اَتھوار	ژٔندرٕروار	بۆموار	بودوار	برؠسوار	جُمہ	بٹوار
+shortWeekdays		آتھوار	ژٔندٕروار	بۆموار	بودوار	برؠسوار	جُمہ	بٹوار
+date	EEEE, MMMM d, y	MMMM d, y	MMM d, y	M/d/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	اَفار
+lang.ab	اَبخازِیان
+lang.ae	اَویستَن
+lang.af	اَفریٖکانز
+lang.ak	اَکان
+lang.am	اَمہاری
+lang.an	اَراگونی
+lang.ar	عربی
+lang.as	اسٲمؠ
+lang.av	اَوارِک
+lang.ay	ایمارا
+lang.az	اَزَربیجانی
+lang.ba	بَشکیٖر
+lang.be	بیلَروٗشیَن
+lang.bg	بینا
+lang.bi	بِسلاما
+lang.bm	بَمبارا
+lang.bn	بَنگٲلؠ
+lang.bo	تِبتی
+lang.br	بریٹَن
+lang.bs	بوسنِیَن
+lang.ca	کَتلان
+lang.ce	چیچَن
+lang.ch	کَمورو
+lang.co	کارسِکَن
+lang.cr	کری
+lang.cs	چیک
+lang.cu	چٔرچ سلاوِک
+lang.cv	چُواش
+lang.cy	ویلش
+lang.da	ڈینِش
+lang.de	جٔرمَن
+lang.dv	دِویہی
+lang.dz	زونگکھا
+lang.ee	ایٖو
+lang.el	یوٗنٲنی
+lang.en	اَنگیٖزؠ
+lang.eo	ایسپَرینٹو
+lang.es	ہسپانوی
+lang.et	ایسٹونیَن
+lang.eu	باسک
+lang.fa	فارسی
+lang.ff	فُلاہ
+lang.fi	فِنِش
+lang.fj	فِجیَن
+lang.fo	فَروس
+lang.fr	فرانسیسی
+lang.fy	مغربی فرِشیَن
+lang.ga	اَیرِش
+lang.gd	سکوٹِش گیےلِک
+lang.gl	گیلِشِیَن
+lang.gn	گُوارَنی
+lang.gu	گُجرٲتی
+lang.gv	مینکس
+lang.ha	ہاوسا
+lang.he	عبرٲنؠ
+lang.hi	ہِندی
+lang.ho	ہِری موتوٗ
+lang.hr	کروشِیَن
+lang.ht	ہیتِیاں
+lang.hu	ہَنگیریَن
+lang.hy	اَرمینیَن
+lang.hz	ہیریٖرو
+lang.ia	اِنٹَرلِنگوا
+lang.id	اِنڈونیشیا
+lang.ie	اِنٹَر لِننگویے
+lang.ig	اِگبو
+lang.ii	سِچوان یٖی
+lang.ik	اِنُپِیاک
+lang.in	اِنڈونیشیا
+lang.io	اِڈو
+lang.is	آیِسلینڈِک
+lang.it	اِطالوی
+lang.iu	اِنُکتِتوٗ
+lang.iw	عبرٲنؠ
+lang.ja	جاپٲنؠ
+lang.ji	یِدِش
+lang.jv	جَوَنیٖز
+lang.ka	جارجِیَن
+lang.kg	کونگو
+lang.ki	کِکُیوٗ
+lang.kj	کُوانیاما
+lang.kk	کازَخ
+lang.kl	کَلالِسُت
+lang.km	خَمیر
+lang.kn	کَنَڑ
+lang.ko	کوریَن
+lang.kr	کَنوٗری
+lang.ks	کٲشُر
+lang.ku	کُردِش
+lang.kv	کومی
+lang.kw	کورنِش
+lang.ky	کِرگِز
+lang.la	لاتیٖنی
+lang.lb	لُکھزیمبورگِش
+lang.lg	گاندا
+lang.li	لِمبٔرگِش
+lang.ln	لِنگالا
+lang.lo	لاو
+lang.lt	لِتھوانِیَن
+lang.lu	لوُبا کَتَنگا
+lang.lv	لَتوِیَن
+lang.mg	مَلاگَسی
+lang.mh	مارشَلیٖز
+lang.mi	ماوری
+lang.mk	میکَڈونیَن
+lang.ml	مٔلیالَم
+lang.mn	مَنگولی
+lang.mr	مَرٲٹھؠ
+lang.ms	مَلَے
+lang.mt	مَلتیٖس
+lang.my	بٔمیٖز
+lang.na	ناورُ
+lang.nb	ناروییَن بوکمال
+lang.nd	شُمال ڈَبیل
+lang.ne	نیپٲلؠ
+lang.ng	ڈونگا
+lang.nl	ڈَچ
+lang.nn	ناروییَن نَے نورسک
+lang.no	ناروییَن
+lang.nr	جنوب ڈیبیل
+lang.nv	نَواجو
+lang.ny	نِیَنجا
+lang.oc	اوکسیٖٹَن
+lang.oj	اوجِبوا
+lang.om	اۆرومو
+lang.or	اۆرِیا
+lang.os	اۆسیٹِک
+lang.pa	پَنجٲبؠ
+lang.pi	پالی
+lang.pl	پالِش
+lang.ps	پَشتوٗ
+lang.pt	پُرتَگیٖز
+lang.qu	کُویشُوا
+lang.rm	رومانش
+lang.rn	رُندی
+lang.ro	رومٲنی
+lang.ru	روٗسی
+lang.rw	کِنیاوِندا
+lang.sa	سَنسکرٕت
+lang.sc	سراڈیٖنی
+lang.sd	سِندی
+lang.se	شُمٲلی سَمی
+lang.sg	سَنگو
+lang.si	سِنہالا
+lang.sk	سلووَک
+lang.sl	سلووینیَن
+lang.sm	سَمواَن
+lang.sn	شونا
+lang.so	سومٲلی
+lang.sq	البانِیَن
+lang.sr	سٔربِیَن
+lang.ss	سواتی
+lang.st	جنوبی ستھو
+lang.su	سَنڈَنیٖز
+lang.sv	سویٖڈِش
+lang.sw	سواہِلی
+lang.ta	تَمِل
+lang.te	تیلگوٗ
+lang.tg	تاجِک
+lang.th	تھاے
+lang.ti	ٹِگرِنیا
+lang.tk	تُرکمین
+lang.tl	تَماشیک
+lang.tn	سوانا
+lang.to	ٹونگا
+lang.tr	تُرکِش
+lang.ts	ژونگا
+lang.tt	تَتار
+lang.tw	توی
+lang.ty	تاہیشِیَن
+lang.uk	یوٗکرینیٲیی
+lang.ur	اُردوٗ
+lang.uz	اُزبیک
+lang.ve	ویندا
+lang.vi	وِیَتنَمیٖز
+lang.vo	وولَپُک
+lang.wa	وَلوٗن
+lang.wo	وولوف
+lang.xh	کھوسا
+lang.yi	یِدِش
+lang.yo	یورُبا
+lang.za	زُہانگ
+lang.zh	چیٖنی ﴿ترجمع اِشارٕ: خاص طور، مینڈارن چیٖنی۔﴾
+lang.zu	زُلوٗ
+country.AD	اینڈورا
+country.AE	مُتحدہ عرَب امارات
+country.AF	اَفغانَستان
+country.AG	اؠنٹِگُوا تہٕ باربوڑا
+country.AI	انگوئیلا
+country.AL	البانیا
+country.AM	اَرمانِیا
+country.AO	انگولا
+country.AQ	اینٹارٹِکا
+country.AR	أرجَنٹینا
+country.AS	اَمریٖکَن سَموا
+country.AT	آسٹریا
+country.AU	آسٹریلِیا
+country.AW	اَروٗبا
+country.AX	ایلینڑ جٔزیٖرٕ
+country.AZ	آذربائیجان
+country.BA	بوسنِیا تہٕ ہَرزِگووِنا
+country.BB	باربیڈوس
+country.BD	بَنگلادیش
+country.BE	بیلجِیَم
+country.BF	بُرکِنا فیسو
+country.BG	بَلجیرِیا
+country.BH	بحریٖن
+country.BI	بورَنڈِ
+country.BJ	بِنِن
+country.BL	سینٹ بارتَھیلمی
+country.BM	برمودا
+country.BN	برونے
+country.BO	بولِوِیا
+country.BQ	کیریبین نیدرلینڈس
+country.BR	برازِل
+country.BS	بَہامَس
+country.BT	بوٗٹان
+country.BV	بووَٹ جٔزیٖرٕ
+country.BW	بوتَسوانا
+country.BY	بیلاروٗس
+country.BZ	بیلز
+country.CA	کینیڈا
+country.CC	کوکَس (کیٖلِنگ) جٔزیٖرٕ
+country.CD	کونگو کِنشاسا
+country.CF	مرکٔزی اَفریٖکی جموٗریَت
+country.CG	کونگو بٔرزاوِلی
+country.CH	سُوِزَرلینڑ
+country.CI	کوٹ ڈلوائر
+country.CK	کُک جٔزیٖرٕ
+country.CL	چِلی
+country.CM	کیمِروٗن
+country.CN	چیٖن
+country.CO	کولَمبِیا
+country.CR	کوسٹا ریکا
+country.CU	کیوٗبا
+country.CV	کیپ ؤرڑی
+country.CW	کیوراکو
+country.CX	کرِسمَس جٔزیٖرٕ
+country.CY	سائپرس
+country.CZ	چیکیا
+country.DE	جرمٔنی
+country.DJ	جِبوٗتی
+country.DK	ڈینمارٕک
+country.DM	ڈومِنِکا
+country.DO	ڈومِنِکَن جموٗرِیَت
+country.DZ	اؠلجیرِیا
+country.EC	اِکواڑور
+country.EE	ایسٹونِیا
+country.EG	مصر
+country.EH	مشرِقی سَہارا
+country.ER	اِرٕٹِیا
+country.ES	سٕپین
+country.ET	اِتھوپِیا
+country.FI	فِن لینڈ
+country.FJ	فِجی
+country.FK	فٕلاکلینڑ جٔزیٖرٕ
+country.FM	مائیکرونیشیا
+country.FO	فارو جزیرہ
+country.FR	فرانس
+country.GA	گیبان
+country.GB	متحدہ مملِکت
+country.GD	گرینیڈا
+country.GE	جارجِیا
+country.GF	فرانسِسی گِانا
+country.GG	گورنسے
+country.GH	گانا
+country.GI	جِبرالٹَر
+country.GL	گرین لینڈ
+country.GM	گَمبِیا
+country.GN	گِنی
+country.GP	گواڈلوپ
+country.GQ	اِکوِٹورِیَل گِنی
+country.GR	گریٖس
+country.GS	جنوٗبی جارجِیا تہٕ جنوٗبی سینڑوٕچ جٔزیٖرٕ
+country.GT	گواٹمالا
+country.GU	گُوام
+country.GW	گیٖنی بِساو
+country.GY	گُیانا
+country.HK	ہانگ کانگ ایس اے آر چیٖن
+country.HM	ہَرٕڑ تہٕ مؠکڈونالڑٕ جٔزیٖرٕ
+country.HN	ہونڈورس
+country.HR	کروشِیا
+country.HT	ہیتی
+country.HU	ہَنگری
+country.ID	انڈونیشیا
+country.IE	اَیَرلینڑ
+country.IL	اسرا ییل
+country.IM	آیِل آف مین
+country.IN	ہِندوستان
+country.IQ	ایٖراق
+country.IR	ایٖران
+country.IS	اَیِسلینڑ
+country.IT	اِٹلی
+country.JE	جٔرسی
+country.JM	جَمایکا
+country.JO	جورڈن
+country.JP	جاپان
+country.KE	کِنیا
+country.KG	کرغزستان
+country.KH	کَمبوڑِیا
+country.KI	کِرٕباتی
+country.KM	کَمورَس
+country.KN	سینٹ کِٹَس تہٕ نیوِس
+country.KP	شُمٲلی کورِیا
+country.KR	جنوٗبی کورِیا
+country.KW	کُویت
+country.KY	کیمَن جٔزیٖرٕ
+country.KZ	قازقستان
+country.LA	لاس
+country.LB	لؠبنان
+country.LC	سینٹ لوٗسِیا
+country.LI	لِکٹیسٹیٖن
+country.LK	سری لنکا
+country.LR	لایبیرِیا
+country.LS	لیسوتھو
+country.LT	لِتھُوانِیا
+country.LU	لَکسَمبٔرٕگ
+country.LV	لیٹوِیا
+country.LY	لِبیا
+country.MA	موروکو
+country.MC	مونیکو
+country.MD	مولڈووا
+country.ME	موٹونیگِریو
+country.MF	سینٹ مارٹِن
+country.MG	میڈاگاسکار
+country.MH	مارشَل جٔزیٖرٕ
+country.MK	شُمالی میسڈونیا
+country.ML	مالی
+country.MM	میانمار (برما)
+country.MN	مَنگولِیا
+country.MO	مَکاوو ایس اے آر چیٖن
+country.MP	شُمٲلی مارِیانا جٔزیٖرٕ
+country.MQ	مارٹِنِک
+country.MR	مارٕٹانِیا
+country.MS	مانٹسیراٹ
+country.MT	مالٹا
+country.MU	مورِشَس
+country.MV	مالدیٖو
+country.MW	ملاوی
+country.MX	مؠکسِکو
+country.MY	مَلیشِیا
+country.MZ	موزَمبِک
+country.NA	نامِبِیا
+country.NC	نِو کیلِڑونِیا
+country.NE	نایجَر
+country.NF	نارفاک جٔزیٖرٕ
+country.NG	نایجیرِیا
+country.NI	ناکاراگُوا
+country.NL	نیٖدَرلینڑ
+country.NO	ناروے
+country.NP	نیپال
+country.NR	نارووٗ
+country.NU	نیوٗ
+country.NZ	نیوزی لینڈ
+country.OM	اومان
+country.PA	پَناما
+country.PE	پیٖروٗ
+country.PF	فرانسی پولِنیشِیا
+country.PG	پاپُوا نیوٗ گیٖنی
+country.PH	فلپائن
+country.PK	پاکِستان
+country.PL	پولینڈ
+country.PM	سینٹ پیٖری تہٕ موکیلِیَن
+country.PN	پِٹکیرٕنؠ جٔزیٖرٕ
+country.PR	پٔرٹو رِکو
+country.PS	فلسطینی علاقٕہ
+country.PT	پُرتِگال
+country.PW	پَلاو
+country.PY	پَراگُے
+country.QA	قَطِر
+country.RE	رِیوٗنِیَن
+country.RO	رومانِیا
+country.RS	سَربِیا
+country.RU	روٗس
+country.RW	روٗوانڈا
+country.SA	سعودی عرب
+country.SB	سولامان جٔزیٖرٕ
+country.SC	سیشَلِس
+country.SD	سوٗڈان
+country.SE	سویڈن
+country.SG	سِنگاپوٗر
+country.SH	سینٹ ہؠلِنا
+country.SI	سَلووینِیا
+country.SJ	سَوالبریڑ تہٕ جان ماییڑ
+country.SK	سَلوواکِیا
+country.SL	سیرا لیون
+country.SM	سین میرِنو
+country.SN	سینیگَل
+country.SO	سومالِیا
+country.SR	سُرِنام
+country.SS	جنوبی سوڈان
+country.ST	ساو توم تہٕ پرنسِپی
+country.SV	ایل سلویڈر
+country.SX	سِنٹ مارٹِن
+country.SY	شام
+country.SZ	ایسواتنی
+country.TC	تُرکس تٕہ کیکو جزیرٕ
+country.TD	چاڑ
+country.TF	فرانسِسی جَنوٗبی عَلاقہٕ
+country.TG	ٹوگو
+country.TH	تھائی لینڈ
+country.TJ	تاجکِستان
+country.TK	ٹوکلو
+country.TL	تیمور-لیسٹ
+country.TM	تُرکمنستان
+country.TN	ٹونیشِیا
+country.TO	ٹونگا
+country.TR	تُرکی
+country.TT	ٹرنِنداد تہٕ ٹوبیگو
+country.TV	توٗوالوٗ
+country.TW	تایوان
+country.TZ	تَنجانِیا
+country.UA	یوٗرِکین
+country.UG	یوٗگانڑا
+country.UM	یوٗنایٹِڑ سِٹیٹِس ماینَر آوُٹلییِنگ جٔزیٖرٕ
+country.US	یوٗنایٹِڑ سِٹیٹِس
+country.UY	یوٗروگے
+country.UZ	اُزبِکِستان
+country.VA	ویٹِکَن سِٹی
+country.VC	سینٹ وینسؠٹ تہٕ گریناڑاینٕز
+country.VE	وینازوٗلا
+country.VG	بَرطانوی ؤرجِن جٔزیٖرٕ
+country.VI	یوٗ ایس ؤرجِن جٔزیٖرٕ
+country.VN	ویتنام
+country.VU	وانوٗتوٗ
+country.WF	والِس تہٕ فیوٗچوٗنا
+country.WS	سامو
+country.YE	یَمَن
+country.YT	مَییٹ
+country.ZA	جنوبی افریقہ
+country.ZM	زیمبیا
+country.ZW	زِمبابے
+cur.JPY	¥
+cur.USD	$

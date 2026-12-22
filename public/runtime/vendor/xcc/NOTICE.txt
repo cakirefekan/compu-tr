@@ -1,0 +1,21 @@
+xcc (https://github.com/tyfkda/xcc), MIT licence (LICENSE in this folder).
+Built from commit f4f2af4e902ad34fe39516bd84fbf6b4f9203c0d as wcc self-hosted on wasm (cc.wasm) with its wasm libc (sysroot.bin: include/ + lib/*.a).
+Local change for the practice checker:
+
+diff --git a/src/cpp/preprocessor.c b/src/cpp/preprocessor.c
+index fae452d..75fdfea 100644
+--- a/src/cpp/preprocessor.c
++++ b/src/cpp/preprocessor.c
+@@ -357,8 +357,11 @@ static void handle_include(const char *p, Stream *stream, bool is_next) {
+     }
+   }
+ 
+-  if (registered_pragma_once(fn))
++  if (registered_pragma_once(fn)) {
++    // practice-checker patch: keep line numbers right when an already-included header is skipped
++    fprintf(pp_ofp, "# %d \"%s\" 2\n", stream->lineno + 1, stream->filename);
+     return;
++  }
+ 
+   FILE *fp = fopen(fn, "r");
+   if (fp == NULL) {

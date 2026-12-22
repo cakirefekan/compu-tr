@@ -1,0 +1,3 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	Kz	AOA	%	‰	-
+week	2	1
+cur.AOA	Kz

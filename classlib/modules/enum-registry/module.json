@@ -1,0 +1,13 @@
+{
+  "title": "Enum constants of the library",
+  "description": "EnumSet and EnumMap find the constants of the ported classes' enums in a registry generated at build time (tools/EnumRegistry.java): TeaVM's analysis of which enums reach getEnumConstants missed some of them (an EnumMap over java.util.stream.StreamOpFlag.Type got none, and streams failed). A program's own enums keep TeaVM's lookup.",
+  "origin": "compu.tr",
+  "license": "Apache-2.0",
+  "internal": [
+    "jdk/internal/compu/EnumRegistry.java"
+  ],
+  "enumRegistry": true,
+  "libraryRetarget": [
+    "java/util/GenericEnumSet.getConstants(Ljava/lang/Class;)[Ljava/lang/Enum; org/teavm/classlib/jdk/internal/compu/EnumRegistry.constantsOf"
+  ]
+}

@@ -1,0 +1,9 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	Ar	MGA	%	‰	-
+week	2	1
+cur.MGA	Ar
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

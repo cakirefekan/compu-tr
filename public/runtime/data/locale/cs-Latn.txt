@@ -1,0 +1,5 @@
+cur.INR
+cur.VND
+cur.ILS
+cur.XXX
+cur.PHP

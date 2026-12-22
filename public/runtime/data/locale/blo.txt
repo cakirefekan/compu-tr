@@ -1,0 +1,270 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	% #,#0;% -#,#0	¤ #,##0.00;¤ -#,##0.00
+eras	naaBYŊAƖ	AƖAK
+ampm	ʊshilè kʊboɖu	ʊshilè kʊsasʊ
+months	ɩjikawǝrka kaŋɔrɔ	ɩjikpaka kaŋɔrɔ	arɛ́cika kaŋɔrɔ	njɩbɔ nɖʊka kaŋɔrɔ	acafʊnɖuka kaŋɔrɔ	anɔɔɖuka kaŋɔrɔ	alàlaka kaŋɔrɔ	ɩjikǝuka kaŋɔrɔ	abofʊmka kaŋɔrɔ	ɩjicimka kaŋɔrɔ	acapomka kaŋɔrɔ	anɔɔbʊnka kaŋɔrɔ	
+shortMonths	kaw	kpa	ci	ɖʊ	ɖu5	ɖu6	la	kǝu	fʊm	cim	pom	bʊn	
+weekdays		alahaɖɩ	aɖɩtɛnɛɛ	atalaata	alaarba	alaamɩshɩ	arɩsǝma	asiibi
+shortWeekdays		alah	aɖɩt	atal	alar	alam	arɩs	asib
+date	EEEE, MMMM d y	MMMM d y	MMM d y	M/d/y
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.ar	gɩlaaribuja
+lang.bn	baŋglaa kagɩja
+lang.de	gɩjaamaja
+lang.en	gɛɛshɩ
+lang.es	gɩspaŋja
+lang.fr	gɩfɔnɔ
+lang.id	Ɛnɖonosii kagɩja
+lang.in	Ɛnɖonosii kagɩja
+lang.it	gɩtaliija
+lang.ja	gɩjapaŋja
+lang.ko	Koree kagɩja
+lang.nl	Holanɖ kagɩja
+lang.pl	Polanɖ kagɩja
+lang.pt	gɩpɔrtigalja
+lang.ru	gɩrɔɔshɩyaja
+lang.th	taɩ kagɩja
+lang.tr	gɩturkiija
+lang.zh	gɩcaɩnaja manɖarɛŋ
+country.AD	Anɖɔraa
+country.AE	Emiir baGanɔ gaɖɔŋkɔnɔ kaAlaaributǝna
+country.AF	Afganistan
+country.AG	Antiguwaa na Barbuɖaa
+country.AI	Aŋguwilaa
+country.AL	Albanii
+country.AM	Armenii
+country.AO	Aŋgolaa
+country.AQ	Gatutaltǝna
+country.AR	Arjantin
+country.AS	Samowa Amalɩka kaja
+country.AT	Otrish
+country.AU	Ɔstraliya
+country.AW	Arubaa
+country.AX	Ɔɔlanɖ kaBʊtǝlǝltǝna
+country.AZ	Asɛrbaɩjaŋ
+country.BA	Bɔsniya na Hɛrsegɔfina
+country.BB	Barbaɖɔɔsɩ
+country.BD	Baŋglaɖɛɛshɩ
+country.BE	Bɛljiiki
+country.BF	Burkinaa
+country.BG	Bulgarii
+country.BH	Barɛɛn
+country.BI	Burunɖii
+country.BJ	Benɛɛ
+country.BL	Sɛŋ-Batolomayɔ
+country.BM	Bɛrmuɖaa
+country.BN	Brunɛɩ
+country.BO	Bolifiya
+country.BQ	Holanɖ kaKarayiib
+country.BR	Bresil
+country.BS	Bahamaasɩ
+country.BT	Butan
+country.BV	Bufee kaAtukǝltǝna
+country.BW	Bɔsʊwanaa
+country.BY	Belaruus
+country.BZ	Beliis
+country.CA	Kanaɖaa
+country.CC	Kokoos (Kiiliŋ) kaBʊtukǝltǝna
+country.CD	Koŋgoo Kinshasaa
+country.CF	Santrafrika
+country.CG	Koŋgoo Brasafil
+country.CH	Suwis
+country.CI	Koɖifʊaa
+country.CK	Kʊkʊ kaBʊtukǝltǝna
+country.CL	Shilii
+country.CM	Kamerun
+country.CN	Caɩna
+country.CO	Kolɔmbii
+country.CR	Kɔsta Rikaa
+country.CU	Kubaa
+country.CV	Kapfɛɛr
+country.CW	Kurasawuu
+country.CX	Nowɛl kaAtukǝltǝna
+country.CY	Ciprɔs
+country.CZ	Cɛk
+country.DE	Gajaamatǝna
+country.DJ	Jibutii
+country.DK	Ɖanǝmark
+country.DM	Ɖominikaa
+country.DO	Ɖominikaa kaRepibliiki
+country.DZ	Aljerii
+country.EC	Ekuwaɖɔɔr
+country.EE	Ɛstoniya
+country.EG	Ejipti
+country.EH	Sarawii
+country.ER	Eritree
+country.ES	Ɛspanyǝ
+country.ET	Etiyopii
+country.FI	Fɛnlanɖ
+country.FK	Fɔklanɖ kaBʊtukǝltǝna
+country.FM	Mikronesiya
+country.FO	Faroi kaBʊtukǝltǝna
+country.FR	Gafɔntǝna
+country.GA	Gabɔŋ
+country.GB	Gagɛɛshɩtǝna
+country.GD	Grenaɖaa
+country.GE	Jɔrjiya
+country.GF	Guyanaa Gafɔntǝna kaja
+country.GG	Gǝrǝnsɛɩ
+country.GH	Gana
+country.GI	Gibraltaa
+country.GL	Grinlanɖ
+country.GM	Gambii
+country.GN	Ginee
+country.GP	Guwaɖeluupu
+country.GQ	Ginee Malabo
+country.GR	Grɛs
+country.GS	Jɔrjiya gʊnyɩsonolaŋ kaja na Sanɖuush gʊnyɩsonolaŋ kaBʊtukǝltǝna
+country.GT	Guwatemalaa
+country.GU	Guwam
+country.GW	Ginee Bisoo
+country.GY	Guyanaa
+country.HK	Hɔŋ Kɔŋ Caɩna kaja
+country.HM	Hɛɛrɖ na Mɛkɖɔnalɖ kaBʊtukǝltǝna
+country.HN	Hɔnɖuraasɩ
+country.HR	Krowasii
+country.HT	Hayitii
+country.HU	Ɔŋgrii
+country.ID	Ɛnɖonosii
+country.IE	Irlanɖ
+country.IL	Yishraɛl
+country.IM	Man kaAtukǝltǝna
+country.IN	Inɖiya
+country.IO	Gɛɛshɩ kaAtǝna Inɖiya kaTeŋku nɩ
+country.IQ	Ɩraakɩ
+country.IR	Iraŋ
+country.IS	Islanɖ
+country.IT	Italii
+country.JE	Jersei
+country.JM	Jamaɩka
+country.JO	Jɔrɖanii
+country.JP	Japaŋ
+country.KE	Keniya
+country.KG	Kirgistan
+country.KH	Kamboɖiya
+country.KI	Kiribatii
+country.KM	Komɔɔr
+country.KN	Sɛŋ Kits na Nefis
+country.KP	Koree gʊnyɩpɛnɛlaŋ
+country.KR	Koree gʊnyɩsonolaŋ
+country.KW	Koweeti
+country.KY	Kayimaan kaBʊtukǝltǝna
+country.KZ	Kasastan
+country.LA	Lawɔs
+country.LB	Liibaaŋ
+country.LC	Sɛŋ Lusiya
+country.LI	Liishtɛntaɩn
+country.LK	Siri Laŋkaa
+country.LR	Liberiya
+country.LS	Lesotoo
+country.LT	Lituwaniya
+country.LU	Lusɛmbuur
+country.LV	Lɛtfiya
+country.LY	Libii
+country.MA	Morooko
+country.MC	Monakoo
+country.MD	Mɔlɖafiya
+country.ME	Mɔntenegroo
+country.MF	Sɛŋ Martɛɛŋ
+country.MG	Maɖagaskaa
+country.MH	Marshal kaBʊtukǝltǝna
+country.MK	Maseɖoniya gʊnyɩpɛnɛlaŋ kaja
+country.ML	Malii
+country.MM	Miyanmaa (Birmanii)
+country.MN	Mɔŋgolii
+country.MO	Makawoo Caɩna kaja
+country.MP	Mariyan kaBʊtukǝltǝna gʊnyɩpɛnɛlaŋ
+country.MQ	Martiniiki
+country.MR	Moritanii
+country.MS	Mɔnsɛraatɩ
+country.MU	Imoris
+country.MV	Malɖiifu
+country.MW	Malawii
+country.MX	Mɛsik
+country.MY	Malɛsii
+country.MZ	Mosambii
+country.NA	Namibii
+country.NC	Kaleɖonii afɔlɩ
+country.NE	Nijɛr
+country.NF	Nɔrfook kaAtukǝltǝna
+country.NG	Nanjiiriya
+country.NI	Nikaraguwaa
+country.NL	Holanɖ
+country.NO	Nɔrfɛsh
+country.NP	Neepal
+country.NR	Nawuru
+country.NU	Niwuye
+country.NZ	Selanɖ afɔlɩ
+country.PA	Panamaa
+country.PE	Peruu
+country.PF	Polinesiya Gafɔntǝna kaja
+country.PG	Papuasii Ginee afɔlɩ
+country.PH	Filipiin
+country.PL	Polanɖ
+country.PM	Sɛŋ-Petrɔs na Mikelɔŋ
+country.PN	Pɩtkɛɛn kaBʊtukǝltǝna
+country.PR	Pɔrto Rikoo
+country.PS	Palɛstiin kAsàʊ
+country.PT	Pɔrtigal
+country.PW	Palawoo
+country.PY	Paraguwee
+country.QA	Kataa
+country.RE	Reeniyɔŋ
+country.RO	Romanii
+country.RS	Sɛrbii
+country.RU	Rɔɔshɩya
+country.RW	Rʊwanɖaa
+country.SA	Sauɖiya
+country.SB	Salomɔɔn kaBʊtukǝltǝna
+country.SC	Seshɛl
+country.SD	Suɖaŋ
+country.SE	Sʊwɛɖ
+country.SG	Siŋgapuur
+country.SH	Sɛŋ Elenaa (kaAtukǝltǝna)
+country.SI	Slofeniya
+country.SJ	Sǝfalbaaɖ na Yan Mayɛn
+country.SK	Slofakii
+country.SL	Seraleyɔn
+country.SM	Sɛŋ Marinoo
+country.SO	Somalii
+country.SR	Surinam
+country.SS	Suɖaŋ gʊnyɩsonolaŋ
+country.ST	Saotomee
+country.SV	Ɛl Salfaɖɔɔr
+country.SX	Sɛŋ Martɛɛŋ (Holanɖ kaja)
+country.SY	Sirii
+country.SZ	Ɛsʊwatinii
+country.TC	Turkisii na Kayɩkɔɔsɩ kaBʊtukǝltǝna
+country.TD	Caɖ
+country.TF	Gafɔntǝna kaBʊtǝna gʊnyɩsonolaŋ kabʊja
+country.TG	Togoo
+country.TH	Taɩlanɖ
+country.TK	Tokelaʊ
+country.TL	Timɔɔ gajakalaŋ
+country.TN	Tunisii
+country.TO	Tɔŋga
+country.TR	Turkii
+country.TT	Triniɖaaɖ na Tobagoo
+country.TV	Tufalu
+country.TW	Taɩwan
+country.TZ	Taŋsanii
+country.UA	Ikrɛɛn
+country.UG	Uganɖaa
+country.UM	Ganɔ gaɖɔŋkɔnɔ kaBʊtǝna Amalɩka nɩ kaBʊtukǝltǝna bʊlǝŋka
+country.US	Ganɔ gaɖɔŋkɔnɔ kaBʊtǝna Amalɩka nɩ
+country.UY	Uruguwee
+country.UZ	Usbeekistan
+country.VA	Fatikaŋ kaMpá
+country.VC	Sɛŋ Fɩnsaŋ na Grenaɖiniisi
+country.VE	Fenesuwelaa
+country.VG	Fɩrjɩɩn kǝBʊtukǝltǝna Gɛɛshɩ kabʊja
+country.VI	Fɩrjɩɩn kaBʊtukǝltǝna Amalɩka kabʊja
+country.VN	Fɛtnam
+country.VU	Fanuwatu
+country.WF	Walis na Futuna
+country.WS	Samowa
+country.YE	Yemɛn
+country.YT	Mayɔɔtɩ
+country.ZA	Sautafrika
+country.ZM	Sambii
+country.ZW	Simbabʊwee

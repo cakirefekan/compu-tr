@@ -1,0 +1,22 @@
+dfs	0	 	,	‰	%	#	;	−	·10^	∞	NaN	,	 	€	EUR	%	‰	−
+eras	oKr.	mKr.
+ampm	ib	eb
+shortMonths	ođđj	guov	njuk	cuoŋ	mies	geas	suoi	borg	čakč	golg	skáb	juov	
+weekdays		sotnabeaivi	mánnodat	disdat	gaskavahkku	duorastat	bearjadat	lávvordat
+shortWeekdays		so	má	di	ga	du	be	lá
+date	EEEE d MMMM y	d MMMM y	d MMM y	dd.MM.y
+week	2	4
+lang.be	vilgesruoššagiella
+lang.bn	bengalagiella
+lang.fj	fižigiella
+lang.hy	armenagiella
+lang.kk	kazakhgiella
+lang.km	kambožagiella
+lang.ne	nepalagiella
+lang.pa	panjabagiella
+lang.th	thaigiella
+lang.vi	vietnamagiella
+country.BA	Bosnia ja Hercegovina
+country.KH	Kamboža
+country.SD	Sudan
+country.TD	Chad

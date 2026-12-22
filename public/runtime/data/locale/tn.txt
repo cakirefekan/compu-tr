@@ -1,0 +1,12 @@
+dfs	0	’	.	‰	%	#	;	-	E	∞	NaN	.	’	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+months	Ferikgong	Tlhakole	Mopitlo	Moranang	Motsheganang	Seetebosigo	Phukwi	Phatwe	Lwetse	Diphalane	Ngwanatsele	Sedimonthole	
+shortMonths	Fer	Tlh	Mop	Mor	Mot	See	Phu	Pha	Lwe	Dip	Ngw	Sed	
+weekdays		Tshipi	Mosupologo	Labobedi	Laboraro	Labone	Labotlhano	Matlhatso
+shortWeekdays		Tsh	Mos	Labb	Labr	Labn	Labt	Mat
+datetime	{1} 'ka' {0}	{1} 'ka' {0}	{1}, {0}	{1}, {0}
+lang.en	Sekgoa
+lang.tn	Setswana
+country.ZA	Aforika Borwa
+cur.ZAR	R

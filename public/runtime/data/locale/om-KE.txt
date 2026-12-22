@@ -1,0 +1,4 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	Ksh	KES	%	‰	-
+eras	KD	Bara Araaraa
+time	HH:mm:ss zzzz	HH:mm:ss z	HH:mm:ss	HH:mm
+cur.KES	Ksh

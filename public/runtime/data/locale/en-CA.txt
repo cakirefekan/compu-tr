@@ -1,0 +1,26 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	$	CAD	%	‰	-
+ampm	a.m.	p.m.
+date	EEEE, MMMM d, y	MMMM d, y	MMM d, y	y-MM-dd
+lang.bn	Bengali
+country.AG	Antigua and Barbuda
+country.BA	Bosnia and Herzegovina
+country.BL	Saint-Barthélemy
+country.GS	South Georgia and South Sandwich Islands
+country.HM	Heard and McDonald Islands
+country.KN	Saint Kitts and Nevis
+country.LC	Saint Lucia
+country.MF	Saint Martin
+country.PM	Saint-Pierre-et-Miquelon
+country.PS	Palestinian territories
+country.SH	Saint Helena
+country.SJ	Svalbard and Jan Mayen
+country.ST	São Tomé and Príncipe
+country.TC	Turks and Caicos Islands
+country.TT	Trinidad and Tobago
+country.UM	US Outlying Islands
+country.VC	Saint Vincent and the Grenadines
+country.VI	US Virgin Islands
+country.WF	Wallis and Futuna
+cur.JPY	JP¥
+cur.CAD	$
+cur.USD	US$

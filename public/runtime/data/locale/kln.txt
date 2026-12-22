@@ -1,0 +1,276 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	AM	KO
+ampm	karoon	kooskoliny
+months	Mulgul	Ng’atyaato	Kiptaamo	Iwootkuut	Mamuut	Paagi	Ng’eiyeet	Rooptui	Bureet	Epeeso	Kipsuunde ne taai	Kipsuunde nebo aeng’	
+shortMonths	Mul	Ngat	Taa	Iwo	Mam	Paa	Nge	Roo	Bur	Epe	Kpt	Kpa	
+weekdays		Kotisap	Kotaai	Koaeng’	Kosomok	Koang’wan	Komuut	Kolo
+shortWeekdays		Kts	Kot	Koo	Kos	Koa	Kom	Kol
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	kutitab Aka
+lang.am	kutitab Amariek
+lang.ar	kutitab Arabuk
+lang.be	kutitab Belarusa
+lang.bg	kutitab Bulgaria
+lang.bn	kutitab Bengali
+lang.cs	kutitab Chek
+lang.de	kutitab Chermani
+lang.el	kutitab Greece
+lang.en	kutitab Uingeresa
+lang.es	kutitab Espianik
+lang.fa	kutitab Persia
+lang.fr	kutitab Kifaransa
+lang.ha	kutitab Hausa
+lang.hi	kutitab Maindiik
+lang.hu	kutitab Hangari
+lang.id	kutitab Indonesia
+lang.ig	kutitab Igbo
+lang.in	kutitab Indonesia
+lang.it	kutitab Talianek
+lang.ja	kutitap Japan
+lang.jv	kutitap Javanese
+lang.km	kutitab Kher nebo Kwen
+lang.ko	kutitab Korea
+lang.ms	kutitab Malay
+lang.my	kutitab Burma
+lang.ne	kutitab Nepali
+lang.nl	kutitab Boa
+lang.pa	kutitab Punjab
+lang.pl	kutitap Poland
+lang.pt	kutitab Portugal
+lang.ro	kutitab Romaniek
+lang.ru	kutitab Russia
+lang.rw	kutitab Kinyarwanda
+lang.so	kutitab Somaliek
+lang.sv	kutitab Sweden
+lang.ta	kutitab Tamil
+lang.th	kutitab Thailand
+lang.tr	kutitab Turkey
+lang.uk	kutitab Ukraine
+lang.ur	kutitab Urdu
+lang.vi	kutitab Vietnam
+lang.yo	kutitab Yoruba
+lang.zh	kutitab China
+lang.zu	kutitab Zulu
+country.AD	Emetab Andorra
+country.AE	Emetab kibagenge nebo arabuk
+country.AF	Emetab Afghanistan
+country.AG	Emetab Antigua ak Barbuda
+country.AI	Emetab Anguilla
+country.AL	Emetab Albania
+country.AM	Emetab Armenia
+country.AO	Emetab Angola
+country.AR	Emetab Argentina
+country.AS	Emetab American Samoa
+country.AT	Emetab Austria
+country.AU	Emetab Australia
+country.AW	Emetab Aruba
+country.AZ	Emetab Azerbaijan
+country.BA	Emetab Bosnia ak Herzegovina
+country.BB	Emetab Barbados
+country.BD	Emetab Bangladesh
+country.BE	Emetab Belgium
+country.BF	Emetab Burkina Faso
+country.BG	Emetab Bulgaria
+country.BH	Emetab Bahrain
+country.BI	Emetab Burundi
+country.BJ	Emetab Benin
+country.BM	Emetab Bermuda
+country.BN	Emetab Brunei
+country.BO	Emetab Bolivia
+country.BR	Emetab Brazil
+country.BS	Emetab Bahamas
+country.BT	Emetab Bhutan
+country.BW	Emetab Botswana
+country.BY	Emetab Belarus
+country.BZ	Emetab Belize
+country.CA	Emetab Canada
+country.CD	Emetab Congo - Kinshasa
+country.CF	Emetab Afrika nebo Kwen
+country.CG	Emetab Congo - Brazzaville
+country.CH	Emetab Switzerland
+country.CI	Emetab Côte d’Ivoire
+country.CK	Ikwembeyotab Cook
+country.CL	Emetab Chile
+country.CM	Emetab Cameroon
+country.CN	Emetab China
+country.CO	Emetab Colombia
+country.CR	Emetab Costa Rica
+country.CU	Emetab Cuba
+country.CV	Ikwembeyotab Cape Verde
+country.CY	Emetab Cyprus
+country.CZ	Emetab Czech Republic
+country.DE	Emetab Geruman
+country.DJ	Emetab Djibouti
+country.DK	Emetab Denmark
+country.DM	Emetab Dominica
+country.DO	Emetab Dominican Republic
+country.DZ	Emetab Algeria
+country.EC	Emetab Ecuador
+country.EE	Emetab Estonia
+country.EG	Emetab Misiri
+country.ER	Emetab Eritrea
+country.ES	Emetab Spain
+country.ET	Emetab Ethiopia
+country.FI	Emetab Finland
+country.FJ	Emetab Fiji
+country.FK	Ikwembeyotab Falkland
+country.FM	Emetab Micronesia
+country.FR	Emetab France
+country.GA	Emetab Gabon
+country.GB	Emetab Kibagenge nebo Uingereza
+country.GD	Emetab Grenada
+country.GE	Emetab Georgia
+country.GF	Emetab Guiana nebo Ufaransa
+country.GH	Emetab Ghana
+country.GI	Emetab Gibraltar
+country.GL	Emetab Greenland
+country.GM	Emetab Gambia
+country.GN	Emetab Guinea
+country.GP	Emetab Guadeloupe
+country.GQ	Emetab Equatorial Guinea
+country.GR	Emetab Greece
+country.GT	Emetab Guatemala
+country.GU	Emetab Guam
+country.GW	Emetab Guinea-Bissau
+country.GY	Emetab Guyana
+country.HN	Emetab Honduras
+country.HR	Emetab Croatia
+country.HT	Emetab Haiti
+country.HU	Emetab Hungary
+country.ID	Emetab Indonesia
+country.IE	Emetab Ireland
+country.IL	Emetab Israel
+country.IN	Emetab India
+country.IQ	Emetab Iraq
+country.IR	Emetab Iran
+country.IS	Emetab Iceland
+country.IT	Emetab Italy
+country.JM	Emetab Jamaica
+country.JO	Emetab Jordan
+country.JP	Emetab Japan
+country.KE	Emetab Kenya
+country.KG	Emetab Kyrgyzstan
+country.KH	Emetab Cambodia
+country.KI	Emetab Kiribati
+country.KM	Emetab Comoros
+country.KN	Emetab Saint Kitts ak Nevis
+country.KP	Emetab Korea nebo murot katam
+country.KR	Emetab korea nebo murot tai
+country.KW	Emetab Kuwait
+country.KY	Ikwembeyotab Cayman
+country.KZ	Emetab Kazakhstan
+country.LA	Emetab Laos
+country.LB	Emetab Lebanon
+country.LC	Emetab Lucia Ne
+country.LI	Emetab Liechtenstein
+country.LK	Emetab Sri Lanka
+country.LR	Emetab Liberia
+country.LS	Emetab Lesotho
+country.LT	Emetab Lithuania
+country.LU	Emetab Luxembourg
+country.LV	Emetab Latvia
+country.LY	Emetab Libya
+country.MA	Emetab Morocco
+country.MC	Emetab Monaco
+country.MD	Emetab Moldova
+country.MG	Emetab Madagascar
+country.MH	Ikwembeiyotab Marshall
+country.ML	Emetab Mali
+country.MM	Emetab Myanmar
+country.MN	Emetab Mongolia
+country.MP	Ikwembeiyotab Mariana nebo murot katam
+country.MQ	Emetab Martinique
+country.MR	Emetab Mauritania
+country.MS	Emetab Montserrat
+country.MT	Emetab Malta
+country.MU	Emetab Mauritius
+country.MV	Emetab Maldives
+country.MW	Emetab Malawi
+country.MX	Emetab Mexico
+country.MY	Emetab Malaysia
+country.MZ	Emetab Mozambique
+country.NA	Emetab Namibia
+country.NC	Emetab New Caledonia
+country.NE	Emetab niger
+country.NF	Ikwembeiyotab Norfork
+country.NG	Emetab Nigeria
+country.NI	Emetab Nicaragua
+country.NL	Emetab Holand
+country.NO	Emetab Norway
+country.NP	Emetab Nepal
+country.NR	Emetab Nauru
+country.NU	Emetab Niue
+country.NZ	Emetab New Zealand
+country.OM	Emetab Oman
+country.PA	Emetab Panama
+country.PE	Emetab Peru
+country.PF	Emetab Polynesia nebo ufaransa
+country.PG	Emetab Papua New Guinea
+country.PH	Emetab Philippines
+country.PK	Emetab Pakistan
+country.PL	Emetab Poland
+country.PM	Emetab Peter Ne titil ak Miquelon
+country.PN	Emetab Pitcairn
+country.PR	Emetab Puerto Rico
+country.PS	Emetab Palestine
+country.PT	Emetab Portugal
+country.PW	Emetab Palau
+country.PY	Emetab Paraguay
+country.QA	Emetab Qatar
+country.RE	Emetab Réunion
+country.RO	Emetab Romania
+country.RU	Emetab Russia
+country.RW	Emetab Rwanda
+country.SA	Emetab Saudi Arabia
+country.SB	Ikwembeiyotab Solomon
+country.SC	Emetab Seychelles
+country.SD	Emetab Sudan
+country.SE	Emetab Sweden
+country.SG	Emetab Singapore
+country.SH	Emetab Helena Ne tilil
+country.SI	Emetab Slovenia
+country.SK	Emetab Slovakia
+country.SL	Emetab Sierra Leone
+country.SM	Emetab San Marino
+country.SN	Emetab Senegal
+country.SO	Emetab Somalia
+country.SR	Emetab Suriname
+country.ST	Emetab São Tomé and Príncipe
+country.SV	Emetab El Salvador
+country.SY	Emetab Syria
+country.SZ	Emetab Swaziland
+country.TC	Ikwembeiyotab Turks ak Caicos
+country.TD	Emetab Chad
+country.TG	Emetab Togo
+country.TH	Emetab Thailand
+country.TJ	Emetab Tajikistan
+country.TK	Emetab Tokelau
+country.TL	Emetab Timor nebo Murot tai
+country.TM	Emetab Turkmenistan
+country.TN	Emetab Tunisia
+country.TO	Emetab Tonga
+country.TR	Emetab Turkey
+country.TT	Emetab Trinidad ak Tobago
+country.TV	Emetab Tuvalu
+country.TW	Emetab Taiwan
+country.TZ	Emetab Tanzania
+country.UA	Emetab Ukrainie
+country.UG	Emetab Uganda
+country.US	Emetab amerika
+country.UY	Emetab Uruguay
+country.UZ	Emetab Uzibekistani
+country.VA	Emetab Vatican
+country.VC	Emetab Vincent netilil ak Grenadines
+country.VE	Emetab Venezuela
+country.VG	Ikwembeyotab British Virgin
+country.VI	Ikwemweiyotab Amerika
+country.VN	Emetab Vietnam
+country.VU	Emetab Vanuatu
+country.WF	Emetab Walis ak Futuna
+country.WS	Emetab Samoa
+country.YE	Emetab Yemen
+country.YT	Emetab Mayotte
+country.ZA	Emetab Afrika nebo Murot tai
+country.ZM	Emetab Zambia
+country.ZW	Emetab Zimbabwe
+cur.KES	Ksh

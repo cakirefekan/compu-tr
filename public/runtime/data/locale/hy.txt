@@ -1,0 +1,443 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	ՈչԹ	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	մ.թ.ա.	մ.թ.
+months	հունվարի	փետրվարի	մարտի	ապրիլի	մայիսի	հունիսի	հուլիսի	օգոստոսի	սեպտեմբերի	հոկտեմբերի	նոյեմբերի	դեկտեմբերի	
+shortMonths	հնվ	փտվ	մրտ	ապր	մյս	հնս	հլս	օգս	սեպ	հոկ	նոյ	դեկ	
+weekdays		կիրակի	երկուշաբթի	երեքշաբթի	չորեքշաբթի	հինգշաբթի	ուրբաթ	շաբաթ
+shortWeekdays		կիր	երկ	երք	չրք	հնգ	ուր	շբթ
+date	y թ. MMMM d, EEEE	dd MMMM, y թ.	dd MMM, y թ.	dd.MM.yy
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	աֆարերեն
+lang.ab	աբխազերեն
+lang.af	աֆրիկաանս
+lang.ak	աքան
+lang.am	ամհարերեն
+lang.an	արագոներեն
+lang.ar	արաբերեն
+lang.as	ասամերեն
+lang.av	ավարերեն
+lang.ay	այմարա
+lang.az	ադրբեջաներեն
+lang.ba	բաշկիրերեն
+lang.be	բելառուսերեն
+lang.bg	բուլղարերեն
+lang.bi	բիսլամա
+lang.bm	բամբարա
+lang.bn	բենգալերեն
+lang.bo	տիբեթերեն
+lang.br	բրետոներեն
+lang.bs	բոսնիերեն
+lang.ca	կատալաներեն
+lang.ce	չեչեներեն
+lang.ch	չամոռո
+lang.co	կորսիկերեն
+lang.cs	չեխերեն
+lang.cu	սլավոներեն, եկեղեցական
+lang.cv	չուվաշերեն
+lang.cy	ուելսերեն
+lang.da	դանիերեն
+lang.de	գերմաներեն
+lang.dv	դիվեհի
+lang.dz	ջոնգքհա
+lang.ee	էվե
+lang.el	հունարեն
+lang.en	անգլերեն
+lang.eo	էսպերանտո
+lang.es	իսպաներեն
+lang.et	էստոներեն
+lang.eu	բասկերեն
+lang.fa	պարսկերեն
+lang.ff	ֆուլահ
+lang.fi	ֆիններեն
+lang.fj	ֆիջիերեն
+lang.fo	ֆարյորերեն
+lang.fr	ֆրանսերեն
+lang.fy	արևմտաֆրիզերեն
+lang.ga	իռլանդերեն
+lang.gd	շոտլանդական գաելերեն
+lang.gl	գալիսերեն
+lang.gn	գուարանի
+lang.gu	գուջարաթի
+lang.gv	մեներեն
+lang.ha	հաուսա
+lang.he	եբրայերեն
+lang.hi	հինդի
+lang.hr	խորվաթերեն
+lang.ht	խառնակերտ հայիթերեն
+lang.hu	հունգարերեն
+lang.hy	հայերեն
+lang.hz	հերերո
+lang.ia	ինտերլինգուա
+lang.id	ինդոնեզերեն
+lang.ie	ինտերլինգուե
+lang.ig	իգբո
+lang.ii	սիչուան
+lang.in	ինդոնեզերեն
+lang.io	իդո
+lang.is	իսլանդերեն
+lang.it	իտալերեն
+lang.iu	ինուկտիտուտ
+lang.iw	եբրայերեն
+lang.ja	ճապոներեն
+lang.ji	իդիշ
+lang.jv	ճավայերեն
+lang.ka	վրացերեն
+lang.ki	կիկույու
+lang.kj	կուանյամա
+lang.kk	ղազախերեն
+lang.kl	կալաալիսուտ
+lang.km	քմերերեն
+lang.kn	կաննադա
+lang.ko	կորեերեն
+lang.kr	կանուրի
+lang.ks	քաշմիրերեն
+lang.ku	քրդերեն
+lang.kv	կոմիերեն
+lang.kw	կոռներեն
+lang.ky	ղրղզերեն
+lang.la	լատիներեն
+lang.lb	լյուքսեմբուրգերեն
+lang.lg	գանդա
+lang.li	լիմբուրգերեն
+lang.ln	լինգալա
+lang.lo	լաոսերեն
+lang.lt	լիտվերեն
+lang.lu	լուբա-կատանգա
+lang.lv	լատվիերեն
+lang.mg	մալգաշերեն
+lang.mh	մարշալերեն
+lang.mi	մաորի
+lang.mk	մակեդոներեն
+lang.ml	մալայալամ
+lang.mn	մոնղոլերեն
+lang.mr	մարաթի
+lang.ms	մալայերեն
+lang.mt	մալթայերեն
+lang.my	բիրմայերեն
+lang.na	նաուրու
+lang.nb	գրքային նորվեգերեն
+lang.nd	հյուսիսային նդեբելե
+lang.ne	նեպալերեն
+lang.ng	նդոնգա
+lang.nl	հոլանդերեն
+lang.nn	նոր նորվեգերեն
+lang.no	նորվեգերեն
+lang.nr	հարավային նդեբելե
+lang.nv	նավախո
+lang.ny	նյանջա
+lang.oc	օքսիտաներեն
+lang.oj	օջիբվա
+lang.om	օրոմո
+lang.or	օրիյա
+lang.os	օսերեն
+lang.pa	փենջաբերեն
+lang.pi	պալի
+lang.pl	լեհերեն
+lang.ps	փուշթու
+lang.pt	պորտուգալերեն
+lang.qu	կեչուա
+lang.rm	ռոմանշերեն
+lang.rn	ռունդի
+lang.ro	ռումիներեն
+lang.ru	ռուսերեն
+lang.rw	կինյառուանդա
+lang.sa	սանսկրիտ
+lang.sc	սարդիներեն
+lang.sd	սինդհի
+lang.se	հյուսիսային սաամի
+lang.sg	սանգո
+lang.si	սինհալերեն
+lang.sk	սլովակերեն
+lang.sl	սլովեներեն
+lang.sm	սամոաերեն
+lang.sn	շոնա
+lang.so	սոմալիերեն
+lang.sq	ալբաներեն
+lang.sr	սերբերեն
+lang.ss	սվազերեն
+lang.st	հարավային սոթո
+lang.su	սունդաներեն
+lang.sv	շվեդերեն
+lang.sw	սուահիլի
+lang.ta	թամիլերեն
+lang.te	թելուգու
+lang.tg	տաջիկերեն
+lang.th	թայերեն
+lang.ti	տիգրինյա
+lang.tk	թուրքմեներեն
+lang.tl	տագալերեն
+lang.tn	ցվանա
+lang.to	տոնգերեն
+lang.tr	թուրքերեն
+lang.ts	ցոնգա
+lang.tt	թաթարերեն
+lang.tw	տուի
+lang.ty	թաիտերեն
+lang.ug	ույղուրերեն
+lang.uk	ուկրաիներեն
+lang.ur	ուրդու
+lang.uz	ուզբեկերեն
+lang.ve	վենդա
+lang.vi	վիետնամերեն
+lang.vo	վոլապյուկ
+lang.wa	վալոներեն
+lang.wo	վոլոֆ
+lang.xh	քոսա
+lang.yi	իդիշ
+lang.yo	յորուբա
+lang.za	ժուանգ
+lang.zh	չինարեն
+lang.zu	զուլուերեն
+country.AD	Անդորրա
+country.AE	Արաբական Միացյալ Էմիրություններ
+country.AF	Աֆղանստան
+country.AG	Անտիգուա և Բարբուդա
+country.AI	Անգուիլա
+country.AL	Ալբանիա
+country.AM	Հայաստան
+country.AO	Անգոլա
+country.AQ	Անտարկտիդա
+country.AR	Արգենտինա
+country.AS	Ամերիկյան Սամոա
+country.AT	Ավստրիա
+country.AU	Ավստրալիա
+country.AW	Արուբա
+country.AX	Ալանդյան կղզիներ
+country.AZ	Ադրբեջան
+country.BA	Բոսնիա և Հերցեգովինա
+country.BB	Բարբադոս
+country.BD	Բանգլադեշ
+country.BE	Բելգիա
+country.BF	Բուրկինա Ֆասո
+country.BG	Բուլղարիա
+country.BH	Բահրեյն
+country.BI	Բուրունդի
+country.BJ	Բենին
+country.BL	Սուրբ Բարդուղիմեոս
+country.BM	Բերմուդներ
+country.BN	Բրունեյ
+country.BO	Բոլիվիա
+country.BQ	Կարիբյան Նիդեռլանդներ
+country.BR	Բրազիլիա
+country.BS	Բահամյան կղզիներ
+country.BT	Բութան
+country.BV	Բուվե կղզի
+country.BW	Բոտսվանա
+country.BY	Բելառուս
+country.BZ	Բելիզ
+country.CA	Կանադա
+country.CC	Կոկոսյան (Քիլինգ) կղզիներ
+country.CD	Կոնգո - Կինշասա
+country.CF	Կենտրոնական Աֆրիկյան Հանրապետություն
+country.CG	Կոնգո - Բրազավիլ
+country.CH	Շվեյցարիա
+country.CI	Կոտ դ՚Իվուար
+country.CK	Կուկի կղզիներ
+country.CL	Չիլի
+country.CM	Կամերուն
+country.CN	Չինաստան
+country.CO	Կոլումբիա
+country.CR	Կոստա Ռիկա
+country.CU	Կուբա
+country.CV	Կաբո Վերդե
+country.CW	Կյուրասաո
+country.CX	Սուրբ Ծննդյան կղզի
+country.CY	Կիպրոս
+country.CZ	Չեխիա
+country.DE	Գերմանիա
+country.DJ	Ջիբութի
+country.DK	Դանիա
+country.DM	Դոմինիկա
+country.DO	Դոմինիկյան Հանրապետություն
+country.DZ	Ալժիր
+country.EC	Էկվադոր
+country.EE	Էստոնիա
+country.EG	Եգիպտոս
+country.EH	Արևմտյան Սահարա
+country.ER	Էրիթրեա
+country.ES	Իսպանիա
+country.ET	Եթովպիա
+country.FI	Ֆինլանդիա
+country.FJ	Ֆիջի
+country.FK	Ֆոլքլենդյան կղզիներ
+country.FM	Միկրոնեզիա
+country.FO	Ֆարերյան կղզիներ
+country.FR	Ֆրանսիա
+country.GA	Գաբոն
+country.GB	Միացյալ Թագավորություն
+country.GD	Գրենադա
+country.GE	Վրաստան
+country.GF	Ֆրանսիական Գվիանա
+country.GG	Գերնսի
+country.GH	Գանա
+country.GI	Ջիբրալթար
+country.GL	Գրենլանդիա
+country.GM	Գամբիա
+country.GN	Գվինեա
+country.GP	Գվադելուպա
+country.GQ	Հասարակածային Գվինեա
+country.GR	Հունաստան
+country.GS	Հարավային Ջորջիա և Հարավային Սենդվիչյան կղզիներ
+country.GT	Գվատեմալա
+country.GU	Գուամ
+country.GW	Գվինեա-Բիսաու
+country.GY	Գայանա
+country.HK	Հոնկոնգի ՀՎՇ
+country.HM	Հերդ կղզի և ՄակԴոնալդի կղզիներ
+country.HN	Հոնդուրաս
+country.HR	Խորվաթիա
+country.HT	Հայիթի
+country.HU	Հունգարիա
+country.ID	Ինդոնեզիա
+country.IE	Իռլանդիա
+country.IL	Իսրայել
+country.IM	Մեն կղզի
+country.IN	Հնդկաստան
+country.IO	Բրիտանական տարածք Հնդկական Օվկիանոսում
+country.IQ	Իրաք
+country.IR	Իրան
+country.IS	Իսլանդիա
+country.IT	Իտալիա
+country.JE	Ջերսի
+country.JM	Ճամայկա
+country.JO	Հորդանան
+country.JP	Ճապոնիա
+country.KE	Քենիա
+country.KG	Ղրղզստան
+country.KH	Կամբոջա
+country.KI	Կիրիբատի
+country.KM	Կոմորյան կղզիներ
+country.KN	Սենթ Քիտս և Նևիս
+country.KP	Հյուսիսային Կորեա
+country.KR	Հարավային Կորեա
+country.KW	Քուվեյթ
+country.KY	Կայմանյան կղզիներ
+country.KZ	Ղազախստան
+country.LA	Լաոս
+country.LB	Լիբանան
+country.LC	Սենթ Լյուսիա
+country.LI	Լիխտենշտեյն
+country.LK	Շրի Լանկա
+country.LR	Լիբերիա
+country.LS	Լեսոտո
+country.LT	Լիտվա
+country.LU	Լյուքսեմբուրգ
+country.LV	Լատվիա
+country.LY	Լիբիա
+country.MA	Մարոկկո
+country.MC	Մոնակո
+country.MD	Մոլդովա
+country.ME	Չեռնոգորիա
+country.MF	Սեն Մարտեն
+country.MG	Մադագասկար
+country.MH	Մարշալյան կղզիներ
+country.MK	Հյուսիսային Մակեդոնիա
+country.ML	Մալի
+country.MM	Մյանմա (Բիրմա)
+country.MN	Մոնղոլիա
+country.MO	Չինաստանի Մակաո ՀՎՇ
+country.MP	Հյուսիսային Մարիանյան կղզիներ
+country.MQ	Մարտինիկա
+country.MR	Մավրիտանիա
+country.MS	Մոնսեռատ
+country.MT	Մալթա
+country.MU	Մավրիկիոս
+country.MV	Մալդիվներ
+country.MW	Մալավի
+country.MX	Մեքսիկա
+country.MY	Մալայզիա
+country.MZ	Մոզամբիկ
+country.NA	Նամիբիա
+country.NC	Նոր Կալեդոնիա
+country.NE	Նիգեր
+country.NF	Նորֆոլկ կղզի
+country.NG	Նիգերիա
+country.NI	Նիկարագուա
+country.NL	Նիդեռլանդներ
+country.NO	Նորվեգիա
+country.NP	Նեպալ
+country.NR	Նաուրու
+country.NU	Նիուե
+country.NZ	Նոր Զելանդիա
+country.OM	Օման
+country.PA	Պանամա
+country.PE	Պերու
+country.PF	Ֆրանսիական Պոլինեզիա
+country.PG	Պապուա Նոր Գվինեա
+country.PH	Ֆիլիպիններ
+country.PK	Պակիստան
+country.PL	Լեհաստան
+country.PM	Սեն Պիեռ և Միքելոն
+country.PN	Պիտկեռն կղզիներ
+country.PR	Պուերտո Ռիկո
+country.PS	Պաղեստինյան տարածքներ
+country.PT	Պորտուգալիա
+country.PW	Պալաու
+country.PY	Պարագվայ
+country.QA	Կատար
+country.RE	Ռեյունիոն
+country.RO	Ռումինիա
+country.RS	Սերբիա
+country.RU	Ռուսաստան
+country.RW	Ռուանդա
+country.SA	Սաուդյան Արաբիա
+country.SB	Սողոմոնյան կղզիներ
+country.SC	Սեյշելներ
+country.SD	Սուդան
+country.SE	Շվեդիա
+country.SG	Սինգապուր
+country.SH	Սուրբ Հեղինեի կղզի
+country.SI	Սլովենիա
+country.SJ	Սվալբարդ և Յան Մայեն
+country.SK	Սլովակիա
+country.SL	Սիեռա Լեոնե
+country.SM	Սան Մարինո
+country.SN	Սենեգալ
+country.SO	Սոմալի
+country.SR	Սուրինամ
+country.SS	Հարավային Սուդան
+country.ST	Սան Տոմե և Փրինսիպի
+country.SV	Սալվադոր
+country.SX	Սինտ Մարտեն
+country.SY	Սիրիա
+country.SZ	Էսվատինի
+country.TC	Թըրքս և Կայկոս կղզիներ
+country.TD	Չադ
+country.TF	Ֆրանսիական Հարավային Տարածքներ
+country.TG	Տոգո
+country.TH	Թաիլանդ
+country.TJ	Տաջիկստան
+country.TK	Տոկելաու
+country.TL	Թիմոր Լեշտի
+country.TM	Թուրքմենստան
+country.TN	Թունիս
+country.TO	Տոնգա
+country.TR	Թուրքիա
+country.TT	Տրինիդադ և Տոբագո
+country.TV	Տուվալու
+country.TW	Թայվան
+country.TZ	Տանզանիա
+country.UA	Ուկրաինա
+country.UG	Ուգանդա
+country.UM	Արտաքին կղզիներ (ԱՄՆ)
+country.US	Միացյալ Նահանգներ
+country.UY	Ուրուգվայ
+country.UZ	Ուզբեկստան
+country.VA	Վատիկան
+country.VC	Սենթ Վինսենթ և Գրենադիններ
+country.VE	Վենեսուելա
+country.VG	Բրիտանական Վիրջինյան կղզիներ
+country.VI	ԱՄՆ Վիրջինյան կղզիներ
+country.VN	Վիետնամ
+country.VU	Վանուատու
+country.WF	Ուոլիս և Ֆուտունա
+country.WS	Սամոա
+country.YE	Եմեն
+country.YT	Մայոտ
+country.ZA	Հարավաֆրիկյան Հանրապետություն
+country.ZM	Զամբիա
+country.ZW	Զիմբաբվե
+cur.USD	$
+cur.AMD	֏
+cur.THB	฿
+cur.PHP

@@ -1,0 +1,32 @@
+dfs	0	,	.	‰	%	#	;	-	e	∞	NaN	.	,	$	AUD	%	‰	-
+ampm	am	pm
+shortMonths	Jan	Feb	Mar	Apr	May	June	July	Aug	Sept	Oct	Nov	Dec	
+date	EEEE, d MMMM y	d MMMM y	d MMM y	d/M/yy
+week	2	1
+lang.bn	Bengali
+country.PM	St Pierre & Miquelon
+country.SH	St Helena
+country.UM	US Outlying Islands
+country.VI	US Virgin Islands
+cur.AUD	$
+cur.XPF	CFP
+cur.SCR	Rs
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.MXN
+cur.XOF
+cur.VND
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.XAF
+cur.PHP
+cur.CNY
+cur.USD
+cur.EUR

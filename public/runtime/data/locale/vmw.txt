@@ -1,0 +1,9 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+ampm	vaasisu	makaaripi
+months	janeiru	fevereiru	marsu	abril	maiu	junyu	julyu	agostu	setembru	outubru	novembru	dezembru	
+shortMonths	janeiru	fevereiru	marsu	abril	maiu	junyu	julyu	agostu	setembru	outubru	novembru	dezembru	
+weekdays		ettiminku	nihiku noolempwa	namaanli	namararu	namaxexe	namathanu	esaabadu
+shortWeekdays		ettiminku	nihiku noolempwa	namaanli	namararu	namaxexe	namathanu	esaabadu
+lang.en	ingles
+country.MZ	oMosambikhi

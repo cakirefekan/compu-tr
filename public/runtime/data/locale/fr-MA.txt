@@ -1,0 +1,10 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	MAD	MAD	%	‰	-
+ampm	a.m.	p.m.
+shortMonths	jan.	fév.	mar.	avr.	mai	jui.	juil.	août	sept.	oct.	nov.	déc.	
+week	2	1
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

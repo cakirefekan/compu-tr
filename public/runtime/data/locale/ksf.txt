@@ -1,0 +1,276 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	d.Y.	k.Y.
+ampm	sárúwá	cɛɛ́nko
+months	ŋwíí a ntɔ́ntɔ	ŋwíí akǝ bɛ́ɛ	ŋwíí akǝ ráá	ŋwíí akǝ nin	ŋwíí akǝ táan	ŋwíí akǝ táafɔk	ŋwíí akǝ táabɛɛ	ŋwíí akǝ táaraa	ŋwíí akǝ táanin	ŋwíí akǝ ntɛk	ŋwíí akǝ ntɛk di bɔ́k	ŋwíí akǝ ntɛk di bɛ́ɛ	
+shortMonths	ŋ1	ŋ2	ŋ3	ŋ4	ŋ5	ŋ6	ŋ7	ŋ8	ŋ9	ŋ10	ŋ11	ŋ12	
+weekdays		sɔ́ndǝ	lǝndí	maadí	mɛkrɛdí	jǝǝdí	júmbá	samdí
+shortWeekdays		sɔ́n	lǝn	maa	mɛk	jǝǝ	júm	sam
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+lang.ak	riakan
+lang.am	riamarik
+lang.ar	riarab
+lang.be	ribɛlɔrís
+lang.bg	ribulgarí
+lang.bn	ribɛngáli
+lang.cs	ricɛ́k
+lang.de	ridjɛrman
+lang.el	rigrɛ́k
+lang.en	riingɛrís
+lang.es	rikpanyá
+lang.fa	ripɛrsán
+lang.fr	ripɛrɛsǝ́
+lang.ha	rikaksa
+lang.hi	riíndí
+lang.hu	riɔngrɔá
+lang.id	riindonɛsí
+lang.ig	riigbo
+lang.in	riindonɛsí
+lang.it	riitalyɛ́n
+lang.ja	rijapɔ́ŋ
+lang.jv	rijawanɛ́
+lang.km	rikmɛr
+lang.ko	rikɔrɛɛ́
+lang.ms	rimalaí
+lang.my	ribirmán
+lang.ne	rinepalɛ́
+lang.nl	riɔlándɛ́
+lang.pa	ripɛnjabí
+lang.pl	ripɔlɔ́n
+lang.pt	ripɔrtugɛ́
+lang.ro	rirɔmán
+lang.ru	rirís
+lang.rw	rirwanda
+lang.so	risomalí
+lang.sv	riswɛ́dǝ
+lang.ta	ritamúl
+lang.th	ritaí
+lang.tr	riturk
+lang.uk	riukrɛ́n
+lang.ur	riurdú
+lang.vi	riwyɛtnám
+lang.yo	riyúuba
+lang.zh	ricinɔá
+lang.zu	rizúlu
+country.AD	andɔrǝ
+country.AE	bǝlɔŋ bǝ kaksa bɛ táatáaŋzǝn
+country.AF	afganistáŋ
+country.AG	antiga ri barbúda
+country.AI	angiya
+country.AL	albaní
+country.AM	armɛní
+country.AO	angóla
+country.AR	arjǝntín
+country.AS	samɔa a amɛrika
+country.AT	otric
+country.AU	ɔstralí
+country.AW	aruba
+country.AZ	azabecán
+country.BA	bɔsnyɛ ri hɛrsǝgɔvín
+country.BB	baabaadǝ
+country.BD	baŋladɛ́c
+country.BE	bɛljík
+country.BF	bukína fǝ́ asɔ
+country.BG	bulgarí
+country.BH	barǝ́n
+country.BI	burundí
+country.BJ	bɛnǝ́n
+country.BM	bɛɛmúdǝ
+country.BN	brunǝ́
+country.BO	bɔɔlíví
+country.BR	brɛsíl
+country.BS	baamás
+country.BT	bután
+country.BW	botswana
+country.BY	bɛlaris
+country.BZ	bɛliz
+country.CA	kanada
+country.CD	kɔngó anyɔ́n
+country.CF	santrafrík
+country.CG	kɔngó
+country.CH	swís
+country.CI	kɔtiwuár
+country.CK	zɛ i kúk
+country.CL	cíli
+country.CM	kamɛrún
+country.CN	cín
+country.CO	kolɔmbí
+country.CR	kɔstaríka
+country.CU	kuba
+country.CV	kapvɛr
+country.CY	cíprɛ
+country.CZ	cɛ́k
+country.DE	djɛrman
+country.DJ	dyibutí
+country.DK	danmak
+country.DM	dɔminik
+country.DO	dɔminik rɛpublík
+country.DZ	aljɛrí
+country.EC	ɛkwatɛǝ́
+country.EE	ɛstoní
+country.EG	ɛjípt
+country.ER	ɛritrɛ́
+country.ES	kpanyá
+country.ET	ɛtyɔpí
+country.FI	fínlan
+country.FJ	fíji
+country.FK	zǝ maalwín
+country.FM	mikronɛ́si
+country.FR	pɛrɛsǝ́
+country.GA	gabɔŋ
+country.GB	kǝlɔŋ kǝ kǝtáatáaŋzǝn
+country.GD	grɛnadǝ
+country.GE	jɔrjí
+country.GF	guyán i pɛrɛsǝ́
+country.GH	gána
+country.GI	jibraltá
+country.GL	grínlan
+country.GM	gambí
+country.GN	ginɛ́
+country.GP	gwadɛlúp
+country.GQ	ginɛ́ ɛkwatɔrial
+country.GR	grɛ́k
+country.GT	gwátǝmala
+country.GU	gwám
+country.GW	ginɛ́ bisɔ́
+country.GY	guyán
+country.HN	ɔnduras
+country.HR	krwasí
+country.HT	ayiti
+country.HU	ɔngrí
+country.ID	indonɛsí
+country.IE	ilán
+country.IL	israɛ́l
+country.IN	indí
+country.IQ	irák
+country.IR	iráŋ
+country.IS	zǝ i glás
+country.IT	italí
+country.JM	jamaík
+country.JO	jɔrdán
+country.JP	japɔ́ŋ
+country.KE	kɛnya
+country.KG	kigistáŋ
+country.KH	kambodj
+country.KI	kiribáti
+country.KM	komɔr
+country.KN	sɛnkrǝstɔ́f ri nyɛ́vǝ
+country.KP	korɛanɔ́r
+country.KR	korɛasud
+country.KW	kuwɛit
+country.KY	zǝ i gan
+country.KZ	kazakstáŋ
+country.LA	laɔs
+country.LB	libáŋ
+country.LC	sɛntlísí
+country.LI	lictɛnstɛ́n
+country.LK	srílaŋka
+country.LR	libɛrya
+country.LS	lǝsóto
+country.LT	litwaní
+country.LU	luksɛmbúr
+country.LV	lɛtoní
+country.LY	libí
+country.MA	marɔk
+country.MC	monako
+country.MD	mɔldaví
+country.MG	madagaska
+country.MH	zǝ i marcál
+country.ML	mali
+country.MM	myanmár
+country.MN	mɔŋolí
+country.MP	zǝ maryánnɔ́r
+country.MQ	matiník
+country.MR	mwaritaní
+country.MS	mɔnsɛrat
+country.MT	maltǝ
+country.MU	mwarís
+country.MV	maldivǝ
+country.MW	malawi
+country.MX	mɛksík
+country.MY	malɛsí
+country.MZ	mosambík
+country.NA	namibí
+country.NC	kalɛdoní anyɔ́n
+country.NE	nijɛ́r
+country.NF	zɛ nɔ́fɔlk
+country.NG	nijɛ́rya
+country.NI	níkarágwa
+country.NL	kǝlɔŋ kǝ ázǝ
+country.NO	nɔrvɛjǝ
+country.NP	nɛpal
+country.NR	nwarú
+country.NU	niwɛ́
+country.NZ	zɛlan anyɔ́n
+country.OM	oman
+country.PA	panama
+country.PE	pɛrú
+country.PF	pɔlinɛsí a pɛrɛsǝ́
+country.PG	papwazí ginɛ́ anyɔ́n
+country.PH	filipǝ́n
+country.PK	pakistáŋ
+country.PL	polɔ́n
+country.PM	sɛnpyɛr ri mikɛlɔŋ
+country.PN	pitkɛ́n
+country.PR	pɔtoríko
+country.PS	zǝ palɛstínǝ
+country.PT	portugál
+country.PW	palwa
+country.PY	paragwɛ́
+country.QA	katá
+country.RE	rɛunyɔŋ
+country.RO	rɔmaní
+country.RU	risí
+country.RW	rwanda
+country.SA	arabí saodí
+country.SB	zǝ salomɔ́n
+country.SC	sɛcɛl
+country.SD	sudan
+country.SE	swɛdǝ
+country.SG	siŋapó
+country.SH	sɛntɛ́len
+country.SI	slovɛní
+country.SK	slovakí
+country.SL	syɛraleon
+country.SM	sɛnmarǝn
+country.SN	sɛnɛgal
+country.SO	somalí
+country.SR	surinam
+country.ST	saotomɛ́ ri priŋsib
+country.SV	salvadɔr
+country.SY	sirí
+country.SZ	swazilan
+country.TC	zǝ tirk ri kakɔs
+country.TD	caád
+country.TG	togo
+country.TH	tɛlan
+country.TJ	tadjikistaŋ
+country.TK	tokǝlao
+country.TL	timor anǝ á ɛst
+country.TM	tirkmɛnistaŋ
+country.TN	tunɛsí
+country.TO	tɔŋa
+country.TR	tirkí
+country.TT	tɛrinitɛ ri tobago
+country.TV	tuwalu
+country.TW	tɛwán
+country.TZ	tanzaní
+country.UA	ukrain
+country.UG	uganda
+country.US	amɛrika
+country.UY	urugwɛ́
+country.UZ	usbɛkistaŋ
+country.VA	watikáŋ
+country.VC	sɛnvǝnsǝŋ ri grɛnadín
+country.VE	wɛnǝzwɛla
+country.VG	zǝ bɛ gɔn inɛ a ingɛrís
+country.VI	zǝ bɛ gɔn inɛ á amɛrika
+country.VN	wyɛtnám
+country.VU	wanwatu
+country.WF	walis ri futuna
+country.WS	samɔa
+country.YE	yɛmɛn
+country.YT	mayɔ́t
+country.ZA	afrik anǝ a sud
+country.ZM	zambí
+country.ZW	zimbabwɛ́

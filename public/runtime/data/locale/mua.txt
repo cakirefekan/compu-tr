@@ -1,0 +1,264 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	KK	PK
+ampm	comme	lilli
+months	Fĩi Loo	Cokcwaklaŋne	Cokcwaklii	Fĩi Marfoo	Madǝǝuutǝbijaŋ	Mamǝŋgwãafahbii	Mamǝŋgwãalii	Madǝmbii	Fĩi Dǝɓlii	Fĩi Mundaŋ	Fĩi Gwahlle	Fĩi Yuru	
+shortMonths	FLO	CLA	CKI	FMF	MAD	MBI	MLI	MAM	FDE	FMU	FGW	FYU	
+weekdays		Com’yakke	Comlaaɗii	Comzyiiɗii	Comkolle	Comkaldǝɓlii	Comgaisuu	Comzyeɓsuu
+shortWeekdays		Cya	Cla	Czi	Cko	Cka	Cga	Cze
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+lang.ak	akaŋ
+lang.am	amharik
+lang.ar	arabiya
+lang.be	belarussiya
+lang.bg	bulgaria
+lang.bn	bengalia
+lang.cs	syekya
+lang.de	germaŋ
+lang.el	grek
+lang.en	zah Anglofoŋ
+lang.es	Espaniya
+lang.fa	Persia
+lang.fr	zah sǝr Franssǝ
+lang.ha	haussa
+lang.hi	hindi
+lang.hu	hungariya
+lang.id	indonesiya
+lang.ig	igbo
+lang.in	indonesiya
+lang.it	italiya
+lang.ja	zah sǝr Japoŋ
+lang.jv	javaniya
+lang.km	kmer
+lang.ko	korea
+lang.ms	malasiya
+lang.my	birmania
+lang.ne	Nepaliya
+lang.nl	zah sǝr ma kasǝŋ
+lang.pa	Pǝnjabi
+lang.pl	Poloniya
+lang.pt	Zah sǝr Portugal
+lang.ro	Romaniya
+lang.ru	Russiya
+lang.rw	Zah sǝr Rwanda
+lang.so	Somaliya
+lang.sv	Swedia
+lang.ta	Tamul
+lang.tr	Turk
+lang.uk	Ukrainia
+lang.vi	Vietnamiya
+lang.zh	zah Syiŋ
+country.AD	andorra
+country.AE	Sǝr Arabiya ma taini
+country.AF	afghanistaŋ
+country.AG	antiguan ne Barbuda
+country.AI	anguiya
+country.AL	albaniya
+country.AM	armeniya
+country.AO	angola
+country.AR	argentiniya
+country.AS	samoa Amerika
+country.AT	austriya
+country.AU	australiya
+country.AW	aruba
+country.AZ	azerbaijaŋ
+country.BA	bosniya ne Herzegovina
+country.BB	barbadiya
+country.BD	bangladeshiya
+country.BE	belgika
+country.BF	burkina Faso
+country.BG	bulgariya
+country.BH	bahraiŋ
+country.BI	burundi
+country.BJ	beniŋ
+country.BM	bermudiya
+country.BN	bruniya
+country.BO	boliviya
+country.BR	brazilya
+country.BS	bahamas
+country.BT	butaŋ
+country.BW	botswana
+country.BY	belarussiya
+country.BZ	beliziya
+country.CA	kanada
+country.CD	Sǝr Kongo ma dii ne zair
+country.CF	centrafrika
+country.CG	kongo
+country.CH	Sǝr Swiss
+country.CI	ser Ivoiriya
+country.CK	kook ma laŋne
+country.CL	syili
+country.CM	kameruŋ
+country.CN	syiŋ
+country.CO	kolombiya
+country.CR	kosta Rika
+country.CU	Kuba
+country.CV	kap ma laŋne
+country.CY	Syipriya
+country.CZ	Sǝr Syek
+country.DE	Germaniya
+country.DK	Daŋmark
+country.DM	Dominik
+country.DO	Sǝr Dominik ma lii
+country.DZ	algeriya
+country.EC	Ekwatǝr
+country.EE	Estoniya
+country.EG	Sǝr Egypt
+country.ER	Sǝr Eritre
+country.ES	Espaŋiya
+country.ET	Etiopia
+country.FI	Sǝr Finland
+country.FJ	Sǝr Fiji
+country.FK	Sǝr malouniya ma laŋne
+country.FM	Micronesiya
+country.FR	Franssǝ
+country.GA	Gaboŋ
+country.GB	Sǝr Anglofoŋ
+country.GD	Grenadǝ
+country.GE	Georgiya
+country.GF	Sǝr Guyana ma Franssǝ
+country.GH	Gana
+country.GI	Sǝr Gibraltar
+country.GL	Sǝr Groenland
+country.GM	Gambiya
+country.GN	Guine
+country.GP	Sǝr Gwadeloupǝ
+country.GQ	Sǝr Guine
+country.GR	Sǝr Grek
+country.GT	Gwatemala
+country.GU	Gwam
+country.GW	Guine ma Bissao
+country.HN	Sǝr Honduras
+country.HR	kroatiya
+country.HT	Sǝr Haiti
+country.HU	Hungriya
+country.ID	Indonesiya
+country.IE	Sǝr Ireland
+country.IL	Sǝr Israel
+country.IN	Sǝr Indǝ
+country.IQ	Irak
+country.IR	Iraŋ
+country.IS	Sǝr Island
+country.IT	Italiya
+country.JM	Jamaika
+country.JO	Jordaniya
+country.JP	Japaŋ
+country.KE	Sǝr Kenya
+country.KG	Kirgizstaŋ
+country.KH	kambodiya
+country.KI	Sǝr Kiribati
+country.KM	komora
+country.KN	Sǝr Kristof ne Nievǝ
+country.KP	Sǝr Kore fah sǝŋ
+country.KR	Sǝr Kore nekǝsǝŋ
+country.KW	Sǝr Kowait
+country.KY	kayman ma laŋne
+country.KZ	Kazakstaŋ
+country.LA	Sǝr Laos
+country.LB	Libaŋ
+country.LC	Sǝr Lucia
+country.LI	Lichtǝnsteiŋ
+country.LK	Sǝr Lanka
+country.LR	Liberiya
+country.LS	Sǝr Lesotho
+country.LT	Lituaniya
+country.LU	Sǝr Luxemburg
+country.LV	Letoniya
+country.LY	Libiya
+country.MA	Marok
+country.MC	Monako
+country.MD	Moldoviya
+country.MG	Madagaskar
+country.MH	Sǝr Marshall ma laŋne
+country.ML	Sǝr Mali
+country.MM	Sǝr Myanmar
+country.MN	Mongoliya
+country.MP	Sǝr Maria ma laŋne
+country.MQ	Martinika
+country.MR	Mauritaniya
+country.MS	Sǝr Montserrat
+country.MT	Sǝr Malta
+country.MU	Sǝr Mauricǝ
+country.MV	Maldivǝ
+country.MW	Sǝr Malawi
+country.MX	Mexiko
+country.MY	Malaysiya
+country.MZ	Mozambika
+country.NA	Namibiya
+country.NC	Kaledoniya mafuu
+country.NE	Sǝr Niger
+country.NF	Norfolk ma laŋne
+country.NG	Nigeriya
+country.NI	Nikaragwa
+country.NL	Sǝr ma kasǝŋ
+country.NO	Norvegǝ
+country.NP	Sǝr Nepal
+country.NR	Sǝr Nauru
+country.NU	Niwe
+country.NZ	Zeland mafuu
+country.OM	Omaŋ
+country.PA	Sǝr Panama
+country.PF	Sǝr Polynesiya ma Franssǝ
+country.PG	Papuasiya Guine mafuu
+country.PH	Filipiŋ
+country.PK	Pakistaŋ
+country.PL	Pologŋ
+country.PM	Sǝr Pǝtar ne Mikǝlon
+country.PN	Pitkairn
+country.PR	Porto Riko
+country.PS	Sǝr Palestiniya
+country.PT	Sǝr Portugal
+country.PW	Sǝr Palau
+country.PY	Paragwai
+country.QA	Katar
+country.RE	Sǝr Reunion
+country.RO	Romaniya
+country.RU	Russiya
+country.SA	Sǝr Arabiya
+country.SB	Sǝr Salomon ma laŋne
+country.SC	Saichel
+country.SD	Sudaŋ
+country.SE	Sǝr Sued
+country.SG	Singapur
+country.SH	Sǝr Helena
+country.SI	Sloveniya
+country.SK	Slovakiya
+country.SL	Sierra Leonǝ
+country.SM	Sǝr Marino
+country.SO	Somaliya
+country.SR	Sǝr Surinam
+country.ST	Sao Tome ne Principe
+country.SV	Sǝr Salvador
+country.SZ	Sǝr Swaziland
+country.TC	Turkiya ne kaicos ma laŋne
+country.TD	syad
+country.TG	Sǝr Togo
+country.TH	Tailand
+country.TJ	Tajikistaŋ
+country.TK	Sǝr Tokelau
+country.TL	Timoriya
+country.TM	Turkmenistaŋ
+country.TN	Tunisiya
+country.TO	Sǝr Tonga
+country.TR	Turkiya
+country.TT	Trinite ne Tobago
+country.TV	Sǝr Tuvalu
+country.TW	Taiwaŋ
+country.TZ	Tanzaniya
+country.UA	Ukraiŋ
+country.US	Amerika
+country.UY	Urugwai
+country.UZ	Uzbekistaŋ
+country.VA	Vaticaŋ
+country.VC	Sǝr Vinceŋ ne Grenadiŋ
+country.VE	Sǝr Venezuela
+country.VG	ser Anglofon ma laŋne
+country.VI	Sǝr amerika ma laŋne
+country.VN	Sǝr Vietnam
+country.VU	Sǝr Vanuatu
+country.WF	Wallis ne Futuna
+country.WS	Sǝr Samoa
+country.YE	Yemeŋ
+country.YT	Mayot
+country.ZA	Afrika nekǝsǝŋ
+country.ZM	Zambiya

@@ -1,0 +1,30 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	€	EUR	%	‰	-
+ampm	prije podne	po podne
+shortMonths	jan	feb	mart	apr	maj	jun	jul	avg	sept	okt	nov	dec	
+weekdays		nedjelja	ponedeljak	utorak	srijeda	četvrtak	petak	subota
+shortWeekdays		nedjelja	ponedeljak	utorak	srijeda	četvrtak	petak	subota
+week	2	1
+lang.be	bjeloruski
+lang.bm	bamanankan
+lang.bn	bangla
+lang.ff	fulah
+lang.ht	haićanski kreolski
+lang.lo	laoški
+lang.xh	isikosa
+lang.zu	isizulu
+country.BY	Bjelorusija
+country.CG	Kongo
+country.CZ	Češka Republika
+country.DE	Njemačka
+country.KN	Sveti Kits i Nevis
+country.PM	Sveti Pjer i Mikelon
+country.RE	Reunion
+country.UM	Manja udaljena ostrva SAD
+country.VC	Sveti Vinsent i Grenadini
+country.VG	Britanska Djevičanska Ostrva
+country.VI	Američka Djevičanska Ostrva
+cur.KRW
+cur.NZD
+cur.VND
+cur.AUD
+cur.PHP

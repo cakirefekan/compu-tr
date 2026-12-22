@@ -1,0 +1,438 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	ක්‍රි.පූ.	ක්‍රි.ව.
+ampm	පෙ.ව.	ප.ව.
+months	ජනවාරි	පෙබරවාරි	මාර්තු	අප්‍රේල්	මැයි	ජූනි	ජූලි	අගෝස්තු	සැප්තැම්බර්	ඔක්තෝබර්	නොවැම්බර්	දෙසැම්බර්	
+shortMonths	ජන	පෙබ	මාර්තු	අප්‍රේල්	මැයි	ජූනි	ජූලි	අගෝ	සැප්	ඔක්	නොවැ	දෙසැ	
+weekdays		ඉරිදා	සඳුදා	අඟහරුවාදා	බදාදා	බ්‍රහස්පතින්දා	සිකුරාදා	සෙනසුරාදා
+shortWeekdays		ඉරිදා	සඳුදා	අඟහ	බදාදා	බ්‍රහස්	සිකු	සෙන
+time	HH.mm.ss zzzz	HH.mm.ss z	HH.mm.ss	HH.mm
+lang.aa	අෆාර්
+lang.ab	ඇබ්කාසියානු
+lang.af	අෆ්‍රිකාන්ස්
+lang.ak	අකාන්
+lang.am	ඇම්හාරික්
+lang.an	ඇරගොනීස්
+lang.ar	අරාබි
+lang.as	ඇසෑම්
+lang.av	ඇවරික්
+lang.ay	අයිමරා
+lang.az	අසර්බයිජාන්
+lang.ba	බාෂ්කිර්
+lang.be	බෙලරුසියානු
+lang.bg	බල්ගේරියානු
+lang.bi	බිස්ලමා
+lang.bm	බම්බරා
+lang.bn	බෙංගාලි
+lang.bo	ටිබෙට්
+lang.br	බ්‍රේටොන්
+lang.bs	බොස්නියානු
+lang.ca	කැටලන්
+lang.ce	චෙච්නියානු
+lang.ch	චමොරො
+lang.co	කෝසිකානු
+lang.cs	චෙක්
+lang.cu	චර්ච් ස්ලැවික්
+lang.cv	චවේෂ්
+lang.cy	වෙල්ෂ්
+lang.da	ඩැනිශ්
+lang.de	ජර්මන්
+lang.dv	ඩිවෙහි
+lang.dz	ඩිසොන්කා
+lang.ee	ඉව්
+lang.el	ග්‍රීක
+lang.en	ඉංග්‍රීසි
+lang.eo	එස්පැරන්ටෝ
+lang.es	ස්පාඤ්ඤ
+lang.et	එස්තෝනියානු
+lang.eu	බාස්ක්
+lang.fa	පර්සියානු
+lang.ff	ෆුලාහ්
+lang.fi	ෆින්ලන්ත
+lang.fj	ෆීජි
+lang.fo	ෆාරෝස්
+lang.fr	ප්‍රංශ
+lang.fy	බටහිර ෆ්‍රිසියානු
+lang.ga	අයර්ලන්ත
+lang.gd	ස්කොට්ටිශ් ගෙලික්
+lang.gl	ගැලීසියානු
+lang.gn	ගුවාරනි
+lang.gu	ගුජරාටි
+lang.gv	මැන්ක්ස්
+lang.ha	හෝසා
+lang.he	හීබෲ
+lang.hi	හින්දි
+lang.hr	කෝඒෂියානු
+lang.ht	හයිටි
+lang.hu	හන්ගේරියානු
+lang.hy	ආර්මේනියානු
+lang.hz	හෙරෙරො
+lang.ia	ඉන්ටලින්ගුආ
+lang.id	ඉන්දුනීසියානු
+lang.ie	ඉන්ටර්ලින්ග්
+lang.ig	ඉග්බෝ
+lang.ii	සිචුආන් යී
+lang.in	ඉන්දුනීසියානු
+lang.io	ඉඩො
+lang.is	අයිස්ලන්ත
+lang.it	ඉතාලි
+lang.iu	ඉනුක්ටිටුට්
+lang.iw	හීබෲ
+lang.ja	ජපන්
+lang.ji	යිඩිශ්
+lang.jv	ජාවා
+lang.ka	ජෝර්ජියානු
+lang.ki	කිකුයු
+lang.kj	කුයන්යමා
+lang.kk	කසාඛ්
+lang.kl	කලාලිසට්
+lang.km	කමර්
+lang.kn	කණ්ණඩ
+lang.ko	කොරියානු
+lang.kr	කනුරි
+lang.ks	කාෂ්මීර්
+lang.ku	කුර්දි
+lang.kv	කොමි
+lang.kw	කෝනීසියානු
+lang.ky	කිර්ගිස්
+lang.la	ලතින්
+lang.lb	ලක්සැම්බර්ග්
+lang.lg	ගන්ඩා
+lang.li	ලිම්බර්ගිශ්
+lang.ln	ලින්ගලා
+lang.lo	ලාඕ
+lang.lt	ලිතුවේනියානු
+lang.lu	ලුබා-කටන්ගා
+lang.lv	ලැට්වියානු
+lang.mg	මලගාසි
+lang.mh	මාශලීස්
+lang.mi	මාවොරි
+lang.mk	මැසිඩෝනියානු
+lang.ml	මලයාලම්
+lang.mn	මොංගෝලියානු
+lang.mr	මරාති
+lang.ms	මැලේ
+lang.mt	මොල්ටිස්
+lang.my	බුරුම
+lang.na	නෞරු
+lang.nb	නෝර්වීජියානු බොක්මල්
+lang.nd	උතුරු එන්ඩිබෙලෙ
+lang.ne	නේපාල
+lang.ng	න්ඩොන්ගා
+lang.nl	ලන්දේසි
+lang.nn	නෝර්වීජියානු නයිනෝර්ස්ක්
+lang.no	නෝර්වීජියානු
+lang.nr	සෞත් ඩ්බේල්
+lang.nv	නවාජො
+lang.ny	න්යන්ජා
+lang.oc	ඔසිටාන්
+lang.om	ඔරොමෝ
+lang.or	ඔඩියා
+lang.os	ඔසිටෙක්
+lang.pa	පන්ජාබි
+lang.pl	පෝලන්ත
+lang.ps	පෂ්ටො
+lang.pt	පෘතුගීසි
+lang.qu	ක්වීචුවා
+lang.rm	රොමෑන්ශ්
+lang.rn	රුන්ඩි
+lang.ro	රොමේනියානු
+lang.ru	රුසියානු
+lang.rw	කින්යර්වන්ඩා
+lang.sa	සංස්කෘත
+lang.sc	සාර්ඩිනිඅන්
+lang.sd	සින්ධි
+lang.se	උතුරු සාමි
+lang.sg	සන්ග්‍රෝ
+lang.si	සිංහල
+lang.sk	ස්ලෝවැක්
+lang.sl	ස්ලෝවේනියානු
+lang.sm	සෑමොඅන්
+lang.sn	ශෝනා
+lang.so	සෝමාලි
+lang.sq	ඇල්බේනියානු
+lang.sr	සර්බියානු
+lang.ss	ස්වති
+lang.st	සතර්න් සොතො
+lang.su	සන්ඩනීසියානු
+lang.sv	ස්වීඩන්
+lang.sw	ස්වාහිලි
+lang.ta	දෙමළ
+lang.te	තෙළිඟු
+lang.tg	ටජික්
+lang.th	තායි
+lang.ti	ටිග්‍රින්යා
+lang.tk	ටර්ක්මෙන්
+lang.tn	ස්වනා
+lang.to	ටොංගා
+lang.tr	තුර්කි
+lang.ts	සොන්ග
+lang.tt	ටාටර්
+lang.ty	ටහිටියන්
+lang.ug	උයිගර්
+lang.uk	යුක්රේනියානු
+lang.ur	උර්දු
+lang.uz	උස්බෙක්
+lang.ve	වෙන්ඩා
+lang.vi	වියට්නාම්
+lang.vo	වොලපූක්
+lang.wa	වෑලූන්
+lang.wo	වොලොෆ්
+lang.xh	ශෝසා
+lang.yi	යිඩිශ්
+lang.yo	යොරූබා
+lang.za	ෂුවාං
+lang.zh	චීන
+lang.zu	සුලු
+country.AD	ඇන්ඩෝරාව
+country.AE	එක්සත් අරාබි එමිර් රාජ්‍යය
+country.AF	ඇෆ්ගනිස්ථානය
+country.AG	ඇන්ටිගුවා සහ බාබියුඩාව
+country.AI	ඇන්ගුයිලාව
+country.AL	ඇල්බේනියාව
+country.AM	ආර්මේනියාව
+country.AO	ඇන්ගෝලාව
+country.AQ	ඇන්ටාක්ටිකාව
+country.AR	ආර්ජෙන්ටිනාව
+country.AS	ඇමරිකානු සැමෝවා
+country.AT	ඔස්ට්‍රියාව
+country.AU	ඕස්ට්‍රේලියාව
+country.AW	අරූබා
+country.AX	ඕලන්ඩ් දූපත්
+country.AZ	අසර්බයිජානය
+country.BA	බොස්නියාව සහ හර්සගොවීනාව
+country.BB	බාබඩෝස්
+country.BD	බංග්ලාදේශය
+country.BE	බෙල්ජියම
+country.BF	බර්කිනා ෆාසෝ
+country.BG	බල්ගේරියාව
+country.BH	බහරේන්
+country.BI	බුරුන්දි
+country.BJ	බෙනින්
+country.BL	ශාන්ත බර්තලෙමි
+country.BM	බර්මියුඩා
+country.BN	බෲනායි
+country.BO	බොලීවියාව
+country.BQ	කැරිබියානු නෙදර්ලන්තය
+country.BR	බ්‍රසීලය
+country.BS	බහමාස්
+country.BT	භූතානය
+country.BV	බුවට් දුපත්
+country.BW	බොට්ස්වානා
+country.BY	බෙලරුස්
+country.BZ	බෙලීස්
+country.CA	කැනඩාව
+country.CC	කොකෝස් දූපත්
+country.CD	කොංගෝව (ඩීආර්සී)
+country.CF	මධ්‍යම අප්‍රිකානු ජනරජය
+country.CG	කොංගො - බ්‍රසාවිල්
+country.CH	ස්විස්ටර්ලන්තය
+country.CI	කෝට් දි අයිවරි
+country.CK	කුක් දූපත්
+country.CL	චිලී
+country.CM	කැමරූන්
+country.CN	චීනය
+country.CO	කොළොම්බියාව
+country.CR	කොස්ටරිකාව
+country.CU	කියුබාව
+country.CV	කේප් වර්ඩ්
+country.CW	කුරකාවෝ
+country.CX	ක්‍රිස්මස් දූපත
+country.CY	සයිප්‍රසය
+country.CZ	චෙචියාව
+country.DE	ජර්මනිය
+country.DJ	ජිබුටි
+country.DK	ඩෙන්මාර්කය
+country.DM	ඩොමිනිකාව
+country.DO	ඩොමිනිකා ජනරජය
+country.DZ	ඇල්ජීරියාව
+country.EC	ඉක්වදෝරය
+country.EE	එස්තෝනියාව
+country.EG	ඊජිප්තුව
+country.EH	බටහිර සහරාව
+country.ER	එරිත්‍රියාව
+country.ES	ස්පාඤ්ඤය
+country.ET	ඉතියෝපියාව
+country.FI	ෆින්ලන්තය
+country.FJ	ෆීජී
+country.FK	ෆෝක්ලන්ත දූපත්
+country.FM	මයික්‍රොනීසියාව
+country.FO	ෆැරෝ දූපත්
+country.FR	ප්‍රංශය
+country.GA	ගැබොන්
+country.GB	එක්සත් රාජධානිය
+country.GD	ග්‍රැනඩාව
+country.GE	ජෝර්ජියාව
+country.GF	ප්‍රංශ ගයනාව
+country.GG	ගර්න්සිය
+country.GH	ඝානාව
+country.GI	ජිබ්‍රෝල්ටාව
+country.GL	ග්‍රීන්ලන්තය
+country.GM	ගැම්බියාව
+country.GN	ගිණියාව
+country.GP	ග්වෝඩලෝප්
+country.GQ	සමක ගිනියාව
+country.GR	ග්‍රීසිය
+country.GS	දකුණු ජෝර්ජියාව සහ දකුණු සැන්ඩ්විච් දූපත්
+country.GT	ගෝතමාලාව
+country.GU	ගුවාම්
+country.GW	ගිනි බිසව්
+country.GY	ගයනාව
+country.HK	හොංකොං විශේෂ පරිපාලන කලාපය චීනය
+country.HM	හර්ඩ් දූපත සහ මැක්ඩොනල්ඩ් දූපත්
+country.HN	හොන්ඩුරාස්
+country.HR	ක්‍රොඒෂියාව
+country.HT	හයිටි
+country.HU	හන්ගේරියාව
+country.ID	ඉන්දුනීසියාව
+country.IE	අයර්ලන්තය
+country.IL	ඊශ්‍රායලය
+country.IM	අයිල් ඔෆ් මෑන්
+country.IN	ඉන්දියාව
+country.IO	බ්‍රිතාන්‍ය ඉන්දීය සාගර බල ප්‍රදේශය
+country.IQ	ඉරාකය
+country.IR	ඉරානය
+country.IS	අයිස්ලන්තය
+country.IT	ඉතාලිය
+country.JE	ජර්සි
+country.JM	ජැමෙයිකාව
+country.JO	ජෝර්දානය
+country.JP	ජපානය
+country.KE	කෙන්යාව
+country.KG	කිර්ගිස්තානය
+country.KH	කාම්බෝජය
+country.KI	කිරිබති
+country.KM	කොමොරෝස්
+country.KN	ශාන්ත කිට්ස් සහ නේවිස්
+country.KP	උතුරු කොරියාව
+country.KR	දකුණු කොරියාව
+country.KW	කුවේටය
+country.KY	කේමන් දූපත්
+country.KZ	කසකස්තානය
+country.LA	ලාඕසය
+country.LB	ලෙබනනය
+country.LC	ශාන්ත ලුසියා
+country.LI	ලික්ටන්ස්ටයින්
+country.LK	ශ්‍රී ලංකාව
+country.LR	ලයිබීරියාව
+country.LS	ලෙසතෝ
+country.LT	ලිතුවේනියාව
+country.LU	ලක්ශම්බර්ග්
+country.LV	ලැට්වියාව
+country.LY	ලිබියාව
+country.MA	මොරොක්කෝව
+country.MC	මොනාකෝව
+country.MD	මොල්ඩෝවාව
+country.ME	මොන්ටෙනීග්‍රෝ
+country.MF	ශාන්ත මාර්ටින්
+country.MG	මැඩගස්කරය
+country.MH	මාෂල් දූපත්
+country.MK	උතුරු මැසිඩෝනියාව
+country.ML	මාලි
+country.MM	මියන්මාරය (බුරුමය)
+country.MN	මොන්ගෝලියාව
+country.MO	මැකාවු විශේෂ පරිපාලන කලාපය චීනය
+country.MP	උතුරු මරියානා දූපත්
+country.MQ	මර්ටිනික්
+country.MR	මොරිටේනියාව
+country.MS	මොන්සෙරාට්
+country.MT	මෝල්ටාව
+country.MU	මුරුසිය
+country.MV	මාල දිවයින
+country.MW	මලාවි
+country.MX	මෙක්සිකෝව
+country.MY	මැලේසියාව
+country.MZ	මොසැම්බික්
+country.NA	නැමීබියාව
+country.NC	නව කැලිඩෝනියාව
+country.NE	නයිජර්
+country.NF	නෝෆෝක් දූපත
+country.NG	නයිජීරියාව
+country.NI	නිකරගුවාව
+country.NL	නෙදර්ලන්තය
+country.NO	නෝර්වේ
+country.NP	නේපාලය
+country.NR	නාවුරු
+country.NU	නියූ
+country.NZ	නවසීලන්තය
+country.OM	ඕමානය
+country.PA	පැනමාව
+country.PE	පේරු
+country.PF	ප්‍රංශ පොලිනීසියාව
+country.PG	පැපුවා නිව් ගිනියාව
+country.PH	පිලිපීනය
+country.PK	පාකිස්තානය
+country.PL	පෝලන්තය
+country.PM	ශාන්ත පියරේ සහ මැකෝලන්
+country.PN	පිට්කෙය්න් දූපත්
+country.PR	පුවර්ටෝ රිකෝ
+country.PS	පලස්තීන රාජ්‍යය
+country.PT	පෘතුගාලය
+country.PW	පලාවු
+country.PY	පැරගුවේ
+country.QA	කටාර්
+country.RE	රීයුනියන්
+country.RO	රුමේනියාව
+country.RS	සර්බියාව
+country.RU	රුසියාව
+country.RW	රුවන්ඩාව
+country.SA	සෞදි අරාබිය
+country.SB	සොලමන් දූපත්
+country.SC	සීශෙල්ස්
+country.SD	සූඩානය
+country.SE	ස්වීඩනය
+country.SG	සිංගප්පූරුව
+country.SH	ශාන්ත හෙලේනා
+country.SI	ස්ලෝවේනියාව
+country.SJ	ස්වෙල්බර්ඩ් සහ ජේන් මයේන්
+country.SK	ස්ලෝවැකියාව
+country.SL	සියරාලියෝන්
+country.SM	සැන් මැරිනෝ
+country.SN	සෙනගාලය
+country.SO	සෝමාලියාව
+country.SR	සුරිනාමය
+country.SS	දකුණු සුඩානය
+country.ST	සාඕ තෝම් සහ ප්‍රින්සිප්
+country.SV	එල් සැල්වදෝරය
+country.SX	ශාන්ත මාර්ටෙන්
+country.SY	සිරියාව
+country.SZ	එස්වාටිනි
+country.TC	ටර්ක්ස් සහ කයිකොස් දූපත්
+country.TD	චැච්
+country.TF	දකුණු ප්‍රංශ දූපත් සමූහය
+country.TG	ටොගෝ
+country.TH	තායිලන්තය
+country.TJ	ටජිකිස්තානය
+country.TK	ටොකලාවු
+country.TL	ටිමෝර් - ලෙස්ත්
+country.TM	ටර්ක්මෙනිස්ථානය
+country.TN	ටියුනීසියාව
+country.TO	ටොංගා
+country.TR	තුර්කිය
+country.TT	ට්‍රිනිඩෑඩ් සහ ටොබැගෝ
+country.TV	ටුවාලූ
+country.TW	තායිවානය
+country.TZ	ටැන්සානියාව
+country.UA	යුක්රේනය
+country.UG	උගන්ඩාව
+country.UM	එක්සත් ජනපද ඈත දූපත්
+country.US	එක්සත් ජනපදය
+country.UY	උරුගුවේ
+country.UZ	උස්බෙකිස්ථානය
+country.VA	වතිකානු නගරය
+country.VC	ශාන්ත වින්සන්ට් සහ ග්‍රෙනඩින්ස්
+country.VE	වෙනිසියුලාව
+country.VG	බ්‍රිතාන්‍ය වර්ජින් දූපත්
+country.VI	ඇමරිකානු වර්ජින් දූපත්
+country.VN	වියට්නාමය
+country.VU	වනුවාටු
+country.WF	වැලිස් සහ ෆුටුනා
+country.WS	සැමෝවා
+country.YE	යේමනය
+country.YT	මයෝට්
+country.ZA	දකුණු අප්‍රිකාව
+country.ZM	සැම්බියාව
+country.ZW	සිම්බාබ්වේ
+cur.XOF	සිෆ්එ
+cur.LKR	රු.
+cur.THB	฿
+cur.PHP

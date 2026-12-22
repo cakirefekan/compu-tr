@@ -1,0 +1,262 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00¤
+eras	Mb.Y.	Ny.Y
+ampm	Z.MU.	Z.MW.
+months	Nzero	Ruhuhuma	Ntwarante	Ndamukiza	Rusama	Ruheshi	Mukakaro	Nyandagaro	Nyakanga	Gitugutu	Munyonyo	Kigarama	
+shortMonths	Mut.	Gas.	Wer.	Mat.	Gic.	Kam.	Nya.	Kan.	Nze.	Ukw.	Ugu.	Uku.	
+weekdays		Ku w’indwi	Ku wa mbere	Ku wa kabiri	Ku wa gatatu	Ku wa kane	Ku wa gatanu	Ku wa gatandatu
+shortWeekdays		cu.	mbe.	kab.	gtu.	kan.	gnu.	gnd.
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/y
+lang.ak	Igikani
+lang.am	Ikimuhariki
+lang.ar	Icarabu
+lang.be	Ikibelarusiya
+lang.bg	Ikinyabuligariya
+lang.bn	Ikibengali
+lang.cs	Igiceke
+lang.de	Ikidage
+lang.el	Ikigereki
+lang.en	Icongereza
+lang.es	Icesipanyolo
+lang.fa	Igiperisi
+lang.fr	Igifaransa
+lang.ha	Igihawusa
+lang.hi	Igihindi
+lang.hu	Ikinyahongiriya
+lang.id	Ikinyendoziya
+lang.ig	Ikigubo
+lang.in	Ikinyendoziya
+lang.it	Igitaliyani
+lang.ja	Ikiyapani
+lang.jv	Ikinyejava
+lang.km	Igikambodiya
+lang.ko	Ikinyakoreya
+lang.ms	Ikinyamaleziya
+lang.my	Ikinyabirimaniya
+lang.ne	Ikinepali
+lang.nl	Igiholandi
+lang.pa	Igipunjabi
+lang.pl	Ikinyapolonye
+lang.pt	Igiporutugari
+lang.rn	Ikirundi
+lang.ro	Ikinyarumaniya
+lang.ru	Ikirusiya
+lang.rw	Ikinyarwanda
+lang.so	Igisomali
+lang.sv	Igisuweduwa
+lang.ta	Igitamili
+lang.th	Ikinyatayilandi
+lang.tr	Igiturukiya
+lang.uk	Ikinyayukereni
+lang.ur	Inyeyurudu
+lang.vi	Ikinyaviyetinamu
+lang.yo	Ikiyoruba
+lang.zh	Igishinwa
+lang.zu	Ikizulu
+country.AD	Andora
+country.AE	Leta Zunze Ubumwe z’Abarabu
+country.AF	Afuganisitani
+country.AG	Antigwa na Baribuda
+country.AI	Angwila
+country.AL	Alubaniya
+country.AM	Arumeniya
+country.AR	Arijantine
+country.AS	Samowa nyamerika
+country.AT	Otirishe
+country.AU	Ositaraliya
+country.AZ	Azerubayijani
+country.BA	Bosiniya na Herigozevine
+country.BB	Barubadosi
+country.BD	Bangaladeshi
+country.BE	Ububiligi
+country.BF	Burukina Faso
+country.BG	Buligariya
+country.BH	Bahareyini
+country.BI	Uburundi
+country.BJ	Bene
+country.BM	Berimuda
+country.BN	Buruneyi
+country.BO	Boliviya
+country.BR	Burezili
+country.BS	Bahamasi
+country.BT	Butani
+country.BY	Belausi
+country.CA	Kanada
+country.CD	Repubulika Iharanira Demokarasi ya Kongo
+country.CF	Repubulika ya Santarafurika
+country.CG	Kongo
+country.CH	Ubusuwisi
+country.CI	Kotedivuware
+country.CK	Izinga rya Kuku
+country.CL	Shili
+country.CM	Kameruni
+country.CN	Ubushinwa
+country.CO	Kolombiya
+country.CR	Kositarika
+country.CU	Kiba
+country.CV	Ibirwa bya Kapuveri
+country.CY	Izinga rya Shipure
+country.CZ	Repubulika ya Ceke
+country.DE	Ubudage
+country.DJ	Jibuti
+country.DK	Danimariki
+country.DM	Dominika
+country.DO	Repubulika ya Dominika
+country.DZ	Alijeriya
+country.EC	Ekwateri
+country.EE	Esitoniya
+country.EG	Misiri
+country.ER	Elitereya
+country.ES	Hisipaniya
+country.ET	Etiyopiya
+country.FI	Finilandi
+country.FK	Izinga rya Filikilandi
+country.FM	Mikoroniziya
+country.FR	Ubufaransa
+country.GA	Gabo
+country.GB	Ubwongereza
+country.GD	Gerenada
+country.GE	Jeworujiya
+country.GF	Gwayana y’Abafaransa
+country.GH	Gana
+country.GI	Juburalitari
+country.GL	Gurunilandi
+country.GM	Gambiya
+country.GN	Guneya
+country.GP	Gwadelupe
+country.GQ	Gineya Ekwatoriyali
+country.GR	Ubugereki
+country.GT	Gwatemala
+country.GU	Gwamu
+country.GW	Gineya Bisawu
+country.GY	Guyane
+country.HN	Hondurasi
+country.HR	Korowasiya
+country.HT	Hayiti
+country.HU	Hungariya
+country.ID	Indoneziya
+country.IE	Irilandi
+country.IL	Isiraheli
+country.IN	Ubuhindi
+country.IQ	Iraki
+country.IR	Irani
+country.IS	Ayisilandi
+country.IT	Ubutaliyani
+country.JM	Jamayika
+country.JO	Yorudaniya
+country.JP	Ubuyapani
+country.KG	Kirigisitani
+country.KH	Kamboje
+country.KM	Izinga rya Komore
+country.KN	Sekitsi na Nevisi
+country.KP	Koreya y’amajaruguru
+country.KR	Koreya y’amajepfo
+country.KW	Koweti
+country.KY	Ibirwa bya Keyimani
+country.KZ	Kazakisitani
+country.LA	Layosi
+country.LB	Libani
+country.LC	Selusiya
+country.LI	Lishyitenshitayini
+country.LK	Sirilanka
+country.LR	Liberiya
+country.LS	Lesoto
+country.LT	Lituwaniya
+country.LU	Lukusamburu
+country.LV	Lativa
+country.LY	Libiya
+country.MA	Maroke
+country.MC	Monako
+country.MD	Moludavi
+country.MG	Madagasikari
+country.MH	Izinga rya Marishari
+country.MM	Birimaniya
+country.MN	Mongoliya
+country.MP	Amazinga ya Mariyana ryo mu majaruguru
+country.MQ	Maritiniki
+country.MR	Moritaniya
+country.MS	Monteserati
+country.MT	Malita
+country.MU	Izinga rya Morise
+country.MV	Moludave
+country.MX	Migizike
+country.MY	Maleziya
+country.MZ	Mozambiki
+country.NA	Namibiya
+country.NC	Niyukaledoniya
+country.NE	Nijeri
+country.NF	izinga rya Norufoluke
+country.NG	Nijeriya
+country.NI	Nikaragwa
+country.NL	Ubuholandi
+country.NO	Noruveji
+country.NP	Nepali
+country.NR	Nawuru
+country.NU	Niyuwe
+country.NZ	Nuvelizelandi
+country.OM	Omani
+country.PF	Polineziya y’Abafaransa
+country.PG	Papuwa Niyugineya
+country.PH	Amazinga ya Filipine
+country.PK	Pakisitani
+country.PL	Polonye
+country.PM	Sempiyeri na Mikeloni
+country.PN	Pitikeyirini
+country.PR	Puwetoriko
+country.PS	Palesitina Wesitibanka na Gaza
+country.PT	Porutugali
+country.PW	Palawu
+country.PY	Paragwe
+country.QA	Katari
+country.RE	Amazinga ya Reyiniyo
+country.RO	Rumaniya
+country.RU	Uburusiya
+country.RW	u Rwanda
+country.SA	Arabiya Sawudite
+country.SB	Amazinga ya Salumoni
+country.SC	Amazinga ya Seyisheli
+country.SD	Sudani
+country.SE	Suwedi
+country.SG	Singapuru
+country.SH	Sehelene
+country.SI	Siloveniya
+country.SK	Silovakiya
+country.SL	Siyeralewone
+country.SM	Sanimarino
+country.SN	Senegali
+country.SO	Somaliya
+country.ST	Sawotome na Perensipe
+country.SV	Eli Saluvatori
+country.SY	Siriya
+country.SZ	Suwazilandi
+country.TC	Amazinga ya Turkisi na Cayikosi
+country.TD	Cadi
+country.TH	Tayilandi
+country.TJ	Tajikisitani
+country.TK	Tokelawu
+country.TL	Timoru y’iburasirazuba
+country.TM	Turukumenisitani
+country.TN	Tuniziya
+country.TR	Turukiya
+country.TT	Tirinidadi na Tobago
+country.TW	Tayiwani
+country.TZ	Tanzaniya
+country.UA	Ikerene
+country.UG	Ubugande
+country.US	Leta Zunze Ubumwe za Amerika
+country.UY	Irigwe
+country.UZ	Uzubekisitani
+country.VA	Umurwa wa Vatikani
+country.VC	Sevensa na Gerenadine
+country.VE	Venezuwela
+country.VG	Ibirwa by’isugi by’Abongereza
+country.VI	Amazinga y’Isugi y’Abanyamerika
+country.VN	Viyetinamu
+country.VU	Vanuwatu
+country.WF	Walisi na Futuna
+country.WS	Samowa
+country.YE	Yemeni
+country.YT	Mayote
+country.ZA	Afurika y’Epfo
+country.ZM	Zambiya
+cur.BIF	FBu

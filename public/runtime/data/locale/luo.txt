@@ -1,0 +1,82 @@
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00¤
+eras	BC	AD
+ampm	OD	OT
+months	Dwe mar Achiel	Dwe mar Ariyo	Dwe mar Adek	Dwe mar Ang’wen	Dwe mar Abich	Dwe mar Auchiel	Dwe mar Abiriyo	Dwe mar Aboro	Dwe mar Ochiko	Dwe mar Apar	Dwe mar gi achiel	Dwe mar Apar gi ariyo	
+shortMonths	DAC	DAR	DAD	DAN	DAH	DAU	DAO	DAB	DOC	DAP	DGI	DAG	
+weekdays		Jumapil	Wuok Tich	Tich Ariyo	Tich Adek	Tich Ang’wen	Tich Abich	Ngeso
+shortWeekdays		JMP	WUT	TAR	TAD	TAN	TAB	NGS
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	Kiakan
+lang.am	Kiamhari
+lang.ar	Kiarabu
+lang.be	Kibelarusi
+lang.bg	Kibulgaria
+lang.bn	Kibangla
+lang.cs	Kichecki
+lang.de	Kijerumani
+lang.el	Kigiriki
+lang.en	Kingereza
+lang.es	Kihispania
+lang.fa	Kiajemi
+lang.fr	Kifaransa
+lang.ha	Kihausa
+lang.hi	Kihindi
+lang.hu	Kihungari
+lang.id	Kiindonesia
+lang.ig	Kiigbo
+lang.in	Kiindonesia
+lang.it	Kiitaliano
+lang.ja	Kijapani
+lang.jv	Kijava
+lang.km	Kikambodia
+lang.ko	Kikorea
+lang.ms	Kimalesia
+lang.my	Kiburma
+lang.ne	Kinepali
+lang.nl	Kiholanzi
+lang.pa	Kipunjabi
+lang.pl	Kipolandi
+lang.pt	Kireno
+lang.ro	Kiromania
+lang.ru	Kirusi
+lang.so	Kisomali
+lang.sv	Kiswidi
+lang.ta	Kitamil
+lang.th	Kitailandi
+lang.tr	Kituruki
+lang.uk	Kiukrania
+lang.ur	Kiurdu
+lang.vi	Kivietinamu
+lang.yo	Kiyoruba
+lang.zh	Kichina
+lang.zu	Kizulu
+country.AG	Antigua gi Barbuda
+country.BA	Bosnia gi Herzegovina
+country.CD	Democratic Republic of the Congo
+country.CG	Congo
+country.CI	Côte d
+country.CV	Cape Verde Islands
+country.CZ	Czech Republic
+country.FK	Chuia mar Falkland
+country.KN	Saint Kitts gi Nevis
+country.KP	Korea Masawa
+country.KR	Korea Milambo
+country.LC	Saint Lucia
+country.MH	Chuia mar Marshall
+country.MM	Myanmar
+country.NF	Chuia mar Norfolk
+country.PM	Saint Pierre gi Miquelon
+country.PN	Pitcairn
+country.PS	Palestinian West Bank gi Gaza
+country.SH	Saint Helena
+country.ST	São Tomé gi Príncipe
+country.SZ	Swaziland
+country.TC	Turks gi Caicos Islands
+country.TL	East Timor
+country.TR	Turkey
+country.TT	Trinidad gi Tobago
+country.US	USA
+country.VA	Vatican State
+country.VC	Saint Vincent gi Grenadines
+country.WF	Wallis gi Futuna
+cur.KES	Ksh

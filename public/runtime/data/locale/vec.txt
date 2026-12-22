@@ -1,0 +1,384 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	v.C.	d.C.
+months	jenaro	febraro	marso	aprile	majo	jugno	lujo	agosto	setenbre	otobre	novenbre	dezenbre	
+shortMonths	jen	feb	mar	apr	maj	jug	luj	ago	set	oto	nov	dez	
+weekdays		doménega	luni	marti	mèrcore	zoba	vènare	sabo
+shortWeekdays		dom	lun	mar	mer	zob	vèn	sab
+date	EEEE d MMMM y	d MMMM y	d MMM y	dd/MM/yy
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	afar
+lang.ab	abcazo
+lang.af	afregan
+lang.ak	akan
+lang.am	amàrego
+lang.an	aragoneze
+lang.ar	àrabo
+lang.as	asameze
+lang.av	avàrego
+lang.ay	aimar
+lang.az	azerbaijan
+lang.ba	bashkir
+lang.be	beloruso
+lang.bg	bùlgaro
+lang.bi	bizlama
+lang.bm	banbara
+lang.bn	bangla
+lang.bo	tibetan
+lang.br	brètone
+lang.bs	boznìago
+lang.ca	catalan
+lang.ce	cecen
+lang.ch	ciamoro
+lang.co	corso
+lang.cs	seco
+lang.cu	zlavo de cieza
+lang.cv	ciuvash
+lang.cy	galeze
+lang.da	daneze
+lang.de	todesco
+lang.dv	maldivian
+lang.dz	dzongka
+lang.ee	ewe
+lang.el	grego
+lang.en	ingleze
+lang.eo	esperanto
+lang.es	spagnolo
+lang.et	estonian
+lang.eu	basco
+lang.fa	persian
+lang.ff	fula
+lang.fi	filandeze
+lang.fj	fijan
+lang.fo	faroeze
+lang.fr	franseze
+lang.fy	frìzone osidentale
+lang.ga	irlandeze
+lang.gd	gaèlego scoseze
+lang.gl	galisian
+lang.gn	guaranì
+lang.gu	gujarati
+lang.gv	maneze
+lang.ha	hausa
+lang.he	ebràego
+lang.hi	hindi
+lang.hr	croà
+lang.ht	haitian
+lang.hu	ongareze
+lang.hy	armen
+lang.hz	herero
+lang.ia	interlengua
+lang.id	indonezian
+lang.ie	interlengue
+lang.ig	igbo
+lang.ii	yi de Sichuan
+lang.in	indonezian
+lang.io	ido
+lang.is	izlandeze
+lang.it	italian
+lang.iu	inuktitut
+lang.iw	ebràego
+lang.ja	japoneze
+lang.ji	yidish
+lang.jv	javaneze
+lang.ka	jeorjan
+lang.ki	kikuyu
+lang.kj	kuanyama
+lang.kk	kazako
+lang.kl	groelandeze
+lang.km	canbojan
+lang.kn	canareze
+lang.ko	corean
+lang.kr	canuri
+lang.ks	cashmiri
+lang.ku	curdo
+lang.kv	komi
+lang.kw	còrnego
+lang.ky	kirghizo
+lang.la	latin
+lang.lb	lusenburgheze
+lang.lg	ganda
+lang.li	linburgheze
+lang.ln	lingala
+lang.lo	lao
+lang.lt	lituan
+lang.lu	luba katanga
+lang.lv	lètone
+lang.mg	malgaso
+lang.mh	marshaleze
+lang.mi	maori
+lang.mk	masèdone
+lang.ml	malayàlam
+lang.mn	móngolo
+lang.mr	marati
+lang.ms	maleze
+lang.mt	malteze
+lang.my	birman
+lang.na	nauruan
+lang.nb	norvejeze bokmal
+lang.nd	ndebele de’l nord
+lang.ne	nepaleze
+lang.ng	ndonga
+lang.nl	olandeze
+lang.nn	norvejeze nynorsk
+lang.no	norvejeze
+lang.nr	ndebele de’l sud
+lang.nv	navajo
+lang.ny	chewa
+lang.oc	ositan
+lang.om	oromo
+lang.or	orija
+lang.os	osètego
+lang.pa	punjabi
+lang.pl	polaco
+lang.ps	pashto
+lang.pt	portogheze
+lang.qu	cuechua
+lang.rm	romancio
+lang.rn	rundi
+lang.ro	romen
+lang.ru	ruso
+lang.rw	kiniarwanda
+lang.sa	sànscrito
+lang.sc	sardo
+lang.sd	sindi
+lang.se	sami setentrionale
+lang.sg	sango
+lang.si	singaleze
+lang.sk	zlovaco
+lang.sl	zloven
+lang.sm	samoan
+lang.sn	shona
+lang.so	sòmalo
+lang.sq	albaneze
+lang.sr	serbo
+lang.ss	zwati
+lang.st	soto meridionale
+lang.su	sundaneze
+lang.sv	zvedeze
+lang.sw	suaili
+lang.ta	tamil
+lang.te	telugo
+lang.tg	tàjego
+lang.th	tailandeze
+lang.ti	tigrigna
+lang.tk	turcoman
+lang.tn	tswana
+lang.to	tongan
+lang.tr	turco
+lang.ts	tsonga
+lang.tt	tàtaro
+lang.ty	taitian
+lang.ug	uigur
+lang.uk	ucrain
+lang.ur	urdu
+lang.uz	uzbego
+lang.ve	venda
+lang.vi	vietnameze
+lang.vo	volapük
+lang.wa	valon
+lang.wo	wolof
+lang.xh	xhosa
+lang.yi	yidish
+lang.yo	yoruba
+lang.za	zuan
+lang.zh	sineze
+lang.zu	zulu
+country.AD	Andora
+country.AE	Emirài Àrabi Unìi
+country.AG	Antigua e Barbuda
+country.AI	Anguila
+country.AQ	Antàrtide
+country.AR	Arjentina
+country.AS	Samòa meregane
+country.AT	Àustria
+country.AX	Ìzole Aland
+country.BA	Boznia e Erzegòvina
+country.BE	Beljo
+country.BF	Burkina Fazo
+country.BG	Bulgarìa
+country.BH	Barein
+country.BL	S. Bartolomèo
+country.BN	Brunéi
+country.BQ	Paezi Basi caraìbeghi
+country.BR	Brazile
+country.BT	Butan
+country.BV	Ìzola Buvet
+country.BW	Botzwana
+country.BY	Belorusia
+country.CA	Cànada
+country.CC	Ìzole Cocos (Keeling)
+country.CD	Repùblega Democràtega de’l Congo
+country.CF	Repùblega Sentrafregana
+country.CG	Repùblega de’l Congo
+country.CH	Zvìsara
+country.CI	Costa d’Avorio
+country.CK	Ìzole Cook
+country.CL	Cile
+country.CM	Càmerun
+country.CN	Sina
+country.CO	Colonbia
+country.CV	Cao Verdo
+country.CX	Ìzola de Nadale
+country.CY	Sipro
+country.CZ	Cechia
+country.DE	Jermania
+country.DJ	Jibuti
+country.DK	Danimarca
+country.DM	Doménega
+country.DO	Repùblega Domenegana
+country.DZ	Aljerìa
+country.EC	Ècuador
+country.EG	Ejito
+country.EH	Sahara Osidentale
+country.ER	Eritrèa
+country.ES	Spagna
+country.ET	Etiopia
+country.FI	Finlanda
+country.FK	Ìzole Malvine
+country.FM	Micronezia
+country.FO	Ìzole Fàroe
+country.FR	Fransa
+country.GB	Regno Unìo
+country.GD	Granada
+country.GE	Jeorja
+country.GF	Guyana franseze
+country.GH	Gana
+country.GI	Gibiltera
+country.GL	Groenlanda
+country.GM	Ganbia
+country.GN	Guinèa
+country.GP	Guadalupa
+country.GQ	Guinèa Ecuatoriale
+country.GR	Grecia
+country.GS	Georgia de’l sud e Sandwich de’l sud
+country.GW	Guinèa Bisào
+country.HK	RAS de Hong Kong
+country.HM	Ìzole Heard e McDonald
+country.HR	Croasia
+country.HU	Ongarìa
+country.ID	Indonezia
+country.IE	Irlanda
+country.IL	Izraele
+country.IM	Ìzola de Man
+country.IO	Teritorio britànego de l’Osèano Indian
+country.IQ	Irac
+country.IS	Izlanda
+country.IT	Italia
+country.JM	Jamàega
+country.JO	Jordania
+country.JP	Japon
+country.KG	Kirghizistan
+country.KH	Canboja
+country.KM	Ìzole Comore
+country.KN	S. Cristofer e Nevis
+country.KP	Corèa de’l nord
+country.KR	Corèa de’l sud
+country.KY	Ìzole Caiman
+country.KZ	Kazakistan
+country.LB	Lìbano
+country.LC	S. Lusìa
+country.LS	Lezoto
+country.LT	Lituania
+country.LU	Lusenburgo
+country.LV	Letonia
+country.LY	Libia
+country.MA	Maroco
+country.MC	Mònaco
+country.MD	Moldavia
+country.MF	S. Martin (Fransa)
+country.MH	Ìzole Marshall
+country.MK	Masedonia de’l nord
+country.MM	Myanmar (Birmania)
+country.MO	RAS de Macào
+country.MP	Ìzole Mariane setentrionali
+country.MQ	Martiniga
+country.MS	Montserat
+country.MU	Ìzole Maurisio
+country.MV	Maldive
+country.MX	Mèsego
+country.MY	Malèizia
+country.MZ	Mozanbigo
+country.NC	Nova Caledonia
+country.NF	Ìzola Norfolk
+country.NL	Paezi Basi
+country.NO	Norveja
+country.NZ	Nova Zelanda
+country.PA	Pànama
+country.PE	Perù
+country.PF	Polinezia franseze
+country.PG	Papua Nova Guinèa
+country.PH	Filipine
+country.PL	Polonia
+country.PM	S. Piero e Michelon
+country.PN	Ìzole Pitcairn
+country.PR	Portorico
+country.PS	Teritori palestinezi
+country.PT	Portogalo
+country.PW	Palàu
+country.PY	Paraguài
+country.QA	Catar
+country.RE	Ìzola Reunion
+country.RU	Rusia
+country.RW	Ruanda
+country.SA	Arabia Saudìa
+country.SB	Ìzole Salomon
+country.SC	Ìzole Seisel
+country.SE	Zvesia
+country.SH	Ìzola S. Èlena
+country.SI	Zlovenia
+country.SJ	Zvàlbard e Jan Mayen
+country.SK	Zlovachia
+country.SL	Siera Leon
+country.SM	San Marin
+country.SN	Sènegal
+country.SS	Sud Sudan
+country.ST	S. Tomazo e Prìnsipe
+country.SX	S. Martin (Paezi Basi)
+country.SY	Siria
+country.SZ	Esuatini
+country.TC	Turks e Caicos
+country.TD	Ciad
+country.TF	Teritori fransezi de’l sud
+country.TH	Tailandia
+country.TK	Tokelàu
+country.TL	Timor Est
+country.TN	Tunizìa
+country.TR	Turchia
+country.TT	Trinidà e Tabaco
+country.UA	Ucraina
+country.UM	Ìzołe perifèreghe meregane
+country.US	Stadi Unìi
+country.UY	Uruguài
+country.VA	Vategan
+country.VC	S. Vincenso e Granadine
+country.VE	Venesuela
+country.VG	Ìzole Vèrjini britàneghe
+country.VI	Ìzole Vèrjini meregane
+country.WF	Wallis e Futuna
+country.WS	Samòa
+country.YT	Ìzole Maiote
+country.ZA	Sudàfrega
+country.ZM	Zanbia
+country.ZW	Zinbawe
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.MXN
+cur.XOF
+cur.XPF
+cur.VND
+cur.XCD
+cur.GBP
+cur.ILS
+cur.CAD
+cur.HKD
+cur.BRL
+cur.TWD
+cur.XAF
+cur.AUD
+cur.PHP
+cur.CNY
+cur.USD
+cur.EUR

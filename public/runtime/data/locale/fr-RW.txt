@@ -1,0 +1,10 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	RF	RWF	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0 ¤
+week	2	1
+cur.RWF	RF
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

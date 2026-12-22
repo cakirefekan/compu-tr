@@ -1,0 +1,4 @@
+cur.MXN
+cur.CAD
+cur.PHP
+cur.USD

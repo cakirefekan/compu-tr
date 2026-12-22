@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>compu.tr uyumluluk testleri</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 70rem }
+  .pass { color: #176c2e } .fail { color: #b3261e }
+  pre { background: #f5f5f5; padding: .6rem; overflow: auto; font-size: 12.5px }
+  td, th { padding: .25rem .8rem; text-align: left; vertical-align: top }
+</style>
+<h1>Uyumluluk testleri</h1>
+<p>Her test tarayıcıda derlenip çalıştırılır ve çıktısı gerçek JDK 25'in çıktısıyla (tests/conformance/*/expected.txt) satır satır karşılaştırılır.</p>
+<p><button id="all">Hepsini çalıştır</button></p>
+<table><thead><tr><th>Test</th><th>Sonuç</th><th>Derleme</th><th>Çalışma</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="details"></div>
+<script type="module">
+  import { tests, conformance } from "./harness.js";
+  const list = await tests();
+  const rows = document.getElementById("rows"), details = document.getElementById("details");
+  const cells = {};
+  for (const t of list) {
+    const tr = rows.insertRow();
+    tr.innerHTML = `<td>${t.name}</td><td>-</td><td></td><td></td>`;
+    cells[t.name] = tr.cells;
+  }
+  async function one(name) {
+    const c = cells[name];
+    c[1].textContent = "çalışıyor…"; c[1].className = "";
+    const r = await conformance(name);
+    window.lastResults = { ...(window.lastResults || {}), [name]: r };
+    c[1].textContent = r.pass ? "geçti" : r.diagnostics ? "derlenmedi" : `${r.diff.length} satır farklı`;
+    c[1].className = r.pass ? "pass" : "fail";
+    c[2].textContent = r.buildMs + " ms"; c[3].textContent = r.runMs != null ? r.runMs + " ms" : "";
+    if (!r.pass) {
+      const body = r.diagnostics ? r.diagnostics.map(d => `${d.file}:${d.line} ${d.message}`).join("\n")
+        : r.diff.map(d => `satır ${d.line}\n  JDK 25 : ${d.expected ?? "(yok)"}\n  tarayıcı: ${d.got ?? "(yok)"}`).join("\n");
+      details.insertAdjacentHTML("beforeend", `<h3>${name}</h3><pre></pre>`);
+      details.lastElementChild.textContent = body;
+    }
+    return r;
+  }
+  document.getElementById("all").onclick = async () => { details.textContent = ""; for (const t of list) await one(t.name); };
+  window.runConformance = async () => { details.textContent = ""; const out = []; for (const t of list) out.push(await one(t.name)); return out; };
+</script>

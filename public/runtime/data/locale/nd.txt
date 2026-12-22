@@ -1,0 +1,157 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+months	Zibandlela	Nhlolanja	Mbimbitho	Mabasa	Nkwenkwezi	Nhlangula	Ntulikazi	Ncwabakazi	Mpandula	Mfumfu	Lwezi	Mpalakazi	
+shortMonths	Zib	Nhlo	Mbi	Mab	Nkw	Nhla	Ntu	Ncw	Mpan	Mfu	Lwe	Mpal	
+weekdays		Sonto	Mvulo	Sibili	Sithathu	Sine	Sihlanu	Mgqibelo
+shortWeekdays		Son	Mvu	Sib	Sit	Sin	Sih	Mgq
+date	EEEE, d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.ak	isi-Akhani
+lang.am	isi-Amaharikhi
+lang.ar	isi-Alabhu
+lang.be	isi-Bhelarashiyani
+lang.bg	isi-Bulgaria
+lang.bn	isi-Bhengali
+lang.cs	isi-Czech
+lang.de	isi-Jalimani
+lang.el	isi-Giliki
+lang.en	isi-Ngisi
+lang.es	isi-Sipeyini
+lang.fa	isi-Pheshiyani
+lang.fr	isi-Fulentshi
+lang.ha	isi-Hausa
+lang.hi	isi-Hindi
+lang.hu	isi-Hangari
+lang.id	isi-Indonesia
+lang.ig	isi-Igbo
+lang.in	isi-Indonesia
+lang.it	isi-Italiano
+lang.ja	isi-Japhani
+lang.jv	isi-Java
+lang.km	isi-Khambodiya
+lang.ko	isi-Koriya
+lang.ms	isi-Malayi
+lang.my	isi-Burma
+lang.nd	isiNdebele
+lang.ne	isi-Nepali
+lang.nl	isi-Dutch
+lang.pa	isi-Phunjabi
+lang.pl	isi-Pholoshi
+lang.pt	isi-Potukezi
+lang.ro	isi-Romani
+lang.ru	isi-Rashiya
+lang.rw	isi-Ruwanda
+lang.so	isi-Somali
+lang.sv	isi-Swidishi
+lang.ta	isi-Thamil
+lang.th	isi-Thayi
+lang.tr	isi-Thekishi
+lang.uk	isi-Ukrain
+lang.ur	isi-Udu
+lang.vi	isi-Vietnamese
+lang.yo	isi-Yorubha
+lang.zh	isi-China
+lang.zu	isi-Zulu
+country.AD	Andora
+country.AG	Antigua le Barbuda
+country.AR	Ajentina
+country.AS	Samoa ye Amelika
+country.AW	Arubha
+country.BA	Bhosnia le Herzegovina
+country.BB	Bhabhadosi
+country.BD	Bhangiladeshi
+country.BE	Bhelgium
+country.BF	Bhukina Faso
+country.BG	Bhulgariya
+country.BH	Bhahareni
+country.BI	Bhurundi
+country.BJ	Bhenini
+country.BM	Bhemuda
+country.BO	Bholiviya
+country.BR	Brazili
+country.BS	Bhahamas
+country.BT	Bhutani
+country.BY	Bhelarusi
+country.BZ	Bhelize
+country.CA	Khanada
+country.CD	Democratic Republic of the Congo
+country.CG	Khongo
+country.CI	Ivory Coast
+country.CM	Khameruni
+country.CO	Kholombiya
+country.CR	Khosta Rikha
+country.CV	Cape Verde Islands
+country.CZ	Czech Republic
+country.DK	Denmakhi
+country.DM	Dominikha
+country.DZ	Aljeriya
+country.FR	Furansi
+country.GA	Gabhoni
+country.GF	Gwiyana ye Furansi
+country.GM	Gambiya
+country.HT	Hayiti
+country.ID	Indonesiya
+country.IL	Isuraeli
+country.IN	Indiya
+country.IQ	Iraki
+country.IT	Itali
+country.JO	Jodani
+country.KE	Khenya
+country.KI	Khiribati
+country.KM	Khomoro
+country.KN	Saint Kitts and Nevis
+country.KW	Khuweiti
+country.LB	Lebhanoni
+country.LC	Saint Lucia
+country.LR	Libheriya
+country.LY	Libhiya
+country.MA	Morokho
+country.MC	Monakho
+country.MG	Madagaska
+country.MM	Myanmar
+country.MX	Meksikho
+country.MY	Malezhiya
+country.NA	Namibhiya
+country.NG	Nigeriya
+country.NO	Noweyi
+country.NP	Nephali
+country.OM	Omani
+country.PE	Pheru
+country.PF	Pholinesiya ye Fulansi
+country.PK	Phakistani
+country.PL	Pholandi
+country.PM	Saint Pierre and Miquelon
+country.PN	Pitcairn
+country.PS	Palestinian West Bank and Gaza
+country.QA	Kathari
+country.RU	Rashiya
+country.RW	Ruwanda
+country.SD	Sudani
+country.SH	Saint Helena
+country.SN	Senegali
+country.SO	Somaliya
+country.ST	São Tomé and Príncipe
+country.SZ	Swaziland
+country.TC	Turks and Caicos Islands
+country.TD	Chadi
+country.TG	Thogo
+country.TH	Thayilandi
+country.TK	Thokelawu
+country.TL	East Timor
+country.TN	Tunisiya
+country.TO	Thonga
+country.TR	Thekhi
+country.TT	Trinidad le Tobago
+country.TV	Thuvalu
+country.TW	Thayiwani
+country.TZ	Tanzaniya
+country.UA	Yukreini
+country.US	Amelika
+country.UY	Yurugwai
+country.VA	Vatican State
+country.VC	Saint Vincent and the Grenadines
+country.VU	Vhanuatu
+country.WF	Wallis and Futuna
+country.WS	Samowa
+country.YE	Yemeni
+country.ZA	Mzansi ye Afrika
+country.ZM	Zambiya

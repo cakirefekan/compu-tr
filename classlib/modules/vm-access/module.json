@@ -1,0 +1,40 @@
+{
+  "title": "Unsafe, VarHandle, park",
+  "description": "What OpenJDK's library code needs from the JVM for field-level atomic access and blocking, on TeaVM: jdk.internal.misc.Unsafe (generated, every access variant), java.lang.invoke.VarHandle on fields and array elements, MethodHandles.Lookup.findVarHandle, LockSupport's park/unpark on TeaVM threads, and the Thread fields java.util.concurrent reaches. tools/MemoryAccess.java lowers VarHandle calls and builds the field table; OpenJDK sources stay unchanged.",
+  "origin": "compu.tr (API: OpenJDK 25)",
+  "license": "Apache-2.0",
+  "rt": [
+    "org/teavm/classlib/java/lang/invoke/TVarHandle.java",
+    "org/teavm/classlib/java/lang/invoke/FieldHandle.java",
+    "org/teavm/classlib/java/lang/invoke/ArrayHandle.java"
+  ],
+  "internal": [
+    "jdk/internal/invoke/MhUtil.java",
+    "jdk/internal/compu/FieldTable.java",
+    "jdk/internal/compu/Park.java"
+  ],
+  "generate": [
+    {
+      "run": "gen/unsafe.py"
+    }
+  ],
+  "mixins": [
+    {
+      "target": "org/teavm/classlib/java/lang/invoke/TMethodHandles$Lookup",
+      "source": "mixins/TMethodHandles$Lookup__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/lang/invoke/TMethodHandles",
+      "source": "mixins/TMethodHandles__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/lang/TThread",
+      "source": "mixins/TThread__Mixin.java"
+    }
+  ],
+  "memoryAccess": true,
+  "linkGaps": {
+    "method java.lang.invoke.MethodHandles$Lookup.findVirtual(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;": "MhUtil.findVirtual; method handles are not supported, and no ported class reaches it",
+    "method java.lang.invoke.MethodHandles$Lookup.findStatic(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/MethodHandle;": "MhUtil.findStatic; as above"
+  }
+}

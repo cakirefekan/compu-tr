@@ -1,0 +1,273 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	H-I	C-I
+ampm	subaka	kikiiɗe
+months	siilo	colte	mbooy	seeɗto	duujal	korse	morso	juko	siilto	yarkomaa	jolal	bowte	
+shortMonths	sii	col	mbo	see	duu	kor	mor	juk	slt	yar	jol	bow	
+weekdays		dewo	aaɓnde	mawbaare	njeslaare	naasaande	mawnde	hoore-biir
+shortWeekdays		dew	aaɓ	maw	nje	naa	mwd	hbi
+date	EEEE d MMMM y	d MMMM y	d MMM, y	d/M/y
+lang.ak	Akaan
+lang.am	Amarik
+lang.ar	Aarabeere
+lang.be	Belaruuse
+lang.bg	Bulgariire
+lang.bn	Bengali
+lang.cs	Cekkere
+lang.de	Docceere
+lang.el	Gerke
+lang.en	Engeleere
+lang.es	Español
+lang.fa	Perseere
+lang.ff	Pulaar
+lang.fr	Farayseere
+lang.ha	Hawsaŋkoore
+lang.hi	Hinndi
+lang.hu	Hongariire
+lang.id	Endonesiire
+lang.ig	Igiboore
+lang.in	Endonesiire
+lang.it	Italiyeere
+lang.ja	Saponeere
+lang.jv	Sawaneere
+lang.km	Kemeere
+lang.ko	Koreere
+lang.ms	Malayeere
+lang.my	Burmeese
+lang.ne	Nepaaleere
+lang.nl	Dacceere
+lang.pa	Punjabeere
+lang.pl	Poloneere
+lang.pt	Purtugeere
+lang.ro	Romaneere
+lang.ru	Riis
+lang.rw	Ruwaanndeere
+lang.so	Somalii
+lang.sv	Sweedeere
+lang.th	Taay
+lang.tr	Turkeere
+lang.uk	Ukereneere
+lang.vi	Wiyetnameere
+lang.yo	Yorrubaa
+lang.zh	Sinuwaare
+lang.zu	Suluŋkoore
+country.AD	Anndoora
+country.AE	Emiraat Araab Denntuɗe
+country.AF	Afganistaan
+country.AG	Antiguwaa e Barbudaa
+country.AI	Anngiyaa
+country.AL	Albanii
+country.AM	Armenii
+country.AO	Anngolaa
+country.AR	Arjantiin
+country.AS	Samowa Amerik
+country.AT	Otiriis
+country.AU	Ostaraalii
+country.AW	Aruuba
+country.AZ	Ajerbayjaan
+country.BA	Bosnii Hersegowiin
+country.BB	Barbadoos
+country.BD	Banglaadees
+country.BE	Beljik
+country.BF	Burkibaa Faaso
+country.BG	Bulgarii
+country.BH	Bahreyn
+country.BI	Burunndi
+country.BJ	Benee
+country.BM	Bermudaa
+country.BN	Burnaay
+country.BO	Boliwii
+country.BR	Beresiil
+country.BS	Bahamaas
+country.BT	Butaan
+country.BW	Botswaana
+country.BY	Belaruus
+country.BZ	Beliise
+country.CA	Kanadaa
+country.CD	Ndenndaandi Demokaraasiire Konngo
+country.CF	Ndenndaandi Santarafrik
+country.CG	Konngo
+country.CH	Suwiis
+country.CI	Kodduwaar
+country.CK	Duuɗe Kuuk
+country.CL	Cilii
+country.CM	Kameruun
+country.CN	Siin
+country.CO	Kolombiya
+country.CR	Kosta Rikaa
+country.CU	Kubaa
+country.CV	Duuɗe Kap Weer
+country.CY	Siipar
+country.CZ	Ndenndaandi Cek
+country.DE	Almaañ
+country.DJ	Jibutii
+country.DK	Danmark
+country.DM	Dominika
+country.DO	Ndenndanndi Dominika
+country.DZ	Alaseri
+country.EC	Ekuwatoor
+country.EE	Estoni
+country.EG	Ejipt
+country.ER	Eriteree
+country.ES	Espaañ
+country.ET	Ecoppi
+country.FI	Fenland
+country.FJ	Fijji
+country.FK	Duuɗe Falkland
+country.FM	Mikoronesii
+country.FR	Farayse
+country.GA	Gaboo
+country.GB	Laamateeri Rentundi
+country.GD	Garnaad
+country.GE	Jeorgii
+country.GF	Giyaan Farayse
+country.GH	Ganaa
+country.GI	Jibraltaar
+country.GL	Gorwendland
+country.GM	Gammbi
+country.GN	Gine
+country.GP	Gwaadalup
+country.GQ	Ginee Ekuwaatoriyaal
+country.GR	Gerees
+country.GT	Gwaatemalaa
+country.GU	Guwam
+country.GW	Gine-Bisaawo
+country.GY	Giyaan
+country.HN	Onnduraas
+country.HR	Korwasii
+country.HT	Haytii
+country.HU	Onngiri
+country.ID	Enndonesii
+country.IE	Irlannda
+country.IL	Israa’iila
+country.IN	Enndo
+country.IQ	Iraak
+country.IR	Iraan
+country.IS	Islannda
+country.IT	Itali
+country.JM	Jamayka
+country.JO	Jordani
+country.JP	Sapoo
+country.KE	Keñaa
+country.KG	Kirgistaan
+country.KH	Kambodso
+country.KI	Kiribari
+country.KM	Komoor
+country.KN	Sent Kits e Newis
+country.KP	Koree Rewo
+country.KR	Koree Worgo
+country.KW	Kuweyti
+country.KY	Duuɗe Kaymaa
+country.KZ	Kasakstaan
+country.LA	Lawoos
+country.LB	Libaa
+country.LC	Sent Lusiyaa
+country.LI	Lincenstayn
+country.LK	Siri Lanka
+country.LR	Liberiyaa
+country.LS	Lesoto
+country.LT	Lituaanii
+country.LU	Liksembuur
+country.LV	Letonii
+country.LY	Libi
+country.MA	Maruk
+country.MC	Monaakoo
+country.MD	Moldawii
+country.MG	Madagaskaar
+country.MH	Duuɗe Marsaal
+country.ML	Maali
+country.MM	Miyamaar
+country.MN	Monngolii
+country.MP	Duuɗe Mariyaana Rewo
+country.MQ	Martinik
+country.MR	Muritani
+country.MS	Monseraat
+country.MT	Malte
+country.MU	Moriis
+country.MV	Maldiiwe
+country.MW	Malaawi
+country.MX	Meksik
+country.MY	Malesii
+country.MZ	Mosammbik
+country.NA	Namibii
+country.NC	Nuwel Kaledonii
+country.NE	Nijeer
+country.NF	Duuɗe Norfolk
+country.NG	Nijeriyaa
+country.NI	Nikaraguwaa
+country.NL	Nederlannda
+country.NO	Norwees
+country.NP	Nepaal
+country.NR	Nawuru
+country.NU	Niuwe
+country.NZ	Nuwel Selannda
+country.OM	Omaan
+country.PA	Panamaa
+country.PF	Polinesii Farayse
+country.PG	Papuwaa Nuwel Gine
+country.PH	Filipiin
+country.PK	Pakistaan
+country.PL	Poloñ
+country.PM	See Piyeer e Mikeloo
+country.PN	Pitkern
+country.PR	Porto Rikoo
+country.PS	Palestiin Sisjordani e Gaasaa
+country.PT	Purtugaal
+country.PW	Palawu
+country.PY	Paraguwaay
+country.QA	Kataar
+country.RE	Rewiñoo
+country.RO	Rumanii
+country.RU	Riisii
+country.RW	Ruwanndaa
+country.SA	Arabii Sawdit
+country.SB	Duuɗe Solomon
+country.SC	Seysel
+country.SD	Sudaan
+country.SE	Suweed
+country.SG	Sinngapuur
+country.SH	Sent Helen
+country.SI	Slowenii
+country.SK	Slowakii
+country.SL	Seraa liyon
+country.SM	See Maree
+country.SN	Senegaal
+country.SO	Somalii
+country.SR	Surinaam
+country.ST	Sawo Tome e Perensipe
+country.SV	El Salwador
+country.SY	Sirii
+country.SZ	Swaasilannda
+country.TC	Duuɗe Turke e Keikoos
+country.TD	Caad
+country.TG	Togoo
+country.TH	Taylannda
+country.TJ	Tajikistaan
+country.TK	Tokelaaw
+country.TL	Timoor Fuɗnaange
+country.TM	Turkmenistaan
+country.TN	Tunisii
+country.TO	Tonngaa
+country.TR	Turkii
+country.TT	Tirnidaad e Tobaago
+country.TV	Tuwaluu
+country.TW	Taywaan
+country.TZ	Tansanii
+country.UA	Ukereen
+country.UG	Unganndaa
+country.US	Dowlaaji Dentuɗi Amerik
+country.UY	Uruguwaay
+country.UZ	Usbekistaan
+country.VA	Dowla Waticaan
+country.VC	See Weesaa e Garnadiin
+country.VE	Wenesuwelaa
+country.VG	duuɗe kecce britanii
+country.VI	Duuɗe Kecce Amerik
+country.VN	Wiyetnaam
+country.VU	Wanuwaatuu
+country.WF	Walis e Futuna
+country.WS	Samowaa
+country.YT	Mayoot
+country.ZA	Afrik bŋ Worgo
+country.ZM	Sammbi
+country.ZW	Simbaabuwe

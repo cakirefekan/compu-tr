@@ -1,0 +1,36 @@
+tr_TR: 1.234.567,891 | %26 | 43
+  Ocak Ara Pazartesi Paz [ÖÖ, ÖS]
+  week 2 1
+de_DE: 1.234.567,891 | 26 % | 43
+  Januar Dez. Montag So. [AM, PM]
+  week 2 4
+fr_FR: 1 234 567,891 | 26 % | 43
+  janvier déc. lundi dim. [AM, PM]
+  week 2 4
+en_US: 1,234,567.891 | 26% | 43
+  January Dec Monday Sun [AM, PM]
+  week 1 1
+ja_JP: 1,234,567.891 | 26% | 43
+  1月 12月 月曜日 日 [午前, 午後]
+  week 1 1
+pt_BR: 1.234.567,891 | 26% | 43
+  janeiro dez. segunda-feira dom. [AM, PM]
+  week 1 1
+ar_EG: ١٬٢٣٤٬٥٦٧٫٨٩١ | ٢٦٪؜ | ٤٣
+  يناير ديسمبر الاثنين الأحد [ص, م]
+  week 7 1
+Pazartesi, 22 Aralık 2025
+22. Dezember 2025
+22.12.2025
+3,14 1.234.567 | 9.876,5
+3.5 1234.5
+Türkçe Türkiye | Almanca | Turkish Allemagne
+en_GB |tr-TR 188 249
+tıtle İSTANBUL İZMİR IŞIK i
+€ $ ₺
+true
+ar-EG: ؜-١٬٢٣٤٫٥ | ؜-٥٠٪؜ | ١٢٫٣؉
+ar: ‎-1,234.5 | ‎-50‎%‎ | 12.3‰
+fa: ‎−۱٬۲۳۴٫۵ | ‎−۵۰٪ | ۱۲٫۳؉
+he: ‎-1,234.5 | ‎-50% | 12.3‰
+tr: -1.234,5 | -%50 | 12,3‰

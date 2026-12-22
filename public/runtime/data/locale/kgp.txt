@@ -1,0 +1,446 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+eras	C.j.	C.kk.
+months	1-Kysã	2-Kysã	3-Kysã	4-Kysã	5-Kysã	6-Kysã	7-Kysã	8-Kysã	9-Kysã	10-Kysã	11-Kysã	12-Kysã	
+shortMonths	1Ky.	2Ky.	3Ky.	4Ky.	5Ky.	6Ky.	7Ky.	8Ky.	9Ky.	10Ky.	11Ky.	12Ky.	
+weekdays		numĩggu	pir-kurã-há	régre-kurã-há	tẽgtũ-kurã-há	vẽnhkãgra-kurã-há	pénkar-kurã-há	savnu
+shortWeekdays		num.	pir.	rég.	tẽg.	vẽn.	pén.	sav.
+date	EEEE, d 'ne' MMMM, y	d 'ne' MMMM, y	d 'ne' MMM, y	dd/MM/y
+lang.aa	afar
+lang.ab	amekaso
+lang.ae	avétiko
+lang.af	afrikỹnẽ
+lang.ak	akỹn
+lang.am	amỹriko
+lang.an	aragonẽ
+lang.ar	arame
+lang.as	ajamẽ
+lang.av	avariko
+lang.ay	ajimỹra
+lang.az	ajermajỹnũ
+lang.ba	majkir
+lang.be	huso-kupri
+lang.bg	mugaru
+lang.bi	miramá
+lang.bm	mámara
+lang.bn	megari
+lang.bo	timetỹnũ
+lang.br	mretỹ
+lang.bs	mojnia
+lang.ca	katarũg
+lang.ce	sesẽnũ
+lang.ch	samãhu
+lang.co	korso
+lang.cr	kri
+lang.cs	séko
+lang.cu	eravu ekresijatiko
+lang.cv	suvase
+lang.cy	garej
+lang.da	nhinỹmỹrkej
+lang.de	arimỹv
+lang.dv	nivehi
+lang.dz	jãnga
+lang.ee	eve
+lang.el	gregu
+lang.en	ĩnhgrej
+lang.eo	enhperỹtu
+lang.es	enhpỹjór
+lang.et	enhtonĩjỹnũ
+lang.eu	manhku
+lang.fa	pérsa
+lang.ff	fura
+lang.fi	fĩranẽj
+lang.fj	fijỹnũ
+lang.fo	fervej
+lang.fr	frỹsej
+lang.fy	friso rãpur
+lang.ga	irỹnej
+lang.gd	gajériko enhkosej
+lang.gl	garego
+lang.gn	góranĩ
+lang.gu	gujerati
+lang.gv	mỹnsi
+lang.ha	havusa
+lang.he	emrajko
+lang.hi	hĩni
+lang.ho	hiri motu
+lang.hr	krovata
+lang.ht	hajtijỹnũ
+lang.hu	ũgaru
+lang.hy	armẽnĩju
+lang.hz	herero
+lang.ia	vĩ-jãgja
+lang.id	ĩnonẽsijo
+lang.ie	vĩ-ag kuju ki
+lang.ig	igmo
+lang.ii	sisuvỹ ji
+lang.ik	ĩnũpijake
+lang.in	ĩnonẽsijo
+lang.io	ino
+lang.is	kukryr
+lang.it	itarijỹnũ
+lang.iu	inugtituti
+lang.iw	emrajko
+lang.ja	japonẽj
+lang.ji	jinhise
+lang.jv	javanẽj
+lang.ka	jiórjijỹnũ
+lang.kg	kãgorej
+lang.ki	kikuju
+lang.kj	kuvanhỹmỹ
+lang.kk	kajake
+lang.kl	grohẽrỹnej
+lang.km	kymẽr
+lang.kn	kanỹrim
+lang.ko	korejỹnũ
+lang.kr	kanũri
+lang.ks	kasemĩra
+lang.ku	kurno
+lang.kv	komĩ
+lang.kw	kórnĩko
+lang.ky	kirginh
+lang.la	ratĩnh
+lang.lb	rusẽmurgej
+lang.lg	rugỹna
+lang.li	rĩmurgej
+lang.ln	rĩgara
+lang.lo	raosijỹnũ
+lang.lt	rituvỹnũ
+lang.lu	ruma-katỹga
+lang.lv	retỹv
+lang.mg	mỹrgase
+lang.mh	mỹrsarej
+lang.mi	mỹvóri
+lang.mk	mỹsenojũ
+lang.ml	mỹrajara
+lang.mn	mãgór
+lang.mr	marati
+lang.ms	mỹrajo
+lang.mt	mỹrtej
+lang.my	mirmỹnẽj
+lang.na	nỹvuruvánũ
+lang.nb	mógmỹr nãrovegej
+lang.nd	nemere nãrti
+lang.ne	nẽparej
+lang.ng	nogã
+lang.nl	orỹnej
+lang.nn	nĩnãrsig nãrovegej
+lang.no	nãrovegej
+lang.nr	nemere sur
+lang.nv	nỹvaho
+lang.ny	nĩjỹnja
+lang.oc	ogsitỹnũ
+lang.oj	ojimva
+lang.om	orãmũ
+lang.or	orija
+lang.os	oseto
+lang.pa	pỹjami
+lang.pi	pari
+lang.pl	poronẽj
+lang.ps	pasito
+lang.pt	fóg-vĩ
+lang.qu	kinsuva
+lang.rm	homỹse
+lang.rn	hũni
+lang.ro	homẽnũ
+lang.ru	huso
+lang.rw	kinĩjarvỹna
+lang.sa	sỹnhkrito
+lang.sc	sarno
+lang.sd	sĩni
+lang.se	samĩ nãrti
+lang.sg	sỹgo
+lang.si	sĩgarej
+lang.sk	erovako
+lang.sl	erovenũ
+lang.sm	samovỹnũ
+lang.sn	sãnỹ
+lang.so	somỹri
+lang.sq	armánẽj
+lang.sr	sérvijo
+lang.ss	suvaji
+lang.st	soto sur
+lang.su	sunanẽj
+lang.sv	suvéko
+lang.sw	suvahiri
+lang.ta	támĩr
+lang.te	térugo
+lang.tg	tanhike
+lang.th	tajrỹnej
+lang.ti	tigrinĩja
+lang.tk	turkomẽnũ
+lang.tl	tagaro
+lang.tn	tisuvanỹ
+lang.to	tãnganẽj
+lang.tr	turko
+lang.ts	tesãga
+lang.tt	tartaru
+lang.tw	tuvi
+lang.ty	tajtijỹnũ
+lang.ug	ujgur
+lang.uk	ukranĩjỹnũ
+lang.ur	urnu
+lang.uz	unhmeke
+lang.ve	vẽna
+lang.vi	vijétinỹmũ
+lang.vo	vorapuke
+lang.wa	varỹv
+lang.wo	vorofe
+lang.xh	sosa
+lang.yi	jinhise
+lang.yo	joruma
+lang.za	juvỹg
+lang.zh	sĩnẽj
+lang.zu	suru
+country.AD	Ỹnora
+country.AE	Emĩrano Arame Unĩno
+country.AF	Afeganĩtã
+country.AG	Ỹntiguva kar Marmuna
+country.AI	Ỹngira
+country.AL	Armánĩja
+country.AM	Armẽnĩja
+country.AO	Ỹgóra
+country.AQ	Ỹntartina
+country.AR	Arjẽtinỹ
+country.AS	Samãva Amẽrikynỹ
+country.AT	Agtirija
+country.AU	Avotyraria
+country.AW	Aruma
+country.AX	Gojga Goj-vẽso
+country.AZ	Ajermajjáv
+country.BA	Mósinĩja
+country.BB	Juvã-mág
+country.BD	Mágranési
+country.BE	Mérjika
+country.BF	Murkinỹ Faso
+country.BG	Murgarjia
+country.BH	Marẽj
+country.BI	Murũni
+country.BJ	Menĩnh
+country.BL	Sỹ Martoromeu
+country.BM	Mermũna
+country.BN	Mrunẽj
+country.BO	Morivija
+country.BQ	Pajisi Rur Karimejã
+country.BR	Mrasir
+country.BS	Mahámỹ
+country.BT	Mutỹv
+country.BV	Muve Goj-vẽso
+country.BW	Monsuvỹnỹ
+country.BY	Miero-Husija
+country.BZ	Merije
+country.CA	Kanỹna
+country.CC	Kokonh Goj-vẽso (Killing)
+country.CD	Kãgo - Kĩsaja
+country.CF	Afrikanỹ-kuju Repumrika
+country.CG	Kãgo Repumrika
+country.CH	Suvisa
+country.CI	Jãn-mág-kupri Fyr
+country.CK	Kuki Goj-vẽso
+country.CL	Sire
+country.CM	Kamỹrãj
+country.CN	Sĩnỹ
+country.CO	Korãmija
+country.CR	Konhta Rika
+country.CU	Kuma
+country.CV	Pu Tánh
+country.CW	Kurasavo
+country.CX	Krĩtimỹnh Goj-vẽso
+country.CY	Sipre
+country.CZ	Sékija
+country.DE	Aremỹija
+country.DJ	Nhimuti
+country.DK	Ninỹmỹrka
+country.DM	Nomĩnĩka
+country.DO	Repumrika Nomĩnĩkỹnỹ
+country.DZ	Arjérija
+country.EC	Ekuvanor
+country.EE	Enhtonĩja
+country.EG	Ejito
+country.EH	Sahara Rãpur
+country.ER	Erytiréja
+country.ES	Enhpỹnija
+country.ET	Etiópija
+country.FI	Fĩrỹnija
+country.FK	Mỹrvĩnỹ Goj-vẽso
+country.FM	Goj-vẽso-sĩ Kẽsir
+country.FO	Faróve Goj-vẽso
+country.FR	Frỹsa
+country.GA	Gabã
+country.GB	Rejnũ Unĩnu
+country.GD	Granỹna
+country.GE	Jiórja
+country.GF	Frỹsa Gijanỹ
+country.GG	Gérnesej
+country.GH	Ganỹ
+country.GI	Gimrar-tar
+country.GL	Groẽrỹnija
+country.GM	Gỹmija
+country.GN	Ginẽ
+country.GP	Guvanarupe
+country.GQ	Ginẽ Ekuvatoriar
+country.GR	Grésa
+country.GS	Jiórja-Sur kar Sỹnvisi-Sur Goj-vẽso Ag
+country.GT	Guvatimỹra
+country.GU	Guvỹm
+country.GW	Ginẽ-Misav
+country.GY	Gijỹnỹ
+country.HK	Hãg Kãg, Sinỹ ERA
+country.HM	Hárni kar Magtonarni Goj-vẽso Ag
+country.HN	Hãnura
+country.HR	Kroasa
+country.HT	Ajti
+country.HU	Ũgrija
+country.ID	Ĩnonẽja
+country.IE	Irỹna
+country.IL	Isihaé
+country.IM	Mỹn Goj-vẽso
+country.IN	Ĩnija
+country.IQ	Iraki
+country.IR	Irỹ
+country.IS	Inhrỹnija
+country.IT	Itarija
+country.JE	Jérsej
+country.JM	Jamỹjka
+country.JO	Jornánĩja
+country.JP	Japã
+country.KE	Kenĩja
+country.KG	Kirginhtỹv
+country.KH	Kỹmója
+country.KI	Kirimati
+country.KM	Komãre
+country.KN	Sỹ Krinhtóvỹv kar Nẽvinh
+country.KP	Nãrti-Koréja
+country.KR	Sur-Koréja
+country.KW	Kuvajti
+country.KY	Kajmỹm Goj-vẽso
+country.KZ	Kajakinhtỹv
+country.LA	Raosi
+country.LB	Rimanã
+country.LC	Sỹta Rusija
+country.LI	Rinhsiténh-tajin
+country.LK	Siri Rỹnka
+country.LR	Rimérija
+country.LS	Resotu
+country.LT	Rituỹnĩja
+country.LU	Rusẽmurgu
+country.LV	Retãnĩja
+country.LY	Rimija
+country.MA	Mỹhókonh
+country.MC	Mãnỹko
+country.MD	Mãrnova
+country.ME	Krĩsá
+country.MF	Sỹ Mỹrtĩjũ
+country.MG	Mỹnaganhtar
+country.MH	MỹrSar Goj-vẽso
+country.MK	Nãrti-Mỹsenonĩja
+country.ML	Mỹri
+country.MM	Mĩjỹmỹr
+country.MN	Mãngórija
+country.MO	Mỹkav, Sĩnỹ ERA
+country.MP	Nãrti-Mỹrijỹnỹ Goj-vẽso
+country.MQ	Mỹrtinĩka
+country.MR	Mãritỹnĩja
+country.MS	Mãtisehati
+country.MT	Mỹrta
+country.MU	Mãriso
+country.MV	Mỹrniva
+country.MW	Mỹravi
+country.MX	Mẽsiku
+country.MY	Mỹraja
+country.MZ	Mãsỹmiki
+country.NA	Nỹmĩmija
+country.NC	Karenonĩja Tãg
+country.NE	Nĩjer
+country.NF	Nãrforki Goj-vẽso
+country.NG	Nĩjérija
+country.NI	Nĩkaragva
+country.NL	Pajisi Rur
+country.NO	Nãrovéga
+country.NP	Nẽpar
+country.NR	Nỹuru
+country.NU	Nĩvue
+country.NZ	Jerỹnija Tãg
+country.OM	Omỹ
+country.PA	Panỹmỹ
+country.PE	Piru
+country.PF	Frỹsa Porinẽja
+country.PG	Papuva-Ginẽ Tãg
+country.PH	Firipinỹ
+country.PK	Pakinhtỹv
+country.PL	Porãnija
+country.PM	Sỹ Penru kar Mĩkerỹv
+country.PN	Pinkajir Goj-vẽso
+country.PR	Portu Hiku
+country.PS	Tehitórijo Parenhtinũ
+country.PT	Portugar
+country.PW	Paravu
+country.PY	Paraguvaj
+country.QA	Katar
+country.RE	Hujáv
+country.RO	Homẽnĩja
+country.RS	Sérvija
+country.RU	Husija
+country.RW	Huỹna
+country.SA	Aramija Savnita
+country.SB	Saromỹv Goj-vẽso
+country.SC	Sejserenh
+country.SD	Suná
+country.SE	Suésa
+country.SG	Sĩgapura
+country.SH	Sỹnta Erenỹ
+country.SI	Enhrovenĩja
+country.SJ	Inhvarmarni kar Jan Mỹjẽn
+country.SK	Enhrovakija
+country.SL	Krĩ Mĩgkusũg-fi
+country.SM	Sỹ Mỹrĩnũ
+country.SN	Senẽgar
+country.SO	Somỹrija
+country.SR	Surinỹmĩ
+country.SS	Sur-Sunáv
+country.ST	Sỹ Tomẽ kar Prĩsipi
+country.SV	Er Sarvanor
+country.SX	Sĩti Mỹ’artẽn
+country.SY	Sirija
+country.SZ	Esuatinĩ
+country.TC	Turka kar Kajko Goj-vẽso Ag
+country.TD	Sane
+country.TF	Sur Frỹsa Tehitórijo
+country.TH	Taj-Ga
+country.TJ	Tanijikinhtỹv
+country.TK	Tokeravu
+country.TL	Timãr-Rãjur
+country.TM	Turkomẽnĩnhtỹv
+country.TN	Tunĩja
+country.TO	Tãga
+country.TR	Turkija
+country.TT	Trĩnane kar Tomagu
+country.TV	Tuvaru
+country.TW	Tajuvỹ
+country.TZ	Tỹnjỹnĩja
+country.UA	Ukrỹnĩja
+country.UG	Ugỹna
+country.UM	EUA Goj-vẽso Kãsir
+country.US	Enhtano Unĩno
+country.UY	Urugvaj
+country.UZ	Unhmekinhtỹv
+country.VA	Vatikỹnũ Emã-mág
+country.VC	Sỹ Visenti kar Granỹninỹ
+country.VE	Venẽjuvéra
+country.VG	Mritỹnĩja Goj-vẽso
+country.VI	Virjĩg Goj-vẽso tỹ Amẽrikỹnỹ
+country.VN	Vijétinỹ
+country.VU	Vanũvatu
+country.WF	Varinh kar Futunỹ
+country.WS	Samãva
+country.YE	Jemẽn
+country.YT	Mỹjóte
+country.ZA	Sur-Afrika
+country.ZM	Jỹmija
+country.ZW	Jĩmamuje
+cur.AUD	AU$
+cur.PTE	Vẽj.
+cur.XOF	CFA
+cur.FJD	FJC
+cur.ZMK	SMK
+cur.THB	฿
+cur.PHP

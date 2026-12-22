@@ -1,0 +1,407 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	av. J.-C.	ap. J.-C.
+months	janvier	février	mars	avril	mai	juin	juillet	août	septembre	octobre	novembre	décembre	
+shortMonths	janv.	févr.	mars	avr.	mai	juin	juil.	août	sept.	oct.	nov.	déc.	
+weekdays		dimanche	lundi	mardi	mercredi	jeudi	vendredi	samedi
+shortWeekdays		dim.	lun.	mar.	mer.	jeu.	ven.	sam.
+date	EEEE d MMMM y	d MMMM y	d MMM y	dd/MM/y
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1} {0}
+lang.aa	afar
+lang.ab	abkhaze
+lang.ae	avestique
+lang.af	afrikaans
+lang.ak	akan
+lang.am	amharique
+lang.an	aragonais
+lang.ar	arabe
+lang.as	assamais
+lang.av	avar
+lang.ay	aymara
+lang.az	azerbaïdjanais
+lang.ba	bachkir
+lang.be	biélorusse
+lang.bg	bulgare
+lang.bi	bichelamar
+lang.bm	bambara
+lang.bn	bengali
+lang.bo	tibétain
+lang.br	breton
+lang.bs	bosniaque
+lang.ca	catalan
+lang.ce	tchétchène
+lang.ch	chamorro
+lang.co	corse
+lang.cr	cree
+lang.cs	tchèque
+lang.cu	slavon d’église
+lang.cv	tchouvache
+lang.cy	gallois
+lang.da	danois
+lang.de	allemand
+lang.dv	maldivien
+lang.dz	dzongkha
+lang.ee	éwé
+lang.el	grec
+lang.en	anglais
+lang.eo	espéranto
+lang.es	espagnol
+lang.et	estonien
+lang.eu	basque
+lang.fa	persan
+lang.ff	peul
+lang.fi	finnois
+lang.fj	fidjien
+lang.fo	féroïen
+lang.fr	français
+lang.fy	frison occidental
+lang.ga	irlandais
+lang.gd	gaélique écossais
+lang.gl	galicien
+lang.gn	guarani
+lang.gu	goudjarati
+lang.gv	mannois
+lang.ha	haoussa
+lang.he	hébreu
+lang.hi	hindi
+lang.ho	hiri motu
+lang.hr	croate
+lang.ht	Kreyòl Ayisyen
+lang.hu	hongrois
+lang.hy	arménien
+lang.hz	héréro
+lang.ia	interlingua
+lang.id	indonésien
+lang.ie	interlingue
+lang.ig	igbo
+lang.ii	yi du Sichuan
+lang.ik	inupiaq
+lang.in	indonésien
+lang.io	ido
+lang.is	islandais
+lang.it	italien
+lang.iu	inuktitut
+lang.iw	hébreu
+lang.ja	japonais
+lang.ji	yiddish
+lang.jv	javanais
+lang.ka	géorgien
+lang.kg	kikongo
+lang.ki	kikuyu
+lang.kj	kuanyama
+lang.kk	kazakh
+lang.kl	groenlandais
+lang.km	khmer
+lang.kn	kannada
+lang.ko	coréen
+lang.kr	kanouri
+lang.ks	cachemiri
+lang.ku	kurde
+lang.kv	komi
+lang.kw	cornique
+lang.ky	kirghize
+lang.la	latin
+lang.lb	luxembourgeois
+lang.lg	ganda
+lang.li	limbourgeois
+lang.ln	lingala
+lang.lo	lao
+lang.lt	lituanien
+lang.lu	luba-katanga (kiluba)
+lang.lv	letton
+lang.mg	malgache
+lang.mh	marshallais
+lang.mi	maori
+lang.mk	macédonien
+lang.ml	malayalam
+lang.mn	mongol
+lang.mr	marathi
+lang.ms	malais
+lang.mt	maltais
+lang.my	birman
+lang.na	nauruan
+lang.nb	norvégien bokmål
+lang.nd	ndébélé du Nord
+lang.ne	népalais
+lang.ng	ndonga
+lang.nl	néerlandais
+lang.nn	norvégien nynorsk
+lang.no	norvégien
+lang.nr	ndébélé du Sud
+lang.nv	navajo
+lang.ny	chewa
+lang.oc	occitan
+lang.oj	ojibwa
+lang.om	oromo
+lang.or	odia
+lang.os	ossète
+lang.pa	pendjabi
+lang.pi	pali
+lang.pl	polonais
+lang.ps	pachto
+lang.pt	portugais
+lang.qu	quechua
+lang.rm	romanche
+lang.rn	roundi
+lang.ro	roumain
+lang.ru	russe
+lang.rw	kinyarwanda
+lang.sa	sanskrit
+lang.sc	sarde
+lang.sd	sindhi
+lang.se	same du Nord
+lang.sg	sango
+lang.si	cingalais
+lang.sk	slovaque
+lang.sl	slovène
+lang.sm	samoan
+lang.sn	shona
+lang.so	somali
+lang.sq	albanais
+lang.sr	serbe
+lang.ss	swati
+lang.st	sotho du Sud
+lang.su	soundanais
+lang.sv	suédois
+lang.sw	swahili
+lang.ta	tamoul
+lang.te	télougou
+lang.tg	tadjik
+lang.th	thaï
+lang.ti	tigrigna
+lang.tk	turkmène
+lang.tl	tagalog
+lang.tn	tswana
+lang.to	tongien
+lang.tr	turc
+lang.ts	tsonga
+lang.tt	tatar
+lang.tw	twi
+lang.ty	tahitien
+lang.ug	ouïghour
+lang.uk	ukrainien
+lang.ur	ourdou
+lang.uz	ouzbek
+lang.ve	venda
+lang.vi	vietnamien
+lang.vo	volapük
+lang.wa	wallon
+lang.wo	wolof
+lang.xh	xhosa
+lang.yi	yiddish
+lang.yo	yoruba
+lang.za	zhuang
+lang.zh	chinois
+lang.zu	zoulou
+country.AD	Andorre
+country.AE	Émirats arabes unis
+country.AG	Antigua-et-Barbuda
+country.AL	Albanie
+country.AM	Arménie
+country.AQ	Antarctique
+country.AR	Argentine
+country.AS	Samoa américaines
+country.AT	Autriche
+country.AU	Australie
+country.AX	Îles Åland
+country.AZ	Azerbaïdjan
+country.BA	Bosnie-Herzégovine
+country.BB	Barbade
+country.BE	Belgique
+country.BG	Bulgarie
+country.BH	Bahreïn
+country.BJ	Bénin
+country.BL	Saint-Barthélemy
+country.BM	Bermudes
+country.BO	Bolivie
+country.BQ	Pays-Bas caribéens
+country.BR	Brésil
+country.BT	Bhoutan
+country.BV	Île Bouvet
+country.BY	Biélorussie
+country.CC	Îles Cocos
+country.CD	Congo-Kinshasa
+country.CF	République centrafricaine
+country.CG	Congo-Brazzaville
+country.CH	Suisse
+country.CK	Îles Cook
+country.CL	Chili
+country.CM	Cameroun
+country.CN	Chine
+country.CO	Colombie
+country.CV	Cap-Vert
+country.CX	Île Christmas
+country.CY	Chypre
+country.CZ	Tchéquie
+country.DE	Allemagne
+country.DK	Danemark
+country.DM	Dominique
+country.DO	République dominicaine
+country.DZ	Algérie
+country.EC	Équateur
+country.EE	Estonie
+country.EG	Égypte
+country.EH	Sahara occidental
+country.ER	Érythrée
+country.ES	Espagne
+country.ET	Éthiopie
+country.FI	Finlande
+country.FJ	Fidji
+country.FK	Îles Malouines
+country.FM	Micronésie
+country.FO	Îles Féroé
+country.GB	Royaume-Uni
+country.GD	Grenade
+country.GE	Géorgie
+country.GF	Guyane française
+country.GG	Guernesey
+country.GL	Groenland
+country.GM	Gambie
+country.GN	Guinée
+country.GQ	Guinée équatoriale
+country.GR	Grèce
+country.GS	Géorgie du Sud-et-les Îles Sandwich du Sud
+country.GW	Guinée-Bissau
+country.HK	R.A.S. chinoise de Hong Kong
+country.HM	Îles Heard-et-MacDonald
+country.HR	Croatie
+country.HT	Haïti
+country.HU	Hongrie
+country.ID	Indonésie
+country.IE	Irlande
+country.IL	Israël
+country.IM	Île de Man
+country.IN	Inde
+country.IO	Territoire britannique de l’océan Indien
+country.IQ	Irak
+country.IS	Islande
+country.IT	Italie
+country.JM	Jamaïque
+country.JO	Jordanie
+country.JP	Japon
+country.KG	Kirghizstan
+country.KH	Cambodge
+country.KM	Comores
+country.KN	Saint-Christophe-et-Niévès
+country.KP	Corée du Nord
+country.KR	Corée du Sud
+country.KW	Koweït
+country.KY	Îles Caïmans
+country.LB	Liban
+country.LC	Sainte-Lucie
+country.LT	Lituanie
+country.LV	Lettonie
+country.LY	Libye
+country.MA	Maroc
+country.MD	Moldavie
+country.ME	Monténégro
+country.MF	Saint-Martin
+country.MH	Îles Marshall
+country.MK	Macédoine du Nord
+country.MM	Myanmar (Birmanie)
+country.MN	Mongolie
+country.MO	R.A.S. chinoise de Macao
+country.MP	Îles Mariannes du Nord
+country.MR	Mauritanie
+country.MT	Malte
+country.MU	Maurice
+country.MX	Mexique
+country.MY	Malaisie
+country.NA	Namibie
+country.NC	Nouvelle-Calédonie
+country.NF	Île Norfolk
+country.NL	Pays-Bas
+country.NO	Norvège
+country.NP	Népal
+country.NZ	Nouvelle-Zélande
+country.PE	Pérou
+country.PF	Polynésie française
+country.PG	Papouasie-Nouvelle-Guinée
+country.PL	Pologne
+country.PM	Saint-Pierre-et-Miquelon
+country.PN	Îles Pitcairn
+country.PR	Porto Rico
+country.PS	Territoires palestiniens
+country.PW	Palaos
+country.RE	La Réunion
+country.RO	Roumanie
+country.RS	Serbie
+country.RU	Russie
+country.SA	Arabie saoudite
+country.SB	Îles Salomon
+country.SD	Soudan
+country.SE	Suède
+country.SG	Singapour
+country.SH	Sainte-Hélène
+country.SI	Slovénie
+country.SJ	Svalbard et Jan Mayen
+country.SK	Slovaquie
+country.SM	Saint-Marin
+country.SN	Sénégal
+country.SO	Somalie
+country.SS	Soudan du Sud
+country.ST	Sao Tomé-et-Principe
+country.SV	Salvador
+country.SX	Saint-Martin (partie néerlandaise)
+country.SY	Syrie
+country.TC	Îles Turques-et-Caïques
+country.TD	Tchad
+country.TF	Terres australes françaises
+country.TH	Thaïlande
+country.TJ	Tadjikistan
+country.TL	Timor oriental
+country.TM	Turkménistan
+country.TN	Tunisie
+country.TR	Turquie
+country.TT	Trinité-et-Tobago
+country.TW	Taïwan
+country.TZ	Tanzanie
+country.UG	Ouganda
+country.UM	Îles mineures éloignées des États-Unis
+country.US	États-Unis
+country.UZ	Ouzbékistan
+country.VA	État de la Cité du Vatican
+country.VC	Saint-Vincent-et-les Grenadines
+country.VG	Îles Vierges britanniques
+country.VI	Îles Vierges des États-Unis
+country.VN	Viêt Nam
+country.WF	Wallis-et-Futuna
+country.YE	Yémen
+country.ZA	Afrique du Sud
+country.ZM	Zambie
+cur.AUD	$AU
+cur.UYU	$UY
+cur.GBP	£GB
+cur.CLP	$CL
+cur.COP	$CO
+cur.LBP	£LB
+cur.GIP	£GI
+cur.FKP	£FK
+cur.BMD	$BM
+cur.BZD	$BZ
+cur.IEP	£IE
+cur.XPF	FCFP
+cur.SBD	$SB
+cur.NAD	$NA
+cur.NZD	$NZ
+cur.SGD	$SG
+cur.CAD	$CA
+cur.USD	$US
+cur.CYP	£CY
+cur.HTG	G
+cur.MXN	$MX
+cur.FJD	$FJ
+cur.BND	$BN
+cur.BEF	FB
+cur.SRD	$SR
+cur.ARS	$AR
+cur.WST	$WS
+cur.ITL	₤IT
+cur.FRF	F
+cur.TTD	$TT
+cur.JPY
+cur.XCD
+cur.HKD
+cur.TWD
+cur.PHP
+cur.CNY

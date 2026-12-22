@@ -1,0 +1,438 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+ampm	ᏌᎾᎴ	ᏒᎯᏱᎢᏗᏢ
+months	ᎤᏃᎸᏔᏅ	ᎧᎦᎵ	ᎠᏅᏱ	ᎧᏬᏂ	ᎠᏂᏍᎬᏘ	ᏕᎭᎷᏱ	ᎫᏰᏉᏂ	ᎦᎶᏂ	ᏚᎵᏍᏗ	ᏚᏂᏅᏗ	ᏅᏓᏕᏆ	ᎥᏍᎩᏱ	
+shortMonths	ᎤᏃ	ᎧᎦ	ᎠᏅ	ᎧᏬ	ᎠᏂ	ᏕᎭ	ᎫᏰ	ᎦᎶ	ᏚᎵ	ᏚᏂ	ᏅᏓ	ᎥᏍ	
+weekdays		ᎤᎾᏙᏓᏆᏍᎬ	ᎤᎾᏙᏓᏉᏅᎯ	ᏔᎵᏁᎢᎦ	ᏦᎢᏁᎢᎦ	ᏅᎩᏁᎢᎦ	ᏧᎾᎩᎶᏍᏗ	ᎤᎾᏙᏓᏈᏕᎾ
+shortWeekdays		ᏆᏍᎬ	ᏉᏅᎯ	ᏔᎵᏁ	ᏦᎢᏁ	ᏅᎩᏁ	ᏧᎾᎩ	ᏈᏕᎾ
+date	EEEE, MMMM d, y	MMMM d, y	MMM d, y	M/d/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	ᎠᏩᎳ
+lang.ab	ᎠᏆᏏᎠᏂ
+lang.af	ᎠᎬᎿᎨᏍᏛ
+lang.ak	ᎠᎧᎾ
+lang.am	ᎠᎹᎭᎵᎩ
+lang.an	ᎠᏩᎪᏂᏏ
+lang.ar	ᎡᎳᏈ
+lang.as	ᎠᏌᎻᏏ
+lang.av	ᎠᏩᎵᎧ
+lang.ay	ᎠᏱᎹᎳ
+lang.az	ᎠᏎᏆᏣᏂ
+lang.ba	ᏆᏍᎯᎩᎠ
+lang.be	ᏇᎳᎷᏏ
+lang.bg	ᏊᎵᎨᎵᎠᏂ
+lang.bi	ᏈᏍᎳᎹ
+lang.bm	ᏆᎻᏆᎳ
+lang.bn	ᏇᏂᎦᎳ
+lang.bo	ᏘᏇᏔᏂ
+lang.br	ᏇᏙᏂ
+lang.bs	ᏆᏍᏂᎠᏂ
+lang.ca	ᎨᏔᎳᏂ
+lang.ce	ᏤᏤᏂ
+lang.ch	ᏣᎼᎶ
+lang.co	ᎪᎵᏍᎢᎧᏂ
+lang.cs	ᏤᎩ
+lang.cu	ᏧᏂᎳᏫᏍᏗ ᏍᎳᏫᎪ
+lang.cv	ᏧᏩᏏ
+lang.cy	ᏪᎵᏏ
+lang.da	ᏕᏂᏍ
+lang.de	ᏙᎢᏥ
+lang.dv	ᏗᏪᎯ
+lang.dz	ᏓᏐᏅᎧ
+lang.ee	ᎡᏪ
+lang.el	ᎠᏂᎪᎢ
+lang.en	ᎩᎵᏏ
+lang.eo	ᎡᏍᏇᎳᏂᏙ
+lang.es	ᏍᏆᏂ
+lang.et	ᎡᏍᏙᏂᎠᏂ
+lang.eu	ᏆᏍᎨ
+lang.fa	ᏇᏏᎠᏂ
+lang.ff	ᏊᎳᏂ
+lang.fi	ᏈᏂᏍ
+lang.fj	ᏫᏥᎠᏂ
+lang.fo	ᏇᎶᎡᏍ
+lang.fr	ᎦᎸᏥ
+lang.fy	ᏭᏕᎵᎬ ᏗᏜ ᏟᏏᎠᏂ
+lang.ga	ᎨᎵᎩ
+lang.gd	ᏍᎦᏗ ᎨᎵᎩ
+lang.gl	ᎦᎵᏏᎠᏂ
+lang.gn	ᏆᎳᏂ
+lang.gu	ᎫᏣᎳᏘ
+lang.gv	ᎹᎾᎧᏏ
+lang.ha	ᎭᎤᏌ
+lang.he	ᎠᏂᏈᎷ
+lang.hi	ᎯᏂᏗ
+lang.hr	ᎧᎶᎡᏏᏂ
+lang.ht	ᎮᏏᎠᏂ ᏟᏲᎵ
+lang.hu	ᎲᏂᎦᎵᎠᏂ
+lang.hy	ᎠᎳᎻᎠᏂ
+lang.hz	ᎮᎴᎶ
+lang.ia	ᎠᏰᏟ ᎦᏬᏂᎯᏍᏗ
+lang.id	ᎢᏂᏙᏂᏏᎠ
+lang.ie	ᏈᏖᎵᏆ
+lang.ig	ᎢᎦᎪ
+lang.ii	ᏏᏧᏩᏂ Ᏹ
+lang.in	ᎢᏂᏙᏂᏏᎠ
+lang.io	ᎢᏙ
+lang.is	ᏧᏁᏍᏓᎸᎯᎢᎩ
+lang.it	ᎬᏩᎵᏲᏥᎢ
+lang.iu	ᎢᏄᎦᏘᏚ
+lang.iw	ᎠᏂᏈᎷ
+lang.ja	ᏣᏩᏂᏏ
+lang.ji	ᏱᏗᏍ
+lang.jv	ᏆᏌ ᏣᏩ
+lang.ka	ᏦᏥᎠᏂ
+lang.ki	ᎩᎫᏳ
+lang.kj	ᎫᏩᏂᎠᎹ
+lang.kk	ᎧᏌᎧ
+lang.kl	ᎧᎳᎵᏑᏘ
+lang.km	ᎩᎻᎷ
+lang.kn	ᎧᎾᏓ
+lang.ko	ᎪᎵᎠᏂ
+lang.kr	ᎧᏄᎵ
+lang.ks	ᎧᏏᎻᎵ
+lang.ku	ᎫᏗᏏ
+lang.kv	ᎪᎻ
+lang.kw	ᏎᎷᎭ
+lang.ky	ᎩᎵᏣᎢᏍ
+lang.la	ᎳᏘᏂ
+lang.lb	ᎸᎦᏏᎻᏋᎢᏍ
+lang.lg	ᎦᏂᏓ
+lang.li	ᎴᎹᏊᎵᏏ
+lang.ln	ᎵᏂᎦᎳ
+lang.lo	ᎳᎣ
+lang.lt	ᎵᏚᏩᏂᎠᏂ
+lang.lu	ᎷᏆ-ᎧᏔᎦ
+lang.lv	ᎳᏘᏫᎠᏂ
+lang.mg	ᎹᎳᎦᏏ
+lang.mh	ᎹᏌᎵᏏ
+lang.mi	ᎹᏫ
+lang.mk	ᎹᏎᏙᏂᎠᏂ
+lang.ml	ᎹᎳᏯᎳᎻ
+lang.mn	ᎹᏂᎪᎵᎠᏂ
+lang.mr	ᎹᎳᏘ
+lang.ms	ᎹᎴ
+lang.mt	ᎹᎵᏘᏍ
+lang.my	ᏋᎻᏍ
+lang.na	ᏃᎤᎷ
+lang.nb	ᏃᎵᏪᏥᏂ ᏉᎧᎹᎵ
+lang.nd	ᏧᏴᏢ ᏂᏕᏇᎴ
+lang.ne	ᏁᏆᎵ
+lang.ng	ᎾᏙᎦ
+lang.nl	ᏛᏥ
+lang.nn	ᏃᎵᏪᏥᏂ ᎾᎵᏍᎩ
+lang.no	ᏃᎵᏪᏥᏂ
+lang.nr	ᏧᎦᎾᏮ ᏂᏕᏇᎴ
+lang.nv	ᎾᏩᎰ
+lang.ny	ᏂᏯᏂᏣ
+lang.oc	ᎠᏏᏔᏂ
+lang.om	ᎣᎶᎼ
+lang.or	ᎣᏗᎠ
+lang.os	ᎣᏎᏘᎧ
+lang.pa	ᏡᏂᏣᏈ
+lang.pl	ᏉᎵᏍ
+lang.ps	ᏆᏍᏙ
+lang.pt	ᏉᏧᎩᏍ
+lang.qu	ᎨᏧᏩ
+lang.rm	ᎠᏂᎶᎺᏂ
+lang.rn	ᎷᏂᏗ
+lang.ro	ᎶᎹᏂᎠᏂ
+lang.ru	ᏲᏅᎯ
+lang.rw	ᎩᏂᏯᏩᏂᏓ
+lang.sa	ᏍᏂᏍᎩᏗ
+lang.sc	ᏌᏗᏂᎠᏂ
+lang.sd	ᏏᏂᏗ
+lang.se	ᏧᏴᏢ ᏗᏜ ᏌᎻ
+lang.sg	ᏌᏂᎪ
+lang.si	ᏏᎾᎭᎳ
+lang.sk	ᏍᎶᏩᎩ
+lang.sl	ᏍᎶᏫᏂᎠᏂ
+lang.sm	ᏌᎼᏯᏂ
+lang.sn	ᏠᎾ
+lang.so	ᏐᎹᎵ
+lang.sq	ᎠᎵᏇᏂ
+lang.sr	ᏒᏈᎠᏂ
+lang.ss	ᏍᏩᏘ
+lang.st	ᏧᎦᎾᏮ ᏗᏜ ᏐᏠ
+lang.su	ᏑᏂᏓᏂᏏ
+lang.sv	ᏍᏫᏗᏏ
+lang.sw	ᏍᏩᎯᎵ
+lang.ta	ᏔᎻᎵ
+lang.te	ᏖᎷᎦ
+lang.tg	ᏔᏥᎩ
+lang.th	ᏔᏱ
+lang.ti	ᏘᎩᎵᏂᎠ
+lang.tk	ᎠᏂᎬᎾ
+lang.tn	ᏧᏩᎾ
+lang.to	ᏙᎾᎦᏂ
+lang.tr	ᎠᎬᎾ
+lang.ts	ᏦᎾᎦ
+lang.tt	ᏔᏔ
+lang.ty	ᏔᎯᏘᎠᏂ
+lang.ug	ᏫᎦ
+lang.uk	ᏳᎧᎴᏂᎠᏂ
+lang.ur	ᎤᎵᏚ
+lang.uz	ᎤᏍᏇᎩ
+lang.ve	ᏫᏂᏓ
+lang.vi	ᏫᎡᏘᎾᎻᏍ
+lang.vo	ᏬᎳᏊᎩ
+lang.wa	ᏩᎷᎾ
+lang.wo	ᏬᎶᏫ
+lang.xh	ᏠᏌ
+lang.yi	ᏱᏗᏍ
+lang.yo	ᏲᏄᏆ
+lang.za	ᎱᎠᏂ
+lang.zh	ᏓᎶᏂᎨ
+lang.zu	ᏑᎷ
+country.AD	ᎠᏂᏙᎳ
+country.AE	ᏌᏊ ᎢᏳᎾᎵᏍᏔᏅ ᎡᎳᏈ ᎢᎹᎵᏘᏏ
+country.AF	ᎠᏫᎨᏂᏍᏖᏂ
+country.AG	ᎤᏪᏘ & ᏆᏊᏓ
+country.AI	ᎠᏂᎩᎳ
+country.AL	ᎠᎵᏇᏂᏯ
+country.AM	ᎠᎵᎻᏂᎠ
+country.AO	ᎠᏂᎪᎳ
+country.AQ	ᏧᏁᏍᏓᎸ
+country.AR	ᎠᏥᏂᏘᏂᎠ
+country.AS	ᎠᎺᎵᎧ ᏌᎼᎠ
+country.AT	ᎠᏍᏟᏯ
+country.AU	ᎡᎳᏗᏜ
+country.AW	ᎠᎷᏆ
+country.AX	ᎣᎴᏅᏓ ᏚᎦᏚᏛᎢ
+country.AZ	ᎠᏎᏆᏣᏂ
+country.BA	ᏉᏏᏂᎠ & ᎲᏤᎪᏫᎾ
+country.BB	ᏆᏇᏙᏍ
+country.BD	ᏆᏂᎦᎵᏕᏍ
+country.BE	ᏇᎵᏥᎥᎻ
+country.BF	ᏋᎩᎾ ᏩᏐ
+country.BG	ᏊᎵᎨᎵᎠ
+country.BH	ᏆᎭᎴᎢᏂ
+country.BI	ᏋᎷᏂᏗ
+country.BJ	ᏆᏂᎢᏂ
+country.BL	ᎤᏓᏅᏘ ᏆᏕᎳᎻ
+country.BM	ᏆᏊᏓ
+country.BN	ᏊᎾᎢ
+country.BO	ᏉᎵᏫᎠ
+country.BQ	ᎧᎵᏈᎢᏂᎯ ᎾᏍᎩᏁᏛᎳᏂ
+country.BR	ᏆᏏᎵ
+country.BS	ᎾᏍᎩ ᏆᎭᎹᏍ
+country.BT	ᏊᏔᏂ
+country.BV	ᏊᏪ ᎤᎦᏚᏛᎢ
+country.BW	ᏆᏣᏩᎾ
+country.BY	ᏇᎳᎷᏍ
+country.BZ	ᏇᎵᏍ
+country.CA	ᎨᎾᏓ
+country.CC	ᎪᎪᏍ (ᎩᎵᏂ) ᏚᎦᏚᏛᎢ
+country.CD	ᎧᏂᎪ - ᎨᏂᏝᏌ
+country.CF	ᎬᎿᎨᏍᏛ ᎠᏰᏟ ᏍᎦᏚᎩ
+country.CG	ᎧᏂᎪ - ᏆᏌᏩᎵ
+country.CH	ᏍᏫᏍ
+country.CI	ᎢᏬᎵ ᎾᎿ ᎠᎹᏳᎶᏗ
+country.CK	ᎠᏓᏍᏓᏴᎲᏍᎩ ᏚᎦᏚᏛᎢ
+country.CL	ᏥᎵ
+country.CM	ᎧᎹᎷᏂ
+country.CN	ᏓᎶᏂᎨᏍᏛ
+country.CO	ᎪᎸᎻᏈᎢᎠ
+country.CR	ᎪᏍᏓ ᎵᎧ
+country.CU	ᎫᏆ
+country.CV	ᎢᎬᎾᏕᎾ ᎢᏤᏳᏍᏗ
+country.CW	ᎫᎳᎨᎣ
+country.CX	ᏓᏂᏍᏓᏲᎯᎲ ᎤᎦᏚᏛᎢ
+country.CY	ᏌᎢᏆᏍ
+country.CZ	ᏤᎩᎠ
+country.DE	ᎠᏂᏛᏥ
+country.DJ	ᏥᏊᏗ
+country.DK	ᏗᏂᎹᎦ
+country.DM	ᏙᎻᏂᎧ
+country.DO	ᏙᎻᏂᎧᏂ ᏍᎦᏚᎩ
+country.DZ	ᎠᎵᏥᎵᏯ
+country.EC	ᎡᏆᏙᎵ
+country.EE	ᎡᏍᏙᏂᏯ
+country.EG	ᎢᏥᏈᎢ
+country.EH	ᏭᏕᎵᎬ ᏗᏜ ᏌᎮᎳ
+country.ER	ᎡᎵᏟᏯ
+country.ES	ᎠᏂᏍᏆᏂᏱ
+country.ET	ᎢᏗᎣᏈᎠ
+country.FI	ᏫᏂᎦᏙᎯ
+country.FJ	ᏫᏥ
+country.FK	ᏩᎩ ᏚᎦᏚᏛᎢ
+country.FM	ᎹᎢᏉᏂᏏᏯ
+country.FO	ᏪᎶ ᏚᎦᏚᏛᎢ
+country.FR	ᎦᎸᏥᏱ
+country.GA	ᎦᏉᏂ
+country.GB	ᎩᎵᏏᏲ
+country.GD	ᏋᎾᏓ
+country.GE	ᏣᎠᏥᎢ
+country.GF	ᎠᏂᎦᎸᏥ ᎩᎠ
+country.GG	ᎬᏂᏏ
+country.GH	ᎦᎠᎾ
+country.GI	ᏥᏆᎵᏓ
+country.GL	ᎢᏤᏍᏛᏱ
+country.GM	ᎦᎹᏈᎢᎠ
+country.GN	ᎩᎢᏂ
+country.GP	ᏩᏓᎷᏇ
+country.GQ	ᎡᏆᏙᎵᎠᎵ ᎩᎢᏂ
+country.GR	ᎪᎢᎯ
+country.GS	ᏧᎦᏃᏮ ᏣᎠᏥᎢ ᎠᎴ ᎾᏍᎩ ᏧᎦᏃᏮ ᎠᏍᏛᎭᏟ ᏚᎦᏚᏛᎢ
+country.GT	ᏩᏔᎹᎳ
+country.GU	ᏆᎻ
+country.GW	ᎩᎢᏂ-ᏈᏌᎤᏫ
+country.GY	ᎦᏯᎾ
+country.HK	ᎰᏂᎩ ᎪᏂᎩ ᎤᏓᏤᎵᏓ ᏧᏂᎸᏫᏍᏓᏁᏗ ᎢᎬᎾᏕᎾ ᏓᎶᏂᎨᏍᏛ
+country.HM	ᎲᏗ ᎤᎦᏚᏛᎢ ᎠᎴ ᎺᎩᏓᎾᎵᏗ ᏚᎦᏚᏛᎢ
+country.HN	ᎭᏂᏚᎳᏍ
+country.HR	ᎧᎶᎡᏏᎠ
+country.HT	ᎮᎢᏘ
+country.HU	ᎲᏂᎦᎵ
+country.ID	ᎢᏂᏙᏂᏍᏯ
+country.IE	ᎠᏲᎳᏂ
+country.IL	ᎢᏏᎵᏱ
+country.IM	ᎤᏍᏗ ᎤᎦᏚᏛᎢ ᎾᎿ ᎠᏍᎦᏯ
+country.IN	ᎢᏅᏗᎾ
+country.IO	ᏈᏗᏏ ᏴᏫᏯ ᎠᎺᏉ ᎢᎬᎾᏕᏅ
+country.IQ	ᎢᎳᎩ
+country.IR	ᎢᎴᏂ
+country.IS	ᏧᏁᏍᏓᎸᎯ
+country.IT	ᎢᏔᎵ
+country.JE	ᏨᎵᏏ
+country.JM	ᏣᎺᎢᎧ
+country.JO	ᏦᏓᏂ
+country.JP	ᏣᏩᏂᏏ
+country.KE	ᎨᏂᏯ
+country.KG	ᎩᎵᏣᎢᏍ
+country.KH	ᎧᎹᏉᏗᎠᏂ
+country.KI	ᎧᎵᏆᏘ
+country.KM	ᎪᎼᎳᏍ
+country.KN	ᎤᏓᏅᏘ ᎨᏘᏏ ᎠᎴ ᏁᏪᏏ
+country.KP	ᏧᏴᏢ ᎪᎵᎠ
+country.KR	ᏧᎦᏃᏮ ᎪᎵᎠ
+country.KW	ᎫᏪᎢᏘ
+country.KY	ᎨᎢᎹᏂ ᏚᎦᏚᏛᎢ
+country.KZ	ᎧᏎᎧᏍᏕᏂ
+country.LA	ᎴᎣᏍ
+country.LB	ᎴᏆᎾᏂ
+country.LC	ᎤᏓᏅᏘ ᎷᏏᏯ
+country.LI	ᎵᎦᏗᏂᏍᏓᏂ
+country.LK	ᏍᎵ ᎳᏂᎧ
+country.LR	ᎳᏈᎵᏯ
+country.LS	ᎴᏐᏙ
+country.LT	ᎵᏗᏪᏂᎠ
+country.LU	ᎸᎧᏎᏋᎩ
+country.LV	ᎳᏘᏫᎠ
+country.LY	ᎵᏈᏯ
+country.MA	ᎼᎶᎪ
+country.MC	ᎹᎾᎪ
+country.MD	ᎹᎵᏙᏫᎠ
+country.ME	ᎼᏂᏔᏁᎦᎶ
+country.MF	ᎤᏓᏅᏘ ᏡᏡ
+country.MG	ᎹᏓᎦᏍᎧᎵ
+country.MH	ᎹᏌᎵ ᏚᎦᏚᏛᎢ
+country.MK	ᏧᏴᏜ ᎹᏎᏙᏂᏯ
+country.ML	ᎹᎵ
+country.MM	ᎹᏯᎹᎵ (ᏇᎵᎹ)
+country.MN	ᎹᏂᎪᎵᎠ
+country.MO	ᎹᎧᎣ (ᎤᏓᏤᎵᏓ ᏧᏂᎸᏫᏍᏓᏁᏗ ᎢᎬᎾᏕᎾ) ᏣᎢ
+country.MP	ᏧᏴᏢ ᏗᏜ ᎹᎵᎠᎾ ᏚᎦᏚᏛᎢ
+country.MQ	ᎹᏘᏂᎨ
+country.MR	ᎹᏘᎢᏯ
+country.MS	ᎹᏂᏘᏌᎳᏗ
+country.MT	ᎹᎵᏔ
+country.MU	ᎼᎵᏏᎥᏍ
+country.MV	ᎹᎵᏗᏫᏍ
+country.MW	ᎹᎳᏫ
+country.MX	ᎠᏂᏍᏆᏂ
+country.MY	ᎹᎴᏏᎢᎠ
+country.MZ	ᎼᏎᎻᏇᎩ
+country.NA	ᎾᎻᏈᎢᏯ
+country.NC	ᎢᏤ ᎧᎵᏙᏂᎠᏂ
+country.NE	ᎾᎢᏨ
+country.NF	ᏃᎵᏬᎵᎩ ᎤᎦᏚᏛᎢ
+country.NG	ᏂᏥᎵᏯ
+country.NI	ᏂᎧᎳᏆ
+country.NL	ᏁᏛᎳᏂ
+country.NO	ᏃᏪ
+country.NP	ᏁᏆᎵ
+country.NR	ᏃᎤᎷ
+country.NU	ᏂᏳ
+country.NZ	ᎢᏤ ᏏᎢᎴᏂᏗ
+country.OM	ᎣᎺᏂ
+country.PA	ᏆᎾᎹ
+country.PE	ᏇᎷ
+country.PF	ᎠᏂᎦᎸᏥ ᏆᎵᏂᏏᎠ
+country.PG	ᏆᏇ ᎢᏤ ᎩᎢᏂ
+country.PH	ᎠᏂᏈᎵᎩᏃ
+country.PK	ᏆᎩᏍᏖᏂ
+country.PL	ᏉᎳᏂ
+country.PM	ᎤᏓᏅᏘ ᏈᏰ ᎠᎴ ᎻᏇᎶᏂ
+country.PN	ᏈᎧᎵᏂ ᏚᎦᏚᏛᎢ
+country.PR	ᏇᎡᏙ ᎵᎢᎪ
+country.PS	ᏆᎴᏍᏗᏂᎠᏂ ᏄᎬᏫᏳᏌᏕᎩ
+country.PT	ᏉᏥᎦᎳ
+country.PW	ᏆᎴᎠᏫ
+country.PY	ᏆᎳᏇᎢᏯ
+country.QA	ᎧᏔᎵ
+country.RE	ᎴᏳᏂᎠᏂ
+country.RO	ᎶᎹᏂᏯ
+country.RS	ᏒᏈᏯ
+country.RU	ᏲᏂᎢ
+country.RW	ᎶᏩᏂᏓ
+country.SA	ᏌᎤᏗ ᎡᎴᏈᎠ
+country.SB	ᏐᎶᎹᏂ ᏚᎦᏚᏛᎢ
+country.SC	ᏏᎡᏥᎵᏍ
+country.SD	ᏑᏕᏂ
+country.SE	ᏍᏫᏕᏂ
+country.SG	ᏏᏂᎦᏉᎵ
+country.SH	ᎤᏓᏅᏘ ᎮᎵᎾ
+country.SI	ᏍᎶᏫᏂᎠ
+country.SJ	ᏍᏩᎵᏆᎵᏗ ᎠᎴ ᏤᏂ ᎹᏰᏂ
+country.SK	ᏍᎶᏩᎩᎠ
+country.SL	ᏏᎡᎳ ᎴᎣᏂ
+country.SM	ᎤᏓᏅᏘ ᎹᎵᎢᏃ
+country.SN	ᏏᏂᎦᎵ
+country.SO	ᏐᎹᎵ
+country.SR	ᏒᎵᎾᎻ
+country.SS	ᏧᎦᎾᏮ ᏑᏕᏂ
+country.ST	ᏌᎣ ᏙᎺ ᎠᎴ ᏈᏂᏏᏇ
+country.SV	ᎡᎵᏌᎵᏆᏙᎵ
+country.SX	ᏏᏂᏘ ᎹᏘᏂ
+country.SY	ᏏᎵᎠ
+country.SZ	ᎡᏍᏩᏘᏂ
+country.TC	ᎠᏂᏛᎵᎩ ᎠᎴ ᎨᎢᎪ ᏚᎦᏚᏛᎢ
+country.TD	ᏣᏗ
+country.TF	ᎠᏂᎦᎸᏥ ᏧᎦᎾᏮ ᎦᏙᎯ ᎤᎵᏍᏛᎢ
+country.TG	ᏙᎪ
+country.TH	ᏔᏯᎴᏂ
+country.TJ	ᏔᏥᎩᏍᏕᏂ
+country.TK	ᏙᎨᎳᏭ
+country.TL	ᏘᎼᎵ-ᎴᏍᏖ
+country.TM	ᏛᎵᎩᎺᏂᏍᏔᏂ
+country.TN	ᏚᏂᏏᏍᎠ
+country.TO	ᏙᎾᎦ
+country.TR	ᎬᏃ
+country.TT	ᏟᏂᏕᏗ ᎠᎴ ᏙᏆᎪ
+country.TV	ᏚᏩᎷ
+country.TW	ᏔᎢᏩᏂ
+country.TZ	ᏖᏂᏏᏂᏯ
+country.UA	ᏳᎧᎴᏂ
+country.UG	ᏳᎦᏂᏓ
+country.UM	U.S. ᎠᏍᏛ ᏚᎦᏚᏛᎢ
+country.US	ᏌᏊ ᎢᏳᎾᎵᏍᏔᏅ ᏍᎦᏚᎩ
+country.UY	ᏳᎷᏇ
+country.UZ	ᎤᏍᏇᎩᏍᏖᏂ
+country.VA	ᎠᏥᎳᏁᏠ ᎦᏚᎲ
+country.VC	ᎤᏓᏅᏘ ᏫᏂᏏᏂᏗ ᎠᎴ ᎾᏍᎩ ᏇᎾᏗᏁᏍ
+country.VE	ᏪᏁᏑᏪᎳ
+country.VG	ᏈᏗᏍ ᎠᏒᏂᎸ ᏂᎨᏒᎾ ᏚᎦᏚᏛᎢ
+country.VI	U.S. ᎠᏒᏂᎸ ᏂᎨᏒᎾ ᏚᎦᏚᏛᎢ
+country.VN	ᏫᎡᏘᎾᎻ
+country.VU	ᏩᏂᎤᏩᏚ
+country.WF	ᏩᎵᏍ ᎠᎴ ᏊᏚᎾ
+country.WS	ᏌᎼᎠ
+country.YE	ᏰᎺᏂ
+country.YT	ᎺᏯᏖ
+country.ZA	ᏧᎦᎾᏮ ᎬᎿᎨᏍᏛ
+country.ZM	ᏌᎻᏈᏯ
+country.ZW	ᏏᎻᏆᏇ
+cur.USD	$
+cur.PHP

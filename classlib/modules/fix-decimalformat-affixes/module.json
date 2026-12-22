@@ -1,0 +1,7 @@
+{
+  "title": "DecimalFormat: prefixes and suffixes are never null",
+  "description": "In the JDK, getPositivePrefix/getNegativePrefix/getPositiveSuffix/getNegativeSuffix return \"\" when the pattern has none; TeaVM returned null (and Scanner, which relies on the JDK behaviour, failed with a NullPointerException).",
+  "origin": "compu.tr",
+  "license": "Apache-2.0",
+  "mixins": [{ "target": "org/teavm/classlib/java/text/TDecimalFormat", "source": "mixins/TDecimalFormat__Mixin.java" }]
+}

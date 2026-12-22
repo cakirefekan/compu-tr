@@ -1,0 +1,29 @@
+<?php
+// Local preview of public/ with the headers the site needs (php -S localhost:8092 scripts/dev-router.php).
+// Cross-origin isolation (COOP + COEP) lets the console use SharedArrayBuffer for real input.
+header('Cross-Origin-Opener-Policy: same-origin');
+header('Cross-Origin-Embedder-Policy: require-corp');
+header('Cross-Origin-Resource-Policy: same-origin');
+header('Cache-Control: no-cache');
+$root = realpath(__DIR__ . '/../public');
+$path = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+// conformance tests (tests/), local only: /__tests/<file>
+if (str_starts_with($path, '/__tests/')) {
+    $root = realpath(__DIR__ . '/../tests');
+    $path = substr($path, 8);
+}
+$file = realpath($root . $path);
+if ($file && is_dir($file)) {
+    $file = realpath($file . '/index.html');
+}
+if (!$file || !str_starts_with($file, $root) || !is_file($file)) {
+    http_response_code(404);
+    $file = $root . '/404.html';
+    if (!is_file($file)) { echo 'Not found'; return true; }
+}
+$types = ['html' => 'text/html; charset=utf-8', 'js' => 'text/javascript; charset=utf-8', 'mjs' => 'text/javascript; charset=utf-8',
+    'css' => 'text/css; charset=utf-8', 'json' => 'application/json', 'webmanifest' => 'application/manifest+json', 'wasm' => 'application/wasm',
+    'svg' => 'image/svg+xml', 'png' => 'image/png', 'ico' => 'image/x-icon', 'txt' => 'text/plain; charset=utf-8', 'java' => 'text/plain; charset=utf-8', 'c' => 'text/plain; charset=utf-8', 'h' => 'text/plain; charset=utf-8'];
+header('Content-Type: ' . ($types[strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? 'application/octet-stream'));
+readfile($file);
+return true;

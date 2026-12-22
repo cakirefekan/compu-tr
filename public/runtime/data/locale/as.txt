@@ -1,0 +1,435 @@
+dfs	০	,	.	‰	%	#	;	-	E	∞	NaN	.	,	¤	XXX	%	‰	-
+eras	খ্ৰীঃ পূঃ	খ্ৰীঃ
+months	জানুৱাৰী	ফেব্ৰুৱাৰী	মাৰ্চ	এপ্ৰিল	মে’	জুন	জুলাই	আগষ্ট	ছেপ্তেম্বৰ	অক্টোবৰ	নৱেম্বৰ	ডিচেম্বৰ	
+shortMonths	জানু	ফেব্ৰু	মাৰ্চ	এপ্ৰিল	মে’	জুন	জুলাই	আগ	ছেপ্তে	অক্টো	নৱে	ডিচে	
+weekdays		দেওবাৰ	সোমবাৰ	মঙ্গলবাৰ	বুধবাৰ	বৃহস্পতিবাৰ	শুক্ৰবাৰ	শনিবাৰ
+shortWeekdays		দেও	সোম	মঙ্গল	বুধ	বৃহ	শুক্ৰ	শনি
+date	EEEE, d MMMM, y	d MMMM, y	dd-MM-y	d-M-y
+time	a h.mm.ss zzzz	a h.mm.ss z	a h.mm.ss	a h.mm
+lang.aa	আফাৰ
+lang.ab	আবখাজিয়ান
+lang.af	আফ্ৰিকানছ্
+lang.ak	আকান
+lang.am	আমহাৰিক
+lang.an	আৰ্গোনিজ
+lang.ar	আৰবী
+lang.as	অসমীয়া
+lang.av	আভেৰিক
+lang.ay	আয়মাৰা
+lang.az	আজেৰবাইজানী
+lang.ba	বাছখিৰ
+lang.be	বেলাৰুছীয়
+lang.bg	বুলগেৰীয়
+lang.bi	বিছলামা
+lang.bm	বামবাৰা
+lang.bn	বাংলা
+lang.bo	তিব্বতী
+lang.br	ব্ৰেটন
+lang.bs	বছনীয়
+lang.ca	কাতালান
+lang.ce	চেচেন
+lang.ch	চামোৰো
+lang.co	কোৰ্ছিকান
+lang.cs	চেক
+lang.cu	চাৰ্চ শ্লেভিক
+lang.cv	চুভাচ
+lang.cy	ৱেলচ
+lang.da	ডেনিচ
+lang.de	জাৰ্মান
+lang.dv	দিবেহি
+lang.dz	জোংখা
+lang.ee	ইৱে
+lang.el	গ্ৰীক
+lang.en	ইংৰাজী
+lang.eo	এস্পেৰান্তো
+lang.es	স্পেনিচ
+lang.et	এষ্টোনিয়
+lang.eu	বাস্ক
+lang.fa	ফাৰ্ছী
+lang.ff	ফুলাহ
+lang.fi	ফিনিচ
+lang.fj	ফিজিয়ান
+lang.fo	ফাৰোইজ
+lang.fr	ফ্ৰেন্স
+lang.fy	ৱেষ্টাৰ্ণ ফ্ৰিছিয়ান
+lang.ga	আইৰিচ
+lang.gd	স্কটিচ গেইলিক
+lang.gl	গেলিচিয়ান
+lang.gn	গুৱাৰাণী
+lang.gu	গুজৰাটী
+lang.gv	মেংক্স
+lang.ha	হাউছা
+lang.he	হিব্ৰু
+lang.hi	হিন্দী
+lang.hr	ক্ৰোৱেচিয়ান
+lang.ht	হেইটিয়ান ক্ৰিয়ল
+lang.hu	হাঙ্গেৰিয়ান
+lang.hy	আৰ্মেনীয়
+lang.hz	হেৰেৰো
+lang.ia	ইণ্টাৰলিংগুৱা
+lang.id	ইণ্ডোনেচিয়
+lang.ie	ইণ্টাৰলিংগুৱে
+lang.ig	ইগ্বো
+lang.ii	ছিচুৱান ই
+lang.in	ইণ্ডোনেচিয়
+lang.io	ইডো
+lang.is	আইচলেণ্ডিক
+lang.it	ইটালিয়ান
+lang.iu	ইনুক্টিটুট
+lang.iw	হিব্ৰু
+lang.ja	জাপানী
+lang.ji	ইদ্দিছ
+lang.jv	জাভানী
+lang.ka	জৰ্জিয়ান
+lang.ki	কিকুয়ু
+lang.kj	কুয়ানিয়ামা
+lang.kk	কাজাখ
+lang.kl	কালালিছুট
+lang.km	খমেৰ
+lang.kn	কানাড়া
+lang.ko	কোৰিয়ান
+lang.kr	কানুৰি
+lang.ks	কাশ্মিৰী
+lang.ku	কুৰ্ডিচ
+lang.kv	কোমি
+lang.kw	কোৰ্নিচ
+lang.ky	কিৰ্গিজ
+lang.la	লেটিন
+lang.lb	লাক্সেমবাৰ্গিচ
+lang.lg	গান্দা
+lang.li	লিম্বুৰ্গিচ
+lang.ln	লিংগালা
+lang.lo	লাও
+lang.lt	লিথুৱানিয়ান
+lang.lu	লুবা-কাটাংগা
+lang.lv	লাটভিয়ান
+lang.mg	মালাগাছী
+lang.mh	মাৰ্চলিজ
+lang.mi	মাওৰি
+lang.mk	মেচিডোনীয়
+lang.ml	মালায়ালম
+lang.mn	মংগোলীয়
+lang.mr	মাৰাঠী
+lang.ms	মালয়
+lang.mt	মাল্টিজ
+lang.my	বাৰ্মীজ
+lang.na	নাউৰু
+lang.nb	নৰৱেজিয়ান বোকমাল
+lang.nd	উত্তৰ নিবেবেলে
+lang.ne	নেপালী
+lang.ng	এন্দোঙ্গা
+lang.nl	ডাচ
+lang.nn	নৰৱেজিয়ান নায়নোৰ্স্ক
+lang.no	নৰৱেজিয়ান
+lang.nr	দক্ষিণ দেবেল
+lang.nv	নাভাজো
+lang.ny	ন্যাঞ্জা
+lang.oc	অ’চিটান
+lang.om	ওৰোমো
+lang.or	ওড়িয়া
+lang.os	ওছেটিক
+lang.pa	পাঞ্জাবী
+lang.pl	প’লিচ
+lang.ps	পুস্ত
+lang.pt	পৰ্তুগীজ
+lang.qu	কুৱেচুৱা
+lang.rm	ৰোমানচ
+lang.rn	ৰুন্দি
+lang.ro	ৰোমানীয়
+lang.ru	ৰাছিয়ান
+lang.rw	কিনয়াৰোৱাণ্ডা
+lang.sa	সংস্কৃত
+lang.sc	ছাৰ্ডিনিয়ান
+lang.sd	সিন্ধী
+lang.se	উদীচ্য ছামি
+lang.sg	ছাঙ্গো
+lang.si	সিংহলা
+lang.sk	শ্লোভাক
+lang.sl	শ্লোভেনিয়ান
+lang.sm	ছামোন
+lang.sn	চোনা
+lang.so	ছোমালি
+lang.sq	আলবেনীয়
+lang.sr	ছাৰ্বিয়ান
+lang.ss	স্বাতি
+lang.st	দাক্ষিণাত্য ছোথো
+lang.su	ছুণ্ডানীজ
+lang.sv	ছুইডিচ
+lang.sw	স্বাহিলি
+lang.ta	তামিল
+lang.te	তেলুগু
+lang.tg	তাজিক
+lang.th	থাই
+lang.ti	টিগৰিনিয়া
+lang.tk	তুৰ্কমেন
+lang.tn	ছোৱানা
+lang.to	টোঙ্গান
+lang.tr	তুৰ্কী
+lang.ts	ছোঙ্গা
+lang.tt	তাতাৰ
+lang.ty	তাহিতিয়ান
+lang.ug	উইঘুৰ
+lang.uk	ইউক্ৰেইনীয়
+lang.ur	উৰ্দু
+lang.uz	উজবেক
+lang.ve	ভেণ্ডা
+lang.vi	ভিয়েটনামী
+lang.vo	ভোলাপুক
+lang.wa	ৱালুন
+lang.wo	ৱোলাফ
+lang.xh	হোছা
+lang.yi	ইদ্দিছ
+lang.yo	ইউৰুবা
+lang.za	ঝুৱাং
+lang.zh	চীনা
+lang.zu	ঝুলু
+country.AD	আন্দোৰা
+country.AE	সংযুক্ত আৰব আমিৰাত
+country.AF	আফগানিস্তান
+country.AG	এণ্টিগুৱা আৰু বাৰ্বুডা
+country.AI	এনগুইলা
+country.AL	আলবেনিয়া
+country.AM	আৰ্মেনিয়া
+country.AO	এংগোলা
+country.AQ	এণ্টাৰ্কটিকা
+country.AR	আৰ্জেণ্টিনা
+country.AS	আমেৰিকান চামোৱা
+country.AT	অষ্ট্ৰিয়া
+country.AU	অষ্ট্ৰেলিয়া
+country.AW	আৰুবা
+country.AX	আলণ্ড দ্বীপপুঞ্জ
+country.AZ	আজাৰবেইজান
+country.BA	ব’ছনিয়া আৰু হাৰ্জেগ’ভিনা
+country.BB	বাৰ্বাডোচ
+country.BD	বাংলাদেশ
+country.BE	বেলজিয়াম
+country.BF	বুৰকিনা ফাচো
+country.BG	বুলগেৰিয়া
+country.BH	বাহৰেইন
+country.BI	বুৰুণ্ডি
+country.BJ	বেনিন
+country.BL	ছেইণ্ট বাৰ্থলেমে
+country.BM	বাৰ্মুডা
+country.BN	ব্ৰুনেই
+country.BO	বলিভিয়া
+country.BQ	কেৰিবিয়ান নেদাৰলেণ্ডছ
+country.BR	ব্ৰাজিল
+country.BS	বাহামাছ
+country.BT	ভুটান
+country.BV	বুভে দ্বীপ
+country.BW	ব’টচোৱানা
+country.BY	বেলাৰুছ
+country.BZ	বেলিজ
+country.CA	কানাডা
+country.CC	কোকোচ (কীলিং) দ্বীপপুঞ্জ
+country.CD	কঙ্গো - কিনচাছা
+country.CF	মধ্য আফ্রিকান প্রজাতন্ত্র
+country.CG	কঙ্গো - ব্রাজাভিল
+country.CH	চুইজাৰলেণ্ড
+country.CI	কোটে ডি আইভৰ
+country.CK	কুক দ্বীপপুঞ্জ
+country.CL	চিলি
+country.CM	কেমেৰুণ
+country.CN	চীন
+country.CO	কলম্বিয়া
+country.CR	কোষ্টা ৰিকা
+country.CU	কিউবা
+country.CV	কেপ ভার্দে
+country.CW	কুৰাকাও
+country.CX	খ্ৰীষ্টমাছ দ্বীপ
+country.CY	চাইপ্ৰাছ
+country.CZ	চিজেচিয়া
+country.DE	জাৰ্মানী
+country.DJ	জিবুটি
+country.DK	ডেনমাৰ্ক
+country.DM	ড’মিনিকা
+country.DO	ড’মিনিকান ৰিপাব্লিক
+country.DZ	আলজেৰিয়া
+country.EC	ইকুৱেডৰ
+country.EE	ইষ্টোনিয়া
+country.EG	ইজিপ্ত
+country.EH	পশ্চিমীয় ছাহাৰা
+country.ER	এৰিত্ৰিয়া
+country.ES	স্পেইন
+country.ET	ইথিঅ’পিয়া
+country.FI	ফিনলেণ্ড
+country.FJ	ফিজি
+country.FK	ফকলেণ্ড দ্বীপপুঞ্জ
+country.FM	মাইক্ৰোনেচিয়া
+country.FO	ফাৰো দ্বীপপুঞ্জ
+country.FR	ফ্ৰান্স
+country.GA	গেবন
+country.GB	সংযুক্ত ৰাজ্য
+country.GD	গ্ৰেনাডা
+country.GE	জৰ্জিয়া
+country.GF	ফ্ৰান্স গয়ানা
+country.GG	গোৰেনচি
+country.GH	ঘানা
+country.GI	জিব্ৰাল্টৰ
+country.GL	গ্ৰীণলেণ্ড
+country.GM	গাম্বিয়া
+country.GN	গিনি
+country.GP	গুৱাডেলুপ
+country.GQ	ইকুৱেটৰিয়েল গিনি
+country.GR	গ্ৰীচ
+country.GS	দক্ষিণ জৰ্জিয়া আৰু দক্ষিণ চেণ্ডৱিচ দ্বীপপুঞ্জ
+country.GT	গুৱাটেমালা
+country.GU	গুৱাম
+country.GW	গিনি-বিছাও
+country.GY	গায়ানা
+country.HK	হং কং এছ. এ. আৰ. চীন
+country.HM	হাৰ্ড দ্বীপ আৰু মেকডোনাল্ড দ্বীপপুঞ্জ
+country.HN	হন্দুৰাছ
+country.HR	ক্ৰোৱেছিয়া
+country.HT	হাইটি
+country.HU	হাংগেৰী
+country.ID	ইণ্ডোনেচিয়া
+country.IE	আয়াৰলেণ্ড
+country.IL	ইজৰাইল
+country.IM	আইল অফ মেন
+country.IN	ভাৰত
+country.IO	ব্ৰিটিছ ইণ্ডিয়ান অ’চন টেৰিট’ৰি
+country.IQ	ইৰাক
+country.IR	ইৰান
+country.IS	আইচলেণ্ড
+country.IT	ইটালি
+country.JE	জাৰ্চি
+country.JM	জামাইকা
+country.JO	জৰ্ডান
+country.JP	জাপান
+country.KE	কেনিয়া
+country.KG	কিৰ্গিজস্তান
+country.KH	কম্বোডিয়া
+country.KI	কিৰিবাটি
+country.KM	কোমোৰোজ
+country.KN	ছেইণ্ট কিটছ আৰু নেভিছ
+country.KP	উত্তৰ কোৰিয়া
+country.KR	দক্ষিণ কোৰিয়া
+country.KW	কুৱেইট
+country.KY	কেইমেন দ্বীপপুঞ্জ
+country.KZ	কাজাখাস্তান
+country.LA	লাওচ
+country.LB	লেবানন
+country.LC	ছেইণ্ট লুচিয়া
+country.LI	লিচটেনষ্টেইন
+country.LK	শ্রীলংকা
+country.LR	লিবেৰিয়া
+country.LS	লেছ’থ’
+country.LT	লিথুৱানিয়া
+country.LU	লাক্সেমবাৰ্গ
+country.LV	লাটভিয়া
+country.LY	লিবিয়া
+country.MA	মৰক্কো
+country.MC	মোনাকো
+country.MD	মোলডোভা
+country.ME	মণ্টেনেগ্ৰু
+country.MF	ছেইণ্ট মাৰ্টিন
+country.MG	মাদাগাস্কাৰ
+country.MH	মাৰ্শ্বাল দ্বীপপুঞ্জ
+country.MK	উত্তৰ মেচিডোনীয়া
+country.ML	মালি
+country.MM	ম্যানমাৰ (বাৰ্মা)
+country.MN	মঙ্গোলিয়া
+country.MO	মাকাও এছ. এ. আৰ. চীন
+country.MP	উত্তৰ মাৰিয়ানা দ্বীপপুঞ্জ
+country.MQ	মাৰ্টিনিক
+country.MR	মাউৰিটানিয়া
+country.MS	ম’ণ্টছেৰাট
+country.MT	মাল্টা
+country.MU	মৰিছাছ
+country.MV	মালদ্বীপ
+country.MW	মালাৱি
+country.MX	মেক্সিকো
+country.MY	মালয়েচিয়া
+country.MZ	ম’জামবিক
+country.NA	নামিবিয়া
+country.NC	নিউ কেলিডোনিয়া
+country.NE	নাইজাৰ
+country.NF	ন’ৰফ’ক দ্বীপ
+country.NG	নাইজেৰিয়া
+country.NI	নিকাৰাগুৱা
+country.NL	নেডাৰলেণ্ড
+country.NO	নৰৱে
+country.NP	নেপাল
+country.NR	নাউৰু
+country.NU	নিউ
+country.NZ	নিউজিলেণ্ড
+country.OM	ওমান
+country.PA	পানামা
+country.PE	পেৰু
+country.PF	ফ্ৰান্স পোলেনচিয়া
+country.PG	পাপুৱা নিউ গিনি
+country.PH	ফিলিপাইনছ
+country.PK	পাকিস্তান
+country.PL	পোলেণ্ড
+country.PM	ছেইণ্ট পিয়েৰে আৰু মিকিউৱেলন
+country.PN	পিটকেইৰ্ণ দ্বীপপুঞ্জ
+country.PR	পুৱেৰ্টো ৰিকো
+country.PS	ফিলিস্তিন অঞ্চল
+country.PT	পৰ্তুগাল
+country.PW	পালাউ
+country.PY	পাৰাগুৱে
+country.QA	কাটাৰ
+country.RE	ৰিইউনিয়ন
+country.RO	ৰোমানিয়া
+country.RS	ছাৰ্বিয়া
+country.RU	ৰাছিয়া
+country.RW	ৰোৱাণ্ডা
+country.SA	চৌডি আৰবিয়া
+country.SB	চোলোমোন দ্বীপপুঞ্জ
+country.SC	ছিচিলিছ
+country.SD	চুডান
+country.SE	চুইডেন
+country.SG	ছিংগাপুৰ
+country.SH	ছেইণ্ট হেলেনা
+country.SI	শ্লোভেনিয়া
+country.SJ	চাভালবাৰ্ড আৰু জন মেয়ন
+country.SK	শ্লোভাকিয়া
+country.SL	চিয়েৰা লিঅ’ন
+country.SM	চান মাৰিনো
+country.SN	চেনেগাল
+country.SO	চোমালিয়া
+country.SR	ছুৰিনাম
+country.SS	দক্ষিণ চুডান
+country.ST	চাও টোমে আৰু প্ৰিনচিপে
+country.SV	এল ছেলভেড’ৰ
+country.SX	চিণ্ট মাৰ্টেন
+country.SY	চিৰিয়া
+country.SZ	ইচ্চুটিনি
+country.TC	টাৰ্কছ অৰু কেইক’ছ দ্বীপপুঞ্জ
+country.TD	চাড
+country.TF	দক্ষিণ ফ্ৰান্সৰ অঞ্চল
+country.TG	টোগো
+country.TH	থাইলেণ্ড
+country.TJ	তাজিকিস্তান
+country.TK	টোকেলাউ
+country.TL	টিমোৰ-লেচটে
+country.TM	তুৰ্কমেনিস্তান
+country.TN	টুনিচিয়া
+country.TO	টংগা
+country.TR	তুৰ্কিয়ে
+country.TT	ট্ৰিনিডাড আৰু টোবাগো
+country.TV	টুভালু
+country.TW	টাইৱান
+country.TZ	তাঞ্জানিয়া
+country.UA	ইউক্ৰেইন
+country.UG	উগাণ্ডা
+country.UM	ইউ. এছ. আউটলায়িং দ্বীপপুঞ্জ
+country.US	মাৰ্কিন যুক্তৰাষ্ট্ৰ
+country.UY	উৰুগুৱে
+country.UZ	উজবেকিস্তান
+country.VA	ভেটিকান চিটি
+country.VC	ছেইণ্ট ভিনচেণ্ট আৰু গ্ৰীণাডাইনছ
+country.VE	ভেনিজুৱেলা
+country.VG	ব্ৰিটিছ ভাৰ্জিন দ্বীপপুঞ্জ
+country.VI	ইউ. এছ. ভাৰ্জিন দ্বীপপুঞ্জ
+country.VN	ভিয়েটনাম
+country.VU	ভানাটু
+country.WF	ৱালিছ আৰু ফুটুনা
+country.WS	চামোৱা
+country.YE	য়েমেন
+country.YT	মায়োট্টে
+country.ZA	দক্ষিণ আফ্রিকা
+country.ZM	জাম্বিয়া
+country.ZW	জিম্বাবৱে
+cur.PHP

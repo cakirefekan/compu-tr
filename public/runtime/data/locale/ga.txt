@@ -1,0 +1,431 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	Nuimh	.	,	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	RC	AD
+ampm	r.n.	i.n.
+months	Eanáir	Feabhra	Márta	Aibreán	Bealtaine	Meitheamh	Iúil	Lúnasa	Meán Fómhair	Deireadh Fómhair	Samhain	Nollaig	
+shortMonths	Ean	Feabh	Márta	Aib	Beal	Meith	Iúil	Lún	MFómh	DFómh	Samh	Noll	
+weekdays		Dé Domhnaigh	Dé Luain	Dé Máirt	Dé Céadaoin	Déardaoin	Dé hAoine	Dé Sathairn
+shortWeekdays		Domh	Luan	Máirt	Céad	Déar	Aoine	Sath
+date	EEEE d MMMM y	d MMMM y	d MMM y	dd/MM/y
+lang.aa	Afáiris
+lang.ab	Abcáisis
+lang.ae	Aivéistis
+lang.af	Afracáinis
+lang.ak	Acáinis
+lang.am	Amáiris
+lang.an	Aragóinis
+lang.ar	Araibis
+lang.as	Asaimis
+lang.av	Aváiris
+lang.ay	Aidhmiris
+lang.az	Asarbaiseáinis
+lang.ba	Baiscíris
+lang.be	Bealarúisis
+lang.bg	Bulgáiris
+lang.bi	Bioslaimis
+lang.bm	Bambairis
+lang.bn	Beangáilis
+lang.bo	Tibéidis
+lang.br	Briotáinis
+lang.bs	Boisnis
+lang.ca	Catalóinis
+lang.ce	Seisnis
+lang.ch	Seamóiris
+lang.co	Corsaicis
+lang.cr	Craís
+lang.cs	Seicis
+lang.cu	Slavais na hEaglaise
+lang.cv	Suvaisis
+lang.cy	Breatnais
+lang.da	Danmhairgis
+lang.de	Gearmáinis
+lang.dv	Divéihis
+lang.dz	Seoinicis
+lang.ee	Éabhais
+lang.el	Gréigis
+lang.en	Béarla
+lang.es	Spáinnis
+lang.et	Eastóinis
+lang.eu	Bascais
+lang.fa	Peirsis
+lang.ff	Fuláinis
+lang.fi	Fionlainnis
+lang.fj	Fidsis
+lang.fo	Faróis
+lang.fr	Fraincis
+lang.fy	Freaslainnis Iartharach
+lang.ga	Gaeilge
+lang.gd	Gaeilge na hAlban
+lang.gl	Gailísis
+lang.gn	Guaráinis
+lang.gu	Gúisearáitis
+lang.gv	Manainnis
+lang.ha	Hásais
+lang.he	Eabhrais
+lang.hi	Hiondúis
+lang.ho	Motúis Hírí
+lang.hr	Cróitis
+lang.ht	Críol Háítí
+lang.hu	Ungáiris
+lang.hy	Airméinis
+lang.hz	Heiréiris
+lang.id	Indinéisis
+lang.ig	Íogbóis
+lang.ii	Ís Shichuan
+lang.ik	Iniúipiaicis
+lang.in	Indinéisis
+lang.io	Ídis
+lang.is	Íoslainnis
+lang.it	Iodáilis
+lang.iu	Ionúitis
+lang.iw	Eabhrais
+lang.ja	Seapáinis
+lang.ji	Giúdais
+lang.jv	Iáivis
+lang.ka	Seoirsis
+lang.kg	Congóis
+lang.ki	Ciocúis
+lang.kj	Cuainiáimis
+lang.kk	Casaicis
+lang.km	Ciméiris
+lang.kn	Cannadais
+lang.ko	Cóiréis
+lang.kr	Canúiris
+lang.ks	Caismíris
+lang.ku	Coirdis
+lang.kv	Coimis
+lang.kw	Coirnis
+lang.ky	Cirgisis
+lang.la	Laidin
+lang.lb	Lucsambuirgis
+lang.lg	Lugandais
+lang.li	Liombuirgis
+lang.ln	Liongáilis
+lang.lo	Laoisis
+lang.lt	Liotuáinis
+lang.lu	Lúba-Cataingis
+lang.lv	Laitvis
+lang.mg	Malagáisis
+lang.mh	Mairsillis
+lang.mi	Maorais
+lang.mk	Macadóinis
+lang.ml	Mailéalaimis
+lang.mn	Mongóilis
+lang.mr	Maraitis
+lang.ms	Malaeis
+lang.mt	Máltais
+lang.my	Burmais
+lang.na	Nárúis
+lang.nb	Bocmál
+lang.nd	N-deibéilis an Tuaiscirt
+lang.ne	Neipeailis
+lang.ng	Ndongais
+lang.nl	Ollainnis
+lang.nn	Nua-Ioruais
+lang.no	Ioruais
+lang.nr	Ndeibéilis an Deiscirt
+lang.nv	Navachóis
+lang.ny	Siséivis
+lang.oc	Ocsatáinis
+lang.oj	Óisibis
+lang.om	Oraimis
+lang.os	Oiséitis
+lang.pa	Puinseáibis
+lang.pi	Páilis
+lang.pl	Polainnis
+lang.ps	Paistis
+lang.pt	Portaingéilis
+lang.qu	Ceatsuais
+lang.rm	Rómainis
+lang.rn	Rúindis
+lang.ro	Rómáinis
+lang.ru	Rúisis
+lang.rw	Ciniaruaindis
+lang.sa	Sanscrait
+lang.sc	Sairdínis
+lang.sd	Sindis
+lang.se	Sáimis an Tuaiscirt
+lang.sg	Sangóis
+lang.si	Siolóinis
+lang.sk	Slóvaicis
+lang.sl	Slóivéinis
+lang.sm	Samóis
+lang.sn	Seoinis
+lang.so	Somáilis
+lang.sq	Albáinis
+lang.sr	Seirbis
+lang.ss	Suaisis
+lang.st	Sútúis an Deiscirt
+lang.su	Sundais
+lang.sv	Sualainnis
+lang.sw	Svahaílis
+lang.ta	Tamailis
+lang.te	Teileagúis
+lang.tg	Taidsícis
+lang.th	Téalainnis
+lang.ti	Tigrinis
+lang.tk	Tuircméinis
+lang.tl	Tagálaigis
+lang.tn	Suáinis
+lang.to	Tongais
+lang.tr	Tuircis
+lang.ts	Songais
+lang.tt	Tatairis
+lang.tw	Tíbhis
+lang.ty	Taihítis
+lang.ug	Uigiúiris
+lang.uk	Úcráinis
+lang.ur	Urdúis
+lang.uz	Úisbéiceastáinis
+lang.ve	Veindis
+lang.vi	Vítneaimis
+lang.wa	Vallúnais
+lang.wo	Volaifis
+lang.xh	Cóisis
+lang.yi	Giúdais
+lang.yo	Iarúibis
+lang.za	Siuáingis
+lang.zh	Sínis
+lang.zu	Súlúis
+country.AD	Andóra
+country.AE	Aontas na nÉimíríochtaí Arabacha
+country.AF	an Afganastáin
+country.AG	Antigua agus Barbúda
+country.AI	Angaíle
+country.AL	an Albáin
+country.AM	an Airméin
+country.AO	Angóla
+country.AQ	Antartaice
+country.AR	an Airgintín
+country.AS	Samó Mheiriceá
+country.AT	an Ostair
+country.AU	an Astráil
+country.AW	Arúba
+country.AX	Oileáin Åland
+country.AZ	an Asarbaiseáin
+country.BA	an Bhoisnia agus an Heirseagaivéin
+country.BB	Barbadós
+country.BD	an Bhanglaidéis
+country.BE	an Bheilg
+country.BF	Buircíne Fasó
+country.BG	an Bhulgáir
+country.BH	Bairéin
+country.BI	an Bhurúin
+country.BJ	Beinin
+country.BL	Saint Barthélemy
+country.BM	Beirmiúda
+country.BN	Brúiné
+country.BO	an Bholaiv
+country.BQ	an Ísiltír Chairibeach
+country.BR	an Bhrasaíl
+country.BS	na Bahámaí
+country.BT	an Bhútáin
+country.BV	Oileán Bouvet
+country.BW	an Bhotsuáin
+country.BY	an Bhealarúis
+country.BZ	an Bheilís
+country.CA	Ceanada
+country.CC	Oileáin Cocos (Keeling)
+country.CD	Poblacht Dhaonlathach an Chongó
+country.CF	Poblacht na hAfraice Láir
+country.CG	Congó-Brazzaville
+country.CH	an Eilvéis
+country.CI	An Cósta Eabhair
+country.CK	Oileáin Cook
+country.CL	an tSile
+country.CM	Camarún
+country.CN	an tSín
+country.CO	an Cholóim
+country.CR	Cósta Ríce
+country.CU	Cúba
+country.CV	Rinn Verde
+country.CW	Cúrasó
+country.CX	Oileán na Nollag
+country.CY	an Chipir
+country.CZ	an tSeicia
+country.DE	an Ghearmáin
+country.DK	an Danmhairg
+country.DM	Doiminice
+country.DO	an Phoblacht Dhoiminiceach
+country.DZ	An Ailgéir
+country.EC	Eacuadór
+country.EE	an Eastóin
+country.EG	An Éigipt
+country.EH	An Sahára Thiar
+country.ER	an Eiritré
+country.ES	an Spáinn
+country.ET	an Aetóip
+country.FI	an Fhionlainn
+country.FJ	Fidsí
+country.FK	Oileáin Fháclainne
+country.FM	an Mhicrinéis
+country.FO	Oileáin Fharó
+country.FR	an Fhrainc
+country.GA	an Ghabúin
+country.GB	an Ríocht Aontaithe
+country.GD	Greanáda
+country.GE	an tSeoirsia
+country.GF	Guáin na Fraince
+country.GG	Geansaí
+country.GH	Gána
+country.GI	Giobráltar
+country.GL	an Ghraonlainn
+country.GM	An Ghaimbia
+country.GN	An Ghuine
+country.GP	Guadalúip
+country.GQ	an Ghuine Mheánchiorclach
+country.GR	an Ghréig
+country.GS	An tSeoirsia Theas agus Oileáin Sandwich Theas
+country.GT	Guatamala
+country.GW	Guine Bissau
+country.GY	An Ghuáin
+country.HK	Sainréigiún Riaracháin Hong Cong, Daonphoblacht na Síne
+country.HM	Oileán Heard agus Oileáin McDonald
+country.HN	Hondúras
+country.HR	an Chróit
+country.HT	Háítí
+country.HU	an Ungáir
+country.ID	an Indinéis
+country.IE	Éire
+country.IL	Iosrael
+country.IM	Oileán Mhanann
+country.IN	an India
+country.IO	Críoch Aigéan Indiach na Breataine
+country.IQ	an Iaráic
+country.IR	an Iaráin
+country.IS	an Íoslainn
+country.IT	an Iodáil
+country.JE	Geirsí
+country.JM	Iamáice
+country.JO	an Iordáin
+country.JP	an tSeapáin
+country.KE	an Chéinia
+country.KG	an Chirgeastáin
+country.KH	an Chambóid
+country.KI	Ciribeas
+country.KM	Oileáin Chomóra
+country.KN	San Críostóir-Nimheas
+country.KP	an Chóiré Thuaidh
+country.KR	an Chóiré Theas
+country.KW	Cuáit
+country.KY	Oileáin Cayman
+country.KZ	an Chasacstáin
+country.LB	an Liobáin
+country.LC	Saint Lucia
+country.LI	Lichtinstéin
+country.LK	Srí Lanca
+country.LR	An Libéir
+country.LS	Leosóta
+country.LT	an Liotuáin
+country.LU	Lucsamburg
+country.LV	an Laitvia
+country.LY	An Libia
+country.MA	Maracó
+country.MC	Monacó
+country.MD	an Mholdóiv
+country.ME	Montainéagró
+country.MF	Saint-Martin
+country.MH	Oileáin Marshall
+country.MK	an Mhacadóin Thuaidh
+country.ML	Mailí
+country.MM	Maenmar (Burma)
+country.MN	an Mhongóil
+country.MO	Sainréigiún Riaracháin Macao, Daonphoblacht na Síne
+country.MP	Na hOileáin Mháirianacha Thuaidh
+country.MR	An Mháratái
+country.MS	Montsarat
+country.MT	Málta
+country.MU	Oileán Mhuirís
+country.MV	Oileáin Mhaildíve
+country.MW	an Mhaláiv
+country.MX	Meicsiceo
+country.MY	an Mhalaeisia
+country.MZ	Mósaimbíc
+country.NA	an Namaib
+country.NC	an Nua-Chaladóin
+country.NE	An Nígir
+country.NF	Oileán Norfolk
+country.NG	An Nigéir
+country.NI	Nicearagua
+country.NL	an Ísiltír
+country.NO	an Iorua
+country.NP	Neipeal
+country.NR	Nárú
+country.NZ	an Nua-Shéalainn
+country.OM	Óman
+country.PE	Peiriú
+country.PF	Polainéis na Fraince
+country.PG	Nua-Ghuine Phapua
+country.PH	Na hOileáin Fhilipíneacha
+country.PK	an Phacastáin
+country.PL	an Pholainn
+country.PM	San Pierre agus Miquelon
+country.PN	Oileáin Pitcairn
+country.PR	Pórtó Ríce
+country.PS	na Críocha Palaistíneacha
+country.PT	an Phortaingéil
+country.PW	Oileáin Palau
+country.PY	Paragua
+country.QA	Catar
+country.RE	La Réunion
+country.RO	an Rómáin
+country.RS	an tSeirbia
+country.RU	an Rúis
+country.RW	Ruanda
+country.SA	an Araib Shádach
+country.SB	Oileáin Sholaimh
+country.SC	na Séiséil
+country.SD	An tSúdáin
+country.SE	an tSualainn
+country.SG	Singeapór
+country.SH	San Héilin
+country.SI	an tSlóivéin
+country.SJ	Svalbard agus Jan Mayen
+country.SK	an tSlóvaic
+country.SL	Siarra Leon
+country.SM	San Mairíne
+country.SN	An tSeineagáil
+country.SO	an tSomáil
+country.SR	Suranam
+country.SS	an tSúdáin Theas
+country.ST	São Tomé agus Príncipe
+country.SV	An tSalvadóir
+country.SY	an tSiria
+country.SZ	eSuaitíní
+country.TC	Oileáin na dTurcach agus Caicos
+country.TD	Sead
+country.TF	Críocha Francacha Dheisceart an Domhain
+country.TG	Tóga
+country.TH	an Téalainn
+country.TJ	an Táidsíceastáin
+country.TK	Tócalá
+country.TL	Tíomór Thoir
+country.TM	an Tuircméanastáin
+country.TN	An Tuinéis
+country.TR	an Tuirc
+country.TT	Oileán na Tríonóide agus Tobága
+country.TV	Túvalú
+country.TW	an Téaváin
+country.TZ	an Tansáin
+country.UA	an Úcráin
+country.UM	Oileáin Imeallacha S.A.M.
+country.US	Stáit Aontaithe Mheiriceá
+country.UY	Uragua
+country.UZ	an Úisbéiceastáin
+country.VA	Cathair na Vatacáine
+country.VC	San Uinseann agus na Greanáidíní
+country.VE	Veiniséala
+country.VG	Oileáin Bhriotanacha na Maighdean
+country.VI	Oileáin Mheiriceánacha na Maighdean
+country.VN	Vítneam
+country.VU	Vanuatú
+country.WF	Vailís agus Futúna
+country.WS	Samó
+country.YE	Éimin
+country.ZA	an Afraic Theas
+country.ZM	an tSaimbia
+country.ZW	an tSiombáib
+cur.JPY	¥
+cur.USD	$
+cur.THB	฿
+cur.XXX

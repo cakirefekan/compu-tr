@@ -1,0 +1,333 @@
+eras	క్రీపూ	క్రీశ
+ampm	ఎ ఎమ్	పి ఎమ్
+months	మాగ	గుండు	హిరెఇ	బెసెకి	లండి	రాత	బాన్దపాణా	బార్సి	అస్ర	దివెడి	పాండు	పుసు	
+shortMonths	మాగ	గుండు	హిరెఇ	బెసెకి	లండి	రాత	బాన్దపాణా	బార్సి	అస్ర	దివెడి	పాండు	పుసు	
+weekdays		వారమి	నమారా	మాంగాడా	వుదారా	లాకివరా	నుక్ వరా	సానివరా
+shortWeekdays		వారమి	నమారా	మాంగాడా	వుదారా	లాకివరా	నుక్ వరా	సానివరా
+datetime	{1} త {0}	{1} త {0}	{1}, {0}	{1}, {0}
+lang.af	ఆప్రికాన్స్
+lang.am	ఆమ్హెరి
+lang.ar	ఆరబిక్
+lang.as	ఆసమీజ్
+lang.az	అజరబైజాని
+lang.be	బెలారుసియన్
+lang.bg	బుల్గారియన్
+lang.bn	బంగ్లా
+lang.bo	తిబ్బతన్
+lang.bs	బొస్ నిఆన్
+lang.ca	కాటాలాన్
+lang.cs	చెక్
+lang.da	డెనిస్
+lang.de	జర్మన్
+lang.el	గ్రిక్
+lang.en	ఇంగ్లిస్
+lang.es	స్పెనిస్
+lang.et	ఎస్టొ నియన్
+lang.eu	బాస్క్
+lang.fa	పర్సియన్
+lang.fi	పినిస్
+lang.fr	ప్రెంచ్
+lang.gl	గాలసియన్
+lang.gu	గుజరాటి
+lang.he	హిబ్రూ
+lang.hi	హిందీ
+lang.hr	క్రొయేసియన్
+lang.hu	హంగేరియన్
+lang.hy	అర్మేనియన్
+lang.id	ఇండోనేసియన్
+lang.in	ఇండోనేసియన్
+lang.is	అఇస్లెండిక్
+lang.it	ఇటాలియన్
+lang.iw	హిబ్రూ
+lang.ja	జపనిస్
+lang.ka	జర్జియన్
+lang.kk	కజక్
+lang.km	కమెర్
+lang.kn	కన్నడ
+lang.ko	కొరియన్
+lang.ks	కాస్మిరి
+lang.ky	కిర్గజ్
+lang.lo	లావో
+lang.lt	లితువేనియన్
+lang.lv	లాట్వియన్
+lang.mk	మాసిడోనియన్
+lang.ml	మలయాలం
+lang.mn	మగోంలియన్
+lang.mr	మరాటి
+lang.ms	మలయ్
+lang.my	బర్మీస్
+lang.nb	సార్వేజియన్ బొకమల్
+lang.ne	సేపాలి
+lang.nl	డచ్
+lang.or	ఒడియా
+lang.pa	పంజాబి
+lang.pl	పోలిస్
+lang.pt	పోర్తుగీస్
+lang.ro	రోమేనియన్
+lang.ru	రస్వన్
+lang.sa	సంస్కృతం
+lang.sd	సిందీ
+lang.si	సింహళం
+lang.sk	స్లోవక్
+lang.sl	స్లోవేనియన్
+lang.sq	అల్బేనియన్
+lang.sr	సెర్బియన్
+lang.sv	స్విడిస్
+lang.sw	స్వాహిలి
+lang.ta	తమిళము
+lang.te	తెలుగు
+lang.th	తాఇ
+lang.tr	టర్కిస్
+lang.uk	యుక్రెయనియన్
+lang.ur	ఉర్దూ
+lang.uz	ఉజ్బెక్
+lang.vi	వియత్నామీస్
+lang.zh	చైనీస్
+lang.zu	జాలూ
+country.AD	ఆండొర
+country.AE	యునైటెడ్ ఆరబ్ ఎమిరేబ్స్
+country.AF	ఆప్గనిస్తాన్
+country.AG	ఆంటిగ్వా మరియు బార్బుడా
+country.AI	ఆంగ్విల్లా
+country.AL	ఆల్లేనియా
+country.AM	ఆర్మేనియా
+country.AO	ఆంగోలా
+country.AQ	ఆంటార్కటికా
+country.AR	ఆర్జెంటినా
+country.AS	ఆమెరికన్ సమూవా
+country.AT	ఆస్ట్రీయా
+country.AU	ఆస్ట్రేలియా
+country.AW	ఆరుబా
+country.AX	ఆలాండ్ దీపులు
+country.AZ	ఆజర్బైజాన్
+country.BA	బోస్నియా మరియు బెర్జిగోవినా
+country.BB	బార్బడోస్
+country.BD	బంగ్లాదేస్
+country.BE	బెల్జియం
+country.BF	బుర్కినా పాసో
+country.BG	బుల్గేరియ
+country.BH	బహరిన్
+country.BI	బురుండి
+country.BJ	బెనిన్
+country.BL	సెంట్ బర్తెలిమి
+country.BM	బర్ముడా
+country.BN	బ్రునేఇ
+country.BO	బొలివియా
+country.BQ	కరీబియన్ నెదర్లాండ్స
+country.BR	బ్రాజిల్
+country.BS	బహామాస్
+country.BT	బుటాన్
+country.BW	బోట్స్వానా
+country.BY	బెలారస్
+country.BZ	బెలిజ్
+country.CA	కెనడా
+country.CC	కోకోస్ (కీలింగ్) దీవులు
+country.CD	కాంగో కిన్సాసా
+country.CF	సెంట్రల్ ఆప్రికన్ రిపబ్లిక్
+country.CG	కాంగో- బ్రాజావిల్లి
+country.CH	స్విజర్లాండ్
+country.CI	కోట్ డి ఐవోర్
+country.CK	కుక్ దీపులు
+country.CL	చిలి
+country.CM	కామెరూన్
+country.CN	చినా
+country.CO	కొలంబియా
+country.CR	కోస్టా రికా
+country.CU	క్యూబా
+country.CV	కేప్ వడ్
+country.CW	క్వురసో
+country.CX	క్రిస్ట మాస్ దీపుపు
+country.CY	సైప్రస్
+country.CZ	చెకియా
+country.DE	జర్మనీ
+country.DJ	జిబుతి
+country.DK	డెన్మార్క
+country.DM	డొమినికా
+country.DO	డొమినికాన్ రిపబ్లిక్
+country.DZ	ఆల్జిరియా
+country.EC	ఈక్వడార్
+country.EE	ఎస్టోనియా
+country.EG	ఈజిప్ట్
+country.EH	పడమటి సహారా
+country.ER	ఇరిట్రియా
+country.ES	స్పెన్
+country.ET	ఇతియోపియా
+country.FI	పిన్లాండ్
+country.FJ	పిజీ
+country.FK	ఫాక్‌ల్యాండ్ దీవులు
+country.FM	మైక్రోనేసియా
+country.FO	పెరొ దీప
+country.FR	ప్రాన్స్
+country.GA	గాబన్
+country.GB	యునైటెడ్ కింగ్‌డమ్
+country.GD	గ్రెనడా
+country.GE	జార్జియా
+country.GF	ప్రెంచ్ గుయానా
+country.GG	గర్నసీ
+country.GH	గనా
+country.GI	జిబ్రాల్టర్
+country.GL	గ్రీన్లండ్
+country.GM	గంబియా
+country.GN	గినియా
+country.GP	గ్వడెలుప్
+country.GQ	ఈక్వటోరియల్ గినియా
+country.GR	గ్రీస్
+country.GS	దకిన జర్జిఆ అదే దకిన సండవిచ్ దిప
+country.GT	గ్వటెమాలా
+country.GU	గ్వమ్
+country.GW	గినియా-బిస్సావ్
+country.GY	గుయానా
+country.HK	హాంకాంగ్ ఎస్ఎఆర్ చినా
+country.HN	హండురాస్
+country.HR	క్రొయేసియా
+country.HT	హైటి
+country.HU	హంగేరీ
+country.ID	ఇండోనేసియా
+country.IE	ఐర్లాండ్
+country.IL	ఇజ్రాయెల్
+country.IM	ఐల్ ఆప్ మాన్
+country.IN	బారతదెసాం
+country.IO	బ్రిటిస్ హీందూ మహాసముద్ర ప్రాంతం
+country.IQ	ఇరాక్
+country.IR	ఇరాన్
+country.IS	ఐస్లాండ్
+country.IT	ఇటలి
+country.JE	జెర్సీ
+country.JM	జమైకా
+country.JO	జోర్డాన్
+country.JP	జపాన్
+country.KE	కెన్యా
+country.KG	కిర్గజిస్తాన్
+country.KH	కంబోడియా
+country.KI	కీరిబాటి
+country.KM	కొమొరోస్
+country.KN	సెయింట్ కిట్స్ మరియు నెవిస్
+country.KP	ఉత్తర కొరియా
+country.KR	దకిణ కొరియా
+country.KW	కువైట్
+country.KY	కేమాన్ దీపులు
+country.KZ	కజకిస్తాన్
+country.LA	లావోస్
+country.LB	లెబనాన్
+country.LC	సెయింట్ లూసియా
+country.LI	లిక్టెన్‌స్టెయిన్
+country.LK	స్రీ లంక
+country.LR	లైబీరియా
+country.LS	లెసోతో
+country.LT	లీతువేనియ
+country.LU	లక్సెంబర్గ్
+country.LV	లాత్వియా
+country.LY	లిబియా
+country.MA	మొరాకో
+country.MC	మొనాకో
+country.MD	మోల్డొవా
+country.ME	మాంటెనెగ్రో
+country.MF	సెయింట్ మార్టిన్
+country.MG	మడగాస్కర్
+country.MH	మార్సాల్ దీపులు
+country.MK	ఉత్తర మాసిడోనియా
+country.ML	మాలి
+country.MM	మయన్మార్ (బర్మా)
+country.MN	మంగోలియా
+country.MO	మకావ్ ఎస్ఏఆర్ చైనా
+country.MP	ఉత్తర మరియానా దీవులు
+country.MQ	మార్ర్టనీక్
+country.MR	మౌరిటేనియా
+country.MS	మాంట్సెరాట్
+country.MT	మాల్డా
+country.MU	మారిసస్
+country.MV	మాలదిపి
+country.MW	మలావీ
+country.MX	మెక్సికో
+country.MY	మలేసియా
+country.MZ	మొజాంబిక్
+country.NA	నమీబియా
+country.NC	క్రొత్త కెలెడోనియా
+country.NE	నఇజర్
+country.NF	నార్పోక్ దీవ
+country.NG	నౌజీరియా
+country.NI	నికరాగువా
+country.NL	నెదర్లాండ్స్
+country.NO	నార్వే
+country.NP	నేపాల్
+country.NR	నౌరు
+country.NU	నియూ
+country.NZ	న్యూజిలాండ్
+country.OM	ఓమన్
+country.PA	పనామా
+country.PE	పెరూ
+country.PF	ప్రెంచ్ పోలినిసియా
+country.PG	పాపువా న్యూ గనియా
+country.PH	పిలిప్పైన్స్
+country.PK	పాకిస్తాన్
+country.PL	పోలాండ్
+country.PM	సెయింట్ పియెర్ మరియు మికెలాన్
+country.PN	పిట్‌కెయిర్న్ దీవులు
+country.PR	ప్యూర్టో రికో
+country.PS	పాలస్తీనియన్ ప్రాంతాలు
+country.PT	పోర్చుగల్
+country.PW	పాలావ్
+country.PY	పరాగ్వే
+country.QA	కతార
+country.RE	రీయూనియన్
+country.RO	రోమేనియా
+country.RS	సెర్బియా
+country.RU	రస్యా
+country.RW	రువాండా
+country.SA	సౌదీ అరేబియా
+country.SB	సోలమన్ దీవులు
+country.SC	సీషెల్స్
+country.SD	సూడాన్
+country.SE	స్వీడన్
+country.SG	సింగపూర్
+country.SH	సెయింట్ హెలెనా
+country.SI	స్లోవేనియా
+country.SJ	స్వాల్‌బార్డ్ మరియు జాన్ మాయెన్
+country.SK	స్లొవేకియా
+country.SL	సియెర్రా లియాన్
+country.SM	సస్ మారిసో
+country.SN	సెనెగల్
+country.SO	సోమలియా
+country.SR	సూరినామ్
+country.SS	దక్షిణ సూడాన్
+country.ST	సావో టోమ్ మరియు ప్రిన్సిపి
+country.SV	ఎల్ సాల్వడోర్
+country.SX	సింట్ మార్టెన్
+country.SY	సిరియా
+country.SZ	ఈస్వాటిని
+country.TC	టర్క్స్ మరియు కైకోస్ దీవులు
+country.TD	చాద్
+country.TF	ప్రెంచ్ దకినియ టెరిటొరి
+country.TG	టోగో
+country.TH	తయిలాండ్
+country.TJ	తాజాకిస్తాన
+country.TK	టోకెలావ్
+country.TL	టిమోర్-లెస్టె
+country.TM	తుర్క్‍మెనిస్తన్
+country.TN	ట్యునీషియా
+country.TO	టోంగా
+country.TR	టర్కీ
+country.TT	ట్రినిడాడ్ మరియు టొబాగో
+country.TV	టువాలు
+country.TW	తైవాన్
+country.TZ	టాంజానియా
+country.UA	ఉక్రెయిన్
+country.UG	ఉగాండా
+country.UM	సంయుక్త రాజ్య అమెరికా బయట ఉన్న దీవులు
+country.US	యునైటెడ్ స్టేట్స్
+country.UY	ఉరుగ్వే
+country.UZ	ఉజ్బెకిస్తాన్
+country.VA	బాటికాన్ సిటి
+country.VC	సెయింట్ విన్సెంట్ మరియు గ్రెనడీన్స్
+country.VE	వెనిజులా
+country.VG	బ్రిటిష్ వర్జిన్ దీవులు
+country.VI	యు.ఎస్. వర్జిన్ దీవులు
+country.VN	వియత్నాం
+country.VU	వనాటు
+country.WF	వాల్లిస్ మరియు ఫుటునా
+country.WS	సమోవా
+country.YE	యెమెన్
+country.YT	మాయొట్
+country.ZA	దకిణ అప్రికా
+country.ZM	జంబియా
+country.ZW	జింబాబ్వే

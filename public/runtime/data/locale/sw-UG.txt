@@ -1,0 +1,5 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	NaN	.	,	USh	UGX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤ #,##0
+week	2	1
+cur.UGX	USh
+cur.PHP

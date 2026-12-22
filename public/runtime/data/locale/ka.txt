@@ -1,0 +1,452 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	არ არის რიცხვი	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+eras	ძვ. წ.	ახ. წ.
+months	იანვარი	თებერვალი	მარტი	აპრილი	მაისი	ივნისი	ივლისი	აგვისტო	სექტემბერი	ოქტომბერი	ნოემბერი	დეკემბერი	
+shortMonths	იან	თებ	მარ	აპრ	მაი	ივნ	ივლ	აგვ	სექ	ოქტ	ნოე	დეკ	
+weekdays		კვირა	ორშაბათი	სამშაბათი	ოთხშაბათი	ხუთშაბათი	პარასკევი	შაბათი
+shortWeekdays		კვი	ორშ	სამ	ოთხ	ხუთ	პარ	შაბ
+date	EEEE, dd MMMM, y	d MMMM, y	d MMM. y	dd.MM.yy
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1}, {0}
+lang.aa	აფარი
+lang.ab	აფხაზური
+lang.ae	ავესტური
+lang.af	აფრიკაანსი
+lang.ak	აკანი
+lang.am	ამჰარული
+lang.an	არაგონული
+lang.ar	არაბული
+lang.as	ასამური
+lang.av	ხუნძური
+lang.ay	აიმარა
+lang.az	აზერბაიჯანული
+lang.ba	ბაშკირული
+lang.be	ბელარუსული
+lang.bg	ბულგარული
+lang.bi	ბისლამა
+lang.bm	ბამბარა
+lang.bn	ბენგალური
+lang.bo	ტიბეტური
+lang.br	ბრეტონული
+lang.bs	ბოსნიური
+lang.ca	კატალანური
+lang.ce	ჩეჩნური
+lang.ch	ჩამორო
+lang.co	კორსიკული
+lang.cr	კრი
+lang.cs	ჩეხური
+lang.cu	საეკლესიო სლავური
+lang.cv	ჩუვაშური
+lang.cy	უელსური
+lang.da	დანიური
+lang.de	გერმანული
+lang.dv	დივეჰი
+lang.dz	ძონგკხა
+lang.ee	ევე
+lang.el	ბერძნული
+lang.en	ინგლისური
+lang.eo	ესპერანტო
+lang.es	ესპანური
+lang.et	ესტონური
+lang.eu	ბასკური
+lang.fa	სპარსული
+lang.ff	ფულა
+lang.fi	ფინური
+lang.fj	ფიჯი
+lang.fo	ფარერული
+lang.fr	ფრანგული
+lang.fy	დასავლეთფრიზიული
+lang.ga	ირლანდიური
+lang.gd	შოტლანდიური გელური
+lang.gl	გალისიური
+lang.gn	გუარანი
+lang.gu	გუჯარათი
+lang.gv	მენური
+lang.ha	ჰაუსა
+lang.he	ებრაული
+lang.hi	ჰინდი
+lang.hr	ხორვატული
+lang.ht	ჰაიტიური კრეოლი
+lang.hu	უნგრული
+lang.hy	სომხური
+lang.hz	ჰერერო
+lang.ia	ინტერლინგუალური
+lang.id	ინდონეზიური
+lang.ie	ინტერლინგი
+lang.ig	იგბო
+lang.ii	სიჩუანის ი
+lang.in	ინდონეზიური
+lang.io	იდო
+lang.is	ისლანდიური
+lang.it	იტალიური
+lang.iu	ინუკტიტუტი
+lang.iw	ებრაული
+lang.ja	იაპონური
+lang.ji	იდიში
+lang.jv	იავური
+lang.ka	ქართული
+lang.kg	კონგო
+lang.ki	კიკუიუ
+lang.kj	კუნამა
+lang.kk	ყაზახური
+lang.kl	დასავლეთ გრენლანდიური
+lang.km	ქმერული
+lang.kn	კანადა
+lang.ko	კორეული
+lang.kr	კანური
+lang.ks	ქაშმირული
+lang.ku	ქურთული
+lang.kv	კომი
+lang.kw	კორნული
+lang.ky	ყირგიზული
+lang.la	ლათინური
+lang.lb	ლუქსემბურგული
+lang.lg	განდა
+lang.li	ლიმბურგული
+lang.ln	ლინგალა
+lang.lo	ლაოსური
+lang.lt	ლიეტუვური
+lang.lu	ლუბა-კატანგა
+lang.lv	ლატვიური
+lang.mg	მალაგასიური
+lang.mh	მარშალური
+lang.mi	მაორი
+lang.mk	მაკედონური
+lang.ml	მალაიალამური
+lang.mn	მონღოლური
+lang.mr	მარათჰი
+lang.ms	მალაიური
+lang.mt	მალტური
+lang.my	ბირმული
+lang.na	ნაურუ
+lang.nb	ნორვეგიული ბუკმოლი
+lang.nd	ჩრდილოეთ ნდებელე
+lang.ne	ნეპალური
+lang.ng	ნდონგა
+lang.nl	ნიდერლანდური
+lang.nn	ნორვეგიული ნიუნორსკი
+lang.no	ნორვეგიული
+lang.nr	სამხრეთ ნდებელური
+lang.nv	ნავახო
+lang.ny	ნიანჯა
+lang.oc	ოქსიტანური
+lang.oj	ოჯიბვე
+lang.om	ორომო
+lang.or	ორია
+lang.os	ოსური
+lang.pa	პენჯაბური
+lang.pi	პალი
+lang.pl	პოლონური
+lang.ps	პუშტუ
+lang.pt	პორტუგალიური
+lang.qu	კეჩუა
+lang.rm	რეტორომანული
+lang.rn	რუნდი
+lang.ro	რუმინული
+lang.ru	რუსული
+lang.rw	კინიარუანდა
+lang.sa	სანსკრიტი
+lang.sc	სარდინიული
+lang.sd	სინდჰური
+lang.se	ჩრდილოეთ საამური
+lang.sg	სანგო
+lang.si	სინჰალური
+lang.sk	სლოვაკური
+lang.sl	სლოვენური
+lang.sm	სამოა
+lang.sn	შონა
+lang.so	სომალიური
+lang.sq	ალბანური
+lang.sr	სერბული
+lang.ss	სუატი
+lang.st	სამხრეთ სოთოს ენა
+lang.su	სუნდური
+lang.sv	შვედური
+lang.sw	სუაჰილი
+lang.ta	ტამილური
+lang.te	ტელუგუ
+lang.tg	ტაჯიკური
+lang.th	ტაილანდური
+lang.ti	ტიგრინია
+lang.tk	თურქმენული
+lang.tn	ტსვანა
+lang.to	ტონგანური
+lang.tr	თურქული
+lang.ts	ტსონგა
+lang.tt	თათრული
+lang.tw	თუი
+lang.ty	ტაიტური
+lang.ug	უიღურული
+lang.uk	უკრაინული
+lang.ur	ურდუ
+lang.uz	უზბეკური
+lang.ve	ვენდა
+lang.vi	ვიეტნამური
+lang.vo	ვოლაპუკი
+lang.wa	ვალონური
+lang.wo	ვოლოფური
+lang.xh	ქჰოსა
+lang.yi	იდიში
+lang.yo	იორუბა
+lang.za	ზჰუანგი
+lang.zh	ჩინური
+lang.zu	ზულუ
+country.AD	ანდორა
+country.AE	არაბთა გაერთიანებული საამიროები
+country.AF	ავღანეთი
+country.AG	ანტიგუა და ბარბუდა
+country.AI	ანგილია
+country.AL	ალბანეთი
+country.AM	სომხეთი
+country.AO	ანგოლა
+country.AQ	ანტარქტიკა
+country.AR	არგენტინა
+country.AS	ამერიკის სამოა
+country.AT	ავსტრია
+country.AU	ავსტრალია
+country.AW	არუბა
+country.AX	ალანდის კუნძულები
+country.AZ	აზერბაიჯანი
+country.BA	ბოსნია და ჰერცეგოვინა
+country.BB	ბარბადოსი
+country.BD	ბანგლადეში
+country.BE	ბელგია
+country.BF	ბურკინა-ფასო
+country.BG	ბულგარეთი
+country.BH	ბაჰრეინი
+country.BI	ბურუნდი
+country.BJ	ბენინი
+country.BL	სენ-ბართელმი
+country.BM	ბერმუდა
+country.BN	ბრუნეი
+country.BO	ბოლივია
+country.BQ	კარიბის ნიდერლანდები
+country.BR	ბრაზილია
+country.BS	ბაჰამის კუნძულები
+country.BT	ბუტანი
+country.BV	ბუვე
+country.BW	ბოტსვანა
+country.BY	ბელარუსი
+country.BZ	ბელიზი
+country.CA	კანადა
+country.CC	ქოქოსის (კილინგის) კუნძულები
+country.CD	კონგო - კინშასა
+country.CF	ცენტრალური აფრიკის რესპუბლიკა
+country.CG	კონგო - ბრაზავილი
+country.CH	შვეიცარია
+country.CI	კოტ-დივუარი
+country.CK	კუკის კუნძულები
+country.CL	ჩილე
+country.CM	კამერუნი
+country.CN	ჩინეთი
+country.CO	კოლუმბია
+country.CR	კოსტა-რიკა
+country.CU	კუბა
+country.CV	კაბო-ვერდე
+country.CW	კიურასაო
+country.CX	შობის კუნძული
+country.CY	კვიპროსი
+country.CZ	ჩეხეთი
+country.DE	გერმანია
+country.DJ	ჯიბუტი
+country.DK	დანია
+country.DM	დომინიკა
+country.DO	დომინიკელთა რესპუბლიკა
+country.DZ	ალჟირი
+country.EC	ეკვადორი
+country.EE	ესტონეთი
+country.EG	ეგვიპტე
+country.EH	დასავლეთ საჰარა
+country.ER	ერიტრეა
+country.ES	ესპანეთი
+country.ET	ეთიოპია
+country.FI	ფინეთი
+country.FJ	ფიჯი
+country.FK	ფოლკლენდის კუნძულები
+country.FM	მიკრონეზია
+country.FO	ფარერის კუნძულები
+country.FR	საფრანგეთი
+country.GA	გაბონი
+country.GB	გაერთიანებული სამეფო
+country.GD	გრენადა
+country.GE	საქართველო
+country.GF	საფრანგეთის გვიანა
+country.GG	გერნსი
+country.GH	განა
+country.GI	გიბრალტარი
+country.GL	გრენლანდია
+country.GM	გამბია
+country.GN	გვინეა
+country.GP	გვადელუპა
+country.GQ	ეკვატორული გვინეა
+country.GR	საბერძნეთი
+country.GS	სამხრეთ ჯორჯია და სამხრეთ სენდვიჩის კუნძულები
+country.GT	გვატემალა
+country.GU	გუამი
+country.GW	გვინეა-ბისაუ
+country.GY	გაიანა
+country.HK	ჰონკონგის სპეციალური ადმინისტრაციული რეგიონი, ჩინეთი
+country.HM	ჰერდი და მაკდონალდის კუნძულები
+country.HN	ჰონდურასი
+country.HR	ხორვატია
+country.HT	ჰაიტი
+country.HU	უნგრეთი
+country.ID	ინდონეზია
+country.IE	ირლანდია
+country.IL	ისრაელი
+country.IM	მენის კუნძული
+country.IN	ინდოეთი
+country.IO	ბრიტანეთის ტერიტორია ინდოეთის ოკეანეში
+country.IQ	ერაყი
+country.IR	ირანი
+country.IS	ისლანდია
+country.IT	იტალია
+country.JE	ჯერსი
+country.JM	იამაიკა
+country.JO	იორდანია
+country.JP	იაპონია
+country.KE	კენია
+country.KG	ყირგიზეთი
+country.KH	კამბოჯა
+country.KI	კირიბატი
+country.KM	კომორის კუნძულები
+country.KN	სენტ-კიტსი და ნევისი
+country.KP	ჩრდილოეთ კორეა
+country.KR	სამხრეთ კორეა
+country.KW	ქუვეითი
+country.KY	კაიმანის კუნძულები
+country.KZ	ყაზახეთი
+country.LA	ლაოსი
+country.LB	ლიბანი
+country.LC	სენტ-ლუსია
+country.LI	ლიხტენშტაინი
+country.LK	შრი-ლანკა
+country.LR	ლიბერია
+country.LS	ლესოთო
+country.LT	ლიეტუვა
+country.LU	ლუქსემბურგი
+country.LV	ლატვია
+country.LY	ლიბია
+country.MA	მაროკო
+country.MC	მონაკო
+country.MD	მოლდოვა
+country.ME	მონტენეგრო
+country.MF	სენ-მარტენი
+country.MG	მადაგასკარი
+country.MH	მარშალის კუნძულები
+country.MK	ჩრდილოეთ მაკედონია
+country.ML	მალი
+country.MM	მიანმარი (ბირმა)
+country.MN	მონღოლეთი
+country.MO	მაკაოს სპეციალური ადმინისტრაციული რეგიონი, ჩინეთი
+country.MP	ჩრდილოეთ მარიანას კუნძულები
+country.MQ	მარტინიკა
+country.MR	მავრიტანია
+country.MS	მონსერატი
+country.MT	მალტა
+country.MU	მავრიკი
+country.MV	მალდივები
+country.MW	მალავი
+country.MX	მექსიკა
+country.MY	მალაიზია
+country.MZ	მოზამბიკი
+country.NA	ნამიბია
+country.NC	ახალი კალედონია
+country.NE	ნიგერი
+country.NF	ნორფოლკის კუნძული
+country.NG	ნიგერია
+country.NI	ნიკარაგუა
+country.NL	ნიდერლანდები
+country.NO	ნორვეგია
+country.NP	ნეპალი
+country.NR	ნაურუ
+country.NU	ნიუე
+country.NZ	ახალი ზელანდია
+country.OM	ომანი
+country.PA	პანამა
+country.PE	პერუ
+country.PF	საფრანგეთის პოლინეზია
+country.PG	პაპუა-ახალი გვინეა
+country.PH	ფილიპინები
+country.PK	პაკისტანი
+country.PL	პოლონეთი
+country.PM	სენ-პიერი და მიკელონი
+country.PN	პიტკერნის კუნძულები
+country.PR	პუერტო-რიკო
+country.PS	პალესტინის ტერიტორიები
+country.PT	პორტუგალია
+country.PW	პალაუ
+country.PY	პარაგვაი
+country.QA	კატარი
+country.RE	რეუნიონი
+country.RO	რუმინეთი
+country.RS	სერბეთი
+country.RU	რუსეთი
+country.RW	რუანდა
+country.SA	საუდის არაბეთი
+country.SB	სოლომონის კუნძულები
+country.SC	სეიშელის კუნძულები
+country.SD	სუდანი
+country.SE	შვედეთი
+country.SG	სინგაპური
+country.SH	წმინდა ელენეს კუნძული
+country.SI	სლოვენია
+country.SJ	შპიცბერგენი და იან-მაიენი
+country.SK	სლოვაკეთი
+country.SL	სიერა-ლეონე
+country.SM	სან-მარინო
+country.SN	სენეგალი
+country.SO	სომალი
+country.SR	სურინამი
+country.SS	სამხრეთ სუდანი
+country.ST	სან-ტომე და პრინსიპი
+country.SV	სალვადორი
+country.SX	სინტ-მარტენი
+country.SY	სირია
+country.SZ	სვაზილენდი
+country.TC	თერქს-ქაიქოსის კუნძულები
+country.TD	ჩადი
+country.TF	ფრანგული სამხრეთის ტერიტორიები
+country.TG	ტოგო
+country.TH	ტაილანდი
+country.TJ	ტაჯიკეთი
+country.TK	ტოკელაუ
+country.TL	ტიმორ-ლესტე
+country.TM	თურქმენეთი
+country.TN	ტუნისი
+country.TO	ტონგა
+country.TR	თურქეთი
+country.TT	ტრინიდადი და ტობაგო
+country.TV	ტუვალუ
+country.TW	ტაივანი
+country.TZ	ტანზანია
+country.UA	უკრაინა
+country.UG	უგანდა
+country.UM	აშშ-ის შორეული კუნძულები
+country.US	ამერიკის შეერთებული შტატები
+country.UY	ურუგვაი
+country.UZ	უზბეკეთი
+country.VA	ქალაქი ვატიკანი
+country.VC	სენტ-ვინსენტი და გრენადინები
+country.VE	ვენესუელა
+country.VG	ბრიტანეთის ვირჯინის კუნძულები
+country.VI	აშშ-ის ვირჯინის კუნძულები
+country.VN	ვიეტნამი
+country.VU	ვანუატუ
+country.WF	უოლისი და ფუტუნა
+country.WS	სამოა
+country.YE	იემენი
+country.YT	მაიოტა
+country.ZA	სამხრეთ აფრიკის რესპუბლიკა
+country.ZM	ზამბია
+country.ZW	ზიმბაბვე
+cur.GEL	₾
+cur.INR
+cur.JPY
+cur.KRW
+cur.NZD
+cur.VND
+cur.ILS
+cur.HKD
+cur.AUD
+cur.PHP
+cur.CNY

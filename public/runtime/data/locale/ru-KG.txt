@@ -1,0 +1,4 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	не число	,	 	сом	KGS	%	‰	-
+week	2	1
+cur.KGS	сом
+cur.PHP

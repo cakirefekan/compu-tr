@@ -1,0 +1,443 @@
+dfs	0	,	.	‰	%	#	;	-	E	∞	TF	.	,	¤	XXX	%	‰	-
+eras	KM	TS
+ampm	hengihengi	efiafi
+months	Sānuali	Fēpueli	Maʻasi	ʻEpeleli	Mē	Sune	Siulai	ʻAokosi	Sēpitema	ʻOkatopa	Nōvema	Tīsema	
+shortMonths	Sān	Fēp	Maʻa	ʻEpe	Mē	Sun	Siu	ʻAok	Sēp	ʻOka	Nōv	Tīs	
+weekdays		Sāpate	Mōnite	Tūsite	Pulelulu	Tuʻapulelulu	Falaite	Tokonaki
+shortWeekdays		Sāp	Mōn	Tūs	Pul	Tuʻa	Fal	Tok
+date	EEEE d MMMM y	d MMMM y	d MMM y	d/M/yy
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+datetime	{1}, {0}	{1}, {0}	{1}, {0}	{1} {0}
+lang.aa	lea fakaʻafāla
+lang.ab	lea fakaʻapakasia
+lang.ae	lea fakaʻavesitani
+lang.af	lea fakaʻafilikana
+lang.ak	lea fakaʻakani
+lang.am	lea fakaʻameliki
+lang.an	lea fakaʻalakoni
+lang.ar	lea fakaʻalepea
+lang.as	lea fakaʻasamia
+lang.av	lea fakaʻavaliki
+lang.ay	lea fakaʻaimala
+lang.az	lea fakaʻasepaisani
+lang.ba	lea fakapasikili
+lang.be	lea fakapelalusi
+lang.bg	lea fakapulukalia
+lang.bi	lea fakapisilama
+lang.bm	lea fakapamipala
+lang.bn	lea fakapāngilā
+lang.bo	lea fakatipeti
+lang.br	lea fakapeletoni
+lang.bs	lea fakaposinia
+lang.ca	lea fakakatalani
+lang.ce	lea fakasese
+lang.ch	lea fakakamolo
+lang.co	lea fakakōsika
+lang.cr	lea fakakelī
+lang.cs	lea fakaseki
+lang.cu	lea fakasilavia-fakasiasi
+lang.cv	lea fakasuvasa
+lang.cy	lea fakauēlesi
+lang.da	lea fakatenimaʻake
+lang.de	lea fakasiamane
+lang.dv	lea fakativehi
+lang.dz	lea fakatisōngika
+lang.ee	lea fakaʻeue
+lang.el	lea fakakalisi
+lang.en	lea fakapālangi
+lang.eo	lea fakaʻesipulanito
+lang.es	lea fakasipēnisi
+lang.et	lea fakaʻesitōnia
+lang.eu	lea fakapāsiki
+lang.fa	lea fakapēsia
+lang.ff	lea fakafulā
+lang.fi	lea fakafinilani
+lang.fj	lea fakafisi
+lang.fo	lea fakafaloe
+lang.fr	lea fakafalanisē
+lang.fy	lea fakafilisia-hihifo
+lang.ga	lea fakaʻaelani
+lang.gd	lea fakakaeliki
+lang.gl	lea fakakalisia
+lang.gn	lea fakakualani
+lang.gu	lea fakakutalati
+lang.gv	lea fakamangikī
+lang.ha	lea fakahausa
+lang.he	lea fakahepelū
+lang.hi	lea fakahinitī
+lang.ho	lea fakahili-motu
+lang.hr	lea fakakuloisia
+lang.ht	lea fakahaiti
+lang.hu	lea fakahungakalia
+lang.hy	lea fakaʻāmenia
+lang.hz	lea fakahelelo
+lang.ia	lea fakavahaʻalea
+lang.id	lea fakaʻinitōnesia
+lang.ie	lea fakavahaʻalingikē
+lang.ig	lea fakaʻikipō
+lang.ii	lea fakasisiuani-ī
+lang.ik	lea fakaʻinupiaki
+lang.in	lea fakaʻinitōnesia
+lang.io	lea fakaʻito
+lang.is	lea fakaʻaisilani
+lang.it	lea fakaʻītali
+lang.iu	lea fakaʻinuketītuti
+lang.iw	lea fakahepelū
+lang.ja	lea fakasiapani
+lang.ji	lea fakaītisi
+lang.jv	lea fakasava
+lang.ka	lea fakaseōsia
+lang.kg	lea fakakongikō
+lang.ki	lea fakakikuiu
+lang.kj	lea fakakuaniama
+lang.kk	lea fakakasaki
+lang.kl	lea fakakalaʻalisuti
+lang.km	lea fakakamipōtia
+lang.kn	lea fakakanata
+lang.ko	lea fakakōlea
+lang.kr	lea fakakanuli
+lang.ks	lea fakakāsimila
+lang.ku	lea fakakulitī
+lang.kv	lea fakakomi
+lang.kw	lea fakakoniuali
+lang.ky	lea fakakīsisi
+lang.la	lea fakalatina
+lang.lb	lea fakalakisimipeki
+lang.lg	lea fakakanita
+lang.li	lea fakalimipūliki
+lang.ln	lea lingikala
+lang.lo	lea fakalau
+lang.lt	lea fakalituania
+lang.lu	lea fakalupa-katanga
+lang.lv	lea fakalativia
+lang.mg	lea fakamalakasi
+lang.mh	lea fakamāsolo
+lang.mi	lea fakamāuli
+lang.mk	lea fakamasitōnia
+lang.ml	lea fakaʻinitia-malāialami
+lang.mn	lea fakamongokōlia
+lang.mr	lea fakamalati
+lang.ms	lea fakamalei
+lang.mt	lea fakamalita
+lang.my	lea fakapema
+lang.na	lea fakanaulu
+lang.nb	lea fakanouaē-pokimali
+lang.nd	lea fakanetepele-tokelau
+lang.ne	lea fakanepali
+lang.ng	lea fakanetongikā
+lang.nl	lea fakahōlani
+lang.nn	lea fakanoauē-ninosiki
+lang.no	lea fakanouaē
+lang.nr	lea fakanetepele-tonga
+lang.nv	lea fakanavaho
+lang.ny	lea fakanianisa
+lang.oc	lea fakaʻokitane
+lang.oj	lea fakaʻosipiuā
+lang.om	lea fakaʻolomo
+lang.or	lea fakaʻotia
+lang.os	lea fakaʻosetiki
+lang.pa	lea fakapūnusapi
+lang.pi	lea fakapāli
+lang.pl	lea fakapolani
+lang.ps	lea fakapasitō
+lang.pt	lea fakapotukali
+lang.qu	lea fakakuetisa
+lang.rm	lea fakalaito-lomēnia
+lang.rn	lea fakaluaniti
+lang.ro	lea fakalōmenia
+lang.ru	lea fakalūsia
+lang.rw	lea fakakiniāuanita
+lang.sa	lea fakasanisukuliti
+lang.sc	lea fakasaletīnia
+lang.sd	lea fakasīniti
+lang.se	lea fakasami-tokelau
+lang.sg	lea fakasangikō
+lang.si	lea fakasingihala
+lang.sk	lea fakasolāvaki
+lang.sl	lea fakasolovenia
+lang.sm	lea fakahaʻamoa
+lang.sn	lea fakasiona
+lang.so	lea fakasomali
+lang.sq	lea fakaʻalapēnia
+lang.sr	lea fakasēpia
+lang.ss	lea fakasuati
+lang.st	lea fakasoto-tonga
+lang.su	lea fakasunitā
+lang.sv	lea fakasuēteni
+lang.sw	lea fakasuahili
+lang.ta	lea fakatamili
+lang.te	lea fakaʻinitia-teluku
+lang.tg	lea fakatāsiki
+lang.th	lea fakatailani
+lang.ti	lea fakatikilinia
+lang.tk	lea fakatēkimeni
+lang.tl	lea fakatakāloka
+lang.tn	lea fakatisuana
+lang.to	lea fakatonga
+lang.tr	lea fakatoake
+lang.ts	lea fakatisonga
+lang.tt	lea fakatatale
+lang.tw	lea fakatusuī
+lang.ty	lea fakatahiti
+lang.ug	lea fakaʻuikūli
+lang.uk	lea fakaʻūkalaʻine
+lang.ur	lea fakaʻūtū
+lang.uz	lea fakaʻusipeki
+lang.ve	lea fakavenitā
+lang.vi	lea fakavietinami
+lang.vo	lea fakavolapiki
+lang.wa	lea fakaʻualonia
+lang.wo	lea fakaʻuolofo
+lang.xh	lea fakatōsa
+lang.yi	lea fakaītisi
+lang.yo	lea fakaʻiōlupa
+lang.za	lea fakasuangi
+lang.zh	lea fakasiaina
+lang.zu	lea fakasulu
+country.AD	ʻAnitola
+country.AE	ʻAlepea Fakatahataha
+country.AF	ʻAfikānisitani
+country.AG	Anitikua mo Palaputa
+country.AI	Anikuila
+country.AL	ʻAlipania
+country.AM	ʻĀmenia
+country.AO	ʻAngikola
+country.AQ	ʻAnitātika
+country.AR	ʻAsenitina
+country.AS	Haʻamoa ʻAmelika
+country.AT	ʻAositulia
+country.AU	ʻAositelēlia
+country.AW	ʻAlupa
+country.AX	ʻOtumotu ʻAlani
+country.AZ	ʻAsapaisani
+country.BA	Posinia mo Hesikōvina
+country.BB	Pāpeitosi
+country.BD	Pengilātesi
+country.BE	Pelesiume
+country.BF	Pekano Faso
+country.BG	Pulukalia
+country.BH	Paleini
+country.BI	Puluniti
+country.BJ	Penini
+country.BL	Sā Patēlemi
+country.BM	Pēmuta
+country.BN	Pulunei
+country.BO	Polīvia
+country.BQ	Kalipiane fakahōlani
+country.BR	Palāsili
+country.BS	Pahama
+country.BT	Pūtani
+country.BV	Motu Puveti
+country.BW	Potisiuana
+country.BY	Pelalusi
+country.BZ	Pelise
+country.CA	Kānata
+country.CC	ʻOtumotu Koko
+country.CD	Kongo - Kinisasa
+country.CF	Lepupelika ʻAfilika Lotoloto
+country.CG	Kongo - Palasavila
+country.CH	Suisilani
+country.CI	Matafonua ʻAivolī
+country.CK	ʻOtumotu Kuki
+country.CL	Sili
+country.CM	Kameluni
+country.CN	Siaina
+country.CO	Kolomipia
+country.CR	Kosita Lika
+country.CU	Kiupa
+country.CV	Muiʻi Vēte
+country.CW	Kulasao
+country.CX	Motu Kilisimasi
+country.CY	Saipalesi
+country.CZ	Sēkia
+country.DE	Siamane
+country.DJ	Siputi
+country.DK	Tenimaʻake
+country.DM	Tominika
+country.DO	Lepupelika Tominika
+country.DZ	ʻAlisilia
+country.EC	ʻEkuetoa
+country.EE	ʻEsitōnia
+country.EG	ʻIsipite
+country.EH	Sahala fakahihifo
+country.ER	ʻElitulia
+country.ES	Sipeini
+country.ET	ʻĪtiōpia
+country.FI	Finilani
+country.FJ	Fisi
+country.FK	ʻOtumotu Fokulani
+country.FM	Mikolonīsia
+country.FO	ʻOtumotu Faloe
+country.FR	Falanisē
+country.GA	Kaponi
+country.GB	Pilitānia
+country.GD	Kelenatā
+country.GE	Seōsia
+country.GF	Kuiana fakafalanisē
+country.GG	Kuenisī
+country.GH	Kana
+country.GI	Sipalālitā
+country.GL	Kulinilani
+country.GM	Kamipia
+country.GN	Kini
+country.GP	Kuatalupe
+country.GQ	ʻEkueta Kini
+country.GR	Kalisi
+country.GS	ʻOtumotu Seōsia-tonga mo Saniuisi-tonga
+country.GT	Kuatamala
+country.GU	Kuamu
+country.GW	Kini-Pisau
+country.GY	Kuiana
+country.HK	Hongi Kongi SAR Siaina
+country.HM	ʻOtumotu Heati mo Makitonali
+country.HN	Honitulasi
+country.HR	Kuloisia
+country.HU	Hungakalia
+country.ID	ʻInitonēsia
+country.IE	ʻAealani
+country.IL	ʻIsileli
+country.IM	Motu Mani
+country.IN	ʻInitia
+country.IO	Potu fonua moana ʻInitia fakapilitānia
+country.IQ	ʻIlaaki
+country.IR	ʻIlaani
+country.IS	ʻAisilani
+country.IT	ʻĪtali
+country.JE	Selusī
+country.JM	Samaika
+country.JO	Soatane
+country.JP	Siapani
+country.KE	Keniā
+country.KG	Kīkisitani
+country.KH	Kamipōtia
+country.KI	Kilipasi
+country.KM	Komolosi
+country.KN	Sā Kitisi mo Nevisi
+country.KP	Kōlea tokelau
+country.KR	Kōlea tonga
+country.KW	Kueiti
+country.KY	ʻOtumotu Keimeni
+country.KZ	Kasakitani
+country.LA	Lau
+country.LB	Lepanoni
+country.LC	Sā Lūsia
+country.LI	Likitenisiteini
+country.LK	Sīlangikā
+country.LR	Laipelia
+country.LS	Lesoto
+country.LT	Lituania
+country.LU	Lakisimipeki
+country.LV	Lativia
+country.LY	Līpia
+country.MA	Moloko
+country.MC	Monako
+country.MD	Molotova
+country.ME	Monitenikalo
+country.MF	Sā Mātini (fakafalanisē)
+country.MG	Matakasika
+country.MH	ʻOtumotu Māsolo
+country.MK	Masetōnia fakatokelau
+country.ML	Māli
+country.MM	Mianimā (Pema)
+country.MN	Mongokōlia
+country.MO	Makau SAR Siaina
+country.MP	ʻOtumotu Maliana tokelau
+country.MQ	Mātiniki
+country.MR	Maulitenia
+country.MS	Moʻungaselati
+country.MT	Malita
+country.MU	Maulitiusi
+country.MV	Malativisi
+country.MW	Malaui
+country.MX	Mekisikou
+country.MY	Malēsia
+country.MZ	Mosēmipiki
+country.NA	Namipia
+country.NC	Niu Kaletōnia
+country.NE	Nisia
+country.NF	Motu Nōfoliki
+country.NG	Naisilia
+country.NI	Nikalakua
+country.NL	Hōlani
+country.NO	Noauē
+country.NP	Nepali
+country.NR	Naulu
+country.NU	Niuē
+country.NZ	Nuʻusila
+country.OM	ʻOmani
+country.PA	Panamā
+country.PE	Pelū
+country.PF	Polinisia fakafalanisē
+country.PG	Papuaniukini
+country.PH	Filipaini
+country.PK	Pākisitani
+country.PL	Polani
+country.PM	Sā Piea mo Mikeloni
+country.PN	ʻOtumotu Pitikeni
+country.PR	Puēto Liko
+country.PS	Potu Palesitaine
+country.PT	Potukali
+country.PY	Palakuai
+country.QA	Katā
+country.RE	Lēunioni
+country.RO	Lomēnia
+country.RS	Sēpia
+country.RU	Lūsia
+country.RW	Luanitā
+country.SA	Saute ʻAlepea
+country.SB	ʻOtumotu Solomone
+country.SC	ʻOtumotu Seiseli
+country.SD	Sūteni
+country.SE	Suēteni
+country.SG	Singapoa
+country.SH	Sā Helena
+country.SI	Silōvenia
+country.SJ	Sivolopāti mo Sani Maieni
+country.SK	Silōvakia
+country.SL	Siela Leone
+country.SM	Sā Malino
+country.SN	Senekalo
+country.SO	Sōmalia
+country.SR	Suliname
+country.SS	Sūtani fakatonga
+country.ST	Sao Tomē mo Pilinisipe
+country.SV	ʻEle Salavatoa
+country.SX	Sā Mātini (fakahōlani)
+country.SY	Sīlia
+country.SZ	ʻEsuatini
+country.TC	ʻOtumotu Tuki mo Kaikosi
+country.TD	Sāti
+country.TF	Potu fonua tonga fakafalanisē
+country.TG	Toko
+country.TH	Tailani
+country.TJ	Tasikitani
+country.TL	Timoa fakahahake
+country.TM	Tūkimenisitani
+country.TN	Tunīsia
+country.TR	Toake
+country.TT	Tilinitati mo Topako
+country.TV	Tūvalu
+country.TW	Taiuani
+country.TZ	Tenisānia
+country.UA	ʻŪkalaʻine
+country.UG	ʻIukanitā
+country.UM	ʻOtumotu siʻi ʻo ʻAmelika
+country.US	Puleʻanga fakatahataha ʻAmelika
+country.UY	ʻUlukuai
+country.UZ	ʻUsipekitani
+country.VA	Kolo Vatikani
+country.VC	Sā Viniseni mo Kulenatini
+country.VE	Venesuela
+country.VG	ʻOtumotu Vilikini fakapilitānia
+country.VI	ʻOtumotu Vilikini fakaʻamelika
+country.VN	Vietinami
+country.WF	ʻUvea mo Futuna
+country.WS	Haʻamoa
+country.YE	Iemeni
+country.YT	Maiote
+country.ZA	ʻAfilika tonga
+country.ZM	Semipia
+country.ZW	Simipapuei
+cur.AUD	AUD$
+cur.NZD	NZD$
+cur.TOP	T$

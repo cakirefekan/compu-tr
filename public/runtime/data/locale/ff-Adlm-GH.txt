@@ -1,0 +1,5 @@
+dfs	0	,	.	‰	%	#	;	-	𞤉	∞	NaN	.	,	GH₵	GHS	%	‰	-
+time	h:mm:ss a zzzz	h:mm:ss a z	h:mm:ss a	h:mm a
+week	2	1
+cur.GHS	GH₵
+cur.GNF

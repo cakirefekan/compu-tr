@@ -1,0 +1,3 @@
+dfs	٠	٬	٫	؉	٪	#	؛	-	اس	∞	NaN	٫	٬	IRR	IRR	٪	؉	‏-
+time	HH:mm:ss zzzz	HH:mm:ss z	HH:mm:ss	HH:mm
+week	7	1

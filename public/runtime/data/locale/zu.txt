@@ -1,0 +1,439 @@
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	BC	AD
+months	Januwari	Februwari	Mashi	Ephreli	Meyi	Juni	Julayi	Agasti	Septhemba	Okthoba	Novemba	Disemba	
+shortMonths	Jan	Feb	Mas	Eph	Mey	Jun	Jul	Aga	Sep	Okt	Nov	Dis	
+weekdays		ISonto	UMsombuluko	ULwesibili	ULwesithathu	ULwesine	ULwesihlanu	UMgqibelo
+shortWeekdays		Son	Mso	Bil	Tha	Sin	Hla	Mgq
+date	EEEE, MMMM d, y	MMMM d, y	MMM d, y	M/d/yy
+lang.aa	isi-Afar
+lang.ab	isi-Abkhazian
+lang.af	i-Afrikaans
+lang.ak	isi-Akan
+lang.am	isi-Amharic
+lang.an	isi-Aragonese
+lang.ar	isi-Arabic
+lang.as	isi-Assamese
+lang.av	isi-Avaric
+lang.ay	isi-Aymara
+lang.az	isi-Azerbaijani
+lang.ba	isi-Bashkir
+lang.be	isi-Belarusian
+lang.bg	isi-Bulgari
+lang.bi	isi-Bislama
+lang.bm	isi-Bambara
+lang.bn	isi-Bengali
+lang.bo	isi-Tibetan
+lang.br	isi-Breton
+lang.bs	isi-Bosnian
+lang.ca	isi-Catalan
+lang.ce	isi-Chechen
+lang.ch	isi-Chamorro
+lang.co	isi-Corsican
+lang.cs	isi-Czech
+lang.cu	isi-Church Slavic
+lang.cv	isi-Chuvash
+lang.cy	isi-Welsh
+lang.da	isi-Danish
+lang.de	isi-German
+lang.dv	isi-Divehi
+lang.dz	isi-Dzongkha
+lang.ee	isi-Ewe
+lang.el	isi-Greek
+lang.en	i-English
+lang.eo	isi-Esperanto
+lang.es	isi-Spanish
+lang.et	isi-Estonia
+lang.eu	isi-Basque
+lang.fa	isi-Persian
+lang.ff	isi-Fulah
+lang.fi	isi-Finnish
+lang.fj	isi-Fijian
+lang.fo	isi-Faroese
+lang.fr	isi-French
+lang.fy	isi-Western Frisian
+lang.ga	isi-Irish
+lang.gd	isi-Scottish Gaelic
+lang.gl	isi-Galicia
+lang.gn	isi-Guarani
+lang.gu	isi-Gujarati
+lang.gv	isi-Manx
+lang.ha	isi-Hausa
+lang.he	isi-Hebrew
+lang.hi	isi-Hindi
+lang.hr	isi-Croatian
+lang.ht	isi-Haitian
+lang.hu	isi-Hungarian
+lang.hy	isi-Armenia
+lang.hz	isi-Herero
+lang.ia	izilimi ezihlangene
+lang.id	isi-Indonesian
+lang.ie	izimili
+lang.ig	isi-Igbo
+lang.ii	isi-Sichuan Yi
+lang.in	isi-Indonesian
+lang.io	isi-Ido
+lang.is	isi-Icelandic
+lang.it	isi-Italian
+lang.iu	isi-Inuktitut
+lang.iw	isi-Hebrew
+lang.ja	isi-Japanese
+lang.ji	isi-Yiddish
+lang.jv	isi-Javanese
+lang.ka	isi-Georgian
+lang.kg	isi-Kongo
+lang.ki	isi-Kikuyu
+lang.kj	isi-Kuanyama
+lang.kk	isi-Kazakh
+lang.kl	isi-Kalaallisut
+lang.km	isi-Khmer
+lang.kn	isi-Kannada
+lang.ko	isi-Korean
+lang.kr	isi-Kanuri
+lang.ks	isi-Kashmiri
+lang.ku	isi-Kurdish
+lang.kv	isi-Komi
+lang.kw	isi-Cornish
+lang.ky	isi-Kyrgyz
+lang.la	isi-Latin
+lang.lb	isi-Luxembourgish
+lang.lg	isi-Ganda
+lang.li	isi-Limburgish
+lang.ln	isi-Lingala
+lang.lo	isi-Lao
+lang.lt	isi-Lithuanian
+lang.lu	isi-Luba-Katanga
+lang.lv	isi-Latvian
+lang.mg	isi-Malagasy
+lang.mh	isi-Marshallese
+lang.mi	isi-Maori
+lang.mk	isi-Macedonian
+lang.ml	isi-Malayalam
+lang.mn	isi-Mongolian
+lang.mr	isi-Marathi
+lang.ms	isi-Malay
+lang.mt	isi-Maltese
+lang.my	isi-Burmese
+lang.na	isi-Nauru
+lang.nb	isi-Norwegian Bokmål
+lang.nd	isi-North Ndebele
+lang.ne	isi-Nepali
+lang.ng	isi-Ndonga
+lang.nl	isi-Dutch
+lang.nn	isi-Norwegian Nynorsk
+lang.no	isi-Norwegian
+lang.nr	isi-South Ndebele
+lang.nv	isi-Navajo
+lang.ny	isi-Nyanja
+lang.oc	isi-Occitan
+lang.om	isi-Oromo
+lang.or	isi-Odia
+lang.os	isi-Ossetic
+lang.pa	isi-Punjabi
+lang.pl	isi-Polish
+lang.ps	isi-Pashto
+lang.pt	isi-Portuguese
+lang.qu	isi-Quechua
+lang.rm	isi-Romansh
+lang.rn	isi-Rundi
+lang.ro	isi-Romanian
+lang.ru	isi-Russian
+lang.rw	isi-Kinyarwanda
+lang.sa	isi-Sanskrit
+lang.sc	isi-Sardinian
+lang.sd	isi-Sindhi
+lang.se	isi-Northern Sami
+lang.sg	isi-Sango
+lang.si	isi-Sinhala
+lang.sk	isi-Slovak
+lang.sl	isi-Slovenian
+lang.sm	isi-Samoan
+lang.sn	isiShona
+lang.so	isi-Somali
+lang.sq	isi-Albania
+lang.sr	isi-Serbian
+lang.ss	isiSwati
+lang.st	isi-Southern Sotho
+lang.su	isi-Sundanese
+lang.sv	isi-Swedish
+lang.sw	isiSwahili
+lang.ta	isi-Tamil
+lang.te	isi-Telugu
+lang.tg	isi-Tajik
+lang.th	isi-Thai
+lang.ti	isi-Tigrinya
+lang.tk	isi-Turkmen
+lang.tn	isi-Tswana
+lang.to	isi-Tongan
+lang.tr	isi-Turkish
+lang.ts	isi-Tsonga
+lang.tt	isi-Tatar
+lang.tw	isi-Twi
+lang.ty	isi-Tahitian
+lang.ug	isi-Uighur
+lang.uk	isi-Ukrainian
+lang.ur	isi-Urdu
+lang.uz	isi-Uzbek
+lang.ve	isi-Venda
+lang.vi	isi-Vietnamese
+lang.vo	isi-Volapük
+lang.wa	isi-Walloon
+lang.wo	isi-Wolof
+lang.xh	isiXhosa
+lang.yi	isi-Yiddish
+lang.yo	isi-Yoruba
+lang.za	IsiZhuang
+lang.zh	isi-Chinese
+lang.zu	isiZulu
+country.AD	i-Andorra
+country.AE	i-United Arab Emirates
+country.AF	i-Afghanistan
+country.AG	i-Antigua ne-Barbuda
+country.AI	i-Anguilla
+country.AL	i-Albania
+country.AM	i-Armenia
+country.AO	i-Angola
+country.AQ	i-Antarctica
+country.AR	i-Argentina
+country.AS	i-American Samoa
+country.AT	i-Austria
+country.AU	i-Australia
+country.AW	i-Aruba
+country.AX	i-Åland Islands
+country.AZ	i-Azerbaijan
+country.BA	i-Bosnia ne-Herzegovina
+country.BB	i-Barbados
+country.BD	i-Bangladesh
+country.BE	i-Belgium
+country.BF	i-Burkina Faso
+country.BG	i-Bulgaria
+country.BH	i-Bahrain
+country.BI	i-Burundi
+country.BJ	i-Benin
+country.BL	i-Saint Barthélemy
+country.BM	i-Bermuda
+country.BN	i-Brunei
+country.BO	i-Bolivia
+country.BQ	i-Caribbean Netherlands
+country.BR	i-Brazil
+country.BS	i-Bahamas
+country.BT	i-Bhutan
+country.BV	i-Bouvet Island
+country.BW	iBotswana
+country.BY	i-Belarus
+country.BZ	i-Belize
+country.CA	i-Canada
+country.CC	i-Cocos (Keeling) Islands
+country.CD	i-Congo - Kinshasa
+country.CF	i-Central African Republic
+country.CG	i-Congo - Brazzaville
+country.CH	i-Switzerland
+country.CI	i-Côte d’Ivoire
+country.CK	i-Cook Islands
+country.CL	i-Chile
+country.CM	i-Cameroon
+country.CN	i-China
+country.CO	i-Colombia
+country.CR	i-Costa Rica
+country.CU	i-Cuba
+country.CV	i-Cape Verde
+country.CW	i-Curaçao
+country.CX	i-Christmas Island
+country.CY	i-Cyprus
+country.CZ	i-Czechia
+country.DE	i-Germany
+country.DJ	i-Djibouti
+country.DK	i-Denmark
+country.DM	i-Dominica
+country.DO	i-Dominican Republic
+country.DZ	i-Algeria
+country.EC	i-Ecuador
+country.EE	i-Estonia
+country.EG	i-Egypt
+country.EH	i-Western Sahara
+country.ER	i-Eritrea
+country.ES	i-Spain
+country.ET	i-Ethiopia
+country.FI	i-Finland
+country.FJ	i-Fiji
+country.FK	i-Falkland Islands
+country.FM	i-Micronesia
+country.FO	i-Faroe Islands
+country.FR	i-France
+country.GA	i-Gabon
+country.GB	i-United Kingdom
+country.GD	i-Grenada
+country.GE	i-Georgia
+country.GF	i-French Guiana
+country.GG	i-Guernsey
+country.GH	i-Ghana
+country.GI	i-Gibraltar
+country.GL	i-Greenland
+country.GM	i-Gambia
+country.GN	i-Guinea
+country.GP	i-Guadeloupe
+country.GQ	i-Equatorial Guinea
+country.GR	i-Greece
+country.GS	i-South Georgia ne-South Sandwich Islands
+country.GT	i-Guatemala
+country.GU	i-Guam
+country.GW	i-Guinea-Bissau
+country.GY	i-Guyana
+country.HK	i-Hong Kong SAR China
+country.HM	I-Heard & McDonald Island
+country.HN	i-Honduras
+country.HR	i-Croatia
+country.HT	i-Haiti
+country.HU	i-Hungary
+country.ID	i-Indonesia
+country.IE	i-Ireland
+country.IL	kwa-Israel
+country.IM	i-Isle of Man
+country.IN	i-India
+country.IO	i-British Indian Ocean Territory
+country.IQ	i-Iraq
+country.IR	i-Iran
+country.IS	i-Iceland
+country.IT	i-Italy
+country.JE	i-Jersey
+country.JM	i-Jamaica
+country.JO	i-Jordan
+country.JP	i-Japan
+country.KE	i-Kenya
+country.KG	i-Kyrgyzstan
+country.KH	i-Cambodia
+country.KI	i-Kiribati
+country.KM	i-Comoros
+country.KN	i-Saint Kitts ne-Nevis
+country.KP	i-North Korea
+country.KR	i-South Korea
+country.KW	i-Kuwait
+country.KY	i-Cayman Islands
+country.KZ	i-Kazakhstan
+country.LA	i-Laos
+country.LB	i-Lebanon
+country.LC	i-Saint Lucia
+country.LI	i-Liechtenstein
+country.LK	i-Sri Lanka
+country.LR	i-Liberia
+country.LS	iLesotho
+country.LT	i-Lithuania
+country.LU	i-Luxembourg
+country.LV	i-Latvia
+country.LY	i-Libya
+country.MA	i-Morocco
+country.MC	i-Monaco
+country.MD	i-Moldova
+country.ME	i-Montenegro
+country.MF	i-Saint Martin
+country.MG	i-Madagascar
+country.MH	i-Marshall Islands
+country.MK	i-North Macedonia
+country.ML	iMali
+country.MM	i-Myanmar (Burma)
+country.MN	i-Mongolia
+country.MO	i-Macau SAR China
+country.MP	i-Northern Mariana Islands
+country.MQ	i-Martinique
+country.MR	i-Mauritania
+country.MS	i-Montserrat
+country.MT	i-Malta
+country.MU	i-Mauritius
+country.MV	i-Maldives
+country.MW	iMalawi
+country.MX	i-Mexico
+country.MY	i-Malaysia
+country.MZ	i-Mozambique
+country.NA	i-Namibia
+country.NC	i-New Caledonia
+country.NE	i-Niger
+country.NF	i-Norfolk Island
+country.NG	i-Nigeria
+country.NI	i-Nicaragua
+country.NL	i-Netherlands
+country.NO	i-Norway
+country.NP	i-Nepal
+country.NR	i-Nauru
+country.NU	i-Niue
+country.NZ	i-New Zealand
+country.OM	i-Oman
+country.PA	i-Panama
+country.PE	i-Peru
+country.PF	i-French Polynesia
+country.PG	i-Papua New Guinea
+country.PH	i-Philippines
+country.PK	i-Pakistan
+country.PL	i-Poland
+country.PM	i-Saint Pierre kanye ne-Miquelon
+country.PN	i-Pitcairn Islands
+country.PR	i-Puerto Rico
+country.PS	i-Palestinian Territories
+country.PT	i-Portugal
+country.PW	i-Palau
+country.PY	i-Paraguay
+country.QA	i-Qatar
+country.RE	i-Réunion
+country.RO	i-Romania
+country.RS	i-Serbia
+country.RU	i-Russia
+country.RW	i-Rwanda
+country.SA	i-Saudi Arabia
+country.SB	i-Solomon Islands
+country.SC	i-Seychelles
+country.SD	i-Sudan
+country.SE	i-Sweden
+country.SG	i-Singapore
+country.SH	i-St. Helena
+country.SI	i-Slovenia
+country.SJ	i-Svalbard ne-Jan Mayen
+country.SK	i-Slovakia
+country.SL	i-Sierra Leone
+country.SM	i-San Marino
+country.SN	i-Senegal
+country.SO	i-Somalia
+country.SR	i-Suriname
+country.SS	i-South Sudan
+country.ST	i-São Tomé kanye ne-Príncipe
+country.SV	i-El Salvador
+country.SX	i-Sint Maarten
+country.SY	i-Syria
+country.SZ	i-Swaziland
+country.TC	i-Turks ne-Caicos Islands
+country.TD	i-Chad
+country.TF	i-French Southern Territories
+country.TG	i-Togo
+country.TH	i-Thailand
+country.TJ	i-Tajikistan
+country.TK	i-Tokelau
+country.TL	i-Timor-Leste
+country.TM	i-Turkmenistan
+country.TN	i-Tunisia
+country.TO	i-Tonga
+country.TR	i-Turkey
+country.TT	i-Trinidad ne-Tobago
+country.TV	i-Tuvalu
+country.TW	i-Taiwan
+country.TZ	i-Tanzania
+country.UA	i-Ukraine
+country.UG	i-Uganda
+country.UM	I-U.S. Outlying Islands
+country.US	i-United States
+country.UY	i-Uruguay
+country.UZ	i-Uzbekistan
+country.VA	i-Vatican City
+country.VC	i-Saint Vincent ne-Grenadines
+country.VE	i-Venezuela
+country.VG	i-British Virgin Islands
+country.VI	i-U.S. Virgin Islands
+country.VN	i-Vietnam
+country.VU	i-Vanuatu
+country.WF	i-Wallis ne-Futuna
+country.WS	i-Samoa
+country.YE	i-Yemen
+country.YT	i-Mayotte
+country.ZA	iNingizimu Afrika
+country.ZM	i-Zambia
+country.ZW	iZimbabwe
+cur.USD	$
+cur.ZAR	R
+cur.THB	฿
+cur.PHP

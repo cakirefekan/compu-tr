@@ -1,0 +1,5 @@
+cur.KRW
+cur.NZD
+cur.VND
+cur.AUD
+cur.PHP

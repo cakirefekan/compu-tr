@@ -1,0 +1,123 @@
+{
+  "title": "Locale data of JDK 25",
+  "description": "Number symbols and patterns, month and day names, date and time patterns, week data, locale and currency display names for the JDK's 1,378 locales, generated from JDK 25 (CLDR) into public/runtime/data/locale/ (one small file per locale, the differences from its parent) and loaded when a program first uses a locale. TeaVM's compiler embedded data for one locale only. Also the Turkish and Azerbaijani case rules of String.toLowerCase/toUpperCase(Locale), and Locale.forLanguageTag, getISOLanguages/getISOCountries, getScript and the extension methods.",
+  "origin": "compu.tr (data: JDK 25 / CLDR, API: OpenJDK 25)",
+  "license": "Apache-2.0 (compu.tr); the data: Unicode License v3 (CLDR, as shipped in JDK 25)",
+  "rt": [
+    "org/teavm/classlib/impl/unicode/LocaleDataStore.java"
+  ],
+  "generate": [
+    {
+      "run": "gen/LocaleData.java",
+      "args": [
+        "{public}/runtime/data"
+      ]
+    }
+  ],
+  "mixins": [
+    {
+      "target": "org/teavm/classlib/impl/unicode/CLDRHelper",
+      "source": "mixins/CLDRHelper__Mixin.java",
+      "rename": [
+        "resolveNumberFormat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;:resolveNumberFormat$orig",
+        "resolvePercentFormat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;:resolvePercentFormat$orig",
+        "resolveCurrencyFormat(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;:resolveCurrencyFormat$orig",
+        "resolveEras(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;:resolveEras$orig",
+        "resolveAmPm(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;:resolveAmPm$orig",
+        "resolveMonths(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;:resolveMonths$orig",
+        "resolveShortMonths(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;:resolveShortMonths$orig",
+        "resolveWeekdays(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;:resolveWeekdays$orig",
+        "resolveShortWeekdays(Ljava/lang/String;Ljava/lang/String;)[Ljava/lang/String;:resolveShortWeekdays$orig"
+      ]
+    },
+    {
+      "target": "org/teavm/classlib/java/text/TDecimalFormatSymbols",
+      "source": "mixins/text/TDecimalFormatSymbols__Mixin.java",
+      "rename": [
+        "initData()V:initData$orig"
+      ]
+    },
+    {
+      "target": "org/teavm/classlib/java/text/TDateFormat",
+      "source": "mixins/text/TDateFormat__Mixin.java",
+      "rename": [
+        "getDateFormatString(ILorg/teavm/classlib/java/util/TLocale;)Ljava/lang/String;:getDateFormatString$orig",
+        "getTimeFormatString(ILorg/teavm/classlib/java/util/TLocale;)Ljava/lang/String;:getTimeFormatString$orig",
+        "getDateTimeFormatString(ILorg/teavm/classlib/java/util/TLocale;)Ljava/lang/String;:getDateTimeFormatString$orig"
+      ]
+    },
+    {
+      "target": "org/teavm/classlib/java/text/TSimpleDateFormat",
+      "source": "mixins/text/TSimpleDateFormat__Mixin.java",
+      "rename": [
+        "getDefaultPattern()Ljava/lang/String;:getDefaultPattern$orig"
+      ]
+    },
+    {
+      "target": "org/teavm/classlib/java/util/TCalendar",
+      "source": "mixins/util/TCalendar__Mixin.java",
+      "rename": [
+        "resolveFirstDayOfWeek(Lorg/teavm/classlib/java/util/TLocale;)I:resolveFirstDayOfWeek$orig",
+        "resolveMinimalDaysInFirstWeek(Lorg/teavm/classlib/java/util/TLocale;)I:resolveMinimalDaysInFirstWeek$orig"
+      ]
+    },
+    {
+      "target": "org/teavm/classlib/java/util/TCurrency",
+      "source": "mixins/util/TCurrency__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/util/TLocale",
+      "source": "mixins/util/TLocale__Mixin.java",
+      "rename": [
+        "getDefault()Lorg/teavm/classlib/java/util/TLocale;:getDefault$orig",
+        "setDefault(Lorg/teavm/classlib/java/util/TLocale;)V:setDefault$orig"
+      ],
+      "afterInit": "compuNormalize"
+    },
+    {
+      "target": "org/teavm/classlib/java/lang/TString",
+      "source": "mixins/lang/TString__Mixin.java",
+      "rename": [
+        "toLowerCase(Lorg/teavm/classlib/java/util/TLocale;)Lorg/teavm/classlib/java/lang/TString;:toLowerCase$orig",
+        "toUpperCase(Lorg/teavm/classlib/java/util/TLocale;)Lorg/teavm/classlib/java/lang/TString;:toUpperCase$orig",
+        "toLowerCase()Lorg/teavm/classlib/java/lang/TString;:toLowerCase$orig",
+        "toUpperCase()Lorg/teavm/classlib/java/lang/TString;:toUpperCase$orig"
+      ]
+    },
+    {
+      "target": "org/teavm/classlib/java/text/TDecimalFormat$PercentField",
+      "source": "mixins/text/TDecimalFormat$PercentField__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/text/TDecimalFormat$PerMillField",
+      "source": "mixins/text/TDecimalFormat$PerMillField__Mixin.java"
+    },
+    {
+      "target": "org/teavm/classlib/java/text/TDecimalFormat$MinusField",
+      "source": "mixins/text/TDecimalFormat$MinusField__Mixin.java"
+    }
+  ],
+  "api": {
+    "jdkMembers": {
+      "java/util/Locale": {
+        "members": [
+          "forLanguageTag",
+          "getISOLanguages",
+          "getISOCountries()[Ljava/lang/String;",
+          "getScript",
+          "getDisplayScript",
+          "hasExtensions",
+          "stripExtensions",
+          "getExtension"
+        ]
+      }
+    }
+  },
+  "libraryRetarget": [
+    "java/lang/String.toLowerCase()Ljava/lang/String; toLowerCase$orig",
+    "java/lang/String.toUpperCase()Ljava/lang/String; toUpperCase$orig"
+  ],
+  "libraryRetargetExclude": [
+    "org/teavm/classlib/java/util/TFormatter$FormatWriter"
+  ]
+}

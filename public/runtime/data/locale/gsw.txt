@@ -1,0 +1,361 @@
+dfs	0	’	.	‰	%	#	;	−	E	∞	NaN	.	’	¤	XXX	%	‰	−
+numpat	#,##0.###	#,##0	#,##0 %	#,##0.00 ¤
+eras	v. Chr.	n. Chr.
+ampm	am Vormittag	am Namittag
+months	Januar	Februar	März	April	Mai	Juni	Juli	Auguscht	Septämber	Oktoober	Novämber	Dezämber	
+shortMonths	Jan	Feb	Mär	Apr	Mai	Jun	Jul	Aug	Sep	Okt	Nov	Dez	
+weekdays		Sunntig	Määntig	Ziischtig	Mittwuch	Dunschtig	Friitig	Samschtig
+shortWeekdays		Su.	Mä.	Zi.	Mi.	Du.	Fr.	Sa.
+date	EEEE, d. MMMM y	d. MMMM y	dd.MM.y	dd.MM.yy
+lang.ab	Abchasisch
+lang.ae	Avestisch
+lang.am	Amharisch
+lang.an	Aragonesisch
+lang.ar	Arabisch
+lang.as	Assamesisch
+lang.av	Awarisch
+lang.az	Aserbaidschanisch
+lang.ba	Baschkirisch
+lang.be	Wiissrussisch
+lang.bg	Bulgaarisch
+lang.bn	Bengalisch
+lang.bo	Tibeetisch
+lang.br	Brötoonisch
+lang.bs	Bosnisch
+lang.ca	Katalaanisch
+lang.ce	Tschetscheenisch
+lang.co	Korsisch
+lang.cs	Tschechisch
+lang.cu	Chileslawisch
+lang.cv	Tschuwaschisch
+lang.cy	Walisisch
+lang.da	Tänisch
+lang.de	Tüütsch
+lang.dv	Malediivisch
+lang.dz	Dschongkha
+lang.el	Griechisch
+lang.en	Änglisch
+lang.eo	Eschperanto
+lang.es	Schpanisch
+lang.et	Eestnisch
+lang.eu	Baskisch
+lang.fa	Persisch
+lang.ff	Ful
+lang.fi	Finnisch
+lang.fj	Fidschianisch
+lang.fo	Färöisch
+lang.fr	Französisch
+lang.fy	Friesisch
+lang.ga	Iirisch
+lang.gd	Schottisch-Gäälisch
+lang.gl	Galizisch
+lang.gv	Manx-Gäälisch
+lang.ha	Haussa
+lang.he	Hebräisch
+lang.ho	Hiri-Motu
+lang.hr	Kroazisch
+lang.ht	Haitisch
+lang.hu	Ungarisch
+lang.hy	Armenisch
+lang.id	Indonesisch
+lang.ii	Sezuanischs Yi
+lang.ik	Inupiak
+lang.in	Indonesisch
+lang.is	Iisländisch
+lang.it	Italiänisch
+lang.iu	Inukitut
+lang.iw	Hebräisch
+lang.ja	Japanisch
+lang.ji	Jiddisch
+lang.jv	Javanisch
+lang.ka	Georgisch
+lang.kg	Kongolesisch
+lang.ki	Kikuyu-Schpraach
+lang.kj	Kwanyama
+lang.kk	Kasachisch
+lang.kl	Gröönländisch
+lang.km	Kambodschanisch
+lang.ko	Koreaanisch
+lang.kr	Kanuri-Schpraach
+lang.ks	Kaschmirisch
+lang.ku	Kurdisch
+lang.kv	Komi-Schpraach
+lang.kw	Kornisch
+lang.ky	Kirgiisisch
+lang.la	Latiin
+lang.lb	Luxemburgisch
+lang.lg	Ganda-Schpraach
+lang.li	Limburgisch
+lang.lo	Laozisch
+lang.lt	Litauisch
+lang.lu	Luba
+lang.lv	Lettisch
+lang.mg	Madagassisch
+lang.mh	Marschallesisch
+lang.mk	Mazedonisch
+lang.mn	Mongolisch
+lang.ms	Malaiisch
+lang.mt	Maltesisch
+lang.my	Birmanisch
+lang.na	Nauruisch
+lang.nb	Norwegisch Bokmål
+lang.nd	Nord-Ndebele-Schpraach
+lang.ne	Nepalesisch
+lang.nl	Niderländisch
+lang.nn	Norwegisch Nynorsk
+lang.no	Norwegisch
+lang.nr	Süüd-Ndebele-Schpraach
+lang.nv	Navajo-Schpraach
+lang.ny	Chewa-Schpraach
+lang.oc	Okzitanisch
+lang.oj	Ojibwa-Schpraach
+lang.or	Orija
+lang.os	Ossezisch
+lang.pa	Pandschabisch
+lang.pl	Polnisch
+lang.ps	Paschtu
+lang.pt	Portugiisisch
+lang.rm	Rätoromanisch
+lang.rn	Rundi-Schpraach
+lang.ro	Rumänisch
+lang.ru	Russisch
+lang.rw	Ruandisch
+lang.sa	Sanschkrit
+lang.sc	Sardisch
+lang.se	Nord-Samisch
+lang.si	Singhalesisch
+lang.sk	Slowakisch
+lang.sl	Slowenisch
+lang.sm	Samoanisch
+lang.sn	Schhona
+lang.sq	Albanisch
+lang.sr	Serbisch
+lang.ss	Swazi
+lang.st	Süüd-Sotho-Schpraach
+lang.su	Sundanesisch
+lang.sv	Schwedisch
+lang.sw	Suaheli
+lang.ta	Tamilisch
+lang.tg	Tadschikisch
+lang.th	Thailändisch
+lang.ti	Tigrinja
+lang.tk	Turkmenisch
+lang.tn	Tswana-Schpraach
+lang.to	Tongaisch
+lang.tr	Türkisch
+lang.tt	Tatarisch
+lang.ty	Tahitisch
+lang.ug	Uigurisch
+lang.uk	Ukrainisch
+lang.uz	Usbekisch
+lang.ve	Venda-Schpraach
+lang.vi	Vietnamesisch
+lang.wa	Wallonisch
+lang.yi	Jiddisch
+lang.zh	Chineesisch
+country.AE	Veräinigti Arabischi Emirate
+country.AF	Afganischtan
+country.AG	Antigua und Barbuda
+country.AL	Albaanie
+country.AM	Armeenie
+country.AO	Angoola
+country.AQ	Antarktis
+country.AR	Argentiinie
+country.AS	Amerikaanisch-Samoa
+country.AT	Ööschtriich
+country.AU	Auschtraalie
+country.AX	Aaland-Insle
+country.AZ	Aserbäidschan
+country.BA	Bosnie und Herzegowina
+country.BD	Bangladesch
+country.BE	Belgie
+country.BF	Burkina Faaso
+country.BG	Bulgaarie
+country.BH	Bachräin
+country.BL	St. Barthelemi
+country.BM	Bermuuda
+country.BN	Brunäi Tarussalam
+country.BO	Boliivie
+country.BR	Brasilie
+country.BS	Bahaamas
+country.BV	Bouvet-Insle
+country.BY	Wiissrussland
+country.CA	Kanada
+country.CC	Kokos-Insle
+country.CD	Temokraatischi Republik Kongo
+country.CF	Zentraalafrikaanischi Republik
+country.CG	Kongo
+country.CH	Schwiiz
+country.CI	Elfebäiküschte
+country.CK	Cook-Insle
+country.CL	Tschile
+country.CM	Kamerun
+country.CN	Chiina
+country.CO	Kolumbie
+country.CR	Coschta Rica
+country.CU	Kuba
+country.CV	Kap Verde
+country.CX	Wienachts-Insle
+country.CY	Zypere
+country.CZ	Tschechischi Republik
+country.DE	Tüütschland
+country.DJ	Tschibuuti
+country.DK	Tänemark
+country.DM	Tominica
+country.DO	Tominikaanischi Republik
+country.DZ	Algeerie
+country.EE	Eestland
+country.EG	Ägüpte
+country.EH	Weschtsahara
+country.ER	Äritreea
+country.ES	Schpanie
+country.ET	Äthiopie
+country.FI	Finnland
+country.FJ	Fitschi
+country.FK	Falkland-Insle
+country.FM	Mikroneesie
+country.FO	Färöer
+country.FR	Frankriich
+country.GA	Gabun
+country.GB	Veräinigts Chönigriich
+country.GE	Geoorgie
+country.GF	Französisch-Guäjaana
+country.GG	Gäärnsi
+country.GH	Gaana
+country.GL	Gröönland
+country.GN	Gineea
+country.GP	Guadälup
+country.GQ	Äquatoriaalgineea
+country.GR	Griecheland
+country.GS	Süüdgeorgie und d’süüdlichi Sändwitsch-Insle
+country.GT	Guatemaala
+country.GW	Gineea-Bissau
+country.GY	Guäjaana
+country.HK	Sonderverwaltigszone Hongkong
+country.HM	Höörd- und MäcDonald-Insle
+country.HR	Kroaazie
+country.HU	Ungarn
+country.ID	Indoneesie
+country.IE	Irland
+country.IM	Insle vo Män
+country.IN	Indie
+country.IQ	Iraak
+country.IR	Iraan
+country.IS	Iisland
+country.IT	Itaalie
+country.JE	Dschörsi
+country.JM	Dschamäika
+country.JO	Jordaanie
+country.KE	Keenia
+country.KG	Kirgiisischtan
+country.KH	Kambodscha
+country.KI	Kiribaati
+country.KM	Komoore
+country.KN	St. Kitts und Niuwis
+country.KP	Demokraatischi Volksrepublik Koreea
+country.KR	Republik Koreea
+country.KW	Kuwäit
+country.KY	Käimän-Insle
+country.KZ	Kasachschtan
+country.LA	Laaos
+country.LB	Libanon
+country.LC	St. Lutschiia
+country.LI	Liächteschtäi
+country.LK	Schri Lanka
+country.LR	Libeeria
+country.LS	Lesooto
+country.LT	Littaue
+country.LU	Luxemburg
+country.LV	Lettland
+country.LY	Lüübie
+country.MA	Marokko
+country.MD	Republik Moldau
+country.ME	Monteneegro
+country.MG	Madagaschkar
+country.MH	Marshallinsle
+country.ML	Maali
+country.MN	Mongolei
+country.MO	Sonderverwaltigszone Macao
+country.MP	Nördlichi Mariaane
+country.MQ	Martinigg
+country.MR	Mauretaanie
+country.MS	Moosörrat
+country.MU	Mauriizius
+country.MV	Malediiwe
+country.MW	Malaawi
+country.MX	Mexiko
+country.MY	Maläisia
+country.MZ	Mosambik
+country.NA	Namiibia
+country.NC	Nöikaledoonie
+country.NF	Norfolk-Insle
+country.NG	Nigeeria
+country.NI	Nicaraagua
+country.NL	Holland
+country.NO	Norweege
+country.NP	Neepal
+country.NZ	Nöiseeland
+country.OM	Omaan
+country.PF	Französisch-Polineesie
+country.PG	Papua-Neuguinea
+country.PH	Philippiine
+country.PK	Pakischtan
+country.PL	Poole
+country.PM	St. Pierr und Miggelo
+country.PN	Pitggäärn
+country.PR	Puerto Riggo
+country.PS	Paläschtinänsischi Gebiet
+country.PY	Paraguai
+country.QA	Ggatar
+country.RE	Reünioon
+country.RO	Rumäänie
+country.RS	Särbie
+country.RU	Russland
+country.RW	Ruanda
+country.SA	Saudi-Araabie
+country.SB	Salomoone
+country.SC	Seischälle
+country.SE	Schweede
+country.SG	Singapuur
+country.SI	Sloweenie
+country.SJ	Svalbard und Jaan Määie
+country.SK	Slowakäi
+country.SL	Sierra Leoone
+country.SM	San Mariino
+country.SO	Somaalie
+country.SR	Surinam
+country.ST	Sao Tome und Prinssipe
+country.SY	Süürie
+country.SZ	Swasiland
+country.TC	Törks- und Gaiggos-Insle
+country.TD	Tschad
+country.TF	Französischi Süüd- und Antarktisgebiet
+country.TG	Toogo
+country.TJ	Tadschikischtan
+country.TL	Oschttimor
+country.TM	Turkmeenischtan
+country.TN	Tuneesie
+country.TR	Türggei
+country.TT	Trinidad und Tobaago
+country.TZ	Tansaniia
+country.UA	Ukraiine
+country.UM	Amerikanisch-Ozeaanie
+country.US	Veräinigti Schtaate
+country.UZ	Uschbeekischtan
+country.VA	Vatikanstadt
+country.VC	St. Vincent und d’Grönadiine
+country.VE	Venezueela
+country.VG	Britischi Jungfere-Insle
+country.VI	Amerikaanischi Jungfere-Insle
+country.VN	Wietnam
+country.VU	Wanuatu
+country.WF	Wallis und Futuuna
+country.WS	Samooa
+country.YE	Jeeme
+country.YT	Majott
+country.ZA	Süüdafrika
+country.ZM	Sambia
+country.ZW	Simbabwe
+cur.ATS	öS
+cur.JPY	¥
+cur.USD	$

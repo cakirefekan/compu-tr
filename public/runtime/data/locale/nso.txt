@@ -1,0 +1,10 @@
+dfs	0	 	.	‰	%	#	;	-	E	∞	NaN	.	 	¤	XXX	%	‰	-
+eras	BC	AD
+months	Janeware	Febereware	Matšhe	Aporele	Mei	June	Julae	Agosetose	Setemere	Oktobore	Nofemere	Disemere	
+shortMonths	Phere	Dibo	Hlak	Mora	Mei	June	Mose	Agosetose	Lewe	Dipha	Diba	Manth	
+weekdays		Lamorena	Mošupologo	Labobedi	Laboraro	Labone	Labohlano	Mokibelo
+shortWeekdays		Lam	Mos	Bed	Rar	Ne	Hla	Mok
+datetime	{1} 'ka' {0}	{1} 'ka' {0}	{1}, {0}	{1}, {0}
+lang.en	Seisimane
+country.ZA	Afrika Borwa
+cur.ZAR	R

@@ -1,0 +1,237 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤#,##0.00
+eras	SM	M
+months	Januari	Februari	Maret	April	Mei	Juni	Juli	Agustus	September	Oktober	November	Desember	
+shortMonths	Jan	Feb	Mar	Apr	Mei	Jun	Jul	Agu	Sep	Okt	Nov	Des	
+weekdays		Minggu	Senin	Selasa	Rabu	Kamis	Jumat	Sabtu
+shortWeekdays		Min	Sen	Sel	Rab	Kam	Jum	Sab
+date	EEEE, dd MMMM y	d MMMM y	d MMM y	dd/MM/yy
+time	HH.mm.ss zzzz	HH.mm.ss z	HH.mm.ss	HH.mm
+lang.ab	Abkhaz
+lang.ae	Avesta
+lang.am	Amharik
+lang.an	Aragon
+lang.ar	Arab
+lang.as	Assam
+lang.av	Avar
+lang.be	Belarusia
+lang.bg	Bulgaria
+lang.bn	Bengali
+lang.bo	Tibet
+lang.bs	Bosnia
+lang.ca	Katalan
+lang.co	Korsika
+lang.cr	Kree
+lang.cs	Ceko
+lang.cu	Bahasa Gereja Slavonia
+lang.da	Dansk
+lang.de	Jerman
+lang.el	Yunani
+lang.en	Inggris
+lang.es	Spanyol
+lang.et	Estonia
+lang.fa	Persia
+lang.ff	Fula
+lang.fi	Suomi
+lang.fj	Fiji
+lang.fo	Faroe
+lang.fr	Prancis
+lang.fy	Frisia Barat
+lang.ga	Irlandia
+lang.gd	Gaelik Skotlandia
+lang.gl	Galisia
+lang.gu	Gujarat
+lang.he	Ibrani
+lang.hr	Kroasia
+lang.ht	Kreol Haiti
+lang.hu	Hungaria
+lang.hy	Armenia
+lang.id	Indonesia
+lang.ik	Inupiak
+lang.in	Indonesia
+lang.is	Islandia
+lang.it	Italia
+lang.iw	Ibrani
+lang.ja	Jepang
+lang.jv	Jawa
+lang.ka	Georgia
+lang.ko	Korea
+lang.ks	Kashmir
+lang.ku	Kurdi
+lang.kw	Kornish
+lang.ky	Kirgiz
+lang.lb	Luksemburg
+lang.li	Limburgia
+lang.lt	Lituania
+lang.lv	Latvia
+lang.mg	Malagasi
+lang.mh	Marshall
+lang.mk	Makedonia
+lang.mn	Mongolia
+lang.ms	Melayu
+lang.mt	Malta
+lang.my	Burma
+lang.nb	Bokmål Norwegia
+lang.nd	Ndebele Utara
+lang.nl	Belanda
+lang.nn	Nynorsk Norwegia
+lang.no	Norwegia
+lang.nr	Ndebele Selatan
+lang.oc	Ositania
+lang.or	Oriya
+lang.os	Ossetia
+lang.pl	Polski
+lang.pt	Portugis
+lang.rm	Reto-Roman
+lang.ro	Rumania
+lang.ru	Rusia
+lang.sa	Sanskerta
+lang.sc	Sardinia
+lang.se	Sami Utara
+lang.sl	Slovenia
+lang.sm	Samoa
+lang.so	Somalia
+lang.sq	Albania
+lang.sr	Serbia
+lang.st	Sotho Selatan
+lang.su	Sunda
+lang.sv	Swedia
+lang.to	Tonga
+lang.tr	Turki
+lang.ty	Tahiti
+lang.uk	Ukraina
+lang.vi	Vietnam
+lang.vo	Volapuk
+lang.zh	Tionghoa
+country.AE	Uni Emirat Arab
+country.AF	Afganistan
+country.AG	Antigua dan Barbuda
+country.AQ	Antarktika
+country.AS	Samoa Amerika
+country.AX	Kepulauan Aland
+country.BA	Bosnia dan Herzegovina
+country.BE	Belgia
+country.BL	Saint Barthélemy
+country.BQ	Belanda Karibia
+country.BR	Brasil
+country.BS	Bahama
+country.BV	Pulau Bouvet
+country.CA	Kanada
+country.CC	Kepulauan Cocos (Keeling)
+country.CD	Kongo - Kinshasa
+country.CF	Republik Afrika Tengah
+country.CG	Kongo - Brazzaville
+country.CH	Swiss
+country.CK	Kepulauan Cook
+country.CL	Cile
+country.CM	Kamerun
+country.CN	Tiongkok
+country.CO	Kolombia
+country.CR	Kosta Rika
+country.CU	Kuba
+country.CV	Tanjung Verde
+country.CX	Pulau Natal
+country.CY	Siprus
+country.CZ	Ceko
+country.DE	Jerman
+country.DJ	Jibuti
+country.DM	Dominika
+country.DO	Republik Dominika
+country.DZ	Aljazair
+country.EC	Ekuador
+country.EG	Mesir
+country.EH	Sahara Barat
+country.ES	Spanyol
+country.ET	Etiopia
+country.FI	Finlandia
+country.FK	Kepulauan Falkland
+country.FM	Mikronesia
+country.FO	Kepulauan Faroe
+country.FR	Prancis
+country.GB	Inggris Raya
+country.GF	Guyana Prancis
+country.GQ	Guinea Ekuatorial
+country.GR	Yunani
+country.GS	Georgia Selatan & Kep. Sandwich Selatan
+country.HK	Hong Kong DAK Tiongkok
+country.HM	Pulau Heard dan Kepulauan McDonald
+country.HR	Kroasia
+country.HU	Hungaria
+country.IE	Irlandia
+country.IM	Pulau Man
+country.IO	Wilayah Inggris di Samudra Hindia
+country.IQ	Irak
+country.IS	Islandia
+country.IT	Italia
+country.JM	Jamaika
+country.JO	Yordania
+country.JP	Jepang
+country.KG	Kirgizstan
+country.KH	Kamboja
+country.KM	Komoro
+country.KN	Saint Kitts dan Nevis
+country.KP	Korea Utara
+country.KR	Korea Selatan
+country.KY	Kepulauan Cayman
+country.LC	Saint Lucia
+country.LT	Lituania
+country.LU	Luksemburg
+country.MA	Maroko
+country.MC	Monako
+country.MF	Saint Martin
+country.MG	Madagaskar
+country.MH	Kepulauan Marshall
+country.MK	Makedonia Utara
+country.MO	Makau DAK Tiongkok
+country.MP	Kepulauan Mariana Utara
+country.MQ	Martinik
+country.MV	Maladewa
+country.MX	Meksiko
+country.MZ	Mozambik
+country.NC	Kaledonia Baru
+country.NF	Kepulauan Norfolk
+country.NI	Nikaragua
+country.NL	Belanda
+country.NO	Norwegia
+country.NZ	Selandia Baru
+country.PF	Polinesia Prancis
+country.PG	Papua Nugini
+country.PH	Filipina
+country.PL	Polandia
+country.PM	Saint Pierre dan Miquelon
+country.PN	Kepulauan Pitcairn
+country.PR	Puerto Riko
+country.PS	Wilayah Palestina
+country.RO	Rumania
+country.RU	Rusia
+country.SA	Arab Saudi
+country.SB	Kepulauan Solomon
+country.SE	Swedia
+country.SG	Singapura
+country.SH	Saint Helena
+country.SJ	Kepulauan Svalbard dan Jan Mayen
+country.SS	Sudan Selatan
+country.ST	Sao Tome dan Principe
+country.SY	Suriah
+country.SZ	eSwatini
+country.TC	Kepulauan Turks dan Caicos
+country.TF	Wilayah Selatan Prancis
+country.TL	Timor Leste
+country.TR	Turki
+country.TT	Trinidad dan Tobago
+country.UA	Ukraina
+country.UM	Kepulauan Terluar AS
+country.US	Amerika Serikat
+country.VA	Vatikan
+country.VC	Saint Vincent dan Grenadine
+country.VG	Kepulauan Virgin Britania Raya
+country.VI	Kepulauan Virgin Amerika Serikat
+country.WF	Kepulauan Wallis dan Futuna
+country.YE	Yaman
+country.ZA	Afrika Selatan
+cur.INR	Rs
+cur.AUD	AU$
+cur.IDR	Rp
+cur.THB	฿
+cur.XXX
+cur.PHP

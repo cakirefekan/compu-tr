@@ -1,0 +1,5 @@
+tr_TR tıtle İSTANBUL title
+1,50 İSTANBUL 1.234.567
+ISO-8859-1 UTF-8 true
+FILE true
+3.75 it_IT

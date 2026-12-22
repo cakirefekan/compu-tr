@@ -1,0 +1,76 @@
+dfs	0	 	,	‰	%	#	;	-	E	∞	NaN	,	 	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	¤ #,##0.00;¤ -#,##0.00
+eras	a.C.	e.C.
+ampm	ante midí	pos midí
+months	januar	februar	marte	april	may	junio	julí	august	septembre	octobre	novembre	decembre	
+shortMonths	jan.	febr.	mar.	apr.	may	jun.	julí	aug.	sept.	oct.	nov.	dec.	
+weekdays		soledí	lunedí	mardí	mercurdí	jovedí	venerdí	saturdí
+shortWeekdays		sol.	lun.	mar.	mer.	jov.	ven.	sat.
+date	EEEE d MMMM y	d MMMM y	d MMM y	d.M.yy
+lang.ar	arabic
+lang.cs	tchec
+lang.da	danesi
+lang.de	german
+lang.el	grec
+lang.en	anglesi
+lang.es	hispan
+lang.et	estonian
+lang.fa	persian
+lang.fr	francesi
+lang.hu	hungarian
+lang.id	indonesian
+lang.in	indonesian
+lang.it	italian
+lang.ja	japanesi
+lang.ko	korean
+lang.lv	lettonian
+lang.mt	maltesi
+lang.nl	hollandesi
+lang.pl	polonesi
+lang.pt	portugalesi
+lang.ru	russ
+lang.sk	slovac
+lang.sl	slovenian
+lang.sv	sved
+lang.sw	swahili
+lang.tr	turc
+lang.zh	chinesi
+country.BA	Bosnia e Herzegovina
+country.BE	Belgia
+country.CH	Svissia
+country.CZ	Tchekia
+country.DE	Germania
+country.DK	Dania
+country.ES	Hispania
+country.ET	Etiopia
+country.FJ	Fidji
+country.FR	Francia
+country.GB	Unit Reyia
+country.GR	Grecia
+country.HU	Hungaria
+country.IE	Irland
+country.IS	Island
+country.IT	Italia
+country.KH	Cambodja
+country.LK	Sri-Lanka
+country.LU	Luxemburg
+country.MC	Mónaco
+country.MK	Nord-Macedonia
+country.MQ	Martinica
+country.MU	Mauricio
+country.MV	Maldivas
+country.NF	Insul Norfolk
+country.NZ	Nov-Zeland
+country.PE	Perú
+country.PH	Filipines
+country.PL	Polonia
+country.PR	Porto-Rico
+country.RO	Rumania
+country.SE	Svedia
+country.SM	San-Marino
+country.SX	Sint-Maarten
+country.TC	Turks e Caicos
+country.TD	Tchad
+country.TL	Ost-Timor
+country.TT	Trinidad e Tobago
+country.UA	Ukraina

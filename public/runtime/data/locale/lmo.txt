@@ -1,0 +1,8 @@
+dfs	0	’	,	‰	%	#	;	-	E	∞	NaN	,	’	¤	XXX	%	‰	-
+ampm	del matin	de sira
+months	sginer	fevrer	marz	avril	masg	sgiugn	luj	avost	setember	otover	november	dicember	
+shortMonths	sginer	fevrer	marz	avril	masg	sgiugn	luj	avost	setember	otover	november	dicember	
+weekdays		domenega	lundì	mardì	mercoldì	sgiovedì	venerdì	sabet
+shortWeekdays		domenega	lundì	mardì	mercoldì	sgiovedì	venerdì	sabet
+lang.en	ingles
+country.IT	Italia

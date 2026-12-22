@@ -1,0 +1,10 @@
+dfs	0	.	,	‰	%	#	;	-	E	∞	NaN	,	.	¤	XXX	%	‰	-
+numpat	#,##0.###	#,##0	#,##0%	#,##0.00 ¤
+months	de zenâ	de frevâ	de marso	d’arvî	de mazzo	de zugno	de luggio	d’agosto	de settembre	d’ottobre	de novembre	de dexembre	
+shortMonths	de zenâ	de frevâ	de marso	d’arvî	de mazzo	de zugno	de luggio	d’agosto	de settembre	d’ottobre	de novembre	de dexembre	
+weekdays		domenega	lunesdì	mätesdì	mäcordì	zeuggia	venardì	sabbo
+shortWeekdays		domenega	lunesdì	mätesdì	mäcordì	zeuggia	venardì	sabbo
+lang.en	ingleise
+country.FR	Fransa
+country.IT	Italia
+country.MC	Monego

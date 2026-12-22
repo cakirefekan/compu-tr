@@ -1,0 +1,15 @@
+{
+  "title": "Class API",
+  "description": "Class.getSimpleName as in the JDK (TeaVM's failed on local and anonymous classes), getGenericInterfaces and descriptorString.",
+  "origin": "compu.tr (API: OpenJDK 25)",
+  "license": "Apache-2.0",
+  "mixins": [
+    {
+      "target": "org/teavm/classlib/java/lang/TClass",
+      "source": "mixins/TClass__Mixin.java",
+      "rename": [
+        "getSimpleName()Ljava/lang/String;:getSimpleName$orig"
+      ]
+    }
+  ]
+}

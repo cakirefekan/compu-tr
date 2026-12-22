@@ -70,6 +70,11 @@ int main(void) { for (;;) fork(); }`,
 int main(void) { int mb = 0; char *p; while ((p = malloc(1 << 20)) != NULL) { p[0] = 1; mb++; if (mb > 2000) break; }
   printf("%s\n", mb >= 200 && mb <= 256 ? "stopped at the limit" : "mb=?"); if (mb < 200 || mb > 256) printf("mb=%d\n", mb); return 0; }`,
   // all processes over the total: the largest is killed
+  // a restricted file (access): okur may read veri.txt, merakli may not (the same program)
+  okur: String.raw`#include <stdio.h>
+int main(void) { FILE *f = fopen("veri.txt", "r"); if (!f) { puts("yok"); return 0; } int n = 0, c; while ((c = fgetc(f)) != EOF) if (c == '\n') n++; printf("satir=%d\n", n); return 0; }`,
+  merakli: String.raw`#include <stdio.h>
+int main(void) { FILE *f = fopen("veri.txt", "r"); if (!f) { puts("yok"); return 0; } int n = 0, c; while ((c = fgetc(f)) != EOF) if (c == '\n') n++; printf("satir=%d\n", n); return 0; }`,
   hog: String.raw`#include <stdlib.h>
 #include <unistd.h>
 int main(void) { for (int i = 0; i < 200; i++) { char *p = malloc(1 << 20); if (p) p[0] = 1; getppid(); } return 0; }`,
@@ -101,6 +106,37 @@ const T = {
     return `${s}|at most 64: ${n <= 64}, responsive: ${lag < 200}, left: ${left}`;
   }, want: "signal 9|at most 64: true, responsive: true, left: 0" },
   grow: { run: (k) => one(k, "/grow"), want: "exit 0|stopped at the limit\n" },
+  // files only some programs may read: wc, sort and ./okur may read /veri.txt; to cat, ls, rm,
+  // ./merakli and the page it is not there, and no one may change it
+  access: { run: async (k, o) => {
+    const out = [];
+    const sh = async (argv, fds = ["tty", "tty", "tty"]) => { const n = o.tty.length; let s; try { const pid = await k.spawn({ argv, fds, cwd: "/" }); s = st((await k.wait(pid)).status); } catch (e) { s = "error " + e.message; } out.push(argv.join(" ") + " -> " + s + " " + JSON.stringify(o.tty.slice(n).trim())); };
+    await sh(["cat", "veri.txt"]);
+    { const n = o.tty.length; const pid = await k.spawn({ argv: ["ls"], fds: ["tty", "tty", "tty"], cwd: "/" }); await k.wait(pid); out.push("ls shows veri.txt: " + o.tty.slice(n).includes("veri.txt")); }
+    await sh(["wc", "-l", "veri.txt"]);
+    await sh(["sort", "veri.txt"]);
+    await sh(["wc", "-l"], [{ path: "veri.txt", mode: "r" }, "tty", "tty"]);
+    await sh(["cat"], [{ path: "veri.txt", mode: "r" }, "tty", "tty"]);
+    await sh(["/okur"]);
+    await sh(["/merakli"]);
+    await sh(["rm", "veri.txt"]);
+    await sh(["sort", "-o", "veri.txt", "veri.txt"]);
+    await sh(["wc", "-l", "veri.txt"]);
+    const r = (await k.readFile("/veri.txt")) ? "page read it" : "page: no file";
+    return out.join("\n") + "\n" + r;
+  }, want: [
+    'cat veri.txt -> exit 1 "cat: veri.txt: No such file or directory"',
+    'ls shows veri.txt: false',
+    'wc -l veri.txt -> exit 0 "3 veri.txt"',
+    'sort veri.txt -> exit 0 "a\\nb\\nc"',
+    'wc -l -> exit 0 "3"',
+    'cat -> error veri.txt: No such file or directory ""',
+    '/okur -> exit 0 "satir=3"',
+    '/merakli -> exit 0 "yok"',
+    'rm veri.txt -> exit 1 "rm: cannot remove \'veri.txt\': No such file or directory"',
+    'sort -o veri.txt veri.txt -> exit 2 "sort: failed to truncate: veri.txt: Permission denied"',
+    'wc -l veri.txt -> exit 0 "3 veri.txt"',
+    'page: no file'].join("\n") },
   hog: { limits: { totalBytes: 64 << 20 }, run: (k) => one(k, "/hog"), want: "signal 9|" },
 };
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -120,12 +156,13 @@ document.getElementById("run").onclick = async () => {
     if (b.ok) fs.files.set("/" + name, { data: b.wasm, mtime: Date.now() });
     else rows.insertAdjacentHTML("beforeend", `<tr><td>${name}</td><td class="bad">derlenmedi</td><td><pre>${JSON.stringify(b.diagnostics)}</pre></td></tr>`);
   }
+  fs.files.set("/veri.txt", { data: new TextEncoder().encode("b\na\nc\n"), mtime: Date.now(), access: ["wc", "sort", "./okur"] });
   const cu = await WebAssembly.compileStreaming(fetch("/app/vendor/coreutils/coreutils.wasm"));
   for (const [name, t] of Object.entries(T)) {
     const o = { tty: "" };
     cur = o;
     const k = new Kernel({ onTty: (b) => { o.tty += new TextDecoder().decode(b); } });
-    await k.init(fs, Object.fromEntries(["echo", "seq", "sort", "yes", "head"].map(n => [n, cu])), { limits: t.limits });
+    await k.init(fs, Object.fromEntries(["echo", "seq", "sort", "yes", "head", "cat", "wc", "ls", "rm"].map(n => [n, cu])), { limits: t.limits });
     let got;
     try { got = await Promise.race([t.run(k, o), sleep(30000).then(() => "TIMEOUT|" + o.tty)]); } catch (e) { got = "ERR " + e.message; }
     k.terminate();

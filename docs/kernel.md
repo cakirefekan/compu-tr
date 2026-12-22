@@ -139,12 +139,34 @@ await k.readFile(p), k.writeFile(p, bytes), k.stat(p), k.list(p), k.mkdir(p), k.
     aştığı görülürse en büyük süreç SIGKILL ile sonlandırılır (Linux'un bellek tükenince yaptığı
     gibi). Süreçler bellek boyutlarını her sistem çağrısında bildirir.
 
+## Erişimi sınırlı dosyalar
+
+Bir dosya yalnızca belli programların okuyabileceği şekilde verilebilir: `fs.files` girdisinde ya da
+`k.setFile(path, data, { access })` ile `access: ["wc", "grep", "./*"]`. Bir alıştırmanın gizli
+verisini öğrenci görmeden belli komutlarla işletmek içindir.
+
+- **Program kimliği:** süreç çalıştırdığı programla tanınır: ada göre bir komut (`wc`, `grep`,
+  çekirdeğin `pwd`'si) ya da dosya yoluyla bir program (`/sayac`). `fork` kimliği korur, `exec`
+  değiştirir. Sayfa (kabuğun kendi işleri, editör) bir program değildir ve okuyamaz.
+- **Kalıplar:** `/` içermeyen bir kalıp komut adıdır (`wc`, `*` bütün komutlar); `/` içeren bir kalıp
+  program dosyalarına uyar (`./*` projedeki bütün programlar, `./okur` yalnızca o). Öğrencinin kendi
+  derlediği `wc` adlı bir program komut sayılmaz, çünkü kimliği yoludur.
+- **İzinsiz programlar ve sayfa için dosya yoktur:** `stat`, `open`, `readdir` (dolayısıyla `ls`,
+  `cat`, `find`), `exec` ve sayfanın dosya istekleri onu görmez. Aynı adla dosya oluşturulamaz
+  (EACCES).
+- **İzinli programlar:** dosyayı okur, ama değiştiremez. Yazma, kısaltma, silme, ad değiştirme EACCES
+  verir.
+- **Yönlendirmeler** (`wc < veri.txt`) başlatılan programın kimliğiyle açılır. Açılamayan bir
+  yönlendirme sayfaya `{errno, fd}` olarak döner; `k.spawn` hatası `e.fd` ve dosyanın adıyla gelir.
+- **Bilinmesi gereken:** içeriği yazdıran bir komuta (`sort`, `grep ''`) ya da öğrenci programlarına
+  (`./*`) izin vermek içeriği gösterir. Böyle bir dosya gözden uzaktır, sır değildir.
+
 ## Durum
 
 Çekirdek, C süreç çağrıları, sinyaller ve `fork` çalışıyor; `tests/kernel.html` (yerelde
-`/__tests/kernel.html`) 16 senaryoyu sınar: exec, borular, SIGPIPE, `$(...)`, sinyal işleyicisi,
+`/__tests/kernel.html`) 17 senaryoyu sınar: exec, borular, SIGPIPE, `$(...)`, sinyal işleyicisi,
 durdurma/devam, tty, fork, birden çok fork, fork ile boru hattı, `chdir`/`pwd`, süreç sınırı, fork
-bombası, süreç başına ve toplam bellek sınırı. Kabuk (iş kontrolü dahil) çekirdekte çalışıyor.
+bombası, süreç başına ve toplam bellek sınırı, erişimi sınırlı dosyalar. Kabuk (iş kontrolü dahil) çekirdekte çalışıyor.
 
 `computr` içe aktarımlarının adları `c_` ile başlar (`c_fork`, `c_execve` ...): xcc'nin bağlayıcısı
 libc'de aynı adlı bir işlev varsa (`chdir`) içe aktarmayı onunla eşleştirir.

@@ -59,7 +59,15 @@ export class Kernel {
   // -> pid; throws an Error with .errno (WASI numbers) when the command cannot start
   async spawn(o) {
     const r = await this.request({ t: "spawn", ...o });
-    if (!r.pid) { const e = new Error(r.error === 44 ? "command not found" : r.error === 45 ? "not a program" : `errno ${r.error}`); e.errno = r.error; throw e; }
+    if (!r.pid) {
+      // a redirection that could not be opened (r.fd), or the command itself
+      const text = { 2: "Permission denied", 20: "File exists", 31: "Is a directory", 44: "No such file or directory", 54: "Not a directory" }[r.error] || `errno ${r.error}`;
+      const e = new Error(r.fd !== undefined ? `${o.fds?.[r.fd]?.path ?? r.fd}: ${text}`
+        : r.error === 44 ? "command not found" : r.error === 45 ? "not a program" : r.error === 6 ? "fork: Resource temporarily unavailable" : `errno ${r.error}`);
+      e.errno = r.error;
+      if (r.fd !== undefined) e.fd = r.fd;
+      throw e;
+    }
     return r.pid;
   }
   // options: WNOHANG 1, WUNTRACED 2 (always on for the page), WCONTINUED 8; as: a page process
@@ -76,7 +84,9 @@ export class Kernel {
   eof() { this.worker.postMessage({ t: "tty-eof" }); }
   // the bytes typed for the terminal that no program has read (they go back to the shell's prompt)
   async takeInput() { return (await this.request({ t: "tty-take" })).bytes; }
-  setFile(path, data) { this.worker.postMessage({ t: "file-set", path, data }); }
+  // access (optional): the programs that may read the file, e.g. ["wc", "grep", "./*"]; to every
+  // other program and to the page it does not exist (kernel.js, vfs.js). init's fs takes it too.
+  setFile(path, data, { access } = {}) { this.worker.postMessage({ t: "file-set", path, data, access: access || null }); }
   async readFile(path) { const r = await this.request({ t: "fs", op: "read", path }); return r.error ? null : r.data; }
   async writeFile(path, data) { return (await this.request({ t: "fs", op: "write", path, data })).error || 0; }
   async mkdir(path) { return (await this.request({ t: "fs", op: "mkdir", path })).error || 0; }   // with parents

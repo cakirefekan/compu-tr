@@ -35,6 +35,29 @@ const workerUrl = new URL("./proc-worker.js", import.meta.url);
 //   at a system call: the largest process is killed (SIGKILL), as Linux's out-of-memory killer does
 // The page may set others: init(fs, builtins, { limits }).
 const limits = { procs: 64, pagesPerProc: 4096, totalBytes: 1 << 30 };
+// Files only some programs may read (access: [patterns] on the file, vfs.js). A program is known
+// by what it runs: a command by name (exe.name: "wc", "grep", a kernel command) or a program file
+// by its path (exe.path: "/sayac"). A pattern without "/" names commands ("wc", "*"); one with "/"
+// matches program files ("./*": every program in the project, "./sayac"). fork keeps the program,
+// exec changes it; the page (the shell's own work, the editor) is no program and may not read them.
+let viewer = null;                   // the process (or {exe}) a file-system call is for
+const exeOf = (prog) => (prog.path ? { path: prog.path } : { name: prog.argv0 || prog.command });
+const globRe = (g) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*").replace(/\?/g, ".") + "$");
+function mayRead(who, file) {
+  const exe = who && who.exe;
+  if (!exe) return false;
+  return file.access.some((pat) => {
+    if (!pat.includes("/")) return !!exe.name && globRe(pat).test(exe.name);
+    return !!exe.path && globRe(norm(pat.replace(/^\.\//, "/"))).test(exe.path);
+  });
+}
+vfs.may = (file) => mayRead(viewer, file);
+// a file-system call made for `who`
+function as(who, fn) {
+  const was = viewer;
+  viewer = who;
+  try { return fn(); } finally { viewer = was; }
+}
 const live = () => [...procs.values()].filter(p => p.pid !== 1 && p.state !== "zombie");
 const memoryInUse = () => live().reduce((s, p) => s + (p.mem || 0), 0);
 
@@ -56,12 +79,15 @@ onmessage = (ev) => {
       if (m.limits) Object.assign(limits, m.limits);
       vfs = new VFS(m.fs);
       vfs.onChange = onChange;
+      vfs.may = (file) => mayRead(viewer, file);
       for (const [name, mod] of Object.entries(m.builtins || {})) programs.builtins.set(name, mod);
       page({ t: "ready" });
       break;
     case "builtins": for (const [name, mod] of Object.entries(m.builtins)) programs.builtins.set(name, mod); break;
     case "spawn":
-      spawnFromPage(m).then((r) => page({ t: "spawned", id: m.id, pid: r > 0 ? r : 0, error: r > 0 ? 0 : -r }));
+      // r: a pid, -errno, or {errno, fd} when a redirection could not be opened
+      spawnFromPage(m).then((r) => page(typeof r === "object" ? { t: "spawned", id: m.id, pid: 0, error: r.errno, fd: r.fd }
+        : { t: "spawned", id: m.id, pid: r > 0 ? r : 0, error: r > 0 ? 0 : -r }));
       break;
     case "pipe": {
       // the page may hold an end itself: read: it reads the pipe (pipe-read), write: it writes (pipe-write)
@@ -120,7 +146,8 @@ onmessage = (ev) => {
       if (m.data === null) vfs.fs.files.delete(m.path);
       else {
         for (let d = parentOf(m.path); !vfs.isDir(d); d = parentOf(d)) vfs.fs.dirs.set(d, Date.now());
-        vfs.fs.files.set(m.path, { data: m.data, mtime: Date.now() });
+        // access: the programs that may read it (a restricted hidden file, vfs.js)
+        vfs.fs.files.set(m.path, { data: m.data, mtime: Date.now(), ...(m.access ? { access: m.access } : {}) });
       }
       break;
     }
@@ -227,18 +254,26 @@ function fdFromSpec(spec, cwd) {
   }
   return null;
 }
+// the pipes the page made are now held by the processes' descriptors
+function releasePipes(m) {
+  if (m.releasePipes) for (const id of m.releasePipes) { const p = pipes.get(id); if (p && (p.pageRead || p.pageWrite)) p.released = true; else pipes.delete(id); }
+}
 async function spawnFromPage(m) {
   // ppid: a page process (pageProcess) whose child this is; otherwise the shell's (pid 1)
   const parent = (m.ppid && procs.get(m.ppid)?.pageRun && procs.get(m.ppid)) || procs.get(1);
+  const env = m.env || {}, cwd = m.cwd || "/";
+  const prog = await findProgram(m.path || m.argv[0], env, cwd);
+  if (typeof prog === "number") { releasePipes(m); return -prog; }
+  // the redirections (< file) are opened for the program, as its own opens would be
+  const exe = exeOf(prog);
   const fds = new Map();
   for (let fd = 0; fd < (m.fds || []).length; fd++) {
-    const of = fdFromSpec(m.fds[fd], m.cwd || "/");
-    if (typeof of === "number") { for (const o of fds.values()) unref(o); return -of; }
+    const of = as({ exe }, () => fdFromSpec(m.fds[fd], cwd));
+    if (typeof of === "number") { for (const o of fds.values()) unref(o); releasePipes(m); return { errno: of, fd }; }
     if (of) fds.set(fd, ref(of));
   }
-  // the pipes the page made are now held by the processes' descriptors
-  if (m.releasePipes) for (const id of m.releasePipes) { const p = pipes.get(id); if (p && (p.pageRead || p.pageWrite)) p.released = true; else pipes.delete(id); }
-  return start(parent, { argv: m.argv, env: m.env || {}, cwd: m.cwd || "/", fds, pgid: m.pgid, path: m.path, foreground: m.foreground });
+  releasePipes(m);
+  return start(parent, { argv: m.argv, env, cwd, fds, pgid: m.pgid, prog, foreground: m.foreground });
 }
 function newProc(parent, { cwd, fds, pgid, env, fork = false }) {
   const pid = nextPid++;
@@ -269,7 +304,7 @@ async function findProgram(name, env, cwd) {
 }
 async function loadProgram(p) {
   const f = vfs.fs.files.get(p);
-  if (!f) return vfs.isDir(p) ? E.ACCES : E.NOENT;
+  if (!f || f.access) return vfs.isDir(p) ? E.ACCES : E.NOENT;     // a restricted file is no program
   const d = f.data;
   if (d.length < 8 || d[0] !== 0 || d[1] !== 0x61 || d[2] !== 0x73 || d[3] !== 0x6d) return E.NOEXEC;
   const c = programs.cache.get(p);
@@ -315,13 +350,12 @@ function preopen(fds, cwd) {
   if (!fds.has(3)) fds.set(3, ref({ kind: "dir", path: "/", pre: "/", refs: 0 }));
   if (!fds.has(4)) fds.set(4, ref({ kind: "dir", path: cwd, pre: ".", cwdDir: true, refs: 0 }));
 }
-async function start(parent, { argv, env, cwd, fds, pgid, path, foreground }) {
-  const prog = await findProgram(path || argv[0], env, cwd);
-  if (typeof prog === "number") { for (const o of fds.values()) unref(o); return -prog; }
+function start(parent, { argv, env, cwd, fds, pgid, prog, foreground }) {
   if (live().length >= limits.procs) { for (const o of fds.values()) unref(o); return -E.AGAIN; }
   preopen(fds, cwd);
   const proc = newProc(parent, { cwd, fds, pgid, env });
   proc.argv = argv;
+  proc.exe = exeOf(prog);
   if (foreground) { fgPgid = proc.pgid; page({ t: "fg", pgid: fgPgid }); }
   run(proc, prog.module, argv, env, null, prog.command);
   return proc.pid;
@@ -553,7 +587,7 @@ function wake() {
       for (const b of [...blocked]) {
         if (!blocked.includes(b)) continue;
         let done;
-        try { done = b.proc.state === "zombie" && !b.proc.page ? true : b.retry(); }
+        try { done = b.proc.state === "zombie" && !b.proc.page ? true : as(b.proc, b.retry); }
         catch (e) { console.error("kernel:", e); done = true; if (b.proc.chan && b.proc.state !== "zombie") answer(b.proc, -E.INVAL); }
         if (done) blocked.splice(blocked.indexOf(b), 1);
       }
@@ -586,8 +620,8 @@ function fromProc(proc, m) {
     if (proc.state === "zombie") return;
   }
   // a stopped process waits at its next system call until SIGCONT
-  if (proc.state === "stop") { waitable(proc, () => syscall(proc, m), false); return; }
-  const r = syscall(proc, m);
+  if (proc.state === "stop") { waitable(proc, () => as(proc, () => syscall(proc, m)), false); return; }
+  const r = as(proc, () => syscall(proc, m));
   if (r === undefined) return;          // answered later
   answer(proc, r[0], r[1]);
 }
@@ -771,7 +805,7 @@ function syscall(proc, m) {
         if (typeof prog === "number") { answer(proc, -prog); return; }
         // a new program in the same process: handlers go back to their defaults; descriptors stay
         for (const [s, d] of proc.sig) if (typeof d === "number") proc.sig.delete(s);
-        proc.argv = argv; proc.env = env;
+        proc.argv = argv; proc.env = env; proc.exe = exeOf(prog);
         const w = proc.worker;
         proc.worker = null;
         try { w.terminate(); } catch { /* gone */ }
@@ -788,6 +822,7 @@ function syscall(proc, m) {
       const child = newProc(proc, { cwd: proc.cwd, fds: new Map(), pgid: proc.pgid, env: proc.env, fork: true });
       for (const [fd, o] of proc.fds) child.fds.set(fd, ref(o));
       child.argv = proc.argv;
+      child.exe = proc.exe;
       child.mem = size;
       run(child, proc.module, proc.argv, proc.env, m.snap);
       return [child.pid];
@@ -801,7 +836,7 @@ function syscall(proc, m) {
 function fsFromPage(m) {
   const p = norm(m.path || "/");
   switch (m.op) {
-    case "read": { const f = vfs.fs.files.get(p); return f ? { data: f.data.slice() } : { error: vfs.isDir(p) ? E.ISDIR : E.NOENT }; }
+    case "read": { const f = vfs.fs.files.get(p); return f && !vfs.hidden(p) ? { data: f.data.slice() } : { error: vfs.isDir(p) ? E.ISDIR : E.NOENT }; }
     case "write": {
       const of = vfs.open(p, 1 | 8, 0);
       if (typeof of === "number") return { error: of };

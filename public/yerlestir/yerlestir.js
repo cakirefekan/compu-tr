@@ -1,9 +1,10 @@
 // /yerlestir/: the embed generator. Shows the code in a compu.tr editor (embed.js) and writes the
 // two ways to put it in a page: the script with a <pre>, and an iframe whose address holds the code.
-// Terminal mode: a file (its name and text), a command at the prompt, a task and the expected output
-// make a <div class="computr" data-mode="terminal"> (embed/terminal; an iframe holds only the files
-// and the command).
-import { encodeShare, decodeShare, packHidden } from "/app/files.js";
+// "Deneyin" is where the embed is made: files written in its editor (added, renamed, deleted, hidden),
+// and for a terminal its command, task, step buttons and expected result. The preview and both
+// snippets are exactly that project. Terminal: a <div class="computr" data-mode="terminal">
+// (embed/terminal; an iframe holds only the files and the command).
+import { encodeShare, decodeShare, packHidden, cleanPath } from "/app/files.js";
 
 const $ = (id) => document.getElementById(id);
 // The page in Turkish or English (the buttons at the top; ?lang=, else the IDE's choice, else the
@@ -23,6 +24,12 @@ const S = {
     g_frame_note: "Görev ve beklenen çıktı yalnızca betikle çalışır.",
     copy: "Kopyala", copied: "Kopyalandı", hidden: "gizli", shown: "sekmesi görünür",
     code_label: "Kod", file_label: "Dosyanın içeriği", expect_label: "Beklenen çıktı",
+    g_preview: "Önizleme: okurlarınız bunu görecek",
+    b_hint: "Dosyaları burada yazın: önizleme ve aşağıdaki kodlar tam olarak bunu sayfanıza koyar.",
+    b_name: "Dosya adı", b_hidden: "Gizli (derlenir ve çalışır, sekmesi görünmez)", b_delete: "Sil", b_add: "+ Dosya", b_add_title: "Yeni dosya ekle",
+    b_bad_name: "Geçersiz dosya adı", b_taken: "Bu adda bir dosya var", b_steps: "Adım düğmeleri", b_step_label: "Etiket", b_step_cmd: "Komut",
+    b_step_add: "+ Adım", b_step_remove: "Adımı kaldır", b_expect: "Beklenen sonuç", b_expect_none: "Yok", b_expect_out: "Bir komutun çıktısı",
+    b_expect_file: "Bir dosyanın içeriği", new_java: "Yeni", new_c: "yeni", new_txt: "dosya", hidden_tab: "gizli",
   },
   en: {
     doc_title: "Embed in your site - compu.tr",
@@ -38,6 +45,12 @@ const S = {
     g_frame_note: "The task and the expected output work only with the script.",
     copy: "Copy", copied: "Copied", hidden: "hidden", shown: "tab shown",
     code_label: "Code", file_label: "The file's text", expect_label: "Expected output",
+    g_preview: "Preview: what your readers will see",
+    b_hint: "Write the files here: the preview and the code below put exactly this into your page.",
+    b_name: "File name", b_hidden: "Hidden (compiled and run, no tab)", b_delete: "Delete", b_add: "+ File", b_add_title: "Add a file",
+    b_bad_name: "Not a valid file name", b_taken: "There is a file with this name", b_steps: "Step buttons", b_step_label: "Label", b_step_cmd: "Command",
+    b_step_add: "+ Step", b_step_remove: "Remove the step", b_expect: "Expected result", b_expect_none: "None", b_expect_out: "A command's output",
+    b_expect_file: "A file's text", new_java: "New", new_c: "new", new_txt: "file", hidden_tab: "hidden",
   },
 };
 const SAMPLES = {
@@ -93,6 +106,7 @@ const sample = (k) => SAMPLES[L][k];
 const isSample = (k, v) => Object.values(SAMPLES).some(x => x[k].trim() === String(v).trim());
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const attr = (s) => esc(s).replace(/"/g, "&quot;");
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
 
 function fileName(lang, code) {
   if (lang === "c") return "main.c";
@@ -100,123 +114,228 @@ function fileName(lang, code) {
   return (m ? m[1] : "Main") + ".java";
 }
 
-let timer = 0, lastLang = "java", lastMode = "editor";
-let shared = null;          // {name, files, active, lang, release, hidden} from #p= (several files), else null
-const hiddenSet = new Set(); // the shared project's files with no tab (packed into data-hidden-pack)
-// the hidden files packed into one attribute: the page's source shows no code for them
-const packOf = async (files, hidden) => (hidden.length ? packHidden(Object.fromEntries(hidden.map(p => [p, files[p]]))) : "");
-// the list of a shared project's files, each with "hidden" (no tab in the embed)
-function renderFiles() {
-  const list = $("genFileList");
-  list.textContent = "";
-  $("genFiles").hidden = !shared;
-  if (!shared) return;
-  for (const p of Object.keys(shared.files)) {
-    const box = document.createElement("input");
-    box.type = "checkbox"; box.checked = hiddenSet.has(p);
-    box.addEventListener("change", () => { if (box.checked) hiddenSet.add(p); else hiddenSet.delete(p); vis.textContent = box.checked ? T("hidden") : T("shown"); update(); });
-    const name = document.createElement("code"); name.textContent = p;
-    const vis = document.createElement("span"); vis.className = "vis"; vis.textContent = box.checked ? T("hidden") : T("shown");
-    const label = document.createElement("label");
-    label.append(box, name, vis);
-    list.append(label);
+// ---------- the project being made ----------
+// files: path -> text (in order); hidden: paths with no tab in the embed; pristine: still a sample
+const proj = { files: {}, hidden: new Set(), active: null, name: "", release: null, pristine: true };
+let steps = [];             // [{label, cmd}]: the terminal's step buttons
+const mode = () => $("genMode").value;
+const terminal = () => mode() === "terminal";
+function sampleProject() {
+  const files = {};
+  if (terminal()) files[sample("file")] = sample("term") + "\n";
+  else { const code = sample($("genLang").value) + "\n"; files[fileName($("genLang").value, code)] = code; }
+  Object.assign(proj, { files, hidden: new Set(), active: Object.keys(files)[0] || null, pristine: true });
+}
+const paths = () => Object.keys(proj.files);
+// the files with a tab (all, if every one is hidden), and the hidden ones that count
+const shown = () => { const v = paths().filter(p => !proj.hidden.has(p)); return v.length ? v : paths(); };
+const hiddenList = () => (shown().length === paths().length ? [] : paths().filter(p => proj.hidden.has(p)));
+const packOf = async (hidden) => (hidden.length ? packHidden(Object.fromEntries(hidden.map(p => [p, proj.files[p]]))) : "");
+
+// ---------- the editor: tabs, the file's name, hidden, delete ----------
+let cm = null, cmPath = null;
+const codeLang = (p) => (/\.(c|h)$/i.test(p) ? "c" : /\.java$/i.test(p) ? "java" : null);
+function renderTabs() {
+  const box = $("bTabs");
+  box.textContent = "";
+  for (const p of paths()) {
+    const b = el("button", { type: "button", className: "b-tab" + (proj.hidden.has(p) ? " hid" : ""), textContent: p, title: p });
+    b.setAttribute("role", "tab");
+    b.setAttribute("aria-selected", String(p === proj.active));
+    if (proj.hidden.has(p)) b.append(el("small", { textContent: " · " + T("hidden_tab") }));
+    b.onclick = () => select(p);
+    box.append(b);
+  }
+  const add = el("button", { type: "button", className: "b-add", textContent: T("b_add"), title: T("b_add_title") });
+  add.onclick = addFile;
+  box.append(add);
+  const has = !!proj.active;
+  $("bFile").hidden = !has;
+  if (has) {
+    if (document.activeElement !== $("bName")) $("bName").value = proj.active;
+    $("bHidden").checked = proj.hidden.has(proj.active);
+    $("bDelete").disabled = !terminal() && paths().length < 2;
   }
 }
-// the files with a tab: all, if every one is hidden
-const shownOf = (paths) => { const v = paths.filter(p => !hiddenSet.has(p)); return v.length ? v : paths; };
-const hiddenOf = (paths) => (shownOf(paths).length === paths.length ? [] : paths.filter(p => hiddenSet.has(p)));
-async function update() {
-  if ($("genMode").value === "terminal") return updateTerminal();
-  const lang = shared ? shared.lang : $("genLang").value, ui = $("genUi").value, theme = $("genTheme").value;
-  let files, name;
-  if (shared) { files = shared.files; name = shownOf(Object.keys(files)).includes(shared.active) ? shared.active : shownOf(Object.keys(files))[0]; }
-  else { const code = $("genCode").value.replace(/\s+$/, "") + "\n"; name = fileName(lang, code); files = { [name]: code }; }
-  const paths = Object.keys(files), several = paths.length > 1;
-  const hidden = hiddenOf(paths);
-  const pack = await packOf(files, hidden);
-  const release = lang === "java" && shared?.release ? shared.release : null;
-  const opts = `data-lang="${lang}"${ui !== "tr" ? ` data-ui="${ui}"` : ""}${theme ? ` data-theme="${theme}"` : ""}${release ? ` data-release="${release}"` : ""}${shared?.name ? ` data-title="${attr(shared.name)}"` : ""}`;
-  const body = (p) => esc(files[p].replace(/\s+$/, ""));
-  $("snipJs").textContent = `<script src="https://compu.tr/embed.js" async></script>\n\n` + (several
-    ? `<div class="computr" ${opts}${pack ? ` data-hidden-pack="${pack}"` : ""}>\n${paths.filter(p => !hidden.includes(p)).map(p => `<pre data-file="${attr(p)}">${body(p)}</pre>`).join("\n")}\n</div>`
-    : `<pre class="computr" ${opts}><code>${body(name)}</code></pre>`);
-  const data = await encodeShare({ name: shared?.name || "", files, active: name, lang, release, hidden });
-  const q = `lang=${lang}&ui=${ui}${theme ? `&theme=${theme}` : ""}${release ? `&release=${release}` : ""}`;
-  const lines = Math.max(...shownOf(paths).map(p => files[p].split("\n").length));
-  const h = Math.round(Math.min(520, Math.max(150, 51 + lines * 19.5))) + 220;
-  $("snipFrame").textContent = `<iframe src="https://compu.tr/embed/?${q}#p=${data}" title="${attr((ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + paths.join(", "))}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
-  // the preview: a new block each time, as on a page
-  const block = document.createElement(several ? "div" : "pre");
-  block.className = "computr";
-  block.dataset.lang = lang; block.dataset.ui = ui; if (theme) block.dataset.theme = theme; if (release) block.dataset.release = release;
-  if (shared?.name) block.dataset.title = shared.name;
-  if (several) for (const p of paths.filter(x => !hidden.includes(x))) { const pre = document.createElement("pre"); pre.dataset.file = p; pre.textContent = files[p]; block.append(pre); }
-  if (pack) block.dataset.hiddenPack = pack;
-  else block.textContent = files[name];
-  $("genPreview").replaceChildren(block);
-  window.computr?.mount(block);
+async function showFile() {
+  const p = proj.active;
+  if (!p) { $("bEd").hidden = true; $("bTxt").hidden = true; return; }
+  const lang = codeLang(p), text = proj.files[p];
+  if (lang) {
+    if (!cm) {
+      const { createEditor } = await import("/runtime/vendor/editor/editor.js");
+      if (cm) return showFile();
+      cm = createEditor($("bEd"), {
+        doc: text, language: lang, getFiles: () => proj.files, ariaLabel: T("code_label"),
+        libraryUrls: { java: "/runtime/vendor/teavm/compile-classlib-teavm.bin", c: "/runtime/vendor/xcc/sysroot.bin" },
+        onChange: (v) => { if (cmPath && cmPath in proj.files) { proj.files[cmPath] = v; edited(); } },
+      });
+    } else if (cmPath !== p || cm.getValue() !== text) cm.setValue(text, lang);
+    cmPath = p;
+    $("bEd").hidden = false; $("bTxt").hidden = true;
+  } else {
+    cmPath = null;
+    if ($("bTxt").value !== text) $("bTxt").value = text;
+    $("bTxt").setAttribute("aria-label", `${T("file_label")}: ${p}`);
+    $("bTxt").hidden = false; $("bEd").hidden = true;
+  }
 }
-// ---------- terminal ----------
+function select(p) { proj.active = p; $("bErr").textContent = ""; renderTabs(); showFile(); }
+$("bTxt").addEventListener("input", () => { if (proj.active) { proj.files[proj.active] = $("bTxt").value; edited(); } });
+$("bTxt").addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "    "); } });
+function edited() { proj.pristine = false; later(); }
+// a new file: a class in Java, a .c in C, a text file in a terminal (its name is then selected to change)
+function addFile() {
+  const lang = $("genLang").value;
+  const [base, ext] = terminal() ? [T("new_txt"), ".txt"] : lang === "c" ? [T("new_c"), ".c"] : [T("new_java"), ".java"];
+  let name = base + ext;
+  for (let i = 2; name in proj.files; i++) name = base + i + ext;
+  const cls = name.replace(/\.java$/, "");
+  proj.files[name] = ext === ".java" ? `public class ${cls} {\n}\n` : ext === ".c" ? "" : "";
+  proj.active = name;
+  edited(); renderTabs(); showFile();
+  $("bName").focus(); $("bName").select();
+}
+function renameTo(raw) {
+  const from = proj.active, to = cleanPath(raw);
+  $("bErr").textContent = "";
+  if (!from || to === from) { $("bName").value = from || ""; return; }
+  if (!to) { $("bErr").textContent = T("b_bad_name"); return; }
+  if (to in proj.files) { $("bErr").textContent = T("b_taken"); return; }
+  // the same order, the new name in the old one's place
+  proj.files = Object.fromEntries(Object.entries(proj.files).map(([p, t]) => [p === from ? to : p, t]));
+  if (proj.hidden.delete(from)) proj.hidden.add(to);
+  if (cmPath === from) cmPath = to;
+  proj.active = to;
+  edited(); renderTabs(); showFile();
+}
+$("bName").addEventListener("change", () => renameTo($("bName").value));
+$("bName").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); renameTo($("bName").value); } else if (e.key === "Escape") { $("bName").value = proj.active || ""; $("bErr").textContent = ""; } });
+$("bHidden").addEventListener("change", () => {
+  if (!proj.active) return;
+  if ($("bHidden").checked) proj.hidden.add(proj.active); else proj.hidden.delete(proj.active);
+  edited(); renderTabs();
+});
+$("bDelete").addEventListener("click", () => {
+  const p = proj.active;
+  if (!p || (!terminal() && paths().length < 2)) return;
+  const i = paths().indexOf(p);
+  delete proj.files[p];
+  proj.hidden.delete(p);
+  proj.active = paths()[Math.min(i, paths().length - 1)] || null;
+  edited(); renderTabs(); showFile();
+});
+
+// ---------- the terminal's command, task, steps and expected result ----------
+function renderSteps() {
+  const box = $("bSteps");
+  box.textContent = "";
+  steps.forEach((st, i) => {
+    const label = el("input", { type: "text", value: st.label, placeholder: T("b_step_label"), spellcheck: false });
+    const cmd = el("input", { type: "text", value: st.cmd, placeholder: T("b_step_cmd"), spellcheck: false, className: "mono" });
+    label.setAttribute("aria-label", `${T("b_step_label")} ${i + 1}`); cmd.setAttribute("aria-label", `${T("b_step_cmd")} ${i + 1}`);
+    label.oninput = () => { st.label = label.value; later(); };
+    cmd.oninput = () => { st.cmd = cmd.value; later(); };
+    const rm = el("button", { type: "button", textContent: "×", title: T("b_step_remove") });
+    rm.setAttribute("aria-label", T("b_step_remove"));
+    rm.onclick = () => { steps.splice(i, 1); renderSteps(); update(); };
+    box.append(el("div", { className: "b-step" }, label, cmd, rm));
+  });
+}
+$("bStepAdd").addEventListener("click", () => { steps.push({ label: "", cmd: "" }); renderSteps(); $("bSteps").lastChild?.querySelector("input")?.focus(); });
+function expectKind() {
+  const k = $("bExpectKind").value;
+  $("bExpectFileBox").hidden = k !== "file";
+  $("genExpect").hidden = !k;
+}
+$("bExpectKind").addEventListener("change", () => { expectKind(); update(); });
+
+// ---------- the snippets and the preview ----------
+async function update() {
+  if (terminal()) return updateTerminal();
+  const lang = $("genLang").value, ui = $("genUi").value, theme = $("genTheme").value;
+  const files = proj.files, all = paths(), hidden = hiddenList(), visible = all.filter(p => !hidden.includes(p));
+  const pack = await packOf(hidden);
+  const release = lang === "java" ? proj.release : null;
+  const opts = `data-lang="${lang}"${ui !== "tr" ? ` data-ui="${ui}"` : ""}${theme ? ` data-theme="${theme}"` : ""}${release ? ` data-release="${release}"` : ""}${proj.name ? ` data-title="${attr(proj.name)}"` : ""}`;
+  const body = (p) => esc(files[p].replace(/\s+$/, ""));
+  // one file whose name the embed would give it anyway: a plain <pre>; else a <div> of files
+  const single = all.length === 1 && fileName(lang, files[all[0]]) === all[0];
+  $("snipJs").textContent = `<script src="https://compu.tr/embed.js" async></script>\n\n` + (single
+    ? `<pre class="computr" ${opts}><code>${body(all[0])}</code></pre>`
+    : `<div class="computr" ${opts}${pack ? ` data-hidden-pack="${pack}"` : ""}>\n${visible.map(p => `<pre data-file="${attr(p)}">${body(p)}</pre>`).join("\n")}\n</div>`);
+  const active = visible.includes(proj.active) ? proj.active : visible[0];
+  const data = await encodeShare({ name: proj.name, files, active, lang, release, hidden });
+  const q = `lang=${lang}&ui=${ui}${theme ? `&theme=${theme}` : ""}${release ? `&release=${release}` : ""}`;
+  const lines = Math.max(1, ...visible.map(p => files[p].split("\n").length));
+  const h = Math.round(Math.min(520, Math.max(150, 51 + lines * 19.5))) + 220;
+  $("snipFrame").textContent = `<iframe src="https://compu.tr/embed/?${q}#p=${data}" title="${attr((ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + visible.join(", "))}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
+  $("frameNote").hidden = true;
+  const block = el(single ? "pre" : "div", { className: "computr" });
+  block.dataset.lang = lang; block.dataset.ui = ui; if (theme) block.dataset.theme = theme; if (release) block.dataset.release = release;
+  if (proj.name) block.dataset.title = proj.name;
+  if (single) block.textContent = files[all[0]];
+  else for (const p of visible) { const pre = el("pre", { textContent: files[p] }); pre.dataset.file = p; block.append(pre); }
+  if (pack && !single) block.dataset.hiddenPack = pack;
+  mountPreview(block);
+}
 async function updateTerminal() {
   const ui = $("genUi").value, theme = $("genTheme").value;
   const cmd = $("genCmd").value.trim(), task = $("genTask").value.trim();
-  const expect = $("genExpect").value.replace(/\s+$/, "");
-  let files = {};
-  if (shared) files = shared.files;
-  else {
-    const name = $("genFile").value.trim().replace(/^\/+/, "");
-    if (name) files[name] = $("genCode").value.replace(/\s+$/, "") + "\n";
-  }
-  const paths = Object.keys(files);
-  const opts = ` data-mode="terminal"${ui !== "tr" ? ` data-ui="${ui}"` : ""}${theme ? ` data-theme="${theme}"` : ""}${cmd ? ` data-cmd="${attr(cmd)}"` : ""}${task ? ` data-task="${attr(task)}"` : ""}${shared?.name ? ` data-title="${attr(shared.name)}"` : ""}`;
-  const hidden = shared ? hiddenOf(paths) : [];
-  const pack = await packOf(files, hidden);
-  const parts = paths.filter(p => !hidden.includes(p)).map(p => `<pre data-file="${attr(p)}">${esc(files[p].replace(/\s+$/, ""))}</pre>`);
-  if (expect) parts.push(`<pre data-expect>${esc(expect)}</pre>`);
+  const kind = $("bExpectKind").value, expect = $("genExpect").value.replace(/\s+$/, "");
+  const expectFile = kind === "file" ? cleanPath($("bExpectFile").value) : null;
+  const files = proj.files, all = paths(), hidden = hiddenList(), visible = all.filter(p => !hidden.includes(p));
+  const pack = await packOf(hidden);
+  const st = steps.filter(x => x.cmd.trim());
+  const opts = ` data-mode="terminal"${ui !== "tr" ? ` data-ui="${ui}"` : ""}${theme ? ` data-theme="${theme}"` : ""}${cmd ? ` data-cmd="${attr(cmd)}"` : ""}${task ? ` data-task="${attr(task)}"` : ""}${proj.name ? ` data-title="${attr(proj.name)}"` : ""}`;
+  const parts = visible.map(p => `<pre data-file="${attr(p)}">${esc(files[p].replace(/\s+$/, ""))}</pre>`);
+  for (const x of st) parts.push(`<pre data-step="${attr(x.label.trim())}">${esc(x.cmd.trim())}</pre>`);
+  if (kind === "out" && expect) parts.push(`<pre data-expect>${esc(expect)}</pre>`);
+  if (expectFile && expect) parts.push(`<pre data-expect-file="${attr(expectFile)}">${esc(expect)}</pre>`);
   $("snipJs").textContent = `<script src="https://compu.tr/embed.js" async></script>\n\n<div class="computr"${opts}${pack ? ` data-hidden-pack="${pack}"` : ""}>\n${parts.join("\n")}${parts.length ? "\n" : ""}</div>`;
-  const data = await encodeShare({ name: shared?.name || "", files, active: shownOf(paths)[0] || "", lang: shared?.lang || "c", hidden });
+  const data = await encodeShare({ name: proj.name, files, active: visible[0] || "", lang: "c", hidden });
   const q = `ui=${ui}${theme ? `&theme=${theme}` : ""}${cmd ? `&cmd=${encodeURIComponent(cmd)}` : ""}`;
-  const code = shownOf(paths).some(p => /\.(c|h|sh|java)$/i.test(p));
-  const lines = Math.max(1, ...shownOf(paths).map(p => files[p].split("\n").length));
+  const code = visible.some(p => /\.(c|h|sh|java)$/i.test(p));
+  const lines = Math.max(1, ...visible.map(p => files[p].split("\n").length));
   const h = code ? Math.round(35 + Math.min(320, Math.max(110, 16 + lines * 19.5)) + 230) : 340;
-  $("snipFrame").textContent = `<iframe src="https://compu.tr/embed/terminal?${q}#p=${data}" title="Terminal${paths.length ? ": " + attr(paths.join(", ")) : ""}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
-  $("frameNote").hidden = !(task || expect);
-  // the preview, as on a page
-  const block = document.createElement("div");
-  block.className = "computr";
+  $("snipFrame").textContent = `<iframe src="https://compu.tr/embed/terminal?${q}#p=${data}" title="Terminal${visible.length ? ": " + attr(visible.join(", ")) : ""}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
+  $("frameNote").hidden = !(task || st.length || (kind && expect));
+  const block = el("div", { className: "computr" });
   block.dataset.mode = "terminal"; block.dataset.ui = ui; if (theme) block.dataset.theme = theme;
   if (cmd) block.dataset.cmd = cmd;
   if (task) block.dataset.task = task;
-  for (const p of paths.filter(x => !hidden.includes(x))) { const pre = document.createElement("pre"); pre.dataset.file = p; pre.textContent = files[p]; block.append(pre); }
+  for (const p of visible) { const pre = el("pre", { textContent: files[p] }); pre.dataset.file = p; block.append(pre); }
+  for (const x of st) { const pre = el("pre", { textContent: x.cmd.trim() }); pre.dataset.step = x.label.trim(); block.append(pre); }
+  if (kind === "out" && expect) { const pre = el("pre", { textContent: expect }); pre.setAttribute("data-expect", ""); block.append(pre); }
+  if (expectFile && expect) { const pre = el("pre", { textContent: expect }); pre.dataset.expectFile = expectFile; block.append(pre); }
   if (pack) block.dataset.hiddenPack = pack;
-  if (expect) { const pre = document.createElement("pre"); pre.setAttribute("data-expect", ""); pre.textContent = expect; block.append(pre); }
+  mountPreview(block);
+}
+// the preview: a new block each time, as on a page (the old frame goes)
+function mountPreview(block) {
   $("genPreview").replaceChildren(block);
   window.computr?.mount(block);
 }
+let timer = 0;
+const later = () => { clearTimeout(timer); timer = setTimeout(update, 700); };
+
+// ---------- the choices ----------
+let lastMode = "editor";
 function setMode() {
-  const mode = $("genMode").value, term = mode === "terminal";
-  // the sample text follows the mode while it is untouched
-  const kind = (m) => (m === "terminal" ? "term" : $("genLang").value);
-  if (!shared && isSample(kind(lastMode), $("genCode").value)) $("genCode").value = sample(kind(mode));
-  lastMode = mode;
-  $("genTerm").hidden = !term; $("genExpectBox").hidden = !term;
-  $("genFile").closest("label").hidden = !!shared;      // a shared project brings its own files
+  const term = terminal();
+  if (proj.pristine) { sampleProject(); }
+  lastMode = mode();
+  $("genTerm").hidden = !term;
   $("genLang").closest("label").hidden = term;
-  $("genCode").setAttribute("aria-label", term ? T("file_label") : T("code_label"));
-  if (!term) $("frameNote").hidden = true;
-  if (term && !$("genExpect").value && isSample("cmd", $("genCmd").value)) $("genExpect").value = sample("expect");
+  if (term && !$("bExpectKind").value && !$("genExpect").value && isSample("cmd", $("genCmd").value)) { $("bExpectKind").value = "out"; $("genExpect").value = sample("expect"); }
+  expectKind();
+  renderTabs(); showFile();
 }
 $("genMode").addEventListener("change", () => { setMode(); update(); });
-for (const id of ["genFile", "genCmd", "genTask", "genExpect"]) $(id).addEventListener("input", () => later());
-const later = () => { clearTimeout(timer); timer = setTimeout(update, 600); };
-$("genCode").value = sample("java");
-for (const [id, k] of [["genFile", "file"], ["genCmd", "cmd"], ["genTask", "task"]]) $(id).value = sample(k);
-$("genCode").addEventListener("input", later);
-$("genCode").addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "    "); } });
+for (const id of ["genCmd", "genTask", "genExpect", "bExpectFile"]) $(id).addEventListener("input", () => later());
 $("genLang").addEventListener("change", () => {
-  const lang = $("genLang").value;
-  if (isSample(lastLang, $("genCode").value)) $("genCode").value = sample(lang);
-  lastLang = lang;
+  if (proj.pristine) { sampleProject(); renderTabs(); showFile(); }
+  else if (cm && cmPath) cm.setValue(proj.files[cmPath], codeLang(cmPath));
   update();
 });
 let uiChosen = false;      // the embed's interface follows the page's language until chosen
@@ -229,17 +348,18 @@ for (const b of document.querySelectorAll("[data-copy]")) {
     b.textContent = T("copied"); setTimeout(() => { b.textContent = T("copy"); }, 1500);
   });
 }
-// a project from compu.tr's Share dialog: /yerlestir/#p=...
+for (const [id, k] of [["genCmd", "cmd"], ["genTask", "task"]]) $(id).value = sample(k);
+sampleProject();
+// a project from compu.tr's Share dialog (/yerlestir/#p=...): its files, hidden ones included
 const m = /^#p=([A-Za-z0-9_-]+)$/.exec(location.hash);
 if (m) {
   try {
-    shared = await decodeShare(m[1]);
-    $("genLang").value = shared.lang;
-    lastLang = shared.lang;
-    if (Object.keys(shared.files).length === 1) { $("genCode").value = shared.files[shared.active] || Object.values(shared.files)[0]; shared = null; }
-    else { $("genCode").hidden = true; $("genLang").disabled = true; for (const p of shared.hidden || []) hiddenSet.add(p); renderFiles(); }
-  } catch { shared = null; }
+    const s = await decodeShare(m[1]);
+    $("genLang").value = s.lang;
+    Object.assign(proj, { files: s.files, hidden: new Set(s.hidden || []), active: s.active in s.files ? s.active : Object.keys(s.files)[0], name: s.name, release: s.release, pristine: false });
+  } catch { /* the sample stays */ }
 }
+
 // ---------- the page's language ----------
 function applyLang(l, first = false) {
   const was = L;
@@ -251,21 +371,20 @@ function applyLang(l, first = false) {
   for (const n of document.querySelectorAll("[data-i18n-html]")) n.innerHTML = T(n.dataset.i18nHtml);
   for (const b of document.querySelectorAll("[data-page-lang]")) b.setAttribute("aria-pressed", String(b.dataset.pageLang === l));
   $("genExpect").setAttribute("aria-label", T("expect_label"));
-  $("genCode").setAttribute("aria-label", $("genMode").value === "terminal" ? T("file_label") : T("code_label"));
   if (!uiChosen) $("genUi").value = l;
   if (first) return;
-  // the samples the reader has not changed, in the new language
-  const code = $("genMode").value === "terminal" ? "term" : $("genLang").value;
-  if (!shared && isSample(code, $("genCode").value)) $("genCode").value = sample(code);
-  for (const [id, k] of [["genFile", "file"], ["genCmd", "cmd"], ["genTask", "task"], ["genExpect", "expect"]]) if (isSample(k, $(id).value)) $(id).value = sample(k);
+  // what the author has not changed, in the new language
+  if (proj.pristine) sampleProject();
+  for (const [id, k] of [["genCmd", "cmd"], ["genTask", "task"], ["genExpect", "expect"]]) if (isSample(k, $(id).value)) $(id).value = sample(k);
   try { localStorage.setItem("computr:ui-lang", l); } catch { }
   const q = new URLSearchParams(location.search);
   q.set("lang", l);
   history.replaceState(null, "", location.pathname + "?" + q + location.hash.replace(/^#(en|terminal(-en)?)$/, ""));
-  if (was !== l) { renderFiles(); update(); }
+  if (was !== l) { renderTabs(); renderSteps(); showFile(); update(); }
 }
 for (const b of document.querySelectorAll("[data-page-lang]")) b.addEventListener("click", () => applyLang(b.dataset.pageLang));
 applyLang(L, true);
 // /yerlestir/?mode=terminal: the generator starts with a terminal
-if (new URLSearchParams(location.search).get("mode") === "terminal" && !shared) { $("genMode").value = "terminal"; setMode(); }
+if (new URLSearchParams(location.search).get("mode") === "terminal") $("genMode").value = "terminal";
+setMode();
 update();

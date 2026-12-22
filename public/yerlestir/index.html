@@ -34,21 +34,32 @@ try { var q = new URLSearchParams(location.search).get("lang"), s = localStorage
     <label><span data-i18n="g_ui"></span> <select id="genUi"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
     <label><span data-i18n="g_theme"></span> <select id="genTheme"><option value="" data-i18n="g_theme_auto"></option><option value="light" data-i18n="g_theme_light"></option><option value="dark" data-i18n="g_theme_dark"></option></select></label>
   </div>
+  <p class="hint" data-i18n="b_hint"></p>
+  <div class="builder">
+    <div class="b-tabs" role="tablist" id="bTabs"></div>
+    <div class="b-file" id="bFile">
+      <label><span data-i18n="b_name"></span> <input id="bName" type="text" spellcheck="false" autocapitalize="off"></label>
+      <label class="b-check"><input id="bHidden" type="checkbox"> <span data-i18n="b_hidden"></span></label>
+      <button type="button" id="bDelete" data-i18n="b_delete"></button>
+      <span class="b-err" id="bErr" role="status" aria-live="polite"></span>
+    </div>
+    <div class="b-ed" id="bEd"></div>
+    <textarea class="b-txt" id="bTxt" spellcheck="false" autocapitalize="off" hidden></textarea>
+  </div>
   <div class="gen-term" id="genTerm" hidden>
-    <label><span data-i18n="g_file"></span> <input id="genFile" type="text" spellcheck="false" autocapitalize="off"></label>
     <label><span data-i18n="g_cmd"></span> <input id="genCmd" type="text" spellcheck="false" autocapitalize="off"></label>
     <label><span><span data-i18n="g_task"></span> <small data-i18n="g_optional"></small></span> <input id="genTask" type="text" spellcheck="false"></label>
+    <fieldset class="b-steps"><legend><span data-i18n="b_steps"></span> <small data-i18n="g_optional"></small></legend>
+      <div id="bSteps"></div>
+      <button type="button" id="bStepAdd" data-i18n="b_step_add"></button>
+    </fieldset>
+    <div class="b-expect">
+      <label><span data-i18n="b_expect"></span> <select id="bExpectKind"><option value="" data-i18n="b_expect_none"></option><option value="out" data-i18n="b_expect_out"></option><option value="file" data-i18n="b_expect_file"></option></select></label>
+      <label id="bExpectFileBox" hidden><span data-i18n="b_name"></span> <input id="bExpectFile" type="text" spellcheck="false" autocapitalize="off"></label>
+      <textarea id="genExpect" class="small" spellcheck="false" autocapitalize="off"></textarea>
+    </div>
   </div>
-  <textarea id="genCode" spellcheck="false" autocapitalize="off"></textarea>
-  <fieldset class="gen-files" id="genFiles" hidden>
-    <legend data-i18n="g_files"></legend>
-    <p class="hint" data-i18n-html="g_files_hint"></p>
-    <div id="genFileList"></div>
-  </fieldset>
-  <div class="gen-term" id="genExpectBox" hidden>
-    <label><span data-i18n="g_expect"></span> <small data-i18n="g_expect_hint"></small></label>
-    <textarea id="genExpect" class="small" spellcheck="false" autocapitalize="off"></textarea>
-  </div>
+  <h3 data-i18n="g_preview"></h3>
   <div id="genPreview" class="preview"></div>
   <h3><span data-i18n="g_script"></span> <small data-i18n="g_recommended"></small></h3>
   <p data-i18n-html="g_script_p"></p>
@@ -99,7 +110,7 @@ public class Main {
 }&lt;/pre&gt;
 &lt;/div&gt;</pre>
 <p>Yukarıdaki üreticide işaretlediğiniz gizli dosyalar sayfaya düz kod olarak değil, bloğun tek bir özniteliğine paketlenmiş olarak yazılır: <code>&lt;div class="computr" data-hidden-pack="jVE9b4Qw…"&gt;</code>. Böylece sayfanın kaynağında test kodu açıkça görünmez.</p>
-<p>Gizli dosyalar compu.tr'de de gizli kalır: <b>compu.tr'de aç</b> ile açılan projede dosya ağacında, sekmelerde ve diyagramlarda görünmez; terminalin klasöründe de yoktur (<code>ls</code>, <code>cat</code> onları görmez), yalnızca derleyiciler kullanır: <code>gcc topla.c</code> gizli <code>main.c</code>'yi, <code>java banka.Main</code> gizli sınıfı kendiliğinden bulur. Ama gizli dosyalar sayfanın kaynağında (iframe'de bağlantının içinde) durur; yani gözden uzaktır ama sır değildir. Bu yüzden not vermek için kullanılacak bir testte okur beklenen cevapları görebilir: gizli dosyalar yardımcı sınıflar ve alıştırma testleri içindir, sınav için değil. Paylaş penceresinden gelen projelerde hangi dosyaların gizleneceğini yukarıdaki üreticide seçebilirsiniz.</p>
+<p>Gizli dosyalar compu.tr'de de gizli kalır: <b>compu.tr'de aç</b> ile açılan projede dosya ağacında, sekmelerde ve diyagramlarda görünmez; terminalin klasöründe de yoktur (<code>ls</code>, <code>cat</code> onları görmez), yalnızca derleyiciler kullanır: <code>gcc topla.c</code> gizli <code>main.c</code>'yi, <code>java banka.Main</code> gizli sınıfı kendiliğinden bulur. Ama gizli dosyalar sayfanın kaynağında (iframe'de bağlantının içinde) durur; yani gözden uzaktır ama sır değildir. Bu yüzden not vermek için kullanılacak bir testte okur beklenen cevapları görebilir: gizli dosyalar yardımcı sınıflar ve alıştırma testleri içindir, sınav için değil. Yukarıdaki "Deneyin" bölümünde dosya ekleyip adlandırabilir ve her birini gizli yapabilirsiniz; IDE'nin Paylaş penceresi de bir projeyi buraya getirebilir.</p>
 <p>Sayfaya sonradan eklenen kod blokları için <code>computr.scan()</code> çağırın.</p>
 
 <h2 id="terminal">Terminal</h2>
@@ -187,7 +198,7 @@ public class Main {
 }&lt;/pre&gt;
 &lt;/div&gt;</pre>
 <p>The files you mark as hidden in the generator above are not written into the page as plain code but packed into one attribute of the block: <code>&lt;div class="computr" data-hidden-pack="jVE9b4Qw…"&gt;</code>. So the test's code does not show in the page's source.</p>
-<p>Hidden files stay hidden in compu.tr too: in a project opened with <b>Open in compu.tr</b> they are not in the file tree, the tabs or the diagrams, nor in the terminal's folder (<code>ls</code> and <code>cat</code> do not see them); only the compilers use them: <code>gcc add.c</code> finds a hidden <code>main.c</code>, <code>java bank.Main</code> a hidden class. But hidden files travel with the page (inside the link for an iframe): out of view, not secret. A reader could read the expected answers of a graded test, so hidden files are for helper classes and practice tests, not exams. For projects from the Share dialog, choose which files to hide in the generator above.</p>
+<p>Hidden files stay hidden in compu.tr too: in a project opened with <b>Open in compu.tr</b> they are not in the file tree, the tabs or the diagrams, nor in the terminal's folder (<code>ls</code> and <code>cat</code> do not see them); only the compilers use them: <code>gcc add.c</code> finds a hidden <code>main.c</code>, <code>java bank.Main</code> a hidden class. But hidden files travel with the page (inside the link for an iframe): out of view, not secret. A reader could read the expected answers of a graded test, so hidden files are for helper classes and practice tests, not exams. In "Try it" above you can add and name files and make each one hidden; the IDE's Share dialog can also bring a project here.</p>
 <p>For code blocks added to the page later, call <code>computr.scan()</code>.</p>
 
 <h2 id="terminal-en">Terminal</h2>

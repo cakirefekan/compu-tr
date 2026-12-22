@@ -237,6 +237,7 @@ function modelC(files) {
 
 // ---------- text of a box ----------
 export function memberText(m, lang) {
+  if (m.kind === "item") return m.text;
   if (m.kind === "const") return m.name;
   const v = VIS[m.vis] || "~";
   if (m.kind === "field") return `${v} ${m.name}: ${m.type}`;
@@ -257,13 +258,15 @@ export function layout(m, opts) {
     const textW = Math.max(n.name.length * (charW + 0.6), n.stereo ? (n.stereo.length + 4) * charW : 0, ...rows.map(r => r.text.length * charW));
     const w = Math.max(minW, Math.ceil(textW + pad * 2));
     const comp = (k) => (k ? k * lineH + 8 : (n.external || !opts.members ? 0 : 10));
-    const h = head * lineH + 12 + (n.external || !opts.members ? 0 : comp(fields.length) + comp(methods.length));
-    return { ...n, rows, fields, methods, w, h, headH: head * lineH + 12 };
+    // a package or a file lists its contents in one compartment; a method has none
+    const single = !!m.flat;
+    const h = head * lineH + 12 + (n.external || !opts.members ? 0 : single ? (rows.length ? comp(rows.length) : 0) : comp(fields.length) + comp(methods.length));
+    return { ...n, rows, fields, methods, w, h, headH: head * lineH + 12, single };
   });
   const byId = new Map(nodes.map(n => [n.id, n]));
   const all = m.edges.filter(e => byId.has(e.from) && byId.has(e.to) && (opts.uses !== false || e.kind !== "use"));
   // a class's association to itself (a linked list's next) is a loop; it takes no part in the layout
-  const loops = all.filter(e => e.from === e.to && e.kind === "assoc");
+  const loops = all.filter(e => e.from === e.to && (e.kind === "assoc" || e.kind === "call"));
   const edges = all.filter(e => e.from !== e.to);
 
   // layers: a supertype above its subtypes; then a whole above its parts when that keeps the order
@@ -272,7 +275,7 @@ export function layout(m, opts) {
     for (let it = 0; it < limit; it++) {
       let changed = false;
       for (const e of list) {
-        const [up, down] = e.kind === "assoc" || e.kind === "include" || e.kind === "use" ? [e.from, e.to] : [e.to, e.from];
+        const [up, down] = e.kind === "extends" || e.kind === "implements" ? [e.to, e.from] : [e.from, e.to];
         if (layer.get(down) < layer.get(up) + 1) { layer.set(down, layer.get(up) + 1); changed = true; }
       }
       if (!changed) return true;
@@ -284,7 +287,7 @@ export function layout(m, opts) {
   const hier = edges.filter(e => e.kind === "extends" || e.kind === "implements");
   const subtypes = new Set(hier.map(e => e.from));
   const free = (e) => !subtypes.has(e.to);
-  const steps = [hier, edges.filter(e => (e.kind === "assoc" || e.kind === "include") && free(e)), edges.filter(e => e.kind === "use" && free(e))];
+  const steps = [hier, edges.filter(e => (e.kind === "assoc" || e.kind === "include") && free(e)), edges.filter(e => (e.kind === "use" || e.kind === "call" || e.kind === "dep") && free(e))];
   let active = [];
   for (const step of steps) {
     const saved = new Map(layer);
@@ -326,13 +329,15 @@ export function layout(m, opts) {
         dense[r].forEach((n, i) => order.set(n.id, i));
       }
     }
-    const rowW = dense.map(r => r.reduce((s, n) => s + n.w, 0) + gapX * (r.length - 1));
+    // a box with a loop (a call to itself) needs room for it and its label on the right
+    const extra = (n) => (loops.some(e => e.from === n.id) ? 40 + Math.max(...loops.filter(e => e.from === n.id).map(e => String(e.label || "").length * 6.6 + 20)) : 0);
+    const rowW = dense.map(r => r.reduce((s, n) => s + n.w + extra(n), 0) + gapX * (r.length - 1));
     const width = Math.max(...rowW);
     let y = 0;
     dense.forEach((r, i) => {
       let x = (width - rowW[i]) / 2;
       const rh = Math.max(...r.map(n => n.h));
-      for (const n of r) { n.x = x; n.y = y; x += n.w + gapX; }
+      for (const n of r) { n.x = x; n.y = y; x += n.w + extra(n) + gapX; }
       y += rh + gapY;
     });
     const named = key !== "" || m.lang === "c" && key;
@@ -369,7 +374,9 @@ function clipToBox(n, px, py) {
 // colors: {bg, fg, muted, rule, accent, box, ext}; font: CSS font-family of the code
 export function svg(L, { colors, font, labels }) {
   const out = [];
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" class="uml-svg" viewBox="0 0 ${L.W} ${L.H}" width="${L.W}" height="${L.H}" font-family="${esc(font)}" font-size="12" fill="none" stroke="none">`);
+  // room above for a package's tab
+  const top = L.nodes.some(n => n.shape === "package") ? 14 : 0;
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" class="uml-svg" viewBox="0 ${-top} ${L.W} ${L.H + top}" width="${L.W}" height="${L.H + top}" font-family="${esc(font)}" font-size="12" fill="none" stroke="none">`);
   out.push(`<style>
     .uml-svg text, .uml-svg .bgr{stroke:none}
     .uml-svg .frame{fill:none;stroke:${colors.rule};stroke-width:1}
@@ -389,12 +396,19 @@ export function svg(L, { colors, font, labels }) {
     .uml-svg .elabel{fill:${colors.muted};font-size:11px}
     .uml-svg .hit{cursor:pointer}
     .uml-svg .hit:hover .box{stroke:${colors.accent};stroke-width:2}
+    .uml-svg .edge.cyc{stroke:${colors.fail || colors.accent};stroke-width:1.6}
+    .uml-svg .elabel.cyc{fill:${colors.fail || colors.accent}}
+    .uml-svg .box.entry{stroke:${colors.accent};stroke-width:2}
+    .uml-svg .box.unused{fill:${colors.bg};stroke:${colors.muted};stroke-dasharray:4 3}
+    .uml-svg .unused .name{fill:${colors.muted};font-weight:400}
+    .uml-svg .ptab{fill:${colors.box};stroke:${colors.fg};stroke-width:1}
+    .uml-svg .ext .ptab{fill:${colors.bg};stroke:${colors.muted};stroke-dasharray:4 3}
   </style>`);
   out.push(`<defs>
     <marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1,1 L11,6 L1,11 Z" fill="${colors.bg}" stroke="${colors.fg}"/></marker>
     <marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="${colors.fg}"/></marker>
   </defs>`);
-  out.push(`<rect class="bgr" width="100%" height="100%" fill="${colors.bg}"/>`);
+  out.push(`<rect class="bgr" x="0" y="${-top}" width="100%" height="100%" fill="${colors.bg}"/>`);
   for (const f of L.frames) {
     const tw = Math.max(80, f.name.length * 7.4 + 16);
     out.push(`<rect class="frame" x="${f.x}" y="${f.y + 22}" width="${f.w}" height="${f.h - 22}"/>`);
@@ -431,8 +445,8 @@ export function svg(L, { colors, font, labels }) {
       pts = [[x1, y1], [x2, y2]];
     }
     const d = "M" + pts.map(p => p.map(v => v.toFixed(1)).join(",")).join(" L");
-    const dash = e.kind === "implements" || e.kind === "include" || e.kind === "use";
-    out.push(`<path class="edge${dash ? " dash" : ""}" d="${d}" marker-end="url(#${hier ? "tri" : "open"})"/>`);
+    const dash = e.kind === "implements" || e.kind === "include" || e.kind === "use" || e.kind === "dep";
+    out.push(`<path class="edge${dash ? " dash" : ""}${e.cycle ? " cyc" : ""}" d="${d}" marker-end="url(#${hier ? "tri" : "open"})"/>`);
     const [ex, ey] = pts[pts.length - 1], [px, py] = pts[pts.length - 2];
     if (e.kind === "assoc") {
       // multiplicity near the target, the field's name along the line
@@ -440,31 +454,34 @@ export function svg(L, { colors, font, labels }) {
       out.push(`<text class="elabel" x="${(ex - Math.cos(ang) * 16 + nx * 10).toFixed(1)}" y="${(ey - Math.sin(ang) * 16 + ny * 10 + 4).toFixed(1)}" text-anchor="middle">${esc(e.mult)}</text>`);
       const [sx, sy] = pts[0];
       out.push(`<text class="elabel" x="${((sx + ex) / 2 + nx * 9).toFixed(1)}" y="${((sy + ey) / 2 + ny * 9 + 4).toFixed(1)}" text-anchor="middle">${esc(e.label)}</text>`);
-    } else if (e.kind === "include" || e.kind === "use") {
+    } else if (e.kind === "include" || e.kind === "use" || e.kind === "call" || e.kind === "dep") {
       const [sx, sy] = pts[0];
-      out.push(`<text class="elabel" x="${((sx + ex) / 2 + 6).toFixed(1)}" y="${((sy + ey) / 2 - 4).toFixed(1)}">«${e.kind}»</text>`);
+      const text = [e.kind === "include" || e.kind === "use" ? `«${e.kind}»` : "", e.count > 1 ? `×${e.count}` : ""].filter(Boolean).join(" ");
+      if (text) out.push(`<text class="elabel${e.cycle ? " cyc" : ""}" x="${((sx + ex) / 2 + 6).toFixed(1)}" y="${((sy + ey) / 2 - 4).toFixed(1)}">${text}</text>`);
     }
   }
   for (const e of L.loops || []) {
     const n = L.byId.get(e.from), x = n.x + n.w, y = n.y + Math.min(18, n.h / 3);
-    out.push(`<path class="edge" d="M${x},${y} h28 v28 h-28" marker-end="url(#open)"/>`);
-    out.push(`<text class="elabel" x="${x + 32}" y="${y + 18}">${esc(e.label)} ${esc(e.mult)}</text>`);
+    out.push(`<path class="edge${e.kind === "call" ? " cyc" : ""}" d="M${x},${y} h28 v28 h-28" marker-end="url(#open)"/>`);
+    out.push(`<text class="elabel" x="${x + 32}" y="${y + 18}">${esc([e.label, e.mult, e.count > 1 ? "×" + e.count : ""].filter(Boolean).join(" "))}</text>`);
   }
   for (const n of L.nodes) {
-    const attrs = n.external ? "" : ` class="hit" data-path="${esc(n.path)}" data-line="${n.line}"`;
+    const cls = [n.external ? "" : "hit", n.unused ? "unused" : "", n.external ? "ext" : ""].filter(Boolean).join(" ");
+    const attrs = `${cls ? ` class="${cls}"` : ""}${n.external ? "" : ` data-path="${esc(n.path)}" data-line="${n.line}"`}${n.kind === "method" ? ` data-key="${esc(n.id)}"` : ""}`;
     out.push(`<g${attrs}><title>${esc(n.external ? n.name : (n.pkg ? n.pkg + "." : "") + n.name)}</title>`);
-    out.push(`<rect class="box${n.external ? " ext" : ""}" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}"/>`);
+    if (n.shape === "package") out.push(`<path class="ptab" d="M${n.x},${n.y} v-10 h${Math.min(n.w * 0.45, 70)} v10"/>`);
+    out.push(`<rect class="box${n.external ? " ext" : ""}${n.entry ? " entry" : ""}${n.unused ? " unused" : ""}" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}"/>`);
     let y = n.y + L.lineH;
     if (n.stereo) { out.push(`<text class="stereo" x="${n.x + n.w / 2}" y="${y}" text-anchor="middle">«${esc(labels?.[n.stereo] || n.stereo)}»</text>`); y += L.lineH; }
     out.push(`<text class="name${n.external ? " ext-name" : ""}${n.abstract ? " italic" : ""}" x="${n.x + n.w / 2}" y="${y}" text-anchor="middle">${esc(n.name)}</text>`);
     if (n.external || !n.rows.length && n.h <= n.headH) { out.push("</g>"); continue; }
     y = n.y + n.headH;
-    for (const part of [n.fields, n.methods]) {
+    for (const part of n.single ? [n.rows] : [n.fields, n.methods]) {
       out.push(`<line class="sep" x1="${n.x}" y1="${y}" x2="${n.x + n.w}" y2="${y}"/>`);
       let ty = y + 4;
       for (const r of part) {
         ty += L.lineH;
-        out.push(`<text class="mem${r.static ? " static" : ""}${r.abstract ? " italic" : ""}" x="${n.x + L.pad}" y="${ty - 4}" data-line="${r.line}">${esc(r.text)}</text>`);
+        out.push(`<text class="mem${r.static ? " static" : ""}${r.abstract ? " italic" : ""}" x="${n.x + L.pad}" y="${ty - 4}" data-line="${r.line}"${r.path ? ` data-path="${esc(r.path)}"` : ""}>${esc(r.text)}</text>`);
       }
       y += part.length ? part.length * L.lineH + 8 : 10;
     }

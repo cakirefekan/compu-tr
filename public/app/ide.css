@@ -248,6 +248,10 @@ svg .fill { fill: currentColor; stroke: none; }
 .uml-canvas { flex: 1; min-height: 0; overflow: auto; padding: 12px; font-family: var(--code-font); }
 .uml-canvas svg.uml-svg { display: block; max-width: none; stroke-width: 1; }
 .uml-empty { padding: 1rem; }
+.uml-controls { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.uml-controls .uml-opt select { margin-left: .3rem; }
+.uml-legend { color: var(--muted); font-size: 12px; margin-left: .3rem; }
+.uml-canvas svg.seq-svg { display: block; max-width: none; stroke-width: 1; }
 .flow-method { height: 26px; max-width: 320px; border: 1px solid var(--rule); border-radius: 4px; background: var(--bg); color: var(--fg); font: 12.5px var(--mono); margin-right: .4rem; }
 .uml-canvas svg.flow-svg { display: block; max-width: none; stroke-width: 1; }
 .dlg .uml-textblock { margin-top: .6rem; }

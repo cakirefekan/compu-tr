@@ -11,6 +11,10 @@
 import { codeMask } from "/runtime/engine.js";
 import { outline } from "./outline.js";
 
+// the code with comments and strings blanked (C: also the preprocessor lines), positions kept
+export const mask = (code) => codeMask(code || "");
+export const cMask = (code) => codeMask(code || "").replace(/^[ \t]*#.*$/gm, (l) => " ".repeat(l.length));
+
 // ---------- the project's methods ----------
 // [{key, label, path, name, cls, line, open, close}]: open/close are the body's braces
 export function methods(files, lang) {
@@ -39,7 +43,7 @@ export function methods(files, lang) {
         if (close < 0) continue;
         const cls = lang === "c" ? path.slice(path.lastIndexOf("/") + 1) : owner;
         out.push({ key: `${path}#${n.name}${n.detail || ""}@${n.line}`, label: `${cls}.${n.name}${n.detail || "()"}`.replace(/^(.*?)\.c\./, "$1.c: "),
-          path, name: n.name, cls, line: n.line, open: k, close, kind: n.kind });
+          path, name: n.name, cls, line: n.line, open: k, close, kind: n.kind, ret: n.ret || "", detail: n.detail || "()", isStatic: !!n.isStatic });
       }
     };
     walk(nodes, "");
@@ -96,8 +100,15 @@ export function parse(code, lang, m, projectNames = new Set()) {
   };
   const callTarget = (t) => (/^(?:[\w$<>\[\],.\s]+?\s*[+\-*/%]?=\s*)?(?:(?:this|[\w$]+)\.)?([A-Za-z_$][\w$]*)\s*\(/s.exec(t) || [])[1];
 
-  // one statement at i: [stmt, next index]
+  // one statement at i: [stmt, next index]; each statement knows where it is in the code
+  // (start, end; condAt, initAt, updAt for the parts in parentheses), for the sequence diagram
   function statement(i, end) {
+    const s0 = ws(i);
+    const [st, k] = statement0(i, end);
+    if (st) { st.start ??= s0; st.end ??= k; }
+    return [st, k];
+  }
+  function statement0(i, end) {
     i = ws(i);
     if (i >= end) return [null, end];
     const c = mask[i];
@@ -118,12 +129,12 @@ export function parse(code, lang, m, projectNames = new Set()) {
       const [then, k1] = statement(cl + 1, end);
       let k = ws(k1), els = null;
       if (word(k) === "else") { const [e, k2] = statement(k + 4, end); els = e; k = k2; } else k = k1;
-      return [{ type: "if", cond: text(o + 1, cl), then, else: els, line }, k];
+      return [{ type: "if", cond: text(o + 1, cl), condAt: [o + 1, cl], then, else: els, line }, k];
     }
     if (w === "while") {
       const [o, cl] = paren(i);
       const [body, k] = statement(cl + 1, end);
-      return [{ type: "while", cond: text(o + 1, cl), body, line }, k];
+      return [{ type: "while", cond: text(o + 1, cl), condAt: [o + 1, cl], body, line }, k];
     }
     if (w === "for") {
       const [o, cl] = paren(i);
@@ -133,13 +144,14 @@ export function parse(code, lang, m, projectNames = new Set()) {
       let depth = 0, colon = -1;
       for (let q = 0; q < head.length; q++) { const ch = head[q]; if ("(<[".includes(ch)) depth++; else if (")>]".includes(ch)) depth--; else if (ch === ":" && depth === 0 && head[q + 1] !== ":" && head[q - 1] !== ":") { colon = q; break; } }
       if (colon >= 0 && !head.includes(";")) {
-        return [{ type: "foreach", cond: text(o + 1, o + 1 + colon) + " : " + text(o + 2 + colon, cl), body, line }, k];
+        return [{ type: "foreach", cond: text(o + 1, o + 1 + colon) + " : " + text(o + 2 + colon, cl), condAt: [o + 1, cl], body, line }, k];
       }
       const parts = []; let last = 0; depth = 0;
       for (let q = 0; q < head.length; q++) { const ch = head[q]; if ("([{".includes(ch)) depth++; else if (")]}".includes(ch)) depth--; else if (ch === ";" && depth === 0) { parts.push([last, q]); last = q + 1; } }
       parts.push([last, head.length]);
       const part = (n) => (parts[n] ? text(o + 1 + parts[n][0], o + 1 + parts[n][1]) : "");
-      return [{ type: "for", init: part(0), cond: part(1) || "true", update: part(2), body, line }, k];
+      const at = (n) => (parts[n] ? [o + 1 + parts[n][0], o + 1 + parts[n][1]] : null);
+      return [{ type: "for", init: part(0), cond: part(1) || "true", update: part(2), initAt: at(0), condAt: at(1), updAt: at(2), body, line }, k];
     }
     if (w === "do") {
       const [body, k1] = statement(i + 2, end);
@@ -147,7 +159,7 @@ export function parse(code, lang, m, projectNames = new Set()) {
       const [o, cl] = paren(k);
       let after = ws(cl + 1);
       if (mask[after] === ";") after++;
-      return [{ type: "do", cond: text(o + 1, cl), body, line, condLine: lineOf(k) }, after];
+      return [{ type: "do", cond: text(o + 1, cl), condAt: [o + 1, cl], body, line, condLine: lineOf(k) }, after];
     }
     if (w === "switch" && mask[ws(paren(i)[1] + 1)] === "{") {
       const [o, cl] = paren(i);
@@ -183,7 +195,7 @@ export function parse(code, lang, m, projectNames = new Set()) {
         cs.body = flatten(cs.body);
         if (cs.body.length && cs.body[cs.body.length - 1].type === "break" && !cs.body[cs.body.length - 1].label) cs.body.pop();
       }
-      return [{ type: "switch", cond: text(o + 1, cl), cases, line }, bc + 1];
+      return [{ type: "switch", cond: text(o + 1, cl), condAt: [o + 1, cl], cases, line }, bc + 1];
     }
     if (w === "try") {
       let k = ws(i + 3), res = "";

@@ -144,14 +144,17 @@ function findDecl(code, mask, name, pos) {
 }
 
 // ---------- Java ----------
-export function resolveJava(files, path, pos, lib) {
+// cache: an object kept by a caller that asks about many places of the same files (diagrams)
+export function resolveJava(files, path, pos, lib, cache = null) {
   const code = files[path];
   if (code == null) return null;
-  const mask = codeMask(code);
+  const masks = cache ? (cache.masks ||= {}) : {};
+  const mask = masks[path] ??= codeMask(code);
   const w = wordAt(mask, pos);
   if (!w || KEYWORDS.has(w.name)) return null;
-  const ctx = fileContext(code, mask, path, files);
-  const index = projectIndex(files);
+  const ctxs = cache ? (cache.ctxs ||= {}) : {};
+  const ctx = ctxs[path] ??= fileContext(code, mask, path, files);
+  const index = cache ? (cache.index ||= projectIndex(files)) : projectIndex(files);
 
   let k = w.to;
   while (/\s/.test(mask[k])) k++;
@@ -313,7 +316,7 @@ export function resolveJava(files, path, pos, lib) {
 }
 
 // ---------- C ----------
-export function resolveC(files, path, pos) {
+export function resolveC(files, path, pos, cache = null) {
   const code = files[path];
   if (code == null) return null;
   // #include "x.h"
@@ -325,14 +328,16 @@ export function resolveC(files, path, pos) {
     const cand = [dir + inc[1], inc[1]].find(p => files[p] !== undefined);
     return cand ? { kind: "source", path: cand, line: 1 } : null;
   }
-  const mask = codeMask(code);
+  const masks = cache ? (cache.masks ||= {}) : {};
+  const mask = masks[path] ??= codeMask(code);
   const w = wordAt(mask, pos);
   if (!w || KEYWORDS.has(w.name) && !/^(main)$/.test(w.name)) return null;
   // the project's own functions, structs and globals (definitions)
   for (const [p, text] of Object.entries(files)) {
     if (!/\.[ch]$/.test(p)) continue;
     let nodes = [];
-    try { nodes = outline(text, "c"); } catch { nodes = []; }
+    const outs = cache ? (cache.outlines ||= {}) : {};
+    try { nodes = outs[p] ??= outline(text, "c"); } catch { nodes = []; }
     const n = nodes.find(x => x.name === w.name);
     if (n) return { kind: "source", path: p, line: n.line };
   }

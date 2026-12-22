@@ -343,6 +343,10 @@ export function createTerminal(root, host) {
     });
     registered = new Set();
     kernelReady = k.init(fs, {});
+    // while the terminal waits for its first command, the commands it runs most (coreutils) are
+    // loaded and compiled quietly, so that the first one does not wait for them
+    const mine = k;
+    setTimeout(() => { if (k === mine) kernelReady.then(() => register("coreutils")).catch(() => { }); }, 300);
   }
   // the shell's own processes in the kernel (page processes): a "( ... ) &" job, a script. pid ->
   // {job, ctl}. A signal to one is for the shell's interpreter running it.

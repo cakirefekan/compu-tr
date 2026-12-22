@@ -487,6 +487,7 @@ function openProject(p, { save = true } = {}) {
   savedSnap = save ? "" : snapOf(project);
   if (save) persist(); else F.pref.set("last-" + ws, project.id);
   warmCompiler(ws);
+  schedulePrebuild();
   renderAll();
   applyTexts();
   fillJavaVersions();
@@ -821,6 +822,7 @@ function closeTab(path) {
 }
 function onEdit(path, text) {
   project.files[path] = text;
+  schedulePrebuild();
   scheduleUml();
   scheduleSave();
   scheduleCheck(path);
@@ -2023,7 +2025,9 @@ function warmCompiler(lang) {
     compiler[lang] = "ready";
     keepOffline(lang);
     refreshCompiler();
-    if (lang === ws && !running && (status.key === "loading" || status.key === "ready")) setStatus("ready");
+    // "ready" once the code is built quietly: the compiler's first compilation is the slow one
+    const quiet = lang === ws ? prebuild() : Promise.resolve();
+    quiet.finally(() => { if (lang === ws && !running && (status.key === "loading" || status.key === "ready")) setStatus("ready"); });
   }, (e) => {
     compiler[lang] = "failed";
     refreshCompiler();
@@ -2079,6 +2083,29 @@ function stopRun() {
   if (running.handle) running.handle.stop();
   else running.cancelled = true;
 }
+// Before the first run in a workspace, the code is built quietly once the editor is idle: the first
+// compilation of a page is the slow one, and the Run button then finds the build done (or under way).
+const ran = {};                  // lang -> a run was started
+const prebuilt = new Map();      // lang -> {key, promise}: the last build, kept for a Run of the same code
+let prebuildTimer = 0;
+function buildOnce(lang, files, main, opts) {
+  const key = JSON.stringify([lang, ui, files, main, opts]);
+  const last = prebuilt.get(lang);
+  if (last?.key === key) return last.promise;
+  const promise = P.build(lang, files, main, engineT(ui), opts);
+  prebuilt.set(lang, { key, promise });
+  promise.catch(() => { if (prebuilt.get(lang)?.promise === promise) prebuilt.delete(lang); });
+  return promise;
+}
+function prebuild() {
+  if (!project || running || ran[ws] || compiler[ws] !== "ready") return Promise.resolve();
+  const main = chosenMain();
+  return main ? buildOnce(ws, { ...project.files }, main, engineOpts()).catch(() => { }) : Promise.resolve();
+}
+function schedulePrebuild(ms = 1500) {
+  clearTimeout(prebuildTimer);
+  if (!ran[ws]) prebuildTimer = setTimeout(prebuild, ms);
+}
 async function runProject(override = null) {
   if (!project) return;
   if (running) { stopRun(); await running?.promise; }
@@ -2101,7 +2128,8 @@ async function runProject(override = null) {
   setStatus("compiling");
   try {
     let b;
-    try { b = await P.build(lang, files, main, engineT(ui), engineOpts()); }
+    ran[lang] = true;
+    try { b = await buildOnce(lang, files, main, engineOpts()); }
     catch (e) { b = { ok: false, diagnostics: [{ file: null, line: 0, message: t("build_failed", { msg: e?.message || e }) }] }; }
     if (me.cancelled) { setStatus("stopped"); printEnd(t("end_stopped")); return; }
     if (!b.ok) { showBuildErrors(b.diagnostics || []); setStatus("error"); return; }

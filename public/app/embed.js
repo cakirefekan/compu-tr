@@ -103,9 +103,11 @@ async function fromHash() {
   if (!m) return null;
   try { return await F.decodeShare(m[1]); } catch { return null; }
 }
+let received = false;
 addEventListener("message", (e) => {
-  if (e.source !== parent || !e.data || e.data.type !== "computr:project" || project) return;
-  show(e.data.project || {});
+  if (e.source !== parent || !e.data || e.data.type !== "computr:project" || project || received) return;
+  received = true;
+  F.unpackHidden(e.data.project || {}).then(show);
 });
 fromHash().then((p) => {
   if (p) show(p);

@@ -41,8 +41,11 @@ const theme = EditorView.theme({
   ".cm-panels": { backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)" },
 });
 
+// indent: spaces per level (2, 4, 8...) or "tab" (a tab per level, shown 4 wide); setIndent changes it
+const indentExt = (i) => (i === "tab" ? [indentUnit.of("\t"), EditorState.tabSize.of(4)]
+  : [indentUnit.of(" ".repeat(Math.max(1, Math.min(8, +i || 4)))), EditorState.tabSize.of(Math.max(1, Math.min(8, +i || 4)))]);
 export function createEditor(parent, opts = {}) {
-  const langConf = new Compartment();
+  const langConf = new Compartment(), indentConf = new Compartment();
   const labels = Object.assign({ syntax: "Syntax error (the code is not complete or a bracket/semicolon is missing here)", syntaxSource: "syntax", compilerSource: "compiler" }, opts.labels || {});
   let compilerDiags = [], syntaxDiags = [], timer = null, silent = false;
   // opts.getFiles(): {fileName: text} of all the lab's files (what the other files declare);
@@ -65,7 +68,7 @@ export function createEditor(parent, opts = {}) {
       doc: opts.doc || "",
       extensions: [
         lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(), history(), foldGutter(), drawSelection(),
-        EditorState.allowMultipleSelections.of(true), indentOnInput(), indentUnit.of("    "), EditorState.tabSize.of(4),
+        EditorState.allowMultipleSelections.of(true), indentOnInput(), indentConf.of(indentExt(opts.indent ?? 4)),
         syntaxHighlighting(classHighlighter), bracketMatching(), closeBrackets(), rectangularSelection(),
         highlightActiveLine(), highlightSelectionMatches(), lintGutter(),
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, ...lintKeymap, indentWithTab,
@@ -86,6 +89,7 @@ export function createEditor(parent, opts = {}) {
   return {
     view,
     getValue: () => view.state.doc.toString(),
+    setIndent(i) { view.dispatch({ effects: indentConf.reconfigure(indentExt(i)) }); },
     // replace the whole text (switching files); does not call onChange and starts a fresh undo history
     setValue(text, language) {
       silent = true;

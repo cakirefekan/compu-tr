@@ -7,45 +7,58 @@
 <meta name="description" content="Java ve C kodunu web sitenizde çalıştırılabilir bir editörle, komut satırı alıştırmalarını gerçek bir terminalle gösterin: bir satırlık betik ya da iframe ile, ücretsiz ve kurulumsuz.">
 <link rel="icon" href="/app/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/yerlestir/yerlestir.css">
+<link rel="alternate" hreflang="tr" href="https://compu.tr/yerlestir/?lang=tr">
+<link rel="alternate" hreflang="en" href="https://compu.tr/yerlestir/?lang=en">
+<script>/* the page's language before it is drawn (yerlestir.js: ?lang=, the IDE's choice, the browser's) */
+try { var q = new URLSearchParams(location.search).get("lang"), s = localStorage.getItem("computr:ui-lang"), l = q === "en" || q === "tr" ? q : location.hash === "#en" ? "en" : s === "en" || s === "tr" ? s : /^tr\b/i.test(navigator.language || "") ? "tr" : (navigator.languages || []).some(function (x) { return /^tr\b/i.test(x); }) ? "tr" : "en"; document.documentElement.lang = l; } catch (e) { }</script>
 </head>
 <body>
 <main>
-<p class="top"><a href="/" class="brand"><img src="/app/icon.svg" alt="" width="20" height="20"><span>compu<span>.tr</span></span></a> <a href="#en" class="lang" hreflang="en">English</a></p>
+<p class="top"><a href="/" class="brand"><img src="/app/icon.svg" alt="" width="20" height="20"><span>compu<span>.tr</span></span></a>
+  <span class="langs" role="group" aria-label="Dil / Language"><button type="button" data-page-lang="tr" lang="tr">Türkçe</button><button type="button" data-page-lang="en" lang="en">English</button></span></p>
+
+<div class="intro" lang="tr">
 <h1>Sitenize yerleştirin</h1>
 <p class="lead">Ders notlarınızdaki, blog yazılarınızdaki ya da dokümantasyonunuzdaki Java ve C kodunu, okurlarınızın sayfadan ayrılmadan düzenleyip çalıştırabileceği bir editöre dönüştürün. Programlar okurun kendi tarayıcısında derlenir ve çalışır; konsoldan girdi okuyabilir. Her editörde kodu tam IDE'de açan bir <b>compu.tr'de aç</b> düğmesi bulunur. Komut satırı dersleri için bir <a href="#terminal">terminal</a> de yerleştirebilirsiniz.</p>
+</div>
+<div class="intro" lang="en">
+<h1>Embed compu.tr in your site</h1>
+<p class="lead">Turn the Java and C code in your course notes, blog posts or documentation into an editor your readers can edit and run without leaving the page. Programs compile and run in the reader's own browser and can read console input. Every editor has an <b>Open in compu.tr</b> button that opens the code in the full IDE. For command-line courses you can also embed a <a href="#terminal-en">terminal</a>.</p>
+</div>
 
-<h2>Deneyin</h2>
+<h2 data-i18n="g_title"></h2>
 <div class="gen">
   <div class="gen-in">
-    <label>Tür <select id="genMode"><option value="editor">Editör</option><option value="terminal">Terminal</option></select></label>
-    <label>Dil <select id="genLang"><option value="java">Java</option><option value="c">C</option></select></label>
-    <label>Arayüz <select id="genUi"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
-    <label>Tema <select id="genTheme"><option value="">Sayfaya uygun</option><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
+    <label><span data-i18n="g_mode"></span> <select id="genMode"><option value="editor" data-i18n="g_mode_editor"></option><option value="terminal" data-i18n="g_mode_terminal"></option></select></label>
+    <label><span data-i18n="g_lang"></span> <select id="genLang"><option value="java">Java</option><option value="c">C</option></select></label>
+    <label><span data-i18n="g_ui"></span> <select id="genUi"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
+    <label><span data-i18n="g_theme"></span> <select id="genTheme"><option value="" data-i18n="g_theme_auto"></option><option value="light" data-i18n="g_theme_light"></option><option value="dark" data-i18n="g_theme_dark"></option></select></label>
   </div>
   <div class="gen-term" id="genTerm" hidden>
-    <label>Dosya adı <input id="genFile" type="text" value="notlar.txt" spellcheck="false" autocapitalize="off"></label>
-    <label>Hazır komut <input id="genCmd" type="text" value="sort notlar.txt | uniq -c | sort -rn" spellcheck="false" autocapitalize="off"></label>
-    <label>Görev <small>(isteğe bağlı)</small> <input id="genTask" type="text" value="Her meyvenin kaç kez geçtiğini, en çok geçen başta olacak şekilde yazdırın." spellcheck="false"></label>
+    <label><span data-i18n="g_file"></span> <input id="genFile" type="text" spellcheck="false" autocapitalize="off"></label>
+    <label><span data-i18n="g_cmd"></span> <input id="genCmd" type="text" spellcheck="false" autocapitalize="off"></label>
+    <label><span><span data-i18n="g_task"></span> <small data-i18n="g_optional"></small></span> <input id="genTask" type="text" spellcheck="false"></label>
   </div>
-  <textarea id="genCode" spellcheck="false" autocapitalize="off" aria-label="Kod"></textarea>
+  <textarea id="genCode" spellcheck="false" autocapitalize="off"></textarea>
   <fieldset class="gen-files" id="genFiles" hidden>
-    <legend>Dosyalar</legend>
-    <p class="hint">Gizlediğiniz dosyalar derlenir ve çalışır ama sekmesi görünmez: okur yalnızca kendi yazacağı dosyayla uğraşır (yardımcı sınıflar, testleri çalıştıran <code>main</code>).</p>
+    <legend data-i18n="g_files"></legend>
+    <p class="hint" data-i18n-html="g_files_hint"></p>
     <div id="genFileList"></div>
   </fieldset>
   <div class="gen-term" id="genExpectBox" hidden>
-    <label>Beklenen çıktı <small>(isteğe bağlı: doğru komutun yazdırması gereken)</small></label>
-    <textarea id="genExpect" class="small" spellcheck="false" autocapitalize="off" aria-label="Beklenen çıktı"></textarea>
+    <label><span data-i18n="g_expect"></span> <small data-i18n="g_expect_hint"></small></label>
+    <textarea id="genExpect" class="small" spellcheck="false" autocapitalize="off"></textarea>
   </div>
   <div id="genPreview" class="preview"></div>
-  <h3>Betikle <small>(önerilen)</small></h3>
-  <p>Kodunuz sayfada <code>&lt;pre&gt;</code> olarak kalır: JavaScript çalışmasa da okunur, arama motorları ve ekran okuyucular görür. Betik onu çalışan bir editörle gösterir.</p>
-  <div class="snip"><pre id="snipJs"></pre><button type="button" data-copy="snipJs">Kopyala</button></div>
-  <h3>iframe ile</h3>
-  <p>Betik eklenemeyen yerler için (bazı blog platformları, wiki'ler, LMS sayfaları). Kod, bağlantının içindedir.<span id="frameNote" hidden> Görev ve beklenen çıktı yalnızca betikle çalışır.</span></p>
-  <div class="snip"><pre id="snipFrame"></pre><button type="button" data-copy="snipFrame">Kopyala</button></div>
+  <h3><span data-i18n="g_script"></span> <small data-i18n="g_recommended"></small></h3>
+  <p data-i18n-html="g_script_p"></p>
+  <div class="snip"><pre id="snipJs"></pre><button type="button" data-copy="snipJs" data-i18n="copy"></button></div>
+  <h3 data-i18n="g_iframe"></h3>
+  <p><span data-i18n="g_iframe_p"></span><span id="frameNote" hidden> <span data-i18n="g_frame_note"></span></span></p>
+  <div class="snip"><pre id="snipFrame"></pre><button type="button" data-copy="snipFrame" data-i18n="copy"></button></div>
 </div>
 
+<div class="doc" lang="tr">
 <h2>Betikle kullanım</h2>
 <p>Betiği sayfaya bir kez ekleyin; <code>class="computr"</code> verilen her kod bloğu editöre dönüşür:</p>
 <pre class="code">&lt;script src="https://compu.tr/embed.js" async&gt;&lt;/script&gt;
@@ -70,6 +83,7 @@
 <tr><td><code>data-release</code></td><td>Java sürümü: <code>8</code>, <code>11</code>, <code>17</code>, <code>21</code> ya da <code>25</code> (varsayılan 25).</td></tr>
 <tr><td><code>data-title</code></td><td>compu.tr'de açılınca projenin adı. Yoksa sayfanın başlığı.</td></tr>
 <tr><td><code>data-hidden</code></td><td>Bir dosyanın <code>&lt;pre&gt;</code>'sinde: dosya derlenir ve çalışır ama sekmesi görünmez.</td></tr>
+<tr><td><code>data-hidden-pack</code></td><td>Bloğun kendisinde: gizli dosyalar paketlenmiş olarak (üretici yazar); sayfanın kaynağında kodları görünmez.</td></tr>
 </table>
 <p>Okurun yalnızca kendi yazacağı dosyayla uğraşması için diğer dosyaları gizleyebilirsiniz: <code>data-hidden</code> verilen dosya derlenir ve çalışır ama sekmesi görünmez. Örneğin konuyu anlattıktan sonra okurdan <code>Hesap</code> sınıfını yazmasını isteyin; onu deneyen <code>Main</code> aynı pakette, gizli dursun:</p>
 <pre class="code">&lt;div class="computr" data-lang="java"&gt;
@@ -84,6 +98,7 @@ public class Main {
     public static void main(String[] args) { ... }
 }&lt;/pre&gt;
 &lt;/div&gt;</pre>
+<p>Yukarıdaki üreticide işaretlediğiniz gizli dosyalar sayfaya düz kod olarak değil, bloğun tek bir özniteliğine paketlenmiş olarak yazılır: <code>&lt;div class="computr" data-hidden-pack="jVE9b4Qw…"&gt;</code>. Böylece sayfanın kaynağında test kodu açıkça görünmez.</p>
 <p>Gizli dosyalar compu.tr'de de gizli kalır: <b>compu.tr'de aç</b> ile açılan projede dosya ağacında, sekmelerde ve diyagramlarda görünmez; terminalin klasöründe de yoktur (<code>ls</code>, <code>cat</code> onları görmez), yalnızca derleyiciler kullanır: <code>gcc topla.c</code> gizli <code>main.c</code>'yi, <code>java banka.Main</code> gizli sınıfı kendiliğinden bulur. Ama gizli dosyalar sayfanın kaynağında (iframe'de bağlantının içinde) durur; yani gözden uzaktır ama sır değildir. Bu yüzden not vermek için kullanılacak bir testte okur beklenen cevapları görebilir: gizli dosyalar yardımcı sınıflar ve alıştırma testleri içindir, sınav için değil. Paylaş penceresinden gelen projelerde hangi dosyaların gizleneceğini yukarıdaki üreticide seçebilirsiniz.</p>
 <p>Sayfaya sonradan eklenen kod blokları için <code>computr.scan()</code> çağırın.</p>
 
@@ -129,16 +144,95 @@ elma&lt;/pre&gt;
 <li>Derleyici ilk çalıştırmada indirilir (Java için yaklaşık 6 MB, C için 0,5 MB'tan az), sonra tarayıcının önbelleğinden gelir.</li>
 <li>Editör ve betik açık kaynaktır: <a href="https://github.com/cakirefekan/compu-tr">github.com/cakirefekan/compu-tr</a> (<a href="/licenses/">lisanslar</a>).</li>
 </ul>
+</div>
 
-<section id="en" lang="en">
-<h2>Embed compu.tr in your site</h2>
-<p>Turn the Java and C code in your course notes, blog posts or documentation into an editor your readers can edit and run without leaving the page. Programs compile and run in the reader's browser and can read console input. Every editor has an <b>Open in compu.tr</b> button that opens the code in the full IDE.</p>
-<p>Add the script once; every code block with <code>class="computr"</code> becomes an editor. The code stays in your page as a <code>&lt;pre&gt;</code>, readable without JavaScript and by search engines and screen readers. Where scripts are not allowed, use the iframe from the generator above. Options: <code>data-lang</code> (<code>java</code> | <code>c</code>), <code>data-file</code>, <code>data-height</code>, <code>data-theme</code> (<code>light</code> | <code>dark</code>), <code>data-ui</code> (<code>tr</code> | <code>en</code>; else the page's language), <code>data-release</code> (Java 8, 11, 17, 21, 25), <code>data-title</code>. Several files: put <code>&lt;pre data-file="..."&gt;</code> blocks in a <code>&lt;div class="computr"&gt;</code>; a <code>data-hidden</code> file is compiled and run but has no tab, so readers work only on the file they write (a helper class or a test's <code>main</code> can stay out of view).</p>
+<div class="doc" lang="en" id="en">
+<h2>Using the script</h2>
+<p>Add the script to the page once; every code block with <code>class="computr"</code> becomes an editor:</p>
 <pre class="code">&lt;script src="https://compu.tr/embed.js" async&gt;&lt;/script&gt;
-&lt;pre class="computr" data-lang="java" data-ui="en"&gt;&lt;code&gt;...&lt;/code&gt;&lt;/pre&gt;</pre>
-<p><b>Terminal</b> (for operating-system and command-line courses): <code>&lt;div class="computr" data-mode="terminal" data-cmd="sort notes.txt | uniq -c"&gt;&lt;pre data-file="notes.txt"&gt;...&lt;/pre&gt;&lt;/div&gt;</code> gives a real shell over the files (pipes, jobs, signals, coreutils, sed, awk, grep, find, gcc). With C or shell files an editor stands above it and Run builds and runs them there. Exercises: <code>data-task</code>, <code>&lt;pre data-step="label"&gt;</code> buttons, and <code>&lt;pre data-expect&gt;</code> or <code>&lt;pre data-expect-file="name"&gt;</code>; when a command gets it right the terminal says so and the page gets a <code>computr:check</code> event. It runs in the page in Chrome and Edge; elsewhere it offers to open in compu.tr.</p>
-<p>Free, no account. Code and input are not sent to compu.tr. Console input is read live where the browser allows it; elsewhere the program runs again with the input typed so far, and looks the same. The compiler is downloaded on the first run (about 6 MB for Java, under 0.5 MB for C) and then comes from the browser's cache. Open source: <a href="https://github.com/cakirefekan/compu-tr">github.com/cakirefekan/compu-tr</a>.</p>
-</section>
+
+&lt;pre class="computr" data-lang="java"&gt;&lt;code&gt;public class Main {
+    public static void main(String[] args) {
+        System.out.println("Hello!");
+    }
+}&lt;/code&gt;&lt;/pre&gt;</pre>
+<p>For several files, put them in a <code>&lt;div class="computr"&gt;</code>:</p>
+<pre class="code">&lt;div class="computr" data-lang="java"&gt;
+  &lt;pre data-file="Main.java"&gt;public class Main { ... }&lt;/pre&gt;
+  &lt;pre data-file="geometry/Point.java"&gt;package geometry; ...&lt;/pre&gt;
+&lt;/div&gt;</pre>
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td><code>data-lang</code></td><td><code>java</code> or <code>c</code>. Else the <code>language-c</code> class decides, and without it Java.</td></tr>
+<tr><td><code>data-file</code></td><td>The file's name; with folders it can be in a package (<code>geometry/Point.java</code>). Else the class's name in Java, <code>main.c</code> in C.</td></tr>
+<tr><td><code>data-height</code></td><td>The editor's height in pixels. Else it follows the length of the code.</td></tr>
+<tr><td><code>data-theme</code></td><td><code>light</code> or <code>dark</code>. Else the reader's system theme.</td></tr>
+<tr><td><code>data-ui</code></td><td><code>tr</code> or <code>en</code>. Else the page's language (<code>&lt;html lang&gt;</code>).</td></tr>
+<tr><td><code>data-release</code></td><td>The Java version: <code>8</code>, <code>11</code>, <code>17</code>, <code>21</code> or <code>25</code> (25 by default).</td></tr>
+<tr><td><code>data-title</code></td><td>The project's name when opened in compu.tr. Else the page's title.</td></tr>
+<tr><td><code>data-hidden</code></td><td>On a file's <code>&lt;pre&gt;</code>: the file is compiled and run but has no tab.</td></tr>
+<tr><td><code>data-hidden-pack</code></td><td>On the block: hidden files, packed (the generator writes it); the page's source shows no code for them.</td></tr>
+</table>
+<p>So that readers work only on the file they write, you can hide the others: a <code>data-hidden</code> file is compiled and run but has no tab. For example, after explaining the topic, ask the reader to write the <code>Account</code> class; the <code>Main</code> that tests it stays in the same package, hidden:</p>
+<pre class="code">&lt;div class="computr" data-lang="java"&gt;
+  &lt;pre data-file="bank/Account.java"&gt;package bank;
+
+public class Account {
+    // write the deposit and balance methods
+}&lt;/pre&gt;
+  &lt;pre data-file="bank/Main.java" data-hidden&gt;package bank;
+
+public class Main {
+    public static void main(String[] args) { ... }
+}&lt;/pre&gt;
+&lt;/div&gt;</pre>
+<p>The files you mark as hidden in the generator above are not written into the page as plain code but packed into one attribute of the block: <code>&lt;div class="computr" data-hidden-pack="jVE9b4Qw…"&gt;</code>. So the test's code does not show in the page's source.</p>
+<p>Hidden files stay hidden in compu.tr too: in a project opened with <b>Open in compu.tr</b> they are not in the file tree, the tabs or the diagrams, nor in the terminal's folder (<code>ls</code> and <code>cat</code> do not see them); only the compilers use them: <code>gcc add.c</code> finds a hidden <code>main.c</code>, <code>java bank.Main</code> a hidden class. But hidden files travel with the page (inside the link for an iframe): out of view, not secret. A reader could read the expected answers of a graded test, so hidden files are for helper classes and practice tests, not exams. For projects from the Share dialog, choose which files to hide in the generator above.</p>
+<p>For code blocks added to the page later, call <code>computr.scan()</code>.</p>
+
+<h2 id="terminal-en">Terminal</h2>
+<p>For operating-system and command-line courses: your readers run commands in a real shell without leaving the page. Pipes, redirections, background jobs, Ctrl+C / Ctrl+Z, scripts; tools such as <code>ls</code>, <code>sort</code>, <code>sed</code>, <code>awk</code>, <code>grep</code>, <code>find</code>, and C programs built with <code>gcc</code> (<code>fork</code>, <code>pipe</code> and <code>signal</code> included). The files live in the reader's browser memory; <b>Reset</b> brings them back as they were.</p>
+<pre class="code">&lt;div class="computr" data-mode="terminal" data-cmd="sort notes.txt | uniq -c"&gt;
+  &lt;pre data-file="notes.txt"&gt;apple
+pear
+apple&lt;/pre&gt;
+&lt;/div&gt;</pre>
+<p>With code among the files (<code>.c</code>, <code>.h</code>, <code>.sh</code>) an editor stands above the terminal, and <b>Run</b> builds and runs the code in the terminal (<code>gcc main.c -o main &amp;&amp; ./main</code> or <code>sh script.sh</code>).</p>
+<p>For an exercise, add a task, step buttons and the expected result. When one of the reader's commands gets it right, the terminal says <b>✓ Correct!</b> and your page gets a <code>computr:check</code> event:</p>
+<pre class="code">&lt;div class="computr" data-mode="terminal" data-ui="en" data-task="Sort the numbers into sorted.txt."&gt;
+  &lt;pre data-file="numbers.txt"&gt;30
+4
+100&lt;/pre&gt;
+  &lt;pre data-step="Look at the file"&gt;cat numbers.txt&lt;/pre&gt;
+  &lt;pre data-expect-file="sorted.txt"&gt;4
+30
+100&lt;/pre&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+  document.addEventListener("computr:check", (e) =&gt; { /* e.target: the solved block */ });
+&lt;/script&gt;</pre>
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td><code>data-mode="terminal"</code></td><td>A terminal instead of an editor. A block with no files is an empty terminal.</td></tr>
+<tr><td><code>data-cmd</code></td><td>A command written at the prompt; it runs when the reader presses Enter.</td></tr>
+<tr><td><code>data-run</code></td><td>The <b>Run</b> button's command (else <code>gcc ...</code> or <code>sh ...</code>).</td></tr>
+<tr><td><code>data-editor="false"</code></td><td>No editor, even with code.</td></tr>
+<tr><td><code>data-task</code></td><td>The task's text.</td></tr>
+<tr><td><code>&lt;pre data-step="label"&gt;</code></td><td>A button that runs the command in it in the terminal.</td></tr>
+<tr><td><code>&lt;pre data-expect&gt;</code></td><td>The output the right command prints (spaces at the start and end of lines do not count).</td></tr>
+<tr><td><code>&lt;pre data-expect-file="name"&gt;</code></td><td>The text that file should hold after a command.</td></tr>
+</table>
+<p>The terminal needs the browser to isolate the page: it runs inside your page in Chrome and Edge. In browsers that cannot (Firefox, Safari) it offers the reader to open the terminal in compu.tr, with the same files. Each terminal on a page can use at most 32 processes and 512 MB of memory.</p>
+
+<h2>Good to know</h2>
+<ul>
+<li>It is free and needs no account. Code and input are not sent to compu.tr; compiling and running happen in the reader's browser.</li>
+<li>Console input is read live while the program runs where the browser allows it. In other browsers the program stops when it waits for input; when the reader types a line it runs again with the input so far. It looks the same either way.</li>
+<li>The compiler is downloaded on the first run (about 6 MB for Java, under 0.5 MB for C), then comes from the browser's cache.</li>
+<li>The editor and the script are open source: <a href="https://github.com/cakirefekan/compu-tr">github.com/cakirefekan/compu-tr</a> (<a href="/licenses/">licenses</a>).</li>
+</ul>
+</div>
 </main>
 <script src="/embed.js"></script>
 <script type="module" src="/yerlestir/yerlestir.js"></script>

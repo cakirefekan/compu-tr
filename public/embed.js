@@ -5,7 +5,8 @@
  *  Options (data-*): lang (java | c), file (a file's name), height (px), theme (light | dark),
  *  ui (tr | en; else the page's lang), release (Java 8 | 11 | 17 | 21 | 25), title (project name).
  *  <pre data-file="..." data-hidden>: a file that is compiled and run but has no tab (a helper class,
- *  a test's main), so that the reader works only on the files in view.
+ *  a test's main), so that the reader works only on the files in view. data-hidden-pack="..." on
+ *  the block: such files packed (compu.tr/yerlestir/ makes it), so that the page shows no code for them.
  *  A terminal over the files instead (a shell, coreutils, sed / awk / grep / find, gcc):
  *  <div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c"><pre data-file="notlar.txt">...</pre></div>
  *  (data-cmd: a command written at the prompt, not run; a terminal with no files is fine too).
@@ -72,6 +73,7 @@
       if (!first && hidden.indexOf(name) < 0) first = name;
     }
     var p = { name: el.getAttribute("data-title") || document.title || "", lang: lang, files: files, active: first, release: Number(el.getAttribute("data-release")) || null, hidden: hidden };
+    if (el.getAttribute("data-hidden-pack")) p.hiddenPack = el.getAttribute("data-hidden-pack");
     if (term) {
       p.cmd = el.getAttribute("data-cmd") || "";
       p.run = el.getAttribute("data-run") || "";

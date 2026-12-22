@@ -57,6 +57,9 @@ const libraryUrls = () => {
 };
 const LIMIT_SEC = 60;
 const SOURCE_URL = "https://github.com/cakirefekan/compu-tr";
+// the code editors' indentation (the status bar's menu): "2" | "4" | "8" spaces, or "tab"
+let indent = ["2", "4", "8", "tab"].includes(F.pref.get("indent")) ? F.pref.get("indent") : "4";
+const indentStr = () => (indent === "tab" ? "\t" : " ".repeat(+indent));
 const LANG_NAME = { java: "Java", c: "C" };
 // The Java versions the compiler can target: project.js exports JAVA_RELEASES (for example
 // [8, 11, 17, 21, 25]) once build/check take {release}. Until then the choice is not shown.
@@ -173,8 +176,14 @@ function applyTexts() {
   $("sideModeBtn").hidden = ws !== "java";
   $("sideModeBtn").title = view.mode === "pkg" ? t("v_mode_dir") : t("v_mode_pkg");
   $("explorerTitle").textContent = explorerMode() === "pkg" ? t("v_explorer") : t("v_files");
-  $("sbSpaces").textContent = t("sb_spaces");
+  $("sbSpaces").textContent = indent === "tab" ? t("sb_tabs") : t("sb_spaces", { n: indent });
+  $("sbSpaces").title = t("sb_indent_title");
   $("sbLang").textContent = ws === "java" && RELEASES.length ? `Java ${releaseOf(project)}` : LANG_NAME[ws];
+  // the Java version can be changed here; C has none
+  $("sbLang").classList.toggle("static", !(ws === "java" && RELEASES.length));
+  $("sbLang").title = ws === "java" && RELEASES.length ? t("sb_java_title") : "";
+  $("sbPos").title = t("sb_pos_title");
+  $("sbEnc").title = t("sb_enc_title");
   $("javaVerBox").hidden = ws !== "java" || !RELEASES.length;
   updateStdinPlaceholder();
   renderMenubar();
@@ -397,7 +406,7 @@ function menus() {
     { label: t("shortcuts"), act: shortcutsDialog },
     { label: t("about"), act: aboutDialog },
     "-",
-    { label: t("licenses"), icon: ICON.link, act: () => window.open("/licenses/", "_blank", "noopener") },
+    { label: t("licenses"), icon: ICON.link, act: () => licensesDialog() },
     { label: t("source_code"), icon: ICON.link, act: () => window.open(SOURCE_URL, "_blank", "noopener") },
     "-",
     { head: t("ui_lang") },
@@ -765,10 +774,11 @@ function makeEditor(path) {
     const ta = el("textarea", { spellcheck: "false", autocapitalize: "off", "aria-label": path });
     ta.value = project.files[path] ?? "";
     ta.addEventListener("input", () => onEdit(path, ta.value));
-    ta.addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "    "); } });
+    ta.addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, indentStr()); } });
     pane.append(ta);
     return {
       pane, lang, view: null, getValue: () => ta.value, focus: () => ta.focus(),
+      replaceAll: (text) => { ta.value = text; onEdit(path, text); },
       goto: (line) => { const lines = ta.value.split("\n"); let pos = 0; for (let i = 0; i < Math.min(line - 1, lines.length); i++) pos += lines[i].length + 1; ta.focus(); ta.setSelectionRange(pos, pos); },
       pos: () => { const before = ta.value.slice(0, ta.selectionStart).split("\n"); return { line: before.length, col: before[before.length - 1].length + 1 }; },
       setDiags() { }, errorCount: () => 0, destroy: () => pane.remove(), refresh() { },
@@ -781,9 +791,10 @@ function makeEditor(path) {
     ariaLabel: `${t("editor_label")}: ${path}`,
     onChange: (text) => onEdit(path, text),
     onFormat: () => formatActive(),
+    indent: indent === "tab" ? "tab" : +indent,
   });
   return {
-    pane, lang, view: ed.view, getValue: ed.getValue, focus: ed.focus,
+    pane, lang, view: ed.view, getValue: ed.getValue, focus: ed.focus, setIndent: ed.setIndent,
     goto(line) {
       const doc = ed.view.state.doc;
       const ln = doc.line(Math.max(1, Math.min(line, doc.lines)));
@@ -1872,7 +1883,8 @@ async function formatActive() {
   try {
     const { formatCode } = await import("/runtime/vendor/editor/format.js");
     const before = ed.getValue();
-    const out = await formatCode(before, ed.lang, baseName(path));
+    // clang-format indents by 4 spaces: the chosen indentation instead
+    const out = reindent(await formatCode(before, ed.lang, baseName(path)), 4);
     if (out !== before && project.active === path) ed.replaceAll(out);
   } catch (e) { toast(t("format_failed", { msg: e.message || e }), true); }
 }
@@ -1934,6 +1946,93 @@ $("editors").addEventListener("keyup", queuePos);
 $("editors").addEventListener("pointerup", queuePos);
 $("sbProblems").addEventListener("click", () => showPanelTab("problems"));
 $("sbLocale").addEventListener("click", () => { showPanelTab("console"); $("localeSel").focus(); });
+// Ln/Col: the editor's go-to-line box
+$("sbPos").addEventListener("click", () => { if (editors.get(project?.active)?.view) cmKey("g", { alt: true }); });
+// Java 25: the project's Java version (as the version box in the toolbar)
+$("sbLang").addEventListener("click", () => {
+  const b = $("sbLang");
+  if (ws !== "java" || !RELEASES.length || !project) return;
+  if (popState?.owner === b) { closePopup(); return; }
+  const cur = releaseOf(project);
+  openPopup(RELEASES.map(r => ({ label: `Java ${r}`, checked: r === cur, radio: true, act: () => { const sel = $("javaVer"); sel.value = String(r); sel.dispatchEvent(new Event("change")); } })), { rect: b.getBoundingClientRect(), owner: b });
+});
+// Spaces: 4: the editors' indentation, and the active file converted to it
+$("sbSpaces").addEventListener("click", () => {
+  const b = $("sbSpaces");
+  if (popState?.owner === b) { closePopup(); return; }
+  const ed = editors.get(project?.active);
+  openPopup([{ head: t("indent_head") },
+    ...["2", "4", "8"].map(n => ({ label: t("indent_spaces", { n }), checked: indent === n, radio: true, act: () => setIndent(n) })),
+    { label: t("indent_tab"), checked: indent === "tab", radio: true, act: () => setIndent("tab") },
+    "-",
+    { label: t("indent_convert"), disabled: !ed?.replaceAll, act: convertIndent }], { rect: b.getBoundingClientRect(), owner: b });
+});
+function setIndent(v) {
+  indent = v;
+  F.pref.set("indent", v);
+  for (const ed of editors.values()) ed.setIndent?.(v === "tab" ? "tab" : +v);
+  applyTexts();
+}
+// the indentation a text uses: "tab", or the step of its leading spaces (2, 4 or 8)
+function indentOf(text) {
+  const leads = text.split("\n").map(l => /^[ \t]*/.exec(l)[0]).filter(x => x && x.length < 80);
+  if (leads.some(x => x.startsWith("\t"))) return "tab";
+  const sizes = leads.map(x => x.length);
+  for (const n of [8, 4, 2]) if (sizes.length && sizes.filter(k => k % n === 0).length >= sizes.length * 0.9) return n;
+  return 4;
+}
+// the text with its indentation (from: "tab" or a number of spaces a level) in the chosen one
+function reindent(text, from) {
+  const unit = indentStr();
+  if ((from === "tab" && indent === "tab") || String(from) === indent) return text;
+  return text.split("\n").map((line) => {
+    if (from === "tab") { const m = /^\t*/.exec(line)[0]; return m ? unit.repeat(m.length) + line.slice(m.length) : line; }
+    const n = /^ */.exec(line)[0].length;
+    return n ? unit.repeat(Math.floor(n / from)) + " ".repeat(n % from) + line.slice(n) : line;
+  }).join("\n");
+}
+function convertIndent() {
+  const path = project?.active, ed = path && editors.get(path);
+  if (!ed?.replaceAll) return;
+  const before = ed.getValue(), out = reindent(before, indentOf(before));
+  if (out !== before) ed.replaceAll(out);
+  toast(t("indent_converted"));
+}
+// Licenses: the list in the interface's language; a license's text opens in the same window
+async function licensesDialog() {
+  const { LICENSES } = await import("./licenses.js");
+  const L = (x) => (typeof x === "string" ? x : x[ui] || x.tr);
+  const box = el("div", { class: "lic" });
+  const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener", text });
+  function list() {
+    const rows = LICENSES.items.map((it) => {
+      const name = el("td", {}, L({ tr: it.tr, en: it.en }));
+      const more = [it.src ? link(it.src, t("lic_source")) : null, it.notice ? link(it.notice, t("lic_notice")) : null].filter(Boolean);
+      if (more.length) name.append(" (", ...more.flatMap((a, i) => (i ? [", ", a] : [a])), ")");
+      const lic = it.file ? el("button", { type: "button", class: "linkish", text: L(it.license), onclick: () => text(it) }) : el("span", { text: L(it.license) });
+      return el("tr", {}, name, el("td", {}, lic));
+    });
+    box.replaceChildren(
+      ...LICENSES.intro[ui === "en" ? "en" : "tr"].map(p => el("p", { text: p })),
+      el("p", {}, link(SOURCE_URL, SOURCE_URL.replace(/^https:\/\//, "")), " · ", link("/licenses/", t("lic_page"))),
+      el("table", {}, el("tr", {}, el("th", { text: t("lic_component") }), el("th", { text: t("lic_license") })), ...rows));
+  }
+  async function text(it) {
+    const back = el("button", { type: "button", class: "linkish", text: "← " + t("lic_back"), onclick: list });
+    const pre = el("pre", { class: "lic-text", tabindex: "0", text: "…" });
+    box.replaceChildren(el("p", {}, back), el("h3", { text: `${L({ tr: it.tr, en: it.en })}: ${L(it.license)}` }), pre);
+    back.focus();
+    try { const r = await fetch("/licenses/" + it.file); if (!r.ok) throw new Error(); pre.textContent = await r.text(); }
+    catch { pre.textContent = t("lic_failed"); }
+  }
+  list();
+  dialog({ title: t("licenses"), extra: box, ok: t("close"), cancel: false });
+}
+$("sbLicenses").addEventListener("click", (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // a new tab, as a link
+  e.preventDefault();
+  licensesDialog();
+});
 function refreshCompiler() {
   const s = compiler[ws];
   const b = $("sbCompiler");
@@ -2375,7 +2474,7 @@ function shortcutsDialog() {
 }
 function aboutDialog() {
   const links = el("p", { class: "small" },
-    el("a", { href: "/licenses/", target: "_blank", rel: "noopener", text: t("licenses") }), " · ",
+    el("a", { href: "/licenses/", target: "_blank", rel: "noopener", text: t("licenses"), onclick: (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); $("dlg").close(); setTimeout(licensesDialog); } }), " · ",
     el("a", { href: SOURCE_URL, target: "_blank", rel: "noopener", text: t("source_code") }));
   dialog({ title: "compu.tr", text: t("about_text"), extra: el("div", {}, el("p", { class: "small", text: `${t("about_java")} ${t("about_c")}` }), links), ok: t("close"), cancel: false });
 }

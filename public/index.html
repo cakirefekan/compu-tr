@@ -147,11 +147,11 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
   <button id="sbCompiler" class="sb-item"><span class="dot"></span><span id="sbCompilerText"></span></button>
   <button id="sbProblems" class="sb-item" data-i18n-title="sb_problems_title"><span class="sb-err"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M6 6l4 4M10 6l-4 4"/></svg><span id="sbErr">0</span></span><span class="sb-warn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5l6 10.5H2zM8 6.5v3M8 11.2v.1"/></svg><span id="sbWarn">0</span></span></button>
   <span class="grow"></span>
-  <span id="sbPos" class="sb-item static"></span>
-  <span id="sbLang" class="sb-item static hide-xs"></span>
+  <button id="sbPos" class="sb-item"></button>
+  <button id="sbLang" class="sb-item hide-xs" aria-haspopup="menu"></button>
   <button id="sbLocale" class="sb-item hide-xs"></button>
-  <span class="sb-item static hide-narrow">UTF-8</span>
-  <span id="sbSpaces" class="sb-item static hide-narrow"></span>
+  <span id="sbEnc" class="sb-item static hide-narrow">UTF-8</span>
+  <button id="sbSpaces" class="sb-item hide-narrow" aria-haspopup="menu"></button>
   <a id="sbLicenses" class="sb-item" href="/licenses/" target="_blank" rel="noopener" data-i18n="licenses_short" data-i18n-title="licenses"></a>
 </footer>
 

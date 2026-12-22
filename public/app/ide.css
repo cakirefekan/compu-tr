@@ -452,3 +452,13 @@ a.sb-item { text-decoration: none; }
 .term-x .xterm-viewport::-webkit-scrollbar { width: 10px; }
 .term-x .xterm-viewport::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; }
 .term-off { margin: 1rem; }
+/* the Licenses dialog (licensesDialog, licenses.js) */
+.dlg:has(.lic) { width: min(720px, 94vw); }
+.lic { display: flex; flex-direction: column; gap: .6rem; max-height: 62vh; overflow: auto; font-size: 13px; }
+.lic table { width: 100%; border-collapse: collapse; }
+.lic th, .lic td { text-align: left; vertical-align: top; padding: .35rem .45rem; border-bottom: 1px solid var(--rule); }
+.lic th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.lic a { color: var(--accent); }
+.lic h3 { margin: 0; font-size: 13.5px; }
+.lic .lic-text { margin: 0; padding: .6rem .75rem; border-radius: 5px; background: var(--code-bg); color: var(--fg-2); font: 12px/1.45 var(--mono); white-space: pre-wrap; overflow: auto; }
+.linkish { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; text-align: left; }

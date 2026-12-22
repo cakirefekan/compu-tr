@@ -97,6 +97,21 @@ export async function encodeShare({ name, files, active, lang, release, hidden }
   const json = JSON.stringify({ v: 1, n: name, l: lang, f: files, a: active, ...(release ? { r: release } : {}), ...(h.length ? { h } : {}) });
   return toB64url(await pipe(new TextEncoder().encode(json), new CompressionStream("deflate-raw")));
 }
+// An embed's hidden files packed into one attribute (data-hidden-pack, made by /yerlestir/): the
+// share-link format of those files, so that the page's source shows no code. The project p gets
+// them as hidden files (a file in view with the same path wins). Not a secret: it decodes.
+export async function packHidden(files) {
+  return Object.keys(files).length ? encodeShare({ name: "", files, active: "", lang: langOfFiles(files) || "java", hidden: Object.keys(files) }) : "";
+}
+export async function unpackHidden(p) {
+  if (!p || typeof p.hiddenPack !== "string" || !p.hiddenPack) return p;
+  try {
+    const s = await decodeShare(p.hiddenPack.trim());
+    const files = { ...s.files, ...(p.files || {}) };
+    const hidden = [...new Set([...(Array.isArray(p.hidden) ? p.hidden : []), ...Object.keys(s.files).filter(x => !(p.files && x in p.files))])];
+    return { ...p, files, hidden, active: p.active || Object.keys(p.files || {})[0] };
+  } catch { return p; }
+}
 export async function decodeShare(text) {
   const bytes = await pipe(fromB64url(text), new DecompressionStream("deflate-raw"));
   const o = JSON.parse(new TextDecoder().decode(bytes));

@@ -34,6 +34,22 @@ public class Main {
     }
 }</pre>
 </div>
+<p>Aynısı, gizli dosya paketlenmiş olarak (sayfanın kaynağında <code>Main</code>'in kodu görünmez):</p>
+<div class="computr" data-lang="java" data-title="Banka (paket)" data-hidden-pack="dZDBTsMwDIZfxfKp1UrZDlwyVVy5cBoXtOzgdqENzbyqyYqmqc_DmWeAB8NdKUxCsyI59vfnd-QTdqgWCTIqxASdpFfqSK4vqE6YE9d0-0iW03NbYUNFTaWBM1lq1twccmcLKBx5D4MUTppB4gf4QEFSt7db2AmOVqG1XK43QG3p40k9xIPx1EAFGbB5G6soXv7xKm2opWfxa6PFfH4N3dxdktXRB7NL94eQNjI4OI6qNKfaHk0UQ5aBOME9aHwyPkBpPt-DVTAKBqYR1ERrctuvj18qaAYXZjPpJJCb2hk2PD6evtJrloN9gjTuukK1_rfgTf8N">
+<pre data-file="banka/Hesap.java">package banka;
+
+public class Hesap {
+    private int bakiye;
+
+    public void paraYatir(int miktar) {
+        if (miktar > 0) bakiye += miktar;
+    }
+
+    public int bakiye() {
+        return bakiye;
+    }
+}</pre>
+</div>
 <p>C ve terminal: okur <code>topla.c</code>'yi yazar; <code>main.c</code> gizli.</p>
 <div class="computr" data-mode="terminal">
 <pre data-file="topla.c">int topla(int a, int b) {

@@ -72,7 +72,9 @@ compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yer
   klasöründe görünmez. Yalnızca derleyiciler kullanır: terminalin `gcc`'si gizli `.c`'leri bağlar (main'i
   olmayanları her zaman, main'i olanı adı verilen dosyalarda main yoksa), `javac`/`java` gizli `.java`'ları
   görür (`java banka.Main` gizli sınıfı çalıştırır). Gizli ≠ sır: dosyalar sayfanın kaynağında ve
-  bağlantıda durur. Yerel deneme: `tests/embed-hidden.html`.
+  bağlantıda durur. `/yerlestir/` gizli dosyaları bloğa `data-hidden-pack="..."` olarak paketler
+  (paylaşım bağlantısının biçimi, `files.js` `packHidden`/`unpackHidden`): sayfa kaynağında kodları
+  açıkça görünmez. Yerel deneme: `tests/embed-hidden.html`.
 - Başlıklar `public/_headers`'ta: yalnızca `/embed/` başka sitelerde gösterilebilir.
 
 Terminal de konabilir (kabuk, coreutils, sed/awk/grep/find, gcc; borular, işler, sinyaller):

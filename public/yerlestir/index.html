@@ -40,6 +40,7 @@ try { var q = new URLSearchParams(location.search).get("lang"), s = localStorage
     <div class="b-file" id="bFile">
       <label><span data-i18n="b_name"></span> <input id="bName" type="text" spellcheck="false" autocapitalize="off"></label>
       <label class="b-check"><input id="bHidden" type="checkbox"> <span data-i18n="b_hidden"></span></label>
+      <label class="b-access" id="bAccessBox" hidden><span data-i18n="b_access"></span> <input id="bAccess" type="text" spellcheck="false" autocapitalize="off" placeholder="wc grep sort"></label>
       <button type="button" id="bDelete" data-i18n="b_delete"></button>
       <span class="b-err" id="bErr" role="status" aria-live="polite"></span>
       <span class="b-note" id="bNote" aria-live="polite"></span>
@@ -146,7 +147,9 @@ elma&lt;/pre&gt;
 <tr><td><code>&lt;pre data-step="etiket"&gt;</code></td><td>İçindeki komutu terminalde çalıştıran bir düğme.</td></tr>
 <tr><td><code>&lt;pre data-expect&gt;</code></td><td>Doğru komutun yazdırması gereken çıktı (satır başı ve sonundaki boşluklar sayılmaz).</td></tr>
 <tr><td><code>&lt;pre data-expect-file="ad"&gt;</code></td><td>Komuttan sonra o dosyada olması gereken metin.</td></tr>
+<tr><td><code>&lt;pre data-file="ad" data-hidden data-access="wc grep"&gt;</code></td><td>Gizli bir dosyayı yalnızca bu komutlar okuyabilir: <code>wc -l veri.txt</code> çalışır, <code>cat veri.txt</code> "böyle bir dosya yok" der. <code>./*</code> öğrencinin bütün programları, <code>./okur</code> yalnızca o program. Üretici bunu paketin içine yazar.</td></tr>
 </table>
+<p>Dikkat: içeriği ekrana yazdırabilen bir komuta (<code>cat</code>, <code>sort</code>, <code>grep ''</code>) ya da öğrencinin programlarına (<code>./*</code>) izin verirseniz içerik görünür. Bu da gizlemedir, şifreleme değil.</p>
 <p>Terminal, tarayıcının sayfayı izole etmesini ister: Chrome ve Edge'de sayfanızın içinde çalışır. Bunu yapamayan tarayıcılarda (Firefox, Safari) okura terminali compu.tr'de, aynı dosyalarla açmayı önerir. Bir sayfadaki her terminal en çok 32 süreç ve 512 MB bellek kullanabilir.</p>
 
 <h2>Bilmeniz gerekenler</h2>
@@ -234,7 +237,9 @@ apple&lt;/pre&gt;
 <tr><td><code>&lt;pre data-step="label"&gt;</code></td><td>A button that runs the command in it in the terminal.</td></tr>
 <tr><td><code>&lt;pre data-expect&gt;</code></td><td>The output the right command prints (spaces at the start and end of lines do not count).</td></tr>
 <tr><td><code>&lt;pre data-expect-file="name"&gt;</code></td><td>The text that file should hold after a command.</td></tr>
+<tr><td><code>&lt;pre data-file="name" data-hidden data-access="wc grep"&gt;</code></td><td>Only these commands may read a hidden file: <code>wc -l data.txt</code> works, <code>cat data.txt</code> says there is no such file. <code>./*</code> is every program of the student's, <code>./reader</code> just that one. The generator writes this inside the pack.</td></tr>
 </table>
+<p>Note: if you allow a command that can print the content (<code>cat</code>, <code>sort</code>, <code>grep ''</code>) or the student's programs (<code>./*</code>), the content shows. This too is hiding, not encryption.</p>
 <p>The terminal needs the browser to isolate the page: it runs inside your page in Chrome and Edge. In browsers that cannot (Firefox, Safari) it offers the reader to open the terminal in compu.tr, with the same files. Each terminal on a page can use at most 32 processes and 512 MB of memory.</p>
 
 <h2>Good to know</h2>

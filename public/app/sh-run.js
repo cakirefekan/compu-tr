@@ -541,6 +541,14 @@ export class Shell {
       }
       const a = this.sys.fs.abs(file, this.cwd);
       const fs = this.sys.fs;
+      // a file only some programs may read (sys.fs.restricted): not the shell's to open; a program
+      // started with it opens it in the kernel, with its own rights
+      if (fs.restricted?.(a)) {
+        if (r.op !== "<") { await this.err(io, `${this.name}: ${file}: Permission denied\n`); return null; }
+        const name = file;
+        out[r.fd] = Object.assign(nullSource(), { file: a, read: async () => { throw new ShellError(`${name}: ${this.sys.t("term_no_file")}`); } });
+        continue;
+      }
       if (r.op === "<") {
         const d = fs.read(a);
         if (!d) { await this.err(io, `${this.name}: ${file}: ${fs.isDir(a) ? this.sys.t("term_is_dir") : this.sys.t("term_no_file")}\n`); return null; }

@@ -280,6 +280,8 @@ svg .fill { fill: currentColor; stroke: none; }
 .status { display: inline-flex; align-items: center; gap: .4rem; padding: .05rem .6rem; border: 1px solid var(--rule); border-radius: 999px; font-size: 12px; color: var(--muted); white-space: nowrap; min-width: 0; overflow: hidden; }
 .status .dot, .sb-item .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
 .status[data-s="ready"], .status[data-s="done"] { color: var(--pass); border-color: currentColor; }
+/* "ready" and "loading" are what the status bar's compiler item already says: no badge for them */
+.status[data-s="ready"], .status[data-s="loading"] { display: none; }
 .status[data-s="compiling"], .status[data-s="loading"] { color: var(--muted); }
 .status[data-s="compiling"] .dot, .status[data-s="loading"] .dot, .status[data-s="running"] .dot { animation: pulse 1s infinite; }
 .status[data-s="running"], .status[data-s="waiting"] { color: var(--accent); border-color: currentColor; }

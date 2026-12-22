@@ -92,16 +92,27 @@ const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob
 // {name, files, active} -> the text after "#p="
 // hidden (optional): files an embed compiles and runs but shows no tab for (the student's own file
 // stays in view; helper classes or a test's main stay out of it). The IDE shows them all.
-export async function encodeShare({ name, files, active, lang, release, hidden }) {
+// access (optional): {path: [patterns]} for hidden files that only some commands may read in a
+// terminal ("wc", "grep", "./*": the kernel's access, docs/kernel.md); x in the link.
+export const cleanAccess = (access, files) => {
+  const out = {};
+  for (const [p, list] of Object.entries(access || {})) {
+    const c = cleanPath(p), pats = (Array.isArray(list) ? list : String(list || "").split(/[\s,]+/)).map(String).filter(x => /^[\w.*\/+-]{1,60}$/.test(x)).slice(0, 20);
+    if (c && c in files && pats.length) out[c] = pats;
+  }
+  return out;
+};
+export async function encodeShare({ name, files, active, lang, release, hidden, access }) {
   const h = (hidden || []).filter(p => p in files);
-  const json = JSON.stringify({ v: 1, n: name, l: lang, f: files, a: active, ...(release ? { r: release } : {}), ...(h.length ? { h } : {}) });
+  const x = cleanAccess(access, files);
+  const json = JSON.stringify({ v: 1, n: name, l: lang, f: files, a: active, ...(release ? { r: release } : {}), ...(h.length ? { h } : {}), ...(Object.keys(x).length ? { x } : {}) });
   return toB64url(await pipe(new TextEncoder().encode(json), new CompressionStream("deflate-raw")));
 }
 // An embed's hidden files packed into one attribute (data-hidden-pack, made by /yerlestir/): the
 // share-link format of those files, so that the page's source shows no code. The project p gets
 // them as hidden files (a file in view with the same path wins). Not a secret: it decodes.
-export async function packHidden(files) {
-  return Object.keys(files).length ? encodeShare({ name: "", files, active: "", lang: langOfFiles(files) || "java", hidden: Object.keys(files) }) : "";
+export async function packHidden(files, access) {
+  return Object.keys(files).length ? encodeShare({ name: "", files, active: "", lang: langOfFiles(files) || "java", hidden: Object.keys(files), access }) : "";
 }
 export async function unpackHidden(p) {
   if (!p || typeof p.hiddenPack !== "string" || !p.hiddenPack) return p;
@@ -109,7 +120,8 @@ export async function unpackHidden(p) {
     const s = await decodeShare(p.hiddenPack.trim());
     const files = { ...s.files, ...(p.files || {}) };
     const hidden = [...new Set([...(Array.isArray(p.hidden) ? p.hidden : []), ...Object.keys(s.files).filter(x => !(p.files && x in p.files))])];
-    return { ...p, files, hidden, active: p.active || Object.keys(p.files || {})[0] };
+    const access = { ...(s.access || {}), ...(p.access || {}) };
+    return { ...p, files, hidden, access, active: p.active || Object.keys(p.files || {})[0] };
   } catch { return p; }
 }
 export async function decodeShare(text) {
@@ -124,7 +136,9 @@ export async function decodeShare(text) {
   if (!Object.keys(files).length) throw new Error("empty");
   const lang = o.l === "c" || o.l === "java" ? o.l : langOfFiles(files) || "java";
   const hidden = Array.isArray(o.h) ? o.h.map(cleanPath).filter(p => p && p in files) : [];
-  return { name: String(o.n || "").slice(0, 80), files, active: o.a, lang, release: Number.isInteger(o.r) ? o.r : null, hidden };
+  const access = cleanAccess(o.x && typeof o.x === "object" ? o.x : {}, files);
+  for (const p of Object.keys(access)) if (!hidden.includes(p)) delete access[p];   // only hidden files are restricted
+  return { name: String(o.n || "").slice(0, 80), files, active: o.a, lang, release: Number.isInteger(o.r) ? o.r : null, hidden, access };
 }
 
 // ---------- paths ----------

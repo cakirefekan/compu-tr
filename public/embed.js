@@ -7,6 +7,7 @@
  *  <pre data-file="..." data-hidden>: a file that is compiled and run but has no tab (a helper class,
  *  a test's main), so that the reader works only on the files in view. data-hidden-pack="..." on
  *  the block: such files packed (compu.tr/yerlestir/ makes it), so that the page shows no code for them.
+ *  In a terminal, data-access="wc grep" on a hidden file: those commands may read it, nothing else.
  *  A terminal over the files instead (a shell, coreutils, sed / awk / grep / find, gcc):
  *  <div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c"><pre data-file="notlar.txt">...</pre></div>
  *  (data-cmd: a command written at the prompt, not run; a terminal with no files is fine too).
@@ -60,7 +61,7 @@
     var term = isTerminal(el), lang = term && !el.getAttribute("data-lang") ? "c" : langOf(el), files = {}, first = null;
     var parts = el.tagName === "PRE" ? [el] : el.querySelectorAll("pre");
     if (!parts.length) parts = term ? [] : [el];
-    var steps = [], expect = null, expectFile = null, hidden = [];
+    var steps = [], expect = null, expectFile = null, hidden = [], access = {};
     for (var i = 0; i < parts.length; i++) {
       var code = codeOf(parts[i]);
       // an exercise's parts are not files: a step (a command for a button), the expected output or file
@@ -68,7 +69,8 @@
       if (term && parts[i].hasAttribute("data-expect")) { expect = code; continue; }
       if (term && parts[i].getAttribute("data-expect-file")) { expectFile = { name: parts[i].getAttribute("data-expect-file"), text: code }; continue; }
       var name = parts[i].getAttribute("data-file") || (parts[i] === el && el.getAttribute("data-file")) || (term ? textName(files) : nameFor(lang, code, files));
-      if (parts[i] !== el && parts[i].hasAttribute("data-hidden")) hidden.push(name);
+      if (parts[i] !== el && (parts[i].hasAttribute("data-hidden") || parts[i].getAttribute("data-access"))) hidden.push(name);
+      if (term && parts[i].getAttribute("data-access")) access[name] = parts[i].getAttribute("data-access").split(/[\s,]+/).filter(Boolean);
       files[name] = code;
       if (!first && hidden.indexOf(name) < 0) first = name;
     }
@@ -78,6 +80,7 @@
       p.cmd = el.getAttribute("data-cmd") || "";
       p.run = el.getAttribute("data-run") || "";
       p.editor = el.getAttribute("data-editor") !== "false";
+      p.access = access;
       p.task = el.getAttribute("data-task") || "";
       p.steps = steps;
       if (expect !== null) p.expect = expect;

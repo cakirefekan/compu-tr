@@ -506,13 +506,16 @@ function openProject(p, { save = true } = {}) {
   scheduleCheck(project.active, 300);
   scheduleSweep(1500);
 }
-function createProject(name, files, active, hidden = []) {
+function createProject(name, files, active, hidden = [], access = {}) {
   const p = F.makeProject(uniqueName(name), files, active, ws);
   // hidden files (a shared link's): never the open tab. All of them may be hidden (a terminal's
   // exercise: the student writes the code, the compilers take the hidden files in)
   const h = hidden.filter(x => files[x] !== undefined);
   if (h.length) {
     p.hidden = h;
+    // hidden files only some terminal commands may read (wc, grep, ./prog)
+    const acc = Object.fromEntries(Object.entries(access || {}).filter(([x, l]) => h.includes(x) && l?.length));
+    if (Object.keys(acc).length) p.access = acc;
     const first = Object.keys(files).filter(x => !h.includes(x)).sort()[0] || null;
     if (h.includes(p.active)) { p.active = first; p.open = first ? [first] : []; }
   }
@@ -566,6 +569,7 @@ function duplicateProject() {
   const p = F.makeProject(uniqueName(t("copy_suffix", { name: project.name })), project.files, project.active, ws);
   p.dirs = [...project.dirs]; p.open = [...project.open]; p.javaRelease = project.javaRelease;
   if (project.hidden?.length) p.hidden = [...project.hidden];
+  if (project.access) p.access = { ...project.access };
   openProject(p);
 }
 async function deleteProjectDialog() {
@@ -1130,6 +1134,7 @@ function movePath(oldPath, newPath) {
   delete project.files[oldPath];
   project.files[newPath] = text;
   if (isHidden(oldPath)) project.hidden = project.hidden.map(p => (p === oldPath ? newPath : p));
+  if (project.access?.[oldPath]) { project.access[newPath] = project.access[oldPath]; delete project.access[oldPath]; }
   project.open = project.open.map(p => (p === oldPath ? newPath : p));
   if (project.active === oldPath) project.active = newPath;
   const ed = editors.get(oldPath);
@@ -1193,6 +1198,7 @@ async function deleteDialog(path, isDir) {
   const q = isDir ? t("delete_folder_q", { name: explorerMode() === "pkg" && pkgOfDir(path) ? pkgOfDir(path) : path, n: inside.length }) : t("delete_file_q", { name: path });
   if (!(await confirmBox(t("delete_title"), q, t("delete")))) return;
   if (project.hidden) project.hidden = project.hidden.filter(f => !inside.includes(f));
+  if (project.access) for (const f of inside) delete project.access[f];
   for (const f of inside) {
     delete project.files[f];
     const ed = editors.get(f);
@@ -2065,6 +2071,7 @@ function ensureTerm() {
     files: () => project.files,
     dirs: () => project.dirs,
     hidden: () => project.hidden || [],
+    access: () => project.access || {},
     apply: applyTerminal,
     release: () => releaseOf(project),
     t: (k, v) => t(k, v),
@@ -2345,7 +2352,7 @@ async function share() {
   flushSave();
   let url, data;
   try {
-    data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: ws, release: ws === "java" && RELEASES.length ? releaseOf(project) : null, hidden: project.hidden });
+    data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: ws, release: ws === "java" && RELEASES.length ? releaseOf(project) : null, hidden: project.hidden, access: project.access });
     url = `${location.origin}${location.pathname}?lang=${ws}#p=${data}`;
   } catch (e) { toast(String(e.message || e), true); return; }
   const input = el("input", { type: "text", class: "mono", readonly: true, "aria-label": t("share_title"), "data-skip": "1" });
@@ -2374,9 +2381,9 @@ async function openSharedFromHash() {
     for (const meta of F.listProjects(ws)) {
       if (meta.name !== name) continue;
       const p = F.loadProject(meta.id);
-      if (p && JSON.stringify(p.files) === JSON.stringify(s.files) && JSON.stringify(p.hidden || []) === JSON.stringify(s.hidden || [])) { openProject(p); return true; }
+      if (p && JSON.stringify(p.files) === JSON.stringify(s.files) && JSON.stringify(p.hidden || []) === JSON.stringify(s.hidden || []) && JSON.stringify(p.access || {}) === JSON.stringify(s.access || {})) { openProject(p); return true; }
     }
-    const p = createProject(name, s.files, s.active, s.hidden || []);
+    const p = createProject(name, s.files, s.active, s.hidden || [], s.access || {});
     if (s.release && RELEASES.includes(s.release)) { p.javaRelease = s.release; persist(); applyTexts(); fillJavaVersions(); }
     toast(t("shared_opened"));
     return true;

@@ -29,6 +29,7 @@ const S = {
     b_name: "Dosya adı", b_hidden: "Gizli (derlenir ve çalışır, sekmesi görünmez)", b_delete: "Sil", b_add: "+ Dosya", b_add_title: "Yeni dosya ekle",
     b_bad_name: "Geçersiz dosya adı", b_taken: "Bu adda bir dosya var", b_steps: "Adım düğmeleri", b_step_label: "Etiket", b_step_cmd: "Komut",
     b_step_add: "+ Adım", b_step_remove: "Adımı kaldır", b_expect: "Beklenen sonuç", b_expect_none: "Yok", b_expect_out: "Bir komutun çıktısı",
+    b_access: "Okuyabilen komutlar", b_access_title: "Boş: hiçbir komut okuyamaz (yalnızca gcc ve java kullanır). Örnek: wc grep sort; ./* öğrencinin programları. İçeriği yazdıran bir komut (cat, sort) içeriği gösterir.",
     b_expect_file: "Bir dosyanın içeriği", b_last_shown: "En az bir dosya görünür kalmalı: okur kodu onun sekmesinde yazar.",
     b_all_hidden: "Bütün dosyalar gizli: terminalde hiç dosya görünmez, okur kodunu kendisi yazar; gcc gizli dosyaları kendiliğinden bağlar.", new_java: "Yeni", new_c: "yeni", new_txt: "dosya", hidden_tab: "gizli",
   },
@@ -51,6 +52,7 @@ const S = {
     b_name: "File name", b_hidden: "Hidden (compiled and run, no tab)", b_delete: "Delete", b_add: "+ File", b_add_title: "Add a file",
     b_bad_name: "Not a valid file name", b_taken: "There is a file with this name", b_steps: "Step buttons", b_step_label: "Label", b_step_cmd: "Command",
     b_step_add: "+ Step", b_step_remove: "Remove the step", b_expect: "Expected result", b_expect_none: "None", b_expect_out: "A command's output",
+    b_access: "Commands that may read it", b_access_title: "Empty: no command may read it (only gcc and java use it). E.g. wc grep sort; ./* the student's programs. A command that prints the content (cat, sort) shows it.",
     b_expect_file: "A file's text", b_last_shown: "At least one file stays in view: the reader writes the code in its tab.",
     b_all_hidden: "Every file is hidden: the terminal shows none, the reader writes the code; gcc links the hidden files in itself.", new_java: "New", new_c: "new", new_txt: "file", hidden_tab: "hidden",
   },
@@ -118,7 +120,7 @@ function fileName(lang, code) {
 
 // ---------- the project being made ----------
 // files: path -> text (in order); hidden: paths with no tab in the embed; pristine: still a sample
-const proj = { files: {}, hidden: new Set(), active: null, name: "", release: null, pristine: true };
+const proj = { files: {}, hidden: new Set(), access: {}, active: null, name: "", release: null, pristine: true };
 let steps = [];             // [{label, cmd}]: the terminal's step buttons
 const mode = () => $("genMode").value;
 const terminal = () => mode() === "terminal";
@@ -126,7 +128,7 @@ function sampleProject() {
   const files = {};
   if (terminal()) files[sample("file")] = sample("term") + "\n";
   else { const code = sample($("genLang").value) + "\n"; files[fileName($("genLang").value, code)] = code; }
-  Object.assign(proj, { files, hidden: new Set(), active: Object.keys(files)[0] || null, pristine: true });
+  Object.assign(proj, { files, hidden: new Set(), access: {}, active: Object.keys(files)[0] || null, pristine: true });
 }
 const paths = () => Object.keys(proj.files);
 // the files with a tab, and the hidden ones that count. An editor keeps at least one tab (if every
@@ -134,7 +136,9 @@ const paths = () => Object.keys(proj.files);
 // and gcc links the hidden files in).
 const shown = () => { const v = paths().filter(p => !proj.hidden.has(p)); return v.length || terminal() ? v : paths(); };
 const hiddenList = () => (shown().length === paths().length ? [] : paths().filter(p => proj.hidden.has(p)));
-const packOf = async (hidden) => (hidden.length ? packHidden(Object.fromEntries(hidden.map(p => [p, proj.files[p]]))) : "");
+// the commands that may read each hidden file, in a terminal: {path: [patterns]}
+const accessOf = (hidden) => (terminal() ? Object.fromEntries(hidden.filter(p => proj.access[p]?.trim()).map(p => [p, proj.access[p].trim().split(/[\s,]+/)])) : {});
+const packOf = async (hidden) => (hidden.length ? packHidden(Object.fromEntries(hidden.map(p => [p, proj.files[p]])), accessOf(hidden)) : "");
 
 // ---------- the editor: tabs, the file's name, hidden, delete ----------
 let cm = null, cmPath = null;
@@ -158,6 +162,10 @@ function renderTabs() {
   if (has) {
     if (document.activeElement !== $("bName")) $("bName").value = proj.active;
     $("bHidden").checked = proj.hidden.has(proj.active);
+    // a hidden file in a terminal: the commands that may still read it
+    $("bAccessBox").hidden = !(terminal() && proj.hidden.has(proj.active));
+    $("bAccessBox").title = T("b_access_title");
+    if (document.activeElement !== $("bAccess")) $("bAccess").value = proj.access[proj.active] || "";
     // an editor's last file in view stays in view
     const last = !terminal() && !proj.hidden.has(proj.active) && paths().filter(p => !proj.hidden.has(p)).length === 1;
     $("bHidden").disabled = last;
@@ -214,6 +222,7 @@ function renameTo(raw) {
   // the same order, the new name in the old one's place
   proj.files = Object.fromEntries(Object.entries(proj.files).map(([p, t]) => [p === from ? to : p, t]));
   if (proj.hidden.delete(from)) proj.hidden.add(to);
+  if (from in proj.access) { proj.access[to] = proj.access[from]; delete proj.access[from]; }
   if (cmPath === from) cmPath = to;
   proj.active = to;
   edited(); renderTabs(); showFile();
@@ -225,12 +234,14 @@ $("bHidden").addEventListener("change", () => {
   if ($("bHidden").checked) proj.hidden.add(proj.active); else proj.hidden.delete(proj.active);
   edited(); renderTabs();
 });
+$("bAccess").addEventListener("input", () => { if (proj.active) { proj.access[proj.active] = $("bAccess").value; edited(); } });
 $("bDelete").addEventListener("click", () => {
   const p = proj.active;
   if (!p || (!terminal() && paths().length < 2)) return;
   const i = paths().indexOf(p);
   delete proj.files[p];
   proj.hidden.delete(p);
+  delete proj.access[p];
   proj.active = paths()[Math.min(i, paths().length - 1)] || null;
   edited(); renderTabs(); showFile();
 });
@@ -302,7 +313,7 @@ async function updateTerminal() {
   if (kind === "out" && expect) parts.push(`<pre data-expect>${esc(expect)}</pre>`);
   if (expectFile && expect) parts.push(`<pre data-expect-file="${attr(expectFile)}">${esc(expect)}</pre>`);
   $("snipJs").textContent = `<script src="https://compu.tr/embed.js" async></script>\n\n<div class="computr"${opts}${pack ? ` data-hidden-pack="${pack}"` : ""}>\n${parts.join("\n")}${parts.length ? "\n" : ""}</div>`;
-  const data = await encodeShare({ name: proj.name, files, active: visible[0] || "", lang: "c", hidden });
+  const data = await encodeShare({ name: proj.name, files, active: visible[0] || "", lang: "c", hidden, access: accessOf(hidden) });
   const q = `ui=${ui}${theme ? `&theme=${theme}` : ""}${cmd ? `&cmd=${encodeURIComponent(cmd)}` : ""}`;
   const code = visible.some(p => /\.(c|h|sh|java)$/i.test(p));
   const lines = Math.max(1, ...visible.map(p => files[p].split("\n").length));
@@ -367,7 +378,7 @@ if (m) {
   try {
     const s = await decodeShare(m[1]);
     $("genLang").value = s.lang;
-    Object.assign(proj, { files: s.files, hidden: new Set(s.hidden || []), active: s.active in s.files ? s.active : Object.keys(s.files)[0], name: s.name, release: s.release, pristine: false });
+    Object.assign(proj, { files: s.files, hidden: new Set(s.hidden || []), access: Object.fromEntries(Object.entries(s.access || {}).map(([p, l]) => [p, l.join(" ")])), active: s.active in s.files ? s.active : Object.keys(s.files)[0], name: s.name, release: s.release, pristine: false });
   } catch { /* the sample stays */ }
 }
 

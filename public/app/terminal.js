@@ -14,7 +14,8 @@
 //        et() (the engine's texts), explain(exception) (a hint), locale(), uiLang(), openFile(path),
 //        pref(key), modes(), setModes(m), history (false: the commands typed are not kept),
 //        hidden() (project files kept out of the terminal's folder: only gcc / javac / java use
-//        them), welcome (the first line; null: none), onCommand({line, output, status}) (after each command
+//        them), access() ({path: [patterns]}: hidden files that only those commands or programs
+//        may read, put in the kernel with that access and never in the page's copy), welcome (the first line; null: none), onCommand({line, output, status}) (after each command
 //        line: what it wrote to the screen, escapes included), limits (the kernel's: {procs, pagesPerProc, totalBytes})}. openFile may be missing (a terminal with no editor).
 import * as P from "./project.js";
 import { parse, ParseError } from "./shell.js";
@@ -132,7 +133,7 @@ export function createTerminal(root, host) {
     if (!b.length) return undefined;
     if (capture) capture.push(capDec.decode(b, { stream: true }));
     // a line being typed for a program: output goes before it, the line is drawn again after
-    const editing = ed.anchor && busy;
+    const editing = busy && (ed.anchor || editPending);
     if (editing) hideInput();
     last = String.fromCharCode(b[b.length - 1]);
     const p = new Promise((resolve) => {
@@ -212,7 +213,26 @@ export function createTerminal(root, host) {
   }
   // the hidden files with these extensions: path -> text
   const hiddenSources = (re) => { const all = host.files(), out = {}; for (const p of hiddenList()) if (re.test(p) && typeof all[p] === "string") out[p] = all[p]; return out; };
+  // hidden files some commands may read (wc, grep, ./prog): in the kernel with their access, never
+  // in the page's copy; the shell does not open them (a program started with one does)
+  let restrictedKnown = new Map();     // "/path" -> what was sent (text and access)
+  const restrictedOf = () => { const acc = host.access?.() || {}, h = hiddenList(); return Object.keys(acc).filter(p => h.includes(p) && acc[p]?.length); };
+  const isRestricted = (a) => restrictedKnown.has(a) || restrictedOf().includes(proj(a));
+  function syncRestricted() {
+    if (!k) return;
+    const all = host.files(), acc = host.access?.() || {}, want = new Map();
+    for (const p of restrictedOf()) if (typeof all[p] === "string") want.set("/" + p, { text: all[p], access: acc[p] });
+    for (const [a, w] of want) {
+      const key = w.access.join(" ") + "\n" + w.text;
+      if (restrictedKnown.get(a) === key) continue;
+      if (parentOf(a) !== "/") k.mkdir(parentOf(a));
+      k.setFile(a, enc.encode(w.text), { access: w.access });
+      restrictedKnown.set(a, key);
+    }
+    for (const a of [...restrictedKnown.keys()]) if (!want.has(a)) { k.setFile(a, null); restrictedKnown.delete(a); }
+  }
   function syncIn() {
+    syncRestricted();
     const files = shownFiles(), now = Date.now();
     const keep = new Map();
     for (const [p, text] of Object.entries(files)) {
@@ -295,6 +315,7 @@ export function createTerminal(root, host) {
   }
   const sysFs = {
     abs: (p, cwd) => norm(p.startsWith("/") ? p : cwd + "/" + p),
+    restricted: (a) => isRestricted(a),
     mode: modeOf, setMode,
     parent: parentOf,
     isDir, isFile: (a) => fs.files.has(a),
@@ -365,6 +386,7 @@ export function createTerminal(root, host) {
       onSignal: (sig) => { if (sig === SIG.KILL) setTimeout(() => { println(sigText(sig), "err"); restart(); }); },
     });
     registered = new Set();
+    restrictedKnown = new Map();
     // limits: the host's (an embed in another site asks for smaller ones), else the kernel's own
     kernelReady = k.init(fs, {}, host.limits ? { limits: host.limits } : {});
     // while the terminal waits for its first command, the commands it runs most (coreutils) are
@@ -424,7 +446,10 @@ export function createTerminal(root, host) {
       const before = pageWrites;
       const r = await k.request({ t: "fs", op: "snapshot" });
       if (before !== pageWrites) continue;   // the shell wrote meanwhile: ask again
-      if (r.fs) { fs.files = r.fs.files; fs.dirs = r.fs.dirs; }
+      if (r.fs) {
+        for (const [a, f] of r.fs.files) if (f && f.access) r.fs.files.delete(a);
+        fs.files = r.fs.files; fs.dirs = r.fs.dirs;
+      }
       return;
     }
   }
@@ -963,6 +988,13 @@ export function createTerminal(root, host) {
       for (const id of release) { k.closePipe(id, "w"); k.closePipe(id, "r"); }
       // 6 (EAGAIN): the kernel's limit of processes
       if (e.errno === 6) { await s.err(io, `sh: fork: ${t("term_eagain")}\n`); return 1; }
+      // a redirection the kernel could not open (a file this program may not read, ...): its name
+      if (e.fd !== undefined && e.fd !== null) {
+        let name = String(e.message || "").split(": ")[0];
+        if (name.startsWith("/")) name = relTo(name, s.cwd);       // as it was typed
+        await s.err(io, `sh: ${name}: ${e.errno === 44 ? t("term_no_file") : e.errno === 2 || e.errno === 63 ? t("term_denied") : String(e.message || "").split(": ").slice(1).join(": ")}\n`);
+        return 1;
+      }
       await s.err(io, `sh: ${argv[0]}: ${e.errno === 45 ? t("term_cannot_exec") : t("term_not_found")}\n`);
       return e.errno === 45 ? 126 : 127;
     }
@@ -1300,6 +1332,7 @@ export function createTerminal(root, host) {
       return 1;
     }
     const out = sysFs.abs(output, s.cwd);
+    if (isRestricted(out)) { await sayErr(`${name}: error: ${output}: ${t("term_denied")}\n`); return 1; }
     if (isDir(out)) { await sayErr(`${name}: error: ${output}: ${t("term_is_dir")}\n`); return 1; }
     writeFile(out, new Uint8Array(b.wasm));
     setMode(out, 0o755);
@@ -1312,7 +1345,10 @@ export function createTerminal(root, host) {
   const ed = { buf: "", pos: 0, anchor: null, cur: null };
   let editGen = 0;
   // the line is not on the screen any more; a startEdit() still waiting for the screen is dropped
-  function unanchor() { ed.anchor = null; editGen++; }
+  function unanchor() { ed.anchor = null; editGen++; editPending = false; }
+  // a startEdit() waits for the screen: output that comes meanwhile goes before the line too (and
+  // the line is placed again after it), or the place it was given would be stale
+  let editPending = false;
   let inbox = "";                      // typed or pasted input not taken yet (typeahead)
   let busy = false;                    // a command line is running
   let pending = "";                    // the lines of a command that goes on (if ... without fi)
@@ -1345,9 +1381,11 @@ export function createTerminal(root, host) {
   // the line starts where the cursor is once everything written so far is drawn
   function startEdit() {
     unanchor();
+    editPending = true;
     const gen = editGen;
     xt.write("", () => {
       if (gen !== editGen) return;     // drawn again since (a prompt, another program)
+      editPending = false;
       const b = xt.buffer.active;
       ed.anchor = { row: b.baseY + b.cursorY, col: b.cursorX };
       ed.cur = ed.anchor;

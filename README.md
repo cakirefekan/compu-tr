@@ -74,7 +74,11 @@ compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yer
   görür (`java banka.Main` gizli sınıfı çalıştırır). Gizli ≠ sır: dosyalar sayfanın kaynağında ve
   bağlantıda durur. `/yerlestir/` gizli dosyaları bloğa `data-hidden-pack="..."` olarak paketler
   (paylaşım bağlantısının biçimi, `files.js` `packHidden`/`unpackHidden`): sayfa kaynağında kodları
-  açıkça görünmez. Yerel deneme: `tests/embed-hidden.html`.
+  açıkça görünmez. Terminalde gizli bir dosyayı yalnızca seçilen komutlar okuyabilir:
+  `<pre data-file="veri.txt" data-hidden data-access="wc sort">` (bağlantıda/pakette `x` alanı): dosya
+  çekirdeğe bu erişimle girer, sayfanın kopyasına girmez; `wc -l veri.txt` çalışır, `cat veri.txt` ve
+  `ls` onu görmez, kabuk `< veri.txt`'yi programın kendisine açtırır. İçeriği yazdıran bir komuta (`cat`,
+  `sort`) ya da `./*`'a izin vermek içeriği gösterir. Yerel deneme: `tests/embed-hidden.html`.
 - Başlıklar `public/_headers`'ta: yalnızca `/embed/` başka sitelerde gösterilebilir.
 
 Terminal de konabilir (kabuk, coreutils, sed/awk/grep/find, gcc; borular, işler, sinyaller):

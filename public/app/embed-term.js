@@ -68,12 +68,15 @@ function clean(p) {
   let hidden = new Set((Array.isArray(p.hidden) ? p.hidden : []).map(F.cleanPath).filter(x => x && x in files));
   // a terminal may hide every file (the reader writes the code; gcc links the hidden files in)
   const paths = all.filter(x => !hidden.has(x));       // the files with a tab
+  // hidden files that some commands may read (wc, grep, ./prog): in the kernel with that access
+  const access = F.cleanAccess(p.access, files);
+  for (const x of Object.keys(access)) if (!hidden.has(x)) delete access[x];
   const editor = p.editor !== false && paths.some(isSource);
   const active = paths.includes(p.active) && isSource(p.active) ? p.active : paths.find(isSource) || paths[0] || null;
   const text = (x, max) => (typeof x === "string" ? x.slice(0, max) : null);
   const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, 12).map(st => ({ label: line(st?.label).slice(0, 80), cmd: line(st?.cmd) })).filter(st => st.cmd);
   const ef = p.expectFile && F.cleanPath(p.expectFile.name) && typeof p.expectFile.text === "string" ? { name: F.cleanPath(p.expectFile.name), text: p.expectFile.text.slice(0, 20000) } : null;
-  return { name: String(p.name || "").slice(0, 80), lang, files, hidden, cmd: line(p.cmd || q.get("cmd")), run: line(p.run), editor, active,
+  return { name: String(p.name || "").slice(0, 80), lang, files, hidden, access, cmd: line(p.cmd || q.get("cmd")), run: line(p.run), editor, active,
     task: text(p.task, 600), steps, expect: text(p.expect, 20000), expectFile: ef,
     release: P.JAVA_RELEASES.includes(Number(p.release)) ? Number(p.release) : null };
 }
@@ -115,6 +118,7 @@ async function show(p) {
     files: () => state.files,
     dirs: () => state.dirs,
     hidden: () => [...start.hidden],
+    access: () => start.access,
     apply: ({ set, del, dirs }) => {
       for (const [path, text] of Object.entries(set)) state.files[path] = text;
       for (const path of del) delete state.files[path];
@@ -309,7 +313,7 @@ let linkTimer = 0;
 async function updateOpenLink() {
   if (!start) return;
   try {
-    const data = await F.encodeShare({ name: start.name, files: state.files, active: active in state.files ? active : Object.keys(state.files)[0], lang: start.lang, release: start.release, hidden: [...start.hidden] });
+    const data = await F.encodeShare({ name: start.name, files: state.files, active: active in state.files ? active : Object.keys(state.files)[0], lang: start.lang, release: start.release, hidden: [...start.hidden], access: start.access });
     const cmd = start.cmd || (start.editor ? runCommand() : "");
     const url = `${location.origin}/?lang=${start.lang}&panel=terminal${cmd ? "&cmd=" + encodeURIComponent(cmd) : ""}#p=${data}`;
     $("openBtn").href = url;

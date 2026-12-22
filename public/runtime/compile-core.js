@@ -42,7 +42,9 @@ async function init() {
 // A first compilation is about twice as slow as the next ones (TeaVM reads and analyses the class
 // library classes a program reaches, and keeps them). So once the compiler is ready, a typical
 // program is compiled in the background: console input, collections, streams, formatting, threads
-// and the launcher's code. A request that comes meanwhile waits for it, then runs warm.
+// and the launcher's code. A request that comes before the warm-up has started goes first (the
+// page asks for its own program as soon as the compiler is ready), and the warm-up runs after it;
+// one that comes during the warm-up waits for it, then runs warm.
 const WARM_UP = {
   "Main.java": `import java.util.*;
 import java.util.stream.*;
@@ -74,6 +76,8 @@ public class Main {
 `,
 };
 
+const WARM_UP_DELAY = 50;   // ms
+
 async function warmUp() {
   if (warmedUp) return;
   warmedUp = true;
@@ -87,7 +91,9 @@ async function warmUp() {
 async function handle(m) {
   if (m.type === "init") {
     ready = ready || init().catch(e => emit({ type: "fatal", message: String(e) }));
-    if (m.warmUp !== false) queue = queue.then(() => ready).then(warmUp);
+    // the warm-up joins the queue a moment after the compiler is ready, behind any request
+    // that came by then
+    if (m.warmUp !== false) ready.then(() => setTimeout(() => { queue = queue.then(warmUp); }, WARM_UP_DELAY));
     return;
   }
   if (m.type === "compile") {

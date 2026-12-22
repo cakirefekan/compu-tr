@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>compu.tr: first compilation</title>
+<!-- How long a compilation asked for as soon as the Java compiler is ready takes, and the next
+     one of a different program (?gap=ms after the first, as when the user edits). Open
+     /__tests/bench/first-compile.html; ?n=3 repeats it in fresh compiler workers. -->
+<pre id="out">...</pre>
+<script type="module">
+const PROGRAMS = [
+  `public class Main { public static void main(String[] a) { System.out.println("Merhaba"); } }`,
+  `import java.util.*; public class Main { public static void main(String[] a) { Scanner s = new Scanner("3 1 2"); List<Integer> l = new ArrayList<>(); while (s.hasNextInt()) l.add(s.nextInt()); Collections.sort(l); System.out.println(l.stream().map(String::valueOf).reduce("", String::concat)); } }`,
+];
+function worker() {
+  const w = new Worker("/runtime/compile-worker.js", { type: "module" });
+  const waiting = new Map();
+  let readyR; const ready = new Promise(r => readyR = r);
+  w.onmessage = (e) => {
+    if (e.data.type === "ready") readyR();
+    if (e.data.type === "result") waiting.get(e.data.id)?.(e.data);
+  };
+  let id = 0;
+  const compile = (src) => new Promise(r => { const i = ++id; waiting.set(i, r); w.postMessage({ type: "compile", id: i, sources: { "Main.java": src }, mainClass: "Main" }); });
+  w.postMessage({ type: "init" });
+  return { w, ready, compile };
+}
+const q = new URLSearchParams(location.search);
+const n = Number(q.get("n") || 3), gap = Number(q.get("gap") || 0);
+const rows = [];
+for (let i = 0; i < n; i++) {
+  const c = worker();
+  await c.ready;
+  let t = performance.now(); const a = await c.compile(PROGRAMS[0]); const first = Math.round(performance.now() - t);
+  await new Promise(r => setTimeout(r, gap));
+  t = performance.now(); const b = await c.compile(PROGRAMS[1]); const second = Math.round(performance.now() - t);
+  rows.push({ first, second, ok: a.ok && b.ok });
+  c.w.terminate();
+}
+document.getElementById("out").textContent = JSON.stringify(rows);
+window.result = rows;
+</script>

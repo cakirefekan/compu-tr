@@ -10,6 +10,7 @@ import { outline as outlineOf } from "./outline.js";
 import { library, docUrl, typeParts, typeParamParts, modifiers } from "./javalib.js";
 import { resolveJava, resolveC, identifierAt } from "./navigate.js";
 import { model as umlModel, layout as umlLayout, svg as umlSvg, mermaid as umlMermaid, plantuml as umlPlantuml } from "./uml.js";
+import * as Flow from "./flow.js";
 import * as F from "./files.js";
 
 // ---------- helpers ----------
@@ -71,7 +72,9 @@ const cmp = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity
 const isLibTab = (p) => typeof p === "string" && p.startsWith("jdk:");
 // the project's UML class diagram, a tab of its own
 const UML_TAB = "uml:";
-const isViewTab = (p) => isLibTab(p) || p === UML_TAB;
+// the flowchart of one method (project.flowKey), a tab of its own too
+const FLOW_TAB = "flow:";
+const isViewTab = (p) => isLibTab(p) || p === UML_TAB || p === FLOW_TAB;
 const libTabName = (p) => p.slice(p.lastIndexOf("/") + 1).replace(/\$/g, ".");
 const isCode = (p, lang) => (lang === "c" ? /\.[ch]$/.test(p) : /\.java$/.test(p));
 
@@ -347,6 +350,7 @@ function menus() {
     { label: java ? t("v_explorer") : t("v_files"), checked: !$("ide").classList.contains("no-side"), act: () => toggleSide() },
     { label: t("v_outline"), checked: view.outline, act: () => setOutline(!view.outline) },
     { label: t("uml"), act: () => openFile(UML_TAB) },
+    { label: t("flow_open"), act: openFlow },
     { label: t("v_panel"), checked: view.panel, act: () => setPanel(!view.panel) },
     "-",
     { label: t("v_console"), act: () => showPanelTab("console") },
@@ -427,11 +431,20 @@ function cmKey(key, { shift = false, alt = false } = {}) {
 }
 
 // ---------- projects ----------
+// The project as saved, without its time stamp: a save that would change nothing else is left out
+// (two tabs of one project would otherwise wake each other up forever through "storage" events).
+let savedSnap = "";
+const snapOf = (p) => JSON.stringify({ ...p, updated: 0 });
 function persist() {
   if (!project) return false;
-  try { F.saveProject(project); F.pref.set("last-" + ws, project.id); return true; }
+  F.pref.set("last-" + ws, project.id);
+  const snap = snapOf(project);
+  if (snap === savedSnap) return true;
+  try { F.saveProject(project); savedSnap = snap; return true; }
   catch { toast(t("save_failed"), true); return false; }
 }
+// what another tab can change that this tab must show: not its open tabs or folds
+const contentOf = (p) => JSON.stringify([p.name, p.files, p.dirs, p.javaRelease || null, p.lang]);
 let saveTimer = null;
 function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { saveTimer = null; persist(); }, 400); }
 function flushSave() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; persist(); } }
@@ -454,6 +467,7 @@ function openProject(p, { save = true } = {}) {
   project.open = project.open.filter(x => project.files[x] !== undefined || isViewTab(x));
   if (project.active && project.files[project.active] === undefined && !isViewTab(project.active)) project.active = project.open[0] || null;
   selectedDir = project.active ? dirName(project.active) : "";
+  savedSnap = save ? "" : snapOf(project);
   if (save) persist(); else F.pref.set("last-" + ws, project.id);
   warmCompiler(ws);
   renderAll();
@@ -688,9 +702,9 @@ function renderTabs() {
   const tabs = $("tabs");
   tabs.replaceChildren();
   for (const path of project.open) {
-    const tab = el("div", { class: "tab" + (path === project.active ? " active" : "") + (hasErr(path) ? " err" : "") + (isViewTab(path) ? " libtab" : ""), role: "tab", tabindex: "0", title: isLibTab(path) ? path.slice(4).replace(/[/$]/g, ".") : path === UML_TAB ? t("uml") : path, "aria-selected": String(path === project.active) },
-      isLibTab(path) ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "J" }) : path === UML_TAB ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "U" }) : ficon(path),
-      el("span", { class: "name", text: isLibTab(path) ? libTabName(path) + ".class" : path === UML_TAB ? t("uml_tab") : baseName(path) }),
+    const tab = el("div", { class: "tab" + (path === project.active ? " active" : "") + (hasErr(path) ? " err" : "") + (isViewTab(path) ? " libtab" : ""), role: "tab", tabindex: "0", title: isLibTab(path) ? path.slice(4).replace(/[/$]/g, ".") : path === UML_TAB ? t("uml") : path === FLOW_TAB ? t("flow_tab") : path, "aria-selected": String(path === project.active) },
+      isLibTab(path) ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "J" }) : path === UML_TAB ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "U" }) : path === FLOW_TAB ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "A" }) : ficon(path),
+      el("span", { class: "name", text: isLibTab(path) ? libTabName(path) + ".class" : path === UML_TAB ? t("uml_tab") : path === FLOW_TAB ? t("flow_tab") : baseName(path) }),
       el("button", { class: "x", title: t("close_tab"), "aria-label": t("close_tab"), onclick: (e) => { e.stopPropagation(); closeTab(path); } }, svg(ICON.x)));
     tab.addEventListener("click", () => openFile(path));
     tab.addEventListener("auxclick", (e) => { if (e.button === 1) closeTab(path); });
@@ -706,6 +720,7 @@ const editorLang = (path) => (isCode(path, ws) ? ws : null);
 function makeEditor(path) {
   if (isLibTab(path)) return makeClassView(path);
   if (path === UML_TAB) return makeUmlView();
+  if (path === FLOW_TAB) return makeFlowView();
   const pane = el("div", { class: "ed-pane" });
   $("editors").append(pane);
   const lang = editorLang(path);
@@ -1146,7 +1161,7 @@ async function deleteDialog(path, isDir) {
 let umlTimer = null;
 function scheduleUml() {
   clearTimeout(umlTimer);
-  umlTimer = setTimeout(() => { if (project?.active === UML_TAB) editors.get(UML_TAB)?.refresh(); }, 600);
+  umlTimer = setTimeout(() => { if (project?.active === UML_TAB || project?.active === FLOW_TAB) editors.get(project.active)?.refresh(); }, 600);
 }
 const download = (blob, name) => {
   const a = el("a", { href: URL.createObjectURL(blob), download: name });
@@ -1259,7 +1274,124 @@ function makeUmlView() {
     setDiags() { }, errorCount: () => 0, destroy: () => pane.remove(), refresh: () => render(false),
   };
 }
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => editors.get(UML_TAB)?.refresh());
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { editors.get(UML_TAB)?.refresh(); editors.get(FLOW_TAB)?.refresh(); });
+
+// ---------- flowchart of a method ----------
+// opened on the method the cursor is in (else the one shown before, else main)
+function openFlow() {
+  if (!project) return;
+  const list = Flow.methods(project.files, ws);
+  const ed = editors.get(project.active);
+  const at = ed?.view && project.files[project.active] !== undefined ? Flow.methodAt(list, project.active, ed.view.state.selection.main.head) : null;
+  if (at) project.flowKey = at.key;
+  else if (!list.some(m => m.key === project.flowKey)) project.flowKey = (list.find(m => m.name === "main") || list[0])?.key || "";
+  scheduleSave();
+  openFile(FLOW_TAB);
+  editors.get(FLOW_TAB)?.refresh(true);
+}
+function makeFlowView() {
+  const pane = el("div", { class: "ed-pane uml-pane", tabindex: "-1" });
+  const canvas = el("div", { class: "uml-canvas" });
+  const sel = el("select", { class: "flow-method", "aria-label": t("flow_method") });
+  const opts = { merge: F.pref.get("flow-merge", "1") === "1" };
+  let zoom = Math.min(3, Math.max(0.2, +F.pref.get("flow-zoom", 1) || 1)), lastKey = "", L = null, tree = null, cur = null, svgEl = null, list = [];
+  const zoomLabel = el("span", { class: "uml-zoom" });
+  const mergeBox = Object.assign(el("input", { type: "checkbox" }), { checked: opts.merge });
+  mergeBox.addEventListener("change", () => { opts.merge = mergeBox.checked; F.pref.set("flow-merge", opts.merge ? "1" : "0"); render(true); });
+  sel.addEventListener("change", () => { project.flowKey = sel.value; scheduleSave(); render(true); });
+  const fileBase = () => (project.name.replace(/[\\/:*?"<>|]+/g, "_").trim() || "project") + "-" + (cur?.name || "flow");
+  const clone = () => { const c = svgEl.cloneNode(true); c.setAttribute("width", L.W); c.setAttribute("height", L.H); c.removeAttribute("style"); return new XMLSerializer().serializeToString(c); };
+  const exportSvg = () => { if (svgEl) download(new Blob([clone()], { type: "image/svg+xml" }), fileBase() + ".svg"); };
+  const exportPng = () => {
+    if (!svgEl) return;
+    const url = URL.createObjectURL(new Blob([clone()], { type: "image/svg+xml" }));
+    const img = new Image();
+    img.onload = () => {
+      const cv = el("canvas"); cv.width = L.W * 2; cv.height = L.H * 2;
+      const ctx = cv.getContext("2d"); ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      cv.toBlob((b) => b && download(b, fileBase() + ".png"), "image/png");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast(t("uml_export_failed"), true); };
+    img.src = url;
+  };
+  const words = () => ({ name: cur?.label, yes: t("flow_yes"), no: t("flow_no"), start: t("flow_start"), end: t("flow_end") });
+  const exportText = () => {
+    if (!tree) return;
+    const block = (title, text) => {
+      const ta = el("textarea", { class: "uml-text", readonly: true, spellcheck: "false", rows: "8", "aria-label": title });
+      ta.value = text;
+      const copy = el("button", { class: "btn plain", type: "button", text: t("copy"), onclick: async () => { ta.select(); try { await navigator.clipboard.writeText(text); } catch { document.execCommand("copy"); } toast(t("uml_copied", { what: title })); } });
+      return el("div", { class: "uml-textblock" }, el("div", { class: "uml-texthead" }, el("span", { text: title }), copy), ta);
+    };
+    dialog({ title: t("flow_text_title"), text: t("uml_text_note"), extra: el("div", {}, block("Mermaid", Flow.mermaid(tree, words())), block("PlantUML", Flow.plantuml(tree, words()))), ok: t("close"), cancel: false });
+  };
+  const btn = (label, title, act) => el("button", { class: "btn sm", type: "button", title, text: label, onclick: act });
+  const applyZoom = () => {
+    zoomLabel.textContent = Math.round(zoom * 100) + "%";
+    if (svgEl && L) { svgEl.style.width = Math.round(L.W * zoom) + "px"; svgEl.style.height = Math.round(L.H * zoom) + "px"; }
+  };
+  const setZoom = (z) => { zoom = Math.min(3, Math.max(0.2, z)); F.pref.set("flow-zoom", String(zoom)); applyZoom(); };
+  const fit = () => { if (L) setZoom(Math.min(1.5, (canvas.clientWidth - 24) / L.W, (canvas.clientHeight - 24) / L.H)); };
+  const bar = el("div", { class: "uml-bar" },
+    el("span", { class: "uml-title", text: t("flow_tab") }), sel,
+    el("label", { class: "uml-opt" }, mergeBox, t("flow_merge")),
+    el("span", { class: "grow" }),
+    btn("−", t("uml_zoom_out"), () => setZoom(zoom / 1.2)), zoomLabel, btn("+", t("uml_zoom_in"), () => setZoom(zoom * 1.2)),
+    btn(t("uml_fit"), t("uml_fit_title"), fit),
+    el("span", { class: "tsep" }),
+    btn("SVG", t("uml_svg_title"), exportSvg), btn("PNG", t("uml_png_title"), exportPng), btn(t("uml_text"), t("flow_text_title"), exportText));
+  pane.append(bar, canvas);
+  $("editors").append(pane);
+  // a step: its line in the code; a call of a project method: that method's flowchart
+  canvas.addEventListener("click", (e) => {
+    const g = e.target.closest?.("g.hit");
+    if (!g || !cur) return;
+    if (g.dataset.target && !e.altKey) {
+      const target = list.find(m => m.name === g.dataset.target && m.cls === cur.cls) || list.find(m => m.name === g.dataset.target);
+      if (target) { project.flowKey = target.key; scheduleSave(); render(true); return; }
+    }
+    const line = +g.dataset.line;
+    if (line) gotoLocation(cur.path, line);
+  });
+  canvas.addEventListener("wheel", (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    setZoom(zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
+  }, { passive: false });
+  function render(force) {
+    if (!project) return;
+    const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+    const font = getComputedStyle(canvas).fontFamily;
+    const key = JSON.stringify([ws, project.files, project.flowKey, opts, dark, font, ui]);
+    if (!force && key === lastKey) return;
+    lastKey = key;
+    list = Flow.methods(project.files, ws);
+    sel.replaceChildren(...list.map(m => el("option", { value: m.key, text: m.label })));
+    // the method shown: the chosen one, else the same name in the same file/class, else main
+    cur = list.find(m => m.key === project.flowKey);
+    if (!cur && project.flowKey) { const [p, rest] = project.flowKey.split("#"); const nm = (rest || "").replace(/[(@].*$/, ""); cur = list.find(m => m.path === p && m.name === nm); }
+    cur ||= list.find(m => m.name === "main") || list[0] || null;
+    if (!cur) { svgEl = null; L = null; tree = null; canvas.replaceChildren(el("div", { class: "cls-note uml-empty", text: t(ws === "c" ? "flow_empty_c" : "flow_empty") })); return; }
+    sel.value = cur.key;
+    const names = new Set(list.map(m => m.name));
+    tree = Flow.parse(project.files[cur.path], ws, cur, names);
+    const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+    const colors = { bg: v("--bg"), fg: v("--fg"), muted: v("--muted"), accent: v("--accent"), box: v("--code-bg"), fail: v("--fail"), dec: v("--accent-bg"), io: v("--pass-bg") };
+    const ctx = el("canvas").getContext("2d"); ctx.font = `12px ${font}`;
+    const charW = ctx.measureText("MMMMMMMMMM").width / 10 || 7.2;
+    const endLine = project.files[cur.path].slice(0, cur.close).split("\n").length;
+    L = Flow.layout(tree, { charW, lineH: 16, merge: opts.merge, yes: t("flow_yes"), no: t("flow_no"), startLabel: `${t("flow_start")}: ${cur.name}`, endLabel: t("flow_end"), line: cur.line, endLine });
+    canvas.innerHTML = Flow.svg(L, { colors, font });
+    svgEl = canvas.querySelector("svg");
+    applyZoom();
+  }
+  render(true);
+  return {
+    pane, lang: null, view: null, getValue: () => "", focus: () => pane.focus({ preventScroll: true }), goto() { }, pos: () => null,
+    setDiags() { }, errorCount: () => 0, destroy: () => pane.remove(), refresh: (force) => render(!!force),
+  };
+}
 
 // ---------- go to definition ----------
 // Ctrl/Cmd + click (or F3) on a name: the project's code opens at its declaration; a class of the
@@ -1466,7 +1598,7 @@ function renderOutline() {
   box.replaceChildren();
   const path = project.active;
   if (!path) { box.append(el("div", { class: "onone", text: t("outline_nofile") })); return; }
-  if (!isCode(path, ws)) { box.append(el("div", { class: "onone", text: isLibTab(path) ? t("outline_lib") : path === UML_TAB ? t("outline_uml") : t("outline_none") })); return; }
+  if (!isCode(path, ws)) { box.append(el("div", { class: "onone", text: isLibTab(path) ? t("outline_lib") : path === UML_TAB ? t("outline_uml") : path === FLOW_TAB ? t("outline_flow") : t("outline_none") })); return; }
   let items = [];
   try { items = outlineOf(project.files[path], ws); } catch { items = []; }
   if (!items.length) { box.append(el("div", { class: "onone", text: t("outline_empty") })); return; }
@@ -1495,6 +1627,7 @@ function setOutline(on) {
 }
 $("tbOutline").addEventListener("click", () => setOutline(!view.outline));
 $("tbUml").addEventListener("click", () => openFile(UML_TAB));
+$("tbFlow").addEventListener("click", openFlow);
 $("outlineCloseBtn").addEventListener("click", () => setOutline(false));
 
 // ---------- status bar ----------
@@ -1941,9 +2074,15 @@ addEventListener("storage", (e) => {
   if (!project || e.key !== "compu:project:" + project.id || saveTimer || running) return;
   const p = F.loadProject(project.id);
   if (!p) return;
-  const keepActive = project.active;
+  // only when the other tab changed the code, the folders, the name or the Java version
+  if (contentOf(p) === contentOf(project)) return;
+  const keepOpen = project.open, keepActive = project.active, keepCollapsed = project.collapsed;
+  // this tab keeps its own open tabs and folds
+  p.open = [...new Set([...keepOpen, ...p.open])].filter(x => p.files[x] !== undefined || isViewTab(x));
+  p.active = keepActive && (p.files[keepActive] !== undefined || isViewTab(keepActive)) ? keepActive : p.active;
+  p.collapsed = keepCollapsed;
   openProject(p, { save: false });
-  if (keepActive && p.files[keepActive] !== undefined) openFile(keepActive, { focus: false });
+  savedSnap = snapOf(project);
 });
 
 // ---------- start ----------
@@ -1954,7 +2093,9 @@ addEventListener("storage", (e) => {
   $("ide").classList.toggle("no-outline", !view.outline);
   $("tbOutline").setAttribute("aria-pressed", String(view.outline));
   $("work").classList.toggle("no-panel", !view.panel);
-  showPanelTab(view.ptab);
+  // the tab shown before, without opening a panel that was closed
+  $("panel").dataset.tab = view.ptab;
+  for (const b of document.querySelectorAll("[data-ptab]")) b.setAttribute("aria-selected", String(b.dataset.ptab === view.ptab));
   applyTexts();
   fillLocales();
   loadLocaleList();

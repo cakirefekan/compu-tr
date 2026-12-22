@@ -1,0 +1,14 @@
+wllama 4.1.0 (https://github.com/ngxson/wllama), MIT License (LICENSE), by Xuan Son Nguyen.
+WebAssembly binding for llama.cpp (https://github.com/ggml-org/llama.cpp, MIT License,
+Copyright (c) 2023-2026 The ggml authors, LICENSE-llama.cpp), built into wasm/wllama.wasm.
+
+Files taken unchanged from the npm package @wllama/wllama@4.1.0
+(https://registry.npmjs.org/@wllama/wllama/-/wllama-4.1.0.tgz,
+integrity sha512-xth8DsL5/pxqZXf48TiY7Y+kRz/mmpxe8DMwuxeid8Mbzj5NoymuLVk4NpAlHxg2R8eD3bcFJv/IIVqGlF8HxQ==):
+  esm/index.js          -> index.js
+  esm/wasm/wllama.wasm  -> wasm/wllama.wasm
+  LICENCE               -> LICENSE
+
+Used by the terminal's computrai command (app/ai/), loaded only when that command runs.
+Models are downloaded by the reader's browser from Hugging Face and kept in the browser (OPFS);
+compu.tr does not host them. Each model has its own license.

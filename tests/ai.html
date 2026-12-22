@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>compu.tr: computrai</title>
+<!-- The computrai command (app/ai/command.js) outside the terminal, with a stand-in shell: help,
+     list, pull of llama.cpp's 1 MB test model (stories260K), a question, a question with piped
+     input, rm. Open /__tests/ai.html (it downloads the 1.2 MB test model into the browser and
+     removes it at the end). -->
+<style>body { font: 14px system-ui; margin: 2rem } pre { background: #f4f4f4; padding: .6rem; white-space: pre-wrap }</style>
+<h1>computrai</h1>
+<button id="run">Çalıştır</button>
+<pre id="out"></pre>
+<script type="module">
+import { computrai } from "/app/ai/command.js";
+import { bytesSource } from "/app/sh-streams.js";
+const TEST = "hf:ggml-org/models-moved/tinyllamas/stories260K.gguf";
+const log = (x) => { document.getElementById("out").textContent += x; };
+const dec = new TextDecoder();
+async function run(args, stdin = null) {
+  let out = "", err = "";
+  const io = [stdin ? bytesSource(new TextEncoder().encode(stdin)) : { tty: true, read: async () => null, unread() {} },
+    { write: async (b) => { out += dec.decode(b); } }, { write: async (b) => { err += dec.decode(b); } }];
+  const s = { ctl: {}, out: (io, x) => io[1].write(typeof x === "string" ? new TextEncoder().encode(x) : x), err: (io, x) => io[2].write(typeof x === "string" ? new TextEncoder().encode(x) : x) };
+  const t0 = performance.now();
+  const code = await computrai(args, io, s, { lang: "tr" });
+  const r = { args: args.join(" "), code, ms: Math.round(performance.now() - t0), out, err };
+  log(`$ computrai ${r.args}${stdin ? "  (stdin: " + JSON.stringify(stdin) + ")" : ""}\n[${code}, ${r.ms} ms]\nstdout: ${out}\nstderr: ${err.replace(/\r[^\n]*(?=\r)/g, "")}\n\n`);
+  return r;
+}
+document.getElementById("run").onclick = async () => {
+  document.getElementById("out").textContent = "";
+  const results = [];
+  results.push(await run(["help"]));
+  results.push(await run(["Merhaba"]));                    // no model yet
+  results.push(await run(["pull", TEST]));
+  results.push(await run(["list"]));
+  results.push(await run(["-m", TEST, "-n", "24", "Once upon a time"]));
+  results.push(await run(["-m", TEST, "-n", "16", "continue"], "Lily had a red ball."));
+  results.push(await run(["rm", TEST]));
+  results.push(await run(["list"]));
+  window.result = results;
+};
+</script>

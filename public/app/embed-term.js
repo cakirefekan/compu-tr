@@ -66,7 +66,7 @@ function clean(p) {
   const line = (x) => String(x || "").replace(/[\r\n]+/g, " ").slice(0, 500);
   const all = Object.keys(files);
   let hidden = new Set((Array.isArray(p.hidden) ? p.hidden : []).map(F.cleanPath).filter(x => x && x in files));
-  if (hidden.size >= all.length) hidden = new Set();
+  // a terminal may hide every file (the reader writes the code; gcc links the hidden files in)
   const paths = all.filter(x => !hidden.has(x));       // the files with a tab
   const editor = p.editor !== false && paths.some(isSource);
   const active = paths.includes(p.active) && isSource(p.active) ? p.active : paths.find(isSource) || paths[0] || null;

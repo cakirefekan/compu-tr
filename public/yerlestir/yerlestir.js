@@ -29,7 +29,8 @@ const S = {
     b_name: "Dosya adı", b_hidden: "Gizli (derlenir ve çalışır, sekmesi görünmez)", b_delete: "Sil", b_add: "+ Dosya", b_add_title: "Yeni dosya ekle",
     b_bad_name: "Geçersiz dosya adı", b_taken: "Bu adda bir dosya var", b_steps: "Adım düğmeleri", b_step_label: "Etiket", b_step_cmd: "Komut",
     b_step_add: "+ Adım", b_step_remove: "Adımı kaldır", b_expect: "Beklenen sonuç", b_expect_none: "Yok", b_expect_out: "Bir komutun çıktısı",
-    b_expect_file: "Bir dosyanın içeriği", new_java: "Yeni", new_c: "yeni", new_txt: "dosya", hidden_tab: "gizli",
+    b_expect_file: "Bir dosyanın içeriği", b_last_shown: "En az bir dosya görünür kalmalı: okur kodu onun sekmesinde yazar.",
+    b_all_hidden: "Bütün dosyalar gizli: terminalde hiç dosya görünmez, okur kodunu kendisi yazar; gcc gizli dosyaları kendiliğinden bağlar.", new_java: "Yeni", new_c: "yeni", new_txt: "dosya", hidden_tab: "gizli",
   },
   en: {
     doc_title: "Embed in your site - compu.tr",
@@ -50,7 +51,8 @@ const S = {
     b_name: "File name", b_hidden: "Hidden (compiled and run, no tab)", b_delete: "Delete", b_add: "+ File", b_add_title: "Add a file",
     b_bad_name: "Not a valid file name", b_taken: "There is a file with this name", b_steps: "Step buttons", b_step_label: "Label", b_step_cmd: "Command",
     b_step_add: "+ Step", b_step_remove: "Remove the step", b_expect: "Expected result", b_expect_none: "None", b_expect_out: "A command's output",
-    b_expect_file: "A file's text", new_java: "New", new_c: "new", new_txt: "file", hidden_tab: "hidden",
+    b_expect_file: "A file's text", b_last_shown: "At least one file stays in view: the reader writes the code in its tab.",
+    b_all_hidden: "Every file is hidden: the terminal shows none, the reader writes the code; gcc links the hidden files in itself.", new_java: "New", new_c: "new", new_txt: "file", hidden_tab: "hidden",
   },
 };
 const SAMPLES = {
@@ -127,8 +129,10 @@ function sampleProject() {
   Object.assign(proj, { files, hidden: new Set(), active: Object.keys(files)[0] || null, pristine: true });
 }
 const paths = () => Object.keys(proj.files);
-// the files with a tab (all, if every one is hidden), and the hidden ones that count
-const shown = () => { const v = paths().filter(p => !proj.hidden.has(p)); return v.length ? v : paths(); };
+// the files with a tab, and the hidden ones that count. An editor keeps at least one tab (if every
+// file were hidden, none would be); a terminal may hide them all (the reader writes the code there,
+// and gcc links the hidden files in).
+const shown = () => { const v = paths().filter(p => !proj.hidden.has(p)); return v.length || terminal() ? v : paths(); };
 const hiddenList = () => (shown().length === paths().length ? [] : paths().filter(p => proj.hidden.has(p)));
 const packOf = async (hidden) => (hidden.length ? packHidden(Object.fromEntries(hidden.map(p => [p, proj.files[p]]))) : "");
 
@@ -154,6 +158,11 @@ function renderTabs() {
   if (has) {
     if (document.activeElement !== $("bName")) $("bName").value = proj.active;
     $("bHidden").checked = proj.hidden.has(proj.active);
+    // an editor's last file in view stays in view
+    const last = !terminal() && !proj.hidden.has(proj.active) && paths().filter(p => !proj.hidden.has(p)).length === 1;
+    $("bHidden").disabled = last;
+    $("bHidden").closest("label").title = last ? T("b_last_shown") : "";
+    $("bNote").textContent = last && paths().length > 1 ? T("b_last_shown") : terminal() && paths().length && paths().every(p => proj.hidden.has(p)) ? T("b_all_hidden") : "";
     $("bDelete").disabled = !terminal() && paths().length < 2;
   }
 }
@@ -324,6 +333,8 @@ let lastMode = "editor";
 function setMode() {
   const term = terminal();
   if (proj.pristine) { sampleProject(); }
+  // from a terminal with every file hidden to an editor: the file in view comes back into view
+  if (!term && paths().length && paths().every(p => proj.hidden.has(p))) proj.hidden.delete(proj.active || paths()[0]);
   lastMode = mode();
   $("genTerm").hidden = !term;
   $("genLang").closest("label").hidden = term;

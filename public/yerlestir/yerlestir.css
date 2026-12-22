@@ -81,3 +81,6 @@ textarea.small { height: 5.5rem; }
   .tok-number, .tok-bool, .tok-null, .tok-atom, .tok-literal { color: #f0a868; }
   .tok-meta, .tok-processingInstruction, .tok-macroName { color: #e6c07b; }
 }
+.b-note { flex-basis: 100%; color: var(--muted); font-size: .82rem; }
+.b-note:empty { display: none; }
+.b-check input:disabled + span { opacity: .55; }

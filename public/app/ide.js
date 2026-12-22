@@ -508,12 +508,13 @@ function openProject(p, { save = true } = {}) {
 }
 function createProject(name, files, active, hidden = []) {
   const p = F.makeProject(uniqueName(name), files, active, ws);
-  // hidden files (a shared link's): never the open tab; if all are hidden, none is
+  // hidden files (a shared link's): never the open tab. All of them may be hidden (a terminal's
+  // exercise: the student writes the code, the compilers take the hidden files in)
   const h = hidden.filter(x => files[x] !== undefined);
-  if (h.length && h.length < Object.keys(files).length) {
+  if (h.length) {
     p.hidden = h;
-    const first = Object.keys(files).filter(x => !h.includes(x)).sort()[0];
-    if (h.includes(p.active)) { p.active = first; p.open = [first]; }
+    const first = Object.keys(files).filter(x => !h.includes(x)).sort()[0] || null;
+    if (h.includes(p.active)) { p.active = first; p.open = first ? [first] : []; }
   }
   openProject(p);
   return p;

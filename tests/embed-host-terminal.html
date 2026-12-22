@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gömülü terminal testi (başka bir site)</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<!-- Open at http://127.0.0.1:<port>/__tests/embed-host-terminal.html: another origin than the terminal (localhost:<port>). -->
+<h1>Başka bir sitedeki compu.tr terminalleri</h1>
+<p>Borular: hangi meyve kaç kez geçiyor? Komut hazır, Enter'a basın.</p>
+<div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c | sort -rn" data-title="Meyveler">
+<pre data-file="notlar.txt">elma
+armut
+elma
+kiraz
+elma
+armut
+</pre>
+<pre data-file="veri/sayilar.txt">3
+1
+2
+</pre>
+</div>
+<p>Bir C programı: derleyin ve Ctrl+C ile durdurun.</p>
+<div class="computr" data-mode="terminal" data-cmd="gcc sayac.c -o sayac &amp;&amp; ./sayac">
+<pre data-file="sayac.c">#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+int main(void) {
+    for (int i = 1; ; i++) { printf("tik %d\n", i); sleep(1); }
+}
+</pre>
+</div>
+<p>Kod ve terminal: Çalıştır düğmesi programı terminalde derleyip çalıştırır.</p>
+<div class="computr" data-mode="terminal" data-title="Süreçler">
+<pre data-file="catal.c">#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+int main(void) {
+    pid_t pid = fork();
+    if (pid == 0) {
+        printf("çocuk: pid %d, ebeveyn %d\n", getpid(), getppid());
+        return 7;
+    }
+    int st;
+    waitpid(pid, &amp;st, 0);
+    printf("ebeveyn: çocuk %d, %d koduyla bitti\n", pid, WEXITSTATUS(st));
+    return 0;
+}
+</pre>
+<pre data-file="say.sh">for i in 1 2 3; do echo "adım $i"; sleep 1; done
+</pre>
+</div>
+<p>Boş bir terminal:</p>
+<div class="computr" data-mode="terminal" data-height="240"></div>
+<script>
+  // the terminal's own origin: localhost on this page's port (this page is on 127.0.0.1)
+  var s = document.createElement("script");
+  s.src = "http://localhost:" + location.port + "/embed.js"; s.async = true;
+  document.body.appendChild(s);
+</script>
+</body>
+</html>

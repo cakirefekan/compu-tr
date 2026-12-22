@@ -229,6 +229,15 @@ export class Shell {
   async runPipeline(node, io) {
     if (node.cmds.length === 1) return this.exec(node.cmds[0], io);
     const n = node.cmds.length;
+    // each stage is a subshell, as a process would be: their number is bounded (a pipe bomb such as
+    // :(){ :|: };: stops here, as it stops at the process limit in a real shell)
+    const live = this.sys.subshells ||= { n: 0, max: this.sys.maxSubshells || 256 };
+    if (live.n + n > live.max) throw new ShellError("fork: Resource temporarily unavailable");
+    live.n += n;
+    try { return await this.pipelineStages(node, io, n); }
+    finally { live.n -= n; }
+  }
+  async pipelineStages(node, io, n) {
     const pipes = await Promise.all(Array.from({ length: n - 1 }, () => (this.sys.pipe ? this.sys.pipe() : new Pipe())));
     const stages = node.cmds.map((cmd, i) => {
       const sh = this.clone();

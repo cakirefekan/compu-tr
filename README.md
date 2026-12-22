@@ -67,6 +67,28 @@ compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yer
   sonra o ana kadarki girdiyle aynı tohum ve saatle yeniden çalışır (`project.js` `run({replay})`).
 - Başlıklar `public/_headers`'ta: yalnızca `/embed/` başka sitelerde gösterilebilir.
 
+Terminal de konabilir (kabuk, coreutils, sed/awk/grep/find, gcc; borular, işler, sinyaller):
+
+```html
+<div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c">
+<pre data-file="notlar.txt">elma
+armut
+elma</pre>
+</div>
+```
+
+- `public/embed/terminal.html` + `public/app/embed-term.js`: IDE'nin terminali (`terminal.js`), dosyalar
+  çerçevenin belleğinde. `data-cmd` istemde yazılı gelir, Enter'a basılınca çalışır; "Sıfırla" dosyaları
+  ilk haline döndürür; "compu.tr'de aç" dosyaları IDE'de terminal paneli açık olarak açar
+  (`?panel=terminal&cmd=...#p=...`).
+- Dosyalar arasında kod varsa (`.c`, `.h`, `.sh`, `.java`) terminalin üstünde bir düzenleyici durur ve
+  Çalıştır (Ctrl+Enter) komutunu terminale yazıp çalıştırır: açık sekme betikse `sh betik.sh`, yoksa
+  `gcc <sekmedeki program ve main'i olmayan .c dosyaları> -o ad && ./ad`. `data-run` başka bir komut
+  verir, `data-editor="false"` düzenleyiciyi kaldırır. Çalışan bir program önce Ctrl+C alır.
+- Çekirdek izole bir sayfa ister: Chrome'da `Document-Isolation-Policy` ile çerçevenin içinde çalışır;
+  izole edemeyen tarayıcılarda (Firefox, Safari) çerçeve terminali compu.tr'de açmayı önerir.
+- Yerel deneme: `tests/embed-host-terminal.html` (`http://127.0.0.1:<port>/__tests/embed-host-terminal.html`).
+
 ## Sınıf kütüphanesi modülleri (`classlib/`)
 
 `python3 classlib/build.py` (JDK 25 gerekir) `classlib/modules/*/module.json`'daki her modülü

@@ -4,6 +4,12 @@
  *  Several files: <div class="computr" data-lang="java"><pre data-file="Main.java">...</pre><pre data-file="Point.java">...</pre></div>
  *  Options (data-*): lang (java | c), file (a file's name), height (px), theme (light | dark),
  *  ui (tr | en; else the page's lang), release (Java 8 | 11 | 17 | 21 | 25), title (project name).
+ *  A terminal over the files instead (a shell, coreutils, sed / awk / grep / find, gcc):
+ *  <div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c"><pre data-file="notlar.txt">...</pre></div>
+ *  (data-cmd: a command written at the prompt, not run; a terminal with no files is fine too).
+ *  With code among the files (.c, .h, .sh, .java) an editor stands above the terminal and Run types
+ *  "gcc ... -o prog && ./prog" (or "sh script.sh") into it; data-run: another command for Run,
+ *  data-editor="false": no editor.
  *  The code stays in the page (readable without JavaScript, by search engines and screen readers);
  *  the editor is a frame of compu.tr placed before it. For code added later: window.computr.scan().
  *  Source and license (Apache-2.0): https://github.com/cakirefekan/compu-tr */
@@ -12,7 +18,7 @@
   if (window.computr && window.computr.scan) return;
   var script = document.currentScript;
   var ORIGIN = script && script.src ? new URL(script.src).origin : "https://compu.tr";
-  var CONSOLE_PX = 220, LINE_PX = 19.5, BAR_PX = 35;
+  var CONSOLE_PX = 220, LINE_PX = 19.5, BAR_PX = 35, TERM_PX = 340, CODE_TERM_PX = 230;
   var frames = {}, count = 0;
 
   function langOf(el) {
@@ -36,33 +42,53 @@
     for (var i = 2; taken[name]; i++) name = name.replace(/(\d*)(\.\w+)$/, i + "$2");
     return name;
   }
+  var isTerminal = function (el) { return (el.getAttribute("data-mode") || "").toLowerCase() === "terminal"; };
+  // a terminal's file with no data-file: dosya.txt, dosya2.txt, ...
+  function textName(taken) {
+    var name = "dosya.txt";
+    for (var i = 2; taken[name]; i++) name = "dosya" + i + ".txt";
+    return name;
+  }
   function collect(el) {
-    var lang = langOf(el), files = {}, first = null;
+    var term = isTerminal(el), lang = term && !el.getAttribute("data-lang") ? "c" : langOf(el), files = {}, first = null;
     var parts = el.tagName === "PRE" ? [el] : el.querySelectorAll("pre");
-    if (!parts.length) parts = [el];
+    if (!parts.length) parts = term && !el.textContent.trim() ? [] : [el];
     for (var i = 0; i < parts.length; i++) {
       var code = codeOf(parts[i]);
-      var name = parts[i].getAttribute("data-file") || (parts[i] === el && el.getAttribute("data-file")) || nameFor(lang, code, files);
+      var name = parts[i].getAttribute("data-file") || (parts[i] === el && el.getAttribute("data-file")) || (term ? textName(files) : nameFor(lang, code, files));
       files[name] = code;
       if (!first) first = name;
     }
-    return { name: el.getAttribute("data-title") || document.title || "", lang: lang, files: files, active: first, release: Number(el.getAttribute("data-release")) || null };
+    var p = { name: el.getAttribute("data-title") || document.title || "", lang: lang, files: files, active: first, release: Number(el.getAttribute("data-release")) || null };
+    if (term) {
+      p.cmd = el.getAttribute("data-cmd") || "";
+      p.run = el.getAttribute("data-run") || "";
+      p.editor = el.getAttribute("data-editor") !== "false";
+    }
+    return p;
   }
   function mount(el) {
     if (el.getAttribute("data-computr-done")) return;
     el.setAttribute("data-computr-done", "1");
     var project = collect(el), id = "c" + (++count) + "-" + Math.random().toString(36).slice(2, 8);
-    var lines = 0;
-    for (var f in project.files) lines = Math.max(lines, project.files[f].split("\n").length);
-    var base = Number(el.getAttribute("data-height")) || Math.round(Math.min(520, Math.max(150, BAR_PX + 16 + lines * LINE_PX)));
+    var term = isTerminal(el), lines = 0, code = false;
+    for (var f in project.files) {
+      lines = Math.max(lines, project.files[f].split("\n").length);
+      if (/\.(c|h|sh|java)$/i.test(f)) code = true;
+    }
+    // a terminal with code: the editor (as tall as the code, within limits) above the terminal
+    var withCode = term && code && project.editor;
+    var base = Number(el.getAttribute("data-height")) || (withCode ? Math.round(BAR_PX + Math.min(320, Math.max(110, 16 + lines * LINE_PX)) + CODE_TERM_PX)
+      : term ? TERM_PX : Math.round(Math.min(520, Math.max(150, BAR_PX + 16 + lines * LINE_PX))));
     var ui = el.getAttribute("data-ui") || (/^tr\b/i.test(document.documentElement.lang || "") ? "tr" : "en");
     var params = "id=" + id + "&lang=" + project.lang + "&ui=" + encodeURIComponent(ui);
     var theme = el.getAttribute("data-theme");
     if (theme === "light" || theme === "dark") params += "&theme=" + theme;
     if (project.release) params += "&release=" + project.release;
     var frame = document.createElement("iframe");
-    frame.src = ORIGIN + "/embed/?" + params;
-    frame.title = (ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + Object.keys(project.files).join(", ");
+    frame.src = ORIGIN + (term ? "/embed/terminal.html?" : "/embed/?") + params;
+    frame.title = term ? "Terminal" + (Object.keys(project.files).length ? ": " + Object.keys(project.files).join(", ") : "")
+      : (ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + Object.keys(project.files).join(", ");
     frame.loading = "lazy";
     frame.allow = "cross-origin-isolated; clipboard-write";
     frame.className = "computr-frame";

@@ -2266,7 +2266,18 @@ async function openSharedFromHash() {
     return false;
   }
 }
-addEventListener("hashchange", () => { openSharedFromHash(); });
+addEventListener("hashchange", () => { openSharedFromHash().then((shared) => { if (shared) terminalFromQuery(); }); });
+// ?panel=terminal&cmd=...: a shared project opened from an embedded terminal (embed/terminal.html)
+// comes with its terminal open and the command written at the prompt, not run
+function terminalFromQuery() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("panel") !== "terminal") return;
+  const cmd = (q.get("cmd") || "").slice(0, 500);
+  q.delete("panel"); q.delete("cmd");
+  history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : ""));
+  showPanelTab("terminal");
+  if (cmd) ensureTerm().then(x => x.prefill?.(cmd));
+}
 
 // ---------- zip ----------
 function exportZip() {
@@ -2460,7 +2471,7 @@ addEventListener("storage", (e) => {
   setView("code");
   setStatus("loading");
   refreshCompiler();
-  openSharedFromHash().then((shared) => { if (!shared) openLastProject(); });
+  openSharedFromHash().then((shared) => { if (!shared) openLastProject(); else terminalFromQuery(); });
 })();
 
 // ---------- offline copies ----------

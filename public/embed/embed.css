@@ -96,3 +96,25 @@ button { font: inherit; color: inherit; }
 @media (pointer: coarse) { .stdin input, .cm-content { font-size: 16px !important; } }
 /* made by /embed.js: the page around grows the frame by the console's height (CONSOLE_PX there) */
 .framed .console { height: 220px; flex: none; }
+
+/* ---------- the embedded terminal (embed/terminal.html, app/embed-term.js; as app/ide.css's .term) ---------- */
+.term-page .title { display: inline-flex; align-items: center; gap: .45rem; padding: 0 .8rem; color: var(--fg); font: 600 12px var(--mono); white-space: nowrap; }
+.term-page .title .ico { color: var(--accent); font-weight: 700; }
+.term-page .act .ico { font-size: 13px; }
+.term { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.term-x { flex: 1; min-height: 0; padding: .35rem 0 .2rem .7rem; overflow: hidden; }
+.term-x .xterm { height: 100%; }
+.term-x .xterm-viewport { background: transparent !important; }
+.term-x .xterm-viewport::-webkit-scrollbar { width: 10px; }
+.term-x .xterm-viewport::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 5px; }
+.term-off { margin: auto; max-width: 30rem; padding: 1rem; text-align: center; color: var(--fg-2); }
+.term-off p { margin: 0 0 .9rem; }
+.term-off .go { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 6px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
+.term-off .go:hover { filter: brightness(1.08); }
+[hidden] { display: none !important; }
+/* code above the terminal (a C program and its terminal) */
+.term-page.with-code .term { flex: 0 0 var(--term-h, 230px); border-top: 1px solid var(--rule); }
+.code { flex: 1 1 auto; min-height: 60px; display: flex; flex-direction: column; overflow: hidden; }
+.code #ed { flex: 1; min-height: 0; }
+.code #ed[hidden] { display: none; }
+.code .txt { flex: 1; min-height: 0; margin: 0; padding: .5rem .8rem; border: 0; resize: none; outline: none; background: var(--code-bg); color: var(--fg); font: var(--code-size) / 1.5 var(--code-font); tab-size: 4; }

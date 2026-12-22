@@ -12,7 +12,8 @@
 //
 // host: {files(), dirs(), apply({set, del, dirs}), release(), t(key, vars) (the page's texts),
 //        et() (the engine's texts), explain(exception) (a hint), locale(), uiLang(), openFile(path),
-//        pref(key), modes(), setModes(m)}
+//        pref(key), modes(), setModes(m), history (false: the commands typed are not kept),
+//        welcome (the first line; null: none), limits (the kernel's: {procs, pagesPerProc, totalBytes})}. openFile may be missing (a terminal with no editor).
 import * as P from "./project.js";
 import { parse, ParseError } from "./shell.js";
 import { Shell, ExitSignal, Interrupted, ShellError, BUILTIN_NAMES } from "./sh-run.js";
@@ -78,8 +79,10 @@ export function createTerminal(root, host) {
     return { focus() { }, reset() { }, refresh() { }, setScreenReader() { } };
   }
   // ---------- state ----------
+  const welcome = host.welcome === undefined ? t("term_welcome") : host.welcome;
   let history = [];
-  try { history = JSON.parse(localStorage.getItem("computr:term-history") || "[]"); } catch { history = []; }
+  const keepHistory = host.history !== false;
+  if (keepHistory) try { history = JSON.parse(localStorage.getItem("computr:term-history") || "[]"); } catch { history = []; }
   let hpos = history.length, draft = "";
   // the file system: {files: Map<path, {data, mtime}>, dirs: Map<path, mtime>}
   let fs = { files: new Map(), dirs: new Map([["/", Date.now()]]) };
@@ -335,14 +338,15 @@ export function createTerminal(root, host) {
     k = new Kernel({
       onTty: (b) => { outBytes(b, ""); },
       onChanged: () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => refreshFs().then(() => { if (!busy) { try { syncOut(); } catch { /* next command */ } } }), 80); },
-      onExit: (pid, status, error) => { if (error) crashes.set(pid, error); },
+      onExit: (pid, status, error) => { if (error) crashes.set(pid, error); reapSoon(); },
       onContinued: (pid) => { const job = jobOfPid(pid); if (job) resumePage(job); },
       onPageSignal: (pid, sig) => pageSignal(pid, sig),
       // a signal to the shell itself (kill 1): the interactive shell ignores all but SIGKILL
       onSignal: (sig) => { if (sig === SIG.KILL) setTimeout(() => { println(sigText(sig), "err"); restart(); }); },
     });
     registered = new Set();
-    kernelReady = k.init(fs, {});
+    // limits: the host's (an embed in another site asks for smaller ones), else the kernel's own
+    kernelReady = k.init(fs, {}, host.limits ? { limits: host.limits } : {});
     // while the terminal waits for its first command, the commands it runs most (coreutils) are
     // loaded and compiled quietly, so that the first one does not wait for them
     const mine = k;
@@ -380,6 +384,20 @@ export function createTerminal(root, host) {
     pageProcs.delete(pid);
     k.wait(pid, 0, parentOfPage.get(pid) || 0);
     parentOfPage.delete(pid);
+  }
+  // pid 1 is the shell, so it is also init: the children it was given (their parent ended before
+  // them) are collected when they end, so that no zombie is left in ps
+  const waiting = new Set();           // pids that runKernel waits for itself
+  let reapTimer = 0;
+  function reapSoon() {
+    clearTimeout(reapTimer);
+    const mine = k;
+    reapTimer = setTimeout(async () => {
+      if (k !== mine) return;
+      for (const p of k.ps ? await k.ps() : []) {
+        if (p.state === "zombie" && p.ppid === 1 && !waiting.has(p.pid) && !pageProcs.has(p.pid) && !parentOfPage.has(p.pid)) k.wait(p.pid);
+      }
+    }, 60);
   }
   async function refreshFs() {
     for (;;) {
@@ -443,6 +461,7 @@ export function createTerminal(root, host) {
         let code = 0;
         for (const a of args) {
           const p = sysFs.abs(a, s.cwd);
+          if (!host.openFile) { await s.err(io, `open: ${t("term_no_editor")}\n`); return 1; }
           if (known.has(p) && host.files()[proj(p)] !== undefined) host.openFile(proj(p));
           else { await s.err(io, `open: ${a}: ${fs.files.has(p) ? t("term_not_text") : t("term_no_file")}\n`); code = 1; }
         }
@@ -631,6 +650,8 @@ export function createTerminal(root, host) {
     const first = node.type === "simple" && node.words.length ? node.words[0].map(p => p.v ?? "").join("") : null;
     const program = first && !s.funcs.has(first) && (!BUILTIN_NAMES.includes(first) || sys.noBuiltins.has(first));
     if (!program) {
+      // the shell's own jobs are processes too: bounded as the kernel bounds programs
+      if (pageProcs.size >= (host.limits?.procs || 64)) { await s.err(io, `sh: fork: ${t("term_eagain")}\n`); return 1; }
       job.leader = await pageProcess(s, [first || "sh"], job, { lead: true });
       c.pid = job.leader;
       pageProcs.set(job.leader, { job, ctl: c.ctl });
@@ -920,11 +941,14 @@ export function createTerminal(root, host) {
         foreground: !!job && !job.pgid && fgJob === job, releasePipes: release });
     } catch (e) {
       for (const id of release) { k.closePipe(id, "w"); k.closePipe(id, "r"); }
+      // 6 (EAGAIN): the kernel's limit of processes
+      if (e.errno === 6) { await s.err(io, `sh: fork: ${t("term_eagain")}\n`); return 1; }
       await s.err(io, `sh: ${argv[0]}: ${e.errno === 45 ? t("term_cannot_exec") : t("term_not_found")}\n`);
       return e.errno === 45 ? 126 : 127;
     }
     // the program holds those pipe ends now
     for (const f of taken) f();
+    waiting.add(pid);
     if (job) {
       job.pids.add(pid); job.all.add(pid);
       if (!job.pgid) job.pgid = pid;
@@ -964,6 +988,7 @@ export function createTerminal(root, host) {
       break;
     }
     job?.pids.delete(pid);
+    waiting.delete(pid);
     if (reads) {
       if (job) job.ttyReads--; else ttyReaders--;
       // lines typed for it that it did not read: the shell takes them, as after a real terminal's program
@@ -1425,7 +1450,7 @@ export function createTerminal(root, host) {
     // a program that ignores SIGTSTP goes on in the foreground; if it stops, the prompt comes back
     if (ttyReading() || reader) startEdit();
   }
-  const saveHistory = () => { try { localStorage.setItem("computr:term-history", JSON.stringify(history.slice(-500))); } catch { /* full */ } };
+  const saveHistory = () => { if (keepHistory) try { localStorage.setItem("computr:term-history", JSON.stringify(history.slice(-500))); } catch { /* full */ } };
   async function submit(line) {
     const text = pending ? pending + "\n" + line : line;
     if (line.trim() && history[history.length - 1] !== line) { history.push(line); saveHistory(); }
@@ -1520,7 +1545,7 @@ export function createTerminal(root, host) {
   function restart() {
     newShell();
     clear();
-    println(t("term_welcome"), "note");
+    if (welcome) println(welcome, "note");
     showPrompt();
   }
   // another project: its files only
@@ -1539,10 +1564,40 @@ export function createTerminal(root, host) {
     restart();
   }
 
-  println(t("term_welcome"), "note");
+  if (welcome) println(welcome, "note");
   showPrompt();
   refit();
+  // a command written at the prompt, not run: the reader presses Enter (or changes it first)
+  function prefill(text) {
+    text = String(text || "").replace(/[\r\n]+/g, " ");
+    const go = (n) => {
+      if (busy) return;
+      if (!ed.anchor) { if (n < 100) setTimeout(() => go(n + 1), 30); return; }
+      ed.buf = text; ed.pos = text.length; render();
+    };
+    go(0);
+  }
+  // a command run as if typed at the prompt and Enter pressed (an embed's Run button). What runs is
+  // sent Ctrl+C first; false when it does not end (a program that ignores SIGINT).
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function run(text) {
+    text = String(text || "").replace(/[\r\n]+/g, " ");
+    if (busy) {
+      interrupt();
+      for (let i = 0; busy && i < 100; i++) await pause(20);
+      if (busy) return false;
+    }
+    if (pending) interrupt();             // a command that went on (if ... without fi): dropped
+    for (let i = 0; (!ed.anchor || busy) && i < 100; i++) await pause(20);
+    if (busy || !ed.anchor) return false;
+    ed.buf = text; ed.pos = text.length; render();
+    enter();
+    return true;
+  }
   return {
+    prefill,
+    run,
+    busy: () => busy,
     focus: () => xt.focus(),
     // another project: a new session
     reset,

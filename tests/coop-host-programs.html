@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>COOP'lu bir sitede derlenmiş programlar</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<!-- A site that isolates its own pages, as cakirefekan.com's playgrounds do: this page is served with
+     COOP same-origin + COEP require-corp (scripts/dev-router.php, /__tests/coop-host*). Such a page
+     cuts a tab its frames open off from them, so "compu.tr'de aç" must carry the programs in the link
+     (#x=). Open at http://127.0.0.1:8093/__tests/coop-host-programs.html (the frames are on localhost).
+     The programs: embed-host-programs/*.wasm, not in the repository (see embed-host-programs.html). -->
+<h1>COOP'lu sayfadaki terminaller</h1>
+<p>Yalnızca programı olan bir terminal (dosya yok):</p>
+<div class="computr" data-mode="terminal" data-editor="false" data-ui="tr" data-title="Sayfa Knocking ile Gizli Kapı"
+  data-program="knock=embed-host-programs/knock.wasm" data-cmd="./knock"></div>
+<p>Daha büyük bir program:</p>
+<div class="computr" data-mode="terminal" data-ui="tr" data-title="Ajan" data-program="agent=embed-host-programs/agent.wasm" data-cmd="./agent"></div>
+<p>Dosyası da olan bir terminal:</p>
+<div class="computr" data-mode="terminal" data-editor="false" data-title="Topla" data-program="topla=embed-host-programs/topla.wasm" data-cmd="./topla &lt; sayilar.txt">
+<pre data-file="sayilar.txt">4 5 6</pre></div>
+<script>
+  var s = document.createElement("script");
+  s.src = "http://localhost:" + location.port + "/embed.js"; s.async = true;
+  document.body.appendChild(s);
+</script>
+</body>
+</html>

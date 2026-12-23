@@ -100,6 +100,9 @@ let ws = (() => {
   return F.pref.get("ws") === "c" ? "c" : "java";
 })();
 let project = null;
+// the first project is open (the terminal waits for it: a panel left open may start it sooner)
+let projectOpened;
+const projectReady = new Promise((r) => { projectOpened = r; });
 const editors = new Map();   // path -> editor wrapper
 const diags = new Map();     // path -> [{line, message, severity}]
 let running = null;          // {handle, cancelled, ended, promise}
@@ -509,6 +512,7 @@ function openProject(p, { save = true } = {}) {
   if (project.active) showEditor(project.active);
   scheduleCheck(project.active, 300);
   scheduleSweep(1500);
+  projectOpened();
 }
 function createProject(name, files, active, hidden = [], access = {}) {
   const p = F.makeProject(uniqueName(name), files, active, ws);
@@ -2073,14 +2077,35 @@ let term = null, termLoad = null;
 // ?prog=<id>: compiled programs an embedded terminal handed over (embed.js data-program, app/handoff.js),
 // put in the terminal's folder; the id stays in the address, so a reload keeps them
 let handed = {};
+// #x=...: programs an embed carried in its link (app/handoff.js packPrograms; a page with COOP
+// same-origin cannot hand them over otherwise). Out of the address at once (it may be hundreds of
+// KB), kept as ?prog= ones are, and ?prog=<id> takes its place: a reload works as with those.
+const hashPrograms = (async () => {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const x = h.get("x");
+  if (x === null) return;
+  h.delete("x");
+  history.replaceState(null, "", location.pathname + location.search + (h.toString() ? "#" + h : ""));
+  try {
+    const H = await import("./handoff.js");
+    const progs = await H.unpackPrograms(x);
+    if (!progs) return;
+    handed = progs;                          // (with no storage, at least in this tab)
+    const id = await H.keep(Object.fromEntries(Object.entries(progs).map(([n, b]) => [n, b.buffer])));
+    const u = new URL(location.href);
+    u.searchParams.set("prog", id);
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+  } catch { /* no storage: the programs do not come */ }
+})();
 const handedReady = (async () => {
+  await hashPrograms;
   const id = new URLSearchParams(location.search).get("prog");
-  if (!id) return;
-  try { handed = (await (await import("./handoff.js")).take(id)) || {}; } catch { handed = {}; }
+  if (!id) { if (term && Object.keys(handed).length) term.reset(); return; }
+  try { handed = (await (await import("./handoff.js")).take(id)) || handed; } catch { /* as it is */ }
   if (term && Object.keys(handed).length) term.reset();
 })();
 function ensureTerm() {
-  termLoad ||= import("./terminal.js").then(M => M.ready.then(() => (term = M.createTerminal($("term"), {
+  termLoad ||= Promise.all([import("./terminal.js"), projectReady]).then(([M]) => M.ready.then(() => (term = M.createTerminal($("term"), {
     files: () => project.files,
     dirs: () => project.dirs,
     hidden: () => project.hidden || [],
@@ -2664,7 +2689,7 @@ addEventListener("storage", (e) => {
   refreshCompiler();
   // no project in the address: an embedded terminal with no files (programs only) gets a new project
   // of its own (openFromEmbed), anything else the last project
-  openSharedFromHash().then((shared) => { if (!shared && !openFromEmbed()) openLastProject(); terminalFromQuery(); })
+  hashPrograms.then(openSharedFromHash).then((shared) => { if (!shared && !openFromEmbed()) openLastProject(); terminalFromQuery(); })
     .finally(() => setTimeout(offerTourOnce, 900));
 })();
 

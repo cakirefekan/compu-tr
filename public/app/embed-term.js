@@ -21,7 +21,8 @@
 // the page engine, a C one (WASI) in the kernel. Not project files: no tab, not in the link to
 // compu.tr; Reset puts them back. One that could not be fetched (null) is named in the first lines.
 // "Open in compu.tr" (and, where the browser cannot isolate this frame, "Open the terminal in
-// compu.tr") takes them along: through /embed/handoff (app/handoff.js), the new tab's terminal has them.
+// compu.tr") takes them along: packed in the link (#x=, app/handoff.js), or through /embed/handoff
+// when they are too big for a link; the new tab's terminal has them.
 // A page with many blocks keeps only some loaded (embed.js): it asks for the files with a tab
 // (computr:state-request -> computr:state) before it unloads this frame and gives them back with the
 // project (computr:project's state), over the page's own files (Reset still brings those back). What
@@ -41,6 +42,7 @@ import { makeT as engineT, explainException } from "/runtime/i18n.js";
 import { wasmKind } from "/app/wasm-kind.js";
 import { makePageLock } from "/app/page-lock.js";
 import { stripOpenButton } from "/app/embed-strip.js";
+import { packPrograms } from "/app/handoff.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -384,6 +386,13 @@ fromHash().then((p) => {
 // The links are plain links kept up to date (the files as the terminal left them): a link opened
 // after an await would be a pop-up to the browser.
 let linkTimer = 0;
+// the programs packed for the link: made once, when they come (the first click already has them)
+const MAX_LINK = 1.5e6;
+let packed = null;
+function packedLink() {
+  if (!Object.keys(programs).length) return Promise.resolve(null);
+  return (packed ||= packPrograms(programs).catch(() => null));
+}
 async function updateOpenLink() {
   if (!start) return;
   try {
@@ -394,7 +403,13 @@ async function updateOpenLink() {
     // no files: the block's title goes along, and compu.tr opens a new project with it (never the
     // reader's last project: their own work)
     const named = data ? "" : "&name=" + encodeURIComponent(start.name || "Terminal");
-    const url = `${location.origin}/?lang=${start.lang}&panel=terminal${named}${cmd ? "&cmd=" + encodeURIComponent(cmd) : ""}${data ? "#p=" + data : ""}`;
+    const base = `${location.origin}/?lang=${start.lang}&panel=terminal${named}${cmd ? "&cmd=" + encodeURIComponent(cmd) : ""}`;
+    // the page's programs in the link itself (#x=, app/handoff.js), so that it is a plain link that
+    // works from any page, one with COOP same-origin too; a link too long for that goes without them
+    // and handOff carries them
+    const x = await packedLink();
+    const hash = [data ? "p=" + data : "", x && base.length + x.length < MAX_LINK ? "x=" + x : ""].filter(Boolean).join("&");
+    const url = base + (hash ? "#" + hash : "");
     $("openBtn").href = url;
     const go = document.querySelector(".term-off .go");
     if (go) go.href = url;
@@ -403,17 +418,18 @@ async function updateOpenLink() {
 $("openBtn").addEventListener("pointerenter", updateOpenLink);
 $("openBtn").addEventListener("click", handOff);
 $("openBtn").addEventListener("auxclick", handOff);
-// the page's programs go with the link: /embed/handoff (a compu.tr tab with no COOP, so it keeps its
-// link to this frame) asks for them, keeps them and opens the link with ?prog=<id>. Without the
-// programs (or when the tab could not be opened here) the link is a plain link.
-// Every way of opening the link from the page carries the programs: a click with or without Ctrl,
-// Cmd or Shift (click) and the middle button (auxclick). Only the browser's own "open in new tab"
-// menu, which a page does not see, opens the plain link.
+// The page's programs go in the link itself (#x=, above): a plain link, whatever the page around
+// sends (COOP same-origin too), and the browser's "open in new tab" menu carries them as well.
+// Only when they are not in it (too big for a link, or still being packed) does a click go through
+// /embed/handoff: a compu.tr tab with no COOP that asks this frame for them, keeps them and opens the
+// link with ?prog=<id>. A page with COOP same-origin cuts that tab off from this frame: it then opens
+// the link as it is (?to=), without the programs.
 function handOff(e) {
   if (!Object.keys(programs).length) return;
   if (e.type === "auxclick" ? e.button !== 1 : e.button !== 0) return;
   const url = e.currentTarget.href;
-  const w = window.open("/embed/handoff", "_blank");
+  if (/[#&]x=/.test(url)) return;          // the link has them
+  const w = window.open("/embed/handoff?to=" + encodeURIComponent(url), "_blank");
   e.preventDefault();
   if (!w) { window.open(url, "_blank", "noopener"); return; }
   const answer = (m) => {

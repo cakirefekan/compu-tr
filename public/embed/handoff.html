@@ -30,10 +30,15 @@ addEventListener("message", async (e) => {
   catch { /* no storage: compu.tr opens without the programs */ }
   location.replace(url.href);
 });
+// the link to open without the programs (?to=, compu.tr's own), when the frame cannot give them: a
+// page around it with COOP same-origin cuts this tab off from it (no opener), or it does not answer
+const fallback = (() => {
+  try { const u = new URL(new URLSearchParams(location.search).get("to") || "/", location.origin); return u.origin === location.origin ? u.href : "/"; }
+  catch { return "/"; }
+})();
 if (opener) opener.postMessage({ type: "computr:handoff-ready" }, location.origin);
-else location.replace("/");
-// the frame did not answer: compu.tr itself
-setTimeout(() => { if (!done) location.replace("/"); }, 10000);
+else location.replace(fallback);
+setTimeout(() => { if (!done) location.replace(fallback); }, 10000);
 </script>
 </body>
 </html>

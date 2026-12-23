@@ -2,7 +2,9 @@
 // Local preview of public/ with the headers the site needs (php -S localhost:8092 scripts/dev-router.php).
 // Cross-origin isolation (COOP + COEP) lets the console use SharedArrayBuffer for real input.
 // The same rules as public/_headers: the embedded editor (/embed/, /embed.js) may be shown in other
-// sites; tests/embed-host*.html stands for such a site (no isolation of its own).
+// sites; tests/embed-host*.html stands for such a site (no isolation of its own), tests/coop-host*.html
+// for one that isolates its own pages (COOP same-origin + COEP, as cakirefekan.com's playgrounds): it
+// gets the default headers below.
 $root = realpath(__DIR__ . '/../public');
 $path = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 $embed = str_starts_with($path, '/embed/') || $path === '/embed';

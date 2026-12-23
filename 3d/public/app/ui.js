@@ -142,6 +142,7 @@ export function createUI(root, opts) {
     <button type="button" class="c3-snap" data-tip="snap" aria-pressed="true">${icon("snap")}</button>
     <select class="c3-step" data-tip="grid" aria-label="${esc(s.grid)}"></select>
   </footer>
+  ${opts.embed ? `<div class="c3-foot" hidden></div>` : ""}
   <div class="c3-tip" role="tooltip" hidden></div>
   <div class="c3-menu" hidden></div>
   <div class="c3-lib" hidden role="menu"></div>
@@ -154,11 +155,22 @@ export function createUI(root, opts) {
       + `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f6feb"/><path d="M12 9c-2.5 0-3 1.2-3 3v1.6c0 1.2-.6 2-2 2.4 1.4.4 2 1.2 2 2.4V20c0 1.8.5 3 3 3M20 9c2.5 0 3 1.2 3 3v1.6c0 1.2.6 2 2 2.4-1.4.4-2 1.2-2 2.4V20c0 1.8-.5 3-3 3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
       + `<span>${long(before)}<b>compu<span>.tr</span></b>${long(after)}</span></a>`;
   }
+  // A narrow frame (420 px or less, as the IDE's embeds): the badge leaves the top bar for a slim strip
+  // at the bottom, with its full text. The same element moves, so its link and tooltip stay.
+  function stripOpenBadge() {
+    const a = $(".c3-open"), foot = $(".c3-foot");
+    if (!a || !foot) return;
+    const home = a.parentNode, mq = matchMedia("(max-width: 420px)");
+    const place = () => { (mq.matches ? foot : home).append(a); foot.hidden = !mq.matches; };
+    mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place);
+    place();
+  }
   function btn(k, label, cls) {
     return `<button type="button" class="c3-b${cls ? " c3-" + cls : ""}" data-act="${k}" data-tip="${k}" aria-label="${esc(tips[k]?.[0] || k)}">${icon(k)}${label ? `<span>${esc(label)}</span>` : ""}</button>`;
   }
   const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
   const view = $(".c3-view");
+  stripOpenBadge();
 
   let ed;
   try { ed = createEditor(view, { t, ui }); }

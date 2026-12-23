@@ -35,6 +35,8 @@ button, input, select { font: inherit; color: inherit; }
 .c3-open svg { width: 15px; height: 15px; flex: none; }
 .c3-open b { font-weight: 650; color: var(--text); }
 .c3-open b span { color: #1f44c4; }
+.c3-foot { display: flex; flex: none; justify-content: flex-end; align-items: center; min-height: 30px; padding: 0 6px; border-top: 1px solid var(--line); background: var(--panel); }
+.c3-foot[hidden] { display: none; }
 :root[data-theme="dark"] .c3-open b span { color: #8db0ff; }
 
 /* task */
@@ -168,5 +170,4 @@ button, input, select { font: inherit; color: inherit; }
   .c3-tools .c3-b span { display: none; }
   .c3-modes button, .c3-views button { padding: 4px 6px; font-size: 12px; }
   .c3-views [data-view="persp"] { display: none; }
-  .c3-open .c3-long { display: none; }
 }

@@ -390,7 +390,10 @@ async function updateOpenLink() {
     const data = Object.keys(state.files).length ? await F.encodeShare({ name: start.name, files: state.files, active: active in state.files ? active : Object.keys(state.files)[0], lang: start.lang, release: start.release, hidden: [...start.hidden], access: start.access }) : null;
     // a command that would run a program the page could not give is not written there
     const cmd = missing.length ? (start.editor ? runCommand() : "") : start.cmd || (start.editor ? runCommand() : "");
-    const url = `${location.origin}/?lang=${start.lang}&panel=terminal${cmd ? "&cmd=" + encodeURIComponent(cmd) : ""}${data ? "#p=" + data : ""}`;
+    // no files: the block's title goes along, and compu.tr opens a new project with it (never the
+    // reader's last project: their own work)
+    const named = data ? "" : "&name=" + encodeURIComponent(start.name || "Terminal");
+    const url = `${location.origin}/?lang=${start.lang}&panel=terminal${named}${cmd ? "&cmd=" + encodeURIComponent(cmd) : ""}${data ? "#p=" + data : ""}`;
     $("openBtn").href = url;
     const go = document.querySelector(".term-off .go");
     if (go) go.href = url;

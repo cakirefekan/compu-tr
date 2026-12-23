@@ -2425,6 +2425,27 @@ async function openSharedFromHash() {
     return false;
   }
 }
+// ?name= (an embedded terminal with no files: its title) or ?prog= with no project in the address: a
+// new, empty project with that name ("Terminal" without one; "<name> 2" when the name is taken), never
+// the reader's last project, which holds their own work. The project of a ?prog= id is remembered, so
+// that a reload of the tab opens it again instead of making another.
+function openFromEmbed() {
+  const q = new URLSearchParams(location.search);
+  const prog = q.get("prog"), name = q.get("name");
+  if (!prog && name === null) return false;
+  const key = prog && /^[0-9a-f]{24}$/.test(prog) ? "prog-project:" + prog : null;
+  const known = key && F.pref.get(key);
+  const old = known && F.loadProject(known);
+  if (old && old.lang === ws) openProject(old);
+  else {
+    const p = createProject(String(name || "").replace(/\s+/g, " ").trim().slice(0, 80) || "Terminal", {}, null);
+    if (key) F.pref.set(key, p.id);
+  }
+  // the name has done its work (a reload with ?prog= finds the project above; without, it is the last one)
+  q.delete("name");
+  history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash);
+  return true;
+}
 addEventListener("hashchange", () => { openSharedFromHash().then((shared) => { if (shared) terminalFromQuery(); }); });
 // ?panel=terminal&cmd=...: a shared project opened from an embedded terminal (embed/terminal.html)
 // comes with its terminal open and the command written at the prompt, not run
@@ -2641,8 +2662,9 @@ addEventListener("storage", (e) => {
   setView("code");
   setStatus("loading");
   refreshCompiler();
-  // ?panel=terminal with no project (an embedded terminal with programs only): over the last project
-  openSharedFromHash().then((shared) => { if (!shared) openLastProject(); terminalFromQuery(); })
+  // no project in the address: an embedded terminal with no files (programs only) gets a new project
+  // of its own (openFromEmbed), anything else the last project
+  openSharedFromHash().then((shared) => { if (!shared && !openFromEmbed()) openLastProject(); terminalFromQuery(); })
     .finally(() => setTimeout(offerTourOnce, 900));
 })();
 

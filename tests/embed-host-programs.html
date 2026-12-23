@@ -12,7 +12,7 @@
        node scripts/build-app.mjs c tests/embed-host-programs/c tests/embed-host-programs/topla.wasm -->
 <h1>Sayfanın verdiği derlenmiş programlar (data-program)</h1>
 <p>Bir Java programı (TeaVM): sayfa motorunda çalışır. <code>topla 2 3</code>, <code>say 3</code> (bir iş parçacığı), <code>bekle</code> (Ctrl+C ile durdurun), <code>cik</code> (çıkış kodu 3) ya da Ctrl+D deneyin.</p>
-<div class="computr" data-mode="terminal" data-program="hesap=embed-host-programs/hesap.wasm" data-cmd="./hesap bir iki" data-ui="tr"></div>
+<div class="computr" data-mode="terminal" data-program="hesap=embed-host-programs/hesap.wasm" data-cmd="./hesap bir iki" data-ui="tr" data-title="Hesap Makinesi"></div>
 
 <p>Bir C programı (WASI): çekirdekte çalışır, girdisi bir dosyadan.</p>
 <div class="computr" data-mode="terminal" data-program="topla=embed-host-programs/topla.wasm" data-cmd="./topla sayilar &lt; sayilar.txt" data-editor="false">

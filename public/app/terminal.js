@@ -154,10 +154,15 @@ export function createTerminal(root, host) {
   }
   let ps2 = false;                     // a command goes on: the "> " prompt
   const prompt = () => (ps2 ? "> " : `computr:${sh.cwd}$ `);
+  // the prompt is drawn once xterm has drawn what came before; a newer showPrompt (a reset right after
+  // the start: the programs or the project came) drops the older one, so the line has one prompt
+  let promptGen = 0;
   function showPrompt() {
     unanchor();
+    const gen = ++promptGen;
     // a program's output that did not end its line
     xt.write("", () => {
+      if (gen !== promptGen) return;
       if (xt.buffer.active.cursorX !== 0) xt.write("\r\n");
       // jobs that ended or stopped in the background
       if (!ps2 && notices.length) {

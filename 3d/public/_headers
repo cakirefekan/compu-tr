@@ -1,0 +1,20 @@
+# 3d.compu.tr: the tool needs no cross-origin isolation of its own. Its frame (/embed/) is shown in
+# other sites, also in isolated ones (COOP + COEP, as cakirefekan.com): it sends COEP and CORP
+# cross-origin, so that such a page may embed it; embed.js may be loaded by any site.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cache-Control: no-cache
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: frame-ancestors 'self'
+/embed/*
+  ! Content-Security-Policy
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/embed.js
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *

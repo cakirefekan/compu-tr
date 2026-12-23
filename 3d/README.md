@@ -1,0 +1,174 @@
+# 3d.compu.tr
+
+Tarayıcıda çalışan, öğretmek için yapılmış, fareyle kullanılan bir 3B modelleme aracı. Kurulum
+yok, hesap yok, sunucu yok. compu.tr kodu sayfalara nasıl gömüyorsa 3d.compu.tr de sahneleri öyle
+gömer: bir ders sayfası her adımda bir sahne, bir görev ve otomatik kontroller verir.
+
+## Yapı
+
+```
+3d/
+  public/                 yayımlanan site (Cloudflare Workers static assets, kendi Worker'ı: compu-3d)
+    index.html            tam ekran araç (sahne bu tarayıcıda saklanır; #x= bağlantısı sahne getirir)
+    embed/index.html      başka sitelere gömülen çerçeve
+    embed.js              sayfaların yüklediği betik (<div class="compu3d">)
+    app/
+      mesh.js             düzlemsel çokgen yüzlü mesh ve işlemleri: çek-it, uzat, inset, üçgenlerden yüzlere
+      boolean.js          birleştirme ve çıkarma (manifold-3d, WebAssembly; ilk kullanıldığında yüklenir)
+      scene.js            sahne biçimi (sayfalarda ve bağlantılarda), nesneler, dönüşümler
+      editor.js           görünüm, seçim, araçlar, yakalama, geri al (three.js)
+      ui.js               araç çubuğu, panel, ipuçları, kısayollar, görev şeridi
+      checks.js           görev kontrolleri
+      strings.js          Türkçe ve İngilizce metinler, ipuçları, kısayol haritaları
+      export.js, link.js  STL / glTF indirme; sahneyi bağlantıda taşıma
+      main.js             sayfa: tam araç ya da gömülü çerçeve
+    vendor/               three.js 0.188 (MIT), three-mesh-bvh 0.10.1 (MIT), manifold-3d 4.0.0 (Apache-2.0)
+  scripts/dev-router.php  yerel önizleme
+  tests/                  birim testleri ve ders deneme sayfası
+```
+
+Araç içinde uzunluklar santimetredir; sahnenin birimi (m, cm, mm) okurun gördüğü ve yazdığı birimdir.
+Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
+
+## Araçlar
+
+- Seç (kutuyla seçim: soldan sağa içinde kalanlar, sağdan sola değenler), Taşı (köşe, kenar ve
+  eksen yakalamalı; "x5" dizi kopya), Döndür, Ölçekle.
+- Dikdörtgen, Daire, Çizgi: yere çizilen yüz bir nesne olur; bir yüzün üzerine çizilen şekil o yüzü
+  böler (`boolean.js` `splitFace`, manifold-3d'nin 2B işlemleriyle). Bölünen yüz içeri itilip öbür
+  tarafa ulaşınca açıklık açılır (`punchThrough`): kapı, pencere.
+- Çek-it, Uzat, İçe kopyala, Ölç; birleştirme, çıkarma, kesişim.
+- Bileşen: aynı mesh'i paylaşan kopyalar (birini değiştirince hepsi değişir); Benzersiz yap.
+- Gövde denetimi (açık kenarlar kırmızı), Gövdeyi onar, Temizle (aynı düzlemdeki yüzleri birleştirir).
+- Birimler (m/cm/mm, "4,5 m" gibi birimli giriş), ölçeğe göre büyüyen ızgara, iki fare düzeni
+  (Kolay; CAD: orta tuş döndürür, sol tuş kutuyla seçer).
+
+## Nesne modeli
+
+Grup, bileşen ve katman yok. Her şey bir nesnedir ve dört soruyu dört alanla cevaplar
+(app/kinds.js, app/scene.js):
+
+| Soru | Alan | Kullanıcının gördüğü |
+|---|---|---|
+| Nedir? | `kind` | panelde "Nedir?": Biçim, Duvar, Döşeme, Kolon, Pencere, Mobilya, Mekan, Takım, Kat... |
+| Nereye ait? | `parent` | tek ağaç: Kat › Takım › parça; çift tıklama içine girer, Esc çıkar, dışarısı soluk |
+| Neyle aynı? | `type` | kopya her zaman eştir; biçim değişince "Hepsi / Yalnız bu" (yerleştirilen şeylerde Hepsi önce seçili) |
+| Neyin içinde? | `host` + `void` | pencere, kapı, boşluk duvara bağlıdır; açıklık türetilir: taşınınca taşınır, silinince duvar kapanır |
+
+Katlar (`storey`) kotlu birer nesnedir; ilk kat eklenince var olan her şey Zemin Kat olur, yeni
+çizimler içinde bulunulan katın döşemesine yapılır. Eski sahneler okunurken `comp` tipe, `group`
+bir Takım'a çevrilir. Ayrıntılı gerekçe oturum notunda: architect-object-model.md.
+
+Ölçülü biçimler (app/recipes.js): Duvar (yol, kalınlık, yükseklik), Döşeme (taslak, kalınlık),
+Mekan (taslak, yükseklik; saydam hava hacmi, alanı ve hacmi panelde), Kolon (genişlik, derinlik,
+yükseklik). Duvar, Döşeme ve Mekan araçları bunları katın döşemesine çizer; bir kutu "Nedir?"
+ile duvara çevrilince ölçüleri tanınır (tanınmazsa serbest biçimli bir duvar olur). Çek-it ölçü
+değiştirir: duvarın üstü yüksekliği, ucu uzunluğu, yanı kalınlığı. Ölçülerin söyleyemediği bir
+değişiklik (inset, yuvarlama) onu serbest biçime çevirir; türü aynı kalır. Parçaya ait ölçüler
+(yol, yükseklik) yalnız onu, tipe ait olanlar (kalınlık) seçime göre bütün eşlerini değiştirir.
+Ölçülü bir duvarın açıklıkları her değişiklikte tariften yeniden kesilir. Henüz yapılmayan: kat
+yüksekliğine bağlı duvar yüksekliği, duvar birleşimlerinin temizlenmesi, kayıtlı görünümler, tür
+bazlı gizleme, pencerenin duvar boyunca kaydırılması ve "sığmıyor" durumu.
+
+## Gömmek
+
+```html
+<script src="https://3d.compu.tr/embed.js" async></script>
+<div class="compu3d" data-ui="tr" data-title="Çek-it" data-tools="pushpull"
+     data-task="Kutunun üst yüzünü çekerek yüksekliğini 3 yapın.">
+  <script type="application/json" data-scene>{"objects": [{"name": "Kutu", "box": [2, 2, 2]}]}</script>
+  <pre data-check>height(Kutu) = 3
+faces(Kutu) = 6</pre>
+</div>
+```
+
+- Sahne: satır içi JSON ya da `data-scene="/sahneler/adim3.json"` gibi bir adres. Nesneler:
+  `box: [g, d, y]`, `cylinder: [r, y]`, `sphere: r`, `plane: [g, d]` ya da `mesh: {v, f}`;
+  `at`, `rot` (derece), `color`, `name`.
+- Kontroller (`app/checks.js`): `height`, `width`, `depth`, `size`, `position`, `rotation`, `faces`,
+  `volume`, `closed`, `made`, `count`, `selected`, `view`, `views`, `exported`, `twins` (`instances`),
+  `items`, `length`, `thickness`, `area`, `sill`; türle: `count(Pencere, kat = "1. Kat")`,
+  `count(Kapı, bağlı = "Kuzey Duvar")`, `height(Duvar "Kuzey Duvar")`, `height(Duvar)` (bütün duvarlar),
+  `area(Mekan "Salon") >= 12`; `=`, `>=`, `<=`,
+  `± tolerans`. Çerçeve her değişiklikten sonra kontrol eder; görev bitince şerit yeşile döner,
+  "Kontrol et" eksik olanı kırmızıyla söyler. Sayfa `compu3d:check` olayını (`detail.ok`) dinleyebilir.
+- `data-tools`: gösterilecek araçlar (`select move rotate scale rect circle line pushpull extrude
+  inset measure box cylinder sphere plane union difference intersection duplicate component unique
+  repair cleanup delete`); Seç, kipler ve görünümler hep vardır. `data-nav="cad"`: CAD fare düzeni.
+- Birim: sahne JSON'unun `"unit"` alanı (`m`, `cm`, `mm`); sayılar, okurun yazdığı değerler ve
+  kontroller o birimdedir. Bileşenler: `"comp"` ve paylaşılan mesh'ler için `"defs"`.
+- "3d.compu.tr'de aç" sahneyi okurun bıraktığı haliyle, görevle birlikte bağlantının içinde taşır
+  (`#x=`, deflate-raw + base64url); kendini yalıtan sayfalarda (COOP) da çalışır.
+- Sayfada en fazla 3 çerçeve yüklü kalır (tarayıcılar aynı anda az sayıda 3B görünüme izin verir).
+  Uzaklaşan çerçeve sahnesinin bir resmini bırakır, geri gelince okurun işiyle yüklenir.
+
+## Eklentisiz: eklentilerle kapatılan ihtiyaçlar yerleşik
+
+SketchUp kullanıcılarının eklentiyle kapattığı ihtiyaçları amaçlarına bakarak, kendi yöntemlerimizle
+ve kendi adlarımızla yerleşik yapıyoruz (hiçbir eklentinin kodu, arayüzü ya da simgesi alınmaz).
+Ayrıntılı ihtiyaç kataloğu ve kaynaklar oturum notlarında: plugin-goals.md, sketchup-criticisms.md.
+
+| İhtiyaç grubu | Durum |
+|---|---|
+| 1. Düzenlenebilir eğriler | var: Eğri aracı (noktalardan geçen / noktaların çektiği / düz), noktalar Nokta kipinde taşınır |
+| 2. Eğri bakımı: kaynakla, sadeleştir, ters çevir | kısmen: Kaynakla; sadeleştirme ve yön çevirme sırada |
+| 3. Kenarlardan yüz yapmak | kısmen: Yüz yap (kapalı düz eğriden); toplu döngü bulma sırada |
+| 4. İçe aktarımda boşluk ve kusur onarımı | kısmen: Gövdeyi onar (nokta birleştirme, T-birleşim, delik kapatma) |
+| 5. Temizlik | var: Temizle (aynı düzlemdeki yüzleri birleştirir, gereksiz noktaları siler) |
+| 6. Kapalı gövde denetimi, yüz yönü | var: açık kenarlar kırmızı, Gövdeyi onar yüz yönünü de düzeltir, hacim panelde |
+| 7. Çoklu yüz çek-it, kalınlaştırma | sırada |
+| 8. Süpürme, döndürme (torna), boru | kısmen: Süpür (profil + yol, gönye köşeli); torna ve boru sırada |
+| 9. Profiller arası geçiş (loft) | sırada |
+| 10. Kenar yuvarlatma ve pah | var: Yuvarla, Pahla (dışbükey kenarlar; köşe birleşimleri sırada) |
+| 11. Biçim bozma: sivriltme, burma, bükme | sırada |
+| 12. Nokta düzenleme, yumuşak seçim, alt bölme | kısmen: Nokta kipi, Ayrıntı ekle; yumuşak seçim sırada |
+| 13. Eş yükseltiden arazi, arazi analizi | var: Arazi, Izgara yüzey, Kabart, Damga, Döşe, Ayrıntı ekle, Kenarı çevir; eğim renklendirme sırada |
+| 14. Eğri yüzey üzerine çizim, yüze izdüşüm | kısmen: Döşe (yukarıdan izdüşüm) |
+| 15. Duvarda açıklık, pencereye bağlı | var: pencere, kapı ve itilerek açılan boşluk duvara bağlı; açıklık birlikte taşınır, silinince duvar kapanır |
+| 16. Mimari üreticiler: merdiven, çatı, korkuluk | kısmen: Merdiven; çatı ve korkuluk sırada |
+| 17. Kesit, poşe, dilimleme | kısmen: Kesit düzlemi (yüze paralel ya da yükseklikte plan); poşe ve dilim sırada |
+| 18. Açınım, lazer/CNC hazırlığı | sırada |
+| 19. Bileşeni koruyan boolean | kısmen: birleştirme, çıkarma, kesişim; sonuç bağımsız nesne olur |
+| 20. Seçim yardımcıları | kısmen: kutuyla seçim (pencere ve kesişen), bağlı yüzler (çift tıklama) |
+| 21. Bileşen yönetimi | var: tip ve eşler (her kopya eş, Hepsi / Yalnız bu), kütüphane öğelerinin ölçüleri eşlerle birlikte |
+| 22. Hassas dönüşümler, dizi | kısmen: değer girişi, eksen kilidi, "x5" ve "/5" dizi; ayna, hizala, dairesel dizi sırada |
+| 23. Yüz bölme, 2B çizim | kısmen: yüze dikdörtgen, daire, çizgi çizerek bölme |
+| 24. Malzeme ve doku | sırada (şimdilik nesne başına renk, cam saydamlığı) |
+| 25. Ölçüm ve metraj | kısmen: Ölç, hacim, yüz sayısı; alan ve açı sırada |
+| 26. Kenar görünümü (yumuşat/sertleştir) | var: nesne başına yumuşatma açısı, düz yerlerdeki kenarları gizleme |
+
+Kütüphane (kendi ölçülü üreticilerimiz, model dosyası yok): pencere, kapı, masa, sandalye, koltuk,
+yatak, dolap, kitaplık, mutfak tezgahı, merdiven, saksı bitki. Öğeler grup olarak gelir, ölçüleri
+panelden değişir; aynı öğenin kopyaları birlikte değişir ("Bu öğeyi ayır" ile ayrılır).
+
+## SketchUp eleştirilerine cevaplarımız
+
+| Eleştiri (2022-2026) | 3d.compu.tr |
+|---|---|
+| Yalnızca abonelik, her yıl zam | ücretsiz, hesap yok, kaynak açık (Apache-2.0) |
+| Zayıf bırakılmış ücretsiz web sürümü | tek sürüm: tarayıcıdaki araç tam araçtır |
+| Temel araçlar eklentide | yerleşik (yukarıdaki tablo) |
+| Büyük modellerde yavaşlık | kısmen: talep üzerine çizim, BVH ile seçim; örnekleme ve Web Worker sırada |
+| LayOut hantal | sırada: aynı araçta pafta; şimdilik kesit ve ortografik görünümler |
+| Eğriler parçalı | eğriler saklanır, çizimde parçalanır; NURBS yok |
+| Kırılgan geometri (küçük yüzler, ters yüzler) | sahne boyutuna göre tolerans, yüz yönü onarımı, kapalı gövde denetimi |
+| Parametrik geçmiş yok | kısmen: kütüphane öğeleri ölçüden üretilir, yeniden düzenlenir |
+| Zayıf BIM/IFC | sırada (nesne modeli kararından sonra) |
+| Kapalı dosya biçimi | açık JSON sahne biçimi; STL, glTF, OBJ dışa aktarma |
+| Hesap ve çevrimiçi zorunluluğu | hesap yok; çevrimdışı çalışma sırada |
+| Grup, bileşen, katman karışıklığı | var: tek ağaç, "Nedir?", eşler, bağlı olduğu yer, katlar (yukarıda Nesne modeli) |
+
+## Yerelde
+
+```
+php -S localhost:8095 3d/scripts/dev-router.php       # araç: http://localhost:8095/
+php -S localhost:8096 3d/scripts/dev-router.php       # gömen bir site gibi: http://localhost:8096/__tests/dersler.html
+for t in 3d/tests/*.test.mjs; do node $t; done
+node 3d/tests/build-lessons.mjs                        # iki ders deneme sayfasını yeniden yazar: dersler.html, mimari.html
+```
+
+## Yayın
+
+`3d/` klasöründen `npx --yes wrangler@4 deploy`. Özel alan adı (3d.compu.tr) DNS kaydını ve
+sertifikasını kendisi kurar; compu.tr bölgesi aynı Cloudflare hesabında olduğu için panelde bir şey
+yapmak gerekmez.

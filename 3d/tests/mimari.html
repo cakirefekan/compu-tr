@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mimari modellemeye giriş · deneme sayfası</title>
+<style>
+body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1f27; background: #fff; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 20px 80px; }
+h1 { font-size: 30px; margin: 10px 0 6px; }
+h2 { font-size: 21px; margin: 40px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e3e6eb; display: flex; align-items: center; gap: 10px; }
+.state { font-size: 13px; font-weight: 600; padding: 1px 9px; border-radius: 99px; }
+.state.ok { background: #e5f6ea; color: #157f3b; }
+.lead { color: #475467; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0; padding: 0; list-style: none; }
+.progress li a { display: inline-block; padding: 2px 10px; border: 1px solid #d0d5dd; border-radius: 99px; color: inherit; text-decoration: none; font-size: 14px; }
+.progress li.ok a { background: #e5f6ea; border-color: #7fcf9a; color: #157f3b; }
+ul { padding-left: 22px; } li { margin: 4px 0; }
+.note { background: #f4f8fb; border: 1px solid #9db4c8; border-radius: 6px; padding: 10px 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Mimari modellemeye giriş</h1>
+<p class="lead">Bir zemin planından duvarları, kapı ve pencere açıklıklarını, tekrar eden kolonları kuran yedi adım. Birim metredir. Her adım bir öncekinin bittiği yerden başlar; görev bitince sahnenin üstündeki şerit yeşile döner.</p>
+<div class="note">Araçların ne yaptığını görmek için düğmelerin üzerine gelin ya da dokunun: her düğme kendini bir ipucuyla anlatır. Takıldığınızda sahneyi <b>3d.compu.tr'de aç</b> bağlantısıyla tam ekranda açabilirsiniz.</div>
+<ol class="progress"><li data-for="1"><a href="#adim-1">1. Zemin</a></li><li data-for="2"><a href="#adim-2">2. Hacim</a></li><li data-for="3"><a href="#adim-3">3. Duvarlar</a></li><li data-for="4"><a href="#adim-4">4. Kapı</a></li><li data-for="5"><a href="#adim-5">5. Pencere</a></li><li data-for="6"><a href="#adim-6">6. Kolonlar</a></li><li data-for="7"><a href="#adim-7">7. Onarım</a></li></ol>
+
+<section class="step" id="adim-1">
+  <h2>1. Zemini çizmek <span class="state" data-for="1" aria-live="polite"></span></h2>
+  <p>Bir mimari model çoğu zaman bir planla başlar. Birim bu sayfada metre: yazdığınız her sayı metredir, isterseniz birimini de yazabilirsiniz (&quot;450 cm&quot;).</p>
+  <div class="compu3d" data-ui="tr" data-title="Zemin" data-tools="rect" data-task="Dikdörtgen aracıyla yere 5 m × 4 m'lik bir zemin çizin. İlk köşeye tıklayın, sonra 5x4 yazıp Enter'a basın." data-step="1">
+    <script type="application/json" data-scene>{"unit":"m","objects":[]}</script>
+    <pre data-check>count = 1
+width(*) = 5
+depth(*) = 4
+faces(*) = 1</pre>
+  </div>
+  <ul><li>Dikdörtgen aracı yere çizince tek yüzlü bir nesne yapar. Boyutları fareyle çizerken pencerenin altındaki <b>Değer</b> kutusu gösterir.</li><li>SketchUp'ta aynı araç Rectangle (R), Rhino'da Rectangle komutudur. Burada da kısayolu R'dir.</li></ul>
+</section>
+
+<section class="step" id="adim-2">
+  <h2>2. Duvar yüksekliği <span class="state" data-for="2" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: Çek-it aracı açıldı. Yerdeki zemin yukarı çekilince bir hacim olur.</p>
+  <div class="compu3d" data-ui="tr" data-title="Hacim" data-tools="pushpull" data-task="Zemini Çek-it ile 2,8 m yukarı çekin: zemine tıklayın, 2,8 yazıp Enter'a basın." data-step="2">
+    <script type="application/json" data-scene>{"unit":"m","objects":[{"id":"x0","name":"Zemin","color":"#d9cbb5","at":[2.5,2,0],"mesh":{"v":[[-2.5,-2,0],[2.5,-2,0],[2.5,2,0],[-2.5,2,0]],"f":[[0,1,2,3]]}}]}</script>
+    <pre data-check>height(*) = 2.8
+faces(*) = 6
+closed(*) = yes</pre>
+  </div>
+  <ul><li>Tek başına duran bir yüz çekilince altı da kapanır: sonuç kapalı bir gövdedir.</li><li>SketchUp'ta Push/Pull, Rhino 8'de PushPull, Blender'da Extrude Manifold aynı işi yapar.</li></ul>
+</section>
+
+<section class="step" id="adim-3">
+  <h2>3. Duvar kalınlığı <span class="state" data-for="3" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: İçe kopyala (inset) açıldı. Duvarlar bir hacmin içi boşaltılarak yapılır.</p>
+  <div class="compu3d" data-ui="tr" data-title="Duvarlar" data-tools="inset pushpull" data-task="Üst yüze 0,2 m inset yapın; sonra ortadaki iç yüzü Çek-it ile 2,8 m aşağı itin. Yüz zeminden çıkınca içi boşalır, geriye 20 cm'lik duvarlar kalır." data-step="3">
+    <script type="application/json" data-scene>{"unit":"m","objects":[{"id":"x0","name":"Oda","kind":"wall","color":"#d9cbb5","at":[2.5,2,0],"mesh":{"v":[[-2.5,-2,0],[2.5,-2,0],[2.5,2,0],[-2.5,2,0],[-2.5,-2,2.8],[2.5,-2,2.8],[2.5,2,2.8],[-2.5,2,2.8]],"f":[[0,3,2,1],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]]}}]}</script>
+    <pre data-check>volume(Oda) = 9.632
+closed(Oda) = yes
+height(Oda) = 2.8</pre>
+  </div>
+  <ul><li>Bir yüzü öbür tarafa kadar itmek orada bir açıklık açar: iç yüz ile alt yüz buluşur ve ikisi de kalkar.</li><li>Fareyle iterken yüz arka tarafa yaklaşınca <b>Arka yüz: delip geç</b> yazısı çıkar ve oraya yakalanır.</li><li>SketchUp'ta duvar kalınlığı için Offset (F) aracı kullanılır; inset aynı işi yapar.</li></ul>
+</section>
+
+<section class="step" id="adim-4">
+  <h2>4. Kapı açmak <span class="state" data-for="4" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: duvarlar hazır. Açıklıklar duvarın yüzüne çizilip içeri itilerek açılır.</p>
+  <div class="compu3d" data-ui="tr" data-title="Kapı" data-tools="rect pushpull measure" data-task="Ön duvara, yere değen 0,9 m × 2,1 m'lik bir kapı dikdörtgeni çizin ve 0,2 m içeri iterek duvardan geçirin." data-step="4">
+    <script type="application/json" data-scene>{"unit":"m","objects":[{"id":"x0","name":"Oda","kind":"wall","color":"#d9cbb5","at":[2.5,2,0],"mesh":{"v":[[-2.5,2,0],[2.5,2,0],[2.5,-2,0],[-2.5,-2,0],[2.3,1.8,0],[-2.3,1.8,0],[-2.3,-1.8,0],[2.3,-1.8,0],[2.5,-2,2.8],[-2.5,-2,2.8],[2.5,2,2.8],[-2.5,2,2.8],[2.3,-1.8,2.8],[-2.3,-1.8,2.8],[2.3,1.8,2.8],[-2.3,1.8,2.8]],"f":[[[0,1,2,3],[4,5,6,7]],[3,2,8,9],[2,1,10,8],[1,0,11,10],[0,3,9,11],[9,8,12,13],[8,10,14,12],[10,11,15,14],[11,9,13,15],[13,12,7,6],[12,14,4,7],[14,15,5,4],[15,13,6,5]]}}]}</script>
+    <pre data-check>volume(Oda) = 9.254
+closed(Oda) = yes</pre>
+  </div>
+  <ul><li>Bir yüzün üzerine çizilen dikdörtgen o yüzü böler: duvarın yüzü ikiye ayrılır.</li><li>Kapı duvarın alt kenarına değdiğinde araç alt yüzü de doğru böler; gövde kapalı kalır.</li><li>SketchUp'ta bu iş için Eneroth Openings gibi eklentiler kurulur; burada yerleşiktir.</li></ul>
+</section>
+
+<section class="step" id="adim-5">
+  <h2>5. Pencere açmak <span class="state" data-for="5" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: kapı açıldı. Pencere de aynı yolla açılır, yalnızca yerden yüksektedir.</p>
+  <div class="compu3d" data-ui="tr" data-title="Pencere" data-tools="rect pushpull measure" data-task="Sağ duvara 1,2 m × 1,2 m'lik bir pencere çizin (alt kenarı yerden 0,9 m yukarıda) ve duvardan geçirin. Yüksekliği Ölç aracıyla kontrol edebilirsiniz." data-step="5">
+    <script type="application/json" data-scene>{"unit":"m","objects":[{"id":"x0","name":"Oda","kind":"wall","color":"#d9cbb5","at":[2.5,2,0],"mesh":{"v":[[-2.5,2,0],[2.5,2,0],[2.5,-2,0],[-0.6,-2,0],[-1.5,-2,0],[-2.5,-2,0],[2.3,1.8,0],[-2.3,1.8,0],[-2.3,-1.8,0],[-1.5,-1.8,0],[-0.6,-1.8,0],[2.3,-1.8,0],[-2.5,-2,2.8],[-1.5,-2,2.1],[-0.6,-2,2.1],[2.5,-2,2.8],[2.5,2,2.8],[-2.5,2,2.8],[2.3,-1.8,2.8],[-2.3,-1.8,2.8],[2.3,1.8,2.8],[-2.3,1.8,2.8],[-0.6,-1.8,2.1],[-1.5,-1.8,2.1]],"f":[[[0,1,2,3,4,5],[6,7,8,9,10,11]],[12,5,4,13,14,3,2,15],[2,1,16,15],[1,0,17,16],[0,5,12,17],[12,15,18,19],[15,16,20,18],[16,17,21,20],[17,12,19,21],[18,11,10,22,23,9,8,19],[18,20,6,11],[20,21,7,6],[21,19,8,7],[13,4,9,23],[4,3,10,9],[3,14,22,10],[14,13,23,22]]}}]}</script>
+    <pre data-check>volume(Oda) = 8.966
+closed(Oda) = yes</pre>
+  </div>
+  <ul><li>Dikdörtgenin ilk köşesini duvarın alt kenarından 0,9 m yukarı koymak için önce bir kenar noktasına yakalayıp sonra sayı yazabilirsiniz; ya da çizip Taşı ile yerine götürebilirsiniz.</li><li>Kontrol, odanın hacmine bakar: pencere tam 1,2 × 1,2 m ise hacim tutar.</li></ul>
+</section>
+
+<section class="step" id="adim-6">
+  <h2>6. Kolonlar: eşler ve dizi <span class="state" data-for="6" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: odanın önüne bir kolon geldi. Bir şeyin kopyası her zaman onun eşidir: biçimi birinde değişince araç sorar, hepsi mi değişsin, yalnız bu mu?</p>
+  <div class="compu3d" data-ui="tr" data-title="Kolonlar" data-tools="select move duplicate" data-task="Kolonu seçip Kopyala'ya basın, kopyayı X yönünde 1,2 m taşıyın (M, X, 1,2, Enter) ve x3 yazıp Enter'a basın: toplam 4 kolon." data-step="6">
+    <script type="application/json" data-scene>{"unit":"m","objects":[{"id":"x0","name":"Oda","kind":"wall","color":"#d9cbb5","at":[2.5,2,0],"mesh":{"v":[[-2.5,2,0],[2.5,2,0],[2.5,-2,0],[-0.6,-2,0],[-1.5,-2,0],[-2.5,-2,0],[2.3,1.8,0],[-2.3,1.8,0],[-2.3,-1.8,0],[-1.5,-1.8,0],[-0.6,-1.8,0],[2.3,-1.8,0],[-2.5,-2,2.8],[-1.5,-2,2.1],[-0.6,-2,2.1],[2.5,-2,2.8],[2.5,2,2.8],[2.5,-0.6,0.9],[2.5,-0.6,2.1],[2.5,0.6,2.1],[2.5,0.6,0.9],[-2.5,2,2.8],[2.3,-1.8,2.8],[-2.3,-1.8,2.8],[2.3,1.8,2.8],[-2.3,1.8,2.8],[-0.6,-1.8,2.1],[-1.5,-1.8,2.1],[2.3,0.6,0.9],[2.3,0.6,2.1],[2.3,-0.6,2.1],[2.3,-0.6,0.9]],"f":[[[0,1,2,3,4,5],[6,7,8,9,10,11]],[12,5,4,13,14,3,2,15],[[15,2,1,16],[17,18,19,20]],[1,0,21,16],[0,5,12,21],[12,15,22,23],[15,16,24,22],[16,21,25,24],[21,12,23,25],[22,11,10,26,27,9,8,23],[[24,6,11,22],[28,29,30,31]],[24,25,7,6],[25,23,8,7],[13,4,9,27],[4,3,10,9],[3,14,26,10],[14,13,27,26],[18,17,31,30],[17,20,28,31],[20,19,29,28],[19,18,30,29]]}},{"id":"x1","name":"Kolon","kind":"column","color":"#8a8f99","at":[1,-1,0],"mesh":{"v":[[0.15,0,0],[0.15,0,2.8],[0.144889,0.038823,0],[0.144889,0.038823,2.8],[0.129904,0.075,0],[0.129904,0.075,2.8],[0.106066,0.106066,0],[0.106066,0.106066,2.8],[0.075,0.129904,0],[0.075,0.129904,2.8],[0.038823,0.144889,0],[0.038823,0.144889,2.8],[0,0.15,0],[0,0.15,2.8],[-0.038823,0.144889,0],[-0.038823,0.144889,2.8],[-0.075,0.129904,0],[-0.075,0.129904,2.8],[-0.106066,0.106066,0],[-0.106066,0.106066,2.8],[-0.129904,0.075,0],[-0.129904,0.075,2.8],[-0.144889,0.038823,0],[-0.144889,0.038823,2.8],[-0.15,0,0],[-0.15,0,2.8],[-0.144889,-0.038823,0],[-0.144889,-0.038823,2.8],[-0.129904,-0.075,0],[-0.129904,-0.075,2.8],[-0.106066,-0.106066,0],[-0.106066,-0.106066,2.8],[-0.075,-0.129904,0],[-0.075,-0.129904,2.8],[-0.038823,-0.144889,0],[-0.038823,-0.144889,2.8],[0,-0.15,0],[0,-0.15,2.8],[0.038823,-0.144889,0],[0.038823,-0.144889,2.8],[0.075,-0.129904,0],[0.075,-0.129904,2.8],[0.106066,-0.106066,0],[0.106066,-0.106066,2.8],[0.129904,-0.075,0],[0.129904,-0.075,2.8],[0.144889,-0.038823,0],[0.144889,-0.038823,2.8]],"f":[[0,2,3,1],[2,4,5,3],[4,6,7,5],[6,8,9,7],[8,10,11,9],[10,12,13,11],[12,14,15,13],[14,16,17,15],[16,18,19,17],[18,20,21,19],[20,22,23,21],[22,24,25,23],[24,26,27,25],[26,28,29,27],[28,30,31,29],[30,32,33,31],[32,34,35,33],[34,36,37,35],[36,38,39,37],[38,40,41,39],[40,42,43,41],[42,44,45,43],[44,46,47,45],[46,0,1,47],[46,44,42,40,38,36,34,32,30,28,26,24,22,20,18,16,14,12,10,8,6,4,2,0],[1,3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47]]}}]}</script>
+    <pre data-check>twins(Kolon) = 4
+count(Kolon) = 4</pre>
+  </div>
+  <ul><li>Kopya taşındıktan sonra "x3" aynı aralıkla iki kopya daha yapar, "/3" ise aradaki mesafeyi üçe böler.</li><li>Kolonlardan birinin üst yüzünü çekerseniz panel sorar: Hepsi ya da Yalnız bu. Kolon gibi yerleştirilen şeylerde Hepsi önce seçilidir; dördü birden uzar.</li><li>SketchUp'taki grup ve bileşen ayrımı burada yok: her kopya eştir, karar biçim değiştiği anda verilir.</li></ul>
+</section>
+
+<section class="step" id="adim-7">
+  <h2>7. Gövde denetimi ve temizlik <span class="state" data-for="7" aria-live="polite"></span></h2>
+  <p>Başka programlardan gelen ya da hızlı çizilen modellerde delikler ve gereksiz bölünmüş yüzler olur. Kapalı olmayan bir gövde 3B baskıya ve boolean'a girmez.</p>
+  <div class="compu3d" data-ui="tr" data-title="Onarım" data-tools="select repair cleanup" data-task="Duvar parçasını seçin: açık kenarları kırmızı görünür. Gövdeyi onar ile üstünü kapatın, sonra Temizle ile ön yüzdeki gereksiz bölmeyi kaldırın." data-step="7">
+    <script type="application/json" data-scene>{"unit":"m","objects":[{"id":"x0","name":"Parça","color":"#d9cbb5","at":[0,0,0],"mesh":{"v":[[-1,-0.1,0],[-1,0.1,0],[1,0.1,0],[1,-0.1,0],[1,-0.1,2.8],[-1,-0.1,2.8],[1,0.1,2.8],[-1,0.1,2.8],[0,-0.1,2.8],[0,-0.1,0]],"f":[[0,1,2,3,9],[8,9,3,4],[3,2,6,4],[2,1,7,6],[1,0,5,7],[5,0,9,8]]}}]}</script>
+    <pre data-check>closed(Parça) = yes
+faces(Parça) = 6</pre>
+  </div>
+  <ul><li>SketchUp kullanıcıları bu işler için Solid Inspector ve CleanUp eklentilerini kurar; burada ikisi de yerleşiktir.</li><li>Sağdaki panel her nesnenin kapalı gövde olup olmadığını ve kaç açık kenarı olduğunu söyler.</li></ul>
+</section>
+</main>
+<script>
+// the step's state from the frame's checks (compu3d:check on the block)
+document.addEventListener("compu3d:check", function (e) {
+  var n = e.target.getAttribute("data-step"), ok = e.detail.ok;
+  document.querySelectorAll('[data-for="' + n + '"]').forEach(function (el) {
+    el.classList.toggle("ok", ok);
+    if (el.classList.contains("state")) el.textContent = ok ? "✓ Tamamlandı" : "";
+  });
+});
+</script>
+<script>
+// the tool: 3d.compu.tr, or the local one (?origin=http://localhost:8095)
+(function () {
+  var o = new URLSearchParams(location.search).get("origin") || (location.hostname === "localhost" ? "http://localhost:8095" : "https://3d.compu.tr");
+  var s = document.createElement("script");
+  s.src = o + "/embed.js"; s.async = true; s.crossOrigin = "anonymous";
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

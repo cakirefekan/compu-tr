@@ -1,0 +1,129 @@
+// 3d.compu.tr: the page. At / the full tool (the scene is kept in this browser; a link with #x=
+// brings a scene, a lesson's task too). At /embed/ the frame that embed.js puts in other sites:
+// it gets its scene and task from the page around it (postMessage), says when the task is done,
+// and gives its scene back when the page unloads it (at most a few frames stay loaded).
+// Frame messages, all with the frame's id:
+//   frame -> page: compu3d:ready, compu3d:check {ok}, compu3d:busy {busy}, compu3d:state {n, state, thumb}
+//   page -> frame: compu3d:project {project: {scene, task, check, title, tools}, state?}, compu3d:state-request {n}
+import { createUI, localStore } from "./ui.js";
+import * as SC from "./scene.js";
+import { pack, unpack } from "./link.js";
+
+const q = new URLSearchParams(location.search);
+const embed = location.pathname.startsWith("/embed");
+const frameId = q.get("id");
+const pick = (x) => (x === "tr" || x === "en" ? x : null);
+const ui = pick(q.get("ui")) || (!embed && pick(localStore("lang"))) || ((navigator.languages || [navigator.language || "tr"]).some(l => /^tr\b/i.test(l)) ? "tr" : "en");
+document.documentElement.lang = ui;
+
+function applyTheme(v) {
+  const want = v === "light" || v === "dark" ? v : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = want;
+  app?.ed.setTheme(want === "dark");
+}
+let app = null;
+applyTheme(pick2(q.get("theme")) || (!embed && localStore("theme")) || "auto");
+function pick2(x) { return x === "light" || x === "dark" ? x : null; }
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => applyTheme(pick2(q.get("theme")) || (!embed && localStore("theme")) || "auto"));
+
+let project = { scene: null, task: "", check: "", title: "", tools: null, nav: "" };
+const tell = (msg) => { if (frameId && parent !== window) parent.postMessage({ ...msg, id: frameId }, "*"); };
+
+app = createUI(document.getElementById("app"), {
+  ui, embed,
+  get title() { return project.title; },
+  onChange: (why) => { changed(why); },
+  onCheck: (ok) => tell({ type: "compu3d:check", ok }),
+  onShare: share,
+  onTheme: (v) => applyTheme(v),
+  onLang: () => location.reload(),
+});
+applyTheme(pick2(q.get("theme")) || (!embed && localStore("theme")) || "auto");
+const ed = app.ed;
+// local testing only: the page's scripts can reach the editor
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.compu3dTest = { app, ed };
+const names = app.shapeNames();
+
+// ---------- after a change: save, check, the link ----------
+let saveTimer = 0, linkTimer = 0;
+function changed(why) {
+  if (!app) return;
+  app.runChecks();
+  if (why !== "scene" && why !== "export") return;
+  if (!embed) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); }
+  else { clearTimeout(linkTimer); linkTimer = setTimeout(updateLink, 250); }
+}
+function payload() {
+  const p = { scene: SC.toJSON(ed.scene) };
+  if (project.task) p.task = project.task;
+  if (project.check) p.check = project.check;
+  if (project.title) p.title = project.title;
+  if (project.tools) p.tools = project.tools;
+  if (project.nav) p.nav = project.nav;
+  return p;
+}
+function save() {
+  try { localStorage.setItem("compu3d:scene", JSON.stringify(payload())); } catch { }
+}
+async function updateLink() {
+  try { app.setOpenLink(location.origin + "/#x=" + await pack(payload())); } catch { }
+}
+async function share() {
+  const url = location.origin + "/#x=" + await pack(payload());
+  try { await navigator.clipboard.writeText(url); app.toast(ui === "tr" ? "Bağlantı kopyalandı." : "Link copied."); }
+  catch { history.replaceState(null, "", url); app.toast(ui === "tr" ? "Bağlantı kopyalanamadı; adres çubuğundan kopyalayın." : "Could not copy the link; copy it from the address bar.", true); }
+}
+
+// ---------- a project (from a link, from the page, from this browser) ----------
+function use(p, state) {
+  project = { scene: p.scene || { objects: [] }, task: String(p.task || "").slice(0, 2000), check: String(p.check || "").slice(0, 4000),
+    title: String(p.title || "").slice(0, 120), nav: p.nav === "cad" || p.nav === "easy" ? p.nav : "", tools: Array.isArray(p.tools) ? p.tools.map(String) : typeof p.tools === "string" && p.tools.trim() ? p.tools.trim().split(/[\s,]+/) : null };
+  const scene = SC.parse(state && state.scene ? state.scene : project.scene, names);
+  ed.load(scene);
+  if (state) {
+    (state.views || []).forEach(v => ed.views.add(v));
+    (state.exported || []).forEach(v => ed.exported.add(v));
+  }
+  app.limitTools(project.tools);
+  if (project.nav) ed.setNav(project.nav);
+  app.setTask(project.task, project.check);
+  if (state && state.checked) { app.checked = true; app.runChecks(); }
+  ed.setView("persp");
+  if (project.title && !embed) document.title = project.title + " · 3d.compu.tr";
+  if (embed) updateLink();
+}
+
+const STARTER = { objects: [{ name: ui === "tr" ? "Kutu" : "Box", box: [2, 2, 2] }] };
+async function start() {
+  const hash = location.hash.match(/^#x=([A-Za-z0-9_-]+)/);
+  if (hash) {
+    const p = await unpack(hash[1]);
+    if (p) {
+      use(p);
+      if (!embed) { history.replaceState(null, "", location.pathname + location.search); save(); }
+      return;
+    }
+  }
+  if (embed) {
+    // the page sends the project (embed.js); a frame put in a page by hand shows the starter scene
+    use({ scene: STARTER });
+    tell({ type: "compu3d:ready" });
+    return;
+  }
+  let kept = null;
+  try { kept = JSON.parse(localStorage.getItem("compu3d:scene") || "null"); } catch { }
+  use(kept && kept.scene ? kept : { scene: STARTER });
+}
+
+window.addEventListener("message", (e) => {
+  if (!embed || e.source !== parent || !e.data || typeof e.data !== "object") return;
+  const d = e.data;
+  if (d.type === "compu3d:project" && d.project) use(d.project, d.state || null);
+  else if (d.type === "compu3d:state-request") {
+    if (ed.dragging) { tell({ type: "compu3d:state", n: d.n, busy: true }); return; }
+    let thumb = null;
+    try { thumb = ed.thumbnail(); } catch { }
+    tell({ type: "compu3d:state", n: d.n, thumb, state: { scene: SC.toJSON(ed.scene), views: [...ed.views], exported: [...ed.exported], checked: app.checked } });
+  }
+});
+start();

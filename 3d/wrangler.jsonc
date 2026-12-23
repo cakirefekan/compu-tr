@@ -1,0 +1,15 @@
+// 3d.compu.tr on Cloudflare Workers: the static files of public/ (no Worker code), apart from
+// compu.tr's own Worker (../wrangler.jsonc). Deploy from this folder: npx --yes wrangler@4 deploy.
+// The custom domain makes its DNS record and certificate itself (the compu.tr zone is in the account).
+{
+  "name": "compu-3d",
+  "compatibility_date": "2026-12-22",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "3d.compu.tr", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}

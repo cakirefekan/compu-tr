@@ -1,0 +1,677 @@
+// 3d.compu.tr: the interface around the editor: tools on the left, modes and views on the view,
+// objects and properties on the right, hints and the value box below, a task strip on top when a
+// lesson gives one. Every button explains itself in a tooltip (strings.js TIPS), every time.
+import { createEditor } from "./editor.js";
+import { S, TIPS, HINTS, KEYMAPS } from "./strings.js";
+import * as M from "./mesh.js";
+import * as SC from "./scene.js";
+import * as X from "./export.js";
+import { load as loadGeometry } from "./boolean.js";
+import * as U from "./units.js";
+import * as C from "./curve.js";
+import * as K from "./kinds.js";
+import * as R from "./recipes.js";
+import { parseRules, evaluate } from "./checks.js";
+
+const ICONS = {
+  select: '<path d="M6 3l13 8.5-6.2 1.6L9.6 19z"/>',
+  move: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
+  rotate: '<path d="M19.5 12a7.5 7.5 0 1 1-2.6-5.7M19.5 4v4.6h-4.6"/>',
+  scale: '<path d="M4 20h7v-7H4zM11 13l9-9M14 4h6v6"/>',
+  pushpull: '<path d="M4 15l8 4 8-4-8-4zM4 15v-1M20 15v-1M12 3v8M9 6l3-3 3 3"/>',
+  extrude: '<path d="M4 20h16M7 20v-7h10v7M12 3v7M9 6l3-3 3 3"/>',
+  inset: '<path d="M4 4h16v16H4z"/><path d="M8.5 8.5h7v7h-7z"/>',
+  measure: '<path d="M3 16.5L16.5 3 21 7.5 7.5 21zM7 12.5l2 2M10 9.5l2 2M13 6.5l2 2"/>',
+  box: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  cylinder: '<path d="M5 6.5c0-1.9 3.1-3.5 7-3.5s7 1.6 7 3.5S15.9 10 12 10 5 8.4 5 6.5zM5 6.5v11c0 1.9 3.1 3.5 7 3.5s7-1.6 7-3.5v-11"/>',
+  sphere: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12c0 2 3.8 3.6 8.5 3.6s8.5-1.6 8.5-3.6"/>',
+  plane: '<path d="M2.5 16.5l5-8h14l-5 8z"/>',
+  union: '<path d="M3 9h6V4h12v11h-6v5H3z"/>',
+  difference: '<path d="M3 4h12v6h-6v6H3z"/><path d="M9 10h12v10H9z" stroke-dasharray="2.2 2"/>',
+  duplicate: '<path d="M8.5 8.5h11.5v11.5H8.5zM4 15.5V4h11.5"/>',
+  delete: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  undo: '<path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  frame: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.5"/>',
+  snap: '<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4"/>',
+  share: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  export_stl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  export_glb: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  save_json: '<path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/>',
+  open_json: '<path d="M3 6h6l2 2h10v11H3z"/>',
+  new: '<path d="M6 3h8l4 4v14H6zM14 3v4h4"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  panel: '<path d="M3 4h18v16H3zM15 4v16"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  rect: '<path d="M4 6h16v12H4z"/><circle cx="4" cy="6" r="1.4"/><circle cx="20" cy="18" r="1.4"/>',
+  circle: '<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/><circle cx="12" cy="12" r="1.2"/>',
+  line: '<path d="M4 19L11 6l9 9"/><circle cx="4" cy="19" r="1.4"/><circle cx="11" cy="6" r="1.4"/><circle cx="20" cy="15" r="1.4"/>',
+  intersection: '<path d="M3 4h12v12H3z" stroke-dasharray="2.2 2"/><path d="M9 10h12v10H9z" stroke-dasharray="2.2 2"/><path d="M9 10h6v6H9z"/>',
+  component: '<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M11 7.5h4.5V13" stroke-dasharray="2 1.6"/>',
+  unique: '<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M14 6l4 4M18 6l-4 4"/>',
+  repair: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.6-.6-2.6z"/>',
+  cleanup: '<path d="M14 3l7 7-9 9H6l-3-3z"/><path d="M9 8l7 7M6 19h14"/>',
+  spline: '<path d="M3 17c3-9 6-11 9-5s6 4 9-5"/><circle cx="3" cy="17" r="1.4"/><circle cx="21" cy="7" r="1.4"/>',
+  face_from: '<path d="M5 18c-1-6 2-12 8-12s8 6 6 10-9 6-14 2z" fill="currentColor" fill-opacity=".25"/>',
+  weld: '<path d="M3 15l5-6 4 4M12 13l4-6 5 6"/><circle cx="12" cy="13" r="1.6" fill="currentColor"/>',
+  sweep: '<path d="M4 19c0-8 5-13 14-13"/><path d="M15 3h6v6h-6z"/><path d="M3 17h3v4H3z"/>',
+  terrain: '<path d="M2 18l5-6 3 3 5-7 7 10z"/><path d="M5 14c3-1 5 1 8-1s5-4 8-3" stroke-dasharray="2 1.6"/>',
+  sculpt: '<path d="M2 19c4 0 5-9 10-9s6 9 10 9"/><path d="M12 3v5M9.5 5.5L12 8l2.5-2.5"/>',
+  groundgrid: '<path d="M3 16l6-9h12l-6 9z"/><path d="M6 11.5h12M7 16l5-9M11 16l5-9M5 7"/>',
+  stamp: '<path d="M2 19c3 0 4-4 7-4h6c3 0 4 4 7 4"/><path d="M8 5h8v9H8z"/>',
+  drape: '<path d="M2 18c4 0 5-6 10-6s6 6 10 6"/><path d="M2 12c4 0 5-6 10-6s6 6 10 6" stroke-dasharray="2 1.6"/>',
+  detail: '<path d="M3 20L12 4l9 16z"/><path d="M7.5 12h9M12 20l-4.5-8M12 20l4.5-8"/>',
+  flip: '<path d="M4 4h16v16H4z"/><path d="M4 20L20 4" stroke-dasharray="2 1.6"/><path d="M4 4l16 16"/>',
+  round: '<path d="M4 20V11a7 7 0 0 1 7-7h9"/><path d="M4 4h4M4 4v4" stroke-dasharray="1.6 1.6"/>',
+  wall: '<path d="M3 20V8l9-4 9 4v12"/><path d="M3 12h18M3 16h18M8 8v4M16 8v4M12 12v4M8 16v4M16 16v4" stroke-width="1.3"/>',
+  slab: '<path d="M2 14l5-6h15l-5 6z"/><path d="M2 14v3h15l5-6V8M17 14v3"/>',
+  room: '<path d="M4 8l8-4 8 4v9l-8 4-8-4z" fill="currentColor" fill-opacity=".15"/><path d="M4 8l8 4 8-4M12 12v9"/>',
+  section: '<path d="M3 8l9-5 9 5v8l-9 5-9-5z" stroke-dasharray="2 1.6"/><path d="M2 13h20" stroke-width="2.2"/>',
+  export_obj: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  library: '<path d="M4 4h4v16H4zM10 4h4v16h-4zM16.5 4.5l3.6-1 4 15.5-3.6 1z" transform="scale(.92)"/>',
+  assembly: '<path d="M3 3h7v7H3zM14 14h7v7h-7z"/><path d="M2 2h20v20H2z" stroke-dasharray="2 1.8"/>',
+  breakapart: '<path d="M3 3h7v7H3zM14 14h7v7h-7z"/><path d="M14 3l7 7M21 3l-7 7"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eye_off: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" opacity=".35"/><path d="M4 20L20 4"/>',
+  window: '<path d="M4 3h16v18H4zM12 3v18M4 12h16"/>',
+  door: '<path d="M6 3h12v18H6z"/><circle cx="15" cy="12" r="1" fill="currentColor"/>',
+  table: '<path d="M2 8h20v3H2zM5 11v9M19 11v9"/>',
+  chair: '<path d="M7 3v17M7 12h10v8M7 12V3M17 12v8"/>',
+  sofa: '<path d="M3 10h18v7H3zM3 10V8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2M5 17v3M19 17v3"/>',
+  bed: '<path d="M3 6v14M3 13h18v7M3 10h7v3M21 13v-2a2 2 0 0 0-2-2h-6v4"/>',
+  wardrobe: '<path d="M5 2h14v20H5zM12 2v20M10 11v3M14 11v3"/>',
+  shelf: '<path d="M4 2h16v20H4zM4 8h16M4 14h16"/>',
+  counter: '<path d="M2 8h20v3H2zM3 11h18v9H3zM12 11v9"/>',
+  stairs: '<path d="M3 21h5v-5h5v-5h5V6h3"/>',
+  plant: '<path d="M8 15h8l-1 6H9zM12 15V9M12 9c0-3-2-5-5-5 0 3 2 5 5 5zM12 11c0-3 2-5 5-5 0 3-2 5-5 5z"/>',
+  chamfer: '<path d="M4 20V9l5-5h11"/><path d="M4 4h5M4 4v5" stroke-dasharray="1.6 1.6"/>',
+};
+const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ""}</svg>`;
+const TOOL_GROUPS = [["select", "move", "rotate", "scale"], ["wall", "slab", "room"], ["rect", "circle", "line", "spline"], ["pushpull", "extrude", "inset", "measure"], ["sculpt", "section", "library"]];
+const TOOLS = TOOL_GROUPS.flat();
+const SHAPES = ["box", "cylinder", "sphere", "plane", "groundgrid"];
+const ACTIONS = ["union", "difference", "intersection", "face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip", "round", "chamfer", "assembly", "breakapart", "duplicate", "repair", "cleanup", "delete"];
+const VALUE_TOOLS = new Set(["move", "rotate", "pushpull", "extrude", "inset", "sculpt"]);
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = (s) => { const x = Number(String(s).trim().replace(",", ".")); return Number.isFinite(x) ? x : null; };
+const fmt = (x) => String(Math.round(x * 1000) / 1000);
+
+// root: an empty element; opts: {ui: "tr"|"en", embed, onChange, onCheck, links: {open}}
+export function createUI(root, opts) {
+  const ui = opts.ui, s = S[ui], tips = TIPS[ui], hints = HINTS[ui];
+  const t = (k) => s[k] ?? k;
+  let keymap = KEYMAPS[localStore("keys") === "blender" ? "blender" : "default"];
+  const keyName = (k) => ({ " ": ui === "tr" ? "Boşluk" : "Space", Delete: ui === "tr" ? "Sil" : "Delete", Home: "Home", Tab: "Tab", Numpad1: "Num 1", Numpad3: "Num 3", Numpad7: "Num 7", Numpad5: "Num 5" }[k] || (k.length === 1 ? k.toUpperCase() : k)) + (k === "D" ? " (Shift)" : "");
+
+  root.className = "c3" + (opts.embed ? " c3-embed" : "");
+  root.innerHTML = `
+  <header class="c3-bar">
+    ${opts.embed ? "" : `<a class="c3-brand" href="/" data-tipraw="${esc(s.brand_title)}"><span class="c3-logo" aria-hidden="true">3d</span><b>compu<span>.tr</span></b></a>`}
+    <div class="c3-group">${btn("undo")}${btn("redo")}</div>
+    ${opts.embed ? "" : `<div class="c3-group">${btn("new")}${btn("open_json")}${btn("save_json")}</div>`}
+    <div class="c3-group">${btn("export_stl", "STL")}${opts.embed ? "" : btn("export_glb", "glTF")}${opts.embed ? "" : btn("export_obj", "OBJ")}${opts.embed ? "" : btn("share")}</div>
+    <span class="c3-sp"></span>
+    <div class="c3-group">${btn("settings")}${btn("panel")}</div>
+    ${opts.embed ? `<a class="c3-open" target="_blank" rel="noopener" data-tip="open" href="/">${esc(s.open).replace("{brand}", '<b>3d.compu<span>.tr</span></b>')}</a>` : ""}
+  </header>
+  <section class="c3-task" hidden>
+    <p class="c3-task-text"></p>
+    <button type="button" class="c3-checkbtn" data-tip="check">${icon("check")}<span>${esc(s.check)}</span></button>
+    <div class="c3-result" role="status" aria-live="polite"></div>
+  </section>
+  <div class="c3-main">
+    <nav class="c3-tools" aria-label="${ui === "tr" ? "Araçlar" : "Tools"}">
+      ${TOOL_GROUPS.map(g => g.map(k => btn(k, tips[k][0].replace(/ \(.*\)$/, ""), "tool")).join("")).join("<hr>")}
+      <hr>${SHAPES.map(k => btn(k, tips[k][0], "shape")).join("")}
+      <hr>${ACTIONS.map(k => btn(k, tips[k][0], "action")).join("")}
+    </nav>
+    <div class="c3-view">
+      <div class="c3-vtop"><div class="c3-modes" role="radiogroup">${["object", "face", "edge", "vertex"].map(m => `<button type="button" role="radio" data-mode="${m}" data-tip="mode_${m}">${esc(s["mode_" + m])}</button>`).join("")}</div>
+      <div class="c3-views">${["top", "front", "right", "persp"].map(v => `<button type="button" data-view="${v}" data-tip="view_${v}">${esc(s["view_" + v])}</button>`).join("")}${btn("frame")}</div></div>
+      <div class="c3-toast" role="status" aria-live="polite" hidden></div>
+    </div>
+    <aside class="c3-panel">
+      <h2>${esc(s.tree)} <button type="button" class="c3-mini c3-addstorey" data-tip="addstorey">${esc(s.add_storey)}</button></h2>
+      <nav class="c3-crumbs" aria-label="${esc(s.place)}"></nav><ul class="c3-list"></ul>
+      <h2>${esc(s.props)}</h2><div class="c3-props"></div>
+    </aside>
+  </div>
+  <footer class="c3-status">
+    <span class="c3-hint"></span>
+    <label class="c3-valuebox" data-tip="value"><span>${esc(s.value)}</span><input class="c3-value" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+    <button type="button" class="c3-snap" data-tip="snap" aria-pressed="true">${icon("snap")}</button>
+    <select class="c3-step" data-tip="grid" aria-label="${esc(s.grid)}"></select>
+  </footer>
+  <div class="c3-tip" role="tooltip" hidden></div>
+  <div class="c3-menu" hidden></div>
+  <div class="c3-lib" hidden role="menu"></div>
+  <input class="c3-file" type="file" accept=".json,application/json" hidden>`;
+  function btn(k, label, cls) {
+    return `<button type="button" class="c3-b${cls ? " c3-" + cls : ""}" data-act="${k}" data-tip="${k}" aria-label="${esc(tips[k]?.[0] || k)}">${icon(k)}${label ? `<span>${esc(label)}</span>` : ""}</button>`;
+  }
+  const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
+  const view = $(".c3-view");
+
+  let ed;
+  try { ed = createEditor(view, { t, ui }); }
+  catch (e) { view.innerHTML = `<p class="c3-fail">${esc(s.gl_fail)}</p>`; throw e; }
+
+  // ---------- tooltips ----------
+  const tip = $(".c3-tip");
+  let tipTimer = 0, tipFor = null;
+  function tipHtml(el) {
+    if (el.dataset.tipraw) return esc(el.dataset.tipraw);
+    const k = el.dataset.tip, tt = tips[k];
+    if (!tt) return "";
+    const key = keymap[k] || (k === "undo" ? "Ctrl+Z" : k === "redo" ? "Ctrl+Y" : "");
+    return `<b>${esc(tt[0])}</b>${key ? ` <kbd>${esc(keyName(key))}</kbd>` : ""}<br>${esc(tt[1])}`;
+  }
+  function showTip(el) {
+    const html = tipHtml(el);
+    if (!html) return;
+    tipFor = el;
+    tip.innerHTML = html;
+    tip.hidden = false;
+    const r = el.getBoundingClientRect(), rr = root.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+    let x = r.left - rr.left + r.width / 2 - tw / 2, y = r.bottom - rr.top + 8;
+    if (el.closest(".c3-tools")) { x = r.right - rr.left + 8; y = r.top - rr.top; }
+    if (el.closest(".c3-status")) y = r.top - rr.top - th - 8;
+    x = Math.max(6, Math.min(rr.width - tw - 6, x));
+    if (y + th > rr.height - 4) y = Math.max(4, r.top - rr.top - th - 8);
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { clearTimeout(tipTimer); tip.hidden = true; tipFor = null; }
+  root.addEventListener("pointerover", (e) => {
+    const el = e.target.closest?.("[data-tip],[data-tipraw]");
+    if (!el || el === tipFor || e.pointerType === "touch") return;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => showTip(el), tip.hidden ? 380 : 60);
+  });
+  root.addEventListener("pointerout", (e) => {
+    const el = e.target.closest?.("[data-tip],[data-tipraw]");
+    if (el && !el.contains(e.relatedTarget)) hideTip();
+  });
+  root.addEventListener("focusin", (e) => { const el = e.target.closest?.("[data-tip]"); if (el && el.matches(":focus-visible")) showTip(el); });
+  root.addEventListener("focusout", hideTip);
+  // a finger: the tooltip shows after the tap, for a while
+  root.addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "touch") return;
+    const el = e.target.closest?.("[data-tip]");
+    if (!el) return;
+    showTip(el);
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(hideTip, 3200);
+  });
+
+  // ---------- toast and hints ----------
+  const toastEl = $(".c3-toast");
+  let toastTimer = 0;
+  function toast(text, bad) {
+    toastEl.textContent = text;
+    toastEl.classList.toggle("bad", !!bad);
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3200);
+  }
+  const hintEl = $(".c3-hint");
+  const setHint = (k) => { hintEl.textContent = hints[k] || ""; };
+
+  // ---------- buttons ----------
+  const fileIn = $(".c3-file");
+  root.addEventListener("click", async (e) => {
+    const b = e.target.closest("button");
+    if (!b || !root.contains(b)) return;
+    const act = b.dataset.act;
+    if (b.dataset.mode) { ed.setMode(b.dataset.mode); return; }
+    if (b.dataset.view) { ed.setView(b.dataset.view); return; }
+    if (!act) return;
+    if (act === "library") { toggleLibrary(b); return; }
+    if (b.dataset.item) { ed.startPlace(b.dataset.item); $(".c3-lib").hidden = true; return; }
+    if (TOOLS.includes(act)) ed.setTool(act);
+    else if (act === "assembly" || act === "breakapart") { const err = act === "assembly" ? ed.makeAssembly() : ed.breakApart(); if (err) toast(s[err], true); }
+    else if (act === "repair") { const r = ed.repairSelection(); if (r) toast(s.repaired.replace("{f}", r.filled).replace("{l}", r.left ? s.repaired_left.replace("{n}", r.left) : ""), r.left > 0); else toast(s.none_selected, true); }
+    else if (act === "cleanup") { const n = ed.cleanupSelection(); toast(n ? s.cleaned.replace("{n}", n) : s.cleaned_none); }
+    else if (act === "round" || act === "chamfer") {
+      loadGeometry();
+      const res = await ed.roundSelection(act);
+      if (res.err) toast(s[res.err], true);
+      else toast(s.rounded.replace("{n}", res.done).replace("{r}", U.show(res.r, ed.unit, ui) + " " + ed.unit) + (res.skipped ? s.rounded_skip.replace("{n}", res.skipped) : ""));
+    }
+    else if (["face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip"].includes(act)) {
+      const err = { face_from: ed.faceFromCurves, weld: ed.weldCurves, sweep: ed.sweepSelection, terrain: ed.terrainFromSelection,
+        stamp: ed.stampSelection, drape: ed.drapeSelection, detail: ed.detailSelection, flip: ed.flipSelection }[act]();
+      if (err) toast(s[err] || err, true);
+      else if (act === "terrain") toast(s.terrain_hint);
+    }
+    else if (SHAPES.includes(act)) { ed.addShape(act, shapeNames()); if (!["select", "move", "rotate", "scale"].includes(ed.tool)) ed.setTool("move"); }
+    else if (act === "union" || act === "difference" || act === "intersection") runBoolean(act);
+    else if (act === "duplicate") ed.duplicate();
+    else if (act === "delete") ed.deleteSelection();
+    else if (act === "undo") ed.undo();
+    else if (act === "redo") ed.redo();
+    else if (act === "frame") ed.frameAll();
+    else if (act === "export_stl") exportFile("stl");
+    else if (act === "export_glb") exportFile("glb");
+    else if (act === "export_obj") exportFile("obj");
+    else if (act === "save_json") X.download(new Blob([JSON.stringify(SC.toJSON(ed.scene), null, 1)], { type: "application/json" }), fileBase() + ".json");
+    else if (act === "open_json") fileIn.click();
+    else if (act === "new") { if (!ed.scene.objects.length || confirm(s.new_scene)) ed.replace({ objects: [] }); }
+    else if (act === "share") opts.onShare?.();
+    else if (act === "panel") { root.classList.toggle(root.clientWidth <= 620 ? "c3-panelopen" : "c3-nopanel"); ed.resize(); }
+    else if (act === "settings") toggleMenu(b);
+    if (b.closest(".c3-tools")) ed.canvas.focus({ preventScroll: true });
+  });
+  fileIn.addEventListener("change", async () => {
+    const f = fileIn.files[0];
+    fileIn.value = "";
+    if (!f) return;
+    try { ed.replace(SC.parse(JSON.parse(await f.text()), shapeNames())); ed.setView("persp"); } catch { toast(ui === "tr" ? "Dosya okunamadı." : "Cannot read the file.", true); }
+  });
+  const shapeNames = () => ({ box: tips.box[0], cylinder: tips.cylinder[0], sphere: tips.sphere[0], plane: tips.plane[0], groundgrid: s.shape_grid, object: ui === "tr" ? "Nesne" : "Object" });
+  const fileBase = () => (opts.title || (ui === "tr" ? "model" : "model")).replace(/[^\p{L}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").toLowerCase() || "model";
+  async function exportFile(kind) {
+    const objs = ed.scene.objects;
+    if (!objs.length) { toast(s.empty_scene, true); return; }
+    const blob = kind === "stl" ? X.stl(objs) : kind === "obj" ? X.obj(objs) : await X.glb(objs);
+    X.download(blob, fileBase() + "." + kind);
+    ed.exported.add(kind);
+    toast(s.exported.replace("{f}", fileBase() + "." + kind));
+    opts.onChange?.("export");
+  }
+  async function runBoolean(op) {
+    loadGeometry();
+    try { await ed.booleanOp(op); }
+    catch (e) {
+      toast(e.message === "need" ? s.bool_need : e.message === "open" ? s.bool_open.replace("{n}", e.name_ || (e.message === "open" ? "" : "")) : e.message === "empty" ? s.bool_empty : s.bool_fail, true);
+    }
+  }
+
+  // the library: its items, each a button that starts placing it
+  const lib = $(".c3-lib");
+  function toggleLibrary(b) {
+    if (!lib.hidden) { lib.hidden = true; return; }
+    const items = ["window", "door", "table", "chair", "sofa", "bed", "wardrobe", "shelf", "counter", "stairs", "plant"];
+    lib.innerHTML = `<b>${esc(s.library)}</b><div>${items.map(k => `<button type="button" role="menuitem" data-item="${k}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div>`;
+    const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
+    lib.style.left = (r.right - rr.left + 6) + "px"; lib.style.top = Math.max(4, Math.min(rr.height - 300, r.top - rr.top - 40)) + "px";
+    lib.hidden = false;
+  }
+  document.addEventListener("pointerdown", (e) => { if (!lib.hidden && !lib.contains(e.target) && !e.target.closest('[data-act="library"]')) lib.hidden = true; });
+
+  // settings: shortcut letters, theme, language
+  const menu = $(".c3-menu");
+  function toggleMenu(b) {
+    if (!menu.hidden) { menu.hidden = true; return; }
+    const keys = localStore("keys") === "blender" ? "blender" : "default", theme = localStore("theme") || "auto";
+    menu.innerHTML = `
+      <label data-tip="units">${esc(s.units)} <select data-set="unit">${["m", "cm", "mm"].map(u => `<option value="${u}"${ed.unit === u ? " selected" : ""}>${u}</option>`).join("")}</select></label>
+      <label data-tip="nav">${esc(s.nav)} <select data-set="nav"><option value="easy"${ed.nav === "easy" ? " selected" : ""}>${esc(s.nav_easy)}</option><option value="cad"${ed.nav === "cad" ? " selected" : ""}>${esc(s.nav_cad)}</option></select></label>
+      <label>${esc(s.keys_label)} <select data-set="keys"><option value="default"${keys === "default" ? " selected" : ""}>${esc(s.keys_default)}</option><option value="blender"${keys === "blender" ? " selected" : ""}>${esc(s.keys_blender)}</option></select></label>
+      ${opts.embed ? "" : `<label>${esc(s.theme)} <select data-set="theme">${["auto", "light", "dark"].map(v => `<option value="${v}"${theme === v ? " selected" : ""}>${{ auto: ui === "tr" ? "Sistem" : "System", light: ui === "tr" ? "Açık" : "Light", dark: ui === "tr" ? "Koyu" : "Dark" }[v]}</option>`).join("")}</select></label>
+      <label>${esc(s.lang)} <select data-set="lang"><option value="tr"${ui === "tr" ? " selected" : ""}>Türkçe</option><option value="en"${ui === "en" ? " selected" : ""}>English</option></select></label>`}`;
+    const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
+    menu.style.top = (r.bottom - rr.top + 6) + "px"; menu.style.right = (rr.right - r.right) + "px";
+    menu.hidden = false;
+  }
+  menu.addEventListener("change", (e) => {
+    const k = e.target.dataset.set, v = e.target.value;
+    if (k === "unit") { ed.setUnit(v); return; }
+    if (k === "nav") { ed.setNav(v); if (!opts.embed) localStore("nav", v); return; }
+    localStore(k, v);
+    if (k === "keys") { keymap = KEYMAPS[v === "blender" ? "blender" : "default"]; }
+    if (k === "theme") opts.onTheme?.(v);
+    if (k === "lang") opts.onLang?.(v);
+  });
+  document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !menu.contains(e.target) && !e.target.closest('[data-act="settings"]')) menu.hidden = true; });
+
+  // ---------- snapping and the value box ----------
+  const snapBtn = $(".c3-snap"), stepSel = $(".c3-step"), valueIn = $(".c3-value");
+  snapBtn.addEventListener("click", () => ed.setSnap(!ed.snap.on));
+  stepSel.addEventListener("change", () => ed.setSnap(null, U.toCm(Number(stepSel.value), ed.unit)));
+  function drawSteps() {
+    const u = ed.unit, cur = Math.round(U.inUnit(ed.snap.step, u) * 1e6) / 1e6;
+    const list = U.STEPS[u].includes(cur) ? U.STEPS[u] : [...U.STEPS[u], cur].sort((a, b) => a - b);
+    stepSel.innerHTML = list.map(v => `<option value="${v}"${Math.abs(v - cur) < 1e-9 ? " selected" : ""}>${String(v).replace(".", ui === "tr" ? "," : ".")} ${u}</option>`).join("");
+  }
+  ed.on("snap", ({ on }) => { snapBtn.setAttribute("aria-pressed", String(on)); snapBtn.classList.toggle("on", on); drawSteps(); });
+  ed.on("unit", () => { drawSteps(); drawProps(); });
+  ed.on("notice", (k) => toast(t(k), k === "draw_outside"));
+  snapBtn.classList.add("on");
+  valueIn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const err = ed.applyValue(valueIn.value);
+      if (err) toast(s[err] && err !== "bad" ? s[err] : err === "need_sel" ? s.none_selected : (ui === "tr" ? "Bu değer kullanılamadı." : "That value cannot be used."), true);
+      else { valueIn.value = ""; ed.canvas.focus({ preventScroll: true }); }
+    } else if (e.key === "Escape") { valueIn.value = ""; ed.cancel(); ed.canvas.focus({ preventScroll: true }); }
+    e.stopPropagation();
+  });
+  ed.on("value", ({ value, text }) => { if (document.activeElement !== valueIn) valueIn.value = text != null ? text : U.show(value, ed.unit, ui); });
+
+  // ---------- keys ----------
+  function wantsValue() {
+    if (ed.dragging || ed.drawing) return true;
+    if (!VALUE_TOOLS.has(ed.tool)) return false;
+    return ed.selection.length > 0;
+  }
+  root.ownerDocument.addEventListener("keydown", (e) => {
+    const inField = e.target.closest?.("input, select, textarea") || e.target.isContentEditable;
+    if (inField) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === "z" && !e.shiftKey) { ed.undo(); e.preventDefault(); }
+      else if ((k === "z" && e.shiftKey) || k === "y") { ed.redo(); e.preventDefault(); }
+      else if (k === "d") { ed.duplicate(); e.preventDefault(); }
+      return;
+    }
+    // "x5" after a copy: five copies in a row (before x locks the axis)
+    if (ed.canArray && (e.key === "x" || e.key === "*" || e.key === "/")) { valueIn.focus(); valueIn.value = e.key; e.preventDefault(); return; }
+    if (ed.key(e)) { e.preventDefault(); return; }
+    // a number: into the value box (the tool takes it at Enter)
+    if (/^[0-9.,-]$/.test(e.key) && wantsValue()) {
+      valueIn.focus();
+      valueIn.value = e.key;
+      e.preventDefault();
+      return;
+    }
+    if (e.key === "Enter" && valueIn.value) { valueIn.focus(); return; }
+    const act = Object.keys(keymap).find(a => keymap[a] === e.key || keymap[a] === e.code || (keymap[a].length === 1 && keymap[a] === e.key.toLowerCase() && !e.shiftKey));
+    if (!act || e.altKey) return;
+    if (opts.allowed && !opts.allowed(act)) return;
+    e.preventDefault();
+    if (TOOLS.includes(act)) ed.setTool(act);
+    else if (act.startsWith("mode_")) {
+      const m = act.slice(5);
+      ed.setMode(e.key === "Tab" ? (ed.mode === "object" ? (lastEditMode || "face") : "object") : m);
+    }
+    else if (act.startsWith("view_")) ed.setView(act.slice(5));
+    else if (act === "frame") ed.frameAll();
+    else if (act === "duplicate") ed.duplicate();
+    else if (act === "delete") ed.deleteSelection();
+  });
+  let lastEditMode = "face";
+
+  // ---------- state shown ----------
+  ed.on("tool", (tl) => {
+    $$(".c3-tool").forEach(b => b.classList.toggle("on", b.dataset.act === tl));
+    setHint(tl);
+  });
+  ed.on("mode", (m) => {
+    if (m !== "object") lastEditMode = m;
+    $$(".c3-modes button").forEach(b => { b.classList.toggle("on", b.dataset.mode === m); b.setAttribute("aria-checked", String(b.dataset.mode === m)); });
+  });
+  ed.on("view", (v) => { $$(".c3-views button[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v || (v === "perspective" && b.dataset.view === "persp"))); opts.onChange?.("view"); });
+  ed.on("status", ({ hint }) => setHint(hint));
+  ed.on("history", ({ undo, redo }) => { $('[data-act="undo"]').disabled = !undo; $('[data-act="redo"]').disabled = !redo; });
+  ed.on("change", () => { drawList(); drawProps(); opts.onChange?.("scene"); });
+  ed.on("live", () => drawProps(true));
+  ed.on("select", () => { drawList(); drawProps(); opts.onChange?.("select"); });
+  ed.on("measure", (d) => toast(s.measure_d.replace("{d}", fmt(d))));
+
+  // ---------- the tree (Ağaç): storeys, things, their parts; guests under their host ----------
+  const list = $(".c3-list"), crumbs = $(".c3-crumbs");
+  const kindName = (k) => K.label(k, ui);
+  function drawList() {
+    const sc = ed.scene, ids = new Set(ed.selection.map(x => x.id)), inside = ed.inside;
+    const path = new Set(inside ? [inside, ...SC.ancestors(sc, sc.objects.find(o => o.id === inside) || {}).map(a => a.id)] : []);
+    const rows = [];
+    const row = (o, depth, guest) => {
+      const isC = K.KINDS[K.kindOf(o.kind)].container, here = o.id === inside;
+      const small = o.curve ? s.curve.toLocaleLowerCase(ui === "tr" ? "tr" : "en") : isC ? kindName(o.kind) : o.mesh.f.length ? kindName(o.kind) : kindName(o.kind);
+      rows.push(`<li style="padding-left:${depth * 14}px" class="${here ? "here" : ""}"><button type="button" class="c3-eye${o.hidden ? " off" : ""}" data-eye="${o.id}" data-tip="eye" aria-label="${esc(o.hidden ? s.show : s.hide)}">${icon(o.hidden ? "eye_off" : "eye")}</button>`
+        + `<button type="button" data-id="${o.id}" class="${ids.has(o.id) ? "on" : ""}">${guest ? "<em>↳</em>" : ""}<i style="background:${isC && o.kind === "storey" ? "transparent" : o.color}"></i><span>${esc(o.name)}</span><small>${esc(small)}</small></button></li>`);
+      // what is in it: a storey always shows its things; a thing with parts only when the reader is in it
+      if (isC && (o.kind === "storey" || o.kind === "building" || path.has(o.id))) for (const c of kidsOf(o.id)) walk(c, depth + 1);
+    };
+    const kidsOf = (id) => sc.objects.filter(o => (o.parent || "") === (id || "") && !(o.host && sc.objects.some(h => h.id === o.host)))
+      .sort((a, b) => (a.kind === "storey" && b.kind === "storey" ? (b.elevation || 0) - (a.elevation || 0) : 0));
+    const walk = (o, depth) => { row(o, depth, false); for (const g of sc.objects.filter(x => x.host === o.id)) row(g, depth + 1, true); };
+    for (const o of kidsOf("")) walk(o, 0);
+    list.innerHTML = rows.join("") || `<li class="c3-empty">${esc(s.empty_scene)}</li>`;
+    // where the reader is: Sahne › Zemin Kat › Masa (each a way out)
+    const here = sc.objects.find(o => o.id === inside), trail = here ? [...SC.ancestors(sc, here).reverse(), here] : [];
+    crumbs.innerHTML = `<button type="button" data-in="">${esc(s.scene_root)}</button>` + trail.map(o => ` › <button type="button" data-in="${o.id}">${esc(o.name)}</button>`).join("");
+  }
+  list.addEventListener("click", (e) => {
+    const eye = e.target.closest("[data-eye]");
+    if (eye) { const o = ed.scene.objects.find(x => x.id === eye.dataset.eye); if (o) ed.setHidden(o.id, !o.hidden); return; }
+    const b = e.target.closest("button[data-id]");
+    if (!b) return;
+    const o = ed.scene.objects.find(x => x.id === b.dataset.id);
+    if (!o) return;
+    // a storey: go into it (it is where new things go); a thing: into its place, then pick it
+    if (o.kind === "storey" || o.kind === "building") { ed.enter(o.id); return; }
+    if ((o.parent || "") !== ed.inside) ed.enter(o.parent || "");
+    const cur = ed.mode === "object" ? ed.selection.map(x => x.id) : [];
+    ed.select(e.shiftKey ? (cur.includes(o.id) ? cur.filter(x => x !== o.id) : [...cur, o.id]) : [o.id]);
+  });
+  list.addEventListener("dblclick", (e) => {
+    const b = e.target.closest("button[data-id]");
+    if (!b) return;
+    const o = ed.scene.objects.find(x => x.id === b.dataset.id);
+    if (o && K.KINDS[K.kindOf(o.kind)].container) ed.enter(o.id);
+  });
+  crumbs.addEventListener("click", (e) => { const b = e.target.closest("[data-in]"); if (b) ed.enter(b.dataset.in); });
+  $(".c3-addstorey").addEventListener("click", () => { ed.addStorey(); });
+  ed.on("inside", () => { drawList(); drawProps(); });
+
+  // ---------- the properties: Ad, Nedir?, Yer, Ölçüler, Tip ----------
+  const props = $(".c3-props");
+  let paramScope = null;     // for a library item's sizes: "all" | "one"
+  function drawProps(live) {
+    if (live && props.contains(document.activeElement)) return;
+    const sel = ed.selection, sc = ed.scene;
+    if (!sel.length) { props.innerHTML = `<p class="c3-muted">${esc(s.none_selected)}</p>`; return; }
+    if (ed.mode !== "object") {
+      const kind = sel[0].kind, c = ed.selectedCentre() || [0, 0, 0];
+      props.innerHTML = `<p>${esc(s["sel_" + { face: "faces", edge: "edges", vertex: "verts" }[kind]].replace("{n}", sel.length))}</p>${triple("centre", s.centre, c)}${scopeChip()}`;
+      return;
+    }
+    if (sel.length > 1) { props.innerHTML = `<p>${esc(s.sel_objects.replace("{n}", sel.length))}</p><p class="c3-muted">${esc(tips.assembly[1])}</p><p class="c3-muted">${esc(tips.union[1])}</p>`; return; }
+    const o = sc.objects.find(x => x.id === sel[0].id);
+    if (!o) { props.innerHTML = ""; return; }
+    const isC = K.KINDS[K.kindOf(o.kind)].container, twins = ed.instancesOf(o);
+    const kinds = K.PICKABLE.includes(o.kind) ? K.PICKABLE : [o.kind, ...K.PICKABLE];
+    const host = o.host && sc.objects.find(h => h.id === o.host), anc = SC.ancestors(sc, o).reverse();
+    let html = `
+      <label class="c3-row"><span>${esc(s.name)}</span><input data-p="name" value="${esc(o.name)}" maxlength="60"></label>
+      <label class="c3-row" data-tip="what"><span>${esc(s.what)}</span><select data-p="kind"${K.KINDS[K.kindOf(o.kind)].guest || o.kind === "storey" ? " disabled" : ""}>${kinds.map(k => `<option value="${k}"${o.kind === k ? " selected" : ""}>${esc(kindName(k))}</option>`).join("")}</select></label>
+      <p class="c3-place"><span>${esc(s.place)}</span> ${anc.length ? anc.map(a => esc(a.name)).join(" › ") : esc(s.scene_root)}${host ? `<br><span>${esc(s.attached)}</span> ${esc(host.name)}` : ""}</p>`;
+    const pts = SC.pointsOf(sc, o), b = pts.length ? M.bounds(pts) : null, size = b ? [0, 1, 2].map(k => b.hi[k] - b.lo[k]) : [0, 0, 0];
+    if (o.kind === "storey") {
+      html += `<h3 class="c3-sub">${esc(s.sizes)}</h3>
+        <label class="c3-row"><span>${esc(s.elevation)} <small>${esc(ed.unit)}</small></span><input data-p="elevation" type="text" inputmode="decimal" value="${U.show(o.elevation || 0, ed.unit, ui)}"></label>
+        <label class="c3-row"><span>${esc(s.storey_height)} <small>${esc(ed.unit)}</small></span><input data-p="sheight" type="text" inputmode="decimal" value="${U.show(o.height || 300, ed.unit, ui)}"></label>
+        <p class="c3-muted">${esc(countKinds(o))}</p>`;
+      props.innerHTML = html; return;
+    }
+    if (o.recipe && !R.isSized(o.recipe)) {
+      const p = o.recipe.params, COUNTS = ["panes", "seats", "doors", "shelves", "steps"];
+      const sc0 = paramScope || (twins > 1 ? "all" : "one");
+      html += `${triple("pos", s.position, o.pos)}
+        <h3 class="c3-sub">${esc(s.type)} <small>${twins > 1 ? esc(s.twins_n.replace("{n}", twins)) : ""}</small></h3>
+        ${twins > 1 ? `<div class="c3-seg" data-tip="scope"><span>${esc(s.scope_q)}</span><button type="button" data-pscope="all" class="${sc0 === "all" ? "on" : ""}">${esc(s.scope_all)}</button><button type="button" data-pscope="one" class="${sc0 === "one" ? "on" : ""}">${esc(s.scope_one)}</button></div>` : ""}
+        ${Object.keys(p).map(k => `<label class="c3-row"><span>${esc(s["p_" + k] || k)}${COUNTS.includes(k) ? "" : ` <small>${esc(ed.unit)}</small>`}</span><input data-p="lib" data-k="${k}" type="text" inputmode="decimal" value="${COUNTS.includes(k) ? p[k] : U.show(p[k], ed.unit, ui)}"></label>`).join("")}`;
+      props.innerHTML = html; return;
+    }
+    if (isC) {
+      html += `${triple("pos", s.position, o.pos)}<p class="c3-muted">${esc(countKinds(o))}</p><p class="c3-muted">${esc(tips.breakapart[1])}</p>`;
+      props.innerHTML = html; return;
+    }
+    if (R.isSized(o.recipe)) {
+      const r = o.recipe, p = r.params, spec = R.RECIPES[r.type], ms = R.measures(r), LBL = { length: s.sz_length, height: s.sz_height, thickness: s.sz_thickness, width: s.sz_width, depth: s.sz_depth };
+      const piece = r.type === "wall" ? (p.path.length === 2 && !p.closed ? ["length", "height"] : ["height"]) : r.type === "room" ? ["height"] : [];
+      const sc0 = paramScope || (twins > 1 && K.KINDS[K.kindOf(o.kind)].together ? "all" : "one");
+      const field = (k, v) => `<label class="c3-row"><span>${esc(LBL[k])} <small>${esc(ed.unit)}</small></span><input data-p="sized" data-k="${k}" type="text" inputmode="decimal" value="${U.show(v, ed.unit, ui)}"></label>`;
+      html += `<label class="c3-row"><span>${esc(s.color)}</span><input data-p="color" type="color" value="${o.color}" data-tip="color"></label>
+        ${triple("pos", s.position, o.pos)}
+        <h3 class="c3-sub">${esc(s.sizes)} <small>${esc(s.sized_note)}</small></h3>
+        ${piece.map(k => field(k, ms[k])).join("")}
+        <h3 class="c3-sub">${esc(s.type)} <small>${twins > 1 ? esc(s.twins_n.replace("{n}", twins)) : esc(s.twin_none)}</small></h3>
+        ${twins > 1 && spec.perType.length ? `<div class="c3-seg" data-tip="scope"><span>${esc(s.scope_q)}</span><button type="button" data-pscope="all" class="${sc0 === "all" ? "on" : ""}">${esc(s.scope_all)}</button><button type="button" data-pscope="one" class="${sc0 === "one" ? "on" : ""}">${esc(s.scope_one)}</button></div>` : ""}
+        ${spec.perType.map(k => field(k, p[k])).join("")}
+        <p class="c3-muted">${ms.length != null && !piece.includes("length") ? esc(s.sz_length) + " " + U.show(ms.length, ed.unit, ui) + " " + ed.unit + " · " : ""}${ms.area != null ? esc(s.sz_area) + " " + U.show(ms.area / U.UNITS[ed.unit] ** 2 * U.UNITS[ed.unit], ed.unit, ui, 2) + " " + ed.unit + "² · " : ""}${ms.volume != null ? esc(s.sz_volume) + " " + U.show(ms.volume / U.UNITS[ed.unit] ** 3 * U.UNITS[ed.unit], ed.unit, ui, 3) + " " + ed.unit + "³" : ""}</p>`;
+      props.innerHTML = html; return;
+    }
+    if (o.kind === "opening") {
+      html += `${triple("pos", s.position, o.pos)}<p class="c3-muted">${esc(tips.opening_info[1])}</p>`;
+      props.innerHTML = html; return;
+    }
+    html += `<label class="c3-row"><span>${esc(s.color)}</span><input data-p="color" type="color" value="${o.color}" data-tip="color"></label>
+      ${triple("pos", s.position, o.pos)}${triple("rot", s.rotation, o.rot)}${triple("size", s.size, size)}`;
+    if (o.curve) {
+      html += `<label class="c3-row"><span>${esc(s.curve_type)}</span><select data-p="ctype">${["poly", "smooth", "control"].map(k => `<option value="${k}"${o.curve.type === k ? " selected" : ""}>${esc(s["curve_" + k])}</option>`).join("")}</select></label>
+        ${o.curve.type === "poly" ? "" : `<label class="c3-row"><span>${esc(s.curve_seg)}</span><input data-p="cseg" type="number" min="1" max="64" value="${o.curve.seg}"></label>`}
+        <label class="c3-check"><input data-p="cclosed" type="checkbox"${o.curve.closed ? " checked" : ""}${o.curve.pts.length < 3 ? " disabled" : ""}> ${esc(s.curve_closed)}</label>
+        <p class="c3-muted">${esc(s.curve_len)} ${U.show(C.length(o.curve), ed.unit, ui)} ${ed.unit} · ${o.curve.pts.length} ${ui === "tr" ? "nokta" : "points"}</p>`;
+      props.innerHTML = html; return;
+    }
+    const closed = M.isClosed(o.mesh), vol = closed ? M.volume(o.mesh) : null, open = closed ? 0 : M.openEdges(o.mesh).length, k = U.UNITS[ed.unit];
+    html += `<label class="c3-row" data-tip="smooth"><span>${esc(tips.smooth[0])} <small>${Math.round(o.smooth ?? 22)}°</small></span><input data-p="smooth" type="range" min="0" max="90" step="1" value="${Math.round(o.smooth ?? 22)}"></label>
+      <label class="c3-check" data-tip="softflat"><input data-p="softflat" type="checkbox"${o.softFlat ? " checked" : ""}> ${esc(tips.softflat[0])}</label>
+      <h3 class="c3-sub">${esc(s.type)} <small>${twins > 1 ? esc(s.twins_n.replace("{n}", twins)) : esc(s.twin_none)}</small></h3>${scopeChip()}
+      <p class="c3-muted">${esc(s.faces_n.replace("{n}", o.mesh.f.length))}${vol != null ? " · " + (ui === "tr" ? "hacim " : "volume ") + U.show(vol / (k * k), ed.unit, ui) + " " + ed.unit + "³" : ""}${o.made ? " · " + esc(s["made_" + o.made] || o.made) : ""}</p>
+      <p class="c3-solid ${closed ? "ok" : "bad"}">${esc(closed ? s.solid_ok : s.solid_bad.replace("{n}", open))}${closed ? "" : ` <button type="button" class="c3-mini" data-act="repair" data-tip="repair">${esc(tips.repair[0])}</button>`}</p>`;
+    props.innerHTML = html;
+  }
+  // the twins question after a change of shape: all of them, or this one alone
+  function scopeChip() {
+    const sc = ed.scope;
+    if (!sc || !ed.selection.some(x => x.id === sc.id)) return "";
+    const n = Object.keys(sc.twins).length;
+    return `<div class="c3-seg" data-tip="scope"><span>${esc(s.scope_has.replace("{n}", n))}</span><button type="button" data-scope="all" class="${sc.scope === "all" ? "on" : ""}">${esc(s.scope_all)}</button><button type="button" data-scope="one" class="${sc.scope === "one" ? "on" : ""}">${esc(s.scope_one)}</button></div>`;
+  }
+  // "Pencere 6, Kapı 3": what is in a thing, by kind
+  function countKinds(o) {
+    const c = new Map();
+    for (const x of SC.descendants(ed.scene, o.id)) if (!K.KINDS[K.kindOf(x.kind)].container || x.kind === "assembly") { if (x.parent && ed.scene.objects.find(p => p.id === x.parent && p.recipe)) continue; c.set(x.kind, (c.get(x.kind) || 0) + 1); }
+    return [...c].map(([k, n]) => kindName(k) + " " + n).join(", ") || s.empty_thing;
+  }
+  ed.on("scope", () => drawProps());
+  props.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-scope], [data-pscope]");
+    if (!b) return;
+    if (b.dataset.scope) ed.flipScope(b.dataset.scope);
+    else { paramScope = b.dataset.pscope; drawProps(); }
+  });
+  ed.on("select", () => { paramScope = null; });
+  function triple(key, label, v) {
+    const dec = (x) => (key === "rot" ? fmt(x).replace(".", ui === "tr" ? "," : ".") : U.show(x, ed.unit, ui));
+    const axes = ["X", "Y", "Z"];
+    return `<div class="c3-row"><span>${esc(label)}${key === "rot" ? "" : ` <small>${esc(ed.unit)}</small>`}</span><div class="c3-xyz">${[0, 1, 2].map(k => `<label><i>${axes[k]}</i><input data-p="${key}" data-k="${k}" type="text" inputmode="decimal" value="${dec(v[k])}" aria-label="${esc(label)} ${axes[k]}"></label>`).join("")}</div></div>`;
+  }
+  props.addEventListener("change", (e) => {
+    const inp = e.target, p = inp.dataset.p, sel = ed.selection;
+    if (!p) return;
+    if (p === "centre") {
+      const vals = [...props.querySelectorAll('[data-p="centre"]')].map(x => U.parseLength(x.value, ed.unit));
+      if (vals.every(x => x != null)) ed.moveSelectionTo(vals);
+      return;
+    }
+    const o = sel.length === 1 && ed.mode === "object" ? ed.scene.objects.find(x => x.id === sel[0].id) : null;
+    if (!o) return;
+    if (p === "name") { const n = inp.value.trim(); if (n) ed.edit(o.id, (x) => { x.name = SC.uniqueName(ed.scene.objects.filter(y => y !== x), n.slice(0, 60)); }); return; }
+    if (p === "kind") { ed.setKind(o.id, inp.value); return; }
+    if (p === "color") { ed.edit(o.id, (x) => { x.color = inp.value; }); return; }
+    if (p === "elevation" || p === "sheight") {
+      const v = U.parseLength(inp.value, ed.unit);
+      if (v == null) { drawProps(); return; }
+      if (p === "sheight") ed.edit(o.id, (x) => { x.height = Math.max(1, v); });
+      else ed.moveBy([0, 0, v - (o.elevation || 0)], o.id);
+      return;
+    }
+    if (p === "sized") {
+      const k = inp.dataset.k, v = U.parseLength(inp.value, ed.unit);
+      if (v == null || v <= 0) { drawProps(); return; }
+      const r = o.recipe, spec = R.RECIPES[r.type], scope = paramScope || (ed.instancesOf(o) > 1 && K.KINDS[K.kindOf(o.kind)].together ? "all" : "one");
+      if (k === "length") {
+        // the wall's far end moves along it
+        const [a, b] = r.params.path, L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        ed.setSized(o.id, { path: [a, [a[0] + (b[0] - a[0]) * v / L, a[1] + (b[1] - a[1]) * v / L]] }, scope);
+      } else ed.setSized(o.id, { [k]: v }, spec.perType.includes(k) ? scope : "one");
+      return;
+    }
+    if (p === "lib") {
+      const k = inp.dataset.k, COUNTS = ["panes", "seats", "doors", "shelves", "steps"];
+      const v = COUNTS.includes(k) ? num(inp.value) : U.parseLength(inp.value, ed.unit);
+      if (v == null || v <= 0) { drawProps(); return; }
+      ed.setItemParams(o.id, { [k]: v }, paramScope || (ed.instancesOf(o) > 1 ? "all" : "one"));
+      return;
+    }
+    if (p === "smooth") { ed.edit(o.id, (x) => { x.smooth = Math.max(0, Math.min(90, Number(inp.value) || 0)); }); return; }
+    if (p === "softflat") { ed.edit(o.id, (x) => { x.softFlat = inp.checked; }); return; }
+    if (p === "ctype") { ed.setCurveProps(o.id, { type: inp.value }); return; }
+    if (p === "cseg") { const n = Math.max(1, Math.min(64, Math.round(Number(inp.value) || 8))); ed.setCurveProps(o.id, { seg: n }); return; }
+    if (p === "cclosed") { ed.setCurveProps(o.id, { closed: inp.checked }); return; }
+    const vals = [...props.querySelectorAll(`[data-p="${p}"]`)].map(x => (p === "rot" ? num(x.value) : U.parseLength(x.value, ed.unit)));
+    if (vals.some(x => x == null)) { drawProps(); return; }
+    // a thing with parts or guests moves and turns with them
+    if (p === "pos") { ed.moveBy(M.sub(vals, o.pos), o.id); return; }
+    if (p === "rot" && (K.KINDS[K.kindOf(o.kind)].container || ed.scene.objects.some(x => x.host === o.id))) { [0, 1, 2].forEach(i => { if (vals[i] !== o.rot[i]) ed.rotateBy("xyz"[i], vals[i] - o.rot[i], o.id); }); return; }
+    if (p === "size") ed.setSize(o.id, vals);
+    else ed.edit(o.id, (x) => { x[p] = vals; });
+  });
+  props.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); e.stopPropagation(); });
+
+  // ---------- tools a lesson allows (data-tools) ----------
+  function limitTools(allow) {
+    const set = allow && allow.length ? new Set(allow) : null;
+    $$(".c3-tools .c3-b").forEach(b => { b.hidden = !!set && !set.has(b.dataset.act) && b.dataset.act !== "select"; });
+    $$(".c3-tools hr").forEach(h => {
+      let n = h.nextElementSibling, any = false;
+      while (n && n.tagName !== "HR") { if (!n.hidden) any = true; n = n.nextElementSibling; }
+      h.hidden = !any;
+    });
+    opts.allowed = (a) => !set || set.has(a) || a === "select" || a.startsWith("mode_") || a.startsWith("view_") || a === "frame";
+  }
+
+  // ---------- the task ----------
+  const taskEl = $(".c3-task"), resEl = $(".c3-result");
+  let rules = [], shown = false, lastOk = null;
+  function setTask(task, check) {
+    rules = parseRules(check || "");
+    taskEl.hidden = !task && !rules.length;
+    $(".c3-task-text").textContent = task || "";
+    $(".c3-checkbtn").hidden = !rules.length;
+    shown = false; lastOk = null;
+    resEl.innerHTML = ""; resEl.className = "c3-result";
+    ed.resize();
+    runChecks();
+  }
+  function state() {
+    return { scene: ed.scene, selected: ed.mode === "object" ? ed.selectedObjects().map(o => o.name) : [], view: ed.view, views: ed.views, exported: ed.exported };
+  }
+  // after every change; the result shows when it is right, or after "Check" (then it follows the scene)
+  function runChecks(force) {
+    if (!rules.length) return null;
+    const r = evaluate(rules, state(), ui);
+    if (force) shown = true;
+    if (r.ok) {
+      resEl.className = "c3-result ok";
+      resEl.innerHTML = `${icon("check")}<b>${esc(s.check_ok)}</b>`;
+    } else if (shown) {
+      resEl.className = "c3-result bad";
+      resEl.innerHTML = `<b>${esc(s.check_bad)}:</b> ${[...new Set(r.results.filter(x => !x.ok).map(x => x.text))].map(esc).join("; ")}`;
+    } else { resEl.className = "c3-result"; resEl.innerHTML = ""; }
+    if (r.ok !== lastOk) { lastOk = r.ok; opts.onCheck?.(r.ok); }
+    return r;
+  }
+  $(".c3-checkbtn").addEventListener("click", () => runChecks(true));
+
+  // first state
+  ed.setNav(opts.nav || (!opts.embed && localStore("nav")) || "easy");
+  drawSteps();
+  ed.setTool("select");
+  ed.setMode("object");
+  drawList(); drawProps();
+  $('[data-act="undo"]').disabled = $('[data-act="redo"]').disabled = true;
+  return { ed, setTask, runChecks, limitTools, toast, state, shapeNames, drawSteps, setOpenLink(href) { const a = $(".c3-open"); if (a) a.href = href; },
+    get checked() { return shown; }, set checked(v) { shown = !!v; } };
+}
+
+export function localStore(k, v) {
+  try {
+    if (v === undefined) return localStorage.getItem("compu3d:" + k);
+    localStorage.setItem("compu3d:" + k, v);
+  } catch { return null; }
+}

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3B modellemenin temelleri · deneme sayfası</title>
+<style>
+body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1b1f27; background: #fff; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 20px 80px; }
+h1 { font-size: 30px; margin: 10px 0 6px; }
+h2 { font-size: 21px; margin: 40px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #e3e6eb; display: flex; align-items: center; gap: 10px; }
+.state { font-size: 13px; font-weight: 600; padding: 1px 9px; border-radius: 99px; }
+.state.ok { background: #e5f6ea; color: #157f3b; }
+.lead { color: #475467; }
+.progress { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0; padding: 0; list-style: none; }
+.progress li a { display: inline-block; padding: 2px 10px; border: 1px solid #d0d5dd; border-radius: 99px; color: inherit; text-decoration: none; font-size: 14px; }
+.progress li.ok a { background: #e5f6ea; border-color: #7fcf9a; color: #157f3b; }
+ul { padding-left: 22px; } li { margin: 4px 0; }
+.note { background: #f4f8fb; border: 1px solid #9db4c8; border-radius: 6px; padding: 10px 14px; }
+</style>
+</head>
+<body>
+<main>
+<h1>3B modellemenin temelleri</h1>
+<p class="lead">Hiç 3B modelleme yapmamış olanlar için sekiz kısa adım. Her adımın sahnesi sayfanın içinde çalışır ve bir önceki adımın bittiği yerden başlar. Görevi bitirdiğinizde sahnenin üstündeki şerit yeşile döner; <b>Kontrol et</b> düğmesi neyin eksik olduğunu söyler.</p>
+<div class="note">Araçların ne yaptığını görmek için düğmelerin üzerine gelin ya da dokunun: her düğme kendini bir ipucuyla anlatır. Takıldığınızda sahneyi <b>3d.compu.tr'de aç</b> bağlantısıyla tam ekranda açabilirsiniz.</div>
+<ol class="progress"><li data-for="1"><a href="#adim-1">1. Etrafa bakmak</a></li><li data-for="2"><a href="#adim-2">2. Seçmek</a></li><li data-for="3"><a href="#adim-3">3. Taşımak</a></li><li data-for="4"><a href="#adim-4">4. Döndürmek ve ölçeklemek</a></li><li data-for="5"><a href="#adim-5">5. Çek-it</a></li><li data-for="6"><a href="#adim-6">6. Inset ve extrude</a></li><li data-for="7"><a href="#adim-7">7. Boolean</a></li><li data-for="8"><a href="#adim-8">8. Telefon standı</a></li></ol>
+
+<section class="step" id="adim-1">
+  <h2>1. Etrafa bakmak <span class="state" data-for="1" aria-live="polite"></span></h2>
+  <p>3B bir sahnede önce bakmayı öğrenirsiniz. Boş bir yere basılı tutup sürükleyince görünüm döner. Sağ tuşla ya da Shift ile sürükleyince kayar. Fare tekerleğiyle ya da iki parmakla yaklaşıp uzaklaşırsınız.</p>
+  <div class="compu3d" data-ui="tr" data-title="Etrafa bakmak" data-tools="select" data-task="Görünümü sürükleyerek döndürün. Sonra sağ üstteki Üst, Ön ve Yan düğmeleriyle kutuya üç yönden bakın." data-step="1">
+    <script type="application/json" data-scene>{"objects":[{"name":"Kutu","box":[2,2,2],"color":"#4f7cff"}]}</script>
+    <pre data-check>views = top, front, right</pre>
+  </div>
+  <ul><li><b>Üst</b>, <b>Ön</b> ve <b>Yan</b> görünümler ortografiktir: uzaklık hissi yoktur, ölçüler bozulmadan görünür. Bir çizim masasındaki görünüşler gibi düşünün.</li><li><b>Perspektif</b> göze gerçek gibi görünen görünümdür. Ortografik bir görünümü sürükleyip çevirdiğinizde araç kendiliğinden perspektife döner.</li><li>Blender'da aynı görünümler sayısal tuş takımındadır (1 ön, 3 yan, 7 üst). SketchUp'ta Camera menüsündedir.</li></ul>
+</section>
+
+<section class="step" id="adim-2">
+  <h2>2. Seçmek <span class="state" data-for="2" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: sahneye ikinci bir kutu geldi. Bir araç her zaman seçili olan şeye uygulanır, bu yüzden önce seçmeyi öğrenelim.</p>
+  <div class="compu3d" data-ui="tr" data-title="Seçmek" data-tools="select" data-task="Kırmızı kutuya tıklayarak onu seçin." data-step="2">
+    <script type="application/json" data-scene>{"objects":[{"name":"Kutu","box":[2,2,2],"color":"#4f7cff"},{"name":"Kırmızı kutu","box":[2,2,2],"at":[4,0,0],"color":"#e5533d"}]}</script>
+    <pre data-check>selected = Kırmızı kutu</pre>
+  </div>
+  <ul><li>Seçili nesnenin kenarları turuncu olur; sağdaki panelde adı ve ölçüleri görünür.</li><li><b>Shift</b> ile tıklarsanız seçime ekler, boş yere tıklarsanız seçimi kaldırırsınız.</li><li>Sol üstteki <b>Nesne, Yüz, Kenar, Nokta</b> düğmeleri neyin seçileceğini belirler. Bu adımda Nesne kipindesiniz.</li></ul>
+</section>
+
+<section class="step" id="adim-3">
+  <h2>3. Tam değerle taşımak <span class="state" data-for="3" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: Taşı aracı açıldı. Gözle sürüklemek kolaydır ama tam ölçü vermez; tam değeri yazarak veririz.</p>
+  <div class="compu3d" data-ui="tr" data-title="Taşımak" data-tools="move" data-task="Kırmızı kutuyu x = 6 noktasına taşıyın. Kutuyu seçin, M'ye basın, X'e basarak yönü X eksenine kilitleyin, 2 yazıp Enter'a basın." data-step="3">
+    <script type="application/json" data-scene>{"objects":[{"name":"Kutu","box":[2,2,2],"color":"#4f7cff"},{"name":"Kırmızı kutu","box":[2,2,2],"at":[4,0,0],"color":"#e5533d"}]}</script>
+    <pre data-check>position(Kırmızı kutu) = 6, 0, 0</pre>
+  </div>
+  <ul><li>Taşırken yazdığınız sayı alttaki <b>Değer</b> kutusuna gider; Enter ile uygulanır.</li><li>Okları sürüklemek de olur: kutu 0,5 cm'lik ızgara adımlarına yakalanır. Sağdaki panelde Konum'a doğrudan 6 yazmak da aynı sonucu verir.</li><li>Blender'da aynı iş G, X, 2, Enter ile yapılır. SketchUp'ta Move (M), yön ve sayı ile.</li></ul>
+</section>
+
+<section class="step" id="adim-4">
+  <h2>4. Döndürmek ve ölçeklemek <span class="state" data-for="4" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: Döndür ve Ölçekle araçları açıldı. Kırmızı kutu bir önceki adımda bıraktığınız yerde, x = 6'da.</p>
+  <div class="compu3d" data-ui="tr" data-title="Döndürmek ve ölçeklemek" data-tools="move rotate scale" data-task="Kırmızı kutuyu Z ekseni etrafında 45° döndürün ve yüksekliğini 4 cm yapın. Tam değerleri sağdaki panele yazabilirsiniz: Dönme Z = 45, Boyut Z = 4." data-step="4">
+    <script type="application/json" data-scene>{"objects":[{"name":"Kutu","box":[2,2,2],"color":"#4f7cff"},{"name":"Kırmızı kutu","box":[2,2,2],"at":[6,0,0],"color":"#e5533d"}]}</script>
+    <pre data-check>rotation(Kırmızı kutu) = 0, 0, 45
+height(Kırmızı kutu) = 4</pre>
+  </div>
+  <ul><li>Döndür aracının halkaları 15°'lik adımlarla döner; 45° üç adımdır.</li><li>Boyut alanında X genişlik, Y derinlik, Z yüksekliktir. Bir boyutu değiştirmek nesneyi yalnızca o yönde büyütür.</li><li>Blender'da R döndürür, S ölçekler. SketchUp'ta Rotate (Q) ve Scale (S) araçlarıdır.</li></ul>
+</section>
+
+<section class="step" id="adim-5">
+  <h2>5. Çek-it (push/pull) <span class="state" data-for="5" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: Çek-it aracı açıldı. Bu araç bir yüzü kendi doğrultusunda iter ya da çeker. 3B modellemenin en çok kullanılan hareketlerinden biridir.</p>
+  <div class="compu3d" data-ui="tr" data-title="Çek-it" data-tools="pushpull" data-task="Çek-it aracıyla mavi kutunun üst yüzünü 1 cm yukarı çekin: kutunun yüksekliği 3 cm olsun." data-step="5">
+    <script type="application/json" data-scene>{"objects":[{"name":"Kutu","box":[2,2,2],"color":"#4f7cff"},{"name":"Kırmızı kutu","box":[2,2,4],"at":[6,0,0],"rot":[0,0,45],"color":"#e5533d"}]}</script>
+    <pre data-check>height(Kutu) = 3
+faces(Kutu) = 6</pre>
+  </div>
+  <ul><li>Kutunun yan yüzleri çekme yönüne paralel olduğu için yeni yüz oluşmaz: kutu sadece uzar ve yine 6 yüzlüdür.</li><li>Yüze tıklayıp bırakırsanız araç farenizi izler; ikinci tıklamada biter. Bu sırada 1 yazıp Enter'a basmak tam 1 cm çeker. Eksi bir sayı yüzü içeri iter.</li><li>SketchUp'ta bu aracın adı Push/Pull (P), Rhino 8'de PushPull'dur. Blender'da en yakını Extrude Manifold aracıdır.</li></ul>
+</section>
+
+<section class="step" id="adim-6">
+  <h2>6. İçe kopyala ve uzat <span class="state" data-for="6" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: İçe kopyala (inset) ve Uzat (extrude) araçları açıldı. Mavi kutu artık 3 cm yüksekliğinde. Kırmızı kutuyu bu ve sonraki adımlarda sahneden çıkardık.</p>
+  <div class="compu3d" data-ui="tr" data-title="Inset ve extrude" data-tools="pushpull extrude inset" data-task="Üst yüze 0,3 cm inset yapın, sonra ortadaki yeni yüzü Uzat ile 1 cm yukarı çıkarın." data-step="6">
+    <script type="application/json" data-scene>{"objects":[{"name":"Kutu","box":[2,2,3],"color":"#4f7cff"}]}</script>
+    <pre data-check>faces(Kutu) = 14
+height(Kutu) = 4</pre>
+  </div>
+  <ul><li>Inset yüzün içine, her kenardan aynı uzaklıkta küçük bir kopya çizer ve aralarını 4 yeni yüzle doldurur: 6 + 4 = 10 yüz.</li><li>Uzat, yüzün bir kopyasını dışarı çıkarır ve kenarlarını 4 yeni yan yüzle bağlar: 10 + 4 = 14 yüz.</li><li>Blender'da inset I, extrude E tuşudur; ikisinin adı da aynıdır.</li></ul>
+</section>
+
+<section class="step" id="adim-7">
+  <h2>7. Boolean: delik açmak <span class="state" data-for="7" aria-live="polite"></span></h2>
+  <p>Tek değişiklik: sahneye kutunun içinden geçen bir silindir geldi. Boolean işlemleri iki gövdeyi birleştirir ya da birinden ötekini oyar.</p>
+  <div class="compu3d" data-ui="tr" data-title="Boolean" data-tools="difference union" data-task="Önce kutuyu, sonra Shift ile tıklayarak silindiri seçin ve Çıkar'a basın: kutunun ortasından bir delik geçsin." data-step="7">
+    <script type="application/json" data-scene>{"objects":[{"name":"Kutu","color":"#4f7cff","mesh":{"v":[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[-1,-1,3],[1,-1,3],[1,1,3],[-1,1,3],[-0.7,-0.7,3],[0.7,-0.7,3],[0.7,0.7,3],[-0.7,0.7,3],[-0.7,-0.7,4],[0.7,-0.7,4],[0.7,0.7,4],[-0.7,0.7,4]],"f":[[0,3,2,1],[12,13,14,15],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7],[4,5,9,8],[5,6,10,9],[6,7,11,10],[7,4,8,11],[8,9,13,12],[9,10,14,13],[10,11,15,14],[11,8,12,15]]}},{"name":"Delik","cylinder":[0.5,6],"at":[0,0,-1],"color":"#f2a516"}]}</script>
+    <pre data-check>count = 1
+made(Kutu) = difference
+volume(Kutu) = 10.839 ± 0.05</pre>
+  </div>
+  <ul><li>Çıkar, ilk seçilen nesneden ötekileri oyar. Seçim sırasını tersine çevirirseniz silindirden kutu oyulur.</li><li>Sonuçtaki üst yüz tek bir delikli yüzdür; delik duvarları silindirin yüzleridir.</li><li>Blender'da bu iş Boolean değiştiricisiyle, SketchUp Pro'da Solid Tools ile, Rhino'da BooleanDifference ile yapılır.</li></ul>
+</section>
+
+<section class="step" id="adim-8">
+  <h2>8. Küçük proje: telefon standı <span class="state" data-for="8" aria-live="polite"></span></h2>
+  <p>Son adımda bütün araçlar açık. Hazır bir taban plakasından bir telefon standı yapacaksınız. Bitince 3B yazıcıda basılabilir bir STL dosyası indireceksiniz.</p>
+  <div class="compu3d" data-ui="tr" data-title="Telefon standı" data-task="Tabanın arka kenarına 8 × 1 × 8 cm'lik bir sırt koyun ve onu X ekseni etrafında 15° arkaya yatırın. Ön kenara 8 × 1 × 1,5 cm'lik bir tırnak ekleyin. Üç parçayı Birleştir ile tek gövde yapın ve STL indirin." data-step="8">
+    <script type="application/json" data-scene>{"objects":[{"name":"Taban","box":[8,7,1],"color":"#2fae6a"}]}</script>
+    <pre data-check>count = 1
+width(*) = 8 ± 0.1
+height(*) &gt;= 7
+closed(*) = yes
+exported = stl</pre>
+  </div>
+  <ul><li>Kutu ekleyin, Boyut alanına 8, 1, 8 yazın, Konum ile tabanın arkasına oturtun. Taşırken kutuyu tutup sürüklerseniz tabanın köşelerine yakalanır.</li><li>Parçalar birbirine biraz gömülü olmalı: Birleştir, değen ya da kesişen gövdeleri tek gövde yapar.</li><li>STL dosyası milimetre cinsindendir: 8 cm genişlik dilimleyicide 80 mm görünür.</li></ul>
+</section>
+</main>
+<script>
+// the step's state from the frame's checks (compu3d:check on the block)
+document.addEventListener("compu3d:check", function (e) {
+  var n = e.target.getAttribute("data-step"), ok = e.detail.ok;
+  document.querySelectorAll('[data-for="' + n + '"]').forEach(function (el) {
+    el.classList.toggle("ok", ok);
+    if (el.classList.contains("state")) el.textContent = ok ? "✓ Tamamlandı" : "";
+  });
+});
+</script>
+<script>
+// the tool: 3d.compu.tr, or the local one (?origin=http://localhost:8095)
+(function () {
+  var o = new URLSearchParams(location.search).get("origin") || (location.hostname === "localhost" ? "http://localhost:8095" : "https://3d.compu.tr");
+  var s = document.createElement("script");
+  s.src = o + "/embed.js"; s.async = true; s.crossOrigin = "anonymous";
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

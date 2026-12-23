@@ -23,6 +23,7 @@ import { Shell, ExitSignal, Interrupted, ShellError, BUILTIN_NAMES } from "./sh-
 import { EPIPE, readAll } from "./sh-streams.js";
 import { Kernel, WIFEXITED, WEXITSTATUS, WTERMSIG, WIFSTOPPED, WSTOPSIG } from "./kernel/client.js";
 import { norm, parentOf } from "./kernel/vfs.js";
+import { touchKeys } from "./term-keys.js";
 import { outline } from "./outline.js";
 import { Terminal } from "./vendor/xterm/xterm.mjs";
 import { FitAddon } from "./vendor/xterm/addon-fit.mjs";
@@ -1413,6 +1414,8 @@ export function createTerminal(root, host) {
     pump();
   }
   xt.onData(onInput);
+  // a phone or tablet: arrows, Tab, Ctrl-C/D, copy and paste above the on-screen keyboard
+  touchKeys(xt, onInput, t);
   // copy and paste keys: Ctrl+C copies when text is selected; Ctrl+V / Ctrl+Shift+V paste
   xt.attachCustomKeyEventHandler((e) => {
     if (e.type !== "keydown") return true;

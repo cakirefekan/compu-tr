@@ -5,6 +5,7 @@ import { createEditor } from "/runtime/vendor/editor/editor.js";
 import { makeZip } from "/runtime/zip.js";
 import { makeT as engineT, explainException } from "/runtime/i18n.js";
 import { pickUiLang, makeUiT } from "./strings.js";
+import { startTour, offerTour } from "./tour.js";
 import { EXAMPLES, starter } from "./examples.js";
 import { outline as outlineOf } from "./outline.js";
 import { library, docUrl, typeParts, typeParamParts, modifiers } from "./javalib.js";
@@ -208,7 +209,7 @@ function toast(text, bad = false) {
 
 // ---------- dialogs ----------
 // fields: [{name, label, value, hint, type: "text"|"radio"|"check", options:[[value,label]], mono, readonly}]
-function dialog({ title, text, warn, fields = [], ok = t("ok"), danger = false, validate, extra, cancel = true, onInput }) {
+function dialog({ title, text, warn, fields = [], ok = t("ok"), danger = false, validate, extra, cancel = true, cancelText = t("cancel"), onInput }) {
   const d = $("dlg"), f = $("dlgForm");
   f.replaceChildren();
   f.append(el("h2", { text: title }));
@@ -239,7 +240,7 @@ function dialog({ title, text, warn, fields = [], ok = t("ok"), danger = false, 
   const err = el("div", { class: "error", "aria-live": "polite" });
   if (validate) f.append(err);
   const okBtn = el("button", { class: "btn " + (danger ? "danger" : "primary"), value: "ok", type: "submit", text: ok });
-  f.append(el("div", { class: "buttons" }, cancel ? el("button", { class: "btn plain", value: "cancel", type: "button", text: t("cancel"), onclick: () => d.close("cancel") }) : null, okBtn));
+  f.append(el("div", { class: "buttons" }, cancel ? el("button", { class: "btn plain", value: "cancel", type: "button", text: cancelText, onclick: () => d.close("cancel") }) : null, okBtn));
   const values = () => Object.fromEntries(Object.entries(inputs).map(([k, g]) => [k, g()]));
   if (onInput) { const upd = () => onInput(values(), rows); f.oninput = upd; f.onchange = upd; upd(); }
   else { f.oninput = null; f.onchange = null; }
@@ -403,6 +404,7 @@ function menus() {
   ];
   const examples = EXAMPLES[ws][ui].map(ex => ({ label: ex.title, sub: ex.desc, act: () => openExample(ex) }));
   const help = [
+    { label: t("tour"), act: tour },
     { label: t("shortcuts"), act: shortcutsDialog },
     { label: t("about"), act: aboutDialog },
     "-",
@@ -429,6 +431,8 @@ function renderMenubar() {
     b.addEventListener("keydown", (e) => { if (e.key === "ArrowDown") { e.preventDefault(); openMenu(b); } });
     bar.append(b);
   }
+  // the tour: a button of its own in the menu bar
+  bar.append(el("button", { class: "mb", role: "menuitem", text: t("tour"), onclick: tour }));
 }
 function toggleMenuBtn(b) { if (popState?.owner === b) closePopup(); else openMenu(b); }
 function openMenu(b) {
@@ -2471,6 +2475,17 @@ addEventListener("drop", (e) => {
 });
 
 // ---------- help ----------
+// the tour of the page (tour.js); offered once, on the first visit
+const tourCtx = {
+  ui: () => ui, ws: () => ws, narrow: () => narrow.matches, setView, showPanelTab, setPanel, showSide, closePopup,
+  run: () => runProject(), panel: () => ({ on: view.panel, tab: view.ptab }),
+};
+function tour() { closePopup(); startTour(tourCtx); }
+function offerTourOnce() {
+  if (F.pref.get("tour-offered") || window !== window.top || $("dlg").open) return;
+  F.pref.set("tour-offered", "1");
+  offerTour(tourCtx, dialog);
+}
 function shortcutsDialog() {
   const rows = [
     ["sc_run", isMac ? "⌘ Enter" : "Ctrl+Enter"], ["sc_save", MOD + "S"], ["sc_undo", MOD + "Z"], ["sc_redo", isMac ? "⇧⌘Z" : "Ctrl+Y"],
@@ -2597,7 +2612,8 @@ addEventListener("storage", (e) => {
   setView("code");
   setStatus("loading");
   refreshCompiler();
-  openSharedFromHash().then((shared) => { if (!shared) openLastProject(); else terminalFromQuery(); });
+  openSharedFromHash().then((shared) => { if (!shared) openLastProject(); else terminalFromQuery(); })
+    .finally(() => setTimeout(offerTourOnce, 900));
 })();
 
 // ---------- offline copies ----------

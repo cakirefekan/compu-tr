@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<script>/* Links made while the IDE was at compu.tr (compu.tr/?lang=java#p=..., #x=, ?prog=, ?panel=terminal...)
+   open the IDE at ide.compu.tr with the same query and hash. The hash never reaches the server, so this
+   happens here, before anything is drawn. Only ?lang=tr|en (this page's language) and campaign tags stay. */
+(function () {
+  var l = location, q = new URLSearchParams(l.search), go = l.hash.length > 1;
+  q.forEach(function (v, k) {
+    if (k === "lang" ? !(v === "tr" || v === "en") : !/^(utm_[a-z]+|fbclid|gclid|ref)$/.test(k)) go = true;
+  });
+  if (go) { document.documentElement.style.visibility = "hidden"; l.replace("https://ide.compu.tr/" + l.search + l.hash); }
+})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>compu.tr - tarayıcıda kod ve 3B modelleme</title>
+<meta name="description" content="Kurulum gerektirmeyen, tarayıcıda çalışan iki öğrenme aracı: Java ve C geliştirme ortamı, öğretmek için 3B modelleme.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="alternate" hreflang="tr" href="https://compu.tr/?lang=tr">
+<link rel="alternate" hreflang="en" href="https://compu.tr/?lang=en">
+<script>/* the language before the page is drawn: ?lang=, then the choice kept in this browser (shared with the IDE), then the browser's */
+try { var d = document.documentElement, q = new URLSearchParams(location.search).get("lang"), s = localStorage.getItem("computr:ui-lang"),
+    t = localStorage.getItem("computr:theme");
+  d.lang = q === "en" || q === "tr" ? q : s === "en" || s === "tr" ? s : /^tr\b/i.test(navigator.language || "") ? "tr" : (navigator.languages || []).some(function (x) { return /^tr\b/i.test(x); }) ? "tr" : "en";
+  if (t === "light" || t === "dark") d.dataset.theme = t; } catch (e) { }</script>
+<style>
+:root {
+  --bg: #fafaf8; --bg-2: #f1f1ed; --card: #fff; --fg: #131313; --fg-2: #3b3b3a; --muted: #62625e; --line: #e3e3dd;
+  --accent: #1f44c4; --accent-bg: rgba(31, 68, 196, .07); --accent-fg: #fff;
+  --code-bg: #15161a; --code-fg: #e6e6e1; --code-dim: #8c8d93; --k: #ff9e7a; --s: #a5d6a0; --n: #9cc3ff; --ok: #7fd18b;
+  --iso-top: #dfe6fb; --iso-left: #b9c7f2; --iso-right: #8ea4e6; --iso-line: #1f44c4; --grid: #d9d9d2;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f0f10; --bg-2: #17171a; --card: #18181b; --fg: #e9e9e6; --fg-2: #c6c6c2; --muted: #9c9c98; --line: #2a2a2e;
+  --accent: #8db0ff; --accent-bg: rgba(141, 176, 255, .09); --accent-fg: #0f0f10;
+  --code-bg: #0a0a0c; --iso-top: #2a3557; --iso-left: #22304f; --iso-right: #1a2440; --iso-line: #8db0ff; --grid: #26262a;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f0f10; --bg-2: #17171a; --card: #18181b; --fg: #e9e9e6; --fg-2: #c6c6c2; --muted: #9c9c98; --line: #2a2a2e;
+  --accent: #8db0ff; --accent-bg: rgba(141, 176, 255, .09); --accent-fg: #0f0f10;
+  --code-bg: #0a0a0c; --iso-top: #2a3557; --iso-left: #22304f; --iso-right: #1a2440; --iso-line: #8db0ff; --grid: #26262a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: inherit; }
+.wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.5rem; }
+/* the page's language: every text is written twice, the other one is hidden */
+html[lang="tr"] [lang="en"]:not(html), html[lang="en"] [lang="tr"]:not(html) { display: none !important; }
+
+header.top { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 0; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; font-weight: 650; font-size: 1.05rem; letter-spacing: -.01em; }
+.brand img { display: block; }
+.brand .tld { color: var(--muted); font-weight: 500; }
+.grow { flex: 1; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .03em; padding: .3rem .65rem; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent); }
+.seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.hero { padding: 3.5rem 0 2.75rem; max-width: 44rem; }
+.hero h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.12; letter-spacing: -.03em; margin: 0 0 1.1rem; font-weight: 720; text-wrap: balance; }
+.hero p { font-size: 1.15rem; color: var(--fg-2); margin: 0; max-width: 38rem; text-wrap: pretty; }
+
+.products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; padding-bottom: 3.5rem; }
+.product { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.visual { height: 15.5rem; position: relative; border-bottom: 1px solid var(--line); overflow: hidden; }
+.body { padding: 1.5rem 1.6rem 1.7rem; display: flex; flex-direction: column; flex: 1; }
+.kicker { font: 600 .8rem/1 var(--mono); letter-spacing: .02em; color: var(--accent); margin: 0 0 .7rem; }
+.product h2 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -.02em; margin: 0 0 .6rem; }
+.product .lead { color: var(--fg-2); margin: 0 0 1.1rem; }
+.product ul { list-style: none; padding: 0; margin: 0 0 1.6rem; display: grid; gap: .45rem; }
+.product li { position: relative; padding-left: 1.4rem; color: var(--fg-2); font-size: .97rem; }
+.product li::before { content: ""; position: absolute; left: .15rem; top: .62em; width: .5rem; height: .5rem; border-radius: 2px; background: var(--accent); opacity: .75; }
+.actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: .6rem 1.1rem; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: .45rem; padding: .62rem 1.05rem; border-radius: 9px; background: var(--accent); color: var(--accent-fg); text-decoration: none; font-weight: 600; font-size: .97rem; }
+.btn:hover { filter: brightness(1.08); }
+.btn svg { width: 1rem; height: 1rem; }
+.link { color: var(--accent); text-decoration: none; font-weight: 550; font-size: .95rem; }
+.link:hover, .foot a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.btn:focus-visible, .link:focus-visible, .brand:focus-visible, .foot a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* the code visual: an editor and a terminal, drawn here (no screenshot) */
+.v-code { background: var(--code-bg); color: var(--code-fg); font: 12.5px/1.65 var(--mono); font-variant-ligatures: none; padding: 1.1rem 1.25rem; }
+.v-code .bar { display: flex; gap: .4rem; align-items: center; margin-bottom: .85rem; color: var(--code-dim); font-size: 11.5px; }
+.v-code .bar i { width: .55rem; height: .55rem; border-radius: 50%; background: #3a3b41; }
+.v-code .bar span { margin-left: .5rem; padding: .05rem .55rem; border-radius: 5px; background: #23242a; color: var(--code-fg); }
+.v-code pre { margin: 0; font: inherit; white-space: pre; }
+.v-code .k { color: var(--k); } .v-code .s { color: var(--s); } .v-code .n { color: var(--n); } .v-code .d { color: var(--code-dim); }
+.v-code .term { position: absolute; right: 1rem; bottom: 1rem; width: min(17rem, 62%); background: #1e1f25; border: 1px solid #2e2f36; border-radius: 9px; padding: .6rem .8rem; white-space: pre; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.v-code .term .ok { color: var(--ok); }
+.v-code .cursor { display: inline-block; width: .5em; height: 1.05em; vertical-align: -.18em; background: var(--code-fg); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* the 3D visual: an isometric room with a door, on a grid */
+.v-3d { background: linear-gradient(var(--bg-2), var(--bg-2)); }
+.v-3d svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.v-3d .g { stroke: var(--grid); stroke-width: 1; fill: none; }
+.v-3d .top { fill: var(--iso-top); } .v-3d .left { fill: var(--iso-left); } .v-3d .right { fill: var(--iso-right); }
+.v-3d .edge { fill: none; stroke: var(--iso-line); stroke-width: 1.6; stroke-linejoin: round; }
+.v-3d .hole { fill: var(--bg-2); stroke: var(--iso-line); stroke-width: 1.6; stroke-linejoin: round; }
+.v-3d .dim { stroke: var(--muted); stroke-width: 1; fill: none; }
+.v-3d .dimt { fill: var(--muted); font: 600 11px var(--mono); }
+.v-3d .tag { position: absolute; left: 1.1rem; top: 1rem; display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .7rem .35rem .55rem;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--fg-2); font: 600 11.5px/1.2 var(--mono); }
+.v-3d .tag svg { position: static; width: 14px; height: 14px; fill: none; stroke: #2f9e55; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; padding: 2.25rem 0 3rem; border-top: 1px solid var(--line); }
+.notes h3 { font-size: 1rem; margin: 0 0 .35rem; letter-spacing: -.01em; }
+.notes p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+.foot { border-top: 1px solid var(--line); padding: 1.5rem 0 2.25rem; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; color: var(--muted); font-size: .9rem; }
+.foot a { text-decoration: none; }
+
+@media (max-width: 52rem) {
+  .products, .notes { grid-template-columns: minmax(0, 1fr); }
+  .hero { padding: 2rem 0 2rem; }
+  .visual { height: 13.5rem; }
+  .v-3d .tag { top: auto; bottom: .9rem; left: .9rem; }
+}
+@media (max-width: 26rem) { .v-code .term { display: none; } }
+@media (prefers-reduced-motion: reduce) { .v-code .cursor { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/" aria-label="compu.tr"><img src="/icon.svg" alt="" width="26" height="26"><span>compu<span class="tld">.tr</span></span></a>
+  <span class="grow"></span>
+  <div class="seg" role="group" aria-label="Dil / Language">
+    <button type="button" data-ui-lang="tr">TR</button><button type="button" data-ui-lang="en">EN</button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <h1><span lang="tr">Kurulum gerektirmeyen öğrenme araçları</span><span lang="en">Learning tools that need no installation</span></h1>
+  <p><span lang="tr">compu.tr'deki araçlar tarayıcınızda çalışır. Hesap açmanız ya da program kurmanız gerekmez; yazdığınız kod ve kurduğunuz modeller kendi cihazınızda kalır.</span><span lang="en">The tools on compu.tr run in your browser. There is no account to create and nothing to install; the code you write and the models you build stay on your own device.</span></p>
+</section>
+
+<div class="products">
+  <article class="product" aria-labelledby="p-code">
+    <div class="visual v-code" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i><span>Main.java</span></div>
+<pre><span class="k">import</span> java.util.Scanner;
+
+<span class="k">public class</span> Main {
+  <span class="k">public static void</span> main(String[] args) {
+    Scanner in = <span class="k">new</span> Scanner(System.in);
+    System.out.print(<span class="s"><span lang="tr">"Adınız: "</span><span lang="en">"Your name: "</span></span>);
+    String <span lang="tr">ad</span><span lang="en">name</span> = in.nextLine();
+    <span class="k">for</span> (<span class="k">int</span> i = <span class="n">1</span>; i &lt;= <span class="n">3</span>; i++)
+      System.out.println(i + <span class="s"><span lang="tr">". Merhaba "</span><span lang="en">". Hello "</span></span> + <span lang="tr">ad</span><span lang="en">name</span>);
+  }
+}</pre>
+      <div class="term"><span class="ok">computr:/$</span> javac Main.java
+<span class="ok">computr:/$</span> java Main
+<span lang="tr">Adınız: Deniz</span><span lang="en">Your name: Deniz</span>
+<span lang="tr">1. Merhaba Deniz</span><span lang="en">1. Hello Deniz</span>
+<span class="ok">computr:/$</span> <span class="cursor"></span></div>
+    </div>
+    <div class="body">
+      <p class="kicker">ide.compu.tr</p>
+      <h2 id="p-code"><span lang="tr">Java ve C geliştirme ortamı</span><span lang="en">A Java and C development environment</span></h2>
+      <p class="lead"><span lang="tr">Kodunuz kendi tarayıcınızda derlenir ve çalışır. Dersler, ödevler ve deneme programları için hazır bir çalışma alanı.</span><span lang="en">Your code is compiled and run in your own browser. A ready workspace for lessons, assignments and quick experiments.</span></p>
+      <ul>
+        <li><span lang="tr">Java 8, 11, 17, 21 ve 25 dil seviyeleri</span><span lang="en">Java 8, 11, 17, 21 and 25 language levels</span></li>
+        <li><span lang="tr">C derleyicisi ve klavyeden girdi okuyan konsol</span><span lang="en">A C compiler and a console that reads keyboard input</span></li>
+        <li><span lang="tr">Terminal: dosyalar, komutlar ve kendi programlarınız</span><span lang="en">A terminal: files, commands and your own programs</span></li>
+        <li><span lang="tr">Projeyi bir bağlantıyla paylaşma, kodu web sayfalarına yerleştirme</span><span lang="en">Share a project as a link, embed code in web pages</span></li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="https://ide.compu.tr/"><span lang="tr">Kod ortamını aç</span><span lang="en">Open the code editor</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="link" href="https://ide.compu.tr/yerlestir/"><span lang="tr">Sayfanıza yerleştirin</span><span lang="en">Embed it in your page</span></a>
+      </div>
+    </div>
+  </article>
+
+  <article class="product" aria-labelledby="p-3d">
+    <div class="visual v-3d" aria-hidden="true">
+      <svg viewBox="0 0 480 248" preserveAspectRatio="xMidYMid slice">
+        <g class="g">
+          <path d="M-40 236L240 76L520 236M-40 196L170 76M30 236L240 116L450 236M100 236L310 116M380 236L170 116M170 236L380 116M310 236L100 116M240 236L450 116M240 236L30 116M520 196L310 76"/>
+        </g>
+        <!-- a room: walls on a floor slab, a door cut through the front wall -->
+        <path class="right" d="M240 196L352 132L352 72L240 136z"/>
+        <path class="left" d="M128 132L240 196L240 136L128 72z"/>
+        <path class="top" d="M128 72L240 136L352 72L240 8z"/>
+        <path class="edge" d="M128 72L240 8L352 72L240 136zM128 72L128 132L240 196L352 132L352 72M240 136L240 196"/>
+        <path class="hole" d="M262 183.4L262 143.4L290 127.4L290 167.4"/>
+        <path class="hole" d="M162 112L162 128L196 147.5L196 131.5z"/>
+        <!-- dimension along the right wall -->
+        <path class="dim" d="M252 205L364 141M252 199L252 211M364 135L364 147"/>
+        <text class="dimt" x="316" y="190">4,00 m</text>
+      </svg>
+      <span class="tag"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg><span lang="tr">Adım 5: kapı açıldı</span><span lang="en">Step 5: door cut</span></span>
+    </div>
+    <div class="body">
+      <p class="kicker">3d.compu.tr</p>
+      <h2 id="p-3d"><span lang="tr">Öğretmek için 3B modelleme</span><span lang="en">3D modelling made for teaching</span></h2>
+      <p class="lead"><span lang="tr">Fareyle çizilen, ölçüyle çalışan bir modelleme aracı. Ders sayfalarında her adım bir sahne, bir görev ve otomatik bir kontrolle gelir.</span><span lang="en">A modelling tool you draw with the mouse and work with in real measurements. In lesson pages each step comes with a scene, a task and an automatic check.</span></p>
+      <ul>
+        <li><span lang="tr">Çizin, çek-it ile yükseltin, kapı ve pencere açın</span><span lang="en">Draw, push and pull, cut doors and windows</span></li>
+        <li><span lang="tr">Ölçülü çalışma: metre, santimetre, milimetre</span><span lang="en">Exact sizes: metres, centimetres, millimetres</span></li>
+        <li><span lang="tr">Adım adım görevler ve öğrencinin işini denetleyen kontroller</span><span lang="en">Step-by-step tasks with checks of the student's work</span></li>
+        <li><span lang="tr">STL, glTF ve OBJ olarak indirme</span><span lang="en">Download as STL, glTF and OBJ</span></li>
+      </ul>
+      <div class="actions">
+        <a class="btn" href="https://3d.compu.tr/"><span lang="tr">3B aracını aç</span><span lang="en">Open the 3D tool</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      </div>
+    </div>
+  </article>
+</div>
+
+<section class="notes">
+  <div>
+    <h3><span lang="tr">Tarayıcıda çalışır</span><span lang="en">Runs in the browser</span></h3>
+    <p><span lang="tr">Derleme, çalıştırma ve modelleme sizin cihazınızda yapılır; çalışmanız bir sunucuya gönderilmez.</span><span lang="en">Compiling, running and modelling happen on your device; your work is not sent to a server.</span></p>
+  </div>
+  <div>
+    <h3><span lang="tr">Ders sayfalarına gömülür</span><span lang="en">Embeds in lesson pages</span></h3>
+    <p><span lang="tr">İki araç da bir web sayfasına gömülebilir: okur, sayfadan ayrılmadan kodu çalıştırır ya da modeli kurar.</span><span lang="en">Both tools can be embedded in a web page: readers run the code or build the model without leaving the page.</span></p>
+  </div>
+  <div>
+    <h3><span lang="tr">Türkçe ve İngilizce</span><span lang="en">Turkish and English</span></h3>
+    <p><span lang="tr">Arayüz, hata açıklamaları ve ipuçları Türkçe ve İngilizce olarak hazır.</span><span lang="en">The interface, error explanations and hints are available in Turkish and English.</span></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <span>compu.tr</span>
+  <a href="https://ide.compu.tr/"><span lang="tr">Kod ortamı</span><span lang="en">Code editor</span></a>
+  <a href="https://3d.compu.tr/"><span lang="tr">3B modelleme</span><span lang="en">3D modelling</span></a>
+  <a href="https://ide.compu.tr/yerlestir/"><span lang="tr">Yerleştirme</span><span lang="en">Embedding</span></a>
+  <a href="https://ide.compu.tr/licenses/"><span lang="tr">Lisanslar ve kaynak kod</span><span lang="en">Licenses and source code</span></a>
+</footer>
+</div>
+
+<script>
+(function () {
+  var d = document.documentElement;
+  var titles = { tr: "compu.tr - tarayıcıda kod ve 3B modelleme", en: "compu.tr - code and 3D modelling in the browser" };
+  var descs = { tr: "Kurulum gerektirmeyen, tarayıcıda çalışan iki öğrenme aracı: Java ve C geliştirme ortamı, öğretmek için 3B modelleme.",
+                en: "Two learning tools that run in the browser with nothing to install: a Java and C development environment, and 3D modelling made for teaching." };
+  function show(l) {
+    d.lang = l;
+    document.title = titles[l];
+    document.querySelector('meta[name="description"]').content = descs[l];
+    document.querySelectorAll("[data-ui-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.uiLang === l)); });
+  }
+  show(d.lang === "en" ? "en" : "tr");
+  document.querySelectorAll("[data-ui-lang]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var l = b.dataset.uiLang;
+      show(l);
+      try { localStorage.setItem("computr:ui-lang", l); } catch (e) { }
+      var u = new URL(location.href);
+      if (u.searchParams.has("lang")) { u.searchParams.set("lang", l); history.replaceState(null, "", u.pathname + u.search); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

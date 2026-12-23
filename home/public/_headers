@@ -1,0 +1,24 @@
+# compu.tr: the landing page. No cross-origin isolation here (the IDE at ide.compu.tr has it).
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cache-Control: no-cache
+  Content-Security-Policy: frame-ancestors 'self'
+
+# Pages that still load compu.tr/embed.js, some of them cross-origin isolated (COEP require-corp):
+# the loader may be used from any site.
+/embed.js
+  Cross-Origin-Resource-Policy: cross-origin
+  Access-Control-Allow-Origin: *
+# Frames written as <iframe src="https://compu.tr/embed/...">: they forward to ide.compu.tr and may be
+# shown in any site, isolated ones too.
+/embed/*
+  ! Content-Security-Policy
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: cross-origin
+# the worker that removes the IDE's old offline copy: always fetched fresh
+/sw.js
+  ! Cache-Control
+  Cache-Control: no-store

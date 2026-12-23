@@ -4,6 +4,11 @@ Tarayıcıda çalışan hafif bir Java ve C IDE'si. Kurulum yok, hesap yok, sunu
 öğrencinin kendi tarayıcısında derlenir ve çalışır; site çevrimdışı da açılır. Hedef, Eclipse
 kurmakta zorlanan öğrencilere gerçek bir geliştirme ortamı vermek.
 
+IDE https://ide.compu.tr adresindedir. https://compu.tr, IDE'yi ve 3B modelleme aracını
+(https://3d.compu.tr, `3d/`) tanıtan açılış sayfasıdır (`home/`). IDE'nin compu.tr'de olduğu
+dönemden kalan bağlantılar (`compu.tr/?lang=java#p=...`, `compu.tr/embed.js`, `compu.tr/embed/...`)
+çalışmaya devam eder: açılış sayfası onları aynı sorgu ve hash ile ide.compu.tr'ye götürür.
+
 ## Mimari
 
 ```
@@ -21,7 +26,23 @@ public/                 yayımlanan site (statik; Cloudflare Workers static asse
 classlib/               TeaVM'in Java sınıf kütüphanesine eklenen modüller (aşağıda)
 editor/                 editörün kaynağı (IDE benzeri tamamlama dahil)
 scripts/dev-router.php  yerel önizleme (gerekli güvenlik başlıklarıyla)
+home/                   compu.tr: açılış sayfası, kendi Worker'ı (home/wrangler.jsonc)
+  public/index.html     iki ürünü tanıtır; eski IDE bağlantılarını ide.compu.tr'ye götürür
+  public/embed.js       eski adresi kullanan sayfalar için: ide.compu.tr/embed.js'i aynı ayarlarla yükler
+  public/embed/         eski <iframe> gömmelerini ide.compu.tr'deki aynı çerçeveye götürür
+  public/sw.js          IDE'nin compu.tr'de sakladığı eski kopyayı siler
+  scripts/dev-router.php  yerel önizleme (php -S localhost:8097 home/scripts/dev-router.php)
+3d/                     3d.compu.tr: 3B modelleme aracı, kendi Worker'ı (3d/README.md)
 ```
+
+Yayımlama sırası:
+1. ide.compu.tr'yi gömen sitelerin CSP'sine eklemek: cakirefekan.com'un alıştırma sayfaları yalnızca
+   `https://compu.tr`'ye izin veriyor (`script-src`, `frame-src`; onlinepage `src/JavaLabs.php`).
+   compu.tr/embed.js artık betiği ve çerçeveleri ide.compu.tr'den yüklediği için, bu adım yayımlanmadan
+   o sayfalardaki editörler ve terminaller açılmaz.
+2. IDE: bu klasörde `npx --yes wrangler@4 deploy` (ide.compu.tr).
+3. `3d/` (açılış sayfası ona bağlantı veriyor).
+4. `home/`: compu.tr açılış sayfasına geçer; eski bağlantılar ide.compu.tr'ye gider.
 
 ### Java nasıl çalışıyor
 
@@ -67,14 +88,14 @@ ile sohbet, `computrai list | pull | rm`) okurun tarayıcısında çalışan kü
 compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yerlestir/`):
 
 ```html
-<script src="https://compu.tr/embed.js" async></script>
+<script src="https://ide.compu.tr/embed.js" async></script>
 <pre class="computr" data-lang="java"><code>public class Main { ... }</code></pre>
 ```
 
 - `public/embed.js`: sayfadaki `pre.computr` / `div.computr` bloklarını bulur, her birinin önüne bir
   `/embed/` çerçevesi koyar ve dosyaları ona `postMessage` ile verir; kod sayfada kalır.
 - `public/embed/` + `public/app/embed.js`: çerçevenin içi (düzenleyici, Çalıştır, konsol,
-  "compu.tr'de aç"). Betik kullanılamayan yerlerde doğrudan `<iframe src="https://compu.tr/embed/#p=...">`
+  "compu.tr'de aç"). Betik kullanılamayan yerlerde doğrudan `<iframe src="https://ide.compu.tr/embed/#p=...">`
   (paylaşım bağlantısıyla aynı biçim).
 - Konsol girdisi: çerçeve izole olabiliyorsa (`Document-Isolation-Policy`, ya da izole bir sayfada
   `allow="cross-origin-isolated"`) canlı; olamıyorsa program girdi isteyince durur, her satırdan

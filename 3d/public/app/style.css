@@ -19,7 +19,8 @@ button, input, select { font: inherit; color: inherit; }
 .c3-bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: var(--panel); border-bottom: 1px solid var(--line); min-height: 42px; }
 .c3-brand { display: flex; align-items: center; gap: 7px; margin-right: 8px; text-decoration: none; color: inherit; font-size: 15px; }
 .c3-brand b span { color: var(--accent); }
-.c3-logo { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--accent); color: #fff; font: 700 12px/1 system-ui; }
+.c3-logo { display: inline-flex; }
+.c3-logo svg { width: 20px; height: 20px; }
 .c3-group { display: flex; gap: 2px; padding-right: 6px; border-right: 1px solid var(--line); }
 .c3-group:last-of-type { border-right: 0; }
 .c3-sp { flex: 1; }

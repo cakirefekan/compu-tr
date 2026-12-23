@@ -12,6 +12,7 @@ import * as C from "./curve.js";
 import * as K from "./kinds.js";
 import * as R from "./recipes.js";
 import { parseRules, evaluate } from "./checks.js";
+import { markSVG, animate } from "./mark.js";
 
 const ICONS = {
   select: '<path d="M6 3l13 8.5-6.2 1.6L9.6 19z"/>',
@@ -106,7 +107,7 @@ export function createUI(root, opts) {
   root.className = "c3" + (opts.embed ? " c3-embed" : "");
   root.innerHTML = `
   <header class="c3-bar">
-    ${opts.embed ? "" : `<a class="c3-brand" href="/" data-tipraw="${esc(s.brand_title)}"><span class="c3-logo" aria-hidden="true">3d</span><b>compu<span>.tr</span></b></a>`}
+    ${opts.embed ? "" : `<a class="c3-brand" href="/" data-tipraw="${esc(s.brand_title)}"><span class="c3-logo">${markSVG("3d", { size: 20 })}</span><b>compu<span>.tr</span></b></a>`}
     <div class="c3-group">${btn("undo")}${btn("redo")}</div>
     ${opts.embed ? "" : `<div class="c3-group">${btn("new")}${btn("open_json")}${btn("save_json")}</div>`}
     <div class="c3-group">${btn("export_stl", "STL")}${opts.embed ? "" : btn("export_glb", "glTF")}${opts.embed ? "" : btn("export_obj", "OBJ")}${opts.embed ? "" : btn("share")}</div>
@@ -148,11 +149,11 @@ export function createUI(root, opts) {
   <div class="c3-lib" hidden role="menu"></div>
   <input class="c3-file" type="file" accept=".json,application/json" hidden>`;
   // "compu.tr'de aç": the compu.tr badge, the same in every embed (the IDE's too); only where it
-  // goes (3d.compu.tr) and its tooltip say which tool opens. Narrow: the mark and "compu.tr" only.
+  // goes (3d.compu.tr) and its tooltip say which tool opens. Narrow: a strip at the bottom (below).
   function openBadge() {
     const [before, after] = s.open.split("{brand}"), long = (x) => (x ? `<span class="c3-long">${esc(x)}</span>` : "");
     return `<a class="c3-open" target="_blank" rel="noopener" data-tip="open" aria-label="${esc(s.open_title)}" href="/">`
-      + `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f6feb"/><path d="M12 9c-2.5 0-3 1.2-3 3v1.6c0 1.2-.6 2-2 2.4 1.4.4 2 1.2 2 2.4V20c0 1.8.5 3 3 3M20 9c2.5 0 3 1.2 3 3v1.6c0 1.2.6 2 2 2.4-1.4.4-2 1.2-2 2.4V20c0 1.8-.5 3-3 3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      + markSVG("compu", { size: 15 })
       + `<span>${long(before)}<b>compu<span>.tr</span></b>${long(after)}</span></a>`;
   }
   // A narrow frame (420 px or less, as the IDE's embeds): the badge leaves the top bar for a slim strip
@@ -171,6 +172,9 @@ export function createUI(root, opts) {
   const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
   const view = $(".c3-view");
   stripOpenBadge();
+  // the compu.tr mark: the badge's plays once now and on hover; the tool's own (the hexagon) on hover
+  { const a = $(".c3-open"); if (a) animate(a.querySelector("svg"), { once: true, hover: a }); }
+  { const b = $(".c3-brand"); if (b) animate(b.querySelector("svg"), { hover: b }); }
 
   let ed;
   try { ed = createEditor(view, { t, ui }); }

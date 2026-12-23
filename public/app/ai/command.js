@@ -27,6 +27,9 @@ Küçük modellerdir: yanılabilirler. Herhangi bir GGUF da olur: hf:sahip/depo/
     noDefault: (m, size) => `computrai: varsayılan model ${m} indirilmemiş. Önce: computrai pull ${m}  (${size}); ya da -m ile indirilmiş bir modeli seçin (computrai list).\n`,
     agentOnly: (m) => `computrai agent: yalnızca varsayılan modelle (${m}) çalışır.\n`,
     def: "varsayılan, agent",
+    tooBig: (m, need, alt) => `computrai: ${m} bu cihazda çalışmaz: yaklaşık ${need} bellek ister, telefon ve tabletlerde tarayıcı bir sayfaya bu kadarını vermez (sayfa kapanır).${alt ? ` Daha küçük bir model deneyin: computrai -m ${alt} "soru"` : ""}\n`,
+    agentTooBig: (m, need) => `computrai agent: bu cihazda çalışmaz: ${m} yaklaşık ${need} bellek ister, telefon ve tabletlerde tarayıcı bir sayfaya bu kadarını vermez. Bilgisayarda kullanabilirsiniz.\n`,
+    big: "bu cihazda çalışmaz",
     agentOff: "computrai agent: gömülü terminallerde kapalı (dosya yazar, komut çalıştırır). compu.tr'de açılan terminalde kullanabilirsiniz.\n",
     notPulled: (m, size) => `computrai: ${m} indirilmemiş. Önce: computrai pull ${m}${size ? `  (${size})` : ""}\n`,
     unknown: (m) => `computrai: ${m}: bilinmeyen model (computrai list)\n`,
@@ -62,6 +65,9 @@ They are small models: they can be wrong. Any GGUF works too: hf:owner/repo/file
     noDefault: (m, size) => `computrai: the default model ${m} is not downloaded. First: computrai pull ${m}  (${size}); or pick a downloaded one with -m (computrai list).\n`,
     agentOnly: (m) => `computrai agent: works only with the default model (${m}).\n`,
     def: "default, agent",
+    tooBig: (m, need, alt) => `computrai: ${m} does not run on this device: it needs about ${need} of memory, and on phones and tablets the browser does not give a page that much (the page closes).${alt ? ` Try a smaller model: computrai -m ${alt} "question"` : ""}\n`,
+    agentTooBig: (m, need) => `computrai agent: does not run on this device: ${m} needs about ${need} of memory, and on phones and tablets the browser does not give a page that much. You can use it on a computer.\n`,
+    big: "does not run on this device",
     agentOff: "computrai agent: off in embedded terminals (it writes files and runs commands). You can use it in a terminal opened in compu.tr.\n",
     notPulled: (m, size) => `computrai: ${m} is not downloaded. First: computrai pull ${m}${size ? `  (${size})` : ""}\n`,
     unknown: (m) => `computrai: ${m}: unknown model (computrai list)\n`,
@@ -84,6 +90,9 @@ They are small models: they can be wrong. Any GGUF works too: hf:owner/repo/file
 
 const mb = (n, lang) => (n >= 1e9 ? `${(n / 1e9).toFixed(1)} GB` : `${Math.round(n / 1e6)} MB`).replace(".", lang === "tr" ? "," : ".");
 
+// the largest known model that runs on this device (for a phone), or null
+const smaller = (AI) => AI.MODELS.filter((k) => AI.fits(k) && k.name !== AI.DEFAULT).sort((a, b) => b.size - a.size)[0]?.name || null;
+
 // an AbortSignal that fires when the shell is interrupted (Ctrl+C), and a stop() for the watcher
 function interruptSignal(s) {
   const ac = new AbortController();
@@ -103,7 +112,7 @@ export async function computrai(args, io, s, { lang = "tr", agent: agentOn = tru
 
   if (sub === "list" || sub === "ls") {
     const got = await AI.downloaded(), have = new Set(got.map((m) => m.name));
-    const rows = AI.MODELS.map((m) => [m.name, mb(m.size, lang), have.has(m.name) ? T.yes : "", (m.name === AI.DEFAULT ? T.def + "; " : "") + (m.about[lang] || m.about.en)]);
+    const rows = AI.MODELS.map((m) => [m.name, mb(m.size, lang), have.has(m.name) ? T.yes : "", (m.name === AI.DEFAULT ? T.def + "; " : "") + (m.about[lang] || m.about.en) + (AI.fits(m) ? "" : `; ${T.big}`)]);
     for (const d of got) if (!AI.MODELS.some((m) => m.name === d.name)) rows.push([d.name, d.size ? mb(d.size, lang) : "", T.yes, ""]);
     const w = [0, 1, 2].map((i) => Math.max(T.head[i].length, ...rows.map((r) => r[i].length)));
     await out([T.head, ...rows].map((r) => r.map((c, i) => (i < 3 ? c.padEnd(w[i]) : c)).join("  ").trimEnd()).join("\n") + "\n");
@@ -116,6 +125,7 @@ export async function computrai(args, io, s, { lang = "tr", agent: agentOn = tru
     const m = AI.resolve(name);
     if (!m) { await err(T.unknown(name)); return 1; }
     if ((await AI.downloaded()).some((d) => d.name === name)) { await out(T.already(name)); return 0; }
+    if (!AI.fits(m)) { await err(T.tooBig(name, mb(AI.memoryNeed(m), lang), smaller(AI))); return 1; }
     const free = await AI.freeSpace();
     if (m.size && free !== null && free < m.size * 1.05) { await err(T.space(mb(m.size, lang), mb(free, lang))); return 1; }
     await err(T.pulling(name, m.size ? mb(m.size, lang) : "", m.license, m.repo));
@@ -145,6 +155,7 @@ export async function computrai(args, io, s, { lang = "tr", agent: agentOn = tru
     if (mi >= 0 && rest[mi + 1] !== AI.DEFAULT) { await err(T.agentOnly(AI.DEFAULT)); return 2; }
     if (mi >= 0) rest.splice(mi, 2);
     const have = await AI.downloaded(), def = AI.resolve(AI.DEFAULT);
+    if (!AI.fits(def)) { await err(T.agentTooBig(AI.DEFAULT, mb(AI.memoryNeed(def), lang))); return 1; }
     if (!have.some((d) => d.name === AI.DEFAULT)) { await err((have.length ? T.noDefault : T.none)(AI.DEFAULT, mb(def.size, lang))); return 1; }
     const { agent } = await import("./agent.js");
     return agent(rest, io, s, { lang, AI, model: AI.DEFAULT });
@@ -173,11 +184,13 @@ export async function computrai(args, io, s, { lang = "tr", agent: agentOn = tru
   const def = AI.resolve(AI.DEFAULT);
   if (!model) {
     // the default model: computrai's own (another one only with -m)
+    if (!AI.fits(def)) { await err(T.tooBig(AI.DEFAULT, mb(AI.memoryNeed(def), lang), smaller(AI))); return 1; }
     if (!have.some((d) => d.name === AI.DEFAULT)) { await err((have.length ? T.noDefault : T.none)(AI.DEFAULT, mb(def.size, lang))); return 1; }
     model = AI.DEFAULT;
   }
   const m = AI.resolve(model);
   if (!m) { await err(T.unknown(model)); return 1; }
+  if (!AI.fits(m)) { await err(T.tooBig(model, mb(AI.memoryNeed(m), lang), smaller(AI))); return 1; }
   if (!have.some((d) => d.name === model)) { await err(T.notPulled(model, m.size ? mb(m.size, lang) : "")); return 1; }
 
   const stdin = io[0];
@@ -194,6 +207,7 @@ export async function computrai(args, io, s, { lang = "tr", agent: agentOn = tru
         onToken: (piece) => { lastChar = piece.slice(-1); out(piece); },
       }).then((text) => messages.push({ role: "assistant", content: text }));
     } catch (e) {
+      if (e?.code === "TOO_BIG") { await err(T.tooBig(model, mb(e.need, lang), smaller(AI))); return 1; }
       if (!intr.interrupted()) { await err((lastChar === "\n" ? "" : "\n") + T.failed(e?.message || e)); return 1; }
     } finally { intr.stop(); }
     if (lastChar !== "\n") await out("\n");

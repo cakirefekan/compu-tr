@@ -95,7 +95,7 @@ function show(p, saved) {
     labels: { syntax: uiT("syntax"), syntaxSource: uiT("src_syntax"), compilerSource: uiT("src_compiler") },
     ariaLabel: `${t("editor")}: ${project.active}`,
     explain: q.get("explain") === "1" ? ui : null,   // data-explain="true": tooltips that explain every part of the code
-    onChange: (text) => { project.files[project.active] = text; },
+    onChange: (text) => { project.files[project.active] = text; linkStale(); },
   });
   renderTabs();
   P.startCompiler(project.lang).then(() => { $("runBtn").disabled = false; }, () => { $("runBtn").disabled = false; });
@@ -117,6 +117,7 @@ function select(path) {
   project.active = path;
   ed.setValue(project.files[path], project.lang);
   renderTabs();
+  linkStale();
 }
 
 async function fromHash() {
@@ -164,21 +165,35 @@ fromHash().then((p) => {
 });
 
 // ---------- open in compu.tr ----------
-let openUrl = null;
-async function updateOpenLink() {
-  try {
-    const data = await F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: project.lang, release: project.release, hidden: [...project.hidden] });
+// A plain link kept up to date (the files as they are now): a window opened after an await (the
+// link is made with CompressionStream) is a pop-up to Safari, which blocks it. linkGen counts the
+// changes, madeGen is the change the link has.
+let openUrl = null, linkGen = 0, madeGen = -1, linkTimer = 0;
+function linkStale() { linkGen++; clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 200); }
+function updateOpenLink() {
+  clearTimeout(linkTimer);
+  if (!project) return Promise.resolve();
+  if (madeGen === linkGen) return Promise.resolve();
+  const gen = linkGen;
+  return F.encodeShare({ name: project.name, files: project.files, active: project.active, lang: project.lang, release: project.release, hidden: [...project.hidden] }).then((data) => {
+    if (gen < madeGen) return;       // a later link is already there
     openUrl = `${location.origin}/?lang=${project.lang}#p=${data}`;
     $("openBtn").href = openUrl;
-  } catch { openUrl = null; }
+    madeGen = gen;
+  }, () => {});
 }
-$("openBtn").addEventListener("pointerenter", () => { if (project) updateOpenLink(); });
-$("openBtn").addEventListener("focus", () => { if (project) updateOpenLink(); });
-$("openBtn").addEventListener("click", async (e) => {
-  if (!project || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+$("openBtn").addEventListener("pointerenter", () => updateOpenLink());
+$("openBtn").addEventListener("pointerdown", () => updateOpenLink());
+$("openBtn").addEventListener("focus", () => updateOpenLink());
+$("openBtn").addEventListener("click", (e) => {
+  // the link has the last change: the browser opens it as it is (a new tab, a new window, ...)
+  if (!project || madeGen === linkGen) return;
+  // a change the link does not have yet (made a moment ago): wait for the link, then open it.
+  // Chrome and Firefox allow a window a few seconds after the click; Safari would not, but it
+  // almost never gets here, since pointerdown has already started making the link.
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
   e.preventDefault();
-  await updateOpenLink();
-  window.open(openUrl || "/", "_blank", "noopener");
+  updateOpenLink().then(() => window.open(openUrl || "/", "_blank", "noopener"));
 });
 
 // ---------- console ----------

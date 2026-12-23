@@ -5,6 +5,7 @@ import { createEditor } from "/runtime/vendor/editor/editor.js";
 import { makeZip } from "/runtime/zip.js";
 import { makeT as engineT, explainException } from "/runtime/i18n.js";
 import { pickUiLang, makeUiT } from "./strings.js";
+import { animate } from "./mark.js";
 import { startTour, offerTour } from "./tour.js";
 import { EXAMPLES, starter } from "./examples.js";
 import { outline as outlineOf } from "./outline.js";
@@ -18,6 +19,8 @@ import * as F from "./files.js";
 
 // ---------- helpers ----------
 const $ = (id) => document.getElementById(id);
+// the brand's mark (the ide.compu.tr triangle): the compu.tr loop on hover or focus (app/mark.js)
+{ const b = document.querySelector("header .brand"); animate(b?.querySelector(".cmark"), { hover: b }); }
 const el = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {

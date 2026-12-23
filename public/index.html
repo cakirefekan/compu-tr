@@ -34,6 +34,7 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
 <link rel="modulepreload" href="/app/examples.js">
 <link rel="modulepreload" href="/app/examples-c.js">
 <link rel="modulepreload" href="/app/tour.js">
+<link rel="modulepreload" href="/app/mark.js">
 <link rel="modulepreload" href="/app/strings.js">
 <link rel="modulepreload" href="/runtime/zip.js">
 <link rel="modulepreload" href="/runtime/vendor/editor/editor.js">
@@ -47,7 +48,7 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
   <button id="filesBtn" class="btn icon only-narrow" data-i18n-title="v_explorer" aria-controls="side" aria-expanded="false">
     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h4l1.5 1.5h5.5v7.5h-11z"/></svg>
   </button>
-  <a class="brand" href="https://compu.tr/" aria-label="compu.tr"><span class="brand-mark">{ }</span><span class="brand-name">compu<span class="brand-tld">.tr</span></span></a>
+  <a class="brand" href="https://compu.tr/" aria-label="compu.tr"><svg class="cmark brand-mark" width="20" height="20" viewBox="0 0 32 32" aria-hidden="true" data-mark="ide"><rect width="32" height="32" rx="7" fill="#1f44c4"/><g data-still><polygon points="16.00,9.10 23.97,22.90 8.03,22.90" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/></g><path data-morph d="" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" style="display:none"/></svg><span class="brand-name">compu<span class="brand-tld">.tr</span></span></a>
   <div class="seg ws" role="radiogroup" data-i18n-aria-label="ws_label">
     <button data-ws="java" role="radio" data-i18n-title="ws_java_title">Java</button><button data-ws="c" role="radio" data-i18n-title="ws_c_title">C</button>
   </div>

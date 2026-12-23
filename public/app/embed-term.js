@@ -43,6 +43,7 @@ import { wasmKind } from "/app/wasm-kind.js";
 import { makePageLock } from "/app/page-lock.js";
 import { stripOpenButton } from "/app/embed-strip.js";
 import { packPrograms } from "/app/handoff.js";
+import { animate } from "/app/mark.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -74,6 +75,8 @@ $("openBtn").title = t("open_title");
 $("openText").innerHTML = E.open.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
   .replace("{brand}", '<b>compu<span>.tr</span></b>').replace(/^([^<]+)/, '<span class="long">$1</span>').replace(/(<\/b>)([^<]+)$/, '$1<span class="long">$2</span>');
 $("loading").textContent = t("loading");
+// the badge's mark: the loop once now, and again on hover or focus (brand/mark.js)
+animate($("openBtn").querySelector("svg"), { once: true, hover: $("openBtn") });
 
 const tell = (msg) => { if (frameId && parent !== window) parent.postMessage({ ...msg, id: frameId }, "*"); };
 let start = null;          // the project as the page gave it
@@ -211,6 +214,10 @@ function offline() {
   const go = $("openBtn").cloneNode(true);
   go.removeAttribute("id"); go.querySelector("#openText")?.removeAttribute("id");
   go.classList.add("go");
+  // its mark as still (the bar's may be in the middle of its loop), then a loop of its own
+  go.querySelector("[data-still]")?.style.removeProperty("display");
+  go.querySelector("[data-morph]")?.style.setProperty("display", "none");
+  animate(go.querySelector("svg"), { once: true, hover: go });
   go.addEventListener("click", handOff);
   go.addEventListener("auxclick", handOff);
   box.append(p, go);

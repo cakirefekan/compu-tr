@@ -23,6 +23,7 @@ import { makeUiT } from "/app/strings.js";
 import { makeT as engineT, explainException } from "/runtime/i18n.js";
 import { makePageLock } from "/app/page-lock.js";
 import { stripOpenButton } from "/app/embed-strip.js";
+import { animate } from "/app/mark.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -54,6 +55,8 @@ $("openBtn").title = t("open_title");
 $("openText").innerHTML = t("open").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
   .replace("{brand}", '<b>compu<span>.tr</span></b>').replace(/^([^<]+)/, '<span class="long">$1</span>').replace(/(<\/b>)([^<]+)$/, '$1<span class="long">$2</span>');
 $("loading").textContent = t("loading");
+// the badge's mark: the loop once now, and again on hover or focus (brand/mark.js)
+animate($("openBtn").querySelector("svg"), { once: true, hover: $("openBtn") });
 
 let project = null, ed = null;
 const tell = (msg) => { if (frameId && parent !== window) parent.postMessage({ ...msg, id: frameId }, "*"); };

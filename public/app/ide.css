@@ -92,7 +92,7 @@ svg .fill { fill: currentColor; stroke: none; }
 /* header: site title, workspace, menus as quiet text (like the site's navigation) */
 .top { height: 50px; flex: none; display: flex; align-items: center; gap: .9rem; padding: 0 16px; border-bottom: 1px solid var(--rule); }
 .brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--fg); text-decoration: none; font-weight: 650; font-size: 15px; letter-spacing: -.01em; }
-.brand-mark { display: none; }
+.brand-mark { flex: none; }   /* the ide.compu.tr mark (app/mark.js): a triangle; its loop on hover */
 .brand-tld { color: var(--accent); }
 .menubar { display: flex; align-items: center; gap: .1rem; margin-left: .4rem; }
 .menubar .mb { border: 0; background: transparent; color: var(--muted); font-size: 13.5px; padding: .3rem .55rem; border-radius: 4px; cursor: pointer; white-space: nowrap; }

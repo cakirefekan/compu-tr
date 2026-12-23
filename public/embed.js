@@ -16,7 +16,7 @@
  *  With code among the files (.c, .h, .sh, .java) an editor stands above the terminal and Run types
  *  "gcc ... -o prog && ./prog" (or "sh script.sh") into it; data-run: another command for Run,
  *  data-editor="false": no editor.
- *  data-explain="true" on a Java code block (not a terminal): every part of the code explains itself in a tooltip
+ *  data-explain="true" on a Java or C code block (not a terminal): every part of the code explains itself in a tooltip
  *  (on hover, or on tap with a finger), for readers who are new to Java.
  *  data-program="knock=/apps/knock.wasm image=apps/image.wasm" on a terminal block: compiled programs
  *  put in its folder (./knock runs one), so that a page can give a finished program without its
@@ -161,7 +161,7 @@
     var theme = el.getAttribute("data-theme");
     if (theme === "light" || theme === "dark") params += "&theme=" + theme;
     if (project.release) params += "&release=" + project.release;
-    if (!term && el.getAttribute("data-explain") === "true") params += "&explain=1";   // tooltips explaining the code (Java)
+    if (!term && el.getAttribute("data-explain") === "true") params += "&explain=1";   // tooltips explaining the code (Java, C)
     var title = term ? "Terminal" + (Object.keys(project.files).length ? ": " + Object.keys(project.files).join(", ") : "")
       : (ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + Object.keys(project.files).join(", ");
     var box = document.createElement("div");

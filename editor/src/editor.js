@@ -61,8 +61,8 @@ export function createEditor(parent, opts = {}) {
   const langExt = (l) => {
     const kind = l === "c" ? "c" : "java";
     return [kind === "c" ? cpp() : java(),
-      // opts.explain ("tr" | "en"): every part of Java code explains itself in a tooltip (for beginners)
-      ...(opts.explain && kind === "java" ? [explainTooltips(opts.explain)] : []),
+      // opts.explain ("tr" | "en"): every part of the Java or C code explains itself in a tooltip (for beginners)
+      ...(opts.explain ? [explainTooltips(opts.explain, kind)] : []),
       autocompletion({ override: [codeCompletion(kind, opts.getFiles, opts.libraryUrls?.[kind])], activateOnTyping: true, maxRenderedOptions: 80 })];
   };
   let lang = opts.language || "java";

@@ -1,4 +1,4 @@
-// Explanations for beginners: every part of Java code says what it does, in a tooltip, each time it
+// Explanations for beginners: every part of Java or C code says what it does, in a tooltip, each time it
 // appears. On with createEditor({ explain: "tr" | "en" }) (an embed with data-explain="true"); a
 // mouse shows it on hover, a finger or pen on tap. The parser's syntax tree tells which part is
 // under the pointer (a keyword, a type, a new variable, a call, an operator, a bracket ...), so the
@@ -373,6 +373,275 @@ export function explainAt(state, pos, side, ui) {
   return null;
 }
 
+// ---------- C (the lezer cpp tree; the "Temel Programlama" page in C) ----------
+const TEXT_C = {
+  tr: {
+    include: "başka bir dosyadaki hazır fonksiyonları ve tanımları bu programa katar.",
+    headers: {
+      "<stdio.h>": "giriş ve çıkış: printf, puts, putchar gibi yazdırma fonksiyonları.",
+      "<string.h>": "metin fonksiyonları: strlen, strcmp, strcpy.",
+      "<ctype.h>": "tek karakter yardımcıları: isdigit, isalpha, toupper, tolower.",
+      "<stdbool.h>": "bool tipi ve true, false değerleri.",
+      "<stdlib.h>": "genel yardımcılar: abs, malloc, exit.",
+      "<math.h>": "matematik fonksiyonları: sqrt, pow.",
+    },
+    header: "başka bir dosya; içindeki hazır fonksiyonlar bu programda kullanılabilir.",
+    prim: {
+      int: "tam sayı tipi (int): 19, -3, 0 gibi.",
+      double: "ondalıklı sayı tipi (double): 1.75 gibi; nokta ile yazılır.",
+      float: "ondalıklı sayı tipi (float); genellikle double kullanılır.",
+      char: "tek karakter tipi (char): 'A' gibi. Bir char dizisi bir metin tutar.",
+      bool: "doğru/yanlış tipi (bool, stdbool.h'den): true ya da false.",
+      long: "büyük tam sayı tipi (long).",
+      size_t: "uzunluk ve boyut için kullanılan, eksi olamayan tam sayı tipi (strlen bunu döndürür).",
+      voidRet: "bu fonksiyon bir değer geri vermez; yalnızca bir iş yapar.",
+      voidParam: "(void): bu fonksiyon hiçbir değer almaz.",
+    },
+    const: "sabit: bu değer burada değiştirilmeyecek demektir.",
+    calls: {
+      printf: "ekrana yazar. İlk değer biçim metnidir; içindeki %d gibi yer tutucuların yerine sonraki değerler yazılır.",
+      puts: "metni ekrana yazar ve alt satıra geçer.",
+      putchar: "tek bir karakteri ekrana yazar.",
+      strlen: "metnin kaç karakter olduğunu verir; sondaki gizli '\\0' sayılmaz.",
+      strcmp: "iki metni harf harf karşılaştırır: aynıysa 0 verir.",
+      strcpy: "bir metni başka bir char dizisine kopyalar (yer yetmeli).",
+      strcat: "bir metni başka bir metnin sonuna ekler (yer yetmeli).",
+      isdigit: "karakter bir rakam mı (0-9)? Rakamsa sıfır olmayan bir değer verir.",
+      isalpha: "karakter bir harf mi?",
+      isalnum: "karakter bir harf ya da rakam mı?",
+      isspace: "karakter boşluk gibi bir ayırıcı mı?",
+      toupper: "karakterin büyük harfli halini verir.",
+      tolower: "karakterin küçük harfli halini verir.",
+      abs: "sayının eksi işaretsiz halini verir.",
+      sqrt: "sayının karekökünü verir.",
+    },
+    main: "programın başladığı fonksiyon. Program çalışınca önce buraya girer; return 0 her şeyin yolunda gittiğini söyler.",
+    funcDef: (n) => `bir fonksiyonun adı. Fonksiyon burada tanımlanır; başka yerden ${n}(...) diye çağrılır. Kullanıldığı yerden yukarıda yazılmalıdır.`,
+    ownCall: (n, line) => `${line}. satırda tanımlanan ${n} fonksiyonunu çağırır. Parantezdeki değerler ona verilir.`,
+    otherCall: (n) => `${n} fonksiyonunu çağırır. Parantezdeki değerler ona verilir.`,
+    newArr: (t) => `yeni bir dizi${t ? `, elemanlarının tipi ${t}` : ""}: birçok değer, sırayla.`,
+    newPtr: "yeni bir işaretçi: bir değerin kendisini değil, bellekteki yerini tutar. const char * burada 'değiştirmeyeceğiniz bir metin' demektir.",
+    star: "* işaretçi demektir: değişken bir değerin kendisini değil, bellekteki yerini tutar.",
+    nullC: "hiçbir yeri göstermeyen işaretçi: 'burada metin yok' demektir. Kullanmadan önce != NULL diye sorun.",
+    sizeof: "bir şeyin bellekte kaç bayt tuttuğunu verir. sizeof dizi / sizeof dizi[0] dizinin eleman sayısını verir.",
+    fmt: "printf'in biçim metni. %d tam sayı, %f ondalıklı sayı (%.2f: noktadan sonra 2 basamak), %c karakter, %s metin yerine geçer; \\n alt satıra geçirir.",
+    str: "bir metin değeri. C'de metin bir char dizisidir ve sonuna gizli bir '\\0' eklenir.",
+    nul: "'\\0': her metnin sonunu gösteren gizli karakter. Döngüler bunu görünce durur.",
+    esc: { "\\n": "\\n: alt satıra geç.", "\\0": "\\0: metnin sonunu gösteren gizli karakter.", "\\t": "\\t: sekme (tab).", "\\\\": "\\\\: ters bölü işaretinin kendisi.", "\\\"": "\\\": metnin içinde bir tırnak işareti." },
+    retMain: "programı bitirir. 0, programın sorunsuz bittiğini söyler.",
+    arrDecl: "köşeli parantez dizi demektir. İçindeki sayı kaç yer olduğu; boşsa yer sayısı başlangıç değerlerinden sayılır.",
+    arrInitC: "dizinin başlangıç değerleri, virgülle ayrılarak { ile } arasında.",
+    paramsVoid: "(void): bu fonksiyon hiçbir değer almaz.",
+    params: "fonksiyonun parametreleri: çağıran ne verirse fonksiyonun içinde bu adlarla kullanılır.",
+    args: "fonksiyona verilen değerler. Boşsa hiçbir değer verilmez.",
+    param: (n, t) => `bir parametre${t ? `, tipi ${t}` : ""}. Fonksiyon çağrılınca verilen değer fonksiyonun içinde bu adla kullanılır.`,
+    ret: "sonucu fonksiyonu çağıran yere geri verir ve fonksiyonu bitirir.",
+    eq: "eşit mi? Sayılar ve karakterler için. Metinleri strcmp ile karşılaştırın: == metinlerde harfleri değil, bellekteki yerlerini karşılaştırır.",
+    arrAt: "köşeli parantezdeki sayı konumdur: ilk eleman 0, son eleman (eleman sayısı - 1).",
+    textArr: " Bir char dizisi bir metin tutar.",
+  },
+  en: {
+    include: "brings ready-made functions and definitions from another file into this program.",
+    headers: {
+      "<stdio.h>": "input and output: printing functions such as printf, puts, putchar.",
+      "<string.h>": "text functions: strlen, strcmp, strcpy.",
+      "<ctype.h>": "helpers for one character: isdigit, isalpha, toupper, tolower.",
+      "<stdbool.h>": "the bool type and the values true and false.",
+      "<stdlib.h>": "general helpers: abs, malloc, exit.",
+      "<math.h>": "maths functions: sqrt, pow.",
+    },
+    header: "another file; its ready-made functions can be used in this program.",
+    prim: {
+      int: "the whole-number type (int): 19, -3, 0 and so on.",
+      double: "the decimal-number type (double): like 1.75, written with a point.",
+      float: "a decimal-number type (float); double is the usual one.",
+      char: "the one-character type (char): like 'A'. An array of char holds a text.",
+      bool: "the true/false type (bool, from stdbool.h): true or false.",
+      long: "the big whole-number type (long).",
+      size_t: "a whole-number type for lengths and sizes that cannot be negative (strlen returns it).",
+      voidRet: "this function gives no value back; it only does a job.",
+      voidParam: "(void): this function takes no values.",
+    },
+    const: "constant: this value is not changed here.",
+    calls: {
+      printf: "writes on the screen. The first value is the format text; placeholders such as %d in it are replaced by the values after it.",
+      puts: "writes the text on the screen and goes to the next line.",
+      putchar: "writes one character on the screen.",
+      strlen: "gives the number of characters in the text; the hidden '\\0' at the end is not counted.",
+      strcmp: "compares two texts letter by letter: gives 0 when they are the same.",
+      strcpy: "copies a text into another char array (there must be room).",
+      strcat: "adds a text to the end of another (there must be room).",
+      isdigit: "is the character a digit (0-9)? Gives a non-zero value if it is.",
+      isalpha: "is the character a letter?",
+      isalnum: "is the character a letter or a digit?",
+      isspace: "is the character a separator such as a space?",
+      toupper: "gives the character in upper case.",
+      tolower: "gives the character in lower case.",
+      abs: "gives the number without its minus sign.",
+      sqrt: "gives the square root of the number.",
+    },
+    main: "the function where the program starts. When the program runs, it goes in here first; return 0 says that all went well.",
+    funcDef: (n) => `the name of a function. It is defined here; elsewhere it is called as ${n}(...). It must be written above the place where it is used.`,
+    ownCall: (n, line) => `calls the function ${n}, defined on line ${line}. The values in the brackets are given to it.`,
+    otherCall: (n) => `calls the function ${n}. The values in the brackets are given to it.`,
+    newArr: (t) => `a new array${t ? ` of ${t} elements` : ""}: many values in a row.`,
+    newPtr: "a new pointer: it holds not a value but the place of a value in memory. const char * here means 'a text you do not change'.",
+    star: "* means pointer: the variable holds not a value but its place in memory.",
+    nullC: "a pointer that points nowhere: 'there is no text here'. Ask != NULL before using it.",
+    sizeof: "gives how many bytes something takes in memory. sizeof array / sizeof array[0] gives the number of elements.",
+    fmt: "printf's format text. %d stands for a whole number, %f a decimal number (%.2f: 2 digits after the point), %c a character, %s a text; \\n goes to the next line.",
+    str: "a text value. In C a text is an array of char with a hidden '\\0' added at its end.",
+    nul: "'\\0': the hidden character that marks the end of every text. Loops stop when they see it.",
+    esc: { "\\n": "\\n: go to the next line.", "\\0": "\\0: the hidden character that ends a text.", "\\t": "\\t: a tab.", "\\\\": "\\\\: the backslash itself.", "\\\"": "\\\": a quote inside the text." },
+    retMain: "ends the program. 0 says the program finished without a problem.",
+    arrDecl: "square brackets mean an array. The number inside is how many places it has; if it is empty, the places are counted from the starting values.",
+    arrInitC: "the array's starting values, separated by commas, between { and }.",
+    paramsVoid: "(void): this function takes no values.",
+    params: "the function's parameters: whatever the caller gives is used inside the function under these names.",
+    args: "the values given to the function. Empty means none are given.",
+    param: (n, t) => `a parameter${t ? ` of type ${t}` : ""}. When the function is called, the value given is used inside it under this name.`,
+    ret: "gives the result back to where the function was called, and ends the function.",
+    eq: "equal? For numbers and characters. Compare texts with strcmp: on texts == compares their places in memory, not their letters.",
+    arrAt: "the number in the square brackets is a position: the first element is 0, the last is (number of elements - 1).",
+    textArr: " An array of char holds a text.",
+  },
+};
+
+// the declaration of a C name: {node, type, kind: "var" | "array" | "pointer" | "param"}
+function cDecl(state, tree, name, pos) {
+  let best = null;
+  tree.iterate({
+    enter(n) {
+      if (n.name !== "Identifier" || n.from > pos) return;
+      const p = n.node.parent;
+      if (!p || !["InitDeclarator", "ArrayDeclarator", "PointerDeclarator", "ParameterDeclaration", "Declaration"].includes(p.name)) return;
+      if (state.doc.sliceString(n.from, n.to) !== name) return;
+      // the Identifier is the declared name only right after the type or a * / [ declarator
+      let kind = p.name === "ArrayDeclarator" ? "array" : p.name === "PointerDeclarator" ? "pointer" : "var";
+      let d = p;
+      while (d && d.name !== "Declaration" && d.name !== "ParameterDeclaration") d = d.parent;
+      if (!d) return;
+      if (p.name === "InitDeclarator" && p.firstChild && p.firstChild.from !== n.from) return;   // the value, not the name
+      if (d.name === "ParameterDeclaration") kind = kind === "array" ? "array" : kind === "pointer" ? "pointer" : "param";
+      let type = "";
+      for (let ch = d.firstChild; ch; ch = ch.nextSibling) if (ch.name === "PrimitiveType" || ch.name === "TypeIdentifier") { type = state.doc.sliceString(ch.from, ch.to); break; }
+      best = { node: n.node, type, kind, param: d.name === "ParameterDeclaration" };
+    },
+  });
+  return best;
+}
+function cFunc(state, tree, name) {
+  let found = null;
+  tree.iterate({
+    enter(n) {
+      if (found || n.name !== "Identifier") return;
+      const p = n.node.parent;
+      if (p && p.name === "FunctionDeclarator" && p.firstChild && p.firstChild.from === n.from && state.doc.sliceString(n.from, n.to) === name) found = n.node;
+    },
+  });
+  return found;
+}
+const cTypeWord = (d, ui) => {
+  if (!d) return "";
+  const t = d.type + (d.kind === "array" ? "[]" : d.kind === "pointer" ? " *" : "");
+  return t;
+};
+
+export function explainAtC(state, pos, side, ui) {
+  const T = TEXT[ui] || TEXT.en, C = TEXT_C[ui] || TEXT_C.en;
+  const tree = syntaxTree(state);
+  const node = tree.resolveInner(pos, side);
+  const text = (n) => state.doc.sliceString(n.from, n.to);
+  const at = (n, msg) => (msg ? { from: n.from, to: n.to, head: text(n), msg } : null);
+  const name = node.name, parent = node.parent, pname = parent ? parent.name : "";
+  const s = text(node);
+
+  if (name === "LineComment" || name === "BlockComment") {
+    const msg = /← (yeni|new)/.test(s) ? T.markNew : /← (değişti|changed)/.test(s) ? T.markChg : T.comment;
+    return { from: node.from, to: node.to, head: "//", msg };
+  }
+  if (name === "#include") return at(node, C.include);
+  if (name === "SystemLibString" || (name === "String" && pname === "PreprocDirective")) return at(node, C.headers[s] || C.header);
+  if (name === "PrimitiveType") {
+    if (s === "void") return at(node, pname === "ParameterDeclaration" ? C.prim.voidParam : C.prim.voidRet);
+    return at(node, C.prim[s] || T.someType(s));
+  }
+  if (name === "const") return at(node, C.const);
+  if (name === "sizeof") return at(node, C.sizeof);
+  if (name === "NULL") return at(node, C.nullC);
+  if (name === "True" || name === "False") return at(node, name === "True" ? T.lit.t : T.lit.f);
+  if (name === "return") {
+    let f = node; while (f && f.name !== "FunctionDefinition") f = f.parent;
+    const fn = f && f.getChild("FunctionDeclarator");
+    const fname = fn && fn.firstChild ? text(fn.firstChild) : "";
+    return at(node, fname === "main" ? C.retMain : C.ret);
+  }
+  if (T.kw[name] && name !== "new" && name !== "this" && name !== "import") return at(node, T.kw[name]);
+  if (name === "Number") return at(node, /[.eE]/.test(s) && !/^0x/i.test(s) ? T.lit.float : T.lit.int);
+  if (name === "EscapeSequence") return at(node, C.esc[s] || C.str);
+  if (name === "CharLiteral") return at(node, s === "'\\0'" ? C.nul : T.lit.chr);
+  if (name === "String") {
+    let call = parent; while (call && call.name === "ArgumentList") call = call.parent;
+    const fn = call && call.name === "CallExpression" && call.firstChild ? text(call.firstChild) : "";
+    if (/%/.test(s) && (fn === "printf" || fn === "scanf")) return at(node, C.fmt);
+    return at(node, s === '""' ? T.lit.empty : C.str);
+  }
+  if (name === "Identifier") {
+    // a function's name where it is defined
+    if (pname === "FunctionDeclarator" && parent.firstChild && parent.firstChild.from === node.from) return at(node, s === "main" ? C.main : C.funcDef(s));
+    // a call
+    if (pname === "CallExpression" && parent.firstChild && parent.firstChild.from === node.from) {
+      if (C.calls[s]) return at(node, C.calls[s]);
+      const def = cFunc(state, tree, s);
+      return at(node, def ? C.ownCall(s, lineOf(state, def)) : C.otherCall(s));
+    }
+    const d = cDecl(state, tree, s, pos);
+    if (!d) return null;
+    const type = cTypeWord(d, ui);
+    if (d.node.from === node.from) {
+      if (d.param) return at(node, C.param(s, type));
+      if (d.kind === "array") return at(node, C.newArr(d.type) + (d.type === "char" ? C.textArr : ""));
+      if (d.kind === "pointer") return at(node, C.newPtr);
+      return at(node, T.newVar(s, type));
+    }
+    let setting = false;
+    if (pname === "AssignmentExpression" && parent.firstChild && parent.firstChild.from === node.from) setting = true;
+    if (pname === "UpdateExpression") setting = true;
+    return at(node, (setting ? T.setVar : T.useVar)(s, type, lineOf(state, d.node)));
+  }
+  if (name === "=" || name === "AssignOp") {
+    if (pname === "InitDeclarator") return at(node, T.op.declare);
+    return at(node, T.op.assign);
+  }
+  if (name === "UpdateOp") return at(node, T.op[s] || T.op.assign);
+  if (name === "ArithOp") {
+    if (s === "*" && pname === "PointerDeclarator") return at(node, C.star);
+    return at(node, s === "+" ? T.op["+num"] : T.op[s]);
+  }
+  if (name === "*" && pname === "PointerDeclarator") return at(node, C.star);
+  if (name === "CompareOp" || name === "LogicOp") return at(node, s === "==" ? C.eq : T.op[s]);
+  if (name === ";") return at(node, pname === "ForStatement" || (parent && parent.parent && parent.parent.name === "ForStatement" && pname === "Declaration") ? T.p.forSemi : T.p.semi);
+  if (name === "{" || name === "}") {
+    if (pname === "InitializerList") return at(node, C.arrInitC);
+    return at(node, T.p.block);
+  }
+  if (name === "(" || name === ")") {
+    if (pname === "ParameterList") return at(node, text(parent) === "(void)" ? C.paramsVoid : C.params);
+    if (pname === "ArgumentList") return at(node, C.args);
+    if (pname === "ConditionClause") return at(node, T.p.cond);
+    if (pname === "ForStatement") return at(node, T.p.forSpec);
+    if (pname === "ParenthesizedExpression") return at(node, T.p.group);
+    return null;
+  }
+  if (name === "[" || name === "]") {
+    if (pname === "ArrayDeclarator") return at(node, C.arrDecl);
+    if (pname === "SubscriptExpression") return at(node, C.arrAt);
+    return null;
+  }
+  if (name === ",") return at(node, T.p.comma);
+  return null;
+}
+
 function render(info) {
   const dom = document.createElement("div");
   dom.className = "cm-explain";
@@ -382,10 +651,11 @@ function render(info) {
   return { dom };
 }
 
-export function explainTooltips(ui) {
+export function explainTooltips(ui, kind = "java") {
+  const explain = kind === "c" ? explainAtC : explainAt;
   // hover, for a mouse
   const hover = hoverTooltip((view, pos, side) => {
-    const info = explainAt(view.state, pos, side, ui);
+    const info = explain(view.state, pos, side, ui);
     return info ? { pos: info.from, end: info.to, above: true, create: () => render(info) } : null;
   }, { hoverTime: 250 });
   // tap, for a finger or a pen: the part under the tap, until the next edit or selection
@@ -408,7 +678,7 @@ export function explainTooltips(ui) {
     if (!u.transactions.some((tr) => tr.isUserEvent("select.pointer"))) return;
     const sel = u.state.selection.main;
     if (!sel.empty) return;
-    const info = explainAt(u.state, sel.head, 1, ui) || explainAt(u.state, sel.head, -1, ui);
+    const info = explain(u.state, sel.head, 1, ui) || explain(u.state, sel.head, -1, ui);
     if (info) u.view.dispatch({ effects: setTap.of(info) });
   });
   const style = EditorView.theme({

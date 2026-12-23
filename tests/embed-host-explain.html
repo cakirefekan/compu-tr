@@ -21,6 +21,18 @@
         }
     }
 }</pre>
+<p>C, açıklamalı:</p>
+<pre class="computr" data-lang="c" data-ui="tr" data-explain="true">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+int main(void) {
+    char room[] = "Oda 42";                      // ← yeni
+    printf("Uzunluk: %zu\n", strlen(room));
+    if (strcmp(room, "Oda 42") == 0) {
+        printf("Ayni metin\n");
+    }
+    return 0;
+}</pre>
 <p>İngilizce, açıklamasız (karşılaştırma için):</p>
 <pre class="computr" data-lang="java" data-ui="en">public class Main {
     public static void main(String[] args) {

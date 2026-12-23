@@ -209,6 +209,7 @@ function offline() {
   go.className = "go"; go.target = "_blank"; go.rel = "noopener"; go.href = "/";
   go.textContent = t("off_go");
   go.addEventListener("click", handOff);
+  go.addEventListener("auxclick", handOff);
   box.append(p, go);
   $("term").replaceChildren(box);
   $("resetBtn").hidden = true;
@@ -401,11 +402,16 @@ async function updateOpenLink() {
 }
 $("openBtn").addEventListener("pointerenter", updateOpenLink);
 $("openBtn").addEventListener("click", handOff);
+$("openBtn").addEventListener("auxclick", handOff);
 // the page's programs go with the link: /embed/handoff (a compu.tr tab with no COOP, so it keeps its
 // link to this frame) asks for them, keeps them and opens the link with ?prog=<id>. Without the
 // programs (or when the tab could not be opened here) the link is a plain link.
+// Every way of opening the link from the page carries the programs: a click with or without Ctrl,
+// Cmd or Shift (click) and the middle button (auxclick). Only the browser's own "open in new tab"
+// menu, which a page does not see, opens the plain link.
 function handOff(e) {
-  if (!Object.keys(programs).length || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (!Object.keys(programs).length) return;
+  if (e.type === "auxclick" ? e.button !== 1 : e.button !== 0) return;
   const url = e.currentTarget.href;
   const w = window.open("/embed/handoff", "_blank");
   e.preventDefault();

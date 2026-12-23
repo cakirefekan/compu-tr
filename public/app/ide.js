@@ -2086,6 +2086,25 @@ function ensureTerm() {
     hidden: () => project.hidden || [],
     access: () => project.access || {},
     programs: () => handed,
+    // the class files the terminal's javac wrote: kept with the project (base64), out of its files
+    // (no tab, not in a share link), so that java runs them after a reload too
+    classes: () => {
+      const out = {};
+      for (const [p, b64] of Object.entries(project.classes || {})) {
+        try { const bin = atob(b64), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); out[p] = b; } catch { }
+      }
+      return out;
+    },
+    setClasses: (m) => {
+      const out = {};
+      for (const [p, b] of Object.entries(m)) {
+        let bin = "";
+        for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+        out[p] = btoa(bin);
+      }
+      if (Object.keys(out).length) project.classes = out; else delete project.classes;
+      scheduleSave();
+    },
     apply: applyTerminal,
     release: () => releaseOf(project),
     t: (k, v) => t(k, v),

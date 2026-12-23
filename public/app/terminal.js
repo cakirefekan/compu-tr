@@ -19,7 +19,9 @@
 //        computrai or a program of the folder runs: true at the first, false when none is left), onCommand({line, output, status}) (after each command
 //        line: what it wrote to the screen, escapes included), limits (the kernel's: {procs, pagesPerProc, totalBytes}),
 //        programs() ({path: Uint8Array}: compiled programs put in the terminal's folder at the start
-//        and on reset, never project files: an embed's data-program)}. openFile may be missing (a terminal with no editor).
+//        and on reset, never project files: an embed's data-program), classes() ({path: Uint8Array}:
+//        the class files javac wrote here before, put back at the start and on reset) and
+//        setClasses({path: Uint8Array}) (they changed: the IDE keeps them with the project)}. openFile may be missing (a terminal with no editor).
 import * as P from "./project.js";
 import { parse, ParseError } from "./shell.js";
 import { Shell, ExitSignal, Interrupted, ShellError, BUILTIN_NAMES } from "./sh-run.js";
@@ -98,7 +100,6 @@ export function createTerminal(root, host) {
   let fs = { files: new Map(), dirs: new Map([["/", Date.now()]]) };
   const known = new Map();      // path -> the project text it was made from
   const knownData = new Map();  // path -> the bytes made from that text (unchanged while the same object)
-  const classes = new Map();    // .class id -> {files, release}
   let coreutils = null;         // Promise<WebAssembly.Module>
 
   // ---------- screen: xterm.js ----------
@@ -286,22 +287,50 @@ export function createTerminal(root, host) {
     // folders with no project file in them are the project's empty folders (the deepest ones)
     const used = new Set();
     for (const a of known.keys()) for (let d = parentOf(a); d !== "/"; d = parentOf(d)) used.add(d);
+    // a folder of class files (javac -d bin) is build output, not an empty folder of the project
+    for (const [a, f] of fs.files) if (a.endsWith(".class") && !known.has(a) && isClass(f.data)) for (let d = parentOf(a); d !== "/"; d = parentOf(d)) used.add(d);
     const empty = [...fs.dirs.keys()].filter(d => d !== "/" && !used.has(d));
     const dirs = empty.filter(d => !empty.some(x => x.startsWith(d + "/"))).map(proj);
     host.apply({ set, del, dirs });
+    saveClasses();
     for (const p of big) println(t("term_big", { name: p, size: (fs.files.get("/" + p).data.length / 1048576).toFixed(1) }), "note");
   }
   const bigShown = new Set();
   // the host's compiled programs (an embed's data-program): files of the terminal, not of the
   // project (no tab, not in a share link), executable; Reset brings them back
+  // and the class files javac wrote here before (host.classes: the IDE keeps them with the project,
+  // out of its files: no tab, not in a share link)
   function installPrograms() {
     const now = Date.now();
-    for (const [p, data] of Object.entries(host.programs?.() || {})) {
-      if (!(data instanceof Uint8Array) || !isWasm(data)) continue;
+    const put = (p, data) => {
       const a = "/" + p;
       fs.files.set(a, { data, mtime: now });
       for (let d = parentOf(a); !fs.dirs.has(d); d = parentOf(d)) fs.dirs.set(d, now);
+    };
+    for (const [p, data] of Object.entries(host.programs?.() || {})) if (data instanceof Uint8Array && isWasm(data)) put(p, data);
+    savedClasses = new Map();
+    for (const [p, data] of Object.entries(host.classes?.() || {})) {
+      if (!(data instanceof Uint8Array) || !isClass(data) || !p.endsWith(".class") || fs.files.has("/" + p)) continue;
+      put(p, data);
+      savedClasses.set("/" + p, data);
     }
+  }
+  // the class files of the folder changed (javac, rm, mv): the host keeps them (host.setClasses)
+  let savedClasses = new Map();       // "/path" -> bytes, as the host has them
+  function saveClasses() {
+    if (!host.setClasses) return;
+    const now = new Map();
+    for (const [a, f] of fs.files) if (a.endsWith(".class") && !known.has(a) && isClass(f.data)) now.set(a, f.data);
+    let same = now.size === savedClasses.size;
+    if (same) for (const [a, d] of now) {
+      const o = savedClasses.get(a);
+      if (!o || o.length !== d.length || (o !== d && !o.every((x, i) => x === d[i]))) { same = false; break; }
+    }
+    if (same) return;
+    savedClasses = now;
+    const out = {};
+    for (const [a, d] of now) out[proj(a)] = d;
+    try { host.setClasses(out); } catch (e) { console.error(e); }
   }
   let knownDirs = new Set();          // the project's folders at the last sync
   const isDir = (a) => fs.dirs.has(a);
@@ -1160,11 +1189,78 @@ export function createTerminal(root, host) {
     return `<${sign}${hh}${mm}>${off > 0 ? "-" : "+"}${Math.floor(a / 60)}${mm ? ":" + mm : ""}`;
   }
   // ---------- Java ----------
-  const javaFiles = () => {
+  // the Java sources as the folder has them now (a file made in this command line too): path -> text
+  const sourceText = (a) => { const d = fileData(a); return d ? textOf(d, true) : null; };
+  const javaPackage = (code) => /^\s*package\s+([\w.]+)\s*;/m.exec(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""))?.[1] || "";
+  // what javac compiles: the files named, the ones they may use that it finds as a JDK does (under a
+  // source root, in the folder of their package: root/app/Helper.java for package app) and the
+  // project's hidden sources (an exercise's helpers). -> {files, dirs: {package: folder}}
+  function javaSourceSet(named, roots) {
+    const files = { ...hiddenSources(/\.java$/) }, dirs = {};
+    for (const a of named) {
+      const text = sourceText(a) ?? "";
+      files[proj(a)] = text;
+      const pkg = javaPackage(text);
+      if (!(pkg in dirs)) dirs[pkg] = parentOf(a);
+    }
+    for (const root of roots) {
+      const pre = root === "/" ? "/" : root + "/";
+      for (const a of fs.files.keys()) {
+        if (!a.endsWith(".java") || !a.startsWith(pre) || proj(a) in files) continue;
+        const text = sourceText(a);
+        if (text === null) continue;
+        const pkg = javaPackage(text), dir = parentOf(a);
+        if (dir !== norm(pre + pkg.replace(/\./g, "/"))) continue;
+        files[proj(a)] = text;
+        if (!(pkg in dirs)) dirs[pkg] = dir;
+      }
+    }
+    return { files, dirs };
+  }
+  // the source root of a file in its package (src/app/X.java of package app: /src)
+  function rootOf(a, code) {
+    let dir = parentOf(a);
+    for (const part of javaPackage(code).split(".").filter(Boolean).reverse()) {
+      if (baseName(dir) !== part) return parentOf(a);
+      dir = parentOf(dir);
+    }
+    return dir;
+  }
+  // the class a class file holds ("app/Helper"), from its constant pool (JVMS 4.1, 4.4)
+  function classNameOf(b) {
+    if (!isClass(b) || b.length < 10) return null;
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength), utf = [], cls = [];
+    const n = v.getUint16(8);
+    let p = 10;
+    try {
+      for (let i = 1; i < n; i++) {
+        const tag = b[p];
+        if (tag === 1) { const len = v.getUint16(p + 1); utf[i] = dec.decode(b.subarray(p + 3, p + 3 + len)); p += 3 + len; }
+        else if (tag === 7) { cls[i] = v.getUint16(p + 1); p += 3; }
+        else if (tag === 5 || tag === 6) { p += 9; i++; }
+        else if ([3, 4, 9, 10, 11, 12, 17, 18].includes(tag)) p += 5;
+        else if ([8, 16, 19, 20].includes(tag)) p += 3;
+        else if (tag === 15) p += 4;
+        else return null;
+      }
+      return utf[cls[v.getUint16(p + 2)]] || null;
+    } catch { return null; }
+  }
+  // the class files under the class path's folders: {"app/Helper.class": bytes} (the first folder
+  // that has a class wins; a file not where its package says is not on the path, as on a JVM)
+  function classPath(cp, cwd) {
     const out = {};
-    for (const [a, f] of fs.files) if (a.endsWith(".java") && known.has(a)) out[proj(a)] = textOf(f.data, true) ?? "";
-    return { ...hiddenSources(/\.java$/), ...out };
-  };
+    for (const entry of String(cp).split(":")) {
+      const root = norm(sysFs.abs(entry || ".", cwd)), pre = root === "/" ? "/" : root + "/";
+      for (const [a, f] of fs.files) {
+        if (!a.endsWith(".class") || !a.startsWith(pre)) continue;
+        const rel = a.slice(pre.length);
+        if (rel in out || classNameOf(f.data) + ".class" !== rel) continue;
+        out[rel] = f.data;
+      }
+    }
+    return out;
+  }
   const releaseArg = (args, i) => { const n = parseInt(args[i + 1], 10); return P.JAVA_RELEASES.includes(n) ? n : null; };
   const relTo = (a, cwd) => (cwd === "/" ? a.slice(1) : a.startsWith(cwd + "/") ? a.slice(cwd.length + 1) : a);
   // Ctrl+C while waiting for the engine (a compile): the command ends at once
@@ -1184,7 +1280,7 @@ export function createTerminal(root, host) {
   }
   async function javac(args, io, s) {
     const say = (x) => s.out(io, x), sayErr = (x) => s.err(io, x);
-    let release = host.release(), outDir = null;
+    let release = host.release(), outDir = null, sourcePath = null, classPathArg = null;
     const sources = [];
     for (let i = 0; i < args.length; i++) {
       const a = args[i];
@@ -1196,41 +1292,56 @@ export function createTerminal(root, host) {
         i++; continue;
       }
       if (a === "-d") { outDir = args[++i]; continue; }
-      if (a === "-cp" || a === "-classpath" || a === "--class-path" || a === "-sourcepath" || a === "-encoding") { i++; continue; }
+      if (a === "-sourcepath" || a === "--source-path") { sourcePath = args[++i] ?? null; continue; }
+      if (a === "-cp" || a === "-classpath" || a === "--class-path") { classPathArg = args[++i] ?? null; continue; }
+      if (a === "-encoding") { i++; continue; }
       if (a.startsWith("-")) continue;   // -g, -Xlint, -nowarn, ...
       sources.push(a);
     }
     if (!sources.length) { await sayErr(`${t("term_javac_usage")}\n`); return 2; }
-    const files = javaFiles();
-    const paths = [];
+    const named = [];
     for (const src of sources) {
       const a = sysFs.abs(src, s.cwd);
       if (!src.endsWith(".java")) { await sayErr(`error: ${t("term_javac_ext", { name: src })}\n`); return 2; }
       if (!fs.files.has(a)) { await sayErr(`error: ${t("term_javac_nofile", { name: src })}\n`); return 2; }
-      paths.push(proj(a));
+      named.push(a);
     }
-    if (outDir !== null && !isDir(sysFs.abs(outDir, s.cwd))) { await sayErr(`error: ${t("term_javac_nodir", { name: outDir })}\n`); return 2; }
-    const ropts = P.JAVA_RELEASES.length ? { release } : undefined;
-    let errors = 0, warnings = 0;
-    for (const p of paths) {
-      const diags = await cancellable(s, P.check("java", files, p, host.et(), ropts));
-      for (const d of diags.sort((a, b) => a.line - b.line)) {
-        const bad = d.severity === "error";
-        if (bad) errors++; else warnings++;
-        await sayErr(`${relTo("/" + p, s.cwd)}:${d.line}: ${bad ? "error" : "warning"}: ${d.message}\n`);
+    const out = outDir !== null ? norm(sysFs.abs(outDir, s.cwd)) : null;
+    // -d: the folder is made (with its parents) as a JDK makes it; a file in its way is an error
+    if (out !== null && !isDir(out)) {
+      const missing = [];
+      for (let d = out; d !== "/" && !isDir(d); d = parentOf(d)) {
+        if (fs.files.has(d)) { await sayErr(`error: ${outDir}: ${t("term_not_dir")}\n`); return 2; }
+        missing.unshift(d);
       }
+      for (const d of missing) { fs.dirs.set(d, Date.now()); pageWrites++; k?.mkdir(d); }
+    }
+    // the other sources it may use: under -sourcepath, else under the class path (".": here)
+    // (and, friendlier than a JDK, each named file's own source root: javac src/Main.java finds src/app/)
+    const roots = (sourcePath ?? classPathArg ?? ".").split(":").map(x => norm(sysFs.abs(x || ".", s.cwd)));
+    for (const a of named) { const r = rootOf(a, sourceText(a) ?? ""); if (!roots.includes(r)) roots.push(r); }
+    const { files, dirs } = javaSourceSet(named, roots);
+    const r = await cancellable(s, P.javac(files, P.JAVA_RELEASES.length ? { release } : undefined));
+    let errors = 0, warnings = 0;
+    for (const d of r.diagnostics) {
+      const bad = d.severity === "error";
+      if (bad) errors++; else warnings++;
+      await sayErr(`${d.file ? relTo("/" + d.file, s.cwd) + ":" + (d.line || 0) + ": " : ""}${bad ? "error" : "warning"}: ${d.message}\n`);
     }
     if (errors || warnings) await sayErr([errors ? `${errors} error${errors > 1 ? "s" : ""}` : "", warnings ? `${warnings} warning${warnings > 1 ? "s" : ""}` : ""].filter(Boolean).join("\n") + "\n");
-    if (errors) return 1;
-    // a .class file for each top-level type, next to its source or in its package under -d
-    const id = Math.random().toString(36).slice(2);
-    classes.set(id, { files, release });
-    for (const p of paths) {
-      const code = files[p];
-      const pkg = /^\s*package\s+([\w.]+)\s*;/m.exec(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""))?.[1] || "";
-      const dir = outDir !== null ? norm(sysFs.abs(outDir, s.cwd) + "/" + pkg.replace(/\./g, "/")) : parentOf("/" + p);
-      const types = outline(code, "java").filter(n => /^(class|interface|enum|record|annotation)$/.test(n.kind));
-      for (const ty of types) writeFile(norm(dir + "/" + ty.name + ".class"), new Uint8Array([...CLASS_MAGIC, ...enc.encode(`\ncomputr ${id} ${pkg ? pkg + "." : ""}${ty.name}\n`)]));
+    if (!r.ok) return 1;
+    // the class files: in their package's folder under -d, else next to their sources. A hidden
+    // source's classes are not written (an exercise's test stays out of the folder).
+    const hiddenTypes = new Set();
+    for (const [p, code] of Object.entries(hiddenSources(/\.java$/))) {
+      const pkg = javaPackage(code).replace(/\./g, "/");
+      for (const ty of outline(code, "java")) if (/^(class|interface|enum|record|annotation)$/.test(ty.kind)) hiddenTypes.add((pkg ? pkg + "/" : "") + ty.name);
+    }
+    for (const [name, bytes] of Object.entries(r.classes)) {
+      const slash = name.lastIndexOf("/"), pkgPath = slash < 0 ? "" : name.slice(0, slash), file = name.slice(slash + 1);
+      if (hiddenTypes.has((pkgPath ? pkgPath + "/" : "") + file.replace(/\$.*$|\.class$/g, ""))) continue;
+      const dir = out !== null ? norm(out + "/" + pkgPath) : dirs[pkgPath.replace(/\//g, ".")] ?? norm(s.cwd + "/" + pkgPath);
+      writeFile(norm(dir + "/" + file), bytes);
     }
     return 0;
   }
@@ -1251,27 +1362,33 @@ export function createTerminal(root, host) {
     }
     const target = args[i], progArgs = args.slice(i + 1);
     if (!target) { await sayErr(`${t("term_java_usage")}\n`); return 1; }
-    let files, main;
+    const ropts = P.JAVA_RELEASES.length ? { release } : undefined;
+    const notFound = async (cls) => { await sayErr(`Error: Could not find or load main class ${target}\nCaused by: java.lang.ClassNotFoundException: ${cls}\n`); return 1; };
+    let b;
     if (target.endsWith(".java")) {
-      // source-file mode (java Main.java): compiles and runs the file
+      // source-file mode (java Main.java): compiles the file (and what it uses from its source root) and runs it
       const a = sysFs.abs(target, s.cwd);
       if (!fs.files.has(a)) { await sayErr(`error: ${t("term_javac_nofile", { name: target })}\n`); return 1; }
-      files = javaFiles();
-      main = P.mains("java", files, { release }).find(m => m.path === proj(a));
+      const { files } = javaSourceSet([a], [rootOf(a, sourceText(a) ?? "")]);
+      const main = P.mains("java", files, { release }).find(m => m.path === proj(a));
       if (!main) { await sayErr(`error: ${t("term_java_nomain_src", { name: target })}\n`); return 1; }
+      b = await cancellable(s, P.build("java", files, main, host.et(), ropts));
     } else {
+      // a class from the class files on the class path, as javac left them (not the sources now)
       const cls = target.replace(/\//g, ".");
-      const d = fileData(norm(sysFs.abs(cp, s.cwd) + "/" + cls.replace(/\./g, "/") + ".class"));
-      const id = d && isClass(d) ? dec.decode(d.subarray(4)).split(" ")[1] : null;
-      const entry = id && classes.get(id);
-      // a hidden class with a main (an exercise's test): it runs with the project's sources
-      const hm = !entry && P.mains("java", javaFiles(), { release }).find(m => m.cls === cls && hiddenList().includes(m.path));
-      if (hm) { files = javaFiles(); main = hm; }
-      else if (!entry) { await sayErr(`Error: Could not find or load main class ${target}\nCaused by: java.lang.ClassNotFoundException: ${cls}\n`); return 1; }
-      if (!hm) { files = entry.files; release = entry.release; main = P.mains("java", files, { release }).find(m => m.cls === cls); }
-      if (!main) { await sayErr(`Error: Main method not found in class ${cls}, please define the main method as:\n   public static void main(String[] args)\n`); return 1; }
+      const classes = classPath(cp, s.cwd);
+      if (!(cls.replace(/\./g, "/") + ".class" in classes)) {
+        // a hidden class with a main (an exercise's test): it runs with the project's sources
+        const { files } = javaSourceSet([], ["/"]);
+        const hm = P.mains("java", files, { release }).find(m => m.cls === cls && hiddenList().includes(m.path));
+        if (!hm) return notFound(cls);
+        b = await cancellable(s, P.build("java", files, hm, host.et(), ropts));
+      } else {
+        b = await cancellable(s, P.buildClasses(classes, cls, ropts));
+        if (b.noClass) return notFound(cls);
+        if (b.noMain) { await sayErr(`Error: Main method not found in class ${cls}, please define the main method as:\n   public static void main(String[] args)\n`); return 1; }
+      }
     }
-    const b = await cancellable(s, P.build("java", files, main, host.et(), P.JAVA_RELEASES.length ? { release } : undefined));
     if (!b.ok) {
       for (const d of b.diagnostics) await sayErr(`${d.file ? relTo("/" + d.file, s.cwd) + ":" + (d.line || 0) + ": " : ""}error: ${d.message}\n`);
       return 1;
@@ -1288,7 +1405,8 @@ export function createTerminal(root, host) {
       let held = null, feeding = false;
       const emit = (text, kind) => { chain = chain.then(() => (kind === "err" ? err : out).write(enc.encode(text))).catch(() => { h.stop(); }); };
       const h = P.run(lang, wasm, {
-        args, limitSec: 86400, locale: host.locale(),
+        // ai: false (an embed whose author did not turn computrai on): no HttpClient to compu.tr AI either
+        args, limitSec: 86400, locale: host.locale(), ai: host.ai !== false,
         onText: (text, kind) => { if (held) held.push([text, kind]); else emit(text, kind); },
         // input: one read of the program's stdin each time it waits for some
         onWaiting: (on) => { if (on && !feeding) feed(); },
@@ -1675,7 +1793,7 @@ export function createTerminal(root, host) {
     fs.files = new Map(); fs.dirs = new Map([["/", Date.now()]]);
     installPrograms();
     startKernel();
-    known.clear(); knownData.clear(); classes.clear();
+    known.clear(); knownData.clear();
     modes.clear();
     for (const [k, v] of Object.entries(host.modes?.() || {})) modes.set("/" + k, v);
     inbox = ""; ed.buf = ""; ed.pos = 0; pending = ""; ps2 = false;

@@ -51,9 +51,9 @@ const area2 = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; re
 // the outline does not cut the face (outside it, or all of it).
 export async function splitFace(m, fi, poly) {
   const w = await load();
-  const n = M.faceNormal(m, fi), [u, v] = M.basis(n), d0 = M.dot(m.v[m.f[fi][0][0]], n);
+  const n = M.faceNormal(m, fi), [u, v] = M.basis(n), d0 = planeOf(m, fi, n);
   const to2 = (p) => [M.dot(p, u), M.dot(p, v)];
-  const scale = Math.max(1, ...m.v.map(p => Math.max(Math.abs(p[0]), Math.abs(p[1]), Math.abs(p[2])))), tol = 1e-6 * scale;
+  const tol = 1e-6 * M.scaleOf(m.v);
   let p2 = poly.map(to2);
   if (area2(p2) < 0) p2 = p2.reverse();
   const made = [];
@@ -63,32 +63,60 @@ export async function splitFace(m, fi, poly) {
     const inside = cs(F.intersect(P)), outside = cs(F.subtract(P));
     const tiny = tol * tol * 100;
     if (inside.isEmpty() || inside.area() < tiny || outside.isEmpty() || outside.area() < tiny) return null;
-    const out = M.clone(m), fresh = new Set();
-    // a point of the plane: an existing corner when one is there
-    const onPlane = out.v.map((p, i) => i).filter(i => Math.abs(M.dot(out.v[i], n) - d0) < tol * 10);
-    const at = ([x, y]) => {
-      const p = M.add(M.add(M.mul(u, x), M.mul(v, y)), M.mul(n, d0));
-      for (const i of onPlane) if (M.len(M.sub(out.v[i], p)) < tol * 10) return i;
-      out.v.push(p); onPlane.push(out.v.length - 1); fresh.add(out.v.length - 1);
-      return out.v.length - 1;
-    };
-    const faces = (section) => section.decompose().map(part => {
-      made.push(part);
-      const loops = part.toPolygons().map(pl => pl.map(at).filter((x, k, a) => x !== a[(k + 1) % a.length])).filter(l => l.length >= 3);
-      const ar = (l) => M.dot(newellOf(out.v, l), n);
-      loops.sort((a, b) => Math.abs(ar(b)) - Math.abs(ar(a)));
-      return loops.map((l, k) => ((k === 0) === (ar(l) > 0) ? l : l.slice().reverse()));
-    }).filter(f => f.length);
-    const outs = faces(outside), ins = faces(inside);
+    const out = M.clone(m);
+    const pts = pointMaker(out, n, u, v, d0, tol, m.f[fi]);
+    const outs = facesOf(pts.at, out.v, outside, n, made), ins = facesOf(pts.at, out.v, inside, n, made);
     out.f[fi] = outs[0];
     out.f.push(...outs.slice(1));
     const first = out.f.length;
     out.f.push(...ins);
-    const welded = M.weldTJunctions(out, onPlane, 1e-6);
-    return { mesh: { v: welded.v, f: welded.f }, inside: ins.map((_, k) => first + k), fresh: [...fresh] };
+    const welded = M.weldTJunctions(out, pts.onPlane, 1e-6);
+    return { mesh: { v: welded.v, f: welded.f }, inside: ins.map((_, k) => first + k), fresh: [...pts.fresh] };
   } finally {
     for (const x of made) try { x.delete(); } catch { }
   }
+}
+// the face's plane: its normal's offset, the mean of its corners (a face that is not quite flat
+// gets the plane in the middle)
+function planeOf(m, fi, n) {
+  const pts = [...new Set(m.f[fi].flat())];
+  return pts.reduce((s, i) => s + M.dot(m.v[i], n), 0) / pts.length;
+}
+// Points of a plane (normal n, basis u v, offset d0) from 2D: the face's own corners when they are
+// there (even off the plane, so that the faces next to it still meet them), a point on one of the
+// face's edges where it lies on one, an existing point of the plane, or a new point.
+// -> {at([x, y]) -> index, onPlane: indices, fresh: new indices}
+function pointMaker(out, n, u, v, d0, tol, loops = []) {
+  const onPlane = out.v.map((_, i) => i).filter(i => Math.abs(M.dot(out.v[i], n) - d0) < tol * 10);
+  const own = [...new Set(loops.flat())], fresh = new Set();
+  for (const i of own) if (!onPlane.includes(i)) onPlane.push(i);
+  const to2 = (p) => [M.dot(p, u), M.dot(p, v)], own2 = own.map(i => to2(out.v[i]));
+  const at = ([x, y]) => {
+    for (let k = 0; k < own.length; k++) if (Math.hypot(own2[k][0] - x, own2[k][1] - y) < tol * 10) return own[k];
+    let p = null;
+    for (const loop of loops) for (let k = 0; k < loop.length && !p; k++) {
+      const A = out.v[loop[k]], B = out.v[loop[(k + 1) % loop.length]], a = to2(A), b = to2(B);
+      const ab = [b[0] - a[0], b[1] - a[1]], L2 = ab[0] * ab[0] + ab[1] * ab[1];
+      if (L2 < 1e-18) continue;
+      const t = ((x - a[0]) * ab[0] + (y - a[1]) * ab[1]) / L2;
+      if (t > 0 && t < 1 && Math.hypot(a[0] + ab[0] * t - x, a[1] + ab[1] * t - y) < tol * 10) p = M.add(A, M.mul(M.sub(B, A), t));
+    }
+    if (!p) p = M.add(M.add(M.mul(u, x), M.mul(v, y)), M.mul(n, d0));
+    for (const i of onPlane) if (M.len(M.sub(out.v[i], p)) < tol * 10) return i;
+    out.v.push(p); onPlane.push(out.v.length - 1); fresh.add(out.v.length - 1);
+    return out.v.length - 1;
+  };
+  return { at, onPlane, fresh };
+}
+// a CrossSection's pieces as faces facing n: [[outline, hole, ...], ...]
+function facesOf(at, V, section, n, made) {
+  return section.decompose().map(part => {
+    made.push(part);
+    const loops = part.toPolygons().map(pl => pl.map(at).filter((x, k, a) => x !== a[(k + 1) % a.length])).filter(l => l.length >= 3);
+    const ar = (l) => M.dot(newellOf(V, l), n);
+    loops.sort((a, b) => Math.abs(ar(b)) - Math.abs(ar(a)));
+    return loops.map((l, k) => ((k === 0) === (ar(l) > 0) ? l : l.slice().reverse()));
+  }).filter(f => f.length);
 }
 function newellOf(v, loop) {
   let x = 0, y = 0, z = 0;
@@ -101,6 +129,7 @@ function newellOf(v, loop) {
 // A face pushed in until it lies on the solid's far side (a window pushed through a wall): the two
 // meet and both go, leaving an opening. -> the new mesh, or null when the face reaches no far side.
 export async function punchThrough(m, fi) {
+  if (!m.f[fi]) return null;
   const n = M.faceNormal(m, fi), c = M.faceCenter(m, fi), d = M.dot(c, n);
   const scale = Math.max(1, ...m.v.map(p => Math.max(Math.abs(p[0]), Math.abs(p[1]), Math.abs(p[2])))), tol = 1e-6 * scale;
   for (let g = 0; g < m.f.length; g++) {
@@ -185,4 +214,144 @@ function prism(sec, dir, s0, s1) {
   let out = { v, f };
   if (M.volume(out) < 0) out = { v, f: f.map(face => face.map(l => l.slice().reverse())) };
   return out;
+}
+
+// ---------- faces that cancel ----------
+// Two faces in one plane, facing opposite ways, that overlap (a step pushed down at a face's edge:
+// its new side lies on the old side face; a face pushed down onto the bottom): the part they share
+// is not there in the solid, so it is taken out of both. A face with nothing left goes, and the
+// points where the cut meets other edges go into them, so a closed solid stays closed.
+// -> the new mesh, or m itself when no faces overlap like that.
+export async function cancelOpposite(m) {
+  const tol = 1e-6 * M.scaleOf(m.v), tiny = tol * tol * 100;
+  let cur = M.clone(m), w = null, any = false;
+  const box = (fi) => M.bounds([...new Set(cur.f[fi].flat())].map(i => cur.v[i]));
+  const meets = (a, b) => [0, 1, 2].every(k => a.lo[k] <= b.hi[k] + tol && b.lo[k] <= a.hi[k] + tol);
+  for (let guard = 0; guard < 500; guard++) {
+    const N = cur.f.map((_, g) => M.faceNormal(cur, g)), D = cur.f.map((_, g) => planeOf(cur, g, N[g])), B = cur.f.map((_, g) => box(g));
+    // faces sorted by their plane's offset: a face's partners have the opposite offset
+    const byD = cur.f.map((_, g) => g).sort((a, b) => D[a] - D[b]);
+    const partners = (g) => {
+      const want = -D[g];
+      let lo = 0, hi = byD.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (D[byD[mid]] < want - tol * 10) lo = mid + 1; else hi = mid; }
+      const out = [];
+      for (let k = lo; k < byD.length && D[byD[k]] <= want + tol * 10; k++) if (byD[k] > g) out.push(byD[k]);
+      return out;
+    };
+    let done = false;
+    for (let g = 0; g < cur.f.length && !done; g++) for (const h of partners(g)) {
+      if (done) break;
+      if (M.dot(N[g], N[h]) > -1 + 1e-6 || !meets(B[g], B[h])) continue;
+      w = w || await load();
+      const n = N[g], [u, v] = M.basis(n), to2 = (p) => [M.dot(p, u), M.dot(p, v)], made = [];
+      const cs = (x) => { made.push(x); return x; };
+      try {
+        // h seen from g's side runs the other way round: its loops are turned so that both fill
+        const G = cs(new w.CrossSection(cur.f[g].map(l => l.map(i => to2(cur.v[i]))))), H = cs(new w.CrossSection(cur.f[h].map(l => l.map(i => to2(cur.v[i])).reverse())));
+        const both = cs(G.intersect(H));
+        if (both.isEmpty() || both.area() < tiny) continue;
+        const out = { v: cur.v.map(p => p.slice()), f: cur.f.map(face => face.map(l => l.slice())) };
+        const pts = pointMaker(out, n, u, v, D[g], tol, [...cur.f[g], ...cur.f[h]]);
+        const gLeft = cs(G.subtract(H)), hLeft = cs(H.subtract(G));
+        const gf = gLeft.isEmpty() || gLeft.area() < tiny ? [] : facesOf(pts.at, out.v, gLeft, n, made);
+        const hf = hLeft.isEmpty() || hLeft.area() < tiny ? [] : facesOf(pts.at, out.v, hLeft, N[h], made);
+        const extra = [];
+        out.f[g] = gf[0] || null; extra.push(...gf.slice(1));
+        out.f[h] = hf[0] || null; extra.push(...hf.slice(1));
+        out.f = [...out.f.filter(Boolean), ...extra];
+        const welded = M.weldTJunctions(out, pts.onPlane, 1e-6);
+        cur = M.compact({ v: welded.v, f: welded.f, ...(m.e ? { e: m.e } : {}) });
+        done = any = true;
+      } finally {
+        for (const x of made) try { x.delete(); } catch { }
+      }
+    }
+    if (!done) break;
+  }
+  return any ? cur : m;
+}
+
+// ---------- a line across a face ----------
+// The face fi cut in two by a straight line from a to b (points in the mesh's coordinates, on the
+// face's plane). Both ends must lie on the face's outline (or both on the same hole's edge), and the
+// line must run inside the face all the way. New points at the ends go into the edges next to them
+// too, so a closed solid stays closed. -> {mesh, faces: [fi, the new face]}, or null when the line
+// does not cut the face in two.
+export async function splitFaceByLine(m, fi, a, b) {
+  const face = m.f[fi];
+  if (!face) return null;
+  const n = M.faceNormal(m, fi), [u, v] = M.basis(n), to2 = (p) => [M.dot(p, u), M.dot(p, v)];
+  const tol = 1e-6 * M.scaleOf(m.v), A = to2(a), B = to2(b);
+  if (Math.hypot(A[0] - B[0], A[1] - B[1]) < tol * 10) return null;
+  // where an end lies: {li: loop, k: edge, t: how far along it}
+  const where = (P) => {
+    for (let li = 0; li < face.length; li++) {
+      const loop = face[li];
+      for (let k = 0; k < loop.length; k++) {
+        const p = to2(m.v[loop[k]]), q = to2(m.v[loop[(k + 1) % loop.length]]), d = [q[0] - p[0], q[1] - p[1]], L2 = d[0] * d[0] + d[1] * d[1];
+        if (L2 < 1e-18) continue;
+        const t = Math.max(0, Math.min(1, ((P[0] - p[0]) * d[0] + (P[1] - p[1]) * d[1]) / L2));
+        if (Math.hypot(p[0] + d[0] * t - P[0], p[1] + d[1] * t - P[1]) < tol * 10) return { li, k, t };
+      }
+    }
+    return null;
+  };
+  const wa = where(A), wb = where(B);
+  if (!wa || !wb || wa.li !== wb.li) return null;
+  // the line runs inside: it crosses no edge on the way, and its middle is in the face
+  const side = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]), e = tol * 10 * L;
+  for (const loop of face) for (let k = 0; k < loop.length; k++) {
+    const p = to2(m.v[loop[k]]), q = to2(m.v[loop[(k + 1) % loop.length]]);
+    const s1 = side(A, B, p), s2 = side(A, B, q), s3 = side(p, q, A), s4 = side(p, q, B);
+    if (((s1 > e && s2 < -e) || (s1 < -e && s2 > e)) && ((s3 > e && s4 < -e) || (s3 < -e && s4 > e))) return null;
+    // a corner of the face on the line, between its ends
+    const t = ((p[0] - A[0]) * (B[0] - A[0]) + (p[1] - A[1]) * (B[1] - A[1])) / (L * L);
+    if (t > 1e-6 && t < 1 - 1e-6 && Math.abs(side(A, B, p)) / L < tol * 10) return null;
+  }
+  const mid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], ring = (l) => l.map(i => to2(m.v[i]));
+  if (!M.inPoly(mid, ring(face[0])) || face.slice(1).some(h => M.inPoly(mid, ring(h)))) return null;
+  // the two ends as points of the loop: a corner, or a new point on its edge
+  const out = M.clone(m), loop = face[wa.li].slice(), fresh = [];
+  const pointAt = (wh) => {
+    const i = loop[wh.k], j = loop[(wh.k + 1) % loop.length];
+    if (wh.t < 1e-6 || M.len(M.sub(m.v[i], M.add(m.v[i], M.mul(M.sub(m.v[j], m.v[i]), wh.t)))) < tol * 10) return i;
+    if (wh.t > 1 - 1e-6 || M.len(M.sub(m.v[j], M.add(m.v[i], M.mul(M.sub(m.v[j], m.v[i]), wh.t)))) < tol * 10) return j;
+    out.v.push(M.add(m.v[i], M.mul(M.sub(m.v[j], m.v[i]), wh.t)));
+    fresh.push(out.v.length - 1);
+    return { at: out.v.length - 1, k: wh.k, t: wh.t };
+  };
+  const pa = pointAt(wa), pb = pointAt(wb);
+  // new points into the loop (the later edge first, so that the earlier index stays right)
+  const ins = [pa, pb].filter(x => typeof x === "object").sort((x, y) => y.k - x.k || y.t - x.t);
+  for (const x of ins) loop.splice(x.k + 1, 0, x.at);
+  const ia = typeof pa === "object" ? pa.at : pa, ib = typeof pb === "object" ? pb.at : pb;
+  const ka = loop.indexOf(ia), kb = loop.indexOf(ib), nl = loop.length;
+  if (ia === ib || (ka + 1) % nl === kb || (kb + 1) % nl === ka) return null;
+  const chain = (from, to) => { const c = []; for (let k = from; ; k = (k + 1) % nl) { c.push(loop[k]); if (k === to) break; } return c; };
+  const one = chain(ka, kb), two = chain(kb, ka);
+  // the two loops: outlines (or, on a hole, one outline and the hole that is left), and the
+  // face's other holes in whichever outline has them
+  const area = (l) => M.dot(newellOf(out.v, l), n), rest = face.filter((_, li) => li !== wa.li);
+  let outs, holes;
+  if (wa.li === 0) {
+    // across the outline: two outlines, the holes in whichever has them
+    if (area(one) <= 0 || area(two) <= 0) return null;
+    outs = [[one], [two]]; holes = rest;
+  } else {
+    // across a bay of a hole: a new face in the bay, and the hole (with the bay) left in the face
+    const pos = [one, two].filter(l => area(l) > 0), neg = [one, two].filter(l => area(l) <= 0);
+    if (pos.length !== 1 || neg.length !== 1) return null;
+    outs = [[face[0], neg[0]], [pos[0]]]; holes = rest.slice(1);
+  }
+  for (const h of holes) {
+    const p = to2(out.v[h[0]]), host = outs.slice().reverse().find(o => M.inPoly(p, o[0].map(i => to2(out.v[i])))) || outs[0];
+    host.push(h);
+  }
+  out.f[fi] = outs[0];
+  out.f.push(...outs.slice(1));
+  const welded = fresh.length ? M.weldTJunctions(out, fresh, 1e-6) : out;
+  const mesh = { v: welded.v, f: welded.f, ...(m.e ? { e: m.e } : {}) };
+  return { mesh, faces: [fi, ...outs.slice(1).map((_, k) => m.f.length + k)] };
 }

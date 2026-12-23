@@ -127,6 +127,7 @@ export function parse(j, names = {}) {
       ...(typeof o.host === "string" ? { host: o.host } : {}),
       ...(voidOf ? { void: voidOf } : {}),
       ...(Array.isArray(o.cut) ? { cut: o.cut.map(c => ({ guest: String(c.guest || ""), key: String(c.key || ""), hole: scaleMesh(M.fromJSON(c.hole), k) })).filter(c => c.hole) } : {}),
+      ...(o.wasSized && typeof o.wasSized.type === "string" && o.wasSized.params ? { wasSized: { type: o.wasSized.type, params: params(o.wasSized.params) } } : {}),
       ...(kind === "storey" ? { elevation: Number(o.elevation || 0) * k, height: Number(o.height || 3 / (k / 100)) * k } : {}),
     });
   });
@@ -174,7 +175,13 @@ export function toJSON(scene) {
     j.color = o.color; j.at = o.pos.map(r);
     if (o.curve) j.curve = C.toJSON(o.curve, k);
     else if (o.mesh.f.length) {
-      if (count.get(o.type) > 1) { if (!defs[o.type]) defs[o.type] = meshJSON(o.mesh, k); j.type = o.type; }
+      if (count.get(o.type) > 1) {
+        // twins share one shape; one whose shape differs (a wall cut by its own window) keeps its own
+        const mine = meshJSON(o.mesh, k);
+        if (!defs[o.type]) defs[o.type] = mine;
+        j.type = o.type;
+        if (JSON.stringify(defs[o.type]) !== JSON.stringify(mine)) j.mesh = mine;
+      }
       else j.mesh = meshJSON(o.mesh, k);
     } else if (count.get(o.type) > 1) j.type = o.type;
     if (o.rot.some(x => x)) j.rot = o.rot.map(r6);
@@ -184,6 +191,7 @@ export function toJSON(scene) {
     if (o.hidden) j.hidden = true;
     if (o.part) j.part = o.part;
     if (o.recipe) j.recipe = { type: o.recipe.type, params: scaleParams(o.recipe.params, 1 / k, true) };
+    if (o.wasSized) j.wasSized = { type: o.wasSized.type, params: scaleParams(o.wasSized.params, 1 / k, true) };
     if (o.opacity != null && o.opacity < 1) j.opacity = o.opacity;
     if (o.host) j.host = o.host;
     if (o.void) j.void = { poly: o.void.poly.map(p => p.map(r)), depth: r(o.void.depth) };
@@ -238,6 +246,7 @@ export function uniqueName(objects, base) {
 export function cloneObject(o) {
   const c = { ...o, pos: o.pos.slice(), rot: o.rot.slice(), mesh: M.clone(o.mesh) };
   if (o.recipe) c.recipe = { ...o.recipe, params: { ...o.recipe.params } };
+  if (o.wasSized) c.wasSized = { ...o.wasSized, params: { ...o.wasSized.params } };
   if (o.curve) c.curve = C.clone(o.curve);
   if (o.void) c.void = { poly: o.void.poly.map(p => p.slice()), depth: o.void.depth };
   if (o.cut) c.cut = o.cut.map(x => ({ ...x, hole: M.clone(x.hole) }));

@@ -49,6 +49,7 @@ const ICONS = {
   line: '<path d="M4 19L11 6l9 9"/><circle cx="4" cy="19" r="1.4"/><circle cx="11" cy="6" r="1.4"/><circle cx="20" cy="15" r="1.4"/>',
   intersection: '<path d="M3 4h12v12H3z" stroke-dasharray="2.2 2"/><path d="M9 10h12v10H9z" stroke-dasharray="2.2 2"/><path d="M9 10h6v6H9z"/>',
   component: '<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M11 7.5h4.5V13" stroke-dasharray="2 1.6"/>',
+  twin: '<path d="M4 6h7v12H4zM13 6h7v12h-7z"/><path d="M11 12h2" stroke-dasharray="1 1"/>',
   unique: '<path d="M4 4h7v7H4zM13 13h7v7h-7z"/><path d="M14 6l4 4M18 6l-4 4"/>',
   repair: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.6-.6-2.6z"/>',
   cleanup: '<path d="M14 3l7 7-9 9H6l-3-3z"/><path d="M9 8l7 7M6 19h14"/>',
@@ -91,8 +92,7 @@ const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || "
 const TOOL_GROUPS = [["select", "move", "rotate", "scale"], ["wall", "slab", "room"], ["rect", "circle", "line", "spline"], ["pushpull", "extrude", "inset", "measure"], ["sculpt", "section", "library"]];
 const TOOLS = TOOL_GROUPS.flat();
 const SHAPES = ["box", "cylinder", "sphere", "plane", "groundgrid"];
-const ACTIONS = ["union", "difference", "intersection", "face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip", "round", "chamfer", "assembly", "breakapart", "duplicate", "repair", "cleanup", "delete"];
-const VALUE_TOOLS = new Set(["move", "rotate", "pushpull", "extrude", "inset", "sculpt"]);
+const ACTIONS = ["union", "difference", "intersection", "face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip", "round", "chamfer", "assembly", "breakapart", "duplicate", "twin", "repair", "cleanup", "delete"];
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (s) => { const x = Number(String(s).trim().replace(",", ".")); return Number.isFinite(x) ? x : null; };
 const fmt = (x) => String(Math.round(x * 1000) / 1000);
@@ -117,6 +117,7 @@ export function createUI(root, opts) {
   </header>
   <section class="c3-task" hidden>
     <p class="c3-task-text"></p>
+    <button type="button" class="c3-restart" data-tip="restart" hidden>${icon("undo")}<span>${esc(s.restart)}</span></button>
     <button type="button" class="c3-checkbtn" data-tip="check">${icon("check")}<span>${esc(s.check)}</span></button>
     <div class="c3-result" role="status" aria-live="polite"></div>
   </section>
@@ -129,6 +130,7 @@ export function createUI(root, opts) {
     <div class="c3-view">
       <div class="c3-vtop"><div class="c3-modes" role="radiogroup">${["object", "face", "edge", "vertex"].map(m => `<button type="button" role="radio" data-mode="${m}" data-tip="mode_${m}">${esc(s["mode_" + m])}</button>`).join("")}</div>
       <div class="c3-views">${["top", "front", "right", "persp"].map(v => `<button type="button" data-view="${v}" data-tip="view_${v}">${esc(s["view_" + v])}</button>`).join("")}${btn("frame")}</div></div>
+      <button type="button" class="c3-sectionchip" data-tip="section_off" hidden>${icon("section")}<span>${esc(s.section_on)}</span> ✕</button>
       <div class="c3-toast" role="status" aria-live="polite" hidden></div>
     </div>
     <aside class="c3-panel">
@@ -252,12 +254,27 @@ export function createUI(root, opts) {
     if (act === "library") { toggleLibrary(b); return; }
     if (b.dataset.item) { ed.startPlace(b.dataset.item); $(".c3-lib").hidden = true; return; }
     if (TOOLS.includes(act)) ed.setTool(act);
-    else if (act === "assembly" || act === "breakapart") { const err = act === "assembly" ? ed.makeAssembly() : ed.breakApart(); if (err) toast(s[err], true); }
+    else if (act === "assembly" || act === "breakapart") {
+      // a library item broken apart loses its sizes, its opening and its wall: asked first
+      if (act === "breakapart" && ed.selectedObjects().some(o => o.recipe && !R.isSized(o.recipe)) && !confirm(s.breakapart_lib)) return;
+      const err = act === "assembly" ? ed.makeAssembly() : ed.breakApart();
+      if (err) toast(s[err], true);
+    }
+    else if (act === "twin") { const err = ed.makeTwins(); if (err) toast(s[err], true); else toast(s.twinned); }
+    else if (act === "backsized") { const o = ed.selectedObjects()[0]; if (o) { ed.backToSized(o.id); toast(s.backed_sized); } }
+    else if (act === "delstorey") {
+      const st = ed.scene.objects.find(x => x.id === b.dataset.id);
+      if (st && confirm(s.del_storey_ask.replace("{n}", st.name))) ed.deleteStorey(st.id);
+    }
     else if (act === "repair") { const r = ed.repairSelection(); if (r) toast(s.repaired.replace("{f}", r.filled).replace("{l}", r.left ? s.repaired_left.replace("{n}", r.left) : ""), r.left > 0); else toast(s.none_selected, true); }
-    else if (act === "cleanup") { const n = ed.cleanupSelection(); toast(n ? s.cleaned.replace("{n}", n) : s.cleaned_none); }
+    else if (act === "cleanup") {
+      const n = ed.cleanupSelection(), open = ed.cleanupSelection.open || 0;
+      toast((n ? s.cleaned.replace("{n}", n) : s.cleaned_none) + (open ? " " + s.cleaned_open.replace("{n}", open) : ""), !n && open > 0);
+    }
     else if (act === "round" || act === "chamfer") {
       loadGeometry();
-      const res = await ed.roundSelection(act);
+      let res;
+      try { res = await ed.roundSelection(act); } catch { res = { err: "round_fail" }; }
       if (res.err) toast(s[res.err], true);
       else toast(s.rounded.replace("{n}", res.done).replace("{r}", U.show(res.r, ed.unit, ui) + " " + ed.unit) + (res.skipped ? s.rounded_skip.replace("{n}", res.skipped) : ""));
     }
@@ -373,11 +390,9 @@ export function createUI(root, opts) {
   ed.on("value", ({ value, text }) => { if (document.activeElement !== valueIn) valueIn.value = text != null ? text : U.show(value, ed.unit, ui); });
 
   // ---------- keys ----------
-  function wantsValue() {
-    if (ed.dragging || ed.drawing) return true;
-    if (!VALUE_TOOLS.has(ed.tool)) return false;
-    return ed.selection.length > 0;
-  }
+  // the editor knows whether a number would be used (a tool's value, a stamp's margin, a terrain's base,
+  // a section's height ...); else the digits are shortcuts (modes 1-4)
+  const wantsValue = () => ed.wantsValue();
   root.ownerDocument.addEventListener("keydown", (e) => {
     const inField = e.target.closest?.("input, select, textarea") || e.target.isContentEditable;
     if (inField) return;
@@ -389,7 +404,7 @@ export function createUI(root, opts) {
       return;
     }
     // "x5" after a copy: five copies in a row (before x locks the axis)
-    if (ed.canArray && (e.key === "x" || e.key === "*" || e.key === "/")) { valueIn.focus(); valueIn.value = e.key; e.preventDefault(); return; }
+    if ((e.key === "x" && ed.canArray) || ((e.key === "*" || e.key === "/") && ed.hasCopy)) { valueIn.focus(); valueIn.value = e.key; e.preventDefault(); return; }
     if (ed.key(e)) { e.preventDefault(); return; }
     // a number: into the value box (the tool takes it at Enter)
     if (/^[0-9.,-]$/.test(e.key) && wantsValue()) {
@@ -478,15 +493,21 @@ export function createUI(root, opts) {
   crumbs.addEventListener("click", (e) => { const b = e.target.closest("[data-in]"); if (b) ed.enter(b.dataset.in); });
   $(".c3-addstorey").addEventListener("click", () => { ed.addStorey(); });
   ed.on("inside", () => { drawList(); drawProps(); });
+  // a section plane on: a chip on the view says so and takes it away
+  const secChip = $(".c3-sectionchip");
+  ed.on("section", (sec) => { secChip.hidden = !sec; });
+  secChip.addEventListener("click", () => { ed.clearSection(); ed.canvas.focus({ preventScroll: true }); });
 
   // ---------- the properties: Ad, Nedir?, Yer, Ölçüler, Tip ----------
   const props = $(".c3-props");
   let paramScope = null;     // for a library item's sizes: "all" | "one"
+  // the storey the reader went into (its panel shows when nothing is selected)
+  const storeyIn = () => { const o = ed.inside && ed.scene.objects.find(x => x.id === ed.inside); return o && o.kind === "storey" ? o : null; };
   function drawProps(live) {
     if (live && props.contains(document.activeElement)) return;
-    const sel = ed.selection, sc = ed.scene;
+    const sc = ed.scene, sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : [];
     if (!sel.length) { props.innerHTML = `<p class="c3-muted">${esc(s.none_selected)}</p>`; return; }
-    if (ed.mode !== "object") {
+    if (ed.mode !== "object" && ed.selection.length) {
       const kind = sel[0].kind, c = ed.selectedCentre() || [0, 0, 0];
       props.innerHTML = `<p>${esc(s["sel_" + { face: "faces", edge: "edges", vertex: "verts" }[kind]].replace("{n}", sel.length))}</p>${triple("centre", s.centre, c)}${scopeChip()}`;
       return;
@@ -506,7 +527,8 @@ export function createUI(root, opts) {
       html += `<h3 class="c3-sub">${esc(s.sizes)}</h3>
         <label class="c3-row"><span>${esc(s.elevation)} <small>${esc(ed.unit)}</small></span><input data-p="elevation" type="text" inputmode="decimal" value="${U.show(o.elevation || 0, ed.unit, ui)}"></label>
         <label class="c3-row"><span>${esc(s.storey_height)} <small>${esc(ed.unit)}</small></span><input data-p="sheight" type="text" inputmode="decimal" value="${U.show(o.height || 300, ed.unit, ui)}"></label>
-        <p class="c3-muted">${esc(countKinds(o))}</p>`;
+        <p class="c3-muted">${esc(countKinds(o))}</p>
+        <button type="button" class="c3-mini c3-danger" data-act="delstorey" data-id="${esc(o.id)}" data-tip="delstorey">${esc(s.del_storey)}</button>`;
       props.innerHTML = html; return;
     }
     if (o.recipe && !R.isSized(o.recipe)) {
@@ -555,7 +577,8 @@ export function createUI(root, opts) {
       <label class="c3-check" data-tip="softflat"><input data-p="softflat" type="checkbox"${o.softFlat ? " checked" : ""}> ${esc(tips.softflat[0])}</label>
       <h3 class="c3-sub">${esc(s.type)} <small>${twins > 1 ? esc(s.twins_n.replace("{n}", twins)) : esc(s.twin_none)}</small></h3>${scopeChip()}
       <p class="c3-muted">${esc(s.faces_n.replace("{n}", o.mesh.f.length))}${vol != null ? " · " + (ui === "tr" ? "hacim " : "volume ") + U.show(vol / (k * k), ed.unit, ui) + " " + ed.unit + "³" : ""}${o.made ? " · " + esc(s["made_" + o.made] || o.made) : ""}</p>
-      <p class="c3-solid ${closed ? "ok" : "bad"}">${esc(closed ? s.solid_ok : s.solid_bad.replace("{n}", open))}${closed ? "" : ` <button type="button" class="c3-mini" data-act="repair" data-tip="repair">${esc(tips.repair[0])}</button>`}</p>`;
+      <p class="c3-solid ${closed ? "ok" : "bad"}">${esc(closed ? s.solid_ok : s.solid_bad.replace("{n}", open))}${closed ? "" : ` <button type="button" class="c3-mini" data-act="repair" data-tip="repair">${esc(tips.repair[0])}</button>`}</p>
+      ${o.wasSized ? `<p class="c3-muted">${esc(s.was_sized)} <button type="button" class="c3-mini" data-act="backsized" data-tip="backsized">${esc(s.back_sized)}</button></p>` : ""}`;
     props.innerHTML = html;
   }
   // the twins question after a change of shape: all of them, or this one alone
@@ -585,14 +608,14 @@ export function createUI(root, opts) {
     return `<div class="c3-row"><span>${esc(label)}${key === "rot" ? "" : ` <small>${esc(ed.unit)}</small>`}</span><div class="c3-xyz">${[0, 1, 2].map(k => `<label><i>${axes[k]}</i><input data-p="${key}" data-k="${k}" type="text" inputmode="decimal" value="${dec(v[k])}" aria-label="${esc(label)} ${axes[k]}"></label>`).join("")}</div></div>`;
   }
   props.addEventListener("change", (e) => {
-    const inp = e.target, p = inp.dataset.p, sel = ed.selection;
+    const inp = e.target, p = inp.dataset.p, sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : [];
     if (!p) return;
     if (p === "centre") {
       const vals = [...props.querySelectorAll('[data-p="centre"]')].map(x => U.parseLength(x.value, ed.unit));
       if (vals.every(x => x != null)) ed.moveSelectionTo(vals);
       return;
     }
-    const o = sel.length === 1 && ed.mode === "object" ? ed.scene.objects.find(x => x.id === sel[0].id) : null;
+    const o = sel.length === 1 && (ed.mode === "object" || !ed.selection.length) ? ed.scene.objects.find(x => x.id === sel[0].id) : null;
     if (!o) return;
     if (p === "name") { const n = inp.value.trim(); if (n) ed.edit(o.id, (x) => { x.name = SC.uniqueName(ed.scene.objects.filter(y => y !== x), n.slice(0, 60)); }); return; }
     if (p === "kind") { ed.setKind(o.id, inp.value); return; }
@@ -647,23 +670,36 @@ export function createUI(root, opts) {
       h.hidden = !any;
     });
     opts.allowed = (a) => !set || set.has(a) || a === "select" || a.startsWith("mode_") || a.startsWith("view_") || a === "frame";
+    // a lesson that gives its tools: "Kat ekle" only when it names it
+    $(".c3-addstorey").hidden = !!set && !set.has("addstorey");
   }
 
   // ---------- the task ----------
   const taskEl = $(".c3-task"), resEl = $(".c3-result");
   let rules = [], shown = false, lastOk = null;
-  function setTask(task, check) {
+  // the task's start (its scene and unit): "Baştan al" brings it back, checks read in its unit
+  let start = null, taskUnit = null;
+  function setStart(scene) { start = scene || null; $(".c3-restart").hidden = !start || taskEl.hidden; }
+  $(".c3-restart").addEventListener("click", () => {
+    if (!start) return;
+    ed.replace(SC.cloneScene(start));
+    ed.setView("persp");
+    toast(s.restarted);
+  });
+  function setTask(task, check, unit) {
+    taskUnit = unit || null;
     rules = parseRules(check || "");
     taskEl.hidden = !task && !rules.length;
     $(".c3-task-text").textContent = task || "";
     $(".c3-checkbtn").hidden = !rules.length;
+    $(".c3-restart").hidden = !start || taskEl.hidden;
     shown = false; lastOk = null;
     resEl.innerHTML = ""; resEl.className = "c3-result";
     ed.resize();
     runChecks();
   }
   function state() {
-    return { scene: ed.scene, selected: ed.mode === "object" ? ed.selectedObjects().map(o => o.name) : [], view: ed.view, views: ed.views, exported: ed.exported };
+    return { scene: ed.scene, unit: taskUnit, selected: ed.mode === "object" ? ed.selectedObjects().map(o => o.name) : [], view: ed.view, views: ed.views, exported: ed.exported };
   }
   // after every change; the result shows when it is right, or after "Check" (then it follows the scene)
   function runChecks(force) {
@@ -689,7 +725,7 @@ export function createUI(root, opts) {
   ed.setMode("object");
   drawList(); drawProps();
   $('[data-act="undo"]').disabled = $('[data-act="redo"]').disabled = true;
-  return { ed, setTask, runChecks, limitTools, toast, state, shapeNames, drawSteps, setOpenLink(href) { const a = $(".c3-open"); if (a) a.href = href; },
+  return { ed, setTask, setStart, runChecks, limitTools, toast, state, shapeNames, drawSteps, setOpenLink(href) { const a = $(".c3-open"); if (a) a.href = href; },
     get checked() { return shown; }, set checked(v) { shown = !!v; } };
 }
 

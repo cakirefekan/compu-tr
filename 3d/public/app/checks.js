@@ -62,12 +62,13 @@ let fmt = (x) => (Math.round(x * 1000) / 1000).toString();
 const nums = (s) => String(s).split(/\s*[x×,]\s*|\s+/).filter(Boolean).map(Number);
 const words = (s) => String(s).toLowerCase().split(/\s*,\s*|\s+/).filter(Boolean);
 
-// state: {scene, selected: [names], view, views: Set, exported: Set}; -> {ok, results: [{ok, text}]}
+// state: {scene, unit?, selected: [names], view, views: Set, exported: Set}; -> {ok, results: [{ok, text}]}
 export function evaluate(rules, state, ui = "tr") {
   const t = T[ui] || T.tr, results = [];
   fmt = (x) => { const s = (Math.round(x * 1000) / 1000).toString(); return ui === "tr" ? s.replace(".", ",") : s; };
   t.sep = ui === "tr" ? "; " : ", ";
-  t.unit = unitOf(state.scene.unit); t.k = UNITS[t.unit];
+  // the lesson's unit: its numbers stay right when the reader shows the scene in another unit
+  t.unit = unitOf(state.unit || state.scene.unit); t.k = UNITS[t.unit];
   for (const r of rules) {
     if (r.bad) { results.push({ ok: false, text: t.bad.replace("{l}", r.line) }); continue; }
     let res;

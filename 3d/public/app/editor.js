@@ -12,7 +12,7 @@ import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from "/vendo
 import * as M from "./mesh.js";
 import * as SC from "./scene.js";
 import * as U from "./units.js";
-import { boolean, splitFace, punchThrough, roundEdges, load as loadGeometry } from "./boolean.js";
+import { boolean, splitFace, splitFaceByLine, punchThrough, cancelOpposite, roundEdges, load as loadGeometry } from "./boolean.js";
 import * as C from "./curve.js";
 import * as S from "./shape.js";
 import * as L from "./library.js";
@@ -287,6 +287,7 @@ export function createEditor(el, opts = {}) {
     if (o0.curve) { const pts = o0.curve.pts.map((p, i) => (idxs.includes(i) ? f(p.slice(), i) : p.slice())); setCurve(o, { ...o0.curve, pts }); }
     else o.mesh = M.mapVerts(o0.mesh, idxs, f);
   }
+  const turnFaces = (m) => ({ ...m, f: m.f.map(f => f.map(l => l.slice().reverse())) });
   // a component's mesh changed in one copy: all copies take it
   // ---------- twins: objects of one type share one shape ----------
   // The first change of shape to an object that has twins: by its kind, all of them change (a
@@ -297,7 +298,7 @@ export function createEditor(el, opts = {}) {
   const together = (o) => !!KINDS[kindOf(o.kind)].together || SC.ancestors(scene, o).some(a => KINDS[kindOf(a.kind)].together);
   function propagate(o) {
     // a sized shape changed by an operation its sizes cannot say becomes a free shape (still a wall)
-    if (R.isSized(o.recipe) && !o.recipe.keep && !regenerating) { delete o.recipe; emit("notice", "to_free"); }
+    if (R.isSized(o.recipe) && !o.recipe.keep && !regenerating) { o.wasSized = o.recipe; delete o.recipe; emit("notice", "to_free"); }
     const twins = scene.objects.filter(x => x !== o && x.type === o.type && x.mesh.f.length + (x.mesh.e || []).length);
     if (!editScope || editScope.id !== o.id) {
       if (!twins.length) return;
@@ -328,13 +329,23 @@ export function createEditor(el, opts = {}) {
   const isContainer = (o) => !!KINDS[kindOf(o.kind)].container;
   // the object a click on this one takes: its ancestor that sits right in the place the reader is in
   function topOf(id) {
+    const chain = [];
     let o = objById(id), g = 0;
-    while (o && (o.parent || "") !== inside && g++ < 100) o = objById(o.parent);
-    // a storey is a place, not a thing to pick: go through it
-    if (!o && inside === "") { o = objById(id); while (o && o.parent && objById(o.parent) && objById(o.parent).kind !== "storey" && g++ < 200) o = objById(o.parent); }
-    return o || null;
+    while (o && g++ < 200) { chain.push(o); if ((o.parent || "") === inside) break; o = objById(o.parent); }
+    if (!o) return null;
+    // a storey is a place, not a thing to pick: a click goes through it to what stands in it
+    let k = chain.length - 1;
+    while (k > 0 && chain[k].kind === "storey") k--;
+    return chain[k];
   }
   const insideOf = (o) => !inside || SC.ancestors(scene, o).some(a => a.id === inside);
+  // a click on something outside the place the reader went into (it is shown faint): how to get out
+  let outsideAt = 0;
+  function outsideNotice() {
+    if (!inside || performance.now() - outsideAt < 4000) return;
+    outsideAt = performance.now();
+    emit("notice", "outside_place");
+  }
   const hiddenOf = (o) => !!o.hidden || SC.ancestors(scene, o).some(a => a.hidden) || (o.host && objById(o.host)?.hidden);
   // where new objects go: into the place the reader is in
   const home = () => inside;
@@ -449,7 +460,9 @@ export function createEditor(el, opts = {}) {
   }
   function hitAt(exclude) {
     const list = [...items.values()].filter(it => (!exclude || !exclude.has(it.mesh.userData.id)) && it.group.visible).map(it => it.mesh);
-    const hits = ray.intersectObjects(list, false);
+    let hits = ray.intersectObjects(list, false);
+    // what a section plane took away is not there to click
+    if (section) hits = hits.filter(h => section.plane.distanceToPoint(h.point) >= -1e-6);
     // a room (an air volume) only when nothing solid is there
     const hit = hits.find(h => objById(h.object.userData.id)?.kind !== "room") || hits[0];
     if (!hit) return null;
@@ -579,7 +592,10 @@ export function createEditor(el, opts = {}) {
 
   // ---------- history ----------
   function snapshot() { return { scene: SC.cloneScene(scene), sel: sel.map(s => ({ ...s })), mode }; }
+  let steps = 0;          // steps taken (made, undone, redone): "the last push", "the last stamp" ... hold until the next
+  const live = (x) => !!x && x.at === steps;
   function commit(before) {
+    steps++;
     undoStack.push(before || snapshot());
     if (undoStack.length > 200) undoStack.shift();
     redoStack = [];
@@ -594,8 +610,8 @@ export function createEditor(el, opts = {}) {
     emit("mode", mode);
     emit("select", sel);
   }
-  function undo() { cancel(); if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); lastOp = lastCopy = null; changed(); }
-  function redo() { cancel(); if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); lastOp = lastCopy = null; changed(); }
+  function undo() { cancel(); if (!undoStack.length) return; steps++; redoStack.push(snapshot()); restore(undoStack.pop()); lastOp = lastCopy = null; changed(); }
+  function redo() { cancel(); if (!redoStack.length) return; steps++; undoStack.push(snapshot()); restore(redoStack.pop()); lastOp = lastCopy = null; changed(); }
   function changed() { fitGrid(); emit("change", scene); emit("history", { undo: undoStack.length, redo: redoStack.length }); invalidate(); }
 
   // ---------- the gizmo ----------
@@ -649,6 +665,7 @@ export function createEditor(el, opts = {}) {
     } else if (gz) {
       const before = gz.before;
       gz = null;
+      if (mode !== "object") for (const o of selObjects()) if (!o.curve && o.kind !== "terrain") { const m = M.planarize(o.mesh); if (m !== o.mesh) { o.mesh = m; propagate(o); } }
       bake();
       commit(before);
       attachGizmo();
@@ -672,6 +689,8 @@ export function createEditor(el, opts = {}) {
           o.rot = o0.rot.slice();
           const Mi = SC.matrixOf(o).invert(), all = D.clone().multiply(M0);
           mapLocal(o, o0, (o0.curve ? o0.curve.pts : o0.mesh.v).map((_, i) => i), (pt) => V(pt).applyMatrix4(all).applyMatrix4(Mi).toArray());
+          // dragged past the middle: a mirror image, whose faces would look inwards
+          if (!o.curve && D.determinant() < 0) o.mesh = turnFaces(o.mesh);
         } else {
           const e = new THREE.Euler().setFromQuaternion(q, "XYZ");
           o.rot = [e.x, e.y, e.z].map(a => r4(a * 180 / Math.PI));
@@ -732,11 +751,13 @@ export function createEditor(el, opts = {}) {
     if (FACE_TOOLS.has(tool)) {
       const hit = hitAt();
       if (hit && insideOf(objById(hit.id))) { startFaceDrag(tool, hit); consume(); }
+      else if (hit) outsideNotice();
       return;
     }
     if (tool === "sculpt") {
       const hit = hitAt();
       if (hit && insideOf(objById(hit.id))) { startSculpt(hit); consume(); }
+      else if (hit) outsideNotice();
       return;
     }
     if (tool === "place" && placing) { consume(); return; }
@@ -847,8 +868,8 @@ export function createEditor(el, opts = {}) {
     if (!c) { if (!shift) setSelection([]); return; }
     // object mode: the outermost object in the place the reader is in; outside it: nothing
     let list = [c];
-    if (!c.kind) { const top = topOf(c.id); if (!top) { if (!shift) setSelection([]); return; } list = [{ id: top.id }]; }
-    else if (!insideOf(objById(c.id))) return;
+    if (!c.kind) { const top = topOf(c.id); if (!top) { if (!shift) setSelection([]); outsideNotice(); return; } list = [{ id: top.id }]; }
+    else if (!insideOf(objById(c.id))) { outsideNotice(); return; }
     if (shift) {
       const has = sel.some(s => sameSel(s, c));
       setSelection(has ? sel.filter(s => !list.some(x => sameSel(x, s))) : [...sel, ...list.filter(x => !sel.some(s => sameSel(s, x)))]);
@@ -893,6 +914,7 @@ export function createEditor(el, opts = {}) {
     const found = [];
     for (const o of scene.objects) {
       const wv = worldV(o.id);
+      if (!wv.length) continue;
       if (mode === "object") { if (pick(wv, crossing ? M.edges(o.mesh).map(e => [wv[e.a], wv[e.b]]) : [])) found.push({ id: o.id }); continue; }
       if (mode === "vertex") wv.forEach((p, i) => { if (inside(p)) found.push({ id: o.id, kind: "vertex", key: i }); });
       else if (mode === "edge") M.edges(o.mesh).forEach(e => { if (pick([wv[e.a], wv[e.b]], [[wv[e.a], wv[e.b]]])) found.push({ id: o.id, kind: "edge", key: [e.a, e.b] }); });
@@ -1044,6 +1066,10 @@ export function createEditor(el, opts = {}) {
     const d = drawing;
     if (d && d.make === "wall") { stopDrawing(); return makeSized("wall", pts, closed, d.plane); }
     stopDrawing();
+    // a line drawn again along the edge of an empty place: the place is filled (SketchUp's way)
+    if (type === "poly" && !closed && pts.length === 2 && fillGapsWhere((g, o, loc) => alongEdge(pts, g, o, loc))) return;
+    // a line from edge to edge across the face it was drawn on: the face is cut in two
+    if (type === "poly" && !closed && pts.length === 2 && d && d.plane.face && objById(d.plane.face.id)) { splitByLine(d.plane.face, pts); return; }
     const ring = [];
     for (const p of pts) if (!ring.length || M.len(M.sub(p, ring[ring.length - 1])) > 1e-6) ring.push(p);
     if (ring.length < 2) return;
@@ -1058,6 +1084,18 @@ export function createEditor(el, opts = {}) {
     rebuildAll();
     commit(before);
     emit("select", sel);
+  }
+  async function splitByLine(face, pts) {
+    const o = objById(face.id), loc = toLocal(o), before = snapshot();
+    let r = null;
+    try { r = await splitFaceByLine(o.mesh, face.fi, loc(pts[0]), loc(pts[1])); } catch { r = null; }
+    // not from edge to edge: a guide line, as any line drawn
+    if (!r || objById(face.id) !== o) { finishCurve(pts, false, "poly"); return; }
+    o.mesh = { v: r.mesh.v.map(p => p.map(r4)), f: r.mesh.f };
+    propagate(o);
+    mode = "face"; emit("mode", mode);
+    sel = r.faces.map(fi => ({ id: o.id, kind: "face", key: fi }));
+    rebuildAll(); commit(before); emit("select", sel);
   }
   // a sized thing from points drawn on a level plane: a wall along them, a slab or a room over them
   function makeSized(kind, pts, closed, plane) {
@@ -1090,6 +1128,9 @@ export function createEditor(el, opts = {}) {
     if (poly.length < 3) return;
     // a wall (a closed path), a slab, a room: a sized thing on the floor the drawing was made on
     if (d.make && R.RECIPES[d.make]) return makeSized(d.make, poly, true, d.plane);
+    // drawn round the place a deleted face left: the place is filled again (as in SketchUp, where
+    // drawing an edge again brings a face back)
+    if (fillGapsWhere((g, o, loc) => covers(poly, g, o, loc, d.plane.n))) return;
     const before = snapshot();
     if (d.plane.face && objById(d.plane.face.id)) {
       const o = objById(d.plane.face.id), inv = SC.matrixOf(o).invert();
@@ -1148,16 +1189,33 @@ export function createEditor(el, opts = {}) {
       const ng = V(M.faceNormal(o.mesh, g)).transformDirection(Mw).toArray();
       if (Math.abs(M.dot(ng, n)) > 1 - 1e-6) stops.push(r4(M.dot(M.sub(V(o.mesh.v[o.mesh.f[g][0][0]]).applyMatrix4(Mw).toArray(), c), n)));
     });
-    drag = { kind, id: o.id, fi: hit.fi, before: snapshot(), mesh0: M.clone(o.mesh), n, c, p0: hit.point, s0: along(c, n), value: 0, clickMode: false, stops: [...new Set(stops)].filter(x => Math.abs(x) > 1e-6), recipe0 };
+    const far = kind === "inset" ? null : M.farSide(o.mesh, hit.fi);
+    drag = { kind, id: o.id, fi: hit.fi, before: snapshot(), mesh0: M.clone(o.mesh), n, c, p0: hit.point, s0: along(c, n), value: 0, clickMode: false, stops: [...new Set(stops)].filter(x => Math.abs(x) > 1e-6), recipe0, far };
     tc.detach();
     if (kind !== "inset") loadGeometry();
     emit("status", { hint: "drag_distance" });
   }
+  // -> the new mesh; faceOp.fi: the pushed face's index in it (a solid pushed flat is one face, 0)
   function faceOp(kind, mesh, fi, d) {
-    if (kind === "pushpull") return M.pushPull(mesh, fi, d).mesh;
+    faceOp.fi = fi;
+    if (kind === "pushpull") { const r = M.pushPull(mesh, fi, d); if (r.made === "flat") faceOp.fi = r.fi ?? 0; return r.mesh; }
     if (kind === "extrude") return M.extrude(mesh, fi, d);
-    if (mesh.f[fi].length > 1) return null;
     return d > 0 ? M.inset(mesh, fi, d) : M.clone(mesh);
+  }
+  // after a push or an extrude: faces that now lie on each other back to back cancel (a step at an
+  // edge, a notch), as one step with the push. -> true when the shape changed
+  async function afterPush(id) {
+    const o = objById(id);
+    if (!o || !M.isClosed(o.mesh)) return false;
+    const m0 = o.mesh;
+    let r = m0;
+    try { r = await cancelOpposite(m0); } catch { r = m0; }
+    if (r === m0 || objById(id) !== o || o.mesh !== m0) return false;
+    o.mesh = { v: r.v.map(p => p.map(r4)), f: r.f };
+    sel = sel.filter(x => x.id !== id || !x.kind || (x.kind === "face" && x.key < o.mesh.f.length));
+    lastOp = null;
+    build(o); propagate(o); rebuildAll(); changed(); emit("select", sel);
+    return true;
   }
   let lastSized = {};
   function dragMove() {
@@ -1180,10 +1238,16 @@ export function createEditor(el, opts = {}) {
       else { d = snapLen(d); showSnap(null); }
     }
     // a sized shape: the push is a change of its sizes when they can say it (height, length, thickness)
+    // a push into the solid stops at its far side (there it opens through)
+    if (drag.far != null && d < -drag.far) { d = -drag.far; if (!drag.toldFar) { drag.toldFar = true; emit("notice", "far_side"); } }
     const sized = drag.recipe0 ? R.pushSizes(drag.recipe0, drag.mesh0, drag.fi, d) : null;
     const m = sized ? R.make({ type: drag.recipe0.type, params: sized }) : faceOp(drag.kind, drag.mesh0, drag.fi, d);
-    if (!m) return;
+    if (!m) {
+      if (drag.kind === "inset" && !drag.told && Math.abs(d) > 1e-6) { drag.told = true; emit("notice", drag.mesh0.f[drag.fi].length > 1 ? "inset_holes" : "inset_fail"); }
+      return;
+    }
     drag.value = d;
+    drag.fiNow = sized ? drag.fi : faceOp.fi;
     o.mesh = m;
     if (sized) { o.recipe = { type: drag.recipe0.type, params: sized }; o.cut = []; lastSized = sized; }
     else if (drag.recipe0) { o.recipe = { ...drag.recipe0, keep: true }; }
@@ -1220,10 +1284,15 @@ export function createEditor(el, opts = {}) {
         if (changed.length && instancesOf(o) > 1) { o.recipe = { ...o.recipe }; const ch = Object.fromEntries(changed.map(k => [k, o.recipe.params[k]])); restore(d.before); setSized(d.id, { ...d.recipe0.params, ...lastSized, ...ch }, together(objById(d.id)) ? "all" : "one"); emit("notice", "twins_type"); return; }
       }
     }
+    // a solid pushed flat: one face again, the one selected
+    if (d.fiNow != null && d.fiNow !== d.fi) { sel = [{ id: d.id, kind: "face", key: d.fiNow }]; commit(d.before); emit("select", sel); return; }
+    // sculpted (Kabart) on something that is not ground: its faces made flat again (a solid stays closed)
+    if (d.kind === "sculpt") { const so = objById(d.id); if (so && so.kind !== "terrain") so.mesh = M.planarize(so.mesh); }
     commit(d.before);
-    if (d.kind === "sculpt") { setSegs(sketch, []); emit("select", sel); return; }
-    lastOp = { kind: d.kind, targets: [{ id: d.id, fi: d.fi }], before: d.before };
+    if (d.kind === "sculpt") { setSegs(sketch, []); rebuildAll(); emit("select", sel); return; }
+    lastOp = { kind: d.kind, targets: [{ id: d.id, fi: d.fi }], before: d.before, at: steps };
     if (d.kind !== "inset" && d.value < 0) await openThrough(d.id, d.fi, d.value);
+    if (d.kind !== "inset") await afterPush(d.id);
     drawSelection();
     emit("select", sel);
   }
@@ -1239,6 +1308,7 @@ export function createEditor(el, opts = {}) {
     try { m = await punchThrough(m0, fi); } catch { m = null; }
     // the reader went on meanwhile (the engine loads the first time): that change stays as it is
     if (!m || objById(id) !== o || o.mesh !== m0) return false;
+    if (M.isClosed(m0) && !M.isClosed(m)) return false;
     o.mesh = { v: m.v.map(p => p.map(r4)), f: m.f };
     if (front && d) makeOpening(o, front, nF, Math.abs(d));
     build(o); propagate(o);
@@ -1365,7 +1435,7 @@ export function createEditor(el, opts = {}) {
     if (arr || div) return copyArray(Number(arr ? arr[1] || arr[2] : div[1]), !!div);
     if (drawing) return drawValue(tx);
     if (tool === "section") { const z = U.parseLength(tx, scene.unit); if (z == null) return "bad"; setSection([0, 0, 1], [0, 0, z]); return ""; }
-    if (lastTerrain && sel.length === 1 && sel[0].id === lastTerrain.id && !drag) { const b = U.parseLength(tx, scene.unit); return b == null ? "bad" : terrainBase(b); }
+    if (live(lastTerrain) && sel.length === 1 && sel[0].id === lastTerrain.id && !drag) { const b = U.parseLength(tx, scene.unit); return b == null ? "bad" : terrainBase(b); }
     if (tool === "sculpt") {
       const x = U.parseLength(tx, scene.unit);
       if (x == null) return "bad";
@@ -1374,13 +1444,28 @@ export function createEditor(el, opts = {}) {
       emit("notice", "brush_set");
       return "";
     }
-    if (lastRound && !drag && sel.length && sel.every(s => !s.kind && lastRound.targets.some(tg => tg.id === s.id))) {
+    if (live(lastRound) && !drag && sel.length && sel.every(s => !s.kind && lastRound.targets.some(tg => tg.id === s.id))) {
       const r = U.parseLength(tx, scene.unit);
       if (r == null || r <= 0) return "bad";
-      roundSelection(lastRound.kind, r).then(res => { if (res.err) emit("notice", res.err); });
+      roundSelection(lastRound.kind, r).then(res => { if (res.err) emit("notice", res.err); }, () => emit("notice", "round_fail"));
       return "";
     }
-    if (lastStamp && sel.length === 1 && sel[0].id === lastStamp.id && !drag) { const b = U.parseLength(tx, scene.unit); return b == null ? "bad" : stampWith(b); }
+    if (live(lastStamp) && sel.length === 1 && sel[0].id === lastStamp.id && !drag) { const b = U.parseLength(tx, scene.unit); return b == null ? "bad" : stampWith(b); }
+    if (tool === "scale" && sel.length && !drag) {
+      // "2": twice as big; "1;1;2": by x, y and z
+      const fs = tx.split(/[;\s]+/).filter(Boolean).map(w => { const x = U.parseNumber(w.replace("%", "")); return x != null && w.endsWith("%") ? x / 100 : x; });
+      if (!fs.length || fs.some(x => x == null || x === 0) || (fs.length !== 1 && fs.length !== 3)) return "bad";
+      const f = fs.length === 1 ? [fs[0], fs[0], fs[0]] : fs;
+      const before = snapshot();
+      for (const o of mode === "object" ? selObjects() : []) {
+        mapLocal(o, SC.cloneObject(o), (o.curve ? o.curve.pts : o.mesh.v).map((_, i) => i), p => p.map((x, k) => r4(x * f[k])));
+        if (!o.curve && f[0] * f[1] * f[2] < 0) o.mesh = turnFaces(o.mesh);
+        propagate(o);
+      }
+      if (mode !== "object") return "bad";
+      rebuildAll(); commit(before); emit("select", sel);
+      return "";
+    }
     if (tool === "rotate" && sel.length && !drag) {
       const deg = U.parseNumber(tx);
       if (deg == null) return "bad";
@@ -1406,10 +1491,11 @@ export function createEditor(el, opts = {}) {
       controls.enabled = true;
       return "";
     }
+    if (FACE_TOOLS.has(tool) && Math.abs(nums[0]) < 1e-9) return "zero";
     if (FACE_TOOLS.has(tool)) {
       // just after a drag: that drag again, with this value
       let targets, before;
-      if (lastOp && lastOp.kind === tool) { targets = lastOp.targets; before = lastOp.before; restore(before); }
+      if (live(lastOp) && lastOp.kind === tool) { targets = lastOp.targets; before = lastOp.before; restore(before); }
       else {
         targets = sel.filter(s => s.kind === "face").map(s => ({ id: s.id, fi: s.key }));
         if (!targets.length && hovered && hovered.kind === "face") targets = [{ id: hovered.id, fi: hovered.key }];
@@ -1423,20 +1509,23 @@ export function createEditor(el, opts = {}) {
           const sz = R.pushSizes(o.recipe, o.mesh, tg.fi, nums[0]);
           if (sz) { o.recipe = { type: o.recipe.type, params: sz }; o.mesh = R.make(o.recipe); o.cut = []; continue; }
         }
-        if (tool === "inset" && o.mesh.f[tg.fi].length > 1) { restore(before); return "inset_holes"; }
-        const m = faceOp(tool, o.mesh, tg.fi, nums[0]);
+        let v = nums[0];
+        const far = tool === "inset" ? null : M.farSide(o.mesh, tg.fi);
+        if (far != null && v < -far) { v = -far; emit("notice", "far_side"); }
+        const m = faceOp(tool, o.mesh, tg.fi, v);
         if (!m) { restore(before); return "inset_fail"; }
         o.mesh = m;
+        tg.fi = faceOp.fi;
         propagate(o);
       }
       sel = targets.map(tg => ({ id: tg.id, kind: "face", key: tg.fi }));
       mode = "face"; emit("mode", mode);
       rebuildAll();
-      if (lastOp && lastOp.kind === tool) { redoStack = []; changed(); }
+      if (live(lastOp) && lastOp.kind === tool) { redoStack = []; changed(); }
       else commit(before);
-      lastOp = { kind: tool, targets, before };
+      lastOp = { kind: tool, targets, before, at: steps };
       emit("select", sel);
-      if (tool !== "inset" && nums[0] < 0) (async () => { for (const tg of targets) await openThrough(tg.id, tg.fi, nums[0]); })();
+      if (tool !== "inset") (async () => { for (const tg of targets) { if (nums[0] < 0) await openThrough(tg.id, tg.fi, nums[0]); await afterPush(tg.id); } })();
       return "";
     }
     if (tool === "move" || tool === "select") {
@@ -1483,10 +1572,10 @@ export function createEditor(el, opts = {}) {
       }
     }
     lastDir = M.norm(delta);
-    const keep = lastCopy;
+    const keep = live(lastCopy) ? lastCopy : null;
     rebuildAll();
     commit(before);
-    lastCopy = keep;
+    lastCopy = keep && { ...keep, moved: true, at: steps };
     emit("select", sel);
   }
   function rotateSelection(axis, deg) {
@@ -1507,7 +1596,8 @@ export function createEditor(el, opts = {}) {
   }
   // after a copy (and its move): n copies in a row at the same step, or n steps between
   function copyArray(n, between) {
-    if (!lastCopy || n < 2 || n > 500) return lastCopy ? "bad" : "need_copy";
+    if (!live(lastCopy)) return "need_copy";
+    if (n < 2 || n > 500) return "bad";
     const before = snapshot(), made = [];
     for (const [srcId, copyId] of lastCopy.pairs) {
       const src = objById(srcId), cp = objById(copyId);
@@ -1540,7 +1630,13 @@ export function createEditor(el, opts = {}) {
   // the object's size along x, y, z (its own axes) set to w, d, h: the mesh is scaled from its origin
   function setSize(id, size) {
     edit(id, (o) => {
-      const b = M.bounds(o.mesh.v), cur = [0, 1, 2].map(k => b.hi[k] - b.lo[k]);
+      let b = M.bounds(o.mesh.v), cur = [0, 1, 2].map(k => b.hi[k] - b.lo[k]);
+      const flat = !o.curve && [0, 1, 2].find(k => cur[k] <= 1e-9 && size[k] > 0);
+      if (flat != null) {
+        const fi = o.mesh.f.findIndex((_, i) => M.faceNormal(o.mesh, i)[flat] > 0.99), fj = o.mesh.f.findIndex((_, i) => M.faceNormal(o.mesh, i)[flat] < -0.99);
+        const r = fi >= 0 ? M.pushPull(o.mesh, fi, size[flat]) : fj >= 0 ? M.pushPull(o.mesh, fj, size[flat]) : null;
+        if (r) { o.mesh = { v: r.mesh.v.map(p => p.map(r4)), f: r.mesh.f }; b = M.bounds(o.mesh.v); cur = [0, 1, 2].map(k => b.hi[k] - b.lo[k]); }
+      }
       const f = cur.map((c, k) => (c > 1e-9 && size[k] > 0 ? size[k] / c : 1));
       mapLocal(o, SC.cloneObject(o), (o.curve ? o.curve.pts : o.mesh.v).map((_, i) => i), p => p.map((x, k) => r4(x * f[k])));
     });
@@ -1578,7 +1674,7 @@ export function createEditor(el, opts = {}) {
     sel = made.map(o => ({ id: o.id }));
     rebuildAll();
     commit(before);
-    lastCopy = { pairs };
+    lastCopy = { pairs, at: steps };
     emit("select", sel);
   }
   // copies of objects with their parts and guests, as twins (the same types), moved by shift:
@@ -1608,7 +1704,26 @@ export function createEditor(el, opts = {}) {
     else if (mode === "face") {
       for (const o of selObjects()) { o.mesh = M.deleteFaces(o.mesh, sel.filter(s => s.id === o.id).map(s => s.key)); propagate(o); }
       scene.objects = scene.objects.filter(o => o.mesh.f.length);
-    } else return;
+    } else {
+      let opened = 0;
+      for (const o of selObjects()) {
+        if (o.curve) continue;
+        // by place, not by number: every dissolve numbers the points again
+        const at = (i) => o.mesh.v[i].slice(), find = (p) => o.mesh.v.findIndex(q => M.len(M.sub(q, p)) < 1e-6);
+        const items = sel.filter(x => x.id === o.id).map(x => (mode === "edge" ? x.key.map(at) : [at(x.key)]));
+        for (const it of items) {
+          const ix = it.map(find);
+          if (ix.some(i => i < 0)) continue;
+          const r = mode === "edge" ? M.dissolveEdge(o.mesh, ix[0], ix[1]) : M.dissolveVertex(o.mesh, ix[0]);
+          if (!r) continue;
+          o.mesh = r.mesh;
+          if (!r.merged && r.removed) opened++;
+        }
+        propagate(o);
+      }
+      scene.objects = scene.objects.filter(o => o.curve || o.mesh.f.length || isContainer(o) || o.void);
+      if (opened) emit("notice", "dissolve_open");
+    }
     sel = [];
     rebuildAll();
     commit(before);
@@ -1626,6 +1741,7 @@ export function createEditor(el, opts = {}) {
     first.mesh.v = first.mesh.v.map(p => p.map(x => Math.round(x * 1e6) / 1e6));
     first.made = op;
     first.type = SC.newId("t");      // a boolean's result is an object of its own
+    if (R.isSized(first.recipe)) { first.wasSized = first.recipe; delete first.recipe; emit("notice", "to_free"); }
     scene.objects = scene.objects.filter(o => o === first || !objs.includes(o));
     mode = "object"; emit("mode", mode);
     sel = [{ id: first.id }];
@@ -1636,7 +1752,7 @@ export function createEditor(el, opts = {}) {
   // what a thing is (Nedir?): its name follows when it was the kind's own default name
   function setKind(id, kind) {
     const o = objById(id);
-    if (!o || o.kind === kind) return;
+    if (!o || (o.kind === kind && (o.recipe || !R.RECIPES[kind]))) return;
     edit(id, (x) => {
       const old = KINDS[kindOf(x.kind)][opts.ui === "en" ? "en" : "tr"];
       if (x.name === old || x.name.startsWith(old + " ")) x.name = SC.uniqueName(scene.objects.filter(y => y !== x), KINDS[kind][opts.ui === "en" ? "en" : "tr"]);
@@ -1645,11 +1761,48 @@ export function createEditor(el, opts = {}) {
       if (R.isSized(x.recipe) && x.recipe.type !== kind) delete x.recipe;
       if (R.RECIPES[kind] && !x.recipe && !(x.cut && x.cut.length)) {
         const r = R.recognise(kind, x.mesh);
-        if (r) { x.recipe = r; x.mesh = R.make(r); regenerating = true; emit("notice", "sized_" + kind); }
+        if (r) { x.recipe = r; x.mesh = R.make(r); delete x.wasSized; regenerating = true; emit("notice", "sized_" + kind); }
+        else emit("notice", x.wasSized ? "sized_back_hint" : "sized_no");
       }
       if (kind === "room" && !x.roomColor) { x.roomColor = x.color; x.color = "#7fb4e6"; }
     });
     regenerating = false;
+  }
+  // a free shape that was sized: back to its sizes (its openings are cut again from them)
+  function backToSized(id) {
+    const o = objById(id);
+    if (!o || !R.isSized(o.wasSized)) return;
+    const before = snapshot();
+    o.recipe = o.wasSized; delete o.wasSized;
+    regenerating = true;
+    o.mesh = R.make(o.recipe); o.cut = [];
+    for (const x of scene.objects) if (x !== o && x.type === o.type) { x.recipe = o.recipe; x.mesh = o.mesh; x.cut = []; delete x.wasSized; }
+    regenerating = false;
+    rebuildAll(); commit(before); emit("select", sel);
+  }
+  // 15: the selected become twins of the first selected (its shape, its type): copies joined again
+  function makeTwins() {
+    const objs = sel.filter(x => !x.kind).map(x => objById(x.id)).filter(o => o && !o.curve && o.kind !== "storey");
+    if (objs.length < 2) return "need_twins";
+    const [first, ...rest] = objs, before = snapshot();
+    for (const o of rest) {
+      if (first.recipe && L.ITEMS[first.recipe.type]) {
+        // a library item: the first one's sizes, made again where this one stands
+        const old = SC.descendants(scene, o.id).map(x => x.id);
+        scene.objects = scene.objects.filter(x => !old.includes(x.id));
+        const made = itemObjects(first.recipe.type, first.recipe.params, o.pos, o.rot[2], first.type, o.id);
+        Object.assign(o, { type: first.type, recipe: made[0].recipe, kind: first.kind, ...(made[0].void ? { void: made[0].void } : {}) });
+        for (const x of made.slice(1)) x.parent = o.id;
+        scene.objects.push(...made.slice(1));
+        continue;
+      }
+      if (isContainer(first) || isContainer(o)) continue;
+      o.type = first.type; o.mesh = first.mesh; o.kind = first.kind;
+      if (first.recipe) o.recipe = first.recipe; else delete o.recipe;
+      o.cut = [];
+    }
+    rebuildAll(); commit(before); emit("select", sel);
+    return "";
   }
   // ---------- hosts: a guest's void opens its host ----------
   // The host's shape shows its openings; what was cut is kept (cut: the exact holes), so that when a
@@ -1661,15 +1814,33 @@ export function createEditor(el, opts = {}) {
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; f.push([[i, j, n + j, n + i]]); }
     return M.orient({ v, f }).mesh;
   }
+  // the host a guest stands in: its own while it is there, else the one around its place
+  function rehost(g) {
+    const holds = (h) => {
+      if (!h || h === g || !h.mesh.f.length || !KINDS[kindOf(h.kind)].host || hiddenOf(h) || !M.isClosed(h.mesh)) return false;
+      // not a part of a window or door (its own sill, frame, glass), nor a guest itself
+      if (h.void || [h, ...SC.ancestors(scene, h)].some(a => a.void || KINDS[kindOf(a.kind)].guest)) return false;
+      const b = M.bounds(worldV(h.id)), p = g.pos, tol = Math.max(1, g.void.depth / 2);
+      return p.every((x, k) => x >= b.lo[k] - tol && x <= b.hi[k] + tol);
+    };
+    if (holds(objById(g.host))) return;
+    const vol = (h) => { const b = M.bounds(worldV(h.id)); return (b.hi[0] - b.lo[0]) * (b.hi[1] - b.lo[1]) * (b.hi[2] - b.lo[2]); };
+    const nh = scene.objects.filter(holds).sort((a, b) => vol(a) - vol(b))[0];
+    if (nh) g.host = nh.id;
+  }
+  const hostTold = new Set();
+  function hostNotice(h, key) { if (hostTold.has(h.id + key)) return; hostTold.add(h.id + key); emit("notice", key); }
   const meshKey = (m) => m.v.map(p => p.map(x => Math.round(x * 100)).join(",")).join(";");
   let syncRun = 0;
   async function syncHosts() {
     const run = ++syncRun, hosts = new Set();
+    for (const g of scene.objects) if (g.host && g.void) rehost(g);
     for (const o of scene.objects) { if (o.host && o.void) hosts.add(o.host); if (o.cut && o.cut.length) hosts.add(o.id); }
     let done = false;
     for (const hid of hosts) {
       const h = objById(hid);
-      if (!h || !h.mesh.f.length || !M.isClosed(h.mesh)) continue;
+      if (!h || !h.mesh.f.length) continue;
+      if (!M.isClosed(h.mesh)) { hostNotice(h, "host_open"); continue; }
       const guests = scene.objects.filter(g => g.host === hid && g.void && !hiddenOf(g));
       // a sized host is made again from its sizes and cut afresh: its cutters go well through it
       const sized = R.isSized(h.recipe), through = sized ? (h.recipe.params.thickness || h.recipe.params.height || 0) : 0;
@@ -1682,7 +1853,7 @@ export function createEditor(el, opts = {}) {
         if (sized) m = R.make(h.recipe);
         else if (have.length) m = await boolean("union", [m, ...have.map(c => c.hole)]);
         if (want.length) m = await boolean("difference", [m, ...want.map(c => c.cutter)]);
-      } catch { continue; }
+      } catch { hostNotice(h, "host_fail"); continue; }
       // the reader went on meanwhile: the next change syncs again
       if (run !== syncRun || objById(hid) !== h || h.mesh !== m0) return;
       h.mesh = { v: m.v.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), f: m.f };
@@ -1786,7 +1957,19 @@ export function createEditor(el, opts = {}) {
     return st;
   }
   // shown or hidden (an eye in the tree)
-  function setHidden(id, hidden) { const o = objById(id); if (!o) return; const before = snapshot(); o.hidden = !!hidden; if (!hidden) delete o.hidden; applyDim(); commit(before); }
+  function setHidden(id, hidden) {
+    const o = objById(id);
+    if (!o) return;
+    const before = snapshot();
+    o.hidden = !!hidden;
+    if (!hidden) delete o.hidden;
+    // new shapes would go into a hidden place: the reader steps out to the place around it
+    if (hidden && inside && (inside === id || SC.ancestors(scene, objById(inside)).some(a => a.id === id))) {
+      inside = o.parent || "";
+      sel = []; rebuildAll(); emit("inside", inside); emit("select", sel);
+    }
+    applyDim(); commit(before);
+  }
   // ---------- curves into shapes ----------
   const worldCurve = (o) => { const m = SC.matrixOf(o); return C.sample(o.curve).map(p => V(p).applyMatrix4(m).toArray()); };
   // a new object from a world mesh, standing at the middle of its bottom
@@ -1797,10 +1980,66 @@ export function createEditor(el, opts = {}) {
     scene.objects.push(o);
     return o;
   }
-  // flat closed curves filled with a face (a drawn outline becomes something to pull)
+  // ---------- empty places (what a deleted face leaves) filled again ----------
+  const gapTol = () => Math.max(0.05, step / 50);
+  // in the object's own frame: a world point, and a world direction
+  const toLocal = (o) => { const inv = SC.matrixOf(o).invert(); return (p) => V(p).applyMatrix4(inv).toArray(); };
+  // the place lies in the drawing's plane, inside the drawn outline (its corners may be on it)
+  function covers(poly, g, o, loc, nWorld) {
+    const n = M.norm(V(nWorld).transformDirection(SC.matrixOf(o).invert()).toArray());
+    if (Math.abs(M.dot(n, g.n)) < 0.999) return false;
+    const P = poly.map(loc), [u, w] = M.basis(n), to2 = (p) => [M.dot(p, u), M.dot(p, w)], P2 = P.map(to2), tol = gapTol();
+    if (Math.abs(M.dot(M.sub(o.mesh.v[g.loop[0]], P[0]), n)) > tol) return false;
+    return g.loop.every(i => { const q = to2(o.mesh.v[i]); return M.inPoly(q, P2) || P2.some((a, k) => segDist2(q, a, P2[(k + 1) % P2.length]) < tol); });
+  }
+  // the line drawn lies on the place's edge
+  function alongEdge(pts, g, o, loc) {
+    const [a, b] = pts.map(loc), mid = M.mul(M.add(a, b), 0.5), tol = gapTol(), L = g.loop.map(i => o.mesh.v[i]);
+    const on = (p) => L.some((x, k) => segDist3(p, x, L[(k + 1) % L.length]) < tol);
+    return M.len(M.sub(a, b)) > tol && on(a) && on(b) && on(mid);
+  }
+  function segDist2(p, a, b) {
+    const d = [b[0] - a[0], b[1] - a[1]], l2 = d[0] * d[0] + d[1] * d[1];
+    const t = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / l2)) : 0;
+    return Math.hypot(p[0] - a[0] - t * d[0], p[1] - a[1] - t * d[1]);
+  }
+  function segDist3(p, a, b) {
+    const d = M.sub(b, a), l2 = M.dot(d, d), t = l2 ? Math.max(0, Math.min(1, M.dot(M.sub(p, a), d) / l2)) : 0;
+    return M.len(M.sub(p, M.add(a, M.mul(d, t))));
+  }
+  // the places of the things one can work on (in the place the reader is in, shown, free shapes) that
+  // want(gap, object, toLocal) picks are filled; the new faces are selected -> how many
+  function fillGapsWhere(want, objs) {
+    const list = objs || scene.objects.filter(o => o.mesh && o.mesh.f.length && !o.recipe && !o.curve && insideOf(o) && !hiddenOf(o));
+    const before = snapshot(), picked = [];
+    let filled = 0;
+    for (const o of list) {
+      const loc = toLocal(o), n0 = o.mesh.f.length, r = M.fillGaps(o.mesh, (g) => want(g, o, loc));
+      if (!r.filled) continue;
+      o.mesh = r.mesh; filled += r.filled;
+      for (let fi = n0; fi < r.mesh.f.length; fi++) picked.push({ id: o.id, kind: "face", key: fi });
+      propagate(o);
+    }
+    if (!filled) return 0;
+    mode = "face"; emit("mode", mode);
+    sel = picked;
+    rebuildAll(); commit(before); emit("select", sel);
+    emit("notice", "gap_filled");
+    return filled;
+  }
+  // flat closed curves filled with a face (a drawn outline becomes something to pull); with no curve
+  // selected, the empty places of the selected things (or of the selected edges) are filled
   function faceFromCurves() {
     const objs = selObjects().filter(o => o.curve);
-    if (!objs.length) return "need_curve";
+    if (!objs.length) {
+      const edges = sel.filter(s => s.kind === "edge"), has = (g, o) => g.loop.some((a, k) => {
+        const b = g.loop[(k + 1) % g.loop.length];
+        return edges.some(e => e.id === o.id && ((e.key[0] === a && e.key[1] === b) || (e.key[0] === b && e.key[1] === a)));
+      });
+      const things = selObjects().filter(o => !o.curve && !o.recipe);
+      if (things.length && fillGapsWhere((g, o) => !edges.length || has(g, o), things)) return "";
+      return things.length ? "no_gap" : "need_curve";
+    }
     const before = snapshot(), made = [];
     for (const o of objs) {
       if (!o.curve.closed) continue;
@@ -1869,7 +2108,7 @@ export function createEditor(el, opts = {}) {
     mode = "object"; emit("mode", mode);
     sel = [{ id: o.id }];
     rebuildAll(); commit(before); emit("select", sel);
-    lastTerrain = { id: o.id, pts, before };
+    lastTerrain = { id: o.id, pts, before, at: steps };
     return "";
   }
   // a number typed after a terrain: the depth of the solid under it (a site model to print)
@@ -1912,6 +2151,7 @@ export function createEditor(el, opts = {}) {
     lastStamp = { id: ground.id, thing: thing.id, foot, z: b.lo[2], before: snapshot(), mesh0: M.clone(ground.mesh) };
     const r = stampWith(margin, true);
     if (r) { lastStamp = null; return r; }
+    lastStamp.at = steps;
     sel = [{ id: ground.id }];
     emit("select", sel);
     return "";
@@ -2000,6 +2240,7 @@ export function createEditor(el, opts = {}) {
   }
   let lastRound = null;
   async function roundSelection(kind, r) {
+    if (!live(lastRound)) lastRound = null;
     const targets = lastRound && r != null ? lastRound.targets : edgeTargets();
     if (!targets.length) return { err: "need_round" };
     if (r == null) {
@@ -2007,13 +2248,19 @@ export function createEditor(el, opts = {}) {
       for (const tg of targets) for (const [a, b] of tg.ends) shortest = Math.min(shortest, M.len(M.sub(b, a)));
       r = Math.max(1e-3, Math.min(step * 2, shortest * 0.2));
     }
+    // the radius fits in half of the shortest edge it touches (else the cuts eat the solid)
+    let shortest = Infinity;
+    for (const tg of targets) for (const [a, b] of tg.ends) shortest = Math.min(shortest, M.len(M.sub(b, a)));
+    if (r > shortest / 2) return { err: "round_big", max: shortest / 2 };
     const before = lastRound && r != null && lastRound.targets === targets ? lastRound.before : snapshot();
     if (lastRound && lastRound.targets === targets) restore(before);
     let done = 0, skipped = 0;
     for (const tg of targets) {
       const o = objById(tg.id);
       if (!o) continue;
-      const res = await roundEdges(o.mesh, tg.ends, r, kind === "chamfer" ? 1 : 8);
+      let res;
+      try { res = await roundEdges(o.mesh, tg.ends, r, kind === "chamfer" ? 1 : 8); }
+      catch { restore(before); return { err: "round_fail" }; }
       o.mesh = { v: res.mesh.v.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), f: res.mesh.f };
       o.made = o.made || "";
       done += res.done; skipped += res.skipped;
@@ -2023,7 +2270,7 @@ export function createEditor(el, opts = {}) {
     sel = targets.map(tg => ({ id: tg.id }));
     rebuildAll();
     if (lastRound && lastRound.targets === targets) { redoStack = []; changed(); } else commit(before);
-    lastRound = { kind, targets, before, r };
+    lastRound = { kind, targets, before, r, at: steps };
     emit("select", sel);
     return { done, skipped, r };
   }
@@ -2135,9 +2382,11 @@ export function createEditor(el, opts = {}) {
     const targets = scope === "one" ? [one] : scene.objects.filter(o => o.recipe && o.type === one.type);
     const key = scope === "one" ? "lib:" + L.keyOf(one.recipe.type, merged) + ":" + SC.newId("s") : "lib:" + L.keyOf(one.recipe.type, merged);
     for (const it of targets) {
-      const old = SC.descendants(scene, it.id).map(o => o.id);
+      const oldParts = SC.descendants(scene, it.id), old = oldParts.map(o => o.id);
+      const colours = new Map(oldParts.filter(o => o.part).map(o => [o.part, o.color]));
       scene.objects = scene.objects.filter(o => !old.includes(o.id));
       const made = itemObjects(it.recipe.type, merged, it.pos, it.rot[2], key, it.id);
+      for (const x of made.slice(1)) if (colours.has(x.part)) x.color = colours.get(x.part);
       Object.assign(it, { type: key, recipe: made[0].recipe, ...(made[0].void ? { void: { ...made[0].void, depth: it.void ? it.void.depth : made[0].void.depth } } : {}) });
       for (const x of made.slice(1)) x.parent = it.id;
       scene.objects.push(...made.slice(1));
@@ -2163,8 +2412,10 @@ export function createEditor(el, opts = {}) {
     const objs = selObjects().length ? selObjects() : scene.objects;
     const before = snapshot();
     let gone = 0;
+    cleanupSelection.open = 0;
     for (const o of objs) {
-      if (!M.isClosed(o.mesh)) continue;
+      if (o.curve || !o.mesh.f.length) continue;
+      if (!M.isClosed(o.mesh)) { cleanupSelection.open++; continue; }
       const n0 = o.mesh.f.length, m = M.cleanup(o.mesh);
       if (!M.isClosed(m)) continue;
       o.mesh = m; gone += n0 - m.f.length; propagate(o);
@@ -2296,12 +2547,28 @@ export function createEditor(el, opts = {}) {
     get history() { return { undo: undoStack.length, redo: redoStack.length }; },
     get unit() { return U.unitOf(scene.unit); },
     get nav() { return nav; },
-    get canArray() { return !!lastCopy; },
+    // "x" after a copy: an array once the copy has moved, or when x does not lock an axis
+    get canArray() { return live(lastCopy) && (!!lastCopy.moved || !["move", "rotate", "scale"].includes(tool)); },
+    get hasCopy() { return live(lastCopy); },
+    // would a number typed now be used? (else it is a shortcut)
+    wantsValue() {
+      if (drag || drawing) return true;
+      if (tool === "section") return true;
+      const one = sel.length === 1 ? sel[0].id : null;
+      if ((live(lastTerrain) && one === lastTerrain.id) || (live(lastStamp) && one === lastStamp.id)) return true;
+      if (live(lastRound) && sel.length && sel.every(x => !x.kind && lastRound.targets.some(tg => tg.id === x.id))) return true;
+      if (tool === "sculpt") return true;
+      if (FACE_TOOLS.has(tool)) return sel.some(x => x.kind === "face") || (hovered && hovered.kind === "face") || live(lastOp);
+      if (["move", "rotate", "scale"].includes(tool)) return sel.length > 0;
+      return false;
+    },
     views, exported,
     load(s, keepHistory) {
       cancel();
       scene = SC.cloneScene(s);
       sel = []; lastOp = lastCopy = null; inside = ""; editScope = null;
+      if (section) setSection(null);
+      emit("inside", inside);
       if (!keepHistory) { undoStack = []; redoStack = []; }
       step = U.toCm(U.DEFAULT_STEP[U.unitOf(scene.unit)], scene.unit);
       rebuildAll();
@@ -2310,7 +2577,16 @@ export function createEditor(el, opts = {}) {
       emit("select", sel);
       changed();
     },
-    replace(s) { const before = snapshot(); scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; rebuildAll(); commit(before); emit("select", sel); },
+    replace(s) { const before = snapshot(); scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; inside = ""; if (section) setSection(null); rebuildAll(); commit(before); emit("inside", inside); emit("select", sel); },
+    clearSection: () => setSection(null),
+    // the last steps of the history, as scenes (a lesson frame that is put away and back keeps them)
+    historyJSON(n = 20) { return { undo: undoStack.slice(-n).map(x => SC.toJSON(x.scene)), redo: redoStack.slice(-n).map(x => SC.toJSON(x.scene)) }; },
+    setHistory(h, names) {
+      if (!h) return;
+      const snap = (j) => ({ scene: SC.parse(j, names), sel: [], mode: "object" });
+      try { undoStack = (h.undo || []).slice(-200).map(snap); redoStack = (h.redo || []).slice(-200).map(snap); } catch { undoStack = []; redoStack = []; }
+      emit("history", { undo: undoStack.length, redo: redoStack.length });
+    },
     setUnit(u) {
       scene.unit = U.unitOf(u);
       step = U.toCm(U.DEFAULT_STEP[scene.unit], scene.unit);
@@ -2365,6 +2641,16 @@ export function createEditor(el, opts = {}) {
     get placing() { return placing; },
     setSection, get section() { return section; },
     roundSelection: (kind) => { lastRound = null; return roundSelection(kind, null); },
+    backToSized, makeTwins,
+    // a storey with all that stands in it (asked first in the panel)
+    deleteStorey(id) {
+      const st = objById(id);
+      if (!st || st.kind !== "storey") return;
+      if (inside && (inside === id || SC.ancestors(scene, objById(inside)).some(a => a.id === id))) { inside = ""; emit("inside", inside); }
+      mode = "object"; emit("mode", mode);
+      sel = [{ id }];
+      deleteSelection();
+    },
     get brush() { return brushR; },
     setCurveProps(id, props) { edit(id, (o) => { if (o.curve) setCurve(o, { ...o.curve, ...props, closed: props.closed != null ? props.closed && o.curve.pts.length > 2 : o.curve.closed }); }); },
     selectedObjects: selObjects,

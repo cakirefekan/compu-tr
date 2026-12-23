@@ -8,7 +8,7 @@ assert.ok(M.isClosed(b)); near(M.volume(b), 4); assert.equal(b.f.length, 6);
 assert.deepEqual(M.faceNormal(b, 1), [0, 0, 1]);
 let r = M.pushPull(b, 1, 1);
 assert.equal(r.made, "move"); assert.equal(r.mesh.f.length, 6); near(M.volume(r.mesh), 8);
-r = M.pushPull(b, 1, -5); near(M.bounds(r.mesh.v).hi[2], 0.001);
+r = M.pushPull(b, 1, -5); assert.equal(r.made, "flat"); assert.equal(r.mesh.f.length, 1); near(M.bounds(r.mesh.v).hi[2], 0);
 const ins = M.inset(b, 1, 0.2); assert.equal(ins.f.length, 10); assert.ok(M.isClosed(ins)); near(M.volume(ins), 4);
 const ex = M.extrude(ins, 1, 0.5); assert.equal(ex.f.length, 14); assert.ok(M.isClosed(ex)); near(M.volume(ex), 4 + 1.6 * 1.6 * 0.5);
 const pp = M.pushPull(ins, 1, -0.5); assert.equal(pp.made, "extrude"); near(M.volume(pp.mesh), 4 - 1.6 * 1.6 * 0.5); assert.ok(M.isClosed(pp.mesh));

@@ -26,7 +26,7 @@ applyTheme(pick2(q.get("theme")) || (!embed && localStore("theme")) || "auto");
 function pick2(x) { return x === "light" || x === "dark" ? x : null; }
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => applyTheme(pick2(q.get("theme")) || (!embed && localStore("theme")) || "auto"));
 
-let project = { scene: null, task: "", check: "", title: "", tools: null, nav: "" };
+let project = { scene: null, start: null, task: "", check: "", title: "", tools: null, nav: "" };
 const tell = (msg) => { if (frameId && parent !== window) parent.postMessage({ ...msg, id: frameId }, "*"); };
 
 app = createUI(document.getElementById("app"), {
@@ -55,6 +55,8 @@ function changed(why) {
 }
 function payload() {
   const p = { scene: SC.toJSON(ed.scene) };
+  // a lesson opened elsewhere keeps where its task starts ("Baştan al")
+  if (project.task && project.start) p.start = project.start;
   if (project.task) p.task = project.task;
   if (project.check) p.check = project.check;
   if (project.title) p.title = project.title;
@@ -76,17 +78,21 @@ async function share() {
 
 // ---------- a project (from a link, from the page, from this browser) ----------
 function use(p, state) {
-  project = { scene: p.scene || { objects: [] }, task: String(p.task || "").slice(0, 2000), check: String(p.check || "").slice(0, 4000),
+  project = { scene: p.scene || { objects: [] }, start: p.start || p.scene || { objects: [] }, task: String(p.task || "").slice(0, 2000), check: String(p.check || "").slice(0, 4000),
     title: String(p.title || "").slice(0, 120), nav: p.nav === "cad" || p.nav === "easy" ? p.nav : "", tools: Array.isArray(p.tools) ? p.tools.map(String) : typeof p.tools === "string" && p.tools.trim() ? p.tools.trim().split(/[\s,]+/) : null };
   const scene = SC.parse(state && state.scene ? state.scene : project.scene, names);
   ed.load(scene);
+  // a frame put away and back: its last steps can still be undone
+  if (state && state.history) ed.setHistory(state.history, names);
   if (state) {
     (state.views || []).forEach(v => ed.views.add(v));
     (state.exported || []).forEach(v => ed.exported.add(v));
   }
   app.limitTools(project.tools);
   if (project.nav) ed.setNav(project.nav);
-  app.setTask(project.task, project.check);
+  const startScene = SC.parse(project.start, names);
+  app.setTask(project.task, project.check, startScene.unit);
+  app.setStart(project.task || project.check ? startScene : null);
   if (state && state.checked) { app.checked = true; app.runChecks(); }
   ed.setView("persp");
   if (project.title && !embed) document.title = project.title + " · 3d.compu.tr";
@@ -123,7 +129,7 @@ window.addEventListener("message", (e) => {
     if (ed.dragging) { tell({ type: "compu3d:state", n: d.n, busy: true }); return; }
     let thumb = null;
     try { thumb = ed.thumbnail(); } catch { }
-    tell({ type: "compu3d:state", n: d.n, thumb, state: { scene: SC.toJSON(ed.scene), views: [...ed.views], exported: [...ed.exported], checked: app.checked } });
+    tell({ type: "compu3d:state", n: d.n, thumb, state: { scene: SC.toJSON(ed.scene), history: ed.historyJSON(), views: [...ed.views], exported: [...ed.exported], checked: app.checked } });
   }
 });
 start();

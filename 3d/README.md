@@ -70,6 +70,20 @@ değişiklik (inset, yuvarlama) onu serbest biçime çevirir; türü aynı kalı
 yüksekliğine bağlı duvar yüksekliği, duvar birleşimlerinin temizlenmesi, kayıtlı görünümler, tür
 bazlı gizleme, pencerenin duvar boyunca kaydırılması ve "sığmıyor" durumu.
 
+## Geri dönüş yolları
+
+Öğrenen biri hiçbir adımda takılıp kalmamalı: her işin geri alınabilir ve araç içinden bir dönüşü var.
+- Silinen yüzün boşluğu: üzerine şekil çizmek, kenarını çizgiyle yeniden çizmek ya da Yüz yap kapatır.
+- Ölçülü duvar serbest biçime dönünce panelde "Ölçülere dön"; "Nedir?" aynı tür için ölçüleri yeniden okur.
+- Ayrılmış kopyalar "Eş yap" ile yeniden eş olur; kütüphane öğesi parçalarına ayrılmadan önce sorulur.
+- Katlar tıklamada seçilmez, içindekiler seçilir; kat, içindeyken panelden adlandırılır ve silinir.
+- Kesit açıkken görünümde "Kesit açık ✕" yazar; kesilen taraf tıklanmaz; Yeni ve yükleme kesiti kaldırır.
+- Derslerde "Baştan al" görevin başındaki sahneyi getirir; çerçeve kaydırılıp dönünce geri alma geçmişi
+  kalır; kontroller okuyucunun seçtiği birimden bağımsız olarak dersin biriminde okunur.
+- Değer bekleyen her durumda (Ölçekle, Kesit, Arazi, Damga, Yuvarla) yazılan sayı değer kutusuna gider,
+  kısayol olmaz; "son işlem" bilgisi bir sonraki adımda düşer, eski bir durum yeni işi silmez.
+- Bir şey yapılamadığında araç nedenini söyler: dışarıdaki nesne, açık gövde, sığmayan yarıçap, 0 değeri.
+
 ## Gömmek
 
 ```html

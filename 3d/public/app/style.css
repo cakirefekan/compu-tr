@@ -18,7 +18,7 @@ button, input, select { font: inherit; color: inherit; }
 /* top bar */
 .c3-bar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; background: var(--panel); border-bottom: 1px solid var(--line); min-height: 42px; }
 .c3-brand { display: flex; align-items: center; gap: 7px; margin-right: 8px; text-decoration: none; color: inherit; font-size: 15px; }
-.c3-brand b span, .c3-open b span { color: var(--accent); }
+.c3-brand b span { color: var(--accent); }
 .c3-logo { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; background: var(--accent); color: #fff; font: 700 12px/1 system-ui; }
 .c3-group { display: flex; gap: 2px; padding-right: 6px; border-right: 1px solid var(--line); }
 .c3-group:last-of-type { border-right: 0; }
@@ -29,8 +29,13 @@ button, input, select { font: inherit; color: inherit; }
 .c3-b:disabled { opacity: .35; cursor: default; }
 .c3-b:focus-visible, .c3 button:focus-visible, .c3 a:focus-visible, .c3 input:focus-visible, .c3 select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .c3-bar .c3-b span { font-size: 13px; }
-.c3-open { display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 7px; color: inherit; text-decoration: none; font-size: 13px; white-space: nowrap; }
+/* the compu.tr badge: fixed look (the same in the IDE's embeds), not the 3D tool's own accent */
+.c3-open { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 8px; border: 1px solid transparent; border-radius: 5px; color: var(--muted); text-decoration: none; font: 400 12.5px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; white-space: nowrap; }
 .c3-open:hover { background: var(--hover); }
+.c3-open svg { width: 15px; height: 15px; flex: none; }
+.c3-open b { font-weight: 650; color: var(--text); }
+.c3-open b span { color: #1f44c4; }
+:root[data-theme="dark"] .c3-open b span { color: #8db0ff; }
 
 /* task */
 .c3-task { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 7px 10px; background: var(--accent-soft); border-bottom: 1px solid var(--line); }
@@ -163,5 +168,5 @@ button, input, select { font: inherit; color: inherit; }
   .c3-tools .c3-b span { display: none; }
   .c3-modes button, .c3-views button { padding: 4px 6px; font-size: 12px; }
   .c3-views [data-view="persp"] { display: none; }
-  .c3-open span:not(b span) { display: none; }
+  .c3-open .c3-long { display: none; }
 }

@@ -112,7 +112,7 @@ export function createUI(root, opts) {
     <div class="c3-group">${btn("export_stl", "STL")}${opts.embed ? "" : btn("export_glb", "glTF")}${opts.embed ? "" : btn("export_obj", "OBJ")}${opts.embed ? "" : btn("share")}</div>
     <span class="c3-sp"></span>
     <div class="c3-group">${btn("settings")}${btn("panel")}</div>
-    ${opts.embed ? `<a class="c3-open" target="_blank" rel="noopener" data-tip="open" href="/">${esc(s.open).replace("{brand}", '<b>3d.compu<span>.tr</span></b>')}</a>` : ""}
+    ${opts.embed ? openBadge() : ""}
   </header>
   <section class="c3-task" hidden>
     <p class="c3-task-text"></p>
@@ -146,6 +146,14 @@ export function createUI(root, opts) {
   <div class="c3-menu" hidden></div>
   <div class="c3-lib" hidden role="menu"></div>
   <input class="c3-file" type="file" accept=".json,application/json" hidden>`;
+  // "compu.tr'de aç": the compu.tr badge, the same in every embed (the IDE's too); only where it
+  // goes (3d.compu.tr) and its tooltip say which tool opens. Narrow: the mark and "compu.tr" only.
+  function openBadge() {
+    const [before, after] = s.open.split("{brand}"), long = (x) => (x ? `<span class="c3-long">${esc(x)}</span>` : "");
+    return `<a class="c3-open" target="_blank" rel="noopener" data-tip="open" aria-label="${esc(s.open_title)}" href="/">`
+      + `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f6feb"/><path d="M12 9c-2.5 0-3 1.2-3 3v1.6c0 1.2-.6 2-2 2.4 1.4.4 2 1.2 2 2.4V20c0 1.8.5 3 3 3M20 9c2.5 0 3 1.2 3 3v1.6c0 1.2.6 2 2 2.4-1.4.4-2 1.2-2 2.4V20c0 1.8-.5 3-3 3" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      + `<span>${long(before)}<b>compu<span>.tr</span></b>${long(after)}</span></a>`;
+  }
   function btn(k, label, cls) {
     return `<button type="button" class="c3-b${cls ? " c3-" + cls : ""}" data-act="${k}" data-tip="${k}" aria-label="${esc(tips[k]?.[0] || k)}">${icon(k)}${label ? `<span>${esc(label)}</span>` : ""}</button>`;
   }

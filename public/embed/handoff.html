@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>compu.tr</title>
+<style>body { font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; min-height: 90vh; margin: 0; color: #444; background: #fafafa; }
+@media (prefers-color-scheme: dark) { body { color: #bbb; background: #161616; } }</style>
+</head>
+<body>
+<p id="msg">…</p>
+<!-- An embedded terminal's programs on their way to compu.tr (app/handoff.js): this page has no COOP
+     header (public/_headers), so that the frame that opened it can post it the programs. -->
+<script type="module">
+import { keep } from "/app/handoff.js";
+const tr = /^tr\b/i.test(navigator.language || "");
+const say = (x) => { document.getElementById("msg").textContent = x; };
+say(tr ? "compu.tr açılıyor…" : "Opening compu.tr…");
+let done = false;
+addEventListener("message", async (e) => {
+  if (done || e.origin !== location.origin || e.source !== opener || e.data?.type !== "computr:handoff") return;
+  done = true;
+  let url;
+  try { url = new URL(String(e.data.url || "/"), location.origin); } catch { url = new URL("/", location.origin); }
+  if (url.origin !== location.origin) url = new URL("/", location.origin);
+  const programs = {};
+  for (const [n, b] of Object.entries(e.data.programs || {}).slice(0, 8)) if (b instanceof ArrayBuffer) programs[n] = b;
+  try { if (Object.keys(programs).length) url.searchParams.set("prog", await keep(programs)); }
+  catch { /* no storage: compu.tr opens without the programs */ }
+  location.replace(url.href);
+});
+if (opener) opener.postMessage({ type: "computr:handoff-ready" }, location.origin);
+else location.replace("/");
+// the frame did not answer: compu.tr itself
+setTimeout(() => { if (!done) location.replace("/"); }, 10000);
+</script>
+</body>
+</html>

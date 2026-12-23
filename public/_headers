@@ -20,6 +20,12 @@
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin
   Document-Isolation-Policy: isolate-and-require-corp
+# The page that takes an embedded terminal's programs to compu.tr (app/handoff.js): the frame opens
+# it and posts it the programs, which COOP would forbid (a new tab with no link to its opener).
+/embed/handoff
+  ! Cross-Origin-Opener-Policy
+/embed/handoff.html
+  ! Cross-Origin-Opener-Policy
 /embed.js
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin

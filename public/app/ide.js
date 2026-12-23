@@ -2070,12 +2070,22 @@ $("panelCloseBtn").addEventListener("click", () => setPanel(false));
 
 // ---------- terminal (terminal.js, loaded when first shown) ----------
 let term = null, termLoad = null;
+// ?prog=<id>: compiled programs an embedded terminal handed over (embed.js data-program, app/handoff.js),
+// put in the terminal's folder; the id stays in the address, so a reload keeps them
+let handed = {};
+const handedReady = (async () => {
+  const id = new URLSearchParams(location.search).get("prog");
+  if (!id) return;
+  try { handed = (await (await import("./handoff.js")).take(id)) || {}; } catch { handed = {}; }
+  if (term && Object.keys(handed).length) term.reset();
+})();
 function ensureTerm() {
   termLoad ||= import("./terminal.js").then(M => M.ready.then(() => (term = M.createTerminal($("term"), {
     files: () => project.files,
     dirs: () => project.dirs,
     hidden: () => project.hidden || [],
     access: () => project.access || {},
+    programs: () => handed,
     apply: applyTerminal,
     release: () => releaseOf(project),
     t: (k, v) => t(k, v),
@@ -2406,7 +2416,7 @@ function terminalFromQuery() {
   q.delete("panel"); q.delete("cmd");
   history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : ""));
   showPanelTab("terminal");
-  if (cmd) ensureTerm().then(x => x.prefill?.(cmd));
+  if (cmd) handedReady.then(ensureTerm).then(x => x.prefill?.(cmd));
 }
 
 // ---------- zip ----------
@@ -2612,7 +2622,8 @@ addEventListener("storage", (e) => {
   setView("code");
   setStatus("loading");
   refreshCompiler();
-  openSharedFromHash().then((shared) => { if (!shared) openLastProject(); else terminalFromQuery(); })
+  // ?panel=terminal with no project (an embedded terminal with programs only): over the last project
+  openSharedFromHash().then((shared) => { if (!shared) openLastProject(); terminalFromQuery(); })
     .finally(() => setTimeout(offerTourOnce, 900));
 })();
 

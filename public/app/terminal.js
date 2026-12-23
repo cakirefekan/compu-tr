@@ -16,7 +16,9 @@
 //        hidden() (project files kept out of the terminal's folder: only gcc / javac / java use
 //        them), access() ({path: [patterns]}: hidden files that only those commands or programs
 //        may read, put in the kernel with that access and never in the page's copy), ai (false: the computrai command is off), welcome (the first line; null: none), onCommand({line, output, status}) (after each command
-//        line: what it wrote to the screen, escapes included), limits (the kernel's: {procs, pagesPerProc, totalBytes})}. openFile may be missing (a terminal with no editor).
+//        line: what it wrote to the screen, escapes included), limits (the kernel's: {procs, pagesPerProc, totalBytes}),
+//        programs() ({path: Uint8Array}: compiled programs put in the terminal's folder at the start
+//        and on reset, never project files: an embed's data-program)}. openFile may be missing (a terminal with no editor).
 import * as P from "./project.js";
 import { parse, ParseError } from "./shell.js";
 import { Shell, ExitSignal, Interrupted, ShellError, BUILTIN_NAMES } from "./sh-run.js";
@@ -24,6 +26,7 @@ import { EPIPE, readAll } from "./sh-streams.js";
 import { Kernel, WIFEXITED, WEXITSTATUS, WTERMSIG, WIFSTOPPED, WSTOPSIG } from "./kernel/client.js";
 import { norm, parentOf } from "./kernel/vfs.js";
 import { touchKeys } from "./term-keys.js";
+import { wasmKind } from "./wasm-kind.js";
 import { outline } from "./outline.js";
 import { Terminal } from "./vendor/xterm/xterm.mjs";
 import { FitAddon } from "./vendor/xterm/addon-fit.mjs";
@@ -55,7 +58,6 @@ const enc = new TextEncoder(), dec = new TextDecoder();
 const CLASS_MAGIC = [0xca, 0xfe, 0xba, 0xbe];
 const isWasm = (d) => d && d.length > 8 && d[0] === 0 && d[1] === 0x61 && d[2] === 0x73 && d[3] === 0x6d;
 const isClass = (d) => d && d.length > 4 && CLASS_MAGIC.every((b, i) => d[i] === b);
-const strictDec = new TextDecoder("utf-8", { fatal: true });
 // the text of a file the project can keep (UTF-8, no NUL), else null
 const textOf = (data, nul = false) => {
   if (!nul && data.includes(0)) return null;
@@ -288,6 +290,17 @@ export function createTerminal(root, host) {
     for (const p of big) println(t("term_big", { name: p, size: (fs.files.get("/" + p).data.length / 1048576).toFixed(1) }), "note");
   }
   const bigShown = new Set();
+  // the host's compiled programs (an embed's data-program): files of the terminal, not of the
+  // project (no tab, not in a share link), executable; Reset brings them back
+  function installPrograms() {
+    const now = Date.now();
+    for (const [p, data] of Object.entries(host.programs?.() || {})) {
+      if (!(data instanceof Uint8Array) || !isWasm(data)) continue;
+      const a = "/" + p;
+      fs.files.set(a, { data, mtime: now });
+      for (let d = parentOf(a); !fs.dirs.has(d); d = parentOf(d)) fs.dirs.set(d, now);
+    }
+  }
   let knownDirs = new Set();          // the project's folders at the last sync
   const isDir = (a) => fs.dirs.has(a);
   const fileData = (a) => fs.files.get(a)?.data ?? null;
@@ -543,6 +556,7 @@ export function createTerminal(root, host) {
   const scriptJobs = [];               // background jobs of scripts (no number; wait finds them)
   const STOPPED = Symbol("stopped");
   newShell();
+  installPrograms();
   startKernel();
   const newCtl = () => ({ cancelled: null, signal: null, paused: null, resume: null, kids: new Set() });
   function makeJob(text, ctl) {
@@ -885,7 +899,8 @@ export function createTerminal(root, host) {
       const a = sysFs.abs(name, s.cwd), d = fileData(a);
       if (!d) return (async () => { await s.err(io, `sh: ${name}: ${isDir(a) ? t("term_is_dir") : t("term_no_file")}\n`); return isDir(a) ? 126 : 127; })();
       if (!(modeOf(a) & 0o111)) return (async () => { await s.err(io, `sh: ${name}: ${t("term_perm")}\n`); return 126; })();
-      if (isWasm(d)) return runKernel(argv, io, s, env);
+      // a Java program (a page's compiled exercise) runs on the page engine, as java runs it
+      if (isWasm(d)) return wasmKind(d) === "java" ? runEngine("java", d, args, io, s) : runKernel(argv, io, s, env);
       return (async () => { await s.err(io, `sh: ${name}: ${t("term_cannot_exec")}\n`); return 126; })();
     }
     if (COREUTILS.includes(name)) {
@@ -1644,6 +1659,7 @@ export function createTerminal(root, host) {
     // a new kernel for the other project's files
     k.terminate();
     fs.files = new Map(); fs.dirs = new Map([["/", Date.now()]]);
+    installPrograms();
     startKernel();
     known.clear(); knownData.clear(); classes.clear();
     modes.clear();

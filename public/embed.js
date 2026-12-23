@@ -16,6 +16,11 @@
  *  With code among the files (.c, .h, .sh, .java) an editor stands above the terminal and Run types
  *  "gcc ... -o prog && ./prog" (or "sh script.sh") into it; data-run: another command for Run,
  *  data-editor="false": no editor.
+ *  data-program="knock=/apps/knock.wasm image=apps/image.wasm" on a terminal block: compiled programs
+ *  put in its folder (./knock runs one), so that a page can give a finished program without its
+ *  source. This script fetches each address itself (one on the page's own site needs no CORS); a Java
+ *  program is built with compu.tr's TeaVM, a C one with its xcc (scripts/build-app.mjs makes both).
+ *  They have no tab, are not in share links and come back with Reset.
  *  An exercise: data-task="..." (the task's text) and, among the <pre>s, data-step="label" (a button
  *  that runs the command in it), data-expect (the output a command should print) or
  *  data-expect-file="name" (what that file should hold). The page gets computr:check {ok: true}
@@ -60,7 +65,7 @@
     return name;
   }
   function collect(el) {
-    var term = isTerminal(el), lang = term && !el.getAttribute("data-lang") ? "c" : langOf(el), files = {}, first = null;
+    var term = isTerminal(el), lang = term && !el.getAttribute("data-lang") ? "" : langOf(el), files = {}, first = null;   // a terminal's: from its files
     var parts = el.tagName === "PRE" ? [el] : el.querySelectorAll("pre");
     if (!parts.length) parts = term ? [] : [el];
     var steps = [], expect = null, expectFile = null, hidden = [], access = {};
@@ -84,12 +89,37 @@
       p.editor = el.getAttribute("data-editor") !== "false";
       p.access = access;
       p.ai = el.getAttribute("data-ai") === "true";
+      p.programs = programsOf(el.getAttribute("data-program") || "");
       p.task = el.getAttribute("data-task") || "";
       p.steps = steps;
       if (expect !== null) p.expect = expect;
       if (expectFile) p.expectFile = expectFile;
     }
     return p;
+  }
+  // data-program="name=url name2=url2": [{name, url}] (at most 8)
+  function programsOf(text) {
+    var out = [], parts = text.split(/\s+/);
+    for (var i = 0; i < parts.length && out.length < 8; i++) {
+      var eq = parts[i].indexOf("=");
+      if (eq > 0 && eq < parts[i].length - 1) out.push({ name: parts[i].slice(0, eq), url: parts[i].slice(eq + 1) });
+    }
+    return out;
+  }
+  var MAX_PROGRAM = 64 << 20;
+  // the programs' bytes: {name: ArrayBuffer | null (it could not be fetched)}
+  function fetchPrograms(list) {
+    if (!list.length || !window.fetch) return Promise.resolve(null);
+    return Promise.all(list.map(function (pr) {
+      return fetch(new URL(pr.url, document.baseURI).href).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        return r.arrayBuffer();
+      }).then(function (b) { return b.byteLength <= MAX_PROGRAM ? b : null; }, function () { return null; });
+    })).then(function (bufs) {
+      var out = {};
+      for (var i = 0; i < list.length; i++) out[list[i].name] = bufs[i];
+      return out;
+    });
   }
   function mount(el) {
     if (el.getAttribute("data-computr-done")) return;
@@ -108,7 +138,7 @@
     var base = Number(el.getAttribute("data-height")) || taskPx + (withCode ? Math.round(BAR_PX + Math.min(320, Math.max(110, 16 + lines * LINE_PX)) + CODE_TERM_PX)
       : term ? TERM_PX : Math.round(Math.min(520, Math.max(150, BAR_PX + 16 + lines * LINE_PX))));
     var ui = el.getAttribute("data-ui") || (/^tr\b/i.test(document.documentElement.lang || "") ? "tr" : "en");
-    var params = "id=" + id + "&lang=" + project.lang + "&ui=" + encodeURIComponent(ui);
+    var params = "id=" + id + "&lang=" + (project.lang || "c") + "&ui=" + encodeURIComponent(ui);
     var theme = el.getAttribute("data-theme");
     if (theme === "light" || theme === "dark") params += "&theme=" + theme;
     if (project.release) params += "&release=" + project.release;
@@ -121,15 +151,16 @@
     frame.className = "computr-frame";
     var s = frame.style;
     s.display = "block"; s.width = "100%"; s.height = base + "px"; s.margin = "1em 0"; s.border = "1px solid rgba(127,127,127,.3)"; s.borderRadius = "6px"; s.colorScheme = "normal";
-    frames[id] = { frame: frame, project: project, base: base, el: el };
+    frames[id] = { frame: frame, project: project, base: base, el: el, programs: term ? fetchPrograms(project.programs) : Promise.resolve(null) };
+    if (term) delete project.programs;   // the addresses stay in this page
     el.parentNode.insertBefore(frame, el);
     el.hidden = true;           // the code stays in the page, for readers without the editor
   }
   function scan(root) {
-    var list = (root || document).querySelectorAll("pre.computr, div.computr, [data-computr]");
+    var list = (root || document).querySelectorAll("pre.computr, div.computr");
     for (var i = 0; i < list.length; i++) {
       var el = list[i];       // a <pre> in a several-file block belongs to that block
-      if (el.tagName === "PRE" && el.parentElement && el.parentElement.closest("div.computr, div[data-computr]")) continue;
+      if (el.tagName === "PRE" && el.parentElement && el.parentElement.closest("div.computr")) continue;
       mount(el);
     }
   }
@@ -137,7 +168,22 @@
     if (e.origin !== ORIGIN || !e.data || !frames[e.data.id]) return;
     var f = frames[e.data.id];
     if (e.source !== f.frame.contentWindow) return;
-    if (e.data.type === "computr:ready") f.frame.contentWindow.postMessage({ type: "computr:project", project: f.project }, ORIGIN);
+    if (e.data.type === "computr:ready") {
+      // the programs, once fetched, go with the project (copies, moved to the frame: a frame that
+      // loads again gets them again)
+      f.programs.then(function (programs) {
+        var msg = { type: "computr:project", project: f.project }, moved = [];
+        if (programs) {
+          msg.programs = {};
+          for (var n in programs) {
+            var b = programs[n] ? programs[n].slice(0) : null;
+            msg.programs[n] = b;
+            if (b) moved.push(b);
+          }
+        }
+        f.frame.contentWindow.postMessage(msg, ORIGIN, moved);
+      });
+    }
     else if (e.data.type === "computr:console") f.frame.style.height = (f.base + (e.data.open ? CONSOLE_PX : 0)) + "px";
     // an exercise is done: the page may listen on the block (el.addEventListener("computr:check", ...))
     else if (e.data.type === "computr:check") {

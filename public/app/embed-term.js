@@ -16,6 +16,12 @@
 // output a command line should print) and expectFile ({name, text}: what a file should hold). After
 // each command the result is checked; once it is right, the frame says so and tells the page
 // (computr:check {ok: true}).
+// programs: compiled programs the page gives with the project (embed.js data-program: {name:
+// ArrayBuffer | null}), put in the terminal's folder as executable files: a Java one (TeaVM) runs on
+// the page engine, a C one (WASI) in the kernel. Not project files: no tab, not in the link to
+// compu.tr; Reset puts them back. One that could not be fetched (null) is named in the first lines.
+// "Open in compu.tr" (and, where the browser cannot isolate this frame, "Open the terminal in
+// compu.tr") takes them along: through /embed/handoff (app/handoff.js), the new tab's terminal has them.
 // The kernel needs a cross-origin isolated page (SharedArrayBuffer). Inside another site Chrome
 // gives it through Document-Isolation-Policy (public/_headers); where the browser does not, the
 // frame offers to open the terminal in compu.tr instead.
@@ -23,6 +29,7 @@ import * as P from "/app/project.js";
 import * as F from "/app/files.js";
 import { makeUiT } from "/app/strings.js";
 import { makeT as engineT, explainException } from "/runtime/i18n.js";
+import { wasmKind } from "/app/wasm-kind.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -34,11 +41,13 @@ const E = {
   tr: { task: "Görev", right: "✓ Doğru!", expect_show: "Beklenen sonuç", expect_file: "{name} dosyası:", step_title: "Terminalde çalıştır: {cmd}", title: "Terminal", run_title: "Terminalde çalıştır (Ctrl+Enter): {cmd}", editor: "Kod düzenleyici", reset: "Sıfırla", reset_title: "Dosyaları ve terminali ilk hallerine döndürün",
     open: "{brand}'de aç", open_title: "Bu dosyaları compu.tr'de terminaliyle açın: kurulum gerektirmeyen, tarayıcıda çalışan geliştirme ortamı",
     loading: "Yükleniyor…", welcome: "compu.tr terminali. Komutlar için help yazın.", files: "Dosyalar: {list}",
+    programs: "Programlar: {list}", program_missing: "{name} programı yüklenemedi.",
     off: "Bu tarayıcı, terminali başka bir sitenin içinde çalıştıramıyor.", off_go: "Terminali compu.tr'de açın",
     frame: "Terminal" },
   en: { task: "Task", right: "✓ Correct!", expect_show: "Expected result", expect_file: "File {name}:", step_title: "Run in the terminal: {cmd}", title: "Terminal", run_title: "Run in the terminal (Ctrl+Enter): {cmd}", editor: "Code editor", reset: "Reset", reset_title: "Bring the files and the terminal back as they were",
     open: "Open in {brand}", open_title: "Open these files in compu.tr with its terminal: an IDE that runs in your browser, with nothing to install",
     loading: "Loading…", welcome: "compu.tr terminal. Type help for the commands.", files: "Files: {list}",
+    programs: "Programs: {list}", program_missing: "The program {name} could not be loaded.",
     off: "This browser cannot run the terminal inside another site.", off_go: "Open the terminal in compu.tr",
     frame: "Terminal" },
 }[ui];
@@ -55,6 +64,7 @@ $("loading").textContent = t("loading");
 
 const tell = (msg) => { if (frameId && parent !== window) parent.postMessage({ ...msg, id: frameId }, "*"); };
 let start = null;          // the project as the page gave it
+let programs = {}, missing = [];   // the page's programs: path -> bytes; the names it could not fetch
 let state = null;          // {files, dirs, modes}: what the terminal has made of it
 let term = null;
 
@@ -62,7 +72,9 @@ let term = null;
 function clean(p) {
   const files = {};
   for (const [path, text] of Object.entries(p.files || {})) { const c = F.cleanPath(path); if (c && typeof text === "string") files[c] = text; }
-  const lang = p.lang === "java" || p.lang === "c" ? p.lang : F.langOfFiles(files) || "c";
+  // no language given: the files', else the programs' (all Java: java), else c
+  const progs = Object.values(programs);
+  const lang = p.lang === "java" || p.lang === "c" ? p.lang : F.langOfFiles(files) || (progs.length && progs.every(b => wasmKind(b) === "java") ? "java" : "c");
   const line = (x) => String(x || "").replace(/[\r\n]+/g, " ").slice(0, 500);
   const all = Object.keys(files);
   let hidden = new Set((Array.isArray(p.hidden) ? p.hidden : []).map(F.cleanPath).filter(x => x && x in files));
@@ -102,8 +114,23 @@ function runCommand() {
   return sh ? `sh ${quote(sh)}` : "";
 }
 
+// the page's programs: WebAssembly files with a clean name, at most 64 MB each
+function takePrograms(given) {
+  programs = {}; missing = [];
+  if (!given || typeof given !== "object") return;
+  for (const [name, buf] of Object.entries(given).slice(0, 8)) {
+    const path = F.cleanPath(name);
+    if (!path) continue;
+    const b = buf instanceof ArrayBuffer ? new Uint8Array(buf) : null;
+    if (b && b.length > 8 && b.length <= 64 << 20 && b[0] === 0 && b[1] === 0x61 && b[2] === 0x73 && b[3] === 0x6d) programs[path] = b;
+    else missing.push(path);
+  }
+}
+
 async function show(p) {
   start = clean(p);
+  // a page file with a program's name: the file wins
+  for (const x of Object.keys(programs)) if (x in start.files) delete programs[x];
   state = fresh();
   active = start.active;
   updateOpenLink();
@@ -113,12 +140,16 @@ async function show(p) {
   const M = await import("/app/terminal.js");
   await M.ready;
   const names = Object.keys(start.files).filter(x => !start.hidden.has(x)).sort();
-  const welcome = t("welcome") + (names.length ? "\n" + t("files", { list: names.slice(0, 8).join(", ") + (names.length > 8 ? ", …" : "") }) : "");
+  const progs = Object.keys(programs).sort();
+  const welcome = t("welcome") + (names.length ? "\n" + t("files", { list: names.slice(0, 8).join(", ") + (names.length > 8 ? ", …" : "") }) : "")
+    + (progs.length ? "\n" + t("programs", { list: progs.join(", ") }) : "")
+    + missing.map(n => "\n" + t("program_missing", { name: n })).join("");
   term = M.createTerminal($("term"), {
     files: () => state.files,
     dirs: () => state.dirs,
     hidden: () => [...start.hidden],
     access: () => start.access,
+    programs: () => programs,
     ai: start.ai,
     apply: ({ set, del, dirs }) => {
       for (const [path, text] of Object.entries(set)) state.files[path] = text;
@@ -158,6 +189,7 @@ function offline() {
   const go = document.createElement("a");
   go.className = "go"; go.target = "_blank"; go.rel = "noopener"; go.href = "/";
   go.textContent = t("off_go");
+  go.addEventListener("click", handOff);
   box.append(p, go);
   $("term").replaceChildren(box);
   $("resetBtn").hidden = true;
@@ -299,6 +331,7 @@ let received = false;
 addEventListener("message", (e) => {
   if (e.source !== parent || !e.data || e.data.type !== "computr:project" || start || received) return;
   received = true;
+  takePrograms(e.data.programs);
   F.unpackHidden(e.data.project || {}).then(show);
 });
 fromHash().then((p) => {
@@ -314,13 +347,34 @@ let linkTimer = 0;
 async function updateOpenLink() {
   if (!start) return;
   try {
-    const data = await F.encodeShare({ name: start.name, files: state.files, active: active in state.files ? active : Object.keys(state.files)[0], lang: start.lang, release: start.release, hidden: [...start.hidden], access: start.access });
-    const cmd = start.cmd || (start.editor ? runCommand() : "");
-    const url = `${location.origin}/?lang=${start.lang}&panel=terminal${cmd ? "&cmd=" + encodeURIComponent(cmd) : ""}#p=${data}`;
+    // no files (a terminal with programs only): no project in the link, the terminal opens over the reader's own
+    const data = Object.keys(state.files).length ? await F.encodeShare({ name: start.name, files: state.files, active: active in state.files ? active : Object.keys(state.files)[0], lang: start.lang, release: start.release, hidden: [...start.hidden], access: start.access }) : null;
+    // a command that would run a program the page could not give is not written there
+    const cmd = missing.length ? (start.editor ? runCommand() : "") : start.cmd || (start.editor ? runCommand() : "");
+    const url = `${location.origin}/?lang=${start.lang}&panel=terminal${cmd ? "&cmd=" + encodeURIComponent(cmd) : ""}${data ? "#p=" + data : ""}`;
     $("openBtn").href = url;
     const go = document.querySelector(".term-off .go");
     if (go) go.href = url;
   } catch { /* the link stays as it was */ }
 }
 $("openBtn").addEventListener("pointerenter", updateOpenLink);
+$("openBtn").addEventListener("click", handOff);
+// the page's programs go with the link: /embed/handoff (a compu.tr tab with no COOP, so it keeps its
+// link to this frame) asks for them, keeps them and opens the link with ?prog=<id>. Without the
+// programs (or when the tab could not be opened here) the link is a plain link.
+function handOff(e) {
+  if (!Object.keys(programs).length || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const url = e.currentTarget.href;
+  const w = window.open("/embed/handoff", "_blank");
+  e.preventDefault();
+  if (!w) { window.open(url, "_blank", "noopener"); return; }
+  const answer = (m) => {
+    if (m.source !== w || m.origin !== location.origin || m.data?.type !== "computr:handoff-ready") return;
+    removeEventListener("message", answer);
+    const copy = {};
+    for (const [n, b] of Object.entries(programs)) copy[n] = b.slice().buffer;
+    w.postMessage({ type: "computr:handoff", url, programs: copy }, location.origin, Object.values(copy));
+  };
+  addEventListener("message", answer);
+}
 $("openBtn").addEventListener("focus", updateOpenLink);

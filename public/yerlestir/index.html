@@ -145,6 +145,7 @@ elma&lt;/pre&gt;
 <tr><td><code>data-run</code></td><td><b>Çalıştır</b> düğmesinin komutu (yoksa <code>gcc ...</code> ya da <code>sh ...</code>).</td></tr>
 <tr><td><code>data-editor="false"</code></td><td>Kod olsa da editör gösterme.</td></tr>
 <tr><td><code>data-ai="true"</code></td><td><code>computrai</code> komutunu açar (okurun tarayıcısında çalışan küçük dil modelleri). Kapalıyken komut "bu terminalde kapalı" der: bir alıştırma sayfası cevap makinesi olmasın.</td></tr>
+<tr><td><code>data-program="ad=/yol/ad.wasm"</code></td><td>Derlenmiş programlar (boşlukla ayrılmış): terminalin klasörüne konur, <code>./ad</code> ile çalışır; kaynak kodu sayfada olmaz. Dosyayı sayfanızdaki embed.js indirir. Java ve C programlarını compu.tr'nin derleyicileriyle <code>scripts/build-app.mjs</code> derler. Sekmeleri yoktur, bağlantıya girmez, <b>Sıfırla</b> onları geri getirir. İndirilemeyen program terminalde yazılır.</td></tr>
 <tr><td><code>data-task</code></td><td>Görevin metni.</td></tr>
 <tr><td><code>&lt;pre data-step="etiket"&gt;</code></td><td>İçindeki komutu terminalde çalıştıran bir düğme.</td></tr>
 <tr><td><code>&lt;pre data-expect&gt;</code></td><td>Doğru komutun yazdırması gereken çıktı (satır başı ve sonundaki boşluklar sayılmaz).</td></tr>
@@ -236,6 +237,7 @@ apple&lt;/pre&gt;
 <tr><td><code>data-run</code></td><td>The <b>Run</b> button's command (else <code>gcc ...</code> or <code>sh ...</code>).</td></tr>
 <tr><td><code>data-editor="false"</code></td><td>No editor, even with code.</td></tr>
 <tr><td><code>data-ai="true"</code></td><td>Turns on the <code>computrai</code> command (small language models running in the reader's browser). Off, the command says it is off in this terminal: an exercise page should not be an answer machine.</td></tr>
+<tr><td><code>data-program="name=/path/name.wasm"</code></td><td>Compiled programs (separated by spaces): put in the terminal's folder, run with <code>./name</code>; their source is not in the page. embed.js fetches the file from your page. <code>scripts/build-app.mjs</code> builds Java and C programs with compu.tr's compilers. They have no tab, are not in links, and <b>Reset</b> brings them back. A program that could not be fetched is named in the terminal.</td></tr>
 <tr><td><code>data-task</code></td><td>The task's text.</td></tr>
 <tr><td><code>&lt;pre data-step="label"&gt;</code></td><td>A button that runs the command in it in the terminal.</td></tr>
 <tr><td><code>&lt;pre data-expect&gt;</code></td><td>The output the right command prints (spaces at the start and end of lines do not count).</td></tr>

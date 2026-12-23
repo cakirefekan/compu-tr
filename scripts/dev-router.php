@@ -7,7 +7,8 @@ $root = realpath(__DIR__ . '/../public');
 $path = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
 $embed = str_starts_with($path, '/embed/') || $path === '/embed';
 if (!str_starts_with($path, '/__tests/embed-host')) {
-    header('Cross-Origin-Opener-Policy: same-origin');
+    // /embed/handoff: no COOP, so that the frame that opens it can post it programs (public/_headers)
+    if (!str_starts_with($path, '/embed/handoff')) header('Cross-Origin-Opener-Policy: same-origin');
     header('Cross-Origin-Embedder-Policy: require-corp');
 }
 header('Cross-Origin-Resource-Policy: ' . ($embed || $path === '/embed.js' ? 'cross-origin' : 'same-origin'));

@@ -56,6 +56,7 @@ const PATTERN_ARGS = new Set(["sed", "awk", "grep", "egrep", "fgrep"]);
 // commands whose arguments are text, not file names (their "/..." stays as it is)
 const TEXT_ARGS = new Set(["expr", "seq", "factor", "yes", "numfmt", "basename", "dirname", "printenv", "date"]);
 const enc = new TextEncoder(), dec = new TextDecoder();
+const strictDec = new TextDecoder("utf-8", { fatal: true });   // textOf: null for what is not UTF-8
 const CLASS_MAGIC = [0xca, 0xfe, 0xba, 0xbe];
 const isWasm = (d) => d && d.length > 8 && d[0] === 0 && d[1] === 0x61 && d[2] === 0x73 && d[3] === 0x6d;
 const isClass = (d) => d && d.length > 4 && CLASS_MAGIC.every((b, i) => d[i] === b);

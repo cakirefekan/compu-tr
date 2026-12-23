@@ -24,13 +24,24 @@
 // Operators: = (within the tolerance), >=, <=, >, <. Tolerance: "± 0.05" (or "+- 0.05") at the end;
 // by default 0.01 (for volume 1% of the value). An object's name with spaces: height("Telefon standı").
 // "*" for the object: all of them together (size, volume, faces add up).
+// Areas and imar (areas.js; the parcel's limits come from the parcel, "parsel" as the value reads them):
+//   netarea(Mekan "Salon") >= 12      a room's net area (net_alan; area(Mekan ...) is the same)
+//   brut(kat = "1. Kat") = 120        a storey's gross area (brüt, gross(storey = ...)); brut() all storeys
+//   taban() = 80                      the ground storey's footprint (footprint)
+//   taks() <= 0,40                    footprint / parcel area (coverage)
+//   kaks() <= 1,2                     gross area above ground / parcel area (emsal, far)
+//   hmax() <= 9,5                     the building's highest point over the parcel (bina_yuksekligi, building_height)
+//   cekme() = evet                    the building inside the setbacks (cekme_mesafesi, setbacks)
+//   taks() <= parsel                  within the parcel's own limit; taks(Parsel "Ada 12") for one of two parcels
+// A single number may be written with a decimal comma: 0,40.
 import * as M from "./mesh.js";
 import { worldPoints, worldMesh, pointsOf, withAll, storeyOf, ancestors } from "./scene.js";
 import { kindByName, KINDS } from "./kinds.js";
 import * as R from "./recipes.js";
 import { UNITS, unitOf } from "./units.js";
+import * as A from "./areas.js";
 
-const RULE = /^\s*([a-z]+)\s*(?:\(\s*(?:"([^"]+)"|'([^']+)'|([^)]*?))\s*\))?\s*(>=|<=|=|>|<|≈|≥|≤)\s*(.+?)\s*(?:(?:±|\+-|\+\/-)\s*([\d.]+))?\s*$/i;
+const RULE = /^\s*([a-zçğıöşü_]+)\s*(?:\(\s*(?:"([^"]+)"|'([^']+)'|([^)]*?))\s*\))?\s*(>=|<=|=|>|<|≈|≥|≤)\s*(.+?)\s*(?:(?:±|\+-|\+\/-)\s*([\d.]+))?\s*$/i;
 
 export function parseRules(text) {
   const out = [];
@@ -40,22 +51,44 @@ export function parseRules(text) {
     const m = RULE.exec(line);
     if (!m) { out.push({ line, bad: true }); continue; }
     const op = { "≈": "=", "≥": ">=", "≤": "<=" }[m[5]] || m[5];
-    out.push({ line, fn: m[1].toLowerCase(), arg: (m[2] || m[3] || m[4] || "").trim(), op, want: m[6].trim(), tol: m[7] != null ? Number(m[7]) : null });
+    out.push({ line, fn: canon(m[1]), arg: (m[2] || m[3] || m[4] || "").trim(), op, want: m[6].trim(), tol: m[7] != null ? Number(m[7]) : null });
   }
   return out;
 }
+
+// a rule's name in Turkish or English, with or without Turkish letters -> the one it is
+const ASCII = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };
+const ALIAS = { coverage: "taks", emsal: "kaks", far: "kaks", bina_yuksekligi: "hmax", building_height: "hmax",
+  cekme_mesafesi: "cekme", setbacks: "cekme", setback: "cekme", net_area: "netarea", netalan: "netarea", net_alan: "netarea",
+  brut_alan: "brut", gross: "brut", gross_area: "brut", taban_alani: "taban", footprint: "taban" };
+function canon(name) {
+  const n = name.toLocaleLowerCase("tr").replace(/[çğıöşü]/g, c => ASCII[c]).replace(/i̇/g, "i");
+  return ALIAS[n] || n;
+}
+// the rules that need the geometry engine (unions of footprints)
+const ENGINE = new Set(["brut", "taban", "taks", "kaks", "cekme", "hmax"]);
+// before the first evaluate of rules about areas: load the engine (evaluate itself cannot wait)
+export async function prepare(rules) {
+  if ((rules || []).some(r => ENGINE.has(r.fn))) await A.ready();
+}
+// a number, a decimal comma allowed ("0,40")
+const dec = (s) => Number(String(s).trim().replace(/^([+-]?\d*),(\d+)$/, "$1.$2"));
 
 const T = {
   tr: { height: "Yükseklik", width: "Genişlik", depth: "Derinlik", size: "Boyut", position: "Konum", rotation: "Dönme", faces: "Yüz sayısı",
     volume: "Hacim", closed: "Kapalı gövde", made: "Boolean", count: "Nesne sayısı", selected: "Seçili", view: "Görünüm", views: "Gezilen görünümler",
     length: "Uzunluk", thickness: "Kalınlık", area: "Alan", sill: "Denizlik yüksekliği",
     exported: "İndirilen dosya", instances: "Eş sayısı", twins: "Eş sayısı", items: "Kütüphane öğesi", want: "beklenen", none: "yok", missing: "\"{n}\" adlı nesne yok", bad: "Kural okunamadı: {l}", yes: "evet", no: "hayır",
-    top: "üst", front: "ön", right: "yan", perspective: "perspektif", union: "birleştirme", difference: "çıkarma", custom: "serbest" },
+    top: "üst", front: "ön", right: "yan", perspective: "perspektif", union: "birleştirme", difference: "çıkarma", custom: "serbest",
+    netarea: "Net alan", brut: "Brüt alan", taban: "Taban alanı", taks: "TAKS", kaks: "KAKS", hmax: "Bina yüksekliği (Hmax)", cekme: "Çekme mesafeleri",
+    noparcel: "Parsel yok", nolimit: "parselde sınır yok", loading: "alan hesabı yükleniyor, yeniden dene" },
   en: { height: "Height", width: "Width", depth: "Depth", size: "Size", position: "Position", rotation: "Rotation", faces: "Faces",
     volume: "Volume", closed: "Closed solid", made: "Boolean", count: "Objects", selected: "Selected", view: "View", views: "Views visited",
     length: "Length", thickness: "Thickness", area: "Area", sill: "Sill height",
     exported: "Downloaded file", instances: "Twins", twins: "Twins", items: "Library items", want: "expected", none: "none", missing: "There is no object named \"{n}\"", bad: "Cannot read the rule: {l}", yes: "yes", no: "no",
-    top: "top", front: "front", right: "side", perspective: "perspective", union: "union", difference: "difference", custom: "free" },
+    top: "top", front: "front", right: "side", perspective: "perspective", union: "union", difference: "difference", custom: "free",
+    netarea: "Net area", brut: "Gross area", taban: "Footprint", taks: "TAKS", kaks: "KAKS", hmax: "Building height (Hmax)", cekme: "Setbacks",
+    noparcel: "There is no parcel", nolimit: "the parcel sets no limit", loading: "areas are loading, check again" },
 };
 
 let fmt = (x) => (Math.round(x * 1000) / 1000).toString();
@@ -69,6 +102,7 @@ export function evaluate(rules, state, ui = "tr") {
   t.sep = ui === "tr" ? "; " : ", ";
   // the lesson's unit: its numbers stay right when the reader shows the scene in another unit
   t.unit = unitOf(state.unit || state.scene.unit); t.k = UNITS[t.unit];
+  t.cache = new Map();
   for (const r of rules) {
     if (r.bad) { results.push({ ok: false, text: t.bad.replace("{l}", r.line) }); continue; }
     let res;
@@ -120,12 +154,50 @@ function one(r, state, t) {
     return say(ok, got.map(fmt).join(sep), want.map(fmt).join(sep), u);
   };
   const L = " " + t.unit;
+  if (ENGINE.has(r.fn) && !A.isReady()) { A.ready(); return { ok: false, text: name + ": " + t.loading }; }
   switch (r.fn) {
+    case "netarea": {
+      const objs = objectsFor(r.arg, scene, t), want = dec(r.want), k = t.k * t.k, tol = r.tol ?? 0.01;
+      const vals = objs.map(o => (o.kind === "room" ? A.roomArea(o) : R.isSized(o.recipe) && R.measures(o.recipe).area != null ? R.measures(o.recipe).area : upArea(o)));
+      const badV = vals.find(v => !compare(v / k, want, r.op, tol));
+      return say(vals.length > 0 && badV === undefined, fmt((badV ?? vals[0] ?? 0) / k), fmt(want), L + "²");
+    }
+    case "brut": {
+      // a storey by name: brut(kat = "1. Kat"), brut("1. Kat"); none: every storey
+      const want = dec(r.want), name_ = /^(?:(?:kat|storey)\s*=\s*)?["']?(.*?)["']?$/i.exec(r.arg.trim())[1];
+      const storeys = scene.objects.filter(o => o.kind === "storey");
+      let got;
+      if (name_) {
+        const st = storeys.find(o => o.name.toLocaleLowerCase("tr") === name_.toLocaleLowerCase("tr"));
+        if (!st) throw new Error(t.missing.replace("{n}", name_));
+        got = A.grossArea(scene, st.id);
+      } else got = storeys.length ? storeys.reduce((a, o) => a + A.grossArea(scene, o.id), 0) : A.grossArea(scene, "");
+      got /= t.k * t.k;
+      return say(compare(got, want, r.op, r.tol ?? 0.01), fmt(got), fmt(want), L + "²");
+    }
+    case "taban": case "taks": case "kaks": case "hmax": case "cekme": {
+      const im = imarOf(scene, r.arg, t);
+      if (!im) return { ok: false, text: name + ": " + t.noparcel };
+      if (r.fn === "cekme") {
+        const want = /^(yes|evet|true|1)$/i.test(r.want), got = im.setbacksOk;
+        return say(got === want, (got ? t.yes : t.no) + (im.outside.length ? " (" + im.outside.join(", ") + ")" : ""), want ? t.yes : t.no);
+      }
+      const k = r.fn === "taban" ? t.k * t.k : r.fn === "hmax" ? t.k : 1, u = r.fn === "taban" ? L + "²" : r.fn === "hmax" ? L : "";
+      const got = (r.fn === "taban" ? im.footprint : r.fn === "hmax" ? im.height : im[r.fn]) / k;
+      // "parsel": the parcel's own limit
+      if (/^(parsel|parcel|limit|sınır|sinir)$/i.test(r.want)) {
+        const lim = im.limits[r.fn];
+        if (lim == null) return { ok: true, text: name + ": " + fmt(got) + u + " (" + t.nolimit + ")" };
+        return say(compare(got, lim / k, r.op, r.tol ?? 0), fmt(got), fmt(lim / k), u);
+      }
+      const want = dec(r.want), tol = r.tol ?? (r.fn === "taks" || r.fn === "kaks" ? 0.005 : 0.01);
+      return say(compare(got, want, r.op, tol), fmt(got), fmt(want), u);
+    }
     case "height": case "width": case "depth": case "size": {
       const b = M.bounds(objectsFor(r.arg, scene, t).flatMap(o => pointsOf(scene, o))), d = [0, 1, 2].map(k => (b.hi[k] - b.lo[k]) / t.k);
       const tol = r.tol ?? 0.01;
       if (r.fn === "size") return vecRule(d, nums(r.want), tol, " × ", L);
-      const got = d[{ width: 0, depth: 1, height: 2 }[r.fn]], want = Number(r.want);
+      const got = d[{ width: 0, depth: 1, height: 2 }[r.fn]], want = dec(r.want);
       return say(compare(got, want, r.op, tol), fmt(got), fmt(want), L);
     }
     case "position": case "rotation": {
@@ -135,11 +207,11 @@ function one(r, state, t) {
       return vecRule(got, want, tol, t.sep, r.fn === "position" ? L : "°");
     }
     case "faces": {
-      const got = objectsFor(r.arg, scene, t).reduce((s, o) => s + withAll(scene, [o.id]).filter(x => x.id === o.id || !x.host).reduce((a, x) => a + x.mesh.f.length, 0), 0), want = Number(r.want);
+      const got = objectsFor(r.arg, scene, t).reduce((s, o) => s + withAll(scene, [o.id]).filter(x => x.id === o.id || !x.host).reduce((a, x) => a + x.mesh.f.length, 0), 0), want = dec(r.want);
       return say(compare(got, want, r.op, r.tol ?? 0), String(got), String(want));
     }
     case "volume": {
-      const got = objectsFor(r.arg, scene, t).reduce((s, o) => s + withAll(scene, [o.id]).filter(x => (x.id === o.id || !x.host) && x.mesh.f.length).reduce((a, x) => a + M.volume(worldMesh(x)), 0), 0) / t.k ** 3, want = Number(r.want);
+      const got = objectsFor(r.arg, scene, t).reduce((s, o) => s + withAll(scene, [o.id]).filter(x => (x.id === o.id || !x.host) && x.mesh.f.length).reduce((a, x) => a + M.volume(worldMesh(x)), 0), 0) / t.k ** 3, want = dec(r.want);
       return say(compare(got, want, r.op, r.tol ?? Math.max(0.001, Math.abs(want) * 0.01)), fmt(got), fmt(want), L + "³");
     }
     case "closed": {
@@ -166,25 +238,25 @@ function one(r, state, t) {
         // area: of what faces up (a floor's top)
         return o.mesh.f.reduce((a, f, i) => a + (M.faceNormal(o.mesh, i)[2] > 0.999 ? M.faceArea(o.mesh, i) : 0), 0);
       };
-      const vals = objs.map(one), area = r.fn === "area", k = area ? t.k * t.k : t.k, want = Number(r.want), tol = r.tol ?? (area ? 0.01 : 0.01);
+      const vals = objs.map(one), area = r.fn === "area", k = area ? t.k * t.k : t.k, want = dec(r.want), tol = r.tol ?? (area ? 0.01 : 0.01);
       const ok = vals.length > 0 && vals.every(v => compare(v / k, want, r.op, tol));
       const bad = vals.find(v => !compare(v / k, want, r.op, tol));
       return say(ok, fmt((bad ?? vals[0] ?? 0) / k), fmt(want), area ? L + "²" : L);
     }
     case "instances": case "twins": {
-      const o = objectsFor(r.arg, scene, t)[0], got = scene.objects.filter(x => x.type === o.type).length, want = Number(r.want);
+      const o = objectsFor(r.arg, scene, t)[0], got = scene.objects.filter(x => x.type === o.type).length, want = dec(r.want);
       return say(compare(got, want, r.op, r.tol ?? 0), String(got), String(want));
     }
     case "items": {
       // a library item's type, in English or in Turkish
       const tr = { pencere: "window", kapı: "door", masa: "table", sandalye: "chair", koltuk: "sofa", yatak: "bed", dolap: "wardrobe", kitaplık: "shelf", tezgah: "counter", merdiven: "stairs", bitki: "plant" };
       const type = tr[r.arg.toLocaleLowerCase("tr")] || r.arg.toLowerCase();
-      const got = scene.objects.filter(o => o.recipe && o.recipe.type === type).length, want = Number(r.want);
+      const got = scene.objects.filter(o => o.recipe && o.recipe.type === type).length, want = dec(r.want);
       return say(compare(got, want, r.op, r.tol ?? 0), String(got), String(want));
     }
     case "count": {
       if (r.arg) return countRule(r, scene, t, say);
-      const got = things(scene).length, want = Number(r.want);
+      const got = things(scene).length, want = dec(r.want);
       return say(compare(got, want, r.op, r.tol ?? 0), String(got), String(want));
     }
     case "selected": {
@@ -205,6 +277,16 @@ function one(r, state, t) {
   throw new Error(t.bad.replace("{l}", r.line));
 }
 
+// a thing's area of what faces up (a floor's top)
+const upArea = (o) => o.mesh.f.reduce((a, f, i) => a + (M.faceNormal(o.mesh, i)[2] > 0.999 ? M.faceArea(o.mesh, i) : 0), 0);
+// the imar figures of the parcel a rule names (by name, "Parsel \"A\"" or "A"; none: the first), once an evaluate
+function imarOf(scene, arg, t) {
+  const n = /^(?:(?:parsel|parcel)\s+)?["']?(.*?)["']?$/i.exec((arg || "").trim())[1].toLocaleLowerCase("tr");
+  const p = scene.objects.find(o => o.kind === "parcel" && (!n || o.name.toLocaleLowerCase("tr") === n));
+  if (!p) { if (n) throw new Error(t.missing.replace("{n}", n)); return null; }
+  if (!t.cache.has(p.id)) t.cache.set(p.id, A.imar(scene, p.id));
+  return t.cache.get(p.id);
+}
 // count(Kind, kat = "Storey", bağlı = "Host") / count(Kind, storey = ..., host = ...)
 function countRule(r, scene, t, say) {
   const parts = r.arg.split(",").map(x => x.trim()).filter(Boolean);
@@ -219,6 +301,6 @@ function countRule(r, scene, t, say) {
     else if (key === "bağlı" || key === "host") list = list.filter(o => (scene.objects.find(h => h.id === o.host)?.name || "").toLocaleLowerCase("tr") === val);
     else throw new Error(t.bad.replace("{l}", r.line));
   }
-  const got = list.length, want = Number(r.want);
+  const got = list.length, want = dec(r.want);
   return say(compare(got, want, r.op, r.tol ?? 0), String(got), String(want));
 }

@@ -5,7 +5,7 @@
 //   together:  a change to one copy changes all of them by default (placed things: a window, a chair)
 //   host:      may take guests (windows, doors, openings)
 export const KINDS = {
-  shape:     { tr: "Biçim", en: "Shape", host: true },
+  shape:     { tr: "Genel", en: "Shape", host: true },
   wall:      { tr: "Duvar", en: "Wall", host: true },
   slab:      { tr: "Döşeme", en: "Slab", host: true },
   roof:      { tr: "Çatı", en: "Roof", host: true },
@@ -14,13 +14,14 @@ export const KINDS = {
   stairs:    { tr: "Merdiven", en: "Stairs", together: true },
   window:    { tr: "Pencere", en: "Window", guest: true, together: true },
   door:      { tr: "Kapı", en: "Door", guest: true, together: true },
-  opening:   { tr: "Boşluk", en: "Opening", guest: true, together: true },
+  opening:   { tr: "Açıklık", en: "Opening", guest: true, together: true },
   room:      { tr: "Mekan", en: "Room" },
   furniture: { tr: "Mobilya", en: "Furniture", together: true },
   plant:     { tr: "Bitki", en: "Plant", together: true },
   terrain:   { tr: "Arazi yüzeyi", en: "Terrain", host: true },
-  guide:     { tr: "Kılavuz", en: "Guide" },
-  assembly:  { tr: "Takım", en: "Assembly", container: true, together: true },
+  guide:     { tr: "Çizgi", en: "Line" },
+  parcel:    { tr: "Parsel", en: "Plot" },
+  assembly:  { tr: "Grup", en: "Group", container: true, together: true },
   storey:    { tr: "Kat", en: "Storey", container: true },
   building:  { tr: "Bina", en: "Building", container: true },
 };
@@ -34,8 +35,9 @@ export function kindByName(name) {
   for (const [k, v] of Object.entries(KINDS)) {
     if (k === n || v.tr.toLocaleLowerCase("tr") === n || v.en.toLowerCase() === n.toLowerCase()) return k;
   }
-  // older names of library items
-  return { table: "furniture", chair: "furniture", sofa: "furniture", bed: "furniture", wardrobe: "furniture", shelf: "furniture", counter: "furniture",
+  // older names (of kinds before the words were settled, of library items)
+  return { biçim: "shape", "boşluk": "opening", "takım": "assembly", assembly: "assembly", "kılavuz": "guide", guide: "guide",
+    table: "furniture", chair: "furniture", sofa: "furniture", bed: "furniture", wardrobe: "furniture", shelf: "furniture", counter: "furniture", table: "furniture", chair: "furniture", sofa: "furniture", bed: "furniture", wardrobe: "furniture", shelf: "furniture", counter: "furniture",
     masa: "furniture", sandalye: "furniture", koltuk: "furniture", yatak: "furniture", dolap: "furniture", kitaplık: "furniture", tezgah: "furniture" }[n] || null;
 }
 // the kind a library item is

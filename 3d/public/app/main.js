@@ -7,6 +7,7 @@
 //   page -> frame: compu3d:project {project: {scene, task, check, title, tools}, state?}, compu3d:state-request {n}
 import { createUI, localStore } from "./ui.js";
 import * as SC from "./scene.js";
+import * as M from "./mesh.js";
 import { pack, unpack } from "./link.js";
 
 const q = new URLSearchParams(location.search);
@@ -99,7 +100,12 @@ function use(p, state) {
   if (embed) updateLink();
 }
 
-const STARTER = { objects: [{ name: ui === "tr" ? "Kutu" : "Box", box: [2, 2, 2] }] };
+// a new scene: metres, and a person to show the scale (an architect's site, not a 2 cm box)
+const STARTER = (() => {
+  const body = M.cylinder(0.2, 1.45, 16), head = M.sphere(0.12, 16, 8);
+  const v = [...body.v, ...head.v.map(p => [p[0], p[1], p[2] + 1.6])], f = [...body.f, ...head.f.map(face => face.map(l => l.map(i => i + body.v.length)))];
+  return { unit: "m", objects: [{ name: ui === "tr" ? "İnsan (ölçek)" : "Person (scale)", kind: "furniture", color: "#9aa1ad", at: [-1, -1, 0], mesh: M.toJSON({ v, f }) }] };
+})();
 async function start() {
   const hash = location.hash.match(/^#x=([A-Za-z0-9_-]+)/);
   if (hash) {

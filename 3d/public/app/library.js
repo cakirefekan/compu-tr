@@ -131,11 +131,11 @@ export const ITEMS = {
     },
   },
   stairs: {
-    kind: "floor", params: { width: 100, rise: 280, run: 28, steps: 16 },
+    // floor to floor of a 3.00 storey: 17 risers of 17.6 (the sized stair in recipes.js works them out)
+    kind: "floor", params: { width: 100, rise: 300, run: 28, steps: 17 },
     make({ width: w, rise, run, steps }) {
-      const n = Math.max(2, Math.min(60, Math.round(steps))), sh = rise / n, treads = [];
-      for (let i = 0; i < n; i++) treads.push(block(-w / 2, i * run, 0, w, run, sh * (i + 1)));
-      return [{ part: "steps", mesh: solidStairs(w, run, sh, n), color: "#c8c2b6" }];
+      const n = Math.max(2, Math.min(60, Math.round(steps)));
+      return [{ part: "steps", mesh: solidStairs(w, run, rise / n, n), color: "#c8c2b6" }];
     },
   },
   plant: {

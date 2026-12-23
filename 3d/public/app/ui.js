@@ -11,7 +11,8 @@ import * as U from "./units.js";
 import * as C from "./curve.js";
 import * as K from "./kinds.js";
 import * as R from "./recipes.js";
-import { parseRules, evaluate } from "./checks.js";
+import { parseRules, evaluate, prepare } from "./checks.js";
+import * as AR from "./areas.js";
 import { markSVG, animate } from "./mark.js";
 
 const ICONS = {
@@ -86,13 +87,26 @@ const ICONS = {
   counter: '<path d="M2 8h20v3H2zM3 11h18v9H3zM12 11v9"/>',
   stairs: '<path d="M3 21h5v-5h5v-5h5V6h3"/>',
   plant: '<path d="M8 15h8l-1 6H9zM12 15V9M12 9c0-3-2-5-5-5 0 3 2 5 5 5zM12 11c0-3 2-5 5-5 0 3-2 5-5 5z"/>',
+  column: '<path d="M8 3h8v18H8z"/><path d="M6 3h12M6 21h12"/>',
+  axis: '<path d="M3 12h13" stroke-dasharray="3 2"/><circle cx="19" cy="12" r="2.6"/><path d="M12 3v6" stroke-dasharray="3 2"/>',
+  parcel: '<path d="M3 7l9-4 9 5-3 12-12 1z"/><path d="M7 9l5-2 5 3-2 6-7 1z" stroke-dasharray="2 1.6"/>',
+  roof: '<path d="M2 12l10-8 10 8"/><path d="M5 10v10h14V10"/>',
+  sheet: '<path d="M4 4h16v16H4z"/><path d="M4 16h16M14 16v4"/>',
   chamfer: '<path d="M4 20V9l5-5h11"/><path d="M4 4h5M4 4v5" stroke-dasharray="1.6 1.6"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ""}</svg>`;
-const TOOL_GROUPS = [["select", "move", "rotate", "scale"], ["wall", "slab", "room"], ["rect", "circle", "line", "spline"], ["pushpull", "extrude", "inset", "measure"], ["sculpt", "section", "library"]];
+const TOOL_GROUPS = [["select", "move", "rotate", "scale"], ["wall", "slab", "room", "column", "axis", "parcel"], ["rect", "circle", "line", "spline"], ["pushpull", "extrude", "inset", "measure"], ["sculpt", "section", "library"]];
 const TOOLS = TOOL_GROUPS.flat();
 const SHAPES = ["box", "cylinder", "sphere", "plane", "groundgrid"];
-const ACTIONS = ["union", "difference", "intersection", "face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip", "round", "chamfer", "assembly", "breakapart", "duplicate", "twin", "repair", "cleanup", "delete"];
+const ACTIONS = ["roof", "union", "difference", "intersection", "face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip", "round", "chamfer", "assembly", "breakapart", "duplicate", "twin", "repair", "cleanup", "delete"];
+// tool sets: what the toolbar shows. An architect's first lesson does not need the sculpt brush;
+// "all" shows everything (and the selection modes). A lesson's data-tools still decides in a lesson.
+const TOOLSETS = {
+  arch: ["select", "move", "rotate", "wall", "slab", "room", "column", "axis", "rect", "line", "pushpull", "measure", "section", "library", "roof", "duplicate", "twin", "assembly", "delete"],
+  mass: ["select", "move", "rotate", "scale", "rect", "circle", "line", "pushpull", "extrude", "inset", "measure", "section", "box", "cylinder", "sphere", "union", "difference", "intersection", "assembly", "breakapart", "duplicate", "twin", "delete"],
+  site: ["select", "move", "line", "spline", "measure", "section", "parcel", "groundgrid", "face_from", "terrain", "stamp", "drape", "delete"],
+  all: null,
+};
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const num = (s) => { const x = Number(String(s).trim().replace(",", ".")); return Number.isFinite(x) ? x : null; };
 const fmt = (x) => String(Math.round(x * 1000) / 1000);
@@ -102,7 +116,7 @@ export function createUI(root, opts) {
   const ui = opts.ui, s = S[ui], tips = TIPS[ui], hints = HINTS[ui];
   const t = (k) => s[k] ?? k;
   let keymap = KEYMAPS[localStore("keys") === "blender" ? "blender" : "default"];
-  const keyName = (k) => ({ " ": ui === "tr" ? "Boşluk" : "Space", Delete: ui === "tr" ? "Sil" : "Delete", Home: "Home", Tab: "Tab", Numpad1: "Num 1", Numpad3: "Num 3", Numpad7: "Num 7", Numpad5: "Num 5" }[k] || (k.length === 1 ? k.toUpperCase() : k)) + (k === "D" ? " (Shift)" : "");
+  const keyName = (k) => ({ " ": ui === "tr" ? "Boşluk tuşu" : "Space", Delete: ui === "tr" ? "Sil" : "Delete", Home: "Home", Tab: "Tab", Numpad1: "Num 1", Numpad3: "Num 3", Numpad7: "Num 7", Numpad5: "Num 5" }[k] || (k.length === 1 ? k.toUpperCase() : k)) + (k === "D" ? " (Shift)" : "");
 
   root.className = "c3" + (opts.embed ? " c3-embed" : "");
   root.innerHTML = `
@@ -112,7 +126,7 @@ export function createUI(root, opts) {
     ${opts.embed ? "" : `<div class="c3-group">${btn("new")}${btn("open_json")}${btn("save_json")}</div>`}
     <div class="c3-group">${btn("export_stl", "STL")}${opts.embed ? "" : btn("export_glb", "glTF")}${opts.embed ? "" : btn("export_obj", "OBJ")}${opts.embed ? "" : btn("share")}</div>
     <span class="c3-sp"></span>
-    <div class="c3-group">${btn("settings")}${btn("panel")}</div>
+    <div class="c3-group">${btn("sheet", s.sheet)}${btn("settings")}${btn("panel")}</div>
     ${opts.embed ? openBadge() : ""}
   </header>
   <section class="c3-task" hidden>
@@ -123,6 +137,7 @@ export function createUI(root, opts) {
   </section>
   <div class="c3-main">
     <nav class="c3-tools" aria-label="${ui === "tr" ? "Araçlar" : "Tools"}">
+      <select class="c3-set" data-tip="toolset" aria-label="${esc(s.toolset)}">${Object.keys(TOOLSETS).map(k => `<option value="${k}">${esc(s["set_" + k])}</option>`).join("")}</select>
       ${TOOL_GROUPS.map(g => g.map(k => btn(k, tips[k][0].replace(/ \(.*\)$/, ""), "tool")).join("")).join("<hr>")}
       <hr>${SHAPES.map(k => btn(k, tips[k][0], "shape")).join("")}
       <hr>${ACTIONS.map(k => btn(k, tips[k][0], "action")).join("")}
@@ -261,6 +276,11 @@ export function createUI(root, opts) {
       const err = act === "assembly" ? ed.makeAssembly() : ed.breakApart();
       if (err) toast(s[err], true);
     }
+    else if (act === "clearguides") { ed.clearGuides(); }
+    else if (act === "roof") { const err = ed.roofSelection(); if (err) toast(s[err], true); else toast(s.roof_made); }
+    else if (act === "sheet") { toggleSheet(b); }
+    else if (act === "copystorey") { ed.copyStorey(b.dataset.id); toast(s.storey_copied); }
+    else if (act === "storeybelow") { ed.addStoreyBelow(); }
     else if (act === "twin") { const err = ed.makeTwins(); if (err) toast(s[err], true); else toast(s.twinned); }
     else if (act === "backsized") { const o = ed.selectedObjects()[0]; if (o) { ed.backToSized(o.id); toast(s.backed_sized); } }
     else if (act === "delstorey") {
@@ -312,7 +332,8 @@ export function createUI(root, opts) {
   const shapeNames = () => ({ box: tips.box[0], cylinder: tips.cylinder[0], sphere: tips.sphere[0], plane: tips.plane[0], groundgrid: s.shape_grid, object: ui === "tr" ? "Nesne" : "Object" });
   const fileBase = () => (opts.title || (ui === "tr" ? "model" : "model")).replace(/[^\p{L}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").toLowerCase() || "model";
   async function exportFile(kind) {
-    const objs = ed.scene.objects;
+    // what is printed or sent on: the solids that show (no rooms' air, no plot, no hidden things)
+    const objs = ed.scene.objects.filter(o => !ed.isHidden(o) && o.kind !== "room" && o.kind !== "parcel" && o.kind !== "guide");
     if (!objs.length) { toast(s.empty_scene, true); return; }
     const blob = kind === "stl" ? X.stl(objs) : kind === "obj" ? X.obj(objs) : await X.glb(objs);
     X.download(blob, fileBase() + "." + kind);
@@ -340,6 +361,40 @@ export function createUI(root, opts) {
   }
   document.addEventListener("pointerdown", (e) => { if (!lib.hidden && !lib.contains(e.target) && !e.target.closest('[data-act="library"]')) lib.hidden = true; });
 
+  // the hand-in: a plan, the four elevations, the maquette look, a PNG sheet at a scale
+  const sheetMenu = document.createElement("div");
+  sheetMenu.className = "c3-menu c3-sheetmenu"; sheetMenu.hidden = true; root.appendChild(sheetMenu);
+  let sheetScale = 100, sheetPaper = "A3";
+  function toggleSheet(b) {
+    if (!sheetMenu.hidden) { sheetMenu.hidden = true; return; }
+    const views = [["plan", s.v_plan], ["elev_N", s.v_elev_N], ["elev_S", s.v_elev_S], ["elev_E", s.v_elev_E], ["elev_W", s.v_elev_W], ["persp", s.view_persp]];
+    sheetMenu.innerHTML = `<b>${esc(s.sheet)}</b>
+      <div class="c3-sheetviews">${views.map(([k, l]) => `<button type="button" data-sview="${k}">${esc(l)}</button>`).join("")}</div>
+      <label class="c3-check"><input type="checkbox" data-sset="maquette"${ed.maquette ? " checked" : ""}> ${esc(s.maquette)}</label>
+      <label>${esc(s.sheet_scale)} <select data-sset="scale">${[50, 100, 200, 500].map(v => `<option value="${v}"${v === sheetScale ? " selected" : ""}>1:${v}</option>`).join("")}</select></label>
+      <label>${esc(s.sheet_paper)} <select data-sset="paper">${["A3", "A4"].map(v => `<option${v === sheetPaper ? " selected" : ""}>${v}</option>`).join("")}</select></label>
+      <button type="button" class="c3-checkbtn" data-sset="png">${esc(s.sheet_png)}</button>
+      <p class="c3-muted">${esc(s.sheet_note)}</p>`;
+    const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
+    sheetMenu.style.top = (r.bottom - rr.top + 6) + "px"; sheetMenu.style.right = (rr.right - r.right) + "px";
+    sheetMenu.hidden = false;
+  }
+  sheetMenu.addEventListener("click", async (e) => {
+    const v = e.target.closest("[data-sview]");
+    if (v) { if (v.dataset.sview !== "plan") ed.clearSection(); ed.setView(v.dataset.sview); return; }
+    if (e.target.closest('[data-sset="png"]')) {
+      const blob = await ed.exportSheet({ paper: sheetPaper, scale: sheetScale, title: opts.title || "" });
+      X.download(blob, fileBase() + "-" + (ed.view || "pafta") + ".png");
+      ed.exported.add("png"); toast(s.exported.replace("{f}", fileBase() + ".png")); opts.onChange?.("export");
+    }
+  });
+  sheetMenu.addEventListener("change", (e) => {
+    const k = e.target.dataset.sset;
+    if (k === "maquette") ed.setMaquette(e.target.checked);
+    if (k === "scale") sheetScale = Number(e.target.value) || 100;
+    if (k === "paper") sheetPaper = e.target.value;
+  });
+  document.addEventListener("pointerdown", (e) => { if (!sheetMenu.hidden && !sheetMenu.contains(e.target) && !e.target.closest('[data-act="sheet"]')) sheetMenu.hidden = true; });
   // settings: shortcut letters, theme, language
   const menu = $(".c3-menu");
   function toggleMenu(b) {
@@ -407,6 +462,8 @@ export function createUI(root, opts) {
     // "x5" after a copy: five copies in a row (before x locks the axis)
     if ((e.key === "x" && ed.canArray) || ((e.key === "*" || e.key === "/") && ed.hasCopy)) { valueIn.focus(); valueIn.value = e.key; e.preventDefault(); return; }
     if (ed.key(e)) { e.preventDefault(); return; }
+    // Delete, and Backspace (the Mac's delete key): the selection goes
+    if ((e.key === "Backspace" || e.key === "Delete") && !ed.drawing && !ed.dragging && ed.selection.length && (!opts.allowed || opts.allowed("delete"))) { ed.deleteSelection(); e.preventDefault(); return; }
     // a number: into the value box (the tool takes it at Enter)
     if (/^[0-9.,-]$/.test(e.key) && wantsValue()) {
       valueIn.focus();
@@ -433,6 +490,8 @@ export function createUI(root, opts) {
 
   // ---------- state shown ----------
   ed.on("tool", (tl) => {
+    // the wall tool shows its options in the panel
+    if (tl === "wall" || ed.selection.length === 0) drawProps();
     $$(".c3-tool").forEach(b => b.classList.toggle("on", b.dataset.act === tl));
     setHint(tl);
   });
@@ -446,7 +505,7 @@ export function createUI(root, opts) {
   ed.on("change", () => { drawList(); drawProps(); opts.onChange?.("scene"); });
   ed.on("live", () => drawProps(true));
   ed.on("select", () => { drawList(); drawProps(); opts.onChange?.("select"); });
-  ed.on("measure", (d) => toast(s.measure_d.replace("{d}", fmt(d))));
+  ed.on("measure", (d) => toast(s.measure_d.replace("{d}", U.show(d, ed.unit, ui) + " " + ed.unit)));
 
   // ---------- the tree (Ağaç): storeys, things, their parts; guests under their host ----------
   const list = $(".c3-list"), crumbs = $(".c3-crumbs");
@@ -457,7 +516,8 @@ export function createUI(root, opts) {
     const rows = [];
     const row = (o, depth, guest) => {
       const isC = K.KINDS[K.kindOf(o.kind)].container, here = o.id === inside;
-      const small = o.curve ? s.curve.toLocaleLowerCase(ui === "tr" ? "tr" : "en") : isC ? kindName(o.kind) : o.mesh.f.length ? kindName(o.kind) : kindName(o.kind);
+      // a storey shows its level as architects write it: ±0,00 / +3,00
+      const small = o.kind === "storey" ? kotText(o.elevation || 0) : o.curve ? s.curve.toLocaleLowerCase(ui === "tr" ? "tr" : "en") : kindName(o.kind);
       rows.push(`<li style="padding-left:${depth * 14}px" class="${here ? "here" : ""}"><button type="button" class="c3-eye${o.hidden ? " off" : ""}" data-eye="${o.id}" data-tip="eye" aria-label="${esc(o.hidden ? s.show : s.hide)}">${icon(o.hidden ? "eye_off" : "eye")}</button>`
         + `<button type="button" data-id="${o.id}" class="${ids.has(o.id) ? "on" : ""}">${guest ? "<em>↳</em>" : ""}<i style="background:${isC && o.kind === "storey" ? "transparent" : o.color}"></i><span>${esc(o.name)}</span><small>${esc(small)}</small></button></li>`);
       // what is in it: a storey always shows its things; a thing with parts only when the reader is in it
@@ -502,12 +562,57 @@ export function createUI(root, opts) {
   // ---------- the properties: Ad, Nedir?, Yer, Ölçüler, Tip ----------
   const props = $(".c3-props");
   let paramScope = null;     // for a library item's sizes: "all" | "one"
+  // more for the scene panel: the room schedule (mahal listesi) with the storeys' gross areas, and zoning
+  const pct = (x) => U.show(x * 100, "cm", ui, 2);
+  const nr = (x, d = 2) => U.show(x, "cm", ui, d);
+  function imarHtml(im) {
+    if (!im) return "";
+    const ok = (b) => `<b class="${b ? "c3-good" : "c3-bad"}">${esc(b ? s.imar_ok : s.imar_bad)}</b>`;
+    return `<h3 class="c3-sub">${esc(s.imar_t)}</h3><table class="c3-table">
+      <tr><td>${esc(s.parcel_area)}</td><td>${areaText(im.parcelArea)}</td></tr>
+      <tr><td>${esc(s.footprint_a)}</td><td>${areaText(im.footprint)}</td></tr>
+      <tr><td>TAKS</td><td>${nr(im.taks, 2)} / ${nr(im.limits.taks, 2)} ${ok(im.ok.taks)}</td></tr>
+      <tr><td>KAKS</td><td>${nr(im.kaks, 2)} / ${nr(im.limits.kaks, 2)} ${ok(im.ok.kaks)}</td></tr>
+      <tr><td>${esc(s.bldg_h)}</td><td>${nr(im.height / 100, 2)} / ${nr(im.limits.hmax / 100, 2)} m ${ok(im.ok.hmax)}</td></tr>
+      <tr><td>${esc(s.setbacks_t)}</td><td>${ok(im.ok.setbacks)}</td></tr></table>
+      ${im.outside && im.outside.length ? `<p class="c3-muted">${esc(s.imar_out)} ${im.outside.map(esc).join(", ")}</p>` : ""}`;
+  }
+  // the geometry engine (for areas) loads a little after the page; the panel shows the figures then
+  setTimeout(() => AR.ready().then(() => drawProps(), () => { }), 1200);
+  let sceneExtra = () => {
+    let t, im = null;
+    try { t = AR.roomTable(ed.scene); } catch { return ""; }
+    try { im = AR.imar(ed.scene); } catch { im = null; }
+    const rows = t.rows.map(r => `<tr><td>${esc(r.name)}${r.storey ? ` <small>${esc(r.storey)}</small>` : ""}</td><td>${areaText(r.area)}</td></tr>`).join("");
+    const sts = ed.scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0));
+    const gross = (sts.length ? sts : [{ id: "", name: s.scene_root }]).map(st => { let g = 0; try { g = AR.grossArea(ed.scene, st.id); } catch { g = 0; } return g ? `<tr><td>${esc(s.gross_n)} · ${esc(st.name)}</td><td>${areaText(g)}</td></tr>` : ""; }).join("");
+    return (t.rows.length || gross ? `<h3 class="c3-sub">${esc(s.rooms_list)}</h3><table class="c3-table"><tr><th>${esc(s.rl_room)}</th><th>${esc(s.rl_area)}</th></tr>${rows}
+      ${t.rows.length ? `<tr class="c3-sum"><td>${esc(s.rl_total)}</td><td>${areaText(t.total.area)}</td></tr>` : ""}${gross}</table>` : "") + imarHtml(im);
+  };
   // the storey the reader went into (its panel shows when nothing is selected)
   const storeyIn = () => { const o = ed.inside && ed.scene.objects.find(x => x.id === ed.inside); return o && o.kind === "storey" ? o : null; };
   function drawProps(live) {
     if (live && props.contains(document.activeElement)) return;
     const sc = ed.scene, sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : [];
-    if (!sel.length) { props.innerHTML = `<p class="c3-muted">${esc(s.none_selected)}</p>`; return; }
+    // the wall tool: its type, thickness and side, chosen before drawing
+    if (ed.tool === "wall" && !ed.drawing && !ed.selection.length) {
+      const w = ed.wallOpts;
+      props.innerHTML = `<h3 class="c3-sub">${esc(s.wall_opts)}</h3>
+        <label class="c3-row"><span>${esc(s.wall_type)}</span><select data-p="wtype">${[...Object.keys(ed.WALL_TYPES), "custom"].map(k => `<option value="${k}"${w.type === k ? " selected" : ""}>${esc(s["wt_" + k])}${ed.WALL_TYPES[k] ? " (" + U.show(ed.WALL_TYPES[k], ed.unit, ui) + " " + ed.unit + ")" : ""}</option>`).join("")}</select></label>
+        <label class="c3-row"><span>${esc(s.sz_thickness)} <small>${esc(ed.unit)}</small></span><input data-p="wthick" type="text" inputmode="decimal" value="${U.show(w.thickness, ed.unit, ui)}"></label>
+        <div class="c3-seg" data-tip="wjustify"><span>${esc(s.wall_justify)}</span>${["left", "axis", "right"].map(k => `<button type="button" data-wjust="${k}" class="${w.justify === k ? "on" : ""}">${esc(s["wj_" + k])}</button>`).join("")}</div>
+        <p class="c3-muted">${esc(s.wall_opts_note)}</p>`;
+      return;
+    }
+    // nothing selected: the scene's own settings (north) and what is in it
+    if (!sel.length) {
+      props.innerHTML = `<p class="c3-muted">${esc(s.none_selected)}</p>
+        <h3 class="c3-sub">${esc(s.scene_panel)}</h3>
+        <label class="c3-row" data-tipraw="${esc(s.north_tip)}"><span>${esc(s.north)} <small>°</small></span><input data-p="north" type="text" inputmode="decimal" value="${U.show(ed.north, "cm", ui, 1)}"></label>
+        ${ed.guideCount ? `<p class="c3-muted">${esc(s.guides_n.replace("{n}", ed.guideCount))} <button type="button" class="c3-mini" data-act="clearguides">${esc(s.guides_clear)}</button></p>` : ""}
+        ${sceneExtra ? sceneExtra() : ""}`;
+      return;
+    }
     if (ed.mode !== "object" && ed.selection.length) {
       const kind = sel[0].kind, c = ed.selectedCentre() || [0, 0, 0];
       props.innerHTML = `<p>${esc(s["sel_" + { face: "faces", edge: "edges", vertex: "verts" }[kind]].replace("{n}", sel.length))}</p>${triple("centre", s.centre, c)}${scopeChip()}`;
@@ -528,8 +633,17 @@ export function createUI(root, opts) {
       html += `<h3 class="c3-sub">${esc(s.sizes)}</h3>
         <label class="c3-row"><span>${esc(s.elevation)} <small>${esc(ed.unit)}</small></span><input data-p="elevation" type="text" inputmode="decimal" value="${U.show(o.elevation || 0, ed.unit, ui)}"></label>
         <label class="c3-row"><span>${esc(s.storey_height)} <small>${esc(ed.unit)}</small></span><input data-p="sheight" type="text" inputmode="decimal" value="${U.show(o.height || 300, ed.unit, ui)}"></label>
+        <p class="c3-muted">${esc(s.storey_note.replace("{k}", kotText(o.elevation || 0)).replace("{h}", kotText(o.height || 300).replace(/^[+±]/, "")).replace("{w}", U.show(Math.max(20, (o.height || 300) - 20) / 100, "cm", ui, 2)))}</p>
         <p class="c3-muted">${esc(countKinds(o))}</p>
+        <p><button type="button" class="c3-mini" data-act="copystorey" data-id="${esc(o.id)}" data-tip="copystorey">${esc(s.copy_storey)}</button> <button type="button" class="c3-mini" data-act="storeybelow" data-tip="storeybelow">${esc(s.storey_below)}</button></p>
         <button type="button" class="c3-mini c3-danger" data-act="delstorey" data-id="${esc(o.id)}" data-tip="delstorey">${esc(s.del_storey)}</button>`;
+      props.innerHTML = html; return;
+    }
+    if (o.kind === "parcel" && o.recipe) {
+      const p = o.recipe.params, LEN = ["front", "side", "rear", "hmax"];
+      let im = null;
+      try { im = AR.imar(sc, o.id); } catch { im = null; }
+      html += ["front", "side", "rear", "taks", "kaks", "hmax", "frontEdge"].map(k => `<label class="c3-row"><span>${esc(s["p_" + k])}${LEN.includes(k) ? ` <small>${esc(ed.unit)}</small>` : ""}</span><input data-p="parcel" data-k="${k}" type="text" inputmode="decimal" value="${LEN.includes(k) ? U.show(p[k] || 0, ed.unit, ui) : nr(p[k] || 0, 2)}"></label>`).join("") + imarHtml(im);
       props.innerHTML = html; return;
     }
     if (o.recipe && !R.isSized(o.recipe)) {
@@ -538,7 +652,9 @@ export function createUI(root, opts) {
       html += `${triple("pos", s.position, o.pos)}
         <h3 class="c3-sub">${esc(s.type)} <small>${twins > 1 ? esc(s.twins_n.replace("{n}", twins)) : ""}</small></h3>
         ${twins > 1 ? `<div class="c3-seg" data-tip="scope"><span>${esc(s.scope_q)}</span><button type="button" data-pscope="all" class="${sc0 === "all" ? "on" : ""}">${esc(s.scope_all)}</button><button type="button" data-pscope="one" class="${sc0 === "one" ? "on" : ""}">${esc(s.scope_one)}</button></div>` : ""}
-        ${Object.keys(p).map(k => `<label class="c3-row"><span>${esc(s["p_" + k] || k)}${COUNTS.includes(k) ? "" : ` <small>${esc(ed.unit)}</small>`}</span><input data-p="lib" data-k="${k}" type="text" inputmode="decimal" value="${COUNTS.includes(k) ? p[k] : U.show(p[k], ed.unit, ui)}"></label>`).join("")}`;
+        ${Object.keys(p).map(k => `<label class="c3-row"><span>${esc(s["p_" + k] || k)}${COUNTS.includes(k) ? "" : ` <small>${esc(ed.unit)}</small>`}</span><input data-p="lib" data-k="${k}" type="text" inputmode="decimal" value="${COUNTS.includes(k) ? p[k] : U.show(p[k], ed.unit, ui)}"></label>`).join("")}
+        ${(() => { const g = ed.guestOffsets(o.id); return g ? `<label class="c3-row"><span>${esc(s.off_left)} <small>${esc(ed.unit)}</small></span><input data-p="gleft" type="text" inputmode="decimal" value="${U.show(g.left, ed.unit, ui)}"></label><label class="c3-row"><span>${esc(s.off_right)} <small>${esc(ed.unit)}</small></span><input data-p="gright" type="text" inputmode="decimal" value="${U.show(g.right, ed.unit, ui)}"></label>` : ""; })()}
+        ${o.kind === "window" || o.kind === "door" ? `<p class="c3-muted">${esc(s.head_h)} ${U.show((o.kind === "window" ? p.sill || 0 : 0) + (p.height || 0), ed.unit, ui)} ${esc(ed.unit)}</p>` : ""}`;
       props.innerHTML = html; return;
     }
     if (isC) {
@@ -546,18 +662,25 @@ export function createUI(root, opts) {
       props.innerHTML = html; return;
     }
     if (R.isSized(o.recipe)) {
-      const r = o.recipe, p = r.params, spec = R.RECIPES[r.type], ms = R.measures(r), LBL = { length: s.sz_length, height: s.sz_height, thickness: s.sz_thickness, width: s.sz_width, depth: s.sz_depth };
-      const piece = r.type === "wall" ? (p.path.length === 2 && !p.closed ? ["length", "height"] : ["height"]) : r.type === "room" ? ["height"] : [];
+      const r = o.recipe, p = r.params, spec = R.RECIPES[r.type], ms = R.measures(r), LBL = { length: s.sz_length, height: s.sz_height, thickness: s.sz_thickness, width: s.sz_width, depth: s.sz_depth, rise: s.sz_rise, run: s.sz_run, landing: s.sz_landing, pitch: s.sz_pitch, overhang: s.sz_overhang, parapet: s.sz_parapet };
+      const piece = r.type === "wall" ? (p.path.length === 2 && !p.closed ? ["length", "height"] : ["height"]) : r.type === "room" || r.type === "column" ? ["height"]
+        : r.type === "stairs" ? ["rise", "run", "width", "landing"] : r.type === "roof" ? ["pitch", "overhang", "thickness", "parapet"] : [];
+      // a choice among words: a stair's shape, a roof's form, a wall's side
+      const pick = (k, opts2) => `<label class="c3-row"><span>${esc(s["sz_" + k])}</span><select data-p="sizedpick" data-k="${k}">${opts2.map(v => `<option value="${v}"${(p[k] || opts2[0]) === v ? " selected" : ""}>${esc(s[k + "_" + v])}</option>`).join("")}</select></label>`;
+      const picks = r.type === "stairs" ? pick("shape", ["straight", "L", "U"]) : r.type === "roof" ? pick("form", ["flat", "shed", "gable", "hip"]) : r.type === "wall" && !p.closed ? pick("justify", ["axis", "left", "right"]) : "";
+      // a stair: its risers and treads, and whether 2R + G is within 60-65 cm (green) or not (red)
+      const stairLine = r.type === "stairs" ? `<p class="${ms.ok ? "c3-good" : "c3-bad"}">${esc(s.stair_line.replace("{n}", ms.risers).replace("{r}", U.show(ms.riser, "cm", ui, 1)).replace("{g}", U.show(ms.tread, "cm", ui, 1)).replace("{b}", U.show(ms.blondel, "cm", ui, 1)))}</p>` : "";
       const sc0 = paramScope || (twins > 1 && K.KINDS[K.kindOf(o.kind)].together ? "all" : "one");
-      const field = (k, v) => `<label class="c3-row"><span>${esc(LBL[k])} <small>${esc(ed.unit)}</small></span><input data-p="sized" data-k="${k}" type="text" inputmode="decimal" value="${U.show(v, ed.unit, ui)}"></label>`;
+      const field = (k, v) => k === "pitch" ? `<label class="c3-row"><span>${esc(LBL[k])} <small>°</small></span><input data-p="sized" data-k="${k}" type="text" inputmode="decimal" value="${U.show(v || 0, "cm", ui, 1)}"></label>`
+        : `<label class="c3-row"><span>${esc(LBL[k])} <small>${esc(ed.unit)}</small></span><input data-p="sized" data-k="${k}" type="text" inputmode="decimal" value="${U.show(v || 0, ed.unit, ui)}"></label>`;
       html += `<label class="c3-row"><span>${esc(s.color)}</span><input data-p="color" type="color" value="${o.color}" data-tip="color"></label>
         ${triple("pos", s.position, o.pos)}
         <h3 class="c3-sub">${esc(s.sizes)} <small>${esc(s.sized_note)}</small></h3>
-        ${piece.map(k => field(k, ms[k])).join("")}
+        ${picks}${piece.map(k => field(k, ms[k] != null && k !== "landing" ? ms[k] : p[k])).join("")}${stairLine}
         <h3 class="c3-sub">${esc(s.type)} <small>${twins > 1 ? esc(s.twins_n.replace("{n}", twins)) : esc(s.twin_none)}</small></h3>
         ${twins > 1 && spec.perType.length ? `<div class="c3-seg" data-tip="scope"><span>${esc(s.scope_q)}</span><button type="button" data-pscope="all" class="${sc0 === "all" ? "on" : ""}">${esc(s.scope_all)}</button><button type="button" data-pscope="one" class="${sc0 === "one" ? "on" : ""}">${esc(s.scope_one)}</button></div>` : ""}
         ${spec.perType.map(k => field(k, p[k])).join("")}
-        <p class="c3-muted">${ms.length != null && !piece.includes("length") ? esc(s.sz_length) + " " + U.show(ms.length, ed.unit, ui) + " " + ed.unit + " · " : ""}${ms.area != null ? esc(s.sz_area) + " " + U.show(ms.area / U.UNITS[ed.unit] ** 2 * U.UNITS[ed.unit], ed.unit, ui, 2) + " " + ed.unit + "² · " : ""}${ms.volume != null ? esc(s.sz_volume) + " " + U.show(ms.volume / U.UNITS[ed.unit] ** 3 * U.UNITS[ed.unit], ed.unit, ui, 3) + " " + ed.unit + "³" : ""}</p>`;
+        <p class="c3-muted">${ms.length != null && !piece.includes("length") ? esc(s.sz_length) + " " + U.show(ms.length, ed.unit, ui) + " " + ed.unit + " · " : ""}${ms.area != null ? esc(s.sz_area) + " " + areaText(ms.area) + " · " : ""}${ms.volume != null ? esc(s.sz_volume) + " " + volText(ms.volume) : ""}</p>`;
       props.innerHTML = html; return;
     }
     if (o.kind === "opening") {
@@ -582,6 +705,11 @@ export function createUI(root, opts) {
       ${o.wasSized ? `<p class="c3-muted">${esc(s.was_sized)} <button type="button" class="c3-mini" data-act="backsized" data-tip="backsized">${esc(s.back_sized)}</button></p>` : ""}`;
     props.innerHTML = html;
   }
+  // areas and volumes of buildings: always in m² and m³, as architects read them, whatever the unit
+  // a level in metres, signed, two decimals: ±0,00, +3,00, -2,80
+  const kotText = (cm) => { const v = Math.round(cm) / 100, t = Math.abs(v).toFixed(2); return (Math.abs(v) < 0.005 ? "±" : v > 0 ? "+" : "-") + (ui === "tr" ? t.replace(".", ",") : t); };
+  const areaText = (cm2) => U.show(cm2 / 1e4, "cm", ui, 2) + " m²";
+  const volText = (cm3) => U.show(cm3 / 1e6, "cm", ui, 2) + " m³";
   // the twins question after a change of shape: all of them, or this one alone
   function scopeChip() {
     const sc = ed.scope;
@@ -597,6 +725,8 @@ export function createUI(root, opts) {
   }
   ed.on("scope", () => drawProps());
   props.addEventListener("click", (e) => {
+    const w = e.target.closest("[data-wjust]");
+    if (w) { ed.setWallOpts({ justify: w.dataset.wjust }); drawProps(); return; }
     const b = e.target.closest("[data-scope], [data-pscope]");
     if (!b) return;
     if (b.dataset.scope) ed.flipScope(b.dataset.scope);
@@ -611,6 +741,16 @@ export function createUI(root, opts) {
   props.addEventListener("change", (e) => {
     const inp = e.target, p = inp.dataset.p, sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : [];
     if (!p) return;
+    if (p === "wtype") { ed.setWallOpts({ type: inp.value }); drawProps(); return; }
+    if (p === "wthick") { const v = U.parseLength(inp.value, ed.unit); if (v != null && v > 0) ed.setWallOpts({ thickness: v }); drawProps(); return; }
+    if (p === "parcel") {
+      const k = inp.dataset.k, LEN = ["front", "side", "rear", "hmax"], v = LEN.includes(k) ? U.parseLength(inp.value, ed.unit) : U.parseNumber(inp.value);
+      if (v != null && v >= 0 && sel.length) ed.setRecipeParams(sel[0].id, { [k]: k === "frontEdge" ? Math.round(v) : v });
+      drawProps(); return;
+    }
+    if (p === "sizedpick") { if (sel.length) ed.setSized(sel[0].id, { [inp.dataset.k]: inp.value }, "one"); return; }
+    if (p === "north") { const v = U.parseNumber(inp.value); if (v != null) ed.setNorth(v); return; }
+    if (p === "gleft" || p === "gright") { const v = U.parseLength(inp.value, ed.unit); if (v != null && sel.length) ed.setGuestOffset(sel[0].id, p === "gleft" ? "left" : "right", v); return; }
     if (p === "centre") {
       const vals = [...props.querySelectorAll('[data-p="centre"]')].map(x => U.parseLength(x.value, ed.unit));
       if (vals.every(x => x != null)) ed.moveSelectionTo(vals);
@@ -624,13 +764,14 @@ export function createUI(root, opts) {
     if (p === "elevation" || p === "sheight") {
       const v = U.parseLength(inp.value, ed.unit);
       if (v == null) { drawProps(); return; }
-      if (p === "sheight") ed.edit(o.id, (x) => { x.height = Math.max(1, v); });
-      else ed.moveBy([0, 0, v - (o.elevation || 0)], o.id);
+      // the storeys above follow (a chain), and what reached the slab above grows with it
+      if (p === "sheight") ed.setStorey(o.id, { height: v });
+      else ed.setStorey(o.id, { elevation: v });
       return;
     }
     if (p === "sized") {
-      const k = inp.dataset.k, v = U.parseLength(inp.value, ed.unit);
-      if (v == null || v <= 0) { drawProps(); return; }
+      const k = inp.dataset.k, v = k === "pitch" ? U.parseNumber(inp.value) : U.parseLength(inp.value, ed.unit);
+      if (v == null || v < 0 || (v === 0 && !["landing", "parapet", "overhang"].includes(k))) { drawProps(); return; }
       const r = o.recipe, spec = R.RECIPES[r.type], scope = paramScope || (ed.instancesOf(o) > 1 && K.KINDS[K.kindOf(o.kind)].together ? "all" : "one");
       if (k === "length") {
         // the wall's far end moves along it
@@ -662,17 +803,29 @@ export function createUI(root, opts) {
   props.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); e.stopPropagation(); });
 
   // ---------- tools a lesson allows (data-tools) ----------
+  // the tool set chosen in the toolbar (kept in this browser); a lesson's own tools come first
+  let lessonTools = null, toolset = TOOLSETS[localStore("toolset")] !== undefined ? localStore("toolset") : "arch";
+  const setSel = $(".c3-set");
+  setSel.value = toolset;
+  setSel.addEventListener("change", () => { toolset = setSel.value; if (!opts.embed) localStore("toolset", toolset); limitTools(lessonTools); ed.canvas.focus({ preventScroll: true }); });
   function limitTools(allow) {
-    const set = allow && allow.length ? new Set(allow) : null;
+    lessonTools = allow && allow.length ? allow : null;
+    // a lesson's tools, else the chosen set (all: everything)
+    const set = lessonTools ? new Set(lessonTools) : TOOLSETS[toolset] ? new Set(TOOLSETS[toolset]) : null;
+    setSel.hidden = !!lessonTools;
+    // the selection modes (object, face, edge, point) only with every tool shown, or when a lesson names them
+    $(".c3-modes").hidden = !!set && !(lessonTools && lessonTools.some(a => a.startsWith("mode")));
     $$(".c3-tools .c3-b").forEach(b => { b.hidden = !!set && !set.has(b.dataset.act) && b.dataset.act !== "select"; });
     $$(".c3-tools hr").forEach(h => {
       let n = h.nextElementSibling, any = false;
       while (n && n.tagName !== "HR") { if (!n.hidden) any = true; n = n.nextElementSibling; }
       h.hidden = !any;
     });
-    opts.allowed = (a) => !set || set.has(a) || a === "select" || a.startsWith("mode_") || a.startsWith("view_") || a === "frame";
+    // keys follow the lesson's tools; a tool set only tidies the toolbar (every key still works)
+    const keys = lessonTools ? set : null;
+    opts.allowed = (a) => !keys || keys.has(a) || a === "select" || a.startsWith("mode_") || a.startsWith("view_") || a === "frame";
     // a lesson that gives its tools: "Kat ekle" only when it names it
-    $(".c3-addstorey").hidden = !!set && !set.has("addstorey");
+    $(".c3-addstorey").hidden = !!lessonTools && !lessonTools.includes("addstorey");
   }
 
   // ---------- the task ----------
@@ -698,6 +851,9 @@ export function createUI(root, opts) {
     resEl.innerHTML = ""; resEl.className = "c3-result";
     ed.resize();
     runChecks();
+    // area and zoning rules need the geometry engine: loaded, then checked again
+    const mine = rules;
+    prepare(rules).then(() => { if (rules === mine) runChecks(); }, () => { });
   }
   function state() {
     return { scene: ed.scene, unit: taskUnit, selected: ed.mode === "object" ? ed.selectedObjects().map(o => o.name) : [], view: ed.view, views: ed.views, exported: ed.exported };

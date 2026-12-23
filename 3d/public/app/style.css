@@ -74,6 +74,26 @@ button, input, select { font: inherit; color: inherit; }
 .c3-tag { position: absolute; z-index: 3; pointer-events: none; padding: 2px 7px; border-radius: 5px; background: var(--tip); color: var(--tip-text); font-size: 12px; white-space: nowrap; }
 .c3-mlabel { position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%, -130%); padding: 3px 8px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .c3-mini.c3-danger { margin-top: 8px; color: var(--bad); border-color: var(--bad); }
+.c3-axistag { position: absolute; z-index: 2; width: 22px; height: 22px; margin: -11px 0 0 -11px; border: 1.5px solid #8a6fd0; border-radius: 50%; background: var(--panel); color: var(--text); font: 700 11px/19px system-ui, sans-serif; text-align: center; pointer-events: none; }
+.c3-axistag[hidden] { display: none; }
+.c3-sheetmenu { min-width: 230px; }
+.c3-sheetviews { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 6px 0; }
+.c3-sheetviews button { padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); cursor: pointer; font-size: 12px; }
+.c3-sheetviews button:hover { background: var(--hover); }
+.c3-roomtag { position: absolute; z-index: 2; transform: translate(-50%, -50%); padding: 2px 6px; border-radius: 5px; background: color-mix(in srgb, var(--panel) 82%, transparent); color: var(--text); font: 11px/1.25 system-ui, sans-serif; text-align: center; pointer-events: none; white-space: nowrap; }
+.c3-roomtag b { display: block; font-weight: 600; }
+.c3-roomtag[hidden] { display: none; }
+.c3-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 2px 0 6px; }
+.c3-table td, .c3-table th { padding: 2px 4px; border-bottom: 1px solid var(--line); text-align: left; }
+.c3-table td:last-child, .c3-table th:last-child { text-align: right; white-space: nowrap; }
+.c3-table small { color: var(--muted); }
+.c3-table .c3-sum td { font-weight: 600; }
+.c3-good { color: var(--ok); } .c3-bad { color: var(--bad); }
+.c3-north { position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 40px; height: 40px; color: var(--text); pointer-events: none; opacity: .8; }
+.c3-north svg { width: 40px; height: 40px; transform: rotate(var(--a, 0deg)); }
+.c3-north b { position: absolute; left: 0; right: 0; top: 50%; transform: translate(calc(sin(var(--a, 0deg)) * 26px), calc(-50% - cos(var(--a, 0deg)) * 26px)); text-align: center; font: 700 11px/1 system-ui, sans-serif; }
+.c3-set { grid-column: 1 / -1; margin: 2px 2px 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); font: 600 12px/1.2 system-ui, sans-serif; }
+.c3-set[hidden], .c3-modes[hidden] { display: none; }
 .c3-sectionchip { position: absolute; left: 8px; bottom: 8px; z-index: 3; display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); font-size: 12.5px; cursor: pointer; }
 .c3-sectionchip[hidden] { display: none; }
 .c3-sectionchip:hover { background: var(--hover); }

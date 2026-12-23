@@ -37,8 +37,22 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Dikdörtgen, Daire, Çizgi: yere çizilen yüz bir nesne olur; bir yüzün üzerine çizilen şekil o yüzü
   böler (`boolean.js` `splitFace`, manifold-3d'nin 2B işlemleriyle). Bölünen yüz içeri itilip öbür
   tarafa ulaşınca açıklık açılır (`punchThrough`): kapı, pencere.
-- Çek-it, Uzat, İçe kopyala, Ölç; birleştirme, çıkarma, kesişim.
-- Bileşen: aynı mesh'i paylaşan kopyalar (birini değiştirince hepsi değişir); Benzersiz yap.
+- Çek-it, Uzat, İçe kopyala; birleştirme, çıkarma, kesişim.
+- Şerit metre: iki nokta arası mesafe; bir kenardan başlayınca ona paralel yardımcı çizgi bırakır
+  (uzaklık yazılır). Yardımcı çizgiler ve kesişimleri yakalanır; Shift basılıyken hiza kilitlenir.
+- Mimari: Duvar (tip ve kalınlık, sol yüz / eksen / sağ yüz hizası, L ve T birleşimleri), Döşeme
+  (üst yüzü kat kotunda), Mekan (duvarların içine tek tıkla net alanı doldurur), Kolon, Aks (1, 2... /
+  A, B... adlı yardımcı çizgiler), Çatı (düz parapetli, tek eğimli, beşik, kırma), Merdiven (kat
+  yüksekliğinden rıht ve basamak, 2R+G, sahanlık; üst döşemede merdiven boşluğu), Parsel (çekme
+  mesafeleri, TAKS, KAKS, Hmax), Kütüphane (pencere ve kapı duvara konur; parapet kat kotundan).
+- Araç takımları: Mimari (varsayılan), Kütle, Arazi, Hepsi; seçim kipleri yalnız Hepsi'de görünür.
+- Katlar zincirdir: kat yüksekliği değişince üsttekiler kayar, üst döşemeye uzanan duvar, mekan,
+  kolon ve merdivenler birlikte değişir; kat üste kopyalanır (tip kat), alta bodrum eklenir.
+- Pafta: plan (kat kotundan 1,20 m'de kesit, kesilen duvarlar poşeli), dört cephe (kuzeye göre),
+  güneş gölgeli beyaz maket, A3/A4 PNG 1:50-1:500 ölçekte; mahal listesi, katların brüt alanı ve
+  imar tablosu panelde.
+- Eşler: kopyalar aynı tipin eşidir (birini değiştirmek Hepsi ya da Yalnız bu); Eş yap ayrılmış
+  kopyaları yeniden bağlar.
 - Gövde denetimi (açık kenarlar kırmızı), Gövdeyi onar, Temizle (aynı düzlemdeki yüzleri birleştirir).
 - Birimler (m/cm/mm, "4,5 m" gibi birimli giriş), ölçeğe göre büyüyen ızgara, iki fare düzeni
   (Kolay; CAD: orta tuş döndürür, sol tuş kutuyla seçer).
@@ -50,14 +64,14 @@ Grup, bileşen ve katman yok. Her şey bir nesnedir ve dört soruyu dört alanla
 
 | Soru | Alan | Kullanıcının gördüğü |
 |---|---|---|
-| Nedir? | `kind` | panelde "Nedir?": Biçim, Duvar, Döşeme, Kolon, Pencere, Mobilya, Mekan, Takım, Kat... |
-| Nereye ait? | `parent` | tek ağaç: Kat › Takım › parça; çift tıklama içine girer, Esc çıkar, dışarısı soluk |
+| Nedir? | `kind` | panelde "Nedir?": Genel, Duvar, Döşeme, Kolon, Pencere, Mobilya, Mekan, Grup, Kat, Parsel... |
+| Nereye ait? | `parent` | tek ağaç: Kat › Grup › parça; çift tıklama içine girer, Esc çıkar, dışarısı soluk |
 | Neyle aynı? | `type` | kopya her zaman eştir; biçim değişince "Hepsi / Yalnız bu" (yerleştirilen şeylerde Hepsi önce seçili) |
 | Neyin içinde? | `host` + `void` | pencere, kapı, boşluk duvara bağlıdır; açıklık türetilir: taşınınca taşınır, silinince duvar kapanır |
 
 Katlar (`storey`) kotlu birer nesnedir; ilk kat eklenince var olan her şey Zemin Kat olur, yeni
 çizimler içinde bulunulan katın döşemesine yapılır. Eski sahneler okunurken `comp` tipe, `group`
-bir Takım'a çevrilir. Ayrıntılı gerekçe oturum notunda: architect-object-model.md.
+bir Gruba çevrilir. Eski adlar (Biçim, Takım, Boşluk, Kılavuz) kontrollerde hala tanınır.
 
 Ölçülü biçimler (app/recipes.js): Duvar (yol, kalınlık, yükseklik), Döşeme (taslak, kalınlık),
 Mekan (taslak, yükseklik; saydam hava hacmi, alanı ve hacmi panelde), Kolon (genişlik, derinlik,
@@ -106,11 +120,16 @@ faces(Kutu) = 6</pre>
   `area(Mekan "Salon") >= 12`; `=`, `>=`, `<=`,
   `± tolerans`. Çerçeve her değişiklikten sonra kontrol eder; görev bitince şerit yeşile döner,
   "Kontrol et" eksik olanı kırmızıyla söyler. Sayfa `compu3d:check` olayını (`detail.ok`) dinleyebilir.
-- `data-tools`: gösterilecek araçlar (`select move rotate scale rect circle line pushpull extrude
-  inset measure box cylinder sphere plane union difference intersection duplicate component unique
-  repair cleanup delete`); Seç, kipler ve görünümler hep vardır. `data-nav="cad"`: CAD fare düzeni.
+- `data-tools`: gösterilecek araçlar (`select move rotate scale wall slab room column axis parcel
+  rect circle line spline pushpull extrude inset measure sculpt section library box cylinder sphere
+  plane groundgrid roof union difference intersection face_from weld sweep terrain stamp drape detail
+  flip round chamfer assembly breakapart duplicate twin repair cleanup delete addstorey`, kipler için
+  `mode_face` gibi); verilmezse Mimari takımı görünür. `data-nav="cad"`: CAD fare düzeni.
 - Birim: sahne JSON'unun `"unit"` alanı (`m`, `cm`, `mm`); sayılar, okurun yazdığı değerler ve
-  kontroller o birimdedir. Bileşenler: `"comp"` ve paylaşılan mesh'ler için `"defs"`.
+  kontroller dersin birimindedir (okur birimi değiştirse de). Eşler `"type"` ve paylaşılan mesh'ler
+  için `"defs"`; kendi deliği olan bir eş kendi mesh'ini taşır. `"north"`: kuzey açısı, `"guides"`:
+  yardımcı çizgiler ve akslar. İmar kontrolleri: `taks()`, `kaks()`, `hmax()`, `cekme()`,
+  `brut(kat = "1. Kat")`, `netarea(Mekan "Salon")`, `taban()`.
 - "3d.compu.tr'de aç" sahneyi okurun bıraktığı haliyle, görevle birlikte bağlantının içinde taşır
   (`#x=`, deflate-raw + base64url); kendini yalıtan sayfalarda (COOP) da çalışır.
 - Sayfada en fazla 3 çerçeve yüklü kalır (tarayıcılar aynı anda az sayıda 3B görünüme izin verir).
@@ -153,7 +172,7 @@ Ayrıntılı ihtiyaç kataloğu ve kaynaklar oturum notlarında: plugin-goals.md
 
 Kütüphane (kendi ölçülü üreticilerimiz, model dosyası yok): pencere, kapı, masa, sandalye, koltuk,
 yatak, dolap, kitaplık, mutfak tezgahı, merdiven, saksı bitki. Öğeler grup olarak gelir, ölçüleri
-panelden değişir; aynı öğenin kopyaları birlikte değişir ("Bu öğeyi ayır" ile ayrılır).
+panelden değişir; aynı öğenin kopyaları birlikte değişir (Hepsi / Yalnız bu; Eş yap ile yeniden bağlanır).
 
 ## SketchUp eleştirilerine cevaplarımız
 

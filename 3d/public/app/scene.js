@@ -24,12 +24,13 @@ import { KINDS, kindOf, LIB_KIND } from "./kinds.js";
 export const COLORS = ["#4f7cff", "#e5533d", "#2fae6a", "#f2a516", "#9a5cf5", "#1fb5c9", "#e04f9a", "#8a8f99"];
 export const MAX_OBJECTS = 5000;
 // library sizes that are counts, not lengths (they are not scaled by the unit)
-export const COUNTS = ["panes", "seats", "doors", "shelves", "steps"];
+// sizes that are not lengths: counts, ratios (a plot's TAKS and KAKS), angles (a roof's pitch), an edge's number
+export const COUNTS = ["panes", "seats", "doors", "shelves", "steps", "taks", "kaks", "pitch", "frontEdge", "risers"];
 // a recipe's sizes in another unit: lengths and points scaled, counts and yes/no kept
 export function scaleParams(p, f, round) {
   const one = (x) => (round ? Math.round(x * f * 1e6) / 1e6 || 0 : x * f);
   return Object.fromEntries(Object.entries(p || {}).map(([a, b]) => [a,
-    typeof b === "boolean" || COUNTS.includes(a) ? b
+    typeof b === "boolean" || typeof b === "string" || COUNTS.includes(a) ? b
       : Array.isArray(b) ? b.map(q => (Array.isArray(q) ? q.map(x => one(Number(x))) : one(Number(q))))
       : one(Number(b))]));
 }
@@ -83,6 +84,10 @@ const ID = /^[A-Za-z0-9_-]{1,40}$/;
 export function parse(j, names = {}) {
   const unit = unitOf(j && j.unit), k = UNITS[unit];
   const out = { unit, objects: [] };
+  // north: where north is, degrees clockwise from the +y axis seen from above (0: +y is north)
+  if (j && Number.isFinite(Number(j.north)) && Number(j.north) % 360) out.north = ((Number(j.north) % 360) + 360) % 360;
+  // guide lines (the tape's dashed lines): a point and a direction each, in the scene's unit
+  if (j && Array.isArray(j.guides)) out.guides = j.guides.slice(0, 500).map(g => g && Array.isArray(g.p) && Array.isArray(g.d) ? { p: g.p.slice(0, 3).map(x => Number(x) * k), d: M.norm(g.d.slice(0, 3).map(Number)) } : null).filter(g => g && g.p.every(Number.isFinite) && g.d.every(Number.isFinite) && M.len(g.d) > 0.5);
   const list = Array.isArray(j) ? j : j && Array.isArray(j.objects) ? j.objects : [];
   const defs = {};
   if (j && j.defs && typeof j.defs === "object") for (const [id, m] of Object.entries(j.defs)) { const mm = scaleMesh(M.fromJSON(m), k); if (mm) defs[id] = mm; }
@@ -200,6 +205,8 @@ export function toJSON(scene) {
     return j;
   });
   const out = { unit, objects };
+  if (scene.north) out.north = scene.north;
+  if (scene.guides && scene.guides.length) out.guides = scene.guides.map(g => ({ p: g.p.map(r), d: g.d.map(r6) }));
   if (Object.keys(defs).length) out.defs = defs;
   return out;
 }
@@ -252,4 +259,4 @@ export function cloneObject(o) {
   if (o.cut) c.cut = o.cut.map(x => ({ ...x, hole: M.clone(x.hole) }));
   return c;
 }
-export function cloneScene(s) { return { unit: unitOf(s.unit), objects: s.objects.map(cloneObject) }; }
+export function cloneScene(s) { return { unit: unitOf(s.unit), ...(s.north ? { north: s.north } : {}), ...(s.guides && s.guides.length ? { guides: s.guides.map(g => ({ p: g.p.slice(), d: g.d.slice() })) } : {}), objects: s.objects.map(cloneObject) }; }

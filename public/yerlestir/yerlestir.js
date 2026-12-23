@@ -286,7 +286,7 @@ async function update() {
   const body = (p) => esc(files[p].replace(/\s+$/, ""));
   // one file whose name the embed would give it anyway: a plain <pre>; else a <div> of files
   const single = all.length === 1 && fileName(lang, files[all[0]]) === all[0];
-  $("snipJs").textContent = `<script src="https://compu.tr/embed.js" async></script>\n\n` + (single
+  $("snipJs").textContent = `<script src="https://ide.compu.tr/embed.js" async></script>\n\n` + (single
     ? `<pre class="computr" ${opts}><code>${body(all[0])}</code></pre>`
     : `<div class="computr" ${opts}${pack ? ` data-hidden-pack="${pack}"` : ""}>\n${visible.map(p => `<pre data-file="${attr(p)}">${body(p)}</pre>`).join("\n")}\n</div>`);
   const active = visible.includes(proj.active) ? proj.active : visible[0];
@@ -294,7 +294,7 @@ async function update() {
   const q = `lang=${lang}&ui=${ui}${theme ? `&theme=${theme}` : ""}${release ? `&release=${release}` : ""}`;
   const lines = Math.max(1, ...visible.map(p => files[p].split("\n").length));
   const h = Math.round(Math.min(520, Math.max(150, 51 + lines * 19.5))) + 220;
-  $("snipFrame").textContent = `<iframe src="https://compu.tr/embed/?${q}#p=${data}" title="${attr((ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + visible.join(", "))}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
+  $("snipFrame").textContent = `<iframe src="https://ide.compu.tr/embed/?${q}#p=${data}" title="${attr((ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + visible.join(", "))}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
   $("frameNote").hidden = true;
   const block = el(single ? "pre" : "div", { className: "computr" });
   block.dataset.lang = lang; block.dataset.ui = ui; if (theme) block.dataset.theme = theme; if (release) block.dataset.release = release;
@@ -318,13 +318,13 @@ async function updateTerminal() {
   for (const x of st) parts.push(`<pre data-step="${attr(x.label.trim())}">${esc(x.cmd.trim())}</pre>`);
   if (kind === "out" && expect) parts.push(`<pre data-expect>${esc(expect)}</pre>`);
   if (expectFile && expect) parts.push(`<pre data-expect-file="${attr(expectFile)}">${esc(expect)}</pre>`);
-  $("snipJs").textContent = `<script src="https://compu.tr/embed.js" async></script>\n\n<div class="computr"${opts}${pack ? ` data-hidden-pack="${pack}"` : ""}>\n${parts.join("\n")}${parts.length ? "\n" : ""}</div>`;
+  $("snipJs").textContent = `<script src="https://ide.compu.tr/embed.js" async></script>\n\n<div class="computr"${opts}${pack ? ` data-hidden-pack="${pack}"` : ""}>\n${parts.join("\n")}${parts.length ? "\n" : ""}</div>`;
   const data = await encodeShare({ name: proj.name, files, active: visible[0] || "", lang: "c", hidden, access: accessOf(hidden) });
   const q = `ui=${ui}${theme ? `&theme=${theme}` : ""}${cmd ? `&cmd=${encodeURIComponent(cmd)}` : ""}${ai ? "&ai=1" : ""}`;
   const code = visible.some(p => /\.(c|h|sh|java)$/i.test(p));
   const lines = Math.max(1, ...visible.map(p => files[p].split("\n").length));
   const h = code ? Math.round(35 + Math.min(320, Math.max(110, 16 + lines * 19.5)) + 230) : 340;
-  $("snipFrame").textContent = `<iframe src="https://compu.tr/embed/terminal?${q}#p=${data}" title="Terminal${visible.length ? ": " + attr(visible.join(", ")) : ""}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
+  $("snipFrame").textContent = `<iframe src="https://ide.compu.tr/embed/terminal?${q}#p=${data}" title="Terminal${visible.length ? ": " + attr(visible.join(", ")) : ""}" loading="lazy" allow="cross-origin-isolated; clipboard-write" style="width:100%;height:${h}px;border:1px solid #8884;border-radius:6px"></iframe>`;
   $("frameNote").hidden = !(task || st.length || (kind && expect));
   const block = el("div", { className: "computr" });
   block.dataset.mode = "terminal"; block.dataset.ui = ui; if (theme) block.dataset.theme = theme;

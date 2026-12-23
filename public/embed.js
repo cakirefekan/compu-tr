@@ -1,12 +1,12 @@
 /*! compu.tr embed: turns code on a page into compu.tr editors that run it.
- *  <script src="https://compu.tr/embed.js" async></script>
+ *  <script src="https://ide.compu.tr/embed.js" async></script>
  *  <pre class="computr" data-lang="java"><code>public class Main { ... }</code></pre>
  *  Several files: <div class="computr" data-lang="java"><pre data-file="Main.java">...</pre><pre data-file="Point.java">...</pre></div>
  *  Options (data-*): lang (java | c), file (a file's name), height (px), theme (light | dark),
  *  ui (tr | en; else the page's lang), release (Java 8 | 11 | 17 | 21 | 25), title (project name).
  *  <pre data-file="..." data-hidden>: a file that is compiled and run but has no tab (a helper class,
  *  a test's main), so that the reader works only on the files in view. data-hidden-pack="..." on
- *  the block: such files packed (compu.tr/yerlestir/ makes it), so that the page shows no code for them.
+ *  the block: such files packed (ide.compu.tr/yerlestir/ makes it), so that the page shows no code for them.
  *  In a terminal, data-access="wc grep" on a hidden file: those commands may read it, nothing else.
  *  data-ai="true" on a terminal block: the computrai command (small language models in the browser)
  *  works there; it is off by default (an exercise page is not a place for an answer machine).
@@ -44,7 +44,7 @@
   "use strict";
   if (window.computr && window.computr.scan) return;
   var script = document.currentScript;
-  var ORIGIN = script && script.src ? new URL(script.src).origin : "https://compu.tr";
+  var ORIGIN = script && script.src ? new URL(script.src).origin : "https://ide.compu.tr";
   var CONSOLE_PX = 220, LINE_PX = 19.5, BAR_PX = 35, TERM_PX = 340, CODE_TERM_PX = 230;
   // a frame 420 px wide or less puts "compu.tr'de aç" in a strip at its bottom (app/embed-strip.js):
   // this much taller, until the frame says how tall the strip is (computr:strip)

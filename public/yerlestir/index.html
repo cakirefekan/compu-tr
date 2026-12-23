@@ -7,8 +7,8 @@
 <meta name="description" content="Java ve C kodunu web sitenizde çalıştırılabilir bir editörle, komut satırı alıştırmalarını gerçek bir terminalle gösterin: bir satırlık betik ya da iframe ile, ücretsiz ve kurulumsuz.">
 <link rel="icon" href="/app/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/yerlestir/yerlestir.css">
-<link rel="alternate" hreflang="tr" href="https://compu.tr/yerlestir/?lang=tr">
-<link rel="alternate" hreflang="en" href="https://compu.tr/yerlestir/?lang=en">
+<link rel="alternate" hreflang="tr" href="https://ide.compu.tr/yerlestir/?lang=tr">
+<link rel="alternate" hreflang="en" href="https://ide.compu.tr/yerlestir/?lang=en">
 <script>/* the page's language before it is drawn (yerlestir.js: ?lang=, the IDE's choice, the browser's) */
 try { var q = new URLSearchParams(location.search).get("lang"), s = localStorage.getItem("computr:ui-lang"), l = q === "en" || q === "tr" ? q : location.hash === "#en" ? "en" : s === "en" || s === "tr" ? s : /^tr\b/i.test(navigator.language || "") ? "tr" : (navigator.languages || []).some(function (x) { return /^tr\b/i.test(x); }) ? "tr" : "en"; document.documentElement.lang = l; } catch (e) { }</script>
 </head>
@@ -75,7 +75,7 @@ try { var q = new URLSearchParams(location.search).get("lang"), s = localStorage
 <div class="doc" lang="tr">
 <h2>Betikle kullanım</h2>
 <p>Betiği sayfaya bir kez ekleyin; <code>class="computr"</code> verilen her kod bloğu editöre dönüşür:</p>
-<pre class="code">&lt;script src="https://compu.tr/embed.js" async&gt;&lt;/script&gt;
+<pre class="code">&lt;script src="https://ide.compu.tr/embed.js" async&gt;&lt;/script&gt;
 
 &lt;pre class="computr" data-lang="java"&gt;&lt;code&gt;public class Main {
     public static void main(String[] args) {
@@ -170,7 +170,7 @@ elma&lt;/pre&gt;
 <div class="doc" lang="en" id="en">
 <h2>Using the script</h2>
 <p>Add the script to the page once; every code block with <code>class="computr"</code> becomes an editor:</p>
-<pre class="code">&lt;script src="https://compu.tr/embed.js" async&gt;&lt;/script&gt;
+<pre class="code">&lt;script src="https://ide.compu.tr/embed.js" async&gt;&lt;/script&gt;
 
 &lt;pre class="computr" data-lang="java"&gt;&lt;code&gt;public class Main {
     public static void main(String[] args) {

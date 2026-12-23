@@ -31,10 +31,10 @@ const ui = q.get("ui") === "en" || q.get("ui") === "tr" ? q.get("ui")
   : (navigator.languages || [navigator.language || "tr"]).some(l => /^tr\b/i.test(l)) ? "tr" : "en";
 const uiT = makeUiT(ui);
 const E = {
-  tr: { output: "Çıktı", open: "{brand}'de aç", open_title: "Bu kodu compu.tr'de açın: kurulum gerektirmeyen, tarayıcıda çalışan Java ve C geliştirme ortamı",
+  tr: { output: "Çıktı", open: "{brand}'de aç", open_title: "Bu kodu ide.compu.tr'de açın: kurulum gerektirmeyen, tarayıcıda çalışan Java ve C geliştirme ortamı",
     close: "Konsolu kapat", input: "Program girdisi", input_ph: "Girdiyi yazıp Enter'a basın", compiling: "Derleniyor…", running: "Çalışıyor…", waiting: "Girdi bekleniyor",
     loading: "Yükleniyor…", empty: "Gösterilecek kod yok.", run_title: "Çalıştır (Ctrl+Enter)", files: "Dosyalar", editor: "Kod düzenleyici" },
-  en: { output: "Output", open: "Open in {brand}", open_title: "Open this code in compu.tr: a Java and C IDE that runs in your browser, with nothing to install",
+  en: { output: "Output", open: "Open in {brand}", open_title: "Open this code in ide.compu.tr: a Java and C IDE that runs in your browser, with nothing to install",
     close: "Close the console", input: "Program input", input_ph: "Type input and press Enter", compiling: "Compiling…", running: "Running…", waiting: "Waiting for input",
     loading: "Loading…", empty: "There is no code to show.", run_title: "Run (Ctrl+Enter)", files: "Files", editor: "Code editor" },
 }[ui];

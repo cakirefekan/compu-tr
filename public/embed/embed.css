@@ -4,6 +4,7 @@
   color-scheme: light dark;
   --bg: #fafaf8; --fg: #131313; --fg-2: #3b3b3a; --muted: #5f5f5c;
   --accent: #1f44c4; --accent-line: rgba(31, 68, 196, .35); --accent-bg: rgba(31, 68, 196, .07);
+  --brand-tr: #1f44c4;   /* the "compu.tr'de aç" badge: the same in every embed (ide., 3d.), whatever the theme */
   --rule: #e2e2de; --rule-strong: #131313; --code-bg: #f0f0ed; --hover: rgba(127, 127, 127, .09);
   --pass: #1d7a3e; --fail: #b3261e; --warn: #8a5300;
   --pass-bg: rgba(29, 122, 62, .08); --fail-bg: rgba(179, 38, 30, .07);
@@ -19,7 +20,7 @@
 }
 @media (prefers-color-scheme: dark) {:root:not([data-theme="light"]) {
     --bg: #0f0f10; --fg: #e9e9e6; --fg-2: #c6c6c2; --muted: #9c9c98;
-    --accent: #8db0ff; --accent-line: rgba(141, 176, 255, .4); --accent-bg: rgba(141, 176, 255, .09);
+    --accent: #8db0ff; --accent-line: rgba(141, 176, 255, .4); --accent-bg: rgba(141, 176, 255, .09); --brand-tr: #8db0ff;
     --rule: #2a2a2c; --rule-strong: #e9e9e6; --code-bg: #18181a; --hover: rgba(255, 255, 255, .06);
     --pass: #5cc285; --fail: #ff8a80; --warn: #f0b45a;
     --pass-bg: rgba(92, 194, 133, .1); --fail-bg: rgba(255, 138, 128, .09);
@@ -28,7 +29,7 @@
 }
 :root[data-theme="dark"] {
     --bg: #0f0f10; --fg: #e9e9e6; --fg-2: #c6c6c2; --muted: #9c9c98;
-    --accent: #8db0ff; --accent-line: rgba(141, 176, 255, .4); --accent-bg: rgba(141, 176, 255, .09);
+    --accent: #8db0ff; --accent-line: rgba(141, 176, 255, .4); --accent-bg: rgba(141, 176, 255, .09); --brand-tr: #8db0ff;
     --rule: #2a2a2c; --rule-strong: #e9e9e6; --code-bg: #18181a; --hover: rgba(255, 255, 255, .06);
     --pass: #5cc285; --fail: #ff8a80; --warn: #f0b45a;
     --pass-bg: rgba(92, 194, 133, .1); --fail-bg: rgba(255, 138, 128, .09);
@@ -73,9 +74,13 @@ button { font: inherit; color: inherit; }
 .act.run { color: var(--pass); border-color: currentColor; font-weight: 600; }
 .act.run.stop { color: var(--fail); }
 .act .ico { font-size: 10px; }
+/* the "compu.tr'de aç" badge: one look everywhere (the editor's and terminal's bar, the narrow strip, the
+   terminal that cannot run here; 3d.compu.tr has the same): the {} mark at 15 px, 6 px, "compu" 650,
+   ".tr" in the fixed brand blue, the rest in the secondary colour. Its title says where it opens. */
+.act.brand { gap: 6px; font: 400 12.5px var(--sans); color: var(--fg-2); }
 .brand svg { width: 15px; height: 15px; flex: none; }
 .brand b { font-weight: 650; color: var(--fg); }
-.brand b span { color: var(--accent); }
+.brand b span { color: var(--brand-tr); }
 #ed { flex: 1; min-height: 0; }
 #ed .cm-editor { height: 100%; }
 #ed .cm-editor.cm-focused { outline: none; }
@@ -132,8 +137,7 @@ button { font: inherit; color: inherit; }
   font: 13px/1.4 var(--code-font, monospace); background: var(--code-bg); -webkit-user-select: text; user-select: text; }
 .term-off { margin: auto; max-width: 30rem; padding: 1rem; text-align: center; color: var(--fg-2); }
 .term-off p { margin: 0 0 .9rem; }
-.term-off .go { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .9rem; border-radius: 6px; background: var(--accent); color: var(--bg); font-weight: 600; text-decoration: none; }
-.term-off .go:hover { filter: brightness(1.08); }
+
 [hidden] { display: none !important; }
 /* code above the terminal (a C program and its terminal) */
 .term-page.with-code .term { flex: 0 0 var(--term-h, 230px); border-top: 1px solid var(--rule); }

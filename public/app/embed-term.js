@@ -52,16 +52,16 @@ const ui = q.get("ui") === "en" || q.get("ui") === "tr" ? q.get("ui")
 const uiT = makeUiT(ui);
 const E = {
   tr: { task: "Görev", right: "✓ Doğru!", expect_show: "Beklenen sonuç", expect_file: "{name} dosyası:", step_title: "Terminalde çalıştır: {cmd}", title: "Terminal", run_title: "Terminalde çalıştır (Ctrl+Enter): {cmd}", editor: "Kod düzenleyici", reset: "Sıfırla", reset_title: "Dosyaları ve terminali ilk hallerine döndürün",
-    open: "{brand}'de aç", open_title: "Bu dosyaları compu.tr'de terminaliyle açın: kurulum gerektirmeyen, tarayıcıda çalışan geliştirme ortamı",
+    open: "{brand}'de aç", open_title: "Bu dosyaları ide.compu.tr'de terminaliyle açın: kurulum gerektirmeyen, tarayıcıda çalışan geliştirme ortamı",
     loading: "Yükleniyor…", welcome: "compu.tr terminali. Komutlar için help yazın.", files: "Dosyalar: {list}",
     programs: "Programlar: {list}", program_missing: "{name} programı yüklenemedi.",
-    off: "Bu tarayıcı, terminali başka bir sitenin içinde çalıştıramıyor.", off_go: "Terminali compu.tr'de açın",
+    off: "Bu tarayıcı, terminali başka bir sitenin içinde çalıştıramıyor. compu.tr'de açabilirsiniz:",
     frame: "Terminal" },
   en: { task: "Task", right: "✓ Correct!", expect_show: "Expected result", expect_file: "File {name}:", step_title: "Run in the terminal: {cmd}", title: "Terminal", run_title: "Run in the terminal (Ctrl+Enter): {cmd}", editor: "Code editor", reset: "Reset", reset_title: "Bring the files and the terminal back as they were",
-    open: "Open in {brand}", open_title: "Open these files in compu.tr with its terminal: an IDE that runs in your browser, with nothing to install",
+    open: "Open in {brand}", open_title: "Open these files in ide.compu.tr with its terminal: an IDE that runs in your browser, with nothing to install",
     loading: "Loading…", welcome: "compu.tr terminal. Type help for the commands.", files: "Files: {list}",
     programs: "Programs: {list}", program_missing: "The program {name} could not be loaded.",
-    off: "This browser cannot run the terminal inside another site.", off_go: "Open the terminal in compu.tr",
+    off: "This browser cannot run the terminal inside another site. You can open it in compu.tr:",
     frame: "Terminal" },
 }[ui];
 const t = (k, v) => (k in E ? E[k].replace(/\{(\w+)\}/g, (m, n) => (v && n in v ? v[n] : m)) : uiT(k, v));
@@ -201,15 +201,16 @@ async function show(p, saved) {
   $("resetBtn").disabled = false;
   if (start.editor && (start.run || runCommand())) { $("runBtn").hidden = false; $("runBtn").disabled = false; }
 }
-// the browser does not isolate this frame: the terminal opens in compu.tr, where it can run
+// the browser does not isolate this frame: the terminal opens in ide.compu.tr, where it can run
 function offline() {
   const box = document.createElement("div");
   box.className = "term-off";
   const p = document.createElement("p");
   p.textContent = t("off");
-  const go = document.createElement("a");
-  go.className = "go"; go.target = "_blank"; go.rel = "noopener"; go.href = "/";
-  go.textContent = t("off_go");
+  // the same "compu.tr'de aç" badge as the bar's
+  const go = $("openBtn").cloneNode(true);
+  go.removeAttribute("id"); go.querySelector("#openText")?.removeAttribute("id");
+  go.classList.add("go");
   go.addEventListener("click", handOff);
   go.addEventListener("auxclick", handOff);
   box.append(p, go);

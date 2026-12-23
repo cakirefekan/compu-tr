@@ -95,8 +95,10 @@ svg .fill { fill: currentColor; stroke: none; }
 .brand-mark { display: none; }
 .brand-tld { color: var(--accent); }
 .menubar { display: flex; align-items: center; gap: .1rem; margin-left: .4rem; }
-.menubar .mb { border: 0; background: transparent; color: var(--muted); font-size: 13.5px; padding: .3rem .55rem; border-radius: 4px; cursor: pointer; }
+.menubar .mb { border: 0; background: transparent; color: var(--muted); font-size: 13.5px; padding: .3rem .55rem; border-radius: 4px; cursor: pointer; white-space: nowrap; }
 .menubar .mb:hover, .menubar .mb.open { color: var(--fg); background: var(--hover); }
+/* the user guide's own button needs room; below this width it is in the Help menu only */
+@media (max-width: 1000px) { .menubar .mb-guide { display: none; } }
 .project-title { color: var(--muted); font-size: 13px; max-width: 30vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #uiLangSeg { margin-left: .2rem; }
 #shareBtn { border-color: transparent; color: var(--muted); }
@@ -403,6 +405,12 @@ a.sb-item { text-decoration: none; }
   .outline-pane { display: none; }
   #tbOutline { display: none; }
   .project-title { display: none; }
+}
+/* between the narrow layout and 900 px the top bar's parts only just fit: closer together, and
+   Share as an icon (its name stays in its title) */
+@media (max-width: 900px) {
+  .top { gap: .6rem; }
+  #shareBtn .share-label { display: none; }
 }
 /* narrow screens: explorer as a drawer, Code / Output tabs */
 @media (max-width: 760px) {

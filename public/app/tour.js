@@ -1,17 +1,17 @@
 // compu.tr IDE: a tour of the page, step by step. Each step lights up a part of the page and says
 // what it does and how to use it; İleri / Geri (or the arrow keys) move through it, Esc ends it.
-// It opens from the menu bar (Tanıtım) and is offered once, on the first visit.
+// It opens from the menu bar (Kullanım kılavuzu) and is offered once, on the first visit.
 // Usage (ide.js): startTour(ctx) with ctx = {ui(), ws(), narrow(), setView(v), showPanelTab(tab),
 // setPanel(on), showSide(on), closePopup(), run(), panel() -> {on, tab}}
 
 const S = {
   tr: {
-    next: "İleri", back: "Geri", done: "Bitir", close: "Tanıtımı kapat", tryIt: "Dene", of: "{i} / {n}",
+    next: "İleri", back: "Geri", done: "Bitir", close: "Kılavuzu kapat", tryIt: "Dene", of: "{i} / {n}",
     offer_title: "compu.tr'ye hoş geldiniz",
-    offer_text: "Sayfanın bölümlerini ve nasıl kullanıldıklarını adım adım gösteren kısa bir tanıtım ister misiniz? İstediğiniz an kapatabilirsiniz; sonra üst menüdeki Tanıtım'dan yeniden açabilirsiniz.",
-    offer_ok: "Tanıtımı başlat", offer_no: "Şimdi değil",
+    offer_text: "Sayfanın bölümlerini ve nasıl kullanıldıklarını adım adım gösteren kısa bir kullanım kılavuzu ister misiniz? İstediğiniz an kapatabilirsiniz; sonra üst menüdeki Kullanım kılavuzu düğmesinden yeniden açabilirsiniz.",
+    offer_ok: "Kılavuzu başlat", offer_no: "Şimdi değil",
     steps: {
-      intro: ["compu.tr", "Kurulum gerektirmeyen bir Java ve C geliştirme ortamı: kodunuz kendi tarayıcınızda derlenir ve çalışır. Bu tanıtım sayfanın her bölümünü sırayla gösterir."],
+      intro: ["compu.tr", "Kurulum gerektirmeyen bir Java ve C geliştirme ortamı: kodunuz kendi tarayıcınızda derlenir ve çalışır. Bu kılavuz sayfanın her bölümünü sırayla gösterir."],
       ws: ["Java ve C", "Java ve C ayrı çalışma alanlarıdır; her birinin kendi projeleri, örnekleri ve ayarları vardır. Buradan birinden ötekine geçersiniz."],
       menus: ["Menüler", "Dosya: yeni proje, sınıf ya da dosya; zip olarak indirme ve yükleme. Düzen: geri al, bul, biçimlendir. Görünüm: paneller, diyagramlar, tema ve yazı tipi. Çalıştır: hangi main'in çalışacağı ve Java sürümü. Örnekler: hazır programlar. Yardım: kısayollar."],
       menus_narrow: ["Menü", "Bütün menüler burada: yeni proje ve dosyalar, zip olarak indirme ve yükleme, tema ve yazı tipi, diyagramlar, hazır örnekler, kısayollar ve arayüz dili."],
@@ -35,16 +35,16 @@ const S = {
       share: ["Paylaş", "Projenin dosyalarını taşıyan bir bağlantı oluşturur; bağlantıyı açan kişi kodun bir kopyasını görür. Kod bir sunucuya gönderilmez, bağlantının içindedir. Kendi sayfanıza yerleştirmek için: compu.tr/yerlestir"],
       status: ["Durum çubuğu", "Derleyicinin durumu, hata ve uyarı sayısı, imlecin yeri ve girinti ayarı. Çoğuna tıklayarak ilgili ayarı değiştirebilirsiniz. Lisanslar da burada."],
       lang: ["Arayüz dili", "Türkçe ya da İngilizce. Derleyicinin hata mesajları da seçtiğiniz dilde gösterilir."],
-      end: ["Hazırsınız", "Örnekler menüsünden hazır bir programı açabilir ya da kendi kodunuzu yazabilirsiniz. Kısayollar Yardım menüsünde. Bu tanıtımı üst menüdeki Tanıtım'dan yeniden açabilirsiniz."],
+      end: ["Hazırsınız", "Örnekler menüsünden hazır bir programı açabilir ya da kendi kodunuzu yazabilirsiniz. Kısayollar Yardım menüsünde. Bu kılavuzu üst menüdeki Kullanım kılavuzu düğmesinden yeniden açabilirsiniz."],
     },
   },
   en: {
-    next: "Next", back: "Back", done: "Done", close: "Close the tour", tryIt: "Try it", of: "{i} / {n}",
+    next: "Next", back: "Back", done: "Done", close: "Close the guide", tryIt: "Try it", of: "{i} / {n}",
     offer_title: "Welcome to compu.tr",
-    offer_text: "Would you like a short tour that shows the parts of the page and how to use them, step by step? You can close it at any time, and open it again later from Tour in the menu bar.",
-    offer_ok: "Start the tour", offer_no: "Not now",
+    offer_text: "Would you like a short guide that shows the parts of the page and how to use them, step by step? You can close it at any time, and open it again later from User guide in the menu bar.",
+    offer_ok: "Start the guide", offer_no: "Not now",
     steps: {
-      intro: ["compu.tr", "A Java and C development environment with nothing to install: your code is compiled and run in your own browser. This tour shows each part of the page in turn."],
+      intro: ["compu.tr", "A Java and C development environment with nothing to install: your code is compiled and run in your own browser. This guide shows each part of the page in turn."],
       ws: ["Java and C", "Java and C are separate workspaces, each with its own projects, examples and settings. Switch between them here."],
       menus: ["Menus", "File: a new project, class or file; download and upload as zip. Edit: undo, find, format. View: panels, diagrams, theme and font. Run: which main runs, and the Java version. Examples: ready-made programs. Help: shortcuts."],
       menus_narrow: ["Menu", "All the menus are here: new projects and files, zip download and upload, theme and font, diagrams, ready-made examples, shortcuts and the interface language."],
@@ -68,7 +68,7 @@ const S = {
       share: ["Share", "Makes a link that carries the project's files; whoever opens it gets a copy of the code. The code is not sent to a server: it is in the link. To put it in your own page: compu.tr/yerlestir"],
       status: ["Status bar", "The compiler's state, the number of errors and warnings, the cursor's place and the indentation. Click most of them to change the setting. The licenses are here too."],
       lang: ["Interface language", "Turkish or English. The compiler's error messages are shown in the language you choose too."],
-      end: ["You're ready", "Open a ready-made program from the Examples menu, or write your own. The shortcuts are in the Help menu. You can open this tour again from Tour in the menu bar."],
+      end: ["You're ready", "Open a ready-made program from the Examples menu, or write your own. The shortcuts are in the Help menu. You can open this guide again from User guide in the menu bar."],
     },
   },
 };

@@ -432,7 +432,7 @@ function renderMenubar() {
     bar.append(b);
   }
   // the tour: a button of its own in the menu bar
-  bar.append(el("button", { class: "mb", role: "menuitem", text: t("tour"), onclick: tour }));
+  bar.append(el("button", { class: "mb mb-guide", role: "menuitem", text: t("tour"), onclick: tour }));
 }
 function toggleMenuBtn(b) { if (popState?.owner === b) closePopup(); else openMenu(b); }
 function openMenu(b) {

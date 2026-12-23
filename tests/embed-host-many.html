@@ -11,13 +11,16 @@
 </head>
 <body>
 <!-- Open at http://127.0.0.1:8093/__tests/embed-host-many.html (?live=N: another cap; ?live=all: none;
-     ?header=1: a sticky header, with --computr-note-top so that the running-block note sits below it).
+     ?width=375: the blocks as wide as on a phone; ?header=1: a sticky header, with --computr-note-top so that the running-block note sits below it).
      One block runs at a time: run block 6 (it never ends) or ./hesap in block 5 (it waits for input),
      then the others' Run and terminal input are locked; scroll so that it is off screen for the note.
      The frames come from localhost, another origin. Block 5 uses tests/embed-host-programs/hesap.wasm
      (its build command is in embed-host-programs.html). -->
 <div id="live">live: 0</div>
 <script>
+  // ?width=375: the blocks as wide as on a phone (the frame's own width decides its layout)
+  var w = /[?&]width=(\d+)/.exec(location.search);
+  if (w) document.write('<style>body { max-width: ' + w[1] + 'px; padding: 0; }</style>');
   if (/[?&]header=1/.test(location.search)) {
     document.write('<header style="position:sticky;top:0;z-index:5;height:80px;background:#2a3a6a;color:#fff;display:flex;align-items:center;padding:0 1rem">Sabit başlık (80px)</header>');
     document.documentElement.style.setProperty("--computr-note-top", "80px");

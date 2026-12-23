@@ -44,6 +44,9 @@
   var script = document.currentScript;
   var ORIGIN = script && script.src ? new URL(script.src).origin : "https://compu.tr";
   var CONSOLE_PX = 220, LINE_PX = 19.5, BAR_PX = 35, TERM_PX = 340, CODE_TERM_PX = 230;
+  // a frame 420 px wide or less puts "compu.tr'de aç" in a strip at its bottom (app/embed-strip.js):
+  // this much taller, until the frame says how tall the strip is (computr:strip)
+  var STRIP_PX = 31, NARROW_PX = 420;
   var frames = {}, count = 0;
   // how many frames stay loaded (those on screen, and those that must stay, may go past it)
   var liveAttr = script && script.getAttribute("data-live");
@@ -162,12 +165,13 @@
     box.className = "computr-box";
     var f = frames[id] = { id: id, el: el, box: box, project: project, base: base, height: base, term: term, ui: ui, title: title,
       src: ORIGIN + (term ? "/embed/terminal?" : "/embed/?") + params, frame: null, status: "out", ready: false, busy: false,
-      saved: null, near: false, seen: false, lastSeen: 0, req: 0, quietUntil: 0, running: false,
+      saved: null, near: false, seen: false, lastSeen: 0, req: 0, quietUntil: 0, running: false, consoleOpen: false, strip: 0,
       keep: !virtual || (el.hasAttribute("data-keep") && el.getAttribute("data-keep") !== "false"),
       programs: term ? fetchPrograms(project.programs) : Promise.resolve(null) };
     if (term) delete project.programs;   // the addresses stay in this page
     el.parentNode.insertBefore(box, el);
     el.hidden = true;           // the code stays in the page, for readers without the editor
+    if (box.clientWidth && box.clientWidth <= NARROW_PX) { f.strip = STRIP_PX; f.height = base + STRIP_PX; }
     if (f.keep) { load(f); return; }
     box.appendChild(placeholder(f));
     // on screen now: loaded at once (the observers say so a moment later)
@@ -176,6 +180,11 @@
     if (f.seen) f.lastSeen = Date.now();
     nearObs.observe(box); seenObs.observe(box);
     plan();
+  }
+  // the frame's height: its own, the console's when it is open, the strip's when it is narrow
+  function resize(f) {
+    f.height = f.base + (f.consoleOpen ? CONSOLE_PX : 0) + f.strip;
+    if (f.frame) f.frame.style.height = f.height + "px";
   }
   // ---------- frames near the screen ----------
   function load(f) {
@@ -398,10 +407,8 @@
         frame.contentWindow.postMessage(msg, ORIGIN, moved);
       });
     }
-    else if (e.data.type === "computr:console") {
-      f.height = f.base + (e.data.open ? CONSOLE_PX : 0);
-      frame.style.height = f.height + "px";
-    }
+    else if (e.data.type === "computr:console") { f.consoleOpen = !!e.data.open; resize(f); }
+    else if (e.data.type === "computr:strip") { f.strip = Math.max(0, Math.min(80, Number(e.data.height) || 0)); resize(f); }
     else if (e.data.type === "computr:busy") { f.busy = !!e.data.busy; plan(); }
     else if (e.data.type === "computr:running") setRunning(f, !!e.data.running);
     else if (e.data.type === "computr:show-running") showRunning();

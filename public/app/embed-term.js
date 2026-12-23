@@ -40,6 +40,7 @@ import { makeUiT } from "/app/strings.js";
 import { makeT as engineT, explainException } from "/runtime/i18n.js";
 import { wasmKind } from "/app/wasm-kind.js";
 import { makePageLock } from "/app/page-lock.js";
+import { stripOpenButton } from "/app/embed-strip.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -354,6 +355,7 @@ const lock = makePageLock(ui, tell, (on) => {
   for (const b of document.querySelectorAll("#steps .step")) lock.mark(b, on);
   term?.setLocked(on);
 });
+stripOpenButton($("openBtn"), tell);
 addEventListener("message", (e) => {
   if (e.source !== parent || !e.data) return;
   if (e.data.type === "computr:state-request") { answerState(e.data.n); return; }

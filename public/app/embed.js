@@ -22,6 +22,7 @@ import * as F from "/app/files.js";
 import { makeUiT } from "/app/strings.js";
 import { makeT as engineT, explainException } from "/runtime/i18n.js";
 import { makePageLock } from "/app/page-lock.js";
+import { stripOpenButton } from "/app/embed-strip.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -154,6 +155,7 @@ let told = false;
 // a program builds or runs here: the page keeps this frame and locks the other blocks' Run
 function tellBusy() { const b = busy(); if (b !== told) { told = b; tell({ type: "computr:busy", busy: b }); tell({ type: "computr:running", running: b }); } }
 const lock = makePageLock(ui, tell, (on) => lock.mark($("runBtn"), on));
+stripOpenButton($("openBtn"), tell);
 fromHash().then((p) => {
   if (p) show(p);
   else if (frameId) tell({ type: "computr:ready" });

@@ -67,7 +67,7 @@ button { font: inherit; color: inherit; }
 .act[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
 .act[aria-disabled="true"]:hover { background: transparent; }
 .step[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
-.page-busy { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 30; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+.page-busy { position: fixed; left: 50%; bottom: calc(10px + var(--foot-h, 0px)); transform: translateX(-50%); z-index: 30; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   padding: 4px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--bg); color: var(--fg-2); box-shadow: var(--shadow); font: 12.5px/1.4 var(--sans); }
 .page-busy button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .act.run { color: var(--pass); border-color: currentColor; font-weight: 600; }
@@ -99,7 +99,9 @@ button { font: inherit; color: inherit; }
 .stdin input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--fg); font: 12.5px/1.8 var(--code-font); }
 .stdin.waiting { background: var(--accent-bg); }
 .loading { margin: auto; color: var(--muted); }
-@media (max-width: 420px) { .brand .long { display: none; } }
+/* 420 px or less (app/embed-strip.js): "compu.tr'de aç" in a strip at the bottom, with its full text */
+.foot { display: flex; flex: none; justify-content: flex-end; align-items: center; min-height: 30px; padding: 0 .35rem; border-top: 1px solid var(--rule); background: var(--bg); }
+.foot[hidden] { display: none; }
 @media (pointer: coarse) { .stdin input, .cm-content { font-size: 16px !important; } }
 /* made by /embed.js: the page around grows the frame by the console's height (CONSOLE_PX there) */
 .framed .console { height: 220px; flex: none; }

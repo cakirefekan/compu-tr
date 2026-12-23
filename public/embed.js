@@ -27,6 +27,16 @@
  *  through the "computr:check" event on the block when it is right.
  *  The code stays in the page (readable without JavaScript, by search engines and screen readers);
  *  the editor is a frame of compu.tr placed before it. For code added later: window.computr.scan().
+ *  A page with many blocks keeps only those near the screen loaded: one far away gives way to a box
+ *  of the same height with its code (and the reader's edits, which come back with it). At most 3
+ *  frames stay loaded, plus those on screen and those that must stay (a program runs, a terminal
+ *  that has run a command, the frame with the focus). data-live="5" on the script: another number;
+ *  data-live="all": every frame stays. data-keep on a block: that one stays.
+ *  One block of a page runs at a time: while one runs (a program, a compiler; one waiting for input
+ *  too), the others' Run buttons and terminal input are locked, with a note that shows the running
+ *  one. When the running block is off screen a small note at the top or bottom edge points to it,
+ *  with Stop. Under a sticky header: --computr-note-top: 120px (and --computr-note-bottom) in the
+ *  page's CSS, on :root.
  *  Source and license (Apache-2.0): https://github.com/cakirefekan/compu-tr */
 (function () {
   "use strict";
@@ -35,6 +45,10 @@
   var ORIGIN = script && script.src ? new URL(script.src).origin : "https://compu.tr";
   var CONSOLE_PX = 220, LINE_PX = 19.5, BAR_PX = 35, TERM_PX = 340, CODE_TERM_PX = 230;
   var frames = {}, count = 0;
+  // how many frames stay loaded (those on screen, and those that must stay, may go past it)
+  var liveAttr = script && script.getAttribute("data-live");
+  var LIVE = liveAttr === "all" ? 0 : Math.max(1, Number(liveAttr) || 3);
+  var virtual = LIVE > 0 && typeof IntersectionObserver === "function";
 
   function langOf(el) {
     var l = (el.getAttribute("data-lang") || "").toLowerCase();
@@ -126,10 +140,10 @@
     el.setAttribute("data-computr-done", "1");
     var project = collect(el), id = "c" + (++count) + "-" + Math.random().toString(36).slice(2, 8);
     var term = isTerminal(el), lines = 0, code = false;
-    for (var f in project.files) {
-      if (project.hidden.indexOf(f) >= 0) continue;   // no tab: no room for it
-      lines = Math.max(lines, project.files[f].split("\n").length);
-      if (/\.(c|h|sh|java)$/i.test(f)) code = true;
+    for (var name in project.files) {
+      if (project.hidden.indexOf(name) >= 0) continue;   // no tab: no room for it
+      lines = Math.max(lines, project.files[name].split("\n").length);
+      if (/\.(c|h|sh|java)$/i.test(name)) code = true;
     }
     // a terminal with code: the editor (as tall as the code, within limits) above the terminal
     var withCode = term && code && project.editor;
@@ -142,19 +156,214 @@
     var theme = el.getAttribute("data-theme");
     if (theme === "light" || theme === "dark") params += "&theme=" + theme;
     if (project.release) params += "&release=" + project.release;
-    var frame = document.createElement("iframe");
-    frame.src = ORIGIN + (term ? "/embed/terminal?" : "/embed/?") + params;
-    frame.title = term ? "Terminal" + (Object.keys(project.files).length ? ": " + Object.keys(project.files).join(", ") : "")
+    var title = term ? "Terminal" + (Object.keys(project.files).length ? ": " + Object.keys(project.files).join(", ") : "")
       : (ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + Object.keys(project.files).join(", ");
-    frame.loading = "lazy";
+    var box = document.createElement("div");
+    box.className = "computr-box";
+    var f = frames[id] = { id: id, el: el, box: box, project: project, base: base, height: base, term: term, ui: ui, title: title,
+      src: ORIGIN + (term ? "/embed/terminal?" : "/embed/?") + params, frame: null, status: "out", ready: false, busy: false,
+      saved: null, near: false, seen: false, lastSeen: 0, req: 0, quietUntil: 0, running: false,
+      keep: !virtual || (el.hasAttribute("data-keep") && el.getAttribute("data-keep") !== "false"),
+      programs: term ? fetchPrograms(project.programs) : Promise.resolve(null) };
+    if (term) delete project.programs;   // the addresses stay in this page
+    el.parentNode.insertBefore(box, el);
+    el.hidden = true;           // the code stays in the page, for readers without the editor
+    if (f.keep) { load(f); return; }
+    box.appendChild(placeholder(f));
+    // on screen now: loaded at once (the observers say so a moment later)
+    var r = box.getBoundingClientRect(), h = window.innerHeight || 0;
+    if (r.height > 0) { f.seen = r.bottom > 0 && r.top < h; f.near = r.bottom > -h && r.top < 2 * h; }
+    if (f.seen) f.lastSeen = Date.now();
+    nearObs.observe(box); seenObs.observe(box);
+    plan();
+  }
+  // ---------- frames near the screen ----------
+  function load(f) {
+    if (f.frame) return;
+    var frame = document.createElement("iframe");
+    frame.src = f.src;
+    frame.title = f.title;
+    if (!virtual) frame.loading = "lazy";
     frame.allow = "cross-origin-isolated; clipboard-write";
     frame.className = "computr-frame";
     var s = frame.style;
-    s.display = "block"; s.width = "100%"; s.height = base + "px"; s.margin = "1em 0"; s.border = "1px solid rgba(127,127,127,.3)"; s.borderRadius = "6px"; s.colorScheme = "normal";
-    frames[id] = { frame: frame, project: project, base: base, el: el, programs: term ? fetchPrograms(project.programs) : Promise.resolve(null) };
-    if (term) delete project.programs;   // the addresses stay in this page
-    el.parentNode.insertBefore(frame, el);
-    el.hidden = true;           // the code stays in the page, for readers without the editor
+    s.display = "block"; s.width = "100%"; s.height = f.height + "px"; s.margin = "1em 0"; s.border = "1px solid rgba(127,127,127,.3)"; s.borderRadius = "6px"; s.colorScheme = "normal";
+    f.frame = frame; f.status = "live"; f.ready = false; f.busy = false;
+    f.box.innerHTML = "";
+    f.box.appendChild(frame);
+  }
+  function unload(f) {
+    if (!f.frame) return;
+    f.frame = null; f.status = "out"; f.ready = false; f.busy = false; f.req = 0;
+    setRunning(f, false);
+    f.box.innerHTML = "";
+    f.box.appendChild(placeholder(f));
+  }
+  // in its place: a box as tall as the frame, with the code as the reader left it and a button
+  function placeholder(f) {
+    var tr = f.ui === "tr", ph = document.createElement("div");
+    ph.className = "computr-placeholder";
+    ph.setAttribute("role", "group");
+    ph.setAttribute("aria-label", f.title);
+    var s = ph.style;
+    s.boxSizing = "border-box"; s.height = (f.height + 2) + "px"; s.margin = "1em 0"; s.padding = "10px 14px"; s.overflow = "auto";
+    s.border = "1px solid rgba(127,127,127,.3)"; s.borderRadius = "6px";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = f.term ? (tr ? "Terminali yükle" : "Load the terminal") : (tr ? "Düzenleyiciyi yükle" : "Load the editor");
+    b.style.font = "inherit"; b.style.cursor = "pointer"; b.style.padding = "3px 12px";
+    b.onclick = function () { load(f); f.lastSeen = Date.now(); plan(); };
+    ph.appendChild(b);
+    var p = f.project, saved = f.saved && f.saved.files;
+    for (var name in p.files) {
+      if (p.hidden.indexOf(name) >= 0) continue;
+      var label = document.createElement("div");
+      label.textContent = name;
+      label.style.cssText = "margin:.8em 0 .2em;font-size:.85em;opacity:.7";
+      var pre = document.createElement("pre");
+      pre.textContent = saved && typeof saved[name] === "string" ? saved[name] : p.files[name];
+      pre.style.cssText = "margin:0;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow:visible";
+      ph.appendChild(label);
+      ph.appendChild(pre);
+    }
+    return ph;
+  }
+  // one that may go: loaded, asked nothing yet, not running, not the one the reader is in
+  function free(f) {
+    return f.status === "live" && !f.keep && !f.busy && !f.running && f.quietUntil <= Date.now() && document.activeElement !== f.frame;
+  }
+  // before it goes, the frame gives its files (and says whether it must stay); no answer: it stays
+  var asked = 0;
+  function leave(f) {
+    if (!f.ready) { unload(f); return; }        // nothing given to it yet: nothing to keep
+    var n = f.req = ++asked;
+    f.status = "leaving";
+    f.frame.contentWindow.postMessage({ type: "computr:state-request", n: n }, ORIGIN);
+    setTimeout(function () {
+      if (f.req !== n) return;
+      f.req = 0; f.status = "live"; f.quietUntil = Date.now() + 10000;
+    }, 1500);
+  }
+  function plan() {
+    var all = [], i, f, now = Date.now(), live = 0;
+    for (var id in frames) if (!frames[id].keep) all.push(frames[id]);
+    for (i = 0; i < all.length; i++) {
+      f = all[i];
+      if (f.seen) f.lastSeen = now;
+      if (!f.near && free(f)) leave(f);              // far from the screen
+      else if (f.seen && !f.frame) load(f);          // on screen: loaded whatever the count
+    }
+    for (i = 0; i < all.length; i++) if (all[i].status === "live") live++;
+    // near the screen: loaded while there is room
+    for (i = 0; i < all.length && live < LIVE; i++) if (all[i].near && !all[i].frame) { load(all[i]); live++; }
+    // too many: the one seen longest ago goes (not one on screen)
+    var gone = all.filter(function (x) { return !x.seen && free(x); }).sort(function (a, b) { return a.lastSeen - b.lastSeen; });
+    for (i = 0; live > LIVE && i < gone.length; i++) { leave(gone[i]); live--; }
+  }
+  // ---------- one block runs at a time ----------
+  // the blocks that run, in the order they started (the first is "the" running one: two only by a
+  // race); the others are locked (computr:page-busy {other})
+  var runners = [];
+  function current() { return runners.length ? frames[runners[0]] : null; }
+  function setRunning(f, on) {
+    var i = runners.indexOf(f.id);
+    if (on === (i >= 0)) return;
+    f.running = on;
+    if (on) runners.push(f.id); else runners.splice(i, 1);
+    for (var id in frames) tellPage(frames[id]);
+    watchRunning();
+  }
+  function tellPage(f) {
+    var cur = current();
+    if (f.frame && f.ready && f.frame.contentWindow) f.frame.contentWindow.postMessage({ type: "computr:page-busy", other: !!cur && cur !== f }, ORIGIN);
+  }
+  var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function showRunning() {
+    var f = current();
+    if (f) f.box.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+  }
+  // the note at the edge of the screen: where the running block is when it is off screen
+  var note = null, noteGo, noteStop, noteSr, noteFor = null, noteTick = 0, noteCheck = 0;
+  function makeNote() {
+    var css = document.createElement("style");
+    css.textContent = ".computr-note{position:fixed;left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:2px;max-width:calc(100vw - 24px);padding:3px;border:1px solid rgba(0,0,0,.15);border-radius:999px;background:#fff;color:#131313;box-shadow:0 4px 16px rgba(0,0,0,.15);font:13px/1.2 system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}"
+      + ".computr-note[hidden]{display:none}"
+      + ".computr-note-top{top:calc(var(--computr-note-top, 0px) + 10px)}"
+      + ".computr-note-bottom{bottom:calc(var(--computr-note-bottom, 0px) + 10px + env(safe-area-inset-bottom, 0px))}"
+      + ".computr-note button{margin:0;padding:6px 12px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}"
+      + ".computr-note button:hover{background:rgba(127,127,127,.14)}"
+      + ".computr-note button:focus-visible{outline:2px solid #1f44c4;outline-offset:1px}"
+      + ".computr-note .computr-note-stop{color:#b3261e;font-weight:600}"
+      + ".computr-note-sr{position:fixed;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}"
+      + "@media (prefers-color-scheme:dark){.computr-note{border-color:rgba(255,255,255,.18);background:#1d1d1f;color:#e9e9e6}.computr-note .computr-note-stop{color:#ff8a80}.computr-note button:focus-visible{outline-color:#8db0ff}}";
+    document.head.appendChild(css);
+    note = document.createElement("div");
+    note.className = "computr-note";
+    note.hidden = true;
+    noteGo = document.createElement("button");
+    noteGo.type = "button";
+    noteGo.onclick = showRunning;
+    noteStop = document.createElement("button");
+    noteStop.type = "button";
+    noteStop.className = "computr-note-stop";
+    noteStop.onclick = function () { var f = current(); if (f && f.frame && f.frame.contentWindow) f.frame.contentWindow.postMessage({ type: "computr:stop" }, ORIGIN); };
+    note.appendChild(noteGo); note.appendChild(noteStop);
+    // said once, when the note first shows for a run (not at each scroll)
+    noteSr = document.createElement("div");
+    noteSr.className = "computr-note-sr";
+    noteSr.setAttribute("role", "status");
+    noteSr.setAttribute("aria-live", "polite");
+    document.body.appendChild(note); document.body.appendChild(noteSr);
+  }
+  function px(name) { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0; }
+  function updateNote() {
+    noteTick = 0;
+    var f = current();
+    // a running block that left the page (removed by the page): it runs no more
+    if (f && (!f.frame || !f.frame.isConnected)) { setRunning(f, false); return; }
+    var dir = 0;
+    if (f) {
+      var r = f.box.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
+      dir = r.bottom <= px("--computr-note-top") + 8 ? -1 : r.top >= h - px("--computr-note-bottom") - 8 ? 1 : 0;
+    }
+    if (!dir) { if (note) note.hidden = true; if (!f && noteSr) { noteSr.textContent = ""; noteFor = null; } return; }
+    if (!note) makeNote();
+    var tr = f.ui === "tr";
+    note.lang = tr ? "tr" : "en";
+    note.className = "computr-note " + (dir < 0 ? "computr-note-top" : "computr-note-bottom");
+    noteGo.textContent = dir < 0 ? (tr ? "↑ Yukarıda çalışan bir program var" : "↑ A program is running above") : (tr ? "↓ Aşağıda çalışan bir program var" : "↓ A program is running below");
+    noteStop.textContent = tr ? "Durdur" : "Stop";
+    note.hidden = false;
+    if (noteFor !== f.id) { noteFor = f.id; noteSr.textContent = tr ? "Sayfada çalışan bir program var." : "A program is running on this page."; }
+  }
+  function scheduleNote() { if (!noteTick) noteTick = (window.requestAnimationFrame || setTimeout)(updateNote); }
+  function watchRunning() {
+    var on = runners.length > 0;
+    if (on && !noteCheck) {
+      window.addEventListener("scroll", scheduleNote, { passive: true });
+      window.addEventListener("resize", scheduleNote);
+      noteCheck = setInterval(updateNote, 1000);    // also: the page removed the running block
+    } else if (!on && noteCheck) {
+      window.removeEventListener("scroll", scheduleNote);
+      window.removeEventListener("resize", scheduleNote);
+      clearInterval(noteCheck); noteCheck = 0;
+    }
+    updateNote();
+  }
+  var nearObs, seenObs;
+  if (virtual) {
+    var watch = function (key) {
+      return function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          for (var id in frames) if (frames[id].box === entries[i].target) frames[id][key] = entries[i].isIntersecting;
+        }
+        plan();
+      };
+    };
+    nearObs = new IntersectionObserver(watch("near"), { rootMargin: "100% 0px" });
+    seenObs = new IntersectionObserver(watch("seen"), { rootMargin: "0px" });
+    // the reader left a frame (a click in the page): it may go now
+    window.addEventListener("focus", function () { setTimeout(plan, 0); });
   }
   function scan(root) {
     var list = (root || document).querySelectorAll("pre.computr, div.computr");
@@ -166,13 +375,18 @@
   }
   window.addEventListener("message", function (e) {
     if (e.origin !== ORIGIN || !e.data || !frames[e.data.id]) return;
-    var f = frames[e.data.id];
-    if (e.source !== f.frame.contentWindow) return;
+    var f = frames[e.data.id], frame = f.frame;
+    if (!frame || e.source !== frame.contentWindow) return;
     if (e.data.type === "computr:ready") {
+      f.ready = true;
+      setRunning(f, false);               // a frame that loaded again runs nothing
+      tellPage(f);
       // the programs, once fetched, go with the project (copies, moved to the frame: a frame that
-      // loads again gets them again)
+      // loads again gets them again); so do the reader's edits from before it was unloaded
       f.programs.then(function (programs) {
+        if (f.frame !== frame) return;
         var msg = { type: "computr:project", project: f.project }, moved = [];
+        if (f.saved) msg.state = f.saved;
         if (programs) {
           msg.programs = {};
           for (var n in programs) {
@@ -181,10 +395,25 @@
             if (b) moved.push(b);
           }
         }
-        f.frame.contentWindow.postMessage(msg, ORIGIN, moved);
+        frame.contentWindow.postMessage(msg, ORIGIN, moved);
       });
     }
-    else if (e.data.type === "computr:console") f.frame.style.height = (f.base + (e.data.open ? CONSOLE_PX : 0)) + "px";
+    else if (e.data.type === "computr:console") {
+      f.height = f.base + (e.data.open ? CONSOLE_PX : 0);
+      frame.style.height = f.height + "px";
+    }
+    else if (e.data.type === "computr:busy") { f.busy = !!e.data.busy; plan(); }
+    else if (e.data.type === "computr:running") setRunning(f, !!e.data.running);
+    else if (e.data.type === "computr:show-running") showRunning();
+    else if (e.data.type === "computr:state" && e.data.n === f.req) {
+      f.req = 0; f.status = "live";
+      if (e.data.busy) { f.busy = true; return; }
+      // files null: the frame had nothing yet (what was kept before stays)
+      if (e.data.files && typeof e.data.files === "object") f.saved = { files: e.data.files, active: e.data.active, output: Array.isArray(e.data.output) ? e.data.output : [] };
+      if (document.activeElement === frame) return;   // the reader came back to it meanwhile
+      unload(f);
+      plan();
+    }
     // an exercise is done: the page may listen on the block (el.addEventListener("computr:check", ...))
     else if (e.data.type === "computr:check") {
       var ev;
@@ -192,7 +421,7 @@
       if (ev) f.el.dispatchEvent(ev);
     }
   });
-  window.computr = { scan: scan, mount: mount };
+  window.computr = { scan: scan, mount: mount, live: function () { var n = 0; for (var id in frames) if (frames[id].frame) n++; return n; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { scan(); });
   else scan();
 })();

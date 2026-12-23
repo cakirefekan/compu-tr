@@ -22,6 +22,15 @@
 // compu.tr; Reset puts them back. One that could not be fetched (null) is named in the first lines.
 // "Open in compu.tr" (and, where the browser cannot isolate this frame, "Open the terminal in
 // compu.tr") takes them along: through /embed/handoff (app/handoff.js), the new tab's terminal has them.
+// A page with many blocks keeps only some loaded (embed.js): it asks for the files with a tab
+// (computr:state-request -> computr:state) before it unloads this frame and gives them back with the
+// project (computr:project's state), over the page's own files (Reset still brings those back). What
+// the terminal shows and runs cannot come back, so once a command has run here the frame stays
+// (computr:busy).
+// One block of the page runs at a time: the frame says when a compiler, Java or a program runs here
+// (computr:running; ls, cat and the other tools do not count), the page locks Run, the steps and the
+// terminal's input while another block runs (computr:page-busy, app/page-lock.js) and can stop what
+// runs here from afar (computr:stop).
 // The kernel needs a cross-origin isolated page (SharedArrayBuffer). Inside another site Chrome
 // gives it through Document-Isolation-Policy (public/_headers); where the browser does not, the
 // frame offers to open the terminal in compu.tr instead.
@@ -30,6 +39,7 @@ import * as F from "/app/files.js";
 import { makeUiT } from "/app/strings.js";
 import { makeT as engineT, explainException } from "/runtime/i18n.js";
 import { wasmKind } from "/app/wasm-kind.js";
+import { makePageLock } from "/app/page-lock.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -127,12 +137,17 @@ function takePrograms(given) {
   }
 }
 
-async function show(p) {
+async function show(p, saved) {
   start = clean(p);
   // a page file with a program's name: the file wins
   for (const x of Object.keys(programs)) if (x in start.files) delete programs[x];
   state = fresh();
   active = start.active;
+  // the reader's edits from before the page unloaded this frame (files with a tab only)
+  if (saved && typeof saved === "object") {
+    for (const [path, text] of Object.entries(saved.files || {})) if (path in state.files && !start.hidden.has(path) && typeof text === "string") state.files[path] = text;
+    if (saved.active in state.files && !start.hidden.has(saved.active)) active = saved.active;
+  }
   updateOpenLink();
   showTask();
   if (start.editor) showCode();
@@ -172,11 +187,14 @@ async function show(p) {
     setModes: (m) => { state.modes = m; },
     history: false,
     welcome,
+    onStart: () => { if (!used) { used = true; tell({ type: "computr:busy", busy: true }); } },
+    onRun: (on) => { running = on; tell({ type: "computr:running", running: on }); if (on) lock.set(false); },
     onCommand: (r) => check(r.output),
     // inside someone else's page: smaller limits than the IDE's (a fork bomb stays small)
     limits: { procs: 32, totalBytes: 512 << 20 },
   });
   if (start.cmd) term.prefill(start.cmd);
+  if (lock.locked) term.setLocked(true);
   $("resetBtn").disabled = false;
   if (start.editor && (start.run || runCommand())) { $("runBtn").hidden = false; $("runBtn").disabled = false; }
 }
@@ -262,7 +280,7 @@ function edited() {
   $("runBtn").title = t("run_title", { cmd: runCommand() });
 }
 async function runIt() {
-  if (!term || $("runBtn").hidden) return;
+  if (!term || $("runBtn").hidden || lock.locked) return;
   const cmd = runCommand();
   if (!cmd) return;
   term.focus();
@@ -288,7 +306,8 @@ function showTask() {
     b.type = "button"; b.className = "step"; b.title = t("step_title", { cmd: st.cmd });
     const ico = document.createElement("span"); ico.className = "ico"; ico.setAttribute("aria-hidden", "true"); ico.textContent = "▶";
     b.append(ico, st.label || st.cmd);
-    b.onclick = async () => { if (!term) return; term.focus(); await term.run(st.cmd); };
+    b.onclick = async () => { if (!term || lock.locked) return; term.focus(); await term.run(st.cmd); };
+    lock.mark(b, lock.locked);
     box.append(b);
   }
   const hasExpect = start.expect !== null || start.expectFile;
@@ -327,13 +346,31 @@ async function fromHash() {
   if (!m) return null;
   try { return await F.decodeShare(m[1]); } catch { return null; }
 }
-let received = false;
+let received = false, used = false;   // used: a command has run (what it showed cannot come back)
+let running = false;                 // a compiler, Java or a program runs here
+// while another block of the page runs: Run, the steps and the terminal's input are locked
+const lock = makePageLock(ui, tell, (on) => {
+  lock.mark($("runBtn"), on);
+  for (const b of document.querySelectorAll("#steps .step")) lock.mark(b, on);
+  term?.setLocked(on);
+});
 addEventListener("message", (e) => {
-  if (e.source !== parent || !e.data || e.data.type !== "computr:project" || start || received) return;
+  if (e.source !== parent || !e.data) return;
+  if (e.data.type === "computr:state-request") { answerState(e.data.n); return; }
+  if (e.data.type === "computr:page-busy") { lock.set(e.data.other && !running); return; }
+  if (e.data.type === "computr:stop") { term?.stop(); return; }
+  if (e.data.type !== "computr:project" || start || received) return;
   received = true;
   takePrograms(e.data.programs);
-  F.unpackHidden(e.data.project || {}).then(show);
+  const saved = e.data.state;
+  F.unpackHidden(e.data.project || {}).then((p) => show(p, saved));
 });
+// the page asks before it unloads this frame: whether it must stay, and the files with a tab
+function answerState(n) {
+  const files = {};
+  if (start) for (const [path, text] of Object.entries(state.files)) if (!start.hidden.has(path)) files[path] = text;
+  tell({ type: "computr:state", n, busy: used, files: start ? files : null, active: start ? active : null });
+}
 fromHash().then((p) => {
   if (p) show(p);
   else if (frameId) tell({ type: "computr:ready" });

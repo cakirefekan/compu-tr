@@ -98,7 +98,10 @@ try { var q = new URLSearchParams(location.search).get("lang"), s = localStorage
 <tr><td><code>data-title</code></td><td>compu.tr'de açılınca projenin adı. Yoksa sayfanın başlığı.</td></tr>
 <tr><td><code>data-hidden</code></td><td>Bir dosyanın <code>&lt;pre&gt;</code>'sinde: dosya derlenir ve çalışır ama sekmesi görünmez.</td></tr>
 <tr><td><code>data-hidden-pack</code></td><td>Bloğun kendisinde: gizli dosyalar paketlenmiş olarak (üretici yazar); sayfanın kaynağında kodları görünmez.</td></tr>
+<tr><td><code>data-keep</code></td><td>Bu blok ekrandan uzaklaşınca da yüklü kalır (aşağıya bakın).</td></tr>
 </table>
+<p>Çok bloklu bir sayfada yalnızca ekrana yakın olanlar yüklü kalır: uzaklaşan bir blok, aynı yükseklikte bir kutuya döner; okurun düzenlemeleri saklanır ve blok geri gelince yerinde olur. En fazla 3 blok yüklü kalır; ekrandakiler, program çalıştıranlar, komut girilmiş terminaller ve okurun içinde olduğu blok buna sayılsa da kapanmaz. Başka bir sayı için betiğe <code>data-live="5"</code>, hepsinin yüklü kalması için <code>data-live="all"</code> yazın.</p>
+<p>Sayfada aynı anda bir blok çalışır: biri çalışırken (girdi bekleyen bir program da) diğerlerinin <b>Çalıştır</b> düğmesi ve terminali kilitlenir, kod yine düzenlenebilir. Çalışan blok ekranın dışındaysa ekranın üst ya da alt kenarında onu gösteren küçük bir not çıkar, <b>Durdur</b> düğmesiyle. Sayfanızın üstte sabit duran bir başlığı varsa notun ondan aşağıda durması için CSS'inize <code>:root { --computr-note-top: 120px; }</code> yazın (altta sabit bir şey için <code>--computr-note-bottom</code>).</p>
 <p>Okurun yalnızca kendi yazacağı dosyayla uğraşması için diğer dosyaları gizleyebilirsiniz: <code>data-hidden</code> verilen dosya derlenir ve çalışır ama sekmesi görünmez. Örneğin konuyu anlattıktan sonra okurdan <code>Hesap</code> sınıfını yazmasını isteyin; onu deneyen <code>Main</code> aynı pakette, gizli dursun:</p>
 <pre class="code">&lt;div class="computr" data-lang="java"&gt;
   &lt;pre data-file="banka/Hesap.java"&gt;package banka;
@@ -190,7 +193,10 @@ elma&lt;/pre&gt;
 <tr><td><code>data-title</code></td><td>The project's name when opened in compu.tr. Else the page's title.</td></tr>
 <tr><td><code>data-hidden</code></td><td>On a file's <code>&lt;pre&gt;</code>: the file is compiled and run but has no tab.</td></tr>
 <tr><td><code>data-hidden-pack</code></td><td>On the block: hidden files, packed (the generator writes it); the page's source shows no code for them.</td></tr>
+<tr><td><code>data-keep</code></td><td>This block stays loaded when it is far from the screen (see below).</td></tr>
 </table>
+<p>On a page with many blocks only those near the screen stay loaded: one that moves far away turns into a box of the same height; the reader's edits are kept and are back when the block returns. At most 3 blocks stay loaded; those on screen, those running a program, terminals where a command was typed and the block the reader is in count toward that but are not unloaded. For another number write <code>data-live="5"</code> on the script, for all of them to stay <code>data-live="all"</code>.</p>
+<p>One block of a page runs at a time: while one runs (a program waiting for input too), the others' <b>Run</b> buttons and terminals are locked; the code can still be edited. When the running block is off screen, a small note at the top or bottom edge of the screen points to it, with a <b>Stop</b> button. If your page has a header that stays at the top, write <code>:root { --computr-note-top: 120px; }</code> in your CSS so that the note sits below it (<code>--computr-note-bottom</code> for something fixed at the bottom).</p>
 <p>So that readers work only on the file they write, you can hide the others: a <code>data-hidden</code> file is compiled and run but has no tab. For example, after explaining the topic, ask the reader to write the <code>Account</code> class; the <code>Main</code> that tests it stays in the same package, hidden:</p>
 <pre class="code">&lt;div class="computr" data-lang="java"&gt;
   &lt;pre data-file="bank/Account.java"&gt;package bank;

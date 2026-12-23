@@ -15,7 +15,8 @@
 //        pref(key), modes(), setModes(m), history (false: the commands typed are not kept),
 //        hidden() (project files kept out of the terminal's folder: only gcc / javac / java use
 //        them), access() ({path: [patterns]}: hidden files that only those commands or programs
-//        may read, put in the kernel with that access and never in the page's copy), ai (false: the computrai command is off), welcome (the first line; null: none), onCommand({line, output, status}) (after each command
+//        may read, put in the kernel with that access and never in the page's copy), ai (false: the computrai command is off), welcome (the first line; null: none), onStart(line) (a command line starts), onRun(on) (a compiler, Java,
+//        computrai or a program of the folder runs: true at the first, false when none is left), onCommand({line, output, status}) (after each command
 //        line: what it wrote to the screen, escapes included), limits (the kernel's: {procs, pagesPerProc, totalBytes}),
 //        programs() ({path: Uint8Array}: compiled programs put in the terminal's folder at the start
 //        and on reset, never project files: an embed's data-program)}. openFile may be missing (a terminal with no editor).
@@ -889,18 +890,27 @@ export function createTerminal(root, host) {
 
   // ---------- programs ----------
   // the program named argv[0], or null when there is none
+  // compilers, Java, computrai and the programs in the folder are "runs" for host.onRun (an embed:
+  // one block of a page runs at a time); the coreutils and the text tools are not
+  let runs = 0;
+  function counted(p) {
+    if (++runs === 1) try { host.onRun?.(true); } catch (e) { console.error(e); }
+    const end = () => { if (--runs === 0) try { host.onRun?.(false); } catch (e) { console.error(e); } };
+    p.then(end, end);
+    return p;
+  }
   function external(argv, io, s, env) {
     const name = argv[0], args = argv.slice(1);
-    if (name === "javac") return javac(args, io, s);
-    if (name === "java") return java(args, io, s);
-    if (name === "gcc" || name === "cc" || name === "clang") return gcc(args, io, s, name);
-    if (name === "computrai") return computrai(args, io, s);
+    if (name === "javac") return counted(javac(args, io, s));
+    if (name === "java") return counted(java(args, io, s));
+    if (name === "gcc" || name === "cc" || name === "clang") return counted(gcc(args, io, s, name));
+    if (name === "computrai") return counted(computrai(args, io, s));
     if (name.includes("/")) {
       const a = sysFs.abs(name, s.cwd), d = fileData(a);
       if (!d) return (async () => { await s.err(io, `sh: ${name}: ${isDir(a) ? t("term_is_dir") : t("term_no_file")}\n`); return isDir(a) ? 126 : 127; })();
       if (!(modeOf(a) & 0o111)) return (async () => { await s.err(io, `sh: ${name}: ${t("term_perm")}\n`); return 126; })();
       // a Java program (a page's compiled exercise) runs on the page engine, as java runs it
-      if (isWasm(d)) return wasmKind(d) === "java" ? runEngine("java", d, args, io, s) : runKernel(argv, io, s, env);
+      if (isWasm(d)) return counted(wasmKind(d) === "java" ? runEngine("java", d, args, io, s) : runKernel(argv, io, s, env));
       return (async () => { await s.err(io, `sh: ${name}: ${t("term_cannot_exec")}\n`); return 126; })();
     }
     if (COREUTILS.includes(name)) {
@@ -1422,8 +1432,10 @@ export function createTerminal(root, host) {
   // while a command runs, what is typed goes to its input: the shell's read, or a program in the
   // foreground that has the terminal as its input; otherwise it waits for the next prompt
   const accepting = () => !!ed.anchor && (!busy || !!reader || ttyReading());
+  let locked = false;      // setLocked: keys other than Ctrl+C are not taken (another block of the page runs)
   function onInput(data) {
     if (data === "\x03") { interrupt(); return; }
+    if (locked) { xt.write("\x07"); return; }
     if (data === "\x1a") { suspend(); return; }
     inbox += data;
     pump();
@@ -1562,6 +1574,7 @@ export function createTerminal(root, host) {
     }
     pending = ""; ps2 = false;
     busy = true;
+    if (host.onStart) try { host.onStart(text); } catch (e) { console.error(e); }
     if (host.onCommand) capture = [];
     // the line runs as a job of the shell (Ctrl+Z can stop it); its own view of the shell, so that a
     // stopped line does not take the shell's next commands with it
@@ -1686,6 +1699,7 @@ export function createTerminal(root, host) {
   const pause = (ms) => new Promise((r) => setTimeout(r, ms));
   async function run(text) {
     text = String(text || "").replace(/[\r\n]+/g, " ");
+    if (locked) return false;
     if (busy) {
       interrupt();
       for (let i = 0; busy && i < 100; i++) await pause(20);
@@ -1698,9 +1712,16 @@ export function createTerminal(root, host) {
     enter();
     return true;
   }
+  // everything that runs ends (an embed's page pressed Stop): the line in the foreground and the jobs
+  function stop() {
+    for (const j of [...jobs]) killJob(j, SIG.KILL);
+    if (fgJob) killJob(fgJob, SIG.KILL);
+  }
   return {
     prefill,
     run,
+    stop,
+    setLocked: (on) => { locked = !!on; if (locked) inbox = ""; },
     busy: () => busy,
     focus: () => xt.focus(),
     // another project: a new session

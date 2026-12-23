@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Çok sayıda gömülü blok (yalnızca ekrana yakın olanlar yüklü)</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }
+  .gap { height: 700px; border-left: 3px solid rgba(127,127,127,.2); padding-left: 1rem; color: #777; }
+  #live { position: fixed; top: 8px; right: 8px; background: #222; color: #fff; padding: 4px 10px; border-radius: 4px; font: 13px monospace; z-index: 9; }
+</style>
+</head>
+<body>
+<!-- Open at http://127.0.0.1:8093/__tests/embed-host-many.html (?live=N: another cap; ?live=all: none;
+     ?header=1: a sticky header, with --computr-note-top so that the running-block note sits below it).
+     One block runs at a time: run block 6 (it never ends) or ./hesap in block 5 (it waits for input),
+     then the others' Run and terminal input are locked; scroll so that it is off screen for the note.
+     The frames come from localhost, another origin. Block 5 uses tests/embed-host-programs/hesap.wasm
+     (its build command is in embed-host-programs.html). -->
+<div id="live">live: 0</div>
+<script>
+  if (/[?&]header=1/.test(location.search)) {
+    document.write('<header style="position:sticky;top:0;z-index:5;height:80px;background:#2a3a6a;color:#fff;display:flex;align-items:center;padding:0 1rem">Sabit başlık (80px)</header>');
+    document.documentElement.style.setProperty("--computr-note-top", "80px");
+  }
+</script>
+<h1>12 blok: ekrandan uzak olanlar boşaltılır</h1>
+
+<h2>1. Java, Scanner</h2>
+<pre class="computr" data-lang="java"><code>import java.util.Scanner;
+
+public class Selam {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Adınız: ");
+        System.out.println("Merhaba " + sc.nextLine());
+    }
+}</code></pre>
+<div class="gap">…</div>
+
+<h2>2. C</h2>
+<pre class="computr" data-lang="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    for (int i = 1; i &lt;= 3; i++) printf("%d\n", i * i);
+    return 0;
+}</code></pre>
+<div class="gap">…</div>
+
+<h2>3. Terminal, bir dosya</h2>
+<div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c">
+<pre data-file="notlar.txt">elma
+armut
+elma
+</pre></div>
+<div class="gap">…</div>
+
+<h2>4. Java, iki dosya</h2>
+<div class="computr" data-lang="java" data-title="Noktalar">
+<pre data-file="Main.java">public class Main {
+    public static void main(String[] args) {
+        System.out.println(new Point(3, 4).length());
+    }
+}</pre>
+<pre data-file="Point.java">public class Point {
+    final int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+    double length() { return Math.sqrt(x * x + y * y); }
+}</pre></div>
+<div class="gap">…</div>
+
+<h2>5. Terminal, sayfanın verdiği program (data-program)</h2>
+<div class="computr" data-mode="terminal" data-program="hesap=embed-host-programs/hesap.wasm" data-cmd="./hesap bir iki"></div>
+<div class="gap">…</div>
+
+<h2>6. Java, uzun süren program</h2>
+<pre class="computr" data-lang="java"><code>public class Uzun {
+    public static void main(String[] args) throws Exception {
+        for (int i = 0; ; i++) {
+            System.out.println("adım " + i);
+            Thread.sleep(500);
+        }
+    }
+}</code></pre>
+<div class="gap">…</div>
+
+<h2>7. C, bir dizi</h2>
+<pre class="computr" data-lang="c"><code>#include &lt;stdio.h&gt;
+
+int main(void) {
+    int a[] = {4, 8, 15, 16, 23, 42}, s = 0;
+    for (int i = 0; i &lt; 6; i++) s += a[i];
+    printf("toplam %d\n", s);
+}</code></pre>
+<div class="gap">…</div>
+
+<h2>8. Terminal, editörüyle C</h2>
+<div class="computr" data-mode="terminal">
+<pre data-file="kare.c">#include &lt;stdio.h&gt;
+int main(void) { int n; while (scanf("%d", &amp;n) == 1) printf("%d\n", n * n); }
+</pre></div>
+<div class="gap">…</div>
+
+<h2>9. Java, kayıt</h2>
+<pre class="computr" data-lang="java" data-release="17"><code>public class Kayit {
+    record Ogrenci(String ad, int not) {}
+    public static void main(String[] args) {
+        System.out.println(new Ogrenci("Ada", 95));
+    }
+}</code></pre>
+<div class="gap">…</div>
+
+<h2>10. Java, gizli dosya</h2>
+<div class="computr" data-lang="java">
+<pre data-file="Cozum.java">public class Cozum {
+    static int kare(int n) { return n * n; }
+}</pre>
+<pre data-file="Test.java" data-hidden>public class Test {
+    public static void main(String[] args) { System.out.println(Cozum.kare(7) == 49 ? "doğru" : "yanlış"); }
+}</pre></div>
+<div class="gap">…</div>
+
+<h2>11. Boş terminal</h2>
+<div class="computr" data-mode="terminal" data-height="220"></div>
+<div class="gap">…</div>
+
+<h2>12. Java, data-keep (hiç boşaltılmaz)</h2>
+<pre class="computr" data-lang="java" data-keep><code>public class Kal {
+    public static void main(String[] args) { System.out.println("buradayım"); }
+}</code></pre>
+<div class="gap">son</div>
+
+<script>
+  // the frames' origin: localhost on this page's port (this page is on 127.0.0.1)
+  var s = document.createElement("script");
+  s.src = "http://localhost:" + location.port + "/embed.js"; s.async = true;
+  var live = new URLSearchParams(location.search).get("live");
+  if (live) s.setAttribute("data-live", live);
+  document.body.appendChild(s);
+  // each block in order: F (a frame) or p (its placeholder)
+  window.st = function () {
+    return [].map.call(document.querySelectorAll(".computr-box"), function (b, i) { return (i + 1) + (b.firstChild && b.firstChild.tagName === "IFRAME" ? "F" : "p"); }).join(" ");
+  };
+  setInterval(function () {
+    var n = document.querySelectorAll("iframe.computr-frame").length;
+    document.getElementById("live").textContent = "live: " + n;
+  }, 300);
+</script>
+</body>
+</html>

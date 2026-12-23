@@ -63,6 +63,13 @@ button { font: inherit; color: inherit; }
 .act { display: inline-flex; align-items: center; gap: .35rem; align-self: center; height: 26px; padding: 0 .6rem; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--fg-2); font-size: 12.5px; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .act:hover { background: var(--hover); color: var(--fg); }
 .act:disabled { opacity: .5; cursor: default; }
+/* another block of the page runs (app/page-lock.js): Run is locked, a note says why */
+.act[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.act[aria-disabled="true"]:hover { background: transparent; }
+.step[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+.page-busy { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 30; max-width: calc(100% - 20px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 4px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--bg); color: var(--fg-2); box-shadow: var(--shadow); font: 12.5px/1.4 var(--sans); }
+.page-busy button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
 .act.run { color: var(--pass); border-color: currentColor; font-weight: 600; }
 .act.run.stop { color: var(--fail); }
 .act .ico { font-size: 10px; }

@@ -9,11 +9,19 @@
 //  Chrome gives it through Document-Isolation-Policy (public/_headers); elsewhere a program that
 //  wants input stops, and after each line typed it runs again with all the input so far (with the
 //  same Math.random seed and clock), the output already shown left as it is.
+// A page with many editors keeps only some loaded (embed.js): the frame tells it when it must stay
+// (computr:busy: a program runs), gives its files and the console's text when asked
+// (computr:state-request -> computr:state) and, loaded again, gets them back with the project
+// (computr:project's state: {files, active, output}).
+// One block of the page runs at a time: the frame says when its program runs (computr:running), the
+// page locks Run while another block runs (computr:page-busy, app/page-lock.js) and can stop this
+// one from afar (computr:stop).
 import { createEditor } from "/runtime/vendor/editor/editor.js";
 import * as P from "/app/project.js";
 import * as F from "/app/files.js";
 import { makeUiT } from "/app/strings.js";
 import { makeT as engineT, explainException } from "/runtime/i18n.js";
+import { makePageLock } from "/app/page-lock.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -65,8 +73,19 @@ function clean(p) {
 const opts = () => (project.lang === "java" && project.release ? { release: project.release } : undefined);
 const libraryUrls = () => (project.lang === "java" && project.release ? { ...LIBRARY, java: `/runtime/vendor/teavm/compile-classlib-teavm-${project.release}.bin` } : LIBRARY);
 
-function show(p) {
+function show(p, saved) {
   project = clean(p);
+  // the reader's edits from before the page unloaded this frame (files with a tab only)
+  if (saved && typeof saved === "object") {
+    for (const [path, text] of Object.entries(saved.files || {})) if (path in project.files && !project.hidden.has(path) && typeof text === "string") project.files[path] = text;
+    if (saved.active in project.files && !project.hidden.has(saved.active)) project.active = saved.active;
+  }
+  // the console as it was: [[class, text], ...]
+  if (saved && Array.isArray(saved.output) && saved.output.length) {
+    for (const x of saved.output) if (Array.isArray(x) && typeof x[1] === "string") print(x[1], typeof x[0] === "string" ? x[0] : null);
+    openConsole(true);
+    out.scrollTop = out.scrollHeight;
+  }
   if (!project.active) { $("loading").textContent = t("empty"); return; }
   $("ed").textContent = "";
   ed = createEditor($("ed"), {
@@ -105,10 +124,36 @@ async function fromHash() {
 }
 let received = false;
 addEventListener("message", (e) => {
-  if (e.source !== parent || !e.data || e.data.type !== "computr:project" || project || received) return;
+  if (e.source !== parent || !e.data) return;
+  if (e.data.type === "computr:state-request") { answerState(e.data.n); return; }
+  if (e.data.type === "computr:page-busy") { lock.set(e.data.other && !session); return; }
+  if (e.data.type === "computr:stop") { if (session) session.stop(); return; }
+  if (e.data.type !== "computr:project" || project || received) return;
   received = true;
-  F.unpackHidden(e.data.project || {}).then(show);
+  const saved = e.data.state;
+  F.unpackHidden(e.data.project || {}).then((p) => show(p, saved));
 });
+// the page asks before it unloads this frame: whether it must stay, and the files with a tab
+const busy = () => !!session;
+const OUTPUT_MAX = 64 << 10;
+function answerState(n) {
+  const files = {}, output = [];
+  if (project) for (const [path, text] of Object.entries(project.files)) if (!project.hidden.has(path)) files[path] = text;
+  // the console's text (its last 64 KB), if it is open
+  if (!$("console").hidden) {
+    let size = 0;
+    for (let node = out.lastChild; node && size < OUTPUT_MAX; node = node.previousSibling) {
+      const text = node.textContent.slice(-(OUTPUT_MAX - size));
+      size += text.length;
+      output.unshift([node.nodeType === 1 ? node.className : "", text]);
+    }
+  }
+  tell({ type: "computr:state", n, busy: busy(), files: project ? files : null, active: project ? project.active : null, output });
+}
+let told = false;
+// a program builds or runs here: the page keeps this frame and locks the other blocks' Run
+function tellBusy() { const b = busy(); if (b !== told) { told = b; tell({ type: "computr:busy", busy: b }); tell({ type: "computr:running", running: b }); } }
+const lock = makePageLock(ui, tell, (on) => lock.mark($("runBtn"), on));
 fromHash().then((p) => {
   if (p) show(p);
   else if (frameId) tell({ type: "computr:ready" });
@@ -152,6 +197,7 @@ const setStatus = (text) => { $("status").textContent = text || ""; };
 function openConsole(open) {
   $("console").hidden = !open;
   tell({ type: "computr:console", open, live: P.interactive() });
+  tellBusy();
 }
 $("closeBtn").onclick = () => { if (session) session.stop(); openConsole(false); };
 
@@ -161,6 +207,7 @@ function setRunning(on) {
   $("runBtn").classList.toggle("stop", on);
   $("runBtn").querySelector(".ico").textContent = on ? "■" : "▶";
   $("runText").textContent = uiT(on ? "stop" : "run");
+  tellBusy();
 }
 function showInput(on, waiting) {
   $("stdinBox").hidden = !on;
@@ -176,9 +223,9 @@ $("stdinBox").addEventListener("submit", (e) => {
   if (session.handle && session.interactive) session.handle.input(line + "\n");
   else if (lineWaiter) { const w = lineWaiter; lineWaiter = null; w(line); }
 });
-$("runBtn").onclick = () => { if (session) session.stop(); else start(); };
+$("runBtn").onclick = () => { if (session) session.stop(); else if (!lock.locked) start(); };
 addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && project && !$("runBtn").disabled) { e.preventDefault(); if (!session) start(); }
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && project && !$("runBtn").disabled) { e.preventDefault(); if (!session && !lock.locked) start(); }
 });
 
 async function start() {

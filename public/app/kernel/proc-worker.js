@@ -15,6 +15,7 @@ const TTY_RIGHTS = ALL_RIGHTS & ~(4n | 32n);   // no FD_SEEK, no FD_TELL: isatty
 
 class Exit extends Error { constructor(code) { super(`exit ${code}`); this.code = code; } }
 const enc = new TextEncoder(), dec = new TextDecoder();
+const dirLists = new Map();      // fd -> the folder's listing, from fd_readdir's cookie 0 to fd_close
 
 let ctrl, chanData, memory = null, instance = null, handlers = {};
 const dv = () => new DataView(memory.buffer);
@@ -274,10 +275,18 @@ function wasi(args, env) {
       dv().setUint32(outPtr, r.ret, true);
       return E.SUCCESS;
     },
+    // the listing is taken at cookie 0 and kept until the folder is closed, so that the cookies stay
+    // the same while the program removes what it read (rm -rf: a new listing at each call skipped
+    // half of the entries)
     fd_readdir: (fd, buf, bufLen, cookie, usedPtr) => {
-      const r = sysJson("readdir", { fd });
-      if (r.ret < 0) return errno(r.ret);
-      const all = r.v, m = u8();
+      let all = Number(cookie) ? dirLists.get(fd) : null;
+      if (!all) {
+        const r = sysJson("readdir", { fd });
+        if (r.ret < 0) return errno(r.ret);
+        all = r.v;
+        dirLists.set(fd, all);
+      }
+      const m = u8();
       let used = 0;
       for (let k = Number(cookie); k < all.length && used < bufLen; k++) {
         const [name, ft, ino] = all[k];
@@ -302,8 +311,8 @@ function wasi(args, env) {
     path_link: () => 58,
     path_symlink: () => 58,
     path_readlink: () => E.INVAL,
-    fd_close: (fd) => errno(sys("close", { fd }).ret),
-    fd_renumber: (from, to) => { const r = sys("dup2", { fd: from, to }); if (r.ret < 0) return errno(r.ret); sys("close", { fd: from }); return E.SUCCESS; },
+    fd_close: (fd) => { dirLists.delete(fd); return errno(sys("close", { fd }).ret); },
+    fd_renumber: (from, to) => { dirLists.delete(from); dirLists.delete(to); const r = sys("dup2", { fd: from, to }); if (r.ret < 0) return errno(r.ret); sys("close", { fd: from }); return E.SUCCESS; },
     fd_seek: (fd, offset, whence, outPtr) => {
       const r = sysJson("seek", { fd, offset: Number(offset), whence });
       if (r.ret < 0) return errno(r.ret);

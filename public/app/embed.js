@@ -4,7 +4,7 @@
 // as a project in the IDE.
 // Hidden files (the page's data-hidden, the link's h): compiled and run, with no tab; compu.tr keeps
 // them hidden too.
-//  Options in the address: lang=java|c, ui=tr|en, theme=light|dark, release=8|11|17|21|25, id=
+//  Options in the address: lang=java|c, ui=tr|en, theme=light|dark, release=8|11|17|21|25, explain=1, id=
 //  (set by embed.js). Real console input needs a cross-origin isolated page: inside another site
 //  Chrome gives it through Document-Isolation-Policy (public/_headers); elsewhere a program that
 //  wants input stops, and after each line typed it runs again with all the input so far (with the
@@ -94,6 +94,7 @@ function show(p, saved) {
     getFiles: () => project.files, libraryUrls: libraryUrls(),
     labels: { syntax: uiT("syntax"), syntaxSource: uiT("src_syntax"), compilerSource: uiT("src_compiler") },
     ariaLabel: `${t("editor")}: ${project.active}`,
+    explain: q.get("explain") === "1" ? ui : null,   // data-explain="true": tooltips that explain every part of the code
     onChange: (text) => { project.files[project.active] = text; },
   });
   renderTabs();

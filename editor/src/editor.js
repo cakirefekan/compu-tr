@@ -13,6 +13,7 @@ import { classHighlighter, highlightCode } from "@lezer/highlight";
 import { java } from "@codemirror/lang-java";
 import { cpp } from "@codemirror/lang-cpp";
 import { codeCompletion } from "./completions.js";
+import { explainTooltips } from "./explain.js";
 
 // Parser error nodes -> "syntax error" marks (only the first few, so a half-typed line is quiet).
 function syntaxDiagnostics(state, label, source, tree = syntaxTree(state)) {
@@ -60,6 +61,8 @@ export function createEditor(parent, opts = {}) {
   const langExt = (l) => {
     const kind = l === "c" ? "c" : "java";
     return [kind === "c" ? cpp() : java(),
+      // opts.explain ("tr" | "en"): every part of Java code explains itself in a tooltip (for beginners)
+      ...(opts.explain && kind === "java" ? [explainTooltips(opts.explain)] : []),
       autocompletion({ override: [codeCompletion(kind, opts.getFiles, opts.libraryUrls?.[kind])], activateOnTyping: true, maxRenderedOptions: 80 })];
   };
   let lang = opts.language || "java";

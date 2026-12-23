@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Açıklamalı kod (data-explain)</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<!-- data-explain="true": every part of the Java code explains itself in a tooltip (hover with a mouse,
+     tap with a finger). Open at http://127.0.0.1:8093/__tests/embed-host-explain.html -->
+<h1>Açıklamalı kod</h1>
+<pre class="computr" data-lang="java" data-ui="tr" data-explain="true">public class Main {
+    public static void main(String[] args) {
+        String name = "Ada";                         // ← yeni
+        int age = 19;
+        age = age + 1;                               // ← değişti
+        System.out.println(name + " " + age + " yaşında");
+        for (int i = 0; i &lt; name.length(); i++) {
+            char c = name.charAt(i);
+            if (Character.isLetter(c)) { age++; }
+        }
+    }
+}</pre>
+<p>İngilizce, açıklamasız (karşılaştırma için):</p>
+<pre class="computr" data-lang="java" data-ui="en">public class Main {
+    public static void main(String[] args) {
+        int age = 19;
+        System.out.println("Age: " + age);
+    }
+}</pre>
+<script>
+  var s = document.createElement("script");
+  s.src = "http://localhost:" + location.port + "/embed.js"; s.async = true;
+  document.body.appendChild(s);
+</script>
+</body>
+</html>

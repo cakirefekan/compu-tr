@@ -142,6 +142,82 @@ async function buildJava(files, main, release = LATEST) {
   return out;
 }
 
+// ---------- class files (the terminal's javac and java) ----------
+// javac(files, opts): the real class files javac writes for the project's Java sources, one for
+// each class (nested ones too: Outer$Inner.class). -> {ok, diagnostics: [{file, line, message,
+// severity}], classes: {"pkg/Name.class": Uint8Array}, notes}
+export async function javac(files, opts) {
+  const release = releaseOf(opts);
+  await J.startCompiler();
+  const { sources, notes, errors } = javaSources(files, release);
+  if (errors.length) return { ok: false, diagnostics: errors, classes: {}, notes };
+  const res = await J.compileJava(sources, null, true, release, { wantClasses: true });
+  const diagnostics = (res.diagnostics || []).map(d => ({ file: d.file, line: d.line, severity: d.severity === "error" ? "error" : "warning", message: releaseText(d.message, release) }));
+  return { ok: !!res.ok, diagnostics, classes: res.ok ? res.classes || {} : {}, notes };
+}
+
+// The main method of a class file: {simple, pkg, cls, isStatic, withArgs, isPublic} or null.
+// Reads the constant pool and the methods (JVMS 4.1, 4.4, 4.6): main(String[]) or main(), the
+// static one first, as the JVM looks for it.
+export function classFileMain(bytes) {
+  const d = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (bytes.length < 10 || d.getUint32(0) !== 0xCAFEBABE) return null;
+  const n = d.getUint16(8), utf = [], cls = [];
+  let p = 10;
+  for (let i = 1; i < n; i++) {
+    const tag = bytes[p];
+    if (tag === 1) { const len = d.getUint16(p + 1); utf[i] = new TextDecoder().decode(bytes.subarray(p + 3, p + 3 + len)); p += 3 + len; }
+    else if (tag === 7) { cls[i] = d.getUint16(p + 1); p += 3; }
+    else if (tag === 5 || tag === 6) { p += 9; i++; }          // long, double: two entries
+    else if (tag === 3 || tag === 4 || tag === 9 || tag === 10 || tag === 11 || tag === 12 || tag === 17 || tag === 18) p += 5;
+    else if (tag === 8 || tag === 16 || tag === 19 || tag === 20) p += 3;
+    else if (tag === 15) p += 4;
+    else return null;
+  }
+  const self = utf[cls[d.getUint16(p + 2)]] || "";
+  p += 6;
+  p += 2 + 2 * d.getUint16(p);                                 // interfaces
+  const skipMembers = (withMain) => {
+    const count = d.getUint16(p); p += 2;
+    const found = [];
+    for (let i = 0; i < count; i++) {
+      const flags = d.getUint16(p), name = utf[d.getUint16(p + 2)], desc = utf[d.getUint16(p + 4)];
+      let ac = d.getUint16(p + 6); p += 8;
+      while (ac--) p += 6 + d.getUint32(p + 2);
+      if (withMain && name === "main" && (desc === "([Ljava/lang/String;)V" || desc === "()V"))
+        found.push({ isStatic: !!(flags & 0x0008), withArgs: desc !== "()V", isPublic: !!(flags & 0x0001) });
+    }
+    return found;
+  };
+  skipMembers(false);                                          // fields
+  const mains = skipMembers(true);
+  const m = mains.find(x => x.isStatic && x.withArgs) || mains.find(x => x.isStatic) || mains.find(x => x.withArgs) || mains[0];
+  if (!m) return null;
+  const slash = self.lastIndexOf("/");
+  const pkg = slash < 0 ? "" : self.slice(0, slash).replace(/\//g, ".");
+  const simple = self.slice(slash + 1);
+  return { ...m, pkg, simple, cls: (pkg ? pkg + "." : "") + simple };
+}
+
+// buildClasses(classes, cls, opts): the program that starts at class cls (qualified name), from
+// class files ({"pkg/Name.class": bytes}, what javac() gave): TeaVM compiles them as they are, so
+// the program is what javac compiled, whatever the sources are now (as on a JVM).
+// -> {ok, wasm, diagnostics, noClass?, noMain?}
+export async function buildClasses(classes, cls, opts) {
+  const release = releaseOf(opts);
+  const bytes = classes[cls.replace(/\./g, "/") + ".class"];
+  if (!bytes) return { ok: false, wasm: null, diagnostics: [], noClass: true };
+  const main = classFileMain(bytes);
+  // before Java 25 only public static void main(String[]) starts a program
+  if (!main || (release < 25 && !(main.isStatic && main.withArgs && main.isPublic))) return { ok: false, wasm: null, diagnostics: [], noMain: true };
+  await J.startCompiler();
+  const lp = (main.pkg ? main.pkg.replace(/\./g, "/") + "/" : "") + LAUNCHER + ".java";
+  const res = await J.compileJava({ [lp]: launcher(main) }, (main.pkg ? main.pkg + "." : "") + LAUNCHER, false, release, { classes });
+  const diagnostics = (res.diagnostics || []).filter(d => d.severity === "error")
+    .map(d => ({ file: d.file === lp ? null : d.file, line: d.line, message: releaseText(d.message, release) }));
+  return { ok: !!(res.ok && res.wasm), wasm: res.wasm, diagnostics };
+}
+
 // errors in one file while typing (javac only)
 async function checkJava(files, path, release = LATEST) {
   await J.startCompiler();
@@ -213,7 +289,9 @@ export function browserLocale() {
 // given; with replay, a program that wants more ends with {status: "need-input"}, and the page runs
 // it again with the longer input (seed and clockBase keep Math.random and the clock the same).
 // args: the program's command-line arguments (String[] args, argv after the program's name).
-export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdin, replay = false, seed, clockBase, args = [] } = {}) {
+// ai: false where the page has computrai off (an embed without data-ai): HttpClient finds nothing at
+// compu.tr AI's address either (app/ai/http.js), so an exercise stays no answer machine.
+export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdin, replay = false, seed, clockBase, args = [], ai = true } = {}) {
   const w = new Worker(lang === "c" ? "/runtime/c-run-worker.js" : "/runtime/run-worker.js", { type: "module" });
   const buffer = interactive() && !replay ? new SharedArrayBuffer(SIZE) : null;
   const writer = buffer ? stdinWriter(buffer) : null;
@@ -232,12 +310,29 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdi
       writer.end();
     }
   };
+  // HttpClient.send (java.net.http, runtime/run-worker.js): the page answers (app/ai/http.js); the
+  // time limit does not count the wait, as for input
+  const httpStop = new AbortController();
+  const http = async (req, buffer) => {
+    pause();
+    let r;
+    try { r = await (await import("/app/ai/http.js")).handle(req, httpStop.signal, { ai }); }
+    catch (e) { r = { status: -3, text: "compu.tr: " + (e?.message || e) }; }
+    if (httpStop.signal.aborted) return;
+    const ctrl = new Int32Array(buffer, 0, 3), bytes = new Uint8Array(buffer, 12);
+    let data = new TextEncoder().encode(r.text || "");
+    if (data.length > bytes.length) { r = { status: -3 }; data = new TextEncoder().encode("compu.tr: the response is too large (more than 4 MB)"); }
+    bytes.set(data); ctrl[1] = data.length; ctrl[2] = r.status;
+    Atomics.store(ctrl, 0, 1); Atomics.notify(ctrl, 0);
+    arm();
+  };
   const promise = new Promise((resolve) => {
     let done = false;
-    finish = (r) => { if (done) return; done = true; clearTimeout(timer); waiting = false; w.terminate(); resolve(r); };
+    finish = (r) => { if (done) return; done = true; clearTimeout(timer); waiting = false; httpStop.abort(); w.terminate(); resolve(r); };
     w.onmessage = (ev) => {
       const { t, line, partial } = ev.data;
       if (t === "stdin") { pause(); waiting = true; onWaiting?.(true); deliver(); return; }
+      if (t === "http") { http(ev.data.req, ev.data.buffer); return; }
       if (t === "need-input") { finish({ status: "need-input" }); return; }
       if (t === "done") { finish(exc ? { status: "crash", error: exc } : { status: "done" }); return; }
       if (t === "exit") { finish(exc ? { status: "crash", error: exc, exitCode: +line } : { status: "done", exitCode: +line }); return; }

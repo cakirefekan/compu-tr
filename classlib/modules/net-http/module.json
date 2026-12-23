@@ -1,0 +1,43 @@
+{
+  "title": "java.net.http (HttpClient)",
+  "description": "HttpClient.send with BodyPublishers.ofString/noBody and BodyHandlers.ofString/ofByteArray/discarding, request and connect timeouts, headers. The page answers: http://localhost:11434 is compu.tr AI, a small Ollama API (/api/chat, /api/generate, /api/tags) on the language models running in the browser; other addresses are fetched by the browser (CORS). send() waits like on a JVM (the worker blocks until the page answers). Not here: sendAsync, WebSocket, custom BodyHandlers and BodyPublishers. java.net.SocketException and ConnectException.",
+  "origin": "compu.tr (API: OpenJDK 25)",
+  "license": "Apache-2.0",
+  "rt": [
+    "org/teavm/classlib/java/net/TSocketException.java",
+    "org/teavm/classlib/java/net/TConnectException.java",
+    "org/teavm/classlib/java/net/http/THttpClient.java",
+    "org/teavm/classlib/java/net/http/THttpClient$Builder.java",
+    "org/teavm/classlib/java/net/http/THttpClient$BuilderImpl.java",
+    "org/teavm/classlib/java/net/http/THttpClient$Version.java",
+    "org/teavm/classlib/java/net/http/THttpClient$Redirect.java",
+    "org/teavm/classlib/java/net/http/THttpHeaders.java",
+    "org/teavm/classlib/java/net/http/THttpRequest.java",
+    "org/teavm/classlib/java/net/http/THttpRequest$Builder.java",
+    "org/teavm/classlib/java/net/http/THttpRequest$BuilderImpl.java",
+    "org/teavm/classlib/java/net/http/THttpRequest$BodyPublisher.java",
+    "org/teavm/classlib/java/net/http/THttpRequest$BodyPublishers.java",
+    "org/teavm/classlib/java/net/http/THttpRequest$TextBody.java",
+    "org/teavm/classlib/java/net/http/THttpResponse.java",
+    "org/teavm/classlib/java/net/http/THttpResponse$BodyHandler.java",
+    "org/teavm/classlib/java/net/http/THttpResponse$BodyHandlers.java",
+    "org/teavm/classlib/java/net/http/THttpResponse$BodySubscriber.java",
+    "org/teavm/classlib/java/net/http/THttpResponse$ResponseInfo.java",
+    "org/teavm/classlib/java/net/http/THttpResponse$Kind.java",
+    "org/teavm/classlib/java/net/http/THttpResponse$Impl.java",
+    "org/teavm/classlib/java/net/http/THttpTimeoutException.java",
+    "org/teavm/classlib/java/net/http/THttpConnectTimeoutException.java"
+  ],
+  "api": {
+    "fromJdk": [
+      "java/net/http/HttpClient*",
+      "java/net/http/HttpRequest*",
+      "java/net/http/HttpResponse*",
+      "java/net/http/HttpHeaders",
+      "java/net/http/HttpTimeoutException",
+      "java/net/http/HttpConnectTimeoutException",
+      "java/net/SocketException",
+      "java/net/ConnectException"
+    ]
+  }
+}

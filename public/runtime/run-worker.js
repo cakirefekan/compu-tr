@@ -80,6 +80,32 @@ onmessage = async (ev) => {
       o.computrStdin = stdin ? { read: () => stdin.read(), available: () => stdin.available() }
         : given ? { read: readGiven, available: () => given.length - givenPos }
         : { read: () => -1, available: () => 0 };
+      // compu.tr classlib: java.net.http (net-http module). HttpClient.send gives the request a
+      // character at a time, then waits here: the page answers it (app/ai/http.js through
+      // project.js run) into a SharedArrayBuffer [state, length, status, UTF-8 text]. Without one
+      // (a page that is not cross-origin isolated) send fails with a message.
+      let httpReq = "", httpText = "", httpBuf = null;
+      o.computrHttp = {
+        begin() { httpReq = ""; },
+        put(c) { httpReq += String.fromCharCode(c); },
+        send() {
+          if (typeof SharedArrayBuffer !== "function" || !self.crossOriginIsolated) {
+            httpText = "compu.tr: HttpClient needs a cross-origin isolated page (compu.tr itself, or a page that isolates itself)";
+            return -3;
+          }
+          if (out) { postMessage({ t: "out", line: out, partial: true }); out = ""; }
+          if (err) { postMessage({ t: "err", line: err, partial: true }); err = ""; }
+          httpBuf ||= new SharedArrayBuffer(12 + (4 << 20));
+          const ctrl = new Int32Array(httpBuf, 0, 3);
+          Atomics.store(ctrl, 0, 0);
+          postMessage({ t: "http", req: httpReq, buffer: httpBuf });
+          Atomics.wait(ctrl, 0, 0);
+          httpText = new TextDecoder().decode(new Uint8Array(httpBuf, 12, ctrl[1]).slice());
+          return ctrl[2];
+        },
+        length: () => httpText.length,
+        charAt: (i) => httpText.charCodeAt(i),
+      };
       // compu.tr classlib: Unicode character names (unicode-character module), loaded on first use
       let names = null, byName = null, nameBuf = "", lookup = "";
       const loadNames = () => {

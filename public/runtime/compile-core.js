@@ -2,12 +2,17 @@
 // service, createService(emit) -> {handle(message)}, run in compile-worker.js, or on a page's main
 // thread when a worker's stack is too small for it (engine.js: Safari gives workers less stack than
 // TeaVM needs for some programs, and fails with "Maximum call stack size exceeded").
-// Messages in:  {type:"init", warmUp?} | {type:"compile", id, sources:{path:text}, mainClass, checkOnly?, release?}
+// Messages in:  {type:"init", warmUp?} | {type:"compile", id, sources:{path:text}, mainClass, checkOnly?, release?,
+//   wantClasses?, classes?}
+//   wantClasses: the result also carries the class files javac wrote ({"pkg/Name.class": bytes});
+//   classes: class files given as input ({"pkg/Name.class": bytes}): javac compiles the sources
+//   against them, and TeaVM takes them with the sources' classes (the terminal's java: a program
+//   from the class files its javac wrote).
 //   release: the Java version to compile for (8, 11, 17, 21, 25): javac compiles at that language
 //   level (-source) and sees the JDK API of that version that the library has
 //   (vendor/teavm/compile-classlib-teavm-<release>.bin, made by classlib/tools/ReleaseApi.java:
 //   no TeaVM-only classes or members); none is the whole library and the latest language.
-// Messages out: {type:"ready", initMs} | {type:"result", id, ok, diagnostics, wasm, timing}
+// Messages out: {type:"ready", initMs} | {type:"result", id, ok, diagnostics, wasm, classes?, timing}
 import { load } from "./vendor/teavm/compiler.wasm-runtime.js";
 
 // file addresses next to this module, the same from a worker or from a page
@@ -154,6 +159,8 @@ function describe(e) {
   }
   return String(e);
 }
+// bytes as the compiler takes them (a copy: the caller's buffer may be moved or reused)
+const toInt8 = (b) => new Int8Array(b instanceof ArrayBuffer ? b.slice(0) : b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 async function doCompile(m) {
   {
     await (ready = ready || init());
@@ -161,7 +168,7 @@ async function doCompile(m) {
     const reg = compiler.onDiagnostic(d => {
       diagnostics.push({ type: d.type, severity: d.severity, file: d.fileName, line: d.lineNumber, message: typeof d.message === "string" ? d.message : describe(d.message) + (d.type ? " (" + d.type + ")" : "") });
     });
-    let ok = false, wasm = null, step = "";
+    let ok = false, wasm = null, classes = null, step = "";
     const timing = {};
     try {
       step = "library";
@@ -169,11 +176,19 @@ async function doCompile(m) {
       compiler.clearSourceFiles();
       compiler.clearInputClassFiles();
       compiler.clearOutputFiles();
+      for (const [name, bytes] of Object.entries(m.classes || {})) compiler.addClassFile(name, toInt8(bytes));
       for (const [path, text] of Object.entries(m.sources)) compiler.addSourceFile(path, text);
       step = "javac";
       const t0 = performance.now();
       ok = compiler.compile();
       timing.javac = Math.round(performance.now() - t0);
+      if (ok && m.wantClasses) {
+        classes = {};
+        for (const name of compiler.listOutputFiles()) {
+          const b = compiler.getOutputFile(name);
+          classes[String(name).replace(/^\/+/, "")] = new Uint8Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+        }
+      }
       if (ok && !m.checkOnly) {
         step = "TeaVM";
         const t1 = performance.now();
@@ -196,7 +211,7 @@ async function doCompile(m) {
     } finally {
       reg.destroy();
     }
-    if (!m.warmUp) emit({ type: "result", id: m.id, ok, diagnostics, wasm, timing });
+    if (!m.warmUp) emit({ type: "result", id: m.id, ok, diagnostics, wasm, ...(classes ? { classes } : {}), timing });
   }
 }
 

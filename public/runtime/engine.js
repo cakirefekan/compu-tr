@@ -189,18 +189,19 @@ function localCompiler() {
 const overflowed = (r) => !r.ok && (r.diagnostics || []).some(d => d.type === "internal" && /Maximum call stack size exceeded|too much recursion/i.test(d.message || ""));
 
 // release: the Java version to compile for (8, 11, 17, 21, 25; none: the whole library)
-async function compile(sources, mainClass, checkOnly = false, release = undefined) {
-  const r = await compileInWorker(sources, mainClass, checkOnly, release);
+// extra: {wantClasses, classes} (compile-core.js): class files out of javac, or given as input
+async function compile(sources, mainClass, checkOnly = false, release = undefined, extra = {}) {
+  const r = await compileInWorker(sources, mainClass, checkOnly, release, extra);
   if (!overflowed(r)) return r;
   await new Promise((done) => setTimeout(done, 30));   // let the page show that it is compiling first
   const service = await localCompiler();
   const id = ++compileSeq;
   return new Promise((resolve) => {
     localPending.set(id, resolve);
-    service.handle({ type: "compile", id, sources, mainClass, checkOnly, release });
+    service.handle({ type: "compile", id, sources, mainClass, checkOnly, release, ...extra });
   });
 }
-function compileInWorker(sources, mainClass, checkOnly, release) {
+function compileInWorker(sources, mainClass, checkOnly, release, extra = {}) {
   const id = ++compileSeq;
   return new Promise((resolve) => {
     const timer = setTimeout(() => {
@@ -209,7 +210,7 @@ function compileInWorker(sources, mainClass, checkOnly, release) {
       resolve({ ok: false, wasm: null, diagnostics: [{ type: "internal", severity: "error", file: null, line: -1, message: "Compiling took longer than 90 s and was stopped. Reload the page and try again." }] });
     }, 90000);
     pending.set(id, (m) => { clearTimeout(timer); resolve(m); });
-    compileWorker.postMessage({ type: "compile", id, sources, mainClass, checkOnly, release });
+    compileWorker.postMessage({ type: "compile", id, sources, mainClass, checkOnly, release, ...extra });
   });
 }
 

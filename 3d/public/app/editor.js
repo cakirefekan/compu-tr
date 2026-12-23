@@ -31,6 +31,7 @@ const FACE_TOOLS = new Set(["pushpull", "extrude", "inset"]);
 const DRAW_TOOLS = new Set(["rect", "circle", "line", "spline", "wall", "slab", "room"]);
 // the drawing a tool makes: a wall is drawn as a line (its path), a slab and a room as a rectangle
 const DRAW_AS = { wall: "line", slab: "rect", room: "rect" };
+const WALL_T = 20;      // a new wall's thickness, a new slab's too (cm)
 const BOX_TOOLS = new Set(["select", "move", "rotate", "scale"]);   // where a drag on empty space may select with a box
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const r4 = (x) => Math.round(x * 1e4) / 1e4 || 0;
@@ -91,6 +92,7 @@ export function createEditor(el, opts = {}) {
   world.add(tc.getHelper());
   controls.enableDamping = false;
   controls.screenSpacePanning = true;
+  controls.zoomToCursor = true;       // the wheel goes toward what the pointer is on
   controls.target.set(0, 0, 1);
   controls.update();
 
@@ -166,6 +168,7 @@ export function createEditor(el, opts = {}) {
 
   // the grid: as big as the scene (and its unit), with lines a round number apart
   const NICE = [0.1, 0.5, 1, 5, 10, 50, 100, 500, 1000, 5000, 10000];
+  let gridCell = 1;
   function fitGrid(force) {
     const base = { mm: 20, cm: 40, m: 2000 }[U.unitOf(scene.unit)];
     let ext = base;
@@ -183,7 +186,11 @@ export function createEditor(el, opts = {}) {
     if (axes) { world.remove(axes); axes.geometry.dispose(); }
     grid = new THREE.GridHelper(ext, Math.round(ext / cell), dark ? 0x5a606b : 0x9aa1ad, dark ? 0x33373f : 0xd8dce3);
     grid.rotation.x = Math.PI / 2; grid.material.transparent = true; grid.material.opacity = 0.8; grid.material.depthWrite = false;
-    grid.position.z = -cell * 0.02;      // a little under the ground: a flat face on z = 0 hides it
+    // a little under the floor of the storey the reader is in: a flat face on it hides it
+    let z0 = 0;
+    try { z0 = baseZ(); } catch { z0 = 0; }
+    grid.position.z = z0 - cell * 0.02;
+    gridCell = cell;
     grid.raycast = () => { };
     world.add(grid);
     const h = ext / 2;
@@ -191,6 +198,7 @@ export function createEditor(el, opts = {}) {
       .setAttribute("color", new THREE.Float32BufferAttribute([0.88, 0.26, 0.23, 0.88, 0.26, 0.23, 0.18, 0.68, 0.42, 0.18, 0.68, 0.42], 3)),
       new THREE.LineBasicMaterial({ vertexColors: true }));
     axes.renderOrder = 1; axes.raycast = () => { };
+    axes.position.z = z0;
     world.add(axes);
   }
   function setTheme(isDark) {
@@ -356,7 +364,12 @@ export function createEditor(el, opts = {}) {
   }
   // the selection with everything that goes with it (parts, guests): what moves, turns, copies, goes
   function selAll() { return mode === "object" ? SC.withAll(scene, sel.map(s => s.id)) : selObjects(); }
-  function enter(id) { inside = id || ""; sel = []; applyDim(); drawSelection(); emit("inside", inside); emit("select", sel); }
+  function enter(id) {
+    inside = id || ""; sel = [];
+    // the grid and its axes go to the floor of the storey gone into
+    if (grid) { grid.position.z = baseZ() - gridCell * 0.02; if (axes) axes.position.z = baseZ(); }
+    applyDim(); drawSelection(); emit("inside", inside); emit("select", sel);
+  }
   // what is outside the place the reader is in shows faintly
   function applyDim() {
     for (const o of scene.objects) {
@@ -367,6 +380,8 @@ export function createEditor(el, opts = {}) {
       it.group.visible = !hiddenOf(o);
       const mat = it.mesh.material;
       mat.transparent = out || glass; mat.opacity = out ? 0.22 : glass ? (o.kind === "room" ? 0.28 : o.opacity) : 1; mat.depthWrite = !(out || glass);
+      // a room is drawn a little behind what it touches (its floor is the slab's top)
+      mat.polygonOffset = o.kind === "room"; mat.polygonOffsetFactor = o.kind === "room" ? 2 : 0; mat.polygonOffsetUnits = o.kind === "room" ? 2 : 0;
       it.lines.material.transparent = true; it.lines.material.opacity = out ? 0.25 : 0.85;
     }
     invalidate();
@@ -956,8 +971,17 @@ export function createEditor(el, opts = {}) {
     if (!ray.ray.intersectPlane(plane, out)) return { p: null, snap: null };
     let p = out.toArray(), snap = { p, kind: "free" };
     setSegs(inferLine, []);
+    if (drawing && drawing.lock && last) return lockedPoint(last, drawing.lock);
     const s = snapOn && !altDown ? snapPoint() : null;
-    if (s && s.kind !== "face" && s.kind !== "grid" && Math.abs(M.dot(M.sub(s.p, pl.o), pl.n)) < 1e-3 * Math.max(1, sceneR)) return { p: s.p, snap: s };
+    if (s && s.kind !== "face" && s.kind !== "grid") {
+      const off = M.dot(M.sub(s.p, pl.o), pl.n);
+      if (Math.abs(off) < 1e-3 * Math.max(1, sceneR)) return { p: s.p, snap: s };
+      // off the plane: straight down (or up) onto it, with a line that shows from where
+      const q = M.sub(s.p, M.mul(pl.n, off));
+      setSegs(inferLine, [...s.p, ...q]);
+      inferLine.material.color.setHex(SNAP_COLORS[s.kind] || SNAP_COLORS.axis);
+      return { p: q, snap: { ...s, p: q } };
+    }
     if (last && snapOn && !altDown) {
       // along an axis from the last point (red x, green y, blue z)
       const [a, b] = toPlane(pl, p), [la, lb] = toPlane(pl, last);
@@ -971,6 +995,7 @@ export function createEditor(el, opts = {}) {
           if (Math.abs(cos) > Math.cos(3 * Math.PI / 180)) {
             const k = snapLen(L * Math.sign(cos)) / pl2;
             p = fromPlane(pl, [la + pa * k, lb + pb * k]);
+            if (drawing) drawing.dirNow = { dir: M.mul(dir, Math.sign(cos) || 1), name };
             setSegs(inferLine, [...M.add(last, M.mul(M.sub(p, last), -50)), ...M.add(last, M.mul(M.sub(p, last), 50))]);
             inferLine.material.color.setHex(SNAP_COLORS[name]);
             return { p, snap: { p, kind: name }, axis: name };
@@ -978,6 +1003,7 @@ export function createEditor(el, opts = {}) {
         }
         da = snapLen(da); db = snapLen(db);
         p = fromPlane(pl, [la + da, lb + db]);
+        if (drawing) drawing.dirNow = { dir: M.norm(M.sub(fromPlane(pl, [a, b]), last)), name: null };
       }
     } else if (snapOn && !altDown) {
       const [a, b] = toPlane(pl, p);
@@ -985,6 +1011,40 @@ export function createEditor(el, opts = {}) {
       snap = { p, kind: "grid" };
     }
     return { p, snap };
+  }
+  // Shift held: the direction the pointer takes now stays (an axis, or the line as it goes). The point
+  // is on that line: where the pointer's ray passes nearest, or, over a corner, an edge or a midpoint,
+  // that point's projection on it (to close a shape square, or to line up with something else).
+  function lockedPoint(from, lock) {
+    const dir = lock.dir, s = snapOn && !altDown ? snapPoint() : null;
+    let onto = s && s.kind !== "face" && s.kind !== "grid" && s.kind !== "free" ? s : null;
+    // the drawing's own corners count too (the first one: to close the shape square)
+    if (drawing) for (const q of drawing.pts.slice(0, -1)) {
+      const d = sd(toScreen(q), pointer);
+      if (d < 15 && (!onto || onto.kind !== "vertex" || d < sd(toScreen(onto.p), pointer))) onto = { p: q, kind: "vertex" };
+    }
+    const k = onto ? M.dot(M.sub(onto.p, from), dir) : snapLen(along(from, dir));
+    const p = M.add(from, M.mul(dir, k)), segs = [...M.add(from, M.mul(dir, -1e5)), ...M.add(from, M.mul(dir, 1e5))];
+    if (onto && M.len(M.sub(onto.p, p)) > 1e-6) segs.push(...onto.p, ...p);
+    setSegs(inferLine, segs);
+    inferLine.material.color.setHex(SNAP_COLORS[lock.name] || SNAP_COLORS.axis);
+    return { p, snap: { p, kind: lock.name || "axis", locked: true, axis: lock.name, from: onto && onto.kind }, axis: lock.name };
+  }
+  // Shift down / up: the direction locks, or lets go
+  function setLock(on) {
+    if (drawing && drawing.pts.length) {
+      if (on && !drawing.lock && drawing.dirNow && M.len(drawing.dirNow.dir) > 0.5) drawing.lock = { dir: M.norm(drawing.dirNow.dir), name: drawing.dirNow.name };
+      else if (!on) drawing.lock = null;
+      drawMove();
+      return true;
+    }
+    if (drag && drag.kind === "move" && !axisLock) {
+      if (on && !drag.lockDir && drag.dir) drag.lockDir = drag.dir.slice();
+      else if (!on) drag.lockDir = null;
+      moveDragMove();
+      return true;
+    }
+    return false;
   }
   function startDrawing() {
     // walls, slabs and rooms go on the floor of the storey the reader is in
@@ -1025,7 +1085,18 @@ export function createEditor(el, opts = {}) {
       // back to the first point: the shape closes
       if (pts.length >= 3 && sd(toScreen(p), toScreen(pts[0])) < 10) label = t("snap_close");
     }
+    // a wall: both of its faces, half its thickness each side of the line drawn
+    if (drawing.make === "wall") {
+      const all = [...pts, p], half = WALL_T / 2, n = pl.n;
+      for (let i = 0; i + 1 < all.length; i++) {
+        const a = all[i], b = all[i + 1], d = M.sub(b, a);
+        if (M.len(d) < 1e-9) continue;
+        const side = M.mul(M.norm(M.cross(n, d)), half);
+        for (const k of [1, -1]) segs.push(...M.add(a, M.mul(side, k)), ...M.add(b, M.mul(side, k)));
+      }
+    }
     setSegs(sketch, segs);
+    if (snap && snap.locked && label !== t("snap_close")) label = t("snap_locked").replace("{a}", snap.axis ? t("snap_" + snap.axis) : t("snap_dir")) + (snap.from ? " · " + t("snap_" + snap.from) : "") + (label ? " · " + label : "");
     showSnap(snap && snap.kind !== "free" ? snap : { p, kind: "free" }, label || undefined);
   }
   function rectCorners(a, b) {
@@ -1103,12 +1174,13 @@ export function createEditor(el, opts = {}) {
     const z = plane.o[2], b = M.bounds(pts), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, z].map(r4);
     const loc = pts.map(p => [r4(p[0] - c[0]), r4(p[1] - c[1])]);
     const st = objById(inside) ? (objById(inside).kind === "storey" ? objById(inside) : SC.storeyOf(scene, objById(inside))) : null;
-    const H = st ? st.height || 280 : 280, T = 20;
+    // walls and rooms stand up to the slab of the storey above (its top is that storey's floor)
+    const H = st ? Math.max(WALL_T, (st.height || 300) - WALL_T) : 280, T = WALL_T;
     const recipe = kind === "wall" ? { type: "wall", params: { path: loc, closed: closed && loc.length > 2, thickness: T, height: H } }
       : kind === "slab" ? { type: "slab", params: { outline: loc, thickness: T } } : { type: "room", params: { outline: loc, height: H } };
     const before = snapshot();
     const o = { id: SC.newId(), name: SC.uniqueName(scene.objects, KINDS[kind][opts.ui === "en" ? "en" : "tr"]), kind, color: kind === "room" ? "#7fb4e6" : kind === "slab" ? "#c9c4bb" : "#e8e1d6",
-      pos: c, rot: [0, 0, 0], mesh: R.make(recipe), type: SC.newId("t"), parent: home(), made: "", recipe };
+      pos: kind === "slab" ? [c[0], c[1], r4(c[2] - T)] : c, rot: [0, 0, 0], mesh: R.make(recipe), type: SC.newId("t"), parent: home(), made: "", recipe };
     scene.objects.push(o);
     mode = "object"; emit("mode", mode);
     sel = [{ id: o.id }];
@@ -1116,6 +1188,7 @@ export function createEditor(el, opts = {}) {
   }
   function stopDrawing() {
     drawing = null;
+    emit("value", { text: "" });
     setSegs(sketch, []); setSegs(inferLine, []);
     showSnap(null);
     emit("status", { hint: tool });
@@ -1382,6 +1455,21 @@ export function createEditor(el, opts = {}) {
   }
   function moveDragMove() {
     let target;
+    if (drag.lockDir) {
+      const dir = M.norm(drag.lockDir), s = snapPoint(drag.ids, drag.grab[2]);
+      const onto = s && s.kind !== "face" && s.kind !== "grid" ? s : null;
+      const tt = onto ? M.dot(M.sub(onto.p, drag.grab), dir) : snapLen(along(drag.grab, dir));
+      target = M.add(drag.grab, M.mul(dir, tt));
+      const segs = [...M.add(drag.grab, M.mul(dir, -1e5)), ...M.add(drag.grab, M.mul(dir, 1e5))];
+      if (onto && M.len(M.sub(onto.p, target)) > 1e-6) segs.push(...onto.p, ...target);
+      setSegs(inferLine, segs); inferLine.material.color.setHex(SNAP_COLORS.axis);
+      showSnap({ p: target, kind: "axis" }, t("snap_locked").replace("{a}", t("snap_dir")) + (onto ? " · " + t("snap_" + onto.kind) : "") + ": " + len(tt));
+      const keep = drag.lockDir;
+      moveBy(M.sub(target, drag.grab));
+      drag.lockDir = keep;
+      return;
+    }
+    setSegs(inferLine, []);
     if (axisLock) {
       const dir = axisVec(axisLock);
       const tt = snapLen(along(drag.grab, dir));
@@ -2438,7 +2526,7 @@ export function createEditor(el, opts = {}) {
   function sceneSphere() {
     const pts = scene.objects.flatMap(o => worldV(o.id));
     const min = { mm: 2.5, cm: 2.5, m: 150 }[U.unitOf(scene.unit)];
-    if (!pts.length) return { c: [0, 0, min / 4], r: min * 1.6 };
+    if (!pts.length) { const r0 = { mm: 4, cm: 4, m: 700 }[U.unitOf(scene.unit)]; return { c: [0, 0, min / 4], r: r0 }; }
     const b = M.bounds(pts), c = M.mul(M.add(b.lo, b.hi), 0.5);
     return { c, r: Math.max(min, M.len(M.sub(b.hi, b.lo)) / 2) };
   }
@@ -2517,6 +2605,7 @@ export function createEditor(el, opts = {}) {
       return false;
     }
     if (e.key === "Alt") { altDown = e.type === "keydown"; applySnapToGizmo(); return false; }
+    if (e.key === "Shift") { if (!e.repeat) setLock(e.type !== "keyup"); return false; }
     // Enter: the line or the curve ends here, open
     if (drawing && (drawing.kind === "line" || drawing.kind === "spline") && e.key === "Enter" && drawing.pts.length >= 2) { finishCurve(drawing.pts.slice(), false, drawing.kind === "line" ? "poly" : "smooth"); return true; }
     if (drawing && e.key === "Backspace" && (drawing.kind === "line" || drawing.kind === "spline")) { cancel(); return true; }
@@ -2530,7 +2619,8 @@ export function createEditor(el, opts = {}) {
     }
     return false;
   }
-  window.addEventListener("keyup", (e) => { if (e.key === "Alt") { altDown = false; applySnapToGizmo(); } });
+  window.addEventListener("keyup", (e) => { if (e.key === "Alt") { altDown = false; applySnapToGizmo(); } if (e.key === "Shift") setLock(false); });
+  window.addEventListener("blur", () => setLock(false));
 
   // ---------- the API ----------
   setTheme(document.documentElement.dataset.theme === "dark");
@@ -2666,6 +2756,8 @@ export function createEditor(el, opts = {}) {
     },
     canvas,
     _overlay: overlay,
+    _drawing: () => drawing && { kind: drawing.kind, pts: drawing.pts.map(p => p.slice()), cur: drawing.cur, lock: drawing.lock },
+    _screen: (p) => toScreen(p),
     _probe(x, y) { const r = canvas.getBoundingClientRect(); setPointer({ clientX: r.left + x, clientY: r.top + y }); const h = hitAt(); return { hit: h, plane: planeAt() }; },
     // tests: draw a shape as a reader would (points in the world, on the plane of a face or the ground)
     _draw: async (kind, worldPts, face) => {

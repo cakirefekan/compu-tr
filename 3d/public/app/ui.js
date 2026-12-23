@@ -250,9 +250,10 @@ export function createUI(root, opts) {
     const act = b.dataset.act;
     if (b.dataset.mode) { ed.setMode(b.dataset.mode); return; }
     if (b.dataset.view) { ed.setView(b.dataset.view); return; }
+    // a library item (it has no action of its own): placing it starts
+    if (b.dataset.item) { ed.startPlace(b.dataset.item); $(".c3-lib").hidden = true; ed.canvas.focus({ preventScroll: true }); return; }
     if (!act) return;
     if (act === "library") { toggleLibrary(b); return; }
-    if (b.dataset.item) { ed.startPlace(b.dataset.item); $(".c3-lib").hidden = true; return; }
     if (TOOLS.includes(act)) ed.setTool(act);
     else if (act === "assembly" || act === "breakapart") {
       // a library item broken apart loses its sizes, its opening and its wall: asked first

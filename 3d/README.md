@@ -60,6 +60,12 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Duvarlar bir ağdır: taşınan duvarla köşede ya da T'de birleşen duvarların uçları birlikte gelir; tıkla
   yapılan mekanlar yeni duvarlara göre yeniden dolar. Döşeme duvarların içine tıklanınca dış yüzlere kadar
   dolar; Kat ekle yeni kata alttakinin döşemesini koyar.
+- Taşıyıcı (yapının yükseldiği sırayla): akslar ve kolonlar; Kirişleri koy (aynı akstaki komşu kolonlar
+  arasına 25/50, üst yüzü döşeme üstünde); Döşemeyi koy (kirişlerin dış yüzüne kadar, üst katın kotunda);
+  Duvarları ör (her kirişin altına, kolon yüzünden kolon yüzüne, kiriş altına kadar dolgu duvar); Temel
+  (tekil, sürekli ya da radye; üst yüzü -1,00, kolonlar temele iner). Önce duvar çizenler için Taşıyıcı öner:
+  köşelere, T birleşimlerine ve en çok 5 m arayla kolon, duvar boyunca kiriş; duvarlar kiriş altına iner.
+  Duvarlar kolon yüzünde biter, kiriş altında durur.
 - Araç takımları: Mimari (varsayılan), Kütle, Arazi, Hepsi; seçim kipleri yalnız Hepsi'de görünür.
 - Katlar zincirdir: kat yüksekliği değişince üsttekiler kayar, üst döşemeye uzanan duvar, mekan,
   kolon ve merdivenler birlikte değişir; kat üste kopyalanır (tip kat), alta bodrum eklenir.

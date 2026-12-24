@@ -11,6 +11,7 @@ export const KINDS = {
   roof:      { tr: "Çatı", en: "Roof", host: true },
   column:    { tr: "Kolon", en: "Column", together: true },
   beam:      { tr: "Kiriş", en: "Beam", together: true },
+  foundation: { tr: "Temel", en: "Foundation" },
   stairs:    { tr: "Merdiven", en: "Stairs", together: true },
   window:    { tr: "Pencere", en: "Window", guest: true, together: true },
   door:      { tr: "Kapı", en: "Door", guest: true, together: true },

@@ -43,3 +43,15 @@ console.log("roundtrip: all good");
   for (const id of ["d1", "d2"]) assert.equal(b2.objects.filter(o => o.parent === id).length, dp.length, id + " keeps its parts");
   console.log("ok - twin doors with a long type key keep their parts");
 }
+
+// the view a scene was saved with: its name and its section plane
+{
+  const s3 = { unit: "m", objects: [], view: { name: "right", section: { n: [1, 0, 0], p: [850, 0, 0] } } };
+  const b3 = SC.parse(JSON.parse(JSON.stringify(SC.toJSON(s3))), {});
+  assert.equal(b3.view.name, "right");
+  assert.deepEqual(b3.view.section.n, [1, 0, 0]);
+  assert.equal(Math.round(b3.view.section.p[0]), 850);
+  assert.equal(SC.cloneScene(b3).view.section.p[0], b3.view.section.p[0]);
+  assert.equal(SC.parse({ unit: "m", objects: [], view: { name: "<x>", section: { n: [0, 0, 0], p: [1, 2, 3] } } }, {}).view, undefined);
+  console.log("ok - a scene keeps the view and section it was saved with");
+}

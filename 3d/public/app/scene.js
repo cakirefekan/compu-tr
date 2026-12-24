@@ -86,6 +86,16 @@ export function parse(j, names = {}) {
   const out = { unit, objects: [] };
   // north: where north is, degrees clockwise from the +y axis seen from above (0: +y is north)
   if (j && Number.isFinite(Number(j.north)) && Number(j.north) % 360) out.north = ((Number(j.north) % 360) + 360) % 360;
+  // how the scene was last looked at: the view's name and a section plane (n: the side taken away)
+  if (j && j.view && typeof j.view === "object") {
+    const v = {}, sc = j.view.section;
+    if (typeof j.view.name === "string" && /^[a-z]{2,12}$/.test(j.view.name)) v.name = j.view.name;
+    if (sc && Array.isArray(sc.n) && Array.isArray(sc.p) && sc.n.length >= 3 && sc.p.length >= 3) {
+      const n = M.norm(sc.n.slice(0, 3).map(Number)), p = sc.p.slice(0, 3).map(x => Number(x) * k);
+      if (n.every(Number.isFinite) && M.len(n) > 0.5 && p.every(Number.isFinite)) v.section = { n, p };
+    }
+    if (v.name || v.section) out.view = v;
+  }
   // guide lines (the tape's dashed lines): a point and a direction each, in the scene's unit
   if (j && Array.isArray(j.guides)) out.guides = j.guides.slice(0, 500).map(g => g && Array.isArray(g.p) && Array.isArray(g.d) ? { p: g.p.slice(0, 3).map(x => Number(x) * k), d: M.norm(g.d.slice(0, 3).map(Number)),
     // a grid axis (aks) has a name and an end; a tape guide has neither
@@ -217,6 +227,7 @@ export function toJSON(scene) {
   });
   const out = { unit, objects };
   if (scene.north) out.north = scene.north;
+  if (scene.view && (scene.view.name || scene.view.section)) out.view = { ...(scene.view.name ? { name: scene.view.name } : {}), ...(scene.view.section ? { section: { n: scene.view.section.n.map(r6), p: scene.view.section.p.map(r) } } : {}) };
   if (scene.guides && scene.guides.length) out.guides = scene.guides.map(g => ({ p: g.p.map(r), d: g.d.map(r6), ...(g.name ? { name: g.name } : {}), ...(g.end ? { end: g.end.map(r) } : {}) }));
   if (Object.keys(defs).length) out.defs = defs;
   return out;
@@ -271,4 +282,4 @@ export function cloneObject(o) {
   if (o.cut) c.cut = o.cut.map(x => ({ ...x, hole: M.clone(x.hole) }));
   return c;
 }
-export function cloneScene(s) { return { unit: unitOf(s.unit), ...(s.north ? { north: s.north } : {}), ...(s.guides && s.guides.length ? { guides: s.guides.map(g => ({ p: g.p.slice(), d: g.d.slice(), ...(g.name ? { name: g.name } : {}), ...(g.end ? { end: g.end.slice() } : {}) })) } : {}), objects: s.objects.map(cloneObject) }; }
+export function cloneScene(s) { return { unit: unitOf(s.unit), ...(s.north ? { north: s.north } : {}), ...(s.view ? { view: { ...(s.view.name ? { name: s.view.name } : {}), ...(s.view.section ? { section: { n: s.view.section.n.slice(), p: s.view.section.p.slice() } } : {}) } } : {}), ...(s.guides && s.guides.length ? { guides: s.guides.map(g => ({ p: g.p.slice(), d: g.d.slice(), ...(g.name ? { name: g.name } : {}), ...(g.end ? { end: g.end.slice() } : {}) })) } : {}), objects: s.objects.map(cloneObject) }; }

@@ -4100,12 +4100,16 @@ export function createEditor(el, opts = {}) {
     }
     if (outline.length) { capOutline.geometry.setAttribute("position", new THREE.Float32BufferAttribute(outline, 3)); capOutline.visible = true; }
   }
+  // the cut the scene was saved with, again
+  function restoreSection() { const v = scene.view && scene.view.section; if (v && !section) setSection(v.n, v.p); }
   function setSection(n, p) {
-    if (!n) { section = null; renderer.clippingPlanes = []; drawCaps(); emit("section", null); invalidate(); return; }
+    if (!n) { section = null; if (scene.view) delete scene.view.section; renderer.clippingPlanes = []; drawCaps(); emit("section", null); invalidate(); return; }
     const plane = new THREE.Plane(V(M.mul(n, -1)), M.dot(n, p));
     // a little past the face, so that the face itself stays
     plane.constant += Math.max(1e-3, step / 100);
     section = { n, p, plane };
+    // a cut made on purpose is kept with the scene (a plan's own cut is not)
+    if (!planCut) scene.view = { ...(scene.view || {}), section: { n: n.slice(), p: p.slice() } };
     renderer.clippingPlanes = [plane];
     drawCaps();
     emit("section", section);
@@ -4957,7 +4961,8 @@ export function createEditor(el, opts = {}) {
   function setView(name) {
     planLock = name === "plan" || name === "top"; applyNav(); emit("status", { hint: tool });
     // a plan: seen from above, cut at 1,2 m over the floor of the storey the reader is in
-    if (name === "plan") { setView("top"); planLock = true; applyNav(); setSection([0, 0, 1], [0, 0, baseZ() + 120]); planCut = true; emit("view", "plan"); return; }
+    if (name === "plan") { setView("top"); planLock = true; applyNav(); planCut = true; setSection([0, 0, 1], [0, 0, baseZ() + 120]); scene.view = { ...(scene.view || {}), name: "plan" }; emit("view", "plan"); return; }
+    scene.view = { ...(scene.view || {}), name: name === "perspective" ? "persp" : name };
     // leaving the plan: its cut goes with it (a cut made with the section tool stays)
     if (planCut) { planCut = false; setSection(null); }
     const { c, r } = sceneSphere();
@@ -5096,7 +5101,10 @@ export function createEditor(el, opts = {}) {
       cancel();
       scene = SC.cloneScene(s);
       sel = []; lastOp = lastCopy = null; inside = ""; editScope = null;
+      const kept = scene.view;
       if (section) setSection(null);
+      planCut = false; scene.view = kept;
+      queueMicrotask(restoreSection);
       emit("inside", inside);
       if (!keepHistory) { undoStack = []; redoStack = []; }
       step = U.toCm(U.DEFAULT_STEP[U.unitOf(scene.unit)], scene.unit);
@@ -5106,7 +5114,7 @@ export function createEditor(el, opts = {}) {
       emit("select", sel);
       changed();
     },
-    replace(s) { const before = snapshot(); scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; inside = ""; if (section) setSection(null); rebuildAll(); commit(before); emit("inside", inside); emit("select", sel); },
+    replace(s) { const before = snapshot(); scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; inside = ""; const kept = scene.view; if (section) setSection(null); planCut = false; scene.view = kept; rebuildAll(); commit(before); restoreSection(); emit("inside", inside); emit("select", sel); },
     clearSection: () => setSection(null),
     // the last steps of the history, as scenes (a lesson frame that is put away and back keeps them)
     historyJSON(n = 20) { return { undo: undoStack.slice(-n).map(x => SC.toJSON(x.scene)), redo: redoStack.slice(-n).map(x => SC.toJSON(x.scene)) }; },

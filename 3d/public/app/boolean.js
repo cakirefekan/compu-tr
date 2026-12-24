@@ -355,3 +355,28 @@ export async function splitFaceByLine(m, fi, a, b) {
   const mesh = { v: welded.v, f: welded.f, ...(m.e ? { e: m.e } : {}) };
   return { mesh, faces: [fi, ...outs.slice(1).map((_, k) => m.f.length + k)] };
 }
+
+// ---------- plan bands: a coat's outline from above ----------
+// Rings of [x, y] in plan go in; each comes out as [outer, ...holes] (outer counter-clockwise).
+const groupsOf = (cs) => cs.decompose().map(part => { const ps = part.toPolygons(); part.delete(); const outer = ps.filter(r => area2(r) > 0), holes = ps.filter(r => area2(r) < 0); return outer.length ? [outer[0], ...holes] : null; }).filter(Boolean);
+const ccwRing = (r) => (area2(r) < 0 ? r.slice().reverse() : r.slice());
+// the band round a group of shapes seen from above (their union, its holes filled), d wide outwards:
+// a facade's render round the walls and columns of a storey
+export async function bandOutside(rings, d) {
+  const w = await load(), made = [], k = (x) => { made.push(x); return x; };
+  try {
+    const all = k(new w.CrossSection(rings.map(ccwRing), "NonZero"));
+    const outers = all.toPolygons().filter(r => area2(r) > 0);
+    if (!outers.length) return [];
+    const filled = k(new w.CrossSection(outers, "NonZero")), grown = k(filled.offset(d, "Miter", 2));
+    return groupsOf(k(grown.subtract(filled)));
+  } finally { for (const x of made) try { x.delete(); } catch { } }
+}
+// the band inside one outline, d wide (a room's wall plaster), and what is left inside it
+export async function bandInside(ring, d) {
+  const w = await load(), made = [], k = (x) => { made.push(x); return x; };
+  try {
+    const room = k(new w.CrossSection([ccwRing(ring)], "NonZero")), inner = k(room.offset(-d, "Miter", 2));
+    return { band: groupsOf(k(room.subtract(inner))), inner: groupsOf(inner) };
+  } finally { for (const x of made) try { x.delete(); } catch { } }
+}

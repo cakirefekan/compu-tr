@@ -116,9 +116,10 @@ const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || "
 const TOOL_GROUPS = [["select", "move", "rotate", "scale"], ["wall", "slab", "room", "column", "axis", "parcel"], ["rect", "circle", "line", "spline"], ["offset", "trim", "extend", "fillet"], ["pushpull", "extrude", "inset", "measure"], ["sculpt", "section", "library"]];
 const TOOLS = TOOL_GROUPS.flat();
 const SHAPES = ["box", "cylinder", "sphere", "plane", "groundgrid"];
-// example projects in the library: a scene in public/examples/<file>.json
+// example projects, offered when opening a file: a scene in public/examples/<file>.json
 const EXAMPLES = [
   { file: "iki-katli-ev", tr: "İki katlı ev, arazisiyle", en: "Two-storey house with its site",
+    tr_short: "10 x 8 m; temelden çatıya, sıvası, merdiveni ve kesitiyle", en_short: "10 x 8 m; footings to roof, with its render, stair and section",
     tr_note: "10 x 8 m, iki katlı bir ev, yapım sırasıyla: tek aks düzeni, tekil temeller ve bağ kirişleri, filizler, zemin kat ve kat kirişleri, döşemeler, çatı döşemesine oturan kırma çatı, dolgu duvarlar, kolonlara çakışmayan kapı ve pencereler, U merdiven, adlandırılmış mekanlar ve eşya. Eğimli bir arazide, 3 basamaklı girişi, parseli (TAKS, KAKS, çekmeler), yolu, kaldırımı, giriş yolu, bahçe duvarı ve ağaçlarıyla.",
     en_note: "A 10 x 8 m two-storey house, in building order: one grid, pad footings and tie beams, starter bars, ground and floor beams, slabs, a hip roof on the roof slab, infill walls, doors and windows clear of the columns, a U stair, named rooms and furniture. On a sloping site with a three-step entrance, its plot (site coverage, floor area ratio, setbacks), street, pavement, path, garden wall and trees." },
 ];
@@ -289,7 +290,8 @@ export function createUI(root, opts) {
     const act = b.dataset.act;
     if (b.dataset.mode) { ed.setMode(b.dataset.mode); return; }
     if (b.dataset.view) { ed.setView(b.dataset.view); return; }
-    if (b.dataset.example) { $(".c3-lib").hidden = true; openExample(b.dataset.example); return; }
+    if (b.dataset.example) { openMenu.hidden = true; openExample(b.dataset.example); return; }
+    if (b.dataset.openfile != null) { openMenu.hidden = true; fileIn.click(); return; }
     // a library item (it has no action of its own): placing it starts
     if (b.dataset.item) { ed.startPlace(b.dataset.item); $(".c3-lib").hidden = true; ed.canvas.focus({ preventScroll: true }); return; }
     if (!act) return;
@@ -342,7 +344,7 @@ export function createUI(root, opts) {
     else if (act === "export_glb") exportFile("glb");
     else if (act === "export_obj") exportFile("obj");
     else if (act === "save_json") X.download(new Blob([JSON.stringify(SC.toJSON(ed.scene), null, 1)], { type: "application/json" }), fileBase() + ".json");
-    else if (act === "open_json") fileIn.click();
+    else if (act === "open_json") toggleOpen(b);
     else if (act === "structure") toggleStructure(b);
     else if (act === "style") toggleStyle();
     else if (act === "import") { fileIn.accept = ".dxf,image/png,image/jpeg,image/webp"; fileIn.click(); fileIn.accept = ".json,application/json,.dxf,image/png,image/jpeg,image/webp"; }
@@ -409,9 +411,7 @@ export function createUI(root, opts) {
   function toggleLibrary(b) {
     if (!lib.hidden) { lib.hidden = true; return; }
     const items = ["window", "door", "table", "chair", "sofa", "bed", "wardrobe", "shelf", "counter", "sink", "hob", "wc", "basin", "shower", "bath", "stairs", "plant"];
-    lib.innerHTML = `<b>${esc(s.library)}</b><div>${items.map(k => `<button type="button" role="menuitem" data-item="${k}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div>`
-      // example models: whole scenes to open, look round and take apart (not in a lesson's frame)
-      + (opts.embed ? "" : `<b class="c3-libsub">${esc(s.examples)}</b><div class="c3-examples">${EXAMPLES.map(x => `<button type="button" role="menuitem" data-example="${x.file}" data-tipraw="${esc(x[ui === "en" ? "en_note" : "tr_note"])}">${icon("roof")}<span>${esc(x[ui === "en" ? "en" : "tr"])}</span></button>`).join("")}</div>`);
+    lib.innerHTML = `<b>${esc(s.library)}</b><div>${items.map(k => `<button type="button" role="menuitem" data-item="${k}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div>`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
     lib.style.left = (r.right - rr.left + 6) + "px"; lib.style.top = "4px";
     lib.hidden = false;
@@ -419,6 +419,21 @@ export function createUI(root, opts) {
     lib.style.top = Math.max(4, Math.min(rr.height - lib.offsetHeight - 4, r.top - rr.top - 40)) + "px";
   }
   document.addEventListener("pointerdown", (e) => { if (!lib.hidden && !lib.contains(e.target) && !e.target.closest('[data-act="library"]')) lib.hidden = true; });
+  // opening: a file of one's own, or one of the example projects (whole scenes to look round and take apart)
+  const openMenu = document.createElement("div");
+  openMenu.className = "c3-menu c3-openmenu"; openMenu.hidden = true; openMenu.setAttribute("role", "menu"); root.appendChild(openMenu);
+  function toggleOpen(b) {
+    if (!openMenu.hidden) { openMenu.hidden = true; return; }
+    const en = ui === "en";
+    openMenu.innerHTML = `<button type="button" role="menuitem" class="c3-openfile" data-openfile>${icon("open_json")}<span><b>${esc(s.open_file)}</b><small>${esc(s.open_file_note)}</small></span></button>
+      <b class="c3-libsub">${esc(s.examples)}</b>
+      ${EXAMPLES.map(x => `<button type="button" role="menuitem" class="c3-openex" data-example="${x.file}" data-tipraw="${esc(x[en ? "en_note" : "tr_note"])}">${icon("roof")}<span><b>${esc(x[en ? "en" : "tr"])}</b><small>${esc(x[en ? "en_short" : "tr_short"])}</small></span></button>`).join("")}`;
+    const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
+    openMenu.style.top = (r.bottom - rr.top + 6) + "px"; openMenu.style.left = Math.max(4, r.left - rr.left) + "px";
+    openMenu.hidden = false;
+  }
+  document.addEventListener("pointerdown", (e) => { if (!openMenu.hidden && !openMenu.contains(e.target) && !e.target.closest('[data-act="open_json"]')) openMenu.hidden = true; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !openMenu.hidden) { openMenu.hidden = true; e.stopPropagation(); } }, true);
   // an example model replaces the scene (after asking, when there is one)
   async function openExample(file) {
     if (ed.scene.objects.length && !confirm(s.example_replace)) return;

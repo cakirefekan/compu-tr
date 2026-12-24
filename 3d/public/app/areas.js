@@ -21,7 +21,7 @@ function engine() { if (!W) throw new Error("areas: not ready"); return W; }
 // wall pieces closer than this (cm) still close a room: a corner drawn a few millimetres short
 const GAP = 1;
 // what is not part of a building: the site, helpers, air, trees (nor are their parts)
-const NOT_BUILDING = new Set(["parcel", "terrain", "guide", "room", "plant"]);
+const NOT_BUILDING = new Set(["parcel", "terrain", "guide", "room", "plant", "furniture", "underlay"]);
 // what bounds a room: walls, and the columns walls stop at
 const BOUNDS = new Set(["wall", "column"]);
 // what a gross area is made of, besides the walls and what they enclose: slabs, and massing

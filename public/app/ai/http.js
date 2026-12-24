@@ -6,6 +6,9 @@
 //       GET /api/ps, GET /api/version, GET / ("Ollama is running"). Models by Ollama's names
 //       (qwen3:0.6b) or hf:owner/repo/file.gguf; one that is not downloaded is "not found", as in
 //       Ollama, with the computrai pull command that downloads it.
+//   /onizle/<folder>/<path> on this page's host, a compu.tr host or localhost (default port)
+//       the projects' files as the preview serves them (app/serve.js): GET /onizle/okul/api/ogrenciler
+//       gives okul's api/ogrenciler.json, so a JSON file is a read-only API for programs too.
 //   another port of this computer  refused (nothing listens there), as on a JVM.
 //   any other address  fetched by the browser; the server must allow it (CORS).
 // handle(request, signal) -> {status, text}: status is the HTTP status, or negative for a failure
@@ -48,6 +51,11 @@ export async function handle(text, signal, { ai = true } = {}) {
   try { url = new URL(r.url); } catch { return fail(-3, "compu.tr: invalid URL " + r.url); }
   const local = LOCAL.has(url.hostname);
   const port = url.port || (url.protocol === "https:" ? "443" : "80");
+  if (url.pathname.startsWith("/onizle/") && (url.host === self.location?.host || /(^|\.)compu\.tr$/.test(url.hostname) || (local && !url.port))) {
+    const { serve } = await import("../serve.js");
+    const a = serve(url.pathname + url.search, r.method);
+    return { status: a.status, text: `content-type: ${a.ctype}\ncontent-length: ${new TextEncoder().encode(a.text).length}\n\n${a.text}` };
+  }
   if (local && (port !== OLLAMA_PORT || !ai)) return fail(-1, "Connection refused");
   // the request's own timeout: the answer is given up (and the model stopped) after it
   const stop = new AbortController();

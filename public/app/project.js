@@ -245,7 +245,7 @@ async function buildC(files, t) {
   const key = JSON.stringify(sources);
   if (cCache.key === key) return cCache.res;
   const res = await C.compileC(sources, inputs);
-  const diagnostics = C.parseDiagnostics(res.stderr || "", t).filter(d => d.severity === "error")
+  const diagnostics = C.parseDiagnostics(res.stderr || "", t, sources).filter(d => d.severity === "error")
     .map(d => ({ file: d.file, line: d.line, message: [d.message, ...(d.context || [])].join("\n") }));
   const out = { ok: !!(res.ok && res.wasm), wasm: res.wasm, diagnostics, notes: [] };
   if (out.ok) cCache = { key, res: out };
@@ -305,7 +305,14 @@ export function browserLocale() {
 // args: the program's command-line arguments (String[] args, argv after the program's name).
 // ai: false where the page has computrai off (an embed without data-ai): HttpClient finds nothing at
 // compu.tr AI's address either (app/ai/http.js), so an exercise stays no answer machine.
-export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdin, replay = false, seed, clockBase, args = [], ai = true } = {}) {
+// files (Java): {cwd: "/okul", entries: [[absPath, Uint8Array]], dirs: [absPath]}: the program's file
+// system (java.io.File, FileReader, java.nio.file.Files; the fs-files classlib module), a copy the
+// program reads and writes while it runs. What it changes comes to onFiles(changed) as it closes or
+// flushes a stream and when it ends: changed is [[absPath, Uint8Array | null | "dir"]] (null: removed,
+// "dir": a folder made). The result also has changed: all of them, the last state of each path (a
+// stopped or timed-out program: what it had closed or flushed). Without files the program has an
+// empty in-memory file system.
+export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdin, replay = false, seed, clockBase, args = [], ai = true, files = null, onFiles } = {}) {
   const w = new Worker(lang === "c" ? "/runtime/c-run-worker.js" : "/runtime/run-worker.js", { type: "module" });
   const buffer = interactive() && !replay ? new SharedArrayBuffer(SIZE) : null;
   const writer = buffer ? stdinWriter(buffer) : null;
@@ -327,6 +334,7 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdi
   // HttpClient.send (java.net.http, runtime/run-worker.js): the page answers (app/ai/http.js); the
   // time limit does not count the wait, as for input
   const httpStop = new AbortController();
+  const fsChanged = new Map();   // files: what the program changed, the last state of each path
   const http = async (req, buffer) => {
     pause();
     let r;
@@ -342,11 +350,12 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdi
   };
   const promise = new Promise((resolve) => {
     let done = false;
-    finish = (r) => { if (done) return; done = true; clearTimeout(timer); waiting = false; httpStop.abort(); w.terminate(); resolve(r); };
+    finish = (r) => { if (done) return; done = true; clearTimeout(timer); waiting = false; httpStop.abort(); w.terminate(); if (files) r.changed = [...fsChanged]; resolve(r); };
     w.onmessage = (ev) => {
       const { t, line, partial } = ev.data;
       if (t === "stdin") { pause(); waiting = true; onWaiting?.(true); deliver(); return; }
       if (t === "http") { http(ev.data.req, ev.data.buffer); return; }
+      if (t === "files") { for (const [p, d] of ev.data.changed) fsChanged.set(p, d); onFiles?.(ev.data.changed); return; }
       if (t === "need-input") { finish({ status: "need-input" }); return; }
       if (t === "done") { finish(exc ? { status: "crash", error: exc } : { status: "done" }); return; }
       if (t === "exit") { finish(exc ? { status: "crash", error: exc, exitCode: +line } : { status: "done", exitCode: +line }); return; }
@@ -359,7 +368,7 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdi
   arm();
   const given = buffer ? {} : { replay, seed, clockBase };
   w.postMessage(lang === "c" ? { wasm, args, stdin: buffer ? "" : stdin || "", stdinBuffer: buffer, ...given }
-    : { wasm, args, stdinBuffer: buffer, locale: locale || "", ...(buffer ? {} : { stdinText: stdin ?? null }), ...given });
+    : { wasm, args, stdinBuffer: buffer, locale: locale || "", ...(buffer ? {} : { stdinText: stdin ?? null }), ...given, files: lang === "c" ? null : files });
   return {
     promise,
     stop: () => finish({ status: "stopped" }),

@@ -6,7 +6,7 @@ import { seededRandom } from "./c-wasi.js";
 import { stdinReader } from "./stdin-channel.js";
 const MAX_LINES = 400;
 onmessage = async (ev) => {
-  const { wasm, args, seed, clockBase, stdinBuffer, locale, stdinText, replay } = ev.data;
+  const { wasm, args, seed, clockBase, stdinBuffer, locale, stdinText, replay, files } = ev.data;
   let out = "", err = "", sent = 0, truncated = false;
   const emit = (t, line) => {
     if (line.startsWith("##CHECK-") || line.startsWith("##OWN-RESULT##")) { postMessage({ t, line }); return; }
@@ -31,6 +31,7 @@ onmessage = async (ev) => {
     finished = true;
     if (out) emit("out", out);
     if (err) emit("err", err);
+    fsCommit();
     postMessage({ t: "done" });   // the Run button waits for this; checks ignore it
   };
   // checked once the current task is over (TeaVM cancels and sets timers inside a timer's callback)
@@ -45,6 +46,26 @@ onmessage = async (ev) => {
     return id;
   };
   self.clearTimeout = (id) => { live.delete(id); clearTimer(id); finishSoon(); };
+  // compu.tr classlib: the terminal's files (fs-files module). files: {cwd, entries: [[absPath,
+  // Uint8Array]], dirs: [absPath]} from the page (terminal.js through project.js run), or none: then
+  // the program has TeaVM's empty in-memory file system. The program reads and writes them here while
+  // it runs; the changes go to the page as {t: "files", changed: [[path, Uint8Array | null | "dir"]]}
+  // (null: removed) when a stream is closed or flushed and when the program ends.
+  const fsFiles = new Map(), fsDirs = new Set(["/"]), fsMtime = new Map(), fsChanged = new Set();
+  const fsParent = (p) => (p.lastIndexOf("/") <= 0 ? "/" : p.slice(0, p.lastIndexOf("/")));
+  const addDirs = (p) => { for (let d = p; d !== "/" && !fsDirs.has(d); d = fsParent(d)) fsDirs.add(d); };
+  if (files) {
+    for (const [p, d] of files.entries || []) { fsFiles.set(p, { data: d, size: d.length }); fsMtime.set(p, Date.now()); addDirs(fsParent(p)); }
+    for (const d of files.dirs || []) addDirs(d);
+    addDirs(files.cwd || "/");
+  }
+  const fsCommit = () => {
+    if (!fsChanged.size) return;
+    const changed = [];
+    for (const p of fsChanged) changed.push([p, fsFiles.has(p) ? fsFiles.get(p).data.slice(0, fsFiles.get(p).size) : fsDirs.has(p) ? "dir" : null]);
+    fsChanged.clear();
+    postMessage({ t: "files", changed });
+  };
   try {
     const app = await load(wasm, {
       // System.exit (the launcher calls it once main and the non-daemon threads are done)
@@ -53,6 +74,7 @@ onmessage = async (ev) => {
         finished = true;
         if (out) emit("out", out);
         if (err) emit("err", err);
+        fsCommit();
         postMessage({ t: "exit", line: String(code) });
       },
       installImports(o) {
@@ -177,6 +199,102 @@ onmessage = async (ev) => {
         normalizeEnd(form) { normOut = normIn.normalize(["NFD", "NFC", "NFKD", "NFKC"][form]); return normOut.length; },
         normalizedChar: (i) => normOut.charCodeAt(i),
       };
+      const fsPath = ["", ""];
+      let fsBuf = new Uint8Array(0), fsBufLen = 0, fsNames = [], fsW = [];
+      const fsKind = (p) => (fsFiles.has(p) ? 1 : fsDirs.has(p) ? 2 : 0);
+      const fsTouch = (p) => { fsMtime.set(p, Date.now()); fsChanged.add(p); };
+      const fsGrow = (f, n) => {
+        if (n <= f.data.length) return;
+        const d = new Uint8Array(Math.max(n, f.data.length * 2, 64));
+        d.set(f.data.subarray(0, f.size)); f.data = d;
+      };
+      o.computrFs = {
+        enabled: () => (files ? 1 : 0),
+        cwdLength: () => (files?.cwd || "/").length,
+        cwdChar: (i) => (files?.cwd || "/").charCodeAt(i),
+        pathBegin(slot) { fsPath[slot] = ""; },
+        pathChar(slot, c) { fsPath[slot] += String.fromCharCode(c); },
+        kind: () => fsKind(fsPath[0]),
+        size: () => (fsFiles.has(fsPath[0]) ? fsFiles.get(fsPath[0]).size : -1),
+        mtime: () => fsMtime.get(fsPath[0]) ?? 0,
+        setMtime(ms) { if (!fsKind(fsPath[0])) return 0; fsMtime.set(fsPath[0], ms); return 1; },
+        list() {
+          const dir = fsPath[0];
+          if (!fsDirs.has(dir)) return -1;
+          const pre = dir === "/" ? "/" : dir + "/", names = new Set();
+          for (const p of fsFiles.keys()) if (p.startsWith(pre) && !p.slice(pre.length).includes("/")) names.add(p.slice(pre.length));
+          for (const p of fsDirs) if (p !== dir && p.startsWith(pre) && !p.slice(pre.length).includes("/")) names.add(p.slice(pre.length));
+          fsNames = [...names].sort();
+          return fsNames.length;
+        },
+        nameLength: (i) => fsNames[i].length,
+        nameChar: (i, j) => fsNames[i].charCodeAt(j),
+        read(pos, len) {
+          const f = fsFiles.get(fsPath[0]);
+          if (!f) return -1;
+          const n = Math.max(0, Math.min(len, f.size - pos));
+          fsBuf = f.data.subarray(pos, pos + n); fsBufLen = n;
+          return n;
+        },
+        byteAt: (i) => fsBuf[i],
+        writeBegin() { fsW = []; },
+        writeByte(b) { fsW.push(b & 255); },
+        writeAt(pos) {
+          const f = fsFiles.get(fsPath[0]);
+          if (!f) return -1;
+          fsGrow(f, pos + fsW.length);
+          if (pos > f.size) f.data.fill(0, f.size, pos);
+          f.data.set(fsW, pos);
+          f.size = Math.max(f.size, pos + fsW.length);
+          fsTouch(fsPath[0]);
+          return fsW.length;
+        },
+        resize(n) {
+          const f = fsFiles.get(fsPath[0]);
+          if (!f) return -1;
+          fsGrow(f, n);
+          if (n > f.size) f.data.fill(0, f.size, n);
+          f.size = n;
+          fsTouch(fsPath[0]);
+          return 1;
+        },
+        createFile() {
+          const p = fsPath[0];
+          if (fsFiles.has(p)) return 0;
+          if (fsDirs.has(p) || !fsDirs.has(fsParent(p))) return -1;
+          fsFiles.set(p, { data: new Uint8Array(0), size: 0 });
+          fsTouch(p);
+          return 1;
+        },
+        createDir() {
+          const p = fsPath[0];
+          if (fsDirs.has(p) || fsFiles.has(p) || !fsDirs.has(fsParent(p))) return 0;
+          fsDirs.add(p); fsTouch(p);
+          return 1;
+        },
+        remove() {
+          const p = fsPath[0];
+          if (fsFiles.delete(p)) { fsTouch(p); return 1; }
+          if (p === "/" || !fsDirs.has(p)) return 0;
+          const pre = p + "/";
+          for (const x of fsFiles.keys()) if (x.startsWith(pre)) return 0;
+          for (const x of fsDirs) if (x.startsWith(pre)) return 0;
+          fsDirs.delete(p); fsTouch(p);
+          return 1;
+        },
+        rename() {
+          const [a, b] = fsPath;
+          if (a === b) return fsKind(a) ? 1 : 0;
+          if (!fsDirs.has(fsParent(b)) || fsDirs.has(b)) return 0;
+          if (fsFiles.has(a)) { fsFiles.set(b, fsFiles.get(a)); fsFiles.delete(a); fsTouch(a); fsTouch(b); return 1; }
+          if (!fsDirs.has(a) || a === "/" || b.startsWith(a + "/") || fsFiles.has(b)) return 0;
+          const pre = a + "/";
+          for (const x of [...fsFiles.keys()]) if (x.startsWith(pre)) { const y = b + x.slice(a.length); fsFiles.set(y, fsFiles.get(x)); fsFiles.delete(x); fsTouch(x); fsTouch(y); }
+          for (const x of [...fsDirs]) if (x === a || x.startsWith(pre)) { const y = b + x.slice(a.length); fsDirs.delete(x); fsDirs.add(y); fsTouch(x); fsTouch(y); }
+          return 1;
+        },
+        commit: fsCommit,
+      };
       // A Run console session repeats the same randomness and clock on every run (see c-wasi.js).
       if (seed != null) o.teavmMath = Object.assign(Object.create(Math), { random: seededRandom(seed) });
       if (clockBase != null) {
@@ -191,6 +309,7 @@ onmessage = async (ev) => {
     finished = true;
     if (out) emit("out", out);
     if (err) emit("err", err);
+    fsCommit();
     postMessage({ t: "exc", line: String(e && e.message || e) });
   }
 };

@@ -1,5 +1,6 @@
 {
   "api": {
+    "java/io/FileDescriptor.class": "added",
     "java/io/InvalidObjectException.class": "added",
     "java/io/ObjectStreamField.class": "added",
     "java/io/Reader.class": "members added",
@@ -1004,6 +1005,12 @@
       "title": "DecimalFormat: prefixes and suffixes are never null"
     },
     {
+      "license": "Apache-2.0",
+      "name": "fs-files",
+      "origin": "compu.tr",
+      "title": "Files of the terminal (java.io.File, FileReader, java.nio.file.Files)"
+    },
+    {
       "license": "GPL-2.0-only WITH Classpath-exception-2.0 (OpenJDK sources), Apache-2.0 (compu.tr)",
       "name": "jdk-internal",
       "origin": "OpenJDK 25 (src.zip, unchanged) and compu.tr",
@@ -1025,7 +1032,7 @@
       "license": "Apache-2.0",
       "name": "net-http",
       "origin": "compu.tr (API: OpenJDK 25)",
-      "title": "java.net.http (HttpClient)"
+      "title": "java.net.http (HttpClient), HttpURLConnection and URL.openStream"
     },
     {
       "license": "GPL-2.0-only WITH Classpath-exception-2.0",
@@ -1163,7 +1170,8 @@
     "org/teavm/classlib/java/net/http/THttpResponse$ResponseInfo.class": "added",
     "org/teavm/classlib/java/net/http/THttpResponse.class": "added",
     "org/teavm/classlib/java/net/http/THttpTimeoutException.class": "added",
-    "org/teavm/classlib/java/net/impl/TXHRURLConnection.class": "calls retargeted",
+    "org/teavm/classlib/java/net/impl/TComputrHttp.class": "added",
+    "org/teavm/classlib/java/net/impl/TXHRURLConnection.class": "replaced",
     "org/teavm/classlib/java/nio/charset/TCharset.class": "calls retargeted",
     "org/teavm/classlib/java/nio/file/impl/TDefaultPath.class": "calls retargeted",
     "org/teavm/classlib/java/text/TDateFormat.class": "members added",
@@ -2159,6 +2167,11 @@
     "org/teavm/classlib/jdk/internal/vm/annotation/Stable.class": "added",
     "org/teavm/classlib/sun/text/Normalizer.class": "added",
     "org/teavm/classlib/sun/util/logging/PlatformLogger.class": "added",
+    "org/teavm/runtime/fs/VirtualFileSystemProvider.class": "replaced",
+    "org/teavm/runtime/fs/computr/ComputrAccessor.class": "added",
+    "org/teavm/runtime/fs/computr/ComputrFile.class": "added",
+    "org/teavm/runtime/fs/computr/ComputrFileSystem.class": "added",
+    "org/teavm/runtime/fs/computr/ComputrFs.class": "added",
     "org/threeten/bp/format/DateTimeFormatterBuilder$ZoneIdPrinterParser.class": "calls retargeted"
   }
 }

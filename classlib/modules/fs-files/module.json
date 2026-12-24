@@ -1,0 +1,18 @@
+{
+  "title": "Files of the terminal (java.io.File, FileReader, java.nio.file.Files)",
+  "description": "A program run from compu.tr's terminal sees the terminal's files: its working folder and the home folder with every project (Files.readString(\"../okul/api/ogrenciler.json\")), and what it writes, creates, renames or deletes goes back to the projects. The files live on the page's side (runtime/run-worker.js, \"computrFs\" import); the program reads and writes them while it runs, and the changes are handed to the terminal on each close and when the program ends. Without files from the page (a check, a lesson's Run button) the file system is TeaVM's in-memory one, empty at start, as before. The compile library gets java.io.FileDescriptor, without which javac could not pick a FileReader or FileWriter constructor (it is not usable at run time).",
+  "origin": "compu.tr",
+  "license": "Apache-2.0",
+  "rt": [
+    "org/teavm/runtime/fs/VirtualFileSystemProvider.java",
+    "org/teavm/runtime/fs/computr/ComputrFs.java",
+    "org/teavm/runtime/fs/computr/ComputrFileSystem.java",
+    "org/teavm/runtime/fs/computr/ComputrFile.java",
+    "org/teavm/runtime/fs/computr/ComputrAccessor.java"
+  ],
+  "api": {
+    "fromJdk": [
+      "java/io/FileDescriptor"
+    ]
+  }
+}

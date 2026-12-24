@@ -64,13 +64,35 @@ function compile(files, inputs, objectOnly = false) {
   });
 }
 
+// The #include that names a header the compiler could not open (xcc says only `Cannot open file:
+// "y.h"`, with no place): the first file whose `#include "y.h"` (or <y.h>) does not lead to a file
+// of the build, looked up from that file's own folder as the compiler does.
+function missingInclude(files, name) {
+  const norm = (p) => { const o = []; for (const x of p.split("/")) { if (!x || x === ".") continue; if (x === "..") o.pop(); else o.push(x); } return o.join("/"); };
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`^\\s*#\\s*include\\s*["<]${esc}[">]`);
+  const paths = Object.keys(files).sort((a, b) => (b.endsWith(".c") - a.endsWith(".c")) || a.localeCompare(b));
+  for (const p of paths) {
+    const dir = p.includes("/") ? p.slice(0, p.lastIndexOf("/") + 1) : "";
+    if (norm(dir + name) in files) continue;
+    const lines = String(files[p] ?? "").split("\n");
+    for (let i = 0; i < lines.length; i++) if (re.test(lines[i])) return { file: p, line: i + 1, src: lines[i] };
+  }
+  return null;
+}
+
 // "/work/grades.c(12): `;' expected" + the source line and the ^ marker under it.
-export function parseDiagnostics(stderr, t = makeT("en")) {
+// files (optional): the sources of the build, to place errors xcc gives no place for.
+export function parseDiagnostics(stderr, t = makeT("en"), files = null) {
   const out = [];
   for (const raw of stderr.split("\n")) {
     const line = raw.replace(/\r$/, "");
     const m = /^(?:\/work\/)?([^\s()]+)\((\d+)\): (.*)$/.exec(line);
-    if (m) {
+    const inc = !m && files && /^Cannot open file: "(.+)"$/.exec(line.trim());
+    const at = inc && missingInclude(files, inc[1]);
+    if (at) {
+      out.push({ file: at.file, line: at.line, severity: "error", message: line.trim(), context: [at.src] });
+    } else if (m) {
       const warning = /^warning: /.test(m[3]);
       out.push({ file: m[1], line: +m[2], message: m[3].replace(/^warning: /, ""), severity: warning ? "warning" : "error", context: [] });
     } else if (/^Unresolved: env\.(\w+)/.test(line)) {
@@ -233,7 +255,7 @@ export async function checkLab(lab, labBase, files, onUpdate, opts = {}) {
     push();
 
     const res = await compile(sources, inputs);
-    const diags = parseDiagnostics(res.stderr || "", t);
+    const diags = parseDiagnostics(res.stderr || "", t, sources);
     const isStudent = (d) => d.file && g.files.includes(d.file);
     if (!res.ok || !res.wasm) {
       const errors = diags.filter(d => d.severity === "error");
@@ -312,7 +334,7 @@ export async function diagnose(files, fileName, t = makeT("en")) {
   await startCompiler();
   if (!fileName.endsWith(".c")) return [];
   const res = await compile(files, [fileName], true);
-  return parseDiagnostics(res.stderr || "", t).filter(d => d.file === fileName && d.line > 0)
+  return parseDiagnostics(res.stderr || "", t, files).filter(d => d.file === fileName && d.line > 0)
     .map(d => ({ line: d.line, message: [d.message, ...d.context.slice(0, 0)].join("\n"), severity: d.severity }));
 }
 
@@ -341,7 +363,7 @@ export async function compileMain(lab, labBase, files, t = makeT("en"), prefer =
   const key = JSON.stringify([target.file, sources]);
   if (lastRun.key === key) return lastRun.res;
   const res = await compile(sources, [target.file]);
-  const diagnostics = parseDiagnostics(res.stderr || "", t).filter(d => d.severity === "error")
+  const diagnostics = parseDiagnostics(res.stderr || "", t, sources).filter(d => d.severity === "error")
     .map(d => ({ file: d.file, line: d.line, message: [d.message, ...d.context].join("\n") }));
   const out = { ok: !!(res.ok && res.wasm), wasm: res.wasm, diagnostics, target };
   if (out.ok) lastRun = { key, res: out };

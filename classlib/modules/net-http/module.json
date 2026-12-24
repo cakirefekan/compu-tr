@@ -1,6 +1,6 @@
 {
-  "title": "java.net.http (HttpClient)",
-  "description": "HttpClient.send with BodyPublishers.ofString/noBody and BodyHandlers.ofString/ofByteArray/discarding, request and connect timeouts, headers. The page answers: http://localhost:11434 is compu.tr AI, a small Ollama API (/api/chat, /api/generate, /api/tags) on the language models running in the browser; other addresses are fetched by the browser (CORS). send() waits like on a JVM (the worker blocks until the page answers). Not here: sendAsync, WebSocket, custom BodyHandlers and BodyPublishers. java.net.SocketException and ConnectException.",
+  "title": "java.net.http (HttpClient), HttpURLConnection and URL.openStream",
+  "description": "HttpClient.send with BodyPublishers.ofString/noBody and BodyHandlers.ofString/ofByteArray/discarding, request and connect timeouts, headers. The page answers: /onizle/<folder>/<path> is the projects' files as the preview serves them (a JSON file is a read-only API); http://localhost:11434 is compu.tr AI, a small Ollama API (/api/chat, /api/generate, /api/tags) on the language models running in the browser; other addresses are fetched by the browser (CORS). send() waits like on a JVM (the worker blocks until the page answers). Not here: sendAsync, WebSocket, custom BodyHandlers and BodyPublishers. java.net.SocketException and ConnectException. HttpURLConnection / URL.openStream / URL.openConnection for http and https go to the same bridge (TXHRURLConnection replaces TeaVM's XMLHttpRequest one): 400 and above throw from getInputStream (FileNotFoundException for 404/410) with the body in getErrorStream; a written body turns GET into POST.",
   "origin": "compu.tr (API: OpenJDK 25)",
   "license": "Apache-2.0",
   "rt": [
@@ -26,7 +26,9 @@
     "org/teavm/classlib/java/net/http/THttpResponse$Kind.java",
     "org/teavm/classlib/java/net/http/THttpResponse$Impl.java",
     "org/teavm/classlib/java/net/http/THttpTimeoutException.java",
-    "org/teavm/classlib/java/net/http/THttpConnectTimeoutException.java"
+    "org/teavm/classlib/java/net/http/THttpConnectTimeoutException.java",
+    "org/teavm/classlib/java/net/impl/TComputrHttp.java",
+    "org/teavm/classlib/java/net/impl/TXHRURLConnection.java"
   ],
   "api": {
     "fromJdk": [

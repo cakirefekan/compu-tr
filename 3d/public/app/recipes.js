@@ -8,7 +8,7 @@
 //           path is the wall's left or right face, seen walking along it); joined: the path with its
 //           ends moved by trimJoins, used for the solid only (the path stays as drawn)
 //   slab:   {outline: [[x, y], ...], thickness}
-//   room:   {outline: [[x, y], ...], height}
+//   room:   {outline: [[x, y], ...], holes?: [[[x, y], ...], ...], height} (holes: a stair well over the room's floor)
 //   column: {width, depth, height, round?}  (round: a circle, its diameter the width)
 //   stairs: {rise, run, width, shape, landing, gap?, walls?}  (rise: floor to floor; run: the treads'
 //           total going, landings left out; shape "straight" | "L" | "U"; landing: its depth, 0 = none on
@@ -27,7 +27,7 @@ import * as M from "./mesh.js";
 export const RECIPES = {
   wall: { perPiece: ["path", "closed", "height", "justify"], perType: ["thickness"] },
   slab: { perPiece: ["outline"], perType: ["thickness"] },
-  room: { perPiece: ["outline", "height"], perType: [] },
+  room: { perPiece: ["outline", "holes", "height"], perType: [] },
   column: { perPiece: ["height"], perType: ["width", "depth"] },
   stairs: { perPiece: ["rise", "run", "width", "shape", "landing", "gap", "walls"], perType: [] },
   roof: { perPiece: ["outline", "pitch", "form", "overhang", "thickness", "parapet"], perType: [] },
@@ -62,6 +62,10 @@ function offsetLine(p, d, closed) {
   return out;
 }
 // a flat outline (loops: outer, holes; in x, y) at z0 pulled up by h: a closed solid
+// a room's holes (its stair well): rings of 3 points or more
+const roomHoles = (p) => (Array.isArray(p.holes) ? p.holes.filter(h => Array.isArray(h) && h.length >= 3) : []);
+// a room's net floor area: its outline less its holes
+export const roomNetArea = (p) => Math.max(0, polyArea(p.outline || []) - roomHoles(p).reduce((a, h) => a + polyArea(h), 0));
 function prism(loops, z0, h) {
   const v = [], f = [[]];
   loops.forEach((l, k) => {
@@ -631,7 +635,7 @@ export function make(r) {
   const p = r.params || {};
   if (r.type === "wall") return prism(wallFootprint(p), 0, Math.max(0.1, p.height || 280));
   if (r.type === "slab") return prism([p.outline || [[0, 0], [100, 0], [100, 100], [0, 100]]], 0, Math.max(0.1, p.thickness || 20));
-  if (r.type === "room") return prism([p.outline || [[0, 0], [100, 0], [100, 100], [0, 100]]], 0, Math.max(0.1, p.height || 280));
+  if (r.type === "room") return prism([p.outline || [[0, 0], [100, 0], [100, 100], [0, 100]], ...roomHoles(p)], 0, Math.max(0.1, p.height || 280));
   if (r.type === "column") {
     const w = Math.max(0.1, p.width || 30), d = Math.max(0.1, p.depth || 30), h = Math.max(0.1, p.height || 280);
     if (p.round) return M.cylinder(w / 2, h, 32);
@@ -728,7 +732,7 @@ export function measures(r) {
   const p = r.params;
   if (r.type === "wall") return { length: pathLength(p.path, p.closed), thickness: p.thickness, height: p.height };
   if (r.type === "slab") return { area: polyArea(p.outline), thickness: p.thickness };
-  if (r.type === "room") return { area: polyArea(p.outline), height: p.height, volume: polyArea(p.outline) * p.height };
+  if (r.type === "room") { const a = roomNetArea(p); return { area: a, height: p.height, volume: a * p.height }; }
   if (r.type === "column") {
     const w = p.width, d = p.round ? p.width : p.depth, a = p.round ? Math.PI * w * w / 4 : w * d;
     return { width: w, depth: d, height: p.height, area: a, volume: a * p.height };

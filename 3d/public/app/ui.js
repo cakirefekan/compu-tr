@@ -503,6 +503,8 @@ export function createUI(root, opts) {
     const r = k === "stair" ? ed.stairSupports() : k === "lintels" ? ed.placeLintels() : k === "ground" ? ed.framedGround() : k === "beams" ? ed.placeBeams() : k === "slab" ? ed.slabOnBeams() : k === "walls" ? ed.infillWalls() : k === "suggest" ? ed.suggestStructure() : k.startsWith("found:") ? ed.foundations(k.slice(6)) : null;
     if (!r) return;
     if (r.err) { toast(s[r.err] || r.err, true); return; }
+    // the stairs and the slabs as they now are: the rooms over a stair well leave the well out
+    if (k === "stair" || k === "slab") ed.fitRooms().catch(() => { });
     toast(k === "suggest" ? s.st_suggested.replace("{c}", r.columns).replace("{b}", r.beams) : s.st_done.replace("{n}", r.made));
   });
   document.addEventListener("pointerdown", (e) => { if (!stMenu.hidden && !stMenu.contains(e.target) && !e.target.closest('[data-act="structure"]')) stMenu.hidden = true; });

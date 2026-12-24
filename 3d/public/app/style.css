@@ -240,3 +240,4 @@ button, input, select { font: inherit; color: inherit; }
 .c3-secnotes .axis { stroke: #8a6fd0; stroke-width: 1; stroke-dasharray: 10 3 2 3; } .c3-secnotes .axb { fill: var(--panel); stroke: #8a6fd0; stroke-width: 1.5; }
 .c3-secnotes .axt { font-weight: 700; } .c3-secnotes .rule { font-size: 10.5px; font-style: italic; } .c3-secnotes .title { font-size: 14px; font-weight: 700; letter-spacing: .06em; }
 .c3-stmenu, .c3-stylebox { max-height: calc(100% - 16px); overflow-y: auto; box-sizing: border-box; }
+.c3-gridbtn[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }

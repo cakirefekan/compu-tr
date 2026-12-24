@@ -96,6 +96,8 @@ export function parse(j, names = {}) {
   const ids = new Map(), used = new Set();
   const lib = (o) => (o.lib && typeof o.lib.type === "string" ? o.lib : o.recipe && typeof o.recipe.type === "string" ? o.recipe : null);
   const params = (p) => scaleParams(p, k);
+  // a thing others hang on (a library item's parts, a tree's trunk and crown) has no shape of its own
+  const parents = new Set(list.map(x => x && typeof x.parent === "string" ? x.parent : "").filter(Boolean));
   list.slice(0, MAX_OBJECTS).forEach((o, i) => {
     if (!o || typeof o !== "object") return;
     const kind = kindOf(o.kind || (o.curve ? "guide" : ""));
@@ -105,8 +107,8 @@ export function parse(j, names = {}) {
     if (curve) curve = { ...curve, pts: curve.pts.map(p => p.map(x => x * k)) };
     const voidOf = o.void && Array.isArray(o.void.poly) && o.void.poly.length >= 3 ? { poly: o.void.poly.map(p => [Number(p[0]) * k, Number(p[1]) * k]), depth: Number(o.void.depth) * k || 20 } : null;
     let mesh = curve ? C.toMesh(curve) : type && defs[type] && !(o.box || o.cylinder || o.sphere || o.plane || o.mesh) ? M.clone(defs[type]) : shapeOf(o, k);
-    if (!mesh && (container || voidOf)) mesh = { v: [], f: [] };
-    if (!mesh || (!mesh.f.length && !(mesh.e && mesh.e.length) && !curve && !container && !voidOf)) return;
+    if (!mesh && (container || voidOf || parents.has(o.id))) mesh = { v: [], f: [] };
+    if (!mesh || (!mesh.f.length && !(mesh.e && mesh.e.length) && !curve && !container && !voidOf && !parents.has(o.id))) return;
     if (type && !defs[type] && mesh.f.length) defs[type] = M.clone(mesh);
     const shape = o.box ? "box" : o.cylinder ? "cylinder" : o.sphere ? "sphere" : o.plane ? "plane" : curve ? "curve" : kind;
     const id = typeof o.id === "string" && ID.test(o.id) && !used.has(o.id) ? o.id : newId();

@@ -1,0 +1,31 @@
+// A scene saved and opened again keeps its library items (a chair and its parts), a group with no shape
+// of its own (a tree's trunk and crown), line drawings (loose edges) and grid axes with their names.
+import assert from "node:assert/strict";
+import * as SC from "../public/app/scene.js";
+import * as L from "../public/app/library.js";
+import * as M from "../public/app/mesh.js";
+
+const parts = L.make("chair", {});
+const objs = [
+  { id: "it1", name: "Sandalye", kind: "furniture", color: "#888888", pos: [0, 0, 0], rot: [0, 0, 0], mesh: { v: [], f: [] }, type: "lib:chair", parent: "", made: "", recipe: { type: "chair", params: {} } },
+  ...parts.map((p, i) => ({ id: "p" + i, name: p.part, kind: "shape", color: p.color, pos: [0, 0, 0], rot: [0, 0, 0], mesh: p.mesh, type: "lib:chair:" + p.part, parent: "it1", made: "", part: p.part })),
+  { id: "tr1", name: "Ağaç", kind: "plant", color: "#6f9a52", pos: [500, 0, 0], rot: [0, 0, 0], mesh: { v: [], f: [] }, type: "t1", parent: "", made: "" },
+  { id: "tk1", name: "Gövde", kind: "shape", color: "#7a5a3a", pos: [500, 0, 0], rot: [0, 0, 0], mesh: M.cylinder(12, 200, 12), type: "t2", parent: "tr1", made: "" },
+  { id: "ln1", name: "Çizgi", kind: "guide", color: "#1f4fd8", pos: [0, 0, 0], rot: [0, 0, 0], mesh: { v: [[0, 0, 0], [100, 0, 0], [100, 50, 0]], f: [], e: [[0, 1], [1, 2]] }, type: "t3", parent: "", made: "" },
+];
+const scene = { unit: "m", objects: objs, guides: [{ p: [0, 0, 0], d: [1, 0, 0], name: "A", end: [1000, 0, 0] }] };
+const back = SC.parse(JSON.parse(JSON.stringify(SC.toJSON(scene))), {});
+const by = (n) => back.objects.find(o => o.name === n);
+assert.equal(by("Sandalye").kind, "furniture");
+assert.equal(back.objects.filter(o => o.parent === by("Sandalye").id).length, parts.length);
+console.log("ok - a library item keeps its parts");
+assert.equal(by("Ağaç").kind, "plant");
+assert.equal(by("Gövde").parent, by("Ağaç").id);
+console.log("ok - a group with no shape of its own keeps its parts");
+assert.deepEqual(by("Çizgi").mesh.e, [[0, 1], [1, 2]]);
+assert.equal(Math.round(by("Çizgi").mesh.v[2][1]), 50);
+console.log("ok - a line drawing keeps its lines");
+assert.equal(back.guides[0].name, "A");
+assert.equal(Math.round(back.guides[0].end[0]), 1000);
+console.log("ok - a grid axis keeps its name and end");
+console.log("roundtrip: all good");

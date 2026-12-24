@@ -39,5 +39,14 @@ for (const leaf of ["single", "double", "sliding"]) {
   assert.ok(inner && inner.name.tr === "İç denizlik");
   assert.deepEqual(r6(M.bounds(inner.mesh.v)), [[-62, 0, -2], [62, 12, 0]]);
 }
-assert.deepEqual(L.DOOR_OPTIONS, { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"] });
+assert.deepEqual(L.DOOR_OPTIONS, { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"], form: ["round", "cone", "column"] });
+// a tree: closed parts; its trunk runs up into the crown (no gap), the crown as wide as asked
+for (const form of L.DOOR_OPTIONS.form) {
+  const ps = L.make("tree", { height: 600, crown: 420, form }), trunk = ps.find(p => p.part === "trunk"), crown = M.bounds(ps.filter(p => p.part !== "trunk").flatMap(p => p.mesh.v));
+  assert.ok(ps.every(p => M.isClosed(p.mesh) && M.volume(p.mesh) > 0), form);
+  assert.ok(M.bounds(trunk.mesh.v).hi[2] > crown.lo[2] + 20, form + ": the trunk reaches into the crown");
+  assert.ok(Math.abs(crown.hi[0] - crown.lo[0] - 420) < 30 && Math.abs(crown.hi[2] - 600) < 25, form + ": its size");
+}
+// a potted plant: the leaves come out of the soil
+{ const ps = L.make("plant", {}), soil = M.bounds(ps.find(p => p.part === "soil").mesh.v), leaves = M.bounds(ps.find(p => p.part === "leaves").mesh.v); assert.ok(leaves.lo[2] < soil.hi[2]); }
 console.log("library: all good (" + L.TYPES.join(", ") + ")");

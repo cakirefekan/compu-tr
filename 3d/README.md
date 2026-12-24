@@ -82,7 +82,11 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   olarak saklanır (`finishIn`, `finishOut`, `paintIn`, `paintOut`, `outSide`, `material`).
 - Kütüphane: pencere; kapı (tek ya da çift kanatlı ya da sürgülü; menteşe solda ya da sağda; içeri ya da
   dışarı açılan, panelde seçilir); masa, sandalye, koltuk, yatak, dolap, kitaplık, tezgah; ıslak hacim ve
-  mutfak: klozet, lavabo, duş teknesi, küvet, eviye dolabı, ocak ve fırın; merdiven, bitki.
+  mutfak: klozet, lavabo, duş teknesi, küvet, eviye dolabı, ocak ve fırın; merdiven, saksı bitki, ağaç.
+- Bitkiler ölçülerinden üretilir: ağacın gövdesi incelerek tacın içine kadar çıkar, altında üç dala ayrılır;
+  taç yuvarlak (iki tonda birkaç yumuşak kütle), konik (iğne yapraklı, kat kat) ya da sütun (servi, kavak)
+  biçiminde; yükseklik, taç çapı, gövde çapı panelden değişir. Yapraklar yumuşak gölgelenir, üstünde çizgi
+  yoktur. Saksı bitkide yapraklar saksının toprağından çıkar.
 - Lento ve hatıl: dolgu duvar örülünce ve kapı ya da pencere konunca kendiliğinden; kapı üst kotunda
   (+2,10, 20 cm) duvar boyunca hatıl, üst kotu başka olan açıklığa iki yanda 20 cm oturan lento. Sıva
   altında kaldıkları için yalnız Kaba inşaat görünümünde görünürler; Taşıyıcı menüsünde yeniden kurulur.
@@ -261,7 +265,7 @@ Ayrıntılı ihtiyaç kataloğu ve kaynaklar oturum notlarında: plugin-goals.md
 | 26. Kenar görünümü (yumuşat/sertleştir) | var: nesne başına yumuşatma açısı, düz yerlerdeki kenarları gizleme |
 
 Kütüphane (kendi ölçülü üreticilerimiz, model dosyası yok): pencere, kapı, masa, sandalye, koltuk,
-yatak, dolap, kitaplık, mutfak tezgahı, merdiven, saksı bitki. Öğeler grup olarak gelir, ölçüleri
+yatak, dolap, kitaplık, mutfak tezgahı, merdiven, saksı bitki, ağaç. Öğeler grup olarak gelir, ölçüleri
 panelden değişir; aynı öğenin kopyaları birlikte değişir (Hepsi / Yalnız bu; Eş yap ile yeniden bağlanır).
 
 ## SketchUp eleştirilerine cevaplarımız

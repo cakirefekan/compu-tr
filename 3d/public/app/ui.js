@@ -99,6 +99,7 @@ const ICONS = {
   counter: '<path d="M2 8h20v3H2zM3 11h18v9H3zM12 11v9"/>',
   stairs: '<path d="M3 21h5v-5h5v-5h5V6h3"/>',
   plant: '<path d="M8 15h8l-1 6H9zM12 15V9M12 9c0-3-2-5-5-5 0 3 2 5 5 5zM12 11c0-3 2-5 5-5 0 3-2 5-5 5z"/>',
+  tree: '<path d="M12 21v-8M12 16l-3-2.5M12 14.5l3-2.5"/><path d="M7.5 13.5a4 4 0 0 1 .6-7.4 4.5 4.5 0 0 1 7.8 0 4 4 0 0 1 .6 7.4z"/>',
   wc: '<path d="M7 3h10v5H7zM8 8h8v3a4 4 0 0 1-8 0zM10 15h4v5h-4z"/>',
   basin: '<path d="M4 9h16v3a8 4 0 0 1-16 0zM12 9V5h3M10 16v5h4v-5"/>',
   shower: '<path d="M4 4h16v16H4zM4 4l16 16M20 4L4 20"/><circle cx="12" cy="12" r="1.5"/>',
@@ -410,7 +411,7 @@ export function createUI(root, opts) {
   const lib = $(".c3-lib");
   function toggleLibrary(b) {
     if (!lib.hidden) { lib.hidden = true; return; }
-    const items = ["window", "door", "table", "chair", "sofa", "bed", "wardrobe", "shelf", "counter", "sink", "hob", "wc", "basin", "shower", "bath", "stairs", "plant"];
+    const items = ["window", "door", "table", "chair", "sofa", "bed", "wardrobe", "shelf", "counter", "sink", "hob", "wc", "basin", "shower", "bath", "stairs", "plant", "tree"];
     lib.innerHTML = `<b>${esc(s.library)}</b><div>${items.map(k => `<button type="button" role="menuitem" data-item="${k}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div>`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
     lib.style.left = (r.right - rr.left + 6) + "px"; lib.style.top = "4px";

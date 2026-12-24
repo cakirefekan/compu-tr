@@ -4276,7 +4276,7 @@ export function createEditor(el, opts = {}) {
     if (KINDS[kind].guest) item.void = { poly: [[-p0.width / 2, 0], [p0.width / 2, 0], [p0.width / 2, p0.height], [-p0.width / 2, p0.height]], depth: p0.depth || 20 };
     return [item, ...parts.map(p => ({
       id: SC.newId(), name: t("part_" + p.part), kind: "shape", color: p.color, pos: pos.map(r4), rot: [0, 0, r4(rot)],
-      mesh: { v: p.mesh.v.map(q => q.map(r4)), f: p.mesh.f }, made: "", type: key + ":" + p.part, parent: item.id, part: p.part, ...(p.opacity ? { opacity: p.opacity } : {}),
+      mesh: { v: p.mesh.v.map(q => q.map(r4)), f: p.mesh.f }, made: "", type: key + ":" + p.part, parent: item.id, part: p.part, ...(p.opacity ? { opacity: p.opacity } : {}), ...(p.smooth != null ? { smooth: p.smooth } : {}),
     }))];
   }
   // where the item goes under the pointer: on the ground or a face looking up; on a wall for a window or a door

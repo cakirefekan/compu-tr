@@ -96,6 +96,19 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   tavan sıvası; zemin kat döşemesinin altına XPS, su yalıtımı, 10 cm grobeton, 20 cm blokaj; basamaklara
   döşemeyle aynı kalınlıkta kaplama (böylece ilk ve son rıht dahil bütün ince rıhtlar eşit). Katın kotu kaba
   kottur; ince kot 7 cm yukarıdadır.
+- Sıva katmanları (aynı adımda): şantiyedeki gibi sıva en son, blok ve betonun üstüne tek kat olarak gelir.
+  Dış cephe sıvası binanın çevresinde duvarların, kolonların, kirişlerin ve döşeme alınlarının üstünden
+  tek parça geçer (katlar birleşik, pencere ve kapılar tek seferde boşaltılır); her mekanın içinde döşemeden
+  tavan sıvasına kadar iç sıva, içinde klozet, duş, küvet ya da lavabo olan mekanda duvar seramiği. Kalınlık
+  ve boya rengi duvarların kaplama listesinden gelir; şap ve kaplama sıvanın içinde kalır. Sıva varken
+  duvarın kalınlığının tamamı bloktur. Sıva nesneleri tıklamayı geçirir (alttaki duvar, kolon seçilir) ve
+  Kaba inşaat görünüşünde gizlenir; Sıvalı'da sıva, Bitmiş'te boya ya da fayans dokusuyla görünür.
+- Birleşim çizgileri: sıva katmanı yapılmamış sahnelerde de Sıvalı ve Bitmiş görünüşte aynı düzlemde
+  buluşan duvar, kolon, kiriş ve döşeme alnı arasındaki çizgi çizilmez; açıklık çevresindeki yüzler de
+  sıva dokusundadır. Aynı düzlemdeki parçalarda önce yapılan önde çizilir (taşıyıcı, döşeme, duvar,
+  döşeme katmanı), kameranın yakın düzlemi uzaklığın 500'de biridir; yüzeyler birbirinin içinden titremez. Kesit
+  dolgularında da sıra sabittir (betonarme, sonra blok, sıva ve yalıtım, şap, en arkada toprak): lento duvarın,
+  temel toprağın içinde hep önde görünür.
 - Eğimli çatı kabuk olarak yapılır (altı boş çatı arası); altında yalıtım, taban, mahya aşığı ve dikmeler,
   mertekler, alın tahtası ve oluk ayrı nesnelerdir ve çatının ölçüleri değişince yeniden yapılır.
 - Kesit çizimi: kesilen yüzey malzemesine göre doldurulur (betonarme koyu, gazbeton noktalı, tuğla taralı,
@@ -112,7 +125,7 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   panel ilk açıldığında yüklenir.
 - Kutuyla seçim yalnız görüneni alır: bir yüzün arkasında kalan, gizli ya da kesitle kesilmiş nokta, kenar,
   yüz ve nesne seçilmez.
-- Örnek projeler (Kütüphane'de; gömülü çerçevede yok): `public/examples/<ad>.json` sahneleri, `ui.js`
+- Örnek projeler (Aç düğmesinin menüsünde, Dosyadan aç'ın altında; gömülü çerçevede yok): `public/examples/<ad>.json` sahneleri, `ui.js`
   `EXAMPLES` listesinde. İlki "İki katlı ev, arazisiyle", gerçek yapım sırasıyla kurulmuş: tek aks düzeni, tekil temel ve bağ
   kirişleri, filizler, zemin kat kirişleri, kat kirişleri ve döşemeleri, çatı döşemesine oturan kırma çatı,
   bölmeli dolgu duvarlar, kolonlara çakışmayan kapı ve pencereler, U merdiven, eşya; eş yükselti çizgilerinden arazi, parsel ve imar değerleri, yol, kaldırım, giriş yolu, bahçe duvarı,

@@ -12,7 +12,7 @@ import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from "/vendo
 import * as M from "./mesh.js";
 import * as SC from "./scene.js";
 import * as U from "./units.js";
-import { boolean, splitFace, splitFaceByLine, punchThrough, cancelOpposite, roundEdges, load as loadGeometry } from "./boolean.js";
+import { boolean, splitFace, splitFaceByLine, punchThrough, cancelOpposite, roundEdges, load as loadGeometry, bandOutside, bandInside } from "./boolean.js";
 import * as C from "./curve.js";
 import * as S from "./shape.js";
 import * as L from "./library.js";
@@ -189,9 +189,11 @@ export function createEditor(el, opts = {}) {
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
     for (const m of [zoneLine.material, guideLines.material, selEdges.material, hoverEdges.material, objEdges.material, badEdges.material, guide.material, sketch.material, inferLine.material, ctrlLine.material]) m.resolution.set(w, h);
     for (const it of items.values()) if (it.lines.material.isLineMaterial) it.lines.material.resolution.set(w, h);
-    // near and far follow the distance, so that a ring and a building both show
+    // near and far follow the distance, so that a ring and a building both show; the near plane stays
+    // as far out as it can (a 500th of the distance), since the depth's precision hangs on it: closer, two
+    // faces a few mm apart (a render on a wall, a finish on a screed) would flicker through each other
     const d = camera.position.distanceTo(controls.target);
-    persp.near = Math.max(0.005, d / 3000); persp.far = Math.max(2000, (d + sceneR) * 6);
+    persp.near = Math.max(0.005, d / 500); persp.far = Math.max(2000, (d + sceneR) * 6);
     persp.updateProjectionMatrix();
     ortho.near = -(d + sceneR * 6 + 1000); ortho.far = d + sceneR * 6 + 1000;
     ortho.updateProjectionMatrix();
@@ -340,7 +342,10 @@ export function createEditor(el, opts = {}) {
       const paint = f === "boya" ? (out ? p.paintOut || MT.DEFAULT_PAINT.out : p.paintIn || MT.DEFAULT_PAINT.in) : null;
       return make(patternTexture("finish", f, paint), f === "seramik" ? 0.35 : f === "kaba" ? 0.95 : 0.8);
     };
-    return [make(patternTexture("core", core), 0.9), face("left"), face("right")];
+    // the ends, the reveals round an opening and the top: bare units in the bare structure; once rendered,
+    // the render runs round into the reveals too (the outer one on an outer wall), so no joint shows there
+    const ends = wallView === "raw" ? make(patternTexture("core", core), 0.9) : face(p.outSide === "right" ? "right" : "left");
+    return [ends, face("left"), face("right")];
   }
   // a column, a beam, a footing: cast concrete with its formwork marks when bare; rendered, then painted
   // like the facade, in the other views (footings stay bare: they are in the ground)
@@ -355,7 +360,36 @@ export function createEditor(el, opts = {}) {
     const tex = bare ? patternTexture("core", "betonarme") : wallView === "plaster" ? patternTexture("finish", "ince") : patternTexture("finish", "boya", MT.DEFAULT_PAINT.out);
     return new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: bare ? 0.85 : 0.8, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   }
-  function setWallView(v) { wallView = ["raw", "plaster", "finished"].includes(v) ? v : "finished"; for (const o of scene.objects) if (["wall", "column", "beam", "foundation", "lintel"].includes(o.kind)) build(o); applyDim(); drawSelection(); invalidate(); emit("wallview", wallView); }
+  // a coat: the plaster (rendered view) or the paint / the tiles (finished), laid along each face
+  function coatSurface(o, geo, tris, triFace, normals) {
+    const pos = geo.getAttribute("position").array, n = tris.length, UV = new Float32Array(n * 6);
+    for (let k = 0; k < n; k++) {
+      const fn = normals[triFace[k]], vert = Math.abs(fn[2]) <= 0.9, t = vert ? M.norm([-fn[1], fn[0], 0]) : null;
+      for (let j = 0; j < 3; j++) { const x = pos[k * 9 + j * 3], y = pos[k * 9 + j * 3 + 1], z = pos[k * 9 + j * 3 + 2]; UV[k * 6 + j * 2] = vert ? x * t[0] + y * t[1] : x; UV[k * 6 + j * 2 + 1] = vert ? z : y; }
+    }
+    geo.setAttribute("uv", new THREE.BufferAttribute(UV, 2));
+    const tiles = o.part === "tiles";
+    const tex = wallView === "plaster" ? patternTexture("finish", o.part === "render" ? "ince" : tiles ? "kaba" : "alci")
+      : tiles ? patternTexture("finish", "seramik") : patternTexture("finish", "boya", o.color);
+    return new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: tiles && wallView !== "plaster" ? 0.35 : 0.8, metalness: 0, side: THREE.DoubleSide });
+  }
+  // a slab: its top and bottom in its own colour; its edge, where it meets the facade, cast concrete in the
+  // bare structure and rendered and painted like the frame and the walls in the other views
+  function slabSurface(o, geo, tris, triFace, normals) {
+    const n = tris.length, side = (k) => Math.abs(normals[triFace[k]][2]) <= 0.9 ? 1 : 0;
+    if (![...Array(n).keys()].some(k => side(k))) return null;
+    const pos = geo.getAttribute("position").array, nor = geo.getAttribute("normal").array;
+    const order = [...Array(n).keys()].sort((a, b) => side(a) - side(b));
+    const P = new Float32Array(n * 9), N = new Float32Array(n * 9), TF = order.map(k => triFace[k]);
+    order.forEach((k, i) => { P.set(pos.subarray(k * 9, k * 9 + 9), i * 9); N.set(nor.subarray(k * 9, k * 9 + 9), i * 9); });
+    geo.setAttribute("position", new THREE.BufferAttribute(P, 3)); geo.setAttribute("normal", new THREE.BufferAttribute(N, 3));
+    for (let i = 0; i < n; i++) triFace[i] = TF[i];
+    const tops = order.filter(k => !side(k)).length;
+    geo.clearGroups(); if (tops) geo.addGroup(0, tops * 3, 0); geo.addGroup(tops * 3, (n - tops) * 3, 1);
+    const flat = new THREE.MeshStandardMaterial({ color: o.color, roughness: 0.72, metalness: 0, side: THREE.DoubleSide });
+    return [flat, frameSurface(o, geo, order.map((_, i) => tris[order[i]]), triFace, normals)];
+  }
+  function setWallView(v) { wallView = ["raw", "plaster", "finished"].includes(v) ? v : "finished"; for (const o of scene.objects) if (["wall", "column", "beam", "foundation", "lintel", "slab"].includes(o.kind) || isCoat(o)) build(o); applyDim(); drawSelection(); invalidate(); emit("wallview", wallView); }
   function build(o) {
     const old = items.get(o.id);
     if (old) { objRoot.remove(old.group); old.mesh.geometry.disposeBoundsTree?.(); old.mesh.geometry.dispose(); old.lines.geometry.dispose(); [].concat(old.mesh.material).forEach(m => m.dispose()); }
@@ -382,7 +416,9 @@ export function createEditor(el, opts = {}) {
     geo.computeBoundingSphere();
     // a wall's triangles are grouped by side first (before the BVH indexes them)
     const wallMats = o.kind === "wall" && R.isSized(o.recipe) && !maquette && tris.length ? wallSurfaces(o, geo, tris, triFace, normals)
-      : (o.kind === "column" || o.kind === "beam" || o.kind === "foundation" || o.kind === "lintel") && !maquette && tris.length ? frameSurface(o, geo, tris, triFace, normals) : null;
+      : (o.kind === "column" || o.kind === "beam" || o.kind === "foundation" || o.kind === "lintel") && !maquette && tris.length ? frameSurface(o, geo, tris, triFace, normals)
+      : o.kind === "slab" && !maquette && tris.length ? slabSurface(o, geo, tris, triFace, normals)
+      : isCoat(o) && !maquette && tris.length ? coatSurface(o, geo, tris, triFace, normals) : null;
     if (tris.length) geo.computeBoundsTree();
     const glass = o.opacity != null && o.opacity < 1;
     // an underlay: the picture on its plane, faded, under everything, never hit by the pointer
@@ -408,6 +444,8 @@ export function createEditor(el, opts = {}) {
     if (wallMats) { mat.dispose(); mat = wallMats; }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.userData.id = o.id;
+    // a coat lies over what the reader works on (the walls, the columns): the pointer goes through it
+    if (isCoat(o)) mesh.raycast = () => { };
     mesh.castShadow = mesh.receiveShadow = maquette && o.kind !== "room";
     // the lines: edges between faces that meet at an angle, and open edges
     // (two faces of one plane keep their line: a shape drawn on a face shows before it is pulled)
@@ -431,6 +469,85 @@ export function createEditor(el, opts = {}) {
     group.userData.id = o.id;
     objRoot.add(group);
     items.set(o.id, { group, mesh, lines, triFace, hard, normals, worldV: null });
+    if (PLASTERED.has(o.kind) || jointsOn) queueJoints();
+  }
+  // ---------- joints under the render ----------
+  // Where a column, a beam, a slab's edge, a lintel and the walls between them meet in one plane, the render
+  // and the paint run over the joint: in the rendered and finished views no line is drawn there. The bare
+  // structure keeps the lines, as the pieces differ there (concrete beside blocks).
+  // An edge of a piece goes when one of its two faces runs on, in its plane, into another piece's face
+  // across the edge, and either that face spans the edge or the edge's other face is against another piece.
+  const PLASTERED = new Set(["wall", "column", "beam", "slab", "lintel"]);
+  let jointsQueued = false, jointsOn = false;
+  function queueJoints() { if (jointsQueued) return; jointsQueued = true; queueMicrotask(() => { jointsQueued = false; refreshJoints(); }); }
+  function refreshJoints() {
+    const members = scene.objects.filter(o => PLASTERED.has(o.kind) && items.has(o.id) && !items.get(o.id).underlay && o.mesh.f.length && !o.curve);
+    const solid = members.filter(o => !hiddenOf(o) && phaseOf(o) <= phase);
+    jointsOn = wallView !== "raw" && !maquette;
+    const dirKey = (n) => n.map(x => Math.round(x * 50)).join(",");
+    const byDir = new Map();
+    if (jointsOn) for (const o of solid) {
+      const wm = { v: worldV(o.id), f: o.mesh.f };
+      wm.f.forEach((f, fi) => {
+        const n = M.faceNormal(wm, fi);
+        if (!M.len(n)) return;
+        const [u, v] = M.basis(n), loops = f.map(l => l.map(i => [M.dot(wm.v[i], u), M.dot(wm.v[i], v)]));
+        const xs = loops[0].map(q => q[0]), ys = loops[0].map(q => q[1]);
+        const rec = { id: o.id, n, d: M.dot(n, wm.v[f[0][0]]), u, v, loops, lo: [Math.min(...xs), Math.min(...ys)], hi: [Math.max(...xs), Math.max(...ys)] };
+        const k = dirKey(n); (byDir.get(k) || byDir.set(k, []).get(k)).push(rec);
+      });
+    }
+    // is the point on a face of another piece facing n (or facing away, for a face pressed against it)?
+    const covered = (q, n, self) => (byDir.get(dirKey(n)) || []).some(R => {
+      if (R.id === self || Math.abs(M.dot(R.n, q) - R.d) > 0.3) return false;
+      const x = M.dot(q, R.u), y = M.dot(q, R.v);
+      if (x < R.lo[0] - 1e-6 || y < R.lo[1] - 1e-6 || x > R.hi[0] + 1e-6 || y > R.hi[1] + 1e-6) return false;
+      return M.inPoly([x, y], R.loops[0]) && !R.loops.slice(1).some(l => M.inPoly([x, y], l));
+    });
+    const neg = (n) => n.map(x => -x);
+    for (const o of members) {
+      const it = items.get(o.id);
+      if (!it.lines.isLineSegments || it.lines.isLineSegments2) continue;
+      let keep = it.hard;
+      if (jointsOn && solid.includes(o)) {
+        const wm = { v: worldV(o.id), f: o.mesh.f };
+        // a face's direction across the edge, into the face (its loops run round with the face on their left)
+        const inward = (fi, ia, ib, n) => {
+          for (const l of wm.f[fi]) for (let k = 0; k < l.length; k++) {
+            const x = l[k], y = l[(k + 1) % l.length];
+            if (x === ia && y === ib) return M.norm(M.cross(n, M.sub(wm.v[ib], wm.v[ia])));
+            if (x === ib && y === ia) return M.norm(M.cross(n, M.sub(wm.v[ia], wm.v[ib])));
+          }
+          return null;
+        };
+        keep = it.hard.filter(e => {
+          if (e.faces.length !== 2) return true;
+          const a = wm.v[e.a], b = wm.v[e.b];
+          if (M.len(M.sub(b, a)) < 2) return true;
+          const fs = e.faces.map(fi => { const n = M.faceNormal(wm, fi); return { n, w: inward(fi, e.a, e.b, n) }; });
+          if (fs.some(F => !F.w || !M.len(F.n))) return true;
+          const D = 1.5;
+          const goneAt = (t) => {
+            const m = M.add(a, M.mul(M.sub(b, a), t));
+            return [0, 1].some(i => {
+              const F = fs[i], G = fs[1 - i];
+              if (!covered(M.sub(m, M.mul(F.w, D)), F.n, o.id)) return false;
+              return covered(M.add(m, M.mul(F.w, D)), F.n, o.id) || covered(M.add(m, M.mul(G.w, D)), neg(G.n), o.id);
+            });
+          };
+          return ![0.25, 0.5, 0.75].every(goneAt);
+        });
+      }
+      const jl = keep !== it.hard;
+      if (!jl && !it.jointless) continue;                                   // all its lines, as built
+      if (jl && it.jointless && keep.length === it.shownEdges) continue;   // the same as last time
+      const lp = new Float32Array(keep.length * 6);
+      keep.forEach((e, k) => { lp.set(o.mesh.v[e.a], k * 6); lp.set(o.mesh.v[e.b], k * 6 + 3); });
+      it.lines.geometry.dispose();
+      it.lines.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(lp, 3));
+      it.shownEdges = keep.length; it.jointless = keep !== it.hard;
+    }
+    invalidate();
   }
   function place(group, o) {
     group.position.set(...o.pos);
@@ -540,6 +657,8 @@ export function createEditor(el, opts = {}) {
     if (grid) { grid.position.z = baseZ() - gridCell * 0.02; if (axes) axes.position.z = baseZ(); }
     applyDim(); drawSelection(); emit("inside", inside); emit("select", sel);
   }
+  const isCoat = (o) => o.kind === "layer" && (o.part === "render" || o.part === "wallplaster" || o.part === "tiles");
+  const DEPTH_RANK = { column: 0, beam: 0, lintel: 0, foundation: 0, rebar: 0, slab: 1, stairs: 1, wall: 2, layer: 3, roofpart: 1, room: 5 };
   // what is outside the place the reader is in shows faintly
   function applyDim() {
     for (const o of scene.objects) {
@@ -548,16 +667,21 @@ export function createEditor(el, opts = {}) {
       const out = !insideOf(o) && o.id !== inside, glass = (o.opacity != null && o.opacity < 1) || o.kind === "room";
       if (o.kind === "room") { it.mesh.material.color.set(o.color); }
       // lintels and tie bands lie under the plaster: seen in the bare structure only; a phase hides what is built later
-      it.group.visible = !hiddenOf(o) && (o.kind !== "lintel" || wallView === "raw") && phaseOf(o) <= phase;
+      // the coats (render, plaster, tiles) the other way round: not in the bare structure
+      it.group.visible = !hiddenOf(o) && (o.kind !== "lintel" || wallView === "raw") && !(isCoat(o) && wallView === "raw") && phaseOf(o) <= phase;
       for (const mat of [].concat(it.mesh.material)) {
         mat.transparent = out || glass; mat.opacity = out ? 0.22 : glass ? (o.kind === "room" ? 0.28 : o.opacity) : 1; mat.depthWrite = !(out || glass);
-        // a room is drawn a little behind what it touches (its floor is the slab's top); walls a little behind the frame
-        mat.polygonOffset = true; mat.polygonOffsetFactor = o.kind === "room" ? 2 : o.kind === "wall" ? 1 : 0; mat.polygonOffsetUnits = o.kind === "room" ? 2 : o.kind === "wall" ? 1 : 0;
+        // where two pieces share a plane, the one built first is drawn in front: the cast frame (columns,
+        // beams, lintels, footings) before the slab, the slab before the walls, the walls before a floor's
+        // layers; a room behind all (its floor is the slab's top)
+        const back = isCoat(o) ? -1 : DEPTH_RANK[o.kind] ?? 1;   // a coat over all: it is the last on
+        mat.polygonOffset = true; mat.polygonOffsetFactor = back * 2; mat.polygonOffsetUnits = back * 4;
       }
       it.lines.material.transparent = true; it.lines.material.opacity = out ? 0.25 : 0.85;
     }
     // what is shown changed: so does what the section cuts
     if (section) drawCaps();
+    queueJoints();
     invalidate();
   }
 
@@ -3957,7 +4081,7 @@ export function createEditor(el, opts = {}) {
   const capOutline = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x111317 }));
   capOutline.frustumCulled = false; capOutline.renderOrder = 4; world.add(capOutline);
   const NO_CAP = new Set(["room", "parcel", "furniture", "plant", "door", "window", "railing", "guide", "underlay", "rebar"]);
-  const LAYER_FILL = { screed: "screed", floor: "finish", plaster: "plaster", blokaj: "gravel", grobeton: "lean", xps: "insulation", membrane: "membrane", tread: "finish" };
+  const LAYER_FILL = { render: "plaster", wallplaster: "plaster", tiles: "ceramic", screed: "screed", floor: "finish", plaster: "plaster", blokaj: "gravel", grobeton: "lean", xps: "insulation", membrane: "membrane", tread: "finish" };
   const ROOFPART_FILL = { insulation: "insulation", wallplate: "timber", ridge: "timber", posts: "timber", rafters: "timber", fascia: "timber", gutter: "metal" };
   function capFill(o) {
     if (NO_CAP.has(o.kind)) return null;
@@ -3971,6 +4095,7 @@ export function createEditor(el, opts = {}) {
     return "other";
   }
   const capMats = new Map();
+  const CAP_RANK = { concrete: 0, metal: 0, timber: 1, roof: 1, gazbeton: 2, tugla: 2, bims: 2, ceramic: 3, plaster: 3, insulation: 3, membrane: 3, screed: 4, finish: 4, lean: 4, gravel: 4, other: 5, soil: 6 };
   function capMaterial(key) {
     if (capMats.has(key)) return capMats.get(key);
     const f = MT.SECTION_FILLS[key] || MT.SECTION_FILLS.other;
@@ -3981,6 +4106,10 @@ export function createEditor(el, opts = {}) {
       tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.repeat.set(1 / h.size[0], 1 / h.size[1]);
       m = new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide });
     }
+    // the fills lie in one plane: where two cut pieces overlap (a lintel in a wall, a footing in the
+    // ground, a beam in a slab) the one that wins is always the same, never a flicker between them
+    const rank = CAP_RANK[key] ?? 5;
+    m.polygonOffset = true; m.polygonOffsetFactor = rank; m.polygonOffsetUnits = rank * 4;
     capMats.set(key, m);
     return m;
   }
@@ -4000,7 +4129,7 @@ export function createEditor(el, opts = {}) {
     const [a, b] = R.wallSides(p), cls = (k) => (k === "yalitim" ? "insulation" : k === "seramik" ? "ceramic" : "plaster");
     const side = (nm) => { const out = p.outSide === nm; return MT.listOf(out ? p.finishOut : p.finishIn != null ? p.finishIn : "kaba,alci,saten,boya"); };
     const groups = (list) => { const g = []; for (const k of list) { const t = MT.FINISHES[k].t, c = cls(k); if (g.length && (g.at(-1).fill === c || t < 0.5)) g.at(-1).t += t; else g.push({ fill: c, t }); } return g; };
-    const L = groups(side("left")), Rr = groups(side("right"));
+    const all = coated(), L = all ? [] : groups(side("left")), Rr = all ? [] : groups(side("right"));
     const tL = L.reduce((s, x) => s + x.t, 0), tR = Rr.reduce((s, x) => s + x.t, 0);
     const strip = (d1, d2) => {
       const l1 = leftOffset(path0, d1, !!p.closed), l2 = leftOffset(path0, d2, !!p.closed);
@@ -4333,6 +4462,86 @@ export function createEditor(el, opts = {}) {
     const sp = R.stairPlan(o.recipe.params), Mw = SC.matrixOf(o), w = (x, y, z = 0) => { const v = V([x, y, z]).applyMatrix4(Mw); return [v.x, v.y, v.z]; };
     return { sp, Mw, w, footprint: sp.footprint.map(([x, y]) => w(x, y).slice(0, 2)) };
   }
+  // ---------- coats: render, plaster, tiles over the structure ----------
+  // On site the render and the plaster go on last, in one coat over the blocks and the concrete alike. A
+  // wall's finishes (its finishOut / finishIn lists) say what the coat is; once the coats are made, the
+  // wall's own thickness is all units (its faces are the blocks', under the coat).
+  const COAT_PARTS = new Set(["render", "wallplaster", "tiles"]);
+  const WET_FIXTURES = new Set(["wc", "shower", "bath", "basin"]);
+  const coated = () => scene.objects.some(o => o.kind === "layer" && COAT_PARTS.has(o.part) && !hiddenOf(o));
+  // a wall's outline from above, in the world
+  const wallRingsW = (o) => { const Mw = SC.matrixOf(o); return R.wallFootprint(o.recipe.params).map(r => r.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; })); };
+  // any piece's outline from above: its lowest face facing down
+  function footRingW(o) {
+    const W = worldV(o.id); let best = null;
+    o.mesh.f.forEach((face, fi) => { const n = M.faceNormal({ v: W, f: o.mesh.f }, fi); if (n[2] > -0.9) return; const z = W[face[0][0]][2]; if (!best || z < best.z) best = { z, face }; });
+    return best ? best.face[0].map(i => [W[i][0], W[i][1]]) : null;
+  }
+  // the most common of a list of strings
+  const mostOf = (xs) => { const c = new Map(); for (const x of xs) c.set(x, (c.get(x) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1])[0]?.[0]; };
+  // what a room's walls want on their inner faces: plaster and paint (its colour), or tiles
+  function roomCoat(ring, st) {
+    const walls = scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && !hiddenOf(o) && onStorey(o, st));
+    const lists = [], paints = [];
+    ring.forEach((q, i) => {
+      const r = ring[(i + 1) % ring.length], L = Math.hypot(r[0] - q[0], r[1] - q[1]); if (L < 10) return;
+      // a point just behind the edge's middle, in the wall (rooms run counter-clockwise or not: try both sides)
+      const mx = (q[0] + r[0]) / 2, my = (q[1] + r[1]) / 2, nx = -(r[1] - q[1]) / L, ny = (r[0] - q[0]) / L;
+      for (const sgn of [1, -1]) {
+        const pt = [mx + nx * 2 * sgn, my + ny * 2 * sgn];
+        if (M.inPoly(pt, ring)) continue;
+        const w = walls.find(o => { const rs = wallRingsW(o); return M.inPoly(pt, rs[0]) && !rs.slice(1).some(h => M.inPoly(pt, h)); });
+        if (w) { const p = w.recipe.params; lists.push(p.finishIn != null ? p.finishIn : "kaba,alci,saten,boya"); paints.push(p.paintIn || MT.DEFAULT_PAINT.in); }
+      }
+    });
+    const list = MT.listOf(mostOf(lists) ?? "kaba,alci,saten,boya");
+    // a wet room (a WC, a shower, a bath, a basin stands in it) is tiled, whatever its walls' lists say
+    const wet = scene.objects.some(o => o.recipe && WET_FIXTURES.has(o.recipe.type) && !hiddenOf(o) && onStorey(o, st) && (() => { const c = V([0, 0, 0]).applyMatrix4(SC.matrixOf(o)); return M.inPoly([c.x, c.y], ring); })());
+    const tiles = wet || list.includes("seramik");
+    if (wet && !list.includes("seramik")) return { t: MT.layersThickness("kaba,seramik"), part: "tiles", color: "#e2eaed" };
+    return { t: MT.layersThickness(list.join(",")), part: tiles ? "tiles" : "wallplaster", color: tiles ? "#e2eaed" : mostOf(paints) || MT.DEFAULT_PAINT.in };
+  }
+  // the openings (windows, doors) near a plan box, as solids reaching well through the wall, z0 to z1
+  function openingCutters(rb, z0, z1) {
+    const out = [];
+    for (const g of scene.objects.filter(x => (x.kind === "window" || x.kind === "door") && !hiddenOf(x))) {
+      const gp = L.paramsOf(g.recipe ? g.recipe.type : g.kind, g.recipe ? g.recipe.params : {}), Mg = SC.matrixOf(g), d2 = (gp.depth || 25) / 2 + 60;
+      const base = V([0, 0, 0]).applyMatrix4(Mg).z;
+      if (!(gp.width > 0 && gp.height > 0) || base > z1 || base + gp.height < z0) continue;
+      const ring = [[-gp.width / 2, -d2], [gp.width / 2, -d2], [gp.width / 2, d2], [-gp.width / 2, d2]].map(([x, y]) => { const v = V([x, y, 0]).applyMatrix4(Mg); return [v.x, v.y]; });
+      if (!boxesMeet(ringsBox(ring), { lo: [rb.lo[0] - 80, rb.lo[1] - 80], hi: [rb.hi[0] + 80, rb.hi[1] + 80] })) continue;
+      out.push(prismW([ring], base, gp.height));
+    }
+    return out;
+  }
+  // the facade's coat: round each storey's walls, columns and rooms, from its floor (the lowest: its
+  // slab's bottom) to its top; the storeys' bands joined into one solid, the openings cut out
+  async function facadeCoat(storeys, cutAway) {
+    const outer = scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && !hiddenOf(o) && o.recipe.params.outSide);
+    if (!outer.length) return null;
+    const list = MT.listOf(mostOf(outer.map(o => o.recipe.params.finishOut || "kaba,ince,boya"))), t = MT.layersThickness(list.join(","));
+    if (!(t > 0)) return null;
+    const color = mostOf(outer.map(o => o.recipe.params.paintOut || MT.DEFAULT_PAINT.out));
+    let solid = null;
+    for (const st of storeys) {
+      const here = scene.objects.filter(o => onStorey(o, st) && !hiddenOf(o));
+      const rings = [
+        ...here.filter(o => o.kind === "wall" && R.isSized(o.recipe)).flatMap(o => wallRingsW(o).slice(0, 1)),
+        ...here.filter(o => o.kind === "column" && o.part !== "landing" && o.mesh.f.length).map(footRingW).filter(Boolean),
+        ...here.filter(o => o.kind === "room" && o.recipe && o.recipe.params.outline).map(o => { const Mw = SC.matrixOf(o); return o.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }); }),
+      ].filter(r => r.length > 2);
+      if (!rings.length) continue;
+      const E = levelOf(st), top = E + heightOf(st);
+      const z0 = st === storeys[0] ? Math.min(E, ...slabAt(E).map(sl => M.bounds(worldV(sl.id)).lo[2])) : E;
+      for (const g of await bandOutside(rings, t)) {
+        const pm = prismW(g, z0, top - z0);
+        solid = solid ? await boolean("union", [solid, pm]).catch(() => joinMeshes([solid, pm])) : pm;
+      }
+    }
+    if (!solid) return null;
+    const b = M.bounds(solid.v), m = await cutAway(solid, openingCutters({ lo: b.lo, hi: b.hi }, b.lo[2], b.hi[2]));
+    return m ? { mesh: m, color } : null;
+  }
   async function floorLayers() {
     const storeys = storeysUp();
     if (!storeys.length) return { err: "st_need_storey" };
@@ -4341,6 +4550,8 @@ export function createEditor(el, opts = {}) {
     const made = [], tn = (k) => t("layer_" + k);
     const obj = (name, part, color, mesh, parent) => { const pos = [0, 0, 0]; made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), name), kind: "layer", part, color, pos, rot: [0, 0, 0], mesh, type: SC.newId("t"), parent, made: "" }); };
     const cutAway = async (m, cutters) => { let r = m; for (const c of cutters) { try { r = await boolean("difference", [r, c]); } catch (e) { if (e.message === "empty") return null; } } return r; };
+    // all the cuts in one go (a coat with many openings: each cut on its own would round off the solid)
+    const cutAll = async (m, cutters) => { if (!cutters.length) return m; try { return await boolean("difference", [m, ...cutters]); } catch (e) { return e.message === "empty" ? null : cutAway(m, cutters); } };
     for (const st of storeys) {
       const E = levelOf(st), top = E + heightOf(st);
       const rooms = scene.objects.filter(o => o.kind === "room" && !hiddenOf(o) && onStorey(o, st) && o.recipe && o.recipe.params.outline);
@@ -4351,13 +4562,23 @@ export function createEditor(el, opts = {}) {
       const wellsHere = [...slabAt(E).flatMap(sl => topLoops(sl).slice(1)), ...arriving(E)], wellsAbove = [...slabAt(top).flatMap(sl => topLoops(sl).slice(1)), ...arriving(top)];
       const stairsHere = scene.objects.filter(o => o.kind === "stairs" && R.isSized(o.recipe) && onStorey(o, st) && !hiddenOf(o)).map(o => stairWorld(o).footprint);
       const above = slabAt(top);
+      const bot = above.length ? Math.min(...above.map(sl => M.bounds(worldV(sl.id)).lo[2])) : top;
       for (const rm of rooms) {
         const Mw = SC.matrixOf(rm), ring = rm.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }), rb = ringsBox(ring);
         const cutF = [...wellsHere, ...stairsHere].filter(h => boxesMeet(ringsBox(h), rb)).map(h => prismW([h], E - 50, FLOOR_UP + 100));
+        // the walls' coat inside the room, from the slab up to the ceiling's plaster: plaster and paint, or
+        // tiles (what the walls round it ask for on their inner faces); the floor's layers inside it
+        const coat = roomCoat(ring, st), band = coat.t > 0 ? await bandInside(ring, coat.t) : null;
+        if (band && band.band.length) {
+          const cutO = openingCutters(rb, E, bot);
+          let m = null;
+          for (const g of band.band) { const pm = await cutAll(prismW(g, E, bot - (above.length ? CEIL[1] : 0) - E), cutO); if (pm) m = m ? joinMeshes([m, pm]) : pm; }
+          if (m) obj(tn(coat.part) + " - " + rm.name, coat.part, coat.color, m, rm.id);
+        }
+        const floorRings = band && band.inner.length ? band.inner.sort((a, b) => Math.abs(P2.signedArea(b[0])) - Math.abs(P2.signedArea(a[0])))[0] : [ring];
         let z = E;
-        for (const [k, th, col] of FLOOR_LAYERS) { const m = await cutAway(prismW([ring], z, th), cutF); if (m) obj(tn(k) + " - " + rm.name, k, col, m, rm.id); z += th; }
+        for (const [k, th, col] of FLOOR_LAYERS) { const m = await cutAway(prismW(floorRings, z, th), cutF); if (m) obj(tn(k) + " - " + rm.name, k, col, m, rm.id); z += th; }
         if (above.length) {
-          const bot = Math.min(...above.map(sl => M.bounds(worldV(sl.id)).lo[2]));
           const cutC = wellsAbove.filter(h => boxesMeet(ringsBox(h), rb)).map(h => prismW([h], bot - 50, 100));
           const m = await cutAway(prismW([ring], bot - CEIL[1], CEIL[1]), cutC);
           if (m) obj(tn(CEIL[0]) + " - " + rm.name, CEIL[0], CEIL[2], m, rm.id);
@@ -4370,6 +4591,10 @@ export function createEditor(el, opts = {}) {
         for (const [k, th, col] of UNDER_GROUND) { z -= th; obj(tn(k), k, col, prismW(loops, z, th), sl.id); }
       }
     }
+    // the facade's render: one coat round the whole building, over the walls, the columns, the beams
+    // and the slabs' edges alike (so no joint shows on it), its windows and doors cut out
+    const facade = await facadeCoat(storeys, cutAll);
+    if (facade) obj(tn("render"), "render", facade.color, facade.mesh, "");
     // tread finishes: on every tread and landing, FLOOR_UP thick
     for (const o of scene.objects.filter(x => x.kind === "stairs" && R.isSized(x.recipe) && !hiddenOf(x))) {
       const { sp, w } = stairWorld(o), boxes = [];

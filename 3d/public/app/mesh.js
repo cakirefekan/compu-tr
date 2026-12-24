@@ -419,7 +419,7 @@ function dropStraightPoints(m) {
 // points rounded (a link stays short, and 0.30000000000000004 reads 0.3)
 const r6 = (x) => Math.round(x * 1e6) / 1e6 || 0;
 export function toJSON(m) {
-  return { v: m.v.map(p => p.map(r6)), f: m.f.map(face => (face.length === 1 ? face[0] : face)) };
+  return { v: m.v.map(p => p.map(r6)), f: m.f.map(face => (face.length === 1 ? face[0] : face)), ...(m.e && m.e.length ? { e: m.e.map(x => x.slice()) } : {}) };
 }
 // {v: [[x, y, z]...] or [x, y, z, ...], f: [[i, j, k], ...] or [[[outer], [hole]], ...]} -> a mesh, or null
 export function fromJSON(j) {
@@ -435,7 +435,9 @@ export function fromJSON(j) {
     else if (Array.isArray(face) && face.length && face.every(ok)) f.push(face.map(l => l.slice()));
     else return null;
   }
-  return { v, f };
+  // loose edges (a drawing's lines): pairs of points
+  const e = Array.isArray(j.e) ? j.e.filter(x => Array.isArray(x) && x.length === 2 && x.every(i => Number.isInteger(i) && i >= 0 && i < v.length) && x[0] !== x[1]).map(x => x.slice()) : [];
+  return e.length ? { v, f, e } : { v, f };
 }
 
 // ---------- checking and repairing a solid (what Solid Inspector and CleanUp do in SketchUp) ----------

@@ -409,7 +409,7 @@ export function measures(r) {
   if (r.type === "stairs") {
     const s = stairPlan(p), blondel = 2 * s.r + s.g;
     return { risers: s.n, riser: s.r, tread: s.g, blondel, ok: blondel >= 60 && blondel <= 65 && s.r <= 19 && s.g >= 25,
-      footprint: s.footprint, area: polyArea(s.footprint), height: s.rise, width: s.w, landing: s.landed ? s.ld : 0 };
+      footprint: s.footprint, area: polyArea(s.footprint), height: s.rise, width: s.w, landing: s.landed ? s.ld : 0, run: s.g * (s.landed ? s.n - 2 : s.n - 1) };
   }
   if (r.type === "roof") {
     const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), pitch = roofPitch(p), form = p.form || "flat", area = polyArea(o);

@@ -19,6 +19,7 @@ import * as L from "./library.js";
 import { KINDS, LIB_KIND, kindOf } from "./kinds.js";
 import * as R from "./recipes.js";
 import * as AR from "./areas.js";
+import * as P2 from "./plan2d.js";
 
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
@@ -35,7 +36,8 @@ const DRAW_AS = { wall: "line", slab: "rect", room: "rect", axis: "line", parcel
 const WALL_T = 20;      // a new slab's thickness, and the slab under the storey above (cm)
 // wall types to pick before drawing (the thickness, cm): an outer wall, an inner wall, a partition
 const WALL_TYPES = { outer: 25, inner: 15, partition: 10 };
-const BOX_TOOLS = new Set(["select", "move", "rotate", "scale"]);   // where a drag on empty space may select with a box
+const BOX_TOOLS = new Set(["select", "move", "rotate", "scale"]);
+const DRAFT_TOOLS = new Set(["offset", "trim", "extend", "fillet"]);   // the 2D kit: on drawn lines   // where a drag on empty space may select with a box
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
 const r4 = (x) => Math.round(x * 1e4) / 1e4 || 0;
 
@@ -264,6 +266,7 @@ export function createEditor(el, opts = {}) {
   }
 
   // ---------- objects into three ----------
+  const texCache = new Map();   // an underlay's picture -> its texture
   function build(o) {
     const old = items.get(o.id);
     if (old) { objRoot.remove(old.group); old.mesh.geometry.disposeBoundsTree?.(); old.mesh.geometry.dispose(); old.lines.geometry.dispose(); old.mesh.material.dispose(); }
@@ -290,6 +293,22 @@ export function createEditor(el, opts = {}) {
     geo.computeBoundingSphere();
     if (tris.length) geo.computeBoundsTree();
     const glass = o.opacity != null && o.opacity < 1;
+    // an underlay: the picture on its plane, faded, under everything, never hit by the pointer
+    if (o.kind === "underlay" && o.image) {
+      const tex = texCache.get(o.image) || (() => { const t0 = new THREE.TextureLoader().load(o.image, () => invalidate()); t0.colorSpace = THREE.SRGBColorSpace; texCache.set(o.image, t0); return t0; })();
+      const uv = new Float32Array(tris.length * 6), b = M.bounds(m.v), w = (b.hi[0] - b.lo[0]) || 1, h = (b.hi[1] - b.lo[1]) || 1;
+      tris.forEach((tr, k) => tr.forEach((vi, j) => uv.set([(m.v[vi][0] - b.lo[0]) / w, (m.v[vi][1] - b.lo[1]) / h], k * 6 + j * 2)));
+      geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      const umat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: o.opacity ?? 0.6, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 4, polygonOffsetUnits: 4 });
+      const umesh = new THREE.Mesh(geo, umat);
+      umesh.userData.id = o.id; umesh.raycast = () => { }; umesh.renderOrder = -1;
+      const ulines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ visible: false }));
+      ulines.raycast = () => { };
+      const group = new THREE.Group();
+      group.add(umesh, ulines); place(group, o); group.userData.id = o.id; objRoot.add(group);
+      items.set(o.id, { group, mesh: umesh, lines: ulines, triFace, hard: [], normals, worldV: null, underlay: true });
+      return;
+    }
     const mat = new THREE.MeshStandardMaterial({ color: maquette && o.kind !== "room" ? 0xf3f1ec : o.color, roughness: glass ? 0.1 : 0.72, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
       transparent: glass, opacity: glass ? o.opacity : 1, depthWrite: !glass });
     const mesh = new THREE.Mesh(geo, mat);
@@ -474,8 +493,8 @@ export function createEditor(el, opts = {}) {
         for (const x of SC.withAll(scene, [o.id])) { if (x === o) continue; const w2 = worldV(x.id), i2 = items.get(x.id); if (i2) for (const e of i2.hard) opos.push(...w2[e.a], ...w2[e.b]); }
         if (!it) continue;
         for (const e of it.hard) opos.push(...wv[e.a], ...wv[e.b]);
-        // a selected object that is not a closed solid shows where it is open
-        for (const [a, b] of M.openEdges(o.mesh)) bpos.push(...wv[a], ...wv[b]);
+        // a selected object that is not a closed solid shows where it is open (a body, not a drawing)
+        if (o.kind !== "underlay" && !flatMesh(o.mesh)) for (const [a, b] of M.openEdges(o.mesh)) bpos.push(...wv[a], ...wv[b]);
       }
       else if (s.kind === "face") { faceTris(o, s.key, wv, fpos); faceLoops(o, s.key, wv, epos); }
       else if (s.kind === "edge") { const [a, b] = s.key; epos.push(...wv[a], ...wv[b]); }
@@ -491,7 +510,7 @@ export function createEditor(el, opts = {}) {
     setPts(ctrlPoints, cp); setSegs(ctrlLine, cl);
     setTris(selFaces, fpos); setSegs(selEdges, epos); setSegs(objEdges, opos); setPts(selPoints, ppos); setSegs(badEdges, bpos);
     for (const it of items.values()) it.mesh.material.emissive?.setHex(0x000000);
-    for (const s of sel) if (!s.kind) items.get(s.id)?.mesh.material.emissive.setHex(0x2a1800);
+    for (const s of sel) if (!s.kind) items.get(s.id)?.mesh.material.emissive?.setHex(0x2a1800);
     attachGizmo();
     invalidate();
   }
@@ -626,28 +645,35 @@ export function createEditor(el, opts = {}) {
     const hit = hitAt(exclude);
     if (snapOn && !altDown) {
       let best = null;
-      const consider = (p, kind, d, lim, rank) => {
+      const consider = (p, kind, d, lim, rank, edge) => {
         if (d > lim) return;
         if (hit && camera.isPerspectiveCamera) { const dist = camera.position.distanceTo(V(p)); if (dist > hit.distance * 1.02 + 1e-3) return; }
-        if (!best || rank < best.rank || (rank === best.rank && d < best.d)) best = { p, kind, d, rank };
+        if (!best || rank < best.rank || (rank === best.rank && d < best.d)) best = { p, kind, d, rank, edge };
       };
+      const near = [];   // edges close to the pointer: guides cross them below
       for (const [id, it] of items) {
         if (exclude && exclude.has(id)) continue;
+        if (!it.group.visible || it.underlay) continue;
         const wv = worldV(id);
         for (const e of it.hard) {
           const a = wv[e.a], b = wv[e.b];
+          if (section && !(kept(a) || kept(b))) continue;
           consider(a, "vertex", sd(toScreen(a), pointer), 12, 0);
           consider(b, "vertex", sd(toScreen(b), pointer), 12, 0);
           const mid = M.mul(M.add(a, b), 0.5);
-          consider(mid, "mid", sd(toScreen(mid), pointer), 10, 1);
+          // the middle of an edge is on the edge too: a tape started there still leaves a guide
+          consider(mid, "mid", sd(toScreen(mid), pointer), 10, 1, [a, b]);
           const s = segScreen(a, b);
-          if (s.d < 7) { consider(M.add(a, M.mul(M.sub(b, a), s.t)), "edge", s.d, 7, 2); if (best && best.kind === "edge" && best.d === s.d) best.edge = [a, b]; }
+          if (s.d < 7) consider(M.add(a, M.mul(M.sub(b, a), s.t)), "edge", s.d, 7, 2, [a, b]);
+          if (s.d < 14) near.push([a, b]);
         }
       }
-      // guide lines: their crossings first, then a point on one
+      // guide lines: their crossings first (with each other and with the edges near the pointer, so a
+      // wall drawn along a guide ends on the face it meets), then a point on one
       const gl = scene.guides || [];
       for (let i = 0; i < gl.length; i++) {
         for (let j = i + 1; j < gl.length; j++) { const x = crossLines(gl[i], gl[j]); if (x) consider(x, "guide_x", sd(toScreen(x), pointer), 12, 0); }
+        for (const [a, b] of near) { const x = crossEdge(gl[i], a, b); if (x) consider(x, "guide_x", sd(toScreen(x), pointer), 12, 0, [a, b]); }
         const k = along(gl[i].p, gl[i].d), q = M.add(gl[i].p, M.mul(gl[i].d, k)), d = sd(toScreen(q), pointer);
         if (d < 8) consider(q, "guide", d, 8, 2);
       }
@@ -657,10 +683,20 @@ export function createEditor(el, opts = {}) {
     const pl = new THREE.Plane(new THREE.Vector3(0, 0, 1), -planeZ), out = new THREE.Vector3();
     if (!ray.ray.intersectPlane(pl, out)) return null;
     let p = out.toArray();
-    if (snapOn && !altDown) p = [Math.round(p[0] / step) * step, Math.round(p[1] / step) * step, planeZ];
+    if (snapOn && !altDown && !uscale) p = [Math.round(p[0] / step) * step, Math.round(p[1] / step) * step, planeZ];
     return { p, kind: "grid" };
   }
   // where two guide lines meet (or pass nearest, when they are not in one plane): null when parallel
+  // what a section plane keeps (the side behind it)
+  const kept = (q) => !section || M.dot(section.n, M.sub(q, section.p)) <= Math.max(1e-3, step / 100);
+  // a guide line and an edge, crossing in plan (the edge's height at the crossing)
+  function crossEdge(g, a, b) {
+    const ex = b[0] - a[0], ey = b[1] - a[1], den = g.d[0] * ey - g.d[1] * ex;
+    if (Math.abs(den) < 1e-9) return null;
+    const wx = a[0] - g.p[0], wy = a[1] - g.p[1], t = (wx * ey - wy * ex) / den, u = (wx * g.d[1] - wy * g.d[0]) / den;
+    if (u < -1e-6 || u > 1 + 1e-6) return null;
+    return [g.p[0] + g.d[0] * t, g.p[1] + g.d[1] * t, a[2] + (b[2] - a[2]) * u];
+  }
   function crossLines(g, h) {
     const w0 = M.sub(g.p, h.p), a = M.dot(g.d, g.d), b = M.dot(g.d, h.d), c = M.dot(h.d, h.d), d = M.dot(g.d, w0), e = M.dot(h.d, w0), den = a * c - b * b;
     if (Math.abs(den) < 1e-9) return null;
@@ -697,8 +733,75 @@ export function createEditor(el, opts = {}) {
   function snapshot() { return { scene: SC.cloneScene(scene), sel: sel.map(s => ({ ...s })), mode }; }
   let steps = 0;          // steps taken (made, undone, redone): "the last push", "the last stamp" ... hold until the next
   const live = (x) => !!x && x.at === steps;
+  // Walls as a network: a wall moved (by a drag, the gizmo or a typed move) takes the walls that met it
+  // along. An end that sat on one of its ends (an L) moves with it; an end that sat on its axis (a T)
+  // runs along itself to the axis where it is now. before: the scene before the step.
+  function netFollow(before) {
+    if (!before) return;
+    const was = new Map(before.objects.filter(o => o.kind === "wall").map(o => [o.id, o]));
+    const ax = (o, pos) => { const Mw = SC.matrixOf({ ...o, pos }), p = o.recipe.params, w = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; };
+      const P = p.path.map(w); return { P, segs: P.slice(0, p.closed ? P.length : P.length - 1).map((a, i) => [a, P[(i + 1) % P.length]]) }; };
+    const moved = [];
+    for (const o of scene.objects) {
+      const b = was.get(o.id);
+      if (o.kind !== "wall" || !b || !R.isSized(o.recipe) || !R.isSized(b.recipe)) continue;
+      if (JSON.stringify(o.recipe.params.path) !== JSON.stringify(b.recipe.params.path) || o.rot.some((x, i) => x !== b.rot[i])) continue;
+      const d = M.sub(o.pos, b.pos);
+      if (Math.hypot(d[0], d[1]) < 1e-6) continue;
+      moved.push({ o, d, old: ax(b, b.pos), now: ax(o, o.pos) });
+    }
+    if (!moved.length) return;
+    const ids = new Set(moved.map(m => m.o.id));
+    for (const n of scene.objects) {
+      if (n.kind !== "wall" || ids.has(n.id) || !R.isSized(n.recipe) || n.recipe.params.closed || hiddenOf(n)) continue;
+      const path = n.recipe.params.path.map(q => q.slice()), Mw = SC.matrixOf(n), Mi = SC.matrixOf(n).invert();
+      const W = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }, Lc = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mi); return [r4(v.x), r4(v.y)]; };
+      let changedN = false;
+      for (const k of [0, path.length - 1]) {
+        const E = W(path[k]), P = W(path[k === 0 ? 1 : k - 1]);
+        for (const m of moved) {
+          const end = m.old.P.findIndex(q => Math.hypot(q[0] - E[0], q[1] - E[1]) < 1);
+          if (end >= 0 && !m.o.recipe.params.closed && (end === 0 || end === m.old.P.length - 1)) { path[k] = Lc([E[0] + m.d[0], E[1] + m.d[1]]); changedN = true; break; }
+          // in the moved wall's band (an end the join stops at its face, or one drawn onto its axis)
+          const band = Math.max(...R.wallSides(m.o.recipe.params)) + 1;
+          const on = m.old.segs.findIndex(([a, b]) => P2.pointSegDist(E, a, b) < band);
+          if (on < 0) continue;
+          const [a, b] = m.now.segs[on], x = P2.lineX(P, E, a, b);
+          if (x) { path[k] = Lc(x); changedN = true; }
+          break;
+        }
+      }
+      if (!changedN) continue;
+      const params = { ...n.recipe.params, path };
+      delete params.joined;
+      n.recipe = { ...n.recipe, params };
+      regenerating = true; n.mesh = R.make(n.recipe); regenerating = false;
+      n.cut = [];
+      build(n);
+    }
+    roomsFollow();
+  }
+  // rooms made by a click keep their point: when the walls move, the room fills its space again
+  async function roomsFollow() {
+    const rooms = scene.objects.filter(o => o.kind === "room" && o.seed && R.isSized(o.recipe));
+    if (!rooms.length) return;
+    try { await AR.ready(); } catch { return; }
+    let any = false;
+    for (const o of rooms) {
+      const st = SC.storeyOf(scene, o);
+      let r = null;
+      try { r = await AR.roomAt(scene, o.seed, st ? st.id : ""); } catch { r = null; }
+      if (!r || !objById(o.id)) continue;
+      const b = M.bounds(r.outline.map(q => [q[0], q[1], 0])), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, o.pos[2]].map(r4);
+      const outline = r.outline.map(q => [r4(q[0] - c[0]), r4(q[1] - c[1])]);
+      if (JSON.stringify(outline) === JSON.stringify(o.recipe.params.outline) && c[0] === o.pos[0] && c[1] === o.pos[1]) continue;
+      o.pos = c; o.recipe = { ...o.recipe, params: { ...o.recipe.params, outline } }; o.mesh = R.make(o.recipe); build(o); any = true;
+    }
+    if (any) { emit("change", scene); invalidate(); }
+  }
   function commit(before) {
     steps++;
+    netFollow(before && before.scene);
     undoStack.push(before || snapshot());
     if (undoStack.length > 200) undoStack.shift();
     redoStack = [];
@@ -713,7 +816,13 @@ export function createEditor(el, opts = {}) {
     emit("mode", mode);
     emit("select", sel);
   }
-  function undo() { cancel(); if (!undoStack.length) return; steps++; redoStack.push(snapshot()); restore(undoStack.pop()); lastOp = lastCopy = null; changed(); }
+  // while drawing, undo takes back the drawing's last point (or the drawing), never a finished step
+  function undo() {
+    if (drawing || drag || measure) {
+      if (drawing && drawing.pts && drawing.pts.length > 1) { drawing.pts.pop(); drawMove(); return; }
+      cancel(); return;
+    }
+    cancel(); if (!undoStack.length) return; steps++; redoStack.push(snapshot()); restore(undoStack.pop()); lastOp = lastCopy = null; changed(); }
   function redo() { cancel(); if (!redoStack.length) return; steps++; undoStack.push(snapshot()); restore(redoStack.pop()); lastOp = lastCopy = null; changed(); }
   function changed() { fitGrid(); emit("change", scene); emit("history", { undo: undoStack.length, redo: redoStack.length }); invalidate(); }
 
@@ -829,13 +938,35 @@ export function createEditor(el, opts = {}) {
   let altDown = false;
   let hovered = null;
 
+  // A plan stays a plan: in the plan and top views nothing turns the view (a left drag on empty space
+  // draws a selection box, the middle and right buttons pan); another view button turns it back on.
+  let planLock = false, planCut = false;
   function setNav(n) {
     nav = n === "cad" ? "cad" : "easy";
-    // easy: left (on empty space) and right turn the view, middle pans; cad: middle turns (Shift: pans), right pans
-    controls.mouseButtons = nav === "cad" ? { LEFT: -1, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN } : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+    applyNav();
     emit("nav", nav);
   }
+  function applyNav() {
+    // easy: left (on empty space) and right turn the view, middle pans; cad: middle turns (Shift: pans), right pans
+    controls.mouseButtons = planLock ? { LEFT: -1, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.PAN }
+      : nav === "cad" ? { LEFT: -1, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.PAN } : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE };
+    controls.enableRotate = !planLock;
+  }
   setNav("easy");
+  // A trackpad: two fingers pan (Option / Alt with two fingers turns the view, not in a plan), a pinch
+  // zooms. A mouse wheel (whole steps, no sideways part) still zooms as before.
+  let padSeen = false;
+  renderer.domElement.addEventListener("wheel", (e) => {
+    if (e.ctrlKey) return;                                    // a pinch: the zoom handles it
+    const pad = e.deltaMode === 0 && (e.deltaX !== 0 || !Number.isInteger(e.deltaY) || Math.abs(e.deltaY) < 40);
+    if (pad) padSeen = true;
+    if (!pad && !(padSeen && e.deltaMode === 0 && Math.abs(e.deltaY) < 100)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const h = renderer.domElement.clientHeight || 1;
+    if (e.altKey && !planLock && controls._rotateLeft) { controls._rotateLeft(2 * Math.PI * e.deltaX / h); controls._rotateUp(2 * Math.PI * e.deltaY / h); }
+    else if (controls._pan) controls._pan(-e.deltaX, -e.deltaY);
+    controls.update();
+  }, { capture: true, passive: false });
 
   const canvas = renderer.domElement;
   // capture: before the orbit's and the gizmo's own listeners on the canvas
@@ -878,7 +1009,7 @@ export function createEditor(el, opts = {}) {
       }
     }
     // a box selection: in the cad way on empty space, or with Ctrl / Cmd in the easy one
-    if (BOX_TOOLS.has(tool) && (nav === "cad" || down.ctrl) && !hitAt()) {
+    if (BOX_TOOLS.has(tool) && (nav === "cad" || down.ctrl || planLock) && !hitAt()) {
       marquee = { x0: pointer.x, y0: pointer.y, x1: pointer.x, y1: pointer.y, add: e.shiftKey };
       consume();
     }
@@ -947,6 +1078,7 @@ export function createEditor(el, opts = {}) {
     if (tool === "column") { const s = snapPoint(null, baseZ()); showSnap(s && s.kind !== "face" ? s : null); return; }
     if (tool === "sculpt") { showBrush(hitAt()); return; }
     if (tool === "place" && placing) { placeHover(); return; }
+    if (DRAFT_TOOLS.has(tool)) { draftHover(); return; }
     if (FACE_TOOLS.has(tool)) {
       const hit = hitAt();
       hovered = hit ? { id: hit.id, kind: "face", key: hit.fi } : null;
@@ -969,12 +1101,13 @@ export function createEditor(el, opts = {}) {
       return;
     }
     if (tool === "column") { placeColumn(); return; }
+    if (DRAFT_TOOLS.has(tool)) { draftClick(); return; }
     if (tool === "measure") {
       const s = snapPoint();
       if (!s) return;
       if (!measure || measure.b) {
         // started on an edge (not at its end): the tape leaves a guide line parallel to it
-        measure = { a: s.p, b: null, edge: s.kind === "edge" && s.edge ? s.edge : null };
+        measure = { a: s.p, b: null, edge: !uscale && (s.kind === "edge" || s.kind === "mid") && s.edge ? s.edge : null };
         setMeasureLine(s.p, s.p);
         emit("status", { hint: measure.edge ? "measure_edge" : "measure2" });
       } else if (measure.edge) {
@@ -982,7 +1115,7 @@ export function createEditor(el, opts = {}) {
         if (q.dist > 1e-6) addGuide(q.to, q.dir);
         measure.b = q.to; setMeasureLine(q.from, q.to); setSegs(inferLine, []);
         emit("status", { hint: "measure" }); emit("measure", q.dist);
-      } else { measure.b = s.p; setMeasureLine(measure.a, measure.b); emit("status", { hint: "measure" }); emit("measure", M.len(M.sub(measure.b, measure.a))); }
+      } else { measure.b = s.p; setMeasureLine(measure.a, measure.b); emit("status", { hint: uscale ? "uscale2" : "measure" }); emit("measure", M.len(M.sub(measure.b, measure.a))); }
       return;
     }
     const c = FACE_TOOLS.has(tool) ? (() => { const h = hitAt(); return h && { id: h.id, kind: "face", key: h.fi }; })() : pickComponent();
@@ -1163,6 +1296,7 @@ export function createEditor(el, opts = {}) {
     drawing.pts.push(p);
     drawing.pressed = true;
     if (tool === "room") roomByClick(p);
+    else if (tool === "slab") slabByClick(p);
     tc.detach();
     emit("status", { hint: tool + "2" });
     drawMove();
@@ -1304,12 +1438,40 @@ export function createEditor(el, opts = {}) {
     const b = M.bounds(r.outline.map(q => [q[0], q[1], 0])), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, z].map(r4);
     const recipe = { type: "room", params: { outline: r.outline.map(q => [r4(q[0] - c[0]), r4(q[1] - c[1])]), height: H } };
     const before = snapshot();
-    const o = { id: SC.newId(), name: SC.uniqueName(scene.objects, KINDS.room[opts.ui === "en" ? "en" : "tr"]), kind: "room", color: "#7fb4e6", pos: c, rot: [0, 0, 0], mesh: R.make(recipe), type: SC.newId("t"), parent: home(), made: "", recipe };
+    const o = { id: SC.newId(), name: SC.uniqueName(scene.objects, KINDS.room[opts.ui === "en" ? "en" : "tr"]), kind: "room", color: "#7fb4e6", pos: c, rot: [0, 0, 0], mesh: R.make(recipe), type: SC.newId("t"), parent: home(), made: "", recipe, seed: [r4(p[0]), r4(p[1])] };
     scene.objects.push(o);
     mode = "object"; emit("mode", mode);
     sel = [{ id: o.id }];
     rebuildAll(); commit(before); emit("select", sel);
     emit("notice", "room_filled");
+  }
+  // a slab by a click inside walls: the building's outline there (to the walls' outer faces), its top at
+  // the storey's level; a stair well above is cut later by the stair
+  async function slabByClick(p) {
+    const d0 = drawing, st = objById(inside) ? (objById(inside).kind === "storey" ? objById(inside) : SC.storeyOf(scene, objById(inside))) : null;
+    let piece = null;
+    try { await AR.ready(); piece = AR.grossOutline(scene, st ? st.id : "").find(q => AR.inPoly([p[0], p[1]], q.outline) && !(q.holes || []).some(h => AR.inPoly([p[0], p[1]], h))); } catch { piece = null; }
+    if (!piece || drawing !== d0 || !drawing || drawing.pts.length !== 1 || (drawing.cur && M.len(M.sub(drawing.cur, p)) > step * 3 && !drawing.pressed)) return;
+    stopDrawing();
+    swallowClickUntil = performance.now() + 700;
+    makeSlab(piece.outline, st);
+  }
+  // a slab over an outline (world x, y), its top at the storey's level (or the floor the reader is on)
+  function slabObject(outline, st, T = WALL_T) {
+    const z = st ? st.elevation || 0 : baseZ();
+    const b = M.bounds(outline.map(q => [q[0], q[1], 0])), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, z].map(r4);
+    const recipe = { type: "slab", params: { outline: outline.map(q => [r4(q[0] - c[0]), r4(q[1] - c[1])]), thickness: T } };
+    return { id: SC.newId(), name: SC.uniqueName(scene.objects, KINDS.slab[opts.ui === "en" ? "en" : "tr"]), kind: "slab", color: "#c9c4bb",
+      pos: [c[0], c[1], r4(z - T)], rot: [0, 0, 0], mesh: R.make(recipe), type: (scene.objects.find(x => x.kind === "slab" && x.recipe && x.recipe.params.thickness === T) || {}).type || SC.newId("t"), parent: st ? st.id : home(), made: "", recipe };
+  }
+  function makeSlab(outline, st, T = WALL_T) {
+    const before = snapshot(), o = slabObject(outline, st, T);
+    scene.objects.push(o);
+    mode = "object"; emit("mode", mode);
+    sel = [{ id: o.id }];
+    rebuildAll(); commit(before); emit("select", sel);
+    emit("notice", "slab_filled");
+    return o;
   }
   // a grid line (aks): a named guide line; along x it is numbered (1, 2...), along y lettered (A, B...)
   function addAxis(a, b) {
@@ -1361,15 +1523,366 @@ export function createEditor(el, opts = {}) {
     sel = [{ id: o.id }];
     rebuildAll(); commit(before); emit("select", sel);
   }
+  // An open wall's end that stops short of another wall (a few cm, as drawing by eye leaves it) runs on
+  // into it, so that the T join closes and rooms see the partition. pts: world points; T: its thickness.
+  function meetWalls(pts, T, exclude) {
+    if (pts.length < 2) return pts;
+    const z = pts[0][2], here = objById(inside) ? (objById(inside).kind === "storey" ? objById(inside) : SC.storeyOf(scene, objById(inside))) : null;
+    const segs = [];
+    for (const o of scene.objects) {
+      if (o.kind !== "wall" || !R.isSized(o.recipe) || hiddenOf(o) || (exclude && exclude.has(o.id))) continue;
+      if (((SC.storeyOf(scene, o) || {}).id || null) !== ((here || {}).id || null)) continue;
+      const p = o.recipe.params, Mw = SC.matrixOf(o), w = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; };
+      const path = p.path.map(w), [a, b] = R.wallSides(p), n = path.length;
+      for (let i = 0; i < (p.closed ? n : n - 1); i++) segs.push({ S0: path[i], S1: path[(i + 1) % n], a, b });
+    }
+    const out = pts.map(q => q.slice());
+    for (const last of [false, true]) {
+      const k = last ? out.length - 1 : 0, E = out[k], P = out[last ? k - 1 : 1];
+      let u = [E[0] - P[0], E[1] - P[1]]; const l = Math.hypot(u[0], u[1]); if (l < 1e-6) continue; u = [u[0] / l, u[1] / l];
+      let best = null;
+      for (const g of segs) {
+        const dx = g.S1[0] - g.S0[0], dy = g.S1[1] - g.S0[1], L = Math.hypot(dx, dy); if (L < 1e-6) continue;
+        const d = [dx / L, dy / L], N = [-d[1], d[0]], side = (E[0] - g.S0[0]) * N[0] + (E[1] - g.S0[1]) * N[1];
+        if (side <= g.a + 0.5 && side >= -g.b - 0.5) continue;           // already in it: the join trims it
+        const k2 = u[0] * N[0] + u[1] * N[1]; if (Math.abs(k2) < 0.2) continue;
+        const mid = (g.a - g.b) / 2, s2 = (mid - side) / k2;              // along u, to the other wall's middle
+        const gap = Math.abs(side - (side > mid ? g.a : -g.b)) ;         // how far short of its face
+        if (s2 <= 0 || gap > Math.max(15, T)) continue;
+        const H = [E[0] + u[0] * s2, E[1] + u[1] * s2], along = (H[0] - g.S0[0]) * d[0] + (H[1] - g.S0[1]) * d[1];
+        if (along < -T || along > L + T) continue;
+        if (!best || s2 < best.s) best = { s: s2, H };
+      }
+      if (best) out[k] = [r4(best.H[0]), r4(best.H[1]), z];
+    }
+    return out;
+  }
+  // The side a wall drawn on the edge of a slab or a flat outline must grow to, to stay on it: "left"
+  // (the path is the wall's left face, the wall to its right) or "right"; null when the path does not
+  // run along such an edge. pts: world points on the level.
+  function edgeSide(pts, closed, T) {
+    if (pts.length < 2) return null;
+    const z = pts[0][2], tol = Math.max(1, step / 2);
+    const outlines = [];
+    for (const o of scene.objects) {
+      if (hiddenOf(o)) continue;
+      const Mw = SC.matrixOf(o), w = (q) => { const v = V([q[0], q[1], q[2] || 0]).applyMatrix4(Mw); return [v.x, v.y, v.z]; };
+      if (o.kind === "slab" && o.recipe && o.recipe.type === "slab") {
+        const top = o.pos[2] + (o.recipe.params.thickness || WALL_T);
+        if (Math.abs(top - z) < 1) outlines.push(o.recipe.params.outline.map(q => w([q[0], q[1], 0])));
+      } else if (o.kind === "shape" && flatMesh(o.mesh) && Math.abs(M.faceNormal(o.mesh, 0)[2]) > 0.99) {
+        const loop = o.mesh.f[0][0].map(i => w(o.mesh.v[i]));
+        if (Math.abs(loop[0][2] - z) < 1) outlines.push(loop);
+      }
+    }
+    const onSeg = (p, a, b) => { const d = [b[0] - a[0], b[1] - a[1]], L2 = d[0] * d[0] + d[1] * d[1]; if (L2 < 1e-9) return false;
+      const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / L2)); return Math.hypot(p[0] - a[0] - d[0] * t, p[1] - a[1] - d[1] * t) <= tol; };
+    for (const ol of outlines) {
+      const on = (p) => ol.some((a, i) => onSeg(p, a, ol[(i + 1) % ol.length]));
+      if (!pts.every(on)) continue;
+      // the middle of the first piece, a little to its right: inside the outline -> the wall goes right
+      const a = pts[0], b = pts[1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-6) continue;
+      const r = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L], m = [(a[0] + b[0]) / 2 + r[0] * T / 2, (a[1] + b[1]) / 2 + r[1] * T / 2];
+      return M.inPoly(m, ol.map(q => [q[0], q[1]])) ? "left" : "right";
+    }
+    return null;
+  }
+  // ---------- the 2D kit: offset, trim, extend, fillet on drawn lines ----------
+  // A drawing's lines are loose edges of a flat object (a line drawn with Çizgi becomes such when it is
+  // first edited). Every visible drawing gives plan segments {id, k (edge), a, b, z}.
+  let draft = null;        // {A: segment} the first line picked (fillet), {chain, seg} (offset)
+  let filletR = 0;
+  const isDrawing = (o) => o && !hiddenOf(o) && o.kind === "guide" && ((o.curve && o.curve.type === "poly") || (!o.mesh.f.length && o.mesh.e && o.mesh.e.length));
+  function asEdges(o) {
+    if (!o.curve) return;
+    const pts = o.curve.pts, e = [];
+    for (let i = 0; i + 1 < pts.length; i++) e.push([i, i + 1]);
+    if (o.curve.closed && pts.length > 2) e.push([pts.length - 1, 0]);
+    o.mesh = { v: pts.map(p => [p[0], p[1], p[2] || 0]), f: [], e };
+    delete o.curve;
+  }
+  function draftSegs(withShapes) {
+    const out = [];
+    for (const o of scene.objects) {
+      const flat = withShapes && o.kind === "shape" && !hiddenOf(o) && flatMesh(o.mesh);
+      if (!isDrawing(o) && !flat) continue;
+      const Mw = SC.matrixOf(o), w = (q) => { const v = V(q).applyMatrix4(Mw); return [v.x, v.y, v.z]; };
+      if (o.curve) { const P = o.curve.pts.map(w); for (let i = 0; i + 1 < P.length; i++) out.push({ id: o.id, k: i, a: P[i], b: P[i + 1] }); if (o.curve.closed && P.length > 2) out.push({ id: o.id, k: P.length - 1, a: P[P.length - 1], b: P[0] }); continue; }
+      if (flat) { for (const e of M.edges(o.mesh)) out.push({ id: o.id, k: -1, a: w(o.mesh.v[e.a]), b: w(o.mesh.v[e.b]), ro: true }); continue; }
+      o.mesh.e.forEach(([i, j], k) => out.push({ id: o.id, k, a: w(o.mesh.v[i]), b: w(o.mesh.v[j]) }));
+    }
+    return out;
+  }
+  function nearSeg(segs) {
+    let best = null;
+    for (const g of segs) { const d = segScreen(g.a, g.b); if (d.d < 10 && (!best || d.d < best.d)) best = { ...g, d: d.d, t: d.t }; }
+    return best;
+  }
+  // the pointer on the level of a segment
+  function pointerOn(z) { const g = new THREE.Vector3(); return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -z), g) ? [g.x, g.y] : null; }
+  const xy = (p) => [p[0], p[1]];
+  // the local point of a world plan point on o's level
+  function planLocal(o, p, z) { const v = V([p[0], p[1], z]).applyMatrix4(SC.matrixOf(o).invert()); return [r4(v.x), r4(v.y), r4(v.z)]; }
+  // replace edge k of o by plan segments (world), each with new points
+  function setEdges(o, k, pieces, z) {
+    asEdges(o);
+    const m = { v: o.mesh.v.map(q => q.slice()), f: [], e: o.mesh.e.filter((_, i) => i !== k) };
+    for (const pc of pieces) { const i = m.v.length; m.v.push(planLocal(o, pc.a, z), planLocal(o, pc.b, z)); m.e.push([i, i + 1]); }
+    o.mesh = M.compact(m);
+  }
+  function offsetChain(g) {
+    // the chain of the object's lines through this segment (a polyline, or a shape's outline)
+    const own = draftSegs(true).filter(x => x.id === g.id);
+    const chs = P2.chains(own.map(x => ({ pts: [xy(x.a), xy(x.b)], closed: false })), Math.max(0.5, step / 10));
+    const mid = [(g.a[0] + g.b[0]) / 2, (g.a[1] + g.b[1]) / 2];
+    return chs.find(c => c.pts.some((p, i) => { const q = c.pts[(i + 1) % c.pts.length]; return (i + 1 < c.pts.length || c.closed) && P2.pointSegDist(mid, p, q) < 0.5; })) || { pts: [xy(g.a), xy(g.b)], closed: false };
+  }
+  // the distance from a chain to the pointer, signed: + to the left of its first piece (outward for a ring)
+  function offsetDist(chain, p) {
+    let best = null;
+    const n = chain.pts.length;
+    for (let i = 0; i < (chain.closed ? n : n - 1); i++) {
+      const a = chain.pts[i], b = chain.pts[(i + 1) % n], d = P2.pointSegDist(p, a, b);
+      if (!best || d < best.d) { const side = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]); best = { d, s: side >= 0 ? 1 : -1 }; }
+    }
+    if (!best) return 0;
+    // for a ring P2.offset counts + outward whatever the direction: outward is where the pointer is outside
+    if (chain.closed) return M.inPoly(p, chain.pts) ? -best.d : best.d;
+    return best.s * best.d;
+  }
+  function draftHover() {
+    const segs = draftSegs(tool === "offset"), g = nearSeg(segs), out = [];
+    const z = g ? g.a[2] : baseZ(), p = pointerOn(z);
+    if (tool === "offset" && draft && draft.chain && p) {
+      const d = snapLen(offsetDist(draft.chain, p)), q = P2.offset(draft.chain.pts, d, draft.chain.closed);
+      for (let i = 0; i + 1 < q.length; i++) out.push(q[i][0], q[i][1], draft.z, q[i + 1][0], q[i + 1][1], draft.z);
+      if (draft.chain.closed && q.length > 2) out.push(q[q.length - 1][0], q[q.length - 1][1], draft.z, q[0][0], q[0][1], draft.z);
+      emit("value", { value: Math.abs(d) });
+    }
+    if (g) out.push(...g.a, ...g.b);
+    if (draft && draft.A) out.push(...draft.A.a, ...draft.A.b);
+    setSegs(sketch, out); invalidate();
+  }
+  function draftClick() {
+    const before = snapshot();
+    if (tool === "offset") {
+      if (!draft || !draft.chain) {
+        const g = nearSeg(draftSegs(true));
+        if (!g) { emit("notice", "draft_pick"); return; }
+        draft = { chain: offsetChain(g), z: g.a[2] }; emit("status", { hint: "offset2" }); return;
+      }
+      const p = pointerOn(draft.z); if (!p) return;
+      return offsetMake(snapLen(offsetDist(draft.chain, p)), before);
+    }
+    const segs = draftSegs(false), g = nearSeg(segs);
+    if (!g) { emit("notice", "draft_pick"); return; }
+    const o = objById(g.id), z = g.a[2], p = pointerOn(z);
+    if (tool === "trim") {
+      const cut = draftSegs(true).filter(x => !(x.id === g.id && x.k === g.k)).map(x => ({ a: xy(x.a), b: xy(x.b) }));
+      const kept = P2.trimAt({ a: xy(g.a), b: xy(g.b) }, cut, p || xy(g.a));
+      if (kept.length === 1 && Math.hypot(kept[0].a[0] - g.a[0], kept[0].a[1] - g.a[1]) < 1e-6 && Math.hypot(kept[0].b[0] - g.b[0], kept[0].b[1] - g.b[1]) < 1e-6) return;
+      setEdges(o, g.k, kept, z);
+      if (!o.mesh.e || !o.mesh.e.length) scene.objects = scene.objects.filter(x => x !== o);
+    } else if (tool === "extend") {
+      // the end nearer the pointer runs on to the nearest line (or a wall's face) ahead of it
+      const far = g.t > 0.5, seg = far ? { a: xy(g.a), b: xy(g.b) } : { a: xy(g.b), b: xy(g.a) };
+      const tg = draftSegs(true).filter(x => !(x.id === g.id && x.k === g.k)).map(x => ({ a: xy(x.a), b: xy(x.b) })).concat(wallFaceSegs(z));
+      const nb = P2.extendTo(seg, tg);
+      if (!nb) { emit("notice", "draft_noend"); return; }
+      setEdges(o, g.k, [far ? { a: xy(g.a), b: nb } : { a: nb, b: xy(g.b) }], z);
+    } else if (tool === "fillet") {
+      if (!draft || !draft.A) { draft = { A: g }; emit("status", { hint: "fillet2" }); return; }
+      const A = draft.A; draft = null;
+      if (A.id === g.id && A.k === g.k) return;
+      const r = P2.fillet({ a: xy(A.a), b: xy(A.b) }, { a: xy(g.a), b: xy(g.b) }, filletR);
+      if (!r) { emit("notice", "draft_nofillet"); emit("status", { hint: "fillet" }); return; }
+      const oA = objById(A.id), arc = [];
+      for (let i = 0; i + 1 < (r.arc || []).length; i++) arc.push({ a: r.arc[i], b: r.arc[i + 1] });
+      if (A.id === g.id) {
+        // both in one object: replace the higher edge index first, so the lower one stays where it is
+        const [hi, lo] = A.k > g.k ? [[A.k, [r.a, ...arc]], [g.k, [r.b]]] : [[g.k, [r.b]], [A.k, [r.a, ...arc]]];
+        setEdges(oA, hi[0], hi[1], z); setEdges(oA, lo[0], lo[1], z);
+      } else { setEdges(oA, A.k, [r.a, ...arc], z); setEdges(o, g.k, [r.b], z); }
+      emit("status", { hint: "fillet" });
+    }
+    rebuildAll(); commit(before); draftHover();
+  }
+  function offsetMake(d, before) {
+    if (!draft || !draft.chain || !d) return "bad";
+    const q = P2.offset(draft.chain.pts, d, draft.chain.closed);
+    if (q.length < 2) return "bad";
+    const z = draft.z, b = M.bounds(q.map(p => [p[0], p[1], z])), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, z].map(r4);
+    const e = []; for (let i = 0; i + 1 < q.length; i++) e.push([i, i + 1]); if (draft.chain.closed && q.length > 2) e.push([q.length - 1, 0]);
+    const o = { id: SC.newId(), name: SC.uniqueName(scene.objects, t("shape_line")), kind: "guide", color: dark ? "#8fb2ff" : "#1f4fd8",
+      pos: c, rot: [0, 0, 0], mesh: { v: q.map(p => [r4(p[0] - c[0]), r4(p[1] - c[1]), 0]), f: [], e }, type: SC.newId("t"), parent: home(), made: "" };
+    scene.objects.push(o);
+    draft = null; setSegs(sketch, []);
+    rebuildAll(); commit(before || snapshot());
+    emit("status", { hint: "offset" });
+    return "";
+  }
+  // the faces of the walls on a level, as plan segments (extend runs a line on to them)
+  function wallFaceSegs(z) {
+    const out = [];
+    for (const o of scene.objects) {
+      if (o.kind !== "wall" || !R.isSized(o.recipe) || hiddenOf(o) || Math.abs(floorOf(o) - z) > 1) continue;
+      const Mw = SC.matrixOf(o);
+      for (const ring of R.wallFootprint(o.recipe.params)) { const P = ring.map(([x, y]) => { const v = V([x, y, 0]).applyMatrix4(Mw); return [v.x, v.y]; }); P.forEach((a, i) => out.push({ a, b: P[(i + 1) % P.length] })); }
+    }
+    return out;
+  }
+  // ---------- starting from what one has: an imported plan, a picture under the model ----------
+  // A DXF read by dxf.js: one drawing object per layer (its lines as loose edges), moved so that the
+  // drawing's middle is at the origin (a site's coordinates can be far away), on the reader's floor.
+  function importDrawing(res, name) {
+    if (!res || !res.polylines || !res.polylines.length) return { err: "dxf_empty" };
+    const b = res.bounds, cx = (b.min[0] + b.max[0]) / 2, cy = (b.min[1] + b.max[1]) / 2, z = baseZ();
+    const byLayer = new Map();
+    for (const pl of res.polylines) { if (pl.off) continue; (byLayer.get(pl.layer) || byLayer.set(pl.layer, []).get(pl.layer)).push(pl); }
+    const before = snapshot(), made = [], hues = ["#1f4fd8", "#c2410c", "#15803d", "#7c3aed", "#b91c1c", "#0e7490", "#a16207"];
+    let i = 0;
+    for (const [layer, pls] of byLayer) {
+      const v = [], e = [];
+      for (const pl of pls) {
+        const base = v.length;
+        pl.pts.forEach(q => v.push([r4(q[0] - cx), r4(q[1] - cy), 0]));
+        for (let k = 0; k + 1 < pl.pts.length; k++) e.push([base + k, base + k + 1]);
+        if (pl.closed && pl.pts.length > 2) e.push([base + pl.pts.length - 1, base]);
+      }
+      if (!e.length) continue;
+      made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), (name ? name + " · " : "") + layer), kind: "guide", color: dark ? "#8fb2ff" : hues[i++ % hues.length],
+        pos: [0, 0, z], rot: [0, 0, 0], mesh: { v, f: [], e }, type: SC.newId("t"), parent: home(), made: "" });
+    }
+    if (!made.length) return { err: "dxf_empty" };
+    scene.objects.push(...made);
+    mode = "object"; emit("mode", mode);
+    sel = made.map(o => ({ id: o.id }));
+    rebuildAll(); commit(before); emit("select", sel); frameAll();
+    return { made: made.length };
+  }
+  // A picture under the model (a scan, a site plan): w x h in the scene, its middle at the origin, just
+  // under the reader's floor. Its real size comes from two points and a typed length (underlayScale).
+  function addUnderlay(image, pxW, pxH, name) {
+    const W = { mm: 20000, cm: 2000, m: 2000 }[U.unitOf(scene.unit)] || 2000, H = W * (pxH / pxW || 1), z = baseZ() - 1;
+    const before = snapshot();
+    const o = { id: SC.newId(), name: SC.uniqueName(scene.objects, name || t("kind_underlay")), kind: "underlay", color: "#ffffff", image, opacity: 0.6,
+      pos: [0, 0, r4(z)], rot: [0, 0, 0], mesh: { v: [[-W / 2, -H / 2, 0], [W / 2, -H / 2, 0], [W / 2, H / 2, 0], [-W / 2, H / 2, 0]], f: [[[0, 1, 2, 3]]] }, type: SC.newId("t"), parent: "", made: "" };
+    scene.objects.unshift(o);
+    sel = [{ id: o.id }]; mode = "object"; emit("mode", mode);
+    rebuildAll(); commit(before); emit("select", sel);
+    setView("top"); frameAll();
+    underlayScale(o.id);
+    return o;
+  }
+  // the underlay's scale: the reader clicks two points whose distance they know, then types it
+  let uscale = null;   // {id}
+  function underlayScale(id) {
+    if (!objById(id)) return;
+    uscale = { id };
+    api.setTool("measure");
+    emit("status", { hint: "uscale" });
+  }
+  function applyUnderlayScale(d) {
+    const o = uscale && objById(uscale.id);
+    if (!o || !measure || !measure.b) return "bad";
+    const got = M.len(M.sub(measure.b, measure.a));
+    if (!(got > 1e-6) || !(d > 0)) return "bad";
+    const f = d / got, a = measure.a, before = snapshot();
+    o.mesh = { ...o.mesh, v: o.mesh.v.map(q => q.map(x => r4(x * f))) };
+    o.pos = [r4(a[0] + (o.pos[0] - a[0]) * f), r4(a[1] + (o.pos[1] - a[1]) * f), o.pos[2]];
+    uscale = null; measure = null; guide.visible = false; mlabel.hidden = true;
+    rebuildAll(); commit(before); frameAll();
+    emit("notice", "uscaled");
+    api.setTool("select");
+    return "";
+  }
+  // ---------- "Çizimden yap": walls, a slab or a room from a drawing ----------
+  // The selected drawings (lines, flat outlines, an imported plan) seen as plan segments on their level.
+  function drawnSegments() {
+    const ids = [...new Set(sel.map(x => x.id))].filter(id => { const o = objById(id); return o && o.kind !== "underlay" && (o.curve || flatMesh(o.mesh) || (!o.mesh.f.length && o.mesh.e && o.mesh.e.length)); });
+    const segs = [];
+    let z = null;
+    for (const id of ids) {
+      const it = items.get(id), wv = worldV(id);
+      if (!it) continue;
+      for (const e of it.hard) { const a = wv[e.a], b = wv[e.b]; segs.push({ a: [a[0], a[1]], b: [b[0], b[1]] }); z = z == null ? Math.min(a[2], b[2]) : Math.min(z, a[2], b[2]); }
+      if (!it.hard.length && wv.length > 1) for (let i = 0; i + 1 < wv.length; i++) segs.push({ a: [wv[i][0], wv[i][1]], b: [wv[i + 1][0], wv[i + 1][1]] });
+    }
+    return { ids, segs, z };
+  }
+  // kind: "wall_in" | "wall_axis" | "wall_out" | "slab" | "room" -> {made, openings} | {err}
+  function fromDrawing(kind) {
+    const { ids, segs, z } = drawnSegments();
+    if (!segs.length) return { err: "fd_none" };
+    const polys = P2.chains(segs.map(g => ({ pts: [g.a, g.b], closed: false })), Math.max(0.5, step / 10));
+    const st = objById(inside) ? (objById(inside).kind === "storey" ? objById(inside) : SC.storeyOf(scene, objById(inside))) : null;
+    const lvl = z != null ? z : baseZ(), H = st ? Math.max(WALL_T, (st.height || 300) - WALL_T) : 280;
+    const before = snapshot(), made = [];
+    let openings = 0;
+    if (kind === "slab" || kind === "room") {
+      const ol = P2.outlineOf(polys);
+      if (!ol || ol.length < 3) return { err: "fd_closed" };
+      if (kind === "slab") {
+        const o = slabObject(ol, st); o.pos[2] = r4(lvl - WALL_T); made.push(o);
+      } else {
+        const b = M.bounds(ol.map(q => [q[0], q[1], 0])), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, lvl].map(r4);
+        const recipe = { type: "room", params: { outline: ol.map(q => [r4(q[0] - c[0]), r4(q[1] - c[1])]), height: H } };
+        made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects, KINDS.room[opts.ui === "en" ? "en" : "tr"]), kind: "room", color: "#7fb4e6", pos: c, rot: [0, 0, 0], mesh: R.make(recipe), type: SC.newId("t"), parent: home(), made: "", recipe });
+      }
+    } else {
+      // double lines (the gap is the thickness) first; else single lines grown to a side
+      const dbl = P2.wallsFromDoubleLines(polys, { min: 5, max: 60, tol: Math.max(0.5, step / 10) });
+      const side = kind === "wall_in" ? "inside" : kind === "wall_out" ? "outside" : "center";
+      const walls = dbl.walls.length ? dbl.walls : P2.wallsFromLines(polys, { thickness: wallOpts.thickness, side, tol: Math.max(2, step) });
+      if (!walls.length) return { err: "fd_none" };
+      const types = new Map();
+      walls.forEach((w, wi) => {
+        if (!w.path || w.path.length < 2) return;
+        const T = r4(w.thickness), b = M.bounds(w.path.map(q => [q[0], q[1], 0])), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, lvl].map(r4);
+        const recipe = { type: "wall", params: { path: w.path.map(q => [r4(q[0] - c[0]), r4(q[1] - c[1])]), closed: !!w.closed && w.path.length > 2, thickness: T, height: H } };
+        const type = types.get(T) || (scene.objects.find(x => x.kind === "wall" && x.recipe && x.recipe.params.thickness === T) || {}).type || SC.newId("t");
+        types.set(T, type);
+        const o = { id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), KINDS.wall[opts.ui === "en" ? "en" : "tr"]), kind: "wall", color: "#e8e1d6", pos: c, rot: [0, 0, 0], mesh: R.make(recipe), parent: home(), made: "", recipe, type };
+        made.push(o);
+        // the breaks in a double-line drawing: a door or a window in this wall
+        for (const op of dbl.openings || []) {
+          if (op.wall !== wi) continue;
+          const isDoor = op.kind !== "window", d = op.dir || [1, 0], n = [-d[1], d[0], 0];
+          const rot = Math.atan2(n[0], -n[1]) * 180 / Math.PI, params = { width: r4(op.width), depth: T };
+          const p0 = L.paramsOf(isDoor ? "door" : "window", params), bottom = lvl + (isDoor ? 0 : p0.sill);
+          const parts = itemObjects(isDoor ? "door" : "window", params, [op.at[0], op.at[1], bottom], rot);
+          parts[0].host = o.id; parts[0].parent = o.parent || "";
+          for (const x of parts.slice(1)) x.parent = parts[0].id;
+          made.push(...parts); openings++;
+        }
+      });
+    }
+    if (!made.length) return { err: "fd_none" };
+    scene.objects.push(...made);
+    // the drawing stays, hidden (a reference under the model, shown again from the tree)
+    for (const id of ids) { const o = objById(id); if (o) o.hidden = true; }
+    mode = "object"; emit("mode", mode);
+    sel = made.filter(o => o.kind === "wall" || o.kind === "slab" || o.kind === "room").map(o => ({ id: o.id }));
+    rebuildAll(); commit(before); emit("select", sel);
+    const nw = made.filter(o => o.kind === "wall").length;
+    emit("notice", kind === "slab" ? "slab_filled" : kind === "room" ? "room_filled" : (openings ? t("fd_walls_open").replace("{n}", nw).replace("{k}", openings) : t("fd_walls").replace("{n}", nw)));
+    return { made: made.length, openings };
+  }
   // a sized thing from points drawn on a level plane: a wall along them, a slab or a room over them
   function makeSized(kind, pts, closed, plane) {
     if (Math.abs(plane.n[2]) < 0.99) { emit("notice", "need_level"); return; }
+    if (kind === "wall" && !closed) pts = meetWalls(pts, wallOpts.thickness);
+    // a wall drawn along the edge of a slab (or of a drawn outline) on its level stands on it: its outer
+    // face on the edge, the wall inside, never half over the edge
+    let onEdge = null;
+    if (kind === "wall" && wallOpts.justify === "axis") onEdge = edgeSide(pts, closed, wallOpts.thickness);
     const z = plane.o[2], b = M.bounds(pts), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, z].map(r4);
     const loc = pts.map(p => [r4(p[0] - c[0]), r4(p[1] - c[1])]);
     const st = objById(inside) ? (objById(inside).kind === "storey" ? objById(inside) : SC.storeyOf(scene, objById(inside))) : null;
     // walls and rooms stand up to the slab of the storey above (its top is that storey's floor)
     const H = st ? Math.max(WALL_T, (st.height || 300) - WALL_T) : 280, T = kind === "wall" ? wallOpts.thickness : WALL_T;
-    const recipe = kind === "wall" ? { type: "wall", params: { path: loc, closed: closed && loc.length > 2, thickness: T, height: H, ...(wallOpts.justify !== "axis" ? { justify: wallOpts.justify } : {}) } }
+    const just = onEdge || (wallOpts.justify !== "axis" ? wallOpts.justify : null);
+    const recipe = kind === "wall" ? { type: "wall", params: { path: loc, closed: closed && loc.length > 2, thickness: T, height: H, ...(just ? { justify: just } : {}) } }
       : kind === "slab" ? { type: "slab", params: { outline: loc, thickness: T } } : { type: "room", params: { outline: loc, height: H } };
     const before = snapshot();
     const o = { id: SC.newId(), name: SC.uniqueName(scene.objects, KINDS[kind][opts.ui === "en" ? "en" : "tr"]), kind, color: kind === "room" ? "#7fb4e6" : kind === "slab" ? "#c9c4bb" : "#e8e1d6",
@@ -1592,6 +2105,7 @@ export function createEditor(el, opts = {}) {
   }
   function cancel() {
     if (placing && tool === "place") { api.setTool("select"); return true; }
+    if (draft) { draft = null; setSegs(sketch, []); emit("status", { hint: tool }); invalidate(); return true; }
     if (marquee) { marquee = null; boxEl.hidden = true; return true; }
     if (drawing) {
       // lines: Escape takes back the last point first
@@ -1599,7 +2113,7 @@ export function createEditor(el, opts = {}) {
       stopDrawing();
       return true;
     }
-    if (!drag) { if (measure) { measure = null; guide.visible = false; mlabel.hidden = true; invalidate(); return true; } return false; }
+    if (!drag) { if (measure) { measure = null; guide.visible = false; mlabel.hidden = true; setSegs(inferLine, []); emit("status", { hint: "measure" }); invalidate(); return true; } return false; }
     const d = drag;
     drag = null;
     restore(d.before);
@@ -1761,6 +2275,9 @@ export function createEditor(el, opts = {}) {
     const tx = String(text).trim();
     const arr = /^(?:[x×*]\s*(\d+)|(\d+)\s*[x×*])$/i.exec(tx), div = /^\/\s*(\d+)$/.exec(tx);
     if (arr || div) return copyArray(Number(arr ? arr[1] || arr[2] : div[1]), !!div);
+    if (tool === "offset" && draft && draft.chain) { const d = U.parseLength(tx, scene.unit); if (d == null || d <= 0) return "bad"; const p = pointerOn(draft.z); const sgn = p && offsetDist(draft.chain, p) < 0 ? -1 : 1; return offsetMake(sgn * d); }
+    if (tool === "fillet") { const r = U.parseLength(tx, scene.unit); if (r == null || r < 0) return "bad"; filletR = r; emit("notice", "fillet_set"); return ""; }
+    if (uscale && tool === "measure" && measure && measure.b) { const d = U.parseLength(tx, scene.unit); return d == null ? "bad" : applyUnderlayScale(d); }
     if (drawing) return drawValue(tx);
     // the tape from an edge: a guide line that far from it (on the side the pointer is)
     if (tool === "measure" && measure && measure.edge && !measure.b) {
@@ -2353,6 +2870,8 @@ export function createEditor(el, opts = {}) {
     const top = storeys.reduce((a, b) => ((a.elevation || 0) > (b.elevation || 0) ? a : b));
     const st = mk(storeys.length, (top.elevation || 0) + (top.height || H));
     scene.objects.push(st);
+    // the new storey stands on a slab over the storey below (to its walls' outer faces)
+    if (AR.isReady()) { try { for (const q of AR.grossOutline(scene, top.id)) if (q.outline.length > 2) scene.objects.push(slabObject(q.outline, st)); } catch { /* no walls below */ } }
     inside = st.id; sel = [];
     rebuildAll(); commit(before); emit("inside", inside); emit("select", sel);
     return st;
@@ -2395,7 +2914,20 @@ export function createEditor(el, opts = {}) {
   function copyStorey(id) {
     const st = objById(id);
     if (!st || st.kind !== "storey") return;
-    const before = snapshot(), all = storeysUp(), top = all[all.length - 1], z = (top.elevation || 0) + (top.height || 300), dz = z - (st.elevation || 0);
+    const before = snapshot(), all = storeysUp();
+    // the storey right above is empty (just added): the copy fills it, it does not go on top of it
+    const next = all[all.indexOf(st) + 1];
+    if (next && !scene.objects.some(o => o.parent === next.id && o.kind !== "slab")) {
+      // its own slab stays; the storey below's floor slab is not copied over it
+      const own = scene.objects.some(o => o.parent === next.id);
+      const kids = scene.objects.filter(o => o.parent === st.id && !(own && o.kind === "slab")), dz = (next.elevation || 0) - (st.elevation || 0);
+      const made = copyTree(kids, [0, 0, dz]);
+      for (const c of made) c.parent = next.id;
+      inside = next.id; sel = [];
+      rebuildAll(); commit(before); emit("inside", inside); emit("select", sel);
+      return next;
+    }
+    const top = all[all.length - 1], z = (top.elevation || 0) + (top.height || 300), dz = z - (st.elevation || 0);
     const made = copyTree([st], [0, 0, dz]);
     const c = made[0];
     c.elevation = r4(z); c.height = st.height;
@@ -2862,6 +3394,11 @@ export function createEditor(el, opts = {}) {
       const a = M.sub(at.c, M.mul(at.u, at.w / 2)), b = M.add(at.c, M.mul(at.u, at.w / 2)), up = [0, 0, at.h];
       const q = [a, b, M.add(b, up), M.add(a, up)];
       q.forEach((x, i) => segs.push(...x, ...q[(i + 1) % 4]));
+    } else if (at && !at.notWall && placing.type === "stairs") {
+      const fp = stairFit(at.c), z = fp.z;
+      fp.ring.forEach((x, i) => { const y = fp.ring[(i + 1) % fp.ring.length]; segs.push(x[0], x[1], z + 1, y[0], y[1], z + 1); });
+      // the way up: a line along the flight from its foot
+      segs.push(fp.foot[0], fp.foot[1], z + 1, fp.head[0], fp.head[1], z + 1);
     } else if (at && !at.notWall) {
       const parts = L.make(placing.type, placing.params), b = M.bounds(parts.flatMap(x => x.mesh.v));
       const lo = M.add(at.c, b.lo), hi = M.add(at.c, b.hi);
@@ -2892,13 +3429,38 @@ export function createEditor(el, opts = {}) {
     sel = [{ id: made[0].id }];
     rebuildAll(); commit(before); emit("select", sel);
   }
-  function placeStairs(c) {
+  // A stair placed at c: its storey's rise, turned (0, 90, 180, 270 deg) so that the flight runs where no
+  // wall is (the reader's own turn, with the arrow keys, comes first) -> {recipe, z, rot, ring, foot, head}
+  let stairTurn = null;   // null: find the turn; else the turn the reader chose (deg)
+  function stairFit(c) {
     const st = SC.storeyOf(scene, objById(inside) || {}) || (objById(inside) && objById(inside).kind === "storey" ? objById(inside) : null);
     const rise = st ? st.height || 300 : 300, z = st ? st.elevation || 0 : c[2];
-    const recipe = { type: "stairs", params: { rise, width: 100, shape: "straight" } };
+    const recipe = { type: "stairs", params: { rise, width: 100, shape: "straight", ...(placing && placing.params && placing.params.shape ? { shape: placing.params.shape } : {}) } };
+    const fp = R.measures(recipe).footprint || [[-50, 0], [50, 0], [50, 460], [-50, 460]];
+    // each wall from above: its outline, and for a closed ring the hole inside it
+    const walls = scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && !hiddenOf(o) && Math.abs(floorOf(o) - z) < 1).map(o => {
+      const Mw = SC.matrixOf(o); return R.wallFootprint(o.recipe.params).map(r => r.map(([x, y]) => { const v = V([x, y, 0]).applyMatrix4(Mw); return [v.x, v.y]; }));
+    });
+    const turnRing = (deg) => { const a = deg * Math.PI / 180, co = Math.cos(a), si = Math.sin(a); return fp.map(([x, y]) => [c[0] + x * co - y * si, c[1] + x * si + y * co]); };
+    const hits = (ring) => walls.some(([out, hole]) => !hole ? overlap2(ring, out) : crosses2(ring, out) || crosses2(ring, hole) || ring.some(p => M.inPoly(p, out) && !M.inPoly(p, hole)));
+    let rot = stairTurn;
+    if (rot == null) rot = [0, 90, 180, 270].find(d => !hits(turnRing(d))) ?? 0;
+    const ring = turnRing(rot), a = rot * Math.PI / 180, run = Math.max(...fp.map(q => q[1]));
+    return { recipe, z, rot, ring, foot: [c[0], c[1]], head: [c[0] - Math.sin(a) * run, c[1] + Math.cos(a) * run] };
+  }
+  // two outlines from above overlap (an edge crosses, or one has a corner inside the other)
+  function crosses2(A, B) {
+    const X = (p, q, r, t) => { const d = (q[0] - p[0]) * (t[1] - r[1]) - (q[1] - p[1]) * (t[0] - r[0]); if (Math.abs(d) < 1e-9) return false;
+      const u = ((r[0] - p[0]) * (t[1] - r[1]) - (r[1] - p[1]) * (t[0] - r[0])) / d, v = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d; return u > 1e-6 && u < 1 - 1e-6 && v > 1e-6 && v < 1 - 1e-6; };
+    for (let i = 0; i < A.length; i++) for (let j = 0; j < B.length; j++) if (X(A[i], A[(i + 1) % A.length], B[j], B[(j + 1) % B.length])) return true;
+    return false;
+  }
+  function overlap2(A, B) { return crosses2(A, B) || A.some(p => M.inPoly(p, B)) || B.some(p => M.inPoly(p, A)); }
+  function placeStairs(c) {
+    const fit = stairFit(c), recipe = fit.recipe, z = fit.z;
     const before = snapshot();
     const o = { id: SC.newId(), name: SC.uniqueName(scene.objects, KINDS.stairs[opts.ui === "en" ? "en" : "tr"]), kind: "stairs", color: "#c8c2b6",
-      pos: [r4(c[0]), r4(c[1]), r4(z)], rot: [0, 0, 0], mesh: R.make(recipe), type: SC.newId("t"), parent: home(), made: "", recipe };
+      pos: [r4(c[0]), r4(c[1]), r4(z)], rot: [0, 0, fit.rot], mesh: R.make(recipe), type: SC.newId("t"), parent: home(), made: "", recipe };
     scene.objects.push(o);
     mode = "object"; emit("mode", mode);
     sel = [{ id: o.id }];
@@ -3062,9 +3624,13 @@ export function createEditor(el, opts = {}) {
     } else { persp.aspect = W / H; persp.updateProjectionMatrix(); }
     const prev = renderer.getClearColor(new THREE.Color()), prevA = renderer.getClearAlpha();
     renderer.setClearColor(0xffffff, 1);
+    // the construction drawing (flat outlines on the ground, lines) is not part of the sheet
+    const drawn = scene.objects.filter(o => o.curve || (o.kind === "shape" && flatMesh(o.mesh))).map(o => items.get(o.id)).filter(it => it && it.group.visible);
+    for (const it of drawn) it.group.visible = false;
     for (const o of [grid, axes, selFaces, hoverFaces, selEdges, hoverEdges, selPoints, hoverPoints, snapMark, guideLines]) if (o) o.userData.wasVisible = o.visible, o.visible = false;
     renderer.render(world, camera);
     const shot = renderer.domElement.toDataURL("image/png");
+    for (const it of drawn) it.group.visible = true;
     for (const o of [grid, axes, selFaces, hoverFaces, selEdges, hoverEdges, selPoints, hoverPoints, snapMark, guideLines]) if (o) o.visible = o.userData.wasVisible;
     renderer.setClearColor(prev, prevA);
     renderer.setPixelRatio(keep.ratio); renderer.setSize(keep.w, keep.h, false);
@@ -3091,6 +3657,12 @@ export function createEditor(el, opts = {}) {
     }
     return await new Promise(res => cv.toBlob(res, "image/png"));
   }
+  // every face on one plane: a drawing, not a body
+  function flatMesh(m) {
+    if (!m || !m.f.length || !m.v.length) return false;
+    const n = M.faceNormal(m, 0), p0 = m.v[m.f[0][0][0]], sc = M.scaleOf(m.v) * 1e-6;
+    return m.v.every(p => Math.abs(M.dot(M.sub(p, p0), n)) <= sc);
+  }
   // ---------- views ----------
   const VIEWS = { top: [0, -1e-4, 1], front: [0, -1, 0], right: [1, 0, 0] };
   // the four elevations, by where north is (a north elevation looks at the north face); the plain
@@ -3113,8 +3685,11 @@ export function createEditor(el, opts = {}) {
     return { c, r: Math.max(min, M.len(M.sub(b.hi, b.lo)) / 2) };
   }
   function setView(name) {
+    planLock = name === "plan" || name === "top"; applyNav(); emit("status", { hint: tool });
     // a plan: seen from above, cut at 1,2 m over the floor of the storey the reader is in
-    if (name === "plan") { setView("top"); setSection([0, 0, 1], [0, 0, baseZ() + 120]); return; }
+    if (name === "plan") { setView("top"); planLock = true; applyNav(); setSection([0, 0, 1], [0, 0, baseZ() + 120]); planCut = true; emit("view", "plan"); return; }
+    // leaving the plan: its cut goes with it (a cut made with the section tool stays)
+    if (planCut) { planCut = false; setSection(null); }
     const { c, r } = sceneSphere();
     if (name === "persp" || name === "perspective") {
       const dir = M.norm([0.62, -0.82, 0.55]), dist = r / Math.sin(halfAngle()) * 1.45;
@@ -3190,6 +3765,11 @@ export function createEditor(el, opts = {}) {
     }
     if (e.key === "Alt") { altDown = e.type === "keydown"; applySnapToGizmo(); return false; }
     if (e.key === "Shift") { if (!e.repeat) setLock(e.type !== "keyup"); return false; }
+    // a stair being placed: the arrows turn it by 90 deg
+    if (tool === "place" && placing && placing.type === "stairs" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      const at = placeAt(), now = at ? stairFit(at.c).rot : 0;
+      stairTurn = ((now + (e.key === "ArrowLeft" ? 90 : -90)) % 360 + 360) % 360; placeHover(); return true;
+    }
     // Enter: the line or the curve ends here, open
     if (drawing && (drawing.kind === "line" || drawing.kind === "spline") && e.key === "Enter" && drawing.pts.length >= 2) { finishCurve(drawing.pts.slice(), false, drawing.kind === "line" ? "poly" : "smooth"); return true; }
     if (drawing && e.key === "Backspace" && (drawing.kind === "line" || drawing.kind === "spline")) { cancel(); return true; }
@@ -3216,6 +3796,7 @@ export function createEditor(el, opts = {}) {
     get mode() { return mode; },
     get selection() { return sel; },
     get view() { return viewNow; },
+    get planLock() { return planLock; },
     get dragging() { return !!drag || !!gz || !!drawing || !!marquee; },
     get drawing() { return !!drawing; },
     get history() { return { undo: undoStack.length, redo: redoStack.length }; },
@@ -3228,6 +3809,10 @@ export function createEditor(el, opts = {}) {
     wantsValue() {
       if (drag || drawing) return true;
       if (tool === "section") return true;
+      // the tape started on an edge: the number is the guide's distance from it
+      if (tool === "measure" && measure && measure.edge && !measure.b) return true;
+      if (tool === "measure" && uscale && measure && measure.b) return true;
+      if (tool === "fillet" || (tool === "offset" && draft && draft.chain)) return true;
       const one = sel.length === 1 ? sel[0].id : null;
       if ((live(lastTerrain) && one === lastTerrain.id) || (live(lastStamp) && one === lastStamp.id)) return true;
       if (live(lastRound) && sel.length && sel.every(x => !x.kind && lastRound.targets.some(tg => tg.id === x.id))) return true;
@@ -3275,6 +3860,8 @@ export function createEditor(el, opts = {}) {
       tool = tl; lastOp = null; axisLock = null;
       tc.showX = tc.showY = tc.showZ = true;
       if (tl !== "measure" && measure) { measure = null; guide.visible = false; mlabel.hidden = true; }
+      if (tl !== "measure") uscale = null;
+      draft = null;
       if (FACE_TOOLS.has(tl) && mode === "object") { mode = "face"; sel = []; emit("mode", mode); }
       if (DRAW_TOOLS.has(tl) || tl === "pushpull" || tl === "extrude") loadGeometry();
       if (tl !== "sculpt" && tl !== "place") setSegs(sketch, []);
@@ -3311,11 +3898,11 @@ export function createEditor(el, opts = {}) {
     enter, get inside() { return inside; }, get scope() { return editScope; }, topOf,
     faceFromCurves, weldCurves, sweepSelection, terrainFromSelection, stampSelection, drapeSelection, detailSelection, flipSelection,
     setItemParams, setSized,
-    startPlace(type, params) { if (!L.ITEMS[type]) return; placing = { type, params: params || {} }; api.setTool("place"); emit("status", { hint: L.ITEMS[type].kind === "wall" ? "place_wall" : "place" }); },
+    startPlace(type, params) { if (!L.ITEMS[type]) return; placing = { type, params: params || {} }; stairTurn = null; api.setTool("place"); emit("status", { hint: L.ITEMS[type].kind === "wall" ? "place_wall" : type === "stairs" ? "place_stairs" : "place" }); },
     get placing() { return placing; },
     setSection, get section() { return section; },
     roundSelection: (kind) => { lastRound = null; return roundSelection(kind, null); },
-    backToSized, makeTwins, setRecipeParams, roofSelection, isHidden: (o) => hiddenOf(o), setMaquette, get maquette() { return maquette; }, exportSheet, setStorey, copyStorey, addStoreyBelow, setWallOpts, get wallOpts() { return { ...wallOpts }; }, WALL_TYPES, setNorth, clearGuides, get guideCount() { return (scene.guides || []).length; }, guestOffsets, setGuestOffset, get north() { return (scene && scene.north) || 0; },
+    fromDrawing, importDrawing, addUnderlay, underlayScale, backToSized, makeTwins, setRecipeParams, roofSelection, isHidden: (o) => hiddenOf(o), setMaquette, get maquette() { return maquette; }, exportSheet, setStorey, copyStorey, addStoreyBelow, setWallOpts, get wallOpts() { return { ...wallOpts }; }, WALL_TYPES, setNorth, clearGuides, get guideCount() { return (scene.guides || []).length; }, guestOffsets, setGuestOffset, get north() { return (scene && scene.north) || 0; },
     // a storey with all that stands in it (asked first in the panel)
     deleteStorey(id) {
       const st = objById(id);

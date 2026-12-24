@@ -21,6 +21,7 @@ export const KINDS = {
   terrain:   { tr: "Arazi yüzeyi", en: "Terrain", host: true },
   guide:     { tr: "Çizgi", en: "Line" },
   parcel:    { tr: "Parsel", en: "Plot" },
+  underlay:  { tr: "Altlık", en: "Underlay" },
   assembly:  { tr: "Grup", en: "Group", container: true, together: true },
   storey:    { tr: "Kat", en: "Storey", container: true },
   building:  { tr: "Bina", en: "Building", container: true },

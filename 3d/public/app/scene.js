@@ -69,7 +69,7 @@ function shapeOf(j, k) {
   if (j.mesh) return scaleMesh(M.fromJSON(j.mesh), k);
   return null;
 }
-const scaleMesh = (m, k) => (m && k !== 1 ? { v: m.v.map(p => p.map(x => x * k)), f: m.f } : m);
+const scaleMesh = (m, k) => (m && k !== 1 ? { v: m.v.map(p => p.map(x => x * k)), f: m.f, ...(m.e ? { e: m.e } : {}) } : m);
 // a page's or a link's scene -> {unit, objects}; what cannot be read is left out.
 // The object model (one tree, one type each, hosts):
 //   kind   what it is (kinds.js); a container (assembly, storey, building) has no shape of its own
@@ -87,7 +87,9 @@ export function parse(j, names = {}) {
   // north: where north is, degrees clockwise from the +y axis seen from above (0: +y is north)
   if (j && Number.isFinite(Number(j.north)) && Number(j.north) % 360) out.north = ((Number(j.north) % 360) + 360) % 360;
   // guide lines (the tape's dashed lines): a point and a direction each, in the scene's unit
-  if (j && Array.isArray(j.guides)) out.guides = j.guides.slice(0, 500).map(g => g && Array.isArray(g.p) && Array.isArray(g.d) ? { p: g.p.slice(0, 3).map(x => Number(x) * k), d: M.norm(g.d.slice(0, 3).map(Number)) } : null).filter(g => g && g.p.every(Number.isFinite) && g.d.every(Number.isFinite) && M.len(g.d) > 0.5);
+  if (j && Array.isArray(j.guides)) out.guides = j.guides.slice(0, 500).map(g => g && Array.isArray(g.p) && Array.isArray(g.d) ? { p: g.p.slice(0, 3).map(x => Number(x) * k), d: M.norm(g.d.slice(0, 3).map(Number)),
+    // a grid axis (aks) has a name and an end; a tape guide has neither
+    ...(typeof g.name === "string" && g.name ? { name: g.name.slice(0, 8) } : {}), ...(Array.isArray(g.end) && g.end.slice(0, 3).map(Number).every(Number.isFinite) ? { end: g.end.slice(0, 3).map(x => Number(x) * k) } : {}) } : null).filter(g => g && g.p.every(Number.isFinite) && g.d.every(Number.isFinite) && M.len(g.d) > 0.5);
   const list = Array.isArray(j) ? j : j && Array.isArray(j.objects) ? j.objects : [];
   const defs = {};
   if (j && j.defs && typeof j.defs === "object") for (const [id, m] of Object.entries(j.defs)) { const mm = scaleMesh(M.fromJSON(m), k); if (mm) defs[id] = mm; }
@@ -104,7 +106,7 @@ export function parse(j, names = {}) {
     const voidOf = o.void && Array.isArray(o.void.poly) && o.void.poly.length >= 3 ? { poly: o.void.poly.map(p => [Number(p[0]) * k, Number(p[1]) * k]), depth: Number(o.void.depth) * k || 20 } : null;
     let mesh = curve ? C.toMesh(curve) : type && defs[type] && !(o.box || o.cylinder || o.sphere || o.plane || o.mesh) ? M.clone(defs[type]) : shapeOf(o, k);
     if (!mesh && (container || voidOf)) mesh = { v: [], f: [] };
-    if (!mesh || (!mesh.f.length && !curve && !container && !voidOf)) return;
+    if (!mesh || (!mesh.f.length && !(mesh.e && mesh.e.length) && !curve && !container && !voidOf)) return;
     if (type && !defs[type] && mesh.f.length) defs[type] = M.clone(mesh);
     const shape = o.box ? "box" : o.cylinder ? "cylinder" : o.sphere ? "sphere" : o.plane ? "plane" : curve ? "curve" : kind;
     const id = typeof o.id === "string" && ID.test(o.id) && !used.has(o.id) ? o.id : newId();
@@ -128,6 +130,10 @@ export function parse(j, names = {}) {
       ...(L ? { lib_: { type: L.type, params: params(L.params), part: String((o.lib && o.lib.part) || o.part || "") } } : {}),
       ...(o.part ? { part: String(o.part) } : {}),
       ...(Number(o.opacity) > 0 && Number(o.opacity) < 1 ? { opacity: Number(o.opacity) } : {}),
+      // an underlay's picture (a scanned plan, a site map): a data URL of an image, kept as it is
+      ...(typeof o.image === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(o.image) && o.image.length < 6e6 ? { image: o.image } : {}),
+      ...(o.locked ? { locked: true } : {}),
+      ...(Array.isArray(o.seed) && o.seed.length === 2 && o.seed.every(x => Number.isFinite(Number(x))) ? { seed: o.seed.map(x => Number(x) * k) } : {}),
       ...(curve ? { curve } : {}),
       ...(typeof o.host === "string" ? { host: o.host } : {}),
       ...(voidOf ? { void: voidOf } : {}),
@@ -179,7 +185,7 @@ export function toJSON(scene) {
     if (o.parent) j.parent = o.parent;
     j.color = o.color; j.at = o.pos.map(r);
     if (o.curve) j.curve = C.toJSON(o.curve, k);
-    else if (o.mesh.f.length) {
+    else if (o.mesh.f.length || (o.mesh.e && o.mesh.e.length)) {
       if (count.get(o.type) > 1) {
         // twins share one shape; one whose shape differs (a wall cut by its own window) keeps its own
         const mine = meshJSON(o.mesh, k);
@@ -198,6 +204,9 @@ export function toJSON(scene) {
     if (o.recipe) j.recipe = { type: o.recipe.type, params: scaleParams(o.recipe.params, 1 / k, true) };
     if (o.wasSized) j.wasSized = { type: o.wasSized.type, params: scaleParams(o.wasSized.params, 1 / k, true) };
     if (o.opacity != null && o.opacity < 1) j.opacity = o.opacity;
+    if (o.image) j.image = o.image;
+    if (o.locked) j.locked = true;
+    if (o.seed) j.seed = o.seed.map(r);
     if (o.host) j.host = o.host;
     if (o.void) j.void = { poly: o.void.poly.map(p => p.map(r)), depth: r(o.void.depth) };
     if (o.cut && o.cut.length) j.cut = o.cut.map(c => ({ guest: c.guest, key: c.key, hole: meshJSON(c.hole, k) }));
@@ -206,11 +215,11 @@ export function toJSON(scene) {
   });
   const out = { unit, objects };
   if (scene.north) out.north = scene.north;
-  if (scene.guides && scene.guides.length) out.guides = scene.guides.map(g => ({ p: g.p.map(r), d: g.d.map(r6) }));
+  if (scene.guides && scene.guides.length) out.guides = scene.guides.map(g => ({ p: g.p.map(r), d: g.d.map(r6), ...(g.name ? { name: g.name } : {}), ...(g.end ? { end: g.end.map(r) } : {}) }));
   if (Object.keys(defs).length) out.defs = defs;
   return out;
 }
-const meshJSON = (m, k) => M.toJSON(k === 1 ? m : { v: m.v.map(p => p.map(x => x / k)), f: m.f });
+const meshJSON = (m, k) => M.toJSON(k === 1 ? m : { v: m.v.map(p => p.map(x => x / k)), f: m.f, ...(m.e ? { e: m.e } : {}) });
 const r6 = (x) => Math.round(x * 1e6) / 1e6 || 0;
 
 // ---------- the tree ----------
@@ -256,7 +265,8 @@ export function cloneObject(o) {
   if (o.wasSized) c.wasSized = { ...o.wasSized, params: { ...o.wasSized.params } };
   if (o.curve) c.curve = C.clone(o.curve);
   if (o.void) c.void = { poly: o.void.poly.map(p => p.slice()), depth: o.void.depth };
+  if (o.seed) c.seed = o.seed.slice();
   if (o.cut) c.cut = o.cut.map(x => ({ ...x, hole: M.clone(x.hole) }));
   return c;
 }
-export function cloneScene(s) { return { unit: unitOf(s.unit), ...(s.north ? { north: s.north } : {}), ...(s.guides && s.guides.length ? { guides: s.guides.map(g => ({ p: g.p.slice(), d: g.d.slice() })) } : {}), objects: s.objects.map(cloneObject) }; }
+export function cloneScene(s) { return { unit: unitOf(s.unit), ...(s.north ? { north: s.north } : {}), ...(s.guides && s.guides.length ? { guides: s.guides.map(g => ({ p: g.p.slice(), d: g.d.slice(), ...(g.name ? { name: g.name } : {}), ...(g.end ? { end: g.end.slice() } : {}) })) } : {}), objects: s.objects.map(cloneObject) }; }

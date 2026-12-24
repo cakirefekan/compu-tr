@@ -21,6 +21,9 @@ gömer: bir ders sayfası her adımda bir sahne, bir görev ve otomatik kontroll
       checks.js           görev kontrolleri
       strings.js          Türkçe ve İngilizce metinler, ipuçları, kısayol haritaları
       export.js, link.js  STL / glTF indirme; sahneyi bağlantıda taşıma
+      plan2d.js           2B plan geometrisi: çizgilerden duvar (tek ya da çift çizgi), dış çizgi, ofset, kırp, uzat, köşe
+      dxf.js              AutoCAD çizimi (ASCII DXF) okuyucu: katmanlar, birim, bloklar
+      plansvg.js          vektör plan paftası (SVG): poşe, kapı açılışı, pencere işareti, ölçü zinciri, aks, kot
       main.js             sayfa: tam araç ya da gömülü çerçeve
     vendor/               three.js 0.188 (MIT), three-mesh-bvh 0.10.1 (MIT), manifold-3d 4.0.0 (Apache-2.0)
   scripts/dev-router.php  yerel önizleme
@@ -45,12 +48,25 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   A, B... adlı yardımcı çizgiler), Çatı (düz parapetli, tek eğimli, beşik, kırma), Merdiven (kat
   yüksekliğinden rıht ve basamak, 2R+G, sahanlık; üst döşemede merdiven boşluğu), Parsel (çekme
   mesafeleri, TAKS, KAKS, Hmax), Kütüphane (pencere ve kapı duvara konur; parapet kat kotundan).
+- 2B'den 3B'ye: bir AutoCAD çizimi (.dxf) ya da altlık görsel (taranmış eskiz, kadastro, vaziyet; iki
+  nokta ve bilinen bir uzunlukla ölçeklenir) İçe aktar ile gelir. Seçili çizgiler, düz bir çizim ya da
+  çizilmiş bir dış çizgi "Çizimden yap" ile duvara (içe / eksen / dışa; çift çizgide aradaki mesafe
+  kalınlık, çizgideki boşluk kapı ya da pencere), döşemeye ya da mekana döner; çizim gizlenir.
+  Döşemenin ya da bir çizimin kenarı boyunca çizilen duvar içe kalınlaşır (döşemeden taşmaz). Kısa kalan
+  duvar ucu yakındaki duvara uzanır.
+- 2B çizim takımı: Ofset (paralel kopya, uzaklık yazılır), Kırp, Uzat (çizgiye ya da duvar yüzüne),
+  Köşe birleştir (yarıçap yazılır). Plan görünümü dönmez: sol sürükleme kutuyla seçer, orta ya da sağ
+  tuş kaydırır; dokunmatik yüzeyde iki parmak kaydırır, kıstırma yaklaştırır, Option ile iki parmak döndürür.
+- Duvarlar bir ağdır: taşınan duvarla köşede ya da T'de birleşen duvarların uçları birlikte gelir; tıkla
+  yapılan mekanlar yeni duvarlara göre yeniden dolar. Döşeme duvarların içine tıklanınca dış yüzlere kadar
+  dolar; Kat ekle yeni kata alttakinin döşemesini koyar.
 - Araç takımları: Mimari (varsayılan), Kütle, Arazi, Hepsi; seçim kipleri yalnız Hepsi'de görünür.
 - Katlar zincirdir: kat yüksekliği değişince üsttekiler kayar, üst döşemeye uzanan duvar, mekan,
   kolon ve merdivenler birlikte değişir; kat üste kopyalanır (tip kat), alta bodrum eklenir.
 - Pafta: plan (kat kotundan 1,20 m'de kesit, kesilen duvarlar poşeli), dört cephe (kuzeye göre),
-  güneş gölgeli beyaz maket, A3/A4 PNG 1:50-1:500 ölçekte; mahal listesi, katların brüt alanı ve
-  imar tablosu panelde.
+  güneş gölgeli beyaz maket, A4-A1 1:50-1:500 ölçekte PNG; plan ayrıca vektör (SVG, yazdır / PDF):
+  ölçü zincirleri, kapı açılışları, pencere işaretleri, mekan adı ve alanı, akslar, kot, kuzey, ölçek
+  çubuğu. Mahal listesi, katların brüt alanı ve imar tablosu panelde.
 - Eşler: kopyalar aynı tipin eşidir (birini değiştirmek Hepsi ya da Yalnız bu); Eş yap ayrılmış
   kopyaları yeniden bağlar.
 - Gövde denetimi (açık kenarlar kırmızı), Gövdeyi onar, Temizle (aynı düzlemdeki yüzleri birleştirir).

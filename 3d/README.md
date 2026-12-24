@@ -35,8 +35,16 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 
 ## Araçlar
 
-- Seç (kutuyla seçim: soldan sağa içinde kalanlar, sağdan sola değenler), Taşı (köşe, kenar ve
-  eksen yakalamalı; "x5" dizi kopya), Döndür, Ölçekle.
+- Seç (kutuyla seçim: soldan sağa içinde kalanlar, sağdan sola değenler). Taşı, Döndür ve Ölçekle seçimin
+  üstünde tutamak göstermez; modelden seçilen noktalarla ve sayılarla çalışır:
+  - Taşı: başlangıç noktası (seçimin ya da modelin bir köşesi, kenarı, ortası, aks kesişimi) ve hedef;
+    basıp bırakılır ya da tıklayıp tıklanır. Giderken mesafe ve Δx, Δy, Δz görünür; eksene 3°'den yakın
+    gidiş eksene oturur; X, Y, Z kilitler; sayı yazıp Enter o kadar, "3; 0; 1" o kadar x, y, z. Yüz, kenar
+    ve köşe seçimi de taşınır. "x5" dizi kopya.
+  - Döndür: merkez, başlangıç yönü, sonra dönüş; iletki ve açı görünür, 15° adımla ya da bir köşeye
+    oturarak döner; açı yazılır. Eksen X, Y, Z ile seçilir, yoksa bakılan yöne göredir (üstten dik eksen).
+  - Ölçekle: sabit nokta, referans uzunluğun öbür ucu, sonra yeni uzunluk (bir köşeye ya da ızgara
+    adımıyla; yazılır); X, Y, Z ile yalnız o eksende. Esc her birinde baştaki hale döndürür.
 - Dikdörtgen, Daire, Çizgi: yere çizilen yüz bir nesne olur; bir yüzün üzerine çizilen şekil o yüzü
   böler (`boolean.js` `splitFace`, manifold-3d'nin 2B işlemleriyle). Bölünen yüz içeri itilip öbür
   tarafa ulaşınca açıklık açılır (`punchThrough`): kapı, pencere.
@@ -185,7 +193,13 @@ bazlı gizleme, pencerenin duvar boyunca kaydırılması ve "sığmıyor" durumu
 - Ölçülü duvar serbest biçime dönünce panelde "Ölçülere dön"; "Nedir?" aynı tür için ölçüleri yeniden okur.
 - Ayrılmış kopyalar "Eş yap" ile yeniden eş olur; kütüphane öğesi parçalarına ayrılmadan önce sorulur.
 - Katlar tıklamada seçilmez, içindekiler seçilir; kat, içindeyken panelden adlandırılır ve silinir.
-- Kesit açıkken görünümde "Kesit açık ✕" yazar; kesilen taraf tıklanmaz; Yeni ve yükleme kesiti kaldırır.
+- Kesit açıkken görünümün altında kesit çubuğu durur: X / Y / Plan yönü, kesitin yeri (X ve Y kesitinde
+  koordinat, plan kesitinde kat kotundan yükseklik; yazılır, kaydırıcıyla ya da - / + ile ızgara adımı kadar
+  taşınır), Çevir (aynı düzlemin öbür tarafı), Kesite bak (dik, düz görünüş, binaya sığdırılmış; kesit
+  notlarıyla) ve kaldır. Kesit aracında kesik yüzler ve kesitin kesikli mavi çerçevesi sürüklenir (imleç el
+  olur): düzlem kendi yönünde kayar, ızgara adımına oturur, Alt ile serbest; kesite dik bakarken yukarı
+  sürüklemek binanın içine iter. Oklar bir, Page tuşları on adım taşır; yazılan sayı yeni yeri verir. Kesilen
+  taraf tıklanmaz; Yeni ve yükleme kesiti kaldırır.
 - Derslerde "Baştan al" görevin başındaki sahneyi getirir; çerçeve kaydırılıp dönünce geri alma geçmişi
   kalır; kontroller okuyucunun seçtiği birimden bağımsız olarak dersin biriminde okunur.
 - Değer bekleyen her durumda (Ölçekle, Kesit, Arazi, Damga, Yuvarla) yazılan sayı değer kutusuna gider,
@@ -253,7 +267,7 @@ Ayrıntılı ihtiyaç kataloğu ve kaynaklar oturum notlarında: plugin-goals.md
 | 14. Eğri yüzey üzerine çizim, yüze izdüşüm | kısmen: Döşe (yukarıdan izdüşüm) |
 | 15. Duvarda açıklık, pencereye bağlı | var: pencere, kapı ve itilerek açılan boşluk duvara bağlı; açıklık birlikte taşınır, silinince duvar kapanır |
 | 16. Mimari üreticiler: merdiven, çatı, korkuluk | kısmen: Merdiven; çatı ve korkuluk sırada |
-| 17. Kesit, poşe, dilimleme | kısmen: Kesit düzlemi (yüze paralel ya da yükseklikte plan); poşe ve dilim sırada |
+| 17. Kesit, poşe, dilimleme | Kesit düzlemi (yüze paralel, X / Y / plan), sürüklenir, yazılır, çevrilir, dik bakılır; poşe malzemeye göre; dilim sırada |
 | 18. Açınım, lazer/CNC hazırlığı | sırada |
 | 19. Bileşeni koruyan boolean | kısmen: birleştirme, çıkarma, kesişim; sonuç bağımsız nesne olur |
 | 20. Seçim yardımcıları | kısmen: kutuyla seçim (pencere ve kesişen), bağlı yüzler (çift tıklama) |

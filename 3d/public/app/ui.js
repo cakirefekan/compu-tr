@@ -171,7 +171,17 @@ export function createUI(root, opts) {
     <div class="c3-view">
       <div class="c3-vtop"><div class="c3-modes" role="radiogroup">${["object", "face", "edge", "vertex"].map(m => `<button type="button" role="radio" data-mode="${m}" data-tip="mode_${m}">${esc(s["mode_" + m])}</button>`).join("")}</div>
       <div class="c3-views"><select class="c3-wallview" data-tip="wallview" aria-label="${esc(s.wv_label)}">${["finished", "plaster", "raw"].map(v => `<option value="${v}">${esc(s["wv_" + v])}</option>`).join("")}</select>${["plan", "top", "front", "right", "persp"].map(v => `<button type="button" data-view="${v}" data-tip="view_${v}">${esc(s["view_" + v])}</button>`).join("")}${btn("frame")}${btn("grid", "", "gridbtn")}</div></div>
-      <button type="button" class="c3-sectionchip" data-tip="section_off" hidden>${icon("section")}<span>${esc(s.section_on)}</span> ✕</button>
+      <div class="c3-secbar" role="toolbar" aria-label="${esc(s.sec_label)}" hidden>
+        <span class="c3-seclabel" title="${esc(s.sec_label)}">${icon("section")}</span>
+        <span class="c3-secaxes">${["x", "y", "z"].map(a => `<button type="button" data-sec="axis" data-axis="${a}" data-tip="sec_${a}">${a === "z" ? "Plan" : a.toUpperCase()}</button>`).join("")}</span>
+        <button type="button" data-sec="minus" data-tip="sec_minus">−</button>
+        <label class="c3-secpos" data-tip="sec_pos"><span class="c3-secvar">x</span><input type="text" inputmode="decimal" data-sec="pos" aria-label="${esc(s.sec_label)}"><span class="c3-secunit"></span></label>
+        <button type="button" data-sec="plus" data-tip="sec_plus">+</button>
+        <input type="range" data-sec="range" aria-label="${esc(s.sec_label)}">
+        <button type="button" data-sec="flip" data-tip="sec_flip">⇄</button>
+        <button type="button" data-sec="look" data-tip="sec_look">${icon("eye")}</button>
+        <button type="button" data-sec="off" data-tip="section_off">✕</button>
+      </div>
       <div class="c3-toast" role="status" aria-live="polite" hidden></div>
     </div>
     <aside class="c3-panel">
@@ -764,10 +774,39 @@ export function createUI(root, opts) {
   crumbs.addEventListener("click", (e) => { const b = e.target.closest("[data-in]"); if (b) ed.enter(b.dataset.in); });
   $(".c3-addstorey").addEventListener("click", () => { ed.addStorey(); });
   ed.on("inside", () => { drawList(); drawProps(); });
-  // a section plane on: a chip on the view says so and takes it away
-  const secChip = $(".c3-sectionchip");
-  ed.on("section", (sec) => { secChip.hidden = !sec; });
-  secChip.addEventListener("click", () => { ed.clearSection(); ed.canvas.focus({ preventScroll: true }); });
+  // a section plane on: the section bar on the view: its axis, where it cuts (typed, a slider, - / +),
+  // its other side, a square look at it, and away with it
+  const secBar = $(".c3-secbar"), secPos = secBar.querySelector('[data-sec="pos"]'), secRange = secBar.querySelector('[data-sec="range"]');
+  const unitName = () => U.unitOf(ed.scene.unit) === "mm" ? "mm" : U.unitOf(ed.scene.unit) === "cm" ? "cm" : "m";
+  function showSecBar() {
+    const i = ed.sectionInfo();
+    secBar.hidden = !i;
+    if (!i) return;
+    for (const b of secBar.querySelectorAll('[data-sec="axis"]')) b.setAttribute("aria-pressed", String(b.dataset.axis === i.axis));
+    secBar.querySelector(".c3-secvar").textContent = i.axis === "x" ? "x" : i.axis === "y" ? "y" : i.axis === "z" ? "h" : "d";
+    secBar.querySelector(".c3-secunit").textContent = unitName();
+    if (document.activeElement !== secPos) secPos.value = U.show(i.pos, ed.scene.unit, ui, 2);
+    const pad = Math.max(i.step, (i.hi - i.lo) * 0.05);
+    secRange.min = String(i.lo - pad); secRange.max = String(i.hi + pad); secRange.step = String(i.step || 1);
+    if (document.activeElement !== secRange) secRange.value = String(i.pos);
+  }
+  ed.on("section", showSecBar);
+  secBar.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-sec]");
+    if (!b) return;
+    const k = b.dataset.sec;
+    if (k === "axis") ed.sectionAxis(b.dataset.axis);
+    else if (k === "minus") ed.nudgeSection(-1);
+    else if (k === "plus") ed.nudgeSection(1);
+    else if (k === "flip") ed.flipSection();
+    else if (k === "look") ed.lookAtSection();
+    else if (k === "off") { ed.clearSection(); ed.canvas.focus({ preventScroll: true }); }
+  });
+  secRange.addEventListener("input", () => ed.setSectionPos(Number(secRange.value), true));
+  secRange.addEventListener("change", () => { ed.setSectionPos(Number(secRange.value)); secRange.blur(); });
+  const typedPos = () => { const v = U.parseLength(secPos.value, ed.scene.unit); if (v == null) { secPos.classList.add("c3-bad"); return; } secPos.classList.remove("c3-bad"); ed.setSectionPos(v); };
+  secPos.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Enter") { typedPos(); secPos.blur(); } else if (e.key === "Escape") { secPos.blur(); showSecBar(); } else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); ed.nudgeSection(e.key === "ArrowUp" ? 1 : -1); } });
+  secPos.addEventListener("change", typedPos);
 
   // ---------- the properties: Ad, Nedir?, Yer, Ölçüler, Tip ----------
   const props = $(".c3-props");

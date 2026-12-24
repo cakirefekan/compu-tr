@@ -134,7 +134,8 @@ export async function roomAt(scene, point, storeyId) {
 // ---------- rooms: the mahal listesi ----------
 // a room's net area (cm²): its recipe's outline, else the faces its free shape stands on
 export function roomArea(o) {
-  if (o.recipe && o.recipe.type === "room" && o.recipe.params && Array.isArray(o.recipe.params.outline)) return polyArea(o.recipe.params.outline);
+  // net: the stair well over its floor (its holes) left out
+  if (o.recipe && o.recipe.type === "room" && o.recipe.params && Array.isArray(o.recipe.params.outline)) return R.roomNetArea(o.recipe.params);
   const wm = { v: worldPoints(o), f: o.mesh.f };
   if (!wm.v.length) return 0;
   const lo = M.bounds(wm.v).lo[2], tol = 1e-3 * Math.max(1, M.scaleOf(wm.v));

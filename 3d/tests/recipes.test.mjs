@@ -48,3 +48,17 @@ console.log("recipes: all good");
   assert.ok(!evaluate(parseRules('area(Mekan "Salon") >= 15'), st, "tr").ok);
   console.log("recipes (scene, checks): all good");
 }
+// a room over a stair well: its hole is out of its floor, its area and its volume; the hole goes through
+// a change of unit with the outline
+{
+  const SC = await import("../public/app/scene.js");
+  const p = { outline: [[0, 0], [600, 0], [600, 400], [0, 400]], holes: [[[100, 100], [300, 100], [300, 300], [100, 300]]], height: 280 };
+  const r = { type: "room", params: p }, m = R.make(r);
+  near(R.roomNetArea(p), 600 * 400 - 200 * 200);
+  near(R.measures(r).area, 600 * 400 - 200 * 200);
+  assert.ok(M.isClosed(m));
+  near(Math.abs(M.volume(m)), (600 * 400 - 200 * 200) * 280, 1e-3);
+  const inM = SC.scaleParams(p, 0.01);
+  assert.deepEqual(inM.holes[0][2], [3, 3]); assert.deepEqual(inM.outline[1], [6, 0]);
+  console.log("recipes (room with a well): all good");
+}

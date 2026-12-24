@@ -372,11 +372,33 @@ export async function bandOutside(rings, d) {
     return groupsOf(k(grown.subtract(filled)));
   } finally { for (const x of made) try { x.delete(); } catch { } }
 }
-// the band inside one outline, d wide (a room's wall plaster), and what is left inside it
-export async function bandInside(ring, d) {
+// the band inside one outline (rings: the outer one, then holes), d wide (a room's wall plaster), and what
+// is left inside it; with near (rings: the walls and columns round it), only along them (not along a
+// stair well's open edge)
+export async function bandInside(rings, d, near) {
   const w = await load(), made = [], k = (x) => { made.push(x); return x; };
   try {
-    const room = k(new w.CrossSection([ccwRing(ring)], "NonZero")), inner = k(room.offset(-d, "Miter", 2));
-    return { band: groupsOf(k(room.subtract(inner))), inner: groupsOf(inner) };
+    const list = Array.isArray(rings[0][0]) ? rings : [rings];
+    const room = k(new w.CrossSection(list.map((r, i) => (i ? ccwRing(r).reverse() : ccwRing(r))), "Positive"));
+    let band = k(room.subtract(k(room.offset(-d, "Miter", 2))));
+    if (near && near.length) band = k(band.intersect(k(k(new w.CrossSection(near.map(ccwRing), "NonZero")).offset(d + 1, "Miter", 2))));
+    return { band: groupsOf(band), inner: groupsOf(k(room.subtract(band))) };
+  } finally { for (const x of made) try { x.delete(); } catch { } }
+}
+// a room's floor as it is: the room (ring) less where no floor stands under it (floors: groups of rings
+// read even-odd, a slab's top with its holes, a beam's top; strips narrower than 2 r dropped) and less
+// the stairs' footprints (stairs: rings). -> {net: [[outer, ...holes]...], cut: the area taken out}
+export async function roomFloor(ring, floors, stairs, r = 10) {
+  const w = await load(), made = [], k = (x) => { made.push(x); return x; };
+  const areaOf = (cs) => cs.toPolygons().reduce((a, p) => a + area2(p), 0);
+  try {
+    const room = k(new w.CrossSection([ccwRing(ring)], "NonZero"));
+    let floor = null;
+    for (const g of floors) { const cs = k(new w.CrossSection(g.map(ccwRing), "EvenOdd")); floor = floor ? k(floor.add(cs)) : cs; }
+    let holes = floor ? k(k(k(room.subtract(floor)).offset(-r, "Miter", 2)).offset(r, "Miter", 2)) : null;
+    if (stairs.length) { const st = k(k(new w.CrossSection(stairs.map(ccwRing), "NonZero")).intersect(room)); holes = holes ? k(holes.add(st)) : st; }
+    if (!holes) return { net: groupsOf(room), cut: 0 };
+    holes = k(holes.intersect(room));
+    return { net: groupsOf(k(room.subtract(holes))), cut: areaOf(holes) };
   } finally { for (const x of made) try { x.delete(); } catch { } }
 }

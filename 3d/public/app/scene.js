@@ -29,9 +29,11 @@ export const COUNTS = ["panes", "seats", "doors", "shelves", "steps", "taks", "k
 // a recipe's sizes in another unit: lengths and points scaled, counts and yes/no kept
 export function scaleParams(p, f, round) {
   const one = (x) => (round ? Math.round(x * f * 1e6) / 1e6 || 0 : x * f);
+  // points, rings of points, lists of rings (a room's holes): every number in them
+  const deep = (a) => a.map(q => (Array.isArray(q) ? deep(q) : one(Number(q))));
   return Object.fromEntries(Object.entries(p || {}).map(([a, b]) => [a,
     typeof b === "boolean" || typeof b === "string" || COUNTS.includes(a) ? b
-      : Array.isArray(b) ? b.map(q => (Array.isArray(q) ? q.map(x => one(Number(x))) : one(Number(q))))
+      : Array.isArray(b) ? deep(b)
       : one(Number(b))]));
 }
 let nextId = 1;

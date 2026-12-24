@@ -104,6 +104,12 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Merdiven taşıyıcısı ve korkuluk (Taşıyıcı, adım 4): sahanlık kenarına sahanlık kirişi ve onu taşıyan kısa
   kolonlar, kolun vardığı yere merdiven boşluğu kirişi, kollara 90 cm küpeşte, üst kattaki boşluk kenarına
   110 cm korkuluk. U merdivenin iki kolu arasında 15 cm boşluk bırakılır.
+- Mekan havadır: görünümde yalnız tabanında bir renk olarak çizilir (yan yüzleri, duvarsız bir geçişte ya
+  da merdiven boşluğunun çevresinde cam gibi durmasın). Merdiven boşluğu mekandan çıkar: altında döşeme ya
+  da kiriş üstü olmayan yer (döşemedeki girinti ya da delik) ve o kata çıkan merdivenin izi mekanın
+  deliği olur; net alan, hacim, şap ve kaplama, iç sıva buna göre. Mekan yapılırken, Taşıyıcı menüsünde
+  merdiven ve döşeme adımlarından sonra ve katmanlar yapılırken kendiliğinden uygulanır. İç sıva yalnız
+  duvar ve kolon önünde durur, boşluğun açık kenarında değil.
 - Döşeme katmanları (Taşıyıcı, adım 6): her mekana 5 cm şap ve 2 cm kaplama, üstteki döşemenin altına 2 cm
   tavan sıvası; zemin kat döşemesinin altına XPS, su yalıtımı, 10 cm grobeton, 20 cm blokaj; basamaklara
   döşemeyle aynı kalınlıkta kaplama (böylece ilk ve son rıht dahil bütün ince rıhtlar eşit). Katın kotu kaba

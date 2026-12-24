@@ -12,7 +12,7 @@ import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from "/vendo
 import * as M from "./mesh.js";
 import * as SC from "./scene.js";
 import * as U from "./units.js";
-import { boolean, splitFace, splitFaceByLine, punchThrough, cancelOpposite, roundEdges, load as loadGeometry, bandOutside, bandInside } from "./boolean.js";
+import { boolean, splitFace, splitFaceByLine, punchThrough, cancelOpposite, roundEdges, load as loadGeometry, bandOutside, bandInside, roomFloor } from "./boolean.js";
 import * as C from "./curve.js";
 import * as S from "./shape.js";
 import * as L from "./library.js";
@@ -393,7 +393,13 @@ export function createEditor(el, opts = {}) {
   function build(o) {
     const old = items.get(o.id);
     if (old) { objRoot.remove(old.group); old.mesh.geometry.disposeBoundsTree?.(); old.mesh.geometry.dispose(); old.lines.geometry.dispose(); [].concat(old.mesh.material).forEach(m => m.dispose()); }
-    const m = o.mesh, { tris, triFace } = M.triangulate(m);
+    const m = o.mesh, tri0 = M.triangulate(m);
+    // a room is air: drawn as a tint on its floor only (its sides would stand like glass round a stair
+    // well or between rooms with no wall); its volume is still there for its area, height and volume
+    const floorOnly = o.kind === "room" && !maquette;
+    const roomFloor = floorOnly ? new Set(m.f.map((_, fi) => fi).filter(fi => M.faceNormal(m, fi)[2] < -0.99)) : null;
+    const keepTri = roomFloor ? tri0.tris.map((_, k) => roomFloor.has(tri0.triFace[k])) : null;
+    const tris = keepTri ? tri0.tris.filter((_, k) => keepTri[k]) : tri0.tris, triFace = keepTri ? tri0.triFace.filter((_, k) => keepTri[k]) : tri0.triFace;
     // the object's softening: edges bending less than this are not drawn, its faces shade smoothly
     const soft = Math.cos(((o.smooth ?? 22) * Math.PI) / 180), flatToo = !!o.softFlat;
     const normals = m.f.map((_, fi) => M.faceNormal(m, fi));
@@ -449,7 +455,7 @@ export function createEditor(el, opts = {}) {
     mesh.castShadow = mesh.receiveShadow = maquette && o.kind !== "room";
     // the lines: edges between faces that meet at an angle, and open edges
     // (two faces of one plane keep their line: a shape drawn on a face shows before it is pulled)
-    const hard = M.edges(m).filter(e => { if (e.faces.length !== 2) return true; const c = M.dot(normals[e.faces[0]], normals[e.faces[1]]); return c < soft || (!flatToo && c > 1 - 1e-9); });
+    const hard = M.edges(m).filter(e => { if (roomFloor && !e.faces.some(fi => roomFloor.has(fi))) return false; if (e.faces.length !== 2) return true; const c = M.dot(normals[e.faces[0]], normals[e.faces[1]]); return c < soft || (!flatToo && c > 1 - 1e-9); });
     const lp = new Float32Array(hard.length * 6);
     hard.forEach((e, k) => { lp.set(m.v[e.a], k * 6); lp.set(m.v[e.b], k * 6 + 3); });
     let lines;
@@ -4750,6 +4756,44 @@ export function createEditor(el, opts = {}) {
     const sp = R.stairPlan(o.recipe.params), Mw = SC.matrixOf(o), w = (x, y, z = 0) => { const v = V([x, y, z]).applyMatrix4(Mw); return [v.x, v.y, v.z]; };
     return { sp, Mw, w, footprint: sp.footprint.map(([x, y]) => w(x, y).slice(0, 2)) };
   }
+  // ---------- rooms over a stair well ----------
+  // A room has a floor only where a slab (or a beam's top) is under it: the stair well (a notch at the
+  // slab's edge or a hole in it) and the stairs arriving at its floor are left out of it, so that its
+  // air, its floor area and the layers laid in it stop at the well.
+  const arrivingAt = (z) => scene.objects.filter(o => o.kind === "stairs" && R.isSized(o.recipe) && !hiddenOf(o) && Math.abs(levelOf(SC.storeyOf(scene, o)) + (o.recipe.params.rise || 0) - z) < 2).map(o => stairWorld(o).footprint);
+  async function fitRoomWells(rooms) {
+    let n = 0;
+    for (const rm of rooms) {
+      const p = rm.recipe && rm.recipe.type === "room" ? rm.recipe.params : null, st = p && SC.storeyOf(scene, rm);
+      if (!p || !Array.isArray(p.outline) || !st) continue;
+      const E = levelOf(st), slabs = slabAt(E);
+      if (!slabs.length) continue;
+      const Mw = SC.matrixOf(rm), Mi = Mw.clone().invert();
+      const toW = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }, toL = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mi); return [r4(v.x), r4(v.y)]; };
+      // the room as drawn (its outline with what was cut before put back: holes are worked out again)
+      const ring = p.outline.map(toW), rb = ringsBox(ring);
+      const floors = [...slabs.map(sl => topLoops(sl)).filter(l => l.length),
+        ...scene.objects.filter(o => o.kind === "beam" && !hiddenOf(o) && o.mesh.f.length && Math.abs(M.bounds(worldV(o.id)).hi[2] - E) < 2).map(footRingW).filter(Boolean).map(r => [r])];
+      const stairs = arrivingAt(E).filter(f => boxesMeet(ringsBox(f), rb));
+      let res;
+      try { res = await roomFloor(ring, floors, stairs); } catch { continue; }
+      if (!res.net.length || res.cut < 500) { if (p.holes && p.holes.length) { delete p.holes; rm.mesh = R.make(rm.recipe); n++; } continue; }
+      const main = res.net.slice().sort((a, b) => Math.abs(P2.signedArea(b[0])) - Math.abs(P2.signedArea(a[0])))[0];
+      p.outline = main[0].map(toL);
+      p.holes = main.slice(1).map(h => h.map(toL));
+      if (!p.holes.length) delete p.holes;
+      rm.mesh = R.make(rm.recipe);
+      n++;
+    }
+    return n;
+  }
+  // every room of the scene, again (after the stairs or the slabs changed)
+  async function fitRooms() {
+    const before = snapshot(), n = await fitRoomWells(scene.objects.filter(o => o.kind === "room"));
+    if (n) { rebuildAll(); commit(before); }
+    return n;
+  }
+
   // ---------- coats: render, plaster, tiles over the structure ----------
   // On site the render and the plaster go on last, in one coat over the blocks and the concrete alike. A
   // wall's finishes (its finishOut / finishIn lists) say what the coat is; once the coats are made, the
@@ -4835,6 +4879,7 @@ export function createEditor(el, opts = {}) {
     if (!storeys.length) return { err: "st_need_storey" };
     const before = snapshot();
     scene.objects = scene.objects.filter(o => o.kind !== "layer");
+    await fitRoomWells(scene.objects.filter(o => o.kind === "room"));
     const made = [], tn = (k) => t("layer_" + k);
     const obj = (name, part, color, mesh, parent) => { const pos = [0, 0, 0]; made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), name), kind: "layer", part, color, pos, rot: [0, 0, 0], mesh, type: SC.newId("t"), parent, made: "" }); };
     const cutAway = async (m, cutters) => { let r = m; for (const c of cutters) { try { r = await boolean("difference", [r, c]); } catch (e) { if (e.message === "empty") return null; } } return r; };
@@ -4853,17 +4898,21 @@ export function createEditor(el, opts = {}) {
       const bot = above.length ? Math.min(...above.map(sl => M.bounds(worldV(sl.id)).lo[2])) : top;
       for (const rm of rooms) {
         const Mw = SC.matrixOf(rm), ring = rm.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }), rb = ringsBox(ring);
+        const roomHoles = (rm.recipe.params.holes || []).map(h => h.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }));
         const cutF = [...wellsHere, ...stairsHere].filter(h => boxesMeet(ringsBox(h), rb)).map(h => prismW([h], E - 50, FLOOR_UP + 100));
         // the walls' coat inside the room, from the slab up to the ceiling's plaster: plaster and paint, or
         // tiles (what the walls round it ask for on their inner faces); the floor's layers inside it
-        const coat = roomCoat(ring, st), band = coat.t > 0 ? await bandInside(ring, coat.t) : null;
+        // the plaster only where walls and columns are (not along the stair well's open edge)
+        const nearW = [...scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && !hiddenOf(o) && onStorey(o, st)).flatMap(o => wallRingsW(o).slice(0, 1)),
+          ...scene.objects.filter(o => o.kind === "column" && !hiddenOf(o) && onStorey(o, st) && o.mesh.f.length).map(footRingW).filter(Boolean)];
+        const coat = roomCoat(ring, st), band = coat.t > 0 ? await bandInside([ring, ...roomHoles], coat.t, nearW) : null;
         if (band && band.band.length) {
           const cutO = openingCutters(rb, E, bot);
           let m = null;
           for (const g of band.band) { const pm = await cutAll(prismW(g, E, bot - (above.length ? CEIL[1] : 0) - E), cutO); if (pm) m = m ? joinMeshes([m, pm]) : pm; }
           if (m) obj(tn(coat.part) + " - " + rm.name, coat.part, coat.color, m, rm.id);
         }
-        const floorRings = band && band.inner.length ? band.inner.sort((a, b) => Math.abs(P2.signedArea(b[0])) - Math.abs(P2.signedArea(a[0])))[0] : [ring];
+        const floorRings = band && band.inner.length ? band.inner.sort((a, b) => Math.abs(P2.signedArea(b[0])) - Math.abs(P2.signedArea(a[0])))[0] : [ring, ...roomHoles];
         let z = E;
         for (const [k, th, col] of FLOOR_LAYERS) { const m = await cutAway(prismW(floorRings, z, th), cutF); if (m) obj(tn(k) + " - " + rm.name, k, col, m, rm.id); z += th; }
         if (above.length) {
@@ -5179,6 +5228,8 @@ export function createEditor(el, opts = {}) {
     const before = snapshot();
     const o = { id: SC.newId(), name: name || SC.uniqueName(scene.objects, KINDS.room[opts.ui === "en" ? "en" : "tr"]), kind: "room", color: "#7fb4e6", pos: c, rot: [0, 0, 0], mesh: R.make(recipe), type: SC.newId("t"), parent: home(), made: "", recipe, seed: [r4(p[0]), r4(p[1])] };
     scene.objects.push(o);
+    // over a stair well: the well is no floor of it
+    await fitRoomWells([o]);
     sel = [{ id: o.id }]; rebuildAll(); commit(before); emit("select", sel);
     return o.id;
   }
@@ -5656,7 +5707,7 @@ export function createEditor(el, opts = {}) {
       changed();
     },
     replace(s) { const before = snapshot(); scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; inside = ""; const kept = scene.view ? { ...scene.view } : undefined; if (section) setSection(null); planCut = false; scene.view = kept; rebuildAll(); commit(before); restoreSection(); emit("inside", inside); emit("select", sel); },
-    clearSection: () => setSection(null), sectionInfo, setSectionPos, nudgeSection, flipSection, sectionAxis, lookAtSection,
+    clearSection: () => setSection(null), fitRooms, sectionInfo, setSectionPos, nudgeSection, flipSection, sectionAxis, lookAtSection,
     // the last steps of the history, as scenes (a lesson frame that is put away and back keeps them)
     historyJSON(n = 20) { return { undo: undoStack.slice(-n).map(x => SC.toJSON(x.scene)), redo: redoStack.slice(-n).map(x => SC.toJSON(x.scene)) }; },
     setHistory(h, names) {

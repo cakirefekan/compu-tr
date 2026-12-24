@@ -1054,21 +1054,10 @@ export function createEditor(el, opts = {}) {
   const pivot = new THREE.Object3D();
   world.add(pivot);
   let gz = null;   // a drag of the gizmo: {before, P0, starts}
-  function attachGizmo() {
-    if (gz) return;
-    const tm = { move: "translate", rotate: "rotate", scale: "scale" }[tool];
-    if (!tm || !sel.length || drag || drawing) { tc.detach(); return; }
-    const pts = selectedWorldPoints();
-    if (!pts.length) { tc.detach(); return; }
-    const b = M.bounds(pts);
-    pivot.position.set(...M.mul(M.add(b.lo, b.hi), 0.5));
-    if (mode === "object" && sel.length === 1) pivot.position.z = b.lo[2];
-    pivot.rotation.set(0, 0, 0); pivot.scale.set(1, 1, 1);
-    pivot.updateMatrixWorld(true);
-    tc.setMode(tm);
-    tc.attach(pivot);
-    applySnapToGizmo();
-  }
+  // No handles on the selection: moving, turning and scaling go by points picked on the model (a base
+  // point and a target, a centre and two directions, a fixed point and two lengths) with their numbers
+  // shown and typed (see "turning and scaling by reference points" below).
+  function attachGizmo() { if (!gz) tc.detach(); }
   function applySnapToGizmo() {
     const onn = snapOn && !altDown;
     tc.setTranslationSnap(onn ? step : null);
@@ -1114,8 +1103,12 @@ export function createEditor(el, opts = {}) {
   tc.addEventListener("objectChange", () => {
     if (!gz) return;
     pivot.updateMatrixWorld(true);
-    const D = pivot.matrixWorld.clone().multiply(gz.P0.clone().invert());
-    for (const o0 of gz.starts) {
+    applyDelta(gz.starts, pivot.matrixWorld.clone().multiply(gz.P0.clone().invert()), tc.mode === "scale");
+  });
+  // the selection as it was (starts) taken by the world matrix D: whole objects (their place and turn;
+  // scaled, their shape), or the picked corners, edges, faces of each
+  function applyDelta(starts, D, scaling) {
+    for (const o0 of starts) {
       const o = objById(o0.id);
       if (!o) continue;
       const M0 = SC.matrixOf(o0);
@@ -1123,7 +1116,7 @@ export function createEditor(el, opts = {}) {
         const m = D.clone().multiply(M0), p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
         m.decompose(p, q, s);
         o.pos = p.toArray().map(r4);
-        if (tc.mode === "scale") {
+        if (scaling) {
           // the mesh grows; the object keeps its turn (a component: every copy grows)
           o.rot = o0.rot.slice();
           const Mi = SC.matrixOf(o).invert(), all = D.clone().multiply(M0);
@@ -1139,12 +1132,21 @@ export function createEditor(el, opts = {}) {
         mapLocal(o, o0, [...selectedVerts(o0)], (pt) => V(pt).applyMatrix4(all).toArray());
       }
       items.get(o.id).worldV = null;
-      if (mode === "object" && tc.mode !== "scale") place(items.get(o.id).group, o);
+      if (mode === "object" && !scaling) place(items.get(o.id).group, o);
       else { build(o); propagate(o); }
     }
     drawSelection();
     emit("live", scene);
-  });
+  }
+  // a turn or a scale done: corners picked made flat again, the numbers rounded, one step to undo
+  function endDelta(before) {
+    if (mode !== "object") for (const o of selObjects()) if (!o.curve && o.kind !== "terrain") { const m = M.planarize(o.mesh); if (m !== o.mesh) { o.mesh = m; propagate(o); } }
+    bake();
+    const keep = live(lastCopy) ? lastCopy : null;
+    commit(before);
+    if (keep) lastCopy = { ...keep, moved: true, at: steps };
+    emit("select", sel);
+  }
   function bake() {
     for (const o of scene.objects) {
       if (o.curve) setCurve(o, { ...o.curve, pts: o.curve.pts.map(p => p.map(r4)) });
@@ -1222,16 +1224,16 @@ export function createEditor(el, opts = {}) {
       return;
     }
     if (tool === "place" && placing) { consume(); return; }
-    if (tool === "section") { consume(); return; }
-    if (tool === "move" && mode === "object") {
-      const hit = hitAt();
-      if (hit && sel.some(s => s.id === hit.id)) {
-        const own = snapPoint(new Set([...items.keys()].filter(id => id !== hit.id)));
-        startMoveDrag(own && own.kind !== "grid" ? own.p : hit.point);
-        consume();
-        return;
-      }
+    if (tool === "section") { const cap = capAt(); if (cap) startSectionDrag(cap); consume(); return; }
+    // the move tool: from a base point, the selection's own (where it was pressed) or any corner, edge,
+    // middle or guide point of the model; empty space turns the view as before
+    if (tool === "move" && sel.length) {
+      const hit = hitAt(), onSel = hit && sel.some(s => s.id === hit.id || selAll().some(o => o.id === hit.id));
+      const s0 = snapPoint(new Set());
+      if (onSel || (s0 && s0.kind !== "grid")) { startMoveDrag(s0 && s0.kind !== "grid" ? s0.p : hit.point); consume(); return; }
     }
+    // turning and scaling: picked points, a press does not turn the view
+    if ((tool === "rotate" || tool === "scale") && (xf || sel.length)) { consume(); return; }
     // a box selection: in the cad way on empty space, or with Ctrl / Cmd in the easy one
     if (BOX_TOOLS.has(tool) && (nav === "cad" || down.ctrl || planLock) && !hitAt()) {
       marquee = { x0: pointer.x, y0: pointer.y, x1: pointer.x, y1: pointer.y, add: e.shiftKey };
@@ -1259,6 +1261,7 @@ export function createEditor(el, opts = {}) {
     if (marquee) { finishBox(); return; }
     if (drawing && d.button === 0) { drawClick(still); return; }
     if (drag) {
+      if (drag.kind === "section") { if (still && !drag.moved) { drag = null; updateSecFrame(); emit("status", { hint: tool }); } else finishDrag(); return; }
       if (drag.clickMode || !still) finishDrag();
       else { drag.clickMode = true; emit("status", { hint: "drag_distance" }); }   // click, move, click
       return;
@@ -1289,6 +1292,11 @@ export function createEditor(el, opts = {}) {
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
   function hoverAt() {
+    // the section tool: a hand where a press would grab the cut (its faces, its frame)
+    canvas.style.cursor = tool === "section" && capAt() ? "grab" : "";
+    if ((tool === "rotate" || tool === "scale") && (xf || sel.length)) { xfHover(); return; }
+    // the move tool with a selection: the base point a press would take
+    if (tool === "move" && sel.length && !drag) { const s0 = snapPoint(new Set()); showSnap(s0 && s0.kind !== "grid" ? s0 : null); }
     if (tool === "measure") {
       const s = snapPoint();
       showSnap(s);
@@ -1316,6 +1324,7 @@ export function createEditor(el, opts = {}) {
   function click(shift) {
     if (performance.now() < swallowClickUntil) { swallowClickUntil = 0; return; }
     if (tool === "place" && placing) { placeClick(); return; }
+    if ((tool === "rotate" || tool === "scale") && (xf || sel.length)) { xfClick(); return; }
     if (tool === "section") {
       // a face: a cut parallel to it, through it, looking into the model; empty space: no cut
       const h = hitAt();
@@ -2664,6 +2673,7 @@ export function createEditor(el, opts = {}) {
   }
   let lastSized = {};
   function dragMove() {
+    if (drag.kind === "section") return sectionDragMove();
     if (drag.kind === "move") return moveDragMove();
     if (drag.kind === "sculpt") return sculptMove();
     const o = objById(drag.id);
@@ -2711,9 +2721,12 @@ export function createEditor(el, opts = {}) {
     drag = null;
     showSnap(null);
     emit("status", { hint: tool });
+    if (d.kind === "section") { canvas.style.cursor = ""; if (section) moveSectionD(M.dot(section.n, section.p)); return; }
     if (d.kind === "move") {
+      guide.visible = false; showLabel(null);
       if (!d.moved) { restore(d.before); attachGizmo(); return; }
       lastDir = d.dir || lastDir;
+      if (mode !== "object") { for (const o of selObjects()) if (!o.curve && o.kind !== "terrain") { const m = M.planarize(o.mesh); if (m !== o.mesh) { o.mesh = m; propagate(o); } } bake(); }
       const keep = live(lastCopy) ? lastCopy : null;
       commit(d.before);
       if (keep) lastCopy = { ...keep, moved: true, at: steps };
@@ -2768,6 +2781,7 @@ export function createEditor(el, opts = {}) {
     return true;
   }
   function cancel() {
+    if (xfCancel()) return true;
     if (placing && tool === "place") { api.setTool("select"); return true; }
     if (draft) { draft = null; setSegs(sketch, []); emit("status", { hint: tool }); invalidate(); return true; }
     if (marquee) { marquee = null; boxEl.hidden = true; return true; }
@@ -2780,11 +2794,16 @@ export function createEditor(el, opts = {}) {
     if (!drag) { if (measure) { measure = null; guide.visible = false; mlabel.hidden = true; setSegs(inferLine, []); emit("status", { hint: "measure" }); invalidate(); return true; } return false; }
     const d = drag;
     drag = null;
-    restore(d.before);
+    // what the drag drew goes with it: the way it went, its label, an axis line
+    guide.visible = false; showLabel(null); setSegs(inferLine, []); canvas.style.cursor = ""; emit("value", { text: "" });
+    // a section dragged goes back where it was; anything else to the state before the drag
+    if (d.kind === "section") { if (section) moveSectionD(d.d0); }
+    else restore(d.before);
     showSnap(null);
     emit("status", { hint: tool });
     controls.enabled = true;
     attachGizmo();
+    invalidate();
     return true;
   }
 
@@ -2824,7 +2843,8 @@ export function createEditor(el, opts = {}) {
   // ---------- the move tool: carried by the pointer ----------
   function startMoveDrag(grab) {
     const ids = new Set(sel.map(s => s.id));
-    drag = { kind: "move", grab, ids: new Set(selAll().map(o => o.id)), before: snapshot(), starts: selAll().map(SC.cloneObject), moved: false, dir: null, clickMode: false };
+    const objs = mode === "object" ? selAll() : selObjects();
+    drag = { kind: "move", grab, ids: new Set(objs.map(o => o.id)), before: snapshot(), starts: objs.map(SC.cloneObject), moved: false, dir: null, clickMode: false };
     tc.detach();
     emit("status", { hint: "move_drag" });
   }
@@ -2854,22 +2874,154 @@ export function createEditor(el, opts = {}) {
       const s = snapPoint(drag.ids, drag.grab[2]);
       if (!s) return;
       target = s.p;
-      showSnap(s, t("snap_" + s.kind) + ": " + len(M.len(M.sub(target, drag.grab))));
+      let label = t("snap_" + s.kind), kind = s.kind;
+      // no point of the model under the pointer, and nearly along an axis (within 3 deg): along it
+      if (s.kind === "grid" || s.kind === "face") {
+        const d = M.sub(target, drag.grab), L = M.len(d);
+        for (const a of ["x", "y", "z"]) {
+          const v = axisVec(a), k = M.dot(d, v);
+          if (L > 1e-6 && Math.sqrt(Math.max(0, L * L - k * k)) < L * 0.052) {
+            target = M.add(drag.grab, M.mul(v, snapLen(k))); label = t("snap_axis").replace("{a}", a.toUpperCase()); kind = a;
+            setSegs(inferLine, [...M.add(drag.grab, M.mul(v, -1e5)), ...M.add(drag.grab, M.mul(v, 1e5))]); inferLine.material.color.setHex(SNAP_COLORS[a] ?? SNAP_COLORS.axis);
+            break;
+          }
+        }
+      }
+      showSnap({ ...s, p: target, kind }, label + ": " + len(M.len(M.sub(target, drag.grab))));
     }
     moveBy(M.sub(target, drag.grab));
   }
   function moveBy(delta) {
-    for (const o0 of drag.starts) {
+    if (mode === "object") for (const o0 of drag.starts) {
       const o = objById(o0.id);
       o.pos = M.add(o0.pos, delta).map(r4);
       items.get(o.id).worldV = null;
       place(items.get(o.id).group, o);
-    }
+    } else applyDelta(drag.starts, new THREE.Matrix4().makeTranslation(...delta), false);
     drag.moved = M.len(delta) > 1e-9;
     if (drag.moved) drag.dir = M.norm(delta);
+    // the way it goes: a line from the base point, its length and its three parts
+    setSegs(guide, drag.moved ? [...drag.grab, ...M.add(drag.grab, delta)] : []); guide.visible = drag.moved;
+    showLabel(drag.moved ? M.add(drag.grab, M.mul(delta, 0.5)) : null, len(M.len(delta)) + "  (Δx " + len(delta[0]) + " · Δy " + len(delta[1]) + " · Δz " + len(delta[2]) + ")");
     drawSelection();
     emit("value", { kind: "move", value: M.len(delta) });
     emit("live", scene);
+  }
+  // a label on the view, at a point of the model (moving, turning, scaling); null: none
+  let labelAt = null;
+  function showLabel(p, text) {
+    labelAt = p; mlabel.hidden = !p;
+    if (p) { mlabel.textContent = text; placeLabels(); }
+    invalidate();
+  }
+
+  // ---------- turning and scaling by reference points ----------
+  // Döndür: a centre, a first direction from it, then the turn (a protractor, the angle shown; 15 deg
+  // steps, or onto a corner of the model; an angle typed). The axis: X, Y, Z, else the one the view
+  // looks along most (from above: upright). Ölçekle: a fixed point, a first point (its distance the
+  // reference length), then the new length (onto a corner, or in grid steps; a length typed); with X,
+  // Y or Z the scale is along that axis only.
+  let xf = null;
+  function xfAxis() {
+    if (axisLock) return axisVec(axisLock);
+    const look = camera.getWorldDirection(new THREE.Vector3()).toArray();
+    if (Math.abs(look[2]) > 0.5) return [0, 0, 1];
+    return Math.abs(look[0]) > Math.abs(look[1]) ? [1, 0, 0] : [0, 1, 0];
+  }
+  // the pointer's point: a corner, an edge, a middle of the model (not of what is being turned), else
+  // on the plane through c square to n (a turn's plane, or facing the view for a scale)
+  function xfPoint(c, n) {
+    const s0 = snapPoint(xf && xf.ids ? xf.ids : new Set());
+    const flat = (p) => (c && n ? M.sub(p, M.mul(n, M.dot(M.sub(p, c), n))) : p);
+    if (s0 && s0.kind !== "grid") return { p: flat(s0.p), raw: s0.p, snap: s0 };
+    if (c && n) { const q = new THREE.Vector3(); if (ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(V(n), V(c)), q)) return { p: q.toArray(), raw: q.toArray(), snap: null }; }
+    return s0 ? { p: s0.p, raw: s0.p, snap: s0 } : null;
+  }
+  const viewNormal = () => camera.getWorldDirection(new THREE.Vector3()).negate().toArray();
+  function xfClear() {
+    xf = null; setSegs(sketch, []); setSegs(inferLine, []); guide.visible = false; showLabel(null); showSnap(null);
+    emit("status", { hint: tool }); invalidate();
+  }
+  function xfCancel() { if (!xf) return false; const b = xf.before; xfClear(); emit("value", { text: "" }); if (b) restore(b); return true; }
+  // a circle round c square to n, radius r (a protractor's rim)
+  function rimSegs(c, n, r) {
+    const [u, w] = M.basis(n), out = [], N = 64;
+    for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI, b = ((i + 1) / N) * 2 * Math.PI; out.push(...M.add(c, M.add(M.mul(u, r * Math.cos(a)), M.mul(w, r * Math.sin(a)))), ...M.add(c, M.add(M.mul(u, r * Math.cos(b)), M.mul(w, r * Math.sin(b))))); }
+    return out;
+  }
+  const signedAngle = (a, b, n) => Math.atan2(M.dot(M.cross(a, b), n), M.dot(a, b)) * 180 / Math.PI;
+  const turnAbout = (c, n, deg) => new THREE.Matrix4().makeTranslation(...c).multiply(new THREE.Matrix4().makeRotationAxis(V(n), deg * Math.PI / 180)).multiply(new THREE.Matrix4().makeTranslation(...M.mul(c, -1)));
+  function scaleAbout(b, f, axis) {
+    const k = axis ? axis.map(x => (Math.abs(x) > 0.5 ? f : 1)) : [f, f, f];
+    return new THREE.Matrix4().makeTranslation(...b).multiply(new THREE.Matrix4().makeScale(...k)).multiply(new THREE.Matrix4().makeTranslation(...M.mul(b, -1)));
+  }
+  function xfClick() {
+    if (!xf) {
+      const q = xfPoint();
+      if (!q) return;
+      xf = { kind: tool, stage: 1, c: q.p, n: tool === "rotate" ? xfAxis() : null };
+      emit("status", { hint: tool + "2" }); xfHover();
+      return;
+    }
+    if (xf.stage === 1) {
+      const q = xfPoint(xf.c, xf.n || viewNormal());
+      if (!q || M.len(M.sub(q.p, xf.c)) < 1e-6) return;
+      const objs = mode === "object" ? selAll() : selObjects();
+      Object.assign(xf, { stage: 2, ref: q.p, axis: xf.kind === "scale" && axisLock ? axisVec(axisLock) : null, before: snapshot(), starts: objs.map(SC.cloneObject), ids: new Set(objs.map(o => o.id)), value: null });
+      if (xf.kind === "scale") { const v = M.sub(xf.ref, xf.c); xf.L0 = xf.axis ? M.dot(v, xf.axis) : M.len(v); if (Math.abs(xf.L0) < 1e-6) { xf.stage = 1; return; } }
+      emit("status", { hint: tool + "3" }); xfHover();
+      return;
+    }
+    xfDone();
+  }
+  function xfDone() {
+    const b = xf.before, moved = xf.value != null && Math.abs(xf.kind === "rotate" ? xf.value : xf.value - 1) > 1e-9;
+    xfClear();
+    if (!b) return;
+    if (!moved) { restore(b); return; }
+    endDelta(b);
+  }
+  // the turn or the scale under the pointer (or a value typed): applied to the selection as it was
+  function xfApply(v) {
+    xf.value = v;
+    applyDelta(xf.starts, xf.kind === "rotate" ? turnAbout(xf.c, xf.n, v) : scaleAbout(xf.c, v, xf.axis), xf.kind === "scale");
+  }
+  function xfHover() {
+    if (!xf) { const q = xfPoint(); showSnap(q && (q.snap || { p: q.p, kind: "grid" })); return; }
+    const q = xfPoint(xf.c, xf.n || viewNormal());
+    if (!q) return;
+    showSnap(q.snap ? { ...q.snap, p: q.raw } : null);
+    if (xf.kind === "rotate") {
+      const r = Math.max(M.len(M.sub(xf.stage === 1 ? q.p : xf.ref, xf.c)), 1);
+      if (xf.stage === 1) {
+        setSegs(sketch, [...rimSegs(xf.c, xf.n, r), ...xf.c, ...q.p]);
+        showLabel(q.p, t("rot_ref"));
+        return;
+      }
+      const v0 = M.sub(xf.ref, xf.c), v1 = M.sub(q.p, xf.c);
+      if (M.len(v1) < 1e-6) return;
+      let deg = signedAngle(v0, v1, xf.n);
+      if (!q.snap && snapOn && !altDown) deg = Math.round(deg / 15) * 15;
+      const tip = M.add(xf.c, M.mul(V(M.norm(v0)).applyAxisAngle(V(xf.n), deg * Math.PI / 180).toArray(), r));
+      setSegs(sketch, [...rimSegs(xf.c, xf.n, r), ...xf.c, ...M.add(xf.c, M.mul(M.norm(v0), r)), ...xf.c, ...tip]);
+      xfApply(deg);
+      showLabel(tip, U.show(deg, "cm", opts.ui, 1) + "°");
+      return;
+    }
+    // scale
+    if (xf.stage === 1) {
+      setSegs(sketch, [...xf.c, ...q.p]);
+      showLabel(M.mul(M.add(xf.c, q.p), 0.5), t("sc_ref") + ": " + len(M.len(M.sub(q.p, xf.c))));
+      return;
+    }
+    const v = M.sub(q.raw, xf.c), dir = xf.axis || M.norm(M.sub(xf.ref, xf.c));
+    let L = M.dot(v, dir);
+    if (!q.snap) L = snapLen(L);
+    const f = L / xf.L0;
+    if (!Number.isFinite(f) || Math.abs(f) < 1e-4) return;
+    setSegs(sketch, [...xf.c, ...M.add(xf.c, M.mul(dir, L))]);
+    xfApply(f);
+    showLabel(M.add(xf.c, M.mul(dir, L)), len(Math.abs(L)) + "  ×" + U.show(f, "cm", opts.ui, 3));
   }
 
   // ---------- measure ----------
@@ -3063,6 +3215,7 @@ export function createEditor(el, opts = {}) {
     placeAxisTags();
     placeRoomTags();
     placeSectionNotes();
+    if (labelAt && !mlabel.hidden) { const q = toScreen(labelAt); mlabel.style.left = q.x + "px"; mlabel.style.top = q.y + "px"; return; }
     if (!measure || mlabel.hidden) return;
     const p = toScreen(M.mul(M.add(measure.a, measure.cur || measure.a), 0.5));
     mlabel.style.left = p.x + "px"; mlabel.style.top = p.y + "px";
@@ -3081,6 +3234,12 @@ export function createEditor(el, opts = {}) {
     if (tool === "fillet") { const r = U.parseLength(tx, scene.unit); if (r == null || r < 0) return "bad"; filletR = r; emit("notice", "fillet_set"); return ""; }
     if (uscale && tool === "measure" && measure && measure.b) { const d = U.parseLength(tx, scene.unit); return d == null ? "bad" : applyUnderlayScale(d); }
     if (drawing) return drawValue(tx);
+    // a turn or a scale under way: an angle (degrees), a new length
+    if (xf && xf.stage === 2) {
+      if (xf.kind === "rotate") { const deg = U.parseNumber(tx); if (deg == null) return "bad"; xfApply(deg); xfDone(); return ""; }
+      const L = U.parseLength(tx, scene.unit); if (L == null || L === 0) return "bad";
+      xfApply(L / Math.abs(xf.L0)); xfDone(); return "";
+    }
     // the tape from an edge: a guide line that far from it (on the side the pointer is)
     if (tool === "measure" && measure && measure.edge && !measure.b) {
       const d = U.parseLength(tx, scene.unit);
@@ -3092,7 +3251,8 @@ export function createEditor(el, opts = {}) {
       return "";
     }
     // a plan cut: the height typed is over the floor of the storey the reader is in
-    if (tool === "section") { const z = U.parseLength(tx, scene.unit); if (z == null) return "bad"; setSection([0, 0, 1], [0, 0, baseZ() + z]); return ""; }
+    // a section on: its position (as the section bar shows it); none: a level cut that high
+    if (tool === "section") { const z = U.parseLength(tx, scene.unit); if (z == null) return "bad"; if (section && !planCut) setSectionPos(z); else setSection([0, 0, 1], [0, 0, baseZ() + z]); return ""; }
     if (live(lastTerrain) && sel.length === 1 && sel[0].id === lastTerrain.id && !drag) { const b = U.parseLength(tx, scene.unit); return b == null ? "bad" : terrainBase(b); }
     if (tool === "sculpt") {
       const x = U.parseLength(tx, scene.unit);
@@ -4242,15 +4402,20 @@ export function createEditor(el, opts = {}) {
   // the view the scene was saved with (a section, say), framed on the building rather than the site
   function showSaved() {
     const v = scene.view, cut = v && v.section ? { n: v.section.n.slice(), p: v.section.p.slice() } : null;
-    setView(v && v.name && v.name !== "plan" ? v.name : "persp");
+    if (cut && v.name === "section" && !section) setSection(cut.n, cut.p);
+    setView(v && v.name && v.name !== "plan" && (v.name !== "section" || section) ? v.name : "persp");
     if (cut && !section) setSection(cut.n, cut.p);
+    frameBuilding();
+  }
+  // the view fitted to the building (its slabs and roof), not the whole site; with none, to all
+  function frameBuilding() {
     const built = scene.objects.filter(o => (o.kind === "slab" || o.kind === "roof") && !hiddenOf(o));
     if (built.length) { const keep = sel; sel = built.map(o => ({ id: o.id })); frameAll(); sel = keep; } else frameAll();
   }
   // the cut the scene was saved with, again
   function restoreSection() { const v = scene.view && scene.view.section; if (v && !section) setSection(v.n, v.p); }
   function setSection(n, p) {
-    if (!n) { section = null; if (scene.view) delete scene.view.section; renderer.clippingPlanes = []; drawCaps(); emit("section", null); invalidate(); return; }
+    if (!n) { section = null; if (scene.view) delete scene.view.section; renderer.clippingPlanes = []; clearTimeout(capsTimer); capsTimer = 0; drawCaps(); updateSecFrame(); emit("section", null); invalidate(); return; }
     const plane = new THREE.Plane(V(M.mul(n, -1)), M.dot(n, p));
     // a little past the face, so that the face itself stays
     plane.constant += Math.max(1e-3, step / 100);
@@ -4258,9 +4423,132 @@ export function createEditor(el, opts = {}) {
     // a cut made on purpose is kept with the scene (a plan's own cut is not)
     if (!planCut) scene.view = { ...(scene.view || {}), section: { n: n.slice(), p: p.slice() } };
     renderer.clippingPlanes = [plane];
+    clearTimeout(capsTimer); capsTimer = 0;
     drawCaps();
+    updateSecFrame();
     emit("section", section);
     invalidate();
+  }
+
+  // ---------- moving the section ----------
+  // A section has a direction (n: towards the side taken away) and a place along it. Its place is shown
+  // and typed as a position: x or y for an upright cut along an axis, the height over the storey's floor
+  // for a level cut, the distance along n for any other. It moves by a drag on its cut faces, by the
+  // section bar (a number, a slider, - / +), by the arrows in the section tool; it turns to another
+  // axis, shows its other side, and is looked at square on.
+  const secAxisOf = (n) => Math.abs(n[0]) > 0.999 ? "x" : Math.abs(n[1]) > 0.999 ? "y" : Math.abs(n[2]) > 0.999 ? "z" : null;
+  let capsTimer = 0;
+  // what a section runs through, its box: everything shown (the site's ground too), or the building
+  // alone (what stands in a storey), where a new cut starts
+  function sectionBox(building) {
+    let objs = scene.objects.filter(o => o.mesh.f.length && !hiddenOf(o) && items.get(o.id)?.group.visible);
+    if (building) { const inSt = objs.filter(o => SC.storeyOf(scene, o)); if (inSt.length) objs = inSt; }
+    return objs.length ? SC.worldBounds(objs) : { lo: [-500, -500, 0], hi: [500, 500, 300] };
+  }
+  // n.p over the box's corners: [lo, hi]
+  function dRange(n, building) {
+    const b = sectionBox(building); let lo = Infinity, hi = -Infinity;
+    for (const x of [b.lo[0], b.hi[0]]) for (const y of [b.lo[1], b.hi[1]]) for (const z of [b.lo[2], b.hi[2]]) { const d = M.dot(n, [x, y, z]); lo = Math.min(lo, d); hi = Math.max(hi, d); }
+    return [lo, hi];
+  }
+  // a place along n (d = n.p) as the position shown, and back
+  const secBase = (axis) => (axis === "z" ? baseZ() : 0);
+  function posOf(n, d) { const a = secAxisOf(n), k = a === "x" ? n[0] : a === "y" ? n[1] : a === "z" ? n[2] : 1; return d * k - secBase(a); }
+  function dOf(n, pos) { const a = secAxisOf(n), k = a === "x" ? n[0] : a === "y" ? n[1] : a === "z" ? n[2] : 1; return (pos + secBase(a)) * k; }
+  function sectionInfo() {
+    if (!section) return null;
+    const n = section.n, axis = secAxisOf(n), [d0, d1] = dRange(n), a = posOf(n, d0), b = posOf(n, d1);
+    return { n: n.slice(), axis, pos: posOf(n, M.dot(n, section.p)), lo: Math.min(a, b), hi: Math.max(a, b), plan: planCut, step };
+  }
+  // the plane at d along n: at once on the screen; with quick, the cut faces are drawn a moment later
+  // (a drag, a slider), else now
+  function moveSectionD(d, quick) {
+    if (!section) return;
+    const n = section.n, p = M.add(section.p, M.mul(n, d - M.dot(n, section.p)));
+    if (!quick) { setSection(n, p); return; }
+    section.p = p; section.plane.constant = M.dot(n, p) + Math.max(1e-3, step / 100);
+    if (!planCut) scene.view = { ...(scene.view || {}), section: { n: n.slice(), p: p.slice() } };
+    updateSecFrame(); emit("section", section); invalidate();
+    if (!capsTimer) capsTimer = setTimeout(() => { capsTimer = 0; if (section) { drawCaps(); invalidate(); } }, 70);
+  }
+  const setSectionPos = (pos, quick) => { if (section && Number.isFinite(pos)) moveSectionD(dOf(section.n, pos), quick); };
+  // a step (the snap size) further along (k > 0) or back, to a whole step
+  function nudgeSection(k) {
+    const i = sectionInfo(); if (!i) return;
+    setSectionPos(Math.round((i.pos + k * step) / step) * step);
+  }
+  // the other side of the same plane
+  function flipSection() { if (section) setSection(M.mul(section.n, -1).map(x => x || 0), section.p.slice()); }
+  // a cut square to an axis: x (seen from the side), y (from the front), z (a level cut, from above);
+  // the same axis keeps its place, another starts through the middle (a level cut: 1,2 m over the floor)
+  function sectionAxis(a) {
+    const n = a === "x" ? [1, 0, 0] : a === "y" ? [0, -1, 0] : [0, 0, 1];
+    if (section && secAxisOf(section.n) === a) { planCut = false; setSection(section.n, section.p.slice()); return; }
+    const [lo, hi] = dRange(n, true), d = a === "z" ? dOf(n, 120) : Math.round((lo + hi) / 2 / step) * step;
+    planCut = false;
+    setSection(n, M.mul(n, d));
+  }
+  // looked at square on, flat (an elevation of the cut, with its notes)
+  function lookAtSection() {
+    if (!section) return;
+    const n = section.n, named = Object.entries(viewDirs()).find(([k, v]) => k !== "section" && M.dot(M.norm(v), n) > 0.9995);
+    if (planCut) { planCut = false; scene.view = { ...(scene.view || {}), section: { n: n.slice(), p: section.p.slice() } }; }
+    setView(named ? named[0] : "section");
+    frameBuilding();
+  }
+  // the frame of the cut: where the plane is, round what it runs through (in the section tool)
+  const secFrame = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: 0x2f6bff, linewidth: 1.6, dashed: true, dashSize: 10, gapSize: 6, transparent: true, opacity: 0.9, worldUnits: false }));
+  secFrame.frustumCulled = false; secFrame.renderOrder = 7; secFrame.visible = false; overlay.add(secFrame);
+  let secCorners = null;
+  function updateSecFrame() {
+    secFrame.visible = !!section && (tool === "section" || drag?.kind === "section");
+    if (!secFrame.visible) { invalidate(); return; }
+    // round the building (or all, with none), a hair on the side kept (the cut-away side is clipped)
+    const n = section.n, [u, w] = M.basis(n), b = sectionBox(true), d = M.dot(n, section.p) - 0.5;
+    let u0 = Infinity, u1 = -Infinity, w0 = Infinity, w1 = -Infinity;
+    for (const x of [b.lo[0], b.hi[0]]) for (const y of [b.lo[1], b.hi[1]]) for (const z of [b.lo[2], b.hi[2]]) { const q = [x, y, z], a = M.dot(q, u), c = M.dot(q, w); u0 = Math.min(u0, a); u1 = Math.max(u1, a); w0 = Math.min(w0, c); w1 = Math.max(w1, c); }
+    const m = Math.max(u1 - u0, w1 - w0) * 0.04; u0 -= m; u1 += m; w0 -= m; w1 += m;
+    const at = (a, c) => M.add(M.add(M.mul(u, a), M.mul(w, c)), M.mul(n, d)), cs = [at(u0, w0), at(u1, w0), at(u1, w1), at(u0, w1)];
+    secCorners = cs;
+    const pos = []; cs.forEach((q, i) => pos.push(...q, ...cs[(i + 1) % 4]));
+    secFrame.geometry.dispose(); secFrame.geometry = new LineSegmentsGeometry(); secFrame.geometry.setPositions(pos); secFrame.computeLineDistances();
+    secFrame.material.resolution.set(el.clientWidth || 1, el.clientHeight || 1);
+    invalidate();
+  }
+  // a drag on the cut faces slides the plane along n (looked at square on: up pushes it away)
+  // what a press grabs: a cut face, or the frame's edge (within 10 px; the plane may cut nothing)
+  function capAt() {
+    if (!section) return null;
+    const hit = caps.children.length ? ray.intersectObjects(caps.children, false)[0] : null;
+    if (hit) return hit;
+    if (!secFrame.visible || !secCorners) return null;
+    const P = { x: pointer.x, y: pointer.y };
+    for (let i = 0; i < 4; i++) {
+      const a = secCorners[i], b = secCorners[(i + 1) % 4], A = toScreen(a), B = toScreen(b);
+      if (A.z > 1 || B.z > 1) continue;
+      const L2 = (B.x - A.x) ** 2 + (B.y - A.y) ** 2, t = L2 ? Math.max(0, Math.min(1, ((P.x - A.x) * (B.x - A.x) + (P.y - A.y) * (B.y - A.y)) / L2)) : 0;
+      if (Math.hypot(P.x - (A.x + t * (B.x - A.x)), P.y - (A.y + t * (B.y - A.y))) <= 10) return { point: V(M.add(a, M.mul(M.sub(b, a), t))) };
+    }
+    return null;
+  }
+  function startSectionDrag(hit) {
+    const n = section.n.slice(), d0 = M.dot(n, section.p), c = hit.point.toArray();
+    drag = { kind: "section", n, d0, c, s0: along(c, n), y0: pointer.y, clickMode: false, moved: false };
+    canvas.style.cursor = "grabbing";
+    updateSecFrame();
+    emit("status", { hint: "section_drag" });
+  }
+  function sectionDragMove() {
+    const n = drag.n, look = camera.getWorldDirection(new THREE.Vector3()).toArray(), facing = M.dot(look, n);
+    let d;
+    if (Math.abs(facing) < 0.97) d = drag.d0 + (along(drag.c, n) - drag.s0);
+    else {
+      const h = el.clientHeight || 1, wpp = camera.isOrthographicCamera ? (ortho.top - ortho.bottom) / ortho.zoom / h : 2 * camera.position.distanceTo(V(drag.c)) * Math.tan((persp.fov / 2) * Math.PI / 180) / h;
+      d = drag.d0 + (drag.y0 - pointer.y) * wpp * (facing > 0 ? 1 : -1);
+    }
+    if (snapOn && !altDown) d = Math.round(d / step) * step;
+    drag.moved = true;
+    moveSectionD(d, true);
   }
 
   // ---------- the library ----------
@@ -5189,7 +5477,7 @@ export function createEditor(el, opts = {}) {
   // views come last, so that with north up "front" keeps its name
   function viewDirs() {
     const a = ((scene && scene.north) || 0) * Math.PI / 180, N = [Math.sin(a), Math.cos(a), 0], E = [Math.cos(a), -Math.sin(a), 0];
-    return { elev_N: N, elev_S: M.mul(N, -1), elev_E: E, elev_W: M.mul(E, -1), ...VIEWS };
+    return { elev_N: N, elev_S: M.mul(N, -1), elev_E: E, elev_W: M.mul(E, -1), ...VIEWS, ...(section && !secAxisOf(section.n) ? { section: section.n } : {}) };
   }
   // the half angle the view sees, the narrower of up-down and side to side
   function halfAngle() {
@@ -5285,6 +5573,8 @@ export function createEditor(el, opts = {}) {
       return false;
     }
     if (e.key === "Alt") { altDown = e.type === "keydown"; applySnapToGizmo(); return false; }
+    // the section tool with a cut: up / down (Page: ten steps) move it
+    if (tool === "section" && section && e.type === "keydown" && ["ArrowUp", "ArrowDown", "PageUp", "PageDown"].includes(e.key)) { nudgeSection((e.key.endsWith("Up") ? 1 : -1) * (e.key.startsWith("Page") ? 10 : 1)); return true; }
     if (e.key === "Shift") { if (!e.repeat) setLock(e.type !== "keyup"); return false; }
     // a stair being placed: the arrows turn it by 90 deg
     if (tool === "place" && placing && placing.type === "stairs" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
@@ -5294,8 +5584,11 @@ export function createEditor(el, opts = {}) {
     // Enter: the line or the curve ends here, open
     if (drawing && (drawing.kind === "line" || drawing.kind === "spline") && e.key === "Enter" && drawing.pts.length >= 2) { finishCurve(drawing.pts.slice(), false, drawing.kind === "line" ? "poly" : "smooth"); return true; }
     if (drawing && e.key === "Backspace" && (drawing.kind === "line" || drawing.kind === "spline")) { cancel(); return true; }
-    if ((tool === "move" || drag?.kind === "move") && /^[xyz]$/i.test(e.key) && !e.ctrlKey && !e.metaKey) {
+    if ((tool === "move" || drag?.kind === "move" || tool === "rotate" || tool === "scale") && /^[xyz]$/i.test(e.key) && !e.ctrlKey && !e.metaKey) {
       axisLock = axisLock === e.key.toLowerCase() ? null : e.key.toLowerCase();
+      // a turn's axis is chosen before its first direction; a scale's before its reference length
+      if (xf && xf.stage === 1 && xf.kind === "rotate") xf.n = xfAxis();
+      if (xf && xf.stage === 2 && xf.kind === "scale") { xf.axis = axisLock ? axisVec(axisLock) : null; const v = M.sub(xf.ref, xf.c); xf.L0 = xf.axis ? M.dot(v, xf.axis) : M.len(v); if (Math.abs(xf.L0) < 1e-6) { xf.axis = null; xf.L0 = M.len(v); } xfHover(); }
       if (tc.object) { tc.showX = !axisLock || axisLock === "x"; tc.showY = !axisLock || axisLock === "y"; tc.showZ = !axisLock || axisLock === "z"; }
       emit("axis", axisLock);
       if (drag) moveDragMove();
@@ -5328,7 +5621,9 @@ export function createEditor(el, opts = {}) {
     get hasCopy() { return live(lastCopy); },
     // would a number typed now be used? (else it is a shortcut)
     wantsValue() {
-      if (drag || drawing) return true;
+      if (drag || drawing || xf) return true;
+      // a selection in the move, rotate and scale tools: a distance, an angle, a factor
+      if ((tool === "move" || tool === "rotate" || tool === "scale") && sel.length) return true;
       if (tool === "section") return true;
       // the tape started on an edge: the number is the guide's distance from it
       if (tool === "measure" && measure && measure.edge && !measure.b) return true;
@@ -5361,7 +5656,7 @@ export function createEditor(el, opts = {}) {
       changed();
     },
     replace(s) { const before = snapshot(); scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; inside = ""; const kept = scene.view ? { ...scene.view } : undefined; if (section) setSection(null); planCut = false; scene.view = kept; rebuildAll(); commit(before); restoreSection(); emit("inside", inside); emit("select", sel); },
-    clearSection: () => setSection(null),
+    clearSection: () => setSection(null), sectionInfo, setSectionPos, nudgeSection, flipSection, sectionAxis, lookAtSection,
     // the last steps of the history, as scenes (a lesson frame that is put away and back keeps them)
     historyJSON(n = 20) { return { undo: undoStack.slice(-n).map(x => SC.toJSON(x.scene)), redo: redoStack.slice(-n).map(x => SC.toJSON(x.scene)) }; },
     setHistory(h, names) {
@@ -5379,9 +5674,10 @@ export function createEditor(el, opts = {}) {
       changed();
     },
     setTool(tl) {
+      xfCancel();
       if (drag || drawing) cancel();
       if (drawing) stopDrawing();
-      tool = tl; lastOp = null; axisLock = null;
+      tool = tl; lastOp = null; axisLock = null; updateSecFrame();
       tc.showX = tc.showY = tc.showZ = true;
       if (tl !== "measure" && measure) { measure = null; guide.visible = false; mlabel.hidden = true; }
       if (tl !== "measure") uscale = null;

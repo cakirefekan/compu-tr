@@ -5,6 +5,16 @@
 // (/__tests/...) get COOP same-origin + COEP, as cakirefekan.com's.
 $root = realpath(__DIR__ . '/../public');
 $path = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
+// Authoring an example model (local only, never on the site): a page on this server POSTs a scene
+// to /__save/examples/<name>.json and it is written to public/examples/<name>.json.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && preg_match('#^/__save/examples/([a-z0-9-]{1,40})\.json$#', $path, $m)) {
+    $body = file_get_contents('php://input');
+    if (strlen($body) > 4000000 || json_decode($body) === null) { http_response_code(400); echo 'bad'; return true; }
+    @mkdir($root . '/examples', 0755, true);
+    file_put_contents($root . '/examples/' . $m[1] . '.json', $body);
+    echo 'saved';
+    return true;
+}
 $embed = str_starts_with($path, '/embed/') || $path === '/embed';
 if (str_starts_with($path, '/__tests/')) {
     header('Cross-Origin-Opener-Policy: same-origin');

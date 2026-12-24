@@ -66,6 +66,14 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   (tekil, sürekli ya da radye; üst yüzü -1,00, kolonlar temele iner). Önce duvar çizenler için Taşıyıcı öner:
   köşelere, T birleşimlerine ve en çok 5 m arayla kolon, duvar boyunca kiriş; duvarlar kiriş altına iner.
   Duvarlar kolon yüzünde biter, kiriş altında durur.
+- Örnek modeller (Kütüphane'de; gömülü çerçevede yok): `public/examples/<ad>.json` sahneleri, `ui.js`
+  `EXAMPLES` listesinde. İlki "İki katlı ev, arazisiyle": taşıyıcılı, mekanları adlı, eşyalı, kırma çatılı bir
+  ev; eş yükselti çizgilerinden arazi, parsel ve imar değerleri, yol, kaldırım, giriş yolu, bahçe duvarı,
+  ağaçlar. Yeni bir örnek yerel önizlemede araçla kurulur ve sayfadan `fetch("/__save/examples/<ad>.json",
+  {method: "POST", body: JSON.stringify(SC.toJSON(scene))})` ile kaydedilir (yalnız `scripts/dev-router.php`
+  ile; sitede bu uç yoktur).
+- Betikle yerleştirme (ders sayfaları, örnekler): `placeItem(tür, ölçüler, nokta, dönüş)` pencere ve kapıyı
+  noktaya en yakın duvar yüzüne, eşyayı kat zeminine koyar; `addRoomAt(nokta, ad)`, `addSlabAt(nokta)`.
 - Araç takımları: Mimari (varsayılan), Kütle, Arazi, Hepsi; seçim kipleri yalnız Hepsi'de görünür.
 - Katlar zincirdir: kat yüksekliği değişince üsttekiler kayar, üst döşemeye uzanan duvar, mekan,
   kolon ve merdivenler birlikte değişir; kat üste kopyalanır (tip kat), alta bodrum eklenir.

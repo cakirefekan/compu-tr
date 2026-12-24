@@ -106,6 +106,12 @@ const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || "
 const TOOL_GROUPS = [["select", "move", "rotate", "scale"], ["wall", "slab", "room", "column", "axis", "parcel"], ["rect", "circle", "line", "spline"], ["offset", "trim", "extend", "fillet"], ["pushpull", "extrude", "inset", "measure"], ["sculpt", "section", "library"]];
 const TOOLS = TOOL_GROUPS.flat();
 const SHAPES = ["box", "cylinder", "sphere", "plane", "groundgrid"];
+// example models in the library: a scene in public/examples/<file>.json
+const EXAMPLES = [
+  { file: "iki-katli-ev", tr: "İki katlı ev, arazisiyle", en: "Two-storey house with its site",
+    tr_note: "10 x 8 m, iki katlı bir ev: kolon ve kirişleri, döşemeleri, U merdiveni, adlandırılmış mekanları, kapı, pencere ve eşyası, kırma çatısı. Eğimli bir arazide, parseli (TAKS, KAKS, çekme mesafeleri), yolu, kaldırımı, giriş yolu, bahçe duvarı ve ağaçlarıyla.",
+    en_note: "A 10 x 8 m two-storey house: its columns and beams, slabs, U stair, named rooms, doors, windows and furniture, hip roof. On a sloping site with its plot (site coverage, floor area ratio, setbacks), street, pavement, path, garden wall and trees." },
+];
 const ACTIONS = ["import", "structure", "roof", "union", "difference", "intersection", "face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip", "round", "chamfer", "assembly", "breakapart", "duplicate", "twin", "repair", "cleanup", "delete"];
 // tool sets: what the toolbar shows. An architect's first lesson does not need the sculpt brush;
 // "all" shows everything (and the selection modes). A lesson's data-tools still decides in a lesson.
@@ -273,6 +279,7 @@ export function createUI(root, opts) {
     const act = b.dataset.act;
     if (b.dataset.mode) { ed.setMode(b.dataset.mode); return; }
     if (b.dataset.view) { ed.setView(b.dataset.view); return; }
+    if (b.dataset.example) { $(".c3-lib").hidden = true; openExample(b.dataset.example); return; }
     // a library item (it has no action of its own): placing it starts
     if (b.dataset.item) { ed.startPlace(b.dataset.item); $(".c3-lib").hidden = true; ed.canvas.focus({ preventScroll: true }); return; }
     if (!act) return;
@@ -390,12 +397,25 @@ export function createUI(root, opts) {
   function toggleLibrary(b) {
     if (!lib.hidden) { lib.hidden = true; return; }
     const items = ["window", "door", "table", "chair", "sofa", "bed", "wardrobe", "shelf", "counter", "stairs", "plant"];
-    lib.innerHTML = `<b>${esc(s.library)}</b><div>${items.map(k => `<button type="button" role="menuitem" data-item="${k}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div>`;
+    lib.innerHTML = `<b>${esc(s.library)}</b><div>${items.map(k => `<button type="button" role="menuitem" data-item="${k}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div>`
+      // example models: whole scenes to open, look round and take apart (not in a lesson's frame)
+      + (opts.embed ? "" : `<b class="c3-libsub">${esc(s.examples)}</b><div class="c3-examples">${EXAMPLES.map(x => `<button type="button" role="menuitem" data-example="${x.file}" data-tipraw="${esc(x[ui === "en" ? "en_note" : "tr_note"])}">${icon("roof")}<span>${esc(x[ui === "en" ? "en" : "tr"])}</span></button>`).join("")}</div>`);
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
     lib.style.left = (r.right - rr.left + 6) + "px"; lib.style.top = Math.max(4, Math.min(rr.height - 300, r.top - rr.top - 40)) + "px";
     lib.hidden = false;
   }
   document.addEventListener("pointerdown", (e) => { if (!lib.hidden && !lib.contains(e.target) && !e.target.closest('[data-act="library"]')) lib.hidden = true; });
+  // an example model replaces the scene (after asking, when there is one)
+  async function openExample(file) {
+    if (ed.scene.objects.length && !confirm(s.example_replace)) return;
+    try {
+      const r = await fetch(new URL("../examples/" + file + ".json", import.meta.url));
+      if (!r.ok) throw new Error(String(r.status));
+      ed.replace(SC.parse(await r.json(), shapeNames()));
+      ed.setView("persp"); ed.frameAll();
+      toast(s.example_open);
+    } catch { toast(s.example_fail, true); }
+  }
 
   // the structure first: the steps of a frame as it is built, each a button; and for walls drawn first,
   // a frame suggested under them

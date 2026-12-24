@@ -15,6 +15,9 @@
 //           flight, the width on an L or a U)
 //   roof:   {outline, pitch, form, overhang, thickness, parapet}  (pitch in degrees; form "flat" |
 //           "shed" | "gable" | "hip"; thickness: the slab, or the eaves' height on a sloped roof)
+//   beam:   {path: [[x, y], [x, y]], width, depth}  (kiriş: its top at the object's z, the slab's top
+//           above it; it hangs depth under it, width across its axis)
+//   footing: {outline, thickness}  (temel: a pad, a strip or a raft; its top at the object's z)
 import * as M from "./mesh.js";
 
 export const RECIPES = {
@@ -24,6 +27,8 @@ export const RECIPES = {
   column: { perPiece: ["height"], perType: ["width", "depth"] },
   stairs: { perPiece: ["rise", "run", "width", "shape", "landing"], perType: [] },
   roof: { perPiece: ["outline", "pitch", "form", "overhang", "thickness", "parapet"], perType: [] },
+  beam: { perPiece: ["path"], perType: ["width", "depth"] },
+  footing: { perPiece: ["outline"], perType: ["thickness"] },
 };
 // (the library's stairs, an item with a step count, keep their own recipe: they are not sized)
 export const isSized = (r) => !!(r && RECIPES[r.type] && !(r.type === "stairs" && r.params && r.params.steps != null));
@@ -317,6 +322,12 @@ export function make(r) {
     if (p.round) return M.cylinder(w / 2, h, 32);
     return prism([[[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]]], 0, h);
   }
+  if (r.type === "beam") {
+    const [a, b] = (p.path && p.path.length >= 2 ? p.path : [[0, 0], [100, 0]]), w = Math.max(1, p.width || 25), d = Math.max(1, p.depth || 50);
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = [-(b[1] - a[1]) / L * w / 2, (b[0] - a[0]) / L * w / 2];
+    return prism([[[a[0] + n[0], a[1] + n[1]], [a[0] - n[0], a[1] - n[1]], [b[0] - n[0], b[1] - n[1]], [b[0] + n[0], b[1] + n[1]]]], -d, d);
+  }
+  if (r.type === "footing") return prism([p.outline || [[0, 0], [100, 0], [100, 100], [0, 100]]], -Math.max(1, p.thickness || 60), Math.max(1, p.thickness || 60));
   if (r.type === "stairs") return join(stairPlan(p).pieces.map(([ring, at, c0, c1]) => sweep(ring, at, c0, c1)));
   if (r.type === "roof") {
     const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), form = p.form || "flat";
@@ -406,6 +417,11 @@ export function measures(r) {
     const w = p.width, d = p.round ? p.width : p.depth, a = p.round ? Math.PI * w * w / 4 : w * d;
     return { width: w, depth: d, height: p.height, area: a, volume: a * p.height };
   }
+  if (r.type === "beam") {
+    const [a, b] = p.path || [[0, 0], [100, 0]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return { length: L, width: p.width, depth: p.depth, volume: L * p.width * p.depth };
+  }
+  if (r.type === "footing") { const A = polyArea(p.outline || []); return { area: A, thickness: p.thickness, volume: A * p.thickness }; }
   if (r.type === "stairs") {
     const s = stairPlan(p), blondel = 2 * s.r + s.g;
     return { risers: s.n, riser: s.r, tread: s.g, blondel, ok: blondel >= 60 && blondel <= 65 && s.r <= 19 && s.g >= 25,

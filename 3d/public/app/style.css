@@ -200,3 +200,12 @@ button, input, select { font: inherit; color: inherit; }
   .c3-modes button, .c3-views button { padding: 4px 6px; font-size: 12px; }
   .c3-views [data-view="persp"] { display: none; }
 }
+/* a row of small buttons (Make from the drawing, the structure steps) */
+.c3-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+/* the structure first: its steps */
+.c3-stmenu { width: 300px; max-height: calc(100% - 16px); overflow: auto; font-size: 13px; }
+.c3-stmenu p { margin: 0; }
+.c3-steps { margin: 0; padding: 0 0 0 0; list-style: none; display: grid; gap: 8px; }
+.c3-steps li { display: grid; gap: 2px; }
+.c3-steps .c3-muted { font-size: 12px; }
+.c3-stmenu hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }

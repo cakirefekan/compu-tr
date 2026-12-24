@@ -1473,6 +1473,183 @@ export function createEditor(el, opts = {}) {
     emit("notice", "slab_filled");
     return o;
   }
+  // ---------- the structure first: axes -> columns -> beams -> slab -> infill walls; foundations ----------
+  // As a frame is built: columns on the grid, beams from column to column with their top at the slab's
+  // top, the slab on the beams, and the walls laid last between the columns, under the beams.
+  const BEAM = { width: 25, depth: 50 }, FOOT = { top: 100, thickness: 60 };
+  const storeyHere = () => { const o = objById(inside); return o ? (o.kind === "storey" ? o : SC.storeyOf(scene, o)) : null; };
+  const onStorey = (o, st) => ((SC.storeyOf(scene, o) || {}).id || "") === ((st || {}).id || "");
+  const levelOf = (st) => (st ? st.elevation || 0 : 0), heightOf = (st) => (st ? st.height || 300 : 300);
+  function worldXY(o, q) { const v = V([q[0], q[1], 0]).applyMatrix4(SC.matrixOf(o)); return [v.x, v.y]; }
+  function beamObject(a, b, st, w = BEAM.width, d = BEAM.depth) {
+    const top = levelOf(st) + heightOf(st), c = [r4((a[0] + b[0]) / 2), r4((a[1] + b[1]) / 2), r4(top)];
+    const recipe = { type: "beam", params: { path: [[r4(a[0] - c[0]), r4(a[1] - c[1])], [r4(b[0] - c[0]), r4(b[1] - c[1])]], width: w, depth: d } };
+    const twin = scene.objects.find(x => x.kind === "beam" && x.recipe && x.recipe.params.width === w && x.recipe.params.depth === d);
+    return { id: SC.newId(), name: SC.uniqueName(scene.objects, KINDS.beam[opts.ui === "en" ? "en" : "tr"]), kind: "beam", color: "#cfc9bf", pos: c, rot: [0, 0, 0],
+      mesh: R.make(recipe), type: twin ? twin.type : SC.newId("t"), parent: st ? st.id : home(), made: "", recipe };
+  }
+  const beamsOf = (st) => scene.objects.filter(o => o.kind === "beam" && R.isSized(o.recipe) && !hiddenOf(o) && onStorey(o, st)).map(o => ({ o, a: worldXY(o, o.recipe.params.path[0]), b: worldXY(o, o.recipe.params.path[1]), w: o.recipe.params.width, d: o.recipe.params.depth }));
+  const columnsOf = (st) => scene.objects.filter(o => o.kind === "column" && !hiddenOf(o) && onStorey(o, st)).map(o => ({ o, c: [o.pos[0], o.pos[1]] }));
+  // beams from column to column: two columns on one line (along x or y), nothing between them
+  function placeBeams() {
+    const st = storeyHere(), cols = columnsOf(st);
+    if (cols.length < 2) return { err: "st_need_cols" };
+    const have = beamsOf(st), same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1;
+    const before = snapshot(), made = [];
+    for (let i = 0; i < cols.length; i++) for (let j = i + 1; j < cols.length; j++) {
+      const a = cols[i].c, b = cols[j].c, L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (L < 50 || L > 1200 || (Math.abs(a[0] - b[0]) > 1 && Math.abs(a[1] - b[1]) > 1)) continue;
+      if (cols.some((k, n) => n !== i && n !== j && P2.pointSegDist(k.c, a, b) < 1)) continue;
+      if (have.some(h => (same(h.a, a) && same(h.b, b)) || (same(h.a, b) && same(h.b, a)))) continue;
+      made.push(beamObject(a, b, st));
+    }
+    if (!made.length) return { err: "st_no_beams" };
+    scene.objects.push(...made);
+    fitWalls(st);
+    sel = made.map(o => ({ id: o.id })); mode = "object"; emit("mode", mode);
+    rebuildAll(); commit(before); emit("select", sel);
+    return { made: made.length };
+  }
+  // the slab on the beams: the outline of the frame, to the beams' outer faces, its top at their top
+  function slabOnBeams() {
+    const st = storeyHere(), bs = beamsOf(st);
+    if (!bs.length) return { err: "st_need_beams" };
+    const ol = P2.outlineOf(bs.map(b => ({ pts: [b.a, b.b], closed: false })), 1);
+    if (!ol) return { err: "st_no_frame" };
+    const w = Math.max(...bs.map(b => b.w)), out = P2.offset(ol, w / 2, true);
+    const up = storeysUp().find(x => (x.elevation || 0) > levelOf(st) + 1);
+    const before = snapshot(), o = slabObject(out, up || st);
+    o.pos[2] = r4(levelOf(st) + heightOf(st) - WALL_T);
+    scene.objects.push(o);
+    sel = [{ id: o.id }]; mode = "object"; emit("mode", mode);
+    rebuildAll(); commit(before); emit("select", sel);
+    return { made: 1 };
+  }
+  // the walls laid last: under each beam, from column to column (the join stops them at the faces),
+  // as high as the beam's underside; outer walls on the frame's outline, partitions inside it
+  function infillWalls() {
+    const st = storeyHere(), bs = beamsOf(st);
+    if (!bs.length) return { err: "st_need_beams" };
+    const ol = P2.outlineOf(bs.map(b => ({ pts: [b.a, b.b], closed: false })), 1) || [];
+    const onOutline = (b) => ol.some((p, i) => { const q = ol[(i + 1) % ol.length]; return P2.pointSegDist(b.a, p, q) < 1 && P2.pointSegDist(b.b, p, q) < 1; });
+    const walls = scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && onStorey(o, st));
+    const under = (b) => walls.some(wl => { const p = wl.recipe.params.path.map(q => worldXY(wl, q)); return p.some((x, i) => i + 1 < p.length && P2.pointSegDist([(b.a[0] + b.b[0]) / 2, (b.a[1] + b.b[1]) / 2], x, p[i + 1]) < b.w / 2 + 1); });
+    const before = snapshot(), made = [], lvl = levelOf(st);
+    for (const b of bs) {
+      if (under(b)) continue;
+      const T = onOutline(b) ? WALL_TYPES.outer : WALL_TYPES.inner, H = r4(heightOf(st) - b.d);
+      const c = [r4((b.a[0] + b.b[0]) / 2), r4((b.a[1] + b.b[1]) / 2), r4(lvl)];
+      const recipe = { type: "wall", params: { path: [[r4(b.a[0] - c[0]), r4(b.a[1] - c[1])], [r4(b.b[0] - c[0]), r4(b.b[1] - c[1])]], closed: false, thickness: T, height: H } };
+      const type = (scene.objects.concat(made).find(x => x.kind === "wall" && x.recipe && x.recipe.params.thickness === T) || {}).type || SC.newId("t");
+      made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), KINDS.wall[opts.ui === "en" ? "en" : "tr"]), kind: "wall", color: "#e8e1d6", pos: c, rot: [0, 0, 0], mesh: R.make(recipe), parent: st ? st.id : home(), made: "", recipe, type });
+    }
+    if (!made.length) return { err: "st_walls_there" };
+    scene.objects.push(...made);
+    sel = made.map(o => ({ id: o.id })); mode = "object"; emit("mode", mode);
+    rebuildAll(); commit(before); emit("select", sel);
+    return { made: made.length };
+  }
+  // walls under a beam stand up to its underside (a wall is laid after the frame is cast)
+  function fitWalls(st) {
+    const bs = beamsOf(st);
+    if (!bs.length) return;
+    for (const o of scene.objects) {
+      if (o.kind !== "wall" || !R.isSized(o.recipe) || !onStorey(o, st)) continue;
+      const p = o.recipe.params.path.map(q => worldXY(o, q)), segs = p.slice(0, o.recipe.params.closed ? p.length : p.length - 1).map((a, i) => [a, p[(i + 1) % p.length]]);
+      // every piece of the wall runs under a beam -> the lowest underside over it
+      let low = Infinity;
+      const all = segs.every(([a, b]) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], hit = bs.filter(x => P2.pointSegDist(m, x.a, x.b) < x.w / 2 + o.recipe.params.thickness / 2 + 1); hit.forEach(x => { low = Math.min(low, x.o.pos[2] - x.d); }); return hit.length; });
+      if (!all || !Number.isFinite(low)) continue;
+      const H = r4(low - floorOf(o));
+      if (H > 1 && Math.abs(H - o.recipe.params.height) > 0.5) { o.recipe = { ...o.recipe, params: { ...o.recipe.params, height: H } }; o.mesh = R.make(o.recipe); o.cut = []; }
+    }
+  }
+  // foundations under the lowest storey, their top 1 m under its floor: "pad" (tekil) under each column,
+  // "strip" (sürekli) under the walls, "raft" (radye) under the whole building; the columns go down to them
+  function foundations(kind) {
+    const st = storeysUp()[0] || null, lvl = levelOf(st), top = lvl - FOOT.top, T = FOOT.thickness;
+    const cols = columnsOf(st), walls = scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && !hiddenOf(o) && onStorey(o, st));
+    const outlines = [];
+    if (kind === "pad") {
+      if (!cols.length) return { err: "st_need_cols" };
+      for (const c of cols) { const p = c.o.recipe ? c.o.recipe.params : {}, h = Math.max(p.width || 30, p.depth || 30) / 2 + 60; outlines.push([[c.c[0] - h, c.c[1] - h], [c.c[0] + h, c.c[1] - h], [c.c[0] + h, c.c[1] + h], [c.c[0] - h, c.c[1] + h]]); }
+    } else if (kind === "strip") {
+      if (!walls.length) return { err: "st_need_walls" };
+      for (const o of walls) for (const ring of R.wallFootprint({ ...o.recipe.params, thickness: o.recipe.params.thickness + 60, justify: o.recipe.params.justify })) outlines.push(ring.map(q => worldXY(o, q)));
+    } else {
+      let g = [];
+      try { g = AR.grossOutline(scene, st ? st.id : ""); } catch { g = []; }
+      if (!g.length) return { err: "st_need_walls" };
+      for (const q of g) outlines.push(P2.offset(q.outline, 50, true));
+    }
+    const before = snapshot(), made = [];
+    const strips = kind === "strip";
+    // a strip under a ring of walls is one ring (outer and inner outline), not two plates
+    const groups = strips ? walls.map(o => R.wallFootprint({ ...o.recipe.params, thickness: o.recipe.params.thickness + 60 }).map(r => r.map(q => worldXY(o, q)))) : outlines.map(o => [o]);
+    for (const loops of groups) {
+      const b = M.bounds(loops[0].map(q => [q[0], q[1], 0])), c = [r4((b.lo[0] + b.hi[0]) / 2), r4((b.lo[1] + b.hi[1]) / 2), r4(top)];
+      const loc = loops.map(l => l.map(q => [r4(q[0] - c[0]), r4(q[1] - c[1])]));
+      const recipe = { type: "footing", params: { outline: loc[0], thickness: T } };
+      const mesh = loc.length > 1 ? (() => { const v = [], f = [[]]; loc.forEach((l, k) => { const ring = k === 0 ? P2.ccw(l) : P2.ccw(l).reverse(); f[0].push(ring.map(([x, y]) => { v.push([x, y, -T]); return v.length - 1; })); }); return M.pushPull({ v, f }, 0, T).mesh; })() : R.make(recipe);
+      const o = { id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), t("found_" + kind)), kind: "foundation", color: "#b9b2a6", pos: c, rot: [0, 0, 0], mesh, type: SC.newId("t"), parent: st ? st.id : home(), made: "" };
+      if (loc.length === 1) o.recipe = recipe;
+      made.push(o);
+    }
+    // the columns of the lowest storey start on the foundation (the starter bars, filiz, tie them)
+    for (const c of cols) { const o = c.o; if (o.recipe && Math.abs(o.pos[2] - lvl) < 1) { o.pos = [o.pos[0], o.pos[1], r4(top)]; o.recipe = { ...o.recipe, params: { ...o.recipe.params, height: r4(o.recipe.params.height + FOOT.top) } }; o.mesh = R.make(o.recipe); } }
+    scene.objects.push(...made);
+    sel = made.map(o => ({ id: o.id })); mode = "object"; emit("mode", mode);
+    rebuildAll(); commit(before); emit("select", sel);
+    return { made: made.length };
+  }
+  // the structure for walls drawn first: columns at the corners, at the T's and along long walls (every
+  // 5 m at most), beams along the walls from column to column; the walls become infill under them
+  function suggestStructure() {
+    const st = storeyHere(), walls = scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && !hiddenOf(o) && onStorey(o, st));
+    if (!walls.length) return { err: "st_need_walls" };
+    // each wall's axis (its centre line, whatever side it was drawn on)
+    const axes = walls.map(o => {
+      const p = o.recipe.params, path = p.path.map(q => worldXY(o, q)), [l, r] = R.wallSides(p), mid = (l - r) / 2;
+      let ax = path;
+      if (Math.abs(mid) > 1e-6) { const d = p.closed ? (P2.signedArea(path) > 0 ? -mid : mid) : mid; ax = P2.offset(path, d, !!p.closed); }
+      return { o, ax, closed: !!p.closed, T: p.thickness };
+    });
+    const segs = axes.flatMap(a => a.ax.slice(0, a.closed ? a.ax.length : a.ax.length - 1).map((p, i) => ({ a: p, b: a.ax[(i + 1) % a.ax.length], T: a.T })));
+    const nodes = [];
+    const add = (p) => { if (!nodes.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < 30)) nodes.push(p); };
+    // a T first: an end of one wall on the middle of another gets its column on the other's axis
+    for (const g of segs) for (const e of [g.a, g.b]) for (const h of segs) {
+      if (h === g || Math.hypot(e[0] - h.a[0], e[1] - h.a[1]) < 1 || Math.hypot(e[0] - h.b[0], e[1] - h.b[1]) < 1) continue;
+      const f = P2.perpFoot(e, h.a, h.b); if (f && P2.pointSegDist(e, h.a, h.b) < h.T / 2 + g.T / 2 + 1 && P2.pointSegDist(f, h.a, h.b) < 1) add(f);
+    }
+    for (const g of segs) { add(g.a); add(g.b); }
+    // on an axis piece: a node within its wall's band (a T's column sits on the other wall's axis)
+    const onSeg = (p, g) => P2.pointSegDist(p, g.a, g.b) < Math.max(g.T / 2, 15) + 1;
+    // long walls: columns at most 5 m apart
+    for (const g of segs) {
+      const on = nodes.filter(p => onSeg(p, g)).map(p => ({ p, t: Math.hypot(p[0] - g.a[0], p[1] - g.a[1]) })).sort((x, y) => x.t - y.t);
+      for (let i = 0; i + 1 < on.length; i++) { const L = on[i + 1].t - on[i].t, n = Math.ceil(L / 500); for (let k = 1; k < n; k++) { const u = (on[i].t + L * k / n) / Math.hypot(g.b[0] - g.a[0], g.b[1] - g.a[1]); add([g.a[0] + (g.b[0] - g.a[0]) * u, g.a[1] + (g.b[1] - g.a[1]) * u]); } }
+    }
+    const before = snapshot(), made = [], lvl = levelOf(st), H = Math.max(WALL_T, heightOf(st) - WALL_T), have = columnsOf(st);
+    const cw = Math.max(30, ...segs.map(g => g.T));
+    const twin = scene.objects.find(o => o.kind === "column" && o.recipe && o.recipe.params.width === cw && o.recipe.params.depth === cw);
+    const colType = twin ? twin.type : SC.newId("t");
+    for (const p of nodes) {
+      if (have.some(c => Math.hypot(c.c[0] - p[0], c.c[1] - p[1]) < 20)) continue;
+      const recipe = { type: "column", params: { width: cw, depth: cw, height: H } };
+      made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), KINDS.column[opts.ui === "en" ? "en" : "tr"]), kind: "column", color: "#d9d4cb", pos: [r4(p[0]), r4(p[1]), r4(lvl)], rot: [0, 0, 0], mesh: R.make(recipe), type: colType, parent: st ? st.id : home(), made: "", recipe });
+    }
+    // beams along each axis piece, between the columns on it
+    for (const g of segs) {
+      const on = nodes.filter(p => onSeg(p, g)).map(p => ({ p, t: Math.hypot(p[0] - g.a[0], p[1] - g.a[1]) })).sort((x, y) => x.t - y.t);
+      for (let i = 0; i + 1 < on.length; i++) if (on[i + 1].t - on[i].t > 1) made.push(beamObject(on[i].p, on[i + 1].p, st, Math.max(BEAM.width, Math.min(g.T, 30))));
+    }
+    scene.objects.push(...made);
+    fitWalls(st);
+    sel = made.map(o => ({ id: o.id })); mode = "object"; emit("mode", mode);
+    rebuildAll(); commit(before); emit("select", sel);
+    return { columns: made.filter(o => o.kind === "column").length, beams: made.filter(o => o.kind === "beam").length };
+  }
   // a grid line (aks): a named guide line; along x it is numbered (1, 2...), along y lettered (A, B...)
   function addAxis(a, b) {
     const d = M.sub(b, a);
@@ -1889,6 +2066,7 @@ export function createEditor(el, opts = {}) {
       pos: kind === "slab" ? [c[0], c[1], r4(c[2] - T)] : c, rot: [0, 0, 0], mesh: R.make(recipe), parent: home(), made: "", recipe,
       type: (kind === "wall" && (scene.objects.find(x => x.kind === "wall" && x.recipe && x.recipe.params.thickness === T) || {}).type) || SC.newId("t") };
     scene.objects.push(o);
+    if (kind === "wall") fitWalls(SC.storeyOf(scene, o));
     mode = "object"; emit("mode", mode);
     sel = [{ id: o.id }];
     rebuildAll(); commit(before); emit("select", sel);
@@ -3531,6 +3709,18 @@ export function createEditor(el, opts = {}) {
       const toL = (o) => { const Mi = SC.matrixOf(o).invert(); return (p) => { const q = V([p[0], p[1], 0]).applyMatrix4(Mi); return [r4(q.x), r4(q.y)]; }; };
       let res;
       try { res = R.trimJoins(all.map(o => ({ path: o.recipe.params.path.map(toW(o)), closed: !!o.recipe.params.closed, thickness: o.recipe.params.thickness, justify: o.recipe.params.justify }))); } catch { continue; }
+      // an infill wall between columns stops at their faces (an end inside a column comes back to it)
+      const cols = columnOutlines((SC.storeyOf(scene, walls[0]) || {}).id || "");
+      if (cols.length) res.forEach((r, i) => {
+        if (!r || all[i].recipe.params.closed) return;
+        for (const k of [0, r.path.length - 1]) {
+          const E = r.path[k], P = r.path[k === 0 ? 1 : k - 1], C = cols.find(c => M.inPoly(E, c));
+          if (!C || M.inPoly(P, C)) continue;
+          let best = null;
+          C.forEach((a, j) => { const x = P2.segX(P, E, a, C[(j + 1) % C.length], 1e-9); if (x && (!best || x.t < best.t)) best = x; });
+          if (best) r.path[k] = best.p;
+        }
+      });
       all.forEach((o, i) => {
         if (o.recipe.params.closed || !res[i]) return;
         const j = res[i].path.map(toL(o)), same = JSON.stringify(j) === JSON.stringify(o.recipe.params.path);
@@ -3545,6 +3735,17 @@ export function createEditor(el, opts = {}) {
       });
     }
     return changed;
+  }
+  // the columns of a storey from above (world x, y): their outlines
+  function columnOutlines(storeyId) {
+    const out = [];
+    for (const o of scene.objects) {
+      if (o.kind !== "column" || hiddenOf(o) || ((SC.storeyOf(scene, o) || {}).id || "") !== storeyId) continue;
+      const p = (o.recipe && o.recipe.params) || {}, w = p.width || 30, d = p.round ? w : p.depth || 30, Mw = SC.matrixOf(o);
+      const ring = p.round ? Array.from({ length: 16 }, (_, i) => [Math.cos(i * Math.PI / 8) * w / 2, Math.sin(i * Math.PI / 8) * w / 2]) : [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]];
+      out.push(ring.map(([x, y]) => { const v = V([x, y, 0]).applyMatrix4(Mw); return [v.x, v.y]; }));
+    }
+    return out;
   }
   // new sizes for an item: scope "all": all its twins (the same type) change; "one": this one alone
   function setItemParams(id, params, scope) {
@@ -3902,7 +4103,7 @@ export function createEditor(el, opts = {}) {
     get placing() { return placing; },
     setSection, get section() { return section; },
     roundSelection: (kind) => { lastRound = null; return roundSelection(kind, null); },
-    fromDrawing, importDrawing, addUnderlay, underlayScale, backToSized, makeTwins, setRecipeParams, roofSelection, isHidden: (o) => hiddenOf(o), setMaquette, get maquette() { return maquette; }, exportSheet, setStorey, copyStorey, addStoreyBelow, setWallOpts, get wallOpts() { return { ...wallOpts }; }, WALL_TYPES, setNorth, clearGuides, get guideCount() { return (scene.guides || []).length; }, guestOffsets, setGuestOffset, get north() { return (scene && scene.north) || 0; },
+    fromDrawing, importDrawing, addUnderlay, underlayScale, placeBeams, slabOnBeams, infillWalls, foundations, suggestStructure, backToSized, makeTwins, setRecipeParams, roofSelection, isHidden: (o) => hiddenOf(o), setMaquette, get maquette() { return maquette; }, exportSheet, setStorey, copyStorey, addStoreyBelow, setWallOpts, get wallOpts() { return { ...wallOpts }; }, WALL_TYPES, setNorth, clearGuides, get guideCount() { return (scene.guides || []).length; }, guestOffsets, setGuestOffset, get north() { return (scene && scene.north) || 0; },
     // a storey with all that stands in it (asked first in the panel)
     deleteStorey(id) {
       const st = objById(id);

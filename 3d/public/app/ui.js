@@ -44,6 +44,7 @@ const ICONS = {
   save_json: '<path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/>',
   open_json: '<path d="M3 6h6l2 2h10v11H3z"/>',
   import: '<path d="M4 4h10l6 6v10H4z"/><path d="M14 4v6h6M8 15h8M12 11v8"/>',
+  structure: '<path d="M5 21V7M19 21V7M3 7h18M3 12h18"/><path d="M8 21v-5h8v5"/>',
   offset: '<path d="M4 18V8a4 4 0 0 1 4-4h10"/><path d="M8 20V12a4 4 0 0 1 4-4h8" stroke-dasharray="2 2"/>',
   trim: '<path d="M4 12h16M12 4v16"/><path d="M15 9l5-5M15 4l5 5"/>',
   extend: '<path d="M4 12h10M18 4v16"/><path d="M11 9l3 3-3 3"/>',
@@ -105,11 +106,11 @@ const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || "
 const TOOL_GROUPS = [["select", "move", "rotate", "scale"], ["wall", "slab", "room", "column", "axis", "parcel"], ["rect", "circle", "line", "spline"], ["offset", "trim", "extend", "fillet"], ["pushpull", "extrude", "inset", "measure"], ["sculpt", "section", "library"]];
 const TOOLS = TOOL_GROUPS.flat();
 const SHAPES = ["box", "cylinder", "sphere", "plane", "groundgrid"];
-const ACTIONS = ["import", "roof", "union", "difference", "intersection", "face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip", "round", "chamfer", "assembly", "breakapart", "duplicate", "twin", "repair", "cleanup", "delete"];
+const ACTIONS = ["import", "structure", "roof", "union", "difference", "intersection", "face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip", "round", "chamfer", "assembly", "breakapart", "duplicate", "twin", "repair", "cleanup", "delete"];
 // tool sets: what the toolbar shows. An architect's first lesson does not need the sculpt brush;
 // "all" shows everything (and the selection modes). A lesson's data-tools still decides in a lesson.
 const TOOLSETS = {
-  arch: ["select", "move", "rotate", "wall", "slab", "room", "column", "axis", "rect", "line", "offset", "trim", "extend", "fillet", "pushpull", "measure", "section", "library", "import", "roof", "duplicate", "twin", "assembly", "delete"],
+  arch: ["select", "move", "rotate", "wall", "slab", "room", "column", "axis", "rect", "line", "offset", "trim", "extend", "fillet", "pushpull", "measure", "section", "library", "import", "structure", "roof", "duplicate", "twin", "assembly", "delete"],
   mass: ["select", "move", "rotate", "scale", "rect", "circle", "line", "pushpull", "extrude", "inset", "measure", "section", "box", "cylinder", "sphere", "union", "difference", "intersection", "assembly", "breakapart", "duplicate", "twin", "delete"],
   site: ["select", "move", "line", "spline", "measure", "section", "parcel", "import", "groundgrid", "face_from", "terrain", "stamp", "drape", "delete"],
   all: null,
@@ -324,6 +325,7 @@ export function createUI(root, opts) {
     else if (act === "export_obj") exportFile("obj");
     else if (act === "save_json") X.download(new Blob([JSON.stringify(SC.toJSON(ed.scene), null, 1)], { type: "application/json" }), fileBase() + ".json");
     else if (act === "open_json") fileIn.click();
+    else if (act === "structure") toggleStructure(b);
     else if (act === "import") { fileIn.accept = ".dxf,image/png,image/jpeg,image/webp"; fileIn.click(); fileIn.accept = ".json,application/json,.dxf,image/png,image/jpeg,image/webp"; }
     else if (act === "new") { if (!ed.scene.objects.length || confirm(s.new_scene)) ed.replace({ objects: [] }); }
     else if (act === "share") opts.onShare?.();
@@ -395,6 +397,38 @@ export function createUI(root, opts) {
   }
   document.addEventListener("pointerdown", (e) => { if (!lib.hidden && !lib.contains(e.target) && !e.target.closest('[data-act="library"]')) lib.hidden = true; });
 
+  // the structure first: the steps of a frame as it is built, each a button; and for walls drawn first,
+  // a frame suggested under them
+  const stMenu = document.createElement("div");
+  stMenu.className = "c3-menu c3-stmenu"; stMenu.hidden = true; root.appendChild(stMenu);
+  function toggleStructure(b) {
+    if (!stMenu.hidden) { stMenu.hidden = true; return; }
+    const step = (n, k, btns) => `<li><b>${n}. ${esc(s["st_" + k])}</b><span class="c3-muted">${esc(s["st_" + k + "_note"])}</span><div class="c3-btns">${btns}</div></li>`;
+    const b2 = (k, l, tip) => `<button type="button" class="c3-mini" data-st="${k}"${tip ? ` data-tipraw="${esc(tip)}"` : ""}>${esc(l)}</button>`;
+    stMenu.innerHTML = `<b>${esc(s.st_title)}</b><p class="c3-muted">${esc(s.st_intro)}</p><ol class="c3-steps">
+      ${step(1, "grid", b2("tool:axis", tips.axis[0]) + b2("tool:column", tips.column[0]))}
+      ${step(2, "beams", b2("beams", s.st_beams_do))}
+      ${step(3, "slab", b2("slab", s.st_slab_do))}
+      ${step(4, "walls", b2("walls", s.st_walls_do))}
+      ${step(5, "found", b2("found:pad", s.found_pad, s.found_pad_tip) + b2("found:strip", s.found_strip, s.found_strip_tip) + b2("found:raft", s.found_raft, s.found_raft_tip))}
+      </ol><hr><b>${esc(s.st_suggest)}</b><p class="c3-muted">${esc(s.st_suggest_note)}</p>${b2("suggest", s.st_suggest_do)}`;
+    const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
+    stMenu.style.left = (r.right - rr.left + 8) + "px"; stMenu.style.top = "8px";
+    stMenu.hidden = false;
+    // beside the button, as low as it fits
+    stMenu.style.top = Math.max(8, Math.min(r.top - rr.top, rr.height - stMenu.offsetHeight - 8)) + "px";
+  }
+  stMenu.addEventListener("click", (e) => {
+    const x = e.target.closest("[data-st]");
+    if (!x) return;
+    const k = x.dataset.st;
+    if (k.startsWith("tool:")) { ed.setTool(k.slice(5)); stMenu.hidden = true; return; }
+    const r = k === "beams" ? ed.placeBeams() : k === "slab" ? ed.slabOnBeams() : k === "walls" ? ed.infillWalls() : k === "suggest" ? ed.suggestStructure() : k.startsWith("found:") ? ed.foundations(k.slice(6)) : null;
+    if (!r) return;
+    if (r.err) { toast(s[r.err] || r.err, true); return; }
+    toast(k === "suggest" ? s.st_suggested.replace("{c}", r.columns).replace("{b}", r.beams) : s.st_done.replace("{n}", r.made));
+  });
+  document.addEventListener("pointerdown", (e) => { if (!stMenu.hidden && !stMenu.contains(e.target) && !e.target.closest('[data-act="structure"]')) stMenu.hidden = true; });
   // the hand-in: a plan, the four elevations, the maquette look, a PNG sheet at a scale
   const sheetMenu = document.createElement("div");
   sheetMenu.className = "c3-menu c3-sheetmenu"; sheetMenu.hidden = true; root.appendChild(sheetMenu);
@@ -443,7 +477,7 @@ export function createUI(root, opts) {
     const sc = ed.scene, here = ed.inside && sc.objects.find(o => o.id === ed.inside);
     const st = here ? (here.kind === "storey" ? here : SC.storeyOf(sc, here)) : sc.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0))[0] || null;
     if (!sc.objects.some(o => !ed.isHidden(o) && o.mesh && (o.mesh.f.length))) return null;
-    const hidden = new Set(sc.objects.filter(o => ed.isHidden(o) || o.kind === "underlay" || o.kind === "guide").map(o => o.id));
+    const hidden = new Set(sc.objects.filter(o => ed.isHidden(o) || o.kind === "underlay" || o.kind === "guide" || o.kind === "foundation").map(o => o.id));
     const rooms = sc.objects.filter(o => o.kind === "room" && !ed.isHidden(o) && (!st || SC.storeyOf(sc, o) === st)).map(o => {
       const b = M.bounds(SC.worldMesh(o).v); return { name: o.name, area: AR.roomArea(o) / 1e4, at: [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2] };
     });

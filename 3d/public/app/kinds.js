@@ -12,6 +12,11 @@ export const KINDS = {
   column:    { tr: "Kolon", en: "Column", together: true },
   beam:      { tr: "Kiriş", en: "Beam", together: true },
   foundation: { tr: "Temel", en: "Foundation" },
+  rebar:     { tr: "Filiz", en: "Starter bars", together: true },
+  lintel:    { tr: "Lento / hatıl", en: "Lintel / tie band" },
+  layer:     { tr: "Döşeme katmanı", en: "Floor layer", together: true },
+  roofpart:  { tr: "Çatı elemanı", en: "Roof member", together: true },
+  railing:   { tr: "Korkuluk", en: "Railing", together: true },
   stairs:    { tr: "Merdiven", en: "Stairs", together: true },
   window:    { tr: "Pencere", en: "Window", guest: true, together: true },
   door:      { tr: "Kapı", en: "Door", guest: true, together: true },
@@ -44,4 +49,5 @@ export function kindByName(name) {
 }
 // the kind a library item is
 export const LIB_KIND = { window: "window", door: "door", table: "furniture", chair: "furniture", sofa: "furniture", bed: "furniture", wardrobe: "furniture",
-  shelf: "furniture", counter: "furniture", stairs: "stairs", plant: "plant" };
+  shelf: "furniture", counter: "furniture", stairs: "stairs", plant: "plant",
+  wc: "furniture", basin: "furniture", shower: "furniture", bath: "furniture", sink: "furniture", hob: "furniture" };

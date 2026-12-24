@@ -60,15 +60,62 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Duvarlar bir ağdır: taşınan duvarla köşede ya da T'de birleşen duvarların uçları birlikte gelir; tıkla
   yapılan mekanlar yeni duvarlara göre yeniden dolar. Döşeme duvarların içine tıklanınca dış yüzlere kadar
   dolar; Kat ekle yeni kata alttakinin döşemesini koyar.
-- Taşıyıcı (yapının yükseldiği sırayla): akslar ve kolonlar; Kirişleri koy (aynı akstaki komşu kolonlar
-  arasına 25/50, üst yüzü döşeme üstünde); Döşemeyi koy (kirişlerin dış yüzüne kadar, üst katın kotunda);
-  Duvarları ör (her kirişin altına, kolon yüzünden kolon yüzüne, kiriş altına kadar dolgu duvar); Temel
-  (tekil, sürekli ya da radye; üst yüzü -1,00, kolonlar temele iner). Önce duvar çizenler için Taşıyıcı öner:
-  köşelere, T birleşimlerine ve en çok 5 m arayla kolon, duvar boyunca kiriş; duvarlar kiriş altına iner.
-  Duvarlar kolon yüzünde biter, kiriş altında durur.
-- Örnek modeller (Kütüphane'de; gömülü çerçevede yok): `public/examples/<ad>.json` sahneleri, `ui.js`
-  `EXAMPLES` listesinde. İlki "İki katlı ev, arazisiyle": taşıyıcılı, mekanları adlı, eşyalı, kırma çatılı bir
-  ev; eş yükselti çizgilerinden arazi, parsel ve imar değerleri, yol, kaldırım, giriş yolu, bahçe duvarı,
+- Taşıyıcı (yapının yükseldiği sırayla; bir şantiye şefinin gözden geçirmesiyle): 1) akslar ve kolon yerleri;
+  2) temel: tekil (aralarında 30/60 bağ kirişleri), aks boyunca sürekli ya da radye; üst yüzü -1,00, kolonlar
+  temele iner, her kolonda filiz (en az %1 donatı: 30/30 için 6Ø16, 80 cm bindirme); "Filizleri göster"
+  zemin kat kolonlarını gizler; zemin kat kirişleri (25/50, üstü ±0,00) ve 15 cm zemin döşemesi; 3) kat
+  kirişleri (25/50, aynı akstaki komşu kolonlar arası, 2 m'den kısa kiriş yok); 4) döşeme (tabliye, 15 cm,
+  kirişlerin dış yüzüne kadar); 5) dolgu duvarlar (kolon yüzünden kolon yüzüne, kiriş altına kadar).
+  Üst katta "Taşıyıcı öner" alttaki kolonları sürdürür (kolon kolona oturur, döşemeden filiz çıkar);
+  zemin katta duvarlara göre köşelere, T'lere (başka kolona 2 m'den yakın değilse) ve 6 m'den uzun
+  açıklıklara kolon koyar, kolonları pencere ve kapıların dışına alır. Çatı taşıyıcıya oturur: en üst katın
+  çatı döşemesine (yoksa kirişlerin üstüne kurulur), varsayılan 18° (%33) kırma, 50 cm saçak; taşıyıcı yoksa
+  duvarlara konur ve uyarılır. Açıklık kural: kolona ya tam bitişik ya da en az 25 cm uzak; konurken kayar.
+  "Taşıyıcıyı denetle": açıklık-kolon, kolonun kolona ve temele oturması, kiriş açıklığı ve derinliği
+  (açıklık/12), temel, çatının oturduğu yer, en üst katta filiz.
+- Duvar malzemesi ve katmanları (`materials.js`): çekirdek gazbeton (60x25 blok), yatay delikli tuğla,
+  dolu tuğla, bims, briket ya da betonarme perde; her yüzde katmanlar: mantolama, kaba sıva, alçı, saten,
+  ince sıva, boya (renk seçilir), seramik. Hazır diziler: dış cephe, yalıtımlı dış cephe, iç mekan, ıslak
+  hacim, çıplak. Dış duvarın dış yüzü kendiliğinden bilinir. Panelde katmanlar kalınlıklarıyla kesit
+  şeması olarak görünür. Görünüm çubuğundaki "Duvar görünümü": Kaba inşaat (bloklar ve brüt beton çerçeve),
+  Sıvalı, Bitmiş (boya, fayans; kolon ve kirişler de sıvalı ve boyalı). Katmanlar duvar tarifinde dizgi
+  olarak saklanır (`finishIn`, `finishOut`, `paintIn`, `paintOut`, `outSide`, `material`).
+- Kütüphane: pencere; kapı (tek ya da çift kanatlı ya da sürgülü; menteşe solda ya da sağda; içeri ya da
+  dışarı açılan, panelde seçilir); masa, sandalye, koltuk, yatak, dolap, kitaplık, tezgah; ıslak hacim ve
+  mutfak: klozet, lavabo, duş teknesi, küvet, eviye dolabı, ocak ve fırın; merdiven, bitki.
+- Lento ve hatıl: dolgu duvar örülünce ve kapı ya da pencere konunca kendiliğinden; kapı üst kotunda
+  (+2,10, 20 cm) duvar boyunca hatıl, üst kotu başka olan açıklığa iki yanda 20 cm oturan lento. Sıva
+  altında kaldıkları için yalnız Kaba inşaat görünümünde görünürler; Taşıyıcı menüsünde yeniden kurulur.
+- Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı): 1 temel ve filizler, 2 kolonlar, 3 kirişler, döşemeler ve
+  merdiven, 4 dolgu duvarlar ile lento ve hatıl, 5 pencere ve kapılar, 6 çatı, 7 iç mekan (hepsi). Sıva
+  öncesi aşamalarda duvarlar çıplak görünür; arazi ve çevre her aşamada görünür.
+- Merdiven taşıyıcısı ve korkuluk (Taşıyıcı, adım 4): sahanlık kenarına sahanlık kirişi ve onu taşıyan kısa
+  kolonlar, kolun vardığı yere merdiven boşluğu kirişi, kollara 90 cm küpeşte, üst kattaki boşluk kenarına
+  110 cm korkuluk. U merdivenin iki kolu arasında 15 cm boşluk bırakılır.
+- Döşeme katmanları (Taşıyıcı, adım 6): her mekana 5 cm şap ve 2 cm kaplama, üstteki döşemenin altına 2 cm
+  tavan sıvası; zemin kat döşemesinin altına XPS, su yalıtımı, 10 cm grobeton, 20 cm blokaj; basamaklara
+  döşemeyle aynı kalınlıkta kaplama (böylece ilk ve son rıht dahil bütün ince rıhtlar eşit). Katın kotu kaba
+  kottur; ince kot 7 cm yukarıdadır.
+- Eğimli çatı kabuk olarak yapılır (altı boş çatı arası); altında yalıtım, taban, mahya aşığı ve dikmeler,
+  mertekler, alın tahtası ve oluk ayrı nesnelerdir ve çatının ölçüleri değişince yeniden yapılır.
+- Kesit çizimi: kesilen yüzey malzemesine göre doldurulur (betonarme koyu, gazbeton noktalı, tuğla taralı,
+  sıva, yalıtım, toprak, blokaj, şap); duvarın çekirdeği ve iki yüzündeki katmanlar ayrı görünür; mobilya,
+  kapı, pencere ve korkuluk doldurulmaz. Düz (ortografik) görünüşte kesit kendi notlarını yazar: kaba ve
+  ince kotlar, sahanlık, saçak, mahya ve bina yanındaki zemin kotu, düşey ölçü zinciri, kesilen akslar,
+  merdiven kuralı (17 × 17,6 / 28), net yükseklikli oda adları ve başlık.
+- Taşıyıcı denetimi merdiveni de denetler: kolu ya da sahanlığı pencereden veya kapıdan geçen merdiven,
+  basamak burnundan 2,10 m'den az baş yüksekliği, küpeştesiz merdiven, kirişsiz sahanlık.
+- Üslup yönergesi (araç çubuğunda Üslup): 15 yaklaşım (Le Corbusier, modernizm, brütalizm, yüksek teknoloji,
+  minimalizm, Gehry, Hadid, dekonstrüktivizm, ekspresyonizm, organik, gotik, klasik, postmodern, Osmanlı
+  klasik, geleneksel Türk evi) için ilkeler, plan, taşıyıcı, kütle, cephe, malzeme, çatı, tipik ölçüler, bu
+  araçta adım adım yapılış, öğretmenin baktıkları ve sık hatalar; yazdırılabilir (PDF). Veri `styles.js`,
+  panel ilk açıldığında yüklenir.
+- Kutuyla seçim yalnız görüneni alır: bir yüzün arkasında kalan, gizli ya da kesitle kesilmiş nokta, kenar,
+  yüz ve nesne seçilmez.
+- Örnek projeler (Kütüphane'de; gömülü çerçevede yok): `public/examples/<ad>.json` sahneleri, `ui.js`
+  `EXAMPLES` listesinde. İlki "İki katlı ev, arazisiyle", gerçek yapım sırasıyla kurulmuş: tek aks düzeni, tekil temel ve bağ
+  kirişleri, filizler, zemin kat kirişleri, kat kirişleri ve döşemeleri, çatı döşemesine oturan kırma çatı,
+  bölmeli dolgu duvarlar, kolonlara çakışmayan kapı ve pencereler, U merdiven, eşya; eş yükselti çizgilerinden arazi, parsel ve imar değerleri, yol, kaldırım, giriş yolu, bahçe duvarı,
   ağaçlar. Yeni bir örnek yerel önizlemede araçla kurulur ve sayfadan `fetch("/__save/examples/<ad>.json",
   {method: "POST", body: JSON.stringify(SC.toJSON(scene))})` ile kaydedilir (yalnız `scripts/dev-router.php`
   ile; sitede bu uç yoktur).

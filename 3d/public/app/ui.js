@@ -411,8 +411,10 @@ export function createUI(root, opts) {
       // example models: whole scenes to open, look round and take apart (not in a lesson's frame)
       + (opts.embed ? "" : `<b class="c3-libsub">${esc(s.examples)}</b><div class="c3-examples">${EXAMPLES.map(x => `<button type="button" role="menuitem" data-example="${x.file}" data-tipraw="${esc(x[ui === "en" ? "en_note" : "tr_note"])}">${icon("roof")}<span>${esc(x[ui === "en" ? "en" : "tr"])}</span></button>`).join("")}</div>`);
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
-    lib.style.left = (r.right - rr.left + 6) + "px"; lib.style.top = Math.max(4, Math.min(rr.height - 300, r.top - rr.top - 40)) + "px";
+    lib.style.left = (r.right - rr.left + 6) + "px"; lib.style.top = "4px";
     lib.hidden = false;
+    // beside the button, as low as it fits; taller than the window, it scrolls
+    lib.style.top = Math.max(4, Math.min(rr.height - lib.offsetHeight - 4, r.top - rr.top - 40)) + "px";
   }
   document.addEventListener("pointerdown", (e) => { if (!lib.hidden && !lib.contains(e.target) && !e.target.closest('[data-act="library"]')) lib.hidden = true; });
   // an example model replaces the scene (after asking, when there is one)

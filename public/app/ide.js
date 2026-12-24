@@ -16,6 +16,7 @@ import * as Flow from "./flow.js";
 import * as Calls from "./calls.js";
 import * as Seq from "./seq.js";
 import * as F from "./files.js";
+import * as S from "./sql-ws.js";
 
 // ---------- helpers ----------
 const $ = (id) => document.getElementById(id);
@@ -64,7 +65,7 @@ const SOURCE_URL = "https://github.com/cakirefekan/compu-tr";
 // the code editors' indentation (the status bar's menu): "2" | "4" | "8" spaces, or "tab"
 let indent = ["2", "4", "8", "tab"].includes(F.pref.get("indent")) ? F.pref.get("indent") : "4";
 const indentStr = () => (indent === "tab" ? "\t" : " ".repeat(+indent));
-const LANG_NAME = { java: "Java", c: "C" };
+const LANG_NAME = { java: "Java", c: "C", sql: "SQL" };
 // The Java versions the compiler can target: project.js exports JAVA_RELEASES (for example
 // [8, 11, 17, 21, 25]) once build/check take {release}. Until then the choice is not shown.
 const RELEASES = Array.isArray(P.JAVA_RELEASES) ? P.JAVA_RELEASES.filter(Number.isInteger) : [];
@@ -92,15 +93,19 @@ const VIEW_TABS = {
 };
 const isViewTab = (p) => isLibTab(p) || !!VIEW_TABS[p];
 const libTabName = (p) => p.slice(p.lastIndexOf("/") + 1).replace(/\$/g, ".");
-const isCode = (p, lang) => (lang === "c" ? /\.[ch]$/.test(p) : /\.java$/.test(p));
+const isCode = (p, lang) => (lang === "c" ? /\.[ch]$/.test(p) : lang === "sql" ? /\.sql$/i.test(p) : /\.java$/.test(p));
+// the SQL workspace has no main and no compiler of project.js: its runs are app/sql-ws.js's
+const isSql = () => ws === "sql";
+const mainsOf = (files) => (isSql() ? [] : P.mains(ws, files, engineOpts()));
+const pickMainOf = (files, active) => (isSql() ? null : P.pickMain(ws, files, active, engineOpts()));
 
 // ---------- state ----------
 let ui = pickUiLang();
 let t = makeUiT(ui);
 let ws = (() => {
   const q = new URLSearchParams(location.search).get("lang");
-  if (q === "java" || q === "c") return q;
-  return F.pref.get("ws") === "c" ? "c" : "java";
+  if (q === "java" || q === "c" || q === "sql") return q;
+  return ["c", "sql"].includes(F.pref.get("ws")) ? F.pref.get("ws") : "java";
 })();
 let project = null;
 // the first project is open (the terminal waits for it: a panel left open may start it sooner)
@@ -109,7 +114,7 @@ const projectReady = new Promise((r) => { projectOpened = r; });
 const editors = new Map();   // path -> editor wrapper
 const diags = new Map();     // path -> [{line, message, severity}]
 let running = null;          // {handle, cancelled, ended, promise}
-const compiler = { java: "idle", c: "idle" };
+const compiler = { java: "idle", c: "idle", sql: "idle" };
 let selectedDir = null;      // the folder/package the wizards start in
 const view = {
   outline: F.pref.get("show-outline", "1") === "1",
@@ -177,9 +182,10 @@ function applyTexts() {
   for (const b of document.querySelectorAll("[data-ws]")) { b.setAttribute("aria-checked", String(b.dataset.ws === ws)); b.setAttribute("aria-pressed", String(b.dataset.ws === ws)); }
   document.body.dataset.ws = ws;
   // workspace-specific toolbar
-  $("tbNewClass").title = ws === "java" ? t("new_class_t") : t("new_c_file_t");
+  $("tbNewClass").title = ws === "java" ? t("new_class_t") : isSql() ? t("new_sql_file_t") : t("new_c_file_t");
   $("tbNewPackage").title = ws === "java" ? t("new_package_t") : t("new_h_file_t");
-  $("sideNewBtn").title = ws === "java" ? t("new_class_t") : t("new_c_file_t");
+  $("tbNewPackage").hidden = isSql();
+  $("sideNewBtn").title = ws === "java" ? t("new_class_t") : isSql() ? t("new_sql_file_t") : t("new_c_file_t");
   $("sideModeBtn").hidden = ws !== "java";
   $("sideModeBtn").title = view.mode === "pkg" ? t("v_mode_dir") : t("v_mode_pkg");
   $("explorerTitle").textContent = explorerMode() === "pkg" ? t("v_explorer") : t("v_files");
@@ -192,6 +198,12 @@ function applyTexts() {
   $("sbPos").title = t("sb_pos_title");
   $("sbEnc").title = t("sb_enc_title");
   $("javaVerBox").hidden = ws !== "java" || !RELEASES.length;
+  // SQL: the database the queries run on, in place of the main class
+  $("runTarget").parentElement.hidden = isSql();
+  $("sqlDbBox").hidden = !isSql();
+  $("tbUml").hidden = isSql();
+  $("formatBtn").hidden = isSql();
+  if (isSql()) fillSqlDb();
   updateStdinPlaceholder();
   renderMenubar();
 }
@@ -340,8 +352,9 @@ function menus() {
   const file = [
     { label: t("new_project"), act: newProjectDialog },
     "-",
-    java ? { label: t("new_class"), act: () => newClassDialog() } : { label: t("new_c_file"), act: () => newCFileDialog("c") },
-    java ? { label: t("new_package"), act: () => newPackageDialog() } : { label: t("new_h_file"), act: () => newCFileDialog("h") },
+    ...(isSql() ? [{ label: t("new_sql_file"), act: () => newSqlFileDialog() }, { label: t("sql_db_new"), act: () => newDbDialog() }]
+      : [java ? { label: t("new_class"), act: () => newClassDialog() } : { label: t("new_c_file"), act: () => newCFileDialog("c") },
+        java ? { label: t("new_package"), act: () => newPackageDialog() } : { label: t("new_h_file"), act: () => newCFileDialog("h") }]),
     { label: t("new_file_m"), act: () => newFileDialog(selectedDirOr()) },
     { label: t("new_folder_m"), act: newFolderDialog },
     "-",
@@ -367,7 +380,7 @@ function menus() {
     { label: t("toggle_comment"), key: MOD + "/", disabled: !hasEd, act: () => cmKey("/") },
     { label: t("select_all"), key: MOD + "A", disabled: !hasEd, act: () => cmKey("a") },
     "-",
-    { label: t("format"), key: isMac ? "⇧⌥F" : "Shift+Alt+F", disabled: !hasEd, act: formatActive },
+    { label: t("format"), key: isMac ? "⇧⌥F" : "Shift+Alt+F", disabled: !hasEd || isSql(), act: formatActive },
     "-",
     { label: t("go_def"), key: "F3", disabled: !hasEd, act: () => { const ed = editors.get(project.active); goToDefinition(project.active, ed.view.state.selection.main.head); } },
   ];
@@ -375,8 +388,7 @@ function menus() {
     { label: java ? t("v_explorer") : t("v_files"), checked: !$("ide").classList.contains("no-side"), act: () => toggleSide() },
     { label: t("v_outline"), checked: view.outline, act: () => setOutline(!view.outline) },
     "-",
-    { head: t("diagrams") },
-    ...diagramItems(),
+    ...(isSql() ? [] : [{ head: t("diagrams") }, ...diagramItems()]),
     { label: t("v_panel"), checked: view.panel, act: () => setPanel(!view.panel) },
     "-",
     { label: t("v_console"), act: () => showPanelTab("console") },
@@ -394,15 +406,22 @@ function menus() {
     "-",
     { label: t("font_settings"), key: `${appearance.size} px`, act: fontDialog },
   ];
-  const ms = project ? P.mains(ws, project.files, engineOpts()).filter(m => !isHidden(m.path)).sort((a, b) => cmp(a.cls, b.cls)) : [];
-  const auto = project ? P.pickMain(ws, project.files, project.active, engineOpts()) : null;
+  const ms = project ? mainsOf(project.files).filter(m => !isHidden(m.path)).sort((a, b) => cmp(a.cls, b.cls)) : [];
+  const auto = project ? pickMainOf(project.files, project.active) : null;
   const run = [
     { label: t("run"), key: isMac ? "⌘↵" : "Ctrl+Enter", icon: ICON.run, act: () => runProject() },
     { label: t("stop"), disabled: !running, act: stopRun },
     "-",
-    { head: t("main_label") },
-    { label: auto ? t("run_auto", { name: auto.cls }) : t("run_auto_none"), radio: true, checked: !project?.runTarget, act: () => setRunTarget("") },
-    ...ms.map(m => ({ label: m.cls, radio: true, checked: project?.runTarget === m.cls, act: () => setRunTarget(m.cls) })),
+    ...(isSql() ? [
+      { head: t("sql_db") },
+      { label: t("sql_db_temp"), radio: true, checked: !project?.sqlDb, act: () => setSqlDb("") },
+      ...(project ? S.dbPaths(project) : []).map(p => ({ label: p, radio: true, checked: project?.sqlDb === p, act: () => setSqlDb(p) })),
+      { label: t("sql_db_new"), act: () => newDbDialog() },
+    ] : [
+      { head: t("main_label") },
+      { label: auto ? t("run_auto", { name: auto.cls }) : t("run_auto_none"), radio: true, checked: !project?.runTarget, act: () => setRunTarget("") },
+      ...ms.map(m => ({ label: m.cls, radio: true, checked: project?.runTarget === m.cls, act: () => setRunTarget(m.cls) })),
+    ]),
     "-",
     ...(java && RELEASES.length ? [{ head: t("java_ver") }, ...RELEASES.map(r => ({ label: `Java ${r}`, radio: true, checked: releaseOf(project) === r, act: () => { const s = $("javaVer"); s.value = String(r); s.dispatchEvent(new Event("change")); } })), "-"] : []),
     { label: t("clear_console"), act: clearConsole },
@@ -602,9 +621,9 @@ function openExample(ex) {
 
 // ---------- explorer ----------
 const ficon = (path) => {
-  const m = /\.(java|c|h)$/i.exec(path);
-  const kind = m ? m[1].toLowerCase() : "txt";
-  return el("span", { class: "ficon " + kind, "aria-hidden": "true", text: kind === "java" ? "J" : kind === "c" ? "C" : kind === "h" ? "H" : "·" });
+  const m = /\.(java|c|h|sql)$/i.exec(path);
+  const kind = m ? m[1].toLowerCase() : S.isDbFile(path) ? "db" : "txt";
+  return el("span", { class: "ficon " + kind, "aria-hidden": "true", text: { java: "J", c: "C", h: "H", sql: "S", db: "D" }[kind] || "·" });
 };
 // Hidden files (project.hidden: a shared link's or an embed's): compiled, run and checked with the
 // others, but not shown: no row in the tree, no tab, not in the diagrams or the run list, not in the
@@ -614,7 +633,7 @@ const shownPaths = () => Object.keys(project.files).filter(p => !isHidden(p));
 const shownFiles = () => (project.hidden?.length ? Object.fromEntries(Object.entries(project.files).filter(([p]) => !isHidden(p))) : project.files);
 function allDirs() {
   const set = new Set(project.dirs);
-  for (const p of shownPaths()) { const parts = p.split("/"); for (let i = 1; i < parts.length; i++) set.add(parts.slice(0, i).join("/")); }
+  for (const p of [...shownPaths(), ...(project.bins ? S.dbPaths(project) : [])]) { const parts = p.split("/"); for (let i = 1; i < parts.length; i++) set.add(parts.slice(0, i).join("/")); }
   return set;
 }
 const pkgOfDir = (dir) => (dir && dir.split("/").every(s => IDENT.test(s)) ? dir.replace(/\//g, ".") : null);
@@ -685,6 +704,31 @@ function renderFolders(tree, prefix, depth) {
     if (open) renderFolders(tree, d, depth + 1);
   }
   for (const f of files.filter(f => dirName(f) === prefix).sort(cmp)) tree.append(treeRow({ kind: "file", path: f, label: baseName(f), depth }));
+  if (project.bins) for (const f of S.dbPaths(project).filter(f => dirName(f) === prefix)) tree.append(dbRow(f, depth));
+}
+// a database file of the project (SQL): not opened in an editor; a click makes it the one Run uses
+function dbRow(path, depth) {
+  const size = S.dbBytes(project, path)?.length || 0;
+  const items = () => [
+    { label: t("sql_db") + ": " + baseName(path), radio: true, checked: project.sqlDb === path, act: () => setSqlDb(path) },
+    { label: t("sql_db_temp"), radio: true, checked: !project.sqlDb, act: () => setSqlDb("") },
+    "-",
+    { label: t("delete"), icon: ICON.trash, danger: true, act: () => deleteDbDialog(path) },
+  ];
+  const row = el("div", { class: "row file db" + (project.sqlDb === path ? " active" : ""), role: "treeitem", tabindex: "-1", style: `--depth:${depth}`, title: `${path} (${S.sizeText(size, ui)})\n${t("sql_db_file", { name: path })}` },
+    el("span", { class: "tw" }), ficon(path), el("span", { class: "name", text: baseName(path) }),
+    el("button", { class: "more", tabindex: "-1", title: t("more"), "aria-label": t("more"), onclick: (e) => { e.stopPropagation(); openPopup(items(), { rect: e.currentTarget.getBoundingClientRect() }); } }, svg(ICON.dots)));
+  row.dataset.path = path;
+  row.addEventListener("click", () => setSqlDb(project.sqlDb === path ? "" : path));
+  row.addEventListener("contextmenu", (e) => { e.preventDefault(); openPopup(items(), { x: e.clientX, y: e.clientY }); });
+  row.addEventListener("keydown", (e) => {
+    const rows = [...$("tree").querySelectorAll(".row")], i = rows.indexOf(row);
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSqlDb(project.sqlDb === path ? "" : path); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); rows[i + 1]?.focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); rows[i - 1]?.focus(); }
+    else if (e.key === "Delete") { e.preventDefault(); deleteDbDialog(path); }
+  });
+  return row;
 }
 // Eclipse-like: every folder with files (or created empty) is a package, listed flat ("com.example")
 function renderPackages(tree) {
@@ -709,12 +753,17 @@ function contextItems(kind, path) {
   const dir = kind === "file" ? dirName(path) : kind === "root" ? "" : path;
   const creators = java
     ? [{ label: t("new_class"), act: () => newClassDialog(dir) }, { label: t("new_package"), act: () => newPackageDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }]
+    : isSql() ? [{ label: t("new_sql_file"), act: () => newSqlFileDialog(dir) }, { label: t("sql_db_new"), act: () => newDbDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }]
     : [{ label: t("new_c_file"), act: () => newCFileDialog("c", dir) }, { label: t("new_h_file"), act: () => newCFileDialog("h", dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }];
   if (kind === "file") {
-    const m = P.mains(ws, project.files, engineOpts()).filter(x => x.path === path);
+    const m = mainsOf(project.files).filter(x => x.path === path);
     return [
       { label: t("open"), act: () => openFile(path) },
       ...m.map(x => ({ label: t("run_this", { name: x.cls }), icon: ICON.run, act: () => runProject(x) })),
+      ...(isSql() && S.isSqlFile(path) ? [
+        { label: t("run_this", { name: baseName(path) }), icon: ICON.run, act: () => runSql(path) },
+        { label: t("sql_setup"), title: t("sql_setup_t"), checked: S.isSetup(project, path), act: () => { S.toggleSetup(project, path); scheduleSave(); renderTree(); } },
+      ] : []),
       "-",
       ...creators,
       "-",
@@ -881,7 +930,7 @@ function scheduleCheck(path, ms = 900) {
   checkTimer = setTimeout(() => runCheck(path).then(() => scheduleSweep()), ms);
 }
 async function runCheck(path) {
-  if (!project || !isCode(path, ws) || (ws === "c" && !path.endsWith(".c")) || /module-info\.java$/.test(path)) return;
+  if (!project || isSql() || !isCode(path, ws) || (ws === "c" && !path.endsWith(".c")) || /module-info\.java$/.test(path)) return;
   const pid = project.id, text = project.files[path];
   let list;
   try { list = await P.check(ws, { ...project.files }, path, engineT(ui), engineOpts()); } catch { return; }
@@ -894,7 +943,7 @@ function scheduleSweep(ms = 2500) {
   clearTimeout(sweepTimer);
   const gen = ++sweepGen;
   sweepTimer = setTimeout(async () => {
-    if (!project) return;
+    if (!project || isSql()) return;
     const pid = project.id;
     const paths = shownPaths().filter(p => (ws === "c" ? p.endsWith(".c") : /\.java$/.test(p) && !/module-info\.java$/.test(p)) && p !== project.active).sort(cmp);
     for (const p of paths) {
@@ -955,7 +1004,7 @@ $("javaVer").addEventListener("change", (e) => {
   for (const ed of editors.values()) ed.destroy();
   editors.clear();
   showEditor(project.active);
-  if (project.runTarget && !P.mains(ws, project.files, engineOpts()).some(m => m.cls === project.runTarget)) project.runTarget = "";
+  if (project.runTarget && !mainsOf(project.files).some(m => m.cls === project.runTarget)) project.runTarget = "";
   updateMain();
   scheduleCheck(project.active, 100);
   scheduleSweep(1500);
@@ -968,22 +1017,163 @@ function scheduleMain() { clearTimeout(mainTimer); mainTimer = setTimeout(update
 function chosenMain() {
   if (!project) return null;
   if (project.runTarget) {
-    const m = P.mains(ws, project.files, engineOpts()).find(x => x.cls === project.runTarget);
+    const m = mainsOf(project.files).find(x => x.cls === project.runTarget);
     if (m) return m;
   }
-  return P.pickMain(ws, project.files, project.active, engineOpts());
+  return pickMainOf(project.files, project.active);
 }
 function updateMain() {
   if (!project) return;
   const sel = $("runTarget");
-  const ms = P.mains(ws, project.files, engineOpts()).filter(m => !isHidden(m.path)).sort((a, b) => cmp(a.cls, b.cls));
-  const auto = P.pickMain(ws, project.files, project.active, engineOpts());
+  const ms = mainsOf(project.files).filter(m => !isHidden(m.path)).sort((a, b) => cmp(a.cls, b.cls));
+  const auto = pickMainOf(project.files, project.active);
   sel.replaceChildren(el("option", { value: "", text: auto ? t("run_auto", { name: auto.cls }) : t("no_main") }));
   for (const m of ms) sel.append(el("option", { value: m.cls, text: m.cls }));
   sel.value = ms.some(m => m.cls === project.runTarget) ? project.runTarget : "";
 }
 function setRunTarget(cls) { project.runTarget = cls; scheduleSave(); updateMain(); }
 $("runTarget").addEventListener("change", (e) => setRunTarget(e.target.value));
+
+// ---------- SQL: the database a Run uses (app/sql-ws.js) ----------
+// project.sqlDb: "" (none: a temporary database, built by the setup files on each Run) or the path of
+// one of the project's .db files (project.bins), which keeps what each Run changes
+function fillSqlDb() {
+  if (!project) return;
+  const sel = $("sqlDb"), dbs = S.dbPaths(project);
+  if (project.sqlDb && !dbs.includes(project.sqlDb)) delete project.sqlDb;
+  sel.replaceChildren(el("option", { value: "", text: t("sql_db_temp") }), ...dbs.map(p => el("option", { value: p, text: p })), el("option", { value: "+new", text: t("sql_db_new") }));
+  sel.value = project.sqlDb || "";
+}
+function setSqlDb(path) {
+  if (path) project.sqlDb = path; else delete project.sqlDb;
+  scheduleSave(); fillSqlDb(); renderTree();
+}
+$("sqlDb").addEventListener("change", (e) => { if (e.target.value === "+new") { fillSqlDb(); newDbDialog(); } else setSqlDb(e.target.value); });
+async function newSqlFileDialog(dir = selectedDirOr()) {
+  const v = await dialog({
+    title: t("new_sql_title"), ok: t("create"),
+    fields: [{ name: "path", label: t("new_file_label"), value: dir ? dir + "/" : "", hint: t("sql_file_hint"), mono: true, focus: true }],
+    validate: (v) => { let p = v.path.trim(); if (!/\.sql$/i.test(p)) p += ".sql"; return nameProblem(p); },
+  });
+  if (!v) return;
+  let path = F.cleanPath(v.path.trim());
+  if (!/\.sql$/i.test(path)) path += ".sql";
+  addFile(path, `-- ${baseName(path)}\n`);
+  renderTree(); openFile(path);
+}
+// a new, empty database file; with the setup files run in it once, when there are any
+async function newDbDialog(dir = selectedDirOr()) {
+  const setup = S.setupFiles(project);
+  const v = await dialog({
+    title: t("sql_db_new_title"), ok: t("create"),
+    fields: [{ name: "path", label: t("sql_db_name"), value: (dir ? dir + "/" : "") + (ui === "en" ? "school.db" : "okul.db"), hint: t("sql_db_hint"), mono: true, focus: true },
+      ...(setup.length ? [{ name: "init", type: "check", label: t("sql_db_init", { files: setup.join(", ") }), value: true }] : [])],
+    validate: (v) => {
+      let p = v.path.trim(); if (!S.isDbFile(p)) p += ".db";
+      if (!p || /\s/.test(p) || !F.cleanPath(p)) return t("err_name_bad");
+      return project.bins?.[F.cleanPath(p)] !== undefined || project.files[F.cleanPath(p)] !== undefined ? t("err_exists") : null;
+    },
+  });
+  if (!v) return;
+  let path = F.cleanPath(v.path.trim());
+  if (!S.isDbFile(path)) path += ".db";
+  S.setDb(project, path, new Uint8Array(0));     // SQLite takes an empty file for an empty database
+  setSqlDb(path);
+  term?.syncBins?.();
+  if (v.init && setup.length) await runSql(null, { only: setup });
+}
+async function deleteDbDialog(path) {
+  if (!(await confirmBox(t("delete_title"), t("delete_file_q", { name: path }), t("delete")))) return;
+  S.setDb(project, path, null);
+  if (project.sqlDb === path) delete project.sqlDb;
+  persist(); fillSqlDb(); renderTree();
+  term?.syncBins?.();
+}
+// Run in the SQL workspace: the open .sql file (or its selected part) on the chosen database; each
+// statement's result is a table in the console, an error marks its line. opts.only: run these files
+// (the setup files into a new database file) instead.
+async function runSql(path = project?.active, opts = {}) {
+  if (!project) return;
+  if (running) { stopRun(); await running?.promise; }
+  flushSave();
+  clearConsole();
+  showPanelTab("console");
+  const only = opts.only || null;
+  if (!only && (!path || !S.isSqlFile(path) || project.files[path] === undefined)) { printEnd(t("sql_no_file"), true); return; }
+  const dbPath = project.sqlDb || "";
+  // the text: the selection, when there is one in the file that runs
+  let text = only ? null : project.files[path], line = 1, part = false;
+  const ed = !only && editors.get(path);
+  if (ed?.view && path === project.active) {
+    const sel = ed.view.state.selection.main;
+    if (!sel.empty) { text = ed.view.state.sliceDoc(sel.from, sel.to); line = ed.view.state.doc.lineAt(sel.from).number; part = true; }
+  }
+  // a database file: opened as it is (project.js skips the setup files then); a temporary one: built by
+  // the setup files first. opts.only (a new database file): those files run in it, as the files
+  const setupPaths = only ? [] : dbPath ? [] : S.setupFiles(project).filter(p => p !== path);
+  const setup = setupPaths.map(p => ({ path: p, text: project.files[p] }));
+  const files = only ? only.map(p => ({ path: p, text: project.files[p] })) : [{ path, text }];
+  if (setupPaths.length || only) print(t("sql_setup_ran", { files: (only || setupPaths).join(", ") }) + "\n", "note");
+  if (part) print(t("sql_sel") + ": " + path + ":" + line + "\n", "note");
+  const me = { handle: null, cancelled: false, ended: false };
+  running = me;
+  let finish; me.promise = new Promise(r => { finish = r; });
+  $("runBtn").disabled = true; $("stopBtn").disabled = false;
+  setStatus("running");
+  const t0 = performance.now();
+  try {
+    if (!P.runSql) { printEnd(t("sql_engine_missing"), true); setStatus("failed"); return; }
+    const ctl = new AbortController();
+    me.handle = { stop: () => { me.cancelled = true; ctl.abort(); }, input() { }, end() { } };
+    let res;
+    try { res = await P.runSql({ setup, files, db: dbPath ? S.dbBytes(project, dbPath) : null, keep: !!dbPath, timeoutMs: LIMIT_SEC * 1000, maxRows: 1000, signal: ctl.signal }); }
+    catch (e) { res = { results: [], error: me.cancelled ? null : { message: String(e?.message || e) }, stopped: me.cancelled }; }
+    if (me.cancelled) res.stopped = true;
+    // a selection: its lines are the file's from where it starts
+    if (part) {
+      for (const r of res.results || []) if (r.path === path && r.line) r.line += line - 1;
+      if (res.error?.path === path && res.error.line) res.error.line += line - 1;
+    }
+    for (const p of [...setupPaths, ...files.map(f => f.path)]) if (hasErr(p)) setDiags(p, []);
+    out.append(...S.resultNodes(res, { el, t, ui }));
+    scrollOut();
+    const sec = ((performance.now() - t0) / 1000).toLocaleString(ui, { maximumFractionDigits: 2 });
+    // project.js: {stopped, timeout} when the time ran out, {stopped} for Stop (no error line then)
+    if (res.timeout) { printEnd(t("end_timeout", { sec: LIMIT_SEC }), true); setStatus("timeout"); }
+    else if (res.stopped) { printEnd(t("end_stopped")); setStatus("stopped"); }
+    else if (res.error) {
+      const e = res.error;
+      // no column from SQLite: the line is where the statement's text starts, comments before it
+      // included; the mark goes on its first word
+      if (e.line > 0 && !e.col && typeof project.files[e.path] === "string") {
+        const lines = project.files[e.path].split("\n");
+        let n = e.line;
+        while (n < lines.length && /^\s*(--.*)?$/.test(lines[n - 1])) n++;
+        e.line = n;
+      }
+      const row = el("span", { class: "diag", "data-fixed": "1" });
+      if (e.path && project.files[e.path] !== undefined) {
+        row.append(el("a", { class: "loc", href: "#", "data-file": e.path, "data-line": String(e.line || 0), text: e.line ? `${e.path}:${e.line}` : e.path }), ": ");
+        if (e.line > 0) { setDiags(e.path, [{ line: e.line, message: e.message, severity: "error" }]); if (!narrow.matches) gotoLocation(e.path, e.line); }
+      }
+      row.append(el("span", { class: "err", text: e.message }));
+      out.append(row); out.append("\n");
+      printEnd(t("sql_failed"), true); setStatus("error");
+    } else { printEnd(t("sql_done", { n: (res.results || []).length, sec })); setStatus("done"); }
+    // the database file keeps what the Run changed (also after an error: what ran before it stays)
+    if (dbPath && res.db instanceof Uint8Array) {
+      if (!S.setDb(project, dbPath, res.db)) print(t("sql_db_big", { name: dbPath, size: S.sizeText(res.db.length, ui), max: S.sizeText(S.DB_MAX, ui) }) + "\n", "err");
+      else { persist(); renderTree(); term?.syncBins?.(); }
+    }
+  } catch (e) {
+    printEnd(String(e?.message || e), true); setStatus("crash");
+  } finally {
+    if (running === me) running = null;
+    $("runBtn").disabled = false; $("stopBtn").disabled = true;
+    renderProblems();
+    finish();
+  }
+}
 
 // ---------- file operations ----------
 const exists = (path) => project.files[path] !== undefined || allDirs().has(path);
@@ -992,6 +1182,7 @@ function nameProblem(path, old) {
   if (/\s/.test(path) || !F.cleanPath(path)) return t("err_name_bad");
   if (ws === "java" && /\.[ch]$/i.test(path)) return t("err_lang_java");
   if (ws === "c" && /\.java$/i.test(path)) return t("err_lang_c");
+  if (isSql() && /\.(java|[ch])$/i.test(path)) return t("err_lang_sql");
   if (path !== old && exists(path)) return t("err_exists");
   return null;
 }
@@ -1218,7 +1409,7 @@ async function deleteDialog(path, isDir) {
   }
   if (isDir) project.dirs = project.dirs.filter(d => !(d === path || d.startsWith(path + "/")));
   else if (dirName(path) && !allDirs().has(dirName(path))) project.dirs.push(dirName(path));   // keep the now empty folder
-  if (project.runTarget && !P.mains(ws, project.files, engineOpts()).some(m => m.cls === project.runTarget)) project.runTarget = "";
+  if (project.runTarget && !mainsOf(project.files).some(m => m.cls === project.runTarget)) project.runTarget = "";
   const wasActive = inside.includes(project.active);
   project.open = project.open.filter(p => !inside.includes(p));
   if (wasActive) project.active = project.open[0] || null;
@@ -1716,7 +1907,7 @@ function makePkgView() {
 // Java library opens as a read-only class view of the chosen version (members, documentation).
 const libTargets = new Map();   // class view tab -> the member to show
 async function goToDefinition(path, pos) {
-  if (!project || pos == null || isLibTab(path) || project.files[path] === undefined) return;
+  if (!project || isSql() || pos == null || isLibTab(path) || project.files[path] === undefined) return;
   let r = null;
   if (ws === "c") r = resolveC(shownFiles(), path, pos);
   else {
@@ -1896,7 +2087,7 @@ $("editors").addEventListener("mousedown", (e) => {
 // ---------- formatting ----------
 async function formatActive() {
   const path = project?.active, ed = path && editors.get(path);
-  if (!ed || !ed.lang || !ed.replaceAll) return;
+  if (!ed || !ed.lang || ed.lang === "sql" || !ed.replaceAll) return;
   if (ed.errorCount() > 0 && !(await confirmBox(t("format"), t("format_errors"), t("format"), false))) return;
   try {
     const { formatCode } = await import("/runtime/vendor/editor/format.js");
@@ -1910,7 +2101,7 @@ async function formatActive() {
 // ---------- outline ----------
 let outlineTimer = null;
 function scheduleOutline() { clearTimeout(outlineTimer); outlineTimer = setTimeout(renderOutline, 350); }
-const KIND_BADGE = { class: "C", interface: "I", enum: "E", record: "R", struct: "S" };
+const KIND_BADGE = { class: "C", interface: "I", enum: "E", record: "R", struct: "S", "sql-table": "T", "sql-view": "V", "sql-index": "X", "sql-trigger": "G" };
 function renderOutline() {
   const box = $("outline");
   if (!view.outline || !project) return;
@@ -1919,8 +2110,8 @@ function renderOutline() {
   if (!path) { box.append(el("div", { class: "onone", text: t("outline_nofile") })); return; }
   if (!isCode(path, ws)) { box.append(el("div", { class: "onone", text: isLibTab(path) ? t("outline_lib") : path === UML_TAB ? t("outline_uml") : path === FLOW_TAB ? t("outline_flow") : VIEW_TABS[path] ? t("outline_diagram") : t("outline_none") })); return; }
   let items = [];
-  try { items = outlineOf(project.files[path], ws); } catch { items = []; }
-  if (!items.length) { box.append(el("div", { class: "onone", text: t("outline_empty") })); return; }
+  try { items = isSql() ? S.sqlOutline(project.files[path]) : outlineOf(project.files[path], ws); } catch { items = []; }
+  if (!items.length) { box.append(el("div", { class: "onone", text: t(isSql() ? "outline_sql" : "outline_empty") })); return; }
   const walk = (list, depth) => {
     for (const n of list) {
       const isType = !!KIND_BADGE[n.kind];
@@ -2055,7 +2246,7 @@ function refreshCompiler() {
   const s = compiler[ws];
   const b = $("sbCompiler");
   b.dataset.s = s === "ready" ? "ready" : s === "failed" ? "error" : "loading";
-  $("sbCompilerText").textContent = t(s === "ready" ? "sb_ready" : s === "failed" ? "sb_failed" : "sb_loading", { lang: LANG_NAME[ws] });
+  $("sbCompilerText").textContent = t((s === "ready" ? "sb_ready" : s === "failed" ? "sb_failed" : "sb_loading") + (isSql() ? "_sql" : ""), { lang: LANG_NAME[ws] });
 }
 
 // ---------- bottom panel ----------
@@ -2133,6 +2324,17 @@ function ensureTerm() {
       if (Object.keys(out).length) project.classes = out; else delete project.classes;
       scheduleSave();
     },
+    // the SQL workspace's database files (base64 in project.bins): sqlite3 opens and changes them
+    bins: () => Object.fromEntries(S.dbPaths(project).map(p => [p, S.dbBytes(project, p)])),
+    setBins: (m) => {
+      const keep = {};
+      for (const [p, b] of Object.entries(m)) {
+        if (!S.setDb({ bins: keep }, p, b)) toast(t("sql_db_big", { name: p, size: S.sizeText(b.length, ui), max: S.sizeText(S.DB_MAX, ui) }), true);
+      }
+      if (Object.keys(keep).length) project.bins = keep; else delete project.bins;
+      if (project.sqlDb && !project.bins?.[project.sqlDb]) delete project.sqlDb;
+      scheduleSave(); renderTree(); if (isSql()) fillSqlDb();
+    },
     apply: applyTerminal,
     release: () => releaseOf(project),
     t: (k, v) => t(k, v),
@@ -2173,7 +2375,7 @@ function applyTerminal({ set, del, dirs }) {
   if (!any) return;
   project.open = project.open.filter(x => project.files[x] !== undefined || isViewTab(x));
   if (project.active && project.files[project.active] === undefined && !isViewTab(project.active)) project.active = project.open[0] || null;
-  if (project.runTarget && !P.mains(ws, project.files, engineOpts()).some(m => m.cls === project.runTarget)) project.runTarget = "";
+  if (project.runTarget && !mainsOf(project.files).some(m => m.cls === project.runTarget)) project.runTarget = "";
   persist();
   renderTree(); renderTabs(); showEditor(project.active); updateMain(); renderProblems();
   scheduleUml(); scheduleOutline();
@@ -2208,7 +2410,8 @@ function warmCompiler(lang) {
   compiler[lang] = "loading";
   refreshCompiler();
   if (!running && (status.key === "loading" || status.key === "ready")) setStatus("loading");
-  P.startCompiler(lang).then(() => {
+  // SQL: project.js's runSql (SQLite in a worker); until a project.js has it, its compiler is "failed"
+  (lang === "sql" && !P.runSql ? Promise.reject(new Error(t("sql_engine_missing"))) : P.startCompiler(lang)).then(() => {
     compiler[lang] = "ready";
     keepOffline(lang);
     refreshCompiler();
@@ -2295,6 +2498,7 @@ function schedulePrebuild(ms = 1500) {
 }
 async function runProject(override = null) {
   if (!project) return;
+  if (isSql()) return runSql();
   if (running) { stopRun(); await running?.promise; }
   flushSave();
   clearTimeout(sweepTimer); sweepGen++;
@@ -2627,11 +2831,11 @@ $("stopBtn").addEventListener("click", stopRun);
 $("formatBtn").addEventListener("click", formatActive);
 $("clearBtn").addEventListener("click", () => { clearConsole(); if (running?.handle) stdin.focus(); });
 $("shareBtn").addEventListener("click", share);
-$("tbNewClass").addEventListener("click", () => (ws === "java" ? newClassDialog() : newCFileDialog("c")));
+$("tbNewClass").addEventListener("click", () => (ws === "java" ? newClassDialog() : isSql() ? newSqlFileDialog() : newCFileDialog("c")));
 $("tbNewPackage").addEventListener("click", () => (ws === "java" ? newPackageDialog() : newCFileDialog("h")));
 $("tbNewFile").addEventListener("click", () => newFileDialog(selectedDirOr()));
 $("tbSave").addEventListener("click", saveNow);
-$("sideNewBtn").addEventListener("click", () => (ws === "java" ? newClassDialog() : newCFileDialog("c")));
+$("sideNewBtn").addEventListener("click", () => (ws === "java" ? newClassDialog() : isSql() ? newSqlFileDialog() : newCFileDialog("c")));
 $("sideModeBtn").addEventListener("click", () => setMode(view.mode === "pkg" ? "dir" : "pkg"));
 $("sideCollapseBtn").addEventListener("click", collapseAll);
 $("filesBtn").addEventListener("click", () => showSide(!$("side").classList.contains("show")));

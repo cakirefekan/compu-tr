@@ -175,6 +175,8 @@ svg .fill { fill: currentColor; stroke: none; }
 .row .more:hover { color: var(--fg); background: var(--hover); }
 .ficon { width: 15px; height: 15px; display: grid; place-items: center; font: 700 9px/1 var(--mono); border-radius: 3px; flex: none; color: #fff; }
 .ficon.java { background: #b5551d; } .ficon.c { background: #1f44c4; } .ficon.h { background: #6b4fbb; } .ficon.txt { background: var(--muted); }
+.ficon.sql { background: #0f7b6c; } .ficon.db { background: #8a5300; }
+.row.db .name { font-style: italic; }
 @media (prefers-color-scheme: dark) {:root:not([data-theme="light"]) .ficon.c { background: #3f63d6; } }
 :root[data-theme="dark"] .ficon.c { background: #3f63d6; }
 
@@ -290,7 +292,9 @@ svg .fill { fill: currentColor; stroke: none; }
 .status[data-s="error"], .status[data-s="crash"], .status[data-s="timeout"] { color: var(--fail); border-color: currentColor; }
 @keyframes pulse { 50% { opacity: .3; } }
 .locale { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: 12px; min-width: 0; }
-body[data-ws="c"] .locale { display: none; }
+body[data-ws="c"] .locale, body[data-ws="sql"] .locale { display: none; }
+/* SQL: no program reads input; the results are tables in the console */
+body[data-ws="sql"] .pconsole .stdin { display: none; }
 .out { flex: 1; min-height: 0; margin: 0; overflow: auto; padding: .5rem .8rem; font: 13px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; tab-size: 4; color: var(--fg); }
 .out .err { color: var(--fail); }
 .out .in { color: var(--accent); font-weight: 600; }
@@ -299,6 +303,19 @@ body[data-ws="c"] .locale { display: none; }
 .out .end.bad { color: var(--fail); }
 .out a.loc { color: var(--fail); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 2px; cursor: pointer; font-weight: 600; }
 .out .diag { display: block; margin: 0 0 .4rem; }
+/* SQL (app/sql-ws.js): each statement, its result as a table (a line for those that change rows) */
+.out .sqlhead { display: block; margin: .7rem 0 .25rem; color: var(--muted); font: 12px/1.4 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.out .sqlhead:first-child { margin-top: 0; }
+.out .sqlhead a.loc { color: var(--muted); font-weight: 400; }
+.out .sqlhead .sqltext { color: var(--fg-2); font: 12px var(--mono); }
+.out .sqlwrap { max-width: 100%; overflow-x: auto; white-space: normal; }
+.out .sqlres { border-collapse: collapse; font: 12.5px/1.45 var(--mono); }
+.out .sqlres th, .out .sqlres td { padding: .2rem .65rem; border: 1px solid var(--rule); text-align: left; vertical-align: top; white-space: pre; }
+.out .sqlres th { background: var(--code-bg, rgba(127, 127, 127, .08)); color: var(--fg); font-weight: 650; position: sticky; top: 0; }
+.out .sqlres td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.out .sqlres td.null, .out .sqlres td.blob { color: var(--muted); font-style: italic; }
+.out .sqlres tbody tr:nth-child(even) td { background: rgba(127, 127, 127, .045); }
+.out .sqlmeta { display: block; margin: .25rem 0 0; color: var(--muted); font: 12px/1.4 var(--sans); }
 .stdin { display: flex; align-items: center; gap: .4rem; border-top: 1px solid var(--rule); padding: 0 .8rem; height: 34px; flex: none; }
 .stdin .prompt { color: var(--accent); font: 600 13px var(--mono); }
 .stdin input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; font: var(--code-size) var(--mono); color: var(--fg); }

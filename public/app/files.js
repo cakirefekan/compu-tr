@@ -31,6 +31,7 @@ export const langOfFiles = (files) => {
   const paths = Object.keys(files || {});
   if (paths.some(p => /\.java$/i.test(p))) return "java";
   if (paths.some(p => /\.[ch]$/i.test(p))) return "c";
+  if (paths.some(p => /\.sql$/i.test(p))) return "sql";
   return null;
 };
 const allProjects = () => read(INDEX, []).filter(p => p && p.id).sort((a, b) => b.updated - a.updated);
@@ -134,7 +135,7 @@ export async function decodeShare(text) {
     if (clean && typeof t === "string") files[clean] = t;
   }
   if (!Object.keys(files).length) throw new Error("empty");
-  const lang = o.l === "c" || o.l === "java" ? o.l : langOfFiles(files) || "java";
+  const lang = o.l === "c" || o.l === "java" || o.l === "sql" ? o.l : langOfFiles(files) || "java";
   const hidden = Array.isArray(o.h) ? o.h.map(cleanPath).filter(p => p && p in files) : [];
   const access = cleanAccess(o.x && typeof o.x === "object" ? o.x : {}, files);
   for (const p of Object.keys(access)) if (!hidden.includes(p)) delete access[p];   // only hidden files are restricted

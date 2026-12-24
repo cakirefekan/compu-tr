@@ -50,7 +50,7 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
   </button>
   <a class="brand" href="https://compu.tr/" aria-label="compu.tr"><svg class="cmark brand-mark" width="20" height="20" viewBox="0 0 32 32" aria-hidden="true" data-mark="ide"><rect width="32" height="32" rx="7" fill="#1f44c4"/><g data-still><polygon points="16.00,9.10 23.97,22.90 8.03,22.90" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/></g><path data-morph d="" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" style="display:none"/></svg><span class="brand-name">compu<span class="brand-tld">.tr</span></span></a>
   <div class="seg ws" role="radiogroup" data-i18n-aria-label="ws_label">
-    <button data-ws="java" role="radio" data-i18n-title="ws_java_title">Java</button><button data-ws="c" role="radio" data-i18n-title="ws_c_title">C</button>
+    <button data-ws="java" role="radio" data-i18n-title="ws_java_title">Java</button><button data-ws="c" role="radio" data-i18n-title="ws_c_title">C</button><button data-ws="sql" role="radio" data-i18n-title="ws_sql_title">SQL</button>
   </div>
   <nav id="menubar" class="menubar" role="menubar"></nav>
   <span class="grow"></span>
@@ -72,6 +72,8 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
   <button id="stopBtn" class="btn stop" disabled data-i18n-title="stop_title"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1" class="fill"/></svg><span data-i18n="stop" class="hide-xs"></span></button>
   <label class="run-target hide-narrow" data-i18n-title="main_title"><span data-i18n="run_target"></span>
     <select id="runTarget"></select></label>
+  <label id="sqlDbBox" class="run-target hide-narrow" data-i18n-title="sql_db_title" hidden><span data-i18n="sql_db"></span>
+    <select id="sqlDb"></select></label>
   <label id="javaVerBox" class="run-target java-ver hide-narrow" data-i18n-title="java_ver_title" hidden><span data-i18n="java_ver"></span>
     <select id="javaVer"></select></label>
   <span class="tsep hide-narrow"></span>

@@ -1,4 +1,4 @@
-// Code editor for the practice checker: CodeMirror 6 with Java/C highlighting, syntax-error marks
+// Code editor for the practice checker: CodeMirror 6 with Java/C/SQL highlighting, syntax-error marks
 // from the parser while typing, compiler errors pushed in by the page, IDE-like completion
 // (completions.js), search, and Esc-then-Tab to leave the editor. Built into vendor/editor/editor.js
 // (see ../README.md).
@@ -12,8 +12,49 @@ import { lintGutter, lintKeymap, setDiagnostics } from "@codemirror/lint";
 import { classHighlighter, highlightCode } from "@lezer/highlight";
 import { java } from "@codemirror/lang-java";
 import { cpp } from "@codemirror/lang-cpp";
+import { sql, SQLite, keywordCompletionSource, schemaCompletionSource } from "@codemirror/lang-sql";
 import { codeCompletion } from "./completions.js";
 import { explainTooltips } from "./explain.js";
+
+// SQL (SQLite): completion of its keywords, and of the tables and columns the project's .sql files
+// create (CREATE TABLE / CREATE VIEW, read again on each request, so a table just written is offered)
+const sqlKeywords = keywordCompletionSource(SQLite, true);
+function sqlSchema(files) {
+  const schema = {};
+  for (const [path, text] of Object.entries(files || {})) {
+    if (!/\.sql$/i.test(path) || typeof text !== "string") continue;
+    const code = text.replace(/--[^\n]*|\/\*[\s\S]*?\*\//g, " ");
+    for (const m of code.matchAll(/\bcreate\s+(?:temp(?:orary)?\s+)?(table|view)\s+(?:if\s+not\s+exists\s+)?["`\[]?(\w+)["`\]]?\s*(\(|as\b)/gi)) {
+      const cols = [];
+      if (m[3] === "(") {
+        // the columns: the first word of each part at the top level of the brackets (not constraints)
+        let depth = 0, part = "";
+        const parts = [];
+        for (const ch of code.slice(m.index + m[0].length)) {
+          if (ch === "(") depth++;
+          else if (ch === ")") { if (!depth) { parts.push(part); break; } depth--; }
+          else if (ch === "," && !depth) { parts.push(part); part = ""; continue; }
+          part += ch;
+        }
+        for (const x of parts) {
+          const w = /^\s*["`\[]?(\w+)/.exec(x);
+          if (w && !/^(primary|foreign|unique|check|constraint)$/i.test(w[1])) cols.push(w[1]);
+        }
+      }
+      schema[m[2]] = cols;
+    }
+  }
+  return schema;
+}
+function sqlCompletion(getFiles) {
+  return (ctx) => {
+    const fromSchema = schemaCompletionSource({ dialect: SQLite, schema: sqlSchema(getFiles?.()), upperCaseKeywords: true })(ctx);
+    const words = sqlKeywords(ctx);
+    if (!fromSchema) return words;
+    if (!words) return fromSchema;
+    return { ...fromSchema, options: [...fromSchema.options, ...words.options.filter(o => !fromSchema.options.some(s => s.label === o.label))] };
+  };
+}
 
 // Parser error nodes -> "syntax error" marks (only the first few, so a half-typed line is quiet).
 function syntaxDiagnostics(state, label, source, tree = syntaxTree(state)) {
@@ -59,6 +100,8 @@ export function createEditor(parent, opts = {}) {
   // opts.getFiles(): {fileName: text} of all the lab's files (what the other files declare);
   // opts.libraryUrls: {java, c}: the compilers' class library / headers, read for completion
   const langExt = (l) => {
+    if (l === "sql") return [sql({ dialect: SQLite, upperCaseKeywords: true }),
+      autocompletion({ override: [sqlCompletion(opts.getFiles)], activateOnTyping: true, maxRenderedOptions: 80 })];
     const kind = l === "c" ? "c" : "java";
     return [kind === "c" ? cpp() : java(),
       // opts.explain ("tr" | "en"): every part of the Java or C code explains itself in a tooltip (for beginners)
@@ -167,7 +210,7 @@ function paint(el, text, parser) {
 }
 export function highlightIn(root, language) {
   if (!root) return 0;
-  const parser = (language === "c" ? cpp() : java()).language.parser;
+  const parser = (language === "c" ? cpp() : language === "sql" ? sql({ dialect: SQLite }) : java()).language.parser;
   let n = 0;
   for (const pre of root.querySelectorAll("pre")) {
     const el = pre.querySelector(":scope > code") || pre;

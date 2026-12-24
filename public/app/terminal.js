@@ -52,9 +52,11 @@ const PAGE_COMMANDS = ["computrai"];
 const TOOLS = {
   sed: ["sed", []], find: ["find", []], awk: ["awk", []], grep: ["grep", []], egrep: ["grep", ["-E"]], fgrep: ["grep", ["-F"]],
   diff: ["diffutils", ["diff"]], cmp: ["diffutils", ["cmp"]],
+  // the SQLite shell (scripts/build-sqlite.sh): sqlite3 okul.db, the project's .db files (host.bins)
+  sqlite3: ["sqlite3", []],
 };
 // tools whose arguments are mostly patterns or programs: a "/..." is a path only when it exists
-const PATTERN_ARGS = new Set(["sed", "awk", "grep", "egrep", "fgrep"]);
+const PATTERN_ARGS = new Set(["sed", "awk", "grep", "egrep", "fgrep", "sqlite3"]);
 // commands whose arguments are text, not file names (their "/..." stays as it is)
 const TEXT_ARGS = new Set(["expr", "seq", "factor", "yes", "numfmt", "basename", "dirname", "printenv", "date"]);
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -62,6 +64,11 @@ const strictDec = new TextDecoder("utf-8", { fatal: true });   // textOf: null f
 const CLASS_MAGIC = [0xca, 0xfe, 0xba, 0xbe];
 const isWasm = (d) => d && d.length > 8 && d[0] === 0 && d[1] === 0x61 && d[2] === 0x73 && d[3] === 0x6d;
 const isClass = (d) => d && d.length > 4 && CLASS_MAGIC.every((b, i) => d[i] === b);
+// an SQLite database file (the SQL workspace's .db files: host.bins): its name, and its bytes (an empty
+// file is an empty database to SQLite)
+const DB_NAME = /\.(db|sqlite3?)$/i;
+const SQLITE_MAGIC = [...new TextEncoder().encode("SQLite format 3"), 0];
+const isDb = (a, d) => DB_NAME.test(a) && d && (d.length === 0 || (d.length >= 16 && SQLITE_MAGIC.every((b, i) => d[i] === b)));
 // the text of a file the project can keep (UTF-8, no NUL), else null
 const textOf = (data, nul = false) => {
   if (!nul && data.includes(0)) return null;
@@ -268,6 +275,7 @@ export function createTerminal(root, host) {
     for (const d of knownDirs) if (!dirs.has(d)) { k?.remove(d); pageWrites++; }
     knownDirs = new Set([...dirs.keys()].filter(d => d !== "/"));
     fs.files = keep; fs.dirs = dirs;
+    syncBins();                           // a Run of the SQL workspace changed a database file
     if (!fs.dirs.has(sh.cwd)) sh.cwd = "/";
   }
   function syncOut() {
@@ -278,7 +286,7 @@ export function createTerminal(root, host) {
       if (hidden.includes(proj(a))) continue;      // a file made here with a hidden file's name stays here
       if (knownData.get(a) === f.data && files[proj(a)] === known.get(a)) continue;   // not touched
       const was = known.has(a);
-      if (!was && (isWasm(f.data) || isClass(f.data))) continue;
+      if (!was && (isWasm(f.data) || isClass(f.data) || isDb(a, f.data))) continue;
       const text = textOf(f.data, was);
       if (text === null || f.data.length > MAX_TEXT) {     // binary or too big: the terminal keeps it
         if (text !== null && !bigShown.has(a)) { big.push(proj(a)); bigShown.add(a); }
@@ -294,10 +302,13 @@ export function createTerminal(root, host) {
     for (const a of known.keys()) for (let d = parentOf(a); d !== "/"; d = parentOf(d)) used.add(d);
     // a folder of class files (javac -d bin) is build output, not an empty folder of the project
     for (const [a, f] of fs.files) if (a.endsWith(".class") && !known.has(a) && isClass(f.data)) for (let d = parentOf(a); d !== "/"; d = parentOf(d)) used.add(d);
+    // and a folder with a database file in it is the project's too (host.bins keeps the file)
+    for (const [a, f] of fs.files) if (!known.has(a) && isDb(a, f.data)) for (let d = parentOf(a); d !== "/"; d = parentOf(d)) used.add(d);
     const empty = [...fs.dirs.keys()].filter(d => d !== "/" && !used.has(d));
     const dirs = empty.filter(d => !empty.some(x => x.startsWith(d + "/"))).map(proj);
     host.apply({ set, del, dirs });
     saveClasses();
+    saveBins();
     for (const p of big) println(t("term_big", { name: p, size: (fs.files.get("/" + p).data.length / 1048576).toFixed(1) }), "note");
   }
   const bigShown = new Set();
@@ -313,12 +324,60 @@ export function createTerminal(root, host) {
       for (let d = parentOf(a); !fs.dirs.has(d); d = parentOf(d)) fs.dirs.set(d, now);
     };
     for (const [p, data] of Object.entries(host.programs?.() || {})) if (data instanceof Uint8Array && isWasm(data)) put(p, data);
+    installBins();
     savedClasses = new Map();
     for (const [p, data] of Object.entries(host.classes?.() || {})) {
       if (!(data instanceof Uint8Array) || !isClass(data) || !p.endsWith(".class") || fs.files.has("/" + p)) continue;
       put(p, data);
       savedClasses.set("/" + p, data);
     }
+  }
+  // the project's database files (host.bins: the SQL workspace's .db files): in the folder like the
+  // project's files; what sqlite3 (or rm, mv, cp) changes goes back with host.setBins
+  let savedBins = new Map();          // "/path" -> bytes, as the host has them
+  function installBins() {
+    savedBins = new Map();
+    const now = Date.now();
+    for (const [p, data] of Object.entries(host.bins?.() || {})) {
+      if (!isDb(p, data)) continue;
+      const a = "/" + p;
+      fs.files.set(a, { data, mtime: now });
+      for (let d = parentOf(a); !fs.dirs.has(d); d = parentOf(d)) fs.dirs.set(d, now);
+      savedBins.set(a, data);
+    }
+  }
+  // the host changed them (a Run of the SQL workspace, a new or deleted .db file): the folder follows
+  function syncBins() {
+    if (!host.bins) return;
+    const want = host.bins() || {}, now = Date.now();
+    for (const [p, data] of Object.entries(want)) {
+      const a = "/" + p;
+      if (!isDb(p, data) || savedBins.get(a) === data) continue;
+      fs.files.set(a, { data, mtime: now });
+      for (let d = parentOf(a); d !== "/"; d = parentOf(d)) { if (!fs.dirs.has(d)) { fs.dirs.set(d, now); k?.mkdir(d); } }
+      pageWrites++; k?.setFile(a, data);
+      savedBins.set(a, data);
+    }
+    for (const a of [...savedBins.keys()]) {
+      if (want[proj(a)] !== undefined) continue;
+      savedBins.delete(a);
+      if (fs.files.has(a)) { fs.files.delete(a); pageWrites++; k?.setFile(a, null); }
+    }
+  }
+  function saveBins() {
+    if (!host.setBins) return;
+    const now = new Map();
+    for (const [a, f] of fs.files) if (!known.has(a) && isDb(a, f.data)) now.set(a, f.data);
+    let same = now.size === savedBins.size;
+    if (same) for (const [a, d] of now) {
+      const o = savedBins.get(a);
+      if (!o || o.length !== d.length || (o !== d && !o.every((x, i) => x === d[i]))) { same = false; break; }
+    }
+    if (same) return;
+    savedBins = now;
+    const out = {};
+    for (const [a, d] of now) out[proj(a)] = d;
+    try { host.setBins(out); } catch (e) { console.error(e); }
   }
   // the class files of the folder changed (javac, rm, mv): the host keeps them (host.setClasses)
   let savedClasses = new Map();       // "/path" -> bytes, as the host has them
@@ -1850,6 +1909,8 @@ export function createTerminal(root, host) {
     focus: () => xt.focus(),
     // another project: a new session
     reset,
+    // the project's database files changed outside (app/ide.js: a Run of the SQL workspace)
+    syncBins: () => { if (!busy) syncBins(); },
     refresh: () => { applyLook(); refit(); },
     setScreenReader: (on) => { xt.options.screenReaderMode = !!on; },
   };

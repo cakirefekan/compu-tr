@@ -902,11 +902,13 @@ public class SumTask implements Callable<Long> {
 ];
 
 import { C_EXAMPLES } from "./examples-c.js";
+import { SQL_EXAMPLES, sqlStarter } from "./examples-sql.js";
 
-export const EXAMPLES = { java: { tr, en }, c: C_EXAMPLES };
+export const EXAMPLES = { java: { tr, en }, c: C_EXAMPLES, sql: SQL_EXAMPLES };
 
 // The files of a new empty project.
 export function starter(lang, ui) {
+  if (lang === "sql") return sqlStarter(ui);
   if (lang === "c") {
     return {
       active: "main.c",

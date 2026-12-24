@@ -424,7 +424,12 @@ export function createUI(root, opts) {
       const r = await fetch(new URL("../examples/" + file + ".json", import.meta.url));
       if (!r.ok) throw new Error(String(r.status));
       ed.replace(SC.parse(await r.json(), shapeNames()));
-      ed.setView("persp"); ed.frameAll();
+      // the view it was saved with (a section, say), framed on the building rather than the whole site
+      const v = ed.scene.view, cut = ed.section;
+      ed.setView(v && v.name && v.name !== "plan" ? v.name : "persp");
+      if (cut && !ed.section) ed.setSection(cut.n, cut.p);
+      const built = ed.scene.objects.filter(o => o.kind === "slab" || o.kind === "roof").map(o => o.id);
+      if (built.length) { ed.select(built); ed.frameAll(); ed.select([]); } else ed.frameAll();
       toast(s.example_open);
     } catch { toast(s.example_fail, true); }
   }

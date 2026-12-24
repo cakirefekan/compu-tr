@@ -20,7 +20,11 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
   if (g("ligatures") === "1") d.dataset.ligatures = "on"; } catch (e) { }</script>
 <!-- modulepreload: scripts/build-site.py -->
 <link rel="modulepreload" href="/app/ide.js">
+<link rel="modulepreload" href="/app/serve.js">
+<link rel="modulepreload" href="/app/strings.js">
 <link rel="modulepreload" href="/app/files.js">
+<link rel="modulepreload" href="/app/ws-ring.js">
+<link rel="modulepreload" href="/app/sql-ws.js">
 <link rel="modulepreload" href="/app/seq.js">
 <link rel="modulepreload" href="/app/calls.js">
 <link rel="modulepreload" href="/app/uml.js">
@@ -32,14 +36,16 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
 <link rel="modulepreload" href="/app/javalib.js">
 <link rel="modulepreload" href="/app/flow.js">
 <link rel="modulepreload" href="/app/examples.js">
+<link rel="modulepreload" href="/app/examples-sql.js">
 <link rel="modulepreload" href="/app/examples-c.js">
 <link rel="modulepreload" href="/app/tour.js">
 <link rel="modulepreload" href="/app/mark.js">
-<link rel="modulepreload" href="/app/strings.js">
 <link rel="modulepreload" href="/runtime/zip.js">
 <link rel="modulepreload" href="/runtime/vendor/editor/editor.js">
+<link rel="modulepreload" href="/runtime/vendor/editor/editor-chunk.js">
 <link rel="modulepreload" href="/app/project.js">
 <link rel="modulepreload" href="/runtime/stdin-channel.js">
+<link rel="modulepreload" href="/runtime/sql-engine.js">
 <link rel="modulepreload" href="/runtime/c-engine.js">
 <!-- /modulepreload -->
 </head>
@@ -96,6 +102,17 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
       <button id="sideCollapseBtn" class="btn icon sm" data-i18n-title="collapse_all"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4-3 4 3M4 12.5l4-3 4 3"/></svg></button>
     </div>
     <div id="tree" class="tree" role="tree" tabindex="-1"></div>
+    <!-- every project of every language, apart from the IDE's own explorer above (app/ide.js: renderFiles) -->
+    <div id="sideSplit" class="splitter side-split" role="separator" aria-orientation="horizontal" tabindex="0" data-i18n-title="resize_files"></div>
+    <section id="filesPane" class="files-pane" data-i18n-aria-label="v_files">
+      <div class="pane-head">
+        <span data-i18n="v_files"></span>
+        <span class="grow"></span>
+        <button id="filesNewBtn" class="btn icon sm" data-i18n-title="files_new_t"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg></button>
+        <button id="filesCollapseBtn" class="btn icon sm" data-i18n-title="collapse_all"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6.5l4-3 4 3M4 12.5l4-3 4 3"/></svg></button>
+      </div>
+      <div id="ftree" class="tree" role="tree" tabindex="-1"></div>
+    </section>
   </aside>
   <div id="sideShade" class="shade" hidden></div>
 

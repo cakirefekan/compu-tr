@@ -21,7 +21,11 @@
 //        programs() ({path: Uint8Array}: compiled programs put in the terminal's folder at the start
 //        and on reset, never project files: an embed's data-program), classes() ({path: Uint8Array}:
 //        the class files javac wrote here before, put back at the start and on reset) and
-//        setClasses({path: Uint8Array}) (they changed: the IDE keeps them with the project)}. openFile may be missing (a terminal with no editor).
+//        setClasses({path: Uint8Array}) (they changed: the IDE keeps them with the project) and
+//        cwd() (the folder the shell starts in, "" for "/": the IDE's home folder has every project in
+//        it and starts in the open one's) and serve(address, method) (the preview's server, app/serve.js:
+//        curl answers /onizle/... with it; without it there is no curl, as in an embed, whose terminal
+//        must not read the visitor's projects)}. openFile, cwd and serve may be missing.
 import * as P from "./project.js";
 import { parse, ParseError } from "./shell.js";
 import { Shell, ExitSignal, Interrupted, ShellError, BUILTIN_NAMES } from "./sh-run.js";
@@ -583,13 +587,14 @@ export function createTerminal(root, host) {
   // ---------- the shell ----------
   const sys = {
     fs: sysFs,
-    t,
+    // help: the web line only where curl is (the IDE's terminal)
+    t: (k, v) => (k === "term_help" && host.serve ? t(k, v) + "\n" + t("term_help_web") : t(k, v)),
     tty: { in: { tty: true, kernelTty: true, read: () => ttyIn.readFor(fgJob), unread: (b) => ttyIn.unread(b) }, out: ttyOut, err: ttyErr },
     external,
     pipe: () => newPipe(),
     noBuiltins: new Set(["sleep"]),
-    has: (n) => COREUTILS.includes(n) || COMPILERS.includes(n) || n in TOOLS || PAGE_COMMANDS.includes(n),
-    pathOf: (n) => (COMPILERS.includes(n) || PAGE_COMMANDS.includes(n) ? "/usr/bin/" : "/bin/") + n,
+    has: (n) => COREUTILS.includes(n) || COMPILERS.includes(n) || n in TOOLS || PAGE_COMMANDS.includes(n) || (n === "curl" && !!host.serve),
+    pathOf: (n) => (COMPILERS.includes(n) || PAGE_COMMANDS.includes(n) || n === "curl" ? "/usr/bin/" : "/bin/") + n,
     isatty: (fd) => fd <= 2,
     history: async (args, io, s) => {
       if (args[0] === "-c") { history = []; saveHistory(); return 0; }
@@ -650,7 +655,10 @@ export function createTerminal(root, host) {
   const notices = [];                  // "[1]+  Done   sleep 3", shown before the next prompt
   const scriptJobs = [];               // background jobs of scripts (no number; wait finds them)
   const STOPPED = Symbol("stopped");
+  // the folder the shell starts in (host.cwd): the open project's, in the IDE's home folder
+  const startCwd = () => { const c = host.cwd?.(); if (c) sh.cwd = "/" + c; };
   newShell();
+  startCwd();
   installPrograms();
   startKernel();
   const newCtl = () => ({ cancelled: null, signal: null, paused: null, resume: null, kids: new Set() });
@@ -999,6 +1007,7 @@ export function createTerminal(root, host) {
     if (name === "java") return counted(java(args, io, s));
     if (name === "gcc" || name === "cc" || name === "clang") return counted(gcc(args, io, s, name));
     if (name === "computrai") return counted(computrai(args, io, s));
+    if (name === "curl" && host.serve) return counted(curl(args, io, s));
     if (name.includes("/")) {
       const a = sysFs.abs(name, s.cwd), d = fileData(a);
       if (!d) return (async () => { await s.err(io, `sh: ${name}: ${isDir(a) ? t("term_is_dir") : t("term_no_file")}\n`); return isDir(a) ? 126 : 127; })();
@@ -1057,7 +1066,7 @@ export function createTerminal(root, host) {
       sink: {
         write: (b) => { if (w) k.writePipe(id, typeof b === "string" ? enc.encode(b) : b.slice()); },
         close: closeW,
-        kernel: () => ({ spec: { pipe: id, end: "w" }, id, taken: closeW }),
+        kernel: () => ({ spec: { pipe: id, end: "w" }, id }),
       },
       source: {
         read: async () => {
@@ -1070,7 +1079,9 @@ export function createTerminal(root, host) {
         },
         unread: (b) => { if (b && b.length) back.unshift(b); },
         close: closeR,
-        kernel: () => ({ spec: { pipe: id, end: "r" }, id, taken: closeR }),
+        // once the page has read from it (a read builtin before a program in a group: { read a; cat; }), what
+        // it holds back goes to the program through the page (runKernel's feed), not the drained pipe
+        kernel: () => (back.length || readDone ? null : { spec: { pipe: id, end: "r" }, id }),
       },
     };
   }
@@ -1079,12 +1090,16 @@ export function createTerminal(root, host) {
     await kernelReady;
     await register("coreutils");          // also what a C program's execvp finds by name
     const job = s.ctl.job;
-    const fds = [], release = [], taken = [], feeds = [], drains = [];
+    const fds = [], release = [], feeds = [], drains = [];
     for (let fd = 0; fd < 3; fd++) {
       const st = io[fd];
       if (!st) { fds.push(null); continue; }
       if (st === ttyOut || st === ttyErr || st.kernelTty) { fds.push("tty"); continue; }
-      if (st.kernel) { const x = st.kernel(); fds.push(x.spec); release.push(x.id); taken.push(x.taken); continue; }
+      // a pipe of the shell: the program gets its own end. The page keeps its end until the pipeline's
+      // stage is over (sh-run.js closes it then), so that what follows the program in a group, a loop or
+      // a function ({ cat a; echo end; } | wc, { cat a; cat b; } | sort) still writes to it, or reads
+      const x = st.kernel?.();
+      if (x) { fds.push(x.spec); release.push(x.id); continue; }
       if (st.file) { fds.push({ path: st.file, mode: fd === 0 ? "r" : "a" }); continue; }
       // the shell's own streams (a here-document, $(...), a builtin's output or input): a pipe the page holds
       const id = await k.pipe(fd === 0 ? { write: true } : { read: true });
@@ -1121,8 +1136,6 @@ export function createTerminal(root, host) {
       await s.err(io, `sh: ${argv[0]}: ${e.errno === 45 ? t("term_cannot_exec") : t("term_not_found")}\n`);
       return e.errno === 45 ? 126 : 127;
     }
-    // the program holds those pipe ends now
-    for (const f of taken) f();
     waiting.add(pid);
     if (job) {
       job.pids.add(pid); job.all.add(pid);
@@ -1337,6 +1350,55 @@ export function createTerminal(root, host) {
   }
   // computrai: the host may keep it off (an embed whose author did not turn it on: an exercise
   // page is not a place for an answer machine)
+  // curl: the preview's addresses (/onizle/<project>/<path>, app/serve.js), from the projects in this
+  // browser: a json file as an API (curl /onizle/okul/api/ogrenciler | java Main). No network: other
+  // addresses are refused. -o file, -i / -I (headers), -f (exit 22 on an error status), -X method, -s.
+  const HTTP_TEXT = { 200: "OK", 404: "Not Found", 405: "Method Not Allowed" };
+  async function curl(args, io, s) {
+    const say = (x) => s.out(io, x), sayErr = (x) => s.err(io, x);
+    let method = null, out = null, include = false, head = false, fail = false, silent = false, showErr = false, url = null;
+    for (let i = 0; i < args.length; i++) {
+      const a = args[i];
+      if (a === "--help" || a === "-h") { await say(t("term_curl_help") + "\n"); return 0; }
+      if (a === "-X" || a === "--request") { method = String(args[++i] || "").toUpperCase(); continue; }
+      if (/^-X./.test(a)) { method = a.slice(2).toUpperCase(); continue; }
+      if (a === "-o" || a === "--output") { out = args[++i]; if (!out) { await sayErr(`curl: ${t("term_curl_opt", { opt: a })}\n`); return 2; } continue; }
+      if (a === "-i" || a === "--include") { include = true; continue; }
+      if (a === "-I" || a === "--head") { head = true; continue; }
+      if (a === "-f" || a === "--fail") { fail = true; continue; }
+      if (a === "-d" || a === "--data" || a === "-H" || a === "--header") { i++; if (a === "-d" || a === "--data") method ||= "POST"; continue; }
+      if (a === "--silent") { silent = true; continue; }
+      if (a === "--show-error") { showErr = true; continue; }
+      if (a === "--location") continue;
+      if (/^-[sSLfik]+$/.test(a)) { silent ||= a.includes("s"); showErr ||= a.includes("S"); fail ||= a.includes("f"); include ||= a.includes("i"); continue; }
+      if (a.startsWith("-")) { await sayErr(`curl: ${t("term_curl_opt", { opt: a })}\n`); return 2; }
+      url = a;
+    }
+    if (!url) { await sayErr(`curl: ${t("term_curl_nourl")}\n`); return 2; }
+    let path = null;
+    if (url === "/onizle" || url.startsWith("/onizle/")) path = url;
+    else if (url.startsWith("onizle/")) path = "/" + url;
+    else {
+      try {
+        const u = new URL(url);
+        if (/^https?:$/.test(u.protocol) && (["localhost", "127.0.0.1"].includes(u.hostname) || u.host === location.host) && u.pathname.startsWith("/onizle/")) path = u.pathname + u.search;
+      } catch { }
+    }
+    if (!path) { await sayErr(`curl: (7) ${t("term_curl_only", { url })}\n`); return 7; }
+    const r = host.serve(path, head ? "GET" : method || "GET");
+    if (fail && r.status >= 400) { if (!silent || showErr) await sayErr(`curl: (22) ${t("term_curl_status", { status: r.status })}\n`); return 22; }
+    const body = enc.encode(r.text);
+    const hdr = include || head ? `HTTP/1.1 ${r.status} ${HTTP_TEXT[r.status] || ""}\r\ncontent-type: ${r.ctype}\r\ncontent-length: ${body.length}\r\n\r\n` : "";
+    if (out) {
+      const a = sysFs.abs(out, s.cwd);
+      if (isDir(a)) { await sayErr(`curl: (23) ${out}: ${t("term_is_dir")}\n`); return 23; }
+      writeFile(a, head ? new Uint8Array(0) : body);
+      if (hdr) await say(hdr);
+      return 0;
+    }
+    await say(hdr + (head ? "" : r.text));
+    return 0;
+  }
   async function computrai(args, io, s) {
     if (host.ai === false) { await s.err(io, `computrai: ${t("term_ai_off")}\n`); return 1; }
     const M = await import("./ai/command.js");
@@ -1460,6 +1522,40 @@ export function createTerminal(root, host) {
     return runEngine("java", b.wasm, progArgs, io, s);
   }
   // a program through project.js run() (Java)
+  // A Java program's files (java.io, java.nio: P.run's files and onFiles, live): the tree the shell sees
+  // (hidden and restricted files are not in it), without class files and compiled programs, database
+  // files up to JAVA_DB_CAP in all. What it writes, removes or makes comes back here and goes to the
+  // projects with the line's other changes; a write to a hidden or restricted file is dropped.
+  const JAVA_DB_CAP = 8 << 20;
+  function javaFiles(cwd) {
+    const entries = [];
+    let db = 0;
+    for (const [a, f] of fs.files) {
+      if (isClass(f.data) || isWasm(f.data)) continue;
+      if (isDb(a, f.data)) { if (db + f.data.length > JAVA_DB_CAP) continue; db += f.data.length; }
+      entries.push([a, f.data]);
+    }
+    return { cwd, entries, dirs: [...fs.dirs.keys()].filter(d => d !== "/") };
+  }
+  function makeDirs(a) {
+    const missing = [];
+    for (let d = a; d !== "/" && !fs.dirs.has(d); d = parentOf(d)) missing.unshift(d);
+    for (const d of missing) { fs.dirs.set(d, Date.now()); pageWrites++; k?.mkdir(d); }
+  }
+  function applyJavaFiles(changed) {
+    const hidden = hiddenList();
+    for (const [p0, v] of changed || []) {
+      const a = norm(String(p0));
+      if (a === "/" || isRestricted(a) || hidden.includes(proj(a))) continue;
+      if (v === "dir") { if (!fs.files.has(a)) makeDirs(a); continue; }
+      if (v === null) {
+        if (fs.files.has(a)) { fs.files.delete(a); pageWrites++; k?.setFile(a, null); }
+        else if (fs.dirs.has(a) && ![...fs.files.keys(), ...fs.dirs.keys()].some(x => x.startsWith(a + "/"))) { fs.dirs.delete(a); pageWrites++; k?.remove(a); }
+        continue;
+      }
+      if (v instanceof Uint8Array && !fs.dirs.has(a)) { makeDirs(parentOf(a)); writeFile(a, v); }
+    }
+  }
   function runEngine(lang, wasm, args, io, s) {
     return new Promise((resolve) => {
       let done = false;
@@ -1471,6 +1567,7 @@ export function createTerminal(root, host) {
       const h = P.run(lang, wasm, {
         // ai: false (an embed whose author did not turn computrai on): no HttpClient to compu.tr AI either
         args, limitSec: 86400, locale: host.locale(), ai: host.ai !== false,
+        ...(lang === "java" ? { files: javaFiles(s.cwd), onFiles: applyJavaFiles } : {}),
         onText: (text, kind) => { if (held) held.push([text, kind]); else emit(text, kind); },
         // input: one read of the program's stdin each time it waits for some
         onWaiting: (on) => { if (on && !feeding) feed(); },
@@ -1811,7 +1908,7 @@ export function createTerminal(root, host) {
     const first = !before.slice(0, before.length - word.length).trim() || /[;&|(]\s*$/.test(before.slice(0, before.length - word.length));
     let cands;
     if (first && !word.includes("/")) {
-      const all = [...new Set([...BUILTIN_NAMES, ...COMPILERS, ...COREUTILS, ...Object.keys(TOOLS), ...(host.ai === false ? [] : PAGE_COMMANDS), ...sh.funcs.keys(), ...sh.aliases.keys()])].sort();
+      const all = [...new Set([...BUILTIN_NAMES, ...COMPILERS, ...COREUTILS, ...Object.keys(TOOLS), ...(host.ai === false ? [] : PAGE_COMMANDS), ...(host.serve ? ["curl"] : []), ...sh.funcs.keys(), ...sh.aliases.keys()])].sort();
       cands = all.filter(c => c.startsWith(word)).map(c => [c, false]);
     } else if (word.startsWith("$")) {
       const names = [...sh.vars.keys()].filter(n => ("$" + n).startsWith(word)).sort();
@@ -1843,6 +1940,7 @@ export function createTerminal(root, host) {
   }
   function restart() {
     newShell();
+    startCwd();
     clear();
     if (welcome) println(welcome, "note");
     showPrompt();

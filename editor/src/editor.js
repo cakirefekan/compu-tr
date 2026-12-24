@@ -13,6 +13,7 @@ import { classHighlighter, highlightCode } from "@lezer/highlight";
 import { java } from "@codemirror/lang-java";
 import { cpp } from "@codemirror/lang-cpp";
 import { sql, SQLite, keywordCompletionSource, schemaCompletionSource } from "@codemirror/lang-sql";
+
 import { codeCompletion } from "./completions.js";
 import { explainTooltips } from "./explain.js";
 
@@ -93,6 +94,15 @@ const theme = EditorView.theme({
 // indent: spaces per level (2, 4, 8...) or "tab" (a tab per level, shown 4 wide); setIndent changes it
 const indentExt = (i) => (i === "tab" ? [indentUnit.of("\t"), EditorState.tabSize.of(4)]
   : [indentUnit.of(" ".repeat(Math.max(1, Math.min(8, +i || 4)))), EditorState.tabSize.of(Math.max(1, Math.min(8, +i || 4)))]);
+// the web's and data files' languages (any project may hold them: a page and its json, a README): colours,
+// their own completion (tags and attributes, CSS properties, JavaScript names), folding. Their support is a
+// chunk of its own (web-langs.js), loaded when the first such file opens: a Java or C student never loads it.
+const WEB_NAMES = ["html", "css", "js", "ts", "json", "md", "xml", "yaml"];
+let WEB = null, webLoading = null;
+const loadWeb = () => (webLoading ||= import("./web-langs.js").then((m) => { WEB = m.WEB; return WEB; }));
+// the languages whose parse marks syntax errors (HTML and Markdown are forgiving by design: no marks)
+const MARKS = new Set(["java", "c", "sql", "css", "js", "ts", "json", "xml", "yaml"]);
+export const WEB_LANGS = WEB_NAMES;
 export function createEditor(parent, opts = {}) {
   const langConf = new Compartment(), indentConf = new Compartment();
   const labels = Object.assign({ syntax: "Syntax error (the code is not complete or a bracket/semicolon is missing here)", syntaxSource: "syntax", compilerSource: "compiler" }, opts.labels || {});
@@ -100,6 +110,12 @@ export function createEditor(parent, opts = {}) {
   // opts.getFiles(): {fileName: text} of all the lab's files (what the other files declare);
   // opts.libraryUrls: {java, c}: the compilers' class library / headers, read for completion
   const langExt = (l) => {
+    if (WEB_NAMES.includes(l)) {
+      if (WEB) return [WEB[l](), autocompletion({ activateOnTyping: true, maxRenderedOptions: 80 })];
+      // not loaded yet: plain text now, the language once its chunk is here (if the file still has it)
+      loadWeb().then(() => { if (lang === l) { view.dispatch({ effects: langConf.reconfigure(langExt(l)) }); schedule(50); } }, () => { });
+      return [];
+    }
     if (l === "sql") return [sql({ dialect: SQLite, upperCaseKeywords: true }),
       autocompletion({ override: [sqlCompletion(opts.getFiles)], activateOnTyping: true, maxRenderedOptions: 80 })];
     const kind = l === "c" ? "c" : "java";
@@ -144,6 +160,7 @@ export function createEditor(parent, opts = {}) {
   // marks only from a fresh parse: the incremental tree (kept between edits) can carry errors of the
   // text before an edit; a fresh parse of a student's file takes a few milliseconds
   function check() {
+    if (!MARKS.has(lang)) { syntaxDiags = []; push(view); return; }
     const state = view.state;
     let tree = ensureSyntaxTree(state, state.doc.length, 150);
     if (!tree) { schedule(300); return; }
@@ -210,7 +227,7 @@ function paint(el, text, parser) {
 }
 export function highlightIn(root, language) {
   if (!root) return 0;
-  const parser = (language === "c" ? cpp() : language === "sql" ? sql({ dialect: SQLite }) : java()).language.parser;
+  const parser = (WEB?.[language] ? WEB[language]() : language === "c" ? cpp() : language === "sql" ? sql({ dialect: SQLite }) : java()).language.parser;
   let n = 0;
   for (const pre of root.querySelectorAll("pre")) {
     const el = pre.querySelector(":scope > code") || pre;

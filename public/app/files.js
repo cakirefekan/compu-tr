@@ -70,6 +70,26 @@ export function makeProject(name, files, active, lang) {
   return { id: newId(), name, lang: lang || langOfFiles(files) || "java", files: { ...files }, dirs: [], open: first ? [first] : [], active: first, collapsed: [], runTarget: "", created: Date.now(), updated: Date.now() };
 }
 
+// every project's folder name in the IDE terminal's home and in the preview's addresses (/onizle/<folder>/):
+// the name in plain letters (Çok Sınıf: cok-sinif); the oldest project keeps a name, later ones with the
+// same get -2, -3, ...  list: [{id, name}] (default: every project). Returns {byId, byFolder} (Maps).
+const foldAscii = (s) => s.replace(/[çÇ]/g, "c").replace(/[ğĞ]/g, "g").replace(/[ıİ]/g, "i").replace(/[öÖ]/g, "o").replace(/[şŞ]/g, "s").replace(/[üÜ]/g, "u")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+export const folderOf = (name) => foldAscii(String(name || "")).toLowerCase().replace(/[\s/\\]+/g, "-").replace(/[^a-z0-9._-]/g, "").replace(/^[.-]+|-+$/g, "") || "proje";
+export function projectFolders(list = allProjects()) {
+  const byFolder = new Map(), byId = new Map();
+  for (const m of [...list].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    let f = folderOf(m.name);
+    for (let i = 2, base = f; byFolder.has(f); i++) f = `${base}-${i}`;
+    byFolder.set(f, m.id); byId.set(m.id, f);
+  }
+  return { byId, byFolder };
+}
+// the files right in the IDE terminal's home folder (not in a project's folder): path -> text
+export const homeFiles = {
+  get: () => { const v = read("computr:home-files", {}); return v && typeof v === "object" ? v : {}; },
+  set: (m) => { try { if (Object.keys(m).length) localStorage.setItem("computr:home-files", JSON.stringify(m)); else localStorage.removeItem("computr:home-files"); } catch { } },
+};
 export const pref = {
   get: (k, d = null) => { try { return localStorage.getItem("computr:" + k) ?? d; } catch { return d; } },
   set: (k, v) => { try { localStorage.setItem("computr:" + k, v); } catch { } },

@@ -1,4 +1,7 @@
-editor.js bundles CodeMirror 6 (@codemirror/*, codemirror) and Lezer (@lezer/*), MIT licence,
+editor.js, editor-chunk.js and editor-web-langs.js (HTML, CSS, JavaScript, JSON, Markdown, XML, YAML: loaded
+when such a file opens) bundle CodeMirror 6 (@codemirror/*, codemirror) and Lezer (@lezer/*), MIT licence,
 Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others.
 format.js + clang-format.wasm: @wasm-fmt/clang-format (MIT bindings) wrapping LLVM clang-format,
 Apache License 2.0 with LLVM Exceptions. Built with esbuild from practice_devtest/editor-build.
+format-web.js: Prettier 3 (prettier/standalone and its html, postcss, babel, estree, markdown and yaml
+plugins), MIT licence, Copyright © James Long and contributors (public/licenses/prettier-MIT.txt).

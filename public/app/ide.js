@@ -17,6 +17,9 @@ import * as Calls from "./calls.js";
 import * as Seq from "./seq.js";
 import * as F from "./files.js";
 import * as S from "./sql-ws.js";
+import { wsRing } from "./ws-ring.js";
+import { serve as serveOnizle } from "./serve.js";
+let ring = null;   // the workspace picker as a 3D ring (ws-ring.js); null until the header is wired
 
 // ---------- helpers ----------
 const $ = (id) => document.getElementById(id);
@@ -181,6 +184,7 @@ function applyTexts() {
   for (const b of document.querySelectorAll("[data-ui-lang]")) b.setAttribute("aria-pressed", String(b.dataset.uiLang === ui));
   for (const b of document.querySelectorAll("[data-ws]")) { b.setAttribute("aria-checked", String(b.dataset.ws === ws)); b.setAttribute("aria-pressed", String(b.dataset.ws === ws)); }
   document.body.dataset.ws = ws;
+  ring?.sync(ws);
   // workspace-specific toolbar
   $("tbNewClass").title = ws === "java" ? t("new_class_t") : isSql() ? t("new_sql_file_t") : t("new_c_file_t");
   $("tbNewPackage").title = ws === "java" ? t("new_package_t") : t("new_h_file_t");
@@ -188,7 +192,7 @@ function applyTexts() {
   $("sideNewBtn").title = ws === "java" ? t("new_class_t") : isSql() ? t("new_sql_file_t") : t("new_c_file_t");
   $("sideModeBtn").hidden = ws !== "java";
   $("sideModeBtn").title = view.mode === "pkg" ? t("v_mode_dir") : t("v_mode_pkg");
-  $("explorerTitle").textContent = explorerMode() === "pkg" ? t("v_explorer") : t("v_files");
+  $("explorerTitle").textContent = explorerMode() === "pkg" ? t("v_explorer") : t("v_project");
   $("sbSpaces").textContent = indent === "tab" ? t("sb_tabs") : t("sb_spaces", { n: indent });
   $("sbSpaces").title = t("sb_indent_title");
   $("sbLang").textContent = ws === "java" && RELEASES.length ? `Java ${releaseOf(project)}` : LANG_NAME[ws];
@@ -380,7 +384,7 @@ function menus() {
     { label: t("toggle_comment"), key: MOD + "/", disabled: !hasEd, act: () => cmKey("/") },
     { label: t("select_all"), key: MOD + "A", disabled: !hasEd, act: () => cmKey("a") },
     "-",
-    { label: t("format"), key: isMac ? "⇧⌥F" : "Shift+Alt+F", disabled: !hasEd || isSql(), act: formatActive },
+    { label: t("format"), key: isMac ? "⇧⌥F" : "Shift+Alt+F", disabled: !hasEd || !canFormat(editors.get(project.active)?.lang), act: formatActive },
     "-",
     { label: t("go_def"), key: "F3", disabled: !hasEd, act: () => { const ed = editors.get(project.active); goToDefinition(project.active, ed.view.state.selection.main.head); } },
   ];
@@ -514,10 +518,12 @@ function uniqueName(base) {
 function openProject(p, { save = true } = {}) {
   flushSave();
   stopRun();
-  if (term && project?.id !== p.id) term.reset();
+  const other = project?.id !== p.id;
   for (const ed of editors.values()) ed.destroy();
   editors.clear(); diags.clear();
   project = p;
+  // a fresh terminal, in the new project's folder of the home (after project is set: homeHost.cwd)
+  if (term && other) term.reset();
   project.runTarget ||= "";
   project.hidden = (project.hidden || []).filter(x => project.files[x] !== undefined);
   if (!project.hidden.length) delete project.hidden;
@@ -691,10 +697,201 @@ function renderTree() {
   if (rootOpen) {
     if (explorerMode() === "pkg") renderPackages(tree); else renderFolders(tree, "", 1);
   }
+  scheduleFiles();
   const rows = tree.querySelectorAll(".row");
   const again = [...rows].find(r => r.dataset.path === focusedPath) || [...rows].find(r => r.classList.contains("active")) || rows[0];
   if (again) again.tabIndex = 0;
   if (focusedPath !== undefined && again && tree.contains(document.activeElement) === false && document.activeElement === document.body) again.focus();
+}
+// ---------- the Files pane: every project of every language ----------
+// Apart from the explorer above (the IDE's, for the open project, with its language's ways), the Files pane
+// lists every project as a folder with its language's badge. A click shows a project's files; a file
+// opens in its own language's IDE (the workspace follows the project); a double click opens a project.
+const langBadge = (lang) => ficon("x." + ({ java: "java", c: "c", sql: "sql" }[lang] || "txt"));
+// which projects (and their folders) are open in the pane: ids and "id:folder", kept as a preference
+const filesOpen = new Set((() => { try { return JSON.parse(F.pref.get("files-open", "[]")) || []; } catch { return []; } })());
+function toggleFilesOpen(key) {
+  if (filesOpen.has(key)) filesOpen.delete(key); else filesOpen.add(key);
+  F.pref.set("files-open", JSON.stringify([...filesOpen]));
+  renderFiles();
+}
+// the preview of a project's web pages (/onizle/, app/onizle.js): a page, a data file or a folder of it,
+// in a new tab (opened at the click: a plain link, never a pop-up)
+function previewUrl(id, path = "") {
+  if (id === project.id) flushSave();          // the preview reads what is saved
+  const folder = homeLayout().byId.get(id);
+  return "/onizle/#" + folder + "/" + path;
+}
+// "Adresini al": the address a file has in compu.tr (/onizle/<folder>/<path>, app/serve.js): for a page's
+// fetch, the terminal's curl and Java programs, in this browser only (no server: the files stay here)
+async function addressDialog(id, path = "") {
+  if (id === project.id) flushSave();
+  const folder = homeLayout().byId.get(id), name = id === project.id ? project.name : F.loadProject(id)?.name || folder;
+  const rel = "/onizle/" + folder + "/" + path, url = location.origin + rel;
+  const api = /\.json$/i.test(path) ? url.replace(/\.json$/i, "") : url;
+  const v = await dialog({
+    title: t("addr_title", { name: path ? `${name}/${path}` : name }), ok: t("copy"),
+    text: t("addr_text"),
+    fields: [{ name: "url", label: t("addr_label"), value: url, readonly: true, mono: true, focus: true }],
+    extra: el("div", { class: "addr-uses" },
+      el("p", { text: t("addr_uses") }),
+      el("pre", { class: "mono", text: [`curl ${rel}`, `HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create("${api}")).build(), BodyHandlers.ofString())`, `fetch("${rel}")`].join("\n") })),
+  });
+  if (!v) return;
+  try { await navigator.clipboard.writeText(url); toast(t("addr_copied")); } catch { toast(t("addr_copy_failed"), true); }
+}
+const previewable = (f) => /\.(html?|json|txt|csv|md|xml|svg|ya?ml|css|js)$/i.test(f);
+// opens a project (its language's workspace first), and a file of it
+function openOther(id, path) {
+  if (id !== project.id) {
+    const p = F.loadProject(id);
+    if (!p) return;
+    if (p.lang !== ws) switchWorkspace(p.lang, { open: false });
+    openProject(p);
+  }
+  if (path && project.files[path] !== undefined) openFile(path);
+  if (narrow.matches && path) showSide(false);
+}
+function filesRow({ cls, depth, label, icon, title, open, onAct, onOpen, items }) {
+  const folder = open !== undefined;
+  const row = el("div", { class: `row ${cls}` + (folder && open ? " open" : ""), role: "treeitem", tabindex: "-1", style: `--depth:${depth}`, title: title || label, "aria-expanded": folder ? String(open) : null },
+    el("span", { class: "tw" }, folder ? svg(ICON.tw) : null), icon, el("span", { class: "name", text: label }),
+    items ? el("button", { class: "more", tabindex: "-1", title: t("more"), "aria-label": t("more"), onclick: (e) => { e.stopPropagation(); openPopup(items(), { rect: e.currentTarget.getBoundingClientRect() }); } }, svg(ICON.dots)) : null);
+  row.addEventListener("click", onAct);
+  if (onOpen) row.addEventListener("dblclick", onOpen);
+  if (items) row.addEventListener("contextmenu", (e) => { e.preventDefault(); openPopup(items(), { x: e.clientX, y: e.clientY }); });
+  row.addEventListener("keydown", (e) => {
+    const rows = [...$("ftree").querySelectorAll(".row")], i = rows.indexOf(row);
+    if (e.key === "Enter") { e.preventDefault(); (onOpen || onAct)(); }
+    else if (e.key === " ") { e.preventDefault(); onAct(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); rows[i + 1]?.focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); rows[i - 1]?.focus(); }
+    else if (e.key === "ArrowRight" && folder && !open) { e.preventDefault(); onAct(); }
+    else if (e.key === "ArrowLeft" && folder && open) { e.preventDefault(); onAct(); }
+  });
+  return row;
+}
+// a new folder in a project of the pane: the open one through the IDE's own dialog, another one saved as it is
+async function filesNewFolder(id, dir = "") {
+  if (id === project.id) { await newFolderDialog(dir); return; }
+  const p = F.loadProject(id);
+  if (!p) return;
+  const taken = (x) => (p.dirs || []).includes(x) || Object.keys(p.files).some(f => f === x || f.startsWith(x + "/"));
+  const v = await dialog({
+    title: `${t("new_folder_title")} (${p.name})`, ok: t("create"),
+    fields: [{ name: "path", label: t("new_folder_label"), value: dir ? dir + "/" : "", mono: true, focus: true }],
+    validate: (v) => { const x = v.path.trim(); if (!x) return t("err_name_empty"); if (/\s/.test(x) || !F.cleanPath(x)) return t("err_name_bad"); return taken(F.cleanPath(x)) ? t("err_exists") : null; },
+  });
+  if (!v) return;
+  const path = F.cleanPath(v.path.trim());
+  p.dirs = [...(p.dirs || []), path];
+  homeSave(p);
+  // open the way to it in the pane
+  filesOpen.add(id);
+  for (let d = path; d; d = dirName(d)) filesOpen.add(id + ":" + d);
+  F.pref.set("files-open", JSON.stringify([...filesOpen]));
+  renderFiles();                         // (the terminal's home shows it at its next command)
+}
+// a new file of any kind in a project of the pane: its name and its type (the project's language's sources,
+// or txt, json, csv, ... or another extension typed with the name); a project keeps to its language, as in
+// the IDE (no .c in a Java project)
+const FILE_TYPES = ["txt", "json", "csv", "md", "html", "css", "js", "xml", "yaml"];
+const LANG_TYPES = { java: ["java"], c: ["c", "h"], sql: ["sql"] };
+const FOREIGN = { java: /\.[ch]$/i, c: /\.java$/i, sql: /\.(java|[ch])$/i };
+function starterText(path) {
+  const ext = (/\.([^./]+)$/.exec(path)?.[1] || "").toLowerCase(), name = baseName(path).replace(/\.[^.]+$/, "");
+  if (ext === "json") return "{\n  \n}\n";
+  if (ext === "md") return `# ${name}\n\n`;
+  if (ext === "html") return `<!DOCTYPE html>\n<html lang="${ui}">\n<head>\n  <meta charset="utf-8">\n  <title>${name}</title>\n</head>\n<body>\n\n</body>\n</html>\n`;
+  if (ext === "sql") return `-- ${name}\n`;
+  return templateFor(path);
+}
+async function filesNewFile(id, dir = "") {
+  const cur = id === project.id, p = cur ? project : F.loadProject(id);
+  if (!p) return;
+  const lang = p.lang, types = [...(LANG_TYPES[lang] || []), ...FILE_TYPES];
+  const pathOf = (v) => {
+    const name = v.name.trim().replace(/^\/+/, "");
+    if (v.type === "other" || name.toLowerCase().endsWith("." + v.type)) return name;
+    return name ? name + "." + v.type : "";
+  };
+  const v = await dialog({
+    title: `${t("new_file_title")} (${p.name})`, ok: t("create"),
+    fields: [
+      { name: "name", label: t("files_file_name"), value: dir ? dir + "/" : "", mono: true, focus: true },
+      { name: "type", type: "radio", label: t("files_file_type"), value: types[0], options: [...types.map(x => [x, "." + x]), ["other", t("files_type_other")]] },
+    ],
+    validate: (v) => {
+      const path = pathOf(v);
+      if (!path || path.endsWith("/")) return t("err_name_empty");
+      if (/\s/.test(path) || !F.cleanPath(path)) return t("err_name_bad");
+      if (v.type === "other" && !/\.[^./]+$/.test(path)) return t("files_type_need");
+      if (FOREIGN[lang]?.test(path)) return t("err_lang_" + lang);
+      const x = F.cleanPath(path);
+      if (p.files[x] !== undefined || (p.dirs || []).includes(x) || Object.keys(p.files).some(f => f.startsWith(x + "/"))) return t("err_exists");
+      return null;
+    },
+  });
+  if (!v) return;
+  const path = F.cleanPath(pathOf(v)), text = starterText(path);
+  filesOpen.add(id);
+  for (let d = dirName(path); d; d = dirName(d)) filesOpen.add(id + ":" + d);
+  F.pref.set("files-open", JSON.stringify([...filesOpen]));
+  if (cur) { addFile(path, text); renderTree(); openFile(path); scheduleMain(); return; }
+  p.files[path] = text;
+  p.dirs = (p.dirs || []).filter(d => !path.startsWith(d + "/"));
+  homeSave(p);
+  renderFiles();
+}
+let filesRaf = 0;
+function scheduleFiles() { if (!filesRaf) filesRaf = requestAnimationFrame(() => { filesRaf = 0; renderFiles(); }); }
+function renderFiles() {
+  const tree = $("ftree");
+  if (!tree || !project) return;
+  const focused = document.activeElement?.closest?.("#ftree .row")?.dataset.key;
+  tree.replaceChildren();
+  const metas = F.listProjects().slice();
+  if (!metas.some(m => m.id === project.id)) metas.push({ id: project.id, name: project.name, lang: project.lang });
+  metas.sort((a, b) => cmp(a.name || "", b.name || ""));
+  for (const m of metas) {
+    const cur = m.id === project.id, open = filesOpen.has(m.id), lang = cur ? project.lang : m.lang, name = cur ? project.name : m.name;
+    const items = () => [{ label: t("files_open_in", { lang: LANG_NAME[lang] || lang }), icon: ICON.project, act: () => openOther(m.id) },
+      { label: t("files_preview"), title: t("files_preview_t"), act: () => window.open(previewUrl(m.id), "_blank") },
+      { label: t("addr_get"), icon: ICON.link, act: () => addressDialog(m.id) }, "-",
+      { label: t("new_file_m"), act: () => filesNewFile(m.id) }, { label: t("new_folder_m"), act: () => filesNewFolder(m.id) }];
+    const row = filesRow({ cls: "proj" + (cur ? " current" : ""), depth: 0, label: name, icon: langBadge(lang), title: t("files_proj_t", { name, lang: LANG_NAME[lang] || lang }),
+      open, onAct: () => toggleFilesOpen(m.id), onOpen: () => openOther(m.id), items });
+    row.dataset.key = m.id;
+    tree.append(row);
+    if (!open) continue;
+    const p = cur ? project : F.loadProject(m.id);
+    if (!p) continue;
+    const hidden = p.hidden || [], files = Object.keys(p.files).filter(f => !hidden.includes(f)), dbs = S.dbPaths(p);
+    const dirs = new Set(p.dirs || []);
+    for (const f of [...files, ...dbs]) for (let d = dirName(f); d; d = dirName(d)) dirs.add(d);
+    const walk = (prefix, depth) => {
+      for (const d of [...dirs].filter(d => dirName(d) === prefix).sort(cmp)) {
+        const key = m.id + ":" + d, o = filesOpen.has(key);
+        const r = filesRow({ cls: "dir", depth, label: baseName(d), icon: el("span", { class: "nico dir" }, svg(ICON.folder)), title: `${name}/${d}`, open: o, onAct: () => toggleFilesOpen(key),
+          items: () => [{ label: t("new_file_m"), act: () => filesNewFile(m.id, d) }, { label: t("new_folder_m"), act: () => filesNewFolder(m.id, d) }] });
+        r.dataset.key = key;
+        tree.append(r);
+        if (o) walk(d, depth + 1);
+      }
+      for (const f of [...files, ...dbs].filter(f => dirName(f) === prefix).sort(cmp)) {
+        const db = S.isDbFile(f);
+        const r = filesRow({ cls: "file" + (cur && f === project.active ? " active" : ""), depth, label: baseName(f), icon: ficon(f), title: `${name}/${f}`, onAct: () => openOther(m.id, db ? null : f),
+          items: db ? null : () => [{ label: t("open"), act: () => openOther(m.id, f) }, ...(previewable(f) ? [{ label: t("files_preview"), title: t("files_preview_t"), act: () => window.open(previewUrl(m.id, f), "_blank") }] : []),
+            { label: t("addr_get"), icon: ICON.link, act: () => addressDialog(m.id, f) }] });
+        r.dataset.key = m.id + "/" + f;
+        tree.append(r);
+      }
+    };
+    walk("", 1);
+  }
+  const rows = [...tree.querySelectorAll(".row")];
+  const again = rows.find(r => r.dataset.key === focused) || rows[0];
+  if (again) { again.tabIndex = 0; if (focused !== undefined && document.activeElement === document.body) again.focus(); }
 }
 function renderFolders(tree, prefix, depth) {
   const dirs = allDirs(), files = shownPaths();
@@ -764,6 +961,7 @@ function contextItems(kind, path) {
         { label: t("run_this", { name: baseName(path) }), icon: ICON.run, act: () => runSql(path) },
         { label: t("sql_setup"), title: t("sql_setup_t"), checked: S.isSetup(project, path), act: () => { S.toggleSetup(project, path); scheduleSave(); renderTree(); } },
       ] : []),
+      { label: t("addr_get"), icon: ICON.link, act: () => addressDialog(project.id, path) },
       "-",
       ...creators,
       "-",
@@ -823,7 +1021,11 @@ function renderTabs() {
   }
   $("emptyEditor").hidden = !!project.active;
 }
-const editorLang = (path) => (isCode(path, ws) ? ws : null);
+// the editor's language: the workspace's sources, else the web's and data files' by their extension (colours,
+// completion, Format with Prettier: editor.js WEB, format-web.js), else plain text
+const WEB_EXT = { html: "html", htm: "html", css: "css", js: "js", mjs: "js", cjs: "js", ts: "ts", json: "json", md: "md", markdown: "md", xml: "xml", svg: "xml", yaml: "yaml", yml: "yaml" };
+const editorLang = (path) => (isCode(path, ws) ? ws : WEB_EXT[(/\.([^./]+)$/.exec(path)?.[1] || "").toLowerCase()] || null);
+const WEB_FORMAT = new Set(["html", "css", "js", "json", "md", "yaml"]);
 
 function makeEditor(path) {
   if (isLibTab(path)) return makeClassView(path);
@@ -2085,15 +2287,19 @@ $("editors").addEventListener("mousedown", (e) => {
 }, true);
 
 // ---------- formatting ----------
+const canFormat = (lang) => lang === "java" || lang === "c" || WEB_FORMAT.has(lang);
 async function formatActive() {
   const path = project?.active, ed = path && editors.get(path);
-  if (!ed || !ed.lang || ed.lang === "sql" || !ed.replaceAll) return;
+  if (!ed || !canFormat(ed.lang) || !ed.replaceAll) return;
   if (ed.errorCount() > 0 && !(await confirmBox(t("format"), t("format_errors"), t("format"), false))) return;
   try {
-    const { formatCode } = await import("/runtime/vendor/editor/format.js");
     const before = ed.getValue();
-    // clang-format indents by 4 spaces: the chosen indentation instead
-    const out = reindent(await formatCode(before, ed.lang, baseName(path)), 4);
+    // Java and C: clang-format; the web's and data files: Prettier (a file of its own, loaded the first time)
+    const formatted = WEB_FORMAT.has(ed.lang)
+      ? await (await import("/runtime/vendor/editor/format-web.js")).formatWeb(before, ed.lang)
+      : await (await import("/runtime/vendor/editor/format.js")).formatCode(before, ed.lang, baseName(path));
+    // both indent by 4 spaces: the chosen indentation instead
+    const out = reindent(formatted, 4);
     if (out !== before && project.active === path) ed.replaceAll(out);
   } catch (e) { toast(t("format_failed", { msg: e.message || e }), true); }
 }
@@ -2298,55 +2504,175 @@ const handedReady = (async () => {
   try { handed = (await (await import("./handoff.js")).take(id)) || handed; } catch { /* as it is */ }
   if (term && Object.keys(handed).length) term.reset();
 })();
+// ---------- the terminal's home: every project a folder ----------
+// The IDE's terminal sees a home folder ("/", HOME) with every project of every language in it as a
+// folder (/cok-sinif, /merhaba-dunya, ...), and starts in the open project's folder: programs written in
+// different languages can be joined with pipes and files, as on a computer. What a command changes goes
+// back to the project it belongs to (the open one through applyTerminal, the others saved as they are); a
+// new folder made at the top is a new project; files right in the home folder are kept on their own
+// (F.homeFiles). Hidden files of the other projects stay out of it.
+const homeCache = new Map();            // id -> {updated, p}: the other projects, as last read or saved
+function homeLayout() {
+  // the folder names (F.projectFolders: the same in the preview's addresses)
+  const list = F.listProjects();
+  const { byFolder, byId } = F.projectFolders(project && !list.some(m => m.id === project.id) ? [...list, { id: project.id, name: project.name }] : list);
+  return { byFolder, byId, list };
+}
+function homeProject(id, meta) {
+  if (project && id === project.id) return project;
+  const c = homeCache.get(id);
+  if (c && (!meta || c.updated === meta.updated)) return c.p;
+  const p = F.loadProject(id);
+  if (p) homeCache.set(id, { updated: p.updated, p });
+  return p;
+}
+function homeSave(p) {
+  try { F.saveProject(p); homeCache.set(p.id, { updated: p.updated, p }); }
+  catch { toast(t("save_failed"), true); }
+  scheduleFiles();                       // the Files pane shows every project
+}
+// every project with its folder: [{folder, p}]
+function homeAll() {
+  const L = homeLayout(), out = [];
+  for (const m of L.list) { const p = homeProject(m.id, m); if (p) out.push({ folder: L.byId.get(m.id), p }); }
+  if (project && !out.some(x => x.p === project)) out.push({ folder: L.byId.get(project.id), p: project });
+  return out;
+}
+const homeHidden = (p) => (p === project ? [] : p.hidden || []);
+// a path of the home: [folder, the path in it] ("" folder: right in the home)
+const homeSplit = (path) => { const i = path.indexOf("/"); return i < 0 ? ["", path] : [path.slice(0, i), path.slice(i + 1)]; };
+// {path: x} of every project -> {"folder/path": x}, and back
+function homeJoin(get) {
+  const out = {};
+  for (const { folder, p } of homeAll()) { const h = homeHidden(p); for (const [k, v] of Object.entries(get(p) || {})) if (!h.includes(k)) out[folder + "/" + k] = v; }
+  return out;
+}
+function homeGroups(m) {
+  const L = homeLayout(), groups = new Map(), root = {};
+  for (const [path, v] of Object.entries(m)) {
+    const [folder, rest] = homeSplit(path);
+    if (!folder) { root[rest] = v; continue; }
+    if (!groups.has(folder)) groups.set(folder, {});
+    groups.get(folder)[rest] = v;
+  }
+  return { L, groups, root };
+}
+const b64 = (b) => { let bin = ""; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
+const unb64 = (s) => { const bin = atob(s), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b; };
+const homeHost = {
+  cwd: () => homeLayout().byId.get(project?.id) || "",
+  files: () => Object.assign(homeJoin(p => p.files), F.homeFiles.get()),
+  dirs: () => {
+    const out = [];
+    for (const { folder, p } of homeAll()) { out.push(folder); for (const d of p.dirs || []) out.push(folder + "/" + d); }
+    return out;
+  },
+  hidden: () => { const f = homeLayout().byId.get(project.id); return (project.hidden || []).map(x => f + "/" + x); },
+  access: () => { const f = homeLayout().byId.get(project.id), out = {}; for (const [k, v] of Object.entries(project.access || {})) out[f + "/" + k] = v; return out; },
+  programs: () => { const f = homeLayout().byId.get(project.id), out = {}; for (const [k, v] of Object.entries(handed)) out[f + "/" + k] = v; return out; },
+  apply({ set, del, dirs }) {
+    const L = homeLayout();
+    const cur = L.byId.get(project.id);
+    const per = new Map();                 // folder -> {set, del, dirs}
+    const g = (f) => { if (!per.has(f)) per.set(f, { set: {}, del: [], dirs: [] }); return per.get(f); };
+    const root = F.homeFiles.get();
+    let rootChanged = false;
+    for (const [path, text] of Object.entries(set)) { const [f, r] = homeSplit(path); if (!f) { root[r] = text; rootChanged = true; } else g(f).set[r] = text; }
+    for (const path of del) { const [f, r] = homeSplit(path); if (!f) { if (r in root) { delete root[r]; rootChanged = true; } } else g(f).del.push(r); }
+    for (const d of dirs) { const [f, r] = homeSplit(d); g(f || d); if (f && r) g(f).dirs.push(r); }
+    if (rootChanged) F.homeFiles.set(root);
+    // every project's empty folders are in dirs: one that is not lost them all
+    for (const f of L.byFolder.keys()) g(f);
+    for (const [f, c] of per) {
+      if (f === cur) { applyTerminal(c); continue; }
+      const id = L.byFolder.get(f);
+      if (!id) {
+        // a folder made at the top: a new project (its language: its files', else this workspace's)
+        if (!Object.keys(c.set).length && !c.dirs.length && !dirs.includes(f)) continue;
+        const files = c.set, lang = F.langOfFiles(files) || ws;
+        const np = F.makeProject(f, files, Object.keys(files).sort()[0] || null, lang);
+        np.dirs = c.dirs;
+        homeSave(np);
+        continue;
+      }
+      const p = homeProject(id);
+      if (!p) continue;
+      let changed = false;
+      for (const [r, text] of Object.entries(c.set)) if (p.files[r] !== text) { p.files[r] = text; changed = true; }
+      for (const r of c.del) if (r in p.files) { delete p.files[r]; changed = true; }
+      const sorted = (a) => JSON.stringify([...a].sort());
+      if (sorted(c.dirs) !== sorted(p.dirs || [])) { p.dirs = c.dirs; changed = true; }
+      if (!changed) continue;
+      p.open = (p.open || []).filter(x => p.files[x] !== undefined || isViewTab(x));
+      if (p.active && p.files[p.active] === undefined && !isViewTab(p.active)) p.active = p.open[0] || null;
+      homeSave(p);
+    }
+  },
+  classes: () => homeJoin(p => { const o = {}; for (const [k, v] of Object.entries(p.classes || {})) { try { o[k] = unb64(v); } catch { } } return o; }),
+  setClasses(m) {
+    const { L, groups } = homeGroups(m);
+    for (const { folder, p } of homeAll()) {
+      const got = groups.get(folder) || {}, enc = {};
+      for (const [k, b] of Object.entries(got)) enc[k] = b64(b);
+      if (JSON.stringify(enc) === JSON.stringify(p.classes || {})) continue;
+      if (Object.keys(enc).length) p.classes = enc; else delete p.classes;
+      if (p === project) scheduleSave(); else homeSave(p);
+    }
+    void L;
+  },
+  bins: () => homeJoin(p => Object.fromEntries(S.dbPaths(p).map(x => [x, S.dbBytes(p, x)]))),
+  setBins(m) {
+    const { groups } = homeGroups(m);
+    for (const { folder, p } of homeAll()) {
+      const got = groups.get(folder) || {}, keep = {};
+      for (const [x, b] of Object.entries(got)) {
+        if (!S.setDb({ bins: keep }, x, b)) toast(t("sql_db_big", { name: x, size: S.sizeText(b.length, ui), max: S.sizeText(S.DB_MAX, ui) }), true);
+      }
+      if (JSON.stringify(keep) === JSON.stringify(p.bins || {})) continue;
+      if (Object.keys(keep).length) p.bins = keep; else delete p.bins;
+      if (p.sqlDb && !p.bins?.[p.sqlDb]) delete p.sqlDb;
+      if (p === project) { scheduleSave(); renderTree(); if (isSql()) fillSqlDb(); } else homeSave(p);
+    }
+  },
+  modes: () => homeJoin(p => p.modes),
+  setModes(m) {
+    const { groups } = homeGroups(m);
+    for (const { folder, p } of homeAll()) {
+      const got = groups.get(folder) || {};
+      if (JSON.stringify(got) === JSON.stringify(p.modes || {})) continue;
+      p.modes = got;
+      if (p === project) scheduleSave(); else homeSave(p);
+    }
+  },
+  // open: a file of the open project in the editor; one of another project opens that project first
+  openFile(path) {
+    const [f, r] = homeSplit(path);
+    const L = homeLayout(), id = L.byFolder.get(f);
+    if (!id) return;
+    if (id === project.id) { openFile(r); return; }
+    setTimeout(() => {
+      const p = F.loadProject(id);
+      if (!p) return;
+      if (p.lang !== ws) switchWorkspace(p.lang, { open: false });
+      openProject(p);
+      if (p.files[r] !== undefined) openFile(r);
+    });
+  },
+};
 function ensureTerm() {
   termLoad ||= Promise.all([import("./terminal.js"), projectReady]).then(([M]) => M.ready.then(() => (term = M.createTerminal($("term"), {
-    files: () => project.files,
-    dirs: () => project.dirs,
-    hidden: () => project.hidden || [],
-    access: () => project.access || {},
-    programs: () => handed,
-    // the class files the terminal's javac wrote: kept with the project (base64), out of its files
-    // (no tab, not in a share link), so that java runs them after a reload too
-    classes: () => {
-      const out = {};
-      for (const [p, b64] of Object.entries(project.classes || {})) {
-        try { const bin = atob(b64), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); out[p] = b; } catch { }
-      }
-      return out;
-    },
-    setClasses: (m) => {
-      const out = {};
-      for (const [p, b] of Object.entries(m)) {
-        let bin = "";
-        for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
-        out[p] = btoa(bin);
-      }
-      if (Object.keys(out).length) project.classes = out; else delete project.classes;
-      scheduleSave();
-    },
-    // the SQL workspace's database files (base64 in project.bins): sqlite3 opens and changes them
-    bins: () => Object.fromEntries(S.dbPaths(project).map(p => [p, S.dbBytes(project, p)])),
-    setBins: (m) => {
-      const keep = {};
-      for (const [p, b] of Object.entries(m)) {
-        if (!S.setDb({ bins: keep }, p, b)) toast(t("sql_db_big", { name: p, size: S.sizeText(b.length, ui), max: S.sizeText(S.DB_MAX, ui) }), true);
-      }
-      if (Object.keys(keep).length) project.bins = keep; else delete project.bins;
-      if (project.sqlDb && !project.bins?.[project.sqlDb]) delete project.sqlDb;
-      scheduleSave(); renderTree(); if (isSql()) fillSqlDb();
-    },
-    apply: applyTerminal,
+    // the home folder of every project (homeHost): the files, folders, class files (kept with each
+    // project, base64, out of its files: no tab, not in a share link), database files and chmod bits
+    ...homeHost,
+    // curl: the preview's addresses (what is saved: the open project first)
+    serve: (address, method) => { flushSave(); return serveOnizle(address, method); },
     release: () => releaseOf(project),
     t: (k, v) => t(k, v),
     et: () => engineT(ui),
     explain: (e) => explainException(e, engineT(ui)),
     locale: () => chosenLocale(),
     uiLang: () => ui,
-    openFile: (p) => openFile(p),
     pref: (k) => F.pref.get(k),
-    // chmod: the permission bits of the project's files
-    modes: () => project.modes || {},
-    setModes: (m) => { project.modes = m; scheduleSave(); },
   }))));
   return termLoad;
 }
@@ -2823,6 +3149,43 @@ narrow.addEventListener("change", () => { showSide(false); setView("code"); rend
   sp.addEventListener("dblclick", () => { con.style.height = ""; F.pref.set("console-h", ""); });
 })();
 
+// the splitter between the explorer and the Files pane: the pane's height
+(function filesSplitter() {
+  const sp = $("sideSplit"), pane = $("filesPane"), side = $("side");
+  const apply = (h) => {
+    const max = side.clientHeight - 160;
+    h = Math.max(80, Math.min(h, max > 80 ? max : 80));
+    pane.style.height = h + "px";
+    return h;
+  };
+  const saved = +F.pref.get("files-h", 0);
+  if (saved) requestAnimationFrame(() => apply(saved));
+  sp.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); sp.setPointerCapture(e.pointerId); sp.classList.add("drag");
+    const startY = e.clientY, startH = pane.getBoundingClientRect().height;
+    const move = (ev) => apply(startH + (startY - ev.clientY));
+    const up = () => {
+      sp.classList.remove("drag"); sp.removeEventListener("pointermove", move); sp.removeEventListener("pointerup", up);
+      F.pref.set("files-h", String(Math.round(pane.getBoundingClientRect().height)));
+    };
+    sp.addEventListener("pointermove", move); sp.addEventListener("pointerup", up);
+  });
+  sp.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    F.pref.set("files-h", String(Math.round(apply(pane.getBoundingClientRect().height + (e.key === "ArrowUp" ? 24 : -24)))));
+  });
+  sp.addEventListener("dblclick", () => { pane.style.height = ""; F.pref.set("files-h", ""); });
+})();
+// a new project of any language: its workspace first, then the usual dialog
+$("filesNewBtn").addEventListener("click", (e) => openPopup([
+  ...["java", "c", "sql"].map(l => ({ label: t("files_new_proj", { lang: LANG_NAME[l] }), act: () => { if (l !== ws) switchWorkspace(l); newProjectDialog(); } })),
+  "-",
+  { label: t("files_new_file", { name: project.name }), act: () => filesNewFile(project.id) },
+  { label: t("files_new_folder", { name: project.name }), act: () => filesNewFolder(project.id) },
+], { rect: e.currentTarget.getBoundingClientRect() }));
+$("filesCollapseBtn").addEventListener("click", () => { filesOpen.clear(); F.pref.set("files-open", "[]"); renderFiles(); });
+
 // ---------- wiring ----------
 function renderAll() { renderTree(); renderTabs(); updateMain(); renderProblems(); renderOutline(); updatePos(); $("projectTitle").textContent = project?.name || ""; }
 
@@ -2841,7 +3204,10 @@ $("sideCollapseBtn").addEventListener("click", collapseAll);
 $("filesBtn").addEventListener("click", () => showSide(!$("side").classList.contains("show")));
 $("sideShade").addEventListener("click", () => showSide(false));
 for (const b of document.querySelectorAll("[data-ui-lang]")) b.addEventListener("click", () => setUiLang(b.dataset.uiLang));
-for (const b of document.querySelectorAll("[data-ws]")) b.addEventListener("click", () => { if (b.dataset.ws !== ws) { switchWorkspace(b.dataset.ws); toast(t("switched_ws", { lang: LANG_NAME[ws] })); } });
+function pickWs(w) { if (w !== ws) { switchWorkspace(w); toast(t("switched_ws", { lang: LANG_NAME[ws] })); } }
+for (const b of document.querySelectorAll("[data-ws]")) b.addEventListener("click", () => { if (!ring?.active) pickWs(b.dataset.ws); else ring.click(b); });
+ring = wsRing(document.querySelector(".seg.ws"), { pick: pickWs, current: () => ws });
+document.fonts?.ready.then(() => ring.remeasure());
 // capture phase: before the editor, whose own Mod-Enter inserts a line
 addEventListener("keydown", (e) => {
   const mod = isMac ? e.metaKey : e.ctrlKey;

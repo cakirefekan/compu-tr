@@ -26,6 +26,14 @@
   ! Cross-Origin-Opener-Policy
 /embed/handoff.html
   ! Cross-Origin-Opener-Policy
+# The preview of a project's web pages (app/onizle.js): a tab of its own, with no isolation, so that the
+# pages it shows (in a sandboxed frame) may load images and fonts from other sites
+/onizle
+  ! Cross-Origin-Opener-Policy
+  ! Cross-Origin-Embedder-Policy
+/onizle/*
+  ! Cross-Origin-Opener-Policy
+  ! Cross-Origin-Embedder-Policy
 /embed.js
   ! Cross-Origin-Resource-Policy
   Cross-Origin-Resource-Policy: cross-origin

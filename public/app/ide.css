@@ -150,6 +150,15 @@ svg .fill { fill: currentColor; stroke: none; }
 
 /* explorer */
 .tree { flex: 1; overflow: auto; padding: 0 0 1rem; }
+/* the Files pane under the explorer: every project of every language (the explorer above is the IDE's,
+   for the open project); the splitter between them sets its height */
+.files-pane { flex: none; height: 38%; min-height: 0; display: flex; flex-direction: column; }
+.files-pane .pane-head { border-top: 1px solid var(--rule); }
+.side-split { margin: 0 .75rem; height: 7px; }
+.side-split::after { top: 2px; }
+#ftree .row.proj { color: var(--fg-2); font-weight: 500; }
+#ftree .row.proj.current { color: var(--fg); font-weight: 600; }
+#ftree .row.proj.current .name::after { content: " \2022"; color: var(--accent); }
 .row {
   display: flex; align-items: center; gap: .35rem; height: 27px; padding: 0 .4rem 0 calc(.5rem + var(--depth, 0) * 14px);
   cursor: pointer; user-select: none; white-space: nowrap; color: var(--fg-2); font-size: 13.5px;
@@ -521,3 +530,67 @@ a.sb-item { text-decoration: none; }
 .tour-btns { display: flex; align-items: center; gap: .4rem; }
 .tour-btns .grow { flex: 1; }
 .tour-btns [hidden] { display: none; }
+
+/* the workspace picker as a drum (app/ws-ring.js): one window with the language's file-icon badge and name,
+   which rolls in detents, and an up/down mark. Pointed at, focused or turning, it lets the neighbours show
+   above and below it (overflowing the box, inside the header). Flat segmented control under reduced motion
+   and on narrow screens. */
+.seg.ws.dial { position: relative; isolation: isolate; display: flex; align-items: stretch; width: 92px; height: 28px; padding: 0 7px 0 0; overflow: visible;
+  touch-action: none; cursor: ns-resize; user-select: none; -webkit-user-select: none; transition: border-color .15s, background .15s; }
+/* the frame is drawn above the drum (::after), so the drum turns behind it */
+.seg.ws.dial { border-color: transparent; }
+.seg.ws.dial::after { content: ""; position: absolute; inset: -1px; z-index: 1; border: 1px solid var(--rule); border-radius: 4px; pointer-events: none; transition: border-color .15s; }
+.seg.ws.dial.peek::after { border-color: var(--muted); }
+.seg.ws.dial.dragging { cursor: grabbing; }
+.seg.ws.dial .dial-win { position: relative; flex: 1; }
+.seg.ws.dial button { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; align-items: center; gap: 7px; padding: 0 0 0 7px;
+  border: 0; border-radius: 0; background: transparent; color: var(--fg); font-size: 13px; letter-spacing: 0;
+  transform-origin: 50% 50%; will-change: transform, opacity; transition: opacity .12s; cursor: inherit; }
+.seg.ws.dial button:not(.front) { color: var(--muted); }
+.seg.ws.dial button + button { border-left: 0; }
+.seg.ws.dial button[aria-pressed="true"], .seg.ws.dial button:hover { background: transparent; }
+.seg.ws.dial button::before { width: 15px; height: 15px; display: grid; place-items: center; flex: none; border-radius: 3px;
+  font: 700 9px/1 var(--mono); color: #fff; }
+.seg.ws.dial button[data-ws="java"]::before { content: "J"; background: #b5551d; }
+.seg.ws.dial button[data-ws="c"]::before { content: "C"; background: #1f44c4; }
+.seg.ws.dial button[data-ws="sql"]::before { content: "S"; background: #0f7b6c; }
+@media (prefers-color-scheme: dark) {:root:not([data-theme="light"]) .seg.ws.dial button[data-ws="c"]::before { background: #3f63d6; } }
+:root[data-theme="dark"] .seg.ws.dial button[data-ws="c"]::before { background: #3f63d6; }
+.seg.ws.dial button:focus-visible { outline: none; }
+.seg.ws.dial:has(button:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* the drum: a cylinder behind the box and a little longer than it (the box is a window onto it), filling the
+   header's height, shaded towards its ends; the studs on its rims
+   (placed by ws-ring.js) run past as it turns. It opens when the picker is pointed at, focused or turning. */
+.seg.ws.dial .dial-drum { position: absolute; z-index: -1; left: -9px; right: -9px; top: -10px; bottom: -10px; border-radius: 7px;
+  border: 1px solid var(--rule); pointer-events: none; opacity: 0; transform: scaleY(.6); transition: opacity .18s, transform .22s;
+  --drum-end: color-mix(in srgb, #000 10%, var(--bg));
+  background: linear-gradient(to bottom, var(--drum-end), var(--bg) 32%, var(--bg) 68%, var(--drum-end)); }
+@media (prefers-color-scheme: dark) {:root:not([data-theme="light"]) .seg.ws.dial .dial-drum { --drum-end: #000; } }
+:root[data-theme="dark"] .seg.ws.dial .dial-drum { --drum-end: #000; }
+.seg.ws.dial.peek .dial-drum { opacity: 1; transform: none; }
+/* grip studs round both rims, in the part of the drum outside the box (placed by ws-ring.js) */
+.seg.ws.dial .dial-drum i { position: absolute; top: 50%; width: 4px; height: 4px; margin-top: -2px; border-radius: 50%; background: var(--muted); opacity: 0; }
+.seg.ws.dial .dial-drum i.l { left: 2px; }
+.seg.ws.dial .dial-drum i.r { right: 2px; }
+.seg.ws.dial.peek { background: var(--bg); }
+/* the up/down mark: says it turns */
+.seg.ws.dial .dial-chev { flex: none; align-self: center; display: grid; pointer-events: none; color: var(--muted); transition: color .15s; }
+.seg.ws.dial .dial-chev path { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.seg.ws.dial.peek .dial-chev { color: var(--fg); }
+
+/* the "Adresini al" dialog: where a file's compu.tr address can be used */
+#dlg .addr-uses p { margin: .6rem 0 .3rem; color: var(--muted); font-size: 12.5px; }
+#dlg .addr-uses pre { margin: 0; padding: .55rem .7rem; background: var(--code-bg); border-radius: 4px; font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-all; }
+
+/* the web's and data files' languages (editor-web-langs.js): HTML attributes, CSS properties and JSON keys
+   (propertyName), Markdown's headings, emphasis and links */
+.tok-propertyName { color: #8a4b00; }
+.tok-heading { color: var(--accent); font-weight: 700; }
+.tok-emphasis { font-style: italic; }
+.tok-strong { font-weight: 700; }
+.tok-link, .tok-url { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent-line); }
+.tok-labelName { color: #6b4fbb; }
+.tok-invalid { color: var(--fail); }
+@media (prefers-color-scheme: dark) {:root:not([data-theme="light"]) .tok-propertyName { color: #e6c07b; }:root:not([data-theme="light"]) .tok-labelName { color: #c8a8ff; } }
+:root[data-theme="dark"] .tok-propertyName { color: #e6c07b; }
+:root[data-theme="dark"] .tok-labelName { color: #c8a8ff; }

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>compu.tr önizleme</title>
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<!-- The preview of a project's web pages (app/onizle.js): the page runs in a sandboxed frame, apart from
+     the IDE's data; its files and its fetch() of the project's files (json as an API) are answered here. -->
+<style>
+  :root { color-scheme: light dark; --bg: #fafaf8; --fg: #131313; --muted: #5f5f5c; --rule: #e2e2de; --accent: #1f44c4; --code: #f0f0ed; --bad: #b3261e;
+    font: 13px/1.4 "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0f0f10; --fg: #e9e9e6; --muted: #9c9c98; --rule: #2a2a2c; --accent: #8db0ff; --code: #18181a; --bad: #ff8a80; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); }
+  body { display: flex; flex-direction: column; }
+  .bar { flex: none; display: flex; align-items: center; gap: .6rem; height: 38px; padding: 0 12px; border-bottom: 1px solid var(--rule); }
+  .bar .brand { font-weight: 650; color: var(--fg); text-decoration: none; white-space: nowrap; }
+  .bar .brand span { color: var(--accent); }
+  .bar .addr { flex: 1; min-width: 0; height: 26px; display: flex; align-items: center; padding: 0 .6rem; border: 1px solid var(--rule); border-radius: 4px;
+    font: 12px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .bar .addr b { color: var(--fg); font-weight: 500; }
+  .bar button { height: 26px; padding: 0 .7rem; border: 1px solid var(--rule); border-radius: 4px; background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
+  .bar button:hover { border-color: var(--muted); }
+  .err { flex: none; padding: .35rem 12px; border-bottom: 1px solid var(--rule); color: var(--bad); font: 12px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; }
+  iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+  .view { flex: 1; overflow: auto; padding: 1rem 1.25rem; }
+  .view h1 { font-size: 15px; margin: 0 0 .6rem; }
+  .view p { color: var(--muted); margin: .3rem 0 .8rem; }
+  .view pre { margin: 0; padding: .8rem 1rem; background: var(--code); border-radius: 6px; overflow: auto; font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .view code { font: 12.5px ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--code); padding: .1rem .35rem; border-radius: 4px; }
+  .view ul { list-style: none; padding: 0; margin: 0; }
+  .view li { padding: .25rem 0; }
+  .view a { color: var(--accent); text-decoration: none; font: 12.5px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .view a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="brand" href="/">compu<span>.tr</span></a>
+  <span id="addr" class="addr"></span>
+  <button id="reload" type="button"></button>
+</div>
+<div id="err" class="err" hidden></div>
+<iframe id="frame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox" title="" hidden></iframe>
+<div id="view" class="view" hidden></div>
+<script type="module" src="/app/onizle.js"></script>
+</body>
+</html>

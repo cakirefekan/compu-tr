@@ -27,6 +27,8 @@ CORE = {
                        "/runtime/vendor/teavm/runtime-classlib-teavm.bin", "/runtime/data/locale/index.txt"]},
     "c": {"entries": ["/runtime/c-compile-worker.js", "/runtime/c-run-worker.js"],
           "files": ["/runtime/vendor/xcc/cc.wasm", "/runtime/vendor/xcc/sysroot.bin"]},
+    "sql": {"entries": ["/runtime/sql-worker.js"],
+            "files": ["/runtime/vendor/sqlite/sqlite3.wasm"]},
 }
 
 IMPORT_RE = re.compile(r"""(?:^|[;\s}])(?:import|export)\s*(?:[\w$*{}\s,]+?\s*from\s*)?["']([^"']+)["']""", re.M)

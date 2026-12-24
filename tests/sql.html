@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SQL runtime (P.runSql)</title>
+<style>body { font: 14px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; } pre { background: #f4f4f4; padding: .6rem; overflow: auto; } .ok { color: #1d7a3e; } .bad { color: #b3261e; }</style>
+</head>
+<body>
+<!-- P.runSql (public/app/project.js, runtime/sql-worker.js): every case runs and says ok or FAIL.
+     Open at http://localhost:8092/__tests/sql.html (the compu.tr dev server). -->
+<h1>SQL runtime</h1>
+<div id="out"></div>
+<script type="module">
+import * as P from "/app/project.js";
+const out = document.getElementById("out");
+const show = (name, ok, detail) => {
+  const d = document.createElement("div");
+  d.innerHTML = `<b class="${ok ? "ok" : "bad"}">${ok ? "ok" : "FAIL"}</b> ${name}<pre></pre>`;
+  d.querySelector("pre").textContent = JSON.stringify(detail, null, 1).slice(0, 1500);
+  out.append(d);
+  window.__results = (window.__results || []).concat([{ name, ok }]);
+};
+const schema = { path: "schema.sql", text: "CREATE TABLE students(id INTEGER PRIMARY KEY, name TEXT NOT NULL, score INT);\n-- a comment\nCREATE TABLE notes(student INT REFERENCES students(id), body TEXT);" };
+const data = { path: "data.sql", text: "INSERT INTO students(name, score) VALUES ('Ada', 72), ('Can', 45), ('Deniz', 90);\nINSERT INTO notes VALUES (1, 'a;b'), (3, 'it''s fine');" };
+
+const v = await P.startCompiler("sql");
+show("startCompiler(sql) gives the SQLite version", /^3\./.test(v), v);
+
+let r = await P.runSql({ setup: [schema, data], files: [{ path: "query.sql", text: "SELECT name, score FROM students WHERE score >= 50 ORDER BY score DESC;\n\nUPDATE students SET score = score + 5 WHERE score < 50;\nSELECT COUNT(*) AS n FROM notes WHERE body LIKE '%;%';" }] });
+show("select, update, a ';' inside a string", !r.error && r.results.length === 3 && r.results[0].rows.length === 2 && r.results[0].rows[0][0] === "Deniz" && r.results[1].changes === 1 && r.results[1].line === 3 && r.results[2].rows[0][0] === 1, r);
+
+r = await P.runSql({ setup: [schema, data], files: [{ path: "bad.sql", text: "SELECT 1;\nSELECT nme\n  FROM students;" }] });
+show("an error: file, line, column, results before it kept", r.error && r.error.path === "bad.sql" && r.error.line === 2 && r.results.length === 1 && /no such column/.test(r.error.message), r);
+
+r = await P.runSql({ setup: [schema], files: [{ path: "fk.sql", text: "INSERT INTO notes VALUES (99, 'x');" }] });
+show("foreign keys are on", r.error && /FOREIGN KEY/.test(r.error.message), r.error);
+
+r = await P.runSql({ setup: [schema, data], files: [{ path: "a.sql", text: "INSERT INTO students(name) VALUES ('Ece');" }], keep: true });
+const saved = r.db;
+show("keep gives the database bytes", saved instanceof Uint8Array && saved.length > 1000 && String.fromCharCode(...saved.slice(0, 15)) === "SQLite format 3", { size: saved && saved.length });
+r = await P.runSql({ setup: [schema, data], files: [{ path: "b.sql", text: "SELECT COUNT(*) FROM students;" }], db: saved });
+show("a saved database opens again (setup skipped)", r.results[0].rows[0][0] === 4, r.results[0]);
+
+r = await P.runSql({ files: [{ path: "x.sql", text: "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c WHERE x < 5000) SELECT x FROM c;" }], maxRows: 1000 });
+show("rows stop at maxRows", r.results[0].rows.length === 1000 && r.results[0].truncated === true, { rows: r.results[0].rows.length, truncated: r.results[0].truncated });
+
+r = await P.runSql({ files: [{ path: "v.sql", text: "SELECT NULL, 1.5, x'00ff', 9007199254740993, 'text';" }] });
+show("values: null, real, blob, big integer, text", JSON.stringify(r.results[0].rows[0]) === JSON.stringify([null, 1.5, { blob: "00ff", size: 2 }, "9007199254740993", "text"]), r.results[0].rows[0]);
+
+r = await P.runSql({ files: [{ path: "loop.sql", text: "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c) SELECT count(*) FROM c;" }], timeoutMs: 1500 });
+show("a run that never ends is stopped", r.stopped === true && /too long/.test(r.error.message), r.error);
+r = await P.runSql({ files: [{ path: "after.sql", text: "SELECT 'still works';" }] });
+show("the next run gets a fresh worker", r.results[0].rows[0][0] === "still works", r.results[0]);
+
+const ac = new AbortController();
+const p = P.runSql({ files: [{ path: "loop.sql", text: "WITH RECURSIVE c(x) AS (SELECT 1 UNION ALL SELECT x+1 FROM c) SELECT count(*) FROM c;" }], signal: ac.signal, timeoutMs: 20000 });
+setTimeout(() => ac.abort(), 300);
+r = await p;
+show("Stop (AbortSignal) ends the run", r.stopped === true && r.error.message === "Stopped.", r.error);
+
+r = await P.runSql({ db: new Uint8Array([1, 2, 3, 4]), files: [{ path: "q.sql", text: "SELECT 1;" }] });
+show("a file that is not a database says so", r.error && /SQLite database|not a database|file is not/i.test(r.error.message), r.error);
+
+r = await P.runSql({ files: [{ path: "t.sql", text: "CREATE TABLE t(x);\nCREATE TRIGGER tr AFTER INSERT ON t BEGIN INSERT INTO t VALUES (NEW.x + 100); END;\n-- only a comment;\n" }] });
+show("a trigger body (';' inside BEGIN ... END) is one statement", !r.error && r.results.length === 2, r);
+r = await P.runSql({ files: [{ path: "c.sql", text: "CREATE TABLE t(x);\nINSERT INTO t VALUES (1), (2), (3);\nCREATE INDEX ix ON t(x);\nBEGIN;\nUPDATE t SET x = x + 1 WHERE x > 1;\nCOMMIT;\n-- explain the next one\n/* and more */\nDELETE FROM t;" }] });
+show("changes per statement; comments before a statement left out", JSON.stringify(r.results.map((x) => x.changes)) === "[0,3,0,0,2,0,3]" && r.results[6].line === 9 && r.results[6].sql === "DELETE FROM t;", r.results.map((x) => [x.line, x.changes, x.sql]));
+document.title = "done";
+</script>
+</body>
+</html>

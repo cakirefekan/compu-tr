@@ -6,6 +6,7 @@
 //  C:    every .c file is compiled and linked by xcc (wasm); .h files are there for #include.
 import * as J from "/runtime/engine.js";
 import * as C from "/runtime/c-engine.js";
+import * as S from "/runtime/sql-engine.js";
 import { SIZE, stdinWriter } from "/runtime/stdin-channel.js";
 
 export const LANGS = {
@@ -253,7 +254,20 @@ async function buildC(files, t) {
 
 // ---------- shared ----------
 
-export function startCompiler(lang) { return LANGS[lang].engine.startCompiler(); }
+export function startCompiler(lang) { return lang === "sql" ? S.start() : LANGS[lang].engine.startCompiler(); }
+
+// ---------- SQL ----------
+// SQLite 3 in a worker (/runtime/sql-worker.js). Not in LANGS: SQL is not compiled, and its project
+// holds .sql files and, when the reader keeps one, a .db file.
+//   runSql({ setup: [{path, text}], files: [{path, text}], db: Uint8Array|null, keep, timeoutMs, maxRows, signal })
+//   -> { results: [{ path, line, sql, columns, rows, truncated, changes, ms }],
+//        error: null | { path, line, col, message }, db: Uint8Array|null (when keep), stopped? }
+// With no db, a fresh in-memory database runs the setup files first (schema, data); with a db, that
+// database is opened and the setup files are skipped. The files' statements run in order, one result
+// each; an error stops the run there (the results before it stay). Values: numbers, text, null; a
+// BLOB as {blob: hex of its first 64 bytes, size}; an integer past 2^53 as text. rows stop at maxRows
+// (truncated: true). signal (an AbortSignal) and timeoutMs end the worker; the next run starts a new one.
+export const runSql = (opts) => S.run(opts);
 // opts: {release} for Java (one of JAVA_RELEASES; none is the latest)
 export function mains(lang, files, opts) { return lang === "c" ? cMains(files) : javaMains(files, releaseOf(opts)); }
 // the main to run: the open file's, else the first (by path)

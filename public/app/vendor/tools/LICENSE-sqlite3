@@ -1,0 +1,10 @@
+sqlite3.wasm: the sqlite3 command-line shell (shell.c) and the SQLite library (sqlite3.c), version 3.55.0,
+from https://sqlite.org/2026/sqlite-autoconf-3550000.tar.gz, built for WASI by scripts/build-sqlite.sh.
+
+SQLite is in the public domain (https://sqlite.org/copyright.html):
+  The author disclaims copyright to this source code. In place of a legal notice, here is a blessing:
+    May you do good and not evil.
+    May you find forgiveness for yourself and forgive others.
+    May you share freely, never taking more than you give.
+
+It links wasi-libc (https://github.com/WebAssembly/wasi-libc; MIT, Apache-2.0 and others), as the other tools do.

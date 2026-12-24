@@ -1,5 +1,6 @@
 // ide.compu.tr on Cloudflare Workers: the Java and C IDE, its embeds and its tools, the static files of
 // public/ (no Worker code). compu.tr itself is the landing page in home/ (its own Worker, "compu-tr").
+// A zone route, not a custom domain: the compu.tr sites share the zone's certificate (no 421 in Safari).
 // Deploy: npx wrangler deploy (after npx wrangler login once). It first runs scripts/build-site.py,
 // which lists the files with their hashes for the service worker (public/sw.js): a deploy without
 // a fresh list would leave returning visitors on their kept copies of changed files.
@@ -9,7 +10,7 @@
   "workers_dev": true,
   "build": { "command": "python3 scripts/build-site.py" },
   "routes": [
-    { "pattern": "ide.compu.tr", "custom_domain": true }
+    { "pattern": "ide.compu.tr/*", "zone_name": "compu.tr" }
   ],
   "assets": {
     "directory": "./public",

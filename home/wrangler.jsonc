@@ -1,14 +1,15 @@
 // compu.tr on Cloudflare Workers: the landing page for the IDE (ide.compu.tr, ../wrangler.jsonc) and
 // 3d.compu.tr (../3d), the static files of public/ (no Worker code). It keeps the Worker name the IDE had
-// when it lived at compu.tr, so the custom domains stay where they are. Deploy from this folder, after
+// when it lived at compu.tr. Zone routes (not custom domains): all compu.tr sites share the zone's
+// certificate, so Safari's shared connections are not refused (421). Deploy from this folder, after
 // the IDE (old links forward to ide.compu.tr): npx --yes wrangler@4 deploy
 {
   "name": "compu-tr",
   "compatibility_date": "2026-12-22",
   "workers_dev": true,
   "routes": [
-    { "pattern": "compu.tr", "custom_domain": true },
-    { "pattern": "www.compu.tr", "custom_domain": true }
+    { "pattern": "compu.tr/*", "zone_name": "compu.tr" },
+    { "pattern": "www.compu.tr/*", "zone_name": "compu.tr" }
   ],
   "assets": {
     "directory": "./public",

@@ -54,6 +54,10 @@ function changed(why) {
   if (!embed) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); }
   else { clearTimeout(linkTimer); linkTimer = setTimeout(updateLink, 250); }
 }
+// the view and the section are kept with the scene: a change of either is saved too
+let readyToKeepView = false;
+const keepView = () => { if (!embed && readyToKeepView) { clearTimeout(saveTimer); saveTimer = setTimeout(save, 300); } };
+ed.on("section", keepView); ed.on("view", keepView);
 function payload() {
   const p = { scene: SC.toJSON(ed.scene) };
   // a lesson opened elsewhere keeps where its task starts ("Baştan al")
@@ -95,7 +99,9 @@ function use(p, state) {
   app.setTask(project.task, project.check, startScene.unit);
   app.setStart(project.task || project.check ? startScene : null);
   if (state && state.checked) { app.checked = true; app.runChecks(); }
-  ed.setView("persp");
+  // as it was last looked at (its view and section), or in perspective
+  ed.showSaved();
+  readyToKeepView = true;
   if (project.title && !embed) document.title = project.title + " · 3d.compu.tr";
   if (embed) updateLink();
 }

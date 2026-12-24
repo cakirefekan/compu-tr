@@ -232,6 +232,11 @@ export function createEditor(el, opts = {}) {
   // the grid: as big as the scene (and its unit), with lines a round number apart
   const NICE = [0.1, 0.5, 1, 5, 10, 50, 100, 500, 1000, 5000, 10000];
   let gridCell = 1;
+  // the ground grid: "on", "off", or "auto" (shown unless the scene has a terrain, which it would float
+  // over at ±0 and cut through)
+  let gridMode = "auto";
+  const gridShown = () => gridMode === "on" || (gridMode === "auto" && !scene.objects.some(o => o.kind === "terrain" && !hiddenOf(o)));
+  function setGrid(m) { gridMode = ["on", "off", "auto"].includes(m) ? m : "auto"; if (grid) grid.visible = gridShown(); if (axes) axes.visible = gridShown(); invalidate(); emit("grid", gridShown()); }
   function fitGrid(force) {
     const base = { mm: 20, cm: 40, m: 2000 }[U.unitOf(scene.unit)];
     let ext = base;
@@ -258,13 +263,14 @@ export function createEditor(el, opts = {}) {
     gridCell = cell;
     grid.raycast = () => { };
     world.add(grid);
+    grid.visible = gridShown();
     const h = ext / 2;
     axes = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute([-h, 0, 0, h, 0, 0, 0, -h, 0, 0, h, 0], 3))
       .setAttribute("color", new THREE.Float32BufferAttribute([0.88, 0.26, 0.23, 0.88, 0.26, 0.23, 0.18, 0.68, 0.42, 0.18, 0.68, 0.42], 3)),
       new THREE.LineBasicMaterial({ vertexColors: true }));
     axes.renderOrder = 1; axes.raycast = () => { };
     axes.position.z = z0;
-    world.add(axes);
+    world.add(axes); axes.visible = gridShown();
   }
   function setTheme(isDark) {
     dark = isDark;
@@ -439,6 +445,7 @@ export function createEditor(el, opts = {}) {
     if (section) drawCaps();
     if (inside && !objById(inside)) inside = "";
     fitGrid();
+    if (grid) grid.visible = gridShown(); if (axes) axes.visible = gridShown();
     applyDim();
     drawSelection();
   }
@@ -2790,7 +2797,10 @@ export function createEditor(el, opts = {}) {
       // and only the lowest storey's when several stand over each other
       const here = storeyHere(), st = SC.storeyOf(scene, o);
       const lo = toScreen([b.lo[0], b.lo[1], b.lo[2]]), hi = toScreen([b.hi[0], b.hi[1], b.lo[2]]), big = Math.hypot(hi.x - lo.x, hi.y - lo.y) > 110;
-      const show = here ? st === here : big && (!st || st === storeysUp().find(x => scene.objects.some(r => r.kind === "room" && SC.storeyOf(scene, r) === x)));
+      // cut from above (a plan, a level section): the storey the cut runs through
+      const cutSt = section && section.n[2] > 0.99 ? storeysUp().find(x => section.p[2] >= levelOf(x) - 1 && section.p[2] < levelOf(x) + heightOf(x)) : null;
+      // from outside, with nothing cut, the walls hide the rooms: no labels on the facade
+      const show = here ? st === here : cutSt ? st === cutSt && big : !!section && big && (!st || st === storeysUp().find(x => scene.objects.some(r => r.kind === "room" && SC.storeyOf(scene, r) === x)));
       if (section && Math.abs(section.n[2]) < 1e-6) {
         // on a section: rooms the plane cuts, their name and clear height, half way up
         const n = section.n, d0 = M.dot(n, section.p), ds = W.map(q => M.dot(n, q) - d0);
@@ -4100,6 +4110,14 @@ export function createEditor(el, opts = {}) {
     }
     if (outline.length) { capOutline.geometry.setAttribute("position", new THREE.Float32BufferAttribute(outline, 3)); capOutline.visible = true; }
   }
+  // the view the scene was saved with (a section, say), framed on the building rather than the site
+  function showSaved() {
+    const v = scene.view, cut = v && v.section ? { n: v.section.n.slice(), p: v.section.p.slice() } : null;
+    setView(v && v.name && v.name !== "plan" ? v.name : "persp");
+    if (cut && !section) setSection(cut.n, cut.p);
+    const built = scene.objects.filter(o => (o.kind === "slab" || o.kind === "roof") && !hiddenOf(o));
+    if (built.length) { const keep = sel; sel = built.map(o => ({ id: o.id })); frameAll(); sel = keep; } else frameAll();
+  }
   // the cut the scene was saved with, again
   function restoreSection() { const v = scene.view && scene.view.section; if (v && !section) setSection(v.n, v.p); }
   function setSection(n, p) {
@@ -4327,7 +4345,10 @@ export function createEditor(el, opts = {}) {
       const E = levelOf(st), top = E + heightOf(st);
       const rooms = scene.objects.filter(o => o.kind === "room" && !hiddenOf(o) && onStorey(o, st) && o.recipe && o.recipe.params.outline);
       // what the floor's layers stop at: this floor's wells, the stairs that stand on it; the ceiling's: the wells above
-      const wellsHere = slabAt(E).flatMap(sl => topLoops(sl).slice(1)), wellsAbove = slabAt(top).flatMap(sl => topLoops(sl).slice(1));
+      // a stair's well: its outline from above, in the floor it arrives at (and the ceiling under it);
+      // the slab's own holes too (a well cut as a notch at the slab's edge is no hole)
+      const arriving = (z) => scene.objects.filter(o => o.kind === "stairs" && R.isSized(o.recipe) && !hiddenOf(o) && Math.abs(levelOf(SC.storeyOf(scene, o)) + (o.recipe.params.rise || 0) - z) < 2).map(o => stairWorld(o).footprint);
+      const wellsHere = [...slabAt(E).flatMap(sl => topLoops(sl).slice(1)), ...arriving(E)], wellsAbove = [...slabAt(top).flatMap(sl => topLoops(sl).slice(1)), ...arriving(top)];
       const stairsHere = scene.objects.filter(o => o.kind === "stairs" && R.isSized(o.recipe) && onStorey(o, st) && !hiddenOf(o)).map(o => stairWorld(o).footprint);
       const above = slabAt(top);
       for (const rm of rooms) {
@@ -5101,7 +5122,7 @@ export function createEditor(el, opts = {}) {
       cancel();
       scene = SC.cloneScene(s);
       sel = []; lastOp = lastCopy = null; inside = ""; editScope = null;
-      const kept = scene.view;
+      const kept = scene.view ? { ...scene.view } : undefined;
       if (section) setSection(null);
       planCut = false; scene.view = kept;
       queueMicrotask(restoreSection);
@@ -5114,7 +5135,7 @@ export function createEditor(el, opts = {}) {
       emit("select", sel);
       changed();
     },
-    replace(s) { const before = snapshot(); scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; inside = ""; const kept = scene.view; if (section) setSection(null); planCut = false; scene.view = kept; rebuildAll(); commit(before); restoreSection(); emit("inside", inside); emit("select", sel); },
+    replace(s) { const before = snapshot(); scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; inside = ""; const kept = scene.view ? { ...scene.view } : undefined; if (section) setSection(null); planCut = false; scene.view = kept; rebuildAll(); commit(before); restoreSection(); emit("inside", inside); emit("select", sel); },
     clearSection: () => setSection(null),
     // the last steps of the history, as scenes (a lesson frame that is put away and back keeps them)
     historyJSON(n = 20) { return { undo: undoStack.slice(-n).map(x => SC.toJSON(x.scene)), redo: redoStack.slice(-n).map(x => SC.toJSON(x.scene)) }; },
@@ -5180,7 +5201,7 @@ export function createEditor(el, opts = {}) {
     get placing() { return placing; },
     setSection, get section() { return section; },
     roundSelection: (kind) => { lastRound = null; return roundSelection(kind, null); },
-    setWallView, get wallView() { return wallView; }, setPhase, get phase() { return phase; }, fromDrawing, placeItem, addRoomAt, addSlabAt, importDrawing, addUnderlay, underlayScale, placeBeams, slabOnBeams, infillWalls, placeLintels, foundations, framedGround, toggleColumnsForBars, suggestStructure, checkStructure, floorLayers, stairSupports, checkStairs, sectionFacts, roofMembers: (id) => { const o = objById(id); const before = snapshot(); const n = roofMembers(o); rebuildAll(); commit(before); return n; }, get floorUp() { return FLOOR_UP; }, backToSized, makeTwins, setRecipeParams, roofSelection, isHidden: (o) => hiddenOf(o), setMaquette, get maquette() { return maquette; }, exportSheet, setStorey, copyStorey, addStoreyBelow, setWallOpts, get wallOpts() { return { ...wallOpts }; }, WALL_TYPES, setNorth, clearGuides, get guideCount() { return (scene.guides || []).length; }, guestOffsets, setGuestOffset, get north() { return (scene && scene.north) || 0; },
+    setWallView, get wallView() { return wallView; }, setPhase, get phase() { return phase; }, fromDrawing, placeItem, addRoomAt, addSlabAt, importDrawing, addUnderlay, underlayScale, placeBeams, slabOnBeams, infillWalls, placeLintels, foundations, framedGround, toggleColumnsForBars, suggestStructure, checkStructure, floorLayers, stairSupports, checkStairs, sectionFacts, showSaved, setGrid, get gridShown() { return gridShown(); }, get gridMode() { return gridMode; }, roofMembers: (id) => { const o = objById(id); const before = snapshot(); const n = roofMembers(o); rebuildAll(); commit(before); return n; }, get floorUp() { return FLOOR_UP; }, backToSized, makeTwins, setRecipeParams, roofSelection, isHidden: (o) => hiddenOf(o), setMaquette, get maquette() { return maquette; }, exportSheet, setStorey, copyStorey, addStoreyBelow, setWallOpts, get wallOpts() { return { ...wallOpts }; }, WALL_TYPES, setNorth, clearGuides, get guideCount() { return (scene.guides || []).length; }, guestOffsets, setGuestOffset, get north() { return (scene && scene.north) || 0; },
     // a storey with all that stands in it (asked first in the panel)
     deleteStorey(id) {
       const st = objById(id);

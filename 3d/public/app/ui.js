@@ -39,6 +39,7 @@ const ICONS = {
   undo: '<path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   redo: '<path d="M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
   frame: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.5"/>',
+  grid: '<path d="M3 8h18M3 16h18M8 3v18M16 3v18"/>',
   snap: '<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4zM6 8h4M14 8h4"/>',
   share: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   export_stl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
@@ -167,7 +168,7 @@ export function createUI(root, opts) {
     </nav>
     <div class="c3-view">
       <div class="c3-vtop"><div class="c3-modes" role="radiogroup">${["object", "face", "edge", "vertex"].map(m => `<button type="button" role="radio" data-mode="${m}" data-tip="mode_${m}">${esc(s["mode_" + m])}</button>`).join("")}</div>
-      <div class="c3-views"><select class="c3-wallview" data-tip="wallview" aria-label="${esc(s.wv_label)}">${["finished", "plaster", "raw"].map(v => `<option value="${v}">${esc(s["wv_" + v])}</option>`).join("")}</select>${["plan", "top", "front", "right", "persp"].map(v => `<button type="button" data-view="${v}" data-tip="view_${v}">${esc(s["view_" + v])}</button>`).join("")}${btn("frame")}</div></div>
+      <div class="c3-views"><select class="c3-wallview" data-tip="wallview" aria-label="${esc(s.wv_label)}">${["finished", "plaster", "raw"].map(v => `<option value="${v}">${esc(s["wv_" + v])}</option>`).join("")}</select>${["plan", "top", "front", "right", "persp"].map(v => `<button type="button" data-view="${v}" data-tip="view_${v}">${esc(s["view_" + v])}</button>`).join("")}${btn("frame")}${btn("grid", "", "gridbtn")}</div></div>
       <button type="button" class="c3-sectionchip" data-tip="section_off" hidden>${icon("section")}<span>${esc(s.section_on)}</span> ✕</button>
       <div class="c3-toast" role="status" aria-live="polite" hidden></div>
     </div>
@@ -336,6 +337,7 @@ export function createUI(root, opts) {
     else if (act === "undo") ed.undo();
     else if (act === "redo") ed.redo();
     else if (act === "frame") ed.frameAll();
+    else if (act === "grid") { const m = ed.gridShown ? "off" : "on"; ed.setGrid(m); localStore("grid", m); }
     else if (act === "export_stl") exportFile("stl");
     else if (act === "export_glb") exportFile("glb");
     else if (act === "export_obj") exportFile("obj");
@@ -425,11 +427,7 @@ export function createUI(root, opts) {
       if (!r.ok) throw new Error(String(r.status));
       ed.replace(SC.parse(await r.json(), shapeNames()));
       // the view it was saved with (a section, say), framed on the building rather than the whole site
-      const v = ed.scene.view, cut = ed.section;
-      ed.setView(v && v.name && v.name !== "plan" ? v.name : "persp");
-      if (cut && !ed.section) ed.setSection(cut.n, cut.p);
-      const built = ed.scene.objects.filter(o => o.kind === "slab" || o.kind === "roof").map(o => o.id);
-      if (built.length) { ed.select(built); ed.frameAll(); ed.select([]); } else ed.frameAll();
+      ed.showSaved();
       toast(s.example_open);
     } catch { toast(s.example_fail, true); }
   }
@@ -692,6 +690,8 @@ export function createUI(root, opts) {
     $$(".c3-modes button").forEach(b => { b.classList.toggle("on", b.dataset.mode === m); b.setAttribute("aria-checked", String(b.dataset.mode === m)); });
   });
   ed.on("view", (v) => { $$(".c3-views button[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v || (v === "perspective" && b.dataset.view === "persp"))); opts.onChange?.("view"); });
+  // the ground grid: on, off, or (never chosen) hidden where a terrain is
+  { const g0 = localStore("grid"); if (g0 === "on" || g0 === "off") ed.setGrid(g0); const sync = () => { const b = $('[data-act="grid"]'); if (b) b.setAttribute("aria-pressed", String(ed.gridShown)); }; ed.on("grid", sync); ed.on("change", sync); sync(); }
   ed.on("wallview", (v) => { const wv = $(".c3-wallview"); if (wv && wv.value !== v) wv.value = v; });
   { const wv = $(".c3-wallview"); if (wv) { const v0 = localStore("wallview"); if (v0 && v0 !== "finished") { wv.value = v0; ed.setWallView(v0); } wv.addEventListener("change", () => { ed.setWallView(wv.value); localStore("wallview", wv.value); ed.canvas.focus({ preventScroll: true }); }); } }
   ed.on("status", ({ hint }) => setHint(hint === "select" && ed.planLock ? "select_plan" : hint));

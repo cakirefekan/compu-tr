@@ -109,7 +109,7 @@ button, input, select { font: inherit; color: inherit; }
 .c3-solid.bad { color: var(--bad); }
 .c3-comp { font-size: 12px; }
 .c3-sub { font-size: 12px; margin: 10px 0 4px; color: var(--muted); }
-.c3-lib { position: absolute; z-index: 16; width: 300px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.c3-lib { position: absolute; z-index: 16; width: 300px; max-height: calc(100% - 8px); overflow-y: auto; box-sizing: border-box; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
 .c3-lib[hidden] { display: none; }
 .c3-lib > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; }
 .c3-lib button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; font-size: 12px; }
@@ -239,3 +239,4 @@ button, input, select { font: inherit; color: inherit; }
 .c3-secnotes .lv.ground path { fill: #7a6141; } .c3-secnotes .dimt { font-size: 10px; }
 .c3-secnotes .axis { stroke: #8a6fd0; stroke-width: 1; stroke-dasharray: 10 3 2 3; } .c3-secnotes .axb { fill: var(--panel); stroke: #8a6fd0; stroke-width: 1.5; }
 .c3-secnotes .axt { font-weight: 700; } .c3-secnotes .rule { font-size: 10.5px; font-style: italic; } .c3-secnotes .title { font-size: 14px; font-weight: 700; letter-spacing: .06em; }
+.c3-stmenu, .c3-stylebox { max-height: calc(100% - 16px); overflow-y: auto; box-sizing: border-box; }

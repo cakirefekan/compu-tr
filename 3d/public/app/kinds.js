@@ -49,5 +49,5 @@ export function kindByName(name) {
 }
 // the kind a library item is
 export const LIB_KIND = { window: "window", door: "door", table: "furniture", chair: "furniture", sofa: "furniture", bed: "furniture", wardrobe: "furniture",
-  shelf: "furniture", counter: "furniture", stairs: "stairs", plant: "plant",
+  shelf: "furniture", counter: "furniture", stairs: "stairs", plant: "plant", tree: "plant",
   wc: "furniture", basin: "furniture", shower: "furniture", bath: "furniture", sink: "furniture", hob: "furniture" };

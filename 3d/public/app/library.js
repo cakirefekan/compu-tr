@@ -2,7 +2,7 @@
 // doors that open their wall, furniture, stairs. An item is a group of parts, each a solid with
 // its own colour (glass is see-through). Sizes in centimetres; the item stands on its origin,
 // x along its width, y its depth (a window or a door: y across the wall, -y looking out), z up.
-// make(type, params) -> [{part, mesh, color, opacity?}]
+// make(type, params) -> [{part, mesh, color, opacity?, smooth?}] (smooth: the part's softening angle)
 import * as M from "./mesh.js";
 
 const move = (m, d) => ({ v: m.v.map(p => M.add(p, d)), f: m.f });
@@ -23,6 +23,41 @@ function alongX(ring, x0, x1) {
   const m = { v, f };
   return M.volume(m) < 0 ? { v, f: f.map(face => face.map(l => l.slice().reverse())) } : m;
 }
+// ---------- plants: soft masses of foliage on a trunk that runs up into them ----------
+// a ball of foliage: an icosahedron split twice (smooth, no facet lines), its radius varied a little
+// at every corner (seeded, so twins match), stretched to rx, ry, rz and set at c
+function foliage(c, rx, ry, rz, rnd) {
+  const t = (1 + Math.sqrt(5)) / 2;
+  let v = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map(q => M.norm(q));
+  let f = [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]];
+  for (let k = 0; k < 2; k++) {
+    const mid = new Map(), m = (a, b) => { const key = a < b ? a + "_" + b : b + "_" + a; if (!mid.has(key)) { v.push(M.norm(M.mul(M.add(v[a], v[b]), 0.5))); mid.set(key, v.length - 1); } return mid.get(key); };
+    f = f.flatMap(([a, b, c2]) => { const ab = m(a, b), bc = m(b, c2), ca = m(c2, a); return [[a, ab, ca], [b, bc, ab], [c2, ca, bc], [ab, bc, ca]]; });
+  }
+  v = v.map(q => { const j = 1 + (rnd() - 0.5) * 0.08; return [c[0] + q[0] * rx * j, c[1] + q[1] * ry * j, c[2] + q[2] * rz * j]; });
+  return { v, f: f.map(tr => [tr]) };
+}
+// a tapered round bar from a (radius ra) to b (radius rb), n sides: a trunk, a branch
+function bar(a, b, ra, rb, n = 8) {
+  const d = M.norm(M.sub(b, a)), [u, w] = M.basis(d), v = [];
+  for (const [p, r] of [[a, ra], [b, rb]]) for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; v.push(M.add(p, M.add(M.mul(u, r * Math.cos(t)), M.mul(w, r * Math.sin(t))))); }
+  const f = [[[...Array(n).keys()].reverse()], [[...Array(n).keys()].map(i => n + i)]];
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; f.push([[i, j, n + j, n + i]]); }
+  const m = { v, f };
+  return M.volume(m) < 0 ? { v, f: f.map(face => face.map(l => l.slice().reverse())) } : m;
+}
+// a cone of foliage (a conifer's tier): base radius r at z0, its tip h higher, n sides
+function cone(z0, r, h, n = 14) {
+  const v = [[0, 0, z0 + h]];
+  for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; v.push([r * Math.cos(t), r * Math.sin(t), z0]); }
+  const f = [[[...Array(n).keys()].map(i => 1 + i).reverse()]];
+  for (let i = 0; i < n; i++) f.push([[0, 1 + i, 1 + ((i + 1) % n)]]);
+  const m = { v, f };
+  return M.volume(m) < 0 ? { v, f: f.map(face => face.map(l => l.slice().reverse())) } : m;
+}
+// numbers from a seed (the same sizes give the same tree)
+function seeded(seed) { let a = Math.round(seed * 1000) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const LEAF = "#5d8c45", LEAF_LIGHT = "#7aa65a", BARK = "#6e5039";
 const STONE = "#d9d4cb";
 const CERAMIC = "#f5f6f5", WOOD = "#b98a5e", DARK = "#5b4636", WHITE = "#eeeae2", FRAME = "#e9ecef", GLASS = "#9fd0ee", METAL = "#8a8f99", FABRIC = "#6f8fae", GREEN = "#5f9a52";
 
@@ -229,10 +264,50 @@ export const ITEMS = {
   },
   plant: {
     kind: "floor", params: { height: 120, pot: 35 },
+    // a tapered pot with a rim, its soil, and the leaves growing out of the soil in a few masses
     make({ height: h, pot: p }) {
+      const ph = p * 0.85, rnd = seeded(h * 3 + p), rt = p / 2, rb = p * 0.36;
+      const shell = M.cylinder(rt, ph, 20), pot = { v: shell.v.map(([x, y, z]) => { const k = (rb + (rt - rb) * (z / ph)) / rt; return [x * k, y * k, z]; }), f: shell.f };
+      const leafH = Math.max(10, h - ph + 4), z0 = ph - 4, w = Math.min(leafH * 0.42, p * 0.75);
+      const masses = [foliage([0, 0, z0 + leafH * 0.55], w, w, leafH * 0.45, rnd)];
+      for (let i = 0; i < 3; i++) { const a = i * 2.1 + rnd(), r = w * 0.55; masses.push(foliage([Math.cos(a) * r, Math.sin(a) * r, z0 + leafH * 0.3], w * 0.6, w * 0.6, leafH * 0.3, rnd)); }
       return [
-        { part: "pot", mesh: cyl(0, 0, 0, p / 2, p * 0.9, 20), color: "#b5654a" },
-        { part: "leaves", mesh: move(M.sphere((h - p) / 2, 16, 8), [0, 0, p * 0.8]), color: GREEN },
+        { part: "pot", mesh: join([pot, cyl(0, 0, ph - 3, rt + 1, 3, 20)]), color: "#b5654a" },
+        { part: "soil", mesh: cyl(0, 0, ph - 4, rt - 1, 3.5, 20), color: "#5a4330" },
+        { part: "leaves", mesh: join(masses), color: GREEN, smooth: 80 },
+      ];
+    },
+  },
+  // a tree: its trunk tapering up into the crown, three limbs splitting off below it; the crown a cluster
+  // of soft masses (round), a stack of tiers (cone: a conifer) or tall masses one on another (column)
+  tree: {
+    kind: "floor", params: { height: 600, crown: 420, trunk: 26, form: "round" },
+    make({ height: h, crown: D, trunk: tw, form }) {
+      const rnd = seeded(h * 7 + D * 13 + tw), R0 = tw / 2, light = [], dark = [], wood = [];
+      if (form === "cone") {
+        const ch = h * 0.86, z0 = h - ch;
+        wood.push(bar([0, 0, 0], [0, 0, z0 + ch * 0.35], R0, R0 * 0.35));
+        for (let k = 0; k < 4; k++) (k % 2 ? light : dark).push(cone(z0 + k * ch * 0.2, (D / 2) * (1 - k * 0.2), ch * (0.42 - k * 0.03) + (k === 3 ? ch * 0.1 : 0)));
+      } else if (form === "column") {
+        const ch = h * 0.82, z0 = h - ch;
+        wood.push(bar([0, 0, 0], [0, 0, z0 + ch * 0.4], R0, R0 * 0.35));
+        for (let k = 0; k < 4; k++) { const r = (D / 2) * (1 - k * 0.12); (k % 2 ? light : dark).push(foliage([(rnd() - 0.5) * D * 0.08, (rnd() - 0.5) * D * 0.08, z0 + ch * (0.16 + k * 0.22)], r, r, ch * 0.2, rnd)); }
+      } else {
+        const ch = Math.min(D * 0.95, h * 0.72), z0 = h - ch, top = z0 + ch * 0.45, fork = z0 - ch * 0.04;
+        wood.push(bar([0, 0, 0], [0, 0, top], R0, R0 * 0.32));
+        for (let i = 0; i < 3; i++) { const a = i * 2.094 + rnd() * 0.6, r = D * 0.24; wood.push(bar([0, 0, fork], [Math.cos(a) * r, Math.sin(a) * r, z0 + ch * 0.5], R0 * 0.42, R0 * 0.16, 6)); }
+        dark.push(foliage([0, 0, z0 + ch * 0.55], D * 0.36, D * 0.36, ch * 0.36, rnd));
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.257 + rnd() * 0.35, r = D * 0.24, rr = D * (0.22 + rnd() * 0.05);
+          (i % 2 ? light : dark).push(foliage([Math.cos(a) * r, Math.sin(a) * r, z0 + ch * (0.36 + rnd() * 0.18)], rr, rr, rr * 0.9, rnd));
+        }
+        light.push(foliage([(rnd() - 0.5) * D * 0.1, (rnd() - 0.5) * D * 0.1, z0 + ch * 0.78], D * 0.2, D * 0.2, ch * 0.2, rnd));
+      }
+      return [
+        { part: "trunk", mesh: join(wood), color: BARK },
+        // foliage shades soft, with no lines across it (a conifer's tiers keep their edges)
+        { part: "crown", mesh: join(dark), color: LEAF, ...(form === "cone" ? {} : { smooth: 80 }) },
+        ...(light.length ? [{ part: "crown_light", mesh: join(light), color: LEAF_LIGHT, ...(form === "cone" ? {} : { smooth: 80 }) }] : []),
       ];
     },
   },
@@ -272,4 +347,4 @@ export function make(type, params) {
 }
 export const keyOf = (type, params) => type + ":" + Object.entries(paramsOf(type, params)).map(([k, v]) => k + "=" + (typeof v === "string" ? v : Math.round(v * 1000) / 1000)).join(",");
 // a door's options, for the panel
-export const DOOR_OPTIONS = { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"] };
+export const DOOR_OPTIONS = { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"], form: ["round", "cone", "column"] };

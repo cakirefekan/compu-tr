@@ -10,11 +10,15 @@
 //   slab:   {outline: [[x, y], ...], thickness}
 //   room:   {outline: [[x, y], ...], height}
 //   column: {width, depth, height, round?}  (round: a circle, its diameter the width)
-//   stairs: {rise, run, width, shape, landing}  (rise: floor to floor; run: the treads' total going,
-//           landings left out; shape "straight" | "L" | "U"; landing: its depth, 0 = none on a straight
-//           flight, the width on an L or a U)
+//   stairs: {rise, run, width, shape, landing, gap?, walls?}  (rise: floor to floor; run: the treads'
+//           total going, landings left out; shape "straight" | "L" | "U"; landing: its depth, 0 = none on
+//           a straight flight, the width on an L or a U; gap: the well between a U's two flights, 15 by
+//           default; walls: where the walls are, "outer" (a U's default: its outer sides), "left" (the
+//           default of the others: on the left going up), "right" or "none"; the rails go on the open sides)
 //   roof:   {outline, pitch, form, overhang, thickness, parapet}  (pitch in degrees; form "flat" |
-//           "shed" | "gable" | "hip"; thickness: the slab, or the eaves' height on a sloped roof)
+//           "shed" | "gable" | "hip"; thickness: the slab of a flat roof, or on a sloped one the covering
+//           (tiles, battens, membrane, boarding, rafters) measured square to the roof's planes; a sloped
+//           roof is that covering only, over an empty attic, standing on a roof slab at z = 0)
 //   beam:   {path: [[x, y], [x, y]], width, depth}  (kiriş: its top at the object's z, the slab's top
 //           above it; it hangs depth under it, width across its axis)
 //   footing: {outline, thickness}  (temel: a pad, a strip or a raft; its top at the object's z)
@@ -25,7 +29,7 @@ export const RECIPES = {
   slab: { perPiece: ["outline"], perType: ["thickness"] },
   room: { perPiece: ["outline", "height"], perType: [] },
   column: { perPiece: ["height"], perType: ["width", "depth"] },
-  stairs: { perPiece: ["rise", "run", "width", "shape", "landing"], perType: [] },
+  stairs: { perPiece: ["rise", "run", "width", "shape", "landing", "gap", "walls"], perType: [] },
   roof: { perPiece: ["outline", "pitch", "form", "overhang", "thickness", "parapet"], perType: [] },
   beam: { perPiece: ["path"], perType: ["width", "depth"] },
   footing: { perPiece: ["outline"], perType: ["thickness"] },
@@ -168,11 +172,14 @@ export function trimJoins(walls, tol = 0.5) {
 // ---------- stairs ----------
 // A stair from its sizes: n risers of r = rise / n (n from a 17.5 riser), treads of g = run / treads.
 // Seen from above it starts at y = 0 and climbs along +y, x from -width/2 to width/2; an L turns to
-// +x at its landing, a U comes back along -y beside the first flight (x from width/2 to 3 width/2).
-// The last riser is the edge of the floor above: the top tread is one riser under it.
-function stairPlan(p) {
+// +x at its landing, a U comes back along -y beside the first flight, a gap away (x from width/2 + gap
+// to 3 width/2 + gap; the landing runs across both and the gap). The last riser is the edge of the floor
+// above: the top tread is one riser under it. The footprint is the stair's outline seen from above, the
+// gap between a U's flights inside it (the well it needs in the floor above).
+export function stairPlan(p) {
   const shape = p.shape === "L" || p.shape === "U" ? p.shape : "straight";
   const rise = Math.max(1, p.rise || 300), w = Math.max(1, p.width || 100);
+  const gap = shape === "U" ? Math.max(0, p.gap == null || !Number.isFinite(+p.gap) ? 15 : +p.gap) : 0;
   const landed = shape !== "straight" || p.landing > 0;
   const n = Math.max(landed ? 4 : 2, Math.min(40, Math.round(rise / 17.5))), r = rise / n;
   const treads = landed ? n - 2 : n - 1, g = (p.run > 0 ? p.run : treads * 28) / treads;
@@ -202,12 +209,59 @@ function stairPlan(p) {
       footprint = [[-w / 2, 0], [w / 2, 0], [w / 2, y1 - w], [x2, y1 - w], [x2, y1], [-w / 2, y1]];
     } else {
       // the landing's other half, then the second flight back along -y
-      const s0 = (n1 - 1) * g, y2 = s0 - (n2 - 1) * g;
-      pieces.push([ring([[y1, s0, n1 * r], ...flight(s0, n1 + 1, n2 - 1, -g)]), alongY, w / 2, 1.5 * w]);
-      footprint = [[-w / 2, 0], [w / 2, 0], [w / 2, y2], [1.5 * w, y2], [1.5 * w, y1], [-w / 2, y1]];
+      const s0 = (n1 - 1) * g, y2 = s0 - (n2 - 1) * g, xa = w / 2 + gap, xb = 1.5 * w + gap;
+      pieces.push([ring([[y1, s0, n1 * r], ...flight(s0, n1 + 1, n2 - 1, -g)]), alongY, xa, xb]);
+      footprint = [[-w / 2, 0], [xa, 0], [xa, y2], [xb, y2], [xb, y1], [-w / 2, y1]];
     }
   }
-  return { shape, rise, w, n, r, g, ld, landed, pieces, footprint: tidy(footprint) };
+  return { shape, rise, w, n, r, g, ld, landed, gap, flights: pieces, pieces: castPieces(shape, { n, n1, n2, r, g, ld, w, gap, landed }), footprint: tidy(footprint) };
+}
+// The stair as it is cast in reinforced concrete: each flight's treads on an inclined waist slab (WAIST
+// thick, measured square to its soffit, from the steps' inner corners), each landing a slab of its own;
+// the space under them open. The flight that arrives at the floor above gets its last riser up to that
+// floor (the slab's edge stands behind it). -> [ring in (s, z), at, c0, c1] like the sweeps above
+const WAIST = 15;
+function castPieces(shape, { n, n1, n2, r, g, ld, w, gap = 0, landed }) {
+  const alongY = (s, z, c) => [c, s, z], alongX = (s, z, c) => [s, c, z];
+  const flight = (s0, k0, count, step) => Array.from({ length: count }, (_, i) => [s0 + i * step, s0 + (i + 1) * step, (k0 + i) * r]);
+  const slope = r / g, tv = WAIST * Math.sqrt(1 + slope * slope), rise = n * r;
+  // a flight's side outline: from its support (the floor, or a landing whose top is base) up the steps, down
+  // its head, and back along the soffit to the support's underside
+  const waist = (ts, base, top) => {
+    if (!ts.length) return null;
+    const d = Math.sign(ts[0][1] - ts[0][0]) || 1, a0 = ts[0][0], z0 = ts[0][2], [, bL, zL] = ts.at(-1), zb = base > 0 ? base - WAIST : 0;
+    // up the first riser, then the steps (a tread, the riser to the next...)
+    const pts = [[a0, zb], ...ts.flatMap(([a, b, z]) => [[a, z], [b, z]])];
+    if (top) {
+      // the last riser up to the floor above: a plate 2 cm thick at the back of the top tread
+      pts.pop(); pts.push([bL - d * 2, zL], [bL - d * 2, rise], [bL, rise]);
+    }
+    // down the head to the soffit, which runs tv under the line of the steps' inner corners
+    pts.push([bL, zL - tv]);
+    const sf = a0 + d * (zb - (z0 - r - tv)) / slope;
+    if (d * (sf - a0) > 0.01) pts.push([sf, zb]);
+    return pts;
+  };
+  const plate = (sA, sB, z) => [[sA, z - WAIST], [sB, z - WAIST], [sB, z], [sA, z]];
+  const out = [];
+  if (shape === "straight") {
+    if (!landed) { out.push([waist(flight(0, 1, n - 1, g), 0, true), alongY, -w / 2, w / 2]); return out.filter(x => x[0]); }
+    const s1 = (n1 - 1) * g;
+    out.push([waist(flight(0, 1, n1 - 1, g), 0, false), alongY, -w / 2, w / 2]);
+    out.push([plate(s1, s1 + ld, n1 * r), alongY, -w / 2, w / 2]);
+    out.push([waist(flight(s1 + ld, n1 + 1, n2 - 1, g), n1 * r, true), alongY, -w / 2, w / 2]);
+  } else {
+    const s1 = (n1 - 1) * g, y1 = s1 + ld;
+    out.push([waist(flight(0, 1, n1 - 1, g), 0, false), alongY, -w / 2, w / 2]);
+    if (shape === "L") {
+      out.push([plate(s1, y1, n1 * r), alongY, -w / 2, w / 2]);
+      out.push([waist(flight(w / 2, n1 + 1, n2 - 1, g), n1 * r, true), alongX, y1 - w, y1]);
+    } else {
+      out.push([plate(s1, y1, n1 * r), alongY, -w / 2, 1.5 * w + gap]);
+      out.push([waist(flight(s1, n1 + 1, n2 - 1, -g), n1 * r, true), alongY, w / 2 + gap, 1.5 * w + gap]);
+    }
+  }
+  return out.filter(x => x[0] && x[0].length >= 3);
 }
 // a ring in an upright plane pulled across from c0 to c1: a closed solid
 function sweep(ring, at, c0, c1) {
@@ -216,6 +270,122 @@ function sweep(ring, at, c0, c1) {
   for (let i = 0; i < k; i++) { const j = (i + 1) % k; f.push([[i, k + i, k + j, j]]); }
   const m = { v, f };
   return M.volume(m) < 0 ? { v, f: f.map(face => face.map(l => l.slice().reverse())) } : m;
+}
+// a round bar (seg sides, radius rad) from A to B, points in space: a closed solid
+function rod(A, B, rad, seg = 8) {
+  const d = M.sub(B, A), L = M.len(d);
+  if (L < 1e-6) return null;
+  const u = M.mul(d, 1 / L), e1 = M.norm(M.cross(u, Math.abs(u[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), e2 = M.cross(u, e1);
+  const ring = Array.from({ length: seg }, (_, i) => { const t = (2 * i + 1) * Math.PI / seg; return [rad * Math.cos(t), rad * Math.sin(t)]; });
+  return sweep(ring, (x, y, c) => M.add(A, M.add(M.add(M.mul(e1, x), M.mul(e2, y)), M.mul(u, c))), 0, L);
+}
+// an upright square bar s wide round (x, y), from z0 to z1
+const upright = (x, y, z0, z1, s) => (z1 - z0 > 0.01 ? prism([[[x - s / 2, y - s / 2], [x + s / 2, y - s / 2], [x + s / 2, y + s / 2], [x - s / 2, y + s / 2]]], z0, z1 - z0) : null);
+
+// A stair's flights and landings, for its rails: each flight's treads [s0, s1, z] (at: (s, z, c) ->
+// [x, y, z]), its sides c0, c1, the side on the right going up; each landing's edges that no flight
+// crosses: [P, Q] with the normal into the landing, its top z, and the side ("left" or "right" going up)
+function stairRuns(p) {
+  const sp = stairPlan(p), { shape, n, r, g, ld, w, gap } = sp, n1 = Math.ceil(n / 2), n2 = n - n1;
+  const flight = (s0, k0, count, step) => Array.from({ length: count }, (_, i) => [s0 + i * step, s0 + (i + 1) * step, (k0 + i) * r]);
+  const alongY = (s, z, c) => [c, s, z], alongX = (s, z, c) => [s, c, z];
+  const F = [], E = [], fl = (ts, at, c0, c1, right) => F.push({ ts, at, c0, c1, right });
+  const edge = (P, Q, nIn, z, side) => E.push({ P, Q, n: nIn, z, side });
+  const s1 = (n1 - 1) * g, z = n1 * r;
+  if (shape === "straight" && !sp.landed) fl(flight(0, 1, n - 1, g), alongY, -w / 2, w / 2, w / 2);
+  else if (shape === "straight") {
+    fl(flight(0, 1, n1 - 1, g), alongY, -w / 2, w / 2, w / 2);
+    fl(flight(s1 + ld, n1 + 1, n2 - 1, g), alongY, -w / 2, w / 2, w / 2);
+    edge([w / 2, s1], [w / 2, s1 + ld], [-1, 0], z, "right");
+    edge([-w / 2, s1], [-w / 2, s1 + ld], [1, 0], z, "left");
+  } else {
+    const y1 = s1 + ld;
+    fl(flight(0, 1, n1 - 1, g), alongY, -w / 2, w / 2, w / 2);
+    if (shape === "L") {
+      // the second flight goes along +x: its right is -y
+      fl(flight(w / 2, n1 + 1, n2 - 1, g), alongX, y1 - w, y1, y1 - w);
+      edge([-w / 2, s1], [-w / 2, y1], [1, 0], z, "left");
+      edge([-w / 2, y1], [w / 2, y1], [0, -1], z, "left");
+      if (ld > w + 0.5) edge([w / 2, s1], [w / 2, y1 - w], [-1, 0], z, "right");
+    } else {
+      // the second flight comes back along -y: its right is -x, the gap
+      const xa = w / 2 + gap, xb = 1.5 * w + gap;
+      fl(flight(s1, n1 + 1, n2 - 1, -g), alongY, xa, xb, xa);
+      edge([-w / 2, s1], [-w / 2, y1], [1, 0], z, "left");
+      edge([-w / 2, y1], [xb, y1], [0, -1], z, "left");
+      edge([xb, s1], [xb, y1], [-1, 0], z, "left");
+      if (gap > 0.5) edge([w / 2, s1], [xa, s1], [0, 1], z, "right");
+    }
+  }
+  return { sp, F, E };
+}
+const RAIL_COLOR = "#4a4f57";
+// A stair's rails, in its own frame: on the open side of each flight a handrail (küpeşte, a round bar 5
+// across) with its top 90 over the line of the nosings, posts (dikme) at its ends and at most every 120
+// along it, and balusters (korkuluk) between them, 12 clear at most; along the open edges of a landing
+// the same, its top 110 over the landing. walls says where the walls are (see stairs above).
+// -> [{part, name: {tr, en}, color, mesh}]: "handrail", "posts", "balusters"
+export function stairRails(p) {
+  const { sp, F, E } = stairRuns(p), { r, g } = sp;
+  const walls = ["outer", "left", "right", "none"].includes(p.walls) ? p.walls : sp.shape === "U" ? "outer" : "left";
+  const open = walls === "none" ? ["left", "right"] : walls === "right" ? ["left"] : ["right"];
+  const RAD = 2.5, IN = 4, bars = [], posts = [], bal = [];
+  // posts at both ends of a run (u from 0 to L) and at most every 120 along it (f: the rail's length
+  // per unit of u), balusters between them at most 14 apart (12 clear)
+  const run = (L, f, xy, zBase, zRail) => {
+    if (L < 8) return;
+    const m = Math.max(1, Math.ceil((L - 6) * f / 120)), us = Array.from({ length: m + 1 }, (_, j) => 3 + (L - 6) * j / m);
+    for (const u of us) posts.push(upright(...xy(u), zBase(u), zRail(u), 4));
+    for (let j = 0; j < m; j++) {
+      const d = us[j + 1] - us[j], q = Math.max(0, Math.ceil(d / 14) - 1);
+      for (let i = 1; i <= q; i++) { const u = us[j] + d * i / (q + 1); bal.push(upright(...xy(u), zBase(u), zRail(u) - RAD, 2)); }
+    }
+  };
+  for (const fl of F) {
+    const { ts, at, c0, c1, right } = fl, a0 = ts[0][0], z0 = ts[0][2], bL = ts.at(-1)[1], d = Math.sign(bL - a0) || 1, L = Math.abs(bL - a0);
+    for (const side of open) {
+      const c = side === "right" ? right : right === c1 ? c0 : c1, cr = c === c1 ? c1 - IN : c0 + IN;
+      const zRail = (u) => z0 + u * r / g + 90 - RAD, s = (u) => a0 + d * u;
+      const zBase = (u) => ts[Math.max(0, Math.min(ts.length - 1, Math.floor(u / g)))][2];
+      bars.push(rod(at(a0, zRail(0), cr), at(bL, zRail(L), cr), RAD));
+      run(L, Math.hypot(1, r / g), (u) => at(s(u), 0, cr).slice(0, 2), zBase, zRail);
+    }
+  }
+  for (const e of E) {
+    if (!open.includes(e.side)) continue;
+    const L = Math.hypot(e.Q[0] - e.P[0], e.Q[1] - e.P[1]), t = [(e.Q[0] - e.P[0]) / L, (e.Q[1] - e.P[1]) / L];
+    const xy = (u) => [e.P[0] + t[0] * u + e.n[0] * IN, e.P[1] + t[1] * u + e.n[1] * IN], zr = e.z + 110 - RAD;
+    bars.push(rod([...xy(0), zr], [...xy(L), zr], RAD));
+    run(L, 1, xy, () => e.z, () => zr);
+  }
+  const out = [];
+  const add = (part, tr, en, list) => { list = list.filter(Boolean); if (list.length) out.push({ part, name: { tr, en }, color: RAIL_COLOR, mesh: join(list) }); };
+  add("handrail", "Küpeşte", "Handrail", bars);
+  add("posts", "Dikmeler", "Posts", posts);
+  add("balusters", "Korkuluk", "Balusters", bal);
+  return out;
+}
+// The well a stair needs in the floor above: its footprint's edges in the stair's frame, [{a: [x, y],
+// b: [x, y], arrival}], counter-clockwise; arrival marks the edge the top flight arrives on (its last
+// riser stands there: no guard on it; the others want a 110 guard at the floor above)
+export function wellEdges(p) {
+  const sp = stairPlan(p), { shape, n, g, w, gap, ld } = sp, n1 = Math.ceil(n / 2), n2 = n - n1, fp = sp.footprint;
+  let A, B;
+  if (shape === "straight") { const L = Math.max(...fp.map(q => q[1])); A = [w / 2, L]; B = [-w / 2, L]; }
+  else if (shape === "L") { const y1 = (n1 - 1) * g + ld, x2 = w / 2 + (n2 - 1) * g; A = [x2, y1 - w]; B = [x2, y1]; }
+  else { const y2 = (n1 - 1) * g - (n2 - 1) * g; A = [w / 2 + gap, y2]; B = [1.5 * w + gap, y2]; }
+  const out = [];
+  fp.forEach((a, i) => {
+    const b = fp[(i + 1) % fp.length], d = sub2(b, a), L = Math.hypot(...d), u = [d[0] / L, d[1] / L];
+    const along = (q) => dot2(sub2(q, a), u), off = (q) => Math.abs(d[0] * (q[1] - a[1]) - d[1] * (q[0] - a[0])) / L;
+    const ta = along(A), tb = along(B);
+    if (off(A) > 1e-6 || off(B) > 1e-6 || Math.min(ta, tb) < -1e-6 || Math.max(ta, tb) > L + 1e-6) { out.push({ a, b, arrival: false }); return; }
+    const t0 = Math.max(0, Math.min(ta, tb)), t1 = Math.min(L, Math.max(ta, tb)), pt = (t) => [a[0] + u[0] * t, a[1] + u[1] * t];
+    if (t0 > 1e-6) out.push({ a, b: pt(t0), arrival: false });
+    out.push({ a: t0 > 1e-6 ? pt(t0) : a, b: t1 < L - 1e-6 ? pt(t1) : b, arrival: true });
+    if (t1 < L - 1e-6) out.push({ a: pt(t1), b, arrival: false });
+  });
+  return out;
 }
 
 // ---------- roofs ----------
@@ -247,10 +417,11 @@ function clipHalf(poly, [a, b, c]) {
   }
   return out;
 }
-// A roof as one closed solid: a flat bottom on z = 0 over the outline, upright sides, and a top made
-// of the lowest of the planes. The outline is cut in triangles, each triangle into the parts where
+// A sloped roof's covering as one closed shell: its top the lowest of the planes over the outline, its
+// underside D under it (all the planes slope alike, so that is the covering's thickness measured square
+// to each of them), upright edges. The outline is cut in triangles, each triangle into the parts where
 // one plane is lowest; fromTriangles makes flat faces of them again.
-function roofSolid(o, P) {
+function roofShell(o, P, D) {
   const pts = [], at = new Map(), tris = [], q = 1e-4;
   const id = (x, y, z) => {
     const kx = Math.round(x / q), ky = Math.round(y / q), kz = Math.round(z / q);
@@ -260,7 +431,7 @@ function roofSolid(o, P) {
     }
     at.set(kx + "," + ky + "," + kz, pts.length); pts.push([x, y, z]); return pts.length - 1;
   };
-  const top = (x, y) => id(x, y, zOf(P, x, y));
+  const top = (x, y) => id(x, y, zOf(P, x, y)), bot = (x, y) => id(x, y, zOf(P, x, y) - D);
   // where along a -> b (0..1) the lowest plane changes
   const breaks = (a, b) => {
     const s = [];
@@ -273,31 +444,175 @@ function roofSolid(o, P) {
     }
     return s.sort((x, y) => x - y);
   };
-  // the bottom (facing down) and the sides (facing out: the outline runs counter-clockwise)
-  const flat = { v: o.map(([x, y]) => [x, y, 0]), f: [[o.map((_, i) => i)]] };
-  const cut = M.triangulate(flat).tris;
-  for (const [a, b, c] of cut) tris.push([id(...flat.v[a]), id(...flat.v[c]), id(...flat.v[b])]);
+  // the edges, upright from the underside to the top, facing out (the outline runs counter-clockwise)
   o.forEach((a, i) => {
-    const b = o[(i + 1) % o.length], a0 = id(a[0], a[1], 0), b0 = id(b[0], b[1], 0);
-    const chain = [top(...b), ...breaks(a, b).reverse().map(u => top(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)), top(...a)];
-    tris.push([a0, b0, chain[0]]);
-    for (let j = 0; j + 1 < chain.length; j++) tris.push([a0, chain[j], chain[j + 1]]);
+    const b = o[(i + 1) % o.length], us = [0, ...breaks(a, b), 1].map(u => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
+    for (let j = 0; j + 1 < us.length; j++) {
+      const [p, r] = [us[j], us[j + 1]], p0 = bot(...p), r0 = bot(...r), r1 = top(...r), p1 = top(...p);
+      tris.push([p0, r0, r1], [p0, r1, p1]);
+    }
   });
-  // the top: each triangle where each plane is lowest, fanned round its middle
-  for (const t of cut) {
+  // the top and the underside: each triangle where each plane is lowest, fanned round its middle
+  const flat = { v: o.map(([x, y]) => [x, y, 0]), f: [[o.map((_, i) => i)]] };
+  for (const t of M.triangulate(flat).tris) {
     const tri = t.map(i => o[i]);
     P.forEach((pi, i) => {
       let piece = tri;
       P.forEach((pj, j) => { if (j !== i && piece.length) piece = clipHalf(piece, [pi[0] - pj[0], pi[1] - pj[1], pi[2] - pj[2]]); });
       piece = piece.filter((a, k) => Math.hypot(a[0] - piece[(k + 1) % piece.length][0], a[1] - piece[(k + 1) % piece.length][1]) > 1e-7);
       if (piece.length < 3 || polyArea(piece) < 1e-9) return;
-      const ids = piece.map(([x, y]) => top(x, y));
-      const cx = piece.reduce((s, a) => s + a[0], 0) / piece.length, cy = piece.reduce((s, a) => s + a[1], 0) / piece.length, mid = top(cx, cy);
-      const up = area2(piece) > 0;
-      ids.forEach((a, k) => { const b = ids[(k + 1) % ids.length]; tris.push(up ? [mid, a, b] : [mid, b, a]); });
+      const cx = piece.reduce((s, a) => s + a[0], 0) / piece.length, cy = piece.reduce((s, a) => s + a[1], 0) / piece.length, up = area2(piece) > 0;
+      for (const [f, flip] of [[top, false], [bot, true]]) {
+        const ids = piece.map(([x, y]) => f(x, y)), mid = f(cx, cy);
+        ids.forEach((a, k) => { const b = ids[(k + 1) % ids.length]; tris.push(up !== flip ? [mid, a, b] : [mid, b, a]); });
+      }
     });
   }
   return M.fromTriangles(pts.flat(), tris.flat());
+}
+// How a sloped roof is built on its slab (z = 0), from the inside out: insulation on the slab, a wall
+// plate (taban) 10 x 10 along the outline 15 in, rafters (mertek) 5 x 10 resting on its top outer edge
+// and on the ridge purlin, the covering (thickness) on the rafters. That fixes the planes: the covering's
+// top is e over the eaves (the outline with its overhang). -> null for a flat roof
+const PLATE = { inset: 15, w: 10, h: 10 }, RAFTER = { w: 5, h: 10, step: 50 }, PURLIN = { w: 10, h: 14 }, POST = { w: 10, step: 200 }, INSUL = 8;
+function roofGeom(p) {
+  const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), form = p.form || "flat", pitch = roofPitch(p);
+  if (form === "flat" || !(pitch > 0)) return null;
+  const a = pitch * Math.PI / 180, k = Math.tan(a), cos = Math.cos(a), oh = p.overhang > 0 ? p.overhang : 0;
+  const D = t / cos, hv = RAFTER.h / cos, e = PLATE.h + D + hv - k * (oh + PLATE.inset);
+  return { o, t, form, pitch, k, D, hv, e, base: tidy(ccw(p.outline || [[0, 0], [600, 0], [600, 400], [0, 400]])), P: roofPlanes(o, form, k, e) };
+}
+// where the line Q + t d is inside the polygon: [[t0, t1], ...]
+function lineIn(poly, Q, d) {
+  const ts = [], cr = (a, b) => a[0] * b[1] - a[1] * b[0];
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % poly.length], fa = cr(d, sub2(a, Q)), fb = cr(d, sub2(b, Q));
+    if ((fa > 0) !== (fb > 0)) { const e = sub2(b, a), den = cr(d, e); if (Math.abs(den) > 1e-12) ts.push(cr(sub2(a, Q), e) / den); }
+  });
+  ts.sort((x, y) => x - y);
+  const out = [];
+  for (let i = 0; i + 1 < ts.length; i += 2) out.push([ts[i], ts[i + 1]]);
+  return out;
+}
+const within = (list, lo, hi) => list.map(([a, b]) => [Math.max(a, lo), Math.min(b, hi)]).filter(([a, b]) => b >= a - 1e-9);
+// a straight timber from A to B (plan points), hw either side of that line, its top at zA, zB (level
+// across), h deep, its ends and sides upright: a closed solid
+function timber(A, B, hw, zA, zB, h) {
+  const L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  if (L < 1e-6) return null;
+  const u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-u[1], u[0]];
+  return sweep([[0, zA - h], [L, zB - h], [L, zB], [0, zA]], (s, z, c) => [A[0] + u[0] * s + n[0] * c, A[1] + u[1] * s + n[1] * c, z], -hw, hw);
+}
+// What a sloped roof is made of under and round its covering, in its own frame (as make): [{part, name:
+// {tr, en}, color, mesh}]; [] for a flat roof. "insulation" 8 on the slab inside the wall plate (holes for
+// the posts); "wallplate" 10 x 10 along the outline 15 in; "ridge" the ridge purlin 10 x 14 under the
+// rafters along the ridge (a shed: along its high side); "posts" 10 x 10 from the slab up to it, at its
+// ends and at most every 200 (a pyramid: one king post); "rafters" 5 x 10 at most 50 apart in each plane
+// under the covering, from the fascia up to the ridge or the hips (shorter on a hip's planes), and a hip
+// rafter 10 x 14 under each hip; "fascia" 2 x 20 along the eaves under the covering's edge; "gutter"
+// 12 x 10 outside the eaves, just under the fascia's top
+const TIMBER = "#a9825a";
+export function roofParts(p) {
+  const G = roofGeom(p);
+  if (!G) return [];
+  const { o, P, k, D, hv, e, base } = G, zU = (x, y) => zOf(P, x, y) - D;
+  const plateOut = offsetLine(base, PLATE.inset, true), plateIn = offsetLine(base, PLATE.inset + PLATE.w, true), back = offsetLine(o, 2, true);
+  const postIn = offsetLine(base, PLATE.inset + PLATE.w + POST.w / 2 + 5, true);
+  const grad = (i) => [P[i][0], P[i][1]], opp = (i, j) => Math.abs(P[i][0] + P[j][0]) + Math.abs(P[i][1] + P[j][1]) < 1e-12;
+  const perp = (i, j) => Math.abs(dot2(grad(i), grad(j))) < 1e-12 && Math.hypot(...grad(j)) > 0;
+  const at = (Q, d, t) => [Q[0] + d[0] * t, Q[1] + d[1] * t];
+  // along Q + t d: where plane i is lowest [lo, hi], and the plane that ends it at hi
+  const lowest = (i, Q, d, skip = -1) => {
+    let lo = -Infinity, hi = Infinity, by = -1;
+    P.forEach((pm, m) => {
+      if (m === i || m === skip) return;
+      const al = (P[i][0] - pm[0]) * d[0] + (P[i][1] - pm[1]) * d[1], be = (P[i][0] - pm[0]) * Q[0] + (P[i][1] - pm[1]) * Q[1] + P[i][2] - pm[2];
+      if (Math.abs(al) < 1e-12) { if (be > 1e-9 * (1 + Math.abs(P[i][2]))) lo = Infinity; return; }
+      const t = -be / al;
+      if (al > 0) { if (t < hi) { hi = t; by = m; } } else if (t > lo) lo = t;
+    });
+    return { lo, hi, by };
+  };
+  // a crease: the line where planes i and j meet
+  const crease = (i, j) => {
+    const A = P[i][0] - P[j][0], B = P[i][1] - P[j][1], C = P[i][2] - P[j][2], l2 = A * A + B * B;
+    return { Q: [-A * C / l2, -B * C / l2], d: unit2([-B, A]) };
+  };
+  const rafters = [], hips = [], ridges = [], posts = [];
+  // the hips: a hip rafter under each, its top level across and touching the covering's underside
+  const hipDrop = PURLIN.w / 2 * k / Math.SQRT2, hipDeep = PURLIN.h * Math.hypot(1, k / Math.SQRT2);
+  let apex = null;
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+    if (!perp(i, j)) continue;
+    const { Q, d } = crease(i, j), lw = lowest(i, Q, d, j);
+    for (const [ta, tb] of within(lineIn(back, Q, d), lw.lo, lw.hi)) {
+      const A = at(Q, d, ta), B = at(Q, d, tb);
+      hips.push(timber(A, B, PURLIN.w / 2, zU(...A) - hipDrop, zU(...B) - hipDrop, hipDeep));
+    }
+  }
+  // the ridge: where two opposite planes meet; a shed's high side
+  const lines = [];
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (opp(i, j)) { const c = crease(i, j), lw = lowest(i, c.Q, c.d, j); lines.push({ ...c, lo: lw.lo, hi: lw.hi }); }
+  if (P.length === 1) {
+    const g = unit2(grad(0)), sMax = Math.max(...base.map(q => dot2(g, q)));
+    lines.push({ Q: [g[0] * (sMax - PLATE.inset - PLATE.w - POST.w / 2 - 5), g[1] * (sMax - PLATE.inset - PLATE.w - POST.w / 2 - 5)], d: [-g[1], g[0]], lo: -Infinity, hi: Infinity });
+  }
+  const postsAt = (Q, d, ta, tb, zTop) => {
+    const L = tb - ta, m = L < 1 ? 0 : Math.ceil(L / POST.step);
+    for (let j = 0; j <= m; j++) { const q = at(Q, d, m ? ta + L * j / m : (ta + tb) / 2); posts.push({ q, z: zTop(q) }); }
+  };
+  for (const { Q, d, lo, hi } of lines) {
+    if (!(hi > lo - 1e-6)) continue;
+    if (hi - lo < 1) {
+      // a pyramid: one king post under the hips' meeting
+      const q = at(Q, d, (lo + hi) / 2);
+      if (!apex && M.inPoly(q, postIn)) { apex = q; posts.push({ q, z: zU(...q) - hipDrop - hipDeep }); }
+      continue;
+    }
+    const zTop = (q) => zU(...q) - hv - PURLIN.w / 2 * k;
+    for (const [ta, tb] of within(lineIn(plateOut, Q, d), lo, hi)) ridges.push(timber(at(Q, d, ta), at(Q, d, tb), PURLIN.w / 2, zTop(at(Q, d, ta)), zTop(at(Q, d, tb)), PURLIN.h));
+    for (const [ta, tb] of within(lineIn(postIn, Q, d), lo, hi)) postsAt(Q, d, ta, tb, (q) => zTop(q) - PURLIN.h);
+  }
+  // the rafters of each plane, straight up its slope, at most 50 apart across it; both its sides stay
+  // where the plane is lowest, and a jack rafter stops at the hip rafter's side
+  const hipClear = PURLIN.w / 2 * Math.SQRT2;
+  P.forEach((pl, i) => {
+    const g = unit2(grad(i)), c = [-g[1], g[0]], cs = back.map(q => dot2(c, q)), c0 = Math.min(...cs) + RAFTER.w / 2, c1 = Math.max(...cs) - RAFTER.w / 2;
+    const m = Math.max(1, Math.ceil((c1 - c0) / RAFTER.step));
+    for (let j = 0; j <= m; j++) {
+      const Q = [c[0] * (c0 + (c1 - c0) * j / m), c[1] * (c0 + (c1 - c0) * j / m)];
+      const lw = [-1, 1].map(sd => lowest(i, [Q[0] + c[0] * sd * RAFTER.w / 2, Q[1] + c[1] * sd * RAFTER.w / 2], g)).reduce((a, b) => (b.hi < a.hi ? { ...b, lo: Math.max(a.lo, b.lo) } : { ...a, lo: Math.max(a.lo, b.lo) }));
+      for (let [ta, tb] of within(lineIn(back, Q, g), lw.lo, lw.hi)) {
+        if (lw.by >= 0 && tb >= lw.hi - 1e-6 && perp(i, lw.by)) tb -= hipClear;
+        if (tb - ta < 15) continue;
+        const A = at(Q, g, ta), B = at(Q, g, tb), zp = (q) => pl[0] * q[0] + pl[1] * q[1] + pl[2] - D;
+        rafters.push(timber(A, B, RAFTER.w / 2, zp(A), zp(B), hv));
+      }
+    }
+  });
+  // the eaves: the edges of the outline where the covering's top is e all along
+  const atE = (q) => Math.abs(zOf(P, q[0], q[1]) - e) < 1e-6 * (1 + Math.abs(e));
+  const eave = o.map((a, i) => { const b = o[(i + 1) % o.length]; return atE(a) && atE(b) && atE([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); });
+  const fascia = [], gutter = [], uE = e - D;
+  o.forEach((a, i) => {
+    if (!eave[i]) return;
+    const b = o[(i + 1) % o.length], u = unit2(sub2(b, a)), nIn = [-u[1], u[0]], more = eave[(i + 1) % o.length] ? 12 : 0;
+    fascia.push(timber([a[0] + nIn[0], a[1] + nIn[1]], [b[0] + nIn[0], b[1] + nIn[1]], 1, uE, uE, 20));
+    gutter.push(timber([a[0] - nIn[0] * 6, a[1] - nIn[1] * 6], [b[0] - nIn[0] * 6 + u[0] * more, b[1] - nIn[1] * 6 + u[1] * more], 6, uE - 2, uE - 2, 10));
+  });
+  // the insulation inside the wall plate, the posts through it
+  const holes = posts.map(({ q }) => [[q[0] - POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] + POST.w / 2], [q[0] - POST.w / 2, q[1] + POST.w / 2]])
+    .filter(h => h.every(c => M.inPoly(c, plateIn)));
+  const out = [];
+  const add = (part, tr, en, color, list) => { list = list.filter(Boolean); if (list.length) out.push({ part, name: { tr, en }, color, mesh: join(list) }); };
+  add("insulation", "Isı yalıtımı", "Thermal insulation", "#efe3a8", [prism([plateIn, ...holes], 0, INSUL)]);
+  add("wallplate", "Taban / yastık", "Wall plate", TIMBER, [prism([plateOut, plateIn], 0, PLATE.h)]);
+  add("ridge", "Mahya aşığı", "Ridge purlin", TIMBER, ridges);
+  add("posts", "Dikmeler", "Posts", TIMBER, posts.map(({ q, z }) => upright(q[0], q[1], 0, z, POST.w)));
+  add("rafters", "Mertekler", "Rafters", TIMBER, [...rafters, ...hips]);
+  add("fascia", "Alın tahtası", "Fascia", "#f1ede4", fascia);
+  add("gutter", "Oluk", "Gutter", "#8a8f99", gutter);
+  return out;
 }
 // a flat roof with a parapet round its edge (pw thick, h high): one solid, the slab's top inside it
 function terrace(o, t, h, pw) {
@@ -330,9 +645,10 @@ export function make(r) {
   if (r.type === "footing") return prism([p.outline || [[0, 0], [100, 0], [100, 100], [0, 100]]], -Math.max(1, p.thickness || 60), Math.max(1, p.thickness || 60));
   if (r.type === "stairs") return join(stairPlan(p).pieces.map(([ring, at, c0, c1]) => sweep(ring, at, c0, c1)));
   if (r.type === "roof") {
-    const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), form = p.form || "flat";
-    if (form === "flat" || !(roofPitch(p) > 0)) return (p.parapet > 0 && terrace(o, t, p.parapet, 20)) || prism([o], 0, t);
-    return roofSolid(o, roofPlanes(o, form, Math.tan(roofPitch(p) * Math.PI / 180), t));
+    const G = roofGeom(p);
+    if (G) return roofShell(G.o, G.P, G.D);
+    const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20);
+    return (p.parapet > 0 && terrace(o, t, p.parapet, 20)) || prism([o], 0, t);
   }
   return null;
 }
@@ -428,10 +744,10 @@ export function measures(r) {
       footprint: s.footprint, area: polyArea(s.footprint), height: s.rise, width: s.w, landing: s.landed ? s.ld : 0, run: s.g * (s.landed ? s.n - 2 : s.n - 1) };
   }
   if (r.type === "roof") {
-    const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), pitch = roofPitch(p), form = p.form || "flat", area = polyArea(o);
-    if (form === "flat" || !(pitch > 0)) { const h = t + (p.parapet > 0 ? p.parapet : 0); return { area, thickness: t, height: h, ridge: h, pitch: 0, roofArea: area }; }
+    const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), G = roofGeom(p), area = polyArea(o);
+    if (!G) { const h = t + (p.parapet > 0 ? p.parapet : 0); return { area, thickness: t, height: h, ridge: h, pitch: 0, roofArea: area }; }
     // the top's highest point: at a corner, where an edge crosses a crease, or where three planes meet
-    const P = roofPlanes(o, form, Math.tan(pitch * Math.PI / 180), t), cand = o.slice();
+    const { P, pitch } = G, cand = o.slice();
     o.forEach((a, i) => {
       const b = o[(i + 1) % o.length];
       for (let x = 0; x < P.length; x++) for (let y = x + 1; y < P.length; y++) {
@@ -444,7 +760,7 @@ export function measures(r) {
       if (Math.abs(det) > 1e-12) { const q = [(c1 * b2 - c2 * b1) / det, (a1 * c2 - a2 * c1) / det]; if (M.inPoly(q, o)) cand.push(q); }
     }
     const ridge = Math.max(...cand.map(q => zOf(P, q[0], q[1])));
-    return { area, thickness: t, height: ridge, ridge, pitch, roofArea: area / Math.cos(pitch * Math.PI / 180) };
+    return { area, thickness: t, height: ridge, ridge, eaves: G.e, pitch, roofArea: area / Math.cos(pitch * Math.PI / 180) };
   }
   return {};
 }

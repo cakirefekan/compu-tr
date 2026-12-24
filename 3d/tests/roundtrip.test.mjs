@@ -29,3 +29,17 @@ assert.equal(back.guides[0].name, "A");
 assert.equal(Math.round(back.guides[0].end[0]), 1000);
 console.log("ok - a grid axis keeps its name and end");
 console.log("roundtrip: all good");
+
+// twin doors with a long type key (all their options in it) keep their parts on both
+{
+  const key = "lib:" + L.keyOf("door", L.paramsOf("door", {}));
+  assert.ok((key + ":threshold").length > 80, "a part's key is long: " + key.length);
+  const dp = L.make("door", {}), mk = (id, x) => [
+    { id, name: "Kapı " + id, kind: "door", color: "#e9ecef", pos: [x, 0, 0], rot: [0, 0, 0], mesh: { v: [], f: [] }, type: key, parent: "", made: "", recipe: { type: "door", params: L.paramsOf("door", {}) } },
+    ...dp.map((p, i) => ({ id: id + "p" + i, name: p.part, kind: "shape", color: p.color, pos: [x, 0, 0], rot: [0, 0, 0], mesh: p.mesh, type: key + ":" + p.part, parent: id, made: "", part: p.part })),
+  ];
+  const s2 = { unit: "m", objects: [...mk("d1", 0), ...mk("d2", 300)] };
+  const b2 = SC.parse(JSON.parse(JSON.stringify(SC.toJSON(s2))), {});
+  for (const id of ["d1", "d2"]) assert.equal(b2.objects.filter(o => o.parent === id).length, dp.length, id + " keeps its parts");
+  console.log("ok - twin doors with a long type key keep their parts");
+}

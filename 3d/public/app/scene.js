@@ -102,7 +102,7 @@ export function parse(j, names = {}) {
     if (!o || typeof o !== "object") return;
     const kind = kindOf(o.kind || (o.curve ? "guide" : ""));
     const container = !!KINDS[kind].container;
-    const type = typeof o.type === "string" && o.type ? o.type.slice(0, 80) : typeof o.comp === "string" && o.comp ? o.comp.slice(0, 80) : "";
+    const type = typeof o.type === "string" && o.type ? o.type.slice(0, 200) : typeof o.comp === "string" && o.comp ? o.comp.slice(0, 200) : "";
     let curve = o.curve ? C.fromJSON(o.curve) : null;
     if (curve) curve = { ...curve, pts: curve.pts.map(p => p.map(x => x * k)) };
     const voidOf = o.void && Array.isArray(o.void.poly) && o.void.poly.length >= 3 ? { poly: o.void.poly.map(p => [Number(p[0]) * k, Number(p[1]) * k]), depth: Number(o.void.depth) * k || 20 } : null;

@@ -127,11 +127,13 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Yapım sürecini izle (Taşıyıcı menüsünde, aşama kaydırıcısının altında): aşamalar video gibi sırayla
   oynar, kamera binanın çevresinde yavaşça döner; görünümün altındaki çubukta oynat ve duraklat, önceki ve
   sonraki aşama, her aşama için bir nokta (tıklayınca o aşamaya gider), hız (0.5×, 1×, 2×), kameranın dönüşü
-  ve kapat; aşamanın adı altyazı olarak yazılır. Görünüme dokununca durur. Son aşama (kaydırıcıda da) bitmiş
-  binadır, bitmiş görünümde.
+  ve kapat; altyazıda "3 / 11", aşamanın adı ve neden yapıldığını anlatan bir cümle. O aşamada eklenen parçalar
+  bir an turuncu çizgiyle belirir; oynarken iskele yarı saydamdır (arkasında yükselen duvarlar görünsün).
+  Görünüme dokununca durur; sonda oynat düğmesi baştan oynatır. Son aşama (kaydırıcıda da) bitmiş binadır,
+  bitmiş görünümde.
 - Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı), şantiyedeki sırayla: temel çukuru (grobeton, temeller,
-  bağ kirişleri, filizler; arazide 60 cm çalışma payıyla, 2'ye 1 şevli kazılmış çukur ve arkada hafriyat
-  yığını); kolon ayakları (temelden zemin kirişlerinin altına);
+  bağ kirişleri, filizler; arazide 60 cm çalışma payıyla, 2'ye 1 şevli kazılmış çukur, içine inen merdiven,
+  kenarından 1 m geride uyarı şeridi, ağaçlardan uzak yanda hafriyat yığını); kolon ayakları (temelden zemin kirişlerinin altına);
   dolgu, zemin kirişleri ve zemin döşemesi (kolon başlarıyla birlikte); sonra her kat için kolonlar (kiriş
   altına kadar) ve üstlerindeki kirişler, döşeme ve merdiven (düğümlerle birlikte dökülür, üst katın filizleri
   döşemeden çıkar); dolgu duvarlar ile lentolar; çatı; pencere ve kapı kasaları; en sonda ince işler ve çevre
@@ -145,8 +147,9 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   altında değil). Duvarlardan pencere kasalarına kadar saçağın 1 m üstüne çıkan cephe iskelesi: iki sıra
   dikme (içteki çerçeveden 30, dıştaki 73 daha dışarıda) 2 m arayla taban plakası ve kalas üstünde, her 2 m'de
   boyuna ve enine borular, tahta platform, dış yanda 100 ve 50 cm'de korkuluk ve topuk tahtası, uç açıklıklarda
-  çapraz, iki dikmede bir ve iki katta bir duvara ankraj; zemin kattaki kapının önünde ilk iki kat açık
-  bırakılır (dikmeler köprü borusundan başlar). Aşama sayısı kat sayısına göredir. Islak hacimde şapın üstünde,
+  çapraz, iki dikmede bir ve iki katta bir duvara ankraj, bir yüzde kattan kata çıkış merdiveni; iç sıra saçağın
+  altında biter, dış sıra çatının kenar korkuluğu olarak yükselir; zemin kattaki kapının önünde ilk iki kat açık
+  bırakılır (dikmeler köprü borusundan başlar). Oluk ve iniş boruları çatıyla birlikte takılır. Aşama sayısı kat sayısına göredir. Islak hacimde şapın üstünde,
   duvarlara 15 cm dönen su yalıtımı; zemin kat duvarlarının altında yatay nem yalıtımı.
 - Filizler: kolon kesitinin en az %1'i kadar Ø16, 30 x 30 ve üstünde en az 8 (köşeler ve kenar ortaları).
   Temelde her filiz temelin alt donatısına 25 cm L kancayla oturur, etriyelerle tutulur; döşemede alttaki
@@ -157,6 +160,8 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   duvara da, çerçeve kolonlarına kat ortasında giren bir kirişe de (kısa kolon) oturmaz. En alt katta
   sahanlık kolonları tek bir birleşik temele iner: ana temellerin seviyesinde ve kalınlığında, değdiği
   temellere ve bağ kirişlerine kadar uzanıp onlara bağlanır; filizleri üstünde.
+- Merdiven korkuluğu dikmeli ya da cam (panelde seçilir): camda küpeştenin altında 1,2 cm sertleştirilmiş cam
+  panel, üst kattaki boşluk korkuluğu da cam.
 - Merdiven taşıyıcısı ve korkuluk (Taşıyıcı, adım 4): sahanlık kenarına sahanlık kirişi ve onu taşıyan kısa
   kolonlar, kolun vardığı yere merdiven boşluğu kirişi, kollara 90 cm küpeşte, üst kattaki boşluk kenarına
   110 cm korkuluk. U merdivenin iki kolu arasında 15 cm boşluk bırakılır.
@@ -227,8 +232,10 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Örnek projeler (Aç düğmesinin menüsünde, Dosyadan aç'ın altında; gömülü çerçevede yok): `public/examples/<ad>.json` sahneleri, `ui.js`
   `EXAMPLES` listesinde. İlki "İki katlı ev, arazisiyle", gerçek yapım sırasıyla kurulmuş: tek aks düzeni, tekil temel ve bağ
   kirişleri, filizler, zemin kat kirişleri, kat kirişleri ve döşemeleri, çatı döşemesine oturan kırma çatı,
-  bölmeli dolgu duvarlar, kolonlara çakışmayan kapı ve pencereler, U merdiven, eşya; eş yükselti çizgilerinden arazi, parsel ve imar değerleri, yol, kaldırım, giriş yolu, bahçe duvarı,
-  ağaçlar. Yeni bir örnek yerel önizlemede araçla kurulur ve sayfadan `fetch("/__save/examples/<ad>.json",
+  bölmeli dolgu duvarlar, kolonlara çakışmayan kapı ve pencereler, cam korkuluklu U merdiven, eşya; eş yükselti çizgilerinden arazi, parsel ve imar değerleri, yol, kaldırım, giriş yolu, bahçe duvarı,
+  ağaçlar. Planı sade ve açık: zemin katta mutfak, yemek ve oturma tek mekan (mutfakta ada), bahçeye bakan iki
+  büyük alçak denizlikli pencere, girişin yanında misafir WC, içe açılan giriş kapısının önünde ferah bir hol;
+  üst katta iki yatak odası, banyo ve genişçe koridor; yerden ısıtma (radyatör yok, banyoda havlupan). Yeni bir örnek yerel önizlemede araçla kurulur ve sayfadan `fetch("/__save/examples/<ad>.json",
   {method: "POST", body: JSON.stringify(SC.toJSON(scene))})` ile kaydedilir (yalnız `scripts/dev-router.php`
   ile; sitede bu uç yoktur).
 - Betikle yerleştirme (ders sayfaları, örnekler): `placeItem(tür, ölçüler, nokta, dönüş)` pencere ve kapıyı

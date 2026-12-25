@@ -256,7 +256,10 @@ button, input, select { font: inherit; color: inherit; }
 .c3-tl-ticks { display: flex; justify-content: space-between; padding: 0 3px; }
 .c3-tl-ticks button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
 .c3-tl-ticks button.on { background: var(--accent); border-color: var(--accent); }
-.c3-tl-cap { grid-column: 1 / -1; font-weight: 600; font-size: 14px; line-height: 1.35; min-height: 1.35em; }
+.c3-tl-cap { grid-column: 1 / -1; font-size: 14px; line-height: 1.35; min-height: 2.7em; }
+.c3-tl-cap b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.c3-tl-cap span { font-weight: 600; }
+.c3-tl-cap small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; }
 
 /* the notes on a section: level marks, a dimension chain, grid lines, the title */
 .c3-secnotes { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: visible; font: 11px system-ui, sans-serif; }

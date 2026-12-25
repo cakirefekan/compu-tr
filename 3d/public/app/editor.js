@@ -160,6 +160,8 @@ export function createEditor(el, opts = {}) {
   const hoverEdges = new LineSegments2(new LineSegmentsGeometry(), lineMat(HOVER, 3));
   const objEdges = new LineSegments2(new LineSegmentsGeometry(), lineMat(ACCENT, 2.5));
   const badEdges = new LineSegments2(new LineSegmentsGeometry(), lineMat(BAD, 4, false));
+  // what a phase has just added, outlined for a moment (a timeline's step)
+  const flashEdges = new LineSegments2(new LineSegmentsGeometry(), lineMat(0xe8a33d, 3));
   const sketch = new LineSegments2(new LineSegmentsGeometry(), lineMat(0x1d2433, 2.5, false));   // a drawing in progress
   const inferLine = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: 0xe0433a, linewidth: 1.5, dashed: true, dashSize: 0.3, gapSize: 0.2, depthTest: false, transparent: true, worldUnits: false }));
   const pointsMat = (c, s) => new THREE.PointsMaterial({ color: c, size: s, sizeAttenuation: false, depthTest: false, transparent: true });
@@ -180,7 +182,7 @@ export function createEditor(el, opts = {}) {
   // a selected curve's points (and, for a curve pulled by its points, the lines between them)
   const ctrlPoints = new THREE.Points(new THREE.BufferGeometry(), pointsMat(0x2f6bff, 8));
   const ctrlLine = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: 0x2f6bff, linewidth: 1, dashed: true, dashSize: 4, gapSize: 3, depthTest: false, transparent: true, worldUnits: false }));
-  for (const o of [selFaces, hoverFaces, objEdges, selEdges, hoverEdges, badEdges, selPoints, hoverPoints, sketch, inferLine, snapMark, guide, ctrlPoints, ctrlLine]) { o.renderOrder = 5; o.frustumCulled = false; o.visible = false; overlay.add(o); }
+  for (const o of [selFaces, hoverFaces, objEdges, selEdges, hoverEdges, badEdges, flashEdges, selPoints, hoverPoints, sketch, inferLine, snapMark, guide, ctrlPoints, ctrlLine]) { o.renderOrder = 5; o.frustumCulled = false; o.visible = false; overlay.add(o); }
   snapMark.renderOrder = guide.renderOrder = sketch.renderOrder = inferLine.renderOrder = 9;
 
   // the label by the pointer (snapping, sizes) and the measure label; the selection box
@@ -201,7 +203,7 @@ export function createEditor(el, opts = {}) {
   }
   function draw() {
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
-    for (const m of [zoneLine.material, plotLine.material, planSym.material, planAbove.material, guideLines.material, selEdges.material, hoverEdges.material, objEdges.material, badEdges.material, guide.material, sketch.material, inferLine.material, ctrlLine.material]) m.resolution.set(w, h);
+    for (const m of [zoneLine.material, plotLine.material, planSym.material, planAbove.material, guideLines.material, selEdges.material, hoverEdges.material, objEdges.material, badEdges.material, flashEdges.material, guide.material, sketch.material, inferLine.material, ctrlLine.material]) m.resolution.set(w, h);
     for (const it of items.values()) if (it.lines.material.isLineMaterial) it.lines.material.resolution.set(w, h);
     // near and far follow the distance, so that a ring and a building both show; the near plane stays
     // as far out as it can (a 500th of the distance), since the depth's precision hangs on it: closer, two
@@ -740,6 +742,9 @@ export function createEditor(el, opts = {}) {
   const wipCache = new Map(), wipBusy = new Set();
   const pitHeap = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x8f7556, roughness: 1, metalness: 0, flatShading: true }));
   pitHeap.visible = false; pitHeap.castShadow = true; pitHeap.receiveShadow = true; objRoot.add(pitHeap);
+  const pitLadder = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xb08a5a, roughness: 0.9, metalness: 0 })), pitTape = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xd8433b, roughness: 0.7, metalness: 0 }));
+  pitLadder.visible = pitTape.visible = false; objRoot.add(pitLadder, pitTape);
+  const meshGeo = (m) => { const g = new THREE.BufferGeometry(), tr = M.triangulate(m), pos = []; for (const t of tr.tris) for (const i of t) pos.push(...m.v[i]); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); return g; };
   function pitKey() {
     const ts = scene.objects.filter(o => o.kind === "terrain" && !hiddenOf(o) && o.mesh.f.length), fs = scene.objects.filter(o => (o.kind === "foundation" || (o.kind === "layer" && o.part === "grobeton")) && !hiddenOf(o) && o.mesh.v.length);
     return { ts, fs, key: ts.map(o => o.id + ":" + o.pos.join(",") + ":" + o.mesh.v.length).join("|") + "/" + fs.map(o => o.id + ":" + o.pos.join(",")).join("|") };
@@ -760,9 +765,29 @@ export function createEditor(el, opts = {}) {
       for (const o of ts) {
         try { const r = await boolean("difference", [{ v: worldV(o.id), f: o.mesh.f }, cut]); meshes.set(o.id, { v: r.v.map(q => [q[0] - o.pos[0], q[1] - o.pos[1], q[2] - o.pos[2]]), f: r.f }); } catch { /* an open ground: seen through instead */ }
       }
-      const ground = groundAt(), cx = (B.lo[0] + B.hi[0]) / 2, cy = B.hi[1] + 60 + h / 2 + 320, g0 = ground(cx, cy) ?? zb + h - 50;
-      const heap = frustum(cx - 250, cx + 250, cy - 150, cy + 150, g0 - 5, 140, -170, -110);
-      pitCache = { key, meshes, heap, zTop: (x, y) => ground(x, y) };
+      const ground = groundAt(), cx = (B.lo[0] + B.hi[0]) / 2, cyc = (B.lo[1] + B.hi[1]) / 2, gTop = (x, y) => ground(x, y) ?? zb + h - 50;
+      // the spoil heap on the side of the pit farthest from the trees (their roots kept clear), inside the plot
+      const trees = scene.objects.filter(x => x.kind === "plant" && x.recipe?.type === "tree" && !hiddenOf(x)).map(x => x.pos);
+      const plot = scene.objects.find(x => x.kind === "parcel" && !hiddenOf(x) && x.mesh.v.length), pb = plot ? M.bounds(worldV(plot.id)) : null;
+      const reach = (d) => 60 + d / 2 + 320;
+      const spots = [[cx, B.hi[1] + reach(h)], [cx, B.lo[1] - reach(h)], [B.hi[0] + reach(h), cyc], [B.lo[0] - reach(h), cyc]].filter(([x, y]) => !pb || (x - 260 > pb.lo[0] && x + 260 < pb.hi[0] && y - 160 > pb.lo[1] && y + 160 < pb.hi[1]));
+      const far = (q) => Math.min(1e9, ...trees.map(t => Math.hypot(t[0] - q[0], t[1] - q[1])));
+      const [hx, hy] = (spots.length ? spots : [[cx, B.hi[1] + reach(h)]]).sort((p, q) => far(q) - far(p))[0];
+      const heap = frustum(hx - 250, hx + 250, hy - 150, hy + 150, gTop(hx, hy) - 5, 140, -170, -110);
+      // a ladder down into the pit on its south side, and a barrier tape 1 m back from its top edge all round
+      const edge = (d) => ({ x0: B.lo[0] - 60 - d / 2, x1: B.hi[0] + 60 + d / 2, y0: B.lo[1] - 60 - d / 2, y1: B.hi[1] + 60 + d / 2 });
+      const dTop = gTop(cx, B.lo[1] - 60) - zb, e0 = edge(dTop), lx = cx + 120, ladder = [];
+      for (const sx of [-22, 22]) ladder.push(tube([lx + sx, B.lo[1] - 50, zb], [lx + sx, e0.y0 - 15, zb + dTop + 100], 2.5));
+      for (let r = 30; r < dTop + 90; r += 30) { const f = r / (dTop + 100), y = B.lo[1] - 50 + (e0.y0 - 15 - (B.lo[1] - 50)) * f; ladder.push(tube([lx - 22, y, zb + r], [lx + 22, y, zb + r], 1.6)); }
+      const bar = edge(dTop + 200), tape = [], ring = [[bar.x0, bar.y0], [bar.x1, bar.y0], [bar.x1, bar.y1], [bar.x0, bar.y1]];
+      ring.forEach((p0, i) => {
+        const p1 = ring[(i + 1) % 4], Lr = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), n = Math.max(1, Math.ceil(Lr / 200));
+        for (let j = 0; j < n; j++) {
+          const a = [p0[0] + (p1[0] - p0[0]) * j / n, p0[1] + (p1[1] - p0[1]) * j / n], b = [p0[0] + (p1[0] - p0[0]) * (j + 1) / n, p0[1] + (p1[1] - p0[1]) * (j + 1) / n], za = gTop(...a), zbb = gTop(...b);
+          tape.push(tube([a[0], a[1], za], [a[0], a[1], za + 110], 2), tube([a[0], a[1], za + 100], [b[0], b[1], zbb + 100], 0.8));
+        }
+      });
+      pitCache = { key, meshes, heap, ladder: joinMeshes(ladder), tape: joinMeshes(tape), zTop: (x, y) => ground(x, y) };
       if (pitBusy === key) pitBusy = null;
       applyDim(); invalidate();
     })();
@@ -779,8 +804,11 @@ export function createEditor(el, opts = {}) {
         if (pm && !it._pit) { const under = (x, y, z) => { const g = pc.zTop(x + o.pos[0], y + o.pos[1]); return g != null && z + o.pos[2] < g - 3; }; build({ ...o, mesh: pm, _under: under }); items.get(o.id)._pit = true; }
         else if (!pm && it._pit) build(o);
       }
-      if (pc) { const g = new THREE.BufferGeometry(), tr = M.triangulate(pc.heap), pos = []; for (const t of tr.tris) for (const i of t) pos.push(...pc.heap.v[i]); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); pitHeap.geometry.dispose(); pitHeap.geometry = g; }
-      pitHeap.visible = !!pc;
+      if (pc && pitHeap.userData.key !== pc.key) {
+        for (const [mesh, m] of [[pitHeap, pc.heap], [pitLadder, pc.ladder], [pitTape, pc.tape]]) { mesh.geometry.dispose(); mesh.geometry = meshGeo(m); }
+        pitHeap.userData.key = pc.key;
+      }
+      pitHeap.visible = pitLadder.visible = pitTape.visible = !!pc;
     }
     // the walls being laid (in the walls' phase): the lower storeys' done, of the top storey's walls one in
     // four half built and one in four three quarters (cut at a course of 25), the rest done; a lintel shows
@@ -789,8 +817,12 @@ export function createEditor(el, opts = {}) {
       const lv = phaseLv || levelsNow(), N = Math.max(1, lv.length - 1), sts = storeysUp(), topSt = sts.at(-1);
       const want = shownPhase() === 2 * N + 4 && !maquette && topSt;
       const tops = new Map();
-      if (want) scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && !hiddenOf(o) && onStorey(o, topSt)).sort((a, b) => (a.id < b.id ? -1 : 1)).forEach((o, i) => {
-        const fr = i % 4 === 0 ? 0.5 : i % 4 === 2 ? 0.75 : 1; if (fr >= 1) return;
+      const tw = want ? scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && !hiddenOf(o) && onStorey(o, topSt)) : [], cxOf = (o) => { const b = M.bounds(worldV(o.id)); return (b.lo[0] + b.hi[0]) / 2; };
+      const xs = tw.map(cxOf), x0 = Math.min(...xs), x1 = Math.max(...xs);
+      if (want) tw.forEach((o) => {
+        // (the work goes across the storey: the walls of its first part done, the middle ones three quarters
+        // up, the last ones half; a short pier goes up with the wall beside it)
+        const f = x1 > x0 ? (cxOf(o) - x0) / (x1 - x0) : 0, fr = f < 0.4 ? 1 : f < 0.75 ? 0.75 : 0.5; if (fr >= 1) return;
         const z0 = o.pos[2], H = o.recipe.params.height || 0; tops.set(o.id, r4(z0 + Math.max(1, Math.round(fr * H / 25)) * 25));
       });
       wallTops = tops;
@@ -829,14 +861,17 @@ export function createEditor(el, opts = {}) {
       it.group.visible = !hiddenOf(o) && (o.kind !== "lintel" || wallView === "raw") && !(isCoat(o) && wallView === "raw") && builtBy(o) && !leafShut && !unlaid;
       if (o.kind === "column") { const top = it.group.visible ? columnShownTop(o) : null, w = worldV(o.id), bb = w.length ? M.bounds(w) : null; it.group.scale.z = top != null && bb && bb.hi[2] > bb.lo[2] ? Math.max(0.01, (top - bb.lo[2]) / (bb.hi[2] - bb.lo[2])) : 1; }
       for (const mat of [].concat(it.mesh.material)) {
-        mat.transparent = out || glass; mat.opacity = out ? 0.22 : glass ? (o.kind === "room" ? 0.28 : pit ? 0.25 : o.opacity) : 1; mat.depthWrite = !(out || glass);
+        const ghost = siteGhost && o.part === "scaffold";
+        mat.transparent = out || glass || ghost; mat.opacity = out ? 0.22 : ghost ? 0.3 : glass ? (o.kind === "room" ? 0.28 : pit ? 0.25 : o.opacity) : 1; mat.depthWrite = !(out || glass || ghost);
         // where two pieces share a plane, the one built first is drawn in front: the cast frame (columns,
         // beams, lintels, footings) before the slab, the slab before the walls, the walls before a floor's
         // layers; a room behind all (its floor is the slab's top)
         const back = isCoat(o) ? -1 : DEPTH_RANK[o.kind] ?? 1;   // a coat over all: it is the last on
-        mat.polygonOffset = true; mat.polygonOffsetFactor = back * 2; mat.polygonOffsetUnits = back * 4;
+        // (a coat pulled forward by a fixed step only: a slope factor would pull its faces seen edge-on, an
+        // inner plaster's beside a column, right through the wall in front of it)
+        mat.polygonOffset = true; mat.polygonOffsetFactor = back < 0 ? 0 : back * 2; mat.polygonOffsetUnits = back * 4;
       }
-      it.lines.material.transparent = true; it.lines.material.opacity = out ? 0.25 : 0.85;
+      it.lines.material.transparent = true; it.lines.material.opacity = out ? 0.25 : siteGhost && o.part === "scaffold" ? 0.12 : 0.85;
       if (o.kind === "parcel") { for (const mat of [].concat(it.mesh.material)) { mat.colorWrite = !plotOnGround; mat.depthWrite = mat.depthWrite && !plotOnGround; } it.lines.visible = !plotOnGround; }
     }
     phaseLv = null;
@@ -899,7 +934,8 @@ export function createEditor(el, opts = {}) {
       const E = st ? levelOf(st) : 0, z = (st ? finishedLevel(st) : E) + 1;
       const line = (pts) => { for (let i = 0; i + 1 < pts.length; i++) segs.push(pts[i][0], pts[i][1], z, pts[i + 1][0], pts[i + 1][1], z); };
       const arc = (c, r, a0, a1, toW) => { const n = 14, pts = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push(toW([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)])); } line(pts); };
-      for (const g of scene.objects.filter(x => x.kind === "door" && !hiddenOf(x) && x.recipe && (!st || onStorey(x, st)))) {
+      // (a door not hung yet at the phase shown has no swing)
+      for (const g of scene.objects.filter(x => x.kind === "door" && !hiddenOf(x) && x.recipe && (!st || onStorey(x, st)) && builtBy(x) && shownPhase() >= phaseOf(SC.withAll(scene, [x.id]).find(c => c.part === "leaf") || x))) {
         const p = L.paramsOf("door", g.recipe.params), Mg = SC.matrixOf(g), toW = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mg); return [v.x, v.y]; };
         const w = p.width, t = p.frame, D = g.void ? g.void.depth : p.depth, fd = D + 2 * (p.finish ?? 3), s = p.swing === "out" ? -1 : 1, hx = p.hinge === "right" ? -1 : 1;
         if (p.leaf === "sliding") { const y = D / 2 + 4, sx = p.hinge === "right" ? 1 : -1, x0 = sx > 0 ? w / 2 - 2 : -w / 2 - w - 2, x1 = x0 + w + 4; line([[x0, y], [x1, y], [x1, y + 4], [x0, y + 4], [x0, y]].map(toW)); continue; }
@@ -2329,7 +2365,8 @@ export function createEditor(el, opts = {}) {
       parts.push(tube([x, y, bot], [x, y, up], r, 6));
       if (!onSlab) { const ox = Math.abs(x) >= Math.abs(y) ? Math.sign(x) || 1 : 0, oy = ox ? 0 : Math.sign(y) || 1; parts.push(tube([x, y, bot], [x + ox * 25, y + oy * 25, bot], r, 6)); }
       // at the top of a column with nothing over it: bent in 25 into the beams and the slab
-      if (hook) { const ox = Math.abs(x) >= Math.abs(y) ? -(Math.sign(x) || 1) : 0, oy = ox ? 0 : -(Math.sign(y) || 1); parts.push(tube([x, y, up], [x + ox * 25, y + oy * 25, up], r, 6)); }
+      // (25 long, or less in a narrow section: the hook stays inside it, cover and all)
+      if (hook) { const ox = Math.abs(x) >= Math.abs(y) ? -(Math.sign(x) || 1) : 0, oy = ox ? 0 : -(Math.sign(y) || 1), hk = Math.min(25, Math.min(w, d) - 2 * c - 4); parts.push(tube([x, y, up], [x + ox * hk, y + oy * hk, up], r, 6)); }
     }
     // stirrups (etriye): rectangles round the bars
     if (!p.round) {
@@ -5086,7 +5123,7 @@ export function createEditor(el, opts = {}) {
   // A column is one piece floor to floor in the model; in the phases it is shown cast as far as it is by then.
   // phaseList() -> [{k: "dig" | "stubs" | "ground" | "cols" | "frame" | "walls" | "roof" | "open" | "all", st, roof}]
   const UNDER_SLAB = new Set(["blokaj", "grobeton", "membrane", "xps", "dampproof"]);
-  const LAST_PARTS = new Set(["sill", "innersill", "leaf", "handle", "threshold", "rail", "sitework", "architrave", "downpipe", "fitting"]);
+  const LAST_PARTS = new Set(["sill", "innersill", "leaf", "handle", "threshold", "rail", "sitework", "architrave", "fitting"]);   // (a downpipe goes up with the roof and its gutter)
   let phaseLv = null;
   const levelsNow = () => { const sts = storeysUp(); return sts.length ? [...sts.map(levelOf), levelOf(sts.at(-1)) + heightOf(sts.at(-1))] : [0]; };
   function phaseList() {
@@ -5541,6 +5578,9 @@ export function createEditor(el, opts = {}) {
         const rm = rooms.find(r => { const Mw = SC.matrixOf(r); return M.inPoly([c.x, c.y], r.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; })); });
         const bx = boxW(-ip.width / 2, ip.width / 2, ip.depth / 2 - 1, ip.depth / 2, ip.height, ip.height + 60);
         const wm = { v: bx.v.map(q => { const v = V(q).applyMatrix4(Mi); return [v.x, v.y, v.z]; }), f: bx.f }, wb = M.bounds(wm.v);
+        // (only a unit against a wall: an island stands free)
+        const back = V([0, ip.depth / 2 + 6, 0]).applyMatrix4(Mi);
+        if (!scene.objects.some(x => x.kind === "wall" && R.isSized(x.recipe) && !hiddenOf(x) && onStorey(x, st) && wallRingsW(x).some((rs, k) => k === 0 && M.inPoly([back.x, back.y], rs)))) continue;
         const cut = await cutAll(wm, openingCutters({ lo: wb.lo, hi: wb.hi }, wb.lo[2], wb.hi[2]));
         if (cut) obj(tn("splash") + " - " + (rm ? rm.name : it.name), "tiles", "#e2eaed", cut, rm ? rm.id : "");
       }
@@ -5625,6 +5665,10 @@ export function createEditor(el, opts = {}) {
       if (bs.length) {
         const F = { x0: Math.min(...bs.map(b => b.lo[0])), x1: Math.max(...bs.map(b => b.hi[0])), y0: Math.min(...bs.map(b => b.lo[1])), y1: Math.max(...bs.map(b => b.hi[1])) };
         const IN = 30, W2 = 73, ground = groundAt(), zg = (x, y) => (ground(x, y) ?? levelOf(st0) - 45), zt = zTop + 100, parts = [], deck = [];
+        // (the inner row stops under the eaves, 25 below the roof's lowest edge; only the outer row, out past
+        // the overhang, goes on up as the roof's edge guard)
+        const roofs = scene.objects.filter(x => x.kind === "roof" && !hiddenOf(x) && x.mesh.v.length).map(x => M.bounds(worldV(x.id)).lo[2]);
+        const zIn = roofs.length ? Math.min(...roofs) - 25 : zt;
         const box = (c, ux, L, wd, z0, h) => { const m = M.box(L, wd, h), ang = Math.atan2(ux[1], ux[0]); return { v: m.v.map(([x, y, z]) => [c[0] + x * Math.cos(ang) - y * Math.sin(ang), c[1] + x * Math.sin(ang) + y * Math.cos(ang), z0 + z]), f: m.f }; };
         // the ground storey's doors in the facade: their spans along each face (x or y, with the face's side)
         const doors = scene.objects.filter(g => g.kind === "door" && !hiddenOf(g) && onStorey(g, st0)).map(g => ({ g, p: L.paramsOf(g.recipe ? g.recipe.type : "door", g.recipe ? g.recipe.params : {}) }));
@@ -5642,13 +5686,23 @@ export function createEditor(el, opts = {}) {
           const ts = []; for (let i = 0; i <= nb; i++) ts.push(L * i / nb);
           for (const t of ts) for (const [P, inner] of [[a, true], [ao, false]]) {
             const q = inner ? along(a, t) : along(ao, t * (Math.hypot(bo[0] - ao[0], bo[1] - ao[1]) / L)), z0 = zg(q[0], q[1]), zs = inGap(t) ? z0 + (lifts[1] ?? 400) : z0;
-            parts.push(tube6([q[0], q[1], zs], [q[0], q[1], zt], 2.4));
-            if (zs === z0) { parts.push(box(q, u, 15, 15, z0, 1)); if (inner) { const qo = along(ao, t * (Math.hypot(bo[0] - ao[0], bo[1] - ao[1]) / L)), c = [(q[0] + qo[0]) / 2, (q[1] + qo[1]) / 2]; parts.push(box(c, nrm, W2 + 30, 22, z0 - 4, 4)); } }
+            parts.push(tube6([q[0], q[1], zs], [q[0], q[1], inner ? Math.min(zt, zIn) : zt], 2.4));
+            if (zs === z0) { parts.push(box(q, u, 15, 15, z0, 1)); if (inner) { const qo = along(ao, t * (Math.hypot(bo[0] - ao[0], bo[1] - ao[1]) / L)), c = [(q[0] + qo[0]) / 2, (q[1] + qo[1]) / 2]; deck.push(box(c, nrm, W2 + 30, 22, z0 - 4, 4)); } }
           }
           lifts.forEach((lz, li) => {
-            const z = zg(a[0], a[1]) + lz, Lo = Math.hypot(bo[0] - ao[0], bo[1] - ao[1]);
+            const z = zg(a[0], a[1]) + lz, Lo = Math.hypot(bo[0] - ao[0], bo[1] - ao[1]), worked = z < zIn - 5;
+            // (over the inner row's top only the outer row's rails: the roof's edge guard)
+            if (!worked) { for (const h of [0, 50, 100]) parts.push(tube6([ao[0], ao[1], z + h], [bo[0], bo[1], z + h], 2)); return; }
             for (const [P, Q] of [[a, b], [ao, bo]]) parts.push(tube6([P[0], P[1], z], [Q[0], Q[1], z], 2.4));
             for (const t of ts) { const qi = along(a, t), qo = along(ao, t * Lo / L); parts.push(tube6([qi[0], qi[1], z], [qo[0], qo[1], z], 2.4)); }
+            // the way up: on the first face a ladder from each deck to the next in its second bay, through a
+            // hatch, turned the other way at every lift
+            if (k === 0 && nb >= 3 && li + 1 < lifts.length && zg(a[0], a[1]) + lifts[li + 1] < zIn - 5) {
+              const z1 = zg(a[0], a[1]) + lifts[li + 1], m = W2 / 2 + IN, ta = li % 2 ? ts[2] - 25 : ts[1] + 25, tb = li % 2 ? ts[1] + 60 : ts[2] - 60;
+              const P0 = along(a, ta).map((v, i) => v + nrm[i] * (m - IN)), P1 = along(a, tb).map((v, i) => v + nrm[i] * (m - IN));
+              for (const sd of [-20, 20]) parts.push(tube6([P0[0] + nrm[0] * sd, P0[1] + nrm[1] * sd, z + 6], [P1[0] + nrm[0] * sd, P1[1] + nrm[1] * sd, z1 + 100], 1.6));
+              for (let r = 30; r < (z1 - z); r += 30) { const f = r / (z1 + 94 - z), Q = [P0[0] + (P1[0] - P0[0]) * f, P0[1] + (P1[1] - P0[1]) * f]; parts.push(tube6([Q[0] - nrm[0] * 20, Q[1] - nrm[1] * 20, z + 6 + r], [Q[0] + nrm[0] * 20, Q[1] + nrm[1] * 20, z + 6 + r], 1.2)); }
+            }
             // the deck (boards 4 thick) and on the outer side a guard rail at 100, a mid rail at 50, a toe board 15
             const c = [(a[0] + bo[0]) / 2, (a[1] + bo[1]) / 2], cm = [(a[0] + b[0] + ao[0] + bo[0]) / 4, (a[1] + b[1] + ao[1] + bo[1]) / 4];
             deck.push(box(cm, u, (L + Lo) / 2 - 10, W2 - 6, z + 2.4, 4));
@@ -5982,7 +6036,7 @@ export function createEditor(el, opts = {}) {
       if (rails && rails.length) {
         for (const part of rails) {
           const m = { v: part.mesh.v.map(q => { const v = V(q).applyMatrix4(Mw); return [v.x, v.y, v.z]; }), f: part.mesh.f };
-          pushed.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made0, pushed), (part.name && part.name[opts.ui === "en" ? "en" : "tr"]) || t("rail_hand")), kind: "railing", part: part.part || "rail", color: part.color || "#4a4f57", pos: [0, 0, 0], rot: [0, 0, 0], mesh: m, type: SC.newId("t"), parent: o.id, made: "" });
+          pushed.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made0, pushed), (part.name && part.name[opts.ui === "en" ? "en" : "tr"]) || t("rail_hand")), kind: "railing", part: part.part || "rail", color: part.color || "#4a4f57", ...(part.opacity != null ? { opacity: part.opacity } : {}), pos: [0, 0, 0], rot: [0, 0, 0], mesh: m, type: SC.newId("t"), parent: o.id, made: "" });
         }
       } else {
         // a handrail over each flight's nosings, on its inner side
@@ -6017,6 +6071,14 @@ export function createEditor(el, opts = {}) {
           // rail at 100, a middle rail and a toe board), taken away at the end
           const tg = tempGuardMesh([a[0] + nn[0] * 8, a[1] + nn[1] * 8], [b[0] + nn[0] * 8, b[1] + nn[1] * 8], top);
           if (tg) pushed.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made0, pushed), t("rail_temp")), kind: "railing", part: "tempguard", color: "#d9a21b", pos: [0, 0, 0], rot: [0, 0, 0], mesh: tg, type: SC.newId("t"), parent: o.id, made: "" });
+          // (a glass stair: a glass guard too, a panel under a top rail)
+          if (o.recipe.params.rail === "glass") {
+            const A = [a[0] + nn[0] * 5, a[1] + nn[1] * 5], B = [b[0] + nn[0] * 5, b[1] + nn[1] * 5], zt = top + fin + GUARD_H;
+            pushed.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made0, pushed), t("rail_guard")), kind: "railing", part: "guard", color: "#4a4f57", pos: [0, 0, 0], rot: [0, 0, 0], mesh: tube([A[0], A[1], zt - 2.5], [B[0], B[1], zt - 2.5], 2.5), type: SC.newId("t"), parent: o.id, made: "" });
+            const L2 = Math.hypot(B[0] - A[0], B[1] - A[1]), u2 = [(B[0] - A[0]) / L2, (B[1] - A[1]) / L2], c2 = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], bx = M.box(L2 - 4, 1.2, GUARD_H - 12), ang = Math.atan2(u2[1], u2[0]);
+            pushed.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made0, pushed), t("rail_glass")), kind: "railing", part: "glass", color: "#bcd6e6", opacity: 0.35, pos: [0, 0, 0], rot: [0, 0, 0], mesh: { v: bx.v.map(([x, y, z]) => [c2[0] + x * Math.cos(ang) - y * Math.sin(ang), c2[1] + x * Math.sin(ang) + y * Math.cos(ang), top + fin + 5 + z]), f: bx.f }, type: SC.newId("t"), parent: o.id, made: "" });
+            return;
+          }
           const m = railMesh([a[0] + nn[0] * 5, a[1] + nn[1] * 5], [b[0] + nn[0] * 5, b[1] + nn[1] * 5], top + fin, top + fin, GUARD_H);
           if (m) pushed.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made0, pushed), t("rail_guard")), kind: "railing", part: "guard", color: "#4a4f57", pos: [0, 0, 0], rot: [0, 0, 0], mesh: m, type: SC.newId("t"), parent: o.id, made: "" });
         });
@@ -6541,9 +6603,29 @@ export function createEditor(el, opts = {}) {
     if (!pts.length) return frameAll();
     if (planCut || !camera.isPerspectiveCamera) setView("persp");
     const b = M.bounds(pts), c = M.mul(M.add(b.lo, b.hi), 0.5), r = Math.max(0.5, M.len(M.sub(b.hi, b.lo)) / 2), dir = V([0.62, -0.82, 0.62]).normalize();
-    controls.target.set(...c); camera.position.copy(controls.target).addScaledVector(dir, r / Math.sin(halfAngle()) * 0.9);
+    // (its middle a little under the view's: the timeline's bar takes the bottom of the view)
+    controls.target.set(c[0], c[1], c[2] - r * 0.18); camera.position.copy(controls.target).addScaledVector(dir, r / Math.sin(halfAngle()) * 0.95);
     controls.update(); invalidate();
   }
+  // what phase n adds (its pieces, as phaseOf places them), outlined and fading out over ms
+  let flashTimer = 0;
+  function flashPhase(n, ms = 1800) {
+    clearInterval(flashTimer);
+    const lv = phaseLv || levelsNow(), N = Math.max(1, lv.length - 1), P = n >= phaseList().length ? 2 * N + 7 : n, pos = [];
+    for (const o of scene.objects) {
+      const it = items.get(o.id); if (!it || !it.group.visible || hiddenOf(o) || o.kind === "room" || o.kind === "terrain" || o.kind === "plant" || isCoat(o)) continue;
+      if (phaseOf(o) !== P) continue;
+      const wv = worldV(o.id); for (const e of it.hard || []) pos.push(...wv[e.a], ...wv[e.b]);
+      if (pos.length > 600000) break;
+    }
+    setSegs(flashEdges, pos); flashEdges.visible = pos.length > 0; flashEdges.material.opacity = 1; invalidate();
+    if (!pos.length) return;
+    const t0 = performance.now();
+    flashTimer = setInterval(() => { const f = (performance.now() - t0) / ms; if (f >= 1) { clearInterval(flashTimer); flashEdges.visible = false; } else flashEdges.material.opacity = 1 - f * f; invalidate(); }, 50);
+  }
+  // the temporary works (scaffold) seen through, so that what goes up behind them shows (a timeline)
+  let siteGhost = false;
+  function setSiteGhost(on) { siteGhost = !!on; applyDim(); invalidate(); }
   // the camera turned round the point it looks at, about the upright, by deg (a timeline's slow turn)
   function orbitBy(deg) {
     const a = (deg * Math.PI) / 180, t = controls.target, p = camera.position, dx = p.x - t.x, dy = p.y - t.y;
@@ -6704,7 +6786,7 @@ export function createEditor(el, opts = {}) {
     setKind, makeAssembly, breakApart, addStorey, setHidden, flipScope, syncHosts,
     enter, get inside() { return inside; }, get scope() { return editScope; }, topOf,
     faceFromCurves, weldCurves, sweepSelection, terrainFromSelection, stampSelection, drapeSelection, detailSelection, flipSelection,
-    setItemParams, setSized, frameBuilding, orbitBy,
+    setItemParams, setSized, frameBuilding, orbitBy, flashPhase, setSiteGhost,
     startPlace(type, params) { if (!L.ITEMS[type]) return; placing = { type, params: params || {} }; stairTurn = null; api.setTool("place"); emit("status", { hint: L.ITEMS[type].kind === "wall" ? "place_wall" : type === "stairs" ? "place_stairs" : "place" }); },
     get placing() { return placing; },
     setSection, get section() { return section; },

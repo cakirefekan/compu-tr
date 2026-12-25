@@ -35,7 +35,7 @@ for (const leaf of ["single", "double", "sliding"]) {
   const parts = L.make("door", { width: 90, frame: 5, depth: 25, floor: 7 }), b = (k) => M.bounds(parts.find(p => p.part === k).mesh.v);
   assert.deepEqual(r6(b("threshold")), [[-40, -12.5, 5], [40, 12.5, 7]]);
   near1(b("frame").lo[2], 5); near1(b("frame").hi[2], 210);
-  near1(b("leaf").lo[2], 7.5); near1(b("handle").lo[2], 107);
+  near1(b("leaf").lo[2], 7.5); near1((b("handle").lo[2] + b("handle").hi[2]) / 2, 107);
   assert.equal(L.keyOf("door", {}), L.keyOf("door", { floor: 0 }));
 }
 // a window's outer sill: 4 past the outer face (-y), 3 past each jamb, a drip groove under its nose;

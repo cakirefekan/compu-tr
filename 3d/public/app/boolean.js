@@ -375,14 +375,25 @@ export async function bandOutside(rings, d) {
 // the band inside one outline (rings: the outer one, then holes), d wide (a room's wall plaster), and what
 // is left inside it; with near (rings: the walls and columns round it), only along them (not along a
 // stair well's open edge)
-export async function bandInside(rings, d, near) {
+export async function bandInside(rings, d, near, beams, reach = 1) {
   const w = await load(), made = [], k = (x) => { made.push(x); return x; };
   try {
     const list = Array.isArray(rings[0][0]) ? rings : [rings];
     const room = k(new w.CrossSection(list.map((r, i) => (i ? ccwRing(r).reverse() : ccwRing(r))), "Positive"));
     let band = k(room.subtract(k(room.offset(-d, "Miter", 2))));
-    if (near && near.length) band = k(band.intersect(k(k(new w.CrossSection(near.map(ccwRing), "NonZero")).offset(d + 1, "Miter", 2))));
-    return { band: groupsOf(band), inner: groupsOf(k(room.subtract(band))) };
+    if (near && near.length) band = k(band.intersect(k(k(new w.CrossSection(near.map(ccwRing), "NonZero")).offset(d + reach, "Miter", 2))));
+    const out = { band: groupsOf(band), inner: groupsOf(k(room.subtract(band))), soffit: [], sides: [] };
+    // beams under the ceiling (rings seen from above): the coat wraps them, d thick, inside the room and
+    // clear of the walls' band (soffit: under the beam; sides: up its faces to the ceiling)
+    if (beams && beams.length) {
+      const B = k(k(new w.CrossSection(beams.map(ccwRing), "NonZero")).intersect(room));
+      if (B.area() > 1) {
+        const S = k(k(k(B.offset(d, "Miter", 2)).intersect(room)).subtract(band));
+        out.soffit = groupsOf(S);
+        out.sides = groupsOf(k(S.subtract(B)));
+      }
+    }
+    return out;
   } finally { for (const x of made) try { x.delete(); } catch { } }
 }
 // a room's floor as it is: the room (ring) less where no floor stands under it (floors: groups of rings

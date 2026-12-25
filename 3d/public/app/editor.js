@@ -73,7 +73,8 @@ export function createEditor(el, opts = {}) {
 
   // ---------- three ----------
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.localClippingEnabled = false;
+  // a section clips every material but the plants' (a tree stays whole, or goes when it stands on the side cut away)
+  renderer.localClippingEnabled = true;
   let section = null;     // a section plane: what lies in front of it is not drawn
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.domElement.className = "c3-canvas";
@@ -86,7 +87,11 @@ export function createEditor(el, opts = {}) {
   let camera = persp;
   persp.position.set(9, -12, 8);
 
-  world.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 1.6));
+  // the sky above, and light thrown back from the floors and the ground below (a ceiling is lit by it)
+  world.add(new THREE.HemisphereLight(0xffffff, 0xbdbab2, 1.6));
+  const bounce = new THREE.DirectionalLight(0xfffaf0, 1.0);
+  bounce.position.set(3, -4, -12);
+  world.add(bounce);
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
   sun.position.set(5, -8, 12);
   world.add(sun);
@@ -187,7 +192,7 @@ export function createEditor(el, opts = {}) {
   }
   function draw() {
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
-    for (const m of [zoneLine.material, guideLines.material, selEdges.material, hoverEdges.material, objEdges.material, badEdges.material, guide.material, sketch.material, inferLine.material, ctrlLine.material]) m.resolution.set(w, h);
+    for (const m of [zoneLine.material, plotLine.material, planSym.material, guideLines.material, selEdges.material, hoverEdges.material, objEdges.material, badEdges.material, guide.material, sketch.material, inferLine.material, ctrlLine.material]) m.resolution.set(w, h);
     for (const it of items.values()) if (it.lines.material.isLineMaterial) it.lines.material.resolution.set(w, h);
     // near and far follow the distance, so that a ring and a building both show; the near plane stays
     // as far out as it can (a 500th of the distance), since the depth's precision hangs on it: closer, two
@@ -369,9 +374,20 @@ export function createEditor(el, opts = {}) {
     }
     geo.setAttribute("uv", new THREE.BufferAttribute(UV, 2));
     const tiles = o.part === "tiles";
-    const tex = wallView === "plaster" ? patternTexture("finish", o.part === "render" ? "ince" : tiles ? "kaba" : "alci")
+    const tex = o.part === "plinth" ? patternTexture("finish", "tas") : wallView === "plaster" ? patternTexture("finish", o.part === "render" ? "ince" : tiles ? "kaba" : "alci")
       : tiles ? patternTexture("finish", "seramik") : patternTexture("finish", "boya", o.color);
     return new THREE.MeshStandardMaterial({ map: tex, color: 0xffffff, roughness: tiles && wallView !== "plaster" ? 0.35 : 0.8, metalness: 0, side: THREE.DoubleSide });
+  }
+  // a pitched roof's covering: tiles in courses along its eaves, up each slope (its edges plain)
+  function roofSurface(o, geo, tris, triFace, normals) {
+    const pos = geo.getAttribute("position").array, n = tris.length, UV = new Float32Array(n * 6), Mw = SC.matrixOf(o);
+    for (let k = 0; k < n; k++) {
+      const fn = V(normals[triFace[k]]).transformDirection(Mw).toArray(), flat = Math.hypot(fn[0], fn[1]) < 1e-6;
+      const t = flat ? [1, 0, 0] : M.norm([-fn[1], fn[0], 0]), b = M.norm(M.cross(fn, t));
+      for (let j = 0; j < 3; j++) { const q = V([pos[k * 9 + j * 3], pos[k * 9 + j * 3 + 1], pos[k * 9 + j * 3 + 2]]).applyMatrix4(Mw).toArray(); UV[k * 6 + j * 2] = M.dot(q, t); UV[k * 6 + j * 2 + 1] = M.dot(q, b); }
+    }
+    geo.setAttribute("uv", new THREE.BufferAttribute(UV, 2));
+    return new THREE.MeshStandardMaterial({ map: patternTexture("roof", "kiremit", o.color), color: 0xffffff, roughness: 0.75, metalness: 0, side: THREE.DoubleSide });
   }
   // a slab: its top and bottom in its own colour; its edge, where it meets the facade, cast concrete in the
   // bare structure and rendered and painted like the frame and the walls in the other views
@@ -424,7 +440,8 @@ export function createEditor(el, opts = {}) {
     const wallMats = o.kind === "wall" && R.isSized(o.recipe) && !maquette && tris.length ? wallSurfaces(o, geo, tris, triFace, normals)
       : (o.kind === "column" || o.kind === "beam" || o.kind === "foundation" || o.kind === "lintel") && !maquette && tris.length ? frameSurface(o, geo, tris, triFace, normals)
       : o.kind === "slab" && !maquette && tris.length ? slabSurface(o, geo, tris, triFace, normals)
-      : isCoat(o) && !maquette && tris.length ? coatSurface(o, geo, tris, triFace, normals) : null;
+      : isCoat(o) && !maquette && tris.length ? coatSurface(o, geo, tris, triFace, normals)
+      : (o.kind === "roof" || (o.kind === "roofpart" && o.part === "ridgecap")) && !maquette && tris.length ? roofSurface(o, geo, tris, triFace, normals) : null;
     if (tris.length) geo.computeBoundsTree();
     const glass = o.opacity != null && o.opacity < 1;
     // an underlay: the picture on its plane, faded, under everything, never hit by the pointer
@@ -474,6 +491,7 @@ export function createEditor(el, opts = {}) {
     place(group, o);
     group.userData.id = o.id;
     objRoot.add(group);
+    clipGroup(group, isPlantPart(o));
     items.set(o.id, { group, mesh, lines, triFace, hard, normals, worldV: null });
     if (PLASTERED.has(o.kind) || jointsOn) queueJoints();
   }
@@ -663,14 +681,22 @@ export function createEditor(el, opts = {}) {
     if (grid) { grid.position.z = baseZ() - gridCell * 0.02; if (axes) axes.position.z = baseZ(); }
     applyDim(); drawSelection(); emit("inside", inside); emit("select", sel);
   }
-  const isCoat = (o) => o.kind === "layer" && (o.part === "render" || o.part === "wallplaster" || o.part === "tiles");
+  // the coats: render, wall plaster, tiles, the ceiling's plaster (over all else: last on, first seen)
+  const isCoat = (o) => o.kind === "layer" && (o.part === "render" || o.part === "wallplaster" || o.part === "tiles" || o.part === "plaster" || o.part === "plinth");
   const DEPTH_RANK = { column: 0, beam: 0, lintel: 0, foundation: 0, rebar: 0, slab: 1, stairs: 1, wall: 2, layer: 3, roofpart: 1, room: 5 };
   // what is outside the place the reader is in shows faintly
   function applyDim() {
+    phaseLv = levelsNow();
+    // a plot on a terrain: its sheet is not drawn (it would cut through the slope), its edge lies on the ground
+    // (drawZone); it can still be picked
+    const plotOnGround = terrainShown();
     for (const o of scene.objects) {
       const it = items.get(o.id);
       if (!it) continue;
-      const out = !insideOf(o) && o.id !== inside, glass = (o.opacity != null && o.opacity < 1) || o.kind === "room";
+      // on a plan what lies under the storey (the floor below, the ground) is not seen through: not dimmed
+      // and the site round it (the ground, trees, paths: of no storey) is seen as it is
+      const under = planCut && inside && (() => { const st = SC.storeyOf(scene, o); if (!st && o.kind !== "storey") return true; const w = worldV(o.id); return w.length && M.bounds(w).hi[2] <= (section ? section.p[2] : baseZ() + 120); })();
+      const out = !insideOf(o) && o.id !== inside && !under, glass = (o.opacity != null && o.opacity < 1) || o.kind === "room";
       if (o.kind === "room") { it.mesh.material.color.set(o.color); }
       // lintels and tie bands lie under the plaster: seen in the bare structure only; a phase hides what is built later
       // the coats (render, plaster, tiles) the other way round: not in the bare structure
@@ -684,7 +710,10 @@ export function createEditor(el, opts = {}) {
         mat.polygonOffset = true; mat.polygonOffsetFactor = back * 2; mat.polygonOffsetUnits = back * 4;
       }
       it.lines.material.transparent = true; it.lines.material.opacity = out ? 0.25 : 0.85;
+      if (o.kind === "parcel") { for (const mat of [].concat(it.mesh.material)) { mat.colorWrite = !plotOnGround; mat.depthWrite = mat.depthWrite && !plotOnGround; } it.lines.visible = !plotOnGround; }
     }
+    phaseLv = null;
+    applyClip();
     // what is shown changed: so does what the section cuts
     if (section) drawCaps();
     queueJoints();
@@ -701,16 +730,86 @@ export function createEditor(el, opts = {}) {
     return out;
   }
   // a plot: the area that may be built on (the plot less its setbacks), dashed, on the ground
-  const zoneLine = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: 0xd2483c, linewidth: 2, dashed: true, dashSize: 8, gapSize: 5, depthTest: false, transparent: true, worldUnits: false }));
+  // On a terrain both lie on the ground (the building hides them where it stands); the plot's own edge
+  // is a solid line beside it.
+  const zoneLine = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: 0xd2483c, linewidth: 2, dashed: true, dashSize: 8, gapSize: 5, transparent: true, worldUnits: false }));
   zoneLine.frustumCulled = false; zoneLine.renderOrder = 6; overlay.add(zoneLine);
-  function drawZone() {
+  const plotLine = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: 0x9b3a2e, linewidth: 2.5, transparent: true, worldUnits: false }));
+  plotLine.frustumCulled = false; plotLine.renderOrder = 6; overlay.add(plotLine);
+  // the ground's height over (x, y): the visible terrains' top (null off them); kept until a terrain changes
+  let groundCache = null;
+  function groundAt() {
+    const ts = scene.objects.filter(o => o.kind === "terrain" && !hiddenOf(o) && o.mesh.f.length);
+    const key = ts.map(o => o.id + ":" + o.pos.join(",")).join("|"), meshes = ts.map(o => o.mesh);
+    if (!groundCache || groundCache.key !== key || groundCache.meshes.some((m, i) => m !== meshes[i]) || groundCache.meshes.length !== meshes.length) {
+      const ms = ts.map(o => { const m = { v: worldV(o.id), f: o.mesh.f }; return { m, tris: M.triangulate(m), b: M.bounds(m.v) }; });
+      groundCache = { key, meshes, at: (x, y) => { let best = null; for (const g of ms) { if (x < g.b.lo[0] || x > g.b.hi[0] || y < g.b.lo[1] || y > g.b.hi[1]) continue; const h = S.heightAt(g.m, x, y, g.tris); if (h !== null && (best === null || h > best)) best = h; } return best; } };
+    }
+    return groundCache.at;
+  }
+  // a closed line laid on the ground: pieces of at most 50 cm, 3 cm over it (at z where no ground is)
+  function onGround(ring, z, segs) {
+    const at = groundAt(), lift = (x, y) => { const h = at(x, y); return h === null ? z : h + 3; };
+    ring.forEach((q, i) => {
+      const r2 = ring[(i + 1) % ring.length], L = Math.hypot(r2[0] - q[0], r2[1] - q[1]), n = Math.max(1, Math.ceil(L / 50));
+      for (let k = 0; k < n; k++) {
+        const a = [q[0] + (r2[0] - q[0]) * k / n, q[1] + (r2[1] - q[1]) * k / n], b = [q[0] + (r2[0] - q[0]) * (k + 1) / n, q[1] + (r2[1] - q[1]) * (k + 1) / n];
+        segs.push(a[0], a[1], lift(a[0], a[1]), b[0], b[1], lift(b[0], b[1]));
+      }
+    });
+  }
+  // a plan's symbols, drawn over it: each door's leaf open and its swing (a quarter circle), each stair's
+  // walking line with its arrow up to the cut and a break line where it is cut
+  const planSym = new LineSegments2(new LineSegmentsGeometry(), new LineMaterial({ color: 0x1d2433, linewidth: 1.6, transparent: true, depthTest: false, worldUnits: false }));
+  planSym.frustumCulled = false; planSym.renderOrder = 7; overlay.add(planSym);
+  function drawPlanSymbols() {
     const segs = [];
+    if (planCut && section) {
+      const st = storeyHere(), E = st ? levelOf(st) : 0, z = (st ? finishedLevel(st) : E) + 1, cutZ = section.p[2];
+      const line = (pts) => { for (let i = 0; i + 1 < pts.length; i++) segs.push(pts[i][0], pts[i][1], z, pts[i + 1][0], pts[i + 1][1], z); };
+      const arc = (c, r, a0, a1, toW) => { const n = 14, pts = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push(toW([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)])); } line(pts); };
+      for (const g of scene.objects.filter(x => x.kind === "door" && !hiddenOf(x) && x.recipe && (!st || onStorey(x, st)))) {
+        const p = L.paramsOf("door", g.recipe.params), Mg = SC.matrixOf(g), toW = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mg); return [v.x, v.y]; };
+        const w = p.width, t = p.frame, D = g.void ? g.void.depth : p.depth, fd = Math.min(D, 12), s = p.swing === "out" ? -1 : 1, hx = p.hinge === "right" ? -1 : 1;
+        if (p.leaf === "sliding") { const y = D / 2 + 4, sx = p.hinge === "right" ? 1 : -1, x0 = sx > 0 ? w / 2 - 2 : -w / 2 - w - 2, x1 = x0 + w + 4; line([[x0, y], [x1, y], [x1, y + 4], [x0, y + 4], [x0, y]].map(toW)); continue; }
+        const leaves = p.leaf === "double" ? [[-1, (w - 2 * t) / 2], [1, (w - 2 * t) / 2]] : [[-hx, w - 2 * t]];
+        for (const [side, lw] of leaves) {
+          const H = [side * (w / 2 - t), s * fd / 2], E2 = [H[0], H[1] + s * lw];
+          line([H, E2].map(toW));
+          // from the leaf shut (pointing at the other jamb) to the leaf open, the short way round
+          const a0 = side < 0 ? 0 : Math.PI, a1 = s > 0 ? Math.PI / 2 : (side < 0 ? -Math.PI / 2 : 1.5 * Math.PI);
+          arc(H, lw, a0, a1, toW);
+        }
+      }
+      for (const o of scene.objects.filter(x => x.kind === "stairs" && R.isSized(x.recipe) && !hiddenOf(x) && (!st || onStorey(x, st)))) {
+        const { treads } = stairTreads(o), Mw = SC.matrixOf(o), toW = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }, fin = finOf(o);
+        const steps = treads.filter(x => !x.landing).sort((a, b) => a.z - b.z), seen = steps.filter(x => E + x.z + fin < cutZ);
+        if (!seen.length) continue;
+        const fl = seen.filter(x => x.flight === seen[0].flight), mid = (x) => [(x.x0 + x.x1) / 2, (x.y0 + x.y1) / 2];
+        const dir = fl.length > 1 ? Math.sign(mid(fl[1])[1] - mid(fl[0])[1]) || 1 : 1, first = fl[0], last = fl.at(-1), xm = (first.x0 + first.x1) / 2;
+        const y0 = dir > 0 ? first.y0 : first.y1, y1 = (dir > 0 ? last.y1 : last.y0);
+        // the walking line from a dot at the foot, its arrow at the cut
+        line([[xm, y0 + dir * 6], [xm, y1 - dir * 4]].map(toW));
+        arc([xm, y0 + dir * 3], 3, 0, Math.PI * 2, toW);
+        line([[xm - 8, y1 - dir * 18], [xm, y1 - dir * 4], [xm + 8, y1 - dir * 18]].map(toW));
+        // the break line across the flight, slanted, with its kink
+        const xa = Math.min(first.x0, first.x1), xb = Math.max(first.x0, first.x1), yc = y1 + dir * 6;
+        line([[xa, yc - dir * 12], [(xa + xb) / 2 - 6, yc - dir * 2], [(xa + xb) / 2 + 2, yc - dir * 10], [(xa + xb) / 2 + 8, yc + dir * 2], [xb, yc + dir * 12]].map(toW));
+      }
+    }
+    setSegs(planSym, segs);
+  }
+  const terrainShown = () => scene.objects.some(o => o.kind === "terrain" && !hiddenOf(o) && o.mesh.f.length);
+  function drawZone() {
+    const segs = [], plot = [], ground = terrainShown();
     for (const o of scene.objects) {
       if (o.kind !== "parcel" || !o.recipe || hiddenOf(o)) continue;
       const { pts, level } = AR.parcelOutline(o), b = AR.buildable(pts, o.recipe.params).pts;
-      b.forEach((q, i) => { const r2 = b[(i + 1) % b.length]; segs.push(q[0], q[1], level + 2, r2[0], r2[1], level + 2); });
+      onGround(b, level + 2, segs);
+      if (ground) onGround(pts, level + 2, plot);
     }
-    setSegs(zoneLine, segs);
+    setSegs(zoneLine, segs); setSegs(plotLine, plot);
+    drawPlanSymbols();
   }
   function drawSelection() {
     drawZone();
@@ -2008,22 +2107,49 @@ export function createEditor(el, opts = {}) {
   }
   // A column's starter bars (filiz): its corner bars (and one between them on a side longer than 40 cm),
   // Ø16, from near the foundation's bottom to 80 cm (the lap) over its top, at the column's place
-  function starterBars(col, top, T, st, pool) {
-    // as many Ø16 bars as at least 1 % of the section needs (30/30: 9 cm2 -> 6 bars), even, round the
-    // perimeter 5 cm in from the faces: the corners first, the rest along the longer sides
+  function starterBars(col, top, T, st, pool, down) {
+    // as many Ø16 bars as at least 1 % of the section needs, even, at least 8 in a column 30 x 30 or more
+    // (the corners and the middle of each side), 5 cm in from the faces. On a footing (down not given)
+    // each bar stands on the footing's bottom mesh, bent out 25 cm at its foot (an L), held by stirrups;
+    // over a slab (down: how far into the column under it) each runs down into the column below and
+    // laps 80 over the slab, stirrups round them.
     const p = (col.recipe && col.recipe.params) || {}, w = p.width || 30, d = p.round ? w : p.depth || 30, c = 5, r = 0.8;
     let nb = Math.max(4, Math.ceil((0.01 * (p.round ? Math.PI * w * w / 4 : w * d)) / 2.01)); if (nb % 2) nb++;
+    if (!p.round && w >= 30 && d >= 30) nb = Math.max(nb, 8);
     const at = [];
     if (p.round) for (let i = 0; i < nb; i++) { const a = i * 2 * Math.PI / nb; at.push([Math.cos(a) * (w / 2 - c), Math.sin(a) * (w / 2 - c)]); }
     else {
       const X = w / 2 - c, Y = d / 2 - c; at.push([-X, -Y], [X, -Y], [X, Y], [-X, Y]);
-      const extra = (nb - 4) / 2, alongX = w >= d;
-      for (let k = 1; k <= extra; k++) { const f = -1 + 2 * k / (extra + 1); if (alongX) at.push([f * X, -Y], [f * X, Y]); else at.push([-X, f * Y], [X, f * Y]); }
+      const per = Math.floor((nb - 4) / 4), rest = nb - 4 - per * 4;
+      for (let k = 1; k <= per; k++) { const f = -1 + 2 * k / (per + 1); at.push([f * X, -Y], [f * X, Y], [-X, f * Y], [X, f * Y]); }
+      for (let k = 1; k <= rest / 2; k++) { const f = -1 + 2 * k / (rest / 2 + 1); if (w >= d) at.push([f * X, -Y], [f * X, Y]); else at.push([-X, f * Y], [X, f * Y]); }
     }
-    const bot = -T + 8, h = T - 8 + 80, v = [], f = [];
-    for (const [x, y] of at) { const m = M.cylinder(r, h, 8), o = v.length; v.push(...m.v.map(q => [r4(q[0] + x), r4(q[1] + y), r4(q[2] + bot)])); f.push(...m.f.map(fc => fc.map(l => l.map(i => i + o)))); }
-    const rot = col.rot ? col.rot.slice() : [0, 0, 0];
-    return { id: SC.newId(), name: SC.uniqueName(scene.objects.concat(pool || []), KINDS.rebar[opts.ui === "en" ? "en" : "tr"]), kind: "rebar", color: "#b5651d", pos: [col.pos[0], col.pos[1], r4(top)], rot, mesh: { v, f }, type: "rebar:" + w + "x" + d, parent: st ? st.id : home(), made: "" };
+    const onSlab = down != null, bot = onSlab ? -down : -T + 8, up = 80, parts = [];
+    for (const [x, y] of at) {
+      parts.push(tube([x, y, bot], [x, y, up], r));
+      if (!onSlab) { const ox = Math.abs(x) >= Math.abs(y) ? Math.sign(x) || 1 : 0, oy = ox ? 0 : Math.sign(y) || 1; parts.push(tube([x, y, bot], [x + ox * 25, y + oy * 25, bot], r)); }
+    }
+    // stirrups (etriye): rectangles round the bars
+    if (!p.round) {
+      const X = w / 2 - c + r + 0.5, Y = d / 2 - c + r + 0.5, ring = (z) => [[-X, -Y], [X, -Y], [X, Y], [-X, Y]].forEach((q, i, a) => { const n2 = a[(i + 1) % 4]; parts.push(tube([q[0], q[1], z], [n2[0], n2[1], z], 0.4)); });
+      for (const z of onSlab ? [10, 30, 55] : [bot + 15, -T / 2, 10, 35]) ring(z);
+    }
+    const m = joinMeshes(parts), rot = col.rot ? col.rot.slice() : [0, 0, 0];
+    return { id: SC.newId(), name: SC.uniqueName(scene.objects.concat(pool || []), KINDS.rebar[opts.ui === "en" ? "en" : "tr"]), kind: "rebar", color: "#b5651d", pos: [col.pos[0], col.pos[1], r4(top)], rot, mesh: { v: m.v.map(q => q.map(r4)), f: m.f }, type: "rebar:" + w + "x" + d + (onSlab ? ":s" : ":f"), parent: st ? st.id : home(), made: "" };
+  }
+  // the starter bars made again as they are made now (an older scene's): each over its column, on its
+  // footing or over its slab
+  function refreshStarterBars() {
+    const lv0 = storeysUp().length ? levelOf(storeysUp()[0]) : 0, out = [];
+    for (const rb of scene.objects.filter(x => x.kind === "rebar")) {
+      const col = scene.objects.find(c => c.kind === "column" && Math.hypot(c.pos[0] - rb.pos[0], c.pos[1] - rb.pos[1]) < 2 && c.pos[2] <= rb.pos[2] + 1 && c.pos[2] + (c.recipe?.params?.height || 0) >= rb.pos[2] - 1);
+      if (!col) continue;
+      const st = objById(rb.parent);
+      const nb = rb.pos[2] < lv0 - 30 ? starterBars(col, rb.pos[2], FOOT.thickness, st && st.kind === "storey" ? st : null, out) : starterBars(col, rb.pos[2], SLAB_T, st && st.kind === "storey" ? st : null, out, SLAB_T + BEAM.depth + 30);
+      Object.assign(rb, { mesh: nb.mesh, type: nb.type }); out.push(rb);
+    }
+    rebuildAll();
+    return out.length;
   }
   // the starter bars sit inside the columns: hiding the lowest storey's columns shows them on the footings
   function toggleColumnsForBars() {
@@ -2043,7 +2169,7 @@ export function createEditor(el, opts = {}) {
       if (have.some(x => Math.hypot(x.c[0] - c.c[0], x.c[1] - c.c[1]) < 5)) continue;
       const recipe = { ...c.o.recipe, params: { ...c.o.recipe.params, height: H } };
       const o = { id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), KINDS.column[opts.ui === "en" ? "en" : "tr"]), kind: "column", color: c.o.color || "#d9d4cb", pos: [c.c[0], c.c[1], r4(lvl)], rot: (c.o.rot || [0, 0, 0]).slice(), mesh: R.make(recipe), type: c.o.type, parent: st ? st.id : home(), made: "", recipe };
-      made.push(o); made.push(starterBars(o, lvl, SLAB_T, st, made));
+      made.push(o); made.push(starterBars(o, lvl, SLAB_T, st, made, SLAB_T + BEAM.depth + 30));
     }
     scene.objects.push(...made);
     for (const o of continuousBeams(columnsOf(st), st, beamsOf(st))) { scene.objects.push(o); made.push(o); }
@@ -4263,20 +4389,22 @@ export function createEditor(el, opts = {}) {
   const capMats = new Map();
   const CAP_RANK = { concrete: 0, metal: 0, timber: 1, roof: 1, gazbeton: 2, tugla: 2, bims: 2, ceramic: 3, plaster: 3, insulation: 3, membrane: 3, screed: 4, finish: 4, lean: 4, gravel: 4, other: 5, soil: 6 };
   function capMaterial(key) {
-    if (capMats.has(key)) return capMats.get(key);
-    const f = MT.SECTION_FILLS[key] || MT.SECTION_FILLS.other;
+    // on a plan the cut walls read darkest (poché): the fills are drawn darker there
+    const id = key + (planCut ? ":plan" : "");
+    if (capMats.has(id)) return capMats.get(id);
+    const f = MT.SECTION_FILLS[key] || MT.SECTION_FILLS.other, dim = planCut ? 0.55 : 1;
     let m;
-    if (!f.draw) m = new THREE.MeshBasicMaterial({ color: new THREE.Color(f.bg), side: THREE.DoubleSide });
+    if (!f.draw) m = new THREE.MeshBasicMaterial({ color: new THREE.Color(f.bg).multiplyScalar(planCut ? 0.75 : 1), side: THREE.DoubleSide });
     else {
       const h = MT.sectionFillOf(key), tx = new THREE.CanvasTexture(h.canvas);
       tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.colorSpace = THREE.SRGBColorSpace; tx.repeat.set(1 / h.size[0], 1 / h.size[1]);
-      m = new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide });
+      m = new THREE.MeshBasicMaterial({ map: tx, color: new THREE.Color(dim, dim, dim), side: THREE.DoubleSide });
     }
     // the fills lie in one plane: where two cut pieces overlap (a lintel in a wall, a footing in the
     // ground, a beam in a slab) the one that wins is always the same, never a flicker between them
     const rank = CAP_RANK[key] ?? 5;
     m.polygonOffset = true; m.polygonOffsetFactor = rank; m.polygonOffsetUnits = rank * 4;
-    capMats.set(key, m);
+    capMats.set(id, m);
     return m;
   }
   // a path moved sideways: d > 0 to the left of travel (a loop too, whichever way it was drawn)
@@ -4420,17 +4548,44 @@ export function createEditor(el, opts = {}) {
   }
   // the cut the scene was saved with, again
   function restoreSection() { const v = scene.view && scene.view.section; if (v && !section) setSection(v.n, v.p); }
+  // the planes the materials are clipped by (local clipping: the plants are left out), and the plants on the
+  // side a section takes away (by their middle) hidden; a plan's level cut leaves the plants whole, seen from above
+  let clipNow = [];
+  const isPlantPart = (o) => o.kind === "plant" || SC.ancestors(scene, o).some(a => a.kind === "plant");
+  function clipGroup(g, plant) {
+    const want = clipNow.length && !plant ? clipNow : null;
+    g.traverse(ob => { if (!ob.material) return; for (const m of [].concat(ob.material)) { const had = m.clippingPlanes ? m.clippingPlanes.length : 0; m.clippingPlanes = want; if (had !== (want ? want.length : 0)) m.needsUpdate = true; } });
+  }
+  function applyClip() {
+    const plants = new Set();
+    for (const o of scene.objects) if (o.kind === "plant") for (const x of SC.withAll(scene, [o.id])) plants.add(x.id);
+    for (const ch of world.children) {
+      if (ch === objRoot) { for (const g of objRoot.children) clipGroup(g, plants.has(g.userData.id)); }
+      else clipGroup(ch, false);
+    }
+    plantSides(plants);
+  }
+  function plantSides(plants) {
+    for (const o of scene.objects) {
+      if (o.kind !== "plant") continue;
+      const parts = SC.withAll(scene, [o.id]), pts = parts.flatMap(x => items.has(x.id) ? worldV(x.id) : []);
+      if (!pts.length) continue;
+      const b = M.bounds(pts), c = M.mul(M.add(b.lo, b.hi), 0.5);
+      const away = !!section && !planCut && M.dot(section.n, M.sub(c, section.p)) > 0;
+      for (const x of parts) { const it = items.get(x.id); if (it) it.group.visible = !away && !hiddenOf(x) && phaseOf(x) <= phase; }
+    }
+  }
   function setSection(n, p) {
-    if (!n) { section = null; if (scene.view) delete scene.view.section; renderer.clippingPlanes = []; clearTimeout(capsTimer); capsTimer = 0; drawCaps(); updateSecFrame(); emit("section", null); invalidate(); return; }
+    if (!n) { section = null; if (scene.view) delete scene.view.section; clipNow = []; applyClip(); clearTimeout(capsTimer); capsTimer = 0; drawCaps(); drawPlanSymbols(); updateSecFrame(); emit("section", null); invalidate(); return; }
     const plane = new THREE.Plane(V(M.mul(n, -1)), M.dot(n, p));
     // a little past the face, so that the face itself stays
     plane.constant += Math.max(1e-3, step / 100);
     section = { n, p, plane };
     // a cut made on purpose is kept with the scene (a plan's own cut is not)
     if (!planCut) scene.view = { ...(scene.view || {}), section: { n: n.slice(), p: p.slice() } };
-    renderer.clippingPlanes = [plane];
+    clipNow = [plane]; applyClip();
     clearTimeout(capsTimer); capsTimer = 0;
-    drawCaps();
+    drawCaps(); drawPlanSymbols();
     updateSecFrame();
     emit("section", section);
     invalidate();
@@ -4475,7 +4630,7 @@ export function createEditor(el, opts = {}) {
     section.p = p; section.plane.constant = M.dot(n, p) + Math.max(1e-3, step / 100);
     if (!planCut) scene.view = { ...(scene.view || {}), section: { n: n.slice(), p: p.slice() } };
     updateSecFrame(); emit("section", section); invalidate();
-    if (!capsTimer) capsTimer = setTimeout(() => { capsTimer = 0; if (section) { drawCaps(); invalidate(); } }, 70);
+    if (!capsTimer) capsTimer = setTimeout(() => { capsTimer = 0; if (section) { drawCaps(); plantSides(); invalidate(); } }, 70);
   }
   const setSectionPos = (pos, quick) => { if (section && Number.isFinite(pos)) moveSectionD(dOf(section.n, pos), quick); };
   // a step (the snap size) further along (k > 0) or back, to a whole step
@@ -4651,6 +4806,7 @@ export function createEditor(el, opts = {}) {
     if (at.wall) {
       // a guest of the wall: its void opens the wall (and heals it when it moves or goes)
       if (at.depth > 0) params.depth = at.depth;
+      if (placing.type === "door") params.floor = floorUpOn(at.o);
       made = itemObjects(placing.type, params, M.sub(at.c, M.mul(at.n, (at.depth || 0) / 2)), at.rot);
       made[0].host = at.o.id;
       made[0].parent = at.o.parent || "";
@@ -4667,23 +4823,57 @@ export function createEditor(el, opts = {}) {
   // their tie bands, 5 windows and doors, 6 the roof, 7 the inside (rooms, furniture). The site, drawings
   // and helpers (0) always show. A part of an item is in its item's phase.
   let phase = 99, viewBeforePhase = null;
-  const PHASE_OF = { foundation: 1, rebar: 1, column: 2, beam: 3, slab: 3, stairs: 3, wall: 4, lintel: 4, window: 5, door: 5, opening: 5, roof: 6, roofpart: 6, room: 7, furniture: 7, railing: 7, layer: 7 };
+  // The building phases, storey by storey as on a site: the foundation (footings, tie beams, the ground
+  // storey's starter bars, what lies under the ground slab, the ground slab and its beams); then for each
+  // storey its columns, and the beams, the slab and the stair over it (cast together, the next storey's
+  // starter bars sticking out of it); then the infill walls with their lintels and tie bands, the windows
+  // and doors, the roof, and last the finishes and the furniture (all).
+  // phaseList() -> [{k: "found" | "cols" | "frame" | "walls" | "open" | "roof" | "all", st: storey name, roof: bool}]
   const UNDER_SLAB = new Set(["blokaj", "grobeton", "membrane", "xps"]);
+  let phaseLv = null;
+  const levelsNow = () => { const sts = storeysUp(); return sts.length ? [...sts.map(levelOf), levelOf(sts.at(-1)) + heightOf(sts.at(-1))] : [0]; };
+  function phaseList() {
+    const sts = storeysUp(), out = [{ k: "found" }];
+    sts.forEach((st, i) => { out.push({ k: "cols", st: st.name }); out.push({ k: "frame", st: st.name, roof: i === sts.length - 1 }); });
+    out.push({ k: "walls" }, { k: "open" }, { k: "roof" }, { k: "all" });
+    return out;
+  }
   function phaseOf(o) {
+    const lv = phaseLv || levelsNow(), N = lv.length - 1, W = 2 + 2 * N;
+    // the level (0: the ground floor's) nearest a height; the storey a piece stands in
+    const levelAt = (z) => { let k = 0; lv.forEach((l, i) => { if (Math.abs(l - z) < Math.abs(lv[k] - z)) k = i; }); return k; };
+    const frame = (k) => (k <= 0 ? 1 : 1 + 2 * k);   // the slab at level k: with the foundation, or over storey k - 1
+    const cols = (i) => 2 + 2 * Math.max(0, Math.min(N - 1, i));
     for (let x = o, i = 0; x && i < 8; x = objById(x.parent), i++) {
       // what lies under the ground slab is laid before it is cast
-      if (x.kind === "layer" && UNDER_SLAB.has(x.part)) return 3;
-      if (PHASE_OF[x.kind]) return PHASE_OF[x.kind];
+      if (x.kind === "layer" && UNDER_SLAB.has(x.part)) return 1;
+      if (x.kind === "foundation") return 1;
+      // a stair's own beams and short columns are cast with it
+      if ((x.part === "landing" || x.part === "well") && objById(x.parent)?.kind === "stairs") continue;
+      if (x.kind === "rebar" || x.kind === "beam" || x.kind === "slab") {
+        const w = worldV(x.id); if (!w.length) return 1;
+        const b = M.bounds(w);
+        // a starter bar belongs with what it sticks out of: the footing, or the slab under its storey
+        if (x.kind === "rebar") return b.lo[2] < lv[0] - 30 ? 1 : frame(levelAt(b.lo[2] + 10));
+        return frame(levelAt(b.hi[2]));
+      }
+      if (x.kind === "column") { const w = worldV(x.id), z = w.length ? M.bounds(w).hi[2] : lv[0]; return cols(levelAt(z) - 1); }
+      if (x.kind === "stairs") { const st = SC.storeyOf(scene, x), k = st ? levelAt(levelOf(st)) : 0; return frame(k + 1); }
+      if (x.kind === "wall" || x.kind === "lintel") return W;
+      if (x.kind === "window" || x.kind === "door" || x.kind === "opening") return W + 1;
+      if (x.kind === "roof" || x.kind === "roofpart") return W + 2;
+      if (["room", "furniture", "railing", "layer"].includes(x.kind)) return W + 3;
       // a potted plant inside a storey is furniture; a tree on the site is not built
-      if (x.kind === "plant" && SC.storeyOf(scene, x)) return 7;
+      if (x.kind === "plant" && SC.storeyOf(scene, x)) return W + 3;
       if (x.kind === "storey") return 0;
     }
     return 0;
   }
   function setPhase(n) {
-    phase = n >= 7 ? 99 : Math.max(1, Math.round(n));
+    const P = phaseList().length;
+    phase = n >= P ? 99 : Math.max(1, Math.round(n));
     // before the plaster: the walls bare; at the end the view as it was
-    if (phase < 7 && wallView !== "raw") { viewBeforePhase = wallView; setWallView("raw"); }
+    if (phase < P && wallView !== "raw") { viewBeforePhase = wallView; setWallView("raw"); }
     else if (phase === 99 && viewBeforePhase) { const v = viewBeforePhase; viewBeforePhase = null; setWallView(v); }
     applyDim(); invalidate(); emit("phase", phase);
   }
@@ -4732,6 +4922,8 @@ export function createEditor(el, opts = {}) {
   const FLOOR_LAYERS = [["screed", 5, "#d9d6cf"], ["floor", 2, "#a8998a"]], CEIL = ["plaster", 2, "#ece7dd"];
   const UNDER_GROUND = [["xps", 5, "#f0e3a0"], ["membrane", 1, "#2a2c30"], ["grobeton", 10, "#bdb9b1"], ["blokaj", 20, "#cfc6b4"]];
   const FLOOR_UP = FLOOR_LAYERS.reduce((a, l) => a + l[1], 0);
+  const PLINTH = { down: 60, up: 30, proud: 2, color: "#8f8a82" };
+  const FLOOR_WOOD = "#b48c63", FLOOR_CERAMIC = "#c9ccc8", SKIRT = { t: 1.2, h: 8, color: "#f1eee7" };
   // a solid standing on rings (world xy: the outer one, then holes) from z0, h high, in world coordinates
   function prismW(rings, z0, h) {
     const v = [], f = [[]];
@@ -4872,7 +5064,23 @@ export function createEditor(el, opts = {}) {
     }
     if (!solid) return null;
     const b = M.bounds(solid.v), m = await cutAway(solid, openingCutters({ lo: b.lo, hi: b.hi }, b.lo[2], b.hi[2]));
-    return m ? { mesh: m, color } : null;
+    return m ? { mesh: m, color, t } : null;
+  }
+  // the reveals of a window or a door: the coat of each side (the room's, or the facade's render) turns into
+  // the opening along its jambs and its head, from the wall's face to the frame (the sills and the threshold
+  // close the bottom) -> [{side coat, mesh}] in the world
+  function revealLinings(g, sideCoat) {
+    const gp = L.paramsOf(g.recipe ? g.recipe.type : g.kind, g.recipe ? g.recipe.params : {}), Mg = SC.matrixOf(g);
+    const D = g.void ? g.void.depth : gp.depth || 20, w = gp.width, h = gp.height, door = g.kind === "door";
+    const fd = Math.min(D, door ? 12 : 8), zb = door ? Math.max(0, (gp.floor || 0)) : 0, out = [];
+    const box = (x0, x1, y0, y1, z0, z1) => { const m = boxW(x0, x1, y0, y1, z0, z1); return { v: m.v.map(q => { const v = V(q).applyMatrix4(Mg); return [v.x, v.y, v.z]; }), f: m.f }; };
+    for (const sgn of [1, -1]) {
+      const probe = V([0, sgn * (D / 2 + 15), Math.min(h / 2, 120)]).applyMatrix4(Mg), c = sideCoat([probe.x, probe.y, probe.z], g);
+      if (!c || !(c.t > 0)) continue;
+      const ya = sgn > 0 ? fd / 2 : -(D / 2 + c.t), yb = sgn > 0 ? D / 2 + c.t : -fd / 2, t = c.t;
+      out.push({ coat: c, mesh: joinMeshes([box(-w / 2, -w / 2 + t, ya, yb, zb, h - t), box(w / 2 - t, w / 2, ya, yb, zb, h - t), box(-w / 2, w / 2, ya, yb, h - t, h)]) });
+    }
+    return out;
   }
   async function floorLayers() {
     const storeys = storeysUp();
@@ -4896,6 +5104,8 @@ export function createEditor(el, opts = {}) {
       const stairsHere = scene.objects.filter(o => o.kind === "stairs" && R.isSized(o.recipe) && onStorey(o, st) && !hiddenOf(o)).map(o => stairWorld(o).footprint);
       const above = slabAt(top);
       const bot = above.length ? Math.min(...above.map(sl => M.bounds(worldV(sl.id)).lo[2])) : top;
+      // the beams that carry the slab above (their tops at its level)
+      const beamsUnder = scene.objects.filter(o => o.kind === "beam" && !hiddenOf(o) && o.mesh.f.length && Math.abs(M.bounds(worldV(o.id)).hi[2] - top) < 2);
       for (const rm of rooms) {
         const Mw = SC.matrixOf(rm), ring = rm.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }), rb = ringsBox(ring);
         const roomHoles = (rm.recipe.params.holes || []).map(h => h.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }));
@@ -4907,46 +5117,123 @@ export function createEditor(el, opts = {}) {
           ...scene.objects.filter(o => o.kind === "column" && !hiddenOf(o) && onStorey(o, st) && o.mesh.f.length).map(footRingW).filter(Boolean)];
         const coat = roomCoat(ring, st), band = coat.t > 0 ? await bandInside([ring, ...roomHoles], coat.t, nearW) : null;
         if (band && band.band.length) {
-          const cutO = openingCutters(rb, E, bot);
+          const cutO = openingCutters(rb, E, bot), ceilZ = bot - (above.length ? CEIL[1] : 0);
           let m = null;
-          for (const g of band.band) { const pm = await cutAll(prismW(g, E, bot - (above.length ? CEIL[1] : 0) - E), cutO); if (pm) m = m ? joinMeshes([m, pm]) : pm; }
+          const add = (pm) => { if (pm) m = m ? joinMeshes([m, pm]) : pm; };
+          for (const g of band.band) add(await cutAll(prismW(g, E, ceilZ - E), cutO));
+          // the beams under this ceiling, wrapped in the same coat (by the level of their soffits)
+          const soffits = new Map();
+          for (const bm of beamsUnder) { const r = footRingW(bm); if (!r || !boxesMeet(ringsBox(r), rb)) continue; const z = Math.round(M.bounds(worldV(bm.id)).lo[2]); if (!soffits.has(z)) soffits.set(z, []); soffits.get(z).push(r); }
+          for (const [bz, rings] of soffits) {
+            if (bz <= E + 50 || bz >= ceilZ - 1) continue;
+            const w = await bandInside([ring, ...roomHoles], coat.t, nearW, rings);
+            for (const g of w.soffit) add(prismW(g, bz - coat.t, coat.t));
+            for (const g of w.sides) add(prismW(g, bz, ceilZ - bz));
+          }
           if (m) obj(tn(coat.part) + " - " + rm.name, coat.part, coat.color, m, rm.id);
         }
         const floorRings = band && band.inner.length ? band.inner.sort((a, b) => Math.abs(P2.signedArea(b[0])) - Math.abs(P2.signedArea(a[0])))[0] : [ring, ...roomHoles];
+        // the finish by the room's use: ceramic where water is (a wet room, a kitchen), wood elsewhere
+        const kitchen = scene.objects.some(o => o.recipe && (o.recipe.type === "sink" || o.recipe.type === "hob") && !hiddenOf(o) && onStorey(o, st) && (() => { const c = V([0, 0, 0]).applyMatrix4(SC.matrixOf(o)); return M.inPoly([c.x, c.y], ring); })());
+        const ceramic = coat.part === "tiles" || kitchen;
         let z = E;
-        for (const [k, th, col] of FLOOR_LAYERS) { const m = await cutAway(prismW(floorRings, z, th), cutF); if (m) obj(tn(k) + " - " + rm.name, k, col, m, rm.id); z += th; }
+        for (const [k, th, col] of FLOOR_LAYERS) { const m = await cutAway(prismW(floorRings, z, th), cutF); if (m) obj(tn(k) + " - " + rm.name, k, k === "floor" ? (ceramic ? FLOOR_CERAMIC : FLOOR_WOOD) : col, m, rm.id); z += th; }
+        // the skirting (süpürgelik) along the plastered walls, on the finished floor; none on tiles
+        if (band && !ceramic && floorRings.length) {
+          const sk = await bandInside(floorRings, SKIRT.t, nearW, null, coat.t + 1);
+          let m = null;
+          for (const g of sk.band) { const pm = await cutAll(prismW(g, E + FLOOR_UP, SKIRT.h), openingCutters(rb, E, E + 50)); if (pm) m = m ? joinMeshes([m, pm]) : pm; }
+          if (m) obj(tn("skirting") + " - " + rm.name, "skirting", SKIRT.color, m, rm.id);
+        }
         if (above.length) {
           const cutC = wellsAbove.filter(h => boxesMeet(ringsBox(h), rb)).map(h => prismW([h], bot - 50, 100));
           const m = await cutAway(prismW([ring], bot - CEIL[1], CEIL[1]), cutC);
           if (m) obj(tn(CEIL[0]) + " - " + rm.name, CEIL[0], CEIL[2], m, rm.id);
         }
       }
+      // a floor laid: the doors' thresholds and frames stand on it, the screed runs through their openings;
+      // furniture and plants standing on the slab go up onto it
+      if (rooms.length) {
+        for (const g of scene.objects.filter(x => x.kind === "door" && !hiddenOf(x) && onStorey(x, st) && x.recipe)) {
+          const gp = L.paramsOf("door", g.recipe.params);
+          if (Math.abs((g.recipe.params.floor || 0) - FLOOR_UP) > 0.01) remakeItem(g, { ...g.recipe.params, floor: FLOOR_UP }, "lib:" + L.keyOf("door", { ...g.recipe.params, floor: FLOOR_UP }));
+          const Mg = SC.matrixOf(g), d2 = (g.void ? g.void.depth : gp.depth) / 2, base = V([0, 0, 0]).applyMatrix4(Mg).z;
+          if (Math.abs(base - E) > 2) continue;
+          const corners = [[-gp.width / 2, -d2], [gp.width / 2, -d2], [gp.width / 2, d2], [-gp.width / 2, d2]].map(([x, y]) => { const v = V([x, y, 0]).applyMatrix4(Mg); return [v.x, v.y]; });
+          obj(tn("screed") + " - " + g.name, "screed", FLOOR_LAYERS[0][2], prismW([corners], E, FLOOR_UP - 2), g.host || "");
+        }
+        for (const it of scene.objects.filter(x => (x.kind === "furniture" || x.kind === "plant") && !hiddenOf(x) && onStorey(x, st))) {
+          if (Math.abs(it.pos[2] - E) > 1) continue;   // an item's origin is on the floor it stands on (a wall cabinet's too)
+          for (const x of SC.withAll(scene, [it.id])) x.pos = [x.pos[0], x.pos[1], r4(x.pos[2] + FLOOR_UP)];
+        }
+      }
+      // behind a kitchen's worktop: a band of tiles (tezgah arası), 60 high, on the wall behind each unit
+      for (const it of scene.objects.filter(x => x.recipe && ["sink", "hob", "counter"].includes(x.recipe.type) && !hiddenOf(x) && onStorey(x, st))) {
+        const ip = L.paramsOf(it.recipe.type, it.recipe.params), Mi = SC.matrixOf(it), c = V([0, 0, 0]).applyMatrix4(Mi);
+        const rm = rooms.find(r => { const Mw = SC.matrixOf(r); return M.inPoly([c.x, c.y], r.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; })); });
+        const bx = boxW(-ip.width / 2, ip.width / 2, ip.depth / 2 - 1, ip.depth / 2, ip.height, ip.height + 60);
+        const wm = { v: bx.v.map(q => { const v = V(q).applyMatrix4(Mi); return [v.x, v.y, v.z]; }), f: bx.f }, wb = M.bounds(wm.v);
+        const cut = await cutAll(wm, openingCutters({ lo: wb.lo, hi: wb.hi }, wb.lo[2], wb.hi[2]));
+        if (cut) obj(tn("splash") + " - " + (rm ? rm.name : it.name), "tiles", "#e2eaed", cut, rm ? rm.id : "");
+      }
+      // under the footings and the tie beams: 10 of lean concrete (grobeton), 10 wider all round
+      if (st === storeys[0]) {
+        const lean = [];
+        for (const f of scene.objects.filter(x => x.kind === "foundation" && !hiddenOf(x) && x.mesh.f.length)) {
+          const ring = footRingW(f); if (!ring) continue;
+          const zb = M.bounds(worldV(f.id)).lo[2];
+          try { lean.push(prismW([P2.offset(P2.ccw(ring), 10, true)], zb - 10, 10)); } catch { /* an odd outline */ }
+        }
+        if (lean.length) obj(tn("grobeton") + " - " + t("found_lean"), "grobeton", UNDER_GROUND[2][2], joinMeshes(lean), "");
+      }
       // under the lowest slab: the ground's layers
+      // (between the ground beams: the beams under the slab are cut out of them)
       if (st === storeys[0]) for (const sl of slabAt(E)) {
         const loops = topLoops(sl); if (!loops.length) continue;
+        const beamsBelow = scene.objects.filter(o => o.kind === "beam" && !hiddenOf(o) && o.mesh.f.length && Math.abs(M.bounds(worldV(o.id)).hi[2] - E) < 2).map(o => ({ v: worldV(o.id), f: o.mesh.f }));
         let z = M.bounds(worldV(sl.id)).lo[2];
-        for (const [k, th, col] of UNDER_GROUND) { z -= th; obj(tn(k), k, col, prismW(loops, z, th), sl.id); }
+        for (const [k, th, col] of UNDER_GROUND) { z -= th; const m = await cutAll(prismW(loops, z, th), beamsBelow); if (m) obj(tn(k), k, col, m, sl.id); }
       }
     }
     // the facade's render: one coat round the whole building, over the walls, the columns, the beams
     // and the slabs' edges alike (so no joint shows on it), its windows and doors cut out
     const facade = await facadeCoat(storeys, cutAll);
     if (facade) obj(tn("render"), "render", facade.color, facade.mesh, "");
-    // tread finishes: on every tread and landing, FLOOR_UP thick
-    for (const o of scene.objects.filter(x => x.kind === "stairs" && R.isSized(x.recipe) && !hiddenOf(x))) {
-      const { sp, w } = stairWorld(o), boxes = [];
-      for (const fl of sp.flights || []) {
-        const [prof, , c0, c1] = fl;
-        prof.forEach((q, i) => {
-          const r = prof[(i + 1) % prof.length];
-          if (Math.abs(q[1] - r[1]) > 1e-6 || q[1] < 1 || Math.abs(q[0] - r[0]) < 1) return;
-          const y0 = Math.min(q[0], r[0]), y1 = Math.max(q[0], r[0]);
-          // in the stair's frame, then into the world
-          const b = boxW(Math.min(c0, c1), Math.max(c0, c1), y0, y1, q[1], q[1] + FLOOR_UP);
-          boxes.push({ v: b.v.map(([x, y, zz]) => w(x, y, zz)), f: b.f });
-        });
+    // the plinth (subasman): a harder band at the facade's foot, 2 cm proud of the render, from 60 under
+    // the lowest floor (into the ground) to 30 over it, its door openings cut
+    if (facade) {
+      const st0 = storeys[0], E0 = levelOf(st0), here = scene.objects.filter(o => onStorey(o, st0) && !hiddenOf(o));
+      const rings = [...here.filter(o => o.kind === "wall" && R.isSized(o.recipe) && o.recipe.params.outSide).flatMap(o => wallRingsW(o).slice(0, 1)),
+        ...here.filter(o => o.kind === "column" && o.part !== "landing" && o.mesh.f.length).map(footRingW).filter(Boolean),
+        ...here.filter(o => o.kind === "room" && o.recipe && o.recipe.params.outline).map(o => { const Mw = SC.matrixOf(o); return o.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }); })].filter(r => r.length > 2);
+      if (rings.length) {
+        let m = null;
+        for (const g of await bandOutside(rings, facade.t + PLINTH.proud)) { const pm = prismW(g, E0 - PLINTH.down, PLINTH.down + PLINTH.up); m = m ? joinMeshes([m, pm]) : pm; }
+        if (m) { const b = M.bounds(m.v), cm = await cutAll(m, openingCutters({ lo: b.lo, hi: b.hi }, b.lo[2], b.hi[2])); if (cm) obj(tn("plinth"), "plinth", PLINTH.color, cm, ""); }
       }
+    }
+    // the reveals, lined with the coat of the side they look out to: a room's, or the facade's
+    const roomRings = scene.objects.filter(o => o.kind === "room" && !hiddenOf(o) && o.recipe && o.recipe.params.outline).map(rm => { const Mw = SC.matrixOf(rm); return { rm, st: SC.storeyOf(scene, rm), ring: rm.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }) }; });
+    const sideCoat = (p, g) => {
+      const st = SC.storeyOf(scene, g), r = roomRings.find(x => x.st === st && M.inPoly([p[0], p[1]], x.ring));
+      if (r) { const c = roomCoat(r.ring, st); return { ...c, parent: r.rm.id, name: r.rm.name }; }
+      const host = objById(g.host);
+      return facade && host && host.recipe && host.recipe.params.outSide ? { t: facade.t, part: "render", color: facade.color, parent: "", name: g.name } : null;
+    };
+    for (const g of scene.objects.filter(x => (x.kind === "window" || x.kind === "door") && !hiddenOf(x) && x.host && x.recipe)) {
+      for (const { coat, mesh } of revealLinings(g, sideCoat)) obj(tn(coat.part) + " - " + coat.name + " (" + g.name + ")", coat.part, coat.color, mesh, coat.parent);
+    }
+    // tread finishes: on every tread, and one over each landing (all of it, the gap between the flights too),
+    // FLOOR_UP thick; the rails then stand on them (their heights over the finished nosings)
+    for (const o of scene.objects.filter(x => x.kind === "stairs" && R.isSized(x.recipe) && !hiddenOf(x))) {
+      const { w } = stairWorld(o), { treads } = stairTreads(o), boxes = [];
+      const put = (x0, x1, y0, y1, z) => { const b = boxW(x0, x1, y0, y1, z, z + FLOOR_UP); boxes.push({ v: b.v.map(([x, y, zz]) => w(x, y, zz)), f: b.f }); };
+      for (const tr of treads.filter(x => !x.landing)) put(tr.x0, tr.x1, tr.y0, tr.y1, tr.z);
+      const lands = new Map(); for (const tr of treads.filter(x => x.landing)) { const k = Math.round(tr.z); lands.set(k, [...(lands.get(k) || []), tr]); }
+      for (const ls of lands.values()) put(Math.min(...ls.map(l => l.x0)), Math.max(...ls.map(l => l.x1)), Math.min(...ls.map(l => l.y0)), Math.max(...ls.map(l => l.y1)), ls[0].z);
       if (boxes.length) obj(tn("tread") + " - " + o.name, "tread", "#c9c1b4", joinMeshes(boxes), o.id);
+      scene.objects = scene.objects.filter(x => !(x.kind === "railing" && x.parent === o.id));
+      for (const rl of stairRailObjects(o, FLOOR_UP)) scene.objects.push(railAtCorner(rl));
     }
     // the objects' own coordinates: from their box's corner
     for (const o of made) { const b = M.bounds(o.mesh.v); o.pos = [b.lo[0], b.lo[1], b.lo[2]]; o.mesh = { v: o.mesh.v.map(q => [q[0] - o.pos[0], q[1] - o.pos[1], q[2] - o.pos[2]]), f: o.mesh.f }; }
@@ -4955,6 +5242,8 @@ export function createEditor(el, opts = {}) {
     return { made: made.length };
   }
   // the finished floor's level of a storey (ince kot): its structural level, plus the build-up when laid
+  // how much higher the finished floor is than the slab under an object (a door's host wall, say)
+  function floorUpOn(o) { const st = o && SC.storeyOf(scene, o); return st ? finishedLevel(st) - levelOf(st) : 0; }
   function finishedLevel(st) { return levelOf(st) + (scene.objects.some(o => o.kind === "layer" && o.part === "floor" && onStorey(o, st)) ? FLOOR_UP : 0); }
 
   // ---------- a pitched roof's members ----------
@@ -4970,8 +5259,35 @@ export function createEditor(el, opts = {}) {
       const W = part.mesh.v.map(q => { const v = V(q).applyMatrix4(Mw); return [v.x, v.y, v.z]; }), b = M.bounds(W), pos = [r4(b.lo[0]), r4(b.lo[1]), r4(b.lo[2])];
       made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), (part.name && part.name[opts.ui === "en" ? "en" : "tr"]) || part.part), kind: "roofpart", part: part.part, color: part.color || "#a9825a", pos, rot: [0, 0, 0], mesh: { v: W.map(q => [q[0] - pos[0], q[1] - pos[1], q[2] - pos[2]]), f: part.mesh.f }, type: SC.newId("t"), parent: o.id, made: "" });
     }
+    // the downpipes (yağmur iniş borusu): from the gutter at two opposite corners, a bend in to the wall, down
+    // it to the ground, 15 from the corner
+    const gut = made.find(x => x.part === "gutter");
+    if (gut && o.recipe.params.outline) {
+      const gw = gut.mesh.v.map(q => M.add(q, gut.pos)), gb = M.bounds(gw), zG = gb.lo[2];
+      const base = o.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }), bb = M.bounds(base.map(q => [q[0], q[1], 0]));
+      const ground = groundAt(), pipes = [];
+      for (const [sx, sy] of [[-1, -1], [1, 1]]) {
+        const x = sx < 0 ? bb.lo[0] + 15 : bb.hi[0] - 15, yG = sy < 0 ? gb.lo[1] + 6 : gb.hi[1] - 6, yW = sy < 0 ? bb.lo[1] - 8 : bb.hi[1] + 8;
+        const zEnd = (ground(x, yW) ?? levelOf(storeysUp()[0]) - 45) + 5;
+        if (zG - zEnd < 50) continue;
+        pipes.push(tube([x, yG, zG + 4], [x, yG, zG - 20], 4.5), tube([x, yG, zG - 20], [x, yW, zG - 55], 4.5), tube([x, yW, zG - 55], [x, yW, zEnd], 4.5));
+      }
+      if (pipes.length) {
+        const W = joinMeshes(pipes), b = M.bounds(W.v), pos = [r4(b.lo[0]), r4(b.lo[1]), r4(b.lo[2])];
+        made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), t("downpipe")), kind: "roofpart", part: "downpipe", color: gut.color, pos, rot: [0, 0, 0], mesh: { v: W.v.map(q => [q[0] - pos[0], q[1] - pos[1], q[2] - pos[2]]), f: W.f }, type: SC.newId("t"), parent: o.id, made: "" });
+      }
+    }
     scene.objects.push(...made);
     return made.length;
+  }
+  // a round pipe from a to b (world), r across, 10 sides, a closed solid (its ends run a little past a and b)
+  function tube(a, b, r) {
+    const d = M.norm(M.sub(b, a)), [u, w] = M.basis(d), n = 10, v = [], A = M.sub(a, M.mul(d, r * 0.6)), B = M.add(b, M.mul(d, r * 0.6));
+    for (const p of [A, B]) for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; v.push(M.add(p, M.add(M.mul(u, r * Math.cos(t)), M.mul(w, r * Math.sin(t))))); }
+    const f = [[[...Array(n).keys()].reverse()], [[...Array(n).keys()].map(i => n + i)]];
+    for (let i = 0; i < n; i++) { const j = (i + 1) % n; f.push([[i, j, n + j, n + i]]); }
+    const m = { v, f };
+    return M.volume(m) < 0 ? { v, f: f.map(face => face.map(l => l.slice().reverse())) } : m;
   }
 
   // ---------- a stair's supports, its rails, and what is checked on it ----------
@@ -5043,8 +5359,16 @@ export function createEditor(el, opts = {}) {
         const ext = posts ? 12.5 : 0, bm = beamObject([pa[0] - u[0] * ext, pa[1] - u[1] * ext], [pb[0] + u[0] * ext, pb[1] + u[1] * ext], st, bw, bd, topZ); bm.name = SC.uniqueName(scene.objects.concat(made), t(nameKey)); bm.part = part; bm.parent = o.id; made.push(bm);
         if (posts) for (const p of [pa, pb]) {
           if (scene.objects.concat(made).some(x => x.kind === "column" && x.part !== "landing" && Math.hypot(x.pos[0] - p[0], x.pos[1] - p[1]) < 20 && x.pos[2] <= topZ && x.pos[2] + (x.recipe?.params?.height || 0) >= topZ - bd)) continue;
-          const recipe = { type: "column", params: { width: 25, depth: 25, height: r4(topZ - bd - E) } };
-          made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), t("landing_col")), kind: "column", part: "landing", color: "#d9d4cb", pos: [r4(p[0]), r4(p[1]), r4(E)], rot: [0, 0, 0], mesh: R.make(recipe), type: SC.newId("t"), parent: o.id, made: "", recipe });
+          // a column like any other (30 x 30 at least): on the lowest storey it goes down to the footings'
+          // level and stands on a pad of its own; higher up it stands on the slab
+          const feet = st === storeysUp()[0] ? scene.objects.filter(x => x.kind === "foundation" && !hiddenOf(x) && x.recipe && x.recipe.type === "footing") : [];
+          const fz = feet.length ? Math.max(...feet.map(f => f.pos[2])) : E;
+          const recipe = { type: "column", params: { width: 30, depth: 30, height: r4(topZ - bd - fz) } };
+          made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), t("landing_col")), kind: "column", part: "landing", color: "#d9d4cb", pos: [r4(p[0]), r4(p[1]), r4(fz)], rot: [0, 0, 0], mesh: R.make(recipe), type: SC.newId("t"), parent: o.id, made: "", recipe });
+          if (feet.length) {
+            const fr = { type: "footing", params: { outline: [[-50, -50], [50, -50], [50, 50], [-50, 50]], thickness: 50 } };
+            made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), t("found_pad")), kind: "foundation", part: "landing", color: "#b9b2a6", pos: [r4(p[0]), r4(p[1]), r4(fz)], rot: [0, 0, 0], mesh: R.make(fr), type: SC.newId("t"), parent: o.id, made: "", recipe: fr });
+          }
         }
         return true;
       };
@@ -5059,6 +5383,18 @@ export function createEditor(el, opts = {}) {
           const ye = e === "y0" ? y0 + LANDING_BEAM.width / 2 : y1 - LANDING_BEAM.width / 2;
           if (!support(w(x0, ye), w(x1, ye), LANDING_BEAM.width, LANDING_BEAM.depth, E + z, "landing", "landing_beam", true)) notes.push("stair_no_support");
         }
+        // the landing's far edge against a wall: a beam in the wall's line carries it (column to column),
+        // never the infill wall itself
+        const wallsHere = scene.objects.filter(x => x.kind === "wall" && R.isSized(x.recipe) && !hiddenOf(x) && onStorey(x, st)).map(wallRingsW);
+        const inWall = (q) => wallsHere.some(rs => M.inPoly(q, rs[0]) && !rs.slice(1).some(h => M.inPoly(q, h)));
+        for (const e of ["y0", "y1"].filter(k => !edges.has(k))) {
+          const yE = e === "y0" ? y0 : y1, d = e === "y0" ? -1 : 1, xm = (x0 + x1) / 2;
+          let a0 = null, a1 = null;
+          for (let k = 0; k <= 60; k++) { const q = w(xm, yE + d * k); if (inWall(q)) { if (a0 == null) a0 = k; a1 = k; } else if (a0 != null) break; }
+          if (a0 == null || a0 > 12) continue;
+          const bw = Math.min(LANDING_BEAM.width, a1 - a0 + 1), yb = yE + d * (a0 + a1) / 2;
+          support(w(x0, yb), w(x1, yb), bw, LANDING_BEAM.depth, E + z, "landing", "landing_beam", false);
+        }
       } else if (lands.length) notes.push("stair_l_support");
       // the well's edge beam, at the floor above, where the top flight arrives
       const arr = stairArrival(o);
@@ -5066,13 +5402,29 @@ export function createEditor(el, opts = {}) {
         const ye = arr.y + arr.dir * WELL_BEAM.width / 2;
         if (!support(w(arr.x0, ye), w(arr.x1, ye), WELL_BEAM.width, WELL_BEAM.depth, top, "well", "well_beam", false)) notes.push("stair_no_support");
       }
+      made.push(...stairRailObjects(o, finOf(o), made));
+    }
+    for (const o of made) if (o.kind === "railing") railAtCorner(o);
+    scene.objects.push(...made);
+    rebuildAll(); commit(before);
+    for (const n of new Set(notes)) emit("notice", n);
+    return { made: made.length };
+  }
+  // a stair's rails: handrails on the open sides of its flights and landings (a side with no wall beside it),
+  // the guard round its well upstairs; heights over the finished treads and floor (fin) -> railing objects
+  function stairRailObjects(o, fin, made0 = []) {
+    const st = SC.storeyOf(scene, o), E = levelOf(st), top = E + heightOf(st), { sp, treads } = stairTreads(o), Mw = SC.matrixOf(o);
+    const w = (x, y) => { const v = V([x, y, 0]).applyMatrix4(Mw); return [v.x, v.y]; }, arr = stairArrival(o);
+    const wallsHere = scene.objects.filter(x => x.kind === "wall" && R.isSized(x.recipe) && !hiddenOf(x) && onStorey(x, st)).map(wallRingsW);
+    const wallAt = (x, y) => { const q = w(x, y); return wallsHere.some(rs => M.inPoly(q, rs[0]) && !rs.slice(1).some(h => M.inPoly(q, h))); };
+    const pushed = [];
       // handrails: the agreed open sides of the flights (or both); the stair's recipe says which
       const zOf = (y, fl) => { const f = treads.filter(x => x.flight === fl && !x.landing).sort((a, b) => a.z - b.z); return f; };
-      const rails = R.stairRails ? R.stairRails(o.recipe.params) : null;
+      const rails = R.stairRails ? R.stairRails(o.recipe.params, { fin, wallAt }) : null;
       if (rails && rails.length) {
         for (const part of rails) {
           const m = { v: part.mesh.v.map(q => { const v = V(q).applyMatrix4(Mw); return [v.x, v.y, v.z]; }), f: part.mesh.f };
-          made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), (part.name && part.name[opts.ui === "en" ? "en" : "tr"]) || t("rail_hand")), kind: "railing", part: part.part || "rail", color: part.color || "#4a4f57", pos: [0, 0, 0], rot: [0, 0, 0], mesh: m, type: SC.newId("t"), parent: o.id, made: "" });
+          pushed.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made0, pushed), (part.name && part.name[opts.ui === "en" ? "en" : "tr"]) || t("rail_hand")), kind: "railing", part: part.part || "rail", color: part.color || "#4a4f57", pos: [0, 0, 0], rot: [0, 0, 0], mesh: m, type: SC.newId("t"), parent: o.id, made: "" });
         }
       } else {
         // a handrail over each flight's nosings, on its inner side
@@ -5081,8 +5433,8 @@ export function createEditor(el, opts = {}) {
           const f = zOf(0, fl); if (f.length < 2) continue;
           const xs = f[0].x0, xe = f[0].x1, inner = sp.shape === "U" ? (fl === 0 ? xe - 3 : xs + 3) : xe - 3;
           const ya = (f[0].y0 + f[0].y1) / 2, yb = (f.at(-1).y0 + f.at(-1).y1) / 2;
-          const m = railMesh(w(inner, ya), w(inner, yb), E + f[0].z, E + f.at(-1).z, RAIL_H);
-          if (m) made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), t("rail_hand")), kind: "railing", part: "rail", color: "#4a4f57", pos: [0, 0, 0], rot: [0, 0, 0], mesh: m, type: SC.newId("t"), parent: o.id, made: "" });
+          const m = railMesh(w(inner, ya), w(inner, yb), E + f[0].z + fin, E + f.at(-1).z + fin, RAIL_H);
+          if (m) pushed.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made0, pushed), t("rail_hand")), kind: "railing", part: "rail", color: "#4a4f57", pos: [0, 0, 0], rot: [0, 0, 0], mesh: m, type: SC.newId("t"), parent: o.id, made: "" });
         }
       }
       // the well's guard upstairs: its open edges (not where the flight arrives, not along a wall)
@@ -5099,17 +5451,16 @@ export function createEditor(el, opts = {}) {
           // 5 cm onto the slab, away from the hole
           const u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; let nn = [-u[1], u[0]];
           if (M.inPoly([mid[0] + nn[0] * 5, mid[1] + nn[1] * 5], hole)) nn = [-nn[0], -nn[1]];
-          const m = railMesh([a[0] + nn[0] * 5, a[1] + nn[1] * 5], [b[0] + nn[0] * 5, b[1] + nn[1] * 5], top, top, GUARD_H);
-          if (m) made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), t("rail_guard")), kind: "railing", part: "guard", color: "#4a4f57", pos: [0, 0, 0], rot: [0, 0, 0], mesh: m, type: SC.newId("t"), parent: o.id, made: "" });
+          const m = railMesh([a[0] + nn[0] * 5, a[1] + nn[1] * 5], [b[0] + nn[0] * 5, b[1] + nn[1] * 5], top + fin, top + fin, GUARD_H);
+          if (m) pushed.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made0, pushed), t("rail_guard")), kind: "railing", part: "guard", color: "#4a4f57", pos: [0, 0, 0], rot: [0, 0, 0], mesh: m, type: SC.newId("t"), parent: o.id, made: "" });
         });
       }
-    }
-    for (const o of made) if (o.kind === "railing") { const b = M.bounds(o.mesh.v); o.pos = [r4(b.lo[0]), r4(b.lo[1]), r4(b.lo[2])]; o.mesh = { v: o.mesh.v.map(q => [q[0] - o.pos[0], q[1] - o.pos[1], q[2] - o.pos[2]]), f: o.mesh.f }; }
-    scene.objects.push(...made);
-    rebuildAll(); commit(before);
-    for (const n of new Set(notes)) emit("notice", n);
-    return { made: made.length };
+    return pushed;
   }
+  // a rail made in world coordinates: its own from its box's corner
+  function railAtCorner(o) { const b = M.bounds(o.mesh.v); o.pos = [r4(b.lo[0]), r4(b.lo[1]), r4(b.lo[2])]; o.mesh = { v: o.mesh.v.map(q => [q[0] - o.pos[0], q[1] - o.pos[1], q[2] - o.pos[2]]), f: o.mesh.f }; return o; }
+  // the finish laid on a stair's treads (when the floors are laid)
+  const finOf = (o) => scene.objects.some(x => x.kind === "layer" && (x.part === "tread" || x.part === "floor") && onStorey(x, SC.storeyOf(scene, o))) ? FLOOR_UP : 0;
   // the stair's checks: a flight or landing through an opening; headroom under what is above (2.10 m
   // over the nosings); rails; a landing with nothing under it
   function checkStairs() {
@@ -5205,10 +5556,10 @@ export function createEditor(el, opts = {}) {
       if (!clr) { emit("notice", "open_no_room"); return null; }
       if (clr.moved) { c = clr.c; emit("notice", "open_slid"); }
       const rotW = Math.atan2(h[0], -h[1]) * 180 / Math.PI;
-      made = itemObjects(type, { ...params, depth: T }, M.sub(c, M.mul(h, T / 2)), rotW);
+      made = itemObjects(type, { ...params, depth: T, ...(type === "door" ? { floor: floorUpOn(o) } : {}) }, M.sub(c, M.mul(h, T / 2)), rotW);
       made[0].host = o.id; made[0].parent = o.parent || "";
       for (const x of made.slice(1)) x.parent = made[0].id;
-    } else made = itemObjects(type, params, [p[0], p[1], baseZ()], rot || 0);
+    } else { const sh = objById(inside), st = sh ? (sh.kind === "storey" ? sh : SC.storeyOf(scene, sh)) : null; made = itemObjects(type, params, [p[0], p[1], baseZ() + (st ? finishedLevel(st) - levelOf(st) : 0)], rot || 0); }
     scene.objects.push(...made);
     if (item.kind === "wall" && made[0].host && scene.objects.some(x => x.kind === "lintel" && x.parent === made[0].host)) lintelsFor(objById(made[0].host));
     mode = "object"; emit("mode", mode);
@@ -5421,18 +5772,20 @@ export function createEditor(el, opts = {}) {
     const before = snapshot(), merged = { ...one.recipe.params, ...params };
     const targets = scope === "one" ? [one] : scene.objects.filter(o => o.recipe && o.type === one.type);
     const key = scope === "one" ? "lib:" + L.keyOf(one.recipe.type, merged) + ":" + SC.newId("s") : "lib:" + L.keyOf(one.recipe.type, merged);
-    for (const it of targets) {
-      const oldParts = SC.descendants(scene, it.id), old = oldParts.map(o => o.id);
-      const colours = new Map(oldParts.filter(o => o.part).map(o => [o.part, o.color]));
-      scene.objects = scene.objects.filter(o => !old.includes(o.id));
-      const made = itemObjects(it.recipe.type, merged, it.pos, it.rot[2], key, it.id);
-      for (const x of made.slice(1)) if (colours.has(x.part)) x.color = colours.get(x.part);
-      Object.assign(it, { type: key, recipe: made[0].recipe, ...(made[0].void ? { void: { ...made[0].void, depth: it.void ? it.void.depth : made[0].void.depth } } : {}) });
-      for (const x of made.slice(1)) x.parent = it.id;
-      scene.objects.push(...made.slice(1));
-    }
+    for (const it of targets) remakeItem(it, merged, key);
     sel = [{ id }];
     rebuildAll(); commit(before); emit("select", sel);
+  }
+  // a library item made again from new sizes: its parts replaced (their colours kept), the same id
+  function remakeItem(it, merged, key) {
+    const oldParts = SC.descendants(scene, it.id), old = oldParts.map(o => o.id);
+    const colours = new Map(oldParts.filter(o => o.part).map(o => [o.part, o.color]));
+    scene.objects = scene.objects.filter(o => !old.includes(o.id));
+    const made = itemObjects(it.recipe.type, merged, it.pos, it.rot[2], key, it.id);
+    for (const x of made.slice(1)) if (colours.has(x.part)) x.color = colours.get(x.part);
+    Object.assign(it, { type: key, recipe: made[0].recipe, ...(made[0].void ? { void: { ...made[0].void, depth: it.void ? it.void.depth : made[0].void.depth } } : {}) });
+    for (const x of made.slice(1)) x.parent = it.id;
+    scene.objects.push(...made.slice(1));
   }
 
   // Solid Inspector's work: join points, fill flat holes -> {filled, left}
@@ -5546,10 +5899,10 @@ export function createEditor(el, opts = {}) {
   function setView(name) {
     planLock = name === "plan" || name === "top"; applyNav(); emit("status", { hint: tool });
     // a plan: seen from above, cut at 1,2 m over the floor of the storey the reader is in
-    if (name === "plan") { setView("top"); planLock = true; applyNav(); planCut = true; setSection([0, 0, 1], [0, 0, baseZ() + 120]); scene.view = { ...(scene.view || {}), name: "plan" }; emit("view", "plan"); return; }
+    if (name === "plan") { setView("top"); planLock = true; applyNav(); planCut = true; setSection([0, 0, 1], [0, 0, baseZ() + 120]); applyDim(); scene.view = { ...(scene.view || {}), name: "plan" }; emit("view", "plan"); return; }
     scene.view = { ...(scene.view || {}), name: name === "perspective" ? "persp" : name };
     // leaving the plan: its cut goes with it (a cut made with the section tool stays)
-    if (planCut) { planCut = false; setSection(null); }
+    if (planCut) { planCut = false; setSection(null); applyDim(); }
     const { c, r } = sceneSphere();
     if (name === "persp" || name === "perspective") {
       const dir = M.norm([0.62, -0.82, 0.55]), dist = r / Math.sin(halfAngle()) * 1.45;
@@ -5773,7 +6126,7 @@ export function createEditor(el, opts = {}) {
     get placing() { return placing; },
     setSection, get section() { return section; },
     roundSelection: (kind) => { lastRound = null; return roundSelection(kind, null); },
-    setWallView, get wallView() { return wallView; }, setPhase, get phase() { return phase; }, fromDrawing, placeItem, addRoomAt, addSlabAt, importDrawing, addUnderlay, underlayScale, placeBeams, slabOnBeams, infillWalls, placeLintels, foundations, framedGround, toggleColumnsForBars, suggestStructure, checkStructure, floorLayers, stairSupports, checkStairs, sectionFacts, showSaved, setGrid, get gridShown() { return gridShown(); }, get gridMode() { return gridMode; }, roofMembers: (id) => { const o = objById(id); const before = snapshot(); const n = roofMembers(o); rebuildAll(); commit(before); return n; }, get floorUp() { return FLOOR_UP; }, backToSized, makeTwins, setRecipeParams, roofSelection, isHidden: (o) => hiddenOf(o), setMaquette, get maquette() { return maquette; }, exportSheet, setStorey, copyStorey, addStoreyBelow, setWallOpts, get wallOpts() { return { ...wallOpts }; }, WALL_TYPES, setNorth, clearGuides, get guideCount() { return (scene.guides || []).length; }, guestOffsets, setGuestOffset, get north() { return (scene && scene.north) || 0; },
+    setWallView, get wallView() { return wallView; }, setPhase, phaseList, refreshStarterBars, get phase() { return phase; }, fromDrawing, placeItem, addRoomAt, addSlabAt, importDrawing, addUnderlay, underlayScale, placeBeams, slabOnBeams, infillWalls, placeLintels, foundations, framedGround, toggleColumnsForBars, suggestStructure, checkStructure, floorLayers, stairSupports, checkStairs, sectionFacts, showSaved, setGrid, get gridShown() { return gridShown(); }, get gridMode() { return gridMode; }, roofMembers: (id) => { const o = objById(id); const before = snapshot(); const n = roofMembers(o); rebuildAll(); commit(before); return n; }, get floorUp() { return FLOOR_UP; }, backToSized, makeTwins, setRecipeParams, roofSelection, isHidden: (o) => hiddenOf(o), setMaquette, get maquette() { return maquette; }, exportSheet, setStorey, copyStorey, addStoreyBelow, setWallOpts, get wallOpts() { return { ...wallOpts }; }, WALL_TYPES, setNorth, clearGuides, get guideCount() { return (scene.guides || []).length; }, guestOffsets, setGuestOffset, get north() { return (scene && scene.north) || 0; },
     // a storey with all that stands in it (asked first in the panel)
     deleteStorey(id) {
       const st = objById(id);

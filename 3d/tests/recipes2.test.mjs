@@ -252,24 +252,24 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   assert.deepEqual(R.roofParts(P({ form: "flat" })), []);
   assert.deepEqual(R.roofParts(P({ pitch: 0 })), []);
   const parts = R.roofParts(P({})), by = Object.fromEntries(parts.map(x => [x.part, x]));
-  assert.deepEqual(parts.map(x => x.part), ["insulation", "wallplate", "ridge", "posts", "rafters", "fascia", "gutter"]);
+  assert.deepEqual(parts.map(x => x.part), ["insulation", "wallplate", "ridge", "purlins", "ridgecap", "posts", "rafters", "fascia", "gutter"]);
   for (const x of parts) {
     assert.ok(M.isClosed(x.mesh) && M.volume(x.mesh) > 0, x.part);
     assert.ok(x.name.tr && x.name.en && /^#[0-9a-f]{6}$/.test(x.color), x.part);
     assert.ok(!/[âîûÂÎÛ]/.test(x.name.tr), x.name.tr);
   }
   assert.equal(by.insulation.name.tr, "Isı yalıtımı"); assert.equal(by.insulation.color, "#efe3a8");
-  for (const q of ["wallplate", "ridge", "posts", "rafters"]) assert.equal(by[q].color, "#a9825a");
+  for (const q of ["wallplate", "ridge", "purlins", "posts", "rafters"]) assert.equal(by[q].color, "#a9825a");
   assert.equal(by.fascia.color, "#f1ede4"); assert.equal(by.gutter.color, "#8a8f99");
   const B = (q) => M.bounds(by[q].mesh.v), r6 = (b) => [b.lo, b.hi].map(v => v.map(x => Math.round(x * 1e6) / 1e6));
   // the wall plate 10 x 10 along the outline 15 in, the insulation 8 on the slab inside it (the posts through it)
   assert.deepEqual(r6(B("wallplate")), [[15, 15, 0], [585, 385, 10]]);
   near(M.volume(by.wallplate.mesh), (570 * 370 - 550 * 350) * 10, 1e-3);
   assert.deepEqual(r6(B("insulation")), [[25, 25, 0], [575, 375, 8]]);
-  near(M.volume(by.insulation.mesh), (550 * 350 - 4 * 100) * 8, 1e-3);
+  near(M.volume(by.insulation.mesh), (550 * 350 - 12 * 100) * 8, 1e-3);
   // all of it under the covering's underside (the top less D)
   const top = (x, y) => e + k * Math.min(y, 400 - y);
-  for (const q of ["insulation", "wallplate", "ridge", "posts", "rafters"]) assert.ok(by[q].mesh.v.every(v => v[2] <= top(v[0], v[1]) - D + 1e-6), q + " under the covering");
+  for (const q of ["insulation", "wallplate", "ridge", "purlins", "posts", "rafters"]) assert.ok(by[q].mesh.v.every(v => v[2] <= top(v[0], v[1]) - D + 1e-6), q + " under the covering");
   // 13 rafters a side (596 across, at most 50 apart), their tops on the underside; at the eaves they pass
   // over the plate's top outer edge (10 up at y = 15)
   assert.equal(by.rafters.mesh.v.length, 26 * 8);
@@ -279,13 +279,18 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   // the ridge purlin under the rafters, inside the walls; 4 posts from the slab up to it (at most 200 apart)
   near(B("ridge").hi[2], e + 200 * k - D - hv - 5 * k, 1e-6); near(B("ridge").lo[0], 15); near(B("ridge").hi[0], 585);
   near(B("ridge").lo[1], 195); near(B("ridge").hi[1], 205);
-  assert.equal(by.posts.mesh.v.length, 4 * 8); near(B("posts").lo[2], 0); near(B("posts").hi[2], B("ridge").lo[2], 1e-6);
+  // and a purlin halfway up each side (under the rafters), on 4 posts of its own
+  assert.equal(by.posts.mesh.v.length, 12 * 8); near(B("posts").lo[2], 0); near(B("posts").hi[2], B("ridge").lo[2], 1e-6);
+  assert.equal(by.purlins.mesh.v.length, 2 * 8);
+  for (const y of [100, 300]) assert.ok(by.purlins.mesh.v.some(v => Math.abs(v[1] - y) < 6), "a purlin at y " + y);
+  // the cappings along the ridge, on the covering
+  assert.ok(B("ridgecap").lo[2] > e + 200 * k - 10);
   const px = [...new Set(by.posts.mesh.v.map(v => Math.round(v[0])))].sort((a, b) => a - b);
   for (let i = 2; i < px.length; i += 2) assert.ok(px[i] - px[i - 2] <= 200 + 1e-6);
   // the fascia along the two eaves under the covering's edge, the gutter outside them
   assert.equal(by.fascia.mesh.v.length, 2 * 8); assert.equal(by.gutter.mesh.v.length, 2 * 8);
   near(B("fascia").lo[1], 0); near(B("fascia").hi[2], e - D); near(B("fascia").lo[2], e - D - 20);
-  near(B("gutter").lo[1], -12); near(B("gutter").hi[1], 412); near(B("gutter").hi[2], e - D - 2); near(B("gutter").lo[2], e - D - 12);
+  near(B("gutter").lo[1], -12); near(B("gutter").hi[1], 412); near(B("gutter").hi[2], e - D / 2); near(B("gutter").lo[2], e - D / 2 - 12);
   // with an overhang the eaves go out with it
   const ob = M.bounds(R.roofParts(P({ overhang: 50 })).find(x => x.part === "gutter").mesh.v);
   near(ob.lo[1], -62); near(ob.lo[0], -50);
@@ -293,8 +298,10 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   {
     const hp = R.roofParts(P({ form: "hip" })), hb = Object.fromEntries(hp.map(x => [x.part, x]));
     const topH = (x, y) => e + k * Math.min(y, 400 - y, x, 600 - x);
-    for (const x of hp) if (x.part !== "fascia" && x.part !== "gutter") assert.ok(x.mesh.v.every(v => v[2] <= topH(v[0], v[1]) - D + 1e-6), "hip " + x.part);
-    assert.equal(hb.posts.mesh.v.length, 2 * 8); assert.equal(hb.fascia.mesh.v.length, 4 * 8);
+    for (const x of hp) if (x.part !== "fascia" && x.part !== "gutter" && x.part !== "ridgecap") assert.ok(x.mesh.v.every(v => v[2] <= topH(v[0], v[1]) - D + 1e-6), "hip " + x.part);
+    assert.equal(hb.posts.mesh.v.length, 8 * 8); assert.equal(hb.fascia.mesh.v.length, 4 * 8);
+    // the purlins go round, meeting at the hips (one post where two meet); 4 rows of cappings (ridge and hips)
+    assert.equal(hb.purlins.mesh.v.length, 4 * 8); assert.equal(hb.ridgecap.mesh.v.length, 5 * 8);
     const rb = M.bounds(hb.ridge.mesh.v); near(rb.lo[0], 200); near(rb.hi[0], 400);
     // the rafters of an end (hip) plane are no longer than its depth to the hip
     const jacks = [], n = hb.rafters.mesh.v.length / 8;
@@ -303,7 +310,7 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
     assert.ok(west.length >= 5 && west.every(b => b.hi[0] <= 200 + 1e-6), "jack rafters stop at the hips");
     // a pyramid: one king post, no ridge purlin
     const py = R.roofParts(P({ form: "hip", outline: [[0, 0], [400, 0], [400, 400], [0, 400]] }));
-    assert.ok(!py.some(x => x.part === "ridge")); assert.equal(py.find(x => x.part === "posts").mesh.v.length, 8);
+    assert.ok(!py.some(x => x.part === "ridge")); assert.equal(py.find(x => x.part === "posts").mesh.v.length, 5 * 8);
   }
   // shed: the purlin along the high side (35 in, over its posts), the eaves only along the low one
   {
@@ -343,6 +350,14 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
     for (let i = 1; i < all.length; i++) assert.ok(all[i].y - all[i - 1].y - (all[i].w + all[i - 1].w) / 2 <= 12 + 1e-6, "12 clear");
     // a post stands on its tread and reaches the rail
     const p0 = bars(st.posts.mesh)[0]; near(p0.lo[2], r17); near(p0.hi[2], r17 + 3 * r17 / 28 + 87.5, 1e-6);
+    // on finished treads (7 cm): the rail 90 over the finished nosings, the posts on the finish
+    const fin = Object.fromEntries(R.stairRails({ rise: 300, width: 100 }, { fin: 7 }).map(x => [x.part, x]));
+    near(M.bounds(fin.handrail.mesh.v).hi[2], 397, 1); near(bars(fin.posts.mesh)[0].lo[2], r17 + 7);
+    // the walls as they stand decide: none beside it (a wall test that finds none) -> rails on both sides;
+    // walls on both sides -> none
+    const both = R.stairRails({ rise: 300, width: 100 }, { wallAt: () => false }), xs = M.bounds(both.find(x => x.part === "handrail").mesh.v);
+    assert.ok(xs.lo[0] < -40 && xs.hi[0] > 40, "a rail on each open side");
+    assert.equal(R.stairRails({ rise: 300, width: 100 }, { wallAt: () => true }).length, 0);
   }
   // the wall on the right: the rail on -x; no walls: both sides
   assert.ok(Object.values(parts({ rise: 300, walls: "right" })).every(x => M.bounds(x.mesh.v).hi[0] < -40));

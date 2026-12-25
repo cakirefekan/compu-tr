@@ -46,18 +46,34 @@ function bar(a, b, ra, rb, n = 8) {
   const m = { v, f };
   return M.volume(m) < 0 ? { v, f: f.map(face => face.map(l => l.slice().reverse())) } : m;
 }
-// a cone of foliage (a conifer's tier): base radius r at z0, its tip h higher, n sides
-function cone(z0, r, h, n = 14) {
-  const v = [[0, 0, z0 + h]];
-  for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; v.push([r * Math.cos(t), r * Math.sin(t), z0]); }
-  const f = [[[...Array(n).keys()].map(i => 1 + i).reverse()]];
-  for (let i = 0; i < n; i++) f.push([[0, 1 + i, 1 + ((i + 1) % n)]]);
+// a long leaf: a thin, pointed mass from base along dir, len long, w wide (a house plant's)
+function leaf(base, dir, len, w, rnd) {
+  const m = foliage([0, 0, 0], w, w * 0.22, len / 2, rnd), d = M.norm(dir), [u, v] = M.basis(d);
+  return { v: m.v.map(([x, y, z]) => { const k = 1 - Math.pow(Math.abs(z) / (len / 2), 3) * 0.6; return M.add(M.add(base, M.mul(d, z + len / 2)), M.add(M.mul(u, x * k), M.mul(v, y * k))); }), f: m.f };
+}
+// a conifer's tier: a cone of branches, base radius r at zb, h high, its underside lifted to a shallow
+// point (so it reads as drooping branches, not a plate), its rim a little uneven
+function tier(zb, r, h, n, rnd) {
+  const v = [[0, 0, zb + h], [0, 0, zb + h * 0.28]];
+  for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2, rr = r * (0.9 + rnd() * 0.18); v.push([rr * Math.cos(t), rr * Math.sin(t), zb + (rnd() - 0.5) * h * 0.08]); }
+  const f = [];
+  for (let i = 0; i < n; i++) { const a = 2 + i, b = 2 + ((i + 1) % n); f.push([[0, a, b]], [[1, b, a]]); }
   const m = { v, f };
   return M.volume(m) < 0 ? { v, f: f.map(face => face.map(l => l.slice().reverse())) } : m;
 }
+// a crown made as wide as asked (D, both ways, about the trunk's axis) and its top at h: its masses
+// and the limbs that carry them (moved with them), in place
+function fit(masses, limbs, D, h) {
+  const b = M.bounds(masses.flatMap(m => m.v)), cx = (b.lo[0] + b.hi[0]) / 2, cy = (b.lo[1] + b.hi[1]) / 2;
+  const kx = D / Math.max(1, b.hi[0] - b.lo[0]), ky = D / Math.max(1, b.hi[1] - b.lo[1]), dz = h - b.hi[2];
+  const to = ([x, y, z]) => [(x - cx) * kx, (y - cy) * ky, z + dz];
+  for (const m of masses) m.v = m.v.map(to);
+  // a limb's start stays on the trunk; its end goes with the crown
+  for (const m of limbs) { const n = m.v.length / 2; m.v = m.v.map((q, i) => i < n ? q : to(q)); }
+}
 // numbers from a seed (the same sizes give the same tree)
 function seeded(seed) { let a = Math.round(seed * 1000) >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const LEAF = "#5d8c45", LEAF_LIGHT = "#7aa65a", BARK = "#6e5039";
+const LEAF = "#5d8c45", LEAF_LIGHT = "#7aa65a", BARK = "#6e5039", CONIFER = "#3d6447", CONIFER_LIGHT = "#4c7652";
 const STONE = "#d9d4cb";
 const CERAMIC = "#f5f6f5", WOOD = "#b98a5e", DARK = "#5b4636", WHITE = "#eeeae2", FRAME = "#e9ecef", GLASS = "#9fd0ee", METAL = "#8a8f99", FABRIC = "#6f8fae", GREEN = "#5f9a52";
 
@@ -82,25 +98,29 @@ export const ITEMS = {
   door: {
     // leaf: "single" | "double" (two leaves, each half) | "sliding" (the leaf runs on a rail on the inner face);
     // hinge: the side the (single) leaf hangs on; swing: into the room ("in", the side of +y) or out
-    kind: "wall", params: { width: 90, height: 210, frame: 5, depth: 20, leaf: "single", hinge: "left", swing: "in" },
-    make({ width: w, height: h, frame: t, depth: d, leaf, hinge }) {
-      // the threshold (eşik): a 2 cm stone plate across the wall, between the frames; the leaf clears it
-      const TH = 2, fd = Math.min(d, 12), lw = w - 2 * t - 1, lh = h - t - 1 - TH, frame = { part: "frame", mesh: join([block(-w / 2, -fd / 2, h - t, w, fd, t), block(-w / 2, -fd / 2, 0, t, fd, h - t), block(w / 2 - t, -fd / 2, 0, t, fd, h - t)]), color: FRAME };
-      const sill = { part: "threshold", name: { tr: "Eşik", en: "Threshold" }, mesh: block(-w / 2 + t, -d / 2, 0, w - 2 * t, d, TH), color: STONE };
+    // floor: how much higher the finished floor is than the opening's bottom (the slab): the threshold
+    // and the frame stand on the finished floor, the screed runs under them through the opening
+    kind: "wall", params: { width: 90, height: 210, frame: 5, depth: 20, leaf: "single", hinge: "left", swing: "in", floor: 0 },
+    make({ width: w, height: h, frame: t, depth: d, leaf, hinge, floor }) {
+      // the threshold (eşik): a 2 cm stone plate across the wall, between the frames, its top the finished
+      // floor (on the slab when no floor is laid); the leaf clears it; handles 100 over the floor
+      const TH = 2, F = Math.max(0, Math.min(30, floor || 0)), z0 = Math.max(0, F - TH), fd = Math.min(d, 12), lw = w - 2 * t - 1, lh = h - t - 1 - Math.max(F, TH), lz = Math.max(F, TH) + 0.5, hz = Math.max(F, 0) + 100;
+      const frame = { part: "frame", mesh: join([block(-w / 2, -fd / 2, h - t, w, fd, t), block(-w / 2, -fd / 2, z0, t, fd, h - t - z0), block(w / 2 - t, -fd / 2, z0, t, fd, h - t - z0)]), color: FRAME };
+      const sill = { part: "threshold", name: { tr: "Eşik", en: "Threshold" }, mesh: block(-w / 2 + t, -d / 2, z0, w - 2 * t, d, TH), color: STONE };
       if (leaf === "double") return [frame, sill,
-        { part: "leaf", mesh: join([block(-w / 2 + t + 0.5, -2, TH + 0.5, lw / 2 - 0.5, 4, lh), block(0.5, -2, TH + 0.5, lw / 2 - 0.5, 4, lh)]), color: WOOD },
-        { part: "handle", mesh: join([cyl(-4, -5, 100, 1.2, 3), cyl(4, -5, 100, 1.2, 3)]), color: METAL }];
+        { part: "leaf", mesh: join([block(-w / 2 + t + 0.5, -2, lz, lw / 2 - 0.5, 4, lh), block(0.5, -2, lz, lw / 2 - 0.5, 4, lh)]), color: WOOD },
+        { part: "handle", mesh: join([cyl(-4, -5, hz, 1.2, 3), cyl(4, -5, hz, 1.2, 3)]), color: METAL }];
       if (leaf === "sliding") {
-        // the leaf beside the opening on the inner face, open, on its rail
-        const y = d / 2 + 1.5, sx = hinge === "right" ? 1 : -1;
+        // the leaf beside the opening on the inner face, open, on its rail, as wide as the opening
+        const y = d / 2 + 4, sx = hinge === "right" ? 1 : -1, sw = w + 4;   // clear of the wall's plaster
         return [frame, sill,
-          { part: "leaf", mesh: block(sx * w / 2 - (sx > 0 ? 0 : lw) + sx * 0, y, 0.5, lw, 4, lh + TH), color: WOOD },
-          { part: "rail", mesh: block(-w / 2 - (sx < 0 ? lw : 0), y - 1, h + 2, 2 * w, 6, 4), color: METAL }];
+          { part: "leaf", mesh: block(sx > 0 ? w / 2 - 2 : -w / 2 - sw + 2, y, F + 0.5, sw, 4, h + 1 - F), color: WOOD },
+          { part: "rail", mesh: block(-w / 2 - (sx < 0 ? sw : 0), y - 1, h + 2, w + sw, 6, 4), color: METAL }];
       }
       const hx = hinge === "right" ? -1 : 1;
       return [frame, sill,
-        { part: "leaf", mesh: block(-w / 2 + t + 0.5, -2, TH + 0.5, lw, 4, lh), color: WOOD },
-        { part: "handle", mesh: join([cyl(hx * (w / 2 - t - 8), -5, 100, 1.2, 3), cyl(hx * (w / 2 - t - 8), 2, 100, 1.2, 3)]), color: METAL }];
+        { part: "leaf", mesh: block(-w / 2 + t + 0.5, -2, lz, lw, 4, lh), color: WOOD },
+        { part: "handle", mesh: join([cyl(hx * (w / 2 - t - 8), -5, hz, 1.2, 3), cyl(hx * (w / 2 - t - 8), 2, hz, 1.2, 3)]), color: METAL }];
     },
   },
   table: {
@@ -262,52 +282,175 @@ export const ITEMS = {
       ];
     },
   },
-  plant: {
-    kind: "floor", params: { height: 120, pot: 35 },
-    // a tapered pot with a rim, its soil, and the leaves growing out of the soil in a few masses
-    make({ height: h, pot: p }) {
-      const ph = p * 0.85, rnd = seeded(h * 3 + p), rt = p / 2, rb = p * 0.36;
-      const shell = M.cylinder(rt, ph, 20), pot = { v: shell.v.map(([x, y, z]) => { const k = (rb + (rt - rb) * (z / ph)) / rt; return [x * k, y * k, z]; }), f: shell.f };
-      const leafH = Math.max(10, h - ph + 4), z0 = ph - 4, w = Math.min(leafH * 0.42, p * 0.75);
-      const masses = [foliage([0, 0, z0 + leafH * 0.55], w, w, leafH * 0.45, rnd)];
-      for (let i = 0; i < 3; i++) { const a = i * 2.1 + rnd(), r = w * 0.55; masses.push(foliage([Math.cos(a) * r, Math.sin(a) * r, z0 + leafH * 0.3], w * 0.6, w * 0.6, leafH * 0.3, rnd)); }
+  // ---- more of the kitchen, the bedroom, the living room and the entrance (the back at +y/2, against the wall)
+  fridge: {
+    kind: "floor", params: { width: 60, depth: 65, height: 185 },
+    make({ width: w, depth: d, height: h }) {
+      const split = Math.round(h * 0.62);
       return [
-        { part: "pot", mesh: join([pot, cyl(0, 0, ph - 3, rt + 1, 3, 20)]), color: "#b5654a" },
-        { part: "soil", mesh: cyl(0, 0, ph - 4, rt - 1, 3.5, 20), color: "#5a4330" },
-        { part: "leaves", mesh: join(masses), color: GREEN, smooth: 80 },
+        { part: "body", mesh: block(-w / 2, -d / 2 + 2, 0, w, d - 2, h), color: "#e4e7ea" },
+        { part: "doors", mesh: join([block(-w / 2 + 0.3, -d / 2, 2, w - 0.6, 2, split - 2.5), block(-w / 2 + 0.3, -d / 2, split + 0.5, w - 0.6, 2, h - split - 1)]), color: "#eef0f2" },
+        { part: "handles", mesh: join([block(w / 2 - 6, -d / 2 - 3, split - 45, 2, 3, 35), block(w / 2 - 6, -d / 2 - 3, split + 8, 2, 3, 30)]), color: METAL },
       ];
     },
   },
-  // a tree: its trunk tapering up into the crown, three limbs splitting off below it; the crown a cluster
-  // of soft masses (round), a stack of tiers (cone: a conifer) or tall masses one on another (column)
-  tree: {
-    kind: "floor", params: { height: 600, crown: 420, trunk: 26, form: "round" },
-    make({ height: h, crown: D, trunk: tw, form }) {
-      const rnd = seeded(h * 7 + D * 13 + tw), R0 = tw / 2, light = [], dark = [], wood = [];
-      if (form === "cone") {
-        const ch = h * 0.86, z0 = h - ch;
-        wood.push(bar([0, 0, 0], [0, 0, z0 + ch * 0.35], R0, R0 * 0.35));
-        for (let k = 0; k < 4; k++) (k % 2 ? light : dark).push(cone(z0 + k * ch * 0.2, (D / 2) * (1 - k * 0.2), ch * (0.42 - k * 0.03) + (k === 3 ? ch * 0.1 : 0)));
-      } else if (form === "column") {
-        const ch = h * 0.82, z0 = h - ch;
-        wood.push(bar([0, 0, 0], [0, 0, z0 + ch * 0.4], R0, R0 * 0.35));
-        for (let k = 0; k < 4; k++) { const r = (D / 2) * (1 - k * 0.12); (k % 2 ? light : dark).push(foliage([(rnd() - 0.5) * D * 0.08, (rnd() - 0.5) * D * 0.08, z0 + ch * (0.16 + k * 0.22)], r, r, ch * 0.2, rnd)); }
-      } else {
-        const ch = Math.min(D * 0.95, h * 0.72), z0 = h - ch, top = z0 + ch * 0.45, fork = z0 - ch * 0.04;
-        wood.push(bar([0, 0, 0], [0, 0, top], R0, R0 * 0.32));
-        for (let i = 0; i < 3; i++) { const a = i * 2.094 + rnd() * 0.6, r = D * 0.24; wood.push(bar([0, 0, fork], [Math.cos(a) * r, Math.sin(a) * r, z0 + ch * 0.5], R0 * 0.42, R0 * 0.16, 6)); }
-        dark.push(foliage([0, 0, z0 + ch * 0.55], D * 0.36, D * 0.36, ch * 0.36, rnd));
-        for (let i = 0; i < 5; i++) {
-          const a = i * 1.257 + rnd() * 0.35, r = D * 0.24, rr = D * (0.22 + rnd() * 0.05);
-          (i % 2 ? light : dark).push(foliage([Math.cos(a) * r, Math.sin(a) * r, z0 + ch * (0.36 + rnd() * 0.18)], rr, rr, rr * 0.9, rnd));
-        }
-        light.push(foliage([(rnd() - 0.5) * D * 0.1, (rnd() - 0.5) * D * 0.1, z0 + ch * 0.78], D * 0.2, D * 0.2, ch * 0.2, rnd));
+  wallcab: {
+    // hung on the wall: its bottom 145 over the floor (55 over a 90 worktop), 35 deep
+    kind: "floor", params: { width: 120, depth: 35, height: 70, doors: 2, at: 145 },
+    make({ width: w, depth: d, height: h, doors, at }) {
+      const n = Math.max(1, Math.min(6, Math.round(doors))), dw = w / n, z = at;
+      return [
+        { part: "body", mesh: block(-w / 2, -d / 2 + 2, z, w, d - 2, h), color: WHITE },
+        { part: "doors", mesh: join(Array.from({ length: n }, (_, i) => block(-w / 2 + i * dw + 0.3, -d / 2, z + 0.3, dw - 0.6, 2, h - 0.6))), color: "#c9d3dc" },
+        { part: "handles", mesh: join(Array.from({ length: n }, (_, i) => block(-w / 2 + i * dw + dw / 2 - 8, -d / 2 - 2, z + 4, 16, 2, 1.5))), color: METAL },
+      ];
+    },
+  },
+  hood: {
+    // over the hob: its bottom 65 over the hob (155 over the floor), a chimney up to the ceiling's line
+    kind: "floor", params: { width: 60, depth: 50, height: 95, at: 155 },
+    make({ width: w, depth: d, height: h, at }) {
+      return [
+        { part: "body", mesh: block(-w / 2, -d / 2, at, w, d, 12), color: "#b9bec4" },
+        { part: "chimney", mesh: block(-14, d / 2 - 26, at + 12, 28, 24, Math.max(10, h - 12)), color: "#b9bec4" },
+      ];
+    },
+  },
+  nightstand: {
+    kind: "floor", params: { width: 45, depth: 40, height: 50 },
+    make({ width: w, depth: d, height: h }) {
+      return [
+        { part: "body", mesh: join([block(-w / 2, -d / 2 + 2, 8, w, d - 2, h - 8), block(-w / 2 + 3, -d / 2 + 5, 0, w - 6, d - 8, 8)]), color: WOOD },
+        { part: "drawers", mesh: join([block(-w / 2 + 0.5, -d / 2, 9, w - 1, 2, (h - 10) / 2 - 0.5), block(-w / 2 + 0.5, -d / 2, 9 + (h - 10) / 2 + 0.5, w - 1, 2, (h - 10) / 2 - 0.5)]), color: "#c9a27a" },
+      ];
+    },
+  },
+  desk: {
+    kind: "floor", params: { width: 120, depth: 60, height: 75 },
+    make({ width: w, depth: d, height: h }) {
+      return [
+        { part: "top", mesh: block(-w / 2, -d / 2, h - 3, w, d, 3), color: WOOD },
+        { part: "drawers", mesh: block(w / 2 - 42, -d / 2 + 2, 2, 40, d - 4, h - 5), color: WHITE },
+        { part: "legs", mesh: join([block(-w / 2 + 2, -d / 2 + 2, 0, 4, 4, h - 3), block(-w / 2 + 2, d / 2 - 6, 0, 4, 4, h - 3)]), color: DARK },
+      ];
+    },
+  },
+  coffeetable: {
+    kind: "floor", params: { width: 100, depth: 55, height: 42 },
+    make({ width: w, depth: d, height: h }) {
+      return [
+        { part: "top", mesh: block(-w / 2, -d / 2, h - 3, w, d, 3), color: WOOD },
+        { part: "legs", mesh: join([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => block(sx * (w / 2 - 6) - 2, sy * (d / 2 - 6) - 2, 0, 4, 4, h - 3))), color: DARK },
+        { part: "shelf", mesh: block(-w / 2 + 6, -d / 2 + 6, 10, w - 12, d - 12, 1.5), color: WOOD },
+      ];
+    },
+  },
+  tvunit: {
+    // a low unit against the wall, a screen standing on it
+    kind: "floor", params: { width: 160, depth: 40, height: 45, screen: 125 },
+    make({ width: w, depth: d, height: h, screen }) {
+      const sw = Math.min(screen, w - 10), sh = sw * 9 / 16;
+      return [
+        { part: "body", mesh: join([block(-w / 2, -d / 2, 6, w, d, h - 6), block(-w / 2 + 4, -d / 2 + 4, 0, w - 8, d - 8, 6)]), color: WHITE },
+        { part: "doors", mesh: join([0, 1, 2].map(i => block(-w / 2 + i * w / 3 + 0.3, -d / 2 - 2, 7, w / 3 - 0.6, 2, h - 8))), color: "#8c735c" },
+        { part: "screen", mesh: join([block(-sw / 2, d / 2 - 12, h + 8, sw, 3, sh), block(-15, d / 2 - 20, h, 30, 16, 1.5), block(-3, d / 2 - 12, h, 6, 3, 8)]), color: "#1f2124" },
+      ];
+    },
+  },
+  shoecab: {
+    // the entrance's shoe cabinet (ayakkabılık), a seat on it, coat hooks over it on the wall
+    kind: "floor", params: { width: 100, depth: 35, height: 100 },
+    make({ width: w, depth: d, height: h }) {
+      return [
+        { part: "body", mesh: join([block(-w / 2, -d / 2 + 2, 8, w, d - 2, h - 8), block(-w / 2 + 3, -d / 2 + 5, 0, w - 6, d - 8, 8)]), color: WHITE },
+        { part: "doors", mesh: join([0, 1].map(i => block(-w / 2 + i * w / 2 + 0.3, -d / 2, 9, w / 2 - 0.6, 2, h - 10))), color: "#c9b79f" },
+        { part: "hooks", mesh: join([block(-w / 2, d / 2 - 2, h + 60, w, 2, 10), ...[-0.35, 0, 0.35].map(k => block(k * w - 1.5, d / 2 - 8, h + 62, 3, 6, 3))]), color: WOOD },
+      ];
+    },
+  },
+  plant: {
+    kind: "floor", params: { height: 120, pot: 35 },
+    // a tapered pot with a rim and its soil; out of the soil a few stems, each with long leaves leaning out
+    // and up (seeded by the sizes: twins match)
+    make({ height: h, pot: p }) {
+      const ph = p * 0.85, rnd = seeded(h * 3 + p), rt = p / 2, rb = p * 0.36;
+      const shell = M.cylinder(rt, ph, 20), pot = { v: shell.v.map(([x, y, z]) => { const k = (rb + (rt - rb) * (z / ph)) / rt; return [x * k, y * k, z]; }), f: shell.f };
+      const z0 = ph - 2, top = Math.max(z0 + 15, h), reach = top - z0, dark = [], light = [], stems = [];
+      const n = 11;
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.4 + rnd() * 0.5, lean = 0.25 + (i / n) * 0.7 + rnd() * 0.15, len = reach * (0.55 + (1 - i / n) * 0.4 + rnd() * 0.1);
+        const base = [Math.cos(a) * rt * 0.25, Math.sin(a) * rt * 0.25, z0], dir = M.norm([Math.cos(a) * lean, Math.sin(a) * lean, 1]);
+        const mid = M.add(base, M.mul(dir, len * 0.45));
+        stems.push(bar(base, mid, 0.7, 0.45, 5));
+        (i % 3 ? dark : light).push(leaf(mid, M.norm(M.add(dir, [Math.cos(a) * 0.35, Math.sin(a) * 0.35, 0])), len * 0.6, Math.max(3, len * 0.13), rnd));
       }
       return [
+        { part: "pot", mesh: join([pot, cyl(0, 0, ph - 3, rt + 1, 3, 20)]), color: "#b5654a" },
+        { part: "soil", mesh: cyl(0, 0, ph - 4, rt - 1, 3.5, 20), color: "#5a4330" },
+        { part: "trunk", mesh: join(stems), color: "#6f8f4a" },
+        { part: "leaves", mesh: join(dark), color: "#4f8a3f", smooth: 80 },
+        { part: "crown_light", mesh: join(light), color: "#73a55a", smooth: 80 },
+      ];
+    },
+  },
+  // a tree: a trunk tapering up into the crown, limbs splitting off it at different heights. Forms:
+  // round (a broadleaf, its crown clusters of soft masses round the limbs' ends), spread (a wide, flat
+  // topped broadleaf), column (a narrow one, masses one on another), cone (a conifer: tiers down to near
+  // the ground, dark blue-green). seed: another tree of the same sizes.
+  tree: {
+    kind: "floor", params: { height: 600, crown: 420, trunk: 26, form: "round", seed: 0 },
+    make({ height: h, crown: D, trunk: tw, form, seed }) {
+      const rnd = seeded(h * 7 + D * 13 + tw + (seed || 0) * 101), R0 = tw / 2, light = [], dark = [], wood = [];
+      const shade = (m) => (rnd() < 0.45 ? light : dark).push(m);
+      if (form === "cone") {
+        // tiers from 35 over the ground up, each a little lifted under its edge, one colour, no facet lines
+        const z0 = Math.min(60, h * 0.07), ch = h - z0, n = 7;
+        wood.push(bar([0, 0, 0], [0, 0, z0 + ch * 0.3], R0, R0 * 0.4));
+        for (let k = 0; k < n; k++) {
+          const t = k / n, r = (D / 2) * (1 - t * 0.85) * (0.92 + rnd() * 0.12), zb = z0 + ch * t * 0.9, th = ch * (k === n - 1 ? 0.24 : 0.2);
+          (k % 3 === 1 ? light : dark).push(tier(zb, r, th, 18, rnd));
+        }
+        fit(dark.concat(light), [], D, h);
+        return [
+          { part: "trunk", mesh: join(wood), color: BARK },
+          { part: "crown", mesh: join(dark), color: CONIFER, smooth: 80 },
+          { part: "crown_light", mesh: join(light), color: CONIFER_LIGHT, smooth: 80 },
+        ];
+      }
+      if (form === "column") {
+        const ch = h * 0.84, z0 = h - ch;
+        wood.push(bar([0, 0, 0], [0, 0, z0 + ch * 0.5], R0, R0 * 0.35));
+        for (let k = 0; k < 6; k++) { const r = (D / 2) * (1 - Math.abs(k - 2) * 0.12) * (0.85 + rnd() * 0.2); shade(foliage([(rnd() - 0.5) * D * 0.12, (rnd() - 0.5) * D * 0.12, z0 + ch * (0.12 + k * 0.15)], r, r, ch * 0.14, rnd)); }
+      } else {
+        const spread = form === "spread", ch = spread ? Math.min(D * 0.6, h * 0.55) : Math.min(D * 0.95, h * 0.72), z0 = h - ch;
+        const top = z0 + ch * (spread ? 0.3 : 0.45);
+        wood.push(bar([0, 0, 0], [0, 0, top], R0, R0 * 0.32));
+        // limbs: 3 to 5, each leaving the trunk at its own height and turning out at its own angle; each
+        // limb's end carries 2 or 3 masses, one more mass over the top
+        const nl = 3 + Math.floor(rnd() * 3), ends = [];
+        for (let i = 0; i < nl; i++) {
+          const a = (i / nl) * Math.PI * 2 + rnd() * 0.9, zf = z0 - ch * 0.08 + ch * rnd() * 0.3, r = D * (spread ? 0.32 : 0.22) * (0.8 + rnd() * 0.4);
+          const end = [Math.cos(a) * r, Math.sin(a) * r, Math.min(h - ch * 0.15, zf + ch * (spread ? 0.25 : 0.35) * (0.8 + rnd() * 0.5))];
+          wood.push(bar([0, 0, zf], end, R0 * (0.38 + rnd() * 0.1), R0 * 0.14, 6));
+          ends.push(end);
+        }
+        for (const e of ends) {
+          const k = 2 + Math.floor(rnd() * 2);
+          for (let j = 0; j < k; j++) {
+            const rr = D * (spread ? 0.2 : 0.17) * (0.75 + rnd() * 0.55), off = [(rnd() - 0.5) * D * 0.16, (rnd() - 0.5) * D * 0.16, (rnd() - 0.3) * ch * 0.12];
+            shade(foliage(M.add(e, off), rr, rr * (0.85 + rnd() * 0.3), rr * (spread ? 0.62 : 0.85), rnd));
+          }
+        }
+        // the crown's heart and top, so it reads as one crown, not loose balls
+        shade(foliage([0, 0, z0 + ch * 0.5], D * (spread ? 0.36 : 0.3), D * (spread ? 0.36 : 0.3), ch * (spread ? 0.3 : 0.34), rnd));
+        if (!spread) shade(foliage([(rnd() - 0.5) * D * 0.12, (rnd() - 0.5) * D * 0.12, z0 + ch * 0.8], D * 0.19, D * 0.19, ch * 0.18, rnd));
+      }
+      fit(dark.concat(light), wood.slice(1), D, h);
+      return [
         { part: "trunk", mesh: join(wood), color: BARK },
-        // foliage shades soft, with no lines across it (a conifer's tiers keep their edges)
-        { part: "crown", mesh: join(dark), color: LEAF, ...(form === "cone" ? {} : { smooth: 80 }) },
-        ...(light.length ? [{ part: "crown_light", mesh: join(light), color: LEAF_LIGHT, ...(form === "cone" ? {} : { smooth: 80 }) }] : []),
+        // foliage shades soft, with no lines across it
+        { part: "crown", mesh: join(dark), color: LEAF, smooth: 80 },
+        ...(light.length ? [{ part: "crown_light", mesh: join(light), color: LEAF_LIGHT, smooth: 80 }] : []),
       ];
     },
   },
@@ -347,4 +490,4 @@ export function make(type, params) {
 }
 export const keyOf = (type, params) => type + ":" + Object.entries(paramsOf(type, params)).map(([k, v]) => k + "=" + (typeof v === "string" ? v : Math.round(v * 1000) / 1000)).join(",");
 // a door's options, for the panel
-export const DOOR_OPTIONS = { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"], form: ["round", "cone", "column"] };
+export const DOOR_OPTIONS = { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"], form: ["round", "spread", "column", "cone"] };

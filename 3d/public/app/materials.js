@@ -19,6 +19,7 @@ export const FINISHES = {
   ince: { tr: "İnce sıva", en: "Finish plaster", t: 0.5, color: "#e6e0d4" },
   boya: { tr: "Boya", en: "Paint", t: 0.05, color: null },
   seramik: { tr: "Seramik (fayans)", en: "Ceramic tiles", t: 1, color: "#e2eaed", tile: [30, 60] },
+  tas: { tr: "Taş kaplama (subasman)", en: "Stone cladding (plinth)", t: 3, color: "#8f8a82", tile: [40, 20] },
 };
 // the usual sequences
 export const PRESETS = {
@@ -67,6 +68,16 @@ export function patternOf(kind, key, color) {
       noise(g, c.width, c.height, 14, key.length * 31);
       out = { canvas: c, size: [L, 2 * H] };
     }
+  } else if (kind === "roof") {
+    // roof tiles (kiremit) in courses: 21 wide, 33 up the slope, each course half a tile on; the lower
+    // edge of each tile darker (its shadow on the one under it)
+    const L = 21, H = 33, c = canvas(2 * L * PX, 2 * H * PX), g = c.getContext("2d"), col = color || "#b5654a";
+    g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); noise(g, c.width, c.height, 10, 5);
+    for (const [row, shift] of [[0, 0], [1, L / 2]]) {
+      g.fillStyle = "rgba(60,20,10,.28)"; g.fillRect(0, (row * H + H - 4) * PX, c.width, 4 * PX);
+      g.fillStyle = "rgba(60,20,10,.22)"; for (const x0 of [-L, 0, L, 2 * L]) g.fillRect((x0 + shift) * PX, row * H * PX, 0.6 * PX, H * PX);
+    }
+    out = { canvas: c, size: [2 * L, 2 * H] };
   } else {
     const f = FINISHES[key] || FINISHES.kaba, col = color || f.color || DEFAULT_PAINT.in;
     if (f.tile) {

@@ -92,8 +92,10 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   ince sıva, boya (renk seçilir), seramik. Hazır diziler: dış cephe, yalıtımlı dış cephe, iç mekan, ıslak
   hacim, çıplak. Dış duvarın dış yüzü kendiliğinden bilinir. Panelde katmanlar kalınlıklarıyla kesit
   şeması olarak görünür. Görünüm çubuğundaki "Duvar görünümü": Kaba inşaat (bloklar ve brüt beton çerçeve;
-  bitmiş modelde kaba işlerin bittiği an: çatı ve kasalar yerinde, cephe iskelesi ve merdiven boşluğunun
-  geçici korkuluğu duruyor, ince işler ve mobilya yok),
+  bitmiş modelde duvarların örüldüğü an: çerçeve tamam, alt katların duvarları bitmiş, en üst katın duvarlarının
+  bir kısmı yarıda (bir sıra 25 cm'de kesilmiş, ulaşmadığı lento yok), cephe iskelesi, çatı döşemesinin ve
+  merdiven boşluğunun geçici korkuluğu duruyor; çatı, kasalar, ince işler ve mobilya yok; aşama kaydırıcısının
+  duvar aşaması da böyle),
   Sıvalı, Bitmiş (boya, fayans; kolon ve kirişler de sıvalı ve boyalı). Katmanlar duvar tarifinde dizgi
   olarak saklanır (`finishIn`, `finishOut`, `paintIn`, `paintOut`, `outSide`, `material`).
 - Kütüphane: pencere; kapı (tek ya da çift kanatlı ya da sürgülü; menteşe solda ya da sağda; içeri ya da
@@ -114,8 +116,10 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   iki yanda 20 cm oturan, duvar kalınlığında 20 cm lento; kolon yüzüne 25 cm'den az duvar kalırsa lento
   kolon yüzüne kadar, üstünde kirişe 25 cm'den az duvar kalırsa kiriş altına kadar uzanır (örülemeyecek
   parça kalmaz); lentoları birbirine değen açıklıklar (aynı üst kotta) tek lentoyu paylaşır; açıklığı
-  olmayan duvarda lento yok. Lentonun üstünde kirişe 25 cm'den az duvar kalırsa ayrı lento yerine kirişin
-  sarkıtı olur: kirişle birlikte, aynı dökümde, açıklığın üstüne kadar (kesitte kirişle tek parça). Lento ve
+  olmayan duvarda lento yok. Lentonun üstünde kirişe 25 cm'den az duvar kalırsa ve duvarın üstünde kiriş
+  varsa ayrı lento yerine kirişin sarkıtı olur: kirişle birlikte, aynı dökümde, açıklık genişliğinde ve
+  açıklığın üstüne kadar (kesitte kirişle tek parça; yanındaki duvar kirişe kadar örülür). Üstünde kiriş
+  değil döşeme olan duvarda lento duvarla örülür ve döşemeye kadar çıkar. Lento ve
   sarkıt duvarın ekseninde durur (kapı bir yüze yaslı olsa da). Döşeme serilince kapının kaba boşluğu döşeme kalınlığı kadar yükselir (kanat
   bitmiş döşemeden yine 2 m). Boydan boya
   hatıl yalnız 3 m'den yüksek duvarda, kapı üst kotunda (+2,10). Sıva altında kalırlar, Kaba inşaat

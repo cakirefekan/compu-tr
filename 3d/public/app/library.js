@@ -92,8 +92,8 @@ const CERAMIC = "#f5f6f5", WOOD = "#b98a5e", DARK = "#5b4636", WHITE = "#eeeae2"
 
 export const ITEMS = {
   window: {
-    kind: "wall", params: { width: 120, height: 120, sill: 90, frame: 6, depth: 20, panes: 2 },
-    make({ width: w, height: h, frame: t, depth: d, panes }) {
+    kind: "wall", params: { width: 120, height: 120, sill: 90, frame: 6, depth: 20, panes: 2, out: 0 },
+    make({ width: w, height: h, frame: t, depth: d, panes, out = 0 }) {
       const n = Math.max(1, Math.min(6, Math.round(panes))), fd = Math.min(d, 8), y0 = -fd / 2;
       const bars = [block(-w / 2, y0, 0, w, fd, t), block(-w / 2, y0, h - t, w, fd, t), block(-w / 2, y0, t, t, fd, h - 2 * t), block(w / 2 - t, y0, t, t, fd, h - 2 * t)];
       const inner = (w - 2 * t - (n - 1) * t) / n;
@@ -101,10 +101,11 @@ export const ITEMS = {
       return [
         { part: "frame", mesh: join(bars), color: FRAME },
         { part: "glass", mesh: block(-w / 2 + t, -0.4, t, w - 2 * t, 0.8, h - 2 * t), color: GLASS, opacity: 0.35 },
-        // the outer sill (denizlik): 3 thick, 10 past the outer face (4 past an insulated render) and 3 past each jamb, a
-        // drip groove under its nose (1 x 1, 1.5 in from its edge); the inner sill 2 thick, 5 proud of the inner
+        // the outer sill (denizlik): 3 thick, 4 past the facade's finished face (out: the coats on the wall's
+        // outer face: a render, an insulation), 10 past the bare face at least, and 3 past each jamb, a drip
+        // groove under its nose (1 x 1, 1.5 in from its edge); the inner sill 2 thick, 5 proud of the inner
         // face (2 past the plaster)
-        { part: "sill", name: { tr: "Denizlik", en: "Sill" }, mesh: alongX(dripSill(-d / 2 - 10, 0), -w / 2 - 3, w / 2 + 3), color: WHITE },
+        { part: "sill", name: { tr: "Denizlik", en: "Sill" }, mesh: alongX(dripSill(-d / 2 - Math.max(10, out + 4), 0), -w / 2 - 3, w / 2 + 3), color: WHITE },
         { part: "innersill", name: { tr: "İç denizlik", en: "Inner sill" }, mesh: block(-w / 2 - 2, 0, -2, w + 4, d / 2 + 5, 2), color: WHITE },
       ];
     },
@@ -308,13 +309,14 @@ export const ITEMS = {
   },
   // ---- more of the kitchen, the bedroom, the living room and the entrance (the back at +y/2, against the wall)
   fridge: {
-    kind: "floor", params: { width: 60, depth: 65, height: 185 },
-    make({ width: w, depth: d, height: h }) {
-      const split = Math.round(h * 0.62);
+    // hinge: the side its doors hang on, seen from the front ("left": the handles on the right)
+    kind: "floor", params: { width: 60, depth: 65, height: 185, hinge: "left" },
+    make({ width: w, depth: d, height: h, hinge = "left" }) {
+      const split = Math.round(h * 0.62), hx = hinge === "right" ? -w / 2 + 4 : w / 2 - 6;
       return [
         { part: "body", mesh: block(-w / 2, -d / 2 + 2, 0, w, d - 2, h), color: "#e4e7ea" },
         { part: "doors", mesh: join([block(-w / 2 + 0.3, -d / 2, 2, w - 0.6, 2, split - 2.5), block(-w / 2 + 0.3, -d / 2, split + 0.5, w - 0.6, 2, h - split - 1)]), color: "#eef0f2" },
-        { part: "handles", mesh: join([block(w / 2 - 6, -d / 2 - 3, split - 45, 2, 3, 35), block(w / 2 - 6, -d / 2 - 3, split + 8, 2, 3, 30)]), color: METAL },
+        { part: "handles", mesh: join([block(hx, -d / 2 - 3, split - 45, 2, 3, 35), block(hx, -d / 2 - 3, split + 8, 2, 3, 30)]), color: METAL },
       ];
     },
   },

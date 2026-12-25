@@ -293,14 +293,16 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   assert.equal(by.fascia.mesh.v.length, 2 * 8); assert.equal(by.gutter.mesh.v.length, 12 * 8);
   // the boarding just under the covering; the soffit under the eaves, level with the fascia's bottom
   near(B("boarding").hi[2], e + 200 * k - D, 1e-6);
-  { const so = R.roofParts(P({ overhang: 50 })).find(x => x.part === "soffit"); assert.ok(so && M.isClosed(so.mesh) && M.volume(so.mesh) > 0, "a soffit under an overhang"); near(M.bounds(so.mesh.v).lo[2], e - 50 * k - D - 21.5, 1e-6); }
-  near(B("fascia").lo[1], 0); near(B("fascia").hi[2], e - D); near(B("fascia").lo[2], e - D - 20);
-  near(B("gutter").lo[1], -10); near(B("gutter").hi[1], 410); near(B("gutter").hi[2], e - D - 1);
+  { const so = R.roofParts(P({ overhang: 50 })).find(x => x.part === "soffit"); assert.ok(so && M.isClosed(so.mesh) && M.volume(so.mesh) > 0, "a soffit under an overhang"); near(M.bounds(so.mesh.v).lo[2], e - 50 * k - D - Bd - 21.5, 1e-6); }
+  // (the fascia's face 5 in from the tiles' edge, under the boarding; the gutter's back against it, its
+  // middle 0.5 out, 13 across; its back lip 1 under the boarding)
+  near(B("fascia").lo[1], 5); near(B("fascia").hi[2], e - D - Bd); near(B("fascia").lo[2], e - D - Bd - 20);
+  near(B("gutter").lo[1], -6.5); near(B("gutter").hi[1], 406.5); near(B("gutter").hi[2], e - D - Bd - 1);
   // falling to the ends: 3 per thousand over half the eave
-  near(B("gutter").lo[2], e - D - 1 - 12 - 0.003 * 600 / 2, 1e-6);
+  near(B("gutter").lo[2], e - D - Bd - 1 - 12 - 0.003 * 600 / 2, 1e-6);
   // with an overhang the eaves go out with it
   const ob = M.bounds(R.roofParts(P({ overhang: 50 })).find(x => x.part === "gutter").mesh.v);
-  near(ob.lo[1], -60); near(ob.lo[0], -50);
+  near(ob.lo[1], -56.5); near(ob.lo[0], -50);
   // hip: rafters (shorter on the hip planes) and hip rafters, all under the covering; a ridge purlin, 2 posts
   {
     const hp = R.roofParts(P({ form: "hip" })), hb = Object.fromEntries(hp.map(x => [x.part, x]));
@@ -323,7 +325,7 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   {
     const sp = Object.fromEntries(R.roofParts(P({ form: "shed" })).map(x => [x.part, x]));
     const rb = M.bounds(sp.ridge.mesh.v); near((rb.lo[1] + rb.hi[1]) / 2, 400 - 35);
-    assert.equal(sp.fascia.mesh.v.length, 8); near(M.bounds(sp.gutter.mesh.v).lo[1], -10);
+    assert.equal(sp.fascia.mesh.v.length, 8); near(M.bounds(sp.gutter.mesh.v).lo[1], -6.5);
   }
   // an L-shaped house: closed parts all the same
   for (const form of ["shed", "gable", "hip"]) for (const x of R.roofParts(P({ form, overhang: 30, outline: [[0, 0], [800, 0], [800, 300], [300, 300], [300, 600], [0, 600]] })))

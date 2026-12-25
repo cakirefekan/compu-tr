@@ -174,7 +174,7 @@ export function trimJoins(walls, tol = 0.5) {
 }
 
 // ---------- stairs ----------
-// A stair from its sizes: n risers of r = rise / n (n from a 17.5 riser), treads of g = run / treads.
+// A stair from its sizes: n risers of r = rise / n (n from a 17.5 riser, none over 18), treads of g = run / treads.
 // Seen from above it starts at y = 0 and climbs along +y, x from -width/2 to width/2; an L turns to
 // +x at its landing, a U comes back along -y beside the first flight, a gap away (x from width/2 + gap
 // to 3 width/2 + gap; the landing runs across both and the gap). The last riser is the edge of the floor
@@ -185,7 +185,8 @@ export function stairPlan(p) {
   const rise = Math.max(1, p.rise || 300), w = Math.max(1, p.width || 100);
   const gap = shape === "U" ? Math.max(0, p.gap == null || !Number.isFinite(+p.gap) ? 15 : +p.gap) : 0;
   const landed = shape !== "straight" || p.landing > 0;
-  const n = Math.max(landed ? 4 : 2, Math.min(40, Math.round(rise / 17.5))), r = rise / n;
+  // (never a riser over 18: a rise just short of a whole number of 17.5s would make one)
+  const n = Math.max(landed ? 4 : 2, Math.min(40, Math.max(Math.round(rise / 17.5), Math.ceil(rise / 18 - 1e-9)))), r = rise / n;
   const treads = landed ? n - 2 : n - 1, g = (p.run > 0 ? p.run : treads * 28) / treads;
   const n1 = Math.ceil(n / 2), n2 = n - n1;
   let ld = p.landing > 0 ? p.landing : w;
@@ -659,14 +660,20 @@ export function roofParts(p) {
   o.forEach((a, i) => {
     if (!eave[i]) return;
     const b = o[(i + 1) % o.length], u = unit2(sub2(b, a)), nIn = [-u[1], u[0]], more = eave[(i + 1) % o.length] ? 12 : 0;
-    fascia.push(timber([a[0] + nIn[0], a[1] + nIn[1]], [b[0] + nIn[0], b[1] + nIn[1]], 1, uE, uE, 20));
-    // the gutter hung under the tiles' edge (they reach 2 into it), falling 3 per thousand from the middle of
-    // the eave to its ends, where the downpipes are
-    const ga = [a[0] - nIn[0] * 4, a[1] - nIn[1] * 4], gb = [b[0] - nIn[0] * 4 + u[0] * more, b[1] - nIn[1] * 4 + u[1] * more], gm = [(ga[0] + gb[0]) / 2, (ga[1] + gb[1]) / 2];
-    const fall = 0.003 * Math.hypot(gb[0] - ga[0], gb[1] - ga[1]) / 2, gz = uE - 1;
+    // the fascia (alin tahtasi) on the rafters' ends, under the boarding, its face 5 in from the tiles' edge
+    // (the tiles reach out over it); at a corner it stops at the next one's face, the two meeting there
+    const fa = more ? -5 : 0, fs = eave[(i + o.length - 1) % o.length] ? -5 : 0;
+    fascia.push(timber([a[0] + nIn[0] * 6 - u[0] * fs, a[1] + nIn[1] * 6 - u[1] * fs], [b[0] + nIn[0] * 6 + u[0] * fa, b[1] + nIn[1] * 6 + u[1] * fa], 1, uE - DB, uE - DB, 20));
+    // the gutter hung on the fascia, its back against it, the tiles' edge reaching 5 into it (about half of
+    // its 11), its back lip 1 under the boarding and its front lip 1 lower (an overflow goes out, not in);
+    // falling 3 per thousand from the middle of the eave to its ends, where the downpipes are; at a corner
+    // it runs on round it (mitred into the next)
+    const gs = eave[(i + o.length - 1) % o.length] ? 6 : 0, ge = more ? 6 : 0;
+    const ga = [a[0] - nIn[0] * 0.5 - u[0] * gs, a[1] - nIn[1] * 0.5 - u[1] * gs], gb = [b[0] - nIn[0] * 0.5 + u[0] * ge, b[1] - nIn[1] * 0.5 + u[1] * ge], gm = [(ga[0] + gb[0]) / 2, (ga[1] + gb[1]) / 2];
+    const fall = 0.003 * Math.hypot(gb[0] - ga[0], gb[1] - ga[1]) / 2, gz = uE - DB - 1;
     // (a U: its bottom and its two sides, open at the top)
     const off = (P, s) => [P[0] + nIn[0] * s, P[1] + nIn[1] * s];
-    for (const [A, Bq, zA, zB] of [[ga, gm, gz - fall, gz], [gm, gb, gz, gz - fall]]) gutter.push(timber(A, Bq, 6, zA - 10.5, zB - 10.5, 1.5), timber(off(A, -5.5), off(Bq, -5.5), 0.5, zA, zB, 12), timber(off(A, 5.5), off(Bq, 5.5), 0.5, zA - 1, zB - 1, 11));
+    for (const [A, Bq, zA, zB] of [[ga, gm, gz - fall, gz], [gm, gb, gz, gz - fall]]) gutter.push(timber(A, Bq, 6, zA - 10.5, zB - 10.5, 1.5), timber(off(A, 5.5), off(Bq, 5.5), 0.5, zA, zB, 12), timber(off(A, -5.5), off(Bq, -5.5), 0.5, zA - 1, zB - 1, 11));
   });
   // the insulation inside the wall plate, the posts through it
   const holes = posts.map(({ q }) => [[q[0] - POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] + POST.w / 2], [q[0] - POST.w / 2, q[1] + POST.w / 2]])
@@ -681,10 +688,11 @@ export function roofParts(p) {
   add("ridgecap", "Mahya ve kırma kiremidi", "Ridge and hip tiles", "#9a4f3c", caps);
   add("posts", "Dikmeler", "Posts", TIMBER, posts.map(({ q, z }) => upright(q[0], q[1], 0, z, POST.w)));
   add("rafters", "Mertekler", "Rafters", TIMBER, [...rafters, ...hips]);
-  add("boarding", "Çatı tahtası ve su yalıtım örtüsü", "Boarding and underlay", "#c8ad7f", [roofShell(o, P.map(pl => [pl[0], pl[1], pl[2] - D]), DB)]);
+  // (the boarding 1 in from the tiles' edge: their faces apart)
+  add("boarding", "Çatı tahtası ve su yalıtım örtüsü", "Boarding and underlay", "#c8ad7f", [roofShell(offsetLine(o, 1, true), P.map(pl => [pl[0], pl[1], pl[2] - D]), DB)]);
   add("fascia", "Alın tahtası", "Fascia", "#f1ede4", fascia);
   // under the eaves: a soffit board from the fascia back to the wall, level with the fascia's bottom
-  if (eave.some(Boolean) && (p.overhang || 0) > 2) { try { add("soffit", "Saçak altı kaplaması", "Soffit", "#f1ede4", [prism([o, base], uE - 21.5, 1.5)]); } catch { /* an odd outline */ } }
+  if (eave.some(Boolean) && (p.overhang || 0) > 9) { try { add("soffit", "Saçak altı kaplaması", "Soffit", "#f1ede4", [prism([offsetLine(o, 7, true), base], uE - DB - 21.5, 1.5)]); } catch { /* an odd outline */ } }
   add("gutter", "Oluk", "Gutter", "#8a8f99", gutter);
   return out;
 }
@@ -814,7 +822,7 @@ export function measures(r) {
   if (r.type === "footing") { const A = polyArea(p.outline || []); return { area: A, thickness: p.thickness, volume: A * p.thickness }; }
   if (r.type === "stairs") {
     const s = stairPlan(p), blondel = 2 * s.r + s.g;
-    return { risers: s.n, riser: s.r, tread: s.g, blondel, ok: blondel >= 60 && blondel <= 65 && s.r <= 19 && s.g >= 25,
+    return { risers: s.n, riser: s.r, tread: s.g, blondel, ok: blondel >= 60 && blondel <= 65 && s.r <= 18 + 1e-9 && s.g >= 25,
       footprint: s.footprint, area: polyArea(s.footprint), height: s.rise, width: s.w, landing: s.landed ? s.ld : 0, run: s.g * (s.landed ? s.n - 2 : s.n - 1) };
   }
   if (r.type === "roof") {

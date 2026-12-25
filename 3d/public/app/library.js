@@ -140,10 +140,16 @@ export const ITEMS = {
           { part: "leaf", mesh: block(sx > 0 ? w / 2 - 2 : -w / 2 - sw + 2, y, F + 0.5, sw, 4, h + 1 - F), color: WOOD },
           { part: "rail", mesh: block(-w / 2 - (sx < 0 ? sw : 0), y - 1, h + 2, w + sw, 6, 4), color: METAL }];
       }
-      const hx = hinge === "right" ? -1 : 1;
+      // a lever handle on each face away from the hinge: a rose on the leaf, a stem out of it and the lever
+      // turned in toward the leaf's middle
+      const hx = hinge === "right" ? -1 : 1, x = hx * (w / 2 - t - 8), lev = (sy) => {
+        const f = sy > 0 ? 2 : -2, out = (a, b) => (sy > 0 ? [f + a, b - a] : [f - b, b - a]);
+        const [r0, rd] = out(0, 1), [s0, sd] = out(1, 5), [l0, ld] = out(5, 7);
+        return [block(x - 2, r0, hz - 4, 4, rd, 8), block(x - 1, s0, hz - 1, 2, sd, 2), block(hx > 0 ? x - 12 : x, l0, hz - 1, 13, ld, 2)];
+      };
       return [frame, architrave, sill,
         { part: "leaf", mesh: block(-w / 2 + t + 0.5, -2, lz, lw, 4, lh), color: WOOD },
-        { part: "handle", mesh: join([cyl(hx * (w / 2 - t - 8), -5, hz, 1.2, 3), cyl(hx * (w / 2 - t - 8), 2, hz, 1.2, 3)]), color: METAL }];
+        { part: "handle", mesh: join([...lev(-1), ...lev(1)]), color: METAL }];
     },
   },
   table: {
@@ -432,7 +438,7 @@ export const ITEMS = {
       const fins = [];
       for (let x = -w / 2 + 2; x < w / 2 - 2; x += 5) fins.push(block(x, -d / 2 - 0.4, at + 4, 1.2, 0.4, h - 8));
       return [
-        { part: "body", mesh: join([block(-w / 2, -d / 2, at, w, d, h), ...fins]), color: "#dde1e4" },
+        { part: "body", mesh: join([block(-w / 2, -d / 2, at, w, d, h), ...fins]), color: "#c9d5df" },
         { part: "handles", mesh: join([block(-w / 2 - 4, -2, at - 6, 3, 3, 8), block(w / 2 + 1, -2, at - 6, 3, 3, 8), block(-w / 2 - 4, -2, 0, 3, 3, at - 6), block(w / 2 + 1, -2, 0, 3, 3, at - 6)]), color: METAL },
       ];
     },

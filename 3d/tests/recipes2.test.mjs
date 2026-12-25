@@ -276,7 +276,8 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   assert.equal(by.rafters.mesh.v.length, 26 * 8);
   assert.equal(by.rafters.mesh.v.filter(v => Math.abs(v[2] - (top(v[0], v[1]) - D - Bd)) < 1e-6).length, 26 * 4);
   const tail = Math.min(...by.rafters.mesh.v.filter(v => v[1] < 10).map(v => v[2]));
-  near(tail + 13 * k, 10, 1e-6);
+  // (they stop at the fascia's back, 7 in from the covering's edge)
+  near(tail + 8 * k, 10, 1e-6);
   // the ridge purlin under the rafters, inside the walls; 4 posts from the slab up to it (at most 200 apart)
   near(B("ridge").hi[2], e + 200 * k - D - Bd - hv - 5 * k, 1e-6); near(B("ridge").lo[0], 15); near(B("ridge").hi[0], 585);
   near(B("ridge").lo[1], 195); near(B("ridge").hi[1], 205);
@@ -285,8 +286,8 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   assert.equal(by.purlins.mesh.v.length, 2 * 8);
   for (const y of [100, 300]) assert.ok(by.purlins.mesh.v.some(v => Math.abs(v[1] - y) < 6), "a purlin at y " + y);
   // the cappings along the ridge, on the covering
-  // (a half-round row: its centre just under the crease, its top 10 over the tiles)
-  assert.ok(B("ridgecap").lo[2] > e + 200 * k - 16 && B("ridgecap").hi[2] > e + 200 * k + 8);
+  // (a half-round row 18 across: its centre just under the crease, its top 6 over the tiles)
+  assert.ok(B("ridgecap").lo[2] > e + 200 * k - 16 && B("ridgecap").hi[2] > e + 200 * k + 5);
   const px = [...new Set(by.posts.mesh.v.map(v => Math.round(v[0])))].sort((a, b) => a - b);
   for (let i = 2; i < px.length; i += 2) assert.ok(px[i] - px[i - 2] <= 200 + 1e-6);
   // the fascia along the two eaves under the covering's edge, the gutter outside them

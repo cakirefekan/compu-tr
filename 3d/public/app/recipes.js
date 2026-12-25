@@ -339,11 +339,14 @@ export function stairRails(p, opt = {}) {
   const agreed = walls === "none" ? ["left", "right"] : walls === "right" ? ["left"] : ["right"];
   // a side is open where no wall stands 8 beyond it (at its middle and near both ends)
   const openAt = (side, pts) => wallAt ? !pts.every(q => wallAt(q[0], q[1])) : agreed.includes(side);
-  const RAD = 2.5, IN = 4, bars = [], posts = [], bal = [];
+  // rail: "bars" (posts and balusters) or "glass" (a toughened glass panel under the handrail, held at its foot)
+  const glassy = p.rail === "glass", RAD = 2.5, IN = 4, bars = [], posts = [], bal = [], panes = [];
   // posts at both ends of a run (u from 0 to L) and at most every 120 along it (f: the rail's length
   // per unit of u), balusters between them at most 14 apart (12 clear)
   const run = (L, f, xy, zBase, zRail) => {
     if (L < 8) return;
+    // a glass panel 1.2 thick from 5 over the nosing line to just under the rail (no posts, no balusters)
+    if (glassy) { const a = xy(3), b = xy(L - 3), za = zRail(3) - RAD - 2, zb = zRail(L - 3) - RAD - 2, h = Math.max(20, za - (zBase(3) + 5)); panes.push(timber(a, b, 0.6, za, zb, h)); return; }
     const m = Math.max(1, Math.ceil((L - 6) * f / 120)), us = Array.from({ length: m + 1 }, (_, j) => 3 + (L - 6) * j / m);
     for (const u of us) posts.push(upright(...xy(u), zBase(u), zRail(u), 4));
     for (let j = 0; j < m; j++) {
@@ -382,6 +385,7 @@ export function stairRails(p, opt = {}) {
   add("handrail", "Küpeşte", "Handrail", bars);
   add("posts", "Dikmeler", "Posts", posts);
   add("balusters", "Korkuluk", "Balusters", bal);
+  { const list = panes.filter(Boolean); if (list.length) out.push({ part: "glass", name: { tr: "Cam korkuluk", en: "Glass balustrade" }, color: "#bcd6e6", opacity: 0.35, mesh: join(list) }); }
   return out;
 }
 // The well a stair needs in the floor above: its footprint's edges in the stair's frame, [{a: [x, y],
@@ -493,7 +497,7 @@ function roofShell(o, P, D) {
 // plate (taban) 10 x 10 along the outline 15 in, rafters (mertek) 5 x 10 resting on its top outer edge
 // and on the ridge purlin, the covering (thickness) on the rafters. That fixes the planes: the covering's
 // top is e over the eaves (the outline with its overhang). -> null for a flat roof
-const BOARD = 2.4, PLATE = { inset: 15, w: 10, h: 10 }, RAFTER = { w: 5, h: 10, step: 50 }, PURLIN = { w: 10, h: 14 }, POST = { w: 10, step: 200 }, INSUL = 8, CAP = { w: 24, h: 8 };
+const BOARD = 2.4, PLATE = { inset: 15, w: 10, h: 10 }, RAFTER = { w: 5, h: 10, step: 50 }, PURLIN = { w: 10, h: 14 }, POST = { w: 10, step: 200 }, INSUL = 8, CAP = { w: 18, h: 6 };
 function roofGeom(p) {
   const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), form = p.form || "flat", pitch = roofPitch(p);
   if (form === "flat" || !(pitch > 0)) return null;
@@ -536,7 +540,7 @@ export function roofParts(p) {
   const G = roofGeom(p);
   if (!G) return [];
   const { o, P, k, D, B: DB, hv, e, base } = G, zU = (x, y) => zOf(P, x, y) - D - DB;
-  const plateOut = offsetLine(base, PLATE.inset, true), plateIn = offsetLine(base, PLATE.inset + PLATE.w, true), back = offsetLine(o, 2, true);
+  const plateOut = offsetLine(base, PLATE.inset, true), plateIn = offsetLine(base, PLATE.inset + PLATE.w, true), back = offsetLine(o, 7, true);
   const postIn = offsetLine(base, PLATE.inset + PLATE.w + POST.w / 2 + 5, true);
   const grad = (i) => [P[i][0], P[i][1]], opp = (i, j) => Math.abs(P[i][0] + P[j][0]) + Math.abs(P[i][1] + P[j][1]) < 1e-12;
   const perp = (i, j) => Math.abs(dot2(grad(i), grad(j))) < 1e-12 && Math.hypot(...grad(j)) > 0;
@@ -625,13 +629,13 @@ export function roofParts(p) {
     for (const { Q, d, lo, hi } of lines) { if (!(hi - lo >= 1)) continue; for (const [ta, tb] of within(lineIn(postIn, Q, d), lo, hi)) soles.push(timber(at(Q, d, ta - 10), at(Q, d, tb + 10), PLATE.w / 2, PLATE.h, PLATE.h, PLATE.h)); }
     // the ridge's and the hips' cappings (mahya kiremidi): a rounded row on the covering along each crease
     // a rounded row (a half-round tile, its centre a little under the crease, so it sits on both slopes)
-    const capOn = (A, B) => { const zA = zOf(P, A[0], A[1]), zB = zOf(P, B[0], B[1]); return rod([A[0], A[1], zA - 2], [B[0], B[1], zB - 2], CAP.w / 2, 12); };
+    const capOn = (A, B) => { const zA = zOf(P, A[0], A[1]), zB = zOf(P, B[0], B[1]); return rod([A[0], A[1], zA - 3], [B[0], B[1], zB - 3], CAP.w / 2, 12); };
     for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
       if (!perp(i, j) && !opp(i, j)) continue;
       const { Q, d } = crease(i, j), lw = lowest(i, Q, d, j);
       // a hip's capping stops short of the corner (its width inside the covering's edges)
       for (let [ta, tb] of within(lineIn(o, Q, d), lw.lo, lw.hi)) {
-        if (perp(i, j)) { if (zOf(P, ...at(Q, d, ta)) < zOf(P, ...at(Q, d, tb))) ta += CAP.w * 0.75; else tb -= CAP.w * 0.75; }
+        if (perp(i, j)) { if (zOf(P, ...at(Q, d, ta)) < zOf(P, ...at(Q, d, tb))) ta += CAP.w * 0.5; else tb -= CAP.w * 0.5; }
         if (tb - ta > 5) caps.push(capOn(at(Q, d, ta), at(Q, d, tb)));
       }
     }
@@ -673,7 +677,10 @@ export function roofParts(p) {
     const fall = 0.003 * Math.hypot(gb[0] - ga[0], gb[1] - ga[1]) / 2, gz = uE - DB - 1;
     // (a U: its bottom and its two sides, open at the top)
     const off = (P, s) => [P[0] + nIn[0] * s, P[1] + nIn[1] * s];
-    for (const [A, Bq, zA, zB] of [[ga, gm, gz - fall, gz], [gm, gb, gz, gz - fall]]) gutter.push(timber(A, Bq, 6, zA - 10.5, zB - 10.5, 1.5), timber(off(A, 5.5), off(Bq, 5.5), 0.5, zA, zB, 12), timber(off(A, -5.5), off(Bq, -5.5), 0.5, zA - 1, zB - 1, 11));
+    // (round a corner the bottoms and the outer lips run on to meet, the back lips stop where they meet: no
+    // lip across the other arm's channel)
+    const bs = gs ? 5 : 0, be = ge ? 5 : 0, ba = [a[0] - nIn[0] * 0.5 + u[0] * bs, a[1] - nIn[1] * 0.5 + u[1] * bs], bb = [b[0] - nIn[0] * 0.5 - u[0] * be, b[1] - nIn[1] * 0.5 - u[1] * be];
+    for (const [A, Bq, zA, zB, BA, BB] of [[ga, gm, gz - fall, gz, ba, gm], [gm, gb, gz, gz - fall, gm, bb]]) gutter.push(timber(A, Bq, 6, zA - 10.5, zB - 10.5, 1.5), timber(off(BA, 5.5), off(BB, 5.5), 0.5, zA, zB, 12), timber(off(A, -5.5), off(Bq, -5.5), 0.5, zA - 1, zB - 1, 11));
   });
   // the insulation inside the wall plate, the posts through it
   const holes = posts.map(({ q }) => [[q[0] - POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] + POST.w / 2], [q[0] - POST.w / 2, q[1] + POST.w / 2]])

@@ -519,10 +519,12 @@ export function createUI(root, opts) {
   tl.className = "c3-timeline"; tl.hidden = true; tl.setAttribute("role", "toolbar"); tl.setAttribute("aria-label", s.tl_label);
   view.appendChild(tl);
   const svgI = (d) => `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-  const IC = { play: svgI("M4 2.5v11l9-5.5z"), pause: svgI("M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"), prev: svgI("M3 2.5h2v11H3zM14 2.5v11L6 8z"), next: svgI("M11 2.5h2v11h-2zM2 2.5v11L10 8z"), orbit: svgI("M8 2a6 6 0 1 0 6 6h-2a4 4 0 1 1-1.2-2.8L9 7h5V2l-1.8 1.8A6 6 0 0 0 8 2z"), close: svgI("M3.4 2 2 3.4 6.6 8 2 12.6 3.4 14 8 9.4l4.6 4.6 1.4-1.4L9.4 8 14 3.4 12.6 2 8 6.6z") };
+  const IC = { play: svgI("M4 2.5v11l9-5.5z"), pause: svgI("M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"), prev: svgI("M3 2.5h2v11H3zM14 2.5v11L6 8z"), next: svgI("M11 2.5h2v11h-2zM2 2.5v11L10 8z"), orbit: `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><ellipse cx="8" cy="9" rx="6.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 3.5h6v5H5z" fill="currentColor"/><path d="M12.2 5.4l2.6 2.4-3.4.9z" fill="currentColor"/></svg>`, close: svgI("M3.4 2 2 3.4 6.6 8 2 12.6 3.4 14 8 9.4l4.6 4.6 1.4-1.4L9.4 8 14 3.4 12.6 2 8 6.6z") };
   let tlPlaying = false, tlTimer = 0, tlRaf = 0, tlSpeed = 1, tlOrbit = true;
   const tlCount = () => ed.phaseList().length;   // the last one is the finished building
   const tlCaption = (n) => phaseLabel(n);
+  // a phase's "why", in one sentence, under its name
+  const tlWhy = (n) => { const p = ed.phaseList()[n - 1]; if (!p) return ""; return s["ph_why_" + (p.k === "frame" && p.roof ? "frame_roof" : p.k)] || ""; };
   function tlBuild() {
     const N = tlCount();
     tl.innerHTML = `<button type="button" class="c3-tl-btn" data-tl="prev" data-tipraw="${esc(s.tl_prev)}">${IC.prev}</button>
@@ -533,20 +535,23 @@ export function createUI(root, opts) {
       <select data-tl-speed data-tipraw="${esc(s.tl_speed)}"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
       <button type="button" class="c3-tl-btn" data-tl="orbit" aria-pressed="${tlOrbit}" data-tipraw="${esc(s.tl_orbit)}">${IC.orbit}</button>
       <button type="button" class="c3-tl-btn" data-tl="close" data-tipraw="${esc(s.tl_close)}">${IC.close}</button>
-      <div class="c3-tl-cap" aria-live="polite"></div>`;
+      <div class="c3-tl-cap" aria-live="polite"><b></b> <span></span><small></small></div>`;
   }
   function tlSet(n) {
     const N = tlCount(); n = Math.max(1, Math.min(N, n));
     ed.setPhase(n >= N ? 99 : n);
     tl.querySelector("[data-tl-range]").value = n;
     tl.querySelectorAll("[data-tl-go]").forEach(b => b.classList.toggle("on", Number(b.dataset.tlGo) <= n));
-    tl.querySelector(".c3-tl-cap").textContent = tlCaption(n);
+    const cap = tl.querySelector(".c3-tl-cap"), name = tlCaption(n).replace(/^\d+\.\s*/, "");
+    cap.querySelector("b").textContent = n + " / " + N; cap.querySelector("span").textContent = name; cap.querySelector("small").textContent = tlWhy(n);
+    ed.flashPhase(n);
+    const pb = tl.querySelector(".c3-tl-play"); if (pb && !tlPlaying) pb.dataset.tipraw = n >= N ? s.tl_replay : s.tl_play;
     const sl = stMenu.querySelector("[data-st-phase]"); if (sl) { sl.value = n; sl.nextElementSibling.textContent = phaseLabel(n); }
   }
   const tlAt = () => Number(tl.querySelector("[data-tl-range]").value);
   function tlPlay(on) {
     tlPlaying = on; clearTimeout(tlTimer); cancelAnimationFrame(tlRaf);
-    const pb = tl.querySelector(".c3-tl-play"); pb.innerHTML = on ? IC.pause : IC.play; pb.dataset.tipraw = on ? s.tl_pause : s.tl_play;
+    const pb = tl.querySelector(".c3-tl-play"); pb.innerHTML = on ? IC.pause : IC.play; pb.dataset.tipraw = on ? s.tl_pause : tlAt() >= tlCount() ? s.tl_replay : s.tl_play;
     if (!on) return;
     if (tlAt() >= tlCount()) tlSet(1);
     const tick = () => { const n = tlAt() + 1; tlSet(n); if (n >= tlCount()) { tlPlay(false); return; } tlTimer = setTimeout(tick, 2800 / tlSpeed); };
@@ -556,8 +561,9 @@ export function createUI(root, opts) {
     tlRaf = requestAnimationFrame(spin);
   }
   // (its last phase is the finished building, in the finished view: the editor ends the phases there)
-  function tlOpen() { tlBuild(); tl.hidden = false; ed.frameBuilding(); tlSet(1); tlPlay(true); }
-  function tlClose() { tlPlay(false); tl.hidden = true; ed.setPhase(99); }
+  // (while it plays the scaffold is seen through: the walls going up behind it show)
+  function tlOpen() { tlBuild(); tl.hidden = false; ed.setSiteGhost(true); ed.frameBuilding(); tlSet(1); tlPlay(true); }
+  function tlClose() { tlPlay(false); tl.hidden = true; ed.setSiteGhost(false); ed.setPhase(99); }
   tl.addEventListener("click", (e) => {
     const go = e.target.closest("[data-tl-go]"); if (go) { tlPlay(false); tlSet(Number(go.dataset.tlGo)); return; }
     const b = e.target.closest("[data-tl]"); if (!b) return;
@@ -1018,7 +1024,7 @@ export function createUI(root, opts) {
         : r.type === "stairs" ? ["rise", "run", "width", "landing"] : r.type === "roof" ? ["pitch", "overhang", "thickness", "parapet"] : [];
       // a choice among words: a stair's shape, a roof's form, a wall's side
       const pick = (k, opts2) => `<label class="c3-row"><span>${esc(s["sz_" + k])}</span><select data-p="sizedpick" data-k="${k}">${opts2.map(v => `<option value="${v}"${(p[k] || opts2[0]) === v ? " selected" : ""}>${esc(s[k + "_" + v])}</option>`).join("")}</select></label>`;
-      const picks = r.type === "stairs" ? pick("shape", ["straight", "L", "U"]) : r.type === "roof" ? pick("form", ["flat", "shed", "gable", "hip"]) : r.type === "wall" && !p.closed ? pick("justify", ["axis", "left", "right"]) : "";
+      const picks = r.type === "stairs" ? pick("shape", ["straight", "L", "U"]) + pick("rail", ["bars", "glass"]) : r.type === "roof" ? pick("form", ["flat", "shed", "gable", "hip"]) : r.type === "wall" && !p.closed ? pick("justify", ["axis", "left", "right"]) : "";
       // a stair: its risers and treads, and whether 2R + G is within 60-65 cm (green) or not (red)
       const stairLine = r.type === "stairs" ? `<p class="${ms.ok ? "c3-good" : "c3-bad"}">${esc(s.stair_line.replace("{n}", ms.risers).replace("{r}", U.show(ms.riser, "cm", ui, 1)).replace("{g}", U.show(ms.tread, "cm", ui, 1)).replace("{b}", U.show(ms.blondel, "cm", ui, 1)))}</p>` : "";
       const sc0 = paramScope || (twins > 1 && K.KINDS[K.kindOf(o.kind)].together ? "all" : "one");

@@ -350,7 +350,10 @@ export function stairRails(p, opt = {}) {
       for (let i = 1; i <= q; i++) { const u = us[j] + d * i / (q + 1); bal.push(upright(...xy(u), zBase(u), zRail(u) - RAD, 2)); }
     }
   };
-  for (const fl of F) {
+  // each handrail's ends: it runs on 30 level past the first and the last step (TS 9111), and on a landing
+  // the rails of two flights on the same side are joined (one rail round the turn)
+  const ends = [];
+  F.forEach((fl, fi) => {
     const { ts, at, c0, c1, right } = fl, a0 = ts[0][0], z0 = ts[0][2], bL = ts.at(-1)[1], d = Math.sign(bL - a0) || 1, L = Math.abs(bL - a0);
     for (const side of ["left", "right"]) {
       const c = side === "right" ? right : right === c1 ? c0 : c1, cr = c === c1 ? c1 - IN : c0 + IN, out = c === c1 ? c1 + 8 : c0 - 8;
@@ -359,8 +362,13 @@ export function stairRails(p, opt = {}) {
       const zBase = (u) => ts[Math.max(0, Math.min(ts.length - 1, Math.floor(u / g)))][2] + fin;
       bars.push(rod(at(a0, zRail(0), cr), at(bL, zRail(L), cr), RAD));
       run(L, Math.hypot(1, r / g), (u) => at(s(u), 0, cr).slice(0, 2), zBase, zRail);
+      // (at the foot the rail ends on its post, over the first nosing: a run on into the hall would cut its way)
+      if (fi === F.length - 1) bars.push(rod(at(bL, zRail(L), cr), at(bL + d * 30, zRail(L), cr), RAD));
+      ends.push({ fi, side, start: at(a0, zRail(0), cr), end: at(bL, zRail(L), cr) });
     }
-  }
+  });
+  // (on a U stair the outer sides are 2 m apart across the landing: only the inner rails, along the gap, meet)
+  for (const e of ends) { if (sp.shape === "U" && e.side !== "right") continue; const n = ends.find(x => x.fi === e.fi + 1 && x.side === e.side); if (n) bars.push(rod(e.end, n.start, RAD)); }
   for (const e of E) {
     const L = Math.hypot(e.Q[0] - e.P[0], e.Q[1] - e.P[1]), t = [(e.Q[0] - e.P[0]) / L, (e.Q[1] - e.P[1]) / L];
     if (!openAt(e.side, [0.15, 0.5, 0.85].map(k => [e.P[0] + t[0] * L * k - e.n[0] * 8, e.P[1] + t[1] * L * k - e.n[1] * 8]))) continue;
@@ -555,7 +563,10 @@ export function roofParts(p) {
   for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
     if (!perp(i, j)) continue;
     const { Q, d } = crease(i, j), lw = lowest(i, Q, d, j);
-    for (const [ta, tb] of within(lineIn(back, Q, d), lw.lo, lw.hi)) {
+    for (let [ta, tb] of within(lineIn(back, Q, d), lw.lo, lw.hi)) {
+      // its foot cut back so that its corners stay inside the fascia
+      if (zU(...at(Q, d, ta)) < zU(...at(Q, d, tb))) ta += PURLIN.w; else tb -= PURLIN.w;
+      if (tb - ta < 10) continue;
       const A = at(Q, d, ta), B = at(Q, d, tb);
       hips.push(timber(A, B, PURLIN.w / 2, zU(...A) - hipDrop, zU(...B) - hipDrop, hipDeep));
     }
@@ -585,30 +596,42 @@ export function roofParts(p) {
   }
   // the purlins (aşık): one along each plane halfway up between the eaves and the top, under its rafters,
   // meeting the others at the hips; posts under them (on the slab) at most every 200
-  const purlins = [], caps = [];
+  const purlins = [], caps = [], soles = [];
   {
     const peaks = [];
     for (const { Q, d, lo, hi } of lines) for (const [ta, tb] of within(lineIn(o, Q, d), lo, hi)) peaks.push(at(Q, d, ta), at(Q, d, tb));
     if (apex) peaks.push(apex);
     if (!peaks.length) peaks.push(...o);
-    const zPeak = Math.max(...peaks.map(q => zOf(P, q[0], q[1])));
+    const zPeak = Math.max(...peaks.map(q => zOf(P, q[0], q[1]))), oh = p.overhang > 0 ? p.overhang : 0, zPlate = e + k * (oh + PLATE.inset);
     P.forEach((pl, i) => {
-      const gl = Math.hypot(pl[0], pl[1]); if (!(gl > 0) || zPeak - e < 60) return;
-      const g = [pl[0] / gl, pl[1] / gl], c = [-g[1], g[0]], zm = (e + zPeak) / 2, Q = [g[0] * (zm - pl[2]) / gl, g[1] * (zm - pl[2]) / gl];
+      const gl = Math.hypot(pl[0], pl[1]); if (!(gl > 0) || zPeak - zPlate < 60) return;
+      // halfway between the wall plate and the top (the rafters' two spans equal)
+      const g = [pl[0] / gl, pl[1] / gl], c = [-g[1], g[0]], zm = (zPlate + zPeak) / 2, Q = [g[0] * (zm - pl[2]) / gl, g[1] * (zm - pl[2]) / gl];
       const lw = lowest(i, Q, c), top = zm - D - hv - PURLIN.w / 2 * k;
       for (const [ta, tb] of within(lineIn(back, Q, c), lw.lo, lw.hi)) {
         if (tb - ta < 30) continue;
         purlins.push(timber(at(Q, c, ta), at(Q, c, tb), PURLIN.w / 2, top, top, PURLIN.h));
         const [pa, pb] = within(lineIn(postIn, Q, c), lw.lo, lw.hi).reduce((acc, r) => [Math.min(acc[0], r[0]), Math.max(acc[1], r[1])], [Infinity, -Infinity]);
-        if (pb > pa) postsAt(Q, c, Math.max(pa, ta), Math.min(pb, tb), () => top - PURLIN.h);
+        if (pb > pa) {
+          postsAt(Q, c, Math.max(pa, ta), Math.min(pb, tb), () => top - PURLIN.h);
+          // a sole plate on the slab under the row of posts: their load spread along it, not on one point
+          soles.push(timber(at(Q, c, Math.max(pa, ta) - 10), at(Q, c, Math.min(pb, tb) + 10), PLATE.w / 2, PLATE.h, PLATE.h, PLATE.h));
+        }
       }
     });
+    // a sole plate under the ridge purlin's posts too
+    for (const { Q, d, lo, hi } of lines) { if (!(hi - lo >= 1)) continue; for (const [ta, tb] of within(lineIn(postIn, Q, d), lo, hi)) soles.push(timber(at(Q, d, ta - 10), at(Q, d, tb + 10), PLATE.w / 2, PLATE.h, PLATE.h, PLATE.h)); }
     // the ridge's and the hips' cappings (mahya kiremidi): a rounded row on the covering along each crease
-    const capOn = (A, B) => { const zA = zOf(P, A[0], A[1]), zB = zOf(P, B[0], B[1]); return timber(A, B, CAP.w / 2, zA + CAP.h - 2, zB + CAP.h - 2, CAP.h); };
+    // a rounded row (a half-round tile, its centre a little under the crease, so it sits on both slopes)
+    const capOn = (A, B) => { const zA = zOf(P, A[0], A[1]), zB = zOf(P, B[0], B[1]); return rod([A[0], A[1], zA - 2], [B[0], B[1], zB - 2], CAP.w / 2, 12); };
     for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
       if (!perp(i, j) && !opp(i, j)) continue;
       const { Q, d } = crease(i, j), lw = lowest(i, Q, d, j);
-      for (const [ta, tb] of within(lineIn(o, Q, d), lw.lo, lw.hi)) if (tb - ta > 5) caps.push(capOn(at(Q, d, ta), at(Q, d, tb)));
+      // a hip's capping stops short of the corner (its width inside the covering's edges)
+      for (let [ta, tb] of within(lineIn(o, Q, d), lw.lo, lw.hi)) {
+        if (perp(i, j)) { if (zOf(P, ...at(Q, d, ta)) < zOf(P, ...at(Q, d, tb))) ta += CAP.w * 0.75; else tb -= CAP.w * 0.75; }
+        if (tb - ta > 5) caps.push(capOn(at(Q, d, ta), at(Q, d, tb)));
+      }
     }
   }
   // the rafters of each plane, straight up its slope, at most 50 apart across it; both its sides stay
@@ -636,7 +659,11 @@ export function roofParts(p) {
     if (!eave[i]) return;
     const b = o[(i + 1) % o.length], u = unit2(sub2(b, a)), nIn = [-u[1], u[0]], more = eave[(i + 1) % o.length] ? 12 : 0;
     fascia.push(timber([a[0] + nIn[0], a[1] + nIn[1]], [b[0] + nIn[0], b[1] + nIn[1]], 1, uE, uE, 20));
-    gutter.push(timber([a[0] - nIn[0] * 6, a[1] - nIn[1] * 6], [b[0] - nIn[0] * 6 + u[0] * more, b[1] - nIn[1] * 6 + u[1] * more], 6, uE + D * 0.5, uE + D * 0.5, 12));
+    // the gutter hung under the tiles' edge (they reach 2 into it), falling 3 per thousand from the middle of
+    // the eave to its ends, where the downpipes are
+    const ga = [a[0] - nIn[0] * 4, a[1] - nIn[1] * 4], gb = [b[0] - nIn[0] * 4 + u[0] * more, b[1] - nIn[1] * 4 + u[1] * more], gm = [(ga[0] + gb[0]) / 2, (ga[1] + gb[1]) / 2];
+    const fall = 0.003 * Math.hypot(gb[0] - ga[0], gb[1] - ga[1]) / 2, gz = uE - 1;
+    gutter.push(timber(ga, gm, 6, gz - fall, gz, 12), timber(gm, gb, 6, gz, gz - fall, 12));
   });
   // the insulation inside the wall plate, the posts through it
   const holes = posts.map(({ q }) => [[q[0] - POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] + POST.w / 2], [q[0] - POST.w / 2, q[1] + POST.w / 2]])
@@ -647,6 +674,7 @@ export function roofParts(p) {
   add("wallplate", "Taban / yastık", "Wall plate", TIMBER, [prism([plateOut, plateIn], 0, PLATE.h)]);
   add("ridge", "Mahya aşığı", "Ridge purlin", TIMBER, ridges);
   add("purlins", "Aşıklar", "Purlins", TIMBER, purlins);
+  add("soleplates", "Dikme altı taban tahtaları", "Sole plates", TIMBER, soles);
   add("ridgecap", "Mahya ve kırma kiremidi", "Ridge and hip tiles", "#9a4f3c", caps);
   add("posts", "Dikmeler", "Posts", TIMBER, posts.map(({ q, z }) => upright(q[0], q[1], 0, z, POST.w)));
   add("rafters", "Mertekler", "Rafters", TIMBER, [...rafters, ...hips]);

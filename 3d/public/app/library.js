@@ -46,6 +46,19 @@ function bar(a, b, ra, rb, n = 8) {
   const m = { v, f };
   return M.volume(m) < 0 ? { v, f: f.map(face => face.map(l => l.slice().reverse())) } : m;
 }
+// a worktop (w wide, d deep, its top at h, 4 thick, 3 proud at the front) with rectangular holes in it
+// ([x0, x1, y0, y1], side by side along x): boxes round them
+function topWithHoles(w, d, h, holes) {
+  const y0 = -d / 2 - 3, y1 = d / 2, out = [], xs = holes.slice().sort((a, b) => a[0] - b[0]);
+  let x = -w / 2;
+  for (const [a0, a1, b0, b1] of xs) {
+    if (a0 > x) out.push(block(x, y0, h - 4, a0 - x, y1 - y0, 4));
+    out.push(block(a0, y0, h - 4, a1 - a0, b0 - y0, 4), block(a0, b1, h - 4, a1 - a0, y1 - b1, 4));
+    x = a1;
+  }
+  if (w / 2 > x) out.push(block(x, y0, h - 4, w / 2 - x, y1 - y0, 4));
+  return out;
+}
 // a long leaf: a thin, pointed mass from base along dir, len long, w wide (a house plant's)
 function leaf(base, dir, len, w, rnd) {
   const m = foliage([0, 0, 0], w, w * 0.22, len / 2, rnd), d = M.norm(dir), [u, v] = M.basis(d);
@@ -88,10 +101,11 @@ export const ITEMS = {
       return [
         { part: "frame", mesh: join(bars), color: FRAME },
         { part: "glass", mesh: block(-w / 2 + t, -0.4, t, w - 2 * t, 0.8, h - 2 * t), color: GLASS, opacity: 0.35 },
-        // the outer sill (denizlik): 3 thick, 4 past the outer face and 3 past each jamb, a drip groove under
-        // its nose (1 x 1, 1.5 in from its edge); the inner sill 2 thick, 2 proud of the inner face
-        { part: "sill", name: { tr: "Denizlik", en: "Sill" }, mesh: alongX(dripSill(-d / 2 - 4, 0), -w / 2 - 3, w / 2 + 3), color: WHITE },
-        { part: "innersill", name: { tr: "İç denizlik", en: "Inner sill" }, mesh: block(-w / 2 - 2, 0, -2, w + 4, d / 2 + 2, 2), color: WHITE },
+        // the outer sill (denizlik): 3 thick, 10 past the outer face (4 past an insulated render) and 3 past each jamb, a
+        // drip groove under its nose (1 x 1, 1.5 in from its edge); the inner sill 2 thick, 5 proud of the inner
+        // face (2 past the plaster)
+        { part: "sill", name: { tr: "Denizlik", en: "Sill" }, mesh: alongX(dripSill(-d / 2 - 10, 0), -w / 2 - 3, w / 2 + 3), color: WHITE },
+        { part: "innersill", name: { tr: "İç denizlik", en: "Inner sill" }, mesh: block(-w / 2 - 2, 0, -2, w + 4, d / 2 + 5, 2), color: WHITE },
       ];
     },
   },
@@ -100,25 +114,33 @@ export const ITEMS = {
     // hinge: the side the (single) leaf hangs on; swing: into the room ("in", the side of +y) or out
     // floor: how much higher the finished floor is than the opening's bottom (the slab): the threshold
     // and the frame stand on the finished floor, the screed runs under them through the opening
-    kind: "wall", params: { width: 90, height: 210, frame: 5, depth: 20, leaf: "single", hinge: "left", swing: "in", floor: 0 },
-    make({ width: w, height: h, frame: t, depth: d, leaf, hinge, floor }) {
+    // finish: the plaster's thickness on each face: the frame (kasa) is as deep as the wall and its plaster,
+    // the architraves (pervaz, 7 x 1.5) cover its joint with the plaster on both faces
+    kind: "wall", params: { width: 90, height: 210, frame: 5, depth: 20, leaf: "single", hinge: "left", swing: "in", floor: 0, finish: 3 },
+    make({ width: w, height: h, frame: t, depth: d, leaf, hinge, floor, finish }) {
       // the threshold (eşik): a 2 cm stone plate across the wall, between the frames, its top the finished
       // floor (on the slab when no floor is laid); the leaf clears it; handles 100 over the floor
-      const TH = 2, F = Math.max(0, Math.min(30, floor || 0)), z0 = Math.max(0, F - TH), fd = Math.min(d, 12), lw = w - 2 * t - 1, lh = h - t - 1 - Math.max(F, TH), lz = Math.max(F, TH) + 0.5, hz = Math.max(F, 0) + 100;
+      const TH = 2, F = Math.max(0, Math.min(30, floor || 0)), z0 = Math.max(0, F - TH), fn = Math.max(0, Math.min(10, finish ?? 3)), fd = d + 2 * fn, lw = w - 2 * t - 1, lh = h - t - 1 - Math.max(F, TH), lz = Math.max(F, TH) + 0.5, hz = Math.max(F, 0) + 100;
       const frame = { part: "frame", mesh: join([block(-w / 2, -fd / 2, h - t, w, fd, t), block(-w / 2, -fd / 2, z0, t, fd, h - t - z0), block(w / 2 - t, -fd / 2, z0, t, fd, h - t - z0)]), color: FRAME };
+      const AW = 7, AT = 1.5, arch = [];
+      for (const sy of [-1, 1]) {
+        const y = sy > 0 ? fd / 2 : -fd / 2 - AT;
+        arch.push(block(-w / 2 - AW + 1, y, F, AW, AT, h - F + AW - 1), block(w / 2 - 1, y, F, AW, AT, h - F + AW - 1), block(-w / 2 + 1, y, h - 1, w - 2, AT, AW));
+      }
+      const architrave = { part: "architrave", name: { tr: "Pervaz", en: "Architrave" }, mesh: join(arch), color: FRAME };
       const sill = { part: "threshold", name: { tr: "Eşik", en: "Threshold" }, mesh: block(-w / 2 + t, -d / 2, z0, w - 2 * t, d, TH), color: STONE };
-      if (leaf === "double") return [frame, sill,
+      if (leaf === "double") return [frame, architrave, sill,
         { part: "leaf", mesh: join([block(-w / 2 + t + 0.5, -2, lz, lw / 2 - 0.5, 4, lh), block(0.5, -2, lz, lw / 2 - 0.5, 4, lh)]), color: WOOD },
         { part: "handle", mesh: join([cyl(-4, -5, hz, 1.2, 3), cyl(4, -5, hz, 1.2, 3)]), color: METAL }];
       if (leaf === "sliding") {
         // the leaf beside the opening on the inner face, open, on its rail, as wide as the opening
         const y = d / 2 + 4, sx = hinge === "right" ? 1 : -1, sw = w + 4;   // clear of the wall's plaster
-        return [frame, sill,
+        return [frame, architrave, sill,
           { part: "leaf", mesh: block(sx > 0 ? w / 2 - 2 : -w / 2 - sw + 2, y, F + 0.5, sw, 4, h + 1 - F), color: WOOD },
           { part: "rail", mesh: block(-w / 2 - (sx < 0 ? sw : 0), y - 1, h + 2, w + sw, 6, 4), color: METAL }];
       }
       const hx = hinge === "right" ? -1 : 1;
-      return [frame, sill,
+      return [frame, architrave, sill,
         { part: "leaf", mesh: block(-w / 2 + t + 0.5, -2, lz, lw, 4, lh), color: WOOD },
         { part: "handle", mesh: join([cyl(hx * (w / 2 - t - 8), -5, hz, 1.2, 3), cyl(hx * (w / 2 - t - 8), 2, hz, 1.2, 3)]), color: METAL }];
     },
@@ -174,7 +196,7 @@ export const ITEMS = {
     make({ width: w, depth: d, height: h, doors }) {
       const n = Math.max(1, Math.min(4, Math.round(doors))), dw = w / n, fronts = [], handles = [];
       for (let i = 0; i < n; i++) {
-        fronts.push(block(-w / 2 + i * dw + 0.3, -d / 2 - 2, 8, dw - 0.6, 2, h - 9));
+        fronts.push(block(-w / 2 + i * dw + 0.3, -d / 2 - 2.2, 8, dw - 0.6, 2, h - 9));
         const hx = -w / 2 + i * dw + (i % 2 ? 5 : dw - 5);
         handles.push(block(hx - 0.8, -d / 2 - 4, h / 2 - 15, 1.6, 2, 30));
       }
@@ -199,7 +221,7 @@ export const ITEMS = {
     make({ width: w, depth: d, height: h, doors }) {
       const n = Math.max(1, Math.min(8, Math.round(doors))), dw = w / n, fronts = [], handles = [];
       for (let i = 0; i < n; i++) {
-        fronts.push(block(-w / 2 + i * dw + 0.3, -d / 2 - 2, 10, dw - 0.6, 2, h - 14));
+        fronts.push(block(-w / 2 + i * dw + 0.3, -d / 2 - 2.2, 10, dw - 0.6, 2, h - 14));
         handles.push(block(-w / 2 + i * dw + dw / 2 - 8, -d / 2 - 4, h - 12, 16, 2, 1.5));
       }
       return [
@@ -261,12 +283,14 @@ export const ITEMS = {
   sink: {
     kind: "floor", params: { width: 120, depth: 60, height: 90 },
     make({ width: w, depth: d, height: h }) {
+      const holes = [[-w / 2 + 8, -w / 2 + 48, -d / 2 + 8, d / 2 - 10], [-w / 2 + 52, -w / 2 + 84, -d / 2 + 8, d / 2 - 10]];
       return [
         { part: "body", mesh: join([block(-w / 2, -d / 2, 10, w, d, h - 14), block(-w / 2, -d / 2 + 6, 0, w, d - 6, 10)]), color: WHITE },
-        { part: "top", mesh: block(-w / 2, -d / 2 - 3, h - 4, w, d + 3, 4), color: "#4d4f53" },
-        { part: "bowls", mesh: join([block(-w / 2 + 8, -d / 2 + 8, h - 0.4, 40, d - 18, 0.6), block(-w / 2 + 52, -d / 2 + 8, h - 0.4, 32, d - 18, 0.6)]), color: METAL },
-        { part: "tap", mesh: join([cyl(-w / 2 + 48, d / 2 - 6, h, 1.5, 25), block(-w / 2 + 46.5, d / 2 - 24, h + 22, 3, 18, 2)]), color: METAL },
-        { part: "doors", mesh: join([0, 1].map(i => block(-w / 2 + i * w / 2 + 0.3, -d / 2 - 2, 10, w / 2 - 0.6, 2, h - 14))), color: "#c9d3dc" },
+        // the worktop with the two bowls let into it (each an open box 16 deep under its hole)
+        { part: "top", mesh: join(topWithHoles(w, d, h, holes)), color: "#4d4f53" },
+        { part: "bowls", mesh: join(holes.flatMap(([x0, x1, y0, y1]) => [block(x0, y0, h - 20, x1 - x0, y1 - y0, 1), block(x0, y0, h - 19, 1, y1 - y0, 15), block(x1 - 1, y0, h - 19, 1, y1 - y0, 15), block(x0 + 1, y0, h - 19, x1 - x0 - 2, 1, 15), block(x0 + 1, y1 - 1, h - 19, x1 - x0 - 2, 1, 15)])), color: METAL },
+        { part: "tap", mesh: join([cyl(-w / 2 + 48, d / 2 - 6, h, 1.5, 17), block(-w / 2 + 46.5, d / 2 - 22, h + 14, 3, 16, 2)]), color: METAL },
+        { part: "doors", mesh: join([0, 1].map(i => block(-w / 2 + i * w / 2 + 0.3, -d / 2 - 2.2, 10, w / 2 - 0.6, 2, h - 14))), color: "#c9d3dc" },
       ];
     },
   },
@@ -366,6 +390,102 @@ export const ITEMS = {
         { part: "doors", mesh: join([0, 1].map(i => block(-w / 2 + i * w / 2 + 0.3, -d / 2, 9, w / 2 - 0.6, 2, h - 10))), color: "#c9b79f" },
         { part: "hooks", mesh: join([block(-w / 2, d / 2 - 2, h + 60, w, 2, 10), ...[-0.35, 0, 0.35].map(k => block(k * w - 1.5, d / 2 - 8, h + 62, 3, 6, 3))]), color: WOOD },
       ];
+    },
+  },
+  // ---- the bathroom's and the rooms' fittings: hung on a wall (their origin on the floor under them)
+  mirror: {
+    // a mirror over a basin: its bottom 110 over the floor, a shelf under it
+    kind: "floor", params: { width: 60, height: 80, at: 110 },
+    make({ width: w, height: h, at }) {
+      return [
+        { part: "frame", mesh: block(-w / 2, -1.5, at, w, 1.5, h), color: "#c9ccd0" },
+        { part: "glass", mesh: block(-w / 2 + 2, -2, at + 2, w - 4, 0.6, h - 4), color: "#c7dbe6" },
+        { part: "shelf", mesh: block(-w / 2, -13, at - 4, w, 12, 2), color: WHITE },
+      ];
+    },
+  },
+  washer: {
+    kind: "floor", params: { width: 60, depth: 60, height: 85 },
+    make({ width: w, depth: d, height: h }) {
+      return [
+        { part: "body", mesh: block(-w / 2, -d / 2 + 1, 0, w, d - 1, h), color: "#eef0f2" },
+        { part: "doors", mesh: move({ v: M.cylinder(w * 0.28, 2, 24).v.map(([x, y, z]) => [x, z, y]), f: M.cylinder(w * 0.28, 2, 24).f.map(f => f.map(l => l.slice().reverse())) }, [0, -d / 2 - 1, h * 0.45]), color: "#9fb2c0" },
+        { part: "top", mesh: block(-w / 2 + 3, -d / 2 - 0.5, h - 12, w * 0.45, 1, 8), color: "#c9ccd0" },
+      ];
+    },
+  },
+  radiator: {
+    // a panel radiator under a window: 10 over the floor, 60 high, its valves at the ends
+    kind: "floor", params: { width: 100, height: 60, depth: 10, at: 10, form: "panel" },
+    make({ width: w, height: h, depth: d, at, form }) {
+      if (form === "towel") {
+        // a towel radiator (havlupan): two uprights, round bars every 6 between them
+        const bars = [];
+        for (let z = at + 4; z < at + h - 2; z += 6) bars.push(block(-w / 2 + 3, -1.2, z, w - 6, 2.4, 2.4));
+        return [
+          { part: "body", mesh: join([block(-w / 2, -2, at, 3, 4, h), block(w / 2 - 3, -2, at, 3, 4, h), ...bars]), color: "#f2f2ef" },
+          { part: "handles", mesh: join([block(-w / 2, -2, 0, 3, 3, at), block(w / 2 - 3, -2, 0, 3, 3, at)]), color: METAL },
+        ];
+      }
+      const fins = [];
+      for (let x = -w / 2 + 2; x < w / 2 - 2; x += 5) fins.push(block(x, -d / 2 - 0.4, at + 4, 1.2, 0.4, h - 8));
+      return [
+        { part: "body", mesh: join([block(-w / 2, -d / 2, at, w, d, h), ...fins]), color: "#f2f2ef" },
+        { part: "handles", mesh: join([block(-w / 2 - 4, -2, at - 6, 3, 3, 8), block(w / 2 + 1, -2, at - 6, 3, 3, 8), block(-w / 2 - 4, -2, 0, 3, 3, at - 6), block(w / 2 + 1, -2, 0, 3, 3, at - 6)]), color: METAL },
+      ];
+    },
+  },
+  ceilinglight: {
+    // a flat light on the ceiling: its origin on the floor, its face at the ceiling's height less 2
+    kind: "floor", params: { width: 40, height: 270 },
+    make({ width: w, height: h }) {
+      return [{ part: "body", mesh: cyl(0, 0, h - 8, w / 2, 6, 24), color: "#f7f5ee" }, { part: "top", mesh: cyl(0, 0, h - 2, w / 2 * 0.4, 2, 16), color: "#c9ccd0" }];
+    },
+  },
+  pendant: {
+    // a pendant over a table: hung 75 over it (the shade's bottom 150 over the floor) from the ceiling
+    kind: "floor", params: { width: 40, height: 270, at: 150 },
+    make({ width: w, height: h, at }) {
+      const sh = M.cylinder(w / 2, 22, 24), shade = { v: sh.v.map(([x, y, z]) => { const k = 0.35 + 0.65 * (1 - z / 22); return [x * k, y * k, z + at]; }), f: sh.f };
+      return [
+        { part: "body", mesh: shade, color: "#3b3e42" },
+        { part: "top", mesh: join([cyl(0, 0, at + 22, 0.5, h - at - 24, 6), cyl(0, 0, h - 2, 6, 2, 16)]), color: "#2a2c30" },
+      ];
+    },
+  },
+  shrub: {
+    // a shrub (form: ball) or a clipped hedge (form: hedge, as long as its width), soft, on the ground
+    kind: "floor", params: { width: 80, height: 90, form: "ball", seed: 0 },
+    make({ width: w, height: h, form, seed }) {
+      const rnd = seeded(w * 3 + h * 7 + (seed || 0) * 11), dark = [], light = [];
+      if (form === "hedge") {
+        // a clipped hedge: one boxy mass 50 thick, its top softened by a row of overlapping rounded masses
+        const n = Math.max(1, Math.round(w / 35)), dx = w / n;
+        dark.push(block(-w / 2, -25, 0, w, 50, h - 12));
+        for (let i = 0; i < n; i++) dark.push(foliage([-w / 2 + dx * (i + 0.5), 0, h - 14], dx * 0.75, 27, 14, rnd));
+      } else {
+        dark.push(foliage([0, 0, h * 0.5], w / 2, w / 2, h / 2, rnd));
+        for (let i = 0; i < 3; i++) { const a = i * 2.1 + rnd(), r = w * 0.22; light.push(foliage([Math.cos(a) * r, Math.sin(a) * r, h * (0.45 + rnd() * 0.2)], w * 0.28, w * 0.28, h * 0.3, rnd)); }
+      }
+      return [{ part: "crown", mesh: join(dark), color: form === "hedge" ? "#4f7f3e" : LEAF, smooth: 80 }, ...(light.length ? [{ part: "crown_light", mesh: join(light), color: LEAF_LIGHT, smooth: 80 }] : [])];
+    },
+  },
+  dishwasher: {
+    // under the worktop: its front panel, a control strip, the worktop over it
+    kind: "floor", params: { width: 60, depth: 60, height: 90 },
+    make({ width: w, depth: d, height: h }) {
+      return [
+        { part: "body", mesh: join([block(-w / 2, -d / 2, 10, w, d, h - 14), block(-w / 2, -d / 2 + 6, 0, w, d - 6, 10)]), color: WHITE },
+        { part: "top", mesh: block(-w / 2, -d / 2 - 3, h - 4, w, d + 3, 4), color: "#4d4f53" },
+        { part: "doors", mesh: block(-w / 2 + 0.3, -d / 2 - 2.2, 10, w - 0.6, 2, h - 22), color: "#e4e7ea" },
+        { part: "handles", mesh: block(-w / 2 + 0.3, -d / 2 - 2.6, h - 12, w - 0.6, 2.4, 7), color: "#3b3e42" },
+      ];
+    },
+  },
+  rug: {
+    kind: "floor", params: { width: 200, depth: 140, height: 1 },
+    make({ width: w, depth: d, height: h }) {
+      return [{ part: "body", mesh: block(-w / 2, -d / 2, 0.2, w, d, h), color: "#9a7f6b" }, { part: "top", mesh: block(-w / 2 + 8, -d / 2 + 8, 0.25, w - 16, d - 16, h + 0.1), color: "#c4ad92" }];
     },
   },
   plant: {
@@ -490,4 +610,4 @@ export function make(type, params) {
 }
 export const keyOf = (type, params) => type + ":" + Object.entries(paramsOf(type, params)).map(([k, v]) => k + "=" + (typeof v === "string" ? v : Math.round(v * 1000) / 1000)).join(",");
 // a door's options, for the panel
-export const DOOR_OPTIONS = { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"], form: ["round", "spread", "column", "cone"] };
+export const DOOR_OPTIONS = { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"], form: ["round", "spread", "column", "cone", "ball", "hedge", "panel", "towel"] };

@@ -8,7 +8,7 @@ export const WALL_MATERIALS = {
   tugla_dolu: { tr: "Dolu tuğla", en: "Solid brick", unit: [19, 5.5], joint: 1, color: "#b2563a", jointColor: "#ddd2c2" },
   bims: { tr: "Bims blok", en: "Pumice block", unit: [39, 19], joint: 1, color: "#b8b3aa", jointColor: "#d9d4ca" },
   briket: { tr: "Briket", en: "Concrete block", unit: [39, 19], joint: 1, color: "#a7a49d", jointColor: "#cfccc5" },
-  betonarme: { tr: "Betonarme perde", en: "Reinforced concrete wall", unit: null, joint: 0, color: "#bcb8b0", jointColor: "#bcb8b0" },
+  betonarme: { tr: "Betonarme perde", en: "Reinforced concrete wall", unit: null, joint: 0, color: "#a9abab", jointColor: "#a9abab" },
 };
 // finishes, from the core outwards (t: thickness)
 export const FINISHES = {

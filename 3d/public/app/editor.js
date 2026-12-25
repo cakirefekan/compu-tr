@@ -736,7 +736,8 @@ export function createEditor(el, opts = {}) {
   // the ground with a pit cut out of it, round the footings' lean concrete 60 wider for working room, its
   // sides battered 2 down to 1 across, and the spoil heaped on the site behind the house. Made once (a
   // boolean) and kept while the ground and the footings stay as they are.
-  let pitCache = null, pitBusy = null;
+  let pitCache = null, pitBusy = null, wallTops = new Map();
+  const wipCache = new Map(), wipBusy = new Set();
   const pitHeap = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x8f7556, roughness: 1, metalness: 0, flatShading: true }));
   pitHeap.visible = false; pitHeap.castShadow = true; pitHeap.receiveShadow = true; objRoot.add(pitHeap);
   function pitKey() {
@@ -781,6 +782,32 @@ export function createEditor(el, opts = {}) {
       if (pc) { const g = new THREE.BufferGeometry(), tr = M.triangulate(pc.heap), pos = []; for (const t of tr.tris) for (const i of t) pos.push(...pc.heap.v[i]); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); pitHeap.geometry.dispose(); pitHeap.geometry = g; }
       pitHeap.visible = !!pc;
     }
+    // the walls being laid (in the walls' phase): the lower storeys' done, of the top storey's walls one in
+    // four half built and one in four three quarters (cut at a course of 25), the rest done; a lintel shows
+    // once its wall has reached it
+    {
+      const lv = phaseLv || levelsNow(), N = Math.max(1, lv.length - 1), sts = storeysUp(), topSt = sts.at(-1);
+      const want = shownPhase() === 2 * N + 4 && !maquette && topSt;
+      const tops = new Map();
+      if (want) scene.objects.filter(o => o.kind === "wall" && R.isSized(o.recipe) && !hiddenOf(o) && onStorey(o, topSt)).sort((a, b) => (a.id < b.id ? -1 : 1)).forEach((o, i) => {
+        const fr = i % 4 === 0 ? 0.5 : i % 4 === 2 ? 0.75 : 1; if (fr >= 1) return;
+        const z0 = o.pos[2], H = o.recipe.params.height || 0; tops.set(o.id, r4(z0 + Math.max(1, Math.round(fr * H / 25)) * 25));
+      });
+      wallTops = tops;
+      for (const o of scene.objects.filter(x => x.kind === "wall")) {
+        const it = items.get(o.id); if (!it) continue;
+        const h = tops.get(o.id);
+        if (h != null && it._wip !== h) {
+          const key = o.id + ":" + h, c = wipCache.get(key);
+          if (c && c.mesh === o.mesh) { build({ ...o, mesh: c.part }); items.get(o.id)._wip = h; }
+          else if (!wipBusy.has(key)) {
+            wipBusy.add(key);
+            const W = worldV(o.id), B = M.bounds(W), cut = frustum(B.lo[0] - 5, B.hi[0] + 5, B.lo[1] - 5, B.hi[1] + 5, B.lo[2] - 5, h - B.lo[2] + 5, 0, 0);
+            boolean("intersection", [{ v: W, f: o.mesh.f }, cut]).then(r => { wipCache.set(key, { mesh: o.mesh, part: SC.toLocal(o, r) }); }).catch(() => { }).finally(() => { wipBusy.delete(key); applyDim(); invalidate(); });
+          }
+        } else if (h == null && it._wip != null) build(o);
+      }
+    }
     // a plot on a terrain: its sheet is not drawn (it would cut through the slope), its edge lies on the ground
     // (drawZone); it can still be picked
     const plotOnGround = terrainShown();
@@ -798,7 +825,8 @@ export function createEditor(el, opts = {}) {
       // the coats (render, plaster, tiles) the other way round: not in the bare structure
       // (on a plan a swinging door's leaf is drawn open by its symbol, not shut in the wall)
       const leafShut = planCut && o.part === "leaf" && (() => { const d = objById(o.parent); return d && d.kind === "door" && (d.recipe?.params?.leaf || "single") !== "sliding"; })();
-      it.group.visible = !hiddenOf(o) && (o.kind !== "lintel" || wallView === "raw") && !(isCoat(o) && wallView === "raw") && builtBy(o) && !leafShut;
+      const unlaid = o.kind === "lintel" && o.part !== "drop" && wallTops.has(o.parent) && (() => { const w = worldV(o.id); return w.length && M.bounds(w).lo[2] > wallTops.get(o.parent) - 1; })();
+      it.group.visible = !hiddenOf(o) && (o.kind !== "lintel" || wallView === "raw") && !(isCoat(o) && wallView === "raw") && builtBy(o) && !leafShut && !unlaid;
       if (o.kind === "column") { const top = it.group.visible ? columnShownTop(o) : null, w = worldV(o.id), bb = w.length ? M.bounds(w) : null; it.group.scale.z = top != null && bb && bb.hi[2] > bb.lo[2] ? Math.max(0.01, (top - bb.lo[2]) / (bb.hi[2] - bb.lo[2])) : 1; }
       for (const mat of [].concat(it.mesh.material)) {
         mat.transparent = out || glass; mat.opacity = out ? 0.22 : glass ? (o.kind === "room" ? 0.28 : pit ? 0.25 : o.opacity) : 1; mat.depthWrite = !(out || glass);
@@ -5130,11 +5158,14 @@ export function createEditor(el, opts = {}) {
     return shown >= b.hi[2] - 1 ? null : shown;
   }
   // shown at the phase reached: what is built by then (a temporary guard only until the end)
-  // (the "Kaba inşaat" view of a finished model shows it as the raw works leave it: the frame, the walls, the
-  // roof, the window and door frames set, the scaffold still up and the well's guard on; no finishes, no
-  // furniture)
+  // (the "Kaba inşaat" view of a finished model shows the site while the walls are laid: the frame up, the
+  // ground storey's walls done, some of the top storey's half built, the scaffold up, the guards on the top
+  // slab and round the well; no roof, no frames, no finishes)
+  // the phase shown: the one chosen, or in the "Kaba inşaat" view of a finished model the walls' (the frame
+  // up, the walls being laid, the scaffold standing)
+  const shownPhase = () => { const lv0 = phaseLv || levelsNow(), N0 = Math.max(1, lv0.length - 1); return phase === 99 && wallView === "raw" ? 2 * N0 + 4 : phase; };
   const builtBy = (o) => {
-    const lv0 = phaseLv || levelsNow(), N0 = Math.max(1, lv0.length - 1), P = phase === 99 && wallView === "raw" ? 2 * N0 + 6 : phase;
+    const lv0 = phaseLv || levelsNow(), N0 = Math.max(1, lv0.length - 1), P = shownPhase();
     const ph = phaseOf(o); if (ph > P) return false;
     if (o.part === "scaffold") return P !== 99;
     if (o.part === "props") return P < 2 * N0 + 4;
@@ -5188,18 +5219,24 @@ export function createEditor(el, opts = {}) {
       let t0 = Math.max(0, tg - gp.width / 2 - BAND.bear), t1 = Math.min(Lw || Infinity, tg + gp.width / 2 + BAND.bear);
       if (t0 < 25) t0 = 0;
       if (Lw && Lw - t1 < 25) t1 = Lw;
-      spans.push({ t0, t1, head, g });
+      spans.push({ t0, t1, o0: tg - gp.width / 2, o1: tg + gp.width / 2, head, g });
     }
     // the wall's top (the beam's underside) over its floor: a course of less than 25 cm over a lintel is not
     // laid either: there the lintel is a drop of the beam (sarkit), cast with it in one piece down to the head
     const topRel = (z0 - floor) + p.height;
     spans.sort((a, b) => a.head - b.head || a.t0 - b.t0);
     const runs = [];
-    for (const sp of spans) { const last = runs[runs.length - 1]; if (last && Math.abs(last.head - sp.head) < 2 && sp.t0 <= last.t1 + 1) last.t1 = Math.max(last.t1, sp.t1); else runs.push({ ...sp }); }
+    for (const sp of spans) { const last = runs[runs.length - 1]; if (last && Math.abs(last.head - sp.head) < 2 && sp.t0 <= last.t1 + 1) { last.t1 = Math.max(last.t1, sp.t1); last.o0 = Math.min(last.o0, sp.o0); last.o1 = Math.max(last.o1, sp.o1); } else runs.push({ ...sp }); }
+    // the beams over the wall (their underside at its top): a drop hangs only from a beam, not from a slab
+    const zTop = floor + topRel, overBeams = scene.objects.filter(x => x.kind === "beam" && !x.part && !hiddenOf(x) && x.mesh.v.length).map(x => M.bounds(worldV(x.id))).filter(b => Math.abs(b.lo[2] - zTop) < 3);
+    const underBeam = (t) => { const q = [A[0] + u[0] * t, A[1] + u[1] * t]; return overBeams.some(b => q[0] > b.lo[0] - 2 && q[0] < b.hi[0] + 2 && q[1] > b.lo[1] - 2 && q[1] < b.hi[1] + 2); };
     for (const r of runs) {
       // a box along the axis from t0 to t1, its bottom at the head, in the first guest's frame
       const g = r.g, a = (g.rot[2] || 0) * Math.PI / 180, gx = [Math.cos(a), Math.sin(a)], sgn = gx[0] * u[0] + gx[1] * u[1] >= 0 ? 1 : -1;
-      const drop = topRel - (r.head + BAND.h) < 25 && topRel - r.head > BAND.h, hl = drop ? topRel - r.head : BAND.h;
+      // (under a slab with no beam: a lintel laid with the wall, up to the slab; a drop spans the opening only,
+      // the wall beside it goes up to the beam)
+      const narrow = topRel - (r.head + BAND.h) < 25 && topRel - r.head > BAND.h, drop = narrow && underBeam((r.o0 + r.o1) / 2), hl = narrow ? topRel - r.head : BAND.h;
+      if (drop) { r.t0 = Math.max(0, r.o0); r.t1 = Lw ? Math.min(Lw, r.o1) : r.o1; }
       // across the wall on its axis (an opening may sit off it: a door flush with a face), a drop as wide as
       // the beam over it is deep
       const n = [-u[1], u[0]], gy = [-Math.sin(a), Math.cos(a)], off = -(((g.pos[0] - A[0]) * n[0] + (g.pos[1] - A[1]) * n[1])) * (gy[0] * n[0] + gy[1] * n[1]);

@@ -252,7 +252,7 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   assert.deepEqual(R.roofParts(P({ form: "flat" })), []);
   assert.deepEqual(R.roofParts(P({ pitch: 0 })), []);
   const parts = R.roofParts(P({})), by = Object.fromEntries(parts.map(x => [x.part, x]));
-  assert.deepEqual(parts.map(x => x.part), ["insulation", "wallplate", "ridge", "purlins", "ridgecap", "posts", "rafters", "fascia", "gutter"]);
+  assert.deepEqual(parts.map(x => x.part), ["insulation", "wallplate", "ridge", "purlins", "soleplates", "ridgecap", "posts", "rafters", "fascia", "gutter"]);
   for (const x of parts) {
     assert.ok(M.isClosed(x.mesh) && M.volume(x.mesh) > 0, x.part);
     assert.ok(x.name.tr && x.name.en && /^#[0-9a-f]{6}$/.test(x.color), x.part);
@@ -284,16 +284,19 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   assert.equal(by.purlins.mesh.v.length, 2 * 8);
   for (const y of [100, 300]) assert.ok(by.purlins.mesh.v.some(v => Math.abs(v[1] - y) < 6), "a purlin at y " + y);
   // the cappings along the ridge, on the covering
-  assert.ok(B("ridgecap").lo[2] > e + 200 * k - 10);
+  // (a half-round row: its centre just under the crease, its top 10 over the tiles)
+  assert.ok(B("ridgecap").lo[2] > e + 200 * k - 16 && B("ridgecap").hi[2] > e + 200 * k + 8);
   const px = [...new Set(by.posts.mesh.v.map(v => Math.round(v[0])))].sort((a, b) => a - b);
   for (let i = 2; i < px.length; i += 2) assert.ok(px[i] - px[i - 2] <= 200 + 1e-6);
   // the fascia along the two eaves under the covering's edge, the gutter outside them
-  assert.equal(by.fascia.mesh.v.length, 2 * 8); assert.equal(by.gutter.mesh.v.length, 2 * 8);
+  assert.equal(by.fascia.mesh.v.length, 2 * 8); assert.equal(by.gutter.mesh.v.length, 4 * 8);
   near(B("fascia").lo[1], 0); near(B("fascia").hi[2], e - D); near(B("fascia").lo[2], e - D - 20);
-  near(B("gutter").lo[1], -12); near(B("gutter").hi[1], 412); near(B("gutter").hi[2], e - D / 2); near(B("gutter").lo[2], e - D / 2 - 12);
+  near(B("gutter").lo[1], -10); near(B("gutter").hi[1], 410); near(B("gutter").hi[2], e - D - 1);
+  // falling to the ends: 3 per thousand over half the eave
+  near(B("gutter").lo[2], e - D - 1 - 12 - 0.003 * 600 / 2, 1e-6);
   // with an overhang the eaves go out with it
   const ob = M.bounds(R.roofParts(P({ overhang: 50 })).find(x => x.part === "gutter").mesh.v);
-  near(ob.lo[1], -62); near(ob.lo[0], -50);
+  near(ob.lo[1], -60); near(ob.lo[0], -50);
   // hip: rafters (shorter on the hip planes) and hip rafters, all under the covering; a ridge purlin, 2 posts
   {
     const hp = R.roofParts(P({ form: "hip" })), hb = Object.fromEntries(hp.map(x => [x.part, x]));
@@ -301,7 +304,7 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
     for (const x of hp) if (x.part !== "fascia" && x.part !== "gutter" && x.part !== "ridgecap") assert.ok(x.mesh.v.every(v => v[2] <= topH(v[0], v[1]) - D + 1e-6), "hip " + x.part);
     assert.equal(hb.posts.mesh.v.length, 8 * 8); assert.equal(hb.fascia.mesh.v.length, 4 * 8);
     // the purlins go round, meeting at the hips (one post where two meet); 4 rows of cappings (ridge and hips)
-    assert.equal(hb.purlins.mesh.v.length, 4 * 8); assert.equal(hb.ridgecap.mesh.v.length, 5 * 8);
+    assert.equal(hb.purlins.mesh.v.length, 4 * 8); assert.equal(hb.ridgecap.mesh.v.length, 5 * 24);
     const rb = M.bounds(hb.ridge.mesh.v); near(rb.lo[0], 200); near(rb.hi[0], 400);
     // the rafters of an end (hip) plane are no longer than its depth to the hip
     const jacks = [], n = hb.rafters.mesh.v.length / 8;
@@ -316,7 +319,7 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   {
     const sp = Object.fromEntries(R.roofParts(P({ form: "shed" })).map(x => [x.part, x]));
     const rb = M.bounds(sp.ridge.mesh.v); near((rb.lo[1] + rb.hi[1]) / 2, 400 - 35);
-    assert.equal(sp.fascia.mesh.v.length, 8); near(M.bounds(sp.gutter.mesh.v).lo[1], -12);
+    assert.equal(sp.fascia.mesh.v.length, 8); near(M.bounds(sp.gutter.mesh.v).lo[1], -10);
   }
   // an L-shaped house: closed parts all the same
   for (const form of ["shed", "gable", "hip"]) for (const x of R.roofParts(P({ form, overhang: 30, outline: [[0, 0], [800, 0], [800, 300], [300, 300], [300, 600], [0, 600]] })))

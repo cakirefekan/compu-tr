@@ -42,15 +42,15 @@ for (const leaf of ["single", "double", "sliding"]) {
 // its inner sill 2 proud of the inner face
 {
   const parts = L.make("window", { width: 120, depth: 20 }), sill = parts.find(p => p.part === "sill"), inner = parts.find(p => p.part === "innersill");
-  assert.deepEqual(r6(M.bounds(sill.mesh.v)), [[-63, -14, -3], [63, 0, 0]]);
-  near1(M.volume(sill.mesh), 126 * 14 * 3 - 126 * 1 * 1);
+  assert.deepEqual(r6(M.bounds(sill.mesh.v)), [[-63, -20, -3], [63, 0, 0]]);
+  near1(M.volume(sill.mesh), 126 * 20 * 3 - 126 * 1 * 1);
   assert.ok(sill.mesh.f.length === 10, "the groove's faces");
   // the groove is outside the wall face
   assert.ok(sill.mesh.v.filter(v => v[2] > -2.5 && v[2] < -1.5).every(v => v[1] < -10));
   assert.ok(inner && inner.name.tr === "İç denizlik");
-  assert.deepEqual(r6(M.bounds(inner.mesh.v)), [[-62, 0, -2], [62, 12, 0]]);
+  assert.deepEqual(r6(M.bounds(inner.mesh.v)), [[-62, 0, -2], [62, 15, 0]]);
 }
-assert.deepEqual(L.DOOR_OPTIONS, { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"], form: ["round", "spread", "column", "cone"] });
+assert.deepEqual(L.DOOR_OPTIONS, { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"], form: ["round", "spread", "column", "cone", "ball", "hedge", "panel", "towel"] });
 // a tree: closed parts; its trunk runs up into the crown (no gap), the crown as wide as asked
 for (const form of L.DOOR_OPTIONS.form) {
   const ps = L.make("tree", { height: 600, crown: 420, form }), trunk = ps.find(p => p.part === "trunk"), crown = M.bounds(ps.filter(p => p.part !== "trunk").flatMap(p => p.mesh.v));

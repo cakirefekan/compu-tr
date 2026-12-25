@@ -32,7 +32,8 @@ const LW100 = { cut: 0.5, cutThin: 0.35, seen: 0.25, furniture: 0.13, above: 0.1
 const LW50 = { ...LW100, cut: 0.7, cutThin: 0.5, seen: 0.35, furniture: 0.18, above: 0.25, dash: "3 1.5", glass: 0.18, leaf: 0.35, arc: 0.18, dim: 0.18, tick: 0.5, hatch: 0.13 };
 const GUESTS = new Set(["window", "door", "opening"]);
 // never on a plan: lintels and tie beams (lento, hatıl) sit in the wall, rebar and footings belong to other drawings
-const NOT_DRAWN = new Set(["lintel", "rebar", "foundation"]);
+// (the finishes, laid as layers, are drawn from the walls' own finish lists at 1/50; never twice)
+const NOT_DRAWN = new Set(["lintel", "rebar", "foundation", "layer"]);
 // sanitary and kitchen fixtures: drawn as their plan symbols, not as the edges of their parts
 const FIXTURES = { wc: [38, 70], basin: [55, 45], shower: [90, 90], bath: [170, 75], sink: [120, 60], hob: [60, 60] };
 // the hatch of each wall material (betonarme solid, tuğla single 45°, gazbeton dots, bims and briket crossed)
@@ -406,7 +407,7 @@ export function planSVG(scene, opts = {}) {
 
   // ---- the model: cut, below, above, furniture, stairs
   const cut = [], below = [], furn = [], solidIds = new Set(), occl = new Map(), world = new Map();
-  const beams = [], eaves = [], stairs = [], slabFaces = [], rails = [], floorTops = [];
+  const beams = [], eaves = [], stairs = [], slabFaces = [], rails = [], floorTops = [], plantParts = new Map();
   for (const o of objs) {
     if (!o.mesh || !o.mesh.f || !o.mesh.f.length || isHidden(o)) continue;
     const r = role(o);
@@ -421,6 +422,11 @@ export function planSVG(scene, opts = {}) {
     }
     // a fixture's parts: its symbol stands for them
     if (r === "furniture" && [o, ...anc(o)].some(isFixture)) continue;
+    // a site's temporary guard is not on a drawing
+    if ([o, ...anc(o)].some(a => a.part === "tempguard")) continue;
+    // a plant: its symbol (the crown's circle, the trunk's dot), drawn once for all its parts
+    const plant = [o, ...anc(o)].find(a => a.kind === "plant");
+    if (plant) { plantParts.set(plant.id, [...(plantParts.get(plant.id) || []), o]); continue; }
     if (!onStorey(o)) {
       // a stair from the storey below that comes up to this floor: seen through the void
       if (r === "stair" && storey && stairRecipe(o)) {
@@ -440,6 +446,18 @@ export function planSVG(scene, opts = {}) {
       if (storey && (o.kind === "slab" || o.recipe?.type === "slab")) for (const T of F) if (T.n[2] > 0.99 && Math.abs(T.p[2] - level) < 30) floorTops.push(T.loops);
     }
     if (r === "solid") solidIds.add(o.id);
+  }
+  // the plants: a circle as wide as the crown (a tree on the site, a shrub, a potted plant on its floor), a small
+  // one for the trunk, a cross at its centre; a plant on another storey is left out
+  for (const [pid, parts] of plantParts) {
+    const pl = byId.get(pid); if (!pl || (SC.storeyOf(scene, pl) && !onStorey(pl))) continue;
+    const pts = parts.flatMap(x => { const e = els(SC.matrixOf(x)); return x.mesh.v.map(p => apply(e, p)); }); if (!pts.length) continue;
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2], R = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2;
+    const circ = (rr, n) => { for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; furn.push([[c[0] + rr * Math.cos(a0), c[1] + rr * Math.sin(a0), 0], [c[0] + rr * Math.cos(a1), c[1] + rr * Math.sin(a1), 0]]); } };
+    circ(R, 36);
+    const trunk = parts.find(x => x.part === "trunk");
+    if (trunk && R > 60) circ(Math.min(20, R * 0.08), 12);
+    furn.push([[c[0] - R * 0.15, c[1], 0], [c[0] + R * 0.15, c[1], 0]], [[c[0], c[1] - R * 0.15, 0], [c[0], c[1] + R * 0.15, 0]]);
   }
   for (const { o, W, r } of world.values()) {
     const faces = occl.get(groupOf(o)) || [], edges = featureEdges(W, o.mesh.f);

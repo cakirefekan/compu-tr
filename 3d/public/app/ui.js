@@ -114,6 +114,14 @@ const ICONS = {
   coffeetable: '<path d="M3 11h18v2H3zM5 13v6M19 13v6M5 17h14"/>',
   tvunit: '<path d="M5 3h14v9H5zM10 12v2h4v-2M2 15h20v6H2zM9 15v6M15 15v6"/>',
   shoecab: '<path d="M4 3h16v2H4zM8 5v3M12 5v3M16 5v3M4 12h16v9H4zM12 12v9"/>',
+  mirror: '<path d="M7 3h10v13H7zM5 19h14"/>',
+  washer: '<path d="M4 3h16v18H4zM4 7h16"/><circle cx="12" cy="14" r="4"/>',
+  radiator: '<path d="M3 8h18v10H3zM7 8v10M11 8v10M15 8v10M3 20v1M21 20v1"/>',
+  ceilinglight: '<path d="M4 4h16M7 4v2h10V4M8 6l-2 4h12l-2-4"/>',
+  pendant: '<path d="M12 2v8M7 16l2-6h6l2 6zM10 19h4"/>',
+  shrub: '<path d="M4 20c0-5 3-9 8-9s8 4 8 9zM8 11c0-3 2-6 4-6s4 3 4 6"/>',
+  dishwasher: '<path d="M4 3h16v18H4zM4 7h16M8 5h1M11 5h1"/><path d="M7 11h10v7H7z"/>',
+  rug: '<path d="M3 7h18v10H3zM6 9h12v6H6zM2 7v10M22 7v10"/>',
   column: '<path d="M8 3h8v18H8z"/><path d="M6 3h12M6 21h12"/>',
   axis: '<path d="M3 12h13" stroke-dasharray="3 2"/><circle cx="19" cy="12" r="2.6"/><path d="M12 3v6" stroke-dasharray="3 2"/>',
   parcel: '<path d="M3 7l9-4 9 5-3 12-12 1z"/><path d="M7 9l5-2 5 3-2 6-7 1z" stroke-dasharray="2 1.6"/>',
@@ -429,7 +437,7 @@ export function createUI(root, opts) {
   const lib = $(".c3-lib");
   function toggleLibrary(b) {
     if (!lib.hidden) { lib.hidden = true; return; }
-    const items = ["window", "door", "table", "chair", "sofa", "coffeetable", "tvunit", "bed", "nightstand", "wardrobe", "desk", "shelf", "shoecab", "counter", "sink", "hob", "hood", "wallcab", "fridge", "wc", "basin", "shower", "bath", "stairs", "plant", "tree"];
+    const items = ["window", "door", "table", "chair", "sofa", "coffeetable", "tvunit", "rug", "bed", "nightstand", "wardrobe", "desk", "shelf", "shoecab", "counter", "sink", "dishwasher", "hob", "hood", "wallcab", "fridge", "wc", "basin", "mirror", "shower", "bath", "washer", "radiator", "ceilinglight", "pendant", "stairs", "plant", "shrub", "tree"];
     lib.innerHTML = `<b>${esc(s.library)}</b><div>${items.map(k => `<button type="button" role="menuitem" data-item="${k}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div>`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
     lib.style.left = (r.right - rr.left + 6) + "px"; lib.style.top = "4px";

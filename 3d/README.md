@@ -94,7 +94,10 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Kütüphane: pencere; kapı (tek ya da çift kanatlı ya da sürgülü; menteşe solda ya da sağda; içeri ya da
   dışarı açılan, panelde seçilir); masa, sandalye, koltuk, yatak, dolap, kitaplık, tezgah; ıslak hacim ve
   mutfak: klozet, lavabo, duş teknesi, küvet, eviye dolabı, ocak ve fırın, davlumbaz, üst dolap, buzdolabı;
-  orta sehpa, TV ünitesi, komodin, çalışma masası, ayakkabılık ve vestiyer; merdiven, saksı bitki, ağaç.
+  orta sehpa, TV ünitesi, komodin, çalışma masası, ayakkabılık ve vestiyer; ayna, çamaşır makinesi,
+  radyatör (panel ya da havlupan), tavan lambası, sarkıt lamba, bulaşık makinesi, halı; merdiven, saksı bitki,
+  ağaç, çalı ve budanmış çit. Kapı kasası duvar
+  ve iki yüzündeki sıva kadar derindir, iki yüzde pervaz; eviyenin gözleri tezgaha gömülüdür.
 - Bitkiler ölçülerinden üretilir: ağacın gövdesi incelerek tacın içine kadar çıkar, ana dallar farklı
   yüksekliklerde ayrılır, her dalın ucunda taç kütleleri; taç yuvarlak, yayvan (çınar, ceviz), sütun (servi,
   kavak) ya da konik (iğne yapraklı: koyu mavi-yeşil, yere kadar inen katlar) biçiminde; aynı ölçülerde
@@ -103,20 +106,33 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   bütün taç görünür; yükseklik, taç çapı, gövde çapı panelden değişir. Yapraklar yumuşak gölgelenir, üstünde çizgi
   yoktur. Saksı bitkide yapraklar saksının toprağından çıkar.
 - Lento ve hatıl: dolgu duvar örülünce ve kapı ya da pencere konunca kendiliğinden. Her açıklığın üstüne
-  iki yanda 20 cm oturan, duvar kalınlığında 20 cm lento (kolona varınca orada biter); lentoları birbirine
-  değen açıklıklar (aynı üst kotta) tek lentoyu paylaşır; açıklığı olmayan duvarda lento yok. Boydan boya
+  iki yanda 20 cm oturan, duvar kalınlığında 20 cm lento; kolon yüzüne 25 cm'den az duvar kalırsa lento
+  kolon yüzüne kadar, üstünde kirişe 25 cm'den az duvar kalırsa kiriş altına kadar uzanır (örülemeyecek
+  parça kalmaz); lentoları birbirine değen açıklıklar (aynı üst kotta) tek lentoyu paylaşır; açıklığı
+  olmayan duvarda lento yok. Döşeme serilince kapının kaba boşluğu döşeme kalınlığı kadar yükselir (kanat
+  bitmiş döşemeden yine 2 m). Boydan boya
   hatıl yalnız 3 m'den yüksek duvarda, kapı üst kotunda (+2,10). Sıva altında kalırlar, Kaba inşaat
   görünüşünde görünürler.
-- Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı), şantiyedeki gibi kat kat: temel, filizler ve zemin
-  döşemesi; sonra her kat için önce kolonları, sonra üstündeki kirişler, döşeme ve merdiven (birlikte
-  dökülür, üst katın filizleri döşemeden çıkar); en sonda dolgu duvarlar ile lento ve hatıl, pencere ve
-  kapılar, çatı, iç mekan (hepsi). Aşama sayısı kat sayısına göredir. Sıva öncesi aşamalarda duvarlar
-  çıplak görünür; arazi ve çevre her aşamada görünür.
+- Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı), şantiyedeki sırayla: temel çukuru (grobeton, temeller,
+  bağ kirişleri, filizler; zemin kazılmış gibi saydam); kolon ayakları (temelden zemin kirişlerinin altına);
+  dolgu, zemin kirişleri ve zemin döşemesi (kolon başlarıyla birlikte); sonra her kat için kolonlar (kiriş
+  altına kadar) ve üstlerindeki kirişler, döşeme ve merdiven (düğümlerle birlikte dökülür, üst katın filizleri
+  döşemeden çıkar); dolgu duvarlar ile lentolar; çatı; pencere ve kapı kasaları; en sonda ince işler ve çevre
+  (denizlik, kapı kanadı, pervaz, korkuluk, sıva, döşeme, mobilya, tretuvar, yol, bahçe duvarı, çalılar).
+  Kolon modelde kattan kata tek parçadır; aşamalarda o ana kadar döküldüğü yüksekliğe kadar görünür. Merdiven
+  boşluğunda ve çatı döşemesinin kenarında, döşemeleriyle birlikte geçici korkuluk (dikme, 50 ve 100 cm'de
+  küpeşte, süpürgelik) durur; kat döşemelerinin kenarındaki duvarlar örülünce, çatı döşemesininki çatı
+  kurulunca, merdiven boşluğundaki en sonda kalkar. Duvarlardan pencere kasalarına kadar cepheden 70 cm uzakta,
+  saçağın 1 m üstüne çıkan cephe iskelesi durur. Aşama sayısı kat sayısına göredir. Islak hacimde şapın üstünde,
+  duvarlara 15 cm dönen su yalıtımı; zemin kat duvarlarının altında yatay nem yalıtımı.
 - Filizler: kolon kesitinin en az %1'i kadar Ø16, 30 x 30 ve üstünde en az 8 (köşeler ve kenar ortaları).
   Temelde her filiz temelin alt donatısına 25 cm L kancayla oturur, etriyelerle tutulur; döşemede alttaki
-  kolonun içinden gelir ve döşemenin 80 cm üstüne bindirme payı kadar çıkar. Sahanlık kolonları da 30 x 30
-  ve en alt katta kendi tekil temeline iner; sahanlığın duvar tarafındaki kenarı duvarın aksında, kolondan
-  kolona bir kirişe oturur (dolgu duvara değil).
+  kolonun içinden gelir ve döşemenin 90 cm üstüne bindirme payı kadar çıkar (her birleşimde 90 cm bindirme;
+  temeldekiler zemin döşemesinin 90 cm üstüne kadar); en üst katın kolon donatısı çatı kirişine 25 cm kancayla
+  girer; etriyeler kolon ayağında 10 cm arayla, yukarıda 20. Sahanlık iki kenarından da sahanlık kirişine ve kendi sahanlık kolonlarına (30 x 30) oturur; dolgu
+  duvara da, çerçeve kolonlarına kat ortasında giren bir kirişe de (kısa kolon) oturmaz. En alt katta
+  sahanlık kolonları tek bir birleşik temele iner: ana temellerin seviyesinde ve kalınlığında, değdiği
+  temellere ve bağ kirişlerine kadar uzanıp onlara bağlanır; filizleri üstünde.
 - Merdiven taşıyıcısı ve korkuluk (Taşıyıcı, adım 4): sahanlık kenarına sahanlık kirişi ve onu taşıyan kısa
   kolonlar, kolun vardığı yere merdiven boşluğu kirişi, kollara 90 cm küpeşte, üst kattaki boşluk kenarına
   110 cm korkuluk. U merdivenin iki kolu arasında 15 cm boşluk bırakılır.
@@ -128,7 +144,7 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   duvar ve kolon önünde durur, boşluğun açık kenarında değil.
 - Döşeme katmanları (Taşıyıcı, adım 6): her mekana 5 cm şap ve 2 cm kaplama, üstteki döşemenin altına 2 cm
   tavan sıvası; zemin kat döşemesinin altına XPS, su yalıtımı, 10 cm grobeton, 20 cm blokaj; basamaklara
-  döşemeyle aynı kalınlıkta kaplama (böylece ilk ve son rıht dahil bütün ince rıhtlar eşit). Katın kotu kaba
+  döşemeyle aynı kalınlıkta kaplama (böylece ilk ve son rıht dahil bütün ince rıhtlar eşit). Küpeşte ilk ve son basamaktan 30 cm yatay devam eder, sahanlık dönüşünde iki kolun küpeştesi birleşir. Katın kotu kaba
   kottur; ince kot 7 cm yukarıdadır. Döşeme serilince kapıların eşiği ve kasası ince kota oturur (şap kapı
   boşluğundan geçer, eşiğin üstü bitmiş döşemeyle bir), mobilya ve saksılar ince kota çıkar, merdiven
   korkulukları bitmiş basamaktan ölçülür. Kaplama mekanın kullanımına göredir: ıslak hacim ve mutfakta
@@ -154,8 +170,12 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   temel toprağın içinde hep önde görünür.
 - Eğimli çatı kabuk olarak yapılır (altı boş çatı arası, kiremit dokusu); altında yalıtım, taban, mahya
   aşığı, her çatı yüzünde yarı yükseklikte bir aşık (kırma çatıda mahyalarda birleşir), hepsinin altında
-  dikmeler, mertekler, mahya ve kırma kiremidi, alın tahtası, oluk ve iki köşede duvara inen yağmur borusu
+  dikmeler, mertekler, mahya ve kırma kiremidi, alın tahtası, kiremidin altında binen ve köşelere doğru
+  binde 3 eğimle akan oluk ve her köşede duvara inen yağmur borusu
   ayrı nesnelerdir ve çatının ölçüleri değişince yeniden yapılır.
+- Arazili (vaziyetli) modelde güneş gölgesi ve gökyüzü; arazinin yanları toprak rengindedir. Pafta planında
+  ağaç, çalı ve saksı bitkisi taç dairesi ve merkez işaretiyle çizilir; kaplama katmanları paftada duvarların
+  kaplama listesinden bir kez çizilir.
 - Kesit çizimi: kesilen yüzey malzemesine göre doldurulur (betonarme koyu, gazbeton noktalı, tuğla taralı,
   sıva, yalıtım, toprak, blokaj, şap); duvarın çekirdeği ve iki yüzündeki katmanlar ayrı görünür; mobilya,
   kapı, pencere ve korkuluk doldurulmaz. Düz (ortografik) görünüşte kesit kendi notlarını yazar: kaba ve

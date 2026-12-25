@@ -430,7 +430,7 @@ export const ITEMS = {
       const fins = [];
       for (let x = -w / 2 + 2; x < w / 2 - 2; x += 5) fins.push(block(x, -d / 2 - 0.4, at + 4, 1.2, 0.4, h - 8));
       return [
-        { part: "body", mesh: join([block(-w / 2, -d / 2, at, w, d, h), ...fins]), color: "#f2f2ef" },
+        { part: "body", mesh: join([block(-w / 2, -d / 2, at, w, d, h), ...fins]), color: "#dde1e4" },
         { part: "handles", mesh: join([block(-w / 2 - 4, -2, at - 6, 3, 3, 8), block(w / 2 + 1, -2, at - 6, 3, 3, 8), block(-w / 2 - 4, -2, 0, 3, 3, at - 6), block(w / 2 + 1, -2, 0, 3, 3, at - 6)]), color: METAL },
       ];
     },

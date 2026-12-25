@@ -102,9 +102,11 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   Kesitte ağaçlar kesilmez: kaldırılan taraftakiler gizlenir, kalanlar bütün görünür; planda tepeden
   bütün taç görünür; yükseklik, taç çapı, gövde çapı panelden değişir. Yapraklar yumuşak gölgelenir, üstünde çizgi
   yoktur. Saksı bitkide yapraklar saksının toprağından çıkar.
-- Lento ve hatıl: dolgu duvar örülünce ve kapı ya da pencere konunca kendiliğinden; kapı üst kotunda
-  (+2,10, 20 cm) duvar boyunca hatıl, üst kotu başka olan açıklığa iki yanda 20 cm oturan lento. Sıva
-  altında kaldıkları için yalnız Kaba inşaat görünümünde görünürler; Taşıyıcı menüsünde yeniden kurulur.
+- Lento ve hatıl: dolgu duvar örülünce ve kapı ya da pencere konunca kendiliğinden. Her açıklığın üstüne
+  iki yanda 20 cm oturan, duvar kalınlığında 20 cm lento (kolona varınca orada biter); lentoları birbirine
+  değen açıklıklar (aynı üst kotta) tek lentoyu paylaşır; açıklığı olmayan duvarda lento yok. Boydan boya
+  hatıl yalnız 3 m'den yüksek duvarda, kapı üst kotunda (+2,10). Sıva altında kalırlar, Kaba inşaat
+  görünüşünde görünürler.
 - Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı), şantiyedeki gibi kat kat: temel, filizler ve zemin
   döşemesi; sonra her kat için önce kolonları, sonra üstündeki kirişler, döşeme ve merdiven (birlikte
   dökülür, üst katın filizleri döşemeden çıkar); en sonda dolgu duvarlar ile lento ve hatıl, pencere ve

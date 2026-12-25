@@ -63,7 +63,10 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   Döşemenin ya da bir çizimin kenarı boyunca çizilen duvar içe kalınlaşır (döşemeden taşmaz). Kısa kalan
   duvar ucu yakındaki duvara uzanır.
 - 2B çizim takımı: Ofset (paralel kopya, uzaklık yazılır), Kırp, Uzat (çizgiye ya da duvar yüzüne),
-  Köşe birleştir (yarıçap yazılır). Plan görünümü dönmez: sol sürükleme kutuyla seçer, orta ya da sağ
+  Köşe birleştir (yarıçap yazılır). Plan görünümünde kesilen duvarlar koyu (poşe), kapıların açık kanadı ve
+  açılım yayı, merdivenin yürüme çizgisi, oku ve kırık çizgisi çizilir; alttaki kat ve arazi görünmez olmaz.
+  Arazi varken parsel düz bir levha olarak çizilmez: parsel sınırı ve çekme mesafesi çizgisi arazinin
+  üstüne serilir, binanın arkasında kalan yeri gizlenir. Plan görünümü dönmez: sol sürükleme kutuyla seçer, orta ya da sağ
   tuş kaydırır; dokunmatik yüzeyde iki parmak kaydırır, kıstırma yaklaştırır, Option ile iki parmak döndürür.
 - Duvarlar bir ağdır: taşınan duvarla köşede ya da T'de birleşen duvarların uçları birlikte gelir; tıkla
   yapılan mekanlar yeni duvarlara göre yeniden dolar. Döşeme duvarların içine tıklanınca dış yüzlere kadar
@@ -90,17 +93,28 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   olarak saklanır (`finishIn`, `finishOut`, `paintIn`, `paintOut`, `outSide`, `material`).
 - Kütüphane: pencere; kapı (tek ya da çift kanatlı ya da sürgülü; menteşe solda ya da sağda; içeri ya da
   dışarı açılan, panelde seçilir); masa, sandalye, koltuk, yatak, dolap, kitaplık, tezgah; ıslak hacim ve
-  mutfak: klozet, lavabo, duş teknesi, küvet, eviye dolabı, ocak ve fırın; merdiven, saksı bitki, ağaç.
-- Bitkiler ölçülerinden üretilir: ağacın gövdesi incelerek tacın içine kadar çıkar, altında üç dala ayrılır;
-  taç yuvarlak (iki tonda birkaç yumuşak kütle), konik (iğne yapraklı, kat kat) ya da sütun (servi, kavak)
-  biçiminde; yükseklik, taç çapı, gövde çapı panelden değişir. Yapraklar yumuşak gölgelenir, üstünde çizgi
+  mutfak: klozet, lavabo, duş teknesi, küvet, eviye dolabı, ocak ve fırın, davlumbaz, üst dolap, buzdolabı;
+  orta sehpa, TV ünitesi, komodin, çalışma masası, ayakkabılık ve vestiyer; merdiven, saksı bitki, ağaç.
+- Bitkiler ölçülerinden üretilir: ağacın gövdesi incelerek tacın içine kadar çıkar, ana dallar farklı
+  yüksekliklerde ayrılır, her dalın ucunda taç kütleleri; taç yuvarlak, yayvan (çınar, ceviz), sütun (servi,
+  kavak) ya da konik (iğne yapraklı: koyu mavi-yeşil, yere kadar inen katlar) biçiminde; aynı ölçülerde
+  başka bir ağaç için "Çeşit" numarası değişir. Saksı bitkisi topraktan çıkan saplar ve uzun yapraklarla.
+  Kesitte ağaçlar kesilmez: kaldırılan taraftakiler gizlenir, kalanlar bütün görünür; planda tepeden
+  bütün taç görünür; yükseklik, taç çapı, gövde çapı panelden değişir. Yapraklar yumuşak gölgelenir, üstünde çizgi
   yoktur. Saksı bitkide yapraklar saksının toprağından çıkar.
 - Lento ve hatıl: dolgu duvar örülünce ve kapı ya da pencere konunca kendiliğinden; kapı üst kotunda
   (+2,10, 20 cm) duvar boyunca hatıl, üst kotu başka olan açıklığa iki yanda 20 cm oturan lento. Sıva
   altında kaldıkları için yalnız Kaba inşaat görünümünde görünürler; Taşıyıcı menüsünde yeniden kurulur.
-- Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı): 1 temel ve filizler, 2 kolonlar, 3 kirişler, döşemeler ve
-  merdiven, 4 dolgu duvarlar ile lento ve hatıl, 5 pencere ve kapılar, 6 çatı, 7 iç mekan (hepsi). Sıva
-  öncesi aşamalarda duvarlar çıplak görünür; arazi ve çevre her aşamada görünür.
+- Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı), şantiyedeki gibi kat kat: temel, filizler ve zemin
+  döşemesi; sonra her kat için önce kolonları, sonra üstündeki kirişler, döşeme ve merdiven (birlikte
+  dökülür, üst katın filizleri döşemeden çıkar); en sonda dolgu duvarlar ile lento ve hatıl, pencere ve
+  kapılar, çatı, iç mekan (hepsi). Aşama sayısı kat sayısına göredir. Sıva öncesi aşamalarda duvarlar
+  çıplak görünür; arazi ve çevre her aşamada görünür.
+- Filizler: kolon kesitinin en az %1'i kadar Ø16, 30 x 30 ve üstünde en az 8 (köşeler ve kenar ortaları).
+  Temelde her filiz temelin alt donatısına 25 cm L kancayla oturur, etriyelerle tutulur; döşemede alttaki
+  kolonun içinden gelir ve döşemenin 80 cm üstüne bindirme payı kadar çıkar. Sahanlık kolonları da 30 x 30
+  ve en alt katta kendi tekil temeline iner; sahanlığın duvar tarafındaki kenarı duvarın aksında, kolondan
+  kolona bir kirişe oturur (dolgu duvara değil).
 - Merdiven taşıyıcısı ve korkuluk (Taşıyıcı, adım 4): sahanlık kenarına sahanlık kirişi ve onu taşıyan kısa
   kolonlar, kolun vardığı yere merdiven boşluğu kirişi, kollara 90 cm küpeşte, üst kattaki boşluk kenarına
   110 cm korkuluk. U merdivenin iki kolu arasında 15 cm boşluk bırakılır.
@@ -113,22 +127,33 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Döşeme katmanları (Taşıyıcı, adım 6): her mekana 5 cm şap ve 2 cm kaplama, üstteki döşemenin altına 2 cm
   tavan sıvası; zemin kat döşemesinin altına XPS, su yalıtımı, 10 cm grobeton, 20 cm blokaj; basamaklara
   döşemeyle aynı kalınlıkta kaplama (böylece ilk ve son rıht dahil bütün ince rıhtlar eşit). Katın kotu kaba
-  kottur; ince kot 7 cm yukarıdadır.
+  kottur; ince kot 7 cm yukarıdadır. Döşeme serilince kapıların eşiği ve kasası ince kota oturur (şap kapı
+  boşluğundan geçer, eşiğin üstü bitmiş döşemeyle bir), mobilya ve saksılar ince kota çıkar, merdiven
+  korkulukları bitmiş basamaktan ölçülür. Kaplama mekanın kullanımına göredir: ıslak hacim ve mutfakta
+  seramik, diğerlerinde ahşap; sıvalı duvarların dibinde süpürgelik, mutfak tezgahının arkasında 60 cm
+  tezgah arası seramik. Temellerin ve bağ kirişlerinin altına 10 cm grobeton (her yandan 10 cm geniş);
+  zemin döşemesinin altındaki katmanlar zemin kirişlerinin arasında kalır.
 - Sıva katmanları (aynı adımda): şantiyedeki gibi sıva en son, blok ve betonun üstüne tek kat olarak gelir.
   Dış cephe sıvası binanın çevresinde duvarların, kolonların, kirişlerin ve döşeme alınlarının üstünden
   tek parça geçer (katlar birleşik, pencere ve kapılar tek seferde boşaltılır); her mekanın içinde döşemeden
   tavan sıvasına kadar iç sıva, içinde klozet, duş, küvet ya da lavabo olan mekanda duvar seramiği. Kalınlık
   ve boya rengi duvarların kaplama listesinden gelir; şap ve kaplama sıvanın içinde kalır. Sıva varken
   duvarın kalınlığının tamamı bloktur. Sıva nesneleri tıklamayı geçirir (alttaki duvar, kolon seçilir) ve
-  Kaba inşaat görünüşünde gizlenir; Sıvalı'da sıva, Bitmiş'te boya ya da fayans dokusuyla görünür.
+  Kaba inşaat görünüşünde gizlenir; Sıvalı'da sıva, Bitmiş'te boya ya da fayans dokusuyla görünür. İç sıva
+  odanın içine sarkan kirişleri de sarar (altı ve iki yanı), tavan sıvası da bir kat olarak çizilir;
+  pencere ve kapı söveleri iki yandan, o yanın sıvasıyla (odanınki ya da cephenin) kasaya kadar kaplanır.
+  Cephenin dibinde subasman: sıvadan 2 cm dışarıda taş kaplama, zeminin 60 cm altından döşemenin 30 cm
+  üstüne kadar.
 - Birleşim çizgileri: sıva katmanı yapılmamış sahnelerde de Sıvalı ve Bitmiş görünüşte aynı düzlemde
   buluşan duvar, kolon, kiriş ve döşeme alnı arasındaki çizgi çizilmez; açıklık çevresindeki yüzler de
   sıva dokusundadır. Aynı düzlemdeki parçalarda önce yapılan önde çizilir (taşıyıcı, döşeme, duvar,
   döşeme katmanı), kameranın yakın düzlemi uzaklığın 500'de biridir; yüzeyler birbirinin içinden titremez. Kesit
   dolgularında da sıra sabittir (betonarme, sonra blok, sıva ve yalıtım, şap, en arkada toprak): lento duvarın,
   temel toprağın içinde hep önde görünür.
-- Eğimli çatı kabuk olarak yapılır (altı boş çatı arası); altında yalıtım, taban, mahya aşığı ve dikmeler,
-  mertekler, alın tahtası ve oluk ayrı nesnelerdir ve çatının ölçüleri değişince yeniden yapılır.
+- Eğimli çatı kabuk olarak yapılır (altı boş çatı arası, kiremit dokusu); altında yalıtım, taban, mahya
+  aşığı, her çatı yüzünde yarı yükseklikte bir aşık (kırma çatıda mahyalarda birleşir), hepsinin altında
+  dikmeler, mertekler, mahya ve kırma kiremidi, alın tahtası, oluk ve iki köşede duvara inen yağmur borusu
+  ayrı nesnelerdir ve çatının ölçüleri değişince yeniden yapılır.
 - Kesit çizimi: kesilen yüzey malzemesine göre doldurulur (betonarme koyu, gazbeton noktalı, tuğla taralı,
   sıva, yalıtım, toprak, blokaj, şap); duvarın çekirdeği ve iki yüzündeki katmanlar ayrı görünür; mobilya,
   kapı, pencere ve korkuluk doldurulmaz. Düz (ortografik) görünüşte kesit kendi notlarını yazar: kaba ve

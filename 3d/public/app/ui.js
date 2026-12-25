@@ -106,6 +106,14 @@ const ICONS = {
   bath: '<rect x="3" y="7" width="18" height="10" rx="2"/><rect x="5" y="9" width="14" height="6" rx="3"/>',
   sink: '<path d="M3 6h18v12H3z"/><rect x="5" y="8" width="7" height="8" rx="1.5"/><rect x="14" y="8" width="5" height="8" rx="1.5"/>',
   hob: '<path d="M4 4h16v16H4z"/><circle cx="9" cy="9" r="2.5"/><circle cx="15" cy="9" r="2"/><circle cx="9" cy="15" r="2"/><circle cx="15" cy="15" r="2.5"/>',
+  fridge: '<path d="M6 2h12v20H6zM6 10h12M15 5v3M15 13v4"/>',
+  wallcab: '<path d="M3 4h18v8H3zM12 4v8M9 9h1M14 9h1M3 20h18"/>',
+  hood: '<path d="M10 3h4v7h-4zM4 14l6-4h4l6 4zM4 14h16v2H4z"/>',
+  nightstand: '<path d="M5 6h14v13H5zM5 12h14M11 9h2M11 15h2M7 19v2M17 19v2"/>',
+  desk: '<path d="M2 9h20v2H2zM4 11v9M15 11h6v9h-6zM15 15h6"/>',
+  coffeetable: '<path d="M3 11h18v2H3zM5 13v6M19 13v6M5 17h14"/>',
+  tvunit: '<path d="M5 3h14v9H5zM10 12v2h4v-2M2 15h20v6H2zM9 15v6M15 15v6"/>',
+  shoecab: '<path d="M4 3h16v2H4zM8 5v3M12 5v3M16 5v3M4 12h16v9H4zM12 12v9"/>',
   column: '<path d="M8 3h8v18H8z"/><path d="M6 3h12M6 21h12"/>',
   axis: '<path d="M3 12h13" stroke-dasharray="3 2"/><circle cx="19" cy="12" r="2.6"/><path d="M12 3v6" stroke-dasharray="3 2"/>',
   parcel: '<path d="M3 7l9-4 9 5-3 12-12 1z"/><path d="M7 9l5-2 5 3-2 6-7 1z" stroke-dasharray="2 1.6"/>',
@@ -421,7 +429,7 @@ export function createUI(root, opts) {
   const lib = $(".c3-lib");
   function toggleLibrary(b) {
     if (!lib.hidden) { lib.hidden = true; return; }
-    const items = ["window", "door", "table", "chair", "sofa", "bed", "wardrobe", "shelf", "counter", "sink", "hob", "wc", "basin", "shower", "bath", "stairs", "plant", "tree"];
+    const items = ["window", "door", "table", "chair", "sofa", "coffeetable", "tvunit", "bed", "nightstand", "wardrobe", "desk", "shelf", "shoecab", "counter", "sink", "hob", "hood", "wallcab", "fridge", "wc", "basin", "shower", "bath", "stairs", "plant", "tree"];
     lib.innerHTML = `<b>${esc(s.library)}</b><div>${items.map(k => `<button type="button" role="menuitem" data-item="${k}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div>`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
     lib.style.left = (r.right - rr.left + 6) + "px"; lib.style.top = "4px";
@@ -462,6 +470,12 @@ export function createUI(root, opts) {
   // a frame suggested under them
   const stMenu = document.createElement("div");
   stMenu.className = "c3-menu c3-stmenu"; stMenu.hidden = true; root.appendChild(stMenu);
+  // a building phase's name, numbered: storey by storey (the editor's list)
+  function phaseLabel(n) {
+    const p = ed.phaseList()[n - 1]; if (!p) return "";
+    const key = p.k === "frame" && p.roof ? "ph_frame_roof" : "ph_" + p.k;
+    return n + ". " + (s[key] || "").replace("{s}", p.st || "");
+  }
   function toggleStructure(b) {
     if (!stMenu.hidden) { stMenu.hidden = true; return; }
     const step = (n, k, btns) => `<li><b>${n}. ${esc(s["st_" + k])}</b><span class="c3-muted">${esc(s["st_" + k + "_note"])}</span><div class="c3-btns">${btns}</div></li>`;
@@ -474,7 +488,7 @@ export function createUI(root, opts) {
       ${step(5, "walls", b2("walls", s.st_walls_do) + b2("lintels", s.st_lintels_do, s.st_lintels_tip))}
       ${step(6, "layers", b2("layers", s.st_layers_do, s.st_layers_tip))}
       </ol><hr><b>${esc(s.ph_title)}</b><p class="c3-muted">${esc(s.ph_note)}</p>
-      <label class="c3-phase"><input type="range" min="1" max="7" step="1" value="${ed.phase >= 7 ? 7 : ed.phase}" data-st-phase><span>${esc(s["ph_" + (ed.phase >= 7 ? 7 : ed.phase)])}</span></label>
+      <label class="c3-phase"><input type="range" min="1" max="${ed.phaseList().length}" step="1" value="${Math.min(ed.phase, ed.phaseList().length)}" data-st-phase><span>${esc(phaseLabel(Math.min(ed.phase, ed.phaseList().length)))}</span></label>
       <hr><b>${esc(s.st_suggest)}</b><p class="c3-muted">${esc(s.st_suggest_note)}</p>${b2("suggest", s.st_suggest_do)}
       <hr><b>${esc(s.chk_title)}</b><p class="c3-muted">${esc(s.chk_note)}</p>${b2("check", s.chk_do)}<div class="c3-chk"></div>`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
@@ -486,7 +500,7 @@ export function createUI(root, opts) {
   stMenu.addEventListener("input", (e) => {
     if (!e.target.matches("[data-st-phase]")) return;
     const v = Number(e.target.value); ed.setPhase(v);
-    e.target.nextElementSibling.textContent = s["ph_" + v];
+    e.target.nextElementSibling.textContent = phaseLabel(v);
   });
   stMenu.addEventListener("click", (e) => {
     const x = e.target.closest("[data-st]");

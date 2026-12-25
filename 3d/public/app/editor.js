@@ -4878,28 +4878,44 @@ export function createEditor(el, opts = {}) {
     applyDim(); invalidate(); emit("phase", phase);
   }
   // ---------- lintels and tie bands (lento, hatıl) ----------
-  // An infill wall gets a reinforced concrete tie band along it at the head of its doors (+2.10, 20 cm),
-  // which is the lintel of every opening whose head is there; an opening with its head elsewhere gets a
-  // lintel of its own, 20 cm on each side. Both are as thick as the wall (a hair proud of it), under the
-  // plaster: they show in the bare structure view.
-  const BAND = { at: 210, h: 20, bear: 20 };
+  // Over each window and door a reinforced concrete lintel, as thick as the wall (a hair proud of it), 20 cm
+  // deep, resting 20 cm on each side; openings whose lintels would meet (same head) share one; a lintel
+  // stops at the wall's ends (the columns). A wall with no opening gets none. Only a wall taller than 3 m
+  // gets a tie band (hatıl) along its whole length, at the doors' head (+2.10), which is then the lintel of
+  // the openings with their head there. Under the plaster: they show in the bare structure view.
+  const BAND = { at: 210, h: 20, bear: 20, over: 300 };
   function lintelsFor(wall) {
     if (!wall || wall.kind !== "wall" || !R.isSized(wall.recipe)) return [];
     scene.objects = scene.objects.filter(x => !(x.kind === "lintel" && x.parent === wall.id));
     const p = wall.recipe.params, T = p.thickness + 0.6, made = [], z0 = wall.pos[2], floor = floorOf(wall);
     const guests = scene.objects.filter(g => g.host === wall.id && (g.kind === "window" || g.kind === "door"));
-    const band = p.height >= BAND.at + BAND.h && (guests.length || p.height > 200);
+    const band = p.height > BAND.over;
     const prismOf = (loops, zb, h) => { const v = [], f = [[]]; loops.forEach((l, k) => { const ring = k === 0 ? P2.ccw(l) : P2.ccw(l).reverse(); f[0].push(ring.map(([x, y]) => { v.push([x, y, zb]); return v.length - 1; })); }); return M.pushPull({ v, f }, 0, h).mesh; };
     const obj = (name, pos, rot, mesh) => ({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), name), kind: "lintel", color: "#bcb8b0", pos, rot, mesh, type: SC.newId("t"), parent: wall.id, made: "" });
     if (band) {
       const loops = R.wallFootprint({ ...p, thickness: T, joined: p.joined });
       try { made.push(obj(t("tie_band"), wall.pos.slice(), wall.rot.slice(), prismOf(loops, floor - z0 + BAND.at, BAND.h))); } catch { /* an odd outline */ }
     }
+    // the wall's axis in the world (a straight run: its path's first and last points) and its length
+    const path = p.path || [], Mw = SC.matrixOf(wall), W = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; };
+    const A = path.length ? W(path[0]) : [wall.pos[0], wall.pos[1]], B = path.length ? W(path[path.length - 1]) : A;
+    const Lw = Math.hypot(B[0] - A[0], B[1] - A[1]), u = Lw > 1e-6 ? [(B[0] - A[0]) / Lw, (B[1] - A[1]) / Lw] : [1, 0];
+    // each opening's span along the axis, by its head: [t0, t1, head, guest]
+    const spans = [];
     for (const g of guests) {
       const gp = L.paramsOf(g.recipe ? g.recipe.type : g.kind, g.recipe ? g.recipe.params : {}), head = (g.pos[2] - floor) + gp.height;
       if (band && Math.abs(head - BAND.at) < 5) continue;
-      const w = gp.width + 2 * BAND.bear, m = M.box(w, T, BAND.h);
-      made.push(obj(t("lintel_one"), g.pos.slice(), g.rot.slice(), { v: m.v.map(q => [q[0], q[1], q[2] + gp.height]), f: m.f }));
+      const tg = (g.pos[0] - A[0]) * u[0] + (g.pos[1] - A[1]) * u[1];
+      spans.push({ t0: Math.max(0, tg - gp.width / 2 - BAND.bear), t1: Math.min(Lw || Infinity, tg + gp.width / 2 + BAND.bear), head, g });
+    }
+    spans.sort((a, b) => a.head - b.head || a.t0 - b.t0);
+    const runs = [];
+    for (const sp of spans) { const last = runs[runs.length - 1]; if (last && Math.abs(last.head - sp.head) < 2 && sp.t0 <= last.t1 + 1) last.t1 = Math.max(last.t1, sp.t1); else runs.push({ ...sp }); }
+    for (const r of runs) {
+      // a box along the axis from t0 to t1, its bottom at the head, in the first guest's frame
+      const g = r.g, a = (g.rot[2] || 0) * Math.PI / 180, gx = [Math.cos(a), Math.sin(a)], sgn = gx[0] * u[0] + gx[1] * u[1] >= 0 ? 1 : -1;
+      const tg = (g.pos[0] - A[0]) * u[0] + (g.pos[1] - A[1]) * u[1], c = ((r.t0 + r.t1) / 2 - tg) * sgn, m = M.box(r.t1 - r.t0, T, BAND.h);
+      made.push(obj(t("lintel_one"), g.pos.slice(), g.rot.slice(), { v: m.v.map(q => [q[0] + c, q[1], q[2] + (r.head - (g.pos[2] - floor))]), f: m.f }));
     }
     scene.objects.push(...made);
     return made;

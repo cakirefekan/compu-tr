@@ -492,13 +492,14 @@ function roofShell(o, P, D) {
 // plate (taban) 10 x 10 along the outline 15 in, rafters (mertek) 5 x 10 resting on its top outer edge
 // and on the ridge purlin, the covering (thickness) on the rafters. That fixes the planes: the covering's
 // top is e over the eaves (the outline with its overhang). -> null for a flat roof
-const PLATE = { inset: 15, w: 10, h: 10 }, RAFTER = { w: 5, h: 10, step: 50 }, PURLIN = { w: 10, h: 14 }, POST = { w: 10, step: 200 }, INSUL = 8, CAP = { w: 24, h: 8 };
+const BOARD = 2.4, PLATE = { inset: 15, w: 10, h: 10 }, RAFTER = { w: 5, h: 10, step: 50 }, PURLIN = { w: 10, h: 14 }, POST = { w: 10, step: 200 }, INSUL = 8, CAP = { w: 24, h: 8 };
 function roofGeom(p) {
   const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), form = p.form || "flat", pitch = roofPitch(p);
   if (form === "flat" || !(pitch > 0)) return null;
   const a = pitch * Math.PI / 180, k = Math.tan(a), cos = Math.cos(a), oh = p.overhang > 0 ? p.overhang : 0;
-  const D = t / cos, hv = RAFTER.h / cos, e = PLATE.h + D + hv - k * (oh + PLATE.inset);
-  return { o, t, form, pitch, k, D, hv, e, base: tidy(ccw(p.outline || [[0, 0], [600, 0], [600, 400], [0, 400]])), P: roofPlanes(o, form, k, e) };
+  // under the covering (tiles, battens): the boarding with its underlay (OSB and a breathable membrane), BOARD thick
+  const D = t / cos, B = BOARD / cos, hv = RAFTER.h / cos, e = PLATE.h + D + B + hv - k * (oh + PLATE.inset);
+  return { o, t, form, pitch, k, D, B, hv, e, base: tidy(ccw(p.outline || [[0, 0], [600, 0], [600, 400], [0, 400]])), P: roofPlanes(o, form, k, e) };
 }
 // where the line Q + t d is inside the polygon: [[t0, t1], ...]
 function lineIn(poly, Q, d) {
@@ -533,7 +534,7 @@ const TIMBER = "#a9825a";
 export function roofParts(p) {
   const G = roofGeom(p);
   if (!G) return [];
-  const { o, P, k, D, hv, e, base } = G, zU = (x, y) => zOf(P, x, y) - D;
+  const { o, P, k, D, B: DB, hv, e, base } = G, zU = (x, y) => zOf(P, x, y) - D - DB;
   const plateOut = offsetLine(base, PLATE.inset, true), plateIn = offsetLine(base, PLATE.inset + PLATE.w, true), back = offsetLine(o, 2, true);
   const postIn = offsetLine(base, PLATE.inset + PLATE.w + POST.w / 2 + 5, true);
   const grad = (i) => [P[i][0], P[i][1]], opp = (i, j) => Math.abs(P[i][0] + P[j][0]) + Math.abs(P[i][1] + P[j][1]) < 1e-12;
@@ -607,7 +608,7 @@ export function roofParts(p) {
       const gl = Math.hypot(pl[0], pl[1]); if (!(gl > 0) || zPeak - zPlate < 60) return;
       // halfway between the wall plate and the top (the rafters' two spans equal)
       const g = [pl[0] / gl, pl[1] / gl], c = [-g[1], g[0]], zm = (zPlate + zPeak) / 2, Q = [g[0] * (zm - pl[2]) / gl, g[1] * (zm - pl[2]) / gl];
-      const lw = lowest(i, Q, c), top = zm - D - hv - PURLIN.w / 2 * k;
+      const lw = lowest(i, Q, c), top = zm - D - DB - hv - PURLIN.w / 2 * k;
       for (const [ta, tb] of within(lineIn(back, Q, c), lw.lo, lw.hi)) {
         if (tb - ta < 30) continue;
         purlins.push(timber(at(Q, c, ta), at(Q, c, tb), PURLIN.w / 2, top, top, PURLIN.h));
@@ -646,7 +647,7 @@ export function roofParts(p) {
       for (let [ta, tb] of within(lineIn(back, Q, g), lw.lo, lw.hi)) {
         if (lw.by >= 0 && tb >= lw.hi - 1e-6 && perp(i, lw.by)) tb -= hipClear;
         if (tb - ta < 15) continue;
-        const A = at(Q, g, ta), B = at(Q, g, tb), zp = (q) => pl[0] * q[0] + pl[1] * q[1] + pl[2] - D;
+        const A = at(Q, g, ta), B = at(Q, g, tb), zp = (q) => pl[0] * q[0] + pl[1] * q[1] + pl[2] - D - DB;
         rafters.push(timber(A, B, RAFTER.w / 2, zp(A), zp(B), hv));
       }
     }
@@ -663,7 +664,9 @@ export function roofParts(p) {
     // the eave to its ends, where the downpipes are
     const ga = [a[0] - nIn[0] * 4, a[1] - nIn[1] * 4], gb = [b[0] - nIn[0] * 4 + u[0] * more, b[1] - nIn[1] * 4 + u[1] * more], gm = [(ga[0] + gb[0]) / 2, (ga[1] + gb[1]) / 2];
     const fall = 0.003 * Math.hypot(gb[0] - ga[0], gb[1] - ga[1]) / 2, gz = uE - 1;
-    gutter.push(timber(ga, gm, 6, gz - fall, gz, 12), timber(gm, gb, 6, gz, gz - fall, 12));
+    // (a U: its bottom and its two sides, open at the top)
+    const off = (P, s) => [P[0] + nIn[0] * s, P[1] + nIn[1] * s];
+    for (const [A, Bq, zA, zB] of [[ga, gm, gz - fall, gz], [gm, gb, gz, gz - fall]]) gutter.push(timber(A, Bq, 6, zA - 10.5, zB - 10.5, 1.5), timber(off(A, -5.5), off(Bq, -5.5), 0.5, zA, zB, 12), timber(off(A, 5.5), off(Bq, 5.5), 0.5, zA - 1, zB - 1, 11));
   });
   // the insulation inside the wall plate, the posts through it
   const holes = posts.map(({ q }) => [[q[0] - POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] + POST.w / 2], [q[0] - POST.w / 2, q[1] + POST.w / 2]])
@@ -678,7 +681,10 @@ export function roofParts(p) {
   add("ridgecap", "Mahya ve kırma kiremidi", "Ridge and hip tiles", "#9a4f3c", caps);
   add("posts", "Dikmeler", "Posts", TIMBER, posts.map(({ q, z }) => upright(q[0], q[1], 0, z, POST.w)));
   add("rafters", "Mertekler", "Rafters", TIMBER, [...rafters, ...hips]);
+  add("boarding", "Çatı tahtası ve su yalıtım örtüsü", "Boarding and underlay", "#c8ad7f", [roofShell(o, P.map(pl => [pl[0], pl[1], pl[2] - D]), DB)]);
   add("fascia", "Alın tahtası", "Fascia", "#f1ede4", fascia);
+  // under the eaves: a soffit board from the fascia back to the wall, level with the fascia's bottom
+  if (eave.some(Boolean) && (p.overhang || 0) > 2) { try { add("soffit", "Saçak altı kaplaması", "Soffit", "#f1ede4", [prism([o, base], uE - 21.5, 1.5)]); } catch { /* an odd outline */ } }
   add("gutter", "Oluk", "Gutter", "#8a8f99", gutter);
   return out;
 }

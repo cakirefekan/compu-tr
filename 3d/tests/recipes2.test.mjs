@@ -205,7 +205,8 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   near(R.measures(tp).height, 120);
   // sloped: the covering only (20 square to its planes: 20 / cos 30 plumb), over an empty attic. It rests
   // on rafters 10 deep that sit on the wall plate's top outer edge (10 up, 15 in): its top over the eaves e
-  const D = 20 / c, e = 10 + D + 10 / c - 15 * k;
+  // (and under it the boarding with its underlay, 2.4 square to the planes)
+  const D = 20 / c, e = 10 + D + 2.4 / c + 10 / c - 15 * k;
   const check = (r, faces) => {
     const m = R.make(r), b = M.bounds(m.v), ms = R.measures(r);
     assert.ok(M.isClosed(m), JSON.stringify(r.params.form)); assert.ok(M.openEdges(m).length === 0);
@@ -247,12 +248,12 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
 // ---------- 6. what a sloped roof is made of ----------
 {
   const rect = [[0, 0], [600, 0], [600, 400], [0, 400]], k = Math.tan(Math.PI / 6), c = Math.cos(Math.PI / 6), D = 20 / c, hv = 10 / c;
-  const e = 10 + D + 10 / c - 15 * k;
+  const Bd = 2.4 / c, e = 10 + D + Bd + 10 / c - 15 * k;
   const P = (q) => ({ outline: rect, pitch: 30, thickness: 20, overhang: 0, form: "gable", ...q });
   assert.deepEqual(R.roofParts(P({ form: "flat" })), []);
   assert.deepEqual(R.roofParts(P({ pitch: 0 })), []);
   const parts = R.roofParts(P({})), by = Object.fromEntries(parts.map(x => [x.part, x]));
-  assert.deepEqual(parts.map(x => x.part), ["insulation", "wallplate", "ridge", "purlins", "soleplates", "ridgecap", "posts", "rafters", "fascia", "gutter"]);
+  assert.deepEqual(parts.map(x => x.part), ["insulation", "wallplate", "ridge", "purlins", "soleplates", "ridgecap", "posts", "rafters", "boarding", "fascia", "gutter"]);
   for (const x of parts) {
     assert.ok(M.isClosed(x.mesh) && M.volume(x.mesh) > 0, x.part);
     assert.ok(x.name.tr && x.name.en && /^#[0-9a-f]{6}$/.test(x.color), x.part);
@@ -273,11 +274,11 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   // 13 rafters a side (596 across, at most 50 apart), their tops on the underside; at the eaves they pass
   // over the plate's top outer edge (10 up at y = 15)
   assert.equal(by.rafters.mesh.v.length, 26 * 8);
-  assert.equal(by.rafters.mesh.v.filter(v => Math.abs(v[2] - (top(v[0], v[1]) - D)) < 1e-6).length, 26 * 4);
+  assert.equal(by.rafters.mesh.v.filter(v => Math.abs(v[2] - (top(v[0], v[1]) - D - Bd)) < 1e-6).length, 26 * 4);
   const tail = Math.min(...by.rafters.mesh.v.filter(v => v[1] < 10).map(v => v[2]));
   near(tail + 13 * k, 10, 1e-6);
   // the ridge purlin under the rafters, inside the walls; 4 posts from the slab up to it (at most 200 apart)
-  near(B("ridge").hi[2], e + 200 * k - D - hv - 5 * k, 1e-6); near(B("ridge").lo[0], 15); near(B("ridge").hi[0], 585);
+  near(B("ridge").hi[2], e + 200 * k - D - Bd - hv - 5 * k, 1e-6); near(B("ridge").lo[0], 15); near(B("ridge").hi[0], 585);
   near(B("ridge").lo[1], 195); near(B("ridge").hi[1], 205);
   // and a purlin halfway up each side (under the rafters), on 4 posts of its own
   assert.equal(by.posts.mesh.v.length, 12 * 8); near(B("posts").lo[2], 0); near(B("posts").hi[2], B("ridge").lo[2], 1e-6);
@@ -289,7 +290,10 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   const px = [...new Set(by.posts.mesh.v.map(v => Math.round(v[0])))].sort((a, b) => a - b);
   for (let i = 2; i < px.length; i += 2) assert.ok(px[i] - px[i - 2] <= 200 + 1e-6);
   // the fascia along the two eaves under the covering's edge, the gutter outside them
-  assert.equal(by.fascia.mesh.v.length, 2 * 8); assert.equal(by.gutter.mesh.v.length, 4 * 8);
+  assert.equal(by.fascia.mesh.v.length, 2 * 8); assert.equal(by.gutter.mesh.v.length, 12 * 8);
+  // the boarding just under the covering; the soffit under the eaves, level with the fascia's bottom
+  near(B("boarding").hi[2], e + 200 * k - D, 1e-6);
+  { const so = R.roofParts(P({ overhang: 50 })).find(x => x.part === "soffit"); assert.ok(so && M.isClosed(so.mesh) && M.volume(so.mesh) > 0, "a soffit under an overhang"); near(M.bounds(so.mesh.v).lo[2], e - 50 * k - D - 21.5, 1e-6); }
   near(B("fascia").lo[1], 0); near(B("fascia").hi[2], e - D); near(B("fascia").lo[2], e - D - 20);
   near(B("gutter").lo[1], -10); near(B("gutter").hi[1], 410); near(B("gutter").hi[2], e - D - 1);
   // falling to the ends: 3 per thousand over half the eave

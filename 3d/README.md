@@ -43,7 +43,7 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
     ve köşe seçimi de taşınır. "x5" dizi kopya.
   - Döndür: merkez, başlangıç yönü, sonra dönüş; iletki ve açı görünür, 15° adımla ya da bir köşeye
     oturarak döner; açı yazılır. Eksen X, Y, Z ile seçilir, yoksa bakılan yöne göredir (üstten dik eksen).
-  - Ölçekle: sabit nokta, referans uzunluğun öbür ucu, sonra yeni uzunluk (bir köşeye ya da ızgara
+  - Ölçekle: sabit nokta (tepeden bakarken seçimin tabanına iner, yukarı doğru büyür), referans uzunluğun öbür ucu, sonra yeni uzunluk (bir köşeye ya da ızgara
     adımıyla; yazılır); X, Y, Z ile yalnız o eksende. Esc her birinde baştaki hale döndürür.
 - Dikdörtgen, Daire, Çizgi: yere çizilen yüz bir nesne olur; bir yüzün üzerine çizilen şekil o yüzü
   böler (`boolean.js` `splitFace`, manifold-3d'nin 2B işlemleriyle). Bölünen yüz içeri itilip öbür
@@ -149,7 +149,9 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   boşluğundan geçer, eşiğin üstü bitmiş döşemeyle bir), mobilya ve saksılar ince kota çıkar, merdiven
   korkulukları bitmiş basamaktan ölçülür. Kaplama mekanın kullanımına göredir: ıslak hacim ve mutfakta
   seramik, diğerlerinde ahşap; sıvalı duvarların dibinde süpürgelik, mutfak tezgahının arkasında 60 cm
-  tezgah arası seramik. Temellerin ve bağ kirişlerinin altına 10 cm grobeton (her yandan 10 cm geniş);
+  tezgah arası seramik. Tekil temeller taşıdıkları alana göre boyutlanır (komşu kolonlara olan açıklıkların
+  yarısı: kenar 100 + 18 √A, 5'e yuvarlanır, en az kolon + 2 × 60, en çok 250). Temellerin ve bağ kirişlerinin
+  altına 10 cm grobeton (her yandan 10 cm geniş);
   zemin döşemesinin altındaki katmanlar zemin kirişlerinin arasında kalır.
 - Sıva katmanları (aynı adımda): şantiyedeki gibi sıva en son, blok ve betonun üstüne tek kat olarak gelir.
   Dış cephe sıvası binanın çevresinde duvarların, kolonların, kirişlerin ve döşeme alınlarının üstünden
@@ -170,9 +172,13 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   temel toprağın içinde hep önde görünür.
 - Eğimli çatı kabuk olarak yapılır (altı boş çatı arası, kiremit dokusu); altında yalıtım, taban, mahya
   aşığı, her çatı yüzünde yarı yükseklikte bir aşık (kırma çatıda mahyalarda birleşir), hepsinin altında
-  dikmeler, mertekler, mahya ve kırma kiremidi, alın tahtası, kiremidin altında binen ve köşelere doğru
-  binde 3 eğimle akan oluk ve her köşede duvara inen yağmur borusu
-  ayrı nesnelerdir ve çatının ölçüleri değişince yeniden yapılır.
+  dikmeler, mertekler, kiremidin altında çatı tahtası ve su yalıtım örtüsü, mahya ve kırma kiremidi, alın
+  tahtası, saçak altı kaplaması, kiremidin altında binen ve köşelere doğru binde 3 eğimle akan U kesitli oluk ve
+  her köşede duvara inen yağmur borusu ayrı nesnelerdir ve çatının ölçüleri değişince yeniden yapılır.
+- Plan kesitinde kesit yüksekliğinin üstünde kalan pencere (yüksek banyo penceresi), üst dolaplar, davlumbaz ve
+  ayna kesik çizgiyle çizilir; kesitin ancak değdiği parçalar (sahanlık kirişi) kesik dolgu değil görünüş olur.
+  Aynı malzemeden kesilen parçaların arasındaki çizgi (döşeme ile kirişi, temel ile bağ kirişi) çizilmez:
+  birlikte dökülen tek kesit gibi okunur.
 - Arazili (vaziyetli) modelde güneş gölgesi ve gökyüzü; arazinin yanları toprak rengindedir. Pafta planında
   ağaç, çalı ve saksı bitkisi taç dairesi ve merkez işaretiyle çizilir; kaplama katmanları paftada duvarların
   kaplama listesinden bir kez çizilir.

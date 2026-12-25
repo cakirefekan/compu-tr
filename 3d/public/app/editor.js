@@ -407,7 +407,9 @@ export function createEditor(el, opts = {}) {
   }
   // the ground: grass on its top, soil on its sides and under it (a block of earth, not a green cake)
   function terrainSurface(o, geo, tris, triFace, normals) {
-    const n = tris.length, side = (k) => normals[triFace[k]][2] < 0.35 ? 1 : 0;
+    // (a dug pit's faces, under the ground as it was, are soil too)
+    const pos0 = geo.getAttribute("position").array, under = o._under;
+    const n = tris.length, side = (k) => normals[triFace[k]][2] < 0.35 || (under && under((pos0[k * 9] + pos0[k * 9 + 3] + pos0[k * 9 + 6]) / 3, (pos0[k * 9 + 1] + pos0[k * 9 + 4] + pos0[k * 9 + 7]) / 3, (pos0[k * 9 + 2] + pos0[k * 9 + 5] + pos0[k * 9 + 8]) / 3)) ? 1 : 0;
     if (![...Array(n).keys()].some(k => side(k))) return null;
     const pos = geo.getAttribute("position").array, nor = geo.getAttribute("normal").array;
     const order = [...Array(n).keys()].sort((a, b) => side(a) - side(b));
@@ -730,8 +732,55 @@ export function createEditor(el, opts = {}) {
   const isCoat = (o) => o.kind === "layer" && (o.part === "render" || o.part === "wallplaster" || o.part === "tiles" || o.part === "plaster" || o.part === "plinth");
   const DEPTH_RANK = { column: 0, beam: 0, lintel: 0, foundation: 0, rebar: 0, slab: 1, stairs: 1, wall: 2, layer: 3, roofpart: 1, room: 5 };
   // what is outside the place the reader is in shows faintly
+  // The foundation pit (temel cukuru), dug while the footings and tie beams are made (phases before the fill):
+  // the ground with a pit cut out of it, round the footings' lean concrete 60 wider for working room, its
+  // sides battered 2 down to 1 across, and the spoil heaped on the site behind the house. Made once (a
+  // boolean) and kept while the ground and the footings stay as they are.
+  let pitCache = null, pitBusy = null;
+  const pitHeap = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x8f7556, roughness: 1, metalness: 0, flatShading: true }));
+  pitHeap.visible = false; pitHeap.castShadow = true; pitHeap.receiveShadow = true; objRoot.add(pitHeap);
+  function pitKey() {
+    const ts = scene.objects.filter(o => o.kind === "terrain" && !hiddenOf(o) && o.mesh.f.length), fs = scene.objects.filter(o => (o.kind === "foundation" || (o.kind === "layer" && o.part === "grobeton")) && !hiddenOf(o) && o.mesh.v.length);
+    return { ts, fs, key: ts.map(o => o.id + ":" + o.pos.join(",") + ":" + o.mesh.v.length).join("|") + "/" + fs.map(o => o.id + ":" + o.pos.join(",")).join("|") };
+  }
+  function frustum(x0, x1, y0, y1, z0, h, dx, dy) {
+    const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0 - dx, y0 - dy, z0 + h], [x1 + dx, y0 - dy, z0 + h], [x1 + dx, y1 + dy, z0 + h], [x0 - dx, y1 + dy, z0 + h]];
+    return { v, f: [[[0, 3, 2, 1]], [[4, 5, 6, 7]], [[0, 1, 5, 4]], [[1, 2, 6, 5]], [[2, 3, 7, 6]], [[3, 0, 4, 7]]] };
+  }
+  function pitFor() {
+    const { ts, fs, key } = pitKey();
+    if (!ts.length || !fs.length || ts.some(o => (o.rot || []).some(r => r))) return null;
+    if (pitCache && pitCache.key === key) return pitCache;
+    if (pitBusy === key) return null;
+    pitBusy = key;
+    (async () => {
+      const B = M.bounds(fs.flatMap(o => worldV(o.id))), zb = B.lo[2], tz = Math.max(...ts.map(o => M.bounds(worldV(o.id)).hi[2])) + 50, h = tz - zb;
+      const cut = frustum(B.lo[0] - 60, B.hi[0] + 60, B.lo[1] - 60, B.hi[1] + 60, zb, h, h / 2, h / 2), meshes = new Map();
+      for (const o of ts) {
+        try { const r = await boolean("difference", [{ v: worldV(o.id), f: o.mesh.f }, cut]); meshes.set(o.id, { v: r.v.map(q => [q[0] - o.pos[0], q[1] - o.pos[1], q[2] - o.pos[2]]), f: r.f }); } catch { /* an open ground: seen through instead */ }
+      }
+      const ground = groundAt(), cx = (B.lo[0] + B.hi[0]) / 2, cy = B.hi[1] + 60 + h / 2 + 320, g0 = ground(cx, cy) ?? zb + h - 50;
+      const heap = frustum(cx - 250, cx + 250, cy - 150, cy + 150, g0 - 5, 140, -170, -110);
+      pitCache = { key, meshes, heap, zTop: (x, y) => ground(x, y) };
+      if (pitBusy === key) pitBusy = null;
+      applyDim(); invalidate();
+    })();
+    return null;
+  }
   function applyDim() {
     phaseLv = levelsNow();
+    // the pit: the ground as dug before the fill, as it was after
+    {
+      const want = phase < 3 && !maquette, pc = want ? pitFor() : null;
+      for (const o of scene.objects.filter(x => x.kind === "terrain")) {
+        const it = items.get(o.id); if (!it) continue;
+        const pm = pc && pc.meshes.get(o.id);
+        if (pm && !it._pit) { const under = (x, y, z) => { const g = pc.zTop(x + o.pos[0], y + o.pos[1]); return g != null && z + o.pos[2] < g - 3; }; build({ ...o, mesh: pm, _under: under }); items.get(o.id)._pit = true; }
+        else if (!pm && it._pit) build(o);
+      }
+      if (pc) { const g = new THREE.BufferGeometry(), tr = M.triangulate(pc.heap), pos = []; for (const t of tr.tris) for (const i of t) pos.push(...pc.heap.v[i]); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); pitHeap.geometry.dispose(); pitHeap.geometry = g; }
+      pitHeap.visible = !!pc;
+    }
     // a plot on a terrain: its sheet is not drawn (it would cut through the slope), its edge lies on the ground
     // (drawZone); it can still be picked
     const plotOnGround = terrainShown();
@@ -742,12 +791,14 @@ export function createEditor(el, opts = {}) {
       // and the site round it (the ground, trees, paths: of no storey) is seen as it is
       const under = planCut && inside && (() => { const st = SC.storeyOf(scene, o); if (!st && o.kind !== "storey") return true; const w = worldV(o.id); return w.length && M.bounds(w).hi[2] <= (section ? section.p[2] : baseZ() + 120); })();
       // before the fill (the foundation pit and the ground storey's columns) the ground is seen through: dug away
-      const pit = o.kind === "terrain" && phase < 3;
+      const pit = o.kind === "terrain" && phase < 3 && !items.get(o.id)?._pit;
       const out = !insideOf(o) && o.id !== inside && !under, glass = (o.opacity != null && o.opacity < 1) || o.kind === "room" || pit;
       if (o.kind === "room") { it.mesh.material.color.set(o.color); }
       // lintels and tie bands lie under the plaster: seen in the bare structure only; a phase hides what is built later
       // the coats (render, plaster, tiles) the other way round: not in the bare structure
-      it.group.visible = !hiddenOf(o) && (o.kind !== "lintel" || wallView === "raw") && !(isCoat(o) && wallView === "raw") && builtBy(o);
+      // (on a plan a swinging door's leaf is drawn open by its symbol, not shut in the wall)
+      const leafShut = planCut && o.part === "leaf" && (() => { const d = objById(o.parent); return d && d.kind === "door" && (d.recipe?.params?.leaf || "single") !== "sliding"; })();
+      it.group.visible = !hiddenOf(o) && (o.kind !== "lintel" || wallView === "raw") && !(isCoat(o) && wallView === "raw") && builtBy(o) && !leafShut;
       if (o.kind === "column") { const top = it.group.visible ? columnShownTop(o) : null, w = worldV(o.id), bb = w.length ? M.bounds(w) : null; it.group.scale.z = top != null && bb && bb.hi[2] > bb.lo[2] ? Math.max(0.01, (top - bb.lo[2]) / (bb.hi[2] - bb.lo[2])) : 1; }
       for (const mat of [].concat(it.mesh.material)) {
         mat.transparent = out || glass; mat.opacity = out ? 0.22 : glass ? (o.kind === "room" ? 0.28 : pit ? 0.25 : o.opacity) : 1; mat.depthWrite = !(out || glass);
@@ -833,32 +884,56 @@ export function createEditor(el, opts = {}) {
           arc(H, lw, a0, a1, toW);
         }
       }
+      // a flight's walking line from a dot at its foot to an arrow at its last tread (and, cut, the break line
+      // across it just past the arrow); a flight runs along y or (an L's second) along x: drawn in (run, across)
+      // and turned back into the stair's frame
+      const walk = (fl, toW, cut) => {
+        const mid = (x) => [(x.x0 + x.x1) / 2, (x.y0 + x.y1) / 2], ax = fl.length > 1 && Math.abs(mid(fl.at(-1))[0] - mid(fl[0])[0]) > Math.abs(mid(fl.at(-1))[1] - mid(fl[0])[1]);
+        const run = (x) => ax ? [x.x0, x.x1] : [x.y0, x.y1], across = (x) => ax ? [x.y0, x.y1] : [x.x0, x.x1], P = ([r, c]) => toW(ax ? [r, c] : [c, r]);
+        const first = fl[0], last = fl.at(-1), dir = fl.length > 1 ? Math.sign((run(last)[0] + run(last)[1]) - (run(first)[0] + run(first)[1])) || 1 : 1;
+        const cm = (across(first)[0] + across(first)[1]) / 2, r0 = dir > 0 ? run(first)[0] : run(first)[1], r1 = dir > 0 ? run(last)[1] : run(last)[0];
+        line([[r0 + dir * 6, cm], [r1 - dir * 4, cm]].map(P));
+        arc([0, 0], 3, 0, Math.PI * 2, (q) => P([r0 + dir * 3 + q[1], cm + q[0]]));
+        line([[r1 - dir * 18, cm - 8], [r1 - dir * 4, cm], [r1 - dir * 18, cm + 8]].map(P));
+        if (!cut) return;
+        const ca = Math.min(...across(first)), cb = Math.max(...across(first)), rc = r1 + dir * 6, m = (ca + cb) / 2;
+        line([[rc - dir * 12, ca], [rc - dir * 2, m - 6], [rc - dir * 10, m + 2], [rc + dir * 2, m + 8], [rc + dir * 12, cb]].map(P));
+      };
       for (const o of scene.objects.filter(x => x.kind === "stairs" && R.isSized(x.recipe) && !hiddenOf(x) && (!st || onStorey(x, st)))) {
         const { treads } = stairTreads(o), Mw = SC.matrixOf(o), toW = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }, fin = finOf(o);
         const steps = treads.filter(x => !x.landing).sort((a, b) => a.z - b.z), seen = steps.filter(x => E + x.z + fin < cutZ);
         if (!seen.length) continue;
-        const fl = seen.filter(x => x.flight === seen[0].flight), mid = (x) => [(x.x0 + x.x1) / 2, (x.y0 + x.y1) / 2];
-        const dir = fl.length > 1 ? Math.sign(mid(fl[1])[1] - mid(fl[0])[1]) || 1 : 1, first = fl[0], last = fl.at(-1), xm = (first.x0 + first.x1) / 2;
-        const y0 = dir > 0 ? first.y0 : first.y1, y1 = (dir > 0 ? last.y1 : last.y0);
-        // the walking line from a dot at the foot, its arrow at the cut
-        line([[xm, y0 + dir * 6], [xm, y1 - dir * 4]].map(toW));
-        arc([xm, y0 + dir * 3], 3, 0, Math.PI * 2, toW);
-        line([[xm - 8, y1 - dir * 18], [xm, y1 - dir * 4], [xm + 8, y1 - dir * 18]].map(toW));
-        // the break line across the flight, slanted, with its kink
-        const xa = Math.min(first.x0, first.x1), xb = Math.max(first.x0, first.x1), yc = y1 + dir * 6;
-        line([[xa, yc - dir * 12], [(xa + xb) / 2 - 6, yc - dir * 2], [(xa + xb) / 2 + 2, yc - dir * 10], [(xa + xb) / 2 + 8, yc + dir * 2], [xb, yc + dir * 12]].map(toW));
+        walk(seen.filter(x => x.flight === seen[0].flight), toW, true);
       }
       // a stair from the storey below arriving here, seen down the well: its top flight's walking line, the
       // arrow at the arrival (up), its foot a dot
       for (const o of scene.objects.filter(x => x.kind === "stairs" && R.isSized(x.recipe) && !hiddenOf(x) && st && SC.storeyOf(scene, x) !== st && Math.abs(levelOf(SC.storeyOf(scene, x)) + (x.recipe.params.rise || 0) - E) < 2)) {
         const { treads } = stairTreads(o), Mw = SC.matrixOf(o), toW = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; };
         const steps = treads.filter(x => !x.landing).sort((a, b) => a.z - b.z); if (steps.length < 2) continue;
-        const fl = steps.filter(x => x.flight === steps.at(-1).flight), mid = (x) => [(x.x0 + x.x1) / 2, (x.y0 + x.y1) / 2];
-        const dir = fl.length > 1 ? Math.sign(mid(fl.at(-1))[1] - mid(fl[0])[1]) || 1 : 1, xm = (fl[0].x0 + fl[0].x1) / 2;
-        const y0 = dir > 0 ? fl[0].y0 : fl[0].y1, y1 = dir > 0 ? fl.at(-1).y1 : fl.at(-1).y0;
-        line([[xm, y0 + dir * 6], [xm, y1 - dir * 4]].map(toW));
-        arc([xm, y0 + dir * 3], 3, 0, Math.PI * 2, toW);
-        line([[xm - 8, y1 - dir * 18], [xm, y1 - dir * 4], [xm + 8, y1 - dir * 18]].map(toW));
+        // the whole stair is seen from here: its walking line from the first tread down there, round the
+        // landing (its middle), to the arrow at the arrival
+        const fls = [...new Set(steps.map(x => x.flight))].map(k => steps.filter(x => x.flight === k));
+        if (fls.length < 2) { walk(fls[0], toW, false); continue; }
+        const mid = (x) => [(x.x0 + x.x1) / 2, (x.y0 + x.y1) / 2], axOf = (fl) => Math.abs(mid(fl.at(-1))[0] - mid(fl[0])[0]) > Math.abs(mid(fl.at(-1))[1] - mid(fl[0])[1]);
+        const ends = fls.map(fl => { const ax = axOf(fl), m0 = mid(fl[0]), m1 = mid(fl.at(-1)), d = ax ? Math.sign(m1[0] - m0[0]) || 1 : Math.sign(m1[1] - m0[1]) || 1, c = ax ? m0[1] : m0[0];
+          const r0 = ax ? (d > 0 ? fl[0].x0 : fl[0].x1) : (d > 0 ? fl[0].y0 : fl[0].y1), r1 = ax ? (d > 0 ? fl.at(-1).x1 : fl.at(-1).x0) : (d > 0 ? fl.at(-1).y1 : fl.at(-1).y0);
+          const P = (r) => ax ? [r, c] : [c, r]; return { ax, d, c, a: P(r0), b: P(r1), P }; });
+        const land = treads.filter(x => x.landing), lm = land.length ? [(Math.min(...land.map(l => l.x0)) + Math.max(...land.map(l => l.x1))) / 2, (Math.min(...land.map(l => l.y0)) + Math.max(...land.map(l => l.y1))) / 2] : null;
+        const pts = [ends[0].a.map((v, i) => v + (i === (ends[0].ax ? 0 : 1) ? ends[0].d * 6 : 0))];
+        for (let k = 0; k < ends.length; k++) {
+          const e = ends[k], n = ends[k + 1];
+          pts.push(e.b);
+          if (!n) break;
+          // into the landing and round: at the other flight's line (an L), or across its middle (a U)
+          if (e.ax !== n.ax) pts.push(e.ax ? [n.c, e.c] : [e.c, n.c]);
+          else if (lm) { const r = e.ax ? lm[0] : lm[1]; pts.push(e.P(r), n.P(r)); }
+          pts.push(n.a);
+        }
+        const last = ends.at(-1), tip = last.b.map((v, i) => v - (i === (last.ax ? 0 : 1) ? last.d * 4 : 0)); pts[pts.length - 1] = tip;
+        line(pts.map(toW));
+        arc([0, 0], 3, 0, Math.PI * 2, (q) => toW([pts[0][0] - (ends[0].ax ? ends[0].d * 3 : 0) + q[0], pts[0][1] - (ends[0].ax ? 0 : ends[0].d * 3) + q[1]]));
+        const bk = (dr, dc) => last.ax ? [tip[0] - last.d * dr, tip[1] + dc] : [tip[0] + dc, tip[1] - last.d * dr];
+        line([bk(14, -8), tip, bk(14, 8)].map(toW));
       }
     }
     setSegs(planSym, segs);
@@ -868,7 +943,22 @@ export function createEditor(el, opts = {}) {
       const cutZ = section.p[2], st = storeyHere() || storeysUp().find(x => cutZ >= levelOf(x) - 1 && cutZ < levelOf(x) + heightOf(x)) || null, z = (st ? finishedLevel(st) : 0) + 1;
       const rect = (o, w, d) => { const Mo = SC.matrixOf(o), q = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, y]) => { const v = V([x, y, 0]).applyMatrix4(Mo); return [v.x, v.y]; }); q.forEach((a, i) => { const b = q[(i + 1) % 4]; above.push(a[0], a[1], z, b[0], b[1], z); }); };
       for (const g of scene.objects.filter(x => x.kind === "window" && !hiddenOf(x) && x.recipe && (!st || onStorey(x, st)) && x.pos[2] > cutZ)) { const p = L.paramsOf("window", g.recipe.params); rect(g, p.width, g.void ? g.void.depth : p.depth); }
-      for (const f of scene.objects.filter(x => x.kind === "furniture" && !hiddenOf(x) && x.recipe && ["wallcab", "hood", "mirror"].includes(x.recipe.type) && (!st || onStorey(x, st)))) { const p = L.paramsOf(f.recipe.type, f.recipe.params); rect(f, p.width, p.depth || 15); }
+      // (an item by its own box: a mirror is thin)
+      const boxRect = (o) => { const b = M.bounds(SC.withAll(scene, [o.id]).flatMap(x => worldV(x.id))); if (!isFinite(b.lo[0])) return; const q = [[b.lo[0], b.lo[1]], [b.hi[0], b.lo[1]], [b.hi[0], b.hi[1]], [b.lo[0], b.hi[1]]]; q.forEach((a, i) => { const c = q[(i + 1) % 4]; above.push(a[0], a[1], z, c[0], c[1], z); }); };
+      for (const f of scene.objects.filter(x => x.kind === "furniture" && !hiddenOf(x) && x.recipe && ["wallcab", "hood", "mirror"].includes(x.recipe.type) && (!st || onStorey(x, st)))) boxRect(f);
+      const segA = (pts) => { for (let i = 0; i + 1 < pts.length; i++) above.push(pts[i][0], pts[i][1], z, pts[i + 1][0], pts[i + 1][1], z); };
+      if (st) {
+        const E = levelOf(st), top = E + heightOf(st);
+        // this storey's stair over the cut: the rest of the flight past the break line, the landing, the flight
+        // after it (their outlines and treads)
+        for (const o of scene.objects.filter(x => x.kind === "stairs" && R.isSized(x.recipe) && !hiddenOf(x) && onStorey(x, st))) {
+          const { treads } = stairTreads(o), Mw = SC.matrixOf(o), toW = (q) => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }, fin = finOf(o);
+          for (const tr of treads.filter(x => E + x.z + fin >= cutZ)) segA([[tr.x0, tr.y0], [tr.x1, tr.y0], [tr.x1, tr.y1], [tr.x0, tr.y1], [tr.x0, tr.y0]].map(toW));
+        }
+        // the well in the slab over this storey, and the works over the cut round the house (a canopy)
+        for (const sl of slabAt(top)) for (const h of topLoops(sl).slice(1)) segA([...h, h[0]]);
+        for (const o of scene.objects.filter(x => x.part === "sitework" && !hiddenOf(x) && x.mesh.v.length)) { const w = worldV(o.id), b = M.bounds(w); if (b.lo[2] > cutZ && b.lo[2] < top) boxRect(o); }
+      }
     }
     setSegs(planAbove, above);
   }
@@ -2208,17 +2298,22 @@ export function createEditor(el, opts = {}) {
     const lv0 = storeysUp().length ? levelOf(storeysUp()[0]) : 0;
     const onSlab = down != null, bot = onSlab ? -down : -T + 8, hook = upTo != null, up = hook ? upTo - top : onSlab ? 90 : Math.max(90, lv0 - top + 90), parts = [];
     for (const [x, y] of at) {
-      parts.push(tube([x, y, bot], [x, y, up], r));
-      if (!onSlab) { const ox = Math.abs(x) >= Math.abs(y) ? Math.sign(x) || 1 : 0, oy = ox ? 0 : Math.sign(y) || 1; parts.push(tube([x, y, bot], [x + ox * 25, y + oy * 25, bot], r)); }
+      parts.push(tube([x, y, bot], [x, y, up], r, 6));
+      if (!onSlab) { const ox = Math.abs(x) >= Math.abs(y) ? Math.sign(x) || 1 : 0, oy = ox ? 0 : Math.sign(y) || 1; parts.push(tube([x, y, bot], [x + ox * 25, y + oy * 25, bot], r, 6)); }
       // at the top of a column with nothing over it: bent in 25 into the beams and the slab
-      if (hook) { const ox = Math.abs(x) >= Math.abs(y) ? -(Math.sign(x) || 1) : 0, oy = ox ? 0 : -(Math.sign(y) || 1); parts.push(tube([x, y, up], [x + ox * 25, y + oy * 25, up], r)); }
+      if (hook) { const ox = Math.abs(x) >= Math.abs(y) ? -(Math.sign(x) || 1) : 0, oy = ox ? 0 : -(Math.sign(y) || 1); parts.push(tube([x, y, up], [x + ox * 25, y + oy * 25, up], r, 6)); }
     }
     // stirrups (etriye): rectangles round the bars
     if (!p.round) {
-      const X = w / 2 - c + r + 0.5, Y = d / 2 - c + r + 0.5, ring = (z) => [[-X, -Y], [X, -Y], [X, Y], [-X, Y]].forEach((q, i, a) => { const n2 = a[(i + 1) % 4]; parts.push(tube([q[0], q[1], z], [n2[0], n2[1], z], 0.4)); });
+      const X = w / 2 - c + r + 0.5, Y = d / 2 - c + r + 0.5, ring = (z) => [[-X, -Y], [X, -Y], [X, Y], [-X, Y]].forEach((q, i, a) => { const n2 = a[(i + 1) % 4]; parts.push(tube([q[0], q[1], z], [n2[0], n2[1], z], 0.4, 4)); });
       // closer where the column will be confined (its foot): every 10 there
       const zs = onSlab ? [] : [bot + 15, -T / 2];
-      for (let z = (onSlab ? bot : 0) + 5; z < up - 3; z += z < (onSlab ? bot + 50 : 50) ? 10 : 20) zs.push(z);
+      // (TBDY: every 10 in each end zone of a column, 50 at least, at a footing, a slab or beam, and under
+      // a hook; 20 between)
+      const zg = lv0 - top, zones = onSlab ? [[-BEAM.depth - 50, 50]] : [[0, 50], [zg - BEAM.depth - 50, zg + 50]];
+      if (hook) zones.push([up - BEAM.depth - 50, up]);
+      const dense = (z) => zones.some(([a, b]) => z >= a - 1 && z <= b + 1);
+      for (let z = (onSlab ? bot : 0) + 5; z < up - 3; z += dense(z) ? 10 : 20) zs.push(z);
       for (const z of zs) ring(z);
     }
     const m = joinMeshes(parts), rot = col.rot ? col.rot.slice() : [0, 0, 0];
@@ -2235,7 +2330,9 @@ export function createEditor(el, opts = {}) {
       const col = scene.objects.find(c => c.kind === "column" && Math.hypot(c.pos[0] - rb.pos[0], c.pos[1] - rb.pos[1]) < 2 && c.pos[2] <= rb.pos[2] + 1 && c.pos[2] + (c.recipe?.params?.height || 0) >= rb.pos[2] - 1);
       if (!col) continue;
       const st = objById(rb.parent);
-      const nb = rb.pos[2] < lv0 - 30 ? starterBars(col, rb.pos[2], FOOT.thickness, st && st.kind === "storey" ? st : null, out) : starterBars(col, rb.pos[2], SLAB_T, st && st.kind === "storey" ? st : null, out, barsDown(rb.pos[2]));
+      // a landing column's bars run on up into its landing beam, hooked there
+      const nb = rb.part === "landing" ? starterBars(col, rb.pos[2], FOOT.thickness, null, out, null, col.pos[2] + col.recipe.params.height + LANDING_BEAM.depth - 5)
+        : rb.pos[2] < lv0 - 30 ? starterBars(col, rb.pos[2], FOOT.thickness, st && st.kind === "storey" ? st : null, out) : starterBars(col, rb.pos[2], SLAB_T, st && st.kind === "storey" ? st : null, out, barsDown(rb.pos[2]));
       Object.assign(rb, { mesh: nb.mesh, type: nb.type }); out.push(rb);
     }
     scene.objects = scene.objects.filter(x => !(x.kind === "rebar" && x.part === "top"));
@@ -4472,7 +4569,7 @@ export function createEditor(el, opts = {}) {
   const capOutline = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x111317 }));
   capOutline.frustumCulled = false; capOutline.renderOrder = 4; world.add(capOutline);
   const NO_CAP = new Set(["room", "parcel", "furniture", "plant", "door", "window", "railing", "guide", "underlay", "rebar"]);
-  const LAYER_FILL = { render: "plaster", wallplaster: "plaster", tiles: "ceramic", screed: "screed", floor: "finish", plaster: "plaster", blokaj: "gravel", grobeton: "lean", xps: "insulation", membrane: "membrane", tread: "finish" };
+  const LAYER_FILL = { render: "plaster", wallplaster: "plaster", tiles: "ceramic", screed: "screed", floor: "finish", plaster: "plaster", blokaj: "gravel", grobeton: "lean", xps: "insulation", membrane: "membrane", wetproof: "membrane", tread: "finish" };
   const ROOFPART_FILL = { insulation: "insulation", wallplate: "timber", ridge: "timber", posts: "timber", rafters: "timber", fascia: "timber", gutter: "metal" };
   function capFill(o) {
     if (NO_CAP.has(o.kind) || SC.ancestors(scene, o).some(a => NO_CAP.has(a.kind))) return null;
@@ -4632,12 +4729,24 @@ export function createEditor(el, opts = {}) {
     }
     // the cut's outlines: a line with the same fill on both sides of it (a beam in a slab, a tie beam in a footing,
     // cast as one) is inside one cut solid, not drawn
+    // (a line is cut in pieces of 4 or so and each piece tested: a column's edge runs on through the beam)
     {
-      const covered = (fill, x, y) => entries.some(en => en.fill === fill && en.placed && en.placed.some(pl => M.inPoly([x, y], pl.outer.map(q => [q.x, q.y])) && !pl.holes.some(hh => M.inPoly([x, y], hh.map(q => [q.x, q.y])))));
+      const polys = new Map();
+      for (const en of entries) if (en.placed) for (const pl of en.placed) {
+        const outer = pl.outer.map(q => [q.x, q.y]), xs = outer.map(q => q[0]), ys = outer.map(q => q[1]);
+        (polys.get(en.fill) || polys.set(en.fill, []).get(en.fill)).push({ outer, holes: pl.holes.map(hh => hh.map(q => [q.x, q.y])), lo: [Math.min(...xs), Math.min(...ys)], hi: [Math.max(...xs), Math.max(...ys)] });
+      }
+      const covered = (fill, x, y) => (polys.get(fill) || []).some(pl => x >= pl.lo[0] && x <= pl.hi[0] && y >= pl.lo[1] && y <= pl.hi[1] && M.inPoly([x, y], pl.outer) && !pl.holes.some(hh => M.inPoly([x, y], hh)));
       for (const en of entries) for (const [a, b] of en.segs) {
         const ax = M.dot(a, u), ay = M.dot(a, w), bx = M.dot(b, u), by2 = M.dot(b, w), L2 = Math.hypot(bx - ax, by2 - ay);
-        if (L2 > 1e-6) { const mx = (ax + bx) / 2, my = (ay + by2) / 2, nx = -(by2 - ay) / L2 * 0.6, ny = (bx - ax) / L2 * 0.6; if (covered(en.fill, mx + nx, my + ny) && covered(en.fill, mx - nx, my - ny)) continue; }
-        outline.push(...a, ...b);
+        if (L2 < 1e-6) continue;
+        const nx = -(by2 - ay) / L2 * 0.6, ny = (bx - ax) / L2 * 0.6, k = Math.max(1, Math.min(200, Math.ceil(L2 / 4)));
+        let start = null;
+        for (let i = 0; i <= k; i++) {
+          const inside = i < k && (() => { const t2 = (i + 0.5) / k, mx = ax + (bx - ax) * t2, my = ay + (by2 - ay) * t2; return covered(en.fill, mx + nx, my + ny) && covered(en.fill, mx - nx, my - ny); })();
+          if (!inside && i < k) { if (start === null) start = i; continue; }
+          if (start !== null) { const p0 = M.add(a, M.mul(M.sub(b, a), start / k)), p1 = M.add(a, M.mul(M.sub(b, a), i / k)); outline.push(...p0, ...p1); start = null; }
+        }
       }
     }
     for (const [fill, { pos, uv }] of byFill) {
@@ -4984,10 +5093,12 @@ export function createEditor(el, opts = {}) {
       if (x.kind === "column") { const w = worldV(x.id); if (!w.length) return segAt(1); const lo = M.bounds(w).lo[2], k = lv.findIndex(L => L > lo + 1); return segAt(k < 0 ? lv.length : k); }
       if (x.kind === "stairs") { const st = SC.storeyOf(scene, x), k = st ? levelAt(levelOf(st)) : 0; return frameAt(k + 1); }
       if (x.kind === "railing" && x.part === "scaffold") return W;
+      if (x.kind === "railing" && x.part === "props") { const sl = objById(x.parent); return sl ? phaseOf(sl) : W; }
       if (x.kind === "railing") return x.part === "tempguard" ? (() => { const w = worldV(x.id); return w.length ? frameAt(levelAt(M.bounds(w).lo[2])) : W; })() : ALL;
       // a wall of no storey (a garden wall) is built with the works round the house
       if (x.kind === "wall") return SC.storeyOf(scene, x) ? W : ALL;
-      if (x.kind === "lintel") return W;
+      // a drop is cast with the beam it hangs from
+      if (x.kind === "lintel") { if (x.part !== "drop") return W; const w = worldV(x.id); return w.length ? frameAt(levelAt(M.bounds(w).hi[2] + 25)) : W; }
       if (x.kind === "roof" || x.kind === "roofpart") return W + 1;
       if (x.kind === "window" || x.kind === "door" || x.kind === "opening") return W + 2;
       if (["room", "furniture", "layer"].includes(x.kind)) return ALL;
@@ -5019,15 +5130,20 @@ export function createEditor(el, opts = {}) {
     return shown >= b.hi[2] - 1 ? null : shown;
   }
   // shown at the phase reached: what is built by then (a temporary guard only until the end)
+  // (the "Kaba inşaat" view of a finished model shows it as the raw works leave it: the frame, the walls, the
+  // roof, the window and door frames set, the scaffold still up and the well's guard on; no finishes, no
+  // furniture)
   const builtBy = (o) => {
-    const ph = phaseOf(o); if (ph > phase) return false;
-    if (o.part === "scaffold") return phase !== 99;
+    const lv0 = phaseLv || levelsNow(), N0 = Math.max(1, lv0.length - 1), P = phase === 99 && wallView === "raw" ? 2 * N0 + 6 : phase;
+    const ph = phaseOf(o); if (ph > P) return false;
+    if (o.part === "scaffold") return P !== 99;
+    if (o.part === "props") return P < 2 * N0 + 4;
     if (o.part !== "tempguard") return true;
-    if (phase === 99) return false;
+    if (P === 99) return false;
     // a slab edge's guard: until the walls stand on it (the top slab's: until the roof is on); the well's: to the end
     const sl = objById(o.parent); if (sl?.kind !== "slab") return true;
     const lv = phaseLv || levelsNow(), N = Math.max(1, lv.length - 1), W = 2 * N + 4, w = worldV(o.id), top = w.length && Math.abs(M.bounds(w).lo[2] - lv.at(-1)) < 5;
-    return phase < (top ? W + 1 : W);
+    return P < (top ? W + 1 : W);
   };
   function setPhase(n) {
     const P = phaseList().length;
@@ -5051,7 +5167,7 @@ export function createEditor(el, opts = {}) {
     const guests = scene.objects.filter(g => g.host === wall.id && (g.kind === "window" || g.kind === "door"));
     const band = p.height > BAND.over;
     const prismOf = (loops, zb, h) => { const v = [], f = [[]]; loops.forEach((l, k) => { const ring = k === 0 ? P2.ccw(l) : P2.ccw(l).reverse(); f[0].push(ring.map(([x, y]) => { v.push([x, y, zb]); return v.length - 1; })); }); return M.pushPull({ v, f }, 0, h).mesh; };
-    const obj = (name, pos, rot, mesh) => ({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), name), kind: "lintel", color: "#bcb8b0", pos, rot, mesh, type: SC.newId("t"), parent: wall.id, made: "" });
+    const obj = (name, pos, rot, mesh, drop) => ({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), name), kind: "lintel", ...(drop ? { part: "drop" } : {}), color: drop ? "#cfc9bf" : "#bcb8b0", pos, rot, mesh, type: SC.newId("t"), parent: wall.id, made: "" });
     if (band) {
       const loops = R.wallFootprint({ ...p, thickness: T, joined: p.joined });
       try { made.push(obj(t("tie_band"), wall.pos.slice(), wall.rot.slice(), prismOf(loops, floor - z0 + BAND.at, BAND.h))); } catch { /* an odd outline */ }
@@ -5075,7 +5191,7 @@ export function createEditor(el, opts = {}) {
       spans.push({ t0, t1, head, g });
     }
     // the wall's top (the beam's underside) over its floor: a course of less than 25 cm over a lintel is not
-    // laid either: the lintel goes up to the beam (2 short of it, the joint filled soft)
+    // laid either: there the lintel is a drop of the beam (sarkit), cast with it in one piece down to the head
     const topRel = (z0 - floor) + p.height;
     spans.sort((a, b) => a.head - b.head || a.t0 - b.t0);
     const runs = [];
@@ -5083,10 +5199,12 @@ export function createEditor(el, opts = {}) {
     for (const r of runs) {
       // a box along the axis from t0 to t1, its bottom at the head, in the first guest's frame
       const g = r.g, a = (g.rot[2] || 0) * Math.PI / 180, gx = [Math.cos(a), Math.sin(a)], sgn = gx[0] * u[0] + gx[1] * u[1] >= 0 ? 1 : -1;
-      // (up to 2 under the beam: a soft joint there, the beam's sag not borne on it)
-      const hl = topRel - (r.head + BAND.h) < 25 && topRel - r.head - 2 > BAND.h ? topRel - r.head - 2 : BAND.h;
-      const tg = (g.pos[0] - A[0]) * u[0] + (g.pos[1] - A[1]) * u[1], c = ((r.t0 + r.t1) / 2 - tg) * sgn, m = M.box(r.t1 - r.t0, T, hl);
-      made.push(obj(t("lintel_one"), g.pos.slice(), g.rot.slice(), { v: m.v.map(q => [q[0] + c, q[1], q[2] + (r.head - (g.pos[2] - floor))]), f: m.f }));
+      const drop = topRel - (r.head + BAND.h) < 25 && topRel - r.head > BAND.h, hl = drop ? topRel - r.head : BAND.h;
+      // across the wall on its axis (an opening may sit off it: a door flush with a face), a drop as wide as
+      // the beam over it is deep
+      const n = [-u[1], u[0]], gy = [-Math.sin(a), Math.cos(a)], off = -(((g.pos[0] - A[0]) * n[0] + (g.pos[1] - A[1]) * n[1])) * (gy[0] * n[0] + gy[1] * n[1]);
+      const tg = (g.pos[0] - A[0]) * u[0] + (g.pos[1] - A[1]) * u[1], c = ((r.t0 + r.t1) / 2 - tg) * sgn, m = M.box(r.t1 - r.t0, drop ? p.thickness : T, hl);
+      made.push(obj(t(drop ? "lintel_drop" : "lintel_one"), g.pos.slice(), g.rot.slice(), { v: m.v.map(q => [q[0] + c, q[1] + off, q[2] + (r.head - (g.pos[2] - floor))]), f: m.f }, drop));
     }
     scene.objects.push(...made);
     return made;
@@ -5333,7 +5451,7 @@ export function createEditor(el, opts = {}) {
           const wp = [prismW(floorRings, E + FLOOR_LAYERS[0][1] - 0.3, 0.3)];
           const up = await bandInside(floorRings, 0.4, nearW, null, coat.t + 1);
           for (const g of up.band) wp.push(prismW(g, E + FLOOR_LAYERS[0][1], 15));
-          obj(tn("wetproof") + " - " + rm.name, "membrane", "#2a2c30", joinMeshes(wp), rm.id);
+          obj(tn("wetproof") + " - " + rm.name, "wetproof", "#2a2c30", joinMeshes(wp), rm.id);
         }
         // the skirting (süpürgelik) along the plastered walls, on the finished floor; none on tiles
         if (band && !ceramic && floorRings.length) {
@@ -5347,6 +5465,14 @@ export function createEditor(el, opts = {}) {
           const m = await cutAway(prismW([ring], bot - CEIL[1], CEIL[1]), cutC);
           if (m) obj(tn(CEIL[0]) + " - " + rm.name, CEIL[0], CEIL[2], m, rm.id);
         }
+      }
+      // the windows' outer sills reach out past their wall's outer coats (an insulated facade is thick)
+      for (const g of scene.objects.filter(x => x.kind === "window" && !hiddenOf(x) && onStorey(x, st) && x.recipe && x.host)) {
+        const host = objById(g.host), fo = host?.recipe?.params?.finishOut;
+        // (from the window's own face: the wall is thicker than its frame, its face that much further out)
+        const gp = L.paramsOf("window", g.recipe.params), T = host?.recipe?.params?.thickness || gp.depth;
+        const out = r4(String(fo || "").split(",").map(k => k.trim()).filter(k => MT.FINISHES[k]).reduce((a, k) => a + MT.FINISHES[k].t, 0) + Math.max(0, (T - gp.depth) / 2));
+        if (Math.abs((g.recipe.params.out || 0) - out) > 0.01) { const np = { ...g.recipe.params, out }; remakeItem(g, np, "lib:" + L.keyOf("window", np)); }
       }
       // a floor laid: the doors' thresholds and frames stand on it, the screed runs through their openings;
       // furniture and plants standing on the slab go up onto it
@@ -5431,7 +5557,8 @@ export function createEditor(el, opts = {}) {
       }
     }
     // round every slab over the ground while it stands open (until the walls, the top one until the roof): a
-    // temporary guard 8 in from the frame's outer edge (the edge beams' outer faces)
+    // temporary guard clamped to the frame's outer edge (the edge beams' outer faces), 4 out from it, clear of
+    // the column bars standing at the edge
     {
       scene.objects = scene.objects.filter(x => !(x.kind === "railing" && x.part === "tempguard" && objById(x.parent)?.kind === "slab"));
       for (const st of storeys.slice(1).concat([null])) {
@@ -5439,28 +5566,101 @@ export function createEditor(el, opts = {}) {
         const sl = slabAt(zL)[0]; if (!sl) continue;
         const bs = scene.objects.filter(x => x.kind === "beam" && !hiddenOf(x) && x.mesh.f.length && !x.part && Math.abs(M.bounds(worldV(x.id)).hi[2] - zL) < 2).map(x => M.bounds(worldV(x.id)));
         const B = bs.length ? { lo: [Math.min(...bs.map(b => b.lo[0])), Math.min(...bs.map(b => b.lo[1]))], hi: [Math.max(...bs.map(b => b.hi[0])), Math.max(...bs.map(b => b.hi[1]))] } : M.bounds(worldV(sl.id));
-        const q = [[B.lo[0] + 8, B.lo[1] + 8], [B.hi[0] - 8, B.lo[1] + 8], [B.hi[0] - 8, B.hi[1] - 8], [B.lo[0] + 8, B.hi[1] - 8]], parts = [];
+        const q = [[B.lo[0] - 4, B.lo[1] - 4], [B.hi[0] + 4, B.lo[1] - 4], [B.hi[0] + 4, B.hi[1] + 4], [B.lo[0] - 4, B.hi[1] + 4]], parts = [];
         q.forEach((a, i) => { const g = tempGuardMesh(a, q[(i + 1) % 4], zL); if (g) parts.push(g); });
         if (parts.length) scene.objects.push(railAtCorner({ id: SC.newId(), name: SC.uniqueName(scene.objects, t("rail_temp")), kind: "railing", part: "tempguard", color: "#d9a21b", pos: [0, 0, 0], rot: [0, 0, 0], mesh: joinMeshes(parts), type: SC.newId("t"), parent: sl.id, made: "" }));
       }
     }
-    // a facade scaffold (iskele) 70 off the facade, from the ground to 1 m over the eaves, while the walls, the roof
-    // and the render go on: standards every 2 m, ledgers every 2 m up, a guard rail and toe board at each lift
+    // (the site's tubes with 6 sides: there are many of them)
+    const tube6 = (a, b, r) => tube(a, b, r, 6);
+    // a facade scaffold (iskele) while the walls, the roof and the render go on, from the ground to 1 m over
+    // the eaves: two rows of standards (the inner 30 off the frame, the outer 73 further out) every 2 m on base
+    // plates and sole boards; at each 2 m lift ledgers along both rows, transoms across, a boarded deck between
+    // them, and on the outer side a guard rail, a mid rail and a toe board; diagonal braces in the end bays of
+    // each face; ties into the frame every other standard at every other lift. In front of a door on the
+    // ground the bays below the second lift are left out (the standards there start on a bridging ledger), so
+    // that the door can be used under the deck.
     {
       scene.objects = scene.objects.filter(x => !(x.kind === "railing" && x.part === "scaffold"));
       const st0 = storeys[0], topSt = storeys.at(-1), zTop = levelOf(topSt) + heightOf(topSt);
       const bs = scene.objects.filter(x => x.kind === "beam" && !hiddenOf(x) && x.mesh.f.length && !x.part && Math.abs(M.bounds(worldV(x.id)).hi[2] - zTop) < 2).map(x => M.bounds(worldV(x.id)));
       if (bs.length) {
-        const off = 70 + 10, x0 = Math.min(...bs.map(b => b.lo[0])) - off, x1 = Math.max(...bs.map(b => b.hi[0])) + off, y0 = Math.min(...bs.map(b => b.lo[1])) - off, y1 = Math.max(...bs.map(b => b.hi[1])) + off;
-        const ground = groundAt(), zg = (x, y) => (ground(x, y) ?? levelOf(st0) - 45), zt = zTop + 100, parts = [];
-        const ring = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-        ring.forEach((a, i) => {
-          const b = ring[(i + 1) % 4], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 200));
-          for (let k = 0; k < n; k++) { const q = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]; parts.push(tube([q[0], q[1], zg(q[0], q[1])], [q[0], q[1], zt], 2.4)); }
-          for (let z = zg(a[0], a[1]) + 200; z < zt; z += 200) { parts.push(tube([a[0], a[1], z], [b[0], b[1], z], 2.4)); parts.push(tube([a[0], a[1], z + 100], [b[0], b[1], z + 100], 2)); }
-          parts.push(tube([a[0], a[1], zt - 2], [b[0], b[1], zt - 2], 2));
+        const F = { x0: Math.min(...bs.map(b => b.lo[0])), x1: Math.max(...bs.map(b => b.hi[0])), y0: Math.min(...bs.map(b => b.lo[1])), y1: Math.max(...bs.map(b => b.hi[1])) };
+        const IN = 30, W2 = 73, ground = groundAt(), zg = (x, y) => (ground(x, y) ?? levelOf(st0) - 45), zt = zTop + 100, parts = [], deck = [];
+        const box = (c, ux, L, wd, z0, h) => { const m = M.box(L, wd, h), ang = Math.atan2(ux[1], ux[0]); return { v: m.v.map(([x, y, z]) => [c[0] + x * Math.cos(ang) - y * Math.sin(ang), c[1] + x * Math.sin(ang) + y * Math.cos(ang), z0 + z]), f: m.f }; };
+        // the ground storey's doors in the facade: their spans along each face (x or y, with the face's side)
+        const doors = scene.objects.filter(g => g.kind === "door" && !hiddenOf(g) && onStorey(g, st0)).map(g => ({ g, p: L.paramsOf(g.recipe ? g.recipe.type : "door", g.recipe ? g.recipe.params : {}) }));
+        // the four faces: a, b the corners of the inner row (running ccw), n the outward normal
+        const off = (d) => ({ x0: F.x0 - d, x1: F.x1 + d, y0: F.y0 - d, y1: F.y1 + d });
+        const faces = (d) => { const o = off(d); return [[[o.x0, o.y0], [o.x1, o.y0], [0, -1]], [[o.x1, o.y0], [o.x1, o.y1], [1, 0]], [[o.x1, o.y1], [o.x0, o.y1], [0, 1]], [[o.x0, o.y1], [o.x0, o.y0], [-1, 0]]]; };
+        const fi = faces(IN), fo = faces(IN + W2), lifts = []; for (let z = 200; z < zt - zg(F.x0, F.y0) + 1; z += 200) lifts.push(z);
+        fi.forEach(([a, b, nrm], k) => {
+          const [ao, bo] = fo[k], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nb = Math.max(1, Math.ceil(L / 200));
+          const along = (P, t) => [P[0] + u[0] * t, P[1] + u[1] * t];
+          // a door in this face: the span of bays (t along the face) kept clear below the second lift
+          const gap = doors.filter(({ g }) => { const d = nrm[0] ? Math.abs(g.pos[0] - (nrm[0] > 0 ? F.x1 : F.x0)) : Math.abs(g.pos[1] - (nrm[1] > 0 ? F.y1 : F.y0)); return d < 40; })
+            .map(({ g, p }) => { const t = (g.pos[0] - a[0]) * u[0] + (g.pos[1] - a[1]) * u[1]; return [t - p.width / 2 - 40, t + p.width / 2 + 40]; });
+          const inGap = (t) => gap.some(([t0, t1]) => t > t0 - 1 && t < t1 + 1);
+          const ts = []; for (let i = 0; i <= nb; i++) ts.push(L * i / nb);
+          for (const t of ts) for (const [P, inner] of [[a, true], [ao, false]]) {
+            const q = inner ? along(a, t) : along(ao, t * (Math.hypot(bo[0] - ao[0], bo[1] - ao[1]) / L)), z0 = zg(q[0], q[1]), zs = inGap(t) ? z0 + (lifts[1] ?? 400) : z0;
+            parts.push(tube6([q[0], q[1], zs], [q[0], q[1], zt], 2.4));
+            if (zs === z0) { parts.push(box(q, u, 15, 15, z0, 1)); if (inner) { const qo = along(ao, t * (Math.hypot(bo[0] - ao[0], bo[1] - ao[1]) / L)), c = [(q[0] + qo[0]) / 2, (q[1] + qo[1]) / 2]; parts.push(box(c, nrm, W2 + 30, 22, z0 - 4, 4)); } }
+          }
+          lifts.forEach((lz, li) => {
+            const z = zg(a[0], a[1]) + lz, Lo = Math.hypot(bo[0] - ao[0], bo[1] - ao[1]);
+            for (const [P, Q] of [[a, b], [ao, bo]]) parts.push(tube6([P[0], P[1], z], [Q[0], Q[1], z], 2.4));
+            for (const t of ts) { const qi = along(a, t), qo = along(ao, t * Lo / L); parts.push(tube6([qi[0], qi[1], z], [qo[0], qo[1], z], 2.4)); }
+            // the deck (boards 4 thick) and on the outer side a guard rail at 100, a mid rail at 50, a toe board 15
+            const c = [(a[0] + bo[0]) / 2, (a[1] + bo[1]) / 2], cm = [(a[0] + b[0] + ao[0] + bo[0]) / 4, (a[1] + b[1] + ao[1] + bo[1]) / 4];
+            deck.push(box(cm, u, (L + Lo) / 2 - 10, W2 - 6, z + 2.4, 4));
+            for (const h of [50, 100]) parts.push(tube6([ao[0], ao[1], z + h], [bo[0], bo[1], z + h], 2));
+            parts.push(box(along(ao, Lo / 2).map((v, i) => v + nrm[i] * 3), u, Lo, 2.5, z + 2.4, 15));
+            // braces in the end bays, on the outer side; ties to the frame every other standard, every other lift
+            if (li + 1 < lifts.length) for (const i of [0, nb - 1]) { const p0 = along(ao, ts[i] * Lo / L), p1 = along(ao, ts[i + 1] * Lo / L), z1 = zg(a[0], a[1]) + lifts[li + 1]; parts.push(tube6([p0[0], p0[1], z], [p1[0], p1[1], z1], 2)); }
+            if (li % 2 === 0) ts.forEach((t, i) => { if (i % 2) return; const qi = along(a, t); parts.push(tube6([qi[0], qi[1], z + 20], [qi[0] - nrm[0] * (IN - 2), qi[1] - nrm[1] * (IN - 2), z + 20], 2)); });
+          });
+          // the bridging ledgers over a door's gap, at the second lift, on both rows
+          for (const [t0, t1] of gap) for (const P of [a, ao]) { const s2 = P === a ? 1 : Math.hypot(bo[0] - ao[0], bo[1] - ao[1]) / L, A2 = along(P, Math.max(0, ts.filter(t => t <= t0).at(-1) ?? 0) * s2), B2 = along(P, (ts.find(t => t >= t1) ?? L) * s2), z = zg(a[0], a[1]) + (lifts[1] ?? 400); parts.push(tube6([A2[0], A2[1], z - 6], [B2[0], B2[1], z - 6], 3.5)); }
         });
-        scene.objects.push(railAtCorner({ id: SC.newId(), name: SC.uniqueName(scene.objects, t("scaffold")), kind: "railing", part: "scaffold", color: "#8d9399", pos: [0, 0, 0], rot: [0, 0, 0], mesh: joinMeshes(parts), type: SC.newId("t"), parent: "", made: "" }));
+        scene.objects.push(railAtCorner({ id: SC.newId(), name: SC.uniqueName(scene.objects, t("scaffold")), kind: "railing", part: "scaffold", color: "#b9bfc4", pos: [0, 0, 0], rot: [0, 0, 0], mesh: joinMeshes(parts), type: SC.newId("t"), parent: "", made: "" }));
+        if (deck.length) scene.objects.push(railAtCorner({ id: SC.newId(), name: SC.uniqueName(scene.objects, t("scaffold_deck")), kind: "railing", part: "scaffold", color: "#a9865a", pos: [0, 0, 0], rot: [0, 0, 0], mesh: joinMeshes(deck), type: SC.newId("t"), parent: "", made: "" }));
+      }
+    }
+    // under each slab over the ground, while it is young (from its casting until the walls go up): its formwork
+    // props (dikme) every 120 or so on the floor under it, each with a base and a head plate, under timber
+    // bearers 10 x 10 that carry the deck; none under the beams (their own props are not drawn) or the well
+    {
+      scene.objects = scene.objects.filter(x => !(x.kind === "railing" && x.part === "props"));
+      for (let k = 1; k < storeys.length + 1; k++) {
+        const zL = k < storeys.length ? levelOf(storeys[k]) : levelOf(storeys.at(-1)) + heightOf(storeys.at(-1)), zF = levelOf(storeys[k - 1]);
+        const sl = slabAt(zL)[0]; if (!sl) continue;
+        const sb = M.bounds(worldV(sl.id)), soff = sb.lo[2], parts = [];
+        const beams = scene.objects.filter(x => x.kind === "beam" && !hiddenOf(x) && x.mesh.f.length && Math.abs(M.bounds(worldV(x.id)).hi[2] - zL) < 3).map(x => M.bounds(worldV(x.id)));
+        const cols = scene.objects.filter(x => x.kind === "column" && !hiddenOf(x) && x.mesh.f.length).map(x => M.bounds(worldV(x.id))).filter(b => b.lo[2] < soff && b.hi[2] > zF);
+        const holes = topLoops(sl).slice(1);
+        // (nor under a stair of the storey: its flights and landing have their own props, not drawn)
+        const stairsHere = scene.objects.filter(x => x.kind === "stairs" && R.isSized(x.recipe) && !hiddenOf(x) && onStorey(x, storeys[k - 1])).map(x => { const Mw = SC.matrixOf(x); return P2.offset(R.stairPlan(x.recipe.params).footprint.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }), 20, true); });
+        const clear = (x, y) => !stairsHere.some(f => M.inPoly([x, y], f)) && !beams.some(b => x > b.lo[0] - 12 && x < b.hi[0] + 12 && y > b.lo[1] - 12 && y < b.hi[1] + 12) && !cols.some(b => x > b.lo[0] - 12 && x < b.hi[0] + 12 && y > b.lo[1] - 12 && y < b.hi[1] + 12) && !holes.some(h => M.inPoly([x, y], h));
+        const nx = Math.max(1, Math.round((sb.hi[0] - sb.lo[0]) / 120)), ny = Math.max(1, Math.round((sb.hi[1] - sb.lo[1]) / 120));
+        const rows = new Map();
+        for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+          const x = sb.lo[0] + (i + 0.5) * (sb.hi[0] - sb.lo[0]) / nx, y = sb.lo[1] + (j + 0.5) * (sb.hi[1] - sb.lo[1]) / ny;
+          if (!clear(x, y)) continue;
+          parts.push(tube6([x, y, zF + 1], [x, y, soff - 11], 2.4), M.box(15, 15, 1), M.box(15, 15, 1));
+          parts[parts.length - 2] = { v: parts[parts.length - 2].v.map(([a, b, c]) => [a + x, b + y, c + zF]), f: parts[parts.length - 2].f };
+          parts[parts.length - 1] = { v: parts[parts.length - 1].v.map(([a, b, c]) => [a + x, b + y, c + soff - 11]), f: parts[parts.length - 1].f };
+          (rows.get(j) || rows.set(j, []).get(j)).push(x);
+        }
+        // the bearers along each row of props, broken where a beam or a column comes between
+        for (const [j, xs] of rows) {
+          const y = sb.lo[1] + (j + 0.5) * (sb.hi[1] - sb.lo[1]) / ny; xs.sort((a, b) => a - b);
+          let run = [xs[0]];
+          const flush = () => { if (run.length) { const a = run[0] - 40, b = run.at(-1) + 40, m = M.box(b - a, 10, 10); parts.push({ v: m.v.map(([px, py, pz]) => [px + (a + b) / 2, py + y, pz + soff - 10]), f: m.f }); } };
+          for (let i = 1; i < xs.length; i++) { const mid = (xs[i - 1] + xs[i]) / 2; if (xs[i] - xs[i - 1] > 200 || !clear(mid, y)) { flush(); run = []; } run.push(xs[i]); }
+          flush();
+        }
+        if (parts.length) scene.objects.push({ id: SC.newId(), name: SC.uniqueName(scene.objects, t("props")), kind: "railing", part: "props", color: "#b9bfc4", pos: [0, 0, 0], rot: [0, 0, 0], mesh: joinMeshes(parts), type: SC.newId("t"), parent: sl.id, made: "" });
       }
     }
     // the reveals, lined with the coat of the side they look out to: a room's, or the facade's
@@ -5510,24 +5710,36 @@ export function createEditor(el, opts = {}) {
       const W = part.mesh.v.map(q => { const v = V(q).applyMatrix4(Mw); return [v.x, v.y, v.z]; }), b = M.bounds(W), pos = [r4(b.lo[0]), r4(b.lo[1]), r4(b.lo[2])];
       made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), (part.name && part.name[opts.ui === "en" ? "en" : "tr"]) || part.part), kind: "roofpart", part: part.part, color: part.color || "#a9825a", pos, rot: [0, 0, 0], mesh: { v: W.map(q => [q[0] - pos[0], q[1] - pos[1], q[2] - pos[2]]), f: part.mesh.f }, type: SC.newId("t"), parent: o.id, made: "" });
     }
-    // the downpipes (yağmur iniş borusu): from the gutter at each corner, a bend in to the wall, down it to the
-    // ground, 15 from the corner
+    // the downpipes (yağmur iniş borusu): from the gutter at each corner, a swan neck in to the wall, down it 15
+    // from the corner on the face of the two with no opening near (clear of the windows), 12 off the frame (the
+    // insulated facade's face and a gap), held by a clamp every 150 with a bracket into the wall, and at the
+    // foot into a rainwater gully (süzgeç) that leads it to the drain, not onto the ground by the plinth
     const gut = made.find(x => x.part === "gutter");
     if (gut && o.recipe.params.outline) {
       const gw = gut.mesh.v.map(q => M.add(q, gut.pos)), gb = M.bounds(gw), zG = gb.lo[2];
       const base = o.recipe.params.outline.map(q => { const v = V([q[0], q[1], 0]).applyMatrix4(Mw); return [v.x, v.y]; }), bb = M.bounds(base.map(q => [q[0], q[1], 0]));
-      const ground = groundAt(), pipes = [];
+      const ground = groundAt(), pipes = [], gullies = [];
+      const opens = scene.objects.filter(g => (g.kind === "window" || g.kind === "door") && !hiddenOf(g) && g.recipe).map(g => ({ g, w: L.paramsOf(g.recipe.type, g.recipe.params).width || 100 }));
+      // how far along a face from the point the nearest opening's edge lies (the face: y = c when ax 0, x = c when 1)
+      const clearAt = (ax, c, t) => Math.min(400, ...opens.filter(({ g }) => Math.abs((ax ? g.pos[0] : g.pos[1]) - c) < 30).map(({ g, w }) => Math.abs((ax ? g.pos[1] : g.pos[0]) - t) - w / 2));
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
-        const x = sx < 0 ? bb.lo[0] + 15 : bb.hi[0] - 15, yG = sy < 0 ? gb.lo[1] + 6 : gb.hi[1] - 6, yW = sy < 0 ? bb.lo[1] - 12 : bb.hi[1] + 12;
-        const zEnd = (ground(x, yW) ?? levelOf(storeysUp()[0]) - 45) + 12;
+        const cx = sx < 0 ? bb.lo[0] : bb.hi[0], cy = sy < 0 ? bb.lo[1] : bb.hi[1];
+        // on the face along x (y = cy) or along y (x = cx)
+        const alongX = clearAt(0, cy, cx - sx * 15) >= clearAt(1, cx, cy - sy * 15);
+        const P = alongX ? [cx - sx * 15, cy + sy * 12] : [cx + sx * 12, cy - sy * 15], O = alongX ? [cx - sx * 15, sy < 0 ? gb.lo[1] + 6.5 : gb.hi[1] - 6.5] : [sx < 0 ? gb.lo[0] + 6.5 : gb.hi[0] - 6.5, cy - sy * 15];
+        const toWall = alongX ? [0, -sy] : [-sx, 0], g0 = ground(P[0], P[1]) ?? levelOf(storeysUp()[0]) - 45, zEnd = g0 + 2;
         if (zG - zEnd < 50) continue;
-        // the outlet out of the gutter's bottom, the bend in to the wall, down it, a shoe turned out at the foot
-        pipes.push(tube([x, yG, zG + 1], [x, yG, zG - 20], 4.5), tube([x, yG, zG - 20], [x, yW, zG - 55], 4.5), tube([x, yW, zG - 55], [x, yW, zEnd], 4.5), tube([x, yW, zEnd], [x, yW + (sy < 0 ? -18 : 18), zEnd - 8], 4.5));
+        pipes.push(tube([O[0], O[1], zG + 1], [O[0], O[1], zG - 20], 4.5), tube([O[0], O[1], zG - 20], [P[0], P[1], zG - 55], 4.5), tube([P[0], P[1], zG - 55], [P[0], P[1], zEnd], 4.5));
+        for (let z = zEnd + 60; z < zG - 70; z += 150) pipes.push(tube([P[0], P[1], z - 1.5], [P[0], P[1], z + 1.5], 5.3), tube([P[0], P[1], z], [P[0] + toWall[0] * 14, P[1] + toWall[1] * 14, z], 0.8));
+        // the gully: a box 30 x 30 in the ground, its grate 1 over it
+        const bx = M.box(30, 30, 16); gullies.push({ v: bx.v.map(([x, y, z]) => [x + P[0], y + P[1], z + g0 - 15]), f: bx.f });
       }
-      if (pipes.length) {
-        const W = joinMeshes(pipes), b = M.bounds(W.v), pos = [r4(b.lo[0]), r4(b.lo[1]), r4(b.lo[2])];
-        made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), t("downpipe")), kind: "roofpart", part: "downpipe", color: gut.color, pos, rot: [0, 0, 0], mesh: { v: W.v.map(q => [q[0] - pos[0], q[1] - pos[1], q[2] - pos[2]]), f: W.f }, type: SC.newId("t"), parent: o.id, made: "" });
-      }
+      const put = (list, name, color) => {
+        if (!list.length) return;
+        const W = joinMeshes(list), b = M.bounds(W.v), pos = [r4(b.lo[0]), r4(b.lo[1]), r4(b.lo[2])];
+        made.push({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(made), t(name)), kind: "roofpart", part: "downpipe", color, pos, rot: [0, 0, 0], mesh: { v: W.v.map(q => [q[0] - pos[0], q[1] - pos[1], q[2] - pos[2]]), f: W.f }, type: SC.newId("t"), parent: o.id, made: "" });
+      };
+      put(pipes, "downpipe", gut.color); put(gullies, "gully", "#4a4d52");
     }
     scene.objects.push(...made);
     return made.length;
@@ -5544,8 +5756,8 @@ export function createEditor(el, opts = {}) {
     return joinMeshes(parts);
   }
   // a round pipe from a to b (world), r across, 10 sides, a closed solid (its ends run a little past a and b)
-  function tube(a, b, r) {
-    const d = M.norm(M.sub(b, a)), [u, w] = M.basis(d), n = 10, v = [], A = M.sub(a, M.mul(d, r * 0.6)), B = M.add(b, M.mul(d, r * 0.6));
+  function tube(a, b, r, n = 10) {
+    const d = M.norm(M.sub(b, a)), [u, w] = M.basis(d), v = [], A = M.sub(a, M.mul(d, r * 0.6)), B = M.add(b, M.mul(d, r * 0.6));
     for (const p of [A, B]) for (let i = 0; i < n; i++) { const t = (i / n) * Math.PI * 2; v.push(M.add(p, M.add(M.mul(u, r * Math.cos(t)), M.mul(w, r * Math.sin(t))))); }
     const f = [[[...Array(n).keys()].reverse()], [[...Array(n).keys()].map(i => n + i)]];
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; f.push([[i, j, n + j, n + i]]); }
@@ -5567,7 +5779,9 @@ export function createEditor(el, opts = {}) {
       prof.forEach((q, i) => {
         const r = prof[(i + 1) % prof.length];
         if (Math.abs(q[1] - r[1]) > 1e-6 || q[1] < 1 || Math.abs(q[0] - r[0]) < 1) return;
-        out.push({ y0: Math.min(q[0], r[0]), y1: Math.max(q[0], r[0]), z: q[1], x0: Math.min(c0, c1), x1: Math.max(c0, c1), flight: k, landing: Math.abs(q[0] - r[0]) > sp.g + 1 });
+        // (an L's second flight runs along x: its profile across x, its width across y)
+        const a = [Math.min(q[0], r[0]), Math.max(q[0], r[0])], c = [Math.min(c0, c1), Math.max(c0, c1)], sx = sp.shape === "L" && k === 1;
+        out.push({ y0: sx ? c[0] : a[0], y1: sx ? c[1] : a[1], z: q[1], x0: sx ? a[0] : c[0], x1: sx ? a[1] : c[1], flight: k, landing: Math.abs(q[0] - r[0]) > sp.g + 1 });
       });
     });
     return { sp, treads: out };
@@ -5577,8 +5791,13 @@ export function createEditor(el, opts = {}) {
     const { sp, treads } = stairTreads(o), steps = treads.filter(x => !x.landing);
     if (!steps.length) return null;
     const topZ = Math.max(...steps.map(x => x.z)), top = steps.find(x => x.z === topZ), fl = steps.filter(x => x.flight === top.flight).sort((a, b) => a.z - b.z);
-    const dir = fl.length > 1 ? Math.sign((fl.at(-1).y0 + fl.at(-1).y1) - (fl[0].y0 + fl[0].y1)) || 1 : 1;
-    return { y: dir > 0 ? top.y1 : top.y0, x0: top.x0, x1: top.x1, dir, rise: sp.rise };
+    // the top flight runs along y (a straight or U stair) or along x (an L's second flight): its arrival edge
+    // is the top tread's far side across that run; mid is that edge's middle, a, b its ends (stair's frame)
+    const dx = fl.length > 1 ? (fl.at(-1).x0 + fl.at(-1).x1) - (fl[0].x0 + fl[0].x1) : 0, dy = fl.length > 1 ? (fl.at(-1).y0 + fl.at(-1).y1) - (fl[0].y0 + fl[0].y1) : 1;
+    const alongX = Math.abs(dx) > Math.abs(dy), dir = Math.sign(alongX ? dx : dy) || 1;
+    if (alongX) { const x = dir > 0 ? top.x1 : top.x0; return { alongX, x, y0: top.y0, y1: top.y1, dir, rise: sp.rise, a: [x, top.y0], b: [x, top.y1], mid: [x, (top.y0 + top.y1) / 2] }; }
+    const y = dir > 0 ? top.y1 : top.y0;
+    return { alongX, y, x0: top.x0, x1: top.x1, dir, rise: sp.rise, a: [top.x0, y], b: [top.x1, y], mid: [(top.x0 + top.x1) / 2, y] };
   }
   // a guard or a handrail along a, b (world, at the foot's level za and zb): posts, a top rail, a foot
   // rail and balusters 12 cm apart
@@ -5670,8 +5889,16 @@ export function createEditor(el, opts = {}) {
       // the well's edge beam, at the floor above, where the top flight arrives
       const arr = stairArrival(o);
       if (arr) {
-        const ye = arr.y + arr.dir * WELL_BEAM.width / 2;
-        if (!support(w(arr.x0, ye), w(arr.x1, ye), WELL_BEAM.width, WELL_BEAM.depth, top, "well", "well_beam", false)) notes.push("stair_no_support");
+        const off = arr.dir * WELL_BEAM.width / 2, [a, b] = arr.alongX ? [w(arr.x + off, arr.y0), w(arr.x + off, arr.y1)] : [w(arr.x0, arr.y + off), w(arr.x1, arr.y + off)];
+        // (none where a beam of the frame already runs along that edge: it is the well's edge beam)
+        const L2 = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u2 = [(b[0] - a[0]) / L2, (b[1] - a[1]) / L2];
+        const framed = scene.objects.some(x => {
+          if (x.kind !== "beam" || x.part || hiddenOf(x) || !x.mesh.v.length) return false;
+          const bb = M.bounds(worldV(x.id)); if (Math.abs(bb.hi[2] - top) > 2) return false;
+          const along = Math.abs(u2[0]) > Math.abs(u2[1]) ? 0 : 1, c = (bb.lo[1 - along] + bb.hi[1 - along]) / 2, mid = (a[1 - along] + b[1 - along]) / 2;
+          return Math.abs(c - mid) < 20 && bb.lo[along] <= Math.min(a[along], b[along]) + 1 && bb.hi[along] >= Math.max(a[along], b[along]) - 1;
+        });
+        if (!framed && !support(a, b, WELL_BEAM.width, WELL_BEAM.depth, top, "well", "well_beam", false)) notes.push("stair_no_support");
       }
       // the landing columns on the lowest storey: one combined footing under them all, at the footings'
       // level and as thick, its sides drawn back to meet the footings and tie beams it would run into
@@ -5731,7 +5958,7 @@ export function createEditor(el, opts = {}) {
         }
       }
       // the well's guard upstairs: its open edges (not where the flight arrives, not along a wall)
-      const arrMid = arr ? w((arr.x0 + arr.x1) / 2, arr.y) : null;
+      const arrMid = arr ? w(...arr.mid) : null;
       const fpW = P2.offset(sp.footprint.map(([x, y]) => w(x, y)), 3, true);
       for (const sl of slabAt(top)) for (const hole of topLoops(sl)) {
         hole.forEach((a, i) => {

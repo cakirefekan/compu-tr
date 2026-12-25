@@ -64,7 +64,10 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   duvar ucu yakındaki duvara uzanır.
 - 2B çizim takımı: Ofset (paralel kopya, uzaklık yazılır), Kırp, Uzat (çizgiye ya da duvar yüzüne),
   Köşe birleştir (yarıçap yazılır). Plan görünümünde kesilen duvarlar koyu (poşe), kapıların açık kanadı ve
-  açılım yayı, merdivenin yürüme çizgisi, oku ve kırık çizgisi çizilir; alttaki kat ve arazi görünmez olmaz.
+  açılım yayı (kanat duvarda kapalı çizilmez), merdivenin yürüme çizgisi, oku ve kırık çizgisi çizilir;
+  kesitin üstünde kalan merdiven kolu ve sahanlık, üst döşemedeki merdiven boşluğu ve giriş saçağı kesik
+  çizgiyle; üst kat planında aşağıdan gelen merdivenin bütün yürüme çizgisi (ilk basamaktan sahanlıkta dönüp
+  varışa). Alttaki kat ve arazi görünmez olmaz.
   Arazi varken parsel düz bir levha olarak çizilmez: parsel sınırı ve çekme mesafesi çizgisi arazinin
   üstüne serilir, binanın arkasında kalan yeri gizlenir. Plan görünümü dönmez: sol sürükleme kutuyla seçer, orta ya da sağ
   tuş kaydırır; dokunmatik yüzeyde iki parmak kaydırır, kıstırma yaklaştırır, Option ile iki parmak döndürür.
@@ -88,7 +91,9 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   dolu tuğla, bims, briket ya da betonarme perde; her yüzde katmanlar: mantolama, kaba sıva, alçı, saten,
   ince sıva, boya (renk seçilir), seramik. Hazır diziler: dış cephe, yalıtımlı dış cephe, iç mekan, ıslak
   hacim, çıplak. Dış duvarın dış yüzü kendiliğinden bilinir. Panelde katmanlar kalınlıklarıyla kesit
-  şeması olarak görünür. Görünüm çubuğundaki "Duvar görünümü": Kaba inşaat (bloklar ve brüt beton çerçeve),
+  şeması olarak görünür. Görünüm çubuğundaki "Duvar görünümü": Kaba inşaat (bloklar ve brüt beton çerçeve;
+  bitmiş modelde kaba işlerin bittiği an: çatı ve kasalar yerinde, cephe iskelesi ve merdiven boşluğunun
+  geçici korkuluğu duruyor, ince işler ve mobilya yok),
   Sıvalı, Bitmiş (boya, fayans; kolon ve kirişler de sıvalı ve boyalı). Katmanlar duvar tarifinde dizgi
   olarak saklanır (`finishIn`, `finishOut`, `paintIn`, `paintOut`, `outSide`, `material`).
 - Kütüphane: pencere; kapı (tek ya da çift kanatlı ya da sürgülü; menteşe solda ya da sağda; içeri ya da
@@ -109,12 +114,15 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   iki yanda 20 cm oturan, duvar kalınlığında 20 cm lento; kolon yüzüne 25 cm'den az duvar kalırsa lento
   kolon yüzüne kadar, üstünde kirişe 25 cm'den az duvar kalırsa kiriş altına kadar uzanır (örülemeyecek
   parça kalmaz); lentoları birbirine değen açıklıklar (aynı üst kotta) tek lentoyu paylaşır; açıklığı
-  olmayan duvarda lento yok. Döşeme serilince kapının kaba boşluğu döşeme kalınlığı kadar yükselir (kanat
+  olmayan duvarda lento yok. Lentonun üstünde kirişe 25 cm'den az duvar kalırsa ayrı lento yerine kirişin
+  sarkıtı olur: kirişle birlikte, aynı dökümde, açıklığın üstüne kadar (kesitte kirişle tek parça). Lento ve
+  sarkıt duvarın ekseninde durur (kapı bir yüze yaslı olsa da). Döşeme serilince kapının kaba boşluğu döşeme kalınlığı kadar yükselir (kanat
   bitmiş döşemeden yine 2 m). Boydan boya
   hatıl yalnız 3 m'den yüksek duvarda, kapı üst kotunda (+2,10). Sıva altında kalırlar, Kaba inşaat
   görünüşünde görünürler.
 - Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı), şantiyedeki sırayla: temel çukuru (grobeton, temeller,
-  bağ kirişleri, filizler; zemin kazılmış gibi saydam); kolon ayakları (temelden zemin kirişlerinin altına);
+  bağ kirişleri, filizler; arazide 60 cm çalışma payıyla, 2'ye 1 şevli kazılmış çukur ve arkada hafriyat
+  yığını); kolon ayakları (temelden zemin kirişlerinin altına);
   dolgu, zemin kirişleri ve zemin döşemesi (kolon başlarıyla birlikte); sonra her kat için kolonlar (kiriş
   altına kadar) ve üstlerindeki kirişler, döşeme ve merdiven (düğümlerle birlikte dökülür, üst katın filizleri
   döşemeden çıkar); dolgu duvarlar ile lentolar; çatı; pencere ve kapı kasaları; en sonda ince işler ve çevre
@@ -122,14 +130,21 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   Kolon modelde kattan kata tek parçadır; aşamalarda o ana kadar döküldüğü yüksekliğe kadar görünür. Merdiven
   boşluğunda ve çatı döşemesinin kenarında, döşemeleriyle birlikte geçici korkuluk (dikme, 50 ve 100 cm'de
   küpeşte, süpürgelik) durur; kat döşemelerinin kenarındaki duvarlar örülünce, çatı döşemesininki çatı
-  kurulunca, merdiven boşluğundaki en sonda kalkar. Duvarlardan pencere kasalarına kadar cepheden 70 cm uzakta,
-  saçağın 1 m üstüne çıkan cephe iskelesi durur. Aşama sayısı kat sayısına göredir. Islak hacimde şapın üstünde,
+  kurulunca, merdiven boşluğundaki en sonda kalkar; döşeme kenarındaki korkuluk kenara kelepçeli, 4 cm dışarıda
+  (kenardaki filizlere değmez). Her döşemenin altında dökümünden duvarlara kadar kalıp dikmeleri (yaklaşık
+  120 cm arayla, taban ve başlık plakalı, üstlerinde 10 x 10 kereste; kirişlerin, kolonların ve merdivenin
+  altında değil). Duvarlardan pencere kasalarına kadar saçağın 1 m üstüne çıkan cephe iskelesi: iki sıra
+  dikme (içteki çerçeveden 30, dıştaki 73 daha dışarıda) 2 m arayla taban plakası ve kalas üstünde, her 2 m'de
+  boyuna ve enine borular, tahta platform, dış yanda 100 ve 50 cm'de korkuluk ve topuk tahtası, uç açıklıklarda
+  çapraz, iki dikmede bir ve iki katta bir duvara ankraj; zemin kattaki kapının önünde ilk iki kat açık
+  bırakılır (dikmeler köprü borusundan başlar). Aşama sayısı kat sayısına göredir. Islak hacimde şapın üstünde,
   duvarlara 15 cm dönen su yalıtımı; zemin kat duvarlarının altında yatay nem yalıtımı.
 - Filizler: kolon kesitinin en az %1'i kadar Ø16, 30 x 30 ve üstünde en az 8 (köşeler ve kenar ortaları).
   Temelde her filiz temelin alt donatısına 25 cm L kancayla oturur, etriyelerle tutulur; döşemede alttaki
   kolonun içinden gelir ve döşemenin 90 cm üstüne bindirme payı kadar çıkar (her birleşimde 90 cm bindirme;
   temeldekiler zemin döşemesinin 90 cm üstüne kadar); en üst katın kolon donatısı çatı kirişine 25 cm kancayla
-  girer; etriyeler kolon ayağında 10 cm arayla, yukarıda 20. Sahanlık iki kenarından da sahanlık kirişine ve kendi sahanlık kolonlarına (30 x 30) oturur; dolgu
+  girer; etriyeler kolonun her uç bölgesinde (temel, zemin kirişleri, döşeme ve kanca altında, en az 50 cm)
+  10 cm arayla, aralarında 20. Sahanlık kolonlarının donatısı sahanlık kirişine kancayla girer. Sahanlık iki kenarından da sahanlık kirişine ve kendi sahanlık kolonlarına (30 x 30) oturur; dolgu
   duvara da, çerçeve kolonlarına kat ortasında giren bir kirişe de (kısa kolon) oturmaz. En alt katta
   sahanlık kolonları tek bir birleşik temele iner: ana temellerin seviyesinde ve kalınlığında, değdiği
   temellere ve bağ kirişlerine kadar uzanıp onlara bağlanır; filizleri üstünde.
@@ -173,8 +188,12 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Eğimli çatı kabuk olarak yapılır (altı boş çatı arası, kiremit dokusu); altında yalıtım, taban, mahya
   aşığı, her çatı yüzünde yarı yükseklikte bir aşık (kırma çatıda mahyalarda birleşir), hepsinin altında
   dikmeler, mertekler, kiremidin altında çatı tahtası ve su yalıtım örtüsü, mahya ve kırma kiremidi, alın
-  tahtası, saçak altı kaplaması, kiremidin altında binen ve köşelere doğru binde 3 eğimle akan U kesitli oluk ve
-  her köşede duvara inen yağmur borusu ayrı nesnelerdir ve çatının ölçüleri değişince yeniden yapılır.
+  tahtası (yüzü kiremit ucundan 5 cm içeride), saçak altı kaplaması, alın tahtasına asılı, kiremit ucunun içine
+  5 cm girdiği, köşelere doğru binde 3 eğimle akan, köşeleri dönen U kesitli oluk (ön dudağı arkadan 1 cm alçak)
+  ve her köşede kaz boynuyla duvara gelen, iki cepheden pencereye uzak olanında köşeden 15 cm içeride, 150 cm'de
+  bir kelepçeyle tutulan ve dibinde yağmur suyu süzgecine giren iniş borusu ayrı nesnelerdir ve çatının ölçüleri
+  değişince yeniden yapılır. Pencerenin dış denizliği duvarın dış katmanlarının (mantolama, sıva) 4 cm dışına
+  taşar. Merdivenin rıhtı 18 cm'yi geçmez.
 - Plan kesitinde kesit yüksekliğinin üstünde kalan pencere (yüksek banyo penceresi), üst dolaplar, davlumbaz ve
   ayna kesik çizgiyle çizilir; kesitin ancak değdiği parçalar (sahanlık kirişi) kesik dolgu değil görünüş olur.
   Aynı malzemeden kesilen parçaların arasındaki çizgi (döşeme ile kirişi, temel ile bağ kirişi) çizilmez:

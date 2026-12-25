@@ -813,7 +813,9 @@ export function createEditor(el, opts = {}) {
   function drawPlanSymbols() {
     const segs = [];
     if (planCut && section) {
-      const st = storeyHere(), E = st ? levelOf(st) : 0, z = (st ? finishedLevel(st) : E) + 1, cutZ = section.p[2];
+      // the storey the cut runs through (the one entered, or found by the cut's height): only its doors and stairs
+      const cutZ = section.p[2], st = storeyHere() || storeysUp().find(x => cutZ >= levelOf(x) - 1 && cutZ < levelOf(x) + heightOf(x)) || null;
+      const E = st ? levelOf(st) : 0, z = (st ? finishedLevel(st) : E) + 1;
       const line = (pts) => { for (let i = 0; i + 1 < pts.length; i++) segs.push(pts[i][0], pts[i][1], z, pts[i + 1][0], pts[i + 1][1], z); };
       const arc = (c, r, a0, a1, toW) => { const n = 14, pts = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n; pts.push(toW([c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)])); } line(pts); };
       for (const g of scene.objects.filter(x => x.kind === "door" && !hiddenOf(x) && x.recipe && (!st || onStorey(x, st)))) {

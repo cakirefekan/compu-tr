@@ -5177,11 +5177,12 @@ export function createEditor(el, opts = {}) {
     return P < (top ? W + 1 : W);
   };
   function setPhase(n) {
-    const P = phaseList().length;
+    const P = phaseList().length, was = phase;
     phase = n >= P ? 99 : Math.max(1, Math.round(n));
-    // before the plaster: the walls bare; at the end the view as it was
+    // before the plaster: the walls bare; at the end the finished building: the view as it was, or the
+    // finished one if that was the raw view (which shows a finished model as the walls go up)
     if (phase < P && wallView !== "raw") { viewBeforePhase = wallView; setWallView("raw"); }
-    else if (phase === 99 && viewBeforePhase) { const v = viewBeforePhase; viewBeforePhase = null; setWallView(v); }
+    else if (phase === 99 && was !== 99) { const v = viewBeforePhase && viewBeforePhase !== "raw" ? viewBeforePhase : "finished"; viewBeforePhase = null; setWallView(v); }
     applyDim(); invalidate(); emit("phase", phase);
   }
   // ---------- lintels and tie bands (lento, hatıl) ----------
@@ -6533,6 +6534,23 @@ export function createEditor(el, opts = {}) {
     invalidate();
   }
 
+  // the building (its frame, walls, roof, footings) framed from a three-quarter view, south-east and from
+  // above: what a timeline of its phases is watched from
+  function frameBuilding() {
+    const pts = scene.objects.filter(o => ["slab", "column", "beam", "foundation", "wall", "roof"].includes(o.kind) && !hiddenOf(o) && o.mesh.v.length && (o.kind !== "wall" || SC.storeyOf(scene, o))).flatMap(o => worldV(o.id));
+    if (!pts.length) return frameAll();
+    if (planCut || !camera.isPerspectiveCamera) setView("persp");
+    const b = M.bounds(pts), c = M.mul(M.add(b.lo, b.hi), 0.5), r = Math.max(0.5, M.len(M.sub(b.hi, b.lo)) / 2), dir = V([0.62, -0.82, 0.62]).normalize();
+    controls.target.set(...c); camera.position.copy(controls.target).addScaledVector(dir, r / Math.sin(halfAngle()) * 0.9);
+    controls.update(); invalidate();
+  }
+  // the camera turned round the point it looks at, about the upright, by deg (a timeline's slow turn)
+  function orbitBy(deg) {
+    const a = (deg * Math.PI) / 180, t = controls.target, p = camera.position, dx = p.x - t.x, dy = p.y - t.y;
+    p.x = t.x + dx * Math.cos(a) - dy * Math.sin(a); p.y = t.y + dx * Math.sin(a) + dy * Math.cos(a);
+    controls.update(); invalidate();
+  }
+
   // ---------- keys a page gives the editor (ui.js maps letters) ----------
   function key(e) {
     if (e.key === "Escape") {
@@ -6686,7 +6704,7 @@ export function createEditor(el, opts = {}) {
     setKind, makeAssembly, breakApart, addStorey, setHidden, flipScope, syncHosts,
     enter, get inside() { return inside; }, get scope() { return editScope; }, topOf,
     faceFromCurves, weldCurves, sweepSelection, terrainFromSelection, stampSelection, drapeSelection, detailSelection, flipSelection,
-    setItemParams, setSized,
+    setItemParams, setSized, frameBuilding, orbitBy,
     startPlace(type, params) { if (!L.ITEMS[type]) return; placing = { type, params: params || {} }; stairTurn = null; api.setTool("place"); emit("status", { hint: L.ITEMS[type].kind === "wall" ? "place_wall" : type === "stairs" ? "place_stairs" : "place" }); },
     get placing() { return placing; },
     setSection, get section() { return section; },

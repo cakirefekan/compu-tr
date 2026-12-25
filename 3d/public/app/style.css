@@ -244,6 +244,19 @@ button, input, select { font: inherit; color: inherit; }
 .c3-layers svg { display: block; }
 .c3-phase { display: grid; gap: 4px; font-size: 12px; }
 .c3-phase input { width: 100%; }
+.c3-timeline { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 5; width: min(780px, calc(100% - 20px)); display: grid; grid-template-columns: auto auto auto 1fr auto auto auto; align-items: center; gap: 6px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,.18); font-size: 13px; }
+.c3-timeline select { padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 12px; }
+.c3-tl-btn { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); cursor: pointer; }
+.c3-tl-btn:hover { background: var(--hover); }
+.c3-tl-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.c3-tl-play { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); border-color: var(--accent); color: #fff; }
+.c3-tl-play:hover { background: var(--accent); filter: brightness(1.08); }
+.c3-tl-track { display: grid; gap: 3px; min-width: 0; }
+.c3-tl-track input { width: 100%; margin: 0; }
+.c3-tl-ticks { display: flex; justify-content: space-between; padding: 0 3px; }
+.c3-tl-ticks button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.c3-tl-ticks button.on { background: var(--accent); border-color: var(--accent); }
+.c3-tl-cap { grid-column: 1 / -1; font-weight: 600; font-size: 14px; line-height: 1.35; min-height: 1.35em; }
 
 /* the notes on a section: level marks, a dimension chain, grid lines, the title */
 .c3-secnotes { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: visible; font: 11px system-ui, sans-serif; }

@@ -497,6 +497,7 @@ export function createUI(root, opts) {
       ${step(6, "layers", b2("layers", s.st_layers_do, s.st_layers_tip))}
       </ol><hr><b>${esc(s.ph_title)}</b><p class="c3-muted">${esc(s.ph_note)}</p>
       <label class="c3-phase"><input type="range" min="1" max="${ed.phaseList().length}" step="1" value="${Math.min(ed.phase, ed.phaseList().length)}" data-st-phase><span>${esc(phaseLabel(Math.min(ed.phase, ed.phaseList().length)))}</span></label>
+      ${b2("watch", s.tl_watch, s.tl_watch_tip)}
       <hr><b>${esc(s.st_suggest)}</b><p class="c3-muted">${esc(s.st_suggest_note)}</p>${b2("suggest", s.st_suggest_do)}
       <hr><b>${esc(s.chk_title)}</b><p class="c3-muted">${esc(s.chk_note)}</p>${b2("check", s.chk_do)}<div class="c3-chk"></div>`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
@@ -510,10 +511,74 @@ export function createUI(root, opts) {
     const v = Number(e.target.value); ed.setPhase(v);
     e.target.nextElementSibling.textContent = phaseLabel(v);
   });
+  // ---------- the building's timeline: its phases played one after another, like a film ----------
+  // A bar over the view: play / pause, a phase back and on, the phases as a track (each a dot that goes
+  // to it), the speed, the camera's slow turn on or off, and the phase's caption. It plays from the dug
+  // pit to the finished building, the camera turning slowly round it; touching the view pauses it.
+  const tl = document.createElement("div");
+  tl.className = "c3-timeline"; tl.hidden = true; tl.setAttribute("role", "toolbar"); tl.setAttribute("aria-label", s.tl_label);
+  view.appendChild(tl);
+  const svgI = (d) => `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+  const IC = { play: svgI("M4 2.5v11l9-5.5z"), pause: svgI("M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"), prev: svgI("M3 2.5h2v11H3zM14 2.5v11L6 8z"), next: svgI("M11 2.5h2v11h-2zM2 2.5v11L10 8z"), orbit: svgI("M8 2a6 6 0 1 0 6 6h-2a4 4 0 1 1-1.2-2.8L9 7h5V2l-1.8 1.8A6 6 0 0 0 8 2z"), close: svgI("M3.4 2 2 3.4 6.6 8 2 12.6 3.4 14 8 9.4l4.6 4.6 1.4-1.4L9.4 8 14 3.4 12.6 2 8 6.6z") };
+  let tlPlaying = false, tlTimer = 0, tlRaf = 0, tlSpeed = 1, tlOrbit = true;
+  const tlCount = () => ed.phaseList().length;   // the last one is the finished building
+  const tlCaption = (n) => phaseLabel(n);
+  function tlBuild() {
+    const N = tlCount();
+    tl.innerHTML = `<button type="button" class="c3-tl-btn" data-tl="prev" data-tipraw="${esc(s.tl_prev)}">${IC.prev}</button>
+      <button type="button" class="c3-tl-btn c3-tl-play" data-tl="play" data-tipraw="${esc(s.tl_play)}">${IC.play}</button>
+      <button type="button" class="c3-tl-btn" data-tl="next" data-tipraw="${esc(s.tl_next)}">${IC.next}</button>
+      <div class="c3-tl-track"><input type="range" min="1" max="${N}" step="1" value="1" data-tl-range aria-label="${esc(s.tl_label)}">
+        <div class="c3-tl-ticks">${Array.from({ length: N }, (_, i) => `<button type="button" data-tl-go="${i + 1}" data-tipraw="${esc(tlCaption(i + 1))}"></button>`).join("")}</div></div>
+      <select data-tl-speed data-tipraw="${esc(s.tl_speed)}"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+      <button type="button" class="c3-tl-btn" data-tl="orbit" aria-pressed="${tlOrbit}" data-tipraw="${esc(s.tl_orbit)}">${IC.orbit}</button>
+      <button type="button" class="c3-tl-btn" data-tl="close" data-tipraw="${esc(s.tl_close)}">${IC.close}</button>
+      <div class="c3-tl-cap" aria-live="polite"></div>`;
+  }
+  function tlSet(n) {
+    const N = tlCount(); n = Math.max(1, Math.min(N, n));
+    ed.setPhase(n >= N ? 99 : n);
+    tl.querySelector("[data-tl-range]").value = n;
+    tl.querySelectorAll("[data-tl-go]").forEach(b => b.classList.toggle("on", Number(b.dataset.tlGo) <= n));
+    tl.querySelector(".c3-tl-cap").textContent = tlCaption(n);
+    const sl = stMenu.querySelector("[data-st-phase]"); if (sl) { sl.value = n; sl.nextElementSibling.textContent = phaseLabel(n); }
+  }
+  const tlAt = () => Number(tl.querySelector("[data-tl-range]").value);
+  function tlPlay(on) {
+    tlPlaying = on; clearTimeout(tlTimer); cancelAnimationFrame(tlRaf);
+    const pb = tl.querySelector(".c3-tl-play"); pb.innerHTML = on ? IC.pause : IC.play; pb.dataset.tipraw = on ? s.tl_pause : s.tl_play;
+    if (!on) return;
+    if (tlAt() >= tlCount()) tlSet(1);
+    const tick = () => { const n = tlAt() + 1; tlSet(n); if (n >= tlCount()) { tlPlay(false); return; } tlTimer = setTimeout(tick, 2800 / tlSpeed); };
+    tlTimer = setTimeout(tick, 2800 / tlSpeed);
+    let last = performance.now();
+    const spin = (now) => { if (!tlPlaying) return; if (tlOrbit) ed.orbitBy(((now - last) / 1000) * 5 * tlSpeed); last = now; tlRaf = requestAnimationFrame(spin); };
+    tlRaf = requestAnimationFrame(spin);
+  }
+  // (its last phase is the finished building, in the finished view: the editor ends the phases there)
+  function tlOpen() { tlBuild(); tl.hidden = false; ed.frameBuilding(); tlSet(1); tlPlay(true); }
+  function tlClose() { tlPlay(false); tl.hidden = true; ed.setPhase(99); }
+  tl.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-tl-go]"); if (go) { tlPlay(false); tlSet(Number(go.dataset.tlGo)); return; }
+    const b = e.target.closest("[data-tl]"); if (!b) return;
+    const k = b.dataset.tl;
+    if (k === "play") tlPlay(!tlPlaying);
+    else if (k === "prev") { tlPlay(false); tlSet(tlAt() - 1); }
+    else if (k === "next") { tlPlay(false); tlSet(tlAt() + 1); }
+    else if (k === "orbit") { tlOrbit = !tlOrbit; b.setAttribute("aria-pressed", String(tlOrbit)); }
+    else if (k === "close") tlClose();
+  });
+  tl.addEventListener("input", (e) => {
+    if (e.target.matches("[data-tl-range]")) { tlPlay(false); tlSet(Number(e.target.value)); }
+    if (e.target.matches("[data-tl-speed]")) { tlSpeed = Number(e.target.value) || 1; if (tlPlaying) tlPlay(true); }
+  });
+  // (a touch on the view itself, to look round: the film pauses)
+  view.addEventListener("pointerdown", (e) => { if (tlPlaying && !tl.contains(e.target)) tlPlay(false); });
   stMenu.addEventListener("click", (e) => {
     const x = e.target.closest("[data-st]");
     if (!x) return;
     const k = x.dataset.st;
+    if (k === "watch") { stMenu.hidden = true; tlOpen(); return; }
     if (k.startsWith("tool:")) { ed.setTool(k.slice(5)); stMenu.hidden = true; return; }
     if (k === "check") {
       const list = ed.checkStructure(), box = stMenu.querySelector(".c3-chk");

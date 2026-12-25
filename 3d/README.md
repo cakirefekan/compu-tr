@@ -124,6 +124,11 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   bitmiş döşemeden yine 2 m). Boydan boya
   hatıl yalnız 3 m'den yüksek duvarda, kapı üst kotunda (+2,10). Sıva altında kalırlar, Kaba inşaat
   görünüşünde görünürler.
+- Yapım sürecini izle (Taşıyıcı menüsünde, aşama kaydırıcısının altında): aşamalar video gibi sırayla
+  oynar, kamera binanın çevresinde yavaşça döner; görünümün altındaki çubukta oynat ve duraklat, önceki ve
+  sonraki aşama, her aşama için bir nokta (tıklayınca o aşamaya gider), hız (0.5×, 1×, 2×), kameranın dönüşü
+  ve kapat; aşamanın adı altyazı olarak yazılır. Görünüme dokununca durur. Son aşama (kaydırıcıda da) bitmiş
+  binadır, bitmiş görünümde.
 - Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı), şantiyedeki sırayla: temel çukuru (grobeton, temeller,
   bağ kirişleri, filizler; arazide 60 cm çalışma payıyla, 2'ye 1 şevli kazılmış çukur ve arkada hafriyat
   yığını); kolon ayakları (temelden zemin kirişlerinin altına);

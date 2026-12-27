@@ -4,18 +4,18 @@ slug: mass-to-walls
 summary: Hollow out the volume to give walls a thickness, then cut a door and a window.
 time: 20 min
 ---
-In this tutorial you will turn the volume you made in the last step into 20 cm walls, then cut a door and a window. This is the way of mass modelling: first a solid volume, then what is taken out of it.
+In this tutorial you will turn the volume you made in the last step into 25 cm walls, then cut a door and a window. This is the way of mass modelling: first a solid volume, then what is taken out of it.
 
 If you finished the previous tutorial, the scenes start from your own volume and each step builds on what you did in the one before; if not, from a prepared volume.
 
 ## Wall thickness
 
-**Inset** (I) draws a new face inside a face, at an equal distance from its edges. Inset the top face by 0.2 m; then push the face left in the middle 2.8 m down with **Push/pull**. When the face reaches the floor the inside is emptied, and 20 cm walls are left.
+**Inset** (I) draws a new face inside a face, at an equal distance from its edges. Inset the top face by 0.25 m; then push the face left in the middle 2.8 m down with **Push/pull**. When the face reaches the floor the inside is emptied, and 25 cm walls are left: the tool's outer wall thickness. Inside them is a 5.75 m × 3.75 m room.
 
 :::compu3d data-title="Walls" data-tools="inset pushpull" data-from="~/ogretici/zeminden-hacme" data-scene="/sahneler/duvarlar.en.json"
-Inset the top face by 0.2 m; push the middle face 2.8 m down with Push/pull to bring out the walls.
+Inset the top face by 0.25 m; push the middle face 2.8 m down with Push/pull to bring out the walls.
 ```check
-volume(*) = 9.632
+volume(*) = 14
 closed(*) = yes
 height(*) = 2.8
 ```
@@ -25,12 +25,12 @@ As you push with the mouse, when the face nears the bottom face the tool shows t
 
 ## Cut a door
 
-Openings are drawn on a wall's face and pushed in. On the front wall, draw a 0.9 m × 2.1 m rectangle touching its bottom edge, and push it 0.2 m in, through the wall.
+Openings are drawn on a wall's face and pushed in. On the front wall, draw a 0.9 m × 2.1 m rectangle touching its bottom edge, and push it 0.25 m in, through the wall.
 
 :::compu3d data-title="Door" data-tools="rect pushpull measure" data-from="previous" data-scene="/sahneler/kapi.en.json"
-On the front wall, draw a 0.9 m × 2.1 m door rectangle that touches the ground, and push it 0.2 m in, through the wall.
+On the front wall, draw a 0.9 m × 2.1 m door rectangle that touches the ground, and push it 0.25 m in, through the wall.
 ```check
-volume(*) = 9.254
+volume(*) = 13.528
 closed(*) = yes
 ```
 :::
@@ -44,7 +44,7 @@ A window is cut the same way, only higher up. Draw a 1.2 m × 1.2 m window on th
 :::compu3d data-title="Window" data-tools="rect pushpull measure" data-from="previous" data-scene="/sahneler/pencere.en.json"
 On the right wall, draw a 1.2 m × 1.2 m window with its bottom edge 0.9 m above the ground, and push it through the wall.
 ```check
-volume(*) = 8.966
+volume(*) = 13.168
 closed(*) = yes
 ```
 :::

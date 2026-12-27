@@ -125,7 +125,12 @@ height(Kutu) = 3
 Büyük ya da ölçülü nesneli bir sahne bir dosyadan da gelebilir: `:::compu3d data-scene="/sahneler/ev-duvarlar.tr.json"`
 (json bloğu olmadan). Derleme, dersin yüklediği sahne dosyası yoksa durur. Mimari derslerin sahnelerini
 `node learn/scripts/scenes.mjs` yazar: duvarlar 3d.compu.tr'nin Duvar aracının yapacağı gibi tarifleri ve
-birleşimleriyle üretilir, her sahne iki dilde nesne adlarıyla yazılır.
+birleşimleriyle üretilir, her sahne iki dilde nesne adlarıyla yazılır. Mimari eğitimin beş öğreticisi tek bir
+odadan geçer (eksenlerden 6 m × 4 m, 25 cm dış duvar, 2,8 m): bir ölçüyü değiştirmek derslerin sayılarını ve
+denetimlerini de değiştirmek demektir; betik kütle hacimlerini yazar.
+
+Ağaç ve özellikler paneliyle çalışılan bir alıştırma için gömmeyi büyütün: `data-height="700"`. Bir derste
+yalnız `data-tools`'ta adı geçen araçlar açıktır; silmek için `delete`, kat eklemek için `addstorey` de yazılır.
 
 ### Adım adım, okurun kendi çalışmasıyla
 
@@ -134,8 +139,10 @@ alıştırma) ya da `data-from="~/ogretici/zeminden-hacme"` (o sayfanın son al�
 çözülünce bu blok yazarın sahnesi yerine okurun oradaki sahnesiyle (terminalde dosyalarıyla) başlar; okur bu
 blokta bir şey değiştirdiyse dokunulmaz. Sayfa içinde bunu gömmeler o anda yapar; `learn.js` okurun başarılı
 çalışmasını tarayıcıda saklar, böylece sonraki ziyarette ve sonraki öğreticide de zincir sürer. Önceki adımı
-çözmemiş okur yazarın sahnesiyle başlar. Taşınan sahnede nesnelerin adı okurunkidir: böyle bir bloğun
-denetimleri adla değil türle ya da `*` ile yazılır (`volume(*)`, `count(Duvar)`).
+çözmemiş okur yazarın sahnesiyle başlar; o sahne önceki adımın doğru bitmiş hali olmalı. Taşınan sahnede
+nesnelerin adı okurunkidir: böyle bir bloğun denetimleri ya türle ya da `*` ile yazılır (`volume(*)`,
+`count(Duvar)`), ya da adları okura bir önceki adımda verdirir (mimari eğitimde duvarlar 3. öğreticide
+yönlerine göre adlandırılır, 4. öğretici onları adla bulur).
 
 Bir öğreticinin bütün alıştırmaları çözülünce öğretici tamamlanmış sayılır; alıştırması olmayan
 öğreticiyi okur sayfa sonundaki düğmeyle işaretler. Ham HTML de olduğu gibi geçer

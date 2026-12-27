@@ -4,21 +4,23 @@ slug: floor-to-volume
 summary: Draw a floor to size and pull it up to a storey's height.
 time: 10 min
 ---
-An architectural model often starts with a plan. In this tutorial you will draw a 5 m × 4 m floor and turn it into a volume 2.8 m high.
+An architectural model often starts with a plan. In this tutorial you will draw a 6.25 m × 4.25 m floor and turn it into a volume 2.8 m high.
+
+These sizes are those of one room all through the course: 6 m × 4 m on its wall axes, with 25 cm outer walls. Half a wall (12.5 cm) outside the axes makes the outside 6.25 m × 4.25 m. The tutorials after this one give the room walls, a door, windows, a second storey and a roof.
 
 ## Draw the floor
 
-Choose the **Rectangle** tool (shortcut R). Click the first corner on the ground, then type `5x4` and press **Enter**.
+Choose the **Rectangle** tool (shortcut R). Click the first corner on the ground, then type `6.25x4.25` and press **Enter**.
 
 :::compu3d data-title="Floor" data-tools="rect"
-Draw a 5 m × 4 m floor on the ground with the Rectangle tool: click the first corner, type 5x4 and press Enter.
+Draw a 6.25 m × 4.25 m floor on the ground with the Rectangle tool: click the first corner, type 6.25x4.25 and press Enter.
 ```json
 {"unit":"m","objects":[]}
 ```
 ```check
 count = 1
-width(*) = 5
-depth(*) = 4
+width(*) = 6.25
+depth(*) = 4.25
 faces(*) = 1
 ```
 :::
@@ -42,5 +44,5 @@ When a face standing on its own is pulled, its bottom closes too: the result is 
 
 ## What you learned
 
-- You give sizes by typing, not with the mouse: `5x4`, `2.8`.
+- You give sizes by typing, not with the mouse: `6.25x4.25`, `2.8`.
 - Pulling a face makes a closed volume. Why being closed matters: [Faces, edges and solids](~/aciklama/yuzler-ve-katilar).

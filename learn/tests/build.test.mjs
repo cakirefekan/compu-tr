@@ -74,10 +74,10 @@ test("the real content builds, with every link resolved", () => {
     const en = readFileSync(join(out, "en/architecture/architectural-modelling/tutorials/windows-and-doors/index.html"), "utf8");
     assert.match(en, /<html lang="en">/);
     assert.match(en, /href="\/en\/architecture\/architectural-modelling\/how-to\/window-sill\/"/);
-    assert.match(en, /data-scene="\/sahneler\/ev-duvarlar\.en\.json"/);
+    assert.match(en, /data-scene="\/sahneler\/ev-oda\.en\.json"/);
     assert.match(en, /class="lang-switch" href="\/mimarlik\/mimari-modelleme\/ogretici\/pencere-ve-kapi\/"/);
     // the scenes the lessons load are there, in both languages
-    assert.ok(existsSync(join(out, "sahneler/ev-katli.tr.json")) && existsSync(join(out, "sahneler/ev-katli.en.json")));
+    assert.ok(existsSync(join(out, "sahneler/ev-oda.tr.json")) && existsSync(join(out, "sahneler/ev-oda.en.json")));
     // the pages are isolated, so that the embedded terminals run in every browser
     assert.match(readFileSync(join(out, "_headers"), "utf8"), /Cross-Origin-Embedder-Policy: require-corp/);
   } finally { rmSync(out, { recursive: true, force: true }); }

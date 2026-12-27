@@ -26,11 +26,11 @@ Araçlar, 3d.compu.tr'nin **Mimari** araç takımındaki sırasıyla verilmişti
 |---|---|---|
 | Duvar | Bir yol boyunca duvar; ilk noktaya dönmek kapalı halka yapar | Tip ve kalınlık (dış 25 cm, iç 15 cm, bölme 10 cm), eksen ya da sol/sağ yüz, yükseklik |
 | Döşeme | Bir dış çizgiden döşeme; üst yüzü kat kotunda | Dış çizgi, kalınlık |
-| Mekan | Duvarların içini dolduran saydam hacim | Net alan, yükseklik, hacim |
+| Mahal | Duvarların içini dolduran saydam hacim | Net alan, yükseklik, hacim |
 | Kolon | Tekrar eden taşıyıcı | Genişlik, derinlik, yükseklik |
 | Aks | Adlı yardımcı çizgiler (1, 2... / A, B...) | Aralık |
 | Kütüphane | Pencere, kapı, mobilya, merdiven, bitki | Öğeye göre; pencere: genişlik, yükseklik, parapet |
-| Çatı | Seçili mekan, döşeme ya da duvar halkasının üstüne çatı | Biçim (düz, tek eğimli, beşik, kırma), eğim, saçak |
+| Çatı | Seçili mahal, döşeme ya da duvar halkasının üstüne çatı | Biçim (düz, tek eğimli, beşik, kırma), eğim, saçak |
 | Kat ekle | Üste yeni bir kat; ilk seferde var olan her şey Zemin Kat olur | Kat kotu, kattan kata yükseklik |
 
 ## Katlar
@@ -39,4 +39,4 @@ Bir kat seçiliyken panelde: **Katı üste kopyala** (tip kat), **Alta kat ekle*
 
 ## Panelde
 
-Hiçbir şey seçili değilken: **Kuzey açısı**, **Mahal listesi** (mekanların net alanları), katların **brüt alanı**, parsel varsa **İmar** tablosu (TAKS, KAKS, Hmax, çekme mesafeleri).
+Hiçbir şey seçili değilken: **Kuzey açısı**, **Mahal listesi** (mahallerin net alanları), katların **brüt alanı**, parsel varsa **İmar** tablosu (TAKS, KAKS, Hmax, çekme mesafeleri).

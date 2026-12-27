@@ -18,8 +18,8 @@ Try it:
 Click inside the walls with the Room tool to fill the room.
 ```check
 count(Room) = 1
-area(Room) = 22.04 ± 0.05
+area(Room) = 21.56 ± 0.05
 ```
 :::
 
-This house's walls are 20 cm and their axes 6 m × 4 m: the net area is 5.8 m × 3.8 m = 22.04 m². Why not 24: [Gross and net area](~/aciklama/brut-ve-net-alan).
+This house's walls are 25 cm and their axes 6 m × 4 m: the net area is 5.75 m × 3.75 m = 21.56 m². Why not 24: [Gross and net area](~/aciklama/brut-ve-net-alan).

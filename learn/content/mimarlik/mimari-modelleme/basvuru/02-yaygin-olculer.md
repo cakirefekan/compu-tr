@@ -46,7 +46,7 @@ Merdiven aracı kat yüksekliğinden rıht sayısını ve ölçüsünü hesaplar
 
 ## Alanlar
 
-| Mekan | Yaygın en küçük net alan |
+| Mahal | Yaygın en küçük net alan |
 |---|---|
 | Yatak odası (tek kişilik) | 7-9 m² |
 | Yatak odası (çift kişilik) | 12 m² |

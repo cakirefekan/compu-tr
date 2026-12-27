@@ -18,6 +18,7 @@ import * as Seq from "./seq.js";
 import * as F from "./files.js";
 import * as S from "./sql-ws.js";
 import { pyOutline, resolvePy } from "./python.js";
+import { isNotebook, notebookView, notebookOutline, emptyNotebook, shutdownParked } from "./notebook.js";
 import { wsRing } from "./ws-ring.js";
 import { serve as serveOnizle } from "./serve.js";
 let ring = null;   // the workspace picker as a 3D ring (ws-ring.js); null until the header is wired
@@ -216,7 +217,8 @@ function applyTexts() {
 function setUiLang(l) {
   if (l === ui) return;
   ui = l; t = makeUiT(ui); F.pref.set("ui-lang", ui);
-  for (const ed of editors.values()) ed.destroy();
+  // a notebook's kernel waits for the notebook's new view: its variables stay
+  for (const ed of editors.values()) { ed.notebook?.park(); ed.destroy(); }
   editors.clear();
   applyTexts(); fillLocales(); renderAll(); refreshStatus(); refreshCompiler();
   if (project?.active) showEditor(project.active);
@@ -359,7 +361,7 @@ function menus() {
     { label: t("new_project"), act: newProjectDialog },
     "-",
     ...(isSql() ? [{ label: t("new_sql_file"), act: () => newSqlFileDialog() }, { label: t("sql_db_new"), act: () => newDbDialog() }]
-      : isPython() ? [{ label: t("new_py_file"), act: () => newPyFileDialog() }]
+      : isPython() ? [{ label: t("new_py_file"), act: () => newPyFileDialog() }, { label: t("new_nb"), act: () => newNotebookDialog() }]
       : [java ? { label: t("new_class"), act: () => newClassDialog() } : { label: t("new_c_file"), act: () => newCFileDialog("c") },
         java ? { label: t("new_package"), act: () => newPackageDialog() } : { label: t("new_h_file"), act: () => newCFileDialog("h") }]),
     { label: t("new_file_m"), act: () => newFileDialog(selectedDirOr()) },
@@ -630,9 +632,9 @@ function openExample(ex) {
 
 // ---------- explorer ----------
 const ficon = (path) => {
-  const m = /\.(java|c|h|py|sql)$/i.exec(path);
+  const m = /\.(java|c|h|py|ipynb|sql)$/i.exec(path);
   const kind = m ? m[1].toLowerCase() : S.isDbFile(path) ? "db" : "txt";
-  return el("span", { class: "ficon " + kind, "aria-hidden": "true", text: { java: "J", c: "C", h: "H", py: "P", sql: "S", db: "D" }[kind] || "·" });
+  return el("span", { class: "ficon " + kind, "aria-hidden": "true", text: { java: "J", c: "C", h: "H", py: "P", ipynb: "N", sql: "S", db: "D" }[kind] || "·" });
 };
 // Hidden files (project.hidden: a shared link's or an embed's): compiled, run and checked with the
 // others, but not shown: no row in the tree, no tab, not in the diagrams or the run list, not in the
@@ -799,7 +801,7 @@ async function filesNewFolder(id, dir = "") {
 // or txt, json, csv, ... or another extension typed with the name); a project keeps to its language, as in
 // the IDE (no .c in a Java project)
 const FILE_TYPES = ["txt", "json", "csv", "md", "html", "css", "js", "xml", "yaml"];
-const LANG_TYPES = { java: ["java"], c: ["c", "h"], py: ["py"], sql: ["sql"] };
+const LANG_TYPES = { java: ["java"], c: ["c", "h"], py: ["py", "ipynb"], sql: ["sql"] };
 const FOREIGN = { java: /\.([ch]|py)$/i, c: /\.(java|py)$/i, py: /\.(java|[ch])$/i, sql: /\.(java|[ch]|py)$/i };
 function starterText(path) {
   const ext = (/\.([^./]+)$/.exec(path)?.[1] || "").toLowerCase(), name = baseName(path).replace(/\.[^.]+$/, "");
@@ -807,6 +809,7 @@ function starterText(path) {
   if (ext === "md") return `# ${name}\n\n`;
   if (ext === "html") return `<!DOCTYPE html>\n<html lang="${ui}">\n<head>\n  <meta charset="utf-8">\n  <title>${name}</title>\n</head>\n<body>\n\n</body>\n</html>\n`;
   if (ext === "sql") return `-- ${name}\n`;
+  if (ext === "ipynb") return emptyNotebook();
   return templateFor(path);
 }
 async function filesNewFile(id, dir = "") {
@@ -954,7 +957,7 @@ function contextItems(kind, path) {
   const creators = java
     ? [{ label: t("new_class"), act: () => newClassDialog(dir) }, { label: t("new_package"), act: () => newPackageDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }]
     : isSql() ? [{ label: t("new_sql_file"), act: () => newSqlFileDialog(dir) }, { label: t("sql_db_new"), act: () => newDbDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }]
-    : isPython() ? [{ label: t("new_py_file"), act: () => newPyFileDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }]
+    : isPython() ? [{ label: t("new_py_file"), act: () => newPyFileDialog(dir) }, { label: t("new_nb"), act: () => newNotebookDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }]
     : [{ label: t("new_c_file"), act: () => newCFileDialog("c", dir) }, { label: t("new_h_file"), act: () => newCFileDialog("h", dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }];
   if (kind === "file") {
     const m = mainsOf(project.files).filter(x => x.path === path);
@@ -1038,6 +1041,7 @@ function makeEditor(path) {
   if (path === SEQ_TAB) return makeSeqView();
   if (path === CALLS_TAB) return makeCallsView();
   if (path === PKG_TAB) return makePkgView();
+  if (isPython() && isNotebook(path)) return makeNotebook(path);
   const pane = el("div", { class: "ed-pane" });
   $("editors").append(pane);
   const lang = editorLang(path);
@@ -1114,6 +1118,7 @@ function closeTab(path) {
   project.open.splice(i, 1);
   const ed = editors.get(path);
   if (ed) { ed.destroy(); editors.delete(path); }
+  shutdownParked(project.id + "\n" + path);      // a notebook's kernel that waited for a new view
   if (project.active === path) project.active = project.open[Math.min(i, project.open.length - 1)] || null;
   scheduleSave();
   renderTabs(); renderTree(); showEditor(project.active); updateMain();
@@ -1265,6 +1270,37 @@ async function newSqlFileDialog(dir = selectedDirOr()) {
   let path = F.cleanPath(v.path.trim());
   if (!/\.sql$/i.test(path)) path += ".sql";
   addFile(path, `-- ${baseName(path)}\n`);
+  renderTree(); openFile(path);
+}
+// a Jupyter notebook (app/notebook.js): cells, run in an IPython kernel kept while its tab is open
+function makeNotebook(path) {
+  const pane = el("div", { class: "ed-pane" });
+  $("editors").append(pane);
+  const of = project;
+  const nb = notebookView(pane, {
+    path, text: project.files[path] ?? "", t, ui, indent: indent === "tab" ? "tab" : +indent, kernelKey: project.id + "\n" + path,
+    onChange: (text) => { if (project === of && project.files[path] !== undefined) onEdit(path, text); },
+    getFiles: () => (project === of ? pyFiles() : null),
+    onFiles: (changed) => applyPyFiles(of, changed),
+    toast,
+  });
+  return {
+    pane, lang: "ipynb", view: null, notebook: nb, getValue: nb.getValue, focus: nb.focus, replaceAll: nb.replaceAll,
+    goto: nb.goto, pos: () => null, setDiags() { }, errorCount: () => 0, setIndent: nb.setIndent,
+    destroy: nb.destroy, refresh: nb.refresh,
+  };
+}
+const activeNotebook = () => editors.get(project?.active)?.notebook || null;
+async function newNotebookDialog(dir = selectedDirOr()) {
+  const withExt = (x) => (/\.ipynb$/i.test(x) ? x : x + ".ipynb");
+  const v = await dialog({
+    title: t("new_nb_title"), ok: t("create"),
+    fields: [{ name: "path", label: t("new_file_label"), value: dir ? dir + "/" : "", hint: t("nb_file_hint"), mono: true, focus: true }],
+    validate: (v) => { const x = v.path.trim(); return !x || x.endsWith("/") ? t("err_name_empty") : nameProblem(withExt(x)); },
+  });
+  if (!v) return;
+  const path = F.cleanPath(withExt(v.path.trim()));
+  addFile(path, emptyNotebook());
   renderTree(); openFile(path);
 }
 async function newPyFileDialog(dir = selectedDirOr()) {
@@ -2329,10 +2365,11 @@ function renderOutline() {
   box.replaceChildren();
   const path = project.active;
   if (!path) { box.append(el("div", { class: "onone", text: t("outline_nofile") })); return; }
-  if (!isCode(path, ws)) { box.append(el("div", { class: "onone", text: isLibTab(path) ? t("outline_lib") : path === UML_TAB ? t("outline_uml") : path === FLOW_TAB ? t("outline_flow") : VIEW_TABS[path] ? t("outline_diagram") : t("outline_none") })); return; }
+  const nbFile = isPython() && isNotebook(path);
+  if (!nbFile && !isCode(path, ws)) { box.append(el("div", { class: "onone", text: isLibTab(path) ? t("outline_lib") : path === UML_TAB ? t("outline_uml") : path === FLOW_TAB ? t("outline_flow") : VIEW_TABS[path] ? t("outline_diagram") : t("outline_none") })); return; }
   let items = [];
-  try { items = isSql() ? S.sqlOutline(project.files[path]) : isPython() ? pyOutline(project.files[path]) : outlineOf(project.files[path], ws); } catch { items = []; }
-  if (!items.length) { box.append(el("div", { class: "onone", text: t(isSql() ? "outline_sql" : "outline_empty") })); return; }
+  try { items = nbFile ? notebookOutline(project.files[path]) : isSql() ? S.sqlOutline(project.files[path]) : isPython() ? pyOutline(project.files[path]) : outlineOf(project.files[path], ws); } catch { items = []; }
+  if (!items.length) { box.append(el("div", { class: "onone", text: t(nbFile ? "outline_nb" : isSql() ? "outline_sql" : "outline_empty") })); return; }
   const walk = (list, depth) => {
     for (const n of list) {
       const isType = !!KIND_BADGE[n.kind];
@@ -2824,6 +2861,7 @@ function gotoLocation(file, line) {
 
 // ---------- running ----------
 function stopRun() {
+  activeNotebook()?.interrupt();
   if (!running) return;
   if (running.handle) running.handle.stop();
   else running.cancelled = true;
@@ -2854,6 +2892,9 @@ function schedulePrebuild(ms = 1500) {
 async function runProject(override = null) {
   if (!project) return;
   if (isSql()) return runSql();
+  // a notebook: Run runs every cell (Ctrl/Cmd+Enter only the one being edited)
+  const nb = activeNotebook();
+  if (nb) { nb.runAll(); return; }
   if (running) { stopRun(); await running?.promise; }
   flushSave();
   clearTimeout(sweepTimer); sweepGen++;
@@ -3300,7 +3341,7 @@ document.fonts?.ready.then(() => ring.remeasure());
 addEventListener("keydown", (e) => {
   const mod = isMac ? e.metaKey : e.ctrlKey;
   if (!e.isTrusted) return;
-  if (mod && e.key === "Enter" && !$("dlg").open) { e.preventDefault(); e.stopPropagation(); runProject(); }
+  if (mod && e.key === "Enter" && !$("dlg").open) { e.preventDefault(); e.stopPropagation(); const nb = activeNotebook(); if (nb) nb.runActive(); else runProject(); }
   else if (mod && (e.key === "s" || e.key === "S") && !e.shiftKey) { e.preventDefault(); saveNow(); }
   else if (e.ctrlKey && (e.key === "`" || e.code === "Backquote") && !$("dlg").open) {
     e.preventDefault(); e.stopPropagation();

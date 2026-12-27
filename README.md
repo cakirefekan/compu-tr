@@ -15,11 +15,14 @@ dönemden kalan bağlantılar (`compu.tr/?lang=java#p=...`, `compu.tr/embed.js`,
 ```
 public/                 yayımlanan site (statik; Cloudflare Workers static assets)
   index.html, app/      IDE arayüzü (app/project.js: projeyi derleme ve çalıştırma)
+  app/notebook.js       Jupyter defterleri (.ipynb, nbformat 4): hücreler, çıktılar (grafik, HTML tablo, Markdown);
+                        Markdown: app/vendor/marked, HTML'in temizlenmesi: app/vendor/dompurify
   runtime/              tarayıcıdaki derleyiciler ve çalıştırıcılar (worker'lar)
     engine.js           Java: derleyici worker'ı, çalıştırma
     c-engine.js         C: derleyici worker'ı, çalıştırma
     py-engine.js        Python: hazır bekleyen yorumlayıcı worker'ı, sözdizimi denetimi
-    py-worker.js        Python: CPython 3.14 (Pyodide) ile çalıştırma; girdi, dosyalar, asyncio, time.sleep
+    py-worker.js        Python: CPython 3.14 (Pyodide) ile çalıştırma; girdi, dosyalar, asyncio, time.sleep;
+                        Jupyter defterlerinin çekirdeği (IPython, hücreler arasında kalır; py-engine.js kernel())
     stdin-channel.js    konsol girdisi kanalı (SharedArrayBuffer + Atomics.wait)
     vendor/teavm/       OpenJDK 25 javac + TeaVM (Java -> WebAssembly) ve sınıf kütüphanesi
     vendor/pyodide/     Pyodide 314.0.8 (CPython 3.14 ve standart kütüphanesi; npm paketinden değiştirilmeden)
@@ -248,6 +251,11 @@ istisna 1 ile bitirir.
 - `http://localhost:8092/__tests/playground.html`: kod yazıp çalıştırmak için deneme sayfası (gerçek, bekleyen konsol girdisiyle).
 
 `/__tests/` yalnızca geliştirme sunucusunda vardır, yayına girmez.
+
+Jupyter defterlerinin dosya biçimi (`public/app/nbformat.js`): `node tests/notebook-format.test.mjs`. Jupyter'in kendisinin
+çalıştırıp kaydettiği bir defteri (`tests/notebook/jupyter.ipynb`, `tests/notebook/make-fixture.py` üretir) okuyup yazar: bayt
+bayt aynı çıkmalı, bir düzenleme yalnızca kendi satırlarını değiştirmeli. Bilgisayarda Jupyter varsa (ya da `NBFORMAT_PYTHON`
+onun Python'unu gösteriyorsa) yazılan her dosya Jupyter'in kendi şemasıyla da denetlenir (`nbformat.validate`).
 
 ## Yol haritası
 

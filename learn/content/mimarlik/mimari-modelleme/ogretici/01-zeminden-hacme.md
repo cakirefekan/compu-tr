@@ -28,7 +28,7 @@ faces(*) = 1
 
 Şimdi aynı zemini **Çek-it** aracıyla (P) yukarı çekin. Zemine tıklayın, `2,8` yazıp **Enter**'a basın.
 
-:::compu3d data-title="Hacim" data-tools="pushpull" data-scene="/sahneler/hacim.tr.json"
+:::compu3d data-title="Hacim" data-tools="pushpull" data-from="previous" data-scene="/sahneler/hacim.tr.json"
 Zemini Çek-it ile 2,8 m yukarı çekin: zemine tıklayın, 2,8 yazıp Enter'a basın.
 ```check
 height(*) = 2.8

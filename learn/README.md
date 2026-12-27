@@ -127,6 +127,16 @@ Büyük ya da ölçülü nesneli bir sahne bir dosyadan da gelebilir: `:::compu3
 `node learn/scripts/scenes.mjs` yazar: duvarlar 3d.compu.tr'nin Duvar aracının yapacağı gibi tarifleri ve
 birleşimleriyle üretilir, her sahne iki dilde nesne adlarıyla yazılır.
 
+### Adım adım, okurun kendi çalışmasıyla
+
+Bir alıştırma bir öncekinin bittiği yerden başlayabilir: `:::compu3d data-from="previous"` (sayfadaki önceki
+alıştırma) ya da `data-from="~/ogretici/zeminden-hacme"` (o sayfanın son alıştırması). Önceki alıştırma doğru
+çözülünce bu blok yazarın sahnesi yerine okurun oradaki sahnesiyle (terminalde dosyalarıyla) başlar; okur bu
+blokta bir şey değiştirdiyse dokunulmaz. Sayfa içinde bunu gömmeler o anda yapar; `learn.js` okurun başarılı
+çalışmasını tarayıcıda saklar, böylece sonraki ziyarette ve sonraki öğreticide de zincir sürer. Önceki adımı
+çözmemiş okur yazarın sahnesiyle başlar. Taşınan sahnede nesnelerin adı okurunkidir: böyle bir bloğun
+denetimleri adla değil türle ya da `*` ile yazılır (`volume(*)`, `count(Duvar)`).
+
 Bir öğreticinin bütün alıştırmaları çözülünce öğretici tamamlanmış sayılır; alıştırması olmayan
 öğreticiyi okur sayfa sonundaki düğmeyle işaretler. Ham HTML de olduğu gibi geçer
 (`<div class="computr" ...>`), ama içindeki kodda `<` ve `&` kaçırılmalıdır; kapsayıcılar bunu kendisi yapar.

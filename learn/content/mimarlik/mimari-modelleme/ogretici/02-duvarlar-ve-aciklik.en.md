@@ -6,16 +6,18 @@ time: 20 min
 ---
 In this tutorial you will turn the volume you made in the last step into 20 cm walls, then cut a door and a window. This is the way of mass modelling: first a solid volume, then what is taken out of it.
 
+If you finished the previous tutorial, the scenes start from your own volume and each step builds on what you did in the one before; if not, from a prepared volume.
+
 ## Wall thickness
 
 **Inset** (I) draws a new face inside a face, at an equal distance from its edges. Inset the top face by 0.2 m; then push the face left in the middle 2.8 m down with **Push/pull**. When the face reaches the floor the inside is emptied, and 20 cm walls are left.
 
-:::compu3d data-title="Walls" data-tools="inset pushpull" data-scene="/sahneler/duvarlar.en.json"
+:::compu3d data-title="Walls" data-tools="inset pushpull" data-from="~/ogretici/zeminden-hacme" data-scene="/sahneler/duvarlar.en.json"
 Inset the top face by 0.2 m; push the middle face 2.8 m down with Push/pull to bring out the walls.
 ```check
-volume(Room) = 9.632
-closed(Room) = yes
-height(Room) = 2.8
+volume(*) = 9.632
+closed(*) = yes
+height(*) = 2.8
 ```
 :::
 
@@ -25,11 +27,11 @@ As you push with the mouse, when the face nears the bottom face the tool shows t
 
 Openings are drawn on a wall's face and pushed in. On the front wall, draw a 0.9 m × 2.1 m rectangle touching its bottom edge, and push it 0.2 m in, through the wall.
 
-:::compu3d data-title="Door" data-tools="rect pushpull measure" data-scene="/sahneler/kapi.en.json"
+:::compu3d data-title="Door" data-tools="rect pushpull measure" data-from="previous" data-scene="/sahneler/kapi.en.json"
 On the front wall, draw a 0.9 m × 2.1 m door rectangle that touches the ground, and push it 0.2 m in, through the wall.
 ```check
-volume(Room) = 9.254
-closed(Room) = yes
+volume(*) = 9.254
+closed(*) = yes
 ```
 :::
 
@@ -39,11 +41,11 @@ A rectangle drawn on a face splits that face; pushing the piece to the other sid
 
 A window is cut the same way, only higher up. Draw a 1.2 m × 1.2 m window on the right wall, its bottom edge 0.9 m above the ground. You can check the height with the **Tape measure** (T).
 
-:::compu3d data-title="Window" data-tools="rect pushpull measure" data-scene="/sahneler/pencere.en.json"
+:::compu3d data-title="Window" data-tools="rect pushpull measure" data-from="previous" data-scene="/sahneler/pencere.en.json"
 On the right wall, draw a 1.2 m × 1.2 m window with its bottom edge 0.9 m above the ground, and push it through the wall.
 ```check
-volume(Room) = 8.966
-closed(Room) = yes
+volume(*) = 8.966
+closed(*) = yes
 ```
 :::
 

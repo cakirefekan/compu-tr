@@ -12,13 +12,15 @@
     done: "You have finished this tutorial.", solved: function (k, n) { return "Exercises: " + k + " / " + n + " solved."; },
     mark: "Mark it when you have finished; your progress is kept in this browser.",
     unmark: "Unmark", markAnyway: "Mark as done anyway", markDone: "Mark as done",
-    goOn: "Continue", review: "Review from the start", tutorials: function (n, m) { return n + " / " + m + " tutorials"; }
+    goOn: "Continue", review: "Review from the start", tutorials: function (n, m) { return n + " / " + m + " tutorials"; },
+    carried: "This step starts from your own work in the step before."
   } : {
     confirmReset: "Bu tarayıcıdaki bütün ilerleme silinsin mi?", deleted: "Silindi",
     done: "Bu öğreticiyi tamamladınız.", solved: function (k, n) { return "Alıştırmalar: " + k + " / " + n + " çözüldü."; },
     mark: "Bitirdiyseniz işaretleyin; ilerlemeniz bu tarayıcıda saklanır.",
     unmark: "İşareti kaldır", markAnyway: "Yine de tamamladım", markDone: "Tamamladım",
-    goOn: "Devam et", review: "Baştan gözden geçir", tutorials: function (n, m) { return n + " / " + m + " öğretici"; }
+    goOn: "Devam et", review: "Baştan gözden geçir", tutorials: function (n, m) { return n + " / " + m + " öğretici"; },
+    carried: "Bu adım, önceki adımdaki kendi çalışmanızla başlıyor."
   };
   // the language switch: the choice is kept (shared with compu.tr and the IDE)
   Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (a) {
@@ -39,12 +41,65 @@
   });
   blocks.forEach(function (el, i) { el.setAttribute("data-exercise", i); });
 
+  // The reader's work in an exercise once it was right (the 3D scene, the terminal's files), kept by
+  // page and exercise: a step marked data-from="previous" (the exercise before it here) or
+  // data-learn-from="<page>#<n>" (another page's) starts from it on a later visit too. The embeds
+  // carry it on the page as it happens (data-from); this puts it in place before they start.
+  var WORK = "learn:work";
+  var work = (function () { try { return JSON.parse(localStorage.getItem(WORK) || "{}") || {}; } catch (e) { return {}; } })();
+  function keep(key, value) {
+    work[key] = value;
+    try { localStorage.setItem(WORK, JSON.stringify(work)); }
+    catch (e) {        // full: keep this page's work only
+      var mine = {};
+      for (var k in work) if (k.indexOf(page + "#") === 0) mine[k] = work[k];
+      work = mine;
+      try { localStorage.setItem(WORK, JSON.stringify(work)); } catch (x) { }
+    }
+  }
+  var is3d = function (el) { return el.classList.contains("compu3d"); };
+  function sourceKey(el, i) {
+    var from = el.getAttribute("data-learn-from");
+    if (from) return from;
+    if (el.getAttribute("data-from") !== "previous") return null;
+    for (var j = i - 1; j >= 0; j--) if (is3d(blocks[j]) === is3d(el)) return page + "#" + j;
+    return null;
+  }
+  function putScene(el, scene) {
+    var s = el.querySelector("script[data-scene]");
+    if (!s) { s = document.createElement("script"); s.type = "application/json"; s.setAttribute("data-scene", ""); el.insertBefore(s, el.firstChild); }
+    s.textContent = JSON.stringify(scene).replace(/<\//g, "<\\/");
+    el.removeAttribute("data-scene");
+  }
+  function putFiles(el, files) {
+    for (var name in files) {
+      if (typeof files[name] !== "string") continue;
+      var pre = null, all = el.querySelectorAll("pre[data-file]");
+      for (var k = 0; k < all.length; k++) if (all[k].getAttribute("data-file") === name) pre = all[k];
+      if (pre && pre.hasAttribute("data-hidden")) continue;
+      if (!pre) { pre = document.createElement("pre"); pre.setAttribute("data-file", name); el.insertBefore(pre, el.firstChild); }
+      pre.textContent = files[name];
+    }
+  }
+  if (page) blocks.forEach(function (el, i) {
+    var key = sourceKey(el, i), w = key && work[key];
+    if (!w) return;
+    if (is3d(el) && w.scene) putScene(el, w.scene);
+    else if (!is3d(el) && w.files) putFiles(el, w.files);
+    else return;
+    var note = document.createElement("p");
+    note.className = "carried";
+    note.textContent = L.carried;
+    el.parentNode.insertBefore(note, el);
+  });
+
   function solved() { return (page && store.ex[page]) || []; }
   function onCheck(e) {
     if (!page || !e.detail || !e.detail.ok) return;
     var el = e.target && e.target.closest && e.target.closest("[data-exercise]");
     if (!el) return;
     var i = Number(el.getAttribute("data-exercise")), list = solved();
+    if (e.detail.scene || e.detail.files) keep(page + "#" + i, e.detail.scene ? { scene: e.detail.scene } : { files: e.detail.files });
     if (list.indexOf(i) < 0) list.push(i);
     store.ex[page] = list;
     if (list.length >= blocks.length) store.pages[page] = true;

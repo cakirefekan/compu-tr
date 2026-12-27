@@ -29,7 +29,7 @@ While you draw, the **Value** box under the view shows the sizes. Every number y
 
 Now pull the same floor up with the **Push/pull** tool (P). Click the floor, type `2.8` and press **Enter**.
 
-:::compu3d data-title="Volume" data-tools="pushpull" data-scene="/sahneler/hacim.en.json"
+:::compu3d data-title="Volume" data-tools="pushpull" data-from="previous" data-scene="/sahneler/hacim.en.json"
 Pull the floor 2.8 m up with Push/pull: click the floor, type 2.8 and press Enter.
 ```check
 height(*) = 2.8

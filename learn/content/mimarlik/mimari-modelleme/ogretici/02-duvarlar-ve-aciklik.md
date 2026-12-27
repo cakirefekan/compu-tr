@@ -5,16 +5,18 @@ time: 20 dk
 ---
 Bu öğreticide bir önceki adımda yaptığınız hacmi 20 cm'lik duvarlara dönüştürecek, sonra bir kapı ve bir pencere açacaksınız. Bu, kütle modellemenin yoludur: önce dolu bir hacim, sonra ondan çıkarılanlar.
 
+Önceki öğreticiyi bitirdiyseniz sahneler sizin hacminizle başlar ve her adım bir öncekinde yaptığınızın üstüne kurulur; bitirmediyseniz hazır bir hacimle.
+
 ## Duvar kalınlığı
 
 **İçe kopyala** (I) bir yüzün içine, kenarlarından eşit uzaklıkta yeni bir yüz çizer. Üst yüze 0,2 m içe kopyala yapın; sonra ortada kalan yüzü **Çek-it** ile 2,8 m aşağı itin. Yüz zemine ulaşınca içi boşalır, geriye 20 cm'lik duvarlar kalır.
 
-:::compu3d data-title="Duvarlar" data-tools="inset pushpull" data-scene="/sahneler/duvarlar.tr.json"
+:::compu3d data-title="Duvarlar" data-tools="inset pushpull" data-from="~/ogretici/zeminden-hacme" data-scene="/sahneler/duvarlar.tr.json"
 Üst yüze 0,2 m içe kopyala yapın; ortadaki yüzü Çek-it ile 2,8 m aşağı itip duvarları açığa çıkarın.
 ```check
-volume(Oda) = 9.632
-closed(Oda) = yes
-height(Oda) = 2.8
+volume(*) = 9.632
+closed(*) = yes
+height(*) = 2.8
 ```
 :::
 
@@ -24,11 +26,11 @@ Fareyle iterken yüz alttaki yüze yaklaşınca **Arka yüz: delip geç** yazıs
 
 Açıklıklar duvarın yüzüne çizilip içeri itilerek açılır. Ön duvara, alt kenarına değen 0,9 m × 2,1 m'lik bir dikdörtgen çizin ve onu 0,2 m içeri iterek duvardan geçirin.
 
-:::compu3d data-title="Kapı" data-tools="rect pushpull measure" data-scene="/sahneler/kapi.tr.json"
+:::compu3d data-title="Kapı" data-tools="rect pushpull measure" data-from="previous" data-scene="/sahneler/kapi.tr.json"
 Ön duvara, yere değen 0,9 m × 2,1 m'lik bir kapı dikdörtgeni çizin ve 0,2 m içeri iterek duvardan geçirin.
 ```check
-volume(Oda) = 9.254
-closed(Oda) = yes
+volume(*) = 9.254
+closed(*) = yes
 ```
 :::
 
@@ -38,11 +40,11 @@ Bir yüzün üzerine çizilen dikdörtgen o yüzü böler; bölünen parça öb�
 
 Pencere de aynı yolla açılır, yalnızca yerden yüksektedir. Sağ duvara 1,2 m × 1,2 m'lik bir pencere çizin; alt kenarı yerden 0,9 m yukarıda olsun. **Şerit metre** (T) ile yüksekliği kontrol edebilirsiniz.
 
-:::compu3d data-title="Pencere" data-tools="rect pushpull measure" data-scene="/sahneler/pencere.tr.json"
+:::compu3d data-title="Pencere" data-tools="rect pushpull measure" data-from="previous" data-scene="/sahneler/pencere.tr.json"
 Sağ duvara, alt kenarı yerden 0,9 m yukarıda, 1,2 m × 1,2 m'lik bir pencere çizin ve duvardan geçirin.
 ```check
-volume(Oda) = 8.966
-closed(Oda) = yes
+volume(*) = 8.966
+closed(*) = yes
 ```
 :::
 

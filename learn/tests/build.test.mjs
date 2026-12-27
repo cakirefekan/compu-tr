@@ -125,6 +125,20 @@ test("English twins: own addresses, links to English pages, a note where a page 
   } finally { rmSync(content, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
 });
 
+test("data-from: another page's last exercise, refused when there is none", () => {
+  const base = { "a/_alan.md": "", "a/b/_egitim.md": "",
+    "a/b/ogretici/01-bir.md": ":::compu3d\nBir.\n```json\n{}\n```\n```check\ncount = 1\n```\n:::\n\n:::compu3d data-from=\"previous\"\nİki.\n```check\ncount = 1\n```\n:::\n" };
+  const run = (extra) => {
+    const content = fixture({ ...base, ...extra }), out = mkdtempSync(join(tmpdir(), "learn-out-"));
+    try { return build({ out, content }); } finally { rmSync(content, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
+  };
+  const { pages } = run({ "a/b/ogretici/02-iki.md": ":::compu3d data-from=\"~/ogretici/bir\"\nÜç.\n```check\ncount = 1\n```\n:::\n" });
+  assert.match(pages.get("/a/b/ogretici/iki/"), /data-learn-from="\/a\/b\/ogretici\/bir\/#1"/);
+  assert.match(pages.get("/a/b/ogretici/bir/"), /data-from="previous"/);
+  assert.throws(() => run({ "a/b/ogretici/02-iki.md": ":::compu3d data-from=\"~/ogretici/yok\"\n:::\n" }), /böyle bir sayfa yok/);
+  assert.throws(() => run({ "a/b/nasil/x.md": "metin", "a/b/ogretici/02-iki.md": ":::compu3d data-from=\"~/nasil/x\"\n:::\n" }), /alıştırma yok/);
+});
+
 test("two pages at one address are refused", () => {
   const content = fixture({ "a/_alan.md": "", "a/b/_egitim.md": "", "a/b/ogretici/01-x.md": "", "a/b/ogretici/01-x.en.md": "---\nslug: same\n---\n", "a/b/ogretici/02-y.md": "", "a/b/ogretici/02-y.en.md": "---\nslug: same\n---\n" });
   const out = mkdtempSync(join(tmpdir(), "learn-out-"));

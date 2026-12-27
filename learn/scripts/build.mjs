@@ -261,10 +261,26 @@ function courseCard(c, lang, { withField = false } = {}) {
 }
 
 // ------------------------------------------------------------------------------------------- pages
+// the exercises of a page's HTML, in order (learn.js counts them the same way): 3D blocks with checks,
+// terminals with an expected output or file
+export function exercisesOf(html) {
+  const out = [];
+  for (const m of html.matchAll(/<div class="(compu3d|computr)"[\s\S]*?<\/div>/g))
+    if (m[1] === "compu3d" ? /data-check/.test(m[0]) : /data-expect/.test(m[0])) out.push(m[1]);
+  return out;
+}
 // a page's Markdown in a language: ~/x/y (from the course's own root, to the Turkish page) and links to
-// Turkish pages become links to the pages of this language
-function md(text, course, lang, toLang) {
+// Turkish pages become links to the pages of this language. data-from="~/ogretici/x" on an exercise
+// (start from the reader's work in that page's last exercise) becomes data-learn-from="<page>#<n>"
+// (learn.js keeps the reader's work by page and exercise); data-from="previous" stays for the embeds.
+function md(text, course, lang, toLang, lastExercise) {
   const r = markdown(text);
+  if (course) r.html = r.html.replace(/data-from="~\/([^"#]*)"/g, (_, p) => {
+    const url = `${course.urls.tr}${p.replace(/\/?$/, "/")}`, n = lastExercise ? lastExercise(url) : -1;
+    if (n == null) fail(`data-from="~/${p}": böyle bir sayfa yok`);
+    if (n < 0) fail(`data-from="~/${p}": o sayfada alıştırma yok`);
+    return `data-learn-from="${url}#${n}"`;
+  });
   if (course) r.html = r.html.replace(/href="~\/([^"#]*)(#[^"]*)?"/g, (_, p, h) => `href="${course.urls.tr}${p.replace(/\/?$/, p ? "/" : "")}${h || ""}"`);
   r.html = r.html.replace(/href="(\/[^"#]*)(#[^"]*)?"/g, (all, p, h) => { const u = toLang(p, lang); return u ? `href="${u}${h || ""}"` : all; });
   return r;
@@ -289,6 +305,9 @@ export function render(model) {
   }
   for (const p of model.paths) add(p.urls);
   const toLang = (p, lang) => { const u = map.get(p) || map.get(p + "/"); return u ? u[lang] : null; };
+  // a lesson page's last exercise (by its Turkish text), or null for no such page
+  const byUrl = new Map(model.pages.map((p) => [p.urls.tr, p]));
+  const lastExercise = (url) => { const p = byUrl.get(url); return p ? exercisesOf(markdown(p.txt.tr.body).html).length - 1 : null; };
 
   for (const lang of LANGS) {
     const s = S[lang], root = ["learn", home(lang)];
@@ -346,7 +365,7 @@ ${usedBy.length ? `<p class="requires">${s.after}: ${usedBy.map((x) => `<a href=
             aside: courseNav(c, null, lang),
             body: `<p class="meta">${kindTag(k, lang)}</p><h1>${kl.label}</h1><p class="lede">${kl.desc}</p>` + (list.length ? pageList(list, lang, { numbered: k.key === "ogretici" }) : `<p class="empty">${s.noPagesKind}</p>`) }));
           list.forEach((p, i) => {
-            const pt = T(p, lang), r = md(pt.body, c, lang, toLang);
+            const pt = T(p, lang), r = md(pt.body, c, lang, toLang, lastExercise);
             const prev = list[i - 1], next = list[i + 1];
             const toc = r.headings.filter((h) => h.level === 2);
             const tutorial = k.key === "ogretici";

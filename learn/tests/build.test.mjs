@@ -63,11 +63,21 @@ test("the real content builds, with every link resolved", () => {
     const { model, pages } = build({ out });
     assert.ok(model.fields.length >= 2, "at least two fields");
     assert.ok(existsSync(join(out, "index.html")) && existsSync(join(out, "404.html")) && existsSync(join(out, "_headers")) && existsSync(join(out, "icon.svg")));
-    for (const c of model.courses.values()) assert.ok(pages.has(c.url), c.url);
+    for (const c of model.courses.values()) for (const l of ["tr", "en"]) assert.ok(pages.has(c.urls[l]), c.urls[l]);
+    // every lesson page has its English twin
+    for (const p of model.pages) assert.ok(p.txt.en, "no English: " + p.txt.tr.src);
     // a lesson with an exercise loads the embed of its tool, and only that one
-    const cekit = readFileSync(join(out, "mimarlik/3b-modellemeye-giris/ogretici/cek-it/index.html"), "utf8");
-    assert.match(cekit, /3d\.compu\.tr\/embed\.js/);
-    assert.doesNotMatch(cekit, /ide\.compu\.tr\/embed\.js/);
+    const room = readFileSync(join(out, "mimarlik/mimari-modelleme/ogretici/duvar-araciyla-oda/index.html"), "utf8");
+    assert.match(room, /3d\.compu\.tr\/embed\.js/);
+    assert.doesNotMatch(room, /ide\.compu\.tr\/embed\.js/);
+    // the English page: its own address, its language, links to English pages, the English scenes
+    const en = readFileSync(join(out, "en/architecture/architectural-modelling/tutorials/windows-and-doors/index.html"), "utf8");
+    assert.match(en, /<html lang="en">/);
+    assert.match(en, /href="\/en\/architecture\/architectural-modelling\/how-to\/window-sill\/"/);
+    assert.match(en, /data-scene="\/sahneler\/ev-duvarlar\.en\.json"/);
+    assert.match(en, /class="lang-switch" href="\/mimarlik\/mimari-modelleme\/ogretici\/pencere-ve-kapi\/"/);
+    // the scenes the lessons load are there, in both languages
+    assert.ok(existsSync(join(out, "sahneler/ev-katli.tr.json")) && existsSync(join(out, "sahneler/ev-katli.en.json")));
     // the pages are isolated, so that the embedded terminals run in every browser
     assert.match(readFileSync(join(out, "_headers"), "utf8"), /Cross-Origin-Embedder-Policy: require-corp/);
   } finally { rmSync(out, { recursive: true, force: true }); }
@@ -91,6 +101,34 @@ test("the build refuses broken links, unknown prerequisites and kinds outside Di
   assert.throws(() => run({ "a/b/dersler/x.md": "x" }), /Diátaxis türü değil/);
   assert.throws(() => run({ "a/c/_egitim.md": "---\nrequires: [a/yok]\n---\n" }), /önkoşul/);
   assert.throws(() => run({ "a/c/_egitim.md": "---\nlevel: kolay\n---\n" }), /bilinmeyen düzey/);
+});
+
+test("English twins: own addresses, links to English pages, a note where a page is not translated", () => {
+  const content = fixture({
+    "a/_alan.md": "---\ntitle: Alan\n---\n", "a/_alan.en.md": "---\ntitle: Field\nslug: field\n---\n",
+    "a/b/_egitim.md": "---\ntitle: Eğitim\n---\n", "a/b/_egitim.en.md": "---\ntitle: Course\nslug: course\n---\n",
+    "a/b/ogretici/01-bir.md": "---\ntitle: Bir\n---\n[iki](~/aciklama/iki) [eğitim](/a/b/)", "a/b/ogretici/01-bir.en.md": "---\ntitle: One\nslug: one\n---\n[two](~/aciklama/iki) [course](/a/b/)",
+    "a/b/aciklama/iki.md": "---\ntitle: İki\n---\nmetin",
+  }), out = mkdtempSync(join(tmpdir(), "learn-out-"));
+  try {
+    const { pages } = build({ out, content });
+    const one = pages.get("/en/field/course/tutorials/one/");
+    assert.ok(one, "the English page at its own address");
+    assert.match(one, /href="\/en\/field\/course\/explanation\/iki\/"/);
+    assert.match(one, /href="\/en\/field\/course\/"/);
+    // the untranslated page: on the English site, in Turkish, with a note
+    const two = pages.get("/en/field/course/explanation/iki/");
+    assert.match(two, /class="untranslated"/);
+    assert.match(two, /<article [^>]*lang="tr"/);
+    assert.match(pages.get("/a/b/aciklama/iki/"), /<html lang="tr">/);
+    assert.doesNotMatch(pages.get("/a/b/aciklama/iki/"), /class="untranslated"/);
+  } finally { rmSync(content, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
+});
+
+test("two pages at one address are refused", () => {
+  const content = fixture({ "a/_alan.md": "", "a/b/_egitim.md": "", "a/b/ogretici/01-x.md": "", "a/b/ogretici/01-x.en.md": "---\nslug: same\n---\n", "a/b/ogretici/02-y.md": "", "a/b/ogretici/02-y.en.md": "---\nslug: same\n---\n" });
+  const out = mkdtempSync(join(tmpdir(), "learn-out-"));
+  try { assert.throws(() => build({ out, content }), /aynı adreste/); } finally { rmSync(content, { recursive: true, force: true }); rmSync(out, { recursive: true, force: true }); }
 });
 
 test("pages are ordered by their number, slugs drop it", () => {

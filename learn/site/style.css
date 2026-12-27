@@ -35,6 +35,9 @@ header.top .wrap { display: flex; align-items: center; gap: 1.5rem; padding-top:
 .main-nav { display: flex; gap: 1.25rem; margin-left: auto; font-size: .95rem; }
 .main-nav a { color: var(--fg-2); text-decoration: none; }
 .main-nav a:hover { color: var(--accent); }
+.lang-switch { font: 600 .78rem/1 var(--mono); letter-spacing: .03em; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 7px; padding: .38rem .55rem; }
+.lang-switch:hover { color: var(--accent); border-color: var(--accent); }
+.untranslated { margin: 0 0 1.2rem; padding: .6rem .9rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: .92rem; }
 
 .crumbs { font-size: .88rem; color: var(--muted); padding: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .crumbs a { color: var(--muted); text-decoration: none; }

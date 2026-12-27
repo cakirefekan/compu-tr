@@ -1,0 +1,58 @@
+---
+title: Kütleden duvarlara
+summary: Hacmin içini boşaltarak duvar kalınlığı verin, kapı ve pencere açın.
+time: 20 dk
+---
+Bu öğreticide bir önceki adımda yaptığınız hacmi 20 cm'lik duvarlara dönüştürecek, sonra bir kapı ve bir pencere açacaksınız. Bu, kütle modellemenin yoludur: önce dolu bir hacim, sonra ondan çıkarılanlar.
+
+## Duvar kalınlığı
+
+**İçe kopyala** (I) bir yüzün içine, kenarlarından eşit uzaklıkta yeni bir yüz çizer. Üst yüze 0,2 m içe kopyala yapın; sonra ortada kalan yüzü **Çek-it** ile 2,8 m aşağı itin. Yüz zemine ulaşınca içi boşalır, geriye 20 cm'lik duvarlar kalır.
+
+:::compu3d data-title="Duvarlar" data-tools="inset pushpull" data-scene="/sahneler/duvarlar.tr.json"
+Üst yüze 0,2 m içe kopyala yapın; ortadaki yüzü Çek-it ile 2,8 m aşağı itip duvarları açığa çıkarın.
+```check
+volume(Oda) = 9.632
+closed(Oda) = yes
+height(Oda) = 2.8
+```
+:::
+
+Fareyle iterken yüz alttaki yüze yaklaşınca **Arka yüz: delip geç** yazısı çıkar ve oraya yakalanır.
+
+## Kapı açın
+
+Açıklıklar duvarın yüzüne çizilip içeri itilerek açılır. Ön duvara, alt kenarına değen 0,9 m × 2,1 m'lik bir dikdörtgen çizin ve onu 0,2 m içeri iterek duvardan geçirin.
+
+:::compu3d data-title="Kapı" data-tools="rect pushpull measure" data-scene="/sahneler/kapi.tr.json"
+Ön duvara, yere değen 0,9 m × 2,1 m'lik bir kapı dikdörtgeni çizin ve 0,2 m içeri iterek duvardan geçirin.
+```check
+volume(Oda) = 9.254
+closed(Oda) = yes
+```
+:::
+
+Bir yüzün üzerine çizilen dikdörtgen o yüzü böler; bölünen parça öbür tarafa itilince orada bir delik açılır.
+
+## Pencere açın
+
+Pencere de aynı yolla açılır, yalnızca yerden yüksektedir. Sağ duvara 1,2 m × 1,2 m'lik bir pencere çizin; alt kenarı yerden 0,9 m yukarıda olsun. **Şerit metre** (T) ile yüksekliği kontrol edebilirsiniz.
+
+:::compu3d data-title="Pencere" data-tools="rect pushpull measure" data-scene="/sahneler/pencere.tr.json"
+Sağ duvara, alt kenarı yerden 0,9 m yukarıda, 1,2 m × 1,2 m'lik bir pencere çizin ve duvardan geçirin.
+```check
+volume(Oda) = 8.966
+closed(Oda) = yes
+```
+:::
+
+> **İpucu:** pencerenin alt kenarını tam 0,9 m'ye koymak için önce Şerit metreyle duvarın alt kenarından 0,9 m yukarıda bir yardımcı çizgi bırakın; dikdörtgenin ilk köşesi o çizgiye yakalanır.
+
+Pencerenin alt kenarının yerden yüksekliğine **parapet** (ya da denizlik yüksekliği) denir. 0,9 m bir konut için yaygın bir değerdir; başka değerler [Yaygın mimari ölçüler](~/basvuru/yaygin-olculer) sayfasında.
+
+## Ne öğrendiniz
+
+- Duvar kalınlığı bir hacmin içi boşaltılarak verilebilir: içe kopyala, sonra delip geçene kadar it.
+- Açıklık, duvarın yüzüne çizilen bir şeklin duvardan geçirilmesidir.
+
+Bu yol her biçim için çalışır ama yavaştır ve model "bunun bir duvar olduğunu" bilmez. Sonraki öğreticide aynı odayı mimari araçlarla yapacaksınız.

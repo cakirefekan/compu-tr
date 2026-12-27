@@ -6,6 +6,24 @@
 (function () {
   "use strict";
   var KEY = "learn:progress";
+  // the page's language: tr, or en under /en/ (progress is kept by the Turkish addresses, one in both)
+  var L = document.documentElement.lang === "en" ? {
+    confirmReset: "Delete all the progress kept in this browser?", deleted: "Deleted",
+    done: "You have finished this tutorial.", solved: function (k, n) { return "Exercises: " + k + " / " + n + " solved."; },
+    mark: "Mark it when you have finished; your progress is kept in this browser.",
+    unmark: "Unmark", markAnyway: "Mark as done anyway", markDone: "Mark as done",
+    goOn: "Continue", review: "Review from the start", tutorials: function (n, m) { return n + " / " + m + " tutorials"; }
+  } : {
+    confirmReset: "Bu tarayıcıdaki bütün ilerleme silinsin mi?", deleted: "Silindi",
+    done: "Bu öğreticiyi tamamladınız.", solved: function (k, n) { return "Alıştırmalar: " + k + " / " + n + " çözüldü."; },
+    mark: "Bitirdiyseniz işaretleyin; ilerlemeniz bu tarayıcıda saklanır.",
+    unmark: "İşareti kaldır", markAnyway: "Yine de tamamladım", markDone: "Tamamladım",
+    goOn: "Devam et", review: "Baştan gözden geçir", tutorials: function (n, m) { return n + " / " + m + " öğretici"; }
+  };
+  // the language switch: the choice is kept (shared with compu.tr and the IDE)
+  Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (a) {
+    a.addEventListener("click", function () { try { localStorage.setItem("computr:ui-lang", a.getAttribute("data-set-lang")); } catch (e) { } });
+  });
   var store = (function () {
     try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); return { pages: s.pages || {}, ex: s.ex || {} }; } catch (e) { return { pages: {}, ex: {} }; }
   })();
@@ -47,11 +65,11 @@
   }
   var reset = document.querySelector("[data-reset-progress]");
   if (reset) reset.addEventListener("click", function () {
-    if (!confirm("Bu tarayıcıdaki bütün ilerleme silinsin mi?")) return;
+    if (!confirm(L.confirmReset)) return;
     store = { pages: {}, ex: {} };
     save();
     paint();
-    reset.textContent = "Silindi";
+    reset.textContent = L.deleted;
   });
 
   function paint() {
@@ -61,10 +79,8 @@
     if (box) {
       var done = !!store.pages[page], n = blocks.length, k = solved().length;
       box.classList.toggle("is-done", done);
-      box.querySelector("[data-done-text]").textContent = done ? "Bu öğreticiyi tamamladınız."
-        : n ? "Alıştırmalar: " + k + " / " + n + " çözüldü."
-        : "Bitirdiyseniz işaretleyin; ilerlemeniz bu tarayıcıda saklanır.";
-      box.querySelector("[data-mark-done]").textContent = done ? "İşareti kaldır" : n && k < n ? "Yine de tamamladım" : "Tamamladım";
+      box.querySelector("[data-done-text]").textContent = done ? L.done : n ? L.solved(k, n) : L.mark;
+      box.querySelector("[data-mark-done]").textContent = done ? L.unmark : n && k < n ? L.markAnyway : L.markDone;
     }
     // a course's bar: how many of its tutorials are done (the course cards and the course page)
     Array.prototype.forEach.call(document.querySelectorAll("[data-tutorials]"), function (bar) {
@@ -73,7 +89,7 @@
       var n = urls.filter(function (u) { return store.pages[u]; }).length;
       bar.hidden = n === 0;
       bar.firstChild.style.width = Math.round(100 * n / urls.length) + "%";
-      bar.title = n + " / " + urls.length + " öğretici";
+      bar.title = L.tutorials(n, urls.length);
     });
     // a course's start button: once a tutorial is done, it goes on with the first one not done
     Array.prototype.forEach.call(document.querySelectorAll("[data-start]"), function (a) {
@@ -85,7 +101,7 @@
       if (!any) { a.textContent = a.dataset.first; a.href = urls[0] || a.href; return; }
       var link = next && document.querySelector("a[data-progress='" + next + "'] .t");
       a.href = next || urls[0];
-      a.textContent = next ? "Devam et" + (link ? ": " + link.textContent : "") : "Baştan gözden geçir";
+      a.textContent = next ? L.goOn + (link ? ": " + link.textContent : "") : L.review;
     });
   }
   paint();

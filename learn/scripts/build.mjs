@@ -1,10 +1,10 @@
 // learn.compu.tr: builds the site (learn/public/) from the lessons in learn/content/ and the files of
-// learn/site/. No dependency but Node.
+// learn/site/, in Turkish (/) and in English (/en/). No dependency but Node.
 //
 //   node learn/scripts/build.mjs            the site, with the embeds of ide.compu.tr and 3d.compu.tr
 //   node learn/scripts/build.mjs --dev      the embeds of the local servers (IDE :8092, 3D :8095)
 //   node learn/scripts/build.mjs --watch    again on every change (with --dev for local work)
-//   --out <dir>                             somewhere else than learn/public (the tests)
+//   --out <dir>, --content <dir>            somewhere else than learn/public, learn/content (the tests)
 //
 // The content (learn/README.md tells authors more):
 //   content/<alan>/_alan.md                      a field (bilgisayar-bilimleri, mimarlik, ...)
@@ -12,7 +12,11 @@
 //   content/<alan>/<egitim>/<tur>/NN-<ad>.md     a page; <tur> is one of Diátaxis' four kinds:
 //       ogretici (tutorials), nasil (how-to guides), basvuru (reference), aciklama (explanation)
 //   content/_yollar/<yol>.md                     a path: courses, of any fields, in an order
-// The build stops on a broken link between pages, an unknown prerequisite or a page outside the four kinds.
+// Each file may have an English twin beside it, <name>.en.md (its own title, summary, text and, with
+// slug:, its own address). A page with no twin is shown on the English site in Turkish, with a note.
+// Links are written to the Turkish pages (~/aciklama/borular, /bilgisayar-bilimleri/...): on an English
+// page they lead to the English ones. The build stops on a broken link, an unknown prerequisite or
+// level, a page outside the four kinds, or two pages at one address.
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync, rmSync, cpSync, watch } from "node:fs";
 import { join, dirname, relative } from "node:path";
@@ -29,26 +33,91 @@ const OUT = opt("--out") || join(ROOT, "public");
 const CONTENT = opt("--content") || join(ROOT, "content");
 export const ORIGINS = DEV ? { ide: "http://localhost:8092", "3d": "http://localhost:8095" } : { ide: "https://ide.compu.tr", "3d": "https://3d.compu.tr" };
 const SITE = "https://learn.compu.tr";
+export const LANGS = ["tr", "en"];
+const PREFIX = { tr: "", en: "/en" };
 
 // Diátaxis: what each kind of page is for (tutorials and how-to guides are for doing, reference and
 // explanation for knowing; tutorials and explanation serve study, how-to guides and reference work)
 export const KINDS = [
-  { key: "ogretici", label: "Öğreticiler", one: "Öğretici", axis: "Öğrenirken · yaparak",
-    desc: "Adım adım, yaparak öğrenin. Baştan sona sırayla izlenir; her adımda ne olacağını görürsünüz." },
-  { key: "nasil", label: "Nasıl yapılır", one: "Nasıl yapılır", axis: "Çalışırken · yaparak",
-    desc: "Belli bir işi bitirmek için kısa tarifler. Temelleri bildiğinizi varsayar." },
-  { key: "basvuru", label: "Başvuru", one: "Başvuru", axis: "Çalışırken · bilgi",
-    desc: "Komutların, söz diziminin ve kuralların eksiksiz ve kuru tarifi. Bakıp dönmek için." },
-  { key: "aciklama", label: "Açıklamalar", one: "Açıklama", axis: "Öğrenirken · kavrayış",
-    desc: "Kavramların arkasındaki neden ve nasıl. Okuyup anlamak, bağlamı görmek için." },
+  { key: "ogretici", seg: { tr: "ogretici", en: "tutorials" },
+    tr: { label: "Öğreticiler", one: "Öğretici", axis: "Öğrenirken · yaparak", desc: "Adım adım, yaparak öğrenin. Baştan sona sırayla izlenir; her adımda ne olacağını görürsünüz." },
+    en: { label: "Tutorials", one: "Tutorial", axis: "Studying · doing", desc: "Learn by doing, step by step. Followed in order from start to end; at every step you see what will happen." } },
+  { key: "nasil", seg: { tr: "nasil", en: "how-to" },
+    tr: { label: "Nasıl yapılır", one: "Nasıl yapılır", axis: "Çalışırken · yaparak", desc: "Belli bir işi bitirmek için kısa tarifler. Temelleri bildiğinizi varsayar." },
+    en: { label: "How-to guides", one: "How-to guide", axis: "Working · doing", desc: "Short recipes that get one job done. They assume you know the basics." } },
+  { key: "basvuru", seg: { tr: "basvuru", en: "reference" },
+    tr: { label: "Başvuru", one: "Başvuru", axis: "Çalışırken · bilgi", desc: "Komutların, söz diziminin, ölçülerin ve kuralların eksiksiz ve kuru tarifi. Bakıp dönmek için." },
+    en: { label: "Reference", one: "Reference", axis: "Working · knowing", desc: "Commands, syntax, sizes and rules, complete and plain. To look something up and go back." } },
+  { key: "aciklama", seg: { tr: "aciklama", en: "explanation" },
+    tr: { label: "Açıklamalar", one: "Açıklama", axis: "Öğrenirken · kavrayış", desc: "Kavramların arkasındaki neden ve nasıl. Okuyup anlamak, bağlamı görmek için." },
+    en: { label: "Explanation", one: "Explanation", axis: "Studying · understanding", desc: "The why and how behind the ideas. To read, understand and see the context." } },
 ];
-export const LEVELS = { baslangic: "Başlangıç", orta: "Orta", ileri: "İleri", uzman: "Uzman" };
-const TOOLS = { ide: "Java/C editörü", terminal: "Terminal", "3d": "3B modelleme" };
+export const LEVELS = { baslangic: { tr: "Başlangıç", en: "Beginner" }, orta: { tr: "Orta", en: "Intermediate" }, ileri: { tr: "İleri", en: "Advanced" }, uzman: { tr: "Uzman", en: "Expert" } };
+const TOOLS = { ide: { tr: "Java/C editörü", en: "Java/C editor" }, terminal: { tr: "Terminal", en: "Terminal" }, "3d": { tr: "3B modelleme", en: "3D modelling" } };
+
+// the words of the pages around the lessons
+const S = {
+  tr: {
+    siteTitle: "learn.compu.tr · tarayıcıda, kurulumsuz öğrenin", fields: "Alanlar", paths: "Yollar", howToUse: "Nasıl kullanılır", here: "Konum", site: "Site",
+    foot: "learn.compu.tr: compu.tr'nin araçlarıyla, tarayıcıda öğrenin.", ide: "IDE", d3: "3B", otherLang: "English", otherShort: "EN",
+    heroTitle: "Tarayıcıda, kurulumsuz, yaparak öğrenin.",
+    heroText: "Her ders gerçek bir araçla gelir: Java ve C editörü, Unix terminali, 3B modelleme. Kodu ve modeli sayfada yazar, kurarsınız; alıştırmalar kendi kendini denetler.",
+    homeDesc: "Bilgisayar bilimlerinden mimarlığa: tarayıcıda çalışan editör, terminal ve 3B araçla, kurulumsuz ve kendi hızınızda öğrenin.",
+    pathsLede: "Bir uzmanlığa giden, alanlar arası eğitim dizileri.", nCourses: (n) => `${n} eğitim`,
+    nPages: (t, n) => `${t} öğretici · ${n} sayfa`, fourParts: "Her eğitimde dört bölüm", before: "Önce", after: "Bu eğitimden sonra",
+    start: "Başla", noPages: "Henüz sayfa yok.", noPagesKind: "Bu bölümde henüz sayfa yok.", onPage: "Bu sayfada", prev: "Önceki", next: "Sonraki",
+    backToCourse: "Eğitime dön", source: "Kaynak", markDone: "Tamamladım", pagers: "Sayfalar", backHome: "Alanlara dön",
+    notFound: "Sayfa bulunamadı", notFoundText: "Aradığınız sayfa taşınmış ya da hiç olmamış olabilir.", untranslated: "",
+    howTitle: "Nasıl kullanılır",
+    howLede: `Her eğitim, ne yapmak istediğinize göre dört bölüme ayrılır (<a href="https://diataxis.fr">Diátaxis</a>). Aradığınızı doğru bölümde ararsanız daha çabuk bulursunuz.`,
+    howBody: (o) => `<h2>İlerlemeniz</h2>
+<p>Hesap yok. Bitirdiğiniz öğreticiler ve çözdüğünüz alıştırmalar yalnızca bu tarayıcıda saklanır. Bir alıştırmayı doğru çözünce işaretlenir; alıştırması olmayan bir öğreticiyi sayfanın sonundaki düğmeyle bitmiş sayabilirsiniz.</p>
+<p><button class="btn ghost" type="button" data-reset-progress>Bu tarayıcıdaki ilerlemeyi sil</button></p>
+<h2>Araçlar</h2>
+<ul><li><strong>Java/C editörü</strong> ve <strong>terminal</strong>: <a href="${o.ide}">ide.compu.tr</a>. Sayfadaki kodu "compu.tr'de aç" ile tam IDE'ye taşıyabilirsiniz.</li>
+<li><strong>3B modelleme</strong>: <a href="${o["3d"]}">3d.compu.tr</a>. Bir sahneyi "3d.compu.tr'de aç" ile tam ekranda sürdürebilirsiniz.</li></ul>
+<p>Terminaller ve programın klavyeden girdi beklemesi (<code>Scanner</code>, <code>scanf</code>) sayfanın içinde, güncel bütün tarayıcılarda çalışır.</p>`,
+  },
+  en: {
+    siteTitle: "learn.compu.tr · learn in the browser, nothing to install", fields: "Fields", paths: "Paths", howToUse: "How to use", here: "You are here", site: "Site",
+    foot: "learn.compu.tr: learn in the browser, with compu.tr's tools.", ide: "IDE", d3: "3D", otherLang: "Türkçe", otherShort: "TR",
+    heroTitle: "Learn by doing, in the browser, with nothing to install.",
+    heroText: "Every lesson comes with a real tool: a Java and C editor, a Unix terminal, 3D modelling. You write the code and build the model on the page; the exercises check themselves.",
+    homeDesc: "From computer science to architecture: learn at your own pace with an editor, a terminal and a 3D tool that run in the browser.",
+    pathsLede: "Series of courses across fields that lead towards a speciality.", nCourses: (n) => `${n} course${n === 1 ? "" : "s"}`,
+    nPages: (t, n) => `${t} tutorial${t === 1 ? "" : "s"} · ${n} page${n === 1 ? "" : "s"}`, fourParts: "Four parts in every course", before: "Before this", after: "After this course",
+    start: "Start", noPages: "No pages yet.", noPagesKind: "No pages in this part yet.", onPage: "On this page", prev: "Previous", next: "Next",
+    backToCourse: "Back to the course", source: "Source", markDone: "Mark as done", pagers: "Pages", backHome: "Back to the fields",
+    notFound: "Page not found", notFoundText: "The page you are looking for may have moved, or never existed.",
+    untranslated: "This page has not been translated into English yet; here it is in Turkish.",
+    howTitle: "How to use",
+    howLede: `Every course is split into four parts by what you want to do (<a href="https://diataxis.fr">Diátaxis</a>). Look in the right part and you find what you need sooner.`,
+    howBody: (o) => `<h2>Your progress</h2>
+<p>There is no account. The tutorials you finish and the exercises you solve are kept in this browser only. An exercise is marked when you solve it; a tutorial with no exercise can be marked as done with the button at its end.</p>
+<p><button class="btn ghost" type="button" data-reset-progress>Delete the progress kept in this browser</button></p>
+<h2>The tools</h2>
+<ul><li>The <strong>Java/C editor</strong> and the <strong>terminal</strong>: <a href="${o.ide}">ide.compu.tr</a>. "Open in compu.tr" takes the code on the page to the full IDE.</li>
+<li><strong>3D modelling</strong>: <a href="${o["3d"]}">3d.compu.tr</a>. "Open in 3d.compu.tr" goes on with a scene full screen.</li></ul>
+<p>The terminals, and programs that wait for keyboard input (<code>Scanner</code>, <code>scanf</code>), run inside the page in every current browser.</p>`,
+  },
+};
 
 const read = (p) => readFileSync(p, "utf8");
 const dirs = (p) => (existsSync(p) ? readdirSync(p).filter((n) => !n.startsWith(".") && !n.startsWith("_") && statSync(join(p, n)).isDirectory()).sort() : []);
-const ordered = (list) => list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.title.localeCompare(b.title, "tr"));
 const fail = (msg) => { throw new Error(msg); };
+// the title (or anything else) of an entity in a language: its English text, else the Turkish one
+const T = (e, lang) => e.txt[lang] || e.txt.tr;
+const ordered = (list) => list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.txt.tr.title.localeCompare(b.txt.tr.title, "tr"));
+
+// a file and its English twin -> { meta (from the Turkish file), txt: { tr, en|null } }
+function readPair(file) {
+  const { data, body } = parseFrontMatter(read(file));
+  const enFile = file.replace(/\.md$/, ".en.md");
+  let en = null;
+  if (existsSync(enFile)) { const e = parseFrontMatter(read(enFile)); en = { ...e.data, body: e.body, src: relative(ROOT, enFile) }; }
+  return { data, txt: { tr: { ...data, body, src: relative(ROOT, file) }, en } };
+}
+const slugOf = (txt, lang, fallback) => (lang === "en" && txt.en && txt.en.slug) || fallback;
 
 // ---------------------------------------------------------------------------------------------- model
 export function load(content = CONTENT) {
@@ -56,25 +125,30 @@ export function load(content = CONTENT) {
   for (const f of dirs(content)) {
     const fp = join(content, f, "_alan.md");
     if (!existsSync(fp)) fail(`${relative(ROOT, join(content, f))}: _alan.md yok`);
-    const { data, body } = parseFrontMatter(read(fp));
-    const field = { ...data, slug: f, title: data.title || f, url: `/${f}/`, body, courses: [] };
+    const { data, txt } = readPair(fp);
+    txt.tr.title = txt.tr.title || f;
+    const field = { id: f, order: data.order, txt, courses: [], seg: { tr: f, en: slugOf(txt, "en", f) } };
+    field.urls = Object.fromEntries(LANGS.map((l) => [l, `${PREFIX[l]}/${field.seg[l]}/`]));
     fields.push(field);
     for (const c of dirs(join(content, f))) {
       const cp = join(content, f, c, "_egitim.md");
       if (!existsSync(cp)) fail(`${relative(ROOT, join(content, f, c))}: _egitim.md yok`);
-      const { data: cd, body: cb } = parseFrontMatter(read(cp));
+      const { data: cd, txt: ct } = readPair(cp);
       if (cd.level && !LEVELS[cd.level]) fail(`${relative(ROOT, cp)}: bilinmeyen düzey "${cd.level}" (${Object.keys(LEVELS).join(", ")})`);
-      const course = { ...cd, id: `${f}/${c}`, slug: c, field, title: cd.title || c, url: `/${f}/${c}/`, body: cb,
+      ct.tr.title = ct.tr.title || c;
+      const course = { id: `${f}/${c}`, field, level: cd.level, order: cd.order, txt: ct,
         requires: [].concat(cd.requires || []), tools: [].concat(cd.tools || []), kinds: {} };
+      course.urls = Object.fromEntries(LANGS.map((l) => [l, `${field.urls[l]}${slugOf(ct, l, c)}/`]));
       for (const k of KINDS) course.kinds[k.key] = [];
       for (const k of dirs(join(content, f, c))) {
         const kind = KINDS.find((x) => x.key === k);
         if (!kind) fail(`${relative(ROOT, join(content, f, c, k))}: Diátaxis türü değil (${KINDS.map((x) => x.key).join(", ")})`);
-        for (const file of readdirSync(join(content, f, c, k)).filter((n) => n.endsWith(".md")).sort()) {
+        for (const file of readdirSync(join(content, f, c, k)).filter((n) => n.endsWith(".md") && !n.endsWith(".en.md")).sort()) {
           const m = /^(?:(\d+)-)?(.+)\.md$/.exec(file);
-          const { data: pd, body: pb } = parseFrontMatter(read(join(content, f, c, k, file)));
-          const page = { ...pd, kind, course, slug: m[2], order: pd.order ?? (m[1] ? Number(m[1]) : 999), title: pd.title || m[2],
-            url: `/${f}/${c}/${k}/${m[2]}/`, src: relative(ROOT, join(content, f, c, k, file)), body: pb };
+          const { data: pd, txt: pt } = readPair(join(content, f, c, k, file));
+          pt.tr.title = pt.tr.title || m[2];
+          const page = { kind, course, slug: m[2], order: pd.order ?? (m[1] ? Number(m[1]) : 999), txt: pt };
+          page.urls = Object.fromEntries(LANGS.map((l) => [l, `${course.urls[l]}${kind.seg[l]}/${slugOf(pt, l, m[2])}/`]));
           course.kinds[k].push(page);
           pages.push(page);
         }
@@ -89,11 +163,14 @@ export function load(content = CONTENT) {
   for (const c of courses.values()) for (const r of c.requires) if (!courses.has(r)) fail(`${c.id}: önkoşul "${r}" diye bir eğitim yok`);
   const paths = [];
   const pdir = join(content, "_yollar");
-  if (existsSync(pdir)) for (const file of readdirSync(pdir).filter((n) => n.endsWith(".md")).sort()) {
-    const { data, body } = parseFrontMatter(read(join(pdir, file)));
+  if (existsSync(pdir)) for (const file of readdirSync(pdir).filter((n) => n.endsWith(".md") && !n.endsWith(".en.md")).sort()) {
+    const { data, txt } = readPair(join(pdir, file));
     const slug = file.replace(/\.md$/, "");
+    txt.tr.title = txt.tr.title || slug;
     const list = [].concat(data.courses || []).map((id) => courses.get(id) || fail(`_yollar/${file}: "${id}" diye bir eğitim yok`));
-    paths.push({ ...data, slug, title: data.title || slug, url: `/yollar/${slug}/`, body, courses: list });
+    const path = { slug, level: data.level, order: data.order, txt, courses: list };
+    path.urls = { tr: `/yollar/${slug}/`, en: `/en/paths/${slugOf(txt, "en", slug)}/` };
+    paths.push(path);
   }
   ordered(paths);
   return { fields, courses, pages, paths };
@@ -102,28 +179,35 @@ export function load(content = CONTENT) {
 // ------------------------------------------------------------------------------------------- template
 const mark = markSVG("learn", { size: 26 });
 let hasPaths = true; // the menu links to the paths only when there are some (render sets it)
-const levelTag = (l) => (l ? `<span class="level level-${l}">${LEVELS[l]}</span>` : "");
-const kindTag = (k) => `<span class="kind kind-${k.key}">${k.one}</span>`;
+const levelTag = (l, lang) => (l ? `<span class="level level-${l}">${LEVELS[l][lang]}</span>` : "");
+const kindTag = (k, lang) => `<span class="kind kind-${k.key}">${k[lang].one}</span>`;
+const home = (lang) => `${PREFIX[lang]}/`;
+const howUrl = { tr: "/nasil-kullanilir/", en: "/en/how-to-use/" };
 
-function layout({ title, description = "", url, crumbs = [], body, aside = "", toc = "", embeds = {}, cls = "" }) {
-  const full = title ? `${title} · learn.compu.tr` : "learn.compu.tr · tarayıcıda, kurulumsuz öğrenin";
-  const crumb = crumbs.length ? `<nav class="crumbs" aria-label="Konum">${crumbs.map(([t, u]) => (u ? `<a href="${u}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`)).join('<span class="sep">/</span>')}</nav>` : "";
+function layout({ lang, title, description = "", urls, crumbs = [], body, aside = "", toc = "", embeds = {}, cls = "", head = "" }) {
+  const s = S[lang], other = lang === "tr" ? "en" : "tr", url = urls[lang];
+  const full = title ? `${title} · learn.compu.tr` : s.siteTitle;
+  const crumb = crumbs.length ? `<nav class="crumbs" aria-label="${s.here}">${crumbs.map(([t, u]) => (u ? `<a href="${u}">${esc(t)}</a>` : `<span aria-current="page">${esc(t)}</span>`)).join('<span class="sep">/</span>')}</nav>` : "";
+  const alt = LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE}${urls[l]}">`).join("\n");
   return `<!doctype html>
-<html lang="tr">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(full)}</title>
 ${description ? `<meta name="description" content="${esc(description)}">\n` : ""}<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="${SITE}${url}">
+${alt}
+<link rel="alternate" hreflang="x-default" href="${SITE}${urls.tr}">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <script>try { var t = localStorage.getItem("computr:theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) { }</script>
-</head>
+${head}</head>
 <body class="${cls}">
 <header class="top"><div class="wrap">
-  <a class="brand" href="/" aria-label="learn.compu.tr">${mark}<span>learn<span class="tld">.compu.tr</span></span></a>
-  <nav class="main-nav" aria-label="Site"><a href="/#alanlar">Alanlar</a>${hasPaths ? '<a href="/#yollar">Yollar</a>' : ""}<a href="/nasil-kullanilir/">Nasıl kullanılır</a></nav>
+  <a class="brand" href="${home(lang)}" aria-label="learn.compu.tr">${mark}<span>learn<span class="tld">.compu.tr</span></span></a>
+  <nav class="main-nav" aria-label="${s.site}"><a href="${home(lang)}#alanlar">${s.fields}</a>${hasPaths ? `<a href="${home(lang)}#yollar">${s.paths}</a>` : ""}<a href="${howUrl[lang]}">${s.howToUse}</a></nav>
+  <a class="lang-switch" href="${urls[other]}" hreflang="${other}" lang="${other}" data-set-lang="${other}" title="${s.otherLang}">${s.otherShort}</a>
 </div></header>
 <div class="wrap page">
 ${crumb}
@@ -131,11 +215,11 @@ ${crumb}
 ${aside ? `<aside class="side">${aside}</aside>\n` : ""}<main id="icerik">
 ${body}
 </main>
-${toc ? `<nav class="toc" aria-label="Bu sayfada">${toc}</nav>\n` : ""}</div>
+${toc ? `<nav class="toc" aria-label="${s.onPage}">${toc}</nav>\n` : ""}</div>
 </div>
 <footer class="foot"><div class="wrap">
-  <span>learn.compu.tr: compu.tr'nin araçlarıyla, tarayıcıda öğrenin.</span>
-  <a href="https://compu.tr">compu.tr</a><a href="${ORIGINS.ide}">IDE</a><a href="${ORIGINS["3d"]}">3B</a><a href="https://diataxis.fr">Diátaxis</a>
+  <span>${s.foot}</span>
+  <a href="https://compu.tr">compu.tr</a><a href="${ORIGINS.ide}">${s.ide}</a><a href="${ORIGINS["3d"]}">${s.d3}</a><a href="https://diataxis.fr">Diátaxis</a>
 </div></footer>
 <script src="/learn.js"></script>
 ${embeds.ide ? `<script src="${ORIGINS.ide}/embed.js" async></script>\n` : ""}${embeds["3d"] ? `<script src="${ORIGINS["3d"]}/embed.js" async></script>\n` : ""}</body>
@@ -144,137 +228,157 @@ ${embeds.ide ? `<script src="${ORIGINS.ide}/embed.js" async></script>\n` : ""}${
 }
 
 // a course's menu: the four kinds and their pages (tutorials numbered, with the reader's progress)
-function courseNav(course, current) {
-  let h = `<a class="side-course" href="${course.url}">${esc(course.title)}</a>`;
+function courseNav(course, current, lang) {
+  let h = `<a class="side-course" href="${course.urls[lang]}">${esc(T(course, lang).title)}</a>`;
   for (const k of KINDS) {
     const list = course.kinds[k.key];
     if (!list.length) continue;
-    h += `<div class="side-kind"><a class="side-head kind-${k.key}" href="${course.url}${k.key}/">${k.label}</a><ol class="${k.key === "ogretici" ? "steps" : ""}">`
-      + list.map((p) => `<li><a href="${p.url}" data-progress="${p.url}"${p === current ? ' aria-current="page"' : ""}>${esc(p.title)}</a></li>`).join("")
+    h += `<div class="side-kind"><a class="side-head kind-${k.key}" href="${course.urls[lang]}${k.seg[lang]}/">${k[lang].label}</a><ol class="${k.key === "ogretici" ? "steps" : ""}">`
+      + list.map((p) => `<li><a href="${p.urls[lang]}" data-progress="${p.urls.tr}"${p === current ? ' aria-current="page"' : ""}>${esc(T(p, lang).title)}</a></li>`).join("")
       + `</ol></div>`;
   }
   return h;
 }
 
-// how many of a course's tutorials the reader has done (learn.js fills it in)
-const bar = (c, cls = "") => `<span class="bar${cls ? " " + cls : ""}" data-tutorials="${c.kinds.ogretici.map((p) => p.url).join(" ")}" hidden><i></i></span>`;
+// how many of a course's tutorials the reader has done (learn.js fills it in). Progress is kept by the
+// Turkish address, so that it is one in both languages.
+const bar = (c, cls = "") => `<span class="bar${cls ? " " + cls : ""}" data-tutorials="${c.kinds.ogretici.map((p) => p.urls.tr).join(" ")}" hidden><i></i></span>`;
 
-function pageList(list, { numbered = false } = {}) {
-  return `<ol class="pages${numbered ? " numbered" : ""}">` + list.map((p) => `<li><a href="${p.url}" data-progress="${p.url}"><span class="t">${esc(p.title)}</span>`
-    + `${p.summary ? `<span class="s">${esc(p.summary)}</span>` : ""}${p.time ? `<span class="time">${esc(p.time)}</span>` : ""}</a></li>`).join("") + `</ol>`;
+function pageList(list, lang, { numbered = false } = {}) {
+  return `<ol class="pages${numbered ? " numbered" : ""}">` + list.map((p) => { const t = T(p, lang); return `<li><a href="${p.urls[lang]}" data-progress="${p.urls.tr}"><span class="t">${esc(t.title)}</span>`
+    + `${t.summary ? `<span class="s">${esc(t.summary)}</span>` : ""}${t.time ? `<span class="time">${esc(t.time)}</span>` : ""}</a></li>`; }).join("") + `</ol>`;
 }
 
-function courseCard(c, { withField = false } = {}) {
-  const n = KINDS.reduce((s, k) => s + c.kinds[k.key].length, 0);
-  return `<a class="card course" href="${c.url}" data-course="${c.id}">
-  <span class="meta">${withField ? `<span class="field-name">${esc(c.field.title)}</span>` : ""}${levelTag(c.level)}</span>
-  <span class="t">${esc(c.title)}</span>
-  ${c.summary ? `<span class="s">${esc(c.summary)}</span>` : ""}
-  <span class="foot-meta">${c.kinds.ogretici.length} öğretici · ${n} sayfa${c.tools.length ? " · " + c.tools.map((t) => TOOLS[t] || t).join(", ") : ""}</span>
+function courseCard(c, lang, { withField = false } = {}) {
+  const n = KINDS.reduce((s, k) => s + c.kinds[k.key].length, 0), t = T(c, lang);
+  return `<a class="card course" href="${c.urls[lang]}" data-course="${c.id}">
+  <span class="meta">${withField ? `<span class="field-name">${esc(T(c.field, lang).title)}</span>` : ""}${levelTag(c.level, lang)}</span>
+  <span class="t">${esc(t.title)}</span>
+  ${t.summary ? `<span class="s">${esc(t.summary)}</span>` : ""}
+  <span class="foot-meta">${S[lang].nPages(c.kinds.ogretici.length, n)}${c.tools.length ? " · " + c.tools.map((x) => (TOOLS[x] || { [lang]: x })[lang]).join(", ") : ""}</span>
   ${bar(c)}
 </a>`;
 }
 
 // ------------------------------------------------------------------------------------------- pages
-// ~/x/y in a link: from the course's own root (~/aciklama/borular -> /alan/egitim/aciklama/borular/)
-function md(text, course) {
+// a page's Markdown in a language: ~/x/y (from the course's own root, to the Turkish page) and links to
+// Turkish pages become links to the pages of this language
+function md(text, course, lang, toLang) {
   const r = markdown(text);
-  if (course) r.html = r.html.replace(/href="~\/([^"#]*)(#[^"]*)?"/g, (_, p, h) => `href="${course.url}${p.replace(/\/?$/, p ? "/" : "")}${h || ""}"`);
+  if (course) r.html = r.html.replace(/href="~\/([^"#]*)(#[^"]*)?"/g, (_, p, h) => `href="${course.urls.tr}${p.replace(/\/?$/, p ? "/" : "")}${h || ""}"`);
+  r.html = r.html.replace(/href="(\/[^"#]*)(#[^"]*)?"/g, (all, p, h) => { const u = toLang(p, lang); return u ? `href="${u}${h || ""}"` : all; });
   return r;
 }
 const embedsOf = (html) => ({ ide: /class="computr"/.test(html), "3d": /class="compu3d"/.test(html) });
 
 export function render(model) {
   const out = new Map();
-  const put = (url, html) => out.set(url, html);
+  const put = (url, html) => { if (out.has(url)) fail(`iki sayfa aynı adreste: ${url} (slug:)`); out.set(url, html); };
   hasPaths = model.paths.length > 0;
-
-  // the front page: the fields, the paths, how the pages are organised
-  put("/", layout({ url: "/", cls: "home", description: "Bilgisayar bilimlerinden mimarlığa: tarayıcıda çalışan editör, terminal ve 3B araçla, kurulumsuz ve kendi hızınızda öğrenin.",
-    body: `<section class="hero"><h1>Tarayıcıda, kurulumsuz, yaparak öğrenin.</h1>
-<p>Her ders gerçek bir araçla gelir: Java ve C editörü, Unix terminali, 3B modelleme. Kodu sayfada yazar ve çalıştırırsınız; alıştırmalar kendi kendini denetler.</p></section>
-<section id="alanlar"><h2 class="section">Alanlar</h2><div class="grid">`
-      + model.fields.map((f) => `<a class="card field" href="${f.url}"><span class="t">${esc(f.title)}</span>${f.summary ? `<span class="s">${esc(f.summary)}</span>` : ""}`
-        + `<span class="foot-meta">${f.courses.length} eğitim</span></a>`).join("")
-      + `</div></section>`
-      + (model.paths.length ? `<section id="yollar"><h2 class="section">Yollar</h2><p class="lede">Bir uzmanlığa giden, alanlar arası eğitim dizileri.</p><div class="grid">`
-        + model.paths.map((p) => `<a class="card path" href="${p.url}"><span class="meta">${levelTag(p.level)}</span><span class="t">${esc(p.title)}</span>${p.summary ? `<span class="s">${esc(p.summary)}</span>` : ""}`
-          + `<span class="foot-meta">${p.courses.length} eğitim · ${[...new Set(p.courses.map((c) => c.field.title))].join(", ")}</span></a>`).join("") + `</div></section>` : "")
-      + kindsExplainer() }));
-
-  put("/nasil-kullanilir/", layout({ url: "/nasil-kullanilir/", title: "Nasıl kullanılır", crumbs: [["learn", "/"], ["Nasıl kullanılır"]],
-    body: `<h1>Nasıl kullanılır</h1>
-<p class="lede">Her eğitim, ne yapmak istediğinize göre dört bölüme ayrılır (<a href="https://diataxis.fr">Diátaxis</a>). Aradığınızı doğru bölümde ararsanız daha çabuk bulursunuz.</p>
-${kindsExplainer()}
-<h2>İlerlemeniz</h2>
-<p>Hesap yok. Bitirdiğiniz öğreticiler ve çözdüğünüz alıştırmalar yalnızca bu tarayıcıda saklanır. Bir alıştırmayı doğru çözünce işaretlenir; alıştırması olmayan bir öğreticiyi sayfanın sonundaki düğmeyle bitmiş sayabilirsiniz.</p>
-<p><button class="btn ghost" type="button" data-reset-progress>Bu tarayıcıdaki ilerlemeyi sil</button></p>
-<h2>Araçlar</h2>
-<ul><li><strong>Java/C editörü</strong> ve <strong>terminal</strong>: <a href="${ORIGINS.ide}">ide.compu.tr</a>. Sayfadaki kodu "compu.tr'de aç" ile tam IDE'ye taşıyabilirsiniz.</li>
-<li><strong>3B modelleme</strong>: <a href="${ORIGINS["3d"]}">3d.compu.tr</a>.</li></ul>
-<p>Terminaller ve programın klavyeden girdi beklemesi (<code>Scanner</code>, <code>scanf</code>) sayfanın içinde, güncel bütün tarayıcılarda çalışır.</p>` }));
-
+  // every Turkish address -> its address in each language (for the links in the lessons)
+  const map = new Map();
+  const add = (urls) => map.set(urls.tr, urls);
+  add({ tr: "/", en: "/en/" });
+  add(howUrl);
   for (const f of model.fields) {
-    const r = md(f.body);
-    const byLevel = Object.keys(LEVELS).map((l) => [l, f.courses.filter((c) => (c.level || "baslangic") === l)]).filter(([, l]) => l.length);
-    put(f.url, layout({ url: f.url, title: f.title, description: f.summary, crumbs: [["learn", "/"], [f.title]], embeds: embedsOf(r.html),
-      body: `<h1>${esc(f.title)}</h1>${f.summary ? `<p class="lede">${esc(f.summary)}</p>` : ""}<div class="prose">${r.html}</div>`
-        + byLevel.map(([l, list]) => `<h2 class="section">${LEVELS[l]}</h2><div class="grid">${list.map((c) => courseCard(c)).join("")}</div>`).join("") }));
-
+    add(f.urls);
     for (const c of f.courses) {
-      const r = md(c.body, c);
-      const req = c.requires.map((id) => model.courses.get(id));
-      const usedBy = [...model.courses.values()].filter((x) => x.requires.includes(c.id));
-      const first = c.kinds.ogretici[0];
-      const body = `<header class="course-head"><p class="meta">${levelTag(c.level)}${c.tools.map((t) => `<span class="tool">${TOOLS[t] || t}</span>`).join("")}</p>
-<h1>${esc(c.title)}</h1>${c.summary ? `<p class="lede">${esc(c.summary)}</p>` : ""}
-${first ? `<p class="actions"><a class="btn" href="${first.url}" data-start="${c.id}">Başla: ${esc(first.title)}</a>${bar(c, "wide")}</p>` : ""}</header>
-${req.length ? `<p class="requires">Önce: ${req.map((x) => `<a href="${x.url}">${esc(x.title)}</a>${x.field !== c.field ? ` <span class="muted">(${esc(x.field.title)})</span>` : ""}`).join(", ")}</p>` : ""}
-<div class="prose">${r.html}</div>
-<div class="quadrants">${KINDS.map((k) => `<section class="quadrant kind-${k.key}"><h2><a href="${c.url}${k.key}/">${k.label}</a></h2><p class="axis">${k.axis}</p><p class="desc">${k.desc}</p>`
-        + (c.kinds[k.key].length ? pageList(c.kinds[k.key], { numbered: k.key === "ogretici" }) : `<p class="empty">Henüz sayfa yok.</p>`) + `</section>`).join("")}</div>
-${usedBy.length ? `<p class="requires">Bu eğitimden sonra: ${usedBy.map((x) => `<a href="${x.url}">${esc(x.title)}</a>`).join(", ")}</p>` : ""}`;
-      put(c.url, layout({ url: c.url, title: c.title, description: c.summary, crumbs: [["learn", "/"], [f.title, f.url], [c.title]], body, embeds: embedsOf(r.html) }));
+      add(c.urls);
+      for (const k of KINDS) { add({ tr: `${c.urls.tr}${k.seg.tr}/`, en: `${c.urls.en}${k.seg.en}/` }); for (const p of c.kinds[k.key]) add(p.urls); }
+    }
+  }
+  for (const p of model.paths) add(p.urls);
+  const toLang = (p, lang) => { const u = map.get(p) || map.get(p + "/"); return u ? u[lang] : null; };
 
-      for (const k of KINDS) {
-        const list = c.kinds[k.key];
-        put(`${c.url}${k.key}/`, layout({ url: `${c.url}${k.key}/`, title: `${k.label} · ${c.title}`, crumbs: [["learn", "/"], [f.title, f.url], [c.title, c.url], [k.label]],
-          aside: courseNav(c, null),
-          body: `<p class="meta">${kindTag(k)}</p><h1>${k.label}</h1><p class="lede">${k.desc}</p>` + (list.length ? pageList(list, { numbered: k.key === "ogretici" }) : `<p class="empty">Bu bölümde henüz sayfa yok.</p>`) }));
-        list.forEach((p, i) => {
-          const r = md(p.body, c);
-          const prev = list[i - 1], next = list[i + 1];
-          const toc = r.headings.filter((h) => h.level === 2);
-          const tutorial = k.key === "ogretici";
-          const body = `<article class="lesson kind-${k.key}" data-page="${p.url}"${tutorial ? ` data-tutorial` : ""}>
-<header><p class="meta">${kindTag(k)}${p.time ? `<span class="time">${esc(p.time)}</span>` : ""}${tutorial ? `<span class="step">${i + 1} / ${list.length}</span>` : ""}</p>
-<h1>${esc(p.title)}</h1>${p.summary ? `<p class="lede">${esc(p.summary)}</p>` : ""}</header>
+  for (const lang of LANGS) {
+    const s = S[lang], root = ["learn", home(lang)];
+    const kindsExplainer = `<section class="kinds-explainer"><h2 class="section">${s.fourParts}</h2><div class="quadrants compact">`
+      + KINDS.map((k) => `<div class="quadrant kind-${k.key}"><h3>${k[lang].label}</h3><p class="axis">${k[lang].axis}</p><p class="desc">${k[lang].desc}</p></div>`).join("") + `</div></section>`;
+
+    // the front page: the fields, the paths, how the pages are organised. The Turkish one sends a
+    // reader who chose English (here or on compu.tr) to the English one.
+    put(home(lang), layout({ lang, urls: { tr: "/", en: "/en/" }, cls: "home", description: s.homeDesc,
+      head: lang === "tr" ? `<script>try { if (localStorage.getItem("computr:ui-lang") === "en" && !/[?&]lang=tr\\b/.test(location.search)) location.replace("/en/"); } catch (e) { }</script>\n` : "",
+      body: `<section class="hero"><h1>${s.heroTitle}</h1><p>${s.heroText}</p></section>
+<section id="alanlar"><h2 class="section">${s.fields}</h2><div class="grid">`
+        + model.fields.map((f) => { const t = T(f, lang); return `<a class="card field" href="${f.urls[lang]}"><span class="t">${esc(t.title)}</span>${t.summary ? `<span class="s">${esc(t.summary)}</span>` : ""}`
+          + `<span class="foot-meta">${s.nCourses(f.courses.length)}</span></a>`; }).join("")
+        + `</div></section>`
+        + (model.paths.length ? `<section id="yollar"><h2 class="section">${s.paths}</h2><p class="lede">${s.pathsLede}</p><div class="grid">`
+          + model.paths.map((p) => { const t = T(p, lang); return `<a class="card path" href="${p.urls[lang]}"><span class="meta">${levelTag(p.level, lang)}</span><span class="t">${esc(t.title)}</span>${t.summary ? `<span class="s">${esc(t.summary)}</span>` : ""}`
+            + `<span class="foot-meta">${s.nCourses(p.courses.length)} · ${[...new Set(p.courses.map((c) => T(c.field, lang).title))].join(", ")}</span></a>`; }).join("") + `</div></section>` : "")
+        + kindsExplainer }));
+
+    put(howUrl[lang], layout({ lang, urls: howUrl, title: s.howTitle, crumbs: [root, [s.howTitle]],
+      body: `<h1>${s.howTitle}</h1>\n<p class="lede">${s.howLede}</p>\n${kindsExplainer}\n${s.howBody(ORIGINS)}` }));
+
+    // a page's text in this language, or the Turkish one with a note
+    const note = (e) => (lang !== "tr" && !e.txt[lang] && s.untranslated ? `<p class="untranslated" lang="${lang}">${s.untranslated}</p>` : "");
+    const langAttr = (e) => (lang !== "tr" && !e.txt[lang] ? ` lang="tr"` : "");
+
+    for (const f of model.fields) {
+      const ft = T(f, lang), r = md(ft.body, null, lang, toLang);
+      const byLevel = Object.keys(LEVELS).map((l) => [l, f.courses.filter((c) => (c.level || "baslangic") === l)]).filter(([, l]) => l.length);
+      put(f.urls[lang], layout({ lang, urls: f.urls, title: ft.title, description: ft.summary, crumbs: [root, [ft.title]], embeds: embedsOf(r.html),
+        body: `${note(f)}<div${langAttr(f)}><h1>${esc(ft.title)}</h1>${ft.summary ? `<p class="lede">${esc(ft.summary)}</p>` : ""}<div class="prose">${r.html}</div></div>`
+          + byLevel.map(([l, list]) => `<h2 class="section">${LEVELS[l][lang]}</h2><div class="grid">${list.map((c) => courseCard(c, lang)).join("")}</div>`).join("") }));
+
+      for (const c of f.courses) {
+        const ct = T(c, lang), r = md(ct.body, c, lang, toLang);
+        const req = c.requires.map((id) => model.courses.get(id));
+        const usedBy = [...model.courses.values()].filter((x) => x.requires.includes(c.id));
+        const first = c.kinds.ogretici[0];
+        const crumbsC = [root, [ft.title, f.urls[lang]]];
+        const body = `${note(c)}<header class="course-head"${langAttr(c)}><p class="meta">${levelTag(c.level, lang)}${c.tools.map((t) => `<span class="tool">${(TOOLS[t] || { [lang]: t })[lang]}</span>`).join("")}</p>
+<h1>${esc(ct.title)}</h1>${ct.summary ? `<p class="lede">${esc(ct.summary)}</p>` : ""}
+${first ? `<p class="actions"><a class="btn" href="${first.urls[lang]}" data-start="${c.id}">${s.start}: ${esc(T(first, lang).title)}</a>${bar(c, "wide")}</p>` : ""}</header>
+${req.length ? `<p class="requires">${s.before}: ${req.map((x) => `<a href="${x.urls[lang]}">${esc(T(x, lang).title)}</a>${x.field !== c.field ? ` <span class="muted">(${esc(T(x.field, lang).title)})</span>` : ""}`).join(", ")}</p>` : ""}
+<div class="prose"${langAttr(c)}>${r.html}</div>
+<div class="quadrants">${KINDS.map((k) => `<section class="quadrant kind-${k.key}"><h2><a href="${c.urls[lang]}${k.seg[lang]}/">${k[lang].label}</a></h2><p class="axis">${k[lang].axis}</p><p class="desc">${k[lang].desc}</p>`
+          + (c.kinds[k.key].length ? pageList(c.kinds[k.key], lang, { numbered: k.key === "ogretici" }) : `<p class="empty">${s.noPages}</p>`) + `</section>`).join("")}</div>
+${usedBy.length ? `<p class="requires">${s.after}: ${usedBy.map((x) => `<a href="${x.urls[lang]}">${esc(T(x, lang).title)}</a>`).join(", ")}</p>` : ""}`;
+        put(c.urls[lang], layout({ lang, urls: c.urls, title: ct.title, description: ct.summary, crumbs: [...crumbsC, [ct.title]], body, embeds: embedsOf(r.html) }));
+
+        for (const k of KINDS) {
+          const list = c.kinds[k.key], kl = k[lang];
+          const kurls = { tr: `${c.urls.tr}${k.seg.tr}/`, en: `${c.urls.en}${k.seg.en}/` };
+          put(kurls[lang], layout({ lang, urls: kurls, title: `${kl.label} · ${ct.title}`, crumbs: [...crumbsC, [ct.title, c.urls[lang]], [kl.label]],
+            aside: courseNav(c, null, lang),
+            body: `<p class="meta">${kindTag(k, lang)}</p><h1>${kl.label}</h1><p class="lede">${kl.desc}</p>` + (list.length ? pageList(list, lang, { numbered: k.key === "ogretici" }) : `<p class="empty">${s.noPagesKind}</p>`) }));
+          list.forEach((p, i) => {
+            const pt = T(p, lang), r = md(pt.body, c, lang, toLang);
+            const prev = list[i - 1], next = list[i + 1];
+            const toc = r.headings.filter((h) => h.level === 2);
+            const tutorial = k.key === "ogretici";
+            const body = `${note(p)}<article class="lesson kind-${k.key}" data-page="${p.urls.tr}"${tutorial ? ` data-tutorial` : ""}${langAttr(p)}>
+<header><p class="meta">${kindTag(k, lang)}${pt.time ? `<span class="time">${esc(pt.time)}</span>` : ""}${tutorial ? `<span class="step">${i + 1} / ${list.length}</span>` : ""}</p>
+<h1>${esc(pt.title)}</h1>${pt.summary ? `<p class="lede">${esc(pt.summary)}</p>` : ""}</header>
 <div class="prose">${r.html}</div>
-${tutorial ? `<div class="done-box" data-done-box hidden><p data-done-text></p><button class="btn ghost" type="button" data-mark-done>Tamamladım</button></div>` : ""}
-<nav class="pager" aria-label="Sayfalar">${prev ? `<a class="prev" href="${prev.url}"><span>Önceki</span>${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a class="next" href="${next.url}"><span>Sonraki</span>${esc(next.title)}</a>` : `<a class="next" href="${c.url}"><span>Eğitime dön</span>${esc(c.title)}</a>`}</nav>
-<p class="source">Kaynak: <code>${esc(p.src)}</code></p>
+${tutorial ? `<div class="done-box" data-done-box hidden><p data-done-text></p><button class="btn ghost" type="button" data-mark-done>${s.markDone}</button></div>` : ""}
+<nav class="pager" aria-label="${s.pagers}">${prev ? `<a class="prev" href="${prev.urls[lang]}"><span>${s.prev}</span>${esc(T(prev, lang).title)}</a>` : "<span></span>"}${next ? `<a class="next" href="${next.urls[lang]}"><span>${s.next}</span>${esc(T(next, lang).title)}</a>` : `<a class="next" href="${c.urls[lang]}"><span>${s.backToCourse}</span>${esc(ct.title)}</a>`}</nav>
+<p class="source">${s.source}: <code>${esc(pt.src)}</code></p>
 </article>`;
-          put(p.url, layout({ url: p.url, title: `${p.title} · ${c.title}`, description: p.summary, crumbs: [["learn", "/"], [f.title, f.url], [c.title, c.url], [k.label, `${c.url}${k.key}/`]],
-            aside: courseNav(c, p), toc: toc.length > 1 ? `<p>Bu sayfada</p><ul>${toc.map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`).join("")}</ul>` : "", body, embeds: embedsOf(r.html) }));
-        });
+            put(p.urls[lang], layout({ lang, urls: p.urls, title: `${pt.title} · ${ct.title}`, description: pt.summary, crumbs: [...crumbsC, [ct.title, c.urls[lang]], [kl.label, kurls[lang]]],
+              aside: courseNav(c, p, lang), toc: toc.length > 1 ? `<p>${s.onPage}</p><ul>${toc.map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`).join("")}</ul>` : "", body, embeds: embedsOf(r.html) }));
+          });
+        }
       }
+    }
+
+    for (const p of model.paths) {
+      const t = T(p, lang), r = md(t.body, null, lang, toLang);
+      put(p.urls[lang], layout({ lang, urls: p.urls, title: t.title, description: t.summary, crumbs: [root, [s.paths, `${home(lang)}#yollar`], [t.title]], embeds: embedsOf(r.html),
+        body: `${note(p)}<div${langAttr(p)}><p class="meta">${levelTag(p.level, lang)}</p><h1>${esc(t.title)}</h1>${t.summary ? `<p class="lede">${esc(t.summary)}</p>` : ""}<div class="prose">${r.html}</div></div>
+<ol class="path-steps">${p.courses.map((c) => `<li>${courseCard(c, lang, { withField: true })}</li>`).join("")}</ol>` }));
     }
   }
 
-  for (const p of model.paths) {
-    const r = md(p.body);
-    put(p.url, layout({ url: p.url, title: p.title, description: p.summary, crumbs: [["learn", "/"], ["Yollar", "/#yollar"], [p.title]], embeds: embedsOf(r.html),
-      body: `<p class="meta">${levelTag(p.level)}</p><h1>${esc(p.title)}</h1>${p.summary ? `<p class="lede">${esc(p.summary)}</p>` : ""}<div class="prose">${r.html}</div>
-<ol class="path-steps">${p.courses.map((c) => `<li>${courseCard(c, { withField: true })}</li>`).join("")}</ol>` }));
-  }
-
-  out.set("/404.html", layout({ url: "/404.html", title: "Sayfa bulunamadı", body: `<h1>Sayfa bulunamadı</h1><p class="lede">Aradığınız sayfa taşınmış ya da hiç olmamış olabilir.</p><p><a class="btn" href="/">Alanlara dön</a></p>` }));
+  // one 404 page for both sites: the English text under /en/
+  const nf = (l) => `<div data-l="${l}"><h1>${S[l].notFound}</h1><p class="lede">${S[l].notFoundText}</p><p><a class="btn" href="${home(l)}">${S[l].backHome}</a></p></div>`;
+  out.set("/404.html", layout({ lang: "tr", urls: { tr: "/404.html", en: "/404.html" }, title: "404",
+    head: `<script>if (location.pathname.indexOf("/en/") === 0) document.documentElement.lang = "en";</script>\n<style>html[lang="tr"] [data-l="en"], html[lang="en"] [data-l="tr"] { display: none; }</style>\n`,
+    body: nf("tr") + nf("en") }));
   return out;
-}
-
-function kindsExplainer() {
-  return `<section class="kinds-explainer"><h2 class="section">Her eğitimde dört bölüm</h2><div class="quadrants compact">`
-    + KINDS.map((k) => `<div class="quadrant kind-${k.key}"><h3>${k.label}</h3><p class="axis">${k.axis}</p><p class="desc">${k.desc}</p></div>`).join("") + `</div></section>`;
 }
 
 // every link to a page of the site must reach one (and its #part, a heading or an element of it)
@@ -297,10 +401,17 @@ export function checkLinks(out) {
   return bad;
 }
 
+// a 3D scene a lesson loads (data-scene="/sahneler/x.tr.json") must be there
+function checkScenes(out, site) {
+  const bad = [];
+  for (const [url, html] of out) for (const m of html.matchAll(/data-scene="(\/[^"]+)"/g)) if (!existsSync(join(site, m[1]))) bad.push(`${url}: ${m[1]} (sahne yok)`);
+  return bad;
+}
+
 export function build({ out = OUT, content = CONTENT } = {}) {
   const model = load(content);
   const pages = render(model);
-  const bad = checkLinks(pages);
+  const bad = [...checkLinks(pages), ...checkScenes(pages, join(ROOT, "site"))];
   if (bad.length) fail("kırık bağlantılar:\n  " + bad.join("\n  "));
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
@@ -318,7 +429,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     const t = Date.now();
     try {
       const { model, pages } = build();
-      console.log(`learn: ${pages.size} sayfa (${model.fields.length} alan, ${model.courses.size} eğitim, ${model.pages.length} ders sayfası) -> ${relative(process.cwd(), OUT) || "."} (${Date.now() - t} ms)${DEV ? " [yerel gömmeler]" : ""}`);
+      const en = model.pages.filter((p) => p.txt.en).length;
+      console.log(`learn: ${pages.size} sayfa (${model.fields.length} alan, ${model.courses.size} eğitim, ${model.pages.length} ders sayfası, ${en} İngilizce) -> ${relative(process.cwd(), OUT) || "."} (${Date.now() - t} ms)${DEV ? " [yerel gömmeler]" : ""}`);
       return true;
     } catch (e) { console.error("learn: " + e.message); return false; }
   };

@@ -2,7 +2,7 @@
 
 compu.tr'nin araçlarıyla (Java/C editörü ve terminal: ide.compu.tr; 3B modelleme: 3d.compu.tr)
 kendi kendine öğrenme sitesi. Kurulum yok, hesap yok: alıştırmalar sayfanın içinde çalışır ve kendini
-denetler, ilerleme okurun tarayıcısında saklanır. Tek bir konuya bağlı değildir: her **alan** (bilgisayar
+denetler, ilerleme okurun tarayıcısında saklanır. Türkçe (`/`) ve İngilizce (`/en/`) iki sitedir. Tek bir konuya bağlı değildir: her **alan** (bilgisayar
 bilimleri, mimarlık, ...) kendi **eğitimlerini** taşır, **yollar** farklı alanlardan eğitimleri bir
 uzmanlığa doğru sıralar.
 
@@ -25,10 +25,13 @@ learn/
     <alan>/<egitim>/<bölüm>/NN-<ad>.md  sayfa: title, summary, time (öğreticilerde)
     _yollar/<yol>.md          yol: title, summary, level, courses, order
   site/                       olduğu gibi kopyalanan dosyalar: style.css, learn.js (ilerleme), _headers, icon.svg
+  site/sahneler/              3B derslerin sahneleri (<ad>.tr.json, <ad>.en.json; scripts/scenes.mjs yazar)
   scripts/build.mjs           content/ + site/ -> public/ (git'te değil)
   scripts/markdown.mjs        Markdown dönüştürücü (bağımlılık yok)
+  scripts/scenes.mjs          mimari derslerin sahneleri, 3d.compu.tr'nin kendi koduyla (ölçülü duvarlar, katlar)
   scripts/dev-router.php      yerel önizleme
-  tests/build.test.mjs        node --test learn/tests/
+  tests/build.test.mjs        node learn/scripts/scenes.mjs                                # 3B sahneleri yeniden yazar
+node --test learn/tests/
 ```
 
 Adresler klasörlerden gelir: `content/bilgisayar-bilimleri/komut-satiri/ogretici/01-ilk-komutlar.md` →
@@ -39,6 +42,24 @@ Adresler klasörlerden gelir: `content/bilgisayar-bilimleri/komut-satiri/ogretic
   "Bu eğitimden sonra" bağlantılarını bundan yazar.
 - `tools: [terminal, ide, 3d]`: kartlarda görünen araçlar.
 - `courses` (yollarda): sıralı eğitim listesi.
+
+## İki dil
+
+Her dosyanın yanında İngilizce ikizi durabilir: `01-ilk-komutlar.en.md`, `_egitim.en.md`, `_alan.en.md`,
+`_yollar/<yol>.en.md`. İkizin kendi `title`, `summary`, `time` ve metni vardır; `slug:` ile kendi adresi
+olur (`/en/computer-science/command-line/tutorials/first-commands/`; bölümler `tutorials`, `how-to`,
+`reference`, `explanation`). Sıra, düzey, önkoşul ve araçlar Türkçe dosyadan okunur. İkizi olmayan
+sayfa İngilizce sitede Türkçe metniyle, bir notla görünür.
+
+Bağlantılar her iki dilde de Türkçe sayfalara yazılır (`~/aciklama/boru-nedir`,
+`/bilgisayar-bilimleri/isletim-sistemleri/`); İngilizce sayfada derleme onları İngilizce adreslere çevirir.
+`#bölüm` bağlantısı için başlığa iki dilde aynı kimliği verin: `## Açıklıklar {#acikliklar}`.
+
+İlerleme Türkçe adreslerle saklanır, iki dilde ortaktır. Dil düğmesi seçimi `computr:ui-lang`'da saklar
+(compu.tr ve IDE ile ortak); bu seçim İngilizce olan okur kök adresten `/en/`'e gider. Gömülü editör,
+terminal ve 3B sahne arayüz dilini sayfanın dilinden alır. Alıştırmalardaki dosyalar ve beklenen çıktılar
+ikizde o dilde yazılır; 3B denetimlerinde tür adları iki dilde de geçer (`count(Window, host = "South
+Wall")`), nesne adları sahnenin dilindedir.
 
 Yeni bir alan: `content/<alan>/_alan.md`. Yeni bir eğitim: onun altında bir klasör ve `_egitim.md`;
 boş bölüm klasörleri gerekmez. Derleme şunlarda durur: kırık bir sayfa bağlantısı (ya da `#bölüm`),
@@ -101,6 +122,11 @@ height(Kutu) = 3
 :::
 ````
 
+Büyük ya da ölçülü nesneli bir sahne bir dosyadan da gelebilir: `:::compu3d data-scene="/sahneler/ev-duvarlar.tr.json"`
+(json bloğu olmadan). Derleme, dersin yüklediği sahne dosyası yoksa durur. Mimari derslerin sahnelerini
+`node learn/scripts/scenes.mjs` yazar: duvarlar 3d.compu.tr'nin Duvar aracının yapacağı gibi tarifleri ve
+birleşimleriyle üretilir, her sahne iki dilde nesne adlarıyla yazılır.
+
 Bir öğreticinin bütün alıştırmaları çözülünce öğretici tamamlanmış sayılır; alıştırması olmayan
 öğreticiyi okur sayfa sonundaki düğmeyle işaretler. Ham HTML de olduğu gibi geçer
 (`<div class="computr" ...>`), ama içindeki kodda `<` ve `&` kaçırılmalıdır; kapsayıcılar bunu kendisi yapar.
@@ -112,6 +138,7 @@ node learn/scripts/build.mjs --dev --watch                  # gömmeler yerel su
 php -S localhost:8098 learn/scripts/dev-router.php          # http://localhost:8098/
 php -S localhost:8092 scripts/dev-router.php                # IDE (editör, terminal)
 php -S localhost:8095 3d/scripts/dev-router.php             # 3B
+node learn/scripts/scenes.mjs                                # 3B sahneleri yeniden yazar
 node --test learn/tests/
 ```
 

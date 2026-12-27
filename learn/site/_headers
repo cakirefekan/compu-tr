@@ -1,0 +1,16 @@
+# learn.compu.tr: lesson pages with embedded terminals, editors (ide.compu.tr/embed/) and 3D scenes
+# (3d.compu.tr/embed/). The pages are cross-origin isolated (COOP + COEP), so that the frames, made with
+# allow="cross-origin-isolated", are isolated too in every browser: the terminal's kernel and live
+# console input (SharedArrayBuffer) then run inside the page in Firefox and Safari as well, not only
+# where the frame can isolate itself (Document-Isolation-Policy, Chrome). Both frames send CORP
+# cross-origin and COEP for this. Pictures in lessons: from this site, or from one that sends CORP.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cache-Control: no-cache
+  Content-Security-Policy: frame-ancestors 'self'

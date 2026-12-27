@@ -94,13 +94,14 @@ const theme = EditorView.theme({
 // indent: spaces per level (2, 4, 8...) or "tab" (a tab per level, shown 4 wide); setIndent changes it
 const indentExt = (i) => (i === "tab" ? [indentUnit.of("\t"), EditorState.tabSize.of(4)]
   : [indentUnit.of(" ".repeat(Math.max(1, Math.min(8, +i || 4)))), EditorState.tabSize.of(Math.max(1, Math.min(8, +i || 4)))]);
-// the web's and data files' languages (any project may hold them: a page and its json, a README): colours,
+// Python's, and the web's and data files' languages (any project may hold them: a page and its json, a README): colours,
 // their own completion (tags and attributes, CSS properties, JavaScript names), folding. Their support is a
 // chunk of its own (web-langs.js), loaded when the first such file opens: a Java or C student never loads it.
-const WEB_NAMES = ["html", "css", "js", "ts", "json", "md", "xml", "yaml"];
+const WEB_NAMES = ["py", "html", "css", "js", "ts", "json", "md", "xml", "yaml"];
 let WEB = null, webLoading = null;
 const loadWeb = () => (webLoading ||= import("./web-langs.js").then((m) => { WEB = m.WEB; return WEB; }));
-// the languages whose parse marks syntax errors (HTML and Markdown are forgiving by design: no marks)
+// the languages whose parse marks syntax errors (HTML and Markdown are forgiving by design: no marks;
+// Python: its own compiler marks them)
 const MARKS = new Set(["java", "c", "sql", "css", "js", "ts", "json", "xml", "yaml"]);
 export const WEB_LANGS = WEB_NAMES;
 export function createEditor(parent, opts = {}) {

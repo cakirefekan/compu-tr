@@ -13,7 +13,7 @@ import { pickUiLang, makeUiT } from "./strings.js";
 
 const TYPES = { html: "text/html", htm: "text/html", css: "text/css", js: "text/javascript", mjs: "text/javascript", json: "application/json",
   txt: "text/plain", csv: "text/csv", md: "text/markdown", xml: "application/xml", svg: "image/svg+xml", yaml: "text/yaml", yml: "text/yaml",
-  java: "text/plain", c: "text/plain", h: "text/plain", sql: "text/plain" };
+  java: "text/plain", c: "text/plain", h: "text/plain", sql: "text/plain", py: "text/plain" };
 export const extOf = (p) => (/\.([^./]+)$/.exec(p)?.[1] || "").toLowerCase();
 export const typeOf = (p) => (TYPES[extOf(p)] || "text/plain") + "; charset=utf-8";
 const JSON_TYPE = "application/json; charset=utf-8";

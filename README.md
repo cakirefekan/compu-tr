@@ -1,6 +1,6 @@
 # compu.tr
 
-Tarayıcıda çalışan hafif bir Java ve C IDE'si. Kurulum yok, hesap yok, sunucu yok: kod
+Tarayıcıda çalışan hafif bir Java, C, Python ve SQL IDE'si. Kurulum yok, hesap yok, sunucu yok: kod
 öğrencinin kendi tarayıcısında derlenir ve çalışır; site çevrimdışı da açılır. Hedef, Eclipse
 kurmakta zorlanan öğrencilere gerçek bir geliştirme ortamı vermek.
 
@@ -17,8 +17,13 @@ public/                 yayımlanan site (statik; Cloudflare Workers static asse
   runtime/              tarayıcıdaki derleyiciler ve çalıştırıcılar (worker'lar)
     engine.js           Java: derleyici worker'ı, çalıştırma
     c-engine.js         C: derleyici worker'ı, çalıştırma
+    py-engine.js        Python: hazır bekleyen yorumlayıcı worker'ı, sözdizimi denetimi
+    py-worker.js        Python: CPython 3.14 (Pyodide) ile çalıştırma; girdi, dosyalar, asyncio, time.sleep
     stdin-channel.js    konsol girdisi kanalı (SharedArrayBuffer + Atomics.wait)
     vendor/teavm/       OpenJDK 25 javac + TeaVM (Java -> WebAssembly) ve sınıf kütüphanesi
+    vendor/pyodide/     Pyodide 314.0.8 (CPython 3.14 ve standart kütüphanesi; npm paketinden değiştirilmeden)
+      packages/         Pyodide'in ~290 paketi (numpy, pandas, matplotlib...; ~340 MB): git'te değil, yayımlamada
+                        scripts/fetch-pyodide.py indirir ve SHA-256'larını denetler; program import edince yüklenir
     vendor/xcc/         xcc C derleyicisi (WebAssembly) ve libc
     vendor/editor/      CodeMirror 6 editörü (editor/ klasöründen üretilir)
   sw.js                 dosyaları tarayıcıda saklar: sonraki ziyaretler yerel kopyadan, çevrimdışı da açılır
@@ -305,6 +310,7 @@ Yapılamayanlar (TeaVM'in önceden derleme mimarisi): çalışma anında sınıf
 - Yerel ayar verisi (`public/runtime/data/locale/`): Unicode CLDR, JDK 25'in taşıdığı haliyle;
   Unicode License v3.
 - TeaVM: Apache-2.0. xcc: MIT. CodeMirror: MIT.
+- Pyodide (`public/runtime/vendor/pyodide/`): MPL-2.0; içindeki CPython 3.14 ve standart kütüphanesi: PSF License 2.0.
 - Terminal komutları (`public/app/vendor/coreutils/`): uutils coreutils 0.13.0, MIT; içindeki Rust
   paketleri MIT, Apache-2.0, Unicode-3.0 ve benzeri izin veren lisanslarla (liste `NOTICE.txt`'te).
   `scripts/build-coreutils.sh` ile yeniden derlenir.

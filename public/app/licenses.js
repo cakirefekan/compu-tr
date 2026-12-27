@@ -16,6 +16,8 @@ export const LICENSES = {
     { tr: "CodeMirror 6 ve Lezer (düzenleyici)", en: "CodeMirror 6 and Lezer (the editor)", license: "MIT" },
     { tr: "clang-format (kod biçimlendirme)", en: "clang-format (code formatting)", license: { tr: "Apache License 2.0, LLVM istisnasıyla", en: "Apache License 2.0 with LLVM Exceptions" } },
     { tr: "xcc (C derleyicisi)", en: "xcc (the C compiler)", license: "MIT", file: "xcc-MIT.txt" },
+    { tr: "Pyodide (Python'un tarayıcıda çalışan hali)", en: "Pyodide (Python for the browser)", license: "Mozilla Public License 2.0", file: "pyodide-MPL-2.0.txt", src: "https://github.com/pyodide/pyodide", notice: "/runtime/vendor/pyodide/NOTICE.txt" },
+    { tr: "CPython 3.14 (Python yorumlayıcısı ve standart kütüphanesi)", en: "CPython 3.14 (the Python interpreter and its standard library)", license: "PSF License 2.0", file: "python-PSF-2.0.txt", src: "https://github.com/python/cpython" },
     { tr: "uutils coreutils (terminal komutları)", en: "uutils coreutils (the terminal's commands)", license: "MIT", file: "uutils-coreutils-MIT.txt", src: "https://github.com/uutils/coreutils", notice: "/app/vendor/coreutils/NOTICE.txt" },
     { tr: "xterm.js (terminal ekranı)", en: "xterm.js (the terminal's screen)", license: "MIT", file: "xterm-js-MIT.txt", src: "https://github.com/xtermjs/xterm.js" },
     { tr: "uutils sed", en: "uutils sed", license: "MIT", file: "uutils-sed-MIT.txt", src: "https://github.com/uutils/sed", notice: "/app/vendor/tools/NOTICE.txt" },

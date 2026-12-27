@@ -7,8 +7,10 @@
 2. <link rel="modulepreload"> for a page's whole static import graph, between the markers
    <!-- modulepreload --> ... <!-- /modulepreload --> of public/index.html: the browser asks for all
    the modules at once instead of one import level after another.
+0. Pyodide's packages, which are not in git: scripts/fetch-pyodide.py puts them in
+   public/runtime/vendor/pyodide/packages/ (downloaded and checked only when one is missing or changed).
 Run it again after changing files; it changes nothing when nothing changed."""
-import hashlib, json, os, re
+import hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public")
 SKIP_DIRS = {"__tests"}
@@ -27,6 +29,10 @@ CORE = {
                        "/runtime/vendor/teavm/runtime-classlib-teavm.bin", "/runtime/data/locale/index.txt"]},
     "c": {"entries": ["/runtime/c-compile-worker.js", "/runtime/c-run-worker.js"],
           "files": ["/runtime/vendor/xcc/cc.wasm", "/runtime/vendor/xcc/sysroot.bin"]},
+    "py": {"entries": ["/runtime/py-worker.js"],
+           "files": ["/runtime/vendor/pyodide/pyodide.asm.mjs", "/runtime/vendor/pyodide/pyodide.asm.wasm",
+                     "/runtime/vendor/pyodide/python_stdlib.zip", "/runtime/vendor/pyodide/pyodide-lock.json",
+                     "/runtime/vendor/editor/editor-web-langs.js"]},
     "sql": {"entries": ["/runtime/sql-worker.js"],
             "files": ["/runtime/vendor/sqlite/sqlite3.wasm"]},
 }
@@ -74,6 +80,7 @@ def graph(entry, known):
 
 
 def main():
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fetch-pyodide.py")], check=True)
     known = files()
     core = {}
     for group, spec in CORE.items():

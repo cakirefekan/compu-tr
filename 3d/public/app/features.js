@@ -7,9 +7,10 @@
 //   WORDS = {tr: {...}, en: {...}}   everything it shows (tests/words.test.mjs: the same keys in both)
 //   css = true              when it has a style sheet, app/<name>.css: linked here. Class prefixes, one per
 //                           module: c3-prj (project), c3-set2 (setup), c3-ol (outliner), c3-vw (views),
-//                           c3-pal (palette), c3-aud (audit), c3-lst (lists), c3-sht (sheets), c3-out (exchange)
+//                           c3-pal (palette), c3-aud (audit), c3-lst (lists), c3-sht (sheets), c3-out (exchange),
+//                           c3-ctx (context: the clipboard and the right-click menu)
 // Nothing here may count on another module being there: ctx.audit?.counts(), dock.has("sheets").
-export const FEATURES = ["project", "setup", "outliner", "views", "palette", "audit", "lists", "sheets", "exchange"];
+export const FEATURES = ["project", "setup", "outliner", "views", "palette", "audit", "lists", "sheets", "exchange", "context"];
 const SLOW = 4000;      // ms: a mount or a style sheet that hangs does not keep the others waiting
 const orLate = (p, what) => Promise.race([p, new Promise(r => setTimeout(() => r(what), SLOW))]);
 function styleOf(f) {

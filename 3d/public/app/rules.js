@@ -31,7 +31,7 @@ export const WORDS = {
   tr: {
     g_imar: "İmar", g_mahal: "Mahaller", g_stair: "Merdiven", g_opening: "Kapı ve pencere", g_guard: "Korkuluk", g_structure: "Taşıyıcı ön kontrolü", g_drawing: "Çizim eksikleri",
     s_plan: "parselin imar durumu", s_own: "ön kontrol", s_general: "PAİY md. 23 genel değeri; imar durumu girilmedi", s_doc: "proje bilgileri", art: "PAİY md. {n}", tbdy: "TBDY 2018 md. 7.3.1.1",
-    taks: "Taban alanı kat sayısı (TAKS)", kaks: "Kat alanı kat sayısı (KAKS, emsal)", hmax: "Bina yüksekliği (Hmax)", setback: "Çekme mesafeleri", setback_given: "Çekmelerin kaynağı", terrace: "Açık zemin terası", gable: "Kalkan duvarı", no_storey: "Binanın katları", projection: "Çekme mesafesini geçen çıkma ve saçak", ridge: "Mahya yüksekliği", site: "Emsal ve çekme dışında bırakılanlar",
+    taks: "Taban alanı katsayısı (TAKS)", kaks: "Kat alanı katsayısı (KAKS / emsal)", floors: "Kat adedi", hmax: "Bina yüksekliği (Hmax)", setback: "Çekme mesafeleri", setback_given: "Çekmelerin kaynağı", terrace: "Açık zemin terası", gable: "Kalkan duvarı", no_storey: "Binanın katları", projection: "Çekme mesafesini geçen çıkma ve saçak", ridge: "Mahya yüksekliği", site: "Emsal ve çekme dışında bırakılanlar",
     room_use: "Mahalin kullanımı", room_walls: "Mahal ile duvarları", room_side: "Mahalin dar kenarı", room_area: "Mahalin alanı", room_height: "Temiz yükseklik", room_light: "Doğrudan ışık ve hava",
     stair_riser: "Rıht yüksekliği", stair_tread: "Basamak genişliği", stair_step: "Basamak formülü (2R+G)", stair_width: "Merdiven genişliği", stair_head: "Merdivende baş yüksekliği", stair_rail: "Merdiven korkuluğu", stair_landing: "Sahanlığı taşıyan kiriş", stair_opening: "Merdiven ile açıklık", stair_clash: "Merdiven ile duvar ya da kolon", stair_reach: "Kata çıkan merdiven", furn_clash: "Mobilya ile duvar ya da kolon",
     door_width: "Kapının net geçişi", door_height: "Kapı yüksekliği", open_col: "Açıklık ile kolon", open_wall: "Açıklığın duvara sığması", open_block: "Açıklığın önü", sill: "Alçak denizlikte korkuluk", edge: "Döşeme kenarında korkuluk",
@@ -46,12 +46,13 @@ export const WORDS = {
     f_sill: "denizlik bitmiş döşemeden {m}, en az {l} (ya da {g} korkuluk)", f_edge: "{n} m kenarda korkuluk yok, altı {m} aşağıda",
     f_frame: "döşeme var; kolon ya da taşıyıcı duvar yok", f_infill: "döşeme ve dolgu duvar var; kolon, betonarme perde ya da dolu tuğla duvar yok", f_col: "kesit {a} x {b} cm, en küçük kenar en az {l} cm", f_round: "çap {m} cm, en az {l} cm", f_beam: "kesit {a} x {b} cm, en az 25 x 30 cm", f_bare: "altında kiriş, kolon ya da duvar yok", f_float: "altında kolon yok (kirişe ya da döşemeye oturuyor)", f_nofoot: "altında temel yok ya da temele inmiyor", f_nofound: "en alt kattaki kolonların altında temel yok", f_span: "açıklık {m}, en çok {l}", f_depth: "yükseklik {m} cm, açıklık {s} için en az {l} cm", f_roof: "katın üstündeki döşemeye oturmuyor", f_bars: "yukarıda devam eden kolon yok",
     f_noplot: "çizilmedi: TAKS, KAKS, Hmax ve çekme denetlenemez", f_noroad: "seçilmedi: ilk çizilen kenar yol sayılıyor", f_nonorth: "girilmedi: planın yukarısı kuzey sayılıyor", f_noname: "adı yok", f_norooms: "duvarları var, mahali yok: alan ve mahal kuralları denetlenemez", f_through: "içinden geçiyor: {w}", f_noreach: "bu kata çıkan merdiven yok ({w})", f_noentrance: "dış duvarda kapı yok: binaya girilemiyor", f_nowalls: "duvarı yok", f_nocover: "üstünde çatı ya da tavan döşemesi yok", f_noproject: "boş: pafta antetinde görünür", f_noada: "boş: {w}", f_twice: "aynı yerde {n} kopya var",
-    n_plot: "Parsel", n_scene: "Sahne", n_project: "Proje",
+    n_plot: "Parsel", n_scene: "Bina", n_project: "Proje",
+    f_over_taks: "{e} fazla taban alanı ({a} / {b})", f_over_kaks: "{e} fazla emsal alanı ({a} / {b})", f_over_h: "{e} fazla yükseklik ({a} / {b})", f_floors: "{m} kat, en çok {l} kat",
   },
   en: {
     g_imar: "Zoning", g_mahal: "Rooms", g_stair: "Stairs", g_opening: "Doors and windows", g_guard: "Guards", g_structure: "Structure pre-check", g_drawing: "Missing from the drawing",
     s_plan: "the plot's zoning certificate", s_own: "pre-check", s_general: "PAİY art. 23, general value; no zoning certificate given", s_doc: "project details", art: "PAİY art. {n}", tbdy: "TBDY 2018 art. 7.3.1.1",
-    taks: "Site coverage (TAKS)", kaks: "Floor area ratio (KAKS)", hmax: "Building height (Hmax)", setback: "Setbacks", setback_given: "Where the setbacks come from", terrace: "Open terrace on the ground", gable: "Gable wall", no_storey: "The building's storeys", projection: "Projections and eaves past the setback", ridge: "Ridge height", site: "Left out of KAKS and setbacks",
+    taks: "Site coverage ratio (TAKS)", kaks: "Floor area ratio (KAKS / FAR)", floors: "Number of storeys", hmax: "Building height (Hmax)", setback: "Setbacks", setback_given: "Where the setbacks come from", terrace: "Open terrace on the ground", gable: "Gable wall", no_storey: "The building's storeys", projection: "Projections and eaves past the setback", ridge: "Ridge height", site: "Left out of KAKS and setbacks",
     room_use: "What a room is for", room_walls: "A room and its walls", room_side: "A room's shorter side", room_area: "A room's area", room_height: "Clear height", room_light: "Direct light and air",
     stair_riser: "Riser height", stair_tread: "Tread depth", stair_step: "Step formula (2R+G)", stair_width: "Stair width", stair_head: "Headroom over a stair", stair_rail: "The stair's guard", stair_landing: "A beam under the landing", stair_opening: "Stairs and openings", stair_clash: "Stairs, walls and columns", stair_reach: "A stair up to the storey", furn_clash: "Furniture, walls and columns",
     door_width: "A door's clear width", door_height: "Door height", open_col: "Openings and columns", open_wall: "Openings fit their wall", open_block: "In front of an opening", sill: "A guard at a low sill", edge: "A guard at a slab's edge",
@@ -66,7 +67,8 @@ export const WORDS = {
     f_sill: "sill {m} over the finished floor, at least {l} (or a guard to {g})", f_edge: "no guard along {n} m of its edge, {m} over what is below",
     f_frame: "it has slabs, but no columns or bearing walls", f_infill: "it has slabs and infill walls, but no columns, concrete walls or solid brick walls", f_col: "section {a} x {b} cm, the smaller side at least {l} cm", f_round: "diameter {m} cm, at least {l} cm", f_beam: "section {a} x {b} cm, at least 25 x 30 cm", f_bare: "no beam, column or wall under it", f_float: "no column under it (it stands on a beam or a slab)", f_nofoot: "no footing under it, or it stops above it", f_nofound: "no foundation under the lowest storey's columns", f_span: "span {m}, at most {l}", f_depth: "depth {m} cm, at least {l} cm for a span of {s}", f_roof: "it does not sit on the slab over the storey", f_bars: "no column goes on above",
     f_noplot: "not drawn: TAKS, KAKS, Hmax and setbacks cannot be checked", f_noroad: "not chosen: the first edge drawn stands in for the road", f_nonorth: "not given: up on the plan is taken for north", f_noname: "it has no name", f_norooms: "it has walls but no rooms: areas and room rules cannot be checked", f_through: "it runs through: {w}", f_noreach: "no stair comes up to this storey ({w})", f_noentrance: "no door in an outside wall: there is no way in", f_nowalls: "it has no walls", f_nocover: "no roof or ceiling slab over it", f_noproject: "empty: it shows in the title block", f_noada: "empty: {w}", f_twice: "{n} copies in the same place",
-    n_plot: "Plot", n_scene: "Scene", n_project: "Project",
+    n_plot: "Plot", n_scene: "Building", n_project: "Project",
+    f_over_taks: "{e} too much footprint ({a} / {b})", f_over_kaks: "{e} too much floor area ({a} / {b})", f_over_h: "{e} too high ({a} / {b})", f_floors: "{m} storeys, at most {l}",
   },
 };
 const fill = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? "");
@@ -153,9 +155,15 @@ export function largestRect(loops) {
 export const RULES = [
   { id: "taks", group: "imar", src: ["s_plan"], verified: true, run: (C) => ratio(C, "taks") },
   { id: "kaks", group: "imar", src: ["s_plan"], verified: true, run: (C) => ratio(C, "kaks") },
-  { id: "hmax", group: "imar", src: ["s_plan", 4], verified: true, run({ im, w, m }) {
+  { id: "hmax", group: "imar", src: ["s_plan", 4], verified: true, run({ im, w, m, dec }) {
     if (!im) return null; const v = { m: m(im.heightSlab), l: m(im.limits.hmax || 0) }, ids = [im.parcelId];
-    return im.state.hmax === "none" ? [{ ids, level: "veri", text: fill(w.f_none, v), fix: { act: "field", field: "hmax" } }] : im.state.hmax === "bad" ? [{ ids, measured: im.heightSlab, limit: im.limits.hmax, dir: "max", text: fill(w.f_max, v) }] : [];
+    return im.state.hmax === "none" ? [{ ids, level: "veri", text: fill(w.f_none, v), fix: { act: "field", field: "hmax" } }] : im.state.hmax === "bad" ? [{ ids, measured: im.heightSlab, limit: im.limits.hmax, dir: "max", text: fill(w.f_over_h, { e: m(im.heightSlab - im.limits.hmax), a: dec(im.heightSlab / 100, 2), b: m(im.limits.hmax) }), fix: { act: "imar", field: "hmax" } }] : [];
+  } },
+  // the storeys counted (over the ground) against the number the zoning allows, when it is given
+  { id: "floors", group: "imar", src: ["s_plan"], verified: true, run(C) {
+    const q = C.im ? plotParams(C) : null; if (!q || !(q.floors >= 1)) return null;
+    const n = C.im.all.filter(s => s.counted).length;
+    return n > q.floors ? [{ ids: [C.im.parcelId], measured: n, limit: q.floors, dir: "max", text: fill(C.w.f_floors, { m: n, l: q.floors }), fix: { act: "imar", field: "floors" } }] : [];
   } },
   { id: "setback", group: "imar", src: ["s_plan"], verified: true, run: (C) => (C.im ? C.im.crosses.filter(x => !x.projection).map(x => out(C, x, "f_out")) : null) },
   // (figures the tool filled in are not the plot's: said until the reader types or confirms them)
@@ -238,7 +246,7 @@ export const RULES = [
   { id: "found", group: "structure", src: ["s_own"], verified: true, run: (C) => (!C.all("column").length ? null : C.found("chk_no_found") ? [{ ids: [], level: "uyari", storeyId: (C.storeys[0] || {}).id || "", text: C.w.f_nofound }] : []) },
   { id: "span", group: "structure", src: ["s_own"], verified: true, run: (C) => seen(C, "chk_beam_long", "beam", (x) => ({ level: "uyari", dir: "max", text: fill(C.w.f_span, { m: C.m(x.measured), l: C.m(x.limit) }) })) },
   { id: "beam_depth", group: "structure", src: ["s_own"], verified: true, run: (C) => seen(C, "chk_beam_shallow", "beam", (x) => ({ level: "uyari", dir: "min", text: fill(C.w.f_depth, { m: C.c(x.measured), l: C.c(x.limit), s: C.m(x.span) }) })) },
-  { id: "roof", group: "structure", src: ["s_own"], verified: true, run: (C) => seen(C, "chk_roof_base", "roof", () => ({ level: "uyari", text: C.w.f_roof })) },
+  { id: "roof", group: "structure", src: ["s_own"], verified: true, run: (C) => seen(C, "chk_roof_base", "roof", () => ({ level: "uyari", text: C.w.f_roof, fix: { act: "roofslab" } })) },
   { id: "gable", group: "structure", src: ["s_own"], verified: true, run: (C) => (!C.all("roof").length ? null : C.all("roof").filter(o => R.isSized(o.recipe) && !C.scene.objects.some(x => x.parent === o.id && x.part === "gablewall") && R.roofParts(o.recipe.params).some(x => x.part === "gablewall")).map(o => ({ ids: [o.id], level: "uyari", text: C.w.f_gable, fix: { act: "roof" } }))) },
   { id: "bars", group: "structure", src: ["s_own"], verified: true, run: (C) => seen(C, "chk_bars_top", "rebar", () => ({ level: "uyari", text: C.w.f_bars })) },
 
@@ -267,10 +275,13 @@ export const RULES = [
   { id: "twice", group: "drawing", src: ["s_own"], verified: true, run: doubles },
 ];
 
-function ratio({ im, w, n, by }, k) {
+function ratio({ im, w, n, by, dec }, k) {
   if (!im) return null; const v = { m: n(im[k]), l: n(im.limits[k] || 0) }, ids = [im.parcelId];
   if (im.state[k] === "empty") return [{ ids, level: "veri", text: w.f_nofloor }];
-  return im.state[k] === "none" ? [{ ids, level: "veri", text: fill(k === "taks" ? w.f_none_taks : w.f_none, v), fix: { act: "field", field: k } }] : im.state[k] === "bad" ? [{ ids, measured: im[k], limit: im.limits[k], dir: "max", text: fill(w.f_ratio, v) }] : [];
+  // a breach says by how much, in m² of the plot's own figures: "8 m² fazla taban alanı (88 / 72 m²)"; it is mended in the
+  // zoning values or in the drawing, never waived (fix: imar)
+  const have = k === "taks" ? im.footprint : im.gross, may = (im.limits[k] || 0) * im.parcelArea, a2 = (cm2) => dec(cm2 / 1e4, 0) + " m²";
+  return im.state[k] === "none" ? [{ ids, level: "veri", text: fill(k === "taks" ? w.f_none_taks : w.f_none, v), fix: { act: "field", field: k } }] : im.state[k] === "bad" ? [{ ids, measured: im[k], limit: im.limits[k], dir: "max", text: fill(w["f_over_" + k], { e: a2(Math.max(0, have - may)), a: dec(have / 1e4, 0), b: a2(may) }) + " · " + fill(w.f_ratio, v), fix: { act: "imar", field: k } }] : [];
 }
 // what runs through a wall or a column, a row each with what it runs through
 function clashes(C, list, level = "engel") {
@@ -400,7 +411,7 @@ function context(scene, env) {
   const dec = (x, d) => { const s = x.toFixed(d); return lang === "tr" ? s.replace(".", ",") : s; }, ground = A.groundOf(scene), level = im ? im.level : 0;
   const plot = im ? A.parcelOutline(by.get(im.parcelId)).pts : [];
   const C = { scene, env, lang, w, by, cls, im, all, st, storeys, plot, level, lift: !!(scene.doc && scene.doc.audit && scene.doc.audit.lift), project: (scene.doc && scene.doc.project) || {},
-    on: (id, k) => all(k).filter(o => st(o) === id), temp: (o) => cls.get(o.id).temporary, m: (cm) => dec(cm / 100, 2) + " m", c: (cm) => U.show(cm, "cm", lang, 1), n: (x) => dec(x, 2),
+    dec, on: (id, k) => all(k).filter(o => st(o) === id), temp: (o) => cls.get(o.id).temporary, m: (cm) => dec(cm / 100, 2) + " m", c: (cm) => U.show(cm, "cm", lang, 1), n: (x) => dec(x, 2),
     ground: (x, y) => ground(x, y) ?? level, found: (key) => (env.structure || []).find(x => x.key === key),
     shell: (id) => { if (!shells.has(id)) shells.set(id, shellOf(scene, id)); return shells.get(id); },
     solids: () => (walls ||= CL.solids(scene, cls)),

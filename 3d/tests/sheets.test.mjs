@@ -10,9 +10,9 @@ const ex = SC.parse(JSON.parse(readFileSync(new URL("../public/examples/iki-katl
 // an editor that only keeps the document
 const fake = (scene) => { const ed = { scene, setDoc(k, v) { const x = SC.docValue(k, v); if (!x) return false; ed.scene = { ...ed.scene, doc: { ...(ed.scene.doc || {}), [k]: x } }; return true; } }; return { ed, ui: "tr", opts: {} }; };
 
-// 1 the default set: site, plans, roof, sections, elevations, numbered in that order
+// 1 the default set: site, plans, roof, sections, elevations, the views kept, numbered in that order
 const set = SH.defaultSet(ex);
-assert.deepEqual(set.list.map(x => x.no + " " + x.type + " " + x.ref), ["M-01 site ", "M-02 plan stg", "M-03 plan st1", "M-04 roof ", "M-05 section secA", "M-06 section secB", "M-07 elevation S", "M-08 elevation N", "M-09 elevation E", "M-10 elevation W"]);
+assert.deepEqual(set.list.map(x => x.no + " " + x.type + " " + x.ref), ["M-01 site ", "M-02 plan stg", "M-03 plan st1", "M-04 roof ", "M-05 section secA", "M-06 section secB", "M-07 elevation S", "M-08 elevation N", "M-09 elevation E", "M-10 elevation W", "M-11 view v15021mh5", "M-12 view v1503hkgd"]);
 assert.deepEqual(set.list.map(x => SH.titleOf(ex, x, "tr")).slice(0, 7), ["VAZİYET PLANI", "ZEMİN KAT PLANI", "1. KAT PLANI", "ÇATI PLANI", "A-A KESİTİ", "B-B KESİTİ", "GÜNEY CEPHESİ"]);
 assert.equal(SH.titleOf(ex, set.list[6], "en"), "SOUTH ELEVATION");
 assert.equal(SH.defaultSet({ objects: [] }).list.filter(x => x.type === "plan").length, 1, "no storeys: one plan of all there is");
@@ -26,7 +26,7 @@ assert.equal(new Set(set.list.map(x => x.id)).size, set.list.length);
   ctx.ed.scene = { ...ctx.ed.scene, objects: [...ctx.ed.scene.objects, st2] };
   assert.deepEqual(SH.withoutPlan(ctx.ed.scene).map(s => s.id), ["st2"]);
   const id = SH.addSheet(ctx, { type: "plan", ref: "st2" }), l = SH.setOf(ctx.ed.scene).list;
-  assert.equal(l.findIndex(x => x.id === id), 3, "after the plan of the storey under it"); assert.equal(l[3].no, "M-04"); assert.equal(l.at(-1).no, "M-11"); assert.equal(SH.withoutPlan(ctx.ed.scene).length, 0);
+  assert.equal(l.findIndex(x => x.id === id), 3, "after the plan of the storey under it"); assert.equal(l[3].no, "M-04"); assert.equal(l.at(-1).no, "M-13"); assert.equal(SH.withoutPlan(ctx.ed.scene).length, 0);
   assert.equal(SH.addSheet(ctx, { type: "plan", ref: "st2" }), id, "the same sheet is not added twice"); assert.equal(SH.addSheet(ctx, { type: "nothing" }), "");
   ctx.ed.scene = { ...ctx.ed.scene, objects: ctx.ed.scene.objects.filter(o => o.id !== "st2") };
   assert.equal(SH.refOf(ctx.ed.scene, l[3]), null, "the storey is gone");
@@ -45,7 +45,7 @@ assert.equal(new Set(set.list.map(x => x.id)).size, set.list.length);
 }
 // 4 names of files; what goes into the PDF: no two drawings share a pattern, the hatches are lines
 assert.equal(SH.fileName("İki Katlı Ev", { no: "M-02", title: "ZEMİN KAT PLANI", scale: 100 }), "iki-katli-ev_M-02_zemin-kat-plani_1-100");
-assert.equal(SH.fileName("", { no: "M/1", title: "..//Ş", scale: 0 }), "proje_M1_s");
+assert.equal(SH.fileName("", { no: "M/1", title: "..//Ş", scale: 0 }), "proje_M-1_s");
 {
   // what goes into the PDF: each drawing's ids its own (pdf.js reads the clips by name), the hatches as lines
   const svg = sectionSVG(ex, { section: PS.sectionsOf(ex)[0] }), page = [1, 2, 3].map(i => SH.ownIds(SH.inkHatches(svg), "s" + i)).join("");
@@ -74,7 +74,7 @@ assert.equal(SH.fileName("", { no: "M/1", title: "..//Ş", scale: 0 }), "proje_M
 }
 // the example comes with its set: every sheet's reference is there, its sections and views too, and nothing against a rule
 {
-  const l = SH.setOf(ex).list; assert.equal(l.length, 16); assert.deepEqual(l.map(x => x.type).slice(0, 6), ["site", "plan", "plan", "roof", "section", "section"]);
+  const l = SH.setOf(ex).list; assert.equal(l.length, 17); assert.deepEqual(l.map(x => x.type).slice(0, 6), ["site", "plan", "plan", "roof", "section", "section"]);
   for (const x of l) if (x.type !== "table") assert.ok(SH.refOf(ex, x), x.type); assert.deepEqual(PS.sectionsOf(ex).map(x => x.name), ["A", "B"]); assert.equal(ex.doc.views.length, 2);
   assert.deepEqual((ex.guides || []).map(g => g.name).join(""), "123ABC"); assert.equal(ex.doc.project.guid, undefined);
 }

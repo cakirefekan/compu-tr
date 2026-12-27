@@ -9,6 +9,16 @@ export function safeName(s, or = "dosya") {
   const x = String(s ?? "").normalize("NFC").replace(/[\u0000-\u001f\u007f\\/:*?"<>|]+/g, " ").replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^[-.]+|[-.]+$/g, "").slice(0, 80).replace(/[-.]+$/, "");
   return /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(x) ? x + "_" : x || or;
 }
+// the project's part of a downloaded file's name: plain ASCII, so that every browser and system saves it as written
+// ("İki katlı ev" -> "iki-katli-ev"; a browser that cannot take a letter puts "_" in its place).
+// keepCase: for a sheet's number, "M-02", whose capitals are part of it.
+const TRL = { ı: "i", İ: "I", ğ: "g", Ğ: "G", ş: "s", Ş: "S", ç: "c", Ç: "C", ö: "o", Ö: "O", ü: "u", Ü: "U", â: "a", Â: "A", î: "i", Î: "I", û: "u", Û: "U" };
+export function fileSlug(s, or = "model", { keepCase = false } = {}) {
+  let x = String(s ?? "").replace(/[ıİğĞşŞçÇöÖüÜâÂîÎûÛ]/g, c => TRL[c]).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (!keepCase) x = x.toLowerCase();
+  x = x.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+  return x || (or === "" ? "" : fileSlug(or, "model"));
+}
 export function zip(files, { date = new Date() } = {}) {
   const enc = new TextEncoder(), taken = new Set(), list = [];
   for (const f of files) {

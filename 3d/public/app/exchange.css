@@ -36,3 +36,13 @@ details.c3-out-more { font-size: 13px; }
 .c3-out-run b { grid-column: 1 / -1; font-weight: 600; }
 .c3-out-run progress { width: 100%; accent-color: var(--accent); }
 @media (pointer: coarse) { .c3-out .c3-mini { min-height: 36px; padding: 1px 12px; } .c3-out-ck { padding: 8px 0; } }
+/* the construction video, second after the folder; the other formats folded with their options */
+.c3-out-video { margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; }
+.c3-out-video h3 { margin: 0 0 2px; font-size: 14px; }
+.c3-out-video p { margin: 0; }
+.c3-out-video[hidden] { display: none; }
+.c3-out-second { background: var(--panel); color: var(--accent-ink); border: 1px solid var(--accent); }
+.c3-out-other { margin: 10px 0; border-top: 1px solid var(--line); padding-top: 6px; }
+.c3-out-other > summary { cursor: pointer; padding: 6px 0; }
+.c3-out-other > summary small { display: block; margin-top: 2px; font-size: 12px; }
+.c3-out-what { margin: 4px 0 8px; display: grid; gap: 3px; font-size: 12.5px; }

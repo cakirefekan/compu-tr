@@ -13,8 +13,15 @@
 .c3-set2-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 8px; }
 .c3-set2 [data-if][hidden] { display: none; }
 .c3-set2-say { display: grid; gap: 4px; font-size: 13px; }
-.c3-set2 .c3-checkbtn:disabled { opacity: .45; cursor: default; }
-.c3-set2 .c3-checkbtn:disabled:hover { background: var(--panel); color: var(--accent); }
+.c3-set2-blk { margin: 10px 0 4px; padding: 6px 10px 8px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.c3-set2-blk legend { padding: 0 4px; font-size: 12.5px; font-weight: 650; }
+.c3-set2-note { margin: 4px 0 0; font-size: 12px; }
+/* Kur: full width, in sight at the bottom of the panel while the form scrolls */
+.c3-set2-foot { position: sticky; bottom: -12px; z-index: 2; margin: 8px -10px 0; padding: 10px 10px 14px; background: linear-gradient(to bottom, transparent, var(--panel) 12px); }
+.c3-set2-go { display: block; width: 100%; padding: 9px 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
+.c3-set2-go:hover:not(:disabled) { filter: brightness(1.08); }
+.c3-set2-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.c3-set2-go:disabled { opacity: .45; cursor: default; }
 .c3-set2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .c3-props .c3-set2-grid { grid-template-columns: 1fr; gap: 6px; }
 .c3-set2-ax { min-width: 0; }
@@ -27,3 +34,6 @@
 .c3-set2-ax > div .c3-mini { margin: 0; padding: 2px 0; border-color: transparent; background: none; color: var(--muted); }
 .c3-set2-ax > div .c3-mini:hover { color: var(--bad); border-color: var(--bad); }
 .c3-set2-left { padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, #f2a516 16%, var(--panel)); font-size: 13px; }
+/* Ada · Parsel no: two short fields on one row, under the plot's size */
+.c3-setup-ids > div { display: flex; gap: 10px; min-width: 0; }
+.c3-setup-ids input { flex: 1 1 0; width: 100%; min-width: 0; padding: 4px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: inherit; font: inherit; }

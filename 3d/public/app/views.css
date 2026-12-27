@@ -14,6 +14,8 @@
 .c3-vwchip:hover { border-color: var(--accent); }
 .c3-vwhid { padding-top: 8px; border-top: 1px solid var(--line); }
 .c3-vwsave { width: 100%; margin: 0 0 8px; padding: 6px; font-size: 13px; }
+.c3-vwfilm { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.c3-vwfilm svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .c3-vwlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .c3-vwlist li { position: relative; min-width: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
 .c3-vwlist li:hover, .c3-vwlist li:focus-within { border-color: var(--accent); }
@@ -31,4 +33,5 @@
 .c3-vwstate button { border: 0; background: none; color: var(--accent-ink); cursor: pointer; padding: 3px 4px 3px 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c3-vwstate button + button { flex: none; padding: 3px 9px 3px 5px; }
 .c3-vwstate button:hover { background: var(--accent-soft); }
-@media (max-width: 1240px) { .c3-vwbtn span { display: none; } }
+/* the hidden chip's "Göster": a word, after a thin line */
+.c3-vwstate button.c3-vwword { padding: 3px 10px 3px 8px; border-left: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); font-weight: 600; }

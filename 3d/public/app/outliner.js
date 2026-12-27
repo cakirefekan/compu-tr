@@ -12,6 +12,7 @@
 import { CATS, classify } from "./classify.js";
 import { KINDS, kindOf, label } from "./kinds.js";
 import * as SC from "./scene.js";
+import * as U from "./units.js";
 
 export const css = true;
 export const WORDS = {
@@ -19,14 +20,14 @@ export const WORDS = {
     site: "Arazi ve çevre", building: "Bina geneli", search: "Ağaçta ara: pencere 1. kat", search_tip: "Ada, türe, kategoriye, kata ya da numaraya göre arar; bütün sözcükler tutmalı. Kısayol: /", clear: "Aramayı temizle",
     found: "{n} sonuç", none: "Bulunamadı", all: "Hepsini seç", tree: "Ağaç", group: "Grup",
     show: "Göster", hide: "Gizle", lock: "Kilitle", unlock: "Kilidi aç", pick_all: "{n} öğenin hepsini seç", fold: "Aç ya da kapat",
-    empty: "Sahne boş. Bir araç seçin ya da bir dosya açın.", rename: "Yeni ad", enter_tip: "Çift tıklama ya da Enter: katın içine girer; yeni öğeler buraya konur.",
+    empty: "Sahne boş. Bir araç seçin ya da bir dosya açın.", rename: "Yeni ad", enter_tip: "Tıklayın: bu kata geçin; yeni nesneler buraya konur.",
     cmd_search: "Ağaçta ara", cmd_rename: "Seçileni yeniden adlandır", cmd_lock: "Seçileni kilitle ya da kilidini aç", group_nav: "Ağaç",
   },
   en: {
     site: "Site and surroundings", building: "Whole building", search: "Search: window 1st floor", search_tip: "By name, kind, category, storey or number; every word must match. Shortcut: /", clear: "Clear the search",
     found: "{n} found", none: "Nothing found", all: "Select all", tree: "Outline", group: "Group",
     show: "Show", hide: "Hide", lock: "Lock", unlock: "Unlock", pick_all: "Select all {n}", fold: "Fold or unfold",
-    empty: "The scene is empty. Pick a tool or open a file.", rename: "New name", enter_tip: "Double click or Enter: goes into the storey; new things are put there.",
+    empty: "The scene is empty. Pick a tool or open a file.", rename: "New name", enter_tip: "Click: go to this storey; new things are put there.",
     cmd_search: "Search the outline", cmd_rename: "Rename the selection", cmd_lock: "Lock or unlock the selection", group_nav: "Outline",
   },
 };
@@ -148,7 +149,7 @@ export function mount(ctx) {
   function rowHtml(r, i, picked) {
     const hidden = state(r, o => o && (r.type === "thing" ? ed.isHidden(o) : o.hidden)), locked = state(r, o => o && (r.type === "thing" ? ed.isLocked(o) : o.locked));
     const on = r.type === "thing" && picked.has(r.id), here = r.type === "storey" && r.id === ed.inside, isOpen = r.has && !results && (open.has(r.key) || shownFor.has(r.key));
-    const mark = r.o?.data?.mark, small = r.type === "storey" ? ctx.kotText(r.o.elevation || 0) : r.type === "thing" ? [r.place && obj(r.place)?.name, ctx.sizeText(r.o)].filter(Boolean).join(" · ") : "";
+    const mark = r.o?.data?.mark, small = r.type === "storey" ? storeyText(r.o) : r.type === "thing" ? [r.place && obj(r.place)?.name, ctx.sizeText(r.o)].filter(Boolean).join(" · ") : "";
     const b = (k, st, a, off) => `<button type="button" tabindex="-1" class="c3-eye${st ? " " + st : ""}" data-ol="${k}" aria-label="${esc(st === "all" ? a : off)}">${icon(k === "eye" ? (st === "all" ? "eye_off" : "eye") : st ? "lock" : "unlock")}</button>`;
     return `<div role="treeitem" id="c3ol${i}" data-i="${i}" class="c3-olrow ${r.type}${on ? " on" : ""}${here ? " here" : ""}${r.key === active ? " act" : ""}${hidden === "all" ? " dim" : ""}${r.type === "thing" && !ed.passes(r.o) ? " dim" : ""}" style="top:${i * ROW}px;padding-left:${4 + r.depth * 12}px" aria-level="${r.depth + 1}"${r.has && !results ? ` aria-expanded="${isOpen}"` : ""} aria-selected="${on}"${r.type === "storey" ? ` title="${esc(w.enter_tip)}"` : ""}>`
       + `<button type="button" tabindex="-1" class="c3-olfold" data-ol="fold" aria-label="${esc(w.fold)}"${r.has && !results ? "" : " disabled"}>${r.has && !results ? (isOpen ? "▾" : "▸") : ""}</button>`
@@ -157,6 +158,8 @@ export function mount(ctx) {
       + (r.count != null ? `<button type="button" tabindex="-1" class="c3-olcount" data-ol="count" title="${esc(w.pick_all.replace("{n}", r.count))}">${r.count}</button>` : `<small>${esc(small)}</small>`)
       + b("eye", hidden, w.show, w.hide) + b("lock", locked, w.unlock, w.lock) + `</div>`;
   }
+  // a storey's row: its level and its height, "+3,00 · 3,00 m"
+  const storeyText = (o) => { const h = o.height || 300; return ctx.kotText(o.elevation || 0) + " · " + (ed.unit === "m" ? (h / 100).toLocaleString(ui === "en" ? "en" : "tr", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : U.show(h, ed.unit, ui)) + " " + ed.unit; };
   let drawn = "";
   function paint() {
     if (!el.clientHeight) return;
@@ -219,7 +222,9 @@ export function mount(ctx) {
     else if (k === "fold") { active = r.key; fold(r, !isOpen(r)); }
     else if (k === "count") { active = r.key; const more = (e.shiftKey || e.metaKey || e.ctrlKey) && ed.mode === "object", l = more ? withThese(ed.selection.map(x => x.id), owners(r), !e.shiftKey) : owners(r); if (l.length) pick(l); else ed.select([]); }
     else if (r.type === "thing") choose(r, e);
-    else if (e.detail < 2) { active = anchor = r.key; fold(r, r.type === "storey" || !isOpen(r)); }
+    // a storey: one click goes into it (its plan, its properties, where new things go); the arrow alone folds it
+    else if (r.type === "storey") { active = anchor = r.key; if (e.detail < 2 && ed.inside !== r.id) enter(r); else { if (e.detail < 2 && ed.selection.length) ed.select([]); open.add(r.key); } soon(); }
+    else if (e.detail < 2) { active = anchor = r.key; fold(r, !isOpen(r)); }
     el.focus({ preventScroll: true });
   });
   el.addEventListener("dblclick", (e) => { const r = rowAt(e); if (r && !e.target.closest("[data-ol]") && !e.target.matches("input")) enter(r); });

@@ -722,3 +722,29 @@ export function fillet(segA, segB, r = 0) {
   }
   return { a: put(A, aEnd, TA), b: put(B, bEnd, TB), arc };
 }
+
+// ---------- where a room's label goes ----------
+// The free spot of a room farthest from its walls and from what stands in it (furniture as boxes): the pole of
+// inaccessibility of the outline minus the boxes, found on a grid and refined around the best cell twice.
+// loops: [outer, ...holes] ([[x, y], ...]); boxes: [[x0, y0, x1, y1], ...] -> {p: [x, y], r} (r: the free radius; 0
+// when nothing is free, p then the outline's middle)
+export function labelSpot(loops, boxes = []) {
+  const O = loops && loops[0]; if (!O || O.length < 3) return { p: [0, 0], r: 0 };
+  let lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+  for (const q of O) { lo = [Math.min(lo[0], q[0]), Math.min(lo[1], q[1])]; hi = [Math.max(hi[0], q[0]), Math.max(hi[1], q[1])]; }
+  const inside = (p) => { let k = false; for (const l of loops) for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const a = l[i], b = l[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) k = !k; } return k; };
+  const edge = (p) => { let d = Infinity; for (const l of loops) for (let i = 0; i < l.length; i++) d = Math.min(d, pointSegDist(p, l[i], l[(i + 1) % l.length])); return d; };
+  const boxD = (p) => { let d = Infinity; for (const [x0, y0, x1, y1] of boxes) { const dx = Math.max(x0 - p[0], 0, p[0] - x1), dy = Math.max(y0 - p[1], 0, p[1] - y1); d = Math.min(d, dx || dy ? Math.hypot(dx, dy) : -Math.min(p[0] - x0, x1 - p[0], p[1] - y0, y1 - p[1])); } return d; };
+  const score = (p) => (inside(p) ? Math.min(edge(p), boxD(p)) : -Infinity);
+  const mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2];
+  let best = { p: mid, r: score(mid) }, span = [hi[0] - lo[0], hi[1] - lo[1]], c = mid;
+  for (let pass = 0; pass < 3; pass++) {
+    const n = pass ? 8 : 20;
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
+      const p = [c[0] - span[0] / 2 + span[0] * i / n, c[1] - span[1] / 2 + span[1] * j / n], r = score(p);
+      if (r > best.r + 1e-6) best = { p, r };
+    }
+    c = best.p; span = [span[0] / (pass ? 4 : 5), span[1] / (pass ? 4 : 5)];
+  }
+  return best.r > 0 ? best : { p: mid, r: 0 };
+}

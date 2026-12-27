@@ -189,6 +189,25 @@ export const STAIR = { tread: 27, lo: 60, hi: 64, riser: 16, riserLift: 18, widt
 export function stairLimits(use = "konut_ici", lift = false) { return { ...STAIR, riser: lift ? STAIR.riserLift : STAIR.riser, soft: !lift && use === "konut_ici", width: STAIR.width[use] || STAIR.width.konut_ici }; }
 // as few risers as the limit lets, treads so that 2R + G is 62 (27 at least)
 export function stairFix(rise, lim) { const risers = Math.ceil(rise / lim.riser - 1e-9), r = rise / risers; return { act: "stairs", risers, tread: Math.max(lim.tread, Math.min(lim.hi - 2 * r, Math.max(lim.lo - 2 * r, Math.round(62 - 2 * r)))) }; }
+// A stair given a number of risers (the panel's "Basamak sayısı" and the check's "{n} rıht yap"). The run is the
+// room the stair has, so it is kept: its treads become run / treads -> {risers, run, riser, tread} when they are 27
+// or more and 2R + G stays inside the limits. A run too long for them gets the longest treads that fit (the stair
+// grows shorter, never into what is around it). A run too short changes nothing: {err: "run", need, have, risers,
+// riser, tread, run: need} says the run the count needs (the tread it has, if that still fits, else the nearest that
+// does, to half a centimetre), for the reader to choose it. {err: "risers", min,
+// max} for a count whose risers would be under 14 or over 18 (stairPlan does not take those).
+export function stairWith(p, n, lim = STAIR) {
+  const rise = Math.max(1, p.rise || 300), landed = p.shape === "L" || p.shape === "U" || p.landing > 0;
+  const min = Math.max(landed ? 4 : 2, Math.ceil(rise / 18 - 1e-9)), max = Math.min(40, Math.floor(rise / 14 + 1e-9));
+  n = Math.round(Number(n));
+  if (!(n >= min && n <= max)) return { err: "risers", min, max };
+  const r = rise / n, treads = n - (landed ? 2 : 1), lo = Math.max(lim.tread, lim.lo - 2 * r), hi = Math.max(lo, lim.hi - 2 * r);
+  const now = stairPlan(p), have = p.run > 0 ? p.run : now.g * (now.n - (now.landed ? 2 : 1)), g = have / treads;
+  if (g >= lo - 1e-6 && g <= hi + 1e-6) return { risers: n, run: have, riser: r, tread: g };
+  if (g > hi) { const tread = Math.floor(hi * 2 + 1e-6) / 2; return { risers: n, run: tread * treads, riser: r, tread }; }
+  const tread = now.g >= lo - 1e-6 && now.g <= hi + 1e-6 ? now.g : Math.ceil(lo * 2 - 1e-6) / 2, need = tread * treads;
+  return { err: "run", need, have, risers: n, riser: r, tread, run: need };
+}
 // A stair from its sizes: n risers of r = rise / n (n from a 17.5 riser, none over 18; risers: a number of them given, while it makes risers of 14 to 18), treads of g = run / treads.
 // Seen from above it starts at y = 0 and climbs along +y, x from -width/2 to width/2; an L turns to
 // +x at its landing, a U comes back along -y beside the first flight, a gap away (x from width/2 + gap

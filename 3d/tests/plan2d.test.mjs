@@ -218,4 +218,14 @@ assert.equal(P.lineX([0, 0], [1, 0], [0, 1], [1, 1]), null);
   assert.equal(P.frameOutline(S([[[0, 0], [500, 0]], [[500, 0], [500, 500]]])), null);
 }
 
+// a room's label: the freest spot, clear of the furniture; the middle of an empty room
+{
+  const room = [[[0, 0], [400, 0], [400, 300], [0, 300]]];
+  const a = P.labelSpot(room); assert.ok(Math.abs(a.p[0] - 200) < 15 && Math.abs(a.p[1] - 150) < 15 && Math.abs(a.r - 150) < 5, JSON.stringify(a));
+  // a table over the middle and a counter along the left: the label goes to the free right part
+  const b = P.labelSpot(room, [[120, 90, 280, 210], [0, 0, 60, 300]]); assert.ok(b.p[0] > 280 && b.r > 30, JSON.stringify(b));
+  // an L: not in the notch
+  const L = [[[0, 0], [400, 0], [400, 100], [100, 100], [100, 300], [0, 300]]], c = P.labelSpot(L); assert.ok(!(c.p[0] > 100 && c.p[1] > 100), JSON.stringify(c));
+  assert.deepEqual(P.labelSpot([]), { p: [0, 0], r: 0 });
+}
 console.log("plan2d: ok");

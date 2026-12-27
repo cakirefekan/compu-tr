@@ -6,13 +6,17 @@ import * as S from "./schedule.js";
 import { ADDS_UP, isHidden } from "./quantity.js";
 import { uniqueName, pointsOf, storeyOf, withAll, worldMesh } from "./scene.js";
 import * as M from "./mesh.js";
+import * as AR from "./areas.js";
+import { fileSlug } from "./zip.js";
 
 export const css = true;
 export const WORDS = {
   tr: {
     title: "Listeler", tip: "Mahal, kapı ve pencere listeleri, metraj: modelden okunur, CSV olarak iner.", tabs: "Listeler",
-    t_rooms: "Mahaller", t_doors: "Kapılar", t_windows: "Pencereler", t_quantities: "Metraj",
-    storey: "Kat", search: "Ara", search_in: "Listede ara", side: "Sağda {n} sütun daha", wide: "Genişlet", narrow: "Daralt", csv: "CSV indir", copy: "Kopyala", sheet: "Paftaya koy",
+    t_rooms: "Mahaller", t_doors: "Kapılar", t_windows: "Pencereler", t_quantities: "Metraj", t_areas: "Alan / Emsal",
+    a_title: "Alan ve emsal hesabı", a_storey: "Kat", a_gross: "Brüt alan", a_in: "Emsale dahil", a_out: "Emsal harici", a_net: "Net alan", a_total: "Toplam", a_far: "Emsal hesabı", a_have: "Projede", a_may: "İzin verilen", a_left: "Kalan",
+    a_plot: "Parsel alanı", a_foot: "Taban alanı", a_floor: "Emsal alanı", a_none: "sınır yok", a_empty: "Henüz kat yok: Yeni bina kur ya da Kat ekle.", a_noplot: "Parsel çizilmedi: TAKS ve KAKS hesaplanamaz.", a_note: "Brüt alan: duvarlarıyla birlikte katın kapladığı alan. Kat içindeki emsal harici alanlar (merdiven, asansör, tesisat) ayrıca düşülmedi.",
+    storey: "Kat", search: "Ara", search_in: "Listede ara", side: "Sağda {n} sütun daha", wide: "Genişlet", narrow: "Daralt", csv: "CSV indir", copy: "Panoya kopyala", sheet: "Paftaya koy",
     csv_tip: "Excel ya da Numbers ile açılır: noktalı virgülle ayrılmış, ondalık virgüllü.", copy_tip: "Bir hesap tablosuna yapıştırılır.", sheet_tip: "Bu liste için bir pafta açar.",
     busy: "Hesaplanıyor…", failed: "Liste hesaplanamadı. Modeldeki bozuk bir gövde buna yol açmış olabilir: Taşıyıcıyı denetle ya da Gövdeyi onar.", nothing: "Aramaya uyan satır yok.", copied: "Liste kopyalandı.", copy_no: "Kopyalanamadı: tarayıcı izin vermedi.", sheeted: "Liste paftalara eklendi.", sheet_no: "Paftaya konamadı.",
     long: "En çok 6 karakter.", taken: "Bu ad başka bir yerde kullanılıyor.", mark_of: "Poz: {n}", no_of: "Mahal numarası: {n}", name_of: "Mahal adı: {n}", approx: "≈ serbest biçimden ölçüldü, yaklaşık.",
@@ -20,18 +24,21 @@ export const WORDS = {
   },
   en: {
     title: "Lists", tip: "Room, door and window schedules and quantities: read from the model, saved as CSV.", tabs: "Lists",
-    t_rooms: "Rooms", t_doors: "Doors", t_windows: "Windows", t_quantities: "Quantities",
-    storey: "Storey", search: "Search", search_in: "Search the list", side: "{n} more columns to the right", wide: "Widen", narrow: "Narrow", csv: "Save CSV", copy: "Copy", sheet: "Put on a sheet",
+    t_rooms: "Rooms", t_doors: "Doors", t_windows: "Windows", t_quantities: "Quantities", t_areas: "Areas / FAR",
+    a_title: "Areas and floor area ratio", a_storey: "Storey", a_gross: "Gross area", a_in: "Counts in FAR", a_out: "Not in FAR", a_net: "Net area", a_total: "Total", a_far: "Floor area ratio", a_have: "In the project", a_may: "Allowed", a_left: "Left",
+    a_plot: "Plot area", a_foot: "Footprint", a_floor: "Floor area (FAR)", a_none: "no limit", a_empty: "No storeys yet: set up a building or add a storey.", a_noplot: "No plot drawn: TAKS and KAKS cannot be worked out.", a_note: "Gross area: what the storey covers, its walls included. Areas inside a storey that are left out of FAR (stairs, lift, services) are not taken off.",
+    storey: "Storey", search: "Search", search_in: "Search the list", side: "{n} more columns to the right", wide: "Widen", narrow: "Narrow", csv: "Save CSV", copy: "Copy to clipboard", sheet: "Put on a sheet",
     csv_tip: "Opens in Excel or Numbers: comma separated, decimal points.", copy_tip: "To paste into a spreadsheet.", sheet_tip: "Makes a sheet for this list.",
     busy: "Working it out…", failed: "The list could not be worked out. A broken solid in the model may be the cause: check the structure or repair the solid.", nothing: "No row matches the search.", copied: "List copied.", copy_no: "Not copied: the browser did not allow it.", sheeted: "The list is on the sheets.", sheet_no: "It could not be put on a sheet.",
     long: "At most 6 characters.", taken: "This is already used for another.", mark_of: "Mark: {n}", no_of: "Room number: {n}", name_of: "Room name: {n}", approx: "≈ measured from a free shape, approximate.",
     mark: "Mark", no: "Room no.", same: "{n} of this type", in_list: "Show in the list", group: "Lists", cmd: "Open the list: {t}",
   },
 };
-const TABS = ["rooms", "doors", "windows", "quantities"], KIND = { door: "doors", window: "windows", room: "rooms" };
-const FILES = { tr: { rooms: "mahal-listesi", doors: "kapi-listesi", windows: "pencere-listesi", quantities: "metraj" }, en: { rooms: "room-schedule", doors: "door-schedule", windows: "window-schedule", quantities: "quantities" } };
+const TABS = ["rooms", "doors", "windows", "quantities", "areas"], KIND = { door: "doors", window: "windows", room: "rooms" };
+const FILES = { tr: { rooms: "mahal-listesi", doors: "kapi-listesi", windows: "pencere-listesi", quantities: "metraj", areas: "alan-hesabi" }, en: { rooms: "room-schedule", doors: "door-schedule", windows: "window-schedule", quantities: "quantities", areas: "area-table" } };
+export const AREA_FILE = FILES;
 // a file name anyone's computer takes: "Ömer Evi" -> "omer-evi"
-export const slug = (x) => String(x || "").toLocaleLowerCase("tr").replace(/ı/g, "i").replace(/ğ/g, "g").replace(/ş/g, "s").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+export const slug = (x) => fileSlug(x, "");
 
 // is a face of this body crossed by the line from c along n (level, an axis or not), before "far"?
 function crossed(m, c, n, far) {
@@ -46,6 +53,47 @@ function crossed(m, c, n, far) {
   });
 }
 const newell = (f) => f.reduce((s, a, i) => { const b = f[(i + 1) % f.length]; return [s[0] + (a[1] - b[1]) * (a[2] + b[2]), s[1] + (a[2] - b[2]) * (a[0] + b[0]), s[2] + (a[0] - b[0]) * (a[1] + b[1])]; }, [0, 0, 0]);
+
+// ---------- Alan / Emsal: the area table a municipality asks for ----------
+// Per storey its gross area (brüt), counted in FAR or not (emsale dahil / harici: a basement under the plot's level is
+// not), and the rooms' net area; then the plot's figures: TAKS and KAKS, the project's and the allowed, the allowed
+// footprint (TAKS x plot) and floor area (KAKS x plot) and what is left of them. Waits for the area engine.
+// -> a table as schedule.js gives them ({id: "areas", cols, rows (cells by key), notes}), and areaCSV(t, lang) its file
+export async function areaTable(scene, lang = "tr") {
+  await AR.ready();
+  const L = lang === "en" ? "en" : "tr", w = WORDS[L], n = (x) => S.fmt(x, L, 2), sts = scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0));
+  const im = scene.objects.some(o => o.kind === "parcel") ? AR.imar(scene) : null, plotLevel = im ? im.level : 0;
+  const cols = [{ key: "storey", title: w.a_storey }, { key: "gross", title: w.a_gross, unit: "m²", align: "right" }, { key: "in", title: w.a_in, unit: "m²", align: "right" }, { key: "out", title: w.a_out, unit: "m²", align: "right" }, { key: "net", title: w.a_net, unit: "m²", align: "right" }];
+  const row = (texts, values, ids = [], more = {}) => { const cells = texts.slice(); cols.forEach((c, i) => { cells[c.key] = texts[i]; }); return { cells, values, ids, kind: "", storeyId: "", ...more }; };
+  const counted = new Map((im ? im.all : AR.countedStoreys(scene, plotLevel).map(({ st, counted }) => ({ id: st.id, area: AR.grossArea(scene, st.id), counted }))).map(x => [x.id, x]));
+  const rows = [], tot = { gross: 0, in: 0, out: 0, net: 0 };
+  for (const st of sts) {
+    const c = counted.get(st.id) || { area: AR.grossArea(scene, st.id), counted: true }, g = c.area / 1e4;
+    const net = scene.objects.filter(o => o.kind === "room" && !isHidden(scene, o) && storeyOf(scene, o)?.id === st.id).reduce((a, o) => { try { return a + AR.roomArea(o) / 1e4; } catch { return a; } }, 0);
+    const v = [st.name, g, c.counted ? g : 0, c.counted ? 0 : g, net];
+    tot.gross += v[1]; tot.in += v[2]; tot.out += v[3]; tot.net += v[4];
+    rows.push(row([st.name, n(g), n(v[2]), n(v[3]), n(net)], v, [st.id], { storeyId: st.id }));
+  }
+  if (sts.length) rows.push(row([w.a_total, n(tot.gross), n(tot.in), n(tot.out), n(tot.net)], [w.a_total, tot.gross, tot.in, tot.out, tot.net], sts.map(s => s.id), { kind: "sub" }));
+  const notes = [];
+  if (im) {
+    const P = im.parcelArea / 1e4, lim = im.limits, may = (k) => (lim[k] != null ? lim[k] * P : null), foot = im.footprint / 1e4, area = im.gross / 1e4, left = (a, b) => (b == null ? "" : n(b - a));
+    rows.push(row([w.a_far, w.a_have, w.a_may, w.a_left, ""], [w.a_far, w.a_have, w.a_may, w.a_left, ""], [], { kind: "group" }));
+    rows.push(row([w.a_plot, n(P), "", "", ""], [w.a_plot, P, "", "", ""], [im.parcelId], { key: "plot" }));
+    rows.push(row(["TAKS", n(im.taks), lim.taks != null ? n(lim.taks) : w.a_none, lim.taks != null ? n(lim.taks - im.taks) : "", ""], ["TAKS", im.taks, lim.taks ?? "", lim.taks != null ? lim.taks - im.taks : "", ""], [im.parcelId], { key: "taks" }));
+    rows.push(row([w.a_foot, n(foot), may("taks") != null ? n(may("taks")) : w.a_none, left(foot, may("taks")), ""], [w.a_foot, foot, may("taks") ?? "", may("taks") != null ? may("taks") - foot : "", ""], [im.parcelId], { key: "foot" }));
+    rows.push(row(["KAKS", n(im.kaks), lim.kaks != null ? n(lim.kaks) : w.a_none, lim.kaks != null ? n(lim.kaks - im.kaks) : "", ""], ["KAKS", im.kaks, lim.kaks ?? "", lim.kaks != null ? lim.kaks - im.kaks : "", ""], [im.parcelId], { key: "kaks" }));
+    rows.push(row([w.a_floor, n(area), may("kaks") != null ? n(may("kaks")) : w.a_none, left(area, may("kaks")), ""], [w.a_floor, area, may("kaks") ?? "", may("kaks") != null ? may("kaks") - area : "", ""], [im.parcelId], { key: "floor" }));
+  } else if (sts.length) notes.push(w.a_noplot);
+  if (sts.length) notes.push(w.a_note);
+  return { id: "areas", title: w.a_title, empty: w.a_empty, cols, rows, sum: null, notes, all: true };
+}
+// the area table as a file: every row (the totals and the plot's figures too), then its notes
+export function areaCSV(t, lang = "tr") {
+  const en = lang === "en", sep = en ? "," : ";", cell = (x) => { if (typeof x === "number") { const v = String(Math.round(x * 1000) / 1000); return en ? v : v.replace(".", ","); } const s = String(x ?? "").replace(/[\t\r\n]+/g, " "); return s.includes(sep) || s.includes('"') ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [t.cols.map(c => c.title + (c.unit ? ` (${c.unit})` : "")), ...t.rows.map(r => r.values), ...(t.notes.length ? [[], ...t.notes.map(x => [x])] : [])];
+  return "\ufeff" + lines.map(l => l.map(cell).join(sep)).join("\r\n") + "\r\n";
+}
 
 export function mount(ctx) {
   const { ed, ui, esc, dock } = ctx, w = WORDS[ui] || WORDS.tr, low = (x) => String(x).toLocaleLowerCase(ui);
@@ -81,7 +129,7 @@ export function mount(ctx) {
     // (only a wait worth telling is told: the first reading of the quantities, which loads the geometry engine)
     clearTimeout(busyTimer); busyTimer = setTimeout(() => { if (mine === turn) say(w.busy); }, 150);
     let t = null; failed = false;
-    try { if (id !== "quantities") S.keepMarks(ed, ui); stale = false; [t] = await S.tables(ed.scene, ui, { only: [id] }); } catch (e) { console.error("lists", e); failed = true; }
+    try { if (id === "areas") t = await areaTable(ed.scene, ui); else { if (id !== "quantities") S.keepMarks(ed, ui); stale = false; [t] = await S.tables(ed.scene, ui, { only: [id] }); } } catch (e) { console.error("lists", e); failed = true; }
     if (mine !== turn) return;
     clearTimeout(busyTimer); say(failed ? w.failed : "", failed);
     now = t; draw();
@@ -97,8 +145,10 @@ export function mount(ctx) {
     for (const b of el.querySelectorAll("[data-lst-tab]")) { const on = b.dataset.lstTab === tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on) $(".c3-lst-scroll").setAttribute("aria-labelledby", b.id); }
     const sts = ed.scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0)), sel = $("[data-lst=storey]");
     if (!sts.some(s => s.id === storey)) storey = "";
-    sel.innerHTML = `<option value="">${esc(S.WORDS[ui].all)}</option>` + sts.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""); sel.value = storey; sel.hidden = sts.length < 2;
+    sel.innerHTML = `<option value="">${esc(S.WORDS[ui].all)}</option>` + sts.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""); sel.value = storey; sel.hidden = sts.length < 2 || tab === "areas";
     $("[data-lst=sheet]").hidden = !dock.has("sheets");
+    // (the area table is the whole building's: nothing to search; it widens like the others)
+    $("[data-lst=find]").hidden = tab === "areas";
   }
 
   // ---------- the table ----------
@@ -113,7 +163,7 @@ export function mount(ctx) {
     for (const b of el.querySelectorAll("[data-lst=csv], [data-lst=copy], [data-lst=sheet]")) b.disabled = !now || !now.rows.length;
     if (!now) return;
     const any = now.rows.some(r => !r.kind && passes(r));
-    box.innerHTML = !now.rows.length ? `<p class="c3-lst-none">${esc(now.empty)}</p>` : !any ? `<p class="c3-lst-none">${esc(w.nothing)}</p>` : now.id === "quantities" ? metraj() : listed();
+    box.innerHTML = !now.rows.length ? `<p class="c3-lst-none">${esc(now.empty)}</p>` : now.id === "areas" ? areas() : !any ? `<p class="c3-lst-none">${esc(w.nothing)}</p>` : now.id === "quantities" ? metraj() : listed();
     box.scrollLeft = at[0]; box.scrollTop = at[1]; sideways();
     if (back && back.row) { const tr = [...box.querySelectorAll("tr[data-k]")].find(x => x.dataset.k === back.row); ((back.edit && tr?.querySelector(`[data-lst-edit=${back.edit}]`)) || tr?.querySelector("button") || tr)?.focus({ preventScroll: true }); }
     markSelected();
@@ -142,6 +192,13 @@ export function mount(ctx) {
     });
     const sum = now.sum && !storey && !query ? `<tfoot><tr>${cols.map(c => `<td class="${c.align === "right" ? "r" : ""}">${esc(now.sum[c.i])}</td>`).join("")}</tr></tfoot>` : "";
     return `<table class="${rooms ? "rooms" : "types"}"><thead><tr>${cols.map(th).join("")}</tr></thead><tbody>${body}</tbody>${sum}</table>`;
+  }
+  // the area table: storeys, their total, then the plot's figures under their own heading
+  function areas() {
+    const cols = now.cols, cell = (c, x) => `<td class="${c.align === "right" ? "r" : ""}">${esc(x)}</td>`;
+    const body = now.rows.map((r, i) => r.kind === "group" ? `<tr class="head"><th scope="rowgroup">${esc(r.cells[0])}</th>${cols.slice(1).map((c, k) => `<th scope="col" class="r">${esc(r.cells[k + 1])}</th>`).join("")}</tr>`
+      : r.kind === "sub" ? `<tr class="sub">${cols.map((c, k) => cell(c, r.cells[k])).join("")}</tr>` : tr(r, i, cols.map((c, k) => cell(c, r.cells[k])).join(""))).join("");
+    return `<table class="areas"><thead><tr>${cols.map(th).join("")}</tr></thead><tbody>${body}</tbody></table>${now.notes.map(x => `<p class="c3-lst-note">${esc(x)}</p>`).join("")}`;
   }
   // the elevations all at one scale: 2,40 m is 52 px
   const picture = (d) => (d ? `<svg viewBox="-14 -4 ${d.w + 28} ${d.h + 8}" width="${Math.round((d.w + 28) * 0.21)}" height="${Math.round((d.h + 8) * 0.21)}" aria-hidden="true">${d.body}</svg>` : "");
@@ -188,7 +245,11 @@ export function mount(ctx) {
     if (sts.length === 1 && sts[0]) { if (ed.inside !== sts[0]) ed.enter(sts[0]); ed.setView("plan"); }
     else { if (ed.inside) ed.enter(""); if (plan) ed.setView("persp"); ed.clearSection(); ed.setView("persp"); }
   }
-  function press(tr) { const r = now.rows[tr.dataset.i], ids = idsOf(r).filter(id => ed.scene.objects.some(o => o.id === id)); if (!ids.length) return;
+  function press(tr) {
+    const r = now.rows[tr.dataset.i];
+    // (the area table: a storey's row goes into it; the plot's figures show the plot)
+    if (now.id === "areas") { if (r.storeyId) { ed.enter(r.storeyId); if (ed.view !== "plan") ed.setView("plan"); ed.frameNext?.(); } else if (r.ids[0]) ed.showThings([r.ids[0]]); return; }
+    const ids = idsOf(r).filter(id => ed.scene.objects.some(o => o.id === id)); if (!ids.length) return;
     bring(ids);
     ed.select(ids); ed.frameAll();
   }
@@ -204,7 +265,7 @@ export function mount(ctx) {
   function onKey(e) {
     const t = e.target;
     const used = () => { e.preventDefault(); e.stopPropagation(); };
-    if (t.matches("[data-lst-tab]") && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) { const i = TABS.indexOf(tab); go(TABS[e.key === "Home" ? 0 : e.key === "End" ? 3 : (i + (e.key === "ArrowRight" ? 1 : 3)) % 4], true); used(); return; }
+    if (t.matches("[data-lst-tab]") && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) { const i = TABS.indexOf(tab); go(TABS[e.key === "Home" ? 0 : e.key === "End" ? TABS.length - 1 : (i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length], true); used(); return; }
     if (t.matches("[data-lst-edit]")) {
       if (e.key === "Enter") { t.blur(); el.contains(document.activeElement) || t.closest("tr")?.focus({ preventScroll: true }); used(); }
       else if (e.key === "Escape") { if (t.value !== t.defaultValue) t.value = t.defaultValue; const row = t.closest("tr"); t.blur(); row?.focus({ preventScroll: true }); used(); }
@@ -235,10 +296,12 @@ export function mount(ctx) {
     el.closest(".c3-dock").classList.toggle("c3-lst-wide", on && shownNow());
   }
   const fileName = () => (slug(ed.scene.doc?.project?.name || ctx.project?.current?.name) || ctx.fileBase()) + "_" + FILES[ui][tab] + ".csv";
-  function save() { if (now) ctx.download(new Blob([S.toCSV(now, ui, { storeyId: storey || null })], { type: "text/csv;charset=utf-8" }), fileName()); }
+  function save() { if (!now) return; const f = fileName(); ctx.download(new Blob([now.id === "areas" ? areaCSV(now, ui) : S.toCSV(now, ui, { storeyId: storey || null })], { type: "text/csv;charset=utf-8" }), f); say2(f); }
+  // a file went out: said, with its name (the shell's toast; neutral)
+  const say2 = (f) => { const t = (ui === "en" ? "Downloaded: " : "İndirildi: ") + f; if (/tone/.test(String(ctx.toast))) ctx.toast(t, { tone: "ok" }); else ctx.toast(t); };
   async function copy() {
     if (!now) return;
-    const text = S.toText(now, ui, { sep: "\t", storeyId: storey || null });
+    const text = now.id === "areas" ? areaCSV(now, ui).replace(/^\ufeff/, "").replace(ui === "en" ? /,/g : /;/g, "\t") : S.toText(now, ui, { sep: "\t", storeyId: storey || null });
     try { await navigator.clipboard.writeText(text); ctx.toast(w.copied); }
     catch {
       // (without the clipboard's permission: a hidden field, the old way)

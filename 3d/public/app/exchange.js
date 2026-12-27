@@ -13,37 +13,40 @@ import * as SC from "./scene.js";
 import * as U from "./units.js";
 import * as M from "./mesh.js";
 import { classify } from "./classify.js";
-import { safeName } from "./zip.js";
+import { fileSlug } from "./zip.js";
+import { say } from "./context.js";
 
 export const css = true;
 export const WORDS = {
   tr: {
-    title: "İndir", tip: "Çizimleri, modeli ve teslim klasörünü indir",
-    finished: "Bitmiş bina: {n} nesne", onscreen: "Ekranda görünen: {n} nesne", nothing: "Henüz yazılacak bir şey yok. Soldan bir araçla çizmeye başlayın.",
-    phase: "Ekranda aşama {p} var; dosyaya bitmiş bina yazılır.", filter: "Ekranda süzgeç açık; dosyaya binanın tamamı yazılır.", raw: "Ekranda kaba inşaat var; dosyaya bitmiş bina yazılır.", hidden: "{n} gizli nesne dosyaya girmez.",
-    folder: "Teslim klasörü (.zip)", folder_d: "Paftalar (hepsi tek PDF'te ve ayrı ayrı SVG), listeler, DXF, IFC ve proje dosyası tek klasörde.", folder_b: "Klasörü hazırla", pdf: "Yalnız paftaların PDF'i için: Pafta panelinde Seçilenleri PDF indir.", pdf_file: "paftalar",
-    ck: "Teslimden önce", ck_name: "Proje adı", ck_plot: "Ada / parsel", ck_sheets: "Paftalar", ck_audit: "Denetim", none: "yazılmamış", sheets_n: "{n} pafta", sheets_auto: "takım yok, kat planları yazılır", audit_ok: "açık engel yok", audit_n: "{n} açık engel", audit_kept: "{n} engel gerekçesiyle kabul edildi", audit_idle: "henüz denetlenecek bir şey yok", audit_warn: "{n} uyarı", audit_data: "{n} veri eksik", audit_plot: "parsel yok", go: "Aç", ck_idle: "Henüz yok", ck_warn: "Bakılmalı", ck_ok: "Tamam", ck_no: "Eksik",
+    title: "Teslim", tip: "İndir ve teslim et: pafta, DXF, IFC, klasör, video",
+    v_t: "Yapım süreci videosu (MP4)", v_d: "Bina aşama aşama yükselir, kamera çevresinde döner: sunum ve jüri için.", v_b: "Videoyu hazırla", other: "Diğer biçimler", other_d: "DXF, IFC, glTF, OBJ, STL ve proje dosyası; ayarlarıyla.", fix: "Düzelt", d_audit: "05_denetim", audit_file: "denetim", area_file: "alan-hesabi",
+    finished: "Bitmiş bina yazılır", onscreen: "Ekranda görünenler yazılır", nothing: "Henüz yazılacak bir şey yok. Soldan bir araçla çizmeye başlayın.",
+    phase: "Ekranda aşama {p} var; dosyaya bitmiş bina yazılır.", show_done: "Bitmiş binayı göster", filter: "Ekranda süzgeç açık; dosyaya binanın tamamı yazılır.", raw: "Ekranda kaba inşaat var; dosyaya bitmiş bina yazılır.", hidden: "{n} gizli nesne dosyaya girmez.",
+    folder: "Teslim klasörü (.zip)", folder_d: "Paftalar (tek PDF'te ve ayrı ayrı SVG ve DXF), listeler, alan hesabı, denetim raporu, IFC ve proje dosyası tek klasörde.", folder_b: "Klasörü hazırla", pdf: "Yalnız paftaların PDF'i için: Pafta panelinde Seçilenleri PDF indir.", pdf_file: "paftalar",
+    ck: "Teslimden önce", ck_name: "Proje adı", ck_plot: "Ada / parsel", ck_sheets: "Paftalar", ck_audit: "Denetim", none: "yazılmamış", sheets_n: "{n} pafta", sheets_auto: "takım yok, kat planları yazılır", audit_ok: "açık aykırılık yok", audit_n: "{n} açık aykırılık", audit_kept: "{n} aykırılık gerekçesiyle kabul edildi", audit_idle: "henüz denetlenecek bir şey yok", audit_warn: "{n} uyarı", audit_data: "{n} veri eksik", audit_plot: "parsel yok", go: "Git", ck_idle: "Henüz yok", ck_warn: "Bakılmalı", ck_ok: "Tamam", ck_no: "Eksik",
     dxf_d: "AutoCAD ve mühendisler için, gerçek ölçüde.", dxf_pick: "Paftalar", all: "Hepsi", dxf_none: "Çizilecek kat ya da pafta yok.", dxf_n: "{n} pafta seçili",
     model: "Model", in_model: "Dosyaya girenler", rebar: "Donatı dahil", furniture: "Mobilya", site: "Arazi ve çevre", visible: "Yalnız görünenler", visible_d: "Aşama ve süzgeç ekrandaki gibi; donatı ve iskele de görünüyorsa yazılır.",
     ifc_d: "ArchiCAD ve BIM için: katlar, türler, malzemeler.", ifc_more: "Bir nesnenin kimliği (GlobalId) her indirişte aynıdır. Yeniden serilen sıva ve kaplama yeni kimlik alır.", glb_d: "Görselleştirme, web, Blender.", obj_d: "Hemen her 3B program. Renkleriyle birlikte, küçük bir zip.", stl_d: "3B baskı. Yalnız kapalı gövdeler, milimetre.",
     json: "Proje dosyası (.json)", json_d: "3d.compu.tr'de yeniden açılır.", get: "İndir", get_f: "{f} indir",
-    working: "Hazırlanıyor", stop: "Durdur", stopped: "Durduruldu, dosya indirilmedi.", failed: "{f} hazırlanamadı.", missed: "Klasöre girmeyen: {l}", done: "{f} indirildi.", open_left: "{n} açık yüzey dışarıda kaldı.", stl_none: "Basılacak kapalı gövde yok.", still: "Önce süren iş bitsin ya da durdurun.",
+    working: "Hazırlanıyor", stop: "Durdur", stopped: "Durduruldu, dosya indirilmedi.", failed: "{f} hazırlanamadı.", missed: "Klasöre girmeyen: {l}", done: "İndirildi: {f}", open_left: "{n} açık yüzey dışarıda kaldı.", stl_none: "Basılacak kapalı gövde yok.", still: "Önce süren iş bitsin ya da durdurun.",
     s_plan: "{s} Planı", s_whole: "Plan", d_sheets: "01_paftalar", d_dxf: "02_dxf", d_lists: "03_listeler", d_model: "04_model", readme: "OKU.txt",
-    r_head: "Teslim klasörü", r_date: "Tarih", r_project: "Proje", r_plot: "Ada / Parsel", r_list: "İçindekiler", r_units: "Ölçü ve birimler", r_dxf: "DXF: AutoCAD R2000, gerçek ölçüde, 1 birim = 1 cm. Katmanlar: KESIT-BETON, KESIT-DUVAR, GORUNUS, KAPI, PENCERE, OLCU, AKS ve ötekiler.", r_ifc: "IFC: IFC4, metre. Kat, tür, malzeme ve mahal alanları içindedir. İskele, kalıp ve filizler yoktur.", r_glb: "GLB: metre, Y yukarı.", r_svg: "SVG: her pafta ayrı dosya, kağıt ölçüsünde (mm).", r_pdf: "PDF: bütün paftalar tek dosyada, her biri kendi kağıdında, gerçek ölçüde. Yazılar seçilip aranabilir; ölçü, mobilya, tarama gibi katmanlar PDF okuyucuda kapatılabilir. Kağıda basarken gerçek boyutu (yüzde 100) seçin.", r_csv: "CSV: Excel ve Numbers ile açılır.", r_json: "JSON: 3d.compu.tr'de Aç ile yeniden açılır.", r_audit: "Denetimde açık engel", r_missed: "Hazırlanamayanlar", r_note: "Statik hesap yerine geçmez; ölçüleri şantiyede doğrulayın.",
+    r_head: "Teslim klasörü", r_date: "Tarih", r_project: "Proje", r_plot: "Ada / Parsel", r_list: "İçindekiler", r_units: "Ölçü ve birimler", r_dxf: "DXF: AutoCAD R2000, gerçek ölçüde, 1 birim = 1 cm. Katmanlar: KESIT-BETON, KESIT-DUVAR, GORUNUS, KAPI, PENCERE, OLCU, AKS ve ötekiler.", r_ifc: "IFC: IFC4, metre. Kat, tür, malzeme ve mahal alanları içindedir. İskele, kalıp ve filizler yoktur.", r_glb: "GLB: metre, Y yukarı.", r_svg: "SVG: her pafta ayrı dosya, kağıt ölçüsünde (mm).", r_pdf: "PDF: bütün paftalar tek dosyada, her biri kendi kağıdında, gerçek ölçüde. Yazılar seçilip aranabilir; ölçü, mobilya, tarama gibi katmanlar PDF okuyucuda kapatılabilir. Kağıda basarken gerçek boyutu (yüzde 100) seçin.", r_csv: "CSV: Excel ve Numbers ile açılır.", r_json: "JSON: 3d.compu.tr'de Aç ile yeniden açılır.", r_audit: "Denetimde açık aykırılık", r_missed: "Hazırlanamayanlar", r_note: "Statik hesap yerine geçmez; ölçüleri şantiyede doğrulayın.",
   },
   en: {
-    title: "Download", tip: "Download the drawings, the model and the hand-in folder",
-    finished: "Finished building: {n} objects", onscreen: "On screen: {n} objects", nothing: "Nothing to write yet. Start drawing with a tool on the left.",
-    phase: "Phase {p} is on screen; the file holds the finished building.", filter: "A filter is on; the file holds the whole building.", raw: "The structural shell is on screen; the file holds the finished building.", hidden: "{n} hidden objects stay out of the file.",
-    folder: "Hand-in folder (.zip)", folder_d: "Sheets (all in one PDF, and each as an SVG), lists, DXF, IFC and the project file in one folder.", folder_b: "Prepare the folder", pdf: "For the sheets' PDF alone: Download the ticked ones as PDF in the Sheets panel.", pdf_file: "sheets",
-    ck: "Before the hand-in", ck_name: "Project name", ck_plot: "Block / plot", ck_sheets: "Sheets", ck_audit: "Checks", none: "not filled in", sheets_n: "{n} sheets", sheets_auto: "no set yet, floor plans are written", audit_ok: "no open failure", audit_n: "{n} open failures", audit_kept: "{n} failing accepted with a reason", audit_idle: "nothing to check yet", audit_warn: "{n} warnings", audit_data: "{n} data missing", audit_plot: "no plot", go: "Open", ck_idle: "Not yet", ck_warn: "To look at", ck_ok: "Done", ck_no: "Missing",
+    title: "Hand in", tip: "Download and hand in: sheets, DXF, IFC, the folder, the video",
+    v_t: "Construction video (MP4)", v_d: "The building rises phase by phase while the camera turns round it: for a presentation or a jury.", v_b: "Make the video", other: "Other formats", other_d: "DXF, IFC, glTF, OBJ, STL and the project file, with their options.", fix: "Fix", d_audit: "05_checks", audit_file: "checks", area_file: "area-table",
+    finished: "The finished building is written", onscreen: "What is on screen is written", nothing: "Nothing to write yet. Start drawing with a tool on the left.",
+    phase: "Phase {p} is on screen; the file holds the finished building.", show_done: "Show the finished building", filter: "A filter is on; the file holds the whole building.", raw: "The structural shell is on screen; the file holds the finished building.", hidden: "{n} hidden objects stay out of the file.",
+    folder: "Hand-in folder (.zip)", folder_d: "Sheets (in one PDF, and each as SVG and DXF), lists, the area table, the check report, IFC and the project file in one folder.", folder_b: "Prepare the folder", pdf: "For the sheets' PDF alone: Download the ticked ones as PDF in the Sheets panel.", pdf_file: "sheets",
+    ck: "Before the hand-in", ck_name: "Project name", ck_plot: "Block / plot", ck_sheets: "Sheets", ck_audit: "Checks", none: "not filled in", sheets_n: "{n} sheets", sheets_auto: "no set yet, floor plans are written", audit_ok: "no open breach", audit_n: "{n} open breaches", audit_kept: "{n} breaches accepted with a reason", audit_idle: "nothing to check yet", audit_warn: "{n} warnings", audit_data: "{n} data missing", audit_plot: "no plot", go: "Go", ck_idle: "Not yet", ck_warn: "To look at", ck_ok: "Done", ck_no: "Missing",
     dxf_d: "For AutoCAD and the engineers, at real size.", dxf_pick: "Sheets", all: "All", dxf_none: "No storey or sheet to draw.", dxf_n: "{n} sheets ticked",
     model: "Model", in_model: "What goes in", rebar: "With starter bars", furniture: "Furniture", site: "Site and surroundings", visible: "Only what is on screen", visible_d: "Phase and filter as on screen; starter bars and scaffold too when they show.",
     ifc_d: "For ArchiCAD and BIM: storeys, types, materials.", ifc_more: "An object keeps its id (GlobalId) in every download. A coat that is laid again gets a new one.", glb_d: "Visualisation, web, Blender.", obj_d: "Nearly every 3D program. With its colours, in a small zip.", stl_d: "3D printing. Closed solids only, millimetres.",
     json: "Project file (.json)", json_d: "Opens again in 3d.compu.tr.", get: "Download", get_f: "Download {f}",
-    working: "Preparing", stop: "Stop", stopped: "Stopped, nothing was downloaded.", failed: "Could not prepare {f}.", missed: "Left out of the folder: {l}", done: "{f} downloaded.", open_left: "{n} open surfaces were left out.", stl_none: "No closed solid to print.", still: "Let the running job finish, or stop it.",
+    working: "Preparing", stop: "Stop", stopped: "Stopped, nothing was downloaded.", failed: "Could not prepare {f}.", missed: "Left out of the folder: {l}", done: "Downloaded: {f}", open_left: "{n} open surfaces were left out.", stl_none: "No closed solid to print.", still: "Let the running job finish, or stop it.",
     s_plan: "{s} Plan", s_whole: "Plan", d_sheets: "01_sheets", d_dxf: "02_dxf", d_lists: "03_lists", d_model: "04_model", readme: "README.txt",
-    r_head: "Hand-in folder", r_date: "Date", r_project: "Project", r_plot: "Block / Plot", r_list: "Contents", r_units: "Sizes and units", r_dxf: "DXF: AutoCAD R2000, real size, 1 unit = 1 cm. Layers: CUT-CONCRETE, CUT-WALL, SEEN, DOOR, WINDOW, DIMENSION, AXIS and others.", r_ifc: "IFC: IFC4, metres. Holds storeys, types, materials and room areas. No scaffold, formwork or starter bars.", r_glb: "GLB: metres, Y up.", r_svg: "SVG: each sheet a file of its own, at paper size (mm).", r_pdf: "PDF: all the sheets in one file, each on its own paper, at true size. The text can be selected and searched; layers such as dimensions, furniture and hatches can be turned off in a PDF reader. To put it on paper, choose actual size (100 percent).", r_csv: "CSV: opens in Excel and Numbers.", r_json: "JSON: opens again in 3d.compu.tr with Open.", r_audit: "Open failures in the checks", r_missed: "Could not be prepared", r_note: "Not a structural calculation; check the sizes on site.",
+    r_head: "Hand-in folder", r_date: "Date", r_project: "Project", r_plot: "Block / Plot", r_list: "Contents", r_units: "Sizes and units", r_dxf: "DXF: AutoCAD R2000, real size, 1 unit = 1 cm. Layers: CUT-CONCRETE, CUT-WALL, SEEN, DOOR, WINDOW, DIMENSION, AXIS and others.", r_ifc: "IFC: IFC4, metres. Holds storeys, types, materials and room areas. No scaffold, formwork or starter bars.", r_glb: "GLB: metres, Y up.", r_svg: "SVG: each sheet a file of its own, at paper size (mm).", r_pdf: "PDF: all the sheets in one file, each on its own paper, at true size. The text can be selected and searched; layers such as dimensions, furniture and hatches can be turned off in a PDF reader. To put it on paper, choose actual size (100 percent).", r_csv: "CSV: opens in Excel and Numbers.", r_json: "JSON: opens again in 3d.compu.tr with Open.", r_audit: "Open breaches in the checks", r_missed: "Could not be prepared", r_note: "Not a structural calculation; check the sizes on site.",
   },
 };
 
@@ -81,10 +84,9 @@ export function auditSays(c, plot, W) {
 }
 
 // ---------- names, tables, the folder ----------
-const TR = { ı: "i", İ: "i", ğ: "g", Ğ: "g", ş: "s", Ş: "s", ç: "c", Ç: "c", ö: "o", Ö: "o", ü: "u", Ü: "u" };
-export const slug = (s, or = "model") => safeName(String(s ?? "").replace(/[ıİğĞşŞçÇöÖüÜ]/g, c => TR[c]).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-"), or);
+export const slug = (s, or = "model") => fileSlug(s, or);
 const fill = (s, o) => U.one(s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m)));
-export const sheetFile = (base, x) => [base, x.no ? safeName(x.no) : "", slug(x.title, "pafta") + (x.scale ? "_1-" + x.scale : "")].filter(Boolean).join("_");
+export const sheetFile = (base, x) => [base, x.no ? fileSlug(x.no, "", { keepCase: true }) : "", slug(x.title, "pafta") + (x.scale ? "_1-" + x.scale : "")].filter(Boolean).join("_");
 // files: [name, ...]; facts: {project, plot, date, audit, missed}
 export function readmeText(W, files, { project, plot, date, audit, missed = [] }) {
   const has = (ext) => files.some(f => f.endsWith(ext)), l = [W.r_head, "=".repeat(W.r_head.length), "", `${W.r_project}: ${project || "-"}`, `${W.r_plot}: ${plot || "-"}`, `${W.r_date}: ${date}`, ...(audit == null ? [] : [`${W.r_audit}: ${audit}`]), "",
@@ -143,7 +145,7 @@ export function mount(ctx) {
       const scene = SC.cloneScene(ed.scene), marks = (() => { try { return sch?.marks?.(scene, ui) || null; } catch { return null; } })();
       const file = await make(scene, busy, { marks, sch });
       if (ac.signal.aborted) throw stopped();
-      if (file) { ctx.download(file.blob, file.name); ctx.toast([fill(W.done, { f: file.name }), file.note].filter(Boolean).join(" "), !!file.bad); ctx.reportExport(file.kind); }
+      if (file) { ctx.download(file.blob, file.name); say(ctx, [fill(W.done, { f: file.name }), file.note].filter(Boolean).join(" "), { tone: file.bad ? "warn" : "ok" }); ctx.reportExport(file.kind); }
     } catch (e) {
       if (e.name === "AbortError") ctx.toast(W.stopped); else { console.error(e); ctx.toast(fill(W.failed, { f: label }), true); }
     } finally {
@@ -178,7 +180,9 @@ export function mount(ctx) {
       return { kind: "stl", name: base() + ".stl", blob: X.stl(closed), note: open ? fill(W.open_left, { n: open }) : "" };
     }),
     // (Cmd+S does the same)
-    json: () => { if (ctx.project?.saveFile) { ctx.project.saveFile(); return; } ctx.download(text(JSON.stringify(SC.toJSON(ed.scene), null, 1), "application/json"), base() + ".json"); ctx.toast(fill(W.done, { f: base() + ".json" })); },
+    json: () => { if (ctx.project?.saveFile) { ctx.project.saveFile(); return; } ctx.download(text(JSON.stringify(SC.toJSON(ed.scene), null, 1), "application/json"), base() + ".json"); say(ctx, fill(W.done, { f: base() + ".json" }), { tone: "ok" }); },
+    // the construction video: the shell's film dialog (ui.js ctx.film), when it is there
+    video: () => ctx.film?.video?.(),
     zip: () => job(W.folder, folder),
   };
   // everything for the hand-in: always the finished building, whatever the boxes for the model files say
@@ -198,6 +202,9 @@ export function mount(ctx) {
       files.splice(files.filter(f => f.name.startsWith(W.d_sheets + "/")).length, 0, { name: `${W.d_sheets}/${b}_${W.pdf_file}.pdf`, data: bytes });
     });
     if (sch?.tables && sch.toCSV) await step("CSV", async () => { await run.tick(0.62); for (const t of await sch.tables(scene, ui)) if (t.rows.length) files.push({ name: `${W.d_lists}/${b}_${slug(t.title, t.id)}.csv`, data: sch.toCSV(t, ui) }); });
+    // the area / FAR table (lists.js) and the check report (audit.js), as the municipality asks for them
+    await step(W.area_file, async () => { const L = await optional("lists"); if (!L?.areaTable) return; const t = await L.areaTable(scene, ui); if (t.rows.length) files.push({ name: `${W.d_lists}/${W.area_file}.csv`, data: L.areaCSV(t, ui) }); });
+    if (ctx.audit?.pdfBytes) await step(W.ck_audit, async () => { await run.tick(0.66); const bytes = await ctx.audit.pdfBytes(); if (bytes) files.push({ name: `${W.d_audit}/${W.audit_file}.pdf`, data: bytes }); });
     await step("IFC", async () => { files.push({ name: `${W.d_model}/${b}.ifc`, data: await ifcOf(scene, run.part(0.7, 0.85), marks, o) }); });
     await step("GLB", async () => { await run.tick(0.86); const { X, tree } = await treeOf(scene, marks, o); files.push({ name: `${W.d_model}/${b}.glb`, data: new Uint8Array(await (await X.glb(tree)).arrayBuffer()) }); });
     await run.tick(0.95);
@@ -214,13 +221,14 @@ export function mount(ctx) {
   const check = (k, tip = "") => `<label class="c3-out-ck"><input type="checkbox" data-opt="${k}"${pick[k] ? " checked" : ""}><span>${w(k)}${tip ? ` <small class="c3-muted">${tip}</small>` : ""}</span></label>`;
   function build(box) {
     el = box; box.classList.add("c3-out");
-    box.innerHTML = `<div class="c3-out-what" role="status"></div>
-      <section class="c3-out-folder"><h3>${w("folder")}</h3><p class="c3-muted">${w("folder_d")}</p><h4>${w("ck")}</h4><ul class="c3-out-list"></ul><button type="button" class="c3-out-main" data-out="zip">${w("folder_b")}</button><p class="c3-muted" data-pdf hidden>${w("pdf")}</p></section>
+    box.innerHTML = `<section class="c3-out-folder"><h3>${w("folder")}</h3><p class="c3-muted">${w("folder_d")}</p><div class="c3-out-what" role="status"></div><h4>${w("ck")}</h4><ul class="c3-out-list"></ul><button type="button" class="c3-out-main" data-out="zip">${w("folder_b")}</button><p class="c3-muted" data-pdf hidden>${w("pdf")}</p></section>
+      <section class="c3-out-video" data-video hidden><div><h3>${w("v_t")}</h3><p class="c3-muted">${w("v_d")}</p></div><button type="button" class="c3-out-main c3-out-second" data-out="video">${w("v_b")}</button></section>
+      <details class="c3-out-other"><summary><b>${w("other")}</b> <small class="c3-muted">${w("other_d")}</small></summary>
       ${row("dxf", "DXF", w("dxf_d"), `<details class="c3-out-more"><summary></summary><div class="c3-out-sheets"></div></details>`)}
       <fieldset class="c3-out-opts"><legend>${w("model")}: ${w("in_model").toLocaleLowerCase(ui)}</legend>${check("furniture")}${check("site")}${check("rebar")}${check("visible", w("visible_d"))}</fieldset>
-      ${row("ifc", "IFC", w("ifc_d"), `<p class="c3-muted c3-out-more">${w("ifc_more")}</p>`)}${row("glb", "glTF", w("glb_d"))}${row("obj", "OBJ", w("obj_d"))}${row("stl", "STL", w("stl_d"))}${row("json", w("json"), w("json_d"))}
+      ${row("ifc", "IFC", w("ifc_d"), `<p class="c3-muted c3-out-more">${w("ifc_more")}</p>`)}${row("glb", "glTF", w("glb_d"))}${row("obj", "OBJ", w("obj_d"))}${row("stl", "STL", w("stl_d"))}${row("json", w("json"), w("json_d"))}</details>
       <div class="c3-out-run" hidden><b role="status"></b><progress max="1" value="0"></progress><button type="button" class="c3-mini">${w("stop")}</button></div>`;
-    box.addEventListener("click", (e) => { const b = e.target.closest("[data-out]"), go = e.target.closest("[data-go]"); if (b) MAKE[b.dataset.out](); else if (go) { if (go.dataset.go === "project" && ctx.openProject) ctx.openProject("info", go.dataset.f.split(",")); else dock.open(go.dataset.go); } });
+    box.addEventListener("click", (e) => { const b = e.target.closest("[data-out]"), go = e.target.closest("[data-go]"); if (b) MAKE[b.dataset.out](); else if (e.target.closest("[data-finished]")) { ctx.film.finished(); draw(); } else if (go) { if (go.dataset.go === "project" && ctx.openProject) ctx.openProject("info", go.dataset.f.split(",")); else dock.open(go.dataset.go); } });
     box.addEventListener("change", (e) => {
       const { opt, sheet, every } = e.target.dataset, on = e.target.checked;
       if (opt) pick[opt] = on; else if (sheet) on ? off.delete(sheet) : off.add(sheet); else if (every != null) for (const x of box.querySelectorAll("[data-sheet]")) { x.checked = on; on ? off.delete(x.dataset.sheet) : off.add(x.dataset.sheet); } else return;
@@ -233,23 +241,27 @@ export function mount(ctx) {
   function draw(keep) {
     if (!el) return;
     const scene = ed.scene, { things, hidden } = chosen(scene), p = project(), P = ed.phaseList?.().length || 99, at = ed.phase, staged = at && at < P, notes = [];
-    if (!pick.visible && things) { if (staged) notes.push(w("phase", { p: at })); else if (ed.wallView === "raw") notes.push(w("raw")); if (ed.viewFilter) notes.push(w("filter")); if (hidden) notes.push(w("hidden", { n: hidden })); }
-    const says = things ? `<b>${w(pick.visible ? "onscreen" : "finished", { n: things })}</b>${notes.map(n => `<span>${n}</span>`).join("")}` : `<span>${w("nothing")}</span>`, box = el.querySelector(".c3-out-what");
+    if (!pick.visible && things) { if (staged) notes.push(w("phase", { p: at }) + (ctx.film?.finished ? ` <button type="button" class="c3-linkbtn" data-finished>${w("show_done")}</button>` : "")); else if (ed.wallView === "raw") notes.push(w("raw")); if (ed.viewFilter) notes.push(w("filter")); if (hidden) notes.push(w("hidden", { n: hidden })); }
+    // (what goes out is said in the card's own line; here only what differs from the screen, or that nothing is there yet)
+    const says = things ? notes.map(n => `<span>${n}</span>`).join("") : `<span>${w("nothing")}</span>`, box = el.querySelector(".c3-out-what");
     if (box.dataset.says !== says) { box.dataset.says = says; box.innerHTML = says; }
     const list = sheetList(scene), set = madeSet(scene), named = realName(name()), au = things ? auditSays(ctx.audit?.counts?.(), scene.objects.some(o => o.kind === "parcel"), W) : ["idle", W.audit_idle];
     const items = [["project", "ck_name", named, named || W.none], ["project", "ck_plot", p.ada && p.parsel, [p.ada, p.parsel].filter(Boolean).join(" / ") || W.none], ["sheets", "ck_sheets", things || set ? set : "idle", set ? fill(W.sheets_n, { n: list.length }) : W.sheets_auto], ...(ctx.audit ? [["audit", "ck_audit", ...au]] : [])];
-    el.querySelector(".c3-out-list").innerHTML = items.map(([id, k, ok, v]) => `<li data-ok="${ok === "idle" || ok === "warn" ? ok : !!ok}"><i aria-label="${w(ok === "idle" ? "ck_idle" : ok === "warn" ? "ck_warn" : ok ? "ck_ok" : "ck_no")}" role="img">${ok === "idle" ? "–" : ok && ok !== "warn" ? "✓" : "!"}</i><span>${w(k)}<small>${esc(v)}</small></span>${dock.has(id) ? `<button type="button" class="c3-mini" data-go="${id}"${id === "project" ? ` data-f="${k === "ck_name" ? "name" : "ada,parsel"}"` : ""} aria-label="${w(k)}: ${w("go")}">${w("go")}</button>` : ""}</li>`).join("");
+    el.querySelector(".c3-out-list").innerHTML = items.map(([id, k, ok, v]) => `<li data-ok="${ok === "idle" || ok === "warn" ? ok : !!ok}"><i aria-label="${w(ok === "idle" ? "ck_idle" : ok === "warn" ? "ck_warn" : ok ? "ck_ok" : "ck_no")}" role="img">${ok === "idle" ? "–" : ok && ok !== "warn" ? "✓" : "!"}</i><span>${w(k)}<small>${esc(v)}</small></span>${dock.has(id) ? `<button type="button" class="c3-mini" data-go="${id}"${id === "project" ? ` data-f="${k === "ck_name" ? "name" : "ada,parsel"}"` : ""} aria-label="${w(k)}: ${w(ok === "warn" || !ok ? "fix" : "go")}">${w(ok === "warn" || !ok ? "fix" : "go")}</button>` : ""}</li>`).join("");
     for (const k of ["furniture", "site", "rebar"]) el.querySelector(`[data-opt="${k}"]`).disabled = pick.visible;
     el.querySelector("[data-pdf]").hidden = !dock.has("sheets");
     const lines = list.filter(x => x.drawn), on = lines.filter(x => !off.has(x.id)).length, more = el.querySelector(".c3-out-row details");
     more.hidden = !lines.length; more.querySelector("summary").textContent = fill(W.dxf_n, { n: on });
     if (!keep) more.querySelector("div").innerHTML = (lines.length > 1 ? `<label class="c3-out-ck"><input type="checkbox" data-every><span>${w("all")}</span></label>` : "") + lines.map(x => `<label class="c3-out-ck"><input type="checkbox" data-sheet="${esc(x.id)}"${off.has(x.id) ? "" : " checked"}><span>${x.no ? `<b>${esc(x.no)}</b> ` : ""}${esc(x.title)}</span></label>`).join("");
     const every = more.querySelector("[data-every]"); if (every) { every.checked = on === lines.length; every.indeterminate = on > 0 && on < lines.length; }
-    for (const b of el.querySelectorAll("[data-out]")) b.disabled = !things || (b.dataset.out === "dxf" && !on);
+    for (const b of el.querySelectorAll("[data-out]")) b.disabled = (b.dataset.out !== "video" && !things) || (b.dataset.out === "dxf" && !on);
+    // (the video: when the shell has the film, and there is a building to film)
+    el.querySelector("[data-video]").hidden = !ctx.film?.video || !things;
   }
   // after a change, when the tool has a moment and the panel is open
   let timer = 0; const later = () => { clearTimeout(timer); if (el && dock.current === "out") timer = setTimeout(() => (ed.dragging || busy ? later() : draw()), 250); };
   for (const ev of ["change", "phase", "wallview", "doc", "load", "filter"]) ed.on(ev, later);
   dock.add({ id: "out", order: 80, title: W.title, tip: W.tip, mount: build, onOpen: () => draw() });
+  ctx.commands.push({ id: "out_video", title: W.v_t, group: W.title, when: () => !!ctx.film?.video, run: () => ctx.film.video() });
   for (const [k, t] of [["zip", W.folder], ["dxf", "DXF"], ["ifc", "IFC"], ["glb", "glTF"], ["obj", "OBJ"], ["stl", "STL"]]) ctx.commands.push({ id: "out_" + k, title: fill(W.get_f, { f: t }), group: W.title, run: () => { dock.open("out"); MAKE[k](); } });
 }

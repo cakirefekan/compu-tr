@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lisanslar ve kaynak kodu - 3d.compu.tr</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://3d.compu.tr/licenses/">
+<!-- the tool's theme (Ayarlar > Tema: compu3d:theme), else the system's; read before the page is drawn -->
+<script>try { const t = localStorage.getItem("compu3d:theme"); if (t === "light" || t === "dark") document.documentElement.style.colorScheme = t; } catch { /* no storage */ }</script>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2.5rem auto; padding: 0 1.25rem; overflow-wrap: break-word; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; margin-top: 2rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  td, th { text-align: left; vertical-align: top; padding: .45rem .6rem; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+  td:last-child { min-width: 7.5rem; }
+  a { color: inherit; } .en { opacity: .8; } small { opacity: .8; }
+  @media (max-width: 30rem) { body { margin: 1.5rem auto; padding: 0 .9rem; } td, th { padding: .45rem .35rem; } }
+</style>
+</head>
+<body>
+<p><a href="/">← 3d.compu.tr</a></p>
+
+<!-- What 3d.compu.tr sends to a visitor's browser (everything under 3d/public), with each component's own
+     licence text beside this page; 3d/tests/licenses.test.mjs checks that every link here leads to a file -->
+<section lang="tr">
+<h1>Lisanslar ve kaynak kodu</h1>
+<p>3d.compu.tr açık kaynaktır. Bütün kaynak kodu, compu.tr deposunun <code>3d/</code> klasöründedir:
+<a href="https://github.com/cakirefekan/compu-tr">github.com/cakirefekan/compu-tr</a>.</p>
+<p>3d.compu.tr ile yaptığınız projeler size aittir: modeller, paftalar ve indirdiğiniz dosyalar (PDF, DXF, IFC, STL,
+glTF, OBJ, video, proje dosyası). Aşağıdaki lisanslar aracın kendisi içindir, projelerinizi bağlamaz. PDF'lere gömülen
+Liberation Sans yazı tipinin lisansı, yazı tipinin belgelere gömülmesine izin verir; belgeleriniz bu lisansa tabi olmaz.</p>
+
+<h2>Bileşenler</h2>
+<table>
+<tr><th>Bileşen</th><th>Lisans</th></tr>
+<tr><td>3d.compu.tr'nin kendi kodu, örnek ev, simge ve önizleme resmi
+  (<a href="https://github.com/cakirefekan/compu-tr/tree/main/3d">kaynak</a>)</td><td><a href="/licenses/Apache-2.0.txt">Apache License 2.0</a></td></tr>
+<tr><td>three.js 0.188.0 (3B görünüm) ve eklentileri: OrbitControls, TransformControls, LineSegments2, LineSegmentsGeometry, LineMaterial,
+  STLExporter, GLTFExporter; three.js yazarları (<a href="https://github.com/mrdoob/three.js">kaynak</a>)</td><td><a href="/licenses/three.js-MIT.txt">MIT</a></td></tr>
+<tr><td>three-mesh-bvh 0.10.1 (hızlı seçme), Garrett Johnson (<a href="https://github.com/gkjohnson/three-mesh-bvh">kaynak</a>)</td><td><a href="/licenses/three-mesh-bvh-MIT.txt">MIT</a></td></tr>
+<tr><td>manifold-3d 4.0.0 (birleştirme ve çıkarma, WebAssembly; yalnızca kullanıldığında yüklenir)
+  (<a href="https://github.com/elalish/manifold">kaynak</a>)</td><td><a href="/licenses/Apache-2.0.txt">Apache License 2.0</a></td></tr>
+<tr><td><small>manifold'un içinde: dışbükey örtü (quickhull.cpp) ve vektör kütüphanesi (linalg.h), manifold'un kendi dosyaları; Antti Kuukka'nın
+  <a href="https://github.com/akuukka/quickhull">QuickHull</a>'una ve Sterling Orsten'in <a href="https://github.com/sgorsten/linalg">linalg.h</a>'sine (ikisi de kamu malı) dayanır</small></td><td><small><a href="/licenses/Apache-2.0.txt">Apache License 2.0</a> (manifold ile birlikte)</small></td></tr>
+<tr><td><small>manifold'un içinde: Emscripten'in çalışma zamanı ve C kütüphanesi (musl tabanlı)
+  (<a href="https://github.com/emscripten-core/emscripten">kaynak</a>)</small></td><td><small><a href="/licenses/Emscripten-LICENSE.txt">MIT</a> (Emscripten, MIT ya da University of Illinois/NCSA ile de sunulur);
+  musl: <a href="/licenses/musl-COPYRIGHT.txt">MIT</a> (<a href="https://musl.libc.org/">kaynak</a>)</small></td></tr>
+<tr><td><small>manifold'un içinde: LLVM libc++ ve libc++abi (<a href="https://github.com/llvm/llvm-project">kaynak</a>)</small></td><td><small>Apache License 2.0, LLVM istisnasıyla</small></td></tr>
+<tr><td>Liberation Sans 2.1.5 (PDF'lerin yazı tipi; yalnızca PDF yapılırken yüklenir), Red Hat ve Google
+  (<a href="https://github.com/liberationfonts/liberation-fonts">kaynak</a>)</td><td><a href="/licenses/LiberationSans-OFL-1.1.txt">SIL Open Font License 1.1</a></td></tr>
+</table>
+</section>
+
+<section lang="en" class="en">
+<h2>Licences and source code</h2>
+<p>3d.compu.tr is open source. All of its source is in the <code>3d/</code> folder of the compu.tr repository:
+<a href="https://github.com/cakirefekan/compu-tr">github.com/cakirefekan/compu-tr</a>.</p>
+<p>The projects you make with 3d.compu.tr are yours: the models, the sheets and the files you download (PDF, DXF, IFC,
+STL, glTF, OBJ, video, the project file). The licences below are for the tool itself and do not bind your projects. The
+licence of Liberation Sans, the typeface embedded in the PDFs, allows it to be embedded in documents; your documents do
+not come under it.</p>
+
+<h2>Components</h2>
+<table>
+<tr><th>Component</th><th>Licence</th></tr>
+<tr><td>3d.compu.tr's own code, the example house, the icon and the preview picture
+  (<a href="https://github.com/cakirefekan/compu-tr/tree/main/3d">source</a>)</td><td><a href="/licenses/Apache-2.0.txt">Apache License 2.0</a></td></tr>
+<tr><td>three.js 0.188.0 (the 3D view) and its add-ons OrbitControls, TransformControls, LineSegments2, LineSegmentsGeometry, LineMaterial,
+  STLExporter, GLTFExporter; the three.js authors (<a href="https://github.com/mrdoob/three.js">source</a>)</td><td><a href="/licenses/three.js-MIT.txt">MIT</a></td></tr>
+<tr><td>three-mesh-bvh 0.10.1 (fast picking), Garrett Johnson (<a href="https://github.com/gkjohnson/three-mesh-bvh">source</a>)</td><td><a href="/licenses/three-mesh-bvh-MIT.txt">MIT</a></td></tr>
+<tr><td>manifold-3d 4.0.0 (union and difference, WebAssembly; loaded only when used)
+  (<a href="https://github.com/elalish/manifold">source</a>)</td><td><a href="/licenses/Apache-2.0.txt">Apache License 2.0</a></td></tr>
+<tr><td><small>Inside manifold: the convex hull (quickhull.cpp) and the vector library (linalg.h), manifold's own files, based on Antti Kuukka's
+  <a href="https://github.com/akuukka/quickhull">QuickHull</a> and Sterling Orsten's <a href="https://github.com/sgorsten/linalg">linalg.h</a> (both public domain)</small></td><td><small><a href="/licenses/Apache-2.0.txt">Apache License 2.0</a> (with manifold)</small></td></tr>
+<tr><td><small>Inside manifold: Emscripten's runtime and C library (based on musl)
+  (<a href="https://github.com/emscripten-core/emscripten">source</a>)</small></td><td><small><a href="/licenses/Emscripten-LICENSE.txt">MIT</a> (Emscripten is also offered under University of Illinois/NCSA);
+  musl: <a href="/licenses/musl-COPYRIGHT.txt">MIT</a> (<a href="https://musl.libc.org/">source</a>)</small></td></tr>
+<tr><td><small>Inside manifold: LLVM libc++ and libc++abi (<a href="https://github.com/llvm/llvm-project">source</a>)</small></td><td><small>Apache License 2.0 with LLVM Exceptions</small></td></tr>
+<tr><td>Liberation Sans 2.1.5 (the PDFs' typeface; loaded only when a PDF is made), Red Hat and Google
+  (<a href="https://github.com/liberationfonts/liberation-fonts">source</a>)</td><td><a href="/licenses/LiberationSans-OFL-1.1.txt">SIL Open Font License 1.1</a></td></tr>
+</table>
+</section>
+<!-- in English first for a reader whose tool is in English (Ayarlar > Dil: compu3d:lang), else as the browser's languages say -->
+<script>
+  try {
+    const l = localStorage.getItem("compu3d:lang") || ((navigator.languages || [navigator.language || "tr"]).some(x => /^tr\b/i.test(x)) ? "tr" : "en");
+    if (l === "en") { const en = document.querySelector("section.en"), h = en.querySelector("h2"), h1 = document.createElement("h1"); h1.textContent = h.textContent; h.replaceWith(h1); en.classList.remove("en"); document.querySelector("section[lang=tr]").before(en); document.querySelector("section[lang=tr] h1").outerHTML = "<h2>Lisanslar ve kaynak kodu</h2>"; document.querySelector("section[lang=tr]").classList.add("en"); document.documentElement.lang = "en"; document.title = "Licences and source code - 3d.compu.tr"; }
+  } catch { /* stays in Turkish first */ }
+</script>
+</body>
+</html>

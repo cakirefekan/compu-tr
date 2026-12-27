@@ -117,6 +117,10 @@ button, input, select { font: inherit; color: inherit; }
 .c3-secbar input[type=range] { width: 96px; accent-color: var(--accent); }
 .c3-toast { position: absolute; left: 50%; bottom: calc(12px + var(--film, 0px) + var(--toolline, 0px) + var(--secbar, 0px)); transform: translateX(-50%); z-index: 4; max-width: calc(100% - 24px); padding: 7px 14px; border-radius: 8px; background: var(--tip); color: var(--tip-text); font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .c3-toast.bad { background: var(--bad); color: var(--on-bad); }
+.c3-toast.warn { background: var(--warn-bg); color: var(--text); border: 1px solid var(--warn); }
+.c3-toast:not([hidden]) { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.c3-toastbtn { flex: none; padding: 3px 10px; border: 1px solid currentColor; border-radius: 6px; background: transparent; color: inherit; font: 600 12.5px/1.3 system-ui, sans-serif; cursor: pointer; }
+.c3-toastbtn:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
 .c3-fail { padding: 2em; }
 .c3-box { position: absolute; z-index: 3; pointer-events: none; border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .c3-box.crossing { border-style: dashed; border-color: #2fae6a; background: rgba(47, 174, 106, .1); }
@@ -223,6 +227,7 @@ button, input, select { font: inherit; color: inherit; }
 .c3-hint { flex: 1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c3-valuebox { display: flex; align-items: center; gap: 6px; }
 .c3-valuebox span { color: var(--muted); }
+.c3-value::placeholder { color: transparent; }   /* (the word beside it says it; where that word is gone, the box says it) */
 .c3-value { width: 96px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-variant-numeric: tabular-nums; }
 .c3-snap { display: inline-grid; place-items: center; width: 30px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; color: var(--muted); }
 .c3-snap.on { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
@@ -248,6 +253,7 @@ button, input, select { font: inherit; color: inherit; }
 @media (max-width: 760px) {
   .c3-bar .c3-b span { display: none; }
   .c3-valuebox span { display: none; }
+  .c3-value::placeholder { color: var(--muted); }
 }
 @media (max-width: 620px) {
   .c3-panel { position: absolute; right: 0; top: 0; bottom: 0; z-index: 6; box-shadow: -4px 0 16px rgba(0,0,0,.12); }
@@ -352,6 +358,19 @@ button, input, select { font: inherit; color: inherit; }
   .c3-toolline .c3-mini { min-height: 36px; margin: 0; padding: 2px 12px; font-size: 13px; }
   .c3-tooling .c3-hint { visibility: hidden; }
 }
+/* a phone with a tool on: its line sits in the status row beside the value box, and the plan's cut is one line, its
+   height only (the section tool keeps the whole bar) */
+@media (max-width: 620px) {
+  .c3-status > .c3-toolline:not([hidden]) { position: static; flex: 1 1 auto; min-width: 0; max-width: 100%; flex-wrap: wrap; gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 12.5px; }
+  .c3-status:has(> .c3-toolline:not([hidden])) { flex-wrap: wrap; row-gap: 4px; }
+  .c3-status > .c3-toolline p { flex: 1 1 auto; min-width: 120px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.25; }
+  .c3-status > .c3-toolline > div { flex: 0 1 auto; gap: 4px; }
+  .c3-status > .c3-toolline .c3-mini { min-height: 34px; padding: 2px 8px; }
+  .c3-status:has(> .c3-toolline:not([hidden])) .c3-hint { display: none; }
+  .c3:not(.c3-embed) .c3-status:has(> .c3-toolline:not([hidden])) .c3-value { width: 52px; }
+  .c3.c3-secfold:not(.c3-embed) .c3-secbar > :not(.c3-secpos):not([data-sec="minus"]):not([data-sec="plus"]):not(input[type=range]) { display: none; }
+  .c3.c3-secfold:not(.c3-embed) .c3-secbar::after { content: none; }
+}
 /* a message over the sheet or the dock that lies on the view */
 @media (max-width: 760px) { .c3:not(.c3-embed) .c3-main:has(> .c3-dock:not([hidden])) .c3-toast { bottom: calc(45% + 10px); } }
 @media (max-width: 620px) { .c3:not(.c3-embed)[data-sheet] .c3-toast { bottom: calc(45% + 10px); } }
@@ -385,21 +404,25 @@ button, input, select { font: inherit; color: inherit; }
 .c3-dockpanel h2 { margin: 0; font-size: 14px; outline: none; }
 .c3-dockpanel h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .c3-dockbody { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 12px; }
-/* a bar too narrow for its buttons is moved sideways (not in a frame, whose bar is short) */
-@media (max-width: 1100px) { .c3:not(.c3-embed) .c3-bar { overflow-x: auto; scrollbar-width: none; } .c3:not(.c3-embed) .c3-bar > :not(.c3-sp) { flex: none; } }
+/* (a bar too narrow for its buttons does not scroll sideways: its steps fold into one menu under 1100 px, see the shell) */
 /* narrow: the panel is a sheet over the lower part of the view; the route keeps its words, it has no icons */
 @media (max-width: 760px) {
   .c3-bar .c3-route .c3-b span { display: inline; }
   .c3:not(.c3-embed) .c3-main { position: relative; }
   .c3-dock { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; width: auto; z-index: 7; border: 0; border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.12); }
+  /* (every dock the same 45 %, Teslim too: the model stays in sight above, the panel scrolls itself; Listeler a little more, lists.css) */
+  .c3:not(.c3-embed) .c3-main > .c3-dock { height: 45%; }
 }
-/* the full tool in a narrower window: the tools as one column of icons (their names in the tooltips) */
+/* (where the tool rail still stands at the left, the sheet starts beside it: every tool stays in reach) */
+@media (min-width: 621px) and (max-width: 760px) { .c3:not(.c3-embed) .c3-main > .c3-dock { left: 64px; border-left: 1px solid var(--line); } }
+/* the full tool in a narrower window: the tools as one column, every one still named under its icon */
 @media (max-width: 1100px) {
   .c3:not(.c3-embed) .c3-panel { width: 220px; }
-  .c3:not(.c3-embed) .c3-tools { width: 52px; grid-template-columns: minmax(0, 1fr); }
-  .c3:not(.c3-embed) .c3-tools .c3-b { height: 34px; padding: 0; justify-content: center; }
-  .c3:not(.c3-embed) .c3-tools .c3-b span { display: none; }
+  .c3:not(.c3-embed) .c3-tools { width: 64px; grid-template-columns: minmax(0, 1fr); padding: 6px 3px; }
+  .c3:not(.c3-embed) .c3-tools .c3-b { height: auto; min-height: 40px; padding: 4px 1px 3px; justify-content: center; }
+  .c3:not(.c3-embed) .c3-tools .c3-b span { font-size: 10px; line-height: 1.1; overflow-wrap: break-word; }
   .c3:not(.c3-embed) .c3-set { padding: 5px 0; margin: 2px 0 6px; font-size: 10px; text-align: center; text-align-last: center; appearance: none; }
+  .c3:not(.c3-embed) .c3-setcap { display: none; }
   .c3:not(.c3-embed) .c3-props label.c3-row { grid-template-columns: 76px minmax(0, 1fr); }
   .c3:not(.c3-embed) .c3-secbar input[type=range] { width: 52px; }
 }
@@ -415,8 +438,6 @@ button, input, select { font: inherit; color: inherit; }
   .c3:not(.c3-embed)[data-sheet="tools"] .c3-tools .c3-b { height: auto; min-height: 48px; padding: 5px 2px 4px; }
   .c3:not(.c3-embed)[data-sheet="tools"] .c3-tools .c3-b span { display: block; font-size: 11px; }
   .c3:not(.c3-embed)[data-sheet="tools"] .c3-set { font-size: 13px; padding: 6px; appearance: auto; }
-  /* (the view bar scrolls sideways, all of its views in it) */
-  .c3:not(.c3-embed) .c3-views { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .c3:not(.c3-embed) .c3-views > * { flex: none; }
   .c3:not(.c3-embed) .c3-views [data-view="persp"] { display: block; }
   .c3:not(.c3-embed) .c3-value { width: 60px; }
@@ -424,9 +445,185 @@ button, input, select { font: inherit; color: inherit; }
   .c3[data-sheet="tree"] .c3-propbox, .c3[data-sheet="props"] .c3-treebox, .c3:not(.c3-embed) .c3-split { display: none; }
   .c3[data-sheet="tree"] .c3-treebox { flex: 1; }
   .c3:not(.c3-embed)[data-sheet="steps"] .c3-stepsheet { display: grid; align-content: start; gap: 4px; padding: 10px; overflow-y: auto; }
-  .c3-stepsheet button { display: grid; gap: 1px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); text-align: left; cursor: pointer; }
-  .c3-stepsheet small { color: var(--muted); font-size: 12px; }
+  .c3-stepsheet button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); text-align: left; font-size: 14px; cursor: pointer; }
+  .c3-stepsheet button b { flex: 1; font-weight: 600; }
+  .c3-stepsheet button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
   .c3:not(.c3-embed) .c3-selchip { max-width: 100%; flex: 1; }
   .c3:not(.c3-embed) .c3-selchip:not([hidden]) + .c3-hint { display: none; }
   .c3:not(.c3-embed) .c3-props label.c3-row { grid-template-columns: 120px minmax(0, 1fr); }
 }
+
+/* ---------- the shell a newcomer meets (ui.js "the shell"; none of it in a frame, all of it put away in a lesson) ---------- */
+/* the rail: "Araçlar:" over its set, the drawing tools' flyout button, a fade and a cue when it runs past the window */
+.c3-setcap { grid-column: 1 / -1; padding: 0 4px; font: 600 10.5px/1.2 system-ui, sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.c3-setcap + .c3-set { margin-top: 2px; }
+.c3-tools .c3-drawbtn span { white-space: nowrap; }
+.c3-tools .c3-drawbtn.on { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+.c3-railmore { display: none; }
+.c3-tools.c3-railover .c3-railmore { display: block; position: sticky; bottom: -6px; grid-column: 1 / -1; margin: -26px -4px -6px; padding: 14px 0 0; text-align: center; font-size: 15px; line-height: 16px; color: var(--muted); pointer-events: none; background: linear-gradient(to bottom, transparent, var(--panel) 60%); }
+.c3-lesson .c3-setcap { display: none; }
+/* the top bar: the file menu by the project's name, the steps, the command search, help */
+.c3-bar { min-width: 0; }
+.c3-bar > * { flex: none; }
+.c3-bar > .c3-sp { flex: 1 1 0; min-width: 0; }
+.c3-project { min-width: 0; flex: 0 1 auto !important; overflow: hidden; }
+.c3-filebtn { min-width: 26px; padding: 0 3px; margin-left: -4px; }
+.c3-filebtn svg, .c3-stepsbtn svg { width: 15px; height: 15px; }
+.c3:not(.c3-lesson) .c3-files { display: none; }
+.c3-lesson .c3-filebtn, .c3-lesson .c3-search, .c3-lesson .c3-helpbtn, .c3-lesson .c3-stepsbtn { display: none; }
+.c3-search { display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 6px 0 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--muted); cursor: pointer; font-size: 13px; white-space: nowrap; }
+.c3-search:hover { border-color: var(--accent); color: var(--text); }
+.c3-search svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.c3-search kbd, .c3-pmenu kbd, .c3-palfoot kbd { padding: 0 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); font: 600 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+/* the route as numbered steps: 1 Proje › 2 Taşıyıcı › ... */
+.c3-route { gap: 14px; align-items: center; }
+.c3-route [data-dock] { position: relative; gap: 5px; padding: 0 8px 0 6px; }
+.c3-route [data-dock] + [data-dock]::before { content: "›"; position: absolute; left: -12px; top: 50%; transform: translateY(-52%); color: var(--muted); font-size: 15px; pointer-events: none; }
+.c3-stepno { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 9px; background: var(--hover); color: var(--muted); font: 700 11px/1 system-ui, sans-serif; font-style: normal; }
+.c3-route [aria-expanded="true"] .c3-stepno { background: var(--accent); color: var(--on-accent); }
+.c3-badge[data-tone="warn"] { background: var(--warn-bg); color: var(--warn); }
+.c3-badge[data-tone="ok"] { background: var(--ok-bg); color: var(--ok); }
+.c3-stepsbtn { display: none; }
+/* the menus of the shell: an item a row, its icon, its words, its key */
+.c3-pmenu { gap: 2px; padding: 6px; min-width: 220px; max-width: min(340px, calc(100% - 8px)); max-height: calc(100% - 12px); overflow-y: auto; }
+.c3-pmenu > button, .c3-pmenu > a { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 9px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--text); font-size: 13px; text-align: left; text-decoration: none; cursor: pointer; }
+.c3-pmenu > button:hover, .c3-pmenu > a:hover, .c3-pmenu > button:focus-visible, .c3-pmenu > a:focus-visible { background: var(--hover); border-color: var(--line); }
+.c3-pmenu > button.on { background: var(--accent-soft); color: var(--accent-ink); }
+.c3-pmenu > button > span, .c3-pmenu > a > span { flex: 1; min-width: 0; }
+.c3-pmenu svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.c3-pmenu hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
+.c3-pmenu > small { padding: 2px 9px 4px; }
+.c3-stepmenu { min-width: 280px; }
+.c3-stepmenu > button > span { display: grid; gap: 1px; }
+.c3-stepmenu small { color: var(--muted); font-size: 11.5px; line-height: 1.3; }
+.c3-torow { display: flex; align-items: center; gap: 4px; padding: 4px 6px; }
+.c3-torow > span { flex: 1; min-width: 0; font-size: 13px; }
+.c3-torow small { color: var(--muted); }
+.c3-palfoot { display: flex; justify-content: space-between; gap: 10px; margin: 6px 2px 0; color: var(--muted); font-size: 12px; }
+/* the selection bar: over the view, near the top, only while something is selected */
+.c3-selbar { position: absolute; left: 50%; top: calc(var(--vtop, 44px) + 12px); transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 16px); padding: 4px 5px 4px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: 0 2px 10px rgba(0,0,0,.12); font-size: 13px; }
+.c3-selname { min-width: 0; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; padding-right: 4px; border-right: 1px solid var(--line); margin-right: 2px; }
+.c3-selname b { color: var(--text); font-weight: 600; }
+.c3-selbtns { display: flex; gap: 2px; flex: none; }
+.c3-sbtn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 8px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--text); font-size: 13px; cursor: pointer; white-space: nowrap; }
+.c3-sbtn:hover:not(:disabled) { background: var(--hover); border-color: var(--line); }
+.c3-sbtn:disabled { opacity: .45; cursor: default; }
+.c3-sbtn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.c3-sbdel:hover { color: var(--bad); }
+@container (max-width: 760px) { .c3-sbtn span { display: none; } .c3-selname { max-width: 150px; } }
+/* the storey switch, in a plan: a chip a storey */
+.c3-stchips { display: inline-flex; gap: 2px; margin: 0 4px; padding: 0 4px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+.c3-views .c3-stchips button { padding: 4px 8px; border-radius: 6px; }
+.c3-views .c3-stchips button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.c3-filmbtn svg { width: 16px; height: 16px; }
+.c3-filmbtn span { white-space: nowrap; }
+/* the section bar: its caption, the upright cuts behind "Düşey kesit", "Kesiti kapat" in words */
+.c3-seclabel span { font-weight: 600; }
+.c3:not(.c3-embed) .c3-secbar input[type=range] { width: 200px; }
+/* (a view under 900 px wide keeps the bar on one line: the slider gives way before "Kesiti kapat" does) */
+@media (min-width: 1101px) and (max-width: 1440px) { .c3:not(.c3-embed) .c3-secbar input[type=range] { width: 110px; } }
+.c3-secbar .c3-secoff { padding: 0 9px; border-color: var(--line); }
+.c3-secbar [data-sec="vert"] { padding: 0 8px; border-color: var(--line); font-size: 12px; }
+.c3-secvar { white-space: nowrap; }
+/* a tool's hint, whole, in a card at the bottom left of the view (a mouse; a finger has the tool's line) */
+.c3-keycard { position: absolute; left: 8px; bottom: calc(8px + var(--film, 0px) + var(--secbar, 0px)); z-index: 3; max-width: min(460px, calc(100% - 80px)); padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--panel) 94%, transparent); color: var(--text); font-size: 12.5px; line-height: 1.4; box-shadow: 0 2px 8px rgba(0,0,0,.08); pointer-events: none; }
+.c3-carding .c3-hint { visibility: hidden; }
+@media (max-width: 620px), (pointer: coarse) { .c3-keycard { display: none !important; } .c3-carding .c3-hint { visibility: visible; } }
+/* under a finger: the value box and the grid wait for a drawing tool */
+.c3-finger:not(.c3-tooling) .c3-valuebox, .c3-finger:not(.c3-tooling) .c3-step, .c3-finger:not(.c3-tooling) .c3-snap { display: none; }
+/* the panel with nothing selected: a summary to read */
+.c3-sumhint { margin: 6px 0 4px; padding: 7px 9px; border-radius: 7px; background: var(--accent-soft); color: var(--accent-ink); font-size: 12.5px; }
+.c3-sumstoreys { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 2px; }
+.c3-sumstoreys button { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--text); cursor: pointer; text-align: left; font-size: 13px; }
+.c3-sumstoreys button:hover { border-color: var(--accent); }
+.c3-sumstoreys small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.c3-sumaudit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; width: 100%; margin: 4px 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: none; color: var(--text); cursor: pointer; text-align: left; font-size: 13px; }
+.c3-sumaudit:hover { border-color: var(--accent); }
+.c3-sumaudit small { margin-left: auto; color: var(--accent-ink); }
+.c3-nexthead { color: var(--accent-ink) !important; font-size: 13px !important; }
+.c3-scope button { text-align: left; }
+.c3-linkbtn { padding: 0; border: 0; background: none; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; font: inherit; }
+.c3-risernow { margin: -2px 0 6px !important; }
+/* the structure as a checklist: a row a phase, its why folded */
+.c3-stlist { gap: 6px; }
+.c3-strow { padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.c3-strh { display: flex; align-items: center; gap: 7px; }
+.c3-strh b { flex: 1; font-size: 13px; }
+.c3-stno { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--hover); color: var(--muted); font: 700 11px/1 system-ui, sans-serif; font-style: normal; }
+.c3-stok { color: var(--ok); font-style: normal; font-weight: 700; }
+.c3-strow .c3-btns { margin: 4px 0 2px; gap: 4px; }
+.c3-strow .c3-btns .c3-mini { margin: 0; }
+.c3-why { font-size: 12px; }
+.c3-why summary { cursor: pointer; color: var(--accent-ink); width: max-content; list-style: none; }
+.c3-why summary::-webkit-details-marker { display: none; }
+.c3-why summary::before { content: "▸ "; }
+.c3-why[open] summary::before { content: "▾ "; }
+.c3-why p { margin: 3px 0 0; }
+.c3-stmore { margin-top: 4px; }
+/* between 900 and 1200 px with a panel open, the tree folds and the properties stay beside it */
+.c3.c3-notree .c3-treebox, .c3.c3-notree .c3-split { display: none; }
+.c3-notree .c3-propbox { flex: 1; }
+/* a sheet looked at (sheets.js sets c3-sheetview): no modelling tools, no selection bar, no panel */
+.c3-sheetview .c3-tools, .c3-sheetview .c3-selbar, .c3-sheetview .c3-panel, .c3-sheetview .c3-keycard { display: none !important; }
+/* (what a download says stays in front of the sheet it came from) */
+.c3-sheetview .c3-toast { z-index: 7; }
+/* the bar in a narrower window: the steps fold into "Adımlar ▾", the search into its icon, the brand into its mark */
+@media (max-width: 1399.98px) { .c3:not(.c3-embed) .c3-search > span { display: none; } .c3:not(.c3-embed) .c3-project { max-width: 300px; } }
+@media (max-width: 1099.98px) {
+  .c3:not(.c3-embed) .c3-route { display: none; }
+  .c3:not(.c3-embed):not(.c3-lesson) .c3-route:not(:empty) + .c3-stepsbtn { display: inline-flex; }
+  .c3:not(.c3-embed) .c3-search kbd { display: none; }
+  .c3:not(.c3-embed) .c3-search { width: 32px; padding: 0; justify-content: center; border-color: transparent; background: none; }
+  .c3:not(.c3-embed) .c3-project { max-width: 260px; }
+}
+@media (max-width: 760px) {
+  .c3:not(.c3-embed) .c3-brand b { display: none; }
+  .c3:not(.c3-embed) .c3-brand { margin-right: 2px; }
+  .c3:not(.c3-embed) .c3-stepsbtn span { display: inline; }
+  .c3:not(.c3-embed) .c3-project { max-width: 200px; }
+}
+/* a phone: the steps and the properties are in the bottom bar ("Pafta ve teslim", "Özellikler") */
+@media (max-width: 620px) {
+  .c3:not(.c3-embed) .c3-stepsbtn, .c3:not(.c3-embed) .c3-bar [data-act="panel"] { display: none !important; }
+  .c3:not(.c3-embed) .c3-bar { gap: 3px; padding: 5px 4px; }
+  .c3:not(.c3-embed) .c3-bar .c3-group { padding-right: 2px; }
+  .c3:not(.c3-embed) .c3-project { max-width: none; }
+}
+/* the view bar: words never break inside a button. Where it does not fit (ui.js fitChips measures it, nothing is
+   hidden by a width guessed here): the storey chips go to their own row, then Göster / Görünümler / Yapım süreci keep
+   their icons (their names stay in the tooltip and for screen readers), then the bar wraps onto a second line */
+.c3-views button { white-space: nowrap; }
+.c3:not(.c3-embed) .c3-views { box-sizing: border-box; max-width: 100%; }
+.c3-views.c3-vwtight .c3-vwbtn > span { display: none; }
+.c3-views.c3-vwwrap { flex-wrap: wrap; row-gap: 2px; }
+.c3-storeyrow { flex: 1 0 100%; display: flex; pointer-events: none; }
+.c3-storeyrow[hidden] { display: none; }
+@container (max-width: 640px) { .c3:not(.c3-embed) .c3-views .c3-stchips button { padding: 4px 5px; } }
+/* under a finger there are no keys: no shortcut badges in the menus, and the tool's line over the view is the one
+   place that says what to do (the status line does not say it a second time) */
+@media (pointer: coarse) { .c3:not(.c3-embed) .c3-menu kbd, .c3:not(.c3-embed) .c3-search kbd { display: none; } }
+.c3-finger.c3-tooling:not(.c3-embed) .c3-hint { visibility: hidden; }
+/* the storey chips on their own row under the view bar (ui.js fitChips, a narrow view) */
+.c3-stchips.c3-stchips-row { display: inline-flex; margin: 0; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); box-shadow: 0 1px 4px rgba(0,0,0,.08); pointer-events: auto; }
+.c3-stchips.c3-stchips-row[hidden] { display: none; }
+.c3-stchips-row button { border: 0; background: none; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 13px; white-space: nowrap; color: inherit; }
+.c3-stchips-row button:hover { background: var(--hover); }
+.c3-stchips-row button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 1px var(--accent); }
+@container (max-width: 560px) {
+  .c3:not(.c3-embed) .c3-views button { padding: 4px 6px; }
+  .c3:not(.c3-embed) .c3-views .c3-b { padding: 3px 3px; }
+  .c3:not(.c3-embed) .c3-views .c3-wallview { max-width: 84px; }
+}
+/* the section bar in a narrow view: two tidy lines, what it is and its switches above, the height and its slider below */
+@container (max-width: 560px) {
+  .c3:not(.c3-embed) .c3-secbar { max-width: calc(100% - 64px); }
+  .c3:not(.c3-embed) .c3-secbar > * { order: 1; }
+  .c3:not(.c3-embed) .c3-secbar::after { content: ""; order: 5; flex-basis: 100%; height: 0; }
+  .c3:not(.c3-embed) .c3-secbar > button:has(+ .c3-secpos), .c3:not(.c3-embed) .c3-secbar > .c3-secpos, .c3:not(.c3-embed) .c3-secbar > .c3-secpos + button, .c3:not(.c3-embed) .c3-secbar > input[type=range] { order: 6; }
+  .c3:not(.c3-embed) .c3-secbar input[type=range] { width: auto; flex: 1 1 60px; min-width: 60px; }
+  .c3:not(.c3-embed) .c3-secpos input { width: 44px; }
+}
+.c3-bare .c3-views .c3-wallview, .c3-bare .c3-views .c3-filmbtn { display: none; }
+/* Ayarlar > Yazı boyutu: Büyük. The bars, the panels, the docks and what stands over the view grow by 15 %; the
+   drawing does not (menus keep their size: they are placed by the pixel) */
+.c3-big .c3-bar, .c3-big .c3-tools, .c3-big .c3-panel, .c3-big .c3-dock, .c3-big .c3-status, .c3-big .c3-vtop, .c3-big .c3-secbar, .c3-big .c3-selbar, .c3-big .c3-narrow, .c3-big .c3-toolline, .c3-big .c3-toast, .c3-big .c3-timeline { zoom: 1.15; }

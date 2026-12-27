@@ -16,7 +16,7 @@
 /* (as wide while it saves: the buttons after it do not move under the pointer) */
 .c3-prj-state span { min-width: 98px; text-align: left; }
 /* (narrower than 1280 px only the dot, and the words when it has gone wrong) */
-@media (max-width: 1279px) { .c3-prj-state:not([data-state="failed"]) span { display: none; } }
+@media (max-width: 1365px) { .c3-prj-state:not([data-state="failed"]) span { display: none; } }
 @media (max-width: 1100px) { .c3-prj-name { max-width: 150px; } }
 @media (max-width: 760px) { .c3-prj-name { max-width: 120px; } .c3-prj-in { width: 140px; } }
 
@@ -79,4 +79,16 @@
 .c3-prj-recent b, .c3-prj-recent small { display: block; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .c3-prj-recent b { margin-top: 5px; } .c3-prj-recent small { font-size: 11.5px; }
 .c3-prj-card > p { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
+.c3-prj-card > p a { color: inherit; }
 @media (max-width: 620px) { .c3-prj-card { top: auto; bottom: 8px; transform: translateX(-50%); padding: 10px 12px; } .c3-prj-ways button { padding: 8px; gap: 8px; } .c3-prj-ways small, .c3-prj-recent img, .c3-prj-recent i { display: none; } }
+/* Proje bilgileri: the deed, the zoning (İmar durumu), the rest folded with how much is filled */
+.c3-prj-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; }
+.c3-prj-imar { margin: 10px 0 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--accent) 4%, var(--panel)); }
+.c3-prj-imar h4 { margin: 0 0 2px; font-size: 13px; font-weight: 650; }
+.c3-prj-imar > .c3-muted { margin: 0 0 6px; font-size: 12px; }
+.c3-prj-plot { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0 6px; font-size: 13px; }
+.c3-prj-plot span { color: var(--muted); }
+.c3-prj-warn { margin: 0 0 6px; padding: 5px 8px; border-radius: 6px; background: color-mix(in srgb, #f2a516 16%, var(--panel)); font-size: 12.5px; }
+.c3-prj-more { margin-top: 6px; }
+.c3-prj-more > summary { cursor: pointer; padding: 4px 0; font-size: 13px; font-weight: 600; }
+.c3-prj-more > summary small { margin-left: 4px; color: var(--muted); font-weight: 400; }

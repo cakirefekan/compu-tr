@@ -15,16 +15,16 @@ export const WORDS = {
     show: "Göster", show_tip: "Görünümde neler dursun: kategoriler ve katlar. Yalnız bakışı değiştirir: plan çizimi (SVG), denetim ve dosya aynı kalır; PNG, görünümün kendisidir.",
     cats: "Kategoriler", cats_note: "Tıklayın: aç, kapat. Alt ile ya da çift tıklayın: yalnız o kalsın.", storeys: "Katlar", all: "Hepsi", none_on: "Katsız öğeler", only: "Yalnız {n}", back: "Hepsini göster", isolate: "Yalnız seçileni göster", hidden_line: "{n} nesne gizli", unhide: "Gizlenenleri göster",
     views: "Görünümler", views_tip: "Kamerayı, kesiti, duvar görünümünü, aşamayı, katı ve süzgeci birlikte saklar; tıklayınca aynısına döner.", save: "Bu görünümü sakla", empty: "Henüz saklanmış görünüm yok. Kamerayı ve kesiti ayarlayın, sonra saklayın.",
-    name: "Görünüm {n}", update: "Güncelle", rename: "Yeniden adlandır", del: "Sil", menu: "{n}: güncelle, adlandır, sil", updated: "Görünüm güncellendi", full: "En çok 40 görünüm saklanır. Önce birini silin.", new_name: "Yeni ad", apply: "{n}: bu görünüme git",
-    chips: "Görünümde olağan dışı olanlar", off: "Kaldır: {n}", phase: "Aşama {n} / {m}", section: "Kesit {a} {p}", maquette: "Maket", only_these: "Yalnız {n}", without: "{n} gizlendi", things: "{n} nesne", some_cats: "{n} kategori", hidden: "{n} nesne gizli", inside: "{n} içindesiniz",
+    name: "Görünüm {n}", update: "Güncelle", rename: "Yeniden adlandır", del: "Sil", menu: "{n}: güncelle, adlandır, sil", updated: "Görünüm güncellendi", full: "En çok 40 görünüm saklanır. Önce birini silin.", new_name: "Yeni ad", apply: "{n}: bu görünüme git", film: "Yapım sürecini izle",
+    chips: "Görünümde olağan dışı olanlar", off: "Kaldır: {n}", phase: "Aşama {n} / {m}", section: "Kesit {a} {p}", maquette: "Maket", only_these: "Yalnız {n}", without: "{n} gizlendi", things: "{n} nesne", some_cats: "{n} kategori", hidden: "{n} nesne gizli", hidden_named: "Gizli: {n}", show_back: "Göster", show_back_tip: "Gizlenenleri yeniden göster: {n}", inside: "{n} içindesiniz",
     cmd_only: "Yalnız seçileni göster", cmd_hide: "Seçileni gizle ya da göster", cmd_all: "Her şeyi göster", group: "Görünüm",
   },
   en: {
     show: "Show", show_tip: "What stands in the view: categories and storeys. It changes the look only: the plan drawing (SVG), the checks and the file stay the same; a PNG is the view as it is.",
     cats: "Categories", cats_note: "Click: on, off. Alt+click or double click: only that one.", storeys: "Storeys", all: "All", none_on: "On no storey", only: "Only {n}", back: "Show everything", isolate: "Show only the selection", hidden_line: "{n} hidden", unhide: "Show the hidden ones",
     views: "Views", views_tip: "Keeps the camera, the section, the wall look, the phase, the storey and the filter together; a click goes back to the same.", save: "Save this view", empty: "No saved views yet. Set the camera and the section, then save.",
-    name: "View {n}", update: "Update", rename: "Rename", del: "Delete", menu: "{n}: update, rename, delete", updated: "View updated", full: "At most 40 views are kept. Delete one first.", new_name: "New name", apply: "{n}: go to this view",
-    chips: "What is not as usual in the view", off: "Remove: {n}", phase: "Phase {n} / {m}", section: "Section {a} {p}", maquette: "Maquette", only_these: "Only {n}", without: "{n} left out", things: "{n} objects", some_cats: "{n} categories", hidden: "{n} hidden", inside: "Inside {n}",
+    name: "View {n}", update: "Update", rename: "Rename", del: "Delete", menu: "{n}: update, rename, delete", updated: "View updated", full: "At most 40 views are kept. Delete one first.", new_name: "New name", apply: "{n}: go to this view", film: "Watch the construction sequence",
+    chips: "What is not as usual in the view", off: "Remove: {n}", phase: "Phase {n} / {m}", section: "Section {a} {p}", maquette: "Maquette", only_these: "Only {n}", without: "{n} left out", things: "{n} objects", some_cats: "{n} categories", hidden: "{n} hidden", hidden_named: "Hidden: {n}", show_back: "Show", show_back_tip: "Show the hidden ones again: {n}", inside: "Inside {n}",
     cmd_only: "Show only the selection", cmd_hide: "Hide or show the selection", cmd_all: "Show everything", group: "View",
   },
 };
@@ -139,7 +139,9 @@ export function mount(ctx) {
   function drawViews() {
     if (current !== "views") return;
     const l = views();
-    redraw(pops.views.p, `<button type="button" class="c3-mini c3-vwsave" data-v="save">+ ${esc(w.save)}</button>${l.length ? `<ul class="c3-vwlist">${l.map(v => `<li data-vwid="${esc(v.id)}">
+    // (the building's film is a way of looking too: it is looked for here)
+    const film = ctx.film && !ctx.lesson && root.querySelector("[data-film]") ? `<button type="button" class="c3-mini c3-vwsave c3-vwfilm" data-v="film">${icon("film")}<span>${esc(w.film)}</span></button>` : "";
+    redraw(pops.views.p, `${film}<button type="button" class="c3-mini c3-vwsave" data-v="save">+ ${esc(w.save)}</button>${l.length ? `<ul class="c3-vwlist">${l.map(v => `<li data-vwid="${esc(v.id)}">
       <button type="button" class="c3-vwgo" data-v="go" aria-label="${esc(w.apply.replace("{n}", () => v.name))}">${picture(v)}${naming === v.id ? "" : `<span>${esc(v.name)}</span>`}</button>
       ${naming === v.id ? `<input value="${esc(v.name)}" maxlength="60" aria-label="${esc(w.new_name)}">` : `<button type="button" class="c3-eye" data-v="menu" aria-expanded="${menuOf === v.id}" aria-label="${esc(w.menu.replace("{n}", () => v.name))}">⋯</button>`}
       ${menuOf === v.id ? `<div><button type="button" class="c3-mini" data-v="update">${esc(w.update)}</button><button type="button" class="c3-mini" data-v="rename">${esc(w.rename)}</button><button type="button" class="c3-mini" data-v="del">${esc(w.del)}</button></div>` : ""}</li>`).join("")}</ul>` : `<p class="c3-muted">${esc(w.empty)}</p>`}`);
@@ -149,6 +151,7 @@ export function mount(ctx) {
     const b = e.target.closest("[data-v]"), id = e.target.closest("[data-vwid]")?.dataset.vwid, l = views(); if (!b) return;
     const k = b.dataset.v;
     if (k === "save") save();
+    else if (k === "film") { close(false); ctx.film?.play(); }
     else if (k === "go") { apply(id); close(!e.detail); if (e.detail) ed.canvas.focus({ preventScroll: true }); }
     else if (k === "menu") { menuOf = menuOf === id ? "" : id; drawViews(); }
     else if (k === "update") { menuOf = ""; if (put(l.map(v => (v.id === id ? { id, name: v.name, ...record() } : v))) !== false) ctx.toast(w.updated); drawViews(); }
@@ -167,15 +170,16 @@ export function mount(ctx) {
     if (ed.phase < N) out.push({ k: "phase", t: w.phase.replace("{n}", ed.phase).replace("{m}", N), go: () => ctx.dock.open("frame"), off: () => ed.setPhase(99) });
     if (ed.wallView !== "finished") out.push({ k: "wall", t: s["wv_" + ed.wallView], go: () => root.querySelector(".c3-wallview").focus(), off: () => { const x = root.querySelector(".c3-wallview"); x.value = "finished"; x.dispatchEvent(new Event("change", { bubbles: true })); } });
     if (maquette) out.push({ k: "maquette", t: w.maquette, go: () => root.querySelector('[data-act="settings"]')?.click(), off: () => ed.setMaquette(false) });
-    if (i) out.push({ k: "section", t: w.section.replace("{a}", i.axis === "z" ? "Plan" : (i.axis || "").toUpperCase()).replace("{p}", U.show(i.pos, ed.unit, ui)), go: () => { const x = root.querySelector('[data-sec="pos"]'); x.focus(); x.select(); }, off: () => ed.setSection(null) });
+    if (i) out.push({ k: "section", t: w.section.replace("{a}", i.axis === "z" ? "Plan" : (i.axis || "").toUpperCase()).replace("{p}", U.show(i.pos, ed.unit, ui)), go: () => { const x = root.querySelector('[data-sec="pos"]'); x.focus(); x.select(); }, off: () => (ed.clearSection ? ed.clearSection() : ed.setSection(null)) });
     if (f) out.push({ k: "filter", t: filterText(f, ed.scene, w, ui, present()), go: () => { if (current !== "show") open("show"); }, off: () => ed.setViewFilter(null) });
-    if (hid) out.push({ k: "hidden", t: w.hidden.replace("{n}", hid), go: () => { if (current !== "show") open("show"); }, off: () => ed.setHiddenMany(hiddenOnes().map(o => o.id), false) });
+    // (what is hidden, by name when it is one or two things; brought back with a word, not a cross that reads as delete)
+    if (hid) { const l = hiddenOnes(), t = w.hidden_named.replace("{n}", () => (l.length <= 2 ? l.map(o => o.name).join(", ") : w.things.replace("{n}", l.length))); out.push({ k: "hidden", t, offText: w.show_back, offTip: w.show_back_tip.replace("{n}", () => t), go: () => { if (current !== "show") open("show"); }, off: () => ed.setHiddenMany(hiddenOnes().map(o => o.id), false) }); }
     if (here) out.push({ k: "inside", t: w.inside.replace("{n}", () => here.name), go: () => ctx.outliner?.reveal(here.id), off: () => ed.enter("") });
     return out;
   }
   function drawChips() {
     queued = false; if (ctx.lesson) { chips.innerHTML = ""; now = []; return; }
-    const next = state(), html = next.map((c, n) => `<span class="c3-vwstate" data-n="${n}"><button type="button" data-v="chip">${esc(c.t)}</button><button type="button" data-v="off" aria-label="${esc(w.off.replace("{n}", () => c.t))}">✕</button></span>`).join("");
+    const next = state(), html = next.map((c, n) => `<span class="c3-vwstate" data-n="${n}"><button type="button" data-v="chip">${esc(c.t)}</button><button type="button" data-v="off"${c.offText ? ` class="c3-vwword" data-tipraw="${esc(c.offTip)}"` : ""} aria-label="${esc(c.offTip || w.off.replace("{n}", () => c.t))}">${c.offText ? esc(c.offText) : "✕"}</button></span>`).join("");
     now = next;
     pops.show.b.classList.toggle("on", !!ed.viewFilter);
     if (chips.dataset.now === html) return;

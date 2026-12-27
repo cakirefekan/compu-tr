@@ -2,31 +2,37 @@
 // The first half is pure: numbers in, objects out (tests/setup.test.mjs). Lengths in cm.
 import * as U from "./units.js";
 import { storeyObj, columnObj, parcelObj, axisGuide, nextAxisName, AXIS_NAME } from "./make.js";
-import { MAX_OBJECTS } from "./scene.js";
+import { MAX_OBJECTS, newId } from "./scene.js";
+import * as R from "./recipes.js";
 import { SECTIONS } from "./project.js";
 
 export const css = true;
 export const WORDS = {
   tr: {
-    t: "Yeni bina kur", intro: "Tek adımda kurulur, tek geri almayla kalkar. Sonra her şeyi tek tek değiştirebilirsiniz.", storeys: "Kat sayısı", height: "Kat yüksekliği", basement: "Bodrum kat", x: "Aks aralıkları, soldan sağa (1, 2, 3)", y: "Aks aralıkları, önden arkaya (A, B, C)", sp_tip: "Aralıkları ; ile ayırın: 5; 5 üç aks demektir.",
+    t: "Yeni bina kur", intro: "Tek adımda kurulur, tek geri almayla kalkar. Sonra her şeyi tek tek değiştirebilirsiniz.", storeys: "Kat sayısı", height: "Kat yüksekliği", basement: "Bodrum kat", x: "Aks aralıkları, soldan sağa (1, 2, 3)", y: "Aks aralıkları, önden arkaya (A, B, C)", sp_tip: "Aralıkları ; ile ayırın: 5; 5 üç aks demektir.", size: "Bina, akstan aksa: {w} x {d} {u}",
     columns: "Kesişimlere kolon koy", cw: "Kolon eni", cd: "Kolon boyu", plot: "Parsel", pw: "Parsel eni", pd: "Parsel derinliği", front: "Ön çekme", side: "Yan çekme", rear: "Arka çekme", taks: "TAKS", kaks: "KAKS", hmax: "Hmax", empty: "sınır yok",
+    b_plot: "Parsel ve imar", b_plot_n: "İmar durumundaki değerler: sonra Proje › İmar durumu'ndan da değişir.", noplot: "Parsel yok (atla)", adaparsel: "Ada · Parsel no", ada: "Ada", parsel: "Parsel no", optional: "isteğe bağlı", floors: "Kat adedi (en çok)", b_grid: "Kat ve akslar", slabs: "Her kata döşeme koy", slabs_n: "kütle ve TAKS/KAKS hemen görünür", slab: "Döşeme",
     go: "Kur", go_new: "Yeni projede kur", busy_note: "Bu projede çizim var: bina yeni bir projede kurulur, bu proje Projelerim listesinde durur.", done: "Bina kuruldu: {s} kat, {a} aks, {c} kolon. Zemin kat planındasınız.", sketch: "Aks, parsel ve bina krokisi",
-    sum: "{w} x {d} {u}, bir katta {c} kolon", road: "yol", e_storeys: "Kat sayısı 1 ile 40 arasında olmalı.", e_height: "Kat yüksekliği 2 m ile 10 m arasında olmalı.", e_sp: "Aks aralıkları okunamadı: 5; 5 gibi, sıfırdan büyük sayılar yazın.", e_col: "Kolon ölçüleri 10 cm ile 200 cm arasında olmalı.", e_plot: "Parselin eni ve derinliği sıfırdan büyük olmalı.", e_set: "Çekme mesafeleri 0 ya da daha büyük olmalı.", e_lim: "TAKS 0 ile 1 arasında, KAKS ve Hmax sıfırdan büyük olmalı; sınır yoksa boş bırakın.", e_many: "Bu kadar kolon çok fazla: aks ya da kat sayısını azaltın.",
-    w_out: "Bina çekme mesafelerine sığmıyor.", w_taks: "Aks dikdörtgeni TAKS sınırını aşıyor.", w_hmax: "Katların toplamı Hmax sınırını aşıyor.",
+    sum: "{w} x {d} {u}, bir katta {c} kolon", road: "yol", e_storeys: "Kat sayısı 1 ile 40 arasında olmalı.", e_height: "Kat yüksekliği 2 m ile 10 m arasında olmalı.", e_sp: "Aks aralıkları okunamadı: 5; 5 gibi, sıfırdan büyük sayılar yazın.", e_col: "Kolon ölçüleri 10 cm ile 200 cm arasında olmalı.", e_plot: "Parselin eni ve derinliği sıfırdan büyük olmalı.", e_set: "Çekme mesafeleri 0 ya da daha büyük olmalı.", e_lim: "TAKS 0 ile 1 arasında, KAKS, Hmax ve kat adedi sıfırdan büyük olmalı; sınır yoksa boş bırakın.", e_many: "Bu kadar kolon çok fazla: aks ya da kat sayısını azaltın.",
+    w_out: "Bina çekme mesafelerine sığmıyor.", w_taks: "Aks dikdörtgeni TAKS sınırını aşıyor.", w_hmax: "Katların toplamı Hmax sınırını aşıyor.", w_floors: "Kat sayısı izin verilen kat adedini aşıyor.",
     ax: "Aks sistemi", ax_none: "Henüz aks yok. Aks aracıyla çizin, Yeni bina kur ile kurun ya da buradan ekleyin.", ax_x: "Soldan sağa", ax_y: "Önden arkaya", ax_skew: "Eğik akslar", skew: "eğik", ax_name: "Aks adı", ax_dist: "Öncekine uzaklık", ax_first: "ilk aks", add: "+ Aks", del: "Aksı sil", along: "Bina da aksla birlikte kaysın", along_done: "{a} aksı kaydı; üstündeki kolon, kiriş, temel, duvar ve döşemeler de. Geri al ile döner.", ax_note: "Bir aralık değişince o aks ve sonrakiler birlikte kayar.", dup: "Bu ad başka bir aksta var.", bad: "Uzaklık sıfırdan büyük bir sayı olmalı.", left: "{n} kolon eski aksta kaldı.", pick: "Seç",
   },
   en: {
-    t: "Set up a building", intro: "Set up in one step, taken away with one undo. After that everything can be changed piece by piece.", storeys: "Storeys", height: "Storey height", basement: "Basement", x: "Grid spacings, left to right (1, 2, 3)", y: "Grid spacings, front to back (A, B, C)", sp_tip: "Separate the spacings with ; : 5; 5 makes three grid lines.",
+    t: "Set up a building", intro: "Set up in one step, taken away with one undo. After that everything can be changed piece by piece.", storeys: "Storeys", height: "Storey height", basement: "Basement", x: "Grid spacings, left to right (1, 2, 3)", y: "Grid spacings, front to back (A, B, C)", sp_tip: "Separate the spacings with ; : 5; 5 makes three grid lines.", size: "The building, axis to axis: {w} x {d} {u}",
     columns: "Columns at the crossings", cw: "Column width", cd: "Column depth", plot: "Plot", pw: "Plot width", pd: "Plot depth", front: "Front setback", side: "Side setback", rear: "Rear setback", taks: "TAKS", kaks: "KAKS", hmax: "Hmax", empty: "no limit",
+    b_plot: "Plot and zoning", b_plot_n: "The values of the zoning certificate: they change later in Project › Zoning too.", noplot: "No plot (skip)", adaparsel: "Block · Plot no", ada: "Block (ada)", parsel: "Plot no", optional: "optional", floors: "Storeys (at most)", b_grid: "Storeys and grid", slabs: "A slab on every storey", slabs_n: "the mass and TAKS/KAKS show at once", slab: "Slab",
     go: "Set up", go_new: "Set up in a new project", busy_note: "This project has a drawing: the building is set up in a new project, this one stays in My projects.", done: "Building set up: {s} storeys, {a} grid lines, {c} columns. You are in the ground floor plan.", sketch: "Sketch of the grid, the plot and the building",
-    sum: "{w} x {d} {u}, {c} columns on a storey", road: "road", e_storeys: "Between 1 and 40 storeys.", e_height: "A storey is between 2 m and 10 m high.", e_sp: "Cannot read the spacings: numbers above zero, like 5; 5.", e_col: "A column is between 10 cm and 200 cm wide.", e_plot: "The plot's width and depth must be above zero.", e_set: "Setbacks are 0 or more.", e_lim: "TAKS is between 0 and 1, KAKS and Hmax above zero; leave them empty for no limit.", e_many: "Too many columns: fewer grid lines or storeys.",
-    w_out: "The building does not fit inside the setbacks.", w_taks: "The grid's rectangle is over the TAKS limit.", w_hmax: "The storeys together are higher than Hmax.",
+    sum: "{w} x {d} {u}, {c} columns on a storey", road: "road", e_storeys: "Between 1 and 40 storeys.", e_height: "A storey is between 2 m and 10 m high.", e_sp: "Cannot read the spacings: numbers above zero, like 5; 5.", e_col: "A column is between 10 cm and 200 cm wide.", e_plot: "The plot's width and depth must be above zero.", e_set: "Setbacks are 0 or more.", e_lim: "TAKS is between 0 and 1, KAKS, Hmax and the storeys above zero; leave them empty for no limit.", e_many: "Too many columns: fewer grid lines or storeys.",
+    w_out: "The building does not fit inside the setbacks.", w_taks: "The grid's rectangle is over the TAKS limit.", w_hmax: "The storeys together are higher than Hmax.", w_floors: "More storeys than the zoning allows.",
     ax: "Grid lines", ax_none: "No grid lines yet. Draw them with the Grid line tool, set up a building, or add them here.", ax_x: "Left to right", ax_y: "Front to back", ax_skew: "Skewed grid lines", skew: "skewed", ax_name: "Grid line's name", ax_dist: "Distance to the one before", ax_first: "first one", add: "+ Grid line", del: "Delete the grid line", along: "Move the building with the grid line", along_done: "Grid line {a} moved, with the columns, beams, footings, walls and slabs on it. Undo brings it back.", ax_note: "When a spacing changes, that grid line and those after it move together.", dup: "Another grid line has this name.", bad: "The distance must be a number above zero.", left: "{n} columns stayed on the old grid line.", pick: "Select",
   },
 };
 
 // ---------- the building ----------
-export const START = { storeys: 2, height: 300, basement: false, x: [500, 500], y: [400, 400], columns: true, cw: 30, cd: 30, plot: false, pw: 2000, pd: 3000, front: 500, side: 300, rear: 300, taks: null, kaks: null, hmax: null };
+// (the plot first and on: a permit begins with the zoning certificate; a slab on every storey: a mass to test it against)
+export const START = { storeys: 2, height: 300, basement: false, x: [500, 500], y: [400, 400], columns: true, cw: 30, cd: 30, slabs: true, plot: true, pw: 2000, pd: 3000, front: 500, side: 300, rear: 300, taks: null, kaks: null, hmax: null, floors: null };
+const SLAB_T = 15;
+const r4 = (x) => Math.round(x * 1e4) / 1e4 || 0;
 const OVER = 150;      // a grid line runs this far past the outer ones, to its bubble
 const sums = (a) => a.reduce((l, d) => [...l, l.at(-1) + d], [0]);
 const letters = (i) => (i >= 26 ? letters(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + i % 26);
@@ -41,12 +47,21 @@ export function faults(s) {
   if (!s.plot) return "";
   if (!n(s.pw, 1) || !n(s.pd, 1)) return "e_plot";
   if (![s.front, s.side, s.rear].every(d => n(d, 0))) return "e_set";
-  return (s.taks == null || (s.taks > 0 && s.taks <= 1)) && (s.kaks == null || s.kaks > 0) && (s.hmax == null || s.hmax > 0) ? "" : "e_lim";
+  return (s.taks == null || (s.taks > 0 && s.taks <= 1)) && (s.kaks == null || s.kaks > 0) && (s.hmax == null || s.hmax > 0) && (s.floors == null || (s.floors >= 1 && s.floors % 1 === 0)) ? "" : "e_lim";
 }
 export function warnings(s) {
   if (!s.plot) return [];
   const e = s.columns ? [s.cw, s.cd] : [0, 0], w = sums(s.x).at(-1) + e[0], d = sums(s.y).at(-1) + e[1], tight = 1e-6;
-  return [w > s.pw - 2 * s.side + tight || d > s.pd - s.front - s.rear + tight ? "w_out" : "", s.taks != null && w * d > s.taks * s.pw * s.pd + tight ? "w_taks" : "", s.hmax != null && s.storeys * s.height > s.hmax + tight ? "w_hmax" : ""].filter(Boolean);
+  return [w > s.pw - 2 * s.side + tight || d > s.pd - s.front - s.rear + tight ? "w_out" : "", s.taks != null && w * d > s.taks * s.pw * s.pd + tight ? "w_taks" : "", s.hmax != null && s.storeys * s.height > s.hmax + tight ? "w_hmax" : "", s.floors != null && s.storeys > s.floors ? "w_floors" : ""].filter(Boolean);
+}
+// the block and plot numbers typed in the form, written where Proje bilgileri keeps them -> the project's facts, or
+// null when there is nothing to write
+export const IDS = ["ada", "parsel"];
+export function factsWith(s, project = {}) {
+  if (!s.plot) return null;
+  const p = { ...(project && typeof project === "object" ? project : {}) }; let changed = false;
+  for (const k of IDS) { const v = String(s[k] ?? "").trim().slice(0, 40); if (v && p[k] !== v) { p[k] = v; changed = true; } }
+  return changed ? p : null;
 }
 // the plot's corners: the building in the middle of what may be built on, the road along its front
 export function plotOf(s) {
@@ -64,9 +79,15 @@ export function setupObjects(s, names) {
     let type, k = 0;
     for (const st of storeys) for (const y of Y) for (const x of X) { const c = columnObj({ name: numbered(names.column, k++), x, y, z: st.elevation, height: s.height, width: s.cw, depth: s.cd, parent: st.id, type }); type = c.type; objects.push(c); }
   }
+  // a slab on every storey over the grid, out to the columns' faces, its top at the storey's level (twins of one type)
+  if (s.slabs) {
+    const ex = s.columns ? [s.cw / 2, s.cd / 2] : [0, 0], lo = [-ex[0], -ex[1]], hi = [X.at(-1) + ex[0], Y.at(-1) + ex[1]], c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2];
+    const outline = [[lo[0], lo[1]], [hi[0], lo[1]], [hi[0], hi[1]], [lo[0], hi[1]]].map(([x, y]) => [x - c[0], y - c[1]].map(r4)), recipe = { type: "slab", params: { outline, thickness: SLAB_T } }, mesh = R.make(recipe), type = newId("t");
+    storeys.forEach((st, i) => objects.push({ id: newId(), name: numbered(names.slab || "Döşeme", i), kind: "slab", color: "#c9c4bb", pos: [c[0], c[1], st.elevation - SLAB_T].map(r4), rot: [0, 0, 0], mesh, type, parent: st.id, made: "", recipe: { type: "slab", params: { outline: outline.map(q => q.slice()), thickness: SLAB_T } } }));
+  }
   X.forEach((x, i) => guides.push(axisGuide({ p: [x, -OVER], end: [x, Y.at(-1) + OVER], name: String(i + 1) })));
   Y.forEach((y, i) => guides.push(axisGuide({ p: [-OVER, y], end: [X.at(-1) + OVER, y], name: letters(i) })));
-  if (s.plot) objects.push(parcelObj({ name: names.parcel, outline: plotOf(s), z: 0, params: { front: s.front, side: s.side, rear: s.rear, taks: s.taks ?? null, kaks: s.kaks ?? null, hmax: s.hmax ?? null, frontEdge: 0, assumed: s.typed ? null : true } }));
+  if (s.plot) objects.push(parcelObj({ name: names.parcel, outline: plotOf(s), z: 0, params: { front: s.front, side: s.side, rear: s.rear, taks: s.taks ?? null, kaks: s.kaks ?? null, hmax: s.hmax ?? null, ...(s.floors != null ? { floors: s.floors } : {}), frontEdge: 0, assumed: s.typed ? null : true } }));
   return { objects, guides, enter: storeys.find(o => o.elevation === 0).id };
 }
 
@@ -109,22 +130,27 @@ export function leftBehind(scene, dir, moved) {
 }
 
 export function mount(ctx) {
-  const { ed, ui, s: S, esc } = ctx, w = WORDS[ui], names = { ground: S.storey_ground, storey: S.storey_n, basement: S.storey_basement, column: ui === "tr" ? "Kolon" : "Column", parcel: ui === "tr" ? "Parsel" : "Plot" };
+  const { ed, ui, s: S, esc } = ctx, w = WORDS[ui], names = { ground: S.storey_ground, storey: S.storey_n, basement: S.storey_basement, column: ui === "tr" ? "Kolon" : "Column", parcel: ui === "tr" ? "Parsel" : "Plot", slab: WORDS[ui].slab };
   const show = (cm) => U.show(cm, ed.unit, ui), drawn = () => ed.scene.objects.some(o => !(o.data && o.data.scale)) || (ed.scene.guides || []).length > 0;
   // ---------- Yeni bina kur ----------
   let form = null, spec = { ...START };
-  const LEN = ["height", "cw", "cd", "pw", "pd", "front", "side", "rear", "hmax"], LISTS = ["x", "y"], OPEN = ["taks", "kaks", "hmax"];
-  const text = (k) => { const v = spec[k]; return v == null ? "" : LISTS.includes(k) ? v.map(show).join("; ") : LEN.includes(k) ? show(v) : U.show(v, "cm", ui); };
+  const LEN = ["height", "cw", "cd", "pw", "pd", "front", "side", "rear", "hmax"], LISTS = ["x", "y"], OPEN = ["taks", "kaks", "hmax", "floors"];
+  const text = (k) => { const v = spec[k]; return v == null ? "" : IDS.includes(k) ? String(v) : LISTS.includes(k) ? v.map(show).join("; ") : LEN.includes(k) ? show(v) : U.show(v, "cm", ui); };
   function drawForm(el) {
     form = el;
     const f = (k, more = "") => `<label class="c3-row"><span>${esc(w[k])}${LEN.includes(k) || LISTS.includes(k) ? ` <small>${esc(ed.unit)}</small>` : ""}</span><input data-s="${k}" type="text" inputmode="${LISTS.includes(k) ? "text" : "decimal"}" autocomplete="off" value="${esc(text(k))}"${OPEN.includes(k) ? ` placeholder="${esc(w.empty)}"` : ""}${more}></label>`;
-    const tick = (k) => `<label class="c3-check"><input data-s="${k}" type="checkbox"${spec[k] ? " checked" : ""}> ${esc(w[k])}</label>`;
-    el.innerHTML = `<p class="c3-muted">${esc(w.intro)}</p><figure class="c3-set2-fig"></figure>
-      <div class="c3-prj-two">${f("storeys")}${f("height")}</div>${tick("basement")}
-      ${f("x", ` data-tipraw="${esc(w.sp_tip)}"`)}${f("y", ` data-tipraw="${esc(w.sp_tip)}"`)}
-      ${tick("columns")}<div class="c3-prj-two" data-if="columns">${f("cw")}${f("cd")}</div>
-      ${tick("plot")}<div data-if="plot"><div class="c3-prj-two">${f("pw")}${f("pd")}</div><div class="c3-set2-three">${f("front")}${f("side")}${f("rear")}${f("taks")}${f("kaks")}${f("hmax")}</div></div>
-      <p class="c3-set2-say" role="status"></p><button type="button" class="c3-checkbtn" data-set2="go"></button>`;
+    const id = (k) => `<input data-s="${k}" type="text" autocomplete="off" maxlength="40" value="${esc(spec[k] || "")}" placeholder="${esc(w.optional)}" aria-label="${esc(w[k])}">`;
+    const tick = (k, note) => `<label class="c3-check"><input data-s="${k}" type="checkbox"${(k === "noplot" ? !spec.plot : spec[k]) ? " checked" : ""}> ${esc(w[k])}${note ? ` <small class="c3-muted">${esc(note)}</small>` : ""}</label>`;
+    // the plot and its zoning first (open: a permit begins there), then the storeys and the grid; the button stays in sight
+    el.innerHTML = `<p class="c3-muted">${esc(w.intro)}</p>
+      <fieldset class="c3-set2-blk"><legend>${esc(w.b_plot)}</legend>${tick("noplot")}
+        <div data-if="plot"><div class="c3-prj-two">${f("pw")}${f("pd")}</div><div class="c3-row c3-setup-ids"><span>${esc(w.adaparsel)}</span><div>${id("ada")}${id("parsel")}</div></div><div class="c3-set2-three">${f("front")}${f("side")}${f("rear")}${f("taks")}${f("kaks")}${f("hmax")}</div><div class="c3-prj-two">${f("floors")}</div><p class="c3-muted c3-set2-note">${esc(w.b_plot_n)}</p></div></fieldset>
+      <fieldset class="c3-set2-blk"><legend>${esc(w.b_grid)}</legend>
+        <div class="c3-prj-two">${f("storeys")}${f("height")}</div>${tick("basement")}
+        ${f("x", ` data-tipraw="${esc(w.sp_tip)}"`)}${f("y", ` data-tipraw="${esc(w.sp_tip)}"`)}<p class="c3-muted c3-set2-size" aria-live="polite"></p>
+        ${tick("columns")}<div class="c3-prj-two" data-if="columns">${f("cw")}${f("cd")}</div>${tick("slabs", w.slabs_n)}
+        <figure class="c3-set2-fig"></figure></fieldset>
+      <div class="c3-set2-foot"><p class="c3-set2-say" role="status"></p><button type="button" class="c3-set2-go" data-set2="go"></button></div>`;
     refresh();
   }
   function refresh() {
@@ -133,12 +159,15 @@ export function mount(ctx) {
     const say = form.querySelector(".c3-set2-say"), go = form.querySelector('[data-set2="go"]');
     say.innerHTML = told.map(k => `<span class="c3-bad">${esc(w[k])}</span>`).join(" ") + (busy ? `<span class="c3-muted">${esc(w.busy_note)}</span>` : "");
     go.textContent = busy ? w.go_new : w.go; go.disabled = !!bad;
+    const size = form.querySelector(".c3-set2-size"); size.textContent = bad ? "" : w.size.replace("{w}", show(sums(spec.x).at(-1))).replace("{d}", show(sums(spec.y).at(-1))).replace("{u}", ed.unit);
     if (!bad) form.querySelector("figure").innerHTML = sketch(spec, w, esc) + `<figcaption>${esc(w.sum.replace("{w}", show(sums(spec.x).at(-1))).replace("{d}", show(sums(spec.y).at(-1))).replace("{u}", ed.unit).replace("{c}", spec.columns ? (spec.x.length + 1) * (spec.y.length + 1) : 0))}</figcaption>`;
   }
   function read(i) {
     const k = i.dataset.s, v = i.value.trim();
     if (["front", "side", "rear"].includes(k)) spec.typed = true;
-    if (i.type === "checkbox") spec[k] = i.checked;
+    if (k === "noplot") spec.plot = !i.checked;
+    else if (IDS.includes(k)) spec[k] = v;
+    else if (i.type === "checkbox") spec[k] = i.checked;
     else if (OPEN.includes(k) && !v) spec[k] = null;
     // (NaN: typed, but no number; faults() says it)
     else spec[k] = LISTS.includes(k) ? U.parseLengths(v, ed.unit) || [NaN] : (v ? (LEN.includes(k) ? U.parseLength(v, ed.unit) : U.parseNumber(v)) : null) ?? NaN;
@@ -148,11 +177,17 @@ export function mount(ctx) {
     if (faults(spec)) return;
     // (never over a drawing: a project of its own then)
     if (drawn() && !await ctx.project.create()) return;
-    const { objects, guides, enter } = setupObjects(spec, names);
-    ed.addObjects(objects, { guides, enter }); ed.setView("plan"); ed.frameAll();
+    // (the setbacks seen in the form and accepted with Kur are the reader's: the checks do not call them general values)
+    const { objects, guides, enter } = setupObjects({ ...spec, typed: true }, names);
+    // (the block and plot numbers go to Proje bilgileri, in the same undo step)
+    ed.oneStep(() => { ed.addObjects(objects, { guides, enter }); const p = factsWith(spec, ed.scene.doc?.project); if (p) ed.setDoc("project", p); });
+    // the panel goes: the plan is what comes next (the grid is in Proje › Aks sistemi); the building is framed in the
+    // view the panel leaves (on a phone the panel took half the height: framed under it, the plan came out tiny)
+    form.closest("details").open = false; ctx.dock.close();
+    ed.setView("plan");
+    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))); ed.resize?.();
+    if (ed.frameNext) ed.frameNext(); else ed.frameAll();
     ctx.toast(w.done.replace("{s}", spec.storeys + (spec.basement ? 1 : 0)).replace("{a}", guides.length).replace("{c}", objects.filter(o => o.kind === "column").length));
-    // (what comes next in the panel: the grid just made)
-    form.closest("details").open = false; if (matchMedia("(max-width: 760px)").matches) ctx.dock.close(); else ctx.openProject("axes");
     ed.canvas.focus({ preventScroll: true });
   }
   SECTIONS.push({

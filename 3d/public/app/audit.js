@@ -12,21 +12,24 @@ import * as R from "./recipes.js";
 import * as AR from "./areas.js";
 import * as SC from "./scene.js";
 import * as K from "./kinds.js";
-import { safeName } from "./zip.js";
+import { fileSlug } from "./zip.js";
+import { say } from "./context.js";
+// the check list's PDF: "iki-katli-ev_denetim-listesi.pdf"
+export const listFile = (project, printed) => `${fileSlug(project)}_${fileSlug(printed, "liste")}.pdf`;
 
 export const css = true;
 export const WORDS = {
   tr: {
     title: "Denetim", tip: "Projeyi imar, mahal, merdiven, kapı, korkuluk ve taşıyıcı kurallarına göre denetler; satıra tıklayınca eleman modelde gösterilir.",
-    engel: "Engel", uyari: "Uyarı", veri: "Veri eksik", bilgi: "Bilgi", looked: "Bakılan {n} kural · {v} veri eksik", wait: "Denetleniyor…", level_tip: "Yalnız bunları listeler; yeniden basınca hepsi gelir.",
+    engel: "Aykırılık", uyari: "Uyarı", veri: "Veri eksik", bilgi: "Bilgi", looked: "Bakılan {n} kural · {v} veri eksik", wait: "Denetleniyor…", level_tip: "Yalnız bunları listeler; yeniden basınca hepsi gelir.",
     again: "Yeniden denetle", pdf: "PDF indir", pdf_tip: "Denetim listesi bir PDF dosyası olarak iner", col_level: "Düzey", col_item: "Eleman", col_rule: "Kural ve bulgu", col_source: "Kaynak", pdf_failed: "PDF yazılamadı.", lift: "Asansör var", f_storey: "Kat", f_group: "Konu", all_storeys: "Bütün katlar", all_groups: "Bütün konular", none_here: "Bu süzgeçte satır yok.",
-    ok: "Bakılan {n} kuralda sorun görülmedi.", ok_but: "Denetim tamam değil: {v} veri eksik. Bakılabilen {n} kuralda sorun görülmedi.", kept: "{n} engel gerekçesiyle kabul edildi.", note_must: "Engeli kabul etmek için gerekçesini yazın.", no_frame: "Denetlenecek taşıyıcı yok.", foot: "Ön kontroldür; idarenin ve mühendisin incelemesinin yerine geçmez. PAİY, 1 Temmuz 2026 metni.", list: "Bulunanlar",
-    unsettled: "doğrulanmalı", unsettled_tip: "Bu kuralın sayısı ya da ölçme biçimi doğrulanmalı; bu yüzden yalnız uyarı verir.", more: "{a} ve {n} eleman daha", in_storeys: "{n} katta",
-    accept: "Bilerek böyle", note: "Neden böyle? (not)", save: "Kaydet", cancel: "Vazgeç", accepted: "Kabul edilenler ({n})", undo_accept: "Geri al", no_note: "not yok", rules: "Bakılan kurallar ({n})", r_ok: "sorun yok", r_rows: "{n} satır", r_none: "bakılacak bir şey yok",
-    fx_door: "{n} cm net yap", fx_stairs: "{n} rıht yap", fx_sill: "Denizliği 90 cm yap", fx_limit: "Sınırı gir", fx_front: "Kenarı seç", fx_use: "Kullanım seç", fx_name: "Ad ver", fx_north: "Kuzeyi gir", fx_plot: "Parsel çiz", fx_room: "Mahal ekle", fx_stair: "Merdiven koy", fx_wall: "Duvar çiz", fx_doorway: "Kapı koy", fx_project: "Proje bilgileri", fx_site: "Binaya say", fx_out: "Emsale sayma", fx_setbacks: "Değerler doğru", fx_storey: "Zemin kata al", fx_roof: "Kalkan duvarını ör", storey_done: "Zemin kat açıldı, çizilenler ona alındı.", setbacks_done: "Çekmeler doğrulandı.", im_eaves: "saçakla {m}", im_bare: "henüz döşeme ya da duvar yok",
-    done: "Düzeltildi. Geri al ile eski haline döner.", stairs_done: "Merdiven {n} rıhta bölündü, kolu uzadı: üstteki boşluğu ve sahanlığı gözden geçirin.", unhidden: "Gizli eleman gösterildi.",
-    im_plot: "Parsel alanı", im_foot: "Taban alanı", im_kaks_note: "KAKS: brüt alan / parsel; emsal harici alanlar düşülmedi.", im_left: "{a} kaldı", im_h: "Yükseklik, son tavan döşemesine", im_ridge: "Mahya, döşemeden", im_top: "En yüksek nokta, kottan", im_kot: "Kot alınan nokta", im_edges: "Çekme: gereken / ölçülen", im_storeys: "Katlar", im_none: "sınır girilmedi", front: "Ön", side: "Yan", rear: "Arka", near: "en yakın: {n}", counted: "sayıldı", not_counted: "sayılmadı",
-    line_ok: "İmar: sorun görülmedi", line: "İmar: {t}", n_engel: "{n} engel", n_uyari: "{n} uyarı", n_veri: "{n} veri eksik", open_check: "Taşıyıcıyı denetle",
+    ok: "Bakılan {n} kuralda sorun görülmedi.", ok_but: "Denetim tamam değil: {v} veri eksik. Bakılabilen {n} kuralda sorun görülmedi.", kept: "{n} aykırılık gerekçesiyle kabul edildi.", note_must: "Aykırılığı kabul etmek için gerekçesini yazın.", no_frame: "Denetlenecek taşıyıcı yok.", foot: "Ön kontroldür; idarenin ve mühendisin incelemesinin yerine geçmez. PAİY, 1 Temmuz 2026 metni.", list: "Bulunanlar",
+    unsettled: "madde metni kesinleşmedi: yalnız uyarı", unsettled_tip: "Bu kuralın sayısı ya da ölçme biçimi kesinleşmedi; bu yüzden yalnız uyarı verir.", more: "{a} ve {n} eleman daha", in_storeys: "{n} katta",
+    accept: "Kabul et (gerekçeyle)", note: "Gerekçe", fx_imar: "İmar durumunu düzelt", fx_risers: "Basamak sayısını aç", col_have: "Projede", col_may: "İzin verilen", plot_go: "Parseli göster", save: "Kaydet", cancel: "Vazgeç", accepted: "Kabul edilenler ({n})", undo_accept: "Geri al", no_note: "not yok", rules: "Bakılan kurallar ({n})", r_ok: "sorun yok", r_rows: "{n} satır", r_none: "bakılacak bir şey yok",
+    fx_door: "{n} cm net yap", fx_stairs: "{n} rıht yap", fx_sill: "Denizliği 90 cm yap", fx_limit: "Sınırı gir", fx_front: "Kenarı seç", fx_use: "Kullanım seç", fx_name: "Ad ver", fx_north: "Kuzeyi gir", fx_plot: "Parsel çiz", fx_room: "Mahal ekle", fx_stair: "Merdiven koy", fx_wall: "Duvar çiz", fx_doorway: "Kapı koy", fx_project: "Proje bilgileri", fx_site: "Binaya say", fx_out: "Emsale sayma", fx_setbacks: "Değerler doğru", fx_storey: "Zemin kata al", fx_roof: "Kalkan duvarını ör", fx_roofslab: "Çatı döşemesi koy", roofslab_done: "Çatı döşemesi kondu, çatı onun üstüne oturdu. Geri al ile eski haline döner.", storey_done: "Zemin kat açıldı, çizilenler ona alındı.", setbacks_done: "Çekmeler doğrulandı.", im_eaves: "saçakla {m}", im_bare: "henüz döşeme ya da duvar yok",
+    done: "Düzeltildi. Geri al ile eski haline döner.", stairs_done: "Merdiven {n} rıhta bölündü, kolu uzadı: üstteki boşluğu ve sahanlığı gözden geçirin.", stairs_kept: "Merdiven {n} rıhta bölündü, kol boyu aynı kaldı.", stairs_short: "{n} rıht {have} kola sığmaz (en az {need}). Hiçbir şey değişmedi.", stairs_grow: "Kolu uzat", stairs_clash: "Uzarsa şunların içinden geçer: {w}. Bu bir aykırılık olur.", stairs_anyway: "Yine de uzat", bad_setback: "Çekme 0 ya da daha büyük bir uzunluk olmalı.", unhidden: "Gizli eleman gösterildi.",
+    im_plot: "Parsel alanı", im_foot: "Taban alanı", im_kaks_note: "KAKS: brüt alan / parsel; emsal harici alanlar düşülmedi.", im_left: "{a} kaldı", im_h: "Yükseklik, son tavan döşemesine", im_ridge: "Mahya, döşemeden", im_top: "En yüksek nokta, kottan", im_kot: "Kot alınan nokta", im_edges: "Çekme: gereken / ölçülen", im_storeys: "Katlar", im_none: "sınır girilmedi", front: "Ön", side: "Yan", rear: "Arka", near: "en yakın: {n}", counted: "emsale dahil", not_counted: "emsal harici",
+    line_ok: "İmar: sorun görülmedi", line: "İmar: {t}", n_engel: "{n} aykırılık", n_uyari: "{n} uyarı", n_veri: "{n} veri eksik", open_check: "Taşıyıcıyı denetle",
     use_t: "Kullanım", use_auto: "Kendiliğinden: {u}", use_unknown: "belirsiz", u_salon: "Oturma odası, salon", u_yatak: "Yatak odası", u_mutfak: "Mutfak", u_banyo: "Banyo", u_wc: "Tuvalet", u_hol: "Hol, koridor", u_diger: "Diğer", use_door: "Yeri", u_ic: "İç kapı", u_daire: "Daire girişi", u_bina: "Bina girişi", u_konut_ici: "Konut içi", u_ortak: "Ortak merdiven", use_stair: "Kullanım",
     net: "Net geçiş {m}", net_min: "en az {l}", rs_side: "Dar kenar", rs_area: "Net alan", rs_h: "Temiz yükseklik", printed: "Denetim listesi", parcel: "Ada / parsel", unnamed: "Adsız proje", group: "Proje",
     site_t: "Çevre işi", site_l: "Çevre işi (emsale ve çekmeye girmez)", site_guess: "Katlarda durmadığı için çevre işi sayıldı.",
@@ -35,15 +38,15 @@ export const WORDS = {
   },
   en: {
     title: "Check", tip: "Checks the project against the zoning, room, stair, door, guard and structure rules; a click on a row shows the thing in the model.",
-    engel: "Fails", uyari: "Warnings", veri: "Data missing", bilgi: "Notes", looked: "{n} rules looked at · {v} data missing", wait: "Checking…", level_tip: "Lists only these; press again for all.",
+    engel: "Breaches", uyari: "Warnings", veri: "Data missing", bilgi: "Notes", looked: "{n} rules looked at · {v} data missing", wait: "Checking…", level_tip: "Lists only these; press again for all.",
     again: "Check again", pdf: "Download PDF", pdf_tip: "The audit list is downloaded as a PDF file", col_level: "Level", col_item: "Element", col_rule: "Rule and finding", col_source: "Source", pdf_failed: "The PDF could not be written.", lift: "It has a lift", f_storey: "Storey", f_group: "Subject", all_storeys: "All storeys", all_groups: "All subjects", none_here: "No rows with this filter.",
-    ok: "No problems seen in the {n} rules looked at.", ok_but: "The check is not complete: {v} data missing. No problems seen in the {n} rules that could be looked at.", kept: "{n} failing accepted with a reason.", note_must: "To accept a failing row, write the reason.", no_frame: "There is no structure to check.", foot: "A pre-check: it does not replace the review of the authority and the engineer. PAİY as of 1 July 2026.", list: "Found",
-    unsettled: "to be confirmed", unsettled_tip: "The figure of this rule or the way it is measured is still to be confirmed, so it only warns.", more: "{a} and {n} more", in_storeys: "on {n} storeys",
-    accept: "Meant to be so", note: "Why is it so? (a note)", save: "Save", cancel: "Cancel", accepted: "Accepted ({n})", undo_accept: "Take back", no_note: "no note", rules: "Rules looked at ({n})", r_ok: "no problem", r_rows: "{n} rows", r_none: "nothing to look at",
-    fx_door: "Make it {n} cm clear", fx_stairs: "Make it {n} risers", fx_sill: "Raise the sill to 90 cm", fx_limit: "Give the limit", fx_front: "Choose the edge", fx_use: "Choose a use", fx_name: "Name it", fx_north: "Give the north", fx_plot: "Draw the plot", fx_room: "Add a room", fx_stair: "Place a stair", fx_wall: "Draw walls", fx_doorway: "Place a door", fx_project: "Project details", fx_site: "Count it in", fx_out: "Leave it out", fx_setbacks: "They are right", fx_storey: "Put it on a ground floor", fx_roof: "Build the gable wall", storey_done: "A ground floor was made and what is drawn is on it.", setbacks_done: "Setbacks confirmed.", im_eaves: "{m} with eaves", im_bare: "no slab or wall yet",
-    done: "Corrected. Undo brings it back.", stairs_done: "The stair has {n} risers now and its flight is longer: look at the well above and the landing.", unhidden: "A hidden thing was shown.",
-    im_plot: "Plot area", im_foot: "Footprint", im_kaks_note: "KAKS: gross area / plot; exempt areas are not taken off.", im_left: "{a} left", im_h: "Height, to the last ceiling slab", im_ridge: "Ridge, over that slab", im_top: "Highest point, from the datum", im_kot: "Datum level", im_edges: "Setbacks: needed / measured", im_storeys: "Storeys", im_none: "no limit given", front: "Front", side: "Side", rear: "Rear", near: "nearest: {n}", counted: "counted", not_counted: "not counted",
-    line_ok: "Zoning: no problems seen", line: "Zoning: {t}", n_engel: "{n} failing", n_uyari: "{n} warnings", n_veri: "{n} data missing", open_check: "Check the structure",
+    ok: "No problems seen in the {n} rules looked at.", ok_but: "The check is not complete: {v} data missing. No problems seen in the {n} rules that could be looked at.", kept: "{n} breaches accepted with a reason.", note_must: "To accept a breach, write the reason.", no_frame: "There is no structure to check.", foot: "A pre-check: it does not replace the review of the authority and the engineer. PAİY as of 1 July 2026.", list: "Found",
+    unsettled: "the article is not settled: a warning only", unsettled_tip: "The figure of this rule or the way it is measured is not settled yet, so it only warns.", more: "{a} and {n} more", in_storeys: "on {n} storeys",
+    accept: "Accept with a reason", note: "Reason", fx_imar: "Correct the zoning values", fx_risers: "Open the riser count", col_have: "In the project", col_may: "Allowed", plot_go: "Show the plot", save: "Save", cancel: "Cancel", accepted: "Accepted ({n})", undo_accept: "Take back", no_note: "no note", rules: "Rules looked at ({n})", r_ok: "no problem", r_rows: "{n} rows", r_none: "nothing to look at",
+    fx_door: "Make it {n} cm clear", fx_stairs: "Make it {n} risers", fx_sill: "Raise the sill to 90 cm", fx_limit: "Give the limit", fx_front: "Choose the edge", fx_use: "Choose a use", fx_name: "Name it", fx_north: "Give the north", fx_plot: "Draw the plot", fx_room: "Add a room", fx_stair: "Place a stair", fx_wall: "Draw walls", fx_doorway: "Place a door", fx_project: "Project details", fx_site: "Count it in", fx_out: "Leave it out", fx_setbacks: "They are right", fx_storey: "Put it on a ground floor", fx_roof: "Build the gable wall", fx_roofslab: "Add a roof slab", roofslab_done: "A roof slab is cast and the roof sits on it. Undo takes it back.", storey_done: "A ground floor was made and what is drawn is on it.", setbacks_done: "Setbacks confirmed.", im_eaves: "{m} with eaves", im_bare: "no slab or wall yet",
+    done: "Corrected. Undo brings it back.", stairs_done: "The stair has {n} risers now and its flight is longer: look at the well above and the landing.", stairs_kept: "The stair has {n} risers now, in the same flight length.", stairs_short: "{n} risers do not fit a {have} flight (it needs at least {need}). Nothing was changed.", stairs_grow: "Lengthen the flight", stairs_clash: "Longer, it would run through {w}: that is a breach.", stairs_anyway: "Lengthen anyway", bad_setback: "A setback is a length of 0 or more.", unhidden: "A hidden thing was shown.",
+    im_plot: "Plot area", im_foot: "Footprint", im_kaks_note: "KAKS: gross area / plot; exempt areas are not taken off.", im_left: "{a} left", im_h: "Height, to the last ceiling slab", im_ridge: "Ridge, over that slab", im_top: "Highest point, from the datum", im_kot: "Datum level", im_edges: "Setbacks: needed / measured", im_storeys: "Storeys", im_none: "no limit given", front: "Front", side: "Side", rear: "Rear", near: "nearest: {n}", counted: "counts in FAR", not_counted: "not in FAR",
+    line_ok: "Zoning: no problems seen", line: "Zoning: {t}", n_engel: "{n} breaches", n_uyari: "{n} warnings", n_veri: "{n} data missing", open_check: "Check the structure",
     use_t: "Use", use_auto: "By itself: {u}", use_unknown: "not known", u_salon: "Living room", u_yatak: "Bedroom", u_mutfak: "Kitchen", u_banyo: "Bathroom", u_wc: "Toilet", u_hol: "Hall, corridor", u_diger: "Other", use_door: "Where", u_ic: "Inside door", u_daire: "Dwelling entrance", u_bina: "Building entrance", u_konut_ici: "Inside a dwelling", u_ortak: "Shared stair", use_stair: "Use",
     net: "Clear width {m}", net_min: "at least {l}", rs_side: "Shorter side", rs_area: "Net area", rs_h: "Clear height", printed: "Check list", parcel: "Block / plot", unnamed: "Unnamed project", group: "Project",
     site_t: "Site works", site_l: "Site works (left out of KAKS and setbacks)", site_guess: "Taken for site works, as it stands on no storey.",
@@ -82,7 +85,8 @@ export function mount(ctx) {
     let structure = null; try { structure = ed.checkStructure(true); } catch (e) { console.error("audit: structure", e); }
     last = Q.check(ed.scene, { lang: ui, structure }); lastRun = performance.now();
     for (const f of last.failed) console.error("audit: rule " + f.rule, f.error);
-    const c = last.counts; dock.badge("audit", c.engel ? String(c.engel) : c.uyari ? String(c.uyari) : "", c.engel ? "bad" : c.uyari ? "warn" : "");
+    // (nothing against a rule and nothing to look at: a tick, which the shell shows when it knows the tone)
+    const c = last.counts; dock.badge("audit", c.engel ? String(c.engel) : c.uyari ? String(c.uyari) : last.frame && !c.veri ? "✓" : "", c.engel ? "bad" : c.uyari ? "warn" : "ok");
     draw();
     if (!ed.selection.length) ctx.drawProps(true);     // (the line on zoning in the scene's own panel)
   }
@@ -101,15 +105,18 @@ export function mount(ctx) {
     if (f.act === "stairs") return r.ids.some(stairParts) ? null : { label: fill(w.fx_stairs, { n: f.risers }), auto: true };
     if (f.act === "sill") return { label: w.fx_sill, auto: true };
     if (f.act === "site") return { label: f.value ? w.fx_out : w.fx_site, auto: true };
-    if (["setbacks", "storey", "roof"].includes(f.act)) return { label: w["fx_" + f.act], auto: true };
+    if (["setbacks", "storey", "roof", "roofslab"].includes(f.act)) return { label: w["fx_" + f.act], auto: true };
     if (f.act === "field") return { label: f.field === "frontEdge" ? w.fx_front : w.fx_limit };
+    if (f.act === "imar") return { label: w.fx_imar };
     if (f.act === "dock") return dock.has(f.dock) ? { label: w.fx_project } : null;
     return { label: { use: w.fx_use, name: w.fx_name, north: w.fx_north, tool: { parcel: w.fx_plot, stairs: w.fx_stair, wall: w.fx_wall, door: w.fx_doorway }[f.tool] || w.fx_room }[f.act] };
   }
+  // a breach of the zoning is mended (the values, or the drawing), not accepted: a permit cannot waive it
+  const waivable = (r) => !(r.group === "imar" && r.level === "engel");
   function rowHtml(r, done) {
     const k = esc(key(r)), f = done ? null : fixOf(r), p = place(r);
     return `<li class="c3-aud-row${key(r) === at ? " on" : ""}" data-key="${k}"><button type="button" class="c3-aud-go" data-aud="go"${!done && key(r) === at ? ' aria-current="true"' : ""}>${mark(r.level)}<span><b>${esc(title(r))}</b>${p ? ` <i>· ${esc(p)}</i>` : ""}<em>${esc(qw[r.rule])}</em><span class="c3-aud-t">${esc(r.text)}</span>${done ? `<q>${esc(r.note || w.no_note)}</q>` : ""}</span></button>
-      <div class="c3-aud-foot"><small>${esc(r.source)}${r.verified ? "" : ` · <u data-tipraw="${esc(w.unsettled_tip)}">${esc(w.unsettled)}</u>`}</small>${f ? `<button type="button" class="c3-mini c3-aud-fix" data-aud="fix">${esc(f.label)}</button>` : ""}<button type="button" class="c3-mini" data-aud="${done ? "back" : "accept"}">${esc(done ? w.undo_accept : w.accept)}</button></div>
+      <div class="c3-aud-foot"><small>${esc([r.source === qw.s_own ? "" : r.source, r.verified ? "" : w.unsettled].filter(Boolean).join(" · "))}</small>${f ? `<button type="button" class="c3-mini c3-aud-fix" data-aud="fix">${esc(f.label)}</button>` : ""}${!done && r.rule === "stair_riser" ? `<button type="button" class="c3-mini" data-aud="risers">${esc(w.fx_risers)}</button>` : ""}${waivable(r) || done ? `<button type="button" class="c3-mini" data-aud="${done ? "back" : "accept"}">${esc(done ? w.undo_accept : w.accept)}</button>` : ""}</div>
       ${!done && asking && asking.key === key(r) ? `<form class="c3-aud-ask"><input data-aud="note" maxlength="200" aria-label="${esc(w.note)}" placeholder="${esc(w.note)}" value="${esc(asking.note)}">${asking.must ? `<small class="c3-bad" role="alert">${esc(w.note_must)}</small>` : ""}<button type="submit" class="c3-mini">${esc(w.save)}</button><button type="button" class="c3-mini" data-aud="cancel">${esc(w.cancel)}</button></form>` : ""}</li>`;
   }
   const good = { ok: "c3-good", bad: "c3-bad", warn: "c3-warn", none: "c3-none" }, sign = { ok: "✓", bad: "✕", warn: "!", none: "" };
@@ -117,16 +124,20 @@ export function mount(ctx) {
     if (!im) return "";
     const p = by(im.parcelId)?.recipe?.params || {}, unit = ed.unit, outline = AR.parcelOutline(by(im.parcelId)).pts;
     const field = (k, ph) => `<input data-lim="${k}" type="text" inputmode="decimal" aria-label="${esc(ctx.s["p_" + k])}" placeholder="${esc(ph)}" value="${p[k] == null || p[k] === "" || (k !== "kot" && !(p[k] > 0)) ? "" : k === "taks" || k === "kaks" ? nr(p[k]) : U.show(p[k], unit, ui)}">${k === "hmax" || k === "kot" ? `<small>${esc(unit)}</small>` : ""}`;
+    // the setbacks typed here like TAKS above: the same values of the plot as Proje › İmar durumu (0 is a value)
+    const setback = (k) => `<input data-lim="${k}" type="text" inputmode="decimal" aria-label="${esc(ctx.s["p_" + k] || w[k])}" value="${U.show(Math.max(0, Number(p[k]) || 0), unit, ui)}"><small>${esc(unit)}</small>`;
     const line = (label, v, k, st) => `<tr><td>${label}</td><td>${v}</td><td>${k ? field(k, w.im_none) : ""}</td><td class="${good[st] || ""}">${sign[st] || ""}</td></tr>`;
     const rest = im.bare ? `<small>${esc(w.im_bare)}</small>` : im.limits.kaks != null && im.state.kaks === "ok" ? `<small>${esc(fill(w.im_left, { a: m2(im.limits.kaks * im.parcelArea - im.gross) }))}</small>` : "";
     // the mark comes from the row's own two figures; eaves and balconies, which may pass the line, are written beside
     const edge = (e) => {
       const past = im.crosses.filter(x => x.edge === e.i), v = e.body ?? e.measured, st = past.some(x => !x.projection) || (v != null && v < e.need - 0.5) ? "bad" : past.some(x => !x.allowed) ? "warn" : v == null ? "none" : "ok";
-      return `<tr data-tipraw="${esc(v == null ? "" : fill(w.near, { n: e.bodyBy || e.by }))}"><td>${esc(w[e.side])} <small>${esc(AR.FACING[ui === "en" ? "en" : "tr"][AR.edgeFacing(outline, e.i, ed.north)])}</small></td><td>${m(e.need)}</td><td>${v == null ? "" : m(v)}${v != null && e.measured < v - 0.5 ? ` <small>${esc(fill(w.im_eaves, { m: m(e.measured) }))}</small>` : ""}</td><td class="${good[st]}">${sign[st]}</td></tr>`;
+      return `<tr data-tipraw="${esc(v == null ? "" : fill(w.near, { n: e.bodyBy || e.by }))}"><td>${esc(w[e.side])} <small>${esc(AR.FACING[ui === "en" ? "en" : "tr"][AR.edgeFacing(outline, e.i, ed.north)])}</small></td><td>${setback(e.side)}</td><td>${v == null ? "" : m(v)}${v != null && e.measured < v - 0.5 ? ` <small>${esc(fill(w.im_eaves, { m: m(e.measured) }))}</small>` : ""}</td><td class="${good[st]}">${sign[st]}</td></tr>`;
     };
     // (folded: its verdict and its three figures in one line, so that what was found is the first thing seen)
     const worst = last.rows.filter(r => r.group === "imar").map(r => r.level), v = ["engel", "uyari", "veri"].find(l => worst.includes(l));
-    return `<details class="c3-aud-im"><summary>${v ? mark(v) : `<b class="c3-good">✓</b>`} ${esc(qw.g_imar)} <small>TAKS ${nr(im.taks)} · KAKS ${nr(im.kaks)} · ${m(im.heightSlab)}</small></summary><p class="c3-muted">${esc(by(im.parcelId).name)} · ${m2(im.parcelArea)}</p><table class="c3-table">
+    const of = (a, b) => (b == null ? a : a + " / " + b), hm = (cm) => m(cm).replace(/ m$/, ""), f2 = (x) => { const t = x.toFixed(2); return ui === "en" ? t : t.replace(".", ","); };
+    return `<details class="c3-aud-im"><summary>${v ? mark(v) : `<b class="c3-good">✓</b>`} ${esc(qw.g_imar)} <small>TAKS ${of(f2(im.taks), im.limits.taks != null ? f2(im.limits.taks) : null)} · KAKS ${of(f2(im.kaks), im.limits.kaks != null ? f2(im.limits.kaks) : null)} · H ${im.limits.hmax != null ? of(hm(im.heightSlab), m(im.limits.hmax)) : m(im.heightSlab)}</small></summary><p class="c3-muted"><button type="button" class="c3-aud-plot" data-aud="plot" data-tipraw="${esc(w.plot_go)}">${esc(by(im.parcelId).name)} · ${m2(im.parcelArea)}</button></p><table class="c3-table">
+      <tr><th></th><th>${esc(w.col_have)}</th><th>${esc(w.col_may)}</th><th></th></tr>
       ${line(`TAKS <small>${esc(w.im_foot)} ${m2(im.footprint)}</small>`, nr(im.taks), "taks", im.state.taks)}${line("KAKS " + rest, nr(im.kaks), "kaks", im.state.kaks)}
       ${line(esc(w.im_h), m(im.heightSlab), "hmax", im.state.hmax)}<tr><td>${esc(w.im_kot)}</td><td></td><td>${field("kot", U.show(im.kot, unit, ui))}</td><td></td></tr>
       ${im.ridge == null ? "" : line(esc(w.im_ridge), m(im.ridge), "", im.ridge > 500.5 ? "bad" : "ok")}${line(esc(w.im_top), m(im.height + im.level - im.kot), "", "")}</table>
@@ -146,14 +157,14 @@ export function mount(ctx) {
     if (level && !c[level]) level = ""; if (group && !groups.includes(group)) group = ""; if (storey && !sts.some(x => x.id === storey)) storey = "";
     const bad = c.engel + c.uyari;
     body.innerHTML = `<div class="c3-aud-head">${Q.LEVELS.map(l => `<button type="button" class="c3-aud-n" data-aud="level" data-l="${l}" aria-pressed="${l === level}"${c[l] ? "" : " disabled"} data-tipraw="${esc(w.level_tip)}">${mark(l)}<b>${c[l]}</b> ${esc(w[l])}</button>`).join("")}</div>${c.kept ? `<p class="c3-aud-say c3-warn">${esc(fill(w.kept, { n: c.kept }))}</p>` : ""}
-      <div class="c3-aud-tools"><button type="button" class="c3-mini" data-aud="again">${esc(w.again)}</button><button type="button" class="c3-mini" data-aud="pdf" data-tipraw="${esc(w.pdf_tip)}">${esc(w.pdf)}</button><label class="c3-check"><input type="checkbox" data-aud="lift"${doc().lift ? " checked" : ""}> ${esc(w.lift)}</label></div>
+      <div class="c3-aud-tools"><button type="button" class="c3-mini" data-aud="again">${esc(w.again)}</button><button type="button" class="c3-mini" data-aud="pdf" data-tipraw="${esc(w.pdf_tip)}">${esc(w.pdf)}</button></div>
       ${imarHtml(last.im)}
       <h3 class="c3-sub">${esc(w.list)}</h3>
       ${last.rows.length ? `<div class="c3-aud-filter"><select data-aud="storeyf" aria-label="${esc(w.f_storey)}"><option value="">${esc(w.all_storeys)}</option>${sts.map(x => `<option value="${esc(x.id)}"${x.id === storey ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select><select data-aud="groupf" aria-label="${esc(w.f_group)}"><option value="">${esc(w.all_groups)}</option>${groups.map(g => `<option value="${g}"${g === group ? " selected" : ""}>${esc(qw["g_" + g])} (${last.rows.filter(r => r.group === g).length})</option>`).join("")}</select></div>` : ""}
       ${!last.frame && (!group || group === "structure") ? `<p class="c3-aud-say">${esc(w.no_frame)}</p>` : ""}${!bad && last.frame ? `<p class="c3-aud-say${c.veri || c.kept ? "" : " c3-good"}">${esc(fill(c.veri ? w.ok_but : w.ok, { n: last.ran.length, v: c.veri }))}</p>` : ""}
       ${rows.length ? `<ul class="c3-aud-list">${rows.map(r => rowHtml(r)).join("")}</ul>` : last.rows.length ? `<p class="c3-muted">${esc(w.none_here)}</p>` : ""}
       ${last.accepted.length ? `<details class="c3-aud-acc"><summary>${esc(fill(w.accepted, { n: last.accepted.length }))}</summary><ul class="c3-aud-list">${last.accepted.map(r => rowHtml(r, true)).join("")}</ul></details>` : ""}
-      <details class="c3-aud-rules"><summary>${esc(fill(w.rules, { n: last.ran.length }))}</summary>${Q.GROUPS.map(g => `<h4>${esc(qw["g_" + g])}</h4><ul>${Q.RULES.filter(r => r.group === g).map(r => { const n = last.rows.filter(x => x.rule === r.id).length; return `<li><span>${esc(qw[r.id])}</span> <small>${esc(Q.sourceText(r, ui))}${r.verified ? "" : " · " + esc(w.unsettled)}</small><small class="c3-aud-res">${esc(!last.ran.includes(r.id) ? w.r_none : n ? fill(w.r_rows, { n }) : w.r_ok)}</small></li>`; }).join("")}</ul>`).join("")}</details>
+      <details class="c3-aud-rules"><summary>${esc(fill(w.rules, { n: last.ran.length }))}</summary>${Q.GROUPS.map(g => `<h4>${esc(qw["g_" + g])}</h4><ul>${Q.RULES.filter(r => r.group === g).map(r => { const n = last.rows.filter(x => x.rule === r.id).length; return `<li><span>${esc(qw[r.id])}</span> <small>${esc([Q.sourceText(r, ui) === qw.s_own ? "" : Q.sourceText(r, ui), r.verified ? "" : w.unsettled].filter(Boolean).join(" · "))}</small><small class="c3-aud-res">${esc(!last.ran.includes(r.id) ? w.r_none : n ? fill(w.r_rows, { n }) : w.r_ok)}</small></li>`; }).join("")}</ul>`).join("")}</details>
       <p class="c3-muted c3-aud-looked" aria-live="polite">${esc(fill(w.looked, { n: last.ran.length, v: c.veri }))}</p>
       <p class="c3-muted c3-aud-end">${esc(w.foot)}</p>`;
     for (const d of body.querySelectorAll("details")) if (shut.has(d.className)) d.open = shut.get(d.className);
@@ -189,17 +200,28 @@ export function mount(ctx) {
       });
       ed.showThings(ids, covered()); ctx.toast(w.done);
     } else if (f.act === "stairs") {
-      ed.oneStep(() => { for (const id of ids) { const p = by(id).recipe.params, landed = R.stairPlan(p).landed; ed.setSized(id, { risers: f.risers, run: f.tread * (f.risers - (landed ? 2 : 1)) }, "one"); } });
-      ctx.toast(fill(w.stairs_done, { n: f.risers }));
+      // the run is the room the stair has: it is kept while the treads fit, and lengthened only when asked
+      const plans = ids.map(id => ({ id, r: R.stairWith(by(id).recipe.params, f.risers, R.STAIR) })), set = (l) => ed.oneStep(() => { for (const x of l) ed.setSized(x.id, { risers: x.r.risers, run: x.r.run }, "one"); });
+      for (let i = plans.length - 1; i >= 0; i--) if (plans[i].r.err && plans[i].r.err !== "run") plans.splice(i, 1);
+      const short = plans.filter(x => x.r.err === "run");
+      if (short.length) {
+        const m = (cm) => U.show(Math.ceil(cm - 1e-6), ed.unit, ui, ed.unit === "m" ? 2 : undefined) + " " + ed.unit, x = short[0].r;
+        const hits = ed.stairHits ? ed.stairHits(short[0].id, { risers: x.risers, run: x.need }) : [];
+        say(ctx, fill(w.stairs_short, { n: f.risers, have: m(x.have), need: m(x.need) }) + (hits.length ? " " + fill(w.stairs_clash, { w: hits.join(", ") }) : ""), { tone: "warn", action: { label: hits.length ? w.stairs_anyway : w.stairs_grow, run: () => { set(plans); ctx.toast(fill(w.stairs_done, { n: f.risers })); run(); } } });
+        return;
+      }
+      set(plans); ctx.toast(fill(w.stairs_kept, { n: f.risers }));
     } else if (f.act === "site") { ed.setData(ids, { site: f.value }); ctx.toast(w.done); }
     else if (f.act === "setbacks") { ed.setRecipeParams(ids[0], { assumed: null }); ctx.toast(w.setbacks_done); }
     else if (f.act === "roof") { ed.roofAgain(ids); ctx.toast(w.done); }
+    else if (f.act === "roofslab") { const e = ed.slabUnder(ids); if (e) { ctx.toast(ctx.s[e] || e, true); return; } ctx.toast(w.roofslab_done); }
     else if (f.act === "storey") { ed.wrapStorey(); ctx.toast(w.storey_done); }
     else if (f.act === "field") {
       if (f.field === "frontEdge") { ed.select(ids); toField('[data-k="frontEdge"]'); return; }
       const d = body.querySelector(".c3-aud-im"); d.open = true; const i = d.querySelector(`[data-lim="${f.field}"]`); i.scrollIntoView({ block: "center" }); i.focus({ preventScroll: true }); i.select(); return;
     } else if (f.act === "use" || f.act === "name") { go(r); toField(f.act === "use" ? '[data-x="use"]' : '[data-p="name"]'); return; }
     else if (f.act === "north") { if (ed.inside) ed.enter(""); ed.select([]); toField('[data-p="north"]'); return; }
+    else if (f.act === "imar") { if (ctx.openProject) ctx.openProject("info", [f.field === "floors" ? "-floors" : "-" + f.field]); return; }
     else if (f.act === "dock") { if (f.dock === "project" && ctx.openProject) ctx.openProject("info", r.rule === "project" ? ["name"] : ["ada", "parsel"]); else dock.open(f.dock); return; }
     else if (f.act === "tool") { ctx.freeView(); if (f.storeyId) ed.enter(f.storeyId); if (f.tool === "stairs" || f.tool === "door") ed.startPlace(f.tool); else ed.setTool(f.tool); ed.canvas.focus({ preventScroll: true }); return; }
     run();
@@ -222,6 +244,8 @@ export function mount(ctx) {
     else if (k === "again") run();
     else if (k === "pdf") pdf(e.target.closest("[data-aud]"));
     else if (k === "storey") { ed.enter(el.dataset.id); }
+    else if (k === "plot" && last?.im) ed.showThings([last.im.parcelId], covered());
+    else if (k === "risers" && r) { go(r); if (ctx.focusProp) ctx.focusProp("risers"); else toField('[data-k="risers"], [data-x="risers"], [data-p="risers"]'); }
   }
   function stopAsking() { const k = asking?.key; asking = null; draw(); [...body.querySelectorAll("[data-key]")].find(x => x.dataset.key === k)?.querySelector("[data-aud=accept]")?.focus({ preventScroll: true }); }
   function onKey(e) {
@@ -242,15 +266,23 @@ export function mount(ctx) {
     if (k === "storeyf") { storey = el.value; draw(); }
     else if (k === "groupf") { group = el.value; draw(); }
     else if (k === "lift") { save({ lift: el.checked }); run(); }
-    else if (el.dataset.lim) {
+    else if (["front", "side", "rear"].includes(el.dataset.lim)) {
+      // (a setback is 0 or more: an empty or wrong one goes back to what it was; typed, it is no longer an assumed value)
+      const id = last?.im?.parcelId, f = el.dataset.lim, v = U.parseLength(el.value, ed.unit), o = id && by(id);
+      if (!o || v == null || !(v >= 0)) { if (el.value.trim()) ctx.toast(ctx.s.bad_value || w.bad_setback, true); el.value = el.defaultValue; return; }
+      if (Math.abs(v - (Number(o.recipe.params[f]) || 0)) > 0.004 || o.recipe.params.assumed) ed.setRecipeParams(id, { [f]: v, assumed: null });
+      el.defaultValue = el.value; run();
+    } else if (el.dataset.lim) {
       const id = last?.im?.parcelId, f = el.dataset.lim, empty = !el.value.trim(), v = empty ? null : f === "taks" || f === "kaks" ? U.parseNumber(el.value) : U.parseLength(el.value, ed.unit);
       if (id && by(id) && (empty || (v != null && (f === "kot" || v >= 0)))) { const x = f !== "kot" && !(v > 0) ? null : v; if (x !== (by(id).recipe.params[f] ?? null)) ed.setRecipeParams(id, { [f]: x }); }
       el.defaultValue = el.value; run();
     }
   }
   // the list as a PDF file made here (pdf.js): what was found, where, by which rule and source
-  async function pdf(btn) {
-    if (!last || btn?.disabled) return;
+  // (the same list goes into the hand-in folder: exchange.js asks ctx.audit.pdfBytes)
+  async function pdfBytes() {
+    if (!last) await run();
+    if (!last) return null;
     const p = ed.scene.doc?.project || {}, date = new Date().toLocaleDateString(ui === "tr" ? "tr-TR" : "en-GB"), name = String(p.name || "").trim() || w.unnamed;
     const row = (r) => [w[r.level], [{ text: title(r), b: true }, place(r) ? "\n" + place(r) : ""], `${qw[r.rule]}: ${r.text}` + (r.note != null ? `\n${w.accept}: ${r.note || w.no_note}` : ""), r.source + (r.verified ? "" : "\n" + w.unsettled)];
     const head = [w.col_level, w.col_item, w.col_rule, w.col_source], widths = [12, 26, 44, 18];
@@ -259,11 +291,15 @@ export function mount(ctx) {
       last.rows.length ? { table: { head, widths, rows: last.rows.map(row) } } : { p: fill(w.ok, { n: last.ran.length }) }];
     if (last.accepted.length) blocks.push({ h: 2, text: fill(w.accepted, { n: last.accepted.length }) }, { table: { head, widths, rows: last.accepted.map(row) } });
     blocks.push({ small: w.foot });
+    const P = await import("./pdf.js");
+    return { bytes: await P.docPdf({ title: `${w.printed} · ${name}`, lang: ui, blocks }, { footer: `${name} · ${w.printed} · ${date}`, author: p.architect || "" }), file: listFile(name, w.printed), lost: P.lostNote(ui) };
+  }
+  async function pdf(btn) {
+    if (!last || btn?.disabled) return;
     if (btn) btn.disabled = true;
     try {
-      const P = await import("./pdf.js"), f = safeName(`${name}-${w.printed}`) + ".pdf";
-      const bytes = await P.docPdf({ title: `${w.printed} · ${name}`, lang: ui, blocks }, { footer: `${name} · ${w.printed} · ${date}`, author: p.architect || "" });
-      ctx.download(new Blob([bytes], { type: "application/pdf" }), f); ctx.toast(ctx.s.exported.replace("{f}", f) + P.lostNote(ui)); ctx.reportExport?.("pdf");
+      const r = await pdfBytes(); if (!r) return;
+      ctx.download(new Blob([r.bytes], { type: "application/pdf" }), r.file); ctx.toast(ctx.s.exported.replace("{f}", r.file) + r.lost); ctx.reportExport?.("pdf");
     } catch (e) { console.error(e); ctx.toast(w.pdf_failed, true); }
     finally { if (btn) btn.disabled = false; }
   }
@@ -276,11 +312,12 @@ export function mount(ctx) {
       draw();
     },
     onOpen() { run(); }, onClose() { asking = null; } });
-  ctx.audit = { counts: () => last && { ...last.counts }, rows: () => (last ? last.rows : []), open: () => dock.open("audit") };
+  ctx.audit = { counts: () => last && { ...last.counts }, rows: () => (last ? last.rows : []), open: () => dock.open("audit"), pdfBytes: async () => (await pdfBytes())?.bytes || null };
   ctx.commands.push({ id: "audit", title: w.title, group: w.group, when: () => !ctx.lesson, run: () => dock.open("audit") });
   // the building panel's place for a check (its own, or one another module leaves empty)
   dock.on(() => { for (const x of ctx.root.querySelectorAll('[data-slot="check"]:empty')) { x.innerHTML = `<button type="button" class="c3-mini">${esc(w.open_check)}</button>`; x.firstChild.addEventListener("click", () => { level = ""; group = "structure"; dock.open("audit"); }); } });
-  for (const e of ["change", "load", "doc"]) ed.on(e, () => { if (e === "load") { last = null; at = storey = group = level = ""; asking = null; draw(); } later(); });
+  // (another project: the old one's count goes at once, and the new one is checked soon, not in five seconds)
+  for (const e of ["change", "load", "doc"]) ed.on(e, () => { if (e === "load") { last = null; at = storey = group = level = ""; asking = null; dock.badge("audit", ""); draw(); clearTimeout(timer); timer = 0; lastRun = 0; } later(); });
   ed.on("lesson", (on) => { if (!on) later(); });
   setTimeout(later, 1500);
 

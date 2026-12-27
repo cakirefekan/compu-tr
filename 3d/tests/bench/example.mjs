@@ -1,16 +1,16 @@
-// node --experimental-websocket 3d/tests/bench/example.mjs [http://localhost:8095] [--write]
+// node --experimental-websocket 3d/tests/bench/example.mjs [http://localhost:8095] [--sheets] [--write]
 // The example house (public/examples/iki-katli-ev.json) made ready to hand in, through the tool itself: its grid,
 // what each room is for, doors 90 clear, guards at the two windows down to the floor, the plot's level, what is of
 // the building and what of the site, the coats made again, two views, the sheet set. Run it again after a change to
-// the coats or the sheets: what is there already is left as it is. Needs the dev server (see bench.mjs); without
-// --write it only says what would be written.
+// the coats or the sheets: what is there already is left as it is (--sheets: the sheet set is made anew, as
+// "Takımı baştan kur" makes it). Needs the dev server (see bench.mjs); without --write it only says what would be written.
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
 import { page, sleep } from "./chrome.mjs";
 
 const base = process.argv.slice(2).find(a => /^http/.test(a)) || "http://localhost:8095", file = new URL("../../public/examples/iki-katli-ev.json", import.meta.url);
 await page(async ({ run, send }) => {
-  await send("Page.navigate", { url: base + "/" }); await sleep(2500);
+  await send("Page.navigate", { url: base + "/?ui=tr" }); await sleep(2500);
   const said = JSON.parse(await run(`await (async () => {
     const SC = await import("/app/scene.js"), M = await import("/app/mesh.js"), MK = await import("/app/make.js"), PS = await import("/app/plansvg.js");
     window.ed = compu3dTest.ed; ed.replace(SC.parse(await (await fetch("/examples/iki-katli-ev.json", { cache: "no-store" })).json(), {}));
@@ -76,12 +76,12 @@ await page(async ({ run, send }) => {
   await view("Kesit perspektif", cam([2150, -350, 720], [420, 400, 260], { n: [1, 0, 0], p: [780, 0, 0] }));
   await run(`ed.setSection(null); ed.setView("persp"); 0`);
 
-  // the sheet set, as the panel makes it, with the two views after the elevations
+  // the sheet set, as the panel makes it (the two views after the elevations, the lists and the area table last)
+  if (process.argv.includes("--sheets")) await run(`ed.setDoc("sheets", { prefix: "M", list: [], skip: [] }); 0`);
   if (!(await run(`(ed.scene.doc.sheets?.list || []).length`))) {
     await run(`document.querySelector('[data-dock="sheets"]').click(); 0`); await sleep(600);
     await run(`document.querySelector('[data-sht="make"]').click(); 0`);
     for (let i = 0; i < 100 && !(await run(`(ed.scene.doc.sheets?.list || []).length > 9 && !document.querySelector(".c3-sht-busy").textContent`)); i++) await sleep(300);
-    await run(`await (async () => { const SH = await import("/app/sheets.js"); for (const v of ed.scene.doc.views) SH.addSheet({ ed }, { type: "view", ref: v.id }); })()`);
     await run(`document.querySelector('[data-dock="sheets"]').click(); 0`);
   }
   await run(`ed.enter(""); ed.select([]); ed.setSection(null); ed.setView("persp"); ed.frameForFilm?.(); 0`); await sleep(300);

@@ -58,3 +58,20 @@
   .c3-sht-stage header { flex-wrap: nowrap; padding: 4px 6px; gap: 4px; } .c3-sht-stage [data-sht="in3d"], .c3-sht-name { display: none; } .c3-sht-stage .c3-sht-b { white-space: nowrap; }
   .c3-sht-desk { padding: 8px; }
 }
+/* a row: its name (a click previews it: the eye says so), a PDF of it alone, and ⋯ for scale, paper and removing it */
+.c3-sht-t { display: inline-flex; align-items: center; gap: 6px; }
+.c3-sht-eye { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.c3-sht-t:hover .c3-sht-eye, .c3-sht-t[aria-current] .c3-sht-eye { stroke: var(--accent-ink); }
+.c3-sht-pdf, .c3-sht-dots { flex: none; height: 24px; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--muted); font: 600 11px/1 system-ui, sans-serif; cursor: pointer; }
+.c3-sht-dots { border-color: transparent; font-size: 15px; letter-spacing: 1px; }
+.c3-sht-pdf:hover:not(:disabled), .c3-sht-dots:hover, .c3-sht-dots[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-ink); }
+.c3-sht-pdf:disabled { opacity: .45; cursor: default; }
+.c3-sht-r2[hidden] { display: none; }
+.c3-sht-rm { margin-left: auto; }
+.c3-sht-rm:hover { color: var(--bad); border-color: var(--bad); }
+/* the row for all ticked sheets stays when none is ticked, so that nothing under it moves */
+.c3-sht-every.off { opacity: .5; }
+.c3-sht-every > b { flex: 1 0 100%; font-weight: 600; color: var(--text); }
+.c3-sht-start { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.c3-sht-start .c3-sht-main { flex: 1 1 auto; }
+.c3-sht-single { flex: 0 1 auto; }

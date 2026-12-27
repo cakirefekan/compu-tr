@@ -63,4 +63,18 @@ for (const [ch, k] of [[{ storeys: 0 }, "e_storeys"], [{ storeys: 1.5 }, "e_stor
 }
 // the person for scale: one closed body, 1,75 m, known again after a file
 { const p = MK.personObj({ name: "İnsan (ölçek)" }), b = M.bounds(p.mesh.v); assert.ok(M.isClosed(p.mesh) && M.volume(p.mesh) > 0); assert.equal(b.hi[2] - b.lo[2], 175); assert.ok(MK.isScale(SC.parse(SC.toJSON({ unit: "m", objects: [p] })).objects[0])); }
+// the plot and a slab on every storey by default: TAKS and KAKS have a mass at once; the storeys the zoning allows
+{
+  assert.equal(START.plot, true); assert.equal(START.slabs, true);
+  const r2 = setupObjects({ ...START }, N), sl = of(r2, "slab"), sts = of(r2, "storey");
+  assert.equal(sl.length, sts.length); assert.equal(new Set(sl.map(o => o.type)).size, 1);
+  for (const st of sts) { const s1 = sl.find(o => o.parent === st.id), b = M.bounds(SC.worldPoints(s1)); assert.equal(b.hi[2], st.elevation); assert.deepEqual([b.lo[0], b.lo[1], b.hi[0], b.hi[1]], [-15, -15, 1015, 815]); }
+  assert.equal(of(setupObjects({ ...START, slabs: false }, N), "slab").length, 0);
+  assert.equal(of(r2, "parcel")[0].recipe.params.floors, undefined); assert.equal(of(setupObjects({ ...START, floors: 3 }, N), "parcel")[0].recipe.params.floors, 3);
+  assert.deepEqual(warnings({ ...START, floors: 1 }), ["w_floors"]); assert.equal(faults({ ...START, floors: 1.5 }), "e_lim");
+  // setbacks accepted with Kur are the reader's
+  assert.equal(of(setupObjects({ ...START, typed: true }, N), "parcel")[0].recipe.params.assumed, null);
+  await AR.ready(); const im = (() => { const s = SC.parse({ unit: "cm", objects: [] }); s.objects = r2.objects; return AR.imar(s); })();
+  assert.ok(im.taks > 0.1 && im.kaks > 0.2, JSON.stringify([im.taks, im.kaks]));
+}
 console.log("setup ok");

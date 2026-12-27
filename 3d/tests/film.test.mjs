@@ -52,8 +52,8 @@ assert.equal((await pickCodec(1920, 1080, fake(c => c.startsWith("vp09")))).code
 assert.equal((await pickCodec(1920, 1080, fake(c => c === "avc1.4d0028"))).codec, "avc1.4d0028");
 assert.equal(await pickCodec(1920, 1080, fake(() => false)), null); assert.equal(await pickCodec(1920, 1080, undefined), null);
 assert.equal(await pickCodec(1920, 1080, { isConfigSupported: async () => { throw new TypeError("bad"); } }), null);
-assert.equal(fileName("İki katlı ev: A/B"), "İki-katlı-ev-A-B_yapim-sureci_1080p.mp4"); assert.equal(fileName(""), "model_yapim-sureci_1080p.mp4");
-assert.equal(fileName("Ev", "vert"), "Ev_yapim-sureci_dikey.mp4"); assert.equal(fileName("Ev", "sq", "en"), "Ev_construction_square.mp4"); assert.equal(fileName("Ev", "720", "en"), "Ev_construction_720p.mp4");
+assert.equal(fileName("İki katlı ev: A/B"), "iki-katli-ev-a-b_yapim-sureci_1080p.mp4"); assert.equal(fileName(""), "model_yapim-sureci_1080p.mp4");
+assert.equal(fileName("Ev", "vert"), "ev_yapim-sureci_dikey.mp4"); assert.equal(fileName("Ev", "sq", "en"), "ev_construction_square.mp4"); assert.equal(fileName("Ev", "720", "en"), "ev_construction_720p.mp4");
 // the safe bands: a vertical film keeps a fifth of the bottom and a strip on the right free (the apps' own buttons)
 assert.equal(safeOf(1080, 1920).bottom, 384); assert.ok(safeOf(1080, 1920).right > safeOf(1080, 1920).left); assert.equal(safeOf(1920, 1080).bottom, 44);
 assert.deepEqual(Object.keys(WORDS.tr).sort(), Object.keys(WORDS.en).sort());

@@ -1,0 +1,10 @@
+/* 3d.compu.tr: the right-click menu (context.js) */
+.c3-ctx { position: absolute; z-index: 40; min-width: 210px; max-width: 300px; padding: 4px; box-sizing: border-box; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 13px; outline: none; }
+.c3-ctx button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 9px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.c3-ctx button > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c3-ctx button:hover:not([disabled]), .c3-ctx button:focus-visible, .c3-ctx button[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent-ink); outline: none; }
+.c3-ctx button[disabled] { opacity: .45; cursor: default; }
+.c3-ctx button.bad:hover, .c3-ctx button.bad:focus-visible { color: var(--bad, #c0392b); }
+.c3-ctx kbd { flex: none; color: var(--muted); font: 11.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.c3-ctx hr { margin: 4px 6px; border: 0; border-top: 1px solid var(--line); }
+@media (pointer: coarse) { .c3-ctx button { padding: 10px 12px; } }

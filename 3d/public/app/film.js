@@ -8,7 +8,7 @@
 //   open(ctx, from)  the dialog: size, seconds per phase, camera turn, captions; then the progress and the file
 //   plan(...), frameAt(...), codecsFor(W, H), bitrateFor(W, H) are pure (tests/film.test.mjs)
 import { mp4 } from "./mp4.js";
-import { safeName } from "./zip.js";
+import { fileSlug } from "./zip.js";
 
 export const WORDS = {
   tr: {
@@ -100,7 +100,7 @@ export function frameAt(p, i, { orbit = true, speed = 5 } = {}) {
 // the file's name: the project's, what it is and its size (two sizes made in a row are told apart)
 export const fileName = (project, size = "1080", ui = "tr") => {
   const Wd = WORDS[ui === "en" ? "en" : "tr"], tag = { 720: "720p", 1080: "1080p", "4k": "4k", sq: Wd.tag_sq, vert: Wd.tag_vert }[size] || size;
-  return `${safeName(project, "model")}_${Wd.file}_${tag}.mp4`;
+  return `${fileSlug(project, "model")}_${Wd.file}_${tag}.mp4`;
 };
 const breath = () => new Promise((go) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); go(); }; c.port2.postMessage(0); });
 const stopped = () => Object.assign(new Error("stopped"), { name: "AbortError" });
@@ -172,6 +172,7 @@ export async function makeFilm(ctx, { w: W, h: H, per = 2.5, orbit = true, caps 
   const { ed, ui } = ctx, Wd = WORDS[ui === "en" ? "en" : "tr"];
   const cfg = config || await pickCodec(W, H);
   if (!cfg) throw Object.assign(new Error(Wd.none), { code: "codec" });
+  ed.select([]);   // (a chosen thing would be drawn in orange in every phase)
   const N = ed.phaseList().length, p = plan({ phases: N, per }), total = p.frames;
   const project = String(ed.scene.doc?.project?.name || ctx.opts?.title || "").trim() || "3d.compu.tr";
   const cardInfo = { project, sub: Wd.card, date: new Date().toLocaleDateString(ui === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric" }), phases: fill(Wd.phases, { n: N }), by: String(by || "").trim().slice(0, 120) };

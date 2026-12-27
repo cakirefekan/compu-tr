@@ -244,4 +244,13 @@ assert.deepEqual(["Banyo/WC", "WC / Banyo", "Banyo-WC", "WC + duş", "Ebeveyn gi
   const sc = block(), g = sc.objects[1].id; assert.equal(of(sc, "terrace").length, 0); const t = slab("Teras", g, -15, [1300, 700, 1600, 1100]); sc.objects.push(t);
   const b = Q.check(sc, {}).im.footprint, r = of(sc, "terrace"); assert.deepEqual(r.map(x => x.ids), [[t.id]]); t.data = { site: true }; assert.equal(of(sc, "terrace").length, 0); assert.ok(Q.check(sc, {}).im.footprint < b - 1e4, "left out of the footprint");
 }
+// a breach of the zoning says by how much, in m², and is mended (the zoning values), not waived; the storeys allowed
+{
+  const sc = block({ taks: 0.05, kaks: 0.2, hmax: 550 }), t = of(sc, "taks")[0], h = of(sc, "hmax")[0];
+  assert.match(t.text, /^\d+ m² fazla taban alanı \(\d+ \/ 20 m²\)/, t.text); assert.equal(t.fix.act, "imar"); assert.equal(t.fix.field, "taks"); assert.equal(t.level, "engel");
+  assert.match(h.text, /fazla yükseklik/); assert.equal(h.fix.act, "imar");
+  assert.equal(Q.WORDS.tr.taks, "Taban alanı katsayısı (TAKS)"); assert.ok(!/kat sayısı/.test(Q.WORDS.tr.kaks)); assert.equal(Q.WORDS.tr.n_scene, "Bina");
+  assert.deepEqual(of(block({ floors: 2 }), "floors"), []); const f = of(block({ floors: 1 }), "floors"); assert.equal(f.length, 1); assert.equal(f[0].text, "2 kat, en çok 1 kat"); assert.equal(f[0].level, "engel");
+  assert.equal(of(block(), "floors").length, 0, "no number of storeys given: nothing to say");
+}
 console.log("rules: all good");

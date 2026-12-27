@@ -32,3 +32,7 @@
 .c3-aud button:focus-visible, .c3-aud summary:focus-visible, .c3-aud select:focus-visible, .c3-aud input:focus-visible, .c3-aud-line:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .c3-aud [hidden] { display: none; }
 @media (max-width: 760px) { .c3-aud .c3-mini { padding: 6px 10px; } .c3-aud-go { min-height: 36px; } }
+/* the plot's line over the zoning table: a link to the plot itself */
+.c3-aud-plot { padding: 0; border: 0; background: none; color: var(--accent-ink); font: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.c3-aud-plot:hover { text-decoration-thickness: 2px; }
+.c3-aud-im th { font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: left; }

@@ -61,19 +61,19 @@ const ex = SC.parse(JSON.parse(readFileSync(new URL("../public/examples/iki-katl
 const png1 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
 const ed = { scene: ex, setDoc: () => true, exportSheet: async () => png1 };
 const sheets = await SH.buildSheets({ ed, ui: "tr", opts: {} }, null, {});
-assert.equal(sheets.length, 16);
+assert.equal(sheets.length, 17);
 const seen = []; let t0 = Date.now();
 const bytes = await SH.sheetsToPdf(sheets, { title: "İki katlı ev · Pafta", lang: "tr", author: "Mimar <A&B>", date: new Date(2026, 11, 27, 10, 5, 0), onProgress: (i, n, t) => seen.push([i, n, t]) });
 const ms = Date.now() - t0, R = readPdf(bytes);
-assert.equal(R.pages.length, 16, "a page a sheet");
+assert.equal(R.pages.length, 17, "a page a sheet");
 sheets.forEach((sh, i) => { const [w, h] = PAPERS[sh.paper]; assert.deepEqual(R.pages[i].box.map(x => Math.round(x * 100) / 100), [0, 0, pt(w), pt(h)], sh.no + ": its paper, landscape"); });
-assert.equal(seen[0][2], "VAZİYET PLANI"); assert.deepEqual(seen.at(-1).slice(0, 2), [16, 16], "progress to the end");
+assert.equal(seen[0][2], "VAZİYET PLANI"); assert.deepEqual(seen.at(-1).slice(0, 2), [17, 17], "progress to the end");
 // Info
 assert.match(R.info, /\/Creator \(3d.compu.tr\)/); assert.equal(pdfText(/\/Title (<[^>]*>|\([^)]*\))/.exec(R.info)[1]), "İki katlı ev · Pafta");
 assert.equal(pdfText(/\/Author (<[^>]*>|\([^)]*\))/.exec(R.info)[1]), "Mimar <A&B>"); assert.match(R.info, /\/CreationDate \(D:20261227100500[+-]\d\d'\d\d'\)/);
 // bookmarks and labels: a sheet's number and name
 const titles = [...R.obj.values()].filter(o => /\/Parent \d+ 0 R \/(Prev|Next|Dest)/.test(o.dict) && /\/Dest/.test(o.dict)).map(o => pdfText(/\/Title (<[^>]*>|\([^)]*\))/.exec(o.dict)[1]));
-assert.equal(titles.length, 16); assert.ok(titles.includes("M-02 ZEMİN KAT PLANI"), titles.join(", ")); assert.ok(titles.includes("M-13 MAHAL LİSTESİ"));
+assert.equal(titles.length, 17); assert.ok(titles.includes("M-02 ZEMİN KAT PLANI"), titles.join(", ")); assert.ok(titles.includes("M-13 MAHAL LİSTESİ"));
 assert.match(R.root, /\/PageLabels << \/Nums \[0 << \/P \(M-01\) >> 1 << \/P \(M-02\) >>/); assert.match(R.root, /\/Lang \(tr-TR\)/);
 // layers: by the role of the drawing's classes; a page names those it uses
 const ocgs = [...R.obj.values()].filter(o => /\/Type \/OCG/.test(o.dict)).map(o => pdfText(/\/Name (<[^>]*>|\([^)]*\))/.exec(o.dict)[1]));
@@ -82,8 +82,8 @@ assert.match(R.root, /\/OCProperties << \/OCGs \[/); assert.match(R.pages[1].con
 assert.equal((R.pages[1].content.match(/ BDC/g) || []).length, (R.pages[1].content.match(/\bEMC\b/g) || []).length, "every layer closed");
 // the graphics state balanced on every page
 for (const p of R.pages) { let d = 0; for (const m of p.content.matchAll(/(?:^|\s)([qQ])(?=\s|$)/g)) { d += m[1] === "q" ? 1 : -1; assert.ok(d >= 0); } assert.equal(d, 0); }
-// true scale: the page maps 1 mm to 72/25.4 pt, y downwards as the SVG
-assert.ok(R.pages[1].content.startsWith("2.8346 0 0 -2.8346 0 841.8898 cm"), R.pages[1].content.slice(0, 60));
+// true scale: the page (A2) maps 1 mm to 72/25.4 pt, y downwards as the SVG
+assert.ok(R.pages[1].content.startsWith("2.8346 0 0 -2.8346 0 1190.5512 cm"), R.pages[1].content.slice(0, 60));
 // fonts: two, embedded as subsets, with ToUnicode; the text comes out as it went in
 assert.equal(R.fonts.size, 2);
 for (const [, f] of R.fonts) {

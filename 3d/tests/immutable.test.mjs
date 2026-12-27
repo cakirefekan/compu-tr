@@ -67,6 +67,7 @@ assert.ok(tried.length >= 11);
   // one way of making them, for the whole building and for one room
   for (const f of ["roomLayers(", "doorScreed(", "splashBands(", "facadeLayers(", "revealLayers("]) { assert.ok(r.includes(f), f); assert.ok(fn("  async function floorLayers()").includes(f), f); }
   // a wall that moves refits only the rooms beside it, and never lets a room swallow its open neighbour
-  assert.match(fn("  async function roomsFollow(near)"), /near\.some/); assert.match(fn("  async function roomsFollow(near)"), /inPoly\(x\.seed, r\.outline\)/);
+  // (every room has a point now: a clicked room its seed, any other the freest point of its outline)
+  assert.match(fn("  async function roomsFollow(near"), /near\.some/); assert.match(fn("  async function roomsFollow(near"), /inPoly\(seedOf\.get\(x\.id\), r\.outline\)/);
 }
 console.log("immutable ok");

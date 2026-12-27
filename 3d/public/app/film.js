@@ -236,6 +236,8 @@ export async function makeFilm(ctx, { w: W, h: H, per = 2.5, orbit = true, caps 
 
 // ---- the dialog
 let running = null;
+// (a reload of the page asks first while one is being made: ui.js ctx.busy)
+const filmBusy = () => (running ? "video" : "");
 // (the last choices, kept in this browser; none where it keeps nothing)
 const KEY = "compu3d:film";
 function remembered() {
@@ -252,6 +254,7 @@ function remember(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } cat
 export function open(ctx, from) {
   const { ed, ui, root, esc } = ctx, Wd = WORDS[ui === "en" ? "en" : "tr"], w = (k, o = {}) => esc(fill(Wd[k], o));
   if (running) { ctx.toast(Wd.busy, true); return null; }
+  if (!ctx.busy?.includes(filmBusy)) ctx.busy?.push(filmBusy);
   if (!ed.scene.objects.some(o => ["column", "beam", "slab", "wall", "foundation", "roof"].includes(o.kind) && o.mesh?.v?.length)) { ctx.toast(Wd.empty, true); return null; }
   const back = from || document.activeElement;
   // the choices of the last film (this browser), else a vertical film on a phone, 1080p elsewhere

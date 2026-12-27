@@ -17,6 +17,7 @@
 <meta property="og:locale" content="tr_TR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<script>/* the theme before the first paint (main.js sets it again): a dark page is never white for a moment */ try { var t = new URLSearchParams(location.search).get("theme"); if (t !== "light" && t !== "dark") t = localStorage.getItem("compu3d:theme"); if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = t; } catch (e) { }</script>
 <link rel="stylesheet" href="/app/style.css">
 <script type="importmap">{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }</script>
 <link rel="modulepreload" href="/app/main.js">

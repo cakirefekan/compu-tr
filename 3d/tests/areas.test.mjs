@@ -151,7 +151,7 @@ const bad = evaluate(parseRules('taks() <= 0,25\nkaks <= 0.5\nhmax <= 5.5\ncekme
 assert.deepEqual(bad, ["TAKS: 0,3, beklenen ≤ 0,25", "KAKS: 0,6, beklenen ≤ 0,5", "Bina yüksekliği (Hmax): 5,8 m, beklenen ≤ 5,5 m",
   "Çekme mesafeleri: hayır (Guney, Bati, Dogu, Bolme, Kat duvari, Doseme), beklenen evet", "Brüt alan (kat = \"1. Kat\"): 24 m², beklenen ≥ 30 m²"]);
 const en = evaluate(parseRules("far() <= 0.5\ncoverage <= 0.4\nbuilding_height <= 6.5"), state(sc), "en").results.map(r => r.text);
-assert.deepEqual(en, ["KAKS: 0.6, expected ≤ 0.5", "TAKS: 0.3", "Building height (Hmax): 5.8 m"]);
+assert.deepEqual(en, ["Floor area ratio: 0.6, expected ≤ 0.5", "Site coverage: 0.3", "Maximum height: 5.8 m"]);
 // in centimetres
 assert.ok(evaluate(parseRules("hmax() = 580\nbrut(kat = \"1. Kat\") = 240000"), state(sc, "cm"), "tr").ok);
 // the limits the parcel itself sets: taks() <= parsel

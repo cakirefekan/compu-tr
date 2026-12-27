@@ -502,7 +502,7 @@ export function mount(ctx) {
     checking?.abort(); clearTimeout(redrawT);
     redrawT = setTimeout(() => { if (dragging || renaming) return; if (open) show(open, true); else rows(); }, 300);
   }
-  ed.on("change", stale); ed.on("load", () => { hide(); drawn.clear(); fits.clear(); stale(); });
+  ed.on("change", stale); ed.on("healed", stale); ed.on("load", () => { hide(); drawn.clear(); fits.clear(); stale(); });
   // (its own writes show at once)
   ed.on("doc", (k) => { version++; if (dock.current !== "sheets") return; if (["sheets", "sections", "views"].includes(k)) { if (open) show(open, true); else rows(); } });
 
@@ -515,5 +515,13 @@ export function mount(ctx) {
     k.addEventListener("click", () => { const i = ed.sectionInfo(), p = ed.sectionPlane?.()?.p; if (!i) return; const n = saveSection(ctx, { p: p || [0, 0], n: i.n }); if (n) toast(fill(W.kept, { n })); });
     ed.on("section", follow); ed.on("lesson", follow); follow();
   }
+  // (over a reload of the page: the sheet that was open; anything the panel is making: asked first)
+  ctx.keep?.("sheets", { get: () => ({ open }), set(x) {
+    const id = x && typeof x.open === "string" ? x.open : ""; if (!id || !one(id)) return;
+    // (once the panel is open and its tables are read: a while at most)
+    let n = 0; const go = () => { if (open || ++n > 40) return; if (dock.current === "sheets" && tables) { if (one(id)) show(id); } else setTimeout(go, 100); };
+    setTimeout(go, 0);
+  } });
+  ctx.busy?.push(() => busy);
   ctx.commands.push({ id: "sheets", title: W.title + ": " + W.make, group: W.title, run: () => { dock.open("sheets"); if (!set().list.length) make(); } });
 }

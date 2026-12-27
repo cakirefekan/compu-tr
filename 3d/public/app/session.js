@@ -42,7 +42,7 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
   let cur = { id: "", kind: "fresh", rev: 0, name: "" }, release = null;
   let seq = 0, savedSeq = 0, state = "", at = 0, timer = 0, viewTimer = 0, dirtyAt = 0, running = null;
   let base = null, flight = null, raw = null;   // the pieces of what is stored; of the save on its way
-  let pendSeq = -1, loading = false, thumbAt = 0, home = "", note = null, broken = null;
+  let healedIn = false, pendSeq = -1, loading = false, thumbAt = 0, home = "", note = null, broken = null, reloading = false;
   const tell = () => heard.forEach(f => { try { f(info()); } catch (e) { console.error(e); } });
   const docProject = () => (ed.scene.doc && ed.scene.doc.project) || {};
   const nameNow = () => { const n = docProject().name; return (typeof n === "string" && n.trim() && n !== cur.notName ? n.trim() : cur.name) || words.untitled; };
@@ -92,6 +92,13 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
     else if (state === "saved") setState("saving");   // (what is drawn now is not kept yet)
     schedule();
   }
+  // walls that had lost their openings were cut again as the scene was opened (editor.js healHosts): what this tab
+  // keeps is written again, so that the copy stored is healed too (not a step: no undo; a link or another tab's
+  // project is only shown)
+  function healed() {
+    if (loading) { healedIn = true; return; }
+    if (cur.kind === "own") touch();
+  }
   // a project of its own from here on: the id at once, so that even a tab closed now leaves it to be found
   function adopt() {
     const k = cur.kind, copy = k === "elsewhere" || k === "taken" || k === "cut", was = nameNow(), id = k === "fresh" && cur.id ? cur.id : newProjectId();
@@ -119,6 +126,8 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
     return running = write().finally(() => { running = null; });
   }
   async function write() {
+    // (the step's walls cut for their windows first: editor.js cutReady)
+    await ed.cutReady?.();
     const c = cur, n = seq; let r;
     if (state !== "failed") setState("saving");
     try {
@@ -190,6 +199,7 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
   window.addEventListener("beforeunload", (e) => {
     // a change too large to be put aside at once, or a save that failed: asked first, and the save goes on meanwhile
     const kept = writePending();
+    if (reloading && kept) return;
     if ((state === "failed" && dirty()) || !kept) { save(); e.preventDefault(); e.returnValue = ""; }
   });
   // back in a tab whose project the other tab has closed since: it is this one's again
@@ -206,6 +216,7 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
     loading = true; clearTimeout(timer); clearTimeout(viewTimer);
     // one that cannot be shown changes nothing: what was open comes back, and is still the one that is written
     let was = null;
+    healedIn = false;
     try { was = payload(); ed.setTool("select"); use(p); }
     catch (e) { try { if (was) use(was); } catch { } if (dirty()) schedule(); throw e; }
     finally { loading = false; }
@@ -221,7 +232,7 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
     await flush();
     if (state !== "failed" || !dirty()) return true;
     if (!askLost()) return false;
-    saveFile(); savedSeq = seq; return true;
+    await saveFile(); savedSeq = seq; return true;
   }
   // a project of this browser. Opened elsewhere it is only shown
   async function openOwn(id) {
@@ -238,6 +249,7 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
     // (what was cut off is still in the store: it is not saved over)
     if (r && (rep.skipped > 0 || rep.v > SC.FORMAT)) { cur.kind = "cut"; r(); } else { release = r; raw = p.payload; if (r) idle(() => { if (cur.id === id) baseNow(); }); }
     at = p.updated; opened(); setState(cur.kind === "own" ? "saved" : "");
+    if (healedIn && cur.kind === "own") touch();
     return "";
   }
   async function reown(id, r) { r(); const why = await openOwn(id); if (why) say(why); }
@@ -302,6 +314,23 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
     return openPayload(v.payload, { name: nameNow() + " " + words.copy, lesson: true });
   }
 
+  // ---------- a reload of this tab (the language changed: main.js) ----------
+  // The project saved first (waited for); what could not be saved is put aside as a closing tab's is, and laid on
+  // it again at the start. The lock is let go at once, so that the page that comes takes it back (not "open in
+  // another tab"). A save that does not end in a few seconds (a page in the background, its timers held back) is
+  // not waited for longer: what it carries is put aside too. -> false when something would be lost: then the page
+  // is not reloaded; null when go() says, once the save is done, that it is not wanted any more (the reader picked
+  // the language back): nothing is let go
+  async function beforeReload(wait = 4000, go = () => true) {
+    clearTimeout(viewTimer);
+    await Promise.race([flush(), sleep(wait)]);
+    if (!go()) return null;
+    if (!writePending()) return false;
+    reloading = true;
+    if (cur.kind === "own") { clearTimeout(timer); letGo(); }
+    return true;
+  }
+
   // ---------- the rest of what project.js asks for ----------
   function rename(name, id = cur.id) {
     name = String(name).trim().slice(0, 120); if (!name) return;
@@ -320,7 +349,8 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
     const r = await lock(id, { ifAvailable: true }); if (!r) return false;
     const x = await store.remove(id); ls.del(PEND + id); r(); listChanged(); tell(); return !x.error;
   }
-  function saveFile() { download(new Blob([JSON.stringify(SC.toJSON(ed.scene), null, 1)], { type: "application/json" })); }
+  // (its walls cut for their windows first: editor.js cutReady)
+  async function saveFile() { await ed.cutReady?.(); download(new Blob([JSON.stringify(SC.toJSON(ed.scene), null, 1)], { type: "application/json" })); }
   function address(tail, st = null) {
     const q = new URLSearchParams(location.search); q.delete("p");
     if (tail.startsWith("?p=")) q.set("p", tail.slice(3));
@@ -365,10 +395,10 @@ export function createSession({ ed, store, words, payload, use, blank, dropLesso
   }
 
   return {
-    start, touch, viewTouch, open, openPayload, openLink, openCopy, openVersion, create, rename, duplicate, remove, saveFile, takeOver, goHome,
+    start, touch, healed, viewTouch, open, openPayload, openLink, openCopy, openVersion, create, rename, duplicate, remove, saveFile, takeOver, goHome,
     keep() { if (cur.kind !== "own") { seq++; adopt(); return save(); } },
     leaveLesson() { dropLesson(); cur.lesson = false; touch(); tell(); },
-    flush, retry: () => save(), dismiss: () => say(null), say,
+    flush, beforeReload, retry: () => save(), dismiss: () => say(null), say,
     list: () => store.list(), versions: (id = cur.id) => (cur.rev || id !== cur.id ? store.versions(id) : Promise.resolve([])),
     onState: (f) => { heard.push(f); f(info()); }, refresh: tell,
     get current() { return info(); }, get dirtyState() { return state; },

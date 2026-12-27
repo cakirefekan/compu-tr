@@ -18,6 +18,8 @@
 /* [hidden] hides, whatever display a class gives (a timeline or a check button once stayed on the screen) */
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+/* a reload for another language (main.js, keep.js): the page stays its own background until the reader's place is back */
+.c3-restoring #app { visibility: hidden; }
 button, input, select { font: inherit; color: inherit; }
 #app { height: 100%; }
 .c3 { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; }

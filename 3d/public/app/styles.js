@@ -1733,7 +1733,7 @@ export const STYLES = [
     "Stone wall: 40-60 cm"
    ],
    "in_tool": [
-    "Build the sloping site with Terrain from contours; enter TAKS, KAKS and setbacks with Plot",
+    "Build the sloping site with Terrain from contours; enter site coverage, floor area ratio and setbacks with Plot",
     "Set a 1.2 m module grid (or a 2.4 m main grid) with Axis",
     "Place the central stone hearth core with thick Walls",
     "Draw the wings toward the land and view in an L or cross with Wall; name living room, kitchen and bedrooms with Room",

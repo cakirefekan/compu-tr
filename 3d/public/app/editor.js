@@ -14,7 +14,7 @@ import * as SC from "./scene.js";
 import * as BAY from "./bay.js";
 import * as MK from "./make.js";
 import * as U from "./units.js";
-import { boolean, splitFace, splitFaceByLine, punchThrough, cancelOpposite, roundEdges, load as loadGeometry, bandOutside, bandInside, roomFloor } from "./boolean.js";
+import { boolean, loaded as loadedGeometry, splitFace, splitFaceByLine, punchThrough, cancelOpposite, roundEdges, load as loadGeometry, bandOutside, bandInside, roomFloor } from "./boolean.js";
 import * as C from "./curve.js";
 import * as S from "./shape.js";
 import * as L from "./library.js";
@@ -28,6 +28,7 @@ import * as MT from "./materials.js";
 import * as PP from "./planpick.js";
 import * as NET from "./wallnet.js";
 import * as WL from "./wells.js";
+import * as HO from "./hosts.js";
 import { PAPERS } from "./sheetframe.js";
 import { roomUse, roomLoops } from "./rules.js";
 
@@ -1700,12 +1701,14 @@ export function createEditor(el, opts = {}) {
     steps++;
     if (!looks) lintelsFollow(before && before.scene);
     const follow = looks ? null : netFollow(before && before.scene), wells = looks || !before || (before.book ?? book) !== book ? null : wellsFollow(before.scene, stairs), props = wells ? supportsFollow(before.scene, wells) : null;
+    // the hosts are cut for the step before it is said (see hostsNow)
+    if (!looks) hostsNow(true);
     undoStack.push(before || snapshot());
     if (undoStack.length > 200) undoStack.shift();
     trimHistory();
     redoStack = [];
     changed();
-    if (!looks) coatsFollow(before, Promise.all([syncHosts(), follow, wells, props]));
+    if (!looks) coatsFollow(before, Promise.all([cutReady(), follow, wells, props]));
     return wells;
   }
   // The history holds 200 steps, or some 300 MB: a step shares every mesh it did not change with the one
@@ -1749,8 +1752,8 @@ export function createEditor(el, opts = {}) {
       if (drawing && drawing.pts && drawing.pts.length > 1) { drawing.pts.pop(); drawing.held = null; drawMove(); return; }
       cancel(); return;
     }
-    cancel(); if (!undoStack.length) return; steps++; redoStack.push(snapshot()); const was = scene, wasSel = sel; restore(undoStack.pop()); lastOp = lastCopy = null; changed(); emit("undone", { what: stepWhat(was, scene, [...wasSel, ...sel]) }); }
-  function redo() { cancel(); if (!redoStack.length) return; steps++; undoStack.push(snapshot()); const was = scene, wasSel = sel; restore(redoStack.pop()); lastOp = lastCopy = null; changed(); emit("redone", { what: stepWhat(was, scene, [...wasSel, ...sel]) }); }
+    cancel(); if (!undoStack.length) return; steps++; redoStack.push(snapshot()); const was = scene, wasSel = sel; restore(undoStack.pop()); if (healHosts()) rebuildAll(); lastOp = lastCopy = null; changed(); emit("undone", { what: stepWhat(was, scene, [...wasSel, ...sel]) }); }
+  function redo() { cancel(); if (!redoStack.length) return; steps++; undoStack.push(snapshot()); const was = scene, wasSel = sel; restore(redoStack.pop()); if (healHosts()) rebuildAll(); lastOp = lastCopy = null; changed(); emit("redone", { what: stepWhat(was, scene, [...wasSel, ...sel]) }); }
   // What a step undone or redone changed, in the reader's words: the document's part ("pafta takımı"), or the first
   // object changed and how many more ("Duvar 3 ve 2 nesne daha"); "" when nothing to name
   // what the next undo / redo would change, named (for the buttons' tooltips)
@@ -4702,13 +4705,6 @@ export function createEditor(el, opts = {}) {
   // ---------- hosts: a guest's void opens its host ----------
   // The host's shape shows its openings; what was cut is kept (cut: the exact holes), so that when a
   // guest moves, changes or goes, the old holes are filled back and the new ones cut: the wall heals.
-  function voidPrism(g, host, extra) {
-    const Mg = SC.matrixOf(g), Hi = SC.matrixOf(host).invert(), d = g.void.depth / 2 + extra, poly = g.void.poly, n = poly.length;
-    const ring = (y) => poly.map(([x, z]) => V([x, y, z]).applyMatrix4(Mg).applyMatrix4(Hi).toArray().map(r4));
-    const v = [...ring(-d), ...ring(d)], f = [[poly.map((_, i) => i)], [poly.map((_, i) => n + i).reverse()]];
-    for (let i = 0; i < n; i++) { const j = (i + 1) % n; f.push([[i, j, n + j, n + i]]); }
-    return M.orient({ v, f }).mesh;
-  }
   // the host a guest stands in: its own while it is there, else the one around its place
   function rehost(g) {
     const cur = objById(g.host);
@@ -4775,10 +4771,41 @@ export function createEditor(el, opts = {}) {
   const windowFloor = (g, h) => Math.max((g.recipe.params && g.recipe.params.floor) || 0, h ? floorUpOn(h) : 0);
   const hostTold = new Set();
   function hostNotice(h, key) { if (hostTold.has(h.id + key)) return; hostTold.add(h.id + key); emit("notice", key); }
-  const meshKey = (m) => m.v.map(p => p.map(x => Math.round(x * 100)).join(",")).join(";");
-  let syncRun = 0;
-  async function syncHosts() {
-    const run = ++syncRun, hosts = new Set();
+  // Every step leaves its hosts cut before it is said ("change", commit): a sized host made again from its sizes (a storey's
+  // height, a thickness, a drag, a wall that followed another ...) has its openings again at once, so that what is handed on
+  // (the session's save, a file, a lesson's check, the history, the sheets and exchange files) never holds a wall without
+  // the holes of its windows. Only when the geometry engine is not loaded yet the cut waits for it (cutReady: those who
+  // hand the scene on wait for it too); the engine is loaded with a scene that has guests (load).
+  let cutDue = null, dueAll = false, dueHeal = false;
+  const cutReady = () => cutDue || Promise.resolve();
+  function cutLater(heal) {
+    if (heal) dueHeal = true; else dueAll = true;
+    if (cutDue) return cutDue;
+    const of = scene;
+    return cutDue = loadGeometry().then(() => {
+      cutDue = null;
+      const h = dueHeal, a = dueAll; dueHeal = dueAll = false;
+      // (a scene opened meanwhile heals itself when it is opened)
+      const healed = h && scene === of && healHosts(), did = a && hostsNow();
+      if (healed && !did) { rebuildAll(); emit("healed", scene); invalidate(); }
+    }, () => { cutDue = null; dueHeal = dueAll = false; });
+  }
+  // one host cut for its guests (hosts.js) -> "same" | "cut" | "wait" (the engine is not loaded yet) | "fail". force: even
+  // when its list of what was cut says it is cut as it should be, and quietly (a scene being opened: nothing said)
+  function cutHost(h, guests, force) {
+    if (!h || !h.mesh.f.length) return "same";
+    if (!closedMesh(h.mesh)) { if (!force) hostNotice(h, "host_open"); return "fail"; }
+    const plan = HO.cutPlan(h, guests);
+    if (!force && plan.same) return "same";
+    if (plan.engine && !loadedGeometry()) return "wait";
+    let r;
+    try { r = HO.cutMesh(h, plan); } catch { if (!force) hostNotice(h, "host_fail"); return "fail"; }
+    h.mesh = r.mesh; h.cut = r.cut;
+    build(h);
+    return "cut";
+  }
+  // the hosts' openings as their guests are now (every step; quiet: the step says the change itself) -> something changed
+  function hostsNow(quiet) {
     // walls that meet join first (their solids change), then their openings are cut
     const joined = updateJoins();
     for (const g of scene.objects) if (g.host && g.void) {
@@ -4788,33 +4815,35 @@ export function createEditor(el, opts = {}) {
       const h = objById(g.host);
       if (h && g.kind === "window" && g.recipe && g.recipe.params) { const up = windowFloor(g, h); if (up) g.recipe.params.floor = up; g.recipe.params.sill = r4(g.pos[2] - floorOf(h) - up); }
     }
-    for (const o of scene.objects) { if (o.host && o.void) hosts.add(o.host); if (o.cut && o.cut.length) hosts.add(o.id); }
-    let done = false;
-    for (const hid of hosts) {
+    const guests = HO.guestsByHost(scene), hosts = new Set(guests.keys());
+    for (const o of scene.objects) if (o.cut && o.cut.length) hosts.add(o.id);
+    let done = false, wait = false;
+    for (const hid of hosts) { const r = cutHost(objById(hid), guests.get(hid) || [], false); if (r === "cut") done = true; else if (r === "wait") wait = true; }
+    if (wait) cutLater(false);
+    if (done || joined) { rebuildAll(); if (!quiet) changed(); }
+    return done || joined;
+  }
+  async function syncHosts() { hostsNow(); await cutReady(); }
+  // A scene opened (a file, a stored project, a lesson's step, an undone step): a host whose guest has no hole in it (its
+  // list of what was cut leaves the guest out, or a sized host is as its sizes make it, with no opening at all: a scene
+  // saved while its walls were being cut again) is cut for its guests. Nothing else is touched: no guest moves to another
+  // host, no wall joins anew, a host that is cut as it should be stays as it is. -> something was cut
+  function healHosts() {
+    let done = false, wait = false;
+    for (const [hid, gs] of HO.guestsByHost(scene)) {
       const h = objById(hid);
-      if (!h || !h.mesh.f.length) continue;
-      if (!closedMesh(h.mesh)) { hostNotice(h, "host_open"); continue; }
-      const guests = scene.objects.filter(g => g.host === hid && g.void);
-      // a sized host is made again from its sizes and cut afresh: its cutters go well through it
-      const sized = R.isSized(h.recipe), through = sized ? (h.recipe.params.thickness || h.recipe.params.height || 0) : 0;
-      const want = guests.map(g => { const hole = voidPrism(g, h, 0); return { guest: g.id, key: meshKey(hole) + (sized ? "|" + JSON.stringify(h.recipe.params) : ""), hole, cutter: voidPrism(g, h, Math.max(0.5, g.void.depth * 0.05, through)) }; });
-      const have = h.cut || [];
-      if (have.length === want.length && have.every((c, i) => c.key === want[i].key)) continue;
-      const m0 = h.mesh;
-      let m = m0;
-      try {
-        if (sized) m = R.make(h.recipe);
-        else if (have.length) m = await boolean("union", [m, ...have.map(c => c.hole)]);
-        if (want.length) m = await boolean("difference", [m, ...want.map(c => c.cutter)]);
-      } catch { hostNotice(h, "host_fail"); continue; }
-      // the reader went on meanwhile: the next change syncs again
-      if (run !== syncRun || objById(hid) !== h || h.mesh !== m0) return;
-      h.mesh = { v: m.v.map(p => p.map(x => Math.round(x * 1e6) / 1e6)), f: m.f };
-      h.cut = want.map(({ guest, key, hole }) => ({ guest, key, hole }));
-      build(h);
-      done = true;
+      if (!h || !h.mesh.f.length || !HO.torn(h, gs)) continue;
+      const r = cutHost(h, gs, true);
+      if (r === "cut") done = true; else if (r === "wait") wait = true;
     }
-    if ((done || joined) && run === syncRun) { rebuildAll(); changed(); }
+    if (wait) cutLater(true);
+    return done;
+  }
+  // the engine, soon, for a scene with openings: its next step is cut at once
+  function geometrySoon() {
+    if (loadedGeometry() || !scene.objects.some(o => o.host && o.void)) return;
+    const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 3000 }) : (f) => setTimeout(f, 200);
+    idle(() => loadGeometry().catch(() => { }));
   }
   // an opening (a guest with a void and no body) for a hole pushed through a host: poly (world, on
   // the face it was drawn on), n the face's outward normal, depth how far it went
@@ -4827,8 +4856,8 @@ export function createEditor(el, opts = {}) {
     const g = { id: SC.newId(), name: SC.uniqueName(scene.objects, t("kind_opening")), kind: "opening", color: "#9a5cf5", pos: c.map(r4), rot: [e.x, e.y, e.z].map(a => r4(a * 180 / Math.PI)),
       mesh: openingOutline(loc, depth), type: SC.newId("t"), parent: host.parent || "", made: "", host: host.id, void: { poly: loc, depth } };
     scene.objects.push(g);
-    const hole = voidPrism(g, host, 0);
-    host.cut = [...(host.cut || []), { guest: g.id, key: meshKey(hole), hole }];
+    const hole = HO.voidPrism(g, host, 0);
+    host.cut = [...(host.cut || []), { guest: g.id, key: HO.meshKey(hole), hole }];
     return g;
   }
   // an opening's look: its outline on both faces of the host, joined at the corners (it is picked by these lines)
@@ -8453,6 +8482,7 @@ export function createEditor(el, opts = {}) {
     // events: on(name, f(data)). change (scene), live, select, mode, tool, view, section, inside, unit, snap,
     // history, undone / redone ({what}: what the step changed, in the reader's words, "" when nothing to name), notice (a key of strings.js), status, value, scope, wallview, phase, grid, measure, axis, maquette, filter (the view's, or null);
     // doc (key): a module's data changed, by setDoc or by an undo; load: another project (load, replace, and an undo across a replace);
+    // healed: a scene opened with walls that had lost their openings has them again (healHosts; no step, nothing the reader did);
     // lesson (on or off): sent by ui.js. "change" also comes without a step (a room refilled, a unit), so a
     // listener is cheap or waits for idle time, and never commits.
     on, emit, invalidate, resize, setTheme, key, undo, redo, cancel,
@@ -8504,6 +8534,10 @@ export function createEditor(el, opts = {}) {
       if (!keepHistory) { undoStack = []; redoStack = []; }
       step = U.toCm(U.DEFAULT_STEP[U.unitOf(scene.unit)], scene.unit);
       rebuildAll();
+      // (a wall saved while it was being cut again gets its openings back; see healHosts)
+      const healed = healHosts();
+      if (healed) rebuildAll();
+      geometrySoon();
       emit("snap", { on: snapOn, step });
       emit("unit", U.unitOf(scene.unit));
       emit("select", sel);
@@ -8512,11 +8546,22 @@ export function createEditor(el, opts = {}) {
       if (phase !== 99) setPhase(99);
       changed();
       emit("load"); readyFades();
+      // (what keeps the scene keeps it healed: session.js)
+      if (healed) emit("healed", scene);
     },
-    replace(s) { const before = snapshot(); book = ++books; scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; inside = ""; const kept = scene.view ? { ...scene.view } : undefined; if (section) setSection(null); planCut = perspSeen = false; lastPersp = null; scene.view = kept; rebuildAll(); commit(before); restoreSection(); emit("inside", inside); emit("select", sel); emit("load"); readyFades(); },
+    replace(s) { const before = snapshot(); book = ++books; scene = SC.cloneScene({ ...s, unit: s.unit || scene.unit }); sel = []; inside = ""; const kept = scene.view ? { ...scene.view } : undefined; if (section) setSection(null); planCut = perspSeen = false; lastPersp = null; scene.view = kept; rebuildAll(); if (healHosts()) rebuildAll(); geometrySoon(); commit(before); restoreSection(); emit("inside", inside); emit("select", sel); emit("load"); readyFades(); },
     clearSection, fitRooms, sectionInfo, setSectionPos, nudgeSection, flipSection, sectionAxis, lookAtSection,
     // the last steps of the history, as scenes (a lesson frame that is put away and back keeps them)
     historyJSON(n = 20) { return { undo: undoStack.slice(-n).map(x => SC.toJSON(x.scene)), redo: redoStack.slice(-n).map(x => SC.toJSON(x.scene)) }; },
+    // the same, as the editor keeps them (no copies: they are not to be changed), and back (a reload for another
+    // language, keep.js: scenes made from the record, their meshes shared as the editor's own steps share them)
+    historyScenes(n = 20) { return { undo: undoStack.slice(-n).map(x => x.scene), redo: redoStack.slice(-n).map(x => x.scene) }; },
+    setHistoryScenes(h) {
+      if (!h) return;
+      const snap = (sc) => ({ scene: sc, sel: [], mode: "object" });
+      undoStack = (h.undo || []).slice(-200).map(snap); redoStack = (h.redo || []).slice(-200).map(snap);
+      emit("history", { undo: undoStack.length, redo: redoStack.length });
+    },
     setHistory(h, names) {
       if (!h) return;
       const snap = (j) => ({ scene: SC.parse(j, names), sel: [], mode: "object" });
@@ -8576,7 +8621,7 @@ export function createEditor(el, opts = {}) {
     rotateBy(axis, deg, id) { if (id) { mode = "object"; sel = [{ id }]; } rotateSelection(axis, deg); },
     repairSelection, cleanupSelection, instancesOf,
     setDoc, setData, addObjects, setGuides, setBay, splitWall, roofAgain, slabUnder, stairHits, get undoWhat() { return nextWhat(undoStack); }, get redoWhat() { return nextWhat(redoStack); },
-    setKind, makeAssembly, breakApart, addStorey, wrapStorey, setHidden, flipScope, syncHosts,
+    setKind, makeAssembly, breakApart, addStorey, wrapStorey, setHidden, flipScope, syncHosts, cutReady,
     enter, get inside() { return inside; }, get scope() { return editScope; }, topOf,
     faceFromCurves, weldCurves, sweepSelection, terrainFromSelection, stampSelection, drapeSelection, detailSelection, flipSelection,
     setItemParams, setSized, setSizeMany, frameForFilm, orbitBy, flashPhase, setSiteGhost, get siteGhost() { return siteGhost; }, filmBegin, filmFrame, filmEnd, get filming() { return !!filming; },

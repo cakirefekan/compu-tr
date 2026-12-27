@@ -306,5 +306,7 @@ export function mount(ctx) {
   ed.on("select", () => { const now = ed.selection.map(x => x.id).join(); if (!mine && now && now !== last && ed.mode === "object") { last = now; tree = null; reveal(ed.selection[0].id); } else { last = now; soon(); } });
   for (const k of ["inside", "filter", "unit", "mode"]) ed.on(k, soon);
   ctx.outliner = { reveal, search, draw };
+  // (over a reload of the page: the branches the reader unfolded, and folded, and those unfolded for the selection)
+  ctx.keep?.("outliner", { get: () => ({ open: [...open], seen: [...seen], shown: [...shownFor] }), set(x) { if (!x || !Array.isArray(x.open)) return; open.clear(); x.open.forEach(k => open.add(String(k))); (x.seen || []).forEach(k => seen.add(String(k))); if (Array.isArray(x.shown)) { shownFor.clear(); x.shown.forEach(k => shownFor.add(String(k))); } tree = null; draw(); } });
   draw();
 }

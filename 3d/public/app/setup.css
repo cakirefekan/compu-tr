@@ -10,7 +10,7 @@
 .c3-set2-fig .in { fill: none; stroke: #7a9a4d; stroke-dasharray: 4 3; }
 .c3-set2-fig .bld { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); }
 .c3-set2-fig .col { fill: var(--text); }
-.c3-set2-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 8px; }
+.c3-set2-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 8px; align-items: end; }   /* (a label on two lines: the fields of the row stay level) */
 .c3-set2 [data-if][hidden] { display: none; }
 .c3-set2-say { display: grid; gap: 4px; font-size: 13px; }
 .c3-set2-blk { margin: 10px 0 4px; padding: 6px 10px 8px; border: 1px solid var(--line); border-radius: 8px; min-width: 0; }

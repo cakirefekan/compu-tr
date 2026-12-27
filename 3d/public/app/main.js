@@ -11,6 +11,8 @@ import * as SC from "./scene.js";
 import { pack, unpack } from "./link.js";
 import { personObj } from "./make.js";
 import { download } from "./export.js";
+import * as KP from "./keep.js";
+import * as M from "./mesh.js";
 
 const q = new URLSearchParams(location.search);
 const embed = location.pathname.startsWith("/embed");
@@ -18,6 +20,10 @@ const frameId = q.get("id");
 const pick = (x) => (x === "tr" || x === "en" ? x : null);
 const ui = pick(q.get("ui")) || (!embed && pick(localStore("lang"))) || ((navigator.languages || [navigator.language || "tr"]).some(l => /^tr\b/i.test(l)) ? "tr" : "en");
 document.documentElement.lang = ui;
+// the reader's place before this tab was reloaded for another language (keep.js); never in a frame in a page
+const tabStore = (() => { try { return embed ? null : sessionStorage; } catch { return null; } })();
+const kept = tabStore ? KP.take(tabStore) : null;
+if (kept) { document.documentElement.classList.add("c3-restoring"); setTimeout(() => document.documentElement.classList.remove("c3-restoring"), 8000); }
 
 function applyTheme(v) {
   const want = v === "light" || v === "dark" ? v : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -33,6 +39,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => ap
 const [SS, ST] = embed ? [] : await Promise.all([import("./session.js"), import("./store.js")]);
 let session = null;
 let project = { scene: null, start: null, task: "", check: "", title: "", tools: null, nav: "" };
+let checks = 0;
 const tell = (msg) => { if (frameId && parent !== window) parent.postMessage({ ...msg, id: frameId }, "*"); };
 
 app = createUI(document.getElementById("app"), {
@@ -40,10 +47,11 @@ app = createUI(document.getElementById("app"), {
   get title() { return session ? session.current.name : project.title; },
   onChange: (why) => { changed(why); },
   // a task done: the scene goes with it, for the page's next step (embed.js data-from)
-  onCheck: (ok) => tell(ok ? { type: "compu3d:check", ok, scene: SC.toJSON(app.ed.scene) } : { type: "compu3d:check", ok }),
+  // (the scene as the step left it: its walls cut for their windows, editor.js cutReady; a later result goes in its place)
+  onCheck: (ok) => { const n = ++checks; if (!ok) tell({ type: "compu3d:check", ok }); else app.ed.cutReady().then(() => { if (n === checks) tell({ type: "compu3d:check", ok, scene: SC.toJSON(app.ed.scene) }); }); },
   onShare: share,
   onTheme: (v) => applyTheme(v),
-  onLang: () => location.reload(),
+  onLang: (v, back) => switchLang(v, back),
 });
 applyTheme(pick2(q.get("theme")) || (!embed && localStore("theme")) || "auto");
 const ed = app.ed;
@@ -57,7 +65,8 @@ function changed(why) {
   if (!app) return;
   app.runChecks();
   if (why === "scene") session?.touch();
-  if (embed && (why === "scene" || why === "export")) { clearTimeout(linkTimer); linkTimer = setTimeout(updateLink, 250); }
+  else if (why === "healed") session?.healed();
+  if (embed && (why === "scene" || why === "export" || why === "healed")) { clearTimeout(linkTimer); linkTimer = setTimeout(updateLink, 250); }
 }
 // (light: for a link)
 function payload(light) {
@@ -82,6 +91,59 @@ async function share() {
   const said = ui === "tr" ? "Bağlantı kopyalandı." + (about ? " Proje bilgilerini de taşır." : "") : "Link copied." + (about ? " It carries the project information too." : "");
   try { await navigator.clipboard.writeText(url); app.toast(said); }
   catch { app.ctx.shareBox?.("copy", url); }
+}
+
+// ---------- another language: the words are read once, so the page is reloaded; the reader's place is kept ----------
+// A video or a PDF being made is asked about first; the project is saved first (waited for), or put aside as a
+// closing tab's is; the lock is let go for the page that comes. A ?ui= in the address would win over the choice:
+// the address is changed to it. Nothing would be lost, or the reader says to: else the menu goes back.
+const sigOf = (j) => { const t = JSON.stringify(j.objects); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return t.length.toString(36) + h.toString(36); };
+let switching = false, wanted = "";
+async function switchLang(v, back) {
+  // (another pick while the project is being saved: the last one wins, read when the save is done; the language
+  // this page has: no reload at all)
+  if (switching) { wanted = v; return; }
+  if (v === ui) { back(); return; }
+  if (embed || !session) { localStore("lang", v); location.reload(); return; }
+  const jobs = app.busyJobs();
+  if (jobs.length && !confirm(ui === "tr" ? "Bir video ya da PDF hâlâ hazırlanıyor. Dil şimdi değişirse durur ve inmez. Yine de değiştirilsin mi?" : "A video or a PDF is still being made. Changing the language now stops it and nothing is downloaded. Change it anyway?")) { back(); return; }
+  switching = true; wanted = v;
+  let go = true;
+  try {
+    ed.endRun();
+    const r = await session.beforeReload(4000, () => wanted !== ui);
+    if (r === null) { go = false; localStore("lang", ui); return; }
+    if (!r) { go = false; back(); app.toast(ui === "tr" ? "Son değişiklikler kaydedilemedi; dil değişmedi. Projeyi dosya olarak indirip yeniden deneyin." : "The last changes could not be saved, so the language was not changed. Download the project as a file and try again.", true); return; }
+    v = wanted;
+    localStore("lang", v);
+    const cur = session.current;
+    // (the editor's own steps, by what differs from the scene that is open; the scene as it is saved is the one
+    // opened again: its sign tells the new page that the steps are of it)
+    if (tabStore) KP.put(tabStore, { project: { id: cur.id, kind: cur.kind }, lang: v, state: { ...app.keepState(), sig: sigOf(SC.toJSON(ed.scene)) }, history: ed.historyScenes(Infinity), scene: ed.scene }, { pack: { meshOut: M.toJSON } });
+    if (q.has("ui")) { const u = new URL(location.href); u.searchParams.set("ui", v); history.replaceState(history.state, "", u); }
+  } catch (e) { console.warn("language: " + (e && e.message)); }
+  finally { switching = false; if (go) location.reload(); }
+}
+// after the start: the project is the same one (and the steps are of it): all comes back as it was. Fewer undo
+// steps than there were (the record's bound, or a scene that is not the same): the reader is told
+async function restoreKept() {
+  if (!kept) return;
+  try {
+    await app.ctx.loading?.catch(() => { });
+    if (!KP.belongs(kept, session.current)) return;
+    const st = kept.state;
+    let n = 0;
+    if (st.history && st.sig === sigOf(SC.toJSON(ed.scene))) {
+      const h = KP.unpackHistory(st.history, ed.scene, { meshIn: M.fromJSON, clone: SC.cloneObject });
+      if (h) { ed.setHistoryScenes(h); n = h.undo.length; }
+    }
+    document.documentElement.classList.remove("c3-restoring");
+    app.restoreState(st);
+    const had = st.had && Number.isFinite(st.had.undo) ? st.had.undo : 0;
+    if (had > n) app.toast(n ? (ui === "tr" ? `Geri alma geçmişinin yalnızca son ${n} adımı dil değişikliğinden sonra kaldı (önceden ${had}).` : `Only the last ${n} undo steps were kept over the language change (there were ${had}).`)
+      : (ui === "tr" ? "Geri alma geçmişi dil değişikliğinden sonra kalmadı." : "The undo history could not be kept over the language change."), { tone: "warn", ms: 6000 });
+  } catch (e) { console.warn("restore: " + (e && e.message)); }
+  finally { document.documentElement.classList.remove("c3-restoring"); }
 }
 
 // ---------- a project (from a link, from the page, from this browser) ----------
@@ -124,6 +186,7 @@ async function start() {
     return;
   }
   await session.start(hash ? { payload: p, hash } : null);
+  await restoreKept();
 }
 const linkIn = (h) => (h.match(/^#x=([A-Za-z0-9_-]+)/) || [])[1] || "";
 if (!embed) {
@@ -150,9 +213,13 @@ window.addEventListener("message", (e) => {
   }
   else if (d.type === "compu3d:state-request") {
     if (ed.dragging) { tell({ type: "compu3d:state", n: d.n, busy: true }); return; }
-    let thumb = null;
-    try { thumb = ed.thumbnail(); } catch { }
-    tell({ type: "compu3d:state", n: d.n, thumb, state: { scene: SC.toLinkJSON(ed.scene), history: ed.historyJSON(), views: [...ed.views], exported: [...ed.exported], selected: ed.mode === "object" ? ed.selection.map(x => x.id) : [], checked: app.checked } });
+    // (its walls cut first: editor.js cutReady)
+    ed.cutReady().then(() => giveState(d));
   }
 });
+function giveState(d) {
+  let thumb = null;
+  try { thumb = ed.thumbnail(); } catch { }
+  tell({ type: "compu3d:state", n: d.n, thumb, state: { scene: SC.toLinkJSON(ed.scene), history: ed.historyJSON(), views: [...ed.views], exported: [...ed.exported], selected: ed.mode === "object" ? ed.selection.map(x => x.id) : [], checked: app.checked } });
+}
 start();

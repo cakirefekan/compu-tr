@@ -59,7 +59,9 @@ assert.ok(tried.length >= 11);
 // the coats follow an edit (editor.js needs a page: the browser check is bench/coats.mjs)
 {
   const src = readFileSync(new URL("../public/app/editor.js", import.meta.url), "utf8"), fn = (n) => { const i = src.indexOf(n); assert.ok(i > 0, n); return src.slice(i, src.indexOf("\n  }\n", i)); };
-  assert.match(fn("  function commit("), /coatsFollow\(before, Promise\.all\(\[syncHosts\(\), follow, wells, props\]\)\)/, "after the openings and the stair wells are cut");
+  assert.match(fn("  function commit("), /coatsFollow\(before, Promise\.all\(\[cutReady\(\), follow, wells, props\]\)\)/, "after the openings and the stair wells are cut");
+  // the openings are cut before the step is said (changed): what is handed on has its holes
+  assert.match(fn("  function commit("), /if \(!looks\) hostsNow\(true\);[\s\S]*changed\(\);/);
   assert.match(fn("  function snapshot("), /due: new Map\(coatsDue\)/, "a step left before its coats were made knows it");
   assert.match(fn("  function restore("), /coatsStop\(\); coatsDue = new Map\(s\.due/);
   const r = fn("  async function refreshCoats(");

@@ -28,7 +28,7 @@ export const WORDS = {
     accept: "Kabul et (gerekçeyle)", note: "Gerekçe", fx_imar: "İmar durumunu düzelt", fx_risers: "Basamak sayısını aç", col_have: "Projede", col_may: "İzin verilen", plot_go: "Parseli göster", save: "Kaydet", cancel: "Vazgeç", accepted: "Kabul edilenler ({n})", undo_accept: "Geri al", no_note: "not yok", rules: "Bakılan kurallar ({n})", r_ok: "sorun yok", r_rows: "{n} satır", r_none: "bakılacak bir şey yok",
     fx_door: "{n} cm net yap", fx_stairs: "{n} rıht yap", fx_sill: "Denizliği 90 cm yap", fx_limit: "Sınırı gir", fx_front: "Kenarı seç", fx_use: "Kullanım seç", fx_name: "Ad ver", fx_north: "Kuzeyi gir", fx_plot: "Parsel çiz", fx_room: "Mahal ekle", fx_stair: "Merdiven koy", fx_wall: "Duvar çiz", fx_doorway: "Kapı koy", fx_project: "Proje bilgileri", fx_site: "Binaya say", fx_out: "Emsale sayma", fx_setbacks: "Değerler doğru", fx_storey: "Zemin kata al", fx_roof: "Kalkan duvarını ör", fx_roofslab: "Çatı döşemesi koy", roofslab_done: "Çatı döşemesi kondu, çatı onun üstüne oturdu. Geri al ile eski haline döner.", storey_done: "Zemin kat açıldı, çizilenler ona alındı.", setbacks_done: "Çekmeler doğrulandı.", im_eaves: "saçakla {m}", im_bare: "henüz döşeme ya da duvar yok",
     done: "Düzeltildi. Geri al ile eski haline döner.", stairs_done: "Merdiven {n} rıhta bölündü, kolu uzadı: üstteki boşluğu ve sahanlığı gözden geçirin.", stairs_kept: "Merdiven {n} rıhta bölündü, kol boyu aynı kaldı.", stairs_short: "{n} rıht {have} kola sığmaz (en az {need}). Hiçbir şey değişmedi.", stairs_grow: "Kolu uzat", stairs_clash: "Uzarsa şunların içinden geçer: {w}. Bu bir aykırılık olur.", stairs_anyway: "Yine de uzat", bad_setback: "Çekme 0 ya da daha büyük bir uzunluk olmalı.", unhidden: "Gizli eleman gösterildi.",
-    im_plot: "Parsel alanı", im_foot: "Taban alanı", im_kaks_note: "KAKS: brüt alan / parsel; emsal harici alanlar düşülmedi.", im_left: "{a} kaldı", im_h: "Yükseklik, son tavan döşemesine", im_ridge: "Mahya, döşemeden", im_top: "En yüksek nokta, kottan", im_kot: "Kot alınan nokta", im_edges: "Çekme: gereken / ölçülen", im_storeys: "Katlar", im_none: "sınır girilmedi", front: "Ön", side: "Yan", rear: "Arka", near: "en yakın: {n}", counted: "emsale dahil", not_counted: "emsal harici",
+    im_plot: "Parsel alanı", im_foot: "Taban alanı", im_taks: "TAKS", im_kaks: "KAKS", im_kaks_note: "KAKS: brüt alan / parsel; emsal harici alanlar düşülmedi.", im_left: "{a} kaldı", im_h: "Yükseklik, son tavan döşemesine", im_ridge: "Mahya, döşemeden", im_top: "En yüksek nokta, kottan", im_kot: "Kot alınan nokta", im_edges: "Çekme: gereken / ölçülen", im_storeys: "Katlar", im_none: "sınır girilmedi", front: "Ön", side: "Yan", rear: "Arka", near: "en yakın: {n}", counted: "emsale dahil", not_counted: "emsal harici",
     line_ok: "İmar: sorun görülmedi", line: "İmar: {t}", n_engel: "{n} aykırılık", n_uyari: "{n} uyarı", n_veri: "{n} veri eksik", open_check: "Taşıyıcıyı denetle",
     use_t: "Kullanım", use_auto: "Kendiliğinden: {u}", use_unknown: "belirsiz", u_salon: "Oturma odası, salon", u_yatak: "Yatak odası", u_mutfak: "Mutfak", u_banyo: "Banyo", u_wc: "Tuvalet", u_hol: "Hol, koridor", u_diger: "Diğer", use_door: "Yeri", u_ic: "İç kapı", u_daire: "Daire girişi", u_bina: "Bina girişi", u_konut_ici: "Konut içi", u_ortak: "Ortak merdiven", use_stair: "Kullanım",
     net: "Net geçiş {m}", net_min: "en az {l}", rs_side: "Dar kenar", rs_area: "Net alan", rs_h: "Temiz yükseklik", printed: "Denetim listesi", parcel: "Ada / parsel", unnamed: "Adsız proje", group: "Proje",
@@ -45,12 +45,12 @@ export const WORDS = {
     accept: "Accept with a reason", note: "Reason", fx_imar: "Correct the zoning values", fx_risers: "Open the riser count", col_have: "In the project", col_may: "Allowed", plot_go: "Show the plot", save: "Save", cancel: "Cancel", accepted: "Accepted ({n})", undo_accept: "Take back", no_note: "no note", rules: "Rules looked at ({n})", r_ok: "no problem", r_rows: "{n} rows", r_none: "nothing to look at",
     fx_door: "Make it {n} cm clear", fx_stairs: "Make it {n} risers", fx_sill: "Raise the sill to 90 cm", fx_limit: "Give the limit", fx_front: "Choose the edge", fx_use: "Choose a use", fx_name: "Name it", fx_north: "Give the north", fx_plot: "Draw the plot", fx_room: "Add a room", fx_stair: "Place a stair", fx_wall: "Draw walls", fx_doorway: "Place a door", fx_project: "Project details", fx_site: "Count it in", fx_out: "Leave it out", fx_setbacks: "They are right", fx_storey: "Put it on a ground floor", fx_roof: "Build the gable wall", fx_roofslab: "Add a roof slab", roofslab_done: "A roof slab is cast and the roof sits on it. Undo takes it back.", storey_done: "A ground floor was made and what is drawn is on it.", setbacks_done: "Setbacks confirmed.", im_eaves: "{m} with eaves", im_bare: "no slab or wall yet",
     done: "Corrected. Undo brings it back.", stairs_done: "The stair has {n} risers now and its flight is longer: look at the well above and the landing.", stairs_kept: "The stair has {n} risers now, in the same flight length.", stairs_short: "{n} risers do not fit a {have} flight (it needs at least {need}). Nothing was changed.", stairs_grow: "Lengthen the flight", stairs_clash: "Longer, it would run through {w}: that is a breach.", stairs_anyway: "Lengthen anyway", bad_setback: "A setback is a length of 0 or more.", unhidden: "A hidden thing was shown.",
-    im_plot: "Plot area", im_foot: "Footprint", im_kaks_note: "KAKS: gross area / plot; exempt areas are not taken off.", im_left: "{a} left", im_h: "Height, to the last ceiling slab", im_ridge: "Ridge, over that slab", im_top: "Highest point, from the datum", im_kot: "Datum level", im_edges: "Setbacks: needed / measured", im_storeys: "Storeys", im_none: "no limit given", front: "Front", side: "Side", rear: "Rear", near: "nearest: {n}", counted: "counts in FAR", not_counted: "not in FAR",
+    im_plot: "Plot area", im_foot: "Footprint", im_taks: "Site coverage", im_kaks: "Floor area ratio", im_kaks_note: "Floor area ratio: gross area / plot; exempt areas are not taken off.", im_left: "{a} left", im_h: "Height, to the last ceiling slab", im_ridge: "Ridge, over that slab", im_top: "Highest point, from the datum", im_kot: "Datum level", im_edges: "Setbacks: needed / measured", im_storeys: "Storeys", im_none: "no limit given", front: "Front", side: "Side", rear: "Rear", near: "nearest: {n}", counted: "counts in FAR", not_counted: "not in FAR",
     line_ok: "Zoning: no problems seen", line: "Zoning: {t}", n_engel: "{n} breaches", n_uyari: "{n} warnings", n_veri: "{n} data missing", open_check: "Check the structure",
     use_t: "Use", use_auto: "By itself: {u}", use_unknown: "not known", u_salon: "Living room", u_yatak: "Bedroom", u_mutfak: "Kitchen", u_banyo: "Bathroom", u_wc: "Toilet", u_hol: "Hall, corridor", u_diger: "Other", use_door: "Where", u_ic: "Inside door", u_daire: "Dwelling entrance", u_bina: "Building entrance", u_konut_ici: "Inside a dwelling", u_ortak: "Shared stair", use_stair: "Use",
     net: "Clear width {m}", net_min: "at least {l}", rs_side: "Shorter side", rs_area: "Net area", rs_h: "Clear height", printed: "Check list", parcel: "Block / plot", unnamed: "Unnamed project", group: "Project",
-    site_t: "Site works", site_l: "Site works (left out of KAKS and setbacks)", site_guess: "Taken for site works, as it stands on no storey.",
-    emsal_l: "Counts in KAKS", emsal_auto_y: "By itself: yes", emsal_auto_n: "By itself: no", emsal_y: "Yes", emsal_n: "No",
+    site_t: "Site works", site_l: "Site works (left out of the floor area ratio and setbacks)", site_guess: "Taken for site works, as it stands on no storey.",
+    emsal_l: "Counts in the floor area ratio", emsal_auto_y: "By itself: yes", emsal_auto_n: "By itself: no", emsal_y: "Yes", emsal_n: "No",
     why_over: "Its ceiling is over the plot: it counts.", why_under: "Its ceiling is under the plot: it does not count.", why_evet: "You counted it in.", why_hayir: "You left it out.",
   },
 };
@@ -64,7 +64,7 @@ export function mount(ctx) {
   const { ed, esc, ui, dock } = ctx, w = WORDS[ui] || WORDS.tr, qw = Q.WORDS[ui] || Q.WORDS.tr;
   const by = (id) => ed.scene.objects.find(o => o.id === id), plotOf = () => ed.scene.objects.find(o => o.kind === "parcel" && o.recipe);
   const m2 = (cm2) => ctx.areaText(cm2), m = (cm) => { const x = (cm / 100).toFixed(2); return (ui === "tr" ? x.replace(".", ",") : x) + " m"; }, nr = (x) => U.show(x, "cm", ui, 2);
-  let last = null, body = null, storey = "", group = "", level = "", timer = 0, lastRun = 0, asking = null, at = "";
+  let printing = false, last = null, body = null, storey = "", group = "", level = "", timer = 0, lastRun = 0, asking = null, at = "";
   const doc = () => { const d = ed.scene.doc?.audit; return d && typeof d === "object" && !Array.isArray(d) ? d : {}; };
   const accepted = () => (Array.isArray(doc().accepted) ? doc().accepted.filter(x => x && typeof x === "object" && typeof x.rule === "string") : []);
   // (sub: the edge of the plot a row is about)
@@ -81,6 +81,8 @@ export function mount(ctx) {
     if (ctx.lesson) return;
     clearTimeout(timer); timer = 0;
     try { await AR.ready(); } catch (e) { console.warn("audit: " + e.message); return; }
+    // (the walls cut for their windows first: editor.js cutReady)
+    try { await ed.cutReady?.(); } catch { }
     if (ed.dragging) { later(); return; }   // (a drag began while the engine loaded)
     let structure = null; try { structure = ed.checkStructure(true); } catch (e) { console.error("audit: structure", e); }
     last = Q.check(ed.scene, { lang: ui, structure }); lastRun = performance.now();
@@ -136,9 +138,9 @@ export function mount(ctx) {
     // (folded: its verdict and its three figures in one line, so that what was found is the first thing seen)
     const worst = last.rows.filter(r => r.group === "imar").map(r => r.level), v = ["engel", "uyari", "veri"].find(l => worst.includes(l));
     const of = (a, b) => (b == null ? a : a + " / " + b), hm = (cm) => m(cm).replace(/ m$/, ""), f2 = (x) => { const t = x.toFixed(2); return ui === "en" ? t : t.replace(".", ","); };
-    return `<details class="c3-aud-im"><summary>${v ? mark(v) : `<b class="c3-good">✓</b>`} ${esc(qw.g_imar)} <small>TAKS ${of(f2(im.taks), im.limits.taks != null ? f2(im.limits.taks) : null)} · KAKS ${of(f2(im.kaks), im.limits.kaks != null ? f2(im.limits.kaks) : null)} · H ${im.limits.hmax != null ? of(hm(im.heightSlab), m(im.limits.hmax)) : m(im.heightSlab)}</small></summary><p class="c3-muted"><button type="button" class="c3-aud-plot" data-aud="plot" data-tipraw="${esc(w.plot_go)}">${esc(by(im.parcelId).name)} · ${m2(im.parcelArea)}</button></p><table class="c3-table">
+    return `<details class="c3-aud-im"><summary>${v ? mark(v) : `<b class="c3-good">✓</b>`} ${esc(qw.g_imar)} <small>${esc(w.im_taks)} ${of(f2(im.taks), im.limits.taks != null ? f2(im.limits.taks) : null)} · ${esc(w.im_kaks)} ${of(f2(im.kaks), im.limits.kaks != null ? f2(im.limits.kaks) : null)} · H ${im.limits.hmax != null ? of(hm(im.heightSlab), m(im.limits.hmax)) : m(im.heightSlab)}</small></summary><p class="c3-muted"><button type="button" class="c3-aud-plot" data-aud="plot" data-tipraw="${esc(w.plot_go)}">${esc(by(im.parcelId).name)} · ${m2(im.parcelArea)}</button></p><table class="c3-table">
       <tr><th></th><th>${esc(w.col_have)}</th><th>${esc(w.col_may)}</th><th></th></tr>
-      ${line(`TAKS <small>${esc(w.im_foot)} ${m2(im.footprint)}</small>`, nr(im.taks), "taks", im.state.taks)}${line("KAKS " + rest, nr(im.kaks), "kaks", im.state.kaks)}
+      ${line(`${esc(w.im_taks)} <small>${esc(w.im_foot)} ${m2(im.footprint)}</small>`, nr(im.taks), "taks", im.state.taks)}${line(esc(w.im_kaks) + " " + rest, nr(im.kaks), "kaks", im.state.kaks)}
       ${line(esc(w.im_h), m(im.heightSlab), "hmax", im.state.hmax)}<tr><td>${esc(w.im_kot)}</td><td></td><td>${field("kot", U.show(im.kot, unit, ui))}</td><td></td></tr>
       ${im.ridge == null ? "" : line(esc(w.im_ridge), m(im.ridge), "", im.ridge > 500.5 ? "bad" : "ok")}${line(esc(w.im_top), m(im.height + im.level - im.kot), "", "")}</table>
       <table class="c3-table"><tr><th colspan="4">${esc(w.im_edges)}</th></tr>${im.sides.map(edge).join("")}</table>
@@ -297,11 +299,12 @@ export function mount(ctx) {
   async function pdf(btn) {
     if (!last || btn?.disabled) return;
     if (btn) btn.disabled = true;
+    printing = true;
     try {
       const r = await pdfBytes(); if (!r) return;
       ctx.download(new Blob([r.bytes], { type: "application/pdf" }), r.file); ctx.toast(ctx.s.exported.replace("{f}", r.file) + r.lost); ctx.reportExport?.("pdf");
     } catch (e) { console.error(e); ctx.toast(w.pdf_failed, true); }
-    finally { if (btn) btn.disabled = false; }
+    finally { printing = false; if (btn) btn.disabled = false; }
   }
   dock.add({ id: "audit", order: 50, title: w.title, tip: w.tip,
     mount(el) {
@@ -312,6 +315,8 @@ export function mount(ctx) {
       draw();
     },
     onOpen() { run(); }, onClose() { asking = null; } });
+  ctx.keep?.("audit", { get: () => ({ storey, group, level }), set(x) { for (const [k, v] of Object.entries(x || {})) if (typeof v === "string") { if (k === "storey") storey = !v || ed.scene.objects.some(o => o.id === v) ? v : ""; if (k === "group") group = v; if (k === "level") level = v; } } });
+  ctx.busy?.push(() => (printing ? w.pdf : ""));
   ctx.audit = { counts: () => last && { ...last.counts }, rows: () => (last ? last.rows : []), open: () => dock.open("audit"), pdfBytes: async () => (await pdfBytes())?.bytes || null };
   ctx.commands.push({ id: "audit", title: w.title, group: w.group, when: () => !ctx.lesson, run: () => dock.open("audit") });
   // the building panel's place for a check (its own, or one another module leaves empty)

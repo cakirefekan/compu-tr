@@ -100,6 +100,7 @@ export function mount(ctx) {
   const { ed, ui, esc, dock } = ctx, W = WORDS[ui === "en" ? "en" : "tr"], w = (k, o = {}) => esc(fill(W[k], o));
   const pick = { rebar: false, furniture: true, site: true, visible: false }, off = new Set();      // off: the sheets not ticked
   let el = null, busy = null, sheetsMod;
+  ctx.busy?.push(() => (busy ? W.working : ""));
   const project = () => { const p = ed.scene.doc?.project; return p && typeof p === "object" ? p : {}; };
   const name = () => String(project().name || ctx.opts.title || "").trim();
   const base = () => (name() ? slug(name()) : ctx.fileBase());
@@ -140,6 +141,7 @@ export function mount(ctx) {
     try {
       // (what an edit still changes by itself, the openings and the coats, comes to rest first)
       for (let i = 0; ed.settling && i < 100; i++) { await new Promise(r => setTimeout(r, 50)); if (ac.signal.aborted) throw stopped(); }
+      await ed.cutReady?.();
       sheetsMod = sheetsMod === undefined ? await optional("sheets") : sheetsMod;
       const sch = await optional("schedule"); try { sch?.keepMarks?.(ed, ui); } catch (e) { console.warn(e); }
       const scene = SC.cloneScene(ed.scene), marks = (() => { try { return sch?.marks?.(scene, ui) || null; } catch { return null; } })();

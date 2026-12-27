@@ -15,7 +15,7 @@ export const WORDS = {
     title: "Listeler", tip: "Mahal, kapı ve pencere listeleri, metraj: modelden okunur, CSV olarak iner.", tabs: "Listeler",
     t_rooms: "Mahaller", t_doors: "Kapılar", t_windows: "Pencereler", t_quantities: "Metraj", t_areas: "Alan / Emsal",
     a_title: "Alan ve emsal hesabı", a_storey: "Kat", a_gross: "Brüt alan", a_in: "Emsale dahil", a_out: "Emsal harici", a_net: "Net alan", a_total: "Toplam", a_far: "Emsal hesabı", a_have: "Projede", a_may: "İzin verilen", a_left: "Kalan",
-    a_plot: "Parsel alanı", a_foot: "Taban alanı", a_floor: "Emsal alanı", a_none: "sınır yok", a_empty: "Henüz kat yok: Yeni bina kur ya da Kat ekle.", a_noplot: "Parsel çizilmedi: TAKS ve KAKS hesaplanamaz.", a_note: "Brüt alan: duvarlarıyla birlikte katın kapladığı alan. Kat içindeki emsal harici alanlar (merdiven, asansör, tesisat) ayrıca düşülmedi.",
+    a_plot: "Parsel alanı", a_foot: "Taban alanı", a_floor: "Emsal alanı", a_none: "sınır yok", a_empty: "Henüz kat yok: Yeni bina kur ya da Kat ekle.", a_taks: "TAKS", a_kaks: "KAKS", a_noplot: "Parsel çizilmedi: TAKS ve KAKS hesaplanamaz.", a_note: "Brüt alan: duvarlarıyla birlikte katın kapladığı alan. Kat içindeki emsal harici alanlar (merdiven, asansör, tesisat) ayrıca düşülmedi.",
     storey: "Kat", search: "Ara", search_in: "Listede ara", side: "Sağda {n} sütun daha", wide: "Genişlet", narrow: "Daralt", csv: "CSV indir", copy: "Panoya kopyala", sheet: "Paftaya koy",
     csv_tip: "Excel ya da Numbers ile açılır: noktalı virgülle ayrılmış, ondalık virgüllü.", copy_tip: "Bir hesap tablosuna yapıştırılır.", sheet_tip: "Bu liste için bir pafta açar.",
     busy: "Hesaplanıyor…", failed: "Liste hesaplanamadı. Modeldeki bozuk bir gövde buna yol açmış olabilir: Taşıyıcıyı denetle ya da Gövdeyi onar.", nothing: "Aramaya uyan satır yok.", copied: "Liste kopyalandı.", copy_no: "Kopyalanamadı: tarayıcı izin vermedi.", sheeted: "Liste paftalara eklendi.", sheet_no: "Paftaya konamadı.",
@@ -24,9 +24,9 @@ export const WORDS = {
   },
   en: {
     title: "Lists", tip: "Room, door and window schedules and quantities: read from the model, saved as CSV.", tabs: "Lists",
-    t_rooms: "Rooms", t_doors: "Doors", t_windows: "Windows", t_quantities: "Quantities", t_areas: "Areas / FAR",
-    a_title: "Areas and floor area ratio", a_storey: "Storey", a_gross: "Gross area", a_in: "Counts in FAR", a_out: "Not in FAR", a_net: "Net area", a_total: "Total", a_far: "Floor area ratio", a_have: "In the project", a_may: "Allowed", a_left: "Left",
-    a_plot: "Plot area", a_foot: "Footprint", a_floor: "Floor area (FAR)", a_none: "no limit", a_empty: "No storeys yet: set up a building or add a storey.", a_noplot: "No plot drawn: TAKS and KAKS cannot be worked out.", a_note: "Gross area: what the storey covers, its walls included. Areas inside a storey that are left out of FAR (stairs, lift, services) are not taken off.",
+    t_rooms: "Rooms", t_doors: "Doors", t_windows: "Windows", t_quantities: "Quantities", t_areas: "Areas",
+    a_title: "Areas and floor area ratio", a_storey: "Storey", a_gross: "Gross area", a_in: "Counts in FAR", a_out: "Not in FAR", a_net: "Net area", a_total: "Total", a_far: "Zoning", a_have: "In the project", a_may: "Allowed", a_left: "Left",
+    a_plot: "Plot area", a_foot: "Footprint", a_floor: "Counted floor area", a_none: "no limit", a_empty: "No storeys yet: set up a building or add a storey.", a_taks: "Site coverage", a_kaks: "Floor area ratio", a_noplot: "No plot drawn: the site coverage and the floor area ratio cannot be worked out.", a_note: "Gross area: what the storey covers, its walls included. Areas inside a storey that are left out of the floor area ratio (stairs, lift, services) are not taken off.",
     storey: "Storey", search: "Search", search_in: "Search the list", side: "{n} more columns to the right", wide: "Widen", narrow: "Narrow", csv: "Save CSV", copy: "Copy to clipboard", sheet: "Put on a sheet",
     csv_tip: "Opens in Excel or Numbers: comma separated, decimal points.", copy_tip: "To paste into a spreadsheet.", sheet_tip: "Makes a sheet for this list.",
     busy: "Working it out…", failed: "The list could not be worked out. A broken solid in the model may be the cause: check the structure or repair the solid.", nothing: "No row matches the search.", copied: "List copied.", copy_no: "Not copied: the browser did not allow it.", sheeted: "The list is on the sheets.", sheet_no: "It could not be put on a sheet.",
@@ -80,9 +80,9 @@ export async function areaTable(scene, lang = "tr") {
     const P = im.parcelArea / 1e4, lim = im.limits, may = (k) => (lim[k] != null ? lim[k] * P : null), foot = im.footprint / 1e4, area = im.gross / 1e4, left = (a, b) => (b == null ? "" : n(b - a));
     rows.push(row([w.a_far, w.a_have, w.a_may, w.a_left, ""], [w.a_far, w.a_have, w.a_may, w.a_left, ""], [], { kind: "group" }));
     rows.push(row([w.a_plot, n(P), "", "", ""], [w.a_plot, P, "", "", ""], [im.parcelId], { key: "plot" }));
-    rows.push(row(["TAKS", n(im.taks), lim.taks != null ? n(lim.taks) : w.a_none, lim.taks != null ? n(lim.taks - im.taks) : "", ""], ["TAKS", im.taks, lim.taks ?? "", lim.taks != null ? lim.taks - im.taks : "", ""], [im.parcelId], { key: "taks" }));
+    rows.push(row([w.a_taks, n(im.taks), lim.taks != null ? n(lim.taks) : w.a_none, lim.taks != null ? n(lim.taks - im.taks) : "", ""], [w.a_taks, im.taks, lim.taks ?? "", lim.taks != null ? lim.taks - im.taks : "", ""], [im.parcelId], { key: "taks" }));
     rows.push(row([w.a_foot, n(foot), may("taks") != null ? n(may("taks")) : w.a_none, left(foot, may("taks")), ""], [w.a_foot, foot, may("taks") ?? "", may("taks") != null ? may("taks") - foot : "", ""], [im.parcelId], { key: "foot" }));
-    rows.push(row(["KAKS", n(im.kaks), lim.kaks != null ? n(lim.kaks) : w.a_none, lim.kaks != null ? n(lim.kaks - im.kaks) : "", ""], ["KAKS", im.kaks, lim.kaks ?? "", lim.kaks != null ? lim.kaks - im.kaks : "", ""], [im.parcelId], { key: "kaks" }));
+    rows.push(row([w.a_kaks, n(im.kaks), lim.kaks != null ? n(lim.kaks) : w.a_none, lim.kaks != null ? n(lim.kaks - im.kaks) : "", ""], [w.a_kaks, im.kaks, lim.kaks ?? "", lim.kaks != null ? lim.kaks - im.kaks : "", ""], [im.parcelId], { key: "kaks" }));
     rows.push(row([w.a_floor, n(area), may("kaks") != null ? n(may("kaks")) : w.a_none, left(area, may("kaks")), ""], [w.a_floor, area, may("kaks") ?? "", may("kaks") != null ? may("kaks") - area : "", ""], [im.parcelId], { key: "floor" }));
   } else if (sts.length) notes.push(w.a_noplot);
   if (sts.length) notes.push(w.a_note);
@@ -316,11 +316,13 @@ export function mount(ctx) {
 
   dock.add({ id: "lists", order: 60, title: w.title, tip: w.tip, mount: build,
     onOpen() { if (wide) widen(true); go(tab); }, onClose() { clearTimeout(timer); clearTimeout(busyTimer); turn++; el?.closest(".c3-dock").classList.remove("c3-lst-wide"); stale = true; } });
-  ed.on("change", () => later()); ed.on("load", () => { now = null; storey = ""; later(0); });
+  ed.on("change", () => later()); ed.on("healed", () => later()); ed.on("load", () => { now = null; storey = ""; later(0); });
   ed.on("select", () => { if (shownNow()) markSelected(true); });
   // from elsewhere (the properties, the command search): the panel opened at a list, and at a thing in it
   function show(id) { tab = id; dock.open("lists"); go(id); }
   ctx.lists = { open: show };
+  // (over a reload of the page: the list that was open, its storey)
+  ctx.keep?.("lists", { get: () => ({ tab, storey }), set(x) { if (TABS.includes(x?.tab)) tab = x.tab; if (typeof x?.storey === "string" && (!x.storey || ed.scene.objects.some(o => o.id === x.storey))) storey = x.storey; } });
   ctx.root.addEventListener("click", (e) => { const b = e.target.closest("[data-lst-open]"); if (b) show(b.dataset.lstOpen || tab); });
   for (const t of TABS) ctx.commands.push({ id: "lists_" + t, title: w.cmd.replace("{t}", w["t_" + t]), group: w.group, when: () => !ctx.lesson, run: () => show(t) });
 

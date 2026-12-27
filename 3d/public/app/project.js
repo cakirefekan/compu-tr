@@ -332,7 +332,7 @@ export function mount(ctx) {
   }
 
   // ---------- the card on an empty page ----------
-  const card = el("section", "c3-prj-card"); card.hidden = true; card.setAttribute("aria-label", w.card_t); view.append(card);
+  const card = el("section", "c3-prj-card"); card.hidden = true; card.dataset.tour = "start"; card.setAttribute("aria-label", w.card_t); view.append(card);
   let gone = false, cardDrawn = "";
   const wantCard = () => !gone && !!now.id && (now.kind === "fresh" || now.kind === "own") && !ctx.lesson && ed.tool === "select" && !dock.current && isEmpty();
   async function drawCard() {

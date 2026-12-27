@@ -4,11 +4,13 @@
 // (mesh.js fromTriangles), so that a box with a hole has one top face with a hole in it.
 import * as M from "./mesh.js";
 
-let engine = null;
+let engine = null, ready = null;
 export function load() {
-  if (!engine) engine = import("../vendor/manifold/manifold.js").then(m => m.default()).then(w => { w.setup(); return w; });
+  if (!engine) engine = import("../vendor/manifold/manifold.js").then(m => m.default()).then(w => { w.setup(); ready = w; return w; });
   return engine;
 }
+// the engine is there: booleanNow can run (a step that has to be whole when it is handed on: its openings, editor.js)
+export const loaded = () => !!ready;
 
 function toManifold(w, m) {
   const { tris } = M.triangulate(m);
@@ -23,7 +25,12 @@ function toManifold(w, m) {
 // nothing is left.
 export async function boolean(op, meshes) {
   for (const m of meshes) if (!M.isClosed(m)) throw new Error("open");
-  const w = await load();
+  return booleanNow(op, meshes, await load(), true);
+}
+// the same at once, when the engine is loaded (loaded()); else it throws Error("not loaded")
+export function booleanNow(op, meshes, w = ready, closed = false) {
+  if (!w) throw new Error("not loaded");
+  if (!closed) for (const m of meshes) if (!M.isClosed(m)) throw new Error("open");
   const made = [];
   try {
     const parts = meshes.map(m => { const x = toManifold(w, m); made.push(x); return x; });

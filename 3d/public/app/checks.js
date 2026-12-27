@@ -87,7 +87,7 @@ const T = {
     length: "Length", thickness: "Thickness", area: "Area", sill: "Sill height",
     exported: "Downloaded file", instances: "Twins", twins: "Twins", items: "Library items", want: "expected", none: "none", missing: "There is no object named \"{n}\"", bad: "Cannot read the rule: {l}", yes: "yes", no: "no",
     top: "top", front: "front", right: "side", perspective: "perspective", union: "union", difference: "difference", custom: "free",
-    netarea: "Net area", brut: "Gross area", taban: "Footprint", taks: "TAKS", kaks: "KAKS", hmax: "Building height (Hmax)", cekme: "Setbacks",
+    netarea: "Net area", brut: "Gross area", taban: "Footprint", taks: "Site coverage", kaks: "Floor area ratio", hmax: "Maximum height", cekme: "Setbacks",
     noparcel: "There is no parcel", nolimit: "the parcel sets no limit", loading: "areas are loading, check again" },
 };
 

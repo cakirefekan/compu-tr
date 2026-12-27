@@ -24,8 +24,10 @@ boş sayfadan teslim klasörüne kadar hazırlanır: kurulum, model, denetim, li
       strings.js          Türkçe ve İngilizce metinler, ipuçları, kısayol haritaları (yeni modüller sözcüklerini kendileri taşır)
       features.js         tam aracın büyük parçalarının listesi; dock.js panellerin yeri
       store.js, session.js, project.js   projeler (IndexedDB), sekmenin projesi, Proje paneli ve başlangıç kartı
+      keep.js             dil değişince sayfa yenilenirken okurun yeri (sekmenin sessionStorage'ında tek kayıt)
       setup.js, bay.js, make.js          Yeni bina kur, Aks sistemi; bir aks aralığını değiştirmek; kat, kolon, parsel, aks yapımı
       outliner.js, views.js, palette.js  ağaç; görünümler ve süzgeç; komut arama
+      tour.js, tour-words.js             ilk ziyaretin tanıtım turu; onun sözcükleri, her dil için bir tablo
       context.js          pano (Ctrl/Cmd+C, X, V) ve sağ tık menüsü
       classify.js, wallnet.js, wells.js  nesnenin kategorisi; duvar ağı; merdiven boşlukları
       rules.js, areas.js, audit.js       denetim kuralları, alan ve imar hesabı, Denetim paneli
@@ -54,7 +56,7 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 Üst çubuk soldan sağa okunur: marka, geri al / yinele, proje adı ve onun yanındaki ▾ dosya menüsü (Yeni proje, Aç…,
 Dosyaya indir (.json), Bağlantıyı kopyala; Çizim ya da görsel içe aktar, Üslup yönergesi, Projelerim), kayıt durumu,
 numaralı adımlar (1 Proje › 2 Taşıyıcı › 3 Denetim › 4 Listeler › 5 Pafta › 6 Teslim; uyarı sayısı ya da ✓ rozetiyle),
-"Komut ara ⌘K", "?" (Kısayollar, Komut ara, Örnek ev, Dersler, Lisanslar) ve dişli (Ayarlar: birim, fare, kısayollar, tema, Yazı
+"Komut ara ⌘K", "?" (Kısayollar, Komut ara, Örnek ev, Tanıtım turu, Dersler, Lisanslar) ve dişli (Ayarlar: birim, fare, kısayollar, tema, Yazı
 boyutu Normal / Büyük, dil; Büyük çubukları, panelleri ve durum satırını %15 büyütür, çizimi değil). 1100 px altında adımlar tek bir
 "Adımlar ▾" menüsüdür; çubuk hiçbir genişlikte yana kaymaz. Her adım araçların yanında bir panel açar. Hepsi
 `app/features.js` listesindeki ayrı modüllerdir: `mount(ctx)`, kendi sözcükleri `WORDS = {tr, en}`, isterse `app/<ad>.css`.
@@ -126,6 +128,37 @@ tek biçimde yazılır (`palette.js` `keyLabel`, `ctx.keyLabel`): Mac'te ⌘ ⇧
   alma adımıdır. "Katı üste kopyala" üstteki kat boşsa (yalnız kurulumun döşemesi, kolonu varsa) onu doldurur, yoksa en üste
   yeni kat ekler; `ed.copyStoreyTarget(id)` nereye gideceğini, `ed.copyToStorey(ids, storeyId, {move})` seçimi başka kata
   kopyalamayı ya da taşımayı verir.
+- Tanıtım turu (`tour.js`, `tour.css`): ilk ziyarette bir kez açılır (localStorage `compu3d:tour`), yedi kart, her biri tek bir
+  fikir ve gerçek düğmeyi bir ışıkla gösterir: araç ne yapar, başlangıç kartı (yoksa dosya menüsü; "Yeni bina kur"un kat
+  sayısını soran bir form açtığı), araç sütunu, Plan ve 3B ile kat düğmeleri (ekranda kat düğmesi yoksa nasıl çıktıkları),
+  sağ panel, Proje'den Teslim'e adımlar (Denetim; planların PDF'i Pafta'da "Takımı oluştur"dan sonra; Teslim DXF, IFC,
+  klasör, video), yardımın yeri. Düğme adları kalın yazılır. Karşılama kartı başlangıç kartının yanına konur, sığmazsa ortaya. Son kart bir sonraki işi
+  önerir ("Örnek evi aç", "Yeni bina kur"), zorlamaz. Her adımda Esc, ✕ ve "Atla" kapatır (kendiliğinden açılmış bir tur
+  atlanınca durum satırı turun "?" menüsünde olduğunu söyler; dil listesindeyken Esc önce karta döner); Geri / İleri, oklar ve Enter
+  dolaşır; noktalar ve "3 / 7" nerede olunduğunu söyler. "?" menüsünden ve komut aramadan ("tur", "tutorial", "tanıtım")
+  yeniden açılır. `/embed/` içinde (modüller yüklenmez) ve derslerde (`ctx.lesson`) yoktur; `?p=` ya da `#x=` bağlantısıyla
+  gelen kişiyi durdurmaz, görünümün köşesinde küçük bir "Tanıtım turu" önerisi çıkar (süresi yoktur; ✕ ile bir daha çıkmaz). Hedefler
+  `data-tour="..."` ile bulunur (start, file, tools, views, storeys, panel, route, route-menu, help; telefonda alt sekmeler
+  nb-tools, nb-props, nb-steps), yazıyla ya da yerle değil: o genişlikte görünmeyen düğmenin dar ekrandaki karşılığı
+  gösterilir (1100 px altında "Adımlar ▾", telefonda alt sekmeler), o da yoksa adım atlanır. Kart hedefinin yanına konur,
+  üstüne binmez, pencereden taşmaz; telefonda tam genişlikte alta (hedef alttaysa onun hemen üstüne) yerleşir. Pencere
+  boyu, tema ve kartın kendi boyu değişince yeniden yerleşir. Hiçbir paneli açmaz, kapatınca odak açıldığı yere döner
+  ("?" menüsünden açıldıysa "?" düğmesine). Açıkken tuşlar araca gitmez (W duvar başlatmaz); karartılmış sayfaya ya da
+  ışıktaki düğmeye basmak bir şey değiştirmez, kart hafifçe sallanır ve İleri düğmesi belirginleşir. `role="dialog"`,
+  `aria-modal`, adım "Adım 3 / 7" olarak okunur (oklarla geçilen adım bir `aria-live` satırıyla da okunur); hareketi azalt tercihinde ışık kaymaz. İlk kartta dil seçilir: sayfa
+  dil değişiminde yeniden yüklenir ve tur aynı adımda, yeni dilde sürer (sessionStorage `compu3d:tour-resume`, yalnız
+  turun anahtarı; açıkken sayfa yenilenirse de aynı adıma döner, başka bir adrese gidilip gelinirse dönmez).
+  - Turun dili: bütün yazılar `app/tour-words.js` içinde, dil koduyla (sayfanın `<html lang>`'ı) anahtarlanmış tek
+    bir tablodadır; her dilde aynı anahtarlar (`tests/tour.test.mjs` denetler). Tur yalnız aracın konuştuğu bir dilde
+    gösterilir: `<html lang>`'ı `main.js` seçer (bugün `tr` ya da `en`), ilk karttaki dil listesi `strings.js`'in
+    dilleridir. Bu yüzden yeni bir dil önce aracın kendisine gelir (`strings.js` `S`, `main.js`'in dil seçimi, ayarlardaki
+    dil listesi, modüllerin `WORDS`'ü); turun payı bu dosyaya bir tablo eklemektir: kodu, `_meta: {name, dir}` (dir `"rtl"`
+    ise kart sağdan sola dizilir: düğmeler, kapatma, noktalar CSS mantıksal özellikleriyle aynalanır; "5 / 7" sayacı soldan
+    sağa kalır) ve bütün anahtarlar. Test turun dilleriyle `strings.js`'in dillerinin aynı olduğunu da denetler. Eksik
+    anahtar çalışırken önce `en`, sonra `tr` tablosundan gelir (kendi `lang`'ıyla). `{x}` yer tutucudur (sayılar o dilin
+    `Intl.NumberFormat`'ıyla), `{one, other}` çoğuldur (o dilin `Intl.PluralRules`'ıyla seçilir; `few`, `many`
+    eklenebilir), `**x**` bir düğmenin adıdır, kalın yazılır. Başka dilde yazılar %60 uzayabilir: kart sarar, gerekirse
+    genişler; yine sığmazsa içinde kayar, düğmeleri görünür kalır.
 - Komut arama Ctrl/Cmd+K (yardım, ders, "1. kat planı", video da bulunur); `?` kısayol sayfasını açar. 1100 px altında
   araçlar 64 px'lik tek sütundur, adları simgelerin altında; 1200 px altında bir panel açıkken ağaç katlanır, Özellikler yanında kalır (900 px altında
   bütün sağ panel); 620 px altında Araçlar, Ağaç, Özellikler ve "Adımlar" alttan açılan sayfalardır (Adımlar her adım için tek satır;
@@ -144,7 +177,9 @@ tek biçimde yazılır (`palette.js` `keyLabel`, `ctx.keyLabel`): Mac'te ⌘ ⇧
   beton bir kez sayılır; yaklaşık satırlar ≈ ile gösterilir; donatı ve kalıp metrajı yoktur. CSV iner ya da paftaya konur.
   "Alan / Emsal" sekmesi (`lists.js` `areaTable`): kat kat brüt alan, emsale dahil, emsal harici (parsel kotunun altındaki
   bodrum), net; toplam; TAKS ve KAKS projede ve izin verilen, izin verilen taban ve emsal alanı (TAKS / KAKS x parsel) ve
-  kalanı; "Genişlet" vardır ve tablo yana kayarken ilk sütun yerinde kalır. M-01'in ALAN HESABI kutusu da izin verilen alanları ve kat kat brüt alanı yazar.
+  kalanı; "Genişlet" vardır ve tablo yana kayarken ilk sütun yerinde kalır. İngilizce arayüz TAKS, KAKS ve Hmax kısaltmalarını yazmaz: her yerde (Proje, kurulum, Denetim, Listeler,
+  vaziyet paftası, CSV) "Site coverage", "Floor area ratio", "Maximum height" der; Türkçe aynı kalır, denetim işlevleri
+  `taks()` / `kaks()` / `hmax()` ve veri anahtarları değişmez (`tests/zoning-en.test.mjs`). M-01'in ALAN HESABI kutusu da izin verilen alanları ve kat kat brüt alanı yazar.
 - Pafta: "Takımı oluştur" vaziyet, kat planları, çatı planı, kesitler, dört cephe, saklı görünümler ve listeleri (alan hesabı dahil) M-01'den başlayarak numaralar ve
   hepsinin sığdığı ortak ölçeği seçer. Pafta modelle birlikte yenilenir. "Seçilenleri PDF indir" işaretli paftaları tarayıcının
   içinde tek bir PDF dosyası olarak yazar (yazdırma penceresi yok, sunucu yok); SVG ve PNG 150/300 dpi de vardır. Her satırda
@@ -462,6 +497,14 @@ değiştirir: duvarın üstü yüksekliği, ucu uzunluğu, yanı kalınlığı. 
 değişiklik (inset, yuvarlama) onu serbest biçime çevirir; türü aynı kalır. Parçaya ait ölçüler
 (yol, yükseklik) yalnız onu, tipe ait olanlar (kalınlık) seçime göre bütün eşlerini değiştirir.
 Ölçülü bir duvarın açıklıkları her değişiklikte tariften yeniden kesilir. Sığmayan açıklık geri çevrilir.
+Açıklıklar adımın içinde kesilir, adım duyurulmadan önce (app/hosts.js, editor.js `hostsNow`): kaydedilen proje,
+indirilen dosya, dersin `compu3d:check` sahnesi, geri alma geçmişi ve dışa aktarılan dosyalar duvarı hep delikleriyle
+alır. Geometri motoru daha yüklenmemişse kesim onu bekler; sahneyi dışarı verenler de bekler (`ed.cutReady()`).
+Açılan bir sahnede konuğunun deliği olmayan bir duvar (kesim listesi konuğu atlıyor ya da ölçülü duvar hiç
+açıklıksız) kendiliğinden yeniden kesilir; başka hiçbir şeye dokunulmaz, geri alınacak bir adım olmaz. Bu
+tarayıcının projesiyse iyileşmiş hâli kayda yeniden yazılır (session.js `healed`); paylaşılan bağlantı ve başka
+sekmenin projesi yalnız gösterilir. Sekme kapanırken anında yazılan yedek (`writePending`) beklemez: motor yüklenmeden
+kapanan sekmenin duvarları bir sonraki açılışta iyileşir.
 
 ## Geri dönüş yolları
 
@@ -482,6 +525,39 @@ değişiklik (inset, yuvarlama) onu serbest biçime çevirir; türü aynı kalı
 - Değer bekleyen her durumda (Ölçekle, Kesit, Arazi, Damga, Yuvarla) yazılan sayı değer kutusuna gider,
   kısayol olmaz; "son işlem" bilgisi bir sonraki adımda düşer, eski bir durum yeni işi silmez.
 - Bir şey yapılamadığında araç nedenini söyler: dışarıdaki nesne, açık gövde, sığmayan yarıçap, 0 değeri.
+
+## Dil değişince
+
+Arayüzün sözcükleri sayfa açılırken bir kez okunur; Ayarlar'da dil değişince sayfa yenilenir. Yenilemeden hemen
+önce okurun yeri bu sekmenin sessionStorage'ına tek bir kayıt olarak yazılır (`keep.js`: sürüm numarası, projenin
+kimliği, zamanı), yenilemeden sonra proje açılınca geri konur ve kayıt silinir. Geri gelenler: kamera ve görünüm
+(Plan Plan olarak kalır), içinde olunan kat, kesit ve yazılan yeri, duvar görünüşü (Bitmiş / Sıvalı / Kaba), yapım
+aşaması ve zaman çizelgesi, görünüm süzgeci, ızgara, seçim ve seçim kipi, etkin araç, açık panel (Listeler'in sekmesi
+ve katı, Pafta'da açık pafta, Denetim'in süzgeçleri), ağaçta açılan dallar, panellerin kaydırma yerleri ve geri al /
+yinele geçmişi (en çok 50'şer adım; adımlar açık sahneden farkıyla yazılır, kayıt 1,5 milyon harfi geçecekse sığan en
+çok adım tutulur, hiç sığmazsa geçmişsiz yazılır). Geri konamayan bir parça (silinmiş bir kat, bir nesne) atlanır.
+Önceden olandan az geri alma adımı geri geldiyse (sınır ya da sahne aynı değil) okura bir uyarıyla söylenir.
+- Geçmiş, editörün kendi adımlarından yazılır, dosya biçimine çevrilip yeniden okunmaz: değişmemiş nesne açık
+  sahnedeki kimliğiyle, bir biçim (mesh) ve bir resim bütün adımlar için bir kez yazılır, geri okunurken bir kez
+  kurulur ve adımlar arasında paylaşılır (editörün kendi adımları da öyle paylaşır). Örnek evde 60 adımla (1576
+  nesne) yazma yaklaşık 50 ms, okuma yaklaşık 20 ms ölçüldü; önceki yolla bu ikisi birkaç saniyeydi.
+- Kaydetme sürerken dil bir daha seçilirse sonuncusu geçerlidir; sayfanın kendi diline geri dönülürse sayfa hiç
+  yenilenmez, kilit bırakılmaz.
+- Kayıt yalnız aynı projeye geri konur (boş sayfada ve paylaşılan bağlantıda türüne göre) ve 30 saniyeden eskiyse
+  kullanılmaz; sahne yazıldığı andakiyle aynı değilse geçmiş geri konmaz. Gömülü çerçeve (/embed/) ve ders sayfaları
+  dilini sayfadan alır: kaydı ne yazar ne okur.
+- Yenilemeden önce proje kaydedilir (beklenir, en çok 4 saniye); kaydedilemeyen değişiklik kapanan bir sekmeninki gibi
+  localStorage'a ayrılır ve açılışta üstüne konur. Kilit hemen bırakılır, yeni sayfa geri alır: "başka sekmede açık"
+  uyarısı, "sayfadan çıkılsın mı?" sorusu çıkmaz. Hiçbir yere yazılamıyorsa dil değişmez, okura söylenir.
+- Video ya da PDF hazırlanırken dil değiştirilirse önce sorulur; "hayır" denirse dil ve iş olduğu gibi kalır.
+- Adres çubuğunda `?ui=en` varsa o, saklanan seçimi geçer. Ayarlar'dan başka dil seçilince adresteki `ui` de yeni
+  dile çevrilir (kopyalanan adres görülen dili açar).
+- Yanıp sönme: tema, sayfanın ilk boyamasından önce `index.html`'deki küçük betikle konur (koyu temada beyaz ara
+  görüntü yok); yeni sayfa okurun yeri geri konana kadar yalnız tema zemini olarak görünür, ara bir görünüm görünmez.
+  Yerel denemede (headless Chrome, örnek ev) değişiklikten yerine dönmeye 1,4–1,5 saniye, zeminin göründüğü süre
+  yaklaşık yarım saniye ölçüldü; 60 adımlık geçmişle (1576 nesne) yaklaşık 1,9 saniye (önceki yolla 9–10 saniyeydi),
+  eski sayfanın donduğu süre yaklaşık 0,1 saniye. Bu sürenin çoğu büyümüş sahnenin açılmasıdır: aynı sahnede
+  geçmişsiz yeni sayfa yaklaşık 1,9, geçmişle 2,0–2,3 saniyede hazırdı. Sınama: `tests/keep.test.mjs` ve `tests/bench/langcheck.mjs`.
 
 ## Gömmek
 
@@ -519,6 +595,21 @@ faces(Kutu) = 6</pre>
   (`#x=`, deflate-raw + base64url); kendini yalıtan sayfalarda (COOP) da çalışır.
 - Sayfada en fazla 3 çerçeve yüklü kalır (tarayıcılar aynı anda az sayıda 3B görünüme izin verir).
   Uzaklaşan çerçeve sahnesinin bir resmini bırakır, geri gelince okurun işiyle yüklenir.
+
+### learn.compu.tr'nin dayandıkları
+
+learn.compu.tr'deki mimari modelleme dersleri (learn deposunda `learn/content/mimarlik/mimari-modelleme/ogretici/03-05`)
+araçtaki şu kelimeleri ve davranışları kullanır; biri değişirse dersler de güncellenmeli. Kelimeleri
+`tests/learn-contract.test.mjs` denetler. Davranışlar:
+
+1. Duvar aracıyla çizilen kapalı halka tek duvardır; "Köşelerinden ayır" çizim sırasıyla her kenara bir duvar yapar.
+2. Mahal aracı kapalı duvarların içine bir tıkla mahali doldurur (6×4 aks, 25 cm duvarla 21,56 m²).
+3. Kat yokken "Kat ekle": her şey "Zemin Kat" olur, +3,00'te boş "1. Kat" ve alttaki duvarların üstüne döşeme gelir.
+4. Zemin Kat'ta "Katı üste kopyala" boş 1. Kat'ı doldurur (üçüncü kat eklemez); kopyalanan mahal tek bir ad alır
+   ("Salon" → "Salon 2").
+5. Seçili mahalde çatı aracı 18°, 50 cm saçaklı kırma çatı kurar.
+6. Derste Delete tuşu ve Sil düğmesi yalnızca data-tools "delete" içeriyorsa, "Kat ekle" yalnızca "addstorey" ile çalışır.
+7. Ders sahneleri metredir; kat yokken çizilen duvarlar 2,8 m'dir.
 
 ## Eklentisiz: eklentilerle kapatılan ihtiyaçlar yerleşik
 
@@ -584,7 +675,10 @@ php -S localhost:8096 3d/scripts/dev-router.php       # gömen bir site gibi: ht
 for t in 3d/tests/*.test.mjs; do node $t; done
 node --experimental-websocket 3d/tests/bench/bench.mjs http://localhost:8095 --edits=100   # süreler
 node --experimental-websocket 3d/tests/bench/coats.mjs http://localhost:8095   # katmanları tam yapımla karşılaştırır
+node --experimental-websocket 3d/tests/bench/recut.mjs http://localhost:8095   # açıklıklar: her değişiklikten hemen sonra ve gömülü çerçevelerde
 node --experimental-websocket 3d/tests/bench/pdfcheck.mjs /tmp/pdfcheck   # örnek PDF: poppler, gs, Chrome ile piksel karşılaştırma
+node --experimental-websocket 3d/tests/bench/tourcheck.mjs http://localhost:8095   # tanıtım turu: dört boy, TR/EN, açık/koyu, %60 uzun sözde dil, rtl
+node --experimental-websocket 3d/tests/bench/langcheck.mjs http://localhost:8095 /tmp/langcheck   # dil değişince okurun yeri kalıyor mu
 node 3d/tests/build-lessons.mjs                        # iki ders deneme sayfasını yeniden yazar: dersler.html, mimari.html
 ```
 

@@ -21,6 +21,4 @@ A building cannot come up to the edge of its plot: front, side and rear **setbac
 
 ## In the model
 
-3d.compu.tr was made in Turkey, and its zoning panel uses the Turkish names next to the English ones: **TAKS** (taban alanı katsayısı) is the site coverage, **KAKS** (kat alanı katsayısı, also called *emsal*) the floor area ratio, and **Hmax** the maximum height.
-
-When you draw a **Plot** and enter its setbacks and these limits, the panel works them out at every change of the design and says what goes over. The checks on lesson pages use the same sums, under the Turkish names: `taks() <= parsel` for site coverage, `kaks() <= parsel` for the floor area ratio.
+When you draw a **Plot** and enter its setbacks, its **Site coverage (max)**, **Floor area ratio (max)** and **Maximum height**, the **Zoning** table works them out at every change of the design and says what goes over. The checks on lesson pages use the same sums. Their names come from the Turkish terms, TAKS (taban alanı katsayısı) and KAKS (kat alanı katsayısı): `taks() <= parsel` for site coverage, `kaks() <= parsel` for the floor area ratio.

@@ -40,4 +40,4 @@ With a storey selected, the panel has: **Copy storey on top** (a typical floor),
 
 ## In the panel
 
-With nothing selected: the **North angle**, the **Room schedule** (the rooms' net areas), the storeys' **gross area**, and with a plot, the **Zoning** table (TAKS, KAKS, Hmax, setbacks).
+With nothing selected: the **North angle**, the **Room schedule** (the rooms' net areas), the storeys' **gross area**, and with a plot, the **Zoning** table: site coverage, floor area ratio, maximum height and setbacks (the panel labels the first three TAKS, KAKS / FAR and Hmax, their Turkish names).

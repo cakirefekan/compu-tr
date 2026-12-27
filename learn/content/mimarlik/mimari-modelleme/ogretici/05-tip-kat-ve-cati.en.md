@@ -41,4 +41,4 @@ height(*) >= 6.5
 - Copying a storey on top makes a typical floor: the copies are twins and change together.
 - A roof goes on a selected room, slab or closed ring of walls.
 
-To place this house on a plot and work out how much floor area can be built, read the explanation [TAKS and KAKS](~/aciklama/taks-ve-kaks).
+To place this house on a plot and work out how much floor area can be built, read the explanation [Site coverage and floor area ratio](~/aciklama/taks-ve-kaks).

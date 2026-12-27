@@ -15,8 +15,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const OUT = join(ROOT, "learn/site/sahneler");
 mkdirSync(OUT, { recursive: true });
 const NAMES = {
-  tr: { Zemin: "Zemin", Oda: "Oda", south: "Güney Duvar", east: "Doğu Duvar", north: "Kuzey Duvar", west: "Batı Duvar", slab: "Döşeme", room: "Salon", ground: "Zemin Kat" },
-  en: { Zemin: "Floor", Oda: "Room", south: "South Wall", east: "East Wall", north: "North Wall", west: "West Wall", slab: "Slab", room: "Living room", ground: "Ground floor" },
+  tr: { Zemin: "Zemin", Oda: "Kütle", south: "Güney Duvar", east: "Doğu Duvar", north: "Kuzey Duvar", west: "Batı Duvar", slab: "Döşeme", room: "Salon", ground: "Zemin Kat" },
+  en: { Zemin: "Floor", Oda: "Mass", south: "South Wall", east: "East Wall", north: "North Wall", west: "West Wall", slab: "Slab", room: "Living room", ground: "Ground floor" },
 };
 const write = (name, lang, scene) => writeFileSync(join(OUT, `${name}.${lang}.json`), JSON.stringify(scene) + "\n");
 
@@ -26,7 +26,13 @@ const steps = [...page.matchAll(/<script type="application\/json" data-scene>([\
 const KEEP = { 2: "hacim", 3: "duvarlar", 4: "kapi", 5: "pencere" }; // step 1's scene is empty
 for (const [n, name] of Object.entries(KEEP)) for (const lang of ["tr", "en"]) {
   const s = structuredClone(steps[n - 1]);
-  for (const o of s.objects) o.name = NAMES[lang][o.name] || o.name;
+  for (const o of s.objects) {
+    // the walls made by inset are a mass, not walls: the model does not know they are walls (the
+    // lesson says so), and the next lesson's checks of walls and rooms (thickness(Duvar), area(Room))
+    // must not find it when that lesson starts from it
+    if (o.name === "Oda") o.kind = "shape";
+    o.name = NAMES[lang][o.name] || o.name;
+  }
   write(name, lang, s);
 }
 

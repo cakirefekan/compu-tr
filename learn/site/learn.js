@@ -13,14 +13,16 @@
     mark: "Mark it when you have finished; your progress is kept in this browser.",
     unmark: "Unmark", markAnyway: "Mark as done anyway", markDone: "Mark as done",
     goOn: "Continue", review: "Review from the start", tutorials: function (n, m) { return n + " / " + m + " tutorials"; },
-    carried: "This step starts from your own work in the step before."
+    carried: "This step starts from your own work in the step before.",
+    carriedPage: "This step starts from your own work in the tutorial before."
   } : {
     confirmReset: "Bu tarayıcıdaki bütün ilerleme silinsin mi?", deleted: "Silindi",
     done: "Bu öğreticiyi tamamladınız.", solved: function (k, n) { return "Alıştırmalar: " + k + " / " + n + " çözüldü."; },
     mark: "Bitirdiyseniz işaretleyin; ilerlemeniz bu tarayıcıda saklanır.",
     unmark: "İşareti kaldır", markAnyway: "Yine de tamamladım", markDone: "Tamamladım",
     goOn: "Devam et", review: "Baştan gözden geçir", tutorials: function (n, m) { return n + " / " + m + " öğretici"; },
-    carried: "Bu adım, önceki adımdaki kendi çalışmanızla başlıyor."
+    carried: "Bu adım, önceki adımdaki kendi çalışmanızla başlıyor.",
+    carriedPage: "Bu adım, önceki öğreticideki kendi çalışmanızla başlıyor."
   };
   // the language switch: the choice is kept (shared with compu.tr and the IDE)
   Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (a) {
@@ -89,7 +91,7 @@
     else return;
     var note = document.createElement("p");
     note.className = "carried";
-    note.textContent = L.carried;
+    note.textContent = el.hasAttribute("data-learn-from") ? L.carriedPage : L.carried;
     el.parentNode.insertBefore(note, el);
   });
 

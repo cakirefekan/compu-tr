@@ -184,7 +184,7 @@ svg .fill { fill: currentColor; stroke: none; }
 .row .more:hover { color: var(--fg); background: var(--hover); }
 .ficon { width: 15px; height: 15px; display: grid; place-items: center; font: 700 9px/1 var(--mono); border-radius: 3px; flex: none; color: #fff; }
 .ficon.java { background: #b5551d; } .ficon.c { background: #1f44c4; } .ficon.h { background: #6b4fbb; } .ficon.txt { background: var(--muted); }
-.ficon.sql { background: #0f7b6c; } .ficon.db { background: #8a5300; }
+.ficon.sql { background: #0f7b6c; } .ficon.py { background: #6b4fa0; } .ficon.db { background: #8a5300; }
 .row.db .name { font-style: italic; }
 @media (prefers-color-scheme: dark) {:root:not([data-theme="light"]) .ficon.c { background: #3f63d6; } }
 :root[data-theme="dark"] .ficon.c { background: #3f63d6; }
@@ -301,7 +301,7 @@ svg .fill { fill: currentColor; stroke: none; }
 .status[data-s="error"], .status[data-s="crash"], .status[data-s="timeout"] { color: var(--fail); border-color: currentColor; }
 @keyframes pulse { 50% { opacity: .3; } }
 .locale { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: 12px; min-width: 0; }
-body[data-ws="c"] .locale, body[data-ws="sql"] .locale { display: none; }
+body[data-ws="c"] .locale, body[data-ws="py"] .locale, body[data-ws="sql"] .locale { display: none; }
 /* SQL: no program reads input; the results are tables in the console */
 body[data-ws="sql"] .pconsole .stdin { display: none; }
 .out { flex: 1; min-height: 0; margin: 0; overflow: auto; padding: .5rem .8rem; font: 13px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; tab-size: 4; color: var(--fg); }
@@ -313,6 +313,8 @@ body[data-ws="sql"] .pconsole .stdin { display: none; }
 .out a.loc { color: var(--fail); text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 2px; cursor: pointer; font-weight: 600; }
 .out .diag { display: block; margin: 0 0 .4rem; }
 /* SQL (app/sql-ws.js): each statement, its result as a table (a line for those that change rows) */
+/* Python: a figure plt.show() showed (app/ide.js printImage) */
+.out img.plot { display: block; max-width: 100%; height: auto; margin: .4rem 0; border-radius: 4px; background: #fff; }
 .out .sqlhead { display: block; margin: .7rem 0 .25rem; color: var(--muted); font: 12px/1.4 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .out .sqlhead:first-child { margin-top: 0; }
 .out .sqlhead a.loc { color: var(--muted); font-weight: 400; }
@@ -553,6 +555,7 @@ a.sb-item { text-decoration: none; }
   font: 700 9px/1 var(--mono); color: #fff; }
 .seg.ws.dial button[data-ws="java"]::before { content: "J"; background: #b5551d; }
 .seg.ws.dial button[data-ws="c"]::before { content: "C"; background: #1f44c4; }
+.seg.ws.dial button[data-ws="py"]::before { content: "P"; background: #6b4fa0; }
 .seg.ws.dial button[data-ws="sql"]::before { content: "S"; background: #0f7b6c; }
 @media (prefers-color-scheme: dark) {:root:not([data-theme="light"]) .seg.ws.dial button[data-ws="c"]::before { background: #3f63d6; } }
 :root[data-theme="dark"] .seg.ws.dial button[data-ws="c"]::before { background: #3f63d6; }

@@ -1,4 +1,4 @@
-// compu.tr IDE. Java and C are two separate workspaces (?lang=java / ?lang=c), each with its own
+// compu.tr IDE. Java, C, Python and SQL are separate workspaces (?lang=java, c, py, sql), each with its own
 // projects, examples, explorer and wizards. Compiling and running is project.js (not changed here).
 import * as P from "./project.js";
 import { createEditor } from "/runtime/vendor/editor/editor.js";
@@ -17,6 +17,7 @@ import * as Calls from "./calls.js";
 import * as Seq from "./seq.js";
 import * as F from "./files.js";
 import * as S from "./sql-ws.js";
+import { pyOutline, resolvePy } from "./python.js";
 import { wsRing } from "./ws-ring.js";
 import { serve as serveOnizle } from "./serve.js";
 let ring = null;   // the workspace picker as a 3D ring (ws-ring.js); null until the header is wired
@@ -68,7 +69,7 @@ const SOURCE_URL = "https://github.com/cakirefekan/compu-tr";
 // the code editors' indentation (the status bar's menu): "2" | "4" | "8" spaces, or "tab"
 let indent = ["2", "4", "8", "tab"].includes(F.pref.get("indent")) ? F.pref.get("indent") : "4";
 const indentStr = () => (indent === "tab" ? "\t" : " ".repeat(+indent));
-const LANG_NAME = { java: "Java", c: "C", sql: "SQL" };
+const LANG_NAME = { java: "Java", c: "C", py: "Python", sql: "SQL" };
 // The Java versions the compiler can target: project.js exports JAVA_RELEASES (for example
 // [8, 11, 17, 21, 25]) once build/check take {release}. Until then the choice is not shown.
 const RELEASES = Array.isArray(P.JAVA_RELEASES) ? P.JAVA_RELEASES.filter(Number.isInteger) : [];
@@ -96,9 +97,10 @@ const VIEW_TABS = {
 };
 const isViewTab = (p) => isLibTab(p) || !!VIEW_TABS[p];
 const libTabName = (p) => p.slice(p.lastIndexOf("/") + 1).replace(/\$/g, ".");
-const isCode = (p, lang) => (lang === "c" ? /\.[ch]$/.test(p) : lang === "sql" ? /\.sql$/i.test(p) : /\.java$/.test(p));
+const isCode = (p, lang) => (lang === "c" ? /\.[ch]$/.test(p) : lang === "py" ? /\.py$/i.test(p) : lang === "sql" ? /\.sql$/i.test(p) : /\.java$/.test(p));
 // the SQL workspace has no main and no compiler of project.js: its runs are app/sql-ws.js's
 const isSql = () => ws === "sql";
+const isPython = () => ws === "py";
 const mainsOf = (files) => (isSql() ? [] : P.mains(ws, files, engineOpts()));
 const pickMainOf = (files, active) => (isSql() ? null : P.pickMain(ws, files, active, engineOpts()));
 
@@ -107,8 +109,8 @@ let ui = pickUiLang();
 let t = makeUiT(ui);
 let ws = (() => {
   const q = new URLSearchParams(location.search).get("lang");
-  if (q === "java" || q === "c" || q === "sql") return q;
-  return ["c", "sql"].includes(F.pref.get("ws")) ? F.pref.get("ws") : "java";
+  if (q === "java" || q === "c" || q === "py" || q === "sql") return q;
+  return ["c", "py", "sql"].includes(F.pref.get("ws")) ? F.pref.get("ws") : "java";
 })();
 let project = null;
 // the first project is open (the terminal waits for it: a panel left open may start it sooner)
@@ -117,7 +119,7 @@ const projectReady = new Promise((r) => { projectOpened = r; });
 const editors = new Map();   // path -> editor wrapper
 const diags = new Map();     // path -> [{line, message, severity}]
 let running = null;          // {handle, cancelled, ended, promise}
-const compiler = { java: "idle", c: "idle", sql: "idle" };
+const compiler = { java: "idle", c: "idle", py: "idle", sql: "idle" };
 let selectedDir = null;      // the folder/package the wizards start in
 const view = {
   outline: F.pref.get("show-outline", "1") === "1",
@@ -186,10 +188,10 @@ function applyTexts() {
   document.body.dataset.ws = ws;
   ring?.sync(ws);
   // workspace-specific toolbar
-  $("tbNewClass").title = ws === "java" ? t("new_class_t") : isSql() ? t("new_sql_file_t") : t("new_c_file_t");
+  $("tbNewClass").title = ws === "java" ? t("new_class_t") : isSql() ? t("new_sql_file_t") : isPython() ? t("new_py_file_t") : t("new_c_file_t");
   $("tbNewPackage").title = ws === "java" ? t("new_package_t") : t("new_h_file_t");
-  $("tbNewPackage").hidden = isSql();
-  $("sideNewBtn").title = ws === "java" ? t("new_class_t") : isSql() ? t("new_sql_file_t") : t("new_c_file_t");
+  $("tbNewPackage").hidden = isSql() || isPython();
+  $("sideNewBtn").title = ws === "java" ? t("new_class_t") : isSql() ? t("new_sql_file_t") : isPython() ? t("new_py_file_t") : t("new_c_file_t");
   $("sideModeBtn").hidden = ws !== "java";
   $("sideModeBtn").title = view.mode === "pkg" ? t("v_mode_dir") : t("v_mode_pkg");
   $("explorerTitle").textContent = explorerMode() === "pkg" ? t("v_explorer") : t("v_project");
@@ -205,8 +207,8 @@ function applyTexts() {
   // SQL: the database the queries run on, in place of the main class
   $("runTarget").parentElement.hidden = isSql();
   $("sqlDbBox").hidden = !isSql();
-  $("tbUml").hidden = isSql();
-  $("formatBtn").hidden = isSql();
+  $("tbUml").hidden = isSql() || isPython();
+  $("formatBtn").hidden = isSql() || isPython();
   if (isSql()) fillSqlDb();
   updateStdinPlaceholder();
   renderMenubar();
@@ -357,6 +359,7 @@ function menus() {
     { label: t("new_project"), act: newProjectDialog },
     "-",
     ...(isSql() ? [{ label: t("new_sql_file"), act: () => newSqlFileDialog() }, { label: t("sql_db_new"), act: () => newDbDialog() }]
+      : isPython() ? [{ label: t("new_py_file"), act: () => newPyFileDialog() }]
       : [java ? { label: t("new_class"), act: () => newClassDialog() } : { label: t("new_c_file"), act: () => newCFileDialog("c") },
         java ? { label: t("new_package"), act: () => newPackageDialog() } : { label: t("new_h_file"), act: () => newCFileDialog("h") }]),
     { label: t("new_file_m"), act: () => newFileDialog(selectedDirOr()) },
@@ -392,7 +395,7 @@ function menus() {
     { label: java ? t("v_explorer") : t("v_files"), checked: !$("ide").classList.contains("no-side"), act: () => toggleSide() },
     { label: t("v_outline"), checked: view.outline, act: () => setOutline(!view.outline) },
     "-",
-    ...(isSql() ? [] : [{ head: t("diagrams") }, ...diagramItems()]),
+    ...(isSql() || isPython() ? [] : [{ head: t("diagrams") }, ...diagramItems()]),
     { label: t("v_panel"), checked: view.panel, act: () => setPanel(!view.panel) },
     "-",
     { label: t("v_console"), act: () => showPanelTab("console") },
@@ -627,9 +630,9 @@ function openExample(ex) {
 
 // ---------- explorer ----------
 const ficon = (path) => {
-  const m = /\.(java|c|h|sql)$/i.exec(path);
+  const m = /\.(java|c|h|py|sql)$/i.exec(path);
   const kind = m ? m[1].toLowerCase() : S.isDbFile(path) ? "db" : "txt";
-  return el("span", { class: "ficon " + kind, "aria-hidden": "true", text: { java: "J", c: "C", h: "H", sql: "S", db: "D" }[kind] || "·" });
+  return el("span", { class: "ficon " + kind, "aria-hidden": "true", text: { java: "J", c: "C", h: "H", py: "P", sql: "S", db: "D" }[kind] || "·" });
 };
 // Hidden files (project.hidden: a shared link's or an embed's): compiled, run and checked with the
 // others, but not shown: no row in the tree, no tab, not in the diagrams or the run list, not in the
@@ -707,7 +710,7 @@ function renderTree() {
 // Apart from the explorer above (the IDE's, for the open project, with its language's ways), the Files pane
 // lists every project as a folder with its language's badge. A click shows a project's files; a file
 // opens in its own language's IDE (the workspace follows the project); a double click opens a project.
-const langBadge = (lang) => ficon("x." + ({ java: "java", c: "c", sql: "sql" }[lang] || "txt"));
+const langBadge = (lang) => ficon("x." + ({ java: "java", c: "c", py: "py", sql: "sql" }[lang] || "txt"));
 // which projects (and their folders) are open in the pane: ids and "id:folder", kept as a preference
 const filesOpen = new Set((() => { try { return JSON.parse(F.pref.get("files-open", "[]")) || []; } catch { return []; } })());
 function toggleFilesOpen(key) {
@@ -796,8 +799,8 @@ async function filesNewFolder(id, dir = "") {
 // or txt, json, csv, ... or another extension typed with the name); a project keeps to its language, as in
 // the IDE (no .c in a Java project)
 const FILE_TYPES = ["txt", "json", "csv", "md", "html", "css", "js", "xml", "yaml"];
-const LANG_TYPES = { java: ["java"], c: ["c", "h"], sql: ["sql"] };
-const FOREIGN = { java: /\.[ch]$/i, c: /\.java$/i, sql: /\.(java|[ch])$/i };
+const LANG_TYPES = { java: ["java"], c: ["c", "h"], py: ["py"], sql: ["sql"] };
+const FOREIGN = { java: /\.([ch]|py)$/i, c: /\.(java|py)$/i, py: /\.(java|[ch])$/i, sql: /\.(java|[ch]|py)$/i };
 function starterText(path) {
   const ext = (/\.([^./]+)$/.exec(path)?.[1] || "").toLowerCase(), name = baseName(path).replace(/\.[^.]+$/, "");
   if (ext === "json") return "{\n  \n}\n";
@@ -951,6 +954,7 @@ function contextItems(kind, path) {
   const creators = java
     ? [{ label: t("new_class"), act: () => newClassDialog(dir) }, { label: t("new_package"), act: () => newPackageDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }]
     : isSql() ? [{ label: t("new_sql_file"), act: () => newSqlFileDialog(dir) }, { label: t("sql_db_new"), act: () => newDbDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }]
+    : isPython() ? [{ label: t("new_py_file"), act: () => newPyFileDialog(dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }]
     : [{ label: t("new_c_file"), act: () => newCFileDialog("c", dir) }, { label: t("new_h_file"), act: () => newCFileDialog("h", dir) }, { label: t("new_file_m"), act: () => newFileDialog(dir) }, { label: t("new_folder_m"), act: () => newFolderDialog(dir) }];
   if (kind === "file") {
     const m = mainsOf(project.files).filter(x => x.path === path);
@@ -1147,7 +1151,7 @@ function scheduleSweep(ms = 2500) {
   sweepTimer = setTimeout(async () => {
     if (!project || isSql()) return;
     const pid = project.id;
-    const paths = shownPaths().filter(p => (ws === "c" ? p.endsWith(".c") : /\.java$/.test(p) && !/module-info\.java$/.test(p)) && p !== project.active).sort(cmp);
+    const paths = shownPaths().filter(p => (ws === "c" ? p.endsWith(".c") : isPython() ? isCode(p, ws) : /\.java$/.test(p) && !/module-info\.java$/.test(p)) && p !== project.active).sort(cmp);
     for (const p of paths) {
       if (gen !== sweepGen || running || !project || project.id !== pid) return;
       await runCheck(p);
@@ -1262,6 +1266,18 @@ async function newSqlFileDialog(dir = selectedDirOr()) {
   if (!/\.sql$/i.test(path)) path += ".sql";
   addFile(path, `-- ${baseName(path)}\n`);
   renderTree(); openFile(path);
+}
+async function newPyFileDialog(dir = selectedDirOr()) {
+  const withExt = (x) => (/\.py$/i.test(x) ? x : x + ".py");
+  const v = await dialog({
+    title: t("new_py_title"), ok: t("create"),
+    fields: [{ name: "path", label: t("new_file_label"), value: dir ? dir + "/" : "", hint: t("py_file_hint"), mono: true, focus: true }],
+    validate: (v) => { const x = v.path.trim(); return !x || x.endsWith("/") ? t("err_name_empty") : nameProblem(withExt(x)); },
+  });
+  if (!v) return;
+  const path = F.cleanPath(withExt(v.path.trim()));
+  addFile(path, "");
+  renderTree(); openFile(path); scheduleMain();
 }
 // a new, empty database file; with the setup files run in it once, when there are any
 async function newDbDialog(dir = selectedDirOr()) {
@@ -1382,9 +1398,7 @@ const exists = (path) => project.files[path] !== undefined || allDirs().has(path
 function nameProblem(path, old) {
   if (!path) return t("err_name_empty");
   if (/\s/.test(path) || !F.cleanPath(path)) return t("err_name_bad");
-  if (ws === "java" && /\.[ch]$/i.test(path)) return t("err_lang_java");
-  if (ws === "c" && /\.java$/i.test(path)) return t("err_lang_c");
-  if (isSql() && /\.(java|[ch])$/i.test(path)) return t("err_lang_sql");
+  if (FOREIGN[ws]?.test(path)) return t("err_lang_" + ws);
   if (path !== old && exists(path)) return t("err_exists");
   return null;
 }
@@ -1414,7 +1428,7 @@ function uncollapse(dir) {
 async function newFileDialog(dir = "") {
   const v = await dialog({
     title: t("new_file_title"), ok: t("create"),
-    fields: [{ name: "path", label: t("new_file_label"), value: dir ? dir + "/" : "", hint: t("new_file_hint"), mono: true, focus: true }],
+    fields: [{ name: "path", label: t("new_file_label"), value: dir ? dir + "/" : "", hint: t(isPython() ? "new_file_hint_py" : "new_file_hint"), mono: true, focus: true }],
     validate: (v) => nameProblem(v.path.trim().replace(/^\/+/, "")),
   });
   if (!v) return;
@@ -2112,6 +2126,7 @@ async function goToDefinition(path, pos) {
   if (!project || isSql() || pos == null || isLibTab(path) || project.files[path] === undefined) return;
   let r = null;
   if (ws === "c") r = resolveC(shownFiles(), path, pos);
+  else if (isPython()) r = resolvePy(shownFiles(), path, pos);
   else {
     let lib = null;
     try { lib = await library(releaseOf(project) || 25); } catch { lib = null; }
@@ -2316,7 +2331,7 @@ function renderOutline() {
   if (!path) { box.append(el("div", { class: "onone", text: t("outline_nofile") })); return; }
   if (!isCode(path, ws)) { box.append(el("div", { class: "onone", text: isLibTab(path) ? t("outline_lib") : path === UML_TAB ? t("outline_uml") : path === FLOW_TAB ? t("outline_flow") : VIEW_TABS[path] ? t("outline_diagram") : t("outline_none") })); return; }
   let items = [];
-  try { items = isSql() ? S.sqlOutline(project.files[path]) : outlineOf(project.files[path], ws); } catch { items = []; }
+  try { items = isSql() ? S.sqlOutline(project.files[path]) : isPython() ? pyOutline(project.files[path]) : outlineOf(project.files[path], ws); } catch { items = []; }
   if (!items.length) { box.append(el("div", { class: "onone", text: t(isSql() ? "outline_sql" : "outline_empty") })); return; }
   const walk = (list, depth) => {
     for (const n of list) {
@@ -2452,7 +2467,7 @@ function refreshCompiler() {
   const s = compiler[ws];
   const b = $("sbCompiler");
   b.dataset.s = s === "ready" ? "ready" : s === "failed" ? "error" : "loading";
-  $("sbCompilerText").textContent = t((s === "ready" ? "sb_ready" : s === "failed" ? "sb_failed" : "sb_loading") + (isSql() ? "_sql" : ""), { lang: LANG_NAME[ws] });
+  $("sbCompilerText").textContent = t((s === "ready" ? "sb_ready" : s === "failed" ? "sb_failed" : "sb_loading") + (isSql() ? "_sql" : isPython() ? "_py" : ""), { lang: LANG_NAME[ws] });
 }
 
 // ---------- bottom panel ----------
@@ -2720,8 +2735,22 @@ function print(text, cls) {
   else { const s = el("span", { class: cls || null }); s.textContent = text; out.append(s); }
   scrollOut();
 }
+// a library that could not load: no connection (once loaded, the browser keeps it for offline use), or why
+const pyLoadFailed = ({ names, offline, message }) => (offline || !navigator.onLine)
+  ? t("py_pkg_offline", { names: names.join(", ") }) : t("py_pkg_failed", { names: names.join(", "), msg: message });
+// a figure (plt.show()): a picture in the console, shown at its own size, at most the console's width
+const consoleUrls = [];
+function printImage(png, ratio = 1) {
+  ensureNewline();
+  const url = URL.createObjectURL(new Blob([png], { type: "image/png" }));
+  consoleUrls.push(url);
+  const img = el("img", { class: "plot", src: url, alt: t("py_plot") });
+  img.addEventListener("load", () => { img.style.width = `${Math.round(img.naturalWidth / ratio)}px`; scrollOut(); });
+  out.append(img);
+  scrollOut();
+}
 function printEnd(text, bad) { out.append(el("span", { class: "end" + (bad ? " bad" : ""), "data-fixed": "1", text })); scrollOut(); }
-function clearConsole() { out.replaceChildren(); stick = true; }
+function clearConsole() { out.replaceChildren(); stick = true; for (const u of consoleUrls.splice(0)) URL.revokeObjectURL(u); }
 function ensureNewline() { const txt = out.textContent; if (txt && !txt.endsWith("\n")) print("\n"); }
 
 let status = { key: "loading" };
@@ -2828,14 +2857,14 @@ async function runProject(override = null) {
   if (running) { stopRun(); await running?.promise; }
   flushSave();
   clearTimeout(sweepTimer); sweepGen++;
-  const lang = ws, files = { ...project.files };
+  const lang = ws, files = { ...project.files }, project_ = project;
   const main = override || chosenMain();
   clearConsole();
   showPanelTab("console");
   if (!Object.keys(files).some(p => isCode(p, lang))) { printEnd(t("no_code"), true); return; }
   if (!main) {
     const only25 = lang === "java" && RELEASES.length && releaseOf(project) < 25 && P.mains("java", files, { release: 25 }).length;
-    printEnd(only25 ? t("no_main_old", { v: releaseOf(project) }) : t(lang === "c" ? "no_main_c" : "no_main_java"), true);
+    printEnd(only25 ? t("no_main_old", { v: releaseOf(project) }) : t(lang === "c" ? "no_main_c" : lang === "py" ? "no_code" : "no_main_java"), true);
     return;
   }
   const me = { handle: null, cancelled: false, ended: false };
@@ -2857,7 +2886,11 @@ async function runProject(override = null) {
     const h = P.run(lang, b.wasm, {
       limitSec: LIMIT_SEC,
       locale: lang === "java" ? chosenLocale() : undefined,
-      onText: (text, kind) => print(text, kind === "err" ? "err" : null),
+      ...(lang === "py" ? { files: pyFiles(), onFiles: (changed) => applyPyFiles(project_, changed),
+        onPackages: (names) => { ensureNewline(); print(t("py_loading", { names: names.join(", ") }) + "\n", "note"); },
+        onPackagesFailed: (f) => { ensureNewline(); print(pyLoadFailed(f) + "\n", "err"); },
+        onImage: (png, ratio) => printImage(png, ratio) } : {}),
+      onText: (text, kind) => (lang === "py" && kind === "err" ? printPyError(text) : print(text, kind === "err" ? "err" : null)),
       onWaiting: (w) => {
         if (running !== me) return;
         stdinBox.classList.toggle("waiting", w);
@@ -2880,7 +2913,11 @@ async function runProject(override = null) {
       setStatus("crash");
     } else if (res.status === "timeout") { printEnd(t("end_timeout", { sec: LIMIT_SEC }), true); setStatus("timeout"); }
     else if (res.status === "stopped") { printEnd(t("end_stopped")); setStatus("stopped"); }
-    else { const code = res.exitCode ?? 0; printEnd(t("end_done", { code, sec }), code !== 0); setStatus("done"); }
+    else {
+      const code = res.exitCode ?? 0;
+      if (res.missing) print(t("hint", { text: t("py_missing", { name: res.missing }) }) + "\n", "note");
+      printEnd(t("end_done", { code, sec }), code !== 0); setStatus("done");
+    }
   } finally {
     if (running === me) running = null;
     setInputEnabled(false);
@@ -2888,8 +2925,59 @@ async function runProject(override = null) {
     finish();
   }
 }
+// ---------- Python: the program's files, and its tracebacks ----------
+// A program sees the project's files (and .db files) in its working folder, which has the same path as
+// in the terminal; what it writes, removes or makes comes back to the project when it waits for input
+// and when it ends.
+const pyRoot = () => "/" + (homeLayout().byId.get(project.id) || "project");
+function pyFiles() {
+  const cwd = pyRoot(), enc = new TextEncoder();
+  return {
+    cwd, dirs: (project.dirs || []).map(d => cwd + "/" + d),
+    entries: [...Object.entries(project.files).map(([p, x]) => [cwd + "/" + p, enc.encode(x)]), ...S.dbPaths(project).map(p => [cwd + "/" + p, S.dbBytes(project, p)])],
+  };
+}
+function applyPyFiles(of, changed) {
+  if (!project || project !== of) return;             // another project was opened meanwhile
+  const root = pyRoot() + "/", set = {}, del = [], dirs = new Set(project.dirs);
+  const skipped = [];
+  let dbs = false;
+  for (const [abs, data] of changed) {
+    if (!abs.startsWith(root)) continue;
+    const p = abs.slice(root.length);
+    if (F.cleanPath(p) !== p) { if (data) skipped.push(p); continue; }
+    if (data === "dir") { dirs.add(p); continue; }
+    if (S.isDbFile(p)) {
+      if (data && data.length > S.DB_MAX) skipped.push(p); else { S.setDb(project, p, data); dbs = true; }
+      continue;
+    }
+    if (data === null) { if (project.files[p] !== undefined) del.push(p); dirs.delete(p); continue; }
+    // text files only, of a size this browser can keep
+    let text = null;
+    if (data.length <= 1 << 20) { try { text = new TextDecoder("utf-8", { fatal: true }).decode(data); } catch { } }
+    if (text === null || text.includes("\u0000")) skipped.push(p); else set[p] = text;
+  }
+  // folders are listed on their own only while they are empty
+  const paths = [...Object.keys(project.files).filter(p => !del.includes(p)), ...Object.keys(set)];
+  applyTerminal({ set, del, dirs: [...dirs].filter(d => !paths.some(p => p.startsWith(d + "/"))) });
+  if (dbs) { persist(); renderTree(); term?.syncBins?.(); }
+  if (skipped.length) toast(t("py_not_kept", { files: skipped.slice(0, 5).join(", ") }), true);
+}
+// a traceback's places in the project's files are links to their lines
+function printPyError(text) {
+  const root = pyRoot() + "/";
+  let at = 0;
+  for (const m of text.matchAll(/File "([^"\n]+)", line (\d+)/g)) {
+    const p = m[1].startsWith(root) ? m[1].slice(root.length) : null;
+    if (!p || project.files[p] === undefined || isHidden(p)) continue;
+    if (m.index > at) print(text.slice(at, m.index), "err");
+    out.append(el("span", { class: "err", "data-fixed": "1" }, el("a", { class: "loc", href: "#", "data-file": p, "data-line": m[2], text: m[0] })));
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) print(text.slice(at), "err");
+}
 function showBuildErrors(list) {
-  print(t("compile_errors", { n: list.length }) + "\n", "err");
+  print(t(isPython() ? "py_errors" : "compile_errors", { n: list.length }) + "\n", "err");
   const byFile = new Map();
   for (const d of list) {
     const row = el("span", { class: "diag", "data-fixed": "1" });
@@ -3050,7 +3138,7 @@ async function importFiles(list) {
     const { files: got, skipped: sk } = F.filesFromEntries(entries);
     let skipped = sk;
     const paths = Object.keys(got).filter(p => {
-      const other = ws === "java" ? /\.[ch]$/i.test(p) : /\.java$/i.test(p);
+      const other = !!FOREIGN[ws]?.test(p);
       if (other) skipped++;
       return !other;
     });
@@ -3107,7 +3195,7 @@ function aboutDialog() {
   const links = el("p", { class: "small" },
     el("a", { href: "/licenses/", target: "_blank", rel: "noopener", text: t("licenses"), onclick: (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); $("dlg").close(); setTimeout(licensesDialog); } }), " · ",
     el("a", { href: SOURCE_URL, target: "_blank", rel: "noopener", text: t("source_code") }));
-  dialog({ title: "compu.tr", text: t("about_text"), extra: el("div", {}, el("p", { class: "small", text: `${t("about_java")} ${t("about_c")}` }), links), ok: t("close"), cancel: false });
+  dialog({ title: "compu.tr", text: t("about_text"), extra: el("div", {}, el("p", { class: "small", text: `${t("about_java")} ${t("about_c")} ${t("about_py")}` }), links), ok: t("close"), cancel: false });
 }
 
 // ---------- layout ----------
@@ -3179,7 +3267,7 @@ narrow.addEventListener("change", () => { showSide(false); setView("code"); rend
 })();
 // a new project of any language: its workspace first, then the usual dialog
 $("filesNewBtn").addEventListener("click", (e) => openPopup([
-  ...["java", "c", "sql"].map(l => ({ label: t("files_new_proj", { lang: LANG_NAME[l] }), act: () => { if (l !== ws) switchWorkspace(l); newProjectDialog(); } })),
+  ...["java", "c", "py", "sql"].map(l => ({ label: t("files_new_proj", { lang: LANG_NAME[l] }), act: () => { if (l !== ws) switchWorkspace(l); newProjectDialog(); } })),
   "-",
   { label: t("files_new_file", { name: project.name }), act: () => filesNewFile(project.id) },
   { label: t("files_new_folder", { name: project.name }), act: () => filesNewFolder(project.id) },
@@ -3194,11 +3282,11 @@ $("stopBtn").addEventListener("click", stopRun);
 $("formatBtn").addEventListener("click", formatActive);
 $("clearBtn").addEventListener("click", () => { clearConsole(); if (running?.handle) stdin.focus(); });
 $("shareBtn").addEventListener("click", share);
-$("tbNewClass").addEventListener("click", () => (ws === "java" ? newClassDialog() : isSql() ? newSqlFileDialog() : newCFileDialog("c")));
+$("tbNewClass").addEventListener("click", () => (ws === "java" ? newClassDialog() : isSql() ? newSqlFileDialog() : isPython() ? newPyFileDialog() : newCFileDialog("c")));
 $("tbNewPackage").addEventListener("click", () => (ws === "java" ? newPackageDialog() : newCFileDialog("h")));
 $("tbNewFile").addEventListener("click", () => newFileDialog(selectedDirOr()));
 $("tbSave").addEventListener("click", saveNow);
-$("sideNewBtn").addEventListener("click", () => (ws === "java" ? newClassDialog() : isSql() ? newSqlFileDialog() : newCFileDialog("c")));
+$("sideNewBtn").addEventListener("click", () => (ws === "java" ? newClassDialog() : isSql() ? newSqlFileDialog() : isPython() ? newPyFileDialog() : newCFileDialog("c")));
 $("sideModeBtn").addEventListener("click", () => setMode(view.mode === "pkg" ? "dir" : "pkg"));
 $("sideCollapseBtn").addEventListener("click", collapseAll);
 $("filesBtn").addEventListener("click", () => showSide(!$("side").classList.contains("show")));

@@ -31,6 +31,7 @@ export const langOfFiles = (files) => {
   const paths = Object.keys(files || {});
   if (paths.some(p => /\.java$/i.test(p))) return "java";
   if (paths.some(p => /\.[ch]$/i.test(p))) return "c";
+  if (paths.some(p => /\.py$/i.test(p))) return "py";
   if (paths.some(p => /\.sql$/i.test(p))) return "sql";
   return null;
 };
@@ -155,7 +156,7 @@ export async function decodeShare(text) {
     if (clean && typeof t === "string") files[clean] = t;
   }
   if (!Object.keys(files).length) throw new Error("empty");
-  const lang = o.l === "c" || o.l === "java" || o.l === "sql" ? o.l : langOfFiles(files) || "java";
+  const lang = ["java", "c", "py", "sql"].includes(o.l) ? o.l : langOfFiles(files) || "java";
   const hidden = Array.isArray(o.h) ? o.h.map(cleanPath).filter(p => p && p in files) : [];
   const access = cleanAccess(o.x && typeof o.x === "object" ? o.x : {}, files);
   for (const p of Object.keys(access)) if (!hidden.includes(p)) delete access[p];   // only hidden files are restricted
@@ -204,8 +205,8 @@ export async function readZip(buffer) {
   return out;
 }
 
-const SKIP_DIR = /^(?:\..*|__MACOSX|bin|out|target|build|node_modules)$/;
-const SKIP_EXT = /\.(?:class|jar|war|o|obj|a|so|dll|exe|wasm|zip|gz|png|jpe?g|gif|bmp|ico|pdf|docx?|xlsx?|pptx?)$/i;
+const SKIP_DIR = /^(?:\..*|__MACOSX|__pycache__|venv|bin|out|target|build|node_modules)$/;
+const SKIP_EXT = /\.(?:class|jar|war|o|obj|a|so|dll|exe|wasm|zip|gz|png|jpe?g|gif|bmp|ico|pdf|docx?|xlsx?|pptx?|pyc)$/i;
 const MAX_FILE = 512 * 1024, MAX_FILES = 300;
 
 // [{name, bytes}] -> {files: {path: text}, skipped}: text files only, the build output and IDE

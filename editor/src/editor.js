@@ -2,7 +2,7 @@
 // from the parser while typing, compiler errors pushed in by the page, IDE-like completion
 // (completions.js), search, and Esc-then-Tab to leave the editor. Built into vendor/editor/editor.js
 // (see ../README.md).
-import { EditorState, Compartment } from "@codemirror/state";
+import { EditorState, Compartment, Prec } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars, rectangularSelection } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { indentOnInput, bracketMatching, foldGutter, foldKeymap, syntaxHighlighting, syntaxTree, ensureSyntaxTree, indentUnit, language } from "@codemirror/language";
@@ -137,10 +137,13 @@ export function createEditor(parent, opts = {}) {
     state: EditorState.create({
       doc: opts.doc || "",
       extensions: [
-        lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(), history(), foldGutter(), drawSelection(),
+        // opts.gutters === false: no line numbers, folds or lint gutter (a notebook's cells)
+        ...(opts.gutters === false ? [] : [lineNumbers(), highlightActiveLineGutter(), foldGutter()]), highlightSpecialChars(), history(), drawSelection(),
         EditorState.allowMultipleSelections.of(true), indentOnInput(), indentConf.of(indentExt(opts.indent ?? 4)),
         syntaxHighlighting(classHighlighter), bracketMatching(), closeBrackets(), rectangularSelection(),
-        highlightActiveLine(), highlightSelectionMatches(), lintGutter(),
+        ...(opts.gutters === false ? [] : [highlightActiveLine()]), highlightSelectionMatches(), ...(opts.gutters === false ? [] : [lintGutter()]),
+        // opts.keys: [{key, run}] before every other binding (a notebook cell's Shift-Enter)
+        ...(opts.keys ? [Prec.highest(keymap.of(opts.keys))] : []),
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, ...lintKeymap, indentWithTab,
           ...(opts.onFormat ? [{ key: "Shift-Alt-f", run: () => { opts.onFormat(); return true; } }] : [])]),
         langConf.of(langExt(lang)), theme,

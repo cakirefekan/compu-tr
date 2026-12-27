@@ -208,6 +208,7 @@ export async function readZip(buffer) {
 const SKIP_DIR = /^(?:\..*|__MACOSX|__pycache__|venv|bin|out|target|build|node_modules)$/;
 const SKIP_EXT = /\.(?:class|jar|war|o|obj|a|so|dll|exe|wasm|zip|gz|png|jpe?g|gif|bmp|ico|pdf|docx?|xlsx?|pptx?|pyc)$/i;
 const MAX_FILE = 512 * 1024, MAX_FILES = 300;
+const MAX_NOTEBOOK = 2 * 1024 * 1024;   // a Jupyter notebook keeps its outputs (figures) in the file
 
 // [{name, bytes}] -> {files: {path: text}, skipped}: text files only, the build output and IDE
 // settings left out, the common top folder and an Eclipse/Maven source folder (src/,
@@ -219,7 +220,7 @@ export function filesFromEntries(entries) {
   for (const e of entries) {
     const path = cleanPath(e.name);
     const parts = path ? path.split("/") : [];
-    if (!path || !e.bytes || e.bytes.length > MAX_FILE || parts.slice(0, -1).some(d => SKIP_DIR.test(d)) || /^\./.test(parts[parts.length - 1]) || SKIP_EXT.test(path)) { skipped++; continue; }
+    if (!path || !e.bytes || e.bytes.length > (/\.ipynb$/i.test(path) ? MAX_NOTEBOOK : MAX_FILE) || parts.slice(0, -1).some(d => SKIP_DIR.test(d)) || /^\./.test(parts[parts.length - 1]) || SKIP_EXT.test(path)) { skipped++; continue; }
     let text;
     try { text = dec.decode(e.bytes); } catch { skipped++; continue; }
     if (text.includes("\u0000")) { skipped++; continue; }

@@ -1,0 +1,4 @@
+DOMPurify 3.5.2 (dist/purify.es.mjs), from the npm package dompurify@3.5.2 (tarball SHA-256
+a246b080ef20370b5700c0c6aa49290c31b16ac71fe4a5d4eac84db691d363a0), unchanged but for its source-map line.
+Mozilla Public License 2.0 or Apache License 2.0 (LICENSE, LICENSE-MPL). Source:
+https://github.com/cure53/DOMPurify. Cleans the HTML of notebook outputs and Markdown cells (app/notebook.js).

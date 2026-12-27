@@ -15,6 +15,15 @@
 //        {t: "pkg-failed", names, offline, message}: they could not load (offline: the browser has no
 //          connection, and has not kept them from an earlier use); the program runs, and its import fails
 //        {t: "image", png, ratio}: a figure plt.show() showed (PNG, drawn at ratio times its size)
+// A worker can instead be a notebook's kernel (py-engine.js kernel()): IPython, kept between cells.
+//   in:  {t: "kernel", files, interrupt, stdinBuffer, lang}: start it (interrupt: an Int32Array on a
+//          SharedArrayBuffer; the page writes 2 there to interrupt a cell, as SIGINT would)
+//        {t: "exec", id, code, cellId, files}: run a cell (files: the project's, written over the old ones)
+//   out: {t: "kernel-ready", version} | {t: "kernel-failed", message}
+//        {t: "nb-out", id, output}: an output of the cell, as nbformat 4 has it (stream, display_data,
+//          update_display_data, execute_result, error, clear_output)
+//        {t: "stdin"}, {t: "files", changed}, {t: "pkg" | "pkg-done" | "pkg-failed", id, ...} as above
+//        {t: "exec-done", id, ok, count, missing}
 // Libraries: Pyodide's packages (about 290: numpy, pandas, scipy, matplotlib, scikit-learn...; its
 // pyodide-lock.json lists them; vendor/pyodide/packages/, which scripts/fetch-pyodide.py fills at deploy)
 // load when the program, or a module of the project it imports, imports them; each is checked against
@@ -214,6 +223,97 @@ def start(mode, target, text, args, cwd, seed):
         except Exception:
             pass
     return [status or ended, missing]
+
+# ---------- a notebook's kernel: IPython, kept between cells ----------
+kernel = None
+
+def kernel_start(cwd, lang):
+    global kernel
+    set_up()
+    os.makedirs(cwd, exist_ok=True)
+    os.chdir(cwd)
+    sys.path.insert(0, cwd)
+    sys.argv = [""]
+    os.environ["MPLBACKEND"] = "module://matplotlib_inline.backend_inline"
+    os.environ["IPYTHONDIR"] = "/.computr/ipython"
+    import json, base64
+    import _pyodide._importhook
+    from traitlets.config import Config
+    from IPython.core.interactiveshell import InteractiveShell
+    from IPython.core.displayhook import DisplayHook
+    from IPython.core.displaypub import DisplayPublisher
+    # Pyodide's advice for a missing module (micropip, loadPackage) does not apply here
+    _pyodide._importhook.add_note_to_module_not_found_error = lambda e: None
+
+    def plain(value):
+        if isinstance(value, (bytes, bytearray)):
+            return base64.b64encode(value).decode()
+        return repr(value)
+
+    def post(kind, **fields):
+        for stream in (sys.stdout, sys.stderr):
+            stream.flush()
+        js.computrOutput(kind, json.dumps(fields, default=plain))
+
+    class Hook(DisplayHook):
+        def write_output_prompt(self):
+            pass
+        def write_format_data(self, format_dict, md_dict=None):
+            post("execute_result", data=format_dict, metadata=md_dict or {}, execution_count=self.prompt_count)
+
+    class Publisher(DisplayPublisher):
+        def publish(self, data, metadata=None, source=None, *, transient=None, update=False, **kwargs):
+            post("update_display_data" if update else "display_data", data=data, metadata=metadata or {}, transient=transient or {})
+        def clear_output(self, wait=False):
+            post("clear_output", wait=wait)
+
+    no_shell = {
+        "tr": "compu.tr: ! ile verilen komutlar defterde çalışmaz; Terminal sekmesini kullanın.",
+        "en": "compu.tr: ! commands do not run in a notebook; use the Terminal tab.",
+    }[lang]
+    no_pip = {
+        "tr": "compu.tr: pip gerekmez: Pyodide'in paketleri (numpy, pandas, matplotlib...) import edilince kendiliğinden yüklenir.",
+        "en": "compu.tr: no pip needed: Pyodide's packages (numpy, pandas, matplotlib...) load by themselves when imported.",
+    }[lang]
+
+    class Shell(InteractiveShell):
+        displayhook_class = Hook
+        display_pub_class = Publisher
+        def _showtraceback(self, etype, evalue, stb):
+            post("error", ename=etype.__name__, evalue=str(evalue), traceback=list(stb))
+        def system_piped(self, cmd):
+            print(no_pip if "pip" in cmd.split()[:3] else no_shell, file=sys.stderr)
+        system_raw = system = system_piped
+        def getoutput(self, cmd, split=True, depth=0):
+            self.system_piped(cmd)
+            return []
+
+    c = Config()
+    c.InlineBackend.figure_formats = {"retina"}
+    c.HistoryManager.enabled = False
+    kernel = Shell.instance(config=c)
+    import IPython
+    return IPython.__version__
+
+def kernel_source(code):
+    """The cell as Python (its magics turned into calls), to find what it imports."""
+    try:
+        return kernel.transform_cell(code)
+    except Exception:
+        return code
+
+def kernel_run(code, cell_id):
+    result = kernel.run_cell(code, store_history=True, cell_id=cell_id)
+    error = result.error_before_exec or result.error_in_exec
+    name = ""
+    if isinstance(error, ModuleNotFoundError) and error.name:
+        name = error.name.partition(".")[0]
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:
+            pass
+    return [bool(result.success), result.execution_count or 0, name]
 `;
 
 // matplotlib's backend: plt.show() draws each open figure and shows it in the console
@@ -244,14 +344,23 @@ let py = null, api = null, sys0 = null;
 const QUIET_WRITES = 2000, EVERY_MS = 50;
 const decoders = { out: new TextDecoder(), err: new TextDecoder() };
 let pend = [], pendLen = 0, writes = 0, lastPost = 0, chars = 0, maxChars = 200000, cut = false;
+let execId = null;           // the kernel's running cell: its outputs go out as nbformat outputs
 function flush() {
-  for (const [t, line] of pend) postMessage({ t, line, partial: true });
+  for (const [t, line] of pend) {
+    if (execId !== null) postMessage({ t: "nb-out", id: execId, output: { output_type: "stream", name: t === "err" ? "stderr" : "stdout", text: line } });
+    else postMessage({ t, line, partial: true });
+  }
   pend = []; pendLen = 0; lastPost = performance.now();
 }
 function emit(t, text) {
   if (!text || cut) return;
   chars += text.length;
-  if (chars > maxChars) { cut = true; flush(); postMessage({ t: "out", line: "\n[output truncated]\n", partial: true }); return; }
+  if (chars > maxChars) {
+    cut = true; flush();
+    const text = "\n[output truncated]\n";
+    postMessage(execId !== null ? { t: "nb-out", id: execId, output: { output_type: "stream", name: "stdout", text } } : { t: "out", line: text, partial: true });
+    return;
+  }
   const last = pend[pend.length - 1];
   if (last && last[0] === t) last[1] += text; else pend.push([t, text]);
   pendLen += text.length;
@@ -265,8 +374,14 @@ self.computrImage = (png, ratio) => {
   const copy = png.slice();
   postMessage({ t: "image", png: copy, ratio }, [copy.buffer]);
 };
+self.computrOutput = (kind, json) => {
+  flush();
+  postMessage({ t: "nb-out", id: execId, output: { output_type: kind, ...JSON.parse(json) } });
+};
+let interrupt = null;        // a kernel's interrupt buffer: a sleeping cell wakes when the page writes there
 self.computrSleep = (ms) => {
   flush();
+  if (interrupt) { Atomics.wait(interrupt, 0, 0, ms); return; }
   if (pauseCell) { Atomics.wait(pauseCell, 0, 0, ms); return; }
   for (const end = performance.now() + ms; performance.now() < end;);
 };
@@ -384,14 +499,17 @@ function namesIn(text, dirs) {
 let loading = Promise.resolve();
 async function load(names, tell) {
   const map = await lock();
-  const want = [...new Set(names.map(n => map.get(n)).filter(Boolean))].filter(p => !(p in py.loadedPackages));
+  return loadPackages(names.map(n => map.get(n)).filter(Boolean), tell);
+}
+async function loadPackages(packages, tell) {
+  const want = [...new Set(packages)].filter(p => !(p in py.loadedPackages));
   if (!want.length) return;
-  if (tell) postMessage({ t: "pkg", names: want });
+  if (tell) postMessage({ t: "pkg", names: want, id: execId });
   const errors = [];
   // one load at a time: a check's preload and a run's load of the same package share it
   // (after a failed one too)
   loading = loading.catch(() => { }).then(() => py.loadPackage(want, { messageCallback: () => { }, errorCallback: (e) => errors.push(e), checkIntegrity: true }));
-  try { await loading; } catch (e) { errors.push(String(e?.message || e), String(e?.cause?.message || e?.cause || "")); } finally { if (tell) postMessage({ t: "pkg-done" }); }
+  try { await loading; } catch (e) { errors.push(String(e?.message || e), String(e?.cause?.message || e?.cause || "")); } finally { if (tell) postMessage({ t: "pkg-done", id: execId }); }
   const missing = want.filter(p => !(p in py.loadedPackages));
   // Pyodide's message is a heading ("The following error occurred while loading x:"); its reason follows
   const why = errors.map(x => x.replace(/The following error occurred while loading [^:]*:/g, "").replace(/\s+/g, " ").trim()).filter(Boolean);
@@ -434,8 +552,72 @@ async function run(m) {
     postMessage({ t: "exc", line: String(e?.message || e).split("\n")[0] });
   }
 }
+// ---------- a notebook's kernel ----------
+let kernelCwd = "/project";
+async function kernelStart(m) {
+  const tree = m.files || { cwd: "/project", entries: [], dirs: [] };
+  kernelCwd = tree.cwd;
+  putFiles(tree);
+  interrupt = m.interrupt || null;
+  if (interrupt) py.setInterruptBuffer(interrupt);
+  py.setStdout(writer("out")); py.setStderr(writer("err")); py.setStdin(inputFrom({ stdinBuffer: m.stdinBuffer }));
+  maxChars = 2_000_000;
+  try {
+    await loadPackages(["ipython", "matplotlib-inline"], false);
+    const version = api.get("kernel_start")(kernelCwd, m.lang === "en" ? "en" : "tr");
+    postMessage({ t: "kernel-ready", version: `Python ${py.runPython("import sys; sys.version.split()[0]")}, IPython ${version}` });
+  } catch (e) {
+    postMessage({ t: "kernel-failed", message: String(e?.message || e).split("\n").filter(Boolean).slice(-1)[0] || "?" });
+  }
+}
+// the project's files as they are now: new and changed ones are written (the program's own stay)
+function updateFiles(tree) {
+  for (const d of tree.dirs || []) if (!beforeDirs.has(d)) { py.FS.mkdirTree(d); beforeDirs.add(d); }
+  for (const [p, data] of tree.entries || []) {
+    const old = before.get(p);
+    if (old && same(old, data)) continue;
+    py.FS.mkdirTree(p.slice(0, p.lastIndexOf("/")) || "/");
+    py.FS.writeFile(p, data);
+    before.set(p, data);
+  }
+}
+async function kernelExec(m) {
+  execId = m.id; chars = 0; cut = false; writes = 0;
+  if (m.files) updateFiles(m.files);
+  let failed = [];
+  try {
+    const source = api.get("kernel_source")(m.code);
+    await load(namesIn(source, [kernelCwd]), true);
+  } catch (e) {
+    failed = e.packages || [];
+    if (failed.length) postMessage({ t: "pkg-failed", id: m.id, names: failed, offline: self.navigator?.onLine === false, message: String(e?.message || e) });
+  }
+  try {
+    const r = api.get("kernel_run")(m.code, m.cellId || undefined);
+    let [ok, count, missing] = r.toJs(); r.destroy();
+    if (missing && failed.includes((await lock()).get(missing))) missing = "";
+    flush(); sendFiles();
+    postMessage({ t: "exec-done", id: m.id, ok, count, missing });
+  } catch (e) {
+    // the interpreter itself stopped (out of memory, too deep a recursion in C): the kernel is gone
+    flush();
+    try { sendFiles(); } catch { }
+    postMessage({ t: "exc", id: m.id, line: String(e?.message || e).split("\n")[0] });
+  } finally {
+    execId = null;
+    if (interrupt) Atomics.store(interrupt, 0, 0);
+  }
+}
+
 onmessage = async (ev) => {
   const m = ev.data;
-  try { await ready; } catch (e) { if (m.t === "run") postMessage({ t: "exc", line: "Python: " + (e?.message || e) }); return; }
-  if (m.t === "check") check(m); else if (m.t === "run") await run(m);
+  try { await ready; } catch (e) {
+    if (m.t === "run") postMessage({ t: "exc", line: "Python: " + (e?.message || e) });
+    if (m.t === "kernel") postMessage({ t: "kernel-failed", message: String(e?.message || e) });
+    return;
+  }
+  if (m.t === "check") check(m);
+  else if (m.t === "run") await run(m);
+  else if (m.t === "kernel") await kernelStart(m);
+  else if (m.t === "exec") await kernelExec(m);
 };

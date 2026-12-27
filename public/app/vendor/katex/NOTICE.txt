@@ -1,0 +1,6 @@
+KaTeX 0.19.4, from the npm package katex@0.19.4 (tarball SHA-256
+7f8e10ce07b7eaf55bbe41e2e10e936fccbd153b936215c6cbf8b58f3ac4e9e7): dist/katex.mjs minified with esbuild 0.28
+into katex.min.mjs (nothing else changed), dist/katex.min.css, and the woff2 files of dist/fonts (the style
+sheet also names woff and ttf files; browsers fetch the first format they support, woff2).
+MIT License (LICENSE). Source: https://github.com/KaTeX/KaTeX. Typesets the math of Jupyter notebooks
+(Markdown cells, text/latex outputs: app/notebook.js), loaded the first time a notebook shows math.

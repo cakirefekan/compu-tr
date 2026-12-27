@@ -1,0 +1,4 @@
+marked 18.4.4 (lib/marked.esm.js), from the npm package marked@18.4.4 (tarball SHA-256
+b898c1a4e6ffe46070b9ce2463947c11fa1a0d6c7b4fd532be280fa909cef3d1), unchanged but for its source-map line.
+MIT License (LICENSE). Source: https://github.com/markedjs/marked. Used for the Markdown cells of
+Jupyter notebooks (app/notebook.js).

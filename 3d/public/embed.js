@@ -26,6 +26,11 @@
  *  back with it. At most 3 frames stay loaded, plus those on screen; data-live="5" on the script:
  *  another number, data-live="all": every frame stays. data-keep on a block: that one stays.
  *  For blocks added later: window.compu3d.scan().
+ *  A lesson in steps, on the reader's own work: data-from="previous" (the block before it on the
+ *  page) or data-from="#id" (another block). When that block's task is done, this one starts from
+ *  the reader's scene there instead of its own, unless the reader has already changed this one.
+ *  ("Start over" then goes back to the carried scene.) The page hears the scene too: the
+ *  "compu3d:check" event's detail has it ({ok: true, scene}), to keep it for a later visit.
  *  Source and license (Apache-2.0): https://github.com/cakirefekan/compu-tr */
 (function () {
   "use strict";
@@ -63,7 +68,7 @@
     var project = { task: task, check: check, title: el.getAttribute("data-title") || "", tools: el.getAttribute("data-tools") || "", nav: el.getAttribute("data-nav") || "" };
     var box = document.createElement("div");
     box.className = "compu3d-box";
-    var f = frames[id] = { id: id, el: el, box: box, project: project, scene: sceneOf(el), height: height, ui: ui,
+    var f = frames[id] = { id: id, el: el, box: box, project: project, scene: sceneOf(el), height: height, ui: ui, from: el.getAttribute("data-from") || "",
       title: (ui === "tr" ? "3B modelleme: " : "3D modelling: ") + (project.title || task || "3d.compu.tr"),
       src: ORIGIN + "/embed/?id=" + id + "&ui=" + encodeURIComponent(ui) + (theme === "light" || theme === "dark" ? "&theme=" + theme : ""),
       frame: null, status: "out", ready: false, busy: false, saved: null, thumb: null, near: false, seen: false, lastSeen: 0, req: 0, quietUntil: 0,
@@ -169,6 +174,37 @@
     seenObs = new IntersectionObserver(watch("seen"), { rootMargin: "0px" });
     window.addEventListener("focus", function () { setTimeout(plan, 0); });
   }
+  // the block a block takes the reader's work from (data-from): "previous", or a selector
+  function sourceOf(f) {
+    if (!f.from) return null;
+    var best = null, id;
+    if (f.from === "previous") {
+      for (id in frames) {
+        var g = frames[id];
+        if (g === f || !(g.el.compareDocumentPosition(f.el) & 4)) continue;   // g before f
+        if (!best || (best.el.compareDocumentPosition(g.el) & 4)) best = g;
+      }
+      return best;
+    }
+    var el = null;
+    try { el = document.querySelector(f.from); } catch (e) { return null; }
+    for (id in frames) if (frames[id].el === el) return frames[id];
+    return null;
+  }
+  // the reader has changed a scene put away (its kept state has steps to undo)
+  function worked(saved) { return !!(saved && saved.history && saved.history.undo && saved.history.undo.length); }
+  // a task done with this scene: the blocks that follow this one start from it
+  function carry(src, scene) {
+    for (var id in frames) {
+      var g = frames[id];
+      if (g === src || sourceOf(g) !== src) continue;
+      if (g.frame && g.ready) { g.frame.contentWindow.postMessage({ type: "compu3d:carry", scene: scene }, ORIGIN); continue; }
+      if (worked(g.saved)) continue;
+      g.scene = Promise.resolve(scene);
+      g.saved = null; g.thumb = null;
+      if (!g.frame) { g.box.innerHTML = ""; g.box.appendChild(placeholder(g)); }
+    }
+  }
   function scan(root) {
     var list = (root || document).querySelectorAll("div.compu3d");
     for (var i = 0; i < list.length; i++) mount(list[i]);
@@ -197,9 +233,10 @@
       plan();
     }
     else if (d.type === "compu3d:check") {
-      var ev;
-      try { ev = new CustomEvent("compu3d:check", { bubbles: true, detail: { ok: !!d.ok } }); } catch (x) { ev = null; }
+      var scene = d.ok && d.scene && typeof d.scene === "object" ? d.scene : null, ev;
+      try { ev = new CustomEvent("compu3d:check", { bubbles: true, detail: { ok: !!d.ok, scene: scene } }); } catch (x) { ev = null; }
       if (ev) f.el.dispatchEvent(ev);
+      if (scene) carry(f, scene);
     }
   });
   window.compu3d = { scan: scan, mount: mount, live: function () { var n = 0; for (var id in frames) if (frames[id].frame) n++; return n; } };

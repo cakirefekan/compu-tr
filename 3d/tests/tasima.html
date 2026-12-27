@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>3B dersleri: çalışmayı taşımak (data-from)</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<!-- A page that embeds the tool (http://localhost:8096/__tests/tasima.html, the tool on :8095):
+     the second step starts from the reader's scene in the first once its task is done. -->
+<h1>Çalışmayı taşımak</h1>
+<div class="compu3d" data-title="Bir" data-tools="pushpull" data-task="Kutunun üst yüzünü çekerek yüksekliğini 3 yapın." id="bir">
+  <script type="application/json" data-scene>{"unit":"m","objects":[{"name":"Kutu","box":[2,2,2]}]}</script>
+  <pre data-check>height(*) = 3</pre>
+</div>
+<div class="compu3d" data-title="İki" data-tools="pushpull" data-from="previous" data-task="Aynı kutuyu 4 yapın." id="iki">
+  <script type="application/json" data-scene>{"unit":"m","objects":[{"name":"Kutu","box":[2,2,1]}]}</script>
+  <pre data-check>height(*) = 4</pre>
+</div>
+<p id="sonuc">Henüz çözülmedi.</p>
+<script>
+  document.addEventListener("compu3d:check", function (e) {
+    if (e.detail.ok) document.getElementById("sonuc").textContent = "Çözüldü: " + e.target.id + " (sahnede " + ((e.detail.scene && e.detail.scene.objects) || []).length + " nesne)";
+  });
+  (function () {
+    var s = document.createElement("script");
+    s.src = (new URLSearchParams(location.search).get("origin") || "http://localhost:8095") + "/embed.js"; s.async = true;
+    document.head.appendChild(s);
+  })();
+</script>
+</body>
+</html>

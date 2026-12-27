@@ -15,7 +15,9 @@
 // An exercise: task (its text), steps ([{label, cmd}]: buttons that run a command), expect (the
 // output a command line should print) and expectFile ({name, text}: what a file should hold). After
 // each command the result is checked; once it is right, the frame says so and tells the page
-// (computr:check {ok: true}).
+// (computr:check {ok: true, files}: the files without the hidden ones, for the page's next step).
+// computr:carry {files}: an earlier step's files (embed.js data-from); taken while the reader has
+// neither edited a file nor run a command here, and they become what Reset brings back.
 // programs: compiled programs the page gives with the project (embed.js data-program: {name:
 // ArrayBuffer | null}), put in the terminal's folder as executable files: a Java one (TeaVM) runs on
 // the page engine, a C one (WASI) in the kernel. Not project files: no tab, not in the link to
@@ -287,7 +289,9 @@ async function openTab(path) {
 }
 $("txt").addEventListener("input", () => { if (active) { state.files[active] = $("txt").value; edited(); } });
 $("txt").addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "    "); } });
+let touched = false;          // the reader has edited a file here (or run a command: used)
 function edited() {
+  touched = true;
   clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 500);
   $("runBtn").title = t("run_title", { cmd: runCommand() });
 }
@@ -350,7 +354,8 @@ function check(output) {
   if (!ok) return;
   solved = true;
   setCheck();
-  tell({ type: "computr:check", ok: true });
+  // the files as the reader has them (not the hidden ones): the page's next step may start with them
+  tell({ type: "computr:check", ok: true, files: visibleFiles() });
 }
 
 async function fromHash() {
@@ -372,6 +377,7 @@ addEventListener("message", (e) => {
   if (e.data.type === "computr:state-request") { answerState(e.data.n); return; }
   if (e.data.type === "computr:page-busy") { lock.set(e.data.other && !running); return; }
   if (e.data.type === "computr:stop") { term?.stop(); return; }
+  if (e.data.type === "computr:carry") { takeCarried(e.data.files); return; }
   if (e.data.type !== "computr:project" || start || received) return;
   received = true;
   takePrograms(e.data.programs);
@@ -380,9 +386,25 @@ addEventListener("message", (e) => {
 });
 // the page asks before it unloads this frame: whether it must stay, and the files with a tab
 function answerState(n) {
+  tell({ type: "computr:state", n, busy: used, files: start ? visibleFiles() : null, active: start ? active : null, touched: touched || used });
+}
+function visibleFiles() {
   const files = {};
-  if (start) for (const [path, text] of Object.entries(state.files)) if (!start.hidden.has(path)) files[path] = text;
-  tell({ type: "computr:state", n, busy: used, files: start ? files : null, active: start ? active : null });
+  for (const [path, text] of Object.entries(state.files)) if (!start.hidden.has(path)) files[path] = text;
+  return files;
+}
+// an earlier step's files (embed.js data-from): this terminal starts with them, if the reader has not
+// worked here yet; they become what Reset brings back
+function takeCarried(files) {
+  if (!start || touched || used || !files || typeof files !== "object") return;
+  for (const [path, text] of Object.entries(files)) {
+    const c = F.cleanPath(path);
+    if (c && typeof text === "string" && !start.hidden.has(c)) start.files[c] = text;
+  }
+  state = fresh();
+  if (start.editor) openTab(active in state.files ? active : start.active);
+  updateOpenLink();
+  if (term) { term.reset(); if (start.cmd) term.prefill(start.cmd); }
 }
 fromHash().then((p) => {
   if (p) show(p);

@@ -5,7 +5,8 @@ Tarayıcıda çalışan hafif bir Java, C, Python ve SQL IDE'si. Kurulum yok, he
 kurmakta zorlanan öğrencilere gerçek bir geliştirme ortamı vermek.
 
 IDE https://ide.compu.tr adresindedir. https://compu.tr, IDE'yi ve 3B modelleme aracını
-(https://3d.compu.tr, `3d/`) tanıtan açılış sayfasıdır (`home/`). IDE'nin compu.tr'de olduğu
+(https://3d.compu.tr, `3d/`) tanıtan açılış sayfasıdır (`home/`). https://learn.compu.tr (`learn/`) bu
+araçlarla, Diátaxis'e göre düzenlenmiş, birden çok alanı kapsayan kendi kendine öğrenme sitesidir. IDE'nin compu.tr'de olduğu
 dönemden kalan bağlantılar (`compu.tr/?lang=java#p=...`, `compu.tr/embed.js`, `compu.tr/embed/...`)
 çalışmaya devam eder: açılış sayfası onları aynı sorgu ve hash ile ide.compu.tr'ye götürür.
 
@@ -38,6 +39,8 @@ home/                   compu.tr: açılış sayfası, kendi Worker'ı (home/wra
   public/sw.js          IDE'nin compu.tr'de sakladığı eski kopyayı siler
   scripts/dev-router.php  yerel önizleme (php -S localhost:8097 home/scripts/dev-router.php)
 3d/                     3d.compu.tr: 3B modelleme aracı, kendi Worker'ı (3d/README.md)
+learn/                  learn.compu.tr: dersler (Markdown -> statik site), kendi Worker'ı (learn/README.md)
+brand/                  compu.tr işareti; node brand/sync.mjs kopyalarını ve sitelerin simgelerini yazar
 ```
 
 Yayımlama sırası:
@@ -48,6 +51,7 @@ Yayımlama sırası:
 2. IDE: bu klasörde `npx --yes wrangler@4 deploy` (ide.compu.tr).
 3. `3d/` (açılış sayfası ona bağlantı veriyor).
 4. `home/`: compu.tr açılış sayfasına geçer; eski bağlantılar ide.compu.tr'ye gider.
+5. `learn/` (IDE'nin ve 3d'nin gömmelerini kullanır): önce zone'a learn.compu.tr DNS kaydı.
 
 ### Java nasıl çalışıyor
 

@@ -1,0 +1,19 @@
+// learn.compu.tr on Cloudflare Workers: the lessons, static files (no Worker code). public/ is built
+// from content/ and site/ by scripts/build.mjs (it is not in git); wrangler runs the build first.
+// A zone route, not a custom domain: every compu.tr site shares the zone's certificate, so Safari's
+// shared connections are not refused (421). The DNS record (AAAA 100::, proxied) is to be added to
+// the zone, as 3d.compu.tr's. Deploy from this folder: npx --yes wrangler@4 deploy
+{
+  "name": "compu-learn",
+  "compatibility_date": "2026-12-22",
+  "workers_dev": true,
+  "build": { "command": "node scripts/build.mjs" },
+  "routes": [
+    { "pattern": "learn.compu.tr/*", "zone_name": "compu.tr" }
+  ],
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}

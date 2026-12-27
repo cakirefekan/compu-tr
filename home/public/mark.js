@@ -1,13 +1,13 @@
 // compu.tr's mark: a point that grows into a line, a triangle, a square, a hexagon and a circle, then
 // shrinks back into a point. Its still form is the circle with the point in it (the end and the start of
 // the loop at once); the products' own icons stop on a shape of the loop: ide.compu.tr on the triangle,
-// 3d.compu.tr on the hexagon (a cube's outline seen from a corner).
+// learn.compu.tr on the square, 3d.compu.tr on the hexagon (a cube's outline seen from a corner).
 //
 // The source of every copy: brand/sync.mjs writes it to home/public/mark.js (compu.tr),
 // public/app/mark.js (ide.compu.tr) and 3d/public/app/mark.js (3d.compu.tr), with the icons, so the
 // three sites draw the same mark from their own origin. Edit this file, then run node brand/sync.mjs.
 //
-//   markSVG("compu" | "ide" | "3d", { size, label })  -> an <svg> string (the still form)
+//   markSVG("compu" | "ide" | "3d" | "learn", { size, label })  -> an <svg> string (the still form)
 //   animate(svg, { loop: true })                       -> the loop, again and again (the landing page)
 //   animate(svg, { once: true, hover: element })       -> once now, and once more on each hover/focus
 // The motion is skipped for readers who ask for less (prefers-reduced-motion): the still form stays.
@@ -48,10 +48,13 @@ const pts = (p) => p.map((q) => q[0].toFixed(2) + "," + q[1].toFixed(2)).join(" 
 // the still shapes: the triangle is moved down to sit in the middle of the tile (its corners are on the circle)
 const TRI = [[16, 9.1], [23.97, 22.9], [8.03, 22.9]];
 const HEX = [0, 1, 2, 3, 4, 5].map((i) => { const a = -Math.PI / 2 + i * Math.PI / 3; return [+(C + R * Math.cos(a)).toFixed(2), +(C + R * Math.sin(a)).toFixed(2)]; });
+// learn.compu.tr stops on the square, the shape between the IDE's triangle and 3d's hexagon
+const SQ = [[9.49, 9.49], [22.51, 9.49], [22.51, 22.51], [9.49, 22.51]];
 const STILL = {
   compu: (w) => `<circle cx="16" cy="16" r="${R}" fill="none" stroke="#fff" stroke-width="${w}"/><circle cx="16" cy="16" r="${(w * .85).toFixed(2)}" fill="#fff"/>`,
   ide: (w) => `<polygon points="${pts(TRI)}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round"/>`,
   "3d": (w) => `<polygon points="${pts(HEX)}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round"/>`,
+  learn: (w) => `<polygon points="${pts(SQ)}" fill="none" stroke="#fff" stroke-width="${w}" stroke-linejoin="round"/>`,
 };
 
 export function markSVG(kind = "compu", { size = 32, label = "" } = {}) {

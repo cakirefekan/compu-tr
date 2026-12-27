@@ -137,6 +137,10 @@ test("data-from: another page's last exercise, refused when there is none", () =
   assert.match(pages.get("/a/b/ogretici/bir/"), /data-from="previous"/);
   assert.throws(() => run({ "a/b/ogretici/02-iki.md": ":::compu3d data-from=\"~/ogretici/yok\"\n:::\n" }), /böyle bir sayfa yok/);
   assert.throws(() => run({ "a/b/nasil/x.md": "metin", "a/b/ogretici/02-iki.md": ":::compu3d data-from=\"~/nasil/x\"\n:::\n" }), /alıştırma yok/);
+  // another course's page, by its Turkish address
+  const other = run({ "a/c/_egitim.md": "", "a/c/ogretici/01-uc.md": ":::compu3d data-from=\"/a/b/ogretici/bir\"\nDört.\n```check\ncount = 1\n```\n:::\n" });
+  assert.match(other.pages.get("/a/c/ogretici/uc/"), /data-learn-from="\/a\/b\/ogretici\/bir\/#1"/);
+  assert.throws(() => run({ "a/c/_egitim.md": "", "a/c/ogretici/01-uc.md": ":::compu3d data-from=\"/a/b/ogretici/yok\"\n:::\n" }), /böyle bir sayfa yok/);
 });
 
 test("two pages at one address are refused", () => {

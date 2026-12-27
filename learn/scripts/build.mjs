@@ -278,10 +278,11 @@ export function exercisesOf(html) {
 // (learn.js keeps the reader's work by page and exercise); data-from="previous" stays for the embeds.
 function md(text, course, lang, toLang, lastExercise) {
   const r = markdown(text);
-  if (course) r.html = r.html.replace(/data-from="~\/([^"#]*)"/g, (_, p) => {
-    const url = `${course.urls.tr}${p.replace(/\/?$/, "/")}`, n = lastExercise ? lastExercise(url) : -1;
-    if (n == null) fail(`data-from="~/${p}": böyle bir sayfa yok`);
-    if (n < 0) fail(`data-from="~/${p}": o sayfada alıştırma yok`);
+  // "~/ogretici/x" is a page of this course; "/alan/egitim/ogretici/x" (a Turkish address) one of another course
+  if (course) r.html = r.html.replace(/data-from="(~\/|\/)([^"#]*)"/g, (_, at, p) => {
+    const url = `${at === "/" ? "/" : course.urls.tr}${p.replace(/\/?$/, "/")}`, n = lastExercise ? lastExercise(url) : -1;
+    if (n == null) fail(`data-from="${at}${p}": böyle bir sayfa yok`);
+    if (n < 0) fail(`data-from="${at}${p}": o sayfada alıştırma yok`);
     return `data-learn-from="${url}#${n}"`;
   });
   if (course) r.html = r.html.replace(/href="~\/([^"#]*)(#[^"]*)?"/g, (_, p, h) => `href="${course.urls.tr}${p.replace(/\/?$/, p ? "/" : "")}${h || ""}"`);

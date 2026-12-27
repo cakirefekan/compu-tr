@@ -1,0 +1,34 @@
+/* 3d.compu.tr: what the view shows (views.js): the two panels of the view bar, the chips under it */
+.c3-views .c3-vwbtn { display: inline-flex; align-items: center; gap: 5px; }
+.c3-vwbtn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.c3-views .c3-vwbtn.on, .c3-views .c3-vwbtn[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+.c3-lesson .c3-vwbtn, .c3-lesson .c3-vwchips { display: none; }
+.c3-vwpop { position: absolute; z-index: 15; box-sizing: border-box; width: 300px; max-width: calc(100% - 8px); overflow-y: auto; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.16); font-size: 13px; }
+.c3-vwpop[hidden] { display: none; }
+.c3-vwpop p { margin: 2px 0 6px; font-size: 12px; }
+.c3-vwset { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 10px; }
+.c3-vwset:last-child, .c3-vwset:empty { margin-bottom: 0; }
+.c3-vwset .c3-mini { margin: 0; padding: 3px 9px; }
+.c3-vwchip { padding: 4px 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--muted); cursor: pointer; font-size: 12.5px; }
+.c3-vwchip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
+.c3-vwchip:hover { border-color: var(--accent); }
+.c3-vwhid { padding-top: 8px; border-top: 1px solid var(--line); }
+.c3-vwsave { width: 100%; margin: 0 0 8px; padding: 6px; font-size: 13px; }
+.c3-vwlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.c3-vwlist li { position: relative; min-width: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.c3-vwlist li:hover, .c3-vwlist li:focus-within { border-color: var(--accent); }
+.c3-vwgo { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.c3-vwgo img, .c3-vwnopic { display: block; width: 100%; height: 78px; object-fit: cover; background: var(--hover); }
+.c3-vwnopic { display: grid; place-items: center; }
+.c3-vwnopic svg { width: 24px; height: 24px; fill: none; stroke: var(--muted); stroke-width: 1.6; }
+.c3-vwgo > span:last-child:not(.c3-vwnopic) { display: block; padding: 5px 28px 5px 7px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.c3-vwlist .c3-eye { position: absolute; right: 2px; top: 80px; width: 24px; height: 24px; font-size: 16px; line-height: 1; }
+.c3-vwlist input { width: calc(100% - 8px); margin: 3px 4px; padding: 3px 5px; border: 1px solid var(--accent); border-radius: 5px; background: var(--panel); color: var(--text); font-size: 12.5px; }
+.c3-vwlist li > div { display: grid; gap: 3px; padding: 4px; border-top: 1px solid var(--line); }
+.c3-vwlist li > div .c3-mini { margin: 0; padding: 3px 6px; text-align: left; }
+.c3-vwchips { flex: 1 0 100%; display: flex; flex-wrap: wrap; gap: 5px; }
+.c3-vwstate { display: inline-flex; max-width: 100%; pointer-events: auto; border: 1px solid var(--accent); border-radius: 13px; background: var(--panel); overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.08); font-size: 12.5px; }
+.c3-vwstate button { border: 0; background: none; color: var(--accent-ink); cursor: pointer; padding: 3px 4px 3px 10px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c3-vwstate button + button { flex: none; padding: 3px 9px 3px 5px; }
+.c3-vwstate button:hover { background: var(--accent-soft); }
+@media (max-width: 1240px) { .c3-vwbtn span { display: none; } }

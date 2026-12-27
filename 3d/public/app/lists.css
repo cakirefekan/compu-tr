@@ -1,0 +1,72 @@
+/* 3d.compu.tr: the lists panel (lists.js) */
+.c3-dockbody.c3-lst { display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+/* wide: over the view, which keeps its place beside a panel of the usual width */
+@media (min-width: 761px) { .c3-dock.c3-lst-wide { position: relative; z-index: 8; width: min(720px, calc(100vw - 130px)); margin-right: calc(320px - min(720px, 100vw - 130px)); box-shadow: 8px 0 24px rgba(0, 0, 0, .16); } }
+/* (the widened table fits: its headings may take two lines) */
+.c3-lst-wide .c3-lst thead th { white-space: normal; } .c3-lst-wide .c3-lst td.long { min-width: 150px; }
+/* on a phone the panel is as wide as the screen already */
+@media (max-width: 760px) { .c3-lst [data-lst="wide"] { display: none; } .c3-dock:has(.c3-dockbody.c3-lst) { height: 72%; } }
+.c3-lst-tabs { display: flex; flex: none; border-bottom: 1px solid var(--line); }
+.c3-lst-tabs button { flex: 1 1 auto; padding: 6px 4px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font-size: 13px; cursor: pointer; }
+.c3-lst-tabs button:hover { color: var(--text); }
+.c3-lst-tabs button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--text); font-weight: 600; }
+.c3-lst-find { display: flex; flex: none; gap: 6px; }
+.c3-lst-find select, .c3-lst-find input { min-width: 0; height: 28px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-size: 13px; }
+.c3-lst-find select { flex: 0 1 112px; }
+.c3-lst-find input { flex: 1 1 60px; }
+.c3-lst-find .c3-mini, .c3-lst-out .c3-mini { margin: 0; flex: none; }
+.c3-lst-say { flex: none; margin: 0; color: var(--muted); font-size: 12px; }
+.c3-lst-say.bad { color: var(--bad); }
+.c3-lst-scroll { flex: 1; min-height: 0; overflow: auto; margin: 0 -10px; padding: 0 10px; outline: none; }
+.c3-lst-none, .c3-lst-note { margin: 10px 0 0; color: var(--muted); font-size: 12.5px; }
+.c3-lst table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.c3-lst th, .c3-lst td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; vertical-align: middle; }
+.c3-lst td.r, .c3-lst th.r { text-align: right; }
+.c3-lst thead th { position: sticky; top: 0; z-index: 2; background: var(--panel); color: var(--muted); font-size: 11.5px; font-weight: 500; vertical-align: bottom; }
+.c3-lst thead small { font-size: 10.5px; opacity: .85; }
+.c3-lst td.long { white-space: normal; min-width: 200px; }
+.c3-lst .c3-lst-row { cursor: pointer; }
+.c3-lst table .c3-lst-row:hover td.mk, .c3-lst .c3-lst-row:hover td { background: var(--hover); }
+.c3-lst table .c3-lst-row.on td.mk, .c3-lst .c3-lst-row.on td { background: var(--accent-soft); }
+.c3-lst .c3-lst-row.on td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+.c3-lst .c3-lst-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* the first column stays while the table is moved sideways */
+.c3-lst td.mk, .c3-lst thead th:first-child { position: sticky; left: -10px; z-index: 1; background: var(--panel); }
+.c3-lst thead th:first-child { z-index: 3; }
+.c3-lst .head th { padding: 12px 6px 4px; color: var(--text); font-size: 12.5px; font-weight: 600; }
+.c3-lst .head th > span { position: sticky; left: 0; }
+.c3-lst .sub td { border-bottom-color: var(--muted); font-weight: 600; }
+.c3-lst tfoot td { position: sticky; bottom: 0; z-index: 2; border-top: 1px solid var(--muted); border-bottom: 0; background: var(--panel); font-weight: 700; }
+/* more columns to the right: a shadow at that edge until the end is reached (lists.js), and what a row is called stays */
+.c3-lst-more { position: relative; display: flex; flex: 1; min-height: 0; flex-direction: column; }
+.c3-lst-more::after { content: ""; position: absolute; z-index: 4; top: 0; right: -10px; bottom: 0; width: 22px; background: linear-gradient(to left, rgba(0, 0, 0, .28), transparent); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.c3-lst-more.more::after { opacity: 1; }
+.c3-lst-side { flex: none; align-self: flex-end; margin: 4px 0 0; padding: 0; border: 0; background: none; color: var(--accent); font-size: 12px; cursor: pointer; }
+.c3-lst-side[hidden] { display: none; }
+.c3-lst table.rooms td.nm, .c3-lst table.rooms thead th:nth-child(2) { position: sticky; left: 60px; z-index: 1; background: var(--panel); }
+.c3-lst table.rooms thead th:nth-child(2) { z-index: 3; }
+.c3-lst table .c3-lst-row:hover td.nm { background: var(--hover); } .c3-lst table .c3-lst-row.on td.nm { background: var(--accent-soft); }
+/* cells that can be typed in look like text until they are used */
+.c3-lst [data-lst-edit] { width: 100%; min-width: 0; margin: 0 -5px; padding: 2px 4px; border: 1px solid transparent; border-radius: 5px; background: none; text-overflow: ellipsis; }
+.c3-lst td.mk { min-width: 58px; } .c3-lst td.mk input { width: 54px; font-weight: 600; }
+.c3-lst td.nm input { width: 118px; }
+.c3-lst-row:hover [data-lst-edit] { border-color: var(--line); }
+.c3-lst [data-lst-edit]:focus { border-color: var(--accent); background: var(--bg); outline: none; }
+.c3-lst td.dr svg { display: block; color: var(--text); }
+.c3-lst td.dr svg * { stroke-width: 1px; vector-effect: non-scaling-stroke; }
+/* quantities: trades that fold */
+.c3-lst table.qty td:first-child { white-space: normal; min-width: 116px; padding-left: 20px; }
+.c3-lst .qty .head th { padding: 0; }
+.c3-lst .head button { display: flex; align-items: center; gap: 6px; width: 100%; padding: 8px 6px 8px 2px; border: 0; background: none; color: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.c3-lst .head button:hover { background: var(--hover); }
+.c3-lst .head button span { flex: 1; white-space: normal; } .c3-lst .head button b { font-weight: 500; color: var(--muted); }
+.c3-lst .head i { width: 0; height: 0; margin: 0 2px 0 4px; border-left: 5px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.c3-lst .head [aria-expanded="true"] i { transform: rotate(90deg); }
+.c3-lst-out { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
+.c3-lst-out button { height: 28px; }
+.c3-lst-go { padding: 0 12px; border: 1px solid var(--accent); border-radius: 6px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.c3-lst-out button:disabled { opacity: .45; cursor: default; }
+/* the mark in the properties, and the short account where nothing is selected */
+.c3-lst-mark { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; }
+.c3-lst-mark span, .c3-lst-mark small { color: var(--muted); font-size: 12px; }
+.c3-lst-mark .c3-mini { margin-left: auto; }

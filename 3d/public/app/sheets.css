@@ -1,0 +1,60 @@
+/* Pafta: the panel of the sheets and the sheet on the screen (sheets.js) */
+.c3-sht { scroll-padding: 8px 0 64px; }
+.c3-sht p { margin: 0 0 8px; }
+.c3-sht-main { width: 100%; min-height: 34px; padding: 6px 10px; border: 0; border-radius: 7px; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; }
+.c3-sht-main:disabled { opacity: .5; cursor: default; }
+.c3-sht-main + .c3-muted { margin-top: 6px; }
+.c3-sht-busy { min-height: 18px; margin: 4px 0 !important; font-size: 12px; color: var(--muted); }
+.c3-sht-note { padding: 6px 8px; border-radius: 7px; background: var(--accent-soft); font-size: 13px; }
+.c3-sht-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--muted); }
+.c3-sht-every { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+.c3-sht input[type="text"], .c3-sht select { min-width: 0; height: 26px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 12px; }
+.c3-sht-letter { width: 44px; }
+.c3-sht-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
+.c3-sht-list li { position: relative; padding: 4px 4px 5px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.c3-sht-list li.open { border-color: var(--accent); background: var(--accent-soft); }
+.c3-sht-list li.gone { opacity: .75; border-style: dashed; }
+.c3-sht-list li.gone .c3-sht-t { text-decoration: line-through; color: var(--muted); }
+.c3-sht-list li.moving { z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+.c3-sht-r1 { display: flex; align-items: center; gap: 5px; }
+.c3-sht-r2 { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 3px 0 0 43px; font-size: 12px; }
+.c3-sht-r2 label { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
+.c3-sht-grip { flex: none; width: 16px; text-align: center; color: var(--muted); cursor: grab; touch-action: none; user-select: none; }
+.c3-sht-no { flex: none; font: 600 12px/1 ui-monospace, monospace; color: var(--muted); }
+.c3-sht-no[data-sht] { cursor: pointer; }
+.c3-sht-list li.open .c3-sht-no { color: var(--text); }
+.c3-sht-t { flex: 1; min-width: 0; padding: 4px 3px; border: 0; border-radius: 5px; background: none; font-size: 13px; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.c3-sht-t:hover:not(:disabled) { background: var(--hover); }
+.c3-sht-in { flex: 1; }
+.c3-sht-warn { margin: 5px 0 0 !important; padding-left: 43px; font-size: 12px; color: var(--bad); }
+.c3-sht-fix { padding: 2px 7px; border: 1px solid currentColor; border-radius: 6px; background: none; color: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.c3-sht-link { padding: 2px 0; border: 0; background: none; color: var(--accent-ink); font-size: 12px; text-decoration: underline; cursor: pointer; }
+.c3-sht-link.bad { color: var(--bad); }
+.c3-sht-add { width: 100%; margin-bottom: 8px; }
+/* (the main button stays in sight under a long list) */
+.c3-sht-go { position: sticky; bottom: -12px; z-index: 3; margin: 0 -10px; padding: 8px 10px 4px; border-top: 1px solid var(--line); background: var(--panel); }
+.c3-sht-busy:empty { display: none; }
+.c3-sht-out details { margin: 6px 0; font-size: 13px; } .c3-sht-out summary { cursor: pointer; }
+.c3-sht-more { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 0; }
+.c3-sht-b { min-height: 28px; min-width: 28px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); font-size: 13px; cursor: pointer; }
+.c3-sht-b:hover:not(:disabled) { background: var(--hover); } .c3-sht-b:disabled { opacity: .5; }
+.c3-sht-b.main { border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+/* the sheet lies where the model was; the model's own bars rest under it */
+.c3-sht-stage { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--bg); touch-action: auto; }
+.c3-sht-stage header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.c3-sht-nav, .c3-sht-zoom { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.c3-sht-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.c3-sht-zoom [data-sht="fit"] { min-width: 52px; }
+.c3-sht-line { position: absolute; left: 50%; bottom: 12px; z-index: 1; transform: translateX(-50%); padding: 4px 10px; border-radius: 7px; background: var(--tip); color: var(--tip-text); font-size: 12px; }
+.c3-sht-line:empty { display: none; }
+.c3-sht-desk { flex: 1; min-height: 0; display: grid; place-items: safe center; padding: 16px; overflow: auto; cursor: grab; }
+.c3-sht-desk.grab { cursor: grabbing; }
+.c3-sht-desk:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.c3-sht-page { flex: none; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.28); }
+.c3-secbar .c3-sht-keep { width: auto; padding: 0 8px; white-space: nowrap; font-size: 12px; }
+@media (max-width: 760px) {
+  /* the panel covers the lower part: the sheet keeps to the part that is seen */
+  .c3-sht-stage { bottom: 45%; }
+  .c3-sht-stage header { flex-wrap: nowrap; padding: 4px 6px; gap: 4px; } .c3-sht-stage [data-sht="in3d"], .c3-sht-name { display: none; } .c3-sht-stage .c3-sht-b { white-space: nowrap; }
+  .c3-sht-desk { padding: 8px; }
+}

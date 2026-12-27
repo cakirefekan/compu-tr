@@ -36,4 +36,11 @@ export function parseLengths(text, unit) {
   const out = splitValues(text).map(p => parseLength(p, unit));
   return out.every(x => x != null) ? out : null;
 }
+// English counts of one: "1 objects were left out" -> "1 object was left out" (a Turkish count takes no plural)
+const NOUNS = "object|sheet|rule|storey|row|riser|warning|failure|surface|issue|thing|column|face|edge|point|wall|opening|line|twin|hole|grid line|(?:categor)ie|(?:cop)ie";
+const PLURAL = new RegExp(`(^|[^\\d.,])1 ((?:open|hidden|needless|concave|guide|blocking) )?(${NOUNS})s\\b`, "g"), VERB = { were: "was", are: "is", stay: "stays", change: "changes" };
+export function one(text) {
+  let hit = false; const t = String(text).replace(PLURAL, (_, a, b, n) => { hit = true; return `${a}1 ${b || ""}${n.replace(/ie$/, "y")}`; });
+  return hit ? t.replace(/^([^:]*?\b1 [^.;:]*?) (were|are|stay|change)\b/, (_, a, v) => a + " " + VERB[v]).replace("they are open", "it is open") : t;
+}
 export const parseNumber = (text) => { const x = Number(String(text).trim().replace(",", ".")); return Number.isFinite(x) ? x : null; };

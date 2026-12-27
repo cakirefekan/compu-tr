@@ -162,4 +162,13 @@ assert.match(evaluate(parseRules("taks() <= 0.4"), state({ objects: [] }), "tr")
 assert.match(evaluate(parseRules('brut(kat = "Cati") = 1'), state(sc), "tr").results[0].text, /"Cati" adlı nesne yok/);
 // the older rules still read
 assert.ok(evaluate(parseRules("count(Mekan) = 3\nheight(Duvar \"Guney\") = 2.8"), state(rooms), "tr").ok);
+// a slab to be laid: columns wider than the wall leave no teeth in it, a free end of a wall does
+{
+  n = 0; const col = (x, y) => obj("column", "K", { type: "column", params: { ...R.RECIPES.column.params, width: 30, depth: 30, height: 300 } }, [X + x, Y + y, 0], "z");
+  const st = obj("storey", "Z", null, [0, 0, 0], "", { elevation: 0, height: 300 }); st.id = "z";
+  const ring = obj("wall", "D", { type: "wall", params: { path: [[0, 0], [800, 0], [800, 400], [400, 400], [400, 800], [0, 800]], closed: true, thickness: 25, height: 280 } }, [X, Y, 0], "z");
+  const cols = [[0, 0], [400, 0], [800, 0], [800, 400], [400, 400], [0, 400], [400, 800], [0, 800]].map(q => col(...q)), scT = { objects: [st, ring, ...cols] };
+  assert.ok(A.grossOutline(scT, "z")[0].outline.length > 6); const f = A.floorOutline(scT, "z"); assert.equal(f.length, 1); assert.equal(f[0].outline.length, 6); near(A.polyArea(f[0].outline), A.grossArea({ objects: [st, ring] }, "z"), 1);
+  const wing = wall("W", [[800, 200], [1000, 200]], "z", 0); near(A.floorOutline({ objects: [st, ring, wing] }, "z")[0].area, A.grossArea({ objects: [st, ring, wing] }, "z"), 1);
+}
 console.log("areas: all good");

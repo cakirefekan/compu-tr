@@ -1,0 +1,38 @@
+/* İndir: the files that go out (exchange.js) */
+.c3-out { display: flex; flex-direction: column; gap: 12px; position: relative; }
+.c3-out [hidden] { display: none; }
+.c3-out p { margin: 2px 0 0; line-height: 1.4; }
+.c3-out h3 { margin: 0; font-size: 13px; }
+.c3-out h4 { margin: 8px 0 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+.c3-out-what { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.4; }
+.c3-out-what b { font-variant-numeric: tabular-nums; }
+.c3-out-what b ~ span { color: var(--muted); }
+.c3-out-folder { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.c3-out-main { width: 100%; margin: 6px 0 4px; padding: 8px 10px; border: 0; border-radius: 7px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+.c3-out-main:hover:not(:disabled) { filter: brightness(1.08); }
+.c3-out button:disabled { opacity: .45; cursor: default; }
+.c3-out-list { list-style: none; margin: 0; padding: 0; }
+.c3-out-list li { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 6px; min-height: 30px; font-size: 13px; }
+.c3-out-list small { display: block; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.c3-out-list i { font: 700 11px/16px system-ui, sans-serif; width: 16px; text-align: center; border-radius: 50%; color: var(--ok); background: var(--ok-bg); }
+.c3-out-list [data-ok="false"] i { color: var(--text); background: var(--line); }
+.c3-out-list [data-ok="idle"] i { color: var(--muted); background: none; }
+.c3-out-list [data-ok="warn"] i { color: var(--text); background: var(--line); }
+.c3-out-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; padding-top: 10px; border-top: 1px solid var(--line); }
+.c3-out-more { grid-column: 1 / -1; }
+details.c3-out-more { font-size: 13px; }
+.c3-out-more summary { cursor: pointer; padding: 3px 0; border-radius: 4px; }
+.c3-out-more summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.c3-out .c3-mini { min-height: 26px; margin-left: 0; }
+.c3-out-ck { display: flex; align-items: baseline; gap: 7px; padding: 4px 0; font-size: 13px; line-height: 1.35; cursor: pointer; }
+.c3-out-ck input { flex: none; margin: 0; transform: translateY(1px); }
+.c3-out-ck:has(input:disabled) { opacity: .5; cursor: default; }
+.c3-out-ck small { display: block; }
+.c3-out-opts { margin: 0; padding: 10px 0 0; border: 0; border-top: 1px solid var(--line); min-width: 0; }
+.c3-out-opts legend { float: left; width: 100%; padding: 0 0 4px; font-size: 13px; font-weight: 600; }
+.c3-out-opts legend + * { clear: both; }
+/* the running job stays in sight at the panel's foot */
+.c3-out-run { position: sticky; bottom: -12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; margin: 0 -10px -12px; padding: 8px 10px; background: var(--panel); border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgba(0,0,0,.08); font-size: 13px; }
+.c3-out-run b { grid-column: 1 / -1; font-weight: 600; }
+.c3-out-run progress { width: 100%; accent-color: var(--accent); }
+@media (pointer: coarse) { .c3-out .c3-mini { min-height: 36px; padding: 1px 12px; } .c3-out-ck { padding: 8px 0; } }

@@ -16,7 +16,7 @@
 //   count(Pencere) = 2         things of a kind (Duvar, Pencere, Kapı, Boşluk, Mobilya, ... or in English);
 //   count(Pencere, kat = "1. Kat") = 2, count(Pencere, bağlı = "Kuzey Duvar") = 1   on a storey, in a host
 //   an object by kind and name: height(Duvar "Kuzey Duvar") = 2.8
-//   length(Duvar "Kuzey Duvar") = 5, thickness(Duvar) = 0.2, area(Mekan "Salon") >= 12, sill(Pencere) = 0.9
+//   length(Duvar "Kuzey Duvar") = 5, thickness(Duvar) = 0.2, area(Mahal "Salon") >= 12, sill(Pencere) = 0.9
 //                              a sized thing's own sizes (else measured: length the longer side, thickness the thinner)
 //   items(window) = 2          library items of a type (window, door, table, chair, sofa, bed,
 //                              wardrobe, shelf, counter, stairs, plant; or pencere, kapı, masa, ...)
@@ -25,7 +25,7 @@
 // by default 0.01 (for volume 1% of the value). An object's name with spaces: height("Telefon standı").
 // "*" for the object: all of them together (size, volume, faces add up).
 // Areas and imar (areas.js; the parcel's limits come from the parcel, "parsel" as the value reads them):
-//   netarea(Mekan "Salon") >= 12      a room's net area (net_alan; area(Mekan ...) is the same)
+//   netarea(Mahal "Salon") >= 12      a room's net area (net_alan; area(Mahal ...) is the same)
 //   brut(kat = "1. Kat") = 120        a storey's gross area (brüt, gross(storey = ...)); brut() all storeys
 //   taban() = 80                      the ground storey's footprint (footprint)
 //   taks() <= 0,40                    footprint / parcel area (coverage)

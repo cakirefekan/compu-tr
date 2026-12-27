@@ -1,15 +1,22 @@
 /* 3d.compu.tr */
 :root {
-  --bg: #f3f4f6; --panel: #ffffff; --line: #dfe2e8; --text: #1b1f27; --muted: #667085; --accent: #2f6bff; --accent-soft: #e6eeff;
+  --bg: #f3f4f6; --panel: #ffffff; --line: #dfe2e8; --text: #1b1f27; --muted: #667085; --accent: #2d69fd; --accent-soft: #e6eeff;
+  /* on-accent: text on the accent; accent-ink: accent text on accent-soft; on-bad: text on the red. All 4.5:1 or more */
+  --on-accent: #ffffff; --accent-ink: #1f55dd; --on-bad: #ffffff;
+  --warn: #8a5a00; --warn-bg: #fdf3dc;
   --ok: #157f3b; --ok-bg: #e5f6ea; --bad: #b42318; --bad-bg: #fdeceb; --hover: #eef0f4; --tip: #1b1f27; --tip-text: #f5f6f8;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   --bg: #1b1d22; --panel: #23262d; --line: #353a44; --text: #e8eaee; --muted: #9aa3b2; --accent: #6b96ff; --accent-soft: #263457;
+  --on-accent: #16181d; --accent-ink: #8fb0ff; --on-bad: #16181d;
+  --warn: #f2b84b; --warn-bg: #3a2f18;
   --ok: #5fd08a; --ok-bg: #1b3526; --bad: #ff8a80; --bad-bg: #3e2220; --hover: #2d313a; --tip: #f2f3f5; --tip-text: #16181d;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+/* [hidden] hides, whatever display a class gives (a timeline or a check button once stayed on the screen) */
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 button, input, select { font: inherit; color: inherit; }
 #app { height: 100%; }
@@ -45,7 +52,7 @@ button, input, select { font: inherit; color: inherit; }
 .c3-task[hidden] { display: none; }
 .c3-task-text { flex: 1 1 260px; margin: 0; font-weight: 500; }
 .c3-checkbtn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px; border: 1px solid var(--accent); border-radius: 7px; background: var(--panel); color: var(--accent); cursor: pointer; font-weight: 600; }
-.c3-checkbtn:hover { background: var(--accent); color: #fff; }
+.c3-checkbtn:hover { background: var(--accent); color: var(--on-accent); }
 .c3-restart { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--muted); cursor: pointer; }
 .c3-restart[hidden] { display: none; }
 .c3-restart:hover { background: var(--hover); color: var(--text); }
@@ -60,7 +67,7 @@ button, input, select { font: inherit; color: inherit; }
 .c3-tools { display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 2px; padding: 6px 4px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; width: 128px; flex: none; }
 .c3-tools .c3-b { flex-direction: column; height: auto; padding: 5px 2px 4px; gap: 2px; width: 100%; min-width: 0; }
 .c3-tools .c3-b span { font-size: 11px; line-height: 1.15; text-align: center; }
-.c3-tools .c3-b.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.c3-tools .c3-b.on { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
 .c3-tools hr { grid-column: 1 / -1; width: 80%; border: 0; border-top: 1px solid var(--line); margin: 3px auto; }
 .c3-tools [hidden] { display: none; }
 .c3-view { position: relative; flex: 1; min-width: 0; overflow: hidden; touch-action: none; }
@@ -70,7 +77,7 @@ button, input, select { font: inherit; color: inherit; }
 .c3-modes button, .c3-views button { border: 0; background: none; padding: 4px 9px; border-radius: 6px; cursor: pointer; font-size: 13px; }
 .c3-views .c3-b { height: auto; padding: 3px 5px; }
 .c3-modes button:hover, .c3-views button:hover { background: var(--hover); }
-.c3-modes button.on, .c3-views button.on { background: var(--accent); color: #fff; }
+.c3-modes button.on, .c3-views button.on { background: var(--accent); color: var(--on-accent); }
 .c3-tag { position: absolute; z-index: 3; pointer-events: none; padding: 2px 7px; border-radius: 5px; background: var(--tip); color: var(--tip-text); font-size: 12px; white-space: nowrap; }
 .c3-mlabel { position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%, -130%); padding: 3px 8px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); font-weight: 600; font-size: 13px; white-space: nowrap; }
 .c3-mini.c3-danger { margin-top: 8px; color: var(--bad); border-color: var(--bad); }
@@ -88,17 +95,18 @@ button, input, select { font: inherit; color: inherit; }
 .c3-table td:last-child, .c3-table th:last-child { text-align: right; white-space: nowrap; }
 .c3-table small { color: var(--muted); }
 .c3-table .c3-sum td { font-weight: 600; }
-.c3-good { color: var(--ok); } .c3-bad { color: var(--bad); }
+.c3-good { color: var(--ok); } .c3-bad { color: var(--bad); } .c3-warn { color: var(--warn); } .c3-none { color: var(--muted); font-weight: 400; }
+.c3-edges { margin: 8px 0; padding: 0; border: 0; } .c3-edges legend { padding: 0; font-size: 12px; color: var(--muted); } .c3-edges .c3-check { margin: 4px 0; } .c3-edges small { margin-left: auto; color: var(--muted); }
 .c3-north { position: absolute; right: 10px; bottom: 10px; z-index: 2; width: 40px; height: 40px; color: var(--text); pointer-events: none; opacity: .8; }
 .c3-north svg { width: 40px; height: 40px; transform: rotate(var(--a, 0deg)); }
 .c3-north b { position: absolute; left: 0; right: 0; top: 50%; transform: translate(calc(sin(var(--a, 0deg)) * 26px), calc(-50% - cos(var(--a, 0deg)) * 26px)); text-align: center; font: 700 11px/1 system-ui, sans-serif; }
-.c3-set { grid-column: 1 / -1; margin: 2px 2px 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); font: 600 12px/1.2 system-ui, sans-serif; }
+.c3-set { grid-column: 1 / -1; min-width: 0; margin: 2px 2px 6px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--text); font: 600 12px/1.2 system-ui, sans-serif; }
 .c3-set[hidden], .c3-modes[hidden] { display: none; }
-.c3-secbar { position: absolute; left: 8px; bottom: 8px; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: calc(100% - 70px); padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+.c3-secbar { position: absolute; left: 8px; bottom: calc(8px + var(--film, 0px) + var(--toolline, 0px)); z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: calc(100% - 70px); padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
 .c3-secbar[hidden] { display: none; }
 .c3-secbar button { min-width: 26px; height: 26px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 .c3-secbar button:hover { background: var(--hover); border-color: var(--line); }
-.c3-secbar button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+.c3-secbar button[aria-pressed=true] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
 .c3-secbar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .c3-seclabel { display: inline-flex; align-items: center; gap: 5px; padding: 0 4px; font-weight: 600; }
 .c3-secaxes { display: inline-flex; gap: 2px; padding-right: 4px; border-right: 1px solid var(--line); }
@@ -107,8 +115,8 @@ button, input, select { font: inherit; color: inherit; }
 .c3-secpos input.c3-bad { color: #d2483c; }
 .c3-secvar, .c3-secunit { color: var(--muted); font-size: 12px; }
 .c3-secbar input[type=range] { width: 96px; accent-color: var(--accent); }
-.c3-toast { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 4; max-width: calc(100% - 24px); padding: 7px 14px; border-radius: 8px; background: var(--tip); color: var(--tip-text); font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-.c3-toast.bad { background: var(--bad); color: #fff; }
+.c3-toast { position: absolute; left: 50%; bottom: calc(12px + var(--film, 0px) + var(--toolline, 0px) + var(--secbar, 0px)); transform: translateX(-50%); z-index: 4; max-width: calc(100% - 24px); padding: 7px 14px; border-radius: 8px; background: var(--tip); color: var(--tip-text); font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.c3-toast.bad { background: var(--bad); color: var(--on-bad); }
 .c3-fail { padding: 2em; }
 .c3-box { position: absolute; z-index: 3; pointer-events: none; border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .c3-box.crossing { border-style: dashed; border-color: #2fae6a; background: rgba(47, 174, 106, .1); }
@@ -121,21 +129,59 @@ button, input, select { font: inherit; color: inherit; }
 .c3-sub { font-size: 12px; margin: 10px 0 4px; color: var(--muted); }
 .c3-lib { position: absolute; z-index: 16; width: 300px; max-height: calc(100% - 8px); overflow-y: auto; box-sizing: border-box; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
 .c3-lib[hidden] { display: none; }
-.c3-lib > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 8px; }
+.c3-lib input[type=search] { width: 100%; margin-top: 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); }
+.c3-lib h3 { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+.c3-lib section > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 4px; }
+.c3-lib button[hidden], .c3-lib section[hidden], .c3-lib p[hidden] { display: none; }
 .c3-lib button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; border: 1px solid transparent; border-radius: 8px; background: none; cursor: pointer; font-size: 12px; }
 .c3-lib button:hover { background: var(--hover); border-color: var(--line); }
+.c3-lib button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); border-color: var(--accent); }
 .c3-lib svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .c3-row > select { width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
 .c3-check { display: flex; align-items: center; gap: 6px; margin: 8px 0; font-size: 13px; }
 
 /* panel */
-.c3-panel { width: 250px; flex: none; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); padding: 4px 10px 12px; }
+/* two parts, each scrolling for itself: the tree above, the properties below */
+.c3-panel { width: 280px; flex: none; display: flex; flex-direction: column; overflow: hidden; background: var(--panel); border-left: 1px solid var(--line); }
+.c3-treebox, .c3-propbox { min-height: 0; padding: 4px 10px 12px; overflow-y: auto; }
+.c3-treebox { flex: 0 0 var(--split, 45%); }
+.c3-propbox { flex: 1; position: relative; }
+.c3-panel h2:focus { outline: none; }
+.c3-split { flex: none; height: 7px; margin: -1px 0; cursor: row-resize; touch-action: none; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--bg); position: relative; }
+.c3-split::after { content: ""; position: absolute; left: 50%; top: 1px; width: 28px; height: 3px; margin-left: -14px; border-radius: 2px; background: var(--line); }
+.c3-split:hover::after, .c3-split:focus-visible::after { background: var(--accent); }
+.c3 .c3-split:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* what is selected, always in sight over its sizes */
+.c3-prophead { position: sticky; top: -4px; z-index: 2; margin: 0 -10px 4px; padding: 8px 10px 6px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.c3-prophead > div { display: flex; align-items: center; gap: 7px; min-width: 0; padding-right: 0; }
+.c3-prophead i { flex: none; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); }
+.c3-prophead b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.c3-prophead p { margin: 1px 0 4px; font-size: 12px; color: var(--muted); }
+.c3-prophead > span { display: flex; gap: 2px; margin-left: -4px; }
+.c3-prophead .c3-eye { width: 28px; height: 26px; color: var(--text); }
+.c3-prophead .c3-eye svg { width: 17px; height: 17px; }
+.c3-prophead .c3-eye[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent-soft); }
+.c3-prophead [data-head="del"] { margin-left: auto; }
+.c3-prophead [data-head="del"]:hover { color: var(--bad); }
+.c3-prophead:not([hidden]) + .c3-props { margin-top: 0; }
+.c3-propbox:has(> .c3-prophead:not([hidden])) > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+/* a name and its field on one line (not in a frame's narrow panel, nor three numbers side by side) */
+.c3:not(.c3-embed) .c3-props label.c3-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 6px; margin: 5px 0; }
+.c3:not(.c3-embed) .c3-props label.c3-row > span { margin: 0; line-height: 1.2; }
+.c3:not(.c3-embed) .c3-props div.c3-row { margin: 5px 0; }
+/* in a frame: the tree only as high as it is, and in a low one a single scroll */
+.c3-embed .c3-treebox { flex: 0 1 auto; max-height: 45%; }
+@media (max-height: 560px) {
+  .c3-embed .c3-panel { overflow-y: auto; display: block; }
+  .c3-embed .c3-treebox, .c3-embed .c3-propbox { overflow: visible; max-height: none; }
+}
 .c3-nopanel .c3-panel { display: none; }
 .c3-panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 12px 0 6px; }
 .c3-list { list-style: none; margin: 0; padding: 0; }
 .c3-list button { display: flex; align-items: center; gap: 7px; width: 100%; padding: 5px 6px; border: 0; border-radius: 6px; background: none; cursor: pointer; text-align: left; }
 .c3-list button:hover { background: var(--hover); }
-.c3-list button.on { background: var(--accent-soft); color: var(--accent); }
+.c3-list button.on { background: var(--accent-soft); color: var(--accent-ink); }
+.c3-list button.on small { color: inherit; }
 .c3-list i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .c3-list li { display: flex; align-items: center; gap: 2px; }
 .c3-list li > button[data-id] { flex: 1; min-width: 0; width: auto; }
@@ -154,7 +200,7 @@ button, input, select { font: inherit; color: inherit; }
 .c3-seg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0; font-size: 12px; }
 .c3-seg span { color: var(--muted); width: 100%; }
 .c3-seg button { flex: 1; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: pointer; font-size: 12px; }
-.c3-seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.c3-seg button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .c3-list span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c3-list small, .c3-muted { color: var(--muted); font-size: 12px; }
 .c3-empty { color: var(--muted); font-size: 13px; padding: 4px 6px; }
@@ -173,12 +219,13 @@ button, input, select { font: inherit; color: inherit; }
 
 /* status */
 .c3-status { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: var(--panel); border-top: 1px solid var(--line); min-height: 38px; font-size: 13px; }
+.c3-selchip { flex: 0 1 auto; max-width: 55%; min-width: 0; padding: 2px 8px; border-radius: 6px; background: var(--accent-soft); color: var(--accent-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .c3-hint { flex: 1; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c3-valuebox { display: flex; align-items: center; gap: 6px; }
 .c3-valuebox span { color: var(--muted); }
 .c3-value { width: 96px; padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-variant-numeric: tabular-nums; }
 .c3-snap { display: inline-grid; place-items: center; width: 30px; height: 28px; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; color: var(--muted); }
-.c3-snap.on { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.c3-snap.on { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
 .c3-step { padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
 
 /* tooltip, menu */
@@ -192,6 +239,12 @@ button, input, select { font: inherit; color: inherit; }
 /* in a frame, and narrow */
 .c3-embed .c3-bar { min-height: 38px; padding: 3px 6px; }
 .c3-embed .c3-panel { width: 210px; }
+.c3-narrow, .c3-stepsheet { display: none; }
+.c3-stdock { display: grid; gap: 8px; font-size: 13px; }
+.c3-stdock p { margin: 0; }
+.c3-stdock hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
+.c3-stdock .c3-steps small { font-weight: 400; color: var(--muted); }
+.c3-stdock .c3-steps small.c3-good { color: var(--ok); }
 @media (max-width: 760px) {
   .c3-bar .c3-b span { display: none; }
   .c3-valuebox span { display: none; }
@@ -205,7 +258,7 @@ button, input, select { font: inherit; color: inherit; }
   .c3-tools .c3-b span { font-size: 10px; }
 }
 @media (max-width: 560px) {
-  .c3-tools { width: 50px; grid-template-columns: 1fr; }
+  .c3-tools { width: 50px; grid-template-columns: minmax(0, 1fr); }
   .c3-tools .c3-b span { display: none; }
   .c3-modes button, .c3-views button { padding: 4px 6px; font-size: 12px; }
   .c3-views [data-view="persp"] { display: none; }
@@ -244,12 +297,13 @@ button, input, select { font: inherit; color: inherit; }
 .c3-layers svg { display: block; }
 .c3-phase { display: grid; gap: 4px; font-size: 12px; }
 .c3-phase input { width: 100%; }
-.c3-timeline { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 5; width: min(780px, calc(100% - 20px)); display: grid; grid-template-columns: auto auto auto 1fr auto auto auto; align-items: center; gap: 6px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,.18); font-size: 13px; }
+.c3-timeline { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 5; width: min(860px, calc(100% - 20px)); display: grid; grid-template-columns: auto auto auto 1fr auto auto auto auto; align-items: center; gap: 6px 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,.18); font-size: 13px; }
+.c3-timeline[hidden] { display: none; }
 .c3-timeline select { padding: 3px 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font-size: 12px; }
 .c3-tl-btn { width: 30px; height: 30px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); cursor: pointer; }
 .c3-tl-btn:hover { background: var(--hover); }
 .c3-tl-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
-.c3-tl-play { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); border-color: var(--accent); color: #fff; }
+.c3-tl-play { width: 36px; height: 36px; border-radius: 50%; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .c3-tl-play:hover { background: var(--accent); filter: brightness(1.08); }
 .c3-tl-track { display: grid; gap: 3px; min-width: 0; }
 .c3-tl-track input { width: 100%; margin: 0; }
@@ -260,6 +314,49 @@ button, input, select { font: inherit; color: inherit; }
 .c3-tl-cap b { color: var(--accent); font-variant-numeric: tabular-nums; }
 .c3-tl-cap span { font-weight: 600; }
 .c3-tl-cap small { display: block; font-size: 12.5px; color: var(--muted); font-weight: 400; }
+/* a phone: the track on a row of its own, under the buttons */
+@media (max-width: 620px) { .c3-tl-track { grid-column: 1 / -1; grid-row: 2; } .c3-timeline select { grid-column: 5; } }
+.c3-tl-video { width: auto; gap: 5px; grid-auto-flow: column; padding: 0 9px; font: inherit; font-size: 12.5px; white-space: nowrap; }
+@media (max-width: 620px) { .c3-tl-video { width: 30px; padding: 0; } .c3-tl-video span { display: none; } }
+/* a narrow view (a panel open beside it), not only a phone: the video button by its icon, then the track on a row of its own */
+.c3-view { container-type: inline-size; }
+@container (max-width: 760px) { .c3-tl-video { width: 30px; padding: 0; } .c3-tl-video span { display: none; } }
+@container (max-width: 520px) { .c3-tl-track { grid-column: 1 / -1; grid-row: 2; } .c3-timeline select { grid-column: 5; } }
+/* the phases as a video (film.js): a dialog over the whole tool while it is made */
+.c3-film-shade { position: absolute; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 12px; background: rgba(15,18,24,.38); }
+.c3-film { width: min(440px, 100%); max-height: 100%; overflow: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); box-shadow: 0 14px 40px rgba(0,0,0,.28); font-size: 13px; }
+.c3-film h2 { margin: 0; font-size: 15px; }
+.c3-film p { margin: 0; line-height: 1.45; }
+.c3-film [hidden] { display: none !important; }
+.c3-film-set { display: grid; gap: 8px; }
+.c3-film-set > label:not(.c3-film-ck) { display: grid; gap: 3px; font-weight: 600; font-size: 12.5px; }
+.c3-film select, .c3-film input[type="text"] { padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--text); font: inherit; font-weight: 400; }
+.c3-film-ck { display: flex; align-items: baseline; gap: 7px; line-height: 1.35; cursor: pointer; }
+.c3-film-ck input { flex: none; margin: 0; transform: translateY(1px); }
+.c3-film-est { color: var(--muted); font-size: 12.5px; }
+.c3-film-est.c3-bad { color: var(--bad); }
+.c3-film-run { display: grid; gap: 5px; }
+.c3-film-run b { font-weight: 600; overflow-wrap: anywhere; }
+.c3-film-run progress { width: 100%; height: 10px; accent-color: var(--accent); }
+.c3-film-run small { color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.3em; }
+.c3-film-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.c3-film-btns button { min-height: 34px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }
+.c3-film-btns .c3-film-go { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.c3-film-btns button:disabled { opacity: .45; cursor: default; }
+.c3-film button:focus-visible, .c3-film select:focus-visible, .c3-film input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* a tool's line for a finger: what to do, and what the keys would (a small screen, or one with no mouse) */
+.c3-toolline { display: none; }
+@media (max-width: 620px), (pointer: coarse) {
+  .c3-toolline:not([hidden]) { position: absolute; left: 8px; right: 8px; bottom: calc(8px + var(--film, 0px)); z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; max-width: 640px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+  .c3-toolline p { flex: 1 1 200px; margin: 0; } .c3-toolline > div { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+  .c3-toolline .c3-mini { min-height: 36px; margin: 0; padding: 2px 12px; font-size: 13px; }
+  .c3-tooling .c3-hint { visibility: hidden; }
+}
+/* a message over the sheet or the dock that lies on the view */
+@media (max-width: 760px) { .c3:not(.c3-embed) .c3-main:has(> .c3-dock:not([hidden])) .c3-toast { bottom: calc(45% + 10px); } }
+@media (max-width: 620px) { .c3:not(.c3-embed)[data-sheet] .c3-toast { bottom: calc(45% + 10px); } }
+/* no Shift key on a touch screen */
+@media (pointer: coarse) { .c3-lib > small { display: none; } }
 
 /* the notes on a section: level marks, a dimension chain, grid lines, the title */
 .c3-secnotes { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: visible; font: 11px system-ui, sans-serif; }
@@ -269,5 +366,67 @@ button, input, select { font: inherit; color: inherit; }
 .c3-secnotes .lv.ground path { fill: #7a6141; } .c3-secnotes .dimt { font-size: 10px; }
 .c3-secnotes .axis { stroke: #8a6fd0; stroke-width: 1; stroke-dasharray: 10 3 2 3; } .c3-secnotes .axb { fill: var(--panel); stroke: #8a6fd0; stroke-width: 1.5; }
 .c3-secnotes .axt { font-weight: 700; } .c3-secnotes .rule { font-size: 10.5px; font-style: italic; } .c3-secnotes .title { font-size: 14px; font-weight: 700; letter-spacing: .06em; }
+.c3-sky .c3-secnotes, .c3-sky .c3-north { --text: #1b1f27; --bg: #ffffff; --panel: #ffffff; }
 .c3-stmenu, .c3-stylebox { max-height: calc(100% - 16px); overflow-y: auto; box-sizing: border-box; }
-.c3-gridbtn[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
+.c3-gridbtn[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent-soft); }
+
+/* the route (the project's steps in the top bar) and the docked panel beside the tools */
+.c3-route { display: flex; gap: 2px; }
+.c3-lesson .c3-route, .c3-lesson .c3-dock { display: none; }
+.c3-old { display: contents; }
+.c3-project:empty { display: none; }
+.c3-badge { font-style: normal; }
+.c3-route [aria-expanded="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+.c3-badge { min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--hover); font: 600 11px/16px system-ui, sans-serif; text-align: center; }
+.c3-badge[data-tone="bad"] { background: var(--bad); color: var(--on-bad); }
+.c3-dock { flex: none; width: 320px; min-width: 0; background: var(--panel); border-right: 1px solid var(--line); }
+.c3-dockpanel { height: 100%; display: flex; flex-direction: column; }
+.c3-dockpanel > header { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+.c3-dockpanel h2 { margin: 0; font-size: 14px; outline: none; }
+.c3-dockpanel h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.c3-dockbody { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 12px; }
+/* a bar too narrow for its buttons is moved sideways (not in a frame, whose bar is short) */
+@media (max-width: 1100px) { .c3:not(.c3-embed) .c3-bar { overflow-x: auto; scrollbar-width: none; } .c3:not(.c3-embed) .c3-bar > :not(.c3-sp) { flex: none; } }
+/* narrow: the panel is a sheet over the lower part of the view; the route keeps its words, it has no icons */
+@media (max-width: 760px) {
+  .c3-bar .c3-route .c3-b span { display: inline; }
+  .c3:not(.c3-embed) .c3-main { position: relative; }
+  .c3-dock { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; width: auto; z-index: 7; border: 0; border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.12); }
+}
+/* the full tool in a narrower window: the tools as one column of icons (their names in the tooltips) */
+@media (max-width: 1100px) {
+  .c3:not(.c3-embed) .c3-panel { width: 220px; }
+  .c3:not(.c3-embed) .c3-tools { width: 52px; grid-template-columns: minmax(0, 1fr); }
+  .c3:not(.c3-embed) .c3-tools .c3-b { height: 34px; padding: 0; justify-content: center; }
+  .c3:not(.c3-embed) .c3-tools .c3-b span { display: none; }
+  .c3:not(.c3-embed) .c3-set { padding: 5px 0; margin: 2px 0 6px; font-size: 10px; text-align: center; text-align-last: center; appearance: none; }
+  .c3:not(.c3-embed) .c3-props label.c3-row { grid-template-columns: 76px minmax(0, 1fr); }
+  .c3:not(.c3-embed) .c3-secbar input[type=range] { width: 52px; }
+}
+/* a phone: the view alone, and a bar that brings one part at a time over its lower part */
+@media (max-width: 620px) {
+  .c3:not(.c3-embed) .c3-narrow { display: flex; flex: none; order: 3; background: var(--panel); border-top: 1px solid var(--line); }
+  .c3-narrow button { flex: 1; display: grid; justify-items: center; gap: 1px; padding: 6px 2px; border: 0; background: none; color: var(--muted); font-size: 11px; cursor: pointer; }
+  .c3-narrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .c3-narrow button[aria-pressed="true"] { color: var(--accent-ink); background: var(--accent-soft); }
+  .c3:not(.c3-embed) .c3-tools, .c3:not(.c3-embed) .c3-panel, .c3:not(.c3-embed) .c3-stepsheet { position: absolute; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 45%; z-index: 7; border: 0; border-top: 1px solid var(--line); box-shadow: 0 -4px 16px rgba(0,0,0,.12); background: var(--panel); }
+  .c3:not(.c3-embed):not([data-sheet="tools"]) .c3-tools, .c3:not(.c3-embed):not([data-sheet="tree"]):not([data-sheet="props"]) .c3-panel, .c3:not([data-sheet="steps"]) .c3-stepsheet { display: none; }
+  .c3:not(.c3-embed)[data-sheet="tools"] .c3-tools { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); padding: 8px; }
+  .c3:not(.c3-embed)[data-sheet="tools"] .c3-tools .c3-b { height: auto; min-height: 48px; padding: 5px 2px 4px; }
+  .c3:not(.c3-embed)[data-sheet="tools"] .c3-tools .c3-b span { display: block; font-size: 11px; }
+  .c3:not(.c3-embed)[data-sheet="tools"] .c3-set { font-size: 13px; padding: 6px; appearance: auto; }
+  /* (the view bar scrolls sideways, all of its views in it) */
+  .c3:not(.c3-embed) .c3-views { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .c3:not(.c3-embed) .c3-views > * { flex: none; }
+  .c3:not(.c3-embed) .c3-views [data-view="persp"] { display: block; }
+  .c3:not(.c3-embed) .c3-value { width: 60px; }
+  .c3:not(.c3-embed)[data-sheet="tree"] .c3-panel, .c3:not(.c3-embed)[data-sheet="props"] .c3-panel { display: flex; }
+  .c3[data-sheet="tree"] .c3-propbox, .c3[data-sheet="props"] .c3-treebox, .c3:not(.c3-embed) .c3-split { display: none; }
+  .c3[data-sheet="tree"] .c3-treebox { flex: 1; }
+  .c3:not(.c3-embed)[data-sheet="steps"] .c3-stepsheet { display: grid; align-content: start; gap: 4px; padding: 10px; overflow-y: auto; }
+  .c3-stepsheet button { display: grid; gap: 1px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); text-align: left; cursor: pointer; }
+  .c3-stepsheet small { color: var(--muted); font-size: 12px; }
+  .c3:not(.c3-embed) .c3-selchip { max-width: 100%; flex: 1; }
+  .c3:not(.c3-embed) .c3-selchip:not([hidden]) + .c3-hint { display: none; }
+  .c3:not(.c3-embed) .c3-props label.c3-row { grid-template-columns: 120px minmax(0, 1fr); }
+}

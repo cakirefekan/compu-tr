@@ -557,13 +557,35 @@ export function outlineOf(polys, tol = 1) {
   tol = num(tol, 1) > 0 ? num(tol, 1) : 1;
   const cs = chains(polys, tol);
   const loops = cs.filter(c => c.closed && c.pts.length > 2).map(c => ccw(c.pts));
-  loops.push(...outerFaces(cs, tol));
+  return largest([...loops, ...outerFaces(cs, tol)], tol);
+}
+function largest(loops, tol) {
   let best = null, ba = 0;
   for (const L of loops) {
     const q = straighten(dedupe(L, true, Math.min(0.01, tol / 10)), true), a = area2(q) / 2;
     if (q.length > 2 && a > ba + 1e-9) { best = q; ba = a; }
   }
   return best;
+}
+// The outline of a frame: beams run whole along their grid lines, so they cross and meet between their ends. Each
+// is split where another meets it, what ends free (a cantilever) is left out, and the rest walked round: an L or a
+// U is found as well as a rectangle. segs: [{a, b}]
+export function frameOutline(segs, tol = 1) {
+  const S = segs.filter(s => dist(s.a, s.b) > tol), parts = [];
+  for (const s of S) {
+    const d = sub(s.b, s.a), L2 = dot(d, d), at = [0, 1];
+    for (const o of S) if (o !== s) {
+      const x = segX(s.a, s.b, o.a, o.b, tol / Math.sqrt(L2)); if (x) at.push(x.t);
+      for (const q of [o.a, o.b]) if (pointSegDist(q, s.a, s.b) <= tol) at.push(dot(sub(q, s.a), d) / L2);
+    }
+    const ts = at.map(t => Math.max(0, Math.min(1, t))).sort((a, b) => a - b).filter((t, i, l) => !i || (t - l[i - 1]) * Math.sqrt(L2) > tol);
+    if (ts.at(-1) < 1) ts[ts.length - 1] = 1;
+    for (let i = 0; i + 1 < ts.length; i++) parts.push([add(s.a, mul(d, ts[i])), add(s.a, mul(d, ts[i + 1]))]);
+  }
+  let kept = parts, n;
+  do { n = kept.length; kept = kept.filter((q, i, l) => q.every(e => l.some((o, j) => j !== i && o.some(r => dist(e, r) <= 2 * tol)))); } while (kept.length < n);
+  // (not through chains(): it would join the pieces again and drop the points where beams meet)
+  return largest(outerFaces(kept.map(pts => ({ pts, closed: false })), tol), tol);
 }
 // the outer boundary of each connected graph of lines (nodes: ends and corners within tol)
 function outerFaces(cs, tol) {

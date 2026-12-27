@@ -5,6 +5,14 @@
 // make(type, params) -> [{part, mesh, color, opacity?, smooth?}] (smooth: the part's softening angle)
 import * as M from "./mesh.js";
 
+// the library's items under their headings (strings.js: libg_..., lib_...)
+export const LIB_GROUPS = [["openings", ["window", "door"]], ["wet", ["wc", "basin", "mirror", "shower", "bath", "washer"]], ["kitchen", ["counter", "sink", "dishwasher", "hob", "hood", "wallcab", "fridge"]],
+  ["living", ["table", "chair", "sofa", "coffeetable", "tvunit", "rug", "shelf", "shoecab", "radiator"]], ["sleep", ["bed", "nightstand", "wardrobe", "desk"]], ["light", ["ceilinglight", "pendant"]], ["plants", ["plant", "shrub", "tree"]], ["stairs", ["stairs"]]];
+// Sizes that follow from what the item stands in are not asked of the reader: out (the facade's coats on the
+// window's wall), floor (the screed and the finish a door's threshold stands on), finish (the plaster its frame covers)
+const DERIVED = new Set(["out", "floor", "finish"]);
+export const shownSizes = (params) => Object.keys(params).filter(k => !DERIVED.has(k) && (typeof params[k] !== "string" || DOOR_OPTIONS[k]));
+
 const move = (m, d) => ({ v: m.v.map(p => M.add(p, d)), f: m.f });
 // a box from its lowest corner and its size
 const block = (x, y, z, w, d, h) => move(M.box(w, d, h), [x + w / 2, y + d / 2, z]);
@@ -92,7 +100,8 @@ const CERAMIC = "#f5f6f5", WOOD = "#b98a5e", DARK = "#5b4636", WHITE = "#eeeae2"
 
 export const ITEMS = {
   window: {
-    kind: "wall", params: { width: 120, height: 120, sill: 90, frame: 6, depth: 20, panes: 2, out: 0 },
+    // sill: from the finished floor; floor: how much higher that is than the storey's level (0 until it is laid)
+    kind: "wall", params: { width: 120, height: 120, sill: 90, frame: 6, depth: 20, panes: 2, out: 0, floor: 0 },
     make({ width: w, height: h, frame: t, depth: d, panes, out = 0 }) {
       const n = Math.max(1, Math.min(6, Math.round(panes))), fd = Math.min(d, 8), y0 = -fd / 2;
       const bars = [block(-w / 2, y0, 0, w, fd, t), block(-w / 2, y0, h - t, w, fd, t), block(-w / 2, y0, t, t, fd, h - 2 * t), block(w / 2 - t, y0, t, t, fd, h - 2 * t)];
@@ -606,7 +615,7 @@ export const paramsOf = (type, params) => {
   for (const k of Object.keys(p)) {
     if (!params || params[k] == null) continue;
     if (typeof p[k] === "string") { if (typeof params[k] === "string" && params[k]) p[k] = params[k]; }
-    else if (Number(params[k]) > 0) p[k] = Number(params[k]);
+    else if (Number(params[k]) > 0 || (k === "sill" && Number(params[k]) === 0)) p[k] = Number(params[k]);
   }
   return p;
 };
@@ -616,6 +625,9 @@ export function make(type, params) {
   const p = paramsOf(type, params);
   return item.make(p).map(x => ({ ...x, params: p }));
 }
-export const keyOf = (type, params) => type + ":" + Object.entries(paramsOf(type, params)).map(([k, v]) => k + "=" + (typeof v === "string" ? v : Math.round(v * 1000) / 1000)).join(",");
+// (a window's floor is where it stands, not what it is: it makes no other type of it)
+export const keyOf = (type, params) => type + ":" + Object.entries(paramsOf(type, params)).filter(([k]) => type !== "window" || k !== "floor").map(([k, v]) => k + "=" + (typeof v === "string" ? v : Math.round(v * 1000) / 1000)).join(",");
 // a door's options, for the panel
+// the pieces that stand with their back (+y) against a wall
+export const BACKED = new Set(["sofa", "bed", "wardrobe", "shelf", "counter", "wc", "basin", "shower", "bath", "sink", "hob", "fridge", "wallcab", "hood", "nightstand", "desk", "tvunit", "shoecab", "mirror", "washer", "radiator", "dishwasher"]);
 export const DOOR_OPTIONS = { leaf: ["single", "double", "sliding"], hinge: ["left", "right"], swing: ["in", "out"], form: ["round", "spread", "column", "cone", "ball", "hedge", "panel", "towel"] };

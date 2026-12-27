@@ -44,7 +44,7 @@ if (!$file || !str_starts_with($file, $root) || !is_file($file)) {
 }
 $types = ['html' => 'text/html; charset=utf-8', 'js' => 'text/javascript; charset=utf-8', 'mjs' => 'text/javascript; charset=utf-8',
     'css' => 'text/css; charset=utf-8', 'json' => 'application/json', 'wasm' => 'application/wasm', 'svg' => 'image/svg+xml',
-    'png' => 'image/png', 'txt' => 'text/plain; charset=utf-8'];
+    'png' => 'image/png', 'txt' => 'text/plain; charset=utf-8', 'ttf' => 'font/ttf'];
 header('Content-Type: ' . ($types[strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? 'application/octet-stream'));
 readfile($file);
 return true;

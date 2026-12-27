@@ -208,4 +208,14 @@ assert.equal(P.lineX([0, 0], [1, 0], [0, 1], [1, 1]), null);
   assert.equal(P.fillet(A, { a: [0, 10], b: [200, 10] }, 5), null);
 }
 
+// the outline of a frame whose beams run whole along their lines: an L, a rectangle, a free end left out
+{
+  const S = (l) => l.map(([a, b]) => ({ a, b })), area = (r) => Math.abs(P.signedArea(r)) / 1e4;
+  const L = S([[[0, 0], [1250, 0]], [[0, 350], [1250, 350]], [[0, 800], [800, 800]], [[0, 0], [0, 800]], [[400, 0], [400, 800]], [[800, 0], [800, 800]], [[1250, 0], [1250, 350]]]);
+  const o = P.frameOutline(L); assert.equal(o.length, 6); assert.ok(Math.abs(area(o) - (12.5 * 3.5 + 8 * 4.5)) < 1e-6);
+  assert.equal(P.frameOutline([...L, { a: [1250, 0], b: [1450, 0] }]).length, 6);
+  assert.ok(Math.abs(area(P.frameOutline(S([[[-50, 0], [650, 0]], [[-50, 400], [650, 400]], [[0, -50], [0, 450]], [[600, -50], [600, 450]]]))) - 24) < 1e-6);
+  assert.equal(P.frameOutline(S([[[0, 0], [500, 0]], [[500, 0], [500, 500]]])), null);
+}
+
 console.log("plan2d: ok");

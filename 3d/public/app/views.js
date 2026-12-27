@@ -1,0 +1,206 @@
+// 3d.compu.tr: what the view shows. In the view bar: Göster (which categories, which storeys: ed.setViewFilter, a look,
+// never written on the things), Görünümler (saved views: scene.doc.views, {id, name, thumb, ...ed.captureView()}; P4's
+// perspective sheets read them by id), and under it a chip for whatever is not as usual (a phase, the raw look, a
+// section, a filter, hidden things, the storey the reader is in), each with a cross that puts it back.
+//   filterText(filter, scene, words, ui) -> what a filter shows, in words; pure
+//   nextFilter(filter, what, key, only, all) -> the filter after a chip was pressed; pure
+import { CATS, classify } from "./classify.js";
+import * as SC from "./scene.js";
+import * as U from "./units.js";
+
+export const css = true;
+export const MAX_VIEWS = 40;
+export const WORDS = {
+  tr: {
+    show: "Göster", show_tip: "Görünümde neler dursun: kategoriler ve katlar. Yalnız bakışı değiştirir: plan çizimi (SVG), denetim ve dosya aynı kalır; PNG, görünümün kendisidir.",
+    cats: "Kategoriler", cats_note: "Tıklayın: aç, kapat. Alt ile ya da çift tıklayın: yalnız o kalsın.", storeys: "Katlar", all: "Hepsi", none_on: "Katsız öğeler", only: "Yalnız {n}", back: "Hepsini göster", isolate: "Yalnız seçileni göster", hidden_line: "{n} nesne gizli", unhide: "Gizlenenleri göster",
+    views: "Görünümler", views_tip: "Kamerayı, kesiti, duvar görünümünü, aşamayı, katı ve süzgeci birlikte saklar; tıklayınca aynısına döner.", save: "Bu görünümü sakla", empty: "Henüz saklanmış görünüm yok. Kamerayı ve kesiti ayarlayın, sonra saklayın.",
+    name: "Görünüm {n}", update: "Güncelle", rename: "Yeniden adlandır", del: "Sil", menu: "{n}: güncelle, adlandır, sil", updated: "Görünüm güncellendi", full: "En çok 40 görünüm saklanır. Önce birini silin.", new_name: "Yeni ad", apply: "{n}: bu görünüme git",
+    chips: "Görünümde olağan dışı olanlar", off: "Kaldır: {n}", phase: "Aşama {n} / {m}", section: "Kesit {a} {p}", maquette: "Maket", only_these: "Yalnız {n}", without: "{n} gizlendi", things: "{n} nesne", some_cats: "{n} kategori", hidden: "{n} nesne gizli", inside: "{n} içindesiniz",
+    cmd_only: "Yalnız seçileni göster", cmd_hide: "Seçileni gizle ya da göster", cmd_all: "Her şeyi göster", group: "Görünüm",
+  },
+  en: {
+    show: "Show", show_tip: "What stands in the view: categories and storeys. It changes the look only: the plan drawing (SVG), the checks and the file stay the same; a PNG is the view as it is.",
+    cats: "Categories", cats_note: "Click: on, off. Alt+click or double click: only that one.", storeys: "Storeys", all: "All", none_on: "On no storey", only: "Only {n}", back: "Show everything", isolate: "Show only the selection", hidden_line: "{n} hidden", unhide: "Show the hidden ones",
+    views: "Views", views_tip: "Keeps the camera, the section, the wall look, the phase, the storey and the filter together; a click goes back to the same.", save: "Save this view", empty: "No saved views yet. Set the camera and the section, then save.",
+    name: "View {n}", update: "Update", rename: "Rename", del: "Delete", menu: "{n}: update, rename, delete", updated: "View updated", full: "At most 40 views are kept. Delete one first.", new_name: "New name", apply: "{n}: go to this view",
+    chips: "What is not as usual in the view", off: "Remove: {n}", phase: "Phase {n} / {m}", section: "Section {a} {p}", maquette: "Maquette", only_these: "Only {n}", without: "{n} left out", things: "{n} objects", some_cats: "{n} categories", hidden: "{n} hidden", inside: "Inside {n}",
+    cmd_only: "Show only the selection", cmd_hide: "Hide or show the selection", cmd_all: "Show everything", group: "View",
+  },
+};
+
+// a chip pressed: null is everything; with all of them on again it is null once more, and the last one cannot go
+export function nextFilter(f, what, key, only, all) {
+  const cur = f && f[what] ? f[what].filter(k => all.includes(k)) : all, was = cur.includes(key);
+  let l = only ? (was && cur.length === 1 ? all : [key]) : was ? cur.filter(k => k !== key) : all.filter(k => k === key || cur.includes(k));
+  if (!l.length) l = all;
+  const next = { cats: f?.cats || null, storeys: f?.storeys || null, ids: f?.ids || null, [what]: l.length === all.length ? null : l };
+  return next.cats || next.storeys || next.ids ? next : null;
+}
+export function filterText(f, scene, w, ui, present = Object.keys(CATS)) {
+  if (!f) return "";
+  const by = new Map(scene.objects.map(o => [o.id, o])), L = ui === "en" ? "en" : "tr", cat = (c) => CATS[c]?.[L] || c, out = [];
+  if (f.ids) { const l = f.ids.filter(id => by.has(id)); out.push(w.only_these.replace("{n}", () => (l.length === 1 ? by.get(l[0]).name : U.one(w.things.replace("{n}", l.length))))); }
+  if (f.cats) {
+    const on = present.filter(c => f.cats.includes(c)), off = present.filter(c => !f.cats.includes(c));
+    out.push(on.length <= 2 && on.length ? w.only_these.replace("{n}", on.map(cat).join(", ")) : off.length <= 2 && off.length ? w.without.replace("{n}", off.map(cat).join(", ")) : w.only_these.replace("{n}", w.some_cats.replace("{n}", on.length)));
+  }
+  if (f.storeys) { const n = f.storeys.map(id => (id ? by.get(id)?.name : w.none_on)).filter(Boolean).join(", "); out.push(out.length ? n : w.only_these.replace("{n}", () => n)); }
+  return out.filter(Boolean).join(" · ");
+}
+
+export function mount(ctx) {
+  const { ed, ui, s, esc, icon, root } = ctx, w = WORDS[ui], bar = root.querySelector(".c3-views"), top = root.querySelector(".c3-vtop"); if (!bar) return;
+  const L = ui === "en" ? "en" : "tr", obj = (id) => ed.scene.objects.find(o => o.id === id);
+  const button = (k, label, tip, ic) => { const b = document.createElement("button"); b.type = "button"; b.className = "c3-vwbtn"; b.dataset.vw = k; b.dataset.tipraw = tip; b.setAttribute("aria-label", label); b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false"); b.innerHTML = icon(ic) + `<span>${esc(label)}</span>`; bar.insertBefore(b, bar.querySelector('[data-act="frame"]')); return b; };
+  const pop = (k, label) => { const p = document.createElement("div"); p.className = "c3-vwpop"; p.dataset.vwpop = k; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", label); root.append(p); return p; };
+  const pops = { show: { b: button("show", w.show, w.show_tip, "filter"), p: pop("show", w.show), draw: drawShow }, views: { b: button("views", w.views, w.views_tip, "camera"), p: pop("views", w.views), draw: drawViews } };
+  const chips = document.createElement("div"); chips.className = "c3-vwchips"; chips.setAttribute("role", "group"); chips.setAttribute("aria-label", w.chips); top.append(chips);
+
+  // ---------- the two panels ----------
+  let current = "", menuOf = "", naming = "", maquette = false;
+  function open(k) {
+    if (current) close(false);
+    current = k; menuOf = naming = ""; const { b, p, draw } = pops[k];
+    p.hidden = false; b.setAttribute("aria-expanded", "true"); draw();
+    const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect(), vr = ctx.view.getBoundingClientRect();
+    p.style.top = r.bottom - rr.top + 6 + "px"; p.style.maxHeight = vr.bottom - r.bottom - 16 + "px";
+    p.style.left = Math.max(4, Math.min(r.left - rr.left, rr.width - p.offsetWidth - 6)) + "px";
+    p.querySelector("button, input")?.focus({ preventScroll: true });
+  }
+  function close(back) {
+    if (!current) return;
+    const { b, p } = pops[current]; current = ""; p.hidden = true; b.setAttribute("aria-expanded", "false");
+    if (back) b.focus({ preventScroll: true });
+  }
+  for (const [k, { b, p }] of Object.entries(pops)) {
+    b.addEventListener("click", (e) => { e.stopPropagation(); if (current === k) close(!e.detail); else open(k); });
+    p.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { if (naming || menuOf) { const id = naming || menuOf; naming = menuOf = ""; drawViews(); p.querySelector(`[data-vwid="${id}"] [data-v="menu"]`)?.focus(); } else close(true); }
+      else if (["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight"].includes(e.key) && !e.target.matches("input")) { const l = [...p.querySelectorAll("button")], i = l.indexOf(document.activeElement); l[(i + (/Down|Right/.test(e.key) ? 1 : l.length - 1)) % l.length]?.focus(); }
+      else return;
+      e.preventDefault(); e.stopPropagation();
+    });
+  }
+  // (Show stays open while the view is turned: chips are tried one after another)
+  document.addEventListener("pointerdown", (e) => { if (!current) return; const { b, p } = pops[current]; if (p.contains(e.target) || b.contains(e.target) || (current === "show" && ctx.view.contains(e.target) && !e.target.closest("button, select"))) return; close(false); }, true);
+  // drawn again, the focus stays on the button that had it
+  const redraw = (p, html) => { const a = p.contains(document.activeElement) && document.activeElement, key = a && (a.dataset.k || a.dataset.v) && [a.dataset.v || "", a.dataset.k || "", a.closest("[data-vwid]")?.dataset.vwid || ""].join("|"); p.innerHTML = html; if (key) (([...p.querySelectorAll("[data-v]")].find(x => [x.dataset.v || "", x.dataset.k || "", x.closest("[data-vwid]")?.dataset.vwid || ""].join("|") === key)) || p.querySelector("button"))?.focus({ preventScroll: true }); };
+
+  // ---------- Göster ----------
+  const present = () => { const l = new Set([...classify(ed.scene).entries()].filter(([id]) => !["storey", "building"].includes(obj(id)?.kind)).map(([, c]) => c.cat)); return Object.keys(CATS).filter(c => l.has(c)); };
+  const storeys = () => ed.scene.objects.filter(o => o.kind === "storey").sort((a, b) => (b.elevation || 0) - (a.elevation || 0));
+  const hiddenOnes = () => ed.scene.objects.filter(o => o.hidden);
+  function drawShow() {
+    if (current !== "show") return;
+    const f = ed.viewFilter, st = storeys(), hid = hiddenOnes().length, on = (l, k) => !l || l.includes(k);
+    const chip = (v, k, label, p) => `<button type="button" class="c3-vwchip" data-v="${v}" data-k="${esc(k)}" aria-pressed="${p}">${esc(label)}</button>`;
+    redraw(pops.show.p, `<b>${esc(w.cats)}</b><p class="c3-muted">${esc(w.cats_note)}</p><div class="c3-vwset">${present().map(c => chip("cat", c, CATS[c][L], on(f?.cats, c))).join("")}</div>
+      ${st.length ? `<b>${esc(w.storeys)}</b><div class="c3-vwset">${chip("st", "*", w.all, !f?.storeys)}${st.map(o => chip("st", o.id, o.name, !!f?.storeys && f.storeys.includes(o.id))).join("")}</div>` : ""}
+      <div class="c3-vwset">${ed.selection.length ? `<button type="button" class="c3-mini" data-v="only">${esc(w.isolate)}</button>` : ""}${f ? `<button type="button" class="c3-mini" data-v="all">${esc(w.back)}</button>` : ""}</div>
+      ${hid ? `<p class="c3-vwhid">${esc(w.hidden_line.replace("{n}", hid))} <button type="button" class="c3-mini" data-v="unhide">${esc(w.unhide)}</button></p>` : ""}`);
+  }
+  const showAll = () => { ed.setViewFilter(null); const l = hiddenOnes(); if (l.length) ed.setHiddenMany(l.map(o => o.id), false); };
+  pops.show.p.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-v]"); if (!b) return;
+    const f = ed.viewFilter, k = b.dataset.k;
+    if (b.dataset.v === "cat") {
+      // (a double tap does what Alt does: a phone has no Alt. The first tap has already turned it off or on)
+      if (e.detail === 2 && !e.altKey) ed.setViewFilter({ storeys: f?.storeys, ids: f?.ids, cats: [k] });
+      else ed.setViewFilter(nextFilter(f, "cats", k, e.altKey, present()));
+    }
+    else if (b.dataset.v === "st") {
+      // a storey is chosen, not taken away: one is looked at; with Shift or Cmd a second one beside it
+      const many = e.shiftKey || e.metaKey || e.ctrlKey, cur = f?.storeys || [], l = k === "*" ? null : many ? (cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]) : [k];
+      ed.setViewFilter({ cats: f?.cats, ids: f?.ids, storeys: l && l.length ? l : null });
+    }
+    else if (b.dataset.v === "only") only();
+    else if (b.dataset.v === "all") ed.setViewFilter(null);
+    else if (b.dataset.v === "unhide") ed.setHiddenMany(hiddenOnes().map(o => o.id), false);
+    drawShow();
+  });
+  const only = () => { const ids = [...new Set(ed.selection.map(x => x.id))]; if (ids.length) ed.setViewFilter({ ids }); };
+  const hideSel = () => { const l = [...new Set(ed.selection.map(x => x.id))].map(obj).filter(Boolean); if (l.length) ed.setHiddenMany(l.map(o => o.id), !l.every(o => o.hidden)); };
+
+  // ---------- Görünümler ----------
+  const views = () => (Array.isArray(ed.scene.doc?.views) ? ed.scene.doc.views.filter(v => v && typeof v === "object" && v.id) : []);
+  // (a picture without the selection's orange lines)
+  const thumb = () => { const o = ed._overlay, was = o.visible; o.visible = false; try { return ed.thumbnail(160); } finally { o.visible = was; ed.resize(); } };
+  const record = () => ({ ...ed.captureView(), thumb: thumb() });
+  const put = (list) => ed.setDoc("views", list);
+  function save() {
+    const l = views(); if (l.length >= MAX_VIEWS) { ctx.toast(w.full, true); return; }
+    let n = l.length + 1; while (l.some(v => v.name === w.name.replace("{n}", n))) n++;
+    const v = { id: SC.newId("v"), name: w.name.replace("{n}", n), ...record() };
+    if (put([...l, v]) !== false) { naming = v.id; drawViews(); focusName(); }
+  }
+  const focusName = () => { const i = pops.views.p.querySelector("input"); i?.focus({ preventScroll: true }); i?.select(); };
+  const picture = (v) => (typeof v.thumb === "string" && /^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(v.thumb) ? `<img alt="" src="${v.thumb}">` : `<span class="c3-vwnopic">${icon("camera")}</span>`);
+  function drawViews() {
+    if (current !== "views") return;
+    const l = views();
+    redraw(pops.views.p, `<button type="button" class="c3-mini c3-vwsave" data-v="save">+ ${esc(w.save)}</button>${l.length ? `<ul class="c3-vwlist">${l.map(v => `<li data-vwid="${esc(v.id)}">
+      <button type="button" class="c3-vwgo" data-v="go" aria-label="${esc(w.apply.replace("{n}", () => v.name))}">${picture(v)}${naming === v.id ? "" : `<span>${esc(v.name)}</span>`}</button>
+      ${naming === v.id ? `<input value="${esc(v.name)}" maxlength="60" aria-label="${esc(w.new_name)}">` : `<button type="button" class="c3-eye" data-v="menu" aria-expanded="${menuOf === v.id}" aria-label="${esc(w.menu.replace("{n}", () => v.name))}">⋯</button>`}
+      ${menuOf === v.id ? `<div><button type="button" class="c3-mini" data-v="update">${esc(w.update)}</button><button type="button" class="c3-mini" data-v="rename">${esc(w.rename)}</button><button type="button" class="c3-mini" data-v="del">${esc(w.del)}</button></div>` : ""}</li>`).join("")}</ul>` : `<p class="c3-muted">${esc(w.empty)}</p>`}`);
+  }
+  const apply = (id) => { const v = views().find(x => x.id === id); if (v) ed.applyView(v); };
+  pops.views.p.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-v]"), id = e.target.closest("[data-vwid]")?.dataset.vwid, l = views(); if (!b) return;
+    const k = b.dataset.v;
+    if (k === "save") save();
+    else if (k === "go") { apply(id); close(!e.detail); if (e.detail) ed.canvas.focus({ preventScroll: true }); }
+    else if (k === "menu") { menuOf = menuOf === id ? "" : id; drawViews(); }
+    else if (k === "update") { menuOf = ""; if (put(l.map(v => (v.id === id ? { id, name: v.name, ...record() } : v))) !== false) ctx.toast(w.updated); drawViews(); }
+    else if (k === "rename") { menuOf = ""; naming = id; drawViews(); focusName(); }
+    else if (k === "del") { menuOf = ""; put(l.filter(v => v.id !== id)); drawViews(); }
+  });
+  const named = (inp) => { const id = inp.closest("[data-vwid]").dataset.vwid, n = inp.value.trim().slice(0, 60); if (naming !== id) return; naming = ""; if (n && n !== views().find(v => v.id === id)?.name) put(views().map(v => (v.id === id ? { ...v, name: n } : v))); };
+  pops.views.p.addEventListener("keydown", (e) => { if (e.key !== "Enter" || !e.target.matches("input")) return; const id = e.target.closest("[data-vwid]").dataset.vwid; named(e.target); drawViews(); pops.views.p.querySelector(`[data-vwid="${CSS.escape(id)}"] [data-v="go"]`)?.focus(); e.preventDefault(); e.stopPropagation(); });
+  // (left with the mouse: the press that took the focus away is let through first)
+  pops.views.p.addEventListener("focusout", (e) => { if (e.target.matches("input") && naming) { named(e.target); setTimeout(drawViews, 150); } });
+
+  // ---------- the chips ----------
+  let now = [], queued = false;
+  function state() {
+    const out = [], N = ed.phaseList().length, f = ed.viewFilter, here = obj(ed.inside), hid = hiddenOnes().length, i = ed.section && !ed.planLock && ed.sectionInfo();
+    if (ed.phase < N) out.push({ k: "phase", t: w.phase.replace("{n}", ed.phase).replace("{m}", N), go: () => ctx.dock.open("frame"), off: () => ed.setPhase(99) });
+    if (ed.wallView !== "finished") out.push({ k: "wall", t: s["wv_" + ed.wallView], go: () => root.querySelector(".c3-wallview").focus(), off: () => { const x = root.querySelector(".c3-wallview"); x.value = "finished"; x.dispatchEvent(new Event("change", { bubbles: true })); } });
+    if (maquette) out.push({ k: "maquette", t: w.maquette, go: () => root.querySelector('[data-act="settings"]')?.click(), off: () => ed.setMaquette(false) });
+    if (i) out.push({ k: "section", t: w.section.replace("{a}", i.axis === "z" ? "Plan" : (i.axis || "").toUpperCase()).replace("{p}", U.show(i.pos, ed.unit, ui)), go: () => { const x = root.querySelector('[data-sec="pos"]'); x.focus(); x.select(); }, off: () => ed.setSection(null) });
+    if (f) out.push({ k: "filter", t: filterText(f, ed.scene, w, ui, present()), go: () => { if (current !== "show") open("show"); }, off: () => ed.setViewFilter(null) });
+    if (hid) out.push({ k: "hidden", t: w.hidden.replace("{n}", hid), go: () => { if (current !== "show") open("show"); }, off: () => ed.setHiddenMany(hiddenOnes().map(o => o.id), false) });
+    if (here) out.push({ k: "inside", t: w.inside.replace("{n}", () => here.name), go: () => ctx.outliner?.reveal(here.id), off: () => ed.enter("") });
+    return out;
+  }
+  function drawChips() {
+    queued = false; if (ctx.lesson) { chips.innerHTML = ""; now = []; return; }
+    const next = state(), html = next.map((c, n) => `<span class="c3-vwstate" data-n="${n}"><button type="button" data-v="chip">${esc(c.t)}</button><button type="button" data-v="off" aria-label="${esc(w.off.replace("{n}", () => c.t))}">✕</button></span>`).join("");
+    now = next;
+    pops.show.b.classList.toggle("on", !!ed.viewFilter);
+    if (chips.dataset.now === html) return;
+    const had = chips.contains(document.activeElement); chips.innerHTML = html; chips.dataset.now = html;
+    if (had) (chips.querySelector('[data-v="off"]') || ed.canvas).focus({ preventScroll: true });
+  }
+  chips.addEventListener("click", (e) => { const b = e.target.closest("[data-v]"), c = b && now[Number(b.parentElement.dataset.n)]; if (!c) return; if (b.dataset.v === "off") { c.off(); drawChips(); if (e.detail) ed.canvas.focus({ preventScroll: true }); } else c.go(); });
+  const soon = () => { if (!queued) { queued = true; requestAnimationFrame(() => { drawChips(); drawShow(); }); } };
+  for (const k of ["change", "phase", "wallview", "section", "filter", "inside", "load", "view", "unit", "select", "lesson"]) ed.on(k, soon);
+  ed.on("maquette", (on) => { maquette = !!on; soon(); });
+  ed.on("doc", (k) => { if (k === "views" && !naming) drawViews(); });
+  ed.on("load", () => close(false));
+
+  // ---------- keys, commands ----------
+  // H hides the selection, Shift+H leaves only it, Alt+H brings everything back (the last two: the filter's, and what is hidden)
+  ctx.keys.push((e, inField) => {
+    if (inField || e.metaKey || e.ctrlKey || ed.drawing || ed.dragging || e.code !== "KeyH" && !/^h$/i.test(e.key) || !ctx.allowed("hide")) return false;
+    if (e.altKey) { showAll(); return true; }
+    if (!ed.selection.length || ed.mode !== "object") return false;
+    if (e.shiftKey) only(); else hideSel();
+    return true;
+  });
+  const some = () => ed.selection.length > 0 && ed.mode === "object";
+  ctx.commands.push({ id: "vw_hide", title: w.cmd_hide, group: w.group, key: "H", when: some, run: hideSel }, { id: "vw_only", title: w.cmd_only, group: w.group, key: "Shift+H", when: some, run: only },
+    { id: "vw_all", title: w.cmd_all, group: w.group, key: "Alt+H", run: showAll }, { id: "vw_show", title: w.show + ": " + w.cats.toLocaleLowerCase(ui) + ", " + w.storeys.toLocaleLowerCase(ui), group: w.group, when: () => !ctx.lesson, run: () => open("show") },
+    { id: "vw_save", title: w.save, group: w.group, when: () => !ctx.lesson, run: () => { open("views"); save(); } });
+  soon();
+}

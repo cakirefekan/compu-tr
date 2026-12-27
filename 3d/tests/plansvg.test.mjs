@@ -1,12 +1,13 @@
 // node 3d/tests/plansvg.test.mjs: the floor plan sheet in vector SVG (poché by material, window and
 // door symbols, the stair symbol, clashes, room labels, grid lines, dimension chains in cm, section
 // lines, beams and the eave overhead, level, north, scale bar, legend, notes, title block)
-import { planSVG, sliceMesh, svgToDataURL } from "../public/app/plansvg.js";
+import { planSVG, sliceMesh, svgToDataURL, plantSymbol } from "../public/app/plansvg.js";
 import * as R from "../public/app/recipes.js";
 import * as L from "../public/app/library.js";
 import * as M from "../public/app/mesh.js";
 import * as SC from "../public/app/scene.js";
-import { writeFileSync } from "node:fs";
+import { ROLES, area } from "../public/app/sheetframe.js";
+import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-3) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 const bbox = (l) => M.bounds(l.map(p => [p[0], p[1], 0]));
@@ -105,11 +106,11 @@ assert.ok(arc, "an arc for the door"); near(Number(arc[3]), 8);
 near(Math.hypot(arc[1] - arc[5], arc[2] - arc[6]), 8 * Math.SQRT2, 1e-2);
 // below the cut: the table's outline (thin), the window's sill and frame are not drawn as poché
 assert.match(svg, /class="furniture"[^>]*stroke-width="0.13"/);
-// the room: name, area, its own level; a white copy under the text (the halo)
+// the room: name, area, its own level; a white plate under the text (the halo), each text once
 assert.match(svg, /class="room-name"[^>]*>Salon<\/text>/);
 assert.match(svg, /class="room-name"[^>]*font-size="3.5"|font-size="3.5"[^>]*class="room-name"/);
 assert.match(svg, />A=77,88 m²<\/text>/);
-assert.match(svg, /class="halo" fill="#fff" stroke="#fff"[^>]*>Salon<\/text>/);
+assert.match(svg, /<rect class="halo"[^>]*fill="#fff" stroke="none"\/><text[^>]*>Salon<\/text>/); assert.equal(svg.match(/>Salon<\/text>/g).length, 1);
 // dimensions in centimetres at 1/100 (the scene is in metres): the overall 1025 and 825, the window
 // 120 wide (and 120 high under it) on the south face, the chain through the room 25 | 975 | 25
 assert.match(svg, /class="dim-text"[^>]*>1025<\/text>/);
@@ -449,9 +450,108 @@ for (const [sid, gap] of [[K1.id, 15], [K1.id, 0], [G.id, 15]]) {
   assert.ok(!tread.some(l => Math.abs(l[0] - l[2]) < 1e-6 && Math.min(l[1], l[3]) < ly + 1e-6 && l[0] > Math.min(...tx) + 1 && l[0] < Math.max(...tx) - 1), "the landing is not split");
 }
 
+// 10. the example house: the building and all its chains inside the frame on both storeys, every chain adding
+// up to the overall size, the same on both; no tick inside a window or a door; nothing of the site, nothing
+// temporary; the same grid lines and section marks on both
+{
+  const ex = SC.parse(JSON.parse(readFileSync(new URL("../public/examples/iki-katli-ev.json", import.meta.url), "utf8"))), whole = [];
+  const north0 = ex.objects.find(o => o.kind === "window" && Math.abs(SC.worldPoints({ ...o, mesh: { v: [[0, 0, 0]], f: [] } })[0][1] - 787.5) < 15);
+  assert.ok(north0, "the house has a window in its north wall");
+  const both = {};
+  for (const sid of ["stg", "st1"]) {
+    let w = null;
+    const s = both[sid] = planSVG(ex, { storeyId: sid, scale: 100, paper: "A3", lang: "tr", onWarn: (l) => { w = l; } });
+    assert.equal(balanced(s), ""); assert.deepEqual(w, [], sid + ": fits, no clash");
+    const A = area("A3"), nums = (re) => [...s.matchAll(re)].map(m => m.slice(1).map(Number));
+    const inside = (x, y, what) => assert.ok(x >= A.x0 && x <= A.x1 && y >= A.y0 && y <= A.y1, `${sid}: ${what} at ${x}, ${y} is off the sheet`);
+    for (const m of s.matchAll(/class="poche" [^>]* d="([^"]+)"/g)) for (const q of m[1].matchAll(/([-\d.]+) ([-\d.]+)/g)) inside(Number(q[1]), Number(q[2]), "the building");
+    for (const [x1, y1, x2, y2] of nums(/<line class="(?:dim-\w+|axis-line|section-end)" x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"/g)) { inside(x1, y1, "a chain"); inside(x2, y2, "a chain"); }
+    for (const [x, y, r] of nums(/class="axis-bubble" cx="([-\d.]+)" cy="([-\d.]+)" r="([\d.]+)"/g)) { inside(x - r, y - r, "a bubble"); inside(x + r, y + r, "a bubble"); }
+    // the chains round the house, each with the figures between its line and the next element group
+    const dims = s.match(/<g class="dimensions"[\s\S]*?<\/g>/)[0], parts = dims.split(/(?=<line class="dim-(?:openings|walls|overall)")/).slice(1);
+    const val = (t) => parseInt(t, 10) + (t.includes("⁵") ? 0.5 : 0);
+    const chains = parts.map(p => ({ cls: p.match(/class="(dim-\w+)"/)[1], x: p.match(/x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"/).slice(1).map(Number), figs: [...p.matchAll(/class="dim-text"[^>]*>([^<]+)</g)].map(m => val(m[1])) }));
+    assert.equal(chains.filter(c => c.cls === "dim-overall").length, 4);
+    for (const c of chains) assert.equal(c.figs.reduce((a, x) => a + x, 0), Math.abs(c.x[0] - c.x[2]) < 0.01 ? 800 : 1000, `${sid}: ${c.cls} ${c.figs.join(" + ")}`);
+    whole.push(chains.filter(c => c.cls === "dim-overall").flatMap(c => c.figs).sort().join());
+    // the openings of the facade on this storey, and only those: their widths each once in its chain
+    const jambs = ex.objects.filter(o => ["window", "door"].includes(o.kind) && SC.storeyOf(ex, o)?.id === sid).map(o => { const p = SC.worldPoints({ ...o, mesh: { v: [[-o.recipe.params.width / 2, 0, 0], [o.recipe.params.width / 2, 0, 0]], f: [] } }); return p.map(q => [Math.round(q[0]), Math.round(q[1])]); });
+    const sides = { S: (p) => p[0][1] < 30 && p[1][1] < 30, N: (p) => p[0][1] > 770 && p[1][1] > 770, W: (p) => p[0][0] < 30 && p[1][0] < 30, E: (p) => p[0][0] > 970 && p[1][0] > 970 };
+    const k = Number(s.match(/data-k="([\d.]+)"/)[1]), ox = Number(s.match(/data-ox="([-\d.]+)"/)[1]), oy = Number(s.match(/data-oy="([-\d.]+)"/)[1]);
+    near(k, 0.1, 1e-9);
+    const poche = [...s.matchAll(/class="poche" data-kind="column"[^>]* d="M([-\d.]+) ([-\d.]+)/g)].map(m => [(Number(m[1]) - ox) / k, (oy - Number(m[2])) / k]);
+    assert.ok(poche.some(q => Math.abs(q[0]) < 31 && Math.abs(q[1]) < 31), "data-ox and data-oy: the model's origin on the paper");
+    for (const c of parts) {
+      const ticks = [...c.matchAll(/class="dim-tick" x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"/g)].map(m => [(Number(m[1]) + Number(m[3])) / 2, (Number(m[2]) + Number(m[4])) / 2]).map(([x, y]) => [(x - ox) / k, (oy - y) / k]);
+      const vert = Math.abs(ticks[0][0] - ticks[1][0]) < 1, side = vert ? (ticks[0][0] < 0 ? "W" : "E") : ticks[0][1] < 0 ? "S" : "N", a = vert ? 1 : 0;
+      const mine = jambs.filter(sides[side]).map(p => [Math.min(p[0][a], p[1][a]), Math.max(p[0][a], p[1][a])]);
+      for (const t of ticks) for (const [j0, j1] of mine) assert.ok(!(t[a] > j0 + 1 && t[a] < j1 - 1), `${sid} ${side}: a tick at ${t[a]} inside the opening ${j0}-${j1}`);
+      if (/class="dim-openings"/.test(c)) {
+        const at = mine.flat().concat([0, vert ? 800 : 1000]).sort((x, y) => x - y);
+        assert.deepEqual(ticks.map(t => Math.round(t[a])).sort((x, y) => x - y), at, `${sid} ${side}: this facade's own openings, no other's`);
+      }
+    }
+    assert.doesNotMatch(s, /class="site"/, "nothing of the site");
+    // but the way in: the landing with its steps and its level, on the ground floor
+    if (sid === "stg") { assert.ok((s.match(/<line class="entrance"/g) || []).length > 6, "landing and steps"); assert.match(s, />\+0,05</); } else assert.doesNotMatch(s, /class="entrance"/);
+    // sizes run to faces: a thin inner wall that meets the facade has both of its own; a door's height is the list's
+    if (sid === "stg") { assert.deepEqual(chains.find(c => c.cls === "dim-walls" && c.figs.includes(10)).figs.filter(x => x === 10).length, 1); assert.match(s, /class="dim-height"[^>]*>210</); assert.doesNotMatch(s, /class="dim-height"[^>]*>217</); assert.ok(s.includes("Kapı yüksekliği bitmiş döşemedendir (duvar boşluğu 7 cm fazla).")); }
+    // no text is there twice at one place (a PDF's text layer)
+    const seen = new Set(); for (const m of s.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)) { const at = m[2] + "|" + (m[1].match(/transform="[^"]*"/) || m[1].match(/x="[^"]*" y="[^"]*"/))[0]; assert.ok(!seen.has(at), "twice: " + at); seen.add(at); }
+    assert.equal((s.match(/class="axis-bubble"/g) || []).length, 12, "three axes each way, from the columns");
+    assert.equal((s.match(/class="section-name"/g) || []).length, 4);
+    assert.doesNotMatch(s, /data-mat="diger"/, "the bath's glass screen is not poché, nor is a downpipe");
+    assert.match(s, /class="pipe"/, "the downpipes beside the wall");
+  }
+  assert.equal(whole[0], whole[1], "both storeys give the same overall size"); assert.equal(whole[0], "1000,1000,800,800");
+  const mark = (s) => { const oy = Number(s.match(/data-oy="([-\d.]+)"/)[1]), ox = Number(s.match(/data-ox="([-\d.]+)"/)[1]); return [...s.matchAll(/class="section-line" x1="([-\d.]+)" y1="([-\d.]+)"/g)].map(m => [Math.round(m[1] - ox), Math.round(oy - m[2])].join()).join(" "); };
+  assert.equal(mark(both.stg), mark(both.st1), "the same section marks on every storey");
+  // the props under the slab, the lamps: nothing of them; the landing beam the cut only touches is not filled
+  const objs = ex.objects.filter(o => o.kind !== "column" && o.kind !== "wall"), black = [...both.stg.matchAll(/class="poche" data-kind="(\w+)"/g)].map(m => m[1]);
+  assert.ok(objs.length && !black.includes("beam"), "a beam touched by the plane (119 to 159, cut at 120) is seen, not cut");
+  assert.match(both.stg, />İ\.K\. \+0,07\s+K\.K\. ±0,00</, "finished and structural level under the title");
+  // the site on request: clipped to 3 m round the house, on the lowest storey only
+  const env = planSVG(ex, { storeyId: "stg", site: true }), kk = 0.1, [ox, oy] = ["ox", "oy"].map(x => Number(env.match(new RegExp(`data-${x}="([-\\d.]+)"`))[1]));
+  const site = [...env.matchAll(/<line class="site" x1="([-\d.]+)" y1="([-\d.]+)" x2="([-\d.]+)" y2="([-\d.]+)"/g)].flatMap(m => [[(m[1] - ox) / kk, (oy - m[2]) / kk], [(m[3] - ox) / kk, (oy - m[4]) / kk]]);
+  assert.ok(site.length > 10); for (const [x, y] of site) assert.ok(x > -301 && x < 1301 && y > -301 && y < 1101, `site line at ${x}, ${y}`);
+  assert.doesNotMatch(planSVG(ex, { storeyId: "st1", site: true }), /class="site"/);
+  // a sheet too small says so, with a paper that does
+  let small = null; planSVG(ex, { storeyId: "stg", scale: 50, paper: "A4", onWarn: (l) => { small = l; } });
+  assert.deepEqual(small, [{ type: "fit", suggest: { scale: null, paper: "A2" } }]);
+  // a hedge is its own rectangle, not a circle 17 m wide
+  const hedge = ex.objects.find(o => o.kind === "plant" && o.recipe.params.form === "hedge" && o.recipe.params.width > 1000), sym = plantSymbol(hedge, ex.objects.filter(o => o.parent === hedge.id));
+  assert.equal(sym.length, 4); const hb = bbox(sym.map(x => x[0])); near(hb.hi[0] - hb.lo[0], 1700, 30); assert.ok(hb.hi[1] - hb.lo[1] < 150);
+  // every class of line on the sheet has its role (sheetframe.js: what other programs read)
+  for (const m of (both.stg + both.st1 + env + h50 + svg + cl).matchAll(/<(?:line|path|polyline|polygon|circle|rect|ellipse|text) class="([\w-]+)"/g)) assert.ok(ROLES[m[1]] || m[1] === "halo" || m[1] === "opening-mask", "no role: " + m[1]);
+}
+
 // a data URL for an <img>
 const url = svgToDataURL(svg);
 assert.ok(url.startsWith("data:image/svg+xml;charset=utf-8,%3C%3Fxml"));
 assert.equal(decodeURIComponent(url.slice(url.indexOf(",") + 1)), svg);
 if (process.env.PLAN_OUT) writeFileSync(process.env.PLAN_OUT, svg);
+// figures keep off the grid lines where their piece has room, and a window's mark off its own sill (1/50 and 1/100)
+{
+  const { marks } = await import("../public/app/schedule.js"), ex = SC.parse(JSON.parse(readFileSync(new URL("../public/examples/iki-katli-ev.json", import.meta.url), "utf8")), {}), m = marks(ex, "tr"), st = ex.objects.filter(o => o.kind === "storey");
+  for (const s of st) for (const [scale, paper] of [[100, "A3"], [50, "A2"]]) {
+    const svg = planSVG(ex, { storeyId: s.id, scale, paper, marks: m }), at = (re) => [...svg.matchAll(re)].map(x => x.slice(1).map(Number));
+    const sills = [...svg.matchAll(/class="window-sill" points="([^"]*)"/g)].map(x => x[1].split(" ").map(q => q.split(",").map(Number))), pm = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)"[^>]*class="opening-mark"[^>]*>P/g)].map(x => [Number(x[1]), Number(x[2]) - 0.8]);
+    assert.ok(pm.length > 3 && sills.length > 3);
+    for (const [x, y] of pm) for (const l of sills) { const xs = l.map(q => q[0]), ys = l.map(q => q[1]); assert.ok(!(x + 1.5 > Math.min(...xs) && x - 1.5 < Math.max(...xs) && y + 0.8 > Math.min(...ys) && y - 0.8 < Math.max(...ys)), `mark on a sill at 1/${scale}`); }
+    const grid = at(/class="axis-line" x1="([\d.]+)" y1="([\d.]+)" x2="([\d.]+)"/g).filter(a => Math.abs(a[0] - a[2]) < 0.01).map(a => a[0]);
+    for (const x of svg.matchAll(/<text x="([\d.]+)"[^>]*class="dim-text"[^>]*>(\d{3})</g)) if (Number(x[2]) > 150 && Number(x[2]) < 600) for (const g of grid) assert.ok(Math.abs(g - Number(x[1])) > 2, `${x[2]} on a grid line`);
+  }
+}
+// a landing beam the cut runs through (bottom at 115, cut at 120): dashed, not a black bar; its column, which ends under it, is solid
+{
+  const lb = obj("beam", "Sahanlik kirisi", { recipe: { type: "beam", params: { path: [[0, 0], [0, 300]], width: 25, depth: 40 } }, pos: [600, 200, 115], parent: G.id });
+  lb.mesh = R.make(lb.recipe);
+  const z0 = Math.min(...lb.mesh.v.map(p => p[2])); lb.pos[2] = 115 - z0;
+  const cr = { type: "column", params: { width: 30, depth: 30, height: 115 } }, lc = obj("column", "Sahanlik kolonu", { recipe: cr, mesh: R.make(cr), pos: [600, 215, 0], parent: G.id });
+  const kinds = (list) => [...planSVG({ ...scene, objects: scene.objects.concat(list) }, { storeyId: G.id, scale: 100, paper: "A3" }).matchAll(/class="poche" data-kind="(\w+)"/g)].map(m => m[1]);
+  const base = kinds([]), now = kinds([lb, lc]), n = (l, k) => l.filter(x => x === k).length;
+  assert.equal(n(now, "beam"), 0, "the landing beam is not filled");
+  assert.equal(n(now, "column"), n(base, "column") + 1, "the column under it is");
+  assert.equal(n(kinds([lc]), "column"), n(base, "column"), "a low column that carries nothing stays as it was");
+}
 console.log("plansvg: ok");

@@ -1,0 +1,82 @@
+/* 3d.compu.tr: the project's name and state in the top bar, the strip under it, the panel "Proje", the first card */
+.c3-project { display: flex; align-items: center; gap: 2px; padding-right: 6px; border-right: 1px solid var(--line); min-width: 0; }
+.c3-prj-name { max-width: 180px; height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 7px; background: none; cursor: text; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c3-prj-name:hover { background: var(--hover); border-color: var(--line); }
+.c3-prj-in { width: 180px; min-width: 0; padding: 4px 7px; border: 1px solid var(--accent); border-radius: 7px; background: var(--bg); font-weight: 600; }
+.c3-prj-name[hidden], .c3-prj-in[hidden], .c3-prj-strip[hidden], .c3-prj-card[hidden] { display: none; }
+.c3-prj-state { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 6px; border: 1px solid transparent; border-radius: 7px; background: none; color: var(--muted); font-size: 12px; white-space: nowrap; cursor: pointer; }
+.c3-prj-state:hover { background: var(--hover); }
+.c3-prj-state i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid currentColor; flex: none; }
+.c3-prj-state[data-state="saved"] i { background: var(--ok); border-color: var(--ok); }
+.c3-prj-state[data-state="saving"] i { border-color: var(--accent); }
+.c3-prj-state[data-state="unsaved"] i { border-style: dashed; }
+.c3-prj-state[data-state="failed"] { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); font-weight: 600; }
+.c3-prj-state[data-state="failed"] i { background: var(--bad); border-color: var(--bad); }
+.c3-prj-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* (as wide while it saves: the buttons after it do not move under the pointer) */
+.c3-prj-state span { min-width: 98px; text-align: left; }
+/* (narrower than 1280 px only the dot, and the words when it has gone wrong) */
+@media (max-width: 1279px) { .c3-prj-state:not([data-state="failed"]) span { display: none; } }
+@media (max-width: 1100px) { .c3-prj-name { max-width: 150px; } }
+@media (max-width: 760px) { .c3-prj-name { max-width: 120px; } .c3-prj-in { width: 140px; } }
+
+.c3-prj-strip p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 6px 12px; background: var(--accent-soft); border-bottom: 1px solid var(--line); font-size: 13px; }
+.c3-prj-strip p > span { margin-right: 4px; }
+.c3-prj-strip .c3-mini { margin: 0; padding: 3px 10px; background: var(--panel); }
+.c3-prj-strip .c3-mini[data-main] { border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.c3-prj-strip [data-tone="warn"], .c3-prj-strip .c3-prj-note { background: color-mix(in srgb, #f2a516 16%, var(--panel)); }
+
+.c3-prj-dlg { max-width: min(420px, calc(100vw - 32px)); padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+.c3-prj-dlg::backdrop { background: rgba(10, 12, 18, .35); }
+.c3-prj-dlg h2 { margin: 0 0 6px; font-size: 16px; } .c3-prj-dlg p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.c3-prj-dlg input { width: 100%; margin-bottom: 12px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); }
+.c3-prj-dlg .c3-prj-dlgb { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin: 0; }
+.c3-prj-dlgb .c3-mini { margin: 0; padding: 5px 12px; font-size: 13px; }
+
+.c3-prj-sec { border-bottom: 1px solid var(--line); }
+.c3-prj-sec summary { display: flex; align-items: center; gap: 6px; padding: 9px 2px; cursor: pointer; list-style: none; border-radius: 6px; }
+.c3-prj-sec summary::-webkit-details-marker { display: none; }
+.c3-prj-sec summary::before { content: ""; width: 6px; height: 6px; margin: 0 4px 0 2px; border: solid var(--muted); border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg); }
+.c3-prj-sec[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.c3-prj-sec summary:hover { background: var(--hover); }
+.c3-prj-sec summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+.c3-prj-sec h3 { margin: 0; font-size: 13px; }
+.c3-prj-sec > div { padding: 0 2px 12px; }
+.c3-prj .c3-row { margin: 6px 0; }
+.c3-prj-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.c3-prj .c3-mini { margin: 0; }
+.c3-prj-list, .c3-prj-vers { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.c3-prj-list li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; padding: 6px; border-radius: 8px; }
+.c3-prj-list li:hover { background: var(--hover); }
+.c3-prj-list li.here { background: var(--accent-soft); }
+.c3-prj-list em { font-style: normal; font-weight: 600; color: var(--accent-ink); }
+.c3-prj-list li > div { display: grid; gap: 2px; min-width: 0; align-content: start; }
+.c3-prj-list b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c3-prj-list .c3-prj-in { width: 100%; }
+.c3-prj small { color: var(--muted); font-size: 12px; }
+.c3-prj-list span { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.c3-prj-pic { width: 76px; height: 56px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); overflow: hidden; cursor: pointer; }
+.c3-prj-pic img, .c3-prj-recent img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.c3-prj-pic i, .c3-prj-recent i { display: grid; place-items: center; height: 100%; color: var(--muted); }
+.c3-prj-pic svg, .c3-prj-recent svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.c3-prj-vers li { display: grid; gap: 4px; justify-items: start; padding: 6px 2px; border-top: 1px solid var(--line); }
+.c3-prj-vers li:first-child { border-top: 0; }
+.c3-prj-vers li > div { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+
+.c3-prj-card { position: absolute; z-index: 3; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100% - 24px)); max-height: calc(100% - 100px); margin-top: 16px; overflow-y: auto; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 10px 36px rgba(0,0,0,.16); }
+.c3-prj-card header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.c3-prj-card h2 { margin: 0; font-size: 17px; } .c3-prj-card h3 { margin: 14px 0 6px; font-size: 12px; color: var(--muted); }
+.c3-prj-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.c3-prj-card [data-card]:not(.c3-mini) { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; text-align: left; }
+.c3-prj-card [data-card]:not(.c3-mini):hover { border-color: var(--accent); background: var(--hover); }
+.c3-prj-ways button { display: flex; gap: 10px; padding: 10px; }
+.c3-prj-ways svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.c3-prj-ways b, .c3-prj-ways small { display: block; }
+.c3-prj-card small { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.c3-prj-recent { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.c3-prj-recent button { min-width: 0; padding: 0 0 6px; overflow: hidden; }
+.c3-prj-recent img, .c3-prj-recent i { height: 72px; border-bottom: 1px solid var(--line); }
+.c3-prj-recent b, .c3-prj-recent small { display: block; padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.c3-prj-recent b { margin-top: 5px; } .c3-prj-recent small { font-size: 11.5px; }
+.c3-prj-card > p { margin: 12px 0 0; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 620px) { .c3-prj-card { top: auto; bottom: 8px; transform: translateX(-50%); padding: 10px 12px; } .c3-prj-ways button { padding: 8px; gap: 8px; } .c3-prj-ways small, .c3-prj-recent img, .c3-prj-recent i { display: none; } }

@@ -15,18 +15,23 @@
 // Lengths in the scene are centimetres, z up (as everywhere in the tool).
 //   planSVG(scene, opts) -> an SVG document (a string)
 //     opts: storeyId, scale, paper, title, date, lang, rooms [{name, area, at, no?, finish?, level?}],
-//     hiddenIds, cutZ, dimUnit ("cm" | "m"), sections [{name, a, b, look}], author, sheetNo,
-//     onWarn(list): what the drawing found wrong, [{type: "clash", guest, other, guestName, otherName}]
+//     hiddenIds, cutZ, dimUnit ("cm" | "m"), sections [{name, a, b, look}] (else scene.doc.sections, else
+//     defaultSections), author, sheetNo, sheetTitle, revision,
+//     site: the works on the ground round the building too (the lowest storey), marks: Map(id -> "P1"),
+//     onWarn(list): what the drawing found wrong, [{type: "clash", guest, other, guestName, otherName}], and
+//     {type: "fit", suggest: {scale, paper}} when it does not go on the paper (sheetframe.js, suggestFit)
 //     stairPlan(params): the plan of a stair (recipes' stairPlan unless given; for tests)
 //   sliceMesh(mesh, matrix, z) -> the loops where the plane z cuts the mesh: [[[x, y], ...], ...]
 //   svgToDataURL(svg) -> a data: URL (for an <img>, a download link)
 // No DOM and no three.js here (scene.js brings its own matrices), so that it runs in node too.
 import * as M from "./mesh.js";
 import * as SC from "./scene.js";
-import { stairPlan } from "./recipes.js";
+import { classify } from "./classify.js";
+import { stairPlan, roomNetArea } from "./recipes.js";
+import { PAPERS, frame, area, suggestFit, bestScale, paperOf, esc, n3, textW } from "./sheetframe.js";
 import { WALL_MATERIALS, FINISHES, listOf } from "./materials.js";
 
-export const PAPERS = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594] };
+export { PAPERS };
 // line weights, mm on paper (ISO 128 pens): one set for 1/100 (and smaller scales), one for 1/50
 const LW100 = { cut: 0.5, cutThin: 0.35, seen: 0.25, furniture: 0.13, above: 0.18, dash: "2 1", window: 0.25, glass: 0.13, leaf: 0.25, arc: 0.13, dim: 0.13, tick: 0.35, axis: 0.18, bubble: 0.25, hatch: 0.1, walk: 0.18, section: 0.7, frame: 0.7, antet: 0.5, inner: 0.18, warn: 0.35, layer: 0.13, core: 0.18 };
 const LW50 = { ...LW100, cut: 0.7, cutThin: 0.5, seen: 0.35, furniture: 0.18, above: 0.25, dash: "3 1.5", glass: 0.18, leaf: 0.35, arc: 0.18, dim: 0.18, tick: 0.5, hatch: 0.13 };
@@ -35,6 +40,9 @@ const GUESTS = new Set(["window", "door", "opening"]);
 // (the finishes, laid as layers, are drawn from the walls' own finish lists at 1/50; never twice)
 const NOT_DRAWN = new Set(["lintel", "rebar", "foundation", "layer"]);
 // sanitary and kitchen fixtures: drawn as their plan symbols, not as the edges of their parts
+const LAMPS = new Set(["pendant", "ceilinglight"]), FLAT_ON_FLOOR = new Set(["rug"]);
+// cm: a thing the plane goes through by less than this at its top or its bottom is only touched, not cut
+const TOUCH = 2;
 const FIXTURES = { wc: [38, 70], basin: [55, 45], shower: [90, 90], bath: [170, 75], sink: [120, 60], hob: [60, 60] };
 // the hatch of each wall material (betonarme solid, tuğla single 45°, gazbeton dots, bims and briket crossed)
 const HATCH_OF = { gazbeton: "gazbeton", tugla_yatay: "tugla", tugla_dolu: "tugla", bims: "bims", briket: "bims", betonarme: "betonarme" };
@@ -42,48 +50,46 @@ const MAT_ORDER = ["tugla", "gazbeton", "bims", "diger", "betonarme"];
 const FEATURE = Math.cos(20 * Math.PI / 180);
 const WORDS = {
   tr: {
-    plan: "PLANI", whole: "PLAN", north: "K", up: "ÇIKIŞ", down: "İNİŞ", eaves: "saçak", scaleShort: "Ö",
-    project: "Proje", sheet: "Pafta adı", sheetNo: "Pafta no", scale: "Ölçek", paper: "Kağıt", date: "Tarih", author: "Çizen",
-    storey: "Kat / kot", cutAt: "Kesim yüksekliği", tool: "Program", notes: "NOTLAR", legend: "LEJANT",
-    dimsCm: "Ölçüler cm, kotlar m'dir.", dimsM: "Ölçüler ve kotlar m'dir.", cutNote: (s) => `Plan, döşemeden ${s} m yükseklikten kesilmiştir.`,
-    clashNote: "Kırmızı daire: pencere ya da kapı içinde kalan eleman.",
+    plan: "PLANI", whole: "PLAN", up: "ÇIKIŞ", down: "İNİŞ", eaves: "saçak", scaleShort: "Ö",
+    fin: "İ.K.", str: "K.K.",
+    dimsCm: "Ölçüler cm, kotlar m'dir.", dimsM: "Ölçüler ve kotlar m'dir.", doorNote: (s) => ` Kapı yüksekliği bitmiş döşemedendir (duvar boşluğu ${s} cm fazla).`, cutNote: (s) => `Plan, döşemeden ${s} m yükseklikten kesilmiştir.`,
+    clashNote: "Kırmızı daire: pencere ya da kapı içinde kalan eleman.", faceNote: "Ölçüler sıvasız duvar ve taşıyıcı yüzündendir.",
     mats: { betonarme: "Betonarme", tugla: "Tuğla duvar", gazbeton: "Gazbeton duvar", bims: "Bims / briket duvar", diger: "Diğer kesilen" }, wall: "duvar",
   },
   en: {
-    plan: "PLAN", whole: "PLAN", north: "N", up: "UP", down: "DN", eaves: "eaves", scaleShort: "Scale",
-    project: "Project", sheet: "Sheet title", sheetNo: "Sheet no", scale: "Scale", paper: "Paper", date: "Date", author: "Drawn by",
-    storey: "Storey / level", cutAt: "Cut height", tool: "Software", notes: "NOTES", legend: "LEGEND",
-    dimsCm: "Dimensions in cm, levels in m.", dimsM: "Dimensions and levels in m.", cutNote: (s) => `Plan cut at ${s} m above the floor.`,
-    clashNote: "Red circle: an element standing inside a window or door.",
+    plan: "PLAN", whole: "PLAN", up: "UP", down: "DN", eaves: "eaves", scaleShort: "Scale",
+    fin: "FFL", str: "SSL",
+    dimsCm: "Dimensions in cm, levels in m.", dimsM: "Dimensions and levels in m.", doorNote: (s) => ` Door heights are over the finished floor (the opening in the wall is ${s} cm more).`, cutNote: (s) => `Plan cut at ${s} m above the floor.`,
+    clashNote: "Red circle: an element standing inside a window or door.", faceNote: "Dimensions are to the bare face of walls and structure.",
     mats: { betonarme: "Reinforced concrete", tugla: "Brick wall", gazbeton: "AAC block wall", bims: "Pumice / concrete block wall", diger: "Other, cut" }, wall: "wall",
   },
 };
 
 // ---------- small helpers ----------
-const els = (m) => (!m ? null : Array.isArray(m) || ArrayBuffer.isView(m) ? m : m.elements || null);
+export const els = (m) => (!m ? null : Array.isArray(m) || ArrayBuffer.isView(m) ? m : m.elements || null);
 // a point through a 4x4 matrix (three.js order: column after column)
-function apply(e, p) {
+export function apply(e, p) {
   if (!e) return [p[0], p[1], p[2]];
   const [x, y, z] = p;
   return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]];
 }
-const n3 = (x) => { const r = Math.round(x * 1000) / 1000; return Object.is(r, -0) ? "0" : String(r); };
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const area2 = (l) => l.reduce((s, a, i) => { const b = l[(i + 1) % l.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
+export const area2 = (l) => l.reduce((s, a, i) => { const b = l[(i + 1) % l.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
 // a number with the reader's decimal mark
-const dec = (x, d, lang) => { const s = (Math.round(x * 10 ** d) / 10 ** d).toFixed(d); return lang === "en" ? s : s.replace(".", ","); };
+export const dec = (x, d, lang) => { const s = (Math.round(x * 10 ** d) / 10 ** d).toFixed(d); return lang === "en" ? s : s.replace(".", ","); };
 // a level in metres, signed: ±0,00 +3,00 -0,45 (cm in)
-const kot = (cm, lang) => { const m = cm / 100; return (Math.abs(m) < 0.005 ? "±" : m > 0 ? "+" : "-") + dec(Math.abs(m), 2, lang); };
+export const kot = (cm, lang) => { const m = cm / 100; return (Math.abs(m) < 0.005 ? "±" : m > 0 ? "+" : "-") + dec(Math.abs(m), 2, lang); };
 // a white edge round text, so that it reads over lines and hatching
-// (a marker here; unhalo() turns it into a white copy under the text, which every viewer draws alike)
-const halo = (w = 0.8) => ` data-halo="${w}"`;
-const unhalo = (s) => s.replace(/<text([^>]*?) data-halo="([\d.]+)"([^>]*)>([^<]*)<\/text>/g, (m, a, w, b, t) => {
-  const at = (a + b).replace(/ stroke="[^"]*"/g, "");
-  return `<text${at.replace(/ class="[^"]*"/, "").replace(/ fill="[^"]*"/, "")} class="halo" fill="#fff" stroke="#fff" stroke-width="${w}" stroke-linejoin="round">${t}</text><text${at} stroke="none">${t}</text>`;
+// (a marker here; unhalo() puts a white plate under the text. Not a white copy of the text: a PDF would hold every
+// text twice)
+export const halo = (w = 0.8) => ` data-halo="${w}"`;
+export const unhalo = (s) => s.replace(/<text([^>]*?) data-halo="([\d.]+)"([^>]*)>([^<]*)<\/text>/g, (m, a, edge, b, t) => {
+  const w = Number(edge);
+  const at = (a + b).replace(/ stroke="[^"]*"/g, ""), of = (k) => (at.match(new RegExp(` ${k}="([^"]*)"`)) || [])[1], z = Number(of("font-size")) || 2.5, r = w / 2, turn = of("transform");
+  const L = textW(t.replace(/&\w+;/g, "x"), z) * (Number(of("font-weight")) >= 600 ? 1.06 : 1), x = Number(of("x")) || 0, y = Number(of("y")) || 0, an = of("text-anchor") || (/class="room-/.test(at) ? "middle" : "start"), x0 = x - (an === "middle" ? L / 2 : an === "end" ? L : 0) - r;
+  return `<rect class="halo" x="${n3(x0)}" y="${n3(y - z * 0.74 - r)}" width="${n3(L + w)}" height="${n3(z * 0.76 + w)}" rx="${n3(r)}"${turn ? ` transform="${turn}"` : ""} fill="#fff" stroke="none"/><text${at} stroke="none">${t}</text>`;
 });
 // an angle (degrees) that keeps text upright along a direction on the paper
 const upright = (dx, dy) => { let a = Math.atan2(dy, dx) * 180 / Math.PI; if (a > 90.01) a -= 180; if (a <= -90.01) a += 180; return a; };
-const textW = (s, size) => String(s).length * size * 0.56;
 // the part of a polygon on the side of a line where f >= 0
 function clipHalf(poly, f) {
   const out = [];
@@ -112,8 +118,8 @@ function segInBox(a, b, bx) {
   return t0 <= t1;
 }
 // inside the area of loops read even-odd (an outline with its holes)
-const inLoops = (p, loops) => loops.reduce((s, l) => (M.inPoly(p, l) ? !s : s), false);
-const box2 = (pts) => { const b = M.bounds(pts.map(q => [q[0], q[1], 0])); return { lo: [b.lo[0], b.lo[1]], hi: [b.hi[0], b.hi[1]] }; };
+export const inLoops = (p, loops) => loops.reduce((s, l) => (M.inPoly(p, l) ? !s : s), false);
+export const box2 = (pts) => { const b = M.bounds(pts.map(q => [q[0], q[1], 0])); return { lo: [b.lo[0], b.lo[1]], hi: [b.hi[0], b.hi[1]] }; };
 
 // ---------- the cut ----------
 // segments of the cut joined into loops; open runs (an open mesh) come back too, marked .open
@@ -350,20 +356,137 @@ function outside(a, b, areas) {
   }
   return runs;
 }
+// A plant from above, as segments [[x, y], [x, y]]: a circle as wide as the crown with a cross at its centre and
+// a small circle for the trunk; a clipped hedge its own rectangle (its recipe's width, not a circle that wide)
+export function plantSymbol(pl, parts) {
+  const out = [], ring = (l) => l.forEach((p, i) => out.push([p, l[(i + 1) % l.length]]));
+  const lo = [Infinity, Infinity], hi = [-Infinity, -Infinity], hedge = pl.recipe?.params?.form === "hedge", base = els(SC.matrixOf(pl));
+  // (a hedge measured in its own directions: it may stand turned)
+  const ux = hedge && base ? M.norm([base[0], base[1], 0]) : [1, 0, 0], uy = [-ux[1], ux[0]];
+  for (const x of parts) { const e = els(SC.matrixOf(x)); for (const v of x.mesh.v) { const p = apply(e, v), q = [p[0] * ux[0] + p[1] * ux[1], p[0] * uy[0] + p[1] * uy[1]]; for (const k of [0, 1]) { if (q[k] < lo[k]) lo[k] = q[k]; if (q[k] > hi[k]) hi[k] = q[k]; } } }
+  if (lo[0] > hi[0]) return out;
+  const W2 = (a, b) => [a * ux[0] + b * uy[0], a * ux[1] + b * uy[1]];
+  if (hedge) { ring([W2(...lo), W2(hi[0], lo[1]), W2(...hi), W2(lo[0], hi[1])]); return out; }
+  const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2], R = Math.max(hi[0] - lo[0], hi[1] - lo[1]) / 2;
+  const circle = (r, n) => ring(Array.from({ length: n }, (_, i) => [c[0] + r * Math.cos(i / n * 2 * Math.PI), c[1] + r * Math.sin(i / n * 2 * Math.PI)]));
+  circle(R, 48);
+  if (R > 60 && parts.some(x => x.part === "trunk")) circle(Math.min(20, R * 0.08), 12);
+  out.push([[c[0] - R * 0.15, c[1]], [c[0] + R * 0.15, c[1]]], [[c[0], c[1] - R * 0.15], [c[0], c[1] + R * 0.15]]);
+  return out;
+}
+// the part of a segment inside a box [x0, y0, x1, y1] (null: none)
+export function clipSeg(a, b, bx) {
+  let t0 = 0, t1 = 1; const d = [b[0] - a[0], b[1] - a[1]];
+  for (const [p, q] of [[-d[0], a[0] - bx[0]], [d[0], bx[2] - a[0]], [-d[1], a[1] - bx[1]], [d[1], bx[3] - a[1]]]) {
+    if (Math.abs(p) < 1e-12) { if (q < 0) return null; continue; }
+    if (p < 0) t0 = Math.max(t0, q / p); else t1 = Math.min(t1, q / p);
+  }
+  return t0 < t1 ? [[a[0] + d[0] * t0, a[1] + d[1] * t0], [a[0] + d[0] * t1, a[1] + d[1] * t1]] : null;
+}
 const areaOf = (loops) => { const b = box2(loops.flat()); return { loops, lo: b.lo, hi: b.hi }; };
+
+// ---------- what the sheets of one project share (plans, sections and elevations read the same facts) ----------
+const elevationOf = (s) => Number(s.elevation ?? s.recipe?.params?.elevation ?? s.pos?.[2] ?? 0) || 0;
+const storeysOf = (scene) => ((scene && scene.objects) || []).filter(o => o.kind === "storey").sort((a, b) => elevationOf(a) - elevationOf(b));
+const worldOf = (o) => { const e = els(SC.matrixOf(o)); return o.mesh.v.map(p => apply(e, p)); };
+export { elevationOf, storeysOf, worldOf };
+// where one walks: the top of the storey's floor finish (İ.K.); without one, the storey's own level (K.K.)
+export function finishedLevel(scene, st) {
+  const E = elevationOf(st); let z = -Infinity;
+  for (const o of scene.objects) if (o.kind === "layer" && o.part === "floor" && o.mesh?.v.length && SC.storeyOf(scene, o)?.id === st.id) z = Math.max(z, M.bounds(worldOf(o)).hi[2]);
+  return z > E && z < E + 40 ? Math.round(z * 10) / 10 : E;
+}
+// the rooms of a storey ("": all): [{id, name, no, area (m²), at, loops}]; at: the place in it farthest from its walls
+export function roomsOf(scene, storeyId = "", isHidden = (o) => o.hidden) {
+  return ((scene && scene.objects) || []).filter(o => o.kind === "room" && !isHidden(o) && (!storeyId || SC.storeyOf(scene, o)?.id === storeyId)).map(o => {
+    const e = els(SC.matrixOf(o)), p = o.recipe?.type === "room" && Array.isArray(o.recipe.params?.outline) ? o.recipe.params : null;
+    const loops = p ? [p.outline, ...(Array.isArray(p.holes) ? p.holes : [])].filter(l => Array.isArray(l) && l.length >= 3).map(l => l.map(q => apply(e, [q[0], q[1], 0]).slice(0, 2))) : footprint(o);
+    if (!loops.length) return null;
+    const b = box2(loops.flat()), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2];
+    let best = null;
+    for (let i = 0; i <= 24; i++) for (let j = 0; j <= 24; j++) {
+      const q = [b.lo[0] + (b.hi[0] - b.lo[0]) * i / 24, b.lo[1] + (b.hi[1] - b.lo[1]) * j / 24];
+      if (!inLoops(q, loops)) continue;
+      const d = Math.min(...loops.map(l => l.reduce((m, a, n) => Math.min(m, distSeg(q, a, l[(n + 1) % l.length])), Infinity))) - 0.02 * Math.hypot(q[0] - c[0], q[1] - c[1]);
+      if (!best || d > best.d + 1e-6) best = { d, q };
+    }
+    const net = p ? roomNetArea(p) : Math.abs(loops.reduce((a, l, i) => a + (i ? -1 : 1) * Math.abs(area2(l)), 0));
+    return { id: o.id, name: o.name || "", no: o.data?.mark || "", area: net / 1e4, at: best ? best.q : c, loops, height: Number(p?.height) || 0 };
+  }).filter(Boolean);
+}
+// what a free solid stands on: its lowest face looking down
+function footprint(o) {
+  if (!o.mesh?.f.length) return [];
+  const m = { v: worldOf(o), f: o.mesh.f }, lo = M.bounds(m.v).lo[2];
+  const i = m.f.findIndex((f, fi) => M.faceNormal(m, fi)[2] < -0.99 && f[0].every(k => Math.abs(m.v[k][2] - lo) < 1));
+  return i < 0 ? [] : m.f[i].map(l => l.map(k => [m.v[k][0], m.v[k][1]]));
+}
+// The grid lines: those with a name (scene.guides), else the lowest storey's column lines, numbered along x
+// and lettered along y, the same on every sheet -> [{name, p, end}]
+export function gridAxes(scene) {
+  const named = ((scene && scene.guides) || []).filter(g => g && g.name && Array.isArray(g.end) && Array.isArray(g.p));
+  if (named.length) return named;
+  const cols = ((scene && scene.objects) || []).filter(o => o.kind === "column" && !o.part && !o.hidden && o.mesh?.v.length), st = storeysOf(scene).find(s => cols.some(c => SC.storeyOf(scene, c)?.id === s.id));
+  const at = cols.filter(c => !st || SC.storeyOf(scene, c)?.id === st.id).map(c => { const b = M.bounds(worldOf(c)); return [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2]; }), out = [];
+  for (const k of [0, 1]) {
+    const lines = [];
+    for (const q of at.slice().sort((a, b) => a[k] - b[k])) { const l = lines.at(-1); if (l && Math.abs(l[0][k] - q[k]) < 2) l.push(q); else lines.push([q]); }
+    lines.filter(l => l.length > 1).forEach((l, i) => {
+      const v = l.map(q => q[1 - k]), p = [0, 0, 0], end = [0, 0, 0]; p[k] = end[k] = l[0][k]; p[1 - k] = Math.min(...v); end[1 - k] = Math.max(...v);
+      out.push({ name: k ? letter(i) : String(i + 1), p, end });
+    });
+  }
+  return out;
+}
+// A, B, ... Z, AA, AB, ...
+export const letter = (i) => (i >= 26 ? letter(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + i % 26);
+const TO_BUILD = new Set(["structure", "walls", "stairs"]);
+// what stands as the building (no site, no furniture, nothing temporary), and its box in the world
+export function buildingBox(scene, cats = TO_BUILD) {
+  const C = classify(scene), pts = [];
+  for (const o of scene.objects) if (!o.hidden && o.mesh?.v.length && cats.has(C.get(o.id)?.cat) && !NOT_DRAWN.has(o.kind)) pts.push(...worldOf(o));
+  return pts.length ? M.bounds(pts) : null;
+}
+// The sections a project has before anyone draws one: A-A along the lowest stair's first flight and B-B across
+// it; without a stair, through the middle of the building, off a wall that runs along.
+// -> [{id, name, p: [x, y], n: [x, y]}] as in scene.doc.sections (n: the side taken away)
+export function defaultSections(scene) {
+  const b = buildingBox(scene); if (!b) return [];
+  const ctr = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2], r3 = (q) => q.map(x => Math.round(x * 1000) / 1000 || 0), make = (name, p, look) => ({ id: "sec" + name, name, p: r3(p), n: r3([-look[0], -look[1]]) });
+  const lvl = (o) => { const st = SC.storeyOf(scene, o); return st ? elevationOf(st) : 0; };
+  const st = scene.objects.filter(o => o.recipe?.type === "stairs" && o.recipe.params && o.recipe.params.steps == null && !o.hidden).sort((x, y) => lvl(x) - lvl(y))[0];
+  if (st) {
+    const e = els(SC.matrixOf(st)), W2 = (x, y) => apply(e, [x, y, 0]).slice(0, 2), fb = box2(stairPlan(st.recipe.params).footprint), O = W2(0, 0), X1 = W2(1, 0), Y1 = W2(0, 1);
+    const B = W2((fb.lo[0] + fb.hi[0]) / 2, (fb.lo[1] + fb.hi[1]) / 2), ly = [Y1[0] - O[0], Y1[1] - O[1]];
+    return [make("A", O, [X1[0] - O[0], X1[1] - O[1]]), make("B", B, (ctr[0] - B[0]) * ly[0] + (ctr[1] - B[1]) * ly[1] < -1 ? [-ly[0], -ly[1]] : ly)];
+  }
+  const z = (storeysOf(scene).length ? elevationOf(storeysOf(scene)[0]) : b.lo[2]) + 120;
+  const walls = scene.objects.filter(o => ["wall", "column"].includes(o.kind) && !o.hidden && o.mesh?.v.length).map(o => sliceMesh({ v: worldOf(o), f: o.mesh.f }, null, z).filter(l => !l.open)).filter(l => l.length);
+  const inWall = (k, at) => { let n = 0; for (let i = 0; i <= 40; i++) { const q = []; q[k] = b.lo[k] + (b.hi[k] - b.lo[k]) * i / 40; q[1 - k] = at; if (walls.some(l => inLoops(q, l))) n++; } return n / 41; };
+  const pick = (k) => { const off = [0, 50, -50, 100, -100].find(d => inWall(k, ctr[1 - k] + d) < 0.3) || 0, q = ctr.slice(); q[1 - k] += off; return q; };
+  return [make("A", pick(0), [0, 1]), make("B", pick(1), [-1, 0])];
+}
+// the project's sections (scene.doc.sections, read with care), else the two above
+export function sectionsOf(scene) {
+  const good = (Array.isArray(scene?.doc?.sections) ? scene.doc.sections : []).filter(s => s && [s.p, s.n].every(q => Array.isArray(q) && q.length >= 2 && q.slice(0, 2).every(Number.isFinite)) && Math.hypot(s.n[0], s.n[1]) > 0.5);
+  return good.length ? good.map((s, i) => ({ id: String(s.id || "sec" + i), name: String(s.name || letter(i)).slice(0, 4), p: s.p, n: s.n })) : scene && scene.objects ? defaultSections(scene) : [];
+}
+// one of them as planSVG draws it: two points on its line and the way it looks
+const sectionLine = (s) => ({ name: s.name, a: s.p, b: [s.p[0] - s.n[1] * 100, s.p[1] + s.n[0] * 100], look: [-s.n[0], -s.n[1]] });
 
 // ---------- the sheet ----------
 export function planSVG(scene, opts = {}) {
   const lang = opts.lang === "en" ? "en" : "tr", T = WORDS[lang];
   const scale = Math.max(1, Number(opts.scale) || 100), k = 10 / scale;  // mm of paper per cm
   const LW = scale <= 50 ? LW50 : LW100;
-  const paperName = PAPERS[opts.paper] ? opts.paper : "A3", [PW, PH] = PAPERS[paperName];
+  const paperName = paperOf(opts.paper);
   const objs = (scene && scene.objects) || [], byId = new Map(objs.map(o => [o.id, o]));
   const hiddenIds = opts.hiddenIds instanceof Set ? opts.hiddenIds : new Set(opts.hiddenIds || []);
   const storey = opts.storeyId ? byId.get(opts.storeyId) || null : null;
-  const elevOf = (s) => Number(s.elevation ?? s.recipe?.params?.elevation ?? s.pos?.[2] ?? 0) || 0;
+  const elevOf = elevationOf;
   const storeys = objs.filter(o => o.kind === "storey");
   const level = storey ? elevOf(storey) : storeys.length ? Math.min(...storeys.map(elevOf)) : 0;
+  const finLevel = storey ? finishedLevel(scene, storey) : level;
   const storeyH = Number(storey?.height ?? storey?.recipe?.params?.height) || 300;
   const cutZ = Number.isFinite(Number(opts.cutZ)) && opts.cutZ !== null && opts.cutZ !== "" ? Number(opts.cutZ) : level + 120;
   // centimetres on plans at 1/200 and larger, metres on site plans
@@ -374,6 +497,9 @@ export function planSVG(scene, opts = {}) {
   const isHidden = (o) => !!o.hidden || hiddenIds.has(o.id) || secret(o) || anc(o).some(a => a.hidden || hiddenIds.has(a.id) || secret(a)) || (o.host && (byId.get(o.host)?.hidden || hiddenIds.has(o.host)));
   const planOf = typeof opts.stairPlan === "function" ? opts.stairPlan : stairPlan;
   const onStorey = (o) => !storey || (SC.storeyOf(scene, o)?.id === storey.id);
+  // what belongs to the site, and the building site's temporary works, by what each thing is (classify.js)
+  const cls = classify({ ...scene, objects: objs }), catOf = (o) => cls.get(o.id)?.cat;
+  const lowest = !storey || !storeys.some(s => elevOf(s) < level - 1), withSite = !!opts.site && lowest;
   const isStair = (o) => o.kind === "stairs" || (o.recipe && o.recipe.type === "stairs");
   // a stair drawn from its recipe: a sized one (the library's item with a step count is not)
   const stairRecipe = (o) => o.recipe && o.recipe.type === "stairs" && o.recipe.params && o.recipe.params.steps == null;
@@ -382,10 +508,13 @@ export function planSVG(scene, opts = {}) {
     const up = anc(o);
     if (GUESTS.has(o.kind) || up.some(a => GUESTS.has(a.kind))) return "guest";
     if (o.curve || ["room", "parcel", "guide", "terrain"].includes(o.kind)) return "skip";
-    if ([o, ...up].some(a => NOT_DRAWN.has(a.kind) || NOT_DRAWN.has(a.recipe?.type))) return "skip";
+    if ([o, ...up].some(a => NOT_DRAWN.has(a.kind) || NOT_DRAWN.has(a.recipe?.type)) || cls.get(o.id)?.temporary) return "skip";
+    if (storeys.length && catOf(o) === "site") return withSite ? "site" : "skip";
+    // the gutter runs under the eave's own line; a downpipe is a pipe beside the wall, on every storey it passes
+    if (o.part === "gutter" || o.part === "downpipe") return o.part;
     if ([o, ...up].some(a => a.kind === "railing")) return "railing";
     if (isStair(o) || up.some(isStair)) return "stair";
-    if ([o, ...up].some(a => a.kind === "furniture" || a.kind === "plant")) return "furniture";
+    if ([o, ...up].some(a => a.kind === "furniture" || a.kind === "plant") || catOf(o) === "furniture") return "furniture";
     return "solid";
   }
   const isFixture = (a) => a.kind === "furniture" && !!a.recipe && Object.prototype.hasOwnProperty.call(FIXTURES, a.recipe.type);
@@ -407,11 +536,22 @@ export function planSVG(scene, opts = {}) {
 
   // ---- the model: cut, below, above, furniture, stairs
   const cut = [], below = [], furn = [], solidIds = new Set(), occl = new Map(), world = new Map();
-  const beams = [], eaves = [], stairs = [], slabFaces = [], rails = [], floorTops = [], plantParts = new Map();
+  const extras = [], beams = [], eaves = [], stairs = [], slabFaces = [], rails = [], floorTops = [], plantParts = new Map();
+  // The way in, without the rest of the site: what lies before an outside door at this floor's level (a landing with
+  // its steps), and what stands on it or hangs over it (its guard, a canopy)
+  const entry = new Set(), landings = [];
+  if (storey && !withSite) {
+    const doors = objs.filter(o => o.kind === "door" && o.host && !isHidden(o) && onStorey(o)).map(o => { const e = els(SC.matrixOf(o)), d = (o.void?.depth || 25) / 2 + 40; return [apply(e, [0, d, 0]), apply(e, [0, -d, 0])]; }).flat();
+    const outs = doors.length ? objs.filter(o => o.mesh?.f?.length && o.mesh.f.length <= 3000 && !isHidden(o) && !["terrain", "parcel", "plant", "wall", "guide"].includes(o.kind) && (o.part === "sitework" || catOf(o) === "site")).map(o => { const e = els(SC.matrixOf(o)); return { o, b: M.bounds(o.mesh.v.map(p => apply(e, p))) }; }) : [];
+    for (const { o, b } of outs) if (Math.abs(b.hi[2] - finLevel) < 30 && Math.max(b.hi[0] - b.lo[0], b.hi[1] - b.lo[1]) < 1000 && doors.some(q => [0, 1].every(i => q[i] > b.lo[i] && q[i] < b.hi[i]))) { entry.add(o.id); landings.push(b); }
+    for (const { o, b } of outs) if (b.hi[2] > level && b.lo[2] < level + storeyH && landings.some(l => [0, 1].every(i => b.lo[i] > l.lo[i] - 15 && b.hi[i] < l.hi[i] + 15))) entry.add(o.id);
+  }
   for (const o of objs) {
     if (!o.mesh || !o.mesh.f || !o.mesh.f.length || isHidden(o)) continue;
+    if (entry.has(o.id)) { extras.push({ o, r: "site" }); continue; }
     const r = role(o);
-    if (r === "skip" || r === "guest") continue;
+    if (r === "skip" || r === "guest" || r === "gutter") continue;
+    if (r === "site" || r === "downpipe" || o.part === "canopy") { extras.push({ o, r }); continue; }
     // railings: their outline from above, thin, on the floor they belong to (a stair's on the stair's)
     if (r === "railing") {
       if (onStorey(o) && o.mesh.f.length <= 3000) {
@@ -422,8 +562,6 @@ export function planSVG(scene, opts = {}) {
     }
     // a fixture's parts: its symbol stands for them
     if (r === "furniture" && [o, ...anc(o)].some(isFixture)) continue;
-    // a site's temporary guard is not on a drawing
-    if ([o, ...anc(o)].some(a => a.part === "tempguard")) continue;
     // a plant: its symbol (the crown's circle, the trunk's dot), drawn once for all its parts
     const plant = [o, ...anc(o)].find(a => a.kind === "plant");
     if (plant) { plantParts.set(plant.id, [...(plantParts.get(plant.id) || []), o]); continue; }
@@ -447,22 +585,42 @@ export function planSVG(scene, opts = {}) {
     }
     if (r === "solid") solidIds.add(o.id);
   }
-  // the plants: a circle as wide as the crown (a tree on the site, a shrub, a potted plant on its floor), a small
-  // one for the trunk, a cross at its centre; a plant on another storey is left out
+  const siteSegs = [], overhead = [], pipes = [];
+  // the plants indoors, and with the site those outside (a plant on another storey is left out)
   for (const [pid, parts] of plantParts) {
-    const pl = byId.get(pid); if (!pl || (SC.storeyOf(scene, pl) && !onStorey(pl))) continue;
-    const pts = parts.flatMap(x => { const e = els(SC.matrixOf(x)); return x.mesh.v.map(p => apply(e, p)); }); if (!pts.length) continue;
-    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), c = [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2], R = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 2;
-    const circ = (rr, n) => { for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; furn.push([[c[0] + rr * Math.cos(a0), c[1] + rr * Math.sin(a0), 0], [c[0] + rr * Math.cos(a1), c[1] + rr * Math.sin(a1), 0]]); } };
-    circ(R, 36);
-    const trunk = parts.find(x => x.part === "trunk");
-    if (trunk && R > 60) circ(Math.min(20, R * 0.08), 12);
-    furn.push([[c[0] - R * 0.15, c[1], 0], [c[0] + R * 0.15, c[1], 0]], [[c[0], c[1] - R * 0.15, 0], [c[0], c[1] + R * 0.15, 0]]);
+    const pl = byId.get(pid), out = catOf(pl) === "site"; if (!pl || (out ? !withSite : SC.storeyOf(scene, pl) && !onStorey(pl))) continue;
+    for (const g of plantSymbol(pl, parts)) (out ? siteSegs : furn).push([[...g[0], 0], [...g[1], 0]]);
   }
+  for (const { o, r } of extras) {
+    const e = els(SC.matrixOf(o)), W = o.mesh.v.map(p => apply(e, p)), b = M.bounds(W);
+    // a downpipe: its own small outline where the cut meets it
+    if (r === "downpipe") { if (b.lo[2] < cutZ && b.hi[2] > cutZ) pipes.push(...sliceMesh({ v: W, f: o.mesh.f }, null, cutZ).filter(l => !l.open)); continue; }
+    // a canopy stands on no storey: it hangs over the one it is level with
+    if (o.part === "canopy" ? b.lo[2] < level || b.lo[2] >= level + storeyH || !lowest && b.lo[2] < cutZ : false) continue;
+    if (o.mesh.f.length > 3000) continue;
+    for (const [p, q] of featureEdges(W, o.mesh.f)) if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 0.5) (Math.min(p[2], q[2]) > cutZ ? overhead : siteSegs).push([p, q]);
+  }
+  // the lowest point of each piece of furniture: one wholly over the cut (a wall cupboard, a hood) is dashed,
+  // a lamp under the ceiling is not drawn (it is on the electrician's drawing)
+  const groupLo = new Map(), furnBoxes = new Map();
+  for (const { o, W, r } of world.values()) if (r === "furniture") {
+    const g = groupOf(o), b = M.bounds(W), f = furnBoxes.get(g); groupLo.set(g, Math.min(groupLo.get(g) ?? Infinity, b.lo[2]));
+    if (f) for (const k of [0, 1]) { f[k] = Math.min(f[k], b.lo[k]); f[k + 2] = Math.max(f[k + 2], b.hi[k]); } else furnBoxes.set(g, [b.lo[0], b.lo[1], b.hi[0], b.hi[1]]);
+  }
+  for (const [g, z] of groupLo) if (z > cutZ - TOUCH || FLAT_ON_FLOOR.has(byId.get(g)?.recipe?.type)) furnBoxes.delete(g);
+  // a raised beam the cut runs through (under a stair's landing): not a wall on the plan. It is dashed as
+  // what hangs over, and the short columns that carry it are cut just under their heads
+  const raised = new Map();
+  for (const { o, W } of world.values()) if (o.kind === "beam" || o.recipe?.type === "beam") {
+    const b = M.bounds(W); if (b.lo[2] > level + 60 && b.lo[2] < cutZ - TOUCH && b.hi[2] > cutZ + TOUCH) raised.set(o.id, b);
+  }
+  const carries = (b) => [...raised.values()].some(q => Math.abs(q.lo[2] - b.hi[2]) < 3 && [0, 1].every(i => q.lo[i] < b.hi[i] && q.hi[i] > b.lo[i]));
   for (const { o, W, r } of world.values()) {
     const faces = occl.get(groupOf(o)) || [], edges = featureEdges(W, o.mesh.f);
     if (r === "furniture") {
-      for (const [a, b] of edges) if (!hidden(faces, mid(a, b), null)) furn.push([a, b]);
+      const g = groupOf(o), over = groupLo.get(g) > cutZ - TOUCH;
+      if (over && LAMPS.has(byId.get(g)?.recipe?.type)) continue;
+      for (const [a, b] of edges) if (!hidden(faces, mid(a, b), null)) (over ? overhead : furn).push([a, b]);
       continue;
     }
     // the roof wholly over the cut: only its eave, the outline of its underside (flat or following the
@@ -478,18 +636,21 @@ export function planSVG(scene, opts = {}) {
       if (best) eaves.push(best.l);
       continue;
     }
-    const loops = sliceMesh({ v: W, f: o.mesh.f }, null, cutZ);
+    // touched only: under the plane (seen whole) or over it (dashed), never filled
+    const zb = M.bounds(W), short = o.kind === "column" && raised.size > 0 && zb.hi[2] <= cutZ + TOUCH && carries(zb);
+    const top = zb.hi[2] <= cutZ + TOUCH, over = !top && (raised.has(o.id) || zb.lo[2] >= cutZ - TOUCH), zCut = top ? Infinity : over ? -Infinity : cutZ;
+    const loops = short ? sliceMesh({ v: W, f: o.mesh.f }, null, zb.hi[2] - 1) : top || over ? [] : sliceMesh({ v: W, f: o.mesh.f }, null, cutZ);
     if (loops.length) cut.push({ id: o.id, o, kind: o.kind, loops, mat: matOf(o), lw: weightOf(o) });
     const isBeam = o.kind === "beam" || o.recipe?.type === "beam";
     // a beam or a footing under the floor (a grade beam) is not seen: the floor covers it
     if ((isBeam || o.kind === "foundation") && Math.max(...W.map(p => p[2])) <= level + 1) continue;
     for (const [a, b] of edges) {
-      const ua = a[2] > cutZ + 1e-6, ub = b[2] > cutZ + 1e-6;
+      const ua = a[2] > zCut + 1e-6, ub = b[2] > zCut + 1e-6;
       let lo = null, hi = null;
       if (!ua && !ub) lo = [a, b];
       else if (ua && ub) hi = [a, b];
       else { const t = (cutZ - a[2]) / (b[2] - a[2]), p = lerp(a, b, t); lo = ua ? [p, b] : [a, p]; hi = ua ? [a, p] : [p, b]; }
-      if (lo && Math.hypot(lo[0][0] - lo[1][0], lo[0][1] - lo[1][1]) > 0.05 && !hidden(faces, mid(...lo), cutZ)) below.push(lo);
+      if (lo && Math.hypot(lo[0][0] - lo[1][0], lo[0][1] - lo[1][1]) > 0.05 && !hidden(faces, mid(...lo), top ? null : cutZ)) below.push(lo);
       if (hi && isBeam && Math.hypot(hi[0][0] - hi[1][0], hi[0][1] - hi[1][1]) > 0.05) beams.push({ seg: hi, w: Number(o.recipe?.params?.width) || 25 });
     }
   }
@@ -510,6 +671,7 @@ export function planSVG(scene, opts = {}) {
     }
   }
   // ---- windows, doors, openings in the walls drawn
+  const marks = opts.marks instanceof Map ? opts.marks : null;
   const guests = [];
   for (const g of objs) {
     if (!GUESTS.has(g.kind) || isHidden(g)) continue;
@@ -569,6 +731,7 @@ export function planSVG(scene, opts = {}) {
     }
     if (run) above.push(run);
   }
+  above.push(...overhead);
   // a beam's top and bottom edges fall on one line in plan: once
   {
     const seen = new Set(), key = (s) => s.map(q => Math.round(q[0] * 2) + "," + Math.round(q[1] * 2)).sort().join(";");
@@ -584,6 +747,8 @@ export function planSVG(scene, opts = {}) {
     const e = els(SC.matrixOf(o)), L = (x, y) => { const q = apply(e, [x, y, 0]); return [q[0], q[1]]; };
     fixtures.push({ o, type: o.recipe.type, w, d, L, shapes: fixtureShapes(o.recipe.type, w, d), corners: [L(-w / 2 - 2, -d / 2 - 3), L(w / 2 + 2, -d / 2 - 3), L(w / 2 + 2, d / 2), L(-w / 2 - 2, d / 2)] });
   }
+
+  for (const F of fixtures) { const b = box2(F.corners); furnBoxes.set(F.o.id, [...b.lo, ...b.hi]); }
 
   // ---- wall layers at 1/50: the finishes on each face of a wall's core (and on the columns beside),
   // thin lines at the layer boundaries, the finished face as the heavy cut line; at 1/100 none
@@ -909,17 +1074,19 @@ export function planSVG(scene, opts = {}) {
   const cutPts = [];
   for (const c of cut) for (const l of c.loops) cutPts.push(...l);
   const drawn = cutPts.slice();
-  for (const [a, b] of [...below, ...furn]) drawn.push(a, b);
+  // (the building alone: what stands in it or round it never moves the sheet or the chains)
+  for (const [a, b] of below) drawn.push(a, b);
   for (const S of stairDraw) { drawn.push(...S.foot); }
   for (const [a, b] of railLines) drawn.push(a, b);
   for (const l of eaves) drawn.push(...l);
-  for (const F of fixtures) drawn.push(...F.corners);
+  for (const l of landings) drawn.push(l.lo, l.hi);
   for (const G of guests) drawn.push(G.L(G.x0 - 3, -G.d / 2 - 4), G.L(G.x1 + 3, -G.d / 2 - 4));
+  if (!drawn.length) for (const [a, b] of furn) drawn.push(a, b);
   const struct = cutPts.length ? box2(cutPts) : drawn.length ? box2(drawn) : null;   // the building, for its overall sizes
   const ext = drawn.length ? box2(drawn) : null;                                       // all that is drawn, for the chains' base
-  let rooms = Array.isArray(opts.rooms) ? opts.rooms.filter(r => r && Array.isArray(r.at)) : [];
-  const axes = ((scene && scene.guides) || []).filter(g => g && g.name && Array.isArray(g.end) && Array.isArray(g.p));
-  const tol = Math.max(5, 1.5 / k);
+  let rooms = (Array.isArray(opts.rooms) ? opts.rooms : roomsOf(scene, storey ? storey.id : "", isHidden)).filter(r => r && Array.isArray(r.at));
+  const axes = gridAxes(scene);
+  const tol = Math.max(5, 0.6 / k);
   const groups = cut.map(c => ({ id: c.id, kind: c.kind, loops: c.loops.filter(l => !l.open) })).filter(g => g.loops.length);
   const nPts = groups.reduce((s, g) => s + g.loops.reduce((a, l) => a + l.length, 0), 0);
   // the walls with their windows and doors shut: for what stays inside a room
@@ -944,6 +1111,8 @@ export function planSVG(scene, opts = {}) {
       }
       if (net > 1) c += 30;
     }
+    // on the furniture only where no floor is free
+    for (const f of furnBoxes.values()) if (bx0 < f[2] && bx1 > f[0] && by0 < f[3] && by1 > f[1]) c += 2 + 4 * (Math.min(bx1, f[2]) - Math.max(bx0, f[0])) * (Math.min(by1, f[3]) - Math.max(by0, f[1])) / ((bx1 - bx0) * (by1 - by0));
     for (const fx of [0, 0.25, 0.5, 0.75, 1]) for (const fy of [0, 0.5, 1]) {
       const p = [q[0] + (x0mm + (x1mm - x0mm) * fx) / k, q[1] - (y0mm + (y1mm - y0mm) * fy) / k];
       if (inSeen(p)) c += 3;
@@ -951,6 +1120,13 @@ export function planSVG(scene, opts = {}) {
     }
     return c;
   };
+  // the doors' leaves and swings, the guards outside a window: no text on them where it can stand elsewhere
+  const doorBoxes = guests.filter(G => G.type === "door" && G.p.leaf !== "sliding").map(G => { const s = G.p.swing === "out" ? -1 : 1, len = (G.x1 - G.x0) / (G.p.leaf === "double" ? 2 : 1), b = box2([G.L(G.x0, s * G.d / 2), G.L(G.x1, s * G.d / 2), G.L(G.x0, s * (G.d / 2 + len)), G.L(G.x1, s * (G.d / 2 + len))]); return [b.lo[0], b.lo[1], b.hi[0], b.hi[1]]; });
+  const lineCost = (q, x0mm, x1mm, y0mm, y1mm) => {
+    const bx = [q[0] + x0mm / k, q[1] - y1mm / k, q[0] + x1mm / k, q[1] - y0mm / k];
+    return doorBoxes.reduce((s, d) => { const w = Math.min(bx[2], d[2]) - Math.max(bx[0], d[0]), h = Math.min(bx[3], d[3]) - Math.max(bx[1], d[1]); return w > 0 && h > 0 ? s + 2 + 6 * w * h / ((bx[2] - bx[0]) * (bx[3] - bx[1])) : s; }, 0);
+  };
+  const railCost = (q, w, more = []) => ([...railLines, ...more].some(([a, b]) => segInBox(a, b, [q[0] - w / k, q[1] - 1.3 / k, q[0] + w / k, q[1] + 1.6 / k])) ? 6 : 0);
   const boxFree = (...a) => boxCost(...a) === 0;
   // a stair's UP / DOWN and its note (risers x riser / going): inside the stair (or its well), off
   // the riser numbers, the walls, other text and each other, near the start of the walking line; the
@@ -1006,18 +1182,36 @@ export function planSVG(scene, opts = {}) {
     }
   }
   // a room's label moved off a stair (or a wall), staying in its room
-  const labelBox = (r, compact = r.compact) => { const w = Math.max(textW(r.name || "", 3.5), textW("A=00,00 m²", 2.5) + (compact ? 14 : 0), 14) / 2 + 1; return [-w, w, -4.5 - (r.no ? 5 : 0), (compact ? 4.5 : 10.5) + (r.finish ? 2.6 : 0)]; };
-  rooms = rooms.map(r => {
+  // (r.f, r.fn: the size of its text and of its name, smaller in a narrow room)
+  // (a long name goes in two lines, at the space nearest its middle, where one line would have to be small)
+  const linesOf = (r) => r.lines || [r.name || ""], nameW = (r) => M.maxOf(linesOf(r).map(s => textW(s, 3.5))) * 1.08,
+    twoLines = (s) => { const at = [...s.matchAll(/ /g)].map(m => m.index).sort((a, b) => Math.abs(a - s.length / 2) - Math.abs(b - s.length / 2))[0]; return at > 0 ? [s.slice(0, at), s.slice(at + 1)] : null; }, factW = (compact) => Math.max(textW("A=00,00 m²", 2.5) + (compact ? 14 : 0), 13);
+  const labelBox = (r, compact = r.compact) => { const f = r.f || 1, w = Math.max(nameW(r) * (r.fn || 1), factW(compact === true) * f) / 2 + 0.4; return [-w, w, (-4.5 - (r.no ? 5 : 0)) * f - (linesOf(r).length - 1) * 3.6 * (r.fn || 1), ((compact ? 4.5 : 10.5) + (r.finish ? 2.6 : 0)) * f]; };
+  const across = (q, d) => { const a = raySpans(shut, q, d)[0], b = raySpans(shut, q, [-d[0], -d[1]])[0]; return a && b ? (a[0] + b[0]) * k : Infinity; };
+  rooms = rooms.map(r0 => {
+    const wide = across(r0.at, [1, 0]) - 1.4, two = wide / nameW(r0) < 0.5 && twoLines(r0.name || "");
+    if (two) r0 = { ...r0, lines: two };
+    const r = { ...r0, f: Math.max(0.72, Math.min(1, wide / factW(false))), fn: Math.max(0.57, Math.min(1, wide / nameW(r0))) };
+    // its own floor: a label that leaves the room's outline names the wrong place (an open kitchen)
+    const astray = (q, bx) => (r.loops ? [[bx[0], bx[2]], [bx[1], bx[2]], [bx[0], bx[3]], [bx[1], bx[3]]].filter(([x, y]) => !inLoops([q[0] + x / k, q[1] - y / k], r.loops)).length * 4 : 0);
     let best = null;
-    // the full label (level under it), then a compact one (level beside the area), where there is room
-    for (const compact of [false, true]) {
-      const bx = labelBox(r, compact), c0 = boxCost(r.at, ...bx) + (compact ? 0.5 : 0);
+    // the full label (level under it), then a compact one (level beside the area), where there is room; last, in a
+    // room too tight for it, no level when it is the storey's own (the drawing's title says that)
+    for (const compact of [false, true, ...(r.level == null || Math.abs(r.level - finLevel) < 0.5 ? ["bare"] : [])]) {
+      const less = compact === "bare" ? 2 : compact ? 0.5 : 0;
+      const bx = labelBox(r, compact), c0 = boxCost(r.at, ...bx) + lineCost(r.at, ...bx) + astray(r.at, bx) + less;
       if (!best || c0 < best.c) best = { c: c0, at: r.at, compact };
-      for (let i = 1; i <= 16; i++) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const q = [r.at[0] + dx * i * 20, r.at[1] + dy * i * 20], h = raySpans(shut, r.at, [dx, dy]);
-        if (h.length && h[0][0] < i * 20 + 5) continue;    // through a wall: another room
-        const c = boxCost(q, ...bx) + i * 0.15 + (compact ? 0.5 : 0);
-        if (c < best.c) best = { c, at: q, compact };
+      // the floor it can reach along x, then along y from there: past a wall is another room
+      if (c0 < 1) break;
+      const reach = (p, d) => { const h = raySpans(shut, p, d); return h.length ? h[0][0] - 5 : 0; };
+      const xe = reach(r.at, [1, 0]), xw = reach(r.at, [-1, 0]), st = 20;
+      for (let i = -Math.floor(Math.min(xw, 400) / st); i * st <= Math.min(xe, 400); i++) {
+        const x = r.at[0] + i * st, yn = reach([x, r.at[1]], [0, 1]), ys = reach([x, r.at[1]], [0, -1]);
+        for (let j = -Math.floor(Math.min(ys, 400) / st); j * st <= Math.min(yn, 400); j++) {
+          const far = Math.hypot(i, j) * 0.15 + less; if (far >= best.c) continue;
+          const q = [x, r.at[1] + j * st], c = boxCost(q, ...bx) + lineCost(q, ...bx) + astray(q, bx) + far;
+          if (c < best.c) best = { c, at: q, compact };
+        }
       }
       if (best.c < 1) break;
     }
@@ -1032,6 +1226,31 @@ export function planSVG(scene, opts = {}) {
     if (rooms.some(r => { const b = labelBox(r); return overlaps(nb, [r.at[0] + b[0] / k, r.at[1] - b[3] / k, r.at[0] + b[1] / k, r.at[1] - b[2] / k]); })) S.noteAt = null;
   }
 
+  // an opening's mark in the schedule (P1, K2): beside it on the outer side, clear of a door's swing; where a
+  // room's name or a stair is there already, along the wall, further off or on the other side
+  const markAt = new Map();
+  for (const G of guests) {
+    const mark = marks?.get(G.g.id); if (!mark) continue;
+    const w = textW(String(mark), 2.2) / 2 + 0.3, side = G.type === "door" && G.p.swing === "out" ? 1 : -1, wide = G.x1 - G.x0;
+    // (its own outer sill, as it is drawn below)
+    const sy = -G.d / 2 - (layers.reveal.get(G.g.id)?.[-1] || 0) - 4, sill = G.type === "window" ? [[G.L(G.x0 - 3, sy), G.L(G.x1 + 3, sy)]] : [];
+    let best = null;
+    for (const s of [side, -side]) for (const off of [3.2, 4.6, 6]) for (const a of [0, -0.2, 0.2, -0.36, 0.36]) {
+      const q = G.L((G.x0 + G.x1) / 2 + a * wide, s * (G.d / 2 + off / k)), c = boxCost(q, -w, w, -1.4, 1.1) + Math.abs(a) * 2 + railCost(q, w, sill) + (off > 4 ? (off - 3.2) / 2 : 0) + (s === side ? 0 : 1.2);
+      if (!best || c < best.c) best = { c, q };
+      if (c === 0) break;
+    }
+    markAt.set(G.g.id, best.q); reserve(best.q, -w, w, -1.4, 1.1);
+  }
+
+  // a landing's level, where nothing is written yet
+  const landingAt = landings.map(l => {
+    let best = null;
+    for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) { const q = [l.lo[0] + (l.hi[0] - l.lo[0]) * i / 12, l.lo[1] + (l.hi[1] - l.lo[1]) * j / 12], bx = [-2.2, 9, -3, 0.6], out = q[0] + bx[1] / k > l.hi[0] + 2 / k ? 3 : 0, c = boxCost(q, ...bx) + out + Math.hypot(i - 6, j - 6) * 0.1; if (!best || c < best.c) best = { c, q, z: l.hi[2] }; }
+    reserve(best.q, -2.2, 9, -3, 0.6); return best;
+  });
+  // (a door's height over the finished floor, as its list has it: the opening in the wall goes down to the slab)
+  const openHeight = (G) => (G.type === "door" ? Math.round(G.height - (Number(G.p.floor) || 0)) : G.height);
   // ---- dimension chains round the building: openings, walls and structure, overall
   const dims = [];
   let dimZone = 0;
@@ -1048,11 +1267,11 @@ export function planSVG(scene, opts = {}) {
       if (nPts <= 4000) {
         groups.forEach((g, gi) => {
           for (const l of g.loops) for (const v of l) {
-            const x = exposure(groups, v, side.dir);
+            const x = exposure(shut, v, side.dir);
             if (x.n === 0) exposed.push(v[a]);
             const near = x.n === 0 || (x.n === 1 && x.start < 1 && x.len <= 60);
             if (g.kind === "column") { if (near) onFace.add(gi); }
-            else if (x.n === 1 && x.start < 1 && x.len <= 60 && x.g !== gi) { if (!junction.has(gi)) junction.set(gi, []); junction.get(gi).push(v[a]); }
+            else if (x.n === 1 && x.start < 1 && x.len <= 60 && x.g !== gi && x.g < groups.length) { if (!junction.has(gi)) junction.set(gi, []); junction.get(gi).push(v[a]); }
           }
         });
         // column faces on this facade
@@ -1060,19 +1279,19 @@ export function planSVG(scene, opts = {}) {
           const bb = box2(groups[gi].loops.flat());
           colFaces.push(bb.lo[a], bb.hi[a]); colRanges.push([bb.lo[a] - 1, bb.hi[a] + 1]);
         }
-        // where an inner wall meets the facade: its axis, once
+        // where an inner wall meets the facade: its two faces (all sizes run to faces)
         const axesAt = [];
         for (const vals of junction.values()) {
           const s = vals.sort((x, y) => x - y);
           let run = [s[0]];
-          const flush = () => { const m = run.reduce((p, q) => p + q, 0) / run.length; if (!colRanges.some(([r0, r1]) => m >= r0 && m <= r1)) axesAt.push(m); };
+          const flush = () => { for (const m of new Set([run[0], run.at(-1)])) if (!colRanges.some(([r0, r1]) => m >= r0 && m <= r1)) axesAt.push(m); };
           for (let i = 1; i < s.length; i++) { if (s[i] - run[0] <= 40) run.push(s[i]); else { flush(); run = [s[i]]; } }
           flush();
         }
         // projections and recesses of the facade, deeper than the tolerance
         const C = snapUniq(exposed, lo, hi, 0.5), depth = (s) => {
           const p = []; p[a] = s; p[b] = side.dir[b] < 0 ? struct.lo[b] - 10 : struct.hi[b] + 10;
-          const h = raySpans(groups, p, [-side.dir[0], -side.dir[1]]);
+          const h = raySpans(shut, p, [-side.dir[0], -side.dir[1]]);
           return h.length ? h[0][0] - 10 : Infinity;
         };
         const ds = C.slice(0, -1).map((x, i) => depth((x + C[i + 1]) / 2));
@@ -1088,11 +1307,15 @@ export function planSVG(scene, opts = {}) {
           if (par < 0.9 * Math.hypot(ux, uy)) continue;
           const f1 = G.L(0, -G.d / 2 - 1), f2 = G.L(0, G.d / 2 + 1);
           const face = M.dot([f1[0], f1[1], 0], [...side.dir, 0]) > M.dot([f2[0], f2[1], 0], [...side.dir, 0]) ? f1 : f2;
-          if (raySpans(groups, face, side.dir).length) continue;
+          // (with every window and door shut: through an open one the ray would run out of the house, and the
+          // openings of the opposite facade would turn up in this one's chain)
+          if (raySpans(shut, face, side.dir).length) continue;
           const j0 = G.L(G.x0, 0)[a], j1 = G.L(G.x1, 0)[a];
-          jambs.push(j0, j1); openings.push({ a: Math.min(j0, j1), b: Math.max(j0, j1), h: G.height, type: G.type });
+          jambs.push(j0, j1); openings.push({ a: Math.min(j0, j1), b: Math.max(j0, j1), h: openHeight(G), type: G.type });
         }
-        const c1 = snapUniq(jambs, lo, hi, tol), c2 = snapUniq([...proj, ...colFaces, ...axesAt], lo, hi, tol), c3 = [lo, hi];
+        // a tick inside a window or a door would cut its size in two
+        const clear = (x) => !openings.some(o => x > o.a + 0.5 && x < o.b - 0.5);
+        const c1 = snapUniq(jambs, lo, hi, tol), c2 = snapUniq([...proj, ...colFaces, ...axesAt].filter(clear), lo, hi, tol), c3 = [lo, hi];
         const chains = [];
         if (c1.length > 2) chains.push({ v: c1, cls: "dim-openings", openings });
         if (c2.length > 2 && !sameChain(c1, c2)) chains.push({ v: c2, cls: "dim-walls" });
@@ -1106,50 +1329,22 @@ export function planSVG(scene, opts = {}) {
     }
   }
 
-  // ---- section lines: given, or A-A along the stair's first flight and B-B across it
-  let sections = Array.isArray(opts.sections) ? opts.sections.filter(s => s && Array.isArray(s.a) && Array.isArray(s.b)) : null;
-  if (!sections && struct) {
-    const st = stairs[0] || objs.find(o => isStair(o) && stairRecipe(o) && !isHidden(o) && onStorey(o));
-    const S0 = st && st.o ? st.o : st;
-    if (S0 && stairRecipe(S0)) {
-      const sp = planOf(S0.recipe.params), e = els(SC.matrixOf(S0)), W2 = (x, y) => { const w = apply(e, [x, y, 0]); return [w[0], w[1]]; };
-      const fb = box2(sp.footprint), cy = (fb.lo[1] + fb.hi[1]) / 2, cx = (fb.lo[0] + fb.hi[0]) / 2;
-      const A0 = W2(0, 0), A1 = W2(0, 100), B0 = W2(cx, cy), B1 = W2(cx + 100, cy), X0 = W2(0, 0), X1 = W2(1, 0), Y1 = W2(0, 1);
-      const lx = [X1[0] - X0[0], X1[1] - X0[1]], ly = [Y1[0] - X0[0], Y1[1] - X0[1]];
-      const ctr = [(struct.lo[0] + struct.hi[0]) / 2, (struct.lo[1] + struct.hi[1]) / 2];
-      const toward = (p, d) => ((ctr[0] - p[0]) * d[0] + (ctr[1] - p[1]) * d[1] < -1 ? [-d[0], -d[1]] : d);
-      sections = [{ name: "A", a: A0, b: A1, look: lx }, { name: "B", a: B0, b: B1, look: toward(B0, ly) }];
-    } else {
-      // through the middle, moved off a wall that runs along it
-      const ctr = [(struct.lo[0] + struct.hi[0]) / 2, (struct.lo[1] + struct.hi[1]) / 2];
-      const along = (p, d) => {
-        let n = 0, inside = 0;
-        for (let i = 0; i <= 40; i++) {
-          const t = i / 40, q = [struct.lo[0] + (struct.hi[0] - struct.lo[0]) * t, struct.lo[1] + (struct.hi[1] - struct.lo[1]) * t];
-          const r = d[0] ? [q[0], p[1]] : [p[0], q[1]];
-          n++; if (groups.some(g => inLoops(r, g.loops))) inside++;
-        }
-        return inside / n;
-      };
-      const pick = (d) => { for (const off of [0, 50, -50, 100, -100]) { const p = d[0] ? [ctr[0], ctr[1] + off] : [ctr[0] + off, ctr[1]]; if (along(p, d) < 0.3) return p; } return ctr; };
-      const pa = pick([1, 0]), pb = pick([0, 1]);
-      sections = [{ name: "A", a: pa, b: [pa[0] + 100, pa[1]], look: [0, 1] }, { name: "B", a: pb, b: [pb[0], pb[1] + 100], look: [-1, 0] }];
-    }
-  }
-  sections = sections || [];
+  // ---- section lines: given, else the project's own (scene.doc.sections), else A-A and B-B
+  const sections = Array.isArray(opts.sections) ? opts.sections.filter(s => s && Array.isArray(s.a) && Array.isArray(s.b)) : sectionsOf(scene).map(sectionLine);
 
-  // ---- the frame: 20 mm on the binding side, 10 mm on the others; the title block in the bottom right corner
-  const fx0 = 20, fy0 = 10, fx1 = PW - 10, fy1 = PH - 10;
-  const antW = Math.min(185, fx1 - fx0), antH = 50, notesH = 20, antX = fx1 - antW, antY = fy1 - antH;
-  const secPad = dimZone + 3 + (axes.length ? 10 : 0), padAll = (sections.length ? secPad + 17 : dimZone + 4) + 2, titleH = 12;
-  const areaB = antY - notesH - 2;
-  const cxA = (fx0 + fx1) / 2, cyA = (fy0 + areaB) / 2;
-  let mx = 0, my = 0;
-  {
-    const E = ext || { lo: [0, 0], hi: [0, 0] }, R = rooms.length ? box2(rooms.map(r => r.at)) : E;
-    const lo = [Math.min(E.lo[0], R.lo[0]), Math.min(E.lo[1], R.lo[1])], hi = [Math.max(E.hi[0], R.hi[0]), Math.max(E.hi[1], R.hi[1])];
-    mx = (lo[0] + hi[0]) / 2; my = (lo[1] + hi[1]) / 2 - titleH / 2 / k;
-  }
+  // ---- on the paper: the building, its chains, then the ring of grid bubbles and section marks round it
+  const A = area(paperName), titleH = 12;
+  // (a section mark beside a grid line's bubble moves out past it)
+  const besideAxis = (s) => axes.some(a => { const d = M.norm([a.end[0] - a.p[0], a.end[1] - a.p[1], 0]), e = M.norm([s.b[0] - s.a[0], s.b[1] - s.a[1], 0]); return Math.abs(d[0] * e[1] - d[1] * e[0]) < 0.2 && Math.abs((s.a[0] - a.p[0]) * -d[1] + (s.a[1] - a.p[1]) * d[0]) * k < 10; });
+  // (how far eaves, a landing reach past the walls, each side by itself: [west, south, east, north] in cm)
+  const jut = struct && ext ? [struct.lo[0] - ext.lo[0], struct.lo[1] - ext.lo[1], ext.hi[0] - struct.hi[0], ext.hi[1] - struct.hi[1]].map(x => Math.max(0, x)) : [0, 0, 0, 0];
+  const ringBox = (mm) => ({ lo: [struct.lo[0] - jut[0] - mm / k, struct.lo[1] - jut[1] - mm / k], hi: [struct.hi[0] + jut[2] + mm / k, struct.hi[1] + jut[3] + mm / k] });
+  const ringMm = dimZone + 2, secOut = sections.some(besideAxis) ? 8.5 : 0;
+  const padAll = ringMm + Math.max(axes.length ? 7.5 : 0, sections.length ? secOut + 15.5 : 0) + 1;
+  const secPad = ringMm, B0 = struct || ext || { lo: [0, 0], hi: [0, 0] };
+  const sizeAt = (sc) => { const kk = 10 / sc, p = 2 * padAll; return [(B0.hi[0] - B0.lo[0] + jut[0] + jut[2]) * kk + p, (B0.hi[1] - B0.lo[1] + jut[1] + jut[3]) * kk + p + titleH]; };
+  if (struct) { const fit = suggestFit(sizeAt, scale, paperName); if (fit) warnings.push({ type: "fit", suggest: fit }); }
+  const mx = (B0.lo[0] - jut[0] + B0.hi[0] + jut[2]) / 2, my = (B0.lo[1] - jut[1] + B0.hi[1] + jut[3]) / 2 - titleH / 2 / k, cxA = (A.x0 + A.x1) / 2, cyA = (A.y0 + A.y1) / 2;
   const X = (x) => cxA + (x - mx) * k, Y = (y) => cyA - (y - my) * k, P = (q) => [X(q[0]), Y(q[1])];
 
   const out = [];
@@ -1164,16 +1359,18 @@ export function planSVG(scene, opts = {}) {
   const hc = scale <= 50 ? 2 : 1.6;   // the cross hatch (bims, briket) a little wider
   const fillOf = (m) => (m === "betonarme" ? "#000" : m === "diger" ? "#555" : `url(#hatch-${m})`);
 
-  out.push(`<?xml version="1.0" encoding="UTF-8"?>`);
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${PW}mm" height="${PH}mm" viewBox="0 0 ${PW} ${PH}" font-family="sans-serif" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round">`);
-  out.push(`<title>${esc(opts.title || T.whole)}</title>`);
-  out.push(`<defs><clipPath id="plan-area"><rect x="${fx0}" y="${fy0}" width="${fx1 - fx0}" height="${n3(antY - notesH - fy0)}"/><rect x="${fx0}" y="${fy0}" width="${n3(antX - fx0)}" height="${fy1 - fy0}"/></clipPath>` +
-    `<pattern id="hatch-tugla" patternUnits="userSpaceOnUse" width="${hs}" height="${hs}" patternTransform="rotate(45)"><rect width="${hs}" height="${hs}" fill="#fff" stroke="none"/><line x1="0" y1="${hs / 2}" x2="${hs}" y2="${hs / 2}" stroke="#000" stroke-width="${LW.hatch}"/></pattern>` +
+  const defs = `<pattern id="hatch-tugla" patternUnits="userSpaceOnUse" width="${hs}" height="${hs}" patternTransform="rotate(45)"><rect width="${hs}" height="${hs}" fill="#fff" stroke="none"/><line x1="0" y1="${hs / 2}" x2="${hs}" y2="${hs / 2}" stroke="#000" stroke-width="${LW.hatch}"/></pattern>` +
     `<pattern id="hatch-gazbeton" patternUnits="userSpaceOnUse" width="${hs}" height="${hs}"><rect width="${hs}" height="${hs}" fill="#fff" stroke="none"/><circle cx="${hs / 2}" cy="${hs / 2}" r="0.14" fill="#000" stroke="none"/></pattern>` +
-    `<pattern id="hatch-bims" patternUnits="userSpaceOnUse" width="${hc}" height="${hc}" patternTransform="rotate(45)"><rect width="${hc}" height="${hc}" fill="#fff" stroke="none"/><line x1="0" y1="${hc / 2}" x2="${hc}" y2="${hc / 2}" stroke="#000" stroke-width="${LW.hatch}"/><line x1="${hc / 2}" y1="0" x2="${hc / 2}" y2="${hc}" stroke="#000" stroke-width="${LW.hatch}"/></pattern></defs>`);
-  out.push(`<rect x="0" y="0" width="${PW}" height="${PH}" fill="#fff" stroke="none"/>`);
+    `<pattern id="hatch-bims" patternUnits="userSpaceOnUse" width="${hc}" height="${hc}" patternTransform="rotate(45)"><rect width="${hc}" height="${hc}" fill="#fff" stroke="none"/><line x1="0" y1="${hc / 2}" x2="${hc}" y2="${hc / 2}" stroke="#000" stroke-width="${LW.hatch}"/><line x1="${hc / 2}" y1="0" x2="${hc / 2}" y2="${hc}" stroke="#000" stroke-width="${LW.hatch}"/></pattern>`;
   out.push(`<g clip-path="url(#plan-area)">`);
   // below the cut (seen), furniture, overhead (dashed): beams over open space, the eave
+  if (siteSegs.length && struct) {
+    // the ground's own works round the building, 3 m of them
+    const bx = [struct.lo[0] - 300, struct.lo[1] - 300, struct.hi[0] + 300, struct.hi[1] + 300];
+    const inside = (q) => q[0] > struct.lo[0] && q[0] < struct.hi[0] && q[1] > struct.lo[1] && q[1] < struct.hi[1];
+    out.push(`<g class="${withSite ? "site" : "entrance"}">` + siteSegs.map(([a, b]) => clipSeg(a, b, bx)).filter(x => x && !(inside(x[0]) && inside(x[1]))).map(([a, b]) => line(P(a), P(b), withSite ? "site" : "entrance", LW.furniture)).join("") + `</g>`);
+  }
+  if (pipes.length) out.push(`<path class="pipe" d="${pathOf(pipes)}" fill="#fff" stroke-width="${LW.furniture}"/>`);
   if (below.length) out.push(`<g class="below">` + below.map(([a, b]) => line(P(a), P(b), "below", LW.seen)).join("") + `</g>`);
   if (furn.length) out.push(`<g class="furniture">` + furn.map(([a, b]) => line(P(a), P(b), "furniture", LW.furniture)).join("") + `</g>`);
   if (fixtures.length) {
@@ -1268,6 +1465,8 @@ export function planSVG(scene, opts = {}) {
         out.push(seg(x0, -h, x0, h, "jamb", hostLw), seg(x1, -h, x1, h, "jamb", hostLw));
       }
       const dash = G.asCut ? "" : ` stroke-dasharray="${LW.dash}"`;
+      const mark = markAt.get(G.g.id);
+      if (mark) { const q = P(mark); out.push(text(q[0], q[1] + 0.8, marks.get(G.g.id), 2.2, ` class="opening-mark" text-anchor="middle" font-weight="600" fill="#000"${halo(0.6)}`)); }
       if (G.type === "window") {
         // the reveals (both faces of the wall), the frame band, the glass, the outer sill
         const t = Number(G.p.frame) > 0 ? Number(G.p.frame) : 6, fd = Math.min(d, 8);
@@ -1334,16 +1533,19 @@ export function planSVG(scene, opts = {}) {
   }
 
   // ---- a dimension chain: the line, extension lines, ticks, figures (heights of openings under them)
+  // (figures are the differences of rounded positions, so that the parts of a chain add up to its whole)
+  const half = (x) => (dimUnit === "cm" ? Math.round(x * 2) / 2 : Math.round(x));
   const fmtLen = (cm) => {
-    if (dimUnit === "cm") { const h = Math.round(cm * 2) / 2; return Number.isInteger(h) ? String(h) : Math.floor(h) + "⁵"; }
+    if (dimUnit === "cm") { const h = half(cm); return Number.isInteger(h) ? String(h) : Math.floor(h) + "⁵"; }
     return dec(cm / 100, 2, lang);
   };
-  function drawChain({ v, c, vert, cls, ext: e0, sgn, fs = 2.5, openings = [], haloW = 0.6 }) {
+  function drawChain({ v, c, vert, cls, ext: e0, sgn, fs = 2.5, openings = [], haloW = 0.6, reached, crossed = [] }) {
     const g = [], along = (x) => (vert ? Y(x) : X(x)), at = (s, cc) => (vert ? [cc, s] : [s, cc]);
     const ss = v.map(along), s0 = Math.min(...ss), s1 = Math.max(...ss);
     g.push(line(at(s0 - 1.5, c), at(s1 + 1.5, c), cls, LW.dim));
     for (const s of ss) {
-      if (e0 != null) g.push(line(at(s, e0), at(s, c + sgn * 1.5), "dim-ext", LW.dim));
+      // (an extension line starts where the chain inside this one ended it, not again from the building)
+      if (e0 != null) { const kk = Math.round(s * 20), from = reached?.get(kk) ?? e0; reached?.set(kk, c + sgn * 1.5); g.push(line(at(s, from), at(s, c + sgn * 1.5), "dim-ext", LW.dim)); }
       const q = at(s, c);
       g.push(line([q[0] - 0.9, q[1] + 0.9], [q[0] + 0.9, q[1] - 0.9], "dim-tick", LW.tick));
     }
@@ -1354,25 +1556,34 @@ export function planSVG(scene, opts = {}) {
       : text(s, cc, label, size, ` class="${cl}" text-anchor="middle"${H}`));
     for (let j = 0; j + 1 < order.length; j++) {
       const len = order[j + 1] - order[j]; let s = (along(order[j]) + along(order[j + 1])) / 2;
-      const label = fmtLen(len), tw = textW(label, fs), tooShort = Math.abs(along(order[j + 1]) - along(order[j])) < tw + 0.15;
+      const label = fmtLen(half(order[j + 1] - order[0]) - half(order[j] - order[0])), tw = textW(label, fs), tooShort = Math.abs(along(order[j + 1]) - along(order[j])) < tw + 0.15;
       let lift = 0.8;
       if (tooShort && (j === 0 || j + 2 === order.length)) {
         // a short end piece: its figure outside the chain, past the end
         const end = j === 0 ? order[0] : order[j + 1], prev = j === 0 ? order[1] : order[j];
         s = along(end) + Math.sign(along(end) - along(prev)) * (1.8 + tw / 2);
       } else if (tooShort) lift += (short++ % 2) * (fs + 0.4);
+      // (a grid line or an outer chain's line runs through its middle: beside it, where the piece has room)
+      const clear = tw / 2 + 0.5, lo = Math.min(along(order[j]), along(order[j + 1])) + clear, hi = Math.max(along(order[j]), along(order[j + 1])) - clear;
+      if (!tooShort && crossed.some(x => Math.abs(x - s) < clear)) {
+        const to = crossed.flatMap(x => [x - clear, x + clear]).filter(x => x >= lo && x <= hi && !crossed.some(y => Math.abs(y - x) < clear - 0.01)).sort((x, y) => Math.abs(x - s) - Math.abs(y - s))[0];
+        if (to != null) s = to;
+      }
       put(s, c - lift, label, fs, "dim-text");
       const op = openings.find(o => Math.abs(o.a - order[j]) < tol && Math.abs(o.b - order[j + 1]) < tol);
       if (op && op.h > 0 && !tooShort) put(s, c + 0.8 + fs * 0.85, fmtLen(op.h), fs * 0.85, "dim-height");
     }
     return g.join("");
   }
+  const underDims = out.length;    // the grid and section lines come under the figures (moved here below)
   if (dims.length) {
     out.push(`<g class="dimensions" stroke="#000">`);
     for (const { side, chains } of dims) {
       const vert = side.along === 1, sgn = side.name === "S" || side.name === "E" ? 1 : -1;
       const base = vert ? X(side.edge) : Y(side.edge);
-      chains.forEach((ch, i) => out.push(drawChain({ ...ch, c: base + sgn * (12 + 7.5 * i), vert, ext: base + sgn * 2, sgn })));
+      const reached = new Map(), grid = axes.filter(a => Math.abs(a.end[side.along] - a.p[side.along]) < 0.5).map(a => (vert ? Y(a.p[1]) : X(a.p[0])));
+      // (the outer chains first: their extension lines run under the inner ones' figures)
+      out.push(...chains.map((ch, i) => drawChain({ ...ch, reached, crossed: [...grid, ...chains.slice(i + 1).flatMap(x => x.v.map(vert ? Y : X))], c: base + sgn * (12 + 7.5 * i), vert, ext: base + sgn * 2, sgn })).reverse());
     }
     out.push(`</g>`);
   }
@@ -1387,7 +1598,7 @@ export function planSVG(scene, opts = {}) {
         const pd = [d[1], d[0]], fw = raySpans(shut, q, pd)[0], bw = raySpans(shut, q, [-pd[0], -pd[1]])[0];
         const lim0 = bw ? q[b] - bw[0] + 3 / k : -Infinity, lim1 = fw ? q[b] + fw[0] - 3 / k : Infinity;
         // above the label (horizontal chain), left of it (vertical chain)
-        const offs = vert ? [-(lab + 5), lab + 5, -(lab + 12), lab + 12] : [7.5, -15, 12, -20];
+        const offs = vert ? [-(lab + 5), lab + 5, -(lab + 12), lab + 12, -(lab + 20), lab + 20] : [7.5, -15, 12, -20, 20, -28];
         let best = null;
         for (const o of offs) {
           const pos = q[b] + o / k;
@@ -1409,13 +1620,16 @@ export function planSVG(scene, opts = {}) {
           // and no figure of it on a stair
           if (v.slice(1).some((x, i) => { const q = []; q[a] = (x + v[i]) / 2; q[b] = pos + (vert ? -1.5 : 1.5) / k; return inStair(q); })) continue;
           // and clear of the text already placed, and of stairs where it can be
-          let hitText = 0, hitStair = 0;
+          let hitText = 0, hitStair = 0, hitFurn = 0;
           for (let t = 0; t <= 1; t += 0.02) {
             const x = []; x[a] = vals[0] + (vals.at(-1) - vals[0]) * t; x[b] = pos;
             if (reserved.some(rb => x[0] > rb[0] && x[0] < rb[2] && x[1] > rb[1] && x[1] < rb[3])) hitText++;
             if (inStair(x)) hitStair++;
+            for (const f of furnBoxes.values()) if (x[0] > f[0] && x[0] < f[2] && x[1] > f[1] && x[1] < f[3]) { hitFurn++; break; }
           }
-          const score = v.length - (solid > 0.25 ? 100 : 0) - hitText * 2 - hitStair * 0.5;
+          // (a figure on a column cut there would stand on its black)
+          const onCol = v.slice(1).filter((x, i) => { const q = []; q[a] = (x + v[i]) / 2; q[b] = pos; return groups.some(G => G.kind === "column" && inLoops(q, G.loops)); }).length;
+          const score = v.length - onCol * 4 - (solid > 0.25 ? 100 : 0) - hitText * 2 - hitStair * 0.5 - hitFurn * 0.05;
           if (v.length >= 4 && (!best || score > best.score)) best = { v, pos, score };
         }
         if (!best || best.score < 0) continue;
@@ -1433,9 +1647,10 @@ export function planSVG(scene, opts = {}) {
     if (g.length > 2) out.push(g.join(""));
   }
 
+  const linesFrom = out.length;
   // ---- grid lines (aks): dash-dot, a bubble with the name at both ends, outside the dimensions
   if (axes.length) {
-    const R = 3.5, pad = (dimZone + 3) / k, box = struct ? { lo: [struct.lo[0] - pad, struct.lo[1] - pad], hi: [struct.hi[0] + pad, struct.hi[1] + pad] } : null;
+    const R = 3.5, box = struct ? ringBox(secPad) : null;
     out.push(`<g class="axes">`);
     for (const a of axes) {
       const d = M.norm([a.end[0] - a.p[0], a.end[1] - a.p[1], 0]);
@@ -1485,7 +1700,7 @@ export function planSVG(scene, opts = {}) {
       if (typeof s.look === "number") lk = [-d[1] * s.look, d[0] * s.look];
       const ll = Math.hypot(lk[0], lk[1]) || 1;
       lk = [lk[0] / ll, lk[1] / ll];
-      const inner = exits(s.a, d, boxAt(2)), outer = exits(s.a, d, boxAt(secPad));
+      const inner = exits(s.a, d, boxAt(2)), outer = exits(s.a, d, ringBox(secPad + (besideAxis(s) ? secOut : 0)));
       if (!inner || !outer) continue;
       const at = (t) => P([s.a[0] + d[0] * t, s.a[1] + d[1] * t]);
       g.push(line(at(inner[0]), at(inner[1]), "section-line", LW.axis, ` stroke-dasharray="8 1.2 0.6 1.2"`));
@@ -1505,36 +1720,40 @@ export function planSVG(scene, opts = {}) {
     out.push(g.join(""));
   }
 
+  out.splice(underDims, 0, ...out.splice(linesFrom));
+
   // ---- rooms: number, name, net area, finish, level
-  const levelMark = (x, y, cm, cls = "level") => `<g class="${cls}" stroke-width="${LW.leaf}"><polygon points="${n3(x - 1.2)},${n3(y - 2.1)} ${n3(x + 1.2)},${n3(y - 2.1)} ${n3(x)},${n3(y)}" fill="#000" stroke="none"/>` +
-    line([x - 2, y], [x + 10.5, y], "level-line", LW.furniture) + text(x + 1.8, y - 0.7, kot(cm, lang), 2.5, ` class="level-text" text-anchor="start" fill="#000"${halo(0.6)}`) + `</g>`;
+  const levelMark = (x, y, cm, f = 1) => `<g class="level" stroke-width="${LW.leaf}"><polygon class="level-mark" points="${n3(x - 1.2 * f)},${n3(y - 2.1 * f)} ${n3(x + 1.2 * f)},${n3(y - 2.1 * f)} ${n3(x)},${n3(y)}" fill="#000" stroke="none"/>` +
+    line([x - 2 * f, y], [x + 10.5 * f, y], "level-line", LW.furniture) + text(x + 1.8 * f, y - 0.7 * f, kot(cm, lang), n3(2.5 * f), ` class="level-text" text-anchor="start" fill="#000"${halo(0.6)}`) + `</g>`;
   if (rooms.length) {
     out.push(`<g class="rooms" fill="#000" stroke="none" text-anchor="middle">`);
     for (const r of rooms) {
-      const [x, y0] = P(r.at), H = halo(0.8);
-      let y = y0 - (r.no ? 4.5 : 0) - 0.5;
+      const [x, y0] = P(r.at), H = halo(0.8), f = r.f || 1, z = (v) => n3(v * f);
+      let y = y0 - ((r.no ? 4.5 : 0) + 0.5) * f;
       if (r.no) {
-        const w = Math.max(6, textW(r.no, 2.2) + 2);
-        out.push(`<rect class="room-no-box" x="${n3(x - w / 2)}" y="${n3(y - 7.6)}" width="${n3(w)}" height="4" fill="#fff" stroke="#000" stroke-width="${LW.furniture}"/>` + text(x, y - 4.6, r.no, 2.2, ` class="room-no"`));
+        const w = Math.max(6, textW(r.no, 2.2) + 2) * f;
+        out.push(`<rect class="room-no-box" x="${n3(x - w / 2)}" y="${n3(y - 7.6 * f)}" width="${n3(w)}" height="${z(4)}" fill="#fff" stroke="#000" stroke-width="${LW.furniture}"/>` + text(x, y - 4.6 * f, r.no, z(2.2), ` class="room-no"`));
       }
-      if (r.name) out.push(text(x, y, r.name, 3.5, ` class="room-name" font-weight="600"${H}`));
-      y += 3.6;
-      const lv = Number.isFinite(Number(r.level)) ? Number(r.level) : level, area = Number.isFinite(Number(r.area)) ? "A=" + dec(Number(r.area), 2, lang) + " m²" : "";
+      if (r.name) linesOf(r).forEach((s, i, l) => out.push(text(x, y - (l.length - 1 - i) * 3.6 * (r.fn || 1), s, n3(3.5 * (r.fn || 1)), ` class="room-name" font-weight="600"${H}`)));
+      y += 3.6 * f;
+      const lv = r.level != null && Number.isFinite(Number(r.level)) ? Number(r.level) : finLevel, area = Number.isFinite(Number(r.area)) ? "A=" + dec(Number(r.area), 2, lang) + " m²" : "";
       if (r.compact) {
         // the level beside the area, to fit a tight room
-        const aw = area ? textW(area, 2.5) : 0, x0 = x - (aw + 15) / 2;
-        if (area) out.push(text(x0 + aw / 2, y, area, 2.5, ` class="room-area"${H}`));
-        out.push(levelMark(x0 + aw + 3.5, y + 0.1, lv));
-        y += 3;
-        if (r.finish) out.push(text(x, y, r.finish, 2, ` class="room-finish"${H}`));
+        if (r.compact === "bare") { if (area) out.push(text(x, y, area, z(2.5), ` class="room-area"${H}`)); y += 3 * f; if (r.finish) out.push(text(x, y, r.finish, z(2), ` class="room-finish"${H}`)); continue; }
+        const aw = area ? textW(area, 2.5) : 0, x0 = x - (aw + 15) / 2 * f;
+        if (area) out.push(text(x0 + aw / 2 * f, y, area, z(2.5), ` class="room-area"${H}`));
+        out.push(levelMark(x0 + (aw + 3.5) * f, y + 0.1, lv, f));
+        y += 3 * f;
+        if (r.finish) out.push(text(x, y, r.finish, z(2), ` class="room-finish"${H}`));
         continue;
       }
-      if (area) { out.push(text(x, y, area, 2.5, ` class="room-area"${H}`)); y += 3; }
-      if (r.finish) { out.push(text(x, y, r.finish, 2, ` class="room-finish"${H}`)); y += 2.6; }
-      out.push(levelMark(x - 4, y + 2.4, lv));
+      if (area) { out.push(text(x, y, area, z(2.5), ` class="room-area"${H}`)); y += 3 * f; }
+      if (r.finish) { out.push(text(x, y, r.finish, z(2), ` class="room-finish"${H}`)); y += 2.6 * f; }
+      out.push(levelMark(x - 4 * f, y + 2.4 * f, lv, f));
     }
     out.push(`</g>`);
   }
+  for (const m of landingAt) { const q = P(m.q); out.push(levelMark(q[0], q[1], m.z, 0.9)); }
   // ---- stair notes (risers x riser / going), where they were placed, else on the stair
   for (const S of stairDraw) {
     if (!S.noteAt) continue;
@@ -1546,106 +1765,40 @@ export function planSVG(scene, opts = {}) {
   // ---- the drawing's title under it
   const sheetTitle = storey ? `${String(storey.name || "").toLocaleUpperCase(lang === "tr" ? "tr" : "en")} ${T.plan}`.trim() : T.whole;
   if (struct) {
-    const ty = Y(struct.lo[1]) + padAll + 6, tx = X((struct.lo[0] + struct.hi[0]) / 2), tw = textW(sheetTitle, 5) * 1.05, sc = `${T.scaleShort}: 1/${n3(scale)}`;
+    const ty = Y(struct.lo[1] - jut[1]) + padAll + 6, tx = X((struct.lo[0] + struct.hi[0]) / 2), tw = textW(sheetTitle, 5) * 1.05, sc = `${T.scaleShort}: 1/${n3(scale)}`;
     out.push(`<g class="drawing-title" fill="#000" stroke="none">` + text(tx - 2, ty, sheetTitle, 5, ` class="drawing-name" text-anchor="middle" font-weight="700"`) +
       line([tx - 2 - tw / 2, ty + 1.4], [tx - 2 + tw / 2, ty + 1.4], "drawing-underline", 0.7, ` stroke="#000"`) +
       text(tx - 2 + tw / 2 + 3, ty, sc, 3, ` class="drawing-scale"`) +
-      (storey ? text(tx - 2, ty + 5.5, kot(level, lang), 2.5, ` class="drawing-level" text-anchor="middle"`) : "") + `</g>`);
+      (storey ? text(tx - 2, ty + 5.5, finLevel !== level ? `${T.fin} ${kot(finLevel, lang)}  ${T.str} ${kot(level, lang)}` : kot(level, lang), 2.5, ` class="drawing-level" text-anchor="middle"`) : "") + `</g>`);
   }
   out.push(`</g>`);
 
-  // ---- north arrow (north is degrees clockwise from +y), scale bar, legend
-  {
-    const nx = fx1 - 14, ny = fy0 + 15, R = 7, a = ((scene && Number(scene.north)) || 0) % 360;
-    out.push(`<g class="north" transform="translate(${n3(nx)} ${n3(ny)})"><circle r="${R}" stroke-width="${LW.bubble}"/>` +
-      `<g transform="rotate(${n3(a)})"><polygon points="0,${-R + 0.8} 2.6,${R - 1.5} 0,${R - 3.5} -2.6,${R - 1.5}" fill="#000" stroke="none"/>` +
-      `<text x="0" y="${-R - 1.6}" font-size="3.2" font-weight="700" text-anchor="middle" fill="#000" stroke="none">${T.north}</text></g></g>`);
+  // the legend: each cut material (named by the walls' own material where they say it), then the
+  // wall layers drawn (1/50); in rows, wrapped before the title block
+  const items = [];
+  for (const mt of mats.slice().reverse()) {
+    const keys = [...new Set(cut.filter(c => c.mat === mt && isWallObj(c.o)).map(c => String(c.o.recipe?.params?.material || "")).filter(x => WALL_MATERIALS[x] && x !== "betonarme"))];
+    const named = keys.length && cut.filter(c => c.mat === mt).every(c => isWallObj(c.o) && WALL_MATERIALS[c.o.recipe?.params?.material]);
+    const label = mt !== "betonarme" && named ? keys.map(x => WALL_MATERIALS[x][lang]).join(", ") + (keys.length === 1 && !/duvar|wall|tuğla|brick|block|blok/i.test(WALL_MATERIALS[keys[0]][lang]) ? " " + T.wall : "") : T.mats[mt];
+    items.push({ label, sw: (x, y) => `<rect class="legend-swatch" data-mat="${mt}" x="${n3(x)}" y="${n3(y)}" width="7" height="4" fill="${fillOf(mt)}" stroke-width="${LW.cut}"/>` });
   }
-  {
-    const x0 = fx0 + 8, y0 = fy1 - 12, m = 100 * k, h = 1.6, parts = [];
-    // 0-1 m in halves, then metre blocks to 5, black and white in turn
-    const blocks = [[0, 0.5], [0.5, 1], [1, 2], [2, 3], [3, 4], [4, 5]];
-    blocks.forEach(([a, b], i) => parts.push(`<rect x="${n3(x0 + a * m)}" y="${n3(y0)}" width="${n3((b - a) * m)}" height="${h}" fill="${i % 2 ? "#fff" : "#000"}" stroke-width="${LW.furniture}"/>`));
-    for (const v of [0, 1, 5]) parts.push(text(x0 + v * m, y0 - 1, String(v), 2.2, ` text-anchor="middle" fill="#000" stroke="none"`));
-    parts.push(text(x0 + 5 * m + 2.5, y0 + h, "m", 2.2, ` fill="#000" stroke="none"`));
-    out.push(`<g class="scale-bar">${parts.join("")}</g>`);
-    // the legend: each cut material (named by the walls' own material where they say it), then the
-    // wall layers drawn (1/50); in rows, wrapped before the title block
-    const items = [];
-    for (const mt of mats.slice().reverse()) {
-      const keys = [...new Set(cut.filter(c => c.mat === mt && isWallObj(c.o)).map(c => String(c.o.recipe?.params?.material || "")).filter(x => WALL_MATERIALS[x] && x !== "betonarme"))];
-      const named = keys.length && cut.filter(c => c.mat === mt).every(c => isWallObj(c.o) && WALL_MATERIALS[c.o.recipe?.params?.material]);
-      const label = mt !== "betonarme" && named ? keys.map(x => WALL_MATERIALS[x][lang]).join(", ") + (keys.length === 1 && !/duvar|wall|tuğla|brick|block|blok/i.test(WALL_MATERIALS[keys[0]][lang]) ? " " + T.wall : "") : T.mats[mt];
-      items.push({ label, sw: (x, y) => `<rect class="legend-swatch" data-mat="${mt}" x="${n3(x)}" y="${n3(y)}" width="7" height="4" fill="${fillOf(mt)}" stroke-width="${LW.cut}"/>` });
-    }
-    for (const key of Object.keys(FINISHES)) {
-      if (!layers.used.has(key) || key === "boya") continue;
-      const F = FINISHES[key], label = `${lang === "en" ? F.en : F.tr} ${dec(F.t, F.t < 1 ? 1 : 0, lang)} cm`;
-      items.push({ label, layer: key, sw: (x, y) => {
-        let s2 = `<rect x="${n3(x)}" y="${n3(y)}" width="7" height="4" fill="#fff" stroke-width="${LW.layer}"/><line x1="${n3(x)}" y1="${n3(y + 2)}" x2="${n3(x + 7)}" y2="${n3(y + 2)}" stroke-width="${LW.layer}"/>`;
-        if (key === "seramik") for (const xx of [1.5, 3.5, 5.5]) s2 += `<line x1="${n3(x + xx)}" y1="${n3(y)}" x2="${n3(x + xx)}" y2="${n3(y + 2)}" stroke-width="${LW.layer}"/>`;
-        if (key === "yalitim") s2 += `<polyline points="${polyline([0, 1, 2, 3, 4, 5, 6, 7].map(i => [x + i, y + (i % 2 ? 0.3 : 1.7)]))}" stroke-width="${LW.layer}"/>`;
-        return `<g class="legend-layer" data-layer="${key}">${s2}</g>`;
-      } });
-    }
-    if (items.length) {
-      const lx = x0 + 5 * m + 12, right = antX - 4, rows = [[]];
-      let cx = lx;
-      for (const it of items) {
-        const w = 9 + textW(it.label, 2.2) + 6;
-        if (cx + w > right && rows.at(-1).length) { rows.push([]); cx = lx; }
-        rows.at(-1).push({ ...it, x: cx }); cx += w;
-      }
-      const top = y0 - 5.5 - Math.max(0, rows.length - 2) * 5.2, lg = [`<g class="legend">`, text(lx, top, T.legend, 2.2, ` font-weight="700" fill="#000" stroke="none"`)];
-      rows.forEach((row, ri) => {
-        const ry = top + 3.1 + ri * 5.2;
-        for (const it of row) { lg.push(it.sw(it.x, ry)); lg.push(text(it.x + 9, ry + 3.3, it.label, 2.2, ` class="legend-text" fill="#000" stroke="none"`)); }
-      });
-      lg.push(`</g>`);
-      out.push(lg.join(""));
-    }
+  for (const key of Object.keys(FINISHES)) {
+    if (!layers.used.has(key) || key === "boya") continue;
+    const F = FINISHES[key], label = `${lang === "en" ? F.en : F.tr} ${dec(F.t, F.t < 1 ? 1 : 0, lang)} cm`;
+    items.push({ label, layer: key, sw: (x, y) => {
+      let s2 = `<rect x="${n3(x)}" y="${n3(y)}" width="7" height="4" fill="#fff" stroke-width="${LW.layer}"/><line x1="${n3(x)}" y1="${n3(y + 2)}" x2="${n3(x + 7)}" y2="${n3(y + 2)}" stroke-width="${LW.layer}"/>`;
+      if (key === "seramik") for (const xx of [1.5, 3.5, 5.5]) s2 += `<line x1="${n3(x + xx)}" y1="${n3(y)}" x2="${n3(x + xx)}" y2="${n3(y + 2)}" stroke-width="${LW.layer}"/>`;
+      if (key === "yalitim") s2 += `<polyline points="${polyline([0, 1, 2, 3, 4, 5, 6, 7].map(i => [x + i, y + (i % 2 ? 0.3 : 1.7)]))}" stroke-width="${LW.layer}"/>`;
+      return `<g class="legend-layer" data-layer="${key}">${s2}</g>`;
+    } });
   }
-
-  // ---- notes, frame, title block (antet)
-  {
-    const notes = [dimUnit === "cm" ? T.dimsCm : T.dimsM, T.cutNote(dec((cutZ - level) / 100, 2, lang))];
-    if (circles.length) notes.push(T.clashNote);
-    const ny = antY - notesH, g = [`<g class="notes" fill="#000" stroke="none">`, text(antX + 3, ny + 4.5, T.notes, 2.5, ` font-weight="700"`)];
-    notes.forEach((s, i) => g.push(text(antX + 3, ny + 9 + i * 3.6, `${i + 1}. ${s}`, 2.2, ` class="note"`)));
-    g.push(`</g>`);
-    out.push(g.join(""));
-  }
-  const now = new Date(), pad2 = (x) => String(x).padStart(2, "0");
-  const date = opts.date || (lang === "en" ? `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}` : `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`);
-  out.push(`<g class="frame"><rect x="${fx0}" y="${fy0}" width="${fx1 - fx0}" height="${fy1 - fy0}" stroke-width="${LW.frame}"/></g>`);
-  {
-    // rows of cells: [caption, value, width share, big]
-    const rows = [
-      { h: 13, cells: [[T.project, opts.title || "", 1, true]] },
-      { h: 13, cells: [[T.sheet, sheetTitle, 0.68, true], [T.sheetNo, opts.sheetNo || "", 0.32, true]] },
-      { h: 12, cells: [[T.scale, "1/" + n3(scale), 0.2], [T.paper, paperName, 0.16], [T.date, date, 0.24], [T.author, opts.author || "", 0.4]] },
-      { h: 12, cells: [[T.storey, storey ? `${storey.name}  ${kot(level, lang)}` : "", 0.42], [T.cutAt, "+" + dec((cutZ - level) / 100, 2, lang) + " m", 0.26], [T.tool, "3d.compu.tr", 0.32]] },
-    ];
-    const g = [`<g class="antet" fill="#000" stroke="none">`, `<rect x="${n3(antX)}" y="${n3(antY)}" width="${n3(antW)}" height="${antH}" fill="#fff" stroke="#000" stroke-width="${LW.antet}"/>`];
-    let y = antY;
-    rows.forEach((row, ri) => {
-      if (ri) g.push(`<line x1="${n3(antX)}" y1="${n3(y)}" x2="${n3(fx1)}" y2="${n3(y)}" stroke="#000" stroke-width="${LW.inner}"/>`);
-      let x = antX;
-      row.cells.forEach(([cap, val, share, big], ci) => {
-        const w = antW * share;
-        if (ci) g.push(`<line x1="${n3(x)}" y1="${n3(y)}" x2="${n3(x)}" y2="${n3(y + row.h)}" stroke="#000" stroke-width="${LW.inner}"/>`);
-        g.push(text(x + 2, y + 3.2, cap, 2, ` class="antet-cap"`));
-        if (val) g.push(text(x + 2, y + row.h - 2.6, val, big ? 4 : 3, ` class="antet-value"${big ? ` font-weight="700"` : ""}`));
-        x += w;
-      });
-      y += row.h;
-    });
-    g.push(`</g>`);
-    out.push(g.join(""));
-  }
-  out.push(`</svg>`);
+  const under = M.maxOf([0, ...guests.filter(G => G.type === "door").map(G => Number(G.p.floor) || 0)]);
+  const notes = [(dimUnit === "cm" ? T.dimsCm : T.dimsM) + (under > 0 ? T.doorNote(dec(under, 1, lang).replace(/[.,]0$/, "")) : ""), T.faceNote, T.cutNote(dec((cutZ - level) / 100, 2, lang))];
+  if (circles.length) notes.push(T.clashNote);
+  const F = frame({ paper: paperName, kind: "plan", lang, title: opts.title || scene?.doc?.project?.name || "", defs, k, ox: X(0), oy: Y(0), project: scene?.doc?.project,
+    sheet: { title: opts.sheetTitle || sheetTitle, no: opts.sheetNo, scale, date: opts.date, author: opts.author, revision: opts.revision }, north: Number(scene?.north) || 0, notes, legend: items });
   if (typeof opts.onWarn === "function") opts.onWarn(warnings);
-  return unhalo(out.join("\n"));
+  return F.head + "\n" + unhalo(out.join("\n")) + "\n" + F.foot;
 }
 
 export function svgToDataURL(svg) {

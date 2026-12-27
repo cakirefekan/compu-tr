@@ -41,6 +41,9 @@ export function faceCenter(m, fi) {
   const loop = m.f[fi][0];
   return mul(loop.reduce((s, i) => add(s, m.v[i]), [0, 0, 0]), 1 / loop.length);
 }
+// the least and the most of a list, however long: Math.min(...list) throws at some 120,000 numbers
+export const minOf = (list) => { let m = Infinity; for (const x of list) if (x < m) m = x; return m; };
+export const maxOf = (list) => { let m = -Infinity; for (const x of list) if (x > m) m = x; return m; };
 // the size of the model, for tolerances (at least 1)
 export const scaleOf = (points) => points.reduce((s, p) => Math.max(s, Math.abs(p[0]), Math.abs(p[1]), Math.abs(p[2])), 1);
 export function bounds(points) {

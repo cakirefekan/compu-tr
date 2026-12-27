@@ -1,0 +1,41 @@
+/* 3d.compu.tr: the tree of the full tool (outliner.js) */
+.c3-treebox.c3-hasol { display: flex; flex-direction: column; overflow: hidden; padding: 4px 0 0; }
+.c3-hasol > h2 { margin: 8px 10px 4px; }
+.c3-hasol > .c3-crumbs { margin: 0 8px 4px; }
+.c3-olfind { flex: none; padding: 0 8px 5px; }
+.c3-olfind > div { position: relative; }
+.c3-olfind svg { position: absolute; left: 7px; top: 6px; width: 15px; height: 15px; fill: none; stroke: var(--muted); stroke-width: 1.9; stroke-linecap: round; pointer-events: none; }
+.c3-olfind input { width: 100%; padding: 4px 6px 4px 27px; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); font-size: 13px; }
+.c3-olfind p { display: flex; align-items: center; gap: 4px; margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+.c3-olfind p[hidden] { display: none; }
+.c3-olfind p span { flex: 1; }
+.c3-olfind p svg { position: static; width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.7; }
+.c3-ol { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; outline: none; position: relative; }
+.c3-ol > div { position: relative; }
+.c3-olrow { position: absolute; left: 0; right: 0; height: 26px; display: flex; align-items: center; gap: 5px; padding-right: 4px; cursor: default; font-size: 13px; white-space: nowrap; border-left: 2px solid transparent; }
+.c3-olrow:hover { background: var(--hover); }
+.c3-olrow.on { background: var(--accent-soft); color: var(--accent-ink); }
+.c3-ol:focus-visible .c3-olrow.act, .c3-ol:focus .c3-olrow.act { border-left-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.c3-olrow i { flex: none; width: 10px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
+/* (the name has the room it needs, its sizes take what is left) */
+.c3-olrow > span { flex: 0 1 auto; min-width: 48px; overflow: hidden; text-overflow: ellipsis; }
+.c3-olrow.dim > span, .c3-olrow.dim > i, .c3-olrow.dim > small { opacity: .5; }
+.c3-olrow.storey > span, .c3-olrow.group > span { font-weight: 650; }
+.c3-olrow.here > span { color: var(--accent-ink); }
+.c3-olrow.cat > span, .c3-olrow.kind > span, .c3-olrow.group > span { flex: 1; }
+.c3-olrow small { flex: 1 1 0; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.c3-olrow.on small { color: inherit; }
+.c3-olfold { flex: none; width: 18px; height: 22px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; cursor: pointer; }
+.c3-olfold:disabled { cursor: default; }
+.c3-olcount { flex: none; min-width: 24px; padding: 0 6px; border: 0; border-radius: 9px; background: var(--hover); color: var(--muted); font: 600 11.5px/18px system-ui, sans-serif; cursor: pointer; font-variant-numeric: tabular-nums; }
+.c3-olrow:hover .c3-olcount { background: var(--line); color: var(--text); }
+.c3-olcount:hover { color: var(--accent-ink); }
+.c3-olname { flex: 1; min-width: 0; height: 22px; padding: 0 5px; border: 1px solid var(--accent); border-radius: 5px; background: var(--panel); color: var(--text); }
+/* the eye and the lock are quiet until the row is pointed at, or says something */
+.c3-olrow .c3-eye { width: 20px; height: 22px; opacity: 0; }
+.c3-olrow:hover .c3-eye, .c3-olrow.act .c3-eye, .c3-olrow .c3-eye.all, .c3-olrow .c3-eye.some, .c3-olrow.storey .c3-eye:first-of-type { opacity: 1; }
+.c3-olrow .c3-eye.all { color: var(--text); }
+.c3-olrow .c3-eye.some { opacity: .6; }
+@media (pointer: coarse) { .c3-olrow .c3-eye { opacity: 1; } }
+/* (a thing's sizes have their room until then; a category's count stays where it is) */
+@media (pointer: fine) { .c3-olrow.thing:not(:hover, .act) .c3-eye:not(.all, .some) { display: none; } .c3-olrow.thing small { padding-right: 4px; } }

@@ -132,7 +132,7 @@ export function terrain(points, { base = 0, maxEdge = 0 } = {}) {
   let mesh = { v: pts, f: tris.map(t => [t]) };
   if (base > 0) {
     // walls along the outline and a flat bottom
-    const minZ = Math.min(...pts.map(p => p[2])) - base;
+    const minZ = M.minOf(pts.map(p => p[2])) - base;
     const used = new Set();
     for (const t of tris) for (let k = 0; k < 3; k++) used.add(t[k] + ">" + t[(k + 1) % 3]);
     const next = new Map();

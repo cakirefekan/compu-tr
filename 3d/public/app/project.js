@@ -1,0 +1,315 @@
+// 3d.compu.tr: the project, as the reader sees it: its name and whether it is saved (top bar), a strip that
+// says when what is open is not an ordinary project of one's own (a shared model, one open in another tab, a
+// lesson), the docked panel "Proje", and the card on an empty page. What it shows is session.js's
+// (ctx.project); this module keeps nothing. It owns scene.doc.project (scene.js).
+import * as U from "./units.js";
+import { isScale } from "./make.js";
+
+export const css = true;
+export const WORDS = {
+  tr: {
+    title: "Proje", tip: "Proje: bilgileri, akslar, bu tarayıcıdaki projeleriniz ve önceki sürümler. Ctrl+O",
+    rename_tip: "Projenin adı. Değiştirmek için tıklayın.", name: "Proje adı",
+    saved: "Kaydedildi {t}", saving: "Kaydediliyor", failed: "Kaydedilemedi: dosya olarak indirin", unsaved: "Kaydedilmiyor", fresh: "Yeni",
+    saved_tip: "Proje bu tarayıcıda saklanır, her değişiklikten sonra kendiliğinden. Başka bilgisayara taşımak ve yedek için dosyasını indirin (Ctrl+S).",
+    failed_tip: "Tarayıcı bu projeyi saklayamadı: yeri dolmuş ya da saklamaya izin verilmiyor olabilir. Sekmeyi kapatmadan dosyasını indirin.",
+    unsaved_tip: "Bu hali saklanmıyor. Bir şey değiştirdiğinizde kendi projeniz olarak saklanır.", fresh_tip: "Boş sayfa. İlk çizdiğinizde saklanmaya başlar.",
+    file_saved: "Dosya indirildi. Proje bu tarayıcıda zaten saklı.", file_only: "Dosya indirildi.",
+    link_strip: "Paylaşılan bir model. Kendi projeniz duruyor.", link_kept: "Paylaşılan model Projelerim listesine eklendi. Önceki projeniz duruyor.", add_mine: "Projelerime ekle", go_home: "Kendi projeme dön", start_own: "Kendi projemi başlat",
+    else_strip: "Bu proje başka bir sekmede açık. Burada yalnız bakılır.", taken_strip: "Bu proje artık başka bir sekmede. Burada yalnız bakılır.", take: "Buraya al", copy_open: "Kopyasını aç",
+    cut_strip: "Projenin tamamı okunamadı. Saklanan hali olduğu gibi duruyor; burada değiştirirseniz kopyası saklanır.",
+    copy_made: "Başka sekmede açık olduğu için değişikliğiniz yeni bir projeye yazılıyor: {n}", copy_cut: "Değişikliğiniz yeni bir projeye yazılıyor: {n}",
+    lesson_strip: "Ders açık: araçlar dersin istediği kadar.", leave_lesson: "Dersten çık", left_lesson: "Dersten çıktınız. Çiziminiz duruyor, bütün araçlar açık.",
+    n_broken: "Bağlantı eksik ya da bozuk.", n_missing: "Bu proje bu tarayıcıda yok; silinmiş ya da başka bir tarayıcıda yapılmış olabilir.", n_gone: "Bu proje başka bir sekmede silinmişti; buradaki hali yeniden saklandı.",
+    n_cut: "Dosyada {t} nesne var, {r} tanesi açıldı.", n_newer: "Bu dosya aracın daha yeni bir sürümüyle yapılmış; bazı şeyler eksik görünebilir. Kopya olarak açıldı.", n_copied: "Proje başka bir sekmede kaydedildi; buradaki hali kopya olarak sürüyor.",
+    n_unreadable: "Proje okunamadı.", n_take_fail: "Öteki sekme son değişiklikleri kaydedemedi. O sekmede projeyi dosya olarak indirin.", close: "Kapat",
+    s_info: "Proje bilgileri", s_mine: "Projelerim", s_versions: "Önceki sürümler",
+    owner: "Mal sahibi", address: "Adres", il: "İl", ilce: "İlçe", mahalle: "Mahalle", ada: "Ada", parsel: "Parsel no", architect: "Mimar", drawnBy: "Çizen", stage: "Aşama", date: "Tarih", revision: "Revizyon",
+    stage_none: "Seçilmedi", stage_avan: "Avan", stage_ruhsat: "Ruhsat", stage_uygulama: "Uygulama", unit: "Birim", north: "Kuzey açısı", info_note: "Paftanın başlığına yazılır. Bağlantı da bu bilgileri taşır.", undone: "Proje bilgisi değişti: {k}",
+    here_only: "Projeler yalnız bu tarayıcıda durur; yedek için dosya indirin.", save_file: "Proje dosyasını indir", none_yet: "Henüz saklanan proje yok. İlk çizginizle başlar.", n_objects: "{n} nesne", open_now: "açık",
+    open: "Aç", duplicate: "Kopyala", rename: "Yeniden adlandır", remove: "Sil", cancel: "Vazgeç", remove_ask: "\"{n}\" ve önceki sürümleri silinsin mi? Geri alınamaz.", remove_open: "Bu proje başka bir sekmede açık; önce orada kapatın.",
+    ver_none: "Çalıştıkça on dakikada bir, projenin o anki hali burada saklanır.", ver_note: "Bu projenin son 20 hali.", ver_open: "Bu sürümü kopya olarak aç", ver_auto: "Otomatik", ver_restore: "Geri dönmeden önce",
+    card_t: "Yeni proje", card_setup: "Yeni bina kur", card_setup_n: "Katlar, akslar, kolonlar ve parsel tek adımda", card_blank: "Boş çizim", card_blank_n: "Duvar aracıyla (W) çizmeye başlayın", card_draw: "Çizimden başla", card_draw_n: "Bir .dxf ya da taranmış plan görseli", card_example: "Örnek ev", card_example_n: "İki katlı, arazisi ve paftasıyla", card_recent: "Son projeler",
+    card_free: "Hesap yok, dosyanız sizde, bütün çıktılar ücretsiz.",
+    big_t: "Bu proje bağlantıya sığmayacak kadar büyük", big_n: "Dosyasını indirip gönderin: açan kişi Aç düğmesiyle aynı projeyi görür. Dosya proje bilgilerini de taşır.", copy_t: "Bağlantı", copy_n: "Tarayıcı kopyalamaya izin vermedi: seçili metni kopyalayın.",
+    c_new: "Yeni proje", c_open: "Projelerim", c_save: "Proje dosyasını indir", c_info: "Proje bilgileri", group: "Proje",
+  },
+  en: {
+    title: "Project", tip: "Project: its information, grid lines, the projects in this browser and earlier versions. Ctrl+O",
+    rename_tip: "The project's name. Click to change it.", name: "Project name",
+    saved: "Saved {t}", saving: "Saving", failed: "Not saved: download it as a file", unsaved: "Not kept", fresh: "New",
+    saved_tip: "The project is kept in this browser, by itself after every change. Download its file (Ctrl+S) for a backup or to take it to another computer.",
+    failed_tip: "The browser could not keep this project: it may be out of room, or not allowed to store anything. Download the file before you close the tab.",
+    unsaved_tip: "This is not being kept. When you change something it is kept as a project of your own.", fresh_tip: "An empty page. It is kept from the first thing you draw.",
+    file_saved: "File downloaded. The project is already kept in this browser.", file_only: "File downloaded.",
+    link_strip: "A shared model. Your own project is still there.", link_kept: "The shared model is now in My projects. Your former project is still there.", add_mine: "Add to my projects", go_home: "Back to my project", start_own: "Start my own project",
+    else_strip: "This project is open in another tab. Here it can only be looked at.", taken_strip: "This project is now in another tab. Here it can only be looked at.", take: "Take it here", copy_open: "Open a copy",
+    cut_strip: "Not all of this project could be read. What is stored stays as it is; if you change it here, a copy is kept.",
+    copy_made: "It is open in another tab, so your change goes into a new project: {n}", copy_cut: "Your change goes into a new project: {n}",
+    lesson_strip: "A lesson is open: only the tools it asks for are shown.", leave_lesson: "Leave the lesson", left_lesson: "You left the lesson. Your drawing stays, all tools are back.",
+    n_broken: "The link is incomplete or broken.", n_missing: "This project is not in this browser; it was deleted, or made in another browser.", n_gone: "This project had been deleted in another tab; what you have here is kept again.",
+    n_cut: "The file has {t} objects, {r} of them were opened.", n_newer: "This file was made with a newer version of the tool; some things may be missing. It was opened as a copy.", n_copied: "The project was saved in another tab; what you have here goes on as a copy.",
+    n_unreadable: "The project could not be read.", n_take_fail: "The other tab could not save its last changes. Download the project as a file there.", close: "Close",
+    s_info: "Project information", s_mine: "My projects", s_versions: "Earlier versions",
+    owner: "Client", address: "Address", il: "Province", ilce: "District", mahalle: "Neighbourhood", ada: "Block", parsel: "Plot no", architect: "Architect", drawnBy: "Drawn by", stage: "Stage", date: "Date", revision: "Revision",
+    stage_none: "Not chosen", stage_avan: "Concept", stage_ruhsat: "Permit", stage_uygulama: "Construction", unit: "Unit", north: "North angle", info_note: "Printed in the sheets' title block. A link carries it too.", undone: "Project information changed: {k}",
+    here_only: "Projects are kept only in this browser; download the file for a backup.", save_file: "Download the project file", none_yet: "No project kept yet. It starts with your first line.", n_objects: "{n} objects", open_now: "open",
+    open: "Open", duplicate: "Copy", rename: "Rename", remove: "Delete", cancel: "Cancel", remove_ask: "Delete \"{n}\" and its earlier versions? This cannot be undone.", remove_open: "This project is open in another tab; close it there first.",
+    ver_none: "As you work, the project is put by here every ten minutes.", ver_note: "The last 20 states of this project.", ver_open: "Open this version as a copy", ver_auto: "Automatic", ver_restore: "Before going back",
+    card_t: "New project", card_setup: "Set up a building", card_setup_n: "Storeys, grid lines, columns and plot in one step", card_blank: "Empty drawing", card_blank_n: "Start with the Wall tool (W)", card_draw: "Start from a drawing", card_draw_n: "A .dxf or a picture of a scanned plan", card_example: "Example house", card_example_n: "Two storeys, with its site and sheets", card_recent: "Recent projects",
+    card_free: "No account, your file is yours, every output is free.",
+    big_t: "This project is too large for a link", big_n: "Download its file and send that: whoever opens it with Open sees the same project. The file carries the project information too.", copy_t: "Link", copy_n: "The browser did not allow copying: copy the selected text.",
+    c_new: "New project", c_open: "My projects", c_save: "Download the project file", c_info: "Project information", group: "Project",
+  },
+};
+const FIELDS = [["name"], ["owner"], ["address"], ["il", "ilce"], ["mahalle"], ["ada", "parsel"], ["architect"], ["drawnBy"], ["stage", "date"], ["revision"]];
+export const STAGES = ["avan", "ruhsat", "uygulama"];
+const MAX = 120;
+// Other modules' sections of the panel (setup.js): push {id, title, order, open?, mount(el), draw?(el)} before
+// it is first opened. draw is called again when the panel is, and when another project is loaded
+export const SECTIONS = [];
+
+export function mount(ctx) {
+  const { ed, ui, root, view, esc, icon, dock } = ctx, w = WORDS[ui], P = ctx.project;
+  if (!P) return;
+  const el = (tag, cls, html = "") => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
+  const mini = (k, label, more = "") => `<button type="button" class="c3-mini" data-prj="${k}"${more}>${esc(label)}</button>`;
+  const when = (t, long) => new Date(t).toLocaleString(ui === "tr" ? "tr-TR" : "en-GB", long ? { day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
+  const facts = () => (ed.scene.doc && ed.scene.doc.project) || {};
+  const picture = (p) => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.thumb || "") ? `<img src="${p.thumb}" alt="">` : `<i>${icon("roof")}</i>`);
+  const isEmpty = () => ed.scene.objects.every(isScale) && !(ed.scene.guides || []).length;
+  let now = P.current;
+
+  // ---------- the top bar: the name, and is it saved ----------
+  const bar = root.querySelector(".c3-project"), firstTitle = document.title;
+  bar.innerHTML = `<button type="button" class="c3-prj-name" data-tipraw="${esc(w.rename_tip)}"></button><input class="c3-prj-in" maxlength="${MAX}" aria-label="${esc(w.name)}" hidden>
+    <button type="button" class="c3-prj-state"><i aria-hidden="true"></i><span></span></button><span class="c3-prj-said" role="status"></span>`;
+  const [nameB, nameIn, stateB, said] = bar.children;
+  function drawBar() {
+    const own = now.kind === "own", k = own ? now.state || "saving" : now.kind === "fresh" ? "fresh" : "unsaved";
+    nameB.textContent = now.name; nameB.setAttribute("aria-label", w.name + ": " + now.name);
+    stateB.dataset.state = k;
+    const text = w[k].replace("{t}", now.at ? when(now.at) : "").trim();
+    stateB.lastElementChild.textContent = text; stateB.dataset.tipraw = w[k === "saving" ? "saved_tip" : k + "_tip"]; stateB.setAttribute("aria-label", text);
+    // (read out only when it goes wrong, not at every save)
+    if (said.textContent !== (k === "failed" ? text : "")) said.textContent = k === "failed" ? text : "";
+    document.title = now.kind === "fresh" && !facts().name ? firstTitle : now.name + " · 3d.compu.tr";
+  }
+  nameB.addEventListener("click", () => { nameB.hidden = true; nameIn.hidden = false; nameIn.value = now.name; nameIn.focus(); nameIn.select(); });
+  function renamed(keep) {
+    if (nameIn.hidden) return;
+    const back = document.activeElement === nameIn; nameIn.hidden = true; nameB.hidden = false;
+    if (keep) P.rename(nameIn.value);
+    if (back) nameB.focus({ preventScroll: true });
+  }
+  nameIn.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); renamed(e.key === "Enter"); } if (!(e.ctrlKey || e.metaKey)) e.stopPropagation(); });
+  nameIn.addEventListener("blur", () => renamed(true));
+  stateB.addEventListener("click", () => { if (now.state === "failed" || now.kind !== "own") { saveFile(); if (now.state === "failed") P.retry(); } else openAt("mine"); });
+  function saveFile() { P.saveFile(); ctx.toast(P.dirtyState === "saved" ? w.file_saved : w.file_only); }
+
+  // ---------- the strip ----------
+  const strip = el("section", "c3-prj-strip"); strip.hidden = true; strip.setAttribute("role", "status"); root.querySelector(".c3-bar").after(strip);
+  let shown = "", keptFor = "";
+  function drawStrip() {
+    const has = !!now.home, back = mini("home", has ? w.go_home : w.start_own), lesson = now.lesson ? mini("leave", w.leave_lesson) : "";
+    let tone = "", text = "", btns = "";
+    if (now.kind === "elsewhere" || now.kind === "taken") { tone = "warn"; text = w[now.kind === "taken" ? "taken_strip" : "else_strip"]; btns = mini("take", w.take, " data-main") + mini("copy", w.copy_open); }
+    else if (now.kind === "cut") { tone = "warn"; text = w.cut_strip; }
+    else if (now.kind === "link") { text = w.link_strip; if (!has) text = text.split(". ")[0] + "."; btns = mini("keep", w.add_mine, " data-main") + back + lesson; }
+    else if (now.came === "link" && keptFor !== now.id) { text = w.link_kept; if (!has) text = text.split(". ")[0] + "."; btns = (has ? back : "") + lesson + mini("ok", w.close); }
+    else if (now.lesson) { text = w.lesson_strip; btns = lesson; }
+    const n = now.note, note = n ? `<p class="c3-prj-note"><span>${esc(Object.entries(n.vars || {}).reduce((s, [k, v]) => s.replace("{" + k + "}", v), w["n_" + n.key] || ""))}</span>${mini("dismiss", w.close)}</p>` : "";
+    const html = (text ? `<p data-tone="${tone}"><span>${esc(text)}</span>${btns}</p>` : "") + note;
+    if (html === shown) return;
+    const had = strip.contains(document.activeElement);
+    shown = html; strip.innerHTML = html;
+    if (strip.hidden !== !html) { strip.hidden = !html; ed.resize(); }
+    if (had) (strip.querySelector("button") || ed.canvas).focus({ preventScroll: true });
+  }
+  strip.addEventListener("click", (e) => {
+    const k = e.target.closest("[data-prj]")?.dataset.prj; if (!k) return;
+    if (k === "keep") P.keep();
+    if (k === "home") now.home ? P.goHome() : P.create();
+    if (k === "take") P.takeOver();
+    if (k === "copy") P.openCopy();
+    if (k === "ok") { keptFor = now.id; drawStrip(); }
+    if (k === "dismiss") P.dismiss();
+    if (k === "leave") { P.leaveLesson(); ctx.toast(w.left_lesson); }
+  });
+
+  // ---------- a small dialog (the browser's own: it keeps the focus and gives it back) ----------
+  function dialog(html, act) {
+    const d = el("dialog", "c3-prj-dlg", html); root.append(d);
+    d.addEventListener("keydown", (e) => e.stopPropagation());
+    d.addEventListener("click", (e) => { const b = e.target.closest("[data-dlg]"); if (e.target === d) d.close(); if (b) { d.close(); if (b.dataset.dlg) act(b.dataset.dlg); } });
+    d.addEventListener("close", () => d.remove());
+    d.showModal(); return d;
+  }
+  ctx.shareBox = (kind, url) => {
+    const big = kind === "big", d = dialog(`<h2>${esc(big ? w.big_t : w.copy_t)}</h2><p>${esc(big ? w.big_n : w.copy_n)}</p>${big ? "" : `<input readonly value="${esc(url)}" aria-label="${esc(w.copy_t)}">`}
+      <p class="c3-prj-dlgb"><button type="button" class="c3-mini" data-dlg="">${esc(w.close)}</button>${big ? `<button type="button" class="c3-checkbtn" data-dlg="save" autofocus>${esc(w.save_file)}</button>` : ""}</p>`, saveFile);
+    if (!big) d.querySelector("input").select();
+  };
+
+  // ---------- the panel ----------
+  let body = null;
+  const own = [
+    { id: "info", title: w.s_info, order: 20, open: true, draw: drawInfo },
+    { id: "mine", title: w.s_mine, order: 40, open: true, draw: drawMine },
+    { id: "versions", title: w.s_versions, order: 50, draw: drawVersions },
+  ];
+  const all = () => [...own, ...SECTIONS].sort((a, b) => a.order - b.order);
+  const part = (id) => body && body.querySelector(`[data-sec="${id}"]`);
+  const isOpen = (id) => dock.current === "project" && part(id)?.open;
+  dock.add({
+    id: "project", order: 10, title: w.title, tip: w.tip,
+    mount(b) {
+      body = b; b.classList.add("c3-prj");
+      for (const s of all()) {
+        const d = el("details", "c3-prj-sec", `<summary><h3>${esc(s.title)}</h3></summary><div></div>`); d.dataset.sec = s.id;
+        d.open = s.id === "setup" ? isEmpty() : !!s.open; b.append(d); s.mount?.(d.lastElementChild);
+        d.addEventListener("toggle", () => { if (d.open) s.draw?.(d.lastElementChild); });
+      }
+      b.append(el("p", "c3-muted", esc(w.here_only) + " " + mini("save", w.save_file)));
+    },
+    onOpen: () => { drawPanel(); drawCard(); }, onClose: () => setTimeout(drawCard),
+  });
+  function drawPanel() { if (body && dock.current === "project") for (const s of all()) if (part(s.id).open) s.draw?.(part(s.id).lastElementChild); }
+  // (field: one of the facts to fill in, the first of them still empty)
+  function openAt(id, fields) {
+    dock.open("project"); const d = part(id); if (!d || dock.current !== "project") return;
+    d.open = true; d.scrollIntoView({ block: "start" }); d.querySelector("summary").focus({ preventScroll: true });
+    if (fields) { if (id === "info") drawInfo(d.lastElementChild); const l = fields.map(f => d.querySelector(`[data-f="${f}"]`)).filter(Boolean), x = l.find(i => !i.value.trim()) || l[0]; x?.focus({ preventScroll: true }); x?.scrollIntoView({ block: "center" }); }
+  }
+  ctx.openProject = openAt;
+
+  function drawInfo(box) {
+    // (already there: only what it says is written again. A field left with Tab is saved before the next has the focus,
+    // and a new set of fields would take that focus away)
+    if (box.querySelector("[data-f]")) {
+      const p = facts();
+      for (const x of box.querySelectorAll("[data-f]")) {
+        if (x === document.activeElement) continue;
+        const k = x.dataset.f, v = k === "-unit" ? ed.unit : k === "-north" ? (ed.northGiven ? U.show(ed.north, "cm", ui, 1) : "") : k === "name" ? (now.kind === "fresh" && !p.name ? "" : now.name) : typeof p[k] === "string" ? p[k] : "";
+        if (x.value !== v) x.value = v; if (k === "name") x.placeholder = now.name;
+      }
+      return;
+    }
+    const p = facts(), f = (k) => `<label class="c3-row"><span>${esc(w[k])}</span>${k === "stage" ? `<select data-f="stage"><option value="">${esc(w.stage_none)}</option>${STAGES.map(x => `<option value="${x}"${p.stage === x ? " selected" : ""}>${esc(w["stage_" + x])}</option>`).join("")}</select>`
+      : `<input data-f="${k}" maxlength="${MAX}" autocomplete="off" value="${esc(k === "name" ? (now.kind === "fresh" && !p.name ? "" : now.name) : typeof p[k] === "string" ? p[k] : "")}"${k === "name" ? ` placeholder="${esc(now.name)}"` : ""}>`}</label>`;
+    box.innerHTML = FIELDS.map(r => (r.length > 1 ? `<div class="c3-prj-two">${r.map(f).join("")}</div>` : f(r[0]))).join("")
+      + `<p class="c3-muted">${esc(w.info_note)}</p><div class="c3-prj-two"><label class="c3-row"><span>${esc(w.unit)}</span><select data-f="-unit">${["m", "cm", "mm"].map(u => `<option${ed.unit === u ? " selected" : ""}>${u}</option>`).join("")}</select></label>
+      <label class="c3-row"><span>${esc(w.north)} <small>°</small></span><input data-f="-north" inputmode="decimal" value="${ed.northGiven ? U.show(ed.north, "cm", ui, 1) : ""}" placeholder="${esc(ctx.s.north_none)}"></label></div>`;
+  }
+  let mine = false;
+  function setFact(k, v) {
+    v = v.trim().slice(0, MAX);
+    if (k === "name") { if (v && v !== now.name) P.rename(v); return; }
+    const p = { ...facts() }; if ((p[k] || "") === v) return;
+    if (v) p[k] = v; else delete p[k];
+    mine = true; try { ed.setDoc("project", p); } finally { mine = false; }
+  }
+  // a fact taken back by an undo is said: the reader is looking at a wall, not at this panel
+  let factsWas = facts(), hist = { ...ed.history };
+  ed.on("history", (h) => { hist = { ...h }; });
+  ed.on("doc", (k) => {
+    if (k !== "project") return;
+    const p = facts(), h = ed.history, stepped = h.undo !== hist.undo && h.undo + h.redo === hist.undo + hist.redo;
+    const ks = Object.keys({ ...p, ...factsWas }).filter(x => w[x] && p[x] !== factsWas[x]);
+    factsWas = p; if (stepped && !mine && ks.length) ctx.toast(w.undone.replace("{k}", ks.map(x => w[x]).join(", ")));
+    P.refresh(); if (isOpen("info")) drawInfo(part("info").lastElementChild);
+  });
+  async function drawMine(box) {
+    const list = await P.list().catch(() => []);
+    if (box.querySelector("input")) return;    // (a name is being typed)
+    const at = box.contains(document.activeElement) && document.activeElement.closest("[data-id]"), key = at && [at.dataset.id, document.activeElement.dataset.prj];
+    box.innerHTML = list.length ? `<ul class="c3-prj-list">${list.map(p => { const here = p.id === now.id; return `<li data-id="${esc(p.id)}"${here ? ' class="here"' : ""}><button type="button" class="c3-prj-pic" data-prj="open" tabindex="-1" aria-hidden="true">${picture(p)}</button>
+      <div><b title="${esc(p.name)}">${esc(p.name)}</b><small>${here ? `<em>${esc(w.open_now)}</em> · ` : ""}${esc(when(p.updated, true))} · ${esc(U.one(w.n_objects.replace("{n}", p.count)))}</small>
+      <span>${here ? "" : mini("open", w.open, ` aria-label="${esc(w.open + ": " + p.name)}"`)}${mini("duplicate", w.duplicate)}${mini("rename", w.rename)}${mini("remove", w.remove)}</span></div></li>`; }).join("")}</ul>` : `<p class="c3-muted">${esc(w.none_yet)}</p>`;
+    if (key) box.querySelector(`[data-id="${CSS.escape(key[0])}"] [data-prj="${key[1]}"]`)?.focus({ preventScroll: true });
+  }
+  async function drawVersions(box) {
+    const list = await P.versions().catch(() => []);
+    const at = box.contains(document.activeElement) ? document.activeElement.dataset.v : "";
+    box.innerHTML = list.length ? `<p class="c3-muted">${esc(w.ver_note)}</p><ul class="c3-prj-vers">${list.map(v => `<li><div><b>${esc(when(v.at, true))}</b><small>${esc(w["ver_" + v.reason] || w.ver_auto)} · ${esc(w.n_objects.replace("{n}", v.count))}</small></div>${mini("version", w.ver_open, ` data-v="${esc(v.id)}"`)}</li>`).join("")}</ul>` : `<p class="c3-muted">${esc(w.ver_none)}</p>`;
+    if (at) box.querySelector(`[data-v="${CSS.escape(at)}"]`)?.focus({ preventScroll: true });
+  }
+  root.addEventListener("change", (e) => {
+    const k = e.target.dataset?.f; if (!k || !body?.contains(e.target)) return;
+    if (k === "-unit") ed.setUnit(e.target.value);
+    else if (k === "-north") { const v = e.target.value.trim() ? U.parseNumber(e.target.value) : null; if (v != null || !e.target.value.trim()) ed.setNorth(v); e.target.value = ed.northGiven ? U.show(ed.north, "cm", ui, 1) : ""; }
+    else setFact(k, e.target.value);
+  });
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-prj]"); if (!b || !body?.contains(b)) return;
+    const li = b.closest("[data-id]"), id = li?.dataset.id, k = b.dataset.prj;
+    if (k === "save") saveFile();
+    if (k === "version") P.openVersion(b.dataset.v);
+    if (k === "open") P.open(id);
+    if (k === "duplicate") P.duplicate(id);
+    if (k === "rename") renameRow(li, id);
+    if (k === "remove") {
+      const name = li.querySelector("b").textContent;
+      dialog(`<p>${esc(w.remove_ask.replace("{n}", name))}</p><p class="c3-prj-dlgb"><button type="button" class="c3-mini" data-dlg="" autofocus>${esc(w.cancel)}</button><button type="button" class="c3-mini c3-danger" data-dlg="yes">${esc(w.remove)}</button></p>`,
+        async () => { if (!await P.remove(id)) ctx.toast(w.remove_open, true); else if (isOpen("mine")) { await drawMine(part("mine").lastElementChild); part("mine").querySelector("summary").focus({ preventScroll: true }); } });
+    }
+  });
+  function renameRow(li, id) {
+    const b = li.querySelector("b"), was = b.textContent, i = el("input", "c3-prj-in"); i.value = was; i.maxLength = MAX; i.setAttribute("aria-label", w.name);
+    b.replaceWith(i); i.focus(); i.select();
+    let done = false;
+    const end = async (keep) => { if (done) return; done = true; const v = i.value.trim(); i.replaceWith(b); if (keep && v && v !== was) { b.textContent = v; await P.rename(v, id); } drawMine(li.closest("[data-sec] > div")); };
+    i.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); end(e.key === "Enter").then(() => { }); li.querySelector('[data-prj="rename"]')?.focus({ preventScroll: true }); } });
+    i.addEventListener("blur", () => end(true));
+  }
+
+  // ---------- the card on an empty page ----------
+  const card = el("section", "c3-prj-card"); card.hidden = true; card.setAttribute("aria-label", w.card_t); view.append(card);
+  let gone = false, cardDrawn = "";
+  const wantCard = () => !gone && !!now.id && (now.kind === "fresh" || now.kind === "own") && !ctx.lesson && ed.tool === "select" && !dock.current && isEmpty();
+  async function drawCard() {
+    if (!wantCard()) { card.hidden = true; return; }
+    const list = (await P.list().catch(() => [])).filter(p => p.id !== now.id).slice(0, 3);
+    if (!wantCard()) { card.hidden = true; return; }
+    const one = (k, ic) => `<button type="button" data-card="${k}">${icon(ic)}<span><b>${esc(w["card_" + k])}</b><small>${esc(w["card_" + k + "_n"])}</small></span></button>`;
+    const html = `<header><h2>${esc(w.card_t)}</h2><button type="button" class="c3-mini" data-card="close" aria-label="${esc(w.close)}">✕</button></header>
+      <div class="c3-prj-ways">${one("setup", "structure")}${one("blank", "wall")}${one("draw", "import")}${one("example", "roof")}</div>
+      ${list.length ? `<h3>${esc(w.card_recent)}</h3><div class="c3-prj-recent">${list.map(p => `<button type="button" data-card="open" data-id="${esc(p.id)}">${picture(p)}<b>${esc(p.name)}</b><small>${esc(when(p.updated, true))}</small></button>`).join("")}</div>` : ""}
+      <p>${esc(w.card_free)}</p>`;
+    if (html !== cardDrawn) { cardDrawn = html; card.innerHTML = html; }
+    const came = card.hidden; card.hidden = false;
+    // (the keyboard starts at its first choice, unless the reader is already somewhere)
+    if (came && [document.body, ed.canvas, null].includes(document.activeElement)) card.querySelector("[data-card=setup]").focus({ preventScroll: true });
+  }
+  card.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-card]"), k = b?.dataset.card; if (!k) return;
+    if (k === "open") { P.open(b.dataset.id); return; }
+    if (k === "example") { b.disabled = true; Promise.resolve(ctx.openExample(ctx.examples[0].file)).finally(() => { b.disabled = false; }); return; }
+    if (k === "draw") { root.querySelector('[data-act="import"]').click(); return; }
+    gone = true; card.hidden = true;
+    if (k === "setup") openAt("setup"); else { if (k === "blank") ed.setTool("wall"); ed.canvas.focus({ preventScroll: true }); }
+  });
+  card.addEventListener("keydown", (e) => { if (e.key === "Escape") { gone = true; card.hidden = true; ed.canvas.focus({ preventScroll: true }); e.preventDefault(); e.stopPropagation(); } });
+  for (const ev of ["change", "tool", "lesson"]) ed.on(ev, () => { if (!card.hidden || wantCard()) drawCard(); });
+  ed.on("load", () => { gone = false; queueMicrotask(() => { factsWas = facts(); drawPanel(); if (!card.hidden || wantCard()) drawCard(); }); });
+
+  // ---------- keys, commands, and what changes ----------
+  ctx.keys.push((e, inField) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return false;
+    const k = e.key.toLowerCase();
+    if (k === "s") { if (inField) e.target.blur?.(); saveFile(); return true; }
+    if (k === "o") { if (ctx.lesson) root.querySelector('[data-act="open_json"]').click(); else openAt("mine"); return true; }
+    return false;
+  });
+  const cmd = (id, title, run, key) => ctx.commands.push({ id: "project." + id, title, group: w.group, key, when: () => !ctx.lesson, run });
+  cmd("new", w.c_new, () => P.create()); cmd("open", w.c_open, () => openAt("mine"), "Ctrl+O"); cmd("save", w.c_save, saveFile, "Ctrl+S"); cmd("info", w.c_info, () => openAt("info"));
+  let listTimer = 0;
+  P.onState((x) => {
+    const was = now; now = x;
+    drawBar(); drawStrip();
+    if (x.kind === "own" && x.came && x.came !== "link" && was.kind !== "own" && was.id && was.id !== x.id) ctx.toast(w[x.came === "cut" ? "copy_cut" : "copy_made"].replace("{n}", x.name));
+    if (was.id !== x.id || was.kind !== x.kind) { drawCard(); drawPanel(); }
+    clearTimeout(listTimer); listTimer = setTimeout(() => { for (const [id, f] of [["mine", drawMine], ["versions", drawVersions]]) if (isOpen(id)) f(part(id).lastElementChild); }, 250);
+  });
+  drawCard();   // (the project may have been there before this module was)
+}

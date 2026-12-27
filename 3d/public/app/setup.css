@@ -1,0 +1,29 @@
+/* 3d.compu.tr: the building's set-up and the table of grid lines */
+.c3-set2-fig { margin: 8px 0; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.c3-set2-fig svg { display: block; width: 100%; height: auto; }
+.c3-set2-fig figcaption { text-align: center; font-size: 12px; color: var(--muted); }
+.c3-set2-fig line { stroke: #8a6fd0; stroke-width: 1; stroke-dasharray: 7 3 1.5 3; }
+.c3-set2-fig circle { fill: var(--panel); stroke: #8a6fd0; stroke-width: 1.2; }
+.c3-set2-fig text { fill: var(--text); font: 600 9px system-ui, sans-serif; text-anchor: middle; }
+.c3-set2-fig .road { fill: var(--muted); font-weight: 400; }
+.c3-set2-fig .plot { fill: color-mix(in srgb, #7fae4a 18%, transparent); stroke: #7a9a4d; }
+.c3-set2-fig .in { fill: none; stroke: #7a9a4d; stroke-dasharray: 4 3; }
+.c3-set2-fig .bld { fill: color-mix(in srgb, var(--accent) 12%, transparent); stroke: var(--accent); }
+.c3-set2-fig .col { fill: var(--text); }
+.c3-set2-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 8px; }
+.c3-set2 [data-if][hidden] { display: none; }
+.c3-set2-say { display: grid; gap: 4px; font-size: 13px; }
+.c3-set2 .c3-checkbtn:disabled { opacity: .45; cursor: default; }
+.c3-set2 .c3-checkbtn:disabled:hover { background: var(--panel); color: var(--accent); }
+.c3-set2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.c3-props .c3-set2-grid { grid-template-columns: 1fr; gap: 6px; }
+.c3-set2-ax { min-width: 0; }
+.c3-set2-ax h4 { margin: 4px 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.c3-set2-ax > div { display: grid; grid-template-columns: 36px minmax(0, 1fr) 24px; align-items: center; gap: 4px; margin-bottom: 3px; }
+.c3-set2-ax input { width: 100%; min-width: 0; padding: 3px 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-variant-numeric: tabular-nums; }
+.c3-set2-ax .c3-set2-n { border-color: #8a6fd0; border-radius: 12px; text-align: center; font-weight: 700; }
+.c3-set2-ax label { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.c3-set2-ax small { color: var(--muted); font-size: 12px; }
+.c3-set2-ax > div .c3-mini { margin: 0; padding: 2px 0; border-color: transparent; background: none; color: var(--muted); }
+.c3-set2-ax > div .c3-mini:hover { color: var(--bad); border-color: var(--bad); }
+.c3-set2-left { padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, #f2a516 16%, var(--panel)); font-size: 13px; }

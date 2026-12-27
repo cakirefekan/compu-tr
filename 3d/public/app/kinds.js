@@ -21,7 +21,7 @@ export const KINDS = {
   window:    { tr: "Pencere", en: "Window", guest: true, together: true },
   door:      { tr: "Kapı", en: "Door", guest: true, together: true },
   opening:   { tr: "Açıklık", en: "Opening", guest: true, together: true },
-  room:      { tr: "Mekan", en: "Room" },
+  room:      { tr: "Mahal", en: "Room" },
   furniture: { tr: "Mobilya", en: "Furniture", together: true },
   plant:     { tr: "Bitki", en: "Plant", together: true },
   terrain:   { tr: "Arazi yüzeyi", en: "Terrain", host: true },
@@ -43,7 +43,7 @@ export function kindByName(name) {
     if (k === n || v.tr.toLocaleLowerCase("tr") === n || v.en.toLowerCase() === n.toLowerCase()) return k;
   }
   // older names (of kinds before the words were settled, of library items)
-  return { biçim: "shape", "boşluk": "opening", "takım": "assembly", assembly: "assembly", "kılavuz": "guide", guide: "guide",
+  return { mekan: "room", biçim: "shape", "boşluk": "opening", "takım": "assembly", assembly: "assembly", "kılavuz": "guide", guide: "guide",
     table: "furniture", chair: "furniture", sofa: "furniture", bed: "furniture", wardrobe: "furniture", shelf: "furniture", counter: "furniture", table: "furniture", chair: "furniture", sofa: "furniture", bed: "furniture", wardrobe: "furniture", shelf: "furniture", counter: "furniture",
     masa: "furniture", sandalye: "furniture", koltuk: "furniture", yatak: "furniture", dolap: "furniture", kitaplık: "furniture", tezgah: "furniture" }[n] || null;
 }

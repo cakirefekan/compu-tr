@@ -23,19 +23,27 @@
 //           above it; it hangs depth under it, width across its axis)
 //   footing: {outline, thickness}  (temel: a pad, a strip or a raft; its top at the object's z)
 import * as M from "./mesh.js";
+import * as RP from "./roofplan.js";
 
 export const RECIPES = {
   wall: { perPiece: ["path", "closed", "height", "justify"], perType: ["thickness"] },
   slab: { perPiece: ["outline"], perType: ["thickness"] },
   room: { perPiece: ["outline", "holes", "height"], perType: [] },
   column: { perPiece: ["height"], perType: ["width", "depth"] },
-  stairs: { perPiece: ["rise", "run", "width", "shape", "landing", "gap", "walls"], perType: [] },
+  stairs: { perPiece: ["rise", "run", "width", "shape", "landing", "gap", "walls", "risers"], perType: [] },
   roof: { perPiece: ["outline", "pitch", "form", "overhang", "thickness", "parapet"], perType: [] },
   beam: { perPiece: ["path"], perType: ["width", "depth"] },
   footing: { perPiece: ["outline"], perType: ["thickness"] },
 };
 // (the library's stairs, an item with a step count, keep their own recipe: they are not sized)
 export const isSized = (r) => !!(r && RECIPES[r.type] && !(r.type === "stairs" && r.params && r.params.steps != null));
+
+// can this recipe be made and measured? (a file changed by hand or cut short may bring one with no path)
+export function readable(r) {
+  if (!r || !r.params) return false;
+  if (!isSized(r)) return true;
+  try { const m = measures(r); return Object.values(m).every(x => typeof x !== "number" || Number.isFinite(x)) && make(r).v.every(p => p.every(Number.isFinite)); } catch { return false; }
+}
 
 const area2 = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
 export const polyArea = (p) => Math.abs(area2(p));
@@ -174,7 +182,14 @@ export function trimJoins(walls, tol = 0.5) {
 }
 
 // ---------- stairs ----------
-// A stair from its sizes: n risers of r = rise / n (n from a 17.5 riser, none over 18), treads of g = run / treads.
+// What a stair is held to (cm). PAIY art. 31: a riser at most 16 in a building without a lift, 18 with one; 2R + G
+// 60 to 64; a tread at least 27; a width of 100 in a dwelling (konut_ici), 120 where dwellings share it (ortak),
+// 150 elsewhere (diger). Whether the 16 holds for a stair inside one dwelling is not settled: there it is advice
+export const STAIR = { tread: 27, lo: 60, hi: 64, riser: 16, riserLift: 18, width: { konut_ici: 100, ortak: 120, diger: 150 } };
+export function stairLimits(use = "konut_ici", lift = false) { return { ...STAIR, riser: lift ? STAIR.riserLift : STAIR.riser, soft: !lift && use === "konut_ici", width: STAIR.width[use] || STAIR.width.konut_ici }; }
+// as few risers as the limit lets, treads so that 2R + G is 62 (27 at least)
+export function stairFix(rise, lim) { const risers = Math.ceil(rise / lim.riser - 1e-9), r = rise / risers; return { act: "stairs", risers, tread: Math.max(lim.tread, Math.min(lim.hi - 2 * r, Math.max(lim.lo - 2 * r, Math.round(62 - 2 * r)))) }; }
+// A stair from its sizes: n risers of r = rise / n (n from a 17.5 riser, none over 18; risers: a number of them given, while it makes risers of 14 to 18), treads of g = run / treads.
 // Seen from above it starts at y = 0 and climbs along +y, x from -width/2 to width/2; an L turns to
 // +x at its landing, a U comes back along -y beside the first flight, a gap away (x from width/2 + gap
 // to 3 width/2 + gap; the landing runs across both and the gap). The last riser is the edge of the floor
@@ -186,7 +201,7 @@ export function stairPlan(p) {
   const gap = shape === "U" ? Math.max(0, p.gap == null || !Number.isFinite(+p.gap) ? 15 : +p.gap) : 0;
   const landed = shape !== "straight" || p.landing > 0;
   // (never a riser over 18: a rise just short of a whole number of 17.5s would make one)
-  const n = Math.max(landed ? 4 : 2, Math.min(40, Math.max(Math.round(rise / 17.5), Math.ceil(rise / 18 - 1e-9)))), r = rise / n;
+  const n = Math.max(landed ? 4 : 2, Math.min(40, p.risers > 0 && rise / Math.round(p.risers) >= 14 && rise / Math.round(p.risers) <= 18.001 ? Math.round(p.risers) : Math.max(Math.round(rise / 17.5), Math.ceil(rise / 18 - 1e-9)))), r = rise / n;
   const treads = landed ? n - 2 : n - 1, g = (p.run > 0 ? p.run : treads * 28) / treads;
   const n1 = Math.ceil(n / 2), n2 = n - n1;
   let ld = p.landing > 0 ? p.landing : w;
@@ -412,39 +427,21 @@ export function wellEdges(p) {
 }
 
 // ---------- roofs ----------
-// a roof's planes, z = a x + b y + c each, from the outline's bounding rectangle; the roof's top is
-// the lowest of them
-function roofPlanes(o, form, k, t) {
-  const xs = o.map(q => q[0]), ys = o.map(q => q[1]);
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-  const S = [0, k, t - k * y0], N = [0, -k, t + k * y1], W = [k, 0, t - k * x0], E = [-k, 0, t + k * x1];
-  if (form === "shed") return [S];
-  if (form === "gable") return x1 - x0 >= y1 - y0 ? [S, N] : [W, E];
-  if (form === "hip") return [S, N, W, E];
-  return [[0, 0, t]];
-}
-const zOf = (P, x, y) => Math.min(...P.map(([a, b, c]) => a * x + b * y + c));
+// (its slopes over the outline, valleys at inner corners: roofplan.js)
 // the outline after the overhang, counter-clockwise
 function roofOutline(p) {
   const o = tidy(ccw(p.outline || [[0, 0], [600, 0], [600, 400], [0, 400]]));
   return p.overhang > 0 ? offsetLine(o, -p.overhang, true) : o;
 }
+export const roofEdge = roofOutline;
 const roofPitch = (p) => Math.max(0, Math.min(80, p.pitch == null ? 30 : p.pitch));
-// the part of a convex polygon where f(x, y) <= 0 (f linear: [a, b, c])
-function clipHalf(poly, [a, b, c]) {
-  const out = [], f = (q) => a * q[0] + b * q[1] + c, eps = 1e-9 * (1 + Math.abs(c));
-  for (let i = 0; i < poly.length; i++) {
-    const p = poly[i], q = poly[(i + 1) % poly.length], fp = f(p), fq = f(q);
-    if (fp <= eps) out.push(p);
-    if ((fp < -eps && fq > eps) || (fp > eps && fq < -eps)) { const s = fp / (fp - fq); out.push([p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s]); }
-  }
-  return out;
-}
-// A sloped roof's covering as one closed shell: its top the lowest of the planes over the outline, its
-// underside D under it (all the planes slope alike, so that is the covering's thickness measured square
-// to each of them), upright edges. The outline is cut in triangles, each triangle into the parts where
-// one plane is lowest; fromTriangles makes flat faces of them again.
-function roofShell(o, P, D) {
+// can a roof of this form be made over this outline? (its corners square, or a hipped one with no inner corner)
+export const roofFits = (p, form = p.form) => RP.roofFits(roofOutline(p), form);
+// A sloped roof's covering as one closed shell: its top the roof's surface S (roofplan.js) lifted by dz, its
+// underside D under it (all the planes slope alike, so that is the covering's thickness measured square to
+// each of them), upright edges. The outline is cut in triangles, each into the parts one plane is the top on;
+// fromTriangles makes flat faces of them again.
+function roofShell(o, S, D, dz = 0) {
   const pts = [], at = new Map(), tris = [], q = 1e-4;
   const id = (x, y, z) => {
     const kx = Math.round(x / q), ky = Math.round(y / q), kz = Math.round(z / q);
@@ -454,42 +451,29 @@ function roofShell(o, P, D) {
     }
     at.set(kx + "," + ky + "," + kz, pts.length); pts.push([x, y, z]); return pts.length - 1;
   };
-  const top = (x, y) => id(x, y, zOf(P, x, y)), bot = (x, y) => id(x, y, zOf(P, x, y) - D);
-  // where along a -> b (0..1) the lowest plane changes
-  const breaks = (a, b) => {
-    const s = [];
-    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
-      const f = (q) => (P[i][0] - P[j][0]) * q[0] + (P[i][1] - P[j][1]) * q[1] + P[i][2] - P[j][2], fa = f(a), fb = f(b);
-      if ((fa < 0 && fb > 0) || (fa > 0 && fb < 0)) {
-        const u = fa / (fa - fb), x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, z = P[i][0] * x + P[i][1] * y + P[i][2];
-        if (u > 1e-9 && u < 1 - 1e-9 && Math.abs(z - zOf(P, x, y)) < 1e-7 * (1 + Math.abs(z))) s.push(u);
-      }
-    }
-    return s.sort((x, y) => x - y);
-  };
+  const tri = (a, b, c) => { if (a !== b && b !== c && a !== c) tris.push([a, b, c]); };
   // the edges, upright from the underside to the top, facing out (the outline runs counter-clockwise)
   o.forEach((a, i) => {
-    const b = o[(i + 1) % o.length], us = [0, ...breaks(a, b), 1].map(u => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]);
-    for (let j = 0; j + 1 < us.length; j++) {
-      const [p, r] = [us[j], us[j + 1]], p0 = bot(...p), r0 = bot(...r), r1 = top(...r), p1 = top(...p);
-      tris.push([p0, r0, r1], [p0, r1, p1]);
+    const b = o[(i + 1) % o.length], d = sub2(b, a), us = [0, 1];
+    for (const c of S.creases) { const n = [-c.d[1], c.d[0]], fa = dot2(n, sub2(a, c.Q)), fb = dot2(n, sub2(b, c.Q)); if (Math.abs(fa) > 1e-7 && Math.abs(fb) > 1e-7 && fa * fb < 0) us.push(fa / (fa - fb)); }
+    const qs = us.sort((x, y) => x - y).map(u => [a[0] + d[0] * u, a[1] + d[1] * u]);
+    for (let j = 0; j + 1 < qs.length; j++) {
+      const [p, r] = [qs[j], qs[j + 1]], zp = S.z(p) + dz, zr = S.z(r) + dz, p0 = id(...p, zp - D), r0 = id(...r, zr - D), r1 = id(...r, zr), p1 = id(...p, zp);
+      tri(p0, r0, r1); tri(p0, r1, p1);
     }
   });
-  // the top and the underside: each triangle where each plane is lowest, fanned round its middle
+  // the top and the underside, each part fanned round its middle
   const flat = { v: o.map(([x, y]) => [x, y, 0]), f: [[o.map((_, i) => i)]] };
-  for (const t of M.triangulate(flat).tris) {
-    const tri = t.map(i => o[i]);
-    P.forEach((pi, i) => {
-      let piece = tri;
-      P.forEach((pj, j) => { if (j !== i && piece.length) piece = clipHalf(piece, [pi[0] - pj[0], pi[1] - pj[1], pi[2] - pj[2]]); });
-      piece = piece.filter((a, k) => Math.hypot(a[0] - piece[(k + 1) % piece.length][0], a[1] - piece[(k + 1) % piece.length][1]) > 1e-7);
-      if (piece.length < 3 || polyArea(piece) < 1e-9) return;
-      const cx = piece.reduce((s, a) => s + a[0], 0) / piece.length, cy = piece.reduce((s, a) => s + a[1], 0) / piece.length, up = area2(piece) > 0;
-      for (const [f, flip] of [[top, false], [bot, true]]) {
-        const ids = piece.map(([x, y]) => f(x, y)), mid = f(cx, cy);
-        ids.forEach((a, k) => { const b = ids[(k + 1) % ids.length]; tris.push(up !== flip ? [mid, a, b] : [mid, b, a]); });
-      }
-    });
+  // (corners of the outline that stand on a triangle's side, in line with two others, are its corners too)
+  const between = (a, b) => { const d = sub2(b, a), l = Math.hypot(...d) || 1; return o.map(q => ({ q, t: dot2(sub2(q, a), d) / l, h: Math.abs(d[0] * (q[1] - a[1]) - d[1] * (q[0] - a[0])) / l })).filter(x => x.h < 1e-6 && x.t > 1e-6 && x.t < l - 1e-6).sort((x, y) => x.t - y.t).map(x => x.q); };
+  for (const t of M.triangulate(flat).tris) for (const { ring, i } of RP.cells(S, t.flatMap((k, j) => [o[k], ...between(o[k], o[t[(j + 1) % 3]])]))) {
+    const piece = ring.filter((a, k) => Math.hypot(a[0] - ring[(k + 1) % ring.length][0], a[1] - ring[(k + 1) % ring.length][1]) > 1e-7), pl = S.P[i];
+    if (piece.length < 3 || polyArea(piece) < 1e-9) continue;
+    const cx = piece.reduce((s, a) => s + a[0], 0) / piece.length, cy = piece.reduce((s, a) => s + a[1], 0) / piece.length, up = area2(piece) > 0;
+    for (const [drop, flip] of [[0, false], [D, true]]) {
+      const z = (x, y) => id(x, y, pl[0] * x + pl[1] * y + pl[2] + dz - drop), ids = piece.map(([x, y]) => z(x, y)), mid = z(cx, cy);
+      ids.forEach((a, k) => { const b = ids[(k + 1) % ids.length]; if (up !== flip) tri(mid, a, b); else tri(mid, b, a); });
+    }
   }
   return M.fromTriangles(pts.flat(), tris.flat());
 }
@@ -497,6 +481,7 @@ function roofShell(o, P, D) {
 // plate (taban) 10 x 10 along the outline 15 in, rafters (mertek) 5 x 10 resting on its top outer edge
 // and on the ridge purlin, the covering (thickness) on the rafters. That fixes the planes: the covering's
 // top is e over the eaves (the outline with its overhang). -> null for a flat roof
+export const GABLE = 15;
 const BOARD = 2.4, PLATE = { inset: 15, w: 10, h: 10 }, RAFTER = { w: 5, h: 10, step: 50 }, PURLIN = { w: 10, h: 14 }, POST = { w: 10, step: 200 }, INSUL = 8, CAP = { w: 18, h: 6 };
 function roofGeom(p) {
   const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), form = p.form || "flat", pitch = roofPitch(p);
@@ -504,7 +489,7 @@ function roofGeom(p) {
   const a = pitch * Math.PI / 180, k = Math.tan(a), cos = Math.cos(a), oh = p.overhang > 0 ? p.overhang : 0;
   // under the covering (tiles, battens): the boarding with its underlay (OSB and a breathable membrane), BOARD thick
   const D = t / cos, B = BOARD / cos, hv = RAFTER.h / cos, e = PLATE.h + D + B + hv - k * (oh + PLATE.inset);
-  return { o, t, form, pitch, k, D, B, hv, e, base: tidy(ccw(p.outline || [[0, 0], [600, 0], [600, 400], [0, 400]])), P: roofPlanes(o, form, k, e) };
+  return { o, t, form, pitch, k, D, B, hv, e, base: tidy(ccw(p.outline || [[0, 0], [600, 0], [600, 400], [0, 400]])), S: RP.surface(RP.roofWings(o, form, k, e)) };
 }
 // where the line Q + t d is inside the polygon: [[t0, t1], ...]
 function lineIn(poly, Q, d) {
@@ -527,9 +512,18 @@ function timber(A, B, hw, zA, zB, h) {
   const u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-u[1], u[0]];
   return sweep([[0, zA - h], [L, zB - h], [L, zB], [0, zA]], (s, z, c) => [A[0] + u[0] * s + n[0] * c, A[1] + u[1] * s + n[1] * c, z], -hw, hw);
 }
+// is corner i of a counter-clockwise outline an inner one?
+const innerAt = (o) => (i) => { const n = o.length, u = sub2(o[i % n], o[(i + n - 1) % n]), v = sub2(o[(i + 1) % n], o[i % n]); return u[0] * v[1] - u[1] * v[0] < 0; };
+// the sides of a sloped roof, for its downpipes: [{a, b (the outline without its overhang), eave (a gutter runs
+// along it), innerA, innerB (the corner at a, at b is an inner one)}]
+export function roofSides(p) {
+  const G = roofGeom(p); if (!G || G.base.length !== G.o.length) return [];
+  const { o, S, e, base } = G, n = o.length, atE = (q) => Math.abs(S.z(q) - e) < 1, inner = innerAt(base);
+  return base.map((a, i) => { const c = o[i], d = o[(i + 1) % n]; return { a, b: base[(i + 1) % n], eave: atE(c) && atE(d) && atE([(c[0] + d[0]) / 2, (c[1] + d[1]) / 2]), innerA: inner(i), innerB: inner(i + 1) }; });
+}
 // What a sloped roof is made of under and round its covering, in its own frame (as make): [{part, name:
-// {tr, en}, color, mesh}]; [] for a flat roof. "insulation" 8 on the slab inside the wall plate (holes for
-// the posts); "wallplate" 10 x 10 along the outline 15 in; "ridge" the ridge purlin 10 x 14 under the
+// {tr, en}, color, mesh}]; [] for a flat roof. "gablewall" the walls that close its ends, up to the boarding; "insulation" 8 on the slab inside the wall plate (holes for
+// the posts); "wallplate" 10 x 10 along the outline 15 in; "valley" a metal lining along each valley; "ridge" the ridge purlin 10 x 14 under the
 // rafters along the ridge (a shed: along its high side); "posts" 10 x 10 from the slab up to it, at its
 // ends and at most every 200 (a pyramid: one king post); "rafters" 5 x 10 at most 50 apart in each plane
 // under the covering, from the fascia up to the ridge or the hips (shorter on a hip's planes), and a hip
@@ -539,47 +533,39 @@ const TIMBER = "#a9825a";
 export function roofParts(p) {
   const G = roofGeom(p);
   if (!G) return [];
-  const { o, P, k, D, B: DB, hv, e, base } = G, zU = (x, y) => zOf(P, x, y) - D - DB;
+  const { o, S, k, D, B: DB, hv, e, base } = G, { P } = S, zTopAt = (q) => S.z(q), zU = (x, y) => S.z([x, y]) - D - DB;
   const plateOut = offsetLine(base, PLATE.inset, true), plateIn = offsetLine(base, PLATE.inset + PLATE.w, true), back = offsetLine(o, 7, true);
   const postIn = offsetLine(base, PLATE.inset + PLATE.w + POST.w / 2 + 5, true);
-  const grad = (i) => [P[i][0], P[i][1]], opp = (i, j) => Math.abs(P[i][0] + P[j][0]) + Math.abs(P[i][1] + P[j][1]) < 1e-12;
-  const perp = (i, j) => Math.abs(dot2(grad(i), grad(j))) < 1e-12 && Math.hypot(...grad(j)) > 0;
+  const grad = (i) => [P[i][0], P[i][1]];
   const at = (Q, d, t) => [Q[0] + d[0] * t, Q[1] + d[1] * t];
-  // along Q + t d: where plane i is lowest [lo, hi], and the plane that ends it at hi
-  const lowest = (i, Q, d, skip = -1) => {
-    let lo = -Infinity, hi = Infinity, by = -1;
-    P.forEach((pm, m) => {
-      if (m === i || m === skip) return;
-      const al = (P[i][0] - pm[0]) * d[0] + (P[i][1] - pm[1]) * d[1], be = (P[i][0] - pm[0]) * Q[0] + (P[i][1] - pm[1]) * Q[1] + P[i][2] - pm[2];
-      if (Math.abs(al) < 1e-12) { if (be > 1e-9 * (1 + Math.abs(P[i][2]))) lo = Infinity; return; }
-      const t = -be / al;
-      if (al > 0) { if (t < hi) { hi = t; by = m; } } else if (t > lo) lo = t;
-    });
-    return { lo, hi, by };
-  };
-  // a crease: the line where planes i and j meet
-  const crease = (i, j) => {
-    const A = P[i][0] - P[j][0], B = P[i][1] - P[j][1], C = P[i][2] - P[j][2], l2 = A * A + B * B;
-    return { Q: [-A * C / l2, -B * C / l2], d: unit2([-B, A]) };
-  };
+  // the lines the surface bends on; a ridge shorter than 1 is a point (a pyramid)
+  const ridgeLines = S.creases.filter(c => c.kind === "ridge" && c.hi - c.lo >= 1), hipLines = S.creases.filter(c => c.kind === "hip"), valleyLines = S.creases.filter(c => c.kind === "valley");
+  // across such a line: how much the surface falls to either side over w, and along it over 1
+  const across = (c, w) => w * Math.abs(dot2(grad(c.i), [-c.d[1], c.d[0]])), along = (c) => Math.abs(dot2(grad(c.i), c.d));
   const rafters = [], hips = [], ridges = [], posts = [];
   // the hips: a hip rafter under each, its top level across and touching the covering's underside
-  const hipDrop = PURLIN.w / 2 * k / Math.SQRT2, hipDeep = PURLIN.h * Math.hypot(1, k / Math.SQRT2);
-  let apex = null;
-  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
-    if (!perp(i, j)) continue;
-    const { Q, d } = crease(i, j), lw = lowest(i, Q, d, j);
-    for (let [ta, tb] of within(lineIn(back, Q, d), lw.lo, lw.hi)) {
+  const hipDrop = (c) => across(c, PURLIN.w / 2), hipDeep = (c) => PURLIN.h * Math.hypot(1, along(c)), apexes = [];
+  for (const c of hipLines) {
+    const { Q, d } = c;
+    for (let [ta, tb] of within(lineIn(back, Q, d), c.lo, c.hi)) {
+      const up = zU(...at(Q, d, ta)) < zU(...at(Q, d, tb)), peak = up ? tb : ta;
       // its foot cut back so that its corners stay inside the fascia
-      if (zU(...at(Q, d, ta)) < zU(...at(Q, d, tb))) ta += PURLIN.w; else tb -= PURLIN.w;
+      if (up) ta += PURLIN.w; else tb -= PURLIN.w;
       if (tb - ta < 10) continue;
-      const A = at(Q, d, ta), B = at(Q, d, tb);
-      hips.push(timber(A, B, PURLIN.w / 2, zU(...A) - hipDrop, zU(...B) - hipDrop, hipDeep));
+      const A = at(Q, d, ta), B = at(Q, d, tb), drop = hipDrop(c);
+      hips.push(timber(A, B, PURLIN.w / 2, zU(...A) - drop, zU(...B) - drop, hipDeep(c)));
+      apexes.push({ q: at(Q, d, peak), z: zU(...at(Q, d, peak)) - drop - hipDeep(c) });
     }
   }
+  // a valley rafter (dere merteği) under each valley, the jack rafters of both slopes coming down onto it
+  for (const c of valleyLines) for (let [ta, tb] of within(lineIn(back, c.Q, c.d), c.lo, c.hi)) {
+    if (zU(...at(c.Q, c.d, ta)) < zU(...at(c.Q, c.d, tb))) ta += PURLIN.w / 2; else tb -= PURLIN.w / 2;
+    if (tb - ta < 10) continue;
+    const A = at(c.Q, c.d, ta), B = at(c.Q, c.d, tb);
+    hips.push(timber(A, B, PURLIN.w / 2, zU(...A), zU(...B), hipDeep(c)));
+  }
   // the ridge: where two opposite planes meet; a shed's high side
-  const lines = [];
-  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) if (opp(i, j)) { const c = crease(i, j), lw = lowest(i, c.Q, c.d, j); lines.push({ ...c, lo: lw.lo, hi: lw.hi }); }
+  const lines = ridgeLines.slice();
   if (P.length === 1) {
     const g = unit2(grad(0)), sMax = Math.max(...base.map(q => dot2(g, q)));
     lines.push({ Q: [g[0] * (sMax - PLATE.inset - PLATE.w - POST.w / 2 - 5), g[1] * (sMax - PLATE.inset - PLATE.w - POST.w / 2 - 5)], d: [-g[1], g[0]], lo: -Infinity, hi: Infinity });
@@ -588,69 +574,76 @@ export function roofParts(p) {
     const L = tb - ta, m = L < 1 ? 0 : Math.ceil(L / POST.step - 1e-6);
     for (let j = 0; j <= m; j++) { const q = at(Q, d, m ? ta + L * j / m : (ta + tb) / 2); if (!posts.some(o => Math.hypot(o.q[0] - q[0], o.q[1] - q[1]) < 5)) posts.push({ q, z: zTop(q) }); }
   };
+  // where hips meet with no ridge (a pyramid): one king post under them
+  const ridgeEnds = ridgeLines.flatMap(({ Q, d, lo, hi }) => [lo, hi].filter(Number.isFinite).map(t => at(Q, d, t)));
+  for (const { q, z } of apexes) if (M.inPoly(q, postIn) && !ridgeEnds.some(r => Math.hypot(r[0] - q[0], r[1] - q[1]) < 2) && apexes.filter(a => Math.hypot(a.q[0] - q[0], a.q[1] - q[1]) < 2).length > 1 && !posts.some(a => Math.hypot(a.q[0] - q[0], a.q[1] - q[1]) < 5)) posts.push({ q, z });
   for (const { Q, d, lo, hi } of lines) {
-    if (!(hi > lo - 1e-6)) continue;
-    if (hi - lo < 1) {
-      // a pyramid: one king post under the hips' meeting
-      const q = at(Q, d, (lo + hi) / 2);
-      if (!apex && M.inPoly(q, postIn)) { apex = q; posts.push({ q, z: zU(...q) - hipDrop - hipDeep }); }
-      continue;
-    }
     const zTop = (q) => zU(...q) - hv - PURLIN.w / 2 * k;
     for (const [ta, tb] of within(lineIn(plateOut, Q, d), lo, hi)) ridges.push(timber(at(Q, d, ta), at(Q, d, tb), PURLIN.w / 2, zTop(at(Q, d, ta)), zTop(at(Q, d, tb)), PURLIN.h));
     for (const [ta, tb] of within(lineIn(postIn, Q, d), lo, hi)) postsAt(Q, d, ta, tb, (q) => zTop(q) - PURLIN.h);
   }
   // the purlins (aşık): one along each plane halfway up between the eaves and the top, under its rafters,
   // meeting the others at the hips; posts under them (on the slab) at most every 200
-  const purlins = [], caps = [], soles = [];
+  const purlins = [], caps = [], soles = [], linings = [];
   {
-    const peaks = [];
-    for (const { Q, d, lo, hi } of lines) for (const [ta, tb] of within(lineIn(o, Q, d), lo, hi)) peaks.push(at(Q, d, ta), at(Q, d, tb));
-    if (apex) peaks.push(apex);
-    if (!peaks.length) peaks.push(...o);
-    const zPeak = Math.max(...peaks.map(q => zOf(P, q[0], q[1]))), oh = p.overhang > 0 ? p.overhang : 0, zPlate = e + k * (oh + PLATE.inset);
+    const oh = p.overhang > 0 ? p.overhang : 0, zPlate = e + k * (oh + PLATE.inset);
+    // each slope's highest point: at an end of a line it bends on, or at a corner
+    const peak = P.map((pl, i) => Math.max(...[...S.creases.filter(c => c.i === i || c.j === i).flatMap(c => within(lineIn(o, c.Q, c.d), c.lo, c.hi).flat().map(t => at(c.Q, c.d, t))), ...(P.length > 1 ? o.filter(q => S.on(q) === i) : lines.flatMap(({ Q, d }) => lineIn(o, Q, d).flat().map(t => at(Q, d, t))))].map(zTopAt)));
     P.forEach((pl, i) => {
-      const gl = Math.hypot(pl[0], pl[1]); if (!(gl > 0) || zPeak - zPlate < 60) return;
+      const gl = Math.hypot(pl[0], pl[1]), zPeak = peak[i]; if (!(gl > 0) || !(zPeak - zPlate >= 60)) return;
       // halfway between the wall plate and the top (the rafters' two spans equal)
       const g = [pl[0] / gl, pl[1] / gl], c = [-g[1], g[0]], zm = (zPlate + zPeak) / 2, Q = [g[0] * (zm - pl[2]) / gl, g[1] * (zm - pl[2]) / gl];
-      const lw = lowest(i, Q, c), top = zm - D - DB - hv - PURLIN.w / 2 * k;
-      for (const [ta, tb] of within(lineIn(back, Q, c), lw.lo, lw.hi)) {
+      const top = zm - D - DB - hv - PURLIN.w / 2 * k;
+      for (const lw of S.alive(i, Q, c)) for (const [ta, tb] of within(lineIn(back, Q, c), lw.lo, lw.hi)) {
         if (tb - ta < 30) continue;
         purlins.push(timber(at(Q, c, ta), at(Q, c, tb), PURLIN.w / 2, top, top, PURLIN.h));
-        const [pa, pb] = within(lineIn(postIn, Q, c), lw.lo, lw.hi).reduce((acc, r) => [Math.min(acc[0], r[0]), Math.max(acc[1], r[1])], [Infinity, -Infinity]);
-        if (pb > pa) {
-          postsAt(Q, c, Math.max(pa, ta), Math.min(pb, tb), () => top - PURLIN.h);
+        for (const [pa, pb] of within(lineIn(postIn, Q, c), ta, tb)) {
+          if (!(pb > pa)) continue;
+          postsAt(Q, c, pa, pb, () => top - PURLIN.h);
           // a sole plate on the slab under the row of posts: their load spread along it, not on one point
-          soles.push(timber(at(Q, c, Math.max(pa, ta) - 10), at(Q, c, Math.min(pb, tb) + 10), PLATE.w / 2, PLATE.h, PLATE.h, PLATE.h));
+          soles.push(timber(at(Q, c, pa - 10), at(Q, c, pb + 10), PLATE.w / 2, PLATE.h, PLATE.h, PLATE.h));
         }
       }
     });
     // a sole plate under the ridge purlin's posts too
-    for (const { Q, d, lo, hi } of lines) { if (!(hi - lo >= 1)) continue; for (const [ta, tb] of within(lineIn(postIn, Q, d), lo, hi)) soles.push(timber(at(Q, d, ta - 10), at(Q, d, tb + 10), PLATE.w / 2, PLATE.h, PLATE.h, PLATE.h)); }
+    for (const { Q, d, lo, hi } of lines) { for (const [ta, tb] of within(lineIn(postIn, Q, d), lo, hi)) soles.push(timber(at(Q, d, ta - 10), at(Q, d, tb + 10), PLATE.w / 2, PLATE.h, PLATE.h, PLATE.h)); }
     // the ridge's and the hips' cappings (mahya kiremidi): a rounded row on the covering along each crease
     // a rounded row (a half-round tile, its centre a little under the crease, so it sits on both slopes)
-    const capOn = (A, B) => { const zA = zOf(P, A[0], A[1]), zB = zOf(P, B[0], B[1]); return rod([A[0], A[1], zA - 3], [B[0], B[1], zB - 3], CAP.w / 2, 12); };
-    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
-      if (!perp(i, j) && !opp(i, j)) continue;
-      const { Q, d } = crease(i, j), lw = lowest(i, Q, d, j);
+    const capOn = (A, B) => rod([A[0], A[1], zTopAt(A) - 3], [B[0], B[1], zTopAt(B) - 3], CAP.w / 2, 12);
+    for (const c of S.creases) {
+      if (c.kind === "valley") continue;
+      const { Q, d } = c;
       // a hip's capping stops short of the corner (its width inside the covering's edges)
-      for (let [ta, tb] of within(lineIn(o, Q, d), lw.lo, lw.hi)) {
-        if (perp(i, j)) { if (zOf(P, ...at(Q, d, ta)) < zOf(P, ...at(Q, d, tb))) ta += CAP.w * 0.5; else tb -= CAP.w * 0.5; }
+      for (let [ta, tb] of within(lineIn(o, Q, d), c.lo, c.hi)) {
+        if (c.kind === "hip") { if (zTopAt(at(Q, d, ta)) < zTopAt(at(Q, d, tb))) ta += CAP.w * 0.5; else tb -= CAP.w * 0.5; }
         if (tb - ta > 5) caps.push(capOn(at(Q, d, ta), at(Q, d, tb)));
+      }
+    }
+    // the valleys' lining (dere sacı): a metal sheet 20 to either side of the line, on the covering, cut along the eaves
+    for (const c of valleyLines) for (const [ta, tb] of within(lineIn(o, c.Q, c.d), c.lo, c.hi)) {
+      if (tb - ta < 30) continue;
+      const w = 20, up = zTopAt(at(c.Q, c.d, ta)) < zTopAt(at(c.Q, c.d, tb)), A = at(c.Q, c.d, up ? ta : tb), B = at(c.Q, c.d, up ? tb : ta), u = unit2(sub2(B, A)), n = [-u[1], u[0]];
+      for (const sd of [1, -1]) {
+        const pl = P[S.on([(A[0] + B[0]) / 2 + n[0] * sd * 0.01, (A[1] + B[1]) / 2 + n[1] * sd * 0.01])], zp = (q) => pl[0] * q[0] + pl[1] * q[1] + pl[2], ev = Math.abs(zTopAt(A) - e) < 1 ? w : 0;
+        const ring = [A, B, [B[0] + n[0] * sd * w, B[1] + n[1] * sd * w], [A[0] + n[0] * sd * w - u[0] * ev, A[1] + n[1] * sd * w - u[1] * ev]];
+        const v = [...ring.map(q => [q[0], q[1], zp(q)]), ...ring.map(q => [q[0], q[1], zp(q) + 0.4])], f = [[[3, 2, 1, 0]], [[4, 5, 6, 7]]];
+        for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; f.push([[i, j, 4 + j, 4 + i]]); }
+        linings.push(M.orient({ v, f }).mesh);
       }
     }
   }
   // the rafters of each plane, straight up its slope, at most 50 apart across it; both its sides stay
-  // where the plane is lowest, and a jack rafter stops at the hip rafter's side
-  const hipClear = PURLIN.w / 2 * Math.SQRT2;
+  // where the plane is the top, and a jack rafter stops at the hip's or the valley's rafter
   P.forEach((pl, i) => {
     const g = unit2(grad(i)), c = [-g[1], g[0]], cs = back.map(q => dot2(c, q)), c0 = Math.min(...cs) + RAFTER.w / 2, c1 = Math.max(...cs) - RAFTER.w / 2;
     const m = Math.max(1, Math.ceil((c1 - c0) / RAFTER.step));
+    // the clear way to the side of the rafter on the line where plane j takes over (none at a ridge)
+    const clear = (j) => { if (j < 0) return 0; const q = grad(j), w = [grad(i)[0] - q[0], grad(i)[1] - q[1]], l = Math.hypot(...w), cr = Math.abs(dot2(g, w)) / (l || 1); return Math.abs(grad(i)[0] + q[0]) + Math.abs(grad(i)[1] + q[1]) < 1e-9 || cr < 1e-6 ? 0 : PURLIN.w / 2 / cr; };
     for (let j = 0; j <= m; j++) {
       const Q = [c[0] * (c0 + (c1 - c0) * j / m), c[1] * (c0 + (c1 - c0) * j / m)];
-      const lw = [-1, 1].map(sd => lowest(i, [Q[0] + c[0] * sd * RAFTER.w / 2, Q[1] + c[1] * sd * RAFTER.w / 2], g)).reduce((a, b) => (b.hi < a.hi ? { ...b, lo: Math.max(a.lo, b.lo) } : { ...a, lo: Math.max(a.lo, b.lo) }));
-      for (let [ta, tb] of within(lineIn(back, Q, g), lw.lo, lw.hi)) {
-        if (lw.by >= 0 && tb >= lw.hi - 1e-6 && perp(i, lw.by)) tb -= hipClear;
+      for (const lw of S.alive(i, Q, g, RAFTER.w / 2)) for (let [ta, tb] of within(lineIn(back, Q, g), lw.lo, lw.hi)) {
+        if (lw.by >= 0 && tb >= lw.hi - 1e-6) tb -= clear(lw.by);
+        if (lw.before >= 0 && ta <= lw.lo + 1e-6) ta += clear(lw.before);
         if (tb - ta < 15) continue;
         const A = at(Q, g, ta), B = at(Q, g, tb), zp = (q) => pl[0] * q[0] + pl[1] * q[1] + pl[2] - D - DB;
         rafters.push(timber(A, B, RAFTER.w / 2, zp(A), zp(B), hv));
@@ -658,48 +651,73 @@ export function roofParts(p) {
     }
   });
   // the eaves: the edges of the outline where the covering's top is e all along
-  const atE = (q) => Math.abs(zOf(P, q[0], q[1]) - e) < 1e-6 * (1 + Math.abs(e));
+  const atE = (q) => Math.abs(zTopAt(q) - e) < 1;
   const eave = o.map((a, i) => { const b = o[(i + 1) % o.length]; return atE(a) && atE(b) && atE([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); });
+  // an inner corner of the outline: there the eaves of its two sides meet the other way round
+  const inner = innerAt(o);
   const fascia = [], gutter = [], uE = e - D;
   o.forEach((a, i) => {
     if (!eave[i]) return;
-    const b = o[(i + 1) % o.length], u = unit2(sub2(b, a)), nIn = [-u[1], u[0]], more = eave[(i + 1) % o.length] ? 12 : 0;
+    const b = o[(i + 1) % o.length], u = unit2(sub2(b, a)), nIn = [-u[1], u[0]], more = eave[(i + 1) % o.length] ? 12 : 0, inA = inner(i), inB = inner(i + 1);
     // the fascia (alin tahtasi) on the rafters' ends, under the boarding, its face 5 in from the tiles' edge
     // (the tiles reach out over it); at a corner it stops at the next one's face, the two meeting there
-    const fa = more ? -5 : 0, fs = eave[(i + o.length - 1) % o.length] ? -5 : 0;
+    const fa = more ? (inB ? 5 : -5) : 0, fs = eave[(i + o.length - 1) % o.length] ? (inA ? 5 : -5) : 0;
     fascia.push(timber([a[0] + nIn[0] * 6 - u[0] * fs, a[1] + nIn[1] * 6 - u[1] * fs], [b[0] + nIn[0] * 6 + u[0] * fa, b[1] + nIn[1] * 6 + u[1] * fa], 1, uE - DB, uE - DB, 20));
     // the gutter hung on the fascia, its back against it, the tiles' edge reaching 5 into it (about half of
     // its 11), its back lip 1 under the boarding and its front lip 1 lower (an overflow goes out, not in);
-    // falling 3 per thousand from the middle of the eave to its ends, where the downpipes are; at a corner
+    // falling 3 per thousand from the middle of the eave to its ends, where the downpipes are (from an inner
+    // corner all the way to the other end); at a corner
     // it runs on round it (mitred into the next)
-    const gs = eave[(i + o.length - 1) % o.length] ? 6 : 0, ge = more ? 6 : 0;
-    const ga = [a[0] - nIn[0] * 0.5 - u[0] * gs, a[1] - nIn[1] * 0.5 - u[1] * gs], gb = [b[0] - nIn[0] * 0.5 + u[0] * ge, b[1] - nIn[1] * 0.5 + u[1] * ge], gm = [(ga[0] + gb[0]) / 2, (ga[1] + gb[1]) / 2];
-    const fall = 0.003 * Math.hypot(gb[0] - ga[0], gb[1] - ga[1]) / 2, gz = uE - DB - 1;
+    const gs = inA ? 0 : eave[(i + o.length - 1) % o.length] ? 6 : 0, ge = inB ? 0 : more ? 6 : 0;
+    const ga = [a[0] - nIn[0] * 0.5 - u[0] * gs, a[1] - nIn[1] * 0.5 - u[1] * gs], gb = [b[0] - nIn[0] * 0.5 + u[0] * ge, b[1] - nIn[1] * 0.5 + u[1] * ge], high = inA && !inB ? 0 : inB && !inA ? 1 : 0.5, gm = [ga[0] + (gb[0] - ga[0]) * high, ga[1] + (gb[1] - ga[1]) * high];
+    const L = Math.hypot(gb[0] - ga[0], gb[1] - ga[1]), fallA = 0.003 * L * high, fallB = 0.003 * L * (1 - high), gz = uE - DB - 1;
     // (a U: its bottom and its two sides, open at the top)
     const off = (P, s) => [P[0] + nIn[0] * s, P[1] + nIn[1] * s];
     // (round a corner the bottoms and the outer lips run on to meet, the back lips stop where they meet: no
     // lip across the other arm's channel)
-    const bs = gs ? 5 : 0, be = ge ? 5 : 0, ba = [a[0] - nIn[0] * 0.5 + u[0] * bs, a[1] - nIn[1] * 0.5 + u[1] * bs], bb = [b[0] - nIn[0] * 0.5 - u[0] * be, b[1] - nIn[1] * 0.5 - u[1] * be];
-    for (const [A, Bq, zA, zB, BA, BB] of [[ga, gm, gz - fall, gz, ba, gm], [gm, gb, gz, gz - fall, gm, bb]]) gutter.push(timber(A, Bq, 6, zA - 10.5, zB - 10.5, 1.5), timber(off(BA, 5.5), off(BB, 5.5), 0.5, zA, zB, 12), timber(off(A, -5.5), off(Bq, -5.5), 0.5, zA - 1, zB - 1, 11));
+    // (at an inner corner the outer lips stop where they meet, 12 out from it)
+    const la = inA ? 12 : 0, lb = inB ? 12 : 0, bs = gs ? 5 : 0, be = ge ? 5 : 0, ba = [a[0] - nIn[0] * 0.5 + u[0] * bs, a[1] - nIn[1] * 0.5 + u[1] * bs], bb = [b[0] - nIn[0] * 0.5 - u[0] * be, b[1] - nIn[1] * 0.5 - u[1] * be];
+    const to = (P, s) => [P[0] + u[0] * s, P[1] + u[1] * s];
+    for (const [A, Bq, zA, zB, BA, BB, sa, sb] of [[ga, gm, gz - fallA, gz, ba, gm, la, high === 1 ? lb : 0], [gm, gb, gz, gz - fallB, gm, bb, high === 0 ? la : 0, lb]]) if (Math.hypot(...sub2(Bq, A)) > 13) gutter.push(timber(A, Bq, 6, zA - 10.5, zB - 10.5, 1.5), timber(off(BA, 5.5), off(BB, 5.5), 0.5, zA, zB, 12), timber(off(to(A, sa), -5.5), off(to(Bq, -sb), -5.5), 0.5, zA - 1, zB - 1, 11));
+  });
+  // The gable walls (kalkan duvarı): over each side of the house no eave runs along, from the slab up to the
+  // underside of the boarding, GABLE thick, outside the wall plate. A shed's high side has one all along, and one
+  // on its two slopes; without them the roof's ends stand open.
+  const gables = [], away = offsetLine(base, GABLE, true), low = PLATE.h + hv + k * GABLE + 5;
+  if (base.length === o.length && away.length === base.length) base.forEach((a, i) => {
+    if (eave[i]) return;
+    const n = base.length, b = base[(i + 1) % n], d = sub2(b, a), L = Math.hypot(...d), u = [d[0] / L, d[1] / L], nIn = [-u[1], u[0]], ts = [0, L];
+    for (const c of S.creases) { const m = [-c.d[1], c.d[0]], fa = dot2(m, sub2(a, c.Q)), fb = dot2(m, sub2(b, c.Q)); if (fa * fb < 0) { const t = L * fa / (fa - fb), q = at(a, u, t); if (within([[dot2(sub2(q, c.Q), c.d), dot2(sub2(q, c.Q), c.d)]], c.lo - 1, c.hi + 1).length) ts.push(t); } }
+    ts.sort((x, y) => x - y);
+    if (!(Math.max(...ts.map(t => zU(...at(a, u, t)))) > low)) return;
+    // where the next side has a gable wall too they meet on the corner's half line, else this one runs to the corner
+    const tall = (j) => !eave[(j + n) % n], ends = [tall(i - 1) ? dot2(sub2(away[i], a), u) : 0, tall(i + 1) ? dot2(sub2(away[(i + 1) % n], a), u) : L], rows = ts.map((t, j) => [at(a, u, t), at(at(a, u, j === 0 ? ends[0] : j === ts.length - 1 ? ends[1] : t), nIn, GABLE)]), m = rows.length;
+    const v = [0, 1].flatMap(s => rows.flatMap(r => [[...r[s], 0], [...r[s], Math.max(1, zU(...r[s]))]])), id = (s, j, top) => s * 2 * m + 2 * j + top, J = rows.map((_, j) => j), back2 = J.slice().reverse();
+    const f = [[[...J.map(j => id(0, j, 0)), ...back2.map(j => id(0, j, 1))]], [[...back2.map(j => id(1, j, 0)), ...J.map(j => id(1, j, 1))]], [[...J.map(j => id(1, j, 0)), ...back2.map(j => id(0, j, 0))]], [[id(0, 0, 0), id(0, 0, 1), id(1, 0, 1), id(1, 0, 0)]], [[id(0, m - 1, 1), id(0, m - 1, 0), id(1, m - 1, 0), id(1, m - 1, 1)]]];
+    for (let j = 0; j + 1 < m; j++) f.push([[id(0, j, 1), id(0, j + 1, 1), id(1, j + 1, 1), id(1, j, 1)]]);
+    gables.push(M.orient({ v, f }).mesh);
   });
   // the insulation inside the wall plate, the posts through it
   const holes = posts.map(({ q }) => [[q[0] - POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] - POST.w / 2], [q[0] + POST.w / 2, q[1] + POST.w / 2], [q[0] - POST.w / 2, q[1] + POST.w / 2]])
     .filter(h => h.every(c => M.inPoly(c, plateIn)));
   const out = [];
   const add = (part, tr, en, color, list) => { list = list.filter(Boolean); if (list.length) out.push({ part, name: { tr, en }, color, mesh: join(list) }); };
+  add("gablewall", "Kalkan duvarı", "Gable wall", "#e4ded2", gables);
   add("insulation", "Isı yalıtımı", "Thermal insulation", "#efe3a8", [prism([plateIn, ...holes], 0, INSUL)]);
   add("wallplate", "Taban / yastık", "Wall plate", TIMBER, [prism([plateOut, plateIn], 0, PLATE.h)]);
   add("ridge", "Mahya aşığı", "Ridge purlin", TIMBER, ridges);
   add("purlins", "Aşıklar", "Purlins", TIMBER, purlins);
   add("soleplates", "Dikme altı taban tahtaları", "Sole plates", TIMBER, soles);
+  add("valley", "Dere sacı", "Valley lining", "#8a8f99", linings);
   add("ridgecap", "Mahya ve kırma kiremidi", "Ridge and hip tiles", "#9a4f3c", caps);
   add("posts", "Dikmeler", "Posts", TIMBER, posts.map(({ q, z }) => upright(q[0], q[1], 0, z, POST.w)));
   add("rafters", "Mertekler", "Rafters", TIMBER, [...rafters, ...hips]);
   // (the boarding 1 in from the tiles' edge: their faces apart)
-  add("boarding", "Çatı tahtası ve su yalıtım örtüsü", "Boarding and underlay", "#c8ad7f", [roofShell(offsetLine(o, 1, true), P.map(pl => [pl[0], pl[1], pl[2] - D]), DB)]);
+  add("boarding", "Çatı tahtası ve su yalıtım örtüsü", "Boarding and underlay", "#c8ad7f", [roofShell(offsetLine(o, 1, true), S, DB, -D)]);
   add("fascia", "Alın tahtası", "Fascia", "#f1ede4", fascia);
-  // under the eaves: a soffit board from the fascia back to the wall, level with the fascia's bottom
-  if (eave.some(Boolean) && (p.overhang || 0) > 9) { try { add("soffit", "Saçak altı kaplaması", "Soffit", "#f1ede4", [prism([offsetLine(o, 7, true), base], uE - DB - 21.5, 1.5)]); } catch { /* an odd outline */ } }
+  // under the eaves: a soffit board from the fascia back to the wall, level with the fascia's bottom (none along a
+  // gable: it would lie across the gable wall like a shelf)
+  if (eave.some(Boolean) && (p.overhang || 0) > 9) { try { add("soffit", "Saçak altı kaplaması", "Soffit", "#f1ede4", eave.every(Boolean) || base.length !== o.length ? [prism([offsetLine(o, 7, true), base], uE - DB - 21.5, 1.5)] : eave.map((on, i) => { const q = offsetLine(o, 7, true), j = (i + 1) % o.length; return on && prism([[q[i], q[j], base[j], base[i]]], uE - DB - 21.5, 1.5); })); } catch { /* an odd outline */ } }
   add("gutter", "Oluk", "Gutter", "#8a8f99", gutter);
   return out;
 }
@@ -735,7 +753,7 @@ export function make(r) {
   if (r.type === "stairs") return join(stairPlan(p).pieces.map(([ring, at, c0, c1]) => sweep(ring, at, c0, c1)));
   if (r.type === "roof") {
     const G = roofGeom(p);
-    if (G) return roofShell(G.o, G.P, G.D);
+    if (G) return roofShell(G.o, G.S, G.D);
     const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20);
     return (p.parapet > 0 && terrace(o, t, p.parapet, 20)) || prism([o], 0, t);
   }
@@ -829,26 +847,14 @@ export function measures(r) {
   if (r.type === "footing") { const A = polyArea(p.outline || []); return { area: A, thickness: p.thickness, volume: A * p.thickness }; }
   if (r.type === "stairs") {
     const s = stairPlan(p), blondel = 2 * s.r + s.g;
-    return { risers: s.n, riser: s.r, tread: s.g, blondel, ok: blondel >= 60 && blondel <= 65 && s.r <= 18 + 1e-9 && s.g >= 25,
+    return { risers: s.n, riser: s.r, tread: s.g, blondel, ok: blondel >= STAIR.lo - 0.05 && blondel <= STAIR.hi + 0.05 && s.r <= STAIR.riserLift + 1e-9 && s.g >= STAIR.tread - 0.05 && s.w >= STAIR.width.konut_ici - 0.05,
       footprint: s.footprint, area: polyArea(s.footprint), height: s.rise, width: s.w, landing: s.landed ? s.ld : 0, run: s.g * (s.landed ? s.n - 2 : s.n - 1) };
   }
   if (r.type === "roof") {
     const o = roofOutline(p), t = Math.max(0.1, p.thickness || 20), G = roofGeom(p), area = polyArea(o);
     if (!G) { const h = t + (p.parapet > 0 ? p.parapet : 0); return { area, thickness: t, height: h, ridge: h, pitch: 0, roofArea: area }; }
-    // the top's highest point: at a corner, where an edge crosses a crease, or where three planes meet
-    const { P, pitch } = G, cand = o.slice();
-    o.forEach((a, i) => {
-      const b = o[(i + 1) % o.length];
-      for (let x = 0; x < P.length; x++) for (let y = x + 1; y < P.length; y++) {
-        const f = (q) => (P[x][0] - P[y][0]) * q[0] + (P[x][1] - P[y][1]) * q[1] + P[x][2] - P[y][2], fa = f(a), fb = f(b);
-        if (fa * fb < 0) { const u = fa / (fa - fb); cand.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
-      }
-    });
-    for (let x = 0; x < P.length; x++) for (let y = x + 1; y < P.length; y++) for (let z = y + 1; z < P.length; z++) {
-      const a1 = P[x][0] - P[y][0], b1 = P[x][1] - P[y][1], c1 = P[y][2] - P[x][2], a2 = P[x][0] - P[z][0], b2 = P[x][1] - P[z][1], c2 = P[z][2] - P[x][2], det = a1 * b2 - a2 * b1;
-      if (Math.abs(det) > 1e-12) { const q = [(c1 * b2 - c2 * b1) / det, (a1 * c2 - a2 * c1) / det]; if (M.inPoly(q, o)) cand.push(q); }
-    }
-    const ridge = Math.max(...cand.map(q => zOf(P, q[0], q[1])));
+    // the top's highest point: at a corner or at an end of a line it bends on
+    const { S, pitch } = G, ridge = Math.max(...[...o, ...S.creases.flatMap(c => within(lineIn(o, c.Q, c.d), c.lo, c.hi).flat().map(t => S.at(c.Q, c.d, t)))].map(S.z));
     return { area, thickness: t, height: ridge, ridge, eaves: G.e, pitch, roofArea: area / Math.cos(pitch * Math.PI / 180) };
   }
   return {};

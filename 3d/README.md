@@ -2,14 +2,15 @@
 
 Tarayıcıda çalışan, öğretmek için yapılmış, fareyle kullanılan bir 3B modelleme aracı. Kurulum
 yok, hesap yok, sunucu yok. compu.tr kodu sayfalara nasıl gömüyorsa 3d.compu.tr de sahneleri öyle
-gömer: bir ders sayfası her adımda bir sahne, bir görev ve otomatik kontroller verir.
+gömer: bir ders sayfası her adımda bir sahne, bir görev ve otomatik kontroller verir. Tam araçta bir bina
+boş sayfadan teslim klasörüne kadar hazırlanır: kurulum, model, denetim, listeler, paftalar, DXF ve IFC.
 
 ## Yapı
 
 ```
 3d/
   public/                 yayımlanan site (Cloudflare Workers static assets, kendi Worker'ı: compu-3d)
-    index.html            tam ekran araç (sahne bu tarayıcıda saklanır; #x= bağlantısı sahne getirir)
+    index.html            tam ekran araç (projeler bu tarayıcıda saklanır; #x= bağlantısı sahne getirir)
     embed/index.html      başka sitelere gömülen çerçeve
     embed.js              sayfaların yüklediği betik (<div class="compu3d">)
     app/
@@ -19,19 +20,88 @@ gömer: bir ders sayfası her adımda bir sahne, bir görev ve otomatik kontroll
       editor.js           görünüm, seçim, araçlar, yakalama, geri al (three.js)
       ui.js               araç çubuğu, panel, ipuçları, kısayollar, görev şeridi
       checks.js           görev kontrolleri
-      strings.js          Türkçe ve İngilizce metinler, ipuçları, kısayol haritaları
-      export.js, link.js  STL / glTF indirme; sahneyi bağlantıda taşıma
+      strings.js          Türkçe ve İngilizce metinler, ipuçları, kısayol haritaları (yeni modüller sözcüklerini kendileri taşır)
+      features.js         tam aracın büyük parçalarının listesi; dock.js panellerin yeri
+      store.js, session.js, project.js   projeler (IndexedDB), sekmenin projesi, Proje paneli ve başlangıç kartı
+      setup.js, bay.js, make.js          Yeni bina kur, Aks sistemi; bir aks aralığını değiştirmek; kat, kolon, parsel, aks yapımı
+      outliner.js, views.js, palette.js  ağaç; görünümler ve süzgeç; komut arama
+      classify.js, wallnet.js, wells.js  nesnenin kategorisi; duvar ağı; merdiven boşlukları
+      rules.js, areas.js, audit.js       denetim kuralları, alan ve imar hesabı, Denetim paneli
+      schedule.js, quantity.js, lists.js mahal, kapı ve pencere listeleri, metraj, Listeler paneli
+      sheets.js, sheetframe.js           pafta takımı, kağıt ve antet
+      exchange.js, dxfout.js, ifc.js, zip.js   İndir paneli, DXF ve IFC yazma, teslim klasörü
+      pdf.js              PDF yazma, kütüphanesiz: paftalar (SVG'den) ve metin belgeleri (A4), gömülü yazı tipi
+      export.js, link.js  STL / glTF / OBJ yazma; sahneyi bağlantıda taşıma
+      film.js, mp4.js     yapım sürecinin videosu (WebCodecs) ve MP4 yazıcı (kitaplıksız)
       plan2d.js           2B plan geometrisi: çizgilerden duvar (tek ya da çift çizgi), dış çizgi, ofset, kırp, uzat, köşe
       dxf.js              AutoCAD çizimi (ASCII DXF) okuyucu: katmanlar, birim, bloklar
       plansvg.js          vektör plan paftası (SVG): poşe, kapı açılışı, pencere işareti, ölçü zinciri, aks, kot
+      elevsvg.js, sitesvg.js, tablesvg.js   cephe ve kesit; vaziyet ve çatı planı; liste paftası
       main.js             sayfa: tam araç ya da gömülü çerçeve
-    vendor/               three.js 0.188 (MIT), three-mesh-bvh 0.10.1 (MIT), manifold-3d 4.0.0 (Apache-2.0)
+    vendor/               three.js 0.188 (MIT), three-mesh-bvh 0.10.1 (MIT), manifold-3d 4.0.0 (Apache-2.0),
+                          Liberation Sans 2.1.5 (SIL OFL 1.1; PDF'lerin yazısı)
   scripts/dev-router.php  yerel önizleme
   tests/                  birim testleri ve ders deneme sayfası
 ```
 
 Araç içinde uzunluklar santimetredir; sahnenin birimi (m, cm, mm) okurun gördüğü ve yazdığı birimdir.
 Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
+
+## Boş sayfadan teslime
+
+Üst çubuktaki adımlar (Proje, Taşıyıcı, Denetim, Listeler, Pafta, İndir) araçların yanında bir panel açar. Hepsi
+`app/features.js` listesindeki ayrı modüllerdir: `mount(ctx)`, kendi sözcükleri `WORDS = {tr, en}`, isterse `app/<ad>.css`.
+Biri yüklenemezse araç çalışmayı sürdürür. `/embed/` içinde yüklenmezler; derslerde adımlar gizlidir.
+
+- Proje (`project.js`, Ctrl/Cmd+O): çizimler bu tarayıcıda proje proje saklanır; adres `?p=<id>`, değişiklikten 300 ms
+  sonra kayıt, proje başına son 20 hal (on dakikada bir). Bir projeye tek sekme yazar; ikincisinde "Buraya al" ve
+  "Kopyasını aç" çıkar. Yeni, örnek, dosya ve eski sürüm kendi projesi olur, hiçbir şeyin yerine geçmez; bağlantı ilk
+  değişiklikte projeye döner. Ctrl/Cmd+S proje dosyasını indirir. Proje bilgileri paftanın antetine gider.
+- Yeni bina kur (`setup.js`): kat, aks aralıkları (`5; 5`), kolon ve parsel tek adımda kurulur, tek geri almayla kalkar.
+  Enter sonraki alana geçer. Yazılmayan çekme mesafeleri varsayılan sayılır ve denetim bunu söyler.
+- Aks sistemi: bir aralık değişince "Bina da aksla birlikte kaysın" seçiliyse o akstaki ve sonrasındaki kolon, kiriş, temel,
+  duvar, döşeme, mahal ve çatı birlikte gelir; merdiven ve boşluğu bütün kalır (`bay.js`).
+- Planda Kapı (O), Pencere (N), Merdiven: duvarın içine tıklayınca açıklık oturur, iki yanındaki uzaklık canlı görünür;
+  sayı + Enter kenara uzaklığı sabitler, Tab öbür yandan ölçer, oklar menteşeyi ve açılışı değiştirir. Duvarına sığmayan ölçü
+  geri çevrilir ve sığan söylenir. Merdiven taşınınca, dönünce ya da ölçüsü değişince boşluğu, kirişleri, kolonları ve
+  korkuluğu yeniden yapılır. Aynı yere ikinci bir duvar, kolon ya da mahal konmaz.
+- Sıva izler: duvar, kolon, mahal ya da açıklık değişince etkilenen katmanlar boşta kalan zamanda yeniden yapılır ve aynı
+  geri alma adımına girer. Yapılamazsa eskisi kalır ve "Yenile" düğmeli bir uyarı çıkar.
+- Beşik ve tek eğimli çatıda kalkan duvarı çatıyla birlikte yapılır; metrajda, cephede, kesitte ve IFC'de duvardır.
+- Sağ panel: üstte Ağaç (katlar, "Arazi ve çevre", "Bina geneli"; göz, kilit, `/` ile arama, F2 ile ad), altta Özellikler;
+  aradaki çizgi sürüklenir. Göster süzgeci ve H, Shift+H, Alt+H yalnız bakışı değiştirir. Olağan dışı her durum (aşama,
+  kesit, süzgeç, gizli öğe) görünümün altında çarpılı bir etikettir. Görünümler kamera, kesit, aşama ve süzgeci saklar (en çok 40).
+- Komut arama Ctrl/Cmd+K; `?` kısayol sayfasını açar. 1100 px altında araçlar tek simge sütunudur; 620 px altında Araçlar,
+  Ağaç, Özellikler ve Adımlar alttan açılan sayfalardır.
+- Denetim: 57 kural (imar, mahal, merdiven, kapı ve pencere, korkuluk, taşıyıcı ön kontrolü, çizim eksikleri); her
+  değişiklikten sonra yenilenir. Satırda eleman, ölçülen değer, sınır ve kaynak vardır; tıklayınca eleman seçilir. Bir kısmı
+  tek düğmeyle düzelir. TAKS, KAKS, Hmax ve çekmeler panelin başındaki tabloda yazılır, her parsel kenarı ayrı ölçülür; sınır
+  girilmemişse "uygun" denmez. "Doğrulanmalı" yazan kuralların sayısı ya da ölçme biçimi kesinleşmemiştir. Ön kontroldür,
+  idarenin ve mühendisin incelemesinin yerine geçmez (PAİY, TBDY 2018).
+- Listeler: mahaller (Z01, 101, B01), kapılar ve pencereler (K1, P1; verilen poz sonradan değişmez), metraj. Üst üste binen
+  beton bir kez sayılır; yaklaşık satırlar ≈ ile gösterilir; donatı ve kalıp metrajı yoktur. CSV iner ya da paftaya konur.
+- Pafta: "Takımı oluştur" vaziyet, kat planları, çatı planı, kesitler, dört cephe ve listeleri M-01'den başlayarak numaralar ve
+  hepsinin sığdığı ortak ölçeği seçer. Pafta modelle birlikte yenilenir. "Seçilenleri PDF indir" işaretli paftaları tarayıcının
+  içinde tek bir PDF dosyası olarak yazar (yazdırma penceresi yok, sunucu yok); SVG ve PNG 150/300 dpi de vardır. Kesit
+  çubuğundaki "Kesit olarak sakla" kesite harf ve pafta verir.
+- PDF (`app/pdf.js`, kütüphanesiz): her pafta kendi kağıdında bir sayfa, gerçek ölçüde (SVG'nin 1 mm'si = 72/25,4 pt; çizgi
+  kalınlıkları mm olarak kalır). Taramalar kırpılmış çizgidir, resim değil. Yazılar gerçek yazıdır, seçilir ve aranır:
+  Liberation Sans (SIL OFL 1.1, `vendor/liberation`, Arial / Helvetica ölçüleri) yalnız kullanılan harfleriyle gömülür ve
+  ilk PDF'te indirilir. Her pafta bir yer imi ("M-02 ZEMİN KAT PLANI") ve sayfa adıdır; çizgiler sınıflarına göre katmanlara
+  (Optional Content) ayrılır: ölçü, mobilya, tarama, aks, yazı, kot... PDF okuyucuda kapatılabilir. Örnek evin 16 paftası
+  Chrome'da yaklaşık 0,1 saniyede yazılır (paftaları çizmek ayrıca 1,5 saniye kadar sürer), dosya 1,2 MB'tır (çoğu iki
+  perspektif resmi). Denetim listesi, üslup yönergesi, kısayol sayfası ve çerçevedeki plan da aynı yolla A4 / pafta PDF'i
+  olarak iner. Poppler (pdfinfo, pdffonts, pdftotext, pdftoppm) ve Ghostscript ile, sayfalar Chrome'un SVG çizimiyle piksel
+  piksel karşılaştırılarak sınandı (`tests/bench/pdfcheck.mjs`); Acrobat'ta ve bir çiziciye (plotter) gönderilerek denenmedi.
+  Harf aralığı düzeltmesi (kerning) yoktur.
+- İndir: hangi aşama ya da süzgeç açık olursa olsun bitmiş bina yazılır. Teslim klasörü (.zip): `01_paftalar` (tek PDF ve SVG'ler),
+  `02_dxf`, `03_listeler` (CSV), `04_model` (IFC, GLB), proje dosyası ve `OKU.txt`. DXF (AutoCAD R2000, 1 birim = 1 cm,
+  KESIT-BETON, KESIT-DUVAR, OLCU, AKS gibi katmanlar) ve IFC4 (metre; katlar, türler, boşluklar, mekanlar, malzemeler) yalnız
+  kendi okuyucularımızla sınandı; AutoCAD, ArchiCAD ya da başka bir CAD / BIM programında açılmadı.
+
+Geliştirirken: nesnelerin ağları (mesh) değişmez sayılır, yerinde yazılmaz, yenisi atanır (geri alma adımları paylaşır; en çok
+200 adım, yaklaşık 300 MB). Sahnede `doc` proje, görünüm, pafta, liste ve denetim bilgisini, nesnede `data` mahal numarası gibi
+alanları taşır; uzunluklar santimetredir. `tests/words.test.mjs` iki dili denetler.
 
 ## Araçlar
 
@@ -52,14 +122,14 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Şerit metre: iki nokta arası mesafe; bir kenardan başlayınca ona paralel yardımcı çizgi bırakır
   (uzaklık yazılır). Yardımcı çizgiler ve kesişimleri yakalanır; Shift basılıyken hiza kilitlenir.
 - Mimari: Duvar (tip ve kalınlık, sol yüz / eksen / sağ yüz hizası, L ve T birleşimleri), Döşeme
-  (üst yüzü kat kotunda), Mekan (duvarların içine tek tıkla net alanı doldurur), Kolon, Aks (1, 2... /
+  (üst yüzü kat kotunda), Mahal (duvarların içine tek tıkla net alanı doldurur), Kolon, Aks (1, 2... /
   A, B... adlı yardımcı çizgiler), Çatı (düz parapetli, tek eğimli, beşik, kırma), Merdiven (kat
   yüksekliğinden rıht ve basamak, 2R+G, sahanlık; üst döşemede merdiven boşluğu), Parsel (çekme
   mesafeleri, TAKS, KAKS, Hmax), Kütüphane (pencere ve kapı duvara konur; parapet kat kotundan).
 - 2B'den 3B'ye: bir AutoCAD çizimi (.dxf) ya da altlık görsel (taranmış eskiz, kadastro, vaziyet; iki
   nokta ve bilinen bir uzunlukla ölçeklenir) İçe aktar ile gelir. Seçili çizgiler, düz bir çizim ya da
   çizilmiş bir dış çizgi "Çizimden yap" ile duvara (içe / eksen / dışa; çift çizgide aradaki mesafe
-  kalınlık, çizgideki boşluk kapı ya da pencere), döşemeye ya da mekana döner; çizim gizlenir.
+  kalınlık, çizgideki boşluk kapı ya da pencere), döşemeye ya da mahale döner; çizim gizlenir.
   Döşemenin ya da bir çizimin kenarı boyunca çizilen duvar içe kalınlaşır (döşemeden taşmaz). Kısa kalan
   duvar ucu yakındaki duvara uzanır.
 - 2B çizim takımı: Ofset (paralel kopya, uzaklık yazılır), Kırp, Uzat (çizgiye ya da duvar yüzüne),
@@ -72,7 +142,7 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   üstüne serilir, binanın arkasında kalan yeri gizlenir. Plan görünümü dönmez: sol sürükleme kutuyla seçer, orta ya da sağ
   tuş kaydırır; dokunmatik yüzeyde iki parmak kaydırır, kıstırma yaklaştırır, Option ile iki parmak döndürür.
 - Duvarlar bir ağdır: taşınan duvarla köşede ya da T'de birleşen duvarların uçları birlikte gelir; tıkla
-  yapılan mekanlar yeni duvarlara göre yeniden dolar. Döşeme duvarların içine tıklanınca dış yüzlere kadar
+  yapılan mahaller yeni duvarlara göre yeniden dolar. Döşeme duvarların içine tıklanınca dış yüzlere kadar
   dolar; Kat ekle yeni kata alttakinin döşemesini koyar.
 - Taşıyıcı (yapının yükseldiği sırayla; bir şantiye şefinin gözden geçirmesiyle): 1) akslar ve kolon yerleri;
   2) temel: tekil (aralarında 30/60 bağ kirişleri), aks boyunca sürekli ya da radye; üst yüzü -1,00, kolonlar
@@ -131,6 +201,32 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   bir an turuncu çizgiyle belirir; oynarken iskele yarı saydamdır (arkasında yükselen duvarlar görünsün).
   Görünüme dokununca durur; sonda oynat düğmesi baştan oynatır. Son aşama (kaydırıcıda da) bitmiş binadır,
   bitmiş görünümde.
+- Video indir (çubuktaki düğme; Taşıyıcı panelinde "Video olarak indir"; komut aramada "Yapım sürecini video
+  olarak indir"): aynı film bir MP4 dosyası olarak, ekran kaydı olmadan. Boyut (720p, 1080p, kodlayıcı alıyorsa
+  4K, kare 1080 x 1080, dikey 1080 x 1920), aşama başına süre (1,5 / 2,5 / 4 sn), kameranın dönüşü ve altyazılar
+  seçilir. Film kare kare, her karenin kendi zamanından çizilir: 30 kare/sn, önce proje adı, "Yapım süreci" ve
+  tarihle bir açılış kartı, sonra her aşama (yarım saniyelik geçişte önceki aşama aynı kameradan altta solar, yeni
+  eklenen parçaların turuncu çizgisi zamanlayıcıyla değil karenin zamanıyla söner), kamera saniyede 5° döner
+  ve son aşamada yavaşlayıp kullanıcının o anki bakış yönünde durur (plan ya da tepeden bakışta güneydoğudan
+  üç çeyrek görünüş), altta "3 / 11", aşamanın adı ve nedeni (arayüz dilinde), sonda bitmiş binada bekler.
+  Kamera uzaklığı binanın (iskelesiyle) dönüşün her açısında kadraja sığdığı en küçük uzaklıktır; altyazının
+  ve dikey videoda Reels / Story / TikTok düğmelerinin kapladığı bantlar (altta yüksekliğin beşte biri, sağda bir
+  şerit, üstte bir pay) bunun dışında tutulur, bina kalan alanın ortasına mercek kaydırmasıyla oturur. Kamerayla
+  bina arasında kalan ağaçlar binayı ne kadar kapatıyorsa o kadar saydamlaşır. Açılış kartına isteğe bağlı bir
+  alt satır (ad, ders, stüdyo) yazılabilir; seçimler bu tarayıcıda hatırlanır, telefonda ilk seçim dikeydir. Görüntü ekrana değil
+  videonun boyutundaki bir hedefe çizilir (editor.js filmBegin / filmFrame / filmEnd); ekran bu sırada son
+  resmini tutar, görünümün durumu (kamera, aşama, kat, süzgeç, kesit, seçim) sonunda, iptal ya da hata olsa da,
+  olduğu gibi geri gelir. Altyazı 2B tuvalde bindirilir, VideoEncoder kodlar (H.264 High, Main, Baseline; olmazsa
+  VP9, sonra AV1; 1080p'de yaklaşık 8 Mbit/s, 2 sn'de bir anahtar kare), mp4.js dosyayı yazar (moov önde: dosya
+  yüklenirken oynar). Hiçbir şey requestAnimationFrame ya da zamanlayıcı beklemez: sekme arkada kalsa da sürer;
+  kareler arasında sayfa MessageChannel ile nefes alır, ilerleme ve İptal çalışır. Dosya
+  `<proje>_yapim-sureci_1080p.mp4` (`_720p`, `_4k`, `_kare`, `_dikey`; İngilizcede `_construction_square` gibi).
+  Renk etiketi: Chrome tuvalden gelen kareyi sRGB aktarımıyla (iec61966-2-1) işaretler, tuvalin pikselleri de
+  odur; BT.709 yazdırmak için her kareyi okuyup yeniden vermek gerekirdi, yapılmadı. WebCodecs olmayan tarayıcıda pencere bunu söyler. Denenen: başsız Chrome (macOS,
+  Apple M3 Pro): örnek evin 1080p, aşama başına 2,5 sn, 32,2 sn'lik filmi yaklaşık 19 sn'de (H.264 High,
+  VideoToolbox donanım kodlayıcısı), sekme başka bir sekmenin arkasındayken yaklaşık üçte bir daha yavaş;
+  ffprobe ve ffmpeg dosyayı hatasız çözer (tests/bench/filmcheck.mjs). Safari, Firefox, Windows ve telefonda
+  denenmedi.
 - Yapım aşamaları (Taşıyıcı menüsünde kaydırıcı), şantiyedeki sırayla: temel çukuru (grobeton, temeller,
   bağ kirişleri, filizler; arazide 60 cm çalışma payıyla, 2'ye 1 şevli kazılmış çukur, içine inen merdiven,
   kenarından 1 m geride uyarı şeridi, ağaçlardan uzak yanda hafriyat yığını); kolon ayakları (temelden zemin kirişlerinin altına);
@@ -165,18 +261,24 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Merdiven taşıyıcısı ve korkuluk (Taşıyıcı, adım 4): sahanlık kenarına sahanlık kirişi ve onu taşıyan kısa
   kolonlar, kolun vardığı yere merdiven boşluğu kirişi, kollara 90 cm küpeşte, üst kattaki boşluk kenarına
   110 cm korkuluk. U merdivenin iki kolu arasında 15 cm boşluk bırakılır.
-- Mekan havadır: görünümde yalnız tabanında bir renk olarak çizilir (yan yüzleri, duvarsız bir geçişte ya
-  da merdiven boşluğunun çevresinde cam gibi durmasın). Merdiven boşluğu mekandan çıkar: altında döşeme ya
-  da kiriş üstü olmayan yer (döşemedeki girinti ya da delik) ve o kata çıkan merdivenin izi mekanın
-  deliği olur; net alan, hacim, şap ve kaplama, iç sıva buna göre. Mekan yapılırken, Taşıyıcı menüsünde
+- Mahal havadır: görünümde yalnız tabanında bir renk olarak çizilir (yan yüzleri, duvarsız bir geçişte ya
+  da merdiven boşluğunun çevresinde cam gibi durmasın). Merdiven boşluğu mahalden çıkar: altında döşeme ya
+  da kiriş üstü olmayan yer (döşemedeki girinti ya da delik) ve o kata çıkan merdivenin izi mahalin
+  deliği olur; net alan, hacim, şap ve kaplama, iç sıva buna göre. Mahal yapılırken, Taşıyıcı menüsünde
   merdiven ve döşeme adımlarından sonra ve katmanlar yapılırken kendiliğinden uygulanır. İç sıva yalnız
   duvar ve kolon önünde durur, boşluğun açık kenarında değil.
-- Döşeme katmanları (Taşıyıcı, adım 6): her mekana 5 cm şap ve 2 cm kaplama, üstteki döşemenin altına 2 cm
+- Denetim (`rules.js`, `audit.js`): merdivensiz kat, girişi, duvarı ya da üstü olmayan bina ve duvarın ya da kolonun
+  içinden geçen merdiven ile mobilya (`clash.js`) satır olur. Engel yalnız gerekçe yazılınca kabul edilir; veri
+  eksikken yeşil sonuç verilmez. Kuzeyin hiç girilmemesi ile 0 ayrı şeylerdir.
+- Elle konan kapı, pencere ve merdiven aracın kendi kurallarından geçer: iç kapı 100 (net 90), dış duvarda 110
+  (net 100), merdiven sınırın izin verdiği en az rıhtla. Parapet yüksekliği bitmiş döşemeden ölçülür; döşeme
+  ilk serildiğinde pencereler de kapıların kasası gibi kaplama kalınlığı (7 cm) kadar yükselir.
+- Döşeme katmanları (Taşıyıcı, adım 6): her mahale 5 cm şap ve 2 cm kaplama, üstteki döşemenin altına 2 cm
   tavan sıvası; zemin kat döşemesinin altına XPS, su yalıtımı, 10 cm grobeton, 20 cm blokaj; basamaklara
   döşemeyle aynı kalınlıkta kaplama (böylece ilk ve son rıht dahil bütün ince rıhtlar eşit). Küpeşte ilk ve son basamaktan 30 cm yatay devam eder, sahanlık dönüşünde iki kolun küpeştesi birleşir. Katın kotu kaba
   kottur; ince kot 7 cm yukarıdadır. Döşeme serilince kapıların eşiği ve kasası ince kota oturur (şap kapı
   boşluğundan geçer, eşiğin üstü bitmiş döşemeyle bir), mobilya ve saksılar ince kota çıkar, merdiven
-  korkulukları bitmiş basamaktan ölçülür. Kaplama mekanın kullanımına göredir: ıslak hacim ve mutfakta
+  korkulukları bitmiş basamaktan ölçülür. Kaplama mahalin kullanımına göredir: ıslak hacim ve mutfakta
   seramik, diğerlerinde ahşap; sıvalı duvarların dibinde süpürgelik, mutfak tezgahının arkasında 60 cm
   tezgah arası seramik. Tekil temeller taşıdıkları alana göre boyutlanır (komşu kolonlara olan açıklıkların
   yarısı: kenar 100 + 18 √A, 5'e yuvarlanır, en az kolon + 2 × 60, en çok 250). Temellerin ve bağ kirişlerinin
@@ -184,8 +286,8 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   zemin döşemesinin altındaki katmanlar zemin kirişlerinin arasında kalır.
 - Sıva katmanları (aynı adımda): şantiyedeki gibi sıva en son, blok ve betonun üstüne tek kat olarak gelir.
   Dış cephe sıvası binanın çevresinde duvarların, kolonların, kirişlerin ve döşeme alınlarının üstünden
-  tek parça geçer (katlar birleşik, pencere ve kapılar tek seferde boşaltılır); her mekanın içinde döşemeden
-  tavan sıvasına kadar iç sıva, içinde klozet, duş, küvet ya da lavabo olan mekanda duvar seramiği. Kalınlık
+  tek parça geçer (katlar birleşik, pencere ve kapılar tek seferde boşaltılır); her mahalin içinde döşemeden
+  tavan sıvasına kadar iç sıva, içinde klozet, duş, küvet ya da lavabo olan mahalde duvar seramiği. Kalınlık
   ve boya rengi duvarların kaplama listesinden gelir; şap ve kaplama sıvanın içinde kalır. Sıva varken
   duvarın kalınlığının tamamı bloktur. Sıva nesneleri tıklamayı geçirir (alttaki duvar, kolon seçilir) ve
   Kaba inşaat görünüşünde gizlenir; Sıvalı'da sıva, Bitmiş'te boya ya da fayans dokusuyla görünür. İç sıva
@@ -225,7 +327,7 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Üslup yönergesi (araç çubuğunda Üslup): 15 yaklaşım (Le Corbusier, modernizm, brütalizm, yüksek teknoloji,
   minimalizm, Gehry, Hadid, dekonstrüktivizm, ekspresyonizm, organik, gotik, klasik, postmodern, Osmanlı
   klasik, geleneksel Türk evi) için ilkeler, plan, taşıyıcı, kütle, cephe, malzeme, çatı, tipik ölçüler, bu
-  araçta adım adım yapılış, öğretmenin baktıkları ve sık hatalar; yazdırılabilir (PDF). Veri `styles.js`,
+  araçta adım adım yapılış, öğretmenin baktıkları ve sık hatalar; PDF olarak iner. Veri `styles.js`,
   panel ilk açıldığında yüklenir.
 - Kutuyla seçim yalnız görüneni alır: bir yüzün arkasında kalan, gizli ya da kesitle kesilmiş nokta, kenar,
   yüz ve nesne seçilmez.
@@ -233,7 +335,7 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
   `EXAMPLES` listesinde. İlki "İki katlı ev, arazisiyle", gerçek yapım sırasıyla kurulmuş: tek aks düzeni, tekil temel ve bağ
   kirişleri, filizler, zemin kat kirişleri, kat kirişleri ve döşemeleri, çatı döşemesine oturan kırma çatı,
   bölmeli dolgu duvarlar, kolonlara çakışmayan kapı ve pencereler, cam korkuluklu U merdiven, eşya; eş yükselti çizgilerinden arazi, parsel ve imar değerleri, yol, kaldırım, giriş yolu, bahçe duvarı,
-  ağaçlar. Planı sade ve açık: zemin katta mutfak, yemek ve oturma tek mekan (mutfakta ada), bahçeye bakan iki
+  ağaçlar. Planı sade ve açık: zemin katta mutfak, yemek ve oturma tek mahal (mutfakta ada), bahçeye bakan iki
   büyük alçak denizlikli pencere, girişin yanında misafir WC, içe açılan giriş kapısının önünde ferah bir hol;
   üst katta iki yatak odası, banyo ve genişçe koridor; yerden ısıtma (radyatör yok, banyoda havlupan). Yeni bir örnek yerel önizlemede araçla kurulur ve sayfadan `fetch("/__save/examples/<ad>.json",
   {method: "POST", body: JSON.stringify(SC.toJSON(scene))})` ile kaydedilir (yalnız `scripts/dev-router.php`
@@ -241,12 +343,12 @@ Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
 - Betikle yerleştirme (ders sayfaları, örnekler): `placeItem(tür, ölçüler, nokta, dönüş)` pencere ve kapıyı
   noktaya en yakın duvar yüzüne, eşyayı kat zeminine koyar; `addRoomAt(nokta, ad)`, `addSlabAt(nokta)`.
 - Araç takımları: Mimari (varsayılan), Kütle, Arazi, Hepsi; seçim kipleri yalnız Hepsi'de görünür.
-- Katlar zincirdir: kat yüksekliği değişince üsttekiler kayar, üst döşemeye uzanan duvar, mekan,
+- Katlar zincirdir: kat yüksekliği değişince üsttekiler kayar, üst döşemeye uzanan duvar, mahal,
   kolon ve merdivenler birlikte değişir; kat üste kopyalanır (tip kat), alta bodrum eklenir.
 - Pafta: plan (kat kotundan 1,20 m'de kesit, kesilen duvarlar poşeli), dört cephe (kuzeye göre),
-  güneş gölgeli beyaz maket, A4-A1 1:50-1:500 ölçekte PNG; plan ayrıca vektör (SVG, yazdır / PDF):
-  ölçü zincirleri, kapı açılışları, pencere işaretleri, mekan adı ve alanı, akslar, kot, kuzey, ölçek
-  çubuğu. Mahal listesi, katların brüt alanı ve imar tablosu panelde.
+  güneş gölgeli beyaz maket. Paftalar vektördür: ölçü zincirleri, kapı açılışları, pencere işaretleri, mahal adı
+  ve alanı, akslar, kot, kuzey, ölçek çubuğu. Kesitin içinden geçtiği sahanlık kirişi planda kesik çizgidir, onu
+  taşıyan kolonlar doludur.
 - Eşler: kopyalar aynı tipin eşidir (birini değiştirmek Hepsi ya da Yalnız bu); Eş yap ayrılmış
   kopyaları yeniden bağlar.
 - Gövde denetimi (açık kenarlar kırmızı), Gövdeyi onar, Temizle (aynı düzlemdeki yüzleri birleştirir).
@@ -260,7 +362,7 @@ Grup, bileşen ve katman yok. Her şey bir nesnedir ve dört soruyu dört alanla
 
 | Soru | Alan | Kullanıcının gördüğü |
 |---|---|---|
-| Nedir? | `kind` | panelde "Nedir?": Genel, Duvar, Döşeme, Kolon, Pencere, Mobilya, Mekan, Grup, Kat, Parsel... |
+| Nedir? | `kind` | panelde "Nedir?": Genel, Duvar, Döşeme, Kolon, Pencere, Mobilya, Mahal, Grup, Kat, Parsel... |
 | Nereye ait? | `parent` | tek ağaç: Kat › Grup › parça; çift tıklama içine girer, Esc çıkar, dışarısı soluk |
 | Neyle aynı? | `type` | kopya her zaman eştir; biçim değişince "Hepsi / Yalnız bu" (yerleştirilen şeylerde Hepsi önce seçili) |
 | Neyin içinde? | `host` + `void` | pencere, kapı, boşluk duvara bağlıdır; açıklık türetilir: taşınınca taşınır, silinince duvar kapanır |
@@ -270,15 +372,13 @@ Katlar (`storey`) kotlu birer nesnedir; ilk kat eklenince var olan her şey Zemi
 bir Gruba çevrilir. Eski adlar (Biçim, Takım, Boşluk, Kılavuz) kontrollerde hala tanınır.
 
 Ölçülü biçimler (app/recipes.js): Duvar (yol, kalınlık, yükseklik), Döşeme (taslak, kalınlık),
-Mekan (taslak, yükseklik; saydam hava hacmi, alanı ve hacmi panelde), Kolon (genişlik, derinlik,
-yükseklik). Duvar, Döşeme ve Mekan araçları bunları katın döşemesine çizer; bir kutu "Nedir?"
+Mahal (taslak, yükseklik; saydam hava hacmi, alanı ve hacmi panelde), Kolon (genişlik, derinlik,
+yükseklik). Duvar, Döşeme ve Mahal araçları bunları katın döşemesine çizer; bir kutu "Nedir?"
 ile duvara çevrilince ölçüleri tanınır (tanınmazsa serbest biçimli bir duvar olur). Çek-it ölçü
 değiştirir: duvarın üstü yüksekliği, ucu uzunluğu, yanı kalınlığı. Ölçülerin söyleyemediği bir
 değişiklik (inset, yuvarlama) onu serbest biçime çevirir; türü aynı kalır. Parçaya ait ölçüler
 (yol, yükseklik) yalnız onu, tipe ait olanlar (kalınlık) seçime göre bütün eşlerini değiştirir.
-Ölçülü bir duvarın açıklıkları her değişiklikte tariften yeniden kesilir. Henüz yapılmayan: kat
-yüksekliğine bağlı duvar yüksekliği, duvar birleşimlerinin temizlenmesi, kayıtlı görünümler, tür
-bazlı gizleme, pencerenin duvar boyunca kaydırılması ve "sığmıyor" durumu.
+Ölçülü bir duvarın açıklıkları her değişiklikte tariften yeniden kesilir. Sığmayan açıklık geri çevrilir.
 
 ## Geri dönüş yolları
 
@@ -319,7 +419,7 @@ faces(Kutu) = 6</pre>
   `volume`, `closed`, `made`, `count`, `selected`, `view`, `views`, `exported`, `twins` (`instances`),
   `items`, `length`, `thickness`, `area`, `sill`; türle: `count(Pencere, kat = "1. Kat")`,
   `count(Kapı, bağlı = "Kuzey Duvar")`, `height(Duvar "Kuzey Duvar")`, `height(Duvar)` (bütün duvarlar),
-  `area(Mekan "Salon") >= 12`; `=`, `>=`, `<=`,
+  `area(Mahal "Salon") >= 12`; `=`, `>=`, `<=`,
   `± tolerans`. Çerçeve her değişiklikten sonra kontrol eder; görev bitince şerit yeşile döner,
   "Kontrol et" eksik olanı kırmızıyla söyler. Sayfa `compu3d:check` olayını (`detail.ok`) dinleyebilir.
 - `data-tools`: gösterilecek araçlar (`select move rotate scale wall slab room column axis parcel
@@ -331,7 +431,7 @@ faces(Kutu) = 6</pre>
   kontroller dersin birimindedir (okur birimi değiştirse de). Eşler `"type"` ve paylaşılan mesh'ler
   için `"defs"`; kendi deliği olan bir eş kendi mesh'ini taşır. `"north"`: kuzey açısı, `"guides"`:
   yardımcı çizgiler ve akslar. İmar kontrolleri: `taks()`, `kaks()`, `hmax()`, `cekme()`,
-  `brut(kat = "1. Kat")`, `netarea(Mekan "Salon")`, `taban()`.
+  `brut(kat = "1. Kat")`, `netarea(Mahal "Salon")`, `taban()`.
 - "3d.compu.tr'de aç" sahneyi okurun bıraktığı haliyle, görevle birlikte bağlantının içinde taşır
   (`#x=`, deflate-raw + base64url); kendini yalıtan sayfalarda (COOP) da çalışır.
 - Sayfada en fazla 3 çerçeve yüklü kalır (tarayıcılar aynı anda az sayıda 3B görünüme izin verir).
@@ -360,7 +460,7 @@ Ayrıntılı ihtiyaç kataloğu ve kaynaklar oturum notlarında: plugin-goals.md
 | 13. Eş yükseltiden arazi, arazi analizi | var: Arazi, Izgara yüzey, Kabart, Damga, Döşe, Ayrıntı ekle, Kenarı çevir; eğim renklendirme sırada |
 | 14. Eğri yüzey üzerine çizim, yüze izdüşüm | kısmen: Döşe (yukarıdan izdüşüm) |
 | 15. Duvarda açıklık, pencereye bağlı | var: pencere, kapı ve itilerek açılan boşluk duvara bağlı; açıklık birlikte taşınır, silinince duvar kapanır |
-| 16. Mimari üreticiler: merdiven, çatı, korkuluk | kısmen: Merdiven; çatı ve korkuluk sırada |
+| 16. Mimari üreticiler: merdiven, çatı, korkuluk | var: Merdiven, Çatı (düz, tek eğimli, beşik, kırma), korkuluk |
 | 17. Kesit, poşe, dilimleme | Kesit düzlemi (yüze paralel, X / Y / plan), sürüklenir, yazılır, çevrilir, dik bakılır; poşe malzemeye göre; dilim sırada |
 | 18. Açınım, lazer/CNC hazırlığı | sırada |
 | 19. Bileşeni koruyan boolean | kısmen: birleştirme, çıkarma, kesişim; sonuç bağımsız nesne olur |
@@ -369,7 +469,7 @@ Ayrıntılı ihtiyaç kataloğu ve kaynaklar oturum notlarında: plugin-goals.md
 | 22. Hassas dönüşümler, dizi | kısmen: değer girişi, eksen kilidi, "x5" ve "/5" dizi; ayna, hizala, dairesel dizi sırada |
 | 23. Yüz bölme, 2B çizim | kısmen: yüze dikdörtgen, daire, çizgi çizerek bölme |
 | 24. Malzeme ve doku | sırada (şimdilik nesne başına renk, cam saydamlığı) |
-| 25. Ölçüm ve metraj | kısmen: Ölç, hacim, yüz sayısı; alan ve açı sırada |
+| 25. Ölçüm ve metraj | var: Şerit metre, hacim, alan; Listeler panelinde metraj |
 | 26. Kenar görünümü (yumuşat/sertleştir) | var: nesne başına yumuşatma açısı, düz yerlerdeki kenarları gizleme |
 
 Kütüphane (kendi ölçülü üreticilerimiz, model dosyası yok): pencere, kapı, masa, sandalye, koltuk,
@@ -384,12 +484,12 @@ panelden değişir; aynı öğenin kopyaları birlikte değişir (Hepsi / Yalnı
 | Zayıf bırakılmış ücretsiz web sürümü | tek sürüm: tarayıcıdaki araç tam araçtır |
 | Temel araçlar eklentide | yerleşik (yukarıdaki tablo) |
 | Büyük modellerde yavaşlık | kısmen: talep üzerine çizim, BVH ile seçim; örnekleme ve Web Worker sırada |
-| LayOut hantal | sırada: aynı araçta pafta; şimdilik kesit ve ortografik görünümler |
+| LayOut hantal | var: aynı araçta pafta takımı, PDF, SVG, DXF |
 | Eğriler parçalı | eğriler saklanır, çizimde parçalanır; NURBS yok |
 | Kırılgan geometri (küçük yüzler, ters yüzler) | sahne boyutuna göre tolerans, yüz yönü onarımı, kapalı gövde denetimi |
 | Parametrik geçmiş yok | kısmen: kütüphane öğeleri ölçüden üretilir, yeniden düzenlenir |
-| Zayıf BIM/IFC | sırada (nesne modeli kararından sonra) |
-| Kapalı dosya biçimi | açık JSON sahne biçimi; STL, glTF, OBJ dışa aktarma |
+| Zayıf BIM/IFC | kısmen: IFC4 yazılır (gerçek bir BIM programında henüz açılmadı); IFC okunmaz |
+| Kapalı dosya biçimi | açık JSON sahne biçimi; DXF, IFC, STL, glTF, OBJ dışa aktarma |
 | Hesap ve çevrimiçi zorunluluğu | hesap yok; çevrimdışı çalışma sırada |
 | Grup, bileşen, katman karışıklığı | var: tek ağaç, "Nedir?", eşler, bağlı olduğu yer, katlar (yukarıda Nesne modeli) |
 
@@ -399,6 +499,9 @@ panelden değişir; aynı öğenin kopyaları birlikte değişir (Hepsi / Yalnı
 php -S localhost:8095 3d/scripts/dev-router.php       # araç: http://localhost:8095/
 php -S localhost:8096 3d/scripts/dev-router.php       # gömen bir site gibi: http://localhost:8096/__tests/dersler.html
 for t in 3d/tests/*.test.mjs; do node $t; done
+node --experimental-websocket 3d/tests/bench/bench.mjs http://localhost:8095 --edits=100   # süreler
+node --experimental-websocket 3d/tests/bench/coats.mjs http://localhost:8095   # katmanları tam yapımla karşılaştırır
+node --experimental-websocket 3d/tests/bench/pdfcheck.mjs /tmp/pdfcheck   # örnek PDF: poppler, gs, Chrome ile piksel karşılaştırma
 node 3d/tests/build-lessons.mjs                        # iki ders deneme sayfasını yeniden yazar: dersler.html, mimari.html
 ```
 

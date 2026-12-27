@@ -1,0 +1,27 @@
+/* 3d.compu.tr: the command search and the shortcut sheet (palette.js) */
+.c3-pal { position: absolute; inset: 0; z-index: 40; display: grid; justify-items: center; align-items: start; padding: 9vh 12px 12px; background: rgba(0,0,0,.28); }
+.c3-pal[hidden], .c3-pal [hidden] { display: none; }
+.c3-pal > div { width: min(560px, 100%); max-height: 74vh; display: flex; flex-direction: column; overflow: hidden; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 16px 50px rgba(0,0,0,.35); }
+.c3-pal input { flex: none; margin: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font-size: 15px; }
+.c3-pal kbd { flex: none; padding: 1px 7px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); font: 600 12px/18px system-ui, sans-serif; white-space: nowrap; }
+#c3pallist { overflow-y: auto; padding: 0 6px 8px; }
+#c3pallist > div { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+#c3pallist > div:hover { background: var(--hover); }
+#c3pallist > div[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+#c3pallist span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#c3pallist small { color: var(--muted); font-size: 12px; }
+#c3pallist p { padding: 4px 10px; }
+.c3-palsheet { padding-top: 4vh; }
+.c3-palsheet > div { width: min(980px, 100%); max-height: 90vh; }
+.c3-palsheet header { display: flex; align-items: center; gap: 10px; padding: 12px 14px 0; }
+.c3-palsheet header h2 { margin: 0; font-size: 16px; }
+.c3-palsheet header small { flex: 1; }
+.c3-palcols { overflow-y: auto; columns: 3 250px; column-gap: 26px; padding: 2px 16px 16px; outline-offset: -3px; }
+.c3-palcols section { margin-bottom: 14px; }
+.c3-palcols h3 { margin: 6px 0 4px; font-size: 13px; color: var(--accent-ink); break-after: avoid; }
+.c3-palcols dl { margin: 0; }
+.c3-palcols dl > div { display: flex; align-items: baseline; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--line); font-size: 13px; break-inside: avoid; }
+.c3-palcols dl > div[hidden] { display: none; }
+.c3-palcols dt { flex: 1; }
+.c3-palcols dd { margin: 0; text-align: right; }
+.c3-palcols dd small { color: var(--muted); }

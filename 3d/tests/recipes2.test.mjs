@@ -135,7 +135,11 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   // a steep one is red: run 16 x 22
   const steep = R.measures({ type: "stairs", params: { rise: 300, run: 16 * 22, width: 100 } });
   near(steep.tread, 22); assert.equal(steep.ok, false);
-  assert.equal(R.measures({ type: "stairs", params: { rise: 400, run: 22 * 26 } }).ok, true);   // 23 risers of 17.4
+  assert.equal(R.measures({ type: "stairs", params: { rise: 400, run: 22 * 27 } }).ok, true);   // 23 risers of 17.4
+  assert.equal(R.measures({ type: "stairs", params: { rise: 400, run: 22 * 26 } }).ok, false, "a tread under 27");
+  assert.equal(R.measures({ type: "stairs", params: { rise: 300, width: 60 } }).ok, false, "a stair 60 wide");
+  // a number of risers given (the audit's fix) holds while its risers are 14 to 18 high
+  assert.equal(R.measures({ type: "stairs", params: { rise: 300, risers: 19 } }).risers, 19); assert.equal(R.measures({ type: "stairs", params: { rise: 200, risers: 19 } }).risers, 12);
   assert.equal(R.measures({ type: "stairs", params: { rise: 2000 } }).risers, 40);
   assert.equal(R.measures({ type: "stairs", params: { rise: 20 } }).risers, 2);
   // straight with a landing: a 120 landing plate 15 cm thick at 9 risers, between two flights
@@ -253,7 +257,11 @@ assert.deepEqual(R.RECIPES.column.perType, ["width", "depth"]);
   assert.deepEqual(R.roofParts(P({ form: "flat" })), []);
   assert.deepEqual(R.roofParts(P({ pitch: 0 })), []);
   const parts = R.roofParts(P({})), by = Object.fromEntries(parts.map(x => [x.part, x]));
-  assert.deepEqual(parts.map(x => x.part), ["insulation", "wallplate", "ridge", "purlins", "soleplates", "ridgecap", "posts", "rafters", "boarding", "fascia", "gutter"]);
+  assert.deepEqual(parts.map(x => x.part), ["gablewall", "insulation", "wallplate", "ridge", "purlins", "soleplates", "ridgecap", "posts", "rafters", "boarding", "fascia", "gutter"]);
+  // the gable walls: two, 15 thick, on the short sides, from the slab to the underside of the boarding
+  { const g = by.gablewall.mesh, b = M.bounds(g.v), h0 = 10 + hv - 15 * k; near(M.volume(g), 2 * 15 * 400 * (h0 + 100 * k), 5); near(b.hi[2], h0 + 200 * k, 0.05); near(b.lo[2], 0); assert.ok(g.v.every(q => q[0] < 15.01 || q[0] > 584.99)); }
+  assert.ok(!R.roofParts(P({ form: "hip" })).some(x => x.part === "gablewall"), "a hipped roof has none");
+  { const s = R.roofParts(P({ form: "shed" })).find(x => x.part === "gablewall"); assert.ok(s && M.isClosed(s.mesh)); }
   for (const x of parts) {
     assert.ok(M.isClosed(x.mesh) && M.volume(x.mesh) > 0, x.part);
     assert.ok(x.name.tr && x.name.en && /^#[0-9a-f]{6}$/.test(x.color), x.part);

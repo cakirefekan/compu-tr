@@ -2,11 +2,12 @@
 // objects and properties on the right, hints and the value box below, a task strip on top when a
 // lesson gives one. Every button explains itself in a tooltip (strings.js TIPS), every time.
 import { createEditor } from "./editor.js";
-import { DOOR_OPTIONS } from "./library.js";
-import { S, TIPS, HINTS, KEYMAPS } from "./strings.js";
+import { DOOR_OPTIONS, LIB_GROUPS, paramsOf, shownSizes } from "./library.js";
+import { S, TIPS, HINTS, TOUCH, KEYMAPS } from "./strings.js";
 import * as M from "./mesh.js";
 import * as SC from "./scene.js";
 import * as X from "./export.js";
+import { zip, safeName } from "./zip.js";
 import { load as loadGeometry } from "./boolean.js";
 import * as U from "./units.js";
 import * as C from "./curve.js";
@@ -18,6 +19,9 @@ import * as DXF from "./dxf.js";
 import * as MT from "./materials.js";
 import * as PS from "./plansvg.js";
 import { markSVG, animate } from "./mark.js";
+import { createDock } from "./dock.js";
+import { classify } from "./classify.js";
+import { loadFeatures } from "./features.js";
 
 const ICONS = {
   select: '<path d="M6 3l13 8.5-6.2 1.6L9.6 19z"/>',
@@ -57,6 +61,12 @@ const ICONS = {
   settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   panel: '<path d="M3 4h18v16H3zM15 4v16"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+  lock: '<path d="M6 11h12v9H6zM8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"/>',
+  unlock: '<path d="M6 11h12v9H6zM8.5 11V7.5a3.5 3.5 0 0 1 6.8-1.2" opacity=".55"/>',
+  only: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><path d="M9 9h6v6H9z" fill="currentColor"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+  camera: '<path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.6"/>',
+  filter: '<path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/>',
   rect: '<path d="M4 6h16v12H4z"/><circle cx="4" cy="6" r="1.4"/><circle cx="20" cy="18" r="1.4"/>',
   circle: '<circle cx="12" cy="12" r="8"/><path d="M12 12h8"/><circle cx="12" cy="12" r="1.2"/>',
   line: '<path d="M4 19L11 6l9 9"/><circle cx="4" cy="19" r="1.4"/><circle cx="11" cy="6" r="1.4"/><circle cx="20" cy="15" r="1.4"/>',
@@ -130,21 +140,23 @@ const ICONS = {
   chamfer: '<path d="M4 20V9l5-5h11"/><path d="M4 4h5M4 4v5" stroke-dasharray="1.6 1.6"/>',
 };
 const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ""}</svg>`;
-const TOOL_GROUPS = [["select", "move", "rotate", "scale"], ["wall", "slab", "room", "column", "axis", "parcel"], ["rect", "circle", "line", "spline"], ["offset", "trim", "extend", "fillet"], ["pushpull", "extrude", "inset", "measure"], ["sculpt", "section", "library"]];
+const TOOL_GROUPS = [["select", "move", "rotate", "scale"], ["wall", "door", "window", "slab", "room", "column", "stairs", "axis", "parcel"], ["rect", "circle", "line", "spline"], ["offset", "trim", "extend", "fillet"], ["pushpull", "extrude", "inset", "measure"], ["sculpt", "section", "library"]];
 const TOOLS = TOOL_GROUPS.flat();
+// tools that place a library item: their button and key start placing it
+const PLACE = ["door", "window", "stairs"];
 const SHAPES = ["box", "cylinder", "sphere", "plane", "groundgrid"];
 // example projects, offered when opening a file: a scene in public/examples/<file>.json
 const EXAMPLES = [
   { file: "iki-katli-ev", tr: "İki katlı ev, arazisiyle", en: "Two-storey house with its site",
     tr_short: "10 x 8 m; temelden çatıya, sıvası, merdiveni ve kesitiyle", en_short: "10 x 8 m; footings to roof, with its render, stair and section",
-    tr_note: "10 x 8 m, iki katlı bir ev, yapım sırasıyla: tek aks düzeni, tekil temeller ve bağ kirişleri, filizler, zemin kat ve kat kirişleri, döşemeler, çatı döşemesine oturan kırma çatı, dolgu duvarlar, kolonlara çakışmayan kapı ve pencereler, U merdiven, adlandırılmış mekanlar ve eşya. Eğimli bir arazide, 3 basamaklı girişi, parseli (TAKS, KAKS, çekmeler), yolu, kaldırımı, giriş yolu, bahçe duvarı ve ağaçlarıyla.",
+    tr_note: "10 x 8 m, iki katlı bir ev, yapım sırasıyla: tek aks düzeni, tekil temeller ve bağ kirişleri, filizler, zemin kat ve kat kirişleri, döşemeler, çatı döşemesine oturan kırma çatı, dolgu duvarlar, kolonlara çakışmayan kapı ve pencereler, U merdiven, adlandırılmış mahaller ve eşya. Eğimli bir arazide, 3 basamaklı girişi, parseli (TAKS, KAKS, çekmeler), yolu, kaldırımı, giriş yolu, bahçe duvarı ve ağaçlarıyla.",
     en_note: "A 10 x 8 m two-storey house, in building order: one grid, pad footings and tie beams, starter bars, ground and floor beams, slabs, a hip roof on the roof slab, infill walls, doors and windows clear of the columns, a U stair, named rooms and furniture. On a sloping site with a three-step entrance, its plot (site coverage, floor area ratio, setbacks), street, pavement, path, garden wall and trees." },
 ];
 const ACTIONS = ["import", "structure", "style", "roof", "union", "difference", "intersection", "face_from", "weld", "sweep", "terrain", "stamp", "drape", "detail", "flip", "round", "chamfer", "assembly", "breakapart", "duplicate", "twin", "repair", "cleanup", "delete"];
 // tool sets: what the toolbar shows. An architect's first lesson does not need the sculpt brush;
 // "all" shows everything (and the selection modes). A lesson's data-tools still decides in a lesson.
 const TOOLSETS = {
-  arch: ["select", "move", "rotate", "wall", "slab", "room", "column", "axis", "rect", "line", "offset", "trim", "extend", "fillet", "pushpull", "measure", "section", "library", "import", "structure", "style", "roof", "duplicate", "twin", "assembly", "delete"],
+  arch: ["select", "move", "rotate", "wall", "door", "window", "slab", "room", "column", "stairs", "axis", "parcel", "rect", "line", "offset", "trim", "extend", "fillet", "pushpull", "measure", "section", "library", "import", "structure", "style", "roof", "duplicate", "twin", "assembly", "delete"],
   mass: ["select", "move", "rotate", "scale", "rect", "circle", "line", "pushpull", "extrude", "inset", "measure", "section", "box", "cylinder", "sphere", "union", "difference", "intersection", "assembly", "breakapart", "duplicate", "twin", "delete"],
   site: ["select", "move", "line", "spline", "measure", "section", "parcel", "import", "groundgrid", "face_from", "terrain", "stamp", "drape", "delete"],
   all: null,
@@ -155,20 +167,26 @@ const fmt = (x) => String(Math.round(x * 1000) / 1000);
 
 // root: an empty element; opts: {ui: "tr"|"en", embed, onChange, onCheck, links: {open}}
 export function createUI(root, opts) {
-  const ui = opts.ui, s = S[ui], tips = TIPS[ui], hints = HINTS[ui];
+  const ui = opts.ui, s = S[ui], tips = TIPS[ui], hints = HINTS[ui], touch = TOUCH[ui];
   const t = (k) => s[k] ?? k;
   let keymap = KEYMAPS[localStore("keys") === "blender" ? "blender" : "default"];
   const keyName = (k) => ({ " ": ui === "tr" ? "Boşluk tuşu" : "Space", Delete: ui === "tr" ? "Sil" : "Delete", Home: "Home", Tab: "Tab", Numpad1: "Num 1", Numpad3: "Num 3", Numpad7: "Num 7", Numpad5: "Num 5" }[k] || (k.length === 1 ? k.toUpperCase() : k)) + (k === "D" ? " (Shift)" : "");
 
   root.className = "c3" + (opts.embed ? " c3-embed" : "");
+  // The top bar is laid out here once and for all; the packages fill its places and do not edit it:
+  //   .c3-project  the project's name and save state (project.js)     .c3-route  the docks' buttons (dock.js)
+  //   data-old     the download buttons and Pafta as they were: always in a lesson and in a frame; in the full
+  //                tool only while no dock "out" / "sheets" is there to take their place (showOld)
   root.innerHTML = `
   <header class="c3-bar">
     ${opts.embed ? "" : `<a class="c3-brand" href="/" data-tipraw="${esc(s.brand_title)}"><span class="c3-logo">${markSVG("3d", { size: 20 })}</span><b>compu<span>.tr</span></b></a>`}
     <div class="c3-group">${btn("undo")}${btn("redo")}</div>
-    ${opts.embed ? "" : `<div class="c3-group">${btn("new")}${btn("open_json")}${btn("save_json")}</div>`}
-    <div class="c3-group">${btn("export_stl", "STL")}${opts.embed ? "" : btn("export_glb", "glTF")}${opts.embed ? "" : btn("export_obj", "OBJ")}${opts.embed ? "" : btn("share")}</div>
+    ${opts.embed ? "" : `<div class="c3-project"></div>
+    <div class="c3-group">${btn("new")}${btn("open_json")}${btn("save_json")}${btn("share")}</div>`}
+    <div class="c3-group" data-old="out">${btn("export_stl", "STL")}${opts.embed ? "" : btn("export_glb", "glTF")}${opts.embed ? "" : btn("export_obj", "OBJ")}</div>
     <span class="c3-sp"></span>
-    <div class="c3-group">${btn("sheet", s.sheet)}${btn("settings")}${btn("panel")}</div>
+    ${opts.embed ? "" : `<nav class="c3-route" aria-label="${ui === "tr" ? "Proje adımları" : "Project steps"}"></nav><span class="c3-sp"></span>`}
+    <div class="c3-group"><span class="c3-old" data-old="sheets">${btn("sheet", s.sheet)}</span>${btn("settings")}${btn("panel")}</div>
     ${opts.embed ? openBadge() : ""}
   </header>
   <section class="c3-task" hidden>
@@ -184,38 +202,43 @@ export function createUI(root, opts) {
       <hr>${SHAPES.map(k => btn(k, tips[k][0], "shape")).join("")}
       <hr>${ACTIONS.map(k => btn(k, tips[k][0], "action")).join("")}
     </nav>
+    ${opts.embed ? "" : `<section class="c3-dock" hidden></section>`}
     <div class="c3-view">
       <div class="c3-vtop"><div class="c3-modes" role="radiogroup">${["object", "face", "edge", "vertex"].map(m => `<button type="button" role="radio" data-mode="${m}" data-tip="mode_${m}">${esc(s["mode_" + m])}</button>`).join("")}</div>
       <div class="c3-views"><select class="c3-wallview" data-tip="wallview" aria-label="${esc(s.wv_label)}">${["finished", "plaster", "raw"].map(v => `<option value="${v}">${esc(s["wv_" + v])}</option>`).join("")}</select>${["plan", "top", "front", "right", "persp"].map(v => `<button type="button" data-view="${v}" data-tip="view_${v}">${esc(s["view_" + v])}</button>`).join("")}${btn("frame")}${btn("grid", "", "gridbtn")}</div></div>
       <div class="c3-secbar" role="toolbar" aria-label="${esc(s.sec_label)}" hidden>
         <span class="c3-seclabel" title="${esc(s.sec_label)}">${icon("section")}</span>
         <span class="c3-secaxes">${["x", "y", "z"].map(a => `<button type="button" data-sec="axis" data-axis="${a}" data-tip="sec_${a}">${a === "z" ? "Plan" : a.toUpperCase()}</button>`).join("")}</span>
-        <button type="button" data-sec="minus" data-tip="sec_minus">−</button>
+        <button type="button" data-sec="minus" data-tip="sec_minus" aria-label="${esc(tips.sec_minus[0])}">−</button>
         <label class="c3-secpos" data-tip="sec_pos"><span class="c3-secvar">x</span><input type="text" inputmode="decimal" data-sec="pos" aria-label="${esc(s.sec_label)}"><span class="c3-secunit"></span></label>
-        <button type="button" data-sec="plus" data-tip="sec_plus">+</button>
+        <button type="button" data-sec="plus" data-tip="sec_plus" aria-label="${esc(tips.sec_plus[0])}">+</button>
         <input type="range" data-sec="range" aria-label="${esc(s.sec_label)}">
-        <button type="button" data-sec="flip" data-tip="sec_flip">⇄</button>
-        <button type="button" data-sec="look" data-tip="sec_look">${icon("eye")}</button>
-        <button type="button" data-sec="off" data-tip="section_off">✕</button>
+        <button type="button" data-sec="flip" data-tip="sec_flip" aria-label="${esc(tips.sec_flip[0])}">⇄</button>
+        <button type="button" data-sec="look" data-tip="sec_look" aria-label="${esc(tips.sec_look[0])}">${icon("eye")}</button>
+        <button type="button" data-sec="off" data-tip="section_off" aria-label="${esc(tips.section_off[0])}">✕</button>
       </div>
+      ${opts.embed ? "" : `<div class="c3-toolline" hidden><p></p><div></div></div>`}
       <div class="c3-toast" role="status" aria-live="polite" hidden></div>
     </div>
     <aside class="c3-panel">
-      <h2>${esc(s.tree)} <button type="button" class="c3-mini c3-addstorey" data-tip="addstorey">${esc(s.add_storey)}</button></h2>
-      <nav class="c3-crumbs" aria-label="${esc(s.place)}"></nav><ul class="c3-list"></ul>
-      <h2>${esc(s.props)}</h2><div class="c3-props"></div>
+      <section class="c3-treebox"><h2>${esc(s.tree)} <button type="button" class="c3-mini c3-addstorey" data-tip="addstorey">${esc(s.add_storey)}</button></h2>
+        <nav class="c3-crumbs" aria-label="${esc(s.place)}"></nav><ul class="c3-list"></ul></section>
+      ${opts.embed ? "" : `<div class="c3-split" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(s.split)}" data-tipraw="${esc(s.split_tip)}"></div>`}
+      <section class="c3-propbox"><h2>${esc(s.props)}</h2>${opts.embed ? "" : `<header class="c3-prophead" hidden></header>`}<div class="c3-props"></div></section>
     </aside>
+    ${opts.embed ? "" : `<div class="c3-stepsheet" role="group" aria-label="${esc(s.nb_steps)}"></div>`}
   </div>
+  ${opts.embed ? "" : `<nav class="c3-narrow" aria-label="${esc(s.nb_label)}">${["tools", "tree", "props", "steps"].map(k => `<button type="button" data-sheet="${k}" aria-pressed="false">${icon({ tools: "wall", tree: "assembly", props: "panel", steps: "sheet" }[k])}<span>${esc(s["nb_" + k])}</span></button>`).join("")}</nav>`}
   <footer class="c3-status">
-    <span class="c3-hint"></span>
-    <label class="c3-valuebox" data-tip="value"><span>${esc(s.value)}</span><input class="c3-value" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
-    <button type="button" class="c3-snap" data-tip="snap" aria-pressed="true">${icon("snap")}</button>
-    <select class="c3-step" data-tip="grid" aria-label="${esc(s.grid)}"></select>
+    ${opts.embed ? "" : `<span class="c3-selchip" role="status" hidden></span>`}<span class="c3-hint"></span>
+    <label class="c3-valuebox" data-tip="value"><span>${esc(s.value)}</span><input class="c3-value" aria-label="${esc(s.value)}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+    <button type="button" class="c3-snap" data-tip="snap" aria-label="${esc(tips.snap[0])}" aria-pressed="true">${icon("snap")}</button>
+    <select class="c3-step" data-tip="snapstep" aria-label="${esc(s.grid)}"></select>
   </footer>
   ${opts.embed ? `<div class="c3-foot" hidden></div>` : ""}
   <div class="c3-tip" role="tooltip" hidden></div>
   <div class="c3-menu" hidden></div>
-  <div class="c3-lib" hidden role="menu"></div>
+  <div class="c3-lib" hidden role="dialog" aria-label="${esc(s.library)}"></div>
   <input class="c3-file" type="file" accept=".json,application/json,.dxf,image/png,image/jpeg,image/webp" hidden>`;
   // "compu.tr'de aç": the compu.tr badge, the same in every embed (the IDE's too); only where it
   // goes (3d.compu.tr) and its tooltip say which tool opens. Narrow: a strip at the bottom (below).
@@ -245,13 +268,65 @@ export function createUI(root, opts) {
   { const a = $(".c3-open"); if (a) animate(a.querySelector("svg"), { once: true, hover: a }); }
   { const b = $(".c3-brand"); if (b) animate(b.querySelector("svg"), { hover: b }); }
 
-  let ed;
+  let ed, ctx = null;
   try { ed = createEditor(view, { t, ui }); }
   catch (e) { view.innerHTML = `<p class="c3-fail">${esc(s.gl_fail)}</p>`; throw e; }
 
+  // ---------- what the feature modules get and add (features.js): ctx ----------
+  //   ed, ui ("tr" | "en"), s and tips (the words of strings.js), root, view (elements), opts, toast(text, bad), esc, icon(name),
+  //   shapeNames(), fileBase(), drawProps(), drawList(), areaText(cm2), volText(cm3), kotText(cm), download(blob, name)
+  //   dock       the docked panels and the route (dock.js)
+  //   lesson     true while a task, a check or a lesson's own tools are set, here too and not only in /embed/ (a lesson
+  //              link opens in the full tool): the old menus and buttons stay then, no route, no dock. The event is
+  //              ed.on("lesson", f(on)); the class c3-lesson is on root
+  //   allowed(act)       may this lesson use that action? ask before a key or a command does what a button would
+  //   reportExport(kind) after a file went out ("stl", "glb", "obj", "png", "svg", ...): lessons check it (exported = stl)
+  //   sections: push {when(o | null, ed), html(o | null), change(o | null, input, event), click(o | null, element)}: at the end
+  //             of the properties. o: the one thing selected, or the storey the reader is in when nothing is; null: neither.
+  //             Not called for several things or for faces. Fields and buttons carry data-x="name", never data-p
+  //   keys:     push (event, inField) => true when used. They run before every other key, also inside fields and before a
+  //             lesson's limits: return false when inField unless Cmd or Ctrl is held, and ask allowed()
+  //   commands: push {id, title, group, key?, when?(), run()}: what the command search lists
+  //   loading    settles when all modules are mounted; ready: true from then on
+  // Set by a module for the others, each perhaps missing (ctx.audit?.counts()): project (main.js: {current, dirtyState, list, open,
+  // openPayload, create, rename, saveFile, onState}), outliner {reveal(id), search(text)}, audit {counts(), open()}
+  const extra = { sections: [], keys: [], commands: [] };
+  const dock = createDock(root, { resize: () => ed.resize(), esc, closeLabel: ui === "tr" ? "Kapat" : "Close" });
+  // (undefined: several things, or faces: no sections)
+  const extraFor = () => { const sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : []; return !sel.length ? null : sel.length === 1 && (ed.mode === "object" || !ed.selection.length) ? ed.scene.objects.find(x => x.id === sel[0].id) : undefined; };
+  // a module's fault stays its own: said in the console, the rest of the panel and the other keys go on
+  const guarded = (f) => { try { return f(); } catch (e) { console.error(e); return undefined; } };
+  function drawExtra() {
+    // (the wall tool with nothing selected: the panel is its options alone)
+    const o = extraFor(); if (o === undefined || (o === null && ed.tool === "wall" && !ed.drawing)) return;
+    extra.sections.forEach((x, i) => { const html = guarded(() => (x.when(o, ed) ? x.html(o) : "")); if (html) props.insertAdjacentHTML("beforeend", `<div class="c3-xsec" data-xsec="${i}">${html}</div>`); });
+  }
+  root.addEventListener("change", (e) => { const b = e.target.closest?.("[data-xsec]"); if (b && e.target.dataset.x) extra.sections[b.dataset.xsec].change?.(extraFor(), e.target, e); });
+  root.addEventListener("click", (e) => { const b = e.target.closest?.("[data-xsec]"), x = e.target.closest?.("[data-x]"); if (b && x) extra.sections[b.dataset.xsec].click?.(extraFor(), x); });
+  function reportExport(kind) { ed.exported.add(kind); opts.onChange?.("export"); }
+  const allowed = (act) => !opts.allowed || opts.allowed(act);
+  const emptyText = () => (opts.embed || isLesson() ? s.empty_lesson : s.empty_scene);
+  const isLesson = () => !!lessonTools || !taskEl.hidden;
+  let wasLesson = false, featuresIn = !!opts.embed;
+  // the old buttons: see the top bar's layout above (hidden while the modules load, so that they do not blink)
+  function showOld() {
+    if (opts.embed) return;
+    for (const el of $$("[data-old]")) el.hidden = !isLesson() && (!featuresIn || dock.has(el.dataset.old));
+  }
+  // a lesson begins or ends (its task or its tools set or taken away)
+  function lessonNow() {
+    const on = isLesson();
+    if (on && !opts.embed) dock.close();
+    root.classList.toggle("c3-lesson", on);
+    showOld();
+    if (on !== wasLesson) { wasLesson = on; ed.emit("lesson", on); ed.resize(); }
+  }
+  // the old popover, or the docked panel that took its place (never in a lesson)
+  const dockOr = (id, old) => { if (!isLesson() && dock.has(id)) dock.open(id); else old(); };
+
   // ---------- tooltips ----------
   const tip = $(".c3-tip");
-  let tipTimer = 0, tipFor = null;
+  let tipTimer = 0, tipFor = null, tipOff = null;   // tipOff: the button just pressed, until the pointer leaves it
   function tipHtml(el) {
     if (el.dataset.tipraw) return esc(el.dataset.tipraw);
     const k = el.dataset.tip, tt = tips[k];
@@ -276,14 +351,17 @@ export function createUI(root, opts) {
   function hideTip() { clearTimeout(tipTimer); tip.hidden = true; tipFor = null; }
   root.addEventListener("pointerover", (e) => {
     const el = e.target.closest?.("[data-tip],[data-tipraw]");
-    if (!el || el === tipFor || e.pointerType === "touch") return;
+    if (!el || el === tipFor || el === tipOff || e.pointerType === "touch") return;
+    // an open menu is not covered: neither by its own button's tooltip nor by those of the buttons round it
+    if (el.getAttribute("aria-expanded") === "true" || popups.some(p => !p.el.hidden && !p.el.contains(el))) return;
     clearTimeout(tipTimer);
     tipTimer = setTimeout(() => showTip(el), tip.hidden ? 380 : 60);
   });
   root.addEventListener("pointerout", (e) => {
     const el = e.target.closest?.("[data-tip],[data-tipraw]");
-    if (el && !el.contains(e.relatedTarget)) hideTip();
+    if (el && !el.contains(e.relatedTarget)) { hideTip(); tipOff = null; }
   });
+  root.addEventListener("pointerdown", (e) => { hideTip(); tipOff = e.target.closest?.("[data-tip],[data-tipraw]") || null; }, true);
   root.addEventListener("focusin", (e) => { const el = e.target.closest?.("[data-tip]"); if (el && el.matches(":focus-visible")) showTip(el); });
   root.addEventListener("focusout", hideTip);
   // a finger: the tooltip shows after the tap, for a while
@@ -298,16 +376,36 @@ export function createUI(root, opts) {
 
   // ---------- toast and hints ----------
   const toastEl = $(".c3-toast");
-  let toastTimer = 0;
+  let toastTimer = 0, coatsAt = 0, steps = 0;
   function toast(text, bad) {
-    toastEl.textContent = text;
+    toastEl.textContent = ui === "en" ? U.one(text) : text;
     toastEl.classList.toggle("bad", !!bad);
-    toastEl.hidden = false;
+    toastEl.hidden = false; coatsAt = 0;
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3200);
   }
   const hintEl = $(".c3-hint");
-  const setHint = (k) => { hintEl.textContent = hints[k] || ""; };
+  let hintNow = "";
+  const setHint = (k) => { hintNow = k; hintEl.textContent = hints[k] || ""; drawToolLine(); };
+  // Under a finger (a phone, a tablet: style.css): while a tool is on, what to do in a few words on a line of its
+  // own over the view, and buttons for what the keys do
+  const lineEl = $(".c3-toolline");
+  function drawToolLine() {
+    if (!lineEl || !ed) return;
+    const on = ed.tool !== "select", type = ed.tool === "place" && ed.placing ? ed.placing.type : "", k = hintNow === "place_wall" && type === "door" ? "place_door" : hintNow;
+    lineEl.hidden = !on; root.classList.toggle("c3-tooling", on);
+    if (!on) return;
+    lineEl.firstElementChild.textContent = touch[k] || hints[k] || "";
+    const keys = [...(type === "stairs" ? ["turn"] : type === "door" ? ["hinge", "swing"] : []), ...(["wall2", "line2", "spline2"].includes(k) ? ["finish"] : []), ...(["wall2", "line2", "spline2", "parcel2"].includes(k) ? ["back"] : [])];
+    const html = keys.map(x => `<button type="button" class="c3-mini" data-tk="${x}">${esc(s["tk_" + x])}</button>`).join("") + `<button type="button" class="c3-mini" data-tk="off" aria-label="${esc(s.tk_off_l)}">${esc(s.tk_off)}</button>`;
+    if (lineEl.lastElementChild.innerHTML !== html) lineEl.lastElementChild.innerHTML = html;
+  }
+  lineEl?.addEventListener("click", (e) => {
+    const k = e.target.closest("[data-tk]")?.dataset.tk; if (!k) return;
+    if (k === "off") ed.setTool("select"); else ed.key({ type: "keydown", key: { turn: "ArrowLeft", hinge: "ArrowLeft", swing: "ArrowUp", finish: "Enter", back: "Backspace" }[k] });
+    ed.canvas.focus({ preventScroll: true });
+  });
+  if (lineEl && window.ResizeObserver) new ResizeObserver(() => view.style.setProperty("--toolline", lineEl.offsetHeight ? lineEl.offsetHeight + 8 + "px" : "0px")).observe(lineEl);
 
   // ---------- buttons ----------
   const fileIn = $(".c3-file");
@@ -317,13 +415,22 @@ export function createUI(root, opts) {
     const act = b.dataset.act;
     if (b.dataset.mode) { ed.setMode(b.dataset.mode); return; }
     if (b.dataset.view) { ed.setView(b.dataset.view); return; }
-    if (b.dataset.example) { openMenu.hidden = true; openExample(b.dataset.example); return; }
-    if (b.dataset.openfile != null) { openMenu.hidden = true; fileIn.click(); return; }
+    if (b.dataset.example) { openPop.close(); openExample(b.dataset.example); return; }
+    if (b.dataset.openmine != null) { openPop.close(); ctx.openProject?.("mine"); return; }
+    if (b.dataset.openfile != null) { openPop.close(); fileIn.click(); return; }
     // a library item (it has no action of its own): placing it starts
-    if (b.dataset.item) { ed.startPlace(b.dataset.item); $(".c3-lib").hidden = true; ed.canvas.focus({ preventScroll: true }); return; }
+    // (with Shift the library stays open beside the view, for the next one)
+    if (b.dataset.item) {
+      ed.startPlace(b.dataset.item);
+      if (e.shiftKey) { libPop.keep = true; lib.querySelectorAll("[data-item]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); } else libPop.close();
+      ed.canvas.focus({ preventScroll: true }); return;
+    }
     if (!act) return;
     if (act === "library") { toggleLibrary(b); return; }
-    if (TOOLS.includes(act)) ed.setTool(act);
+    // (undo in the bar while the building's film plays: the film ends first)
+    if (!tl.hidden && (act === "undo" || act === "redo")) tlClose();
+    if (PLACE.includes(act)) ed.startPlace(act);
+    else if (TOOLS.includes(act)) ed.setTool(act);
     else if (act === "assembly" || act === "breakapart") {
       // a library item broken apart loses its sizes, its opening and its wall: asked first
       if (act === "breakapart" && ed.selectedObjects().some(o => o.recipe && !R.isSized(o.recipe)) && !confirm(s.breakapart_lib)) return;
@@ -332,15 +439,17 @@ export function createUI(root, opts) {
     }
     else if (act === "clearguides") { ed.clearGuides(); }
     else if (act === "roof") { const err = ed.roofSelection(); if (err) toast(s[err], true); else toast(s.roof_made); }
-    else if (act === "sheet") { toggleSheet(b); }
-    else if (act === "copystorey") { ed.copyStorey(b.dataset.id); toast(s.storey_copied); }
+    else if (act === "sheet") dockOr("sheets", () => toggleSheet(b));
+    else if (act === "copystorey") { ed.copyStorey(b.dataset.id); toast((ed.copyStorey.roof ? s.storey_copied_roof : s.storey_copied) + (ed.copyStorey.base ? " " + s.storey_copied_base : "")); }
     else if (act === "storeybelow") { ed.addStoreyBelow(); }
     else if (act === "twin") { const err = ed.makeTwins(); if (err) toast(s[err], true); else toast(s.twinned); }
     else if (act === "backsized") { const o = ed.selectedObjects()[0]; if (o) { ed.backToSized(o.id); toast(s.backed_sized); } }
     else if (act === "delstorey") {
       const st = ed.scene.objects.find(x => x.id === b.dataset.id);
-      if (st && confirm(s.del_storey_ask.replace("{n}", st.name))) ed.deleteStorey(st.id);
+      const n = st ? ed.lockedIn([st.id]).length : 0;
+      if (st && confirm(s.del_storey_ask.replace("{n}", () => st.name) + (n ? "\n" + s.del_locked_too.replace("{n}", n) : ""))) ed.deleteStorey(st.id, true);
     }
+    else if (act === "splitwall") { const n = ed.splitWall(ed.selection[0]?.id); if (n) toast(s.split_done.replace("{n}", n)); }
     else if (act === "repair") { const r = ed.repairSelection(); if (r) toast(s.repaired.replace("{f}", r.filled).replace("{l}", r.left ? s.repaired_left.replace("{n}", r.left) : ""), r.left > 0); else toast(s.none_selected, true); }
     else if (act === "cleanup") {
       const n = ed.cleanupSelection(), open = ed.cleanupSelection.open || 0;
@@ -365,22 +474,63 @@ export function createUI(root, opts) {
     else if (act === "delete") ed.deleteSelection();
     else if (act === "undo") ed.undo();
     else if (act === "redo") ed.redo();
-    else if (act === "frame") ed.frameAll();
+    else if (act === "frame") ed.frameNext();
     else if (act === "grid") { const m = ed.gridShown ? "off" : "on"; ed.setGrid(m); localStore("grid", m); }
-    else if (act === "export_stl") exportFile("stl");
-    else if (act === "export_glb") exportFile("glb");
-    else if (act === "export_obj") exportFile("obj");
-    else if (act === "save_json") X.download(new Blob([JSON.stringify(SC.toJSON(ed.scene), null, 1)], { type: "application/json" }), fileBase() + ".json");
+    else if (act === "export_stl") dockOr("out", () => exportFile("stl"));
+    else if (act === "export_glb") dockOr("out", () => exportFile("glb"));
+    else if (act === "export_obj") dockOr("out", () => exportFile("obj"));
+    else if (act === "save_json") ctx.project?.saveFile();
     else if (act === "open_json") toggleOpen(b);
-    else if (act === "structure") toggleStructure(b);
-    else if (act === "style") toggleStyle();
+    else if (act === "structure") dockOr("frame", () => toggleStructure(b));
+    else if (act === "style") toggleStyle(b);
     else if (act === "import") { fileIn.accept = ".dxf,image/png,image/jpeg,image/webp"; fileIn.click(); fileIn.accept = ".json,application/json,.dxf,image/png,image/jpeg,image/webp"; }
-    else if (act === "new") { if (!ed.scene.objects.length || confirm(s.new_scene)) ed.replace({ objects: [] }); }
+    else if (act === "new") ctx.project?.create();
     else if (act === "share") opts.onShare?.();
+    else if (act === "panel" && !opts.embed && root.clientWidth <= 620) toggleSheetOf(root.dataset.sheet === "props" ? "" : "props");
     else if (act === "panel") { root.classList.toggle(root.clientWidth <= 620 ? "c3-panelopen" : "c3-nopanel"); ed.resize(); }
     else if (act === "settings") toggleMenu(b);
-    if (b.closest(".c3-tools")) ed.canvas.focus({ preventScroll: true });
   });
+  // a button pressed with the mouse gives the keys back to the view (Space is then the Select tool, Enter ends a
+  // line); one pressed with the keyboard keeps the focus, and what has opened has taken it already
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b && e.detail && document.activeElement === b && b.matches(".c3-tools *, .c3-vtop *, .c3-bar > .c3-group *")) ed.canvas.focus({ preventScroll: true });
+  });
+
+  // ---------- menus ----------
+  // One helper for all of them (the settings, the library, the style guide, and the menus a lesson keeps): the
+  // focus goes in, Escape and a press outside close it, the focus returns to its button. keep: a press in the
+  // view does not close it (the library, chosen from with Shift). act: its button's action
+  const popups = [];
+  // on a phone the bar scrolls, and a menu hung from its button could run off the edge
+  const fitIn = (el) => { const over = el.getBoundingClientRect().right - root.getBoundingClientRect().right + 8; if (over > 0 && el.style.left) el.style.left = Math.max(4, parseFloat(el.style.left) - over) + "px"; };
+  function popup(el, act) {
+    let from = null;
+    const back = () => { if (from?.offsetParent) from.focus({ preventScroll: true }); else ed.canvas.focus({ preventScroll: true }); };
+    const p = {
+      el, act, back, keep: false,
+      open(b) {
+        popups.forEach(q => q !== p && q.close());
+        from = b || $(`[data-act="${act}"]`); from?.setAttribute("aria-expanded", "true");
+        el.hidden = false;
+        fitIn(el);
+        el.querySelector("input[type=search], select, button, input")?.focus({ preventScroll: true });
+        hideTip();
+      },
+      close(giveBack) { if (el.hidden) return; el.hidden = true; p.keep = false; from?.setAttribute("aria-expanded", "false"); if (giveBack) back(); },
+    };
+    $$(`[data-act="${act}"]`).forEach(b => { b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false"); });
+    popups.push(p);
+    return p;
+  }
+  document.addEventListener("pointerdown", (e) => {
+    const p = popups.find(q => !q.el.hidden);
+    if (!p || p.el.contains(e.target) || e.target.closest?.(`[data-act="${p.act}"]`) || (p.keep && view.contains(e.target))) return;
+    p.close();
+    // (what was pressed takes the focus, if it can)
+    setTimeout(() => { if (document.activeElement === document.body) p.back(); });
+  });
+  document.addEventListener("keydown", (e) => { const p = e.key === "Escape" && popups.find(q => !q.el.hidden); if (p) { p.close(true); e.preventDefault(); e.stopPropagation(); } }, true);
   fileIn.addEventListener("change", async () => {
     const f = fileIn.files[0];
     fileIn.value = "";
@@ -400,7 +550,11 @@ export function createUI(root, opts) {
       try { const { url, w, h } = await shrinkImage(f, 2400); ed.addUnderlay(url, w, h, base); } catch { toast(ui === "tr" ? "Görsel okunamadı." : "Cannot read the picture.", true); }
       return;
     }
-    try { ed.replace(SC.parse(JSON.parse(await f.text()), shapeNames())); ed.setView("persp"); } catch { toast(ui === "tr" ? "Dosya okunamadı." : "Cannot read the file.", true); }
+    // a project's file: a project of its own, the one that is open stays (session.js; nothing changes when it is no scene)
+    let j = null; try { j = JSON.parse(await f.text()); } catch { }
+    const sc = j && (j.scene && j.scene.objects ? j.scene : j);
+    let ok = false; try { ok = !!sc && await ctx.project?.openPayload({ scene: sc }, { name: (j.doc && j.doc.project && j.doc.project.name) || base }); } catch (e) { console.warn(e); }
+    if (!ok) toast(sc && SC.parseReport(sc).far ? s.file_far : s.not_scene, true);
   });
   // a picture made at most max pixels wide or high (a scan can be huge), as a JPEG data URL
   async function shrinkImage(f, max) {
@@ -414,16 +568,18 @@ export function createUI(root, opts) {
     } finally { URL.revokeObjectURL(src); }
   }
   const shapeNames = () => ({ box: tips.box[0], cylinder: tips.cylinder[0], sphere: tips.sphere[0], plane: tips.plane[0], groundgrid: s.shape_grid, object: ui === "tr" ? "Nesne" : "Object" });
-  const fileBase = () => (opts.title || (ui === "tr" ? "model" : "model")).replace(/[^\p{L}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").toLowerCase() || "model";
+  // a file's name without its ending: the project's (a lesson's title in a frame), fit for every system
+  const fileBase = () => (opts.title || "model").replace(/[^\p{L}\p{N}_ -]+/gu, " ").trim().replace(/\s+/g, "-").toLocaleLowerCase(ui).normalize("NFC").replace(/i\u0307/g, "i") || "model"; // "İ" lowercased in English leaves a dot mark
   async function exportFile(kind) {
     // what is printed or sent on: the solids that show (no rooms' air, no plot, no hidden things)
     const objs = ed.scene.objects.filter(o => !ed.isHidden(o) && o.kind !== "room" && o.kind !== "parcel" && o.kind !== "guide" && o.kind !== "underlay");
-    if (!objs.length) { toast(s.empty_scene, true); return; }
-    const blob = kind === "stl" ? X.stl(objs) : kind === "obj" ? X.obj(objs) : await X.glb(objs);
-    X.download(blob, fileBase() + "." + kind);
-    ed.exported.add(kind);
-    toast(s.exported.replace("{f}", fileBase() + "." + kind));
-    opts.onChange?.("export");
+    if (!objs.length) { toast(emptyText(), true); return; }
+    // (a lesson's glTF and OBJ; the full tool's come from the panel İndir, exchange.js)
+    const tree = kind === "stl" ? null : X.modelTree(ed.scene, new Set(objs.map(o => o.id)), { lang: ui, name: opts.title || "" }), name = fileBase() + (kind === "obj" ? "-obj.zip" : "." + kind);
+    const zipped = () => { const f = X.obj(tree, fileBase()); return new Blob([zip([{ name: fileBase() + ".obj", data: f.obj }, { name: fileBase() + ".mtl", data: f.mtl }])], { type: "application/zip" }); };
+    X.download(kind === "stl" ? X.stl(objs) : kind === "obj" ? zipped() : await X.glb(tree), name);
+    toast(s.exported.replace("{f}", name));
+    reportExport(kind);
   }
   async function runBoolean(op) {
     loadGeometry();
@@ -434,43 +590,58 @@ export function createUI(root, opts) {
   }
 
   // the library: its items, each a button that starts placing it
-  const lib = $(".c3-lib");
+  const lib = $(".c3-lib"), libPop = popup(lib, "library");
   function toggleLibrary(b) {
-    if (!lib.hidden) { lib.hidden = true; return; }
-    const items = ["window", "door", "table", "chair", "sofa", "coffeetable", "tvunit", "rug", "bed", "nightstand", "wardrobe", "desk", "shelf", "shoecab", "counter", "sink", "dishwasher", "hob", "hood", "wallcab", "fridge", "wc", "basin", "mirror", "shower", "bath", "washer", "radiator", "ceilinglight", "pendant", "stairs", "plant", "shrub", "tree"];
-    lib.innerHTML = `<b>${esc(s.library)}</b><div>${items.map(k => `<button type="button" role="menuitem" data-item="${k}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div>`;
+    if (!lib.hidden) { libPop.close(true); return; }
+    lib.innerHTML = `<b>${esc(s.library)}</b> <small class="c3-muted">${esc(s.lib_keep)}</small><input type="search" autocomplete="off" spellcheck="false" placeholder="${esc(s.lib_search)}" aria-label="${esc(s.lib_search)}">
+      ${LIB_GROUPS.map(([g, items]) => `<section><h3>${esc(s["libg_" + g])}</h3><div>${items.map(k => `<button type="button" data-item="${k}" data-find="${esc(plain(s["lib_" + k] + " " + s["libg_" + g]))}">${icon(k)}<span>${esc(s["lib_" + k])}</span></button>`).join("")}</div></section>`).join("")}
+      <p class="c3-muted" role="status" data-none hidden>${esc(s.lib_none)}</p>`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
     lib.style.left = (r.right - rr.left + 6) + "px"; lib.style.top = "4px";
-    lib.hidden = false;
+    libPop.open(b); lib.scrollTop = 0;
     // beside the button, as low as it fits; taller than the window, it scrolls
     lib.style.top = Math.max(4, Math.min(rr.height - lib.offsetHeight - 4, r.top - rr.top - 40)) + "px";
   }
-  document.addEventListener("pointerdown", (e) => { if (!lib.hidden && !lib.contains(e.target) && !e.target.closest('[data-act="library"]')) lib.hidden = true; });
+  // the search: by a word of the name or of the heading, with or without the Turkish letters
+  const plain = (x) => x.toLocaleLowerCase(ui).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ı/g, "i");
+  lib.addEventListener("input", (e) => {
+    const words = plain(e.target.value).split(/\s+/).filter(Boolean);
+    lib.querySelectorAll("[data-item]").forEach(b => { b.hidden = !words.every(w => b.dataset.find.includes(w)); });
+    lib.querySelectorAll("section").forEach(x => { x.hidden = !x.querySelector("[data-item]:not([hidden])"); });
+    lib.querySelector("[data-none]").hidden = !!lib.querySelector("section:not([hidden])");
+  });
+  // Enter in the search takes the first one found; the arrows walk through the items
+  lib.addEventListener("keydown", (e) => {
+    const shown = [...lib.querySelectorAll("[data-item]")].filter(b => !b.hidden), inSearch = e.target.matches("input"), i = shown.indexOf(e.target);
+    if (inSearch && e.key === "Enter") { if (e.target.value.trim()) shown[0]?.click(); e.preventDefault(); return; }
+    const step = { ArrowDown: 1, ArrowUp: -1, ...(inSearch ? {} : { ArrowRight: 1, ArrowLeft: -1 }) }[e.key];
+    if (!step) return;
+    e.preventDefault(); e.stopPropagation();
+    if (i + step < 0) lib.querySelector("input").focus(); else shown[Math.min(shown.length - 1, i + step)]?.focus();
+  });
   // opening: a file of one's own, or one of the example projects (whole scenes to look round and take apart)
   const openMenu = document.createElement("div");
-  openMenu.className = "c3-menu c3-openmenu"; openMenu.hidden = true; openMenu.setAttribute("role", "menu"); root.appendChild(openMenu);
+  openMenu.className = "c3-menu c3-openmenu"; openMenu.hidden = true; openMenu.setAttribute("role", "dialog"); openMenu.setAttribute("aria-label", tips.open_json[0]); root.appendChild(openMenu);
+  const openPop = popup(openMenu, "open_json");
   function toggleOpen(b) {
-    if (!openMenu.hidden) { openMenu.hidden = true; return; }
+    if (!openMenu.hidden) { openPop.close(true); return; }
     const en = ui === "en";
-    openMenu.innerHTML = `<button type="button" role="menuitem" class="c3-openfile" data-openfile>${icon("open_json")}<span><b>${esc(s.open_file)}</b><small>${esc(s.open_file_note)}</small></span></button>
+    openMenu.innerHTML = `<button type="button" class="c3-openfile" data-openfile>${icon("open_json")}<span><b>${esc(s.open_file)}</b><small>${esc(s.open_file_note)}</small></span></button>
+      ${!isLesson() && dock.has("project") ? `<button type="button" data-openmine>${icon("save_json")}<span><b>${esc(s.open_mine)}</b><small>${esc(s.open_mine_note)}</small></span></button>` : ""}
       <b class="c3-libsub">${esc(s.examples)}</b>
-      ${EXAMPLES.map(x => `<button type="button" role="menuitem" class="c3-openex" data-example="${x.file}" data-tipraw="${esc(x[en ? "en_note" : "tr_note"])}">${icon("roof")}<span><b>${esc(x[en ? "en" : "tr"])}</b><small>${esc(x[en ? "en_short" : "tr_short"])}</small></span></button>`).join("")}`;
+      ${EXAMPLES.map(x => `<button type="button" class="c3-openex" data-example="${x.file}" data-tipraw="${esc(x[en ? "en_note" : "tr_note"])}">${icon("roof")}<span><b>${esc(x[en ? "en" : "tr"])}</b><small>${esc(x[en ? "en_short" : "tr_short"])}</small></span></button>`).join("")}`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
     openMenu.style.top = (r.bottom - rr.top + 6) + "px"; openMenu.style.left = Math.max(4, r.left - rr.left) + "px";
-    openMenu.hidden = false;
+    openPop.open(b);
   }
-  document.addEventListener("pointerdown", (e) => { if (!openMenu.hidden && !openMenu.contains(e.target) && !e.target.closest('[data-act="open_json"]')) openMenu.hidden = true; });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !openMenu.hidden) { openMenu.hidden = true; e.stopPropagation(); } }, true);
-  // an example model replaces the scene (after asking, when there is one)
+  // an example model opens as a project of its own
   async function openExample(file) {
-    if (ed.scene.objects.length && !confirm(s.example_replace)) return;
     try {
       const r = await fetch(new URL("../examples/" + file + ".json", import.meta.url));
       if (!r.ok) throw new Error(String(r.status));
-      ed.replace(SC.parse(await r.json(), shapeNames()));
-      // the view it was saved with (a section, say), framed on the building rather than the whole site
-      ed.showSaved();
-      toast(s.example_open);
+      // as a house first, not in the flat section it was saved in; framed on the building, not the whole site
+      const j = await r.json(), x = EXAMPLES.find(e => e.file === file);
+      if (await ctx.project.openPayload({ scene: { ...j, view: { ...j.view, name: "persp" } } }, { name: x ? x[ui === "en" ? "en" : "tr"].split(",")[0] : file })) toast(s.example_open);
     } catch { toast(s.example_fail, true); }
   }
 
@@ -478,17 +649,18 @@ export function createUI(root, opts) {
   // a frame suggested under them
   const stMenu = document.createElement("div");
   stMenu.className = "c3-menu c3-stmenu"; stMenu.hidden = true; root.appendChild(stMenu);
+  const stPop = popup(stMenu, "structure");
   // a building phase's name, numbered: storey by storey (the editor's list)
   function phaseLabel(n) {
     const p = ed.phaseList()[n - 1]; if (!p) return "";
     const key = p.k === "frame" && p.roof ? "ph_frame_roof" : "ph_" + p.k;
     return n + ". " + (s[key] || "").replace("{s}", p.st || "");
   }
-  function toggleStructure(b) {
-    if (!stMenu.hidden) { stMenu.hidden = true; return; }
-    const step = (n, k, btns) => `<li><b>${n}. ${esc(s["st_" + k])}</b><span class="c3-muted">${esc(s["st_" + k + "_note"])}</span><div class="c3-btns">${btns}</div></li>`;
+  // Its content, for the popover (a lesson, a frame) and for the docked panel, which also says what is there already
+  const stHtml = (docked) => {
+    const step = (n, k, btns) => `<li><b>${n}. ${esc(s["st_" + k])}${docked ? ` <small data-st-state="${k}"></small>` : ""}</b><span class="c3-muted">${esc(s["st_" + k + "_note"])}</span><div class="c3-btns">${btns}</div></li>`;
     const b2 = (k, l, tip) => `<button type="button" class="c3-mini" data-st="${k}"${tip ? ` data-tipraw="${esc(tip)}"` : ""}>${esc(l)}</button>`;
-    stMenu.innerHTML = `<b>${esc(s.st_title)}</b><p class="c3-muted">${esc(s.st_intro)}</p><ol class="c3-steps">
+    return `${docked ? "" : `<b>${esc(s.st_title)}</b>`}<p class="c3-muted">${esc(s.st_intro)}</p>${docked ? `<p class="c3-muted" data-st-where></p>` : ""}<ol class="c3-steps">
       ${step(1, "grid", b2("tool:axis", tips.axis[0]) + b2("tool:column", tips.column[0]))}
       ${step(2, "found", b2("found:pad", s.found_pad, s.found_pad_tip) + b2("found:strip", s.found_strip, s.found_strip_tip) + b2("found:raft", s.found_raft, s.found_raft_tip) + b2("bars", s.st_bars_show, s.st_bars_tip) + b2("ground", s.st_ground_do, s.st_ground_tip))}
       ${step(3, "beams", b2("beams", s.st_beams_do))}
@@ -497,20 +669,57 @@ export function createUI(root, opts) {
       ${step(6, "layers", b2("layers", s.st_layers_do, s.st_layers_tip))}
       </ol><hr><b>${esc(s.ph_title)}</b><p class="c3-muted">${esc(s.ph_note)}</p>
       <label class="c3-phase"><input type="range" min="1" max="${ed.phaseList().length}" step="1" value="${Math.min(ed.phase, ed.phaseList().length)}" data-st-phase><span>${esc(phaseLabel(Math.min(ed.phase, ed.phaseList().length)))}</span></label>
-      ${b2("watch", s.tl_watch, s.tl_watch_tip)}
+      ${b2("watch", s.tl_watch, s.tl_watch_tip)}${b2("video", s.tl_video_do, s.tl_video_tip)}
       <hr><b>${esc(s.st_suggest)}</b><p class="c3-muted">${esc(s.st_suggest_note)}</p>${b2("suggest", s.st_suggest_do)}
-      <hr><b>${esc(s.chk_title)}</b><p class="c3-muted">${esc(s.chk_note)}</p>${b2("check", s.chk_do)}<div class="c3-chk"></div>`;
+      <hr><div data-slot="check"><b>${esc(s.chk_title)}</b><p class="c3-muted">${esc(s.chk_note)}</p>${b2("check", s.chk_do)}<div class="c3-chk"></div></div>`;
+  };
+  function toggleStructure(b) {
+    if (!stMenu.hidden) { stPop.close(true); return; }
+    stMenu.innerHTML = stHtml(false);
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
     stMenu.style.left = (r.right - rr.left + 8) + "px"; stMenu.style.top = "8px";
-    stMenu.hidden = false;
+    stPop.open(b);
     // beside the button, as low as it fits
     stMenu.style.top = Math.max(8, Math.min(r.top - rr.top, rr.height - stMenu.offsetHeight - 8)) + "px";
   }
-  stMenu.addEventListener("input", (e) => {
-    if (!e.target.matches("[data-st-phase]")) return;
-    const v = Number(e.target.value); ed.setPhase(v);
-    e.target.nextElementSibling.textContent = phaseLabel(v);
-  });
+  // the docked panel (never in a frame): it stays open, and each step says how much of it is there, in the storey
+  // the reader is in or in the whole building
+  let stDock = null, stTimer = 0;
+  if (!opts.embed) dock.add({ id: "frame", order: 30, title: tips.structure[0], tip: tips.structure[1],
+    mount(el) { stDock = document.createElement("div"); stDock.className = "c3-stdock"; el.append(stDock); stDock.innerHTML = stHtml(true); stListen(stDock); },
+    onOpen: () => stState() });
+  function stState() {
+    if (!stDock || dock.current !== "frame") return;
+    const st = storeyIn(), kinds = classify(ed.scene), n = {}, named = (o, k) => [S.tr, S.en].some(w => o.name.startsWith(w[k])), add = (k) => { n[k] = (n[k] || 0) + 1; };
+    // a storey's slab is the one on its own beams, though it is the floor of the storey over it
+    const top = st ? (st.elevation || 0) + (st.height || 300) : 0, over = (o) => !!o.mesh.v.length && Math.abs(M.bounds(SC.worldPoints(o)).hi[2] - top) < 2;
+    for (const o of ed.scene.objects) {
+      const c = kinds.get(o.id);
+      if (st && o.kind === "slab" && !c.part && !c.temporary) { if (over(o)) add("slab"); continue; }
+      if (c.part || c.temporary || c.cat === "site" || o.part === "landing" || o.part === "well" || (st && c.storeyId !== st.id && !(o.kind === "layer" && !c.storeyId))) continue;
+      add(o.kind);
+      if (o.kind === "foundation") add(o.recipe?.type === "beam" ? "tie" : named(o, "found_strip") ? "strip" : named(o, "found_raft") ? "raft" : "pad");
+    }
+    const say = (list) => list.filter(([k]) => n[k]).map(([k, w]) => n[k] + " " + w).join(" · ");
+    const text = { grid: say([["column", s.sn_columns]]), found: say([["pad", s.sn_pad], ["strip", s.sn_strip], ["raft", s.sn_raft], ["tie", s.sn_tie]]), beams: say([["beam", s.sn_beams]]),
+      slab: say([["slab", s.sn_slabs], ["stairs", s.sn_stairs]]), walls: say([["wall", s.sn_walls], ["lintel", s.sn_lintels]]), layers: say([["layer", s.sn_layers]]) };
+    { const ax = (ed.scene.guides || []).filter(g => g.name).length; if (ax) text.grid = ax + " " + s.sn_axes + (text.grid ? " · " + text.grid : ""); }
+    stDock.querySelectorAll("[data-st-state]").forEach(el => { const v = text[el.dataset.stState]; el.textContent = "· " + (v || s.sn_none); el.classList.toggle("c3-good", !!v); });
+    // (beams, slabs, walls go into the storey the reader is in: with none entered, the way into each is here)
+    const sts = st ? [] : ed.scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0));
+    stDock.querySelector("[data-st-where]").innerHTML = st ? esc(s.sn_in.replace("{s}", () => st.name)) : esc(s.sn_all) + (sts.length ? ` ${esc(s.sn_enter)}<span class="c3-btns">${sts.map(o => `<button type="button" class="c3-mini" data-st="enter:${esc(o.id)}">${esc(o.name)}</button>`).join("")}</span>` : "");
+    stPhase();
+  }
+  function stPhase() {
+    const N = ed.phaseList().length, at = Math.min(ed.phase, N);
+    for (const sl of [stDock, stMenu].map(x => x?.querySelector("[data-st-phase]"))) if (sl) { sl.max = String(N); if (document.activeElement !== sl) sl.value = String(at); sl.nextElementSibling.textContent = phaseLabel(at); }
+  }
+  const stSoon = () => { if (dock.current !== "frame") return; clearTimeout(stTimer); stTimer = setTimeout(stState, 60); };
+  for (const k of ["change", "inside", "load"]) ed.on(k, stSoon);
+  ed.on("phase", stPhase);
+  function stListen(box) { box.addEventListener("input", onStInput); box.addEventListener("click", onStClick); }
+  function onStInput(e) { if (e.target.matches("[data-st-phase]")) { ed.setPhase(Number(e.target.value)); e.target.nextElementSibling.textContent = phaseLabel(Number(e.target.value)); } }
+  stListen(stMenu);
   // ---------- the building's timeline: its phases played one after another, like a film ----------
   // A bar over the view: play / pause, a phase back and on, the phases as a track (each a dot that goes
   // to it), the speed, the camera's slow turn on or off, and the phase's caption. It plays from the dug
@@ -519,7 +728,7 @@ export function createUI(root, opts) {
   tl.className = "c3-timeline"; tl.hidden = true; tl.setAttribute("role", "toolbar"); tl.setAttribute("aria-label", s.tl_label);
   view.appendChild(tl);
   const svgI = (d) => `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
-  const IC = { play: svgI("M4 2.5v11l9-5.5z"), pause: svgI("M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"), prev: svgI("M3 2.5h2v11H3zM14 2.5v11L6 8z"), next: svgI("M11 2.5h2v11h-2zM2 2.5v11L10 8z"), orbit: `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><ellipse cx="8" cy="9" rx="6.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 3.5h6v5H5z" fill="currentColor"/><path d="M12.2 5.4l2.6 2.4-3.4.9z" fill="currentColor"/></svg>`, close: svgI("M3.4 2 2 3.4 6.6 8 2 12.6 3.4 14 8 9.4l4.6 4.6 1.4-1.4L9.4 8 14 3.4 12.6 2 8 6.6z") };
+  const IC = { play: svgI("M4 2.5v11l9-5.5z"), pause: svgI("M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"), prev: svgI("M3 2.5h2v11H3zM14 2.5v11L6 8z"), next: svgI("M11 2.5h2v11h-2zM2 2.5v11L10 8z"), orbit: `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><ellipse cx="8" cy="9" rx="6.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 3.5h6v5H5z" fill="currentColor"/><path d="M12.2 5.4l2.6 2.4-3.4.9z" fill="currentColor"/></svg>`, close: svgI("M3.4 2 2 3.4 6.6 8 2 12.6 3.4 14 8 9.4l4.6 4.6 1.4-1.4L9.4 8 14 3.4 12.6 2 8 6.6z"), video: svgI("M1.5 4h9v8h-9zM11.5 6.8l3-2v6.4l-3-2z") };
   let tlPlaying = false, tlTimer = 0, tlRaf = 0, tlSpeed = 1, tlOrbit = true;
   const tlCount = () => ed.phaseList().length;   // the last one is the finished building
   const tlCaption = (n) => phaseLabel(n);
@@ -534,6 +743,7 @@ export function createUI(root, opts) {
         <div class="c3-tl-ticks">${Array.from({ length: N }, (_, i) => `<button type="button" data-tl-go="${i + 1}" data-tipraw="${esc(tlCaption(i + 1))}"></button>`).join("")}</div></div>
       <select data-tl-speed data-tipraw="${esc(s.tl_speed)}"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
       <button type="button" class="c3-tl-btn" data-tl="orbit" aria-pressed="${tlOrbit}" data-tipraw="${esc(s.tl_orbit)}">${IC.orbit}</button>
+      <button type="button" class="c3-tl-btn c3-tl-video" data-tl="video" aria-label="${esc(s.tl_video)}" data-tipraw="${esc(s.tl_video_tip)}">${IC.video}<span>${esc(s.tl_video)}</span></button>
       <button type="button" class="c3-tl-btn" data-tl="close" data-tipraw="${esc(s.tl_close)}">${IC.close}</button>
       <div class="c3-tl-cap" aria-live="polite"><b></b> <span></span><small></small></div>`;
   }
@@ -546,7 +756,7 @@ export function createUI(root, opts) {
     cap.querySelector("b").textContent = n + " / " + N; cap.querySelector("span").textContent = name; cap.querySelector("small").textContent = tlWhy(n);
     ed.flashPhase(n);
     const pb = tl.querySelector(".c3-tl-play"); if (pb && !tlPlaying) pb.dataset.tipraw = n >= N ? s.tl_replay : s.tl_play;
-    const sl = stMenu.querySelector("[data-st-phase]"); if (sl) { sl.value = n; sl.nextElementSibling.textContent = phaseLabel(n); }
+    stPhase();
   }
   const tlAt = () => Number(tl.querySelector("[data-tl-range]").value);
   function tlPlay(on) {
@@ -562,8 +772,28 @@ export function createUI(root, opts) {
   }
   // (its last phase is the finished building, in the finished view: the editor ends the phases there)
   // (while it plays the scaffold is seen through: the walls going up behind it show)
-  function tlOpen() { tlBuild(); tl.hidden = false; ed.setSiteGhost(true); ed.frameBuilding(); tlSet(1); tlPlay(true); }
-  function tlClose() { tlPlay(false); tl.hidden = true; ed.setSiteGhost(false); ed.setPhase(99); }
+  // Its keys: Space plays and pauses, the arrows go a phase back or on, Escape ends it. The keys that change the
+  // model rest meanwhile, undo too (it once took the building away under the film); the views' keys go on.
+  // -> true when the key ends here
+  function filmKey(e, inField) {
+    if (tl.hidden || (inField && !tl.contains(e.target))) return false;
+    const mod = e.ctrlKey || e.metaKey, k = e.key;
+    if (k === "Escape") { tlClose(); e.preventDefault(); return true; }
+    if (inField && !(k === " " && e.target.matches("[data-tl-range]"))) return true;
+    if (mod) { if (!"zydxvgj".includes(k.toLowerCase())) return false; e.preventDefault(); return true; }
+    if (onButton(e)) return true;
+    if (k === " ") { tlPlay(!tlPlaying); e.preventDefault(); return true; }
+    if (k === "ArrowLeft" || k === "ArrowRight") { tlPlay(false); tlSet(tlAt() + (k === "ArrowRight" ? 1 : -1)); e.preventDefault(); return true; }
+    const a = actOf(e);
+    return !(a && (a.startsWith("view_") || a === "frame"));
+  }
+  // another project, or another number of storeys (an undo): the film ends, or its track is laid again
+  ed.on("load", () => { if (!tl.hidden) tlClose(); });
+  ed.on("change", () => { if (tl.hidden || tl.querySelectorAll("[data-tl-go]").length === tlCount()) return; const n = tlAt(); tlPlay(false); tlBuild(); tlSet(n); });
+  // the section bar and the messages stand over the film's bar, however high it is
+  if (window.ResizeObserver) new ResizeObserver(() => view.style.setProperty("--film", tl.hidden ? "0px" : tl.offsetHeight + 10 + "px")).observe(tl);
+  function tlOpen() { tlBuild(); tl.hidden = false; ed.setSiteGhost(true); ed.frameForFilm(); tlSet(1); tlPlay(true); tl.querySelector(".c3-tl-play").focus({ preventScroll: true }); hideTip(); }
+  function tlClose() { const had = tl.contains(document.activeElement); tlPlay(false); tl.hidden = true; ed.setSiteGhost(false); ed.setPhase(99); if (had) stPop.back(); }
   tl.addEventListener("click", (e) => {
     const go = e.target.closest("[data-tl-go]"); if (go) { tlPlay(false); tlSet(Number(go.dataset.tlGo)); return; }
     const b = e.target.closest("[data-tl]"); if (!b) return;
@@ -573,73 +803,96 @@ export function createUI(root, opts) {
     else if (k === "next") { tlPlay(false); tlSet(tlAt() + 1); }
     else if (k === "orbit") { tlOrbit = !tlOrbit; b.setAttribute("aria-pressed", String(tlOrbit)); }
     else if (k === "close") tlClose();
+    else if (k === "video") openFilm(b);
   });
+  // the phases as a video file, made in the page frame by frame (film.js, loaded when first asked for)
+  async function openFilm(from) {
+    if (!tl.hidden) tlPlay(false);
+    try { (await import("./film.js")).open(ctx, from); } catch (e) { console.error(e); toast(s.tl_video_fail, true); }
+  }
   tl.addEventListener("input", (e) => {
     if (e.target.matches("[data-tl-range]")) { tlPlay(false); tlSet(Number(e.target.value)); }
     if (e.target.matches("[data-tl-speed]")) { tlSpeed = Number(e.target.value) || 1; if (tlPlaying) tlPlay(true); }
   });
   // (a touch on the view itself, to look round: the film pauses)
   view.addEventListener("pointerdown", (e) => { if (tlPlaying && !tl.contains(e.target)) tlPlay(false); });
-  stMenu.addEventListener("click", (e) => {
-    const x = e.target.closest("[data-st]");
-    if (!x) return;
-    const k = x.dataset.st;
-    if (k === "watch") { stMenu.hidden = true; tlOpen(); return; }
-    if (k.startsWith("tool:")) { ed.setTool(k.slice(5)); stMenu.hidden = true; return; }
+  function onStClick(e) { const x = e.target.closest("[data-st]"); if (x) runStep(x.dataset.st, e.currentTarget); }
+  // a step of the frame, from the menu, the docked panel or the command search
+  function runStep(k, from = stDock || stMenu) {
+    if (k === "watch") { stPop.close(); freeView(); tlOpen(); return; } // (on a phone the panel would hide the bar and half the film)
+    if (k === "video") { const b = from?.querySelector?.('[data-st="video"]'); stPop.close(); openFilm(b && b.offsetParent ? b : null); return; }
+    if (k.startsWith("enter:")) { ed.enter(k.slice(6)); stDock?.closest(".c3-dock").querySelector("h2")?.focus({ preventScroll: true }); return; }
+    if (k.startsWith("tool:")) { ed.setTool(k.slice(5)); stPop.close(); ed.canvas.focus({ preventScroll: true }); return; }
+    if (k === "check" && !isLesson() && dock.has("audit")) { stPop.close(); dock.open("audit"); return; }
     if (k === "check") {
-      const list = ed.checkStructure(), box = stMenu.querySelector(".c3-chk");
+      if (dock.has("audit") && !isLesson()) { dock.open("audit"); return; }
+      const list = ed.checkStructure(), box = from.querySelector(".c3-chk"); if (!box) return;
       box.innerHTML = list.length ? `<ul>${list.map(w => `<li class="c3-bad">${esc(s[w.key] || w.key)}${w.names.length ? ` <small>(${esc(w.names.slice(0, 6).join(", "))}${w.names.length > 6 ? ", ..." : ""})</small>` : ""}</li>`).join("")}</ul>` : `<p class="c3-good">${esc(s.chk_ok)}</p>`;
       return;
     }
     if (k === "bars") { const t2 = ed.toggleColumnsForBars(); if (t2.err) toast(s[t2.err], true); else toast(t2.hidden ? s.st_bars_shown : s.st_bars_hidden); return; }
-    if (k === "layers") { ed.floorLayers().then(r => { if (r.err) toast(s[r.err] || r.err, true); else toast(s.st_done.replace("{n}", r.made)); }, () => toast(s.st_layers_fail, true)); return; }
+    if (k === "layers") { renewCoats(); return; }
     const r = k === "stair" ? ed.stairSupports() : k === "lintels" ? ed.placeLintels() : k === "ground" ? ed.framedGround() : k === "beams" ? ed.placeBeams() : k === "slab" ? ed.slabOnBeams() : k === "walls" ? ed.infillWalls() : k === "suggest" ? ed.suggestStructure() : k.startsWith("found:") ? ed.foundations(k.slice(6)) : null;
     if (!r) return;
-    if (r.err) { toast(s[r.err] || r.err, true); return; }
+    // (nothing there because no storey is entered, not because nothing was placed)
+    if (r.err) { toast(!ed.inside && !opts.embed && /^st_need/.test(r.err) && ed.scene.objects.some(o => o.kind === "storey") ? s.sn_first : s[r.err] || r.err, true); return; }
     // the stairs and the slabs as they now are: the rooms over a stair well leave the well out
     if (k === "stair" || k === "slab") ed.fitRooms().catch(() => { });
-    toast(k === "suggest" ? s.st_suggested.replace("{c}", r.columns).replace("{b}", r.beams) : s.st_done.replace("{n}", r.made));
-  });
-  document.addEventListener("pointerdown", (e) => { if (!stMenu.hidden && !stMenu.contains(e.target) && !e.target.closest('[data-act="structure"]')) stMenu.hidden = true; });
+    if (k === "slab" && r.storey) { toast(s.st_slab_done.replace("{s}", () => r.storey)); return; }
+    if (r.bare) { toast(s.st_ground_bare.replace("{n}", r.made), true); return; }
+    toast(r.replaced ? s.st_found_new : k === "suggest" ? s.st_suggested.replace("{c}", r.columns).replace("{b}", r.beams) : !r.made ? (k === "lintels" ? s.st_no_lintels : s.st_none) : s.st_done.replace("{n}", r.made));
+  }
   // style guides: how a plan and a building are made in one approach (modern, brutalist, gothic,
-  // Ottoman classical...), with the steps in this tool and what a teacher checks; printable
+  // Ottoman classical...), with the steps in this tool and what a teacher checks; downloaded as a PDF
   const styleBox = document.createElement("div");
-  styleBox.className = "c3-stylebox"; styleBox.hidden = true; root.appendChild(styleBox);
+  styleBox.className = "c3-stylebox"; styleBox.hidden = true; styleBox.setAttribute("role", "dialog"); styleBox.setAttribute("aria-label", s.sg_title); root.appendChild(styleBox);
+  const stylePop = popup(styleBox, "style");
   let STYLES = [], styleId = localStore("style");
   const SEC = ["principles", "plan", "structure", "massing", "facade", "materials", "roof", "numbers", "in_tool", "checks", "avoid"];
-  function styleHtml(st, forPrint) {
+  function styleHtml(st) {
     const L = st[ui] || st.tr, list = (k) => (L[k] && L[k].length ? `<h3>${esc(s["sg_" + k])}</h3>${k === "in_tool" ? "<ol>" : "<ul>"}${L[k].map(x => `<li>${esc(x)}</li>`).join("")}${k === "in_tool" ? "</ol>" : "</ul>"}` : "");
-    return `<h2>${esc(L.name)}</h2><p class="c3-sgmeta">${esc(st.period || "")}${st.examples && st.examples.length ? " · " + esc(s.sg_examples) + ": " + esc(st.examples.join(", ")) : ""}</p><p>${esc(L.summary || "")}</p>${SEC.map(list).join("")}${forPrint ? `<p class="c3-sgfoot">${esc(s.sg_foot)}</p>` : ""}`;
+    return `<h2>${esc(L.name)}</h2><p class="c3-sgmeta">${esc(st.period || "")}${st.examples && st.examples.length ? " · " + esc(s.sg_examples) + ": " + esc(st.examples.join(", ")) : ""}</p><p>${esc(L.summary || "")}</p>${SEC.map(list).join("")}`;
   }
-  async function toggleStyle() {
-    if (!styleBox.hidden) { styleBox.hidden = true; return; }
+  async function toggleStyle(b) {
+    if (!styleBox.hidden) { stylePop.close(true); return; }
     // the guides load the first time they are opened (they are long)
     if (!STYLES.length) { try { STYLES = (await import("./styles.js")).STYLES; } catch { STYLES = []; } }
     if (!STYLES.length) { toast(s.sg_none, true); return; }
     if (!STYLES.some(x => x.id === styleId)) styleId = STYLES[0].id;
     const st = STYLES.find(x => x.id === styleId);
     styleBox.innerHTML = `<div class="c3-sghead"><b>${esc(s.sg_title)}</b><select data-sg="pick" aria-label="${esc(s.sg_title)}">${STYLES.map(x => `<option value="${x.id}"${x.id === styleId ? " selected" : ""}>${esc((x[ui] || x.tr).name)}</option>`).join("")}</select>
-      <button type="button" class="c3-mini" data-sg="print">${esc(s.sg_print)}</button><button type="button" class="c3-mini" data-sg="close" aria-label="${esc(s.sg_close)}">✕</button></div>
+      <button type="button" class="c3-mini" data-sg="pdf">${esc(s.sg_pdf)}</button><button type="button" class="c3-mini" data-sg="close" aria-label="${esc(s.sg_close)}">✕</button></div>
       <p class="c3-muted">${esc(s.sg_intro)}</p><div class="c3-sgbody">${styleHtml(st)}</div>`;
-    styleBox.hidden = false;
+    stylePop.open(b); styleBox.scrollTop = 0;
   }
-  styleBox.addEventListener("change", (e) => { if (e.target.dataset.sg === "pick") { styleId = e.target.value; localStore("style", styleId); styleBox.hidden = true; toggleStyle(); } });
+  styleBox.addEventListener("change", (e) => { if (e.target.dataset.sg === "pick") { styleId = e.target.value; localStore("style", styleId); stylePop.close(); toggleStyle(); } });
   styleBox.addEventListener("click", (e) => {
     const k = e.target.closest("[data-sg]") && e.target.closest("[data-sg]").dataset.sg;
-    if (k === "close") styleBox.hidden = true;
-    if (k === "print") {
-      const st = STYLES.find(x => x.id === styleId), w = window.open("", "_blank");
-      if (!w) { toast(s.popup_blocked, true); return; }
-      w.document.write(`<!doctype html><html lang="${ui}"><meta charset="utf-8"><title>${esc((st[ui] || st.tr).name)} · ${esc(s.sg_title)}</title><style>body{font:11pt/1.45 system-ui,sans-serif;max-width:170mm;margin:12mm auto;color:#111}h2{font-size:18pt;margin:0 0 2mm}h3{font-size:11.5pt;margin:5mm 0 1mm;border-bottom:.3mm solid #999}ul,ol{margin:0;padding-left:6mm}li{margin:.6mm 0}.c3-sgmeta,.c3-sgfoot{color:#555;font-size:9.5pt}@page{size:A4;margin:12mm}</style>${styleHtml(st, true)}</html>`);
-      w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
-    }
+    if (k === "close") stylePop.close(true);
+    if (k === "pdf") stylePdf(e.target.closest("[data-sg]"));
   });
+  // the guide as a PDF file made here (pdf.js): headings, lists, the same words as in the box
+  async function stylePdf(btn) {
+    const st = STYLES.find(x => x.id === styleId); if (!st || btn?.disabled) return;
+    const L = st[ui] || st.tr, f = safeName(`${fileBase()}-${L.name || st.id}`) + ".pdf", blocks = [{ h: 1, text: L.name }];
+    const meta = [st.period || "", st.examples && st.examples.length ? s.sg_examples + ": " + st.examples.join(", ") : ""].filter(Boolean).join(" · ");
+    if (meta) blocks.push({ small: meta }); if (L.summary) blocks.push({ p: L.summary });
+    for (const k of SEC) if (L[k] && L[k].length) blocks.push({ h: 3, text: s["sg_" + k] }, k === "in_tool" ? { ol: L[k] } : { ul: L[k] });
+    blocks.push({ small: s.sg_foot });
+    if (btn) btn.disabled = true;
+    try {
+      const P = await import("./pdf.js"), bytes = await P.docPdf({ title: `${L.name} · ${s.sg_title}`, lang: ui, blocks }, { footer: `${s.sg_title} · 3d.compu.tr` });
+      X.download(new Blob([bytes], { type: "application/pdf" }), f); toast(s.exported.replace("{f}", f) + P.lostNote(ui)); reportExport("pdf");
+    } catch (err) { console.error(err); toast(s.pdf_failed, true); }
+    finally { if (btn) btn.disabled = false; }
+  }
   // the hand-in: a plan, the four elevations, the maquette look, a PNG sheet at a scale
   const sheetMenu = document.createElement("div");
   sheetMenu.className = "c3-menu c3-sheetmenu"; sheetMenu.hidden = true; root.appendChild(sheetMenu);
+  const sheetPop = popup(sheetMenu, "sheet");
   let sheetScale = 100, sheetPaper = "A3";
   function toggleSheet(b) {
-    if (!sheetMenu.hidden) { sheetMenu.hidden = true; return; }
+    if (!sheetMenu.hidden) { sheetPop.close(true); return; }
     const views = [["plan", s.v_plan], ["elev_N", s.v_elev_N], ["elev_S", s.v_elev_S], ["elev_E", s.v_elev_E], ["elev_W", s.v_elev_W], ["persp", s.view_persp]];
     sheetMenu.innerHTML = `<b>${esc(s.sheet)}</b>
       <div class="c3-sheetviews">${views.map(([k, l]) => `<button type="button" data-sview="${k}">${esc(l)}</button>`).join("")}</div>
@@ -648,34 +901,38 @@ export function createUI(root, opts) {
       <label>${esc(s.sheet_paper)} <select data-sset="paper">${["A4", "A3", "A2", "A1"].map(v => `<option${v === sheetPaper ? " selected" : ""}>${v}</option>`).join("")}</select></label>
       <button type="button" class="c3-checkbtn" data-sset="png">${esc(s.sheet_png)}</button>
       <button type="button" class="c3-checkbtn" data-sset="svg" data-tipraw="${esc(s.sheet_svg_tip)}">${esc(s.sheet_svg)}</button>
-      <button type="button" class="c3-checkbtn" data-sset="print" data-tipraw="${esc(s.sheet_print_tip)}">${esc(s.sheet_print)}</button>
+      <button type="button" class="c3-checkbtn" data-sset="pdf" data-tipraw="${esc(s.sheet_pdf_tip)}">${esc(s.sheet_pdf)}</button>
       <p class="c3-muted">${esc(s.sheet_note)}</p>`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
-    sheetMenu.style.top = (r.bottom - rr.top + 6) + "px"; sheetMenu.style.right = (rr.right - r.right) + "px";
-    sheetMenu.hidden = false;
+    sheetMenu.style.top = (r.bottom - rr.top + 6) + "px"; sheetMenu.style.right = Math.max(8, rr.right - r.right) + "px";
+    sheetPop.open(b);
   }
   sheetMenu.addEventListener("click", async (e) => {
     const v = e.target.closest("[data-sview]");
     if (v) { if (v.dataset.sview !== "plan") ed.clearSection(); ed.setView(v.dataset.sview); return; }
     // the plan as a drawing: vector, with walls poché'd, door swings, window marks, room names and
     // areas, dimension chains, grid lines, the level, north and a scale bar
-    const vec = e.target.closest('[data-sset="svg"], [data-sset="print"]');
+    const vec = e.target.closest('[data-sset="svg"], [data-sset="pdf"]');
     if (vec) {
       const svg = planSheet();
-      if (!svg) { toast(s.empty_scene, true); return; }
-      if (vec.dataset.sset === "svg") { X.download(new Blob([svg], { type: "image/svg+xml" }), fileBase() + "-plan.svg"); ed.exported.add("svg"); toast(s.exported.replace("{f}", fileBase() + "-plan.svg")); opts.onChange?.("export"); }
+      if (!svg) { toast(emptyText(), true); return; }
+      if (vec.dataset.sset === "svg") { X.download(new Blob([svg], { type: "image/svg+xml" }), fileBase() + "-plan.svg"); toast(s.exported.replace("{f}", fileBase() + "-plan.svg")); reportExport("svg"); }
       else {
-        const w = window.open("", "_blank");
-        if (!w) { toast(s.popup_blocked, true); return; }
-        w.document.write(`<!doctype html><title>${esc(fileBase())}</title><style>@page{size:${sheetPaper} landscape;margin:0}html,body{margin:0}svg{display:block;width:100%;height:auto}</style>${svg}`);
-        w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+        // one page of the plan's paper, at true size, made here (sheets.js and pdf.js load the first time)
+        if (vec.disabled) return; vec.disabled = true;
+        try {
+          const SH = await import("./sheets.js"), f = fileBase() + "-plan.pdf", t = svg.match(/<title>([^<]*)<\/title>/)?.[1] || "";
+          const bytes = await SH.sheetsToPdf([{ svg, paper: sheetPaper, title: t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"'), no: "" }], { title: opts.title || t, lang: ui });
+          X.download(new Blob([bytes], { type: "application/pdf" }), f); toast(s.exported.replace("{f}", f) + (await import("./pdf.js")).lostNote(ui)); reportExport("pdf");
+        } catch (err) { console.error(err); toast(s.pdf_failed, true); }
+        finally { vec.disabled = false; }
       }
       return;
     }
     if (e.target.closest('[data-sset="png"]')) {
       const blob = await ed.exportSheet({ paper: sheetPaper, scale: sheetScale, title: opts.title || "" });
       X.download(blob, fileBase() + "-" + (ed.view || "pafta") + ".png");
-      ed.exported.add("png"); toast(s.exported.replace("{f}", fileBase() + ".png")); opts.onChange?.("export");
+      toast(s.exported.replace("{f}", fileBase() + ".png")); reportExport("png");
     }
   });
   function planSheet() {
@@ -683,14 +940,11 @@ export function createUI(root, opts) {
     const st = here ? (here.kind === "storey" ? here : SC.storeyOf(sc, here)) : sc.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0))[0] || null;
     if (!sc.objects.some(o => !ed.isHidden(o) && o.mesh && (o.mesh.f.length))) return null;
     const hidden = new Set(sc.objects.filter(o => ed.isHidden(o) || o.kind === "underlay" || o.kind === "guide" || o.kind === "foundation" || o.kind === "rebar").map(o => o.id));
-    const rooms = sc.objects.filter(o => o.kind === "room" && !ed.isHidden(o) && (!st || SC.storeyOf(sc, o) === st)).map(o => {
-      const b = M.bounds(SC.worldMesh(o).v); return { name: o.name, area: AR.roomArea(o) / 1e4, at: [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2] };
-    });
     // the rooms' finishes are not modelled yet; a clash (a column in an opening) is told, and drawn circled
     let warn = [];
     const hide = new Set([...hidden, ...sc.objects.filter(o => o.kind === "foundation" || o.kind === "rebar").map(o => o.id)]);
     try {
-      const svg = PS.planSVG(sc, { storeyId: st ? st.id : null, scale: sheetScale, paper: sheetPaper, title: opts.title || "", lang: ui, rooms, hiddenIds: hide, onWarn: (l) => { warn = l || []; } });
+      const svg = PS.planSVG(sc, { storeyId: st ? st.id : null, scale: sheetScale, paper: sheetPaper, title: opts.title || "", lang: ui, hiddenIds: hide, onWarn: (l) => { warn = (l || []).filter(x => x.type === "clash"); } });
       if (warn.length) toast(s.sheet_clash.replace("{n}", warn.length), true);
       return svg;
     } catch { return null; }
@@ -701,11 +955,10 @@ export function createUI(root, opts) {
     if (k === "scale") sheetScale = Number(e.target.value) || 100;
     if (k === "paper") sheetPaper = e.target.value;
   });
-  document.addEventListener("pointerdown", (e) => { if (!sheetMenu.hidden && !sheetMenu.contains(e.target) && !e.target.closest('[data-act="sheet"]')) sheetMenu.hidden = true; });
   // settings: shortcut letters, theme, language
-  const menu = $(".c3-menu");
+  const menu = $(".c3-menu"), menuPop = popup(menu, "settings");
   function toggleMenu(b) {
-    if (!menu.hidden) { menu.hidden = true; return; }
+    if (!menu.hidden) { menuPop.close(true); return; }
     const keys = localStore("keys") === "blender" ? "blender" : "default", theme = localStore("theme") || "auto";
     menu.innerHTML = `
       <label data-tip="units">${esc(s.units)} <select data-set="unit">${["m", "cm", "mm"].map(u => `<option value="${u}"${ed.unit === u ? " selected" : ""}>${u}</option>`).join("")}</select></label>
@@ -714,8 +967,8 @@ export function createUI(root, opts) {
       ${opts.embed ? "" : `<label>${esc(s.theme)} <select data-set="theme">${["auto", "light", "dark"].map(v => `<option value="${v}"${theme === v ? " selected" : ""}>${{ auto: ui === "tr" ? "Sistem" : "System", light: ui === "tr" ? "Açık" : "Light", dark: ui === "tr" ? "Koyu" : "Dark" }[v]}</option>`).join("")}</select></label>
       <label>${esc(s.lang)} <select data-set="lang"><option value="tr"${ui === "tr" ? " selected" : ""}>Türkçe</option><option value="en"${ui === "en" ? " selected" : ""}>English</option></select></label>`}`;
     const r = b.getBoundingClientRect(), rr = root.getBoundingClientRect();
-    menu.style.top = (r.bottom - rr.top + 6) + "px"; menu.style.right = (rr.right - r.right) + "px";
-    menu.hidden = false;
+    menu.style.top = (r.bottom - rr.top + 6) + "px"; menu.style.right = Math.max(8, rr.right - r.right) + "px";
+    menuPop.open(b);
   }
   menu.addEventListener("change", (e) => {
     const k = e.target.dataset.set, v = e.target.value;
@@ -726,7 +979,6 @@ export function createUI(root, opts) {
     if (k === "theme") opts.onTheme?.(v);
     if (k === "lang") opts.onLang?.(v);
   });
-  document.addEventListener("pointerdown", (e) => { if (!menu.hidden && !menu.contains(e.target) && !e.target.closest('[data-act="settings"]')) menu.hidden = true; });
 
   // ---------- snapping and the value box ----------
   const snapBtn = $(".c3-snap"), stepSel = $(".c3-step"), valueIn = $(".c3-value");
@@ -747,7 +999,7 @@ export function createUI(root, opts) {
       const err = ed.applyValue(valueIn.value);
       if (err) toast(s[err] && err !== "bad" ? s[err] : err === "need_sel" ? s.none_selected : (ui === "tr" ? "Bu değer kullanılamadı." : "That value cannot be used."), true);
       else { valueIn.value = ""; ed.canvas.focus({ preventScroll: true }); }
-    } else if (e.key === "Escape") { valueIn.value = ""; ed.cancel(); ed.canvas.focus({ preventScroll: true }); }
+    } else if (e.key === "Escape") { valueIn.value = ""; if (!ed.drawing) ed.cancel(); ed.canvas.focus({ preventScroll: true }); }
     e.stopPropagation();
   });
   ed.on("value", ({ value, text }) => { if (document.activeElement !== valueIn) valueIn.value = text != null ? text : U.show(value, ed.unit, ui); });
@@ -756,21 +1008,33 @@ export function createUI(root, opts) {
   // the editor knows whether a number would be used (a tool's value, a stamp's margin, a terrain's base,
   // a section's height ...); else the digits are shortcuts (modes 1-4)
   const wantsValue = () => ed.wantsValue();
+  // the action a key stands for in the chosen key map
+  const actOf = (e) => Object.keys(keymap).find(a => keymap[a] === e.key || keymap[a] === e.code || (keymap[a].length === 1 && keymap[a] === e.key.toLowerCase() && !e.shiftKey));
+  // Space and Enter on a button, a link or a menu item press it
+  const onButton = (e) => (e.key === " " || e.key === "Enter") && !!e.target.closest?.("button, a[href], summary, [role=button], [role=menuitem]");
   root.ownerDocument.addEventListener("keydown", (e) => {
     const inField = e.target.closest?.("input, select, textarea") || e.target.isContentEditable;
+    if (filmKey(e, !!inField)) return;
+    if (extra.keys.some(f => guarded(() => f(e, !!inField)))) { e.preventDefault(); return; }
     if (inField) return;
+    if (onButton(e)) return;
+    // in the docked panel (a row, a button) the keys that change the model do nothing: Delete on a list's row
+    // must not take away the wall behind it, and Space and Enter press the panel's own buttons. Undo goes on,
+    // and a tool's or a view's key takes the reader back to the view.
+    const inDock = !!e.target.closest?.(".c3-dock");
     if ((e.ctrlKey || e.metaKey) && !e.altKey) {
       const k = e.key.toLowerCase();
       if (k === "z" && !e.shiftKey) { ed.undo(); e.preventDefault(); }
       else if ((k === "z" && e.shiftKey) || k === "y") { ed.redo(); e.preventDefault(); }
-      else if (k === "d") { ed.duplicate(); e.preventDefault(); }
+      else if (k === "d" && !inDock) { ed.duplicate(); e.preventDefault(); }
       return;
     }
+    if (inDock) { const a = actOf(e); if (e.altKey || e.key === " " || !a || !(TOOLS.includes(a) || a.startsWith("view_") || a === "frame")) return; ed.canvas.focus({ preventScroll: true }); }
     // "x5" after a copy: five copies in a row (before x locks the axis)
     if ((e.key === "x" && ed.canArray) || ((e.key === "*" || e.key === "/") && ed.hasCopy)) { valueIn.focus(); valueIn.value = e.key; e.preventDefault(); return; }
     if (ed.key(e)) { e.preventDefault(); return; }
     // Delete, and Backspace (the Mac's delete key): the selection goes
-    if ((e.key === "Backspace" || e.key === "Delete") && !ed.drawing && !ed.dragging && ed.selection.length && (!opts.allowed || opts.allowed("delete"))) { ed.deleteSelection(); e.preventDefault(); return; }
+    if ((e.key === "Backspace" || e.key === "Delete") && !ed.drawing && !ed.dragging && ed.selection.length && allowed("delete")) { ed.deleteSelection(); e.preventDefault(); return; }
     // a number: into the value box (the tool takes it at Enter)
     if (/^[0-9.,-]$/.test(e.key) && wantsValue()) {
       valueIn.focus();
@@ -781,19 +1045,21 @@ export function createUI(root, opts) {
     if (e.key === "Enter" && valueIn.value) { valueIn.focus(); return; }
     // Space switches to Select: not in the middle of a drawing, which it would throw away
     if (e.key === " " && (ed.drawing || ed.dragging)) { e.preventDefault(); return; }
-    const act = Object.keys(keymap).find(a => keymap[a] === e.key || keymap[a] === e.code || (keymap[a].length === 1 && keymap[a] === e.key.toLowerCase() && !e.shiftKey));
+    const act = actOf(e);
     if (!act || e.altKey) return;
-    if (opts.allowed && !opts.allowed(act)) return;
+    if (!allowed(act)) return;
     e.preventDefault();
-    if (TOOLS.includes(act)) ed.setTool(act);
+    if (PLACE.includes(act)) ed.startPlace(act);
+    else if (TOOLS.includes(act)) ed.setTool(act);
     else if (act.startsWith("mode_")) {
       // with the mode bar hidden (a tool set), a digit must not switch to a mode nobody can see
-      if ($(".c3-modes").hidden) return;
-      const m = act.slice(5);
-      ed.setMode(e.key === "Tab" ? (ed.mode === "object" ? (lastEditMode || "face") : "object") : m);
+      // (it says where the mode is; back to whole objects is always there)
+      const m = e.key === "Tab" ? (ed.mode === "object" ? (lastEditMode || "face") : "object") : act.slice(5);
+      if ($(".c3-modes").hidden && m !== "object") { if (!lessonTools) toast(s.mode_hidden.replace("{m}", s["mode_" + m])); return; }
+      ed.setMode(m);
     }
     else if (act.startsWith("view_")) ed.setView(act.slice(5));
-    else if (act === "frame") ed.frameAll();
+    else if (act === "frame") ed.frameNext();
     else if (act === "duplicate") ed.duplicate();
     else if (act === "delete") ed.deleteSelection();
   });
@@ -801,15 +1067,28 @@ export function createUI(root, opts) {
 
   // ---------- state shown ----------
   ed.on("tool", (tl) => {
-    // the wall tool shows its options in the panel
-    if (tl === "wall" || ed.selection.length === 0) drawProps();
-    $$(".c3-tool").forEach(b => b.classList.toggle("on", b.dataset.act === tl));
+    // the wall tool, a door, a window and a column show their options in the panel
+    if (tl === "wall" || tl === "place" || tl === "column" || ed.selection.length === 0) drawProps();
+    const on = tl === "place" && PLACE.includes(ed.placing?.type) ? ed.placing.type : tl;
+    $$(".c3-tool").forEach(b => b.classList.toggle("on", b.dataset.act === on));
     setHint(tl);
   });
+  // the coats could not follow an edit: said with a button that makes them all again
+  const renewCoats = () => ed.floorLayers().then(r => { if (r.err) toast(s[r.err] || r.err, true); else toast(s.st_done.replace("{n}", r.made)); }, () => toast(s.st_layers_fail, true));
+  // (the step that made them old taken back: nothing is old any more)
+  ed.on("history", ({ undo }) => { steps = undo; if (coatsAt && undo < coatsAt) { coatsAt = 0; toastEl.hidden = true; } });
+  ed.on("coats", () => {
+    toast(s.coats_old, true); coatsAt = steps;
+    toastEl.insertAdjacentHTML("beforeend", ` <button type="button" class="c3-mini" style="color:var(--text)">${esc(s.coats_renew)}</button>`);
+    toastEl.lastElementChild.addEventListener("click", renewCoats);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { toastEl.hidden = true; }, 12000);
+  });
+  ed.on("placeopts", () => { if (!props.contains(document.activeElement)) drawProps(); });
   ed.on("mode", (m) => {
     if (m !== "object") lastEditMode = m;
     $$(".c3-modes button").forEach(b => { b.classList.toggle("on", b.dataset.mode === m); b.setAttribute("aria-checked", String(b.dataset.mode === m)); });
   });
+  $('.c3-views [data-view="persp"]').classList.add("on");   // where it starts
   ed.on("view", (v) => { $$(".c3-views button[data-view]").forEach(b => b.classList.toggle("on", b.dataset.view === v || (v === "perspective" && b.dataset.view === "persp"))); opts.onChange?.("view"); });
   // the ground grid: on, off, or (never chosen) hidden where a terrain is
   { const g0 = localStore("grid"); if (g0 === "on" || g0 === "off") ed.setGrid(g0); const sync = () => { const b = $('[data-act="grid"]'); if (b) b.setAttribute("aria-pressed", String(ed.gridShown)); }; ed.on("grid", sync); ed.on("change", sync); sync(); }
@@ -825,8 +1104,12 @@ export function createUI(root, opts) {
   // ---------- the tree (Ağaç): storeys, things, their parts; guests under their host ----------
   const list = $(".c3-list"), crumbs = $(".c3-crumbs");
   const kindName = (k) => K.label(k, ui);
+  let listed = null;
   function drawList() {
     const sc = ed.scene, ids = new Set(ed.selection.map(x => x.id)), inside = ed.inside;
+    // (in the full tool the tree is outliner.js's; this list stands in for it only when it could not be loaded)
+    if (ctx?.outliner || !featuresIn) { list.innerHTML = ""; list.hidden = true; drawCrumbs(); return; }
+    list.hidden = false;
     const path = new Set(inside ? [inside, ...SC.ancestors(sc, sc.objects.find(o => o.id === inside) || {}).map(a => a.id)] : []);
     const rows = [];
     const row = (o, depth, guest) => {
@@ -842,10 +1125,16 @@ export function createUI(root, opts) {
       .sort((a, b) => (a.kind === "storey" && b.kind === "storey" ? (b.elevation || 0) - (a.elevation || 0) : 0));
     const walk = (o, depth) => { row(o, depth, false); for (const g of sc.objects.filter(x => x.host === o.id)) row(g, depth + 1, true); };
     for (const o of kidsOf("")) walk(o, 0);
-    list.innerHTML = rows.join("") || `<li class="c3-empty">${esc(s.empty_scene)}</li>`;
-    // where the reader is: Sahne › Zemin Kat › Masa (each a way out)
-    const here = sc.objects.find(o => o.id === inside), trail = here ? [...SC.ancestors(sc, here).reverse(), here] : [];
+    // (written only when it reads otherwise: hundreds of rows, asked for several times in one edit)
+    const html = rows.join("") || `<li class="c3-empty">${esc(emptyText())}</li>`;
+    if (html !== listed) list.innerHTML = listed = html;
+    drawCrumbs();
+  }
+  // where the reader is: Sahne › Zemin Kat › Masa (each a way out)
+  function drawCrumbs() {
+    const sc = ed.scene, here = sc.objects.find(o => o.id === ed.inside), trail = here ? [...SC.ancestors(sc, here).reverse(), here] : [];
     crumbs.innerHTML = `<button type="button" data-in="">${esc(s.scene_root)}</button>` + trail.map(o => ` › <button type="button" data-in="${o.id}">${esc(o.name)}</button>`).join("");
+    crumbs.hidden = !opts.embed && !trail.length;
   }
   list.addEventListener("click", (e) => {
     const eye = e.target.closest("[data-eye]");
@@ -867,7 +1156,7 @@ export function createUI(root, opts) {
     if (o && K.KINDS[K.kindOf(o.kind)].container) ed.enter(o.id);
   });
   crumbs.addEventListener("click", (e) => { const b = e.target.closest("[data-in]"); if (b) ed.enter(b.dataset.in); });
-  $(".c3-addstorey").addEventListener("click", () => { ed.addStorey(); });
+  $(".c3-addstorey").addEventListener("click", () => { const st = ed.addStorey(); if (!st) return; toast(ed.addStorey.roof ? s.storey_added_roof : s["storey_added_" + ed.addStorey.floor].replace("{n}", st.name)); });
   ed.on("inside", () => { drawList(); drawProps(); });
   // a section plane on: the section bar on the view: its axis, where it cuts (typed, a slider, - / +),
   // its other side, a square look at it, and away with it
@@ -886,6 +1175,8 @@ export function createUI(root, opts) {
     if (document.activeElement !== secRange) secRange.value = String(i.pos);
   }
   ed.on("section", showSecBar);
+  // (a message stands over the bar, not on it)
+  if (window.ResizeObserver) new ResizeObserver(() => view.style.setProperty("--secbar", secBar.offsetHeight ? secBar.offsetHeight + 4 + "px" : "0px")).observe(secBar);
   secBar.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-sec]");
     if (!b) return;
@@ -909,37 +1200,62 @@ export function createUI(root, opts) {
   // more for the scene panel: the room schedule (mahal listesi) with the storeys' gross areas, and zoning
   const pct = (x) => U.show(x * 100, "cm", ui, 2);
   const nr = (x, d = 2) => U.show(x, "cm", ui, d);
+  // Two blocks of the panel when nothing is selected, each its own package's:
+  // roomsSummary (the rooms and the gross areas) is P5's, imarSummary (zoning) and imarHtml P6's.
+  // a limit nobody gave is said so in grey, never "fits". In a lesson and in a frame the height is the highest
+  // point, as the lesson's hmax() reads it; else the regulation's, to the top of the last ceiling slab
   function imarHtml(im) {
     if (!im) return "";
-    const ok = (b) => `<b class="${b ? "c3-good" : "c3-bad"}">${esc(b ? s.imar_ok : s.imar_bad)}</b>`;
+    const st = (k) => `<b class="${{ ok: "c3-good", bad: "c3-bad", warn: "c3-warn" }[k] || "c3-none"}">${esc(s["imar_" + k])}</b>`, of = (x) => (x == null ? "" : " / " + nr(x, 2)), taught = opts.embed || isLesson();
+    const h = taught ? im.height : im.heightSlab, hs = im.limits.hmax == null ? "none" : taught ? (im.ok.hmax ? "ok" : "bad") : im.state.hmax;
     return `<h3 class="c3-sub">${esc(s.imar_t)}</h3><table class="c3-table">
       <tr><td>${esc(s.parcel_area)}</td><td>${areaText(im.parcelArea)}</td></tr>
       <tr><td>${esc(s.footprint_a)}</td><td>${areaText(im.footprint)}</td></tr>
-      <tr><td>TAKS</td><td>${nr(im.taks, 2)} / ${nr(im.limits.taks, 2)} ${ok(im.ok.taks)}</td></tr>
-      <tr><td>KAKS</td><td>${nr(im.kaks, 2)} / ${nr(im.limits.kaks, 2)} ${ok(im.ok.kaks)}</td></tr>
-      <tr><td>${esc(s.bldg_h)}</td><td>${nr(im.height / 100, 2)} / ${nr(im.limits.hmax / 100, 2)} m ${ok(im.ok.hmax)}</td></tr>
-      <tr><td>${esc(s.setbacks_t)}</td><td>${ok(im.ok.setbacks)}</td></tr></table>
-      ${im.outside && im.outside.length ? `<p class="c3-muted">${esc(s.imar_out)} ${im.outside.map(esc).join(", ")}</p>` : ""}`;
+      <tr><td>TAKS</td><td>${nr(im.taks, 2)}${of(im.limits.taks)} ${st(im.state.taks)}</td></tr>
+      <tr><td>KAKS</td><td>${nr(im.kaks, 2)}${of(im.limits.kaks)} ${st(im.state.kaks)}</td></tr>
+      <tr><td>${esc(s.bldg_h)}</td><td>${nr(h / 100, 2)}${of(im.limits.hmax == null ? null : im.limits.hmax / 100)} m ${st(hs)}</td></tr>
+      <tr><td>${esc(s.setbacks_t)}</td><td>${st(taught ? (im.ok.setbacks ? "ok" : "bad") : im.state.setbacks)}</td></tr></table>
+      ${im.outside.length ? `<p class="c3-muted">${esc(s.imar_out)} ${im.outside.map(esc).join(", ")}</p>` : ""}`;
   }
   // the geometry engine (for areas) loads a little after the page; the panel shows the figures then
   setTimeout(() => AR.ready().then(() => drawProps(), () => { }), 1200);
-  let sceneExtra = () => {
-    let t, im = null;
+  function roomsSummary() {
+    let t;
     try { t = AR.roomTable(ed.scene); } catch { return ""; }
-    try { im = AR.imar(ed.scene); } catch { im = null; }
+    // in the full tool three lines and the way to the lists (lists.js); the table stays in frames and lessons
+    if (!opts.embed && !isLesson() && dock.has("lists")) return roomsShort(t);
     const rows = t.rows.map(r => `<tr><td>${esc(r.name)}${r.storey ? ` <small>${esc(r.storey)}</small>` : ""}</td><td>${areaText(r.area)}</td></tr>`).join("");
     const sts = ed.scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0));
     const gross = (sts.length ? sts : [{ id: "", name: s.scene_root }]).map(st => { let g = 0; try { g = AR.grossArea(ed.scene, st.id); } catch { g = 0; } return g ? `<tr><td>${esc(s.gross_n)} · ${esc(st.name)}</td><td>${areaText(g)}</td></tr>` : ""; }).join("");
-    return (t.rows.length || gross ? `<h3 class="c3-sub">${esc(s.rooms_list)}</h3><table class="c3-table"><tr><th>${esc(s.rl_room)}</th><th>${esc(s.rl_area)}</th></tr>${rows}
-      ${t.rows.length ? `<tr class="c3-sum"><td>${esc(s.rl_total)}</td><td>${areaText(t.total.area)}</td></tr>` : ""}${gross}</table>` : "") + imarHtml(im);
-  };
+    return t.rows.length || gross ? `<h3 class="c3-sub">${esc(s.rooms_list)}</h3><table class="c3-table"><tr><th>${esc(s.rl_room)}</th><th>${esc(s.rl_area)}</th></tr>${rows}
+      ${t.rows.length ? `<tr class="c3-sum"><td>${esc(s.rl_total)}</td><td>${areaText(t.total.area)}</td></tr>` : ""}${gross}</table>` : "";
+  }
+
+  // a room's figures as the lists have them: its clear height, not the drawn one
+  const roomMeasures = (o) => { const m = R.measures(o.recipe); try { const h = AR.roomClear(ed.scene, o).height; return { ...m, height: h, volume: m.area * h }; } catch { return m; } };
+  function roomsShort(t) {
+    const line = (a, b) => `<tr><td>${esc(a)}</td><td>${b}</td></tr>`, sts = ed.scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0));
+    const gross = (sts.length ? sts : [{ id: "", name: s.scene_root }]).map(st => { let g = 0; try { g = AR.grossArea(ed.scene, st.id); } catch { g = 0; } return g ? line(s.gross_n + " · " + st.name, areaText(g)) : ""; }).join("");
+    if (!t.rows.length && !gross) return "";
+    return `<h3 class="c3-sub">${esc(s.rooms_list)}</h3><table class="c3-table">${t.rows.length ? line(s.rl_count, String(t.rows.length)) + line(s.rl_net, areaText(t.total.area)) : ""}${gross}</table><button type="button" class="c3-mini" data-lst-open="rooms">${esc(s.rl_open)}</button>`;
+  }
+  function imarSummary() {
+    if (dock.has("audit") && !isLesson()) return "";   // (audit.js says it in one line, and opens the panel)
+    let im = null;
+    try { im = AR.imar(ed.scene); } catch { im = null; }
+    return imarHtml(im);
+  }
+
   // the storey the reader went into (its panel shows when nothing is selected)
   const storeyIn = () => { const o = ed.inside && ed.scene.objects.find(x => x.id === ed.inside); return o && o.kind === "storey" ? o : null; };
   // the wall tool: its type, thickness and side, chosen before drawing; shown above whatever is
   // selected (the wall just drawn stays selected, and its sizes show under these)
   function drawProps(live) {
+    drawHead();
     if (live && props.contains(document.activeElement)) return;
     drawProps0();
+    if (!(placeFields() && ed.selection.length && !opts.embed && !isLesson())) drawExtra();
+    if (placeFields()) props.insertAdjacentHTML("afterbegin", placeOptsHtml());
     if (ed.tool === "wall" && !ed.drawing) {
       const w = ed.wallOpts;
       props.insertAdjacentHTML("afterbegin", `<div class="c3-wallopts"><h3 class="c3-sub">${esc(s.wall_opts)}</h3>
@@ -949,19 +1265,141 @@ export function createUI(root, opts) {
         <p class="c3-muted">${esc(s.wall_opts_note)}</p></div>`);
     }
   }
+  // a door, a window or a column before it is placed: its sizes (and a door's leaf, hinge and swing)
+  const PLACE_FIELDS = { door: ["width", "height", "leaf", "hinge", "swing"], window: ["width", "height", "sill", "panes"], column: ["width", "depth"], stairs: ["shape", "width"] };
+  const placeFields = () => (ed.tool === "column" ? PLACE_FIELDS.column : ed.tool === "place" && ed.placing ? PLACE_FIELDS[ed.placing.type] : null);
+  function placeOptsHtml() {
+    const type = ed.tool === "column" ? "column" : ed.placing.type, p = type === "column" ? ed.columnOpts : type === "stairs" ? { shape: "straight", width: ed.stairWidth, ...ed.placing.params } : paramsOf(type, ed.placing.params);
+    if (type === "stairs") return `<div class="c3-wallopts"><h3 class="c3-sub">${esc(s.place_opts.replace("{k}", kindName(type)))}</h3>
+      <label class="c3-row"><span>${esc(s.sz_shape)}</span><select data-p="plopt" data-k="shape">${["straight", "L", "U"].map(v => `<option value="${v}"${p.shape === v ? " selected" : ""}>${esc(s["shape_" + v])}</option>`).join("")}</select></label>
+      <label class="c3-row"><span>${esc(s.sz_width)} <small>${esc(ed.unit)}</small></span><input data-p="plopt" data-k="width" type="text" inputmode="decimal" value="${U.show(p.width, ed.unit, ui)}"></label>
+      <p class="c3-muted">${esc(s.place_note_stairs)}</p></div>`;
+    return `<div class="c3-wallopts"><h3 class="c3-sub">${esc(s.place_opts.replace("{k}", kindName(type)))}</h3>${placeFields().map(k => DOOR_OPTIONS[k]
+      ? `<label class="c3-row"><span>${esc(s["p_" + k])}</span><select data-p="plopt" data-k="${k}">${DOOR_OPTIONS[k].map(v => `<option value="${v}"${p[k] === v ? " selected" : ""}>${esc(s["opt_" + k + "_" + v])}</option>`).join("")}</select></label>`
+      : `<label class="c3-row"><span>${esc(s["p_" + k])}${k === "panes" ? "" : ` <small>${esc(ed.unit)}</small>`}</span><input data-p="plopt" data-k="${k}" type="text" inputmode="decimal" value="${k === "panes" ? p[k] : U.show(p[k], ed.unit, ui)}"></label>`).join("")}
+      <p class="c3-muted">${esc(s["place_note_" + type])}</p></div>`;
+  }
+  // ---------- what is selected, said twice: over the properties, and at the left of the status bar ----------
+  // a thing's sizes as its trade gives them (cm): a wall's length, height and thickness; a window's width and height
+  function sizesOf(o) {
+    const p = o.recipe && o.recipe.params, m = R.isSized(o.recipe) ? R.measures(o.recipe) : null;
+    if (o.kind === "wall" && m) return [m.length, m.height, m.thickness];
+    if (o.kind === "beam" && m) return [m.length, m.width, m.depth];
+    if (o.kind === "column" && m) return [m.width, m.depth, m.height];
+    if ((o.kind === "window" || o.kind === "door") && p && p.width) return [p.width, p.height];
+    const pts = SC.pointsOf(ed.scene, o); if (!pts.length) return [];
+    const b = M.bounds(pts); return [0, 1, 2].map(k => b.hi[k] - b.lo[k]);
+  }
+  const sizeText = (o) => { if (o.kind === "storey") return kotText(o.elevation || 0); if (o.kind === "room") { try { return areaText(AR.roomArea(o)); } catch { /* the engine is not in yet: its box */ } } const l = sizesOf(o); return l.length ? l.map(x => U.show(x, ed.unit, ui)).join(" × ") + " " + ed.unit : ""; };
+  const headEl = $(".c3-prophead"), selChip = $(".c3-selchip");
+  function drawHead() {
+    if (!headEl) return;
+    const sel = ed.selection, one = sel.length === 1 && ed.mode === "object" ? ed.scene.objects.find(x => x.id === sel[0].id) : null, ids = [...new Set(sel.map(x => x.id))], objs = ids.map(id => ed.scene.objects.find(x => x.id === id)).filter(Boolean);
+    const many = !one && sel.length ? (ed.mode === "object" ? s.sel_objects : s["sel_" + { face: "faces", edge: "edges", vertex: "verts" }[ed.mode]]).replace("{n}", sel.length) : "";
+    const st = one && one.kind !== "storey" ? SC.storeyOf(ed.scene, one) : null, all = (f) => objs.length > 0 && objs.every(f), locked = all(ed.isLocked), hidden = all(ed.isHidden), out = !hidden && all(o => !ed.passes(o));
+    const note = [locked && s.is_locked, hidden && s.is_hidden, out && s.is_filtered].filter(Boolean).join(" · "), mark = one && one.data && one.data.mark;
+    selChip.hidden = headEl.hidden = !sel.length;
+    if (!sel.length) return;
+    selChip.innerHTML = one ? `<b>${esc(one.name)}</b>${[mark, st && st.name, sizeText(one), note].filter(Boolean).map(x => " · " + esc(x)).join("")}` : `<b>${esc(many)}</b>${note ? " · " + esc(note) : ""}`;
+    const twins = one && one.kind !== "storey" ? ed.instancesOf(one) : 1;
+    const b = (k, ic, label, on) => `<button type="button" class="c3-eye" data-head="${k}" data-tipraw="${esc(label)}" aria-label="${esc(label.split("\n")[0])}"${on == null ? "" : ` aria-pressed="${on}"`}>${icon(ic)}</button>`;
+    // (redrawn at every change: the button under the focus keeps it)
+    const had = headEl.contains(document.activeElement) && document.activeElement.dataset.head;
+    headEl.innerHTML = `<div>${one ? `<i style="background:${esc(one.color)}"></i>` : ""}<b title="${esc(one ? one.name : many)}">${esc(one ? one.name : many)}</b></div>
+      <p>${esc([one && kindName(one.kind), st && st.name, twins > 1 && s.twins_n.replace("{n}", twins), note].filter(Boolean).join(" · ") || s.sel_several)}</p>
+      <span>${b("zoom", "frame", s.h_zoom)}${b("hide", hidden ? "eye_off" : "eye", hidden ? s.show : s.hide)}${b("only", "only", s.h_only)}${b("lock", locked ? "lock" : "unlock", locked ? s.h_unlock : s.h_lock, locked)}${allowed("delete") ? b("del", "delete", tips.delete[0]) : ""}</span>`;
+    if (had) headEl.querySelector(`[data-head="${had}"]`)?.focus({ preventScroll: true });
+  }
+  headEl?.addEventListener("click", (e) => {
+    const k = e.target.closest("[data-head]")?.dataset.head, ids = [...new Set(ed.selection.map(x => x.id))]; if (!k || !ids.length) return;
+    const objs = ids.map(id => ed.scene.objects.find(x => x.id === id)).filter(Boolean);
+    if (k === "zoom") ed.frameNext();
+    else if (k === "hide") ed.setHiddenMany(ids, !objs.every(o => o.hidden));
+    else if (k === "only") ed.setViewFilter({ ids });
+    else if (k === "lock") ed.setLockedMany(ids, !objs.every(o => o.locked));
+    else if (k === "del") { ed.deleteSelection(); if (e.detail) ed.canvas.focus({ preventScroll: true }); else propsHead.focus({ preventScroll: true }); }
+  });
+  for (const k of ["filter", "mode"]) ed.on(k, () => drawHead());
+  const propsHead = $(".c3-propbox > h2"); propsHead.tabIndex = -1;
+  // ---------- the panel's two parts ----------
+  // Tree above, properties below, each scrolling for itself; the line between them is dragged, or moved with the
+  // arrows; a double click puts it back. In a low frame they are one scroll, and a selection brings its properties up.
+  const panelEl = $(".c3-panel"), splitEl = $(".c3-split"), SPLIT = 0.45;
+  function setSplit(f, keep) {
+    const H = panelEl.clientHeight || 800, m = Math.min(0.4, 120 / H), v = Math.max(m, Math.min(1 - m, f));
+    panelEl.style.setProperty("--split", (v * 100).toFixed(2) + "%"); splitEl.setAttribute("aria-valuenow", String(Math.round(v * 100)));
+    if (keep) localStore("split", v.toFixed(4));
+  }
+  if (splitEl) {
+    const now = () => $(".c3-treebox").offsetHeight / (panelEl.clientHeight || 1);
+    setSplit(Number(localStore("split")) || SPLIT);
+    splitEl.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      splitEl.setPointerCapture(e.pointerId); const y0 = e.clientY, f0 = now();
+      const go = (v) => setSplit(f0 + (v.clientY - y0) / panelEl.clientHeight), end = () => { splitEl.removeEventListener("pointermove", go); setSplit(now(), true); };
+      splitEl.addEventListener("pointermove", go); splitEl.addEventListener("lostpointercapture", end, { once: true });
+    });
+    splitEl.addEventListener("dblclick", () => setSplit(SPLIT, true));
+    splitEl.addEventListener("keydown", (e) => { const d = { ArrowUp: -0.04, ArrowDown: 0.04 }[e.key]; if (d) setSplit(now() + d, true); else if (e.key === "Home") setSplit(SPLIT, true); else return; e.preventDefault(); e.stopPropagation(); });
+  } else ed.on("select", () => { if (ed.selection.length && getComputedStyle(panelEl).overflowY === "auto") panelEl.scrollTop = $(".c3-propbox").offsetTop - panelEl.offsetTop; });
+  // ---------- a phone: one part at a time, over the lower part of the view ----------
+  function toggleSheetOf(k) {
+    if (k) dock.close(); if (k) root.dataset.sheet = k; else delete root.dataset.sheet;
+    $$("[data-sheet]").forEach(b => b !== root && b.setAttribute("aria-pressed", String(b.dataset.sheet === k)));
+    if (k === "steps") $(".c3-stepsheet").innerHTML = $$(".c3-route [data-dock]").map(b => `<button type="button" data-dockgo="${b.dataset.dock}"><b>${esc(b.querySelector("span").textContent)}</b><small>${esc(b.dataset.tipraw || "")}</small></button>`).join("") || `<p class="c3-muted">${esc(s.nb_none)}</p>`;
+    if (k === "tree" && ctx.outliner) { if (ed.selection.length) ctx.outliner.reveal(ed.selection[0].id); else ctx.outliner.draw(); }
+  }
+  // the properties in sight, wherever they are: a sheet on a phone, folded beside a dock, or under one
+  function showProps() {
+    if (!opts.embed && $(".c3-narrow").offsetWidth) { if (root.dataset.sheet !== "props") toggleSheetOf("props"); return; }
+    freeView();
+    if (root.classList.contains("c3-nopanel")) { root.classList.remove("c3-nopanel"); ed.resize(); }
+  }
+  // a dock that lies over the view (a narrow page) goes, for what is done in the view
+  function freeView() { if (dock.current && getComputedStyle($(".c3-dock")).position === "absolute") dock.close(); }
+  root.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-dockgo]"), b = e.target.closest(".c3-narrow [data-sheet]");
+    if (go) { toggleSheetOf(""); dock.open(go.dataset.dockgo); }
+    else if (b) toggleSheetOf(root.dataset.sheet === b.dataset.sheet ? "" : b.dataset.sheet);
+    // (a tool chosen from its sheet is used in the view, which it covers)
+    else if (root.dataset.sheet === "tools" && e.target.closest(".c3-tools [data-act]")) toggleSheetOf("");
+  });
+  dock.on((id) => { if (id && root.dataset.sheet) toggleSheetOf(""); });
+  // several things: what they are and where, the sizes they share (one that differs is empty until it is given), and
+  // what can be made of them together
+  const manyKeys = (objs) => {
+    const r = objs[0].recipe; if (!r || !objs.every(o => o.kind === objs[0].kind && o.recipe && o.recipe.type === r.type && R.isSized(o.recipe) === R.isSized(r))) return [];
+    const keys = R.isSized(r) ? [...(["wall", "room", "column"].includes(r.type) ? ["height"] : []), ...R.RECIPES[r.type].perType] : ["width", "height", "depth", "sill"];
+    return keys.filter(k => objs.every(o => typeof o.recipe.params[k] === "number") && (R.isSized(r) || shownSizes(r.params).includes(k)));
+  };
+  function manyHtml(objs) {
+    const kinds = new Map(), at = new Set(); for (const o of objs) { kinds.set(o.kind, (kinds.get(o.kind) || 0) + 1); at.add(o.kind === "storey" ? "" : (SC.storeyOf(ed.scene, o) || {}).name || s.no_storey); }
+    const same = (k) => { const v = objs[0].recipe.params[k]; return objs.every(o => Math.abs(o.recipe.params[k] - v) < 0.01) ? v : null; }, label = (k) => s["sz_" + k] || s["p_" + k] || k;
+    const bs = ["assembly", "union"].filter(allowed), places = [...at].filter(Boolean), keys = manyKeys(objs), field = storeyField(objs);
+    return `<table class="c3-table">${[...kinds].map(([k, n]) => `<tr><td>${esc(kindName(k))}</td><td>${n}</td></tr>`).join("")}</table>${field || (places.length ? `<p class="c3-place"><span>${esc(s.place)}</span> ${places.map(esc).join(", ")}</p>` : "")}
+      ${keys.length ? `<h3 class="c3-sub">${esc(s.many_sizes)}</h3>${keys.map(k => { const v = same(k); return `<label class="c3-row"><span>${esc(label(k))} <small>${esc(ed.unit)}</small></span><input data-p="many" data-k="${k}" type="text" inputmode="decimal" placeholder="${esc(s.many_differ)}" value="${v == null ? "" : U.show(v, ed.unit, ui)}"></label>`; }).join("")}` : ""}
+      ${bs.length ? `<div class="c3-btns">${bs.map(k => `<button type="button" class="c3-mini" data-act="${k}" data-tip="${k}">${esc(tips[k][0])}</button>`).join("")}</div>` : ""}`;
+  }
   function drawProps0() {
     const sc = ed.scene, sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : [];
-    if (ed.tool === "wall" && !ed.drawing && !ed.selection.length) {
+    if (((ed.tool === "wall" && !ed.drawing) || placeFields()) && !ed.selection.length) {
       props.innerHTML = "";
       return;
+    }
+    // a tool that places things is on: its own settings stand above, and a second set of the same fields (those of the
+    // thing just placed) would be typed into by mistake
+    if (placeFields() && ed.selection.length && !opts.embed && !isLesson()) {
+      const n = ed.selection.length, o1 = sc.objects.find(x => x.id === ed.selection[0].id);
+      props.innerHTML = `<p class="c3-muted">${esc(s.placed_props.replace("{n}", n > 1 ? n + " " + (ui === "en" ? "things" : "nesne") : o1 ? o1.name : ""))}</p>`; return;
     }
     // nothing selected: the scene's own settings (north) and what is in it
     if (!sel.length) {
       props.innerHTML = `<p class="c3-muted">${esc(s.none_selected)}</p>
         <h3 class="c3-sub">${esc(s.scene_panel)}</h3>
-        <label class="c3-row" data-tipraw="${esc(s.north_tip)}"><span>${esc(s.north)} <small>°</small></span><input data-p="north" type="text" inputmode="decimal" value="${U.show(ed.north, "cm", ui, 1)}"></label>
+        <label class="c3-row" data-tipraw="${esc(s.north_tip)}"><span>${esc(s.north)} <small>°</small></span><input data-p="north" type="text" inputmode="decimal" value="${ed.northGiven ? U.show(ed.north, "cm", ui, 1) : ""}" placeholder="${esc(s.north_none)}"></label>
         ${ed.guideCount ? `<p class="c3-muted">${esc(s.guides_n.replace("{n}", ed.guideCount))} <button type="button" class="c3-mini" data-act="clearguides">${esc(s.guides_clear)}</button></p>` : ""}
-        ${sceneExtra ? sceneExtra() : ""}`;
+        ${roomsSummary()}
+        ${imarSummary()}`;
       return;
     }
     if (ed.mode !== "object" && ed.selection.length) {
@@ -973,7 +1411,7 @@ export function createUI(root, opts) {
       // several lines or flat outlines: they can become walls, a slab or a room together
       const objs = [...new Set(sel.map(x => x.id))].map(id => sc.objects.find(o => o.id === id)).filter(Boolean);
       const drawn = objs.length && objs.every(o => o.curve || (o.kind === "shape" || o.kind === "guide") && isFlat(o.mesh));
-      props.innerHTML = `<p>${esc(s.sel_objects.replace("{n}", sel.length))}</p>${drawn ? fromDrawHtml() : `<p class="c3-muted">${esc(tips.assembly[1])}</p><p class="c3-muted">${esc(tips.union[1])}</p>`}`; return;
+      props.innerHTML = `${opts.embed ? `<p>${esc(s.sel_objects.replace("{n}", sel.length))}</p>` : ""}${drawn ? fromDrawHtml() : manyHtml(objs)}`; return;
     }
     const o = sc.objects.find(x => x.id === sel[0].id);
     if (!o) { props.innerHTML = ""; return; }
@@ -983,7 +1421,7 @@ export function createUI(root, opts) {
     let html = `
       <label class="c3-row"><span>${esc(s.name)}</span><input data-p="name" value="${esc(o.name)}" maxlength="60"></label>
       <label class="c3-row" data-tip="what"><span>${esc(s.what)}</span><select data-p="kind"${K.KINDS[K.kindOf(o.kind)].guest || o.kind === "storey" ? " disabled" : ""}>${kinds.map(k => `<option value="${k}"${o.kind === k ? " selected" : ""}>${esc(kindName(k))}</option>`).join("")}</select></label>
-      <p class="c3-place"><span>${esc(s.place)}</span> ${anc.length ? anc.map(a => esc(a.name)).join(" › ") : esc(s.scene_root)}${host ? `<br><span>${esc(s.attached)}</span> ${esc(host.name)}` : ""}</p>`;
+      ${!opts.embed && !host && anc.every(a => a.kind === "storey") ? "" : `<p class="c3-place"><span>${esc(s.place)}</span> ${anc.length ? anc.map(a => esc(a.name)).join(" › ") : esc(s.scene_root)}${host ? `<br><span>${esc(s.attached)}</span> ${esc(host.name)}` : ""}</p>`}${storeyField([o])}`;
     const pts = SC.pointsOf(sc, o), b = pts.length ? M.bounds(pts) : null, size = b ? [0, 1, 2].map(k => b.hi[k] - b.lo[k]) : [0, 0, 0];
     if (o.kind === "storey") {
       html += `<h3 class="c3-sub">${esc(s.sizes)}</h3>
@@ -996,48 +1434,52 @@ export function createUI(root, opts) {
       props.innerHTML = html; return;
     }
     if (o.kind === "parcel" && o.recipe) {
-      const p = o.recipe.params, LEN = ["front", "side", "rear", "hmax"];
+      const p = o.recipe.params, LEN = ["front", "side", "rear", "hmax", "kot"], pts = AR.parcelOutline(o).pts;
       let im = null;
       try { im = AR.imar(sc, o.id); } catch { im = null; }
-      html += ["front", "side", "rear", "taks", "kaks", "hmax", "frontEdge"].map(k => `<label class="c3-row"><span>${esc(s["p_" + k])}${LEN.includes(k) ? ` <small>${esc(ed.unit)}</small>` : ""}</span><input data-p="parcel" data-k="${k}" type="text" inputmode="decimal" value="${LEN.includes(k) ? U.show(p[k] || 0, ed.unit, ui) : nr(p[k] || 0, 2)}"></label>`).join("") + imarHtml(im);
+      const hint = (k) => (k === "kot" ? (im ? s["kot_" + im.kotFrom].replace("{k}", U.show(im.kot, ed.unit, ui)) : "") : ["taks", "kaks", "hmax"].includes(k) ? s.imar_none : "");
+      const fronts = [].concat(p.frontEdge ?? []);
+      html += ["front", "side", "rear", "taks", "kaks", "hmax", "kot"].map(k => `<label class="c3-row"${s["p_" + k + "_tip"] ? ` data-tipraw="${esc(s["p_" + k + "_tip"])}"` : ""}><span>${esc(s["p_" + k])}${LEN.includes(k) ? ` <small>${esc(ed.unit)}</small>` : ""}</span><input data-p="parcel" data-k="${k}" type="text" inputmode="decimal" placeholder="${esc(hint(k))}" value="${p[k] == null || (hint(k) && k !== "kot" && !(p[k] > 0)) ? "" : LEN.includes(k) ? U.show(p[k], ed.unit, ui) : nr(p[k], 2)}"></label>`).join("")
+        + `<fieldset class="c3-edges"><legend>${esc(s.p_frontEdge)}</legend>${pts.map((a, i) => { const b = pts[(i + 1) % pts.length]; return `<label class="c3-check"><input data-p="parcel" data-k="frontEdge" type="checkbox" value="${i}"${fronts.includes(i) ? " checked" : ""}> ${esc(s.edge_n.replace("{n}", i + 1).replace("{w}", AR.FACING[ui === "en" ? "en" : "tr"][AR.edgeFacing(pts, i, ed.north)]))} <small>${U.show(Math.hypot(b[0] - a[0], b[1] - a[1]), ed.unit, ui)} ${esc(ed.unit)}</small></label>`; }).join("")}${fronts.length ? "" : `<p class="c3-muted">${esc(s.front_none)}</p>`}</fieldset>` + imarHtml(im);
       props.innerHTML = html; return;
     }
     if (o.recipe && !R.isSized(o.recipe)) {
-      const p = o.recipe.params, COUNTS = ["panes", "seats", "doors", "shelves", "steps"];
+      const p = o.recipe.params, COUNTS = ["panes", "seats", "doors", "shelves", "steps", "seed"];
       const sc0 = paramScope || (twins > 1 ? "all" : "one");
-      html += `${triple("pos", s.position, o.pos)}
+      html += `${triple("pos", s.position, o.pos)}${o.host ? "" : turnField(o)}
         <h3 class="c3-sub">${esc(s.type)} <small>${twins > 1 ? esc(s.twins_n.replace("{n}", twins)) : ""}</small></h3>
         ${twins > 1 ? `<div class="c3-seg" data-tip="scope"><span>${esc(s.scope_q)}</span><button type="button" data-pscope="all" class="${sc0 === "all" ? "on" : ""}">${esc(s.scope_all)}</button><button type="button" data-pscope="one" class="${sc0 === "one" ? "on" : ""}">${esc(s.scope_one)}</button></div>` : ""}
-        ${Object.keys(p).map(k => typeof p[k] === "string" ? (DOOR_OPTIONS[k] ? `<label class="c3-row"><span>${esc(s["p_" + k] || k)}</span><select data-p="libw" data-k="${k}">${DOOR_OPTIONS[k].map(v => `<option value="${v}"${p[k] === v ? " selected" : ""}>${esc(s["opt_" + k + "_" + v] || v)}</option>`).join("")}</select></label>` : "")
+        ${shownSizes(p).map(k => typeof p[k] === "string" ? (DOOR_OPTIONS[k] ? `<label class="c3-row"><span>${esc(s["p_" + k] || k)}</span><select data-p="libw" data-k="${k}">${DOOR_OPTIONS[k].map(v => `<option value="${v}"${p[k] === v ? " selected" : ""}>${esc(s["opt_" + k + "_" + v] || v)}</option>`).join("")}</select></label>` : "")
           : `<label class="c3-row"><span>${esc(s["p_" + k] || k)}${COUNTS.includes(k) ? "" : ` <small>${esc(ed.unit)}</small>`}</span><input data-p="lib" data-k="${k}" type="text" inputmode="decimal" value="${COUNTS.includes(k) ? p[k] : U.show(p[k], ed.unit, ui)}"></label>`).join("")}
         ${(() => { const g = ed.guestOffsets(o.id); return g ? `<label class="c3-row"><span>${esc(s.off_left)} <small>${esc(ed.unit)}</small></span><input data-p="gleft" type="text" inputmode="decimal" value="${U.show(g.left, ed.unit, ui)}"></label><label class="c3-row"><span>${esc(s.off_right)} <small>${esc(ed.unit)}</small></span><input data-p="gright" type="text" inputmode="decimal" value="${U.show(g.right, ed.unit, ui)}"></label>` : ""; })()}
-        ${o.kind === "window" || o.kind === "door" ? `<p class="c3-muted">${esc(s.head_h)} ${U.show((o.kind === "window" ? p.sill || 0 : 0) + (p.height || 0), ed.unit, ui)} ${esc(ed.unit)}</p>` : ""}`;
+        ${o.kind === "window" || o.kind === "door" ? `<p class="c3-muted">${esc(s.head_h)} ${U.show((o.kind === "window" ? (p.sill || 0) + (p.floor || 0) : 0) + (p.height || 0), ed.unit, ui)} ${esc(ed.unit)}</p>` : ""}`;
       props.innerHTML = html; return;
     }
     if (isC) {
-      html += `${triple("pos", s.position, o.pos)}<p class="c3-muted">${esc(countKinds(o))}</p><p class="c3-muted">${esc(tips.breakapart[1])}</p>`;
+      html += `${triple("pos", s.position, o.pos)}${turnField(o)}<p class="c3-muted">${esc(countKinds(o))}</p><p class="c3-muted">${esc(tips.breakapart[1])}</p>`;
       props.innerHTML = html; return;
     }
     if (R.isSized(o.recipe)) {
-      const r = o.recipe, p = r.params, spec = R.RECIPES[r.type], ms = R.measures(r), LBL = { length: s.sz_length, height: s.sz_height, thickness: s.sz_thickness, width: s.sz_width, depth: s.sz_depth, rise: s.sz_rise, run: s.sz_run, landing: s.sz_landing, pitch: s.sz_pitch, overhang: s.sz_overhang, parapet: s.sz_parapet };
+      const r = o.recipe, p = r.params, spec = R.RECIPES[r.type], ms = r.type === "room" ? roomMeasures(o) : R.measures(r), LBL = { length: s.sz_length, height: s.sz_height, thickness: s.sz_thickness, width: s.sz_width, depth: s.sz_depth, rise: s.sz_rise, run: s.sz_run, landing: s.sz_landing, pitch: s.sz_pitch, overhang: s.sz_overhang, parapet: s.sz_parapet };
       const piece = r.type === "wall" ? (p.path.length === 2 && !p.closed ? ["length", "height"] : ["height"]) : r.type === "room" || r.type === "column" ? ["height"]
         : r.type === "stairs" ? ["rise", "run", "width", "landing"] : r.type === "roof" ? ["pitch", "overhang", "thickness", "parapet"] : [];
       // a choice among words: a stair's shape, a roof's form, a wall's side
       const pick = (k, opts2) => `<label class="c3-row"><span>${esc(s["sz_" + k])}</span><select data-p="sizedpick" data-k="${k}">${opts2.map(v => `<option value="${v}"${(p[k] || opts2[0]) === v ? " selected" : ""}>${esc(s[k + "_" + v])}</option>`).join("")}</select></label>`;
       const picks = r.type === "stairs" ? pick("shape", ["straight", "L", "U"]) + pick("rail", ["bars", "glass"]) : r.type === "roof" ? pick("form", ["flat", "shed", "gable", "hip"]) : r.type === "wall" && !p.closed ? pick("justify", ["axis", "left", "right"]) : "";
-      // a stair: its risers and treads, and whether 2R + G is within 60-65 cm (green) or not (red)
-      const stairLine = r.type === "stairs" ? `<p class="${ms.ok ? "c3-good" : "c3-bad"}">${esc(s.stair_line.replace("{n}", ms.risers).replace("{r}", U.show(ms.riser, "cm", ui, 1)).replace("{g}", U.show(ms.tread, "cm", ui, 1)).replace("{b}", U.show(ms.blondel, "cm", ui, 1)))}</p>` : "";
+      // a stair: each of its figures with its limit, and a mark (colour is not alone): right, to be looked at, wrong
+      const stairLine = r.type === "stairs" ? stairLimitsHtml(o, ms) : "";
       const sc0 = paramScope || (twins > 1 && K.KINDS[K.kindOf(o.kind)].together ? "all" : "one");
       const field = (k, v) => k === "pitch" ? `<label class="c3-row"><span>${esc(LBL[k])} <small>°</small></span><input data-p="sized" data-k="${k}" type="text" inputmode="decimal" value="${U.show(v || 0, "cm", ui, 1)}"></label>`
         : `<label class="c3-row"><span>${esc(LBL[k])} <small>${esc(ed.unit)}</small></span><input data-p="sized" data-k="${k}" type="text" inputmode="decimal" value="${U.show(v || 0, ed.unit, ui)}"></label>`;
       html += `<label class="c3-row"><span>${esc(s.color)}</span><input data-p="color" type="color" value="${o.color}" data-tip="color"></label>
-        ${triple("pos", s.position, o.pos)}
+        ${triple("pos", s.position, o.pos)}${r.type === "stairs" || r.type === "column" ? turnField(o) : ""}
         <h3 class="c3-sub">${esc(s.sizes)} <small>${esc(s.sized_note)}</small></h3>
         ${picks}${piece.map(k => field(k, ms[k] != null ? ms[k] : p[k])).join("")}${stairLine}
         <h3 class="c3-sub">${esc(s.type)} <small>${twins > 1 ? esc(s.twins_n.replace("{n}", twins)) : esc(s.twin_none)}</small></h3>
         ${twins > 1 && spec.perType.length ? `<div class="c3-seg" data-tip="scope"><span>${esc(s.scope_q)}</span><button type="button" data-pscope="all" class="${sc0 === "all" ? "on" : ""}">${esc(s.scope_all)}</button><button type="button" data-pscope="one" class="${sc0 === "one" ? "on" : ""}">${esc(s.scope_one)}</button></div>` : ""}
         ${spec.perType.map(k => field(k, p[k])).join("")}
         ${r.type === "wall" ? wallDressHtml(p) : ""}
+        ${r.type === "wall" && p.path.length > 2 ? `<p class="c3-muted">${esc(s.split_note)}</p><button type="button" class="c3-mini" data-act="splitwall">${esc(s.split_go)}</button>` : ""}
         <p class="c3-muted">${ms.length != null && !piece.includes("length") ? esc(s.sz_length) + " " + U.show(ms.length, ed.unit, ui) + " " + ed.unit + " · " : ""}${ms.area != null ? esc(s.sz_area) + " " + areaText(ms.area) + " · " : ""}${ms.volume != null ? esc(s.sz_volume) + " " + volText(ms.volume) : ""}</p>`;
       props.innerHTML = html; return;
     }
@@ -1077,6 +1519,13 @@ export function createUI(root, opts) {
       <p class="c3-solid ${closed ? "ok" : "bad"}">${esc(closed ? s.solid_ok : s.solid_bad.replace("{n}", open))}${closed ? "" : ` <button type="button" class="c3-mini" data-act="repair" data-tip="repair">${esc(tips.repair[0])}</button>`}</p>
       ${o.wasSized ? `<p class="c3-muted">${esc(s.was_sized)} <button type="button" class="c3-mini" data-act="backsized" data-tip="backsized">${esc(s.back_sized)}</button></p>` : ""}`;
     props.innerHTML = html;
+  }
+  // the limits of a stair where it stands (recipes.js STAIR; its use and the building's lift: audit.js). In a
+  // lesson and in a frame the riser is held to 18, as the stair makes itself
+  function stairLimitsHtml(o, ms) {
+    const taught = opts.embed || isLesson(), a = ed.scene.doc?.audit, lim = R.stairLimits(AR.stairUse(ed.scene, o), taught || !!(a && a.lift)), cm = (x) => U.show(x, "cm", ui, 1), mt = (x) => (x / 100).toFixed(2).replace(".", ui === "tr" ? "," : ".") + " m", max = (x) => s.lim_max.replace("{l}", x), min = (x) => s.lim_min.replace("{l}", x);
+    const line = (label, v, limit, state) => `<tr><td>${esc(label)} <small>${esc(limit)}</small></td><td><b class="${{ ok: "c3-good", warn: "c3-warn", bad: "c3-bad" }[state]}">${esc(v)} ${{ ok: "✓", warn: "!", bad: "✕" }[state]}</b></td></tr>`, ok = (x, soft) => (x ? "ok" : soft ? "warn" : "bad");
+    return `<table class="c3-table c3-stairfig">${line(s.st_riser.replace("{n}", ms.risers), cm(ms.riser) + " cm", max(cm(lim.riser)), ok(ms.riser <= lim.riser + 0.05, lim.soft && ms.riser <= R.STAIR.riserLift + 0.05))}${line(s.st_tread, cm(ms.tread) + " cm", min(lim.tread), ok(ms.tread >= lim.tread - 0.05))}${line("2R+G", cm(ms.blondel) + " cm", lim.lo + "-" + lim.hi, ok(ms.blondel >= lim.lo - 0.05 && ms.blondel <= lim.hi + 0.05))}${line(s.sz_width, mt(ms.width), min(mt(lim.width)), ok(ms.width >= lim.width - 0.05))}</table>`;
   }
   // what a wall is made of and finished with: its core, each face's layers, the paint; a section of them
   function wallDressHtml(p) {
@@ -1144,6 +1593,16 @@ export function createUI(root, opts) {
     else { paramScope = b.dataset.pscope; drawProps(); }
   });
   ed.on("select", () => { paramScope = null; });
+  // the storey things belong to, to be changed (not for a guest of a wall, a part, or what belongs to the plot)
+  const IN_STOREY = new Set(["wall", "slab", "room", "column", "beam", "stairs", "roof", "furniture", "plant", "object", "shape", "group", "assembly"]);
+  function storeyField(objs) {
+    const sts = ed.scene.objects.filter(x => x.kind === "storey").sort((a, b) => (b.elevation || 0) - (a.elevation || 0)), par = (o) => ed.scene.objects.find(x => x.id === o.parent);
+    if (opts.embed || !sts.length || !objs.length || !objs.every(o => IN_STOREY.has(o.kind) && !o.host && (!o.parent || par(o)?.kind === "storey"))) return "";
+    const at = [...new Set(objs.map(o => o.parent || ""))], one = at.length === 1 ? at[0] : null;
+    return `<label class="c3-row" data-tipraw="${esc(s.storey_of_tip)}"><span>${esc(s.storey_of)}</span><select data-p="storeyof">${one == null ? `<option value="?" selected>${esc(s.storey_mixed)}</option>` : ""}${sts.map(x => `<option value="${x.id}"${one === x.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}<option value=""${one === "" ? " selected" : ""}>${esc(s.storey_none)}</option></select></label>`;
+  }
+  // how far it is turned seen from above
+  const turnField = (o) => (o.kind === "storey" ? "" : `<label class="c3-row"><span>${esc(s.rotation)}</span><input data-p="turn" type="text" inputmode="decimal" value="${fmt(Math.round((((o.rot[2] % 360) + 360) % 360) * 100) / 100).replace(".", ui === "tr" ? "," : ".")}"></label>`);
   function triple(key, label, v) {
     const dec = (x) => (key === "rot" ? fmt(x).replace(".", ui === "tr" ? "," : ".") : U.show(x, ed.unit, ui));
     const axes = ["X", "Y", "Z"];
@@ -1152,15 +1611,31 @@ export function createUI(root, opts) {
   props.addEventListener("change", (e) => {
     const inp = e.target, p = inp.dataset.p, sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : [];
     if (!p) return;
+    if (p === "storeyof") { if (inp.value !== "?" && !ed.toStorey([...new Set(sel.map(x => x.id))], inp.value)) drawProps(); return; }
     if (p === "wtype") { ed.setWallOpts({ type: inp.value }); drawProps(); return; }
     if (p === "wthick") { const v = U.parseLength(inp.value, ed.unit); if (v != null && v > 0) ed.setWallOpts({ thickness: v }); drawProps(); return; }
+    if (p === "plopt") {
+      const k = inp.dataset.k, v = DOOR_OPTIONS[k] || k === "shape" ? inp.value : k === "panes" ? Math.max(1, Math.min(6, Math.round(U.parseNumber(inp.value) || 0))) : U.parseLength(inp.value, ed.unit);
+      if (v != null && (typeof v === "string" || v > 0 || (k === "sill" && v === 0))) (ed.tool === "column" ? ed.setColumnOpts : ed.setPlaceOpts)({ [k]: v }); else toast(s.bad_size, true);
+      drawProps(); return;
+    }
     if (p === "parcel") {
-      const k = inp.dataset.k, LEN = ["front", "side", "rear", "hmax"], v = LEN.includes(k) ? U.parseLength(inp.value, ed.unit) : U.parseNumber(inp.value);
-      if (v != null && v >= 0 && sel.length) ed.setRecipeParams(sel[0].id, { [k]: k === "frontEdge" ? Math.round(v) : v });
+      // (an empty limit is no limit, an empty kot follows the ground; a corner plot has two edges on roads)
+      const k = inp.dataset.k, open = ["taks", "kaks", "hmax", "kot"].includes(k), v = !inp.value.trim() ? null : ["front", "side", "rear", "hmax", "kot"].includes(k) ? U.parseLength(inp.value, ed.unit) : U.parseNumber(inp.value);
+      if (!sel.length) return;
+      if (k === "frontEdge") { const on = [...props.querySelectorAll('[data-k="frontEdge"]:checked')].map(x => Number(x.value)); ed.setRecipeParams(sel[0].id, { frontEdge: on.length > 1 ? on : on[0] ?? null }); }
+      else if (!inp.value.trim() ? open : v != null && (v >= 0 || k === "kot")) ed.setRecipeParams(sel[0].id, { ...(["front", "side", "rear"].includes(k) ? { assumed: null } : {}), [k]: open && k !== "kot" && !(v > 0) ? null : v });
       drawProps(); return;
     }
     if (p === "sizedpick") { if (sel.length) ed.setSized(sel[0].id, { [inp.dataset.k]: inp.value }, "one"); return; }
-    if (p === "north") { const v = U.parseNumber(inp.value); if (v != null) ed.setNorth(v); return; }
+    if (p === "many") {
+      const k = inp.dataset.k, v = U.parseLength(inp.value, ed.unit), ids = sel.map(x => x.id);
+      if (v == null || v < 0 || (v === 0 && k !== "sill")) { drawProps(); toast(s.bad_size, true); return; }
+      // (a sill moves its own window)
+      if (k === "sill") { ed.oneStep(() => ids.forEach(id => ed.setItemParams(id, { sill: v }, "one"))); ed.select(ids); } else ed.setSizeMany(ids, { [k]: v });
+      return;
+    }
+    if (p === "north") { const v = U.parseNumber(inp.value); if (!inp.value.trim()) { if (ed.northGiven) ed.setNorth(null); return; } if (v != null) ed.setNorth(v); return; }
     if (p === "gleft" || p === "gright") { const v = U.parseLength(inp.value, ed.unit); if (v != null && sel.length) ed.setGuestOffset(sel[0].id, p === "gleft" ? "left" : "right", v); return; }
     if (p === "centre") {
       const vals = [...props.querySelectorAll('[data-p="centre"]')].map(x => U.parseLength(x.value, ed.unit));
@@ -1174,7 +1649,7 @@ export function createUI(root, opts) {
     if (p === "color") { ed.edit(o.id, (x) => { x.color = inp.value; }); return; }
     if (p === "elevation" || p === "sheight") {
       const v = U.parseLength(inp.value, ed.unit);
-      if (v == null) { drawProps(); return; }
+      if (v == null) { drawProps(); toast(s.bad_size, true); return; }
       // the storeys above follow (a chain), and what reached the slab above grows with it
       if (p === "sheight") ed.setStorey(o.id, { height: v });
       else ed.setStorey(o.id, { elevation: v });
@@ -1182,7 +1657,7 @@ export function createUI(root, opts) {
     }
     if (p === "sized") {
       const k = inp.dataset.k, v = k === "pitch" ? U.parseNumber(inp.value) : U.parseLength(inp.value, ed.unit);
-      if (v == null || v < 0 || (v === 0 && !["landing", "parapet", "overhang"].includes(k))) { drawProps(); return; }
+      if (v == null || v < 0 || (v === 0 && !["landing", "parapet", "overhang"].includes(k))) { drawProps(); toast(s.bad_size, true); return; }
       const r = o.recipe, spec = R.RECIPES[r.type], scope = paramScope || (ed.instancesOf(o) > 1 && K.KINDS[K.kindOf(o.kind)].together ? "all" : "one");
       if (k === "length") {
         // the wall's far end moves along it
@@ -1193,9 +1668,9 @@ export function createUI(root, opts) {
     }
     if (p === "libw") { ed.setItemParams(o.id, { [inp.dataset.k]: inp.value }, paramScope || (ed.instancesOf(o) > 1 ? "all" : "one")); return; }
     if (p === "lib") {
-      const k = inp.dataset.k, COUNTS = ["panes", "seats", "doors", "shelves", "steps"];
+      const k = inp.dataset.k, COUNTS = ["panes", "seats", "doors", "shelves", "steps", "seed"];
       const v = COUNTS.includes(k) ? num(inp.value) : U.parseLength(inp.value, ed.unit);
-      if (v == null || v <= 0) { drawProps(); return; }
+      if (v == null || v < 0 || (v === 0 && k !== "seed")) { drawProps(); toast(s.bad_size, true); return; }
       ed.setItemParams(o.id, { [k]: v }, paramScope || (ed.instancesOf(o) > 1 ? "all" : "one"));
       return;
     }
@@ -1213,8 +1688,9 @@ export function createUI(root, opts) {
     if (p === "ctype") { ed.setCurveProps(o.id, { type: inp.value }); return; }
     if (p === "cseg") { const n = Math.max(1, Math.min(64, Math.round(Number(inp.value) || 8))); ed.setCurveProps(o.id, { seg: n }); return; }
     if (p === "cclosed") { ed.setCurveProps(o.id, { closed: inp.checked }); return; }
+    if (p === "turn") { const v = inp.value.trim() ? num(inp.value) : null; if (v == null) drawProps(); else if (Math.abs(v - o.rot[2]) > 1e-6) ed.rotateBy("z", v - o.rot[2], o.id); return; }
     const vals = [...props.querySelectorAll(`[data-p="${p}"]`)].map(x => (p === "rot" ? num(x.value) : U.parseLength(x.value, ed.unit)));
-    if (vals.some(x => x == null)) { drawProps(); return; }
+    if (vals.some(x => x == null)) { drawProps(); toast(s.bad_size, true); return; }
     // a thing with parts or guests moves and turns with them
     if (p === "pos") { ed.moveBy(M.sub(vals, o.pos), o.id); return; }
     if (p === "rot" && (K.KINDS[K.kindOf(o.kind)].container || ed.scene.objects.some(x => x.host === o.id))) { [0, 1, 2].forEach(i => { if (vals[i] !== o.rot[i]) ed.rotateBy("xyz"[i], vals[i] - o.rot[i], o.id); }); return; }
@@ -1225,18 +1701,28 @@ export function createUI(root, opts) {
 
   // ---------- tools a lesson allows (data-tools) ----------
   // the tool set chosen in the toolbar (kept in this browser); a lesson's own tools come first
-  let lessonTools = null, toolset = TOOLSETS[localStore("toolset")] !== undefined ? localStore("toolset") : "arch";
+  let lessonTools = null, toolset;
+  const storedSet = () => (TOOLSETS[localStore("toolset")] !== undefined ? localStore("toolset") : "arch");
+  toolset = storedSet();
   const setSel = $(".c3-set");
   setSel.value = toolset;
-  setSel.addEventListener("change", () => { toolset = setSel.value; if (!opts.embed) localStore("toolset", toolset); limitTools(lessonTools); ed.canvas.focus({ preventScroll: true }); });
-  function limitTools(allow) {
+  setSel.addEventListener("change", () => { toolset = setSel.value; if (!opts.embed && !lessonAll) localStore("toolset", toolset); limitTools(lessonTools); ed.canvas.focus({ preventScroll: true }); });
+  // (a lesson that names no tools has them all, whatever set the reader works with)
+  let lessonAll = false;
+  function limitTools(allow, lesson = lessonAll) {
+    const all = !!lesson && !(allow && allow.length); if (all !== lessonAll) { lessonAll = all; if (all && toolset !== "all") { toolset = "all"; setSel.value = "all"; } else if (!all) { toolset = opts.embed ? "arch" : storedSet(); setSel.value = toolset; } }
     lessonTools = allow && allow.length ? allow : null;
     // a lesson's tools, else the chosen set (all: everything)
     const set = lessonTools ? new Set(lessonTools) : TOOLSETS[toolset] ? new Set(TOOLSETS[toolset]) : null;
+    // a frame with no tools named keeps the toolbar it was published with
+    if (opts.embed && !lessonTools && set) { PLACE.forEach(k => set.delete(k)); if (toolset === "arch") set.delete("parcel"); }
     setSel.hidden = !!lessonTools;
     // the selection modes (object, face, edge, point) only with every tool shown, or when a lesson names them
     $(".c3-modes").hidden = !!set && !(lessonTools && lessonTools.some(a => a.startsWith("mode")));
-    $$(".c3-tools .c3-b").forEach(b => { b.hidden = !!set && !set.has(b.dataset.act) && b.dataset.act !== "select"; });
+    ed.wholeOnly = $(".c3-modes").hidden && !lessonTools && !opts.embed;
+    $$(".c3-tools .c3-b").forEach(b => { b.hidden = (!!set && !set.has(b.dataset.act) && b.dataset.act !== "select") || (!set && !!opts.embed && PLACE.includes(b.dataset.act)); });
+    // (the lessons already out call extrude "Uzat"; with "extend" beside it that would be two of one name)
+    { const x = $('.c3-tools [data-act="extrude"] span'); if (x) x.textContent = lessonTools && !set.has("extend") ? s.extrude_lesson : tips.extrude[0].replace(/ \(.*\)$/, ""); }
     $$(".c3-tools hr").forEach(h => {
       let n = h.nextElementSibling, any = false;
       while (n && n.tagName !== "HR") { if (!n.hidden) any = true; n = n.nextElementSibling; }
@@ -1247,6 +1733,7 @@ export function createUI(root, opts) {
     opts.allowed = (a) => !keys || keys.has(a) || a === "select" || a.startsWith("mode_") || a.startsWith("view_") || a === "frame";
     // a lesson that gives its tools: "Kat ekle" only when it names it
     $(".c3-addstorey").hidden = !!lessonTools && !lessonTools.includes("addstorey");
+    lessonNow();
   }
 
   // ---------- the task ----------
@@ -1270,6 +1757,7 @@ export function createUI(root, opts) {
     $(".c3-restart").hidden = !start || taskEl.hidden;
     shown = false; lastOk = null;
     resEl.innerHTML = ""; resEl.className = "c3-result";
+    lessonNow();
     ed.resize();
     runChecks();
     // area and zoning rules need the geometry engine: loaded, then checked again
@@ -1303,7 +1791,13 @@ export function createUI(root, opts) {
   ed.setMode("object");
   drawList(); drawProps();
   $('[data-act="undo"]').disabled = $('[data-act="redo"]').disabled = true;
-  return { ed, setTask, setStart, runChecks, limitTools, toast, state, shapeNames, drawSteps, setOpenLink(href) { const a = $(".c3-open"); if (a) a.href = href; },
+  ctx = { ed, ui, s, tips, root, view, opts, dock, ...extra, toast, esc, icon, shapeNames, fileBase, drawProps, showProps, freeView, drawList, areaText, volText, kotText, sizeText, download: X.download, runStep, phaseLabel, allowed, reportExport, get lesson() { return isLesson(); }, ready: false };
+  // (project.js: the first page's card)
+  ctx.openExample = openExample; ctx.examples = EXAMPLES; ctx.phaseWhy = tlWhy;
+  // when they are in: the old buttons for the docks that are not there, and the properties with the new sections
+  if (!opts.embed) ctx.loading = loadFeatures(ctx).then(() => { featuresIn = true; showOld(); drawList(); drawProps(true); });
+  showOld();
+  return { ed, ctx, setTask, setStart, runChecks, limitTools, toast, state, shapeNames, drawSteps, setOpenLink(href) { const a = $(".c3-open"); if (a) a.href = href; },
     get checked() { return shown; }, set checked(v) { shown = !!v; } };
 }
 

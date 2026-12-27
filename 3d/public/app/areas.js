@@ -9,6 +9,9 @@
 import * as M from "./mesh.js";
 import * as R from "./recipes.js";
 import { worldPoints, matrixOf, storeyOf, ancestors } from "./scene.js";
+import { classify } from "./classify.js";
+export { classify };
+import { heightAt } from "./shape.js";
 import { load } from "./boolean.js";
 import { Vector3 } from "../vendor/three/three.module.js";
 
@@ -27,7 +30,8 @@ const BOUNDS = new Set(["wall", "column"]);
 // what a gross area is made of, besides the walls and what they enclose: slabs, and massing
 // shapes that stand by themselves (not the parts of a chair)
 const loose = (scene, o) => { const p = scene.objects.find(x => x.id === o.parent); return !p || p.kind === "storey" || p.kind === "building"; };
-const isFloor = (scene, o) => o.kind === "slab" || (o.kind === "shape" && loose(scene, o));
+// (one its reader called site works, an open terrace on the ground, is none of the building's)
+const isFloor = (scene, o) => (o.kind === "slab" || (o.kind === "shape" && loose(scene, o))) && !(o.data && o.data.site === true);
 
 // ---------- small plane geometry ----------
 const area2 = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
@@ -57,7 +61,7 @@ export function inPoly(p, poly, tol = 0) {
 // seen from above, exactly by the faces that look up, so this is its true outline (a box, an L, a
 // gable, a wall with a door or a window in it: the opening does not show from above).
 // -> [[outer, hole, ...], ...], one polygon a face, not merged (the engine merges them)
-function upFaces(o) {
+export function upFaces(o) {
   const mesh = o.mesh && o.mesh.f.length ? o.mesh : R.isSized(o.recipe) ? R.make(o.recipe) : null;
   if (!mesh || !mesh.f.length) return [];
   const v = mesh === o.mesh ? worldPoints(o) : worldPoints({ ...o, mesh });
@@ -151,14 +155,26 @@ function roomHeight(o) {
   const b = M.bounds(worldPoints(o));
   return b.hi[2] - b.lo[2];
 }
+// a room's clear height: from its finished floor to its finished ceiling (its own layers, those that are not
+// hidden); without layers the room as drawn. lo, hi: the two levels in the world. Every list, sheet, panel and file
+// says this one height
+export function roomClear(scene, o) {
+  const raw = roomHeight(o), base = o.recipe && o.recipe.type === "room" ? new Vector3(0, 0, 0).applyMatrix4(matrixOf(o)).z : o.mesh.v.length ? M.bounds(worldPoints(o)).lo[2] : o.pos[2];
+  let lo = base, hi = base + raw, ceil = Infinity;
+  for (const x of scene.objects) if (x.kind === "layer" && x.parent === o.id && (x.part === "floor" || x.part === "plaster") && x.mesh.v.length && !x.hidden) {
+    const b = M.bounds(worldPoints(x)); if (x.part === "floor") lo = Math.max(lo, b.hi[2]); else ceil = Math.min(ceil, b.lo[2]);
+  }
+  if (Number.isFinite(ceil)) hi = ceil;
+  return { lo, hi, height: hi - lo, raw, base };
+}
 // 3. -> {rows: [{id, name, storey, storeyId, area, height, volume}], storeys: [{id, name, elevation,
 // count, area, volume}] (by level, rooms on no storey under id ""), total: {count, area, volume}}
-// area cm², height cm, volume cm³ (net: area × height for a sized room, else the solid's volume)
+// area cm², height cm (clear), volume cm³ (net: area × height; a free solid's own less what floor and ceiling take)
 export function roomTable(scene) {
   const rows = scene.objects.filter(o => o.kind === "room").map(o => {
-    const st = storeyOf(scene, o), area = roomArea(o), height = roomHeight(o);
+    const st = storeyOf(scene, o), area = roomArea(o), { height, raw } = roomClear(scene, o);
     const sized = o.recipe && o.recipe.type === "room";
-    const volume = sized || !M.isClosed(o.mesh) ? area * height : Math.abs(M.volume({ v: worldPoints(o), f: o.mesh.f }));
+    const volume = sized || !M.isClosed(o.mesh) ? area * height : Math.abs(M.volume({ v: worldPoints(o), f: o.mesh.f })) - area * (raw - height);
     return { id: o.id, name: o.name, storey: st ? st.name : "", storeyId: st ? st.id : "", area, height, volume };
   });
   const by = new Map();
@@ -200,6 +216,59 @@ export function grossOutline(scene, storeyId) {
   try { return pieces(grossSection(w, scene, storeyId, made), made).map(({ outline, holes, area }) => ({ outline, holes, area })); } finally { freeAll(made); }
 }
 
+// The same for a slab to be laid: columns a little wider than the wall leave no teeth in its edge (steps out of
+// less than TOOTH). A free end of a wall stays
+const TOOTH = 6;
+// (at an inner corner the column's corner stands in the corner itself: the two faces are carried on to meet)
+function squareCorners(p) {
+  const n = p.length, L = p.map((a, i) => { const b = p[(i + 1) % n]; return Math.hypot(b[0] - a[0], b[1] - a[1]); }), out = [];
+  const first = L.findIndex(l => l >= TOOTH); if (first < 0) return p;
+  for (let s = 0; s < n;) {
+    const i = (first + s) % n; let k = 1; while (k < n && L[(i + k) % n] < TOOTH) k++;
+    const a = p[i], b = p[(i + 1) % n], c = p[(i + k) % n], d = p[(i + k + 1) % n], r = [b[0] - a[0], b[1] - a[1]], q = [d[0] - c[0], d[1] - c[1]], den = r[0] * q[1] - r[1] * q[0];
+    if (k > 1 && Math.abs(den) > 0.5 * Math.hypot(...r) * Math.hypot(...q)) { const t = ((c[0] - a[0]) * q[1] - (c[1] - a[1]) * q[0]) / den; out.push([a[0] + r[0] * t, a[1] + r[1] * t]); }
+    else for (let j = 1; j <= k; j++) out.push(p[(i + j) % n]);
+    s += k;
+  }
+  return out;
+}
+export function floorOutline(scene, storeyId) {
+  const w = engine(), made = [];
+  try {
+    const g = grossSection(w, scene, storeyId, made); if (g.isEmpty()) return [];
+    const open = (s, d) => keep(made, keep(made, s.offset(-d, "Miter")).offset(d, "Miter"));
+    const body = open(g, 30), rest = open(keep(made, g.subtract(body)), TOOTH / 2), all = rest.isEmpty() ? body : keep(made, body.add(rest));
+    return pieces(body.isEmpty() ? g : keep(made, all.simplify(0.05)), made).map(({ outline, holes, area }) => ({ outline: squareCorners(outline), holes, area }));
+  } finally { freeAll(made); }
+}
+
+// what the walls and columns of a storey close in, without its slabs (a balcony is outside); none before ready()
+export function shellOf(scene, storeyId) { try { return grossOutline({ objects: scene.objects.filter(o => o.kind === "storey" || o.kind === "wall" || o.kind === "column") }, storeyId); } catch { return []; } }
+export const inShell = (shell, q) => shell.some(p => inPoly(q, p.outline) && !p.holes.some(h => inPoly(q, h)));
+// at a place in a wall T thick, across it n: is one side in the building and the other out of it?
+export function oneSideOut(shell, at, n, T) { const d = T / 2 + 15, side = [1, -1].map(k => inShell(shell, [at[0] + n[0] * d * k, at[1] + n[1] * d * k])); return side[0] !== side[1]; }
+
+// The true outline from above, notches and all, as loops [outer, hole, ...] (even-odd: an L stays an L, a yard is a
+// hole). of a storey: its walls and columns with what they close in (walls that close nothing: with its slabs);
+// skip(o): left out. coverOutline: of these things
+export function wallsOutline(scene, storeyId, skip = () => false) {
+  const w = engine(), made = [], sc = { ...scene, objects: scene.objects.filter(o => !BOUNDS.has(o.kind) && !isFloor(scene, o) || !skip(o)) };
+  try {
+    const walls = boundsOf(w, sc, storeyId, made), rooms = enclosed(w, walls, made).map(p => p.part);
+    return loopsOf(rooms.length ? keep(made, w.CrossSection.union([walls, ...rooms])) : walls.isEmpty() ? walls : grossSection(w, sc, storeyId, made), made);
+  } finally { freeAll(made); }
+}
+export function coverOutline(objs) {
+  const w = engine(), made = [];
+  try { return loopsOf(keep(made, keep(made, section(w, objs.flatMap(upFaces), made).offset(GAP / 2, "Miter")).offset(-GAP / 2, "Miter")), made); } finally { freeAll(made); }
+}
+const loopsOf = (s, made) => (s.isEmpty() ? [] : pieces(keep(made, s.simplify(0.1)), made).flatMap(p => [p.outline, ...p.holes.filter(h => polyArea(h) > 1e4)]));
+
+// what a stair is for (o.data.use): inside a dwelling, shared by dwellings, elsewhere. When it says nothing: in a
+// building of up to three storeys it is taken for one inside a dwelling
+export const STAIR_USES = ["konut_ici", "ortak", "diger"];
+export function stairUse(scene, o) { const said = o.data && o.data.use; return STAIR_USES.includes(said) ? said : scene.objects.filter(x => x.kind === "storey" && (x.elevation || 0) > -1).length > 3 ? "ortak" : "konut_ici"; }
+
 // ---------- parcel and imar ----------
 // the parcel's outline in the world (its recipe's outline is in its own coordinates)
 export function parcelOutline(p) {
@@ -237,17 +306,79 @@ export function buildable(outline, { front = 0, side = 0, rear = 0, frontEdge = 
   });
   return { pts, edges };
 }
-// the storeys at or above the parcel's level, lowest first
-function storeysAbove(scene, level) {
-  return scene.objects.filter(o => o.kind === "storey" && (o.elevation || 0) >= level - 1).sort((a, b) => (a.elevation || 0) - (b.elevation || 0));
+// which way an edge of a plot (or a facade) looks: 0 north, 1 north-east, ... 7 north-west; north as in scene.north
+export const FACING = { tr: ["kuzey", "kuzeydoğu", "doğu", "güneydoğu", "güney", "güneybatı", "batı", "kuzeybatı"], en: ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"] };
+export function edgeFacing(outline, i, north = 0) {
+  const a = outline[i], b = outline[(i + 1) % outline.length], s = area2(outline) > 0 ? 1 : -1, nx = (b[1] - a[1]) * s, ny = -(b[0] - a[0]) * s;
+  return ((Math.round((Math.atan2(nx, ny) * 180 / Math.PI - north) / 45) % 8) + 8) % 8;
 }
-// 5. -> {parcelArea (cm²), footprint (cm²: the ground storey's gross area), taks, kaks, height (cm, the
-// building's highest point over the parcel's level), level, buildable: [[x, y], ...], edges,
-// setbacksOk, outside: [names of what crosses the setbacks], storeys: [{id, name, area}],
-// limits: {taks, kaks, hmax}, ok: {taks, kaks, hmax, setbacks}}, or null when there is no parcel.
-// parcelId empty: the first parcel. The building: everything but parcels, terrain, guides, rooms and
-// plants. Its gross area (KAKS) adds up the storeys at or above the parcel's level (no basements);
-// with no storeys, what stands on the ground counts once.
+// The storeys, lowest first, and whether each one counts in TAKS and KAKS: one whose ceiling is over the
+// plot's level does (a basement wholly under it does not), unless its own o.data.emsal says "evet" or
+// "hayır" -> [{st, counted, why: "over" | "under" | "evet" | "hayir"}]
+export function countedStoreys(scene, level) {
+  return scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0)).map(st => {
+    const said = st.data && st.data.emsal, over = (st.elevation || 0) + (st.height || 300) > level + 1;
+    return said === "evet" ? { st, counted: true, why: "evet" } : said === "hayır" ? { st, counted: false, why: "hayir" } : { st, counted: over, why: over ? "over" : "under" };
+  });
+}
+// the ground under a plan point: the highest terrain there -> (x, y) => z, or null where there is none
+export function groundOf(scene) {
+  const ts = scene.objects.filter(o => o.kind === "terrain" && o.mesh && o.mesh.f.length).map(o => { const m = { v: worldPoints(o), f: o.mesh.f }; return { m, tris: M.triangulate(m), b: M.bounds(m.v) }; });
+  return (x, y) => { let best = null; for (const g of ts) { if (x < g.b.lo[0] || x > g.b.hi[0] || y < g.b.lo[1] || y > g.b.hi[1]) continue; const h = heightAt(g.m, x, y, g.tris); if (h !== null && (best === null || h > best)) best = h; } return best; };
+}
+// the level a plot lies at when it is drawn: the ground at the middle of its road's edge, else 0
+export function plotLevel(scene, outline, frontEdge = 0) {
+  const i = Math.max(0, Math.round(Number(Array.isArray(frontEdge) ? frontEdge[0] : frontEdge)) || 0) % outline.length, a = outline[i], b = outline[(i + 1) % outline.length];
+  return groundOf(scene)((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) ?? 0;
+}
+// What a plot's figures are about: the things of the building with the owner a reader would name. Site works
+// (a garden wall, a road: classify.js, o.data.site), temporary works, the ground, helpers and air are not.
+// -> {parts: [{o, owner}], left: [owner, ...] (loose things taken for site works without anyone saying so)}
+export function buildingOf(scene, cls = classify(scene)) {
+  const by = new Map(scene.objects.map(o => [o.id, o])), parts = [], left = new Set();
+  for (const o of scene.objects) {
+    if (!o.mesh || !o.mesh.f.length || NOT_BUILDING.has(o.kind) || ancestors(scene, o).some(a => NOT_BUILDING.has(a.kind))) continue;
+    const c = cls.get(o.id), owner = by.get(c.owner) || o;
+    if (c.temporary) continue;
+    if (c.cat !== "site") parts.push({ o, owner });
+    else if (!c.storeyId && !(owner.data && typeof owner.data.site === "boolean")) left.add(owner);
+  }
+  return { parts, left: [...left] };
+}
+// how far points are from each edge of the outline: + inside the plot, - over the edge. In a plot with no
+// inward corner an edge is its whole line; else only the edge itself
+export function edgeDistances(outline, pts) {
+  const n = outline.length, s = area2(outline) > 0 ? 1 : -1, out = outline.map(() => Infinity);
+  const turns = (i) => { const a = outline[i], b = outline[(i + 1) % n], c = outline[(i + 2) % n]; return ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) * s; };
+  const convex = outline.every((_, i) => turns(i) > -1e-6);
+  for (const q of pts) for (let i = 0; i < n; i++) {
+    const a = outline[i], b = outline[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+    const d = convex ? ((q[1] - a[1]) * dx - (q[0] - a[0]) * dy) / L * s : segDist(q, a, b) * (inside(q, outline) ? 1 : -1);
+    if (d < out[i]) out[i] = d;
+  }
+  return out;
+}
+// A projection (cikma: a balcony, eaves) hangs at least a door's height over the ground; it may pass the
+// approach line by 1.50 m but stays 3.00 m from the side and rear boundaries (PAIY art. 41)
+export const PROJECTION = { clear: 200, past: 150, keep: 300 };
+// 5. -> {parcelArea (cm²), footprint (cm²: the lowest counted storey's gross area), taks, kaks, height (cm,
+// the building's highest point over the parcel's level: what a lesson's hmax() reads), level,
+// buildable: [[x, y], ...], edges, setbacksOk, outside: [names of what crosses the setbacks],
+// storeys: [{id, name, area}] (counted), limits: {taks, kaks, hmax} (null: none given),
+// ok: {taks, kaks, hmax, setbacks} (booleans, as the lessons know them; no limit: true)}; and for reading:
+//   kot, kotFrom       the level the height is measured from ("param" | "ground" | "level")
+//   heightSlab, slabTop  the top of the last storey's ceiling slab over the kot (the regulation's building height)
+//   ridge              the pitched roof's highest point over that slab (null: no pitched roof)
+//   all                every storey: {id, name, area, counted, why}
+//   sides              each edge: {i, side, len, need, measured (the nearest thing of the building), by: name}
+//                      (body: the nearest of its walls, columns and floors; measured counts its eaves and balconies too)
+//   crosses            the same edge by edge, a row each: {edge, side, need, measured, by, projection, allowed, ids: the
+//                      things past it, the farthest first}
+//   over               what crosses the approach line: [{id, name, edge, side, need, measured, by, projection, allowed}]
+//   left               loose things taken for site works: [{id, name}]
+//   state              {taks, kaks, hmax: "ok" | "bad" | "none" (no limit given) | "empty" (no wall or slab yet), setbacks: "ok" | "warn" | "bad"}
+// or null when there is no parcel. parcelId empty: the first parcel. KAKS adds up the counted storeys; with
+// no storeys, what stands on the ground counts once.
 export function imar(scene, parcelId) {
   const w = engine();
   const parcel = scene.objects.find(o => o.kind === "parcel" && (!parcelId || o.id === parcelId));
@@ -256,39 +387,71 @@ export function imar(scene, parcelId) {
   const { pts: outline, level } = parcelOutline(parcel);
   const parcelArea = polyArea(outline);
   const bld = buildable(outline, P);
-  const building = scene.objects.filter(o => o.mesh && o.mesh.f.length && !NOT_BUILDING.has(o.kind) && !ancestors(scene, o).some(a => NOT_BUILDING.has(a.kind)));
+  const { parts, left } = buildingOf(scene);
   // height
   let top = -Infinity;
-  for (const o of building) for (const q of worldPoints(o)) top = Math.max(top, q[2]);
+  for (const { o } of parts) for (const q of worldPoints(o)) top = Math.max(top, q[2]);
   const height = top === -Infinity ? 0 : Math.max(0, top - level);
   // areas
-  const above = storeysAbove(scene, level);
-  const storeys = above.length ? above.map(s => ({ id: s.id, name: s.name, area: grossArea(scene, s.id) })) : [{ id: "", name: "", area: grossArea(scene, "") }];
-  const footprint = storeys[0].area, gross = storeys.reduce((t, s) => t + s.area, 0);
+  const all = countedStoreys(scene, level).map(({ st, counted, why }) => ({ id: st.id, name: st.name, area: grossArea(scene, st.id), counted, why }));
+  const storeys = all.length ? all.filter(s => s.counted).map(({ id, name, area }) => ({ id, name, area })) : [{ id: "", name: "", area: grossArea(scene, "") }];
+  const footprint = storeys.length ? storeys[0].area : 0, gross = storeys.reduce((t, s) => t + s.area, 0);
+  // the regulation's height: from the kot to the top of the last built storey's ceiling slab
+  const said = P.kot != null && P.kot !== "" && Number.isFinite(Number(P.kot)), i0 = Math.max(0, bld.edges.indexOf("front"));
+  const ground = said || !outline.length ? null : (() => { const a = outline[i0], b = outline[(i0 + 1) % outline.length]; return groundOf(scene)((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); })();
+  const kot = said ? Number(P.kot) : ground ?? level, kotFrom = said ? "param" : ground != null ? "ground" : "level";
+  const last = storeys.filter(s => s.id && s.area > 1).map(s => scene.objects.find(o => o.id === s.id)).pop();
+  let slabTop = top === -Infinity ? kot : top;
+  if (last) {
+    const z0 = last.elevation || 0, z1 = z0 + (last.height || 300), over = parts.filter(({ o }) => o.kind === "slab").map(({ o }) => M.bounds(worldPoints(o)).hi[2]).filter(z => z > (z0 + z1) / 2 && z < z1 + 60);
+    slabTop = over.length ? Math.max(...over) : z1;
+  }
+  let ridgeZ = -Infinity;
+  for (const { o } of parts) if (o.kind === "roof" && !(o.recipe && o.recipe.params && o.recipe.params.form === "flat")) for (const q of worldPoints(o)) ridgeZ = Math.max(ridgeZ, q[2]);
   // setbacks: each thing's outline from above, beyond the buildable area (0.5 cm let through)
-  const outside = [], made = [];
+  const made = [], outs = new Map(), sides = bld.edges.map((side, i) => { const a = outline[i], b = outline[(i + 1) % outline.length]; return { i, side, len: Math.hypot(b[0] - a[0], b[1] - a[1]), need: Math.max(0, Number(P[side]) || 0), measured: null, by: "", body: null, bodyBy: "" }; }), crosses = new Map(), convex = outline.length > 2 && outline.every((_, i) => { const n = outline.length, a = outline[i], b = outline[(i + 1) % n], c = outline[(i + 2) % n]; return ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])) * area2(outline) > -1e-6; });
   try {
     const okArea = bld.pts.length >= 3 && area2(bld.pts) * area2(outline) > 0
       ? keep(made, keep(made, new w.CrossSection([ccw(bld.pts)])).offset(0.5, "Miter")) : keep(made, new w.CrossSection([]));
-    for (const o of building) {
+    for (const { o, owner } of parts) {
       const f = upFaces(o);
       if (!f.length) continue;
+      const d = edgeDistances(outline, f.flatMap(l => l[0]));
+      d.forEach((x, i) => { if (sides[i].measured === null || x < sides[i].measured - 1e-6) { sides[i].measured = x; sides[i].by = owner.name; } });
+      const low = M.bounds(worldPoints(o)).lo[2], projection = low >= kot + PROJECTION.clear;
+      if (low < kot + PROJECTION.clear || ["wall", "column"].includes(o.kind)) d.forEach((x, i) => { if (sides[i].body === null || x < sides[i].body - 1e-6) { sides[i].body = x; sides[i].bodyBy = owner.name; } });
       const out = keep(made, section(w, f, made).subtract(okArea));
-      if (!out.isEmpty() && out.area() > 1e-3) outside.push(o.name);
+      if (out.isEmpty() || !(out.area() > 1e-3)) continue;
+      // the edge it passes most
+      const by = d.map((x, i) => sides[i].need - x), k = by.indexOf(Math.max(...by)), e = sides[k];
+      const allowed = projection && by.every((x, i) => x <= 0.5 || (x <= PROJECTION.past + 0.5 && (sides[i].side === "front" || d[i] >= PROJECTION.keep - 0.5)));
+      const row = { id: owner.id, name: owner.name, edge: k, side: e.side, need: e.need, measured: d[k], by: by[k], projection, allowed }, was = outs.get(owner.id);
+      // (every edge it passes; of a plot with an inward corner the one it passes most)
+      by.forEach((x, i) => {
+        if (!(x > 0.5) || (!convex && i !== k)) return;
+        const key = i + (projection ? "p" : ""), ok = projection && x <= PROJECTION.past + 0.5 && (sides[i].side === "front" || d[i] >= PROJECTION.keep - 0.5), c = crosses.get(key) || crosses.set(key, { edge: i, side: sides[i].side, need: sides[i].need, measured: Infinity, by: 0, projection, allowed: true, ids: [] }).get(key);
+        c.allowed = c.allowed && ok; if (x > c.by) { c.by = x; c.measured = d[i]; c.ids = [owner.id, ...c.ids.filter(q => q !== owner.id)]; } else if (!c.ids.includes(owner.id)) c.ids.push(owner.id);
+      });
+      if (!was || (was.projection && !projection) || (was.projection === projection && row.by > was.by)) outs.set(owner.id, row);
     }
   } finally { freeAll(made); }
+  const over = [...outs.values()];
   const lim = (x) => (x == null || x === "" || !Number.isFinite(Number(x)) || Number(x) <= 0 ? null : Number(x));
   const limits = { taks: lim(P.taks), kaks: lim(P.kaks), hmax: lim(P.hmax) };
   const taks = parcelArea ? footprint / parcelArea : 0, kaks = parcelArea ? gross / parcelArea : 0;
-  const eps = 1e-9;
+  // (columns alone cover next to nothing: no verdict before there is a wall or a slab)
+  const bare = !parts.some(({ o }) => ["wall", "slab", "shape"].includes(o.kind));
+  const eps = 1e-9, heightSlab = Math.max(0, slabTop - kot), st = (x, l, e) => (l == null ? "none" : x > l + e ? "bad" : bare ? "empty" : "ok");
   return {
-    parcelArea, footprint, taks, kaks, height, level, buildable: bld.pts, edges: bld.edges,
-    setbacksOk: !outside.length, outside, storeys, limits,
+    parcelId: parcel.id, parcelArea, footprint, gross, taks, kaks, height, level, buildable: bld.pts, edges: bld.edges,
+    setbacksOk: !over.length, outside: over.map(x => x.name), storeys, limits,
     ok: {
       taks: limits.taks == null || taks <= limits.taks + eps,
       kaks: limits.kaks == null || kaks <= limits.kaks + eps,
       hmax: limits.hmax == null || height <= limits.hmax + 1e-6,
-      setbacks: !outside.length,
+      setbacks: !over.length,
     },
+    kot, kotFrom, slabTop, heightSlab, bare, ridge: ridgeZ > slabTop ? ridgeZ - slabTop : null, all, sides, over, crosses: [...crosses.values()].sort((a, b) => a.edge - b.edge), left: left.map(o => ({ id: o.id, name: o.name })),
+    state: { taks: st(taks, limits.taks, eps), kaks: st(kaks, limits.kaks, eps), hmax: st(heightSlab, limits.hmax, 1e-6), setbacks: over.some(x => !x.projection) ? "bad" : over.some(x => !x.allowed) ? "warn" : "ok" },
   };
 }

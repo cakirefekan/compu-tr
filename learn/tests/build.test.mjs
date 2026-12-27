@@ -152,3 +152,17 @@ test("pages are ordered by their number, slugs drop it", () => {
     assert.deepEqual(c.kinds.ogretici.map((p) => p.slug), ["bir", "iki", "on"]);
   } finally { rmSync(content, { recursive: true, force: true }); }
 });
+
+test("paths and a field's courses go from beginner to expert, their order within a level", () => {
+  const course = (level, order) => `---\nlevel: ${level}\norder: ${order}\n---\n`;
+  const path = (level, order) => `---\nlevel: ${level}\norder: ${order}\ncourses: [a/b]\n---\n`;
+  const content = fixture({
+    "a/_alan.md": "", "a/b/_egitim.md": course("ileri", 1), "a/c/_egitim.md": course("baslangic", 2), "a/d/_egitim.md": course("orta", 3), "a/e/_egitim.md": course("baslangic", 1),
+    "_yollar/p1.md": path("baslangic", 1), "_yollar/p2.md": path("ileri", 2), "_yollar/p3.md": path("orta", 3),
+  });
+  try {
+    const m = load(content);
+    assert.deepEqual(m.fields[0].courses.map((c) => c.id), ["a/e", "a/c", "a/d", "a/b"]);
+    assert.deepEqual(m.paths.map((p) => p.slug), ["p1", "p3", "p2"]);
+  } finally { rmSync(content, { recursive: true, force: true }); }
+});

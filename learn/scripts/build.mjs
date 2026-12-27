@@ -108,6 +108,9 @@ const fail = (msg) => { throw new Error(msg); };
 // the title (or anything else) of an entity in a language: its English text, else the Turkish one
 const T = (e, lang) => e.txt[lang] || e.txt.tr;
 const ordered = (list) => list.sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.txt.tr.title.localeCompare(b.txt.tr.title, "tr"));
+// courses in a field and paths go from beginner to expert; their order sorts those of one level
+const rank = (x) => { const i = Object.keys(LEVELS).indexOf(x.level); return i < 0 ? 99 : i; };
+const byLevel = (list) => ordered(list).sort((a, b) => rank(a) - rank(b));
 
 // a file and its English twin -> { meta (from the Turkish file), txt: { tr, en|null } }
 function readPair(file) {
@@ -157,7 +160,7 @@ export function load(content = CONTENT) {
       field.courses.push(course);
       courses.set(course.id, course);
     }
-    ordered(field.courses);
+    byLevel(field.courses);
   }
   ordered(fields);
   for (const c of courses.values()) for (const r of c.requires) if (!courses.has(r)) fail(`${c.id}: önkoşul "${r}" diye bir eğitim yok`);
@@ -172,7 +175,7 @@ export function load(content = CONTENT) {
     path.urls = { tr: `/yollar/${slug}/`, en: `/en/paths/${slugOf(txt, "en", slug)}/` };
     paths.push(path);
   }
-  ordered(paths);
+  byLevel(paths);
   return { fields, courses, pages, paths };
 }
 

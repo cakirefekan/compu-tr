@@ -33,7 +33,7 @@ classlib/               TeaVM'in Java sınıf kütüphanesine eklenen modüller 
 editor/                 editörün kaynağı (IDE benzeri tamamlama dahil)
 scripts/dev-router.php  yerel önizleme (gerekli güvenlik başlıklarıyla)
 home/                   compu.tr: açılış sayfası, kendi Worker'ı (home/wrangler.jsonc)
-  public/index.html     iki ürünü tanıtır; eski IDE bağlantılarını ide.compu.tr'ye götürür
+  public/index.html     IDE'yi, 3d'yi ve learn'ü tanıtır; eski IDE bağlantılarını ide.compu.tr'ye götürür
   public/embed.js       eski adresi kullanan sayfalar için: ide.compu.tr/embed.js'i aynı ayarlarla yükler
   public/embed/         eski <iframe> gömmelerini ide.compu.tr'deki aynı çerçeveye götürür
   public/sw.js          IDE'nin compu.tr'de sakladığı eski kopyayı siler

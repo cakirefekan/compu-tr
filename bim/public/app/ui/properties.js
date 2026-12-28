@@ -1,0 +1,152 @@
+// The properties panel (p1-spec.md §8): the selection's category, family and type (with a type selector), then two
+// separate blocks: "Type parameters" (shown, changed only in the type editor, with how many elements share the
+// type) and "Instance parameters" (changed here), each grouped. A value given by a formula carries an ƒ and shows
+// its formula; worked-out values are greyed. The element's errors and warnings at the bottom. Several elements of
+// one category: their common instance parameters, a value that differs shown as "—".
+import { h } from "./dom.js";
+import * as M from "../model.js";
+import { GROUPS, LAYERED } from "../params.js";
+import { S, project, attempt, notify, select, describe } from "./state.js";
+import { t, say } from "../i18n.js";
+import { field, show, showU, labelOf, famName, typeName, formulaText } from "./fields.js";
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+export function renderProperties(root, { editType }) {
+  const p = project(), ev = S.ev, els = S.sel.map(id => M.element(p, id)).filter(Boolean);
+  const kids = [];
+  if (!els.length) {
+    kids.push(h("h2", {}, t("ui.props.project")));
+    kids.push(h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.props.projectName")),
+      h("input", { type: "text", value: p.name, "data-key": "projectName", onchange: (e) => { const v = e.target.value.trim(); if (v) attempt(q => ({ ...q, name: v })); } })));
+    kids.push(h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.props.unit")),
+      h("select", { "data-key": "unit", onchange: (e) => attempt(q => ({ ...q, units: { ...q.units, length: e.target.value } })) }, ["m", "cm", "mm"].map(u => h("option", { value: u, selected: p.units.length === u }, u)))));
+    kids.push(h("p", { class: "quiet" }, t("ui.props.nothing")));
+    root.replaceChildren(...kids); return;
+  }
+  const cats = new Set(els.map(e => e.category));
+  if (cats.size > 1) {
+    kids.push(h("h2", {}, t("ui.props.mixed", { n: els.length })));
+    kids.push(actions(els));
+    root.replaceChildren(...kids); return;
+  }
+  const e0 = els[0], fam = M.familyOf(p, e0), cat = e0.category, types = new Set(els.map(e => e.type));
+  kids.push(h("div", { class: "props-head" },
+    h("div", { class: "cat" }, t("cat." + cat) + (els.length > 1 ? " × " + els.length : "")),
+    h("div", { class: "fam quiet" }, famName(fam) + " · " + t("familyKind." + fam.kind))));
+  // the type selector: the family's types (a system family: the types of its category's system families)
+  const choices = p.families.filter(f => f.id === fam.id || (fam.kind === "system" && f.kind === "system" && f.template === fam.template)).flatMap(f => f.types.map(ty => ({ ty, f })));
+  if (choices.length > 1 || cat !== "level") kids.push(h("label", { class: "row type-select" }, h("span", { class: "lbl" }, t("ui.props.type")),
+    h("select", { "data-key": "type", onchange: (e) => attempt(q => els.reduce((r, el) => M.changeType(r, el.id, e.target.value), q)) },
+      types.size > 1 ? h("option", { value: "", selected: true, disabled: true }, "—") : null,
+      choices.map(({ ty }) => h("option", { value: ty.id, selected: types.size === 1 && ty.id === e0.type }, typeName(ty))))));
+
+  // ---- type parameters
+  const typeDefs = fam.params.filter(d => d.scope === "type");
+  const tblock = h("section", { class: "block type-block", "data-block": "type" }, h("h3", {}, t("ui.props.typeParams")));
+  if (types.size === 1) {
+    const ty = M.type(p, e0.type), tv = ev.typeValues(ty.id), n = M.instancesOf(p, ty.id).length;
+    tblock.append(h("p", { class: "share quiet", "data-share": n }, t("ui.props.shared", { n })));
+    for (const g of GROUPS) {
+      const ds = typeDefs.filter(d => d.group === g); if (!ds.length) continue;
+      tblock.append(h("h4", {}, t("group." + g)));
+      for (const d of ds) tblock.append(h("div", { class: "row ro" + (d.formula ? " formula" : ""), "data-key": d.key },
+        h("span", { class: "lbl" }, labelOf(d)), h("span", { class: "val", title: d.formula ? t("ui.props.formula", { f: formulaText(fam, d) }) : null }, d.formula ? h("b", { class: "fx" }, "ƒ ") : null, showU(p, d, tv[d.key]))));
+    }
+    if (LAYERED.has(fam.template) && ty.layers) {
+      tblock.append(h("h4", {}, t("ui.layers")));
+      tblock.append(h("table", { class: "layers-mini" }, ty.layers.map(l => h("tr", { class: l.core ? "core" : "" },
+        h("td", {}, t("layer." + l.function)), h("td", {}, say(M.material(p, l.material)?.name || "")), h("td", { class: "num" }, showU(p, { kind: "length" }, l.thickness))))));
+    }
+    tblock.append(h("button", { type: "button", class: "btn", "data-act": "edit-type", onclick: () => editType(ty.id) }, t("ui.props.editType")));
+  } else tblock.append(h("p", { class: "quiet" }, t("ui.props.typesDiffer")));
+  kids.push(tblock);
+
+  // ---- instance parameters
+  const instDefs = fam.params.filter(d => d.scope === "instance" && els.every(el => M.defOf(M.familyOf(p, el), d.key)));
+  const iblock = h("section", { class: "block inst-block", "data-block": "instance" }, h("h3", {}, t("ui.props.instanceParams")));
+  for (const g of GROUPS) {
+    const ds = instDefs.filter(d => d.group === g); if (!ds.length) continue;
+    iblock.append(h("h4", {}, t("group." + g)));
+    for (const d of ds) {
+      const vals = els.map(el => (ev.values(el.id) || {})[d.key]), mixed = !vals.every(v => same(v, vals[0]));
+      const ro = d.readOnly || !!d.formula || (cat === "wall" && d.key === "unconnectedHeight" && els.some(el => el.values.topConstraint));
+      const input = d.formula ? h("span", { class: "val", title: t("ui.props.formula", { f: formulaText(fam, d) }) }, h("b", { class: "fx" }, "ƒ "), showU(p, d, vals[0]))
+        : field(p, d, vals[0], { mixed, readOnly: ro, onBad: () => notify(t("ui.badValue", { what: labelOf(d) }), "error"),
+          onSet: (v) => attempt(q => els.reduce((r, el) => M.setParam(r, el.id, d.key, v), q)) });
+      iblock.append(h("label", { class: "row" + (ro ? " ro" : "") + (d.formula ? " formula" : ""), "data-key": d.key }, h("span", { class: "lbl" }, labelOf(d)), input));
+    }
+  }
+  kids.push(iblock);
+  if (els.length === 1 && cat === "wall") kids.push(attachments(p, e0));
+  if (els.length === 1) { const sh = shapeBlock(p, e0); if (sh) kids.push(sh); }
+  kids.push(actions(els));
+  // ---- errors and warnings
+  const issues = els.flatMap(el => ev.issuesOf(el.id));
+  if (issues.length) kids.push(h("section", { class: "block issues" }, h("h3", {}, t("ui.props.issues")),
+    issues.map(i => h("p", { class: "issue " + i.severity }, t(i.key, fmtArgs(p, i.args))))));
+  root.replaceChildren(...kids);
+}
+function fmtArgs(p, a = {}) { const o = { ...a }; for (const k of Object.keys(o)) if (typeof o[k] === "number") o[k] = show(p, { kind: "number" }, Math.round(o[k] * 10) / 10); if (o.param) o.param = labelOf(M.defOf(M.familyOf(p, M.element(p, S.sel[0])) || { params: [] }, o.param) || { key: o.param, builtin: true }); return o; }
+function actions(els) {
+  const one = els.length === 1 ? els[0] : null, row = h("div", { class: "actions" });
+  if (one && one.category === "wall") row.append(h("button", { type: "button", class: "btn", "data-act": "flip", onclick: () => attempt(q => M.flip(q, one.id)) }, t("ui.act.flipWall")));
+  if (one && (one.category === "door" || one.category === "window")) {
+    row.append(h("button", { type: "button", class: "btn", "data-act": "flip-facing", onclick: () => attempt(q => M.flip(q, one.id, "facing")) }, t("ui.act.flipFacing")));
+    if (one.category === "door") row.append(h("button", { type: "button", class: "btn", "data-act": "flip-hand", onclick: () => attempt(q => M.flip(q, one.id, "hand")) }, t("ui.act.flipHand")));
+  }
+  row.append(h("button", { type: "button", class: "btn danger", "data-act": "delete", onclick: () => { if (attempt(q => M.remove(q, els.map(e => e.id)))) select([]); } }, t("ui.act.delete")));
+  return row;
+}
+// a wall's top attached to a floor, ceiling or roof, its base to a floor (or neither)
+function attachments(p, w) {
+  const pick = (which, cats) => {
+    const cur = which === "top" ? w.geom.attachTop : w.geom.attachBase, list = p.elements.filter(e => cats.includes(e.category));
+    return h("label", { class: "row" }, h("span", { class: "lbl" }, t(which === "top" ? "ui.attachTop" : "ui.attachBase")),
+      h("select", { "data-key": "attach-" + which, onchange: (e) => attempt(q => (e.target.value ? M.attach(q, w.id, which, e.target.value) : M.detach(q, w.id, which))) },
+        h("option", { value: "", selected: !cur }, t("ui.none")), list.map(x => h("option", { value: x.id, selected: x.id === cur }, describe(p, x.id)))));
+  };
+  return h("section", { class: "block", "data-block": "attach" }, h("h3", {}, t("ui.attach")), pick("top", ["roof", "floor", "ceiling"]), pick("base", ["floor"]));
+}
+
+// ---- the shape of one element after placing (model.js reshape, setRoofEdge): end points of a line, the points of a
+// boundary or path (each one changed, inserted after, or removed), a roof's edges with their slope settings
+const SHAPE_WORD = { x: "ui.shape.x", y: "ui.shape.y", slope: "ui.shape.slope", overhang: "ui.shape.overhang" };
+const LEN = { kind: "length", key: "x" }, ANG = { kind: "angle", key: "slope" };
+function shapeBlock(p, el) {
+  const g = el.geom, c = el.category, rows = [];
+  const num = (key, v, set, def = LEN) => field(p, { ...def, key }, v, { onSet: set, onBad: () => notify(t("ui.badValue", { what: t(SHAPE_WORD[key.replace(/\d+$/, "")]) }), "error") });
+  const xy = (q, i, set) => [h("td", {}, num("x" + i, q[0], (v) => set([v, q[1]]))), h("td", {}, num("y" + i, q[1], (v) => set([q[0], v])))];
+  if (["wall", "stair", "ramp", "separation", "grid"].includes(c)) {
+    for (const k of ["a", "b"]) rows.push(h("tr", { "data-point": k }, h("th", {}, t(k === "a" ? "ui.shape.a" : "ui.shape.b")), xy(g[k], k === "a" ? 0 : 1, (q) => attempt(r => M.reshape(r, el.id, { [k]: q })))));
+    return block(h("table", { class: "shape" }, head(["", "x", "y"]), rows));
+  }
+  if (c === "column" || c === "component" || c === "room") {
+    const k = c === "room" ? "point" : "at";
+    return block(h("table", { class: "shape" }, head(["", "x", "y"]), h("tr", { "data-point": k }, h("th", {}, t("ui.shape.at")), xy(g[k], 0, (q) => attempt(r => M.reshape(r, el.id, { [k]: q }))))));
+  }
+  const list = g.loop || g.path || (g.edges && g.edges.map(e => e.a));
+  if (!list) return null;
+  const closed = !g.path, key = g.loop ? "loop" : g.path ? "path" : "loop";
+  const put = (pts) => attempt(r => M.reshape(r, el.id, { [key]: pts }));
+  const mid = (i) => { const a = list[i], b = list[(i + 1) % list.length]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; };
+  list.forEach((q, i) => {
+    const cells = [h("th", {}, String(i + 1)), ...xy(q, i, (nq) => put(list.map((x, j) => (j === i ? nq : x))))];
+    const canAdd = closed || i < list.length - 1, canRemove = list.length > (closed ? 3 : 2);
+    cells.push(h("td", { class: "pt-acts" },
+      canAdd ? h("button", { type: "button", class: "btn small ghost", "data-act": "insert-point", title: t("ui.shape.insert"), onclick: () => put([...list.slice(0, i + 1), mid(i), ...list.slice(i + 1)]) }, "+") : null,
+      canRemove ? h("button", { type: "button", class: "btn small ghost", "data-act": "remove-point", title: t("ui.shape.remove"), onclick: () => put(list.filter((_, j) => j !== i)) }, "×") : null));
+    rows.push(h("tr", { "data-point": i }, cells));
+    // a roof: under each corner, the edge that starts there (defines slope, slope, overhang)
+    if (g.edges) {
+      const e = g.edges[i];
+      rows.push(h("tr", { class: "edge", "data-edge": i }, h("td", {}), h("td", { colspan: 3 }, h("div", { class: "edge-row" },
+        h("label", { class: "inline" }, h("input", { type: "checkbox", "data-key": "definesSlope" + i, checked: e.definesSlope, onchange: (ev) => attempt(r => M.setRoofEdge(r, el.id, i, { definesSlope: ev.target.checked })) }), t("ui.shape.definesSlope")),
+        h("label", { class: "inline" }, t("param.slope"), num("slope" + i, e.slope, (v) => attempt(r => M.setRoofEdge(r, el.id, i, { slope: v })), ANG)),
+        h("label", { class: "inline" }, t("ui.overhang"), num("overhang" + i, e.overhang, (v) => attempt(r => M.setRoofEdge(r, el.id, i, { overhang: v }))))))));
+    }
+  });
+  const cols = ["", "x", "y", ""];
+  return block(h("p", { class: "quiet" }, t(g.edges ? "ui.shape.edgesNote" : closed ? "ui.shape.loopNote" : "ui.shape.pathNote")), h("table", { class: "shape" }, head(cols), rows));
+}
+const head = (cols) => h("tr", {}, cols.map(x => h("th", {}, x)));
+const block = (...kids) => h("section", { class: "block", "data-block": "shape" }, h("h3", {}, t("ui.shape")), kids);

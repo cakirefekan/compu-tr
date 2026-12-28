@@ -5,11 +5,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>bim.compu.tr</title>
-<!-- A placeholder (bim/README.md): the BIM tool is not public yet. The page only checks that its copy of compu.tr
-     core (core/, node scripts/sync-core.mjs) loads: the modules that need no vendor files yet (three.js, manifold
-     and the fonts come with the tool's first version, in public/vendor/). The result is on <html data-core>. -->
+<link rel="stylesheet" href="./app/ui/style.css">
+<!-- The tool (bim/README.md, docs/p1-spec.md §8). The small script below checks that the copy of compu.tr core
+     (core/, node scripts/sync-core.mjs) loads, with the modules that need no vendor files; the result is on
+     <html data-core> (bim/tests/core-sync.test.mjs reads its list). The tool itself is app/ui/main.js. -->
 </head>
-<body>
+<body data-view="both">
+<header class="top">
+  <div class="brand"><strong>bim</strong><span>.compu.tr</span></div>
+  <div class="project" id="project-name"></div>
+  <div class="group">
+    <button type="button" class="btn ghost" id="undo" data-t-title="ui.undo">↶</button>
+    <button type="button" class="btn ghost" id="redo" data-t-title="ui.redo">↷</button>
+  </div>
+  <div class="group">
+    <button type="button" class="btn ghost" id="new" data-t="ui.new"></button>
+    <button type="button" class="btn ghost" id="open" data-t="ui.open"></button>
+    <button type="button" class="btn ghost" id="save" data-t="ui.save"></button>
+    <button type="button" class="btn" id="ifc" data-t="ui.ifc"></button>
+    <input type="file" id="open-file" accept=".json,application/json" hidden>
+  </div>
+  <div class="group">
+    <button type="button" class="btn ghost" id="levels-btn" data-t="ui.levelsGrids"></button>
+  </div>
+  <div class="grow"></div>
+  <div class="group seg" role="group" data-t-title="ui.viewChoice">
+    <button type="button" data-view="plan" aria-pressed="false" data-t="ui.view.plan"></button>
+    <button type="button" data-view="both" aria-pressed="true" data-t="ui.view.both"></button>
+    <button type="button" data-view="3d" aria-pressed="false" data-t="ui.view.3d"></button>
+  </div>
+  <div class="group seg" role="group" data-t-title="ui.language">
+    <button type="button" data-lang="tr" aria-pressed="true">TR</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <a class="licences" href="/licenses/" data-t="ui.licences"></a>
+</header>
+<div class="body">
+  <aside class="tree" id="tree"></aside>
+  <main class="work">
+    <div class="toolstrip"><div id="tools" class="tools"></div><div id="tool-options" class="tool-options"></div></div>
+    <div class="views">
+      <section class="pane plan-pane"><div class="pane-title" data-t="ui.view.planTitle"></div><svg id="plan-svg" class="plan" tabindex="0"></svg>
+        <button type="button" class="btn ghost small fit" id="fit" data-t="ui.fit"></button></section>
+      <section class="pane view-pane"><div class="pane-title" data-t="ui.view.3dTitle"></div><div id="view3d" class="view3d"></div></section>
+    </div>
+    <footer class="status" id="status" aria-live="polite"></footer>
+  </main>
+  <aside class="props" id="props"></aside>
+</div>
+<dialog id="type-editor" class="modal wide"></dialog>
+<dialog id="levels" class="modal"></dialog>
 <script type="module">
 const want = ["units", "zip", "plan2d", "dxf", "dxfout", "roofplan", "mp4"];
 try {
@@ -21,5 +66,6 @@ try {
   console.error("core: " + e.message);
 }
 </script>
+<script type="module" src="./app/ui/main.js"></script>
 </body>
 </html>

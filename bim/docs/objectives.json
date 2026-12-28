@@ -1,0 +1,522 @@
+[
+ {
+  "id": "1.1.a",
+  "domain": "Modeling",
+  "text": "Place basic walls and change them, including choosing where the wall's location line sits",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Wall tool with the six location-line options; walls are the first element of the kernel."
+ },
+ {
+  "id": "1.1.b",
+  "domain": "Modeling",
+  "text": "Constrain a wall's base and top",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Base constraint/offset, top constraint/offset or unconnected height are wall instance parameters resolved against levels."
+ },
+ {
+  "id": "1.1.c",
+  "domain": "Modeling",
+  "text": "Attach a wall's top or base to a floor or a roof",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Minimal: attach top (or base) to one floor/roof; the wall's top follows that element's lower face along its length. Detach restores the constraint."
+ },
+ {
+  "id": "1.2.a",
+  "domain": "Modeling",
+  "text": "Choose the right door/window type and place it",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Door and window families with several types; the type is chosen before placing and can be swapped after."
+ },
+ {
+  "id": "1.2.b",
+  "domain": "Modeling",
+  "text": "Place doors and windows on the right level, facing the right way, with sill and head heights",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Hosted door/window: level from the host wall, sill height instance parameter, head height = sill + height (read-only formula), flip hand/facing."
+ },
+ {
+  "id": "1.2.c",
+  "domain": "Modeling",
+  "text": "Cut openings in building elements (wall openings and shafts)",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Rectangular wall opening (hosted, cuts its wall) and a shaft opening (sketch + base/top level, cuts floors, ceilings and roofs it crosses)."
+ },
+ {
+  "id": "1.3.a",
+  "domain": "Modeling",
+  "text": "Place floors and change them: boundary lines drawn with the sketch tools",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Floor = closed boundary sketch + level + height offset; layered floor types."
+ },
+ {
+  "id": "1.3.b",
+  "domain": "Modeling",
+  "text": "Place ceilings and change them, either automatically or by sketch",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Sketched ceiling, and automatic ceiling from the closed wall loop around a clicked point (same loop finder as rooms)."
+ },
+ {
+  "id": "1.3.c",
+  "domain": "Modeling",
+  "text": "Place roofs by footprint and change them: slope-defining edges and overhang",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Footprint roof: boundary edges each with defines-slope, slope and overhang, set per edge after placing (Shape block); planes intersected into a hip/gable/shed roof. Extrusion roofs out."
+ },
+ {
+  "id": "1.3.d",
+  "domain": "Modeling",
+  "text": "Use the sketch tools: lines, rectangles, arcs, picking lines and walls, boundary loops, chain picking, extending into the wall, and the modifier keys",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Partial: line, rectangle, polygon, pick walls (with chain), boundary-loop validation and an extend-into-wall (to core) option for floors and roofs from walls; boundary points edited after placing in the Shape block. Arcs and the keyboard modifiers are not in the tool and not yet in any mirror task."
+ },
+ {
+  "id": "1.4",
+  "domain": "Modeling",
+  "text": "Place a component",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Free-standing loadable families (furniture, generic box) placed on a level with offset and rotation."
+ },
+ {
+  "id": "1.5.a",
+  "domain": "Modeling",
+  "text": "Position grid lines",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Straight grid lines in plan, shown on every level; drag ends, move by value."
+ },
+ {
+  "id": "1.5.b",
+  "domain": "Modeling",
+  "text": "Rename a grid (the value in its bubble)",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Grid name is editable; the next grid continues the pattern (1,2,3 / A,B,C); names unique."
+ },
+ {
+  "id": "1.5.c",
+  "domain": "Modeling",
+  "text": "Place architectural columns on a grid and change them",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Minimal: an architectural column loadable family (rectangular, base/top level) placed at a point or at grid intersections."
+ },
+ {
+  "id": "1.6.a",
+  "domain": "Modeling",
+  "text": "Place straight stairs made of runs and landings",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Straight-run stair by base/top level, desired risers, tread depth, width; one optional mid landing. Other shapes out."
+ },
+ {
+  "id": "1.6.b",
+  "domain": "Modeling",
+  "text": "Place ramps by sketching a run or a boundary",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Straight ramp run between two levels with max slope (1/x) check; boundary sketch out."
+ },
+ {
+  "id": "1.6.c",
+  "domain": "Modeling",
+  "text": "Place and edit railings: by sketch, on a stair or ramp, and by editing the path",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Railing as a path (sketched polyline on a level, or generated on a side of a stair/ramp and following its slope); a sketched path's points are edited, added or removed in the Shape block."
+ },
+ {
+  "id": "1.7.a",
+  "domain": "Modeling",
+  "text": "Place a room, tagged or not",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Room placed by a point inside a closed loop of room-bounding elements and separation lines; optional plan label showing name and number (full tags are P2)."
+ },
+ {
+  "id": "1.7.b",
+  "domain": "Modeling",
+  "text": "Rename a room",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Room name and number are instance parameters; number unique per project."
+ },
+ {
+  "id": "1.7.c",
+  "domain": "Modeling",
+  "text": "See and set whether an element bounds rooms",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Room Bounding yes/no instance parameter on walls, floors, ceilings, roofs, columns; rooms recompute."
+ },
+ {
+  "id": "1.7.d",
+  "domain": "Modeling",
+  "text": "Draw room separation lines",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Room separation line element (plan-only line on a level) that bounds rooms."
+ },
+ {
+  "id": "1.8.a",
+  "domain": "Modeling",
+  "text": "Move, copy or rotate elements",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Basic edit operations on selected elements in plan; hosted elements move with their host."
+ },
+ {
+  "id": "1.8.b",
+  "domain": "Modeling",
+  "text": "Trim or extend elements (to a corner, to one or several elements)",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "Editing tools beyond move/copy/rotate are a later step (P1.5); the kernel keeps wall end joins simple."
+ },
+ {
+  "id": "1.8.c",
+  "domain": "Modeling",
+  "text": "Align or offset elements",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "Later step (P1.5)."
+ },
+ {
+  "id": "1.8.d",
+  "domain": "Modeling",
+  "text": "Mirror elements about a picked or drawn axis",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "Later step (P1.5)."
+ },
+ {
+  "id": "1.8.e",
+  "domain": "Modeling",
+  "text": "Split an element, with or without a gap",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "Later step (P1.5)."
+ },
+ {
+  "id": "1.8.f",
+  "domain": "Modeling",
+  "text": "Make linear or circular arrays",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "Later step (P1.5)."
+ },
+ {
+  "id": "1.8.g",
+  "domain": "Modeling",
+  "text": "Resize (scale) elements",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "Later step (P1.5)."
+ },
+ {
+  "id": "1.8.h",
+  "domain": "Modeling",
+  "text": "Pin and unpin elements; copy and paste aligned",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "Later step (P1.5); paste-aligned needs views (P2)."
+ },
+ {
+  "id": "2.1.a",
+  "domain": "Display",
+  "text": "Add a level, with or without its own plan view",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Level manager: add level (name, elevation) with a 'make plan view' choice; non-story levels have no plan view but can be constraints."
+ },
+ {
+  "id": "2.1.b",
+  "domain": "Display",
+  "text": "Edit a level in a view",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Minimal: edit name and elevation in the level manager (Levels and grids); dependent elements follow. P1 has no level list in the 3D view; editing in section/elevation views waits for P2 views."
+ },
+ {
+  "id": "2.2.a",
+  "domain": "Display",
+  "text": "Make floor and ceiling plan views",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "Views as objects are P2a (P1 has one working plan view per level, not a view object)."
+ },
+ {
+  "id": "2.2.b",
+  "domain": "Display",
+  "text": "Make section and elevation views",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "2.2.c",
+  "domain": "Display",
+  "text": "Use callout views (detail and reference)",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "2.2.d",
+  "domain": "Display",
+  "text": "Make drafting views",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "2.2.e",
+  "domain": "Display",
+  "text": "Make 3D views and use a section box",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a (P1 has a 3D viewer, not 3D view objects)."
+ },
+ {
+  "id": "2.2.f",
+  "domain": "Display",
+  "text": "Make camera views",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "2.2.g",
+  "domain": "Display",
+  "text": "Change view boundaries with a crop region",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "2.2.h",
+  "domain": "Display",
+  "text": "Duplicate views in the three ways the program offers",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "2.3.a",
+  "domain": "Display",
+  "text": "Set view properties (scale, detail level, visual style, temporary settings), hide/isolate and reveal elements",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "2.3.b",
+  "domain": "Display",
+  "text": "Control the underlay",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "2.3.c",
+  "domain": "Display",
+  "text": "Manage the view range",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a (P1 plan cut height is fixed)."
+ },
+ {
+  "id": "2.4.a",
+  "domain": "Display",
+  "text": "Load families",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "A built-in family library (JSON); loading copies a family and its types into the project."
+ },
+ {
+  "id": "2.4.b",
+  "domain": "Display",
+  "text": "Know the difference between system, loadable and in-place families",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Partial: system families (wall, floor, roof, ceiling, stair, ramp, railing, level, grid) and loadable ones (door, window, column, component) are distinct in the kernel; in-place families are explained in the lesson only."
+ },
+ {
+  "id": "2.4.c",
+  "domain": "Display",
+  "text": "Duplicate, rename and change a family type (sizes, wall layer thickness)",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Type editor: duplicate, rename, edit type parameters and wall/floor/roof/ceiling layers; all instances update."
+ },
+ {
+  "id": "2.4.d",
+  "domain": "Display",
+  "text": "Give an element, or a part of it, another material",
+  "source": "https://example.invalid/removed-link",
+  "inP1": true,
+  "why": "Material parameters (type or instance) and layer materials, from a small project material list."
+ },
+ {
+  "id": "3.1.a",
+  "domain": "Documentation",
+  "text": "Place and change text or model text, resize or rotate the text box",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "Documentation is P2."
+ },
+ {
+  "id": "3.1.b",
+  "domain": "Documentation",
+  "text": "Choose a text type",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2."
+ },
+ {
+  "id": "3.1.c",
+  "domain": "Documentation",
+  "text": "Duplicate, rename and change a text type (font, size)",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2 (the same type mechanism as 2.4.c will carry it)."
+ },
+ {
+  "id": "3.1.d",
+  "domain": "Documentation",
+  "text": "Add a leader",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2."
+ },
+ {
+  "id": "3.1.e",
+  "domain": "Documentation",
+  "text": "Set horizontal and vertical text alignment",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2."
+ },
+ {
+  "id": "3.2.a",
+  "domain": "Documentation",
+  "text": "Tag elements by category",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "3.2.b",
+  "domain": "Documentation",
+  "text": "Tag all elements at once",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "3.2.c",
+  "domain": "Documentation",
+  "text": "Room tags",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a (P1 shows a plain room label only)."
+ },
+ {
+  "id": "3.2.d",
+  "domain": "Documentation",
+  "text": "Edit a door or room number in its tag",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a (the numbers themselves are editable parameters in P1)."
+ },
+ {
+  "id": "3.3.a",
+  "domain": "Documentation",
+  "text": "Place linear, aligned, angular, radial and diameter dimensions",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2."
+ },
+ {
+  "id": "3.3.b",
+  "domain": "Documentation",
+  "text": "Use dimensions as constraints (equality, lock)",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2 / constraint solver decision after the pilot."
+ },
+ {
+  "id": "3.3.c",
+  "domain": "Documentation",
+  "text": "Use dimension types",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2."
+ },
+ {
+  "id": "3.3.d",
+  "domain": "Documentation",
+  "text": "Edit witness lines",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2."
+ },
+ {
+  "id": "3.4.a",
+  "domain": "Documentation",
+  "text": "Make door and window schedules",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "3.4.b",
+  "domain": "Documentation",
+  "text": "Set up schedules: fields, filters, sorting/grouping, itemizing",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "3.4.c",
+  "domain": "Documentation",
+  "text": "Enter and change data in a schedule",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2a."
+ },
+ {
+  "id": "3.5",
+  "domain": "Documentation",
+  "text": "Add 2D detail elements to views (detail lines and components, regions, insulation)",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2."
+ },
+ {
+  "id": "3.6.a",
+  "domain": "Documentation",
+  "text": "Place a view on a sheet and adjust it (size, title, activation)",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2b."
+ },
+ {
+  "id": "3.6.b",
+  "domain": "Documentation",
+  "text": "Fill in a title block",
+  "source": "https://example.invalid/removed-link",
+  "inP1": false,
+  "why": "P2b."
+ }
+]

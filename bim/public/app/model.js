@@ -1,0 +1,600 @@
+// The project and every edit of it (p1-spec.md §2, §4, §5). Pure: a project is never changed; every operation
+// returns a new project in which untouched elements, types and families are the same objects (structural sharing).
+// An operation that creates something returns [project, id]. Invalid input throws ModelError {code, key, args} and
+// changes nothing. Lengths cm, angles degrees, z up.
+import { defsFor, validValue, inRange, rangeText, LAYERED, LAYER_FUNCTIONS, USER_KINDS, GROUPS, DIM, defaultOf } from "./params.js";
+import { SYSTEM, LOADABLE, MATERIALS, byLibId } from "./library.js";
+import { compile, order, deps as depsOf, parse, FormulaError, RESERVED } from "./formula.js";
+import { t, say, LANGS } from "./i18n.js";
+import { namesOf, typeValues, instanceValues, planOf } from "./resolve.js";
+import * as G from "./geom/util.js";
+
+export class ModelError extends Error {
+  constructor(code, args = {}) { super(code + (Object.keys(args).length ? " " + JSON.stringify(args) : "")); this.name = "ModelError"; this.code = code; this.key = "err.model." + code; this.args = args; }
+}
+const fail = (code, args) => { throw new ModelError(code, args); };
+export const CATEGORIES = ["wall", "floor", "roof", "ceiling", "door", "window", "opening", "column", "component", "stair", "ramp", "railing", "room", "separation", "level", "grid"];
+const HOSTED = new Set(["door", "window"]);
+const isHosted = (el) => HOSTED.has(el.category) || (el.category === "opening" && el.geom && el.geom.host);
+
+// ---------- reading ----------
+const INDEX = new WeakMap();
+function index(p) {
+  let x = INDEX.get(p); if (x) return x;
+  x = { el: new Map(), fam: new Map(), type: new Map(), mat: new Map() };
+  for (const e of p.elements) x.el.set(e.id, e);
+  for (const f of p.families) { x.fam.set(f.id, f); for (const ty of f.types) x.type.set(ty.id, { type: ty, fam: f }); }
+  for (const m of p.materials) x.mat.set(m.id, m);
+  INDEX.set(p, x); return x;
+}
+export function get(p, id) { const x = index(p); return x.el.get(id) || x.fam.get(id) || x.type.get(id)?.type || x.mat.get(id) || null; }
+export const element = (p, id) => index(p).el.get(id) || null;
+export const family = (p, id) => index(p).fam.get(id) || null;
+export const type = (p, id) => index(p).type.get(id)?.type || null;
+export const material = (p, id) => index(p).mat.get(id) || null;
+export const elementsOf = (p, category) => p.elements.filter(e => e.category === category);
+export function familyOf(p, x) { if (!x) return null; if (x.family) return family(p, x.family); return index(p).type.get(x.id)?.fam || null; }
+export const typeOf = (p, el) => type(p, el.type);
+export const instancesOf = (p, typeId) => p.elements.filter(e => e.type === typeId);
+export const levels = (p) => elementsOf(p, "level").slice().sort((a, b) => a.values.elevation - b.values.elevation);
+export const defOf = (fam, key) => fam.params.find(d => d.key === key) || null;
+// every value of an element (type, instance, formulas); derived geometry values come from evaluate.js
+export function valuesOf(p, el) { const f = familyOf(p, el); return instanceValues(f, typeOf(p, el), el).values; }
+export function typeValuesOf(p, typeId) { const x = index(p).type.get(typeId); if (!x) fail("NO_TYPE", { id: typeId }); return typeValues(x.fam, x.type).values; }
+// the elements hosted by an element (doors, windows, openings in a wall; railings on a stair or ramp)
+export const hostedBy = (p, id) => p.elements.filter(e => e.geom && e.geom.host === id);
+export const elevationOf = (p, levelId) => { const l = element(p, levelId); return l ? l.values.elevation : 0; };
+// a name shown in the language (built-in names are strings.js keys)
+export const nameOf = (p, id, lang) => { const x = get(p, id); return x ? say(x.values ? x.values.name : x.name, lang) : ""; };
+
+// ---------- writing (structural sharing) ----------
+const take = (p, prefix) => [{ ...p, next: p.next + 1 }, prefix + p.next];
+const putElement = (p, el) => ({ ...p, elements: p.elements.map(e => (e.id === el.id ? el : e)) });
+const putFamily = (p, fam) => ({ ...p, families: p.families.map(f => (f.id === fam.id ? fam : f)) });
+function putType(p, ty) { const fam = index(p).type.get(ty.id).fam; return putFamily(p, { ...fam, types: fam.types.map(x => (x.id === ty.id ? ty : x)) }); }
+const putMany = (p, list) => { const by = new Map(list.map(e => [e.id, e])); return { ...p, elements: p.elements.map(e => by.get(e.id) || e) }; };
+
+// ---------- creating a project ----------
+function uuid() {
+  if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx".replace(/x/g, () => ((Math.random() * 16) | 0).toString(16));
+}
+// a library family into the project, with new ids; its materials (library keys) become the project's
+function install(p, lib) {
+  let id; [p, id] = take(p, "f");
+  const matId = (key) => { if (!key) return null; const m = p.materials.find(x => x.libKey === key); if (m) return m.id; const lm = MATERIALS.find(x => x.key === key); let mid; [p, mid] = take(p, "m"); p = { ...p, materials: [...p.materials, { id: mid, name: lm ? lm.name : key, color: lm ? lm.color : "#cccccc", libKey: key }] }; return mid; };
+  const params = defsFor(lib.template), types = [];
+  for (const ty of lib.types) {
+    let tid; [p, tid] = take(p, "t");
+    const values = {};
+    for (const [k, v] of Object.entries(ty.values || {})) { const d = params.find(x => x.key === k); values[k] = d && d.kind === "material" ? matId(v) : v; }
+    const out = { id: tid, name: ty.name, values };
+    if (ty.layers) out.layers = ty.layers.map(l => ({ ...l, material: matId(l.material) }));
+    types.push(out);
+  }
+  const fam = { id, category: lib.category, kind: lib.kind, name: lib.name, template: lib.template, params, types, libraryId: lib.libId };
+  return [{ ...p, families: [...p.families, fam] }, id];
+}
+export function createProject({ name = "", lang = "tr", guid = uuid(), date = new Date() } = {}) {
+  const when = date.toISOString();
+  let p = { format: "compu-bim", version: 1, guid, name: name || t("project.untitled", {}, lang), created: when, modified: when, units: { length: "m", digits: 2 }, materials: [], families: [], elements: [], next: 1 };
+  for (const m of MATERIALS) { let id; [p, id] = take(p, "m"); p = { ...p, materials: [...p.materials, { id, name: m.name, color: m.color, libKey: m.key }] }; }
+  for (const lib of SYSTEM) [p] = install(p, lib);
+  for (const lib of ["door.single", "window.fixed"]) [p] = loadFamily(p, lib);
+  [p] = addLevel(p, { name: t("level.default", { n: 0 }, lang), elevation: 0 });
+  [p] = addLevel(p, { name: t("level.default", { n: 1 }, lang), elevation: 300 });
+  return p;
+}
+const systemFamily = (p, template) => p.families.find(f => f.kind === "system" && f.template === template);
+const firstType = (p, template) => systemFamily(p, template).types[0].id;
+
+// ---------- values ----------
+// is v right for the parameter def of element el (or of a type when el is null)? throws ModelError
+function checkValue(p, fam, def, v, el) {
+  if (!validValue(def, v)) fail("KIND", { param: def.key, kind: def.kind });
+  if (!inRange(def, v)) fail("RANGE", { param: def.key, range: rangeText(def) });
+  if (def.kind === "level" && v !== null && element(p, v)?.category !== "level") fail("NO_LEVEL", { param: def.key, id: v });
+  if (def.kind === "material" && v !== null && !material(p, v)) fail("NO_MATERIAL", { param: def.key, id: v });
+  if (el && def.key === "number" && el.category === "room" && elementsOf(p, "room").some(r => r.id !== el.id && r.values.number === v)) fail("NUMBER_TAKEN", { number: v });
+  if (el && def.key === "name" && (el.category === "grid" || el.category === "level")) {
+    if (!String(v).trim()) fail("NAME_EMPTY");
+    if (elementsOf(p, el.category).some(x => x.id !== el.id && x.values.name === v)) fail("NAME_TAKEN", { name: v });
+  }
+}
+function checkValues(p, fam, values, el, scope = "instance") {
+  for (const [k, v] of Object.entries(values || {})) {
+    const def = defOf(fam, k); if (!def) fail("UNKNOWN_PARAM", { param: k });
+    if (def.scope !== scope) fail("SCOPE", { param: k });
+    if (def.formula) fail("FORMULA_DRIVEN", { param: k });
+    checkValue(p, fam, def, v, el);
+  }
+}
+export function setParam(p, elId, key, v) {
+  const el = element(p, elId); if (!el) fail("NO_ELEMENT", { id: elId });
+  const fam = familyOf(p, el), def = defOf(fam, key);
+  if (!def) fail("UNKNOWN_PARAM", { param: key });
+  if (def.scope !== "instance") fail("SCOPE", { param: key });
+  if (def.readOnly) fail("READ_ONLY", { param: key });
+  if (def.formula) fail("FORMULA_DRIVEN", { param: key });
+  if (el.category === "wall" && key === "unconnectedHeight" && el.values.topConstraint) fail("READ_ONLY", { param: key });
+  checkValue(p, fam, def, v, el);
+  let geom = el.geom;
+  // the roof's slope sets every slope-defining edge (behaviour-map.md §4, roof)
+  if (el.category === "roof" && key === "slope") geom = { ...geom, edges: geom.edges.map(e => (e.definesSlope ? { ...e, slope: v } : e)) };
+  return putElement(p, { ...el, values: { ...el.values, [key]: v }, geom });
+}
+export function setTypeParam(p, typeId, key, v) {
+  const x = index(p).type.get(typeId); if (!x) fail("NO_TYPE", { id: typeId });
+  const def = defOf(x.fam, key);
+  if (!def) fail("UNKNOWN_PARAM", { param: key });
+  if (def.scope !== "type") fail("SCOPE", { param: key });
+  if (def.readOnly) fail("READ_ONLY", { param: key });
+  if (def.formula) fail("FORMULA_DRIVEN", { param: key });
+  checkValue(p, x.fam, def, v, null);
+  return putType(p, { ...x.type, values: { ...x.type.values, [key]: v } });
+}
+// wall/floor/ceiling/roof layers (behaviour-map.md §7): null when right, else the error code
+export function layersProblem(p, layers) {
+  if (!Array.isArray(layers) || !layers.length) return "LAYERS_NO_CORE";
+  for (const l of layers) {
+    if (!l || !LAYER_FUNCTIONS.includes(l.function)) return "LAYERS_FUNCTION";
+    if (!material(p, l.material)) return "LAYERS_MATERIAL";
+    if (typeof l.thickness !== "number" || !Number.isFinite(l.thickness) || l.thickness < 0) return "LAYERS_THIN";
+    if (l.function === "membrane" ? l.thickness !== 0 : l.thickness < 0.4) return l.function === "membrane" ? "LAYERS_MEMBRANE" : "LAYERS_THIN";
+  }
+  const core = layers.map((l, i) => (l.core ? i : -1)).filter(i => i >= 0);
+  if (!core.length) return "LAYERS_NO_CORE";
+  if (core.at(-1) - core[0] + 1 !== core.length) return "LAYERS_CORE_SPLIT";
+  if (core.some(i => !(layers[i].thickness > 0))) return "LAYERS_CORE_ZERO";
+  // from the core outwards to each face the function may not come before the one nearer the core
+  const rank = (l) => LAYER_FUNCTIONS.indexOf(l.function);
+  for (const side of [layers.slice(0, core[0]).reverse(), layers.slice(core.at(-1) + 1)]) {
+    let lo = Math.max(...core.map(i => rank(layers[i])).filter(r => r < 5), 0);
+    for (const l of side) { if (l.function === "membrane") continue; if (rank(l) < lo) return "LAYERS_ORDER"; lo = rank(l); }
+  }
+  return null;
+}
+export function setLayers(p, typeId, layers) {
+  const x = index(p).type.get(typeId); if (!x) fail("NO_TYPE", { id: typeId });
+  if (!LAYERED.has(x.fam.template)) fail("NO_LAYERS");
+  const why = layersProblem(p, layers); if (why) fail(why);
+  return putType(p, { ...x.type, layers: layers.map(l => ({ function: l.function, material: l.material, thickness: l.thickness, core: !!l.core })) });
+}
+
+// ---------- formulas and family parameters ----------
+// (a formula may not use a value the kernel works out from the geometry: those are known only after the formulas)
+export function formulaCtx(fam, def) {
+  const by = new Map(fam.params.map(d => [d.key, d]));
+  return { names: namesOf(fam), kindOf: (k) => by.get(k)?.kind, scopeOf: (k) => by.get(k)?.scope, derived: (k) => !!by.get(k)?.readOnly, scope: def.scope, self: def.key, kind: def.kind };
+}
+// every formula of a family checked as setFormula checks it: [[key, FormulaError]] (empty: fine)
+export function formulaProblems(fam) {
+  const out = [], ok = [];
+  for (const d of fam.params) {
+    if (!d.formula) continue;
+    try { if (!DIM[d.kind]) throw new FormulaError("KIND", 0, 0, { kind: d.kind }); const c = compile(String(d.formula), formulaCtx(fam, d)); ok.push({ key: d.key, deps: c.deps }); }
+    catch (e) { if (!(e instanceof FormulaError)) throw e; out.push([d.key, e]); }
+  }
+  for (const c of order(ok).cycles) out.push([c[0], new FormulaError("CYCLE", 0, 0, { path: c.join(" → "), cycle: c })]);
+  return out;
+}
+export function setFormula(p, famId, key, text) {
+  const fam = family(p, famId); if (!fam) fail("NO_FAMILY", { id: famId });
+  if (fam.kind !== "loadable") fail("SYSTEM_FAMILY");
+  const def = defOf(fam, key); if (!def) fail("UNKNOWN_PARAM", { param: key });
+  if (def.readOnly || !DIM[def.kind] || (def.builtin && !def.formulaOk)) fail("NO_FORMULA", { param: key });
+  let next;
+  if (text === null || String(text).trim() === "") { next = { ...def }; delete next.formula; }
+  else {
+    const c = compile(String(text), formulaCtx(fam, def));
+    const defs = fam.params.filter(d => d.formula && d.key !== key).map(d => ({ key: d.key, deps: depsOf(parse(d.formula, { names: new Map(fam.params.map(x => [x.key, x.key])) })) }));
+    defs.push({ key, deps: c.deps });
+    const { cycles } = order(defs);
+    if (cycles.length) throw new FormulaError("CYCLE", 0, String(text).length, { path: cycles[0].join(" → "), cycle: cycles[0] });
+    next = { ...def, formula: c.canonical };
+  }
+  return putFamily(p, { ...fam, params: fam.params.map(d => (d.key === key ? next : d)) });
+}
+// the unit words of formulas ("2 m" is always two metres, never 2 times a parameter called m)
+const UNIT_WORDS = new Set(["m", "cm", "mm", "deg"]);
+// a name a user parameter may have: not empty, no operator signs, not a function or a yes/no word, not starting with a digit
+export function paramNameProblem(fam, name) {
+  const s = String(name ?? "").trim();
+  if (!s) return "NAME_EMPTY";
+  if (/[+\-*/^(),;<>="!°]/.test(s) || /^\d/.test(s) || RESERVED.has(s.toLocaleLowerCase("en")) || UNIT_WORDS.has(s.toLocaleLowerCase("en"))) return "NAME_INVALID";
+  if (namesOf(fam).has(s)) return "NAME_TAKEN";
+  return null;
+}
+export function addParamDef(p, famId, { name, kind, scope = "type", group = "other", formula = null, default: dflt } = {}) {
+  const fam = family(p, famId); if (!fam) fail("NO_FAMILY", { id: famId });
+  if (fam.kind !== "loadable") fail("SYSTEM_FAMILY");
+  const s = String(name ?? "").trim(), why = paramNameProblem(fam, s); if (why) fail(why, { name: s });
+  if (!USER_KINDS.includes(kind)) fail("KIND", { kind });
+  if (scope !== "type" && scope !== "instance") fail("SCOPE", { scope });
+  if (!GROUPS.includes(group)) fail("GROUP", { group });
+  const def = { key: s, name: s, kind, scope, group, default: dflt === undefined ? defaultOf(kind) : dflt };
+  if (!validValue({ ...def, nullable: kind === "material" }, def.default)) fail("KIND", { param: s, kind });
+  if (kind === "material" && def.default !== null && !material(p, def.default)) fail("NO_MATERIAL", { id: def.default });
+  p = putFamily(p, { ...fam, params: [...fam.params, def] });
+  return formula ? setFormula(p, famId, s, formula) : p;
+}
+export function removeParamDef(p, famId, key) {
+  const fam = family(p, famId); if (!fam) fail("NO_FAMILY", { id: famId });
+  const def = defOf(fam, key); if (!def) fail("UNKNOWN_PARAM", { param: key });
+  if (def.builtin) fail("BUILTIN", { param: key });
+  const pl = planOf(fam), users = [...pl.asts].filter(([k, ast]) => k !== key && depsOf(ast).has(key)).map(([k]) => k);
+  if (users.length) fail("IN_USE", { list: users });
+  const strip = (o) => { if (!o || !(key in o)) return o; const c = { ...o }; delete c[key]; return c; };
+  p = putFamily(p, { ...fam, params: fam.params.filter(d => d.key !== key), types: fam.types.map(ty => (ty.values && key in ty.values ? { ...ty, values: strip(ty.values) } : ty)) });
+  return putMany(p, instancesOfFamily(p, famId).filter(e => key in e.values).map(e => ({ ...e, values: strip(e.values) })));
+}
+const instancesOfFamily = (p, famId) => p.elements.filter(e => e.family === famId);
+
+// ---------- types and families ----------
+// a type's name is unique in its family, as shown in either language
+function typeNameTaken(fam, name, except) {
+  const s = String(name).trim();
+  return fam.types.some(ty => ty.id !== except && (ty.name === s || LANGS.some(l => say(ty.name, l) === s)));
+}
+export function duplicateType(p, typeId, name) {
+  const x = index(p).type.get(typeId); if (!x) fail("NO_TYPE", { id: typeId });
+  const s = String(name ?? "").trim(); if (!s) fail("NAME_EMPTY");
+  if (typeNameTaken(x.fam, s)) fail("NAME_TAKEN", { name: s });
+  let id; [p, id] = take(p, "t");
+  const copy = { id, name: s, values: { ...x.type.values } };
+  if (x.type.layers) copy.layers = x.type.layers.map(l => ({ ...l }));
+  const fam = family(p, x.fam.id), at = fam.types.findIndex(ty => ty.id === typeId);
+  return [putFamily(p, { ...fam, types: [...fam.types.slice(0, at + 1), copy, ...fam.types.slice(at + 1)] }), id];
+}
+export function renameType(p, typeId, name) {
+  const x = index(p).type.get(typeId); if (!x) fail("NO_TYPE", { id: typeId });
+  const s = String(name ?? "").trim(); if (!s) fail("NAME_EMPTY");
+  if (typeNameTaken(x.fam, s, typeId)) fail("NAME_TAKEN", { name: s });
+  return putType(p, { ...x.type, name: s });
+}
+export function deleteType(p, typeId) {
+  const x = index(p).type.get(typeId); if (!x) fail("NO_TYPE", { id: typeId });
+  const n = instancesOf(p, typeId).length; if (n) fail("IN_USE", { count: n });
+  if (x.fam.types.length === 1) fail("LAST_TYPE");
+  return putFamily(p, { ...x.fam, types: x.fam.types.filter(ty => ty.id !== typeId) });
+}
+export function changeType(p, elId, typeId) {
+  const el = element(p, elId); if (!el) fail("NO_ELEMENT", { id: elId });
+  const x = index(p).type.get(typeId); if (!x) fail("NO_TYPE", { id: typeId });
+  const from = familyOf(p, el);
+  if (x.fam.id !== from.id && !(from.kind === "system" && x.fam.kind === "system" && x.fam.category === from.category && x.fam.template === from.template)) fail("WRONG_FAMILY");
+  return putElement(p, { ...el, family: x.fam.id, type: typeId });
+}
+export function loadFamily(p, libId) {
+  const had = p.families.find(f => f.libraryId === libId); if (had) return [p, had.id];
+  const lib = byLibId(libId); if (!lib || lib.kind !== "loadable") fail("NO_LIBRARY", { id: libId });
+  return install(p, lib);
+}
+export const library = () => LOADABLE.map(f => ({ libId: f.libId, category: f.category, name: f.name, types: f.types.map(t => t.name) }));
+export function addMaterial(p, { name, color = "#cccccc" } = {}) {
+  const s = String(name ?? "").trim(); if (!s) fail("NAME_EMPTY");
+  if (p.materials.some(m => m.name === s || LANGS.some(l => say(m.name, l) === s))) fail("NAME_TAKEN", { name: s });
+  if (!/^#[0-9a-f]{6}$/i.test(color)) fail("KIND", { param: "color" });
+  let id; [p, id] = take(p, "m");
+  return [{ ...p, materials: [...p.materials, { id, name: s, color }] }, id];
+}
+
+// ---------- levels and grids ----------
+// the name after this one: 1 -> 2, A -> B, A1 -> A2, Z -> AA
+export function nextName(s) {
+  const m = /^(.*?)(\d+)$/.exec(s);
+  if (m) { const n = String(Number(m[2]) + 1); return m[1] + (m[2].length > n.length ? n.padStart(m[2].length, "0") : n); }
+  const c = /^(.*?)([A-Za-z])$/.exec(s);
+  if (c) { const ch = c[2]; if (ch === "Z" || ch === "z") return c[1] + (ch === "Z" ? "AA" : "aa"); return c[1] + String.fromCharCode(ch.charCodeAt(0) + 1); }
+  return s + " 2";
+}
+const freeName = (taken, s) => { while (taken.has(s)) s = nextName(s); return s; };
+export function addLevel(p, { name, elevation = 0, buildingStory = true, makePlan = true, computationHeight = 0 } = {}) {
+  const fam = systemFamily(p, "level"), taken = new Set(elementsOf(p, "level").map(l => l.values.name));
+  const ls = levels(p), s = name === undefined ? freeName(taken, ls.length ? nextName(ls.at(-1).values.name) : "0") : String(name).trim();
+  if (!s) fail("NAME_EMPTY");
+  if (taken.has(s)) fail("NAME_TAKEN", { name: s });
+  const values = { name: s, elevation, buildingStory, makePlan, computationHeight };
+  checkValues(p, fam, values, null);
+  let id; [p, id] = take(p, "e");
+  return [{ ...p, elements: [...p.elements, { id, category: "level", family: fam.id, type: fam.types[0].id, values, geom: {} }] }, id];
+}
+// the elements that name a level in one of their level parameters
+export function dependants(p, levelId) {
+  return p.elements.filter(e => {
+    if (e.id === levelId) return false;
+    const fam = familyOf(p, e);
+    return fam.params.some(d => d.kind === "level" && e.values[d.key] === levelId);
+  }).map(e => e.id);
+}
+export function removeLevel(p, id) {
+  const l = element(p, id); if (!l || l.category !== "level") fail("NO_LEVEL", { id });
+  if (elementsOf(p, "level").length === 1) fail("LAST_LEVEL");
+  const list = dependants(p, id); if (list.length) fail("IN_USE", { list });
+  return { ...p, elements: p.elements.filter(e => e.id !== id) };
+}
+export function addGrid(p, { a, b, name } = {}) {
+  if (!pt(a) || !pt(b) || G.dist(a, b) < 1) fail("TOO_SHORT");
+  const grids = elementsOf(p, "grid"), taken = new Set(grids.map(g => g.values.name));
+  const s = name === undefined ? freeName(taken, grids.length ? nextName(grids.at(-1).values.name) : "1") : String(name).trim();
+  if (!s) fail("NAME_EMPTY");
+  if (taken.has(s)) fail("NAME_TAKEN", { name: s });
+  const fam = systemFamily(p, "grid");
+  let id; [p, id] = take(p, "e");
+  return [{ ...p, elements: [...p.elements, { id, category: "grid", family: fam.id, type: fam.types[0].id, values: { name: s }, geom: { a: a.slice(), b: b.slice() } }] }, id];
+}
+
+// ---------- placing ----------
+const pt = (a) => Array.isArray(a) && a.length >= 2 && Number.isFinite(a[0]) && Number.isFinite(a[1]);
+function typeFor(p, typeId, cats) {
+  const x = index(p).type.get(typeId); if (!x) fail("NO_TYPE", { id: typeId });
+  if (!cats.includes(x.fam.category)) fail("TYPE_CATEGORY", { want: cats.join("|"), got: x.fam.category });
+  return x;
+}
+function levelFor(p, id) { const ls = levels(p); if (id === undefined || id === null) return ls[0].id; if (element(p, id)?.category !== "level") fail("NO_LEVEL", { id }); return id; }
+const above = (p, levelId) => levels(p).find(l => l.values.elevation > elevationOf(p, levelId) + 1e-9) || null;
+function place(p, x, category, values, geom) {
+  checkValues(p, x.fam, values, null);
+  let id; [p, id] = take(p, "e");
+  return [{ ...p, elements: [...p.elements, { id, category, family: x.fam.id, type: x.type.id, values, geom }] }, id];
+}
+function sketch(loop) { const why = G.loopProblem(loop); if (why) fail(why); return G.ccw(loop.map(q => [q[0], q[1]])); }
+export function addWall(p, { type: ty = firstType(p, "wall"), a, b, level, values = {} } = {}) {
+  const x = typeFor(p, ty, ["wall"]);
+  if (!pt(a) || !pt(b) || G.dist(a, b) < 1) fail("TOO_SHORT");
+  return place(p, x, "wall", { baseConstraint: levelFor(p, level), ...values }, { a: [a[0], a[1]], b: [b[0], b[1]], flip: false });
+}
+export function addFloor(p, { type: ty = firstType(p, "floor"), loop, level, values = {} } = {}) {
+  const x = typeFor(p, ty, ["floor"]);
+  return place(p, x, "floor", { level: levelFor(p, level), ...values }, { loop: sketch(loop) });
+}
+export function addCeiling(p, { type: ty = firstType(p, "ceiling"), loop, level, values = {} } = {}) {
+  const x = typeFor(p, ty, ["ceiling"]);
+  return place(p, x, "ceiling", { level: levelFor(p, level), ...values }, { loop: sketch(loop) });
+}
+// a loop's edges for a footprint roof, each defining a slope (or not) with an overhang
+export const edgesFromLoop = (loop, { definesSlope = true, slope = 30, overhang = 0 } = {}) => loop.map((a, i) => ({ a: a.slice(), b: loop[(i + 1) % loop.length].slice(), definesSlope, slope, overhang }));
+export function addRoof(p, { type: ty = firstType(p, "roof"), edges, level, values = {} } = {}) {
+  const x = typeFor(p, ty, ["roof"]);
+  const list = roofEdges(edges), slope = values.slope ?? (list.find(e => e.definesSlope)?.slope ?? 30);
+  return place(p, x, "roof", { baseLevel: levelFor(p, level), ...values, slope }, { edges: list });
+}
+// a footprint's edges checked and turned counter-clockwise; each slope in [0°, 90°)
+function roofEdges(edges) {
+  if (!Array.isArray(edges) || edges.length < 3) fail("SKETCH_OPEN");
+  edges.forEach((e, i) => { if (!pt(e.a) || !pt(e.b) || G.dist(e.b, edges[(i + 1) % edges.length].a) > 0.5) fail("SKETCH_OPEN"); });
+  const loop = edges.map(e => e.a), why = G.loopProblem(loop); if (why) fail(why);
+  let list = edges.map(e => ({ a: [e.a[0], e.a[1]], b: [e.b[0], e.b[1]], definesSlope: !!e.definesSlope, slope: Number.isFinite(e.slope) ? e.slope : 30, overhang: Number.isFinite(e.overhang) ? e.overhang : 0 }));
+  for (const e of list) if (!(e.slope >= 0 && e.slope < 90)) fail("RANGE", { param: "slope", range: "≥ 0, < 90" });
+  if (G.area(loop) < 0) list = list.reverse().map(e => ({ ...e, a: e.b, b: e.a }));
+  return list;
+}
+// the edges of a roof over picked walls (the walls' outer finish faces, or their outer core faces with extendToCore)
+export function roofFromWalls(p, ev, { wallIds, overhang = 0, slope = 30, extendToCore = false } = {}) {
+  const walls = (wallIds || []).map(id => element(p, id)); if (walls.length < 3 || walls.some(w => !w || w.category !== "wall")) fail("SKETCH_OPEN");
+  // the walls in a chain, each one's line along the face that looks out
+  const chain = [walls[0]], left_ = walls.slice(1), near = (q, w) => G.dist(q, w.geom.a) < 1 || G.dist(q, w.geom.b) < 1;
+  let end = walls[0].geom.b;
+  while (left_.length) { const i = left_.findIndex(w => near(end, w)); if (i < 0) fail("SKETCH_OPEN"); const w = left_.splice(i, 1)[0]; chain.push(w); end = G.dist(end, w.geom.a) < 1 ? w.geom.b : w.geom.a; }
+  const faces = chain.map(w => ev.faces(w.id));
+  const lines = faces.map(f => (extendToCore ? f.coreExt : f.ext));
+  // the loop's own turn: walls drawn either way round; the outer side is where the faces point away from the middle
+  const n = lines.length, pts = lines.map((L, i) => { const P = lines[(i + n - 1) % n]; return G.lineX(P[0], G.sub(P[1], P[0]), L[0], G.sub(L[1], L[0])) || L[0]; });
+  return edgesFromLoop(G.ccw(pts), { definesSlope: true, slope, overhang });
+}
+function hostFor(p, host) { const w = element(p, host); if (!w || w.category !== "wall") fail("NO_HOST", { id: host }); return w; }
+function clampT(w, width, t) {
+  const L = G.dist(w.geom.a, w.geom.b);
+  if (width > L + 1e-9) fail("WALL_TOO_SHORT", { length: L, width });
+  return Math.min(Math.max(Number.isFinite(t) ? t : L / 2, width / 2), L - width / 2);
+}
+function addInsert(p, cat, { type: ty, host, t: at, values = {} }) {
+  const x = typeFor(p, ty, [cat]), w = hostFor(p, host);
+  const width = values.width ?? typeValues(x.fam, x.type).values.width;
+  return place(p, x, cat, { ...values }, { host, t: clampT(w, width, at) });
+}
+export const addDoor = (p, o = {}) => addInsert(p, "door", o);
+export const addWindow = (p, o = {}) => addInsert(p, "window", o);
+export function addWallOpening(p, { host, t: at, values = {} } = {}) {
+  const fam = systemFamily(p, "opening.wall"), x = { fam, type: fam.types[0] }, w = hostFor(p, host);
+  const width = values.width ?? defOf(fam, "width").default;
+  return place(p, x, "opening", { ...values }, { host, t: clampT(w, width, at) });
+}
+export function addShaft(p, { loop, values = {} } = {}) {
+  const fam = systemFamily(p, "opening.shaft"), ls = levels(p);
+  return place(p, { fam, type: fam.types[0] }, "opening", { baseConstraint: ls[0].id, topConstraint: ls.at(-1).id, ...values }, { loop: sketch(loop) });
+}
+function baseTop(p, level, values, keys = ["baseLevel", "topLevel", "topOffset"]) {
+  const base = levelFor(p, level ?? values[keys[0]]), up = above(p, base);
+  return { [keys[0]]: base, [keys[1]]: up ? up.id : base, ...(up ? {} : { [keys[2]]: 300 }) };
+}
+export function addColumn(p, { type: ty, at, level, values = {} } = {}) {
+  const x = typeFor(p, ty, ["column"]); if (!pt(at)) fail("NO_POINT");
+  return place(p, x, "column", { ...baseTop(p, level, values), ...values }, { at: [at[0], at[1]] });
+}
+export function addComponent(p, { type: ty, at, level, values = {} } = {}) {
+  const x = typeFor(p, ty, ["component"]); if (!pt(at)) fail("NO_POINT");
+  return place(p, x, "component", { level: levelFor(p, level), ...values }, { at: [at[0], at[1]] });
+}
+function addRun(p, cat, { type: ty = firstType(p, cat === "stair" ? "stair.straight" : "ramp.straight"), a, b, level, values = {} }) {
+  const x = typeFor(p, ty, [cat]);
+  if (!pt(a) || !pt(b) || G.dist(a, b) < 1) fail("TOO_SHORT");
+  const base = levelFor(p, level ?? values.baseLevel), up = above(p, base);
+  if (!up && !values.topLevel) fail("NO_LEVEL_ABOVE");
+  return place(p, x, cat, { baseLevel: base, topLevel: up ? up.id : values.topLevel, ...values }, { a: [a[0], a[1]], b: [b[0], b[1]] });
+}
+export const addStair = (p, o = {}) => addRun(p, "stair", o);
+export const addRamp = (p, o = {}) => addRun(p, "ramp", o);
+export function addRailing(p, { type: ty = firstType(p, "railing.simple"), path, level, host, side = "right", values = {} } = {}) {
+  const x = typeFor(p, ty, ["railing"]);
+  if (host !== undefined) {
+    const h = element(p, host); if (!h || (h.category !== "stair" && h.category !== "ramp")) fail("NO_HOST", { id: host });
+    if (side !== "left" && side !== "right") fail("KIND", { param: "side" });
+    return place(p, x, "railing", { level: h.values.baseLevel, ...values }, { host, side });
+  }
+  if (!Array.isArray(path) || path.length < 2 || !path.every(pt) || path.some((q, i) => i && G.dist(q, path[i - 1]) < 0.1)) fail("SKETCH_OPEN");
+  return place(p, x, "railing", { level: levelFor(p, level), ...values }, { path: path.map(q => [q[0], q[1]]) });
+}
+// the next free room number: one more than the highest number that is a number
+function nextNumber(p) { const ns = elementsOf(p, "room").map(r => Number(r.values.number)).filter(Number.isInteger); return String(ns.length ? Math.max(...ns) + 1 : 1); }
+export function addRoom(p, { point, level, values = {} } = {}) {
+  const fam = systemFamily(p, "room"); if (!pt(point)) fail("NO_POINT");
+  const lv = levelFor(p, level), up = above(p, lv);
+  const v = { level: lv, upperLimit: up ? up.id : lv, limitOffset: up ? 0 : 300, name: t("room.default"), number: nextNumber(p), ...values };
+  if (elementsOf(p, "room").some(r => r.values.number === v.number)) fail("NUMBER_TAKEN", { number: v.number });
+  const x = { fam, type: fam.types[0] };
+  // (level is read-only afterwards; set here once)
+  const { level: l0, ...rest } = v; checkValues(p, fam, rest, null);
+  let id; [p, id] = take(p, "e");
+  return [{ ...p, elements: [...p.elements, { id, category: "room", family: fam.id, type: x.type.id, values: { level: l0, ...rest }, geom: { point: [point[0], point[1]] } }] }, id];
+}
+export function addSeparation(p, { a, b, level } = {}) {
+  const fam = systemFamily(p, "separation"); if (!pt(a) || !pt(b) || G.dist(a, b) < 1) fail("TOO_SHORT");
+  return place(p, { fam, type: fam.types[0] }, "separation", { level: levelFor(p, level) }, { a: [a[0], a[1]], b: [b[0], b[1]] });
+}
+
+// ---------- editing ----------
+function moveGeom(el, f, deg = 0) {
+  const g = el.geom, out = { ...g };
+  for (const k of ["a", "b", "at", "point"]) if (g[k]) out[k] = f(g[k]);
+  if (g.loop) out.loop = g.loop.map(f);
+  if (g.path) out.path = g.path.map(f);
+  if (g.edges) out.edges = g.edges.map(e => ({ ...e, a: f(e.a), b: f(e.b) }));
+  return out;
+}
+const turned = (el, deg) => (deg && (el.category === "column" || el.category === "component") ? { ...el.values, rotation: (((el.values.rotation || 0) + deg) % 360 + 360) % 360 } : el.values);
+// a selection with what goes with it: hosted elements of walls, railings of stairs and ramps
+function withGuests(p, ids) { const s = new Set(ids); for (const e of p.elements) if (e.geom?.host && s.has(e.geom.host)) s.add(e.id); return s; }
+function insertWidth(p, el) { const v = valuesOf(p, el); return v.width || 0; }
+export function move(p, ids, d) {
+  const sel = new Set(ids), out = [];
+  for (const id of sel) {
+    const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
+    if (el.category === "level") continue;
+    if (el.geom.host && el.geom.t !== undefined) {
+      if (sel.has(el.geom.host)) continue;                 // it goes with its wall
+      const w = element(p, el.geom.host), u = G.unit(G.sub(w.geom.b, w.geom.a));
+      out.push({ ...el, geom: { ...el.geom, t: clampT(w, insertWidth(p, el), el.geom.t + G.dot(d, u)) } });
+      continue;
+    }
+    if (el.geom.host) continue;                            // a railing on a stair follows it
+    out.push({ ...el, geom: moveGeom(el, q => G.add(q, d)) });
+  }
+  return putMany(p, out);
+}
+export function rotate(p, ids, center, deg) {
+  const out = [];
+  for (const id of new Set(ids)) {
+    const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
+    if (el.category === "level" || el.geom.host) continue;  // hosted elements turn with their host
+    out.push({ ...el, values: turned(el, deg), geom: moveGeom(el, q => G.rot(q, center, deg)) });
+  }
+  return putMany(p, out);
+}
+export function copy(p, ids, d) {
+  const all = withGuests(p, ids), map = new Map(), made = [];
+  for (const id of all) if (element(p, id)?.category !== "level") { let nid; [p, nid] = take(p, "e"); map.set(id, nid); }
+  const rooms = new Set(elementsOf(p, "room").map(r => r.values.number)), grids = new Set(elementsOf(p, "grid").map(g => g.values.name));
+  for (const [id, nid] of map) {
+    const el = element(p, id); let values = { ...el.values }, geom;
+    if (el.geom.host && el.geom.t !== undefined && !map.has(el.geom.host)) { const w = element(p, el.geom.host), u = G.unit(G.sub(w.geom.b, w.geom.a)); geom = { ...el.geom, t: clampT(w, insertWidth(p, el), el.geom.t + G.dot(d, u)) }; }
+    else if (el.geom.host) geom = { ...el.geom, host: map.get(el.geom.host) ?? el.geom.host };
+    else geom = moveGeom(el, q => G.add(q, d));
+    for (const k of ["attachTop", "attachBase"]) if (geom[k] && map.has(geom[k])) geom[k] = map.get(geom[k]);
+    if (el.category === "room") { let n = String(values.number); n = /\d$/.test(n) ? n : n + "1"; while (rooms.has(n)) n = nextName(n); rooms.add(n); values.number = n; }
+    if (el.category === "grid") { const n = freeName(grids, nextName(values.name)); grids.add(n); values.name = n; }
+    if (values.mark) values.mark = "";
+    made.push({ ...el, id: nid, values, geom });
+  }
+  return [{ ...p, elements: [...p.elements, ...made] }, ids.map(id => map.get(id)).filter(Boolean)];
+}
+export function remove(p, ids) {
+  const all = withGuests(p, ids);
+  for (const id of all) {
+    const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
+    if (el.category === "level") {
+      if (elementsOf(p, "level").filter(l => !all.has(l.id)).length === 0) fail("LAST_LEVEL");
+      const left_ = dependants(p, id).filter(x => !all.has(x)); if (left_.length) fail("IN_USE", { list: left_ });
+    }
+  }
+  const release = (e) => { if (e.category !== "wall" || !((e.geom.attachTop && all.has(e.geom.attachTop)) || (e.geom.attachBase && all.has(e.geom.attachBase)))) return e; const g = { ...e.geom }; if (all.has(g.attachTop)) delete g.attachTop; if (all.has(g.attachBase)) delete g.attachBase; return { ...e, geom: g }; };
+  return { ...p, elements: p.elements.filter(e => !all.has(e.id)).map(release) };
+}
+export function flip(p, id, which) {
+  const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
+  if (el.category === "wall") return putElement(p, { ...el, geom: { ...el.geom, flip: !el.geom.flip } });
+  if (el.category === "door" || el.category === "window") {
+    const key = which === "hand" ? "flipHand" : "flipFacing";
+    if (!defOf(familyOf(p, el), key)) fail("UNKNOWN_PARAM", { param: key });
+    return putElement(p, { ...el, values: { ...el.values, [key]: !valuesOf(p, el)[key] } });
+  }
+  fail("NO_FLIP");
+}
+export function pickNewHost(p, id, wallId, at) {
+  const el = element(p, id); if (!el || el.geom.t === undefined) fail("NO_ELEMENT", { id });
+  const w = hostFor(p, wallId);
+  return putElement(p, { ...el, geom: { ...el.geom, host: wallId, t: clampT(w, insertWidth(p, el), at) } });
+}
+export function attach(p, wallId, which, hostId) {
+  const w = element(p, wallId); if (!w || w.category !== "wall") fail("NO_ELEMENT", { id: wallId });
+  const h = element(p, hostId), ok = which === "top" ? ["floor", "roof", "ceiling"] : ["floor"];
+  if (which !== "top" && which !== "base") fail("KIND", { param: "which" });
+  if (!h || !ok.includes(h.category)) fail("ATTACH_HOST", { id: hostId });
+  return putElement(p, { ...w, geom: { ...w.geom, [which === "top" ? "attachTop" : "attachBase"]: hostId } });
+}
+export function detach(p, wallId, which) {
+  const w = element(p, wallId); if (!w || w.category !== "wall") fail("NO_ELEMENT", { id: wallId });
+  const g = { ...w.geom }; delete g[which === "top" ? "attachTop" : "attachBase"];
+  return putElement(p, { ...w, geom: g });
+}
+export const isHostedElement = isHosted;
+
+// ---------- changing a shape after placing ----------
+// one edge of a footprint roof: whether it defines a slope, its slope, its overhang (behaviour-map.md §4, roof).
+// The roof's Slope parameter then shows the first slope-defining edge's slope.
+export function setRoofEdge(p, id, i, change = {}) {
+  const el = element(p, id); if (!el || el.category !== "roof") fail("NO_ELEMENT", { id });
+  const e = el.geom.edges[i]; if (!e) fail("NO_EDGE", { i });
+  const next = { ...e };
+  if (change.definesSlope !== undefined) next.definesSlope = !!change.definesSlope;
+  if (change.slope !== undefined) { if (!(Number.isFinite(change.slope) && change.slope >= 0 && change.slope < 90)) fail("RANGE", { param: "slope", range: "≥ 0, < 90" }); next.slope = change.slope; }
+  if (change.overhang !== undefined) { if (!Number.isFinite(change.overhang)) fail("KIND", { param: "overhang" }); next.overhang = change.overhang; }
+  const edges = el.geom.edges.map((x, j) => (j === i ? next : x)), first = edges.find(x => x.definesSlope);
+  return putElement(p, { ...el, values: first ? { ...el.values, slope: first.slope } : el.values, geom: { ...el.geom, edges } });
+}
+// a placed element's shape given again, checked as when it was placed; what it hosts stays on it:
+//   wall, stair, ramp, separation, grid: {a, b}; floor, ceiling, shaft: {loop}; roof: {edges} (or {loop}: the
+//   loop's points with the old edges' settings where the count is the same); sketched railing: {path};
+//   column, component: {at}; room: {point}
+export function reshape(p, id, shape = {}) {
+  const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
+  const g = el.geom, c = el.category;
+  if (["wall", "stair", "ramp", "separation", "grid"].includes(c)) {
+    const a = shape.a ?? g.a, b = shape.b ?? g.b;
+    if (!pt(a) || !pt(b) || G.dist(a, b) < 1) fail("TOO_SHORT");
+    const out = { ...el, geom: { ...g, a: [a[0], a[1]], b: [b[0], b[1]] } };
+    if (c !== "wall") return putElement(p, out);
+    p = putElement(p, out);
+    return putMany(p, hostedBy(p, id).filter(h => h.geom.t !== undefined).map(h => ({ ...h, geom: { ...h.geom, t: clampT(out, insertWidth(p, h), h.geom.t) } })));
+  }
+  if (c === "floor" || c === "ceiling" || (c === "opening" && g.loop)) return putElement(p, { ...el, geom: { ...g, loop: sketch(shape.loop) } });
+  if (c === "roof") {
+    let edges = shape.edges;
+    if (!edges && shape.loop) {
+      const loop = shape.loop, same = loop.length === g.edges.length;
+      edges = loop.map((a, i) => ({ ...(same ? g.edges[i] : { definesSlope: true, slope: el.values.slope ?? 30, overhang: g.edges[0]?.overhang ?? 0 }), a, b: loop[(i + 1) % loop.length] }));
+    }
+    const list = roofEdges(edges), first = list.find(x => x.definesSlope);
+    return putElement(p, { ...el, values: first ? { ...el.values, slope: first.slope } : el.values, geom: { ...g, edges: list } });
+  }
+  if (c === "railing" && !g.host) {
+    const path = shape.path;
+    if (!Array.isArray(path) || path.length < 2 || !path.every(pt) || path.some((q, i) => i && G.dist(q, path[i - 1]) < 0.1)) fail("SKETCH_OPEN");
+    return putElement(p, { ...el, geom: { ...g, path: path.map(q => [q[0], q[1]]) } });
+  }
+  if (c === "column" || c === "component") { if (!pt(shape.at)) fail("NO_POINT"); return putElement(p, { ...el, geom: { ...g, at: [shape.at[0], shape.at[1]] } }); }
+  if (c === "room") { if (!pt(shape.point)) fail("NO_POINT"); return putElement(p, { ...el, geom: { ...g, point: [shape.point[0], shape.point[1]] } }); }
+  fail("NO_RESHAPE");
+}
+// the closed loop of room-bounding walls around a point on a level, for a ceiling placed automatically
+export function autoCeilingLoop(p, ev, { level, point } = {}) { const r = ev.boundaryAt(level, point); return r ? r.loop.map(q => q.slice()) : null; }

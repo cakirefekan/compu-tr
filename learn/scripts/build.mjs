@@ -264,6 +264,24 @@ function courseCard(c, lang, { withField = false } = {}) {
 }
 
 // ------------------------------------------------------------------------------------------- pages
+// A lesson with 3D scenes is laid out in two columns on a wide screen: the steps on the left, the
+// scene beside them, kept in view while they scroll. Each scene takes the text from the first h2 after
+// the scene before it (or the page's start) to the next one's; the text after it stays after it, so a
+// narrow screen keeps the page's order.
+export function stageOf(html) {
+  const blocks = [...html.matchAll(/<div class="compu3d"[\s\S]*?<\/div>/g)];
+  if (!blocks.length) return html;
+  const starts = blocks.map((m, i) => {
+    if (!i) return 0;
+    const end = blocks[i - 1].index + blocks[i - 1][0].length, h = html.indexOf("<h2", end);
+    return h >= 0 && h < m.index ? h : end;
+  });
+  return blocks.map((m, i) => {
+    const end = i + 1 < blocks.length ? starts[i + 1] : html.length, b = m.index + m[0].length;
+    return `<div class="duo"><div class="duo-pre">${html.slice(starts[i], m.index)}</div><div class="duo-stage">${m[0]}</div><div class="duo-post">${html.slice(b, end)}</div></div>`;
+  }).join("");
+}
+
 // the exercises of a page's HTML, in order (learn.js counts them the same way): 3D blocks with checks,
 // terminals with an expected output or file
 export function exercisesOf(html) {
@@ -372,17 +390,17 @@ ${usedBy.length ? `<p class="requires">${s.after}: ${usedBy.map((x) => `<a href=
             const pt = T(p, lang), r = md(pt.body, c, lang, toLang, lastExercise);
             const prev = list[i - 1], next = list[i + 1];
             const toc = r.headings.filter((h) => h.level === 2);
-            const tutorial = k.key === "ogretici";
+            const tutorial = k.key === "ogretici", staged = /class="compu3d"/.test(r.html);
             const body = `${note(p)}<article class="lesson kind-${k.key}" data-page="${p.urls.tr}"${tutorial ? ` data-tutorial` : ""}${langAttr(p)}>
 <header><p class="meta">${kindTag(k, lang)}${pt.time ? `<span class="time">${esc(pt.time)}</span>` : ""}${tutorial ? `<span class="step">${i + 1} / ${list.length}</span>` : ""}</p>
 <h1>${esc(pt.title)}</h1>${pt.summary ? `<p class="lede">${esc(pt.summary)}</p>` : ""}</header>
-<div class="prose">${r.html}</div>
+<div class="prose">${staged ? stageOf(r.html) : r.html}</div>
 ${tutorial ? `<div class="done-box" data-done-box hidden><p data-done-text></p><button class="btn ghost" type="button" data-mark-done>${s.markDone}</button></div>` : ""}
 <nav class="pager" aria-label="${s.pagers}">${prev ? `<a class="prev" href="${prev.urls[lang]}"><span>${s.prev}</span>${esc(T(prev, lang).title)}</a>` : "<span></span>"}${next ? `<a class="next" href="${next.urls[lang]}"><span>${s.next}</span>${esc(T(next, lang).title)}</a>` : `<a class="next" href="${c.urls[lang]}"><span>${s.backToCourse}</span>${esc(ct.title)}</a>`}</nav>
 <p class="source">${s.source}: <code>${esc(pt.src)}</code></p>
 </article>`;
             put(p.urls[lang], layout({ lang, urls: p.urls, title: `${pt.title} · ${ct.title}`, description: pt.summary, crumbs: [...crumbsC, [ct.title, c.urls[lang]], [kl.label, kurls[lang]]],
-              aside: courseNav(c, p, lang), toc: toc.length > 1 ? `<p>${s.onPage}</p><ul>${toc.map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`).join("")}</ul>` : "", body, embeds: embedsOf(r.html) }));
+              aside: courseNav(c, p, lang), cls: staged ? "staged" : "", toc: !staged && toc.length > 1 ? `<p>${s.onPage}</p><ul>${toc.map((h) => `<li><a href="#${h.id}">${esc(h.text)}</a></li>`).join("")}</ul>` : "", body, embeds: embedsOf(r.html) }));
           });
         }
       }

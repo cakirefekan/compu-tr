@@ -133,7 +133,10 @@ Parametrik modelleme eğitiminin hazır sahneleri (`site/sahneler/p-ev*.tr.json`
 sonlarıdır: her biri bir öğreticinin doğru bitmiş hali, araçtan alınmış haliyle. İngilizceleri
 `node learn/scripts/scene-en.mjs` yazar (nesne adları aracın İngilizce adlarıyla).
 
-Ağaç ve özellikler paneliyle çalışılan bir alıştırma için gömmeyi büyütün: `data-height="700"`. Bir derste
+3B sahnesi olan bir ders geniş ekranda (64rem ve üstü) iki sütundur: yönergeler solda, sahne sağda ekran
+yüksekliğinde ve yapışık. Her sahne, önceki sahneden sonraki ilk `##` başlığından kendisine kadarki metnin
+yanında durur; ondan sonraki metin de yanında kalır (dar ekranda sayfa eski sırasıyla alt alta). Dar ekran için
+ağaç ve özellikler paneliyle çalışılan bir alıştırmada gömmeyi büyütün: `data-height="700"`. Bir derste
 yalnız `data-tools`'ta adı geçen araçlar açıktır; silmek için `delete`, kat eklemek için `addstorey` de yazılır.
 
 ### Adım adım, okurun kendi çalışmasıyla

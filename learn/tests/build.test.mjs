@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { markdown, parseFrontMatter, slugify } from "../scripts/markdown.mjs";
-import { build, load } from "../scripts/build.mjs";
+import { build, load, stageOf } from "../scripts/build.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -169,4 +169,17 @@ test("paths and a field's courses go from beginner to expert, their order within
     assert.deepEqual(m.fields[0].courses.map((c) => c.id), ["a/e", "a/c", "a/d", "a/b"]);
     assert.deepEqual(m.paths.map((p) => p.slug), ["p1", "p3", "p2"]);
   } finally { rmSync(content, { recursive: true, force: true }); }
+});
+
+test("3D scenes stand beside their steps, each with the text from the h2 after the scene before", () => {
+  const b = (n) => `<div class="compu3d" data-title="${n}"><pre data-check>x</pre></div>`;
+  const html = `<p>giriş</p><h2>A</h2><ol><li>1</li></ol>${b("a")}<p>sonra a</p><h2>B</h2><p>b</p>${b("b")}<h2>C</h2><p>son</p>`;
+  const out = stageOf(html);
+  assert.equal((out.match(/class="duo"/g) || []).length, 2);
+  const parts = [...out.matchAll(/<div class="duo"><div class="duo-pre">([\s\S]*?)<\/div><div class="duo-stage">([\s\S]*?<\/div>)<\/div><div class="duo-post">([\s\S]*?)<\/div><\/div>/g)].map((m) => m.slice(1));
+  assert.deepEqual(parts, [
+    ["<p>giriş</p><h2>A</h2><ol><li>1</li></ol>", b("a"), "<p>sonra a</p>"],
+    ["<h2>B</h2><p>b</p>", b("b"), "<h2>C</h2><p>son</p>"],
+  ]);
+  assert.equal(stageOf("<p>yok</p>"), "<p>yok</p>");
 });

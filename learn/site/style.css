@@ -165,6 +165,25 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 .foot a { color: var(--muted); text-decoration: none; }
 .foot a:hover { color: var(--accent); }
 
+/* a lesson with 3D scenes (body.staged): on a wide screen the steps on the left, the scene on the
+   right, kept in view while the steps scroll (the frame's own height gives way to the screen's) */
+@media (min-width: 64rem) {
+  .staged .wrap { max-width: 120rem; }
+  .staged main, .staged .prose { max-width: none; }
+  .duo { display: grid; grid-template-columns: minmax(19rem, 27rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2rem; }
+  .duo-pre { grid-column: 1; grid-row: 1; min-width: 0; }
+  .duo-post { grid-column: 1; grid-row: 2; min-width: 0; }
+  .duo-stage { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: .75rem; align-self: start; margin: 1.2rem 0; }
+  .duo-stage .carried { margin: 0 0 .4rem; }
+  .duo-stage .compu3d-frame, .duo-stage .compu3d-placeholder { height: calc(100vh - 1.5rem) !important; margin: 0 !important; }
+  .duo-stage:has(.carried) .compu3d-frame, .duo-stage:has(.carried) .compu3d-placeholder { height: calc(100vh - 3.4rem) !important; }
+  .staged .lesson > header, .staged .done-box, .staged .pager { max-width: 50rem; }
+}
+/* below 90rem the course's list goes under the page, so the scene keeps its width */
+@media (min-width: 64rem) and (max-width: 90rem) {
+  .staged .cols.has-aside { grid-template-columns: minmax(0, 1fr); }
+  .staged .side { position: static; max-height: none; order: 2; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+}
 @media (max-width: 70rem) { .cols.has-aside.has-toc { grid-template-columns: 15rem minmax(0, 1fr); } .toc { display: none; } }
 @media (max-width: 50rem) {
   .cols.has-aside, .cols.has-aside.has-toc { grid-template-columns: minmax(0, 1fr); }

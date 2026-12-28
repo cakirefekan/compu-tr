@@ -1,12 +1,12 @@
-// node bim/tests/lesson-coverage.test.mjs: P1's done bar for the lessons (bim/lessons/README.md): every in-P1
-// objective of docs/objectives.json has a tutorial that teaches it in the tool, a mirror task in the other program
+// node bim/tests/lesson-coverage.test.mjs: the P1 and P2a done bars for the lessons (bim/lessons/README.md): every
+// in-P1 and in-P2a objective of docs/objectives.json has a tutorial that teaches it in the tool, a mirror task in the other program
 // whose front matter names it, and at least four questions tied to it; the TR and EN files of a part name the same
 // objectives; every question's source is a row of its lesson's sources.md (or of a lesson it names) or a section of docs/ifc-map.md
 // or docs/behaviour-map.md.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 const here = (p) => new URL(p, import.meta.url);
-const objectives = JSON.parse(readFileSync(here("../docs/objectives.json"), "utf8")).filter(o => o.inP1).map(o => o.id);
+const objectives = JSON.parse(readFileSync(here("../docs/objectives.json"), "utf8")).filter(o => o.inP1 || o.inP2a).map(o => o.id);
 const lessons = readdirSync(here("../lessons/")).filter(d => /^\d\d-/.test(d));
 const PARTS = { tutorial: ["en/1-tutorial.md", "tr/1-ogretici.md"], mirror: ["en/5-mirror-task.md", "tr/5-ayna-gorevi.md"] };
 const front = (file) => { const t = readFileSync(file, "utf8"), m = /^---\n([\s\S]*?)\n---/.exec(t); assert.ok(m, file + ": front matter"); const o = /^objectives:\s*\[(.*)\]\s*$/m.exec(m[1]); assert.ok(o, file + ": objectives"); return o[1].split(",").map(s => s.trim()).filter(Boolean); };
@@ -38,5 +38,5 @@ for (const id of objectives) {
   if (!has.mirror.get(id)) problems.push(`${id}: no mirror task`);
   if ((questions.get(id) || 0) < 4) problems.push(`${id}: ${questions.get(id) || 0} questions (4 needed)`);
 }
-assert.deepEqual(problems, [], "P1's done bar:\n" + problems.join("\n"));
+assert.deepEqual(problems, [], "the done bar (P1, P2a):\n" + problems.join("\n"));
 console.log(`lesson-coverage: ok (${objectives.length} objectives, ${lessons.length} lessons, ${[...questions.values()].reduce((a, b) => a + b, 0)} questions)`);

@@ -40,7 +40,36 @@ export const SYSTEM = [
   { libId: "sys.separation", category: "separation", template: "separation", name: "fam.separation", types: [{ name: "type.separation", values: {} }] },
   { libId: "sys.opening.wall", category: "opening", template: "opening.wall", name: "fam.opening.wall", types: [{ name: "type.opening.wall", values: {} }] },
   { libId: "sys.opening.shaft", category: "opening", template: "opening.shaft", name: "fam.opening.shaft", types: [{ name: "type.opening.shaft", values: {} }] },
+  // P2a (B): annotation families (p2a-spec.md §2.3): text, dimensions, detail lines (line styles as types), filled
+  // and masking regions, insulation, model text. A project made before them gets them on first use (model.js
+  // ensureFamily).
+  { libId: "sys.text", category: "text", template: "text", name: "fam.text", types: [
+    { name: "type.text.25", values: { size: 2.5 } },
+    { name: "type.text.35", values: { size: 3.5 } },
+    { name: "type.text.5b", values: { size: 5, bold: true } },
+  ] },
+  { libId: "sys.dimension", category: "dimension", template: "dimension", name: "fam.dimension", types: [
+    { name: "type.dim.slash", values: { tick: "slash" } },
+    { name: "type.dim.arrow", values: { tick: "arrow", digits: 1, unit: "cm" } },
+  ] },
+  { libId: "sys.detailline", category: "detailline", template: "detailline", name: "fam.detailline", types: [
+    { name: "type.line.thin", values: { weight: 1 } },
+    { name: "type.line.medium", values: { weight: 3 } },
+    { name: "type.line.wide", values: { weight: 6 } },
+    { name: "type.line.dashed", values: { weight: 2, dash: "dash" } },
+  ] },
+  { libId: "sys.region", category: "region", template: "region", name: "fam.region", types: [
+    { name: "type.region.solid", values: { pattern: "solid", color: "#9a9a9a" } },
+    { name: "type.region.diagonal", values: { pattern: "diagonal" } },
+    { name: "type.region.cross", values: { pattern: "cross" } },
+    { name: "type.region.dots", values: { pattern: "dots" } },
+  ] },
+  { libId: "sys.masking", category: "region", template: "region", name: "fam.masking", types: [{ name: "type.region.masking", values: { pattern: "none", masking: true, weight: 1 } }] },
+  { libId: "sys.insulation", category: "insulation", template: "insulation", name: "fam.insulation", types: [{ name: "type.insulation", values: {} }] },
+  { libId: "sys.modeltext", category: "modeltext", template: "modeltext", name: "fam.modeltext", types: [{ name: "type.modeltext.30", values: { textHeight: 30, depth: 5 } }] },
 ].map(f => ({ ...f, kind: "system" }));
+// the annotation system families a new project carries (and an older one gets on first use)
+export const ANNOT_SYSTEM = ["sys.text", "sys.dimension", "sys.detailline", "sys.region", "sys.masking", "sys.insulation", "sys.modeltext"];
 
 // loadable families: in the library, copied into a project by loadFamily
 export const LOADABLE = [
@@ -65,8 +94,30 @@ export const LOADABLE = [
   { libId: "component.box", category: "component", template: "component.box", name: "fam.component.box", types: [
     { name: "type.box.60x60", values: { width: 60, depth: 60, height: 60, material: "timber" } },
   ] },
+  // P2a (A): tag families (p2a-spec.md §2.3); label: the parameter keys a tag shows (engineer B extends them)
+  { libId: "tag.room", category: "tag", template: "tag", name: "fam.tag.room", label: ["name", "number"], types: [{ name: "type.tag.room", values: { showArea: true } }] },
+  { libId: "tag.door", category: "tag", template: "tag", name: "fam.tag.door", label: ["mark"], types: [{ name: "type.tag.door", values: {} }] },
+  { libId: "tag.window", category: "tag", template: "tag", name: "fam.tag.window", label: ["mark"], types: [{ name: "type.tag.window", values: {} }] },
+  // P2a (B): tags of other categories (label "type": the element's type name), a round column for radial and diameter
+  // dimensions, and 2D detail components: a shape of polylines in a unit box, drawn at the type's width and depth in
+  // model size (behaviour-map §22). Point-based: x, y in [-0.5, 0.5]; line-based: x along a -> b in [0, 1], y in
+  // [-0.5, 0.5] across.
+  { libId: "tag.wall", category: "tag", template: "tag", name: "fam.tag.wall", label: ["type"], types: [{ name: "type.tag.wall", values: {} }] },
+  { libId: "tag.column", category: "tag", template: "tag", name: "fam.tag.column", label: ["type"], types: [{ name: "type.tag.column", values: {} }] },
+  { libId: "tag.component", category: "tag", template: "tag", name: "fam.tag.component", label: ["type"], types: [{ name: "type.tag.component", values: {} }] },
+  { libId: "column.round", category: "column", template: "column.round", name: "fam.column.round", types: [
+    { name: "type.column.d30", values: { diameter: 30, material: "concrete" } },
+    { name: "type.column.d50", values: { diameter: 50, material: "concrete" } },
+  ] },
+  { libId: "detail.break", category: "detail", template: "detail.line", name: "fam.detail.break", shape: [[[0, 0], [0.42, 0], [0.47, 0.5], [0.53, -0.5], [0.58, 0], [1, 0]]], types: [{ name: "type.detail.break", values: { depth: 20 } }] },
+  { libId: "detail.brick", category: "detail", template: "detail.point", name: "fam.detail.brick", shape: [[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]], [[-0.5, -0.5], [0.5, 0.5]]], types: [{ name: "type.detail.brick", values: { width: 19, depth: 9 } }] },
+  { libId: "detail.stud", category: "detail", template: "detail.point", name: "fam.detail.stud", shape: [[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]], [[-0.5, -0.5], [0.5, 0.5]], [[-0.5, 0.5], [0.5, -0.5]]], types: [{ name: "type.detail.stud", values: { width: 5, depth: 10 } }] },
+  { libId: "detail.blocking", category: "detail", template: "detail.point", name: "fam.detail.blocking", shape: [[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]], [[-0.5, 0.5], [0.5, -0.5]]], types: [{ name: "type.detail.blocking", values: { width: 5, depth: 15 } }] },
+  { libId: "detail.concrete", category: "detail", template: "detail.point", name: "fam.detail.concrete", shape: [[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]], [[-0.3, -0.2], [-0.25, -0.15]], [[0.1, 0.25], [0.15, 0.2]], [[0.2, -0.3], [0.28, -0.3]]], types: [{ name: "type.detail.concrete", values: { width: 30, depth: 15 } }] },
 ].map(f => ({ ...f, kind: "loadable" }));
 
+// the tag family of each taggable category (p2a-spec.md §5.2)
+export const TAG_LIBS = { room: "tag.room", door: "tag.door", window: "tag.window", wall: "tag.wall", column: "tag.column", component: "tag.component" };
 export const byLibId = (id) => SYSTEM.find(f => f.libId === id) || LOADABLE.find(f => f.libId === id) || null;
 // the furniture kind IFC is told (ifc-map.md §2): IfcFurnitureTypeEnum
 export const FURNITURE = { "component.table": "TABLE", "component.box": "NOTDEFINED" };

@@ -167,3 +167,23 @@ Choices made where the pages leave them open (ours, not claims about any program
 - Property names in `compu_Parameters` are the built-in parameters' English labels whatever the export's language
   (so files exported in TR and EN carry the same names; user parameters: their names). Choice values are written as
   their stable keys (`wallCenter`), not as words of a language.
+
+## 8. Views, annotation and schedules (P2a)
+
+Read on 2026-12-28 under BASE (same schema, IFC4 ADD2 TC1). Decision first: **P2a writes no views, annotations or
+schedules into the IFC export.** The IFC file stays the model; what a view shows, the notes, tags, dimensions and
+schedules are documentation, which the tool exports as PDF (views) and delimited text (schedules), like the mirror
+tasks (behaviour-map.md §24). Reasons, from the pages:
+
+| Topic | IFC4 | Page | What it says, and what we do |
+|---|---|---|---|
+| Annotation | IfcAnnotation | ifcproductextension/lexical/ifcannotation.htm | "a graphical representation within the geometric (and spatial) context of a project"; it covers "additional points, curves, text, dimensioning, hatching and other forms of graphical notes", and only details that "cannot be directly related to a single product" are wrapped in it (a tag number or hatching of one product goes in that product's shape). IFC4 IfcAnnotation has no explicit attributes of its own (GlobalId ... Representation, 7, inherited; `ContainedInStructure` is inverse). Its Annotation2D representation may hold IfcGeometricCurveSet, IfcAnnotationFillArea and IfcTextLiteral. **Not written in P2a**: our annotations belong to a view (p2a-spec §2.3) and IFC4 has no view to put them in (next row); whether the other program writes or reads IfcAnnotation from a view is UNVERIFIED. |
+| A view | no entity | ifcrepresentationresource/lexical/ifcgeometricrepresentationsubcontext.htm, ifcgeometricprojectionenum.htm | IFC4 has representation sub contexts with a `TargetView` (IfcGeometricProjectionEnum: GRAPH_VIEW, SKETCH_VIEW, MODEL_VIEW, PLAN_VIEW, REFLECTED_PLAN_VIEW, SECTION_VIEW, ELEVATION_VIEW, USERDEFINED, NOTDEFINED) and a `TargetScale` ("The target plot scale of the representation"). These say which representation of a product suits a kind of drawing; they are not a saved view with a crop, a range or overrides. The pages opened name no entity for a project view, a view template, a callout or a schedule (the alphabetical index page could not be read by our fetcher, so "IFC4 has no such entity" is **not claimed**; we only say none was found on the pages opened). |
+| Text | IfcTextLiteral | ifcpresentationdefinitionresource/lexical/ifctextliteral.htm | "a geometric representation item which describes a text string using a string literal"; attributes Literal, Placement, Path. Noted for a later step (an optional "annotations in IFC" export); not written in P2a. |
+| Grids | IfcGrid (§1) | | Grids stay as in P1. Their view-specific look (bubbles shown per view) is not exported. |
+| Model text | (none chosen) | | Model text is a model element in the tool (behaviour-map §18) but has no IfcBuildingElement counterpart on the pages read; **not written** in P2a (a choice, not a claim). |
+| Modify tools | existing entities | §2, §3 | Split, mirror, array, offset, trim, align, scale and paste aligned make ordinary walls, columns, lines and so on; their export is unchanged (mirrored walls are written with the layer direction their flipped location line gives, §4). A pinned flag is not written (no property chosen; the checker cannot see a pin, so lesson 08's pin step is self-checked). |
+
+What the checker reads for P2a: IFC4 for the modify-tool mirror tasks (counts, positions, lengths and gaps of walls and
+columns, storeys of pasted elements), and delimited text from schedule exports (headings, rows, order, counts and
+values), behaviour-map §24 and p2a-spec §9.

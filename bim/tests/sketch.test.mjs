@@ -39,13 +39,17 @@ test("constrainOrtho", () => {
   assert.deepEqual(K.constrainOrtho([5, 5], null), [5, 5]);
 });
 test("room tag", () => {
-  let { p, l0 } = house(), a, b;
+  // P2a: a room's tag is an element in a view (p2a-spec.md §2.6); the room tool's "tag on placement" adds one
+  const VM = M.VM;
+  let { p, l0 } = house(), a, b, tag;
   [p, a] = M.addRoom(p, { point: [250, 200], level: l0 });
-  [p, b] = M.addRoom(p, { point: [100, 100], level: l0, values: { tag: false } });
-  const ev = evaluate(p);
-  assert.equal(ev.values(a).tag, true, "tagged by default");
-  assert.equal(ev.values(b).tag, false, "placed without its tag");
-  p = M.setParam(p, b, "tag", true);
-  assert.equal(evaluate(p).values(b).tag, true, "the tag turned on afterwards");
+  [p, b] = M.addRoom(p, { point: [100, 100], level: l0 });
+  const plan = VM.views(p).find(v => v.kind === "plan" && v.level === l0).id;
+  [p, tag] = VM.placeTag(p, { view: plan, host: a, at: [250, 200] });
+  assert.equal(VM.tagsOf(p, a).length, 1, "tagged on placement");
+  assert.equal(VM.tagsOf(p, b).length, 0, "placed without its tag");
+  [p] = VM.placeTag(p, { view: plan, host: b });
+  assert.equal(VM.tagsOf(p, b).length, 1, "the tag added afterwards");
+  assert.equal(M.remove(p, [a]).elements.some(e => e.id === tag), false, "a tag goes with its room");
 });
 done("sketch.test.mjs");

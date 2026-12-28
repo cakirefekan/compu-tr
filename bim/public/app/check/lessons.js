@@ -3,6 +3,8 @@
 // The page and node (each lesson's check.mjs) run the same functions.
 import { checkMirror, checkLesson } from "./ifccheck.js";
 import { checkLessonB } from "./checks-b.js";
+import { checkLessonP2aA } from "./checks-p2a-a.js";
+import { checkLessonP2aB, MIRRORS_P2A_B, LESSONS_P2A_B } from "./checks-p2a-b.js";
 
 export const EXPECT = {
  "02-openings-ceilings-components": {
@@ -160,8 +162,81 @@ export const EXPECT = {
    "ahşap",
    "l07-wood"
   ]
+ },
+ "08-modify-tools": {
+  "lesson": "08-modify-tools",
+  "wallType": "L08-WALL",
+  "storeys": [
+   0,
+   300
+  ],
+  "lowerWalls": 11,
+  "upperWalls": 2,
+  "tolerance": 2,
+  "endTolerance": 15,
+  "rectangle": {
+   "w": 1000,
+   "d": 600
+  },
+  "inner": {
+   "x": 500,
+   "from": 0,
+   "to": 600
+  },
+  "offset": {
+   "dist": 200,
+   "from": 150,
+   "to": 600
+  },
+  "gap": {
+   "y": 0,
+   "size": 2,
+   "tolerance": 0.5
+  },
+  "split": {
+   "x": 1000,
+   "at": 300,
+   "tolerance": 10
+  },
+  "mirror": {
+   "columnType": "L08-MIR",
+   "axis": 300,
+   "half": 150,
+   "turns": [
+    30,
+    60
+   ],
+   "armLength": 300,
+   "armHalf": 200,
+   "angleTolerance": 1
+  },
+  "linear": {
+   "columnType": "L08-LIN",
+   "count": 5,
+   "spacing": 300
+  },
+  "radial": {
+   "columnType": "L08-RAD",
+   "count": 6,
+   "radius": 200,
+   "angleTolerance": 1
+  },
+  "scaled": {
+   "y": 900,
+   "from": 200,
+   "length": 600,
+   "before": 300
+  },
+  "pasted": {
+   "xs": [
+    500,
+    700
+   ]
+  }
  }
 };
+// lessons 11-13: their expect.json equals the checker's MIRROR_1n (bim/tests/lesson-p2a-b-checks.test.mjs)
+Object.assign(EXPECT, JSON.parse(JSON.stringify(MIRRORS_P2A_B)));
 const B = (id) => (text) => checkLessonB(text, EXPECT[id]);
 export const LESSONS = [
   { id: "01-levels-types", n: "01", name: { tr: "Kotlar, akslar ve tipler", en: "Levels, grids and types" }, check: (text) => checkMirror(text) },
@@ -170,5 +245,8 @@ export const LESSONS = [
   { id: "05-columns-edit", n: "05", name: { tr: "Kolonlar; taşı, kopyala, döndür", en: "Columns; move, copy, rotate" }, check: B("05-columns-edit") },
   { id: "06-stairs-ramps-railings", n: "06", name: { tr: "Merdivenler, rampalar, korkuluklar", en: "Stairs, ramps, railings" }, check: B("06-stairs-ramps-railings") },
   { id: "07-rooms-materials", n: "07", name: { tr: "Mahaller ve malzemeler", en: "Rooms and materials" }, check: B("07-rooms-materials") },
+  { id: "08-modify-tools", n: "08", name: { tr: "Düzenleme araçları", en: "Modify tools" }, check: (text) => checkLessonP2aA(text, EXPECT["08-modify-tools"]) },
+  // lessons 11-13 (checks-p2a-b.js): a schedule text file (11, 13) or an IFC file (12); accept is what the file input takes
+  ...LESSONS_P2A_B.map(l => ({ ...l, check: (text) => checkLessonP2aB(text, EXPECT[l.id]) })),
 ];
 export const lessonById = (id) => LESSONS.find(l => l.id === id || l.n === id) || null;

@@ -23,6 +23,7 @@
     <button type="button" class="btn ghost" id="open" data-t="ui.open"></button>
     <button type="button" class="btn ghost" id="save" data-t="ui.save"></button>
     <button type="button" class="btn" id="ifc" data-t="ui.ifc"></button>
+    <button type="button" class="btn ghost" id="pdf" data-t="ui.pdf"></button>
     <input type="file" id="open-file" accept=".json,application/json" hidden>
   </div>
   <div class="group">
@@ -45,10 +46,11 @@
   <aside class="tree" id="tree"></aside>
   <main class="work">
     <div class="toolstrip"><div id="tools" class="tools"></div><div id="tool-options" class="tool-options"></div></div>
+    <div class="view-bar"><div class="view-tabs" id="view-tabs"></div><div class="view-strip" id="view-strip"></div></div>
     <div class="views">
-      <section class="pane plan-pane"><div class="pane-title" data-t="ui.view.planTitle"></div><svg id="plan-svg" class="plan" tabindex="0"></svg>
+      <section class="pane plan-pane"><div class="pane-title" id="view2d-name"></div><div class="temp-label"></div><svg id="plan-svg" class="plan" tabindex="0"></svg>
         <button type="button" class="btn ghost small fit" id="fit" data-t="ui.fit"></button></section>
-      <section class="pane view-pane"><div class="pane-title" data-t="ui.view.3dTitle"></div><div id="view3d" class="view3d"></div></section>
+      <section class="pane view-pane"><div class="pane-title" id="view3d-name"></div><div id="view3d" class="view3d"></div></section>
     </div>
     <footer class="status" id="status" aria-live="polite"></footer>
   </main>
@@ -57,6 +59,11 @@
 <dialog id="type-editor" class="modal wide"></dialog>
 <dialog id="levels" class="modal"></dialog>
 <dialog id="keys" class="modal"></dialog>
+<dialog id="vg" class="modal wide"></dialog>
+<dialog id="templates" class="modal wide"></dialog>
+<dialog id="newview" class="modal"></dialog>
+<dialog id="annot" class="modal"></dialog>
+<dialog id="schedule" class="sch-dialog"></dialog>
 <script type="module">
 const want = ["units", "zip", "plan2d", "dxf", "dxfout", "roofplan", "mp4"];
 try {

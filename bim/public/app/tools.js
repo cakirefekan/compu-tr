@@ -17,11 +17,17 @@
 import * as M from "./model.js";
 import * as G from "./geom/util.js";
 import { s } from "./ui/dom.js";
-import { P, ring, line } from "./plan.js";
+import { P, ring, line } from "./views/pane.js";
 import { S, project, attempt, notify, select, emit } from "./ui/state.js";
 import { t } from "./i18n.js";
 import { parseLength } from "../core/units.js";
 import { arcThrough, arcByRadius, loopFromLines, constrainOrtho } from "./sketch.js";
+import * as VM from "./views/model.js";
+import * as X from "./modify.js";
+import { effective } from "./views/effective.js";
+import { refsAt, describe as describeRef } from "./views/refs.js";
+import { tempOf } from "./ui/state.js";
+import { ANNOT_TOOLS, ANNOT_GROUP, createAnnot } from "./annot-tools.js";
 
 export const TOOLS = {
   select: {}, wall: { cat: "wall", modes: ["line", "rect"] },
@@ -31,13 +37,39 @@ export const TOOLS = {
   stair: { cat: "stair" }, ramp: { cat: "ramp", modes: ["run", "boundary"] }, railing: { cat: "railing", modes: ["line", "host"] },
   room: {}, separation: {}, grid: {}, column: { cat: "column", lib: "column.rect" }, component: { cat: "component", lib: "component.table" },
   move: { sel: true }, copy: { sel: true }, rotate: { sel: true },
+  // P2a views (A): views drawn from the active one; the modify tools (p2a-spec.md §6, §11)
+  section: {}, elevation: {}, callout: { modes: ["detail", "view", "reference"] }, camera: {},
+  trim: { modes: ["corner", "single", "multiple"] }, align: {}, offset: {}, mirror: { sel: true, modes: ["pick", "draw"] },
+  split: {}, splitgap: {}, array: { sel: true, modes: ["linear", "radial"] }, scale: { sel: true },
+  pin: { sel: true, command: true }, clip: { sel: true, command: true }, paste: { modes: ["levels", "same", "current", "views", "pickedLevel"] },
+  // P2a annotation (B): annot-tools.js
+  ...ANNOT_TOOLS,
 };
-export const GROUPS = [["select"], ["wall", "door", "window", "opening"], ["floor", "ceiling", "roof", "shaft"], ["stair", "ramp", "railing"], ["room", "separation"], ["column", "component", "grid"], ["move", "copy", "rotate"]];
+export const GROUPS = [["select"], ["wall", "door", "window", "opening"], ["floor", "ceiling", "roof", "shaft"], ["stair", "ramp", "railing"], ["room", "separation"], ["column", "component", "grid"], ["move", "copy", "rotate"],
+  ["section", "elevation", "callout", "camera"], ["trim", "align", "offset", "mirror", "split", "splitgap", "array", "scale", "pin", "clip", "paste"], ANNOT_GROUP];
+// the tools the active view offers: plans every tool; ceiling plans the ceiling and grid tools; other 2D views the
+// callout, the modify tools that work in them, and select (p2a-spec.md §11; B adds the annotation group)
+const MODEL_TOOLS = new Set(GROUPS.slice(1, 7).flat());
+export function toolsFor(drawAs) {
+  if (drawAs === "plan") return GROUPS;
+  const keep = (id) => {
+    if (ANNOT_TOOLS[id]) return id !== "modeltext" && drawAs !== "3d";   // (B: every 2D view; model text in plans)
+    if (drawAs === "ceiling") return !MODEL_TOOLS.has(id) || ["ceiling", "grid", "move", "copy", "rotate"].includes(id);
+    if (MODEL_TOOLS.has(id) || id === "camera" || id === "elevation") return false;
+    if (id === "section") return false;
+    if (drawAs === "drafting") return ["select", "align", "offset", "mirror", "split", "splitgap", "array", "scale", "pin", "clip", "paste", "move", "copy", "rotate"].includes(id);
+    return true;
+  };
+  return GROUPS.map(g => g.filter(keep)).filter(g => g.length);
+}
+// (B) the annotation tools that pick what is under the cursor, not a snapped point
+const NO_SNAP = new Set(["tag", "roomtag", "dim", "witness"]);
 export const modeOf = (tool) => (TOOLS[tool].modes ? (S.mode[tool] && TOOLS[tool].modes.includes(S.mode[tool]) ? S.mode[tool] : TOOLS[tool].modes[0]) : null);
 // the types a tool may place: [{id, family, name}] of every family of its category
 export function typesFor(p, cat) {
   const out = [];
-  for (const f of p.families) if (f.category === cat && !(cat === "opening")) for (const ty of f.types) out.push({ id: ty.id, family: f });
+  // (a masking region has a tool of its own: the filled region tool lists the filled region types only)
+  for (const f of p.families) if (f.category === cat && !(cat === "opening") && !(cat === "region" && f.libraryId === "sys.masking")) for (const ty of f.types) out.push({ id: ty.id, family: f });
   return out;
 }
 export function typeToPlace(p, cat) {
@@ -48,17 +80,20 @@ export function typeToPlace(p, cat) {
 export const arcAllowed = (tool, mode) => (tool === "wall" && mode === "line") || (tool === "railing" && mode === "line") || mode === "poly";
 const above = (p, levelId) => { const z = M.elevationOf(p, levelId); return M.levels(p).find(l => l.values.elevation > z + 1e-9) || null; };
 
-export function createTools(plan, { setHint }) {
+export function createTools(plan, { setHint, openTagAll }) {
   let pts = [], hover = null, typed = "", picked = new Set(), last = null, inside = false;   // inside: the pointer is over the plan (Tab belongs to the page otherwise)
   let arcEnd = null, lines = [], chainHover = null, single = false, cycle = 0, cycleKey = "", drag = null, shiftHeld = false;
   const svg = plan.svg;
-  const reset = () => { pts = []; typed = ""; picked = new Set(); arcEnd = null; lines = []; chainHover = null; single = false; draw(); };
+  const reset = () => { pts = []; typed = ""; picked = new Set(); arcEnd = null; lines = []; chainHover = null; single = false; pick2 = null; AT.cancel(); draw(); };
+  const AT = createAnnot(plan, { typeToPlace, openTagAll: () => openTagAll && openTagAll(), last: () => last });
   function setTool(id) {
     if (!TOOLS[id]) return;
     S.tool = id; reset();
     const T = TOOLS[id], p = project();
     if (T.lib && !typesFor(p, T.cat).length) attempt(q => M.loadFamily(q, T.lib));
     if (T.sel && !S.sel.length) notify(t("ui.hint.needSelection"));
+    if (AT.owns(id)) AT.activate(id);
+    if (T.command) { command(id); S.tool = "select"; }
     emit("tool");
   }
   // ---- snapping: other elements' points on this plan (wall ends and middles, slab, ceiling and roof corners,
@@ -197,6 +232,7 @@ export function createTools(plan, { setHint }) {
   }
   function finish() {
     const mode = modeOf(S.tool);
+    if (AT.owns(S.tool)) { AT.finish(S.tool, mode); draw(); return; }
     if (mode === "lines" && lines.length) {
       const loop = loopFromLines(lines.map(l => [l.a, l.b]));
       if (!loop) { notify(t("ui.linesOpen"), "error"); return; }
@@ -243,6 +279,9 @@ export function createTools(plan, { setHint }) {
     switch (tool) {
       case "select": {
         const id = e.id;
+        S.cropSel = false; S.markSel = null;
+        // a view's marker (a double click opens it; a section's line is selected, with its handles) or the crop region
+        if (id && !M.element(p, id)) { if (id === S.view) S.cropSel = true; else if (VM.view(p, id)?.kind === "section" && planLike()) S.markSel = id; select([]); return; }
         if (!id) { if (!e.shiftKey) select([]); return; }
         if (chainHover && chainHover.includes(id)) { const c = chainHover; chainHover = null; select(e.shiftKey ? [...S.sel, ...c] : c); return; }
         if (e.shiftKey || e.metaKey || e.ctrlKey) select(S.sel.includes(id) ? S.sel.filter(x => x !== id) : [...S.sel, id]);
@@ -325,12 +364,19 @@ export function createTools(plan, { setHint }) {
         }
         pts.push(q); break;
       }
-      case "room": attempt(r => M.addRoom(r, { point: q, level: lv, values: S.roomTag === false ? { tag: false } : {} }), (out) => ({ select: [out[1]] })); return;
+      // (Tag on placement: a room tag in the active view at the point, p2a-spec.md §5.2)
+      case "room": attempt(r => { let id; [r, id] = M.addRoom(r, { point: q, level: lv }); if (S.roomTag !== false && S.view) [r] = VM.placeTag(r, { view: S.view, host: id, at: q }); return [r, id]; }, (out) => ({ select: [out[1]] })); return;
       case "column": case "component": {
         const type = typeToPlace(p, tool); if (!type) return;
         attempt(r => (tool === "column" ? M.addColumn : M.addComponent)(r, { type, at: q, level: lv }), (out) => ({ select: [out[1]] }));
         return;
       }
+      case "section": case "elevation": case "callout": case "camera": case "trim": case "align": case "offset": case "mirror":
+      case "split": case "splitgap": case "array": case "scale": case "paste":
+        if (p2a(tool, mode, q, e) !== "keep") draw();
+        return;
+      default:
+        if (AT.owns(tool)) { AT.click(tool, mode, q, e); draw(); return; }
       case "move": case "copy": case "rotate": {
         if (!S.sel.length) { notify(t("ui.hint.needSelection"), "error"); return; }
         if (!pts.length) { pts = [q]; break; }
@@ -342,6 +388,132 @@ export function createTools(plan, { setHint }) {
       }
     }
     draw();
+  }
+  // ---- P2a views (A): view tools and modify tools
+  const opt = () => (S.opts = S.opts || { dist: 200, copy: false, chain: false, mirrorCopy: true, gap: 2, count: 3, moveTo: "second", angle: 360, factor: 2, pasteLevels: [], pasteViews: [], lock: false });
+  // the linear element nearest a point of the active view (walls, separation lines, grids, two-point railings, and
+  // the view's own detail lines)
+  function linearAt(q) {
+    const p = project(), tol = plan.px(8), host = VM.annotHost(p, S.view); let best = null;
+    for (const e of p.elements) {
+      const L = X.linearOf(e); if (!L) continue;
+      if (e.geom.view ? e.geom.view !== host : !planLike()) continue;
+      if (!e.geom.view && e.category !== "grid" && !onLevel(e)) continue;
+      const seg = L.get(e); if (!seg) continue;
+      // (a grid under a wall, as when a wall stands on its grid line, gives way to the wall: our rule)
+      const d0 = G.segDist(q, seg[0], seg[1]), d = d0 + (e.category === "grid" ? plan.px(3) : 0);
+      if (d0 < tol && (!best || d < best.d)) best = { id: e.id, a: seg[0], b: seg[1], d };
+    }
+    return best;
+  }
+  const planLike = () => { const d = effOf(); return d && (d.drawAs === "plan" || d.drawAs === "ceiling"); };
+  const effOf = () => (S.view ? effective(project(), S.view, tempOf()) : null);
+  const onLevel = (e) => { const v = S.ev.values(e.id) || {}; return [v.baseConstraint, v.level, v.baseLevel].includes(S.level) || e.category === "grid"; };
+  let pick2 = null;   // what an operation of several clicks has picked so far
+  function p2a(tool, mode, q, e) {
+    const p = project(), ev = S.ev, o = opt();
+    switch (tool) {
+      case "section": {
+        if (!pts.length) { pts = [q]; return; }
+        const a = pts[0]; pts = [];
+        attempt(r => VM.addSection(r, { a, b: q }), (out) => { notify(t("ui.v.made", { name: VM.view(out[0], out[1]).name })); return { select: [] }; });
+        return;
+      }
+      case "elevation": {
+        if (!pts.length) { pts = [q]; return; }
+        const a = pts[0]; pts = [];
+        const dir = Math.round(Math.atan2(q[1] - a[1], q[0] - a[0]) * 180 / Math.PI / 90) * 90;
+        attempt(r => VM.addElevation(r, { at: a, dir: ((dir % 360) + 360) % 360 }), (out) => { notify(t("ui.v.made", { name: VM.view(out[0], out[1]).name })); return { select: [] }; });
+        return;
+      }
+      case "callout": {
+        if (!pts.length) { pts = [q]; return; }
+        const a = pts[0]; pts = [];
+        const box = [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[0], q[0]), Math.max(a[1], q[1])];
+        if (mode === "reference") { if (!S.refTarget) { notify(t("ui.v.needTarget"), "error"); return; } attempt(r => VM.addRefCallout(r, VM.annotHost(r, S.view), { box, target: S.refTarget })); return; }
+        attempt(r => VM.addCallout(r, VM.annotHost(r, S.view), { box, subtype: mode }), (out) => { notify(t("ui.v.made", { name: VM.view(out[0], out[1]).name })); return { select: [] }; });
+        return;
+      }
+      case "camera": {
+        if (!pts.length) { pts = [q]; return; }
+        const a = pts[0], z = M.elevationOf(p, S.level) + 160; pts = [];
+        const out = attempt(r => VM.add3D(r, { camera: { eye: [a[0], a[1], z], target: [q[0], q[1], z], persp: true } }));
+        if (out) { S.view3d = out[1]; notify(t("ui.v.made", { name: VM.view(project(), out[1]).name })); emit("view"); }
+        return;
+      }
+      case "trim": {
+        const L = linearAt(e.raw || q); if (!L) { notify(t("ui.hint.needLinear"), "error"); return; }
+        if (mode === "corner") {
+          if (!pick2) { pick2 = { a: { id: L.id, keep: q } }; picked = new Set([L.id]); return; }
+          const a = pick2.a; pick2 = null; picked = new Set();
+          attempt(r => X.trimExtend(r, S.ev, { mode: "corner", a, b: { id: L.id, keep: q } }));
+          return;
+        }
+        if (!pick2) { pick2 = { boundary: L.id }; picked = new Set([L.id]); return; }
+        if (L.id === pick2.boundary) return;
+        attempt(r => X.trimExtend(r, S.ev, { mode: "single", boundary: pick2.boundary, target: { id: L.id, keep: q } }));
+        if (mode === "single") { pick2 = null; picked = new Set(); }
+        return;
+      }
+      case "align": {
+        const refs = refsAt(p, ev, S.view, e.raw || q, plan.px(8));
+        if (!refs.length) { notify(t("ui.hint.needRef"), "error"); return; }
+        if (!pick2) { pick2 = { reference: refs[0] }; notify(t("ui.m.reference", { what: describeRef(p, refs[0]) })); return; }
+        const reference = pick2.reference; pick2 = null;
+        const target = refs.find(r => r.el !== reference.el) || refs[0];
+        attempt(r => X.align(r, S.ev, { view: S.view, reference, target, lock: !!o.lock }));
+        return;
+      }
+      case "offset": {
+        const L = linearAt(e.raw || q); if (!L) { notify(t("ui.hint.needLinear"), "error"); return; }
+        attempt(r => X.offset(r, S.ev, { ids: [L.id], dist: o.dist, side: e.raw || q, copy: !!o.copy, chain: !!o.chain }), (out) => ({ select: out[1] }));
+        return;
+      }
+      case "mirror": {
+        if (!S.sel.length) { notify(t("ui.hint.needSelection"), "error"); return; }
+        let axis = null;
+        if (mode === "pick") { const L = linearAt(e.raw || q); if (!L) { notify(t("ui.hint.needLinear"), "error"); return; } axis = { a: L.a, b: L.b }; }
+        else { if (!pts.length) { pts = [q]; return; } axis = { a: pts[0], b: q }; pts = []; }
+        attempt(r => X.mirror(r, S.ev, S.sel, axis, { copy: o.mirrorCopy !== false }), (out) => ({ select: out[1] }));
+        return;
+      }
+      case "split": case "splitgap": {
+        const L = linearAt(e.raw || q); if (!L) { notify(t("ui.hint.needLinear"), "error"); return; }
+        const u = G.unit(G.sub(L.b, L.a)), at = G.add(L.a, G.mul(u, G.dot(G.sub(q, L.a), u)));
+        attempt(r => X.split(r, S.ev, L.id, at, { gap: tool === "splitgap" ? o.gap : 0 }), (out) => ({ select: out[1] }));
+        return;
+      }
+      case "array": {
+        if (!S.sel.length) { notify(t("ui.hint.needSelection"), "error"); return; }
+        // radial: a click places the centre of rotation (another click moves it); the angle is typed, then Enter
+        // (Enter alone takes the Angle option)
+        if (mode === "radial") { pts = [q]; return; }
+        if (!pts.length) { pts = [q]; return; }
+        const a = pts[0]; pts = [];
+        attempt(r => X.array(r, S.ev, S.sel, { kind: "linear", vector: G.sub(q, a), count: o.count, moveTo: o.moveTo }), (out) => ({ select: out[1] }));
+        return;
+      }
+      case "scale": {
+        if (!S.sel.length) { notify(t("ui.hint.needSelection"), "error"); return; }
+        attempt(r => X.scale(r, S.ev, S.sel, q, o.factor));
+        return;
+      }
+      case "paste": return "keep";
+    }
+    return "keep";
+  }
+  // the tools that act at once on the selection: pin / unpin, copy to the clipboard
+  function command(id) {
+    const p = project();
+    if (!S.sel.length) return;
+    if (id === "pin") { const all = S.sel.every(x => M.element(p, x)?.pinned); attempt(r => (all ? X.unpin(r, S.sel) : X.pin(r, S.sel))); notify(t(all ? "ui.m.unpinned" : "ui.m.pinned", { n: S.sel.length })); }
+    if (id === "clip") { try { S.clip = X.clip(p, S.sel, S.view); notify(t("ui.m.copied", { n: S.clip.elements.length })); } catch (e) { notify(t(e.key || "ui.failed", e.args || {}), "error"); } }
+  }
+  function paste(mode) {
+    const o = opt(); if (!S.clip) { notify(t("ui.m.clipEmpty"), "error"); return; }
+    const how = mode === "levels" ? { mode, levels: o.pasteLevels } : mode === "views" ? { mode, views: o.pasteViews } : mode === "current" ? { mode, view: S.view } : mode === "pickedLevel" ? { mode, level: o.pasteLevel || S.level } : { mode: "same" };
+    const out = attempt(r => X.pasteAligned(r, S.ev, S.clip, how), (res) => ({ select: res[1] }));
+    if (out && out[2] && out[2].dropped) notify(t("ui.m.dropped", { n: out[2].dropped }));
   }
   // a ramp from its boundary: the start edge (two corners) and a point on the far edge
   function rampFromBoundary(c1, c2, c3) {
@@ -355,6 +527,19 @@ export function createTools(plan, { setHint }) {
   // ---- the selected element's handles: [{q, ref (Shift and snapping reference), mid (adds a point), shape(q)}]
   function handles(el) {
     const g = el.geom || {}, c = el.category, out = [];
+    const ah = AT.handles(el); if (ah) return ah;   // (B: annotation elements)
+    if (c === "sectionmark") {
+      // (the far edge: the line's middle moved by the depth towards where it looks; dragged, it sets the depth)
+      const sc = el.sec, along = G.unit(G.sub(sc.b, sc.a)), look = G.mul(G.left(along), sc.look), mid = G.lerp(sc.a, sc.b, 0.5);
+      return [{ q: sc.a, ref: sc.b, shape: (q) => ({ section: { ...sc, a: q } }) }, { q: sc.b, ref: sc.a, shape: (q) => ({ section: { ...sc, b: q } }) },
+        { q: G.add(mid, G.mul(look, sc.far)), ref: mid, mid: true, shape: (q) => ({ section: { ...sc, far: Math.max(1, Math.round(G.dot(G.sub(q, mid), look))) } }) }];
+    }
+    if (c === "crop") {
+      const b = el.box, fix = (i, q) => { const n = b.slice(); if (i === 0 || i === 3) n[0] = q[0]; else n[2] = q[0]; if (i === 0 || i === 1) n[1] = q[1]; else n[3] = q[1]; return { box: [Math.min(n[0], n[2]), Math.min(n[1], n[3]), Math.max(n[0], n[2]), Math.max(n[1], n[3])] }; };
+      return [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map((q, i) => ({ q, shape: (nq) => fix(i, nq) }));
+    }
+    // a level in a section or an elevation: dragged up or down, it sets the level's elevation (§3.7)
+    if (c === "level") { const e = effOf(); if (!e || !e.section) return []; const fr = plan.drawing && plan.drawing(); const u1 = fr ? fr.extent[2] : 0; return [{ q: [u1, el.values.elevation], ref: [u1 - 100, el.values.elevation], shape: (q) => ({ elevation: Math.round(q[1]) }) }]; }
     if (["wall", "stair", "ramp", "separation", "grid"].includes(c)) return [{ q: g.a, ref: g.b, shape: (q) => ({ a: q }) }, { q: g.b, ref: g.a, shape: (q) => ({ b: q }) }];
     if (c === "column" || c === "component") return [{ q: g.at, shape: (q) => ({ at: q }) }];
     if (c === "room") return [{ q: g.point, shape: (q) => ({ point: q }) }];
@@ -371,9 +556,21 @@ export function createTools(plan, { setHint }) {
     for (let i = 0; i < (closed ? n : n - 1); i++) out.push({ q: G.lerp(list[i], list[(i + 1) % n], 0.5), ref: list[i], mid: true, shape: (nq) => ({ [key]: [...list.slice(0, i + 1), nq, ...list.slice(i + 1)] }) });
     return out;
   }
-  const selectedOne = () => (S.tool === "select" && S.sel.length === 1 ? M.element(project(), S.sel[0]) : null);
+  const selectedOne = () => {
+    if (S.tool !== "select") return null;
+    if (S.sel.length === 1) return M.element(project(), S.sel[0]);
+    // the active view's crop region, picked on its edge (p2a-spec.md §3.6): its corners are handles
+    const e = S.cropSel && effOf(); if (e && e.crop && e.crop.on && e.crop.visible && e.crop.box) return { id: S.view, category: "crop", geom: {}, box: e.crop.box };
+    // a section's line picked in a plan: its two ends and its depth (the far edge) are handles
+    const v = S.markSel && planLike() && VM.view(project(), S.markSel);
+    if (v && v.kind === "section" && !v.primary && v.section) return { id: v.id, category: "sectionmark", geom: {}, sec: v.section };
+    return null;
+  };
   // the outline a shape would have, for the drag preview
   function shapeLines(el, sh) {
+    if (sh.box) { const b = sh.box; return { d: ring([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]) }; }
+    if (sh.section) { const sc = sh.section, look = G.mul(G.left(G.unit(G.sub(sc.b, sc.a))), sc.look), f = G.mul(look, sc.far); return { d: ring([sc.a, sc.b, G.add(sc.b, f), G.add(sc.a, f)]) }; }
+    if (sh.elevation !== undefined) { const e = plan.drawing && plan.drawing(); return e ? { d: line([[e.extent[0], sh.elevation], [e.extent[2], sh.elevation]]) } : null; }
     const g = { ...el.geom, ...sh };
     if (g.edges && el.category === "roof") return { d: ring(g.edges.map(x => x.a)) };
     if (el.category === "floor" || el.category === "ceiling" || el.category === "opening") return { d: ring(g.loop) };
@@ -433,9 +630,10 @@ export function createTools(plan, { setHint }) {
           : s("rect", { x: hd.q[0] - r, y: -hd.q[1] - r, width: 2 * r, height: 2 * r, class: "handle", "data-handle": i }));
       });
     }
+    if (AT.owns(tool)) nodes.push(...AT.preview(tool, mode, hover));
     plan.preview(nodes);
-    let step = pts.length ? "next" : "first";
-    let text = t(`hint.${tool}${mode ? "." + mode : ""}.${step}`, {});
+    let step = pts.length || pick2 ? "next" : "first";
+    let text = AT.owns(tool) ? AT.hint(tool, mode) : t(`hint.${tool}${mode ? "." + mode : ""}.${step}`, {});
     if (tool === "ramp" && mode === "boundary" && pts.length === 2) text = t("hint.ramp.boundary.third");
     if (arcing) text = t(arcEnd ? "hint.arc.through" : "hint.arc.end");
     if (tool === "select" && el && handles(el).length) text = t("hint.select.handles");
@@ -453,7 +651,8 @@ export function createTools(plan, { setHint }) {
     }
     const onWall = S.tool === "door" || S.tool === "window" || S.tool === "opening";
     const ref = S.arc && arcEnd ? null : pts.at(-1);
-    hover = S.tool === "select" ? { q: raw } : snap(raw, S.tool === "room" || onWall, { ref, shift: e.shiftKey || shiftHeld });
+    hover = S.tool === "select" ? { q: raw } : snap(raw, S.tool === "room" || onWall || NO_SNAP.has(S.tool), { ref, shift: e.shiftKey || shiftHeld });
+    hover.raw = raw;
     if (onWall || (modeOf(S.tool) === "walls")) hover.wall = wallAt(raw, !onWall);
     if (modeOf(S.tool) === "lines") hover.line = lineAt(raw);
     if (chainHover && !(S.tool === "select" || modeOf(S.tool) === "walls")) chainHover = null;
@@ -472,7 +671,7 @@ export function createTools(plan, { setHint }) {
       draw(); return;
     }
     const shift = e.shiftKey || shiftHeld, ref = S.arc && arcEnd ? null : pts.at(-1);
-    const sn = ["select", "room", "door", "window", "opening"].includes(S.tool) ? { q: raw } : snap(raw, false, { ref, shift: S.tool === "select" ? false : shift });
+    const sn = ["select", "room", "door", "window", "opening", ...NO_SNAP].includes(S.tool) ? { q: raw } : snap(raw, false, { ref, shift: S.tool === "select" ? false : shift });
     hover = sn; typed = "";
     click(sn.q, { id: idAt(e), raw, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey });
   });
@@ -480,7 +679,17 @@ export function createTools(plan, { setHint }) {
     if (!drag) return;
     const d = drag; drag = null;
     const el = M.element(project(), d.id);
-    if (el && d.moved && d.q && (d.h.mid || G.dist(d.q, d.h.q) > 0.01)) attempt(r => M.reshape(r, d.id, d.h.shape([d.q[0], d.q[1]])));
+    if (el && d.moved && d.q && (d.h.mid || G.dist(d.q, d.h.q) > 0.01)) {
+      const sh = d.h.shape([d.q[0], d.q[1]]);
+      if (el.category === "level") attempt(r => M.setParamMoving(r, d.id, "elevation", sh.elevation));
+      else attempt(r => M.reshape(r, d.id, sh));
+    } else if (!el && d.id === S.markSel && d.moved && d.q) {
+      const sh = d.h.shape([d.q[0], d.q[1]]);
+      if (G.dist(sh.section.a, sh.section.b) >= 1) attempt(r => VM.setView(r, d.id, { section: sh.section }));
+    } else if (!el && d.id === S.view && d.moved && d.q) {
+      const sh = d.h.shape([d.q[0], d.q[1]]), cur = effOf().crop;
+      attempt(r => VM.setView(r, S.view, { crop: { ...cur, box: sh.box } }));
+    }
     draw();
   });
   svg.addEventListener("dblclick", () => finish());
@@ -490,8 +699,15 @@ export function createTools(plan, { setHint }) {
     if (e.key === "Shift") { shiftHeld = true; return false; }
     if (e.key === "Tab") return tab(e);
     if (S.tool === "select") { if (e.key === "Escape" && (chainHover || drag)) { chainHover = null; drag = null; draw(); return true; } return false; }
-    if (e.key === "Escape") { if (arcEnd) { arcEnd = null; draw(); } else if (pts.length || picked.size || typed || lines.length) reset(); else setTool("select"); return true; }
+    if (e.key === "Escape") { if (arcEnd) { arcEnd = null; draw(); } else if (pts.length || picked.size || typed || lines.length || pick2 || AT.busy()) reset(); else setTool("select"); return true; }
     if (e.key === "Enter") {
+      if (pts.length && S.tool === "array" && modeOf("array") === "radial") {   // the angle after the centre (Enter alone: the Angle option)
+        const o = opt(), deg = typed ? Number(typed.replace(",", ".")) : o.angle, c = pts[0]; typed = "";
+        if (!Number.isFinite(deg) || !deg) { notify(t("ui.badValue", { what: t("ui.o.angle") }), "error"); draw(); return true; }
+        o.angle = deg; pts = [];
+        attempt(r => X.array(r, S.ev, S.sel, { kind: "radial", center: c, angle: deg, count: o.count, moveTo: o.moveTo }), (out) => ({ select: out[1] }));
+        draw(); return true;
+      }
       if (typed && pts.length && S.tool === "rotate") {   // a typed angle after the centre: counter-clockwise degrees
         const deg = Number(typed.replace(",", ".")), c = pts[0]; typed = "";
         if (!Number.isFinite(deg) || !deg) { notify(t("ui.badValue", { what: t("param.rotation") }), "error"); draw(); return true; }
@@ -504,13 +720,14 @@ export function createTools(plan, { setHint }) {
           if (!list) { notify(t("ui.arcBad"), "error"); draw(); return true; }
           takeArc(list); draw(); return true;
         }
-        if (L && L > 0) { const a = pts.at(-1), d = G.unit(G.sub(last || G.add(a, [1, 0]), a)); click(G.add(a, G.mul(d, L))); }
+        // (to a micrometre: the cursor's direction carries the screen's rounding)
+        if (L && L > 0) { const a = pts.at(-1), d = G.unit(G.sub(last || G.add(a, [1, 0]), a)), q = G.add(a, G.mul(d, L)); click(q.map(x => Math.round(x * 1e4) / 1e4)); }
         else draw();
         return true;
       }
       finish(); return true;
     }
-    if (pts.length && (/^[0-9.,]$|^[mc]$/.test(e.key) || (S.tool === "rotate" && e.key === "-" && !typed))) { typed += e.key; draw(); return true; }
+    if (pts.length && (/^[0-9.,]$|^[mc]$/.test(e.key) || ((S.tool === "rotate" || S.tool === "array") && e.key === "-" && !typed))) { typed += e.key; draw(); return true; }
     if (pts.length && e.key === "Backspace" && typed) { typed = typed.slice(0, -1); draw(); return true; }
     // while drawing, Backspace and Delete never reach the selection (it may survive the switch to a drawing tool)
     if ((pts.length || picked.size || lines.length || arcEnd) && (e.key === "Backspace" || e.key === "Delete")) return true;
@@ -520,6 +737,7 @@ export function createTools(plan, { setHint }) {
   function tab(e) {
     const mode = modeOf(S.tool), raw = last;
     if (!raw || (!inside && !drag)) return false;
+    if (AT.owns(S.tool) && AT.tab(raw)) { draw(); return true; }
     if (S.tool !== "select" && hover && hover.choices > 1) { cycle += e.shiftKey ? -1 + hover.choices : 1; hover = { ...hover, ...snap(raw, false, { ref: S.arc && arcEnd ? null : pts.at(-1) }) }; draw(); return true; }
     if (S.tool === "select") {
       const w = wallAt(raw); if (!w) return false;
@@ -528,5 +746,5 @@ export function createTools(plan, { setHint }) {
     if (mode === "walls") { single = !single; draw(); return true; }
     return false;
   }
-  return { setTool, key, finish, cancel: reset, dropArc: () => { arcEnd = null; draw(); }, draw, click, state: () => ({ pts: pts.slice(), picked: [...picked], typed, arcEnd, lines: lines.length, chain: chainHover ? chainHover.slice() : null, single, drag: !!drag, hover: hover && hover.q ? hover.q.slice() : null, choices: (hover && hover.choices) || 0 }) };
+  return { annotOptions: (p) => AT.options(p, S.tool), annot: () => AT.state(), setTool, paste, key, finish, cancel: reset, dropArc: () => { arcEnd = null; draw(); }, draw, click, state: () => ({ pts: pts.slice(), picked: [...picked], typed, arcEnd, lines: lines.length, chain: chainHover ? chainHover.slice() : null, single, drag: !!drag, hover: hover && hover.q ? hover.q.slice() : null, choices: (hover && hover.choices) || 0 }) };
 }

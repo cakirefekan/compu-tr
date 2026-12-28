@@ -1,0 +1,649 @@
+{
+ "lesson": "10-view-display",
+ "note": {
+  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan Vendor sayfası) ya da behaviour-map.md'nin bir bölümüdür; 'map' ilgili behaviour-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar. Cevabı sayfanın ötesine geçen bir soru bunu 'why' içinde söyler.",
+  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 28 December 2026) or a section of behaviour-map.md; 'map' is the related section of behaviour-map.md. Questions marked 'scenario' test several ideas together. A question whose answer goes beyond the page says so in its 'why'."
+ },
+ "questions": [
+  {
+   "id": "L10-01",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Bir planın View Scale'ini 1:100'den 1:50'ye değiştirdiniz. Ne değişir?",
+    "en": "You change a plan's View Scale from 1:100 to 1:50. What changes?"
+   },
+   "options": {
+    "tr": [
+     "Duvarların gerçek boyu",
+     "Kat yükseklikleri",
+     "Bütün görünümlerin ölçeği",
+     "Görünümün paftada nasıl göründüğünün ölçeği; model değişmez"
+    ],
+    "en": [
+     "The walls' real length",
+     "The level heights",
+     "The scale of every view",
+     "The scale of the view as it appears on the sheet; the model does not change"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Sayfa: View Scale görünümün çizim paftasında göründüğü ölçeği değiştirir.",
+    "en": "The page: View Scale changes the scale of the view as it appears on the drawing sheet."
+   },
+   "source": "sources.md#A132",
+   "map": "behaviour-map.md §11"
+  },
+  {
+   "id": "L10-02",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Hangi görsel biçem yüzey çizmeden bütün kenarları ve çizgileri çizer?",
+    "en": "Which visual style draws all edges and lines but no surfaces?"
+   },
+   "options": {
+    "tr": [
+     "Shaded",
+     "Realistic",
+     "Wireframe",
+     "Hidden Line"
+    ],
+    "en": [
+     "Shaded",
+     "Realistic",
+     "Wireframe",
+     "Hidden Line"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Sayfa: Wireframe bütün kenar ve çizgileri çizer, yüzey çizmez.",
+    "en": "The page: Wireframe has all edges and lines drawn, but no surfaces drawn."
+   },
+   "source": "sources.md#A135",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-03",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Bir pencereye Override Graphics in View › By Element ile yarım ton verdiniz, sonra görünüm şablonu yaptınız. Şablonda bu yarım ton var mı?",
+    "en": "You halftoned a window with Override Graphics in View › By Element, then made a view template. Is the halftone in the template?"
+   },
+   "options": {
+    "tr": [
+     "Yalnız Include işaretliyse",
+     "Hayır; eleman geçersiz kılmaları şablonlarda saklanmaz",
+     "Evet",
+     "Yalnız aynı katta"
+    ],
+    "en": [
+     "Only if Include is ticked",
+     "No; individual element overrides are not stored in view templates",
+     "Yes",
+     "Only on the same level"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Sayfa: tek tek eleman geçersiz kılmaları görünüm şablonlarında saklanmaz.",
+    "en": "The page: individual element overrides are not stored in view templates."
+   },
+   "source": "sources.md#A137",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-04",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Bir görünümde kapıları geçici olarak gizlediniz (Temporary Hide/Isolate) ve görünümü basıyorsunuz. Kapılar baskıda olur mu?",
+    "en": "You temporarily hid the doors in a view (Temporary Hide/Isolate) and print the view. Are the doors on the print?"
+   },
+   "options": {
+    "tr": [
+     "Evet; geçici gizleme baskıyı etkilemez",
+     "Hayır",
+     "Yalnız PDF'te gizlidirler",
+     "Yarım tonda basılırlar"
+    ],
+    "en": [
+     "Yes; Temporary Hide/Isolate does not affect printing",
+     "No",
+     "They are hidden only in PDF",
+     "They print in halftone"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Sayfa: Temporary Hide/Isolate baskıyı da etkilemez.",
+    "en": "The page: Temporary Hide/Isolate also does not affect printing."
+   },
+   "source": "sources.md#A139",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-05",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Geçici bir ayırmayı (isolate) projeyi kapatıp açtıktan sonra da korumak için ne yaparsınız?",
+    "en": "To keep a temporary isolate after closing and reopening the project, what do you do?"
+   },
+   "options": {
+    "tr": [
+     "Projeyi kaydetmek yeter",
+     "Reset Temporary Hide/Isolate",
+     "Olmaz",
+     "Apply Hide/Isolate to View ile kalıcı yapmak"
+    ],
+    "en": [
+     "Saving the project is enough",
+     "Reset Temporary Hide/Isolate",
+     "It cannot be done",
+     "Make it permanent with Apply Hide/Isolate to View"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Sayfa: değişiklikler kalıcı yapılmazsa proje kapanınca geri döner; Apply Hide/Isolate to View kalıcı yapar.",
+    "en": "The page: changes revert when the project closes unless made permanent with Apply Hide/Isolate to View."
+   },
+   "source": "sources.md#A139",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-06",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Reveal Hidden Elements açıkken görünüm nasıl çizilir?",
+    "en": "How is the view drawn while Reveal Hidden Elements is on?"
+   },
+   "options": {
+    "tr": [
+     "Yalnız gizlenenler, siyah",
+     "Değişmez",
+     "Gizlenenler renkli, görünenler yarım tonda",
+     "Her şey yarım tonda"
+    ],
+    "en": [
+     "Only hidden elements, in black",
+     "It does not change",
+     "Hidden elements in colour, visible ones in halftone",
+     "Everything in halftone"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Sayfa: bütün gizli elemanlar renkli, görünenler yarım tonda görünür.",
+    "en": "The page: all hidden elements display in color, and visible elements display in half-tone."
+   },
+   "source": "sources.md#A140",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-07",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Bir görünüme şablon atadınız (assign). Sonra şablonun ölçeğini değiştiriyorsunuz. Görünüm ne olur?",
+    "en": "You assigned a template to a view. Later you change the template's scale. What happens to the view?"
+   },
+   "options": {
+    "tr": [
+     "Silinir",
+     "Yeni ölçeği kendiliğinden alır",
+     "Eski ölçekte kalır",
+     "Şablondan kopar"
+    ],
+    "en": [
+     "It is deleted",
+     "It takes the new scale automatically",
+     "It keeps the old scale",
+     "It is unlinked from the template"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Sayfa: şablondaki sonraki değişiklikler bağlı görünümlere kendiliğinden uygulanır.",
+    "en": "The page: later changes to the view template are automatically applied to any linked views."
+   },
+   "source": "sources.md#A143",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-08",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Bir şablonu bir görünüme uyguladınız (apply), atamadınız. Sonra şablonu değiştiriyorsunuz. Görünüm ne olur?",
+    "en": "You applied (not assigned) a template to a view. Later you change the template. What happens to the view?"
+   },
+   "options": {
+    "tr": [
+     "Değişmez; uygulama değerleri bir kez kopyalar",
+     "Şablonu izler",
+     "Silinir",
+     "Yarım tona döner"
+    ],
+    "en": [
+     "Nothing; applying copies the values once",
+     "It follows the template",
+     "It is deleted",
+     "It turns halftone"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Sayfa: uygulanan şablonda sonraki değişiklikler görünümü etkilemez.",
+    "en": "The page: later changes to an applied template do not affect the view."
+   },
+   "source": "sources.md#A142",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-09",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Bir şablonda View Range için Include kaldırılmış. Şablonu uyguladığınızda görünümün görünüm aralığına ne olur?",
+    "en": "In a template, Include is cleared for View Range. When you apply the template, what happens to the view's view range?"
+   },
+   "options": {
+    "tr": [
+     "Şablonunkine döner",
+     "Sıfırlanır",
+     "Gizlenir",
+     "Değişmez; görünüm kendininkini tutar"
+    ],
+    "en": [
+     "It takes the template's",
+     "It is reset",
+     "It is hidden",
+     "Nothing; the view keeps its own"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Sayfa: Include hangi özelliklerin şablona gireceğini seçer; dahil olmayanlar uygulamada geçersiz kılınmaz.",
+    "en": "The page: Include selects the properties in the template; properties not included are not overridden when applying it."
+   },
+   "source": "sources.md#A144",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-10",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Atanmış bir şablonun denetlediği özellikler görünümün Properties paletinde nasıl görünür?",
+    "en": "How do properties controlled by an assigned template appear in the view's Properties palette?"
+   },
+   "options": {
+    "tr": [
+     "Görünmezler",
+     "Olağan, düzenlenebilir",
+     "Gri, devre dışı",
+     "Kırmızı"
+    ],
+    "en": [
+     "They are not shown",
+     "Normal, editable",
+     "In gray, disabled",
+     "In red"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Sayfa: atanmış şablonun denetlediği özellikler gri görünür, devre dışı oldukları belli olur.",
+    "en": "The page: properties controlled by the assigned template display in gray, indicating that they are disabled."
+   },
+   "source": "sources.md#A143",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-11",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Atanmış şablonu olan bir görünümde ölçeği yalnız bir süre için değiştirmek istiyorsunuz; şablona dokunmadan. Ne kullanırsınız?",
+    "en": "In a view with an assigned template you want to change the scale for a while only, without touching the template. What do you use?"
+   },
+   "options": {
+    "tr": [
+     "Reveal Hidden Elements",
+     "Temporary View Properties › Enable Temporary View Properties",
+     "Şablonu silmek",
+     "Temporary Hide/Isolate"
+    ],
+    "en": [
+     "Reveal Hidden Elements",
+     "Temporary View Properties › Enable Temporary View Properties",
+     "Delete the template",
+     "Temporary Hide/Isolate"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Sayfa: Enable Temporary View Properties geçici bir görünüm kipine girer; Restore View Properties ondan çıkar.",
+    "en": "The page: Enable Temporary View Properties enters a temporary view mode; Restore View Properties exits it."
+   },
+   "source": "sources.md#A141",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-12",
+   "objective": "2.3.a",
+   "q": {
+    "tr": "Visibility/Graphics'te bir model kategorisi için hangisi ayarlanabilir, bir açıklama kategorisi için ayarlanamaz?",
+    "en": "In Visibility/Graphics, which can be set for a model category but not for an annotation category?"
+   },
+   "options": {
+    "tr": [
+     "Bir ayrıntı düzeyi",
+     "Görünürlük",
+     "Yarım ton",
+     "Çizgi rengi"
+    ],
+    "en": [
+     "A detail level",
+     "Visibility",
+     "Halftone",
+     "Line colour"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Sayfa: model kategorileri için isteğe bağlı olarak bir ayrıntı düzeyi seçilebilir.",
+    "en": "The page: for model categories you can optionally choose a detail level."
+   },
+   "source": "sources.md#A136",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-13",
+   "objective": "2.3.b",
+   "q": {
+    "tr": "Bir altlık plan görünümünde nasıl çizilir?",
+    "en": "How is an underlay drawn in the plan view?"
+   },
+   "options": {
+    "tr": [
+     "Kırmızı",
+     "Kesik çizgilerle",
+     "Olağan",
+     "Yarım tonda"
+    ],
+    "en": [
+     "In red",
+     "In dashed lines",
+     "Normally",
+     "In halftone"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Sayfa: altlık plan görünümünde yarım tonda görünür.",
+    "en": "The page: the underlay displays in halftone in the plan view."
+   },
+   "source": "sources.md#A145",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-14",
+   "objective": "2.3.b",
+   "q": {
+    "tr": "Range: Base Level'ı seçtiniz. Range: Top Level ne olur?",
+    "en": "You set Range: Base Level. What does Range: Top Level become?"
+   },
+   "options": {
+    "tr": [
+     "En üst kat",
+     "Boş kalır",
+     "Kendiliğinden tabanın bir üst katı",
+     "Tabanla aynı kat"
+    ],
+    "en": [
+     "The top level of the project",
+     "It stays empty",
+     "Automatically one level above the Base Level",
+     "The same level as the base"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Sayfa: Range: Top Level kendiliğinden Base Level'ın bir üst katına ayarlanır.",
+    "en": "The page: Range: Top Level is automatically set to one level above the Base Level."
+   },
+   "source": "sources.md#A145",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-15",
+   "objective": "2.3.b",
+   "q": {
+    "tr": "Altlığın yukarıdan bakıldığı gibi, bir plan gibi görünmesi için Underlay Orientation ne olmalı?",
+    "en": "For the underlay to look as seen from above, like a plan, what should Underlay Orientation be?"
+   },
+   "options": {
+    "tr": [
+     "Halftone",
+     "Look Down",
+     "Look Up",
+     "Normal"
+    ],
+    "en": [
+     "Halftone",
+     "Look Down",
+     "Look Up",
+     "Normal"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Sayfa: Look Down altlığı bir plan gibi yukarıdan, Look Up bir tavan planı gibi aşağıdan gösterir.",
+    "en": "The page: Look Down shows the underlay as viewed from above like a plan; Look Up from below like a ceiling plan."
+   },
+   "source": "sources.md#A145",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-16",
+   "objective": "2.3.b",
+   "q": {
+    "tr": "Altlık nerede ayarlanır?",
+    "en": "Where is the underlay set?"
+   },
+   "options": {
+    "tr": [
+     "Plan görünümünün Properties paletinde",
+     "Kat seviyesinin tip özelliklerinde",
+     "Export ayarlarında",
+     "Visibility/Graphics'te"
+    ],
+    "en": [
+     "In the plan view's Properties palette",
+     "In the level's type properties",
+     "In the export settings",
+     "In Visibility/Graphics"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Sayfa: bir plan görünümü açıp Properties paletinde Range: Base Level'ı seçersiniz.",
+    "en": "The page: open a plan view and, on the Properties palette, set Range: Base Level."
+   },
+   "source": "sources.md#A145",
+   "map": "behaviour-map.md §17"
+  },
+  {
+   "id": "L10-17",
+   "objective": "2.3.c",
+   "q": {
+    "tr": "Görünüm aralığının birincil aralığını hangi yatay düzlemler tanımlar?",
+    "en": "Which horizontal planes define a view range's primary range?"
+   },
+   "options": {
+    "tr": [
+     "Yalnız Cut Plane",
+     "Base Level ve Top Level",
+     "Far Clip ve Crop",
+     "Top, Cut Plane ve Bottom"
+    ],
+    "en": [
+     "Only the Cut Plane",
+     "Base Level and Top Level",
+     "Far Clip and Crop",
+     "Top, Cut Plane and Bottom"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Sayfa: görünüm aralığını tanımlayan yatay düzlemler Top, Cut Plane ve Bottom'dur.",
+    "en": "The page: the horizontal planes that define the view range are Top, Cut Plane, and Bottom."
+   },
+   "source": "sources.md#A114",
+   "map": "behaviour-map.md §12"
+  },
+  {
+   "id": "L10-18",
+   "objective": "2.3.c",
+   "q": {
+    "tr": "Varsayılan olarak View Depth nerededir?",
+    "en": "By default, where is the View Depth?"
+   },
+   "options": {
+    "tr": [
+     "Top'ın 1 m altında",
+     "Bir alt katta",
+     "Bottom ile çakışık",
+     "Cut Plane ile çakışık"
+    ],
+    "en": [
+     "1 m below Top",
+     "On the level below",
+     "It coincides with Bottom",
+     "It coincides with the Cut Plane"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Sayfa: varsayılan olarak görünüm derinliği alt kırpma düzlemiyle çakışır.",
+    "en": "The page: by default, the view depth coincides with the bottom clip plane."
+   },
+   "source": "sources.md#A114",
+   "map": "behaviour-map.md §12"
+  },
+  {
+   "id": "L10-19",
+   "objective": "2.3.c",
+   "q": {
+    "tr": "1,5 m yüksekliğindeki bir duvar 1,2 m'deki kesme düzlemini geçiyor. Planda nasıl çizilir?",
+    "en": "A 1.5 m high wall passes through the cut plane at 1.2 m. How is it drawn in the plan?"
+   },
+   "options": {
+    "tr": [
+     "Beyond çizgisiyle",
+     "Kesilmez; 2 m'den kısa duvarlar kesilmez",
+     "Kesik",
+     "Hiç çizilmez"
+    ],
+    "en": [
+     "With the Beyond line style",
+     "Not cut; walls shorter than 2 m are not cut",
+     "Cut",
+     "Not drawn at all"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Sayfa: 6 ft (2 m) kısa duvarlar kesme düzlemini kesseler de kesilmez.",
+    "en": "The page: walls shorter than 6 feet (or 2 meters) are not cut, even if they intersect the cut plane."
+   },
+   "source": "sources.md#A114",
+   "map": "behaviour-map.md §12"
+  },
+  {
+   "id": "L10-20",
+   "objective": "2.3.c",
+   "q": {
+    "tr": "Görünüm derinliği içinde (Bottom ile View Depth arasında) kalan elemanlar hangi çizgiyle çizilir?",
+    "en": "Elements within the view depth (between Bottom and View Depth) are drawn with which line style?"
+   },
+   "options": {
+    "tr": [
+     "<Beyond> çizgi stiliyle, kategoriden bağımsız",
+     "Kategorinin kesit çizgi kalınlığıyla",
+     "Çizilmezler",
+     "Kırmızı"
+    ],
+    "en": [
+     "The <Beyond> line style, regardless of category",
+     "The category's cut line weight",
+     "They are not drawn",
+     "In red"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Sayfa: görünüm derinliğindeki elemanlar kategoriden bağımsız <Beyond> çizgi stiliyle çizilir.",
+    "en": "The page: they are drawn using the <Beyond> line style regardless of the element's category."
+   },
+   "source": "sources.md#A114",
+   "map": "behaviour-map.md §12"
+  },
+  {
+   "id": "L10-21",
+   "objective": "2.3.c",
+   "kind": "scenario",
+   "q": {
+    "tr": "Bir planda bir döşeme Bottom'un 50 cm altında, görünüm aralığının dışında kalıyor. Planda görünür mü?",
+    "en": "In a plan a floor lies 50 cm below Bottom, outside the view range. Is it shown in the plan?"
+   },
+   "options": {
+    "tr": [
+     "Hayır",
+     "Yalnız kesitte",
+     "Yalnız View Depth Bottom'dan alçaksa",
+     "Evet; döşemeler Bottom'un 1,22 m altına kadar düzeltilmiş aralıkla çizilir"
+    ],
+    "en": [
+     "No",
+     "Only in a section",
+     "Only if View Depth is below Bottom",
+     "Yes; floors use an adjusted range down to 1.22 m below Bottom"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Sayfa: döşemeler, merdivenler, rampalar birincil aralığın altından 4 ft (1,22 m) aşağıya kadar düzeltilmiş aralık kullanır.",
+    "en": "The page: floors, stairs and ramps use an adjusted range 4 feet (about 1.22 m) below the bottom of the primary range."
+   },
+   "source": "sources.md#A114",
+   "map": "behaviour-map.md §12"
+  },
+  {
+   "id": "L10-22",
+   "objective": "2.3.a",
+   "kind": "scenario",
+   "q": {
+    "tr": "On kat planının hepsi 1:50, ince ve mobilyasız olmalı; ama her birinin kendi görünüm aralığı var ve bir planda tek bir duvar kırmızı olacak. En sağlam yol?",
+    "en": "Ten floor plans must all be 1:50, fine and without furniture; but each has its own view range, and in one plan a single wall must be red. The soundest way?"
+   },
+   "options": {
+    "tr": [
+     "Şablonu bir kez uygulamak ve kırmızı duvarı şablona koymak",
+     "Geçici gizle/ayır",
+     "Ölçek, ayrıntı ve kategori görünürlüğünü dahil eden, View Range'i dahil etmeyen bir şablon atamak; kırmızı duvar için o planda eleman geçersiz kılması",
+     "Her planı elle ayarlamak"
+    ],
+    "en": [
+     "Apply a template once and put the red wall in the template",
+     "Temporary hide/isolate",
+     "Assign a template that includes scale, detail and category visibility but not View Range; an element override for the red wall in that plan",
+     "Set each plan by hand"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Atanan şablon bağlı kalır; Include görünüm aralığını dışarıda bırakır; eleman geçersiz kılmaları şablonda saklanmaz (dersin akıl yürütmesi).",
+    "en": "An assigned template stays linked; Include leaves the view range out; element overrides are not stored in templates (the lesson's reasoning)."
+   },
+   "source": "sources.md#A143; sources.md#A144; sources.md#A137",
+   "map": "behaviour-map.md §17"
+  }
+ ]
+}

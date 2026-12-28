@@ -38,7 +38,7 @@ export async function check(name, work, { port = 8272 } = {}) {
         await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button, buttons: 0, clickCount, modifiers });
         await sleep(60);
       };
-      const box = (sel) => run(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el || !el.getClientRects().length) return null; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+      const box = (sel) => run(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el || !el.getClientRects().length) return null; el.scrollIntoView({ block: "nearest", inline: "nearest" }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
       const click = async (sel) => { const b = await box(sel); if (!b) throw new Error("not on the page: " + sel); await mouse(b.x, b.y); await sleep(60); };
       const at = async (x, y, opts) => { const q = await run(`bimTest.plan.toScreen([${x}, ${y}])`); await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: q.x, y: q.y }); await sleep(20); await mouse(q.x, q.y, opts); };
       const key = async (k, modifiers = 0) => {

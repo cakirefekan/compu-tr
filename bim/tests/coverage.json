@@ -134,7 +134,7 @@
   "rooms.test.mjs#roomArea",
   "bench/smoke.mjs#a room",
   "bench/editing.mjs#a room placed without its tag: no label in the plan",
-  "bench/editing.mjs#the tag turned on in its properties: the label shows",
+  "bench/editing.mjs#a room placed with Tag on placement: its tag shows",
   "sketch.test.mjs#room tag"
  ],
  "1.7.b": [
@@ -170,7 +170,8 @@
  ],
  "2.1.b": [
   "constraints.test.mjs#levelElevation",
-  "bench/objectives.mjs#2.1.b: a level's elevation edited in the levels window"
+  "bench/objectives.mjs#2.1.b: a level's elevation edited in the levels window",
+  "bench/views.mjs#2.1.b: the level dragged up in the section; its elevation follows"
  ],
  "2.4.a": [
   "model.test.mjs#loadFamily",
@@ -197,5 +198,325 @@
   "close.test.mjs#a material parameter made an instance parameter: elements differ, geometry and IFC follow",
   "bench/close.mjs#a material duplicated under a new name",
   "bench/close.mjs#a door family's material made an instance parameter"
+ ],
+ "1.8.b": [
+  "modify.test.mjs#trim/extend to a corner",
+  "modify.test.mjs#trim/extend to one or several elements",
+  "bench/modify.mjs#1.8.b: two walls trimmed/extended to a corner",
+  "bench/modify.mjs#1.8.b: a wall extended to another (one element)",
+  "modify.test.mjs#trim, extend and align of a wall's start keep its doors in place (review P3)",
+  "bench/lessons-p2a-tutorials.mjs#08 §2: Trim/Extend ▸ corner closes the corner at (1000, 0)"
+ ],
+ "1.8.c": [
+  "modify.test.mjs#align: centres move, ends extend, lock",
+  "modify.test.mjs#offset: numerical, copy, chain",
+  "bench/modify.mjs#1.8.c: a wall aligned to a grid (its centre on the grid line)",
+  "bench/modify.mjs#1.8.c: a wall offset 2 m to the side clicked",
+  "bench/modify.mjs#1.8.c: offset with Copy keeps the wall and adds one",
+  "dim-constraints.test.mjs#an alignment locked by the align tool holds",
+  "bench/lessons-p2a-tutorials.mjs#08 §3: Align offers Lock in the tool options",
+  "bench/lessons-p2a-tutorials.mjs#08 §4: Offset with Copy puts a copy at x = 700 (the wall, not grid 2 under it)"
+ ],
+ "1.8.d": [
+  "modify.test.mjs#mirror keeps exteriors outside and flips door hands",
+  "bench/modify.mjs#1.8.d: a wall mirrored about a grid (a copy)",
+  "bench/modify.mjs#1.8.d: mirrored about a drawn axis"
+ ],
+ "1.8.e": [
+  "modify.test.mjs#split with and without a gap",
+  "bench/modify.mjs#1.8.e: a wall split in two",
+  "bench/modify.mjs#1.8.e: split with a 2 cm gap"
+ ],
+ "1.8.f": [
+  "modify.test.mjs#arrays: linear and radial, second and last",
+  "bench/modify.mjs#1.8.f: five columns arrayed at 3 m",
+  "bench/modify.mjs#1.8.f: a radial array of six round a centre (360° over the last)",
+  "bench/modify.mjs#1.8.f: 360° to the second is refused, no copy stacked on the original",
+  "bench/modify.mjs#1.8.f: a typed 90° after the centre makes two more copies",
+  "bench/lessons-p2a-tutorials.mjs#08 §7: six L08-RAD columns, each in its own place round (-500, 300)"
+ ],
+ "1.8.g": [
+  "modify.test.mjs#scale walls and lines",
+  "bench/modify.mjs#1.8.g: a wall scaled by 2"
+ ],
+ "1.8.h": [
+  "modify.test.mjs#pin refuses move, rotate and delete; columns with grids still move",
+  "modify.test.mjs#copy and paste aligned",
+  "bench/modify.mjs#1.8.h: a wall pinned",
+  "bench/modify.mjs#1.8.h: a pinned wall does not move",
+  "bench/modify.mjs#1.8.h: unpinned from the properties",
+  "bench/modify.mjs#1.8.h: two walls copied to the clipboard",
+  "bench/modify.mjs#1.8.h: pasted aligned to the level above (same plan position)",
+  "modify.test.mjs#pasted doors and windows take the next mark, as copies do (review P10)",
+  "bench/lessons-p2a-tutorials.mjs#08 §10: two walls pasted aligned to Level 1"
+ ],
+ "2.2.a": [
+  "views-model.test.mjs#a new project's views",
+  "views-model.test.mjs#addPlan, names and the scale's detail level",
+  "views-model.test.mjs#levels make and remove their plans",
+  "views-render.test.mjs#plans: what each category draws",
+  "bench/views.mjs#2.2.a: a ceiling plan made from the dialog and opened",
+  "bench/views.mjs#2.2.a: a second floor plan of the level",
+  "bench/lessons-p2a-tutorials.mjs#09 §8 (review P4): a single click on Level 0 (2) in the tree opens Level 0 (2)"
+ ],
+ "2.2.b": [
+  "views-model.test.mjs#sections and elevations",
+  "views-render.test.mjs#a section: cut areas, projection in front only, far clip",
+  "views-render.test.mjs#an elevation has no cut",
+  "views-render.test.mjs#markers: sections in plans whose range they meet",
+  "bench/views.mjs#2.2.b: a section drawn in the plan",
+  "bench/views.mjs#2.2.b: the section opened shows the walls it cuts",
+  "bench/views.mjs#2.2.b: an elevation placed looking north",
+  "bench/views.mjs#2.2.b: the elevation shows the walls in projection, cutting none",
+  "views-render.test.mjs#PDF of views",
+  "bench/views.mjs#2.2.b: the plan and the section downloaded as a PDF",
+  "views-model.test.mjs#the automatic elevations grow round a larger model; edited ones stay (review P9)",
+  "bench/lessons-p2a-tutorials.mjs#09 §3: the depth dragged to x = -100 (500 cm from the line)"
+ ],
+ "2.2.c": [
+  "callouts.test.mjs#detail and view callouts draw as their parent",
+  "callouts.test.mjs#deleting the parent deletes its callouts",
+  "callouts.test.mjs#reference callouts",
+  "bench/views.mjs#2.2.c: a detail callout drawn in the plan, at 1:20",
+  "bench/views.mjs#2.2.c: a view callout",
+  "bench/views.mjs#2.2.c: a reference callout to the drafting view",
+  "bench/views.mjs#2.2.c: the detail callout opens as a plan of its box"
+ ],
+ "2.2.d": [
+  "views-model.test.mjs#drafting and 3D views",
+  "bench/views.mjs#2.2.d: a drafting view made and opened"
+ ],
+ "2.2.e": [
+  "view3d-props.test.mjs#section box",
+  "view3d-props.test.mjs#the default 3D view is one per project",
+  "bench/views.mjs#2.2.e: the default 3D view gets a section box, its top at 1.5 m"
+ ],
+ "2.2.f": [
+  "view3d-props.test.mjs#camera",
+  "bench/views.mjs#2.2.f: a camera placed in the plan; the 3D pane looks through it",
+  "bench/views.mjs#2.2.f: the camera view is in the tree",
+  "bench/lessons-p2a-tutorials.mjs#09 §7: Perspective cleared: drawn in parallel projection"
+ ],
+ "2.2.g": [
+  "views-render.test.mjs#crop and annotation crop",
+  "bench/views.mjs#2.2.g: crop turned on, its region shown",
+  "bench/views.mjs#2.2.g: the crop region dragged to a new corner",
+  "bench/views.mjs#2.2.g: the annotation crop turned on"
+ ],
+ "2.2.h": [
+  "duplicate.test.mjs#plain duplicate: no annotations",
+  "duplicate.test.mjs#duplicate with detailing",
+  "duplicate.test.mjs#dependent views",
+  "bench/views.mjs#2.2.h: duplicated plain, with annotation and as a dependent",
+  "bench/views.mjs#2.2.h: a dependent view takes its scale from its primary",
+  "bench/lessons-p2a-tutorials.mjs#09 §9: Level 0 (3), Level 0 (4) and the dependent Level 0 - 1"
+ ],
+ "2.3.a": [
+  "views-model.test.mjs#setView validation",
+  "views-render.test.mjs#plans: walls at each detail level",
+  "overrides.test.mjs#category and element overrides, precedence",
+  "overrides.test.mjs#hide and unhide in a view",
+  "overrides.test.mjs#temporary hide, isolate and reveal hidden",
+  "overrides.test.mjs#temporary view properties",
+  "overrides.test.mjs#applyTemp makes a temporary state permanent",
+  "templates.test.mjs#apply copies once",
+  "templates.test.mjs#assign links and controls",
+  "templates.test.mjs#Include off leaves a field editable",
+  "bench/display.mjs#2.3.a: scale 1:50, detail fine and the shaded style set from the strip",
+  "bench/display.mjs#2.3.a: doors hidden in this view from visibility and graphics",
+  "bench/display.mjs#2.3.a: an element in halftone in this view",
+  "bench/display.mjs#2.3.a: the wall hidden for now; the view is framed; nothing saved",
+  "bench/display.mjs#2.3.a: the isolation made permanent (the others hidden in the view)",
+  "bench/display.mjs#2.3.a: show hidden draws the hidden elements in their own colour",
+  "bench/display.mjs#2.3.a: assigned: the view takes its values and the rows are greyed",
+  "bench/display.mjs#2.3.a: applied once: the values copied, no link",
+  "bench/display.mjs#2.3.a: temporary view properties change the drawing, not the view",
+  "bench/lessons-p2a-tutorials.mjs#10 §3: Reset temporary state ends it",
+  "bench/lessons-p2a-tutorials.mjs#10 §4: View template › Assign"
+ ],
+ "2.3.b": [
+  "views-render.test.mjs#underlay",
+  "bench/display.mjs#2.3.b: the level below as an underlay, in halftone",
+  "bench/display.mjs#2.3.b: the underlay looks up"
+ ],
+ "2.3.c": [
+  "view-range.test.mjs#rangeOf: absolute heights",
+  "view-range.test.mjs#RANGE_ORDER",
+  "view-range.test.mjs#classify: cut, projection, beyond",
+  "view-range.test.mjs#the 122 cm rule for floors, stairs and ramps",
+  "view-range.test.mjs#a ceiling plan looks up",
+  "views-render.test.mjs#a wall lower than 2 m is drawn as projection",
+  "bench/display.mjs#2.3.c: the cut plane raised to 2.5 m",
+  "bench/display.mjs#2.3.c: a cut plane above the top is refused",
+  "bench/display.mjs#2.3.c: a wall lower than 2 m, through the cut plane, is drawn in projection"
+ ],
+ "3.1.a": [
+  "text.test.mjs#layout: lines, wrapping at a width, the width factor",
+  "text.test.mjs#a note placed, its box made wrapping, turned and moved",
+  "text.test.mjs#model text: on a level, drawn in its plans at model size, kept in the file",
+  "text.test.mjs#annotations in the file: a round trip, and an older project gets the families on first use",
+  "text.test.mjs#a view's PDF carries its notes as text",
+  "bench/annot.mjs#3.1.a: a note placed with one click",
+  "bench/annot.mjs#3.1.a: the note is drawn in the plan",
+  "bench/annot.mjs#3.1.a: a note in a box (two corners) wraps at the box's width",
+  "bench/annot.mjs#3.1.a: the note selected",
+  "bench/annot.mjs#3.1.a: the note turned by its rotation",
+  "bench/annot.mjs#3.1.a: the box's width typed: the note now wraps",
+  "bench/annot.mjs#3.1.a: the note dragged by its handle",
+  "bench/annot.mjs#3.1.a: a note has handles to move, widen and turn it",
+  "bench/annot.mjs#3.1.a: the box made wider by its handle",
+  "bench/annot.mjs#3.1.a: model text placed on the level, drawn in its plan"
+ ],
+ "3.1.b": [
+  "text.test.mjs#text types: chosen, duplicated, renamed, font and size changed",
+  "bench/annot.mjs#3.1.b: a note placed with the text type chosen in the strip",
+  "bench/annot.mjs#3.1.b: the note's text type changed in the properties"
+ ],
+ "3.1.c": [
+  "text.test.mjs#text types: chosen, duplicated, renamed, font and size changed",
+  "text.test.mjs#the width table is the font's",
+  "text.test.mjs#a background, a border and an underline",
+  "bench/annot.mjs#3.1.c: a text type duplicated, named, its size and font changed",
+  "bench/annot.mjs#3.1.c: the note takes the new type: 5 mm on paper",
+  "bench/annot.mjs#3.1.c: the text type renamed"
+ ],
+ "3.1.d": [
+  "text.test.mjs#leaders: one and two segments, removed",
+  "bench/annot.mjs#3.1.d: a note with a one-segment leader to the window",
+  "bench/annot.mjs#3.1.d: a two-segment leader added to a selected note",
+  "bench/annot.mjs#3.1.d: the leader is drawn",
+  "bench/annot.mjs#3.1.d: the leader removed from the properties",
+  "bench/lessons-p2a-tutorials.mjs#11 §4: Leader ▸ one segment adds a leader to the selected note"
+ ],
+ "3.1.e": [
+  "text.test.mjs#horizontal and vertical alignment",
+  "text.test.mjs#anchors and keep readable",
+  "bench/annot.mjs#3.1.e: horizontal and vertical alignment set",
+  "bench/annot.mjs#3.1.e: the note is drawn centred"
+ ],
+ "3.2.a": [
+  "tags.test.mjs#NO_TAG_FAMILY: a category's tag family is loaded first",
+  "tags.test.mjs#tag by category: at the label point, horizontal or vertical, with a leader",
+  "tags.test.mjs#tagText: a door's mark, a room's name and number",
+  "tags.test.mjs#tags go with their host; a hidden host hides its tag",
+  "bench/annot.mjs#3.2.a: the door tagged by clicking it",
+  "bench/annot.mjs#3.2.a: the tag shows the door's mark",
+  "bench/annot.mjs#3.2.a: the window tagged vertically with a leader",
+  "bench/annot.mjs#3.2.a: a wall cannot be tagged before its tag family is loaded"
+ ],
+ "3.2.b": [
+  "tags.test.mjs#tagAll: only untagged elements drawn in the view; several categories; only the selected",
+  "bench/annot.mjs#3.2.b: the Tag all dialog opens",
+  "bench/annot.mjs#3.2.b: Tag all tagged the untagged doors and the walls (the wall tag loaded from the dialog), the tagged door once",
+  "bench/annot.mjs#3.2.b: rooms were not asked for"
+ ],
+ "3.2.c": [
+  "tags.test.mjs#tagRoom: a click in a room tags that room only",
+  "tags.test.mjs#tagText: a door's mark, a room's name and number",
+  "bench/annot.mjs#3.2.c: a room tag placed by clicking in the room",
+  "bench/annot.mjs#3.2.c: it shows the room's name and number"
+ ],
+ "3.2.d": [
+  "tags.test.mjs#setTagValue: a door's mark and a room's number typed in the tag change the element",
+  "tags.test.mjs#marks: the next number of the category; a duplicate is a warning",
+  "bench/annot.mjs#3.2.d: a double click on the door tag opens its value",
+  "bench/annot.mjs#3.2.d: the door's number typed in its tag changes the door",
+  "bench/annot.mjs#3.2.d: the tag shows it",
+  "bench/annot.mjs#3.2.d: the room's number typed in its tag's properties changes the room",
+  "bench/lessons-p2a-tutorials.mjs#11 §7: the mark typed in the tag is the door's Mark"
+ ],
+ "3.3.a": [
+  "dims.test.mjs#aligned and linear values",
+  "dims.test.mjs#angular, radial and diameter values",
+  "dims.test.mjs#setDimensionValue moves the selected referenced element only",
+  "dims.test.mjs#a dimension in a section: levels and the walls the line crosses",
+  "bench/annot.mjs#3.3.a: an aligned dimension between two walls",
+  "bench/annot.mjs#3.3.a: a linear dimension",
+  "bench/annot.mjs#3.3.a: an angular dimension of 45°",
+  "bench/annot.mjs#3.3.a: a radial dimension of a circle",
+  "bench/annot.mjs#3.3.a: a diameter dimension",
+  "bench/annot.mjs#3.3.a: a value typed: the chosen wall moved 50 cm",
+  "bench/lessons-p2a-tutorials.mjs#12 §3: 1400 typed: wall 5 at 1400, wall 6 follows (1500), wall 1 stays"
+ ],
+ "3.3.b": [
+  "dim-constraints.test.mjs#a lock holds: the other wall follows a moved one",
+  "dim-constraints.test.mjs#EQ spaces the references at once and keeps them evenly spaced",
+  "dim-constraints.test.mjs#CONSTRAINT_CONFLICT: refused, nothing changes",
+  "dim-constraints.test.mjs#the cycle guard: a chain of locks around a loop stops",
+  "dim-constraints.test.mjs#CONSTRAINED: a dimension with a lock or EQ is deleted only with Unconstrain",
+  "dim-constraints.test.mjs#an alignment locked by the align tool holds",
+  "bench/annot.mjs#3.3.b: the dimension locked",
+  "bench/annot.mjs#3.3.b: the locked distance held: the other wall followed",
+  "bench/annot.mjs#3.3.b: EQ spaces the middle wall evenly",
+  "bench/annot.mjs#3.3.b: the dimension shows EQ",
+  "bench/annot.mjs#3.3.b: the dimension deleted with its constraint (asked first)",
+  "dim-constraints.test.mjs#a copied or pasted dimension shows no lock or EQ: it carries no constraint (review P5)",
+  "dim-constraints.test.mjs#a level's elevation set as a parameter keeps a locked dimension to another level (builders' notes)",
+  "bench/lessons-p2a-tutorials.mjs#12 §4: Equal spacing (EQ): walls at 0, 350, 700, 1050, 1400"
+ ],
+ "3.3.c": [
+  "dims.test.mjs#dimension types: ticks, units and digits, duplicated and changed",
+  "bench/annot.mjs#3.3.c: a dimension of the arrow type, drawn with arrowheads",
+  "bench/annot.mjs#3.3.c: a dimension type duplicated with millimetres and given to the dimension"
+ ],
+ "3.3.d": [
+  "dims.test.mjs#witness lines added, removed and moved",
+  "bench/annot.mjs#3.3.d: a witness line added to the dimension",
+  "bench/annot.mjs#3.3.d: the witness line split the locked segment: its lock went with it (no hidden constraint)",
+  "bench/annot.mjs#3.3.d: a witness line moved to another wall",
+  "bench/annot.mjs#3.3.d: the middle wall added back",
+  "bench/annot.mjs#3.3.d: a witness line deleted"
+ ],
+ "3.4.a": [
+  "schedules.test.mjs#door and window schedules with their default fields",
+  "schedules.test.mjs#toText: delimiters and qualifiers, one header row",
+  "schedules.test.mjs#schedules in the file and removed",
+  "bench/schedules.mjs#3.4.a: the New schedule dialog opens",
+  "bench/schedules.mjs#3.4.a: a door schedule made and opened",
+  "bench/schedules.mjs#3.4.a: its columns and one row per door",
+  "bench/schedules.mjs#3.4.a: the schedule is in the tree",
+  "bench/schedules.mjs#3.4.a: a window schedule with its name, one row per window",
+  "bench/schedules.mjs#3.4.a: the door schedule exported as tab-delimited text",
+  "bench/schedules.mjs#3.4.a: the window schedule exported as CSV"
+ ],
+ "3.4.b": [
+  "schedules.test.mjs#fieldsOf: the category's parameters, Family, Type, Family and type, Level, Count",
+  "schedules.test.mjs#filters: each operator, case sensitive, all must hold, at most 8",
+  "schedules.test.mjs#sort and then by",
+  "schedules.test.mjs#itemize off: rows of equal sort values collapse, counted; no sort key: one row",
+  "schedules.test.mjs#headers, footers with count and totals, blank lines, grand totals",
+  "bench/schedules.mjs#3.4.b: the schedule's properties: fields, filter, sort/group",
+  "bench/schedules.mjs#3.4.b: a field added (Count)",
+  "bench/schedules.mjs#3.4.b: a field moved up",
+  "bench/schedules.mjs#3.4.b: a field hidden",
+  "bench/schedules.mjs#3.4.b: a filter: width greater than 0.85 m leaves two doors",
+  "bench/schedules.mjs#3.4.b: sorted by family and type, grouped with headers and footers",
+  "bench/schedules.mjs#3.4.b: itemize off: one row per type, counted"
+ ],
+ "3.4.c": [
+  "schedules.test.mjs#setCell: an instance value on one or many elements, a type value on every element of the type",
+  "bench/schedules.mjs#3.4.c: a door's mark typed in the schedule changes the door",
+  "bench/schedules.mjs#3.4.c: the properties show the new mark",
+  "bench/schedules.mjs#3.4.c: a change in the model shows in the schedule",
+  "bench/schedules.mjs#3.4.c: a type value (width) edited: every door of the type changed (asked first)",
+  "bench/schedules.mjs#3.4.c: read-only cells are greyed",
+  "bench/schedules.mjs#3.4.c: a row clicked selects its door",
+  "bench/schedules.mjs#3.4.c: Show in model opens the plan with the door selected",
+  "bench/lessons-p2a-tutorials.mjs#13 §8: the tool's Export TXT is read by lesson 13's checker (one row per type, counted)"
+ ],
+ "3.5": [
+  "detail.test.mjs#detail lines: straight, arc and circle, by their line style",
+  "detail.test.mjs#filled regions: closed simple loops, holes, the area, patterns",
+  "detail.test.mjs#masking regions: white, no edge",
+  "detail.test.mjs#detail components: model size at any scale, point- and line-based",
+  "detail.test.mjs#insulation: loops along its path, width and bulge",
+  "detail.test.mjs#detail items belong to their view: clipped by its crop, gone with it",
+  "bench/annot.mjs#3.5: a drafting view opened",
+  "bench/annot.mjs#3.5: a detail line drawn in the drafting view",
+  "bench/annot.mjs#3.5: a filled region with its area (read only)",
+  "bench/annot.mjs#3.5: a masking region",
+  "bench/annot.mjs#3.5: a detail component (break line) placed along two points",
+  "bench/annot.mjs#3.5: insulation 10 cm wide drawn along its path",
+  "bench/annot.mjs#3.5: all five drawn in the view's detail layer"
  ]
 }

@@ -111,7 +111,7 @@ export function evaluate(p, prev) {
   for (const e of by("column")) {
     const v = V(e.id), z0 = lev(v.baseLevel) + v.baseOffset, z1 = lev(v.topLevel) + v.topOffset;
     if (!(z1 > z0)) { issue(e.id, "error", "issue.COLUMN_HEIGHT"); put(e.id, {}); continue; }
-    const g = column(e.geom.at, v, z0, z1); put(e.id, { solids: g.solids, plan: { outline: g.outline }, z0, z1 });
+    const g = column(e.geom.at, v, z0, z1); put(e.id, { solids: g.solids, plan: { outline: g.outline, ...(g.arc ? { arc: g.arc } : {}) }, z0, z1 });
   }
   for (const e of by("component")) { const v = V(e.id), z0 = lev(v.level) + v.offset, g = component(fam(e).template, e.geom.at, v, z0); put(e.id, { solids: g.solids, plan: { outline: g.outline }, z0 }); }
   // ---- stairs, ramps, railings
@@ -163,6 +163,15 @@ export function evaluate(p, prev) {
   // ---- what has a plan only
   for (const e of [...by("separation"), ...by("grid")]) put(e.id, { plan: { line: [e.geom.a, e.geom.b] } });
   for (const e of by("level")) put(e.id, { z: V(e.id).elevation });
+  // ---- P2a (B): annotation elements have no geometry; a region's area, a line's length; a door or window mark that
+  // another of its category has is a warning (behaviour-map §19: the program warns and lets it be)
+  for (const e of by("region")) { const v = V(e.id); if (v && e.geom.loops) v.area = Math.abs(G.area(e.geom.loops[0])) - e.geom.loops.slice(1).reduce((s, l) => s + Math.abs(G.area(l)), 0); }
+  for (const e of [...by("detailline"), ...by("insulation"), ...by("detail")]) { const v = V(e.id), g = e.geom; if (v && g.a && g.b) v.length = G.dist(g.a, g.b); else if (v && g.c && g.r) v.length = g.r * Math.abs(((g.a1 ?? 360) - (g.a0 ?? 0))) * Math.PI / 180; }
+  for (const cat of ["door", "window"]) {
+    const seen = new Map();
+    for (const e of by(cat)) { const m = V(e.id) && V(e.id).mark; if (m === undefined || m === "") continue; if (!seen.has(m)) seen.set(m, []); seen.get(m).push(e.id); }
+    for (const [mark, ids] of seen) if (ids.length > 1) for (const id of ids) issue(id, "warning", "issue.MARK_TAKEN", { mark });
+  }
 
   return {
     project: p, issues,

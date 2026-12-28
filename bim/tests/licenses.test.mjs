@@ -17,10 +17,10 @@ for (const h of hrefs) {
 }
 for (const f of readdirSync(dir)) if (f !== "index.html") assert.ok(hrefs.includes("/licenses/" + f), "a licence text the page does not link: " + f);
 assert.ok(hrefs.includes("/licenses/Apache-2.0.txt"), "our own code's licence");
-const NAMES = { three: ["three.js", "three.js-MIT.txt"] };
+const NAMES = { three: ["three.js", "three.js-MIT.txt"], liberation: ["Liberation Sans", "LiberationSans-OFL-1.1.txt"] };
 for (const v of readdirSync(new URL("vendor/", pub))) {
   const vd = new URL(`vendor/${v}/`, pub), files = readdirSync(vd);
-  assert.ok(files.some(f => /^(LICENSE|COPYING|.*LICEN[SC]E.*)$/i.test(f)), v + ": its licence file in vendor/" + v);
+  assert.ok(files.some(f => /^(LICENSE|COPYING|OFL\.txt|.*LICEN[SC]E.*)$/i.test(f)), v + ": its licence file in vendor/" + v);
   const [, ver] = readFileSync(new URL("VERSION", vd), "utf8").match(/ (\d+\.\d+\.\d+) /) || [];
   assert.ok(ver, v + ": VERSION");
   const [name, text] = NAMES[v] || []; assert.ok(name, "a vendor folder the page does not know: " + v);
@@ -29,7 +29,7 @@ for (const v of readdirSync(new URL("vendor/", pub))) {
 }
 // exactly the files shipped: every vendor file (but its licence and VERSION) named on the page in both languages,
 // and every vendor file the page names is there
-const shipped = readdirSync(new URL("vendor/", pub)).flatMap(v => readdirSync(new URL(`vendor/${v}/`, pub)).filter(f => !/^(LICENSE|COPYING|VERSION)$|LICEN[SC]E/i.test(f)).map(f => `vendor/${v}/${f}`));
+const shipped = readdirSync(new URL("vendor/", pub)).flatMap(v => readdirSync(new URL(`vendor/${v}/`, pub)).filter(f => !/^(LICENSE|COPYING|VERSION|OFL\.txt)$|LICEN[SC]E/i.test(f)).map(f => `vendor/${v}/${f}`));
 for (const f of shipped) assert.equal(html.split(`<code>${f}</code>`).length - 1, 2, f + " named on the page in both languages");
 for (const [, f] of html.matchAll(/<code>(vendor\/[^<]+)<\/code>/g)) assert.ok(shipped.includes(f), "the page names a file that is not shipped: " + f);
 assert.ok(!/bimapp|vendor/i.test(html));

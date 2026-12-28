@@ -1,12 +1,17 @@
 // The interface's state: the project's history (undo/redo over immutable projects), its evaluation, the level whose
 // plan is shown, the selection and the tool. Every change goes through commit(); listeners draw again.
+// P2a (p2a-spec.md §8.5): S.view is the active 2D view, S.view3d the 3D view in the 3D pane, S.open the open view
+// tabs, S.temp[viewId] the session's temporary hide/isolate, reveal and view properties (never saved), S.clip the
+// clipboard; S.layout is P1's "2D / both / 3D" choice. S.level follows the active view (a plan's level).
 import * as M from "../model.js";
+import * as VM from "../views/model.js";
+import { effective } from "../views/effective.js";
 import * as H from "../history.js";
 import { evaluate } from "../evaluate.js";
 import { t, say, label } from "../i18n.js";
 import { FormulaError } from "../formula.js";
 
-export const S = { h: null, ev: null, level: null, sel: [], tool: "select", mode: {}, place: {}, notice: null, view: "both" };
+export const S = { h: null, ev: null, level: null, sel: [], tool: "select", mode: {}, place: {}, notice: null, layout: "both", view: null, view3d: null, open: [], temp: {}, clip: null };
 const listeners = new Set();
 export const on = (fn) => listeners.add(fn);
 export const project = () => S.h.present;
@@ -14,9 +19,10 @@ export function emit(what = "all") { for (const fn of listeners) fn(what); }
 
 // a new project, an opened one, or the one kept from the last visit
 export function load(p) {
-  S.h = H.start(p); S.ev = evaluate(p); S.sel = [];
+  S.h = H.start(p); S.ev = evaluate(p); S.sel = []; S.temp = {}; S.open = []; S.view = null; S.view3d = null;
   const ls = M.levels(p).filter(l => l.values.makePlan !== false);
   S.level = (ls[0] || M.levels(p)[0]).id;
+  settleViews(p);
   emit("load");
 }
 function settle() {
@@ -24,19 +30,58 @@ function settle() {
   S.ev = evaluate(p, S.ev);
   S.sel = S.sel.filter(id => M.element(p, id));
   if (!M.element(p, S.level)) S.level = M.levels(p)[0].id;
+  settleViews(p);
 }
+// the open views that still exist; an active 2D view (a plan of S.level when there is one) and a 3D view
+function settleViews(p) {
+  S.open = S.open.filter(id => VM.view(p, id));
+  for (const id of Object.keys(S.temp)) if (!VM.view(p, id)) delete S.temp[id];
+  if (!VM.view(p, S.view) || VM.view(p, S.view).kind === "3d") S.view = (VM.views(p).find(v => v.kind === "plan" && v.level === S.level && !v.primary) || VM.views(p).find(v => v.kind !== "3d") || {}).id || null;
+  if (!VM.view(p, S.view3d)) S.view3d = (VM.views(p).find(v => v.kind === "3d") || {}).id || null;
+  if (S.view && !S.open.includes(S.view)) S.open.push(S.view);
+  syncLevel(p);
+}
+function syncLevel(p) { const e = S.view && effective(p, S.view); if (e && e.level && M.element(p, e.level)) S.level = e.level; }
+// a new or opened project as one step of undo: the session's view state starts again (behaviour-map §17)
+export function replace(p) {
+  S.temp = {}; S.open = []; S.view = null; S.view3d = null;
+  const ls = M.levels(p).filter(l => l.values.makePlan !== false); S.level = (ls[0] || M.levels(p)[0]).id;
+  return commit(p, { select: [] }) || (settleViews(p), emit(), true);
+}
+// a view opened (made active; a 3D view goes to the 3D pane)
+export function openView(id) {
+  const p = project(), v = VM.view(p, id); if (!v) return;
+  if (v.kind === "3d") { S.view3d = id; emit("view"); return; }
+  S.view = id; if (!S.open.includes(id)) S.open.push(id);
+  syncLevel(p); S.sel = []; emit("view");
+}
+export function closeView(id) {
+  S.open = S.open.filter(x => x !== id);
+  if (S.view === id) { S.view = S.open.at(-1) || null; settleViews(project()); }
+  emit("view");
+}
+// the session's temporary state of a view: {hide: {cats, els}, isolate: {cats, els}, reveal, props}
+export const tempOf = (id = S.view) => S.temp[id] || null;
+export function setTemp(id, t) { if (t && (t.hide?.cats?.length || t.hide?.els?.length || t.isolate?.cats?.length || t.isolate?.els?.length || t.reveal || t.tempMode || (t.props && Object.keys(t.props).length))) S.temp[id] = t; else delete S.temp[id]; emit("view"); }
 export function commit(p, { select } = {}) {
   if (p === project()) return false;
   S.h = H.push(S.h, { ...p, modified: new Date().toISOString() });
   if (select) S.sel = select;
-  settle(); S.notice = null; emit(); return true;
+  settle();
+  // (the automatic elevations keep the whole model in sight: part of the same step of undo)
+  const grown = VM.growElevations(project(), S.ev);
+  if (grown !== project()) { S.h = { ...S.h, present: grown }; settle(); } S.notice = null; emit(); return true;
 }
 export function undo() { if (!H.canUndo(S.h)) return; S.h = H.undo(S.h); settle(); emit(); }
 export function redo() { if (!H.canRedo(S.h)) return; S.h = H.redo(S.h); settle(); emit(); }
 export const canUndo = () => H.canUndo(S.h);
 export const canRedo = () => H.canRedo(S.h);
 export function select(ids) { S.sel = [...new Set(ids)]; emit("sel"); }
-export function setLevel(id) { S.level = id; emit("level"); }
+// a level chosen: its floor plan opens (P1's level list in the tree)
+export function setLevel(id) {
+  const p = project(), v = VM.views(p).find(x => x.kind === "plan" && x.level === id && !x.primary);
+  S.level = id; if (v) { openView(v.id); return; } emit("level");
+}
 
 // a message for an error of the kernel, in the language
 export function message(e, p = project()) {

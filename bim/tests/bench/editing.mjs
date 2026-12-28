@@ -165,10 +165,13 @@ await check("editing", async ({ run, send, ok, shot, click, at, st, tool, mode, 
   await run(`(() => { const c = document.querySelector('#tool-options input[data-key="roomTag"]'); c.click(); })()`);
   await at(400, 300);
   const rm = (await ids("room"))[0];
-  ok(rm && (await val(rm, "tag")) === false && !(await run(`!!document.querySelector('#plan-svg .room-tag[data-id="${rm}"]')`)), "a room placed without its tag: no label in the plan");
-  await tool("select"); await run(`bimTest.select(["${rm}"])`); await sleep(50);
-  await run(`(() => { const c = document.querySelector('#props [data-key="tag"] input'); c.click(); })()`); await sleep(50);
-  ok(await run(`!!document.querySelector('#plan-svg .room-tag[data-id="${rm}"]')`), "the tag turned on in its properties: the label shows");
+  ok(rm && !(await run(`!!document.querySelector('#plan-svg .room-tag[data-host="${rm}"]')`)), "a room placed without its tag: no label in the plan");
+  // (P2a: a room's tag is an element of its own; with Tag on placement ticked again the next room gets one)
+  await run(`(() => { const c = document.querySelector('#tool-options input[data-key="roomTag"]'); c.click(); })()`);
+  await at(150, 150);
+  const rm2 = (await ids("room")).find(x => x !== rm);
+  ok(rm2 && await run(`!!document.querySelector('#plan-svg .room-tag[data-host="${rm2}"]')`), "a room placed with Tag on placement: its tag shows");
+  await tool("select");
 
   await view(-300, 0, 0.4);
   // ---- a roof's corner and a grid's end dragged

@@ -9,6 +9,7 @@ import { GROUPS, LAYERED } from "../params.js";
 import { S, project, attempt, notify, select, describe } from "./state.js";
 import { t, say } from "../i18n.js";
 import { field, show, showU, labelOf, famName, typeName, formulaText, fullTypeName } from "./fields.js";
+import { removeAsk } from "./annotprops.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function renderProperties(root, { editType }) {
@@ -72,7 +73,7 @@ export function renderProperties(root, { editType }) {
       const ro = d.readOnly || !!d.formula || (cat === "wall" && d.key === "unconnectedHeight" && els.some(el => el.values.topConstraint));
       const input = d.formula ? h("span", { class: "val", title: t("ui.props.formula", { f: formulaText(fam, d) }) }, h("b", { class: "fx" }, "ƒ "), showU(p, d, vals[0]))
         : field(p, d, vals[0], { mixed, readOnly: ro, onBad: () => notify(t("ui.badValue", { what: labelOf(d) }), "error"),
-          onSet: (v) => attempt(q => els.reduce((r, el) => M.setParam(r, el.id, d.key, v), q)) });
+          onSet: (v) => attempt(q => els.reduce((r, el) => M.setParamMoving(r, el.id, d.key, v), q)) });
       iblock.append(h("label", { class: "row" + (ro ? " ro" : "") + (d.formula ? " formula" : ""), "data-key": d.key }, h("span", { class: "lbl" }, labelOf(d)), input));
     }
   }
@@ -94,7 +95,7 @@ function actions(els) {
     row.append(h("button", { type: "button", class: "btn", "data-act": "flip-facing", onclick: () => attempt(q => M.flip(q, one.id, "facing")) }, t("ui.act.flipFacing")));
     if (one.category === "door") row.append(h("button", { type: "button", class: "btn", "data-act": "flip-hand", onclick: () => attempt(q => M.flip(q, one.id, "hand")) }, t("ui.act.flipHand")));
   }
-  row.append(h("button", { type: "button", class: "btn danger", "data-act": "delete", onclick: () => { if (attempt(q => M.remove(q, els.map(e => e.id)))) select([]); } }, t("ui.act.delete")));
+  row.append(h("button", { type: "button", class: "btn danger", "data-act": "delete", onclick: () => { const how = removeAsk(els.map(e => e.id)); if (how && attempt(q => M.remove(q, els.map(e => e.id), how))) select([]); } }, t("ui.act.delete")));
   return row;
 }
 // walls' tops attached to a floor, ceiling or roof, their bases to a floor (or neither); several selected walls are

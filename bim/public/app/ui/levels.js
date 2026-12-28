@@ -14,7 +14,7 @@ export const isOpen = () => dlg().open;
 export function refresh() { if (dlg().open) render(); }
 function render() {
   const p = project(), fam = M.family(p, M.levels(p)[0].family), def = (k) => M.defOf(fam, k);
-  const set = (id, k, v) => attempt(q => M.setParam(q, id, k, v));
+  const set = (id, k, v) => attempt(q => M.setParamMoving(q, id, k, v));
   const rows = M.levels(p).map(l => h("tr", { "data-level": l.id },
     h("td", {}, field(p, def("name"), l.values.name, { onSet: (v) => set(l.id, "name", v) })),
     h("td", {}, field(p, def("elevation"), l.values.elevation, { onSet: (v) => set(l.id, "elevation", v) })),

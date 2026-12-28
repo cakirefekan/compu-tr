@@ -1,0 +1,71 @@
+{
+ "lesson": "08-modify-tools",
+ "wallType": "L08-WALL",
+ "storeys": [
+  0,
+  300
+ ],
+ "lowerWalls": 11,
+ "upperWalls": 2,
+ "tolerance": 2,
+ "endTolerance": 15,
+ "rectangle": {
+  "w": 1000,
+  "d": 600
+ },
+ "inner": {
+  "x": 500,
+  "from": 0,
+  "to": 600
+ },
+ "offset": {
+  "dist": 200,
+  "from": 150,
+  "to": 600
+ },
+ "gap": {
+  "y": 0,
+  "size": 2,
+  "tolerance": 0.5
+ },
+ "split": {
+  "x": 1000,
+  "at": 300,
+  "tolerance": 10
+ },
+ "mirror": {
+  "columnType": "L08-MIR",
+  "axis": 300,
+  "half": 150,
+  "turns": [
+   30,
+   60
+  ],
+  "armLength": 300,
+  "armHalf": 200,
+  "angleTolerance": 1
+ },
+ "linear": {
+  "columnType": "L08-LIN",
+  "count": 5,
+  "spacing": 300
+ },
+ "radial": {
+  "columnType": "L08-RAD",
+  "count": 6,
+  "radius": 200,
+  "angleTolerance": 1
+ },
+ "scaled": {
+  "y": 900,
+  "from": 200,
+  "length": 600,
+  "before": 300
+ },
+ "pasted": {
+  "xs": [
+   500,
+   700
+  ]
+ }
+}

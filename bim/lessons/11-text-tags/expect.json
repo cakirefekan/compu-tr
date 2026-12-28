@@ -1,0 +1,86 @@
+{
+ "lesson": "11-text-tags",
+ "files": [
+  {
+   "file": "doors",
+   "title": {
+    "tr": "L11 kapı listesi",
+    "en": "L11 door schedule"
+   },
+   "columns": [
+    {
+     "key": "mark",
+     "headings": [
+      "Mark",
+      "İşaret"
+     ],
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    [
+     "D-01"
+    ],
+    [
+     "D-02"
+    ],
+    [
+     "D-03"
+    ]
+   ],
+   "hints": {
+    "rows": {
+     "tr": "Kapı numaralarını etiketlerinde D-01, D-02, D-03 yaptınız mı?",
+     "en": "Did you make the door numbers D-01, D-02, D-03 in their tags?"
+    }
+   }
+  },
+  {
+   "file": "rooms",
+   "title": {
+    "tr": "L11 mahal listesi",
+    "en": "L11 room schedule"
+   },
+   "columns": [
+    {
+     "key": "number",
+     "headings": [
+      "Number",
+      "Numara"
+     ],
+     "kind": "text"
+    },
+    {
+     "key": "name",
+     "headings": [
+      "Name",
+      "Ad"
+     ],
+     "kind": "text"
+    }
+   ],
+   "rows": [
+    [
+     "101",
+     [
+      "Office",
+      "Ofis"
+     ]
+    ],
+    [
+     "102",
+     [
+      "Store",
+      "Depo"
+     ]
+    ]
+   ],
+   "hints": {
+    "rows": {
+     "tr": "Mahal numaralarını mahal etiketlerinde 101 ve 102 yaptınız mı?",
+     "en": "Did you make the room numbers 101 and 102 in their room tags?"
+    }
+   }
+  }
+ ]
+}

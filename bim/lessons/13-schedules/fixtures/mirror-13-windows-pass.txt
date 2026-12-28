@@ -1,0 +1,6 @@
+"L13 Windows"
+"Mark"	"Family and Type"
+"W-01"	"Window: L13-W120"
+"W-02"	"Window: L13-W120"
+"W-03"	"Window: L13-W60"
+"W-04"	"Window: L13-W60"

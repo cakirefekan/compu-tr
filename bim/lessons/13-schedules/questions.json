@@ -1,0 +1,475 @@
+{
+ "lesson": "13-schedules",
+ "note": {
+  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan Vendor sayfası); 'map' ilgili behaviour-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 28 December 2026); 'map' is the related section of behaviour-map.md. Questions marked 'scenario' test several ideas together."
+ },
+ "questions": [
+  {
+   "id": "L13-01",
+   "objective": "3.4.a",
+   "q": {
+    "tr": "Bir kapı listesi yaptınız; sonra planda bir kapıyı sildiniz. Liste ne olur?",
+    "en": "You made a door schedule, then deleted a door in the plan. What happens to the schedule?"
+   },
+   "options": {
+    "tr": [
+     "Elle güncellemelisiniz",
+     "Kendiliğinden güncellenir: o kapı listeden çıkar",
+     "Liste silinir",
+     "Bir uyarı çıkar ve kapı listede kalır"
+    ],
+    "en": [
+     "You must update it by hand",
+     "It updates by itself: the door leaves the schedule",
+     "The schedule is deleted",
+     "A warning appears and the door stays listed"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Modeli değiştirdiğinizde bütün listeler kendiliğinden güncellenir (About Schedules).",
+    "en": "All schedules update automatically when you modify the model (About Schedules)."
+   },
+   "source": "sources.md#A252",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-02",
+   "objective": "3.4.a",
+   "q": {
+    "tr": "New Schedule penceresinde bir kapı listesi için ne seçersiniz?",
+    "en": "In the New Schedule dialog, what do you choose for a door schedule?"
+   },
+   "options": {
+    "tr": [
+     "Kategori listesinden kapıları ve Schedule building components'ı",
+     "Schedule keys",
+     "Bir görünüm şablonu",
+     "Bir pafta"
+    ],
+    "en": [
+     "The doors from the category list, and Schedule building components",
+     "Schedule keys",
+     "A view template",
+     "A sheet"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Kategori listesinden bir bileşen seçilir ve Schedule building components işaretlenir; Schedule keys seçilmez (Create a Schedule or Quantity).",
+    "en": "Select a component from the category list and select Schedule building components; do not select Schedule keys (Create a Schedule or Quantity)."
+   },
+   "source": "sources.md#A219",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-03",
+   "objective": "3.4.a",
+   "q": {
+    "tr": "Bir listenin sütunlarının sırasını ne belirler?",
+    "en": "What sets the order of a schedule's columns?"
+   },
+   "options": {
+    "tr": [
+     "Alfabetik sıra",
+     "Kategori",
+     "Parametrelerin oluşturulma sırası",
+     "Scheduled Fields listesindeki sıra"
+    ],
+    "en": [
+     "Alphabetical order",
+     "The category",
+     "The order parameters were created",
+     "The order in the Scheduled Fields list"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Scheduled Fields kutusundaki alanların sırası listede görünecekleri sıradır (Select Fields for a Schedule).",
+    "en": "The order of the fields in the Scheduled Fields box shows the order in which they appear (Select Fields for a Schedule)."
+   },
+   "source": "sources.md#A220",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-04",
+   "objective": "3.4.a",
+   "q": {
+    "tr": "Bir pencere listesini bir hesap tablosu programında açmak istiyorsunuz. BimApp onu hangi biçimde dışa aktarır?",
+    "en": "You want to open a window schedule in a spreadsheet program. In which form does BimApp export it?"
+   },
+   "options": {
+    "tr": [
+     "IFC",
+     "DWG",
+     "Sınırlandırılmış metin",
+     "Yalnız PDF"
+    ],
+    "en": [
+     "IFC",
+     "DWG",
+     "Delimited text",
+     "PDF only"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Liste verisi hesap tablosu programlarının açabildiği sınırlandırılmış bir metin dosyasına gönderilir (Export a Schedule).",
+    "en": "Schedule data is sent to a delimited text file that spreadsheet programs can open (Export a Schedule)."
+   },
+   "source": "sources.md#A218",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-05",
+   "objective": "3.4.b",
+   "q": {
+    "tr": "Bir kapı listesine 'Level = Level 3' ve 'Width > 900' süzgeçlerini koydunuz. Hangi kapılar görünür?",
+    "en": "You add the filters 'Level = Level 3' and 'Width > 900' to a door schedule. Which doors show?"
+   },
+   "options": {
+    "tr": [
+     "Level 3'teki ya da 900'den geniş kapılar",
+     "Hem Level 3'te hem 900'den geniş kapılar",
+     "Bütün kapılar",
+     "Yalnız ilk süzgeçtekiler"
+    ],
+    "en": [
+     "Doors on Level 3 or wider than 900",
+     "Doors both on Level 3 and wider than 900",
+     "All doors",
+     "Only those of the first filter"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "En çok 8 süzgeç olabilir ve verinin görünmesi için bütün süzgeçler sağlanmalıdır (Filter Data in a Schedule).",
+    "en": "You can create up to 8 filters, and all filters must be satisfied for the data to display (Filter Data in a Schedule)."
+   },
+   "source": "sources.md#A253",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-06",
+   "objective": "3.4.b",
+   "q": {
+    "tr": "Bir süzgeçte 'Office' yazdınız ama mahallerin adı 'office'. Ne olur?",
+    "en": "A filter says 'Office' but the rooms are named 'office'. What happens?"
+   },
+   "options": {
+    "tr": [
+     "Eşleşmezler: süzgeçler büyük-küçük harfe duyarlıdır",
+     "Eşleşirler",
+     "BimApp uyarır ve düzeltir",
+     "Süzgeç yok sayılır"
+    ],
+    "en": [
+     "They do not match: filters are case sensitive",
+     "They match",
+     "BimApp warns and corrects it",
+     "The filter is ignored"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Süzgeçler büyük-küçük harfe duyarlıdır (Filter Data in a Schedule).",
+    "en": "Filters are case sensitive (Filter Data in a Schedule)."
+   },
+   "source": "sources.md#A253",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-07",
+   "objective": "3.4.b",
+   "q": {
+    "tr": "Itemize every instance kapalı ve hiçbir sıralama alanı yok. Liste kaç satır gösterir?",
+    "en": "Itemize every instance is off and there is no sorting field. How many rows does the schedule show?"
+   },
+   "options": {
+    "tr": [
+     "Her eleman için bir",
+     "Her tip için bir",
+     "Hiç",
+     "Tek satır"
+    ],
+    "en": [
+     "One per element",
+     "One per type",
+     "None",
+     "One row"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Bir sıralama parametresi belirtmezseniz bütün örnekler tek satıra iner (Sort and Group Fields in a Schedule).",
+    "en": "If you do not specify a sorting parameter, all instances collapse to one row (Sort and Group Fields in a Schedule)."
+   },
+   "source": "sources.md#A254",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-08",
+   "objective": "3.4.b",
+   "q": {
+    "tr": "Listede görünmesini istemediğiniz Level alanıyla süzmek istiyorsunuz. Ne yaparsınız?",
+    "en": "You want to filter by Level but do not want Level to show in the schedule. What do you do?"
+   },
+   "options": {
+    "tr": [
+     "Mümkün değil",
+     "Başka bir liste yapmak",
+     "Alanı ekleyip Formatting sekmesinde gizlemek",
+     "Level'ı süzgeçsiz bırakmak"
+    ],
+    "en": [
+     "It is not possible",
+     "Make another schedule",
+     "Add the field, then hide it on the Formatting tab",
+     "Leave Level unfiltered"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Listede görünmeyen bir alanla süzmek için alan Scheduled Fields'a eklenir ve Formatting sekmesinde gizlenir (Filter Data in a Schedule).",
+    "en": "To filter by a field that does not display, add it to Scheduled Fields and hide it on the Formatting tab (Filter Data in a Schedule)."
+   },
+   "source": "sources.md#A253",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-09",
+   "objective": "3.4.b",
+   "q": {
+    "tr": "Hangi alana göre sıralama yapılamaz?",
+    "en": "Which field can a schedule not be sorted by?"
+   },
+   "options": {
+    "tr": [
+     "Mark",
+     "Count",
+     "Family and Type",
+     "Level"
+    ],
+    "en": [
+     "Mark",
+     "Count",
+     "Family and Type",
+     "Level"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Count dışında bir listedeki her alana göre sıralanabilir (Sort and Group Fields in a Schedule).",
+    "en": "You can sort by any field in a schedule except Count (Sort and Group Fields in a Schedule)."
+   },
+   "source": "sources.md#A254",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-10",
+   "objective": "3.4.b",
+   "q": {
+    "tr": "Her grubun altında grubun adını ve kaç eleman olduğunu görmek istiyorsunuz. Hangi seçenek?",
+    "en": "You want each group's title and how many elements it has below the group. Which option?"
+   },
+   "options": {
+    "tr": [
+     "Footer: Title, count, and totals",
+     "Header",
+     "Blank Line",
+     "Itemize every instance"
+    ],
+    "en": [
+     "Footer: Title, count, and totals",
+     "Header",
+     "Blank Line",
+     "Itemize every instance"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Footer seçilince gösterilecek bilgi seçilir; Title başlık bilgisini, Count gruptaki eleman sayısını gösterir (Sort and Group Fields in a Schedule).",
+    "en": "With Footer you choose what to display; Title shows the header information and Count the number of elements in the group (Sort and Group Fields in a Schedule)."
+   },
+   "source": "sources.md#A254",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-11",
+   "objective": "3.4.c",
+   "q": {
+    "tr": "Bir listedeki bir hücreyi nasıl düzenlersiniz?",
+    "en": "How do you edit a cell in a schedule?"
+   },
+   "options": {
+    "tr": [
+     "Listeyi silip yeniden yaparak",
+     "Yalnız Properties paletinden",
+     "Listeyi dışa aktarıp hesap tablosunda",
+     "Hücreye tıklayıp yazarak ya da listeden bir değer seçerek"
+    ],
+    "en": [
+     "Delete and remake the schedule",
+     "Only in the Properties palette",
+     "Export it and edit in a spreadsheet",
+     "Click in it and type, or pick a value from a list"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Bir hücreyi düzenlemek için ona tıklanır; varsa bir listeden değer seçilir ya da metin girilir (Modify a Schedule).",
+    "en": "To edit a cell, click in it; select a value from a list if available, or enter text (Modify a Schedule)."
+   },
+   "source": "sources.md#A255",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-12",
+   "objective": "3.4.c",
+   "q": {
+    "tr": "Tipe göre gruplanmış bir kapı listesinde bir tip değerini değiştiriyorsunuz. Kaç kapı değişir?",
+    "en": "In a door schedule grouped by type you change a type value. How many doors change?"
+   },
+   "options": {
+    "tr": [
+     "Yalnız o satırdaki",
+     "Yalnız görünür olanlar",
+     "O tipin projedeki bütün örnekleri",
+     "Hiçbiri; liste salt okunurdur"
+    ],
+    "en": [
+     "Only that row's",
+     "Only the visible ones",
+     "Every instance of that type in the project",
+     "None; schedules are read-only"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Tipe göre gruplanmış listelerde bir tipe yapılan değişiklikler o tipin projedeki bütün örneklerine yayılır (Modify a Schedule).",
+    "en": "For schedules grouped by type, changes to a type are propagated to all instances of that type in the project (Modify a Schedule)."
+   },
+   "source": "sources.md#A255",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-13",
+   "objective": "3.4.c",
+   "q": {
+    "tr": "Bir kapı listesinde bir kapının Mark'ını başka bir kapınınkiyle aynı yapıyorsunuz. BimApp ne yapar?",
+    "en": "In a door schedule you give a door the same Mark as another door. What does BimApp do?"
+   },
+   "options": {
+    "tr": [
+     "Reddeder",
+     "Uyarır ama sürdürmenize izin verir",
+     "Öteki kapıyı yeniden numaralar",
+     "Satırları birleştirir"
+    ],
+    "en": [
+     "Refuses it",
+     "Warns you but lets you continue",
+     "Renumbers the other door",
+     "Merges the rows"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Mark başka bir kapının kullandığı bir değere çevrilirse BimApp uyarır ama kullanmanıza izin verir (Door Instance Properties). Hücreden yazılan değerin aynı parametre olduğu dersin akıl yürütmesidir.",
+    "en": "If you change Mark to a value already used by another door, BimApp warns you but allows it (Door Instance Properties); that a value typed in the cell is that same parameter is the lesson's reasoning."
+   },
+   "source": "sources.md#A215",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-14",
+   "objective": "3.4.c",
+   "q": {
+    "tr": "Bir listede bir satırın elemanını bir plan görünümünde görmek istiyorsunuz. Hangi araç?",
+    "en": "You want to see a schedule row's element in a plan view. Which tool?"
+   },
+   "options": {
+    "tr": [
+     "Highlight in Model",
+     "Tag All",
+     "Export",
+     "Itemize every instance"
+    ],
+    "en": [
+     "Highlight in Model",
+     "Tag All",
+     "Export",
+     "Itemize every instance"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Elemanın hücresine tıklayıp Modify Schedule/Quantities › Highlight in Model'e tıklanır; Show Elements in View penceresi açılır (About Schedules).",
+    "en": "Click in the element's cell, then Highlight in Model; the Show Elements in View dialog displays (About Schedules)."
+   },
+   "source": "sources.md#A252",
+   "map": "behaviour-map.md §21"
+  },
+  {
+   "id": "L13-15",
+   "objective": "3.4.b",
+   "q": {
+    "tr": "Senaryo: Zemin katta 2 + 3, üst katta 1 + 1 kapı var (iki tip). Itemize every instance kapalı, Family and Type'a göre sıralı, süzgeç yok. Adetler ne olur?",
+    "en": "Scenario: 2 + 3 doors on the ground floor, 1 + 1 upstairs (two types). Itemize off, sorted by Family and Type, no filter. What are the counts?"
+   },
+   "options": {
+    "tr": [
+     "2 ve 3",
+     "7",
+     "1 ve 1",
+     "3 ve 4"
+    ],
+    "en": [
+     "2 and 3",
+     "7",
+     "1 and 1",
+     "3 and 4"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Ayrı satır kapalıyken örnekler sıralama parametresine göre aynı satıra iner (Sort and Group Fields); süzgeç olmadığı için iki katın kapıları birlikte sayılır: 2+1 ve 3+1 (dersin akıl yürütmesi). Level süzgeci (Filter Data) 2 ve 3'ü verirdi.",
+    "en": "With itemize off, instances collapse by the sorting parameter (Sort and Group Fields); with no filter both levels count: 2+1 and 3+1 (the lesson's reasoning). A Level filter (Filter Data) would give 2 and 3."
+   },
+   "source": "sources.md#A254",
+   "map": "behaviour-map.md §21",
+   "scenario": true
+  },
+  {
+   "id": "L13-16",
+   "objective": "3.4.c",
+   "q": {
+    "tr": "Senaryo: Bir pencere listesi tipe göre gruplu ve ayrı satırsız. Bir satırın genişliğini değiştiriyorsunuz; süzgeç üst kattakileri gizliyordu. Üst kattaki aynı tipteki pencereler değişir mi?",
+    "en": "Scenario: a window schedule grouped by type, not itemized. You change one row's width; a filter hid the upper floor's windows. Do the upper floor's windows of that type change?"
+   },
+   "options": {
+    "tr": [
+     "Hayır, gizliydiler",
+     "Yalnız aynı görünümdekiler",
+     "Evet: tip değişiklikleri projedeki bütün örneklere yayılır",
+     "Liste bunu reddeder"
+    ],
+    "en": [
+     "No, they were hidden",
+     "Only those in the same view",
+     "Yes: type changes propagate to all instances in the project",
+     "The schedule refuses"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Tipe yapılan değişiklikler projedeki o tipin bütün örneklerine yayılır (Modify a Schedule); süzgeç yalnız gösterilen veriyi sınırlar (Filter Data in a Schedule). Genişliğin pencerede bir tip değeri olduğu dersin akıl yürütmesidir.",
+    "en": "Changes to a type propagate to all its instances within the project (Modify a Schedule); a filter only limits what is displayed (Filter Data in a Schedule). That width is a type value of the window is the lesson's reasoning."
+   },
+   "source": "sources.md#A255",
+   "map": "behaviour-map.md §21",
+   "scenario": true
+  }
+ ]
+}

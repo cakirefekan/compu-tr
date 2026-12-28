@@ -65,7 +65,7 @@ await check("objectives", async ({ run, send, ok, shot, click, at, st, tool, mod
   await tool("select"); await run(`bimTest.select(["${rm}"])`); await sleep(50);
   await type(`#props [data-block="instance"] input[data-key="name"]`, "Salon");
   await type(`#props [data-block="instance"] input[data-key="number"]`, "101");
-  ok((await val(rm, "name")) === "Salon" && (await val(rm, "number")) === "101" && /Salon 101/.test(await run(`document.querySelector('#plan-svg .room-tag[data-id="${rm}"]').textContent`)), "1.7.b: a room renamed and renumbered; its tag shows both");
+  ok((await val(rm, "name")) === "Salon" && (await val(rm, "number")) === "101" && /Salon 101/.test(await run(`document.querySelector('#plan-svg .room-tag[data-host="${rm}"]').textContent`)), "1.7.b: a room renamed and renumbered; its tag shows both");
   await tool("separation"); await at(300, 0); await at(300, 400);
   const area1 = await run(`bimTest.ev().room("${rm}").area`);
   await tool("select"); await run(`bimTest.select([bimTest.project().elements.find(e => e.category === "separation").id])`); await sleep(50);

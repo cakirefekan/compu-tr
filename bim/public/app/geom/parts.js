@@ -43,6 +43,12 @@ export function rectAt(at, w, d, deg) {
   return r.map(q => G.rot(G.add(at, q), at, deg || 0));
 }
 export function column(at, v, z0, z1) {
+  // P2a (B): a round column (a diameter): a 32-gon, with the circle as an arc reference for radial and diameter
+  // dimensions (p2a-spec.md §2.3)
+  if (Number.isFinite(v.diameter) && v.diameter > 0) {
+    const r = v.diameter / 2, ring = Array.from({ length: 32 }, (_, i) => [at[0] + r * Math.cos(i * Math.PI / 16), at[1] + r * Math.sin(i * Math.PI / 16)]);
+    return { solids: [{ mesh: G.prismMesh(ring, [], z0, z1), material: v.material, part: "body" }], outline: ring, z0, z1, arc: { c: [at[0], at[1]], r, a0: 0, a1: 360 } };
+  }
   const ring = rectAt(at, v.width, v.depth, v.rotation);
   return { solids: [{ mesh: G.prismMesh(ring, [], z0, z1), material: v.material, part: "body" }], outline: ring, z0, z1 };
 }

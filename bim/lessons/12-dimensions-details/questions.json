@@ -1,0 +1,736 @@
+{
+ "lesson": "12-dimensions-details",
+ "note": {
+  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan Vendor sayfası); 'map' ilgili behaviour-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 28 December 2026); 'map' is the related section of behaviour-map.md. Questions marked 'scenario' test several ideas together."
+ },
+ "questions": [
+  {
+   "id": "L12-01",
+   "objective": "3.3.a",
+   "q": {
+    "tr": "Bir kat planına koyduğunuz kalıcı bir ölçü, aynı katın başka bir planında da görünür mü?",
+    "en": "A permanent dimension you placed in one floor plan: does it also appear in another plan of the same level?"
+   },
+   "options": {
+    "tr": [
+     "Evet, bütün planlarda",
+     "Hayır; ölçüler görünüme özgüdür",
+     "Yalnız 3B'de",
+     "Yalnız kilitliyse"
+    ],
+    "en": [
+     "Yes, in every plan",
+     "No; dimensions are view-specific",
+     "Only in 3D",
+     "Only if it is locked"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Ölçüler öteki açıklama elemanları gibidir: görünüme özgüdürler ve başka görünümlerde kendiliğinden görünmezler (About Permanent Dimensions).",
+    "en": "Dimensions are like other annotation elements: view-specific, not shown in other views automatically (About Permanent Dimensions)."
+   },
+   "source": "sources.md#A221",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-02",
+   "objective": "3.3.a",
+   "q": {
+    "tr": "İki nokta arasındaki yalnız yatay uzaklığı, noktalar çapraz dursa bile ölçmek istiyorsunuz. Hangi ölçü?",
+    "en": "You want only the horizontal distance between two points, even though they lie diagonally. Which dimension?"
+   },
+   "options": {
+    "tr": [
+     "Linear",
+     "Aligned",
+     "Angular",
+     "Radial"
+    ],
+    "en": [
+     "Linear",
+     "Aligned",
+     "Angular",
+     "Radial"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Linear ölçüler görünümün yatay ya da düşey eksenine hizalıdır; ikinci noktadan sonra Spacebar bu ekseni seçer (Add a Linear Dimension, Permanent Dimensions).",
+    "en": "Linear dimensions are aligned to the view's horizontal or vertical axis; after the second point Spacebar picks the axis (Add a Linear Dimension, Permanent Dimensions)."
+   },
+   "source": "sources.md#A224",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-03",
+   "objective": "3.3.a",
+   "q": {
+    "tr": "Dört duvarın arasındaki açıyı tek bir açı ölçüsüyle göstermek istiyorsunuz. Hangi koşul gerekir?",
+    "en": "You want one angular dimension across four walls. Which condition must hold?"
+   },
+   "options": {
+    "tr": [
+     "Duvarlar paralel olmalı",
+     "Ölçü kilitli olmalı",
+     "Duvarlar aynı tipte olmalı",
+     "Dört duvar da ortak bir noktadan geçmeli"
+    ],
+    "en": [
+     "The walls must be parallel",
+     "The dimension must be locked",
+     "They must share a type",
+     "All four must pass through a common point"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Çok başvurulu bir açı ölçüsünde ölçülen her eleman ortak bir noktadan geçmelidir (Add an Angular Dimension).",
+    "en": "For a multiple-reference angular dimension, each element must pass through a common point (Add an Angular Dimension)."
+   },
+   "source": "sources.md#A225",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-04",
+   "objective": "3.3.a",
+   "q": {
+    "tr": "Hizalı bir ölçü koyarken imleç bir duvarın eksenine oturuyor ama yüzünü istiyorsunuz. Ne yaparsınız?",
+    "en": "Placing an aligned dimension, the cursor snaps to a wall's centre line but you want its face. What do you do?"
+   },
+   "options": {
+    "tr": [
+     "Esc'ye basıp yeniden başlamak",
+     "Ölçüyü sonra silmek",
+     "Tab ile başvuru noktaları arasında dolaşmak",
+     "Duvarın tipini değiştirmek"
+    ],
+    "en": [
+     "Press Esc and start again",
+     "Delete the dimension afterwards",
+     "Press Tab to cycle through the reference points",
+     "Change the wall's type"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Tab'a basarak farklı başvuru noktaları arasında dolaşılabilir; seçenekler arasında Wall faces ve Center of core da vardır (Add an Aligned Dimension).",
+    "en": "You can cycle through the reference points by pressing Tab; the options include wall faces and core centre (Add an Aligned Dimension)."
+   },
+   "source": "sources.md#A223",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-05",
+   "objective": "3.3.a",
+   "q": {
+    "tr": "Bir dairenin çap ölçüsünde değerin önünde ne görünür, varsayılan olarak?",
+    "en": "In a diameter dimension of a circle, what shows before the value by default?"
+   },
+   "options": {
+    "tr": [
+     "R",
+     "Bir çap simgesi",
+     "EQ",
+     "Hiçbir şey"
+    ],
+    "en": [
+     "R",
+     "A diameter symbol",
+     "EQ",
+     "Nothing"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Varsayılan olarak ölçü değerinde bir çap ön eki simgesi görünür (Add a Diameter Dimension).",
+    "en": "By default, a diameter prefix symbol displays in the dimension value (Add a Diameter Dimension)."
+   },
+   "source": "sources.md#A227",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-06",
+   "objective": "3.3.b",
+   "q": {
+    "tr": "Bir duvar ile bir kapı arasındaki kilitli 100 cm'lik ölçünün değerine tıklıyorsunuz. Ne olur?",
+    "en": "You click the value of a locked 100 cm dimension between a wall and a door. What happens?"
+   },
+   "options": {
+    "tr": [
+     "Değere tıklayıp değiştiremezsiniz; önce kilidi açmalısınız",
+     "Yeni bir değer yazarsınız",
+     "Ölçü silinir",
+     "Kapı kayar"
+    ],
+    "en": [
+     "You cannot click the value to change it; unlock it first",
+     "You type a new value",
+     "The dimension is deleted",
+     "The door moves"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Kilit kapalıysa değer sabittir ve tıklanıp değiştirilemez; değiştirmek için önce kilidi açmak gerekir (About Locking Permanent Dimensions).",
+    "en": "If locked, the value is fixed and cannot be clicked to change it; you must unlock it first (About Locking Permanent Dimensions)."
+   },
+   "source": "sources.md#A229",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-07",
+   "objective": "3.3.b",
+   "q": {
+    "tr": "Çok parçalı bir ölçüdeki EQ işaretinin üstünde eğik bir çizgi var. Bu ne demektir?",
+    "en": "The EQ symbol of a multi-segment dimension has a slash through it. What does that mean?"
+   },
+   "options": {
+    "tr": [
+     "Eşitlik kısıtı uygulanmış",
+     "Ölçü başka bir görünümde",
+     "Ölçü kilitli",
+     "Eşitlik kısıtı uygulanmamış"
+    ],
+    "en": [
+     "The equality constraint is applied",
+     "The dimension is in another view",
+     "The dimension is locked",
+     "The equality constraint is not applied"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "EQ simgesi, eşitlik kısıtı uygulanmadığında üstünde eğik çizgiyle görünür (Remove Constraints).",
+    "en": "The EQ symbol appears with a slash through it when the equality constraint is not applied (Remove Constraints)."
+   },
+   "source": "sources.md#A233",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-08",
+   "objective": "3.3.b",
+   "q": {
+    "tr": "Eşitlik kısıtı açık bir dizideki duvarlardan biri seçilip taşınırsa Vendor sayfasına göre ne olur?",
+    "en": "Per Vendor page, what happens if one wall of a string with an active equality constraint is selected and moved?"
+   },
+   "options": {
+    "tr": [
+     "Yalnız o duvar kayar, eşitlik bozulur",
+     "Kısıt kendiliğinden silinir",
+     "Bütün duvarlar sabit bir aralıkla birlikte kayar",
+     "Hata verir ve hiçbir şey kaymaz"
+    ],
+    "en": [
+     "Only that wall moves and the equality breaks",
+     "The constraint deletes itself",
+     "All walls move together at a fixed distance",
+     "An error, nothing moves"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Kısıt etkinken başvurular birbirinden eşit uzaklıkta kalır; duvarlardan biri seçilip taşınırsa bütün duvarlar sabit bir aralıkla birlikte kayar (About Equality Constraints).",
+    "en": "While the constraint is active the references stay equally spaced; if you move one wall, all walls move together at a fixed distance (About Equality Constraints)."
+   },
+   "source": "sources.md#A230",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-09",
+   "objective": "3.3.b",
+   "q": {
+    "tr": "Kilitli bir ölçüyü siliyorsunuz. BimApp göre kısıta ne olur?",
+    "en": "You delete a locked dimension. Per BimApp help, what happens to the constraint?"
+   },
+   "options": {
+    "tr": [
+     "Ölçüyle birlikte kendiliğinden silinir",
+     "Bir uyarı kısıtın silinmediğini söyler; Unconstrain onu kaldırır",
+     "Başka bir görünüme taşınır",
+     "Kilit açılır ama ölçü kalır"
+    ],
+    "en": [
+     "It is deleted with the dimension",
+     "A warning says the constraint is not deleted; Unconstrain removes it",
+     "It moves to another view",
+     "The lock opens but the dimension stays"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Kısıta karşılık gelen ölçüyü silmek, asıl kısıtı silmediğinizi söyleyen bir uyarı çıkarır; kısıtı kaldırmak için Unconstrain'e tıklanır (Remove Constraints).",
+    "en": "Deleting the dimension shows a warning that you are not deleting the actual constraint; click Unconstrain to remove it (Remove Constraints)."
+   },
+   "source": "sources.md#A233",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-10",
+   "objective": "3.3.b",
+   "q": {
+    "tr": "Aynı iki duvar arasına ikinci bir ölçü koyup onu da kilitliyorsunuz. Kaç kısıt olur?",
+    "en": "You place a second dimension between the same two walls and lock it too. How many constraints are there?"
+   },
+   "options": {
+    "tr": [
+     "Bir; yeni kısıt eklenmez",
+     "İki",
+     "Sıfır; çatışırlar",
+     "Dört"
+    ],
+    "en": [
+     "One; no additional constraint is created",
+     "Two",
+     "None; they conflict",
+     "Four"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Aynı iki duvar arasına ikinci bir ölçü koyup kilitlemek ek bir kısıt yaratmaz; birçok ölçü aynı kısıta karşılık gelebilir (Apply Constraints with Dimensions).",
+    "en": "Placing and locking another dimension between the same two walls creates no additional constraint; many dimensions may correspond to one constraint (Apply Constraints with Dimensions)."
+   },
+   "source": "sources.md#A235",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-11",
+   "objective": "3.3.c",
+   "q": {
+    "tr": "Projedeki bütün ölçülerin ok ucu yerine eğik çizgi göstermesini istiyorsunuz. Nerede değiştirirsiniz?",
+    "en": "You want every dimension in the project to show slashes instead of arrows. Where do you change it?"
+   },
+   "options": {
+    "tr": [
+     "Her ölçünün örnek özelliklerinde",
+     "Duvar tipinde",
+     "Görünüm şablonunda",
+     "Ölçü tipinin Tick Mark özelliğinde"
+    ],
+    "en": [
+     "In each dimension's instance properties",
+     "In the wall type",
+     "In the view template",
+     "In the dimension type's Tick Mark"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Tick Mark, uzatma çizgilerinin uç işareti biçimini veren bir ölçü tipi özelliğidir (Dimension Type Properties).",
+    "en": "Tick Mark, the name of the tick mark style used for witness lines, is a dimension type property (Dimension Type Properties)."
+   },
+   "source": "sources.md#A236",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-12",
+   "objective": "3.3.c",
+   "q": {
+    "tr": "Witness Line Extension neyi belirler?",
+    "en": "What does Witness Line Extension set?"
+   },
+   "options": {
+    "tr": [
+     "Ölçü çizgisinin ok ucunun ötesindeki uzantısını",
+     "Yazının boyunu",
+     "Uzatma çizgisinin ok ucunun ötesindeki uzantısını",
+     "Kilidin rengini"
+    ],
+    "en": [
+     "The dimension line's extension beyond the tick",
+     "The text size",
+     "The witness line's extension beyond the tick mark",
+     "The lock's colour"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Witness Line Extension, bir uzatma çizgisinin ok ucunun ötesine uzantısını belirler (Dimension Type Properties).",
+    "en": "Witness Line Extension sets the extension of a witness line beyond the tick mark (Dimension Type Properties)."
+   },
+   "source": "sources.md#A236",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-13",
+   "objective": "3.3.c",
+   "q": {
+    "tr": "Yalnız bir ayrıntı görünümündeki ölçülerin rakamları daha büyük olsun istiyorsunuz. En temiz yol?",
+    "en": "You want bigger figures only on the dimensions of one detail view. The cleanest way?"
+   },
+   "options": {
+    "tr": [
+     "Var olan ölçü tipinin Text Size'ını büyütmek",
+     "Ölçü tipini çoğaltıp kopyanın Text Size'ını büyütmek ve o ölçülere atamak",
+     "Görünümün ölçeğini küçültmek",
+     "Ölçüleri patlatıp yazıya çevirmek"
+    ],
+    "en": [
+     "Raise the existing dimension type's Text Size",
+     "Duplicate the dimension type, raise the copy's Text Size, and assign it to those dimensions",
+     "Make the view's scale smaller",
+     "Turn the dimensions into text"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Text Size bir ölçü tipi özelliğidir (Dimension Type Properties); tip çoğaltılır ve Type Selector ile yerleştirilmiş elemanlara verilir (Create a New Family Type, Properties Palette). Var olan tipi değiştirmek bütün ölçüleri değiştirirdi (dersin akıl yürütmesi).",
+    "en": "Text Size is a dimension type property (Dimension Type Properties); duplicate the type and give it to placed elements with the Type Selector (Properties Palette). Changing the existing type would change every dimension (the lesson's reasoning)."
+   },
+   "source": "sources.md#A236",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-14",
+   "objective": "3.3.c",
+   "q": {
+    "tr": "Eşitlenmiş bir dizide parçaların üstünde 'EQ' yerine 'EŞİT' yazsın istiyorsunuz. Hangi özellik?",
+    "en": "In an equalised string you want 'EQUAL' instead of 'EQ' over the segments. Which property?"
+   },
+   "options": {
+    "tr": [
+     "Equality Text (ölçü tipinde)",
+     "Tick Mark",
+     "Dimension String Type",
+     "Leader Type"
+    ],
+    "en": [
+     "Equality Text (in the dimension type)",
+     "Tick Mark",
+     "Dimension String Type",
+     "Leader Type"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Equality Text, bir ölçü dizisine eşitlik kısıtı eklendiğinde bütün EQ yazıları için kullanılan metni belirler; varsayılanı EQ'dur (Dimension Type Properties).",
+    "en": "Equality Text sets the string used for all EQ text when an equality constraint is added; the default is EQ (Dimension Type Properties)."
+   },
+   "source": "sources.md#A236",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-15",
+   "objective": "3.3.d",
+   "q": {
+    "tr": "Kalıcı bir ölçüye yeni bir başvuru (bir duvar daha) eklemek istiyorsunuz. Hangi araç?",
+    "en": "You want to add another reference (one more wall) to a permanent dimension. Which tool?"
+   },
+   "options": {
+    "tr": [
+     "Align",
+     "Unconstrain",
+     "Tag All",
+     "Edit Witness Lines"
+    ],
+    "en": [
+     "Align",
+     "Unconstrain",
+     "Tag All",
+     "Edit Witness Lines"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Ölçüyü seçip Modify | Dimensions › Edit Witness Lines'a tıklanır ve yeni uzatma çizgisinin elemanına tıklanır (Add a Witness Line to a Dimension).",
+    "en": "Select the dimension, click Edit Witness Lines, and click the element for the new witness line (Add a Witness Line to a Dimension)."
+   },
+   "source": "sources.md#A238",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-16",
+   "objective": "3.3.d",
+   "q": {
+    "tr": "Bir ölçünün bir duvardaki ucunu eksenden duvarın iç yüzüne almak istiyorsunuz. Ne yaparsınız?",
+    "en": "You want a dimension's end on a wall to measure to the wall's interior face instead of its centre line. What do you do?"
+   },
+   "options": {
+    "tr": [
+     "Ölçüyü silip yeniden koymak zorundasınız",
+     "Duvarın konum çizgisini değiştirmek",
+     "Uzatma çizgisinin denetimine sol tıklayıp başvuru noktasını değiştirmek",
+     "Ölçüyü kilitlemek"
+    ],
+    "en": [
+     "You must delete and redo the dimension",
+     "Change the wall's location line",
+     "Left-click the witness line's control to change its reference point",
+     "Lock the dimension"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Uzatma çizgisi denetimine sol tıklamak, bir duvarda başvuru noktasını eksen, iç yüz ve dış yüz arasında değiştirir (Move the Witness Line for Permanent Dimensions).",
+    "en": "Left-clicking the witness line control toggles a wall's reference point among the centerline, interior face and exterior face (Move the Witness Line for Permanent Dimensions)."
+   },
+   "source": "sources.md#A239",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-17",
+   "objective": "3.3.d",
+   "q": {
+    "tr": "Üç başvurulu bir ölçüden ortadaki başvuruyu kaldırmak istiyorsunuz. Ne yaparsınız?",
+    "en": "You want to remove the middle reference of a three-reference dimension. What do you do?"
+   },
+   "options": {
+    "tr": [
+     "Ortadaki duvarı silmek",
+     "O uzatma çizgisinin denetimine sağ tıklayıp Delete Witness Line",
+     "Ölçünün tipini değiştirmek",
+     "Ölçüyü 3B'de açmak"
+    ],
+    "en": [
+     "Delete the middle wall",
+     "Right-click that witness line's control and choose Delete Witness Line",
+     "Change the dimension's type",
+     "Open the dimension in 3D"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Kalıcı bir ölçünün başvurularını kaldırmak için uzatma çizgileri silinir: denetime sağ tıklayıp Delete Witness Line (Delete a Witness Line).",
+    "en": "To remove reference points for a permanent dimension, delete their witness lines: right-click the control, Delete Witness Line (Delete a Witness Line)."
+   },
+   "source": "sources.md#A240",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-18",
+   "objective": "3.3.d",
+   "q": {
+    "tr": "Bir ölçünün uzatma çizgisini başka bir duvara taşımak istiyorsunuz. Hangi komut?",
+    "en": "You want to move a dimension's witness line to another wall. Which command?"
+   },
+   "options": {
+    "tr": [
+     "Move Witness Line (denetime sağ tık)",
+     "Move aracıyla ölçüyü taşımak",
+     "Copy",
+     "Mirror"
+    ],
+    "en": [
+     "Move Witness Line (right-click its control)",
+     "Move the dimension with the Move tool",
+     "Copy",
+     "Mirror"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Uzatma çizgisinin ortasındaki mavi denetime sağ tıklayıp Move Witness Line seçilir ve başvurulacak elemana sürüklenir (Move the Witness Line for Permanent Dimensions).",
+    "en": "Right-click the blue control in the middle of the witness line, Move Witness Line, and drag it to the element (Move the Witness Line for Permanent Dimensions)."
+   },
+   "source": "sources.md#A239",
+   "map": "behaviour-map.md §20"
+  },
+  {
+   "id": "L12-19",
+   "objective": "3.5",
+   "q": {
+    "tr": "Bir çizim görünümüne çizdiğiniz çizgilerin başka görünümlerde görünmemesini istiyorsunuz; modelde de olmamalılar. Hangi araç?",
+    "en": "You want lines drawn in a drafting view to show in no other view, and not to be part of the model. Which tool?"
+   },
+   "options": {
+    "tr": [
+     "Model Line",
+     "Grid",
+     "Wall",
+     "Detail Line"
+    ],
+    "en": [
+     "Model Line",
+     "Grid",
+     "Wall",
+     "Detail Line"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Ayrıntı çizgileri ayrıntı bileşenleri ve öteki açıklamalar gibi görünüme özgüdür; bütün görünümlerde görünen çizgiler için model çizgileri kullanılır (Draw Detail Lines).",
+    "en": "Detail lines are view-specific like detail components and other annotations; for lines in 3D space shown in all views use model lines (Draw Detail Lines)."
+   },
+   "source": "sources.md#A242",
+   "map": "behaviour-map.md §22"
+  },
+  {
+   "id": "L12-20",
+   "objective": "3.5",
+   "q": {
+    "tr": "Bir taralı alanın alanını bir listeye almak istiyorsunuz. Mümkün mü?",
+    "en": "You want to put a filled region's area into a schedule. Is that possible?"
+   },
+   "options": {
+    "tr": [
+     "Evet, Area alanıyla",
+     "Yalnız maskeliyse",
+     "Hayır; alan salt okunurdur, listelenemez ve etiketlenemez",
+     "Yalnız çizim görünümündeyse"
+    ],
+    "en": [
+     "Yes, with the Area field",
+     "Only if it masks",
+     "No; the area is read-only and cannot be scheduled or tagged",
+     "Only in a drafting view"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Taralı alanın Area özelliği salt okunurdur; listelenemez ve etiketlenemez (Work with Filled Regions).",
+    "en": "A filled region's area property is read-only and cannot be scheduled or tagged (Work with Filled Regions)."
+   },
+   "source": "sources.md#A244",
+   "map": "behaviour-map.md §22"
+  },
+  {
+   "id": "L12-21",
+   "objective": "3.5",
+   "q": {
+    "tr": "Bir ayrıntı bileşenini 1:10'luk bir görünümden 1:5'e geçince ne olur?",
+    "en": "What happens to a detail component when its view goes from 1:10 to 1:5?"
+   },
+   "options": {
+    "tr": [
+     "Kâğıtta aynı boyda kalır",
+     "Modelle ölçeklenir: kâğıtta iki kat büyük görünür",
+     "Görünmez olur",
+     "Bir yazıya dönüşür"
+    ],
+    "en": [
+     "It keeps its size on paper",
+     "It scales with the model: twice as big on paper",
+     "It disappears",
+     "It turns into text"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Ayrıntı bileşenleri paftayla değil modelle ölçeklenir (About Detail Components).",
+    "en": "Detail components scale with the model, rather than the sheet (About Detail Components)."
+   },
+   "source": "sources.md#A246",
+   "map": "behaviour-map.md §22"
+  },
+  {
+   "id": "L12-22",
+   "objective": "3.5",
+   "q": {
+    "tr": "Yalıtımın kabarıklığını artırmak için Insulation Bulge to Width Ratio (1/x) değerini nasıl değiştirirsiniz?",
+    "en": "To make insulation bulge more, how do you change Insulation Bulge to Width Ratio (1/x)?"
+   },
+   "options": {
+    "tr": [
+     "Küçültürsünüz",
+     "Büyütürsünüz",
+     "Sıfır yaparsınız",
+     "Genişliği değiştirirsiniz, oran değişmez"
+    ],
+    "en": [
+     "Make it smaller",
+     "Make it larger",
+     "Set it to zero",
+     "Change the width; the ratio does not matter"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Daha küçük bir değer kabarıklığı artırır, daha büyük bir değer azaltır (Work with Insulation).",
+    "en": "A smaller value increases the bulge, while a larger value decreases it (Work with Insulation)."
+   },
+   "source": "sources.md#A248",
+   "map": "behaviour-map.md §22"
+  },
+  {
+   "id": "L12-23",
+   "objective": "3.5",
+   "q": {
+    "tr": "Bir görünümün bir parçasını, üstüne bir şey çizmeden gizlemek istiyorsunuz. Hangi araç, ve çiziminin bir koşulu var mı?",
+    "en": "You want to hide part of a view without drawing anything on top. Which tool, and is there a condition on its sketch?"
+   },
+   "options": {
+    "tr": [
+     "Detail Line; açık olabilir",
+     "Text; kutulu olmalı",
+     "Insulation; düz olmalı",
+     "Masking Region; çizimi kapalı ilmekler olmalı"
+    ],
+    "en": [
+     "Detail Line; it may be open",
+     "Text; it must have a box",
+     "Insulation; it must be straight",
+     "Masking Region; its sketch must be closed loops"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Bir proje görünümünün bir parçasını örtmek ya da gizlemek için örtü alanı eklenir; çizimleri kapalı ilmekler olmalıdır (Add a Masking Region to a Project View).",
+    "en": "To obscure or hide part of a view add a masking region; masking region sketches must be closed loops (Add a Masking Region to a Project View)."
+   },
+   "source": "sources.md#A245",
+   "map": "behaviour-map.md §22"
+  },
+  {
+   "id": "L12-24",
+   "objective": "3.3.b",
+   "q": {
+    "tr": "Senaryo: Altı duvarlık bir dizide 5–6 arası 1 m kilitli. 1–5 ölçüsünü 5. duvar seçiliyken 12 m'den 14 m'ye yazıyorsunuz. 6. duvar 1. duvardan kaç m uzakta olur?",
+    "en": "Scenario: in a row of six walls, the 5–6 distance is locked at 1 m. With wall 5 selected you type the 1–5 dimension from 12 m to 14 m. How far is wall 6 from wall 1 then?"
+   },
+   "options": {
+    "tr": [
+     "13 m",
+     "14 m",
+     "15 m",
+     "12 m"
+    ],
+    "en": [
+     "13 m",
+     "14 m",
+     "15 m",
+     "12 m"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Yazılan değer seçili elemanı (5. duvarı) kaydırır (Change a Dimension Value); kilit 5 ile 6 arasındaki uzaklığın değişmesini önler (About Locking Permanent Dimensions); 14 + 1 = 15 m (dersin akıl yürütmesi).",
+    "en": "The typed value moves the selected element, wall 5 (Change a Dimension Value); the lock prevents any change to the 5–6 distance (About Locking Permanent Dimensions): 14 + 1 = 15 m (the lesson's reasoning)."
+   },
+   "source": "sources.md#A228",
+   "map": "behaviour-map.md §20",
+   "scenario": true
+  },
+  {
+   "id": "L12-25",
+   "objective": "3.5",
+   "q": {
+    "tr": "Senaryo: 1:20'lik bir duvar ayrıntısında 10 cm'lik yalıtımı ve 'Buhar kesici' notunu çizdiniz; görünümü 1:10 yapıyorsunuz. Kâğıtta hangisi büyür?",
+    "en": "Scenario: in a 1:20 wall detail you drew 10 cm insulation and a note 'Vapour barrier'; you change the view to 1:10. Which grows on paper?"
+   },
+   "options": {
+    "tr": [
+     "İkisi de",
+     "Yalnız yalıtım",
+     "Yalnız not",
+     "Hiçbiri"
+    ],
+    "en": [
+     "Both",
+     "Only the insulation",
+     "Only the note",
+     "Neither"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Ayrıntı öğeleri modelle ölçeklenir (About Detail Components); yazının basılı boyu tipte tanımlıdır ve ölçekten bağımsız kalır (ders 11, Video: Change Text Size). Yalıtımın modelle ölçeklenmesi dersin akıl yürütmesidir (bir ayrıntı öğesi olarak).",
+    "en": "Detail elements scale with the model (About Detail Components); text keeps its printed size (lesson 11, Video: Change Text Size). That insulation scales like detail components is the lesson's reasoning."
+   },
+   "source": "sources.md#A246",
+   "map": "behaviour-map.md §22",
+   "scenario": true
+  }
+ ]
+}

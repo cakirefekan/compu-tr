@@ -3,17 +3,21 @@
 // An operation that creates something returns [project, id]. Invalid input throws ModelError {code, key, args} and
 // changes nothing. Lengths cm, angles degrees, z up.
 import { defsFor, validValue, inRange, rangeText, LAYERED, LAYER_FUNCTIONS, USER_KINDS, GROUPS, DIM, defaultOf } from "./params.js";
-import { SYSTEM, LOADABLE, MATERIALS, byLibId } from "./library.js";
+import { SYSTEM, LOADABLE, MATERIALS, byLibId, ANNOT_SYSTEM } from "./library.js";
 import { compile, order, deps as depsOf, parse, FormulaError, RESERVED } from "./formula.js";
 import { t, say, LANGS } from "./i18n.js";
 import { namesOf, typeValues, instanceValues, planOf } from "./resolve.js";
 import * as G from "./geom/util.js";
+import * as VM from "./views/model.js";
+export { VM };
 
 export class ModelError extends Error {
   constructor(code, args = {}) { super(code + (Object.keys(args).length ? " " + JSON.stringify(args) : "")); this.name = "ModelError"; this.code = code; this.key = "err.model." + code; this.args = args; }
 }
 const fail = (code, args) => { throw new ModelError(code, args); };
-export const CATEGORIES = ["wall", "floor", "roof", "ceiling", "door", "window", "opening", "column", "component", "stair", "ramp", "railing", "room", "separation", "level", "grid"];
+export const CATEGORIES = ["wall", "floor", "roof", "ceiling", "door", "window", "opening", "column", "component", "stair", "ramp", "railing", "room", "separation", "level", "grid", "tag",
+  // P2a (B): annotation categories (view-owned) and model text (p2a-spec.md §2.3)
+  "text", "dimension", "detailline", "region", "detail", "insulation", "modeltext"];
 const HOSTED = new Set(["door", "window"]);
 const isHosted = (el) => HOSTED.has(el.category) || (el.category === "opening" && el.geom && el.geom.host);
 
@@ -73,17 +77,39 @@ function install(p, lib) {
     types.push(out);
   }
   const fam = { id, category: lib.category, kind: lib.kind, name: lib.name, template: lib.template, params, types, libraryId: lib.libId };
+  if (lib.label) fam.label = lib.label.slice();
   return [{ ...p, families: [...p.families, fam] }, id];
 }
 export function createProject({ name = "", lang = "tr", guid = uuid(), date = new Date() } = {}) {
   const when = date.toISOString();
-  let p = { format: "compu-bim", version: 1, guid, name: name || t("project.untitled", {}, lang), created: when, modified: when, units: { length: "m", digits: 2 }, materials: [], families: [], elements: [], next: 1 };
+  let p = { format: "compu-bim", version: 2, guid, name: name || t("project.untitled", {}, lang), created: when, modified: when, units: { length: "m", digits: 2 }, materials: [], families: [], elements: [], next: 1,
+    views: [], templates: [], schedules: [], constraints: [] };
   for (const m of MATERIALS) { let id; [p, id] = take(p, "m"); p = { ...p, materials: [...p.materials, { id, name: m.name, color: m.color, libKey: m.key }] }; }
-  for (const lib of SYSTEM) [p] = install(p, lib);
+  for (const lib of SYSTEM) if (!ANNOT_SYSTEM.includes(lib.libId)) [p] = install(p, lib);
   for (const lib of ["door.single", "window.fixed"]) [p] = loadFamily(p, lib);
-  [p] = addLevel(p, { name: t("level.default", { n: 0 }, lang), elevation: 0 });
-  [p] = addLevel(p, { name: t("level.default", { n: 1 }, lang), elevation: 300 });
+  [p] = addLevel(p, { name: t("level.default", { n: 0 }, lang), elevation: 0, lang, views: false });
+  [p] = addLevel(p, { name: t("level.default", { n: 1 }, lang), elevation: 300, lang, views: false });
+  // P2a: each level's floor and ceiling plans (made after both levels, so the lower one's range reaches the upper),
+  // the four elevations and the default 3D view
+  for (const l of levels(p)) p = VM.levelViews(p, l.id, { lang });
+  p = VM.initialViews(p, { lang });
+  // P2a (B): the annotation families and the door, window and room tags (our rule, p2a-spec.md §2.3), installed last
+  // so that the ids of everything above stay as P1 and engineer A made them
+  for (const lib of ANNOT_SYSTEM) [p] = ensureFamily(p, lib);
+  for (const lib of ["tag.door", "tag.window", "tag.room"]) [p] = loadFamily(p, lib);
   return p;
+}
+// a family of the library in the project: loaded (loadable) or installed (a system family a project made before it
+// lacks, P2a): [p, familyId]
+export function ensureFamily(p, libId) {
+  const had = p.families.find(f => f.libraryId === libId); if (had) return [p, had.id];
+  const lib = byLibId(libId); if (!lib) fail("NO_LIBRARY", { id: libId });
+  return install(p, lib);
+}
+// an element of any category placed with a type, its values checked as placing checks them (P2a, B: annotations)
+export function addElement(p, { type: typeId, category, values = {}, geom = {} } = {}) {
+  const x = typeFor(p, typeId, [category]);
+  return place(p, x, category, values, geom);
 }
 const systemFamily = (p, template) => p.families.find(f => f.kind === "system" && f.template === template);
 const firstType = (p, template) => systemFamily(p, template).types[0].id;
@@ -121,7 +147,10 @@ export function setParam(p, elId, key, v) {
   let geom = el.geom;
   // the roof's slope sets every slope-defining edge (behaviour-map.md §4, roof)
   if (el.category === "roof" && key === "slope") geom = { ...geom, edges: geom.edges.map(e => (e.definesSlope ? { ...e, slope: v } : e)) };
-  return putElement(p, { ...el, values: { ...el.values, [key]: v }, geom });
+  p = putElement(p, { ...el, values: { ...el.values, [key]: v }, geom });
+  // P2a: a level's Make plan view turned on makes its floor and ceiling plans, turned off removes them (our rule)
+  if (el.category === "level" && key === "makePlan" && v !== el.values.makePlan) p = v ? VM.levelViews(p, el.id) : VM.dropLevelViews(p, el.id);
+  return p;
 }
 export function setTypeParam(p, typeId, key, v) {
   const x = index(p).type.get(typeId); if (!x) fail("NO_TYPE", { id: typeId });
@@ -131,7 +160,18 @@ export function setTypeParam(p, typeId, key, v) {
   if (def.readOnly) fail("READ_ONLY", { param: key });
   if (def.formula) fail("FORMULA_DRIVEN", { param: key });
   checkValue(p, x.fam, def, v, null);
-  return putType(p, { ...x.type, values: { ...x.type.values, [key]: v } });
+  return insertsFit(putType(p, { ...x.type, values: { ...x.type.values, [key]: v } }), typeId);
+}
+// a type change that leaves one of its doors, windows or openings wider than its wall is refused (our rule, as when one
+// is placed: review P11)
+function insertsFit(p, typeId) {
+  for (const e of p.elements) {
+    if (e.type !== typeId || !e.geom || !e.geom.host || e.geom.t === undefined || e.geom.view) continue;
+    const w = element(p, e.geom.host); if (!w || !w.geom.a) continue;
+    const L = G.dist(w.geom.a, w.geom.b), width = insertWidth(p, e);
+    if (width > L + 1e-9) fail("WALL_TOO_SHORT", { length: L, width });
+  }
+  return p;
 }
 // wall/floor/ceiling/roof layers (behaviour-map.md §7): null when right, else the error code
 export function layersProblem(p, layers) {
@@ -330,7 +370,7 @@ export function nextName(s) {
   return s + " 2";
 }
 const freeName = (taken, s) => { while (taken.has(s)) s = nextName(s); return s; };
-export function addLevel(p, { name, elevation = 0, buildingStory = true, makePlan = true, computationHeight = 0 } = {}) {
+export function addLevel(p, { name, elevation = 0, buildingStory = true, makePlan = true, computationHeight = 0, lang, views = true } = {}) {
   const fam = systemFamily(p, "level"), taken = new Set(elementsOf(p, "level").map(l => l.values.name));
   const ls = levels(p), s = name === undefined ? freeName(taken, ls.length ? nextName(ls.at(-1).values.name) : "0") : String(name).trim();
   if (!s) fail("NAME_EMPTY");
@@ -338,7 +378,10 @@ export function addLevel(p, { name, elevation = 0, buildingStory = true, makePla
   const values = { name: s, elevation, buildingStory, makePlan, computationHeight };
   checkValues(p, fam, values, null);
   let id; [p, id] = take(p, "e");
-  return [{ ...p, elements: [...p.elements, { id, category: "level", family: fam.id, type: fam.types[0].id, values, geom: {} }] }, id];
+  p = { ...p, elements: [...p.elements, { id, category: "level", family: fam.id, type: fam.types[0].id, values, geom: {} }] };
+  // P2a: a level with Make plan view gets its floor and ceiling plans (p2a-spec.md §3.1)
+  if (makePlan && views) p = VM.levelViews(p, id, { lang });
+  return [p, id];
 }
 // the elements that name a level in one of their level parameters
 export function dependants(p, levelId) {
@@ -352,7 +395,8 @@ export function removeLevel(p, id) {
   const l = element(p, id); if (!l || l.category !== "level") fail("NO_LEVEL", { id });
   if (elementsOf(p, "level").length === 1) fail("LAST_LEVEL");
   const list = dependants(p, id); if (list.length) fail("IN_USE", { list });
-  return { ...p, elements: p.elements.filter(e => e.id !== id) };
+  // P2a: its plans (and their annotations) go with it
+  return VM.dropLevel({ ...p, elements: p.elements.filter(e => e.id !== id) }, id, l.values.elevation);
 }
 export function addGrid(p, { a, b, name } = {}) {
   if (!pt(a) || !pt(b) || G.dist(a, b) < 1) fail("TOO_SHORT");
@@ -432,7 +476,14 @@ function clampT(w, width, t) {
 function addInsert(p, cat, { type: ty, host, t: at, values = {} }) {
   const x = typeFor(p, ty, [cat]), w = hostFor(p, host);
   const width = values.width ?? typeValues(x.fam, x.type).values.width;
-  return place(p, x, cat, { ...values }, { host, t: clampT(w, width, at) });
+  // P2a (B): a new door or window takes the next unused number of its category as its mark (behaviour-map §19)
+  const mark = values.mark === undefined ? nextMark(p, cat) : values.mark;
+  return place(p, x, cat, { ...values, mark }, { host, t: clampT(w, width, at) });
+}
+// the next unused integer mark of a category: one more than the highest mark that is an integer
+export function nextMark(p, cat, also = []) {
+  const ns = [...elementsOf(p, cat).map(e => e.values.mark), ...also].map(Number).filter(n => Number.isInteger(n) && n >= 0);
+  return String(ns.length ? Math.max(...ns) + 1 : 1);
 }
 export const addDoor = (p, o = {}) => addInsert(p, "door", o);
 export const addWindow = (p, o = {}) => addInsert(p, "window", o);
@@ -501,13 +552,40 @@ function moveGeom(el, f, deg = 0) {
   if (g.loop) out.loop = g.loop.map(f);
   if (g.path) out.path = g.path.map(f);
   if (g.edges) out.edges = g.edges.map(e => ({ ...e, a: f(e.a), b: f(e.b) }));
+  // P2a (B): annotation points (region loops, arc centres, leaders, a tag's elbow and free end)
+  if (g.loops) out.loops = g.loops.map(l => l.map(f));
+  if (g.c) out.c = f(g.c);
+  for (const k of ["elbow", "end"]) if (g[k]) out[k] = f(g[k]);
+  if (g.leaders) out.leaders = g.leaders.map(L => ({ ...L, pts: L.pts.map(f) }));
   return out;
 }
-const turned = (el, deg) => (deg && (el.category === "column" || el.category === "component") ? { ...el.values, rotation: (((el.values.rotation || 0) + deg) % 360 + 360) % 360 } : el.values);
+const TURNS = new Set(["column", "component", "text", "detail", "modeltext"]);
+const turned = (el, deg) => (deg && TURNS.has(el.category) && !(el.category === "detail" && el.geom.a) ? { ...el.values, rotation: (((el.values.rotation || 0) + deg) % 360 + 360) % 360 } : el.values);
 // a selection with what goes with it: hosted elements of walls, railings of stairs and ramps
-function withGuests(p, ids) { const s = new Set(ids); for (const e of p.elements) if (e.geom?.host && s.has(e.geom.host)) s.add(e.id); return s; }
+// (tags: annotations hosted by an element go with it when it is deleted, not when it is copied)
+function withGuests(p, ids, tags = true) { const s = new Set(ids); for (const e of p.elements) if (e.geom?.host && s.has(e.geom.host) && (tags || !e.geom.view)) s.add(e.id); return s; }
 function insertWidth(p, el) { const v = valuesOf(p, el); return v.width || 0; }
-export function move(p, ids, d) { return followGrids(p, moveOnly(p, ids, d), ids); }
+// a parameter set from the interface: a level's elevation is a move, so it ends through afterMove like the other moves
+// (the constraint solver keeps a locked dimension to the level; the builders' notes, §15/§16)
+export function setParamMoving(p, elId, key, v) {
+  const q = setParam(p, elId, key, v), el = element(p, elId);
+  return el && el.category === "level" && key === "elevation" && v !== el.values.elevation ? afterMove(q, p) : q;
+}
+// ---------- P2a: pins and the hook after a move (p2a-spec.md §2.6, §5.3, §6) ----------
+// a pinned element refuses move, rotate, reshape and delete (behaviour-map §23); a column that moves with its grids and
+// anything a level's elevation carries still move
+export const isPinned = (el) => !!(el && el.pinned);
+export function refusePinned(p, ids) {
+  for (const id of ids) { const el = element(p, id); if (isPinned(el)) fail("PINNED", { list: [id] }); }
+}
+// what runs after every move of elements (engineer B's annot/constraints.js enforce registers here); each hook takes
+// (p, prev) and returns p, or throws a ModelError to refuse the move
+const AFTER = [];
+export function registerAfterMove(fn) { if (!AFTER.includes(fn)) AFTER.push(fn); }
+export function afterMove(p, prev) { for (const fn of AFTER) p = fn(p, prev); return p; }
+export function move(p, ids, d) { refusePinned(p, ids); return afterMove(followGrids(p, moveOnly(p, ids, d), ids), p); }
+// a move without the hooks (P2a, B: the constraint solver moves elements with it)
+export const shift = (p, ids, d) => followGrids(p, moveOnly(p, ids, d), ids);
 function moveOnly(p, ids, d) {
   const sel = new Set(ids), out = [];
   for (const id of sel) {
@@ -519,40 +597,60 @@ function moveOnly(p, ids, d) {
       out.push({ ...el, geom: { ...el.geom, t: clampT(w, insertWidth(p, el), el.geom.t + G.dot(d, u)) } });
       continue;
     }
-    if (el.geom.host) continue;                            // a railing on a stair follows it
+    if (el.geom.host && !el.geom.view) continue;           // a railing on a stair follows it (a tag moves itself)
     out.push({ ...el, geom: moveGeom(el, q => G.add(q, d)) });
   }
   return putMany(p, out);
 }
-export function rotate(p, ids, center, deg) { return followGrids(p, rotateOnly(p, ids, center, deg), ids); }
+export function rotate(p, ids, center, deg) { refusePinned(p, ids); return afterMove(followGrids(p, rotateOnly(p, ids, center, deg), ids), p); }
 function rotateOnly(p, ids, center, deg) {
   const out = [];
   for (const id of new Set(ids)) {
     const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
-    if (el.category === "level" || el.geom.host) continue;  // hosted elements turn with their host
+    if (el.category === "level" || (el.geom.host && !el.geom.view)) continue;  // hosted elements turn with their host
     out.push({ ...el, values: turned(el, deg), geom: moveGeom(el, q => G.rot(q, center, deg)) });
   }
   return putMany(p, out);
 }
 export function copy(p, ids, d) {
-  const all = withGuests(p, ids), map = new Map(), made = [];
+  const all = withGuests(p, ids, false), map = new Map(), made = [];
   for (const id of all) if (element(p, id)?.category !== "level") { let nid; [p, nid] = take(p, "e"); map.set(id, nid); }
   const rooms = new Set(elementsOf(p, "room").map(r => r.values.number)), grids = new Set(elementsOf(p, "grid").map(g => g.values.name));
   for (const [id, nid] of map) {
     const el = element(p, id); let values = { ...el.values }, geom;
     if (el.geom.host && el.geom.t !== undefined && !map.has(el.geom.host)) { const w = element(p, el.geom.host), u = G.unit(G.sub(w.geom.b, w.geom.a)); geom = { ...el.geom, t: clampT(w, insertWidth(p, el), el.geom.t + G.dot(d, u)) }; }
-    else if (el.geom.host) geom = { ...el.geom, host: map.get(el.geom.host) ?? el.geom.host };
+    else if (el.geom.host && !el.geom.view) geom = { ...el.geom, host: map.get(el.geom.host) ?? el.geom.host };
     else geom = moveGeom(el, q => G.add(q, d));
     for (const k of ["attachTop", "attachBase"]) if (geom[k] && map.has(geom[k])) geom[k] = map.get(geom[k]);
     if (el.category === "room") { let n = String(values.number); n = /\d$/.test(n) ? n : n + "1"; while (rooms.has(n)) n = nextName(n); rooms.add(n); values.number = n; }
     if (el.category === "grid") { const n = freeName(grids, nextName(values.name)); grids.add(n); values.name = n; }
-    if (values.mark) values.mark = "";
-    made.push({ ...el, id: nid, values, geom });
+    // (a copied door or window takes the next number, behaviour-map §19; other marks are emptied)
+    if ((el.category === "door" || el.category === "window") && values.mark !== undefined) values.mark = nextMark(p, el.category, made.filter(m => m.category === el.category).map(m => m.values.mark));
+    else if (values.mark) values.mark = "";
+    // (a copied dimension carries no constraint, so it shows no lock or EQ: our rule, review P5)
+    if (el.category === "dimension") geom = unlockedDim(geom);
+    const made1 = { ...el, id: nid, values, geom }; delete made1.pinned;   // (a copy is not pinned)
+    made.push(made1);
   }
   return [{ ...p, elements: [...p.elements, ...made] }, ids.map(id => map.get(id)).filter(Boolean)];
 }
-export function remove(p, ids) {
+export const unlockedDim = (g) => ({ ...g, locks: (g.locks || []).map(() => false), eq: false });
+export function remove(p, ids, { unconstrain = false } = {}) {
+  refusePinned(p, ids);
   const all = withGuests(p, ids);
+  // P2a (B, p2a-spec.md §5.3): a dimension that carries a lock or an equality is removed only with its constraints
+  // (unconstrain); dimensions lose the witness lines of removed elements and go when fewer than they need are left;
+  // constraints naming a removed element go
+  const cs = p.constraints || [];
+  if (!unconstrain) { const held = [...all].filter(id => cs.some(c => c.dim === id)); if (held.length) fail("CONSTRAINED", { list: held }); }
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const e of p.elements) {
+      if (e.category !== "dimension" || all.has(e.id)) continue;
+      const left = e.geom.refs.filter(r => !all.has(r.el)).length, need = e.geom.kind === "radial" || e.geom.kind === "diameter" ? 1 : 2;
+      if (left < need) { all.add(e.id); grew = true; }
+    }
+  }
   for (const id of all) {
     const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
     if (el.category === "level") {
@@ -561,7 +659,15 @@ export function remove(p, ids) {
     }
   }
   const release = (e) => { if (e.category !== "wall" || !((e.geom.attachTop && all.has(e.geom.attachTop)) || (e.geom.attachBase && all.has(e.geom.attachBase)))) return e; const g = { ...e.geom }; if (all.has(g.attachTop)) delete g.attachTop; if (all.has(g.attachBase)) delete g.attachBase; return { ...e, geom: g }; };
-  return { ...p, elements: p.elements.filter(e => !all.has(e.id)).map(release) };
+  const trim = (e) => {
+    if (e.category !== "dimension" || !e.geom.refs.some(r => all.has(r.el))) return e;
+    const keep = e.geom.refs.map((r, i) => !all.has(r.el));
+    return { ...e, geom: { ...e.geom, refs: e.geom.refs.filter((_, i) => keep[i]), locks: (e.geom.locks || []).filter((_, i) => keep[i] && keep[i + 1]) } };
+  };
+  const constraints = cs.filter(c => !(c.dim && all.has(c.dim)) && !(c.refs || []).some(r => all.has(r.el)));
+  // (an EQ whose constraint went with a removed reference is shown no more)
+  const eqLeft = (e) => (e.category === "dimension" && e.geom.eq && !constraints.some(c => c.dim === e.id && c.kind === "eq") ? { ...e, geom: { ...e.geom, eq: false } } : e);
+  return { ...p, elements: p.elements.filter(e => !all.has(e.id)).map(release).map(trim).map(eqLeft), constraints };
 }
 export function flip(p, id, which) {
   const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
@@ -634,10 +740,15 @@ export function setRoofEdge(p, id, i, change = {}) {
 //   loop's points with the old edges' settings where the count is the same); sketched railing: {path};
 //   column, component: {at}; room: {point}; door, window, wall opening: {t} (centre from the wall's start)
 // Columns whose "Moves With Grids" is on follow the grids they stand on (followGrids).
-export function reshape(p, id, shape = {}) { return followGrids(p, reshapeOne(p, id, shape)); }
+export function reshape(p, id, shape = {}) { refusePinned(p, [id]); return afterMove(followGrids(p, reshapeOne(p, id, shape)), p); }
+// P2a (B): how an annotation category takes a new shape (annot/model.js registers text, tags, dimensions, detail
+// items): fn(p, el, shape) -> p
+const RESHAPE = new Map();
+export function registerReshape(category, fn) { RESHAPE.set(category, fn); }
 function reshapeOne(p, id, shape = {}) {
   const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
   const g = el.geom, c = el.category;
+  if (RESHAPE.has(c)) return RESHAPE.get(c)(p, el, shape);
   if (["wall", "stair", "ramp", "separation", "grid"].includes(c)) {
     const a = shape.a ?? g.a, b = shape.b ?? g.b;
     if (!pt(a) || !pt(b) || G.dist(a, b) < 1) fail("TOO_SHORT");

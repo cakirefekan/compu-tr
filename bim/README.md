@@ -188,6 +188,52 @@ for b in smoke tools editing objectives lessons-b close; do node --experimental-
 node bim/lessons/02-openings-ceilings-components/check.mjs dosya.ifc en   # ya da tarayıcıda app/check/?lesson=02
 ```
 
+## P2a: görünümler, notlar, ölçüler, listeler (yayımlanmadı)
+
+Ayrıntı ve uygulamada şartnameden ayrılan noktalar: `docs/p2a-spec.md` (§15 görünümler ve düzenleme araçları, §16
+notlar ve listeler). Sınav hedeflerinden 35'i P2a'dadır (`docs/objectives.json`, `inP2a`); her biri bir çekirdek
+testine ve bir tarayıcı denetimine bağlıdır (`tests/coverage.json`, `tests/objectives.test.mjs`).
+
+- **Görünümler** (`public/app/views/`): kat ve tavan planları (görünüm aralığı), kesit, görünüş (cephe), ayrıntı
+  çerçeveleri, çizim görünümleri, 3B görünümler (sayılarla kurulan kesit kutusu; perspektifli ya da perspektifsiz,
+  koşut izdüşümlü kamera), planda tıklanan kesit çizgisinin uçları ve derinliği için tutamaklar, kırpma ve not kırpması, üç türlü çoğaltma, görünüm
+  şablonları, kategori ve öğe geçersiz kılmaları, geçici gizle/ayır, altlık; görünümlerin PDF'i (`views/export.js`).
+  Yeni projenin dört cephe görünüşü, hiç değiştirilmedikçe, model onların dışına taşınca modelin çevresine yeniden
+  konur (`VM.growElevations`, her değişiklikle aynı geri alma adımında). Proje dosyası sürüm 2 (`project-file.js`,
+  sürüm 1'den taşıma; taşınan dosya kapı, pencere ve mahal etiketlerini de yükler). Türkçede *view* "görünüm",
+  *elevation* "görünüş"tür.
+- **Düzenleme araçları** (`public/app/modify.js`): kırp/uzat (bir duvarın kapı ve pencereleri planda yerinde kalır),
+  hizala (Kilitle seçeneğiyle), ötele, aynala, böl (aralıkla), dizi (dairesel dizide merkez tıklanır, açı yazılıp
+  Enter; "sonuncuya" ile tam tur bütün üyelere paylaşılır, bir kopyayı aslın üstüne koyan açı reddedilir), ölçekle,
+  sabitle, hizalı yapıştır (yapıştırılan kapı ve pencere sıradaki işareti alır; kopyalanan ölçü kilit ya da EQ
+  taşımaz). Kutuyla birden çok kırpma yalnız çekirdekte vardır.
+- **Notlar** (`public/app/annot/`, araçlar `annot-tools.js`): yazı notları (tek tıkla ya da kutuyla; genişlik, döndürme,
+  hizalama, bir ya da iki parçalı gösterge çizgisi; yazı tipleri tip editöründe), model yazısı (planda ve 3B'de),
+  kategoriye göre etiket, hepsini etiketle, mahal etiketi, etikette kapı ve mahal numarasının yazılması; hizalı,
+  yatay-dikey, açı, yarıçap ve çap ölçüleri, ölçü tipleri, uzatma çizgileri, kilit ve eşitlik (EQ) bağları
+  (`annot/constraints.js`: her taşımadan sonra çalışan küçük bir çözücü); çizgiler, taralı ve örtü alanları, ayrıntı
+  bileşenleri, yalıtım. Notlar görünümlerine aittir; boyları kağıtta mm'dir, ayrıntı bileşenleri model boyundadır.
+- **Listeler** (`public/app/schedule.js`, arayüz `ui/schedule.js`): kapı, pencere, mahal ve öbür kategorilerin
+  listeleri; alanlar, süzgeçler (en çok 8), sıralama ve gruplama (başlık, alt satır, boş satır), her örneği ayrı
+  satırda gösterme, genel toplamlar; hücrede değer yazınca öğe değişir (tip değeri tipin bütün öğelerine gider);
+  sekmeyle ayrılmış TXT ve CSV olarak verme. Bir kapının duvarına sığmayacağı bir tip değeri (listeden ya da tip
+  editöründen) reddedilir.
+- Bir katın kotu (katlar penceresinde, özelliklerde ya da kesitte sürüklenerek) bir taşımadır: kilitli ölçüler
+  çözücüden geçer (`M.setParamMoving`).
+- **Dersler 08–13** (`lessons/`, durum tablosu `lessons/README.md`, "P2a's done bar"): her P2a hedefinin bir dersi,
+  bir ayna görevi (08 ve 12 IFC4, 11 ve 13 liste TXT'si denetleyiciyle; 09, 10 ve 11'in PDF'i öz-denetim listesiyle)
+  ve en az dört sorusu var; denetleyiciler `public/app/check/checks-p2a-a.js`, `checks-p2a-b.js`, denetim sayfasında.
+  Derslerin kalın sözcükleri aracın sözcükleridir (`tests/lesson-p2a-words.test.mjs`); `tests/bench/lessons-p2a-tutorials.mjs`
+  öğreticilerin ana adımlarını arayüzden izler (08'in IFC'si denetleyiciden geçer); `tests/lesson-p2a-b-tool.test.mjs`
+  aracın kendi liste dosyalarını 11 ve 13'ün denetleyicisinden geçirir.
+
+P2a tarayıcı denetimleri (yukarıdaki P1 denetimlerine ek):
+
+```
+for b in views display modify annot schedules lessons-p2a-a lessons-p2a-b lessons-p2a-tutorials; do node --experimental-websocket bim/tests/bench/$b.mjs http://localhost:PORT; done
+node bim/tests/gen-widths.mjs                   # yalnız vendor/liberation değişince: annot/widths.js yeniden yazılır
+```
+
 ## Yerelde
 
 ```

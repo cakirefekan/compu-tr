@@ -1,0 +1,8 @@
+{
+ "lesson": "12-dimensions-details",
+ "wallType": "L12-WALL",
+ "walls": 6,
+ "span": 1400,
+ "locked": 100,
+ "tolerance": 1
+}

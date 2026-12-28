@@ -6,6 +6,7 @@
 // typed in the Shape block; Rotate by a typed angle; a column following its grid (Moves with grids); a material
 // duplicated and renamed in the project tree; a door family's material made an instance parameter; two rooms in one
 // region warned; and the check page offering every lesson.
+import { LESSONS } from "../../public/app/check/lessons.js";
 import { check, sleep } from "./kit.mjs";
 
 await check("close", async ({ run, send, ok, shot, click, at, key, type, st, tool, mode, ids, val, base }) => {
@@ -141,7 +142,7 @@ await check("close", async ({ run, send, ok, shot, click, at, key, type, st, too
   await sleep(400);
   ok(await run(`document.documentElement.dataset.ready === "1"`), "the check page starts");
   const opts = await run(`[...document.querySelectorAll("#lesson option")].map(o => o.textContent)`);
-  ok(opts.length === 6 && /06/.test(await run(`document.querySelector("#lesson").selectedOptions[0].textContent`)), "it offers the six lessons and starts on ?lesson=06", opts.join(" | "));
+  ok(opts.length === LESSONS.length && LESSONS.every(l => opts.some(o => o.includes(l.n))) && /06/.test(await run(`document.querySelector("#lesson").selectedOptions[0].textContent`)), "it offers every lesson with a check (" + LESSONS.length + ") and starts on ?lesson=06", opts.join(" | "));
   const r = await run(`checkText("ISO-10303-21;\\nHEADER;\\nFILE_SCHEMA(('IFC4'));\\nENDSEC;\\nDATA;\\nENDSEC;\\nEND-ISO-10303-21;").ok`);
   ok(r === false, "an empty IFC file does not pass");
   ok(!(await run(`/bimapp|vendor/i.test(document.documentElement.outerHTML)`)), "the check page names no other program");

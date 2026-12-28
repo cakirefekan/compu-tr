@@ -32,8 +32,8 @@
 <script type="module">
 import { LESSONS, lessonById } from "./lessons.js";
 const S = {
-  tr: { title: "Ayna görevi: IFC denetimi", lessonLbl: "Ders:", lesson: "Ders", intro: "Dersi seçin; ayna görevinde dışa aktardığınız IFC4 dosyasını seçin ya da buraya bırakın.", pick: "Bir .ifc dosyası seçin", note: "Dosya bilgisayarınızdan çıkmaz: denetim bu sayfada, tarayıcınızda çalışır. Uyarılar (!) görevi geçmenize engel değildir.", ok: "Model görevle uyuşuyor.", bad: "Bazı şeyler henüz uyuşmuyor:", other: "EN" },
-  en: { title: "Mirror task: IFC check", lessonLbl: "Lesson:", lesson: "Lesson", intro: "Choose the lesson, then choose or drop the IFC4 file you exported in its mirror task.", pick: "Choose an .ifc file", note: "The file does not leave your computer: the check runs on this page, in your browser. Warnings (!) do not stop you passing the task.", ok: "The model matches the task.", bad: "Some things do not match yet:", other: "TR" },
+  tr: { title: "Ayna görevi denetimi", lessonLbl: "Ders:", lesson: "Ders", intro: "Dersi seçin; ayna görevinde dışa aktardığınız dosyayı (IFC4 ya da bir listenin metin dosyası) seçin ya da buraya bırakın.", pick: "Bir dosya seçin (.ifc ya da .txt)", note: "Dosya bilgisayarınızdan çıkmaz: denetim bu sayfada, tarayıcınızda çalışır. Uyarılar (!) görevi geçmenize engel değildir.", ok: "Model görevle uyuşuyor.", bad: "Bazı şeyler henüz uyuşmuyor:", other: "EN" },
+  en: { title: "Mirror task check", lessonLbl: "Lesson:", lesson: "Lesson", intro: "Choose the lesson, then choose or drop the file you exported in its mirror task (IFC4, or a schedule's text file).", pick: "Choose a file (.ifc or .txt)", note: "The file does not leave your computer: the check runs on this page, in your browser. Warnings (!) do not stop you passing the task.", ok: "The model matches the task.", bad: "Some things do not match yet:", other: "TR" },
 };
 const q = new URLSearchParams(location.search);
 let lang = q.get("lang") === "en" ? "en" : "tr", lesson = lessonById(q.get("lesson") || "") || LESSONS[0], last = null, text = null;
@@ -43,6 +43,7 @@ function show() {
   document.documentElement.lang = lang;
   for (const k of ["title", "intro", "pick", "note", "lessonLbl"]) $(k).textContent = s[k];
   $("lang").textContent = s.other;
+  $("file").accept = lesson.accept || ".ifc";
   $("lesson").replaceChildren(...LESSONS.map(l => { const o = document.createElement("option"); o.value = l.id; o.textContent = s.lesson + " " + l.n + ": " + l.name[lang]; o.selected = l === lesson; return o; }));
   document.title = s.title + " · " + s.lesson + " " + lesson.n + " · bim.compu.tr";
   $("out").replaceChildren();

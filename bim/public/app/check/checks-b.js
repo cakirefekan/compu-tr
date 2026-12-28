@@ -395,3 +395,6 @@ export function checkLessonB(text, expect) {
   const m = MIRRORS_B[expect?.lesson]; if (!m) throw new Error("no check for lesson " + (expect && expect.lesson));
   return m[0](text, { ...m[1], ...expect });
 }
+
+// read by checks-p2a-a.js (lesson 08: wall axes and column bodies in world coordinates)
+export { placementFrame, bodyPlan };

@@ -140,7 +140,7 @@ await check("smoke", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   ok(Math.abs(area - want) < 1e-6, "its area is the inner area of the walls", `${area} m² (${want})`);
   const shown = await run(`document.querySelector('[data-block="instance"] [data-key="area"] input')?.value || ""`);
   ok(shown === want.toFixed(2).replace(".", ","), "the properties show it", shown);
-  ok((await run(`document.querySelector('#plan-svg [data-id="${rooms[0]}"].room-tag')?.textContent || ""`)).includes(want.toFixed(2).replace(".", ",")), "and the plan's label");
+  ok((await run(`document.querySelector('#plan-svg [data-host="${rooms[0]}"].room-tag')?.textContent || ""`)).includes(want.toFixed(2).replace(".", ",")), "and the plan's label");
   await shot("2-room");
 
   // ---- the language: TR -> EN keeps everything
@@ -159,7 +159,7 @@ await check("smoke", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   await key("Escape"); await key("Escape");
   ok((await st()).tool === "select", "Escape leaves the tool");
   await key("z", mod);
-  ok((await st()).n === n0 - 1, "undo takes the room away");
+  ok((await st()).n === n0 - 2, "undo takes the room away");   // (the room and its tag: one step)
   await key("z", mod | 8);
   ok((await st()).n === n0, "redo brings it back");
 

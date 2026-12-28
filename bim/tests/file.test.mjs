@@ -14,7 +14,7 @@ test("roundTrip", () => {
   near(b.values(ids.room).area, a.values(ids.room).area);
   assert.equal(b.issues.length, a.issues.length);
   // one space of indent, keys in order
-  assert.match(text, /^\{\n "created"/);
+  assert.match(text, /^\{\n "constraints"/);
 });
 test("errors", () => {
   const { p } = example(), o = JSON.parse(PF.toJSON(p));
@@ -32,7 +32,7 @@ test("errors", () => {
   e = broken(x => { x.elements[3].id = x.elements[4].id; }); assert.match(e.args.why, /twice/);
   e = broken(x => { x.next = 2; }); assert.match(e.args.why, /beyond next/);
   e = broken(x => { x.elements.find(el => el.category === "wall").values.baseOffset = "10"; }); assert.equal(e.args.why, "wrong kind");
-  assert.equal(PF.migrate(o), o);                           // version 1: nothing to do
+  assert.equal(PF.migrate(o), o);                           // the current version: nothing to do
 });
 test("derivedNotStored", () => {
   const { p } = example(), text = PF.toJSON(p), o = JSON.parse(text);

@@ -2,10 +2,15 @@
 // (areas, volumes, heights worked out) are never stored: evaluate.js makes them again.
 //   toJSON(p) -> text; fromJSON(text) -> project (throws FileError NOT_JSON | NOT_OURS | TOO_NEW | INVALID)
 //   migrate(obj) -> obj at VERSION; validate(obj) -> [[path, why], ...] (empty: fine)
+// Version 2 (P2a, p2a-spec.md §10): views, view templates, schedules and constraints; room tags are elements; doors
+// and windows carry marks. A version-1 file is migrated (MIGRATIONS[1]), then validated.
+import * as M from "./model.js";
 import { CATEGORIES, layersProblem, formulaProblems } from "./model.js";
 import { TEMPLATES, validValue, inRange, KINDS, LAYERED } from "./params.js";
+import * as VM from "./views/model.js";
+import { evaluate } from "./evaluate.js";
 
-export const VERSION = 1;
+export const VERSION = 2;
 export const FORMAT = "compu-bim";
 export class FileError extends Error {
   constructor(code, args = {}) { super(code + (args.path ? " at " + args.path + ": " + args.why : "")); this.name = "FileError"; this.code = code; this.key = "err.file." + code; this.args = args; }
@@ -13,8 +18,46 @@ export class FileError extends Error {
 const sorted = (x) => (Array.isArray(x) ? x.map(sorted) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x);
 export const toJSON = (p) => JSON.stringify(sorted(p), null, 1) + "\n";
 
-// one step per version: MIGRATIONS[n] takes a version n object to n + 1 (none yet)
-export const MIGRATIONS = {};
+// one step per version: MIGRATIONS[n] takes a version n object to n + 1
+export const MIGRATIONS = {
+  // 1 -> 2 (p2a-spec.md §10): views for every level that makes plans, four elevations round the model (+3 m), the
+  // default 3D view; a room tag in its level's floor plan for each room whose tag was on (the room's tag parameter
+  // goes); doors and windows without a mark get the next numbers of their category, in element order
+  1: (o) => {
+    let p = { ...o, views: [], templates: [], schedules: [], constraints: [] };
+    if (!Array.isArray(p.elements) || !Array.isArray(p.families)) return { ...p, version: 2 };
+    const tagOn = new Map();
+    for (const e of p.elements) if (e.category === "room" && e.values) tagOn.set(e.id, e.values.tag !== false);
+    p = { ...p,
+      families: p.families.map(f => (f.template === "room" && Array.isArray(f.params) ? { ...f, params: f.params.filter(d => d.key !== "tag"), types: (f.types || []).map(ty => (ty.values && "tag" in ty.values ? { ...ty, values: strip(ty.values, "tag") } : ty)) } : f)),
+      elements: p.elements.map(e => (e.category === "room" && e.values && "tag" in e.values ? { ...e, values: strip(e.values, "tag") } : e)) };
+    try {
+      for (const l of M.levels(p)) if (l.values.makePlan !== false) p = VM.levelViews(p, l.id);
+      const box = VM.modelBox(p, evaluate(p));
+      p = VM.fourElevations(p, box ? box.lo : [0, 0], box ? box.hi : [1000, 1000]);
+      [p] = VM.add3D(p);
+      // (the door, window and room tags a new project loads, so that a migrated file tags as a new one does)
+      for (const lib of ["tag.door", "tag.window", "tag.room"]) if (!p.families.some(f => f.libraryId === lib)) [p] = M.loadFamily(p, lib);
+      for (const r of p.elements.filter(e => e.category === "room")) {
+        if (!tagOn.get(r.id)) continue;
+        const plan = VM.views(p).find(v => v.kind === "plan" && v.level === r.values.level && !v.primary);
+        if (plan && r.geom && Array.isArray(r.geom.point)) [p] = VM.placeTag(p, { view: plan.id, host: r.id, at: r.geom.point });
+      }
+    } catch (e) { if (!(e instanceof M.ModelError)) throw e; }   // a broken file: validate() says what is wrong
+    for (const cat of ["door", "window"]) {
+      const used = new Set(p.elements.filter(e => e.category === cat && e.values && e.values.mark).map(e => String(e.values.mark)));
+      let n = 0;
+      p = { ...p, elements: p.elements.map(e => {
+        if (e.category !== cat || !e.values || e.values.mark) return e;
+        do n++; while (used.has(String(n)));
+        used.add(String(n));
+        return { ...e, values: { ...e.values, mark: String(n) } };
+      }) };
+    }
+    return { ...p, version: 2 };
+  },
+};
+const strip = (o, key) => { const c = { ...o }; delete c[key]; return c; };
 export function migrate(obj) {
   let o = obj;
   while (o.version < VERSION) { const step = MIGRATIONS[o.version]; if (!step) throw new FileError("INVALID", { path: "version", why: "no migration from " + o.version }); o = step(o); }
@@ -95,5 +138,67 @@ export function validate(o) {
     for (const k of ["attachTop", "attachBase"]) if (g[k] !== undefined && !els.has(g[k])) bad(at + ".geom." + k, "no such element");
   });
   for (const [path, id] of levelRefs) if (els.get(id)?.category !== "level") bad(path, "no such level");
+  if (o.version >= 2) validateViews(o, els, bad, seen);
   return out;
+}
+// P2a (p2a-spec.md §10): views, templates, schedules, annotation elements, constraints
+const SCHEDULE_CATS = ["door", "window", "room", "wall", "floor", "ceiling", "roof", "column", "component", "stair", "ramp", "railing"];
+function validateViews(o, els, bad, seen) {
+  for (const k of ["views", "templates", "schedules", "constraints"]) if (!Array.isArray(o[k])) { bad(k, "not a list"); return; }
+  const views = new Map(), tpls = new Map();
+  o.views.forEach((v, i) => { seen(`views[${i}].id`, v && v.id); if (v) views.set(v.id, v); });
+  o.templates.forEach((tp, i) => { seen(`templates[${i}].id`, tp && tp.id); if (tp) tpls.set(tp.id, tp); });
+  const level = (id) => els.get(id)?.category === "level";
+  o.views.forEach((v, i) => {
+    const at = `views[${i}]`;
+    if (!v || typeof v !== "object") { bad(at, "not an object"); return; }
+    if (!VM.KINDS.includes(v.kind)) { bad(at + ".kind", "unknown: " + v.kind); return; }
+    if (!VM.SUBTYPES[v.kind].includes(v.subtype)) bad(at + ".subtype", "unknown: " + v.subtype);
+    if (typeof v.name !== "string" || !v.name.trim()) bad(at + ".name", "missing");
+    if (v.primary !== undefined) { const pv = views.get(v.primary); if (!pv || pv.primary) bad(at + ".primary", "no such primary view"); if (!v.crop || !v.crop.box && v.crop.box !== null) bad(at + ".crop", "missing"); return; }
+    if (!Number.isInteger(v.scale) || v.scale < 1 || v.scale > 5000) bad(at + ".scale", "not a scale");
+    if (!VM.DETAILS.includes(v.detail)) bad(at + ".detail", "unknown");
+    if (!VM.STYLES.includes(v.style)) bad(at + ".style", "unknown");
+    if (!VM.DISPLAYS.includes(v.display)) bad(at + ".display", "unknown");
+    if ((v.kind === "plan" || v.kind === "ceiling") && !level(v.level)) bad(at + ".level", "no such level");
+    if (v.kind === "callout" && !views.has(v.parent)) bad(at + ".parent", "no such view");
+    if (v.template !== null && v.template !== undefined && !tpls.has(v.template)) bad(at + ".template", "no such template");
+    if (v.range) {
+      const r = v.range;
+      if (["top", "cut", "bottom", "depth"].some(k => !r[k] || !Number.isFinite(r[k].offset) || (r[k].level !== null && !level(r[k].level)))) bad(at + ".range", "not a range");
+      else if (level(v.level) || v.kind === "callout") { const why = VM.rangeProblem(o, v.level, v.kind === "ceiling" ? "ceiling" : "plan", r); if (why) bad(at + ".range", "not in order: " + why.a + " " + why.b); }
+    }
+    if (v.section) { const s = v.section; if (!isPt(s.a) || !isPt(s.b) || !(s.far > 0) || (s.look !== 1 && s.look !== -1) || (!s.auto && !(s.z1 > s.z0))) bad(at + ".section", "not a section line"); }
+    if (!v.crop || typeof v.crop !== "object" || (v.crop.box !== null && !VM.isBox(v.crop.box))) bad(at + ".crop", "not a crop");
+    if (v.box3d && (!Array.isArray(v.box3d.lo) || !Array.isArray(v.box3d.hi) || v.box3d.lo.some((q, k) => !(v.box3d.hi[k] > q)))) bad(at + ".box3d", "not a box");
+    if (!v.overrides || typeof v.overrides.cat !== "object" || typeof v.overrides.el !== "object") bad(at + ".overrides", "missing");
+    for (const [j, rc] of (v.refCallouts || []).entries()) if (!views.has(rc.target) || !VM.isBox(rc.box)) bad(`${at}.refCallouts[${j}]`, "no such view or not a box");
+  });
+  o.templates.forEach((tp, i) => {
+    const at = `templates[${i}]`;
+    if (!tp || !VM.TEMPLATE_FOR.includes(tp.for)) { bad(at + ".for", "unknown"); return; }
+    for (const k of ["include", "values"]) if (!tp[k] || typeof tp[k] !== "object" || Object.keys(tp[k]).some(x => !VM.TEMPLATE_KEYS.includes(x))) bad(at + "." + k, "unknown keys");
+  });
+  o.schedules.forEach((s, i) => {
+    const at = `schedules[${i}]`;
+    seen(at + ".id", s && s.id);
+    if (!s || !SCHEDULE_CATS.includes(s.category)) { bad(at + ".category", "unknown"); return; }
+    if (!Array.isArray(s.fields) || s.fields.some(f => !f || typeof f.key !== "string")) bad(at + ".fields", "not fields");
+    if (!Array.isArray(s.filters) || s.filters.length > 8) bad(at + ".filters", "more than 8 or not a list");
+    if (!Array.isArray(s.sort) || s.sort.length > 4) bad(at + ".sort", "more than 4 or not a list");
+  });
+  o.elements.forEach((e, i) => {
+    const g = e.geom; if (!g || g.view === undefined) return;
+    const v = views.get(g.view);
+    if (!v || !VM.canAnnotate(v) || v.primary) bad(`elements[${i}].geom.view`, "no view that takes annotations");
+    if (e.category === "tag" && !els.has(g.host)) bad(`elements[${i}].geom.host`, "no such element");
+    for (const [j, r] of (g.refs || []).entries()) if (!r || !els.has(r.el)) bad(`elements[${i}].geom.refs[${j}]`, "no such element");
+  });
+  o.constraints.forEach((c, i) => {
+    const at = `constraints[${i}]`;
+    seen(at + ".id", c && c.id);
+    if (!c || !["lock", "eq", "align"].includes(c.kind)) { bad(at + ".kind", "unknown"); return; }
+    if (c.dim !== undefined && els.get(c.dim)?.category !== "dimension") bad(at + ".dim", "no such dimension");
+    for (const [j, r] of (c.refs || []).entries()) if (!r || !els.has(r.el)) bad(`${at}.refs[${j}]`, "no such element");
+  });
 }

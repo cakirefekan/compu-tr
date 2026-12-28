@@ -28,6 +28,22 @@
   Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (a) {
     a.addEventListener("click", function () { try { localStorage.setItem("computr:ui-lang", a.getAttribute("data-set-lang")); } catch (e) { } });
   });
+  // the course's menu: hidden or shown, kept in this browser
+  var navBtn = document.querySelector("[data-nav-toggle]");
+  function paintNav() {
+    var hidden = document.documentElement.classList.contains("nav-hidden"), label = navBtn.getAttribute(hidden ? "data-show" : "data-hide");
+    navBtn.setAttribute("aria-expanded", String(!hidden));
+    navBtn.setAttribute("aria-label", label);
+    navBtn.title = label;
+  }
+  if (navBtn) {
+    paintNav();
+    navBtn.addEventListener("click", function () {
+      var hidden = document.documentElement.classList.toggle("nav-hidden");
+      try { if (hidden) localStorage.setItem("learn:nav", "hidden"); else localStorage.removeItem("learn:nav"); } catch (e) { }
+      paintNav();
+    });
+  }
   var store = (function () {
     try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); return { pages: s.pages || {}, ex: s.ex || {} }; } catch (e) { return { pages: {}, ex: {} }; }
   })();

@@ -46,6 +46,15 @@ header.top .wrap { display: flex; align-items: center; gap: 1.5rem; padding-top:
 .crumbs a:hover { color: var(--accent); }
 .crumbs .sep { opacity: .5; }
 
+/* the course's menu on the left can be hidden (html.nav-hidden, kept in this browser) */
+.crumb-row { display: flex; align-items: flex-end; gap: .6rem; }
+.crumb-row .crumbs { flex: 1; }
+.nav-toggle { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.nav-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.nav-hidden .nav-toggle { color: var(--accent); }
+.nav-hidden .cols.has-aside { grid-template-columns: minmax(0, 1fr); }
+.nav-hidden .cols.has-aside.has-toc { grid-template-columns: minmax(0, 1fr) 12rem; }
+.nav-hidden .side { display: none; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 1.5rem 0 3rem; }
 .cols.has-aside { grid-template-columns: 15rem minmax(0, 1fr); }
 .cols.has-aside.has-toc { grid-template-columns: 15rem minmax(0, 1fr) 12rem; }
@@ -181,11 +190,15 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 }
 /* below 90rem the course's list goes under the page, so the scene keeps its width */
 @media (min-width: 64rem) and (max-width: 90rem) {
+  .staged .nav-toggle { display: none; }
+  .nav-hidden .staged .side { display: block; }
   .staged .cols.has-aside { grid-template-columns: minmax(0, 1fr); }
   .staged .side { position: static; max-height: none; order: 2; border-top: 1px solid var(--line); padding-top: 1.2rem; }
 }
-@media (max-width: 70rem) { .cols.has-aside.has-toc { grid-template-columns: 15rem minmax(0, 1fr); } .toc { display: none; } }
+@media (max-width: 70rem) { .cols.has-aside.has-toc { grid-template-columns: 15rem minmax(0, 1fr); } .nav-hidden .cols.has-aside.has-toc { grid-template-columns: minmax(0, 1fr); } .toc { display: none; } }
 @media (max-width: 50rem) {
+  .nav-toggle { display: none; }
+  .nav-hidden .side { display: block; }
   .cols.has-aside, .cols.has-aside.has-toc { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; max-height: none; order: 2; border-top: 1px solid var(--line); padding-top: 1.2rem; }
   .quadrants { grid-template-columns: minmax(0, 1fr); }

@@ -65,7 +65,7 @@ const S = {
     homeDesc: "Bilgisayar bilimlerinden mimarlığa: tarayıcıda çalışan editör, terminal ve 3B araçla, kurulumsuz ve kendi hızınızda öğrenin.",
     pathsLede: "Bir uzmanlığa giden, alanlar arası eğitim dizileri.", nCourses: (n) => `${n} eğitim`,
     nPages: (t, n) => `${t} öğretici · ${n} sayfa`, fourParts: "Her eğitimde dört bölüm", before: "Önce", after: "Bu eğitimden sonra",
-    start: "Başla", noPages: "Henüz sayfa yok.", noPagesKind: "Bu bölümde henüz sayfa yok.", onPage: "Bu sayfada", prev: "Önceki", next: "Sonraki",
+    start: "Başla", noPages: "Henüz sayfa yok.", noPagesKind: "Bu bölümde henüz sayfa yok.", onPage: "Bu sayfada", hideNav: "Menüyü gizle", showNav: "Menüyü göster", prev: "Önceki", next: "Sonraki",
     backToCourse: "Eğitime dön", source: "Kaynak", markDone: "Tamamladım", pagers: "Sayfalar", backHome: "Alanlara dön",
     notFound: "Sayfa bulunamadı", notFoundText: "Aradığınız sayfa taşınmış ya da hiç olmamış olabilir.", untranslated: "",
     howTitle: "Nasıl kullanılır",
@@ -86,7 +86,7 @@ const S = {
     homeDesc: "From computer science to architecture: learn at your own pace with an editor, a terminal and a 3D tool that run in the browser.",
     pathsLede: "Series of courses across fields that lead towards a speciality.", nCourses: (n) => `${n} course${n === 1 ? "" : "s"}`,
     nPages: (t, n) => `${t} tutorial${t === 1 ? "" : "s"} · ${n} page${n === 1 ? "" : "s"}`, fourParts: "Four parts in every course", before: "Before this", after: "After this course",
-    start: "Start", noPages: "No pages yet.", noPagesKind: "No pages in this part yet.", onPage: "On this page", prev: "Previous", next: "Next",
+    start: "Start", noPages: "No pages yet.", noPagesKind: "No pages in this part yet.", onPage: "On this page", hideNav: "Hide the menu", showNav: "Show the menu", prev: "Previous", next: "Next",
     backToCourse: "Back to the course", source: "Source", markDone: "Mark as done", pagers: "Pages", backHome: "Back to the fields",
     notFound: "Page not found", notFoundText: "The page you are looking for may have moved, or never existed.",
     untranslated: "This page has not been translated into English yet; here it is in Turkish.",
@@ -204,7 +204,7 @@ ${alt}
 <link rel="alternate" hreflang="x-default" href="${SITE}${urls.tr}">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
-<script>try { var t = localStorage.getItem("computr:theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) { }</script>
+<script>try { var t = localStorage.getItem("computr:theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; if (localStorage.getItem("learn:nav") === "hidden") document.documentElement.classList.add("nav-hidden"); } catch (e) { }</script>
 ${head}</head>
 <body class="${cls}">
 <header class="top"><div class="wrap">
@@ -213,7 +213,7 @@ ${head}</head>
   <a class="lang-switch" href="${urls[other]}" hreflang="${other}" lang="${other}" data-set-lang="${other}" title="${s.otherLang}">${s.otherShort}</a>
 </div></header>
 <div class="wrap page">
-${crumb}
+${aside ? `<div class="crumb-row"><button class="nav-toggle" type="button" data-nav-toggle data-hide="${s.hideNav}" data-show="${s.showNav}" aria-label="${s.hideNav}" title="${s.hideNav}" aria-expanded="true"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor"/><path d="M6 3v10" stroke="currentColor"/></svg></button>${crumb}</div>` : crumb}
 <div class="cols${aside ? " has-aside" : ""}${toc ? " has-toc" : ""}">
 ${aside ? `<aside class="side">${aside}</aside>\n` : ""}<main id="icerik">
 ${body}

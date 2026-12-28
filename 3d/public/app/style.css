@@ -177,6 +177,8 @@ button, input, select { font: inherit; color: inherit; }
 .c3:not(.c3-embed) .c3-props div.c3-row { margin: 5px 0; }
 /* in a frame: the tree only as high as it is, and in a low one a single scroll */
 .c3-embed .c3-treebox { flex: 0 1 auto; max-height: 45%; }
+/* (a frame's panel keeps its scrolling to itself: a touch at its end does not move the lesson's page; ui.js does the wheel) */
+.c3-embed .c3-panel, .c3-embed .c3-treebox, .c3-embed .c3-propbox { overscroll-behavior: contain; }
 @media (max-height: 560px) {
   .c3-embed .c3-panel { overflow-y: auto; display: block; }
   .c3-embed .c3-treebox, .c3-embed .c3-propbox { overflow: visible; max-height: none; }
@@ -629,3 +631,11 @@ button, input, select { font: inherit; color: inherit; }
 /* Ayarlar > Yazı boyutu: Büyük. The bars, the panels, the docks and what stands over the view grow by 15 %; the
    drawing does not (menus keep their size: they are placed by the pixel) */
 .c3-big .c3-bar, .c3-big .c3-tools, .c3-big .c3-panel, .c3-big .c3-dock, .c3-big .c3-status, .c3-big .c3-vtop, .c3-big .c3-secbar, .c3-big .c3-selbar, .c3-big .c3-narrow, .c3-big .c3-toolline, .c3-big .c3-toast, .c3-big .c3-timeline { zoom: 1.15; }
+/* a group's attributes (attrpanel.js): folded until opened */
+.c3-attrs { margin: 10px 0 4px; border-top: 1px solid var(--line); padding-top: 6px; }
+.c3-attrs > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.c3-attr { margin: 6px 0; padding: 6px; border: 1px solid var(--line); border-radius: 6px; }
+.c3-attrhead { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; align-items: center; }
+.c3-attrhead > input, .c3-attrhead > select { min-width: 0; padding: 3px 5px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: inherit; font: inherit; }
+.c3-attrerr { margin: 2px 0 6px; font-size: 12px; }
+.c3-attrhelp { font-size: 12px; }

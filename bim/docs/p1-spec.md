@@ -301,6 +301,8 @@ deleteType(p, typeId) -> p                  // refused while instances exist (IN
 changeType(p, elementId, typeId) -> p       // same family, or same category for system families
 loadFamily(p, libraryId) -> [p, familyId]   // copies the library family; loading twice returns the existing id
 addMaterial(p, {name, color}) -> [p, id]
+duplicateMaterial(p, id, name) -> [p, id], renameMaterial(p, id, name) -> p, setMaterialColor(p, id, color) -> p
+setParamScope(p, familyId, key, "type" | "instance") -> p   // a loadable family's material parameter; the values move with it
 // levels and grids
 addLevel(p, {name, elevation, buildingStory, makePlan}) -> [p, id]
 removeLevel(p, id) -> p                     // refused while anything is constrained to it (IN_USE, list)
@@ -309,7 +311,7 @@ addGrid(p, {a, b, name?}) -> [p, id]        // name defaults to the next in the 
 addWall(p, {type, a, b, level, values?}) -> [p, id]
 addFloor(p, {type, loop, level, values?}) -> [p, id]
 addCeiling(p, {type, loop, level, values?}) -> [p, id]
-autoCeilingLoop(p, ev, {level, point}) -> loop | null        // the closed wall loop around a point (rooms.js)
+autoCeilingLoop(p, ev, {level, point}) -> loop | null        // the closed wall loop around a point, separation lines ignored (ev.wallBoundaryAt)
 addRoof(p, {type, edges, level, values?}) -> [p, id]
 roofFromWalls(p, ev, {wallIds, overhang, slope, extendToCore}) -> edges     // pick-walls sketch
 addDoor(p, {type, host, t, values?}), addWindow(...), addWallOpening(p, {host, t, values})
@@ -527,15 +529,21 @@ section for P1 and a coverage pass over objectives.json.
 - Tags (beyond the plain room label), dimensions and dimensional constraints, text, leaders, detail lines and
   components, regions, insulation symbol, schedules, sheets, title blocks, revisions, PDF/DXF output — P2.
 - Modify tools other than move/copy/rotate: trim/extend, split, align, offset, mirror, array, scale, pin,
-  paste aligned (P1.5). Keyboard modifier behaviours (Tab cycling, Shift, Alt, PageUp).
-- Curved walls and arcs in sketches; stacked walls, curtain walls, wall profile edits, regions, variable layers,
+  paste aligned (P1.5). Alt and PageUp have no job (what they do in BimApp is UNVERIFIED, behaviour-map.md §10);
+  Esc, Shift, Tab and Space are in (p1b).
+- True curved walls (an arc is kept as straight pieces of at most 15°: a curved wall is a chain of short straight
+  walls, app/sketch.js); stacked walls, curtain walls, wall profile edits, regions, variable layers,
   layer wrapping, join priorities, slanted walls.
-- Shape editing by dragging in the plan (P1 changes a placed shape with typed points in the Shape block: model.js
-  reshape, setRoofEdge).
+- (Done in p1b: shape editing by dragging the selected element's handles in the plan, besides the typed points of
+  the Shape block; behaviour-map.md §10.) Joined wall ends do not follow a dragged end.
+- (Done after the P1 reviews: the automatic ceiling ignores separation lines; several walls attached at once; the
+  walls of the level below pickable in From walls; an insert's place typed (`reshape {t}`); Rotate by a typed angle;
+  columns' Moves with grids; materials duplicated, renamed, recoloured; a loadable family's material parameter as an
+  instance parameter (`setParamScope`); a warning for two rooms in one region.)
 - Floors with slope (sloped arrows, shape editing of points' heights), extrusion roofs, roof by face, dormers, non-convex roofs other than
   orthogonal L/T/U/plus, fascia/gutters, ceiling grids.
 - Stairs other than straight (L, U, spiral, sketched), multistory stairs, stair supports; ramp landings and
-  boundary-sketched ramps; railing baluster patterns, railing types per segment.
+  ramp boundaries other than a straight rectangle (p1b: start edge + far edge); railing baluster patterns, railing types per segment.
 - In-place families; a family editor with geometry (reference planes, constraints, nested families); global,
   shared and project parameters; text formulas; `log`, `ln`, `exp`; `<=`/`>=` (the program does not have them either).
 - Phases, design options, groups, links, worksharing, areas and area plans, room volume settings, materials with

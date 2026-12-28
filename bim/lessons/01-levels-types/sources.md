@@ -1,7 +1,7 @@
 # Sources of lesson 01 (Kaynaklar)
 
 Every statement in this lesson about BimApp (Vendor), about the CERTU objectives, or about IFC4 entities, attributes
-and property sets comes from one of the pages below. Each page was **opened on 2026-12-28** for this lesson (A37–A39 the same day, after a review) (not
+and property sets comes from one of the pages below. Each page was **opened on 2026-12-28** for this lesson (A37–A39 the same day, after a review; A69–A73, pages already listed, opened again that day to write questions for the objectives that had fewer than four) (not
 copied from another document). The quotes are short (under 15 words) and are the page's words; everything else in
 the lesson is our own wording. Help pages change between releases: before a lesson is revised, open the URL again.
 
@@ -54,6 +54,11 @@ The lesson also relies on bim/docs/behaviour-map.md and bim/docs/ifc-map.md (bra
 | A37 | Change the Room Area Boundary Location | https://example.invalid/removed-link | "By default, BimApp computes the room area using the wall finish as the boundary." Options: At wall finish, At wall center, At wall core layer, At wall core center | room area 43.62 m² by default; the checker's hint for 48.00 m² |
 | A38 | About the Wall Location Line (same page as A9) | https://example.invalid/removed-link | "When you draw a wall from left to right, its exterior face (Finish Face: Exterior) is at the top by default." | draw the walls clockwise so the exterior layers are outside |
 | A39 | Place a Wall (same page as A7) | https://example.invalid/removed-link | "you can press the Spacebar to flip the interior/exterior orientation of the wall" | flipping while drawing |
+| A69 | Add Grids (same page as A6, its notes read in full after the P1 reviews) | https://example.invalid/removed-link | "snap the grid to an existing line, such as a wall" / "sketch grids requiring more than one segment" / "If you move the grid extents, all aligned grid lines move with it." / "click the number, enter the new value, and press ENTER" / "If you change the first grid number to a letter, all subsequent grid lines update appropriately." | Grid tool (Architecture tab > Datum panel), Pick Lines, Multi-Segment, renaming (questions L01-45 to L01-51) |
+| A70 | Room Instance Properties (same page as A22) | https://example.invalid/removed-link | Number: "This value must be unique for each room in a project." / Name: "The room name, such as Conference Room or Kitchen." | room name and number (L01-54, -55, -57) |
+| A71 | Place a Door (same page as A18) | https://example.invalid/removed-link | "select a different type from the drop-down" / "press the Spacebar to flip the door hand from left to right" / "move the cursor closer to the inner or outer wall edge" / Load Family on the Mode panel | choosing a door type, flipping, facing (L01-38, -40, -42, -43) |
+| A72 | Properties Palette (same page as A3) | https://example.invalid/removed-link | "change the type of elements already placed, using the Type Selector" | changing a placed element's type (L01-39) |
+| A73 | Add Levels (same page as A4) | https://example.invalid/removed-link | "Walls and other level-based elements can use reference levels as their top or base constraint." / "If you rename the level, you are asked if you would like to re-name corresponding plan views" | reference levels, renaming (L01-60 to L01-62) |
 
 ## B. Exam objectives
 

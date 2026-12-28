@@ -24,6 +24,7 @@ import { createDock } from "./dock.js";
 import { classify } from "./classify.js";
 import { loadFeatures } from "./features.js";
 import { keyLabel } from "./palette.js";
+import * as AP from "./attrpanel.js";
 
 const ICONS = {
   select: '<path d="M6 3l13 8.5-6.2 1.6L9.6 19z"/>',
@@ -1697,7 +1698,37 @@ export function createUI(root, opts) {
     });
     splitEl.addEventListener("dblclick", () => setSplit(SPLIT, true));
     splitEl.addEventListener("keydown", (e) => { const d = { ArrowUp: -0.04, ArrowDown: 0.04 }[e.key]; if (d) setSplit(now() + d, true); else if (e.key === "Home") setSplit(SPLIT, true); else return; e.preventDefault(); e.stopPropagation(); });
-  } else ed.on("select", () => { if (ed.selection.length && getComputedStyle(panelEl).overflowY === "auto") panelEl.scrollTop = $(".c3-propbox").offsetTop - panelEl.offsetTop; });
+  } else {
+    // (a frame: one scroll for the whole panel when it is low, the tree and the properties apart when it is not.) A
+    // thing newly selected: the properties from their top, so that its name field is in sight, whichever box scrolls
+    let shownFor = "";
+    const canScroll = (el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight - el.clientHeight > 1;
+    ed.on("select", () => {
+      const key = ed.selection.map(x => x.id).join();
+      if (!ed.selection.length || key === shownFor) { shownFor = key; return; }
+      shownFor = key;
+      requestAnimationFrame(() => {
+        const pb = $(".c3-propbox"), n = props.querySelector('[data-p="name"]') || pb;
+        if (canScroll(panelEl)) panelEl.scrollTop = pb.offsetTop - panelEl.offsetTop;
+        if (canScroll(pb)) { const r = n.getBoundingClientRect(), b = pb.getBoundingClientRect(); if (r.top < b.top || r.bottom > b.bottom) pb.scrollTop = 0; }
+      });
+    });
+    // The wheel over the panel scrolls the panel and never the lesson's page behind the frame (learn.compu.tr: it did,
+    // once a box was at its end or had nothing of its own to scroll): the box under the pointer if it can move that
+    // way, else the properties, else the panel. A panel with nothing to scroll at all leaves the wheel to the page.
+    if (opts.embed) panelEl.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || e.defaultPrevented) return;
+      const boxes = [panelEl, $(".c3-treebox"), $(".c3-propbox")];
+      if (!boxes.some(canScroll)) return;
+      e.preventDefault();
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? panelEl.clientHeight : 1);
+      const moves = (el) => canScroll(el) && (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0);
+      let t = null;
+      for (let el = e.target; el && el !== root; el = el.parentElement) if (el.nodeType === 1 && moves(el)) { t = el; break; }
+      t = t || [boxes[2], boxes[0], boxes[1]].find(moves);
+      if (t) t.scrollTop += dy;
+    }, { passive: false });
+  }
   // ---------- a phone: one part at a time, over the lower part of the view ----------
   function toggleSheetOf(k) {
     if (k) dock.close(); if (k) root.dataset.sheet = k; else delete root.dataset.sheet;
@@ -1738,6 +1769,9 @@ export function createUI(root, opts) {
       ${keys.length ? `<h3 class="c3-sub">${esc(s.many_sizes)}</h3>${keys.map(k => { const v = same(k); return `<label class="c3-row"><span>${esc(label(k))} <small>${esc(ed.unit)}</small></span><input data-p="many" data-k="${k}" type="text" inputmode="decimal" placeholder="${esc(s.many_differ)}" value="${v == null ? "" : U.show(v, ed.unit, ui)}"></label>`; }).join("")}` : ""}
       ${bs.length ? `<div class="c3-btns">${bs.map(k => `<button type="button" class="c3-mini" data-act="${k}" data-tip="${k}">${esc(tips[k][0])}</button>`).join("")}</div>` : ""}`;
   }
+  // a group's or a library item's attributes and formulas (attrpanel.js): folded, in the full tool only
+  const attrsFold = (o) => (opts.embed || isLesson() || o.kind === "storey" || o.kind === "parcel" ? "" : AP.html(o, { S, lang: ui, unit: ed.unit, solved: ed.attrsNow(o) }));
+  const driven = (o, k) => !!(o.attrs && o.attrs.drive && o.attrs.drive[k]);
   function drawProps0() {
     const sc = ed.scene, sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : [];
     if (((ed.tool === "wall" && !ed.drawing) || placeFields()) && !ed.selection.length) {
@@ -1815,13 +1849,13 @@ export function createUI(root, opts) {
         <h3 class="c3-sub">${esc(s.type)} <small>${twins > 1 ? esc(s.twins_n.replace("{n}", twins)) : ""}</small></h3>
         ${twins > 1 ? scopeSeg(o, twins, sc0) : ""}
         ${shownSizes(p).map(k => typeof p[k] === "string" ? (DOOR_OPTIONS[k] ? `<label class="c3-row"><span>${esc(s["p_" + k] || k)}</span><select data-p="libw" data-k="${k}">${DOOR_OPTIONS[k].map(v => `<option value="${v}"${p[k] === v ? " selected" : ""}>${esc(s["opt_" + k + "_" + v] || v)}</option>`).join("")}</select></label>` : "")
-          : `<label class="c3-row"><span>${esc(s["p_" + k] || k)}${COUNTS.includes(k) ? "" : ` <small>${esc(ed.unit)}</small>`}</span><input data-p="lib" data-k="${k}" type="text" inputmode="decimal" value="${COUNTS.includes(k) ? p[k] : U.show(p[k], ed.unit, ui)}"></label>`).join("")}
+          : `<label class="c3-row"${driven(o, k) ? ` data-tipraw="${esc(AP.drivenNote(ui))}"` : ""}><span>${esc(s["p_" + k] || k)}${COUNTS.includes(k) ? "" : ` <small>${esc(ed.unit)}</small>`}</span><input data-p="lib" data-k="${k}" type="text" inputmode="decimal" value="${COUNTS.includes(k) ? p[k] : U.show(p[k], ed.unit, ui)}"${driven(o, k) ? " readonly" : ""}></label>`).join("")}
         ${(() => { const g = ed.guestOffsets(o.id); return g ? `<label class="c3-row"><span>${esc(s.off_left)} <small>${esc(ed.unit)}</small></span><input data-p="gleft" type="text" inputmode="decimal" value="${U.show(g.left, ed.unit, ui)}"></label><label class="c3-row"><span>${esc(s.off_right)} <small>${esc(ed.unit)}</small></span><input data-p="gright" type="text" inputmode="decimal" value="${U.show(g.right, ed.unit, ui)}"></label>` : ""; })()}
-        ${o.kind === "window" || o.kind === "door" ? `<p class="c3-muted">${esc(s.head_h)} ${U.show((o.kind === "window" ? (p.sill || 0) + (p.floor || 0) : 0) + (p.height || 0), ed.unit, ui)} ${esc(ed.unit)}</p>` : ""}`;
+        ${o.kind === "window" || o.kind === "door" ? `<p class="c3-muted">${esc(s.head_h)} ${U.show((o.kind === "window" ? (p.sill || 0) + (p.floor || 0) : 0) + (p.height || 0), ed.unit, ui)} ${esc(ed.unit)}</p>` : ""}${attrsFold(o)}`;
       props.innerHTML = html; return;
     }
     if (isC) {
-      html += `${triple("pos", s.position, o.pos)}${turnField(o)}<p class="c3-muted">${esc(countKinds(o))}</p><p class="c3-muted">${esc(tips.breakapart[1])}</p>`;
+      html += `${triple("pos", s.position, o.pos)}${turnField(o)}<p class="c3-muted">${esc(countKinds(o))}</p><p class="c3-muted">${esc(tips.breakapart[1])}</p>${attrsFold(o)}`;
       props.innerHTML = html; return;
     }
     if (R.isSized(o.recipe)) {
@@ -2062,6 +2096,11 @@ export function createUI(root, opts) {
     }
     const o = sel.length === 1 && (ed.mode === "object" || !ed.selection.length) ? ed.scene.objects.find(x => x.id === sel[0].id) : null;
     if (!o) return;
+    if (p.startsWith("attr")) {
+      const r = AP.change(o, inp, { S, lang: ui, unit: ed.unit });
+      if (r && r.say !== undefined) { if (r.say) toast(r.say, true); drawProps(); return; }
+      ed.setAttrs(o.id, r); return;
+    }
     if (p === "name") { const n = inp.value.trim(); if (n) ed.edit(o.id, (x) => { x.name = SC.uniqueName(ed.scene.objects.filter(y => y !== x), n.slice(0, 60)); }); return; }
     if (p === "kind") { ed.setKind(o.id, inp.value); return; }
     if (p === "color") { ed.edit(o.id, (x) => { x.color = inp.value; }); return; }
@@ -2128,6 +2167,18 @@ export function createUI(root, opts) {
     else ed.edit(o.id, (x) => { x[p] = vals; });
   });
   props.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); e.stopPropagation(); });
+  // the attributes' fold: open or closed stays over a redraw; adding and removing one
+  props.addEventListener("toggle", (e) => { if (e.target.matches && e.target.matches("details.c3-attrs")) AP.toggled(e.target); }, true);
+  props.addEventListener("click", (e) => {
+    const add = e.target.closest("[data-attr-add]"), rm = e.target.closest("[data-attr-rm]");
+    if (!add && !rm) return;
+    const o = ed.selection.length === 1 ? ed.scene.objects.find(x => x.id === ed.selection[0].id) : null;
+    if (!o) return;
+    const r = add ? AP.added(o, { S, lang: ui }) : AP.removed(o, rm.dataset.attrRm, { S, lang: ui });
+    if (r && r.say) { toast(r.say, true); return; }
+    ed.setAttrs(o.id, r);
+    if (add) requestAnimationFrame(() => { const f = props.querySelector(".c3-attr:last-of-type [data-p='attrname']"); if (f) { f.focus(); f.select(); } });
+  });
 
   // ---------- tools a lesson allows (data-tools) ----------
   // the tool set chosen in the toolbar (kept in this browser); a lesson's own tools come first

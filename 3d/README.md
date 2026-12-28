@@ -20,6 +20,7 @@ boş sayfadan teslim klasörüne kadar hazırlanır: kurulum, model, denetim, li
       units.js, curve.js, shape.js       birimler; eğriler; süpürme, arazi, eğriden yüz
       plan2d.js, roofplan.js             2B plan geometrisi (çizgilerden duvar, ofset, kırp, uzat, köşe); eğimli çatının yüzeyi
       dxf.js, dxfout.js   AutoCAD çizimi (ASCII DXF) okuyucu; paftanın SVG'sinden DXF yazma
+      formula.js          küçük formül dili (BIM aracıyla ortak): ayrıştırma, birim denetimi, hesap, döngü bulma
       pdf.js              PDF yazma, kütüphanesiz: paftalar (SVG'den) ve metin belgeleri (A4), gömülü yazı tipi
       ifcstep.js          IFC'nin sahneden bağımsız parçaları: GlobalId, STEP değerleri, düz parça (prism)
       zip.js, mp4.js      teslim klasörü (.zip); video dosyası (MP4)
@@ -47,6 +48,7 @@ boş sayfadan teslim klasörüne kadar hazırlanır: kurulum, model, denetim, li
       plansvg.js          vektör plan paftası (SVG): poşe, kapı açılışı, pencere işareti, ölçü zinciri, aks, kot
       elevsvg.js, sitesvg.js, tablesvg.js   cephe ve kesit; vaziyet ve çatı planı; liste paftası
       main.js             sayfa: tam araç ya da gömülü çerçeve
+      attrs.js, attrpanel.js  bir grubun öznitelikleri ve hafif formüller (dil: core/formula.js); panelin "Öznitelikler" katı
       units.js, mesh.js, … core/'a taşınan modüllerin eski adresleri: yalnız `export * from "../core/…"` (eski bir
                           kopyayı çalıştıran açık bir sekme onları ister); aracın kendisi core/'dan yükler
     vendor/               three.js 0.188 (MIT), three-mesh-bvh 0.10.1 (MIT), manifold-3d 4.0.0 (Apache-2.0),
@@ -486,6 +488,40 @@ alanları taşır; uzunluklar santimetredir. `tests/words.test.mjs` iki dili den
 - Birimler (m/cm/mm, "4,5 m" gibi birimli giriş), ölçeğe göre büyüyen ızgara, iki fare düzeni
   (Kolay; CAD: orta tuş döndürür, sol tuş kutuyla seçer).
 
+## Öznitelikler ve hafif formüller
+
+Bir gruba ya da kütüphane öğesine (kitaplık, pencere, dolap...) okurun kendi adlı değerleri ve onları ve grubun kendi
+ölçüsünü kullanan formüller verilir: raf sayısı yükseklikle, pencerenin bölme sayısı genişlikle gelir. Yeni başlayan
+görmez: seçili grubun panelinde katlı "Öznitelikler" (EN "Attributes") açılınca görünür; derslerde ve `/embed/` içinde yoktur.
+
+- Öznitelik: ad (bir harfle başlar; harf, rakam, boşluk, _), tür (Uzunluk, Sayı, Yazı, Evet / hayır), değer ya da formül.
+  Formüller ölçüleri Türkçe ve İngilizce adlarıyla (Yükseklik / Height) ve anahtarıyla okur; anahtarla saklanır, okurun
+  dilinde gösterilir, dil değişince aynı formül öbür dilde okunur. Uzunluğa birim yazılır (`35 cm`, `0.6 m`); birimsiz
+  sayı birimsizdir (`Yükseklik + 10` geri çevrilir, "10 cm" önerilir). İşlevler: `round roundup rounddown if and or not
+  sqrt abs sin cos tan asin acos atan pi`; karşılaştırma `< > =`.
+- Kütüphane öğesinin ölçüleri (genişlik, derinlik, yükseklik, sayılar) formülle verilebilir: öğe her değiştiğinde (panel,
+  Ortak ölçüler, Ölçekle aracı, öznitelik) formüller bağımlılık sırasıyla hesaplanır, parçalar yeni ölçülerden yeniden
+  yapılır (ezilmez); formülün verdiği ölçü panelde salt okunurdur. Ölçeklenen öğenin yeni ölçüsü biçiminden okunur.
+  Formülü olmayan öğe ölçeklenince eskisi gibi kalır. Pencerenin denizliği ve döşemesi formüle girmez.
+- Düz bir grubun genişliği, derinliği ve yüksekliği parçalarından ölçülür, formülle verilmez; öznitelikleri onlardan
+  hesaplanır (bir fiyat, bir etiket). Parçalarını formülle çoğaltmak (tekrar) bu aşamada yoktur.
+- Hatalar okurun dilinde söylenir: birim uyuşmazlığı, bilinmeyen ad, döngü, sıfıra bölme, sıfır ve altı ölçü. Hatalı
+  formül kabul edilmez; sonradan bozulan formül (örneğin eski bir dosyada) panelde kırmızıyla söylenir, ölçü olduğu gibi kalır.
+- Sayılar öğenin kendi sınırında tutulur (`library.js` `LIMITS`: kitaplık 2–12 raf, pencere 1–6 bölme...): formül
+  37 raf verirse 12 kullanılır, panel "Formül 37 veriyor; bu öğe 2 ile 12 arasını alır, 12 kullanıldı." der; panel,
+  tip anahtarı ve parçalar aynı sayıyı gösterir.
+- Adlar büyük-küçük harfe bakmadan okunur (`yükseklik` = `Yükseklik`); `m`, `cm`, `mm`, `deg` ad olamaz (`2 m` hep
+  birimdir). Ondalık için nokta yazılır; formülde `0,35` yazana "virgül değil nokta" denir (virgül işlevlerde ayraçtır).
+- Bir formülün okuduğu öznitelik silinmez: "Bu özniteliği şu formüller kullanıyor: …" denir, önce formül değiştirilir.
+- Eşler (aynı tipteki kopyalar) öznitelikleri paylaşır; her değişiklik tek geri alma adımıdır.
+- Sahne biçimi: nesnede `attrs: {list: [{key, name, kind, value, f}], drive: {ölçü: formül}}`; uzunluk değerleri sahnenin
+  biriminde yazılır, formüller birimlerini kendileri taşır. Özniteliği olan sahne `v: 3` yazılır; olmayan sahne bayt bayt
+  eskisi gibi `v: 2` yazılır (eski araç açar). Eski araç `v: 3`'ü "daha yeni" diyerek açar. Pafta, PDF ve IFC formülsüz
+  sahnelerde değişmez (örnek evde JSON, IFC, pafta SVG'leri ve PDF karşılaştırıldı).
+- Sınama: `tests/attrs.test.mjs`, `tests/bench/formulas.mjs` (gerçek tıklama ve tuşlarla; dil değişimi dahil).
+
+Kapsam ve kaynaklar (help.sketchup.com sayfaları, kısa alıntılarla): [docs/formulas.md](docs/formulas.md).
+
 ## Nesne modeli
 
 Grup, bileşen ve katman yok. Her şey bir nesnedir ve dört soruyu dört alanla cevaplar
@@ -612,6 +648,11 @@ faces(Kutu) = 6</pre>
   boşalır. Tarayıcı bir çerçevenin görünümünü alır ve geri vermezse (bellek azaldığında) çerçeve aynı biçimde kaldırılır;
   yerine resmi ve "Sahneyi yükle" düğmesi gelir, kaydırınca kendiliğinden yüklenmez (bkz. "Bellek").
 
+- Çerçevenin yan paneli (learn.compu.tr'nin bildirdiği iki sorun, varsayılan yükseklikte, `tests/bench/embedpanel.mjs`):
+  fare tekerleği paneli kaydırır, sonuna gelince ya da ağacın kaydıracak bir şeyi yokken ders sayfasını kaydırmaz
+  (önce altındaki kutu, sonra özellikler, sonra panelin kendisi; hiç kaydırılacak şey yoksa tekerlek sayfanındır);
+  yeni bir şey seçilince özellikler baştan gösterilir, "Ad" alanı aşağı kaydırılmış bir panelde görünmez kalmaz.
+
 ### learn.compu.tr'nin dayandıkları
 
 learn.compu.tr'deki mimari modelleme dersleri (learn deposunda `learn/content/mimarlik/mimari-modelleme/ogretici/03-05`)
@@ -728,7 +769,7 @@ yanında açık bir 3d.compu.tr sekmesi yaklaşık 2,2 GB tutuyordu. Ölçülenl
 ```
 php -S localhost:8095 3d/scripts/dev-router.php       # araç: http://localhost:8095/
 php -S localhost:8096 3d/scripts/dev-router.php       # gömen bir site gibi: http://localhost:8096/__tests/dersler.html
-for t in 3d/tests/*.test.mjs; do node $t; done
+for t in 3d/tests/*.test.mjs; do node $t; done           # brand.test.mjs: arayüzde (yorumlar dışında) başka programın adı yok
 node --experimental-websocket 3d/tests/bench/bench.mjs http://localhost:8095 --edits=100   # süreler
 node --experimental-websocket 3d/tests/bench/coats.mjs http://localhost:8095   # katmanları tam yapımla karşılaştırır
 node --experimental-websocket 3d/tests/bench/recut.mjs http://localhost:8095   # açıklıklar: her değişiklikten hemen sonra ve gömülü çerçevelerde
@@ -737,6 +778,8 @@ node --experimental-websocket 3d/tests/bench/tourcheck.mjs http://localhost:8095
 node --experimental-websocket 3d/tests/bench/langcheck.mjs http://localhost:8095 /tmp/langcheck   # dil değişince okurun yeri kalıyor mu
 node --experimental-websocket 3d/tests/bench/memory.mjs http://localhost:8095   # bellek: araç, ders çerçevesi, altı çerçeveli sayfa
 node --experimental-websocket 3d/tests/bench/glloss.mjs http://localhost:8095   # çizim bağlamı kaybolunca: yeniden çizim, yenileme, çerçeve
+node --experimental-websocket 3d/tests/bench/formulas.mjs http://localhost:8095   # öznitelikler ve formüller: panel, ölçekleme, geri al, dosya, dil
+node --experimental-websocket 3d/tests/bench/embedpanel.mjs http://localhost:8095   # çerçevenin yan paneli: Ad alanı ve fare tekerleği
 node 3d/tests/build-lessons.mjs                        # iki ders deneme sayfasını yeniden yazar: dersler.html, mimari.html
 ```
 

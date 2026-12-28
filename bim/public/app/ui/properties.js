@@ -8,7 +8,7 @@ import * as M from "../model.js";
 import { GROUPS, LAYERED } from "../params.js";
 import { S, project, attempt, notify, select, describe } from "./state.js";
 import { t, say } from "../i18n.js";
-import { field, show, showU, labelOf, famName, typeName, formulaText } from "./fields.js";
+import { field, show, showU, labelOf, famName, typeName, formulaText, fullTypeName } from "./fields.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export function renderProperties(root, { editType }) {
@@ -77,7 +77,7 @@ export function renderProperties(root, { editType }) {
     }
   }
   kids.push(iblock);
-  if (els.length === 1 && cat === "wall") kids.push(attachments(p, e0));
+  if (cat === "wall") kids.push(attachments(p, els));
   if (els.length === 1) { const sh = shapeBlock(p, e0); if (sh) kids.push(sh); }
   kids.push(actions(els));
   // ---- errors and warnings
@@ -97,15 +97,23 @@ function actions(els) {
   row.append(h("button", { type: "button", class: "btn danger", "data-act": "delete", onclick: () => { if (attempt(q => M.remove(q, els.map(e => e.id)))) select([]); } }, t("ui.act.delete")));
   return row;
 }
-// a wall's top attached to a floor, ceiling or roof, its base to a floor (or neither)
-function attachments(p, w) {
+// walls' tops attached to a floor, ceiling or roof, their bases to a floor (or neither); several selected walls are
+// attached together (the verified behaviour, lessons/03-roofs-attach/sources.md). An entry is named
+// "Category: Family: Type (Level)", as the type selector names types.
+function attachments(p, walls) {
   const pick = (which, cats) => {
-    const cur = which === "top" ? w.geom.attachTop : w.geom.attachBase, list = p.elements.filter(e => cats.includes(e.category));
+    const key = which === "top" ? "attachTop" : "attachBase", cur = walls.map(w => w.geom[key] || ""), mixed = !cur.every(x => x === cur[0]);
+    const list = p.elements.filter(e => cats.includes(e.category));
     return h("label", { class: "row" }, h("span", { class: "lbl" }, t(which === "top" ? "ui.attachTop" : "ui.attachBase")),
-      h("select", { "data-key": "attach-" + which, onchange: (e) => attempt(q => (e.target.value ? M.attach(q, w.id, which, e.target.value) : M.detach(q, w.id, which))) },
-        h("option", { value: "", selected: !cur }, t("ui.none")), list.map(x => h("option", { value: x.id, selected: x.id === cur }, describe(p, x.id)))));
+      h("select", { "data-key": "attach-" + which, onchange: (e) => { const v = e.target.value; if (v === "__mixed") return; attempt(q => walls.reduce((r, w) => (v ? M.attach(r, w.id, which, v) : M.detach(r, w.id, which)), q)); } },
+        mixed ? h("option", { value: "__mixed", selected: true, disabled: true }, "—") : null,
+        h("option", { value: "", selected: !mixed && !cur[0] }, t("ui.none")), list.map(x => h("option", { value: x.id, selected: !mixed && x.id === cur[0] }, hostName(p, x)))));
   };
   return h("section", { class: "block", "data-block": "attach" }, h("h3", {}, t("ui.attach")), pick("top", ["roof", "floor", "ceiling"]), pick("base", ["floor"]));
+}
+function hostName(p, x) {
+  const v = S.ev.values(x.id) || {}, lv = v.level || v.baseLevel, L = lv && M.element(p, lv);
+  return t("cat." + x.category) + ": " + fullTypeName(p, x.type) + (L ? " (" + say(L.values.name) + ")" : "") + (v.mark ? " " + v.mark : "");
 }
 
 // ---- the shape of one element after placing (model.js reshape, setRoofEdge): end points of a line, the points of a
@@ -119,6 +127,11 @@ function shapeBlock(p, el) {
   if (["wall", "stair", "ramp", "separation", "grid"].includes(c)) {
     for (const k of ["a", "b"]) rows.push(h("tr", { "data-point": k }, h("th", {}, t(k === "a" ? "ui.shape.a" : "ui.shape.b")), xy(g[k], k === "a" ? 0 : 1, (q) => attempt(r => M.reshape(r, el.id, { [k]: q })))));
     return block(h("table", { class: "shape" }, head(["", "x", "y"]), rows));
+  }
+  // a door, window or wall opening: its centre's distance from its wall's start, along the wall
+  if (g.host && g.t !== undefined) {
+    return block(h("p", { class: "quiet" }, t("ui.shape.alongNote")), h("table", { class: "shape" }, h("tr", { "data-point": "t" }, h("th", {}, t("ui.shape.along")),
+      h("td", {}, field(p, { kind: "length", key: "t" }, g.t, { onSet: (v) => attempt(r => M.reshape(r, el.id, { t: v })), onBad: () => notify(t("ui.badValue", { what: t("ui.shape.along") }), "error") })))));
   }
   if (c === "column" || c === "component" || c === "room") {
     const k = c === "room" ? "point" : "at";

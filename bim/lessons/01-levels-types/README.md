@@ -9,7 +9,7 @@ learn.compu.tr'nin BIM yolunun ilk dersi (Diátaxis). The first lesson of the BI
 | Başvuru / Reference | tr/3-basvuru.md | en/3-reference.md | 20 min |
 | Açıklama / Explanation | tr/4-aciklama.md | en/4-explanation.md | 15 min |
 | Ayna görevi / Mirror task | tr/5-ayna-gorevi.md | en/5-mirror-task.md | BimApp → IFC4, 75 min |
-| Sorular / Questions | questions.json (34, each tied to an objective id) | | without the software |
+| Sorular / Questions | questions.json (64, each tied to an objective id) | | without the software |
 
 - **sources.md**: every Vendor help page and buildingSMART page the lesson relies on, opened on 2026-12-28, with a
   short quote; and the list of what is UNVERIFIED and not taught.
@@ -48,13 +48,11 @@ IfcWallType, layer sets, voids/fills, Pset_WallCommon and Qto_SpaceBaseQuantitie
 ## What this lesson covers, and what it does not
 
 Lesson 01 teaches 1.1.a, 1.1.b, 1.2.a, 1.2.b, 1.3.a, 1.3.d (pick walls and chain only), 1.5.a, 1.5.b, 1.7.a, 1.7.b,
-1.7.c, 2.1.a, 2.1.b and 2.4.a–c (2.4.a only in the mirror task, 2.4.b only in questions). The tool already does more than the course
-teaches: these in-P1 objectives have no lesson, mirror task or question yet: 1.1.c (attach top/base), 1.2.c (wall
-openings and shafts; one question, L01-17), 1.3.b (ceilings), 1.3.c (footprint roofs, slope-defining edges,
-overhang), 1.4 (components), 1.5.c (columns on a grid), 1.6.a–c (stairs, ramps, railings), 1.7.d (room separation
-lines), 1.8.a (move, copy, rotate), 2.4.d (another material for an element or a part). Arcs and the modifier keys of 1.3.d are neither in the tool nor in a mirror task.
-Outside P1 altogether: 1.8.b–h, 2.2–2.3 and all of Documentation (3.x). One lesson is far from readiness
-for the exam; the coming lessons are planned in the plan file (P1–P4).
+1.7.c, 2.1.a, 2.1.b and 2.4.a–c (2.4.a only in the mirror task, 2.4.b only in questions; lesson 05 teaches both in
+the tool). Its questions cover every one of these with at least four (L01-35 to L01-64 were added after the P1
+reviews, from A69–A73). The other in-P1 objectives are taught by lessons 02, 03, 05, 06 and 07, and 1.7.c's mirror
+step is in lesson 07; the whole table is bim/lessons/README.md. Outside P1 altogether: 1.8.b–h, 2.2–2.3 and all of
+Documentation (3.x); the coming lessons are planned in the plan file (P2 onwards).
 
 ## Brand
 

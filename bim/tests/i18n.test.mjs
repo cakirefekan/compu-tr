@@ -12,7 +12,7 @@ const I = await import("../public/app/i18n.js");
 const Tools = await import("../public/app/tools.js");
 const app = new URL("../public/app/", import.meta.url);
 const files = [...readdirSync(app).filter(f => f.endsWith(".js")), ...readdirSync(new URL("geom/", app)).map(f => "geom/" + f)];
-const code = files.map(f => readFileSync(new URL(f, app), "utf8")).join("\n"), modelCode = readFileSync(new URL("model.js", app), "utf8"), formulaCode = readFileSync(new URL("formula.js", app), "utf8");
+const code = files.map(f => readFileSync(new URL(f, app), "utf8")).join("\n"), modelCode = readFileSync(new URL("model.js", app), "utf8"), formulaCode = readFileSync(new URL("../core/formula.js", app), "utf8");  // (app/formula.js re-exports the core's)
 
 test("both languages", () => {
   assert.deepEqual(Object.keys(S.tr).sort(), Object.keys(S.en).sort());

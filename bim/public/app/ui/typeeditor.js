@@ -155,7 +155,7 @@ function familyTab(p, fam) {
     const input = can ? h("input", { type: "text", class: "formula-input" + (fe ? " bad" : ""), "data-formula": d.key, spellcheck: "false", value: fe ? fe.text : formulaText(fam, d), placeholder: t("ui.te.noFormula"),
       onchange: (e) => setFormula(d.key, e.target.value), onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } } }) : h("span", { class: "quiet" }, d.readOnly ? t("ui.te.workedOut") : "—");
     rows.push(h("tr", { "data-param": d.key, class: d.builtin ? "builtin" : "user" },
-      h("td", {}, labelOf(d)), h("td", {}, t("kind." + d.kind)), h("td", {}, t("scope." + d.scope)), h("td", { class: "fcell" }, input, fe ? errorLine(fe) : null),
+      h("td", {}, labelOf(d)), h("td", {}, t("kind." + d.kind)), h("td", {}, scopeCell(fam, d)), h("td", { class: "fcell" }, input, fe ? errorLine(fe) : null),
       h("td", {}, d.builtin ? "" : h("button", { type: "button", class: "btn ghost", "data-act": "remove-param", title: t("ui.te.removeParam"), onclick: () => tryDraft(q => M.removeParamDef(q, fam.id, d.key)) }, "−"))));
   }
   out.append(h("table", { class: "params" }, h("tr", {}, [t("ui.te.param"), t("ui.te.kind"), t("ui.te.scope"), t("ui.te.formula"), ""].map(x => h("th", {}, x))), rows));
@@ -173,6 +173,12 @@ function familyTab(p, fam) {
       render();
     } }, t("ui.te.addParamBtn"))));
   return out;
+}
+// a loadable family's material parameter: its author chooses type or instance (model.js setParamScope)
+function scopeCell(fam, d) {
+  if (d.kind !== "material" || fam.kind !== "loadable") return t("scope." + d.scope);
+  return h("select", { "data-scope": d.key, title: t("ui.te.scopeNote"), onchange: (e) => tryDraft(q => M.setParamScope(q, fam.id, d.key, e.target.value)) },
+    ["type", "instance"].map(k => h("option", { value: k, selected: k === d.scope }, t("scope." + k))));
 }
 function setFormula(key, text) {
   try { st.draft = M.setFormula(st.draft, st.famId, key, text.trim() ? text : null); delete st.ferr[key]; st.err = null; }

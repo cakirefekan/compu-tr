@@ -1,0 +1,65 @@
+ISO-10303-21;
+HEADER;
+/* A hand-written IFC4 file: lesson 06's mirror model as the checker expects it (bim/public/app/check/checks-b.js).
+   Lengths in millimetres. The stair and the ramp are written as assemblies (IFC4 allows either form, sources.md
+   C28-C29): the stair aggregates one flight, which carries Pset_StairFlightCommon and the body, and its two
+   railings; the ramp aggregates one flight. Bodies are coarse face sets, enough for their height range. */
+FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');
+FILE_NAME('mirror-06-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCPROJECT('0L06aaaaaaaaaaaaaaaa01',$,'L06',$,$,$,$,(#5),#2);
+#2=IFCUNITASSIGNMENT((#3,#4));
+#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);
+#4=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
+#5=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,#6,$);
+#6=IFCAXIS2PLACEMENT3D(#7,$,$);
+#7=IFCCARTESIANPOINT((0.,0.,0.));
+#10=IFCSITE('0L06aaaaaaaaaaaaaaaa02',$,'Site',$,$,#22,$,$,$,$,$,$,$,$);
+#11=IFCBUILDING('0L06aaaaaaaaaaaaaaaa03',$,'Stair',$,$,#22,$,$,$,$,$,$);
+#12=IFCRELAGGREGATES('0L06aaaaaaaaaaaaaaaa04',$,$,$,#1,(#10));
+#13=IFCRELAGGREGATES('0L06aaaaaaaaaaaaaaaa05',$,$,$,#10,(#11));
+#14=IFCRELAGGREGATES('0L06aaaaaaaaaaaaaaaa06',$,$,$,#11,(#20,#21));
+#20=IFCBUILDINGSTOREY('0L06aaaaaaaaaaaaaaaa07',$,'Level 0',$,$,#22,$,$,$,0.);
+#21=IFCBUILDINGSTOREY('0L06aaaaaaaaaaaaaaaa08',$,'Level 1',$,$,#23,$,$,$,3000.);
+#22=IFCLOCALPLACEMENT($,#6);
+#23=IFCLOCALPLACEMENT($,#24);
+#24=IFCAXIS2PLACEMENT3D(#25,$,$);
+#25=IFCCARTESIANPOINT((0.,0.,3000.));
+/* the stair: an assembly with one flight (17 risers, 16 treads of 280) */
+#30=IFCSTAIR('0L06aaaaaaaaaaaaaaaa09',$,'Stair:L06-STAIR',$,$,#22,$,$,.STRAIGHT_RUN_STAIR.);
+#31=IFCSTAIRFLIGHT('0L06aaaaaaaaaaaaaaaa10',$,'Run 1',$,$,#22,#36,$,$,$,$,$,.STRAIGHT.);
+#32=IFCRELAGGREGATES('0L06aaaaaaaaaaaaaaaa11',$,$,$,#30,(#31,#60,#61));
+#33=IFCCARTESIANPOINTLIST3D(((-600.,0.,0.),(600.,0.,0.),(600.,4480.,2823.5),(-600.,4480.,2823.5)));
+#34=IFCTRIANGULATEDFACESET(#33,$,.F.,((1,2,3),(1,3,4)),$);
+#35=IFCSHAPEREPRESENTATION(#5,'Body','Tessellation',(#34));
+#36=IFCPRODUCTDEFINITIONSHAPE($,$,(#35));
+#37=IFCPROPERTYSET('0L06aaaaaaaaaaaaaaaa12',$,'Pset_StairFlightCommon',$,(#38,#39,#40,#41));
+#38=IFCPROPERTYSINGLEVALUE('NumberOfRiser',$,IFCCOUNTMEASURE(17.),$);
+#39=IFCPROPERTYSINGLEVALUE('NumberOfTreads',$,IFCCOUNTMEASURE(16.),$);
+#40=IFCPROPERTYSINGLEVALUE('RiserHeight',$,IFCPOSITIVELENGTHMEASURE(176.47),$);
+#41=IFCPROPERTYSINGLEVALUE('TreadLength',$,IFCPOSITIVELENGTHMEASURE(280.),$);
+#42=IFCRELDEFINESBYPROPERTIES('0L06aaaaaaaaaaaaaaaa13',$,$,$,(#31),#37);
+/* the ramp: an assembly with one flight rising 500 over 6000 */
+#45=IFCRAMP('0L06aaaaaaaaaaaaaaaa14',$,'Ramp:L06-RAMP',$,$,#22,$,$,.STRAIGHT_RUN_RAMP.);
+#46=IFCRAMPFLIGHT('0L06aaaaaaaaaaaaaaaa15',$,'Ramp run',$,$,#22,#50,$,.STRAIGHT.);
+#47=IFCRELAGGREGATES('0L06aaaaaaaaaaaaaaaa16',$,$,$,#45,(#46,#62,#63));
+#48=IFCCARTESIANPOINTLIST3D(((2400.,0.,0.),(3600.,0.,0.),(3600.,6000.,500.),(2400.,6000.,500.)));
+#49=IFCTRIANGULATEDFACESET(#48,$,.F.,((1,2,3),(1,3,4)),$);
+#50=IFCPRODUCTDEFINITIONSHAPE($,$,(#51));
+#51=IFCSHAPEREPRESENTATION(#5,'Body','Tessellation',(#49));
+/* the railing type and five railings: two on the stair, two on the ramp, one sketched on Level 1 */
+#55=IFCRAILINGTYPE('0L06aaaaaaaaaaaaaaaa17',$,'Railing:L06-RAIL',$,$,(#56),$,$,$,.GUARDRAIL.);
+#56=IFCPROPERTYSET('0L06aaaaaaaaaaaaaaaa18',$,'Pset_RailingCommon',$,(#57));
+#57=IFCPROPERTYSINGLEVALUE('Height',$,IFCPOSITIVELENGTHMEASURE(1000.),$);
+#60=IFCRAILING('0L06aaaaaaaaaaaaaaaa19',$,'Railing:L06-RAIL:1',$,$,#22,$,$,.GUARDRAIL.);
+#61=IFCRAILING('0L06aaaaaaaaaaaaaaaa20',$,'Railing:L06-RAIL:2',$,$,#22,$,$,.GUARDRAIL.);
+#62=IFCRAILING('0L06aaaaaaaaaaaaaaaa21',$,'Railing:L06-RAIL:3',$,$,#22,$,$,.GUARDRAIL.);
+#63=IFCRAILING('0L06aaaaaaaaaaaaaaaa22',$,'Railing:L06-RAIL:4',$,$,#22,$,$,.GUARDRAIL.);
+#64=IFCRAILING('0L06aaaaaaaaaaaaaaaa23',$,'Railing:L06-RAIL:5',$,$,#23,$,$,.GUARDRAIL.);
+#65=IFCRELDEFINESBYTYPE('0L06aaaaaaaaaaaaaaaa24',$,$,$,(#60,#61,#62,#63,#64),#55);
+#66=IFCRELCONTAINEDINSPATIALSTRUCTURE('0L06aaaaaaaaaaaaaaaa25',$,$,$,(#30,#45),#20);
+#67=IFCRELCONTAINEDINSPATIALSTRUCTURE('0L06aaaaaaaaaaaaaaaa26',$,$,$,(#64),#21);
+ENDSEC;
+END-ISO-10303-21;

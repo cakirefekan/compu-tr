@@ -1,0 +1,35 @@
+{
+ "lesson": "05-columns-edit",
+ "columnType": "L05-COL",
+ "columns": 6,
+ "grid": {
+  "xs": [
+   0,
+   500,
+   1000
+  ],
+  "ys": [
+   0,
+   600
+  ]
+ },
+ "positionTolerance": 2,
+ "column": {
+  "width": 40,
+  "depth": 40
+ },
+ "height": 300,
+ "heightTolerance": 2,
+ "turned": {
+  "count": 1,
+  "angle": 45,
+  "tolerance": 1
+ },
+ "grids": [
+  "1",
+  "2",
+  "3",
+  "A",
+  "B"
+ ]
+}

@@ -74,7 +74,7 @@ const CATALOGUE = {
   "column.rect": [
     P("baseLevel", "level", I, "constraints", null), P("baseOffset", "length", I, "constraints", 0),
     P("topLevel", "level", I, "constraints", null), P("topOffset", "length", I, "constraints", 0),
-    P("rotation", "angle", I, "constraints", 0), P("roomBounding", "yesno", I, "constraints", true),
+    P("rotation", "angle", I, "constraints", 0), P("movesWithGrids", "yesno", I, "constraints", true), P("roomBounding", "yesno", I, "constraints", true),
     P("width", "length", T, "dimensions", 30, PF), P("depth", "length", T, "dimensions", 30, PF), P("material", "material", T, "materials", null),
   ],
   component: [
@@ -104,7 +104,7 @@ const CATALOGUE = {
   ],
   room: [
     P("level", "level", I, "constraints", null, RO), P("upperLimit", "level", I, "constraints", null), P("limitOffset", "length", I, "constraints", 0),
-    P("baseOffset", "length", I, "constraints", 0), P("name", "text", I, "identity", ""), P("number", "text", I, "identity", ""),
+    P("baseOffset", "length", I, "constraints", 0), P("name", "text", I, "identity", ""), P("number", "text", I, "identity", ""), P("tag", "yesno", I, "identity", true),
     P("area", "area", I, "dimensions", 0, RO), P("perimeter", "length", I, "dimensions", 0, RO),
     P("unboundedHeight", "length", I, "dimensions", 0, RO), P("volume", "volume", I, "dimensions", 0, RO), P("enclosed", "yesno", I, "dimensions", false, RO),
   ],

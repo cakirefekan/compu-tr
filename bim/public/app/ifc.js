@@ -145,6 +145,8 @@ export function ifc(p, ev, { date = new Date(), lang = "tr" } = {}) {
     const id = E(`${ent}(${gid(e.id)},$,${T(name(fam.name) + ": " + name(Mo.typeOf(p, e).name))},${T(v.comments)},${T(name(Mo.typeOf(p, e).name))},${pl},${rep},${T(v.mark)},${tail})`);
     home.holds.push(id);
     typeObject(e, { occ: id });
+    // a material parameter its family made an instance parameter: the material goes on the occurrence
+    for (const d of fam.params) if (d.kind === "material" && d.scope === "instance" && (d.key === "material" || d.key === "frameMaterial") && v[d.key]) { associate("occ:" + e.id, id, ifcMaterial(v[d.key])); break; }
     defines(e.id + ":ours", [id], pset(e.id + ":ours", "compu_Parameters", ours(fam, v, "instance")));
     return id;
   };

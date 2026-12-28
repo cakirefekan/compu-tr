@@ -279,6 +279,47 @@ export function addMaterial(p, { name, color = "#cccccc" } = {}) {
   return [{ ...p, materials: [...p.materials, { id, name: s, color }] }, id];
 }
 
+// a project material renamed, or duplicated under a new name with the same colour (the recommended way to make a
+// material is to duplicate a similar one: lessons/07-rooms-materials/sources.md A56). Names unique in either language.
+const materialNameTaken = (p, s, except) => p.materials.some(m => m.id !== except && (m.name === s || LANGS.some(l => say(m.name, l) === s)));
+export function renameMaterial(p, id, name) {
+  const m = material(p, id); if (!m) fail("NO_MATERIAL", { id });
+  const s = String(name ?? "").trim(); if (!s) fail("NAME_EMPTY");
+  if (materialNameTaken(p, s, id)) fail("NAME_TAKEN", { name: s });
+  return { ...p, materials: p.materials.map(x => (x.id === id ? { ...x, name: s } : x)) };
+}
+export function duplicateMaterial(p, id, name) {
+  const m = material(p, id); if (!m) fail("NO_MATERIAL", { id });
+  return addMaterial(p, { name, color: m.color });
+}
+export function setMaterialColor(p, id, color) {
+  const m = material(p, id); if (!m) fail("NO_MATERIAL", { id });
+  if (!/^#[0-9a-f]{6}$/i.test(color)) fail("KIND", { param: "color" });
+  return { ...p, materials: p.materials.map(x => (x.id === id ? { ...x, color } : x)) };
+}
+// a material parameter of a loadable family made an instance or a type parameter: the family's author
+// chooses "Instance or Type" for a material parameter (lessons/07-rooms-materials/sources.md A55). The values move
+// with it: to instance, every element takes its type's value; to type, every type takes the value of its first
+// element (or keeps the default).
+export function setParamScope(p, famId, key, scope) {
+  const fam = family(p, famId); if (!fam) fail("NO_FAMILY", { id: famId });
+  if (fam.kind !== "loadable") fail("SYSTEM_FAMILY");
+  const def = defOf(fam, key); if (!def) fail("UNKNOWN_PARAM", { param: key });
+  if (def.kind !== "material") fail("KIND", { param: key, kind: def.kind });
+  if (scope !== "type" && scope !== "instance") fail("SCOPE", { scope });
+  if (def.scope === scope) return p;
+  const els = instancesOfFamily(p, famId), strip = (o) => { if (!o || !(key in o)) return o; const c = { ...o }; delete c[key]; return c; };
+  const params = fam.params.map(d => (d.key === key ? { ...d, scope } : d));
+  if (scope === "instance") {
+    const typeVal = new Map(fam.types.map(ty => [ty.id, ty.values && key in ty.values ? ty.values[key] : def.default]));
+    p = putFamily(p, { ...fam, params, types: fam.types.map(ty => ({ ...ty, values: strip(ty.values) || {} })) });
+    return putMany(p, els.map(e => ({ ...e, values: { ...e.values, [key]: typeVal.get(e.type) ?? null } })));
+  }
+  const first = new Map(); for (const e of els) if (!first.has(e.type) && e.values[key] != null) first.set(e.type, e.values[key]);
+  p = putFamily(p, { ...fam, params, types: fam.types.map(ty => (first.has(ty.id) ? { ...ty, values: { ...ty.values, [key]: first.get(ty.id) } } : ty)) });
+  return putMany(p, els.filter(e => key in e.values).map(e => ({ ...e, values: strip(e.values) })));
+}
+
 // ---------- levels and grids ----------
 // the name after this one: 1 -> 2, A -> B, A1 -> A2, Z -> AA
 export function nextName(s) {
@@ -466,7 +507,8 @@ const turned = (el, deg) => (deg && (el.category === "column" || el.category ===
 // a selection with what goes with it: hosted elements of walls, railings of stairs and ramps
 function withGuests(p, ids) { const s = new Set(ids); for (const e of p.elements) if (e.geom?.host && s.has(e.geom.host)) s.add(e.id); return s; }
 function insertWidth(p, el) { const v = valuesOf(p, el); return v.width || 0; }
-export function move(p, ids, d) {
+export function move(p, ids, d) { return followGrids(p, moveOnly(p, ids, d), ids); }
+function moveOnly(p, ids, d) {
   const sel = new Set(ids), out = [];
   for (const id of sel) {
     const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
@@ -482,7 +524,8 @@ export function move(p, ids, d) {
   }
   return putMany(p, out);
 }
-export function rotate(p, ids, center, deg) {
+export function rotate(p, ids, center, deg) { return followGrids(p, rotateOnly(p, ids, center, deg), ids); }
+function rotateOnly(p, ids, center, deg) {
   const out = [];
   for (const id of new Set(ids)) {
     const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
@@ -549,6 +592,30 @@ export function detach(p, wallId, which) {
 }
 export const isHostedElement = isHosted;
 
+// Moves With Grids (the verified behaviour, lessons/05-columns-edit/sources.md A42): after an
+// edit from prev to next, a column with the parameter on that stood on grid lines which changed is put back on them:
+// on two crossing grids, at their new crossing; on one grid, at the same place along it. Columns the edit itself
+// moved (ids) are left where it put them.
+const ON_GRID = 0.5;
+function followGrids(prev, next, ids = []) {
+  const moved = new Set(ids), changed = elementsOf(prev, "grid").filter(g => { const n = element(next, g.id); return n && (G.dist(n.geom.a, g.geom.a) > 1e-9 || G.dist(n.geom.b, g.geom.b) > 1e-9); });
+  if (!changed.length) return next;
+  const grids = elementsOf(prev, "grid").filter(g => element(next, g.id)), out = [];
+  for (const c of elementsOf(next, "column")) {
+    if (moved.has(c.id) || valuesOf(next, c).movesWithGrids === false) continue;
+    const old = element(prev, c.id); if (!old || old.geom.at !== c.geom.at) continue;
+    const at = c.geom.at, on = grids.filter(g => lineDist(at, g.geom.a, g.geom.b) < ON_GRID);
+    if (!on.some(g => changed.includes(g))) continue;
+    let q = null;
+    const two = on.length >= 2 && on.slice(1).find(g => Math.abs(G.crs(G.unit(G.sub(g.geom.b, g.geom.a)), G.unit(G.sub(on[0].geom.b, on[0].geom.a)))) > 1e-6);
+    if (two) { const A = element(next, on[0].id).geom, B = element(next, two.id).geom; q = G.lineX(A.a, G.sub(A.b, A.a), B.a, G.sub(B.b, B.a)); }
+    else { const g = on.find(x => changed.includes(x)), n = element(next, g.id).geom, L = G.dist(g.geom.a, g.geom.b), s = G.dot(G.sub(at, g.geom.a), G.unit(G.sub(g.geom.b, g.geom.a))) / L; q = G.lerp(n.a, n.b, s); }
+    if (q && pt(q)) out.push({ ...c, geom: { ...c.geom, at: [q[0], q[1]] } });
+  }
+  return out.length ? putMany(next, out) : next;
+}
+const lineDist = (q, a, b) => Math.abs(G.crs(G.unit(G.sub(b, a)), G.sub(q, a)));
+
 // ---------- changing a shape after placing ----------
 // one edge of a footprint roof: whether it defines a slope, its slope, its overhang (behaviour-map.md §4, roof).
 // The roof's Slope parameter then shows the first slope-defining edge's slope.
@@ -565,8 +632,10 @@ export function setRoofEdge(p, id, i, change = {}) {
 // a placed element's shape given again, checked as when it was placed; what it hosts stays on it:
 //   wall, stair, ramp, separation, grid: {a, b}; floor, ceiling, shaft: {loop}; roof: {edges} (or {loop}: the
 //   loop's points with the old edges' settings where the count is the same); sketched railing: {path};
-//   column, component: {at}; room: {point}
-export function reshape(p, id, shape = {}) {
+//   column, component: {at}; room: {point}; door, window, wall opening: {t} (centre from the wall's start)
+// Columns whose "Moves With Grids" is on follow the grids they stand on (followGrids).
+export function reshape(p, id, shape = {}) { return followGrids(p, reshapeOne(p, id, shape)); }
+function reshapeOne(p, id, shape = {}) {
   const el = element(p, id); if (!el) fail("NO_ELEMENT", { id });
   const g = el.geom, c = el.category;
   if (["wall", "stair", "ramp", "separation", "grid"].includes(c)) {
@@ -592,9 +661,17 @@ export function reshape(p, id, shape = {}) {
     if (!Array.isArray(path) || path.length < 2 || !path.every(pt) || path.some((q, i) => i && G.dist(q, path[i - 1]) < 0.1)) fail("SKETCH_OPEN");
     return putElement(p, { ...el, geom: { ...g, path: path.map(q => [q[0], q[1]]) } });
   }
+  // a door, window or wall opening: its centre's distance from the wall's start, along the wall (kept inside it)
+  if (g.host && g.t !== undefined) {
+    if (!Number.isFinite(shape.t)) fail("KIND", { param: "t" });
+    const w = element(p, g.host), L = G.dist(w.geom.a, w.geom.b), wd = insertWidth(p, el);
+    if (shape.t < wd / 2 - 1e-9 || shape.t > L - wd / 2 + 1e-9) fail("RANGE", { param: "t", range: "≥ " + wd / 2 + ", ≤ " + Math.round((L - wd / 2) * 100) / 100 });
+    return putElement(p, { ...el, geom: { ...g, t: shape.t } });
+  }
   if (c === "column" || c === "component") { if (!pt(shape.at)) fail("NO_POINT"); return putElement(p, { ...el, geom: { ...g, at: [shape.at[0], shape.at[1]] } }); }
   if (c === "room") { if (!pt(shape.point)) fail("NO_POINT"); return putElement(p, { ...el, geom: { ...g, point: [shape.point[0], shape.point[1]] } }); }
   fail("NO_RESHAPE");
 }
 // the closed loop of room-bounding walls around a point on a level, for a ceiling placed automatically
-export function autoCeilingLoop(p, ev, { level, point } = {}) { const r = ev.boundaryAt(level, point); return r ? r.loop.map(q => q.slice()) : null; }
+// walls only: a room separation line does not stop an automatic ceiling (sources: lesson 02 A3)
+export function autoCeilingLoop(p, ev, { level, point } = {}) { const r = ev.wallBoundaryAt(level, point); return r ? r.loop.map(q => q.slice()) : null; }

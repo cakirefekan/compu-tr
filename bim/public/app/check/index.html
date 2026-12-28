@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>IFC denetimi · bim.compu.tr</title>
+<title>Ayna görevi: IFC denetimi · bim.compu.tr</title>
 <style>
   body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1d2330; }
   h1 { font-size: 1.4rem; }
@@ -17,43 +17,53 @@
   li.warning::before { content: "! "; color: #b9770e; }
   .lang { float: right; }
   p.note { color: #555; font-size: .9rem; }
+  .pick-lesson { display: block; margin: 0 0 1rem; } select { font: inherit; padding: .2rem .4rem; }
 </style>
 </head>
 <body>
 <button class="lang" id="lang" type="button">EN</button>
 <h1 id="title"></h1>
 <p id="intro"></p>
+<label class="pick-lesson"><span id="lessonLbl"></span> <select id="lesson"></select></label>
 <label class="drop" id="drop"><span id="pick"></span><br><input type="file" id="file" accept=".ifc"></label>
 <p id="head"></p>
 <ul id="out"></ul>
 <p class="note" id="note"></p>
 <script type="module">
-import { checkMirror } from "./ifccheck.js";
+import { LESSONS, lessonById } from "./lessons.js";
 const S = {
-  tr: { title: "Ders 01 ayna görevi: IFC denetimi", intro: "Ayna görevinde dışa aktardığınız IFC4 dosyasını seçin ya da buraya bırakın.", pick: "Bir .ifc dosyası seçin", note: "Dosya bilgisayarınızdan çıkmaz: denetim bu sayfada, tarayıcınızda çalışır.", ok: "Model görevle uyuşuyor.", bad: "Bazı şeyler henüz uyuşmuyor:", other: "EN" },
-  en: { title: "Lesson 01 mirror task: IFC check", intro: "Choose or drop the IFC4 file you exported in the mirror task.", pick: "Choose an .ifc file", note: "The file does not leave your computer: the check runs on this page, in your browser.", ok: "The model matches the task.", bad: "Some things do not match yet:", other: "TR" },
+  tr: { title: "Ayna görevi: IFC denetimi", lessonLbl: "Ders:", lesson: "Ders", intro: "Dersi seçin; ayna görevinde dışa aktardığınız IFC4 dosyasını seçin ya da buraya bırakın.", pick: "Bir .ifc dosyası seçin", note: "Dosya bilgisayarınızdan çıkmaz: denetim bu sayfada, tarayıcınızda çalışır. Uyarılar (!) görevi geçmenize engel değildir.", ok: "Model görevle uyuşuyor.", bad: "Bazı şeyler henüz uyuşmuyor:", other: "EN" },
+  en: { title: "Mirror task: IFC check", lessonLbl: "Lesson:", lesson: "Lesson", intro: "Choose the lesson, then choose or drop the IFC4 file you exported in its mirror task.", pick: "Choose an .ifc file", note: "The file does not leave your computer: the check runs on this page, in your browser. Warnings (!) do not stop you passing the task.", ok: "The model matches the task.", bad: "Some things do not match yet:", other: "TR" },
 };
-let lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "tr", last = null;
+const q = new URLSearchParams(location.search);
+let lang = q.get("lang") === "en" ? "en" : "tr", lesson = lessonById(q.get("lesson") || "") || LESSONS[0], last = null, text = null;
 const $ = (id) => document.getElementById(id);
 function show() {
   const s = S[lang];
   document.documentElement.lang = lang;
-  for (const k of ["title", "intro", "pick", "note"]) $(k).textContent = s[k];
+  for (const k of ["title", "intro", "pick", "note", "lessonLbl"]) $(k).textContent = s[k];
   $("lang").textContent = s.other;
+  $("lesson").replaceChildren(...LESSONS.map(l => { const o = document.createElement("option"); o.value = l.id; o.textContent = s.lesson + " " + l.n + ": " + l.name[lang]; o.selected = l === lesson; return o; }));
+  document.title = s.title + " · " + s.lesson + " " + lesson.n + " · bim.compu.tr";
   $("out").replaceChildren();
   $("head").textContent = "";
   if (!last) return;
   $("head").textContent = last.ok ? s.ok : s.bad;
-  for (const r of last.results) { const li = document.createElement("li"); li.className = r.severity; li.textContent = r.msg[lang]; $("out").append(li); }
+  for (const r of last.results) { const li = document.createElement("li"); li.className = r.severity; li.dataset.check = r.id; li.textContent = r.msg[lang]; $("out").append(li); }
 }
-async function run(f) { last = checkMirror(await f.text()); show(); }
+function check() { if (text == null) return; try { last = lesson.check(text); } catch (e) { last = { ok: false, results: [{ id: "read", severity: "error", msg: { tr: "Dosya okunamadı: " + e.message, en: "The file could not be read: " + e.message } }] }; } show(); }
+async function run(f) { text = await f.text(); check(); }
 $("lang").onclick = () => { lang = lang === "tr" ? "en" : "tr"; show(); };
+$("lesson").onchange = (e) => { lesson = lessonById(e.target.value) || LESSONS[0]; last = null; check(); show(); };
 $("file").onchange = (e) => e.target.files[0] && run(e.target.files[0]);
 const d = $("drop");
 d.ondragover = (e) => { e.preventDefault(); d.classList.add("on"); };
 d.ondragleave = () => d.classList.remove("on");
 d.ondrop = (e) => { e.preventDefault(); d.classList.remove("on"); const f = e.dataTransfer.files[0]; if (f) run(f); };
 show();
+// for the browser check (bim/tests/bench/checkpage.mjs): check a text as if it were dropped
+window.checkText = (t) => { text = t; check(); return last; };
+document.documentElement.dataset.ready = "1";
 </script>
 </body>
 </html>

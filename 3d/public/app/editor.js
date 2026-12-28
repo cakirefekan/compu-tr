@@ -22,6 +22,7 @@ import * as L from "./library.js";
 import { KINDS, LIB_KIND, kindOf } from "./kinds.js";
 import { CATS, classify } from "./classify.js";
 import * as R from "./recipes.js";
+import * as A from "./attrs.js";
 import * as AR from "./areas.js";
 import * as CL from "./clash.js";
 import * as P2 from "../core/plan2d.js";
@@ -1908,9 +1909,10 @@ export function createEditor(el, opts = {}) {
     emit("live", scene);
   }
   // a turn or a scale done: corners picked made flat again, the numbers rounded, one step to undo
-  function endDelta(before) {
+  function endDelta(before, scaling) {
     if (mode !== "object") for (const o of selObjects()) if (!o.curve && o.kind !== "terrain") { const m = M.planarize(o.mesh); if (m !== o.mesh) { o.mesh = m; propagate(o); } }
     bake();
+    if (scaling && mode === "object") followScale();
     const keep = live(lastCopy) ? lastCopy : null;
     commit(before);
     if (keep) lastCopy = { ...keep, moved: true, at: steps };
@@ -3984,11 +3986,11 @@ export function createEditor(el, opts = {}) {
     xfDone();
   }
   function xfDone() {
-    const b = xf.before, moved = xf.value != null && Math.abs(xf.kind === "rotate" ? xf.value : xf.value - 1) > 1e-9;
+    const b = xf.before, moved = xf.value != null && Math.abs(xf.kind === "rotate" ? xf.value : xf.value - 1) > 1e-9, scaling = xf.kind === "scale";
     xfClear();
     if (!b) return;
     if (!moved) { restore(b); return; }
-    endDelta(b);
+    endDelta(b, scaling);
   }
   // the turn or the scale under the pointer (or a value typed): applied to the selection as it was
   function xfApply(v) {
@@ -7969,8 +7971,13 @@ export function createEditor(el, opts = {}) {
     sel = [{ id }];
     rebuildAll(); commit(before); emit("select", sel);
   }
-  // a library item made again from new sizes: its parts replaced (their colours kept), the same id
+  // a library item made again from new sizes: its parts replaced (their colours kept), the same id. Its formulas
+  // (attrs.js) give the sizes they drive first: the twins, which share them, come out the same type again
   function remakeItem(it, merged, key) {
+    if (it.attrs && it.attrs.drive) {
+      const got = A.solve({ ...it, recipe: { type: it.recipe.type, params: L.paramsOf(it.recipe.type, merged) } }).params;
+      if (Object.keys(got).length) { merged = { ...merged, ...got }; key = "lib:" + L.keyOf(it.recipe.type, merged) + ((key || "").match(/:s[a-z0-9]+$/i) || [""])[0]; }
+    }
     const oldParts = SC.descendants(scene, it.id), old = oldParts.map(o => o.id);
     const colours = new Map(oldParts.filter(o => o.part).map(o => [o.part, o.color]));
     scene.objects = scene.objects.filter(o => !old.includes(o.id));
@@ -7979,6 +7986,54 @@ export function createEditor(el, opts = {}) {
     Object.assign(it, { type: key, recipe: made[0].recipe, ...(made[0].void ? { void: { ...made[0].void, depth: it.void ? it.void.depth : made[0].void.depth } } : {}) });
     for (const x of made.slice(1)) x.parent = it.id;
     scene.objects.push(...made.slice(1));
+  }
+
+  // ---------- attributes (attrs.js): a group's own named values and formulas ----------
+  // a plain group's measured size in its own frame (cm): what its formulas read as width, depth, height
+  function measuredOf(o) {
+    const pts = SC.pointsOf(scene, o);
+    if (!pts.length) return { width: 0, depth: 0, height: 0 };
+    const Mi = SC.matrixOf(o).invert(), v = new THREE.Vector3(), loc = pts.map(p => v.set(p[0], p[1], p[2]).applyMatrix4(Mi).toArray()), b = M.bounds(loc);
+    return { width: r4(b.hi[0] - b.lo[0]), depth: r4(b.hi[1] - b.lo[1]), height: r4(b.hi[2] - b.lo[2]) };
+  }
+  // the attributes and formulas worked out for o, as the panel shows them
+  const attrsNow = (o) => A.solve(o, o.recipe ? {} : measuredOf(o));
+  // o's attributes replaced (null: none), on o and its twins (they share them, as they share their sizes), one step.
+  // A library item whose formulas now give other sizes is made again from them -> true when it was done
+  function setAttrs(id, attrs) {
+    const one = objById(id);
+    if (!one || lockedNo(id) || !(KINDS[one.kind].container || (one.recipe && !R.isSized(one.recipe)))) return false;
+    const before = snapshot(), list = one.type ? scene.objects.filter(o => o.type === one.type && o.kind === one.kind && !isLocked(o)) : [one];
+    for (const o of list) {
+      if (attrs) o.attrs = attrs; else delete o.attrs;
+      if (o.recipe && !R.isSized(o.recipe) && Object.keys(A.solve(o).params).length) remakeItem(o, { ...o.recipe.params }, o.type);
+    }
+    sel = [{ id }];
+    rebuildAll(); commit(before); emit("select", sel);
+    return true;
+  }
+  // a library item with formulas, scaled: its sizes are read from its new shape and its parts made again from them
+  // (so the shelves follow the height it was scaled to); an item without formulas keeps its scaled parts as before
+  function followScale() {
+    for (const o of [...new Set(sel.map(x => x.id))].map(objById).filter(Boolean)) {
+      if (!o.attrs || !o.recipe || R.isSized(o.recipe) || !L.ITEMS[o.recipe.type]) continue;
+      const m = measuredOf(o), p = o.recipe.params, np = { ...p };
+      for (const k of ["width", "depth", "height"]) if (typeof p[k] === "number" && m[k] > 0.5) np[k] = m[k];
+      remakeItem(o, np, "lib:" + L.keyOf(o.recipe.type, np) + ((o.type || "").match(/:s[a-z0-9]+$/i) || [""])[0]);
+    }
+    rebuildAll();
+  }
+
+  // the selection scaled by f (along axis [x, y, z] only, or every way) about the foot of its middle, one step: what
+  // the Scale tool does with a typed value, without picking its points (a check page, the value box)
+  function scaleBy(f, axis = null) {
+    if (mode !== "object" || !sel.length || !(f > 0) || sel.some(x => lockedNo(x.id))) return false;
+    const objs = selAll(), pts = selectedWorldPoints();
+    if (!objs.length || !pts.length) return false;
+    const b = M.bounds(pts), c = [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2, b.lo[2]], before = snapshot();
+    applyDelta(objs.map(SC.cloneObject), scaleAbout(c, f, axis), true);
+    endDelta(before, true);
+    return true;
   }
 
   // Solid Inspector's work: join points, fill flat holes -> {filled, left}
@@ -8671,7 +8726,7 @@ export function createEditor(el, opts = {}) {
     setKind, makeAssembly, breakApart, addStorey, wrapStorey, setHidden, flipScope, syncHosts, cutReady,
     enter, get inside() { return inside; }, get scope() { return editScope; }, topOf,
     faceFromCurves, weldCurves, sweepSelection, terrainFromSelection, stampSelection, drapeSelection, detailSelection, flipSelection,
-    setItemParams, setSized, setSizeMany, frameForFilm, orbitBy, flashPhase, setSiteGhost, get siteGhost() { return siteGhost; }, filmBegin, filmFrame, filmEnd, get filming() { return !!filming; },
+    setItemParams, setSized, setSizeMany, setAttrs, attrsNow, scaleBy, frameForFilm, orbitBy, flashPhase, setSiteGhost, get siteGhost() { return siteGhost; }, filmBegin, filmFrame, filmEnd, get filming() { return !!filming; },
     startPlace(type, params) { if (!L.ITEMS[type]) return; placing = { type, params: { ...placeOpts[type], ...params }, byHand: !opts.embed }; if (type === "door" && !opts.embed) placing.ownWidth = "width" in placing.params; if (type === "door") AR.ready().catch(() => { }); stairTurn = null; api.setTool("place"); emit("status", { hint: toolHint() }); },
     get placing() { return placing; },
     setSection, get section() { return section; },

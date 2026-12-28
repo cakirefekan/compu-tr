@@ -21,6 +21,7 @@ import { UNITS, unitOf } from "../core/units.js";
 import * as C from "../core/curve.js";
 import { KINDS, kindOf, LIB_KIND } from "./kinds.js";
 import { readable } from "./recipes.js";
+import * as A from "./attrs.js";
 
 export const COLORS = ["#4f7cff", "#e5533d", "#2fae6a", "#f2a516", "#9a5cf5", "#1fb5c9", "#e04f9a", "#8a8f99"];
 export const MAX_OBJECTS = 5000;
@@ -86,6 +87,7 @@ const scaleMesh = (m, k) => (m && k !== 1 ? { v: m.v.map(p => p.map(x => x * k))
 //   void   {poly: [[x, z], ...], depth}: the guest's hole, in its own coordinates (x along, z up)
 //   cut    on a host: the holes cut in it now, so that they can be healed when a guest moves
 //   recipe {type, params}: a library item's maker and sizes (on its container)
+//   attrs  {list, drive}: a group's attributes and formulas (attrs.js; on a container or a library item)
 // Older scenes: "comp" is the type, "group" becomes an assembly with the grouped objects as parts.
 //
 // Two open places for what the tool keeps beside the shapes, plain JSON. Lengths in both are always
@@ -124,8 +126,11 @@ export function keepQuiet(to, from) {
   return to;
 }
 const ID = /^[A-Za-z0-9_-]{1,40}$/;
-// The format's version, written first in every file. 2: doc and data, null for a size left open
-export const FORMAT = 2;
+// The format's version, written first in every file. 2: doc and data, null for a size left open; 3: a group's
+// attributes and formulas (attrs). A scene with no attributes is still written as 2, byte for byte what it was, so
+// that a reader of version 2 opens it; every older version is read as it always was.
+export const FORMAT = 3;
+const versionOf = (scene) => (scene.objects.some(o => o.attrs) ? 3 : 2);
 // what parse made of j: {total, read, skipped, far, v}. An empty thing (a name and a place, no shape) is nothing
 // lost; far: how many of the skipped ones are larger or farther than anything built (FAR)
 const reports = new WeakMap();
@@ -203,6 +208,7 @@ export function parse(j, names = {}) {
       ...(typeof o.image === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(o.image) && o.image.length < 6e6 ? { image: o.image } : {}),
       ...(o.locked ? { locked: true } : {}),
       ...(data ? { data } : {}),
+      ...((() => { const a = container || L ? A.fromJSON(o.attrs, k) : null; return a ? { attrs: a } : {}; })()),
       ...(Array.isArray(o.seed) && o.seed.length === 2 && o.seed.every(x => Number.isFinite(Number(x))) ? { seed: o.seed.map(x => Number(x) * k) } : {}),
       ...(curve ? { curve } : {}),
       ...(typeof o.host === "string" ? { host: o.host } : {}),
@@ -281,6 +287,7 @@ export function toJSON(scene) {
     if (o.image) j.image = o.image;
     if (o.locked) j.locked = true;
     if (o.data) { const d = dataValue(o.data); if (d) j.data = d; }
+    if (o.attrs) { const a = A.toJSON(o.attrs, k); if (a) j.attrs = a; }
     if (o.seed) j.seed = o.seed.map(r);
     if (o.host) j.host = o.host;
     if (o.void) j.void = { poly: o.void.poly.map(p => p.map(r)), depth: r(o.void.depth) };
@@ -288,7 +295,7 @@ export function toJSON(scene) {
     if (o.kind === "storey") { j.elevation = r(o.elevation || 0); j.height = r(o.height || 300); }
     return j;
   });
-  const out = { v: FORMAT, unit, objects };
+  const out = { v: versionOf(scene), unit, objects };
   if (scene.north != null) out.north = scene.north;
   { const d = docBag(scene.doc); if (d) out.doc = d; }
   if (scene.view && (scene.view.name || scene.view.section)) out.view = { ...(scene.view.name ? { name: scene.view.name } : {}), ...(scene.view.section ? { section: { n: scene.view.section.n.map(r6), p: scene.view.section.p.map(r) } } : {}) };

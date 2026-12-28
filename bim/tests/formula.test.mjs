@@ -4,6 +4,13 @@
 import { test, done, assert, near, M, familyOfCategory } from "./lib.mjs";
 const F = await import("../public/app/formula.js");
 const { namesOf } = await import("../public/app/resolve.js");
+const CF = await import("../public/core/formula.js"), { DIM } = await import("../public/app/params.js");
+
+test("the core's language", () => {
+  // app/formula.js is the core's module, name for name; the kinds that take formulas have the same dimension
+  for (const k of Object.keys(CF)) assert.equal(F[k], CF[k], k);
+  for (const [k, d] of Object.entries(DIM)) assert.equal(CF.DIM[k] ?? null, d, k);
+});
 
 const KIND = { Width: "length", Height: "length", "Rough Width": "length", A: "area", Vol: "volume", Ang: "angle", n: "number", k: "integer", ok: "yesno", label: "text", mat: "material" };
 const VAL = { Width: 100, Height: 200, "Rough Width": 50, A: 20000, Vol: 1e6, Ang: 30, n: 3, k: 2, ok: true, label: "x" };

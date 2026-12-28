@@ -9,6 +9,8 @@
 //   checkMirror(text, expect)    -> {ok, results: [{id, ok, severity, msg: {tr, en}}], facts}
 //   report(result, lang)         -> plain text, one line per check
 //   MIRROR_01                    -> what lesson 01's mirror task asks for
+//   checkLesson(text, expect)    -> the same result shape, for the later lessons: `expect` is the lesson's expect.json
+//                                   (bim/lessons/NN-slug/expect.json); each key present there is one group of checks
 //
 // Attribute positions come from the IFC4 ADD2 TC1 documentation (standards.buildingsmart.org, opened 2026-12-28; the
 // pages are listed in bim/lessons/01-levels-types/sources.md). Positions below are 0-based (the documentation counts
@@ -259,12 +261,22 @@ export function ifcModel(step) {
     }
     return null;
   };
+  // the points of a faceted boundary representation: shell -> faces -> bounds -> poly loops -> points
+  const brepPoints = (item) => {
+    const out = [], shell = step.get(item.args[0]);
+    for (const fr of refs(shell?.args[0])) for (const br of refs(step.get(fr)?.args[0])) {
+      const loop = step.get(step.get(br)?.args[0]);
+      for (const pr of refs(loop?.args[0])) { const pt = step.get(pr); if (pt && Array.isArray(pt.args[0])) out.push(pt.args[0]); }
+    }
+    return out;
+  };
   const zRange = (item, k = 0) => {
     if (!item || k > 8) return null;
     if (item.type === "IFCEXTRUDEDAREASOLID") { const d = step.get(item.args[2]), dir = d ? d.args[0] : null; return Array.isArray(dir) && Math.abs(Math.abs(dir[2] ?? 0) - 1) < 1e-6 ? [0, cm(num(item.args[3]))] : null; }
     if (item.type === "IFCBOOLEANCLIPPINGRESULT" || item.type === "IFCBOOLEANRESULT") return zRange(step.get(item.args[1]), k + 1);
     let pts = null;
     if (item.type === "IFCTRIANGULATEDFACESET" || item.type === "IFCPOLYGONALFACESET") { const c = step.get(item.args[0]); pts = c ? c.args[0] : null; }
+    if (item.type === "IFCFACETEDBREP") pts = brepPoints(item);
     if (!Array.isArray(pts) || !pts.length) return null;
     const zs = pts.map(q => (Array.isArray(q) ? q[2] : null)).filter(Number.isFinite);
     return zs.length ? [cm(Math.min(...zs)), cm(Math.max(...zs))] : null;
@@ -303,7 +315,68 @@ export function ifcModel(step) {
   };
   const spaces = step.all("IFCSPACE").map(e => ({ id: e.id, name: name(e), longName: str(e.args[7]) ?? "", storey: storeyOf(e.id), quantities: quantities(e.id) }));
   const slabs = step.all(...T.slab).map(e => ({ id: e.id, name: name(e), storey: storeyOf(e.id) }));
-  return { facts, storeys, walls, doors: fills(T.door), windows: fills(T.window), openings: step.all(...T.opening).map(e => ({ id: e.id, host: voidsOf.get(e.id) ?? null })), spaces, slabs };
+  // ---- what the later lessons read (checkLesson)
+  // a body's z range in the element's own placement, the extrusion's position included (cm), and the sizes of a
+  // rectangular extrusion (cm: XDim, YDim, Depth)
+  const bodyItems = (e) => {
+    const shape = step.get(e.args[6]), out = [];
+    for (const r of refs(shape?.args[2])) { const rep = step.get(r); if (!rep || (str(rep.args[1]) ?? "") !== "Body") continue; for (const i of refs(rep.args[3])) { const it = step.get(i); if (it) out.push(it); } }
+    return out;
+  };
+  const posZ = (ax) => { const pt = step.get(step.get(ax)?.args[0]); return pt && Array.isArray(pt.args[0]) ? num(pt.args[0][2]) ?? 0 : 0; };
+  const bodyRange = (e) => {
+    let lo = Infinity, hi = -Infinity;
+    for (const it of bodyItems(e)) {
+      let r = null;
+      if (it.type === "IFCEXTRUDEDAREASOLID") { const z = cm(posZ(it.args[1])), d = step.get(it.args[2])?.args[0], up = Array.isArray(d) ? num(d[2]) ?? 0 : 0; if (Math.abs(Math.abs(up) - 1) < 1e-6) { const D = cm(num(it.args[3])); r = up > 0 ? [z, z + D] : [z - D, z]; } }
+      else r = zRange(it);
+      if (r) { lo = Math.min(lo, r[0]); hi = Math.max(hi, r[1]); }
+    }
+    return hi >= lo ? [lo, hi] : null;
+  };
+  const boxSizes = (e) => {
+    for (const it of bodyItems(e)) {
+      if (it.type !== "IFCEXTRUDEDAREASOLID") continue;
+      const pr = step.get(it.args[0]);
+      if (pr?.type === "IFCRECTANGLEPROFILEDEF") return [cm(num(pr.args[3])), cm(num(pr.args[4])), cm(num(it.args[3]))];
+    }
+    return null;
+  };
+  const storeyZ = (id) => { const s = storeyOf(id); return s == null ? null : storeys.find(x => x.id === s)?.elevation ?? null; };
+  const filled = new Set(filledBy.values());
+  const openingsAll = step.all(...T.opening).map(e => {
+    const host = voidsOf.get(e.id) ?? null, h = host != null ? step.byId.get(host) : null;
+    return { id: e.id, name: name(e), host, hostEntity: h?.type ?? null, filled: filled.has(e.id), predefined: e.args[8]?.enum ?? null, sizes: boxSizes(e) };
+  });
+  const coverings = step.all("IFCCOVERING").map(e => {
+    const s = storeyZ(e.id), b = bodyRange(e), z = cm(zOf(e.args[5]));
+    return { id: e.id, name: name(e), predefined: e.args[8]?.enum ?? null, storeyElevation: s, bottom: b && s != null ? z + b[0] - s : null };
+  });
+  const furniture = step.all("IFCFURNITURE", "IFCFURNISHINGELEMENT").map(e => ({ id: e.id, name: name(e), storeyElevation: storeyZ(e.id) }));
+  // plane angles: the project's PLANEANGLEUNIT (radian, or a conversion based unit such as degree), to degrees
+  let ang = null;
+  for (const r of refs(ua?.args[0])) {
+    const u = step.get(r); if (!u || u.args[1]?.enum !== "PLANEANGLEUNIT") continue;
+    if (u.type === "IFCSIUNIT" && u.args[3]?.enum === "RADIAN" && !u.args[2]) ang = 1;
+    if (u.type === "IFCCONVERSIONBASEDUNIT") { const mwu = step.get(u.args[3]); const v = num(mwu?.args[0]), inner = step.get(mwu?.args[1]); if (v != null && inner?.type === "IFCSIUNIT" && inner.args[3]?.enum === "RADIAN") ang = v; }
+  }
+  facts.angleUnitKnown = ang != null;
+  const deg = (v) => (v == null ? null : v * (ang ?? 1) * 180 / Math.PI);
+  const propValue = (id, want) => {
+    for (const d of psetsOf.get(id) ?? []) {
+      if (!d || d.type !== "IFCPROPERTYSET") continue;
+      for (const r of refs(d.args[4])) { const q = step.get(r); if (q && q.type === "IFCPROPERTYSINGLEVALUE" && str(q.args[0]) === want) { const v = num(q.args[2]); if (v != null) return v; } }
+    }
+    return null;
+  };
+  const partsOf = new Map();
+  for (const r of step.all("IFCRELAGGREGATES")) partsOf.set(r.args[4]?.ref, refs(r.args[5]).map(x => x.ref));
+  const roofs = step.all("IFCROOF").map(e => {
+    const parts = (partsOf.get(e.id) ?? []).map(id => step.byId.get(id)).filter(Boolean);
+    const pitches = [e, ...parts].map(x => deg(propValue(x.id, "PitchAngle"))).filter(v => v != null);
+    return { id: e.id, name: name(e), predefined: e.args[8]?.enum ?? null, parts: parts.map(x => ({ id: x.id, type: x.type, predefined: x.args[8]?.enum ?? null })), pitches };
+  });
+  return { facts, storeys, walls, doors: fills(T.door), windows: fills(T.window), openings: openingsAll.map(o => ({ id: o.id, host: o.host })), openingsAll, spaces, slabs, coverings, furniture, roofs };
 }
 
 // ---------- lesson 01's mirror task ----------
@@ -335,15 +408,15 @@ const fmt = (x, d = 2) => (Math.round(x * 10 ** d) / 10 ** d).toString();
 const fmtTr = (x, d = 2) => fmt(x, d).replace(".", ",");
 const m = (cmv) => cmv / 100;
 
-export function checkMirror(text, expect = MIRROR_01) {
-  const results = [];
-  const add = (id, ok, tr, en, severity = "error") => results.push({ id, ok, severity: ok ? "ok" : severity, msg: { tr, en } });
+
+// the part every mirror task shares: read the file, the schema, the units, the storeys -> {M} or {M: null, facts}
+function readAndStoreys(text, expect, add) {
   let step;
   try { step = readStep(text); }
   catch (e) {
     const why = { STEP_NOT_STEP: ["Bu bir IFC (STEP) dosyası değil: ilk satırı ISO-10303-21; olmalı. Dışa aktarırken dosya türü olarak düz IFC'yi seçin (sıkıştırılmış ya da XML değil).", "This is not an IFC (STEP) file: its first line should be ISO-10303-21;. When exporting, choose plain IFC as the file type (not zipped, not XML)."], STEP_NO_DATA: ["Dosyada DATA bölümü yok; dışa aktarma yarım kalmış olabilir.", "The file has no DATA section; the export may have stopped half way."] }[e.key] ?? ["Dosya okunamadı (" + e.key + "). Dosyayı programdan yeniden dışa aktarın.", "The file could not be read (" + e.key + "). Export it again from your program."];
     add("read", false, why[0], why[1]);
-    return { ok: false, results, facts: null };
+    return { M: null, facts: null };
   }
   const M = ifcModel(step);
   // schema
@@ -351,7 +424,7 @@ export function checkMirror(text, expect = MIRROR_01) {
   if (s === "IFC4") add("schema", true, "Şema IFC4.", "Schema IFC4.");
   else if (s.startsWith("IFC4X")) add("schema", false, `Şema ${s}: görev IFC4 ister. Dosya yine de okundu; sonuçlar aşağıda. Dışa aktarma ayarında IFC4 seçeneklerinden birini seçmeniz önerilir.`, `Schema ${s}: the task asks for IFC4. The file was read anyway; the results are below. Choosing one of the IFC4 options in the export settings is advised.`, "warning");
   else { add("schema", false, "Şema " + (s || "yok") + ": bu görev IFC4 ister. Dışa aktarma ayarında IFC sürümü olarak bir IFC4 seçeneği seçin.", "Schema " + (s || "missing") + ": this task asks for IFC4. In the export settings choose an IFC4 version.");
-    return { ok: false, results, facts: M.facts }; }
+    return { M: null, facts: M.facts }; }
   if (!M.facts.lengthUnitKnown) add("units", false, "Projede uzunluk birimi bulunamadı; metre varsayıldı. Ölçüler yanlış görünürse birim ayarına bakın.", "No length unit in the project; metres assumed. If sizes look wrong, check the units.", "warning");
 
   // storeys
@@ -366,6 +439,16 @@ export function checkMirror(text, expect = MIRROR_01) {
     }
   }
   if (M.storeys.length > expect.storeys.length) add("storeys:extra", false, `Dosyada ${M.storeys.length} kat var, görev ${expect.storeys.length} ister. Fazla seviyeler kat olarak işaretliyse sorun değil, ama gerekmiyorsa kat işaretini kaldırın.`, `The file has ${M.storeys.length} storeys, the task asks for ${expect.storeys.length}. Extra levels are fine, but clear their storey flag if they are not needed.`, "warning");
+
+  return { M };
+}
+
+export function checkMirror(text, expect = MIRROR_01) {
+  const results = [];
+  const add = (id, ok, tr, en, severity = "error") => results.push({ id, ok, severity: ok ? "ok" : severity, msg: { tr, en } });
+  const opened = readAndStoreys(text, expect, add);
+  if (!opened.M) return { ok: false, results, facts: opened.facts };
+  const { M } = opened;
 
   // the wall type
   const code = expect.wallType.toLowerCase();
@@ -468,6 +551,129 @@ export function checkMirror(text, expect = MIRROR_01) {
   }
 
   if (!M.slabs.length) add("slab", false, "Dosyada döşeme (IfcSlab) yok; görevde bir döşeme vardı.", "There is no floor (IfcSlab) in the file; the task has one.", "warning");
+
+  const ok = results.every(r => r.ok || r.severity === "warning");
+  return { ok, results, facts: M.facts, model: M };
+}
+
+// ---------- the later lessons: checks driven by the lesson's expect.json ----------
+//
+// expect = {lesson, storeys: [cm], storeyTolerance, and any of:
+//   wallOpening: {count, size: [cm, cm], sizeTolerance}      an opening that voids a wall and is filled by nothing
+//   shaft: {slabs, covering}                                   openings that void floors (IfcSlab) and the ceiling
+//   ceilings: {count, predefined, height, heightTolerance}     IfcCovering, its lower face above its storey (cm)
+//   furniture: {min, storeys: [cm]}                            IfcFurniture, at least one on each storey listed
+//   slabs: {min}                                               IfcSlab (floors; roof slabs are counted apart)
+//   roof: {count, form, pitch, pitchTolerance}                 IfcRoof, its PredefinedType, PitchAngle (degrees)
+//   attachedWalls: {low, lowCount, highMin, highMax, highCount, tolerance}   wall heights (cm): walls under a roof
+// }
+// Severity: what the lesson is about is an error; what depends on an export setting the lesson cannot see, or on
+// how a program writes its geometry, is a warning (the message says why).
+export function checkLesson(text, expect) {
+  const results = [];
+  const add = (id, ok, tr, en, severity = "error") => results.push({ id, ok, severity: ok ? "ok" : severity, msg: { tr, en } });
+  const opened = readAndStoreys(text, { storeyTolerance: 1, ...expect }, add);
+  if (!opened.M) return { ok: false, results, facts: opened.facts };
+  const { M } = opened;
+  const within = (x, v, tol) => x != null && Math.abs(x - v) <= tol;
+  const roofSlabIds = new Set(M.roofs.flatMap(r => r.parts.map(x => x.id)));
+
+  // a wall opening: voids a wall, nothing fills it
+  if (expect.wallOpening) {
+    const W = expect.wallOpening, inWalls = M.openingsAll.filter(o => o.hostEntity && /^IFCWALL/.test(o.hostEntity));
+    const empty = inWalls.filter(o => !o.filled);
+    if (empty.length === W.count) add("wallopening", true, `Duvarda ${empty.length} boş boşluk var (bir kapı ya da pencere doldurmuyor).`, `There ${empty.length === 1 ? "is 1 empty opening" : "are " + empty.length + " empty openings"} in the walls (no door or window fills ${empty.length === 1 ? "it" : "them"}).`);
+    // (a warning: how the exporter writes a wall opening is UNVERIFIED, lesson 02 sources.md part D)
+    else add("wallopening", false,
+      `Duvarlarda ${empty.length} boş boşluk var, görev ${W.count} ister.` + (inWalls.length > empty.length && !empty.length ? " Duvardaki boşluklar bir kapı ya da pencereyle dolu: görev bir duvar boşluğu (doldurulmayan) ister." : " Duvar boşluğu duvarı oyan ayrı bir eleman olarak yazılmamış olabilir: boşluğu duvarın profilini değiştirerek değil, boşluk aracıyla açın."),
+      `There ${empty.length === 1 ? "is 1 empty opening" : "are " + empty.length + " empty openings"} in the walls; the task asks for ${W.count}.` + (inWalls.length > empty.length && !empty.length ? " The openings in the walls are filled by doors or windows: the task asks for a wall opening that nothing fills." : " The opening may not be written as an element of its own that voids the wall: cut it with the opening tool, not by changing the wall's profile."), "warning");
+    if (W.size && empty.length) {
+      const o = empty[0];
+      if (!o.sizes) add("wallopening:size", false, "Boşluğun ölçüleri dosyadan okunamadı (dikdörtgen kesitli bir gövde yok); ölçü denetlenmedi.", "The opening's size could not be read from the file (no body with a rectangular profile); the size was not checked.", "warning");
+      else {
+        const tol = W.sizeTolerance ?? 1, hit = W.size.every(v => o.sizes.some(x => within(x, v, tol)));
+        const got = o.sizes.map(x => fmt(x, 0)).join(" × ");
+        add("wallopening:size", hit, hit ? `Boşluk ${W.size.join(" × ")} cm.` : `Boşluğun gövdesi ${got.replace(/\./g, ",")} cm; görev ${W.size.join(" × ")} cm ister.`, hit ? `The opening is ${W.size.join(" × ")} cm.` : `The opening's body is ${got} cm; the task asks for ${W.size.join(" × ")} cm.`, "warning");
+      }
+    }
+  }
+
+  // a shaft: openings voiding floors (not roof slabs) and, if asked, the ceiling
+  if (expect.shaft) {
+    const S = expect.shaft, floorsCut = new Set(M.openingsAll.filter(o => o.hostEntity && /^IFCSLAB/.test(o.hostEntity) && !roofSlabIds.has(o.host)).map(o => o.host));
+    const okF = floorsCut.size >= S.slabs;
+    add("shaft:slabs", okF, okF ? `Şaft ${floorsCut.size} döşemeyi oyuyor.` : `Döşemeleri oyan ${floorsCut.size} boşluk var, görev ${S.slabs} ister. Şaftın alt ve üst seviyesine bakın: döşemenin içinden geçmeli. Bazı programlar şaftı ayrı bir boşluk olarak değil, döşemenin gövdesinden çıkararak yazar; o zaman bu denetim onu göremez.`,
+      okF ? `The shaft voids ${floorsCut.size} floor${floorsCut.size === 1 ? "" : "s"}.` : `${floorsCut.size} opening${floorsCut.size === 1 ? " voids" : "s void"} the floors; the task asks for ${S.slabs}. Look at the shaft's base and top levels: it must pass through the floor. Some programs do not write a shaft as an opening of its own but take it out of the floor's body; then this check cannot see it.`, "warning");
+    if (S.covering) {
+      const okC = M.openingsAll.some(o => o.hostEntity === "IFCCOVERING");
+      add("shaft:ceiling", okC, okC ? "Şaft asma tavanı da oyuyor." : "Asma tavanı oyan bir boşluk yok. Asma tavan şaftın altıyla üstü arasında mı? (Bazı programlar bunu boşluk olarak yazmaz.)", okC ? "The shaft voids the ceiling too." : "No opening voids the ceiling. Is the ceiling between the shaft's base and top? (Some programs do not write this as an opening.)", "warning");
+    }
+  }
+
+  // ceilings
+  if (expect.ceilings) {
+    const C = expect.ceilings, n = M.coverings.length;
+    if (n !== C.count) add("ceiling", false, `Dosyada ${n} kaplama (IfcCovering) var, görev ${C.count} asma tavan ister.` + (n ? "" : " Asma tavanı tavan aracıyla yerleştirdiniz mi? Dışa aktarılan görünümde gizli olabilir."), `The file has ${n} covering${n === 1 ? "" : "s"} (IfcCovering); the task asks for ${C.count} ceiling${C.count === 1 ? "" : "s"}.` + (n ? "" : " Did you place the ceiling with the ceiling tool? It may be hidden in the exported view."));
+    else add("ceiling", true, `${n} asma tavan (IfcCovering) var.`, `${n} ceiling${n === 1 ? "" : "s"} (IfcCovering).`);
+    const c = M.coverings[0];
+    if (c && C.predefined) add("ceiling:kind", c.predefined === C.predefined, c.predefined === C.predefined ? `Kaplamanın türü ${C.predefined}.` : `Kaplamanın türü ${c.predefined ?? "yazılmamış"}; ${C.predefined} beklenir. Program türü kaplamanın tipine yazmış olabilir.`, c.predefined === C.predefined ? `The covering's kind is ${C.predefined}.` : `The covering's kind is ${c.predefined ?? "not written"}; ${C.predefined} is expected. The program may have written it on the covering's type.`, "warning");
+    if (c && C.height != null) {
+      if (c.bottom == null) add("ceiling:height", false, "Asma tavanın yüksekliği dosyadan okunamadı; denetlenmedi.", "The ceiling's height could not be read from the file; it was not checked.", "warning");
+      else { const ok = within(c.bottom, C.height, C.heightTolerance ?? 2);
+        add("ceiling:height", ok, ok ? `Asma tavanın alt yüzü katından ${fmtTr(c.bottom, 0)} cm yukarıda.` : `Asma tavanın alt yüzü katından ${fmtTr(c.bottom, 1)} cm yukarıda; görev ${C.height} cm ister. Seviyeden yüksekliğine bakın.`, ok ? `The ceiling's lower face is ${fmt(c.bottom, 0)} cm above its storey.` : `The ceiling's lower face is ${fmt(c.bottom, 1)} cm above its storey; the task asks for ${C.height} cm. Look at its height offset from the level.`, "warning"); }
+    }
+  }
+
+  // components (furniture), on the storeys asked for
+  if (expect.furniture) {
+    const F = expect.furniture, n = M.furniture.length;
+    add("furniture", n >= F.min, n >= F.min ? `${n} mobilya (IfcFurniture) var.` : `Dosyada ${n} mobilya (IfcFurniture) var, görev en az ${F.min} ister. Mobilya kategorisinden bir aile yerleştirin; başka bir kategoriden (genel model gibi) gelen eleman IFC'ye başka bir sınıfla yazılabilir.`,
+      n >= F.min ? `${n} furniture element${n === 1 ? "" : "s"} (IfcFurniture).` : `The file has ${n} furniture element${n === 1 ? "" : "s"} (IfcFurniture); the task asks for at least ${F.min}. Place a family of the furniture category; an element of another category (such as a generic model) may be written to IFC as another class.`);
+    for (const z of F.storeys ?? []) {
+      const hit = M.furniture.some(x => within(x.storeyElevation, z, expect.storeyTolerance ?? 1));
+      add("furniture:" + z, hit, hit ? `${fmtTr(m(z))} m katında bir mobilya var.` : `${fmtTr(m(z))} m katında mobilya yok. Donatıyı o katın planında yerleştirin (ya da seviyesini o kata çevirin).`, hit ? `A furniture element on the storey at ${fmt(m(z))} m.` : `No furniture on the storey at ${fmt(m(z))} m. Place the component in that level's plan (or change its level to it).`);
+    }
+  }
+
+  // floors (roof slabs not counted)
+  if (expect.slabs) {
+    const n = M.slabs.filter(x => !roofSlabIds.has(x.id)).length;
+    add("slabs", n >= expect.slabs.min, n >= expect.slabs.min ? `${n} döşeme var.` : `Dosyada ${n} döşeme var, görev ${expect.slabs.min} ister.`, n >= expect.slabs.min ? `${n} floor${n === 1 ? "" : "s"}.` : `The file has ${n} floor${n === 1 ? "" : "s"}; the task asks for ${expect.slabs.min}.`);
+  }
+
+  // the roof: one IfcRoof, its form, its pitch
+  if (expect.roof) {
+    const R = expect.roof, n = M.roofs.length;
+    add("roof", n === R.count, n === R.count ? `${n} çatı (IfcRoof) var.` : `Dosyada ${n} çatı (IfcRoof) var, görev ${R.count} ister.` + (n ? " Çatıyı tek bir izdüşüm çatısı olarak yapın." : " Çatı başka bir sınıfla (bir döşeme gibi) yazılmış ya da dışa aktarılmamış olabilir."),
+      n === R.count ? `${n} roof (IfcRoof).` : `The file has ${n} roof${n === 1 ? "" : "s"} (IfcRoof); the task asks for ${R.count}.` + (n ? " Make the roof as one footprint roof." : " The roof may have been written as another class (such as a slab), or not exported."));
+    const r = M.roofs[0];
+    if (r && R.form) {
+      const ok = r.predefined === R.form, faces = r.parts.length;
+      add("roof:form", ok, ok ? `Çatının biçimi ${R.form}.` : `Çatının biçimi ${r.predefined ?? "yazılmamış"}, görev ${R.form} ister.` + (faces ? ` Çatı ${faces} parçadan oluşuyor.` : "") + " Kısa kenarların eğim vermemesi gerekir: iki karşılıklı kenar eğim verir, ikisi vermez. Bazı programlar biçimi hiç yazmaz.",
+        ok ? `The roof's form is ${R.form}.` : `The roof's form is ${r.predefined ?? "not written"}; the task asks for ${R.form}.` + (faces ? ` The roof has ${faces} parts.` : "") + " The short edges must not define a slope: two opposite edges define it, the other two do not. Some programs do not write the form at all.", "warning");
+    }
+    if (r && R.pitch != null) {
+      if (!r.pitches.length) add("roof:pitch", false, "Çatının eğimi (PitchAngle) dosyada yok; eğim denetlenmedi. Dışa aktarma ayarlarında ortak özellik kümelerini açın.", "The roof's pitch (PitchAngle) is not in the file; the pitch was not checked. Turn on the common property sets in the export settings.", "warning");
+      else { const ok = r.pitches.every(v => within(v, R.pitch, R.pitchTolerance ?? 0.5)), list = r.pitches.map(v => fmt(v, 1));
+        add("roof:pitch", ok, ok ? `Çatının eğimi ${R.pitch}°.` : `Çatı parçalarının eğimi ${list.join(", ").replace(/\./g, ",")}°; görev ${R.pitch}° ister.` + (M.facts.angleUnitKnown ? "" : " (Açı birimi okunamadı; radyan varsayıldı.)"), ok ? `The roof's pitch is ${R.pitch}°.` : `The roof parts' pitches are ${list.join(", ")}°; the task asks for ${R.pitch}°.` + (M.facts.angleUnitKnown ? "" : " (No plane angle unit found; radians assumed.)"), "warning"); }
+    }
+  }
+
+  // walls whose top follows the roof: the gable walls rise above the eaves walls
+  if (expect.attachedWalls) {
+    const A = expect.attachedWalls, hs = M.walls.map(w => w.height);
+    if (!M.walls.length) add("attached", false, "Dosyada duvar yok.", "There are no walls in the file.");
+    else if (hs.some(x => x == null)) add("attached", false, "Duvarların yüksekliği dosyadan okunamadı; duvarların çatıya bağlanması denetlenmedi.", "The walls' heights could not be read from the file; whether they are attached to the roof was not checked.", "warning");
+    else {
+      const tol = A.tolerance ?? 2, low = hs.filter(x => within(x, A.low, tol)).length, high = hs.filter(x => x >= A.highMin && x <= A.highMax).length;
+      const ok = low === A.lowCount && high === A.highCount, list = (tr) => hs.map(x => (tr ? fmtTr(x, 0) : fmt(x, 0))).join(", ");
+      let tr = ok ? `${A.lowCount} duvar ${A.low} cm, ${A.highCount} duvar çatıya kadar yükseliyor (${list(true)} cm).` : `Duvar yükseklikleri ${list(true)} cm; görev ${A.lowCount} duvarın ${A.low} cm (saçak duvarları), ${A.highCount} duvarın çatının altına kadar (${A.highMin} ile ${A.highMax} cm arası) yükselmesini ister.`;
+      let en = ok ? `${A.lowCount} walls are ${A.low} cm, ${A.highCount} rise to the roof (${list()} cm).` : `The wall heights are ${list()} cm; the task asks for ${A.lowCount} walls of ${A.low} cm (the eaves walls) and ${A.highCount} walls rising to the underside of the roof (between ${A.highMin} and ${A.highMax} cm).`;
+      if (!ok && high === 0) { tr += " Üçgen alınlık duvarlarının üstünü çatıya bağlama adımını atlamış olabilirsiniz."; en += " You may have skipped attaching the tops of the gable walls to the roof."; }
+      else if (!ok && high > A.highCount) { tr += " Saçak duvarları da yükselmiş: çatının uzun kenarları eğim vermeli, yalnız kısa kenardaki duvarlar bağlanmalı."; en += " The eaves walls rose too: the roof's long edges should define the slope, and only the walls on the short edges be attached."; }
+      add("attached", ok, tr, en);
+    }
+  }
 
   const ok = results.every(r => r.ok || r.severity === "warning");
   return { ok, results, facts: M.facts, model: M };

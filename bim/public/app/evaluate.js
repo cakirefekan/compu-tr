@@ -1,6 +1,6 @@
 // Parameters -> values -> geometry -> derived values, in one pass (p1-spec.md §4). Pure; runs in node.
 //   evaluate(p, prev?) -> {project, values(id), typeValues(typeId), geom(id), room(id), faces(wallId),
-//                           boundaryAt(level, point), issues: [{id, severity, key, args}]}
+//                           boundaryAt(level, point), wallBoundaryAt(level, point), issues: [{id, severity, key, args}]}
 // geom(id) = {solids: [{mesh, material, part}], plan: {...}, cuts, bbox, ...per category}; prev: the evaluation of
 // an earlier project, returned as it is when the project is the same object.
 import * as Mo from "./model.js";
@@ -143,6 +143,11 @@ export function evaluate(p, prev) {
     return { bodies, lines };
   };
   const cache = new Map(), boundaryAt = (levelId, point) => { if (!cache.has(levelId)) { const b = bounding(levelId); cache.set(levelId, roomPlan(b.bodies, b.lines)); } return cache.get(levelId).find(point); };
+  // the automatic ceiling's loop: the same finder without room separation lines (the verified behaviour,
+  // lessons/02-openings-ceilings-components/sources.md A3)
+  const wallCache = new Map(), wallBoundaryAt = (levelId, point) => { if (!wallCache.has(levelId)) wallCache.set(levelId, roomPlan(bounding(levelId).bodies, [])); return wallCache.get(levelId).find(point); };
+  // two rooms in one enclosed region (after a separation line is deleted, say): each carries a warning (our own rule)
+  const shared = new Map();
   for (const r of by("room")) {
     const v = V(r.id), loop = boundaryAt(v.level, r.geom.point), zbase = lev(v.level) + v.baseOffset;
     let ztop = lev(v.upperLimit) + v.limitOffset;
@@ -151,6 +156,7 @@ export function evaluate(p, prev) {
     const h = Math.max(0, ztop - zbase);
     v.enclosed = !!loop; v.area = loop ? loop.area : 0; v.perimeter = loop ? loop.perimeter : 0; v.volume = v.area * h; v.height = h;
     if (!loop) issue(r.id, "warning", "issue.NOT_ENCLOSED");
+    else { const k = v.level + "|" + loop.loop.map(q => q.join(",")).join(";"), o = shared.get(k); if (o) { issue(r.id, "warning", "issue.ROOM_SHARED", { number: o.number }); if (!o.told) { issue(o.id, "warning", "issue.ROOM_SHARED", { number: String(v.number) }); o.told = true; } } else shared.set(k, { id: r.id, number: String(v.number) }); }
     rooms.set(r.id, { loop: loop ? loop.loop : null, holes: loop ? loop.holes : [], area: v.area, perimeter: v.perimeter, volume: v.volume, enclosed: !!loop, z0: zbase, z1: zbase + h });
     put(r.id, { plan: { outline: loop ? loop.loop : null, holes: loop ? loop.holes : [], point: r.geom.point }, z0: zbase, z1: zbase + h });
   }
@@ -165,7 +171,7 @@ export function evaluate(p, prev) {
     geom: (id) => geoms.get(id) || EMPTY,
     room: (id) => rooms.get(id) || null,
     faces: (id) => faces.get(id) || null,
-    boundaryAt,
+    boundaryAt, wallBoundaryAt,
     issuesOf: (id) => issues.filter(i => i.id === id),
   };
 }

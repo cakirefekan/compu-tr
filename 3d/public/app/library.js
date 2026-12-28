@@ -98,12 +98,15 @@ const LEAF = "#5d8c45", LEAF_LIGHT = "#7aa65a", BARK = "#6e5039", CONIFER = "#3d
 const STONE = "#d9d4cb";
 const CERAMIC = "#f5f6f5", WOOD = "#b98a5e", DARK = "#5b4636", WHITE = "#eeeae2", FRAME = "#e9ecef", GLASS = "#9fd0ee", METAL = "#8a8f99", FABRIC = "#6f8fae", GREEN = "#5f9a52";
 
+// the counts an item's maker keeps between limits (a formula's result is held to them too, attrs.js solve)
+export const LIMITS = { window: { panes: [1, 6] }, sofa: { seats: [1, 5] }, wardrobe: { doors: [1, 4] }, shelf: { shelves: [2, 12] }, counter: { doors: [1, 8] }, stairs: { steps: [2, 60] }, wallcab: { doors: [1, 6] } };
+const lim = (type, key, v) => { const [lo, hi] = LIMITS[type][key]; return Math.max(lo, Math.min(hi, Math.round(v))); };
 export const ITEMS = {
   window: {
     // sill: from the finished floor; floor: how much higher that is than the storey's level (0 until it is laid)
     kind: "wall", params: { width: 120, height: 120, sill: 90, frame: 6, depth: 20, panes: 2, out: 0, floor: 0 },
     make({ width: w, height: h, frame: t, depth: d, panes, out = 0 }) {
-      const n = Math.max(1, Math.min(6, Math.round(panes))), fd = Math.min(d, 8), y0 = -fd / 2;
+      const n = lim("window", "panes", panes), fd = Math.min(d, 8), y0 = -fd / 2;
       const bars = [block(-w / 2, y0, 0, w, fd, t), block(-w / 2, y0, h - t, w, fd, t), block(-w / 2, y0, t, t, fd, h - 2 * t), block(w / 2 - t, y0, t, t, fd, h - 2 * t)];
       const inner = (w - 2 * t - (n - 1) * t) / n;
       for (let i = 1; i < n; i++) bars.push(block(-w / 2 + t + i * inner + (i - 1) * t, y0, t, t, fd, h - 2 * t));
@@ -185,7 +188,7 @@ export const ITEMS = {
   sofa: {
     kind: "floor", params: { width: 200, depth: 90, height: 80, seats: 3 },
     make({ width: w, depth: d, height: h, seats }) {
-      const n = Math.max(1, Math.min(5, Math.round(seats))), arm = 18, base = 20, seatH = 42;
+      const n = lim("sofa", "seats", seats), arm = 18, base = 20, seatH = 42;
       const cw = (w - 2 * arm) / n, cushions = [];
       for (let i = 0; i < n; i++) cushions.push(block(-w / 2 + arm + i * cw + 0.5, -d / 2 + 2, base, cw - 1, d - 22, seatH - base));
       return [
@@ -210,7 +213,7 @@ export const ITEMS = {
   wardrobe: {
     kind: "floor", params: { width: 120, depth: 60, height: 210, doors: 2 },
     make({ width: w, depth: d, height: h, doors }) {
-      const n = Math.max(1, Math.min(4, Math.round(doors))), dw = w / n, fronts = [], handles = [];
+      const n = lim("wardrobe", "doors", doors), dw = w / n, fronts = [], handles = [];
       for (let i = 0; i < n; i++) {
         fronts.push(block(-w / 2 + i * dw + 0.3, -d / 2 - 2.2, 8, dw - 0.6, 2, h - 9));
         const hx = -w / 2 + i * dw + (i % 2 ? 5 : dw - 5);
@@ -226,7 +229,7 @@ export const ITEMS = {
   shelf: {
     kind: "floor", params: { width: 90, depth: 30, height: 180, shelves: 5 },
     make({ width: w, depth: d, height: h, shelves }) {
-      const n = Math.max(2, Math.min(12, Math.round(shelves))), t = 2;
+      const n = lim("shelf", "shelves", shelves), t = 2;
       const boards = [block(-w / 2, -d / 2, 0, t, d, h), block(w / 2 - t, -d / 2, 0, t, d, h), block(-w / 2 + t, d / 2 - 1, 0, w - 2 * t, 1, h)];
       for (let i = 0; i < n; i++) boards.push(block(-w / 2 + t, -d / 2, (i * (h - t)) / (n - 1), w - 2 * t, d - 1, t));
       return [{ part: "body", mesh: join(boards), color: WOOD }];
@@ -235,7 +238,7 @@ export const ITEMS = {
   counter: {
     kind: "floor", params: { width: 240, depth: 60, height: 90, doors: 4 },
     make({ width: w, depth: d, height: h, doors }) {
-      const n = Math.max(1, Math.min(8, Math.round(doors))), dw = w / n, fronts = [], handles = [];
+      const n = lim("counter", "doors", doors), dw = w / n, fronts = [], handles = [];
       for (let i = 0; i < n; i++) {
         fronts.push(block(-w / 2 + i * dw + 0.3, -d / 2 - 2.2, 10, dw - 0.6, 2, h - 14));
         handles.push(block(-w / 2 + i * dw + dw / 2 - 8, -d / 2 - 4, h - 12, 16, 2, 1.5));
@@ -252,7 +255,7 @@ export const ITEMS = {
     // floor to floor of a 3.00 storey: 17 risers of 17.6 (the sized stair in recipes.js works them out)
     kind: "floor", params: { width: 100, rise: 300, run: 28, steps: 17 },
     make({ width: w, rise, run, steps }) {
-      const n = Math.max(2, Math.min(60, Math.round(steps)));
+      const n = lim("stairs", "steps", steps);
       return [{ part: "steps", mesh: solidStairs(w, run, rise / n, n), color: "#c8c2b6" }];
     },
   },
@@ -339,7 +342,7 @@ export const ITEMS = {
     // hung on the wall: its bottom 145 over the floor (55 over a 90 worktop), 35 deep
     kind: "floor", params: { width: 120, depth: 35, height: 70, doors: 2, at: 145 },
     make({ width: w, depth: d, height: h, doors, at }) {
-      const n = Math.max(1, Math.min(6, Math.round(doors))), dw = w / n, z = at;
+      const n = lim("wallcab", "doors", doors), dw = w / n, z = at;
       return [
         { part: "body", mesh: block(-w / 2, -d / 2 + 2, z, w, d - 2, h), color: WHITE },
         { part: "doors", mesh: join(Array.from({ length: n }, (_, i) => block(-w / 2 + i * dw + 0.3, -d / 2, z + 0.3, dw - 0.6, 2, h - 0.6))), color: "#c9d3dc" },

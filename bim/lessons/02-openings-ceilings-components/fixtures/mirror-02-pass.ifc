@@ -1,0 +1,76 @@
+ISO-10303-21;
+HEADER;
+/* A hand-written IFC4 file: lesson 02's mirror model as the checker expects it (bim/public/app/check/ifccheck.js,
+   checkLesson with ../expect.json). Lengths in millimetres. Only what the checker reads is filled in: the walls,
+   floors and furniture carry no geometry; the wall opening and the ceiling carry an extrusion (the checker reads
+   their sizes and height). A test fixture, not a model to open in a viewer. Attribute positions: IFC4 ADD2 TC1
+   (sources.md, part C). */
+FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');
+FILE_NAME('mirror-02-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCPROJECT('2MxV8lCJn0dPuEwBqXyQ01',$,'L02',$,$,$,$,(#5),#2);
+#2=IFCUNITASSIGNMENT((#3,#4));
+#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);
+#4=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
+#5=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,#6,$);
+#6=IFCAXIS2PLACEMENT3D(#7,$,$);
+#7=IFCCARTESIANPOINT((0.,0.,0.));
+#8=IFCDIRECTION((0.,0.,1.));
+#10=IFCSITE('2MxV8lCJn0dPuEwBqXyQ02',$,'Site',$,$,#22,$,$,$,$,$,$,$,$);
+#11=IFCBUILDING('2MxV8lCJn0dPuEwBqXyQ03',$,'Room',$,$,#22,$,$,$,$,$,$);
+#12=IFCRELAGGREGATES('2MxV8lCJn0dPuEwBqXyQ04',$,$,$,#1,(#10));
+#13=IFCRELAGGREGATES('2MxV8lCJn0dPuEwBqXyQ05',$,$,$,#10,(#11));
+#14=IFCRELAGGREGATES('2MxV8lCJn0dPuEwBqXyQ06',$,$,$,#11,(#20,#21));
+#20=IFCBUILDINGSTOREY('2MxV8lCJn0dPuEwBqXyQ07',$,'Level 0',$,$,#22,$,$,$,0.);
+#21=IFCBUILDINGSTOREY('2MxV8lCJn0dPuEwBqXyQ08',$,'Level 1',$,$,#23,$,$,$,3000.);
+#22=IFCLOCALPLACEMENT($,#6);
+#23=IFCLOCALPLACEMENT($,#24);
+#24=IFCAXIS2PLACEMENT3D(#25,$,$);
+#25=IFCCARTESIANPOINT((0.,0.,3000.));
+#30=IFCWALL('2MxV8lCJn0dPuEwBqXyQ10',$,'Wall S',$,$,#22,$,'1',.STANDARD.);
+#31=IFCWALL('2MxV8lCJn0dPuEwBqXyQ11',$,'Wall E',$,$,#22,$,'2',.STANDARD.);
+#32=IFCWALL('2MxV8lCJn0dPuEwBqXyQ12',$,'Wall N',$,$,#22,$,'3',.STANDARD.);
+#33=IFCWALL('2MxV8lCJn0dPuEwBqXyQ13',$,'Wall W',$,$,#22,$,'4',.STANDARD.);
+#34=IFCRELCONTAINEDINSPATIALSTRUCTURE('2MxV8lCJn0dPuEwBqXyQ14',$,$,$,(#30,#31,#32,#33,#40,#50,#70),#20);
+#35=IFCRELCONTAINEDINSPATIALSTRUCTURE('2MxV8lCJn0dPuEwBqXyQ15',$,$,$,(#41,#71),#21);
+/* the wall opening: 1000 wide, 1200 high, through the 230 wall, sill 900 */
+#36=IFCAXIS2PLACEMENT2D(#37,$);
+#37=IFCCARTESIANPOINT((0.,0.));
+#38=IFCRECTANGLEPROFILEDEF(.AREA.,$,#36,1000.,230.);
+#39=IFCCARTESIANPOINT((2000.,0.,900.));
+#42=IFCAXIS2PLACEMENT3D(#39,$,$);
+#43=IFCEXTRUDEDAREASOLID(#38,#42,#8,1200.);
+#44=IFCSHAPEREPRESENTATION(#5,'Body','SweptSolid',(#43));
+#45=IFCPRODUCTDEFINITIONSHAPE($,$,(#44));
+#46=IFCOPENINGELEMENT('2MxV8lCJn0dPuEwBqXyQ16',$,'Opening',$,$,#22,#45,$,.OPENING.);
+#47=IFCRELVOIDSELEMENT('2MxV8lCJn0dPuEwBqXyQ17',$,$,$,#30,#46);
+/* two floors, and the shaft: one opening per element it cuts */
+#40=IFCSLAB('2MxV8lCJn0dPuEwBqXyQ18',$,'Floor L0',$,$,#22,$,$,.FLOOR.);
+#41=IFCSLAB('2MxV8lCJn0dPuEwBqXyQ19',$,'Floor L1',$,$,#23,$,$,.FLOOR.);
+#48=IFCOPENINGELEMENT('2MxV8lCJn0dPuEwBqXyQ20',$,'Shaft',$,$,#22,$,$,.OPENING.);
+#49=IFCOPENINGELEMENT('2MxV8lCJn0dPuEwBqXyQ21',$,'Shaft',$,$,#23,$,$,.OPENING.);
+#51=IFCOPENINGELEMENT('2MxV8lCJn0dPuEwBqXyQ22',$,'Shaft',$,$,#22,$,$,.OPENING.);
+#52=IFCRELVOIDSELEMENT('2MxV8lCJn0dPuEwBqXyQ23',$,$,$,#40,#48);
+#53=IFCRELVOIDSELEMENT('2MxV8lCJn0dPuEwBqXyQ24',$,$,$,#41,#49);
+#54=IFCRELVOIDSELEMENT('2MxV8lCJn0dPuEwBqXyQ25',$,$,$,#50,#51);
+/* the ceiling: placed 2600 above Level 0, 20 thick */
+#60=IFCCARTESIANPOINT((0.,0.,2600.));
+#61=IFCAXIS2PLACEMENT3D(#60,$,$);
+#62=IFCLOCALPLACEMENT(#22,#61);
+#63=IFCCARTESIANPOINT((115.,115.));
+#64=IFCCARTESIANPOINT((7885.,115.));
+#65=IFCCARTESIANPOINT((7885.,5885.));
+#66=IFCCARTESIANPOINT((115.,5885.));
+#67=IFCPOLYLINE((#63,#64,#65,#66,#63));
+#68=IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,#67);
+#69=IFCEXTRUDEDAREASOLID(#68,#6,#8,20.);
+#72=IFCSHAPEREPRESENTATION(#5,'Body','SweptSolid',(#69));
+#73=IFCPRODUCTDEFINITIONSHAPE($,$,(#72));
+#50=IFCCOVERING('2MxV8lCJn0dPuEwBqXyQ26',$,'Ceiling',$,$,#62,#73,$,.CEILING.);
+/* two pieces of furniture, one on each storey */
+#70=IFCFURNITURE('2MxV8lCJn0dPuEwBqXyQ27',$,'Table',$,$,#22,$,$,.TABLE.);
+#71=IFCFURNITURE('2MxV8lCJn0dPuEwBqXyQ28',$,'Cabinet',$,$,#23,$,$,.NOTDEFINED.);
+ENDSEC;
+END-ISO-10303-21;

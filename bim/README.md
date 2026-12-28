@@ -56,7 +56,7 @@ de kullanmaz. Yer tutucu sayfa yalnız vendor istemeyen modülleri yükler.
 public/app/
   strings.js i18n.js      TR (varsayılan) ve EN; her arayüz sözü ve hazır parametre adı
   params.js               parametre türleri, değer okuma/yazma, şablonların hazır parametreleri
-  formula.js              formül dili: ayrıştırıcı, birim denetimi, değerlendirme, bağımlılık ve döngü
+  formula.js              formül dili (compu.tr core'un core/formula.js'i; bu adres onu yeniden verir): ayrıştırıcı, birim denetimi, değerlendirme, bağımlılık ve döngü
   resolve.js              tip ve örnek değerleri (formüllerle, sırayla)
   library.js              sistem aileleri ve yüklenebilir aileler, malzemeler
   model.js                proje ve bütün düzenlemeler (değişmez veri; yeni proje döner)
@@ -88,8 +88,14 @@ public/app/
   tools.js                araçlar: seç; duvar (çizgi zinciri, dikdörtgen); kapı, pencere, boşluk (duvara tıkla); döşeme,
                           asma tavan, çatı, şaft (dikdörtgen, çokgen, duvarlardan, mahalden); merdiven, rampa, korkuluk
                           (çizerek ya da merdivende); mahal, ayırma çizgisi; kolon, donatı, aks; taşı, kopyala, döndür.
-                          Yakalama: duvar uçları ve ortaları, aks kesişimleri, çizimin noktaları, yatay/dikey, 5 cm;
-                          çizerken yazılan uzunluk + Enter
+                          Yakalama: duvar uçları ve ortaları, döşeme/tavan/çatı köşeleri, korkuluk noktaları, kolonlar,
+                          aks uçları ve kesişimleri, aks çizgisinin üstü, çizimin noktaları, yatay/dikey, 5 cm;
+                          çizerken yazılan uzunluk + Enter. p1b: "Yay" kutusu (başlangıç-bitiş-yarıçap yayı; düz
+                          parçalarla), "Çizgi seç" kipi (aks, duvar, ayırma çizgisi, döşeme kenarı), rampa "Sınır çiz",
+                          mahal "Yerleştirirken etiketle"; seçili elemanın tutamakları planda sürüklenir (uçlar,
+                          köşeler, yol noktaları; kenar ortasındaki daire nokta ekler); Shift yatay/dikey, Tab zincir
+                          ve yakalama noktaları, Boşluk çevirir; "Tuşlar" penceresi hepsini listeler
+  sketch.js               çizim araçlarının saf parçaları: yay, çizgilerden sınır, Shift kısıtı (node'da sınanır)
   ui/state.js             geçmiş (değişmez projeler), değerlendirme, kat, seçim, araç; çekirdeğin hatalarını dile çevirir
   ui/main.js              kabuk: üst çubuk, kısayollar (Ctrl+Z, Ctrl+Shift+Z, Delete, Esc), tarayıcıda saklama
                           (localStorage "compu-bim:autosave", değişiklikten 1 sn sonra), dil ("compu-bim:lang", ?lang=en)
@@ -109,56 +115,77 @@ a→b'nin solundadır); yeni duvarın üstü bir üst kata bağlanır (varsa); �
 döşemesini de kessin); "duvarlardan" çatı duvarların üst seviyesine oturur. Sistem ailelerine formül girilmez (çekirdek
 kuralı); formüller yüklenebilir ailelerin tip düzenleyicisinde, "Aile parametreleri ve formüller" sekmesindedir.
 
-Tarayıcı denetimleri (kendi Chrome'ları ve, adres verilmezse, kendi php sunucuları: smoke 8272, tools 8273):
+Tarayıcı denetimleri (kendi Chrome'ları ve, adres verilmezse, kendi php sunucuları: smoke 8272, tools 8273,
+editing 8281, objectives 8282):
 
 ```
 node --experimental-websocket bim/tests/bench/smoke.mjs [http://localhost:PORT] [resim klasörü]
 node --experimental-websocket bim/tests/bench/tools.mjs [http://localhost:PORT] [resim klasörü]
+node --experimental-websocket bim/tests/bench/editing.mjs [http://localhost:PORT] [resim klasörü]
+node --experimental-websocket bim/tests/bench/objectives.mjs [http://localhost:PORT] [resim klasörü]
+node --experimental-websocket bim/tests/bench/lessons-b.mjs [http://localhost:PORT] [resim klasörü]
+node --experimental-websocket bim/tests/bench/close.mjs [http://localhost:PORT] [resim klasörü]
 ```
 
 `smoke.mjs` arayüzden iki katlı küçük bir model kurar, duvar tipinin kalınlığını değiştirip bütün örneklerin
 değiştiğini, tek duvarda örnek parametresini, formülü (yanlışı reddedilir, yeri işaretli), duvarı kesen kapıyı,
 mahalin alanını, dil değişince durumun korunduğunu, geri al/yineleyi, proje dosyasını ve IFC'yi (`tests/step.mjs`
-STEP denetimi) sınar; konsolda hata olmamalı. `tools.mjs` her aracı bir kez kullanır.
+STEP denetimi) sınar; konsolda hata olmamalı. `tools.mjs` her aracı bir kez kullanır. `editing.mjs` sürüklemeyi,
+yayı, çizgi seçmeyi, Shift ve Tab'ı, sınırla rampayı, etiketsiz mahali, Boşluk ile çevirmeyi ve Tuşlar penceresini;
+`objectives.mjs` öbürlerinin yapmadığı P1 hedeflerini (her denetim hedefin kimliğiyle başlar) arayüzden yapar.
+`lessons-b.mjs` 05–07 derslerinin öğreticilerini adım adım izler; `close.mjs` gözden geçirmelerin ve derslerin
+istediklerini (aşağıda) ve denetim sayfasının ders seçimini sınar.
+`coverage.json` her P1 hedefini hem bir çekirdek testine hem bir tarayıcı denetimine bağlar
+(`objectives.test.mjs` ikisini de ister).
 
-## P1'in durumu (gözden geçirmelerden sonra)
+## P1'in durumu
 
-P1 tamam sayılır: çekirdek, arayüz ve ilk ders (`lessons/01-levels-types/`, TR ve EN; ayna görevi ve IFC4 denetleyicisi
-`public/app/check/`). İki bağımsız gözden geçirmenin bulduklarından düzeltilenler:
+P1'in "bitti" çizgisi aşıldı: her P1 hedefi araçta yapılır (`tests/objectives.test.mjs`, `tests/coverage.json`: her
+hedef bir çekirdek testine ve bir tarayıcı denetimine bağlı) ve her birinin bir öğreticisi, bir ayna görevi ve en az
+dört sorusu var (`tests/lesson-coverage.test.mjs`). Dersler: `lessons/` (01, 02, 03, 05, 06, 07; 04 yok, nedeni ve
+bütün kapsama tablosu `lessons/README.md`'de). 3–5 öğrenciyle pilot başlayabilir; BimApp gelen gerçek bir IFC
+dosyası henüz denetlenmedi (BimApp IFC yazışına bağlı denetimler uyarıdır).
 
-- Yerleştirilen biçim sonradan değişir: özelliklerde **Biçim** bloğu (`model.js` `reshape`): duvar, merdiven, rampa,
-  aks, ayırma çizgisi uçları; döşeme, tavan, şaft sınırının ve elle çizilen korkuluk yolunun noktaları (değiştir,
-  araya ekle, sil); kolon, donatı, mahal noktası. Çatının her kenarı ayrı ayrı eğim verir / vermez, eğimi ve saçağı
-  ayrıdır (`setRoofEdge`): beşik ve tek eğimli çatı arayüzden yapılır. Döşeme ve çatı "duvarlardan" kipinde
-  "çekirdeğe kadar uzat" seçeneği vardır.
-- Formül hesaplanan bir değeri (lento yüksekliği gibi) kullanamaz (`DERIVED`); sayılar üslü yazılmaz (`1e-7` değil
-  `0.0000001`); okunamayan formül sessizce atlanmaz, uyarı verir, ve proje dosyası açılırken her formül modelin
-  kuralıyla denetlenir; uzunluklar ve açılar aralık denetiminden geçer (boyutlar > 0, çatı eğimi 0° ile 90° arası;
-  formülün verdiği aralık dışı değer varsayılana döner ve hata verir); `m`, `cm`, `mm`, `deg` parametre adı olamaz;
-  IFC'deki `compu_Parameters` adları dışa aktarma dilinden bağımsızdır (İngilizce etiketler).
-- Ders arayüzün gerçek sözcüklerini kullanır (`tests/lesson-contract.test.mjs` her kalın sözcüğü `strings.js` ile
-  karşılaştırır), duvarlar saat yönünde çizilir (dış katmanlar dışarıda), BimApp varsayılan oda alanı sınırı
-  (duvar bitmiş yüzü) birincil sayfadan doğrulandı; denetleyici örnek farkını (B aksındaki duvar +3,60'a çıkar),
-  mahal numarası ve adını da denetler, yalnız NetFloorArea'yı okur.
+Önceki turlardan (çekirdek, arayüz, ilk ders, p1b'nin sürükleme, yay, çizgi seçme, Shift/Tab/Esc/Boşluk, sınırla
+rampa, etiketsiz mahal) sonra, iki gözden geçirme ve derslerin bulduğu araç eksikleri için yapılanlar:
+
+- Kendiliğinden asma tavan mahal ayırma çizgilerini yok sayar (yalnız duvarlar; `evaluate.js` `wallBoundaryAt`).
+- Çizerken Backspace ve Delete seçimi silmez; imleç planın üstünde değilken Tab sayfanındır (araç çubuğu ve panel
+  klavyeyle gezilir).
+- Bağlantı bloğu birkaç duvarı birden bağlar; listeler "Kategori: Aile: Tip (Kat)" der.
+- Döşeme ve çatının "Duvarlardan" kipinde alt katın bu kata ulaşan duvarları soluk görünür ve seçilir.
+- Kapı, pencere ve duvar boşluğunun duvar boyunca yeri Biçim bloğunda yazılır (`reshape {t}`).
+- Döndür'de merkezden sonra açı yazılıp Enter'a basılır (saat yönünün tersine).
+- Kolonda **Akslarla taşınır** (başlangıçta açık): oturduğu akslar taşınınca, döndürülünce ya da uçları sürüklenince
+  kolon onlarla kalır.
+- Malzemeler proje ağacında çoğaltılır, yeniden adlandırılır, rengi değişir; yüklenebilir bir ailenin malzeme
+  parametresi tip editöründe örnek parametresi yapılabilir (geometri ve IFC örneğin malzemesini kullanır).
+- Aynı kapalı alandaki iki mahal uyarı verir.
+- Denetim sayfası (`public/app/check/`) bütün dersleri sunar (`?lesson=NN`); beklentileri `app/check/lessons.js`'de,
+  derslerin `expect.json`'larıyla aynıdır (`tests/lesson-checkpage.test.mjs`). Duvar boşluğu denetimi artık uyarıdır
+  (BimApp yazışı doğrulanmadı).
 
 Bilerek yapılmayanlar ve eksikler:
 
-- Biçim düzenleme planda sürükleyerek değil, yazılan koordinatlarla yapılır. Yay (arc), kavisli duvar ve klavye
-  değiştiricileri (Tab, Shift, Alt) yok. Kat seviyeleri yalnız "Katlar ve akslar" penceresinde düzenlenir (3B'de
-  seviye listesi yok; kesit ve görünüşte düzenleme P2 ile).
-- Ders sayısı bir: P1'deki hedeflerin çoğunun (1.1.c, 1.2.c, 1.3.b, 1.3.c, 1.4, 1.5.c, 1.6, 1.7.d, 1.8.a, 2.4.d)
-  dersi, ayna görevi ve sorusu henüz yok (`lessons/01-levels-types/README.md`). Sınava tam hazırlık için yol uzun.
+- Yay düz parçalarla tutulur (en çok 15°): kavisli duvar kısa düz duvarlardan bir zincirdir, gerçek eğri duvar yok
+  (IFC'de de düz duvarlar). Sürüklenen duvar ucu, ona bağlı duvarın ucunu sürüklemez (BimApp davranışı
+  doğrulanmadı). Rampa sınırı yalnız düz bir dikdörtgendir; rampa sahanlığı yok. Alt ve PageUp'ın BimApp işi
+  birincil bir sayfada bulunamadı (UNVERIFIED, `docs/behaviour-map.md` §10); araçta işleri yok. Kat seviyeleri
+  yalnız "Katlar ve akslar" penceresinde düzenlenir (kesit ve görünüşte düzenleme P2 ile).
+- Döndür'ün yazılan açısının yönü ve Akslarla taşınır'ın başlangıç değeri aracın kendi kuralıdır (BimApp sayfası
+  söylemiyor).
+- Ders numaralarında 04 yok; yeniden numaralama pilottan sonraya bırakıldı (`lessons/README.md`).
 - Tam liste: `docs/p1-spec.md` §12.
 
 Bütün denetimler (kendi sunucularınızla; 8095'i kullanmayın):
 
 ```
-for t in bim/tests/*.test.mjs; do node $t; done          # çekirdek, ders, denetleyici, marka, lisans, i18n
-for t in 3d/tests/*.test.mjs; do node $t; done           # 3d.compu.tr değişmedi
+for t in bim/tests/*.test.mjs; do node $t; done          # çekirdek, dersler, kapsama, denetleyici, marka, lisans, i18n
+for t in 3d/tests/*.test.mjs; do node $t; done
+node scripts/sync-core.mjs --check
 php -S localhost:8274 -t bim/public &                    # bim tarayıcı denetimleri
-node --experimental-websocket bim/tests/bench/smoke.mjs http://localhost:8274
-node --experimental-websocket bim/tests/bench/tools.mjs http://localhost:8274
-node bim/lessons/01-levels-types/check.mjs dosya.ifc en  # bir ayna görevi dosyasını denetler
+for b in smoke tools editing objectives lessons-b close; do node --experimental-websocket bim/tests/bench/$b.mjs http://localhost:8274; done
+node bim/lessons/02-openings-ceilings-components/check.mjs dosya.ifc en   # ya da tarayıcıda app/check/?lesson=02
 ```
 
 ## Yerelde

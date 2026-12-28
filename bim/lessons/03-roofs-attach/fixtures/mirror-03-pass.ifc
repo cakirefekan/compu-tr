@@ -1,0 +1,72 @@
+ISO-10303-21;
+HEADER;
+/* A hand-written IFC4 file: lesson 03's mirror model as the checker expects it (bim/public/app/check/ifccheck.js,
+   checkLesson with ../expect.json). Lengths in millimetres, plane angles in degrees (a conversion based unit). Two
+   eaves walls are extrusions 3000 high; the two gable walls are faceted boundary representations reaching 4856 (the
+   checker reads their z range). The roof aggregates two roof slabs with Pset_SlabCommon.PitchAngle. A test fixture,
+   not a model to open in a viewer. Attribute positions: IFC4 ADD2 TC1 (sources.md, part C). */
+FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');
+FILE_NAME('mirror-03-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCPROJECT('1MxV8lCJn0dPuEwBqXyQ01',$,'L03',$,$,$,$,(#5),#2);
+#2=IFCUNITASSIGNMENT((#3,#4,#90));
+#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);
+#4=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
+#90=IFCCONVERSIONBASEDUNIT(#91,.PLANEANGLEUNIT.,'DEGREE',#92);
+#91=IFCDIMENSIONALEXPONENTS(0,0,0,0,0,0,0);
+#92=IFCMEASUREWITHUNIT(IFCPLANEANGLEMEASURE(0.0174532925199433),#93);
+#93=IFCSIUNIT(*,.PLANEANGLEUNIT.,$,.RADIAN.);
+#5=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,#6,$);
+#6=IFCAXIS2PLACEMENT3D(#7,$,$);
+#7=IFCCARTESIANPOINT((0.,0.,0.));
+#8=IFCDIRECTION((0.,0.,1.));
+#10=IFCSITE('1MxV8lCJn0dPuEwBqXyQ02',$,'Site',$,$,#22,$,$,$,$,$,$,$,$);
+#11=IFCBUILDING('1MxV8lCJn0dPuEwBqXyQ03',$,'House',$,$,#22,$,$,$,$,$,$);
+#12=IFCRELAGGREGATES('1MxV8lCJn0dPuEwBqXyQ04',$,$,$,#1,(#10));
+#13=IFCRELAGGREGATES('1MxV8lCJn0dPuEwBqXyQ05',$,$,$,#10,(#11));
+#14=IFCRELAGGREGATES('1MxV8lCJn0dPuEwBqXyQ06',$,$,$,#11,(#20,#21));
+#20=IFCBUILDINGSTOREY('1MxV8lCJn0dPuEwBqXyQ07',$,'Level 0',$,$,#22,$,$,$,0.);
+#21=IFCBUILDINGSTOREY('1MxV8lCJn0dPuEwBqXyQ08',$,'Level 1',$,$,#23,$,$,$,3000.);
+#22=IFCLOCALPLACEMENT($,#6);
+#23=IFCLOCALPLACEMENT($,#24);
+#24=IFCAXIS2PLACEMENT3D(#25,$,$);
+#25=IFCCARTESIANPOINT((0.,0.,3000.));
+/* eaves walls: a 230 x 8000 extrusion, 3000 high */
+#30=IFCAXIS2PLACEMENT2D(#31,$);
+#31=IFCCARTESIANPOINT((0.,0.));
+#32=IFCRECTANGLEPROFILEDEF(.AREA.,$,#30,8000.,230.);
+#33=IFCEXTRUDEDAREASOLID(#32,#6,#8,3000.);
+#34=IFCSHAPEREPRESENTATION(#5,'Body','SweptSolid',(#33));
+#35=IFCPRODUCTDEFINITIONSHAPE($,$,(#34));
+/* gable walls: a boundary representation; only the points matter to the checker */
+#40=IFCCARTESIANPOINT((0.,0.,0.));
+#41=IFCCARTESIANPOINT((6000.,0.,0.));
+#42=IFCCARTESIANPOINT((6000.,0.,3000.));
+#43=IFCCARTESIANPOINT((3000.,0.,4856.));
+#44=IFCCARTESIANPOINT((0.,0.,3000.));
+#45=IFCPOLYLOOP((#40,#41,#42,#43,#44));
+#46=IFCFACEOUTERBOUND(#45,.T.);
+#47=IFCFACE((#46));
+#48=IFCCLOSEDSHELL((#47));
+#49=IFCFACETEDBREP(#48);
+#50=IFCSHAPEREPRESENTATION(#5,'Body','Brep',(#49));
+#51=IFCPRODUCTDEFINITIONSHAPE($,$,(#50));
+#60=IFCWALL('1MxV8lCJn0dPuEwBqXyQ10',$,'Wall S',$,$,#22,#35,'1',.STANDARD.);
+#61=IFCWALL('1MxV8lCJn0dPuEwBqXyQ11',$,'Wall E',$,$,#22,#51,'2',.STANDARD.);
+#62=IFCWALL('1MxV8lCJn0dPuEwBqXyQ12',$,'Wall N',$,$,#22,#35,'3',.STANDARD.);
+#63=IFCWALL('1MxV8lCJn0dPuEwBqXyQ13',$,'Wall W',$,$,#22,#51,'4',.STANDARD.);
+#64=IFCSLAB('1MxV8lCJn0dPuEwBqXyQ14',$,'Floor L0',$,$,#22,$,$,.FLOOR.);
+#65=IFCRELCONTAINEDINSPATIALSTRUCTURE('1MxV8lCJn0dPuEwBqXyQ15',$,$,$,(#60,#61,#62,#63,#64),#20);
+/* the roof: one IfcRoof aggregating its two slopes */
+#70=IFCROOF('1MxV8lCJn0dPuEwBqXyQ16',$,'Roof',$,$,#23,$,$,.GABLE_ROOF.);
+#71=IFCSLAB('1MxV8lCJn0dPuEwBqXyQ17',$,'Roof 1',$,$,#23,$,$,.ROOF.);
+#72=IFCSLAB('1MxV8lCJn0dPuEwBqXyQ18',$,'Roof 2',$,$,#23,$,$,.ROOF.);
+#73=IFCRELAGGREGATES('1MxV8lCJn0dPuEwBqXyQ19',$,$,$,#70,(#71,#72));
+#74=IFCRELCONTAINEDINSPATIALSTRUCTURE('1MxV8lCJn0dPuEwBqXyQ20',$,$,$,(#70),#21);
+#75=IFCPROPERTYSINGLEVALUE('PitchAngle',$,IFCPLANEANGLEMEASURE(30.),$);
+#76=IFCPROPERTYSET('1MxV8lCJn0dPuEwBqXyQ21',$,'Pset_SlabCommon',$,(#75));
+#77=IFCRELDEFINESBYPROPERTIES('1MxV8lCJn0dPuEwBqXyQ22',$,$,$,(#71,#72),#76);
+ENDSEC;
+END-ISO-10303-21;

@@ -12,12 +12,13 @@ import { S, on, load, project, commit, undo, redo, canUndo, canRedo, notify, att
 import { h, $, download, lastDownload } from "./dom.js";
 import { createPlan } from "../plan.js";
 import { createView } from "../view3d.js";
-import { createTools, TOOLS, GROUPS, typesFor, typeToPlace, modeOf } from "../tools.js";
+import { createTools, TOOLS, GROUPS, typesFor, typeToPlace, modeOf, arcAllowed } from "../tools.js";
 import { renderProperties } from "./properties.js";
 import { renderBrowser } from "./browser.js";
 import { openTypeEditor, isOpen as typeEditorOpen, refresh as refreshTypeEditor } from "./typeeditor.js";
 import { openLevels, isOpen as levelsOpen, refresh as refreshLevels } from "./levels.js";
 import { fullTypeName } from "./fields.js";
+import { LOCATION_LINES } from "../params.js";
 
 const SAVE = "compu-bim:autosave", LANG = "compu-bim:lang";
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
@@ -64,6 +65,14 @@ function toolbar() {
   // (from walls: the boundary on the walls' outer finish faces, or on their outer core faces)
   if ((S.tool === "roof" || S.tool === "floor") && modeOf(S.tool) === "walls") kids.push(h("label", { class: "inline" },
     h("input", { type: "checkbox", "data-key": "toCore", checked: !!S.toCore, onchange: (e) => { S.toCore = e.target.checked; } }), h("span", {}, t("ui.toCore"))));
+  // (a new wall's location line, chosen before drawing; it is the wall's instance parameter afterwards)
+  if (S.tool === "wall") kids.push(h("label", { class: "inline" }, h("span", { class: "quiet" }, t("param.locationLine")),
+    h("select", { "data-key": "placeLocationLine", onchange: (e) => { S.locationLine = e.target.value; } }, LOCATION_LINES.map(o => h("option", { value: o, selected: (S.locationLine || "wallCenter") === o }, t("choice." + o))))));
+  // (the next piece of a line, polygon or railing sketch as a start-end-radius arc)
+  if (arcAllowed(S.tool, modeOf(S.tool))) kids.push(h("label", { class: "inline", title: t("ui.arcTitle") },
+    h("input", { type: "checkbox", "data-key": "arc", checked: !!S.arc, onchange: (e) => { S.arc = e.target.checked; tools.dropArc(); } }), h("span", {}, t("ui.arc"))));
+  if (S.tool === "room") kids.push(h("label", { class: "inline" },
+    h("input", { type: "checkbox", "data-key": "roomTag", checked: S.roomTag !== false, onchange: (e) => { S.roomTag = e.target.checked; } }), h("span", {}, t("ui.tagOnPlace"))));
   if (S.tool !== "select") kids.push(h("span", { class: "grow" }),
     h("button", { type: "button", class: "btn small", "data-act": "finish", onclick: () => tools.finish() }, t("ui.finish")),
     h("button", { type: "button", class: "btn small ghost", "data-act": "cancel-tool", onclick: () => tools.setTool("select") }, t("ui.cancel")));
@@ -105,6 +114,15 @@ $("#new").onclick = () => { commit(M.createProject({ lang: lang() }), { select: 
 $("#save").onclick = () => { const p = project(); download(fileSlug(p.name, "proje") + ".json", toJSON(p), "application/json"); };
 $("#ifc").onclick = () => { const p = project(); try { download(fileSlug(p.name, "proje") + ".ifc", ifc(p, S.ev, { lang: lang() }), "application/x-step"); notify(t("ui.ifcDone")); } catch (e) { notify(message(e), "error"); } };
 $("#levels-btn").onclick = () => openLevels();
+// the keys the tool answers to (Esc, Shift, Tab, Space, Enter, Delete, undo/redo), listed in a small dialog
+const KEYS = ["esc", "shift", "shiftClick", "tab", "space", "enter", "drag", "del", "undo", "note"];
+function openKeys() {
+  const d = $("#keys");
+  d.replaceChildren(h("form", { method: "dialog" }, h("header", {}, h("h2", {}, t("ui.keys.title")), h("button", { class: "btn ghost close", value: "close", "aria-label": t("ui.cancel") }, "×")),
+    h("ul", { class: "keys-list" }, KEYS.map(k => h("li", { "data-keyrow": k }, t(`ui.keys.${k}`))))));
+  d.showModal();
+}
+$("#keys-btn").onclick = () => openKeys();
 $("#fit").onclick = () => { plan.fit(project(), S.ev, S.level); view.fit(); };
 const picker = $("#open-file");
 $("#open").onclick = () => picker.click();
@@ -127,12 +145,22 @@ window.addEventListener("keydown", (e) => {
   if (mod && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && e.key.toLowerCase() === "y" && !typing) { e.preventDefault(); redo(); return; }
   if (typing) return;
-  if (e.key === " ") { $("#plan-svg").dataset.space = "1"; return; }
+  if (e.key === " " && e.target.tagName !== "BUTTON") { if (!e.repeat) { $("#plan-svg").dataset.space = "1"; spaceUsed = false; } e.preventDefault(); return; }
   if (tools.key(e)) { e.preventDefault(); return; }
   if (e.key === "Escape") { select([]); return; }
   if ((e.key === "Delete" || e.key === "Backspace") && S.sel.length) { e.preventDefault(); if (attempt(q => M.remove(q, S.sel))) select([]); }
 });
-window.addEventListener("keyup", (e) => { if (e.key === " ") delete $("#plan-svg").dataset.space; });
+let spaceUsed = false;
+$("#plan-svg").addEventListener("pointerdown", () => { if ($("#plan-svg").dataset.space) spaceUsed = true; }, true);
+window.addEventListener("keyup", (e) => {
+  if (e.key !== " " || !$("#plan-svg").dataset.space) return;
+  delete $("#plan-svg").dataset.space;
+  if (spaceUsed || typeEditorOpen() || levelsOpen() || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
+  // a tap: flip the selected element (a wall about its location line; a door or window: its facing)
+  const one = S.sel.length === 1 ? M.element(project(), S.sel[0]) : null;
+  if (one && one.category === "wall") attempt(q => M.flip(q, one.id));
+  else if (one && (one.category === "door" || one.category === "window")) attempt(q => M.flip(q, one.id, "facing"));
+});
 
 render("load");
 document.documentElement.dataset.ready = "1";

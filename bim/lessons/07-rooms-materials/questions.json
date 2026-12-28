@@ -1,0 +1,417 @@
+{
+ "lesson": "07-rooms-materials",
+ "note": {
+  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan Vendor sayfası); 'map' ilgili behaviour-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 28 December 2026); 'map' is the related section of behaviour-map.md. Questions marked 'scenario' test several ideas together."
+ },
+ "questions": [
+  {
+   "id": "L07-01",
+   "objective": "1.7.d",
+   "q": {
+    "tr": "Bir salonun içinde, araya duvar koymadan ayrı bir yemek bölümü (ayrı oda) istiyorsunuz. Hangi araç?",
+    "en": "You want a separate dining area (its own room) inside a living room, without a wall between them. Which tool?"
+   },
+   "options": {
+    "tr": [
+     "Bir duvar, Room Bounding kapalı",
+     "Bir döşeme",
+     "Bir kat seviyesi",
+     "Room Separation Line"
+    ],
+    "en": [
+     "A wall with Room Bounding off",
+     "A floor",
+     "A level",
+     "Room Separation Line"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Odayı sınırlayan bir eleman istenen sınırda yoksa ayırma çizgisi eklenir; Vendor örneği salondaki yemek bölümüdür (Add a Room Separation Line, About Room Separation Lines).",
+    "en": "When no room-bounding element exists at the desired boundary, add a separation line; Vendor example is a dining area within a living room (Add a Room Separation Line, About Room Separation Lines)."
+   },
+   "source": "sources.md#A57",
+   "map": "behaviour-map.md §6"
+  },
+  {
+   "id": "L07-02",
+   "objective": "1.7.d",
+   "q": {
+    "tr": "Alanda zaten bir oda varken içinden geçen bir ayırma çizgisi çiziyorsunuz. Odaya ne olur?",
+    "en": "A room already exists in the space and you sketch a separation line across it. What happens to the room?"
+   },
+   "options": {
+    "tr": [
+     "Hiçbir şey; çizgi yalnız sonraki odaları etkiler",
+     "Oda silinir",
+     "Oda ikiye bölünür ve iki oda olur",
+     "Sınırları yeni çizgiye uyar"
+    ],
+    "en": [
+     "Nothing; the line affects only later rooms",
+     "The room is deleted",
+     "The room is split into two rooms by itself",
+     "Its boundaries adjust to the new line"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Alanda zaten bir oda varsa oda sınırları yeni ayırma çizgilerine uyar; öteki yana bir oda eklenebilir (Add a Room Separation Line).",
+    "en": "If the space already contains a room, its boundaries adjust to the new lines; a room can be added on the other side (Add a Room Separation Line)."
+   },
+   "source": "sources.md#A57",
+   "map": "behaviour-map.md §6"
+  },
+  {
+   "id": "L07-03",
+   "objective": "1.7.d",
+   "q": {
+    "tr": "Mahal ayırma çizgileri hangi görünümlerde görünür?",
+    "en": "In which views are room separation lines visible?"
+   },
+   "options": {
+    "tr": [
+     "Plan ve 3B görünümlerde",
+     "Yalnız paftalarda",
+     "Yalnız kesitlerde",
+     "Hiçbir görünümde; görünmezler"
+    ],
+    "en": [
+     "Plan views and 3D views",
+     "Only on sheets",
+     "Only in sections",
+     "None; they are invisible"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Mahal ayırma çizgileri plan ve 3B görünümlerde görünür (About Room Separation Lines).",
+    "en": "Room separation lines are visible in plan views and 3D views (About Room Separation Lines)."
+   },
+   "source": "sources.md#A58",
+   "map": "behaviour-map.md §6"
+  },
+  {
+   "id": "L07-04",
+   "objective": "1.7.d",
+   "q": {
+    "tr": "İki oda arasındaki duvara bir kapı boşluğu açıyorsunuz ama oda alanlarının ayrı kalmasını istiyorsunuz. Vendor ne önerir?",
+    "en": "You cut a door opening in the wall between two rooms but want their areas to stay separate. What does Vendor suggest?"
+   },
+   "options": {
+    "tr": [
+     "Boşluğun içinden bir mahal ayırma çizgisi çizmek",
+     "Duvarı silmek",
+     "Odaları yeniden numaralamak",
+     "Kapıyı yerinde aile yapmak"
+    ],
+    "en": [
+     "Sketch a room separation line through the opening",
+     "Delete the wall",
+     "Renumber the rooms",
+     "Make the door an in-place family"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Duvarlara boşluk eklenip oda alanları ayrı kalsın isteniyorsa boşluklardan geçen ayırma çizgileri çizilmelidir (About Room Separation Lines).",
+    "en": "To keep separate room areas after adding openings to the walls, sketch room separation lines through the openings (About Room Separation Lines)."
+   },
+   "source": "sources.md#A58",
+   "map": "behaviour-map.md §6"
+  },
+  {
+   "id": "L07-05",
+   "objective": "1.7.d",
+   "q": {
+    "tr": "Bir mahal ayırma çizgisi oda alanı hesabında nasıl davranır?",
+    "en": "How does a room separation line behave in room area computation?"
+   },
+   "options": {
+    "tr": [
+     "Alanı iki katına çıkarır",
+     "Odayı sınırlayan bir elemandır, duvar gibi sınır verir ama kalınlığı yoktur",
+     "Hiç sayılmaz",
+     "Yalnız oda etiketini taşır"
+    ],
+    "en": [
+     "It doubles the area",
+     "It is room-bounding: it gives a boundary like a wall, but has no thickness",
+     "It is not counted at all",
+     "It only moves the room tag"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Mahal ayırma çizgileri varsayılan olarak odayı sınırlayan elemanlar arasındadır (About Room-Bounding Elements, About Room Separation Lines). (\"Kalınlığı yok\" dersin kendi okumasıdır: sayfalar çizgiyi mahal sınırlayan sayar ve ona bir kalınlık özelliği vermez.)",
+    "en": "Room separation lines are among the default room-bounding elements (About Room-Bounding Elements, About Room Separation Lines). (\"No thickness\" is the lesson's own reading: the pages call the line room-bounding and give it no thickness property.)"
+   },
+   "source": "sources.md#A59",
+   "map": "behaviour-map.md §6"
+  },
+  {
+   "id": "L07-06",
+   "objective": "1.7.d",
+   "q": {
+    "tr": "Room Separation Line aracı BimApp nerededir?",
+    "en": "Where is the Room Separation Line tool in BimApp?"
+   },
+   "options": {
+    "tr": [
+     "Architecture sekmesi › Room & Area paneli › Room açılır listesi",
+     "Insert sekmesi › Load Family",
+     "Manage sekmesi › Materials",
+     "Modify sekmesi › Rotate"
+    ],
+    "en": [
+     "Architecture tab › Room & Area panel › Room drop-down",
+     "Insert tab › Load Family",
+     "Manage tab › Materials",
+     "Modify tab › Rotate"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Architecture sekmesi, Room & Area paneli, Room açılır listesi (Room Separation Line) (Add a Room Separation Line).",
+    "en": "Architecture tab, Room & Area panel, Room drop-down (Room Separation Line) (Add a Room Separation Line)."
+   },
+   "source": "sources.md#A57",
+   "map": "behaviour-map.md §6"
+  },
+  {
+   "id": "L07-07",
+   "objective": "2.4.d",
+   "q": {
+    "tr": "Bir duvarın yalnız iç kaplama katmanının malzemesini değiştirmek istiyorsunuz. Nerede?",
+    "en": "You want to change the material of only a wall's interior finish layer. Where?"
+   },
+   "options": {
+    "tr": [
+     "Properties paletinde duvarın örnek özelliklerinde",
+     "Object Styles'ta duvar kategorisinde",
+     "Odanın özelliklerinde",
+     "Edit Type › Structure › Edit (Edit Assembly), o katmanın Material sütunu"
+    ],
+    "en": [
+     "The wall's instance properties in the Properties palette",
+     "Object Styles, the walls category",
+     "The room's properties",
+     "Edit Type › Structure › Edit (Edit Assembly), that layer's Material column"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Duvarda malzeme fiziksel bir parametredir: Edit Type, Structure için Edit, Edit Assembly'de katmanın Material sütunu (Apply a Material by Element Parameter).",
+    "en": "For a wall the material is a physical parameter: Edit Type, Edit for Structure, the layer's Material column in Edit Assembly (Apply a Material by Element Parameter)."
+   },
+   "source": "sources.md#A54",
+   "map": "behaviour-map.md §7"
+  },
+  {
+   "id": "L07-08",
+   "objective": "2.4.d",
+   "q": {
+    "tr": "Bir kapının malzeme parametresi bir tip parametresidir. Bu kapının malzemesini değiştirirseniz ne değişir?",
+    "en": "A door's material parameter is a type parameter. If you change it, what changes?"
+   },
+   "options": {
+    "tr": [
+     "Hiçbiri; tip parametresi değiştirilemez",
+     "O tipteki bütün kapılar",
+     "Yalnız seçili kapı",
+     "Projedeki bütün kapılar, her tipten"
+    ],
+    "en": [
+     "None; a type parameter cannot be changed",
+     "Every door of that type",
+     "Only the selected door",
+     "Every door in the project, of every type"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Tip malzeme parametresi Edit Type ile Type Properties'te değişir; tip özellikleri tipin bütün örneklerine uygulanır (Apply a Material by Element Parameter).",
+    "en": "A type material parameter is changed in Type Properties via Edit Type; type properties apply to all instances of the type (Apply a Material by Element Parameter)."
+   },
+   "source": "sources.md#A54",
+   "map": "behaviour-map.md §2"
+  },
+  {
+   "id": "L07-09",
+   "objective": "2.4.d",
+   "q": {
+    "tr": "Bir aile yazarı, malzemenin projede eleman eleman değiştirilebilmesini istiyor. Malzemeyi hangi tür aile parametresine bağlamalı?",
+    "en": "A family's author wants the material to be changeable element by element in the project. To which kind of family parameter should the material be linked?"
+   },
+   "options": {
+    "tr": [
+     "Bir kat seviyesine",
+     "Hiçbir parametreye; malzeme ailede sabittir",
+     "Bir örnek (instance) parametresine",
+     "Bir tip parametresine"
+    ],
+    "en": [
+     "A level",
+     "No parameter; the material is fixed in the family",
+     "An instance parameter",
+     "A type parameter"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Parametreyi yaparken, malzemeyi projede örnek ya da tip parametresiyle değiştirmek istemenize göre Instance ya da Type seçilir (Apply a Material by Family).",
+    "en": "When creating the parameter, choose Instance or Type depending on whether the material should change through instance or type parameters (Apply a Material by Family)."
+   },
+   "source": "sources.md#A55",
+   "map": "behaviour-map.md §2"
+  },
+  {
+   "id": "L07-10",
+   "objective": "2.4.d",
+   "q": {
+    "tr": "Projede olmayan yeni bir malzeme (koyu gri sıva) gerekiyor. Vendor önerdiği yol hangisi?",
+    "en": "You need a new material that is not in the project (a dark grey plaster). Which way does Vendor recommend?"
+   },
+   "options": {
+    "tr": [
+     "Sıfırdan bir malzeme yapmak, her zaman",
+     "Bir duvar tipini yeniden adlandırmak",
+     "Malzemeyi bir yüz boyamasıyla yapmak",
+     "Material Browser'da benzer bir malzemeyi çoğaltıp düzenlemek"
+    ],
+    "en": [
+     "Always make a material from scratch",
+     "Rename a wall type",
+     "Make the material by painting a face",
+     "Duplicate a similar material in the Material Browser and edit it"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Önerilen yöntem var olan benzer bir malzemeyi çoğaltıp adını ve öteki niteliklerini düzenlemektir (Create a Material).",
+    "en": "The recommended method is to duplicate an existing, similar material and edit its name and attributes (Create a Material)."
+   },
+   "source": "sources.md#A56",
+   "map": "behaviour-map.md §7"
+  },
+  {
+   "id": "L07-11",
+   "objective": "2.4.d",
+   "q": {
+    "tr": "Hangisi Vendor saydığı malzeme verme yollarından biri değildir?",
+    "en": "Which of these is not one of the ways Vendor lists for applying materials?"
+   },
+   "options": {
+    "tr": [
+     "Aileye göre",
+     "Eleman parametresiyle",
+     "Kat seviyesine göre",
+     "Kategori ya da alt kategoriye göre"
+    ],
+    "en": [
+     "By family",
+     "By element parameter",
+     "By level",
+     "By category or subcategory"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Liste: kategori/alt kategori, aile, eleman parametresi ve eleman geometrisinin yüzü (Paint aracı) (Apply Materials to Elements).",
+    "en": "The list: category/subcategory, family, element parameter, and face of the element geometry (Paint tool) (Apply Materials to Elements)."
+   },
+   "source": "sources.md#A53",
+   "map": "behaviour-map.md §7"
+  },
+  {
+   "id": "L07-12",
+   "objective": "2.4.d",
+   "q": {
+    "tr": "Bir elemanın malzemesi örnek parametresi. Onu nerede değiştirirsiniz?",
+    "en": "An element's material is an instance parameter. Where do you change it?"
+   },
+   "options": {
+    "tr": [
+     "Properties paletinde, Materials and Finishes altında",
+     "Edit Type'ın Type Properties penceresinde",
+     "Edit Assembly'de",
+     "Object Styles'ta"
+    ],
+    "en": [
+     "In the Properties palette, under Materials and Finishes",
+     "In the Type Properties dialog of Edit Type",
+     "In Edit Assembly",
+     "In Object Styles"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Malzeme örnek parametresiyse Properties paletinde Materials and Finishes altında bulunur (Apply a Material by Element Parameter).",
+    "en": "If the material is an instance parameter, it is under Materials and Finishes in the Properties palette (Apply a Material by Element Parameter)."
+   },
+   "source": "sources.md#A54",
+   "map": "behaviour-map.md §7"
+  },
+  {
+   "id": "L07-13",
+   "objective": "2.4.d",
+   "scenario": true,
+   "q": {
+    "tr": "Senaryo: bir projede 40 duvar aynı tipte; yalnız 4 banyo duvarının iç kaplaması seramik olacak. En doğru yol?",
+    "en": "Scenario: 40 walls of one type; only the 4 bathroom walls get a ceramic interior finish. The right way?"
+   },
+   "options": {
+    "tr": [
+     "4 duvarın örnek özelliklerinde katman malzemesini aramak",
+     "Duvarları silip seramik bir döşeme çizmek",
+     "Tipi çoğaltıp yeni tipin iç katmanına seramik vermek ve 4 duvarı yeni tipe çevirmek",
+     "Tipin iç katmanını seramik yapmak"
+    ],
+    "en": [
+     "Look for the layer material in the 4 walls' instance properties",
+     "Delete the walls and draw a ceramic floor",
+     "Duplicate the type, give the new type's interior layer ceramic, change the 4 walls to it",
+     "Make the type's interior layer ceramic"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Duvarın katman malzemesi tipin yapısındadır (fiziksel parametre); tipi değiştirmek 40 duvarın hepsini değiştirir (Apply a Material by Element Parameter; 4-explanation.md).",
+    "en": "A wall's layer material lives in the type's structure (a physical parameter); changing the type changes all 40 walls (Apply a Material by Element Parameter; 4-explanation.md)."
+   },
+   "source": "sources.md#A54",
+   "map": "behaviour-map.md §2"
+  },
+  {
+   "id": "L07-14",
+   "objective": "1.7.d",
+   "scenario": true,
+   "q": {
+    "tr": "Senaryo: açık planlı 10 × 6 m'lik bir alanı 6 m'den salon ve mutfak olarak ikiye ayırdınız. Sonra ayırma çizgisini 50 cm sola taşıyorsunuz. Ne olur?",
+    "en": "Scenario: you split an open 10 × 6 m space at 6 m into a living room and a kitchen. Then you move the separation line 50 cm to the left. What happens?"
+   },
+   "options": {
+    "tr": [
+     "Yalnız salonun alanı değişir",
+     "İki oda da silinir",
+     "Hiçbir şey; ayırma çizgisi taşınamaz",
+     "İki odanın alanı birden değişir; adları ve numaraları kalır"
+    ],
+    "en": [
+     "Only the living room's area changes",
+     "Both rooms are deleted",
+     "Nothing; a separation line cannot be moved",
+     "Both rooms' areas change at once; their names and numbers stay"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Ayırma çizgisi iki odanın ortak sınırıdır; sınır değişince ikisi de yeniden hesaplanır (Add a Room Separation Line; 4-explanation.md). (Ad ve numaraların kalması dersin kendi çıkarımıdır: bunlar mahallerin örnek özellikleridir, sınırın parçası değildir.)",
+    "en": "The separation line is the two rooms' shared boundary; when it changes, both are worked out again (Add a Room Separation Line; 4-explanation.md). (That names and numbers stay is the lesson's own reasoning: they are the rooms' instance properties, not part of the boundary.)"
+   },
+   "source": "sources.md#A57",
+   "map": "behaviour-map.md §6"
+  }
+ ]
+}

@@ -35,7 +35,7 @@ kullanmaz. Uzunluklar aksi yazılmadıkça santimetredir, Z yukarıdır.
 | `mesh.js` ve onu yükleyen her modül (`curve.js`, `shape.js`, `boolean.js`, `ifcstep.js`) | `vendor/three/three.module.js` (three.js; yalnız `ShapeUtils` ve `Vector2`) |
 | `boolean.js` | `vendor/manifold/manifold.js` ve `manifold.wasm` (manifold-3d, Apache-2.0; ilk `load()`'da) |
 | `pdf.js` | `vendor/liberation/LiberationSans-Regular.ttf`, `LiberationSans-Bold.ttf` (SIL OFL 1.1; ilk PDF'te; ya da `fonts` verilir) |
-| `units.js`, `zip.js`, `mp4.js`, `dxf.js`, `dxfout.js`, `plan2d.js`, `roofplan.js` | hiçbir şey |
+| `units.js`, `formula.js`, `zip.js`, `mp4.js`, `dxf.js`, `dxfout.js`, `plan2d.js`, `roofplan.js` | hiçbir şey |
 
 Bir site bunları kendi `public/vendor/`'ına ve Lisanslar sayfasına koyar.
 
@@ -101,6 +101,15 @@ IFC dosyasının sahneden bağımsız parçaları (IFC4, STEP metni). `globalId(
 metin aynı kimlik), `stepText(s)`, `stepOpt(s)` (en çok 255 harf, yoksa `$`), `stepNum(x)`, `stepList(list)`,
 `ringArea(ring)` (işaretli alan), `prism(mesh)` (bir dış çizginin dik çekilmişi ise `{outer, holes, z, h, area}`).
 Nesnelerin IFC varlıklarına eşlenmesi aracın kendisinindir (3d.compu.tr: `3d/public/app/ifc.js`).
+
+### formula.js
+Küçük bir formül dili (BIM aracının aile parametrelerinden; ayrıntısı `bim/docs/p1-spec.md` §3): `parse(text, {names})`,
+`check(ast, {kindOf, ...})` (boyut: `L0`..`L3`, `angle`, `bool`, `text`), `evaluate(ast, scope)`, `deps`, `order(defs)`
+(bağımlılık sırası ve döngüler), `canonical`, `display(ast, labelOf, lang)`, `compile(text, ctx)`, `toKind`, `valueOf`,
+`fmtNum`, `FormulaError` (`code`, `pos`, `len`, `args`), `FUNCTIONS`, `RESERVED`, `DIM` (tür -> boyut: length, area,
+volume, angle, number, integer, yesno, text). Uzunluk cm, açı derece; birimsiz sayı birimsizdir ("Genişlik + 10" UNITS
+hatasıdır, "10 cm" önerilir). İki araç kullanır: BIM aracı (`bim/public/app/formula.js` onu yeniden verir) ve
+3d.compu.tr'nin grup öznitelikleri (`3d/public/app/attrs.js`).
 
 ### zip.js
 Sıkıştırmasız .zip, UTF-8 adlarla: `zip([{name, data}], {date})` -> Uint8Array, `crc32`, `safeName(s)` (her sistemin

@@ -1,0 +1,70 @@
+ISO-10303-21;
+HEADER;
+/* A hand-written IFC4 file: lesson 07's mirror model as the checker expects it (bim/public/app/check/checks-b.js).
+   Lengths in millimetres. Four walls of L07-WALL (plaster, brick, L07-GYPSUM), two rooms split by a separation
+   line (the line itself is not written), and a door of L07-DOOR whose type carries a constituent set with L07-WOOD.
+   Geometry is left out ($) where the checker does not read it. Attribute positions: IFC4 ADD2 TC1 (sources.md C). */
+FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');
+FILE_NAME('mirror-07-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
+FILE_SCHEMA(('IFC4'));
+ENDSEC;
+DATA;
+#1=IFCPROJECT('0L07aaaaaaaaaaaaaaaa01',$,'L07',$,$,$,$,(#5),#2);
+#2=IFCUNITASSIGNMENT((#3,#4));
+#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);
+#4=IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.);
+#5=IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,1.E-05,#6,$);
+#6=IFCAXIS2PLACEMENT3D(#7,$,$);
+#7=IFCCARTESIANPOINT((0.,0.,0.));
+#10=IFCSITE('0L07aaaaaaaaaaaaaaaa02',$,'Site',$,$,#22,$,$,$,$,$,$,$,$);
+#11=IFCBUILDING('0L07aaaaaaaaaaaaaaaa03',$,'Rooms',$,$,#22,$,$,$,$,$,$);
+#12=IFCRELAGGREGATES('0L07aaaaaaaaaaaaaaaa04',$,$,$,#1,(#10));
+#13=IFCRELAGGREGATES('0L07aaaaaaaaaaaaaaaa05',$,$,$,#10,(#11));
+#14=IFCRELAGGREGATES('0L07aaaaaaaaaaaaaaaa06',$,$,$,#11,(#20,#21));
+#20=IFCBUILDINGSTOREY('0L07aaaaaaaaaaaaaaaa07',$,'Level 0',$,$,#22,$,$,$,0.);
+#21=IFCBUILDINGSTOREY('0L07aaaaaaaaaaaaaaaa08',$,'Level 1',$,$,#23,$,$,$,3000.);
+#22=IFCLOCALPLACEMENT($,#6);
+#23=IFCLOCALPLACEMENT($,#24);
+#24=IFCAXIS2PLACEMENT3D(#25,$,$);
+#25=IFCCARTESIANPOINT((0.,0.,3000.));
+/* the wall type and its layers, exterior to interior */
+#30=IFCWALLTYPE('0L07aaaaaaaaaaaaaaaa09',$,'Basic Wall:L07-WALL',$,$,$,$,$,$,.STANDARD.);
+#31=IFCMATERIAL('Plaster',$,$);
+#32=IFCMATERIAL('Brick, Common',$,$);
+#33=IFCMATERIAL('L07-GYPSUM',$,$);
+#34=IFCMATERIALLAYER(#31,20.,$,'Finish 1',$,$,$);
+#35=IFCMATERIALLAYER(#32,190.,$,'Structure',$,$,$);
+#36=IFCMATERIALLAYER(#33,20.,$,'Finish 1',$,$,$);
+#37=IFCMATERIALLAYERSET((#34,#35,#36),'L07-WALL',$);
+#38=IFCRELASSOCIATESMATERIAL('0L07aaaaaaaaaaaaaaaa10',$,$,$,(#30),#37);
+#39=IFCMATERIALLAYERSETUSAGE(#37,.AXIS2.,.POSITIVE.,-115.,$);
+#40=IFCRELASSOCIATESMATERIAL('0L07aaaaaaaaaaaaaaaa11',$,$,$,(#41,#42,#43,#44),#39);
+#41=IFCWALL('0L07aaaaaaaaaaaaaaaa12',$,'Wall 1',$,$,#22,$,'1',.STANDARD.);
+#42=IFCWALL('0L07aaaaaaaaaaaaaaaa13',$,'Wall 2',$,$,#22,$,'2',.STANDARD.);
+#43=IFCWALL('0L07aaaaaaaaaaaaaaaa14',$,'Wall 3',$,$,#22,$,'3',.STANDARD.);
+#44=IFCWALL('0L07aaaaaaaaaaaaaaaa15',$,'Wall 4',$,$,#22,$,'4',.STANDARD.);
+#45=IFCRELDEFINESBYTYPE('0L07aaaaaaaaaaaaaaaa16',$,$,$,(#41,#42,#43,#44),#30);
+#46=IFCRELCONTAINEDINSPATIALSTRUCTURE('0L07aaaaaaaaaaaaaaaa17',$,$,$,(#41,#42,#43,#44,#60),#20);
+/* the door: its own type, with the material on the type as a constituent set */
+#50=IFCDOORTYPE('0L07aaaaaaaaaaaaaaaa18',$,'Single-Flush:L07-DOOR',$,$,$,$,$,$,.DOOR.,.SINGLE_SWING_LEFT.,$,$);
+#51=IFCMATERIAL('L07-WOOD',$,$);
+#52=IFCMATERIALCONSTITUENT('Panel',$,#51,$,$);
+#53=IFCMATERIALCONSTITUENTSET('Door',$,(#52));
+#54=IFCRELASSOCIATESMATERIAL('0L07aaaaaaaaaaaaaaaa19',$,$,$,(#50),#53);
+#60=IFCDOOR('0L07aaaaaaaaaaaaaaaa20',$,'Single-Flush:L07-DOOR:1',$,$,#22,$,'1',2100.,900.,.DOOR.,$,$);
+#61=IFCRELDEFINESBYTYPE('0L07aaaaaaaaaaaaaaaa21',$,$,$,(#60),#50);
+#62=IFCOPENINGELEMENT('0L07aaaaaaaaaaaaaaaa22',$,'Opening',$,$,#22,$,$,.OPENING.);
+#63=IFCRELVOIDSELEMENT('0L07aaaaaaaaaaaaaaaa23',$,$,$,#42,#62);
+#64=IFCRELFILLSELEMENT('0L07aaaaaaaaaaaaaaaa24',$,$,$,#62,#60);
+/* the two rooms */
+#70=IFCRELAGGREGATES('0L07aaaaaaaaaaaaaaaa25',$,$,$,#20,(#71,#72));
+#71=IFCSPACE('0L07aaaaaaaaaaaaaaaa26',$,'1',$,$,#22,$,'Living',$,.INTERNAL.,$);
+#72=IFCSPACE('0L07aaaaaaaaaaaaaaaa27',$,'2',$,$,#22,$,'Kitchen',$,.INTERNAL.,$);
+#73=IFCQUANTITYAREA('NetFloorArea',$,$,33.96,$);
+#74=IFCQUANTITYAREA('NetFloorArea',$,$,22.42,$);
+#75=IFCELEMENTQUANTITY('0L07aaaaaaaaaaaaaaaa28',$,'Qto_SpaceBaseQuantities',$,$,(#73));
+#76=IFCELEMENTQUANTITY('0L07aaaaaaaaaaaaaaaa29',$,'Qto_SpaceBaseQuantities',$,$,(#74));
+#77=IFCRELDEFINESBYPROPERTIES('0L07aaaaaaaaaaaaaaaa30',$,$,$,(#71),#75);
+#78=IFCRELDEFINESBYPROPERTIES('0L07aaaaaaaaaaaaaaaa31',$,$,$,(#72),#76);
+ENDSEC;
+END-ISO-10303-21;

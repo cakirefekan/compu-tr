@@ -152,7 +152,7 @@ function draw(p, ev, levelId, sel, px, extra) {
         const txt = s("text", { x: pt[0], y: -pt[1] - fs * 1.9, "font-size": fs, class: "room-label" },
           s("tspan", { x: pt[0], dy: 0, class: "room-name" }, say(v.name) + " " + (v.number || "")),
           s("tspan", { x: pt[0], dy: fs * 1.2 }, area));
-        out.label.push(s("g", { class: cls(e, "el room-tag"), "data-id": id }, txt));
+        if (v.tag !== false) out.label.push(s("g", { class: cls(e, "el room-tag"), "data-id": id }, txt));
         out.room.push(s("g", { class: cls(e, "el room" + (r && r.enclosed ? "" : " open")), "data-id": id }, kids));
         break;
       }

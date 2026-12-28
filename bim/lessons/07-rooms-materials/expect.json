@@ -1,0 +1,43 @@
+{
+ "lesson": "07-rooms-materials",
+ "wallType": "L07-WALL",
+ "walls": 4,
+ "layers": [
+  2,
+  19,
+  2
+ ],
+ "layerTolerance": 0.1,
+ "interiorMaterial": [
+  "l07-gypsum",
+  "gypsum",
+  "alçı"
+ ],
+ "rooms": [
+  {
+   "number": "1",
+   "names": [
+    "living",
+    "salon"
+   ],
+   "min": 33.660000000000004,
+   "max": 34.61
+  },
+  {
+   "number": "2",
+   "names": [
+    "kitchen",
+    "mutfak"
+   ],
+   "min": 22.12,
+   "max": 22.990000000000002
+  }
+ ],
+ "doorType": "L07-DOOR",
+ "doorMaterial": [
+  "timber",
+  "wood",
+  "ahşap",
+  "l07-wood"
+ ]
+}

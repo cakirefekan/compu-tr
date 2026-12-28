@@ -51,6 +51,8 @@ h4 { font-size: 11px; color: var(--ink3); margin: 10px 0 2px; font-weight: 500; 
 .type .btn { opacity: 0; } .type:hover .btn { opacity: 1; }
 .mats li { display: flex; gap: 8px; align-items: center; padding: 2px 6px; }
 .swatch { width: 12px; height: 12px; border-radius: 3px; border: 1px solid rgba(0,0,0,.15); }
+input.swatch { width: 18px; height: 18px; padding: 0; background: none; cursor: pointer; }
+.mats .mat-name { flex: 1; } .mats li.naming input[type=text] { flex: 1; min-width: 0; }
 
 /* the work area */
 .work { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
@@ -84,7 +86,7 @@ body[data-view="3d"] .views { grid-template-columns: minmax(0, 1fr); } body[data
 .coords { font-variant-numeric: tabular-nums; }
 
 /* the plan's drawing (strokes in screen pixels) */
-.plan path, .plan circle { vector-effect: non-scaling-stroke; }
+.plan path, .plan circle, .plan rect { vector-effect: non-scaling-stroke; }
 .plan .wall-body { fill: #e9e5dc; stroke: none; }
 .plan .wall-layer { fill: none; stroke: #8b8f94; stroke-width: .5; }
 .plan .wall-core { fill: #cfc9bc; stroke: #24272a; stroke-width: .8; }
@@ -190,3 +192,12 @@ table.shape tr.edge td { padding-bottom: 6px; border-bottom: 1px solid var(--lin
 table.shape .edge-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; }
 table.shape .edge-row label.inline { display: inline-flex; gap: 4px; align-items: center; }
 table.shape .pt-acts { white-space: nowrap; }
+
+/* p1b: handles of the selected element, picked lines, the chain under the cursor (the preview lets clicks through) */
+.plan .pl-preview > * { pointer-events: none; }
+.plan .pl-preview > .handle { pointer-events: all; cursor: move; fill: #fff; stroke: var(--accent); stroke-width: 1.4; }
+.plan .pl-preview > .handle.mid { cursor: copy; fill: var(--accent-soft); stroke-dasharray: 2 1.5; }
+.plan .picked.chain { fill: rgba(47,125,109,.18); stroke-dasharray: 4 2; }
+.plan .underlay { fill: rgba(109,113,118,.08); stroke: #9aa0a6; stroke-width: 1; stroke-dasharray: 3 2; }
+.plan .picked-line { fill: none; stroke: var(--accent); stroke-width: 3; opacity: .8; } .plan .picked-line.hover { opacity: .4; }
+.keys-list { margin: 12px 16px; padding-left: 18px; } .keys-list li { margin: 4px 0; } .keys-list kbd { font: 12px ui-monospace, monospace; background: #f3f1ec; border: 1px solid var(--line2); border-radius: 3px; padding: 0 4px; }

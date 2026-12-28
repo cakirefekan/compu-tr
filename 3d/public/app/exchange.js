@@ -10,10 +10,10 @@
 // Sheets come from sheets.js buildSheets, lists from schedule.js; without those one plan a storey, and no lists.
 // Nothing is downloaded before all of it is made: a stopped run leaves no half file.
 import * as SC from "./scene.js";
-import * as U from "./units.js";
-import * as M from "./mesh.js";
+import * as U from "../core/units.js";
+import * as M from "../core/mesh.js";
 import { classify } from "./classify.js";
-import { fileSlug } from "./zip.js";
+import { fileSlug } from "../core/zip.js";
 import { say } from "./context.js";
 
 export const css = true;
@@ -159,13 +159,13 @@ export function mount(ctx) {
   const empty = () => { ctx.toast(ctx.s.empty_scene, true); return null; };
 
   async function dxfs(scene, run, list) {
-    const [{ svgToDXF }, frame, sheets] = [await import("./dxfout.js"), await optional("sheetframe"), await makeSheets(scene, list, run.part(0, 0.8))], out = [];
+    const [{ svgToDXF }, frame, sheets] = [await import("../core/dxfout.js"), await optional("sheetframe"), await makeSheets(scene, list, run.part(0, 0.8))], out = [];
     for (const [i, x] of sheets.entries()) { await run.tick(0.8 + 0.2 * i / sheets.length); out.push({ sheet: x, dxf: svgToDXF(x.svg, { lang: ui, roles: frame?.ROLES || null }) }); }
     return out;
   }
   async function ifcOf(scene, run, marks, opts) { const { ifc } = await import("./ifc.js"), o = opts || chosen(scene); return ifc(scene, { ids: o.ids, floor: o.floor, lang: ui, marks, title: name(), tick: (k) => run.tick(k) }); }
   async function treeOf(scene, marks, opts) { const X = await import("./export.js"), o = opts || chosen(scene); return { X, o, tree: X.modelTree(scene, o.ids, { lang: ui, name: name(), marks, floor: o.floor }) }; }
-  const zipped = async (files) => new Blob([(await import("./zip.js")).zip(files)], { type: "application/zip" });
+  const zipped = async (files) => new Blob([(await import("../core/zip.js")).zip(files)], { type: "application/zip" });
 
   const MAKE = {
     dxf: () => job("DXF", async (scene, run) => {
@@ -193,7 +193,7 @@ export function mount(ctx) {
     const files = [], missed = [], b = base(), step = async (what, f) => { try { await f(); } catch (e) { if (e.name === "AbortError") throw e; console.error(e); missed.push(what); } };
     const list = sheetList(scene); let made = [];
     await step(W.ck_sheets, async () => {
-      made = await makeSheets(scene, list, run.part(0, 0.5)); const { svgToDXF } = await import("./dxfout.js"), frame = await optional("sheetframe"), lines = new Set(list.filter(x => x.drawn).map(x => x.id));
+      made = await makeSheets(scene, list, run.part(0, 0.5)); const { svgToDXF } = await import("../core/dxfout.js"), frame = await optional("sheetframe"), lines = new Set(list.filter(x => x.drawn).map(x => x.id));
       for (const x of made) files.push({ name: `${W.d_sheets}/${sheetFile(b, x)}.svg`, data: x.svg });
       for (const [i, x] of made.entries()) if (lines.has(String(x.id))) { await run.tick(0.5 + 0.1 * i / made.length); files.push({ name: `${W.d_dxf}/${sheetFile(b, x)}.dxf`, data: svgToDXF(x.svg, { lang: ui, roles: frame?.ROLES || null }) }); }
     });

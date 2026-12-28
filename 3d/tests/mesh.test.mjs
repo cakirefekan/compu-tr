@@ -1,5 +1,5 @@
 // node 3d/tests/mesh.test.mjs: the mesh operations on small shapes
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 let b = M.box(2, 2, 1);

@@ -22,8 +22,8 @@
 //   beam:   {path: [[x, y], [x, y]], width, depth}  (kiriş: its top at the object's z, the slab's top
 //           above it; it hangs depth under it, width across its axis)
 //   footing: {outline, thickness}  (temel: a pad, a strip or a raft; its top at the object's z)
-import * as M from "./mesh.js";
-import * as RP from "./roofplan.js";
+import * as M from "../core/mesh.js";
+import * as RP from "../core/roofplan.js";
 
 export const RECIPES = {
   wall: { perPiece: ["path", "closed", "height", "justify"], perType: ["thickness"] },

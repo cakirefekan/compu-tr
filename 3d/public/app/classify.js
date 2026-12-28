@@ -12,7 +12,7 @@
 // o.data.site (true / false) decides whether a thing is site works (a garden wall, a road). When it says
 // nothing, on a scene with storeys: a loose wall, slab, shape or railing on no storey is; so is part
 // "sitework" anywhere; an entrance canopy (part "canopy") is not, it is the building's.
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import { worldPoints } from "./scene.js";
 import { KINDS, kindOf } from "./kinds.js";
 

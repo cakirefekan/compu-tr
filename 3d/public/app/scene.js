@@ -16,9 +16,9 @@
 // A curve: {"name": "Yol", "curve": {"type": "smooth", "pts": [[x, y, z], ...], "closed": false, "seg": 8}}
 // (types: poly, smooth, control; curve.js). Its mesh has edges and no faces.
 import { Euler, Matrix4, Vector3 } from "../vendor/three/three.module.js";
-import * as M from "./mesh.js";
-import { UNITS, unitOf } from "./units.js";
-import * as C from "./curve.js";
+import * as M from "../core/mesh.js";
+import { UNITS, unitOf } from "../core/units.js";
+import * as C from "../core/curve.js";
 import { KINDS, kindOf, LIB_KIND } from "./kinds.js";
 import { readable } from "./recipes.js";
 

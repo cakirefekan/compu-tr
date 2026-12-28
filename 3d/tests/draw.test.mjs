@@ -1,6 +1,6 @@
 // node 3d/tests/draw.test.mjs: drawing on faces, windows and doors pushed through a wall
-import * as M from "../public/app/mesh.js";
-import { splitFace, punchThrough, boolean } from "../public/app/boolean.js";
+import * as M from "../public/core/mesh.js";
+import { splitFace, punchThrough, boolean } from "../public/core/boolean.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-3) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 // a wall 400 x 20 x 280 (cm), its front face looks to -y

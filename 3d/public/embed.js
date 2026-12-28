@@ -23,7 +23,7 @@
  *  carries it (#x=), so it works from pages that isolate themselves too.
  *  A page with many blocks keeps only those near the screen loaded (a browser allows few 3D views
  *  at once): one far away gives way to a picture of itself and keeps the reader's work, which comes
- *  back with it. At most 3 frames stay loaded, plus those on screen; data-live="5" on the script:
+ *  back with it. At most 2 frames stay loaded, plus those on screen; data-live="5" on the script:
  *  another number, data-live="all": every frame stays. data-keep on a block: that one stays.
  *  For blocks added later: window.compu3d.scan().
  *  A lesson in steps, on the reader's own work: data-from="previous" (the block before it on the
@@ -40,7 +40,8 @@
   var HEIGHT = 500, TASK_PX = 46;
   var frames = {}, count = 0;
   var liveAttr = script && script.getAttribute("data-live");
-  var LIVE = liveAttr === "all" ? 0 : Math.max(1, Number(liveAttr) || 3);
+  // (2: each 3D view holds tens of MB of the graphics card's memory; Safari closed a lesson page when the Mac ran short)
+  var LIVE = liveAttr === "all" ? 0 : Math.max(1, Number(liveAttr) || 2);
   var virtual = LIVE > 0 && typeof IntersectionObserver === "function";
 
   function text(el) { return el ? el.textContent.replace(/^\s*\n/, "").replace(/\s+$/, "") : ""; }
@@ -71,7 +72,7 @@
     var f = frames[id] = { id: id, el: el, box: box, project: project, scene: sceneOf(el), height: height, ui: ui, from: el.getAttribute("data-from") || "",
       title: (ui === "tr" ? "3B modelleme: " : "3D modelling: ") + (project.title || task || "3d.compu.tr"),
       src: ORIGIN + "/embed/?id=" + id + "&ui=" + encodeURIComponent(ui) + (theme === "light" || theme === "dark" ? "&theme=" + theme : ""),
-      frame: null, status: "out", ready: false, busy: false, saved: null, thumb: null, near: false, seen: false, lastSeen: 0, req: 0, quietUntil: 0,
+      frame: null, status: "out", ready: false, busy: false, saved: null, thumb: null, near: false, seen: false, lastSeen: 0, req: 0, quietUntil: 0, held: false,
       keep: !virtual || (el.hasAttribute("data-keep") && el.getAttribute("data-keep") !== "false") };
     el.parentNode.insertBefore(box, el);
     el.hidden = true;
@@ -96,11 +97,20 @@
     f.box.innerHTML = "";
     f.box.appendChild(frame);
   }
+  // (a frame that was ready lets its 3D view go first, told to: its memory on the graphics card is free at once, not
+  // when the browser gets round to the removed frame; it stays a moment, hidden and where it was, for the message to
+  // reach it: taken out of the page and put back, a frame would load again)
   function unload(f) {
     if (!f.frame) return;
+    var frame = f.frame, told = f.ready, ph = placeholder(f);
     f.frame = null; f.status = "out"; f.ready = false; f.busy = false; f.req = 0;
-    f.box.innerHTML = "";
-    f.box.appendChild(placeholder(f));
+    if (told) { try { frame.contentWindow.postMessage({ type: "compu3d:release" }, ORIGIN); } catch (e) { told = false; } }
+    if (!told || frame.parentNode !== f.box) { f.box.innerHTML = ""; f.box.appendChild(ph); return; }
+    while (f.box.firstChild && f.box.firstChild !== frame) f.box.removeChild(f.box.firstChild);
+    while (frame.nextSibling) f.box.removeChild(frame.nextSibling);
+    frame.style.display = "none"; frame.setAttribute("aria-hidden", "true"); frame.tabIndex = -1;
+    f.box.insertBefore(ph, frame);
+    setTimeout(function () { if (frame.parentNode) frame.parentNode.removeChild(frame); }, 500);
   }
   // in its place: a box as tall as the frame, with a picture of the scene and a button
   function placeholder(f) {
@@ -128,7 +138,7 @@
     b.type = "button";
     b.textContent = tr ? "Sahneyi yükle" : "Load the scene";
     b.style.cssText = "position:relative;font:inherit;cursor:pointer;padding:5px 14px";
-    b.onclick = function () { load(f); f.lastSeen = Date.now(); plan(); };
+    b.onclick = function () { f.held = false; load(f); f.lastSeen = Date.now(); plan(); };
     ph.appendChild(b);
     return ph;
   }
@@ -153,10 +163,10 @@
       f = all[i];
       if (f.seen) f.lastSeen = now;
       if (!f.near && free(f)) leave(f);
-      else if (f.seen && !f.frame) load(f);
+      else if (f.seen && !f.frame && !f.held) load(f);
     }
     for (i = 0; i < all.length; i++) if (all[i].status === "live") live++;
-    for (i = 0; i < all.length && live < LIVE; i++) if (all[i].near && !all[i].frame) { load(all[i]); live++; }
+    for (i = 0; i < all.length && live < LIVE; i++) if (all[i].near && !all[i].frame && !all[i].held) { load(all[i]); live++; }
     var gone = all.filter(function (x) { return !x.seen && free(x); }).sort(function (a, b) { return a.lastSeen - b.lastSeen; });
     for (i = 0; live > LIVE && i < gone.length; i++) { leave(gone[i]); live--; }
   }
@@ -223,12 +233,15 @@
       });
     }
     else if (d.type === "compu3d:busy") { f.busy = !!d.busy; plan(); }
+    // its 3D view was taken by the browser (short of memory) and did not come back: put away with the reader's work,
+    // its picture and a button in its place; loaded again only by that button (not by a scroll: it could be taken again)
+    else if (d.type === "compu3d:lost") { f.held = true; f.busy = false; f.quietUntil = 0; if (f.status === "live") leave(f); }
     else if (d.type === "compu3d:state" && d.n === f.req) {
       f.req = 0; f.status = "live";
       if (d.busy) { f.busy = true; return; }
       if (d.state && typeof d.state === "object") f.saved = d.state;
       if (typeof d.thumb === "string" && /^data:image\/(jpeg|png);base64,/.test(d.thumb)) f.thumb = d.thumb;
-      if (document.activeElement === frame) return;
+      if (document.activeElement === frame && !f.held) return;
       unload(f);
       plan();
     }

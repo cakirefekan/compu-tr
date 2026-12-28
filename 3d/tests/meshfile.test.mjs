@@ -6,7 +6,7 @@ register("data:text/javascript," + encodeURIComponent(`const V = ${JSON.stringif
 globalThis.FileReader ??= class { readAsArrayBuffer(b) { b.arrayBuffer().then(r => { this.result = r; this.onloadend(); }); } readAsDataURL(b) { b.arrayBuffer().then(r => { this.result = "data:;base64," + Buffer.from(r).toString("base64"); this.onloadend(); }); } };
 import { readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const X = await import("../public/app/export.js"), SC = await import("../public/app/scene.js"), M = await import("../public/app/mesh.js"), { outgoing } = await import("../public/app/exchange.js"), { house } = await import("./house.mjs");
+const X = await import("../public/app/export.js"), SC = await import("../public/app/scene.js"), M = await import("../public/core/mesh.js"), { outgoing } = await import("../public/app/exchange.js"), { house } = await import("./house.mjs");
 const near = (a, b, e = 1e-3) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 export async function gltf(blob) { const b = await blob.arrayBuffer(), v = new DataView(b); assert.equal(v.getUint32(0, true), 0x46546c67); assert.equal(v.getUint32(8, true), b.byteLength); return JSON.parse(new TextDecoder().decode(new Uint8Array(b, 20, v.getUint32(12, true)))); }
 const ex = SC.parse(JSON.parse(readFileSync(new URL("../public/examples/iki-katli-ev.json", import.meta.url))), {}), { ids } = outgoing(ex), tree = X.modelTree(ex, ids, { name: "Işık Evi" });

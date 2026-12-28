@@ -3,16 +3,18 @@
 // it gets its scene and task from the page around it (postMessage), says when the task is done,
 // and gives its scene back when the page unloads it (at most a few frames stay loaded).
 // Frame messages, all with the frame's id:
-//   frame -> page: compu3d:ready, compu3d:check {ok, scene (when ok)}, compu3d:busy {busy}, compu3d:state {n, state, thumb}
+//   frame -> page: compu3d:ready, compu3d:check {ok, scene (when ok)}, compu3d:busy {busy}, compu3d:state {n, state, thumb},
+//                  compu3d:lost (its 3D view's drawing context was taken and has not come back: the page puts it away)
 //   page -> frame: compu3d:project {project: {scene, task, check, title, tools}, state?}, compu3d:state-request {n},
-//                  compu3d:carry {scene} (the reader's scene from an earlier step: taken while this one is untouched)
+//                  compu3d:carry {scene} (the reader's scene from an earlier step: taken while this one is untouched),
+//                  compu3d:release (the frame is being put away: its 3D view lets the graphics card's memory go now)
 import { createUI, localStore } from "./ui.js";
 import * as SC from "./scene.js";
 import { pack, unpack } from "./link.js";
 import { personObj } from "./make.js";
 import { download } from "./export.js";
 import * as KP from "./keep.js";
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 
 const q = new URLSearchParams(location.search);
 const embed = location.pathname.startsWith("/embed");
@@ -99,19 +101,20 @@ async function share() {
 // the address is changed to it. Nothing would be lost, or the reader says to: else the menu goes back.
 const sigOf = (j) => { const t = JSON.stringify(j.objects); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return t.length.toString(36) + h.toString(36); };
 let switching = false, wanted = "";
-async function switchLang(v, back) {
+// again: the same language, the page reloaded with the reader's place kept all the same (a 3D view that was lost)
+async function switchLang(v, back, again = false) {
   // (another pick while the project is being saved: the last one wins, read when the save is done; the language
   // this page has: no reload at all)
   if (switching) { wanted = v; return; }
-  if (v === ui) { back(); return; }
+  if (v === ui && !again) { back(); return; }
   if (embed || !session) { localStore("lang", v); location.reload(); return; }
   const jobs = app.busyJobs();
-  if (jobs.length && !confirm(ui === "tr" ? "Bir video ya da PDF hâlâ hazırlanıyor. Dil şimdi değişirse durur ve inmez. Yine de değiştirilsin mi?" : "A video or a PDF is still being made. Changing the language now stops it and nothing is downloaded. Change it anyway?")) { back(); return; }
+  if (jobs.length && !again && !confirm(ui === "tr" ? "Bir video ya da PDF hâlâ hazırlanıyor. Dil şimdi değişirse durur ve inmez. Yine de değiştirilsin mi?" : "A video or a PDF is still being made. Changing the language now stops it and nothing is downloaded. Change it anyway?")) { back(); return; }
   switching = true; wanted = v;
   let go = true;
   try {
     ed.endRun();
-    const r = await session.beforeReload(4000, () => wanted !== ui);
+    const r = await session.beforeReload(4000, () => again || wanted !== ui);
     if (r === null) { go = false; localStore("lang", ui); return; }
     if (!r) { go = false; back(); app.toast(ui === "tr" ? "Son değişiklikler kaydedilemedi; dil değişmedi. Projeyi dosya olarak indirip yeniden deneyin." : "The last changes could not be saved, so the language was not changed. Download the project as a file and try again.", true); return; }
     v = wanted;
@@ -119,7 +122,7 @@ async function switchLang(v, back) {
     const cur = session.current;
     // (the editor's own steps, by what differs from the scene that is open; the scene as it is saved is the one
     // opened again: its sign tells the new page that the steps are of it)
-    if (tabStore) KP.put(tabStore, { project: { id: cur.id, kind: cur.kind }, lang: v, state: { ...app.keepState(), sig: sigOf(SC.toJSON(ed.scene)) }, history: ed.historyScenes(Infinity), scene: ed.scene }, { pack: { meshOut: M.toJSON } });
+    if (tabStore) KP.put(tabStore, { project: { id: cur.id, kind: cur.kind }, lang: v, state: { ...app.keepState(), sig: sigOf(SC.toJSON(ed.scene)), ...(again ? { again: true } : {}) }, history: ed.historyScenes(Infinity), scene: ed.scene }, { pack: { meshOut: M.toJSON } });
     if (q.has("ui")) { const u = new URL(location.href); u.searchParams.set("ui", v); history.replaceState(history.state, "", u); }
   } catch (e) { console.warn("language: " + (e && e.message)); }
   finally { switching = false; if (go) location.reload(); }
@@ -140,8 +143,10 @@ async function restoreKept() {
     document.documentElement.classList.remove("c3-restoring");
     app.restoreState(st);
     const had = st.had && Number.isFinite(st.had.undo) ? st.had.undo : 0;
-    if (had > n) app.toast(n ? (ui === "tr" ? `Geri alma geçmişinin yalnızca son ${n} adımı dil değişikliğinden sonra kaldı (önceden ${had}).` : `Only the last ${n} undo steps were kept over the language change (there were ${had}).`)
-      : (ui === "tr" ? "Geri alma geçmişi dil değişikliğinden sonra kalmadı." : "The undo history could not be kept over the language change."), { tone: "warn", ms: 6000 });
+    // (st.again: the page was reloaded for its 3D view, not for another language)
+    const over = st.again ? (ui === "tr" ? "yeniden yüklemeden" : "the reload") : (ui === "tr" ? "dil değişikliğinden" : "the language change");
+    if (had > n) app.toast(n ? (ui === "tr" ? `Geri alma geçmişinin yalnızca son ${n} adımı ${over} sonra kaldı (önceden ${had}).` : `Only the last ${n} undo steps were kept over ${over} (there were ${had}).`)
+      : (ui === "tr" ? `Geri alma geçmişi ${over} sonra kalmadı.` : `The undo history could not be kept over ${over}.`), { tone: "warn", ms: 6000 });
   } catch (e) { console.warn("restore: " + (e && e.message)); }
   finally { document.documentElement.classList.remove("c3-restoring"); }
 }
@@ -202,9 +207,30 @@ if (!embed) {
   window.addEventListener("hashchange", async () => { const h = linkIn(location.hash); if (!h) return; const p = await unpack(h); if (p) session.openLink(p, h); else { session.say("broken"); } });
 }
 
+// The 3D view's drawing context taken by the browser (the computer short of memory): three.js asks for it back and the
+// view is drawn again when it comes (editor.js "gl"). If it has not come back after a while: a frame asks its page to
+// put it away (embed.js keeps the reader's work and shows the frame's picture; it comes back fresh when loaded again),
+// the full tool offers to reload the page with the reader's place and steps kept (as a language change does). Never a
+// dead view without a word.
+let glWait = 0, glSaid = false;
+ed.on("gl", ({ lost }) => {
+  clearTimeout(glWait);
+  if (!lost) { if (glSaid) app.toast(ui === "tr" ? "3B görünüm geri geldi." : "The 3D view is back.", { tone: "ok" }); glSaid = false; return; }
+  glWait = setTimeout(() => {
+    if (!ed.glLost) return;
+    if (embed) { tell({ type: "compu3d:lost" }); return; }
+    glSaid = true;
+    app.toast(ui === "tr" ? "Tarayıcı 3B görünümü durdurdu (bilgisayarın belleği azalmış olabilir). Projeniz yerinde." : "The browser stopped the 3D view (the computer may be short of memory). Your project is safe.",
+      { tone: "warn", ms: 600000, action: { label: ui === "tr" ? "Görünümü yeniden yükle" : "Reload the view", run: () => switchLang(ui, () => { }, true) } });
+  }, embed ? 2000 : 3000);
+});
+// a frame removed from its page: its view goes at once too (if the page did not ask first)
+if (embed) window.addEventListener("pagehide", (e) => { if (!e.persisted) ed.release(); });
+
 window.addEventListener("message", (e) => {
   if (!embed || e.source !== parent || !e.data || typeof e.data !== "object") return;
   const d = e.data;
+  if (d.type === "compu3d:release") { ed.release(); return; }
   if (d.type === "compu3d:project" && d.project) use(d.project, d.state || null);
   // an earlier step's scene: this step starts from it, if the reader has not changed anything here yet
   else if (d.type === "compu3d:carry" && d.scene && typeof d.scene === "object") {
@@ -219,7 +245,8 @@ window.addEventListener("message", (e) => {
 });
 function giveState(d) {
   let thumb = null;
-  try { thumb = ed.thumbnail(); } catch { }
+  // (a view whose context is lost draws nothing: the page keeps the picture it had)
+  try { if (!ed.glLost) thumb = ed.thumbnail(); } catch { }
   tell({ type: "compu3d:state", n: d.n, thumb, state: { scene: SC.toLinkJSON(ed.scene), history: ed.historyJSON(), views: [...ed.views], exported: [...ed.exported], selected: ed.mode === "object" ? ed.selection.map(x => x.id) : [], checked: app.checked } });
 }
 start();

@@ -1,7 +1,7 @@
 // node 3d/tests/elevsvg.test.mjs : elevations and sections as line drawings (hidden lines, cut faces, levels, grid)
 import assert from "node:assert";
 import { readFileSync } from "node:fs";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as SC from "../public/app/scene.js";
 import { elevationSVG, sectionSVG, sight, facing, paced, groundOf } from "../public/app/elevsvg.js";
 import { sectionsOf, planSVG } from "../public/app/plansvg.js";

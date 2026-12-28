@@ -1,6 +1,6 @@
 // node 3d/tests/d-filenames.test.mjs: every downloaded file's name is plain ASCII, whatever the project is called
 import assert from "node:assert/strict";
-import { fileSlug } from "../public/app/zip.js";
+import { fileSlug } from "../public/core/zip.js";
 import * as X from "../public/app/exchange.js";
 import * as L from "../public/app/lists.js";
 import * as SH from "../public/app/sheets.js";

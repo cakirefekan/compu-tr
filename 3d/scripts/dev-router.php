@@ -30,7 +30,7 @@ if (str_starts_with($path, '/__tests/')) {
     header('Access-Control-Allow-Origin: *');
 } else {
     header('Cross-Origin-Resource-Policy: same-origin');
-    if (!preg_match('#^/(app|vendor)/#', $path)) header("Content-Security-Policy: frame-ancestors 'self'");
+    if (!preg_match('#^/(app|core|vendor)/#', $path)) header("Content-Security-Policy: frame-ancestors 'self'");
 }
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-cache');

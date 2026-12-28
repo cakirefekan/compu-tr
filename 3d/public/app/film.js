@@ -7,8 +7,8 @@
 // Loaded only when asked for (ui.js: the timeline's "Video", the Frame panel, the command search).
 //   open(ctx, from)  the dialog: size, seconds per phase, camera turn, captions; then the progress and the file
 //   plan(...), frameAt(...), codecsFor(W, H), bitrateFor(W, H) are pure (tests/film.test.mjs)
-import { mp4 } from "./mp4.js";
-import { fileSlug } from "./zip.js";
+import { mp4 } from "../core/mp4.js";
+import { fileSlug } from "../core/zip.js";
 
 export const WORDS = {
   tr: {

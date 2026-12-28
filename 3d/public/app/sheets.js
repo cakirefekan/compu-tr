@@ -13,10 +13,10 @@ import * as EV from "./elevsvg.js";
 import * as SV from "./sitesvg.js";
 import * as TV from "./tablesvg.js";
 import * as SC from "./scene.js";
-import * as U from "./units.js";
+import * as U from "../core/units.js";
 import { PAPERS, SCALES } from "./sheetframe.js";
 import { say as sayToast } from "./context.js";
-import { fileSlug } from "./zip.js";
+import { fileSlug } from "../core/zip.js";
 
 export const css = true;
 export const WORDS = {

@@ -9,7 +9,7 @@
 //     0,1 mm of paper), every edge of theirs is walked along it, and the runs that lie in front are kept. No line
 //     between two pieces that lie in one plane with one finish: they read as one surface, as they are built.
 // All positions are (s, t, d): s to the right on the paper, t up, d towards the reader. Centimetres.
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as SC from "./scene.js";
 import { classify } from "./classify.js";
 import { sliceMesh, worldOf, storeysOf, elevationOf, finishedLevel, roomsOf, gridAxes, buildingBox, kot, dec, halo, unhalo, inLoops, box2 } from "./plansvg.js";

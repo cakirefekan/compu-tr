@@ -1,6 +1,6 @@
 // node 3d/tests/quick.test.mjs: small defects once found in the whole tool, kept from coming back. What
 // needs a page (keys, menus, the film) was tried in the browser; here is what can be read without one
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as L from "../public/app/library.js";
 import { S, TIPS } from "../public/app/strings.js";
 import { readFileSync } from "node:fs";

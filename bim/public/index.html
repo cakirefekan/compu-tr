@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>bim.compu.tr</title>
+<!-- A placeholder (bim/README.md): the BIM tool is not public yet. The page only checks that its copy of compu.tr
+     core (core/, node scripts/sync-core.mjs) loads: the modules that need no vendor files yet (three.js, manifold
+     and the fonts come with the tool's first version, in public/vendor/). The result is on <html data-core>. -->
+</head>
+<body>
+<script type="module">
+const want = ["units", "zip", "plan2d", "dxf", "dxfout", "roofplan", "mp4"];
+try {
+  const [version, mods] = await Promise.all([fetch("./core/VERSION").then(r => (r.ok ? r.text() : "")), Promise.all(want.map(m => import(`./core/${m}.js`)))]);
+  const U = mods[0];
+  document.documentElement.dataset.core = U.parseLength("4,5 m", "cm") === 450 ? "ok " + version.trim() : "wrong";
+} catch (e) {
+  document.documentElement.dataset.core = "failed";
+  console.error("core: " + e.message);
+}
+</script>
+</body>
+</html>

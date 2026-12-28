@@ -1,6 +1,6 @@
 // node 3d/tests/mp4.test.mjs: the MP4 writer: synthetic frames muxed and read back box by box (sizes add up, the moov
 // before the mdat, each stco offset at its frame's bytes, stts summing to the duration, stss naming the key frames)
-import { mp4, joinParts, readBoxes } from "../public/app/mp4.js";
+import { mp4, joinParts, readBoxes } from "../public/core/mp4.js";
 import assert from "node:assert/strict";
 
 const find = (list, path) => { let l = list, x = null; for (const t of path.split("/")) { x = l.find(b => b.type === t); assert.ok(x, "no box " + t + " in " + path); l = x.kids || []; } return x; };

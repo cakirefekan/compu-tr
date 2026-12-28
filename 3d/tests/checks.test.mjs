@@ -1,7 +1,7 @@
 // node 3d/tests/checks.test.mjs: task checks pass and fail as they should
 import { parse } from "../public/app/scene.js";
 import { parseRules, evaluate } from "../public/app/checks.js";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import assert from "node:assert/strict";
 const scene = parse({ objects: [{ name: "Kutu", box: [2, 2, 1], at: [3, 0, 0], rot: [0, 0, 405] }, { name: "Top", sphere: 1 }] });
 const st = (s = scene) => ({ scene: s, selected: ["Kutu"], view: "top", views: new Set(["top", "front"]), exported: new Set() });

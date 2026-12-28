@@ -1,6 +1,6 @@
 // 3d.compu.tr: a building set up at once (storeys, grid, columns, plot) and the grid as a table (Aks sistemi).
 // The first half is pure: numbers in, objects out (tests/setup.test.mjs). Lengths in cm.
-import * as U from "./units.js";
+import * as U from "../core/units.js";
 import { storeyObj, columnObj, parcelObj, axisGuide, nextAxisName, AXIS_NAME } from "./make.js";
 import { MAX_OBJECTS, newId } from "./scene.js";
 import * as R from "./recipes.js";

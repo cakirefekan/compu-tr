@@ -2,7 +2,7 @@
 // says when what is open is not an ordinary project of one's own (a shared model, one open in another tab, a
 // lesson), the docked panel "Proje", and the card on an empty page. What it shows is session.js's
 // (ctx.project); this module keeps nothing. It owns scene.doc.project (scene.js).
-import * as U from "./units.js";
+import * as U from "../core/units.js";
 import { isScale } from "./make.js";
 import * as R from "./recipes.js";
 import * as AR from "./areas.js";

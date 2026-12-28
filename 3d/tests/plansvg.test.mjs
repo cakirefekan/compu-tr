@@ -4,7 +4,7 @@
 import { planSVG, sliceMesh, svgToDataURL, plantSymbol } from "../public/app/plansvg.js";
 import * as R from "../public/app/recipes.js";
 import * as L from "../public/app/library.js";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as SC from "../public/app/scene.js";
 import { ROLES, area } from "../public/app/sheetframe.js";
 import { readFileSync, writeFileSync } from "node:fs";

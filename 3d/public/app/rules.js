@@ -12,10 +12,10 @@
 import * as A from "./areas.js";
 import * as R from "./recipes.js";
 import * as L from "./library.js";
-import * as M from "./mesh.js";
-import * as U from "./units.js";
+import * as M from "../core/mesh.js";
+import * as U from "../core/units.js";
 import * as CL from "./clash.js";
-import { heightAt } from "./shape.js";
+import { heightAt } from "../core/shape.js";
 import { worldPoints, matrixOf, storeyOf } from "./scene.js";
 import { Vector3 } from "../vendor/three/three.module.js";
 

@@ -2,7 +2,7 @@
 // grid axis. Pure (no DOM, no scene): the editor's tools and the project set-up (setup.js) both call
 // these, so that a building set up at once is the same as one drawn piece by piece. Lengths in cm.
 // The caller gives the names (SC.uniqueName) and puts the objects in the scene (ed.addObjects).
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as R from "./recipes.js";
 import { newId } from "./scene.js";
 

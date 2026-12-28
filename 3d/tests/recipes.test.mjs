@@ -1,5 +1,5 @@
 // node 3d/tests/recipes.test.mjs: sized walls, slabs, rooms, columns
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as R from "../public/app/recipes.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, a + " != " + b);

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as B from "../public/app/bay.js";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as SC from "../public/app/scene.js";
 
 const near = (a, b, e = 0.05) => assert.ok(Math.abs(a - b) <= e, a + " for " + b);

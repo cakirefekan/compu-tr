@@ -3,7 +3,7 @@
 // its own colour (glass is see-through). Sizes in centimetres; the item stands on its origin,
 // x along its width, y its depth (a window or a door: y across the wall, -y looking out), z up.
 // make(type, params) -> [{part, mesh, color, opacity?, smooth?}] (smooth: the part's softening angle)
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 
 // the library's items under their headings (strings.js: libg_..., lib_...)
 export const LIB_GROUPS = [["openings", ["window", "door"]], ["wet", ["wc", "basin", "mirror", "shower", "bath", "washer"]], ["kitchen", ["counter", "sink", "dishwasher", "hob", "hood", "wallcab", "fridge"]],

@@ -3,7 +3,7 @@
 // tree of storeys, and the volume of a wall from its outline and openings against the tool's own wall
 import { ifc, globalId, stepText, prism } from "../public/app/ifc.js";
 import { outgoing } from "../public/app/exchange.js";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as R from "../public/app/recipes.js";
 import * as SC from "../public/app/scene.js";
 import { classify } from "../public/app/classify.js";

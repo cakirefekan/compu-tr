@@ -1,9 +1,9 @@
 // node 3d/tests/immutable.test.mjs: a scene's meshes are never changed in place. The undo steps share them,
 // and the view knows by the mesh itself whether a thing has to be built again: an operation gives a new mesh.
 // Every mesh is frozen here, then each operation runs on it (a write into a frozen list throws).
-import * as M from "../public/app/mesh.js";
-import * as S from "../public/app/shape.js";
-import * as B from "../public/app/boolean.js";
+import * as M from "../public/core/mesh.js";
+import * as S from "../public/core/shape.js";
+import * as B from "../public/core/boolean.js";
 import * as R from "../public/app/recipes.js";
 import * as SC from "../public/app/scene.js";
 import { readFileSync } from "node:fs";

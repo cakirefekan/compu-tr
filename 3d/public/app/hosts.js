@@ -4,10 +4,10 @@
 // of the tool's) is made again from its sizes and cut afresh. editor.js cuts them with every step, before the step is
 // said; a scene opened with a host whose guest has no hole in it is cut on opening (torn, heal).
 import { Vector3 } from "../vendor/three/three.module.js";
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as SC from "./scene.js";
 import * as R from "./recipes.js";
-import { booleanNow } from "./boolean.js";
+import { booleanNow } from "../core/boolean.js";
 
 const r4 = (x) => Math.round(x * 1e4) / 1e4 || 0;
 // a guest's void as a prism in its host's coordinates, extra deeper on either side (a cutter goes well through)

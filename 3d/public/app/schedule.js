@@ -15,7 +15,7 @@
 // scene.doc.lists = {marks: {typeKey: "K1"}, next: {K: 2, P: 5}, rooms: {roomId: "Z01"}}; a room's number typed by a
 // reader is in its own data (o.data.mark) and wins.
 // Units are fixed whatever the scene's: sizes of doors and windows in cm, the rest in m, m², m³.
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as MT from "./materials.js";
 import { matrixOf, storeyOf } from "./scene.js";
 import { classify } from "./classify.js";

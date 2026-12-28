@@ -1,6 +1,6 @@
 // node 3d/tests/round.test.mjs: rounding and chamfering edges
-import * as M from "../public/app/mesh.js";
-import { roundEdges } from "../public/app/boolean.js";
+import * as M from "../public/core/mesh.js";
+import { roundEdges } from "../public/core/boolean.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-2) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 const b = M.box(100, 100, 100);       // x, y from -50 to 50, z from 0 to 100

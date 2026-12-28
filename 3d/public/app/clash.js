@@ -4,7 +4,7 @@
 //   through(scene, o, list) -> the ids of the solids that o (a sized stair, a piece of furniture) runs through
 // Touching is no clash: a thing counts as in a wall when it is more than IN deep in it (cm).
 import * as A from "./areas.js";
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as R from "./recipes.js";
 import { worldPoints, matrixOf } from "./scene.js";
 import { Vector3 } from "../vendor/three/three.module.js";

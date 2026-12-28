@@ -2,7 +2,7 @@
 import { tableSVG } from "../public/app/tablesvg.js";
 import * as S from "../public/app/schedule.js";
 import * as SC from "../public/app/scene.js";
-import { load } from "../public/app/boolean.js";
+import { load } from "../public/core/boolean.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 await load();

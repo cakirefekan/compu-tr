@@ -3,7 +3,7 @@
 import * as R from "../public/app/recipes.js";
 import * as L from "../public/app/library.js";
 import * as SC from "../public/app/scene.js";
-import { boolean } from "../public/app/boolean.js";
+import { boolean } from "../public/core/boolean.js";
 let n = 0;
 const obj = (kind, name, extra = {}) => ({ id: kind + (++n), name, kind, color: "#888888", pos: [0, 0, 0], rot: [0, 0, 0], mesh: { v: [], f: [] }, type: "t" + n, parent: "", made: "", ...extra });
 export async function house() {

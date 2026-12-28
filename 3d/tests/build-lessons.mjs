@@ -2,9 +2,9 @@
 // as a site that embeds 3d.compu.tr would show it. Each step's scene is the one the previous step
 // ends with, worked out here with the tool's own mesh code (so a step starts where the last ended),
 // and its checks are computed the same way (a volume after a boolean, for instance).
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as SC from "../public/app/scene.js";
-import { boolean, splitFace, punchThrough } from "../public/app/boolean.js";
+import { boolean, splitFace, punchThrough } from "../public/core/boolean.js";
 import { writeFileSync } from "node:fs";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

@@ -1,6 +1,6 @@
 // node 3d/tests/boolean.test.mjs: booleans through manifold-3d
-import * as M from "../public/app/mesh.js";
-import { boolean, bandOutside, bandInside } from "../public/app/boolean.js";
+import * as M from "../public/core/mesh.js";
+import { boolean, bandOutside, bandInside } from "../public/core/boolean.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-4) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 const move = (m, d) => M.mapVerts(m, m.v.map((_, i) => i), p => M.add(p, d));

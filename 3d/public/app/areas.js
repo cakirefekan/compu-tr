@@ -6,13 +6,13 @@
 // Unions and differences use manifold's CrossSection (boolean.js load()); the functions that need
 // it are synchronous once ready() has resolved (checks run on every change and cannot wait), and
 // throw Error("areas: not ready") before that. roomAt waits by itself.
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as R from "./recipes.js";
 import { worldPoints, matrixOf, storeyOf, ancestors } from "./scene.js";
 import { classify } from "./classify.js";
 export { classify };
-import { heightAt } from "./shape.js";
-import { load } from "./boolean.js";
+import { heightAt } from "../core/shape.js";
+import { load } from "../core/boolean.js";
 import { Vector3 } from "../vendor/three/three.module.js";
 
 let W = null;

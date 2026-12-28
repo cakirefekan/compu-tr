@@ -14,9 +14,16 @@ boş sayfadan teslim klasörüne kadar hazırlanır: kurulum, model, denetim, li
     embed/index.html      başka sitelere gömülen çerçeve
     embed.js              sayfaların yüklediği betik (<div class="compu3d">)
     licenses/             Lisanslar sayfası ve lisans metinleri (https://3d.compu.tr/licenses/)
-    app/
+    core/                 compu.tr core'un kopyası (deponun kökündeki core/, elle değiştirilmez: node scripts/sync-core.mjs)
       mesh.js             düzlemsel çokgen yüzlü mesh ve işlemleri: çek-it, uzat, inset, üçgenlerden yüzlere
       boolean.js          birleştirme ve çıkarma (manifold-3d, WebAssembly; ilk kullanıldığında yüklenir)
+      units.js, curve.js, shape.js       birimler; eğriler; süpürme, arazi, eğriden yüz
+      plan2d.js, roofplan.js             2B plan geometrisi (çizgilerden duvar, ofset, kırp, uzat, köşe); eğimli çatının yüzeyi
+      dxf.js, dxfout.js   AutoCAD çizimi (ASCII DXF) okuyucu; paftanın SVG'sinden DXF yazma
+      pdf.js              PDF yazma, kütüphanesiz: paftalar (SVG'den) ve metin belgeleri (A4), gömülü yazı tipi
+      ifcstep.js          IFC'nin sahneden bağımsız parçaları: GlobalId, STEP değerleri, düz parça (prism)
+      zip.js, mp4.js      teslim klasörü (.zip); video dosyası (MP4)
+    app/
       scene.js            sahne biçimi (sayfalarda ve bağlantılarda), nesneler, dönüşümler
       editor.js           görünüm, seçim, araçlar, yakalama, geri al (three.js)
       ui.js               araç çubuğu, panel, ipuçları, kısayollar, görev şeridi
@@ -33,20 +40,26 @@ boş sayfadan teslim klasörüne kadar hazırlanır: kurulum, model, denetim, li
       rules.js, areas.js, audit.js       denetim kuralları, alan ve imar hesabı, Denetim paneli
       schedule.js, quantity.js, lists.js mahal, kapı ve pencere listeleri, metraj, Listeler paneli
       sheets.js, sheetframe.js           pafta takımı, kağıt ve antet
-      exchange.js, dxfout.js, ifc.js, zip.js   Teslim paneli, DXF ve IFC yazma, teslim klasörü
-      pdf.js              PDF yazma, kütüphanesiz: paftalar (SVG'den) ve metin belgeleri (A4), gömülü yazı tipi
+      exchange.js, ifc.js Teslim paneli; IFC yazma (sahnenin IFC'ye eşlenmesi; parçaları core/ifcstep.js)
+      pdf.js              core/pdf.js'e bu aracın çizgi sınıflarını (katmanlar) ve adını veren ince katman
       export.js, link.js  STL / glTF / OBJ yazma; sahneyi bağlantıda taşıma
-      film.js, mp4.js     yapım sürecinin videosu (WebCodecs) ve MP4 yazıcı (kitaplıksız)
-      plan2d.js           2B plan geometrisi: çizgilerden duvar (tek ya da çift çizgi), dış çizgi, ofset, kırp, uzat, köşe
-      dxf.js              AutoCAD çizimi (ASCII DXF) okuyucu: katmanlar, birim, bloklar
+      film.js             yapım sürecinin videosu (WebCodecs; dosyayı core/mp4.js yazar)
       plansvg.js          vektör plan paftası (SVG): poşe, kapı açılışı, pencere işareti, ölçü zinciri, aks, kot
       elevsvg.js, sitesvg.js, tablesvg.js   cephe ve kesit; vaziyet ve çatı planı; liste paftası
       main.js             sayfa: tam araç ya da gömülü çerçeve
+      units.js, mesh.js, … core/'a taşınan modüllerin eski adresleri: yalnız `export * from "../core/…"` (eski bir
+                          kopyayı çalıştıran açık bir sekme onları ister); aracın kendisi core/'dan yükler
     vendor/               three.js 0.188 (MIT), three-mesh-bvh 0.10.1 (MIT), manifold-3d 4.0.0 (Apache-2.0),
                           Liberation Sans 2.1.5 (SIL OFL 1.1; PDF'lerin yazısı)
   scripts/dev-router.php  yerel önizleme
   tests/                  birim testleri ve ders deneme sayfası
 ```
+
+`public/core/`, deponun kökündeki `core/`'un (compu.tr core: birden çok aracın kullandığı, sayfaya ve sahneye bağlı
+olmayan modüller; API'si `core/README.md`'de) bayt bayt kopyasıdır. Bir site yalnız kendi `public/` klasöründen
+yayımlandığı için kopya gerekir; derleme adımı yoktur. `core/` değişince `node scripts/sync-core.mjs` çalıştırılır;
+`tests/core-sync.test.mjs` kopya (3d/public/core/, varsa bim/public/core/ de) farklıysa bunu söyleyerek düşer. core modülleri vendor dosyalarını kendi yanlarındaki
+`../vendor/`'dan bulur (`public/core/` ile `public/vendor/` yan yanadır).
 
 Araç içinde uzunluklar santimetredir; sahnenin birimi (m, cm, mm) okurun gördüğü ve yazdığı birimdir.
 Z yukarıdır. STL milimetre olarak, glTF metre ve Y yukarı olarak yazılır.
@@ -186,7 +199,7 @@ tek biçimde yazılır (`palette.js` `keyLabel`, `ctx.keyLabel`): Mac'te ⌘ ⇧
   adın önündeki göz önizler, "PDF" yalnız o paftayı indirir, "⋯" ölçek, kağıt ve çıkarmayı açar. "Tek pafta…" takım yerine
   bir paftayı (bir kat planı 1/50 A2, vaziyet, kesit) ekler. Pafta açıkken kökte `c3-sheetview` sınıfı vardır. "Takımı baştan kur" tek geri alma adımıdır. Kesit
   çubuğundaki "Kesit olarak sakla" kesite harf ve pafta verir.
-- PDF (`app/pdf.js`, kütüphanesiz): her pafta kendi kağıdında bir sayfa, gerçek ölçüde (SVG'nin 1 mm'si = 72/25,4 pt; çizgi
+- PDF (`core/pdf.js`, `app/pdf.js` üzerinden; kütüphanesiz): her pafta kendi kağıdında bir sayfa, gerçek ölçüde (SVG'nin 1 mm'si = 72/25,4 pt; çizgi
   kalınlıkları mm olarak kalır). Taramalar kırpılmış çizgidir, resim değil. Yazılar gerçek yazıdır, seçilir ve aranır:
   Liberation Sans (SIL OFL 1.1, `vendor/liberation`, Arial / Helvetica ölçüleri) yalnız kullanılan harfleriyle gömülür ve
   ilk PDF'te indirilir. Her pafta bir yer imi ("M-02 ZEMİN KAT PLANI") ve sayfa adıdır; çizgiler sınıflarına göre katmanlara
@@ -206,7 +219,7 @@ tek biçimde yazılır (`palette.js` `keyLabel`, `ctx.keyLabel`): Mac'te ⌘ ⇧
   kendi okuyucularımızla sınandı; AutoCAD, ArchiCAD ya da başka bir CAD / BIM programında açılmadı.
 
 Geliştirirken: nesnelerin ağları (mesh) değişmez sayılır, yerinde yazılmaz, yenisi atanır (geri alma adımları paylaşır; en çok
-200 adım, yaklaşık 300 MB). Sahnede `doc` proje, görünüm, pafta, liste ve denetim bilgisini, nesnede `data` mahal numarası gibi
+200 adım, yaklaşık 120 MB, gömülü çerçevede 24 MB: bkz. "Bellek"). Sahnede `doc` proje, görünüm, pafta, liste ve denetim bilgisini, nesnede `data` mahal numarası gibi
 alanları taşır; uzunluklar santimetredir. `tests/words.test.mjs` iki dili denetler.
 
 ## Araçlar
@@ -593,8 +606,11 @@ faces(Kutu) = 6</pre>
   `brut(kat = "1. Kat")`, `netarea(Mahal "Salon")`, `taban()`.
 - "3d.compu.tr'de aç" sahneyi okurun bıraktığı haliyle, görevle birlikte bağlantının içinde taşır
   (`#x=`, deflate-raw + base64url); kendini yalıtan sayfalarda (COOP) da çalışır.
-- Sayfada en fazla 3 çerçeve yüklü kalır (tarayıcılar aynı anda az sayıda 3B görünüme izin verir).
-  Uzaklaşan çerçeve sahnesinin bir resmini bırakır, geri gelince okurun işiyle yüklenir.
+- Sayfada en fazla 2 çerçeve yüklü kalır, ekrandakiler de (tarayıcılar aynı anda az sayıda 3B görünüme izin verir;
+  her biri ekran kartında onlarca MB tutar). Uzaklaşan çerçeve sahnesinin bir resmini bırakır, geri gelince okurun
+  işiyle yüklenir. Kaldırılmadan önce 3B görünümünü bırakır (`compu3d:release`, WEBGL_lose_context): belleği hemen
+  boşalır. Tarayıcı bir çerçevenin görünümünü alır ve geri vermezse (bellek azaldığında) çerçeve aynı biçimde kaldırılır;
+  yerine resmi ve "Sahneyi yükle" düğmesi gelir, kaydırınca kendiliğinden yüklenmez (bkz. "Bellek").
 
 ### learn.compu.tr'nin dayandıkları
 
@@ -667,6 +683,46 @@ panelden değişir; aynı öğenin kopyaları birlikte değişir (Hepsi / Yalnı
 | Hesap ve çevrimiçi zorunluluğu | hesap yok; çevrimdışı çalışma sırada |
 | Grup, bileşen, katman karışıklığı | var: tek ağaç, "Nedir?", eşler, bağlı olduğu yer, katlar (yukarıda Nesne modeli) |
 
+## Bellek
+
+Mac'te Safari, bir ders sayfasını (tek 3B blok, `data-height="700"`) bilgisayarın belleği azaldığında dondurup kapattı:
+yanında açık bir 3d.compu.tr sekmesi yaklaşık 2,2 GB tutuyordu. Ölçülenler ve yapılanlar:
+- Çizim tamponu (drawing buffer) bir görünümün ekran kartındaki en büyük parçasıdır: MSAA ile cihaz pikseli başına
+  yaklaşık 40 bayt, MSAA'sız 12. Gömülü çerçeve HiDPI ekranda (devicePixelRatio ≥ 1,5) MSAA'sız çizer (pikselleri
+  yeterince küçük; düşük çözünürlüklü ekranda MSAA kalır); tam araç MSAA'yı tutar ama en çok 5 milyon cihaz pikseli
+  çizer (dizüstünde 2 kat kalır, 5K ekranda büyük pencerede biraz altına iner). `editor.js` viewRatio, `framed`.
+- Gölge haritası çerçevede 1024, araçta 2048; gölge kapanınca haritası (iki doku, 2048'de 16'şar MB) bırakılır.
+- Geri alma geçmişi en çok 120 MB (çerçevede 24 MB; önce 300 MB). Kat yüksekliği her değiştiğinde filizler (starter
+  bars) baştan kuruluyor ve her biri yeni bir ağ (mesh) oluyordu: ekranda yeniden kuruluyor, geçmişte yeniden
+  tutuluyordu. Aynı kolon, kot ve bindirme için aynı ağ kullanılır (`barMeshes`): örnek evde bir adım 3,7 MB yerine
+  yaklaşık 0,5 MB tutar (Chrome, 60 adımın JS yığınındaki payı 28 MB; sınır bunu temkinli sayar, adım başına 0,9 MB),
+  60 değişikliğin adımlarının hepsi kalır (önce 55'te kesiliyordu). Bedeli: ağlarını öncekiyle paylaşamayan büyük
+  adımlardan (birçok ağı baştan kuran bir değişiklik) 300 MB'ta kalanın yaklaşık 2,5'te biri kalır.
+- Sayfada en çok 2 çerçeve yüklü kalır (önce 3); kaldırılan çerçeve önce 3B görünümünü bırakır (`compu3d:release`,
+  WEBGL_lose_context; `pagehide`'da da).
+- Çizim bağlamı (WebGL context) kaybolursa (bellek azalınca tarayıcı geri alır): three.js geri ister, gelince görünüm
+  kendiliğinden yeniden çizilir (gölgeler de). 3 saniyede gelmezse araç "Görünümü yeniden yükle" düğmeli bir uyarı
+  gösterir: sayfa, dil değişince olduğu gibi, okurun yeri ve geri alma adımlarıyla yenilenir. Çerçeve 2 saniyede
+  gelmezse sayfasına söyler (`compu3d:lost`); embed.js onu okurun işiyle kaldırır, yerine resmi ve "Sahneyi yükle"
+  düğmesi gelir, kaydırınca kendiliğinden yüklenmez. Sınama: `tests/bench/glloss.mjs` (Chrome); WKWebView'de de, aynı
+  kökenden gömülen bir çerçeveyle: geri verilince yerinde kalıp çizer, hiç gelmezse kaldırılır, düğme okurun işiyle yükler.
+- Ölçüm (yerelde, 1440x900, devicePixelRatio 2; önce → sonra). Headless Chrome (`tests/bench/memory.mjs`, çizim
+  tamponu tahmindir: `glmeter.js`): ders çerçevesi tamponu 45,9 → 13,8 MB; altı çerçeveli sayfa kaydırılırken en çok
+  3 → 2 çerçeve, ekran kartı tahmini en çok 139 → 28 MB; örnek evde 10 kat yüksekliği değişikliğinden sonra JS yığını
+  122 → 89 MB (geçmişin payı 37 → 7 MB); bir değişikliğin ayırdığı bellek (çoğu çöp) yaklaşık 490 → 320 MB.
+  WKWebView (Safari'nin motoru): sayfa sürecinin bellek izi (phys_footprint, `proc_pid_rusage`; `footprint` aynı değeri
+  verir), görünüm çizerken, yani pencerenin örtülme denetimi kapalı (denemelerde pencere başka pencerelerin arkasındayken
+  WKWebView hiç çizmedi: requestAnimationFrame saniyede 0 kez döndü, çizim tamponları hiç kullanılmaz; böyle ölçülen değerler
+  çizimi içermez); iki bağımsız ölçüm, aralık olarak. Tam araç, örnek ev + 60 kat yüksekliği değişikliği: en yüksek
+  1236–1395 → 1003–1080 MB, sonda 649–660 → 571–628 MB, yerleşik bellek (RSS) en çok 2648–2660 → 2066–2239 MB; ekran
+  kartı süreci en çok 283–291 → 242–284 MB (fark gürültü içinde). Çizmeyen pencerede sonda 649–708 → 625–676 MB (yüzde
+  5-10), en yüksek değerler gürültü içinde. Ders sayfası (tek 700 px çerçeve): sonda 179 → 145 MB, en yüksek 224 → 190
+  MB. Altı çerçeveli sayfa iki kez kaydırılınca: en yüksek 600 → 484 MB, sonda 320 → 234 MB; ekran kartı süreci 240 → 226
+  MB (fark küçük). Gerçek Safari'de, başka sekmelerle ölçülmedi. Pafta PDF'i, pafta resimleri ve video kareleri aynı
+  kaldı (baytların özeti karşılaştırıldı).
+- Yapılmayanlar: pafta resimleri hâlâ ana tuvali A3'e büyüterek çizilir (kısa süreli büyük bir tampon; çıktı aynı
+  kalsın diye dokunulmadı); manifold (16 MB WASM) tam araçta açılışta yüklenir.
+
 ## Yerelde
 
 ```
@@ -679,6 +735,8 @@ node --experimental-websocket 3d/tests/bench/recut.mjs http://localhost:8095   #
 node --experimental-websocket 3d/tests/bench/pdfcheck.mjs /tmp/pdfcheck   # örnek PDF: poppler, gs, Chrome ile piksel karşılaştırma
 node --experimental-websocket 3d/tests/bench/tourcheck.mjs http://localhost:8095   # tanıtım turu: dört boy, TR/EN, açık/koyu, %60 uzun sözde dil, rtl
 node --experimental-websocket 3d/tests/bench/langcheck.mjs http://localhost:8095 /tmp/langcheck   # dil değişince okurun yeri kalıyor mu
+node --experimental-websocket 3d/tests/bench/memory.mjs http://localhost:8095   # bellek: araç, ders çerçevesi, altı çerçeveli sayfa
+node --experimental-websocket 3d/tests/bench/glloss.mjs http://localhost:8095   # çizim bağlamı kaybolunca: yeniden çizim, yenileme, çerçeve
 node 3d/tests/build-lessons.mjs                        # iki ders deneme sayfasını yeniden yazar: dersler.html, mimari.html
 ```
 

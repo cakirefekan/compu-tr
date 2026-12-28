@@ -1,8 +1,8 @@
 // node 3d/tests/roofplan.test.mjs: sloped roofs over houses with inner corners: the surface, its valleys, one closed
 // covering, nothing of the frame over it, gutters and downpipes along the real outline.
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as R from "../public/app/recipes.js";
-import * as RP from "../public/app/roofplan.js";
+import * as RP from "../public/core/roofplan.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-6, why = "") => assert.ok(Math.abs(a - b) < e, `${why} ${a} != ${b}`);
 const HOUSES = {

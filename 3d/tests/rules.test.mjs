@@ -2,7 +2,7 @@
 // setbacks, no limit is no "fits", a plot on the ground), and the audit's rules
 import * as A from "../public/app/areas.js";
 import * as SC from "../public/app/scene.js";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as R from "../public/app/recipes.js";
 import * as MK from "../public/app/make.js";
 import * as Q from "../public/app/rules.js";

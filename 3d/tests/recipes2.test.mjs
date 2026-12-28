@@ -1,9 +1,9 @@
 // node 3d/tests/recipes2.test.mjs: column height per piece and round columns, wall justification,
 // wall joins (T and L), sized stairs (a U's gap), roofs (a covering over an empty attic) and what they are
 // made of, stair rails and wells
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as R from "../public/app/recipes.js";
-import { load } from "../public/app/boolean.js";
+import { load } from "../public/core/boolean.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 const faceWith = (m, test) => m.f.findIndex((_, i) => test(M.faceNormal(m, i)));

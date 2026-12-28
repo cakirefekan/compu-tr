@@ -2,8 +2,8 @@
 // pushes, inset with holes, edge-touching unions, taking edges and points away, a line across a
 // face, mirrors
 import assert from "node:assert/strict";
-import * as M from "../public/app/mesh.js";
-import { boolean, splitFace, cancelOpposite, splitFaceByLine, load } from "../public/app/boolean.js";
+import * as M from "../public/core/mesh.js";
+import { boolean, splitFace, cancelOpposite, splitFaceByLine, load } from "../public/core/boolean.js";
 const near = (a, b, e = 1e-4) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 const move = (m, d) => M.mapVerts(m, m.v.map((_, i) => i), p => M.add(p, d));
 const facing = (m, n) => m.f.map((_, i) => i).filter(i => M.dot(M.faceNormal(m, i), n) > 0.999);

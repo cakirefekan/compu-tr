@@ -33,6 +33,9 @@ home/                   compu.tr: açılış sayfası, kendi Worker'ı (home/wra
   public/sw.js          IDE'nin compu.tr'de sakladığı eski kopyayı siler
   scripts/dev-router.php  yerel önizleme (php -S localhost:8097 home/scripts/dev-router.php)
 3d/                     3d.compu.tr: 3B modelleme aracı, kendi Worker'ı (3d/README.md)
+core/                   compu.tr core: araçların ortak, tarafsız modülleri (geometri, PDF, DXF, IFC parçaları, zip; core/README.md)
+scripts/sync-core.mjs   core/'u her sitenin public/core/'una kopyalar (derleme adımı yok; testler farkı yakalar)
+bim/                    bim.compu.tr (çalışma adı): ayrı BIM aracının iskeleti, yayımlanmadı (bim/README.md)
 ```
 
 Yayımlama sırası:

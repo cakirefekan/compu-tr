@@ -1,7 +1,7 @@
 // Places a deleted face left (mesh.js gaps, fillGaps): found, filled facing the right way, islands kept
 // as holes, a flat sheet's own outline left alone, a solid's open top closed.
 import assert from "node:assert/strict";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 
 // a 10 x 10 sheet facing up, with a 4 x 4 place in it made of two faces
 const sheet = { v: [[0,0,0],[10,0,0],[10,10,0],[0,10,0],[3,3,0],[7,3,0],[7,7,0],[3,7,0],[5,3,0],[5,7,0]],

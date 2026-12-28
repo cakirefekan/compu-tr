@@ -6,7 +6,7 @@
 //   roofSVG(scene, {...})   Çatı planı: the roof's edges, each slope's fall with its arrow, gutters, downpipes, the walls
 //     under it, the eaves measured, the levels. A flat roof says so.
 //   siteSVG.steps, roofSVG.steps   the same as generators, for paced() of elevsvg.js
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import { classify } from "./classify.js";
 import { sight, groundOf, hull, model, run, pieces } from "./elevsvg.js";
 import { parcelOutline, buildable, isReady, wallsOutline, coverOutline } from "./areas.js";

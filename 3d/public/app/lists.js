@@ -5,9 +5,9 @@
 import * as S from "./schedule.js";
 import { ADDS_UP, isHidden } from "./quantity.js";
 import { uniqueName, pointsOf, storeyOf, withAll, worldMesh } from "./scene.js";
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as AR from "./areas.js";
-import { fileSlug } from "./zip.js";
+import { fileSlug } from "../core/zip.js";
 
 export const css = true;
 export const WORDS = {

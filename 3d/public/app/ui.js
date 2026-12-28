@@ -4,19 +4,19 @@
 import { createEditor } from "./editor.js";
 import { DOOR_OPTIONS, LIB_GROUPS, paramsOf, shownSizes } from "./library.js";
 import { S, TIPS, HINTS, TOUCH, KEYMAPS, LEARN, devHost } from "./strings.js";
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as SC from "./scene.js";
 import * as X from "./export.js";
-import { zip, safeName } from "./zip.js";
-import * as ZIP from "./zip.js";
-import { load as loadGeometry } from "./boolean.js";
-import * as U from "./units.js";
-import * as C from "./curve.js";
+import { zip, safeName } from "../core/zip.js";
+import * as ZIP from "../core/zip.js";
+import { load as loadGeometry } from "../core/boolean.js";
+import * as U from "../core/units.js";
+import * as C from "../core/curve.js";
 import * as K from "./kinds.js";
 import * as R from "./recipes.js";
 import { parseRules, evaluate, prepare } from "./checks.js";
 import * as AR from "./areas.js";
-import * as DXF from "./dxf.js";
+import * as DXF from "../core/dxf.js";
 import * as MT from "./materials.js";
 import * as PS from "./plansvg.js";
 import { markSVG, animate } from "./mark.js";
@@ -297,7 +297,7 @@ export function createUI(root, opts) {
   { const b = $(".c3-brand"); if (b) animate(b.querySelector("svg"), { hover: b }); }
 
   let ed, ctx = null;
-  try { ed = createEditor(view, { t, ui }); }
+  try { ed = createEditor(view, { t, ui, framed: !!opts.embed }); }
   catch (e) { view.innerHTML = `<p class="c3-fail">${esc(s.gl_fail)}</p>`; throw e; }
 
   // ---------- what the feature modules get and add (features.js): ctx ----------

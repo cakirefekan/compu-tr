@@ -23,7 +23,7 @@ export async function page(work) {
     const send = (method, params = {}) => new Promise((a, b) => { wait.set(++id, [a, b]); ws.send(JSON.stringify({ id, method, params })); });
     const run = async (code) => { const r = await send("Runtime.evaluate", { expression: code, awaitPromise: true, returnByValue: true, replMode: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
     await send("Page.enable"); await send("Runtime.enable");
-    await work({ run, send });
+    await work({ run, send, pid: chrome.pid, ws });
   } finally {
     try { ws && ws.close(); } catch { /* gone already */ }
     const gone = new Promise(r => chrome.on("exit", r)); chrome.kill(); await gone;

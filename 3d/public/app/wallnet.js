@@ -4,10 +4,10 @@
 // can touch it follow: of the same storey, standing beside it, and not locked. A wall turned among walls that
 // stay runs on (or back) along its new line to meet them again, so the rooms on both sides stay closed. A wall that
 // runs on in one line past the moved one is not pulled crooked: it stays where it is (apart: how many did).
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as SC from "./scene.js";
 import * as R from "./recipes.js";
-import * as P2 from "./plan2d.js";
+import * as P2 from "../core/plan2d.js";
 
 const r4 = (x) => Math.round(x * 1e4) / 1e4 || 0;
 const planXY = (m, q) => { const e = m.elements; return [e[0] * q[0] + e[4] * q[1] + e[12], e[1] * q[0] + e[5] * q[1] + e[13]]; };

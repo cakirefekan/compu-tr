@@ -27,7 +27,7 @@ console.log(`${sheets.length} sheets -> ${file}: ${bytes.length} bytes in ${Math
 
 // the programs
 const info = tool("pdfinfo", [file]); console.log(info.split("\n").filter(l => /^(Title|Creator|Producer|Pages|Page size|PDF version|File size)/.test(l)).join("\n"));
-assert.match(info, /Pages:\s+16/);
+assert.match(info, new RegExp("Pages:\\s+" + sheets.length + "\\n"), "one page per sheet"); assert.ok(sheets.length >= 16, "the example house's whole set");
 const fonts = tool("pdffonts", [file]); console.log(fonts);
 for (const l of fonts.split("\n").slice(2).filter(Boolean)) assert.match(l, /CID TrueType\s+Identity-H\s+yes yes yes/, "embedded, a subset, with ToUnicode: " + l);
 const text = tool("pdftotext", ["-layout", file, "-"]);
@@ -37,7 +37,7 @@ const gs = execFileSync("gs", ["-q", "-dNOPAUSE", "-dBATCH", "-sDEVICE=nullpage"
 assert.equal(gs.trim(), "", "ghostscript says nothing"); console.log("gs: read without a word");
 // (thin lines as their shape, as Chrome draws them: by default poppler widens every hairline to a whole pixel)
 tool("pdftoppm", ["-r", "100", "-thinlinemode", "shape", "-png", file, join(out, "pdf")]);
-const pngs = readdirSync(out).filter(f => /^pdf-\d+\.png$/.test(f)).sort(); assert.equal(pngs.length, 16);
+const pngs = readdirSync(out).filter(f => /^pdf-\d+\.png$/.test(f)).sort(); assert.equal(pngs.length, sheets.length);
 
 // Chrome draws the same SVG (as it goes into the PDF) at the size of pdftoppm's picture; the two compared in the page
 const report = [];

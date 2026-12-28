@@ -1,6 +1,6 @@
 // node 3d/tests/dxf.test.mjs: reading 2D AutoCAD plans (ASCII DXF): units, joining lines, bulges,
 // circles, blocks, and odd input
-import { readDXF, dxfSummary } from "../public/app/dxf.js";
+import { readDXF, dxfSummary } from "../public/core/dxf.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 const ok = (s) => console.log("ok - " + s);

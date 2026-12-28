@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import { matrixOf, worldMesh } from "./scene.js";
 import { classify } from "./classify.js";
 import { label } from "./kinds.js";

@@ -1,0 +1,11 @@
+# bim.compu.tr (not deployed yet): the same headers as 3d.compu.tr's tool pages. Nothing here is embedded in other
+# sites yet, so there is no /embed/ rule. Not public-facing yet: search engines are asked not to list it.
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cache-Control: no-cache
+  Cross-Origin-Resource-Policy: same-origin
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Robots-Tag: noindex, nofollow

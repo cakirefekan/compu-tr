@@ -2,7 +2,7 @@
 // browser): twins whose shapes differ keep them through a save; a sized shape turned free keeps its
 // sizes; checks read in the lesson's unit whatever unit the reader shows.
 import assert from "node:assert/strict";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as SC from "../public/app/scene.js";
 import { parseRules, evaluate } from "../public/app/checks.js";
 

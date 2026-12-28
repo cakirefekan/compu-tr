@@ -13,12 +13,12 @@
 //              layers a coat stands for is asked of the wall behind each stretch of it. The face measured is
 //              always the one against the wall, so that both ways give the same area.
 // Temporary works, the site (classify.js) and hidden things are left out.
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as R from "./recipes.js";
 import * as MT from "./materials.js";
 import { worldPoints, storeyOf, ancestors, matrixOf } from "./scene.js";
 import { classify } from "./classify.js";
-import { load } from "./boolean.js";
+import { load } from "../core/boolean.js";
 import { Vector3 } from "../vendor/three/three.module.js";
 
 export const TRADES = ["concrete", "ground", "walls", "insulation", "plaster", "paint", "tiles", "floor", "ceiling", "water", "roof", "openings", "railing"];

@@ -1,5 +1,5 @@
 // node 3d/tests/zip.test.mjs: the zip writer: known sums, read back by its own directory and by the system's unzip
-import { zip, crc32, safeName } from "../public/app/zip.js";
+import { zip, crc32, safeName } from "../public/core/zip.js";
 import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";

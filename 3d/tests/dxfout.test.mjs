@@ -1,9 +1,9 @@
 // node 3d/tests/dxfout.test.mjs: a sheet's SVG as an AutoCAD file. Read back twice: by a strict reader of
 // its own (pairs, handles, tables, layers, counts: what AutoCAD refuses a file for) and by the tool's
 // importer (dxf.js), which must find the house in its real size
-import { svgToDXF, unite, pathLines, LAYERS } from "../public/app/dxfout.js";
+import { svgToDXF, unite, pathLines, LAYERS } from "../public/core/dxfout.js";
 import { planSVG } from "../public/app/plansvg.js";
-import { readDXF } from "../public/app/dxf.js";
+import { readDXF } from "../public/core/dxf.js";
 import * as SC from "../public/app/scene.js";
 import { house } from "./house.mjs";
 import { readFileSync } from "node:fs";

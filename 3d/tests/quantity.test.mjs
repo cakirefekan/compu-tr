@@ -1,10 +1,10 @@
 // node 3d/tests/quantity.test.mjs: quantities (quantity.js) against figures worked out by hand
 import * as SC from "../public/app/scene.js";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as R from "../public/app/recipes.js";
 import * as Q from "../public/app/quantity.js";
 import { classify } from "../public/app/classify.js";
-import { load, boolean, bandInside, bandOutside } from "../public/app/boolean.js";
+import { load, boolean, bandInside, bandOutside } from "../public/core/boolean.js";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const w = await load();

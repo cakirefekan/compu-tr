@@ -24,7 +24,7 @@
 //   sliceMesh(mesh, matrix, z) -> the loops where the plane z cuts the mesh: [[[x, y], ...], ...]
 //   svgToDataURL(svg) -> a data: URL (for an <img>, a download link)
 // No DOM and no three.js here (scene.js brings its own matrices), so that it runs in node too.
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as SC from "./scene.js";
 import { classify } from "./classify.js";
 import { stairPlan, roomNetArea } from "./recipes.js";

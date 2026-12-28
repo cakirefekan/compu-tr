@@ -2,8 +2,8 @@
 // and the imar figures of a parcel (TAKS, KAKS, Hmax, setbacks), and their checks
 import * as A from "../public/app/areas.js";
 import * as R from "../public/app/recipes.js";
-import * as M from "../public/app/mesh.js";
-import { boolean } from "../public/app/boolean.js";
+import * as M from "../public/core/mesh.js";
+import { boolean } from "../public/core/boolean.js";
 import { parseRules, evaluate, prepare } from "../public/app/checks.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-3) => assert.ok(Math.abs(a - b) < e, a + " != " + b);

@@ -1,10 +1,10 @@
 // The stair wells: the hole a stair makes in the slab it reaches follows the stair. When the stair is moved,
 // turned, given other sizes or taken away, the place it has left is closed again (only as far as the slab was
 // cast there) and the hole is cut over where it stands now. The slab's own other holes stay.
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as SC from "./scene.js";
 import * as R from "./recipes.js";
-import { boolean, load } from "./boolean.js";
+import { boolean, load } from "../core/boolean.js";
 
 const r4 = (x) => Math.round(x * 1e4) / 1e4 || 0;
 const at = (m, [x, y, z]) => { const e = m.elements; return [e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14]]; };

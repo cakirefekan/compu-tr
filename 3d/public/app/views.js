@@ -6,7 +6,7 @@
 //   nextFilter(filter, what, key, only, all) -> the filter after a chip was pressed; pure
 import { CATS, classify } from "./classify.js";
 import * as SC from "./scene.js";
-import * as U from "./units.js";
+import * as U from "../core/units.js";
 
 export const css = true;
 export const MAX_VIEWS = 40;

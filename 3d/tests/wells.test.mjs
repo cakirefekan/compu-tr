@@ -1,9 +1,9 @@
 // node 3d/tests/wells.test.mjs: the hole over a stair follows the stair: moved, turned, of another shape, taken
 // away; other holes and the wells of other stairs stay.
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as SC from "../public/app/scene.js";
 import * as R from "../public/app/recipes.js";
-import { boolean } from "../public/app/boolean.js";
+import { boolean } from "../public/core/boolean.js";
 import { wellChanges, slabOver, recut, ringOf, reach } from "../public/app/wells.js";
 import assert from "node:assert/strict";
 

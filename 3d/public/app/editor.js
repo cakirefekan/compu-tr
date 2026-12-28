@@ -1,6 +1,7 @@
 // 3d.compu.tr: the modeller in a <div>: the view (three.js), selection, the tools, snapping and
 // undo. It knows nothing of the page around it: ui.js puts buttons and a panel on it, main.js gives
-// it a scene and a task. createEditor(el, {t, ui}) -> the editor (see the API at the end).
+// it a scene and a task. createEditor(el, {t, ui, framed}) -> the editor (see the API at the end; framed: a frame in
+// another page (/embed/), which spends less memory on its view and its history).
 // Lengths inside are centimetres; the scene's unit (m, cm, mm) is how they are shown and typed.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -9,21 +10,21 @@ import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
 import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
 import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from "/vendor/three-mesh-bvh/index.module.js";
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as SC from "./scene.js";
 import * as BAY from "./bay.js";
 import * as MK from "./make.js";
-import * as U from "./units.js";
-import { boolean, loaded as loadedGeometry, splitFace, splitFaceByLine, punchThrough, cancelOpposite, roundEdges, load as loadGeometry, bandOutside, bandInside, roomFloor } from "./boolean.js";
-import * as C from "./curve.js";
-import * as S from "./shape.js";
+import * as U from "../core/units.js";
+import { boolean, loaded as loadedGeometry, splitFace, splitFaceByLine, punchThrough, cancelOpposite, roundEdges, load as loadGeometry, bandOutside, bandInside, roomFloor } from "../core/boolean.js";
+import * as C from "../core/curve.js";
+import * as S from "../core/shape.js";
 import * as L from "./library.js";
 import { KINDS, LIB_KIND, kindOf } from "./kinds.js";
 import { CATS, classify } from "./classify.js";
 import * as R from "./recipes.js";
 import * as AR from "./areas.js";
 import * as CL from "./clash.js";
-import * as P2 from "./plan2d.js";
+import * as P2 from "../core/plan2d.js";
 import * as MT from "./materials.js";
 import * as PP from "./planpick.js";
 import * as NET from "./wallnet.js";
@@ -85,14 +86,36 @@ export function createEditor(el, opts = {}) {
   let lastDir = [1, 0, 0], axisLock = null;
 
   // ---------- three ----------
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  // The drawing buffer is what a view holds most of on the graphics card: some 40 bytes a device pixel with MSAA (4
+  // samples of colour and depth, the resolved picture, the one shown), 12 without. Safari closed a lesson page when the
+  // Mac ran short of memory (README, "Bellek"), so: a frame in a page draws a HiDPI screen with no MSAA (its pixels are
+  // small enough; a quarter of the bytes), and the full tool keeps MSAA but no more than MAX_PX device pixels (a large
+  // window on a 5K screen draws at a little under 2 device pixels a point; a laptop's stays at 2).
+  const DPR = () => Math.min(2, window.devicePixelRatio || 1);
+  const MSAA = !opts.framed || DPR() < 1.5, MAX_PX = 5e6;
+  const viewRatio = (w, h) => (opts.framed ? DPR() : Math.max(1, Math.min(DPR(), Math.sqrt(MAX_PX / Math.max(1, w * h)))));
+  const renderer = new THREE.WebGLRenderer({ antialias: MSAA });
   // a section clips every material but the plants' (a tree stays whole, or goes when it stands on the side cut away)
   renderer.localClippingEnabled = true;
   // (asking the driver about each shader waits for it: only where the tool is made)
   renderer.debug.checkShaderErrors = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   let section = null;     // a section plane: what lies in front of it is not drawn
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setPixelRatio(viewRatio(el.clientWidth || 1, el.clientHeight || 1));
   renderer.domElement.className = "c3-canvas";
+  // The drawing context lost (the browser takes it back when the computer is short of memory, or the graphics driver
+  // restarts): three.js keeps the scene and, once the context is given back, makes everything on the card again as it
+  // is drawn (WebGLRenderer onContextLost / onContextRestore, which ask for it back); here the view is drawn again then,
+  // the shadows too, and the page is told ("gl" {lost}), which offers a way out if it does not come back (main.js).
+  // A frame put away lets its context go at once (release): no "gl" then.
+  let glLost = false, released = false;
+  renderer.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (released) return; glLost = true; emit("gl", { lost: true }); });
+  renderer.domElement.addEventListener("webglcontextrestored", () => {
+    if (released) return;
+    glLost = false; shadowStale = true;
+    if (skyTex) skyTex.needsUpdate = true;
+    emit("gl", { lost: false });
+    invalidate();
+  });
   renderer.domElement.tabIndex = 0;
   el.appendChild(renderer.domElement);
   const world = new THREE.Scene();
@@ -132,12 +155,20 @@ export function createEditor(el, opts = {}) {
       sun.target.position.set(...c); world.add(sun.target);
       Object.assign(sun.shadow.camera, { left: -r * 1.6, right: r * 1.6, top: r * 1.6, bottom: -r * 1.6, near: r * 0.5, far: r * 9 });
       sun.shadow.camera.updateProjectionMatrix();
-      sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = r * 0.002;
+      // (a frame's view is small: a quarter of the map's 32 MB)
+      sun.shadow.mapSize.set(opts.framed ? 1024 : 2048, opts.framed ? 1024 : 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = r * 0.002;
       shadowGround.scale.set(r * 8, r * 8, 1); shadowGround.position.set(c[0], c[1], Math.min(0, sceneSphere().lo) - 0.05);
     }
-    else { sun.position.set(5, -8, 12); sun.target.position.set(0, 0, 0); }
+    else { sun.position.set(5, -8, 12); sun.target.position.set(0, 0, 0); dropShadowMap(); }
     shadowGround.visible = maquette; shadowStale = true;
     return on;
+  }
+  // no shadows: their map (a depth and a colour texture, 16 MB each at 2048) goes from the graphics card; made again when wanted
+  function dropShadowMap() {
+    const m = sun.shadow.map;
+    if (!m) return;
+    if (m.depthTexture) { m.depthTexture.dispose(); m.depthTexture = null; }
+    m.dispose(); sun.shadow.map = null;
   }
   function setMaquette(on) {
     maquette = !!on;
@@ -228,7 +259,7 @@ export function createEditor(el, opts = {}) {
   }
   function draw() {
     // (a film being made draws into a picture of its own: the screen keeps its last picture meanwhile)
-    if (filming) return;
+    if (filming || released) return;
     readyToDraw(el.clientWidth || 1, el.clientHeight || 1);
     renderer.render(world, camera);
     // (the notes and the north arrow in dark ink on the pale sky, in the dark theme too)
@@ -285,6 +316,8 @@ export function createEditor(el, opts = {}) {
     if (filming) { filming.resized = true; return; }
     const w = el.clientWidth || 1, h = el.clientHeight || 1;
     viewW = w; viewH = h;
+    const ratio = viewRatio(w, h);
+    if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     renderer.domElement.style.width = w + "px"; renderer.domElement.style.height = h + "px";
     persp.aspect = w / h; persp.updateProjectionMatrix();
@@ -1711,9 +1744,12 @@ export function createEditor(el, opts = {}) {
     if (!looks) coatsFollow(before, Promise.all([cutReady(), follow, wells, props]));
     return wells;
   }
-  // The history holds 200 steps, or some 300 MB: a step shares every mesh it did not change with the one
-  // before it, so only the meshes no newer step (nor the scene) has count for it.
-  const HISTORY = 300e6, meshBytes = new WeakMap();
+  // The history holds 200 steps, or some 120 MB (24 MB in a frame in a page): a step shares every mesh it did not
+  // change with the one before it, so only the meshes no newer step (nor the scene) has count for it. (A storey's
+  // height changed on the example house holds some 0.5 MB of the heap and is counted here as 0.9 MB, its starter bars
+  // kept as they were: barMeshes. 300 MB was too much for a tab beside others; the price is that big steps sharing few
+  // meshes are kept 2.5 times fewer: README, "Bellek".)
+  const HISTORY = opts.framed ? 24e6 : 120e6, meshBytes = new WeakMap();
   const bytesOf = (m) => { let b = meshBytes.get(m); if (b == null) { b = 200 + m.v.length * 56 + m.f.reduce((n, f) => n + 60 + f.reduce((k, l) => k + 40 + l.length * 8, 0), 0); meshBytes.set(m, b); } return b; };
   function trimHistory() {
     const seen = new Set(scene.objects.map(o => o.mesh));
@@ -2862,6 +2898,7 @@ export function createEditor(el, opts = {}) {
     rebuildAll(); commit(before); emit("select", sel);
     return { made: made.length, bare };
   }
+  const barMeshes = new Map();   // starterBars' meshes by what makes them (a mesh is never changed in place)
   // A column's starter bars (filiz): its corner bars (and one between them on a side longer than 40 cm),
   // Ø16, from near the foundation's bottom to 80 cm (the lap) over its top, at the column's place
   function starterBars(col, top, T, st, pool, down, upTo) {
@@ -2884,6 +2921,14 @@ export function createEditor(el, opts = {}) {
     // the lap over the slab or the footing: 1.5 times the bar's development length (Ø16, C25/S420: about 90)
     const lv0 = storeysUp().length ? levelOf(storeysUp()[0]) : 0;
     const onSlab = down != null, bot = onSlab ? -down : -T + 8, hook = upTo != null, up = hook ? upTo - top : onSlab ? 90 : Math.max(90, lv0 - top + 90), parts = [];
+    const rot = col.rot ? col.rot.slice() : [0, 0, 0], type = "rebar:" + w + "x" + d + (onSlab ? ":s" : ":f");
+    const made = (mesh) => ({ id: SC.newId(), name: SC.uniqueName(scene.objects.concat(pool || []), KINDS.rebar[opts.ui === "en" ? "en" : "tr"]), kind: "rebar", color: "#b5651d", pos: [col.pos[0], col.pos[1], r4(top)], rot, mesh, type, parent: st ? st.id : home(), made: "" });
+    // (the same bars for the same column, level and lap: the same mesh, not made again; refreshStarterBars makes every
+    // column's bars at each change of the storeys, and a mesh made anew is built again on the card and kept again by
+    // the undo history: some 100 MB a change on the example house, most of it garbage)
+    const key = [p.round ? 1 : 0, w, d, top, T, onSlab ? down : "", hook ? upTo : "", lv0, BEAM.depth].join();
+    const known = barMeshes.get(key);
+    if (known) return made(known);
     for (const [x, y] of at) {
       parts.push(tube([x, y, bot], [x, y, up], r, 6));
       if (!onSlab) { const ox = Math.abs(x) >= Math.abs(y) ? Math.sign(x) || 1 : 0, oy = ox ? 0 : Math.sign(y) || 1; parts.push(tube([x, y, bot], [x + ox * 25, y + oy * 25, bot], r, 6)); }
@@ -2904,8 +2949,10 @@ export function createEditor(el, opts = {}) {
       for (let z = (onSlab ? bot : 0) + 5; z < up - 3; z += dense(z) ? 10 : 20) zs.push(z);
       for (const z of zs) ring(z);
     }
-    const m = joinMeshes(parts), rot = col.rot ? col.rot.slice() : [0, 0, 0];
-    return { id: SC.newId(), name: SC.uniqueName(scene.objects.concat(pool || []), KINDS.rebar[opts.ui === "en" ? "en" : "tr"]), kind: "rebar", color: "#b5651d", pos: [col.pos[0], col.pos[1], r4(top)], rot, mesh: { v: m.v.map(q => q.map(r4)), f: m.f }, type: "rebar:" + w + "x" + d + (onSlab ? ":s" : ":f"), parent: st ? st.id : home(), made: "" };
+    const m = joinMeshes(parts), mesh = { v: m.v.map(q => q.map(r4)), f: m.f };
+    barMeshes.set(key, mesh);
+    if (barMeshes.size > 300) barMeshes.delete(barMeshes.keys().next().value);
+    return made(mesh);
   }
   // how far a slab's starter bars run down into the column under it: to the floor under that (the bars from
   // below end 90 over it: a full lap at every joint)
@@ -8671,6 +8718,11 @@ export function createEditor(el, opts = {}) {
     selectedObjects: selObjects,
     selectedCentre() { const p = selectedWorldPoints(); if (!p.length) return null; const b = M.bounds(p); return M.mul(M.add(b.lo, b.hi), 0.5); },
     moveSelectionTo(target) { const c = api.selectedCentre(); if (c) moveSelection(M.sub(target, c)); },
+    // the drawing context lost and not yet given back (see "gl"); release(): a frame put away lets its 3D view go
+    // from the graphics card at once (WEBGL_lose_context), not when the browser collects the removed frame; the
+    // editor draws nothing after it
+    get glLost() { return glLost && !released; },
+    release() { if (released) return; released = true; try { const lost = renderer.getContext().isContextLost(); renderer.dispose(); if (!lost) renderer.forceContextLoss(); } catch { /* gone already */ } },
     // a picture of the view (for a frame that gives way to a placeholder)
     thumbnail(w = 480) {
       draw();

@@ -34,11 +34,11 @@
 //   cekme() = evet                    the building inside the setbacks (cekme_mesafesi, setbacks)
 //   taks() <= parsel                  within the parcel's own limit; taks(Parsel "Ada 12") for one of two parcels
 // A single number may be written with a decimal comma: 0,40.
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import { worldPoints, worldMesh, pointsOf, withAll, storeyOf, ancestors } from "./scene.js";
 import { kindByName, KINDS } from "./kinds.js";
 import * as R from "./recipes.js";
-import { UNITS, unitOf } from "./units.js";
+import { UNITS, unitOf } from "../core/units.js";
 import * as A from "./areas.js";
 
 const RULE = /^\s*([a-zçğıöşü_]+)\s*(?:\(\s*(?:"([^"]+)"|'([^']+)'|([^)]*?))\s*\))?\s*(>=|<=|=|>|<|≈|≥|≤)\s*(.+?)\s*(?:(?:±|\+-|\+\/-)\s*([\d.]+))?\s*$/i;

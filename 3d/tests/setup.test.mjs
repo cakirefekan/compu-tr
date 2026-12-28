@@ -2,7 +2,7 @@
 import { START, setupObjects, faults, warnings, plotOf, gridOf, respace, addLine, leftBehind } from "../public/app/setup.js";
 import * as SC from "../public/app/scene.js";
 import * as MK from "../public/app/make.js";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as AR from "../public/app/areas.js";
 import { planSVG } from "../public/app/plansvg.js";
 import assert from "node:assert/strict";

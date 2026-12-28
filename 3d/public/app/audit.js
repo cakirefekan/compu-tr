@@ -7,12 +7,12 @@
 //                     measured when it was accepted; a worse figure brings the row back)
 //   ctx.audit         {counts() -> {engel, uyari, veri, bilgi, kept (against a rule, accepted with a reason)} (null before the first run), open(), rows()}
 import * as Q from "./rules.js";
-import * as U from "./units.js";
+import * as U from "../core/units.js";
 import * as R from "./recipes.js";
 import * as AR from "./areas.js";
 import * as SC from "./scene.js";
 import * as K from "./kinds.js";
-import { fileSlug } from "./zip.js";
+import { fileSlug } from "../core/zip.js";
 import { say } from "./context.js";
 // the check list's PDF: "iki-katli-ev_denetim-listesi.pdf"
 export const listFile = (project, printed) => `${fileSlug(project)}_${fileSlug(printed, "liste")}.pdf`;

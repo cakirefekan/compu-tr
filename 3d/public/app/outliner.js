@@ -12,7 +12,7 @@
 import { CATS, classify } from "./classify.js";
 import { KINDS, kindOf, label } from "./kinds.js";
 import * as SC from "./scene.js";
-import * as U from "./units.js";
+import * as U from "../core/units.js";
 
 export const css = true;
 export const WORDS = {

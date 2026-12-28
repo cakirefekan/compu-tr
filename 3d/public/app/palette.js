@@ -11,7 +11,7 @@ import { ITEMS } from "./library.js";
 import { KEYMAPS, LEARN, devHost } from "./strings.js";
 import * as SC from "./scene.js";
 import { plain } from "./outliner.js";
-import * as ZIP from "./zip.js";
+import * as ZIP from "../core/zip.js";
 
 export const css = true;
 export const WORDS = {

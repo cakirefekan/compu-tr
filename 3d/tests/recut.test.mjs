@@ -5,10 +5,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import * as SC from "../public/app/scene.js";
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as R from "../public/app/recipes.js";
 import * as HO from "../public/app/hosts.js";
-import { load, loaded } from "../public/app/boolean.js";
+import { load, loaded } from "../public/core/boolean.js";
 
 await load();
 assert.ok(loaded());

@@ -1,6 +1,6 @@
 // node 3d/tests/plan2d.test.mjs: from a 2D drawing to walls (single lines, double lines with an
 // opening), outlines for slabs and rooms, and the drafting kit (offset, extend, trim, fillet)
-import * as P from "../public/app/plan2d.js";
+import * as P from "../public/core/plan2d.js";
 import * as R from "../public/app/recipes.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, a + " != " + b);

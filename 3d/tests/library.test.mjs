@@ -1,6 +1,6 @@
 // node 3d/tests/library.test.mjs: every library item is made of closed solids, at its sizes; a door's
 // threshold, a window's outer sill (with its drip) and inner sill
-import * as M from "../public/app/mesh.js";
+import * as M from "../public/core/mesh.js";
 import * as L from "../public/app/library.js";
 import assert from "node:assert/strict";
 const near1 = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, a + " != " + b);

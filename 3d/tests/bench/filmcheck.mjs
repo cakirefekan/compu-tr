@@ -21,6 +21,8 @@ const sh = (cmd, a) => execFileSync(cmd, a, { encoding: "utf8", stdio: ["ignore"
 
 await page(async ({ run, send }) => {
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  // (the first visit's tour would open over the page and take the clicks: this check is not about it)
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `try { localStorage.setItem("compu3d:tour", "1"); sessionStorage.removeItem("compu3d:tour-resume"); } catch (e) {}` });
   await send("Page.navigate", { url: base + "/" }); await sleep(2500);
   await run(`await (async () => {
     const SC = await import("/app/scene.js"); window.ed = compu3dTest.ed; window.ctx = compu3dTest.app.ctx;

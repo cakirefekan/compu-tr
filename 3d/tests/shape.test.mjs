@@ -1,7 +1,7 @@
 // node 3d/tests/shape.test.mjs: curves, sweeps, terrain, faces from curves, welds
-import * as M from "../public/app/mesh.js";
-import * as C from "../public/app/curve.js";
-import * as S from "../public/app/shape.js";
+import * as M from "../public/core/mesh.js";
+import * as C from "../public/core/curve.js";
+import * as S from "../public/core/shape.js";
 import assert from "node:assert/strict";
 const near = (a, b, e = 1e-3) => assert.ok(Math.abs(a - b) < e, a + " != " + b);
 // curves: through their points (smooth), pulled by them (control), straight (poly)

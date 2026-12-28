@@ -2,7 +2,7 @@
 // past it goes with the line in one piece, what stands on the line before it stays, what lies between them (a
 // partition, the edge of a well) keeps its place in proportion. A column, a stair, a chair is never stretched:
 // it moves with its middle. No THREE scene, no page: plain figures in, the changed things out.
-import * as M from "./mesh.js";
+import * as M from "../core/mesh.js";
 import * as R from "./recipes.js";
 import * as SC from "./scene.js";
 import { Vector3 } from "../vendor/three/three.module.js";

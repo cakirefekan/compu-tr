@@ -1,26 +1,33 @@
 # Ders 15 / Lesson 15: bitirme projesi / capstone
 
-learn.compu.tr'nin BIM yolunun son ödevi: küçük bir evi gerçek BimApp baştan sona yapmak. The BIM path's last
-assignment: one small house, done end to end in real BimApp.
+learn.compu.tr'nin BIM yolunun son ödevi: küçük bir evi bim.compu.tr'de baştan sona yapmak. The BIM path's last
+assignment: one small house, done end to end in bim.compu.tr.
 
 | | TR | EN | |
 |---|---|---|---|
-| Ayna görevi / Mirror task | tr/5-ayna-gorevi.md | en/5-mirror-task.md | BimApp → IFC4 + door schedule TXT + combined sheet PDF (checker), self-check list, about 3 hours |
+| Öğretici / Tutorial | tr/1-ogretici.md | en/1-tutorial.md | bim.compu.tr → IFC4 + door schedule TXT + combined sheet PDF (checker), self-check list, about 3 hours |
 
-There is no tutorial, how-to, reference or explanation of its own: every step is a step of an earlier mirror task
-(lessons 01, 02, 03, 09–14; sources.md part A says which), so the Diátaxis parts are those lessons'. Without BimApp the
-same house is rehearsed in bim.compu.tr with those lessons' tutorials. There are no questions of its own either: the
-practice exam (bim/lessons/exam/) draws from every lesson's questions.
+There is no how-to, reference or explanation of its own: every step is a step of an earlier tutorial (lessons 01, 02,
+03, 09–14, each step names it), so the other Diátaxis parts are those lessons'. There are no questions of its own
+either.
 
-Objectives practised (front matter of the mirror task): 2.1.a, 1.5.a, 1.5.b, 2.4.c, 1.1.a, 1.1.b, 1.3.a, 1.3.d, 2.4.a,
-1.2.a, 1.2.b, 1.7.a, 1.3.b, 1.4, 1.3.c, 1.1.c, 2.2.b, 2.2.g, 2.3.a, 3.1.a, 3.2.a, 3.2.c, 3.2.d, 3.3.a, 3.4.a, 3.4.b,
-3.6.a, 3.6.b: all three domains of the objectives, not every objective.
+Objectives practised (front matter of the tutorial): K09.a, K05.a, K05.b, K12.c, K01.a, K01.b, K03.a, K03.d, K12.a,
+K02.a, K02.b, K07.a, K03.b, K04, K03.c, K01.c, K10.b, K10.g, K11.a, K13.a, K14.a, K14.c, K14.d, K15.a, K16.a, K16.b,
+K18.a, K18.b: all three domains of the curriculum, not every objective.
 
-- **expect.json** (`MIRROR_15` of bim/public/app/check/checks-p2b.js: `ifc` for ifccheck.js checkLesson, `schedule` for
-  checks-p2a-b.js checkSchedule, `pdf` for checkSheetPdf), **check.mjs** (`node check.mjs file.ifc|file.txt|file.pdf
-  [tr|en]`).
-- **fixtures/mirror-15-pass.ifc** and **fixtures/mirror-15-doors-pass.txt** are the tool's own export of the house
+- **check.mjs** (`node bim/lessons/15-capstone/check.mjs file.ifc|file.txt|file.pdf [tr|en]`): the lesson file check
+  with the expectations `TASK_15` of bim/public/app/check/checks-p2b.js (`ifc` for ifccheck.js checkLesson,
+  `schedule` for checks-p2a-b.js checkSchedule, `pdf` for checkSheetPdf).
+- **fixtures/task-15-pass.ifc** and **fixtures/task-15-doors-pass.txt** are the tool's own export of the house
   (bim/tests/lesson-capstone.test.mjs builds it through the kernel with the calls of lessons 01–03, 11 and 13 and keeps
-  the fixtures equal to the export; `WRITE_FIXTURES=1` refreshes them). **fixtures/mirror-15-sheets-pass.pdf** is
-  hand-made (two A3 landscape pages): the tool's sheets are not on p2b yet.
+  the fixtures equal to the export; `WRITE_FIXTURES=1` refreshes them). **fixtures/task-15-sheets-pass.pdf** is two A3
+  landscape pages written by the tool.
 - The check page (`app/check/?lesson=15`) takes .ifc, .txt, .csv and .pdf and picks the check by the file.
+
+## Words the lesson quotes from the tool
+
+Bold words in the tutorial are the tool's own words (bim/public/app/strings.js), a tool and one of its modes
+("Tool ▸ mode"), or "Family: Type" names, except these, which are not the tool's (names the lesson gives, units):
+
+- TR: …, cm, A101, A102, Kat 0, Kat 1, Kesit 1, L15-EXT
+- EN: …, cm, A101, A102, Level 0, Level 1, Section 1, L15-EXT

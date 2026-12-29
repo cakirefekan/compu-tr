@@ -1,100 +1,97 @@
 {
  "lesson": "11-text-tags",
  "note": {
-  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan Vendor sayfası); 'map' ilgili behaviour-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar.",
-  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 28 December 2026); 'map' is the related section of behaviour-map.md. Questions marked 'scenario' test several ideas together."
+  "tr": "Sorular aracın davranışına ve genel BIM kavramlarına dayanır ve yazılımsız cevaplanır. 'source' (verildiyse) ve 'map', aracın kuralını yazan behaviour-map.md ya da ifc-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about the tool's behaviour and general BIM ideas, and are answered without the software. 'source' (where given) and 'map' are the section of behaviour-map.md or ifc-map.md that states the tool's rule. Questions marked 'scenario' test several ideas together."
  },
  "questions": [
   {
    "id": "L11-01",
-   "objective": "3.1.a",
+   "objective": "K13.a",
    "q": {
     "tr": "Uzun bir genel notun kenarda kendiliğinden alt satıra geçmesini istiyorsunuz. Notu nasıl koyarsınız?",
     "en": "You want a long general note to wrap by itself at its edge. How do you place it?"
    },
    "options": {
     "tr": [
-     "Bir kez tıklayarak",
-     "Tıklayıp bir kutu sürükleyerek",
+     "Bir kez tıklayarak (Yazı ▸ tıkla)",
+     "Yazı ▸ kutu ile iki köşeye tıklayarak",
      "Önce bir model yazısı koyup sonra düzenleyerek",
      "Bir etiket koyup yazısını değiştirerek"
     ],
     "en": [
-     "With one click",
-     "By clicking and dragging a box",
+     "With one click (Text ▸ click)",
+     "With Text ▸ box and two corners",
      "By placing model text first, then editing it",
      "By placing a tag and changing its text"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Tıklayıp sürüklemek bir yazı kutusu yapar; kutu notun genişliğini belirler ve yazı onun kenarında kırılır (Add a Text Note).",
-    "en": "Click and drag forms a text box; the box sets the note's width and the text wraps at its edge (Add a Text Note)."
+    "tr": "Yazı ▸ kutu iki köşe alır; kutu notun genişliğini belirler ve sözcükler kenarında alt satıra geçer.",
+    "en": "Text ▸ box takes two corners; the box sets the note's width and the words wrap at its edge."
    },
-   "source": "sources.md#A201",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-02",
-   "objective": "3.1.a",
+   "objective": "K13.a",
    "q": {
-    "tr": "Tek tıkla konmuş, satır kırmayan bir notun kutusunu sürükleyip daraltıyorsunuz. Ne olur?",
-    "en": "You drag the box of a non-wrapping note placed with one click to make it narrower. What happens?"
+    "tr": "Tek tıkla konmuş, satır kırmayan bir notun kenarındaki yuvarlak tutamağı sürükleyip daraltıyorsunuz. Ne olur?",
+    "en": "You drag the round handle on the edge of a note placed with one click, to make it narrower. What happens?"
    },
    "options": {
     "tr": [
      "Not satır kıran bir nota döner",
      "Not o anda görünümden tümüyle silinir",
-     "Hiçbir şey; tek tıklı notun kutusu yok",
+     "Hiçbir şey; tek tıklı notun tutamağı yok",
      "Harfler küçülür"
     ],
     "en": [
      "The note becomes a wrapping note",
      "The note is deleted from the view",
-     "Nothing; one-click notes have no box",
+     "Nothing; one-click notes have no handle",
      "The letters get smaller"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Satır kırmayan bir notun kutusunu yeniden boyutlandırmak onu satır kıran bir not yapar (Edit a Text Note).",
-    "en": "Resizing the box of a non-wrapping note makes it a wrapping note (Edit a Text Note)."
+    "tr": "Kenarını sürüklemek nota bir genişlik verir; o andan sonra satır kırar.",
+    "en": "Dragging its edge gives the note a width, and from then on it wraps."
    },
-   "source": "sources.md#A202",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-03",
-   "objective": "3.1.a",
+   "objective": "K13.a",
    "q": {
     "tr": "Bir notu 180° döndürdünüz ama baş aşağı değil, soldan sağa okunuyor. Bunu hangi özellik sağlar?",
     "en": "You turned a note by 180° but it reads left to right, not upside down. Which property does that?"
    },
    "options": {
     "tr": [
-     "Background",
-     "Width Factor",
-     "Show Border",
-     "Keep Readable"
+     "Arka plan",
+     "Genişlik katsayısı",
+     "Çerçeve",
+     "Okunur tut"
     ],
     "en": [
      "Background",
-     "Width Factor",
-     "Show Border",
-     "Keep Readable"
+     "Width factor",
+     "Show border",
+     "Keep readable"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Keep Readable açıkken nottaki yazı döndürüldüğünde okunur kalır, hiçbir zaman baş aşağı görünmez (Text Note Instance Properties).",
-    "en": "With Keep Readable the note's text stays readable and never displays upside-down when rotated (Text Note Instance Properties)."
+    "tr": "Okunur tut açıkken (varsayılan) döndürülmüş bir not hiçbir zaman baş aşağı okunmaz.",
+    "en": "With Keep readable on (the default) a turned note never reads upside down."
    },
-   "source": "sources.md#A203",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-04",
-   "objective": "3.1.a",
+   "objective": "K13.a",
    "q": {
     "tr": "Bir duvarın üstündeki 'GİRİŞ' tabelasının 3B görünümde de görünmesi gerekiyor. Ne kullanırsınız?",
     "en": "An 'ENTRANCE' sign on a wall must also show in a 3D view. What do you use?"
@@ -102,8 +99,8 @@
    "options": {
     "tr": [
      "Kutusu geniş bir yazı notu",
-     "Bir oda (mahal) etiketi",
-     "Model yazısı (Model Text)",
+     "Bir mahal etiketi",
+     "Model yazısı",
      "Bir ayrıntı çizgisi"
     ],
     "en": [
@@ -115,15 +112,14 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Model yazısı, bir yapıdaki tabelalar ve yazılar için çalışma düzlemine bağlı bir 3B elemandır; bir yazı notu yalnız konduğu görünümdedir (Model Text).",
-    "en": "Model text is a work plane-based 3D element for signs and lettering on a building; a text note stays in its view (Model Text)."
+    "tr": "Model yazısı modelin bir elemanıdır, bir katta durur, planlarda ve 3B'de çizilir; yazı notu kendi görünümünde kalır.",
+    "en": "Model text is an element of the model, on a level, drawn in plans and in 3D; a text note stays in its view."
    },
-   "source": "sources.md#A206",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-05",
-   "objective": "3.1.b",
+   "objective": "K13.b",
    "q": {
     "tr": "Bir notu, projede zaten olan başka bir yazı tipine geçirmek istiyorsunuz. En kısa yol?",
     "en": "You want a note to use another text type that already exists in the project. The shortest way?"
@@ -131,31 +127,30 @@
    "options": {
     "tr": [
      "Notu silip o tiple yeniden yazmak",
-     "Notu seçip Type Selector'da o tipi seçmek",
+     "Notu seçip Tip listesinde o tipi seçmek",
      "Notun şimdiki tipini çoğaltıp adını değiştirmek",
      "Notun bulunduğu görünümün ölçeğini değiştirmek"
     ],
     "en": [
      "Delete the note and write it again with that type",
-     "Select it and pick the type in the Type Selector",
+     "Select it and pick the type in its Type list",
      "Duplicate the note's current type and rename it",
      "Change the scale of the view the note is in"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Yerleştirilmiş elemanların tipi Type Selector ile değiştirilir (Properties Palette).",
-    "en": "The type of elements already placed is changed with the Type Selector (Properties Palette)."
+    "tr": "Yerleştirilmiş bir elemanın tipi, Tip listesinde başka bir tip seçilerek değiştirilir.",
+    "en": "A placed element's type is changed by choosing another one in its Type list."
    },
-   "source": "sources.md#A72",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-06",
-   "objective": "3.1.b",
+   "objective": "K13.b",
    "q": {
-    "tr": "Bir notu seçip Edit Type › Duplicate ile 'NOT 3.5' tipini yaptınız. O not şimdi hangi tipte?",
-    "en": "You select a note and make the type 'NOTE 3.5' with Edit Type › Duplicate. Which type does that note have now?"
+    "tr": "Bir notu seçip Tipi düzenle › Çoğalt ile 'NOT 3.5' tipini yaptınız; \"Yeni tipi seçili elemanlara ver\" işaretli kaldı. O not şimdi hangi tipte?",
+    "en": "You select a note and make the type 'NOTE 3.5' with Edit type › Duplicate, leaving \"Give the new type to the selected elements\" ticked. Which type does that note have now?"
    },
    "options": {
     "tr": [
@@ -173,15 +168,14 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Vendor sayfasına göre yeni tip Type Selector'da görünür; bu, yeni tipin seçili elemana atandığını gösterir (Create a New Family Type in a Project).",
-    "en": "Per Vendor page the new type displays in the Type Selector, showing it is assigned to the selected element (Create a New Family Type in a Project)."
+    "tr": "O kutu işaretliyken yeni tip seçili nota hemen verilir.",
+    "en": "With that box ticked, the new type is given to the selected note at once."
    },
-   "source": "sources.md#A2",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-07",
-   "objective": "3.1.b",
+   "objective": "K13.b",
    "q": {
     "tr": "Aynı türden on notun hepsinin aynı görünmesini istiyorsunuz. En sağlam yol hangisi?",
     "en": "You want ten notes of one kind to look exactly alike. What is the most reliable way?"
@@ -202,18 +196,17 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Yazı tipi, boy ve kalınlık gibi görünüş tip özellikleridir; tip özelliklerindeki değişiklik o tipin bütün örneklerine uygulanır (Text Note Type Properties). Tek tip atamak hepsini birlikte tutar (dersin akıl yürütmesi).",
-    "en": "Font, size and bold are type properties, so one type keeps them together; changing the type changes all its notes (Text Note Type Properties; the lesson's reasoning)."
+    "tr": "Yazı tipi, boy ve kalınlık tipe aittir; bu yüzden tek tip notları birbirine benzer tutar, tipi değiştirmek hepsini değiştirir (dersin akıl yürütmesi).",
+    "en": "Font, size and bold belong to the type, so one type keeps the notes alike; changing it changes them all (the lesson's reasoning)."
    },
-   "source": "sources.md#A204",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-08",
-   "objective": "3.1.b",
+   "objective": "K13.b",
    "q": {
-    "tr": "Bir notun tipini 'NOT 5' yaptınız; sonra 'NOT 5' tipinin Text Size'ını 4 mm'ye indirdiniz. Projede o tipteki öteki notlara ne olur?",
-    "en": "You gave a note the type 'NOTE 5', then lowered the Text Size of 'NOTE 5' to 4 mm. What happens to the other notes of that type?"
+    "tr": "Bir notun tipini 'NOT 5' yaptınız; sonra 'NOT 5' tipinin Yazı boyu (mm) değerini 4'e indirdiniz. Projede o tipteki öteki notlara ne olur?",
+    "en": "You gave a note the type 'NOTE 5', then lowered the Text size (mm) of 'NOTE 5' to 4. What happens to the other notes of that type?"
    },
    "options": {
     "tr": [
@@ -231,47 +224,45 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Yazının basılı boyu tipin özelliklerinde tanımlıdır (Video: Change Text Size); bu yüzden tipi değiştirmek o tipteki bütün notları değiştirir (dersin akıl yürütmesi).",
-    "en": "The printed size of text is defined in the type properties (Video: Change Text Size), so changing the type changes every note of it (the lesson's reasoning)."
+    "tr": "Basılı boy bir tip değeridir; bu yüzden tipi değiştirmek o tipteki bütün notları değiştirir (dersin akıl yürütmesi).",
+    "en": "The printed size is a type value, so changing the type changes every note of it (the lesson's reasoning)."
    },
-   "source": "sources.md#A205",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-09",
-   "objective": "3.1.c",
+   "objective": "K13.c",
    "q": {
-    "tr": "Text aracıyla konan bazı notların daha büyük harfli olmasını istiyorsunuz; öteki notlar aynı kalmalı. Ne yaparsınız?",
-    "en": "You want some notes placed with the Text tool to have bigger letters while the others stay the same. What do you do?"
+    "tr": "Bazı notların daha büyük harfli olmasını istiyorsunuz; öteki notlar aynı kalmalı. Ne yaparsınız?",
+    "en": "You want some notes to have bigger letters while the others stay the same. What do you do?"
    },
    "options": {
     "tr": [
-     "Bütün notların kullandığı tipin Text Size'ını büyütmek",
-     "Tipi çoğaltıp Text Size'ı büyütmek, o notlara atamak",
+     "Bütün notların kullandığı tipin Yazı boyu'nu büyütmek",
+     "Tipi çoğaltıp Yazı boyu'nu büyütmek, o notlara atamak",
      "Yalnız o notlar için görünüm ölçeğini 1:50 yapmak",
-     "O notları düzenleyicide Ctrl+B ile kalın yapmak"
+     "O notları düzenleyicide tek tek kalın yapmak"
     ],
     "en": [
-     "Raise the Text Size of the type all the notes use",
-     "Duplicate the type, enlarge its Text Size, assign it",
+     "Raise the Text size of the type all the notes use",
+     "Duplicate the type, enlarge its Text size, assign it",
      "Set the view's scale to 1:50 for those notes only",
-     "Make those notes bold with Ctrl+B in the editor"
+     "Make those notes bold one by one in the editor"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Text aracıyla konan yazının boyunu değiştirmek için tip çoğaltılır ve Text Size değiştirilir (Video: Change Text Size). Var olan tipi değiştirmek bütün notlarını değiştirirdi.",
-    "en": "To change the size of text placed with the Text tool, duplicate the type and change its Text Size (Video: Change Text Size); changing the existing type would change all its notes."
+    "tr": "Büyük notlar için yeni bir tip ötekilere dokunmaz; var olan tipi değiştirmek bütün notlarını değiştirirdi.",
+    "en": "A new type for the bigger notes leaves the others alone; changing the existing type would change all of its notes."
    },
-   "source": "sources.md#A205",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-10",
-   "objective": "3.1.c",
+   "objective": "K13.c",
    "q": {
-    "tr": "Bir yazı tipinin Text Size'ı neyi ölçer?",
-    "en": "What does a text type's Text Size measure?"
+    "tr": "Bir yazı tipinin Yazı boyu (mm) değeri neyi ölçer?",
+    "en": "What does a text type's Text size (mm) measure?"
    },
    "options": {
     "tr": [
@@ -289,15 +280,14 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Tip özelliklerindeki boy, yazının basılı boyudur (Video: Change Text Size).",
-    "en": "The size in the type properties is the text's printed size (Video: Change Text Size)."
+    "tr": "Bir yazı tipinin boyu, görünümün ölçeği ne olursa olsun harflerin kâğıttaki boyudur.",
+    "en": "The size of a text type is the size of the letters on paper, whatever the view's scale."
    },
-   "source": "sources.md#A205",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-11",
-   "objective": "3.1.c",
+   "objective": "K13.c",
    "q": {
     "tr": "Bir planın ölçeğini 1:100'den 1:200'e çeviriyorsunuz. Yazı notları modele göre nasıl görünür?",
     "en": "You change a plan's scale from 1:100 to 1:200. How do the text notes look compared with the model?"
@@ -318,18 +308,17 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Açıklamaların boyu görünüm ölçeğine bağlıdır: 1:100'den 1:200'e geçince yazı daha büyük görünür, çünkü basılı boyu aynı kalır (Video: Change Text Size).",
-    "en": "Annotation size is relative to the view scale: from 1:100 to 1:200 the text appears larger, because its printed size stays the same (Video: Change Text Size)."
+    "tr": "Harfler kâğıttaki boylarını korur, model yarı boyda çizilir; bu yüzden modelin yanında daha büyük görünürler.",
+    "en": "The letters keep their size on paper while the model is drawn at half the size, so next to the model they look larger."
    },
-   "source": "sources.md#A205",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-12",
-   "objective": "3.1.c",
+   "objective": "K13.c",
    "q": {
-    "tr": "Bir yazı tipinin Width Factor'ını 1'den 0,8'e indiriyorsunuz. Harflere ne olur?",
-    "en": "You lower a text type's Width Factor from 1 to 0.8. What happens to the letters?"
+    "tr": "Bir yazı tipinin Genişlik katsayısı'nı 1'den 0,8'e indiriyorsunuz. Harflere ne olur?",
+    "en": "You lower a text type's Width factor from 1 to 0.8. What happens to the letters?"
    },
    "options": {
     "tr": [
@@ -347,57 +336,55 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Yazı genişliği Width Factor ile orantılı ölçeklenir; yükseklik etkilenmez (Text Note Type Properties).",
-    "en": "The font width is scaled by the Width Factor; height is not affected (Text Note Type Properties)."
+    "tr": "Genişlik katsayısı harfleri genişletir ya da daraltır; yükseklikleri korunur.",
+    "en": "The width factor makes letters wider or narrower; their height is kept."
    },
-   "source": "sources.md#A204",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-13",
-   "objective": "3.1.d",
+   "objective": "K13.d",
    "q": {
     "tr": "Bir notu, yer olan bir köşeye koyup bir kapıyı göstermesini istiyorsunuz; ok bir köşeden dönmeli. Hangi ok seçeneği?",
     "en": "You want a note in a free corner to point at a door, with the leader turning one corner. Which leader option?"
    },
    "options": {
     "tr": [
-     "No Leader",
-     "Two Segments",
-     "One Segment",
-     "Arc Leaders"
+     "Göstergesiz",
+     "Gösterge çizgisi ▸ iki parça",
+     "Gösterge çizgisi ▸ tek parça",
+     "Eğri bir gösterge çizgisi, iki yayla"
     ],
     "en": [
-     "No Leader",
-     "Two Segments",
-     "One Segment",
-     "Arc Leaders"
+     "No leader",
+     "Leader ▸ two segments",
+     "Leader ▸ one segment",
+     "A curved leader"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "İki parçalı okta önce okun ucu, sonra dirsek, sonra not tıklanır (Add a Text Note).",
-    "en": "For a two-segment leader you click the leader end, then the elbow, then the note (Add a Text Note)."
+    "tr": "İki parçalı gösterge bir kez döner: önce dirseğe, sonra uca tıklarsınız.",
+    "en": "A two-segment leader turns once: you click the elbow, then the end."
    },
-   "source": "sources.md#A201",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-14",
-   "objective": "3.1.d",
+   "objective": "K13.d",
    "q": {
     "tr": "Bir not zaten yerleştirilmiş; okunu sonradan eklemek istiyorsunuz. Ne yaparsınız?",
     "en": "A note is already placed; you want to add a leader to it afterwards. What do you do?"
    },
    "options": {
     "tr": [
-     "Notu seçip Leader panelinden bir ok seçmek",
+     "Notu seçip Gösterge çizgisi ▸ tek parça seçmek",
      "Notu silip oklu olarak yeniden koymak",
      "Nottan kapıya bir ayrıntı çizgisi çizmek",
      "Notun tipini oklu olarak çoğaltmak"
     ],
     "en": [
-     "Select it and pick a leader on the Leader panel",
+     "Select it and choose Leader ▸ one segment",
      "Delete it and place it again with a leader",
      "Draw a detail line from it to the door",
      "Duplicate the note's type with a leader"
@@ -405,44 +392,42 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Seçili bir nota Modify | Text Notes sekmesinin Leader panelinden ok eklenir (Edit a Text Note).",
-    "en": "A leader is added to a selected note from the Leader panel of the Modify | Text Notes tab (Edit a Text Note)."
+    "tr": "Seçili bir nota Gösterge çizgisi ▸ tek parça ya da iki parça ile gösterge eklenir.",
+    "en": "A leader is added to a selected note with Leader ▸ one segment or two segments."
    },
-   "source": "sources.md#A202",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-15",
-   "objective": "3.1.d",
+   "objective": "K13.d",
    "q": {
-    "tr": "Okun notun hangi yanına ve hangi yüksekliğe bağlanacağını hangi örnek özellikleri belirler?",
-    "en": "Which instance properties set which side of the note and at what height a leader attaches?"
+    "tr": "Bu araçta göstergenin notun hangi yanından çıkacağını ne belirler?",
+    "en": "In this tool, what decides which side of the note a leader leaves from?"
    },
    "options": {
     "tr": [
-     "Yazı tipinin Line Weight'i",
-     "Horizontal Align, Vertical Align",
-     "Leader/Border Offset",
-     "Left ve Right Attachment"
+     "Yazı tipinin çizgi kalınlığı",
+     "Yatay hizalama ve Düşey hizalama",
+     "Notların konduğu sıra",
+     "Ucunun bulunduğu yan"
     ],
     "en": [
-     "Line Weight of the text type",
-     "Horizontal Align, Vertical Align",
-     "Leader/Border Offset",
-     "Left and Right Attachment"
+     "The line weight of the text type",
+     "Horizontal align and Vertical align",
+     "The order the notes were placed in",
+     "The side its end is on"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Left ve Right Attachment okun notun sol ya da sağ yanına üstte, ortada ya da altta bağlanmasını belirler (Text Note Instance Properties).",
-    "en": "Left and Right Attachment place a leader at the top, middle or bottom of the note's left or right side (Text Note Instance Properties)."
+    "tr": "Gösterge yazının ortasından, ucunun bulunduğu yandan çıkar.",
+    "en": "A leader leaves from the middle of the text, on the side where its end is."
    },
-   "source": "sources.md#A203",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-16",
-   "objective": "3.1.d",
+   "objective": "K13.d",
    "q": {
     "tr": "Okun ucundaki ok başının biçimi nerede değişir?",
     "en": "Where do you change the shape of the arrowhead at a leader's end?"
@@ -451,85 +436,82 @@
     "tr": [
      "Notun örnek özelliklerinde",
      "Görünümün özelliklerinde, ölçeğe göre",
-     "Yazı tipinde (Leader Arrowhead)",
+     "Yazı tipinde (Ok ucu)",
      "Her etiket için etiket ailesinde"
     ],
     "en": [
      "In the note's instance properties",
      "In the view's properties, by scale",
-     "In the text type (Leader Arrowhead)",
+     "In the text type (Leader arrowhead)",
      "In the tag family, for each tag"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Leader Arrowhead bir yazı tipinin tip özelliğidir (Text Note Type Properties).",
-    "en": "Leader Arrowhead is a type property of a text type (Text Note Type Properties)."
+    "tr": "Göstergenin ok ucu (ok, nokta, yok) yazı tipinin bir tip değeridir.",
+    "en": "The leader's arrowhead (arrow, dot, none) is a type value of the text type."
    },
-   "source": "sources.md#A204",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-17",
-   "objective": "3.1.e",
+   "objective": "K13.e",
    "q": {
     "tr": "Bir notun yazısının, tıkladığınız noktaya göre ortalanmasını istiyorsunuz. Hangi özellik?",
     "en": "You want a note's text centred on the point you clicked. Which property?"
    },
    "options": {
     "tr": [
-     "Vertical Align: Middle",
-     "Horizontal Align: Center",
-     "Keep Readable: açık",
-     "Width Factor: 0,5"
+     "Düşey hizalama: orta",
+     "Yatay hizalama: orta",
+     "Okunur tut: açık",
+     "Genişlik katsayısı: 0,5"
     ],
     "en": [
-     "Vertical Align: Middle",
-     "Horizontal Align: Center",
-     "Keep Readable",
-     "Width Factor: 0.5"
+     "Vertical align: middle",
+     "Horizontal align: center",
+     "Keep readable",
+     "Width factor: 0.5"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Horizontal Align yazının yatay hizasını (Left, Center, Right) belirler (Text Note Instance Properties).",
-    "en": "Horizontal Align sets the horizontal justification of the text (Left, Center, Right) (Text Note Instance Properties)."
+    "tr": "Yatay hizalama (sol, orta, sağ) yazıyı noktasının çevresine yerleştirir; orta onu ortalar.",
+    "en": "Horizontal align (left, center, right) places the text round its point; center centres it."
    },
-   "source": "sources.md#A203",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-18",
-   "objective": "3.1.e",
+   "objective": "K13.e",
    "q": {
-    "tr": "Vertical Align için hangi değerler vardır?",
-    "en": "Which values does Vertical Align have?"
+    "tr": "Düşey hizalama için hangi değerler vardır?",
+    "en": "Which values does Vertical align have?"
    },
    "options": {
     "tr": [
-     "Top, Middle, Bottom",
-     "Left, Center, Right",
-     "Opaque, Transparent",
-     "Attached, Free"
+     "üst, orta, alt",
+     "sol, orta, sağ",
+     "opak, saydam",
+     "bağlı uç, serbest uç"
     ],
     "en": [
-     "Top, Middle, Bottom",
-     "Left, Center, Right",
-     "Opaque, Transparent",
-     "Attached, Free"
+     "top, middle, bottom",
+     "left, center, right",
+     "opaque, transparent",
+     "attached end, free end"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Vertical Align yazının düşey hizasını Top, Middle ya da Bottom yapar (Text Note Instance Properties).",
-    "en": "Vertical Align sets the vertical justification: Top, Middle or Bottom (Text Note Instance Properties)."
+    "tr": "Düşey hizalama üst, orta ya da alttır; yatay hizalama sol, orta ya da sağdır.",
+    "en": "Vertical align is top, middle or bottom; horizontal align is left, center or right."
    },
-   "source": "sources.md#A203",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-19",
-   "objective": "3.1.e",
+   "objective": "K13.e",
    "q": {
     "tr": "Seçili birkaç notun hepsini aynı anda sola hizalamak istiyorsunuz. Mümkün mü?",
     "en": "You want several selected notes all left-aligned at once. Is it possible?"
@@ -538,69 +520,67 @@
     "tr": [
      "Hayır; notlar tek tek hizalanır",
      "Yalnız hiçbirinin oku yoksa",
-     "Yalnız hepsi aynı tipteyse",
-     "Evet: seçip Text panelinden"
+     "Aynı tipteyseler",
+     "Evet: seçip Yatay hizalama'yı vermek"
     ],
     "en": [
      "No; notes are aligned one at a time",
      "Only if none of them has a leader",
-     "Only if they all share one type",
-     "Yes: select them, then Text panel"
+     "If they share one type",
+     "Yes: select them, set Horizontal align"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Birden çok notun yazı hizası, onları seçip Modify | Text Notes › Text panelinden bir hizalama seçerek değişir (Edit a Text Note).",
-    "en": "To change the text alignment of several notes, select them and choose an alignment option on the Text panel (Edit a Text Note)."
+    "tr": "Hizalama bir örnek değeridir; birkaç not seçiliyken özellikler onu hepsine birden verir.",
+    "en": "Alignment is an instance value; with several notes selected, the properties set it for all of them."
    },
-   "source": "sources.md#A202",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-20",
-   "objective": "3.1.e",
+   "objective": "K13.e",
    "q": {
-    "tr": "Notu oluştururken hizalamayı nerede seçebilirsiniz?",
-    "en": "While creating a note, where can you choose its alignment?"
+    "tr": "Yerleştirilmiş bir notun hizalamasını nerede ayarlarsınız?",
+    "en": "Where do you set a placed note's alignment?"
    },
    "options": {
     "tr": [
-     "Tag panelinde",
-     "Font panelinde, yazı tipinin yanında",
-     "Paragraph panelinde",
-     "View sekmesinin panelinde"
+     "Etiketteki değerler penceresinde",
+     "Yazı tipinde, yazı tipinin yanında",
+     "Notun kendi özelliklerinde",
+     "Görünümün özelliklerinde"
     ],
     "en": [
-     "On the Tag panel",
-     "On the Font panel, next to the font",
-     "On the Paragraph panel",
-     "On the View tab's panel"
+     "In the tag's values",
+     "In the text type, next to the font",
+     "In the note's own properties",
+     "In the view's properties"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Add a Text Note adımlarında düşey ve yatay hizalama Paragraph panelinden seçilir (Add a Text Note).",
-    "en": "In the Add a Text Note steps, vertical and horizontal alignment are chosen on the Paragraph panel (Add a Text Note)."
+    "tr": "Yatay hizalama ve Düşey hizalama notun özelliklerindeki örnek değerleridir.",
+    "en": "Horizontal align and Vertical align are instance values in the note's properties."
    },
-   "source": "sources.md#A201",
    "map": "behaviour-map.md §18"
   },
   {
    "id": "L11-21",
-   "objective": "3.2.a",
+   "objective": "K14.a",
    "q": {
-    "tr": "Tag by Category ile mobilyaları etiketlemek istiyorsunuz ama hiçbir mobilya etiketi yüklü değil. Önce ne gerekir?",
-    "en": "You want to tag furniture with Tag by Category, but no furniture tag is loaded. What is needed first?"
+    "tr": "Mobilyaları etiketlemek istiyorsunuz ama hiçbir mobilya etiketi yüklü değil. Önce ne gerekir?",
+    "en": "You want to tag furniture, but no furniture tag is loaded. What is needed first?"
    },
    "options": {
     "tr": [
-     "Hiçbir şey; BimApp etiketi kendi çizer",
+     "Hiçbir şey; araç etiketi kendi çizer",
      "Bir mobilya etiketi ailesi yüklemek",
      "Mobilyaları bir listeye koymak",
      "Görünümü bir 3B görünüm yapmak"
     ],
     "en": [
-     "Nothing; BimApp draws a tag itself",
+     "Nothing; the tool draws a tag itself",
      "Load a furniture tag family",
      "Put the furniture in a schedule",
      "Make the view a 3D view"
@@ -608,28 +588,27 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Bu işlemden önce etiketlenecek elemanlar için gerekli etiketler yüklenir; sayfanın örneği bir mobilya etiketidir (Tag by Category).",
-    "en": "Before this procedure, load the necessary tags; the page's example is loading a furniture tag (Tag by Category)."
+    "tr": "Etiket ailesi yüklü olmayan bir kategori etiketlenemez: önce etiketini yükleyin.",
+    "en": "A category with no tag family loaded cannot be tagged: load its tag first."
    },
-   "source": "sources.md#A209",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-22",
-   "objective": "3.2.a",
+   "objective": "K14.a",
    "q": {
     "tr": "Yerleştirdiğiniz bir etiketi yatay yerine düşey yapmak istiyorsunuz. Hızlı yol?",
     "en": "You want a tag you placed to be vertical instead of horizontal. A quick way?"
    },
    "options": {
     "tr": [
-     "Etiketi seçip Spacebar'a basmak",
+     "Seçip Yön'ünü düşey yapmak",
      "Etiketi silip yeniden koymak",
      "Bütün görünümü 90° döndürmek",
      "Etiket ailesinin yönünü düzenlemek"
     ],
     "en": [
-     "Select the tag and press Spacebar",
+     "Select it and set its Orientation to vertical",
      "Delete it and place it again",
      "Rotate the whole view by 90°",
      "Edit the tag family's orientation"
@@ -637,44 +616,42 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Etiket konduktan sonra yönü, etiket seçilip Spacebar'a basılarak değiştirilebilir (Tag by Category).",
-    "en": "After placing the tag, you can change its orientation by selecting it and pressing Spacebar (Tag by Category)."
+    "tr": "Yön (yatay, düşey) yerleştirilmiş etiketin bir değeridir.",
+    "en": "Orientation (horizontal, vertical) is a value of the placed tag."
    },
-   "source": "sources.md#A209",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-23",
-   "objective": "3.2.a",
+   "objective": "K14.a",
    "q": {
-    "tr": "Tag by Category'de okun ucunun elemana bağlı kalmasını istiyorsunuz. Hangi seçenek?",
-    "en": "In Tag by Category you want the leader's end to stay on the element. Which option?"
+    "tr": "Göstergeli bir etiket koyarken göstergenin ucunun elemanda kalmasını istiyorsunuz. Hangi seçenek?",
+    "en": "When you place a tag with a leader, you want the leader's end to stay on the element. Which option?"
    },
    "options": {
     "tr": [
-     "Free End",
-     "Horizontal",
-     "No Leader",
-     "Attached End"
+     "serbest uç",
+     "yatay",
+     "Göstergesiz",
+     "bağlı uç"
     ],
     "en": [
-     "Free End",
-     "Horizontal",
-     "No Leader",
-     "Attached End"
+     "free end",
+     "horizontal",
+     "No leader",
+     "attached end"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Ok için Attached End ya da Free End seçilir (Tag by Category); bağlı uç elemanda kalan uçtur.",
-    "en": "The leader has an Attached End or a Free End (Tag by Category); the attached end is the one that stays on the element."
+    "tr": "Bağlı uç elemanda kalır; serbest uç her yere konabilir.",
+    "en": "An attached end stays on the element; a free end can be placed anywhere."
    },
-   "source": "sources.md#A209",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-24",
-   "objective": "3.2.a",
+   "objective": "K14.a",
    "q": {
     "tr": "Bir kapıya bir kapı etiketi koydunuz. Etiket varsayılan olarak hangi değeri gösterir?",
     "en": "You put a door tag on a door. Which value does the tag show, generally?"
@@ -683,8 +660,8 @@
     "tr": [
      "Kapının tip adını",
      "Kapının genişliğini",
-     "Kapının Mark'ını",
-     "Odanın numarasını"
+     "Kapının İşaret'ini",
+     "Mahalin numarasını"
     ],
     "en": [
      "The door's type name",
@@ -695,28 +672,27 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Kapı etiketleri genellikle kapının Mark özelliğinin değerini göstererek kapıları numaralar (About Door Tags).",
-    "en": "Door tags generally enumerate doors by displaying the value of the door's Mark property (About Door Tags)."
+    "tr": "Kapı etiketi kapının kendi numarası olan İşaret'ini gösterir.",
+    "en": "A door tag shows the door's Mark, its own number."
    },
-   "source": "sources.md#A214",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-25",
-   "objective": "3.2.b",
+   "objective": "K14.b",
    "q": {
-    "tr": "Tag All Not Tagged'i hiçbir şey seçmeden çalıştırıyorsunuz. Ne etiketlenir?",
-    "en": "You run Tag All Not Tagged with nothing selected. What gets tagged?"
+    "tr": "Hepsini etiketle'yi Yalnız seçili ögeler kapalıyken çalıştırıyorsunuz. Ne etiketlenir?",
+    "en": "You run Tag all with Only the selected elements cleared. What gets tagged?"
    },
    "options": {
     "tr": [
-     "Yalnız en son yerleştirilen eleman",
+     "En son yerleştirilen eleman",
      "Görünümde etiketsiz elemanlar, seçilen kategoriler",
      "Projedeki bütün elemanlar, bütün görünümlerde",
      "Hiçbir şey; önce eleman seçmek gerekir"
     ],
     "en": [
-     "Only the element placed last",
+     "The element placed last",
      "Untagged elements in the view, chosen categories",
      "Every element of the project, in every view",
      "Nothing; you must select elements first"
@@ -724,18 +700,17 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Eleman seçmezseniz araç görünümdeki etiketlenmemiş bütün elemanları etiketler (Tag All Not Tagged).",
-    "en": "If you do not select elements, the tool tags all elements in the view that are not already tagged (Tag All Not Tagged)."
+    "tr": "Bu seçenek kapalıyken görünümde işaretli kategorilerin etiketsiz bütün elemanları etiketlenir.",
+    "en": "Without that option, every untagged element of the ticked categories in the view is tagged."
    },
-   "source": "sources.md#A210",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-26",
-   "objective": "3.2.b",
+   "objective": "K14.b",
    "q": {
-    "tr": "Tek işlemde hem kapıları hem pencereleri etiketlemek istiyorsunuz. Tag All'da ne yaparsınız?",
-    "en": "You want to tag doors and windows in one operation. What do you do in Tag All?"
+    "tr": "Tek işlemde hem kapıları hem pencereleri etiketlemek istiyorsunuz. Hepsini etiketle'de ne yaparsınız?",
+    "en": "You want to tag doors and windows in one operation. What do you do in Tag all?"
    },
    "options": {
     "tr": [
@@ -753,73 +728,70 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Birden çok etiket kategorisi seçerek farklı türden elemanlar tek işlemde etiketlenebilir (Tag All Not Tagged).",
-    "en": "By selecting multiple tag categories you can tag different types of elements in one operation (Tag All Not Tagged)."
+    "tr": "Birden çok kategori işaretlemek her birinin elemanlarını tek seferde etiketler.",
+    "en": "Ticking several categories tags elements of each of them in one go."
    },
-   "source": "sources.md#A210",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-27",
-   "objective": "3.2.b",
+   "objective": "K14.b",
    "q": {
     "tr": "Yalnız seçtiğiniz üç kapıyı etiketlemek istiyorsunuz, görünümdeki ötekileri değil. Hangi seçenek?",
     "en": "You want to tag only the three doors you selected, not the others in the view. Which option?"
    },
    "options": {
     "tr": [
-     "All objects in current view",
-     "Leader Length sıfır",
-     "Include elements from linked files",
-     "Only selected objects in current view"
+     "Görünümün hepsi",
+     "Sıfır gösterge uzunluğu",
+     "Mahal kategorisi işaretli",
+     "Yalnız seçili ögeler"
     ],
     "en": [
-     "All objects in current view",
-     "Leader Length set to zero",
-     "Include elements from linked files",
-     "Only selected objects in current view"
+     "All of the view",
+     "A leader length of zero",
+     "The Room category ticked",
+     "Only the selected elements"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Yalnız görünümde seçtiğiniz elemanları etiketlemek için Only selected objects in current view seçilir (Tag All Not Tagged).",
-    "en": "To tag only the elements you selected in the view, choose Only selected objects in current view (Tag All Not Tagged)."
+    "tr": "Yalnız seçili ögeler işaretliyken Hepsini etiketle bütün görünüm yerine seçimi alır.",
+    "en": "With Only the selected elements ticked, Tag all takes the selection instead of the whole view."
    },
-   "source": "sources.md#A210",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-28",
-   "objective": "3.2.b",
+   "objective": "K14.b",
    "q": {
-    "tr": "Mahalleri kat planında etiketlediniz; aynı mahallerin tavan planında da etiketlerini istiyorsunuz. Vendor önerdiği araç?",
-    "en": "You tagged rooms in the floor plan and want tags for the same rooms in the ceiling plan. The tool Vendor suggests?"
+    "tr": "Mahalleri kat planında etiketlediniz; aynı mahallerin tavan planında da etiketlerini istiyorsunuz. En hızlı araç?",
+    "en": "You tagged rooms in the floor plan and want tags for the same rooms in the ceiling plan. The quickest tool?"
    },
    "options": {
     "tr": [
-     "Copy/Paste",
-     "Tag by Category, her biri için",
-     "Tag All Not Tagged",
-     "Room Separation Line"
+     "Panoya alıp yapıştırmak",
+     "Mahal etiketi, her mahal için tek tek",
+     "Tavan planında Hepsini etiketle",
+     "Bir mahal ayırma çizgisi"
     ],
     "en": [
-     "Copy/Paste",
-     "Tag by Category, one by one",
-     "Tag All Not Tagged",
-     "Room Separation Line"
+     "Copy to clipboard, then paste",
+     "Room tag, one room at a time",
+     "Tag all in the ceiling plan",
+     "A room separation line"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfanın örneği: kat planında etiketlenen mahallerin tavan planında da etiketlerini görmek için Tag All Not Tagged kullanışlıdır (Tag All Not Tagged, Tag a Room).",
-    "en": "The page's example: Tag All Not Tagged is useful to see tags for rooms tagged in a floor plan in a reflected ceiling plan too (Tag All Not Tagged, Tag a Room)."
+    "tr": "Etiketler bir görünüme aittir, tavan planında henüz yoktur; Hepsini etiketle oradaki etiketsiz bütün mahalleri birden etiketler.",
+    "en": "Tags belong to a view, so the ceiling plan has none yet; Tag all tags every untagged room there in one go."
    },
-   "source": "sources.md#A210",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-29",
-   "objective": "3.2.c",
+   "objective": "K14.c",
    "q": {
     "tr": "Bir mahal etiketini siliyorsunuz. Mahalin kendisine ne olur?",
     "en": "You delete a room tag. What happens to the room?"
@@ -827,9 +799,9 @@
    "options": {
     "tr": [
      "Mahal de etiketiyle birlikte silinir",
-     "Kalır; mahal ve etiket ayrı bileşenler",
+     "Kalır; mahal ve etiket ayrı şeylerdir",
      "Mahalin adı da etiketle birlikte silinir",
-     "Mahal sınırsız (unbounded) bir mahal olur"
+     "Mahal sınırsız bir mahal olur"
     ],
     "en": [
      "The room is deleted along with its tag",
@@ -840,102 +812,98 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Mahaller ve mahal etiketleri ayrı ama ilişkili bileşenlerdir; mahal bir model elemanıdır, etiket bir açıklama (Room Tags).",
-    "en": "Rooms and room tags are separate but related components; the room is a model element, the tag an annotation (Room Tags)."
+    "tr": "Mahal ve mahal etiketi ayrı ama bağlıdır: mahal bir model elemanıdır, etiket bir açıklama.",
+    "en": "A room and its room tag are separate but related: the room is a model element, the tag an annotation."
    },
-   "source": "sources.md#A211",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-30",
-   "objective": "3.2.c",
+   "objective": "K14.c",
    "q": {
-    "tr": "Tag Room ile iki mahallin üst üste geldiği bir yere tıklıyorsunuz. Kaç mahal etiketlenir?",
-    "en": "With Tag Room you click where two rooms overlap. How many rooms are tagged?"
+    "tr": "Mahal etiketi ile bir mahalin içine tıklıyorsunuz. Kaç mahal etiketlenir?",
+    "en": "With Room tag you click inside a room. How many rooms are tagged?"
    },
    "options": {
     "tr": [
-     "Yalnız biri",
-     "İkisi birden",
+     "Yalnız o mahal",
+     "O mahal ve komşuları",
      "Hiçbiri; uyarı çıkar",
      "Görünümdeki bütün mahaller"
     ],
     "en": [
-     "Only one",
-     "Both of them",
+     "Only that one",
+     "That room and its neighbours",
      "None; a warning appears",
      "All rooms in the view"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Tıklanan yerde mahaller üst üste gelirse yalnız bir mahal etiketlenir (Tag a Room).",
-    "en": "If rooms overlap where you click, only one room is tagged (Tag a Room)."
+    "tr": "Mahal etiketi içine tıkladığınız mahali etiketler; birden çoğu için araç Hepsini etiketle'dir.",
+    "en": "Room tag tags the room you click in; Tag all is the tool for many at once."
    },
-   "source": "sources.md#A212",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-31",
-   "objective": "3.2.c",
+   "objective": "K14.c",
    "q": {
-    "tr": "Bir mahal etiketi hangi değerleri gösterebilir?",
-    "en": "Which values can a room tag display?"
+    "tr": "Bu aracın mahal etiketi hangi değerleri gösterebilir?",
+    "en": "Which values can this tool's room tag show?"
    },
    "options": {
     "tr": [
      "Yalnız mahalin adını",
      "Duvarlarının tiplerini",
      "Yalnız kapılarının numaralarını",
-     "Numara, ad, alan ve hacim gibi"
+     "Adı ve numarası, bir de alanı"
     ],
     "en": [
      "Only the name of the room",
      "The types of its walls",
      "Only the numbers of its doors",
-     "Number, name, area, volume"
+     "Name and number, and the area"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Mahal etiketleri mahal numarası, adı, hesaplanan alan ve hacim gibi ilgili parametrelerin değerlerini gösterebilir (Room Tags).",
-    "en": "Room tags can display values of related parameters such as room number, room name, computed area and volume (Room Tags)."
+    "tr": "Mahal etiketi Ad ve Numara'yı gösterir; tipindeki Alanı göster alanı da ekler.",
+    "en": "The room tag shows Name and Number; its type's Show area adds the area."
    },
-   "source": "sources.md#A211",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-32",
-   "objective": "3.2.c",
+   "objective": "K14.c",
    "q": {
     "tr": "Mahalleri koyarken etiketlemediniz. Sonradan bir mahal etiketi koymak için ne yaparsınız?",
     "en": "You did not tag the rooms when placing them. How do you add a room tag later?"
    },
    "options": {
     "tr": [
-     "Mahali silip yeniden koymak",
-     "İçine mahal ayırma çizgisi çizmek",
-     "Tag Room ile mahalin içine tıklamak",
+     "Mahali silip yerine yeniden koymak",
+     "İçine bir mahal ayırma çizgisi çizmek",
+     "Mahal etiketi ile içine tıklamak",
      "Adıyla bir yazı notu yazmak"
     ],
     "en": [
      "Delete the room and place it again",
      "Draw a room separation line in it",
-     "Use Tag Room and click in the room",
+     "Use Room tag and click in the room",
      "Write a text note with its name"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Tag on Placement kullanılmadıysa mahaller sonradan Tag Room ile, mahallin içine tıklanarak etiketlenir (Tag a Room).",
-    "en": "If Tag on Placement was not used, rooms are tagged later with Tag Room by clicking in the room (Tag a Room)."
+    "tr": "Yerleştirirken etiketle kullanılmadıysa mahaller sonradan Mahal etiketi ile, içlerine tıklanarak etiketlenir.",
+    "en": "Without Tag on placement, rooms are tagged later with Room tag, by a click inside each."
    },
-   "source": "sources.md#A212",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-33",
-   "objective": "3.2.d",
+   "objective": "K14.d",
    "q": {
     "tr": "Bir kapı etiketini seçip yazısına 'D-07' yazıyorsunuz. Değer nerede saklanır?",
     "en": "You select a door tag and type 'D-07' into it. Where is the value kept?"
@@ -943,31 +911,30 @@
    "options": {
     "tr": [
      "Yalnız etikette, yazı olarak",
-     "Kapının Mark parametresinde",
-     "Kapı tipinin Type Mark'ında",
+     "Kapının İşaret'inde",
+     "Kapı tipinin adında",
      "Görünümde, bir ayar olarak"
     ],
     "en": [
      "In the tag only, as text",
-     "In the door's Mark parameter",
-     "In the door type's Type Mark",
+     "In the door's Mark",
+     "In the door type's name",
      "In the view, as an override"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Etiketin label'ındaki parametre düzenlenebilirse etiket seçilince bir denetime döner ve tıklanarak elemanın parametre değeri düzenlenir (About Tag Labels); kapı etiketi kapının Mark'ını gösterir (About Door Tags).",
-    "en": "If the label's parameter is editable, the selected tag becomes a control and clicking it edits the element's parameter value (About Tag Labels); a door tag shows the door's Mark (About Door Tags)."
+    "tr": "Etikete yazmak değeri elemana, yani kapının İşaret'ine yazar.",
+    "en": "Typing into a tag writes the value to the element: the door's Mark."
    },
-   "source": "sources.md#A213",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-34",
-   "objective": "3.2.d",
+   "objective": "K14.d",
    "q": {
-    "tr": "Bir kapının Mark'ını başka bir kapının kullandığı '5' yapıyorsunuz. BimApp ne yapar?",
-    "en": "You set a door's Mark to '5', already used by another door. What does BimApp do?"
+    "tr": "Bir kapının İşaret'ini başka bir kapının kullandığı '5' yapıyorsunuz. Araç ne yapar?",
+    "en": "You set a door's Mark to '5', already used by another door. What does the tool do?"
    },
    "options": {
     "tr": [
@@ -985,75 +952,72 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Başka bir kapının kullandığı bir değere çevirirseniz BimApp uyarır ama kullanmanıza izin verir (Door Instance Properties).",
-    "en": "If you change it to a value already used by another door, BimApp warns you but allows you to continue (Door Instance Properties)."
+    "tr": "Kullanılmış bir kapı işareti bir uyarı verir; değer kalır.",
+    "en": "A door mark already used gives a warning, and the value is kept."
    },
-   "source": "sources.md#A215",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-35",
-   "objective": "3.2.d",
+   "objective": "K14.d",
    "q": {
-    "tr": "Bir etiketin label'ında birkaç parametre var. Seçili etikete tıklayınca ne olur?",
-    "en": "A tag's label has several parameters. What happens when you click the selected tag?"
+    "tr": "Bir kapı etiketine çift tıklıyorsunuz. Ne açılır?",
+    "en": "You double-click a door tag. What opens?"
    },
    "options": {
     "tr": [
-     "Etiket için aile düzenleyici açılır",
+     "Etiket ailesinin tip düzenleyicisi",
      "Hiçbir şey; etiket seçili kalır",
-     "Etiket, label'ıyla silinir",
-     "Change Parameter Values açılır"
+     "Etiket, yazısıyla silinir",
+     "Etiketteki değerler, yazmak için"
     ],
     "en": [
-     "The Family Editor opens for the tag",
+     "The type editor of the tag family",
      "Nothing; the tag stays selected",
-     "The tag is deleted with its label",
-     "Change Parameter Values opens"
+     "The tag is deleted with its text",
+     "The tag's values, to type into"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Etiketin birden çok parametreli bir label'ı varsa seçili etikete tıklamak Change Parameter Values penceresini açar (About Tag Labels).",
-    "en": "If the tag has a multi-parameter label, clicking the selected tag opens the Change Parameter Values dialog (About Tag Labels)."
+    "tr": "Çift tıklama Etiketteki değerler'i açar; oraya yazdığınız elemana gider.",
+    "en": "A double click opens The tag's values; what you type there goes to the element."
    },
-   "source": "sources.md#A213",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-36",
-   "objective": "3.2.d",
+   "objective": "K14.d",
    "q": {
-    "tr": "Bir mahal etiketinde numarayı başka bir mahallin kullandığı '101' yapıyorsunuz. BimApp 2026 yardımına göre ne olur?",
-    "en": "In a room tag you set the number to '101', already used by another room. Per the BimApp 2026 help, what happens?"
+    "tr": "Bir mahal etiketinde numarayı başka bir mahalin kullandığı '101' yapıyorsunuz. Bu araçta ne olur?",
+    "en": "In a room tag you set the number to '101', already used by another room. In this tool, what happens?"
    },
    "options": {
     "tr": [
-     "Bir hata iletisiyle hemen reddedilir",
-     "Öteki mahal 102 diye numaralanır",
      "Uyarılır ama kullanabilirsiniz",
+     "Öteki mahal 102 diye numaralanır",
+     "Bir hata iletisiyle reddedilir",
      "Mahal hemen silinir"
     ],
     "en": [
-     "It is refused with an error message",
-     "The other room is renumbered 102",
      "You are warned but may keep it",
+     "The other room is renumbered 102",
+     "It is refused with an error message",
      "The room is deleted at once"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Number her mahal için tek olmalıdır; BimApp numara kullanılmışsa uyarır ama kullanmanıza izin verir (Room Instance Properties). Bu araç ise reddeder (P1 kuralı).",
-    "en": "The Number must be unique for each room; BimApp warns you if it is already used but allows you to continue (Room Instance Properties). This tool refuses it (P1's rule)."
+    "tr": "Mahal numarası tek olmalıdır; bu yüzden araç kullanılmış bir numarayı reddeder; kapı işareti yalnız uyarır.",
+    "en": "A room number must be unique, so the tool refuses a taken one; a door mark only warns."
    },
-   "source": "sources.md#A70",
    "map": "behaviour-map.md §19"
   },
   {
    "id": "L11-37",
-   "objective": "3.2.d",
+   "objective": "K14.d",
    "q": {
-    "tr": "Senaryo: Üç kapılı bir planda kapıları sırayla yerleştirdiniz, sonra ikinci kapının etiketine '1' yazdınız. Sonra yeni bir kapı koyuyorsunuz. Hangi Mark'ı alır ve neden?",
+    "tr": "Senaryo: Üç kapılı bir planda kapıları sırayla yerleştirdiniz, sonra ikinci kapının etiketine '1' yazdınız. Sonra yeni bir kapı koyuyorsunuz. Hangi İşaret'i alır ve neden?",
     "en": "Scenario: you placed three doors in order, then typed '1' into the second door's tag. You now place a new door. Which Mark does it get, and why?"
    },
    "options": {
@@ -1072,40 +1036,38 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Etikete yazmak kapının Mark'ını değiştirir (About Tag Labels); yinelenen değer uyarıyla kalır ve sonraki kapı kullanılmamış en yüksek sıradaki numarayı alır (Door Instance Properties). 1 ve 3 kullanılıyor; sıradaki en yüksek kullanılmamış sayı 4'tür (dersin akıl yürütmesi).",
-    "en": "Typing into the tag changes the door's Mark (About Tag Labels); the duplicate stays with a warning and the next door gets the next highest unused number (Door Instance Properties): 1 and 3 are used, so 4 (the lesson's reasoning)."
+    "tr": "Etikete yazmak kapının İşaret'ini değiştirir; yinelenen değer uyarıyla kalır ve yeni kapı kullanılanların üstündeki ilk boş tam sayıyı alır: 1 ve 3 kullanılıyor, öyleyse 4 (dersin akıl yürütmesi).",
+    "en": "Typing into the tag changes the door's Mark; the duplicate stays with a warning, and a new door gets the next unused integer above those in use: 1 and 3 are used, so 4 (the lesson's reasoning)."
    },
-   "source": "sources.md#A215",
    "map": "behaviour-map.md §19",
    "scenario": true
   },
   {
    "id": "L11-38",
-   "objective": "3.1.c",
+   "objective": "K13.c",
    "q": {
     "tr": "Senaryo: Bir planın notları 1:100'de iyi okunuyor. Planı 1:50 bir ayrıntı için çoğaltıyorsunuz ve notların kâğıtta aynı boyda kalmasını istiyorsunuz. Ne yapmanız gerekir?",
     "en": "Scenario: a plan's notes read well at 1:100. You make a 1:50 copy for a detail and want the notes to keep their size on paper. What must you do?"
    },
    "options": {
     "tr": [
-     "Hiçbir şey; Text Size her ölçekte basılı boydur",
-     "Bütün notlar için Text Size'ı yarı olan yeni tip",
+     "Hiçbir şey; Yazı boyu her ölçekte basılı boydur",
+     "Bütün notlar için Yazı boyu yarı olan yeni tip",
      "Notları tiplerinde iki kat büyütmek",
      "Önce notları model yazısına çevirmek"
     ],
     "en": [
-     "Nothing; Text Size is the printed size at any scale",
-     "Make a new type for all notes with half the Text Size",
+     "Nothing; Text size is the printed size at any scale",
+     "Make a new type for all notes with half the Text size",
      "Make the notes twice as big in their type",
      "Turn the notes into model text first"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Yazının basılı boyu tipte tanımlıdır ve görünüm ölçeğine göre aynı kalır (Video: Change Text Size). Model yazısı ise model boyundadır ve ölçekle büyür (dersin akıl yürütmesi).",
-    "en": "The printed size is defined in the type and stays the same relative to the view scale (Video: Change Text Size); model text has a model size and would grow with the scale (the lesson's reasoning)."
+    "tr": "Bir notun boyu her ölçekte kâğıttaki boyudur; model yazısının model boyu vardır ve ölçekle büyürdü (dersin akıl yürütmesi).",
+    "en": "A note's size is its size on paper at any scale; model text has a model size and would grow with the scale (the lesson's reasoning)."
    },
-   "source": "sources.md#A205",
    "map": "behaviour-map.md §18",
    "scenario": true
   }

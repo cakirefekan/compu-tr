@@ -8,6 +8,7 @@
 // region warned; and the check page offering every lesson.
 import { LESSONS } from "../../public/app/check/lessons.js";
 import { check, sleep } from "./kit.mjs";
+import { names } from "../brand-words.mjs";
 
 await check("close", async ({ run, send, ok, shot, click, at, key, type, st, tool, mode, ids, val, base }) => {
   const el = (id) => run(`JSON.parse(JSON.stringify(bimTest.project().elements.find(e => e.id === ${JSON.stringify(id)})))`);
@@ -145,7 +146,7 @@ await check("close", async ({ run, send, ok, shot, click, at, key, type, st, too
   ok(opts.length === LESSONS.length && LESSONS.every(l => opts.some(o => o.includes(l.n))) && /06/.test(await run(`document.querySelector("#lesson").selectedOptions[0].textContent`)), "it offers every lesson with a check (" + LESSONS.length + ") and starts on ?lesson=06", opts.join(" | "));
   const r = await run(`checkText("ISO-10303-21;\\nHEADER;\\nFILE_SCHEMA(('IFC4'));\\nENDSEC;\\nDATA;\\nENDSEC;\\nEND-ISO-10303-21;").ok`);
   ok(r === false, "an empty IFC file does not pass");
-  ok(!(await run(`/bimapp|vendor/i.test(document.documentElement.outerHTML)`)), "the check page names no other program");
+  ok(!names(await run("document.documentElement.outerHTML")), "the check page names no other program");
   await send("Page.navigate", { url: base + "/?lang=tr" });
   await sleep(500);
 }, { port: 8313 });

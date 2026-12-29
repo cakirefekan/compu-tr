@@ -3,7 +3,7 @@ lesson: 01-levels-types
 kind: explanation
 lang: en
 title: "Why types and instances? How do they look in IFC?"
-objectives: [2.4.b, 2.4.c, 2.1.a, 1.1.b]
+objectives: [K12.b, K12.c, K09.a, K01.b]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -45,25 +45,20 @@ the height between levels changes (when you moved Parapet to 380 in the tutorial
 A reference level without a plan serves this as well: a parapet or a railing height is a measure without a plan of its
 own.
 
-The same tie explains why deleting a level is a large act: everything constrained to it loses its datum. BimApp deletes
-the hosted elements and the level's views with it, after a warning that lists them and can be cancelled. This tool
+The same tie explains why deleting a level is a large act: everything constrained to it loses its datum. The tool
 refuses the deletion while anything is constrained to the level and names what is: you move those elements to another
-level first, so nothing disappears by surprise. Both ways show the same idea: the elements belong to the level.
-
-> **In BimApp this is called…** *About Deleting Levels*: "BimApp also deletes associated views and model elements that
-> are hosted by the level".
-> https://example.invalid/removed-link
+level first, so nothing disappears by surprise. The elements belong to the level.
 
 ## Why are units so strict?
 
 The sum of two lengths is a length, their product is an area. A formula that breaks this rule was most likely thought
-out wrong. This tool rejects a bare number (`Width + 10`): it asks you "10 what?". BimApp guesses such a number's unit so
-that the formula agrees, and Vendor advises writing a unit on every constant. Here that advice is a rule, so that it
-becomes a habit.
+out wrong. This tool rejects a bare number (`Width + 10`): it asks you "10 what?". Guessing the unit would make
+the formula agree on the screen but could hide a wrong idea. A unit on every constant is therefore a rule here, so that
+it becomes a habit.
 
 ## Type and instance in IFC
 
-IFC is the common language of BIM programs. The distinction you built in this lesson exists in IFC4 too:
+IFC is an open, shared file format for building models. The distinction you built in this lesson exists in IFC4 too:
 
 | In this tool | In IFC4 |
 |---|---|
@@ -82,11 +77,6 @@ occurrence object". The rule for properties is the same as ours: when an instanc
 the type, "the occurrence property value overrides the type property value". The type's decision holds; the instance
 writes its own situation.
 
-The mirror task's checker looks at exactly these: the storeys and their elevations, a wall type whose name contains
+The lesson file check looks at exactly these in the file you export: the storeys and their elevations, a wall type whose name contains
 L01-EXT and its layers, four walls of that type, a door and a window filling openings in the walls, a space with an
 area, and Pset_WallCommon on the walls.
-
-> **In BimApp this is called…** In BimApp too, every element comes from a family; type properties apply to all instances
-> of the type, instance properties only to that instance. BimApp can export IFC4.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

@@ -3,38 +3,37 @@ lesson: 02-openings-ceilings-components
 kind: reference
 lang: tr
 title: "Başvuru: duvar boşlukları, şaftlar, asma tavanlar, donatılar, çizim araçları"
-objectives: [1.2.c, 1.3.b, 1.4, 1.3.d]
+objectives: [K02.c, K03.b, K04, K03.d]
 minutes: 15
 tool: bim.compu.tr
 ---
 
 # Başvuru: duvar boşlukları, şaftlar, asma tavanlar, donatılar, çizim araçları
 
-(T) tip, (Ö) örnek, (H) hesaplanır, yazılmaz. Uzunluklar cm, alanlar m². Son sütun, aynı kavramın doğrulandığı BimApp
-2026 yardımındaki adıdır (sources.md); doğrulanmayanlarda boştur.
+(T) tip, (Ö) örnek, (H) hesaplanır, yazılmaz. Uzunluklar cm, alanlar m².
 
 ## Duvar boşluğu
 
 *Duvar boşluğu* ailesi (sistem ailesi). Bir duvar barındırır; yalnız o duvarı keser; içini hiçbir şey doldurmaz.
 
-| Parametre | Kapsam | Anlamı | BimApp |
-|---|---|---|---|
-| Genişlik | Ö | deliğin duvar boyunca genişliği | |
-| Yükseklik | Ö | deliğin yüksekliği | |
-| Denizlik yüksekliği | Ö | barındıran duvarın alt seviyesinden deliğin alt kenarına | |
-| Seviye | Ö (H) | barındıran duvarın alt seviyesi | |
+| Parametre | Kapsam | Anlamı |
+|---|---|---|
+| Genişlik | Ö | deliğin duvar boyunca genişliği |
+| Yükseklik | Ö | deliğin yüksekliği |
+| Denizlik yüksekliği | Ö | barındıran duvarın alt seviyesinden deliğin alt kenarına |
+| Seviye | Ö (H) | barındıran duvarın alt seviyesi |
 
 Kurallar: delik duvarın içinde kalmalıdır (yoksa "Boşluk duvarın dışına taşıyor"). Duvar taşınınca ya da silinince
-boşluk da taşınır ya da silinir. Planda duvara tıklayarak yerleştirilir (BimApp: görünüşte ya da kesitte çizilir).
+boşluk da taşınır ya da silinir. Planda duvara tıklayarak yerleştirilir.
 
 ## Şaft
 
 *Şaft* ailesi (sistem ailesi). Barındırılmaz. Sınırı kapalı bir çizimdir.
 
-| Parametre | Kapsam | Anlamı | BimApp |
-|---|---|---|---|
-| Alt seviye, Alt kaçıklık | Ö | şaftın başladığı yer | Base Constraint |
-| Üst seviye, Üst kaçıklık | Ö | bittiği yer | Top Constraint |
+| Parametre | Kapsam | Anlamı |
+|---|---|---|
+| Alt seviye, Alt kaçıklık | Ö | şaftın başladığı yer |
+| Üst seviye, Üst kaçıklık | Ö | bittiği yer |
 
 Kurallar: gövdesi şaftın altından üstüne kadarki yükseklikle örtüşen her döşemeyi, asma tavanı ve çatıyı keser
 (yalnız değen eleman, örneğin üst yüzü tam şaftın altında olan döşeme, kesilmez). Bir elemanın sınırının üstünden
@@ -45,13 +44,13 @@ geçen şaft o elemanı kesmez ("Şaft elemanın kenarına değiyor; o elemanı 
 
 *Asma tavan* sistem ailesi, *Asma 2* tipi (2 cm'lik tek alçı levha katmanı).
 
-| Parametre | Kapsam | Anlamı | BimApp |
-|---|---|---|---|
-| Seviye | Ö | ait olduğu seviye | Level |
-| Seviyeden yükseklik | Ö | alt yüzünün seviyeden yüksekliği (varsayılan 260) | Height Offset From Level |
-| Mahali sınırlar | Ö | bir mahalin sınırına katılır | Room Bounding |
-| Alan, Çevre | Ö (H) | şaftların kestiği düşülmüş | Area, Perimeter |
-| Katmanlar, Kalınlık (H) | T | alt yüzden yukarı doğru | |
+| Parametre | Kapsam | Anlamı |
+|---|---|---|
+| Seviye | Ö | ait olduğu seviye |
+| Seviyeden yükseklik | Ö | alt yüzünün seviyeden yüksekliği (varsayılan 260) |
+| Mahali sınırlar | Ö | bir mahalin sınırına katılır |
+| Alan, Çevre | Ö (H) | şaftların kestiği düşülmüş |
+| Katmanlar, Kalınlık (H) | T | alt yüzden yukarı doğru |
 
 Yerleştirme: **Mahalden (tıkla)** noktanın çevresindeki kapalı duvar halkasını bulur (yalnız duvarlar); **Dikdörtgen**
 ve **Çokgen** çizdirir.
@@ -89,16 +88,7 @@ uzaklığı, 0 düz); döşeme, tavan, çatı ve korkuluk çizimleri yayı en ç
 ötele, hizala ve duvarlardan çatı yay duvarı reddeder. Çizgi seç: seçilen aks, duvar, ayırma ve döşeme çizgilerinden, her biri
 bir sonrakini kesen bir sınır. Tuşlar: Shift çizgiyi yatay ya da dikey tutar; Tab yakındaki yakalama noktaları
 arasında gezer (Shift+Tab geri), Seç ve Duvarlardan kiplerinde duvar zincirleri arasında; Esc çizimi bırakır, ikinci
-Esc aracı kapatır. Bu araçta yok: daireler, 3B'de kenar seçme ve Alt ya da PageUp'a bir iş (hiçbir yardım sayfası
-BimApp çizerken ne yaptıklarını söylemiyor).
-
-> **BimApp bunun adı…** BimApp duvarları "arced layouts" biçiminde de çizer ve sayfaları "a straight or curved wall"
-> der; bunu bir yay üstünde tek bir eğri duvar diye okuyoruz (bunu tek cümlede söyleyen bir sayfa yok). Burada da yay duvarı tek duvardır; uzunluğu yayın uzunluğudur. Bir
-> asma tavan *Modify | Place Ceiling* sekmesinde *Sketch
-> Ceiling* ile çizilir: "sketch a closed loop that defines the ceiling boundary", sonra *Finish Edit Mode*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
+Esc aracı kapatır. Bu araçta yok: daireler, 3B'de kenar seçme ve Alt ya da PageUp'a bir iş.
 
 ## IFC4'te
 
@@ -108,9 +98,3 @@ BimApp çizerken ne yaptıklarını söylemiyor).
 | Şaft | kestiği her döşeme, asma tavan ya da çatı parçası için bir IfcOpeningElement + IfcRelVoidsElement |
 | Asma tavan | IfcCovering, PredefinedType CEILING |
 | Donatı | IfcFurniture (Masa: TABLE; Kutu: NOTDEFINED), seviyesinin katında |
-
-> **BimApp bunun adı…** Son sütunlardaki adlar; çizim araçları *Draw* panelindedir ("Pick (Walls, Lines, Edges)"
-> seçenekleri de); Shift: "You can use constraints while you are sketching by pressing Shift as you draw."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

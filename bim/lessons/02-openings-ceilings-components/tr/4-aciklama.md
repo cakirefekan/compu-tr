@@ -3,7 +3,7 @@ lesson: 02-openings-ceilings-components
 kind: explanation
 lang: tr
 title: "Neden bir delik duvarın, öteki binanın?"
-objectives: [1.2.c, 1.3.b, 1.4]
+objectives: [K02.c, K03.b, K04]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -31,8 +31,7 @@ ne olursa olsun delik yerinde kalmalıysa şafttır.
 Asma tavan duvarlar arasında asılıdır: duvardan duvara yapılır. Kendiliğinden bulunan asma tavan bu yüzden
 tıkladığınız noktanın çevresindeki kapalı duvar halkasını arar, başka bir şeyi değil. Mahal ayırma çizgisi, alan
 listeleri için bir alanı iki mahale bölen, kâğıt üstündeki bir çizgidir; orada asma tavanı asacak bir duvar yoktur, bu
-yüzden asma tavan onu yok sayar. BimApp yardımı kendi kendiliğinden tavanı için aynısını söyler: "It ignores room
-separator lines."
+yüzden asma tavan onu yok sayar.
 
 Asma tavan duvardan duvara değilse (bir sarkma, odanın yarısını örten bir tavan) onu çizersiniz.
 
@@ -58,12 +57,6 @@ ikisini de değiştirir.
 Bu araçtaki tek şaft dosyada bu yüzden üç boşluk olur: iki döşeme ve asma tavan. Bizim şaftımızı bilmeyen bir okuyucu
 da her biri kendi elemanında üç delik görür.
 
-BimApp kategorilerini bir tabloyla IFC sınıflarına eşler: varsayılan olarak tavanlar IfcCovering'e, mobilyalar
-IfcFurniture'a, döşemeler IfcSlab'a (FLOOR) gider. BimApp bir şaftı nasıl yazdığı (boşluk olarak mı, döşemelerin
-gövdesinden çıkararak mı) açtığımız bir sayfada yazmıyor; bu yüzden ayna görevinin denetleyicisi şaft için yalnız
-uyarır.
-
-> **BimApp bunun adı…** *Wall Opening*, *Shaft*, *Automatic Ceiling*, *Component*; IFC sınıfları varsayılan eşleme
-> tablosundan (2027 yardımında açıldı).
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
+IFC bir şaftın başka bir yolla yazılmasına da izin verir: deliği gövdesinden önceden çıkarılmış, boşluk elemanı
+olmayan döşemeler. İkisi de geçerli IFC'dir; bu yüzden ders dosyası denetimi şaftın boşlukları için yalnız uyarır.
+Asma tavan (IfcCovering) ve mobilya (IfcFurniture) eksikse hatadır.

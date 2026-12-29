@@ -3,7 +3,7 @@ lesson: 11-text-tags
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: notlar, yazı tipleri, oklar, etiketler, etiketteki numaralar"
-objectives: [3.1.a, 3.1.b, 3.1.c, 3.1.d, 3.1.e, 3.2.a, 3.2.b, 3.2.c, 3.2.d]
+objectives: [K13.a, K13.b, K13.c, K13.d, K13.e, K14.a, K14.b, K14.c, K14.d]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -31,7 +31,7 @@ Birini seçin › **Tipi düzenle** › **Çoğalt**, ne olduğunu söyleyen bir
 ## Bir notu bir şeye yöneltin
 
 Notu seçin › **Gösterge ▸ tek parça** (uca tıklayın) ya da **Gösterge ▸ iki parça** (dirseğe, sonra uca tıklayın).
-Yazının ortasından, ucun olduğu yandan çıkar (bizim kuralımız). Ya da bir notu koymadan önce şeritte **Gösterge
+Yazının ortasından, ucun olduğu yandan çıkar. Ya da bir notu koymadan önce şeritte **Gösterge
 çizgisi**'ni seçin. Kaldırmak için: notun özelliklerinde o satırda (**Gösterge 1**, …) **sil**.
 
 ## Yazıyı hizalayın

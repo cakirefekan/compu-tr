@@ -1,15 +1,16 @@
-// node bim/tests/lesson-a-ifccheck.test.mjs: checkLesson (bim/public/app/check/ifccheck.js) against the mirror tasks of
+// node bim/tests/lesson-a-ifccheck.test.mjs: checkLesson (bim/public/app/check/ifccheck.js) against the tasks of
 // lessons 02 and 03. One hand-written passing file per lesson (bim/lessons/NN-slug/fixtures/) and variants of it that
 // fail, or warn, in different ways: each names the check that must fail, its severity, and a word its message must
 // carry in Turkish and English. The tool's own exports are checked in lesson-a-kernel.test.mjs.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { checkLesson, report, ifcModel, readStep } from "../public/app/check/ifccheck.js";
+import { EXPECT } from "../public/app/check/lessons.js";
 
 const here = (p) => new URL(p, import.meta.url);
 const L2 = "../lessons/02-openings-ceilings-components/", L3 = "../lessons/03-roofs-attach/";
-const pass2 = readFileSync(here(L2 + "fixtures/mirror-02-pass.ifc"), "utf8"), pass3 = readFileSync(here(L3 + "fixtures/mirror-03-pass.ifc"), "utf8");
-const exp2 = JSON.parse(readFileSync(here(L2 + "expect.json"), "utf8")), exp3 = JSON.parse(readFileSync(here(L3 + "expect.json"), "utf8"));
+const pass2 = readFileSync(here(L2 + "fixtures/task-02-pass.ifc"), "utf8"), pass3 = readFileSync(here(L3 + "fixtures/task-03-pass.ifc"), "utf8");
+const exp2 = EXPECT["02-openings-ceilings-components"], exp3 = EXPECT["03-roofs-attach"];   // the check page's expectations
 const sub = (text, a, b) => { assert.ok(text.includes(a), "fixture has " + a); return text.split(a).join(b); };
 const notOk = (r) => r.results.filter(x => !x.ok).map(x => x.id + ":" + x.severity);
 
@@ -83,7 +84,9 @@ for (const [n, name, text, id, severity, tr, en] of cases) {
   // lesson 03: the tool's own gable walls (about 486 cm) inside the band, the attached eaves wall (about 312) outside it
   assert.ok(exp3.attachedWalls.highMin < 486 && 486 < exp3.attachedWalls.highMax && 312 < exp3.attachedWalls.highMin);
   for (const [dir, words] of [[L2, ["100", "120", "260"]], [L3, ["30", "50", "GABLE_ROOF"]]]) for (const lang of ["tr", "en"]) {
-    const f = lang === "tr" ? "5-ayna-gorevi.md" : "5-mirror-task.md", t = readFileSync(here(dir + lang + "/" + f), "utf8");
+    // (the tutorial, whose export the check reads, names the numbers the check asks for)
+    const f = lang === "tr" ? "1-ogretici.md" : "1-tutorial.md";
+    const t = readFileSync(here(dir + lang + "/" + f), "utf8");
     for (const w of words) assert.ok(t.includes(w), dir + lang + "/" + f + " names " + w);
   }
 }

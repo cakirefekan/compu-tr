@@ -3,7 +3,7 @@ lesson: 13-schedules
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: bir liste yapmak, kurmak, düzenlemek ve dışa aktarmak"
-objectives: [3.4.a, 3.4.b, 3.4.c]
+objectives: [K16.a, K16.b, K16.c]
 minutes: 10
 tool: bim.compu.tr
 ---

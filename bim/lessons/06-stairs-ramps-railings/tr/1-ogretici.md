@@ -3,7 +3,7 @@ lesson: 06-stairs-ramps-railings
 kind: tutorial
 lang: tr
 title: "Bir merdiven, bir rampa ve korkulukları"
-objectives: [1.6.a, 1.6.b, 1.6.c]
+objectives: [K06.a, K06.b, K06.c]
 minutes: 50
 tool: bim.compu.tr
 ---
@@ -14,7 +14,8 @@ Bu derste bir kattan ötekine düz bir merdiven yerleştiriyor, rıhtlarının n
 sahanlık verip yeniden kaldırıyorsunuz; sonra yarım metre yükselen ve araç önce fazla dik diye reddettiği bir rampa;
 sonra korkuluklar: ikisi merdivende, ikisi rampada, biri üst katta elle çizilip sonradan değiştirilen.
 
-Ölçülere uyun: ayna görevi (5-ayna-gorevi.md) aynı merdiveni, rampayı ve korkulukları BimApp ister.
+Ölçülere uyun: en sonda modeli dışa aktaracaksınız ve ders dosyası denetimi bu merdiveni, rampayı ve korkulukları
+arar.
 
 Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dakika.
 
@@ -42,29 +43,14 @@ cm'dedir. **Kat 0** planını gösterin.
 - **Basamak genişliği**'ni `25` yapın: **Basamak en dar basamaktan dar** (tipin **En dar basamak** değeri 28 cm).
   Yeniden `28` yapın.
 
-> **BimApp bunun adı…** *Stair* aracı (Architecture sekmesi › Circulation); bir *Run* bileşeni ve *Straight* kol
-> aracıyla: kolun başlangıç ve bitiş noktasına tıklanır. Merdivenin *Base Level*, *Top Level* ve kaçıklıkları örnek
-> özellikleridir; "The number of risers is calculated based on the height between levels." *Actual Riser Height*
-> yalnız okunur ve tipin *Maximum Riser Height* değerine "equal to or less than"dır; *Actual Tread Depth* bir örnek,
-> *Minimum Tread Depth* bir tip değeridir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 3. Bir sahanlık, sonra geri
 
 1. **Sahanlık şu basamaktan sonra**'yı `8` yapın. Merdivenin artık arasında bir sahanlık olan iki kolu var; sahanlık
    merdivenin genişliği kadar (120 cm) uzundur. **Uyarılar** bloğunda **Çizilen çizgi merdivenin kolundan kısa**
    yazar: kol artık 16 × 28 + 120 = 568 cm.
 2. **Biçim** bloğunda **Bitiş** y'yi `568` yapın. Uyarı kalkar.
-3. Ayna görevinin merdiveninde sahanlık yok: **Sahanlık şu basamaktan sonra**'yı yeniden `0`, **Bitiş** y'yi yeniden
+3. Dersin merdiveninde sahanlık yok: **Sahanlık şu basamaktan sonra**'yı yeniden `0`, **Bitiş** y'yi yeniden
    `448` yapın.
-
-> **BimApp bunun adı…** sahanlık (*landing*) bileşeni. *Automatic Landing* açıkken (varsayılan), bir üst kata
-> ulaşmak için çizilen iki kolun arasına sahanlık konur; "The default landing depth is the same as the run width."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 4. Önce fazla dik bir rampa
 
@@ -79,21 +65,7 @@ cm'dedir. **Kat 0** planını gösterin.
 5. Aynı rampa, sınırıyla. **Rampa**'yı ve **Sınır çiz** kipini seçin. (600, 0) ve (720, 0)'a tıklayın: bu başlangıç
    kenarıdır, rampanın alt ucu, 120 cm genişlik. Sonra karşı kenara, y = 600'de herhangi bir yere tıklayın: ikinci bir
    rampa, 120 cm geniş ve 600 cm uzun, ilkinin biçiminde. Seçip **Genişlik** ve **Uzunluk** değerlerini karşılaştırın.
-   Sonra **Geri al** (Ctrl+Z): ayna görevinde tek rampa var. (Aracın sınırı her zaman düz bir dikdörtgendir.)
-
-> **BimApp bunun adı…** *Ramp* aracı: rampanın kolu *Line* ile çizilir ve düzenleme kipi bitirilir. Vendor
-> kendi ipucu: "The default settings for the Top Level and Top Offset properties may make the ramp too long"; *Top
-> Level*'ı geçerli seviye, *Top Offset*'i daha küçük bir değer yapın. Tipin *Ramp Max Slope (1/x)* değeri "Sets the
-> value for the run (x) to define the maximum slope for the ramp"; *Maximum Incline Length* sahanlık gerekmeden
-> önceki en çok yükseltidir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
-> **BimApp bunun adı…** sınırla çizmek: "For more control when designing ramps, sketch the run of the ramp using the
-> Boundary and Riser tools"; ayrıca "After creating a ramp, you can edit its boundaries." Sayfa bu araçların adımlarını
-> vermiyor; ders onları BimApp adımları diye öğretmez, yalnız adlarını söyler.
-> https://example.invalid/removed-link
+   Sonra **Geri al** (Ctrl+Z): dersin modelinde tek rampa var. (Aracın sınırı her zaman düz bir dikdörtgendir.)
 
 ## 5. Bir korkuluk tipi
 
@@ -111,13 +83,6 @@ cm'dedir. **Kat 0** planını gösterin.
 4. Birini seçin: **Örnek parametreleri**'nde düzenlenecek bir yol yok. Merdivendeki korkuluk merdivene aittir:
    merdiveni taşıyın, ardından gelir; merdiveni silin, o da gider.
 
-> **BimApp bunun adı…** *Place on Stair/Ramp* (Railing açılır listesi): korkuluk tipini seçin, sonra "Select the
-> host component in the drawing area." Korkuluk merdivenle birlikte de yapılabilir: varsayılan olarak "a railing is
-> automatically created when you create a run" (merdivenin *Railing* aracında *None* seçilebilir).
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 7. Elle çizilen bir korkuluk, sonra değişiklik
 
 1. **Kat 1** planını gösterin. **Korkuluk**'u, **Çizgi** kipini seçin.
@@ -126,17 +91,12 @@ cm'dedir. **Kat 0** planını gösterin.
 4. 1. satırda **+** düğmesine basın (**Bu noktadan sonra bir nokta ekle**): 1. ve 2. noktaların ortasında bir nokta
    belirir. **×** (**Noktayı sil**) ile yeniden kaldırın.
 
-> **BimApp bunun adı…** *Sketch Path* (Railing açılır listesi): yol çizilir ve düzenleme kipi bitirilir. Sonradan
-> değiştirmek için: korkuluğu seçin, *Edit Path*, ve Draw araçlarını kullanın. Tipin *Railing Height* değeri "The
-> height of the top-most rail in the railing system."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 8. Kaydedin ve IFC4 indirin
 
 **Kaydet**, sonra **IFC indir**. Merdiven rıht sayısını, rıht yüksekliğini ve basamak genişliğini IFC'nin merdiven
-özellik kümesinde taşır; beş korkuluk yüksekliklerini taşır.
+özellik kümesinde taşır; beş korkuluk yüksekliklerini taşır. Dosyayı ders dosyası denetimi
+sayfasına bırakın (`app/check/?lesson=06`): merdiveni (17 rıht, yükseltisi), rampanın yükseltisini ve L06-RAIL tipindeki
+beş korkuluğu yükseklikleriyle okur, henüz uyuşmayanları listeler. Dosya bilgisayarınızdan çıkmaz.
 
 ## Ne öğrendiniz
 
@@ -146,5 +106,4 @@ cm'dedir. **Kat 0** planını gösterin.
 - Korkuluk ya bir merdivene ya da rampaya aittir ve onu izler, ya da bir seviyede kendi yolu vardır ve nokta nokta
   düzenlenir.
 
-Sırada: tarifler (2-nasil-yapilir.md), parametreler (3-basvuru.md), neden (4-aciklama.md), ayna görevi
-(5-ayna-gorevi.md).
+Sırada: tarifler (2-nasil-yapilir.md), parametreler (3-basvuru.md) ve neden (4-aciklama.md).

@@ -8,7 +8,7 @@
 // formula refused with its error marked, then one accepted (the door's width follows); a family parameter with a
 // formula; a room and its area read from the properties; TR -> EN keeping the project, the selection, the level and
 // the history; undo and redo; the project file saved and read back; IFC downloaded and checked with the kernel
-// tests' STEP reference check (bim/tests/step.mjs); no "BimApp"/"Vendor" on the page; no console errors.
+// tests' STEP reference check (bim/tests/step.mjs); no other program's name on the page; no console errors.
 // Exit 1 when a check fails.
 import { check } from "./kit.mjs";
 import { stepProblems, parseStep } from "../step.mjs";
@@ -99,7 +99,7 @@ await check("smoke", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   await click(`#props [data-act="edit-type"]`);
   await click(`#type-editor [data-act="duplicate"]`);
   await type(`#type-editor input[data-key="typeName"]`, "Dış duvar 25");
-  // (O-T: Duplicate gives the new type to the selection by default, as the other program does; cleared, it keeps it)
+  // (O-T: Duplicate gives the new type to the selection by default, the tool's rule; cleared, it keeps it)
   ok(await run(`document.querySelector('#type-editor input[data-key="useNew"]').checked`), "after Duplicate the box giving the new type to the selection is ticked");
   await run(`document.querySelector('#type-editor input[data-key="useNew"]').click()`);
   await click(`#type-editor [data-act="apply"]`);

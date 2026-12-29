@@ -1,100 +1,97 @@
 {
  "lesson": "02-openings-ceilings-components",
  "note": {
-  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan sayfa); 'map' ilgili behaviour-map.md ya da ifc-map.md bölümüdür. 'kind: scenario' olanlar birkaç kavramı birleştiren durum sorularıdır.",
-  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (a page opened on 28 December 2026); 'map' is the related section of behaviour-map.md or ifc-map.md. Those with 'kind: scenario' are situation questions that combine several ideas."
+  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır: aracın kuralları, genel BIM ve IFC kavramları. 'map', kuralın yazılı olduğu behaviour-map.md ya da ifc-map.md bölümüdür.",
+  "en": "The questions are about behaviour and are answered without the software: the tool's rules, general BIM and IFC concepts. 'map' is the section of behaviour-map.md or ifc-map.md where the rule is written."
  },
  "questions": [
   {
    "id": "L02-01",
-   "objective": "1.2.c",
+   "objective": "K02.c",
    "q": {
     "tr": "Bir duvarda içi boş, 100 × 120 cm'lik bir servis penceresi gerekiyor; duvar sonra taşınırsa delik de onunla gitmeli. Hangi araç?",
     "en": "One wall needs an empty 100 × 120 cm serving hatch; if the wall is moved later, the hole must go with it. Which tool?"
    },
    "options": {
     "tr": [
-     "Duvarı geçen bir şaft",
-     "Duvar boşluğu (Wall Opening)",
+     "Duvarı ve döşemeleri geçen bir şaft",
+     "Duvar boşluğu (Boşluk aracı)",
      "Kanadı olmayan bir kapı",
      "Döşemenin sınırını düzenlemek"
     ],
     "en": [
-     "A shaft through the wall",
-     "Wall opening (Wall Opening)",
-     "A door with no panel",
+     "A shaft through the wall and the floors",
+     "A wall opening (the Opening tool)",
+     "A door type with no panel in it",
      "Editing the floor's boundary"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Duvar boşluğu duvarda dikdörtgen bir delik keser ve o duvara aittir; içini hiçbir şey doldurmaz.",
-    "en": "A wall opening cuts a rectangular hole in a wall and belongs to that wall; nothing fills it."
+    "tr": "Duvar boşluğunu bir duvar barındırır: onda dikdörtgen bir delik keser, onunla taşınır; içini hiçbir şey doldurmaz.",
+    "en": "A wall opening is hosted by a wall: it cuts a rectangular hole in it and moves with it; nothing fills it."
    },
-   "source": "sources.md#A1",
    "map": "behaviour-map.md §5"
   },
   {
    "id": "L02-02",
-   "objective": "1.2.c",
+   "objective": "K02.c",
    "q": {
-    "tr": "BimApp Wall Opening aracıyla boşluğu çizmek için hangi görünüşü açarsınız?",
-    "en": "In BimApp, which view do you open to sketch an opening with the Wall Opening tool?"
+    "tr": "Araçta bir duvar boşluğunu nasıl yerleştirirsiniz?",
+    "en": "In the tool, how do you place a wall opening?"
    },
    "options": {
     "tr": [
-     "Duvarın göründüğü bir görünüş ya da kesit",
-     "Yalnız duvarın seviyesinin kat planı",
-     "Satır satır bir duvar listesi",
-     "Duvarın planı konmuş bir pafta"
+     "Planda Boşluk ile duvara tıklayıp ölçülerini vererek",
+     "Önce duvarı ikiye bölüp iki parçanın arasına boşluk koyarak",
+     "Bir görünüşte duvarın yüzüne bir dikdörtgen çizip keserek",
+     "Duvarın tipinde bir boşluk katmanı ekleyerek"
     ],
     "en": [
-     "An elevation or section showing the wall",
-     "Only a floor plan of the wall's level",
-     "A wall schedule, row by row",
-     "A sheet with the wall's plan on it"
+     "Click on the wall in a plan with Opening, then set its size",
+     "Split the wall in two first and put the hole in between them",
+     "Draw a rectangle on the wall's face in an elevation view of it",
+     "Add an opening layer to the wall's type"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Yardım sayfası duvara erişilen bir görünüş ya da kesit açmayı söyler.",
-    "en": "The help page says to open an elevation or section where you can reach the wall."
+    "tr": "Boşluk aracı planda duvarın üstünde ana hatlarını gösterir; tıklayınca konur, Genişlik, Yükseklik ve Denizlik yüksekliği sonra verilir.",
+    "en": "The Opening tool shows its outline over the wall in the plan; a click places it, and Width, Height and Sill height are set afterwards."
    },
-   "source": "sources.md#A1",
    "map": "behaviour-map.md §5"
   },
   {
    "id": "L02-03",
-   "objective": "1.2.c",
+   "objective": "K02.c",
    "q": {
-    "tr": "Wall Opening aracı aşağıdakilerden hangisini yapamaz?",
-    "en": "Which of these can the Wall Opening tool not make?"
+    "tr": "Araçtaki bir duvar boşluğu bunlardan hangisini yapamaz?",
+    "en": "Which of these can a wall opening in the tool not make?"
    },
    "options": {
     "tr": [
-     "Düz duvarda dikdörtgen boşluk",
-     "Eğri duvarda dikdörtgen boşluk",
-     "Görünüşte çizilen dikdörtgen",
-     "Yuvarlak bir boşluk"
+     "100 × 120 cm'lik bir delik",
+     "Denizliği 90 cm olan bir delik",
+     "Duvar boyunca kaydırılan bir delik",
+     "Yuvarlak bir delik"
     ],
     "en": [
-     "A rectangle in a straight wall",
-     "A rectangle in a curved wall",
-     "A rectangle drawn in an elevation",
-     "A round opening"
+     "A hole 100 × 120 cm",
+     "A hole whose sill is at 90 cm",
+     "A hole moved along the wall",
+     "A round hole"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Araç dikdörtgen boşluk keser; yuvarlak ya da çokgen boşluk için duvarın profili düzenlenir.",
-    "en": "The tool cuts rectangular openings; round or polygonal ones need the wall's profile edited."
+    "tr": "Duvar boşluğu bir genişlik, bir yükseklik ve bir denizlikle tanımlanan dikdörtgendir; yeri Duvar boyunca değeridir.",
+    "en": "A wall opening is a rectangle given by a width, a height and a sill; its place is its Along the wall value."
    },
-   "source": "sources.md#A1",
    "map": "behaviour-map.md §5"
   },
   {
    "id": "L02-04",
-   "objective": "1.2.c",
+   "objective": "K02.c",
    "q": {
     "tr": "Kat 0 ile Kat 2 arasında bir şaft var; Kat 1'de bir döşeme, Kat 0'da bir asma tavan şaftın yolunda. Şaft neyi keser?",
     "en": "A shaft runs from Level 0 to Level 2; a floor on Level 1 and a ceiling on Level 0 are in its way. What does it cut?"
@@ -104,155 +101,150 @@
      "Yalnız çizildiği katın döşemesini",
      "Yalnız döşemeleri, tavanları asla",
      "Geçtiği döşemeleri, tavanları ve çatıları",
-     "Her döşeme elle düzenlenene dek hiçbirini"
+     "Döşemeleri, elle düzenlendikten sonra"
     ],
     "en": [
      "Only the floor of the level it was sketched on",
      "Only the floors, never the ceilings",
      "The floors, ceilings and roofs it passes",
-     "Nothing until each floor is edited by hand"
+     "The floors, once each one is edited by hand"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Şaft çatıların, döşemelerin, tavanların yüzlerini aynı anda keser, alt ve üst kısıtı arasında.",
-    "en": "A shaft cuts through roofs, floors and ceilings at once, between its base and top constraints."
+    "tr": "Şaft, altıyla üstü arasındaki yüksekliğe giren her döşemeyi, asma tavanı ve çatıyı keser.",
+    "en": "A shaft cuts every floor, ceiling and roof whose body lies within the height between its base and its top."
    },
-   "source": "sources.md#A2",
    "map": "behaviour-map.md §5"
   },
   {
    "id": "L02-05",
-   "objective": "1.2.c",
+   "objective": "K02.c",
    "q": {
-    "tr": "BimApp şaftı Kat 1 planında çizmeye başlıyorsunuz. Alt kısıtı (Base Constraint) varsayılan olarak nedir?",
-    "en": "In BimApp you start sketching a shaft in the Level 1 plan. What is its Base Constraint by default?"
+    "tr": "Araçta yeni çizilen bir şaft ilk olarak nereden başlar?",
+    "en": "In the tool, where does a newly drawn shaft start at first?"
    },
    "options": {
     "tr": [
-     "Projenin en alt seviyesi",
-     "Kat 1, etkin planın seviyesi",
-     "Projenin en üst seviyesi",
-     "Boş; elle verilmesi gerekir"
+     "Tam en alt seviyenin üstünde",
+     "En alt seviyenin 50 cm altında",
+     "Çizildiği planın seviyesinin ortasında",
+     "En üst seviyede; aşağı uzatılmalıdır"
     ],
     "en": [
-     "The lowest level of the project",
-     "Level 1, the active plan's level",
-     "The highest level of the project",
-     "Empty; it must be set by hand"
+     "Exactly on the lowest level",
+     "50 cm under the lowest level",
+     "Halfway up the plan's own level",
+     "On the highest level; it must be pulled down"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Yardım: şaftın alt kısıtı varsayılan olarak etkin plan görünümünün seviyesidir.",
-    "en": "The help: by default the shaft's Base Constraint is the level of the active plan view."
+    "tr": "Yeni şaftın altı en alt seviyenin 50 cm altında, üstü en üst seviyededir; böylece en alttaki döşemeyi de geçer.",
+    "en": "A new shaft's base is 50 cm under the lowest level and its top on the highest level, so it passes the lowest floor too."
    },
-   "source": "sources.md#A2",
    "map": "behaviour-map.md §5"
   },
   {
    "id": "L02-06",
-   "objective": "1.2.c",
+   "objective": "K02.c",
    "q": {
-    "tr": "İki katı geçen bir şaftı Kat 2 planında 50 cm taşıyorsunuz. Kat 1'de ne olur?",
-    "en": "You move a shaft that crosses two levels by 50 cm in the Level 2 plan. What happens on Level 1?"
+    "tr": "İki katı geçen bir şaftı Kat 1 planında 50 cm taşıyorsunuz. Kat 0'da ne olur?",
+    "en": "You move a shaft that crosses two levels by 50 cm in the Level 1 plan. What happens on Level 0?"
    },
    "options": {
     "tr": [
-     "Delik Kat 1'de de kayar",
-     "Kat 1'deki delik yerinde kalır",
-     "Kat 1'de ikinci bir delik açılır",
-     "Şaft Kat 2'de ikiye bölünür"
+     "Delik Kat 0'da da kayar",
+     "Kat 0'daki delik yerinde kalır",
+     "Kat 0'da ikinci bir delik açılır",
+     "Şaft Kat 1'de ikiye bölünür"
     ],
     "en": [
-     "The hole moves on Level 1 too",
-     "The hole on Level 1 stays where it was",
-     "A second hole is cut on Level 1",
-     "The shaft splits in two at Level 2"
+     "The hole moves on Level 0 too",
+     "The hole on Level 0 stays where it was",
+     "A second hole is cut on Level 0",
+     "The shaft splits in two at Level 1"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Şaft tek bir elemandır: bir katta taşınınca bütün katlarda taşınır.",
-    "en": "A shaft is one element: moved on any level, it moves on all levels."
+    "tr": "Şaft tek bir elemandır: taşınınca kestiği her yerde birlikte taşınır.",
+    "en": "A shaft is one element: moved, it moves everywhere it cuts."
    },
-   "source": "sources.md#A2",
    "map": "behaviour-map.md §5"
   },
   {
    "id": "L02-07",
-   "objective": "1.2.c",
+   "objective": "K02.c",
    "q": {
     "tr": "bim.compu.tr'de bir şaftın altı tam Kat 0 döşemesinin üst yüzünde (Alt kaçıklık 0). Döşeme kesilir mi?",
     "en": "In bim.compu.tr a shaft starts exactly at the Level 0 floor's top face (Base offset 0). Is that floor cut?"
    },
    "options": {
     "tr": [
-     "Evet, şaftın kaçıklıkları ne olursa olsun",
-     "Yalnız 3B görünümde, planlarda asla",
-     "Yalnız döşeme mahal sınırlayan olarak ayarlıysa",
+     "Evet, şaftın kaçıklıkları ne olursa olsun keser",
+     "Yalnız 3B görünümde, planlarda ise hiçbir zaman",
+     "Yalnız döşemenin Mahali sınırlar'ı işaretliyse",
      "Hayır: döşeme şaftın yüksekliğine yalnız değer"
     ],
     "en": [
-     "Yes, always, whatever the shaft's offsets",
-     "Only in the 3D view, never in the plans",
+     "Yes, always, whatever the shaft's offsets are",
+     "Only in the 3D view of the model, never in the plans",
      "Only if the floor is set to bound rooms",
      "No: the floor only touches the shaft's height"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Şaft gövdesi kendi yüksekliğiyle örtüşen elemanları keser; araç yeni şaftı bu yüzden 50 cm aşağıdan başlatır.",
+    "tr": "Şaft, gövdesi kendi yüksekliğiyle örtüşen elemanları keser; araç yeni şaftı bu yüzden 50 cm aşağıdan başlatır.",
     "en": "A shaft cuts elements whose body overlaps its height; that is why the tool starts a new shaft 50 cm lower."
    },
-   "source": "sources.md#T1",
    "map": "behaviour-map.md §5"
   },
   {
    "id": "L02-08",
-   "objective": "1.3.b",
+   "objective": "K03.b",
    "q": {
-    "tr": "BimApp kendiliğinden tavan (Automatic Ceiling) sınırını neden alır?",
-    "en": "In BimApp, where does an automatic ceiling take its boundary from?"
+    "tr": "Asma tavan aracının Mahalden (tıkla) kipi sınırı nereden alır?",
+    "en": "Where does the Ceiling tool's From a room (click) mode take its boundary from?"
    },
    "options": {
     "tr": [
-     "Oradaki mahal elemanının hesaplanan alanından",
-     "Çevresindeki mahal ayırma (separation) çizgilerinden",
-     "Tıklanan yeri kapalı döngüyle saran duvarlardan",
-     "Altındaki döşemenin çizilmiş sınırından"
+     "Oradaki mahal elemanının alanından",
+     "Çevresindeki bütün mahal ayırma çizgilerinden",
+     "Tıklanan noktayı saran duvar halkasından",
+     "Altındaki döşemenin sınırından"
     ],
     "en": [
      "From the area of the room element there",
      "From the room separation lines around it",
-     "From the walls closing a loop around the click",
+     "From the ring of walls around the click",
      "From the boundary of the floor below it"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Kapalı döngü yapan duvarların içine tıklayınca araç tavanı o sınırların içine koyar.",
-    "en": "Clicking inside walls that form a closed loop places the ceiling within those boundaries."
+    "tr": "Kip tıklanan noktanın çevresindeki kapalı duvar halkasını bulur ve tavanı duvarların iç yüzlerine oturtur; yalnız duvarlara bakar.",
+    "en": "The mode finds the closed ring of walls around the point and fits the ceiling to their inner faces; it looks at walls only."
    },
-   "source": "sources.md#A3",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L02-09",
-   "objective": "1.3.b",
+   "objective": "K03.b",
    "q": {
-    "tr": "Duvarlarla kapalı bir alan bir mahal ayırma çizgisiyle iki mahale bölünmüş. Bir yarıya kendiliğinden tavanla tıklıyorsunuz. Ne olur?",
-    "en": "A space closed by walls is split into two rooms by a room separation line. You click in one half with the automatic ceiling. What happens?"
+    "tr": "Duvarlarla kapalı bir alan bir mahal ayırma çizgisiyle iki mahale bölünmüş. Bir yarıya Mahalden (tıkla) ile tıklıyorsunuz. Ne olur?",
+    "en": "A space closed by walls is split into two rooms by a room separation line. You click in one half with From a room (click). What happens?"
    },
    "options": {
     "tr": [
-     "Tavan yalnız o yarıyı kaplar",
+     "Tavan o yarıyı kaplar",
      "Duvarlı alanın tümünü kaplar",
      "Hata verir, hiçbir şey yapılmaz",
      "Her mahale bir tane, iki tavan yapılır"
     ],
     "en": [
-     "The ceiling covers only that half",
+     "The ceiling covers that half",
      "It covers the whole walled space",
      "An error appears and nothing is made",
      "Two ceilings are made, one per room"
@@ -260,189 +252,182 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Kendiliğinden tavan mahal ayırma çizgilerini yok sayar.",
-    "en": "The automatic ceiling ignores room separator lines."
+    "tr": "Aracın kuralı: kendiliğinden bulunan tavan mahal ayırma çizgilerini yok sayar.",
+    "en": "The tool's rule: a ceiling found by a click ignores room separation lines."
    },
-   "source": "sources.md#A3",
    "map": "behaviour-map.md §6"
   },
   {
    "id": "L02-10",
-   "objective": "1.3.b",
+   "objective": "K03.b",
    "q": {
-    "tr": "BimApp bir tavanın seviyesine göre yüksekliğini hangi örnek özelliği verir?",
-    "en": "In BimApp, which instance property gives a ceiling's height relative to its level?"
+    "tr": "Bir asma tavanın seviyesine göre yüksekliğini hangi örnek parametresi verir?",
+    "en": "Which instance parameter gives a ceiling's height relative to its level?"
    },
    "options": {
     "tr": [
-     "Height Offset From Level",
-     "Base Offset from Level",
-     "Sill Height above Level",
-     "Elevation at Bottom"
+     "Seviyeden yükseklik",
+     "Üst sınır kaçıklığı",
+     "Denizlik yüksekliği",
+     "Seviyedeki kot farkı"
     ],
     "en": [
-     "Height Offset From Level",
-     "Base Offset from Level",
-     "Sill Height above Level",
-     "Elevation at Bottom"
+     "Height above level",
+     "Upper limit offset",
+     "Sill height",
+     "Base offset from the level"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Height Offset From Level, örneğin belirtilen seviyeye göre kaçıklığını verir.",
-    "en": "Height Offset From Level gives the instance's offset relative to the specified level."
+    "tr": "Asma tavanın Seviye'si ve Seviyeden yükseklik'i vardır; öğreticide 260 cm'ydi.",
+    "en": "A ceiling has a Level and a Height above level; in the tutorial it was 260 cm."
    },
-   "source": "sources.md#A4",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L02-11",
-   "objective": "1.3.b",
+   "objective": "K03.b",
    "q": {
-    "tr": "Bir tavanın Area (alan) özelliğine 40 m² yazmak istiyorsunuz. Olur mu?",
-    "en": "You want to type 40 m² into a ceiling's Area property. Can you?"
+    "tr": "Bir asma tavanın Alan değerine 40 m² yazmak istiyorsunuz. Olur mu?",
+    "en": "You want to type 40 m² into a ceiling's Area. Can you?"
    },
    "options": {
     "tr": [
-     "Evet, bir örnek özelliğidir",
-     "Yalnız bir tavan listesinde",
-     "Yalnız tavanın tip özelliklerinde",
+     "Evet, bir örnek parametresidir",
+     "Yalnız bir tavan listesinin hücresinde",
+     "Yalnız tavanın tip parametrelerinde",
      "Hayır: hesaplanır, salt okunur"
     ],
     "en": [
-     "Yes, it is an instance property",
+     "Yes, it is an instance parameter",
      "Only in a schedule of ceilings",
-     "Only in the ceiling's type properties",
+     "Only in the ceiling's type parameters",
      "No: it is computed and read-only"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Tavanın Area ve Perimeter değerleri hesaplanır ve salt okunurdur.",
-    "en": "A ceiling's Area and Perimeter are computed and read-only."
+    "tr": "Asma tavanın Alan ve Çevre değerleri, şaftların kestiği de düşülerek hesaplanır ve yazılamaz.",
+    "en": "A ceiling's Area and Perimeter are worked out, less what shafts cut, and cannot be typed."
    },
-   "source": "sources.md#A4",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L02-12",
-   "objective": "1.3.b",
+   "objective": "K03.b",
    "q": {
-    "tr": "Odanın yalnız yarısını örten bir asma tavan (bir sarkma) gerekiyor. Hangi yol?",
-    "en": "You need a ceiling over only half of a room (a bulkhead). Which way?"
+    "tr": "Bir mahalin yalnız yarısını kaplayan bir asma tavan gerekiyor. Hangi yol?",
+    "en": "You need a ceiling over only half of a room. Which way?"
    },
    "options": {
     "tr": [
-     "Mahale tıklanan kendiliğinden tavan",
-     "Önce mahal ayırma çizgisi, sonra kendiliğinden tavan",
-     "Sınırı kapalı döngüyle çizilen tavan",
-     "Ters çevrilmiş döşemeyle döşeme aracı"
+     "Mahalden (tıkla), mahalin içine tıklayarak",
+     "Önce ayırma çizgisi, sonra Mahalden (tıkla)",
+     "Dikdörtgen ya da Çokgen ile çizilen bir tavan",
+     "Döşeme aracıyla, döşemeyi baş aşağı çevirerek"
     ],
     "en": [
-     "The automatic ceiling, clicked in the room",
-     "A room separation line, then the automatic ceiling",
-     "A ceiling with a sketched closed boundary",
-     "The floor tool, with the floor upside down"
+     "From a room (click), clicked in the room",
+     "A separation line, then From a room (click)",
+     "A ceiling sketched with Rectangle or Polygon",
+     "The floor tool, with the floor turned upside down"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Kendiliğinden tavan duvardan duvara gider ve ayırma çizgilerini yok sayar; kısmi tavan çizilir.",
-    "en": "The automatic ceiling goes wall to wall and ignores separation lines; a partial ceiling is sketched."
+    "tr": "Kendiliğinden bulunan tavan duvardan duvara gider ve ayırma çizgilerini yok sayar; kısmi tavan çizilir.",
+    "en": "A ceiling found by a click goes wall to wall and ignores separation lines; a partial ceiling is sketched."
    },
-   "source": "sources.md#A3",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L02-13",
-   "objective": "1.3.b",
+   "objective": "K03.b",
    "q": {
-    "tr": "BimApp yardımı tavanın hangi görünüşte yapıldığını söyler?",
-    "en": "In which view does the BimApp help say a ceiling is created?"
+    "tr": "Bir asma tavanın Seviyeden yükseklik değeri hangi yüzünün yüksekliğidir?",
+    "en": "A ceiling's Height above level is the height of which of its faces?"
    },
    "options": {
     "tr": [
-     "Mahalin bir görünüşü",
-     "Yansıtılmış tavan planı",
-     "Mahalden geçen bir kesit",
-     "Çizim görünümü (drafting)"
+     "Üst yüzünün",
+     "Alt yüzünün",
+     "Katmanlarının ortasının",
+     "Üstteki döşemenin alt yüzünün"
     ],
     "en": [
-     "An elevation of the room",
-     "A reflected ceiling plan",
-     "A section through the room",
-     "A drafting view of the plan"
+     "Its top face",
+     "Its lower face",
+     "The middle of its layers",
+     "The lower face of the floor above"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Tavan aracı yansıtılmış tavan planı görünüşünde kullanılır.",
-    "en": "The Ceiling tool is used in a reflected ceiling plan view."
+    "tr": "Asma tavan alt yüzünden ölçülür; katmanları alt yüzden yukarı dizilir (döşemenin tersi).",
+    "en": "A ceiling is measured from its lower face; its layers go up from it (the opposite of a floor)."
    },
-   "source": "sources.md#A3",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L02-14",
-   "objective": "1.4",
+   "objective": "K04",
    "q": {
-    "tr": "Donatı yerleştirirken Type Selector'da masa tipi yok. Ne yaparsınız?",
-    "en": "Placing a component, the Type Selector has no table type. What do you do?"
+    "tr": "Donatı yerleştirirken Tip seçicide yalnız masa var; bir kutu istiyorsunuz. Ne yaparsınız?",
+    "en": "Placing a component, the Type selector shows only the table; you want a box. What do you do?"
    },
    "options": {
     "tr": [
-     "Aileyi yüklersiniz (Load Family)",
-     "Duvar aracıyla bir kutu çizersiniz",
-     "Masa hiç yapılamaz",
-     "Bir döşemenin tipini değiştirirsiniz"
+     "Kitaplık (yükle)'den Kutu'yu yüklemek",
+     "Duvar aracıyla dört duvardan bir kutu çizmek",
+     "Kutu bu araçta hiçbir yolla yapılamaz",
+     "Bir döşemenin tipini değiştirmek"
     ],
     "en": [
-     "Load the family (Load Family)",
-     "Draw a box with the wall tool",
-     "A table cannot be made at all",
+     "Load Component: Box from Library (load)",
+     "Draw a box from four walls with the Wall tool",
+     "A box cannot be made in this tool at all",
      "Change the type of a floor"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Aile projeye yüklenmemişse önce Load Family ile yüklenir.",
-    "en": "If the family is not loaded yet, Load Family loads it first."
+    "tr": "Donatılar yüklenebilir ailelerdir; kitaplıktan yüklenen aile Aileler ve tipler'e geçer ve Tip seçicide görünür.",
+    "en": "Components are loadable families; a family loaded from the library moves into Families and types and shows in the Type selector."
    },
-   "source": "sources.md#A5",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L02-15",
-   "objective": "1.4",
+   "objective": "K04",
    "q": {
-    "tr": "BimApp donatıyı yerleştirmeden önce önizlemeyi döndürmek için hangi tuşa basılır?",
-    "en": "In BimApp, which key turns a component's preview before you place it?"
+    "tr": "Yerleştirilmiş bir masayı yerinde 90° döndürmek için hangi örnek parametresini değiştirirsiniz?",
+    "en": "Which instance parameter do you change to turn a placed table 90° where it stands?"
    },
    "options": {
     "tr": [
-     "Çıkış tuşu (Esc)",
-     "Sekme tuşu (Tab)",
-     "Üst karakter (Shift)",
-     "Ara çubuğu (Spacebar)"
+     "Kaçıklık",
+     "Yönü ters",
+     "Seviye",
+     "Dönüş"
     ],
     "en": [
-     "Esc key",
-     "Tab key",
-     "Shift key",
-     "Spacebar"
+     "Offset",
+     "Facing flipped",
+     "Level",
+     "Rotation"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Ara çubuğu önizlemeyi kullanılabilir yerleşim seçenekleri arasında döndürür.",
-    "en": "The Spacebar rotates the preview through its positioning options."
+    "tr": "Dönüş derece cinsinden, doğudan saat yönünün tersine ölçülür; boyut tipte, yer ve dönüş örnektedir.",
+    "en": "Rotation is in degrees, counter-clockwise from the east; the size is in the type, place and rotation in the instance."
    },
-   "source": "sources.md#A5",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L02-16",
-   "objective": "1.4",
+   "objective": "K04",
    "q": {
     "tr": "Projede aynı masa tipinden iki masa var. Tipin bir tip parametresini (genişlik gibi) değiştiriyorsunuz. Ne değişir?",
     "en": "A project has two tables of the same type. You change a type parameter of that type (such as a width). What changes?"
@@ -450,60 +435,58 @@
    "options": {
     "tr": [
      "Yalnız seçili masa",
-     "Hiçbiri; yalnız yeni masalar",
+     "Tipin bundan sonraki yeni masaları",
      "Tipteki iki masa da",
      "Projedeki bütün mobilyalar"
     ],
     "en": [
      "Only the selected table",
-     "Neither; only new tables",
+     "New tables of the type, from now on",
      "Both tables of the type",
      "All furniture in the project"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Tip özellikleri o tipin bütün örneklerine uygulanır.",
-    "en": "Type properties apply to all instances of that type."
+    "tr": "Tip değerleri o tipin bütün örneklerinde ortaktır.",
+    "en": "Type values are shared by every instance of the type."
    },
-   "source": "sources.md#A9",
    "map": "behaviour-map.md §2"
   },
   {
    "id": "L02-17",
-   "objective": "1.4",
+   "objective": "K04",
    "q": {
-    "tr": "BimApp yerleştirilmiş bir donatının bir duvarla birlikte taşınmasını sağlayabilir misiniz?",
-    "en": "In BimApp, can a placed component be made to move together with a wall?"
+    "tr": "Bir masanın yanındaki duvarı taşıyorsunuz. Araçta masa ne yapar?",
+    "en": "You move the wall next to a table. In the tool, what does the table do?"
    },
    "options": {
     "tr": [
-     "Hayır; donatılar başka hiçbir elemanı izlemez",
-     "Evet: yakındaki bir duvarla taşınması belirtilebilir",
-     "Yalnız duvarın barındırdığı bir kapı ya da pencereyse",
-     "Yalnız donatı duvarla aynı tipte tanımlandıysa"
+     "Duvarla birlikte aynı yöne kayar",
+     "Yerinde kalır, duvara bağlı değil",
+     "Duvara bitişik kalmak için döner",
+     "Silinir, yeniden konması gerekir"
     ],
     "en": [
-     "No; components never follow other elements",
-     "Yes: it can be set to move with a nearby wall",
-     "Only if it is a door hosted by the wall",
-     "Only if it is of the same type as the wall"
+     "It slides with the wall",
+     "It stays put: nothing hosts it",
+     "It turns to stay against the wall",
+     "It is deleted and must be placed again"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Yardım: yerleştirdikten sonra donatının yakındaki duvar taşınınca taşınacağı belirtilebilir.",
-    "en": "The help: after placing, you can specify that the component moves when a nearby wall moves."
+    "tr": "Donatı bir seviyeye serbestçe konur; kapı ve pencerenin tersine bir duvara barınmaz.",
+    "en": "A component is placed freely on a level; unlike a door or window it is not hosted by a wall."
    },
-   "source": "sources.md#A5",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L02-18",
-   "objective": "1.4",
+   "objective": "K04",
    "q": {
-    "tr": "BimApp varsayılan IFC eşlemesinde mobilya (Furniture) kategorisi hangi IFC sınıfına gider?",
-    "en": "In BimApp default IFC mapping, which IFC class does the Furniture category go to?"
+    "tr": "Araç bir masa ya da kutu donatısını IFC4'e hangi sınıfla yazar?",
+    "en": "Which IFC4 class does the tool write a table or box component as?"
    },
    "options": {
     "tr": [
@@ -521,131 +504,126 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Varsayılan eşleme tablosunda OST_Furniture IfcFurniture'a gider; genel model ise IfcBuildingElementProxy'ye.",
-    "en": "In the default mapping table OST_Furniture goes to IfcFurniture; a generic model goes to IfcBuildingElementProxy."
+    "tr": "Mobilya IfcFurniture olarak, kendi seviyesinin katında yazılır; IfcBuildingElementProxy türü belli olmayan elemanlar içindir.",
+    "en": "Furniture is written as IfcFurniture, in its level's storey; IfcBuildingElementProxy is for elements of no known kind."
    },
-   "source": "sources.md#A6",
    "map": "ifc-map.md §2"
   },
   {
    "id": "L02-19",
-   "objective": "1.3.d",
+   "objective": "K03.d",
    "q": {
-    "tr": "BimApp duvar aracının Draw panelinde çizginin yanında hangi düzenler vardır?",
-    "en": "In BimApp, besides a line, what layouts does the wall tool's Draw panel offer?"
+    "tr": "Araçta Döşeme aracının kipleri hangileridir?",
+    "en": "In the tool, which modes does the Floor tool have?"
    },
    "options": {
     "tr": [
-     "Yalnız çizgi, her seferde bir parça",
-     "Çizginin yanında yalnız duvar seçme",
-     "Çizginin yanında yalnız dikdörtgen",
-     "Dikdörtgen, çokgen, daire, elips ve yay"
+     "Yalnız Duvarlardan",
+     "Çizgi, Yay ve Daire",
+     "Duvarlardan, Dikdörtgen, Çokgen, Çizgi seç",
+     "Yalnız Dikdörtgen, Çokgen ve Mahalden (tıkla)"
     ],
     "en": [
-     "Only a line, one segment at a time",
-     "Only picking walls, beside the line",
-     "Only a rectangle, beside the line",
-     "Rectangle, polygon, circle, ellipse, arc"
-    ]
-   },
-   "answer": 3,
-   "why": {
-    "tr": "Draw panelindeki öteki araçlar dikdörtgen, çokgen, daire, elips ya da yay düzenleri çizdirir.",
-    "en": "The Draw panel's other tools sketch rectangular, polygonal, circular, elliptical or arced layouts."
-   },
-   "source": "sources.md#A8",
-   "map": "behaviour-map.md §4"
-  },
-  {
-   "id": "L02-20",
-   "objective": "1.3.d",
-   "q": {
-    "tr": "BimApp çizerken zincir (Chain) seçeneği hangilerinde kullanılamaz?",
-    "en": "In BimApp sketching, which cannot be chained?"
-   },
-   "options": {
-    "tr": [
-     "Art arda çizilen düz çizgilerde",
-     "Art arda çizilen yaylarda",
-     "Kapalı döngülerde ve yuvarlamalarda",
-     "Art arda seçilen duvarlarda"
-    ],
-    "en": [
-     "Straight lines drawn one after another",
-     "Arcs drawn one after another",
-     "Closed loops and fillets",
-     "Walls picked one after another"
+     "From walls only",
+     "Line, Arc and Circle",
+     "From walls, Rectangle, Polygon, Pick lines",
+     "Only Rectangle, Polygon and From a room (click)"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Kapalı döngüler (daireler, çokgenler) ve köşe yuvarlamaları zincirlenemez.",
-    "en": "Closed loops (circles, polygons) and fillets cannot be chained."
+    "tr": "Döşeme duvarlardan, iki köşeli bir dikdörtgenle, bir çokgenle ya da seçilen çizgilerden çizilir.",
+    "en": "A floor is made from walls, as a rectangle from two corners, as a polygon, or from picked lines."
    },
-   "source": "sources.md#A7",
+   "map": "behaviour-map.md §4"
+  },
+  {
+   "id": "L02-20",
+   "objective": "K03.d",
+   "q": {
+    "tr": "Araç bunlardan hangi çizimi döşeme ya da tavan sınırı olarak reddeder?",
+    "en": "Which sketch does the tool refuse as a floor or ceiling boundary?"
+   },
+   "options": {
+    "tr": [
+     "Dört köşeli bir dikdörtgen",
+     "Kenarları birbirini kesen bir çizim",
+     "Altı köşeli kapalı bir çokgen",
+     "Duvarlardan izlenen kapalı bir duvar halkası"
+    ],
+    "en": [
+     "A rectangle with four corners",
+     "A sketch whose edges cross",
+     "A closed polygon with six corners",
+     "A closed ring followed from walls"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Sınır basit, kapalı bir döngü olmalıdır: araç \"Çizimin kenarları kesişiyor\" ya da \"Çizim kapalı bir döngü değil\" der.",
+    "en": "A boundary must be a simple closed loop: the tool says \"The sketch's edges cross\" or \"The sketch is not a closed loop\"."
+   },
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L02-21",
-   "objective": "1.3.d",
+   "objective": "K03.d",
    "q": {
-    "tr": "BimApp çizerken Shift'e basılı tutmak ne yapar?",
-    "en": "In BimApp, what does holding Shift while sketching do?"
+    "tr": "Araçta çizerken Shift'i basılı tutmak ne yapar?",
+    "en": "In the tool, what does holding Shift while drawing do?"
    },
    "options": {
     "tr": [
-     "Duvarı öbür yüzüne çevirir",
-     "Çizime kısıtlar uygular",
-     "Zincirler arasında geçer",
+     "Duvarı öbür yüzüne çevirir, yeniden çizer",
+     "Sonraki çizgiyi yatay ya da dikey tutar",
+     "Duvar zincirleri arasında sırayla geçer",
      "Çizimi bitirip kipten çıkar"
     ],
     "en": [
      "It flips the wall to its other face",
-     "It applies constraints to what you draw",
-     "It toggles between the available chains",
+     "It keeps the next line horizontal or vertical",
+     "It steps between the chains of walls",
      "It finishes the sketch and leaves the mode"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Çizerken Shift'e basarak kısıtlar kullanılabilir.",
-    "en": "You can use constraints while sketching by pressing Shift as you draw."
+    "tr": "Shift basılıyken çizgi son noktadan yalnız yatay ya da dikey gider; sürüklerken de aynıdır.",
+    "en": "With Shift held the line goes only horizontally or vertically from the last point; the same while dragging."
    },
-   "source": "sources.md#A7",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L02-22",
-   "objective": "1.3.d",
+   "objective": "K03.d",
    "q": {
-    "tr": "BimApp duvar ya da çizgi seçerken (Pick) Tab tuşu ne işe yarar?",
-    "en": "In BimApp, what is Tab for while picking walls or lines?"
+    "tr": "Araçta çizerken birkaç nokta yakınken Tab ne yapar?",
+    "en": "In the tool, what does Tab do while drawing near several points?"
    },
    "options": {
     "tr": [
-     "Zincirler arasında geçmek",
-     "O ana kadarki seçimi iptal etmek",
-     "Çizgi için bir ölçü yazmak",
-     "Bir görünüş görünümüne geçmek"
+     "Yakındaki sonraki noktayı yakalar",
+     "Şimdiye kadarki bütün çizimi iptal eder",
+     "Çizgi için bir ölçü yazdırır",
+     "Bir görünüş görünümüne geçer"
     ],
     "en": [
-     "Toggling to the available chains",
-     "Cancelling the selection so far",
-     "Typing a dimension for the line",
-     "Switching to an elevation view"
+     "Steps to the next snap point nearby",
+     "Cancels the sketch so far",
+     "Lets you type a dimension for the line",
+     "Switches to an elevation view"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "İpucu: Tab ile kullanılabilir zincirler arasında geçilir.",
-    "en": "Tip: Tab toggles to the available chains."
+    "tr": "Tab yakındaki yakalama noktaları arasında gezer (Shift+Tab geri); Seç'te bir duvar zincirini vurgular.",
+    "en": "Tab steps through the snap points nearby (Shift+Tab back); in Select it highlights a chain of walls."
    },
-   "source": "sources.md#A7",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L02-23",
-   "objective": "1.2.c",
+   "objective": "K02.c",
    "kind": "scenario",
    "q": {
     "tr": "Senaryo: üç katlı bir binada tesisat için bir düşey boşluk gerekiyor; her katın döşemesi ve zemin kattaki asma tavan delinmeli. Sonra mimar boşluğu üst kat planında 30 cm kaydırıyor. En iyi kurgu ve sonucu hangisi?",
@@ -667,15 +645,14 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Şaft altıyla üstü arasındaki döşemeleri ve tavanları keser ve bir katta taşınınca hepsinde taşınır.",
-    "en": "A shaft cuts the floors and ceilings between its base and top, and moved on one level it moves on all."
+    "tr": "Şaft altıyla üstü arasındaki döşemeleri ve tavanları keser ve tek bir eleman olduğu için her yerde birlikte kayar.",
+    "en": "A shaft cuts the floors and ceilings between its base and top, and being one element it shifts everywhere at once."
    },
-   "source": "sources.md#A2",
    "map": "behaviour-map.md §5"
   },
   {
    "id": "L02-24",
-   "objective": "1.3.b",
+   "objective": "K03.b",
    "kind": "scenario",
    "q": {
     "tr": "Senaryo: bir ofiste duvarlarla kapalı bir alan, alan listesi için bir mahal ayırma çizgisiyle 'Toplantı' ve 'Bekleme' diye ayrılmış. Toplantı tarafında 270 cm'de, bekleme tarafında 300 cm'de asma tavan istenir. Ne yaparsınız?",
@@ -683,13 +660,13 @@
    },
    "options": {
     "tr": [
-     "Her yarıya kendiliğinden tavanla tıklayıp yükseklik vermek",
+     "Her yarıya Mahalden (tıkla) ile tıklayıp yükseklik vermek",
      "Tek tavan yapıp özelliklerinde iki yükseklik vermek",
      "Çizgi boyunca iki tavan çizip ayrı yükseklik vermek",
      "Önce ayırma çizgisini duvar yapmak; bu zorunludur"
     ],
     "en": [
-     "Click each half with the automatic ceiling and set the heights",
+     "Click each half with From a room (click) and set the heights",
      "Make one ceiling and give it two heights in its properties",
      "Sketch two ceilings along the line, each with its height",
      "First turn the separation line into a wall, it is required"
@@ -697,40 +674,38 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Kendiliğinden tavan ayırma çizgisini yok sayıp bütün alanı kaplar; iki ayrı tavan çizilir, yükseklik her tavanın örnek özelliğidir.",
-    "en": "The automatic ceiling ignores the separation line and covers the whole space; two ceilings are sketched, and height is each ceiling's instance property."
+    "tr": "Tıkla bulunan tavan ayırma çizgisini yok sayıp bütün alanı kaplar; iki ayrı tavan çizilir, yükseklik her tavanın örnek değeridir.",
+    "en": "A ceiling found by a click ignores the separation line and covers the whole space; two ceilings are sketched, and height is each ceiling's instance value."
    },
-   "source": "sources.md#A3",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L02-25",
-   "objective": "1.4",
+   "objective": "K04",
    "kind": "scenario",
    "q": {
-    "tr": "Senaryo: bir mimar mobilya listesi için IFC dosyası alacak bir danışmana model gönderiyor. Masalardan biri 'genel model' kategorisinde bir aileyle yapılmış. Danışmanın programı mobilyaları IfcFurniture'dan sayıyor. Ne olur?",
-    "en": "Scenario: an architect sends the model as IFC to a consultant who counts furniture from IfcFurniture. One table was made with a family of the 'generic model' category. What happens?"
+    "tr": "Senaryo: bir model IFC olarak, mobilyaları IfcFurniture'dan sayan bir danışmana gidiyor. Bir masa dosyaya IfcBuildingElementProxy (türü belli olmayan eleman) olarak yazılmış. Ne olur?",
+    "en": "Scenario: a model goes as IFC to a consultant who counts furniture from IfcFurniture. One table was written to the file as an IfcBuildingElementProxy (an element of no known kind). What happens?"
    },
    "options": {
     "tr": [
-     "Masa yine sayılır; kategorinin hiç önemi yoktur",
-     "Varsayılanla IfcBuildingElementProxy olur, sayılmaz",
-     "Masa hiç dışa aktarılmaz ve bir hata iletisi çıkar",
-     "Masa IfcCovering olur ve bir kaplama olarak sayılır"
+     "Masa sayılır; sınıf önemli değildir",
+     "Masa sayılmaz: dosyada mobilya değildir",
+     "Masa dosyada hiç yoktur, hata verir",
+     "Masa IfcCovering sayılır, bir tane eklenir"
     ],
     "en": [
-     "The table is counted; the category does not matter",
-     "By default it becomes an IfcBuildingElementProxy, not counted",
-     "The table is not exported at all and an error appears",
-     "The table becomes an IfcCovering and is counted as one"
+     "The table is counted; the class does not matter",
+     "It is not counted: it is not furniture in the file",
+     "The table is not in the file at all; an error",
+     "The table is read as an IfcCovering, one added"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Varsayılan eşlemede genel model IfcBuildingElementProxy'ye, mobilya IfcFurniture'a gider.",
-    "en": "In the default mapping a generic model goes to IfcBuildingElementProxy, furniture to IfcFurniture."
+    "tr": "Dosyayı okuyan program elemanın ne olduğunu IFC sınıfından anlar; doğru sınıf (IfcFurniture) bu yüzden önemlidir. Araç donatıları IfcFurniture yazar.",
+    "en": "A program reading the file knows what an element is from its IFC class, so the right class (IfcFurniture) matters. The tool writes components as IfcFurniture."
    },
-   "source": "sources.md#A6",
    "map": "ifc-map.md §2"
   }
  ]

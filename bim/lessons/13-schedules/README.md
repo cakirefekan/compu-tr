@@ -8,16 +8,16 @@ learn.compu.tr'nin BIM yolunun bir dersi (Diátaxis). A lesson of the BIM path o
 | Nasıl yapılır / How-to | tr/2-nasil-yapilir.md | en/2-how-to.md | 10 min |
 | Başvuru / Reference | tr/3-basvuru.md | en/3-reference.md | 10 min |
 | Açıklama / Explanation | tr/4-aciklama.md | en/4-explanation.md | 10 min |
-| Ayna görevi / Mirror task | tr/5-ayna-gorevi.md | en/5-mirror-task.md | BimApp → 2 schedule TXT (checker), 45 min |
 | Sorular / Questions | questions.json (16, each tied to an objective id; 2 scenarios) | | without the software |
 
-Objectives: 3.4.a (door and window schedules), 3.4.b (fields, filters, sorting/grouping, itemize or not), 3.4.c (enter
+Objectives: K16.a (door and window schedules), K16.b (fields, filters, sorting/grouping, itemize or not), K16.c (enter
 and change data in a schedule). Prerequisite: lesson 01 (doors, windows, types); lesson 11 exported a first schedule.
 
-- **sources.md**: rows A2, A215, A218–A220, A252–A257, A270; B2; UNVERIFIED (D).
-- **expect.json** (`MIRROR_13` of bim/public/app/check/checks-p2a-b.js), **check.mjs** (`node check.mjs file.txt
-  [tr|en]`), **fixtures/mirror-13-doors-pass.txt**, **fixtures/mirror-13-windows-pass.txt** (hand-written: no schedule
-  exported by BimApp has been checked yet; bim/tests/lesson-p2a-b-checks.test.mjs derives failing variants from them).
+- **check.mjs** (`node bim/lessons/13-schedules/check.mjs file.txt [tr|en]`), **fixtures/task-13-doors-pass.txt**,
+  **fixtures/task-13-windows-pass.txt**: the lesson file check for the two text files of the tutorial's step 8, with
+  the expectations `TASK_13` of bim/public/app/check/checks-p2a-b.js. The fixtures are hand-written;
+  bim/tests/lesson-p2a-b-checks.test.mjs derives failing variants from them, and bim/tests/lesson-p2a-b-tool.test.mjs
+  checks that the tool's own export passes.
 
 ## Words the lesson quotes from the tool (bim/tests/lesson-p2a-words.test.mjs)
 

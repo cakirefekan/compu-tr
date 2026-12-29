@@ -1,5 +1,5 @@
 // node --experimental-websocket bim/tests/bench/checkpage-p2b.mjs [http://localhost:PORT]
-// Lesson 14's and the capstone's mirror-task checks in the browser: the check page (app/check/?lesson=14, 15) offers
+// Lesson 14's and the capstone's task checks in the browser: the check page (app/check/?lesson=14, 15) offers
 // each lesson, its file input takes .txt and .pdf (and .ifc for 15), each passing fixture passes with no error and no
 // warning (text through checkText, PDF bytes through checkBytes, and a PDF chosen in the file input itself), a wrong
 // file fails on the check it breaks, the message is there in both languages, the page names no other program, and
@@ -10,6 +10,7 @@ import { page, sleep } from "../../../3d/tests/bench/chrome.mjs";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { names } from "../brand-words.mjs";
 
 const pub = fileURLToPath(new URL("../../public/", import.meta.url));
 const fxPath = (l, f) => fileURLToPath(new URL(`../../lessons/${l}/fixtures/${f}`, import.meta.url));
@@ -18,10 +19,10 @@ const txt = (l, f) => readFileSync(fxPath(l, f), "utf8"), bytes = (l, f) => [...
 const onePage = [..."%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1190.55 841.89] >>\nendobj\n%%EOF\n"].map(c => c.charCodeAt(0));
 const CASES = [
   { q: "14", id: "14-sheets", accept: [".txt", ".pdf"],
-    texts: [txt("14-sheets", "mirror-14-sheets-pass.txt")], pdfs: [["14-sheets", "mirror-14-sheets-pass.pdf"]],
+    texts: [txt("14-sheets", "task-14-sheets-pass.txt")], pdfs: [["14-sheets", "task-14-sheets-pass.pdf"]],
     bad: (t) => t.replace("L14-B", "L14-XX"), check: "values", en: /Drawn By is "L14-XX"/, tr: /Çizen "L14-XX"/ },
   { q: "15", id: "15-capstone", accept: [".ifc", ".txt", ".pdf"],
-    texts: [txt("15-capstone", "mirror-15-pass.ifc"), txt("15-capstone", "mirror-15-doors-pass.txt")], pdfs: [["15-capstone", "mirror-15-sheets-pass.pdf"]],
+    texts: [txt("15-capstone", "task-15-pass.ifc"), txt("15-capstone", "task-15-doors-pass.txt")], pdfs: [["15-capstone", "task-15-sheets-pass.pdf"]],
     bad: (t) => t.replace('"D-02"', '"D-03"'), badOf: 1, check: "rows", en: /Not found: D-02/, tr: /Bulunamayan: D-02/ },
 ];
 let base = process.argv[2], server = null;
@@ -40,7 +41,7 @@ try {
     };
     const summary = "({ ok: r.ok, bad: r.results.filter(x => !x.ok).map(x => x.id), shown: document.querySelectorAll('#out li').length, head: document.getElementById('head').textContent })";
     for (const c of CASES) {
-      const L = (c.q === "14" ? "3.6.a 3.6.b" : "capstone") + " lesson " + c.q;
+      const L = (c.q === "14" ? "K18.a K18.b" : "capstone") + " lesson " + c.q;
       ok(await open(`?lesson=${c.q}&lang=en`), `${L}: the check page loads with ?lesson=${c.q}`);
       ok(await run("document.getElementById('lesson').value") === c.id, `${L}: the lesson is chosen`);
       const acc = (await run("document.getElementById('file').accept")).split(",");
@@ -67,7 +68,7 @@ try {
       await run("document.getElementById('lang').click()");
       const tr = await run(`document.querySelector('#out li[data-check="${c.check}"]').textContent`);
       ok(c.tr.test(tr), `${L}: the same message in Turkish`, tr);
-      ok(!/bimapp|vendor/i.test(await run("document.body.innerText")), `${L}: the page names no other program`);
+      ok(!names(await run("document.body.innerText")), `${L}: the page names no other program`);
     }
     ok(errors.length === 0, "no errors in the console", errors.join(" | "));
   });

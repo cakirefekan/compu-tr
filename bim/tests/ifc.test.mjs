@@ -3,6 +3,7 @@
 // and what they type, property sets (only the listed ones, on the type or the occurrence by scope), material
 // layer sets and their usages, voids and fills, the spatial tree, and the same GlobalIds on a second export.
 import { test, done, assert, near, M, evaluate, example } from "./lib.mjs";
+import { names } from "./brand-words.mjs";
 const { ifc } = await import("../public/app/ifc.js");
 const { parseStep: parse, stepProblems } = await import("./step.mjs");
 
@@ -18,7 +19,7 @@ test("stepSanity", () => {
   assert.deepEqual(stepProblems(text), []);
   assert.match(text, /^ISO-10303-21;\r\nHEADER;\r\nFILE_DESCRIPTION\(\('ViewDefinition \[DesignTransferView_V1\.0\]'\),'2;1'\);/);
   assert.match(text, /FILE_SCHEMA\(\('IFC4'\)\);/); assert.ok(text.endsWith("END-ISO-10303-21;\r\n"));
-  assert.ok(!/bimapp|vendor/i.test(text));
+  assert.ok(!names(text));
   const n = Math.max(...E.keys()); assert.equal(E.size, n, "numbered from 1 without gaps");
   for (const [k, x] of E) for (const r of refs(x.raw)) assert.ok(E.has(r), `#${k} ${x.ent} refers to #${r}`);
   // GlobalIds: 22 characters, none twice

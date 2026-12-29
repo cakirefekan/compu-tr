@@ -3,7 +3,7 @@ lesson: 05-columns-edit
 kind: tutorial
 lang: tr
 title: "Akslarda kolonlar: yükle, yerleştir, kopyala, döndür, taşı"
-objectives: [2.4.a, 2.4.b, 1.5.c, 1.8.a]
+objectives: [K12.a, K12.b, K05.c, K08.a]
 minutes: 45
 tool: bim.compu.tr
 ---
@@ -14,7 +14,7 @@ Bu derste 10 × 6 metrelik küçük bir taşıyıcı aks düzeni kuruyorsunuz, k
 kolon tipinizi yapıyor ve altı kolonu aks kesişimlerine oturtuyorsunuz. Elle yalnız bir kolon yerleştiriyorsunuz:
 öteki beşi kopyadır. Sonra bir kolonu 45° döndürüyor, birini taşımayı deniyorsunuz.
 
-Ölçülere baştan sona uyun: ayna görevi (5-ayna-gorevi.md) aynı aks düzenini BimApp kurdurur ve dosyayı bu ölçülerle
+Ölçülere baştan sona uyun: en sonda modeli dışa aktaracaksınız ve ders dosyası denetimi dosyayı bu ölçülerle
 karşılaştırır.
 
 Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 45 dakika.
@@ -43,21 +43,13 @@ isteyinceye kadar aracın kitaplığında durur.
 Şimdi iki türü karşılaştırın. Bir aks seçin: özellikler panelinin başında **Sistem ailesi** yazar. Aks, duvar, döşeme,
 kat seviyesi sistem aileleridir: her projede vardır, hiç yüklenmez. Kolon ailesinde **Yüklenebilir aile** yazar.
 
-> **BimApp bunun adı…** *Load Family* (Insert sekmesi). BimApp aileler bir kitaplıktaki RFA dosyalarından
-> yüklenir; sonra "The family type is now available to place in the project." Sistem aileleri (duvarlar, çatılar,
-> döşemeler, ayrıca kat seviyeleri ve akslar) önceden tanımlıdır: "You do not load them into your projects from
-> external files". BimApp üçüncü bir tür de vardır: tek bir, projeye özgü eleman için yapılan yerinde aile
-> (in-place family); bu araçta yerinde aile yoktur (4-aciklama.md).
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 3. Kendi kolon tipiniz
 
 1. **Kolon** altında **40 × 40 cm**'nin yanındaki **…** düğmesine basın: **Tip düzenleyici** açılır.
 2. **Çoğalt**, **Yeni tipin adı** olarak `L05-COL` yazın, **Tamam**. **Tip parametreleri**'nde **Genişlik** ve
    **Derinlik** 40 cm, **Malzeme** **Beton**'dur. Olduğu gibi bırakın; **Uygula**.
 
-Tipin adı dile bağlı kalmasın diye bir koddur; ayna görevi aynı adı ister.
+Tipin adı dile bağlı kalmasın diye bir koddur; dosya denetimi bu adı arar.
 
 ## 4. İlk kolon
 
@@ -66,15 +58,6 @@ Tipin adı dile bağlı kalmasın diye bir koddur; ayna görevi aynı adı ister
 3. Seçin ve **Örnek parametreleri**'ni okuyun: **Taban seviyesi** **Kat 0** (onu yerleştirdiğiniz plan), **Tavan
    seviyesi** **Kat 1**, iki kaçıklık da 0; kolon 300 cm yüksekliğindedir. **Mahali sınırlar** işaretlidir: siz
    kaldırmadıkça kolon mahali sınırlar. **Dönüş** 0°'dir.
-
-> **BimApp bunun adı…** mimari kolon (Architecture sekmesi › Column › *Column: Architectural*). Planda tıklayarak
-> yerleştirilir; yüksekliğini *Base Level* ve *Top Level* ile kaçıklıklar verir; seçenek çubuğunda *Room Bounding* ve
-> *Rotate after placement* vardır. Kolonlar genellikle "by selecting a grid line or wall" hizalanır. BimApp
-> kolonunda *Moves With Grids* de vardır: "Columns move when grid lines are moved." Aracın kolonunda da aynı
-> parametre vardır: **Akslarla taşınır**, başlangıçta açık.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 5. Kopyala: birinden beş kolon
 
@@ -88,12 +71,6 @@ Tipin adı dile bağlı kalmasın diye bir koddur; ayna görevi aynı adı ister
 Proje ağacında sayın: **L05-COL** **6** gösterir. Her kopyanın tipi ve örnek değerleri aslınınkiyle aynıdır;
 yalnız yeri farklıdır.
 
-> **BimApp bunun adı…** *Copy* aracı (Modify sekmesi). Seçin, *Copy*, bir başlangıç noktasına tıklayın, sonra
-> "Click to place the copy or enter a value for the listening dimension." Art arda birkaç kopya için bağlamsal
-> sekmede *Multiple* seçilir; Esc aracı bitirir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 6. Bir kolonu döndürün
 
 1. B/3'teki kolonu seçin (bir araç hâlâ etkinse önce Esc, sonra **Seç**).
@@ -101,11 +78,6 @@ yalnız yeri farklıdır.
 3. İmleci merkezin sağ üstüne götürün. Açı doğudan, 5° adımlarla ölçülür; çizgi tam kuzeydoğuyu gösterince tıklayın.
    Kolon kendi merkezi çevresinde 45° döner.
 4. **Dönüş** artık 45° okur. Öteki beşi hâlâ 0° okur.
-
-> **BimApp bunun adı…** *Rotate* aracı. Dönme merkezi seçimin ortasında gösterilir (başka bir yere konabilir);
-> bir başlangıç ışınına, sonra bir bitiş ışınına tıklanır, ya da açı yazılır, ya da *Angle* seçeneği kullanılır. Bu
-> araç başlangıç ışını yerine doğudan ölçer ve açı henüz yazılamaz (README'ye bakın).
-> https://example.invalid/removed-link
 
 ## 7. Taşıyın ve geri alın
 
@@ -116,15 +88,13 @@ yalnız yeri farklıdır.
 Taşı, kopyala ve döndür, yer dışında (döndürde bir de **Dönüş** dışında) hiçbir tip ya da örnek değerini
 değiştirmez. Bu yüzden birçok elemanda birden güvenle kullanılırlar.
 
-> **BimApp bunun adı…** *Move* aracı (Modify sekmesi): seçin, *Move*, bir başlangıç noktasına tıklayın, sonra
-> yeniden tıklayın ya da "type a value for the distance to move the element, and press Enter." *Constrain*
-> seçeneği hareketi elemana dik ya da onunla aynı doğrultuda tutar; *Disjoin* önce elemanın birleşimlerini çözer.
-> https://example.invalid/removed-link
-
 ## 8. Kaydedin ve IFC4 indirin
 
 1. **Kaydet**: proje bir `.json` dosyası olarak iner.
 2. **IFC indir**: altı kolon tipleriyle IFC kolonu olarak, akslar adlarıyla yazılır.
+3. Dosyayı ders dosyası denetimi sayfasına bırakın (`app/check/?lesson=05`). Sayfa L05-COL tipindeki altı kolonu,
+   aralarındaki 5 m ve 6 m'yi, kesitlerini ve yüksekliklerini, 45° dönen kolonu okur ve henüz uyuşmayanları listeler.
+   7. adımda taşıdığınız kolonu geri almadıysanız bunu söyler. Dosya bilgisayarınızdan çıkmaz.
 
 ## Ne öğrendiniz
 
@@ -133,5 +103,4 @@ değiştirmez. Bu yüzden birçok elemanda birden güvenle kullanılırlar.
 - Kopyala tipi ve değerleri korur, yalnız yeri değiştirir; yazılan uzaklık kopyayı tam yerine koyar.
 - Döndür seçtiğiniz bir merkez çevresinde döndürür; taşırken uzaklığı yazın, yanlışsa Geri al.
 
-Sırada: tarifler (2-nasil-yapilir.md), parametreler (3-basvuru.md), neden (4-aciklama.md) ve BimApp ayna görevi
-(5-ayna-gorevi.md).
+Sırada: tarifler (2-nasil-yapilir.md), parametreler (3-basvuru.md) ve neden (4-aciklama.md).

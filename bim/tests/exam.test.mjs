@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { test, done } from "./lib.mjs";
+import { names } from "./brand-words.mjs";
 const here = (p) => new URL(p, import.meta.url);
 const { BANK } = await import("../lessons/exam/bank.js");
 const E = await import("../lessons/exam/exam.js");
@@ -79,6 +80,6 @@ test("lesson 14's right answers are not given away by their length", () => {
 });
 
 test("the page's own words name no other program", () => {
-  for (const f of ["../lessons/exam/index.html", "../lessons/exam/exam.js"]) assert.ok(!/bimapp|vendor/i.test(readFileSync(here(f), "utf8")), f);
+  for (const f of ["../lessons/exam/index.html", "../lessons/exam/exam.js"]) assert.ok(!names(readFileSync(here(f), "utf8")), f);
 });
 done("exam.test.mjs");

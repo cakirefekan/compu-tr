@@ -3,7 +3,7 @@ lesson: 06-stairs-ramps-railings
 kind: how-to
 lang: en
 title: "How to: stairs, landings, ramps, railings"
-objectives: [1.6.a, 1.6.b, 1.6.c]
+objectives: [K06.a, K06.b, K06.c]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -55,11 +55,3 @@ A railing on a stair has no path of its own: change the stair instead.
 ## Change every railing's height at once
 
 Select one › **Edit type** › **Railing height** › **Apply**. All railings of that type change.
-
-> **In BimApp this is called…** *Stair* with a *Straight* run; *Ramp* (sketch the run); *Place on Stair/Ramp*;
-> *Sketch Path*; *Edit Path*; the type property *Railing Height*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

@@ -2,7 +2,7 @@
 
 Status: spec for two engineers (A and B, §13), written 2026-12-28 on top of P2a (base branch
 `claude/keen-snyder-efeba9`, commit 3f97924). Read with `p2a-spec.md` (views, the drawing pipeline, §15–§17 as built),
-`behaviour-map.md` §25–§33 (what each concept mirrors in the other program, with pages and quotes), `ifc-map.md` §9 and
+`behaviour-map.md` §25–§33 (the tool's rule for each concept), `ifc-map.md` §9 and
 `objectives.json`. Note: `bim/README.md` still names `plan.js` in its P1 part; plan.js was replaced by `views/pane.js`
 and `views/render.js` in P2a (fix that line with P2b's README section).
 
@@ -10,11 +10,11 @@ Ground rules carried from P1 and P2a, binding:
 
 - Plain JS ES modules, no build step; the kernel (everything outside `ui/`, `views/pane.js`, `view3d.js`) runs in node
   without a DOM. TR (default) and EN from the first commit; every string in `strings.js`.
-- The tool's UI, file names, titles and identifiers never name the other program or its maker
+- No file under `bim/` names another program, its maker or a certification body
   (`tests/brand.test.mjs`). No copied ribbon, icons, colours, dialogs, title block graphics or layout: words, not icons;
   P1's calm palette; our own title block design (§4.2) and view title (§4.3).
-- Nothing from memory: a behaviour taught as the other program's comes from a row of `behaviour-map.md` §25–§33.
-  Where this spec says "our rule", the tool chooses and lessons do not present it as the program's.
+- Nothing from memory: a behaviour the lessons teach is a row of `behaviour-map.md` §25–§33. Where this spec says
+  "our rule", the tool chooses.
 - `core/` does not change, so `3d/` does not change (`git diff claude/keen-snyder-efeba9 -- 3d core` stays empty). This
   was checked for the PDF: `core/pdf.js sheetsPdf` takes each page's size from the SVG's `width`/`height` in mm when the
   paper name is not one of its A4–A1 (`drawSvg`: `len(svg.a.width)` wins over `ctx.size`), so A0 and portrait sheets
@@ -22,16 +22,16 @@ Ground rules carried from P1 and P2a, binding:
   3d tests and benches recut, langcheck and pdfcheck, agreed by both engineers.
 - The project stays immutable; refusals throw `ModelError {code, key, args}` and change nothing.
 
-P2b objectives (2), from the CertBody PDF (re-read 2026-12-28, behaviour-map §25 intro):
-**3.6.a** place and adjust a view on a sheet (i. change the size of the view, ii. adjust view title and extension line,
-iii. activate/deactivate a view) · **3.6.b** enter information on a title block.
+P2b objectives (2), from our curriculum (objectives.json):
+**K18.a** lay out views on sheets and adjust each one (its frame and size, its title and line, working inside it) ·
+**K18.b** type the project's and the sheet's details into a title block.
 Also in P2b (the plan's row, not separate objectives): sheets with number and name, title block families with label
 fields bound to sheet or project parameters, viewports (one view on one sheet; schedules on many), view titles, sheet
 lists, revisions (sequence, numbering, issued), revision clouds and tags, the revision table in the title block, PDF of
 sheet sets at true scale.
 
-**Done bar (P2b, "CERTU-ready")**: 3.6.a and 3.6.b can be done in the tool's UI (a kernel test and a browser check each in
-`tests/coverage.json`), each has a tutorial, a mirror task (lesson 14, §9) and at least four questions; and then
+**Done bar (P2b)**: K18.a and K18.b can be done in the tool's UI (a kernel test and a browser check each in
+`tests/coverage.json`), each has a tutorial (lesson 14, §9) and at least four questions; and then
 `tests/objectives.test.mjs` requires coverage for **all 65** objectives of `objectives.json` (28 P1 + 35 P2a + 2 P2b)
 and `tests/lesson-coverage.test.mjs` the lesson bar for all 65.
 
@@ -81,7 +81,7 @@ A viewport maps view coordinates (cm) to paper: `x = ox + u * 10 / scale`, `y = 
 
 ### 2.1 Sheet
 
-Sheets are not views and not elements (the program calls a sheet a "sheet view", behaviour-map §25; ours keeps them out
+Sheets are not views and not elements (behaviour-map §25; ours keeps them out
 of `project.views` so P2a's view API stays as frozen). They live in `project.sheets`, ids `"sh" + n` from the project
 counter, changed only through `sheets/model.js`.
 
@@ -123,7 +123,7 @@ blocks carries its `fields` (§4.2) as data, like tag families carry `label`.
 - The view's scale and crop are the view's own (the viewport stores none): changing them on the sheet changes the view.
 - Moving the viewport moves `origin`. Changing the view's scale keeps the centre of the viewport box where it is on the
   paper (our rule: `origin` is recomputed in the same operation, `setViewScaleOnSheet`). Changing the crop keeps `origin`
-  (the model stays where it is on the paper; behaviour-map §28 UNVERIFIED row).
+  (the model stays where it is on the paper; our rule, behaviour-map §28).
 - Deleting a viewport takes the view off the sheet (the view stays). Deleting a view deletes its viewport. Deleting a
   sheet deletes its title block, viewports, schedule placements and its own clouds and tags (views stay).
 
@@ -131,7 +131,7 @@ blocks carries its `fields` (§4.2) as data, like tag families carry `label`.
 
 ```js
 project.info = { organizationName, organizationDescription, buildingName, author, projectIssueDate, projectStatus,
-                 clientName, projectAddress, projectNumber }   // text; behaviour-map §26 (the program's list, our keys)
+                 clientName, projectAddress, projectNumber }   // text; behaviour-map §26 (our keys)
 ```
 
 The project's **name** is `project.name` (already there); in labels and in Project information it is the "Project name"
@@ -146,7 +146,7 @@ Revision = { id: "r7", numbering: "numeric" | "alpha" | "none", date: "", descri
 project.revisionSettings = { by: "project" | "sheet", arcLength: 6 }   // arc length in mm on paper (our default)
 ```
 
-Numbers (our reading where UNVERIFIED, behaviour-map §31): a numeric revision's number is its rank among numeric
+Numbers (our rules, behaviour-map §31): a numeric revision's number is its rank among numeric
 revisions (1, 2, …), an alphanumeric one's its rank among alphanumeric revisions (A, B, … Z, AA, AB, …), "none" has no
 number; the Sequence counts all. Per sheet, the clouds on a sheet are numbered 1, 2, … in sequence order of their
 revisions (§3.5). Customised sequences: OUT.
@@ -215,8 +215,8 @@ viewportBox(p, ev, id) -> [x0, y0, x1, y1] mm; viewportAt(p, ev, sheetId, [x, y]
 toSheet(p, ev, vpId, [u, v]) -> [x, y];  toView(p, ev, vpId, [x, y]) -> [u, v]   (sheets/frame.js)
 ```
 
-Show Title "multiple" shows the title when the sheet has two or more viewports (schedules do not count: they have no
-viewport in the program, behaviour-map §27).
+Show Title "multiple" shows the title when the sheet has two or more viewports (schedules do not count: our rule,
+behaviour-map §27).
 
 ### 3.3 Title blocks and labels (`titleblock.js`, `info.js`) — B
 
@@ -299,8 +299,8 @@ sheetDrawing(p, ev, sheetId, { lang, sel, forExport, active: vpId | null }) -> D
 ```
 
 `drawing()` gains `forSheet: true`: no crop frame (crop boundaries are not printed and not drawn on sheets, our reading
-of §32), no markers of views that are not on any sheet (P2a draws every marker; the program's "Hide unreferenced view
-tags" print option is noted in §32, ours: on sheets they are hidden, our rule). Section, elevation and callout markers
+of §32), no markers of views that are not on any sheet (P2a draws every marker; on sheets they are
+hidden, our rule). Section, elevation and callout markers
 of placed views show the target's detail number and sheet number (`1 / A101`), our view-reference format.
 
 Performance budget: a sheet with four plan viewports of the P1 example model redraws in under 150 ms in the bench
@@ -430,11 +430,10 @@ Our own PDFs and sheet list exports pass these checks (`lesson-p2b-tool.test.mjs
 `S.open` holds view ids and sheet ids (a sheet id starts with "sh"). Undo/redo keep the activation if the viewport still
 exists, else it ends.
 
-## 9. Lesson 14, mirror task, checker — B (A reviews)
+## 9. Lesson 14, its task, checker — B (A reviews)
 
-`bim/lessons/14-sheets/` (TR and EN, Diátaxis parts as the other lessons, `sources.md` with every page and quote from
-behaviour-map §25–§33, `questions.json`, `expect.json`, `check.mjs`, fixtures). Front matter `objectives: [3.6.a, 3.6.b]`;
-the mirror task adds `export: txt+pdf` and `check: auto+self`.
+`bim/lessons/14-sheets/` (TR and EN, Diátaxis parts as the other lessons, `questions.json`, `check.mjs`, fixtures). Front
+matter `objectives: [K18.a, K18.b]`.
 
 - **Tutorial** (in the tool): from the lesson project (lessons 09–13's model), make sheet A101 (A3) and A102 (A3); fill
   Project information (client, number, address) and see it on both sheets; fill Drawn by and Checked by on A101 in the
@@ -444,16 +443,14 @@ the mirror task adds `export: txt+pdf` and `check: auto+self`.
   the extension line; switch the section's viewport to "Title only" and then to a duplicated type with Show title
   "multiple"; activate the plan, add a text note, deactivate; add revision 1 and 2, a cloud and its tag in the plan,
   issue revision 1, see the revision table and Current revision; make a sheet list; export the two sheets as one PDF.
-- **Mirror task** (in the other program): the same two sheets (any title block with sheet number, name, drawn by and a
-  revision schedule); export the sheet list (Export › Reports › Schedule, behaviour-map §21) as `L14-sheets.txt` with
-  fields Sheet Number, Sheet Name, Drawn By, Current Revision; export both sheets as one PDF (Combine, Zoom 100%) as
-  `L14-sheets.pdf`. **Checker**: the TXT (errors: both rows, numbers, names, Drawn By values; warnings: Current Revision,
-  extra header rows), the PDF (error: 2 pages; warnings: each page A3 landscape 420 × 297 ± 2 mm). **Self-check list**
-  against the PDF: the plan's viewport resized (the crop shows only the given rooms), Title on sheet text, the extension
-  line length, the "Title only" viewport, the activated view's text note, the project fields on both sheets, the cloud
-  and its tag number, revision 1 issued in the revision schedule.
-- **Questions**: ≥ 4 for 3.6.a and ≥ 4 for 3.6.b (and some for revisions and printing, tied to 3.6.a/3.6.b where they
-  belong or to `behaviour-map.md §31`/`§32`), each citing `sources.md#A…` or a behaviour-map section.
+- **Task**: the tutorial's two sheets exported from the tool: the sheet list as delimited text (`L14-sheets.txt`, fields
+  sheet number, sheet name, drawn by, current revision) and both sheets as one PDF (`L14-sheets.pdf`). **Checker**: the
+  TXT (errors: both rows, numbers, names, Drawn by values; warnings: Current revision, extra header rows), the PDF
+  (error: 2 pages; warnings: each page A3 landscape 420 × 297 ± 2 mm). **Self-check list** against the PDF: the plan's
+  viewport resized, Title on sheet text, the extension line length, the "Title only" viewport, the activated view's
+  text note, the project fields on both sheets, the cloud and its tag number, revision 1 issued.
+- **Questions**: ≥ 4 for K18.a and ≥ 4 for K18.b (and some for revisions and printing, tied to K18.a/K18.b where they
+  belong or to `behaviour-map.md §31`/`§32`), each citing a behaviour-map section where useful.
 - `lessons/README.md` gets the P2b table; `app/check/lessons.js` and the check page offer lesson 14 (a file chooser that
   takes .txt and .pdf).
 
@@ -462,7 +459,7 @@ the mirror task adds `export: txt+pdf` and `check: auto+self`.
 `VERSION = 3`; `MIGRATIONS[2] = (o) => o3`:
 
 1. `sheets: []`, `sheetSets: []`, `info` with every key "" , `revisions: [one revision]` (numbering numeric, show
-   cloudtag, the rest empty: the program's "existing (default) revision row", behaviour-map §31),
+   cloudtag, the rest empty: a default revision row, behaviour-map §31),
    `revisionSettings: { by: "project", arcLength: 6 }`.
 2. Views unchanged (`titleOnSheet` absent = the name). No families added (title blocks, viewport types, cloud and
    revision tag families install on first use, `ensureFamily`).
@@ -503,7 +500,7 @@ Kernel (`for t in bim/tests/*.test.mjs; do node $t; done`), new files:
 | lesson-coverage.test.mjs (changed) | B | the bar for every objective (inP1, inP2a, inP2b: all 65) |
 | lesson-p2a-words.test.mjs (extended), brand, i18n, licenses, core-sync | both | lesson 14's bold words are the tool's; the brand test covers `sheets/` and lesson 14's tool words; stay green |
 
-`objectives.json`: 3.6.a and 3.6.b get `"inP2b": true` and a `why` saying what the tool does; every other entry
+`objectives.json`: K18.a and K18.b get `"inP2b": true` and a `why` saying what the tool does; every other entry
 `"inP2b": false`. `coverage.json` keeps the format.
 
 Browser checks (`node --experimental-websocket bim/tests/bench/<name>.mjs [http://localhost:PORT] [pictures]`; own Chrome
@@ -513,8 +510,8 @@ is never used; each engineer stops only the servers they started, by pid.
 
 | Bench | Owner | Default port | Does in the UI |
 |---|---|---|---|
-| sheets.mjs | A | 8400 | 3.6.a: new sheet with a title block and with None; a view dragged from the tree and one by Place view; the second placement refused; the viewport moved, pinned; resized by a corner handle and by typed size (the view's crop changed); scale changed on the sheet (box centre kept); Title on sheet typed and shown; title dragged; extension line dragged; viewport type changed (Title only, No title, multiple); activated by double click, a text note added in the view, deactivated by a double click outside and by Esc; a schedule placed on two sheets; PDF of two sheets as one file and as separate files (the bytes read back: page count, MediaBox) |
-| titleblocks.mjs | B | 8401 | 3.6.b: project information typed in the dialog shows on two sheets; a project field typed on a sheet changes the other sheet; Drawn by typed on the sheet (double click) and in the properties; the title block type changed (A3 → A1) with the viewports kept; the scale label "As indicated"; revisions dialog (add, move, numbering by sheet, issue: row locked); a cloud sketched with Space flip and tagged; Revisions on sheet; the revision table and current revision; the sheet list made, edited in a cell, exported and read by checkSheetList |
+| sheets.mjs | A | 8400 | K18.a: new sheet with a title block and with None; a view dragged from the tree and one by Place view; the second placement refused; the viewport moved, pinned; resized by a corner handle and by typed size (the view's crop changed); scale changed on the sheet (box centre kept); Title on sheet typed and shown; title dragged; extension line dragged; viewport type changed (Title only, No title, multiple); activated by double click, a text note added in the view, deactivated by a double click outside and by Esc; a schedule placed on two sheets; PDF of two sheets as one file and as separate files (the bytes read back: page count, MediaBox) |
+| titleblocks.mjs | B | 8401 | K18.b: project information typed in the dialog shows on two sheets; a project field typed on a sheet changes the other sheet; Drawn by typed on the sheet (double click) and in the properties; the title block type changed (A3 → A1) with the viewports kept; the scale label "As indicated"; revisions dialog (add, move, numbering by sheet, issue: row locked); a cloud sketched with Space flip and tagged; Revisions on sheet; the revision table and current revision; the sheet list made, edited in a cell, exported and read by checkSheetList |
 | lessons-p2b.mjs | B | 8402 | lesson 14's tutorial step by step; its end state's TXT and PDF through the checker (the check page with lesson 14) |
 
 Before every merge: all 3d and bim kernel tests, `node scripts/sync-core.mjs --check`, the P1/P2a benches touched by the
@@ -524,7 +521,7 @@ change (at least smoke, views, annot, schedules) and P2b's.
 
 Both engineers branch from this spec's commit on `p2b`; shared files take small separate hunks.
 
-**A — sheets, viewports, activation, PDF, file v3** (3.6.a):
+**A — sheets, viewports, activation, PDF, file v3** (K18.a):
 1. Week 1 (the contract): `sheets/model.js` (sheets, viewports, schedule placements), `sheets/frame.js`,
    `sheets/render.js` with `registerSheetLayer`, the `forSheet` option of `drawing()`, `svg.js` clip + `sheetSvgString`,
    `project-file.js` v3, the new categories and the viewport system family. Tests: sheets-model, sheets-frame,
@@ -532,13 +529,13 @@ Both engineers branch from this spec's commit on `p2b`; shared files take small 
 2. `ui/sheets.js` (tabs, pane, place view, drag, handles, title drag), `ui/newsheet.js`, the sheet and viewport
    properties, activation with `sheetUnderlay`, `sheets/export.js` and `ui/print.js`, tree entries; bench sheets.mjs.
 
-**B — title blocks, project information, revisions, sheet list, lesson 14** (3.6.b):
+**B — title blocks, project information, revisions, sheet list, lesson 14** (K18.b):
 1. Week 1, independent of A: `info.js`, `titleblock.js` layouts with tests, `revisions.js` and `clouds.js` kernel with
    tests (sheets mocked as plain objects until A's model lands), the `tag.revcloud` and `titleblock.*` families,
    `schedule.js registerSource` with `list.js`, `checks-p2b.js` with fixtures.
 2. On A's §8: the title block and revision sheet layers, labels on the sheet, `ui/projinfo.js`, `ui/revisions.js`, the
    cloud tool, Revisions on sheet, schedules on sheets (§4.5), bench titleblocks.mjs.
-3. Lesson 14 (TR/EN), questions, mirror task, check page entry, bench lessons-p2b.mjs, `lessons/README.md` P2b table,
+3. Lesson 14 (TR/EN), questions, check page entry, bench lessons-p2b.mjs, `lessons/README.md` P2b table,
    the coverage and objectives changes (with A).
 
 Estimate (code, as the plan counts): A 2.5–3 person-weeks, B 2–2.5; lesson 14 with sources and questions 3 days more.
@@ -546,7 +543,7 @@ Within the plan's 4–6.
 
 ## 14. OUT (not in P2b)
 
-- 3D and camera views on sheets (the program can, behaviour-map §27; ours needs a 2D drawing of a 3D view first);
+- 3D and camera views on sheets (behaviour-map §27; ours needs a 2D drawing of a 3D view first);
   rendered views, images and logos as pictures (logoText only), legends (no legend views in the tool).
 - Placeholder sheets, sheet collections, duplicate sheet, title sheets as a special kind, guide grids, align views and
   titles with dashed guides, saved view positions, rotate a view on a sheet, swap view on sheet, move views to another
@@ -563,8 +560,8 @@ Within the plan's 4–6.
 
 ## 15. As built (one engineer did A and B; where the build differs from §1–§14)
 
-Done bar: met. 3.6.a and 3.6.b each have kernel tests and browser checks in `tests/coverage.json`
-(`bench/sheets.mjs`, `bench/titleblocks.mjs`), lesson 14 with a mirror task (sheet list TXT and one PDF read by
+Done bar: met. K18.a and K18.b each have kernel tests and browser checks in `tests/coverage.json`
+(`bench/sheets.mjs`, `bench/titleblocks.mjs`), lesson 14 with a task whose files the checker reads (sheet list TXT and one PDF read by
 `check/checks-p2b.js`; a self-check list for the rest) and 9 + 7 questions; `tests/objectives.test.mjs` requires all 65
 objectives (`inP2b` on every entry, each objective in exactly one of P1, P2a, P2b) and `tests/lesson-coverage.test.mjs`
 the lesson bar for all 65. `git diff claude/keen-snyder-efeba9 -- 3d core` is empty. The IFC of a project is the same
@@ -585,7 +582,7 @@ Differences from the spec, and why:
   made later keeps the id (and IFC GlobalId) P2a gave it. (A first build took the revision's id from the counter, which
   moved every later id by one; the capstone's IFC fixture showed it.) `createProject` writes version 3 with the P2b
   fields (`model.js withSheetData`, also MIGRATIONS[2], which leaves `next` as it was).
-- **Fixes after the code review** (bim/tests/sheets-review.test.mjs; our rules where behaviour-map §31 is UNVERIFIED):
+- **Fixes after the code review** (bim/tests/sheets-review.test.mjs; our rules, behaviour-map §31):
   `SC.removeSchedule` takes the schedule's placed copies on sheets with it (P1); viewports, title blocks and placed
   schedules are never copied (`M.SHEET_PARTS`; `M.copy` and the clipboard refuse them with `SHEET_PART_COPY`, paste
   leaves them out: P2); a reorder, delete or numbering change that would renumber an issued revision is refused with
@@ -611,34 +608,27 @@ Differences from the spec, and why:
 - **Sheet list headings** are the title block's captions (`tb.f.*`: "Pafta numarası / Sheet number" …).
 - **Benches** run on 8403 (sheets), 8404 (titleblocks), 8405 (lessons-p2b), the ports given to this engineer; 8400–8402
   of §12 are not used.
-- **Facts**: lesson 14's `sources.md` rows A301–A339 and A218 were opened again on 2026-12-29 (each page fetched and
-  every quote found on it), and the CertBody PDF's 3.6 text read again with pdftotext; nothing is taught from outside
-  them.
 
 ## 16. Tool gaps after the 2026-12-29 verification (O-T, unpublished)
 
-Learning material, not interface text: BimApp and Vendor are named descriptively. The verifier's table is
-`bim/docs/verify-2026-12-29.md` (branch o-verify). Every behaviour built here was opened again on 2026-12-29 on the
-page named (prefixes as in that table: `D/` BimApp-DocumentPresent, `M/` BimApp-Model, `A/` BimApp-ArchDesign,
-`G/` BimApp-GetStarted, `T/` BimApp-Troubleshooting, each `https://example.invalid/removed-link<folder>/files/`
-+ the file; `IFC/` is `https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/`). Quotes are under 15
-words. Where the page does not say, the tool's choice is marked **our rule**.
+What was built after the verification pass of 2026-12-29, as the tool's rules. Where a row says **our rule**, the
+tool chose.
 
-| id | built | source (page, quote) | our rule |
-|---|---|---|---|
-| T4 | a true arc wall: `geom.bulge` (signed sagitta, left of a → b positive), `geom/arc.js`; length = arc length; faces parallel to the axis; body from blocks of ≤ 3°; plan outlines as points along the arcs; joins cut along each end's tangent; doors and windows by length along the arc; faces as arc references (radial, diameter); split makes two arcs; move, rotate, mirror, scale keep the arc; Arc box draws one wall; a handle at the arc's middle; "Arc (bulge)" in the properties | A/GUID-05BAFEAA-5186-484E-80F4-8D900C454748.htm (Place a Wall): "sketch rectangular, polygonal, circular, elliptical or arced layouts." | the mesh and the plan outline are faceted at 3° (the model keeps the arc); trim/extend, offset, align and roof-from-walls refuse an arc wall (ARC_WALL); an arc wall dragged by its move control moves freely |
-| T4 IFC | the axis of an arc wall is one IfcTrimmedCurve on an IfcCircle (no RefDirection), trimmed by its two end points (`.CARTESIAN.`), its start tangent along the wall's x axis; SenseAgreement `.T.` for a counter-clockwise arc, `.F.` for a clockwise one | IFC/schema/ifcsharedbldgelements/lexical/ifcwall.htm (Axis for curved walls: an IfcTrimmedCurve with an IfcCircle basis, start tangent parallel to the x axis); IFC/schema/ifcgeometryresource/lexical/ifcaxis2placement2d.htm: "the placement defaults to P[1] (x-axis) as [1.,0.]", P[2] [0.,1.]; IFC/schema/ifcgeometryresource/lexical/ifccircle.htm: the formula image (IFC/figures/ifccircle-math1.gif) reads C(u) = C + R((cos u)x + (sin u)y); ifctrimmedcurve.htm: "SenseAgreement = (parameter 1 < parameter 2)" (Informal Proposition 3) | the body stays an IfcExtrudedAreaSolid of an IfcArbitraryClosedProfileDef whose IfcPolyline follows the arcs at 3° (the page asks for sides parallel to the axis; ours are faceted); an opening in an arc wall is a straight box turned to the tangent at its middle. The trimmed-curve page's ISO note "if SenseAgreement is FALSE: s = t2 - t" reads the other way from Proposition 3; we follow the definition and Proposition 3 |
-| T4 old files | files keep version 3; an old arc (a chain of straight walls) opens as it was; `M.joinArc` ("Make one arc wall" with several walls selected) makes a chain on one circle one arc wall, doors and windows kept where they were | — | no automatic migration: a chain of straight walls may be meant straight; the user joins it |
-| U30 | a selected wall's move control (the diamond in its middle): with an end joined to an unselected wall it moves only at right angles to itself, the joined ends follow (`M.dragWall`); Shift frees it | M/GUID-4CB0246D-D7E9-4CEA-BF4C-159269220B53.htm (Move Elements by Dragging): "to keep the joined end from extending or shrinking."; "Press and hold Shift to remove this constraint." | with Shift, the L-joined ends go where the dragged ends go; a T-joined end slides along the other wall's line |
-| U30 Move | the Move tool's Disjoin option: off, the moved walls' unselected neighbours keep their joins (`M.moveJoined`); on, they stay | M/GUID-399D3557-93A0-42B7-AF77-E28931823335.htm (Move Elements with the Move Tool): "useful, for example, when you want to move a wall that is joined" | an L-joined end goes with the moved end; a T-joined end stretches along its own line; Disjoin starts off (BimApp default is not stated on the page) |
-| drag end | a wall's end dragged leaves its unselected neighbours (as before) | M/GUID-CEA83060-30DE-459C-9816-EF3B8271615E.htm: "Unselected elements that are part of a join detach from the join" | several selected walls' shared end is not dragged together (handles show for one element) |
-| T3 | Trim/Extend multiple: after the boundary, a box from an empty spot; left to right only what lies wholly inside, right to left what it touches; the side where the box starts is kept | M/GUID-D9AB5E1D-2D76-4D92-8000-24B78AAF09CC.htm (Trim and Extend Elements): "only elements fully contained in the box are selected"; "the elements do not have to be contained in the box" | only the active view's linear elements are taken |
-| U21 | a control in the middle of each witness line of a selected dimension: a click cycles a wall reference centre → interior face → exterior face (`A.cycleWitness`); a drag drops it on another reference (`A.moveWitness`); "cycle" in the properties | D/GUID-035C0EF4-7474-47F6-AA36-672322FD10FB.htm: "toggles the reference point among the centerline, the interior face, and the exterior face"; "Drag the witness line to the element to be referenced." | a reference the string already has is stepped over; a column or other reference refuses (NO_CYCLE) |
-| T1 | a handle under each segment's text drags it (`geom.textOff`, view cm per segment); "Reset dimension text position" in the properties (`A.resetDimText`) | D/GUID-ECEF06B7-D034-4FD8-BC20-37D9C37FF583.htm (Move Text for Dimensions): "drag text away from the dimension line to improve clarity"; "Reset Dimension Text Position" | no leader is drawn to a moved text (the page's Leader settings are not built); offsets reset when the string gains or loses a witness line |
-| T2 | the 3D section box has a control on each face; a dragged face moves along its axis (10 cm short of the opposite face) and the view's `box3d` is written | D/GUID-BC219BE7-2917-47A8-9596-71C6C01659CF.htm (Change the Extents of a 3D View): "drag the blue arrow controls to resize the section box." | the controls are our own small squares in the accent colour (no copy of BimApp arrows); the box is not shown in plans |
-| U49 | a wall's top attached to several floors, ceilings and roofs (`attach(…, {add: true})`, `geom.attachTopAlso`); each detached alone; "Detach all" (top and base) | A/GUID-ED60CE62-B955-45E9-9D7D-00F1552D858C.htm (Attach Walls to Other Elements): "Select the elements to which the wall will attach."; "only the overlapped part will attach to the floor."; "click Detach All on the contextual tab" | where two hosts overlap the wall, the top follows the lower (the page does not say); the base still takes one floor; one floor or ceiling alone: only the overlapped part attaches too (since the integration review; a stretch on the host's edge within half the wall's thickness counts as over it, as a floor sketched on the walls); one roof alone: the whole top follows its surface, as before |
-| U64 | of two rooms in one enclosed region the first placed keeps the area; the other is redundant: area, perimeter and volume 0, its tag and its schedule area cell say "Redundant room", no area quantities in the IFC; both keep the warning | T/GUID-0DF409DD-3BBD-4488-B544-D075D1807747.htm (Multiple Rooms Are in the Same Enclosed Region): "Multiple rooms are in the same enclosed region."; the others show "Redundant Room" | the first in the file's order keeps the area |
-| U41 | Duplicate in the type editor ticks "Give the new type to the selected elements" when the selection holds elements of the family; it can be cleared | G/GUID-2E3AA034-9A51-4A5C-B2A6-6ED83487BEBB.htm (Create a New Family Type in a Project): "indicating that the new type is assigned to the selected element" | — |
+| id | built | our rule |
+|---|---|---|
+| T4 | a true arc wall: `geom.bulge` (signed sagitta, left of a → b positive), `geom/arc.js`; length = arc length; faces parallel to the axis; body from blocks of ≤ 3°; plan outlines as points along the arcs; joins cut along each end's tangent; doors and windows by length along the arc; faces as arc references (radial, diameter); split makes two arcs; move, rotate, mirror, scale keep the arc; Arc box draws one wall; a handle at the arc's middle; "Arc (bulge)" in the properties | the mesh and the plan outline are faceted at 3° (the model keeps the arc); trim/extend, offset, align and roof-from-walls refuse an arc wall (ARC_WALL); an arc wall dragged by its move control moves freely |
+| T4 IFC | the axis of an arc wall is one IfcTrimmedCurve on an IfcCircle (no RefDirection), trimmed by its two end points (`.CARTESIAN.`), its start tangent along the wall's x axis; SenseAgreement `.T.` for a counter-clockwise arc, `.F.` for a clockwise one | the body stays an IfcExtrudedAreaSolid of an IfcArbitraryClosedProfileDef whose IfcPolyline follows the arcs at 3° (sides parallel to the axis; ours are faceted); an opening in an arc wall is a straight box turned to the tangent at its middle. The trimmed-curve page's ISO note "if SenseAgreement is FALSE: s = t2 - t" reads the other way from Proposition 3; we follow the definition and Proposition 3 |
+| T4 old files | files keep version 3; an old arc (a chain of straight walls) opens as it was; `M.joinArc` ("Make one arc wall" with several walls selected) makes a chain on one circle one arc wall, doors and windows kept where they were | no automatic migration: a chain of straight walls may be meant straight; the user joins it |
+| U30 | a selected wall's move control (the diamond in its middle): with an end joined to an unselected wall it moves only at right angles to itself, the joined ends follow (`M.dragWall`); Shift frees it | with Shift, the L-joined ends go where the dragged ends go; a T-joined end slides along the other wall's line |
+| U30 Move | the Move tool's Disjoin option: off, the moved walls' unselected neighbours keep their joins (`M.moveJoined`); on, they stay | an L-joined end goes with the moved end; a T-joined end stretches along its own line; Disjoin starts off (our rule) |
+| drag end | a wall's end dragged leaves its unselected neighbours (as before) | several selected walls' shared end is not dragged together (handles show for one element) |
+| T3 | Trim/Extend multiple: after the boundary, a box from an empty spot; left to right only what lies wholly inside, right to left what it touches; the side where the box starts is kept | only the active view's linear elements are taken |
+| U21 | a control in the middle of each witness line of a selected dimension: a click cycles a wall reference centre → interior face → exterior face (`A.cycleWitness`); a drag drops it on another reference (`A.moveWitness`); "cycle" in the properties | a reference the string already has is stepped over; a column or other reference refuses (NO_CYCLE) |
+| T1 | a handle under each segment's text drags it (`geom.textOff`, view cm per segment); "Reset dimension text position" in the properties (`A.resetDimText`) | no leader is drawn to a moved text; offsets reset when the string gains or loses a witness line |
+| T2 | the 3D section box has a control on each face; a dragged face moves along its axis (10 cm short of the opposite face) and the view's `box3d` is written | the controls are our own small squares in the accent colour; the box is not shown in plans |
+| U49 | a wall's top attached to several floors, ceilings and roofs (`attach(…, {add: true})`, `geom.attachTopAlso`); each detached alone; "Detach all" (top and base) | where two hosts overlap the wall, the top follows the lower (our rule); the base still takes one floor; one floor or ceiling alone: only the overlapped part attaches too (since the integration review; a stretch on the host's edge within half the wall's thickness counts as over it, as a floor sketched on the walls); one roof alone: the whole top follows its surface, as before |
+| U64 | of two rooms in one enclosed region the first placed keeps the area; the other is redundant: area, perimeter and volume 0, its tag and its schedule area cell say "Redundant room", no area quantities in the IFC; both keep the warning | the first in the file's order keeps the area |
+| U41 | Duplicate in the type editor ticks "Give the new type to the selected elements" when the selection holds elements of the family; it can be cleared | — |
 
 After the integration's code review (2026-12-29), **our rules** where the review found a gap:
 
@@ -651,22 +641,21 @@ After the integration's code review (2026-12-29), **our rules** where the review
 - The Move tool keeping joins (Disjoin off) leaves a pinned neighbour where it is and does not keep that join; the move
   itself goes ahead, as a plain move. Dragging one wall by its control still refuses a pinned joined neighbour.
 - An arc wall turns 270° at most (`geom/arc.js` MAX_SWEEP; `ARC_SWEEP` from addWall, reshape, joinArc and an end
-  dragged towards the other). No verified source gives a limit.
+  dragged towards the other; our rule).
 - An arc wall's move control sits on the arc, a quarter of its length from the start, not on the chord.
 
 Not built, and why:
 
-- **Window tag on Type Mark** (U20): the tag families' label is per family; lesson 11 already says that our window tag
+- **Window tag on the type's mark** (U20): the tag families' label is per family; lesson 11 already says that our window tag
   shows Mark (our rule), so the tool keeps it.
 - **Level editing in 3D**: not sensible here: levels are dragged in sections and elevations (P2a) and typed in Levels
-  and grids; no 2026 page found asks for levels in a 3D view.
-- **A joined wall's end following a dragged wall end**: the page says unselected joined elements detach (built as
+  and grids; levels are not edited in a 3D view (our rule).
+- **A joined wall's end following a dragged wall end**: unselected joined elements detach (our rule, as
   before); a selected set dragged by its shared end is not built.
-- **Still UNVERIFIED behaviours** (Alt/PageUp while sketching, the typed Rotate angle's direction, array Number, Mirror
-  Copy default, ramp landings and the ramp Boundary/Riser steps, EQ's first anchor and the rest of the table's part B)
-  are not built.
-- **Optional rows** of the table (delete a level with its elements, a per-layer priority, Preserve Title Position, a
-  select-underlay toggle, Space while placing (Rotate During Placement), remembered Modify options, the IFC door OperationType, log/ln/exp in
+- **Left as our own rules or not built**: Alt/PageUp while sketching (no job), the typed Rotate angle's direction,
+  array Number, Mirror Copy's default, ramp landings and a ramp drawn by boundary and riser lines, EQ's first anchor.
+- **Optional items** (delete a level with its elements, a per-layer priority, Preserve Title Position, a
+  select-underlay toggle, Space while placing an element, remembered Modify options, the IFC door OperationType, log/ln/exp in
   formulas: `core/formula.js` belongs to 3d.compu.tr's core and is not changed) are left for later.
 - **Lessons** (`bim/lessons`) are not edited here: lesson 01 (Duplicate now switches the type; the tutorial says to tick
   the box), lesson 08 (the trim box), lesson 12 (witness cycling, text drag), lesson 03 (several hosts), lesson 07

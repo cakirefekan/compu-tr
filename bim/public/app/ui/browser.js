@@ -14,7 +14,7 @@ import { famName, typeName } from "./fields.js";
 import * as SC from "../schedule.js";
 
 const SHOWN = ["wall", "floor", "ceiling", "roof", "door", "window", "opening", "column", "component", "stair", "ramp", "railing", "room", "separation", "grid",
-  // P2a (B): annotation families (their types are duplicated, renamed and edited in the type editor, 3.1.c, 3.3.c)
+  // P2a (B): annotation families (their types are duplicated, renamed and edited in the type editor, K13.c, K15.c)
   "text", "tag", "dimension", "detailline", "region", "detail", "insulation", "modeltext",
   // P2b: title blocks, viewport types (their titles), revision clouds
   "titleblock", "viewport", "revcloud"];

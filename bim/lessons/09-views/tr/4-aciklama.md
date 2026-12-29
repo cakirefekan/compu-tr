@@ -3,7 +3,7 @@ lesson: 09-views
 kind: explanation
 lang: tr
 title: "Bir modelin neden çok görünümü vardır"
-objectives: [2.2.a, 2.2.b, 2.2.c, 2.2.d, 2.2.e, 2.2.f, 2.2.g, 2.2.h]
+objectives: [K10.a, K10.b, K10.c, K10.d, K10.e, K10.f, K10.g, K10.h]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -27,7 +27,7 @@ silinebilir ve bir katın iki planı aynı duvarları farklı gösterebilir. Not
 ## Planlar aşağı, tavan planları yukarı bakar
 
 Kat planı bir yükseklikte kesilir ve aşağı bakar: döşemeyi ve üstünde duranı görürsünüz. Tavan planı aşağı yukarı aynı
-yükseklikte kesilir ve yukarı bakar (sources.md A114): tavanları ve onlardan sarkanı görürsünüz. Onu ayna görüntüsü
+yükseklikte kesilir ve yukarı bakar: tavanları ve onlardan sarkanı görürsünüz. Onu ayna görüntüsü
 yerine planın yerleşiminde çizmek, planla karşılaştırarak okumayı kolay tutar.
 
 ## Kesitler keser, görünüşler kesmez
@@ -39,14 +39,14 @@ gösterir. Görünüş dışarıda durur ve bakar: hiçbir şey kesilmez. İkisi
 ## Ayrıntı çerçeveleri, çizim görünümleri ve düşüncenin ölçeği
 
 Ayrıntı çerçevesi aynı modele, katmanların ve birleşimlerin önem kazandığı bir ölçekte daha yakından bakmaktır; üst
-görünümünün içinde yaşar, o gidince gider (A119). Bazı ayrıntılar modellemeye değmez: standart bir damlalık, tipik bir
-derz. Çizim görünümü onları yalnız çizgi olarak tutar (A123) ve bir başvuru çerçevesi uygulandığı yerden onu gösterir.
+görünümünün içinde yaşar, o gidince gider. Bazı ayrıntılar modellemeye değmez: standart bir damlalık, tipik bir
+derz. Çizim görünümü onları yalnız çizgi olarak tutar ve bir başvuru çerçevesi uygulandığı yerden onu gösterir.
 
 ## Kırpma ve kopyalar: bir çizim, birkaç pafta
 
 Büyük bir plan bir paftaya sığmaz. Kırpma bir görünümün çizdiğini sınırlar; bağlı görünümler bir planı aynı ayarları
-ve notları koruyan parçalara böler, ölçeği bir kez değiştirmek her parçayı değiştirir (A130). Varlık nedenleri budur:
-BimApp sayfası büyük bir kat planı örneğini verir, "crop the view into smaller segments so you can place them on
-sheets." (görünümü paftalara yerleştirilecek parçalara kırpmak) (A150). Bir bağlı yeniden bölünemez (A151): bütün
+ve notları koruyan parçalara böler, ölçeği bir kez değiştirmek her parçayı değiştirir. Varlık nedenleri budur:
+büyük bir kat planı daha küçük parçalara kırpılır ve her parça kendi paftasına yerleştirilir. Bir bağlı yeniden
+bölünemez: bütün
 parçalar tek bir ana görünüme bağlıdır, ortak ayarların durduğu tek bir yer olur. Yalın kopya aynı
 ayarlardan yeni bir çizim başlatır; açıklamalı kopya aynı notlarla başlatır. Ondan sonra kendi yollarına giderler.

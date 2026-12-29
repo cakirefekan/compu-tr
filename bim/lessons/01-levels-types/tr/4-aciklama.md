@@ -3,7 +3,7 @@ lesson: 01-levels-types
 kind: explanation
 lang: tr
 title: "Neden tipler ve örnekler? IFC'de nasıl görünürler?"
-objectives: [2.4.b, 2.4.c, 2.1.a, 1.1.b]
+objectives: [K12.b, K12.c, K09.a, K01.b]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -45,26 +45,20 @@ Bir duvarın yüksekliğini "300 cm" diye yazmak yerine "Kat 0'dan Kat 1'e" deme
 Katlar arası yükseklik değişince (öğreticide Parapet'i 380'e taşıdığınızda) bağlı her şey birlikte değişir. Planı
 olmayan bir referans seviyesi de bu işe yarar: bir korkuluk ya da parapet kotu, kendi planı olmadan bir ölçüdür.
 
-Bir seviyeyi silmenin neden büyük bir iş olduğunu da aynı bağ açıklar: ona bağlı her şey dayanağını yitirir. BimApp,
-seviyeye bağlı elemanları ve seviyenin görünümlerini onunla birlikte siler; önce onları sayan, iptal edilebilen bir
-uyarı gösterir. Bu araç ise seviyeye bağlı bir şey varken silmeyi reddeder ve neyin bağlı olduğunu söyler: önce o
-elemanları başka bir seviyeye taşırsınız, böylece hiçbir şey habersiz kaybolmaz. İki yol da aynı fikri gösterir:
-elemanlar seviyeye aittir.
-
-> **BimApp bunun adı…** *About Deleting Levels*: "BimApp also deletes associated views and model elements that are
-> hosted by the level".
-> https://example.invalid/removed-link
+Bir seviyeyi silmenin neden büyük bir iş olduğunu da aynı bağ açıklar: ona bağlı her şey dayanağını yitirir. Araç,
+seviyeye bağlı bir şey varken silmeyi reddeder ve neyin bağlı olduğunu söyler: önce o elemanları başka bir seviyeye
+taşırsınız, böylece hiçbir şey habersiz kaybolmaz. Elemanlar seviyeye aittir.
 
 ## Birimler neden bu kadar katı?
 
 İki uzunluğun toplamı bir uzunluktur, çarpımı bir alandır. Bir formül bu kurala uymuyorsa büyük olasılıkla bir şey
-yanlış düşünülmüştür. Bu araç birimsiz bir sayıyı (`Genişlik + 10`) reddeder; "10 ne?" sorusunu size sorar. BimApp böyle
-bir sayının birimini formül tutsun diye tahmin eder ve Vendor her sabite birim yazmayı önerir. Burada o öneri bir
+yanlış düşünülmüştür. Bu araç birimsiz bir sayıyı (`Genişlik + 10`) reddeder; "10 ne?" sorusunu size sorar. Birimi tahmin
+etmek formülü ekranda tutturur ama yanlış bir düşünceyi gizleyebilir. Bu yüzden her sabite birim yazmak burada bir
 kuraldır: alışkanlık olsun diye.
 
 ## IFC'de tip ve örnek
 
-IFC, BIM programlarının ortak dilidir. Bu derste kurduğunuz ayrım IFC4'te de vardır:
+IFC, yapı modelleri için açık ve ortak bir dosya biçimidir. Bu derste kurduğunuz ayrım IFC4'te de vardır:
 
 | Bu araçta | IFC4'te |
 |---|---|
@@ -83,11 +77,6 @@ to an individual occurrence object"). Özellikler için kural da bizimkiyle ayn�
 özellik varsa "the occurrence property value overrides the type property value". Yani tipin kararı geçerlidir, örnek
 kendi durumunu yazar.
 
-Ayna görevinin denetleyicisi tam olarak bunlara bakar: katlar ve kotları, adında L01-EXT geçen bir duvar tipi ve
+Ders dosyası denetimi dışa aktardığınız dosyada tam olarak bunlara bakar: katlar ve kotları, adında L01-EXT geçen bir duvar tipi ve
 katmanları, o tipte dört duvar, duvarlardaki boşlukları dolduran bir kapı ve bir pencere, alanı olan bir mekan ve
 duvarlarda Pset_WallCommon.
-
-> **BimApp bunun adı…** BimApp de her eleman bir ailedendir; tip özellikleri o tipin bütün örneklerine, örnek
-> özellikleri yalnız o örneğe uygulanır. BimApp IFC4'ü dışa aktarabilir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

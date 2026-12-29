@@ -15,8 +15,8 @@
 //   lesson 13's checker for the doors file.
 // Each word clicked is the label the lesson prints in bold. Without an address, a php server on port 8346.
 import { check, sleep } from "./kit.mjs";
-import { checkMirror08, report } from "../../public/app/check/checks-p2a-a.js";
-import { checkSchedule, MIRROR_13 } from "../../public/app/check/checks-p2a-b.js";
+import { checkTask08, report } from "../../public/app/check/checks-p2a-a.js";
+import { checkSchedule, TASK_13 } from "../../public/app/check/checks-p2a-b.js";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`;
 const typeId = (cat, name) => `(() => { for (const f of bimTest.project().families) if (f.category === "${cat}") for (const t of f.types) if (t.name === ${JSON.stringify(name)}) return t.id; return null; })()`;
@@ -111,7 +111,7 @@ await check("lessons-p2a-tutorials", async ({ run, ok, shot, click, at, key, typ
   ok((await S(`p.elements.filter(e => e.category === "wall" && e.values.baseConstraint === "${L1}").length`)) === 2, "08 §10: two walls pasted aligned to Level 1");
   // §11 the tool's IFC passes lesson 08's checker
   await click("#ifc"); await sleep(150);
-  const r8 = checkMirror08((await run(`bimTest.lastDownload()`)).text);
+  const r8 = checkTask08((await run(`bimTest.lastDownload()`)).text);
   ok(errorsOf(r8).length === 0, "08 §11: the tool's IFC passes lesson 08's check", errorsOf(r8).join(", ") + " " + (errorsOf(r8).length ? report(r8, "en").slice(0, 400) : ""));
   await shot("08");
 
@@ -237,6 +237,6 @@ await check("lessons-p2a-tutorials", async ({ run, ok, shot, click, at, key, typ
   await run(`(() => { const { SC, project, commit } = bimTest; commit(SC.setSchedule(project(), "${sid}", { fields: [{ key: "familyType" }, { key: "width" }, { key: "count" }, { key: "level" }], sort: [{ key: "familyType" }], itemize: false })); })()`); await sleep(100);
   await word(`[data-act="sch-txt"]`, "Export TXT", "13 §8"); await click(`[data-act="sch-txt"]`); await sleep(100);
   const txt = (await run(`bimTest.lastDownload()`)).text;
-  const r13 = checkSchedule(txt, { ...MIRROR_13.files[0], rows: [["Single door", 80, 3]] });
+  const r13 = checkSchedule(txt, { ...TASK_13.files[0], rows: [["Single door", 80, 3]] });
   ok(r13.results.filter(x => !x.ok && x.level !== "warning").length === 0, "13 §8: the tool's Export TXT is read by lesson 13's checker (one row per type, counted)", txt.slice(0, 200));
 }, { port: 8346 });

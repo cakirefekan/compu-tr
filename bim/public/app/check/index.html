@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Ayna görevi: IFC denetimi · bim.compu.tr</title>
+<title>Ders dosyası denetimi · bim.compu.tr</title>
 <style>
   body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1d2330; }
   h1 { font-size: 1.4rem; }
@@ -32,8 +32,8 @@
 <script type="module">
 import { LESSONS, lessonById, isPdf } from "./lessons.js";
 const S = {
-  tr: { title: "Ayna görevi denetimi", lessonLbl: "Ders:", lesson: "Ders", intro: "Dersi seçin; ayna görevinde dışa aktardığınız dosyayı (IFC4, bir listenin metin dosyası ya da paftaların PDF'i) seçin ya da buraya bırakın.", pick: "Bir dosya seçin (.ifc, .txt ya da .pdf)", note: "Dosya bilgisayarınızdan çıkmaz: denetim bu sayfada, tarayıcınızda çalışır. Uyarılar (!) görevi geçmenize engel değildir.", ok: "Model görevle uyuşuyor.", bad: "Bazı şeyler henüz uyuşmuyor:", other: "EN" },
-  en: { title: "Mirror task check", lessonLbl: "Lesson:", lesson: "Lesson", intro: "Choose the lesson, then choose or drop the file you exported in its mirror task (IFC4, a schedule's text file, or the sheets' PDF).", pick: "Choose a file (.ifc, .txt or .pdf)", note: "The file does not leave your computer: the check runs on this page, in your browser. Warnings (!) do not stop you passing the task.", ok: "The model matches the task.", bad: "Some things do not match yet:", other: "TR" },
+  tr: { title: "Ders dosyası denetimi", lessonLbl: "Ders:", lesson: "Ders", intro: "Dersi seçin; dersin görevinde araçtan dışa aktardığınız dosyayı (IFC4, bir listenin metin dosyası ya da paftaların PDF'i) seçin ya da buraya bırakın.", pick: "Bir dosya seçin (.ifc, .txt ya da .pdf)", note: "Dosya bilgisayarınızdan çıkmaz: denetim bu sayfada, tarayıcınızda çalışır. Uyarılar (!) görevi geçmenize engel değildir.", ok: "Model görevle uyuşuyor.", bad: "Bazı şeyler henüz uyuşmuyor:", other: "EN" },
+  en: { title: "Lesson file check", lessonLbl: "Lesson:", lesson: "Lesson", intro: "Choose the lesson, then choose or drop the file you exported from the tool in its task (IFC4, a schedule's text file, or the sheets' PDF).", pick: "Choose a file (.ifc, .txt or .pdf)", note: "The file does not leave your computer: the check runs on this page, in your browser. Warnings (!) do not stop you passing the task.", ok: "The model matches the task.", bad: "Some things do not match yet:", other: "TR" },
 };
 const q = new URLSearchParams(location.search);
 let lang = q.get("lang") === "en" ? "en" : "tr", lesson = lessonById(q.get("lesson") || "") || LESSONS[0], last = null, text = null;

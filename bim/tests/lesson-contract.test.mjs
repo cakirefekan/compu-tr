@@ -1,5 +1,5 @@
-// node bim/tests/lesson-contract.test.mjs: every bold word of lesson 01's tutorial and how-to (both languages, the
-// "In BimApp this is called…" boxes left out) is a word the tool shows (public/app/strings.js in that language), a
+// node bim/tests/lesson-contract.test.mjs: every bold word of lesson 01's tutorial and how-to (both languages; the
+// notes in boxes, lines that start with ">", left out) is a word the tool shows (public/app/strings.js in that language), a
 // "Family: Type" name made of two of them, or on the lesson README's list of bold words that are not the tool's.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";

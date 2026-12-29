@@ -334,7 +334,7 @@ export function addMaterial(p, { name, color = "#cccccc" } = {}) {
 }
 
 // a project material renamed, or duplicated under a new name with the same colour (the recommended way to make a
-// material is to duplicate a similar one: lessons/07-rooms-materials/sources.md A56). Names unique in either language.
+// material is to duplicate a similar one: the tool's rule). Names unique in either language.
 const materialNameTaken = (p, s, except) => p.materials.some(m => m.id !== except && (m.name === s || LANGS.some(l => say(m.name, l) === s)));
 export function renameMaterial(p, id, name) {
   const m = material(p, id); if (!m) fail("NO_MATERIAL", { id });
@@ -352,7 +352,7 @@ export function setMaterialColor(p, id, color) {
   return { ...p, materials: p.materials.map(x => (x.id === id ? { ...x, color } : x)) };
 }
 // a material parameter of a loadable family made an instance or a type parameter: the family's author
-// chooses "Instance or Type" for a material parameter (lessons/07-rooms-materials/sources.md A55). The values move
+// chooses whether a material parameter is an instance or a type parameter (the tool's rule). The values move
 // with it: to instance, every element takes its type's value; to type, every type takes the value of its first
 // element (or keeps the default).
 export function setParamScope(p, famId, key, scope) {
@@ -752,7 +752,7 @@ export function detach(p, wallId, which, hostId) {
 }
 export const isHostedElement = isHosted;
 
-// Moves With Grids (the verified behaviour, lessons/05-columns-edit/sources.md A42): after an
+// Moves with grids (the tool's rule, behaviour-map §9): after an
 // edit from prev to next, a column with the parameter on that stood on grid lines which changed is put back on them:
 // on two crossing grids, at their new crossing; on one grid, at the same place along it. Columns the edit itself
 // moved (ids) are left where it put them.
@@ -839,8 +839,7 @@ function bulgeOf(a, b, q) {
   return s > 0 ? k + R : k - R;
 }
 // ---------- O-T: walls that keep their joins when they move (behaviour-map §34 U30) ----------
-// A wall dragged in the plan whose end is joined to a wall that is not selected moves only at right angles to itself
-// ("movement is constrained to a direction perpendicular to the selected wall", the help page §34 cites), so that
+// A wall dragged in the plan whose end is joined to a wall that is not selected moves only at right angles to itself, so that
 // the join holds: each joined end slides along the other wall's line and an end-joined (L) wall's end follows it;
 // free (Shift held) lifts the limit: the wall moves as dragged and the L-joined ends follow it (our rule).
 // moveJoined is the Move tool without Disjoin: the moved walls' unselected neighbours keep their joins in the same

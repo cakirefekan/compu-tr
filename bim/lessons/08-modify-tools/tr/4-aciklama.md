@@ -3,7 +3,7 @@ lesson: 08-modify-tools
 kind: explanation
 lang: tr
 title: "Neden yeniden çizmek yerine düzenlemek?"
-objectives: [1.8.b, 1.8.c, 1.8.d, 1.8.e, 1.8.f, 1.8.g, 1.8.h]
+objectives: [K08.b, K08.c, K08.d, K08.e, K08.f, K08.g, K08.h]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -21,11 +21,11 @@ yüzden birçok eleman üzerinde birden güvenlidirler ve denetleyici sonucu öl
 
 Kırp/uzat, hizala ve ötele bir çizgi üzerinde çalışır: duvarın konum çizgisi, bir aks, bir ayırma çizgisi. Köşeye
 kırpmak iki çizgi hakkında bir sorudur: nerede kesişirler? Kalacak yandaki uç o noktaya gider. Tıkladığınız parçanın
-önemi bundandır (sources.md A101): kesişen iki duvar dört kol yapar ve araç hangi ikisini istediğinizi bilemez.
+önemi bundandır: kesişen iki duvar dört kol yapar ve araç hangi ikisini istediğinizi bilemez.
 
 ## Önce başvuru
 
-Hizala önce başvuruyu, sonra taşınacak elemanı ister (A102). Sıra, anlamdır: aks kalır, duvar gider. Kilitle,
+Hizala önce başvuruyu, sonra taşınacak elemanı ister. Sıra, anlamdır: aks kalır, duvar gider. Kilitle,
 hizalama modelin bir kuralı olur: aks sonra taşınınca duvar onu izler. Kilit, yaptığınızı unutabileceğiniz bir
 kısıttır; onu tasarımın iki şeyi gerçekten birbirine bağladığı yerde kullanın.
 
@@ -45,8 +45,7 @@ bir ölçüdür, artakalan değil.
 
 3 m arayla beş kolon tek bir karardır: "beş tane, her 3 m'de". Dizi bu kararı bir kez kaydeder. "İkinci üye" adımın
 sabit olduğunu, açıklığın sayıdan çıktığını; "son üye" açıklığın sabit olduğunu, adımın ondan çıktığını söyler. Diziyi
-yaptıktan sonra üyeleri sayın: ilk elemanın sayılıp sayılmadığı her programın kendi koyduğu bir kuraldır (bu araç
-sayar; BimApp sayfası "total number of copies" der, A107).
+yaptıktan sonra üyeleri sayın: bu araçta ilk eleman da onlardan biridir.
 
 ## Binalarda ölçekleme seyrektir
 
@@ -57,5 +56,5 @@ kalınlıklarını korur, çünkü 20 cm'lik bir duvar boyu iki katına çıkın
 ## Sabitleme ve hizalı yapıştırma: korumak ve yeniden kullanmak
 
 Sabitleme başkalarının güvendiği şeyi korur: akslar, bir ölçüm çizgisi, mevcut binadan bir duvar. Hizalı yapıştırma
-katlar arasında yinelenen şeyi yeniden kullanır: aynı duvarlar, aynı plan konumunda, üst katta (A112). İkisi de
+katlar arasında yinelenen şeyi yeniden kullanır: aynı duvarlar, aynı plan konumunda, üst katta. İkisi de
 hiçbir şeyi yeniden ölçmeden modeli tutarlı tutar.

@@ -1,5 +1,5 @@
 // node bim/tests/lesson-b-contract.test.mjs: lessons 05, 06 and 07 use the tool's real words. Every bold word of a
-// lesson's tutorial and how-to (both languages; the "In BimApp this is called…" boxes, which start with ">", left out)
+// lesson's tutorial and how-to (both languages; notes in boxes, lines that start with ">", left out)
 // is a text of bim/public/app/strings.js in that language, a "Family: Type" name made of two of them, or on that
 // lesson's README list of bold words that are not the tool's (names the student types, values, emphasis). The same
 // rule as lesson-contract.test.mjs for lesson 01.

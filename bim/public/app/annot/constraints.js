@@ -1,5 +1,5 @@
-// Constraints of dimensions and alignments, and the small solver that keeps them (p2a-spec.md §2.5, §5.3; our
-// design: behaviour-map §20 quotes only the outcome). Pure.
+// Constraints of dimensions and alignments, and the small solver that keeps them (p2a-spec.md §2.5, §5.3;
+// behaviour-map §20). Pure.
 //   Constraint = {id, kind: "lock" | "eq" | "align", refs, view, dim?, seg?, value?}
 //   enforce(p, prev) -> p   after a move: the elements that moved (compared with prev) are held; for every constraint
 //     that no longer holds, a referenced element that did not move (and is not pinned) is moved along the

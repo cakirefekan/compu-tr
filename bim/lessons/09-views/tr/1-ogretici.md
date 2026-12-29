@@ -3,7 +3,7 @@ lesson: 09-views
 kind: tutorial
 lang: tr
 title: "Görünümler: planlar, tavan planları, kesitler, görünüşler, ayrıntılar, çizim, 3B, kameralar, kırpma, kopyalar"
-objectives: [2.2.a, 2.2.b, 2.2.c, 2.2.d, 2.2.e, 2.2.f, 2.2.g, 2.2.h]
+objectives: [K10.a, K10.b, K10.c, K10.d, K10.e, K10.f, K10.g, K10.h]
 minutes: 60
 tool: bim.compu.tr
 ---
@@ -28,20 +28,14 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi ve ders 01'de kaydettiği
 Görünüm, modele kendi ayarlarıyla bakmanın bir yoludur. Modeli değiştirmek her görünümü değiştirir; bir görünümün
 ayarlarını değiştirmek yalnız o görünümü.
 
-## 2. Bir kat planı ve bir tavan planı (2.2.a)
+## 2. Bir kat planı ve bir tavan planı (K10.a)
 
 1. **Yeni plan…**: **Tür** **Kat planı**, **Seviye** **Kat 0**, **Yap**. Katın ikinci bir planı belirir: **Kat 0 (2)**. Onu
    adım 8'de kırpacaksınız.
 2. **Kat 0 (tavan)**'ı açın. Tavan planı kesme yüksekliğinden yukarı bakar: duvarlar plandaki gibi kesilir, kapı
    duvarında yalnız bir boşluktur, alttaki döşeme çizilmez. Planın yerleşimindedir, ayna görüntüsü değil.
 
-> **BimApp bunun adı…** *Floor Plan* ve *Reflected Ceiling Plan* (View sekmesi › Create › Plan Views). *New Plan*
-> iletişim kutusunda katları seçersiniz; planı olan bir katın başka bir planı için *Do not duplicate existing views*'ı
-> kaldırın. "A reflected ceiling plan's view direction is up from the cut plane."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
-## 3. Bir kesit ve bir görünüş (2.2.b)
+## 3. Bir kesit ve bir görünüş (K10.b)
 
 1. **Kat 0**'da **Kesit**'i seçin. (400, −200)'e, sonra (400, 800)'e tıklayın: evin ortasından geçen, çizginin
    soluna (1 aksına doğru) bakan bir kesit çizgisi. **Kesitler** altında **Kesit 1** belirir.
@@ -52,16 +46,7 @@ ayarlarını değiştirmek yalnız o görünümü.
 3. **Kat 0**'a dönüp **Görünüş**'ü seçin, (400, −300)'e, A aksındaki duvarın dışına tıklayın, sonra o noktanın bir
    kez kuzeyine tıklayın: ok ikinci tıklamayı gösterir. **Görünüşler** altında **Görünüş 1** belirir; açın: A aksındaki duvar kapısıyla, karşıdan, kesilmeden.
 
-> **BimApp bunun adı…** *Section* (View sekmesi › Create): "Open a plan, section, elevation, or detail view.",
-> başa ve sona tıklarsınız; ardından kesit çizgisi ve kırpma kutusu seçili kalır, kutunun denetimlerini
-> sürükleyince "The depth of the section view changes accordingly." *Elevation*: varsayılan şablonda "4 elevation
-> views are included: north, south, east, and west."; yenisini yerleştirirken "you can press Tab to change the
-> position of the arrowhead."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
-## 4. Bir ayrıntı çerçevesi (2.2.c)
+## 4. Bir ayrıntı çerçevesi (K10.c)
 
 1. **Kesit 1**'de **Ayrıntı çerçevesi ▸ ayrıntı**'yı seçin ve A aksındaki duvarın Kat 1 döşemesiyle buluştuğu üst
    ucunun çevresindeki bir kutunun karşılıklı iki köşesine tıklayın. **Ayrıntılar** altında 1:20 ölçekte, ince ayrıntı düzeyinde **Ayrıntı 1**
@@ -69,14 +54,7 @@ ayarlarını değiştirmek yalnız o görünümü.
 2. Açın: aynı model, daha yakından, her duvar katmanı çizili. Kutusu **Kesit 1**'de kalır: kesit onun üst
    görünümüdür. **Kesit 1**'i bir an silin ve **Ayrıntı 1**'in onunla gittiğini görün; sonra **Geri al**.
 
-> **BimApp bunun adı…** *Callout*. "You can add a callout to a plan, section, detail, or elevation view." "If the
-> parent view is deleted, the callout is also deleted." Ayrıntı çerçevesi (detail callout) bir ayrıntı görünümü
-> yapar; görünüm çerçevesi (view callout) üst görünümün türünden bir görünüm yapar.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
-## 5. Bir çizim görünümü ve ona başvuran bir çerçeve (2.2.d, 2.2.c)
+## 5. Bir çizim görünümü ve ona başvuran bir çerçeve (K10.d, K10.c)
 
 1. **Yeni çizim görünümü…**: **Ad** `Parapet ayrıntısı`, **Ölçek** 1:10, **Yap**. **Çizim görünümleri** altında boş
    açılır: içinde model yoktur, yalnız sizin çizdiğiniz vardır. **Çizgi** aracıyla içine üç ayrıntı çizgisi çizin
@@ -85,14 +63,7 @@ ayarlarını değiştirmek yalnız o görünümü.
    **Parapet ayrıntısı**'nı seçin ve B aksındaki duvarın üstündeki bir kutunun karşılıklı iki köşesine tıklayın. Yeni
    görünüm yapılmaz: plandaki kutu çizim görünümünü gösterir.
 
-> **BimApp bunun adı…** *Drafting View*, "unassociated, view-specific details that are not part of the modeled
-> design." için; iletişim kutusu "enter a value for Name, and select a value for Scale." der. Başvuru çerçevesi
-> *Reference Other View* ile "any detail or drafting view listed in the Project Browser"'a başvurur.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
-## 6. 3B görünüm ve kesit kutusu (2.2.e)
+## 6. 3B görünüm ve kesit kutusu (K10.e)
 
 1. **3B**'yi açın. Hiçbir şey seçili değilken görünümün özelliklerinde **Kesit kutusu**'nu işaretleyin: modelin
    çevresinde bir kutu belirir.
@@ -100,24 +71,14 @@ ayarlarını değiştirmek yalnız o görünümü.
    150 cm üstü yapın: model orada kesilir ve odalara yukarıdan bakarsınız. (Kutu, 3B görünümde altı yüzünün her
    birindeki küçük kare tutamakla sürüklenebilir de; burada yazılan değer yeter.) Kutu bu görünümündür: öteki görünümler değişmez.
 
-> **BimApp bunun adı…** *Section Box*: "On the Properties palette, under Extents, select the Section Box option.";
-> "use a section box to clip the viewable portion of a 3D view." Sürükleme denetimleri boyutunu değiştirir.
-> https://example.invalid/removed-link
-
-## 7. Bir kamera görünümü (2.2.f)
+## 7. Bir kamera görünümü (K10.f)
 
 1. **Kat 0**'ı açıp **Kamera**'yı seçin. Kamera için (−400, −400)'e, hedef için (400, 300)'e tıklayın. **3B**
-   altında **3B 1** belirir ve açılır: kat seviyesinin 160 cm üstünden (bizim kuralımız), evin köşesine bakan bir
+   altında **3B 1** belirir ve açılır: kat seviyesinin 160 cm üstünden, evin köşesine bakan bir
    perspektif.
 2. Özelliklerinde **Perspektif**'i kaldırın: aynı kamera, perspektifsiz çizilir (koşut çizgiler koşut kalır).
 
-> **BimApp bunun adı…** *Camera* (View sekmesi › 3D View açılır listesi): "Click in the drawing area to place the
-> camera.", sonra hedef; BimApp onlara 3D View1, 3D View2, … der. Dik izdüşümlü (orthographic) bir tane için "On the
-> Options Bar, clear the Perspective option."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
-## 8. Bir planı kırpın (2.2.g)
+## 8. Bir planı kırpın (K10.g)
 
 1. **Kat 0 (2)**'yi açın. Sekmelerin altındaki görünüm şeridinde **Kırp** ve **Çerçeve** kutularını işaretleyin:
    bütün çizimin çevresine bir kutu çizilir.
@@ -126,12 +87,7 @@ ayarlarını değiştirmek yalnız o görünümü.
 3. Hiçbir şey seçili değilken görünümün özelliklerinde **Not kırpması**'nı işaretleyin: biraz daha büyük ikinci bir kutu. Açıklama kırpmasının değdiği bir etiket ya
    da not hiç çizilmez, yarım çizilmez.
 
-> **BimApp bunun adı…** *Crop Region* (görünüm özelliklerinde *Crop View*, *Crop Region Visible*, *Annotation
-> Crop*). Model kırpması model ve ayrıntı elemanlarını keser; açıklama kırpması "fully crops annotation elements when
-> it touches any portion of the annotation element."
-> https://example.invalid/removed-link
-
-## 9. Bir görünümü üç yoldan çoğaltın (2.2.h)
+## 9. Bir görünümü üç yoldan çoğaltın (K10.h)
 
 1. Ağaçta **Kat 0**'ın küçük menüsünü (**…**) açın: **Kopyala (yalnız görünüm)**. **Kat 0 (3)**'te model ve görünümün ayarları vardır,
    açıklama yoktur: mahal etiketi yok.
@@ -139,20 +95,26 @@ ayarlarını değiştirmek yalnız o görünümü.
    **Kat 0**'daki etiket taşınmaz. İki görünüm bundan sonra bağımsızdır.
 3. **Bağlı kopya**: **Kat 0 - 1**, **Kat 0**'ın altında içeriden listelenir. **Kat 0**'ın ölçeğini 1:50
    yapın: **Kat 0 - 1** izler. **Kat 0 - 1**'i sağ yarıya kırpın: **Kat 0** kendi kırpmasını korur. Bu araçta bağlı
-   görünüm yalnız kendi adını ve kırpmasını tutar (bizim kuralımız).
-
-> **BimApp bunun adı…** *Duplicate View*: *Duplicate* ("An exact duplicate of the view is created, without the
-> annotation and detailing items."), *Duplicate with Detailing* (model geometrisi "as well as the annotation and
-> detailing elements") ve *Duplicate as Dependent*: bağlı görünümler "remain synchronous with the primary view and
-> all other dependent views."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
+   görünüm yalnız kendi adını ve kırpmasını tutar.
 
 ## 10. Görünümleri PDF olarak dışa aktarın
 
 Üst çubukta **PDF**, **Kat 0**, **Kat 0 (tavan)**, **Kesit 1**, **Görünüş 1**, **Ayrıntı 1**, **Parapet ayrıntısı**,
 **Kat 0 (2)** ve **Kat 0 - 1**'i işaretleyin, **PDF indir**'e basın: her görünüm için bir sayfa, her biri kendi ölçeğinde, sol
 altta görünümün adı ve ölçeğiyle. 3B görünümler bu araçta PDF'e yazılmaz (p2a-spec §4.7).
+
+PDF'i açın ve denetleyin:
+
+- [ ] Sekiz sayfa, işaretlediğiniz her görünüm için bir; her birinin sol altında adı ve ölçeği var.
+- [ ] **Kat 0** duvarları kesik ve kapıyı duvarında gösteriyor; **Kat 0 (tavan)** kapıyı yalnız bir boşluk olarak gösteriyor.
+- [ ] **Kesit 1** çizginin kestiği duvarları kesik, döşemeleri ve kat çizgilerini adlarıyla gösteriyor.
+- [ ] **Görünüş 1** A aksındaki duvarı kapısıyla karşıdan, hiçbir şey kesilmeden gösteriyor.
+- [ ] **Ayrıntı 1** 1:20'de, kesitten büyük ve duvarın katmanlarını gösteriyor.
+- [ ] **Parapet ayrıntısı** yalnız üç çizginizi gösteriyor: duvar yok.
+- [ ] **Kat 0 (2)** evin yalnız sol yarısını, kırpma kutusunda kesilmiş olarak gösteriyor.
+- [ ] **Kat 0 - 1** 1:50'de (adım 9'da ana görünümüne verdiğiniz ölçek) ve yalnız kendi kırpmasını gösteriyor.
+
+İşaretleyemediğiniz bir kutu, yeniden bakılacak adımı söyler.
 
 ## Ne öğrendiniz
 

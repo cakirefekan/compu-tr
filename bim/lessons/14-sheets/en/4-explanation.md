@@ -3,7 +3,7 @@ lesson: 14-sheets
 kind: explanation
 lang: en
 title: "Why a sheet is a view of views"
-objectives: [3.6.a, 3.6.b]
+objectives: [K18.a, K18.b]
 minutes: 10
 ---
 
@@ -12,7 +12,7 @@ minutes: 10
 A sheet does not hold drawings: it shows views. The plan on A101 is the Level 0 view itself, through a window (a
 viewport). This is why its size is the view's crop and scale, why its title is the view's name unless you give it a
 **Title on sheet**, and why a note added with the view activated belongs to the view. One view goes on one sheet only;
-to show the same part of the model twice you duplicate the view (sources.md A311). A schedule is different: it is a
+to show the same part of the model twice you duplicate the view. A schedule is different: it is a
 table read from the model, and the same table may be shown on many sheets.
 
 A title block is a template for the information around the drawings. Its fields read two kinds of values. A sheet's
@@ -22,8 +22,7 @@ not typed at all: the scale is worked out from the views on the sheet ("As indic
 current revision from the revisions the sheet shows.
 
 Revisions follow changes after the drawings were issued. A revision is a row of one table for the whole project; a
-cloud marks where a change is, in a view (in the tool also on a sheet; whether BimApp allows that was not
-confirmed, sources.md D), and carries one revision; the title block's revision table then
+cloud marks where a change is, in a view or on the sheet itself, and carries one revision; the title block's revision table then
 lists what the sheet shows. Issuing a revision freezes it: its row and its clouds cannot change unless you un-issue it
 first, so that what was sent out stays as it was sent.
 

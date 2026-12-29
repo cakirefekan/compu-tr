@@ -7,7 +7,7 @@ import { lesson14 } from "./lesson14-state.mjs";
 const CK = await import("../public/app/check/checks-p2b.js");
 const SC = await import("../public/app/schedule.js");
 const { SM, RV, EX, INFO } = await import("../public/app/sheets/index.js");
-const expect = JSON.parse(readFileSync(new URL("../lessons/14-sheets/expect.json", import.meta.url), "utf8"));
+const expect = CK.TASK_14;
 const en = lesson14("en"), tr = lesson14("tr");
 const pdf = await CK.checkLessonP2b(await EX.sheetsPdfFile(en.p, en.ev, [en.a, en.b], { lang: "en", date: new Date(0) }), expect);
 test("the tutorial's end state", () => {

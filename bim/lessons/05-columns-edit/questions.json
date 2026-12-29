@@ -1,13 +1,13 @@
 {
  "lesson": "05-columns-edit",
  "note": {
-  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan Vendor sayfası); 'map' ilgili behaviour-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar.",
-  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 28 December 2026); 'map' is the related section of behaviour-map.md. Questions marked 'scenario' test several ideas together."
+  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır: aracın kuralları ve genel BIM kavramları. 'map', aracın kuralının yazılı olduğu behaviour-map.md bölümüdür.",
+  "en": "The questions are about behaviour and are answered without the software: the tool's rules and general BIM concepts. 'map' is the section of behaviour-map.md where the tool's rule is written."
  },
  "questions": [
   {
    "id": "L05-01",
-   "objective": "2.4.a",
+   "objective": "K12.a",
    "q": {
     "tr": "Projede hiç kolon tipi yok. Bir kolon yerleştirebilmek için önce ne gerekir?",
     "en": "The project has no column type. What is needed before a column can be placed?"
@@ -28,15 +28,14 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Kolon yüklenebilir bir ailedir; yüklendikten sonra tipi yerleştirilebilir (Load Families).",
-    "en": "A column is a loadable family; once loaded, its type can be placed (Load Families)."
+    "tr": "Kolon yüklenebilir bir ailedir; Kitaplık (yükle)'den yüklendikten sonra tipi yerleştirilebilir.",
+    "en": "A column is a loadable family; once loaded from Library (load), its type can be placed."
    },
-   "source": "sources.md#A24",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L05-02",
-   "objective": "2.4.a",
+   "objective": "K12.a",
    "q": {
     "tr": "Bir aileyi yükledikten sonra tipleri nerede görünür?",
     "en": "After loading a family, where do its types appear?"
@@ -44,31 +43,30 @@
    "options": {
     "tr": [
      "Proje ağacında, kategorisinin altında",
-     "Yalnız diskteki kitaplık klasöründe",
+     "Diskteki kitaplık klasöründe",
      "Yüklenince yalnız 3B görünümde",
      "Hiçbir yerde; yerleştirilince görünür"
     ],
     "en": [
      "In the project tree, under its category",
-     "Only in the library folder on disk",
+     "In the library folder on disk",
      "Only in the 3D view, once loaded",
      "Nowhere; they appear when placed"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Yüklenen tip projede yerleştirilmeye hazırdır ve proje ağacında kategorisinin altında görünür (Load Families).",
-    "en": "The loaded type is available to place and appears under its category in the project tree (Load Families)."
+    "tr": "Yüklenen aile Kitaplık (yükle) listesinden çıkar ve Aileler ve tipler altında, kategorisinin altında görünür.",
+    "en": "The loaded family leaves the Library (load) list and shows under Families and types, under its category."
    },
-   "source": "sources.md#A24",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L05-03",
-   "objective": "2.4.a",
+   "objective": "K12.a",
    "q": {
-    "tr": "Hangisi projeye bir dosyadan yüklenmez?",
-    "en": "Which of these is not loaded into a project from a file?"
+    "tr": "Hangisi projeye kitaplıktan yüklenmez?",
+    "en": "Which of these is not loaded into a project from the library?"
    },
    "options": {
     "tr": [
@@ -86,44 +84,42 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Duvarlar sistem ailesidir: dış dosyalardan yüklenmez (About the Different Kinds of Families).",
-    "en": "Walls are a system family: not loaded from external files (About the Different Kinds of Families)."
+    "tr": "Duvarlar sistem ailesidir: her projede vardır, yüklenmez; yeni duvar tipi çoğaltılarak yapılır.",
+    "en": "Walls are a system family: in every project, never loaded; a new wall type is made by duplicating."
    },
-   "source": "sources.md#A36",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L05-04",
-   "objective": "2.4.a",
+   "objective": "K12.a",
    "q": {
     "tr": "Bir kolon ailesini yükledikten sonra 50 kolon yerleştiriyorsunuz. Aile projede kaç kez vardır?",
     "en": "After loading a column family you place 50 columns. How many times is the family in the project?"
    },
    "options": {
     "tr": [
-     "Hiç; kolonlar kitaplıktan okunur",
      "Bir kez; 50 kolon onun örnekleridir",
+     "Sıfır; kolonlar kitaplıktan okunur",
      "50 kez, her kolon için bir kez",
      "Kolonu olan her kat için bir kez"
     ],
     "en": [
-     "Not at all; columns are read from the library",
      "Once; the 50 columns are its instances",
+     "Zero; columns are read from the library",
      "50 times, once for each column placed",
      "Once per level that has a column"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
-    "tr": "Aile bir kez yüklenir; yerleştirilen her kolon onun bir tipinin örneğidir. (Ailenin projede bir kez bulunması, Load Families'ten ve bir tipin örneklerinden dersin çıkardığı sonuçtur, alıntı değildir.)",
-    "en": "The family is loaded once; each placed column is an instance of one of its types. (That the family is in the project once is the lesson's own reasoning from Load Families and from instances of a type, not a quote.)"
+    "tr": "Aile bir kez yüklenir; yerleştirilen her kolon onun bir tipinin örneğidir (proje ağacı tipin yanında sayıyı gösterir).",
+    "en": "The family is loaded once; each placed column is an instance of one of its types (the project tree shows the count next to the type)."
    },
-   "source": "sources.md#A24",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L05-05",
-   "objective": "2.4.b",
+   "objective": "K12.b",
    "q": {
     "tr": "Kat seviyeleri ve akslar hangi tür ailedir?",
     "en": "What kind of family are levels and grids?"
@@ -144,47 +140,45 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Seviye ve aks tiplerini içeren sistem ayarları da sistem aileleridir (About the Different Kinds of Families).",
-    "en": "System settings, including types for levels and grids, are system families too (About the Different Kinds of Families)."
+    "tr": "Bir aksı seçince özellikler panelinin başlığı Sistem ailesi der; seviye, duvar, döşeme de öyledir.",
+    "en": "Select a grid and the header of the properties panel says System family; so do a level, a wall, a floor."
    },
-   "source": "sources.md#A36",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L05-06",
-   "objective": "2.4.b",
+   "objective": "K12.b",
    "q": {
-    "tr": "Projeye özgü, tek seferlik bir eleman (tuhaf biçimli bir tezgâh) gerekiyor. Hangi tür aile bunun içindir?",
-    "en": "A one-off element specific to this project (an oddly shaped counter) is needed. Which kind of family is meant for this?"
+    "tr": "Projeye özgü, tek seferlik bir eleman (tuhaf biçimli bir tezgâh) gerekiyor. BIM'de hangi tür aile bunun içindir?",
+    "en": "A one-off element specific to this project (an oddly shaped counter) is needed. In BIM, which kind of family is meant for this?"
    },
    "options": {
     "tr": [
      "Sistem ailesi",
      "Yüklenebilir aile, çünkü her şey yüklenir",
      "Bir duvar tipi",
-     "Yerinde aile"
+     "Yerinde (projeye özgü) aile"
     ],
     "en": [
      "A system family",
      "A loadable family, because everything is loaded",
      "A wall type",
-     "An in-place family"
+     "An in-place (project-specific) family"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Yerinde aileler projeye özgü, benzersiz bileşenler içindir (About the Different Kinds of Families).",
-    "en": "In-place families are for a unique component specific to the current project (About the Different Kinds of Families)."
+    "tr": "Yerinde aile projeye özgü, benzersiz bir eleman içindir; bu araçta yoktur (4-aciklama.md).",
+    "en": "An in-place family is for a unique element specific to the project; this tool has none (4-explanation.md)."
    },
-   "source": "sources.md#A36",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L05-07",
-   "objective": "2.4.b",
+   "objective": "K12.b",
    "q": {
-    "tr": "Bir yerinde aile kaç tip içerir?",
-    "en": "How many types does an in-place family contain?"
+    "tr": "Bir yerinde (projeye özgü) aile genellikle kaç tip içerir?",
+    "en": "How many types does an in-place (project-specific) family usually contain?"
    },
    "options": {
     "tr": [
@@ -202,15 +196,14 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Yerinde eleman için oluşturulan ailede tek bir aile tipi vardır (About the Different Kinds of Families).",
-    "en": "The family created for an in-place element contains a single family type (About the Different Kinds of Families)."
+    "tr": "Tek seferlik eleman için yapılan aile tek tiplidir; tekrar etmediği için tiplerin yararı ona uygulanmaz.",
+    "en": "The family made for a one-off element has a single type; it does not repeat, so the benefits of types do not apply."
    },
-   "source": "sources.md#A36",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L05-08",
-   "objective": "2.4.b",
+   "objective": "K12.b",
    "q": {
     "tr": "Hangisi tipik olarak yüklenebilir bir ailedir?",
     "en": "Which of these is typically a loadable family?"
@@ -231,76 +224,73 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Pencere, kapı, mobilya gibi satın alınıp takılan bileşenler yüklenebilir ailelerdir (About the Different Kinds of Families).",
-    "en": "Components usually bought and installed, such as windows, doors, furniture, are loadable families (About the Different Kinds of Families)."
+    "tr": "Pencere, kapı, kolon ve mobilya gibi ürüne yakın bileşenler yüklenebilir ailelerdir.",
+    "en": "Components that are close to products, such as windows, doors, columns and furniture, are loadable families."
    },
-   "source": "sources.md#A36",
    "map": "behaviour-map.md §1"
   },
   {
    "id": "L05-09",
-   "objective": "1.5.c",
+   "objective": "K05.c",
    "q": {
-    "tr": "Bir mimari kolonun yüksekliğini ne belirler?",
-    "en": "What sets an architectural column's height?"
+    "tr": "Araçta bir kolonun yüksekliğini ne belirler?",
+    "en": "In the tool, what sets a column's height?"
    },
    "options": {
     "tr": [
      "Kolonun kesitinin boyutları",
-     "Taban ve üst seviyesi, kaçıklıklarıyla",
+     "Taban ve tavan seviyesi, kaçıklıklarıyla",
      "Yalnız tipte verilen yükseklik değeri",
      "Üstünde durduğu aksların uzunluğu"
     ],
     "en": [
      "The size of the column's cross-section",
-     "Its base and top levels, with offsets",
+     "Its bottom and upper levels, with offsets",
      "Only the height value set in its type",
      "The length of the grid lines it is on"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Kolonun yüksekliği Base Level ve Top Level özellikleri ve kaçıklıklarla tanımlanır (Architectural Columns).",
-    "en": "The column's height is defined by the Base Level and Top Level properties and offsets (Architectural Columns)."
+    "tr": "Yükseklik = tavan seviyesinin kotu + üst kaçıklık − (taban seviyesinin kotu + alt kaçıklık).",
+    "en": "Height = upper level's elevation + top offset − (bottom level's elevation + base offset)."
    },
-   "source": "sources.md#A40",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L05-10",
-   "objective": "1.5.c",
+   "objective": "K05.c",
    "q": {
-    "tr": "Bir plan görünümünde mimari kolon yerleştiriyorsunuz. Kolonun tabanı hangi seviyede olur?",
-    "en": "You place an architectural column in a plan view. On which level is its base?"
+    "tr": "Kat 0 planında bir kolon yerleştiriyorsunuz. Kolonun Taban seviyesi ne olur?",
+    "en": "You place a column in the Level 0 plan. What is its Bottom level?"
    },
    "options": {
     "tr": [
-     "Seçenek çubuğunda seçilen bir seviyede, her zaman",
-     "En üst seviyede",
-     "Görünümün seviyesinde",
-     "Projenin en alt seviyesinde"
+     "Her zaman planın üstünde seçilen bir seviye",
+     "En üst seviye",
+     "Planın seviyesi, Kat 0",
+     "Projenin en alt seviyesi, hangisiyse"
     ],
     "en": [
-     "Always a level chosen on the Options Bar",
+     "Always a level chosen above the plan",
      "The top level",
-     "The view's level",
-     "The lowest level of the project"
+     "The plan's level, Level 0",
+     "Whichever is the project's lowest level"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Plan görünümlerinde kolonun taban seviyesi görünümün seviyesidir; seviye seçimi yalnız 3B'de çıkar (Add a Column).",
-    "en": "In plan views the view's level is the column's base level; the Level choice appears only in 3D (Add a Column)."
+    "tr": "Kolonun tabanı yerleştirildiği planın seviyesidir, Tavan seviyesi bir üstteki seviyedir (öğreticide Kat 0 ve Kat 1).",
+    "en": "A column's base is the level of the plan it is placed in, its Upper level the level above (Level 0 and Level 1 in the tutorial)."
    },
-   "source": "sources.md#A41",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L05-11",
-   "objective": "1.5.c",
+   "objective": "K05.c",
    "q": {
-    "tr": "Bir mimari kolonun 'Moves With Grids' özelliği açık. Kolonun durduğu aksı 1 m taşıyorsunuz. Ne olur?",
-    "en": "An architectural column has Moves With Grids on. You move the grid line it stands on by 1 m. What happens?"
+    "tr": "Bir kolonun Akslarla taşınır kutusu işaretli. Kolonun durduğu aksı 1 m taşıyorsunuz. Ne olur?",
+    "en": "A column has Moves with grids ticked. You move the grid line it stands on by 1 m. What happens?"
    },
    "options": {
     "tr": [
@@ -318,218 +308,210 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Moves With Grids: akslar taşınınca kolonlar da taşınır (Architectural Column Instance Properties). Aracın kolonunda da aynı parametre var (Akslarla taşınır, başlangıçta açık).",
-    "en": "Moves With Grids: columns move when grid lines are moved (Architectural Column Instance Properties). The tool's column has the same parameter (Moves with grids, on by default)."
+    "tr": "Akslarla taşınır (başlangıçta işaretli): kolon durduğu aksları izler; kesişimdeyse yeni kesişime gider.",
+    "en": "Moves with grids (ticked at first): the column follows the grids it stands on; on a crossing it goes to the new crossing."
    },
-   "source": "sources.md#A42",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L05-12",
-   "objective": "1.5.c",
+   "objective": "K05.c",
    "q": {
-    "tr": "Bir odanın içine bir mimari kolon yerleştiriyorsunuz ve hiçbir ayarına dokunmuyorsunuz. Odanın alanı ne olur?",
-    "en": "You place an architectural column inside a room and change none of its settings. What happens to the room's area?"
+    "tr": "Bir mahalin içine bir kolon yerleştiriyorsunuz ve hiçbir ayarına dokunmuyorsunuz. Mahalin alanı ne olur?",
+    "en": "You place a column inside a room and change none of its settings. What happens to the room's area?"
    },
    "options": {
     "tr": [
      "Değişmez; kolonlar ne ayarlanırsa ayarlansın sınırlamaz",
      "İki katına çıkar; kolon kendi alanını da ekler",
-     "Oda silinir ve yeniden yerleştirilmesi gerekir",
-     "Küçülür: kolon varsayılan olarak odayı sınırlar"
+     "Mahal silinir ve yeniden yerleştirilmesi gerekir",
+     "Küçülür: kolonun Mahali sınırlar'ı işaretli gelir"
     ],
     "en": [
      "None; columns never bound rooms, whatever is set",
      "It doubles, as the column adds its own area",
      "The room is deleted and must be placed again",
-     "It shrinks: a column bounds rooms by default"
+     "It shrinks: a column comes with Bounds rooms ticked"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Mimari kolonlar varsayılan olarak odayı sınırlayan elemanlar arasındadır (About Room-Bounding Elements).",
-    "en": "Architectural columns are among the default room-bounding elements (About Room-Bounding Elements)."
+    "tr": "Kolonun Mahali sınırlar'ı işaretli gelir; çevresi mahal sınırına katılır.",
+    "en": "A column comes with Bounds rooms ticked; its outline joins the room's boundary."
    },
-   "source": "sources.md#A59",
    "map": "behaviour-map.md §6"
   },
   {
    "id": "L05-13",
-   "objective": "1.5.c",
+   "objective": "K05.c",
    "q": {
-    "tr": "Kolonlar yerleştirilirken genellikle neye hizalanır?",
-    "en": "What are columns usually aligned to while they are placed?"
+    "tr": "Kolon yerleştirirken imleç nereye yakalanır?",
+    "en": "Placing a column, where does the pointer snap to?"
    },
    "options": {
     "tr": [
-     "Bir odanın merkezine",
+     "Bir mahalin ortasına",
      "Yakındaki kapılara",
      "Görünümün kenarına",
-     "Bir aksa ya da duvara"
+     "Aks kesişimlerine"
     ],
     "en": [
      "The centre of a room",
-     "The doors near it",
+     "The doors nearby",
      "The edge of the view",
-     "A grid line or a wall"
+     "Grid crossings"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Kolonlar yerleştirilirken genellikle bir aks ya da duvar seçilerek hizalanır (Add a Column).",
-    "en": "Columns are typically aligned when placed by selecting a grid line or wall (Add a Column)."
+    "tr": "Aks kesişimleri yakalanır: kolonlar kesişimlere oturur, çünkü yüklerin nereden ineceğini aks düzeni söyler.",
+    "en": "Grid crossings snap: columns stand on the crossings, because the grid says where the loads come down."
    },
-   "source": "sources.md#A41",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L05-14",
-   "objective": "1.8.a",
+   "objective": "K08.a",
    "q": {
-    "tr": "Bir kolonu art arda dört kez, her seferinde 5 m öteye kopyalamak istiyorsunuz. Copy aracında ne seçersiniz?",
-    "en": "You want to copy a column four times in a row, 5 m apart each time. What do you select in the Copy tool?"
+    "tr": "Bir kolonu art arda iki kez, her seferinde 5 m öteye kopyalamak istiyorsunuz. Araçta nasıl yaparsınız?",
+    "en": "You want to copy a column twice in a row, 5 m further each time. How do you do it in the tool?"
    },
    "options": {
     "tr": [
-     "Disjoin",
-     "Constrain",
-     "Angle",
-     "Multiple"
+     "Her kopya için kolonu silip yeniden çizmek",
+     "Kopyala, 500, Enter; kopyadan sürdürmek",
+     "Kolonun tipini çoğaltıp iki tip yapmak",
+     "Taşı ile iki kez taşıyıp aslını geri almak"
     ],
     "en": [
-     "Disjoin",
-     "Constrain",
-     "Angle",
-     "Multiple"
+     "Delete the column and draw it again for each copy",
+     "Copy, 500, Enter, and go on from the copy",
+     "Duplicate the column's type into two types",
+     "Move it twice and undo the original"
     ]
    },
-   "answer": 3,
+   "answer": 1,
    "why": {
-    "tr": "Birden çok kopya yerleştirmek için bağlamsal sekmede Multiple seçilir (Copy Elements with the Copy Tool).",
-    "en": "To place multiple copies, select Multiple on the contextual tab (Copy Elements with the Copy Tool)."
+    "tr": "Her kopya seçimi devralır; Kopyala bir sonraki kopyayı ondan sürdürür (öğreticinin 5. adımı).",
+    "en": "Each copy becomes the selection; Copy carries on from it to the next one (step 5 of the tutorial)."
    },
-   "source": "sources.md#A62",
    "map": "behaviour-map.md §8"
   },
   {
    "id": "L05-15",
-   "objective": "1.8.a",
+   "objective": "K08.a",
    "q": {
-    "tr": "Move aracında başlangıç noktasına tıkladınız. Elemanı tam 1250 mm taşımanın yolu nedir?",
-    "en": "In the Move tool you have clicked the start point. How do you move the element exactly 1250 mm?"
+    "tr": "Taşı aracında başlangıç noktasına tıkladınız. Elemanı tam 125 cm taşımanın yolu nedir?",
+    "en": "In the Move tool you have clicked the start point. How do you move the element exactly 125 cm?"
    },
    "options": {
     "tr": [
-     "Tam 1250 mm uzağa tıklamayı denemek",
-     "Yönü gösterip 1250 yazmak, Enter",
-     "Elemanı silip 1250 öteye yeniden çizmek",
+     "Tam 125 cm uzağa tıklamayı denemek",
+     "Yönü gösterip 125 yazmak, Enter",
+     "Elemanı silip 125 öteye yeniden çizmek",
      "Özelliklerde uzunluğunu değiştirmek"
     ],
     "en": [
-     "Try to click exactly 1250 mm away",
-     "Point the way, type 1250, press Enter",
-     "Delete it and draw it again 1250 away",
+     "Try to click exactly 125 cm away",
+     "Point the way, type 125, press Enter",
+     "Delete it and draw it again 125 away",
      "Change its length in the properties"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Daha kesin bir taşıma için taşıma uzaklığı yazılır ve Enter'a basılır (Move Elements with the Move Tool).",
-    "en": "For precision, type a value for the distance to move the element and press Enter (Move Elements with the Move Tool)."
+    "tr": "İmleç yönü verir, yazılan sayı ve Enter uzaklığı verir; değer projenin uzunluk birimiyle okunur.",
+    "en": "The pointer gives the direction, a typed number and Enter the distance; the value is read in the project's length unit."
    },
-   "source": "sources.md#A64",
    "map": "behaviour-map.md §8"
   },
   {
    "id": "L05-16",
-   "objective": "1.8.a",
+   "objective": "K08.a",
    "q": {
-    "tr": "Rotate aracında, dönme merkezini değiştirmezseniz seçim neyin çevresinde döner?",
-    "en": "In the Rotate tool, if you do not move the centre of rotation, about what does the selection turn?"
+    "tr": "Araçta Döndür aracının ilk tıkı neyi verir?",
+    "en": "In the tool, what does the first click of the Rotate tool give?"
    },
    "options": {
     "tr": [
-     "Seçimin merkezi",
-     "Projenin başlangıç noktası",
-     "En yakın aks kesişimi",
-     "Görünümün merkezi"
+     "Dönme merkezini",
+     "Projenin başlangıç noktasını",
+     "Dönme açısının sonunu",
+     "Döndürülecek ikinci elemanı"
     ],
     "en": [
-     "The selection's centre",
-     "The project origin point",
-     "The nearest grid crossing",
-     "The centre of the view"
+     "The centre of rotation",
+     "The project's origin point",
+     "The end of the rotation angle",
+     "A second element to turn"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Dönme merkezi denetimi seçilen elemanın merkezinde gösterilir; başka bir yere konabilir (Rotate Elements).",
-    "en": "A centre of rotation control is shown at the centre of the selection; it can be moved (Rotate Elements)."
+    "tr": "Önce merkez tıklanır; sonra bir yön (doğudan 5° adımlarla) tıklanır ya da açı yazılıp Enter'a basılır.",
+    "en": "First the centre is clicked; then a direction (in 5° steps from the east) is clicked, or an angle typed and Enter pressed."
    },
-   "source": "sources.md#A63",
    "map": "behaviour-map.md §8"
   },
   {
    "id": "L05-17",
-   "objective": "1.8.a",
+   "objective": "K08.a",
    "q": {
-    "tr": "Bir elemanı döndürüp aslını da yerinde bırakmak istiyorsunuz. Rotate aracında hangi seçenek bunu yapar?",
-    "en": "You want to rotate an element and also keep the original in place. Which Rotate option does that?"
+    "tr": "Döndür'de merkezi tıkladıktan sonra `90` yazıp Enter'a basıyorsunuz. Seçim hangi yöne döner?",
+    "en": "In Rotate, after clicking the centre you type `90` and press Enter. Which way does the selection turn?"
    },
    "options": {
     "tr": [
-     "Constrain",
-     "Copy",
-     "Disjoin",
-     "Multiple"
+     "Saat yönünde",
+     "Saat yönünün tersine",
+     "İmleç hangi taraftaysa",
+     "Hiç; açı tıklanmalıdır"
     ],
     "en": [
-     "Constrain",
-     "Copy",
-     "Disjoin",
-     "Multiple"
+     "Clockwise",
+     "Counter-clockwise",
+     "Towards the pointer's side",
+     "Not at all; it must be clicked"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Rotate'in Copy seçeneği seçimin bir kopyasını döndürür, aslı yerinde kalır (Rotate Elements).",
-    "en": "Rotate's Copy option rotates a copy of the selection and leaves the original in place (Rotate Elements)."
+    "tr": "Yazılan açı saat yönünün tersine ölçülür (aracın kuralı); kolonun Dönüş'ü de doğudan saat yönünün tersinedir.",
+    "en": "A typed angle turns counter-clockwise (the tool's rule); a column's Rotation is counter-clockwise from the east too."
    },
-   "source": "sources.md#A63",
    "map": "behaviour-map.md §8"
   },
   {
    "id": "L05-18",
-   "objective": "1.8.a",
+   "objective": "K08.a",
    "q": {
-    "tr": "Başka bir duvara birleşik bir duvarı, birleşimi bozarak taşımak istiyorsunuz. Move aracında hangi seçenek?",
-    "en": "You want to move a wall that is joined to another, breaking the join. Which Move option?"
+    "tr": "Başka duvarlara birleşik bir duvarı taşıyorsunuz ve o duvarların yerinde kalmasını istiyorsunuz. Ne yaparsınız?",
+    "en": "You move a wall joined to other walls and want those walls to stay where they are. What do you do?"
    },
    "options": {
     "tr": [
-     "Constrain",
-     "Multiple",
-     "Angle",
-     "Disjoin"
+     "Önce bütün duvarları silmek",
+     "Hiçbir şey; birleşik duvarlar hep yerinde kalır",
+     "Duvarı Shift'le sürüklemek",
+     "Planın üstünde Ayır'ı işaretleyip Taşı"
     ],
     "en": [
-     "Constrain",
-     "Multiple",
-     "Angle",
-     "Disjoin"
+     "Delete all the walls first",
+     "Nothing; joined walls always stay put",
+     "Drag the wall with Shift held",
+     "Tick Disjoin above the plan, then Move"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Disjoin, taşımadan önce seçim ile öteki elemanlar arasındaki bağı koparır (Move Elements with the Move Tool).",
-    "en": "Disjoin breaks the association between the selection and other elements before moving (Move Elements with the Move Tool)."
+    "tr": "Taşı birleşimleri korur (birleşik uçlar gelir ya da uzar); Ayır (bağlı duvarlar yerinde kalır) işaretliyse onlar yerinde kalır.",
+    "en": "Move keeps the joins (joined ends come along or stretch); with Disjoin (joined walls stay) ticked they stay where they are."
    },
-   "source": "sources.md#A64",
    "map": "behaviour-map.md §8"
   },
   {
    "id": "L05-19",
-   "objective": "1.8.a",
+   "objective": "K08.a",
    "scenario": true,
    "q": {
     "tr": "Senaryo: 5 m aralıklı üç aksın her kesişimine aynı tipte kolon gerekiyor ve biri zaten A/1'de. En az hatayla nasıl yaparsınız?",
@@ -537,13 +519,13 @@
    },
    "options": {
     "tr": [
-     "A/1'deki kolonu Multiple ile, 5 m yazarak kopyalamak",
-     "Her kolonu ayrı yerleştirip tipini sonra düzeltmek",
+     "A/1'deki kolonu 500 cm yazarak art arda kopyalamak",
+     "Kolonları tek tek yerleştirip tipini sonra düzeltmek",
      "Kolonu her kesişime sürükleyip bir kopya bırakmak",
      "Bir kolon tipi çoğaltıp her kesişime ayrı tip vermek"
     ],
     "en": [
-     "Copy the A/1 column with Multiple, typing 5 m distances",
+     "Copy the A/1 column again and again, typing 500 cm",
      "Place each column separately and fix their type later",
      "Drag the column to each crossing and drop a copy there",
      "Duplicate a column type and give each crossing its own type"
@@ -551,15 +533,14 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Kopya tipi ve değerleri taşır; yazılan uzaklık kopyayı tam yerine koyar (Copy Elements with the Copy Tool; 4-explanation.md).",
-    "en": "A copy carries the type and values; a typed distance puts it exactly in place (Copy Elements with the Copy Tool; 4-explanation.md)."
+    "tr": "Kopya tipi ve değerleri taşır; yazılan uzaklık kopyayı tam yerine koyar (4-aciklama.md).",
+    "en": "A copy carries the type and values; a typed distance puts it exactly in place (4-explanation.md)."
    },
-   "source": "sources.md#A62",
    "map": "behaviour-map.md §8"
   },
   {
    "id": "L05-20",
-   "objective": "2.4.b",
+   "objective": "K12.b",
    "scenario": true,
    "q": {
     "tr": "Senaryo: bir arkadaşınız 'yeni bir duvar ailesi yüklemek' istiyor. Ona ne söylersiniz?",
@@ -569,22 +550,21 @@
     "tr": [
      "Önce bir kat seviyesi ekleyip sonra yüklemesini",
      "Duvar sistem ailesidir: bir tipi çoğaltıp değiştirmesini",
-     "Kitaplık klasöründen bir duvar RFA dosyası seçmesini",
-     "Duvarı her zaman yerinde aile olarak modellemesini"
+     "Kitaplıktan bir duvar ailesi dosyası seçmesini",
+     "Duvarı her zaman projeye özgü aile olarak modellemesini"
     ],
     "en": [
      "To add a level first, then load the wall family",
      "Walls are a system family: duplicate a type, change it",
-     "To pick a wall RFA file from the library folder",
-     "To model the wall as an in-place family, always"
+     "To pick a wall family file from the library",
+     "To model the wall as a one-off family, always"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Sistem aileleri önceden tanımlıdır ve dış dosyalardan yüklenmez (About the Different Kinds of Families).",
-    "en": "System families are predefined and are not loaded from external files (About the Different Kinds of Families)."
+    "tr": "Sistem aileleri her projede vardır ve yüklenmez; yeni duvar, tipi çoğaltılarak yapılır.",
+    "en": "System families are in every project and are never loaded; a new wall is made by duplicating a type."
    },
-   "source": "sources.md#A36",
    "map": "behaviour-map.md §1"
   }
  ]

@@ -7,7 +7,7 @@
 // type. After each lesson the tool's own IFC download goes through that lesson's checker (checks-b.js): no errors.
 // Without an address, a php server of its own on port 8290 (this branch's range is 8290-8294).
 import { check, sleep } from "./kit.mjs";
-import { checkMirror05, checkMirror06, checkMirror07, report } from "../../public/app/check/checks-b.js";
+import { checkTask05, checkTask06, checkTask07, report } from "../../public/app/check/checks-b.js";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`;
 const typeId = (cat, name) => `(() => { for (const f of bimTest.project().families) if (f.category === "${cat}") for (const t of f.types) if (t.name === ${JSON.stringify(name)}) return t.id; return null; })()`;
@@ -75,7 +75,7 @@ await check("lessons-b", async ({ run, ok, shot, click, at, key, type, st, tool,
   ok((await run(`document.querySelector('#props [data-block="shape"] input[data-key="x0"]')?.value`)) === "600", "05 §7: the Shape block shows x = 600");
   await key("Escape"); await key("Escape"); await key("z", mod);
   ok(JSON.stringify(await run(`bimTest.project().elements.find(e => e.id === "${a2}").geom.at`)) === "[500,0]", "05 §7: undone, back at A/2");
-  let r = checkMirror05(await download());
+  let r = checkTask05(await download());
   ok(errorsOf(r).length === 0 && r.ok, "05: the tool's IFC passes lesson 05's check", report(r, "en").replace(/\n/g, " | "));
   await shot("05");
 
@@ -130,7 +130,7 @@ await check("lessons-b", async ({ run, ok, shot, click, at, key, type, st, tool,
   ok((await run(`bimTest.project().elements.find(e => e.id === "${drawn[0]}").geom.path.length`)) === 4, "06 §7: a point added");
   await click(`#props [data-block="shape"] tr[data-point="1"] [data-act="remove-point"]`);
   ok((await run(`JSON.stringify(bimTest.project().elements.find(e => e.id === "${drawn[0]}").geom.path)`)) === "[[-60,450],[-60,600],[160,600]]", "06 §7: and removed; the last point at x = 160");
-  r = checkMirror06(await download());
+  r = checkTask06(await download());
   ok(errorsOf(r).length === 0 && r.ok, "06: the tool's IFC passes lesson 06's check", report(r, "en").replace(/\n/g, " | "));
   await shot("06");
 
@@ -172,7 +172,7 @@ await check("lessons-b", async ({ run, ok, shot, click, at, key, type, st, tool,
   await tool("door"); await run(set(`select[data-key="placeType"]`, dt)); await sleep(50);
   await at(300, 600);
   ok((await ids("door")).length === 1, "07 §6: the door in the upper wall");
-  r = checkMirror07(await download());
+  r = checkTask07(await download());
   ok(errorsOf(r).length === 0 && r.ok, "07: the tool's IFC passes lesson 07's check", report(r, "en").replace(/\n/g, " | "));
   await shot("07");
 }, { port: 8290 });

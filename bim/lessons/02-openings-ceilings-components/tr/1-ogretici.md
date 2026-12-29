@@ -3,7 +3,7 @@ lesson: 02-openings-ceilings-components
 kind: tutorial
 lang: tr
 title: "Boşluklar, şaft, asma tavan ve mobilya: bir odayı donatmak"
-objectives: [1.2.c, 1.3.b, 1.4, 1.3.d]
+objectives: [K02.c, K03.b, K04, K03.d]
 minutes: 50
 tool: bim.compu.tr
 ---
@@ -14,8 +14,7 @@ Bu derste iki katlı, 8 × 6 m'lik yalın bir odayı donatacaksınız: duvarda b
 ve asma tavanı delip geçen bir şaft, duvarlardan kendiliğinden bulunan bir asma tavan ve iki mobilya. Yol boyunca
 hangi elemanın neyi, nereye kadar kestiğini göreceksiniz.
 
-Ölçülere uyun: ayna görevi (5-ayna-gorevi.md) aynı odayı başka bir BIM programında kurdurur ve denetleyicisi IFC
-dosyasında bu elemanları arar.
+Ölçülere uyun: en sonda odayı dışa aktaracaksınız ve ders dosyası denetimi IFC dosyasında bu elemanları arar.
 
 Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Ders 01 işe yarar ama şart değil. Süre: yaklaşık 50 dakika.
 
@@ -31,10 +30,6 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Ders 01 işe yarar ama �
 Dikdörtgen çizim araçlarından biridir; kullanacağınız ötekiler çizgi zinciri (**Çizgi**) ve kapalı **Çokgen**'dir.
 Yaylar 8. adımda (ve 3-basvuru.md'de).
 
-> **BimApp bunun adı…** duvar aracının *Draw* paneli: çizginin yanında öteki araçları "sketch rectangular,
-> polygonal, circular, elliptical or arced layouts" (dikdörtgen, çokgen, daire, elips ya da yay).
-> https://example.invalid/removed-link
-
 ## 2. İki döşeme, iki yol
 
 1. Hâlâ **Kat 0**'da: **Döşeme**, **Duvarlardan** kipi, **Döşeme: Betonarme 15 + şap** tipi. Duvarlardan birine
@@ -45,10 +40,6 @@ Yaylar 8. adımda (ve 3-basvuru.md'de).
    döşemenin **Alan**'ı 48,00 m²'dir.
 
 Artık ±0'da ve +300'de birer döşeme var; ikisi de gelecek şaftın yolunda.
-
-> **BimApp bunun adı…** *Create a Floor*. "By default, Pick Walls is active" (duvar seçme varsayılandır). Yoksa
-> *Draw* panelinden bir çizim aracı seçilir; sınır kapalı bir döngü olmalıdır.
-> https://example.invalid/removed-link
 
 ## 3. Duvarda bir boşluk
 
@@ -62,11 +53,6 @@ Artık ±0'da ve +300'de birer döşeme var; ikisi de gelecek şaftın yolunda.
 
 Bilerek bozun: boşluğun **Yükseklik**'ini 250 yapın. Uyarı "Boşluk duvarın dışına taşıyor" der (90 + 250 = 340 cm,
 duvar 300 cm). 120'ye geri alın.
-
-> **BimApp bunun adı…** *Wall Opening*. BimApp bu araç "rectangular openings in a straight or curved wall" keser
-> (düz ya da eğri duvarda dikdörtgen boşluk) ve barındıran duvarın göründüğü bir görünüşte ya da kesitte çizilir:
-> önce duvar seçilir, sonra dikdörtgen çizilir. Yuvarlak ya da başka biçimler için duvarın profili düzenlenir.
-> https://example.invalid/removed-link
 
 ## 4. Döşemeleri delen bir şaft
 
@@ -82,12 +68,6 @@ Sınırları bulun:
 - Şaftın **Alt kaçıklık**'ını 0 yapın. Alttaki döşemenin alanı 51,27 m²'ye döner: tam döşemenin üst yüzünden başlayan
   şaft döşemenin içinden geçmez. Araç yeni şaftı bu yüzden alt seviyesinin 50 cm altından başlatır. −50'ye geri alın.
 - **Üst kaçıklık**'ı −30 yapın (üstü +270'te). +280 ile +300 arasındaki üst döşeme artık kesilmez. 0'a geri alın.
-
-> **BimApp bunun adı…** *Shaft* (Architecture sekmesi, Opening paneli). Şaft *Base Constraint* ile *Top
-> Constraint* arasında "through the faces of roofs, floors, ceilings, or toposolids simultaneously" keser (çatıları,
-> döşemeleri, tavanları aynı anda); alt kısıt varsayılan olarak "the level of the current activated plan view"dır
-> (etkin plan görünümünün seviyesi). "If you move the shaft on any level, it moves on all levels."
-> https://example.invalid/removed-link
 
 ## 5. Duvarlardan bulunan asma tavan
 
@@ -108,13 +88,6 @@ tavanları değil. Ayırma çizgisini silin.
 Öteki yol çizimdir: aynı **Asma tavan** aracı **Dikdörtgen** ya da **Çokgen** ile, odanın yalnız bir bölümünü örten
 asma tavan için (3-basvuru.md).
 
-> **BimApp bunun adı…** *Ceiling*, yansıtılmış tavan planında (reflected ceiling plan) yerleştirilir. "By default,
-> the Automatic Ceiling tool is active": kapalı döngü yapan duvarların içine tıklamak oraya bir tavan koyar ve "It
-> ignores room separator lines" (mahal ayırma çizgilerini yok sayar). *Sketch Ceiling* sınırı çizdirir. Yükseklik
-> *Height Offset From Level* örnek özelliğidir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 6. Mobilya: iki donatı
 
 1. **Kat 0** planında **Donatı**'yı seçin. İlk seferde araç **Masa** ailesini kitaplığından kendisi yükler; **Tip**
@@ -131,18 +104,13 @@ Donatı, bir seviyeye serbestçe yerleştirilen yüklenebilir bir ailedir; onu h
 (**Tip parametreleri**: **Genişlik**, **Derinlik**, **Yükseklik**), yeri örneğindedir (**Seviye**, **Kaçıklık**,
 **Dönüş**).
 
-> **BimApp bunun adı…** *Place a Component* (Architecture sekmesi, Build paneli, *Component*): Type Selector'da
-> "select the desired component type" (istenen tipi seçin), aile projede yoksa önce yüklenir (*Load Family*), ve
-> yerleştirirken "press the Spacebar to rotate the preview image" (Ara çubuğu önizlemeyi döndürür). Yerleştirilen
-> donatı yakındaki bir duvar taşınınca onunla taşınacak biçimde ayarlanabilir; bu araçta öyle bir seçenek yok.
-> https://example.invalid/removed-link
-
 ## 7. Kaydet ve IFC4 dışa aktar
 
 **Kaydet**, sonra **IFC indir**. IFC4 dosyasında: boşluk, güney duvarını oyan ve içini hiçbir şeyin doldurmadığı bir
 IfcOpeningElement; şaft, kestiği her eleman için bir IfcOpeningElement (iki döşeme ve asma tavan); asma tavan, türü
-CEILING olan bir IfcCovering; masa ve kutu, her biri kendi katında birer IfcFurniture. Ayna görevinin denetleyicisi
-tam bunlara bakar (4-aciklama.md).
+CEILING olan bir IfcCovering; masa ve kutu, her biri kendi katında birer IfcFurniture. Dosyayı ders
+dosyası denetimi sayfasına bırakın (`app/check/?lesson=02`): tam bunlara bakar ve henüz uyuşmayanları listeler
+(4-aciklama.md). Dosya bilgisayarınızdan çıkmaz.
 
 ## 8. Alıştırma: yaylar ve tuşlar (yeni bir proje, dışa aktarılmaz)
 
@@ -162,18 +130,7 @@ tam bunlara bakar (4-aciklama.md).
 5. **Seç**'i seçin, eğri duvarlardan birinin üstüne gelip Tab'a basın: ona bağlı duvarlar bir zincir olarak
    vurgulanır. Tıklayın: hepsi seçilir. Esc'e basın.
 6. Düz bir duvar seçip Boşluk tuşuna bir kez basın: duvar konum çizgisinin çevresinde döner.
-7. **Tuşlar**'a basıp aracın kullandığı bütün tuşları görün. Alt ve PageUp'ın burada işi yoktur: bulduğumuz hiçbir
-   yardım sayfası BimApp çizerken ne yaptıklarını söylemiyor (sources.md, D bölümü).
-
-> **BimApp bunun adı…** *Draw* panelindeki *Start-End-Radius Arc*: başa tıklanır, "Move the cursor and click to
-> specify the length of the chord", sonra yayı belirlemek için tıklanır ya da "Type a value for the radius and press
-> Enter." Shift "Forces horizontal and vertical constraints"; Tab "Cycles through the available snap options", seçerken
-> de "You can use Tab to toggle to available chains". Esc: "(Pressing Esc twice cancels an editor or tool.)"; Boşluk:
-> "Flip a selected element, changing its orientation."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
+7. **Tuşlar**'a basıp aracın kullandığı bütün tuşları görün. Alt ve PageUp'ın bu araçta işi yoktur.
 
 ## Ne öğrendiniz
 
@@ -185,5 +142,4 @@ tam bunlara bakar (4-aciklama.md).
 - Dikdörtgen, çokgen, yay ve duvar seçme çizim araçlarıdır; Shift çizgiyi yatay ya da dikey tutar, Tab yakalama
   noktaları ve zincirler arasında gezer, Esc çizimi bırakır.
 
-Sonra: tarifler (2-nasil-yapilir.md), bütün parametreler (3-basvuru.md), nedenleri (4-aciklama.md) ve aynı oda
-BimApp (5-ayna-gorevi.md).
+Sonra: tarifler (2-nasil-yapilir.md), bütün parametreler (3-basvuru.md) ve nedenleri (4-aciklama.md).

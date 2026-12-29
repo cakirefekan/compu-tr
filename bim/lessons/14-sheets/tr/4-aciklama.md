@@ -3,7 +3,7 @@ lesson: 14-sheets
 kind: explanation
 lang: tr
 title: "Pafta neden görünümlerin görünümüdür"
-objectives: [3.6.a, 3.6.b]
+objectives: [K18.a, K18.b]
 minutes: 10
 ---
 
@@ -12,7 +12,7 @@ minutes: 10
 Bir pafta çizim taşımaz: görünüm gösterir. A101'deki plan, bir pencereden (görünüm penceresi) bakılan Kat 0
 görünümünün kendisidir. Bu yüzden boyu görünümün kırpması ve ölçeğidir; ona bir **Paftadaki başlık** vermedikçe başlığı
 görünümün adıdır; görünüm etkinken eklenen not görünüme aittir. Bir görünüm yalnız bir paftaya konur; modelin aynı
-bölümünü iki kez göstermek için görünümü çoğaltırsınız (sources.md A311). Liste başkadır: modelden okunan bir tablodur
+bölümünü iki kez göstermek için görünümü çoğaltırsınız. Liste başkadır: modelden okunan bir tablodur
 ve aynı tablo birçok paftada gösterilebilir.
 
 Antet, çizimlerin çevresindeki bilgilerin şablonudur. Alanları iki tür değer okur. Paftanın kendi değerleri (numarası ve
@@ -21,8 +21,7 @@ proje için tek değerdir; bir kez yazılır, her pafta gösterir. Bazı alanlar
 hesaplanır (farklıysa "Gösterildiği gibi"), son revizyon da paftanın gösterdiği revizyonlardan.
 
 Revizyonlar çizimler verildikten sonraki değişiklikleri izler. Revizyon, bütün projenin tek bir tablosunun bir
-satırıdır; bulut bir değişikliğin yerini bir görünümde (araçta paftada da; BimApp buna izin verip vermediği
-doğrulanmadı, sources.md D) işaretler ve bir revizyon taşır; antetin revizyon
+satırıdır; bulut bir değişikliğin yerini bir görünümde ya da paftanın kendisinde işaretler ve bir revizyon taşır; antetin revizyon
 tablosu da paftanın gösterdiklerini listeler. Bir revizyonu vermek onu dondurur: önce verilmişliği kaldırılmadıkça satırı
 ve bulutları değişmez; gönderilen, gönderildiği gibi kalır.
 

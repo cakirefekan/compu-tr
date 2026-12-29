@@ -26,7 +26,7 @@ export async function sheetsPdfFiles(p, ev, ids, { lang = "tr", date = new Date(
   for (const id of ids) out.push({ name: sheetFileName(p, id), bytes: await sheetsPdf(sheetPages(p, ev, [id], { lang }), meta(p, lang, date, fonts)) });
   return out;
 }
-// "<number>-<name>.pdf" (the hyphen as behaviour-map §32 quotes); characters a file name may not hold become "_"
+// "<number>-<name>.pdf" (with a hyphen, behaviour-map §32); characters a file name may not hold become "_"
 export function sheetFileName(p, id) {
   const s = SM.sheet(p, id); if (!s) throw new M.ModelError("NO_SHEET", { id });
   return `${s.number}-${s.name}`.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").trim() + ".pdf";

@@ -2,7 +2,7 @@
 // calls lessons 01-03, 11 and 13 make: two levels, four walls, a floor, a ceiling, a table and a box, a gable roof
 // with the two gable walls attached, two doors of two duplicated types numbered D-01 and D-02 (the south and the north wall), a window, a door schedule. The
 // tool's own IFC4 export and the schedule's text (as Export TXT writes it) pass the capstone's checker
-// (checks-p2b.js, MIRROR_15) with no error and no warning, and so do the lesson's fixtures. The sheet PDF part waits
+// (checks-p2b.js, TASK_15) with no error and no warning, and so do the lesson's fixtures. The sheet PDF part waits
 // for the tool's sheets (P2b engineer A): its fixture is checked in lesson-p2b-checks.test.mjs.
 // WRITE_FIXTURES=1 node bim/tests/lesson-capstone.test.mjs writes the IFC and TXT fixtures from this model.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ const { ifc } = await import("../public/app/ifc.js");
 const SC = await import("../public/app/schedule.js");
 const C = await import("../public/app/check/checks-p2b.js");
 const here = (p) => new URL(p, import.meta.url);
-const expect = JSON.parse(readFileSync(here("../lessons/15-capstone/expect.json"), "utf8"));
+const expect = C.TASK_15;
 
 function capstone(lang = "en") {
   let p = M.createProject({ name: "L15 Capstone", guid: "lesson-15", date: new Date(0) });
@@ -60,15 +60,15 @@ for (const lang of ["en", "tr"]) test("the capstone's model passes its checker (
   const rs = C.checkLessonP2b(txt, expect);
   assert.ok(rs.ok, C.report(rs, "en") + "\n" + txt); assert.deepEqual(rs.results.filter(x => !x.ok).map(x => x.id), [], C.report(rs, "en"));
   if (process.env.WRITE_FIXTURES && lang === "en") {
-    writeFileSync(here("../lessons/15-capstone/fixtures/mirror-15-pass.ifc"), ifcText);
-    writeFileSync(here("../lessons/15-capstone/fixtures/mirror-15-doors-pass.txt"), txt);
+    writeFileSync(here("../lessons/15-capstone/fixtures/task-15-pass.ifc"), ifcText);
+    writeFileSync(here("../lessons/15-capstone/fixtures/task-15-doors-pass.txt"), txt);
   }
 });
 
 test("the capstone's fixtures pass and are the tool's own export of this model", () => {
   const { p, ds } = capstone("en"), ev = evaluate(p);
-  assert.equal(readFileSync(here("../lessons/15-capstone/fixtures/mirror-15-pass.ifc"), "utf8"), ifc(p, ev, { date: new Date(0), lang: "en" }), "the IFC fixture is this model's export (WRITE_FIXTURES=1 to refresh)");
-  assert.equal(readFileSync(here("../lessons/15-capstone/fixtures/mirror-15-doors-pass.txt"), "utf8"), SC.toText(SC.rows(p, ev, ds, { lang: "en" }), { delimiter: "\t", qualifier: '"' }));
+  assert.equal(readFileSync(here("../lessons/15-capstone/fixtures/task-15-pass.ifc"), "utf8"), ifc(p, ev, { date: new Date(0), lang: "en" }), "the IFC fixture is this model's export (WRITE_FIXTURES=1 to refresh)");
+  assert.equal(readFileSync(here("../lessons/15-capstone/fixtures/task-15-doors-pass.txt"), "utf8"), SC.toText(SC.rows(p, ev, ds, { lang: "en" }), { delimiter: "\t", qualifier: '"' }));
 });
 
 test("the capstone: the model before the attach step, or with a door unnumbered, fails", () => {

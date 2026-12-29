@@ -1,23 +1,23 @@
 # P1 spec: the model kernel
 
 Status: spec for one engineer, one long session. Read with `objectives.json` (what P1 must cover),
-`behaviour-map.md` (what each concept mirrors, with sources) and `ifc-map.md` (export).
+`behaviour-map.md` (the tool's rule for each concept) and `ifc-map.md` (export).
 
 Ground rules carried from the plan:
 
 - Plain JS ES modules, no build step, like 3d. Node runs every kernel module (no DOM in the kernel).
 - Interface in Turkish (default) and English from the first commit.
-- The tool's UI, file names, page titles and user-visible identifiers never say "BimApp" or "Vendor"
-  (enforced by `bim/tests/brand.test.mjs`). Our UI words are general architecture/BIM words. Lessons and
-  `bim/docs/` may name the program descriptively.
+- No file under `bim/` (the tool, lessons, docs, tests) names another program, its maker or a certification body
+  (enforced by `bim/tests/brand.test.mjs`, list in `bim/tests/brand-words.mjs`). Our UI words are general
+  architecture/BIM words.
 - Shared code comes from `bim/public/core/` (a copy of `core/`, `node scripts/sync-core.mjs`). P1 does **not**
   change `core/`; if something belongs there later (the formula evaluator, per the plan), it moves in its own
   commit with the 3d tests. P1 does not import from `3d/`.
 - Prefer a small, solid kernel over breadth. Every inP1 objective is covered at least minimally; anything else is
   in the OUT list (§12).
 
-inP1 objectives (28): 1.1.a 1.1.b 1.1.c 1.2.a 1.2.b 1.2.c 1.3.a 1.3.b 1.3.c 1.3.d 1.4 1.5.a 1.5.b 1.5.c 1.6.a
-1.6.b 1.6.c 1.7.a 1.7.b 1.7.c 1.7.d 1.8.a 2.1.a 2.1.b 2.4.a 2.4.b 2.4.c 2.4.d.
+inP1 objectives (28): K01.a K01.b K01.c K02.a K02.b K02.c K03.a K03.b K03.c K03.d K04 K05.a K05.b K05.c K06.a
+K06.b K06.c K07.a K07.b K07.c K07.d K08.a K09.a K09.b K12.a K12.b K12.c K12.d.
 
 ## 1. Files
 
@@ -138,7 +138,7 @@ Rules:
 
 ### 2.3 Built-in parameters per template
 
-(I) instance, (T) type, (RO) read-only computed. Labels are ours (strings.js); the behaviour each mirrors is in
+(I) instance, (T) type, (RO) read-only computed. Labels are ours (strings.js); the behaviour of each is in
 behaviour-map.md. Every element also has (I) `mark` text and `comments` text (identity).
 
 | Template | Parameters |
@@ -180,7 +180,7 @@ behaviour-map.md. Every element also has (I) `mark` text and `comments` text (id
 
 ## 3. Formula language (`app/formula.js`)
 
-A subset of what the program's own formula pages list (behaviour-map.md §3). Ours is stricter on units.
+The tool's formula language (behaviour-map.md §3), strict on units.
 
 ### 3.1 Grammar
 
@@ -205,7 +205,7 @@ string     := '"' ... '"'                         -- only as if() results for te
 ```
 
 - `and(a, b, ...)`, `or(a, b, ...)`, `not(a)` and the infix `and`/`or` are the same operations.
-- Function names are matched case-insensitively; parameter names are **case sensitive** (as in the program).
+- Function names are matched case-insensitively; parameter names are **case sensitive** (our rule).
 - `yes`/`no` (TR: `evet`/`hayır`) are Boolean literals.
 
 ### 3.2 Values and dimensions
@@ -479,7 +479,7 @@ Original layout and look (do not imitate any program's ribbon, palette or icons)
   (refused with the list of dependants); grids list with rename.
 - Language: every string from strings.js; parameter labels translated; numbers formatted with core/units.js (TR
   decimal comma in fields; formulas use a decimal point, §3.1, and the formula field says so).
-- No "BimApp"/"Vendor" anywhere in bim/public (brand test). Page title: the working name only.
+- No other program's name anywhere under bim/ (brand test). Page title: the working name only.
 
 ## 9. Library (`app/library.js`)
 
@@ -506,13 +506,13 @@ steel, insulation, gypsum board (names TR/EN).
 | file.test.mjs | toJSON → fromJSON round trip deep-equal; NOT_OURS, TOO_NEW, INVALID paths; derived values not stored |
 | ifc.test.mjs | example project → counts of each entity/relationship in ifc-map.md; Pset names and the listed properties only; type vs occurrence placement of properties; layer set thickness sums; STEP syntax sanity (every `#n=` once, references resolve, header IFC4); same GlobalIds on re-export |
 | i18n.test.mjs | every strings.js key in tr and en; every param key and message key used in code has a label |
-| brand.test.mjs | no `bimapp`/`vendor` (any case) in any file under bim/public (excluding a `lessons/` folder if lessons are ever served from it) |
+| brand.test.mjs | none of the words of brand-words.mjs in any file or file name under bim/ (vendor files: names only) |
 | licenses.test.mjs | every file in bim/public/vendor has its licence file and an entry on licenses/index.html |
 | objectives.test.mjs | objectives.json is valid; every `inP1: true` id appears in `bim/tests/coverage.json` mapped to at least one test name that exists |
 | core-sync.test.mjs | (exists) |
 | browser: bim/tests/bench/smoke.mjs | with 3d/tests/bench/chrome.mjs, `node --experimental-websocket`, own php server on a port in 8270–8289: load (TR and EN), no console errors, draw 4 walls, a door, a floor, a room; edit the wall type's layer → all walls thicker in 3D; duplicate type; export IFC (text starts with ISO-10303-21) |
 
-`coverage.json` maps each inP1 objective to tests, e.g. `"2.4.c": ["model.test.mjs#duplicateType", "walls.test.mjs#layers"]`.
+`coverage.json` maps each inP1 objective to tests, e.g. `"K12.c": ["model.test.mjs#duplicateType", "walls.test.mjs#layers"]`.
 
 ## 11. Order of work (suggested)
 
@@ -529,7 +529,7 @@ section for P1 and a coverage pass over objectives.json.
 - Tags (beyond the plain room label), dimensions and dimensional constraints, text, leaders, detail lines and
   components, regions, insulation symbol, schedules, sheets, title blocks, revisions, PDF/DXF output — P2.
 - Modify tools other than move/copy/rotate: trim/extend, split, align, offset, mirror, array, scale, pin,
-  paste aligned (P1.5). Alt and PageUp have no job (what they do in BimApp is UNVERIFIED, behaviour-map.md §10);
+  paste aligned (P1.5). Alt and PageUp have no job (behaviour-map.md §10);
   Esc, Shift, Tab and Space are in (p1b).
 - True curved walls (an arc is kept as straight pieces of at most 15°: a curved wall is a chain of short straight
   walls, app/sketch.js); stacked walls, curtain walls, wall profile edits, regions, variable layers,
@@ -545,9 +545,9 @@ section for P1 and a coverage pass over objectives.json.
 - Stairs other than straight (L, U, spiral, sketched), multistory stairs, stair supports; ramp landings and
   ramp boundaries other than a straight rectangle (p1b: start edge + far edge); railing baluster patterns, railing types per segment.
 - In-place families; a family editor with geometry (reference planes, constraints, nested families); global,
-  shared and project parameters; text formulas; `log`, `ln`, `exp`; `<=`/`>=` (the program does not have them either).
+  shared and project parameters; text formulas; `log`, `ln`, `exp`; `<=`/`>=` (rejected, our rule).
 - Phases, design options, groups, links, worksharing, areas and area plans, room volume settings, materials with
   appearance assets, rendering, topography, structural and MEP elements.
-- IFC import; RVT/RFA/RTE files (never).
+- IFC import; closed vendor file formats (never).
 - Mobile layout; collaboration; accounts; server side.
 - Deployment (bim.compu.tr route, DNS) — separate step, see bim/README.md.

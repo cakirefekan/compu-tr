@@ -1,19 +1,19 @@
-// IFC4 checks for the mirror tasks of lessons 05, 06 and 07 (bim/lessons/05-columns-edit, 06-stairs-ramps-railings,
+// IFC4 checks for the tasks of lessons 05, 06 and 07 (bim/lessons/05-columns-edit, 06-stairs-ramps-railings,
 // 07-rooms-materials). Pure JS, no DOM: runs in node and in the browser, like ifccheck.js, whose reader and model it
 // uses and whose shape it keeps:
 //
 //   modelB(step)                 -> ifcModel(step) plus columns (plan centre, turn, height), stairs, ramps, railings
 //                                   (with the parts they aggregate), and the materials of every element and type
-//   checkMirror05/06/07(text, expect) -> {ok, results: [{id, ok, severity, msg: {tr, en}}], facts, model}
+//   checkTask05/06/07(text, expect) -> {ok, results: [{id, ok, severity, msg: {tr, en}}], facts, model}
 //   checkLessonB(text, expect)   -> the check for expect.lesson
-//   MIRROR_05, MIRROR_06, MIRROR_07 -> what each mirror task asks for (the lessons' expect.json hold the same values;
-//                                   bim/tests/lesson-b-checks.test.mjs keeps them equal)
+//   TASK_05, TASK_06, TASK_07 -> what each task asks for (the check page and each lesson's check.mjs
+//                                   use these; bim/tests/lesson-b-checks.test.mjs)
 //   report(result, lang)         -> plain text, one line per check (ifccheck.js)
 //
 // Attribute positions (0-based here; the documentation counts from 1) were read on 2026-12-28 in the IFC4 ADD2 TC1
-// documentation, standards.buildingsmart.org; the pages are listed in each lesson's sources.md, section C.
-// Lengths in cm, areas in m². What another program writes for these elements was not confirmed on a page, so a check
-// that depends on it (a property set, a turn, a height) is a warning, never an error.
+// documentation, standards.buildingsmart.org (bim/docs/ifc-map.md).
+// Lengths in cm, areas in m². IFC writers differ in what they write for these elements, so a check that depends on
+// such a choice (a property set, a turn, a height) is a warning, never an error.
 //
 // This file is part of the tool's site: it never names a particular program (bim/tests/brand.test.mjs).
 import { readStep, ifcModel, report } from "./ifccheck.js";
@@ -194,7 +194,7 @@ const distances = (pts) => { const d = []; for (let i = 0; i < pts.length; i++) 
 
 // ---------- lesson 05: columns on a grid, copied and turned ----------
 
-export const MIRROR_05 = {
+export const TASK_05 = {
   lesson: "05-columns-edit",
   columnType: "L05-COL",             // the columns' type name contains this code
   columns: 6,
@@ -206,7 +206,7 @@ export const MIRROR_05 = {
   grids: ["1", "2", "3", "A", "B"],
 };
 
-export function checkMirror05(text, expect = MIRROR_05) {
+export function checkTask05(text, expect = TASK_05) {
   const { results, add, M } = begin(text);
   if (!M) return finish(results, M);
   const cols = M.columns.filter(c => typeHas(c, expect.columnType));
@@ -259,17 +259,17 @@ export function checkMirror05(text, expect = MIRROR_05) {
 
 // ---------- lesson 06: a stair, a ramp, railings ----------
 
-export const MIRROR_06 = {
+export const TASK_06 = {
   lesson: "06-stairs-ramps-railings",
   stairs: 1, risers: 17, riserHeight: 17.65, treadDepth: 28, stairRise: 300,
   ramps: 1, rampRise: 50,
-  // five railings; fewer than three is an error, three or four a warning (how another program splits a stair's
-  // railings into objects was not confirmed on a page)
+  // five railings; fewer than three is an error, three or four a warning (IFC writers differ in how they split a
+  // stair's railings into objects)
   railingType: "L06-RAIL", railings: 5, railingsAtLeast: 3, railingHeight: 100,
   tolerance: 2,
 };
 
-export function checkMirror06(text, expect = MIRROR_06) {
+export function checkTask06(text, expect = TASK_06) {
   const { results, add, M } = begin(text);
   if (!M) return finish(results, M);
   const T = expect.tolerance, near = (a, b, t = T) => a != null && Math.abs(a - b) <= t;
@@ -321,7 +321,7 @@ export function checkMirror06(text, expect = MIRROR_06) {
 
 // ---------- lesson 07: a room separation line, materials ----------
 
-export const MIRROR_07 = {
+export const TASK_07 = {
   lesson: "07-rooms-materials",
   wallType: "L07-WALL", walls: 4, layers: [2, 19, 2], layerTolerance: 0.1,
   interiorMaterial: ["l07-gypsum", "gypsum", "alçı"],   // the interior layer's material name contains one of these
@@ -335,7 +335,7 @@ export const MIRROR_07 = {
   doorType: "L07-DOOR", doorMaterial: ["timber", "wood", "ahşap", "l07-wood"],
 };
 
-export function checkMirror07(text, expect = MIRROR_07) {
+export function checkTask07(text, expect = TASK_07) {
   const { results, add, M } = begin(text);
   if (!M) return finish(results, M);
   // the wall type and the material of its interior layer
@@ -359,7 +359,7 @@ export function checkMirror07(text, expect = MIRROR_07) {
   }
   // the rooms
   const withArea = M.spaces.filter(sp => sp.quantities.NetFloorArea);
-  if (!M.spaces.length) add("rooms", false, "Dosyada mekan (IfcSpace) yok. Odaları yerleştirdiniz mi?", "There is no space (IfcSpace) in the file. Did you place the rooms?");
+  if (!M.spaces.length) add("rooms", false, "Dosyada mekan (IfcSpace) yok. Mahalleri yerleştirdiniz mi?", "There is no space (IfcSpace) in the file. Did you place the rooms?");
   else if (!withArea.length) add("rooms", false, "Mekanlarda alan miktarı (NetFloorArea) yok. Dışa aktarma ayarlarında temel miktarları açın.", "The spaces carry no area quantity (NetFloorArea). Turn on base quantities in the export settings.");
   else {
     if (M.spaces.length !== expect.rooms.length) {
@@ -390,9 +390,9 @@ export function checkMirror07(text, expect = MIRROR_07) {
   return finish(results, M);
 }
 
-export const MIRRORS_B = { "05-columns-edit": [checkMirror05, MIRROR_05], "06-stairs-ramps-railings": [checkMirror06, MIRROR_06], "07-rooms-materials": [checkMirror07, MIRROR_07] };
+export const TASKS_B = { "05-columns-edit": [checkTask05, TASK_05], "06-stairs-ramps-railings": [checkTask06, TASK_06], "07-rooms-materials": [checkTask07, TASK_07] };
 export function checkLessonB(text, expect) {
-  const m = MIRRORS_B[expect?.lesson]; if (!m) throw new Error("no check for lesson " + (expect && expect.lesson));
+  const m = TASKS_B[expect?.lesson]; if (!m) throw new Error("no check for lesson " + (expect && expect.lesson));
   return m[0](text, { ...m[1], ...expect });
 }
 

@@ -3,7 +3,7 @@ lesson: 07-rooms-materials
 kind: tutorial
 lang: en
 title: "Two rooms without a wall between them, and materials"
-objectives: [2.4.d, 1.7.d, 2.4.b]
+objectives: [K12.d, K07.d, K12.b]
 minutes: 40
 tool: bim.compu.tr
 ---
@@ -14,7 +14,8 @@ In this lesson you build a 10 × 6 metre box whose walls are plastered outside a
 one layer of the wall type gets another material. Inside it you make a living room and a kitchen with no wall between
 them, only a room separation line. Last, a door of its own type gets a timber material.
 
-Keep to the same sizes: the mirror task (5-mirror-task.md) checks the rooms' areas and the materials.
+Keep to the same sizes: at the end you export the model, and the lesson file check reads the rooms' areas and the
+materials.
 
 You need: a browser tab with bim.compu.tr. Time: about 40 minutes.
 
@@ -36,13 +37,6 @@ bottom of the project tree you see the project's materials: **Concrete**, **Bric
 Only that layer changed: the outside of the wall is still plaster. A material can belong to a whole element or to one
 part of it; for a layered wall, each layer is a part.
 
-> **In BimApp this is called…** applying a material by element parameter. Vendor lists three cases: an instance
-> material parameter is changed in the Properties palette; a type material parameter after *Edit Type*; and "If the
-> material is a physical parameter : (for example, if the element is wall)" you open the type's *Structure* (*Edit
-> Assembly*) and change the *Material* column of that layer. A material is picked in the *Material Browser*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 3. The walls
 
 1. Choose **Wall**, the **Rectangle** mode, type **Basic wall: L07-WALL**.
@@ -59,14 +53,6 @@ part of it; for a layered wall, each layer is a part.
    because a room separation line bounds rooms like a wall does, though it is not a wall and has no thickness.
 4. Choose **Room** and click at (800, 300). The new room's **Number** is `2` by itself; set its **Name** to
    `Kitchen`. Its **Area**: about **22.42 m²**, (988.5 − 600) × 577 cm. The two rooms add up to the first one.
-
-> **In BimApp this is called…** a *Room Separation Line* (Architecture tab › Room & Area › Room drop-down). It is for
-> places "When room-bounding elements do not exist at the desired boundary of a room"; "Room separation lines are
-> room-bounding." If the space already has a room, its boundaries adjust to the new line. Vendor example: a dining
-> area within a living room, where a wall between them is not wanted.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 5. Move the line, and take it back
 
@@ -88,19 +74,13 @@ The door's material is a type value: every door of **L07-DOOR** is timber, doors
 tool the built-in materials of doors, windows, columns, stairs, ramps and railings are all type parameters; to give one
 element another material, give it another type.
 
-> **In BimApp this is called…** a material type parameter: *Edit Type*, then the parameter under *Materials and
-> Finishes*, a material from the *Material Browser*. Inside a family, materials are linked to family parameters, and
-> you choose whether that parameter is an instance or a type parameter. A new material is made in the *Material
-> Browser* (Manage tab › *Materials*); Vendor recommends duplicating a similar one.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 7. Save and export IFC4
 
 **Save**, **Download IFC**. In the IFC file the wall type's layer set lists Plaster, Brick and Gypsum board; the door
 type carries Timber; the two rooms carry their areas. The separation line itself is not written: the rooms' areas are
-what it changed.
+what it changed. Drop the file on the lesson file check page (`app/check/?lesson=07`): it reads the two rooms' areas
+(the line at 6 m), the interior layer's Gypsum board and the door's Timber, and lists what does not match yet. The
+file does not leave your computer.
 
 ## What you learned
 
@@ -108,4 +88,4 @@ what it changed.
 - Both are type values here: changing them changes every element of the type.
 - A room separation line bounds rooms where there is no wall; moving it changes both rooms at once.
 
-Next: recipes (2-how-to.md), the parameters (3-reference.md), why (4-explanation.md), the mirror task (5-mirror-task.md).
+Next: recipes (2-how-to.md), the parameters (3-reference.md) and why (4-explanation.md).

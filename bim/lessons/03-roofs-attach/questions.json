@@ -1,13 +1,13 @@
 {
  "lesson": "03-roofs-attach",
  "note": {
-  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan sayfa) ya da ifc-map.md; 'map' ilgili bölümdür. 'kind: scenario' olanlar birkaç kavramı birleştiren durum sorularıdır.",
-  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (a page opened on 28 December 2026) or ifc-map.md; 'map' is the related section. Those with 'kind: scenario' are situation questions that combine several ideas."
+  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır: aracın kuralları, genel BIM ve IFC kavramları. 'map', kuralın yazılı olduğu behaviour-map.md ya da ifc-map.md bölümüdür.",
+  "en": "The questions are about behaviour and are answered without the software: the tool's rules, general BIM and IFC concepts. 'map' is the section of behaviour-map.md or ifc-map.md where the rule is written."
  },
  "questions": [
   {
    "id": "L03-01",
-   "objective": "1.3.c",
+   "objective": "K03.c",
    "q": {
     "tr": "Dikdörtgen bir izdüşüm çatısında iki karşılıklı uzun kenar eğim veriyor, iki kısa kenar vermiyor. Çatının biçimi ne olur?",
     "en": "On a rectangular footprint roof the two opposite long edges define a slope and the two short ones do not. What form does the roof take?"
@@ -28,15 +28,14 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Eğim veren çizgi çatının yükseldiği kenardır; karşılıklı iki eğim bir mahyada buluşur, eğim vermeyen uçlar düşey kalır. Biçim adları IFC4'ündür (IfcRoofTypeEnum, C2): GABLE_ROOF orta mahyadan iki parça halinde eğimlenir.",
-    "en": "A slope-defining line is an edge the roof rises from; two opposite slopes meet at a ridge and the other ends stay vertical. The form names are IFC4's (IfcRoofTypeEnum, C2): GABLE_ROOF slopes \"in two parts from a central ridge\"."
+    "tr": "Eğim veren kenar çatının yükseldiği kenardır; karşılıklı iki eğim bir mahyada buluşur, eğim vermeyen uçlar düşey kalır. IFC4'te bu GABLE_ROOF'tur.",
+    "en": "A slope-defining edge is one the roof rises from; two opposite slopes meet at a ridge and the other ends stay vertical. In IFC4 this is GABLE_ROOF."
    },
-   "source": "sources.md#A2; sources.md#C2",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-02",
-   "objective": "1.3.c",
+   "objective": "K03.c",
    "q": {
     "tr": "Aynı dikdörtgen çatıda yalnız bir kenar eğim veriyor. Biçim?",
     "en": "On the same rectangular roof only one edge defines a slope. Which form?"
@@ -57,138 +56,133 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Tek bir eğim veren kenar tek eğimli bir yüz verir (IFC'de SHED_ROOF: tek eğimli çatı). (IfcRoofTypeEnum, C2.)",
-    "en": "A single slope-defining edge gives one sloping face (in IFC, SHED_ROOF: a roof having a single slope). (IfcRoofTypeEnum, C2.)"
+    "tr": "Tek bir eğim veren kenar tek eğimli bir yüz verir (IFC4'te SHED_ROOF).",
+    "en": "A single slope-defining edge gives one sloping face (SHED_ROOF in IFC4)."
    },
-   "source": "sources.md#A2; sources.md#C2",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-03",
-   "objective": "1.3.c",
+   "objective": "K03.c",
    "q": {
-    "tr": "BimApp izdüşüm çatısının bir sınır çizgisinin Overhang (saçak) değeri ne zaman kullanılabilir?",
-    "en": "In BimApp, when is a footprint roof boundary line's Overhang available?"
+    "tr": "Araçta bir çatı kenarının Saçak değeri nerede değiştirilir?",
+    "en": "In the tool, where is a roof edge's Overhang changed?"
    },
    "options": {
     "tr": [
-     "Her zaman, her sınır çizgisinde",
-     "Yalnız ekstrüzyon çatısının profilinde",
-     "Yalnız düz bir çatının sınır çizgilerinde",
-     "Yalnız Pick Walls ile yapılan çizgilerde"
+     "Çatı tipinin Tip parametrelerinde",
+     "Biçim bloğunda, o kenarın satırında",
+     "Yalnız Katlar ve akslar penceresinde",
+     "Hiçbir yerde; çatı yapılınca sabittir"
     ],
     "en": [
-     "Always, on every boundary line",
-     "Only on an extrusion roof's profile",
-     "Only on a flat roof's boundary lines",
-     "Only on lines made with Pick Walls"
+     "In the roof type's Type parameters",
+     "In the Shape block, on that edge's row",
+     "Only in the Levels and grids window",
+     "Nowhere; it is fixed once the roof is made"
     ]
    },
-   "answer": 3,
+   "answer": 1,
    "why": {
-    "tr": "Overhang çizginin ilişkili duvarından yatay kaçıklığıdır ve yalnız duvar seçilince kullanılır.",
-    "en": "Overhang is the line's horizontal offset from its associated wall and is available only when picking walls."
+    "tr": "Her kenarın Eğim verir, Eğim ve Saçak değerleri Biçim bloğundadır; Duvarlardan kipinde planın üstündeki Saçak hepsine birden verilir.",
+    "en": "Each edge's Defines slope, Slope and Overhang are in the Shape block; in the From walls mode the Overhang above the plan sets them all at once."
    },
-   "source": "sources.md#A2",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-04",
-   "objective": "1.3.c",
+   "objective": "K03.c",
    "q": {
-    "tr": "BimApp duvarları seçerek çatı yaparken Extend into wall (to core) işaretli. Saçak nereden ölçülür?",
-    "en": "Making a roof by picking walls in BimApp, Extend into wall (to core) is selected. Where is the overhang measured from?"
+    "tr": "Duvarlardan çatı yaparken Duvarın çekirdeğine kadar uzat işaretli. Saçak nereden ölçülür?",
+    "en": "Making a roof From walls, Extend into the wall, to its core is ticked. Where is the overhang measured from?"
    },
    "options": {
     "tr": [
-     "Duvarın dış bitmiş (sıva) yüzünden",
-     "Duvarın orta çizgisinden",
-     "Duvarın dış çekirdek yüzünden",
+     "Duvarın dış bitmiş yüzünden",
+     "Duvarın konum çizgisinden",
+     "Çekirdeğin dış yüzünden",
      "Duvarın iç yüzünden"
     ],
     "en": [
-     "The wall's exterior finish face",
-     "The wall's centre line",
-     "The wall's exterior core face",
-     "The wall's interior face"
+     "The wall's outer finish face",
+     "The wall's location line",
+     "The outer face of the core",
+     "The wall's inner face"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Bu seçenek saçağı çatı kenarından dış çekirdek yüzüne ölçer; varsayılan dış bitmiş yüzdür.",
-    "en": "The option measures the overhang from the roof edge to the exterior core face; the default is the exterior finish face."
+    "tr": "Kutu işaretliyken kenarlar çekirdeğin dış yüzünden başlar; aracın varsayılanı dış bitmiş yüzdür (öğreticide 2 cm sıva farkı).",
+    "en": "With the box ticked the edges start from the core's outer face; the tool's default is the outer finish face (2 cm of plaster apart in the tutorial)."
    },
-   "source": "sources.md#A2",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-05",
-   "objective": "1.3.c",
+   "objective": "K03.c",
    "q": {
-    "tr": "Dört eğim veren kenarı olan bir çatının Slope (eğim) örnek özelliğini 30°'den 35°'ye çıkarıyorsunuz. Ne olur?",
-    "en": "You change the Slope instance property of a roof with four slope-defining edges from 30° to 35°. What happens?"
+    "tr": "Dört eğim veren kenarı olan bir çatının Eğim örnek parametresini 30°'den 35°'ye çıkarıyorsunuz. Ne olur?",
+    "en": "You change the Slope instance parameter of a roof with four slope-defining edges from 30° to 35°. What happens?"
    },
    "options": {
     "tr": [
      "Yalnız ilk çizilen kenarın eğimi değişir",
-     "Eğim veren bütün çizgiler 35° olur",
-     "Önce çatının çizim kipine girmek gerekir",
+     "Eğim veren bütün kenarlar 35° olur",
+     "Önce çatının biçimini yeniden çizmek gerekir",
      "Çatı düzenlenene dek düz olur"
     ],
     "en": [
      "Only the first edge drawn changes its slope",
-     "Every slope-defining line becomes 35°",
-     "You must enter sketch mode first",
+     "Every slope-defining edge becomes 35°",
+     "You must sketch the roof's shape again first",
      "The roof becomes flat until it is edited again"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Çatının Slope'u eğim veren çizginin değerini çizimi düzenlemeden değiştirir.",
-    "en": "The roof's Slope changes the value of the slope-defining lines without the need to edit the sketch."
+    "tr": "Çatının kendi Eğim'i eğim veren bütün kenarlara birden verilir; tek bir kenar Biçim bloğunda ayrıca değiştirilebilir.",
+    "en": "The roof's own Slope sets every slope-defining edge at once; one edge can still be changed alone in the Shape block."
    },
-   "source": "sources.md#A3",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-06",
-   "objective": "1.3.c",
+   "objective": "K03.c",
    "q": {
-    "tr": "BimApp bir izdüşüm çatısını en alt seviyede eklemeye çalışıyorsunuz. Ne olur?",
-    "en": "In BimApp you try to add a footprint roof on the lowest level. What happens?"
+    "tr": "Araçta duvarlardan yapılan bir çatı hangi yüksekliğe oturur?",
+    "en": "In the tool, at what height does a roof made from walls sit?"
    },
    "options": {
     "tr": [
-     "Bir pencere onu üst seviyeye taşımayı önerir",
-     "Hiçbir şey; çatı en alt seviyede kalır",
-     "Bir uyarı çıkar ve çatı silinir",
-     "BimApp çatıyı o seviyede bir döşemeye çevirir"
+     "Duvarların üstüne, Kat 1'e",
+     "Plandaki seviyenin tam üstüne, ±0'a",
+     "Duvarların ortasına, 150 cm'ye",
+     "Projenin en yüksek seviyesinin 1 m üstüne"
     ],
     "en": [
-     "A dialog offers to move it to a higher level",
-     "Nothing; the roof stays on the lowest level",
-     "The roof is deleted after a warning appears",
-     "BimApp turns the roof into a floor on that level"
+     "On the walls' top, on Level 1",
+     "Right on the plan's level, at ±0",
+     "Halfway up the walls, at 150 cm",
+     "1 m above the project's highest level"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Yardım: en alt seviyede bir iletişim kutusu çatıyı daha yüksek bir seviyeye taşımayı önerir.",
-    "en": "The help: on the lowest level a dialog prompts you to move it to a higher level."
+    "tr": "Duvarlardan yapılan çatı duvarların üstüne oturur; öğreticide Taban seviyesi Kat 1 ve Alt kaçıklık 0 okudunuz.",
+    "en": "A roof made from walls sits on the walls' top; in the tutorial you read Bottom level Level 1 and Base offset 0."
    },
-   "source": "sources.md#A1",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-07",
-   "objective": "1.3.c",
+   "objective": "K03.c",
    "q": {
     "tr": "bim.compu.tr'de kırma çatının iki kısa kenarının eğimini kaldırıp beşiğe çeviriyorsunuz; bütün yüzler 30°. Çatının (eğimli) alanı ne olur?",
     "en": "In bim.compu.tr you turn a hip roof into a gable by clearing the slope on its two short edges; every face is at 30°. What happens to the roof's (sloping) area?"
    },
    "options": {
     "tr": [
-     "İki alınlık üçgeni kadar büyür",
+     "İki alınlık üçgeni kadar büyür, artar",
      "İki kırma ucu kadar küçülür",
      "Alınlık uçlarında sıfır olur",
      "Değişmez: alan = plan ÷ cos(eğim)"
@@ -205,41 +199,39 @@
     "tr": "Bütün yüzler aynı eğimde ve plan aynı olduğu için alan aynıdır (öğreticide 77,06 m²).",
     "en": "With every face at the same slope over the same plan, the area is the same (77.06 m² in the tutorial)."
    },
-   "source": "sources.md#T2",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-08",
-   "objective": "1.1.c",
+   "objective": "K01.c",
    "q": {
-    "tr": "BimApp bir duvarın üstü hangisine bağlanamaz (Attach Top/Base sayfasına göre)?",
-    "en": "In BimApp, according to the Attach Top/Base page, which can a wall's top not be attached to?"
+    "tr": "Araçta bir duvarın üstü bunlardan hangisine bağlanamaz?",
+    "en": "In the tool, which of these can a wall's top not be attached to?"
    },
    "options": {
     "tr": [
-     "Bir çatı",
-     "Bir tavan",
-     "Bir kapı",
-     "Bir referans düzlemi"
+     "Bir çatıya",
+     "Bir asma tavana",
+     "Bir kapıya",
+     "Bir döşemeye"
     ],
     "en": [
      "A roof",
      "A ceiling",
      "A door",
-     "A reference plane"
+     "A floor"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Öteki eleman bir döşeme, çatı, tavan, referans düzlemi ya da üstteki/alttaki başka bir duvar olabilir.",
-    "en": "The other element can be a floor, a roof, a ceiling, a reference plane, or another wall above or below."
+    "tr": "Duvar yalnız bir döşemeye, tavana ya da çatıya bağlanır; başkası \"Duvar yalnız bir döşemeye, tavana ya da çatıya bağlanır\" diye reddedilir.",
+    "en": "A wall attaches only to a floor, ceiling or roof; anything else is refused with \"A wall attaches only to a floor, ceiling or roof\"."
    },
-   "source": "sources.md#A4",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-09",
-   "objective": "1.1.c",
+   "objective": "K01.c",
    "q": {
     "tr": "Üstü beşik çatıya bağlı bir alınlık duvarı var. Çatının eğimini artırıyorsunuz. Duvar ne olur?",
     "en": "A gable wall's top is attached to the roof. You make the roof steeper. What happens to the wall?"
@@ -260,73 +252,70 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Bağlı duvarın yüksekliği bağlandığı elemanın sınırına uyacak biçimde gerektiği kadar artar ya da azalır.",
-    "en": "An attached wall's height increases or decreases as necessary to match the element it is attached to."
+    "tr": "Bağlı duvarın üstü çatının alt yüzüdür; çatı değişince duvar da değişir (öğreticide 35°'de 25,42 m²).",
+    "en": "An attached wall's top is the roof's underside; when the roof changes, the wall does too (25.42 m² at 35° in the tutorial)."
    },
-   "source": "sources.md#A4",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-10",
-   "objective": "1.1.c",
+   "objective": "K01.c",
    "q": {
-    "tr": "BimApp bir duvarın Top is Attached özelliğine 'evet' yazıp duvarı bağlayabilir misiniz?",
-    "en": "In BimApp, can you attach a wall by typing yes into its Top is Attached property?"
+    "tr": "Bir duvarı Üstü bağlı parametresine evet yazarak bağlayabilir misiniz?",
+    "en": "Can you attach a wall by typing yes into its Top attached parameter?"
    },
    "options": {
     "tr": [
-     "Hayır: salt okunur; Attach Top/Base",
-     "Evet; 'evet' yazınca üstü bağlanır",
-     "Yalnız duvarın tip özelliklerinde",
+     "Hayır: salt okunur; Bağlantı bloğu kullanılır",
+     "Evet; evet yazmak duvarın üstünü çatıya bağlar",
+     "Yalnız duvarın Tip düzenleyicisinde, tipte",
      "Yalnız bir duvar listesinin hücresinde"
     ],
     "en": [
-     "No: it is read-only; use Attach Top/Base",
-     "Yes; typing yes attaches the top to the roof",
-     "Only in the wall's type properties dialog",
+     "No: it is read-only; use the Attachment block",
+     "Yes; typing yes attaches the wall's top to the roof",
+     "Only in the wall's Type editor",
      "Only in a cell of a wall schedule"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Top is Attached duvarın üstünün bağlı olup olmadığını gösterir ve salt okunurdur.",
-    "en": "Top is Attached indicates whether the wall top is attached and is read-only."
+    "tr": "Üstü bağlı yalnız bağlantıyı gösterir; bağlamak Bağlantı bloğundaki Üstü şuna bağlı listesinden yapılır.",
+    "en": "Top attached only shows the attachment; attaching is done with the Top attached to list in the Attachment block."
    },
-   "source": "sources.md#A5",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-11",
-   "objective": "1.1.c",
+   "objective": "K01.c",
    "q": {
-    "tr": "Bir duvarın üstünü çatıdan çözmek (Detach) için BimApp ne kullanılır?",
-    "en": "In BimApp, what releases a wall's top from a roof?"
+    "tr": "Araçta bir duvarın üstünü çatıdan ne çözer?",
+    "en": "In the tool, what releases a wall's top from a roof?"
    },
    "options": {
     "tr": [
-     "İkisine Unjoin Geometry uygulamak",
-     "Duvarı silip yeniden çizmek",
      "Çatının eğimini sıfıra indirmek",
-     "Detach Top/Base ya da Detach All"
+     "Duvarı silip aynı yere yeniden çizmek",
+     "Duvarın Üst seviye'sini değiştirmek",
+     "Üstü şuna bağlı'da — ya da Hepsini ayır"
     ],
     "en": [
-     "Unjoin Geometry on the two",
-     "Deleting and redrawing the wall",
-     "Setting the roof's slope to zero",
-     "Detach Top/Base (or Detach All)"
+     "Setting the roof's slope down to zero",
+     "Deleting the wall and drawing it again",
+     "Changing the wall's Top level",
+     "— in Top attached to, or Detach all"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Detach Top/Base seçilen elemanlardan, Detach All hepsinden çözer.",
-    "en": "Detach Top/Base detaches from the picked elements, Detach All from all of them."
+    "tr": "— seçmek bağı çözer; birden çok öge varsa her birinin ayır düğmesi ve Hepsini ayır vardır.",
+    "en": "Choosing — releases it; with several hosts each has its own detach, and Detach all frees them all."
    },
-   "source": "sources.md#A4",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-12",
-   "objective": "1.1.c",
+   "objective": "K01.c",
    "q": {
     "tr": "bim.compu.tr'de üstü çatıya bağlı bir duvarı çözüyorsunuz (Üstü şuna bağlı: —). Duvar nereye iner?",
     "en": "In bim.compu.tr you detach a wall whose top was attached to a roof (Top attached to: —). Where does its top go?"
@@ -350,141 +339,136 @@
     "tr": "Bağlama seviye kısıtını silmez; çözülünce duvar ona döner.",
     "en": "Attaching does not remove the level constraint; detached, the wall returns to it."
    },
-   "source": "sources.md#T3",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-13",
-   "objective": "1.1.c",
+   "objective": "K01.c",
    "q": {
-    "tr": "BimApp eğik bir duvarı bir çatıya bağlamak için hangi koşul gerekir?",
-    "en": "In BimApp, what is needed to attach a slanted wall to a roof?"
+    "tr": "Bir duvarın üstü iki çatıya bağlı ve iki çatı duvarın bir kısmında örtüşüyor. Araçta o kısım hangisini izler?",
+    "en": "A wall's top is attached to two roofs, and the two overlap over part of the wall. In the tool, which does that part follow?"
    },
    "options": {
     "tr": [
-     "Duvar önce düşey bir duvar yapılmalıdır",
-     "Yukarıdan bakınca çatı duvarı tümüyle örter",
-     "Çatı duvarın üstünde düz bir çatı olmalı",
-     "Duvar bir döşemeye de bağlanmalıdır"
+     "Önce bağlanan çatıyı",
+     "Alçak olan çatıyı",
+     "Yüksek olan çatıyı",
+     "Hiçbirini; duvar uyarı verir"
     ],
     "en": [
-     "The wall must first be made vertical",
-     "From above, the roof covers the wall fully",
-     "The roof must be flat over the wall",
-     "The wall must also be attached to a floor"
+     "The roof attached first",
+     "The lower roof",
+     "The higher roof",
+     "Neither; the wall warns"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Eğik duvarda hedef eleman yukarıdan bakılınca duvarı tümüyle örtmelidir.",
-    "en": "For a slanted wall, the target element must cover the wall entirely as viewed from above."
+    "tr": "Üstün her parçası altında kaldığı ögeyi izler; iki öge örtüşürse alçak olanı izler (aracın kuralı).",
+    "en": "Each part of the top follows the host it lies under; where two hosts overlap it follows the lower one (the tool's rule)."
    },
-   "source": "sources.md#A4",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-14",
-   "objective": "1.3.d",
+   "objective": "K03.d",
    "q": {
-    "tr": "BimApp bir çatı ya da döşeme sınırı çizerken çizgi çizmek dışında ne yapabilirsiniz?",
-    "en": "In BimApp, sketching a roof or floor boundary, what can you do besides drawing lines?"
+    "tr": "Araçta bir çatının sınırını çizmekten başka hangi yollarla yaparsınız?",
+    "en": "In the tool, besides drawing, how else can you make a roof's boundary?"
    },
    "options": {
     "tr": [
-     "Duvar, çizgi ya da kenar seçmek",
-     "Çizgi çizmekten başka hiçbir şey",
-     "Yalnız dışarıdan bir DWG çizgisi almak",
-     "Yalnız köşe sayılarını yazmak"
+     "Duvarlardan ya da Çizgi seç ile",
+     "Hiçbir yolla; yalnız çizilir",
+     "Planın bir fotoğrafını izleyerek",
+     "Yalnız köşe koordinatlarını yazarak"
     ],
     "en": [
-     "Pick walls, lines or edges",
-     "Nothing but draw lines",
-     "Only import a DWG outline",
-     "Only type the corner numbers"
+     "From walls, or with Pick lines",
+     "No way; it can only be drawn",
+     "By tracing a photo of the plan",
+     "Only by typing the corners' coordinates"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Çizerken çizgi çizilebilir ya da bir Pick (Walls, Lines, Edges) seçeneği kullanılabilir.",
-    "en": "You can either draw sketch lines or use a Pick (Walls, Lines, Edges) option when sketching."
+    "tr": "Çatı Dikdörtgen ve Çokgen ile çizilir, Duvarlardan yapılır ya da Çizgi seç ile aks, duvar ve döşeme çizgilerinden seçilir.",
+    "en": "A roof is drawn with Rectangle and Polygon, made From walls, or picked from grid, wall and slab lines with Pick lines."
    },
-   "source": "sources.md#A6",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-15",
-   "objective": "1.3.d",
+   "objective": "K03.d",
    "q": {
-    "tr": "BimApp bir döşemeyi duvarları seçerek çizerken Extend into wall (to core) ne yapar?",
-    "en": "In BimApp, sketching a floor by picking walls, what does Extend into wall (to core) do?"
+    "tr": "Döşemeyi Duvarlardan yaparken Duvarın çekirdeğine kadar uzat ne yapar?",
+    "en": "Making a floor From walls, what does Extend into the wall, to its core do?"
    },
    "options": {
     "tr": [
-     "Duvarın tabanını döşemeye bağlar",
-     "Duvarı döşeme kenarına uzatır",
+     "Duvarın altını döşemeye bağlar",
+     "Duvarı döşemenin kenarına kadar uzatır",
      "Döşemeyi duvarın üstüne taşır",
-     "Kaçıklığı çekirdekten ölçer"
+     "Kenarları çekirdekten başlatır"
     ],
     "en": [
      "It attaches the wall's base to the floor",
      "It lengthens the wall to the floor edge",
      "It moves the floor onto the wall's top",
-     "It measures the offset from the core"
+     "Edges start at the core's outer face"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Duvar seçerken bu seçenek kaçıklığı duvarın çekirdeğinden ölçer.",
-    "en": "When picking walls, the option measures the offset from the wall's core."
+    "tr": "Kutu, duvarlardan alınan kenarların dış bitmiş yüzden değil çekirdeğin dış yüzünden başlamasını sağlar.",
+    "en": "The box makes the edges taken from walls start at the core's outer face instead of the outer finish face."
    },
-   "source": "sources.md#A8",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-16",
-   "objective": "1.3.d",
+   "objective": "K03.d",
    "q": {
-    "tr": "BimApp 3 noktalı bir yay çizerken Shift'e basılı tutmak yayı nasıl sınırlar?",
-    "en": "In BimApp, what does holding Shift do to a 3-point arc you are sketching?"
+    "tr": "Bir çatıyı yaptıktan sonra Biçim bloğunda bir köşeyi silerseniz ne olur?",
+    "en": "After making a roof, what happens if you remove a corner in its Shape block?"
    },
    "options": {
     "tr": [
-     "Hiç etkilemez; Shift yaylarda işlemez",
-     "Yayı kapalı tam bir daireye çevirir",
-     "Yayı 90, 180 ya da 270 dereceyle sınırlar",
-     "Yayı siler ve çizimi yeniden başlatır"
+     "Çatı silinir",
+     "Hiçbir şey; köşeler silinemez",
+     "Sınır o köşesiz yeniden kurulur",
+     "Yalnız planda kaybolur, 3B'de kalır"
     ],
     "en": [
-     "Nothing; Shift has no effect on arcs",
-     "It turns the arc into a full circle",
-     "It limits it to 90, 180 or 270 degrees",
-     "It deletes the arc and starts again"
+     "The roof is deleted",
+     "Nothing; corners cannot be removed",
+     "The boundary is rebuilt without it",
+     "It goes from the plan only, not 3D"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Shift 2 ve 3 noktalı yayları 90, 180 ya da 270 dereceyle sınırlar.",
-    "en": "Shift limits 2-point and 3-point arcs to 90, 180 or 270 degrees."
+    "tr": "Biçim bloğu sınırın köşelerini değiştirmeye, eklemeye ve silmeye izin verir; çatı yeni sınırla yeniden kurulur.",
+    "en": "The Shape block lets you change, add or remove the boundary's corners; the roof is rebuilt from the new boundary."
    },
-   "source": "sources.md#A6",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-17",
-   "objective": "1.3.d",
+   "objective": "K03.d",
    "q": {
     "tr": "bim.compu.tr'de bir çatıyı Duvarlardan kipinde kapalı bir halkanın tek bir duvarına tıklayarak yaptınız. Araç ne yaptı?",
     "en": "In bim.compu.tr you made a roof in the From walls mode by clicking one wall of a closed ring. What did the tool do?"
    },
    "options": {
     "tr": [
-     "Yalnız o tek duvarın üstüne çatı koydu",
+     "O tek duvarın üstüne çatı koydu",
      "Halkayı izleyip kapalı sınırı yaptı",
      "Hata verdi: her duvara tıklamak gerekir",
      "Her duvar için ayrı bir çatı yaptı"
     ],
     "en": [
-     "It put a roof over that one wall only",
+     "It put a roof over that one wall",
      "It followed the ring and made the closed boundary",
      "It gave an error: every wall must be clicked",
      "It made one separate roof for each wall"
@@ -492,15 +476,14 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Tıklanan duvardan zincir izlenir (her uç tam bir başka duvarla buluşmalı); BimApp Tab zincirler arasında geçer.",
-    "en": "The chain is followed from the clicked wall (each end meeting exactly one other wall); in BimApp, Tab toggles chains."
+    "tr": "Tıklanan duvardan zincir izlenir (her uç tam bir başka duvarla buluşmalı); Tab zincir ile tek duvar arasında geçer.",
+    "en": "The chain is followed from the clicked wall (each end meeting exactly one other wall); Tab switches between the chain and one wall."
    },
-   "source": "sources.md#T1",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-18",
-   "objective": "1.3.d",
+   "objective": "K03.d",
    "q": {
     "tr": "bim.compu.tr'de bir çatıyı yerleştirdikten sonra bir köşesini 50 cm kaydırmak istiyorsunuz. Nerede?",
     "en": "In bim.compu.tr, after placing a roof you want to move one of its corners by 50 cm. Where?"
@@ -521,31 +504,30 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Biçim bloğu sınırın köşelerini değiştirmeye, eklemeye ve silmeye izin verir.",
-    "en": "The Shape block lets you change, add or remove the boundary's corners."
+    "tr": "Biçim bloğu sınırın köşelerini değiştirmeye, eklemeye ve silmeye izin verir; köşe planda tutamağıyla da sürüklenir.",
+    "en": "The Shape block lets you change, add or remove the boundary's corners; a corner can also be dragged by its handle in the plan."
    },
-   "source": "sources.md#T1",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-19",
-   "objective": "1.3.c",
+   "objective": "K03.c",
    "kind": "scenario",
    "q": {
-    "tr": "Senaryo: 10 × 7 m'lik bir evde mimar kısa cephelerde alınlık, uzun cephelerde 60 cm saçak istiyor; saçak ölçüsü taşıyıcı duvardan verilmiş (sıvası hariç). Duvarları seçerek çatı yaparken ayarlar?",
-    "en": "Scenario: on a 10 × 7 m house the architect wants gables on the short sides and a 60 cm overhang on the long sides, dimensioned from the structural wall (without its render). Making the roof by picking walls, which settings?"
+    "tr": "Senaryo: 10 × 7 m'lik bir evde mimar kısa cephelerde alınlık, uzun cephelerde 60 cm saçak istiyor; saçak ölçüsü taşıyıcı duvardan verilmiş (sıvası hariç). Duvarlardan çatı yaparken ayarlar?",
+    "en": "Scenario: on a 10 × 7 m house the architect wants gables on the short sides and a 60 cm overhang on the long sides, dimensioned from the structural wall (without its render). Making the roof From walls, which settings?"
    },
    "options": {
     "tr": [
      "Saçak 60, çekirdeğe kapalı; dört kenar da eğim verir",
      "Saçak 60, çekirdeğe açık; hiçbir kenar eğim vermez",
-     "Saçak 0, çekirdeğe açık; yalnız kısa kenarlar eğim verir",
+     "Saçak 0, çekirdeğe açık; kısa kenarlar eğim verir",
      "Saçak 60, çekirdeğe açık; uzun kenarlar eğim verir"
     ],
     "en": [
      "Overhang 60, to core off; all four edges define the slope",
      "Overhang 60, to core on; no edge defines a slope",
-     "Overhang 0, to core on; only the short edges define it",
+     "Overhang 0, to core on; the short edges define it",
      "Overhang 60, to core on; the long edges define it"
     ]
    },
@@ -554,12 +536,11 @@
     "tr": "Ölçü çekirdekten verildiği için çekirdeğe uzatma açılır; alınlık için kısa kenarlar eğim vermez.",
     "en": "The dimension is from the core, so to-core is on; for gables the short edges do not define the slope."
    },
-   "source": "sources.md#A2",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-20",
-   "objective": "1.1.c",
+   "objective": "K01.c",
    "kind": "scenario",
    "q": {
     "tr": "Senaryo: beşik çatılı bir evde alınlık duvarları üst kaçıklıkla mahyaya kadar uzatılmış. Müşteri eğimi 30°'den 40°'ye çıkarmak istiyor. Ne olur ve daha iyi kurgu nedir?",
@@ -584,12 +565,11 @@
     "tr": "Bağlı duvarın yüksekliği çatıya göre gerektiği kadar değişir; üst kaçıklık bir sayıdır, ilişki değil.",
     "en": "An attached wall's height changes as needed with the roof; a top offset is a number, not a relation."
    },
-   "source": "sources.md#A4",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L03-21",
-   "objective": "1.3.c",
+   "objective": "K03.c",
    "kind": "scenario",
    "q": {
     "tr": "Senaryo: bir danışman çatı eğimlerini IFC dosyasından okuyacak. Bu araçtan gelen beşik çatılı bir dosyada nereye bakar?",
@@ -614,7 +594,6 @@
     "tr": "Çatı yüzleri IfcRoof'un topladığı çatı parçalarıdır; PitchAngle parçanın yataya açısıdır.",
     "en": "The roof faces are the roof slabs aggregated by the IfcRoof; PitchAngle is the slab's angle to the horizontal."
    },
-   "source": "ifc-map.md §2",
    "map": "ifc-map.md §2"
   }
  ]

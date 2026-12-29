@@ -3,7 +3,7 @@ lesson: 12-dimensions-details
 kind: tutorial
 lang: tr
 title: "Bir tasarımı tutan ölçüler ve bir duvar ayrıntısı"
-objectives: [3.3.a, 3.3.b, 3.3.c, 3.3.d, 3.5]
+objectives: [K15.a, K15.b, K15.c, K15.d, K17]
 minutes: 50
 tool: bim.compu.tr
 ---
@@ -15,10 +15,9 @@ kaysın diye başka bir aralığı yazıyor ve dört açıklığı eşitliyorsun
 yapıyor ve bir ölçünün uzatma çizgilerini değiştiriyorsunuz. Son olarak çizgiler, taralı bir alan, bir örtü alanı, bir
 ayrıntı bileşeni ve yalıtımla bir duvar ayrıntısı çiziyorsunuz.
 
-Ölçülere uyun: ayna görevi (5-ayna-gorevi.md) duvarların yerlerini denetler.
+Ölçülere uyun: sonunda ders dosyası denetimi (adım 10) duvarların yerlerini ölçer.
 
 Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dakika.
-
 
 ## 1. Altı duvar
 
@@ -41,12 +40,6 @@ cm uzakta kalır.
 Kilitli bir ölçü bir not değil, bir kuraldır: değerinin üstüne yazılamaz ve iki duvar, hangisi taşınırsa taşınsın,
 bu aralığı korur.
 
-> **BimApp bunun adı…** kalıcı bir ölçüyü kilitlemek: "lock dimensions so the dimension values cannot be changed",
-> "preventing any change to the distance between its referenced components". Kilitli bir ölçü bir kısıttır: "Lock a
-> permanent dimension to create a constraint."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 3. Yazılan bir değer bir duvarı kaydırır
 
 1. Yine **Ölçü ▸ hizalı**: 1. duvara, sonra 5. duvara tıklayın ve çizgiyi ilkinin üstüne koyun. **1200** okunur.
@@ -55,12 +48,6 @@ bu aralığı korur.
 3. 5. duvar 200 cm sağa kayar ve 6. duvar onunla gelir: kilitli 100 tutar. 1. duvar kımıldamadı: yazılan değer
    yanında seçilen elemanı kaydırır.
 4. 1400 ölçüsünü seçip onu da kilitleyin.
-
-> **BimApp bunun adı…** bir ölçünün değerini değiştirmek: "Select an element that the dimension references", değere
-> tıklanır, yazılır, Enter: "The element moves to satisfy the new dimension requirement." Kilitli bir ölçünün değeri
-> değiştirilmeden önce kilidi açılmalıdır.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 4. Dört eşit açıklık
 
@@ -72,38 +59,18 @@ bu aralığı korur.
 3. 1. duvarı seçip **Taşı** ile 100 cm sola taşıyın. 5. ve 6. duvarlar gelir (kilitler), 2, 3 ve 4. duvarlar da
    gelir; dört açıklık eşit kalır. **Geri al**.
 
-> **BimApp bunun adı…** bir eşitlik kısıtı: "An equality constraint appears as an EQ symbol near the dimension
-> line" (çok parçalı bir ölçüde); ona tıklamak "equalize the distances between the dimensioned model elements and
-> constrain them"; başvurular "remain at equal distances from one another while this constraint is active". EQ
-> işaretine yeniden tıklamak onu kaldırır ("with a slash through it").
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 Eşitlik açılınca hangi duvarların kaydığı ve bir kısıtı bozacak bir taşımaya ne olduğu bu aracın kurallarıdır
-(bim/docs/p2a-spec.md §5.3); bu ders için açılan Vendor sayfaları bunu söylemez (sources.md D).
+(bim/docs/p2a-spec.md §5.3).
 
 ## 5. Öteki türler
 
 1. **Doğrusal.** **Ölçü ▸ doğrusal**: 1. duvara, sonra 6. duvara tıklayın ve duvarların altına koyun. 1500 okunur:
    planın yatayı boyunca uzaklık. Sonra 1. duvarın üst ucuna ve alt ucuna tıklayın (uç parlayana dek Tab) ve soluna
-   koyun: 600, planın düşeyi boyunca. Doğrusal ölçü, başvuruları hangisine dikse yatay ya da düşey boyunca ölçer
-   (bizim kuralımız).
+   koyun: 600, planın düşeyi boyunca. Doğrusal ölçü, başvuruları hangisine dikse yatay ya da düşey boyunca ölçer.
 2. **Açı.** **Çizgi ▸ Çizgi**'yi, **İnce** tipini seçin: (0, -300)'den (300, -300)'e (Esc), sonra (0, -300)'den
    (260, -150)'ye çizin. **Ölçü ▸ açı**: ilk çizgiye, sonra ikinciye, sonra yayın yerine tıklayın. 30° okunur.
 3. **Yarıçap ve çap.** **Çizgi ▸ daire**: merkeze (700, -250), sonra (800, -250)'ye tıklayın: yarıçap 100.
    **Ölçü ▸ dairesel**: daireye, sonra ölçünün yerine tıklayın: R 100. **Ölçü ▸ çap**: Ø 200.
-
-> **BimApp bunun adı…** aligned ("between 2 or more parallel references or 2 or more points"), linear (ikinci
-> noktadan sonra Spacebar onu "to the vertical or horizontal axis" hizalar), angular (ikinci bileşen "not parallel to
-> the first"), radial ("measure the radius of an arc") ve diameter (bir daire ya da yay). Ölçüler "are view-specific".
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 6. Kendi ölçü tipiniz
 
@@ -113,11 +80,6 @@ Eşitlik açılınca hangi duvarların kaydığı ve bir kısıtı bozacak bir t
 2. **Çoğalt**, ad `L12-DIM`, **Tamam**. **Çentik**'i **eğik çizgi**, **Yazı boyu (mm)**'yu `3` yapın. **Uygula**.
 3. 1500 ve 600 ölçülerini seçip **Tip**'te `L12-DIM`'i seçin: ikisi de eğik çizgi ve daha büyük rakam alır.
    Öteki ölçüler oklarını korur.
-
-> **BimApp bunun adı…** *Dimension Type Properties*: *Tick Mark*, *Line Weight*, *Witness Line Extension* ("beyond
-> the tick mark"), *Text Size*, *Text Font*, *Units Format* ve ötekiler. Bir tip *Type Properties* penceresinde
-> çoğaltılır ve yerleştirilmiş elemanlara *Type Selector* ile verilir.
-> https://example.invalid/removed-link
 
 ## 7. Uzatma çizgileri
 
@@ -132,16 +94,7 @@ Eşitlik açılınca hangi duvarların kaydığı ve bir kısıtı bozacak bir t
    vardır; tıklamak duvar başvurusunu eksen → iç yüz → dış yüz çevirir, sürüklemek başka bir başvuruya bırakır. Her
    değerin altındaki kare yazıyı taşır; **Ölçü yazılarını yerine koy** geri koyar.)
 
-> **BimApp bunun adı…** uzatma çizgilerini (witness lines) düzenlemek: *Edit Witness Lines*, "Click the element for
-> which you want to add a new witness line"; bir başvuruyu kaldırmak için "delete their witness lines"; *Move Witness
-> Line* onu başka bir elemana sürükler; denetimine sol tıklamak bir duvarda "toggles the reference point among the
-> centerline, the interior face" ve dış yüz arasında.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
-Bu araçta bir uzatma çizgisi iki tıklamayla taşınır ve başvuruyu Tab seçer (bizim kuralımız, bim/docs/p2a-spec.md §11).
+Bu araçta bir uzatma çizgisi iki tıklamayla taşınır ve başvuruyu Tab seçer (bim/docs/p2a-spec.md §11).
 
 ## 8. Bir duvar ayrıntısı
 
@@ -160,30 +113,19 @@ Bu araçta bir uzatma çizgisi iki tıklamayla taşınır ve başvuruyu Tab seç
    **Gösterge çizgisi** ile.
 7. Görünümün ölçeğini 1:5 yapın: çizgiler, tarama ve kesik çizgisi modelle büyür; yazı kâğıttaki boyunu korur.
 
-> **BimApp bunun adı…** Annotate sekmesinin ayrıntı araçları: detail lines ("view-specific, like detail
-> components and other annotations"), filled regions (bir *Fill Pattern*; alan "is read-only and cannot be scheduled
-> or tagged"), masking regions ("to obscure elements in a view"; "closed loops"), detail components (yüklenen aileler;
-> "They scale with the model, rather than the sheet.") ve insulation (*Insulation Width*, *Insulation Bulge to Width
-> Ratio (1/x)*). Bir *drafting view* "details that are not part of the building model" içindir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 9. Bir kısıt kazayla silinmez
 
 **Kat 0** planına dönün, kilitli 100 ölçüsünü seçip Delete'e basın. Araç kısıtını da kaldırıp kaldırmayacağını sorar;
-**Vazgeç** deyin. Kilit ya da EQ taşıyan bir ölçüyü silmek her zaman sorar, görünmeyen bir kural kalmasın diye (bizim
-kuralımız). BimApp bir uyarı kısıtın ölçüyle silinmediğini söyler ve *Unconstrain* onu kaldırır (sources.md A233).
+**Vazgeç** deyin. Kilit ya da EQ taşıyan bir ölçüyü silmek her zaman sorar, görünmeyen bir kural kalmasın diye.
 
 ## 10. Kaydedin, IFC ve PDF
 
 **Kaydet** ve **IFC indir**: altı duvar dosyada 0, 350, 700, 1050, 1400 ve 1500 cm'dedir. Ölçüler ve ayrıntı öğeleri
 yoktur: görünümlerine aittirler (bim/docs/ifc-map.md §8). Plan etkinken **PDF**; sonra çizim görünümü için de aynısı.
+
+Ders dosyası denetimini (`app/check/?lesson=12`) açın ve IFC dosyasını üzerine bırakın: ölçülerinizin belirlediği
+duvar yerlerini (yazılan 14 m, kilitli 100 cm, eşit açıklıklar) ölçer. Kırmızı bir satır yeniden yapılacak adımı
+söyler; dosya bilgisayarınızdan çıkmaz. PDF'ler denetlenmez: ölçüler IFC'de yoktur.
 
 ## Ne öğrendiniz
 
@@ -194,4 +136,4 @@ yoktur: görünümlerine aittirler (bim/docs/ifc-map.md §8). Plan etkinken **PD
 - Uzatma çizgileri ölçünün başvurularıdır: ekleyin, silin, taşıyın ya da bir duvarda eksen ile yüzler arasında geçin.
 - Ayrıntı çizmek çizimdir: bir görünüme ait, modelle ölçeklenen çizgiler, alanlar, bileşenler ve yalıtım.
 
-Sonra: tarifler (2-nasil-yapilir.md), parametreler (3-basvuru.md), neden (4-aciklama.md), ayna görevi (5-ayna-gorevi.md).
+Sonra: tarifler (2-nasil-yapilir.md), parametreler (3-basvuru.md), neden (4-aciklama.md).

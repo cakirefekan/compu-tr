@@ -228,7 +228,7 @@ function planItems(ctx, R = rangeOf(ctx.p, ctx.eff), { underlay = false } = {}) 
   }
   return out;
 }
-// an underlay (2.3.b): the base level's plan (orient down) or ceiling plan (up), halftone, without annotations
+// an underlay (K11.b): the base level's plan (orient down) or ceiling plan (up), halftone, without annotations
 function underlayItems(ctx) {
   const { p, eff } = ctx, base = eff.underlay.base, up = eff.underlay.orient === "up", z = M.elevationOf(p, base);
   const top = eff.underlay.top ? M.elevationOf(p, eff.underlay.top) : z + 300;

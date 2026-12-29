@@ -8,18 +8,15 @@ learn.compu.tr'nin BIM yolunun bir dersi (Diátaxis). A lesson of the BIM path o
 | Nasıl yapılır / How-to | tr/2-nasil-yapilir.md | en/2-how-to.md | 10 min |
 | Başvuru / Reference | tr/3-basvuru.md | en/3-reference.md | 10 min |
 | Açıklama / Explanation | tr/4-aciklama.md | en/4-explanation.md | 10 min |
-| Ayna görevi / Mirror task | tr/5-ayna-gorevi.md | en/5-mirror-task.md | BimApp → IFC4, checked by the checker, 60 min |
 | Sorular / Questions | questions.json (31, each tied to an objective id; 2 scenarios) | | without the software |
 
-Objectives: 1.8.b (trim/extend), 1.8.c (align, offset), 1.8.d (mirror), 1.8.e (split, with or without a gap), 1.8.f
-(linear and radial arrays), 1.8.g (scale), 1.8.h (pin/unpin, copy and paste aligned). Prerequisites: lessons 01 and 05.
+Objectives: K08.b (trim/extend), K08.c (align, offset), K08.d (mirror), K08.e (split, with or without a gap), K08.f
+(linear and radial arrays), K08.g (scale), K08.h (pin/unpin, copy and paste aligned). Prerequisites: lessons 01 and 05.
 
-- **sources.md**: every Vendor and buildingSMART page this lesson relies on, opened on 2026-12-28, with a short quote;
-  and what is UNVERIFIED.
-- **expect.json**: what the mirror task asks for (the same values as `MIRROR_08` in
-  bim/public/app/check/checks-p2a-a.js; bim/tests/lesson-p2a-a-checks.test.mjs keeps them equal).
-- **check.mjs**: `node bim/lessons/08-modify-tools/check.mjs file.ifc [tr|en]` checks a mirror-task export.
-- **fixtures/mirror-08-pass.ifc**: a hand-written IFC4 file that passes; the test derives failing variants from it,
+- **check.mjs**: the lesson file check in node. `node bim/lessons/08-modify-tools/check.mjs file.ifc [tr|en]` checks
+  the IFC4 file exported at the end of the tutorial (step 11) with the same function and expectations as the check
+  page (`TASK_08` in bim/public/app/check/checks-p2a-a.js; bim/public/app/check/lessons.js holds the page's copy).
+- **fixtures/task-08-pass.ifc**: a hand-written IFC4 file that passes; the test derives failing variants from it,
   and a variant without wall axes (the checker then reads the walls' bodies).
 
 Pin (step 9) and the align lock (step 3) are not checked: an IFC file does not carry them (ifc-map.md §8).
@@ -39,8 +36,8 @@ gives):
   Pin / Unpin, Copy to clipboard, Paste aligned, with their modes and options in the tool strip). The browser check
   bim/tests/bench/lessons-p2a-tutorials.mjs follows this tutorial's steps through the interface and exports its IFC,
   which passes this lesson's checker; bim/tests/lesson-p2a-a-kernel.test.mjs builds the same model with the kernel.
-- Where the lesson follows the tool rather than a BimApp page: BimApp can also trim several elements picked by a box;
-  this tool takes them one click at a time (the kernel has the box, the interface does not). A radial array takes its
-  centre by a click and its angle typed, then Enter; with **to the last**, a whole turn is shared by all the members
-  (our rule), and an angle that puts a copy on the original is refused. A trimmed or extended wall's doors keep their
-  place in the plan (our rule). Align's **Lock** is kept by the constraint solver of lesson 12.
+- The tool's rules this lesson relies on: **Trim/Extend ▸ multiple** takes the elements one click at a time or by a
+  box; a radial array takes its centre by a click and its angle typed, then Enter; with **to the last**, a whole turn
+  is shared by all the members (our rule), and an angle that puts a copy on the original is refused. A trimmed or
+  extended wall's doors keep their place in the plan (our rule). Align's **Lock** is kept by the constraint solver of
+  lesson 12.

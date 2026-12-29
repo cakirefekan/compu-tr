@@ -8,15 +8,12 @@ learn.compu.tr'nin BIM yolunun ilk dersi (Diátaxis). The first lesson of the BI
 | Nasıl yapılır / How-to | tr/2-nasil-yapilir.md | en/2-how-to.md | 15 min |
 | Başvuru / Reference | tr/3-basvuru.md | en/3-reference.md | 20 min |
 | Açıklama / Explanation | tr/4-aciklama.md | en/4-explanation.md | 15 min |
-| Ayna görevi / Mirror task | tr/5-ayna-gorevi.md | en/5-mirror-task.md | BimApp → IFC4, 75 min |
 | Sorular / Questions | questions.json (64, each tied to an objective id) | | without the software |
 
-- **sources.md**: every Vendor help page and buildingSMART page the lesson relies on, opened on 2026-12-28, with a
-  short quote; and the list of what is UNVERIFIED and not taught.
-- **check.mjs**: `node bim/lessons/01-levels-types/check.mjs file.ifc [tr|en]` checks a mirror-task export with the
-  tool's checker (bim/public/app/check/ifccheck.js, `MIRROR_01`). The same checker runs in the browser at
+- **check.mjs**: `node bim/lessons/01-levels-types/check.mjs file.ifc [tr|en]` checks the IFC4 file the student
+  downloads at the end of the tutorial (step 12) with the tool's checker (bim/public/app/check/ifccheck.js, `TASK_01`). The same checker runs in the browser at
   bim/public/app/check/index.html; the file never leaves the student's machine.
-- **fixtures/mirror-01-pass.ifc**: a hand-written IFC4 file that passes; bim/tests/lesson-ifccheck.test.mjs derives the
+- **fixtures/task-01-pass.ifc**: a hand-written IFC4 file that passes; bim/tests/lesson-ifccheck.test.mjs derives the
   failing variants from it.
 
 Front matter of every lesson file: `lesson`, `kind`, `lang`, `title`, `objectives` (ids from bim/docs/objectives.json,
@@ -26,8 +23,7 @@ branch p1), `minutes`, `tool`.
 
 The tutorial and the how-to write the tool's own words in **bold**: buttons, tabs, fields, modes, parameter labels,
 messages, family and type names (as the tool shows them, "Family: Type" in the type selector). The contract test
-reads every bold word of 1-tutorial / 1-ogretici and 2-how-to / 2-nasil-yapilir (not the "In BimApp this is called…"
-boxes) and fails unless it is a text of bim/public/app/strings.js in that language, or is on the list below. When the
+reads every bold word of 1-tutorial / 1-ogretici and 2-how-to / 2-nasil-yapilir and fails unless it is a text of bim/public/app/strings.js in that language, or is on the list below. When the
 interface changes a word, the test says which lesson word no longer exists.
 
 Bold words that are not the tool's words (names the student types, values, emphasis):
@@ -47,14 +43,8 @@ IfcWallType, layer sets, voids/fills, Pset_WallCommon and Qto_SpaceBaseQuantitie
 
 ## What this lesson covers, and what it does not
 
-Lesson 01 teaches 1.1.a, 1.1.b, 1.2.a, 1.2.b, 1.3.a, 1.3.d (pick walls and chain only), 1.5.a, 1.5.b, 1.7.a, 1.7.b,
-1.7.c, 2.1.a, 2.1.b and 2.4.a–c (2.4.a only in the mirror task, 2.4.b only in questions; lesson 05 teaches both in
-the tool). Its questions cover every one of these with at least four (L01-35 to L01-64 were added after the P1
-reviews, from A69–A73). The other in-P1 objectives are taught by lessons 02, 03, 05, 06 and 07, and 1.7.c's mirror
-step is in lesson 07; the whole table is bim/lessons/README.md. Outside P1 altogether: 1.8.b–h, 2.2–2.3 and all of
-Documentation (3.x); the coming lessons are planned in the plan file (P2 onwards).
-
-## Brand
-
-The lessons name BimApp descriptively, in "In BimApp this is called…" boxes and in the mirror task, with links to
-Vendor own help. The tool (bim/public, including app/check/) never does; the lesson test checks app/check/.
+Lesson 01 teaches K01.a, K01.b, K02.a, K02.b, K03.a, K03.d (pick walls and chain only), K05.a, K05.b, K07.a, K07.b,
+K07.c, K09.a, K09.b and K12.c, and has questions on K12.a and K12.b (lesson 05 teaches both in the tool). Its
+questions cover every objective of the tutorial with at least four. The other in-P1 objectives are taught by lessons
+02, 03, 05, 06 and 07; the whole table is bim/lessons/README.md. Outside P1 altogether: K08.b–h, K10, K11 and
+K13–K18 (lessons 08–14).

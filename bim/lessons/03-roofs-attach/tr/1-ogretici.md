@@ -3,7 +3,7 @@ lesson: 03-roofs-attach
 kind: tutorial
 lang: tr
 title: "Beşik çatı ve ona kadar yükselen duvarlar"
-objectives: [1.3.c, 1.1.c, 1.3.d]
+objectives: [K03.c, K01.c, K03.d]
 minutes: 50
 tool: bim.compu.tr
 ---
@@ -15,8 +15,7 @@ eğim vermemesini söyleyerek onu beşik çatıya çevireceksiniz. Alınlıklar�
 üçgen açık kalır; üstlerini çatıya bağlarsınız, çatıya kadar yükselirler ve eğim değişince onu izlerler. Sonunda bir
 duvarın altını bir döşemeye bağlarsınız.
 
-Ölçülere uyun: ayna görevi (5-ayna-gorevi.md) aynı evi başka bir BIM programında kurdurur ve IFC dosyasını bunlarla
-denetler.
+Ölçülere uyun: en sonda evi dışa aktaracaksınız ve ders dosyası denetimi IFC dosyasını bu ölçülerle karşılaştırır.
 
 Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dakika.
 
@@ -42,14 +41,6 @@ yine bir duvara tıklayın. Çatının **Biçim** bloğunda köşeler artık 811
 duvarların çekirdeğinden (tuğla), 2 cm'lik sıvanın içinden başlar ve 50 cm'lik saçak oradan ölçülür. **Geri al**,
 kutuyu boşaltın ve bir duvara bir kez daha tıklayın.
 
-> **BimApp bunun adı…** *Roof by Footprint*. İzdüşüm kapalı bir döngü olarak çizilir ya da seçilir; "When using
-> Pick Walls, you can specify the overhang before you sketch the roof" (duvar seçerken saçak önceden verilir), ve
-> *Extend to wall core* saçağı duvarın çekirdeğinden ölçer (varsayılan olarak dış bitmiş yüzden ölçülür). Çatının
-> yerini *Base Level* ve *Base Offset From Level* verir; en alt seviyede BimApp çatıyı yukarı taşımayı önerir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 3. Kırmadan beşiğe: eğim vermeyen kenarlar
 
 1. Çatıyı seçip **Biçim** bloğunu açın. Her satır bir köşedir; altında oradan başlayan kenar vardır: **Eğim verir**,
@@ -63,13 +54,6 @@ kutuyu boşaltın ve bir duvara bir kez daha tıklayın.
 Her kenarın kendi eğimi ve saçağı vardır. Birini deneyin: güney kenarına ((−11,5, −11,5)'ten başlayan) 45 **Eğim**
 verip çatıya bakın, sonra 30'a geri alın. Çatının **Örnek parametreleri**'ndeki kendi **Eğim**'i, eğim veren bütün
 kenarları birden ayarlar.
-
-> **BimApp bunun adı…** *Defines Roof Slope*, her sınır çizgisinin bir özelliği: "For footprint roofs, specifies a
-> roof line to be a slope-defining line" (izdüşüm çatıda çizgiyi eğim veren çizgi yapar). Değiştirmek için çizim
-> kipinde çizgiyi seçip Properties paletinde *Defines Roof Slope*'a tıklanır. Çatının *Slope*'u eğim veren bütün
-> çizgileri "without the need to edit the sketch" (çizimi düzenlemeden) değiştirir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 4. Çatıya kadar duvarlar: üstü bağlamak
 
@@ -92,14 +76,6 @@ büyür (her biri yaklaşık 25,42 m²). 30'a geri alın.
 Çözüp yeniden bağlayın: doğu duvarını seçip **Üstü şuna bağlı**'yı **—** yapın. Duvar **Üst seviye**'sine iner (300
 cm, 18,00 m²) ve **Üstü bağlı** hayır der. Çatıyı yeniden seçin.
 
-> **BimApp bunun adı…** *Attach Top/Base* (Modify | Walls sekmesi): duvarlar seçilir, *Top* ya da *Base* seçilir,
-> sonra eleman seçilir. Bu "a floor, a roof, a ceiling, a reference plane, or another wall" olabilir (bir döşeme,
-> çatı, tavan, referans düzlemi ya da üstteki/alttaki başka bir duvar). Duvarın yüksekliği sonra "increases or
-> decreases as necessary". *Detach Top/Base* (ya da *Detach All*) çözer. Salt okunur *Top is Attached* ve *Base Is
-> Attached* özellikleri durumu gösterir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 5. Bir duvarın altı döşemede
 
 1. Kuzey duvarını seçin. **Altı şuna bağlı**'da döşemeyi seçin (**Döşeme** ile başlayan seçenek).
@@ -113,8 +89,9 @@ reddedilir ("Duvar yalnız bir döşemeye, tavana ya da çatıya bağlanır").
 ## 6. Kaydet ve IFC4 dışa aktar
 
 **Kaydet**, sonra **IFC indir**. Dosyada: çatı, biçimi GABLE_ROOF olan bir IfcRoof, iki çatı parçasından (IfcSlab,
-ROOF) oluşur, her birinin PitchAngle'ı 30°; alınlık duvarları saçak duvarlarından yüksek, gerçek biçimleriyle. Ayna
-görevinin denetleyicisi bunları okur (4-aciklama.md).
+ROOF) oluşur, her birinin PitchAngle'ı 30°; alınlık duvarları saçak duvarlarından yüksek, gerçek biçimleriyle. Dosyayı
+ders dosyası denetimi sayfasına bırakın (`app/check/?lesson=03`): bunları ve duvarların yüksekliklerini okur, henüz
+uyuşmayanları listeler (4-aciklama.md). Dosya bilgisayarınızdan çıkmaz.
 
 ## Ne öğrendiniz
 
@@ -125,5 +102,4 @@ görevinin denetleyicisi bunları okur (4-aciklama.md).
 - Üstü bir çatıya bağlanan duvar çatının alt yüzünü izler ve izlemeyi sürdürür; çözülünce seviye kısıtına döner.
 - Bir duvarın altı bir döşemeye bağlanabilir.
 
-Sonra: tarifler (2-nasil-yapilir.md), kurallar (3-basvuru.md), nedenleri (4-aciklama.md) ve aynı ev BimApp
-(5-ayna-gorevi.md).
+Sonra: tarifler (2-nasil-yapilir.md), kurallar (3-basvuru.md) ve nedenleri (4-aciklama.md).

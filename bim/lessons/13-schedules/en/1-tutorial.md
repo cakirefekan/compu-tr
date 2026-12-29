@@ -3,7 +3,7 @@ lesson: 13-schedules
 kind: tutorial
 lang: en
 title: "A door schedule and a window schedule that the model fills in"
-objectives: [3.4.a, 3.4.b, 3.4.c]
+objectives: [K16.a, K16.b, K16.c]
 minutes: 40
 tool: bim.compu.tr
 ---
@@ -14,10 +14,9 @@ In this lesson you make a small two-storey house with doors and windows of four 
 door schedule counts the ground-floor doors by type; the window schedule lists every window, and you number the
 windows by typing into it. Then you export both as text files.
 
-Keep to the types and counts: the mirror task (5-mirror-task.md) checks the two files.
+Keep to the types and counts: at the end the lesson file check (step 8) reads the two files.
 
 You need: a browser tab with bim.compu.tr. Time: about 40 minutes.
-
 
 ## 1. Two storeys of walls
 
@@ -51,14 +50,6 @@ In the project tree, under **Door**, press **…** next to **80 × 210 cm** of *
 A schedule is not typed in: it is read from the model. Go to the Level 1 plan and delete its L13-D80 door: the schedule
 has six rows. **Undo**: seven again.
 
-> **In BimApp this is called…** a schedule (View tab › Create › Schedules › *Schedule/Quantities*; "Select a component
-> from the category list", *Schedule building components*), with fields chosen on the *Fields* tab of *Schedule
-> Properties*; the list there "shows the order in which they appear in the schedule". "A schedule is a tabular display
-> of information", and "All schedules update automatically when you modify the model."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 5. Only the ground floor
 
 1. Under **Filter**, **Add a filter**: **Level**, **equals**, `Level 0`. Five rows: the two doors of Level 1 are
@@ -66,12 +57,8 @@ has six rows. **Undo**: seven again.
 2. Type `level 0` with a small "l" instead: the tool shows no rows, because text filters are case-sensitive. Put
    `Level 0` back.
 
-> **In BimApp this is called…** the *Filter* tab: "up to 8 filters, and all filters must be satisfied". "Filters are
-> case sensitive." Vendor own example is a door schedule filtered by level. A field can filter while hidden.
-> https://example.invalid/removed-link
-
 The operators the tool offers (equals, does not equal, greater than, less than, contains, begins with) are its own
-choice; the Vendor page opened does not list BimApp (sources.md D).
+choice.
 
 ## 6. Sorted, grouped, counted
 
@@ -89,12 +76,6 @@ choice; the Vendor page opened does not list BimApp (sources.md D).
 
 Rows that are collapsed show a value only where all their doors agree: **Width** is one value per type, so it shows.
 
-> **In BimApp this is called…** the *Sorting/Grouping* tab: *Sort By*, *Then By*, ascending or descending, *Header*,
-> *Footer*, *Blank Line*, and *Itemize every instance*: "This option displays all instances of an element in individual
-> rows"; cleared, "multiple instances collapse to the same row based on the sorting parameter", and "If you do not
-> specify a sorting parameter, all instances collapse to one row." *Count* can be scheduled but not sorted by.
-> https://example.invalid/removed-link
-
 ## 7. A window schedule you type into
 
 1. **Schedules** › **New schedule…**, **Category** **Window**, **Name** `L13 Windows`, **OK**. In **Properties…**,
@@ -108,18 +89,14 @@ Rows that are collapsed show a value only where all their doors agree: **Width**
    value, so both L13-D80 doors of the project change (also the one on Level 1). **OK**, look at a door, then **Undo**:
    80 again.
 
-> **In BimApp this is called…** modifying a schedule: "To edit a cell, click in it." In schedules grouped by type,
-> "changes to a type are propagated to all instances of that type".
-> https://example.invalid/removed-link
-
-That an instance cell writes that one element's value is this tool's rule; the Vendor pages opened do not say it in
-words (sources.md D).
+That an instance cell writes that one element's value is this tool's rule.
 
 ## 8. Export
 
 Open `L13 Doors` and press **Export TXT**: a tab-delimited text file with one header row. The same for
-`L13 Windows`. Drop each file on the check page (`app/check/?lesson=13`): the tool's own files pass the same check as
-BimApp.
+`L13 Windows`. Open the lesson file check (`app/check/?lesson=13`) and drop each file on it: it reads the two
+door rows (L13-D80 × 2, L13-D90 × 3, in that order) and the four windows W-01 … W-04. A red line says what to look
+at again; the files do not leave your computer.
 
 ## What you learned
 
@@ -128,4 +105,4 @@ BimApp.
 - With itemize off, rows with equal sort values collapse into one, with a count; with no sort, everything is one row.
 - Typing into a cell writes the element (an instance value) or the type (a type value, for every element of it).
 
-Next: recipes (2-how-to.md), the parameters (3-reference.md), why (4-explanation.md), the mirror task (5-mirror-task.md).
+Next: recipes (2-how-to.md), the parameters (3-reference.md), why (4-explanation.md).

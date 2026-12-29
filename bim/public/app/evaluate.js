@@ -180,12 +180,11 @@ export function evaluate(p, prev) {
     return { bodies, lines };
   };
   const cache = new Map(), boundaryAt = (levelId, point) => { if (!cache.has(levelId)) { const b = bounding(levelId); cache.set(levelId, roomPlan(b.bodies, b.lines)); } return cache.get(levelId).find(point); };
-  // the automatic ceiling's loop: the same finder without room separation lines (the verified behaviour,
-  // lessons/02-openings-ceilings-components/sources.md A3)
+  // the automatic ceiling's loop: the same finder without room separation lines (the tool's rule)
   const wallCache = new Map(), wallBoundaryAt = (levelId, point) => { if (!wallCache.has(levelId)) wallCache.set(levelId, roomPlan(bounding(levelId).bodies, [])); return wallCache.get(levelId).find(point); };
   // two rooms in one enclosed region (after a separation line is deleted, say): each carries a warning (our own rule);
-  // (O-T, behaviour-map §34 U64) the first placed keeps the area, the others are redundant: no area, perimeter or
-  // volume (so a schedule does not count the region twice), "Redundant room" in their tags, as the other program does
+  // (O-T, behaviour-map §34) the first placed keeps the area, the others are redundant: no area, perimeter or
+  // volume (so a schedule does not count the region twice), "Redundant room" in their tags (the tool's rule)
   const shared = new Map();
   for (const r of by("room")) {
     const v = V(r.id), loop = boundaryAt(v.level, r.geom.point), zbase = lev(v.level) + v.baseOffset;
@@ -204,7 +203,7 @@ export function evaluate(p, prev) {
   for (const e of [...by("separation"), ...by("grid")]) put(e.id, { plan: { line: [e.geom.a, e.geom.b] } });
   for (const e of by("level")) put(e.id, { z: V(e.id).elevation });
   // ---- P2a (B): annotation elements have no geometry; a region's area, a line's length; a door or window mark that
-  // another of its category has is a warning (behaviour-map §19: the program warns and lets it be)
+  // another of its category has is a warning (behaviour-map §19: the tool warns and lets it be)
   for (const e of by("region")) { const v = V(e.id); if (v && e.geom.loops) v.area = Math.abs(G.area(e.geom.loops[0])) - e.geom.loops.slice(1).reduce((s, l) => s + Math.abs(G.area(l)), 0); }
   for (const e of [...by("detailline"), ...by("insulation"), ...by("detail")]) { const v = V(e.id), g = e.geom; if (v && g.a && g.b) v.length = G.dist(g.a, g.b); else if (v && g.c && g.r) v.length = g.r * Math.abs(((g.a1 ?? 360) - (g.a0 ?? 0))) * Math.PI / 180; }
   for (const cat of ["door", "window"]) {

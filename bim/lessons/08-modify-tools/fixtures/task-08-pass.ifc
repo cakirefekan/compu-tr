@@ -1,13 +1,13 @@
 ISO-10303-21;
 HEADER;
-/* A hand-written IFC4 file: lesson 08's mirror model as the checker expects it (bim/public/app/check/checks-p2a-a.js).
+/* A hand-written IFC4 file: lesson 08's tutorial model as the checker expects it (bim/public/app/check/checks-p2a-a.js).
    Lengths in millimetres. Every wall has its own placement at its start, turned along the wall, an 'Axis' polyline
    (IFC4 IfcWall: a two-dimensional open curve) and a 'Body' rectangle extruded 3000 up. Columns are 400 x 400
    extrusions placed at their centres; the mirrored pair is turned 30 and -30 degrees by RefDirection. The model is
    shifted by (10000, 20000) to show that only positions relative to the rectangle's corner matter. Generated once by a
-   script and kept as text; attribute positions: IFC4 ADD2 TC1 (sources.md C). */
+   script and kept as text; attribute positions: IFC4 ADD2 TC1 (the buildingSMART schema). */
 FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');
-FILE_NAME('mirror-08-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
+FILE_NAME('task-08-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
 FILE_SCHEMA(('IFC4'));
 ENDSEC;
 DATA;

@@ -286,7 +286,7 @@ export function setView(p, id, patch = {}) {
 }
 export const renameView = (p, id, name) => setView(p, id, { name });
 export const setRange = (p, id, range) => setView(p, id, { range });
-// a view removed with its callouts (as quoted), its dependents, its annotations, reference callouts pointing to it,
+// a view removed with its callouts, its dependents, its annotations, reference callouts pointing to it,
 // and the constraints of removed dimensions
 export function removeView(p, id) {
   const v = view(p, id); if (!v) fail("NO_VIEW", { id });

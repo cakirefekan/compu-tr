@@ -3,7 +3,7 @@ lesson: 10-view-display
 kind: how-to
 lang: en
 title: "How to: set a view's display, hide things in it, use templates, underlays and the view range"
-objectives: [2.3.a, 2.3.b, 2.3.c]
+objectives: [K11.a, K11.b, K11.c]
 minutes: 10
 tool: bim.compu.tr
 ---

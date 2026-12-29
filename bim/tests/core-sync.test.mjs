@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { differences, coreFiles } from "../../scripts/sync-core.mjs";
+import { names } from "./brand-words.mjs";
 
 const diff = differences("bim/public");
 assert.deepEqual(diff, [], "bim/public/core/ is not core/: " + diff.map(d => d.file + " " + d.why).join(", ") + ". Run: node scripts/sync-core.mjs");
@@ -14,6 +15,6 @@ const needsVendor = (m, seen = new Set()) => { if (seen.has(m)) return false; se
 for (const m of want) { assert.ok(files.includes(m + ".js"), "core has " + m); assert.ok(!needsVendor(m), m + " needs vendor files bim/public/ does not have yet"); }
 const U = await import("../public/core/units.js");
 assert.equal(U.parseLength("4,5 m", "cm"), 450);
-// no Vendor marks anywhere in the tool's own files (bim/README.md: original interface; BimApp words only in learning material)
-for (const f of ["public/index.html", "public/_headers", "wrangler.jsonc"]) assert.ok(!/bimapp|vendor/i.test(readFileSync(new URL("../" + f, import.meta.url), "utf8")), f + " names Vendor or BimApp");
+// no other program's name or marks in the site's own files (bim/README.md: original interface; brand-words.mjs)
+for (const f of ["public/index.html", "public/_headers", "wrangler.jsonc"]) assert.ok(!names(readFileSync(new URL("../" + f, import.meta.url), "utf8")), f + " names another program");
 console.log("bim core sync: ok (" + files.length + " files)");

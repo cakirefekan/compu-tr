@@ -139,7 +139,7 @@ test("annotations in the file: a round trip, and an older project gets the famil
   const [q, id2] = A.addText(old, { view: planOf(p, l0), at: [0, 0], text: "y" });
   assert.ok(q.families.some(f => f.libraryId === "sys.text") && M.element(q, id2));
 });
-// the PDF of a view carries its notes as text (the mirror tasks' self-check reads them), with the width factor and
+// the PDF of a view carries its notes as text (a self-check can read them), with the width factor and
 // italic as transforms
 const pdfCase = await (async () => {
   let { p, l0 } = house(), id; const v = planOf(p, l0), ty = textType(p, "type.text.35");

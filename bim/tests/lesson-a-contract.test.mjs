@@ -1,12 +1,11 @@
 // node bim/tests/lesson-a-contract.test.mjs: lessons 02 and 03 (course author A). For each lesson:
-// - every bold word of the tutorial and the how-to (both languages, the "In BimApp this is called…" boxes left out) is
+// - every bold word of the tutorial and the how-to (both languages, notes in boxes, lines that start with ">", left out) is
 //   a word the tool shows (public/app/strings.js in that language), a "Family: Type" name made of two of them, or on
 //   the lesson README's list of bold words that are not the tool's (the same rule as lesson-contract.test.mjs);
 // - every lesson file has its front matter, with objectives from objectives.json;
-// - every help.vendor.com address in the lesson is listed in its sources.md;
 // - questions.json: at least 4 questions per objective the lesson names, each with an answer, a one-line why and a
-//   source, in both languages, plus at least two scenario questions;
-// - expect.json names the lesson.
+//   source where one is given (a behaviour-map or ifc-map section), in
+//   both languages, plus at least two scenario questions.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 const { S } = await import("../public/app/strings.js");
@@ -14,7 +13,7 @@ const LESSONS = (process.env.LESSONS || "02-openings-ceilings-components,03-roof
 const objectives = new Map(JSON.parse(readFileSync(new URL("../docs/objectives.json", import.meta.url), "utf8")).map(o => [o.id, o]));
 const norm = (x) => x.replace(/\s+/g, " ").trim();
 const FILES = { en: ["en/1-tutorial.md", "en/2-how-to.md"], tr: ["tr/1-ogretici.md", "tr/2-nasil-yapilir.md"] };
-const ALL = { en: ["1-tutorial.md", "2-how-to.md", "3-reference.md", "4-explanation.md", "5-mirror-task.md"], tr: ["1-ogretici.md", "2-nasil-yapilir.md", "3-basvuru.md", "4-aciklama.md", "5-ayna-gorevi.md"] };
+const ALL = { en: ["1-tutorial.md", "2-how-to.md", "3-reference.md", "4-explanation.md"], tr: ["1-ogretici.md", "2-nasil-yapilir.md", "3-basvuru.md", "4-aciklama.md"] };
 const bad = [];
 for (const lesson of LESSONS) {
   const L = new URL("../lessons/" + lesson + "/", import.meta.url);
@@ -37,8 +36,7 @@ for (const lesson of LESSONS) {
       }
     }
   }
-  // front matter, objectives, help links
-  const src = read("sources.md");
+  // front matter, objectives
   const named = new Set();
   for (const lang of ["tr", "en"]) for (const f of ALL[lang]) {
     const t = read(lang + "/" + f);
@@ -48,7 +46,6 @@ for (const lesson of LESSONS) {
     assert.match(fm[1], /^minutes: \d+$/m, f + " minutes");
     const ob = /^objectives: \[([^\]]+)\]$/m.exec(fm[1]); assert.ok(ob, f + " objectives");
     for (const id of ob[1].split(",").map(s => s.trim())) { assert.ok(objectives.has(id), f + ": " + id + " in objectives.json"); assert.ok(objectives.get(id).inP1, id + " in P1"); named.add(id); }
-    for (const u of t.match(/https:\/\/help\.vendor\.com\/[^\s)>\]]+/g) ?? []) assert.ok(src.includes(u), lesson + "/sources.md lists " + u + " (" + lang + "/" + f + ")");
   }
   // questions
   const q = JSON.parse(read("questions.json"));
@@ -64,14 +61,12 @@ for (const lesson of LESSONS) {
       assert.ok(Array.isArray(x.options[lang]) && x.options[lang].length >= 2 && x.options[lang].length === x.options.tr.length, x.id + " options " + lang);
     }
     assert.ok(Number.isInteger(x.answer) && x.answer >= 0 && x.answer < x.options.tr.length, x.id + " answer");
-    for (const one of x.source.split(/;\s*/)) {   // one source, or several separated by "; "
-      assert.match(one, /^sources\.md#[A-Z]\d+$|^behaviour-map\.md|^ifc-map\.md/, x.id + " source");
-      const row = /^sources\.md#([A-Z]\d+)$/.exec(one); if (row) assert.ok(new RegExp("^\\| " + row[1] + " \\|", "m").test(src), x.id + ": sources.md has row " + row[1]);
+    for (const one of String(x.source || "").split(/;\s*/).filter(Boolean)) {   // none, one source, or several separated by "; "
+      assert.match(one, /^behaviour-map\.md|^ifc-map\.md/, x.id + " source");
     }
   }
   for (const id of named) assert.ok((per.get(id) ?? 0) >= 4, `${lesson}: ${id} has ${per.get(id) ?? 0} questions (at least 4)`);
   assert.ok(q.questions.filter(x => x.kind === "scenario").length >= 2, lesson + ": scenario questions");
-  const ex = JSON.parse(read("expect.json")); assert.equal(ex.lesson, lesson);
 }
 assert.deepEqual(bad, [], "lesson words the tool does not have:\n" + bad.join("\n"));
 console.log("lesson-a contract: ok (" + LESSONS.length + " lessons)");

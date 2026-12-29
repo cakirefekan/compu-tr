@@ -3,7 +3,7 @@ lesson: 02-openings-ceilings-components
 kind: explanation
 lang: en
 title: "Why does one hole belong to a wall and another to the building?"
-objectives: [1.2.c, 1.3.b, 1.4]
+objectives: [K02.c, K03.b, K04]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -31,7 +31,7 @@ opening; if the hole should stay where it is whatever happens to the floors, it 
 A suspended ceiling hangs between walls: it is built from wall to wall. That is why the automatic ceiling looks for
 the closed ring of walls around the point you click, and nothing else. A room separation line is a line on paper that
 splits one space into two rooms for area schedules; there is no wall there to hang a ceiling from, so the ceiling
-ignores it. BimApp help says the same of its automatic ceiling: "It ignores room separator lines."
+ignores it.
 
 When the ceiling is not wall to wall (a bulkhead, a ceiling over half a room), you sketch it instead.
 
@@ -57,11 +57,6 @@ instances; changing the type's **Width** changes both.
 That is why one shaft in this tool becomes three openings in the file: two floors and the ceiling. A reader that does
 not know our shaft still sees three holes, each in its element.
 
-BimApp maps its categories to IFC classes in a table: by default ceilings go to IfcCovering, furniture to
-IfcFurniture, floors to IfcSlab (FLOOR). How BimApp writes a shaft (as openings, or by cutting the floors' bodies) is
-not stated on a page we opened, so the mirror task's checker only warns about the shaft.
-
-> **In BimApp this is called…** *Wall Opening*, *Shaft*, *Automatic Ceiling*, *Component*; the IFC classes from the
-> default mapping table (opened in the 2027 help).
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
+IFC allows a shaft to be written another way too: floors whose bodies already have the hole cut out, with no
+opening element. Both are valid IFC, so the lesson file check only warns about the shaft's openings; the ceiling
+(IfcCovering) and the furniture (IfcFurniture) are errors when they are missing.

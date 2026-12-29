@@ -265,7 +265,7 @@ export function mirror(p, ev, ids, { a, b } = {}, { copy = true } = {}) {
 }
 
 // ---------- split ----------
-// the quoted gap range, 1/16 in to 1 ft, converted to cm (behaviour-map §23)
+// the gap's range in cm (behaviour-map §23)
 export const GAP_MIN = 0.15875, GAP_MAX = 30.48;
 export function split(p, ev, id, at, { gap = 0 } = {}) {
   if (!(gap === 0 || (gap >= GAP_MIN - 1e-6 && gap <= GAP_MAX + 1e-6))) fail("GAP_RANGE");
@@ -319,7 +319,7 @@ function splitPath(p, e, at, gap, prev) {
 }
 
 // ---------- arrays ----------
-// count: the members including the original (our rule; behaviour-map §23 UNVERIFIED); second: the vector or angle is
+// count: the members including the original (the tool's rule, behaviour-map §23); second: the vector or angle is
 // one step; last: the whole span over count - 1 steps. The copies are not grouped (groups OUT).
 export function array(p, ev, ids, o = {}) {
   if (!ids || !ids.length) fail("NOTHING");

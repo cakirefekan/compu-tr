@@ -262,7 +262,7 @@ window.addEventListener("keydown", (e) => {
   if (mod && e.key.toLowerCase() === "c" && S.sel.length) { e.preventDefault(); tools.setTool("clip"); return; }
   if ((e.key === "Delete" || e.key === "Backspace") && S.sel.length) {
     e.preventDefault();
-    // a pinned element: asked first (behaviour-map §23: the program warns), then unpinned and deleted
+    // a pinned element: asked first (behaviour-map §23: the tool warns), then unpinned and deleted
     const pinned = S.sel.filter(id => M.element(project(), id)?.pinned);
     if (pinned.length && !confirm(t("ui.m.unpinDelete", { n: pinned.length }))) return;
     // (a dimension holding a lock or an EQ: asked first, then removed with its constraints, p2a-spec.md §5.3)

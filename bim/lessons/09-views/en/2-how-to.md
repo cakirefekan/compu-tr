@@ -3,7 +3,7 @@ lesson: 09-views
 kind: how-to
 lang: en
 title: "How to: make each kind of view, crop it, duplicate it"
-objectives: [2.2.a, 2.2.b, 2.2.c, 2.2.d, 2.2.e, 2.2.f, 2.2.g, 2.2.h]
+objectives: [K10.a, K10.b, K10.c, K10.d, K10.e, K10.f, K10.g, K10.h]
 minutes: 10
 tool: bim.compu.tr
 ---

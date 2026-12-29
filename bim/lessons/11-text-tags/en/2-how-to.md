@@ -3,7 +3,7 @@ lesson: 11-text-tags
 kind: how-to
 lang: en
 title: "How to: notes, text types, leaders, tags, numbers in tags"
-objectives: [3.1.a, 3.1.b, 3.1.c, 3.1.d, 3.1.e, 3.2.a, 3.2.b, 3.2.c, 3.2.d]
+objectives: [K13.a, K13.b, K13.c, K13.d, K13.e, K14.a, K14.b, K14.c, K14.d]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -31,7 +31,7 @@ paper) and **Text font** › **Apply** › select the notes › choose the new t
 ## Point a note at something
 
 Select the note › **Leader ▸ one segment** (click the end) or **Leader ▸ two segments** (click the elbow, then the
-end). It leaves from the middle of the text, on the side the end is (our rule). Or set **Leader** in the strip before
+end). It leaves from the middle of the text, on the side the end is. Or set **Leader** in the strip before
 placing a note. To remove one: **delete** on its row (**Leader 1**, …) in the note's properties.
 
 ## Align the text

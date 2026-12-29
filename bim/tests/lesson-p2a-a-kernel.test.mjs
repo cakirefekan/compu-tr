@@ -1,12 +1,12 @@
 // node bim/tests/lesson-p2a-a-kernel.test.mjs: lesson 08's tutorial (lessons/08-modify-tools/en/1-tutorial.md) built
 // with the kernel's modify tools, step by step with the lesson's numbers, and exported by the tool's own IFC writer,
-// passes lesson 08's mirror-task check (checks-p2a-a.js): the tutorial and the mirror task ask for the same model.
+// passes lesson 08's task check (checks-p2a-a.js): the tutorial asks for the model the check describes.
 // The kernel is read from BIM_APP (a folder URL or path ending in /app/) when it is set, else from this branch's
 // public/app/ (where modify.js is missing, as on an older branch, the test says so and passes).
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { pathToFileURL, fileURLToPath } from "node:url";
-import { checkMirror08, report } from "../public/app/check/checks-p2a-a.js";
+import { checkTask08, report } from "../public/app/check/checks-p2a-a.js";
 
 const env = process.env.BIM_APP;
 const APP = env ? (/^file:/.test(env) ? new URL(env) : pathToFileURL(env.replace(/\/?$/, "/"))) : new URL("../public/app/", import.meta.url);
@@ -78,7 +78,7 @@ if (!existsSync(fileURLToPath(new URL("modify.js", APP)))) {
   [p] = X.pasteAligned(p, ev(p), cb, { mode: "levels", levels: [l1] });
 
   // 11. the tool's IFC passes lesson 08's check
-  const r = checkMirror08(ifc(p, ev(p), { date: new Date(0), lang: "en" }));
+  const r = checkTask08(ifc(p, ev(p), { date: new Date(0), lang: "en" }));
   const bad = r.results.filter(x => !x.ok);
   assert.deepEqual(bad.filter(x => x.severity === "error").map(x => x.id), [], report(r, "en"));
   console.log("lesson-p2a-a-kernel: ok (lesson 08's tutorial built with the kernel passes its check" + (bad.length ? "; warnings: " + bad.map(x => x.id).join(", ") : "") + ")");

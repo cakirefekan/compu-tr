@@ -112,12 +112,11 @@ ifcidentifier.htm; all opened. IfcBoolean, IfcLogical and the length/area/angle 
 tables above.) Formula parameters are written as their value;
 the formula text goes in the property's `Description`.
 
-## 6. How BimApp reads it (for the mirror task)
+## 6. How the lessons' checker reads it
 
-BimApp 2026 links IFC4 files and exports IFC4 (bim/docs/ifc-check.md has the Vendor pages and the manual check
-list). The mirror task asks the student to export IFC4 from BimApp; the learn site compares storeys, element
-counts, type names and Pset_WallCommon values. Which BimApp parameters fill Pset_WallCommon on export is UNVERIFIED
-and is not used by the checker until a human run (ifc-check.md form) records it.
+The lessons' checker (bim/public/app/check/) reads any IFC4 file: storeys, element counts, type names and
+Pset_WallCommon values. IFC writers differ in which values they put in Pset_WallCommon, so the checker does not
+depend on them; a manual check of the tool's file in a free viewer is bim/docs/ifc-check.md.
 
 ## 7. Attribute orders the writer uses (kernel engineer, 2026-12-28)
 
@@ -173,19 +172,19 @@ Choices made where the pages leave them open (ours, not claims about any program
 
 Read on 2026-12-28 under BASE (same schema, IFC4 ADD2 TC1). Decision first: **P2a writes no views, annotations or
 schedules into the IFC export.** The IFC file stays the model; what a view shows, the notes, tags, dimensions and
-schedules are documentation, which the tool exports as PDF (views) and delimited text (schedules), like the mirror
-tasks (behaviour-map.md §24). Reasons, from the pages:
+schedules are documentation, which the tool exports as PDF (views) and delimited text (schedules), as the lessons'
+tasks do (behaviour-map.md §24). Reasons, from the pages:
 
 | Topic | IFC4 | Page | What it says, and what we do |
 |---|---|---|---|
-| Annotation | IfcAnnotation | ifcproductextension/lexical/ifcannotation.htm | "a graphical representation within the geometric (and spatial) context of a project"; it covers "additional points, curves, text, dimensioning, hatching and other forms of graphical notes", and only details that "cannot be directly related to a single product" are wrapped in it (a tag number or hatching of one product goes in that product's shape). IFC4 IfcAnnotation has no explicit attributes of its own (GlobalId ... Representation, 7, inherited; `ContainedInStructure` is inverse). Its Annotation2D representation may hold IfcGeometricCurveSet, IfcAnnotationFillArea and IfcTextLiteral. **Not written in P2a**: our annotations belong to a view (p2a-spec §2.3) and IFC4 has no view to put them in (next row); whether the other program writes or reads IfcAnnotation from a view is UNVERIFIED. |
+| Annotation | IfcAnnotation | ifcproductextension/lexical/ifcannotation.htm | "a graphical representation within the geometric (and spatial) context of a project"; it covers "additional points, curves, text, dimensioning, hatching and other forms of graphical notes", and only details that "cannot be directly related to a single product" are wrapped in it (a tag number or hatching of one product goes in that product's shape). IFC4 IfcAnnotation has no explicit attributes of its own (GlobalId ... Representation, 7, inherited; `ContainedInStructure` is inverse). Its Annotation2D representation may hold IfcGeometricCurveSet, IfcAnnotationFillArea and IfcTextLiteral. **Not written in P2a**: our annotations belong to a view (p2a-spec §2.3) and IFC4 has no view to put them in (next row). |
 | A view | no entity | ifcrepresentationresource/lexical/ifcgeometricrepresentationsubcontext.htm, ifcgeometricprojectionenum.htm | IFC4 has representation sub contexts with a `TargetView` (IfcGeometricProjectionEnum: GRAPH_VIEW, SKETCH_VIEW, MODEL_VIEW, PLAN_VIEW, REFLECTED_PLAN_VIEW, SECTION_VIEW, ELEVATION_VIEW, USERDEFINED, NOTDEFINED) and a `TargetScale` ("The target plot scale of the representation"). These say which representation of a product suits a kind of drawing; they are not a saved view with a crop, a range or overrides. The pages opened name no entity for a project view, a view template, a callout or a schedule (the alphabetical index page could not be read by our fetcher, so "IFC4 has no such entity" is **not claimed**; we only say none was found on the pages opened). |
 | Text | IfcTextLiteral | ifcpresentationdefinitionresource/lexical/ifctextliteral.htm | "a geometric representation item which describes a text string using a string literal"; attributes Literal, Placement, Path. Noted for a later step (an optional "annotations in IFC" export); not written in P2a. |
 | Grids | IfcGrid (§1) | | Grids stay as in P1. Their view-specific look (bubbles shown per view) is not exported. |
 | Model text | (none chosen) | | Model text is a model element in the tool (behaviour-map §18) but has no IfcBuildingElement counterpart on the pages read; **not written** in P2a (a choice, not a claim). |
 | Modify tools | existing entities | §2, §3 | Split, mirror, array, offset, trim, align, scale and paste aligned make ordinary walls, columns, lines and so on; their export is unchanged (mirrored walls are written with the layer direction their flipped location line gives, §4). A pinned flag is not written (no property chosen; the checker cannot see a pin, so lesson 08's pin step is self-checked). |
 
-What the checker reads for P2a: IFC4 for the modify-tool mirror tasks (counts, positions, lengths and gaps of walls and
+What the checker reads for P2a: IFC4 for the modify-tool tasks (counts, positions, lengths and gaps of walls and
 columns, storeys of pasted elements), and delimited text from schedule exports (headings, rows, order, counts and
 values), behaviour-map §24 and p2a-spec §9.
 
@@ -197,9 +196,9 @@ the tool exports as PDF (and the sheet list as delimited text), as in §8. What 
 
 | Topic | IFC4 | Page | What it says, and what we do |
 |---|---|---|---|
-| A document's metadata | IfcDocumentInformation | ifcexternalreferenceresource/lexical/ifcdocumentinformation.htm | "captures "metadata" of an external document"; "The actual content of the document is not defined in this specification". Attributes include Identification, Name, Description, Location (a URI), Revision ("Document revision designation."), CreationTime, LastRevisionTime, ElectronicFormat (a MIME type), Status. A sheet set exported as a PDF could be described by one, pointing at the file. **Not written in P2b** (no reader of ours or of the other program was checked against it). |
+| A document's metadata | IfcDocumentInformation | ifcexternalreferenceresource/lexical/ifcdocumentinformation.htm | "captures "metadata" of an external document"; "The actual content of the document is not defined in this specification". Attributes include Identification, Name, Description, Location (a URI), Revision ("Document revision designation."), CreationTime, LastRevisionTime, ElectronicFormat (a MIME type), Status. A sheet set exported as a PDF could be described by one, pointing at the file. **Not written in P2b** (no reader was checked against it). |
 | Its status | IfcDocumentStatusEnum | ifcexternalreferenceresource/lexical/ifcdocumentstatusenum.htm | DRAFT, FINALDRAFT, FINAL, REVISION ("Document has undergone revision."), NOTDEFINED. Noted only. |
 | A reference to it | IfcDocumentReference, IfcRelAssociatesDocument | ifcexternalreferenceresource/lexical/ifcdocumentreference.htm, ifckernel/lexical/ifcrelassociatesdocument.htm | "a reference to the location of a document"; the relationship "handles the assignment of a document information ... to objects occurrences". Noted only. |
 | Project information | IfcProject (IfcContext attributes) | ifckernel/lexical/ifccontext.htm | IfcContext has ObjectType, LongName ("Long name for the context as used for reference purposes."), Phase ("Current project phase, or life-cycle phase of this project."), RepresentationContexts, UnitsInContext. The writer keeps `IFCPROJECT(guid,$,name,$,$,name,$,(contexts),units)` (§7): our Project information's project name is the project's name (one value, p2b-spec §2.4); client, number, address, status and the other fields are **not written** (no property set for them was read on a page; a choice, not a claim). |
 | Sheets, viewports, title blocks, revision clouds | none found | | The pages opened name no entity for a drawing sheet, a viewport, a title block or a revision cloud; as in §8 we do not claim that IFC4 has none. |
-| What the other program writes | | | Whether it writes sheets, revisions or project information into IFC is **UNVERIFIED** (no page opened); the P2b mirror task does not export IFC. |
+| What the tool writes | | | No sheets, revisions or project information beyond the project's name; the P2b lesson task does not export IFC. |

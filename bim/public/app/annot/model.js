@@ -48,7 +48,7 @@ function typeFor(p, typeId, category, libId) {
 }
 const place = (p, typeId, category, values, geom) => M.addElement(p, { type: typeId, category, values, geom });
 
-// ---------- text (3.1) ----------
+// ---------- text (K13) ----------
 const LEADER_KINDS = ["one", "two"], SIDES = ["left", "right"], ATTACH = ["top", "middle", "bottom"];
 export function addText(p, { view, type, at, text = "", width = 0, values = {} } = {}) {
   const host = hostView(p, view); if (!isPt(at)) fail("NO_POINT");
@@ -85,7 +85,7 @@ export function addModelText(p, { type, level, at, text = "", values = {} } = {}
   return place(p, ty, "modeltext", { text: String(text), level, ...values }, { at: pt(at) });
 }
 
-// ---------- tags (3.2) ----------
+// ---------- tags (K14) ----------
 export const TAGGABLE = Object.keys(TAG_LIBS);
 // the loaded tag family of a category (behaviour-map §19: tags are loaded first), or null
 export function tagFamily(p, category) { const lib = TAG_LIBS[category]; return lib ? p.families.find(f => f.libraryId === lib) || null : null; }
@@ -182,7 +182,7 @@ export function tagReach(p, tagId, key) {
   return key === "type" || (def && def.scope === "type") ? M.instancesOf(p, host.type).length : 1;
 }
 
-// ---------- dimensions (3.3) ----------
+// ---------- dimensions (K15) ----------
 export const DIM_KINDS = ["aligned", "linear", "angular", "radial", "diameter"];
 const sortByPlace = (refs, s) => refs.map((r, i) => [r, s[i]]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
 // a dimension's locks: per segment, whether a lock constraint holds its two references
@@ -309,8 +309,7 @@ export function moveWitness(p, ev, dimId, i, ref) {
 }
 
 // (O-T, behaviour-map §34 U21) a click on a witness line's control: a wall reference steps from the centre line to
-// the interior face to the exterior face and back ("toggles the reference point among the centerline, the interior
-// face, and the exterior face", the help page behaviour-map §34 cites). Other references
+// the interior face to the exterior face and back. Other references
 // have nothing to step to (NO_CYCLE). The dimension keeps its place; the string is sorted again.
 export const WITNESS_CYCLE = [{ kind: "center" }, { kind: "face", side: "int" }, { kind: "face", side: "ext" }];
 export function cycleWitness(p, ev, dimId, i) {
@@ -350,7 +349,7 @@ export function dimTextPlace(r, i, mm) {
   return G.add(G.lerp(r.feet[i], r.feet[i + 1], 0.5), G.mul(up, mm(0.6)));
 }
 
-// ---------- detail items (3.5) ----------
+// ---------- detail items (K17) ----------
 export function addDetailLine(p, { view, type, a, b, c, r, a0 = 0, a1 = 360 } = {}) {
   const hv = hostView(p, view);
   let ty; [p, ty] = typeFor(p, type, "detailline", "sys.detailline");

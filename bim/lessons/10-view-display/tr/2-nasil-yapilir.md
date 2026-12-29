@@ -3,7 +3,7 @@ lesson: 10-view-display
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: görünüm gösterimi, görünümde gizleme, şablonlar, altlık ve görünüm aralığı"
-objectives: [2.3.a, 2.3.b, 2.3.c]
+objectives: [K11.a, K11.b, K11.c]
 minutes: 10
 tool: bim.compu.tr
 ---

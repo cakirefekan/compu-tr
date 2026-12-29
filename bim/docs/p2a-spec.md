@@ -2,18 +2,18 @@
 
 Status: spec for two engineers (A and B, §13), written 2026-12-28 on top of P1 (base branch
 `claude/keen-snyder-efeba9`, commit 216a4ce). Read with `p1-spec.md` (the kernel this builds on), `behaviour-map.md`
-§11–§24 (what each concept mirrors in the other program, with pages and quotes), `ifc-map.md` §8 (what the IFC export
+§11–§24 (the tool's rule for each concept), `ifc-map.md` §8 (what the IFC export
 does and does not carry) and `objectives.json`.
 
 Ground rules carried from P1, binding:
 
 - Plain JS ES modules, no build step; the kernel (everything outside `ui/`, `views/pane.js`, `view3d.js`) runs in node
   without a DOM. TR (default) and EN from the first commit; every string in `strings.js`.
-- The tool's UI, file names, titles and identifiers never name the other program or its maker (`tests/brand.test.mjs`).
+- No file under `bim/` names another program, its maker or a certification body (`tests/brand.test.mjs`).
   UI words are our own architecture/BIM words. No copied ribbon, icons, colours, dialogs or layout: words, not icons;
   P1's calm palette; our own dialogs (§11).
-- Nothing from memory: a behaviour taught as the other program's comes from a row of `behaviour-map.md`. Where this spec
-  says "our rule", the tool chooses and lessons do not present it as the program's.
+- Nothing from memory: a behaviour the lessons teach is a row of `behaviour-map.md`. Where this spec says "our rule",
+  the tool chooses.
 - `core/` does not change in P2a, so `3d/` does not change (`git diff claude/keen-snyder-efeba9 -- 3d core` stays empty).
   Mesh slicing and the drawing pipeline live in `bim/public/app/views/`. If something must go into `core/` after all,
   it is its own commit with `node scripts/sync-core.mjs`, all 3d tests and benches recut, langcheck and pdfcheck, agreed
@@ -21,15 +21,15 @@ Ground rules carried from P1, binding:
 - The project stays immutable (P1 §4): every operation returns a new project; refusals throw
   `ModelError {code, key, args}` and change nothing.
 
-P2a objectives (35), from the CertBody PDF (objectives.json):
-1.8.b 1.8.c 1.8.d 1.8.e 1.8.f 1.8.g 1.8.h · 2.2.a 2.2.b 2.2.c 2.2.d 2.2.e 2.2.f 2.2.g 2.2.h · 2.3.a 2.3.b 2.3.c ·
-3.1.a 3.1.b 3.1.c 3.1.d 3.1.e · 3.2.a 3.2.b 3.2.c 3.2.d · 3.3.a 3.3.b 3.3.c 3.3.d · 3.4.a 3.4.b 3.4.c · 3.5.
-Not in P2a: 3.6.a, 3.6.b (sheets, title blocks), revisions, printing: P2b.
+P2a objectives (35), from our curriculum (objectives.json):
+K08.b K08.c K08.d K08.e K08.f K08.g K08.h · K10.a K10.b K10.c K10.d K10.e K10.f K10.g K10.h · K11.a K11.b K11.c ·
+K13.a K13.b K13.c K13.d K13.e · K14.a K14.b K14.c K14.d · K15.a K15.b K15.c K15.d · K16.a K16.b K16.c · K17.
+Not in P2a: K18.a, K18.b (sheets, title blocks), revisions, printing: P2b.
 
 **Done bar (P2a)**: every P2a objective can be done in the tool's UI, shown by a kernel test and a browser check named
-in `tests/coverage.json`; and each has a tutorial, a mirror task in the other program ending in an export (IFC4 for model
-changes, PDF for views and annotation, delimited text for schedules; with the checker where feasible, else a self-check
-list, §9) and at least four questions (`tests/lesson-coverage.test.mjs`).
+in `tests/coverage.json`; and each has a tutorial and at least four questions (`tests/lesson-coverage.test.mjs`). Lesson
+tasks that end in an export of the tool (IFC4 for model changes, PDF for views and annotation, delimited text for
+schedules) are read by the checker where feasible (§9).
 
 ## 1. Files
 
@@ -213,8 +213,8 @@ Schedule = {
 }
 ```
 
-`project.schedules`, prefix `s`. In the other program a schedule is a view; ours is a separate list shown in the tree
-under Schedules, since it has none of the graphic view properties.
+`project.schedules`, prefix `s`. A schedule is a separate list shown in the tree under Schedules (our rule), since it has
+none of the graphic view properties.
 
 ### 2.5 Constraints
 
@@ -268,7 +268,7 @@ add3D(p, {camera?}) -> [p, id]                     // no camera: the default 3D 
 - `createProject` (P1) now also makes a floor plan and a ceiling plan per level with `makePlan`, the four elevations
   (default template has four, behaviour-map §13) facing a 10 × 10 m area at the origin, and the default 3D view.
   "Fit elevations" (a UI command, our helper) moves the four around the model. `addLevel` with `makePlan` makes its two
-  plans (our rule; behaviour-map §12 UNVERIFIED); `removeLevel` (still refused while constrained, P1) removes its plans
+  plans (our rule; behaviour-map §12); `removeLevel` (still refused while constrained, P1) removes its plans
   and their annotations.
 
 ### 3.2 Editing a view
@@ -290,7 +290,7 @@ rangeOf(p, eff) -> {top, cut, bottom, depth, up}      // absolute z; up = ceilin
 classify(p, ev, eff, el) -> "cut" | "proj" | "beyond" | null
 ```
 
-Rules (behaviour-map §12, built as quoted): an element whose z-extent contains `cut` is cut, except walls lower than
+Rules (behaviour-map §12, our rules): an element whose z-extent contains `cut` is cut, except walls lower than
 200 cm, which are projection; between `bottom` and `cut` (ceiling plans: `cut` and `top`) projection; between `depth` and
 `bottom` beyond; floors, stairs and ramps wholly below `bottom` but above `bottom − 122` are projection (the adjusted
 range); anything else is not drawn. Grids and levels are datums (§3.7).
@@ -340,10 +340,10 @@ bounding box is not wholly inside (behaviour-map §15). Turning crop on in a pla
 
 ### 3.6 Markers of other views
 
-Drawn in our own graphics (not the other program's symbols):
+Drawn in our own graphics:
 
 - section and elevation lines and arrows: in plan and ceiling views whose [bottom, top] overlaps the section's [z0, z1]
-  (for elevations: the quoted arrowhead rule, behaviour-map §13), and in sections/elevations that the line crosses (as
+  (for elevations: the arrowhead rule, behaviour-map §13), and in sections/elevations that the line crosses (as
   a vertical line); a double click opens the view; ends, `look` and depth dragged in the plan change the section.
 - callout boxes in the parent view and its dependents; reference callouts in the view that owns them.
 - the view's own crop box when `crop.visible`; its handles change `crop.box`.
@@ -352,7 +352,7 @@ Drawn in our own graphics (not the other program's symbols):
 
 Levels are drawn in sections and elevations as horizontal lines across the crop with name and elevation; grids crossing
 the section line as vertical lines with their bubble. Dragging a level line vertically sets its elevation (objective
-2.1.b "in a view", which P1's README left for P2). Grids are not dragged there.
+K09.b "in a view", which P1's README left for P2). Grids are not dragged there.
 
 ### 3.8 Duplicating (behaviour-map §16)
 
@@ -413,7 +413,7 @@ The P1 rules (`plan.js draw()`) move into `render.js` with the view range in pla
 - grids on every plan (weight 2, dash-dot, bubbles as P1); model text of the level (weight 3).
 - overrides per item from `visibility()`; a category detail override replaces the view's detail for that category.
 
-Underlay (2.3.b): with `underlay.base`, that level's plan (orient "down": a plan range from base to top; "up": a ceiling
+Underlay (K11.b): with `underlay.base`, that level's plan (orient "down": a plan range from base to top; "up": a ceiling
 range) is drawn first in layer `underlay`, halftone, without annotations (behaviour-map §17).
 
 ### 4.3 Sections, elevations and their callouts
@@ -475,7 +475,7 @@ exported to PDF in P2a (OUT).
 
 ## 5. Annotation: kernel behaviour (`annot/`) — B
 
-### 5.1 Text (3.1)
+### 5.1 Text (K13)
 
 ```js
 addText(p, {view, type, at, text, width = 0, values?}) -> [p, id]
@@ -492,7 +492,7 @@ addModelText(p, {type, level, at, text, values?}) -> [p, id]
 - Model text: plans of its level draw the text at model size; 3D draws a plane at `at` with the text on a canvas texture
   (`view3d.js`, DOM side) and a thin box of `depth`; sections do not draw it (OUT); not in IFC (ifc-map §8).
 
-### 5.2 Tags (3.2)
+### 5.2 Tags (K14)
 
 ```js
 addTag(p, {view, host, type?, at, values?}) -> [p, id]   // type: the loaded tag family of the host's category;
@@ -501,7 +501,7 @@ tagAll(p, ev, {view, categories, only?: ids, leader, length, orientation}) -> [p
     // every visible, untagged element of those categories in the view (or of `only`), at its label point: rooms
     // plan2d.labelSpot of the loop; doors/windows the opening's centre moved out of the wall; walls the location line's
     // middle; columns/components the centre
-tagRoom(p, ev, {view, point}) -> [p, id]                 // the room whose loop holds point; several: the first (as quoted)
+tagRoom(p, ev, {view, point}) -> [p, id]                 // the room whose loop holds point; several: the first (our rule)
 tagText(p, ev, tagId) -> string                          // the host's values, formatted
 setTagValue(p, ev, tagId, key, text) -> p                // instance parameter → setParam; type parameter → setTypeParam
                                                          // (the UI confirms with the count of elements, our rule)
@@ -512,7 +512,7 @@ setTagValue(p, ev, tagId, key, text) -> p                // instance parameter �
   later is a warning (`issue.MARK_TAKEN`). Room numbers keep P1's uniqueness error.
 - Deleting a host deletes its tags (`remove` cascades); a tag whose host is hidden or cropped is not drawn.
 
-### 5.3 Dimensions and constraints (3.3)
+### 5.3 Dimensions and constraints (K15)
 
 ```js
 addDimension(p, ev, {view, kind, refs, at, axis?, type?}) -> [p, id]
@@ -526,10 +526,10 @@ setLock(p, ev, dimId, seg, on) -> p;  setEq(p, ev, dimId, on) -> p      // eq on
 addWitness(p, ev, dimId, ref) -> p;  removeWitness(p, dimId, i) -> p;  moveWitness(p, ev, dimId, i, ref) -> p
 ```
 
-Radial and diameter (3.3.a lists them) need arcs, which P1's model does not have (curved walls are chains): P2a adds
+Radial and diameter (K15.a lists them) need arcs, which P1's model does not have (curved walls are chains): P2a adds
 arc and circle detail lines (§2.3) and the round column type; radial and diameter dimensions take their arc refs.
 
-Solver (`annot/constraints.js`), small and deterministic (our design; behaviour-map §20 quotes only the outcome):
+Solver (`annot/constraints.js`), small and deterministic (behaviour-map §20):
 
 ```js
 enforce(p, prevP, ev) -> p        // throws ModelError CONSTRAINT_CONFLICT; nothing changes then
@@ -550,10 +550,10 @@ addConstraint(p, c) -> [p, id];  removeConstraint(p, id) -> p
 4. At most 200 constraint visits per edit (cycle guard); beyond: conflict.
 5. Deleting a dimension with a lock or EQ: `remove` refuses (CONSTRAINED); the UI asks and calls
    `remove(p, ids, {unconstrain: true})`, which removes the constraints too (our rule: no hidden constraints;
-   behaviour-map §20 says the program keeps them unless Unconstrain is chosen). Deleting a referenced element removes
+   behaviour-map §20). Deleting a referenced element removes
    the constraints naming it and its witness line; a dimension left with fewer than two refs is removed.
 
-### 5.4 Detail items (3.5)
+### 5.4 Detail items (K17)
 
 ```js
 addDetailLine(p, {view, type, a, b} | {view, type, c, r, a0, a1}) -> [p, id]
@@ -592,12 +592,11 @@ mirror(p, ev, ids, {a, b}, {copy = true}) -> [p, newIds]
     // points reflected; walls swap a/b so the exterior stays outside; doors/windows toggle flipHand; rotations
     // r → 2·axisAngle − r; room points reflected; level values kept. Copy on by default (our reading of the page)
 split(p, ev, id, at: [x,y], {gap = 0}) -> [p, [id1, id2]]
-    // walls, separation and detail lines, sketched railings; gap 0 or 0.16..30.48 cm (GAP_RANGE; the quoted 1/16 in to
-    // 1 ft converted); a wall's inserts go to the part holding them, one across the point: SPLIT_THROUGH_INSERT;
+    // walls, separation and detail lines, sketched railings; gap 0 or 0.16..30.48 cm (GAP_RANGE); a wall's inserts go to the part holding them, one across the point: SPLIT_THROUGH_INSERT;
     // constraints move to the part holding the ref; attachments copied to both parts
 array(p, ev, ids, {kind: "linear", vector: [dx,dy], count, moveTo: "second" | "last"}) -> [p, newIds]
 array(p, ev, ids, {kind: "radial", center: [x,y], angle, count, moveTo: "second" | "last"}) -> [p, newIds]
-    // count = members including the original (our rule; behaviour-map §23 UNVERIFIED); second: vector/angle is one
+    // count = members including the original (our rule; behaviour-map §23); second: vector/angle is one
     // step; last: the whole span over count − 1 steps. Copies are not grouped (groups OUT)
 scale(p, ev, ids, origin: [x,y], factor) -> p
     // walls, separation and detail lines only (SCALE_KIND); walls of one base level (SCALE_LEVELS); factor > 0;
@@ -614,8 +613,8 @@ pasteAligned(p, ev, clip, {mode: "levels", levels} | {mode: "same"} | {mode: "cu
 ```
 
 P1's `move`, `rotate`, `remove`, `reshape` and the drag handles refuse pinned elements (PINNED); for `remove` the UI asks
-"unpin and delete?" (behaviour-map §23: the program warns). Columns with Moves with grids, and anything a level's
-elevation moves, still move when pinned (as quoted).
+"unpin and delete?" (behaviour-map §23: the tool warns). Columns with Moves with grids, and anything a level's
+elevation moves, still move when pinned (our rule).
 
 ## 7. Schedules (`schedule.js`) — B
 
@@ -637,7 +636,7 @@ toText(rowsResult, {delimiter: "\t" | "," | ";" | " ", qualifier: '"' | "'" | ""
 
 Rules: filters compare the field's value (lengths in cm, areas cm²; text case-sensitive, behaviour-map §21; a filter
 may use a hidden field); sort by the listed keys (text in natural order, numbers numerically); itemize off collapses
-rows with equal sort values (no sort keys: one row, as quoted); a collapsed row shows a value only where all its
+rows with equal sort values (no sort keys: one row, our rule); a collapsed row shows a value only where all its
 elements agree, else "—" (our rule, as the properties panel); count = elements in the row; footers: title (the sort
 value), count, totals of length/area/volume/count fields; grand totals last. Values formatted with `core/units.js` in
 the project's units and the UI language. Schedules are computed, never stored, so they follow every change.
@@ -702,29 +701,27 @@ A ref that no longer resolves returns null; the dimension drops that witness lin
 `S.view` (the active view), `S.temp[viewId]` (§3.4), `S.clip` (the clipboard), `S.open` (open view tabs). B's tools read
 `S.view` and call `commit()` as P1's tools do.
 
-## 9. Mirror tasks, checkers and lessons
+## 9. Lesson tasks, checkers and lessons
 
-| Lesson | Objectives | Author | Mirror task: export | Check |
+| Lesson | Objectives | Author | Task: export | Check |
 |---|---|---|---|---|
-| 08-modify-tools | 1.8.b–1.8.h | A | IFC4: walls trimmed to corners, a wall offset 2.0 m, a mirrored wing, a wall split with a 2 cm gap, 5 columns arrayed at 3 m, 6 components in a radial array, a wall scaled ×2, ground-floor walls pasted to the upper level (selected levels) | checker (IFC): counts, positions, lengths, gap, storeys. Pin and align-lock *(nc)*: self-check |
-| 09-views | 2.2.a–2.2.h | A | PDF: floor plan, ceiling plan, section, elevation, detail callout, drafting view, 3D view with a section box, camera view, cropped plan, dependent view | self-check list (PDF text UNVERIFIED, behaviour-map §24) |
-| 10-view-display | 2.3.a–2.3.c | A | PDF: a plan at 1:50 fine; one with a category hidden and an element halftone; one with an assigned template; one with an underlay; one with a changed view range | self-check list |
-| 11-text-tags | 3.1.a–3.1.e, 3.2.a–3.2.d | B | PDF of the annotated plan + door schedule TXT (marks edited through tags) + room schedule TXT (a number edited in a room tag) | checker (TXT) for 3.2.d; PDF self-check |
-| 12-dimensions | 3.3.a–3.3.d | B | IFC4 (walls equally spaced by EQ, a wall moved by a typed dimension value) + PDF | checker (IFC): spacing, position; PDF self-check for kinds, types, witness lines |
-| 13-schedules | 3.4.a–3.4.c | B | TXT: door schedule (fields, filter on a level, sorted, grouped by type with count, itemize off), window schedule with an edited value | checker (TXT): headings, filter, order, grouping, counts, edited values |
-| 14-detailing | 3.5 | B | PDF of a wall detail callout: detail lines, a filled region, a masking region, a component, insulation | self-check list |
+| 08-modify-tools | K08.b–K08.h | A | IFC4: walls trimmed to corners, a wall offset 2.0 m, a mirrored wing, a wall split with a 2 cm gap, 5 columns arrayed at 3 m, 6 components in a radial array, a wall scaled ×2, ground-floor walls pasted to the upper level (selected levels) | checker (IFC): counts, positions, lengths, gap, storeys. Pin and align-lock *(nc)*: self-check |
+| 09-views | K10.a–K10.h | A | PDF: floor plan, ceiling plan, section, elevation, detail callout, drafting view, 3D view with a section box, camera view, cropped plan, dependent view | self-check list (behaviour-map §24) |
+| 10-view-display | K11.a–K11.c | A | PDF: a plan at 1:50 fine; one with a category hidden and an element halftone; one with an assigned template; one with an underlay; one with a changed view range | self-check list |
+| 11-text-tags | K13.a–K13.e, K14.a–K14.d | B | PDF of the annotated plan + door schedule TXT (marks edited through tags) + room schedule TXT (a number edited in a room tag) | checker (TXT) for K14.d; PDF self-check |
+| 12-dimensions | K15.a–K15.d | B | IFC4 (walls equally spaced by EQ, a wall moved by a typed dimension value) + PDF | checker (IFC): spacing, position; PDF self-check for kinds, types, witness lines |
+| 13-schedules | K16.a–K16.c | B | TXT: door schedule (fields, filter on a level, sorted, grouped by type with count, itemize off), window schedule with an edited value | checker (TXT): headings, filter, order, grouping, counts, edited values |
+| 14-detailing | K17 | B | PDF of a wall detail callout: detail lines, a filled region, a masking region, a component, insulation | self-check list |
 
 - **Schedule checker** (B; `app/check/schedule.js`, also run by each lesson's `check.mjs`): `readDelimited(text)` finds
   the delimiter (tab, comma, semicolon, space) and qualifier (", ', none) from the first lines and returns rows;
   `checkSchedule(rows, expect, lang)` compares headings (trimmed, case-insensitive, the expected words of both
   languages), row counts, the order of a column, values (numbers with either decimal separator, units stripped) and
   returns errors and warnings like `checkLesson`. Fixtures: a hand-written passing TXT per lesson; the test derives
-  failing variants (as P1's IFC fixtures). No export from the other program has been checked yet: the parser is lenient
-  and expectations that depend on its unverified format (extra header rows, blank lines, totals) are warnings.
-- Lessons as P1 (Diátaxis parts TR/EN, `sources.md` with every page and quote, `questions.json` with ≥ 4 questions per
-  objective, front matter `objectives: [...]`); mirror tasks add front matter `export: ifc | pdf | txt` and
-  `check: auto | self`. `lessons/README.md` gets the P2a table. Questions cite `sources.md#A…` rows or
-  `behaviour-map.md §11`–`§24`.
+  failing variants (as P1's IFC fixtures). The parser is lenient, and expectations that depend on how a writer formats
+  the file (extra header rows, blank lines, totals) are warnings.
+- Lessons as P1 (Diátaxis parts TR/EN, `questions.json` with ≥ 4 questions per objective, front matter
+  `objectives: [...]`). `lessons/README.md` gets the P2a table. Questions may cite `behaviour-map.md §11`–`§24`.
 
 ## 10. Project file version 2 (`project-file.js`) — A
 
@@ -787,7 +784,7 @@ Our own layout and look, P1's style (words, not icons; calm palette). Changes:
 - **PDF**: a top bar button exports the active 2D view or a chosen list (a dialog with check boxes).
 - Keys (listed in the Keys dialog): Esc and Delete as P1 (Delete removes annotation elements too); typed values + Enter in
   the tools (offset distance, array count, scale factor, gap, dimension value); Tab cycles candidate references while
-  dimensioning (our rule; Tab's quoted job is "Advance through options", behaviour-map §10).
+  dimensioning (behaviour-map §10).
 - Every new string in `strings.js` TR/EN; the brand test stays green.
 
 ## 12. Tests
@@ -812,9 +809,9 @@ Kernel (`for t in bim/tests/*.test.mjs; do node $t; done`), new files:
 | dim-constraints.test.mjs | B | a lock holds when one referenced wall moves (the other follows); EQ spacing; conflict refused with nothing changed; cycle guard; CONSTRAINED and unconstrain |
 | detail.test.mjs | B | detail lines (straight, arc, circle); regions (loop validation, area with holes); masking; detail components keep model size at any scale; insulation items |
 | schedules.test.mjs | B | fields per category; each filter operator, case sensitivity, ≤ 8; sort and then-by; itemize off collapses, no sort → one row; count, totals, grand totals; setCell instance (one, many) and type (all instances change); READ_ONLY; toText delimiters and qualifiers |
-| schedule-check.test.mjs | B | readDelimited detects tab/comma/semicolon/space and quotes; checkSchedule passes the fixtures and fails the derived variants; the check page offers the P2a lessons and its expectations equal each lesson's expect.json |
+| lesson-p2a-b-checks.test.mjs | B | readDelimited detects tab/comma/semicolon/space and quotes; checkSchedule passes the fixtures and fails the derived variants; each lesson's check uses the checker's task (TASK_1n); the check page offers the P2a lessons |
 | objectives.test.mjs (changed) | A | 28 `inP1` and 35 `inP2a`; every inP1/inP2a id in coverage.json with ≥ 1 kernel test and ≥ 1 browser check; no coverage key outside them |
-| lesson-coverage.test.mjs (changed) | B | the bar for inP1 and inP2a ids; mirror tasks have `export` and `check` |
+| lesson-coverage.test.mjs (changed) | B | the bar for inP1 and inP2a ids |
 | brand, i18n, licenses, core-sync (existing) | both | stay green; licences list Liberation Sans |
 
 `objectives.json`: each P2a entry gets `"inP2a": true` with `why` rewritten to say what the tool does; every other
@@ -842,7 +839,7 @@ Both engineers branch from this spec's commit and merge into `p2a` in the order 
 `library.js`, `params.js`, `strings.js`, `ui/browser.js`, `coverage.json`, `objectives.json`) take small separate hunks;
 `strings.js` gets one block each (`// P2a views (A)`, `// P2a annotation (B)`).
 
-**A — views and modify tools** (2.2.a–h, 2.3.a–c, 1.8.b–h; file v2; PDF; lessons 08–10):
+**A — views and modify tools** (K10.a–h, K11.a–c, K08.b–h; file v2; PDF; lessons 08–10):
 
 1. Week 1, the contract B waits for: `views/model.js` (create, set, remove, names, defaults), `frame.js`,
    `effective.js`, `range.js`, `render.js` with `registerAnnot` and plans drawn through it (plan.js retired), `svg.js`,
@@ -855,10 +852,10 @@ Both engineers branch from this spec's commit and merge into `p2a` in the order 
    temporary states, PDF export (+ `vendor/liberation`, licences page).
 3. Modify tools, pin, clipboard and paste aligned (align with Lock calls B's `addConstraint`; until it lands, the lock
    option is hidden and its test skipped with a note).
-4. Lessons 08–10 (TR/EN, sources.md, questions, mirror tasks; lesson 08's IFC checks in `app/check/` and
+4. Lessons 08–10 (TR/EN, questions; lesson 08's IFC checks in `app/check/` and
    `lessons/08-…/check.mjs`), benches views/display/modify, coverage entries.
 
-**B — text, tags, dimensions, schedules, detail items** (3.1.a–e, 3.2.a–d, 3.3.a–d, 3.4.a–c, 3.5; lessons 11–14):
+**B — text, tags, dimensions, schedules, detail items** (K13.a–e, K14.a–d, K15.a–d, K16.a–c, K17; lessons 11–14):
 
 1. Week 1, independent of A: `schedule.js` complete with tests (schedules need no views); the schedule checker and its
    fixtures; `annot/text.js` with the width table; annotation families and types in `library.js` / `params.js` (text,
@@ -963,7 +960,7 @@ plan's level), so P1's tools keep working.
 - The PDF writes markers of other views but not the crop region; 3D views are refused (VIEW_KIND).
 - A room's tag parameter is gone (§2.6); a room placed with Tag on placement gets a tag element in the active view, in
   the same step of undo.
-- Deleting a pinned element asks first, then unpins and deletes (behaviour-map §23: the program warns).
+- Deleting a pinned element asks first, then unpins and deletes (behaviour-map §23: the tool warns).
 
 **Not built yet (left for a later step; the objectives are covered without them):**
 

@@ -3,6 +3,7 @@
 // page leads to a file the site has or to the source repository; the page names exactly the vendor files shipped.
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import assert from "node:assert/strict";
+import { names } from "./brand-words.mjs";
 const pub = new URL("../public/", import.meta.url), dir = new URL("licenses/", pub);
 const html = readFileSync(new URL("index.html", dir), "utf8");
 const hrefs = [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map(m => m[1]);
@@ -32,5 +33,5 @@ for (const v of readdirSync(new URL("vendor/", pub))) {
 const shipped = readdirSync(new URL("vendor/", pub)).flatMap(v => readdirSync(new URL(`vendor/${v}/`, pub)).filter(f => !/^(LICENSE|COPYING|VERSION|OFL\.txt)$|LICEN[SC]E/i.test(f)).map(f => `vendor/${v}/${f}`));
 for (const f of shipped) assert.equal(html.split(`<code>${f}</code>`).length - 1, 2, f + " named on the page in both languages");
 for (const [, f] of html.matchAll(/<code>(vendor\/[^<]+)<\/code>/g)) assert.ok(shipped.includes(f), "the page names a file that is not shipped: " + f);
-assert.ok(!/bimapp|vendor/i.test(html));
+assert.ok(!names(html));
 console.log("licenses.test.mjs: ok");

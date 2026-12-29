@@ -1,4 +1,4 @@
-// Checks for the mirror tasks of lesson 14 (bim/lessons/14-sheets: a sheet list as delimited text and the sheets as
+// Checks for the tasks of lesson 14 (bim/lessons/14-sheets: a sheet list as delimited text and the sheets as
 // one PDF) and of the capstone (bim/lessons/15-capstone: an IFC4 file, a door schedule as text, the sheets as one PDF).
 // Pure JS, no DOM: runs in node (each lesson's check.mjs) and in the browser (check/index.html, through lessons.js),
 // with the shape of ifccheck.js's checks: {ok, results: [{id, ok, severity, msg: {tr, en}}], facts}.
@@ -17,16 +17,15 @@
 //                                   checkSheetPdf (a Promise), IFC text to ifccheck.js checkLesson (the capstone),
 //                                   other text to checkSheetList (lesson 14) or checkSchedule (the capstone)
 //   isPdf(input)                 -> whether bytes or text start with %PDF
-//   MIRROR_14, MIRROR_15         -> what each mirror task asks for (the lessons' expect.json hold the same values;
-//                                   bim/tests/lesson-p2b-checks.test.mjs keeps them equal)
+//   TASK_14, TASK_15         -> what each task asks for (the check page and each lesson's check.mjs
+//                                   use these; bim/tests/lesson-p2b-checks.test.mjs)
 //   LESSONS_P2B                  -> the check page's entries (lessons.js adds them to its list)
 //   report(result, lang)         -> plain text, one line per check (ifccheck.js)
 //
-// Why page sizes are only warnings: whether another program's PDF export keeps a sheet's paper size page for page was
-// not confirmed on a page (bim/docs/behaviour-map.md §32, UNVERIFIED), so a different size is reported, not failed.
-// Text inside the PDF is not read: whether it stays text was not confirmed either (§24, §32).
-// How a sheet list exports as text was not confirmed for sheet lists in particular (§30): the reader is the schedule
-// reader of checks-p2a-b.js (lenient: headings in TR or EN or found by their values; one-cell rows skipped).
+// Why page sizes are only warnings: PDF writers do not all keep a sheet's paper size page for page, so a different
+// size is reported, not failed. Text inside the PDF is not read (a PDF writer may turn it into outlines).
+// The sheet list's reader is the schedule reader of checks-p2a-b.js (lenient: headings in TR or EN or found by their
+// values; one-cell rows skipped).
 //
 // This file is part of the tool's site: it never names a particular program (bim/tests/brand.test.mjs).
 import { report, checkLesson } from "./ifccheck.js";
@@ -41,8 +40,8 @@ const fmtTr = (x) => fmt(x).replace(".", ",");
 
 // ---------- the sheet list ----------
 
-// heading words: the parameter names of the other program's sheet properties (behaviour-map §25) and the tool's own
-// field names (p2b-spec §2.6), in both languages
+// heading words: the usual English names of a sheet's fields and the tool's own field names (p2b-spec §2.6), in both
+// languages
 export const SHEET_HEADINGS = {
   number: ["Sheet Number", "Pafta numarası", "Pafta no", "Number", "Numara"],
   name: ["Sheet Name", "Pafta adı", "Name", "Ad"],
@@ -208,9 +207,9 @@ export async function checkSheetPdf(input, spec) {
   return finish(results, facts);
 }
 
-// ---------- what the mirror tasks ask for ----------
+// ---------- what the tasks ask for ----------
 
-export const MIRROR_14 = {
+export const TASK_14 = {
   lesson: "14-sheets",
   sheetList: {
     title: { tr: "L14 pafta listesi", en: "L14 sheet list" },
@@ -226,7 +225,7 @@ export const MIRROR_14 = {
   },
   pdf: { title: { tr: "L14 paftaları (PDF)", en: "L14 sheets (PDF)" }, pages: 2, size: [420, 297], paper: "A3", tolerance: 2 },
 };
-export const MIRROR_15 = {
+export const TASK_15 = {
   lesson: "15-capstone",
   ifc: {
     storeys: [0, 300], storeyTolerance: 1,
@@ -248,11 +247,11 @@ export const MIRROR_15 = {
   },
   pdf: { title: { tr: "L15 paftaları (PDF)", en: "L15 sheets (PDF)" }, pages: 2, size: [420, 297], paper: "A3", tolerance: 2 },
 };
-export const MIRRORS_P2B = { "14-sheets": MIRROR_14, "15-capstone": MIRROR_15 };
+export const TASKS_P2B = { "14-sheets": TASK_14, "15-capstone": TASK_15 };
 
 const asText = (input) => (typeof input === "string" ? input : new TextDecoder("utf-8").decode(toBytes(input)));
 export function checkLessonP2b(input, expect) {
-  if (!MIRRORS_P2B[expect?.lesson]) throw new Error("no check for lesson " + expect?.lesson);
+  if (!TASKS_P2B[expect?.lesson]) throw new Error("no check for lesson " + expect?.lesson);
   if (isPdf(input)) return checkSheetPdf(input, expect.pdf);
   const text = asText(input);
   if (expect.lesson === "14-sheets") return checkSheetList(text, expect.sheetList);

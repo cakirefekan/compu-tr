@@ -3,7 +3,7 @@ lesson: 01-levels-types
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: tipler, seviyeler, akslar, formüller"
-objectives: [2.4.c, 2.1.a, 2.1.b, 1.5.b, 1.1.b, 1.2.a]
+objectives: [K12.c, K09.a, K09.b, K05.b, K01.b, K02.a]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -57,10 +57,3 @@ Aksı seçin › **Ad**. Ad projede tektir. Bundan sonra çizilen aks bu adın d
 Yüklenebilir bir ailede (kapı, pencere, kolon, donatı): **Tipi düzenle** › **Aile parametreleri ve formüller** ›
 **Yeni aile parametresi**: **Parametre** (ad), **Tür**, **Tip / örnek**, **Formül**, **Ekle**; sonra **Uygula**. Tip formülü yalnız tip parametrelerini kullanabilir; örnek
 formülü ikisini de. Sabitlere birim yazın (`10 cm`), ondalık için nokta kullanın.
-
-> **BimApp bunun adı…** Tip çoğaltmak: *Edit Type* › *Duplicate*. Aile parametresi ve formül: aile düzenleyicisinde
-> *Family Types* › *Add*, *Instance* ya da *Type*, *Formula* sütunu. Bir aileyi projeden düzenleyip geri yüklemek:
-> *Edit Family*, sonra *Load into Project*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

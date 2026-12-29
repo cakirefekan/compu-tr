@@ -1,23 +1,24 @@
-// IFC4 checker for the lessons' mirror tasks (bim/lessons/*/mirror-task*.md). Pure JS, no DOM: runs in node and in
-// the browser. A student builds the lesson's small model in another BIM program, exports IFC4, and this file says what
-// matches the task and what does not, in Turkish or English.
+// IFC4 checker for the lessons' tasks. Pure JS, no DOM: runs in node and in the browser. A student builds a lesson's
+// small model in the tool, exports IFC4, and this file says what matches the task and what does not, in Turkish or
+// English. The reader takes any IFC4 file: IFC writers differ in what they put in a file, so a check that depends on
+// such a choice is a warning, never an error.
 //
 //   readStep(text)               -> {schema, header, byId: Map<id, {id, type, args}>, all(type), get(ref)}
 //                                   a reader for ISO 10303-21 text: enough to read entities, attributes and references
 //   ifcModel(step)               -> the parts of an IFC4 model the checks need (units, storeys, walls, types, layer
 //                                   sets, openings, fills, spaces and their quantities, property sets)
-//   checkMirror(text, expect)    -> {ok, results: [{id, ok, severity, msg: {tr, en}}], facts}
+//   checkTask(text, expect)    -> {ok, results: [{id, ok, severity, msg: {tr, en}}], facts}
 //   report(result, lang)         -> plain text, one line per check
-//   MIRROR_01                    -> what lesson 01's mirror task asks for
-//   checkLesson(text, expect)    -> the same result shape, for the later lessons: `expect` is the lesson's expect.json
-//                                   (bim/lessons/NN-slug/expect.json); each key present there is one group of checks
+//   TASK_01                    -> what lesson 01's task asks for
+//   checkLesson(text, expect)    -> the same result shape, for the later lessons: `expect` is the lesson's entry in
+//                                   lessons.js (EXPECT); each key present there is one group of checks
 //
-// Attribute positions come from the IFC4 ADD2 TC1 documentation (standards.buildingsmart.org, opened 2026-12-28; the
-// pages are listed in bim/lessons/01-levels-types/sources.md). Positions below are 0-based (the documentation counts
+// Attribute positions come from the IFC4 ADD2 TC1 documentation (standards.buildingsmart.org, opened 2026-12-28;
+// bim/docs/ifc-map.md). Positions below are 0-based (the documentation counts
 // from 1). Subtypes the documentation marks as deprecated (IfcWallStandardCase, IfcOpeningStandardCase,
 // IfcWindowStandardCase) are read as their supertypes, because a reader may still meet them.
 //
-// This file is part of the tool's site: it never names a particular program (bim/tests/lesson-ifccheck.test.mjs).
+// This file is part of the tool's site: it never names a particular program (bim/tests/brand.test.mjs).
 
 // ---------- STEP reader ----------
 
@@ -379,11 +380,11 @@ export function ifcModel(step) {
   return { facts, storeys, walls, doors: fills(T.door), windows: fills(T.window), openings: openingsAll.map(o => ({ id: o.id, host: o.host })), openingsAll, spaces, slabs, coverings, furniture, roofs };
 }
 
-// ---------- lesson 01's mirror task ----------
+// ---------- lesson 01's task ----------
 
 // Lengths in cm, areas in m². Layer order is exterior to interior; the export may list it the other way round
 // (the direction is the element's), so both orders are accepted.
-export const MIRROR_01 = {
+export const TASK_01 = {
   lesson: "01-levels-types",
   storeys: [0, 300],                 // elevations, cm
   storeyTolerance: 1,
@@ -395,8 +396,8 @@ export const MIRROR_01 = {
   door: { width: 90, height: 210 }, window: { width: 120, height: 120 },
   sizeTolerance: 1,
   // room inside walls drawn on their centre lines along an 8 m × 6 m grid: between the inner finish faces
-  // (7.68 × 5.68 = 43.62 m², the other program's default "At wall finish", lessons/01-levels-types/sources.md A37) and the inner
-  // core faces (7.72 × 5.72 = 44.16 m², "At wall core layer"); plus a margin for rounding
+  // (7.68 × 5.68 = 43.62 m², the tool's rule: a room's area is measured at the walls' finish faces) and the inner
+  // core faces (7.72 × 5.72 = 44.16 m²); plus a margin for rounding
   space: { min: 43.62 - 0.3, max: 44.16 + 0.3 },
   pset: "Pset_WallCommon",
   // the instance difference (step 11): one wall reaches the reference level, the others stop at the storey above
@@ -409,12 +410,12 @@ const fmtTr = (x, d = 2) => fmt(x, d).replace(".", ",");
 const m = (cmv) => cmv / 100;
 
 
-// the part every mirror task shares: read the file, the schema, the units, the storeys -> {M} or {M: null, facts}
+// the part every task shares: read the file, the schema, the units, the storeys -> {M} or {M: null, facts}
 function readAndStoreys(text, expect, add) {
   let step;
   try { step = readStep(text); }
   catch (e) {
-    const why = { STEP_NOT_STEP: ["Bu bir IFC (STEP) dosyası değil: ilk satırı ISO-10303-21; olmalı. Dışa aktarırken dosya türü olarak düz IFC'yi seçin (sıkıştırılmış ya da XML değil).", "This is not an IFC (STEP) file: its first line should be ISO-10303-21;. When exporting, choose plain IFC as the file type (not zipped, not XML)."], STEP_NO_DATA: ["Dosyada DATA bölümü yok; dışa aktarma yarım kalmış olabilir.", "The file has no DATA section; the export may have stopped half way."] }[e.key] ?? ["Dosya okunamadı (" + e.key + "). Dosyayı programdan yeniden dışa aktarın.", "The file could not be read (" + e.key + "). Export it again from your program."];
+    const why = { STEP_NOT_STEP: ["Bu bir IFC (STEP) dosyası değil: ilk satırı ISO-10303-21; olmalı. Dışa aktarırken dosya türü olarak düz IFC'yi seçin (sıkıştırılmış ya da XML değil).", "This is not an IFC (STEP) file: its first line should be ISO-10303-21;. When exporting, choose plain IFC as the file type (not zipped, not XML)."], STEP_NO_DATA: ["Dosyada DATA bölümü yok; dışa aktarma yarım kalmış olabilir.", "The file has no DATA section; the export may have stopped half way."] }[e.key] ?? ["Dosya okunamadı (" + e.key + "). Dosyayı araçtan yeniden dışa aktarın.", "The file could not be read (" + e.key + "). Export it again from the tool."];
     add("read", false, why[0], why[1]);
     return { M: null, facts: null };
   }
@@ -443,7 +444,7 @@ function readAndStoreys(text, expect, add) {
   return { M };
 }
 
-export function checkMirror(text, expect = MIRROR_01) {
+export function checkTask(text, expect = TASK_01) {
   const results = [];
   const add = (id, ok, tr, en, severity = "error") => results.push({ id, ok, severity: ok ? "ok" : severity, msg: { tr, en } });
   const opened = readAndStoreys(text, expect, add);
@@ -530,8 +531,8 @@ export function checkMirror(text, expect = MIRROR_01) {
       const label = [sp.name, sp.longName].filter(Boolean).join(" ");
       const ok = q.m2 >= expect.space.min && q.m2 <= expect.space.max;
       add("space:area", ok,
-        ok ? `Mekan "${label}" ${fmtTr(q.m2)} m².` : `Mekan "${label}" ${fmtTr(q.m2)} m²; beklenen ${fmtTr(expect.space.min)} ile ${fmtTr(expect.space.max)} m² arası.` + (q.m2 > expect.space.max ? " Programın alan hesabı ayarı duvar ortasından ölçüyor olabilir (“At wall center”: 48,00 m²); görev varsayılanı, duvarın bitmiş yüzünü (“At wall finish”) ister. Ya da duvarlar aksa bir yüzleriyle oturmuş, ya da bir duvar mahali sınırlamıyor (“Mahali sınırlar” kapalı) ve mahal dışarı taşıyor." : " Duvarlar aksların içine kaymış olabilir (konum çizgisi), ya da katman kalınlıkları farklı."),
-        ok ? `Space "${label}" ${fmt(q.m2)} m².` : `Space "${label}" ${fmt(q.m2)} m²; expected between ${fmt(expect.space.min)} and ${fmt(expect.space.max)} m².` + (q.m2 > expect.space.max ? " The program's area computation setting may measure from the wall centre (“At wall center” gives 48.00 m²); the task uses its default, the wall finish (“At wall finish”). Or the walls sit on the grid with a face instead of their centre line, or a wall does not bound the room and the room leaks out." : " The walls may have moved inside the grid lines (location line), or the layer thicknesses differ."));
+        ok ? `Mekan "${label}" ${fmtTr(q.m2)} m².` : `Mekan "${label}" ${fmtTr(q.m2)} m²; beklenen ${fmtTr(expect.space.min)} ile ${fmtTr(expect.space.max)} m² arası.` + (q.m2 > expect.space.max ? " Alan duvar ortasından ölçülmüş olabilir (48,00 m²); görev alanı duvarların bitmiş yüzünden ölçer. Ya da duvarlar aksa bir yüzleriyle oturmuş, ya da bir duvar mahali sınırlamıyor (“Mahali sınırlar” kapalı) ve mahal dışarı taşıyor." : " Duvarlar aksların içine kaymış olabilir (konum çizgisi), ya da katman kalınlıkları farklı."),
+        ok ? `Space "${label}" ${fmt(q.m2)} m².` : `Space "${label}" ${fmt(q.m2)} m²; expected between ${fmt(expect.space.min)} and ${fmt(expect.space.max)} m².` + (q.m2 > expect.space.max ? " The area may have been measured from the wall centres (48.00 m²); the task measures it at the walls' finish faces. Or the walls sit on the grid with a face instead of their centre line, or a wall does not bound the room and the room leaks out." : " The walls may have moved inside the grid lines (location line), or the layer thicknesses differ."));
       // its number and name (warnings: the area is what the checker relies on)
       if (expect.room) {
         const numOk = (sp.name ?? "").trim() === expect.room.number, nameOk = expect.room.names.includes((sp.longName ?? "").trim().toLocaleLowerCase("tr"));
@@ -556,7 +557,7 @@ export function checkMirror(text, expect = MIRROR_01) {
   return { ok, results, facts: M.facts, model: M };
 }
 
-// ---------- the later lessons: checks driven by the lesson's expect.json ----------
+// ---------- the later lessons: checks driven by the lesson's expectations (lessons.js) ----------
 //
 // expect = {lesson, storeys: [cm], storeyTolerance, and any of:
 //   wallOpening: {count, size: [cm, cm], sizeTolerance}      an opening that voids a wall and is filled by nothing
@@ -568,7 +569,7 @@ export function checkMirror(text, expect = MIRROR_01) {
 //   attachedWalls: {low, lowCount, highMin, highMax, highCount, tolerance}   wall heights (cm): walls under a roof
 // }
 // Severity: what the lesson is about is an error; what depends on an export setting the lesson cannot see, or on
-// how a program writes its geometry, is a warning (the message says why).
+// how a file writes its geometry, is a warning (the message says why).
 export function checkLesson(text, expect) {
   const results = [];
   const add = (id, ok, tr, en, severity = "error") => results.push({ id, ok, severity: ok ? "ok" : severity, msg: { tr, en } });
@@ -583,7 +584,7 @@ export function checkLesson(text, expect) {
     const W = expect.wallOpening, inWalls = M.openingsAll.filter(o => o.hostEntity && /^IFCWALL/.test(o.hostEntity));
     const empty = inWalls.filter(o => !o.filled);
     if (empty.length === W.count) add("wallopening", true, `Duvarda ${empty.length} boş boşluk var (bir kapı ya da pencere doldurmuyor).`, `There ${empty.length === 1 ? "is 1 empty opening" : "are " + empty.length + " empty openings"} in the walls (no door or window fills ${empty.length === 1 ? "it" : "them"}).`);
-    // (a warning: how the exporter writes a wall opening is UNVERIFIED, lesson 02 sources.md part D)
+    // (a warning: IFC writers differ in how they write a wall opening)
     else add("wallopening", false,
       `Duvarlarda ${empty.length} boş boşluk var, görev ${W.count} ister.` + (inWalls.length > empty.length && !empty.length ? " Duvardaki boşluklar bir kapı ya da pencereyle dolu: görev bir duvar boşluğu (doldurulmayan) ister." : " Duvar boşluğu duvarı oyan ayrı bir eleman olarak yazılmamış olabilir: boşluğu duvarın profilini değiştirerek değil, boşluk aracıyla açın."),
       `There ${empty.length === 1 ? "is 1 empty opening" : "are " + empty.length + " empty openings"} in the walls; the task asks for ${W.count}.` + (inWalls.length > empty.length && !empty.length ? " The openings in the walls are filled by doors or windows: the task asks for a wall opening that nothing fills." : " The opening may not be written as an element of its own that voids the wall: cut it with the opening tool, not by changing the wall's profile."), "warning");
@@ -602,11 +603,11 @@ export function checkLesson(text, expect) {
   if (expect.shaft) {
     const S = expect.shaft, floorsCut = new Set(M.openingsAll.filter(o => o.hostEntity && /^IFCSLAB/.test(o.hostEntity) && !roofSlabIds.has(o.host)).map(o => o.host));
     const okF = floorsCut.size >= S.slabs;
-    add("shaft:slabs", okF, okF ? `Şaft ${floorsCut.size} döşemeyi oyuyor.` : `Döşemeleri oyan ${floorsCut.size} boşluk var, görev ${S.slabs} ister. Şaftın alt ve üst seviyesine bakın: döşemenin içinden geçmeli. Bazı programlar şaftı ayrı bir boşluk olarak değil, döşemenin gövdesinden çıkararak yazar; o zaman bu denetim onu göremez.`,
-      okF ? `The shaft voids ${floorsCut.size} floor${floorsCut.size === 1 ? "" : "s"}.` : `${floorsCut.size} opening${floorsCut.size === 1 ? " voids" : "s void"} the floors; the task asks for ${S.slabs}. Look at the shaft's base and top levels: it must pass through the floor. Some programs do not write a shaft as an opening of its own but take it out of the floor's body; then this check cannot see it.`, "warning");
+    add("shaft:slabs", okF, okF ? `Şaft ${floorsCut.size} döşemeyi oyuyor.` : `Döşemeleri oyan ${floorsCut.size} boşluk var, görev ${S.slabs} ister. Şaftın alt ve üst seviyesine bakın: döşemenin içinden geçmeli. Bir dosya şaftı ayrı bir boşluk olarak değil, döşemenin gövdesinden çıkarılmış olarak yazabilir; o zaman bu denetim onu göremez.`,
+      okF ? `The shaft voids ${floorsCut.size} floor${floorsCut.size === 1 ? "" : "s"}.` : `${floorsCut.size} opening${floorsCut.size === 1 ? " voids" : "s void"} the floors; the task asks for ${S.slabs}. Look at the shaft's base and top levels: it must pass through the floor. A file may write the shaft not as an opening of its own but as part taken out of the floor's body; then this check cannot see it.`, "warning");
     if (S.covering) {
       const okC = M.openingsAll.some(o => o.hostEntity === "IFCCOVERING");
-      add("shaft:ceiling", okC, okC ? "Şaft asma tavanı da oyuyor." : "Asma tavanı oyan bir boşluk yok. Asma tavan şaftın altıyla üstü arasında mı? (Bazı programlar bunu boşluk olarak yazmaz.)", okC ? "The shaft voids the ceiling too." : "No opening voids the ceiling. Is the ceiling between the shaft's base and top? (Some programs do not write this as an opening.)", "warning");
+      add("shaft:ceiling", okC, okC ? "Şaft asma tavanı da oyuyor." : "Asma tavanı oyan bir boşluk yok. Asma tavan şaftın altıyla üstü arasında mı? (Her IFC dosyası bunu boşluk olarak yazmaz.)", okC ? "The shaft voids the ceiling too." : "No opening voids the ceiling. Is the ceiling between the shaft's base and top? (Not every IFC file writes this as an opening.)", "warning");
     }
   }
 
@@ -616,7 +617,7 @@ export function checkLesson(text, expect) {
     if (n !== C.count) add("ceiling", false, `Dosyada ${n} kaplama (IfcCovering) var, görev ${C.count} asma tavan ister.` + (n ? "" : " Asma tavanı tavan aracıyla yerleştirdiniz mi? Dışa aktarılan görünümde gizli olabilir."), `The file has ${n} covering${n === 1 ? "" : "s"} (IfcCovering); the task asks for ${C.count} ceiling${C.count === 1 ? "" : "s"}.` + (n ? "" : " Did you place the ceiling with the ceiling tool? It may be hidden in the exported view."));
     else add("ceiling", true, `${n} asma tavan (IfcCovering) var.`, `${n} ceiling${n === 1 ? "" : "s"} (IfcCovering).`);
     const c = M.coverings[0];
-    if (c && C.predefined) add("ceiling:kind", c.predefined === C.predefined, c.predefined === C.predefined ? `Kaplamanın türü ${C.predefined}.` : `Kaplamanın türü ${c.predefined ?? "yazılmamış"}; ${C.predefined} beklenir. Program türü kaplamanın tipine yazmış olabilir.`, c.predefined === C.predefined ? `The covering's kind is ${C.predefined}.` : `The covering's kind is ${c.predefined ?? "not written"}; ${C.predefined} is expected. The program may have written it on the covering's type.`, "warning");
+    if (c && C.predefined) add("ceiling:kind", c.predefined === C.predefined, c.predefined === C.predefined ? `Kaplamanın türü ${C.predefined}.` : `Kaplamanın türü ${c.predefined ?? "yazılmamış"}; ${C.predefined} beklenir. Dosya türü kaplamanın tipine yazmış olabilir.`, c.predefined === C.predefined ? `The covering's kind is ${C.predefined}.` : `The covering's kind is ${c.predefined ?? "not written"}; ${C.predefined} is expected. The file may have written it on the covering's type.`, "warning");
     if (c && C.height != null) {
       if (c.bottom == null) add("ceiling:height", false, "Asma tavanın yüksekliği dosyadan okunamadı; denetlenmedi.", "The ceiling's height could not be read from the file; it was not checked.", "warning");
       else { const ok = within(c.bottom, C.height, C.heightTolerance ?? 2);
@@ -649,8 +650,8 @@ export function checkLesson(text, expect) {
     const r = M.roofs[0];
     if (r && R.form) {
       const ok = r.predefined === R.form, faces = r.parts.length;
-      add("roof:form", ok, ok ? `Çatının biçimi ${R.form}.` : `Çatının biçimi ${r.predefined ?? "yazılmamış"}, görev ${R.form} ister.` + (faces ? ` Çatı ${faces} parçadan oluşuyor.` : "") + " Kısa kenarların eğim vermemesi gerekir: iki karşılıklı kenar eğim verir, ikisi vermez. Bazı programlar biçimi hiç yazmaz.",
-        ok ? `The roof's form is ${R.form}.` : `The roof's form is ${r.predefined ?? "not written"}; the task asks for ${R.form}.` + (faces ? ` The roof has ${faces} parts.` : "") + " The short edges must not define a slope: two opposite edges define it, the other two do not. Some programs do not write the form at all.", "warning");
+      add("roof:form", ok, ok ? `Çatının biçimi ${R.form}.` : `Çatının biçimi ${r.predefined ?? "yazılmamış"}, görev ${R.form} ister.` + (faces ? ` Çatı ${faces} parçadan oluşuyor.` : "") + " Kısa kenarların eğim vermemesi gerekir: iki karşılıklı kenar eğim verir, ikisi vermez. Bir dosya biçimi hiç yazmayabilir.",
+        ok ? `The roof's form is ${R.form}.` : `The roof's form is ${r.predefined ?? "not written"}; the task asks for ${R.form}.` + (faces ? ` The roof has ${faces} parts.` : "") + " The short edges must not define a slope: two opposite edges define it, the other two do not. A file may not write the form at all.", "warning");
     }
     if (r && R.pitch != null) {
       if (!r.pitches.length) add("roof:pitch", false, "Çatının eğimi (PitchAngle) dosyada yok; eğim denetlenmedi. Dışa aktarma ayarlarında ortak özellik kümelerini açın.", "The roof's pitch (PitchAngle) is not in the file; the pitch was not checked. Turn on the common property sets in the export settings.", "warning");

@@ -3,7 +3,7 @@ lesson: 14-sheets
 kind: how-to
 lang: en
 title: "Sheets: how to…"
-objectives: [3.6.a, 3.6.b]
+objectives: [K18.a, K18.b]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -68,5 +68,3 @@ sheet's properties to leave it out; **Export TXT**.
 On a sheet, **PDF…**: tick the sheets (**Check all**), save the choice as a set with **Save as…**,
 **One file** or **Separate files** (a zip, each named number-name), **Export PDF**.
 
-> **In BimApp this is called…** File tab › Export › PDF, with "Combine selected views and sheets into a single PDF file";
-> separate files are named "<SheetNumber>-<SheetName>" by default. https://example.invalid/removed-link

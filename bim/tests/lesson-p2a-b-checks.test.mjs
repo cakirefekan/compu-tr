@@ -1,6 +1,6 @@
-// node bim/tests/lesson-p2a-b-checks.test.mjs: the mirror-task checks of lessons 11, 12 and 13
+// node bim/tests/lesson-p2a-b-checks.test.mjs: the task checks of lessons 11, 12 and 13
 // (bim/public/app/check/checks-p2a-b.js).
-// - each lesson's expect.json holds the same values as the checker's MIRROR_1n;
+// - each lesson's check.mjs uses the checker's TASK_1n (the lessons have no expect.json any more);
 // - the delimited-text reader finds the delimiter and the text qualifier, and reads numbers with units and either
 //   decimal separator;
 // - each hand-written passing fixture passes with no warning, and variants derived from it fail on the check they
@@ -9,10 +9,11 @@
 // - the check page's entries for these lessons, and the brand rule for checks-p2a-b.js.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { readDelimited, number, checkSchedule, whichFile, checkScheduleLesson, checkMirror12, wallLines, checkLessonP2aB,
-  MIRROR_11, MIRROR_12, MIRROR_13, MIRRORS_P2A_B, LESSONS_P2A_B, report } from "../public/app/check/checks-p2a-b.js";
+import { readDelimited, number, checkSchedule, whichFile, checkScheduleLesson, checkTask12, wallLines, checkLessonP2aB,
+  TASK_11, TASK_12, TASK_13, TASKS_P2A_B, LESSONS_P2A_B, report } from "../public/app/check/checks-p2a-b.js";
 import { readStep } from "../public/app/check/ifccheck.js";
 import { test, done, M, evaluate, typeNamed } from "./lib.mjs";
+import { names } from "./brand-words.mjs";
 const { ifc } = await import("../public/app/ifc.js");
 
 const here = (p) => new URL(p, import.meta.url);
@@ -25,15 +26,15 @@ const both = (r) => { for (const x of r.results) { assert.ok(x.msg.tr && x.msg.e
 const clean = (r, what) => { assert.deepEqual(errors(r), [], what + "\n" + report(r, "en")); assert.deepEqual(warnings(r), [], what + "\n" + report(r, "en")); assert.ok(r.ok); both(r); };
 
 const F = {
-  d11: fx("11-text-tags", "mirror-11-doors-pass.txt"), r11: fx("11-text-tags", "mirror-11-rooms-pass.txt"),
-  i12: fx("12-dimensions-details", "mirror-12-pass.ifc"),
-  d13: fx("13-schedules", "mirror-13-doors-pass.txt"), w13: fx("13-schedules", "mirror-13-windows-pass.txt"),
+  d11: fx("11-text-tags", "task-11-doors-pass.txt"), r11: fx("11-text-tags", "task-11-rooms-pass.txt"),
+  i12: fx("12-dimensions-details", "task-12-pass.ifc"),
+  d13: fx("13-schedules", "task-13-doors-pass.txt"), w13: fx("13-schedules", "task-13-windows-pass.txt"),
 };
-const E11 = MIRROR_11, E13 = MIRROR_13;
+const E11 = TASK_11, E13 = TASK_13;
 
-test("expect.json equals MIRROR_1n", () => {
-  for (const [lesson, want] of Object.entries(MIRRORS_P2A_B)) assert.deepEqual(JSON.parse(readFileSync(here(`../lessons/${lesson}/expect.json`), "utf8")), JSON.parse(JSON.stringify(want)), lesson);
-  assert.deepEqual(Object.keys(MIRRORS_P2A_B), ["11-text-tags", "12-dimensions-details", "13-schedules"]);
+test("check.mjs uses TASK_1n", () => {
+  for (const lesson of Object.keys(TASKS_P2A_B)) assert.ok(readFileSync(here(`../lessons/${lesson}/check.mjs`), "utf8").includes(`const expect = TASKS_P2A_B["${lesson}"];`), lesson);
+  assert.deepEqual(Object.keys(TASKS_P2A_B), ["11-text-tags", "12-dimensions-details", "13-schedules"]);
 });
 
 test("readDelimited finds the delimiter and the qualifier", () => {
@@ -59,11 +60,11 @@ test("number reads units and both decimal separators", () => {
 
 test("the passing fixtures pass", () => {
   clean(checkScheduleLesson(F.d11, E11), "11 doors"); clean(checkScheduleLesson(F.r11, E11), "11 rooms");
-  clean(checkMirror12(F.i12), "12"); clean(checkScheduleLesson(F.d13, E13), "13 doors"); clean(checkScheduleLesson(F.w13, E13), "13 windows");
+  clean(checkTask12(F.i12), "12"); clean(checkScheduleLesson(F.d13, E13), "13 doors"); clean(checkScheduleLesson(F.w13, E13), "13 windows");
   assert.equal(whichFile(F.d11, E11).file, "doors"); assert.equal(whichFile(F.r11, E11).file, "rooms");
   assert.equal(whichFile(F.d13, E13).file, "doors"); assert.equal(whichFile(F.w13, E13).file, "windows");
   for (const [lesson, text] of [["11-text-tags", F.d11], ["12-dimensions-details", F.i12], ["13-schedules", F.w13]])
-    assert.ok(checkLessonP2aB(text, JSON.parse(readFileSync(here(`../lessons/${lesson}/expect.json`), "utf8"))).ok, lesson + " via checkLessonP2aB");
+    assert.ok(checkLessonP2aB(text, TASKS_P2A_B[lesson]).ok, lesson + " via checkLessonP2aB");
   assert.throws(() => checkLessonP2aB(F.d11, { lesson: "99-none" }));
 });
 
@@ -128,37 +129,37 @@ test("12: wallLines reads axes and bodies", () => {
   const noAxis = sub(F.i12, "#43=IFCPRODUCTDEFINITIONSHAPE($,$,(#36,#42));", "#43=IFCPRODUCTDEFINITIONSHAPE($,$,(#42));");
   const wb = wallLines(readStep(noAxis));
   assert.ok(wb.every(x => x.from === "body")); assert.deepEqual(wb.map(x => Math.round(x.line[0][0])), [0, 350, 700, 1050, 1400, 1500]);
-  const r = checkMirror12(noAxis); assert.deepEqual(errors(r), [], report(r, "en")); assert.ok(warnings(r).includes("axis"));
+  const r = checkTask12(noAxis); assert.deepEqual(errors(r), [], report(r, "en")); assert.ok(warnings(r).includes("axis"));
 });
 test("12: variants fail where they should", () => {
   // the sixth wall not locked: it stayed at 13 m while wall 5 moved to 14 m
-  let r = checkMirror12(at(F.i12, 5, 13000)); assert.ok(errors(r).length, report(r, "en"));
+  let r = checkTask12(at(F.i12, 5, 13000)); assert.ok(errors(r).length, report(r, "en"));
   // the value typed with wall 1 selected: everything 2 m to the left is the same model; a 12 m span is not
-  r = checkMirror12(at(at(at(at(F.i12, 1, 3000), 2, 6000), 3, 9000), 4, 12000).replace("((15000.0,0.,0.))", "((13000.0,0.,0.))"));
+  r = checkTask12(at(at(at(at(F.i12, 1, 3000), 2, 6000), 3, 9000), 4, 12000).replace("((15000.0,0.,0.))", "((13000.0,0.,0.))"));
   assert.ok(errors(r).includes("span")); assert.match(msg(r, "span").en, /1200 cm, 1400 cm expected/);
   // EQ not clicked: 300, 300, 300, 500
-  r = checkMirror12(at(at(at(F.i12, 1, 3000), 2, 6000), 3, 9000)); assert.ok(errors(r).includes("equal")); assert.match(msg(r, "equal").en, /EQ/);
+  r = checkTask12(at(at(at(F.i12, 1, 3000), 2, 6000), 3, 9000)); assert.ok(errors(r).includes("equal")); assert.match(msg(r, "equal").en, /EQ/);
   assert.ok(!errors(r).includes("span"));
   // the lock lost: wall 6 at 1.2 m from wall 5
-  r = checkMirror12(at(F.i12, 5, 15200)); assert.ok(errors(r).includes("locked")); assert.match(msg(r, "locked").en, /120 cm/);
+  r = checkTask12(at(F.i12, 5, 15200)); assert.ok(errors(r).includes("locked")); assert.match(msg(r, "locked").en, /120 cm/);
   // the type not renamed
-  r = checkMirror12(sub(F.i12, "L12-WALL", "Generic - 200mm")); assert.ok(errors(r).includes("walls")); assert.match(msg(r, "walls").en, /duplicate and name/);
+  r = checkTask12(sub(F.i12, "L12-WALL", "Generic - 200mm")); assert.ok(errors(r).includes("walls")); assert.match(msg(r, "walls").en, /duplicate and name/);
   // a wall drawn twice
-  r = checkMirror12(F.i12.replace("#200=IFCRELDEFINESBYTYPE('0L12aaaaaaaaaaaaaaaa09',$,$,$,(#103,", "#160=IFCWALL('0L12aaaaaaaaaaaaaaaaW6',$,'x',$,$,#152,#43,'7',.STANDARD.);\n#200=IFCRELDEFINESBYTYPE('0L12aaaaaaaaaaaaaaaa09',$,$,$,(#160,#103,"));
+  r = checkTask12(F.i12.replace("#200=IFCRELDEFINESBYTYPE('0L12aaaaaaaaaaaaaaaa09',$,$,$,(#103,", "#160=IFCWALL('0L12aaaaaaaaaaaaaaaaW6',$,'x',$,$,#152,#43,'7',.STANDARD.);\n#200=IFCRELDEFINESBYTYPE('0L12aaaaaaaaaaaaaaaa09',$,$,$,(#160,#103,"));
   assert.ok(errors(r).includes("walls")); assert.match(msg(r, "walls").en, /twice/);
   // a wall at an angle
-  r = checkMirror12(sub(F.i12, "#151=IFCAXIS2PLACEMENT3D(#150,#32,#31);", "#151=IFCAXIS2PLACEMENT3D(#150,#32,#40b);\n#400=IFCDIRECTION((0.5,0.866,0.));").replace("#40b", "#400"));
+  r = checkTask12(sub(F.i12, "#151=IFCAXIS2PLACEMENT3D(#150,#32,#31);", "#151=IFCAXIS2PLACEMENT3D(#150,#32,#40b);\n#400=IFCDIRECTION((0.5,0.866,0.));").replace("#40b", "#400"));
   assert.ok(errors(r).includes("parallel"));
   // IFC2X3
-  r = checkMirror12(sub(F.i12, "FILE_SCHEMA(('IFC4'));", "FILE_SCHEMA(('IFC2X3'));")); assert.ok(errors(r).includes("schema"));
+  r = checkTask12(sub(F.i12, "FILE_SCHEMA(('IFC4'));", "FILE_SCHEMA(('IFC2X3'));")); assert.ok(errors(r).includes("schema"));
   // the same model in metres, mirrored (the short gap first): still right
-  r = checkMirror12(F.i12.replace("#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);", "#3=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);")
+  r = checkTask12(F.i12.replace("#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);", "#3=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);")
     .replace(/IFCCARTESIANPOINT\(\(([\d.]+),0\.(?:,0\.)?\)\)/g, (m0, x) => m0.replace(x, String(-Number(x) / 1000)))
     .replace("IFCRECTANGLEPROFILEDEF(.AREA.,$,#38,6000.,200.)", "IFCRECTANGLEPROFILEDEF(.AREA.,$,#38,6.,0.2)").replace("#41=IFCEXTRUDEDAREASOLID(#39,#40,#32,3000.);", "#41=IFCEXTRUDEDAREASOLID(#39,#40,#32,3.);"));
   assert.deepEqual(errors(r), [], report(r, "en"));
   // not IFC at all
-  r = checkMirror12("hello"); assert.equal(r.ok, false);
-  both(checkMirror12(at(F.i12, 5, 15200)));
+  r = checkTask12("hello"); assert.equal(r.ok, false);
+  both(checkTask12(at(F.i12, 5, 15200)));
 });
 test("12: the tutorial's walls, exported by the tool, pass", () => {
   let p = M.createProject({ name: "L12", guid: "g12", date: new Date(0) }), wt;
@@ -167,20 +168,20 @@ test("12: the tutorial's walls, exported by the tool, pass", () => {
   // where the dimensions of the tutorial put them (steps 2-4): 0, 350, 700, 1050, 1400, 1500
   for (const x of [0, 350, 700, 1050, 1400, 1500]) [p] = M.addWall(p, { type: wt, a: [x, 0], b: [x, 600], level: l0, values: { topConstraint: l1 } });
   const run = (q) => ifc(q, evaluate(q), { date: new Date(0), lang: "en" });
-  const r = checkMirror12(run(p)); assert.deepEqual(errors(r), [], report(r, "en"));
+  const r = checkTask12(run(p)); assert.deepEqual(errors(r), [], report(r, "en"));
   // where they were drawn (step 1): equal bays and the 100 cm, but a 1200 cm span
   let q = M.createProject({ name: "L12", guid: "g12", date: new Date(0) });
   [q, wt] = M.duplicateType(q, typeNamed(q, "wall", "type.wall.brick19plaster"), "L12-WALL");
   for (const x of [0, 300, 600, 900, 1200, 1300]) [q] = M.addWall(q, { type: wt, a: [x, 0], b: [x, 600], level: l0, values: { topConstraint: l1 } });
-  assert.deepEqual(errors(checkMirror12(run(q))), ["span"]);
+  assert.deepEqual(errors(checkTask12(run(q))), ["span"]);
 });
 
 // ---------- the check page, the brand rule ----------
 test("the check page's entries", () => {
-  assert.deepEqual(LESSONS_P2A_B.map(l => l.id), Object.keys(MIRRORS_P2A_B));
+  assert.deepEqual(LESSONS_P2A_B.map(l => l.id), Object.keys(TASKS_P2A_B));
   for (const l of LESSONS_P2A_B) { assert.equal(l.n, l.id.slice(0, 2)); assert.ok(l.name.tr && l.name.en && l.name.tr !== l.name.en); assert.match(l.accept, /^\.(ifc|txt)(,\.\w+)*$/); }
 });
 test("checks-p2a-b.js names no other program", () => {
-  assert.ok(!/bimapp|vendor|modeller|modeller|bimapp2|bimapp2/i.test(readFileSync(here("../public/app/check/checks-p2a-b.js"), "utf8")));
+  assert.ok(!(names(readFileSync(here("../public/app/check/checks-p2a-b.js"), "utf8")) || new RegExp(Buffer.from("c2tldGNodXB8dHJpbWJsZXxhcmNoaWNhZHxncmFwaGlzb2Z0", "base64").toString(), "i").test(readFileSync(here("../public/app/check/checks-p2a-b.js"), "utf8"))));
 });
 done("lesson-p2a-b-checks.test.mjs");

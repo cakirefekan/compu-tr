@@ -1,9 +1,8 @@
 // node bim/lessons/build-exam.mjs [--check]: gathers every lesson's questions.json and bim/docs/objectives.json into
 // bim/lessons/exam/bank.js, the question bank of the practice exam page (bim/lessons/exam/index.html). The page is
-// lesson material, kept with the lessons and never under bim/public (the tool's site, whose files never name the other
-// program: brand rule; facts review P5, code review P8); it reads this generated copy. --check exits 1 when bank.js is not what
-// this script would write (bim/tests/exam.test.mjs runs it). Question text is learning material and may name the
-// other program; the page's own words do not (bim/tests/exam.test.mjs).
+// hidden by the user's choice (bim/lessons/README.md): kept with the lessons, never under bim/public, linked from
+// nowhere and served by no deploy; it reads this generated copy. --check exits 1 when bank.js is not what this script
+// would write (bim/tests/exam.test.mjs runs it).
 import { readFileSync, writeFileSync, readdirSync, existsSync } from "node:fs";
 const here = (p) => new URL(p, import.meta.url);
 const objectives = JSON.parse(readFileSync(here("../docs/objectives.json"), "utf8")).map(o => ({ id: o.id, domain: o.domain, text: o.text }));

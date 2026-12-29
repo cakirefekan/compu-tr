@@ -3,7 +3,7 @@ lesson: 07-rooms-materials
 kind: how-to
 lang: en
 title: "How to: materials of elements and layers, room separation lines"
-objectives: [2.4.d, 1.7.d]
+objectives: [K12.d, K07.d]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -44,9 +44,3 @@ again; their names and numbers stay.
 Select the separation line › **Delete**. Both rooms then lie in one space: the one placed first keeps the area,
 the other shows **Redundant room**, and each warns "Another room is in the same enclosed region": delete one of the
 two rooms.
-
-> **In BimApp this is called…** *Apply a Material by Element Parameter* (instance, type, or a layer in *Edit
-> Assembly*); the *Material Browser*; *Room Separation Line*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

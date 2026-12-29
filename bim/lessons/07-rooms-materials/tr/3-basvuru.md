@@ -3,34 +3,36 @@ lesson: 07-rooms-materials
 kind: reference
 lang: tr
 title: "Başvuru: malzeme parametreleri, katmanlar, mahal ayırma çizgileri"
-objectives: [2.4.d, 1.7.d, 2.4.b]
+objectives: [K12.d, K07.d, K12.b]
 minutes: 10
 tool: bim.compu.tr
 ---
 
 # Başvuru: malzeme parametreleri, katmanlar, mahal ayırma çizgileri
 
-(T) tip, (Ö) örnek. Son sütun BimApp 2026 yardımındaki ad ya da yöntemdir (sources.md A53–A60); doğrulanmayanlar boş.
+(T) tip, (Ö) örnek.
 
 ## Malzemeler nerede durur
 
-| Eleman | Malzeme parametre(ler)i | Kapsam | BimApp (A54) |
-|---|---|---|---|
-| duvar, döşeme, asma tavan, çatı | tipin **Katmanlar**'ında her katmanın malzemesi | T | duvarda fiziksel parametre: *Structure* › *Edit Assembly* › *Material* sütunu |
-| kapı | Malzeme (kasa ve kanat) | T | aileye göre bir tip ya da örnek malzeme parametresi |
-| pencere | Cam malzemesi, Kasa malzemesi | T | (kapılardaki gibi) |
-| kolon, donatı | Malzeme | T | (kapılardaki gibi) |
-| merdiven, rampa, korkuluk | Malzeme | T | (rampa: *Ramp Material*, A50) |
+| Eleman | Malzeme parametre(ler)i | Kapsam |
+|---|---|---|
+| duvar, döşeme, asma tavan, çatı | tipin **Katmanlar**'ında her katmanın malzemesi | T |
+| kapı | Malzeme (kasa ve kanat) | T |
+| pencere | Cam malzemesi, Kasa malzemesi | T |
+| kolon, donatı | Malzeme | T |
+| merdiven, rampa, korkuluk | Malzeme | T |
 
-Bu araçta hiçbir hazır malzeme parametresi örnek parametresi değildir. Yüklenebilir bir aileye **Malzeme** türünde
-bir aile parametresi eklenebilir (**Aile parametreleri ve formüller**), ama yalnız bir değer taşır (IFC'ye
-`compu_Parameters` içinde yazılır): gövdenin malzemesini ya da IFC malzemesini değiştirmez.
+Hazır malzeme parametreleri ilk olarak tip parametresidir. Yüklenebilir bir ailede (kapı, pencere, kolon, donatı)
+malzeme parametresinin **Tip / örnek**'i **Aile parametreleri ve formüller** sekmesinde örneğe çevrilebilir: o zaman
+her elemanın kendi malzemesi olur, gövde ve IFC onu kullanır. **Malzeme** türünde yeni bir aile parametresi ise yalnız
+bir değer taşır (IFC'ye `compu_Parameters` içinde yazılır): gövdenin malzemesini ya da IFC malzemesini değiştirmez.
 
 ## Projenin malzemeleri
 
 Beton, Tuğla, Sıva, Şap, Ahşap, Cam, Çelik, Yalıtım, Alçı levha (her biri bir renkle). Yüklenebilir bir aile
-yüklenirken malzemelerini getirir; projede zaten olan bir malzeme yeniden kullanılır. Arayüzde malzeme henüz
-eklenemez, yeniden adlandırılamaz ya da çoğaltılamaz.
+yüklenirken malzemelerini getirir; projede zaten olan bir malzeme yeniden kullanılır. Proje ağacının
+**Malzemeler** bölümünde bir malzeme çoğaltılabilir (yeni, tek bir ad ve aynı renk), yeniden adlandırılabilir ve başka
+bir renk alabilir.
 
 ## Mahal ayırma çizgisi
 
@@ -42,7 +44,6 @@ eklenemez, yeniden adlandırılamaz ya da çoğaltılamaz.
 | Sınırlar | kendi seviyesindeki mahalleri, her zaman (**Mahali sınırlar** anahtarı yoktur) |
 | Plan | kesik bir çizgi |
 | IFC | yazılmaz; etkisini mahallerin alanları taşır |
-| BimApp (A57–A59) | *Room Separation Line*; mahali sınırlar; plan ve 3B görünümlerde görünür |
 
 ## Mahaller ve aldıkları alan
 
@@ -58,15 +59,11 @@ eksenlerinde, çizgi x = 600'de ve duvarlar 23 cm (her yana 11,5 cm) iken:
 Bir kapalı alanda iki mahal: ikisi de "Bu kapalı alanda başka bir mahal de var" uyarısını taşır. Önce yerleştirilen
 mahal alanı tutar; öteki fazla mahaldir: alanı, çevresi ve hacmi 0'dır, etiketi ve listedeki alan hücresi **Fazla
 mahal** der; böylece liste toplamı alanı bir kez sayar, IFC de ona alan miktarı yazmaz. (Alanı hangi mahalin tuttuğu
-bizim kuralımız: sayfa yalnız "one room" der.)
-
-> **BimApp bunun adı…** *Multiple Rooms Are in the Same Enclosed Region*: "The correct area and perimeter will be assigned to one room", and "the others will display “Redundant Room.”" (alan ve çevre bir mahale verilir, ötekiler
-> "Redundant Room" gösterir). BimApp alanı bir kez sayar; bu araç da öyle.
-> https://example.invalid/removed-link
+aracın kuralıdır.)
 
 ## IFC'de
 
-| Araç | IFC4 (sources.md C) |
+| Araç | IFC4 |
 |---|---|
 | bir katmanın malzemesi | tipin IfcMaterialLayerSet'inde IfcMaterialLayer.Material → IfcMaterial (Name) |
 | bir elemanın malzemesi | tipe IfcRelAssociatesMaterial ile bağlı IfcMaterial |

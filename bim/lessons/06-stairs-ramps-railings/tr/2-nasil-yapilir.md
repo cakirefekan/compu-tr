@@ -3,7 +3,7 @@ lesson: 06-stairs-ramps-railings
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: merdiven, sahanlık, rampa, korkuluk"
-objectives: [1.6.a, 1.6.b, 1.6.c]
+objectives: [K06.a, K06.b, K06.c]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -55,11 +55,3 @@ Seçin › **Biçim**: bir noktanın x'ini ya da y'sini değiştirin, **+** (**B
 ## Bütün korkulukların yüksekliğini birden değiştirin
 
 Birini seçin › **Tipi düzenle** › **Korkuluk yüksekliği** › **Uygula**. O tipteki bütün korkuluklar değişir.
-
-> **BimApp bunun adı…** *Straight* kollu *Stair*; *Ramp* (kolu çizin); *Place on Stair/Ramp*; *Sketch Path*;
-> *Edit Path*; tip özelliği *Railing Height*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

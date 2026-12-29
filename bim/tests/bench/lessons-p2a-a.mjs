@@ -1,5 +1,5 @@
 // node --experimental-websocket bim/tests/bench/lessons-p2a-a.mjs [http://localhost:PORT]
-// Lesson 08's mirror-task check in the browser: the check page (app/check/?lesson=08) offers lesson 08, checks the
+// Lesson 08's task check in the browser: the check page (app/check/?lesson=08) offers lesson 08, checks the
 // passing fixture with no error and no warning, and a variant (the 2 cm gap made 11 cm) with the gap check failing, in
 // both languages; no console errors. The tutorials themselves are followed in bench/lessons-p2a-tutorials.mjs.
 // Without an address, a php server of its own on port 8333 (P2a course author A's range is 8333-8336), stopped at the end.
@@ -7,9 +7,10 @@ import { page, sleep } from "../../../3d/tests/bench/chrome.mjs";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { names } from "../brand-words.mjs";
 
 const pub = fileURLToPath(new URL("../../public/", import.meta.url));
-const F = readFileSync(new URL("../../lessons/08-modify-tools/fixtures/mirror-08-pass.ifc", import.meta.url), "utf8");
+const F = readFileSync(new URL("../../lessons/08-modify-tools/fixtures/task-08-pass.ifc", import.meta.url), "utf8");
 let base = process.argv[2], server = null;
 if (!base) { base = "http://localhost:8333"; server = spawn("php", ["-S", "localhost:8333", "-t", pub], { stdio: "ignore" }); await sleep(600); }
 base = base.replace(/\/$/, "");
@@ -36,7 +37,7 @@ try {
     await run("document.getElementById('lang').click()");
     const tr = await run("document.querySelector('#out li[data-check=\"gap\"]').textContent");
     ok(/11 cm/.test(tr) && /aralarında/.test(tr), "the same message in Turkish", tr);
-    ok(!/bimapp|vendor/i.test(await run("document.body.innerText")), "the page names no other program");
+    ok(!names(await run("document.body.innerText")), "the page names no other program");
     ok(errors.length === 0, "no errors in the console", errors.join(" | "));
   });
 } finally {

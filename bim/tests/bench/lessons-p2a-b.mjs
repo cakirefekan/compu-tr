@@ -1,5 +1,5 @@
 // node --experimental-websocket bim/tests/bench/lessons-p2a-b.mjs [http://localhost:PORT]
-// Lessons 11-13's mirror-task checks in the browser: the check page (app/check/?lesson=11, 12, 13) offers each lesson,
+// Lessons 11-13's task checks in the browser: the check page (app/check/?lesson=11, 12, 13) offers each lesson,
 // its file input takes the lesson's file kind (.txt for the schedules of 11 and 13, .ifc for 12), each passing fixture
 // passes with no error and no warning, a variant fails on the check it breaks, the message is there in both languages,
 // the page names no other program, and there are no console errors. The tutorials themselves are followed in
@@ -9,15 +9,16 @@ import { page, sleep } from "../../../3d/tests/bench/chrome.mjs";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { names } from "../brand-words.mjs";
 
 const pub = fileURLToPath(new URL("../../public/", import.meta.url));
 const fx = (l, f) => readFileSync(new URL(`../../lessons/${l}/fixtures/${f}`, import.meta.url), "utf8");
 const CASES = [
-  { q: "11", id: "11-text-tags", accept: ".txt", files: [fx("11-text-tags", "mirror-11-doors-pass.txt"), fx("11-text-tags", "mirror-11-rooms-pass.txt")],
+  { q: "11", id: "11-text-tags", accept: ".txt", files: [fx("11-text-tags", "task-11-doors-pass.txt"), fx("11-text-tags", "task-11-rooms-pass.txt")],
     bad: (t) => t.split('"D-03"').join('"3"'), check: "rows", en: /Not found: D-03/, tr: /etiketlerinde/ },
-  { q: "12", id: "12-dimensions-details", accept: ".ifc", files: [fx("12-dimensions-details", "mirror-12-pass.ifc")],
+  { q: "12", id: "12-dimensions-details", accept: ".ifc", files: [fx("12-dimensions-details", "task-12-pass.ifc")],
     bad: (t) => t.split("#150=IFCCARTESIANPOINT((15000.0,0.,0.));").join("#150=IFCCARTESIANPOINT((15200.0,0.,0.));"), check: "locked", en: /120 cm/, tr: /kilitlenmeliydi/ },
-  { q: "13", id: "13-schedules", accept: ".txt", files: [fx("13-schedules", "mirror-13-doors-pass.txt"), fx("13-schedules", "mirror-13-windows-pass.txt")],
+  { q: "13", id: "13-schedules", accept: ".txt", files: [fx("13-schedules", "task-13-doors-pass.txt"), fx("13-schedules", "task-13-windows-pass.txt")],
     bad: (t) => t.split('"900"\t"3"').join('"900"\t"4"'), check: "values", en: /filter may be missing/, tr: /süzgeç/ },
 ];
 let base = process.argv[2], server = null;
@@ -50,7 +51,7 @@ try {
       await run("document.getElementById('lang').click()");
       const tr = await run(`document.querySelector('#out li[data-check="${c.check}"]').textContent`);
       ok(c.tr.test(tr), `${L}: the same message in Turkish`, tr);
-      ok(!/bimapp|vendor/i.test(await run("document.body.innerText")), `${L}: the page names no other program`);
+      ok(!names(await run("document.body.innerText")), `${L}: the page names no other program`);
     }
     ok(errors.length === 0, "no errors in the console", errors.join(" | "));
   });

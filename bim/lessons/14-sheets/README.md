@@ -8,20 +8,17 @@ learn.compu.tr'nin BIM yolunun bir dersi (Diátaxis). A lesson of the BIM path o
 | Nasıl yapılır / How-to | tr/2-nasil-yapilir.md | en/2-how-to.md | 10 min |
 | Başvuru / Reference | tr/3-basvuru.md | en/3-reference.md | 10 min |
 | Açıklama / Explanation | tr/4-aciklama.md | en/4-explanation.md | 10 min |
-| Ayna görevi / Mirror task | tr/5-ayna-gorevi.md | en/5-mirror-task.md | BimApp → sheet list TXT (checker) + sheets PDF (checker: pages; self-check list), 50 min |
-| Sorular / Questions | questions.json (22: 11 for 3.6.a, 5 for 3.6.b, 6 marked with a topic of the P2b row and not counted; 3 scenarios) | | without the software |
+| Sorular / Questions | questions.json (22: 11 for K18.a, 5 for K18.b, 6 marked with a topic of the P2b row and not counted; 3 scenarios) | | without the software |
 
-Objectives: 3.6.a (place a view on a sheet and adjust it: i. its size, ii. its title and extension line, iii. activate
-and deactivate it), 3.6.b (enter information on a title block). Prerequisites: lesson 09 (views, crop), lesson 13
+Objectives: K18.a (place a view on a sheet and adjust it: i. its size, ii. its title and extension line, iii. activate
+and deactivate it), K18.b (enter information on a title block). Prerequisites: lesson 09 (views, crop), lesson 13
 (schedules).
 
-- **sources.md**: rows A301–A345, A218; B301; UNVERIFIED (D). Every page opened and every quote found on it on
-  2026-12-29.
-- **expect.json** (`MIRROR_14` of bim/public/app/check/checks-p2b.js), **check.mjs** (`node check.mjs file.txt|file.pdf
-  [tr|en]`), **fixtures/mirror-14-sheets-pass.txt** (hand-written as the mirror task's export would look),
-  **fixtures/mirror-14-sheets-pass.pdf** (two A3 pages written by the tool; no PDF exported by BimApp has been checked
-  yet). bim/tests/lesson-p2b-checks.test.mjs derives failing variants from them; bim/tests/lesson-p2b-tool.test.mjs
-  checks the tool's own export of the tutorial's end state.
+- **check.mjs** (`node bim/lessons/14-sheets/check.mjs file.txt|file.pdf [tr|en]`), **fixtures/task-14-sheets-pass.txt**
+  (hand-written), **fixtures/task-14-sheets-pass.pdf** (two A3 pages written by the tool): the lesson file check for
+  the sheet list and the PDF of the tutorial's step 10, with the expectations `TASK_14` of
+  bim/public/app/check/checks-p2b.js. bim/tests/lesson-p2b-checks.test.mjs derives failing variants from them;
+  bim/tests/lesson-p2b-tool.test.mjs checks the tool's own export of the tutorial's end state.
 
 ## Words the lesson quotes from the tool (bim/tests/lesson-p2a-words.test.mjs)
 

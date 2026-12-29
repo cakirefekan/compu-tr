@@ -101,7 +101,7 @@ function actions(els) {
   return row;
 }
 // walls' tops attached to a floor, ceiling or roof, their bases to a floor (or neither); several selected walls are
-// attached together (the verified behaviour, lessons/03-roofs-attach/sources.md). An entry is named
+// attached together (the tool's rule). An entry is named
 // "Category: Family: Type (Level)", as the type selector names types.
 function attachments(p, walls) {
   const pick = (which, cats) => {

@@ -1,12 +1,12 @@
 ISO-10303-21;
 HEADER;
-/* A hand-written IFC4 file: lesson 02's mirror model as the checker expects it (bim/public/app/check/ifccheck.js,
-   checkLesson with ../expect.json). Lengths in millimetres. Only what the checker reads is filled in: the walls,
+/* A hand-written IFC4 file: lesson 02's tutorial model as the checker expects it (bim/public/app/check/ifccheck.js,
+   checkLesson with the lesson's expectations in lessons.js). Lengths in millimetres. Only what the checker reads is filled in: the walls,
    floors and furniture carry no geometry; the wall opening and the ceiling carry an extrusion (the checker reads
    their sizes and height). A test fixture, not a model to open in a viewer. Attribute positions: IFC4 ADD2 TC1
-   (sources.md, part C). */
+   (the buildingSMART schema). */
 FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');
-FILE_NAME('mirror-02-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
+FILE_NAME('task-02-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
 FILE_SCHEMA(('IFC4'));
 ENDSEC;
 DATA;

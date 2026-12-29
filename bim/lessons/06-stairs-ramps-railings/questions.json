@@ -1,55 +1,54 @@
 {
  "lesson": "06-stairs-ramps-railings",
  "note": {
-  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan Vendor sayfası); 'map' ilgili behaviour-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar.",
-  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 28 December 2026); 'map' is the related section of behaviour-map.md. Questions marked 'scenario' test several ideas together."
+  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır: aracın kuralları ve genel BIM kavramları. 'map', aracın kuralının yazılı olduğu behaviour-map.md bölümüdür.",
+  "en": "The questions are about behaviour and are answered without the software: the tool's rules and general BIM concepts. 'map' is the section of behaviour-map.md where the tool's rule is written."
  },
  "questions": [
   {
    "id": "L06-01",
-   "objective": "1.6.a",
+   "objective": "K06.a",
    "q": {
-    "tr": "Bir merdivenin istenen rıht sayısı neye göre hesaplanır?",
-    "en": "What is a stair's desired number of risers calculated from?"
+    "tr": "Bir merdivenin Rıht sayısı ilk olarak neyden hesaplanır?",
+    "en": "What is a stair's Number of risers worked out from at first?"
    },
    "options": {
     "tr": [
-     "Durduğu odanın taban alanından",
-     "Taban ve üst seviye arası yükseklikten",
-     "Merdiven kolunun santimetre genişliğinden",
-     "Yalnız çizilen kolun uzunluğundan"
+     "Durduğu mahalin alanından",
+     "İki seviyesi arasındaki yükseklikten",
+     "Merdiven kolunun kendi genişliğinden",
+     "Yalnız çizdiğiniz çizginin uzunluğundan"
     ],
     "en": [
      "The area of the room it stands in",
-     "The height between base and top levels",
+     "The height between its two levels",
      "The width of the stair's run, in cm",
-     "Only the length of the run you have drawn"
+     "Only the length of the line you drew"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Rıht sayısı seviyeler arasındaki yüksekliğe göre hesaplanır (Stair Component Instance Properties).",
-    "en": "The number of risers is calculated based on the height between levels (Stair Component Instance Properties)."
+    "tr": "Rıht sayısı, yükseklik / rıht ≤ En yüksek rıht olan en küçük tam sayıdır (öğreticide 300 cm için 17).",
+    "en": "The number of risers is the smallest whole number with height / risers ≤ Highest riser (17 for 300 cm in the tutorial)."
    },
-   "source": "sources.md#A45",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-02",
-   "objective": "1.6.a",
+   "objective": "K06.a",
    "q": {
-    "tr": "Kat yüksekliği 300 cm, tipin en yüksek rıhtı 18 cm. Gerçek rıht yüksekliği için hangisi doğrudur?",
-    "en": "The storey is 300 cm high, the type's maximum riser height 18 cm. Which is true of the actual riser height?"
+    "tr": "Kat 300 cm yüksek, tipin En yüksek rıht'ı 18 cm. Rıht yüksekliği için hangisi doğrudur?",
+    "en": "The storey is 300 cm high, the type's Highest riser 18 cm. Which is true of the Riser height?"
    },
    "options": {
     "tr": [
-     "Tipin en yüksek rıhtını geçebilir",
-     "En çok 18 cm'dir ve salt okunur",
-     "Her zaman tam 18 cm'dir",
-     "Elle istenen değere yazılır"
+     "Tipin sınırını gerekirse aşabilir",
+     "En çok 18 cm'dir, salt okunurdur",
+     "Her zaman tam olarak 18 cm'dir",
+     "Elle yazılır, her değer olur"
     ],
     "en": [
-     "It may exceed the type's maximum",
+     "It may exceed the type's limit",
      "At most 18 cm, and read-only",
      "It is always exactly 18 cm",
      "It is typed in by hand, any value"
@@ -57,140 +56,135 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Actual Riser Height yalnız okunur ve tipin Maximum Riser Height değerine eşit ya da küçüktür (Stair Component Instance Properties).",
-    "en": "Actual Riser Height is read-only and equal to or less than the type's Maximum Riser Height (Stair Component Instance Properties)."
+    "tr": "Rıht yüksekliği = yükseklik / rıht sayısı ve salt okunurdur; 300 / 17 = 17,65 cm.",
+    "en": "Riser height = height / number of risers and is read-only; 300 / 17 = 17.65 cm."
    },
-   "source": "sources.md#A45",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-03",
-   "objective": "1.6.a",
+   "objective": "K06.a",
    "q": {
-    "tr": "Projedeki bütün merdivenler için en yüksek rıhtı 17 cm'ye indirmek istiyorsunuz (hepsi aynı tipte). Nerede değiştirirsiniz?",
-    "en": "You want to lower the maximum riser height to 17 cm for every stair in the project (all of one type). Where do you change it?"
+    "tr": "Projedeki bütün merdivenlerde (hepsi aynı tipte) En yüksek rıht'ı 17 cm'ye indirmek istiyorsunuz. Nerede değiştirirsiniz?",
+    "en": "You want to lower the Highest riser to 17 cm for every stair in the project (all of one type). Where do you change it?"
    },
    "options": {
     "tr": [
-     "Kat seviyelerinin örnek özelliklerinde, tek tek",
+     "Seviyelerin satırlarında, tek tek",
      "Merdivenin korkuluk tipinde",
-     "Merdiven tipinde: Maximum Riser Height",
-     "Her merdivenin kendi örnek özelliklerinde"
+     "Merdiven tipinde (En yüksek rıht)",
+     "Her merdivenin örnek parametrelerinde, tek tek"
     ],
     "en": [
-     "In the levels' instance properties, one by one",
+     "In the levels' rows, one by one",
      "In the stair's railing type",
-     "In the stair type (Maximum Riser Height)",
-     "In each stair's instance properties, one at a time"
+     "In the stair type (Highest riser)",
+     "In each stair's instance parameters, one at a time"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Maximum Riser Height bir tip özelliğidir; tip değişiklikleri o tipin bütün örneklerine uygulanır (Stair Component Type Properties).",
-    "en": "Maximum Riser Height is a type property; type changes apply to all instances (Stair Component Type Properties)."
+    "tr": "En yüksek rıht bir tip parametresidir; tip değişince o tipteki bütün merdivenler değişir.",
+    "en": "Highest riser is a type parameter; changing the type changes every stair of it."
    },
-   "source": "sources.md#A46",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-04",
-   "objective": "1.6.a",
+   "objective": "K06.a",
    "q": {
-    "tr": "Automatic Landing açıkken bir üst kata ulaşmak için iki ayrı kol çiziyorsunuz. Ne olur?",
-    "en": "With Automatic Landing on, you draw two separate runs to reach the next level. What happens?"
+    "tr": "Araçta düz bir merdivene kollar arasında sahanlık nasıl verilir?",
+    "en": "In the tool, how do you give a straight stair a landing between two runs?"
    },
    "options": {
     "tr": [
-     "Kollar tek kolda birleşir, sahanlıksız",
-     "Aralarına kendiliğinden sahanlık konur",
-     "İki ayrı merdiven olarak kalır",
-     "İkinci kol hemen reddedilir"
+     "Sahanlık şu basamaktan sonra'ya bir sayı yazarak",
+     "İki ayrı merdiven çizip aralarına döşeme koyarak",
+     "Merdiven tipini çoğaltıp bir sahanlık tipi yaparak",
+     "Merdivenin rıht sayısını tam yarıya indirerek"
     ],
     "en": [
-     "They merge into one run, without a landing",
-     "A landing is made between them for you",
-     "They become two separate stairs",
-     "The second run is refused at once"
+     "Type a tread into Landing after tread",
+     "Draw two stairs and put a floor between them",
+     "Duplicate the stair type into a landing type",
+     "Halve the stair's number of risers exactly"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
-    "tr": "Automatic Landing varsayılan olarak seçilidir; iki kol arasına sahanlık kendiliğinden yapılır (Select the Run Component Tool…, Create a Straight Run).",
-    "en": "Automatic Landing is selected by default; a landing is created between the two runs (Select the Run Component Tool…, Create a Straight Run)."
+    "tr": "Sahanlık şu basamaktan sonra, o basamaktan sonra bir sahanlık koyar; 0 sahanlık yok demektir.",
+    "en": "Landing after tread puts a landing after that tread; 0 means no landing."
    },
-   "source": "sources.md#A44",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-05",
-   "objective": "1.6.a",
+   "objective": "K06.a",
    "q": {
-    "tr": "Kendiliğinden yapılan bir sahanlığın varsayılan derinliği nedir?",
-    "en": "What is the default depth of an automatically created landing?"
+    "tr": "Araçta düz bir merdivende sahanlık ne kadar derindir?",
+    "en": "In the tool, how deep is a landing in a straight stair?"
    },
    "options": {
     "tr": [
-     "Kat yüksekliğinin yarısı",
-     "Kolun genişliği kadar",
-     "Bir basamak derinliği kadar",
-     "Kol ne olursa olsun 1 m"
+     "Kat yüksekliğinin yarısı kadar",
+     "Merdivenin genişliği kadar",
+     "Tek bir basamak genişliği kadar",
+     "Merdiven ne olursa olsun 1 m"
     ],
     "en": [
      "Half the storey height",
-     "The same as the run width",
+     "As deep as the stair is wide",
      "One tread depth of the run",
-     "Always 1 m, whatever the run"
+     "Always 1 m, whatever the stair"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Varsayılan sahanlık derinliği kol genişliğiyle aynıdır (Create a Straight Run).",
-    "en": "The default landing depth is the same as the run width (Create a Straight Run)."
+    "tr": "Sahanlık merdivenin genişliği kadar uzun bir basamaktır; öğreticide kol 448'den 568 cm'ye (120 cm) uzadı.",
+    "en": "A landing is a tread as long as the stair is wide; in the tutorial the run grew from 448 to 568 cm (120 cm)."
    },
-   "source": "sources.md#A44",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-06",
-   "objective": "1.6.a",
+   "objective": "K06.a",
    "q": {
-    "tr": "Yeni bir tip yapmadan tek bir merdivenin basamak derinliğini değiştirmek istiyorsunuz. Hangi özellik?",
-    "en": "You want to change one stair's tread depth without making a new type. Which property?"
+    "tr": "Yeni bir tip yapmadan tek bir merdivenin basamak genişliğini değiştirmek istiyorsunuz. Hangi parametre?",
+    "en": "You want to change one stair's tread depth without making a new type. Which parameter?"
    },
    "options": {
     "tr": [
-     "Base Offset (örnek)",
-     "Actual Tread Depth (örnek)",
-     "Minimum Tread Depth (tip)",
-     "Maximum Riser Height (tip)"
+     "Alt kaçıklık (örnek)",
+     "Basamak genişliği (örnek)",
+     "En dar basamak (tip)",
+     "Rıht yüksekliği (örnek)"
     ],
     "en": [
-     "Base Offset (instance)",
-     "Actual Tread Depth",
-     "Minimum Tread Depth (type)",
-     "Maximum Riser Height (type)"
+     "Base offset (instance)",
+     "Tread depth (instance)",
+     "Shallowest tread (type)",
+     "Highest riser (type)"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Actual Tread Depth, yeni bir tip yapmadan basamak derinliğini değiştirmek için ayarlanabilir (Stair Component Instance Properties).",
-    "en": "Actual Tread Depth can be set to change the tread depth without creating a new stair type (Stair Component Instance Properties)."
+    "tr": "Basamak genişliği bir örnek parametresidir; tipin En dar basamak'ının altına inerse uyarı çıkar.",
+    "en": "Tread depth is an instance parameter; below the type's Shallowest tread it warns."
    },
-   "source": "sources.md#A45",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-07",
-   "objective": "1.6.b",
+   "objective": "K06.b",
    "q": {
-    "tr": "Rampa tipinde 'Ramp Max Slope (1/x)' 12'dir. Bu ne demektir?",
-    "en": "A ramp type's 'Ramp Max Slope (1/x)' is 12. What does it mean?"
+    "tr": "Bir rampa tipinin En dik eğim (1/x) değeri 12. Ne demektir?",
+    "en": "A ramp type's Steepest slope (1/x) is 12. What does it mean?"
    },
    "options": {
     "tr": [
-     "12 birim yatayda en çok 1 birim yükselir",
-     "Toplam en çok 12 cm yükselebilir",
-     "Rampa 12 m'den uzun olamaz",
+     "12 birim yolda en çok 1 birim yükselir",
+     "Toplamda en çok 12 cm yükselebilir",
+     "Planda 12 m'den daha uzun olamaz",
      "Üstünde en çok 12 sahanlık olabilir"
     ],
     "en": [
@@ -202,373 +196,360 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Bu değer rampanın en büyük eğimini tanımlayan kol (x) değeridir (Ramp Type Properties).",
-    "en": "It sets the run (x) that defines the maximum slope for the ramp (Ramp Type Properties)."
+    "tr": "Eğim yükselti / uzunluktur ve 1/12'yi aşamaz; aşarsa araç \"Rampa izin verilenden dik\" der.",
+    "en": "The slope is rise / length and may not exceed 1/12; beyond it the tool says \"The ramp is steeper than allowed\"."
    },
-   "source": "sources.md#A50",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-08",
-   "objective": "1.6.b",
+   "objective": "K06.b",
    "q": {
-    "tr": "Yalnız 50 cm yükselen bir rampa çiziyorsunuz, ama rampa çok uzun çıkıyor. Vendor ipucu nedir?",
-    "en": "You draw a ramp that should rise only 50 cm, but it comes out far too long. What is Vendor tip?"
+    "tr": "Yalnız 50 cm yükselmesi gereken bir rampa çiziyorsunuz, ama araç onu çok dik buluyor. Neye bakarsınız?",
+    "en": "You draw a ramp that should rise only 50 cm, but the tool finds it far too steep. What do you look at?"
    },
    "options": {
     "tr": [
-     "Top Level'ı bu seviye, Top Offset'i küçük yapmak",
-     "Kısalsın diye rampanın genişliğini artırmak",
-     "Rampa tipinde Ramp Max Slope'u 1 yapmak",
-     "Rampayı 3 rıhtlı bir merdivene dönüştürmek"
+     "Tavan seviyesi bu seviye, Üst kaçıklık 50",
+     "Rampayı kısalsın diye iki katı genişletmek",
+     "Tipin En dik eğim değerini 1 yapmak",
+     "Rampayı 3 rıhtlı bir merdivene çevirmek"
     ],
     "en": [
-     "Set Top Level to this level, Top Offset lower",
+     "Upper level this level, Top offset 50",
      "Make the ramp wider so that it gets shorter",
-     "Set Ramp Max Slope to 1 in the ramp type",
+     "Set the type's Steepest slope to 1",
      "Turn the ramp into a stair with 3 risers"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Varsayılan Top Level ve Top Offset rampayı fazla uzun yapabilir; Top Level'ı geçerli seviye yapın (Add a Ramp).",
-    "en": "The default Top Level and Top Offset may make the ramp too long; set Top Level to the current level (Add a Ramp)."
+    "tr": "Yeni rampanın üstü bir üst seviyedir (öğreticide 300 cm, 1/2); doğru üst Kat 0 + 50 cm'dir.",
+    "en": "A new ramp's top is the level above (300 cm, 1/2 in the tutorial); the right top is Level 0 + 50 cm."
    },
-   "source": "sources.md#A47",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-09",
-   "objective": "1.6.b",
+   "objective": "K06.b",
    "q": {
-    "tr": "Rampa tipindeki 'Maximum Incline Length' neyi sınırlar?",
-    "en": "What does a ramp type's 'Maximum Incline Length' limit?"
+    "tr": "Bir rampa tipinin Sahanlıksız en çok yükselti değeri neyi sınırlar?",
+    "en": "What does a ramp type's Most rise without a landing limit?"
    },
    "options": {
     "tr": [
-     "Korkuluklar arasındaki rampanın net genişliğini",
-     "Rampanın malzemesini ve kalınlığını",
-     "Rampa boyunca korkuluğun kol üstünden yüksekliğini",
-     "Sahanlık gerekmeden önceki en çok yükseltiyi"
+     "Rampanın iki korkuluğu arasındaki genişliği",
+     "Rampanın malzemesini ve plak kalınlığını",
+     "Rampa boyunca korkuluk yüksekliğini",
+     "Sahanlık gerekmeden çıkılabilecek yükseltiyi"
     ],
     "en": [
      "The ramp's width between its two railings",
-     "The ramp's material and its slab thickness",
+     "The ramp's material and its plate thickness",
      "The railing height along the ramp",
      "The most rise before a landing is needed"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Sahanlık gerekmeden önce bir rampadaki art arda en çok yükseltiyi belirtir (Ramp Type Properties).",
-    "en": "It specifies the maximum consecutive rise in a ramp before a landing is required (Ramp Type Properties)."
+    "tr": "Yükselti bunu aşarsa araç \"Bu yükselti için sahanlık gerekir\" diye uyarır (tipte 75 cm).",
+    "en": "Beyond it the tool warns \"A landing is needed for this rise\" (75 cm in the type)."
    },
-   "source": "sources.md#A50",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-10",
-   "objective": "1.6.b",
+   "objective": "K06.b",
    "q": {
-    "tr": "Bir rampanın kolunu Run aracıyla çizmek hangi biçimlerle sınırlıdır?",
-    "en": "Sketching a ramp's run with the Run tool limits the ramp to which shapes?"
+    "tr": "Araçta bir rampa hangi iki yolla çizilir?",
+    "en": "In the tool, which two ways is a ramp drawn?"
    },
    "options": {
     "tr": [
-     "Açık ya da kapalı her biçim",
-     "Yalnız tek parça düz kol, hiç sahanlık olmadan",
-     "Düz kol, sahanlıklı düz kol ve spiral",
-     "Bir merkez noktası çevresinde yalnız spiral"
+     "Yalnız serbest bir biçim olarak",
+     "Tek bir düz kol olarak",
+     "Kol çiz ya da Sınır çiz ile",
+     "Yalnız bir merkez çevresinde dönen"
     ],
     "en": [
-     "Any shape at all, closed or open",
-     "A single straight run only, with no landing",
-     "Straight runs, with landings, and spirals",
-     "Spiral ramps only, turning around a centre point"
+     "Only as a free shape of any kind at all",
+     "As a single straight run",
+     "With Sketch a run or Sketch a boundary",
+     "Only spiralling around a centre point"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Run aracı tasarımı düz kollar, sahanlıklı düz kollar ve spiral rampalarla sınırlar; daha çok denetim için Boundary ve Riser araçları (Add a Ramp).",
-    "en": "The Run tool limits the design to straight runs, straight runs with landings, and spiral ramps; for more control, Boundary and Riser (Add a Ramp)."
+    "tr": "Kol çiz iki tıkla alt ve üst ucu verir; Sınır çiz başlangıç kenarını, sonra karşı kenarı alır (düz bir dikdörtgen).",
+    "en": "Sketch a run takes the bottom and top ends in two clicks; Sketch a boundary takes the start edge, then the far edge (a straight rectangle)."
    },
-   "source": "sources.md#A47",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-11",
-   "objective": "1.6.b",
+   "objective": "K06.b",
    "q": {
-    "tr": "Bir rampanın genişliği hangi türden bir özelliktir?",
-    "en": "What kind of property is a ramp's width?"
+    "tr": "Bir rampanın genişliği ne tür bir parametredir?",
+    "en": "What kind of parameter is a ramp's width?"
    },
    "options": {
     "tr": [
-     "Seviyenin bir özelliği",
-     "Korkuluğun bir özelliği",
-     "Örnek özelliği (Width)",
-     "Rampanın bir tip özelliği"
+     "Seviyenin bir değeri",
+     "Korkuluğun bir değeri",
+     "Örnek parametresi (Genişlik)",
+     "Rampanın tipinin bir parametresi"
     ],
     "en": [
-     "A property of the level",
-     "A property of the railing",
-     "An instance property (Width)",
-     "A type property of the ramp"
+     "A value of the level",
+     "A value of the railing",
+     "An instance parameter (Width)",
+     "A parameter of the ramp's type"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Width, Ramp Instance Properties sayfasında Dimensions altında bir örnek özelliğidir (Ramp Instance Properties).",
-    "en": "Width is an instance property, under Dimensions on the Ramp Instance Properties page (Ramp Instance Properties)."
+    "tr": "Genişlik her rampanın kendi değeridir (120 cm ile gelir); tip eğim ve sahanlık kurallarını taşır.",
+    "en": "Width is each ramp's own value (120 cm at first); the type carries the slope and landing rules."
    },
-   "source": "sources.md#A48",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-12",
-   "objective": "1.6.c",
+   "objective": "K06.c",
    "q": {
-    "tr": "Yeni bir merdivenin kolunu çizdiniz ve hiçbir ayarı değiştirmediniz. Korkuluk ne olur?",
-    "en": "You draw a new stair's run and change no setting. What about the railing?"
+    "tr": "Araçta yeni bir merdiven çiziyor ve hiçbir ayarı değiştirmiyorsunuz. Korkuluk ne olur?",
+    "en": "In the tool you draw a new stair and change no setting. What about the railing?"
    },
    "options": {
     "tr": [
-     "Siz ayrıca eklemedikçe hiç korkuluk yapılmaz",
-     "Korkuluk yalnız 3B görünümde yapılır",
-     "Korkuluğu her zaman elle çizmek gerekir",
-     "Varsayılanla kol yapılınca korkuluk yapılır"
+     "Siz ekleyene kadar korkuluk yoktur",
+     "Yalnız 3B görünümde bir korkuluk yapılır",
+     "Korkuluk her iki yana kendiliğinden konur",
+     "Merdivenle birlikte tek bir korkuluk gelir"
     ],
     "en": [
-     "No railing is made until you add one",
-     "A railing is made only in 3D views",
-     "The railing must always be sketched by hand",
-     "A railing is made with the run, by default"
+     "There is no railing until you add one",
+     "A railing is made in 3D views only",
+     "Railings are put on both sides by themselves",
+     "One railing comes with the stair"
     ]
    },
-   "answer": 3,
+   "answer": 0,
    "why": {
-    "tr": "Varsayılan olarak, kol yapılınca bir korkuluk kendiliğinden yapılır (Select the Run Component Tool and Specify Options).",
-    "en": "By default, a railing is automatically created when you create a run (Select the Run Component Tool and Specify Options)."
+    "tr": "Araçta merdiven kendiliğinden korkuluk almaz; korkuluklar Korkuluk aracının Merdivende kipiyle konur.",
+    "en": "In the tool a stair gets no railing by itself; railings are placed with the Railing tool's On a stair mode."
    },
-   "source": "sources.md#A43",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-13",
-   "objective": "1.6.c",
+   "objective": "K06.c",
    "q": {
-    "tr": "Korkuluksuz yapılmış bir merdivene sonradan korkuluk eklemenin yolu hangisidir?",
-    "en": "How do you add a railing afterwards to a stair made without one?"
+    "tr": "Korkuluğu olmayan bir merdivene sonradan nasıl korkuluk eklersiniz?",
+    "en": "How do you add a railing afterwards to a stair that has none?"
    },
    "options": {
     "tr": [
-     "Merdiveni silip korkulukla yeniden yapmak",
+     "Merdiveni silip korkuluklu yeniden yapmak",
      "Projede yalnız korkuluk tipini çoğaltmak",
      "Merdivenin rıht sayısını bir kez değiştirmek",
-     "Place on Stair/Ramp, sonra merdiveni seçmek"
+     "Merdivende kipiyle bir yanına tıklamak"
     ],
     "en": [
      "Delete the stair and make it again with one",
      "Only duplicate the railing type in the project",
      "Change the stair's number of risers once",
-     "Place on Stair/Ramp, then pick the stair"
+     "Railing, On a stair mode, a click on one side"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Merdiven ya da rampa yapılırken korkuluk eklenmediyse sonradan Place on Stair/Ramp ile eklenir (Place a Railing on a Stair/Ramp).",
-    "en": "If no railing was included when creating the stair or ramp, add one afterwards with Place on Stair/Ramp (Place a Railing on a Stair/Ramp)."
+    "tr": "Merdivende kipi her tıkla bir yan alır; iki yan için iki tık gerekir.",
+    "en": "The On a stair mode takes one side per click; two sides need two clicks."
    },
-   "source": "sources.md#A52",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-14",
-   "objective": "1.6.c",
+   "objective": "K06.c",
    "q": {
-    "tr": "Çizilerek yapılmış bir korkuluğun yolunu değiştirmek istiyorsunuz. Hangi komut?",
-    "en": "You want to change the path of a railing made by sketching. Which command?"
+    "tr": "Elle çizilmiş bir korkuluğun yolunu değiştirmek istiyorsunuz. Nerede?",
+    "en": "You want to change the path of a railing drawn by hand. Where?"
    },
    "options": {
     "tr": [
-     "Place on Stair/Ramp",
-     "Edit Path",
-     "Edit Type",
-     "Reset Railing"
+     "Merdivende kipinde yeniden tıklayarak",
+     "Biçim bloğunda, yolun noktalarında",
+     "Korkuluk tipinin Tip düzenleyicisinde",
+     "Yalnız silip yeniden çizerek"
     ],
     "en": [
-     "Place on Stair/Ramp",
-     "Edit Path",
-     "Edit Type",
-     "Reset Railing"
+     "By clicking again in the On a stair mode",
+     "In the Shape block, on the path's points",
+     "In the railing type's Type editor",
+     "Only by deleting and drawing it again"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Korkuluğu seçin ve Modify sekmesinde Edit Path; çizimi Draw panelinin araçlarıyla değiştirin (Modify a Railing).",
-    "en": "Select the railing and click Edit Path; modify the sketch with the Draw panel's tools (Modify a Railing)."
+    "tr": "Biçim bloğu yolun noktalarını listeler: değer değiştirilir, + ile nokta eklenir, × ile silinir.",
+    "en": "The Shape block lists the path's points: change a value, add a point with +, remove one with ×."
    },
-   "source": "sources.md#A67",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-15",
-   "objective": "1.6.c",
+   "objective": "K06.c",
    "q": {
-    "tr": "Bir korkuluk tipinin 'Railing Height' değeri neyin yüksekliğidir?",
-    "en": "A railing type's 'Railing Height' is the height of what?"
+    "tr": "Korkuluk tipinin Korkuluk yüksekliği neyin yüksekliğidir?",
+    "en": "A railing type's Railing height is the height of what?"
    },
    "options": {
     "tr": [
-     "Dikmelerin aralığının",
-     "Altındaki merdiven rıhtının",
-     "Sistemin en üst küpeştesinin",
-     "Sistemin en alt küpeştesinin"
+     "Dikmelerin arasındaki aralığın",
+     "Altındaki merdivenin rıhtının",
+     "Küpeştenin üstünün",
+     "Korkuluğun en alt çubuğunun"
     ],
     "en": [
-     "The spacing of the balusters",
+     "The spacing between the posts",
      "The riser of the stair under it",
-     "The top-most rail of the system",
-     "The lowest rail of the system"
+     "The top of the rail",
+     "The lowest rail of the railing"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Railing Height, korkuluk sistemindeki en üstteki küpeştenin yüksekliğidir (Railing System Type Properties).",
-    "en": "Railing Height is the height of the top-most rail in the railing system (Railing System Type Properties)."
+    "tr": "Korkuluk yüksekliği küpeştenin üstünün yürüme çizgisinden yüksekliğidir (L06-RAIL'de 100 cm).",
+    "en": "Railing height is the top of the rail above the walking line (100 cm in L06-RAIL)."
    },
-   "source": "sources.md#A68",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-16",
-   "objective": "1.6.c",
+   "objective": "K06.c",
    "q": {
-    "tr": "Merdiveni yaparken korkuluğun kendiliğinden eklenmesini istemiyorsunuz. Ne seçersiniz?",
-    "en": "While creating a stair you do not want a railing added automatically. What do you choose?"
+    "tr": "Merdivene bağlı bir korkuluk seçiyorsunuz. Örnek parametrelerinde ne yoktur?",
+    "en": "You select a railing hosted on a stair. What is missing from its instance parameters?"
    },
    "options": {
     "tr": [
-     "Railing penceresinde None",
-     "Automatic Landing'i kapatmak",
-     "Stringer konumunu",
-     "Daha küçük bir rıht sayısı"
+     "Düzenlenecek bir yol",
+     "Tipi",
+     "Korkuluk yüksekliği",
+     "Seviyesi ve kaçıklığı"
     ],
     "en": [
-     "None in the Railing dialog",
-     "Turn Automatic Landing off",
-     "The Stringer position",
-     "A smaller number of risers"
+     "A path to edit",
+     "Its type",
+     "Its railing height",
+     "Its level and its offset"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Korkuluğun kendiliğinden yerleştirilmesini istemiyorsanız None seçin (Specify the Railing for a New Stair).",
-    "en": "Select None if you do not want a railing placed automatically (Specify the Railing for a New Stair)."
+    "tr": "Merdivene bağlı korkuluğun kendi yolu yoktur: merdivenin yanını, 5 cm içeriden, eğimiyle izler.",
+    "en": "A railing on a stair has no path of its own: it follows the stair's side, 5 cm in, with its slope."
    },
-   "source": "sources.md#A65",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-17",
-   "objective": "1.6.c",
+   "objective": "K06.c",
    "q": {
-    "tr": "Hangisi bir korkuluğun barındıranı olabilir?",
-    "en": "Which of these can host a railing?"
+    "tr": "Araçta hangisi bir korkuluğu barındırabilir?",
+    "en": "In the tool, which of these can host a railing?"
    },
    "options": {
     "tr": [
-     "Yalnız yanındaki bir duvar",
+     "Yanında duran bir duvar",
      "Yalnız bir seviye çizgisi",
-     "Yalnız bir odanın sınırı",
-     "Döşeme, rampa ya da merdiven"
+     "Bir mahalin sınır çizgisi",
+     "Merdiven ya da rampa"
     ],
     "en": [
-     "Only a wall beside it",
+     "A wall standing beside it",
      "Only a level line",
-     "Only a room's boundary",
-     "A floor, ramp or stair"
+     "A room's boundary line",
+     "A stair or a ramp"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Korkuluklar serbest durabilir ya da döşeme, rampa, merdiven gibi barındıranlara bağlanabilir (Railings).",
-    "en": "Railings can be free-standing or attached to hosts such as floors, ramps, or stairs (Railings)."
+    "tr": "Merdivende kipi merdivenleri ve rampaları alır; elle çizilen korkuluk yalnız seviyesine aittir.",
+    "en": "The On a stair mode takes stairs and ramps; a railing drawn by hand belongs only to its level."
    },
-   "source": "sources.md#A51",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-18",
-   "objective": "1.6.a",
+   "objective": "K06.a",
    "scenario": true,
    "q": {
-    "tr": "Senaryo: bir merdiven bitti; sonra Kat 1'in kotu 300'den 320 cm'ye çıkıyor ve merdivenin üst seviyesi Kat 1. Ne beklersiniz?",
-    "en": "Scenario: a stair is finished; then Level 1 goes from 300 to 320 cm, and the stair's top level is Level 1. What do you expect?"
+    "tr": "Senaryo: bir merdiven bitti; sonra Kat 1 300'den 320 cm'ye çıkıyor ve merdivenin tavan seviyesi Kat 1. Ne beklersiniz?",
+    "en": "Scenario: a stair is finished; then Level 1 goes from 300 to 320 cm, and the stair's upper level is Level 1. What do you expect?"
    },
    "options": {
     "tr": [
      "Merdiven 300 cm'de, Kat 1'in 20 cm altında kalır",
-     "Merdiven bir uyarıyla silinir",
-     "Kat 1 değiştirilemez, çünkü merdiven ona bağlı",
+     "Bir uyarı çıkar ve merdiven silinir",
+     "Merdiven onu kullandığı için Kat 1 değişemez",
      "Yine Kat 1'e ulaşır; rıhtlar yeni yükseklikten"
     ],
     "en": [
      "The stair stays at 300 cm, 20 cm below Level 1",
      "The stair is deleted after a warning appears",
      "Level 1 cannot change, because the stair uses it",
-     "It still reaches Level 1, risers from the new height"
+     "It reaches Level 1; risers from the new height"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Rıht sayısı seviyeler arasındaki yükseklikten hesaplanır; üst seviyeye bağlı merdiven onu izler (Stair Component Instance Properties; 4-explanation.md). (Sayfa rıhtların nasıl hesaplandığını söyler; yerleştirilmiş merdivenin sonradan taşınan seviyeyi izlemesi dersin oradan çıkardığı sonuçtur, alıntı değildir.)",
-    "en": "The number of risers comes from the height between levels; a stair constrained to the top level follows it (Stair Component Instance Properties; 4-explanation.md). (The page says how risers are worked out; that a placed stair follows a level moved later is the lesson's own reasoning from it, not a quote.)"
+    "tr": "Rıht sayısı yazılmadıysa bir rıht artar ve kol uzar; yazıldıysa rıhtlar fazla yüksek diye uyarır (4-aciklama.md).",
+    "en": "If no number of risers was typed it takes one more and the run grows; if it was, it warns the risers are too high (4-explanation.md)."
    },
-   "source": "sources.md#A45",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-19",
-   "objective": "1.6.c",
+   "objective": "K06.c",
    "scenario": true,
    "q": {
-    "tr": "Senaryo: merdiven taşınacak ve sonra rıht sayısı değişecek. Korkuluk bu değişiklikleri izlesin istiyorsunuz. Korkuluğu nasıl yaparsınız?",
+    "tr": "Senaryo: merdiven taşınacak, sonra başka bir rıht sayısı alacak. Korkuluğun onu izlemesini istiyorsunuz. Korkuluğu nasıl yaparsınız?",
     "en": "Scenario: the stair will be moved and then get a different number of risers. You want the railing to follow. How do you make the railing?"
    },
    "options": {
     "tr": [
      "Merdiven boyunca uzanan bir duvar tipi olarak",
-     "Seviyede yerinde (in-place) aile olarak",
-     "Merdivene barındırılmış (Place on Stair/Ramp)",
-     "Seviyede serbestçe çizilen bir yol olarak"
+     "Seviyede projeye özgü bir aile olarak",
+     "Merdivene bağlı (Merdivende kipiyle)",
+     "Merdivenin seviyesinde serbestçe çizilen bir yol"
     ],
     "en": [
      "As a wall type running along the stair",
-     "As an in-place family on the level",
-     "Hosted on the stair (Place on Stair/Ramp)",
-     "As a free path sketched on the stair's level"
+     "As a one-off family on the level",
+     "Hosted on the stair (On a stair)",
+     "As a free path drawn on the stair's level"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Barındırılan korkuluk barındıranına aittir ve onu izler; serbest çizilen yolu ise elle düzeltmek gerekir (Place a Railing on a Stair/Ramp; 4-explanation.md).",
-    "en": "A hosted railing belongs to its host and follows it; a freely sketched path would have to be fixed by hand (Place a Railing on a Stair/Ramp; 4-explanation.md)."
+    "tr": "Bağlı korkuluk barındırıcısına aittir ve onu izler; serbest çizilen bir yol elle düzeltilmek zorunda kalır (4-aciklama.md).",
+    "en": "A hosted railing belongs to its host and follows it; a freely drawn path would have to be fixed by hand (4-explanation.md)."
    },
-   "source": "sources.md#A52",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-20",
-   "objective": "1.6.b",
+   "objective": "K06.b",
    "scenario": true,
    "q": {
-    "tr": "Senaryo: 60 cm yükselmesi gereken bir rampanın tipi 1/12 ve en çok 75 cm sahanlıksız yükselti istiyor. Rampa en az ne kadar uzun olmalı?",
+    "tr": "Senaryo: bir rampa 60 cm yükselmeli; tipi 1/12'ye ve sahanlıksız en çok 75 cm yükseltiye izin veriyor. Rampa en az ne kadar uzun olmalı?",
     "en": "Scenario: a ramp must rise 60 cm; its type allows 1/12 and at most 75 cm of rise without a landing. How long must the ramp be at least?"
    },
    "options": {
     "tr": [
-     "Sahanlık şart: 60 cm 75 cm'den fazla",
+     "Sahanlık gerekir: 60 cm, 75 cm'den fazla",
      "7,20 m, sahanlıksız",
      "6,00 m, sahanlıksız",
      "0,60 m, ortada bir sahanlık"
@@ -582,68 +563,65 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Uzunluk ≥ yükselti × 12 = 720 cm; 60 cm, sahanlık sınırı 75 cm'nin altındadır (Ramp Type Properties).",
-    "en": "Length ≥ rise × 12 = 720 cm; 60 cm is below the 75 cm landing limit (Ramp Type Properties)."
+    "tr": "Uzunluk ≥ yükselti × 12 = 720 cm; 60 cm, 75 cm'lik sahanlık sınırının altındadır.",
+    "en": "Length ≥ rise × 12 = 720 cm; 60 cm is below the 75 cm landing limit."
    },
-   "source": "sources.md#A50",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-21",
-   "objective": "1.6.b",
+   "objective": "K06.b",
    "q": {
-    "tr": "Rampa aracında Run aracının tasarımı neyle sınırlıdır; daha fazla denetim için ne önerilir?",
-    "en": "What does the Ramp tool's Run tool limit a ramp's design to, and what is suggested for more control?"
+    "tr": "Sınır çiz ile çizilen bir rampanın sınırı araçta hangi biçimde olabilir?",
+    "en": "In the tool, what shape can the boundary of a ramp drawn with Sketch a boundary have?"
    },
    "options": {
     "tr": [
-     "Düz, sahanlıklı ve spiral kollar; ya da Boundary ve Riser ile çizmek",
-     "Yalnız 1/12 eğim; daha fazla denetim için merdiven aracı",
-     "Yalnız tek seviye; daha fazla denetim için yerinde (in-place) aile",
-     "Hiçbir sınırı yok; Run ile her biçim çizilebilir"
+     "Düz bir dikdörtgen",
+     "Herhangi bir kapalı çokgen",
+     "Bir merkez çevresinde dönen sarmal",
+     "Ortasında sahanlığı olan bir L"
     ],
     "en": [
-     "Straight, landed and spiral runs; or sketch with Boundary and Riser",
-     "A 1/12 slope only; for more control, use the stair tool instead",
-     "One level only; for more control, model an in-place family",
-     "It has no limits; every shape can be drawn with the Run tool"
+     "A straight rectangle",
+     "Any closed polygon",
+     "A spiral around a centre",
+     "An L with a landing in the middle"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Add a Ramp: Run aracı rampayı düz kollar, sahanlıklı düz kollar ve spiral rampalarla sınırlar; daha fazla denetim için Boundary ve Riser araçları.",
-    "en": "Add a Ramp: the Run tool limits the ramp to straight runs, straight runs with landings and spiral ramps; for more control, the Boundary and Riser tools."
+    "tr": "Başlangıç kenarının iki köşesi genişliği, karşı kenar uzunluğu verir: sınır her zaman düz bir dikdörtgendir; rampa sahanlıkları yoktur.",
+    "en": "The start edge's two corners give the width, the far edge the length: the boundary is always a straight rectangle; there are no ramp landings."
    },
-   "source": "sources.md#A47",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L06-22",
-   "objective": "1.6.b",
+   "objective": "K06.b",
    "q": {
-    "tr": "Bir rampa yerleştirildikten sonra sınırı değiştirilebilir mi?",
-    "en": "Once a ramp is placed, can its boundary be changed?"
+    "tr": "Yerleştirilmiş bir rampanın uçları sonradan değiştirilebilir mi?",
+    "en": "Once a ramp is placed, can its ends be changed?"
    },
    "options": {
     "tr": [
-     "Evet: sınırları düzenlenebilir",
-     "Hayır: silip yeniden çizmek gerekir",
-     "Yalnız eğimi değişebilir, tipte",
-     "Yalnız 3B görünüşte, yüzler sürüklenerek"
+     "Evet: uçları tutamaklarla sürüklenir",
+     "Hayır: silinip yeniden çizilmelidir",
+     "Tipte eğimi değişir, uçları değil",
+     "Yalnız 3B görünümde yüzleri sürüklenerek"
     ],
     "en": [
-     "Yes: its boundaries can be edited",
+     "Yes: its ends are dragged by handles",
      "No: it must be deleted and drawn again",
-     "Only its slope can change, in the type",
+     "Its slope changes in the type, not its ends",
      "Only in a 3D view, by dragging faces"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Add a Ramp: rampa yapıldıktan sonra sınırları düzenlenebilir.",
-    "en": "Add a Ramp: after creating a ramp, you can edit its boundaries."
+    "tr": "Seçili merdiven ve rampanın uçlarında tutamaklar vardır; planda sürüklenirler, Uzunluk ve Eğim yeniden hesaplanır.",
+    "en": "A selected stair or ramp has handles at its ends; they are dragged in the plan, and Length and Slope are worked out again."
    },
-   "source": "sources.md#A47",
    "map": "behaviour-map.md §4"
   }
  ]

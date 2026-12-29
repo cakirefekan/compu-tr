@@ -3,7 +3,7 @@ lesson: 11-text-tags
 kind: tutorial
 lang: en
 title: "Notes, door numbers and room tags on a plan"
-objectives: [3.1.a, 3.1.b, 3.1.c, 3.1.d, 3.1.e, 3.2.a, 3.2.b, 3.2.c, 3.2.d]
+objectives: [K13.a, K13.b, K13.c, K13.d, K13.e, K14.a, K14.b, K14.c, K14.d]
 minutes: 45
 tool: bim.compu.tr
 ---
@@ -15,10 +15,9 @@ general note in a box, a short note with a leader that points at a door, and a s
 model. You make a text type of your own. Then you tag the doors and the rooms, and you change a door's number and a
 room's number by typing into their tags.
 
-Keep to the names and numbers: the mirror task (5-mirror-task.md) checks the door and room numbers.
+Keep to the names and numbers: step 9 checks the door and room numbers.
 
 You need: a browser tab with bim.compu.tr. Time: about 45 minutes.
-
 
 ## 1. The office
 
@@ -48,12 +47,6 @@ step 6.
 A note placed with one click (**Text ▸ click**) has no width: it is one line per line you type. Dragging its edge gives
 it a width, and from then on it wraps.
 
-> **In BimApp this is called…** a *text note* (Annotate tab › *Text*). "Click once to place the note" for text that does
-> not wrap; click and drag for a box: "The text box specifies the width of the text note". Dragging the box of a
-> non-wrapping note later makes it wrapping.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 3. A text type of your own
 
 1. With the note selected, press **Edit type**. The **Type editor** shows the **Text** family's type with its **Text
@@ -69,19 +62,12 @@ it a width, and from then on it wraps.
 The size of a text type is the size the letters have on paper, whatever the scale of the view. To get other letters,
 you make another type, so that all notes of one kind stay alike.
 
-> **In BimApp this is called…** *Text Note Type Properties*: *Text Font* ("The default font is Arial."), *Text Size*,
-> *Bold*, *Italic*, *Underline*, *Width Factor*, *Background*, *Show Border*. "The printed size of the text is defined
-> in the Type Properties"; to change it for text placed with the Text tool, Vendor video says to "create a
-> duplicate family, and make the necessary change" (recorded with BimApp 2018, as the page says).
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 4. A note with a leader, aligned and turned
 
 1. Choose **Text ▸ click** and the type `L11-NOTE 3.5` in the strip. Type `Main entrance` in the strip's **Text** box
    and click once at (300, -150).
 2. With the note selected, choose **Leader ▸ one segment** and click on the door at (300, 0). An arrow now points from
-   the note to the door. It leaves the note on the side the door is on, from the middle of the text (our rule); the
+   the note to the door. It leaves the note on the side the door is on, from the middle of the text; the
    note's properties list it as **Leader 1**.
 3. Add a second note, `Store entrance`, with a two-segment leader: choose **Text ▸ click**, set **Leader** in the strip
    to **two segments**, type the words, then click the arrow's end on the door at (800, 0), the elbow at
@@ -91,14 +77,6 @@ you make another type, so that all notes of one kind stay alike.
 5. Select the general note of step 2 and set its **Rotation** to `90`. It turns to read upwards. Set `180`: with
    **Keep readable** on (it is, by default), it does not stand on its head but reads left to right. Set `0` again.
 
-> **In BimApp this is called…** leaders from the *Leader* panel: *No Leader*, *One Segment*, *Two Segments*, *Curved*,
-> with left and right *attachment* points (top, middle, bottom); alignment from the *Paragraph* panel or the properties
-> *Horizontal Align* (Left, Center, Right) and *Vertical Align* (Top, Middle, Bottom). *Keep Readable*: the text
-> "never displays upside-down". A note is turned with its rotate control.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 The tool has no curved leaders (bim/docs/p2a-spec.md §14).
 
 ## 5. A sign on the wall: model text
@@ -107,11 +85,6 @@ The tool has no curved leaders (bim/docs/p2a-spec.md §14).
    the lower wall, in the **Level 0** plan: it stands on that level.
 2. Look at **3D**: the letters stand in the model with a small depth. A text note is not there: notes belong to the
    one view they were written in.
-
-> **In BimApp this is called…** *Model Text* (Architecture tab › Model panel): "Model text is a work plane-based 3D
-> element", for signs and lettering on a building. Its type sets font and size for all model text of that type.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 6. Tags: one door, all the doors, the rooms
 
@@ -126,26 +99,7 @@ The tool has no curved leaders (bim/docs/p2a-spec.md §14).
 A tag is not the element. Delete the Store's tag: the room is still there, with its name and number (select it).
 Undo.
 
-> **In BimApp this is called…** *Tag by Category* ("load the necessary tags for elements that need a tag" first, then
-> "Highlight the element to tag, and click to place the tag"), *Tag All Not Tagged* (all objects in the current view
-> or only the selected ones, one or several tag categories), and *Tag Room* ("Click in a room to place the room tag").
-> "Rooms and room tags are separate but related BimApp components." A door tag shows "the value of the door’s Mark
-> property"; a window tag shows the window's *Type Mark*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
-In this tool a window tag shows the window's **Mark** (our rule, bim/docs/behaviour-map.md §19); in BimApp it shows
-*Type Mark* (A216 in sources.md).
-
-> **In BimApp this is called…** To number doors and windows one by one, BimApp page on sequential tags says "The tags
-> automatically number based on the Mark parameter for doors and windows." and, for windows only, "On the Properties
-> Palette, change the tag from Type Mark to Mark." So a BimApp window tag starts on *Type Mark* and is switched to
-> *Mark*; here it shows **Mark** from the start.
-> https://example.invalid/removed-link
+In this tool a window tag shows the window's **Mark**, its own number, like a door tag (bim/docs/behaviour-map.md §19).
 
 ## 7. Numbers typed into the tags
 
@@ -160,22 +114,25 @@ In this tool a window tag shows the window's **Mark** (our rule, bim/docs/behavi
 6. Try to type `101` into the Store's tag: refused, because two rooms cannot share a number in this tool. Room numbers
    are unique; door marks only warn.
 
-> **In BimApp this is called…** editing a parameter through the tag's label: if the label's parameter is editable,
-> "the tag becomes a control when selected. Click the selected tag" and type (a label of several parameters opens
-> *Change Parameter Values*). For a door's Mark, a duplicate is allowed: "BimApp warns you, but allows you to continue
-> using it."
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
-BimApp treats the two numbers alike: a room's Number "must be unique for each room in a project", yet "BimApp warns
-you if the number is already used" and then lets you keep it (lesson 01's A70, opened again for this
-lesson). Refusing a taken room number is this tool's own rule, kept from P1.
+Refusing a taken room number is this tool's own rule: a room schedule never has two rows with one number. A door
+mark is a label people choose, so a repeated one only warns.
 
 ## 8. Save and make a PDF
 
 **Save**. With the **Level 0** plan active, press **PDF**, keep **Level 0** ticked and press **Download PDF**: the plan
 with its notes, tags and leaders is written to a PDF file. The IFC file (**Download IFC**) does not carry notes or tags: they belong to the drawing, not to the building
 (bim/docs/ifc-map.md §8). The door marks and room numbers are in the IFC, because they are the elements' own values.
+
+## 9. Check the numbers (optional)
+
+The door marks and room numbers can be checked from two schedules (lesson 13 teaches schedules in full):
+
+1. In the project tree, **Schedules** › **New schedule…**, **Category** **Door**, **Name** `L11 Doors`, **OK**. In
+   **Properties…**, under **Fields**, remove every field but **Mark** (×). Press **Export TXT**.
+2. The same for the rooms: **Category** **Room**, **Name** `L11 Rooms`, fields **Number** and **Name** only, **Export
+   TXT**.
+3. Open the lesson file check (`app/check/?lesson=11`) and drop each file on it. It reads D-01, D-02, D-03 and the
+   rooms 101 Office and 102 Store; a red line says which number to type again. The files do not leave your computer.
 
 ## What you learned
 
@@ -185,4 +142,4 @@ with its notes, tags and leaders is written to a PDF file. The IFC file (**Downl
 - A tag shows an element's value and is not the element; editing the tag's text edits the element.
 - Door marks are numbered by placement and a duplicate only warns; room numbers are unique here.
 
-Next: recipes (2-how-to.md), the parameters (3-reference.md), why (4-explanation.md), the mirror task (5-mirror-task.md).
+Next: recipes (2-how-to.md), the parameters (3-reference.md), why (4-explanation.md).

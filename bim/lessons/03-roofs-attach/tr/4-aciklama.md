@@ -3,7 +3,7 @@ lesson: 03-roofs-attach
 kind: explanation
 lang: tr
 title: "Çatı neden kenarlarıyla anlatılır, duvarlar ona neden bağlanır?"
-objectives: [1.3.c, 1.1.c]
+objectives: [K03.c, K01.c]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -15,8 +15,7 @@ tool: bim.compu.tr
 Bir usta eğimli çatıyı planından kurar: dört bir yandaki saçak çizgisi, ve her saçak için oradan bir eğimin kalkıp
 kalkmadığı, ne kadar dik olduğu. Yükselen iki eğim buluştuğu yerde mahya ya da kırma çizgisi olur; yükselmeyen
 saçakta uç düşey kalır ve duvarın üstünde bir alınlık belirir. İzdüşüm çatısı tam bu anlatımdır: her biri *eğim
-verir*, *eğim* ve *saçak* taşıyan kapalı bir kenar döngüsü. Düzlemleri ve nerede buluştuklarını araç (BimApp gibi)
-bulur.
+verir*, *eğim* ve *saçak* taşıyan kapalı bir kenar döngüsü. Düzlemleri ve nerede buluştuklarını araç bulur.
 
 Kırma çatıyı beşiğe çevirmek bu yüzden iki tıklama sürdü ve plana dokunmadı: çatının çevresini değil, iki kenarın ne
 söylediğini değiştirdiniz. Her yüz yine aynı planın üstünde 30° eğimli olduğu için alan da aynı kaldı: çatının eğimli
@@ -24,8 +23,8 @@ alanı, biçimi ne olursa olsun, plan alanının eğimin kosinüsüne bölümüd
 
 ## Saçak nereden başlar?
 
-Duvarlardan yapılınca çatının kenarları duvarın bir yüzünden başlamak zorundadır. BimApp varsayılanı ve bu aracınki
-**dış bitmiş yüzdür**: saçak, saçağın bitmiş duvardan ne kadar taştığıdır. *Duvarın çekirdeğine kadar uzat* ile
+Duvarlardan yapılınca çatının kenarları duvarın bir yüzünden başlamak zorundadır. Aracın varsayılanı **dış bitmiş
+yüzdür**: saçak, saçağın bitmiş duvardan ne kadar taştığıdır. *Duvarın çekirdeğine kadar uzat* ile
 kenarlar **çekirdeğin dış yüzünden**, yani taşıyıcı kısımdan (burada tuğla) başlar ve saçak oradan ölçülür; aynı 50
 cm ile saçak 2 cm, sıvanın kalınlığı kadar, içeri gelir. Hangisinin doğru olduğu çizimdeki ölçünün ne demek
 istediğine bağlıdır: saçağın bitmiş yüzden mi, çatıyı taşıyan yapıdan mı taştığı.
@@ -44,12 +43,12 @@ duvarın orta çizgisinin üstünde alt yüz zaten 300 cm'nin yaklaşık 12 cm �
 yükseldi. Bunun doğru olup olmadığı bir tasarım kararıdır (bir oturma kirişi, bir hatıl), yazılımın karar vereceği bir
 şey değil.
 
-BimApp ilişkiyi bir adım daha götürür: bir duvar birkaç elemana bağlanabilir ve "only the overlapped part will attach
-to the floor" (yalnız örtüşen kısım bağlanır). İki ayrı yükseklikteki çatının altındaki bir duvar, böylece her birini
-altında kaldığı yerde izleyebilir. Bu araç da üst için böyle yapar (alt tek döşemede kalır). Duvarın yalnız bir
+İlişki bir adım daha gider: bir duvarın üstü birkaç elemana bağlanabilir ve her birini yalnız altında kalan kısmı
+izler. İki ayrı yükseklikteki çatının altındaki bir duvar böylece her birini altında kaldığı yerde izler. Alt tek
+döşemede kalır. Duvarın yalnız bir
 kısmının üstünde kalan tek bir döşeme ya da tavanda yalnız o kısım onun yüzünü izler, gerisi duvarın kendi üstünde
 kalır; iki çatıda üstün her parçası üstündeki çatıyı izler, ikisi birden duvarın
-üstündeyse alçak olan kazanır (bizim kuralımız, sayfa söylemediği için).
+üstündeyse alçak olan kazanır (aracın kuralı).
 
 ## IFC4'te
 
@@ -63,11 +62,5 @@ kalır; iki çatıda üstün her parçası üstündeki çatıyı izler, ikisi bi
 Aracın dışa aktarımı onu yapan kuralı değil sonucu (duvarın biçimini) yazar. Dosyayı açan program doğru biçimde bir
 alınlık duvarı görür, ama dosyamızda çatı değişirse duvarı çatının altında tutmasını söyleyen bir şey yoktur.
 
-BimApp varsayılan eşlemesi çatıları IfcRoof'a gönderir (sources.md A7). BimApp çatının biçimini ve PitchAngle'ı
-yazıp yazmadığı açtığımız bir sayfada yazmıyor; bu yüzden ayna görevinin denetleyicisi bu ikisi için yalnız uyarır,
-IfcRoof'u ister ve duvarların yüksekliklerini okur.
-
-> **BimApp bunun adı…** *Roof by Footprint*, *Defines Roof Slope*, *Attach Top/Base*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
+IFC, dosyayı yazandan çatının biçimini ya da PitchAngle'ı doldurmasını istemez (bir dosya yalnız geometriyi taşıyabilir);
+bu yüzden ders dosyası denetimi bu ikisi için yalnız uyarır, IfcRoof'u ister ve duvarların yüksekliklerini okur.

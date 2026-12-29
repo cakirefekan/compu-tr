@@ -3,7 +3,7 @@ lesson: 07-rooms-materials
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: elemanların ve katmanların malzemesi, mahal ayırma çizgileri"
-objectives: [2.4.d, 1.7.d]
+objectives: [K12.d, K07.d]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -43,9 +43,3 @@ hesaplanır; adları ve numaraları kalır.
 
 Ayırma çizgisini seçin › **Sil**. İki mahal artık tek bir alandadır: önce yerleştirilen alanı tutar, öteki
 **Fazla mahal** gösterir ve her biri "Bu kapalı alanda başka bir mahal de var" diye uyarır: iki mahalden birini silin.
-
-> **BimApp bunun adı…** *Apply a Material by Element Parameter* (örnek, tip ya da *Edit Assembly*'de bir katman);
-> *Material Browser*; *Room Separation Line*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

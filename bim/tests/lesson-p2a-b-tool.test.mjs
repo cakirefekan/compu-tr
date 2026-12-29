@@ -39,7 +39,7 @@ function lesson13(lang) {
 }
 for (const lang of ["tr", "en"]) {
   test("lesson 13 (" + lang + "): the tool's door and window schedules pass the checker", () => {
-    const { p, ds, ws } = lesson13(lang), E = CH.MIRRORS_P2A_B["13-schedules"];
+    const { p, ds, ws } = lesson13(lang), E = CH.TASKS_P2A_B["13-schedules"];
     for (const [s, file] of [[ds, "doors"], [ws, "windows"]]) {
       const text = txt(p, s, lang), r = CH.checkScheduleLesson(text, E);
       assert.equal(r.facts.file, file, "the checker knows the file");
@@ -63,7 +63,7 @@ for (const lang of ["tr", "en"]) {
     let ds, rs;
     [p, ds] = SC.addSchedule(p, { category: "door", fields: ["mark"], lang }); p = SC.setSchedule(p, ds, { sort: [{ key: "mark" }] });
     [p, rs] = SC.addSchedule(p, { category: "room", fields: ["number", "name"], lang }); p = SC.setSchedule(p, rs, { sort: [{ key: "number" }] });
-    const E = CH.MIRRORS_P2A_B["11-text-tags"];
+    const E = CH.TASKS_P2A_B["11-text-tags"];
     for (const [s, file] of [[ds, "doors"], [rs, "rooms"]]) {
       const text = txt(p, s, lang), r = CH.checkScheduleLesson(text, E);
       assert.equal(r.facts.file, file); assert.deepEqual(errors(r), [], file + ":\n" + text); assert.ok(r.ok, file + " passes");

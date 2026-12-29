@@ -3,7 +3,7 @@ lesson: 01-levels-types
 kind: how-to
 lang: en
 title: "How to: types, levels, grids, formulas"
-objectives: [2.4.c, 2.1.a, 2.1.b, 1.5.b, 1.1.b, 1.2.a]
+objectives: [K12.c, K09.a, K09.b, K05.b, K01.b, K02.a]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -57,10 +57,3 @@ Select the grid › **Name**. Names are unique in the project. The next grid dra
 In a loadable family (door, window, column, component): **Edit type** › **Family parameters and formulas** › **A new
 family parameter**: **Parameter** (the name), **Kind**, **Type / instance**, **Formula**, **Add**; then **Apply**. A type formula may use only type parameters; an instance formula may use
 both. Write units on constants (`10 cm`) and use a decimal point.
-
-> **In BimApp this is called…** Duplicating a type: *Edit Type* › *Duplicate*. A family parameter and a formula: in the
-> family editor, *Family Types* › *Add*, *Instance* or *Type*, the *Formula* column. Editing a family from a project and
-> loading it back: *Edit Family*, then *Load into Project*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

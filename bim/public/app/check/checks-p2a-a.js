@@ -1,25 +1,25 @@
-// IFC4 checks for the mirror task of lesson 08 (bim/lessons/08-modify-tools): the modify tools (trim/extend, align,
+// IFC4 checks for the task of lesson 08 (bim/lessons/08-modify-tools): the modify tools (trim/extend, align,
 // offset, mirror, split, arrays, scale, paste aligned to a level) leave a model whose walls and columns can be read
 // back. Pure JS, no DOM: runs in node and in the browser, like ifccheck.js and checks-b.js, whose reader, model and
 // shape it keeps:
 //
 //   model08(step)               -> modelB(step) plus walls as lines in plan: {id, type, storey (elevation, cm), line:
 //                                  {a, b, dir: "h" | "v" | "o", at (the line's y or x), lo, hi (its span), from: "axis" | "body"}}
-//   checkMirror08(text, expect) -> {ok, results: [{id, ok, severity, msg: {tr, en}}], facts, model}
+//   checkTask08(text, expect) -> {ok, results: [{id, ok, severity, msg: {tr, en}}], facts, model}
 //   checkLessonP2aA(text, expect) -> the check for expect.lesson
-//   MIRROR_08                   -> what the mirror task asks for (the lesson's expect.json holds the same values;
-//                                  bim/tests/lesson-p2a-a-checks.test.mjs keeps them equal)
+//   TASK_08                   -> what the task asks for (the check page and the lesson's check.mjs
+//                                  use these; bim/tests/lesson-p2a-a-checks.test.mjs)
 //   report(result, lang)        -> plain text, one line per check (ifccheck.js)
 //
 // A wall's line comes from its 'Axis' representation when the file has one (IFC4 IfcWall: "The wall axis is
-// represented by a two-dimensional open curve", an IfcPolyline of two points; lessons/08-modify-tools/sources.md C44),
+// represented by a two-dimensional open curve", an IfcPolyline of two points; bim/docs/ifc-map.md),
 // else from its body's outline in plan (its long direction, its middle, its ends). An axis ends where the wall's
 // location line ends; a body may reach past a join by up to half a wall, so ends at a join are compared with
 // expect.endTolerance. Every position is measured from the rectangle's lower-left corner (the leftmost long vertical
 // wall and the lowest long horizontal wall), so where the model sits in the file does not matter.
 //
-// What another program writes for walls and columns (an axis or not, which body) was not confirmed on a page, so a
-// check that needs a body this file cannot read becomes a warning; counts, types and storeys stay errors.
+// IFC writers differ in what they write for walls and columns (an axis or not, which body), so a check that needs a
+// body this file cannot read becomes a warning; counts, types and storeys stay errors.
 //
 // This file is part of the tool's site: it never names a particular program (bim/tests/brand.test.mjs).
 import { readStep, report } from "./ifccheck.js";
@@ -39,7 +39,7 @@ const WALLS = ["IFCWALL", "IFCWALLSTANDARDCASE", "IFCWALLELEMENTEDCASE"];
 // ---------- what the task asks for ----------
 
 // Lengths in cm, angles in degrees, all measured from the rectangle's lower-left corner (centre lines).
-export const MIRROR_08 = {
+export const TASK_08 = {
   lesson: "08-modify-tools",
   wallType: "L08-WALL",                // the walls' type name contains this code
   storeys: [0, 300],
@@ -134,8 +134,8 @@ const finish = (results, M) => ({ ok: results.every(r => r.ok || r.severity === 
 
 // ---------- lesson 08 ----------
 
-export function checkMirror08(text, expect = MIRROR_08) {
-  const E = { ...MIRROR_08, ...expect };
+export function checkTask08(text, expect = TASK_08) {
+  const E = { ...TASK_08, ...expect };
   const { results, add, M } = begin(text);
   if (!M) return finish(results, M);
   const tol = E.tolerance, endTol = E.endTolerance;
@@ -185,7 +185,7 @@ export function checkMirror08(text, expect = MIRROR_08) {
   const RH = H.map(rel), RV = V.map(rel);
   const on = (list, at, t = tol) => list.filter(l => near(l.at, at, t)).sort((p, q) => p.lo - q.lo);
 
-  // 1.8.b: the rectangle's four sides reach its corners
+  // K08.b: the rectangle's four sides reach its corners
   {
     const sides = [["bottom", "alt", RH, 0, W], ["top", "üst", RH, D, W], ["left", "sol", RV, 0, D], ["right", "sağ", RV, W, D]];
     const bad = [];
@@ -200,7 +200,7 @@ export function checkMirror08(text, expect = MIRROR_08) {
       bad.length ? `The rectangle's sides do not reach the corners, or run past them: ${bad.map(b => b[1]).join("; ")}. Use trim/extend to corner at every corner; the part you click is the part kept.` : `The rectangle's four sides meet at the corners (${W} × ${D} cm).`);
   }
 
-  // 1.8.b, 1.8.c: the inner wall aligned to grid 2 and extended to both long walls
+  // K08.b, K08.c: the inner wall aligned to grid 2 and extended to both long walls
   {
     const inner = on(RV, E.inner.x);
     if (!inner.length) {
@@ -214,7 +214,7 @@ export function checkMirror08(text, expect = MIRROR_08) {
     }
   }
 
-  // 1.8.c: its offset copy
+  // K08.c: its offset copy
   {
     const x = E.inner.x + E.offset.dist, ls = on(RV, x);
     if (!ls.length) add("offset", false, `İç duvarın ${E.offset.dist} cm sağında (x = ${x}) bir kopya yok. Öteleme: sayısal, ${E.offset.dist} cm, kopyalayarak, imleç duvarın sağında (adım 4).`,
@@ -226,7 +226,7 @@ export function checkMirror08(text, expect = MIRROR_08) {
     }
   }
 
-  // 1.8.e: the bottom wall split with a gap; the right wall split without one
+  // K08.e: the bottom wall split with a gap; the right wall split without one
   {
     const ls = on(RH, E.gap.y);
     if (ls.length !== 2) add("gap", false, `Alt duvar (y = ${E.gap.y}) ${ls.length} parça; görev aralıkla bölünmüş iki parça ister (adım 6).`, `The bottom wall (y = ${E.gap.y}) is in ${ls.length} pieces; the task asks for two, split with a gap (step 6).`);
@@ -249,7 +249,7 @@ export function checkMirror08(text, expect = MIRROR_08) {
   const cols = (code) => M.columns.filter(c => has(c.type?.name ?? "", code) || has(c.name, code));
   const atRel = (c) => [c.at[0] - ox, c.at[1] - oy];
 
-  // 1.8.d: the mirrored wing: a turned column and an arm wall, reflected about the building's middle line
+  // K08.d: the mirrored wing: a turned column and an arm wall, reflected about the building's middle line
   {
     const m = E.mirror, cs = cols(m.columnType);
     if (cs.length !== 2) add("mirrorColumns", false, `"${m.columnType}" tipinde ${cs.length} kolon var; görev biri ötekinin aynası iki kolon ister (adım 5: kopyalayarak aynalayın).`, `There are ${cs.length} columns of the "${m.columnType}" type; the task asks for two, one the mirror image of the other (step 5: mirror as a copy).`);
@@ -270,7 +270,7 @@ export function checkMirror08(text, expect = MIRROR_08) {
       okArms ? `The two ${m.armLength} cm arm walls to the building's right are symmetric about the line y = ${m.axis}.` : `To the building's right there should be two ${m.armLength} cm arm walls, symmetric about the line y = ${m.axis}; found: ${arms.length ? arms.map(l => "y = " + fmt(l.at)).join(", ") : "none"}.`);
   }
 
-  // 1.8.f: a linear and a radial array of columns
+  // K08.f: a linear and a radial array of columns
   {
     const L = E.linear, cs = cols(L.columnType), pts = cs.map(c => c.at).filter(Boolean);
     if (cs.length !== L.count) add("linear", false, `"${L.columnType}" tipinde ${cs.length} kolon var; doğrusal dizi ilk kolonla birlikte ${L.count} kolon ister; diziyi yaptıktan sonra kolonları sayın (adım 7).`, `There are ${cs.length} columns of the "${L.columnType}" type; the linear array asks for ${L.count}, the first one included; count the columns after making the array (step 7).`);
@@ -295,7 +295,7 @@ export function checkMirror08(text, expect = MIRROR_08) {
     }
   }
 
-  // 1.8.g: the scaled wall
+  // K08.g: the scaled wall
   {
     const S = E.scaled, ls = RH.filter(l => l.at > D + endTol);
     if (!ls.length) add("scaled", false, `Binanın üstünde (y > ${D}) yatay bir duvar yok; ölçeklenecek duvarı y = ${S.y}'de çizin (adım 8).`, `No horizontal wall above the building (y > ${D}); draw the wall to be scaled at y = ${S.y} (step 8).`);
@@ -307,7 +307,7 @@ export function checkMirror08(text, expect = MIRROR_08) {
     }
   }
 
-  // 1.8.h: the two inner walls pasted aligned to the upper level: same plan positions
+  // K08.h: the two inner walls pasted aligned to the upper level: same plan positions
   if (upW.length) {
     const ul = upW.filter(w => w.line && w.line.dir === "v").map(w => w.line.at - ox).sort((a, b) => a - b);
     const ok = ul.length === E.pasted.xs.length && ul.every((x, i) => near(x, E.pasted.xs[i]));
@@ -317,8 +317,8 @@ export function checkMirror08(text, expect = MIRROR_08) {
   return finish(results, M);
 }
 
-const MIRRORS = { "08-modify-tools": [checkMirror08, MIRROR_08] };
+const TASKS = { "08-modify-tools": [checkTask08, TASK_08] };
 export function checkLessonP2aA(text, expect) {
-  const m = MIRRORS[expect?.lesson]; if (!m) throw new Error("no check for lesson " + (expect && expect.lesson));
+  const m = TASKS[expect?.lesson]; if (!m) throw new Error("no check for lesson " + (expect && expect.lesson));
   return m[0](text, { ...m[1], ...expect });
 }

@@ -2,7 +2,7 @@
 //   rangeOf(p, eff) -> {top, cut, bottom, depth, up, z}  absolute z (cm); up: a ceiling plan (it looks up)
 //   extentOf(p, ev, el) -> [z0, z1] | null              the element's vertical extent
 //   classify(p, ev, eff, el, R?) -> "cut" | "proj" | "beyond" | null
-// Built as quoted: what the cut plane passes through is cut, except walls under 2 m, which are projection; between
+// The tool's rule (behaviour-map §12): what the cut plane passes through is cut, except walls under 2 m, which are projection; between
 // Bottom and the cut (a ceiling plan: the cut and Top) projection; in the view depth beyond; floors, stairs and ramps
 // wholly below Bottom but within 122 cm of it are projection (the adjusted range). Grids and levels are datums.
 import * as M from "../model.js";

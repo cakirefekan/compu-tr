@@ -6,7 +6,7 @@
 //   addSheetTag(p, {sheet, host, at}) -> [p, id]   (a revision tag on a sheet, for a cloud on that sheet)
 // Rules: the Sequence is the order (always at least one revision); a numeric revision's number is its rank among the
 // numeric ones (1, 2, …), an alphanumeric one's among the alphanumeric ones (A … Z, AA, AB, …), "none" has none
-// (our reading where behaviour-map §31 is UNVERIFIED). An issued revision is locked (ISSUED_LOCKED) except for being
+// (the tool's rule, behaviour-map §31). An issued revision is locked (ISSUED_LOCKED) except for being
 // un-issued, keeps its number (a reorder, delete or numbering change that would renumber it is refused), cannot be given to a cloud (REVISION_ISSUED) and its clouds cannot be edited, moved or deleted
 // (ISSUED_LOCKED). A new cloud takes the last revision in the sequence that is not issued (ALL_ISSUED if none).
 import * as M from "../model.js";
@@ -41,8 +41,8 @@ export function addRevision(p, patch = {}) {
   let id; [p, id] = take(p, "r");
   return [{ ...p, revisions: [...list(p), { id, ...r }] }, id];
 }
-// an issued revision keeps its number: a change that would renumber one is refused (ISSUED_LOCKED; our rule, what the
-// other program does here is UNVERIFIED, behaviour-map §31; review P5)
+// an issued revision keeps its number: a change that would renumber one is refused (ISSUED_LOCKED; the tool's rule,
+// behaviour-map §31; review P5)
 const keepIssued = (prev, next) => {
   for (const r of list(prev)) if (r.issued && revision(next, r.id)?.issued && revisionNumber(next, r.id) !== revisionNumber(prev, r.id)) fail("ISSUED_LOCKED");
   return next;

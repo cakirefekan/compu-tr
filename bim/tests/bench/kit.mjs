@@ -9,6 +9,7 @@ import { spawn } from "node:child_process";
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { names } from "../brand-words.mjs";
 export { sleep };
 
 export async function check(name, work, { port = 8272 } = {}) {
@@ -60,7 +61,7 @@ export async function check(name, work, { port = 8272 } = {}) {
       await send("Page.navigate", { url: base + "/?lang=tr" });
       ok(await until(`document.documentElement.dataset.ready === "1"`), "the tool starts");
       await work({ run, send, ok, shot, until, mouse, click, at, key, type, st, tool, mode, ids, val, box, errors, mod, base });
-      ok(!(await run(`/bimapp|vendor/i.test(document.documentElement.outerHTML + document.title)`)), "no other program's name on the page");
+      ok(!names(await run("document.documentElement.outerHTML + document.title")), "no other program's name on the page");
       ok(errors.length === 0, "no console errors", errors.slice(0, 3).join(" | "));
     });
   } finally { if (server) server.kill(); }

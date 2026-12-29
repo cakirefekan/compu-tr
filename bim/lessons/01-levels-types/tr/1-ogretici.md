@@ -3,7 +3,7 @@ lesson: 01-levels-types
 kind: tutorial
 lang: tr
 title: "Kotlar, akslar ve tipler: iki seviyeli küçük bir ev kabuğu"
-objectives: [2.1.a, 2.1.b, 1.5.a, 1.5.b, 1.1.a, 1.1.b, 2.4.c, 1.3.a, 1.3.d, 1.2.a, 1.2.b, 1.7.a, 1.7.b, 1.7.c]
+objectives: [K09.a, K09.b, K05.a, K05.b, K01.a, K01.b, K12.c, K03.a, K03.d, K02.a, K02.b, K07.a, K07.b, K07.c]
 minutes: 60
 tool: bim.compu.tr
 ---
@@ -15,8 +15,8 @@ katmanlı bir dış duvar tipi, dört duvar, bir döşeme, bir kapı, bir pencer
 dört duvarın birden değiştiğini, **bir örneği** değiştirip yalnız bir duvarın değiştiğini göreceksiniz. En sonda bir
 formül yazacaksınız.
 
-Ders boyunca aynı ölçüleri kullanın: ayna görevi (5-ayna-gorevi.md) aynı modeli başka bir BIM programında kurdurur ve
-dosyayı bu ölçülere göre denetler.
+Ders boyunca aynı ölçüleri kullanın: en sonda modeli dışa aktaracaksınız ve ders dosyası denetimi dosyayı bu
+ölçülerle karşılaştırır.
 
 Gereken: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık bir saat.
 
@@ -29,24 +29,15 @@ Gereken: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık bir saat.
 
 Yeni bir projede iki seviye hazır gelir: **Kat 0** (±0) ve **Kat 1** (+300 cm).
 
-> **BimApp bunun adı…** *Project Units* (Manage sekmesi). Birim ayarı BimApp de gösterimi değiştirir.
-> https://example.invalid/removed-link
-
 ## 2. Seviyeler: bir tane daha, planı olmadan
 
-1. Üst çubukta **Katlar ve akslar**'ı açın (ya da soldaki proje ağacında **Kat planları**'nın yanındaki
-   **Düzenle**'yi).
+1. Üst çubukta **Katlar ve akslar**'ı açın (ya da soldaki proje ağacında **Görünümler** başlığının
+   yanındaki **Düzenle**'yi).
 2. **Kat 0** ve **Kat 1**'in **Kot**'larını okuyun: 0 ve 300.
 3. **Kat seviyesi ekle**. Yeni bir satır çıkar; onda **Ad**'ı `Parapet`, **Kot**'u `360` yapın, **Bina katı** ve
    **Planı var** kutularını **kapatın**. Bu bir referans seviyesidir: elemanlar ona bağlanabilir, ama kendi kat planı
    yoktur ve IFC'ye kat olarak yazılmaz. **Kapat**.
 4. Proje ağacında **Parapet**'in **Kat planları** listesinde görünmediğine bakın.
-
-> **BimApp bunun adı…** *Level*. Seviyeler BimApp bir kesit ya da görünüş görünümünde çizilir; yeni bir seviyenin
-> planı varsayılan olarak yapılır (*Make Plan View*) ve bu kutu kapatılırsa seviye "non-story" ya da referans
-> seviyesi sayılır. Kotu, seviyenin *Elevation* özelliğidir; *Building Story* işareti işlevsel bir katı belirtir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 3. Akslar
 
@@ -61,10 +52,6 @@ Yeni bir projede iki seviye hazır gelir: **Kat 0** (±0) ve **Kat 1** (+300 cm)
 
 Akslar bütün planlarda görünür.
 
-> **BimApp bunun adı…** *Grid*. BimApp de akslara kendiliğinden numara verir; numarayı değiştirmek için balondaki
-> numaraya tıklanır.
-> https://example.invalid/removed-link
-
 ## 4. Bir duvar tipi: çoğaltmak ve katmanlar
 
 Duvar çizmeden önce tipini hazırlayın. Tip, bir ailenin adlandırılmış bir çeşididir; aynı tipteki bütün duvarlar
@@ -72,8 +59,8 @@ tipin değerlerini paylaşır.
 
 1. Proje ağacında **Aileler ve tipler** altında **Duvar**'ı açın: **Duvar** ailesinin **Tuğla 19 + sıva 2+2** tipi
    vardır. Yanındaki **…** düğmesine basın: **Tip düzenleyici** açılır.
-2. **Çoğalt**, **Yeni tipin adı** olarak `L01-EXT` yazın, **Tamam**. (Ad dile bağlı olmasın diye bir koddur; ayna
-   görevi de aynı adı ister.)
+2. **Çoğalt**, **Yeni tipin adı** olarak `L01-EXT` yazın, **Tamam**. (Ad dile bağlı olmasın diye bir koddur; dosya
+   denetimi bu adı arar.)
 3. **Katmanlar** sekmesinde katman tablosunu dıştan içe şöyle yapın (ilk sıva katmanını değiştirin, yalıtım için
    **Katman ekle** ve onu **Yukarı** / **Aşağı** ile yerine taşıyın):
 
@@ -88,21 +75,12 @@ tipin değerlerini paylaşır.
    yazılamaz: katmanların toplamıdır.
 5. **Uygula**.
 
+Ailenin elemanları seçiliyse **Çoğalt**'tan sonra **Yeni tipi seçili elemanlara ver** işaretli gelir; tiplerini
+korumak için işareti kaldırın. Burada henüz duvar çizilmedi, bu yüzden bir şey değişmez.
+
 Bir şeyi bilerek bozun: yalıtımın kalınlığını `0,2` yapın. Düzenleyici kaydetmeyi reddeder: zar (membran) dışındaki
 bir katman en az 0,4 cm olmalıdır. Taşıyıcı katmanı çekirdekten çıkarmayı da deneyin: çekirdek boş olamaz. Sonra
 geri alın.
-
-> **BimApp bunun adı…** Tip çoğaltmak: elemanı seçip *Edit Type*, *Type Properties* penceresinde *Duplicate*, ad.
-> Katmanlar duvar tipinin *Structure* özelliğindedir (*Edit* ile *Edit Assembly* penceresi açılır); orada katman
-> eklenir, yukarı aşağı taşınır, işlevi, malzemesi ve kalınlığı verilir. Çekirdek iki *Core Boundary* satırının
-> arasındaki katmanlardır. BimApp kuralları: çekirdekteki bir katmanın kalınlığı sıfırdan büyük olmalı, zar katmanı
-> kalınlık almaz, diğer katmanlar 4 mm'den ince olamaz. BimApp *Duplicate*'ten sonra "the new type is assigned to
-> the selected element" (yeni tip seçili elemana verilir); bu araç da öyle yapar: ailenin elemanları seçiliyse **Yeni
-> tipi seçili elemanlara ver** işaretli gelir; tiplerini korumak için işareti kaldırabilirsiniz.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 5. Duvarlar
 
@@ -120,26 +98,11 @@ geri alın.
 Konum çizgisini değiştirip görün: bir duvarı seçip **Konum çizgisi**'ni *Dış bitmiş yüz* yapın. Çizilen çizgi yerinde
 kalır, duvar ona göre kayar. Sonra *Duvar ortası*'na geri alın.
 
-> **BimApp bunun adı…** Duvar örnek özellikleri *Base Constraint*, *Base Offset*, *Top Constraint*, *Top Offset*,
-> *Unconnected Height*; *Top Offset* yalnız üst kısıt bir seviyeyken açıktır. *Location Line*'ın altı seçeneği vardır,
-> varsayılanı *Wall Centerline*'dır; duvar ters çevrilince konum çizgisi eksen olur. Çizerken *Options Bar*'da
-> *Height*, *Location Line* ve *Chain* vardır. BimApp dış yüzü aynı biçimde koyar: "When you draw a wall from left to
-> right, its exterior face (Finish Face: Exterior) is at the top by default." (soldan sağa çizilen duvarın dış yüzü
-> varsayılan olarak üsttedir).
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 6. Döşeme
 
 1. **Kat 0** planında **Döşeme**'yi, **Duvarlardan** kipini ve **Döşeme: Betonarme 15 + şap** tipini seçin.
 2. Dört duvardan birine tıklayın: araç oradan kapalı duvar halkasını izler ve döşemeyi hemen yapar. (Duvarlar bir
    halka kapatmıyorsa "Çizim kapalı bir döngü değil" der; duvarlar tek tek de seçilip **Bitir** ile bitirilebilir.)
-
-> **BimApp bunun adı…** *Floor*. BimApp sınır çizerken *Pick Walls* varsayılan olarak etkindir; sınır kapalı bir
-> döngü olmalıdır; *Finish Edit Mode* ile biter. Döşemenin üst yüzü *Level* ve *Height Offset from Level* ile verilir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 7. Kapı ve pencere
 
@@ -154,14 +117,6 @@ kalır, duvar ona göre kayar. Sonra *Duvar ortası*'na geri alın.
 4. Duvarı taşımayı deneyin: duvarı seçin, **Taşı**, bir başlangıç ve bir hedef noktasına tıklayın. Pencere duvarla
    birlikte gider. Sonra **Geri al** (Ctrl+Z).
 
-> **BimApp bunun adı…** *Door*, *Window*. BimApp de kapı duvara yerleştirilince duvarda kendiliğinden bir boşluk
-> açılır. Kapıyı yerleştirirken boşluk tuşu menteşe yönünü çevirir. Pencerenin *Sill Height* ve *Head Height*
-> özellikleri yerleştirildiği seviyeye göredir ve örnek özellikleridir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 8. Oda
 
 1. Odayı yerleştirmek için araç şeridinden **Mahal**'i seçin, duvarların içine tıklayın. Mahal, çevresindeki onu
@@ -170,16 +125,6 @@ kalır, duvar ona göre kayar. Sonra *Duvar ortası*'na geri alın.
 3. **Alan**'ı okuyun: yaklaşık **44,02 m²**. Duvarlar akslara ortalarından oturduğu için iç bitmiş yüzleri arası
    (800 − 29) × (600 − 29) cm'dir. Alan yazılamaz.
 4. Bir duvarı seçip **Mahali sınırlar** kutusunu kapatın: mahalin uyarısı "Mahal kapalı değil" der. Geri açın.
-
-> **BimApp bunun adı…** *Room*. BimApp oda *Room* aracıyla bir planda tıklanarak yerleştirilir; *Options Bar*'da
-> *Upper Limit* ve *Offset* vardır. Odanın *Area* değeri oda sınırlayan elemanlardan hesaplanır ve salt okunurdur.
-> Duvarların *Room Bounding* özelliği seçiliyse duvar oda sınırının parçasıdır. BimApp de alanı varsayılan olarak
-> duvarın bitmiş yüzünden ölçer: "By default, BimApp computes the room area using the wall finish as the boundary."
-> (*Area and Volume Computations* ayarı sınırı duvar ortasına ya da çekirdeğe taşıyabilir.)
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 9. Bir tip parametresini değiştirin: dört duvar birden
 
@@ -191,11 +136,6 @@ kalır, duvar ona göre kayar. Sonra *Duvar ortası*'na geri alın.
    ((800 − 32) × (600 − 32) cm).
 
 Bir tipin değeri o tipteki **bütün** örnekleri değiştirir. Bu ders boyunca en önemli cümle budur.
-
-> **BimApp bunun adı…** *Type Properties*. BimApp de tip özellikleri o tipin bütün örneklerine uygulanır; örnek
-> özelliklerindeki bir değişiklik yalnız o örneği etkiler. *Edit Type* düğmesi tipin özelliklerini açar.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 10. Bir örneği değiştirin: yalnız bir duvar
 
@@ -226,21 +166,15 @@ ekleyin.
 
 Formüllerde ondalık ayıracı noktadır (`1.5 m`), çünkü virgül fonksiyonların bağımsız değişkenlerini ayırır.
 
-> **BimApp bunun adı…** *Family Types* penceresi (aile düzenleyicisinde): *Add* ile bir aile parametresi eklenir ve
-> *Instance* ya da *Type* olduğu seçilir; formül *Formula* sütununa yazılır. BimApp parametre adları formüllerde
-> büyük-küçük harfe duyarlıdır. Toplamada iki tarafın birim türü aynı olmalıdır; çarpımın birimi girdilerin birimlerinin
-> çarpımıdır. BimApp birimsiz bir sayının birimini formül tutsun diye tahmin eder ve Vendor her sabite birim yazmayı
-> önerir; bu araç tahmin etmez, birimsiz sayıyı reddeder.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 12. Kaydedin ve IFC4 olarak dışa aktarın
 
 1. **Kaydet**: proje bir `.json` dosyası olarak iner.
 2. **IFC indir**: model IFC4 olarak iner. Katlar (Kat 0, Kat 1), duvar tipi katmanlarıyla, dört duvar, kapı ve pencere
    boşluklarıyla, oda alanıyla dosyadadır.
+3. Dosyayı denetleyin: ders dosyası denetimi sayfasını açın (bim.compu.tr'de `app/check/?lesson=01`) ve `.ifc`
+   dosyasını üstüne bırakın. Sayfa katları, L01-EXT duvar tipini ve katmanlarını (3, 8, 19, 2 cm), dört duvarı ve
+   yüksekliklerini (biri 360 cm), kapıyı, pencereyi ve odayı okur; henüz uyuşmayanları listeler. Dosya bilgisayarınızdan
+   çıkmaz.
 
 ## Ne öğrendiniz
 
@@ -253,5 +187,4 @@ Formüllerde ondalık ayıracı noktadır (`1.5 m`), çünkü virgül fonksiyonl
 - Kapı ve pencere duvara barınır ve onda boşluk açar; oda sınırını çevresindeki elemanlardan bulur.
 - Formüller ailenin parametrelerinde durur ve birimleri denetlenir.
 
-Sıradaki: kısa bir yol tarifi (2-nasil-yapilir.md), başvuru (3-basvuru.md), neden böyle olduğu (4-aciklama.md) ve aynı
-modeli BimApp kurduğunuz ayna görevi (5-ayna-gorevi.md).
+Sıradaki: kısa bir yol tarifi (2-nasil-yapilir.md), başvuru (3-basvuru.md) ve neden böyle olduğu (4-aciklama.md).

@@ -3,7 +3,7 @@ lesson: 03-roofs-attach
 kind: how-to
 lang: en
 title: "How to: footprint roofs, gables and sheds, attached walls"
-objectives: [1.3.c, 1.1.c, 1.3.d]
+objectives: [K03.c, K01.c, K03.d]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -50,9 +50,3 @@ Select the roof › **Shape** › the edge's **Overhang**.
 
 Select the wall › **Attachment** › **Top attached to** › the roof. To release it: **—**. A base attaches only to a floor
 (**Base attached to**). Several selected walls attach together.
-
-> **In BimApp this is called…** *Roof by Footprint*, *Defines Roof Slope*, *Overhang*, *Extend into wall (to core)*,
-> *Attach Top/Base* and *Detach Top/Base*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

@@ -10,6 +10,7 @@
 import { page, sleep } from "../../../3d/tests/bench/chrome.mjs";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { names } from "../brand-words.mjs";
 
 const pub = fileURLToPath(new URL("../../lessons/", import.meta.url));
 let base = process.argv[2], server = null;
@@ -31,8 +32,8 @@ try {
     const opts = await run("[...document.querySelectorAll('fieldset label')].map(l => l.textContent.trim())");
     ok(opts[0] === "Short (33 questions)" && opts[1].startsWith("Full (65 questions") && opts[2].startsWith("Long (130 questions"), "three lengths with their counts", opts.slice(0, 3).join(" | "));
     ok(/65 minutes/.test(opts[3]), "the default time is a minute per question", opts[3]);
-    ok(/not the exam/.test(await run("document.getElementById('note').textContent")), "the honest note is on the start page");
-    ok(!/bimapp|vendor/i.test(await run("document.body.innerText")), "the start page names no other program");
+    ok(/knowledge check/.test(await run("document.getElementById('note').textContent")), "the honest note is on the start page");
+    ok(!names(await run("document.body.innerText")), "the start page names no other program");
     await run("document.getElementById('lang').click()");
     ok(await run("document.getElementById('title').textContent") === "Deneme sınavı", "the page in Turkish");
     await run("document.getElementById('lang').click()");

@@ -3,38 +3,37 @@ lesson: 05-columns-edit
 kind: reference
 lang: tr
 title: "Başvuru: kolon parametreleri, aile türleri, taşı/kopyala/döndür kuralları"
-objectives: [1.5.c, 1.8.a, 2.4.a, 2.4.b]
+objectives: [K05.c, K08.a, K12.a, K12.b]
 minutes: 10
 tool: bim.compu.tr
 ---
 
 # Başvuru: kolon parametreleri, aile türleri, taşı/kopyala/döndür kuralları
 
-(T) tip, (Ö) örnek, (H) hesaplanır, yazılmaz. Uzunluklar cm. Son sütun BimApp 2026 yardımındaki adıdır (sources.md
-A40–A42); doğrulanmayanlar boş.
+(T) tip, (Ö) örnek, (H) hesaplanır, yazılmaz. Uzunluklar cm.
 
 ## Aile türleri
 
-| Tür | Bu araçta | Yüklenir mi? | BimApp (A36) |
-|---|---|---|---|
-| Sistem ailesi | duvar, döşeme, asma tavan, çatı, merdiven, rampa, korkuluk, kat seviyesi, aks, mahal, mahal ayırma çizgisi, boşluk | hayır: her projede vardır | system family |
-| Yüklenebilir aile | kapı, pencere, kolon, donatı | **Kitaplık (yükle)**'den, projeye bir kez | loadable family (RFA dosyaları) |
-| Yerinde aile | — (bu araçta yok) | — | in-place family |
+| Tür | Bu araçta | Yüklenir mi? |
+|---|---|---|
+| Sistem ailesi | duvar, döşeme, asma tavan, çatı, merdiven, rampa, korkuluk, kat seviyesi, aks, mahal, mahal ayırma çizgisi, boşluk | hayır: her projede vardır |
+| Yüklenebilir aile | kapı, pencere, kolon, donatı | **Kitaplık (yükle)**'den, projeye bir kez |
+| Yerinde aile | — (bu araçta yok) | — |
 
 ## Dikdörtgen kolon
 
-| Parametre | Kapsam | Varsayılan | Anlamı | BimApp (A42) |
-|---|---|---|---|---|
-| Taban seviyesi | Ö | planın seviyesi | kolonun oturduğu seviye | Base Level |
-| Alt kaçıklık | Ö | 0 | taban seviyesinden uzaklık | Base Offset |
-| Tavan seviyesi | Ö | bir üstteki seviye | kolonun ulaştığı seviye | Top Level |
-| Üst kaçıklık | Ö | 0 | tavan seviyesinden uzaklık | Top Offset |
-| Dönüş | Ö | 0° | merkezi çevresinde, doğudan saat yönünün tersine dönüş | |
-| Akslarla taşınır | Ö | evet | oturduğu akslar taşınınca onlarla kalır (bir kesişim ya da bir aks boyunca aynı yer) | Moves With Grids |
-| Mahali sınırlar | Ö | evet | dış çizgisi çevresindeki mahalleri sınırlar | Room Bounding |
-| Genişlik, Derinlik | T | 30 ya da 40 | kesitin kenarları | (aile parametreleri; adları değişir) |
-| Malzeme | T | Beton | gövdenin malzemesi, IFC'ye yazılır | |
-| İşaret, Notlar | Ö | boş | serbest metin | Mark, Comments |
+| Parametre | Kapsam | Varsayılan | Anlamı |
+|---|---|---|---|
+| Taban seviyesi | Ö | planın seviyesi | kolonun oturduğu seviye |
+| Alt kaçıklık | Ö | 0 | taban seviyesinden uzaklık |
+| Tavan seviyesi | Ö | bir üstteki seviye | kolonun ulaştığı seviye |
+| Üst kaçıklık | Ö | 0 | tavan seviyesinden uzaklık |
+| Dönüş | Ö | 0° | merkezi çevresinde, doğudan saat yönünün tersine dönüş |
+| Akslarla taşınır | Ö | evet | oturduğu akslar taşınınca onlarla kalır (bir kesişim ya da bir aks boyunca aynı yer) |
+| Mahali sınırlar | Ö | evet | dış çizgisi çevresindeki mahalleri sınırlar |
+| Genişlik, Derinlik | T | 30 ya da 40 | kesitin kenarları |
+| Malzeme | T | Beton | gövdenin malzemesi, IFC'ye yazılır |
+| İşaret, Notlar | Ö | boş | serbest metin |
 
 Yükseklik = tavan seviyesinin kotu + üst kaçıklık − (taban seviyesinin kotu + alt kaçıklık).
 
@@ -52,29 +51,14 @@ Nokta seçerken yakalananlar: aks kesişimleri ve uçları, duvar uçları ve or
 yatay ve düşey.
 
 Birleşik duvarlar: **Taşı**, taşınan duvarlara birleşik duvarların birleşimlerini korur (L birleşimli uç taşınan uçla
-gider, T birleşimli uç kendi doğrultusunda uzar); seçenek çubuğunda **Ayır**'ı işaretlerseniz yerlerinde kalırlar.
+gider, T birleşimli uç kendi doğrultusunda uzar); planın üstündeki seçeneklerde **Ayır (bağlı duvarlar yerinde kalır)**'ı işaretlerseniz yerlerinde kalırlar.
 Seçili duvarın ortasındaki baklava onu sürükler; bir ucu seçilmemiş bir duvara birleşikken yalnız kendine dik yönde
 gider, birleşik uçlar onu izler; serbest sürüklemek için Shift'i basılı tutun. Duvarın ucunu sürüklemek, ona birleşik
-seçilmemiş duvarları bırakır. Ayır kapalı başlar: sayfa söylemediği için bizim seçimimiz.
-
-> **BimApp bunun adı…** *Move Elements by Dragging*: seçili bir duvarın ucu seçili olmayan bir duvara birleşikse
-> hareket kısıtlanır, "to keep the joined end from extending or shrinking" (birleşik uç uzamasın, kısalmasın diye);
-> serbest sürüklemek için "press and hold Shift while dragging the element." Ortak bir ucu sürüklerken (*Drag Wall
-> End*): "Unselected elements that are part of a join detach from the join" (taşınınca). *Move*'da *Disjoin*
-> seçeneği vardır: "Click Disjoin to break the association between the selection and other elements before moving."
-> Geri alma: "the keyboard shortcut Ctrl+Z to undo actions one at a time." Bir eleman yerleştirilirken "Press the
-> Spacebar to rotate the element clockwise in 90 degree increments." Araç sürükleme kurallarını, Shift'i, uç sürüklemeyi,
-> Ayır'ı ve Ctrl+Z'yi yukarıdaki gibi izler; yerleştirirken Boşluk tuşuyla 90° döndürme yapılmadı
-> (bir dokunuş seçili duvarı, kapıyı ya da pencereyi çevirir).
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
+seçilmemiş duvarları bırakır. Ayır kapalı başlar.
 
 ## IFC'de
 
-| Araç | IFC4 (sources.md C) |
+| Araç | IFC4 |
 |---|---|
 | kolon | IfcColumn, PredefinedType COLUMN; tipi "Aile: Tip" adlı IfcColumnType |
 | kolonun malzemesi | tipte IfcMaterial (IfcRelAssociatesMaterial) |

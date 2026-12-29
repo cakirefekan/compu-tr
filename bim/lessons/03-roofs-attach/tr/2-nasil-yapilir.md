@@ -3,7 +3,7 @@ lesson: 03-roofs-attach
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: izdüşüm çatıları, beşik ve tek eğimli, bağlı duvarlar"
-objectives: [1.3.c, 1.1.c, 1.3.d]
+objectives: [K03.c, K01.c, K03.d]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -49,9 +49,3 @@ seviyesi** ve **Alt kaçıklık**'ı verin.
 
 Duvarı seçin › **Bağlantı** › **Üstü şuna bağlı** › çatı. Çözmek için: **—**. Alt yalnız bir döşemeye bağlanır
 (**Altı şuna bağlı**). Seçilen birkaç duvar birlikte bağlanır.
-
-> **BimApp bunun adı…** *Roof by Footprint*, *Defines Roof Slope*, *Overhang*, *Extend into wall (to core)*,
-> *Attach Top/Base* ve *Detach Top/Base*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

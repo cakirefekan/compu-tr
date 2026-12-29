@@ -3,8 +3,8 @@
 // removed, moved; checked as they are typed, with a section drawing), and for a loadable family its parameters:
 // user parameters added or removed, formulas entered on them and on the driving built-ins, a formula's error
 // marked where it is. Nothing reaches the project until Apply, which is one step of undo; the footer says how many
-// elements will change. Duplicating gives the new type to the selected elements of this family (as the other
-// program does, behaviour-map §34 U41); the checkbox in the footer, ticked then, can be cleared to keep their type.
+// elements will change. Duplicating gives the new type to the selected elements of this family
+// (behaviour-map §34 U41); the checkbox in the footer, ticked then, can be cleared to keep their type.
 import { h, s } from "./dom.js";
 import * as M from "../model.js";
 import { GROUPS, LAYERED, LAYER_FUNCTIONS, USER_KINDS, DIM } from "../params.js";

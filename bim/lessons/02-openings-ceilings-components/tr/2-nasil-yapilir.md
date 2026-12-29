@@ -3,7 +3,7 @@ lesson: 02-openings-ceilings-components
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: duvar boşlukları, şaftlar, asma tavanlar, donatılar"
-objectives: [1.2.c, 1.3.b, 1.4, 1.3.d]
+objectives: [K02.c, K03.b, K04, K03.d]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -52,10 +52,3 @@ Seçin › **Biçim** bloğu › bir köşenin x ya da y'sini değiştirin, biri
    seviyeye almak için **Seviye**.
 4. Boyutunu bütün kopyaları için değiştirmek için tipi değiştirin (**Tipi düzenle**); yalnız birinde değiştirmek için
    önce tipi çoğaltın.
-
-> **BimApp bunun adı…** *Wall Opening* (görünüşte ya da kesitte çizilir), *Shaft* (*Base Constraint* ve *Top
-> Constraint* ile), *Automatic Ceiling* ve *Sketch Ceiling*, *Place a Component*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

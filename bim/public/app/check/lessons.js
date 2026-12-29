@@ -1,17 +1,17 @@
-// The lessons whose mirror-task export this page checks (index.html): each lesson's expectations as its
-// bim/lessons/<id>/expect.json has them (bim/tests/lesson-checkpage.test.mjs keeps the two the same) and its checker.
+// The lessons whose task export this page checks (index.html): each lesson's expectations (kept here,
+// the single copy; bim/tests/lesson-checkpage.test.mjs checks each lesson's passing fixture against them) and its checker.
 // The page and node (each lesson's check.mjs) run the same functions.
-import { checkMirror, checkLesson } from "./ifccheck.js";
+import { checkTask, checkLesson } from "./ifccheck.js";
 import { checkLessonB } from "./checks-b.js";
 import { checkLessonP2aA } from "./checks-p2a-a.js";
-import { checkLessonP2aB, MIRRORS_P2A_B, LESSONS_P2A_B } from "./checks-p2a-b.js";
-import { checkLessonP2b, MIRRORS_P2B, LESSONS_P2B, isPdf } from "./checks-p2b.js";
+import { checkLessonP2aB, TASKS_P2A_B, LESSONS_P2A_B } from "./checks-p2a-b.js";
+import { checkLessonP2b, TASKS_P2B, LESSONS_P2B, isPdf } from "./checks-p2b.js";
 export { isPdf };
 
 export const EXPECT = {
  "02-openings-ceilings-components": {
   "lesson": "02-openings-ceilings-components",
-  "note": "What the mirror task's checker asks for (bim/public/app/check/ifccheck.js, checkLesson). Lengths in cm. See 5-mirror-task.md, 'What the checker looks at'.",
+  "note": "What the lesson's checker asks for (bim/public/app/check/ifccheck.js, checkLesson). Lengths in cm.",
   "storeys": [
    0,
    300
@@ -48,7 +48,7 @@ export const EXPECT = {
  },
  "03-roofs-attach": {
   "lesson": "03-roofs-attach",
-  "note": "What the mirror task's checker asks for (bim/public/app/check/ifccheck.js, checkLesson). Lengths in cm, angles in degrees. See 5-mirror-task.md, 'What the checker looks at'.",
+  "note": "What the lesson's checker asks for (bim/public/app/check/ifccheck.js, checkLesson). Lengths in cm, angles in degrees.",
   "storeys": [
    0,
    300
@@ -237,13 +237,13 @@ export const EXPECT = {
   }
  }
 };
-// lessons 11-13: their expect.json equals the checker's MIRROR_1n (bim/tests/lesson-p2a-b-checks.test.mjs)
-Object.assign(EXPECT, JSON.parse(JSON.stringify(MIRRORS_P2A_B)));
-// lessons 14 and 15: their expect.json equals the checker's MIRROR_14, MIRROR_15 (bim/tests/lesson-p2b-checks.test.mjs)
-Object.assign(EXPECT, JSON.parse(JSON.stringify(MIRRORS_P2B)));
+// lessons 11-13: the checker's TASK_1n (bim/tests/lesson-p2a-b-checks.test.mjs)
+Object.assign(EXPECT, JSON.parse(JSON.stringify(TASKS_P2A_B)));
+// lessons 14 and 15: the checker's TASK_14, TASK_15 (bim/tests/lesson-p2b-checks.test.mjs)
+Object.assign(EXPECT, JSON.parse(JSON.stringify(TASKS_P2B)));
 const B = (id) => (text) => checkLessonB(text, EXPECT[id]);
 export const LESSONS = [
-  { id: "01-levels-types", n: "01", name: { tr: "Kotlar, akslar ve tipler", en: "Levels, grids and types" }, check: (text) => checkMirror(text) },
+  { id: "01-levels-types", n: "01", name: { tr: "Kotlar, akslar ve tipler", en: "Levels, grids and types" }, check: (text) => checkTask(text) },
   { id: "02-openings-ceilings-components", n: "02", name: { tr: "Boşluklar, tavanlar ve bileşenler", en: "Openings, ceilings and components" }, check: (text) => checkLesson(text, EXPECT["02-openings-ceilings-components"]) },
   { id: "03-roofs-attach", n: "03", name: { tr: "Çatılar ve bağlanan duvarlar", en: "Roofs and attached walls" }, check: (text) => checkLesson(text, EXPECT["03-roofs-attach"]) },
   { id: "05-columns-edit", n: "05", name: { tr: "Kolonlar; taşı, kopyala, döndür", en: "Columns; move, copy, rotate" }, check: B("05-columns-edit") },

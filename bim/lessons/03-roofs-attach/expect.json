@@ -1,9 +1,0 @@
-{
- "lesson": "03-roofs-attach",
- "note": "What the mirror task's checker asks for (bim/public/app/check/ifccheck.js, checkLesson). Lengths in cm, angles in degrees. See 5-mirror-task.md, 'What the checker looks at'.",
- "storeys": [0, 300],
- "storeyTolerance": 1,
- "slabs": { "min": 1 },
- "roof": { "count": 1, "form": "GABLE_ROOF", "pitch": 30, "pitchTolerance": 0.5 },
- "attachedWalls": { "low": 300, "lowCount": 2, "tolerance": 2, "highMin": 400, "highMax": 560, "highCount": 2 }
-}

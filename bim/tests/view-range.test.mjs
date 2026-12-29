@@ -32,7 +32,7 @@ test("classify: cut, projection, beyond", () => {
   const id = planOf(p, l0), ev = evaluate(p);
   const k = (q, x) => classify(q, evaluate(q), effective(q, id), M.element(q, x));
   assert.equal(k(p, walls[0]), "cut");
-  assert.equal(k(p, low), "proj", "a wall lower than 2 m through the cut plane is projection (as quoted)");
+  assert.equal(k(p, low), "proj", "a wall lower than 2 m through the cut plane is projection");
   assert.equal(k(p, fl), "proj");
   assert.equal(k(p, below), null, "below the view range");
   p = VM.setRange(p, id, { ...VM.view(p, id).range, depth: { level: null, offset: -300 } });

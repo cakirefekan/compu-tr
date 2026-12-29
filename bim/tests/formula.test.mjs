@@ -30,7 +30,7 @@ test("precedence", () => {
 test("functions", () => {
   near(v("sqrt(16)"), 4); near(v("abs(-3)"), 3); near(v("sin(30°)"), 0.5); near(v("cos(60 deg)"), 0.5); near(v("tan(45°)"), 1);
   near(v("asin(0.5)"), 30); near(v("acos(0.5)"), 60); near(v("atan(1)"), 45); near(v("pi() * 2"), 2 * Math.PI); near(v("pi"), Math.PI);
-  // rounding, as the program's help page gives it (behaviour-map.md §3)
+  // rounding, the tool's rule (behaviour-map.md §3)
   assert.equal(v("round(3.5)"), 4); assert.equal(v("round(-3.7)"), -4); assert.equal(v("roundup(3.1)"), 4); assert.equal(v("rounddown(3.7)"), 3);
   assert.equal(v("round(Width / 30 cm)"), 3); assert.equal(run("round(Width + 0.4 cm)").v, 100);
   assert.equal(v("if(Width > 1 m, 1, 2)"), 2); assert.equal(v("if(Width = 1 m, 1, 2)"), 1); assert.equal(v("if(Width < 1 m; 1; 2)"), 2);

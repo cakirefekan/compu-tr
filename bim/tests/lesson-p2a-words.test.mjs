@@ -1,5 +1,5 @@
 // node bim/tests/lesson-p2a-words.test.mjs: the P2a lessons (08–13) name the tool's buttons with the tool's own words.
-// Every bold word of a tutorial and a how-to (both languages; the "In BimApp this is called…" boxes, lines that start
+// Every bold word of a tutorial and a how-to (both languages; notes in boxes, lines that start
 // with ">", left out) is one of:
 //   - a word the tool shows (public/app/strings.js in that language), or the start of one ("Show crop region" for a
 //     string "Show crop region (…)"), or a match of a string with {placeholders};

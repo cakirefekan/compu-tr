@@ -1,15 +1,16 @@
-// node bim/tests/lesson-ifccheck.test.mjs: the IFC4 checker of lesson 01's mirror task (bim/public/app/check/ifccheck.js).
-// One hand-written passing file (bim/lessons/01-levels-types/fixtures/mirror-01-pass.ifc) and variants of it that fail
+// node bim/tests/lesson-ifccheck.test.mjs: the IFC4 checker of lesson 01's task (bim/public/app/check/ifccheck.js).
+// One hand-written passing file (bim/lessons/01-levels-types/fixtures/task-01-pass.ifc) and variants of it that fail
 // in different ways, each with the check that must fail and a word its message must carry (TR and EN). Also: the
 // STEP reader on the hard parts of the syntax, units other than millimetres, the lesson's questions and sources, and
 // the brand rule for the checker's files (they are served by the tool's site).
 // If an IFC produced by the kernel (branch p1) exists, run it too: BIM_KERNEL_IFC=path/to/file.ifc.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
-import { readStep, ifcModel, checkMirror, report, MIRROR_01, StepError } from "../public/app/check/ifccheck.js";
+import { readStep, ifcModel, checkTask, report, TASK_01, StepError } from "../public/app/check/ifccheck.js";
+import { names } from "./brand-words.mjs";
 
 const here = (p) => new URL(p, import.meta.url);
-const pass = readFileSync(here("../lessons/01-levels-types/fixtures/mirror-01-pass.ifc"), "utf8");
+const pass = readFileSync(here("../lessons/01-levels-types/fixtures/task-01-pass.ifc"), "utf8");
 const failed = (r) => r.results.filter(x => !x.ok).map(x => x.id);
 const msgOf = (r, id) => r.results.find(x => x.id === id)?.msg;
 const sub = (text, a, b) => { assert.ok(text.includes(a), "fixture has " + a); return text.replace(a, b); };
@@ -68,7 +69,7 @@ ENDSEC; END-ISO-10303-21;`);
 
 // ---------- the passing file ----------
 {
-  const r = checkMirror(pass);
+  const r = checkTask(pass);
   assert.deepEqual(failed(r), [], report(r, "en"));
   assert.ok(r.ok);
   assert.ok(report(r, "tr").startsWith("Model görevle uyuşuyor."));
@@ -80,43 +81,43 @@ ENDSEC; END-ISO-10303-21;`);
 {
   let m = sub(pass, "#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);", "#3=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);");
   for (const [a, b] of [["$,3000.);", "$,3.);"], ["(0.,0.,3000.)", "(0.,0.,3.)"], ["#40,30.,", "#40,0.03,"], ["#41,80.,", "#41,0.08,"], ["#42,190.,", "#42,0.19,"], ["#43,20.,", "#43,0.02,"], ["'D1',2100.,900.", "'D1',2.1,0.9"], ["'W1',1200.,1200.", "'W1',1.2,1.2"], ["#200,3000.);", "#200,3.);"], ["#200,3600.);", "#200,3.6);"]]) m = sub(m, a, b);
-  const r = checkMirror(m);
+  const r = checkTask(m);
   assert.deepEqual(failed(r), [], report(r, "en"));
   const ft = 1 / 0.3048, f = (mm) => String(mm / 1000 * ft);
   let k = sub(pass, "#3=IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.);", "#3=IFCCONVERSIONBASEDUNIT(#8,.LENGTHUNIT.,'FOOT',#9);\n#8=IFCDIMENSIONALEXPONENTS(1,0,0,0,0,0,0);\n#9=IFCMEASUREWITHUNIT(IFCLENGTHMEASURE(0.3048),#19);\n#19=IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.);");
   for (const [a, b] of [["$,3000.);", `$,${f(3000)});`], ["(0.,0.,3000.)", `(0.,0.,${f(3000)})`], ["#40,30.,", `#40,${f(30)},`], ["#41,80.,", `#41,${f(80)},`], ["#42,190.,", `#42,${f(190)},`], ["#43,20.,", `#43,${f(20)},`], ["'D1',2100.,900.", `'D1',${f(2100)},${f(900)}`], ["'W1',1200.,1200.", `'W1',${f(1200)},${f(1200)}`], ["#200,3000.);", `#200,${f(3000)});`], ["#200,3600.);", `#200,${f(3600)});`]]) k = sub(k, a, b);
-  const rk = checkMirror(k);
+  const rk = checkTask(k);
   assert.deepEqual(failed(rk), [], report(rk, "en"));
   assert.ok(Math.abs(ifcModel(readStep(k)).storeys[1].elevation - 300) < 1e-6);
 }
 
 // the instance difference (step 11): every wall 300 cm fails; no readable body is only a warning
 {
-  const r = checkMirror(sub(pass, "#200,3600.);", "#200,3000.);"));
+  const r = checkTask(sub(pass, "#200,3600.);", "#200,3000.);"));
   assert.deepEqual(failed(r), ["instance"]);
   assert.match(msgOf(r, "instance").en, /top constraint of the wall on grid B/);
   assert.match(msgOf(r, "instance").tr, /B aksındaki duvarın/);
-  const nb = checkMirror(sub(sub(pass, "#22,#209,'3'", "#22,$,'3'"), "#22,#208,'1'", "#22,$,'1'"));
+  const nb = checkTask(sub(sub(pass, "#22,#209,'3'", "#22,$,'3'"), "#22,#208,'1'", "#22,$,'1'"));
   assert.ok(nb.ok, report(nb, "en"));
   assert.equal(nb.results.find(x => x.id === "instance").severity, "warning");
   // a wall drawn as triangles: the z range of its points
   const tri = sub(pass, "#204=IFCEXTRUDEDAREASOLID(#203,#202,#200,3000.);", "#204=IFCTRIANGULATEDFACESET(#210,$,$,((1,2,3)),$);\n#210=IFCCARTESIANPOINTLIST3D(((0.,0.,0.),(100.,0.,0.),(0.,0.,3000.)));");
-  assert.deepEqual(failed(checkMirror(tri)), []);
+  assert.deepEqual(failed(checkTask(tri)), []);
 }
 // the room's number and name are warnings; a gross area alone is not taken for the net one
 {
-  const r = checkMirror(sub(pass, ",'Salon',$,.INTERNAL.", ",'Kitchen',$,.INTERNAL."));
+  const r = checkTask(sub(pass, ",'Salon',$,.INTERNAL.", ",'Kitchen',$,.INTERNAL."));
   assert.ok(r.ok); assert.equal(r.results.find(x => x.id === "space:name").severity, "warning");
-  const g = checkMirror(pass.replace(/'NetFloorArea'/g, "'GrossFloorArea'"));
+  const g = checkTask(pass.replace(/'NetFloorArea'/g, "'GrossFloorArea'"));
   assert.ok(failed(g).includes("space:area"));
   assert.match(msgOf(g, "space:area").en, /GrossFloorArea/);
-  const big = checkMirror(pass.replace(/(IFCQUANTITYAREA\('NetFloorArea',[^,]*,[^,]*,)[0-9.E+-]+/, "$148.0"));
-  assert.match(msgOf(big, "space:area").en, /At wall center/);
+  const big = checkTask(pass.replace(/(IFCQUANTITYAREA\('NetFloorArea',[^,]*,[^,]*,)[0-9.E+-]+/, "$148.0"));
+  assert.match(msgOf(big, "space:area").en, /wall centres/);
 }
 
 // a storey without its Elevation: read from its placement
 {
-  const r = checkMirror(sub(pass, "$,$,$,3000.);", "$,$,$,$);"));
+  const r = checkTask(sub(pass, "$,$,$,3000.);", "$,$,$,$);"));
   assert.deepEqual(failed(r), []);
 }
 
@@ -137,7 +138,7 @@ const cases = [
   { why: "no Pset_WallCommon", text: sub(pass, "'Pset_WallCommon'", "'Other_Set'"), fails: ["pset"], word: ["ortak özellik", "common property"] },
 ];
 for (const c of cases) {
-  const r = checkMirror(c.text);
+  const r = checkTask(c.text);
   assert.equal(r.ok, false, c.why + ": should fail");
   const f = failed(r).filter(id => r.results.find(x => x.id === id).severity === "error");
   assert.deepEqual(f, c.fails, c.why + ": failed " + f.join(", ") + "\n" + report(r, "en"));
@@ -147,19 +148,19 @@ for (const c of cases) {
 }
 // warnings do not fail the task: a door of another size
 {
-  const r = checkMirror(sub(pass, "'D1',2100.,900.", "'D1',2134.,915."));
+  const r = checkTask(sub(pass, "'D1',2100.,900.", "'D1',2134.,915."));
   assert.ok(r.ok);
   assert.equal(r.results.find(x => x.id === "door:size").severity, "warning");
 }
 
 // ---------- the expectation agrees with the lesson ----------
 {
-  const total = MIRROR_01.layers.reduce((a, b) => a + b, 0);
+  const total = TASK_01.layers.reduce((a, b) => a + b, 0);
   assert.equal(total, 32);
   const inner = (8 - total / 100) * (6 - total / 100);                         // inner finish faces
-  const core = (8 - 2 * (total / 2 - MIRROR_01.layers[3]) / 100) * (6 - 2 * (total / 2 - MIRROR_01.layers[3]) / 100); // inner core faces
+  const core = (8 - 2 * (total / 2 - TASK_01.layers[3]) / 100) * (6 - 2 * (total / 2 - TASK_01.layers[3]) / 100); // inner core faces
   assert.ok(Math.abs(inner - 43.6224) < 1e-9 && Math.abs(core - 44.1584) < 1e-9);
-  assert.ok(MIRROR_01.space.min < inner && core < MIRROR_01.space.max);
+  assert.ok(TASK_01.space.min < inner && core < TASK_01.space.max);
   for (const lang of ["tr", "en"]) {
     const dir = here(`../lessons/01-levels-types/${lang}/`);
     const all = readdirSync(dir).map(f => readFileSync(new URL(f, dir), "utf8")).join("\n");
@@ -176,7 +177,7 @@ for (const c of cases) {
   const ids = new Set();
   for (const x of q.questions) {
     assert.ok(!ids.has(x.id), "unique id " + x.id); ids.add(x.id);
-    assert.match(x.objective, /^\d\.\d(\.[a-h])?$/, x.id + " objective");
+    assert.match(x.objective, /^K\d\d(\.[a-z])?$/, x.id + " objective");
     if (known) assert.ok(known.has(x.objective), x.id + ": " + x.objective + " is in objectives.json");
     for (const lang of ["tr", "en"]) {
       assert.ok(x.q[lang] && x.why[lang], x.id + " has " + lang);
@@ -185,31 +186,29 @@ for (const c of cases) {
     }
     const ans = Array.isArray(x.answer) ? x.answer : [x.answer];
     for (const a of ans) assert.ok(Number.isInteger(a) && a >= 0 && a < x.options.tr.length, x.id + " answer");
-    assert.match(x.source, /^behaviour-map\.md#|^ifc-map\.md#|^sources\.md#/, x.id + " cites the map");
+    if (x.source) assert.match(x.source, /^behaviour-map\.md#|^ifc-map\.md#|^sources\.md#/, x.id + " cites the map");
   }
 }
 
-// ---------- sources: every Vendor help link in the lessons is listed as verified ----------
+// ---------- front matter ----------
 {
   const lessonDir = here("../lessons/01-levels-types/");
-  const src = readFileSync(new URL("sources.md", lessonDir), "utf8");
   const files = ["tr", "en"].flatMap(l => readdirSync(new URL(l + "/", lessonDir)).map(f => new URL(l + "/" + f, lessonDir)));
   for (const f of files) {
     const t = readFileSync(f, "utf8");
     assert.match(t, /^---\n[\s\S]*?objectives: \[[^\]]+\][\s\S]*?minutes: \d+[\s\S]*?\n---\n/, f.pathname + " front matter");
-    for (const u of t.match(/https:\/\/help\.vendor\.com\/[^\s)>\]]+/g) ?? []) assert.ok(src.includes(u), "sources.md lists " + u + " (" + f.pathname.split("/").slice(-2).join("/") + ")");
   }
 }
 
 // ---------- brand: the checker is served by the tool's site ----------
 for (const f of readdirSync(here("../public/app/check/"))) {
   const t = readFileSync(here("../public/app/check/" + f), "utf8");
-  assert.ok(!/bimapp|vendor/i.test(t), "bim/public/app/check/" + f + " names a program's marks");
+  assert.ok(!names(t), "bim/public/app/check/" + f + " names a program's marks");
 }
 
 // ---------- optional: an IFC written by the kernel ----------
 if (process.env.BIM_KERNEL_IFC) {
-  const r = checkMirror(readFileSync(process.env.BIM_KERNEL_IFC, "utf8"));
+  const r = checkTask(readFileSync(process.env.BIM_KERNEL_IFC, "utf8"));
   console.log(report(r, "en"));
   assert.deepEqual(failed(r).filter(id => r.results.find(x => x.id === id).severity === "error"), []);
 }

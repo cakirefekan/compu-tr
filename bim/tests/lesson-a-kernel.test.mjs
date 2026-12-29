@@ -1,13 +1,13 @@
-// node bim/tests/lesson-a-kernel.test.mjs: the tutorials of lessons 02 and 03 replayed through the kernel, with the
+// node bim/tests/lesson-a-kernel.test.mjs: the tutorials of lessons 01, 02 and 03 replayed through the kernel, with the
 // same calls the interface makes (tools.js: a rectangle of walls goes clockwise, a new shaft starts 50 cm under its
 // base level, a roof from walls sits on their top). Every number the tutorials print is checked here, and the tool's
-// own IFC export of each finished model must pass the lesson's mirror-task checker (expect.json): what the student
-// downloads in the last step is what the checker asks the BimApp export for.
-import { readFileSync } from "node:fs";
+// own IFC export of each finished model must pass the lesson file check (the expectations of
+// public/app/check/lessons.js): what the student downloads in the last step is what the check page asks for.
 import { test, done, assert, near, M, evaluate, typeNamed } from "./lib.mjs";
 const { ifc } = await import("../public/app/ifc.js");
-const { checkLesson, report } = await import("../public/app/check/ifccheck.js");
-const expectOf = (lesson) => JSON.parse(readFileSync(new URL(`../lessons/${lesson}/expect.json`, import.meta.url), "utf8"));
+const { checkLesson, checkTask, report } = await import("../public/app/check/ifccheck.js");
+const { EXPECT } = await import("../public/app/check/lessons.js");
+const expectOf = (lesson) => EXPECT[lesson];
 const m2 = (x) => x / 1e4;
 const errors = (r) => r.results.filter(x => !x.ok && x.severity === "error").map(x => x.id);
 
@@ -21,6 +21,50 @@ function shell() {
   const byLine = (x0, y0, x1, y1) => walls.find(w => { const g = M.element(p, w).geom; return (g.a[0] === x0 && g.a[1] === y0 && g.b[0] === x1 && g.b[1] === y1) || (g.b[0] === x0 && g.b[1] === y0 && g.a[0] === x1 && g.a[1] === y1); });
   return { p, l0, l1, walls, f0, south: byLine(0, 0, 800, 0), north: byLine(0, 600, 800, 600), east: byLine(800, 0, 800, 600), west: byLine(0, 0, 0, 600) };
 }
+
+// lesson 01: levels, grids, the layered type L01-EXT, four walls drawn clockwise on the grids, a floor from the walls,
+// a door, a window of a duplicated type, a room, the type change (insulation 5 -> 8 cm) and the one wall to Parapet
+test("lesson 01 tutorial", () => {
+  let p = M.createProject({ name: "L01 House", guid: "lesson-01", date: new Date(0) }), par, id, wt, d, w, wy, r;
+  const [l0, l1] = M.levels(p).map(l => l.id);
+  assert.deepEqual(M.levels(p).map(l => l.values.elevation), [0, 300]);
+  [p, par] = M.addLevel(p, { name: "Parapet", elevation: 360, buildingStory: false, makePlan: false });
+  // 3. grids: 1, 2 by themselves, the third renamed A, the fourth B by itself
+  const g = []; for (const [a, b] of [[[0, -100], [0, 700]], [[800, -100], [800, 700]], [[-100, 0], [900, 0]]]) { [p, id] = M.addGrid(p, { a, b }); g.push(id); }
+  assert.deepEqual(g.map(x => M.element(p, x).values.name), ["1", "2", "3"]);
+  p = M.setParam(p, g[2], "name", "A"); [p, id] = M.addGrid(p, { a: [-100, 600], b: [900, 600] });
+  assert.equal(M.element(p, id).values.name, "B");
+  // 4. the type: plaster 3 (finish 2), insulation 5, brick 19 (core), plaster 2
+  [p, wt] = M.duplicateType(p, typeNamed(p, "wall", "type.wall.brick19plaster"), "L01-EXT");
+  const mat = (k) => p.materials.find(m => m.libKey === k).id;
+  const layers = (ins) => [{ function: "finish2", material: mat("plaster"), thickness: 3, core: false }, { function: "thermal", material: mat("insulation"), thickness: ins, core: false },
+    { function: "structure", material: mat("brick"), thickness: 19, core: true }, { function: "finish1", material: mat("plaster"), thickness: 2, core: false }];
+  p = M.setLayers(p, wt, layers(5)); assert.equal(M.type(p, wt).layers.reduce((s, l) => s + l.thickness, 0), 29);
+  assert.throws(() => M.setLayers(p, wt, layers(0.2)), "a 0.2 cm layer is refused");
+  // 5. four walls, A/1 -> B/1 -> B/2 -> A/2 (clockwise), Level 0 to Level 1
+  const pts = [[0, 0], [0, 600], [800, 600], [800, 0]], walls = [];
+  for (let i = 0; i < 4; i++) { [p, id] = M.addWall(p, { type: wt, a: pts[i], b: pts[(i + 1) % 4], level: l0, values: { topConstraint: l1 } }); walls.push(id); }
+  const wall = (x0, y0, x1, y1) => walls.find(x => { const q = M.element(p, x).geom; return q.a[0] === x0 && q.a[1] === y0 && q.b[0] === x1 && q.b[1] === y1; });
+  const onA = wall(800, 0, 0, 0), on2 = wall(800, 600, 800, 0), onB = wall(0, 600, 800, 600);
+  assert.equal(evaluate(p).values(onA).unconnectedHeight, 300);
+  // 6. the floor from the walls
+  [p] = M.addFloor(p, { type: typeNamed(p, "floor", "type.floor.rc15"), loop: M.roofFromWalls(p, evaluate(p), { wallIds: walls }).map(e => e.a), level: l0 });
+  // 7. the door on grid A, the window type 120 x 120 on grid 2, sill 90, head 210
+  [p, d] = M.addDoor(p, { type: typeNamed(p, "door", "type.door.90x210"), host: onA, t: 400 });
+  [p, wy] = M.duplicateType(p, typeNamed(p, "window", "type.window.120x150"), "120 × 120"); p = M.setTypeParam(p, wy, "height", 120);
+  [p, w] = M.addWindow(p, { type: wy, host: on2, t: 300 }); p = M.setParam(p, w, "sillHeight", 90);
+  assert.equal(evaluate(p).values(w).headHeight, 210);
+  // 8. the room: about 44.02 m2 between the inner finish faces
+  [p, r] = M.addRoom(p, { point: [400, 300], level: l0, values: { name: "Living" } });
+  assert.equal(evaluate(p).values(r).number, "1"); near(evaluate(p).values(r).area, 771 * 571, 1e-6, "room 44.02");
+  // 9. the type change: insulation 8 cm, all four walls 32 cm, the room 43.62 m2
+  p = M.setLayers(p, wt, layers(8)); near(evaluate(p).values(r).area, 768 * 568, 1e-6, "room 43.62");
+  // 10. one wall to Parapet
+  p = M.setParam(p, onB, "topConstraint", par); assert.equal(evaluate(p).values(onB).unconnectedHeight, 360);
+  // 12. the export passes the lesson file check, warnings included
+  const res = checkTask(ifc(p, evaluate(p), { date: new Date(0), lang: "en" }));
+  assert.ok(res.ok, report(res, "en")); assert.deepEqual(res.results.filter(x => !x.ok).map(x => x.id), [], report(res, "en"));
+});
 
 test("lesson 02 tutorial", () => {
   let { p, l0, l1, f0, south } = shell(), f1, op, sh, c, tb, bx, ev;
@@ -57,12 +101,12 @@ test("lesson 02 tutorial", () => {
   [p, bx] = M.addComponent(p, { type: typeNamed(p, "component", "type.box.60x60"), at: [200, 200], level: l1 });
   ev = evaluate(p);
   assert.equal(ev.values(tb).level, l0); assert.equal(ev.values(tb).offset, 0); assert.equal(ev.values(bx).level, l1);
-  // 7. the export passes the mirror task's checker, warnings included
+  // 7. the export passes the task's checker, warnings included
   const r = checkLesson(ifc(p, ev, { date: new Date(0), lang: "en" }), expectOf("02-openings-ceilings-components"));
   assert.ok(r.ok, report(r, "en")); assert.deepEqual(r.results.filter(x => !x.ok).map(x => x.id), [], report(r, "en"));
 });
 
-test("lesson 02: the automatic ceiling ignores a room separation line (sources.md A3)", () => {
+test("lesson 02: the automatic ceiling ignores a room separation line (the tool's rule)", () => {
   let { p, l0 } = shell(), sep;
   [p, sep] = M.addSeparation(p, { a: [400, 0], b: [400, 600], level: l0 });
   const ev = evaluate(p), loop = M.autoCeilingLoop(p, ev, { level: l0, point: [200, 300] });
@@ -108,7 +152,7 @@ test("lesson 03 tutorial", () => {
   const based = evaluate(M.setParam(M.attach(p, north, "base", f0), f0, "heightOffset", 15));
   near(based.geom(north).zb, 15, 1e-9); assert.equal(based.values(north).baseAttached, true); near(m2(based.values(north).area), 22.8, 1e-9);
   assert.throws(() => M.attach(p, north, "base", r), (e) => e.code === "ATTACH_HOST", "a base attaches only to a floor");
-  // 6. the export passes the mirror task's checker
+  // 6. the export passes the task's checker
   const res = checkLesson(ifc(p, ev, { date: new Date(0), lang: "en" }), expectOf("03-roofs-attach"));
   assert.ok(res.ok, report(res, "en")); assert.deepEqual(res.results.filter(x => !x.ok).map(x => x.id), [], report(res, "en"));
   // and the model before the attach step fails it, with the hint

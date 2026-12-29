@@ -8,21 +8,19 @@ learn.compu.tr'nin BIM yolunun bir dersi (Diátaxis). A lesson of the BIM path o
 | Nasıl yapılır / How-to | tr/2-nasil-yapilir.md | en/2-how-to.md | 10 min |
 | Başvuru / Reference | tr/3-basvuru.md | en/3-reference.md | 10 min |
 | Açıklama / Explanation | tr/4-aciklama.md | en/4-explanation.md | 10 min |
-| Ayna görevi / Mirror task | tr/5-ayna-gorevi.md | en/5-mirror-task.md | BimApp → IFC4 (checker) + PDF (self-check), 60 min |
 | Sorular / Questions | questions.json (25, each tied to an objective id; 2 scenarios) | | without the software |
 
-Objectives: 3.3.a–3.3.d (the five kinds of dimension, lock and equality, dimension types, witness lines), 3.5
+Objectives: K15.a–K15.d (the five kinds of dimension, lock and equality, dimension types, witness lines), K17
 (detail lines, detail components, filled and masking regions, insulation). Prerequisite: lessons 01 and 11.
 
-- **sources.md**: rows A2, A33, A72, A217, A221–A251, A290–A293; B2; IFC4 pages C201–C206; UNVERIFIED (D).
-- **expect.json** (`MIRROR_12` of bim/public/app/check/checks-p2a-b.js), **check.mjs** (`node check.mjs file.ifc
-  [tr|en]`), **fixtures/mirror-12-pass.ifc**: six walls of `L12-WALL` at 0, 350, 700, 1050, 1400 and 1500 cm
-  (hand-written; no IFC file exported by BimApp has been checked yet). bim/tests/lesson-p2a-b-checks.test.mjs also
-  builds the tutorial's final walls with the P1 kernel, exports them with the tool's IFC writer and runs the same check.
-- What the checker can see is the result of the dimensions (where the walls ended up); the dimensions, types, witness
-  lines and the drafting view are on the PDF, checked by the self-check list.
-- IFC: the tool writes no dimensions or detail items to IFC (ifc-map §8). BimApp writes notes and filled regions only
-  with its *Export 2D plan view elements* option (A293); the page does not name dimensions.
+- **check.mjs** (`node bim/lessons/12-dimensions-details/check.mjs file.ifc [tr|en]`), **fixtures/task-12-pass.ifc**:
+  the lesson file check for the IFC4 file of the tutorial's step 10, with the expectations `TASK_12` of
+  bim/public/app/check/checks-p2a-b.js: six walls of `L12-WALL` at 0, 350, 700, 1050, 1400 and 1500 cm. The fixture
+  is hand-written; bim/tests/lesson-p2a-b-checks.test.mjs also builds the tutorial's final walls with the P1 kernel,
+  exports them with the tool's IFC writer and runs the same check.
+- What the checker can see is the result of the dimensions (where the walls ended up, by relative positions); the
+  dimensions, types, witness lines and the drafting view are only on the PDFs, which are not checked.
+- IFC: the tool writes no dimensions or detail items to IFC (ifc-map §8).
 
 ## Words the lesson quotes from the tool (bim/tests/lesson-p2a-words.test.mjs)
 
@@ -37,12 +35,9 @@ gives):
 
 - Dimensions (five kinds), locks, EQ, witness lines, dimension types, detail lines, filled and masking regions, detail
   components, insulation and drafting views are on the interface. bim/tests/bench/lessons-p2a-tutorials.mjs follows the
-  tutorial's dimension steps and checks the walls' positions the mirror task's checker reads.
-- Where the lesson follows the tool: a segment's value, the element it moves and its lock are in the dimension's
-  properties, and EQ is a box there (BimApp clicks the value, the lock and the EQ symbol in the drawing); a witness line
-  is moved by two clicks (BimApp drags it), Tab choosing the reference; a linear dimension measures along the
-  horizontal or the vertical its references are across (our rule).
-- When equality is turned on, the tool spaces the inner references between the first and the last (spec §5.3). The
-  Vendor page opened says the references "remain at equal distances" and that moving one moves all together
-  (sources.md A230); which ones move when EQ is first clicked is UNVERIFIED, so the mirror task locks the overall
-  dimension first, and its checker reads only relative positions.
+  tutorial's dimension steps and checks the walls' positions the lesson's checker reads.
+- The tool's rules this lesson relies on: a segment's value, the element it moves and its lock are in the dimension's
+  properties, and EQ is a box there; a witness line is moved by two clicks, Tab choosing the reference; a linear
+  dimension measures along the horizontal or the vertical its references are across (our rule).
+- When equality is turned on, the tool spaces the inner references between the first and the last (spec §5.3); the
+  checker reads only relative positions.

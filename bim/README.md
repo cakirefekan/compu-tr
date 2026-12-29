@@ -1,25 +1,21 @@
 # bim.compu.tr (çalışma adı; yayımlanmadı)
 
 Tarayıcıda çalışan, öğretmek için yapılmış ayrı bir BIM aracının iskeleti. 3d.compu.tr (`3d/`) olduğu gibi kalır:
-Modeller alışkanlığıyla modelleyen öğrencinin aracıdır. Bu araç ise öğrenciyi bir BIM programıyla çalışmaya **tam**
-hazırlamak için yapılır: kavramları (kat seviyeleri, aileler ve tipler, tip ve örnek özellikleri, barındırılan
-elemanlar, görünümler ve görünüm şablonları, listeler, paftalar, aşamalar, IFC ile alışveriş) bir BIM programındaki
-gibi çalışır.
+serbest modelleme aracıdır. Bu araç ise BIM ile çalışmayı baştan sona öğretmek için yapılır: kat seviyeleri, aileler
+ve tipler, tip ve örnek özellikleri, barındırılan elemanlar, görünümler ve görünüm şablonları, listeler, paftalar,
+aşamalar ve IFC ile alışveriş, BIM'in genel kavramları olarak çalışır.
 
 ## Ne olduğu, ne olmadığı
 
 - **Özgün bir arayüzdür.** Hiçbir programın ekranı, simgeleri, menü düzeni, renkleri ya da yerleşimi kopyalanmaz.
-- **Vendor işaretleri yoktur:** aracın kendisinde (arayüz, simgeler, dosya adları, sayfa başlıkları, alan adı,
-  tanıtım metni) Vendor ya da BimApp adı, logosu, ticari markası kullanılmaz. Araç bir Vendor ürünü değildir,
-  Vendor ile bağlantısı yoktur.
-- **BimApp terimleri yalnız öğrenme malzemesindedir** (dersler, kavram eşlemeleri, "BimApp bunun adı ..." notları):
-  öğrenci bu araçta öğrendiğini BimApp nerede bulacağını bilsin diye, betimleyici ve doğru biçimde, Vendor kendi
-  yardım sayfalarına bağlantıyla. Arayüzün sözcükleri genel mimarlık ve BIM sözcükleridir (IFC'nin ve meslek dilinin).
-- BimApp dosyası (.rvt, .rfa) okumaz, yazmaz. Alışveriş açık biçimlerledir: IFC (asıl), DXF, PDF.
+- **Başka bir programı anmaz:** aracın kendisi, dersler, belgeler ve testler başka bir programın, üreticisinin ya da bir
+  sertifika kurumunun adını, işaretini ya da dosya biçimini kullanmaz (`tests/brand.test.mjs`, sözcük listesi
+  `tests/brand-words.mjs`). Dersler yalnız bu aracı ve BIM'in genel kavramlarını öğretir. Arayüzün sözcükleri genel
+  mimarlık ve BIM sözcükleridir (IFC'nin ve meslek dilinin).
+- Bir üreticiye özgü kapalı dosya biçimlerini okumaz, yazmaz. Alışveriş açık biçimlerledir: IFC (asıl), DXF, PDF.
 - 3d.compu.tr'nin yerine geçmez, onun bir modu da değildir; iki araç ayrı yayımlanır.
 
-Kararların ayrıntısı kullanıcının çalışma kopyasındaki plan dosyasındadır (`.claude/plans/bimapp-hazirlik-plani.md`,
-bu depoda değil). P0 ortak çekirdek ve iskeletti; P1 (aşağıda) model çekirdeği, arayüz ve ilk derstir.
+Kararların ayrıntısı kullanıcının çalışma kopyasındaki plan dosyasındadır (bu depoda değil). P0 ortak çekirdek ve iskeletti; P1 (aşağıda) model çekirdeği, arayüz ve ilk derstir.
 
 ## Yapı
 
@@ -32,7 +28,7 @@ bim/
   wrangler.jsonc          compu-bim, rotasız (YAYIMLANMAZ: bim.compu.tr/* rotası ilk sürümle eklenir)
   tests/core-sync.test.mjs  public/core/ core/ ile bayt bayt aynı mı; sayfanın çekirdek denetimi yalnız vendor istemeyen modülleri mi yüklüyor
   tests/*.test.mjs        çekirdeğin testleri (P1)
-  docs/ifc-check.md       IFC'yi gerçek bir BimApp ve ücretsiz bir görüntüleyicide denetlemek için liste ve form
+  docs/ifc-check.md       aracın IFC'sini ücretsiz bir görüntüleyicide denetlemek için liste ve form
 ```
 
 Ortak çekirdek (`core/`, API'si `core/README.md`'de) yalnız tarafsız modülleri taşır: geometri, birimler, mesh,
@@ -46,11 +42,12 @@ de kullanmaz. Yer tutucu sayfa yalnız vendor istemeyen modülleri yükler.
 ## P1: model çekirdeği
 
 `public/app/` altında, DOM'suz ve node'da çalışan çekirdek (ayrıntı: `docs/p1-spec.md`; davranış eşlemesi
-`docs/behaviour-map.md`, IFC eşlemesi `docs/ifc-map.md`, sınav hedefleri `docs/objectives.json`):
+`docs/behaviour-map.md`, IFC eşlemesi `docs/ifc-map.md`, öğretim programı `docs/objectives.json`):
 
-> `objectives.json`'daki hedef metinleri bizim kısa açıklamalarımızdır, yayıncının sözcükleri değildir. Kaynak: CertBody
-> CERTU sınav hedefleri PDF'i (©2022), her girişin `source` adresinde; 28 Aralık 2026'da iki kez, bağımsız olarak açılıp
-> kimlikler, alanlar ve anlamlar karşılaştırıldı.
+> `objectives.json` bizim öğretim programımızdır: 65 hedef, kendi kimliklerimizle ve kendi sözlerimizle (TR ve EN).
+> Kimlik düzeni: `K` + iki haneli konu (K01–K18) + bir konunun birden çok hedefi varsa `.` ve bir harf (`K01.a`); tek
+> hedefli konu harfsizdir (`K04`, `K17`). Her hedefin konusu (`topic`, `topicTr`), alanı (`domain`: Modeling, Display,
+> Documentation) ve hangi aşamada yapıldığı (`inP1`, `inP2a`, `inP2b`) yazılıdır.
 
 ```
 public/app/
@@ -142,10 +139,10 @@ istediklerini (aşağıda) ve denetim sayfasının ders seçimini sınar.
 ## P1'in durumu
 
 P1'in "bitti" çizgisi aşıldı: her P1 hedefi araçta yapılır (`tests/objectives.test.mjs`, `tests/coverage.json`: her
-hedef bir çekirdek testine ve bir tarayıcı denetimine bağlı) ve her birinin bir öğreticisi, bir ayna görevi ve en az
-dört sorusu var (`tests/lesson-coverage.test.mjs`). Dersler: `lessons/` (01, 02, 03, 05, 06, 07; 04 yok, nedeni ve
-bütün kapsama tablosu `lessons/README.md`'de). 3–5 öğrenciyle pilot başlayabilir; BimApp gelen gerçek bir IFC
-dosyası henüz denetlenmedi (BimApp IFC yazışına bağlı denetimler uyarıdır).
+hedef bir çekirdek testine ve bir tarayıcı denetimine bağlı) ve her birinin bir öğreticisi ve en az dört sorusu var
+(`tests/lesson-coverage.test.mjs`). Dersler: `lessons/` (01, 02, 03, 05, 06, 07; 04 yok, nedeni ve bütün kapsama
+tablosu `lessons/README.md`'de). 3–5 öğrenciyle pilot başlayabilir. IFC yazıcıları dosyaya yazdıklarında ayrıldığı
+için, böyle bir seçime bağlı denetimler uyarıdır.
 
 Önceki turlardan (çekirdek, arayüz, ilk ders, p1b'nin sürükleme, yay, çizgi seçme, Shift/Tab/Esc/Boşluk, sınırla
 rampa, etiketsiz mahal) sonra, iki gözden geçirme ve derslerin bulduğu araç eksikleri için yapılanlar:
@@ -162,20 +159,19 @@ rampa, etiketsiz mahal) sonra, iki gözden geçirme ve derslerin bulduğu araç 
 - Malzemeler proje ağacında çoğaltılır, yeniden adlandırılır, rengi değişir; yüklenebilir bir ailenin malzeme
   parametresi tip editöründe örnek parametresi yapılabilir (geometri ve IFC örneğin malzemesini kullanır).
 - Aynı kapalı alandaki iki mahal uyarı verir.
-- Denetim sayfası (`public/app/check/`) bütün dersleri sunar (`?lesson=NN`); beklentileri `app/check/lessons.js`'de,
-  derslerin `expect.json`'larıyla aynıdır (`tests/lesson-checkpage.test.mjs`). Duvar boşluğu denetimi artık uyarıdır
-  (BimApp yazışı doğrulanmadı).
+- Denetim sayfası (`public/app/check/`) bütün dersleri sunar (`?lesson=NN`); beklentileri yalnız `app/check/lessons.js`.dedir
+  (her dersin `check.mjs`.i de onları kullanır; `tests/lesson-checkpage.test.mjs`). Duvar boşluğu denetimi artık uyarıdır
+  (IFC yazıcıları duvar boşluğunu farklı yazar).
 
 Bilerek yapılmayanlar ve eksikler:
 
 - Yay döşeme, tavan, çatı sınırlarında ve korkuluk yolunda düz parçalarla tutulur (en çok 15°); duvar ise O-T'den
   beri gerçek bir yaydır (aşağıda, "Araç boşlukları"). Sürüklenen duvar ucu, ona bağlı seçilmemiş duvarı bırakır
-  (BimApp de böyle, `docs/p2b-spec.md` §16); ortak ucu birlikte sürüklemek için birden çok seçili duvarın ucu
-  sürüklenmez. Rampa sınırı yalnız düz bir dikdörtgendir; rampa sahanlığı yok. Alt ve PageUp'ın BimApp işi
-  birincil bir sayfada bulunamadı (UNVERIFIED, `docs/behaviour-map.md` §10); araçta işleri yok. Kat seviyeleri
+  (aracın kuralı, `docs/p2b-spec.md` §16); ortak ucu birlikte sürüklemek için birden çok seçili duvarın ucu
+  sürüklenmez. Rampa sınırı yalnız düz bir dikdörtgendir; rampa sahanlığı yok. Alt ve PageUp'ın araçta işi yok
+  (`docs/behaviour-map.md` §10). Kat seviyeleri
   yalnız "Katlar ve akslar" penceresinde düzenlenir (kesit ve görünüşte düzenleme P2 ile).
-- Döndür'ün yazılan açısının yönü ve Akslarla taşınır'ın başlangıç değeri aracın kendi kuralıdır (BimApp sayfası
-  söylemiyor).
+- Döndür'ün yazılan açısının yönü ve Akslarla taşınır'ın başlangıç değeri aracın kendi kuralıdır.
 - Ders numaralarında 04 yok; yeniden numaralama pilottan sonraya bırakıldı (`lessons/README.md`).
 - Tam liste: `docs/p1-spec.md` §12.
 
@@ -193,7 +189,7 @@ node bim/lessons/02-openings-ceilings-components/check.mjs dosya.ifc en   # ya d
 ## P2a: görünümler, notlar, ölçüler, listeler (yayımlanmadı)
 
 Ayrıntı ve uygulamada şartnameden ayrılan noktalar: `docs/p2a-spec.md` (§15 görünümler ve düzenleme araçları, §16
-notlar ve listeler). Sınav hedeflerinden 35'i P2a'dadır (`docs/objectives.json`, `inP2a`); her biri bir çekirdek
+notlar ve listeler). Öğretim programının hedeflerinden 35'i P2a'dadır (`docs/objectives.json`, `inP2a`); her biri bir çekirdek
 testine ve bir tarayıcı denetimine bağlıdır (`tests/coverage.json`, `tests/objectives.test.mjs`).
 
 - **Görünümler** (`public/app/views/`): kat ve tavan planları (görünüm aralığı), kesit, görünüş (cephe), ayrıntı
@@ -222,9 +218,9 @@ testine ve bir tarayıcı denetimine bağlıdır (`tests/coverage.json`, `tests/
   editöründen) reddedilir.
 - Bir katın kotu (katlar penceresinde, özelliklerde ya da kesitte sürüklenerek) bir taşımadır: kilitli ölçüler
   çözücüden geçer (`M.setParamMoving`).
-- **Dersler 08–13** (`lessons/`, durum tablosu `lessons/README.md`, "P2a's done bar"): her P2a hedefinin bir dersi,
-  bir ayna görevi (08 ve 12 IFC4, 11 ve 13 liste TXT'si denetleyiciyle; 09, 10 ve 11'in PDF'i öz-denetim listesiyle)
-  ve en az dört sorusu var; denetleyiciler `public/app/check/checks-p2a-a.js`, `checks-p2a-b.js`, denetim sayfasında.
+- **Dersler 08–13** (`lessons/`, durum tablosu `lessons/README.md`): her P2a hedefinin bir öğreticisi ve en az dört
+  sorusu var; denetleyiciler (08 ve 12 IFC4, 11 ve 13 liste TXT'si) `public/app/check/checks-p2a-a.js`,
+  `checks-p2a-b.js`, denetim sayfasında.
   Derslerin kalın sözcükleri aracın sözcükleridir (`tests/lesson-p2a-words.test.mjs`); `tests/bench/lessons-p2a-tutorials.mjs`
   öğreticilerin ana adımlarını arayüzden izler (08'in IFC'si denetleyiciden geçer); `tests/lesson-p2a-b-tool.test.mjs`
   aracın kendi liste dosyalarını 11 ve 13'ün denetleyicisinden geçirir.
@@ -239,11 +235,11 @@ node bim/tests/gen-widths.mjs                   # yalnız vendor/liberation değ
 ## P2b: paftalar, antetler, görünüm pencereleri, revizyonlar, PDF (yayımlanmadı)
 
 Ayrıntı: `docs/p2b-spec.md` (§15 uygulamada şartnameden ayrılan noktalar); davranış eşlemesi `docs/behaviour-map.md`
-§25–§33; IFC'ye yazılmayanlar `docs/ifc-map.md` §9. Sınav hedeflerinden 3.6.a ve 3.6.b P2b'dedir (`inP2b`); bununla
-**65 hedefin hepsi** araçta yapılır, hepsinin bir dersi, ayna görevi ve en az dört sorusu vardır ("CERTU-ready").
-Bunu **tek bir test** söyler: `tests/objectives.test.mjs`'in CERTU-ready bölümü her hedef için bir çekirdek testi ve bir
-tarayıcı denetimi (`tests/coverage.json`), bir öğretici, bir ayna görevi ve en az dört soru ister (ders yanı
-`tests/lesson-bar.mjs`'te; `tests/lesson-coverage.test.mjs` de onu kullanır; 04 klasörü sayılmaz).
+§25–§33; IFC'ye yazılmayanlar `docs/ifc-map.md` §9. Öğretim programının K18.a ve K18.b hedefleri P2b'dedir
+(`inP2b`); bununla **65 hedefin hepsi** araçta yapılır, hepsinin bir öğreticisi ve en az dört sorusu vardır.
+Bunu **tek bir test** söyler: `tests/objectives.test.mjs`'in "done bar" bölümü her hedef için bir çekirdek testi ve
+bir tarayıcı denetimi (`tests/coverage.json`), bir öğretici ve en az dört soru ister (ders yanı `tests/lesson-bar.mjs`'te;
+`tests/lesson-coverage.test.mjs` de onu kullanır; 04 klasörü sayılmaz).
 
 ```
 public/app/sheets/
@@ -269,13 +265,12 @@ public/app/check/checks-p2b.js ders 14'ün ve 15'in denetleyicisi (pafta listesi
 - Proje dosyası sürüm 3 (`project-file.js`, sürüm 2'den ve 1'den taşıma: paftasız, boş proje bilgileri, tek revizyon).
 - `core/` değişmedi (PDF `core/pdf.js sheetsPdf` ile; sayfa boyu SVG'nin mm genişlik ve yüksekliğinden), dolayısıyla
   `3d/` de değişmedi.
-- Ders 14 (`lessons/14-sheets/`): öğretici, nasıl yapılır, başvuru, açıklama, ayna görevi (pafta listesi TXT ve tek PDF
-  denetleyiciyle; görünüm penceresinin ayrıntıları öz-denetim listesiyle), 22 soru (11'i 3.6.a, 5'i 3.6.b; 6'sı P2b
-  satırının konularında, `topic` işaretli, hedefe sayılmaz). Ders 15 (`lessons/15-capstone/`): BimApp baştan sona bir
-  ev, üç dosya (IFC4, kapı listesi, PDF) denetleyiciyle.
-- Deneme sınavı (`lessons/exam/`, `lessons/build-exam.mjs` bütün soru dosyalarından üretir): kısa 33, tam 65, uzun 130
-  soru, süreli ya da süresiz; her turda seçenekler karışık sırada. Soruları BimApp andığı için ders malzemesidir ve
-  `public/`'te değildir (marka kuralı; `tests/brand.test.mjs` artık hiçbir klasörü dışarıda bırakmaz).
+- Ders 14 (`lessons/14-sheets/`): öğretici, nasıl yapılır, başvuru, açıklama (pafta listesi TXT ve tek PDF
+  denetleyiciyle), 22 soru (11'i K18.a, 5'i K18.b; 6'sı P2b satırının konularında, `topic` işaretli, hedefe
+  sayılmaz). Ders 15 (`lessons/15-capstone/`): baştan sona bir ev, üç dosya (IFC4, kapı listesi, PDF) denetleyiciyle.
+- Deneme sınavı (`lessons/exam/`, `lessons/build-exam.mjs` bütün soru dosyalarından üretir) **kullanıcının kararıyla
+  gizlidir**: dosyaları ve testleri durur, hiçbir yerden bağlantı verilmez, `public/`'te değildir ve hiçbir yayım onu
+  sunmaz. Kısa 33, tam 65, uzun 130 soru, süreli ya da süresiz; her turda seçenekler karışık sırada.
 - Kod incelemesinin düzeltmeleri (`tests/sheets-review.test.mjs`): paftaya konmuş bir liste silinince paftadaki kopyası
   da gider; görünüm pencereleri, antetler ve paftadaki listeler kopyalanmaz (`SHEET_PART_COPY`); yeni projenin sayacı
   P2a'daki gibidir (varsayılan revizyon `r0`); verilmiş bir revizyonun numarası değişmez (sıra, silme ya da numaralama
@@ -286,8 +281,7 @@ public/app/check/checks-p2b.js ders 14'ün ve 15'in denetleyicisi (pafta listesi
 
 ## Araç boşlukları (O-T; 29 Aralık 2026 doğrulamasından sonra, yayımlanmadı)
 
-Doğrulama tablosundaki (`docs/verify-2026-12-29.md`, o-verify dalı) araç değişiklikleri; kaynaklar, alıntılar ve
-yapılmayanlar `docs/p2b-spec.md` §16'da. Çekirdek testleri `tests/tool-gaps.test.mjs`, tarayıcı denetimi
+Doğrulama turundaki araç değişiklikleri; aracın kuralları ve yapılmayanlar `docs/p2b-spec.md` §16'da. Çekirdek testleri `tests/tool-gaps.test.mjs`, tarayıcı denetimi
 `tests/bench/tool-gaps.mjs` (kendi sunucusu 8505).
 
 - **Gerçek yay duvar**: "Yay" kutusuyla çizilen duvar tek bir duvardır, konum çizgisi yaydır (`geom.bulge`: kirişin
@@ -313,13 +307,12 @@ yapılmayanlar `docs/p2b-spec.md` §16'da. Çekirdek testleri `tests/tool-gaps.t
   hücresi "Fazla mahal" der; liste toplamı alanı bir kez sayar; IFC'ye alan miktarları yazılmaz.
 - **Çoğalt** (tip düzenleyici): yeni tip seçili elemanlara verilir (kutu işaretli gelir; kaldırılabilir).
 
-Yapılmayanlar: pencere etiketi Mark gösterir (BimApp Type Mark ile başlar; ders 11 bunu bizim kuralımız olarak
-söyler); kat seviyesi 3B'de düzenlenmez (kesit ve görünüşte sürüklenir); ölçü yazısı taşınınca gösterge çizgisi
+Yapılmayanlar: pencere etiketi Mark gösterir (bizim kuralımız; ders 11 böyle söyler); kat seviyesi 3B'de düzenlenmez (kesit ve görünüşte sürüklenir); ölçü yazısı taşınınca gösterge çizgisi
 çizilmez; duvar tabanı tek döşemeye bağlanır; yay duvarı kırpma/uzatma, öteleme, hizalama yok; doğrulanmamış
 davranışlar (Alt/PageUp, Döndür açısının yönü, rampa sahanlığının çizimi vb.) yapılmadı.
 
-P2b tarayıcı denetimleri (kendi php sunucuları; ya da bir adres verin). Deneme sınavının denetimi `lessons/`'ı sunan
-bir sunucu ister:
+P2b tarayıcı denetimleri (kendi php sunucuları; ya da bir adres verin). Gizli deneme sınavının denetimi `lessons/`'ı
+sunan bir sunucu ister:
 
 ```
 for b in sheets titleblocks lessons-p2b checkpage-p2b; do node --experimental-websocket bim/tests/bench/$b.mjs http://localhost:PORT; done

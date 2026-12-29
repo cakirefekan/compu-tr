@@ -1,12 +1,12 @@
 ISO-10303-21;
 HEADER;
-/* A hand-written IFC4 file: lesson 12's mirror model as the checker expects it (bim/public/app/check/checks-p2a-b.js,
-   checkMirror12). Lengths in millimetres. Six parallel walls of L12-WALL, 6 m long, along y: the first five equally
+/* A hand-written IFC4 file: lesson 12's tutorial model as the checker expects it (bim/public/app/check/checks-p2a-b.js,
+   checkTask12). Lengths in millimetres. Six parallel walls of L12-WALL, 6 m long, along y: the first five equally
    spaced over 14 m (EQ, the overall dimension typed 1400 cm), the sixth 1 m beyond the fifth (a locked dimension).
    Each wall is placed at its start, its local x along the wall, with an 'Axis' polyline and a rectangle body.
-   Attribute positions: IFC4 ADD2 TC1 (sources.md C). */
+   Attribute positions: IFC4 ADD2 TC1 (the buildingSMART schema). */
 FILE_DESCRIPTION(('ViewDefinition [DesignTransferView_V1.0]'),'2;1');
-FILE_NAME('mirror-12-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
+FILE_NAME('task-12-pass.ifc','2026-12-28T00:00:00',(''),(''),'hand-written','hand-written','');
 FILE_SCHEMA(('IFC4'));
 ENDSEC;
 DATA;

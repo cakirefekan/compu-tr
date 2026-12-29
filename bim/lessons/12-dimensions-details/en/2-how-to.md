@@ -3,7 +3,7 @@ lesson: 12-dimensions-details
 kind: how-to
 lang: en
 title: "How to: dimensions, locks and EQ, dimension types, witness lines, detail items"
-objectives: [3.3.a, 3.3.b, 3.3.c, 3.3.d, 3.5]
+objectives: [K15.a, K15.b, K15.c, K15.d, K17]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -21,7 +21,7 @@ than two walls make one string with a segment per gap.
 ## Dimension along the view's horizontal or vertical
 
 **Dimension ▸ linear** › two references › place. It measures along the horizontal or the vertical, whichever its
-references are across (our rule).
+references are across.
 
 ## Dimension an angle, a radius, a diameter
 

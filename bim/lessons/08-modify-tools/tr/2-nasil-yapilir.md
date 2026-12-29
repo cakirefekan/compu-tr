@@ -3,7 +3,7 @@ lesson: 08-modify-tools
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: kırp, hizala, ötele, aynala, böl, dizi, ölçekle, sabitle, hizalı yapıştır"
-objectives: [1.8.b, 1.8.c, 1.8.d, 1.8.e, 1.8.f, 1.8.g, 1.8.h]
+objectives: [K08.b, K08.c, K08.d, K08.e, K08.f, K08.g, K08.h]
 minutes: 10
 tool: bim.compu.tr
 ---

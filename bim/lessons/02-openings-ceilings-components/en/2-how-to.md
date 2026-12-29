@@ -3,7 +3,7 @@ lesson: 02-openings-ceilings-components
 kind: how-to
 lang: en
 title: "How to: wall openings, shafts, ceilings, components"
-objectives: [1.2.c, 1.3.b, 1.4, 1.3.d]
+objectives: [K02.c, K03.b, K04, K03.d]
 minutes: 15
 tool: bim.compu.tr
 ---
@@ -49,10 +49,3 @@ Select it › the **Shape** block › change a corner's x or y, add a point afte
 3. In **Instance parameters**: **Rotation** to turn it, **Offset** to lift it above its level; **Level** to move it to
    another level.
 4. To change its size for every copy, change the type (**Edit type**); for one copy only, duplicate the type first.
-
-> **In BimApp this is called…** *Wall Opening* (drawn in an elevation or section), *Shaft* (with *Base Constraint* and
-> *Top Constraint*), *Automatic Ceiling* and *Sketch Ceiling*, *Place a Component*.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

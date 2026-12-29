@@ -1,45 +1,44 @@
 {
  "lesson": "09-views",
  "note": {
-  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan Vendor sayfası) ya da behaviour-map.md'nin bir bölümüdür; 'map' ilgili behaviour-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar. Cevabı sayfanın ötesine geçen bir soru bunu 'why' içinde söyler.",
-  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 28 December 2026) or a section of behaviour-map.md; 'map' is the related section of behaviour-map.md. Questions marked 'scenario' test several ideas together. A question whose answer goes beyond the page says so in its 'why'."
+  "tr": "Sorular aracın davranışına ve genel BIM kavramlarına dayanır ve yazılımsız cevaplanır. 'source' (verildiyse) ve 'map', aracın kuralını yazan behaviour-map.md ya da ifc-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about the tool's behaviour and general BIM ideas, and are answered without the software. 'source' (where given) and 'map' are the section of behaviour-map.md or ifc-map.md that states the tool's rule. Questions marked 'scenario' test several ideas together."
  },
  "questions": [
   {
    "id": "L09-01",
-   "objective": "2.2.a",
+   "objective": "K10.a",
    "q": {
-    "tr": "Bir katın zaten bir kat planı var. New Plan ile ona ikinci bir plan yapmak için ne gerekir?",
-    "en": "A level already has a floor plan. What is needed to make a second plan of it with New Plan?"
+    "tr": "Bir katın zaten bir kat planı var. Yeni plan… ile ona bir plan daha yaparsanız ne olur?",
+    "en": "A level already has a floor plan. What happens when you make another plan of it with New plan…?"
    },
    "options": {
     "tr": [
-     "Önce katın eski kat planını silmek",
-     "Aynı yükseklikte ikinci bir yeni kat eklemek",
+     "Önce katın eski kat planı silinir",
+     "Aynı yükseklikte yeni bir kat eklenir",
      "Olmaz; bir katın her zaman yalnız bir planı olur",
-     "Do not duplicate existing views'ı kaldırmak"
+     "Katın ikinci bir planı yapılır"
     ],
     "en": [
-     "Delete the level's old floor plan view first",
-     "Add a new level at the same height as the old one",
+     "The level's old floor plan is deleted first",
+     "A new level is added at the same height",
      "Nothing; a level has one plan only",
-     "Clear Do not duplicate existing views"
+     "A second plan of the level is made"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa: planı olan bir kat için plan yapmak üzere bu seçeneği kaldırın.",
-    "en": "The page: to create a plan view for a level that already has one, clear this option."
+    "tr": "Bir katın birden çok planı olabilir; ikincisi katın adı ve \" (2)\" ile adlandırılır.",
+    "en": "A level can have several plans; the second is named after the level with \" (2)\"."
    },
-   "source": "sources.md#A113",
    "map": "behaviour-map.md §12"
   },
   {
    "id": "L09-02",
-   "objective": "2.2.a",
+   "objective": "K10.a",
    "q": {
-    "tr": "Tavan planının (reflected ceiling plan) bakış yönü nedir?",
-    "en": "What is a reflected ceiling plan's view direction?"
+    "tr": "Tavan planının bakış yönü nedir?",
+    "en": "What is a ceiling plan's view direction?"
    },
    "options": {
     "tr": [
@@ -57,44 +56,42 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: tavan planının bakış yönü kesme düzleminden yukarıdır.",
-    "en": "The page: a reflected ceiling plan's view direction is up from the cut plane."
+    "tr": "Tavan planı aşağı yukarı planın yüksekliğinde kesilir ve kesme düzleminden yukarı bakar.",
+    "en": "A ceiling plan is cut at about the plan's height and looks up from the cut plane."
    },
-   "source": "sources.md#A114",
    "map": "behaviour-map.md §12"
   },
   {
    "id": "L09-03",
-   "objective": "2.2.a",
+   "objective": "K10.a",
    "q": {
-    "tr": "New Plan iletişim kutusunda hangisini seçersiniz?",
-    "en": "What do you choose in the New Plan dialog?"
+    "tr": "Yeni plan… ile plan yaparken neyi seçersiniz?",
+    "en": "What do you choose when you make a plan with New plan…?"
    },
    "options": {
     "tr": [
      "Planların konacağı bir pafta",
-     "Plan yapılacak bir ya da daha çok kat",
+     "Planın türü ve katı",
      "Boyunca kesilecek bir kesit çizgisi",
      "Bir kamera ve hedefi"
     ],
     "en": [
      "A sheet to place the new plans on",
-     "One or more levels to make plans for",
+     "The kind of plan and its level",
      "A section line to cut the plans along",
      "A camera and its target point"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: plan görünümü yapılacak bir ya da daha çok kat seçilir.",
-    "en": "The page: select one or more levels to create plan views for."
+    "tr": "Yeni plan… türü (kat ya da tavan planı) ve katı sorar.",
+    "en": "New plan… asks for the kind (floor or ceiling plan) and the level."
    },
-   "source": "sources.md#A113",
    "map": "behaviour-map.md §12"
   },
   {
    "id": "L09-04",
-   "objective": "2.2.a",
+   "objective": "K10.a",
    "q": {
     "tr": "Bir katın iki planından birinin ölçeğini 1:50 yapıyorsunuz. Öbür plana ne olur?",
     "en": "You set one of a level's two plans to 1:50. What happens to the other plan?"
@@ -115,47 +112,46 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Ölçek bir görünüm özelliğidir; her görünümün kendi ölçeği vardır (View Properties, Assign a View Scale).",
-    "en": "The scale is a view property; each view has its own (View Properties, Assign a View Scale)."
+    "tr": "Ölçek görünümün bir özelliğidir; her görünümün kendi ölçeği vardır.",
+    "en": "The scale is a property of the view; each view has its own."
    },
    "source": "behaviour-map.md §11",
    "map": "behaviour-map.md §11"
   },
   {
    "id": "L09-05",
-   "objective": "2.2.b",
+   "objective": "K10.b",
    "q": {
     "tr": "Bir kesit hangi görünümlerde çizilebilir?",
     "en": "In which views can a section be drawn?"
    },
    "options": {
     "tr": [
-     "Yalnız 3B görünümde",
+     "Modelin bir 3B görünümünde",
      "Yalnız bir listede",
-     "Yalnız bir çizim görünümünde",
-     "Plan, kesit, görünüş, ayrıntı"
+     "Bir çizim görünümünde",
+     "Plan, kesit ya da görünüş"
     ],
     "en": [
-     "Only in a 3D view of the model",
+     "In a 3D view of the model",
      "Only in a schedule of views",
-     "Only in a drafting view",
-     "Plan, section, elevation, detail"
+     "In a drafting view",
+     "A plan, a section or an elevation"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa adımlara bir plan, kesit, görünüş ya da ayrıntı görünümü açarak başlar.",
-    "en": "The page begins by opening a plan, section, elevation, or detail view."
+    "tr": "Kesit çizgisi modelin çizildiği yerde çizilir: planda, kesitte ya da görünüşte.",
+    "en": "A section line is drawn where the model is drawn: in a plan, a section or an elevation."
    },
-   "source": "sources.md#A115",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-06",
-   "objective": "2.2.b",
+   "objective": "K10.b",
    "q": {
-    "tr": "Kesit çizildikten sonra kırpma kutusunun denetimlerini sürüklüyorsunuz. Ne değişir?",
-    "en": "After drawing a section you drag the crop region's controls. What changes?"
+    "tr": "Kesiti çizdikten sonra kutusunun uzak kenarındaki yuvarlak tutamağı sürüklüyorsunuz. Ne değişir?",
+    "en": "After drawing a section you drag the round handle on the far edge of its box. What changes?"
    },
    "options": {
     "tr": [
@@ -173,18 +169,17 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: kırpmayı boyutlandırınca kesit görünümünün derinliği buna göre değişir.",
-    "en": "The page: resizing the crop region changes the section view's depth accordingly."
+    "tr": "O tutamak kesitin ne kadar uzağı gördüğünü, yani derinliğini (Uzak kırpma uzaklığı) belirler.",
+    "en": "That handle sets how far the section sees: its depth (Far clip offset)."
    },
-   "source": "sources.md#A115",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-07",
-   "objective": "2.2.b",
+   "objective": "K10.b",
    "q": {
-    "tr": "Varsayılan şablonla yeni bir projede kaç görünüş görünümü vardır?",
-    "en": "How many elevation views does a new project from the default template have?"
+    "tr": "Bu araçta yeni bir projede kaç görünüş görünümü vardır?",
+    "en": "How many elevation views does a new project have in this tool?"
    },
    "options": {
     "tr": [
@@ -202,44 +197,42 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: varsayılan şablonla dört görünüş gelir.",
-    "en": "The page: with the default template 4 elevation views are included."
+    "tr": "Yeni bir proje dört görünüşle gelir: kuzey, güney, doğu ve batı.",
+    "en": "A new project comes with four elevations: north, south, east and west."
    },
-   "source": "sources.md#A117",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-08",
-   "objective": "2.2.b",
+   "objective": "K10.b",
    "q": {
-    "tr": "Bir görünüş yerleştirirken ok başının yönünü değiştirmek için ne yaparsınız?",
-    "en": "While placing an elevation, what do you do to change where the arrowhead points?"
+    "tr": "Bu araçta bir görünüş yerleştirirken okunun yönünü ne belirler?",
+    "en": "When you place an elevation in this tool, what sets the direction of its arrow?"
    },
    "options": {
     "tr": [
-     "İmleci gezdirirken Tab'a basmak",
+     "İkinci tıklama: ok ona doğru bakar",
      "Tıklarken Shift'i basılı tutmak",
      "Görünümü silip yeniden yapmak",
      "Esc'e basıp yeniden tıklamak"
     ],
     "en": [
-     "Press Tab while moving the cursor",
-     "Hold Shift down while you click",
-     "Delete the view and make it again",
-     "Press Esc, then click once more"
+     "The second click: the arrow points to it",
+     "Holding Shift down while you click",
+     "Deleting the view and making it again",
+     "Pressing Esc, then clicking once more"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Sayfa: imleci gezdirirken Tab ok başının konumunu değiştirir.",
-    "en": "The page: as you move the cursor, Tab changes the position of the arrowhead."
+    "tr": "İlk tıklama görünüşü yerleştirir, ikincisi okun baktığı yönü verir.",
+    "en": "The first click places the elevation, the second gives the direction the arrow points to."
    },
-   "source": "sources.md#A118",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-09",
-   "objective": "2.2.c",
+   "objective": "K10.c",
    "q": {
     "tr": "Bir kesitte bir ayrıntı çerçevesi yaptınız. Kesiti siliyorsunuz. Ayrıntı görünümüne ne olur?",
     "en": "You made a detail callout in a section. You delete the section. What happens to the detail view?"
@@ -260,18 +253,17 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa: üst görünüm silinirse çerçeve de silinir.",
-    "en": "The page: if the parent view is deleted, the callout is also deleted."
+    "tr": "Çerçeve üst görünümünün içinde yaşar: üst görünüm silinince çerçeve de gider.",
+    "en": "A callout lives inside its parent view: when the parent is deleted, the callout goes too."
    },
-   "source": "sources.md#A119",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-10",
-   "objective": "2.2.c",
+   "objective": "K10.c",
    "q": {
-    "tr": "Bir kat planında görünüm çerçevesi (view callout) yaparsanız hangi tür görünüm oluşur?",
-    "en": "If you make a view callout in a floor plan, what kind of view is made?"
+    "tr": "Bir kat planında görünüm çerçevesi (Ayrıntı çerçevesi ▸ görünüm) yaparsanız hangi tür görünüm oluşur?",
+    "en": "If you make a view callout (Callout ▸ view) in a floor plan, what kind of view is made?"
    },
    "options": {
     "tr": [
@@ -289,47 +281,45 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: görünüm çerçevesi üst görünümle aynı türden bir görünüm yapar.",
-    "en": "The page: a view callout creates a view with the same view type as the parent."
+    "tr": "Görünüm çerçevesi üst görünümüyle aynı türden bir görünüm yapar.",
+    "en": "A view callout makes a view of the same kind as its parent."
    },
-   "source": "sources.md#A120",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-11",
-   "objective": "2.2.c",
+   "objective": "K10.c",
    "q": {
-    "tr": "Reference Other View ile bir çerçeve hangi görünümlere başvurabilir?",
-    "en": "With Reference Other View, which views can a callout refer to?"
+    "tr": "Ayrıntı çerçevesi ▸ başvuru ile çerçeve hangi görünümleri gösterebilir?",
+    "en": "With Callout ▸ reference, which views can the callout point to?"
    },
    "options": {
     "tr": [
      "Hiçbiri; her zaman kendine yeni görünüm yapar",
-     "Project Browser'daki ayrıntı ya da çizim görünümü",
-     "Yalnız aynı modelin 3B görünümleri",
+     "Proje ağacındaki bir ayrıntı ya da çizim görünümü",
+     "Aynı modelin 3B görünümleri",
      "Yalnız paftalara konmuş listeler"
     ],
     "en": [
      "None; it always makes a new view of its own",
-     "A detail or drafting view in the browser",
-     "Only 3D views of the same model",
+     "A detail or drafting view in the project tree",
+     "3D views of the same model",
      "Only schedules placed on sheets"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: Project Browser'daki herhangi bir ayrıntı ya da çizim görünümüne başvurulabilir.",
-    "en": "The page: you can reference any detail or drafting view listed in the Project Browser."
+    "tr": "Başvuru çerçevesi görünüm yapmaz; var olan bir ayrıntı ya da çizim görünümünü gösterir.",
+    "en": "A reference callout makes no view; it points to a detail or drafting view that exists."
    },
-   "source": "sources.md#A121",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-12",
-   "objective": "2.2.c",
+   "objective": "K10.c",
    "q": {
-    "tr": "Hangisine ayrıntı çerçevesi eklenemez (sayfanın listesinde yoktur)?",
-    "en": "To which of these is adding a callout not on the page's list?"
+    "tr": "Hangisinde ayrıntı çerçevesi çizemezsiniz?",
+    "en": "In which of these can you not draw a detail callout?"
    },
    "options": {
     "tr": [
@@ -347,17 +337,16 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Sayfanın listesi: plan, kesit, ayrıntı ya da görünüş görünümü; çizim görünümü listede yok.",
-    "en": "The page's list: a plan, section, detail, or elevation view; a drafting view is not on it."
+    "tr": "Ayrıntı çerçevesi modele daha yakından bakar; bu yüzden planda, kesitte ya da görünüşte çizilir; çizim görünümünde model yoktur.",
+    "en": "A detail callout looks closer at the model, so it is drawn in a plan, section or elevation; a drafting view has no model."
    },
-   "source": "sources.md#A119",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-13",
-   "objective": "2.2.d",
+   "objective": "K10.d",
    "q": {
-    "tr": "Çizim görünümünde (drafting view) ne vardır?",
+    "tr": "Çizim görünümünde ne vardır?",
     "en": "What does a drafting view contain?"
    },
    "options": {
@@ -376,18 +365,17 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa: modellenen tasarımın parçası olmayan, bağımsız, görünüme özgü ayrıntılar.",
-    "en": "The page: unassociated, view-specific details that are not part of the modeled design."
+    "tr": "Çizim görünümü modelin parçası olmayan, görünüme özgü ayrıntıları tutar.",
+    "en": "A drafting view holds view-specific details that are not part of the model."
    },
-   "source": "sources.md#A123",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-14",
-   "objective": "2.2.d",
+   "objective": "K10.d",
    "q": {
-    "tr": "New Drafting View iletişim kutusu ne ister?",
-    "en": "What does the New Drafting View dialog ask for?"
+    "tr": "Yeni çizim görünümü… ne ister?",
+    "en": "What does New drafting view… ask for?"
    },
    "options": {
     "tr": [
@@ -405,15 +393,14 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: Name için bir değer girin ve Scale için bir değer seçin.",
-    "en": "The page: enter a value for Name, and select a value for Scale."
+    "tr": "Adını yazarsınız ve ölçeğini seçersiniz.",
+    "en": "You type its name and choose its scale."
    },
-   "source": "sources.md#A124",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-15",
-   "objective": "2.2.d",
+   "objective": "K10.d",
    "q": {
     "tr": "Bir çizim görünümünün içine neyle çizersiniz?",
     "en": "What do you draw with inside a drafting view?"
@@ -421,28 +408,27 @@
    "options": {
     "tr": [
      "Hiçbir şeyle; çizim görünümü hep boş kalır",
-     "Annotate'in ayrıntı araçlarıyla: çizgi, yazı",
+     "Ayrıntı araçlarıyla: ayrıntı çizgisi, yazı",
      "Kat planındaki gibi Duvar aracıyla duvar çizerek",
      "Kat planındaki gibi Kolon aracıyla kolon koyarak"
     ],
     "en": [
      "Nothing; a drafting view stays empty",
-     "Annotate's detailing tools: lines, text",
+     "The detail tools: detail lines, text",
      "The Wall tool, as in a floor plan of the model",
      "The Column tool, as in a floor plan of the model"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa ayrıntıları Annotate sekmesinin araçlarıyla çizmeyi söyler.",
-    "en": "The page says to draw details with the detailing tools on the Annotate tab."
+    "tr": "Çizim görünümünde model yoktur; içine ayrıntı çizgileri, yazı ve öteki ayrıntı araçlarıyla çizersiniz.",
+    "en": "A drafting view has no model; you draw in it with detail lines, text and the other detail tools."
    },
-   "source": "sources.md#A124",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-16",
-   "objective": "2.2.d",
+   "objective": "K10.d",
    "q": {
     "tr": "Bir duvarı taşıdınız. Çizim görünümündeki duvar çizimi ne olur?",
     "en": "You moved a wall. What happens to a drawing of that wall in a drafting view?"
@@ -466,41 +452,39 @@
     "tr": "Çizim görünümünün ayrıntıları modele bağlı değildir (dersin akıl yürütmesi).",
     "en": "A drafting view's details are not associated with the model (the lesson's reasoning)."
    },
-   "source": "sources.md#A123",
    "map": "behaviour-map.md §13"
   },
   {
    "id": "L09-17",
-   "objective": "2.2.e",
+   "objective": "K10.e",
    "q": {
     "tr": "3B görünümde kesit kutusunu nereden açarsınız?",
     "en": "Where do you turn on the section box in a 3D view?"
    },
    "options": {
     "tr": [
-     "File menüsünde, Options altında",
+     "Üst çubukta, projenin ayarları altında",
      "3B görünümde Kesit aracıyla",
      "Bir planda kutu çizerek",
-     "Properties'te, Extents altında"
+     "3B görünümün kendi özelliklerinde"
     ],
     "en": [
-     "In the File menu, under Options",
+     "In the top bar, under the project's settings",
      "With the Section tool, in the 3D view",
      "In a plan, by drawing a box",
-     "In Properties, under Extents"
+     "In the 3D view's own properties"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa: Properties paletinde Extents altında Section Box seçeneğini seçin.",
-    "en": "The page: on the Properties palette, under Extents, select the Section Box option."
+    "tr": "Hiçbir şey seçili değilken Kesit kutusu, 3B görünümün özelliklerinde işaretlenir.",
+    "en": "With nothing selected, Section box is ticked in the 3D view's properties."
    },
-   "source": "sources.md#A127",
    "map": "behaviour-map.md §14"
   },
   {
    "id": "L09-18",
-   "objective": "2.2.e",
+   "objective": "K10.e",
    "q": {
     "tr": "Kesit kutusu ne yapar?",
     "en": "What does a section box do?"
@@ -521,15 +505,14 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: kesit kutusu 3B görünümün görünen kısmını kırpmak için kullanılır.",
-    "en": "The page: use a section box to clip the viewable portion of a 3D view."
+    "tr": "Kesit kutusu 3B görünümün gösterdiğini kırpar; modelin kendisi değişmez.",
+    "en": "A section box clips what the 3D view shows; the model itself does not change."
    },
-   "source": "sources.md#A127",
    "map": "behaviour-map.md §14"
   },
   {
    "id": "L09-19",
-   "objective": "2.2.e",
+   "objective": "K10.e",
    "q": {
     "tr": "Kesit kutusunu nasıl küçültürsünüz?",
     "en": "How do you make a section box smaller?"
@@ -537,28 +520,27 @@
    "options": {
     "tr": [
      "Kutu küçültülemez",
-     "Seçip denetimlerini sürükleyerek",
+     "Köşelerini yazarak ya da bir yüzünü sürükleyerek",
      "Silip daha küçük olarak yeniden çizerek",
      "3B görünümün ölçeğini değiştirerek"
     ],
     "en": [
      "It cannot be made smaller once made",
-     "Select it and drag its controls",
+     "Type its corners or drag a face control",
      "Delete it and draw it again smaller",
      "Change the scale of the 3D view"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: kutuyu seçin ve kapsamı değiştirmek için sürükleme denetimlerini kullanın.",
-    "en": "The page: select the box and use the drag controls to modify the extents."
+    "tr": "İki köşesi görünümün özelliklerinde yazılır ya da bir yüzü 3B görünümde tutamağından sürüklenir.",
+    "en": "Its two corners are typed in the view's properties, or a face is dragged by its control in the 3D view."
    },
-   "source": "sources.md#A127",
    "map": "behaviour-map.md §14"
   },
   {
    "id": "L09-20",
-   "objective": "2.2.e",
+   "objective": "K10.e",
    "q": {
     "tr": "Bir 3B görünümde kesit kutusunu açtınız. Kat planlarına ne olur?",
     "en": "You turned on the section box in one 3D view. What happens to the floor plans?"
@@ -579,15 +561,15 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Kesit kutusu 3B görünümün kendi özelliğidir (Extents, Properties paleti); model değişmez.",
-    "en": "The section box is a property of that 3D view (Extents, Properties palette); the model does not change."
+    "tr": "Kesit kutusu o 3B görünümün kendi özelliğidir; model değişmez.",
+    "en": "The section box is a property of that 3D view; the model does not change."
    },
    "source": "behaviour-map.md §14",
    "map": "behaviour-map.md §14"
   },
   {
    "id": "L09-21",
-   "objective": "2.2.f",
+   "objective": "K10.f",
    "q": {
     "tr": "Kamera aracında iki tıklama neyi belirler?",
     "en": "What do the two clicks of the Camera tool set?"
@@ -608,15 +590,14 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa: kamerayı yerleştirmek için tıklayın, sonra imleci hedefe götürüp tıklayın.",
-    "en": "The page: click to place the camera, then drag to the target and click."
+    "tr": "İlk tıklama kamerayı (gözü), ikincisi baktığı hedefi yerleştirir.",
+    "en": "The first click places the camera (the eye), the second the target it looks at."
    },
-   "source": "sources.md#A125",
    "map": "behaviour-map.md §14"
   },
   {
    "id": "L09-22",
-   "objective": "2.2.f",
+   "objective": "K10.f",
    "q": {
     "tr": "Perspektifsiz (dik izdüşümlü) bir kamera görünümü için ne yaparsınız?",
     "en": "What do you do for a camera view without perspective (orthographic)?"
@@ -625,69 +606,67 @@
     "tr": [
      "Önce kesit kutusunu açmak",
      "Bunun yerine bir görünüş kullanmak",
-     "Options Bar'da Perspective'i kaldırmak",
+     "Özelliklerinde Perspektif'i kaldırmak",
      "Görünümün ölçeğini 1:1 yapmak"
     ],
     "en": [
      "Turn on the section box first",
      "Use an elevation view instead of it",
-     "Clear Perspective on the Options Bar",
+     "Clear Perspective in its properties",
      "Set the view's scale to 1:1 exactly"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: Options Bar'da Perspective seçeneğini kaldırın.",
-    "en": "The page: on the Options Bar, clear the Perspective option."
+    "tr": "Perspektif kaldırılınca aynı kamera paralel izdüşümle çizilir.",
+    "en": "With Perspective cleared, the same camera is drawn in parallel projection."
    },
-   "source": "sources.md#A126",
    "map": "behaviour-map.md §14"
   },
   {
    "id": "L09-23",
-   "objective": "2.2.f",
+   "objective": "K10.f",
    "q": {
-    "tr": "BimApp yeni kamera görünümlerine nasıl ad verir?",
-    "en": "How does BimApp name new camera views?"
+    "tr": "Bu araç yeni kamera görünümlerine nasıl ad verir?",
+    "en": "How does this tool name new camera views?"
    },
    "options": {
     "tr": [
      "Ad vermez; siz yazmalısınız",
-     "3D View1, 3D View2, …",
-     "Camera A, Camera B",
+     "3B 1, 3B 2, …",
+     "Kamera A, Kamera B",
      "Bulunduğu katın adıyla"
     ],
     "en": [
      "It does not; you must type one",
-     "3D View1, 3D View2, …",
+     "3D 1, 3D 2, …",
      "Camera A, Camera B",
      "After the level"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: BimApp yeni görünüme 3D View1, 3D View2 vb. adlar verir.",
-    "en": "The page: BimApp names the new view 3D View1, 3D View2, and so on."
+    "tr": "Yeni kamera görünümü 3B altında \"3B 1\", sonra \"3B 2\" diye listelenir; adını değiştirebilirsiniz.",
+    "en": "A new camera view is listed under 3D as \"3D 1\", then \"3D 2\" and so on; you can rename it."
    },
-   "source": "sources.md#A125",
    "map": "behaviour-map.md §14"
   },
   {
    "id": "L09-24",
-   "objective": "2.2.f",
+   "objective": "K10.f",
    "q": {
     "tr": "Bir kamera hangi görünümde yerleştirilir?",
     "en": "In which view is a camera placed?"
    },
    "options": {
     "tr": [
-     "Plan, kesit ya da görünüşte",
+     "Bir katın kat planında",
      "Yalnız modelin 3B görünümünde",
      "Görünümlerin bir listesinde",
      "Alanın bir çizim görünümünde"
     ],
     "en": [
-     "A plan, section or elevation",
+     "A floor plan of a level",
      "Only a 3D view of the model",
      "A schedule of the views",
      "A drafting view of the area"
@@ -695,15 +674,14 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Sayfa: bir plan, kesit ya da görünüş görünümü açın.",
-    "en": "The page: open a plan, section, or elevation view."
+    "tr": "Kamera bir planda iki tıklamayla, katın yüksekliğinin 160 cm üstüne yerleştirilir.",
+    "en": "The camera is placed by two clicks in a plan, at the level's height plus 160 cm."
    },
-   "source": "sources.md#A125",
    "map": "behaviour-map.md §14"
   },
   {
    "id": "L09-25",
-   "objective": "2.2.g",
+   "objective": "K10.g",
    "q": {
     "tr": "Açıklama kırpması bir etiketin yalnız köşesine değiyor. Etiket nasıl çizilir?",
     "en": "The annotation crop touches only a corner of a tag. How is the tag drawn?"
@@ -724,28 +702,27 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa: açıklama kırpması bir açıklama elemanının herhangi bir parçasına değince onu bütünüyle kırpar.",
-    "en": "The page: the annotation crop fully crops annotation elements when it touches any portion of them."
+    "tr": "Not kırpması değdiği notu bütünüyle düşürür, hiçbir zaman bir parçasını değil.",
+    "en": "The annotation crop drops a whole note it touches, never a part of it."
    },
-   "source": "sources.md#A128",
    "map": "behaviour-map.md §15"
   },
   {
    "id": "L09-26",
-   "objective": "2.2.g",
+   "objective": "K10.g",
    "q": {
-    "tr": "Model kırpması neyi keser?",
-    "en": "What does the model crop region cut?"
+    "tr": "Kırpma kutusu (Kırpma) neyi keser?",
+    "en": "What does the crop box (Crop) cut?"
    },
    "options": {
     "tr": [
-     "Yalnız içinde görünen katları",
+     "İçinde görünen katları",
      "Hiçbir şeyi; yalnız kutu çizer",
      "Model ve ayrıntı elemanlarını",
      "Yalnız etiketleri, modeli asla"
     ],
     "en": [
-     "Only the levels shown in it",
+     "The levels shown in it",
      "Nothing; it only draws a box",
      "Model and detail elements",
      "Only the tags, never the model"
@@ -753,18 +730,17 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: model kırpması model elemanlarını ve ayrıntı elemanlarını kırpar.",
-    "en": "The page: the model crop region crops model elements and detail elements."
+    "tr": "Kırpma, model ve ayrıntı elemanlarını kutuda keser.",
+    "en": "Crop cuts model and detail elements at the box."
    },
-   "source": "sources.md#A128",
    "map": "behaviour-map.md §15"
   },
   {
    "id": "L09-27",
-   "objective": "2.2.g",
+   "objective": "K10.g",
    "q": {
-    "tr": "Hangi görünümde açıklama kırpması kırpma bölgeleri gösterildiğinde varsayılan olarak görünür?",
-    "en": "In which views does the annotation crop show by default when crop regions are shown?"
+    "tr": "Not kırpması hangi görünümlerde varsayılan olarak açıktır?",
+    "en": "In which views is the annotation crop on by default?"
    },
    "options": {
     "tr": [
@@ -782,15 +758,14 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: bağlı ve çerçeve görünümlerinde varsayılan olarak görünür; ana görünümlerde görünmez.",
-    "en": "The page: it displays by default in dependent and callout views, not in primary views."
+    "tr": "Ana görünümlerde kapalı, bağlılarda ve çerçevelerde açıktır.",
+    "en": "It is off in primary views and on in dependents and callouts."
    },
-   "source": "sources.md#A128",
    "map": "behaviour-map.md §15"
   },
   {
    "id": "L09-28",
-   "objective": "2.2.g",
+   "objective": "K10.g",
    "q": {
     "tr": "Perspektif bir kamera görünümünde açıklama kırpması var mıdır?",
     "en": "Does a perspective camera view have an annotation crop?"
@@ -799,85 +774,82 @@
     "tr": [
      "Hayır",
      "Evet, her zaman",
-     "Yalnız 1:50'de",
+     "1:50 ve daha büyük ölçekte",
      "Yalnız bağlıysa"
     ],
     "en": [
      "No",
      "Yes, always",
-     "Only at 1:50",
+     "At 1:50 and larger",
      "Only if dependent"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Sayfa: perspektif 3B görünümler açıklama kırpmasını desteklemez.",
-    "en": "The page: perspective 3D views do not support the annotation crop region."
+    "tr": "Perspektif bir kameranın not kırpması yoktur.",
+    "en": "A perspective camera has no annotation crop."
    },
-   "source": "sources.md#A128",
    "map": "behaviour-map.md §15"
   },
   {
    "id": "L09-29",
-   "objective": "2.2.h",
+   "objective": "K10.h",
    "q": {
-    "tr": "Bir planı Duplicate ile çoğaltıyorsunuz. Kopyada etiketler ve ölçüler olur mu?",
-    "en": "You duplicate a plan with Duplicate. Are tags and dimensions in the copy?"
+    "tr": "Bir planı Kopyala (yalnız görünüm) ile çoğaltıyorsunuz. Kopyada etiketler ve ölçüler olur mu?",
+    "en": "You duplicate a plan with Duplicate (view only). Are tags and dimensions in the copy?"
    },
    "options": {
     "tr": [
      "Evet, hepsi kopyalanır",
-     "Yalnız ölçüler kopyalanır",
+     "Ölçüler gelir, etiketler gelmez",
      "Yalnız etiketler kopyalanır",
      "Hayır; onlarsız kopyalanır"
     ],
     "en": [
      "Yes, all of them come along",
-     "Only the dimensions come",
+     "The dimensions, not the tags",
      "Only the tags come along",
      "No; it comes without them"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa: görünümün tam bir kopyası, açıklama ve ayrıntı elemanları olmadan yapılır.",
-    "en": "The page: an exact duplicate is created, without the annotation and detailing items."
+    "tr": "Yalnız görünüm, görünümün ayarlarını açıklamaları olmadan kopyalar.",
+    "en": "View only copies the view's settings, without its annotation."
    },
-   "source": "sources.md#A129",
    "map": "behaviour-map.md §16"
   },
   {
    "id": "L09-30",
-   "objective": "2.2.h",
+   "objective": "K10.h",
    "q": {
     "tr": "Notlarıyla bir kopya istiyorsunuz; sonra iki görünüm bağımsız kalmalı. Hangisi?",
     "en": "You want a copy with its notes; afterwards the two views should be independent. Which one?"
    },
    "options": {
     "tr": [
-     "Duplicate",
-     "Copy to Clipboard",
-     "Duplicate with Detailing",
-     "Duplicate as a Dependent"
+     "Kopyala (yalnız görünüm)",
+     "Panoya al",
+     "Kopyala (notlarıyla)",
+     "Bağlı kopya"
     ],
     "en": [
-     "Duplicate",
-     "Copy to Clipboard",
-     "Duplicate with Detailing",
-     "Duplicate as a Dependent"
+     "Duplicate (view only)",
+     "Copy to clipboard",
+     "Duplicate (with annotation)",
+     "Dependent copy"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "With Detailing açıklama ve ayrıntı elemanlarını da kopyalar; bağlı kopya bağlı kalır.",
-    "en": "With Detailing also copies the annotation and detailing elements; a dependent stays linked."
+    "tr": "Notlarıyla açıklamaları da kopyalar ve kopya bağımsızdır; bağlı kopya bağlı kalır.",
+    "en": "With annotation also copies the notes, and the copy is independent; a dependent copy stays linked."
    },
-   "source": "sources.md#A129",
    "map": "behaviour-map.md §16"
   },
   {
    "id": "L09-31",
-   "objective": "2.2.h",
+   "objective": "K10.h",
    "q": {
     "tr": "Bağlı bir görünümün ana görünümünün ölçeğini değiştiriyorsunuz. Bağlıya ne olur?",
     "en": "You change the scale of a dependent view's primary. What happens to the dependent?"
@@ -898,44 +870,42 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: bağlı görünümler ana görünümle ve öteki bağlılarla eşzamanlı kalır.",
-    "en": "The page: dependent views remain synchronous with the primary view and all other dependents."
+    "tr": "Bağlı kopya ana görünümünün ayarlarını paylaşır; bu yüzden yeni ölçeği izler.",
+    "en": "A dependent shares its primary's settings, so it follows the new scale."
    },
-   "source": "sources.md#A130",
    "map": "behaviour-map.md §16"
   },
   {
    "id": "L09-32",
-   "objective": "2.2.h",
+   "objective": "K10.h",
    "q": {
-    "tr": "BimApp bir görünümün çoğaltma seçeneklerine nereden ulaşırsınız?",
-    "en": "In BimApp, where do you reach a view's duplicate options?"
+    "tr": "Bu araçta bir görünümün kopyalama seçeneklerine nereden ulaşırsınız?",
+    "en": "In this tool, where do you reach a view's duplicate options?"
    },
    "options": {
     "tr": [
-     "Project Browser'da sağ tık, Duplicate View",
-     "File › Export, görünümün adı altında",
-     "Modify › Copy, görünüm seçiliyken",
-     "Properties › Scale, görünümün sınırlarında"
+     "Proje ağacında görünümün … menüsü",
+     "PDF indir, görünümün adı altında",
+     "Görünüm seçiliyken Panoya al",
+     "Görünümün özelliklerinde, ölçeğin altında"
     ],
     "en": [
-     "Project Browser: right-click it, Duplicate View",
-     "File › Export, under the name of the view",
-     "Modify › Copy, with the view title selected",
-     "Properties › Scale, under the extents of the view"
+     "The project tree: the view's … menu",
+     "Download PDF, under the name of the view",
+     "Copy to clipboard, with the view selected",
+     "The view's properties, under its scale"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Sayfa: Project Browser'da görünüm başlığına sağ tıklayıp Duplicate View'a tıklayın.",
-    "en": "The page: right-click the view title in the Project Browser and click Duplicate View."
+    "tr": "Proje ağacında görünümün yanındaki küçük menü (…) üç kopyalamayı tutar.",
+    "en": "The small menu (…) next to a view in the project tree holds the three duplicates."
    },
-   "source": "sources.md#A129",
    "map": "behaviour-map.md §16"
   },
   {
    "id": "L09-33",
-   "objective": "2.2.g",
+   "objective": "K10.g",
    "kind": "scenario",
    "q": {
     "tr": "Uzun bir kat planı bir paftaya sığmıyor. Plan aynı ölçek ve notlarla iki parçada basılmalı; ölçek sonra değişirse ikisi de değişmeli. Ne yaparsınız?",
@@ -960,12 +930,11 @@
     "tr": "Bağlılar ana görünümle eşzamanlıdır; kırpma her birinin parçasını sınırlar (dersin akıl yürütmesi).",
     "en": "Dependents stay synchronous with the primary; the crop limits each one's part (the lesson's reasoning)."
    },
-   "source": "sources.md#A130; sources.md#A128",
    "map": "behaviour-map.md §16"
   },
   {
    "id": "L09-34",
-   "objective": "2.2.c",
+   "objective": "K10.c",
    "kind": "scenario",
    "q": {
     "tr": "Her projede aynı olan standart bir parapet ayrıntınız var; modellemeye değmez. Planda nerede uygulandığını göstermek istiyorsunuz. Ne yaparsınız?",
@@ -987,10 +956,9 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Çizim görünümü modele bağlı olmayan ayrıntılar içindir; Reference Other View ona başvurur (dersin akıl yürütmesi).",
-    "en": "A drafting view is for details not tied to the model; Reference Other View points to it (the lesson's reasoning)."
+    "tr": "Çizim görünümü modele bağlı olmayan ayrıntılar içindir; başvuru çerçevesi onu gösterir (dersin akıl yürütmesi).",
+    "en": "A drafting view is for details not tied to the model; a reference callout points to it (the lesson's reasoning)."
    },
-   "source": "sources.md#A121; sources.md#A123",
    "map": "behaviour-map.md §13"
   }
  ]

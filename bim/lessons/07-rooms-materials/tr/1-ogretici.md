@@ -3,7 +3,7 @@ lesson: 07-rooms-materials
 kind: tutorial
 lang: tr
 title: "Aralarında duvar olmayan iki mahal, ve malzemeler"
-objectives: [2.4.d, 1.7.d, 2.4.b]
+objectives: [K12.d, K07.d, K12.b]
 minutes: 40
 tool: bim.compu.tr
 ---
@@ -14,7 +14,7 @@ Bu derste duvarları dışta sıvalı, içte alçı levha kaplı 10 × 6 metreli
 katmanı başka bir malzeme alıyor. İçinde, aralarında duvar değil yalnız bir mahal ayırma çizgisi olan bir salon ve
 bir mutfak yapıyorsunuz. Son olarak kendi tipindeki bir kapı ahşap malzeme alıyor.
 
-Ölçülere uyun: ayna görevi (5-ayna-gorevi.md) mahallerin alanlarını ve malzemeleri denetler.
+Ölçülere uyun: en sonda modeli dışa aktaracaksınız ve ders dosyası denetimi mahallerin alanlarını ve malzemeleri okur.
 
 Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 40 dakika.
 
@@ -35,13 +35,6 @@ altındaki **Malzemeler**'de projenin malzemelerini görürsünüz: **Beton**, *
 Yalnız o katman değişti: duvarın dışı hâlâ sıva. Bir malzeme bütün bir elemanın ya da onun bir parçasının olabilir;
 katmanlı bir duvarda her katman bir parçadır.
 
-> **BimApp bunun adı…** malzemeyi eleman parametresiyle vermek. Vendor üç durum sayar: bir örnek malzeme
-> parametresi Properties paletinde değişir; bir tip malzeme parametresi *Edit Type*'tan sonra; ve "If the material is
-> a physical parameter : (for example, if the element is wall)" tipin *Structure*'ını (*Edit Assembly*) açıp o
-> katmanın *Material* sütununu değiştirirsiniz. Malzeme *Material Browser*'da seçilir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 3. Duvarlar
 
 1. **Duvar**'ı, **Dikdörtgen** kipini, **Duvar: L07-WALL** tipini seçin.
@@ -58,14 +51,6 @@ katmanlı bir duvarda her katman bir parçadır.
    çünkü mahal ayırma çizgisi bir duvar gibi mahalleri sınırlar; ama duvar değildir ve kalınlığı yoktur.
 4. **Mahal**'i seçin ve (800, 300)'e tıklayın. Yeni mahalin **Numara**'sı kendiliğinden `2`'dir; **Ad**'ını `Mutfak`
    yapın. **Alan**'ı yaklaşık **22,42 m²**: (988,5 − 600) × 577 cm. İki mahal ilkini tamamlar.
-
-> **BimApp bunun adı…** *Room Separation Line* (Architecture sekmesi › Room & Area › Room açılır listesi). "When
-> room-bounding elements do not exist at the desired boundary of a room" kullanılır; "Room separation lines are
-> room-bounding." Alanda zaten bir oda varsa sınırları yeni çizgiye uyar. Vendor örneği: bir salonun içinde,
-> araya duvar istenmeyen bir yemek bölümü.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
 
 ## 5. Çizgiyi taşıyın ve geri alın
 
@@ -89,19 +74,13 @@ Kapının malzemesi bir tip değeridir: **L07-DOOR**'un bütün kapıları ahşa
 araçta kapıların, pencerelerin, kolonların, merdivenlerin, rampaların ve korkulukların hazır malzemeleri hep tip
 parametresidir; bir elemana başka malzeme vermek için ona başka bir tip verin.
 
-> **BimApp bunun adı…** bir malzeme tip parametresi: *Edit Type*, sonra *Materials and Finishes* altındaki
-> parametre, *Material Browser*'dan bir malzeme. Bir ailenin içinde malzemeler aile parametrelerine bağlanır ve o
-> parametrenin örnek mi tip mi olacağını siz seçersiniz. Yeni bir malzeme *Material Browser*'da yapılır (Manage
-> sekmesi › *Materials*); Vendor benzer birini çoğaltmayı önerir.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-
 ## 7. Kaydedin ve IFC4 indirin
 
 **Kaydet**, **IFC indir**. IFC dosyasında duvar tipinin katman kümesi Sıva, Tuğla ve Alçı levhayı sayar; kapı tipi
 Ahşabı taşır; iki mahal alanlarını taşır. Ayırma çizgisinin kendisi yazılmaz: onun değiştirdiği, mahallerin
-alanlarıdır.
+alanlarıdır. Dosyayı ders dosyası denetimi sayfasına bırakın (`app/check/?lesson=07`): iki mahalin alanlarını (çizgi
+6 m'de), iç katmanın Alçı levhasını ve kapının Ahşabını okur, henüz uyuşmayanları listeler. Dosya bilgisayarınızdan
+çıkmaz.
 
 ## Ne öğrendiniz
 
@@ -109,5 +88,4 @@ alanlarıdır.
 - Burada ikisi de tip değeridir: değiştirmek o tipin bütün elemanlarını değiştirir.
 - Mahal ayırma çizgisi duvar olmayan yerde mahalleri sınırlar; taşımak iki mahali birden değiştirir.
 
-Sırada: tarifler (2-nasil-yapilir.md), parametreler (3-basvuru.md), neden (4-aciklama.md), ayna görevi
-(5-ayna-gorevi.md).
+Sırada: tarifler (2-nasil-yapilir.md), parametreler (3-basvuru.md) ve neden (4-aciklama.md).

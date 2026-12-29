@@ -3,7 +3,7 @@ lesson: 05-columns-edit
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: aile yükle, kolon yerleştir, kopyala, döndür, taşı"
-objectives: [2.4.a, 1.5.c, 1.8.a]
+objectives: [K12.a, K05.c, K08.a]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -51,11 +51,3 @@ donatıların **Dönüş**'ü de onunla değişir.
 
 Seçin › **Taşı** › bir başlangıç noktasına tıklayın › yönü gösterin › uzaklığı yazın › Enter. Yanlış bir taşıma:
 **Geri al** (Ctrl+Z). Tam bir yer: **Biçim** bloğunda yazın (**Yer**, x ve y).
-
-> **BimApp bunun adı…** *Load Family*; *Column: Architectural*; Modify sekmesinde *Move*, *Copy* (*Multiple* ile),
-> *Rotate* (*Angle* ile).
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

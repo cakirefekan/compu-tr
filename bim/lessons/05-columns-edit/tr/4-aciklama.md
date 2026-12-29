@@ -3,7 +3,7 @@ lesson: 05-columns-edit
 kind: explanation
 lang: tr
 title: "Aileler neden yüklenir? Yeniden çizmek yerine neden kopyalanır?"
-objectives: [2.4.a, 2.4.b, 1.5.c, 1.8.a]
+objectives: [K12.a, K12.b, K05.c, K08.a]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -13,31 +13,27 @@ tool: bim.compu.tr
 ## İki tür aile, iki tür karar
 
 Duvar şantiyede yapılır: tuğla tuğla, katman katman, yerinde. Belli kesitte bir kolon, bir kapı, bir pencere, bir
-masa ise ürüne daha yakındır: biri biçimlerine bir kez karar vermiştir, proje onları kullanır. BIM programları bu
-farkı korur. Duvarlar, döşemeler, çatılar, kat seviyeleri ve akslar **sistem aileleridir**: program onları nasıl
+masa ise ürüne daha yakındır: biri biçimlerine bir kez karar vermiştir, proje onları kullanır. Bir BIM modeli bu
+farkı korur. Duvarlar, döşemeler, çatılar, kat seviyeleri ve akslar **sistem aileleridir**: araç onları nasıl
 yapacağını bilir, her projede vardır, siz yalnız yeni tipler yaparsınız. Kapılar, pencereler, kolonlar ve mobilya
 **yüklenebilir ailelerdir**: biçimleri projenin dışında, bir kitaplıkta tanımlıdır ve proje yalnız gerekenleri alır.
-Vendor sayfası (sources.md A36) aynı çizgiyi çizer: yüklenebilir aileler "created in external RFA files",
-sistem aileleri önceden tanımlıdır.
 
 Yüklemenin bir bedeli ve bir yararı vardır. Proje küçük kalır, kitaplık tipindeki her kolon aynıdır; ama
 yüklenmemiş bir aile yerleştirilemez. Kolon aracı bu yüzden projede hiç kolon ailesi yoksa sizin yerinize bir tane
 yükler: küçük bir kolaylık, ama düşünce aynıdır.
 
-Üçüncü tür, **yerinde aile**, tek bir proje için modellenen, tek tipli bir aileye sahip tek seferlik bir elemandır
-(A36). Tuhaf bir eleman için işe yarar, alışkanlık olunca zarar verir: tekrar etmez, tiplerin hiçbir yararı ona
+Üçüncü tür, **yerinde aile**, tek bir proje için modellenen, tek tipli bir aileye sahip tek seferlik bir elemandır. Tuhaf bir eleman için işe yarar, alışkanlık olunca zarar verir: tekrar etmez, tiplerin hiçbir yararı ona
 uygulanmaz. Bu araç onu bilerek dışarıda bırakır.
 
 ## Neden aks, sonuç kolon
 
 Taşıyıcı aks düzeni açıklıklar hakkında bir karardır: burada bir yönde 5 m, öteki yönde 6 m. Kolonlar kesişimlere
 oturur, çünkü yüklerin nereden ineceğini aks düzeni söyler. Araç bu yüzden kesişimleri yakalar, IFC'nin kolon
-varlığı bu yüzden "often is aligned with a structural grid intersection" diye tanımlanır (sources.md C27), ve ayna
-görevi bu yüzden kolonların mutlak koordinatlarını değil aralarındaki uzaklıkları denetler: arazide başka bir yere
+varlığı bu yüzden "often is aligned with a structural grid intersection" diye tanımlanır, ve ders
+dosyası denetimi bu yüzden kolonların mutlak koordinatlarına değil aralarındaki uzaklıklara bakar: arazide başka bir yere
 taşınmış bir model yine doğrudur.
 
-BimApp bir kolon aksı taşınınca onu izleyebilir (*Moves With Grids*, A42); aracın kolonu da öyle (**Akslarla
-taşınır**, başlangıçta açık): karar akstır, kolon onu izler. Aks düzeltilince yerinde kalması gereken bir kolonda
+Bir kolon aksı taşınınca onu izleyebilir (**Akslarla taşınır**, başlangıçta açık): karar akstır, kolon onu izler. Aks düzeltilince yerinde kalması gereken bir kolonda
 kapatın.
 
 ## Kopya kararı da yanında taşır

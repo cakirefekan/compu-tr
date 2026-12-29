@@ -3,7 +3,7 @@ lesson: 14-sheets
 kind: how-to
 lang: tr
 title: "Paftalar: nasıl yapılır"
-objectives: [3.6.a, 3.6.b]
+objectives: [K18.a, K18.b]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -69,5 +69,3 @@ için özelliklerinde **Pafta listesinde görünür**'ü kaldırın; **TXT olara
 Bir paftada **PDF…**: paftaları işaretleyin (**Hepsini seç**), seçimi **Farklı kaydet…** ile takım
 olarak saklayın, **Tek dosya** ya da **Ayrı dosyalar** (bir zip, her biri numara-ad adlı), **PDF ver**.
 
-> **BimApp bunun adı…** File sekmesi › Export › PDF; "Combine selected views and sheets into a single PDF file" ile
-> tek dosya; ayrı dosyaların adı başlangıçta "<SheetNumber>-<SheetName>". https://example.invalid/removed-link

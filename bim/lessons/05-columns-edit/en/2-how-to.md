@@ -3,7 +3,7 @@ lesson: 05-columns-edit
 kind: how-to
 lang: en
 title: "How to: load a family, place columns, copy, rotate, move"
-objectives: [2.4.a, 1.5.c, 1.8.a]
+objectives: [K12.a, K05.c, K08.a]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -50,11 +50,3 @@ is 90°). Or, after the centre, type an angle and press Enter: the selection tur
 
 Select › **Move** › click a start point › point the direction › type the distance › Enter. A wrong move: **Undo**
 (Ctrl+Z). An exact position: type it in the **Shape** block (**Location**, x and y).
-
-> **In BimApp this is called…** *Load Family*; *Column: Architectural*; *Move*, *Copy* (with *Multiple*), *Rotate*
-> (with *Angle*) on the Modify tab.
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link
-> https://example.invalid/removed-link

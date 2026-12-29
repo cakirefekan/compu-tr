@@ -3,7 +3,7 @@ lesson: 12-dimensions-details
 kind: how-to
 lang: tr
 title: "Nasıl yapılır: ölçüler, kilit ve EQ, ölçü tipleri, uzatma çizgileri, ayrıntı öğeleri"
-objectives: [3.3.a, 3.3.b, 3.3.c, 3.3.d, 3.5]
+objectives: [K15.a, K15.b, K15.c, K15.d, K17]
 minutes: 10
 tool: bim.compu.tr
 ---
@@ -20,8 +20,7 @@ grubundadır.
 
 ## Görünümün yatayı ya da düşeyi boyunca ölçü
 
-**Ölçü ▸ doğrusal** › iki başvuru › yerleştirin. Başvuruları hangisine dikse yatay ya da düşey boyunca ölçer (bizim
-kuralımız).
+**Ölçü ▸ doğrusal** › iki başvuru › yerleştirin. Başvuruları hangisine dikse yatay ya da düşey boyunca ölçer.
 
 ## Bir açıyı, yarıçapı, çapı ölçün
 

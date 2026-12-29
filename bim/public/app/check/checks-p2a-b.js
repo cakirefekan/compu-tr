@@ -1,4 +1,4 @@
-// Checks for the mirror tasks of lessons 11, 12 and 13 (bim/lessons/11-text-tags, 12-dimensions-details,
+// Checks for the tasks of lessons 11, 12 and 13 (bim/lessons/11-text-tags, 12-dimensions-details,
 // 13-schedules). Pure JS, no DOM: runs in node (each lesson's check.mjs) and in the browser (check/index.html, through
 // lessons.js), with the shape of ifccheck.js's checks: {ok, results: [{id, ok, severity, msg: {tr, en}}], facts}.
 //
@@ -11,23 +11,23 @@
 //   checkScheduleLesson(text, expect) -> whichFile, then checkSchedule; a lesson with two files is passed when each
 //                                   of its files passes
 //   wallLines(step)              -> every wall's axis as a plan line in cm, with its type's name
-//   checkMirror12(text, expect)  -> lesson 12's IFC4 check: six parallel walls of a type, equally spaced, one span
+//   checkTask12(text, expect)  -> lesson 12's IFC4 check: six parallel walls of a type, equally spaced, one span
 //                                   typed, one locked distance
 //   checkLessonP2aB(text, expect) -> the check for expect.lesson (IFC or delimited text)
-//   MIRROR_11, MIRROR_12, MIRROR_13 -> what each mirror task asks for (the lessons' expect.json hold the same values;
-//                                   bim/tests/lesson-p2a-b-checks.test.mjs keeps them equal)
+//   TASK_11, TASK_12, TASK_13 -> what each task asks for (the check page and each lesson's check.mjs
+//                                   use these; bim/tests/lesson-p2a-b-checks.test.mjs)
 //   report(result, lang)         -> plain text, one line per check (ifccheck.js)
 //
-// What another program writes in a schedule export beyond the options its export dialog names (extra title rows,
-// units after numbers, heading words in another language) was not confirmed on a page, so the reader is lenient: the
+// Schedule exports differ (extra title rows, units after numbers, heading words in another language), so the reader
+// is lenient: the
 // heading row is found by its words; a column whose heading is not found is found by its values (a warning); rows
 // with one filled cell (a title, a group header or footer) are skipped (a warning). Lengths are compared in whichever
 // of mm, cm or m the file uses.
 //
 // IFC attribute positions (0-based here; the documentation counts from 1) were read on 2026-12-28 in the IFC4 ADD2 TC1
-// documentation, standards.buildingsmart.org (lesson 12's sources.md, rows C201-C206). The schedule export's options
-// (field delimiter tab, space, comma or semicolon; text qualifier single quote, double quote or none; one header row)
-// are those of the other program's help page on exporting a schedule (lesson 11's sources.md, row A218).
+// documentation, standards.buildingsmart.org (bim/docs/ifc-map.md). The reader takes the usual options of a
+// delimited text export (field delimiter tab, space, comma or semicolon; text qualifier single quote, double quote or
+// none; one header row), the tool's own schedule export among them.
 //
 // This file is part of the tool's site: it never names a particular program (bim/tests/brand.test.mjs).
 import { readStep, ifcModel, report } from "./ifccheck.js";
@@ -301,7 +301,7 @@ export function wallLines(step) {
 
 // ---------- lesson 12: equal spacing, a typed span, a locked distance ----------
 
-export const MIRROR_12 = {
+export const TASK_12 = {
   lesson: "12-dimensions-details",
   wallType: "L12-WALL",
   walls: 6,
@@ -309,7 +309,7 @@ export const MIRROR_12 = {
   locked: 100,
   tolerance: 1,
 };
-export function checkMirror12(text, expect = MIRROR_12) {
+export function checkTask12(text, expect = TASK_12) {
   const results = [], facts = {};
   let step;
   try { step = readStep(text); } catch (e) { return finish([item("read", false, "error", "Dosya okunamadı: " + e.message, "The file could not be read: " + e.message)], facts); }
@@ -360,7 +360,7 @@ const H = {
   width: ["Width", "Genişlik"],
   count: ["Count", "Adet"],
 };
-export const MIRROR_11 = {
+export const TASK_11 = {
   lesson: "11-text-tags",
   files: [
     { file: "doors", title: { tr: "L11 kapı listesi", en: "L11 door schedule" },
@@ -373,7 +373,7 @@ export const MIRROR_11 = {
       hints: { rows: { tr: "Mahal numaralarını mahal etiketlerinde 101 ve 102 yaptınız mı?", en: "Did you make the room numbers 101 and 102 in their room tags?" } } },
   ],
 };
-export const MIRROR_13 = {
+export const TASK_13 = {
   lesson: "13-schedules",
   files: [
     { file: "doors", title: { tr: "L13 kapı listesi (özet)", en: "L13 door schedule (summary)" }, ordered: true,
@@ -392,8 +392,8 @@ export const MIRROR_13 = {
   ],
 };
 
-const CHECK = { "11-text-tags": checkScheduleLesson, "12-dimensions-details": checkMirror12, "13-schedules": checkScheduleLesson };
-export const MIRRORS_P2A_B = { "11-text-tags": MIRROR_11, "12-dimensions-details": MIRROR_12, "13-schedules": MIRROR_13 };
+const CHECK = { "11-text-tags": checkScheduleLesson, "12-dimensions-details": checkTask12, "13-schedules": checkScheduleLesson };
+export const TASKS_P2A_B = { "11-text-tags": TASK_11, "12-dimensions-details": TASK_12, "13-schedules": TASK_13 };
 export function checkLessonP2aB(text, expect) {
   const f = CHECK[expect?.lesson];
   if (!f) throw new Error("no check for lesson " + expect?.lesson);

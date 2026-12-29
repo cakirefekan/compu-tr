@@ -8,8 +8,7 @@
 //   optionOrder(seed, id, n)     -> the order the options of question id are shown in for a round (a permutation of
 //                                   0 … n-1, the same for the same seed): options are shuffled, so the stored position
 //                                   of the right answer is no cue (facts review P4); answers are kept as stored indexes
-//   minutesFor(n)                -> the time offered by default: one minute per question (our own rule; the page does
-//                                   not claim to know the real exam's time or length)
+//   minutesFor(n)                -> the time offered by default: one minute per question (our own rule)
 //   score(bank, ids, answers)    -> {correct, total, domains: {name: {correct, total}}, objectives: {...}, wrong: [ids]}
 // Proportion: every objective weighs the same (the objectives record gives no weights), so a domain's share of a
 // short exam is its share of the objectives.

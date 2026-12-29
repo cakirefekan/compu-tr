@@ -1,13 +1,13 @@
 {
  "lesson": "08-modify-tools",
  "note": {
-  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (28 Aralık 2026'da açılan Vendor sayfası) ya da behaviour-map.md'nin bir bölümüdür; 'map' ilgili behaviour-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar. Cevabı sayfanın ötesine geçen bir soru bunu 'why' içinde söyler.",
-  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 28 December 2026) or a section of behaviour-map.md; 'map' is the related section of behaviour-map.md. Questions marked 'scenario' test several ideas together. A question whose answer goes beyond the page says so in its 'why'."
+  "tr": "Sorular aracın davranışına ve genel BIM kavramlarına dayanır ve yazılımsız cevaplanır. 'source' (verildiyse) ve 'map', aracın kuralını yazan behaviour-map.md ya da ifc-map.md bölümüdür. 'scenario' işaretli sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about the tool's behaviour and general BIM ideas, and are answered without the software. 'source' (where given) and 'map' are the section of behaviour-map.md or ifc-map.md that states the tool's rule. Questions marked 'scenario' test several ideas together."
  },
  "questions": [
   {
    "id": "L08-01",
-   "objective": "1.8.b",
+   "objective": "K08.b",
    "q": {
     "tr": "İki duvar çapraz kesişiyor. Köşeye kırp/uzat ile hangi parçaların kalacağını ne belirler?",
     "en": "Two walls cross each other. With trim/extend to corner, what decides which parts are kept?"
@@ -28,15 +28,14 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa her kipte kalacak parçaya tıklamanızı ister.",
-    "en": "The page asks you to click the part of the element to be retained."
+    "tr": "Her kipte kalacak parçaya tıklarsınız; araç hangi kolları istediğinizi başka türlü bilemez.",
+    "en": "In every mode you click the part to keep; the tool cannot otherwise know which arms you want."
    },
-   "source": "sources.md#A101",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-02",
-   "objective": "1.8.b",
+   "objective": "K08.b",
    "q": {
     "tr": "Altı iç duvarı tek bir dış duvara kadar uzatmak istiyorsunuz. En az tıklamayla hangi kip?",
     "en": "You want to extend six inner walls up to one exterior wall. Which mode needs the fewest clicks?"
@@ -60,12 +59,11 @@
     "tr": "Çok elemana kipi bir sınır alır, sonra birçok elemanı ona getirir.",
     "en": "The multiple mode takes one boundary and then brings many elements to it."
    },
-   "source": "sources.md#A101",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-03",
-   "objective": "1.8.b",
+   "objective": "K08.b",
    "q": {
     "tr": "Çok elemana kırp/uzat'ta duvarları bir seçim kutusuyla seçiyorsunuz. Sınırı kesen duvarların hangi parçaları kalır?",
     "en": "In trim/extend multiple you select the walls with a selection box. Which parts of the walls that cross the boundary are kept?"
@@ -86,15 +84,14 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfaya göre seçime başladığınız yanda kalan parçalar korunur.",
-    "en": "By the page, the parts on the side where you began the selection are retained."
+    "tr": "Aracın kuralı: kutuya başladığınız yandaki parçalar kalır.",
+    "en": "The tool's rule: the parts on the side where you began the box are kept."
    },
-   "source": "sources.md#A101",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-04",
-   "objective": "1.8.b",
+   "objective": "K08.b",
    "q": {
     "tr": "Bir duvar sınıra hiç varmıyor (kısa kalmış). Tek elemana kırp/uzat ne yapar?",
     "en": "A wall stops short of the boundary. What does trim/extend single do?"
@@ -118,12 +115,11 @@
     "tr": "Kip adı gibi bir elemanı bir sınıra kırpar ya da uzatır.",
     "en": "As its name says, the mode trims or extends one element to a boundary."
    },
-   "source": "sources.md#A101",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-05",
-   "objective": "1.8.c",
+   "objective": "K08.c",
    "q": {
     "tr": "Hizala aracında ilk tıkladığınız eleman nedir?",
     "en": "In the Align tool, what is the first element you click?"
@@ -144,15 +140,14 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa önce başvuru elemanını seçmeyi söyler; ikinci tıklanan ona hizalanır.",
-    "en": "The page says to select the reference element first; the next one is aligned to it."
+    "tr": "Önce başvuru seçilir; ikinci tıklanan eleman ona hizalanır.",
+    "en": "The reference is selected first; the element clicked next is aligned to it."
    },
-   "source": "sources.md#A102",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-06",
-   "objective": "1.8.c",
+   "objective": "K08.c",
    "q": {
     "tr": "Hizalarken Lock seçiliydi. Sonra başvuru aksını taşıyorsunuz. Duvara ne olur?",
     "en": "Lock was selected while aligning. Later you move the reference grid. What happens to the wall?"
@@ -176,12 +171,11 @@
     "tr": "Lock elemanlar arasına bir kısıt koyar; hizalı kalırlar.",
     "en": "Lock applies a constraint between the elements; they stay aligned."
    },
-   "source": "sources.md#A102",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-07",
-   "objective": "1.8.c",
+   "objective": "K08.c",
    "q": {
     "tr": "Bir duvarın ucunu (ortasını değil) bir başvuruya hizalıyorsunuz. Ne olur?",
     "en": "You align a wall's end (not its centre) to a reference. What happens?"
@@ -202,15 +196,14 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: uçları hizalamak duvarların boyunu uzatır; ortaları hizalamak onları taşır.",
-    "en": "The page: aligning ends extends the walls' lengths; aligning centres moves them."
+    "tr": "Uçları hizalamak duvarın boyunu değiştirir; ortasını hizalamak onu taşır.",
+    "en": "Aligning an end changes the wall's length; aligning its centre moves it."
    },
-   "source": "sources.md#A102",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-08",
-   "objective": "1.8.c",
+   "objective": "K08.c",
    "q": {
     "tr": "Sayısal ötelemede bir duvarın hangi yana öteleneceğini ne belirler?",
     "en": "In numerical offset, what decides to which side a wall is offset?"
@@ -234,70 +227,67 @@
     "tr": "Değer artı olmalıdır; önizleme imlecin olduğu yanda görünür.",
     "en": "The value must be positive; the preview shows on the side where the cursor is."
    },
-   "source": "sources.md#A103",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-09",
-   "objective": "1.8.c",
+   "objective": "K08.c",
    "q": {
     "tr": "Bir duvarın aslını yerinde bırakıp 2 m ötesinde bir kopyasını istiyorsunuz. Ötele'de neyi seçersiniz?",
     "en": "You want to keep a wall and get a copy 2 m away. What do you choose in Offset?"
    },
    "options": {
     "tr": [
-     "Lock",
-     "Multiple",
+     "Kilitle",
+     "Zincir",
      "Hiçbiri",
-     "Copy"
+     "Kopya"
     ],
     "en": [
      "Lock",
-     "Multiple",
+     "Chain",
      "Nothing",
      "Copy"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Ötelenmiş kopya için Options Bar'da Copy seçilir; yoksa duvar taşınır.",
-    "en": "For an offset copy, Copy is selected on the Options Bar; otherwise the wall moves."
+    "tr": "Ötelenmiş bir kopya için araç seçeneklerinde Kopya işaretlenir; yoksa duvar taşınır.",
+    "en": "For an offset copy, Copy is ticked in the tool options; otherwise the wall moves."
    },
-   "source": "sources.md#A103",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-10",
-   "objective": "1.8.d",
+   "objective": "K08.d",
    "q": {
-    "tr": "Mirror - Pick Axis ile ekseni nereye koyabilirsiniz?",
-    "en": "With Mirror - Pick Axis, what can you use as the axis?"
+    "tr": "Aynala ▸ eksen seç ile ekseni nereden alırsınız?",
+    "en": "With Mirror ▸ pick axis, what can you use as the axis?"
    },
    "options": {
     "tr": [
      "Yalnız bir aks çizgisi, başka bir şey değil",
      "Bir odanın sınır çizgisi",
-     "İmlecin tuttuğu çizgi ya da reference plane",
+     "Görünümde zaten olan bir çizgi",
      "Görünümdeki herhangi bir boş yer"
     ],
     "en": [
      "Only a grid line, nothing else",
      "The boundary line of a room",
-     "A line or reference plane",
+     "A line already in the view",
      "Any empty place in the view"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa yalnız imlecin tutabildiği bir çizgi ya da reference plane seçilebileceğini söyler.",
-    "en": "The page says you pick only a line or a reference plane that the cursor can snap to."
+    "tr": "Eksen seç, var olan bir çizgiyi (aks, duvar çizgisi, ayırma ya da ayrıntı çizgisi) alır; boş yerde eksen çiz kullanılır.",
+    "en": "Pick axis takes a line that is already there (a grid, a wall's line, a separation or detail line); for empty space you draw the axis."
    },
-   "source": "sources.md#A104",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-11",
-   "objective": "1.8.d",
+   "objective": "K08.d",
    "q": {
     "tr": "Aynalanacak yerde hiçbir çizgi yok. Ne yaparsınız?",
     "en": "There is no line where the mirror axis should be. What do you do?"
@@ -305,28 +295,27 @@
    "options": {
     "tr": [
      "Önce eksen boyunca bir duvar çizip onu seçersiniz",
-     "Mirror - Draw Axis ile geçici eksen çizersiniz",
+     "Aynala ▸ eksen çiz ile geçici bir eksen çizersiniz",
      "Çizgi olmadan hiç aynalayamazsınız",
      "Bunun yerine önce kopyalayıp sonra döndürürsünüz"
     ],
     "en": [
      "Draw a wall along the axis first, then pick it",
-     "Use Mirror - Draw Axis for a temporary axis",
+     "Use Mirror ▸ draw axis for a temporary axis",
      "You cannot mirror at all without a line",
      "Copy and then rotate the elements instead"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Draw Axis geçici bir ayna ekseni çizdirir.",
-    "en": "Draw Axis lets you sketch a temporary mirror axis."
+    "tr": "Eksen çiz, iki tıklamayla geçici bir ayna ekseni çizdirir.",
+    "en": "Draw axis lets you give a temporary mirror axis with two clicks."
    },
-   "source": "sources.md#A104",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-12",
-   "objective": "1.8.d",
+   "objective": "K08.d",
    "q": {
     "tr": "Aynalamanın elemanları kopyalamadan taşımasını istiyorsunuz. Ne yaparsınız?",
     "en": "You want the mirror to move the elements instead of copying them. What do you do?"
@@ -347,15 +336,14 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Sayfa taşımak için Copy'nin kaldırılmasını söyler.",
-    "en": "The page says to clear Copy to move instead."
+    "tr": "Kopyala açıkken bir ayna kopyası yapılır; taşımak için onu kaldırırsınız.",
+    "en": "With Copy on a mirrored copy is made; to move instead, you clear it."
    },
-   "source": "sources.md#A104",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-13",
-   "objective": "1.8.d",
+   "objective": "K08.d",
    "q": {
     "tr": "30° dönük bir kolonu yatay bir eksene göre aynalıyorsunuz. Yeni kolonun dönüşü nedir?",
     "en": "You mirror a column turned 30° about a horizontal axis. What is the new column's turn?"
@@ -384,10 +372,10 @@
   },
   {
    "id": "L08-14",
-   "objective": "1.8.e",
+   "objective": "K08.e",
    "q": {
-    "tr": "Bir duvarı Split with Gap ile böldünüz. Sonuç nedir?",
-    "en": "You split a wall with Split with Gap. What is the result?"
+    "tr": "Bir duvarı Aralıkla böl ile böldünüz. Sonuç nedir?",
+    "en": "You split a wall with Split with gap. What is the result?"
    },
    "options": {
     "tr": [
@@ -405,47 +393,45 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: eleman iki bağımsız elemana bölünür.",
-    "en": "The page: the element splits into 2 independent elements."
+    "tr": "Aralıkla bölme, elemanı arada boşluk olan iki bağımsız elemana ayırır.",
+    "en": "Split with gap makes two independent elements with a gap between them."
    },
-   "source": "sources.md#A106",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-15",
-   "objective": "1.8.e",
+   "objective": "K08.e",
    "q": {
-    "tr": "BimApp Joint Gap'in izin verilen aralığı nedir?",
-    "en": "What is the allowed range of BimApp Joint Gap?"
+    "tr": "Bu araçta Aralıkla böl'ün boşluğu hangi aralıkta olabilir?",
+    "en": "In this tool, what range can the gap of Split with gap have?"
    },
    "options": {
     "tr": [
      "Hiç sınır yok",
-     "1/16\" ile 1' arası",
-     "0 ile 10 m arası",
-     "Yalnız 1 cm, sabit"
+     "0,16 ile 30,48 cm arası",
+     "0 ile 10 metre arasında her değer",
+     "Sabit 1 cm"
     ],
     "en": [
      "No limit at all",
-     "From 1/16\" to 1'",
-     "From 0 to 10 m",
-     "Only 1 cm, fixed"
+     "From 0.16 to 30.48 cm",
+     "Anything from 0 to 10 metres",
+     "A fixed 1 cm"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa Joint Gap'i 1/16\" ile 1' (Imperial) arasıyla sınırlar.",
-    "en": "The page limits Joint Gap to values between 1/16\" and 1' (Imperial)."
+    "tr": "Araç 0,16–30,48 cm dışındaki bir boşluğu reddeder; varsayılan 2 cm'dir.",
+    "en": "The tool refuses a gap outside 0.16–30.48 cm; the default is 2 cm."
    },
-   "source": "sources.md#A106",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-16",
-   "objective": "1.8.e",
+   "objective": "K08.e",
    "q": {
-    "tr": "Split Element bir duvara ne yapar?",
-    "en": "What does Split Element do to a wall?"
+    "tr": "Böl aracı bir duvara ne yapar?",
+    "en": "What does the Split tool do to a wall?"
    },
    "options": {
     "tr": [
@@ -463,15 +449,14 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Sayfa: bir elemanı seçilen bir noktada keser ya da iki nokta arasındaki bir parçayı kaldırır.",
-    "en": "The page: it cuts an element at a selected point, or removes a segment between 2 points."
+    "tr": "Böl, duvarı tıklanan noktada keser; iki parça kendi değerleriyle iki ayrı duvar olur.",
+    "en": "Split cuts the wall at the point you click; the two parts become two walls, each with its own values."
    },
-   "source": "sources.md#A105",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-17",
-   "objective": "1.8.e",
+   "objective": "K08.e",
    "q": {
     "tr": "Ortasından bölünmüş bir duvarın bir yarısının yüksekliğini değiştiriyorsunuz. Öbür yarıya ne olur?",
     "en": "You change the height of one half of a wall that was split in the middle. What happens to the other half?"
@@ -500,10 +485,10 @@
   },
   {
    "id": "L08-18",
-   "objective": "1.8.f",
+   "objective": "K08.f",
    "q": {
-    "tr": "Doğrusal dizide Move To: 2nd seçiliyken yazdığınız uzaklık nedir?",
-    "en": "In a linear array with Move To: 2nd, what is the distance you type?"
+    "tr": "Doğrusal dizide \"ikinciye\" seçiliyken yazdığınız uzaklık nedir?",
+    "en": "In a linear array set to \"to the second\", what is the distance you type?"
    },
    "options": {
     "tr": [
@@ -521,18 +506,17 @@
    },
    "answer": 2,
    "why": {
-    "tr": "2nd üyeler arasındaki aralığı; Last bütün açıklığı belirler.",
-    "en": "2nd specifies the spacing between each member; Last the entire span."
+    "tr": "\"İkinciye\" üyeler arasındaki aralığı, \"sonuncuya\" bütün açıklığı verir.",
+    "en": "\"To the second\" gives the spacing between members; \"to the last\" the entire span."
    },
-   "source": "sources.md#A107",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-19",
-   "objective": "1.8.f",
+   "objective": "K08.f",
    "q": {
-    "tr": "Move To: Last ile 12 m yazdınız ve toplam 5 üye var. Üyeler arası aralık nedir?",
-    "en": "With Move To: Last you typed 12 m and there are 5 members in all. What is the spacing?"
+    "tr": "\"Sonuncuya\" ile 12 m yazdınız ve toplam 5 üye var. Üyeler arası aralık nedir?",
+    "en": "With \"to the last\" you typed 12 m and there are 5 members in all. What is the spacing?"
    },
    "options": {
     "tr": [
@@ -550,44 +534,42 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Last bütün açıklığı verir; üyeler ilk ile son arasında eşit aralıklıdır: 12 / 4 = 3 m.",
-    "en": "Last gives the entire span; members are evenly spaced between the first and the last: 12 / 4 = 3 m."
+    "tr": "\"Sonuncuya\" bütün açıklığı verir; üyeler ilk ile son arasında eşit aralıklıdır: 12 / 4 = 3 m.",
+    "en": "\"To the last\" gives the entire span; members are evenly spaced between the first and the last: 12 / 4 = 3 m."
    },
-   "source": "sources.md#A107",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-20",
-   "objective": "1.8.f",
+   "objective": "K08.f",
    "q": {
-    "tr": "Group And Associate kaldırılmış bir dizi ne yapar?",
-    "en": "What does an array with Group And Associate cleared make?"
+    "tr": "Bu araçta bir dizi ne yapar?",
+    "en": "In this tool, what does an array make?"
    },
    "options": {
     "tr": [
-     "Gruplanmamış kopyalar",
+     "Gruplanmamış, bağımsız kopyalar",
      "Kopyalardan bir grup",
      "Tek bir birleşik eleman",
-     "Gruplanana dek hiçbir şey"
+     "Gruplanana dek hiçbir şey yapmaz"
     ],
     "en": [
-     "Copies that are not grouped",
+     "Independent copies, not grouped",
      "A group of all the copies",
      "A single merged element",
-     "Nothing until it is grouped"
+     "Nothing at all until it is grouped"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Sayfa: seçili değilse BimApp kopyaları yapar ve gruplamaz.",
-    "en": "The page: if not selected, BimApp creates the copies and does not group them."
+    "tr": "Dizi kopyaları bağımsız elemanlardır; araç onları gruplamaz.",
+    "en": "Array copies are independent elements; the tool does not group them."
    },
-   "source": "sources.md#A107",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-21",
-   "objective": "1.8.f",
+   "objective": "K08.f",
    "q": {
     "tr": "Altı kolonu bir çemberde dizmek için dairesel dizide önce neyi ayarlarsınız?",
     "en": "To array six columns on a circle, what do you set first in a radial array?"
@@ -608,15 +590,14 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa dönme merkezi denetimini istenen yere sürüklemeyi söyler.",
-    "en": "The page says to drag the centre of rotation control to the desired location."
+    "tr": "Dairesel dizide önce dönme merkezine tıklanır, sonra açı yazılır.",
+    "en": "In a radial array you click the centre of rotation first, then type the angle."
    },
-   "source": "sources.md#A108",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-22",
-   "objective": "1.8.g",
+   "objective": "K08.g",
    "q": {
     "tr": "Sayısal ölçeklemede çarpan 2'dir. 3 m'lik duvar ne olur?",
     "en": "In numerical scale the factor is 2. What does a 3 m wall become?"
@@ -637,15 +618,14 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: 2 çarpanıyla eleman asıl boyutunun iki katına çıkar.",
-    "en": "The page: with a factor of 2 the element increases to twice its original size."
+    "tr": "2 çarpanı, merkeze göre uzunlukları ve konumları iki katına çıkarır.",
+    "en": "A factor of 2 doubles lengths and positions about the origin."
    },
-   "source": "sources.md#A110",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-23",
-   "objective": "1.8.g",
+   "objective": "K08.g",
    "q": {
     "tr": "İki duvarı birlikte ölçeklemek istiyorsunuz; biri zemin katta, öbürü birinci katta duruyor. Ne olur?",
     "en": "You want to scale two walls together; one stands on the ground floor, the other on the first floor. What happens?"
@@ -666,18 +646,17 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: seçimdeki bütün duvarların taban katı aynı olmalıdır.",
-    "en": "The page: all walls in the selection must have the same base level."
+    "tr": "Aracın kuralı: seçimdeki bütün duvarların taban katı aynı olmalıdır.",
+    "en": "The tool's rule: all walls in the selection must have the same base level."
    },
-   "source": "sources.md#A109",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-24",
-   "objective": "1.8.g",
+   "objective": "K08.g",
    "q": {
-    "tr": "Hangisi Scale aracının sayfasındaki listede yer alır?",
-    "en": "Which of these is on the Scale tool's list of elements on the page?"
+    "tr": "Bu aracın Ölçekle'si hangi elemanları alır?",
+    "en": "Which elements does this tool's Scale take?"
    },
    "options": {
     "tr": [
@@ -695,15 +674,14 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Liste: çizgiler, duvarlar, görüntüler, bağlantılar, DWG/DXF, reference plane'ler.",
-    "en": "The list: lines, walls, images, links, DWG and DXF imports, reference planes."
+    "tr": "Ölçekle yalnız duvarları, ayırma ve ayrıntı çizgilerini alır (bizim sınırımız).",
+    "en": "Scale takes only walls and separation and detail lines (our limit)."
    },
-   "source": "sources.md#A109",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-25",
-   "objective": "1.8.g",
+   "objective": "K08.g",
    "q": {
     "tr": "Grafik ölçeklemede ilk tıklama neyi belirler?",
     "en": "In graphical scaling, what does the first click determine?"
@@ -724,44 +702,42 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa: ilk tıklama merkezi belirler; elemanlar ondan eşit büyür.",
-    "en": "The page: the first click determines the origin; elements resize from it."
+    "tr": "İlk tıklama merkezi belirler; elemanlar ondan büyür ya da küçülür.",
+    "en": "The first click sets the origin; elements grow or shrink from it."
    },
-   "source": "sources.md#A109",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-26",
-   "objective": "1.8.h",
+   "objective": "K08.h",
    "q": {
-    "tr": "Sabitlenmiş (pinned) bir duvarı silmeye çalışıyorsunuz. BimApp ne yapar?",
-    "en": "You try to delete a pinned wall. What does BimApp do?"
+    "tr": "Sabitlenmiş bir duvarı silmeye çalışıyorsunuz. Araç ne yapar?",
+    "en": "You try to delete a pinned wall. What does the tool do?"
    },
    "options": {
     "tr": [
      "Hiçbir şey demeden reddeder",
      "Sabitlemeyi kaldırıp duvarı taşır",
-     "Elemanın sabitlendiğini söyleyip uyarır",
-     "Sabitlemesiyle birlikte hemen siler"
+     "Çözülüp silinsin mi diye sorar",
+     "Sabitlemesiyle birlikte hemen, sormadan siler"
     ],
     "en": [
      "It refuses without a word",
      "It unpins the wall and moves it",
-     "It warns that the element is pinned",
-     "It deletes it at once, pin and all"
+     "It asks whether to unpin and delete",
+     "It deletes it at once, together with the pin"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Sayfa: sabitlenmiş bir elemanı silmeye çalışırsanız BimApp sizi uyarır.",
-    "en": "The page: if you try to delete a pinned element, BimApp warns you that it is pinned."
+    "tr": "Silme önce sorar: \"Çözülüp silinsin mi?\"",
+    "en": "Delete asks first: \"Unpin and delete them?\""
    },
-   "source": "sources.md#A111",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-27",
-   "objective": "1.8.h",
+   "objective": "K08.h",
    "q": {
     "tr": "Sabitlenmiş bir kolonun durduğu katın kotu yükseltiliyor. Kolon ne olur?",
     "en": "The level a pinned column stands on is raised. What happens to the column?"
@@ -782,73 +758,70 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Sayfa: sabitlenmiş bir bileşen, yerleştirildiği kat inip çıkınca yine taşınabilir.",
-    "en": "The page: a pinned component can still move if the level where it is placed moves up or down."
+    "tr": "Sabitleme düzenlemeleri durdurur, ama katın kotu değişince eleman katıyla birlikte yine taşınır.",
+    "en": "A pin stops edits, but when its level's elevation changes the element still moves with the level."
    },
-   "source": "sources.md#A111",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-28",
-   "objective": "1.8.h",
+   "objective": "K08.h",
    "q": {
     "tr": "Zemin kattaki duvarları üç üst kata aynı plan konumunda kopyalamak istiyorsunuz. Hangi yapıştırma?",
     "en": "You want the ground floor's walls on three upper levels at the same plan position. Which paste?"
    },
    "options": {
     "tr": [
-     "Aligned to Selected Levels",
-     "Aligned to Same Place",
-     "Aligned to Current View",
-     "Sıradan Paste, üç kez arka arkaya"
+     "Hizalı yapıştır ▸ seçili katlara",
+     "Hizalı yapıştır ▸ aynı yere",
+     "Hizalı yapıştır ▸ bu görünüme",
+     "Sıradan yapıştırma, her kat için bir kez, üç kez"
     ],
     "en": [
-     "Aligned to Selected Levels",
-     "Aligned to Same Place",
-     "Aligned to Current View",
-     "Plain Paste, three times over"
+     "Paste aligned ▸ to selected levels",
+     "Paste aligned ▸ same place",
+     "Paste aligned ▸ current view",
+     "A plain paste, once for each level, three times"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Seçili katlara: model elemanlarını bir ya da daha çok kata yapıştırır.",
-    "en": "Selected Levels: model elements can be pasted into one or more levels."
+    "tr": "Seçili katlara: model elemanları aynı plan konumunda bir ya da daha çok kata yapıştırılır.",
+    "en": "To selected levels: model elements are pasted at the same plan position into one or more levels."
    },
-   "source": "sources.md#A112",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-29",
-   "objective": "1.8.h",
+   "objective": "K08.h",
    "q": {
-    "tr": "Aligned to Picked Level'ı kullanmak için hangi görünümde olmalısınız?",
-    "en": "Which view must you be in to use Aligned to Picked Level?"
+    "tr": "Hizalı yapıştır ▸ bu görünüme hangi elemanları yapıştırır?",
+    "en": "Which elements does Paste aligned ▸ current view paste?"
    },
    "options": {
     "tr": [
-     "Seviyenin bir kat planında",
-     "Modelin 3B görünümünde",
-     "Elemanların bir listesinde",
-     "Bir görünüş (elevation)"
+     "Duvarlar, döşemeler ve kolonlar",
+     "Modeldeki her eleman, ayrımsız",
+     "Yalnız katlar ve akslar, başka şey değil",
+     "Metin gibi açıklama elemanları"
     ],
     "en": [
-     "A floor plan of the level",
-     "A 3D view of the model",
-     "A schedule of the elements",
-     "An elevation view"
+     "Walls, floors and columns",
+     "Every element in the model",
+     "Levels and grids, nothing else",
+     "Annotation such as text"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Sayfa: bu araç için bir görünüş görünümünde olmalısınız ve bir kat çizgisi seçersiniz.",
-    "en": "The page: you must be in an elevation view, and you select a level line."
+    "tr": "Model elemanları görünüme yapıştırılmaz; bu görünüme yalnız açıklama elemanları gider.",
+    "en": "Model elements are not pasted to views; only annotation goes to the current view."
    },
-   "source": "sources.md#A112",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-30",
-   "objective": "1.8.c",
+   "objective": "K08.c",
    "kind": "scenario",
    "q": {
     "tr": "Bir koridorun iki duvarı arası 1,8 m olmalı. Bir duvar var. En az adımla ne yaparsınız?",
@@ -873,12 +846,11 @@
     "tr": "Öteleme yazılan uzaklıkta ve imlecin yanında kopyalar; uçlar sonra kırp/uzat ile bağlanır (dersin akıl yürütmesi).",
     "en": "Offset copies at a typed distance on the cursor's side; the ends are then joined with trim/extend (the lesson's reasoning)."
    },
-   "source": "sources.md#A103; sources.md#A101",
    "map": "behaviour-map.md §23"
   },
   {
    "id": "L08-31",
-   "objective": "1.8.f",
+   "objective": "K08.f",
    "kind": "scenario",
    "q": {
     "tr": "Beş kolonluk bir diziyi yaptınız, sonra ilk kolonu sabitlediniz. Diziyi 3 m yerine 3,5 m aralıklı istiyorsunuz. Ne yaparsınız?",
@@ -903,7 +875,6 @@
     "tr": "Sabitlenmiş eleman taşınamaz; grupsuz dizi üyeleri bağımsız elemanlardır (dersin akıl yürütmesi).",
     "en": "A pinned element cannot be moved; ungrouped array members are independent elements (the lesson's reasoning)."
    },
-   "source": "sources.md#A107; sources.md#A111",
    "map": "behaviour-map.md §23"
   }
  ]

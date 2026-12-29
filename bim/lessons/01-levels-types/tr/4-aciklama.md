@@ -45,6 +45,16 @@ Bir duvarın yüksekliğini "300 cm" diye yazmak yerine "Kat 0'dan Kat 1'e" deme
 Katlar arası yükseklik değişince (öğreticide Parapet'i 380'e taşıdığınızda) bağlı her şey birlikte değişir. Planı
 olmayan bir referans seviyesi de bu işe yarar: bir korkuluk ya da parapet kotu, kendi planı olmadan bir ölçüdür.
 
+Bir seviyeyi silmenin neden büyük bir iş olduğunu da aynı bağ açıklar: ona bağlı her şey dayanağını yitirir. BimApp,
+seviyeye bağlı elemanları ve seviyenin görünümlerini onunla birlikte siler; önce onları sayan, iptal edilebilen bir
+uyarı gösterir. Bu araç ise seviyeye bağlı bir şey varken silmeyi reddeder ve neyin bağlı olduğunu söyler: önce o
+elemanları başka bir seviyeye taşırsınız, böylece hiçbir şey habersiz kaybolmaz. İki yol da aynı fikri gösterir:
+elemanlar seviyeye aittir.
+
+> **BimApp bunun adı…** *About Deleting Levels*: "BimApp also deletes associated views and model elements that are
+> hosted by the level".
+> https://example.invalid/removed-link
+
 ## Birimler neden bu kadar katı?
 
 İki uzunluğun toplamı bir uzunluktur, çarpımı bir alandır. Bir formül bu kurala uymuyorsa büyük olasılıkla bir şey

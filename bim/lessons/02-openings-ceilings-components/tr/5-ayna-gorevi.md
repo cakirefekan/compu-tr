@@ -60,6 +60,10 @@ sorular (questions.json) yazılımsız cevaplanır.
 5. **Asma tavan.** ±0,00'ın yansıtılmış tavan planını açın. Tavan aracını seçin: kendiliğinden tavan varsayılandır;
    odanın içine tıklayın. Properties paletinde *Height Offset From Level*'ı 260 cm yapın. 3B'de bakın: şaft asma
    tavanı da keser.
+   Sonra çizilerek (alıştırma, denetlenmez): +3,00'ın yansıtılmış tavan planını açın, tavan aracını seçin ve *Modify |
+   Place Ceiling* sekmesinde *Sketch Ceiling*'e basın. *Draw* panelinin dikdörtgen aracıyla "sketch a closed loop that
+   defines the ceiling boundary" (tavan sınırını veren kapalı bir döngü çizin), yaklaşık 2 × 2 m; *Finish Edit Mode*.
+   Seçip *Area*'sını okuyun; sonra silin, dosyada tek asma tavan kalsın.
    Create a Ceiling: https://example.invalid/removed-link
    Ceiling Instance Properties: https://example.invalid/removed-link
 

@@ -60,10 +60,13 @@ at the wall centreline.
 
 5. **Mirror.** Duplicate an architectural column type as `L08-MIR`; place one at (1250, 150) and rotate it 30°
    (lesson 05). Draw an arm wall (1100, 100) → (1400, 100), not joined to the building. Select both, *Mirror - Draw
-   Axis*, draw the axis from (1100, 300) to (1400, 300), keep *Copy* selected (clear it only to move instead). Or draw
+   Axis*, draw the axis from (1100, 300) to (1400, 300), keep *Copy* selected (clear it only to move instead). Look at
+   *Copy* before you click: "Settings used for tools from the Modify tab of the ribbon are remembered"
+   between sessions, so it shows the last choice made, perhaps by someone else. Or draw
    a reference plane on y = 3 m and use *Mirror - Pick Axis*: you "pick only a line or a reference plane that the
    cursor can snap to."
    Mirror Elements: https://example.invalid/removed-link
+   Remember Modify Tools Settings: https://example.invalid/removed-link
 
 6. **Split.** *Split Element*: click the right wall at y = 3 m. *Split with Gap*: on the Options Bar set *Joint Gap*
    to 20 mm, click the bottom wall at x = 2.5 m. "The element splits into 2 independent elements."

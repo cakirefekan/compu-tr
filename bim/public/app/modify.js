@@ -18,6 +18,7 @@
 //   clip(p, ids, viewId) -> Clip;  pasteAligned(p, ev, clip, {mode, ...}) -> [p, ids, {dropped}]
 import * as M from "./model.js";
 import * as G from "./geom/util.js";
+import { pathOf } from "./geom/arc.js";
 import * as VM from "./views/model.js";
 import { effective, visibility, ANNOTATION } from "./views/effective.js";
 import { frameOf } from "./views/frame.js";
@@ -35,7 +36,8 @@ const LINEAR = new Map();
 export function registerLinear(category, def) { LINEAR.set(category, def); }
 export const linearOf = (e) => (e && LINEAR.get(e.category)) || null;
 const ab = { get: (e) => [e.geom.a, e.geom.b], set: (p, e, [a, b]) => M.reshape(p, e.id, { a, b }), space: "plan" };
-registerLinear("wall", ab);
+// (an arc wall is not a straight element: trim/extend, offset and align refuse it, ARC_WALL; split cuts the arc)
+registerLinear("wall", { ...ab, get: (e) => (e.geom.bulge ? null : [e.geom.a, e.geom.b]) });
 registerLinear("separation", ab);
 registerLinear("grid", ab);
 registerLinear("railing", {
@@ -44,6 +46,7 @@ registerLinear("railing", {
 });
 function lineOf(p, id) {
   const e = el(p, id), L = linearOf(e), seg = L && L.get(e);
+  if (e.category === "wall" && e.geom.bulge) fail("ARC_WALL");
   if (!seg) fail("NOT_LINEAR", { id });
   return { e, L, a: seg[0], b: seg[1] };
 }
@@ -84,7 +87,9 @@ export function trimExtend(p, ev, o = {}) {
   const Bd = lineOf(p, o.boundary);
   let targets = o.target ? [o.target] : o.targets || [];
   if (o.box) {
-    // every linear element the box touches; the part on the side where the box started is kept (behaviour-map §23)
+    // every linear element the box touches; the part on the side where the box started is kept (behaviour-map §23).
+    // (O-T, §34 T3) inside: only the elements wholly in the box (a box drawn left to right), else every one it
+    // touches (right to left); among: the ids that may be taken (the tool's: the elements of the active view)
     const [q0, q1] = o.box, lo = [Math.min(q0[0], q1[0]), Math.min(q0[1], q1[1])], hi = [Math.max(q0[0], q1[0]), Math.max(q0[1], q1[1])];
     const inBox = (q) => q[0] >= lo[0] && q[0] <= hi[0] && q[1] >= lo[1] && q[1] <= hi[1];
     const corners = [lo, [hi[0], lo[1]], hi, [lo[0], hi[1]]];
@@ -93,7 +98,8 @@ export function trimExtend(p, ev, o = {}) {
     targets = [];
     for (const e of p.elements) {
       if (e.id === o.boundary || isView(e) && linearOf(e)?.space !== "view") continue;
-      const L = linearOf(e), seg = L && L.get(e); if (!seg || !touches(seg[0], seg[1])) continue;
+      if (o.among && !o.among.includes(e.id)) continue;
+      const L = linearOf(e), seg = L && L.get(e); if (!seg || !(o.inside ? inBox(seg[0]) && inBox(seg[1]) : touches(seg[0], seg[1]))) continue;
       const u = G.unit(G.sub(Bd.b, Bd.a)), du = G.unit(G.sub(seg[1], seg[0]));
       if (Math.abs(G.crs(u, du)) < 1e-9) continue;
       const sa = Math.sign(G.crs(G.sub(Bd.b, Bd.a), G.sub(seg[0], Bd.a))), keep = sa === side ? seg[0] : seg[1];
@@ -113,6 +119,7 @@ export function align(p, ev, { view, reference, target, lock = false } = {}) {
   if (!R || !T) fail("NO_REF");
   const eff = effective(p, view), fr = frameOf(p, eff), plan = eff.drawAs === "plan" || eff.drawAs === "ceiling";
   const tEl = el(p, target.el); M.refusePinned(p, [tEl.id]);
+  if (R.arc || T.arc) fail("ARC_WALL");   // (an arc's face has no one line to align to)
   const rl = R.line || (R.point && null); if (!rl && !R.point) fail("NO_REF");
   // the move in view coordinates
   let d;
@@ -247,7 +254,7 @@ export function mirror(p, ev, ids, { a, b } = {}, { copy = true } = {}) {
   for (const id of [...set]) {
     const e = M.element(p, id); if (!e || e.category === "level") continue;
     if (e.geom.host && e.geom.t !== undefined) {
-      const w = M.element(prev, e.geom.host) || M.element(p, e.geom.host), L = G.dist(w.geom.a, w.geom.b);
+      const w = M.element(prev, e.geom.host) || M.element(p, e.geom.host), L = M.wallLength(w);
       p = putEl(p, reflectEl(p, { ...e, geom: { ...e.geom, t: L - e.geom.t } }, R));
       continue;
     }
@@ -264,6 +271,7 @@ export function split(p, ev, id, at, { gap = 0 } = {}) {
   if (!(gap === 0 || (gap >= GAP_MIN - 1e-6 && gap <= GAP_MAX + 1e-6))) fail("GAP_RANGE");
   const prev = p, e = el(p, id); M.refusePinned(p, [id]);
   if (e.category === "railing" && e.geom.path && !e.geom.host && e.geom.path.length > 2) return splitPath(p, e, at, gap, prev);
+  if (e.category === "wall" && e.geom.bulge) return splitArc(p, e, at, gap, prev);
   const A = lineOf(p, id), L = G.dist(A.a, A.b), u = G.unit(G.sub(A.b, A.a)), s = G.dot(G.sub(at, A.a), u);
   if (s <= gap / 2 + 1 || s >= L - gap / 2 - 1) fail("SPLIT_END");
   const x0 = G.add(A.a, G.mul(u, s - gap / 2)), x1 = G.add(A.a, G.mul(u, s + gap / 2));
@@ -280,6 +288,22 @@ export function split(p, ev, id, at, { gap = 0 } = {}) {
   p = A.L.set(p, M.element(p, nid), [x1, A.b]);
   p = A.L.set(p, M.element(p, id), [A.a, x0]);
   return [M.afterMove(p, prev), [id, nid]];
+}
+// (O-T) an arc wall split at the point of its arc nearest `at`: two arcs on the same circle, the gap measured along it
+function splitArc(p, e, at, gap, prev) {
+  const P = pathOf(e.geom), A = P.arc, L = P.L, s = P.nearest(at).t;
+  if (s <= gap / 2 + 1 || s >= L - gap / 2 - 1) fail("SPLIT_END");
+  const guests = M.hostedBy(p, e.id).filter(h => h.geom.t !== undefined);
+  for (const h of guests) { const w = (M.valuesOf(p, h).width || 0) / 2; if (h.geom.t + w > s - gap / 2 - 1e-6 && h.geom.t - w < s + gap / 2 + 1e-6) fail("SPLIT_THROUGH_INSERT", { list: [h.id] }); }
+  const x0 = P.at(s - gap / 2), x1 = P.at(s + gap / 2), sag = (len) => Math.sign(e.geom.bulge) * A.R * (1 - Math.cos(len / A.R / 2));
+  let nid; [p, nid] = take(p, "e");
+  const twin = { ...clone(e), id: nid }; delete twin.pinned;
+  p = { ...p, elements: [...p.elements, twin] };
+  const later = guests.filter(h => h.geom.t > s);
+  p = { ...p, elements: p.elements.map(x => (later.some(h => h.id === x.id) ? { ...x, geom: { ...x.geom, host: nid, t: x.geom.t - (s + gap / 2) } } : x)) };
+  p = M.reshape(p, nid, { a: x1, b: e.geom.b, bulge: sag(L - s - gap / 2) });
+  p = M.reshape(p, e.id, { a: e.geom.a, b: x0, bulge: sag(s - gap / 2) });
+  return [M.afterMove(p, prev), [e.id, nid]];
 }
 function splitPath(p, e, at, gap, prev) {
   const P = e.geom.path; let best = null;
@@ -330,10 +354,8 @@ export function scale(p, ev, ids, origin, factor) {
     const cur = M.element(p, e.id);
     if (e.category === "wall") {
       // the inserts keep their place along the scaled wall
-      const L = G.dist(cur.geom.a, cur.geom.b);
       p = { ...p, elements: p.elements.map(x => (x.geom && x.geom.host === e.id && x.geom.t !== undefined ? { ...x, geom: { ...x.geom, t: x.geom.t * factor } } : x)) };
-      void L;
-      p = M.reshape(p, e.id, { a: f(cur.geom.a), b: f(cur.geom.b) });
+      p = M.reshape(p, e.id, { a: f(cur.geom.a), b: f(cur.geom.b), ...(cur.geom.bulge ? { bulge: cur.geom.bulge * factor } : {}) });
     } else if (linearOf(cur)) p = linearOf(cur).set(p, cur, [f(cur.geom.a), f(cur.geom.b)]);
     else p = putEl(p, { ...cur, geom: { ...cur.geom, a: f(cur.geom.a), b: f(cur.geom.b) } });
   }
@@ -373,6 +395,7 @@ function insertCopies(p, list, map) {
     let x = { ...clone(e), id: ids.get(e.id) }; delete x.pinned;
     if (x.geom.host) { if (ids.has(x.geom.host)) x.geom.host = ids.get(x.geom.host); else if (!x.geom.view) continue; }
     for (const k of ["attachTop", "attachBase"]) if (x.geom[k]) { if (ids.has(x.geom[k])) x.geom[k] = ids.get(x.geom[k]); else delete x.geom[k]; }
+    if (x.geom.attachTopAlso) { const keep = x.geom.attachTopAlso.filter(h => ids.has(h)).map(h => ids.get(h)); if (!x.geom.attachTop && keep.length) x.geom.attachTop = keep.shift(); if (keep.length) x.geom.attachTopAlso = keep; else delete x.geom.attachTopAlso; }
     if (x.category === "room") { let n = String(x.values.number); n = /\d$/.test(n) ? n : n + "1"; while (rooms.has(n)) n = M.nextName(n); rooms.add(n); x.values.number = n; }
     // (a pasted door or window takes the next number, as M.copy does, review P10; other marks are emptied; a pasted
     // dimension carries no constraint, review P5)

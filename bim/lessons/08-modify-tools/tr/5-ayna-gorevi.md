@@ -61,10 +61,13 @@ olacak biçimde çizin.
 
 5. **Aynala.** Bir mimari kolon tipini `L08-MIR` olarak çoğaltın; (1250, 150)'ye bir tane koyup 30° döndürün (ders 05).
    Binaya birleşmeyen bir kol duvarı (1100, 100) → (1400, 100) çizin. İkisini seçin, *Mirror - Draw Axis*, ekseni
-   (1100, 300)'den (1400, 300)'e çizin, *Copy* seçili kalsın (yalnız taşımak isterseniz kaldırın). Ya da y = 3 m'ye bir
+   (1100, 300)'den (1400, 300)'e çizin, *Copy* seçili kalsın (yalnız taşımak isterseniz kaldırın). Tıklamadan önce
+   *Copy*'ye bakın: "Settings used for tools from the Modify tab of the ribbon are remembered" (oturumlar arasında)
+   (Modify araçlarının ayarları oturumlar arasında hatırlanır), yani son seçimi, belki başkasınınkini gösterir. Ya da y = 3 m'ye bir
    reference plane çizip *Mirror - Pick Axis* kullanın: "pick only a line or a reference plane that the cursor can snap
    to."
    Mirror Elements: https://example.invalid/removed-link
+   Remember Modify Tools Settings: https://example.invalid/removed-link
 
 6. **Böl.** *Split Element*: sağ duvara y = 3 m'de tıklayın. *Split with Gap*: Options Bar'da *Joint Gap*'i 20 mm
    yapın, alt duvara x = 2,5 m'de tıklayın. "The element splits into 2 independent elements."

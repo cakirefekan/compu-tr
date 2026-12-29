@@ -36,6 +36,12 @@ Two consequences follow.
   conflicts as errors to resolve (A234); the tool refuses the change and leaves the model as it was (our rule,
   bim/docs/p2a-spec.md §5.3).
 
+An equality is a rule about the whole string, not about one gap: when one of the walls is moved,
+"all walls move together at a fixed distance." (A291). BimApp lets one reference stay put while the others move: "The
+element that is anchored remains stationary while you move other elements" (A292). Which references
+move at the moment EQ is first turned on is not said on these pages, which is why the mirror task locks the overall
+dimension first.
+
 A model full of locks is hard to change, which is why Vendor page on removing constraints opens with "Avoid
 over-constraining a model" (A233). Lock what is a decision; dimension the rest.
 

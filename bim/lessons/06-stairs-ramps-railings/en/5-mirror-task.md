@@ -46,8 +46,15 @@ task; the questions are answered without the software.
    Stair Component Instance Properties: https://example.invalid/removed-link
    Specify the Railing for a New Stair: https://example.invalid/removed-link
 
-4. **A landing (optional, not checked).** Undo, and draw the run as two runs in line: with *Automatic Landing* on
-   ("Automatic Landing is selected by default"), BimApp puts a landing between them. Then undo again: the checked stair has one run.
+4. **A landing from two runs (optional, not checked).** Practise on a second stair, away from the first, and delete
+   it when you are done: step 3's stair stays as it is. Choose *Stair* again and, in an empty part of the plan, draw
+   the run as two runs in line: with *Automatic Landing* on ("Automatic Landing is selected by default"), BimApp puts a
+   landing between them. *Finish Edit Mode*, look at it in 3D, then select this practice stair and delete it. Choose
+   *Stair* once more, clear *Automatic Landing* and draw the two runs again, in the same stair editing session. Then
+   make the landing yourself: on the *Components* panel *Landing*, in the *Draw* gallery "click (Pick Two Runs)",
+   select the first run, then the second: "The landing is created automatically to connect the 2 runs." The runs must
+   have been "created in the same stair assembly editing session". *Finish Edit Mode*, look at it in 3D, then delete
+   this second practice stair too: the checked model has one stair, step 3's, with no landing.
    Create a Landing Component by Picking Two Runs: https://example.invalid/removed-link
 
 5. **The ramp.** *Ramp* tool; in the ramp's type set *Ramp Max Slope (1/x)* to 12 (duplicate the type if you like);

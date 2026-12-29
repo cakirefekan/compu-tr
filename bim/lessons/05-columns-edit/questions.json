@@ -43,15 +43,15 @@
    },
    "options": {
     "tr": [
-     "Proje ağacında, kendi kategorisinin altında",
-     "Yalnız kitaplık klasöründe",
-     "Yalnız 3B görünümde",
+     "Proje ağacında, kategorisinin altında",
+     "Yalnız diskteki kitaplık klasöründe",
+     "Yüklenince yalnız 3B görünümde",
      "Hiçbir yerde; yerleştirilince görünür"
     ],
     "en": [
      "In the project tree, under its category",
-     "Only in the library folder",
-     "Only in the 3D view",
+     "Only in the library folder on disk",
+     "Only in the 3D view, once loaded",
      "Nowhere; they appear when placed"
     ]
    },
@@ -102,15 +102,15 @@
    "options": {
     "tr": [
      "Hiç; kolonlar kitaplıktan okunur",
-     "Bir kez; 50 kolon onun tiplerinin örnekleridir",
-     "50 kez",
-     "Her kat için bir kez"
+     "Bir kez; 50 kolon onun örnekleridir",
+     "50 kez, her kolon için bir kez",
+     "Kolonu olan her kat için bir kez"
     ],
     "en": [
      "Not at all; columns are read from the library",
-     "Once; the 50 columns are instances of its types",
-     "50 times",
-     "Once per level"
+     "Once; the 50 columns are its instances",
+     "50 times, once for each column placed",
+     "Once per level that has a column"
     ]
    },
    "answer": 1,
@@ -246,16 +246,16 @@
    },
    "options": {
     "tr": [
-     "Kolonun kesiti",
+     "Kolonun kesitinin boyutları",
      "Taban ve üst seviyesi, kaçıklıklarıyla",
-     "Yalnız tipin yükseklik değeri",
-     "Aksların uzunluğu"
+     "Yalnız tipte verilen yükseklik değeri",
+     "Üstünde durduğu aksların uzunluğu"
     ],
     "en": [
-     "The column's section",
+     "The size of the column's cross-section",
      "Its base and top levels, with offsets",
-     "Only the type's height value",
-     "The grid lines' length"
+     "Only the height value set in its type",
+     "The length of the grid lines it is on"
     ]
    },
    "answer": 1,
@@ -306,13 +306,13 @@
     "tr": [
      "Kolon silinir",
      "Aks taşınamaz",
-     "Kolon aksla birlikte taşınır",
+     "Kolon aksla taşınır",
      "Kolon yerinde kalır"
     ],
     "en": [
      "The column is deleted",
      "The grid cannot be moved",
-     "The column moves with the grid",
+     "The column moves with it",
      "The column stays where it is"
     ]
    },
@@ -333,16 +333,16 @@
    },
    "options": {
     "tr": [
-     "Değişmez, çünkü kolonlar odayı sınırlamaz",
-     "İki katına çıkar",
-     "Oda silinir",
-     "Kolonun kesiti kadar küçülür, çünkü kolon varsayılan olarak odayı sınırlar"
+     "Değişmez; kolonlar ne ayarlanırsa ayarlansın sınırlamaz",
+     "İki katına çıkar; kolon kendi alanını da ekler",
+     "Oda silinir ve yeniden yerleştirilmesi gerekir",
+     "Küçülür: kolon varsayılan olarak odayı sınırlar"
     ],
     "en": [
-     "It does not change, because columns do not bound rooms",
-     "It doubles",
-     "The room is deleted",
-     "It shrinks by the column's section, because a column bounds rooms by default"
+     "None; columns never bound rooms, whatever is set",
+     "It doubles, as the column adds its own area",
+     "The room is deleted and must be placed again",
+     "It shrinks: a column bounds rooms by default"
     ]
    },
    "answer": 3,
@@ -363,14 +363,14 @@
    "options": {
     "tr": [
      "Bir odanın merkezine",
-     "Kapılara",
+     "Yakındaki kapılara",
      "Görünümün kenarına",
      "Bir aksa ya da duvara"
     ],
     "en": [
-     "A room's centre",
-     "Doors",
-     "The view's edge",
+     "The centre of a room",
+     "The doors near it",
+     "The edge of the view",
      "A grid line or a wall"
     ]
    },
@@ -421,14 +421,14 @@
    "options": {
     "tr": [
      "Tam 1250 mm uzağa tıklamayı denemek",
-     "Yönü gösterip 1250 yazmak ve Enter'a basmak",
-     "Elemanı silip yeniden çizmek",
+     "Yönü gösterip 1250 yazmak, Enter",
+     "Elemanı silip 1250 öteye yeniden çizmek",
      "Özelliklerde uzunluğunu değiştirmek"
     ],
     "en": [
      "Try to click exactly 1250 mm away",
-     "Point the direction, type 1250 and press Enter",
-     "Delete it and draw it again",
+     "Point the way, type 1250, press Enter",
+     "Delete it and draw it again 1250 away",
      "Change its length in the properties"
     ]
    },
@@ -456,9 +456,9 @@
     ],
     "en": [
      "The selection's centre",
-     "The project origin",
+     "The project origin point",
      "The nearest grid crossing",
-     "The view's centre"
+     "The centre of the view"
     ]
    },
    "answer": 0,
@@ -537,15 +537,15 @@
    },
    "options": {
     "tr": [
-     "A/1'deki kolonu Multiple ile 5 m'lik yazılı uzaklıklarla kopyalamak",
-     "Her kolonu ayrı ayrı yerleştirip tipini sonra düzeltmek",
-     "Kolonu her kesişime sürükleyip bırakmak",
+     "A/1'deki kolonu Multiple ile, 5 m yazarak kopyalamak",
+     "Her kolonu ayrı yerleştirip tipini sonra düzeltmek",
+     "Kolonu her kesişime sürükleyip bir kopya bırakmak",
      "Bir kolon tipi çoğaltıp her kesişime ayrı tip vermek"
     ],
     "en": [
      "Copy the A/1 column with Multiple, typing 5 m distances",
      "Place each column separately and fix their type later",
-     "Drag the column to each crossing",
+     "Drag the column to each crossing and drop a copy there",
      "Duplicate a column type and give each crossing its own type"
     ]
    },
@@ -567,15 +567,15 @@
    },
    "options": {
     "tr": [
-     "Önce bir kat seviyesi eklemesini",
-     "Duvar bir sistem ailesidir; yüklenmez, var olan bir tip çoğaltılıp değiştirilir",
-     "Kitaplıktan bir RFA dosyası seçmesini",
-     "Duvarı yerinde aile olarak modellemesini, her zaman"
+     "Önce bir kat seviyesi ekleyip sonra yüklemesini",
+     "Duvar sistem ailesidir: bir tipi çoğaltıp değiştirmesini",
+     "Kitaplık klasöründen bir duvar RFA dosyası seçmesini",
+     "Duvarı her zaman yerinde aile olarak modellemesini"
     ],
     "en": [
-     "To add a level first",
-     "Walls are a system family; they are not loaded: duplicate an existing type and change it",
-     "To pick an RFA file from the library",
+     "To add a level first, then load the wall family",
+     "Walls are a system family: duplicate a type, change it",
+     "To pick a wall RFA file from the library folder",
      "To model the wall as an in-place family, always"
     ]
    },

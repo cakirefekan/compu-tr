@@ -57,6 +57,9 @@ export function measure(p, ev, dim, R = resolver(p, ev, dim.geom.view)) {
     const ang = Math.acos(Math.max(-1, Math.min(1, G.dot(ra, rb)))) * 180 / Math.PI;
     return { ok: true, kind: g.kind, values: [ang], c, r: Math.max(G.len(look), 1), ra, rb, at: g.at };
   }
+  // (an aligned or linear dimension measures lines and points; a reference that has become an arc since it was placed,
+  // a straight wall later made an arc wall, gives no value: the dimension is not drawn until it is straight again)
+  if (geos.some(x => !x.line && !x.point)) return { ok: false, kind: g.kind, arc: true };
   const m = directionOf(g.kind, geos, g.axis), t = G.left(m);
   const s = geos.map(x => G.dot(pointOf(x), m)), base = G.dot(g.at, m);
   const feet = s.map(v => G.add(g.at, G.mul(m, v - base)));

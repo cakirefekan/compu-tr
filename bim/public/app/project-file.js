@@ -140,6 +140,8 @@ export function validate(o) {
     if (e.category === "room" && !isPt(g.point)) bad(at + ".geom.point", "missing");
     if (g.host !== undefined) { const h = els.get(g.host); if (!h) bad(at + ".geom.host", "no such element"); else if (g.t !== undefined && h.category !== "wall") bad(at + ".geom.host", "not a wall"); }
     for (const k of ["attachTop", "attachBase"]) if (g[k] !== undefined && !els.has(g[k])) bad(at + ".geom." + k, "no such element");
+    if (g.bulge !== undefined && (e.category !== "wall" || !Number.isFinite(g.bulge))) bad(at + ".geom.bulge", "not a wall's arc");
+    if (g.attachTopAlso !== undefined) { if (!Array.isArray(g.attachTopAlso) || !g.attachTop) bad(at + ".geom.attachTopAlso", "not a list after attachTop"); else g.attachTopAlso.forEach((x, i) => { if (!els.has(x)) bad(at + ".geom.attachTopAlso." + i, "no such element"); }); }
   });
   for (const [path, id] of levelRefs) if (els.get(id)?.category !== "level") bad(path, "no such level");
   if (o.version >= 2) validateViews(o, els, bad, seen);

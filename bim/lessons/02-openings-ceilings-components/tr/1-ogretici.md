@@ -149,8 +149,9 @@ tam bunlara bakar (4-aciklama.md).
 Önce bu odayı **Kaydet**. Sonra **Yeni**: alıştırma için boş bir proje.
 
 1. **Duvar**'ı, **Çizgi** kipini seçin ve **Yay**'ı işaretleyin. (0, 0)'a, sonra (400, 0)'a tıklayın: yayın başı ve
-   sonu. İmleci yukarı götürün: önizleme ona doğru bükülür. (200, 100)'e tıklayın: yay o noktadan geçer. Araç eğri
-   duvarı kısa düz duvarlardan bir zincir olarak yapar; hiçbiri 15°'den çok dönmez.
+   sonu. İmleci yukarı götürün: önizleme ona doğru bükülür. (200, 100)'e tıklayın: yay o noktadan geçer. Duvar,
+   konum çizgisi yay olan tek bir duvardır: sonra seçtiğinizde özelliklerinde **Yay (sehim)** görünür, planda yayın
+   ortasında bir tutamak olur.
 2. **Yay** işaretli kalır; sonraki parça da yaydır. Sonu olarak (400, 400)'e tıklayın, sonra `300` yazıp Enter'a
    basın: 300 cm yarıçaplı, imlece doğru bükülen bir yay. (Kirişin yarısından küçük yarıçap yay vermez; durum satırı
    bunu söyler.)

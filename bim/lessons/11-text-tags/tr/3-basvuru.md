@@ -34,7 +34,8 @@ tool: bim.compu.tr
 | gösterge çizgileri | Ö | her biri: tek ya da iki parça; yan sol/sağ; bağlantı üst/orta/alt; noktaları | *Left/Right Attachment*; *One Segment*, *Two Segments* (*Curved*: araçta yok) |
 
 Bir notun ekrandaki ve PDF'teki boyu, tipinin kâğıttaki **boyut**'unun görünümün ölçeğindeki karşılığıdır: 1:50'de model
-1:100'dekinin iki katı büyük çizilir, harfler büyümez.
+1:100'dekinin iki katı büyük çizilir, harfler büyümez. Not yazıldığı görünüme aittir, başka yerde çizilmez; BimApp
+de: "Like dimensions, text notes are view-specific annotation objects." (A283).
 
 ## Model yazısı ("Model yazısı" sistem ailesi)
 
@@ -50,7 +51,7 @@ Bir seviyedeki model elemanı: o seviyenin planlarında ve 3B'de çizilir; kesit
 | Etiket ailesi | Gösterdiği | Neyin | BimApp |
 |---|---|---|---|
 | Kapı etiketi (tip İşaret) | **İşaret** (Ö) | kapılar | kapı etiketi *Mark*'ı gösterir |
-| Pencere etiketi (tip İşaret) | **İşaret** (Ö) (bizim kuralımız) | pencereler | pencere etiketi *Type Mark*'ı gösterir |
+| Pencere etiketi (tip İşaret) | **İşaret** (Ö) (bizim kuralımız) | pencereler | pencere etiketi *Type Mark*'ı gösterir; sıralı numara için "from Type Mark to Mark" çevrilir (A280) |
 | Mahal etiketi (tip Ad ve numara) | **Ad** ve **Numara** (Ö); **Alanı göster** (T) alanı ekler | mahaller | mahal numarası, adı, hesaplanan alan, hacim |
 | Duvar, kolon, donatı etiketi | İşaret | duvarlar, kolonlar, donatılar | (açılmadı) |
 

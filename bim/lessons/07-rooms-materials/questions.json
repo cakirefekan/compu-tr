@@ -51,7 +51,7 @@
     "en": [
      "Nothing; the line affects only later rooms",
      "The room is deleted",
-     "The room is split into two rooms by itself",
+     "It is split into two rooms by itself",
      "Its boundaries adjust to the new line"
     ]
    },
@@ -74,13 +74,13 @@
     "tr": [
      "Plan ve 3B görünümlerde",
      "Yalnız paftalarda",
-     "Yalnız kesitlerde",
+     "Yalnız kesit ve görünüşlerde",
      "Hiçbir görünümde; görünmezler"
     ],
     "en": [
      "Plan views and 3D views",
-     "Only on sheets",
-     "Only in sections",
+     "Only on sheets, not views",
+     "Only in sections and elevations",
      "None; they are invisible"
     ]
    },
@@ -101,16 +101,16 @@
    },
    "options": {
     "tr": [
-     "Boşluğun içinden bir mahal ayırma çizgisi çizmek",
-     "Duvarı silmek",
-     "Odaları yeniden numaralamak",
-     "Kapıyı yerinde aile yapmak"
+     "Boşluktan geçen bir ayırma çizgisi çizmek",
+     "İki oda arasındaki duvarı silmek",
+     "Ayrı kalsınlar diye odaları yeniden numaralamak",
+     "Kapıyı onun yerine yerinde aile yapmak"
     ],
     "en": [
-     "Sketch a room separation line through the opening",
-     "Delete the wall",
-     "Renumber the rooms",
-     "Make the door an in-place family"
+     "Sketch a separation line in the opening",
+     "Delete the wall between the two rooms",
+     "Renumber the rooms so they stay apart",
+     "Make the door an in-place family instead"
     ]
    },
    "answer": 0,
@@ -130,16 +130,16 @@
    },
    "options": {
     "tr": [
-     "Alanı iki katına çıkarır",
-     "Odayı sınırlayan bir elemandır, duvar gibi sınır verir ama kalınlığı yoktur",
-     "Hiç sayılmaz",
-     "Yalnız oda etiketini taşır"
+     "İki yandaki alanı birden iki katına çıkarır",
+     "Duvar gibi sınırlar ama kalınlığı yoktur",
+     "Alan hesabında hiç sayılmaz",
+     "Yalnız oda etiketini çizginin bir yanına taşır"
     ],
     "en": [
-     "It doubles the area",
-     "It is room-bounding: it gives a boundary like a wall, but has no thickness",
-     "It is not counted at all",
-     "It only moves the room tag"
+     "It doubles the area on both of its sides",
+     "It bounds like a wall, with no thickness",
+     "It is not counted in the area at all",
+     "It only moves the room tag to one side"
     ]
    },
    "answer": 1,
@@ -159,16 +159,16 @@
    },
    "options": {
     "tr": [
-     "Architecture sekmesi › Room & Area paneli › Room açılır listesi",
-     "Insert sekmesi › Load Family",
-     "Manage sekmesi › Materials",
-     "Modify sekmesi › Rotate"
+     "Architecture › Room & Area › Room açılır listesi",
+     "Insert sekmesi › Load from Library › Load Family",
+     "Manage sekmesi › Settings paneli › Materials",
+     "Modify sekmesi › Modify paneli › Rotate"
     ],
     "en": [
-     "Architecture tab › Room & Area panel › Room drop-down",
-     "Insert tab › Load Family",
-     "Manage tab › Materials",
-     "Modify tab › Rotate"
+     "Architecture tab › Room & Area › Room drop-down",
+     "Insert tab › Load from Library › Load Family",
+     "Manage tab › Settings panel › Materials",
+     "Modify tab › Modify panel › Rotate"
     ]
    },
    "answer": 0,
@@ -188,16 +188,16 @@
    },
    "options": {
     "tr": [
-     "Properties paletinde duvarın örnek özelliklerinde",
-     "Object Styles'ta duvar kategorisinde",
-     "Odanın özelliklerinde",
-     "Edit Type › Structure › Edit (Edit Assembly), o katmanın Material sütunu"
+     "Properties paletinde, seçili duvarın örnek özelliklerinde",
+     "Object Styles'ta duvar kategorisinin kendi malzemesinde",
+     "O yandaki odanın özelliklerinde",
+     "Edit Type › Structure › Edit, o katmanın Material'ı"
     ],
     "en": [
-     "The wall's instance properties in the Properties palette",
-     "Object Styles, the walls category",
-     "The room's properties",
-     "Edit Type › Structure › Edit (Edit Assembly), that layer's Material column"
+     "The wall's instance properties, in the Properties palette",
+     "Object Styles, under the walls category's material",
+     "The Properties palette of the room on that side of it",
+     "Edit Type › Structure › Edit, that layer's Material"
     ]
    },
    "answer": 3,
@@ -246,16 +246,16 @@
    },
    "options": {
     "tr": [
-     "Bir kat seviyesine",
+     "Projenin bir kat seviyesine",
      "Hiçbir parametreye; malzeme ailede sabittir",
      "Bir örnek (instance) parametresine",
-     "Bir tip parametresine"
+     "Ailenin bir tip parametresine"
     ],
     "en": [
-     "A level",
+     "A level of the project",
      "No parameter; the material is fixed in the family",
      "An instance parameter",
-     "A type parameter"
+     "A type parameter of the family"
     ]
    },
    "answer": 2,
@@ -275,16 +275,16 @@
    },
    "options": {
     "tr": [
-     "Sıfırdan bir malzeme yapmak, her zaman",
-     "Bir duvar tipini yeniden adlandırmak",
+     "Her zaman sıfırdan bir malzeme yapmak",
+     "Bir duvar tipine yeni malzemenin adını vermek",
      "Malzemeyi bir yüz boyamasıyla yapmak",
-     "Material Browser'da benzer bir malzemeyi çoğaltıp düzenlemek"
+     "Material Browser'da benzerini çoğaltıp düzenlemek"
     ],
     "en": [
-     "Always make a material from scratch",
-     "Rename a wall type",
-     "Make the material by painting a face",
-     "Duplicate a similar material in the Material Browser and edit it"
+     "Always make a new material from scratch",
+     "Rename a wall type after the new material",
+     "Make the material by painting a wall face",
+     "Duplicate a similar one in Material Browser"
     ]
    },
    "answer": 3,
@@ -307,7 +307,7 @@
      "Aileye göre",
      "Eleman parametresiyle",
      "Kat seviyesine göre",
-     "Kategori ya da alt kategoriye göre"
+     "Kategoriye göre"
     ],
     "en": [
      "By family",
@@ -333,16 +333,16 @@
    },
    "options": {
     "tr": [
-     "Properties paletinde, Materials and Finishes altında",
-     "Edit Type'ın Type Properties penceresinde",
-     "Edit Assembly'de",
-     "Object Styles'ta"
+     "Properties paleti, Materials and Finishes",
+     "Edit Type'ın açtığı Type Properties penceresinde",
+     "Edit Assembly'de, o katmanın kendi satırında",
+     "Object Styles'ta, kategori için"
     ],
     "en": [
-     "In the Properties palette, under Materials and Finishes",
+     "Properties palette, Materials and Finishes",
      "In the Type Properties dialog of Edit Type",
-     "In Edit Assembly",
-     "In Object Styles"
+     "In Edit Assembly, on the row of the layer",
+     "In Object Styles, for the whole category"
     ]
    },
    "answer": 0,
@@ -364,15 +364,15 @@
    "options": {
     "tr": [
      "4 duvarın örnek özelliklerinde katman malzemesini aramak",
-     "Duvarları silip seramik bir döşeme çizmek",
-     "Tipi çoğaltıp yeni tipin iç katmanına seramik vermek ve 4 duvarı yeni tipe çevirmek",
-     "Tipin iç katmanını seramik yapmak"
+     "Duvarları silip önlerine seramik bir döşeme çizmek",
+     "Tipi çoğaltıp iç katmanı seramik yapmak, 4 duvarı ona çevirmek",
+     "Tipin iç katmanını 40 duvarın hepsi için seramik yapmak"
     ],
     "en": [
      "Look for the layer material in the 4 walls' instance properties",
-     "Delete the walls and draw a ceramic floor",
-     "Duplicate the type, give the new type's interior layer ceramic, change the 4 walls to it",
-     "Make the type's interior layer ceramic"
+     "Delete the walls and draw a ceramic floor against them",
+     "Duplicate the type, make its inner layer ceramic, switch the 4 walls",
+     "Make the type's interior layer ceramic for all 40 walls"
     ]
    },
    "answer": 2,
@@ -394,15 +394,15 @@
    "options": {
     "tr": [
      "Yalnız salonun alanı değişir",
-     "İki oda da silinir",
+     "İki oda da silinir, yeniden yerleştirilmeli",
      "Hiçbir şey; ayırma çizgisi taşınamaz",
-     "İki odanın alanı birden değişir; adları ve numaraları kalır"
+     "İki alan da değişir; ad ve numara kalır"
     ],
     "en": [
      "Only the living room's area changes",
-     "Both rooms are deleted",
+     "Both rooms are deleted and must be placed again",
      "Nothing; a separation line cannot be moved",
-     "Both rooms' areas change at once; their names and numbers stay"
+     "Both areas change; names and numbers stay"
     ]
    },
    "answer": 3,

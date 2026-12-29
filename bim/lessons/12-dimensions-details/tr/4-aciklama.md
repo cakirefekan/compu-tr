@@ -36,6 +36,11 @@ intelligence into the model" (A251) ve yapıldıkları görünümün dışında 
   böyle çatışmaları çözülecek hatalar sayar (A234); araç değişikliği reddeder ve modeli olduğu gibi bırakır (bizim
   kuralımız, bim/docs/p2a-spec.md §5.3).
 
+Bir eşitlik tek bir aralığa değil bütün diziye dair bir kuraldır: duvarlardan biri taşınınca
+"all walls move together at a fixed distance." (A291). BimApp, ötekiler taşınırken bir başvurunun yerinde kalmasına izin
+verir: "The element that is anchored remains stationary while you move other elements" (A292). EQ ilk
+açıldığında hangi başvuruların kaydığı bu sayfalarda söylenmez; ayna görevi bu yüzden önce toplam ölçüyü kilitler.
+
 Kilitlerle dolu bir model zor değişir; Vendor kısıt kaldırma sayfasının "Avoid over-constraining a model" diye
 açılması bundandır (A233). Karar olanı kilitleyin; gerisini ölçün.
 

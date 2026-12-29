@@ -14,13 +14,15 @@ learn.compu.tr'nin BIM yolunun bir dersi (Diátaxis). A lesson of the BIM path o
 Objectives: 3.3.a–3.3.d (the five kinds of dimension, lock and equality, dimension types, witness lines), 3.5
 (detail lines, detail components, filled and masking regions, insulation). Prerequisite: lessons 01 and 11.
 
-- **sources.md**: rows A2, A33, A72, A217, A221–A251; B2; IFC4 pages C201–C206; UNVERIFIED (D).
+- **sources.md**: rows A2, A33, A72, A217, A221–A251, A290–A293; B2; IFC4 pages C201–C206; UNVERIFIED (D).
 - **expect.json** (`MIRROR_12` of bim/public/app/check/checks-p2a-b.js), **check.mjs** (`node check.mjs file.ifc
   [tr|en]`), **fixtures/mirror-12-pass.ifc**: six walls of `L12-WALL` at 0, 350, 700, 1050, 1400 and 1500 cm
   (hand-written; no IFC file exported by BimApp has been checked yet). bim/tests/lesson-p2a-b-checks.test.mjs also
   builds the tutorial's final walls with the P1 kernel, exports them with the tool's IFC writer and runs the same check.
 - What the checker can see is the result of the dimensions (where the walls ended up); the dimensions, types, witness
   lines and the drafting view are on the PDF, checked by the self-check list.
+- IFC: the tool writes no dimensions or detail items to IFC (ifc-map §8). BimApp writes notes and filled regions only
+  with its *Export 2D plan view elements* option (A293); the page does not name dimensions.
 
 ## Words the lesson quotes from the tool (bim/tests/lesson-p2a-words.test.mjs)
 

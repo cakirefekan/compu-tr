@@ -45,6 +45,12 @@ The eaves walls show why you choose which walls to attach. Under a roof whose ea
 above the wall's centre line is already about 12 cm above 300 cm; attached, the north wall rose to meet it. Whether
 that is right is a design decision (a wall plate, a ring beam), not something the software decides.
 
+BimApp carries the relation further: a wall can attach to several elements, and "only the overlapped part will attach
+to the floor". A wall under two roofs of different heights can then follow each one where it lies under it. This tool
+does the same for the top (the base keeps one floor). With one floor or ceiling over only part of the wall, only that
+part follows its face and the rest keeps the wall's own top; with two roofs each part of the top follows the roof above it, and where both lie over the wall the lower one
+wins (our rule, as the page does not say).
+
 ## In IFC4
 
 | Here | IFC4 | From the IFC documentation |

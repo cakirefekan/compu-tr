@@ -56,9 +56,18 @@ two roofs".
 | Base attached to | I | a floor; the wall's base follows its upper face | Attach Top/Base (Base) |
 | Top attached, Base attached | I (RO) | yes while attached | Top is Attached, Base Is Attached |
 
-Rules: one host for the top, one for the base. Choosing **—** detaches; the wall returns to its **Top level** / **Base
+Rules: the top can follow several floors, ceilings and roofs: **Attach the top to one more** adds a host, each one
+listed under **Top also attached to** has its own **detach**, and **Detach all** frees top and base. Each part of the
+top follows the host it lies under; where two hosts overlap the wall, it follows the lower one (our rule: the page
+does not say). The base takes one floor. Choosing **—** detaches; the wall returns to its **Top level** / **Base
 level** and offsets. Deleting the host releases the wall. Other categories are refused ("A wall attaches only to a
-floor, ceiling or roof"). Only one wall is attached at a time (BimApp: several selected walls together).
+floor, ceiling or roof"). Several selected walls are attached together (tutorial step 4), as in BimApp.
+
+> **In BimApp this is called…** *Attach Top/Base* asks you to "Select the elements to which the wall will attach" (in
+> the plural) and offers *Detach All*; a wall that overlaps a floor only partly: "only the overlapped part will attach
+> to the floor." So one BimApp wall can attach to more than one element, and only where it overlaps them. This tool
+> does the same for the top; its base still takes one floor.
+> https://example.invalid/removed-link
 
 ## In IFC4
 

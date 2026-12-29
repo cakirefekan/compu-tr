@@ -29,7 +29,7 @@ Fields of every category: its built-in parameters (instance and type), and **Fam
 | | Tool | In BimApp (A253) |
 |---|---|---|
 | how many | up to 8, all must hold | "up to 8 filters, and all filters must be satisfied" |
-| operators | equals, does not equal, greater than, less than, contains, begins with | (not listed on the page opened) |
+| operators | equals, does not equal, greater than, less than, contains, begins with | one named in Vendor video: "Next select 'Begins with' in the next drop down menu." (A270); the full list is not on a page opened |
 | text | case-sensitive | "Filters are case sensitive." |
 | a hidden field | may filter | add it, then hide it |
 

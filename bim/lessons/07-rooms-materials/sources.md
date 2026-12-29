@@ -26,6 +26,7 @@ Row numbers continue lessons 01, 05 and 06 where a page is new; a page listed th
 | A58 | About Room Separation Lines | https://example.invalid/removed-link | "Room separation lines are room-bounding." / "visible in plan views and 3D views" | the dining-area-in-a-living-room example; lines through openings (questions) |
 | A59 | About Room-Bounding Elements | https://example.invalid/removed-link | default room-bounding elements include "Room separation lines" | separation lines among room-bounding elements |
 | A60 | Materials | https://example.invalid/removed-link | "Manage tab Settings panel Materials" (the path, as printed) | where the Material Browser opens |
+| A61 | Multiple Rooms Are in the Same Enclosed Region (Troubleshooting; opened 2026-12-29) | https://example.invalid/removed-link | "The correct area and perimeter will be assigned to one room", and "the others will display “Redundant Room.”" | two rooms in one region: BimApp counts the area once; since O-T this tool too (reference, how-to, README) |
 
 ## B. Exam objectives
 
@@ -54,7 +55,7 @@ checker reads wall types, layer sets, spaces and quantities through ifccheck.js 
   the mirror task tells the student to look (A54).
 - Names of gypsum or wood materials in BimApp default templates: the mirror task has the student create
   `L07-GYPSUM` and `L07-WOOD` by duplication (A56).
-- How BimApp behaves when two rooms are placed in one enclosed region after a separation line is deleted.
+- (Settled on 2026-12-29, A61: BimApp gives one room the area, the others show "Redundant Room".)
 - Whether BimApp writes room separation lines to IFC4: the checker does not look for them; their effect is in the
   rooms' areas.
 - In this tool (closed after the P1 reviews): materials are duplicated, renamed and recoloured in the project tree,

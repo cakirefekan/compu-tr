@@ -99,10 +99,13 @@ await check("smoke", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   await click(`#props [data-act="edit-type"]`);
   await click(`#type-editor [data-act="duplicate"]`);
   await type(`#type-editor input[data-key="typeName"]`, "Dış duvar 25");
+  // (O-T: Duplicate gives the new type to the selection by default, as the other program does; cleared, it keeps it)
+  ok(await run(`document.querySelector('#type-editor input[data-key="useNew"]').checked`), "after Duplicate the box giving the new type to the selection is ticked");
+  await run(`document.querySelector('#type-editor input[data-key="useNew"]').click()`);
   await click(`#type-editor [data-act="apply"]`);
   const dupId = await run(`(bimTest.project().families.find(f => f.types.some(t => t.name === "Dış duvar 25"))?.types.find(t => t.name === "Dış duvar 25") || {}).id || null`);
   ok(!!dupId, "a type duplicated with its name");
-  ok((await run(`bimTest.project().elements.find(e => e.id === "${selWall}").type`)) === typeId, "the selected wall keeps its type");
+  ok((await run(`bimTest.project().elements.find(e => e.id === "${selWall}").type`)) === typeId, "the box cleared: the selected wall keeps its type");
 
   // ---- an instance parameter on one wall only
   const others0 = await Promise.all(sameType.filter(x => x !== selWall).map(x => val(x, "topOffset")));

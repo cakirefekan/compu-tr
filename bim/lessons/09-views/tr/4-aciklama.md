@@ -45,5 +45,8 @@ derz. Çizim görünümü onları yalnız çizgi olarak tutar (A123) ve bir baş
 ## Kırpma ve kopyalar: bir çizim, birkaç pafta
 
 Büyük bir plan bir paftaya sığmaz. Kırpma bir görünümün çizdiğini sınırlar; bağlı görünümler bir planı aynı ayarları
-ve notları koruyan parçalara böler, ölçeği bir kez değiştirmek her parçayı değiştirir (A130). Yalın kopya aynı
+ve notları koruyan parçalara böler, ölçeği bir kez değiştirmek her parçayı değiştirir (A130). Varlık nedenleri budur:
+BimApp sayfası büyük bir kat planı örneğini verir, "crop the view into smaller segments so you can place them on
+sheets." (görünümü paftalara yerleştirilecek parçalara kırpmak) (A150). Bir bağlı yeniden bölünemez (A151): bütün
+parçalar tek bir ana görünüme bağlıdır, ortak ayarların durduğu tek bir yer olur. Yalın kopya aynı
 ayarlardan yeni bir çizim başlatır; açıklamalı kopya aynı notlarla başlatır. Ondan sonra kendi yollarına giderler.

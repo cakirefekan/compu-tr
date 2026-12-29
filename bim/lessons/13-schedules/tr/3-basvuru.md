@@ -29,7 +29,7 @@ Her kategorinin alanları: yerleşik parametreleri (örnek ve tip) ile **Aile**,
 | | Araç | BimApp (A253) |
 |---|---|---|
 | kaç tane | en çok 8, hepsi sağlanmalı | "up to 8 filters, and all filters must be satisfied" |
-| işleçler | eşittir, eşit değildir, büyüktür, küçüktür, içerir, ile başlar | (açılan sayfada sayılmıyor) |
+| işleçler | eşittir, eşit değildir, büyüktür, küçüktür, içerir, ile başlar | Vendor videosunda biri geçer: "Next select 'Begins with' in the next drop down menu." (A270); tam liste açılan sayfalarda yok |
 | metin | büyük-küçük harfe duyarlı | "Filters are case sensitive." |
 | gizli bir alan | süzebilir | ekleyin, sonra gizleyin |
 

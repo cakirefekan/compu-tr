@@ -84,11 +84,20 @@ a zero length edge or no area". Snaps: wall ends and middles, grid crossings, th
 vertical from the last point, then 5 cm.
 
 Arcs: the Arc box in the line, polygon and railing sketches (end, then a point the arc passes through or a typed
-radius), kept as straight pieces of at most 15°. Pick lines: a boundary from picked grid, wall, separation and slab
+radius). A wall drawn with Arc is one wall whose location line is a true arc (**Arc (bulge)** in its properties: the
+middle's distance from the chord, 0 straight); floor, ceiling, roof and railing sketches keep an arc as straight
+pieces of at most 15°. Trim/Extend, Offset, Align and roofs from walls refuse an arc wall. Pick lines: a boundary from picked grid, wall, separation and slab
 lines, each meeting the next. Keys: Shift keeps a line horizontal or vertical; Tab steps through nearby snap points
 (Shift+Tab back) and, in Select and From walls, through wall chains; Esc drops the sketch, a second Esc closes the
 tool. Not in this tool: circles, picking edges in 3D, and any job for Alt or PageUp (no help page says what they do
 in BimApp while sketching).
+
+> **In BimApp this is called…** BimApp draws walls in "arced layouts" too, and its pages speak of "a straight or curved
+> wall"; we read this as one curved wall on an arc (no page says so in one sentence). Here too an arc wall is one wall; its length is the arc's length. A ceiling is sketched with *Sketch Ceiling* on the *Modify |
+> Place Ceiling* tab: "sketch a closed loop that defines the ceiling boundary", then *Finish Edit Mode*.
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
 
 ## In IFC4
 

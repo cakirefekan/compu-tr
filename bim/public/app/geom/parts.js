@@ -26,7 +26,7 @@ export function insert(kind, F, t, v, z0) {
     part(inWall(F, c.t0 + fw, c.t1 - fw, Math.max(0, sl), Math.max(0, sl) + lt, c.z0, c.z1 - fw), v.material, "leaf");
     // in plan: the leaf open at right angles and the arc it swings through
     const hand = !!v.flipHand, th = hand ? c.t1 - fw : c.t0 + fw, r = w - 2 * fw, face = out ? 0 : F.W;
-    const hinge = F.at(th, face), dir = out ? F.nx : G.mul(F.nx, -1), tip = G.add(hinge, G.mul(dir, r)), closed = F.at(hand ? th - r : th + r, face);
+    const hinge = F.at(th, face), nxh = F.nxAt ? F.nxAt(th) : F.nx, dir = out ? nxh : G.mul(nxh, -1), tip = G.add(hinge, G.mul(dir, r)), closed = F.at(hand ? th - r : th + r, face);
     lines.push([hinge, tip]);
     arcs.push({ c: hinge, r, from: closed, to: tip });
   } else {

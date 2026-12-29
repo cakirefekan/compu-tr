@@ -23,6 +23,8 @@ Row numbers continue lessons 01 and 05 where a page is new; a page listed there 
 | A47 | Add a Ramp | https://example.invalid/removed-link | "may make the ramp too long" / "sketch the run of the ramp using the Boundary and Riser tools" / "After creating a ramp, you can edit its boundaries." (re-opened 2026-12-28; the page gives no steps for Boundary and Riser) / (the default Top Level and Top Offset) | Ramp tool, Line, Finish Edit Mode, the tip about the top |
 | A48 | Ramp Instance Properties | https://example.invalid/removed-link | Top Offset: "Sets the ramp's offset from the top level." | Base/Top Level and Offset, Width |
 | A49 | Create a Landing Component by Picking Two Runs | https://example.invalid/removed-link | "The landing is reshaped automatically if the run position or dimensions are changed." | landings between runs |
+| A69 | Create a Landing Component by Picking Two Runs (same page as A49, read again on 2026-12-29) | https://example.invalid/removed-link | "click (Pick Two Runs)" / "The landing is created automatically to connect the 2 runs." / "the 2 runs were created in the same stair assembly editing session." | the landing from two runs in mirror step 4 (objective 1.6.a, practised in BimApp, not checked) |
+| A70 | Add a Ramp (same page as A47) and Ramp Type Properties (same page as A50), read again on 2026-12-29 | https://example.invalid/removed-link | Add a Ramp: "straight runs, straight runs with landings, and spiral ramps" / Maximum Incline Length: "the maximum amount of consecutive rise in a ramp before a landing is required." | BimApp ramps can have landings (reference); how one is drawn stays unverified |
 | A50 | Ramp Type Properties | https://example.invalid/removed-link | "Sets the value for the run (x) to define the maximum slope for the ramp." / Maximum Incline Length: "consecutive rise in a ramp before a landing is required" | Ramp Max Slope (1/x), Maximum Incline Length, Thickness, Ramp Material |
 | A51 | Railings | https://example.invalid/removed-link | "free-standing or attached to hosts such as floors, ramps, or stairs" | Railing drop-down: Place on Stair/Ramp, Sketch Path |
 | A52 | Place a Railing on a Stair/Ramp | https://example.invalid/removed-link | "Select the host component in the drawing area." | hosted railings; Treads/Stringer |
@@ -62,7 +64,9 @@ geometry pages the checker reads are lesson 05's C37–C43.
 - How BimApp ramp run length follows from *Ramp Max Slope (1/x)* while drawing: the mirror task gives the length
   (600 cm) and the top (±0.00 + 50 cm) explicitly.
 - The names of BimApp default stair and railing types.
-- How BimApp Boundary and Riser tools are used step by step (Add a Ramp names them only): the tutorial's boundary
-  step is the tool's own way, the mirror task only looks at where a ramp's boundary is edited.
+- How BimApp Boundary and Riser tools are used step by step (Add a Ramp names them only; searched again on
+  2026-12-29, also Edit a Ramp, which names only editing the boundary): the tutorial's boundary step is the tool's
+  own way, the mirror task only looks at where a ramp's boundary is edited. How a ramp landing is drawn in BimApp is
+  not on a page either (A70 says only that runs can have landings).
 - In this tool: ramp landings are not built and a boundary is a straight rectangle (start edge, far edge); a railing
   is not created with a stair automatically.

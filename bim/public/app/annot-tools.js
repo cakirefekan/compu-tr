@@ -246,7 +246,27 @@ export function createAnnot(pane, hooks = {}) {
       const off = vert ? [mmToCm(L.h) / 2 + mmToCm(1), -mmToCm(L.w) / 2 - mmToCm(1)] : [-mmToCm(L.w) / 2 - mmToCm(1), -mmToCm(L.h) / 2 - mmToCm(1)];
       return [{ q: G.add(g.at, off), shape: (q) => ({ at: G.sub(q, off) }) }];
     }
-    if (c === "dimension" || c === "modeltext") return [{ q: g.at, shape: (q) => ({ at: q }) }];
+    if (c === "dimension") {
+      // the dimension line's place; (O-T, behaviour-map §34) a control in the middle of each witness line: a click
+      // steps a wall reference centre → interior face → exterior face, a drag takes it to the reference it is dropped
+      // on; a handle under each segment's text drags the text away (Reset puts it back, properties)
+      const out = [{ q: g.at, shape: (q) => ({ at: q }) }], r = A.measureDim(p, S.ev, el);
+      if (!r.ok) return out;
+      if (r.kind === "aligned" || r.kind === "linear") {
+        r.feet.forEach((f, i) => out.push({ q: G.lerp(r.from[i], f, 0.5), mid: true, witness: i,
+          click: () => attempt(q => A.cycleWitness(q, S.ev, el.id, i), { select: [el.id] }),
+          drop: (q) => { const c = candidates(q); if (!c.length) { notify(t("ui.hint.needRef"), "error"); return; } attempt(x => A.moveWitness(x, S.ev, el.id, i, c[0]), { select: [el.id] }); } }));
+      }
+      if (r.kind !== "angular") {
+        const n = r.kind === "aligned" || r.kind === "linear" ? r.feet.length - 1 : 1, offs = g.textOff || [];
+        for (let i = 0; i < n; i++) {
+          const base = A.dimTextPlace(r, i, mmToCm), cur = offs[i] ? G.add(base, offs[i]) : base, below = [0, -mmToCm(1.2)];
+          out.push({ q: G.add(cur, below), text: i, shape: (q) => ({ textOff: { i, off: G.sub(G.sub(q, below), base) } }) });
+        }
+      }
+      return out;
+    }
+    if (c === "modeltext") return [{ q: g.at, shape: (q) => ({ at: q }) }];
     if (c === "detailline" && g.c) return [{ q: g.c, shape: (q) => ({ c: q }) }, { q: [g.c[0] + g.r, g.c[1]], mid: true, shape: (q) => ({ r: Math.max(0.5, G.dist(q, g.c)) }) }];
     if (["detailline", "insulation", "detail"].includes(c) && g.a) return [{ q: g.a, ref: g.b, shape: (q) => ({ a: q }) }, { q: g.b, ref: g.a, shape: (q) => ({ b: q }) }];
     if (c === "detail" && g.at) return [{ q: g.at, shape: (q) => ({ at: q }) }];

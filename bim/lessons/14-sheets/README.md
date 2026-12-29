@@ -15,7 +15,7 @@ Objectives: 3.6.a (place a view on a sheet and adjust it: i. its size, ii. its t
 and deactivate it), 3.6.b (enter information on a title block). Prerequisites: lesson 09 (views, crop), lesson 13
 (schedules).
 
-- **sources.md**: rows A301–A339, A218; B301; UNVERIFIED (D). Every page opened and every quote found on it on
+- **sources.md**: rows A301–A345, A218; B301; UNVERIFIED (D). Every page opened and every quote found on it on
   2026-12-29.
 - **expect.json** (`MIRROR_14` of bim/public/app/check/checks-p2b.js), **check.mjs** (`node check.mjs file.txt|file.pdf
   [tr|en]`), **fixtures/mirror-14-sheets-pass.txt** (hand-written as the mirror task's export would look),

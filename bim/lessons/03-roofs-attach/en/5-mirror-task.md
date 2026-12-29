@@ -33,16 +33,21 @@ the questions (questions.json) are answered without the software.
 ## Steps
 
 1. **Project, levels, walls, floor.** As in lesson 02's mirror task: a metric template, levels at ±0.00 and +3.00, four
-   basic walls drawn with the rectangle tool from ±0.00 to +3.00, a floor on ±0.00 by picking the walls.
+   basic walls drawn with the rectangle tool from ±0.00 to +3.00, a floor on ±0.00 by picking the walls. For the
+   floor, before picking, select *Extend into wall (to core)* on the Options Bar: "select Extend into wall (to core) to measure the offset from the wall's core." (Our reading, not on the
+   page: with the offset 0 the floor's edges should lie on the walls' core faces.) The checker counts the floor only,
+   so either edge is accepted.
    Place a Wall: https://example.invalid/removed-link
    Create a Floor: https://example.invalid/removed-link
 
 2. **Roof by footprint.** Open a floor plan (the page asks for "a floor plan view or a reflected ceiling plan
    view"). *Roof by Footprint* (Architecture tab, Build panel, *Roof* drop-down). With *Pick Walls*, before picking set
    the *Overhang* to 500 mm and leave *Extend to wall core* cleared; pick the four walls so that they make a closed
-   loop. Whether the walls of ±0.00 can be picked in the +3.00 plan is not on the page: if they cannot, work in the
+   loop. (Vendor tutorial sets the slope on the Options Bar too: "On the Options Bar, for Overhang, enter 600, and
+   select Defines slope."; select it there before picking, then step 3 clears it on the short lines.) Whether the walls of ±0.00 can be picked in the +3.00 plan is not on the page: if they cannot, work in the
    ±0.00 plan; there BimApp offers to move the roof to a higher level: accept +3.00.
    Create a Roof by Footprint: https://example.invalid/removed-link
+   Part 5: Create a Roof: https://example.invalid/removed-link
 
 3. **Gable edges.** Still in sketch mode, select each boundary line in turn. In the Properties palette, make sure
    *Defines Roof Slope* is selected on the two long lines, and clear it on the two short ones (the 6 m ones). Then *Finish

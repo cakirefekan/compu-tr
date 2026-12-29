@@ -29,7 +29,15 @@ seçimi. Son sütun BimApp 2026 yardım sayfasıdır (sources.md).
 | Kamera (**3B**, "3B 1", …) | planda **Kamera**, iki tıklama | gözden hedefe | perspektif açık; göz katın 160 cm üstünde (bizim kuralımız) | A125, A126 |
 
 Adlar (bizim sözlerimiz): plan katının adını alır, ikincisi " (2)"; tavan planı "<kat> (tavan)"; "Kesit 1",
-"Görünüş 1", "Ayrıntı 1", "3B 1". BimApp kesitlere ve çerçevelere verdiği adlar doğrulanmadı.
+"Görünüş 1", "Ayrıntı 1", "3B 1". BimApp yeni bir kamera görünümünü "3D View1, 3D View2, and so on" diye adlandırır
+(A154); kesitlere ve çerçevelere verdiği adlar doğrulanmadı.
+
+Kesit kutusu: bu araçta köşeleri yazılır (**Kutu, alt köşe**, **Kutu, üst köşe**) ya da kutu 3B görünümde altı
+yüzünün her birindeki tutamakla sürüklenir (yüz kendi ekseninde gider). Başka görünümlerde gösterilmez.
+BimApp 3B görünümde "Select the section box and use the drag controls to modify the extents" (kutuyu seçip
+tutamaklarla sınırlarını değiştirirsiniz) ve kutu başka bir görünümde de gösterilebilir: "right-click the 3D view
+name, and click Show Section Box." (A152). BimApp bir kameranın görüş açısı kırpmasında değişir: "Drag the handles
+to vary the field of view (FOV)." (A153).
 
 ## Kırpma
 
@@ -49,7 +57,15 @@ Perspektif kameraların açıklama kırpması yoktur (A128: "Perspective 3D view
 | **Kopyala (notlarıyla)** | ayarlar ve görünümün bütün açıklamaları | bağımsız | Duplicate with Detailing |
 | **Bağlı kopya** (adı "Kat 0 - 1") | ana görünümüne bağlı bir görünüm | ayarlar ve açıklamalar ortak; kendi adı ve kırpması (bizim kuralımız) | Duplicate as Dependent |
 
-Reddedilir (bizim kurallarımız): bağlının bağlısı; çizim ya da 3B görünümün bağlısı.
+Reddedilir (bizim kurallarımız): bağlının bağlısı; çizim ya da 3B görünümün bağlısı. BimApp de ilkini reddeder:
+"You cannot create a dependent view from another dependent view." (A151).
+
+Bağlı kopyanın kendine ait olanlar. Burada: adı ve kırpması; geri kalan her şey ana görünümündür. BimApp (A150) ana
+görünüm ve bağlıları başkaları arasında View Scale, Detail Level, Visibility settings, Visual Style, Underlay, Phase,
+View Template ve View Range'de birlikte kalır; "The following properties can vary between the primary view and
+dependent views:" Orientation, Identity Data özellikleri (View Template dışında), Extent özellikleri (View Range ve
+Associated Level dışında), Scope Box, proje ve paylaşılan parametreler. Yani BimApp bir bağlının kendi *Title on
+Sheet*'i de olabilir; burada olamaz. Bağlı kopya bir paftaya yerleştirilebilir, burada da BimApp de (ders 14).
 
 ## Silme
 

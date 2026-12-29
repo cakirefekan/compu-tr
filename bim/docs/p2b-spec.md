@@ -614,3 +614,68 @@ Differences from the spec, and why:
 - **Facts**: lesson 14's `sources.md` rows A301–A339 and A218 were opened again on 2026-12-29 (each page fetched and
   every quote found on it), and the CertBody PDF's 3.6 text read again with pdftotext; nothing is taught from outside
   them.
+
+## 16. Tool gaps after the 2026-12-29 verification (O-T, unpublished)
+
+Learning material, not interface text: BimApp and Vendor are named descriptively. The verifier's table is
+`bim/docs/verify-2026-12-29.md` (branch o-verify). Every behaviour built here was opened again on 2026-12-29 on the
+page named (prefixes as in that table: `D/` BimApp-DocumentPresent, `M/` BimApp-Model, `A/` BimApp-ArchDesign,
+`G/` BimApp-GetStarted, `T/` BimApp-Troubleshooting, each `https://example.invalid/removed-link<folder>/files/`
++ the file; `IFC/` is `https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/`). Quotes are under 15
+words. Where the page does not say, the tool's choice is marked **our rule**.
+
+| id | built | source (page, quote) | our rule |
+|---|---|---|---|
+| T4 | a true arc wall: `geom.bulge` (signed sagitta, left of a → b positive), `geom/arc.js`; length = arc length; faces parallel to the axis; body from blocks of ≤ 3°; plan outlines as points along the arcs; joins cut along each end's tangent; doors and windows by length along the arc; faces as arc references (radial, diameter); split makes two arcs; move, rotate, mirror, scale keep the arc; Arc box draws one wall; a handle at the arc's middle; "Arc (bulge)" in the properties | A/GUID-05BAFEAA-5186-484E-80F4-8D900C454748.htm (Place a Wall): "sketch rectangular, polygonal, circular, elliptical or arced layouts." | the mesh and the plan outline are faceted at 3° (the model keeps the arc); trim/extend, offset, align and roof-from-walls refuse an arc wall (ARC_WALL); an arc wall dragged by its move control moves freely |
+| T4 IFC | the axis of an arc wall is one IfcTrimmedCurve on an IfcCircle (no RefDirection), trimmed by its two end points (`.CARTESIAN.`), its start tangent along the wall's x axis; SenseAgreement `.T.` for a counter-clockwise arc, `.F.` for a clockwise one | IFC/schema/ifcsharedbldgelements/lexical/ifcwall.htm (Axis for curved walls: an IfcTrimmedCurve with an IfcCircle basis, start tangent parallel to the x axis); IFC/schema/ifcgeometryresource/lexical/ifcaxis2placement2d.htm: "the placement defaults to P[1] (x-axis) as [1.,0.]", P[2] [0.,1.]; IFC/schema/ifcgeometryresource/lexical/ifccircle.htm: the formula image (IFC/figures/ifccircle-math1.gif) reads C(u) = C + R((cos u)x + (sin u)y); ifctrimmedcurve.htm: "SenseAgreement = (parameter 1 < parameter 2)" (Informal Proposition 3) | the body stays an IfcExtrudedAreaSolid of an IfcArbitraryClosedProfileDef whose IfcPolyline follows the arcs at 3° (the page asks for sides parallel to the axis; ours are faceted); an opening in an arc wall is a straight box turned to the tangent at its middle. The trimmed-curve page's ISO note "if SenseAgreement is FALSE: s = t2 - t" reads the other way from Proposition 3; we follow the definition and Proposition 3 |
+| T4 old files | files keep version 3; an old arc (a chain of straight walls) opens as it was; `M.joinArc` ("Make one arc wall" with several walls selected) makes a chain on one circle one arc wall, doors and windows kept where they were | — | no automatic migration: a chain of straight walls may be meant straight; the user joins it |
+| U30 | a selected wall's move control (the diamond in its middle): with an end joined to an unselected wall it moves only at right angles to itself, the joined ends follow (`M.dragWall`); Shift frees it | M/GUID-4CB0246D-D7E9-4CEA-BF4C-159269220B53.htm (Move Elements by Dragging): "to keep the joined end from extending or shrinking."; "Press and hold Shift to remove this constraint." | with Shift, the L-joined ends go where the dragged ends go; a T-joined end slides along the other wall's line |
+| U30 Move | the Move tool's Disjoin option: off, the moved walls' unselected neighbours keep their joins (`M.moveJoined`); on, they stay | M/GUID-399D3557-93A0-42B7-AF77-E28931823335.htm (Move Elements with the Move Tool): "useful, for example, when you want to move a wall that is joined" | an L-joined end goes with the moved end; a T-joined end stretches along its own line; Disjoin starts off (BimApp default is not stated on the page) |
+| drag end | a wall's end dragged leaves its unselected neighbours (as before) | M/GUID-CEA83060-30DE-459C-9816-EF3B8271615E.htm: "Unselected elements that are part of a join detach from the join" | several selected walls' shared end is not dragged together (handles show for one element) |
+| T3 | Trim/Extend multiple: after the boundary, a box from an empty spot; left to right only what lies wholly inside, right to left what it touches; the side where the box starts is kept | M/GUID-D9AB5E1D-2D76-4D92-8000-24B78AAF09CC.htm (Trim and Extend Elements): "only elements fully contained in the box are selected"; "the elements do not have to be contained in the box" | only the active view's linear elements are taken |
+| U21 | a control in the middle of each witness line of a selected dimension: a click cycles a wall reference centre → interior face → exterior face (`A.cycleWitness`); a drag drops it on another reference (`A.moveWitness`); "cycle" in the properties | D/GUID-035C0EF4-7474-47F6-AA36-672322FD10FB.htm: "toggles the reference point among the centerline, the interior face, and the exterior face"; "Drag the witness line to the element to be referenced." | a reference the string already has is stepped over; a column or other reference refuses (NO_CYCLE) |
+| T1 | a handle under each segment's text drags it (`geom.textOff`, view cm per segment); "Reset dimension text position" in the properties (`A.resetDimText`) | D/GUID-ECEF06B7-D034-4FD8-BC20-37D9C37FF583.htm (Move Text for Dimensions): "drag text away from the dimension line to improve clarity"; "Reset Dimension Text Position" | no leader is drawn to a moved text (the page's Leader settings are not built); offsets reset when the string gains or loses a witness line |
+| T2 | the 3D section box has a control on each face; a dragged face moves along its axis (10 cm short of the opposite face) and the view's `box3d` is written | D/GUID-BC219BE7-2917-47A8-9596-71C6C01659CF.htm (Change the Extents of a 3D View): "drag the blue arrow controls to resize the section box." | the controls are our own small squares in the accent colour (no copy of BimApp arrows); the box is not shown in plans |
+| U49 | a wall's top attached to several floors, ceilings and roofs (`attach(…, {add: true})`, `geom.attachTopAlso`); each detached alone; "Detach all" (top and base) | A/GUID-ED60CE62-B955-45E9-9D7D-00F1552D858C.htm (Attach Walls to Other Elements): "Select the elements to which the wall will attach."; "only the overlapped part will attach to the floor."; "click Detach All on the contextual tab" | where two hosts overlap the wall, the top follows the lower (the page does not say); the base still takes one floor; one floor or ceiling alone: only the overlapped part attaches too (since the integration review; a stretch on the host's edge within half the wall's thickness counts as over it, as a floor sketched on the walls); one roof alone: the whole top follows its surface, as before |
+| U64 | of two rooms in one enclosed region the first placed keeps the area; the other is redundant: area, perimeter and volume 0, its tag and its schedule area cell say "Redundant room", no area quantities in the IFC; both keep the warning | T/GUID-0DF409DD-3BBD-4488-B544-D075D1807747.htm (Multiple Rooms Are in the Same Enclosed Region): "Multiple rooms are in the same enclosed region."; the others show "Redundant Room" | the first in the file's order keeps the area |
+| U41 | Duplicate in the type editor ticks "Give the new type to the selected elements" when the selection holds elements of the family; it can be cleared | G/GUID-2E3AA034-9A51-4A5C-B2A6-6ED83487BEBB.htm (Create a New Family Type in a Project): "indicating that the new type is assigned to the selected element" | — |
+
+After the integration's code review (2026-12-29), **our rules** where the review found a gap:
+
+- An aligned or linear dimension whose reference has become an arc since it was placed (a straight wall later made an
+  arc wall) gives no value and is not drawn (`annot/dims.js` measure: `{ok: false, arc: true}`); made straight again,
+  it is back. Before, the plan stopped redrawing.
+- An arc wall moved by its control, or following a moved neighbour's join, keeps its turn: the bulge grows or shrinks
+  with the chord, and its doors and windows keep their share of its length (`model.js` wallTo). Before, they slid
+  along the arc by the drag's chord component.
+- The Move tool keeping joins (Disjoin off) leaves a pinned neighbour where it is and does not keep that join; the move
+  itself goes ahead, as a plain move. Dragging one wall by its control still refuses a pinned joined neighbour.
+- An arc wall turns 270° at most (`geom/arc.js` MAX_SWEEP; `ARC_SWEEP` from addWall, reshape, joinArc and an end
+  dragged towards the other). No verified source gives a limit.
+- An arc wall's move control sits on the arc, a quarter of its length from the start, not on the chord.
+
+Not built, and why:
+
+- **Window tag on Type Mark** (U20): the tag families' label is per family; lesson 11 already says that our window tag
+  shows Mark (our rule), so the tool keeps it.
+- **Level editing in 3D**: not sensible here: levels are dragged in sections and elevations (P2a) and typed in Levels
+  and grids; no 2026 page found asks for levels in a 3D view.
+- **A joined wall's end following a dragged wall end**: the page says unselected joined elements detach (built as
+  before); a selected set dragged by its shared end is not built.
+- **Still UNVERIFIED behaviours** (Alt/PageUp while sketching, the typed Rotate angle's direction, array Number, Mirror
+  Copy default, ramp landings and the ramp Boundary/Riser steps, EQ's first anchor and the rest of the table's part B)
+  are not built.
+- **Optional rows** of the table (delete a level with its elements, a per-layer priority, Preserve Title Position, a
+  select-underlay toggle, Space while placing (Rotate During Placement), remembered Modify options, the IFC door OperationType, log/ln/exp in
+  formulas: `core/formula.js` belongs to 3d.compu.tr's core and is not changed) are left for later.
+- **Lessons** (`bim/lessons`) are not edited here: lesson 01 (Duplicate now switches the type; the tutorial says to tick
+  the box), lesson 08 (the trim box), lesson 12 (witness cycling, text drag), lesson 03 (several hosts), lesson 07
+  (redundant room) and the README's "a curved wall is a chain of straight walls" lines need their owners' update.
+
+Files: `geom/arc.js` (new), `geom/walls.js`, `evaluate.js`, `model.js` (`addWall {bulge}`, `wallLength`, `joinArc`,
+`dragWall`, `moveJoined`, `attach {add}`, `detach(…, host)`, `topHosts`), `modify.js`, `ifc.js`, `views/refs.js`,
+`annot/model.js` (`cycleWitness`, `moveDimText`, `resetDimText`, `dimTextPlace`), `annot/draw.js`, `annot-tools.js`,
+`tools.js`, `view3d.js`, `schedule.js`, `params.js` (room `redundant`), `project-file.js` (checks `bulge`,
+`attachTopAlso`), `ui/*`; tests `tests/tool-gaps.test.mjs`, `tests/bench/tool-gaps.mjs`; benches changed where the
+behaviour changed on purpose (`smoke.mjs`: Duplicate's box, `editing.mjs`: one arc wall and the move control,
+`lessons-p2b.mjs`: the box ticked).

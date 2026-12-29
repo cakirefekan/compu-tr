@@ -3,7 +3,7 @@ lesson: 01-levels-types
 kind: mirror-task
 lang: tr
 title: "Ayna görevi: aynı ev kabuğu BimApp, sonra IFC4"
-objectives: [2.1.a, 2.1.b, 1.5.a, 1.5.b, 1.1.a, 1.1.b, 2.4.a, 2.4.c, 1.3.a, 1.2.a, 1.2.b, 1.7.a, 1.7.b]
+objectives: [2.1.a, 2.1.b, 1.5.a, 1.5.b, 1.1.a, 1.1.b, 2.4.a, 2.4.c, 1.3.a, 1.2.a, 1.2.b, 1.7.a, 1.7.b, 1.3.d]
 minutes: 75
 tool: BimApp
 checker: bim/public/app/check/ifccheck.js (MIRROR_01)
@@ -59,7 +59,8 @@ Yalıtım önce 5 cm olacak, 10. adımda 8 cm'ye çıkacak: öğreticideki gibi.
 4. **Duvar tipi.** Bir temel duvar tipini seçin, *Edit Type*, *Duplicate*, ad `L01-EXT`. Tipin *Structure*
    özelliğinde *Edit* ile katman düzenleyicisini açın; katmanları dıştan içe 3 cm sıva, **5 cm** yalıtım, 19 cm tuğla
    (çekirdek sınırlarının arasında), 2 cm sıva yapın; her birine işlev ve malzeme verin. Tipin *Width* değeri 29 cm
-   olmalı. Bir katmanı 2 mm yapmayı deneyin: BimApp 4 mm'den ince bir katmanı (zar dışında) kabul etmez.
+   olmalı. Bir katmanı 2 mm yapmayı deneyin: BimApp 4 mm'den ince bir katmanı (zar dışında) kabul etmez. *Duplicate*'ten
+   sonra BimApp yeni tipi seçili elemana verir ("the new type is assigned to the selected element"): tip seçiciye bakın.
    Create a New Family Type in a Project: https://example.invalid/removed-link
    Wall Type Properties: https://example.invalid/removed-link
    Open the Edit Assembly Dialog for Compound Walls: https://example.invalid/removed-link
@@ -73,6 +74,13 @@ Yalıtım önce 5 cm olacak, 10. adımda 8 cm'ye çıkacak: öğreticideki gibi.
    duvarın dış yüzü varsayılan olarak üsttedir). Bu yüzden saat yönünde çizilen duvarların dış katmanları dışarıda
    kalır; çizerken boşluk tuşu duvarın iç/dış yönünü çevirir. Bir
    duvarı seçip özelliklerine bakın: *Top Constraint* bir seviyeyken *Top Offset* açıktır.
+   *Pick Lines* (isteğe bağlı, denetlenmez): *Grid* aracını seçin, *Draw* panelinde *Pick Lines*, "to snap the grid to an existing
+   line, such as a wall." (aksı duvar gibi var olan bir çizgiye oturtur). Bir duvara
+   tıklayın, aksın nereye düştüğüne bakın. Bu modelin duvarları aksların üstündedir, yeni aks eski bir aksın üstüne
+   düşebilir: yakınlaştırın. Sayfa aksın duvarın hangi çizgisine oturduğunu söylemez; bunu siz görürsünüz, bu ders
+   bunu öğretmez. Sonra geri alın: "use the keyboard shortcut Ctrl+Z to undo actions one at a
+   time." Modelde dört aks kalır.
+   Undo an Action: https://example.invalid/removed-link
    Place a Wall: https://example.invalid/removed-link
    Wall Instance Properties: https://example.invalid/removed-link
    About the Wall Location Line: https://example.invalid/removed-link

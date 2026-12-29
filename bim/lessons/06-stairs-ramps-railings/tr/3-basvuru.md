@@ -52,6 +52,17 @@ kısa**, **Merdivenin yüksekliği yok**.
 İletiler: **Rampa izin verilenden dik: {slope} > {max}** (hata), **Bu yükseltide sahanlık gerekir** (uyarı),
 **Rampanın yüksekliği yok**. Rampa kol olarak (iki tık) ya da sınırıyla (başlangıç kenarının iki köşesi, sonra karşı kenar: düz bir dikdörtgen) çizilir. Rampa sahanlıkları bu araçta yapılmadı.
 
+> **BimApp bunun adı…** BimApp rampalarında sahanlık olabilir: *Run* aracı "straight runs, straight runs with
+> landings, and spiral ramps" yapar; tipin *Maximum Incline Length* değeri "the maximum amount of
+> consecutive rise in a ramp before a landing is required." (sahanlık gerekmeden önceki en çok kesintisiz yükseliş).
+> Burada bu sınır yalnız uyarır (**Bu yükseltide sahanlık gerekir**). Daha çok denetim için BimApp "sketch the run of
+> the ramp using the Boundary and Riser tools" der; sayfaları bu araçların adımlarını vermez, dersler de öğretmez.
+> BimApp iki kol arasındaki merdiven sahanlığı *Landing* › *Pick Two Runs* ile yapılır; bu araçta tek kolda **Sahanlık şu
+> basamaktan sonra**'dır.
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+
 ## Korkuluk
 
 | Parametre | Kapsam | Varsayılan | Anlamı | BimApp |

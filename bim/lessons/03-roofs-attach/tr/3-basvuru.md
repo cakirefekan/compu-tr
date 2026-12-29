@@ -56,9 +56,18 @@ bölün".
 | Altı şuna bağlı | Ö | bir döşeme; duvarın altı onun üst yüzünü izler | Attach Top/Base (Base) |
 | Üstü bağlı, Altı bağlı | Ö (H) | bağlıyken evet | Top is Attached, Base Is Attached |
 
-Kurallar: üst için bir, alt için bir eleman. **—** seçmek çözer; duvar **Üst seviye** / **Alt seviye**'sine ve
+Kurallar: üst birden çok döşeme, tavan ve çatıyı izleyebilir: **Üstü bir ögeye daha bağla** bir öge ekler,
+**Üstü ayrıca şuna bağlı** altındaki her ögenin kendi **ayır** düğmesi vardır, **Hepsini ayır** üstü ve altı çözer.
+Üstün her parçası altında kaldığı ögeyi izler; iki öge duvarın üstünde örtüşürse alçak olanı izler (bizim kuralımız:
+sayfa söylemiyor). Alt tek bir döşemeye bağlanır. **—** seçmek çözer; duvar **Üst seviye** / **Alt seviye**'sine ve
 kaçıklıklarına döner. Bağlandığı eleman silinince duvar serbest kalır. Başka kategoriler reddedilir ("Duvar yalnız bir
-döşemeye, tavana ya da çatıya bağlanır"). Bir seferde bir duvar bağlanır (BimApp: seçilen birkaç duvar birlikte).
+döşemeye, tavana ya da çatıya bağlanır"). Seçilen birkaç duvar birlikte bağlanır (öğretici adım 4), BimApp olduğu gibi.
+
+> **BimApp bunun adı…** *Attach Top/Base* "Select the elements to which the wall will attach" der (çoğul) ve
+> *Detach All* sunar; bir döşemenin yalnız bir kısmının üstünde kalan duvar için: "only the overlapped part will attach
+> to the floor." Yani BimApp bir duvar birden çok elemana, yalnız onlarla örtüştüğü yerde bağlanabilir. Bu araç üst
+> için de böyle yapar; alt ise yine tek bir döşemeye bağlanır.
+> https://example.invalid/removed-link
 
 ## IFC4'te
 

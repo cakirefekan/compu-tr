@@ -49,7 +49,7 @@ Select the roof › **Shape** › the edge's **Overhang**.
 ## Make a wall reach the roof (or a floor, or a ceiling)
 
 Select the wall › **Attachment** › **Top attached to** › the roof. To release it: **—**. A base attaches only to a floor
-(**Base attached to**). One wall at a time.
+(**Base attached to**). Several selected walls attach together.
 
 > **In BimApp this is called…** *Roof by Footprint*, *Defines Roof Slope*, *Overhang*, *Extend into wall (to core)*,
 > *Attach Top/Base* and *Detach Top/Base*.

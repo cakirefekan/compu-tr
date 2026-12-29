@@ -56,6 +56,15 @@ x = 600 and walls 23 cm thick (11.5 cm each side):
 | Living | 600 − 11.5 = 588.5 cm | 600 − 23 = 577 cm | 33.96 m² |
 | Kitchen | 1000 − 11.5 − 600 = 388.5 cm | 577 cm | 22.42 m² |
 
+Two rooms in one enclosed region: both carry the warning "Another room is in the same enclosed region". The room
+placed first keeps the area; the other is a redundant room: its area, perimeter and volume are 0, its tag and its
+schedule area cell say **Redundant room**, so a schedule total counts the region once, and the IFC writes no area
+quantities for it. (Which room keeps the area is our rule: the page says only "one room".)
+
+> **In BimApp this is called…** *Multiple Rooms Are in the Same Enclosed Region*: "The correct area and perimeter will be assigned to one room", and "the others will display “Redundant Room.”" So BimApp counts the area once; so does
+> this tool.
+> https://example.invalid/removed-link
+
 ## In IFC
 
 | Tool | IFC4 (sources.md C) |

@@ -25,6 +25,12 @@ yapmadığı, bu aracın seçimi. Son sütun BimApp 2026 yardım satırıdır (s
 | **Görünüm aralığı** | Üst, Kesme düzlemi, Alt, Görüş derinliği: her biri bir kat ve bir kaçıklık | üst = sonraki kat + 0, kesme 120 cm, alt 0, derinlik = alt (kaçıklıklar bizim; derinlik = alt A114'teki gibi) | View Range, A114 |
 | **Şablon** | bir şablon ya da yok | yok | View Template, A132, A142 |
 
+Ayrıntı düzeyi ve katmanlı elemanlar: kaba düzeyde duvarlar, döşemeler ve çatılar yalnız dış çizgilerini kaba
+dolguyla çizer; orta ve ince düzeyde katmanlarını çizer, ikisinde aynı. BimApp de öyle: Medium ya da Fine düzeyde "the layers of the compound element are represented." ve "At Coarse detail level, only the
+boundaries of the compound element display." (A160).
+
+Altlık ve seçim: BimApp bunun için bir seçenek vardır: *Select Underlay Elements* açıkken "able to select elements contained in an underlay." (altlıktaki elemanlar seçilebilir) (A161); bu araçta böyle bir seçenek yok.
+
 ## Geçersiz kılmalar (Görünürlük ve grafik…, Bu görünümde)
 
 | Geçersiz kılma | Kime | Şablonda saklanır mı? |
@@ -56,7 +62,7 @@ kılması > varsayılanlar.
 | **Bu görünümden şablon yap** (ağaç menüsü; görünümün özelliklerinde **Bundan şablon yap**) | görünümün değerleriyle, her Dahil işaretli bir şablon (bizim kuralımız) | Create Template from Current View, A144 |
 | **Görünüm şablonu** › **Bir kez uygula** | dahil değerler bir kez kopyalanır; bağ yok | apply, A142 |
 | **Görünüm şablonu** › **Ata** | bağlı: dahil özellikler görünümde gri ve şablonu izler | assign, A143 |
-| Dahil (özellik başına) | kaldırılınca şablon onu belirlemez; görünüm kendininkini tutar | A144 |
+| Dahil (özellik başına) | kaldırılınca şablon onu belirlemez; görünüm kendininkini tutar | A144, A162 ("These view properties will not be overridden when you apply the view template.") |
 
 Bir şablonun özellikleri (bizim): ölçek, ayrıntı düzeyi, model gösterimi, biçem, görünüm aralığı, altlık yönü, uzak
 kırpma, kategori geçersiz kılmaları. Eleman geçersiz kılmaları asla şablonda olmaz (A137).

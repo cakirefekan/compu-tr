@@ -73,7 +73,7 @@ await check("lessons-p2b", async ({ run, send, ok, shot, click, at, key, type, t
   await run(`(() => { const i = document.querySelector('#type-editor input[data-key="typeName"]'); i.value = "Çoksa başlık"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
   await click(`#type-editor [data-act="name-ok"]`); await sleep(100);
   await run(set(`#type-editor select[data-key="showTitle"]`, "multiple")); await sleep(100);
-  await run(`document.querySelector('#type-editor input[data-key="useNew"]').click()`); await sleep(60);
+  await run(`(() => { const c = document.querySelector('#type-editor input[data-key="useNew"]'); if (!c.checked) c.click(); })()`); await sleep(60);
   await click(`#type-editor [data-act="apply"]`); await sleep(150);
   ok((await S(`(() => { const e = M.element(p, ${JSON.stringify(vs)}); return M.type(p, e.type).name + "|" + M.typeValuesOf(p, e.type).showTitle; })()`)) === "Çoksa başlık|multiple" && (await run(`document.querySelectorAll('#plan-svg .vp-title-text').length`)) === 0, "lesson 14 §7: a duplicated viewport type with Show title when multiple: one viewport, no title");
   await run(set(`#props select[data-key="type"]`, await S(`M.familyOf(p, M.element(p, ${JSON.stringify(vs)})).types.find(t => t.name === "type.viewport.titleOnly").id`))); await sleep(150);

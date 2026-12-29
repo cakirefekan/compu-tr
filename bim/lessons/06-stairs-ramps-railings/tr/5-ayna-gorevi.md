@@ -45,9 +45,16 @@ markasıdır. BimApp yoksa bu görevi atlayın; sorular yazılımsız cevaplanı
    Stair Component Instance Properties: https://example.invalid/removed-link
    Specify the Railing for a New Stair: https://example.invalid/removed-link
 
-4. **Bir sahanlık (isteğe bağlı, denetlenmez).** Geri alın ve kolu aynı doğrultuda iki kol olarak çizin: *Automatic
-   Landing* açıkken (başlangıçta açıktır) BimApp aralarına bir sahanlık koyar. Sonra yeniden geri alın: denetlenen
-   merdivenin tek kolu vardır.
+4. **İki koldan bir sahanlık (isteğe bağlı, denetlenmez).** Birinciden uzakta ikinci bir merdivende alıştırma yapın
+   ve bitince onu silin: 3. adımın merdiveni olduğu gibi kalır. *Stair* aracını yeniden seçin ve planın boş bir
+   yerinde kolu aynı doğrultuda iki kol olarak çizin: *Automatic Landing* açıkken ("Automatic Landing is selected by
+   default", başlangıçta açıktır) BimApp aralarına bir sahanlık koyar. *Finish Edit Mode*, 3B'de bakın, sonra bu
+   alıştırma merdivenini seçip silin. *Stair* aracını bir kez daha seçin, *Automatic Landing*'in işaretini kaldırın ve
+   iki kolu aynı merdiven düzenleme oturumunda yeniden çizin. Sonra sahanlığı kendiniz yapın: *Components* panelinde
+   *Landing*, *Draw* galerisinde "click (Pick Two Runs)", önce ilk kolu, sonra ikincisini seçin: "The landing is
+   created automatically to connect the 2 runs." Kollar "created in the same stair assembly editing session" olmalıdır
+   (aynı düzenleme oturumunda çizilmiş). *Finish Edit Mode*, 3B'de bakın, sonra bu ikinci alıştırma merdivenini de
+   silin: denetlenen modelde tek merdiven vardır, 3. adımınki, sahanlıksız.
    Create a Landing Component by Picking Two Runs: https://example.invalid/removed-link
 
 5. **Rampa.** *Ramp* aracı; rampanın tipinde *Ramp Max Slope (1/x)*'i 12 yapın (isterseniz tipi çoğaltın);

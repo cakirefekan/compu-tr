@@ -31,6 +31,8 @@ lesson 05, opened again.
 | A110 | Scale Numerically | https://example.invalid/removed-link | "the element increases to be twice its original size." | factor, then a click for the origin |
 | A111 | Use Pins to Lock Elements in Place | https://example.invalid/removed-link | "When you pin a modeling element, it cannot be moved." / "BimApp warns you that the element is pinned." / "if the level where it is placed moves up or down" | Pin, the pushpin control to unpin, delete warns, still moves with its level or nearby elements |
 | A112 | Paste Aligned Elements | https://example.invalid/removed-link | "you can paste them into one or more levels." / "You must be in an elevation view to use this tool" | the five Paste options; Copy to Clipboard |
+| A146 | Trim and Extend Elements (same page as A101, read again on 2026-12-29) | https://example.invalid/removed-link | "Draw a selection box around the elements to trim or extend." / "the elements do not have to be contained in the box to be selected." / "where you click to begin the selection, are retained." | Trim/Extend Multiple by a selection box, its direction rule and the side kept; built in the tool since O-T (reference) |
+| A147 | Remember Modify Tools Settings (What's New; opened 2026-12-29) | https://example.invalid/removed-link | "Settings used for tools from the Modify tab of the ribbon are remembered" (Mirror, Align, Offset, Scale, Rotate, Copy, Array, Split) | look at Copy before mirroring (mirror step 5) |
 
 ## B. Exam objectives
 
@@ -53,7 +55,8 @@ lesson 05's rows C27 and C35–C43 (../05-columns-edit/sources.md).
 - Whether BimApp array Number counts the original element (A107 says "total number of copies"): the mirror task
   asks the student to count; this tool's count includes the original (our rule).
 - A metric range for Joint Gap: the page gives 1/16" to 1'; the tool's 0.16–30.48 cm is that range converted.
-- Whether Copy is selected by default in BimApp Mirror (A104 says only to clear it to move).
+- Whether Copy is selected by default in BimApp Mirror on a fresh install (A104 says only to clear it to move; A147
+  says the last setting is remembered, so the mirror task asks the student to look).
 - Whether BimApp writes an *Axis* representation for walls, and how it writes their bodies and columns' turns, in an
   IFC4 Design Transfer View export: the checker reads both and keeps the turn a warning.
 - Whether the Tab key cycles references in BimApp Align (not on A102); the tool's Tab is its own rule.

@@ -97,8 +97,8 @@ ayarlarını değiştirmek yalnız o görünümü.
 1. **3B**'yi açın. Hiçbir şey seçili değilken görünümün özelliklerinde **Kesit kutusu**'nu işaretleyin: modelin
    çevresinde bir kutu belirir.
 2. Altında kutunun iki köşesi sayı olarak durur: **Kutu, üst köşe**'nin üçüncü değerini (yüksekliği) Kat 0'ın
-   150 cm üstü yapın: model orada kesilir ve odalara yukarıdan bakarsınız. (Bu araçta kutu köşelerinin sayılarıyla
-   kurulur; 3B görünümde sürükleme tutamağı yoktur.) Kutu bu görünümündür: öteki görünümler değişmez.
+   150 cm üstü yapın: model orada kesilir ve odalara yukarıdan bakarsınız. (Kutu, 3B görünümde altı yüzünün her
+   birindeki küçük kare tutamakla sürüklenebilir de; burada yazılan değer yeter.) Kutu bu görünümündür: öteki görünümler değişmez.
 
 > **BimApp bunun adı…** *Section Box*: "On the Properties palette, under Extents, select the Section Box option.";
 > "use a section box to clip the viewable portion of a 3D view." Sürükleme denetimleri boyutunu değiştirir.

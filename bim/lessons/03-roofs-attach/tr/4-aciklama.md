@@ -44,6 +44,13 @@ duvarın orta çizgisinin üstünde alt yüz zaten 300 cm'nin yaklaşık 12 cm �
 yükseldi. Bunun doğru olup olmadığı bir tasarım kararıdır (bir oturma kirişi, bir hatıl), yazılımın karar vereceği bir
 şey değil.
 
+BimApp ilişkiyi bir adım daha götürür: bir duvar birkaç elemana bağlanabilir ve "only the overlapped part will attach
+to the floor" (yalnız örtüşen kısım bağlanır). İki ayrı yükseklikteki çatının altındaki bir duvar, böylece her birini
+altında kaldığı yerde izleyebilir. Bu araç da üst için böyle yapar (alt tek döşemede kalır). Duvarın yalnız bir
+kısmının üstünde kalan tek bir döşeme ya da tavanda yalnız o kısım onun yüzünü izler, gerisi duvarın kendi üstünde
+kalır; iki çatıda üstün her parçası üstündeki çatıyı izler, ikisi birden duvarın
+üstündeyse alçak olan kazanır (bizim kuralımız, sayfa söylemediği için).
+
 ## IFC4'te
 
 | Burada | IFC4 | IFC belgelerinden |

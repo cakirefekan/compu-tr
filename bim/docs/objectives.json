@@ -97,7 +97,7 @@
   "inP1": true,
   "inP2a": false,
   "inP2b": false,
-  "why": "Line, rectangle, polygon, a start-end-radius arc (the Arc box in line, polygon and railing sketches: start, end, then a point it passes through or a typed radius; kept as straight pieces of at most 15°), pick lines (grid, wall, separation and slab lines; line i meets line i+1), pick walls with chain, boundary-loop validation, extend into wall (to core). Keys (CertBody names Escape, Shift, Alt, Tab, PageUp): Esc, Shift (horizontal/vertical), Tab (chain; snap points) and Space (flip) as Vendor help describes them; what Alt and PageUp do in BimApp was not found on a primary page (UNVERIFIED), so the tool gives them no job and its Keys dialog says so. Boundary points are also dragged in the plan."
+  "why": "Line, rectangle, polygon, a start-end-radius arc (the Arc box in line, polygon and railing sketches: start, end, then a point it passes through or a typed radius; a wall drawn so is one wall on a true arc, other sketches keep an arc as straight pieces of at most 15°), pick lines (grid, wall, separation and slab lines; line i meets line i+1), pick walls with chain, boundary-loop validation, extend into wall (to core). Keys (CertBody names Escape, Shift, Alt, Tab, PageUp): Esc, Shift (horizontal/vertical), Tab (chain; snap points) and Space (flip) as Vendor help describes them; what Alt and PageUp do in BimApp was not found on a primary page (UNVERIFIED), so the tool gives them no job and its Keys dialog says so. Boundary points are also dragged in the plan."
  },
  {
   "id": "1.4",

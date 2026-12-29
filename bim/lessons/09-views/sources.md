@@ -36,6 +36,11 @@ them keeps one number.
 | A130 | Dependent Views | https://example.invalid/removed-link | "remain synchronous with the primary view and all other dependent views." | dependents follow the primary |
 | A131 | Export a PDF File | https://example.invalid/removed-link | option "Combine selected views and sheets into a single PDF file" (read on the page) | File › Export › PDF; Current Window, Visible portion of current window, Selected views/sheets |
 | A132 | View Properties | https://example.invalid/removed-link | Crop View: "enable a crop boundary around the model." / Crop Region Visible: "Shows or hides the crop region." | Crop View, Crop Region Visible, Annotation Crop |
+| A150 | About Dependent Views (opened 2026-12-29) | https://example.invalid/removed-link | "The following properties can vary between the primary view and dependent views:" / "crop the view into smaller segments so you can place them on sheets." | what is shared and what can vary; dependents on sheets (reference, explanation) |
+| A151 | Create Dependent Views (opened 2026-12-29) | https://example.invalid/removed-link | "You cannot create a dependent view from another dependent view." | no dependent of a dependent, in BimApp as here |
+| A152 | Change the Extents of a 3D View (opened 2026-12-29) | https://example.invalid/removed-link | "Select the section box and use the drag controls to modify the extents" / "right-click the 3D view name, and click Show Section Box." | BimApp section box drag controls; ours are typed corners or, since O-T, a control on each face (reference) |
+| A153 | Modify the Camera Position in a 3D View (opened 2026-12-29) | https://example.invalid/removed-link | "Drag the handles to vary the field of view (FOV)." | a camera's field of view (reference) |
+| A154 | Create a Perspective 3D View (opened 2026-12-29) | https://example.invalid/removed-link | "assigns a name to the view: 3D View1, 3D View2, and so on." | BimApp camera view names (reference; ours are our own) |
 
 ## B. Exam objectives
 
@@ -51,9 +56,9 @@ None: views are not in the IFC export (bim/docs/ifc-map.md §8, whose pages were
 ## D. UNVERIFIED (not taught as fact)
 
 - Whether BimApp exported PDF keeps text as text (A131 does not say): the mirror task is self-checked.
-- How BimApp names new sections and callouts; the look of a section head.
-- Which properties of a dependent view stay its own (beyond the crop the tutorial uses), and whether a dependent of a
-  dependent can be made: not taught.
+- How BimApp names new sections and callouts, and copies of views; the look of a section head. (Camera names: A154.)
+- (Settled on 2026-12-29: which properties of a dependent view can vary, A150; no dependent of a dependent, A151;
+  dependents on sheets, A150. The default names of dependent copies stay unverified.)
 - The default eye height of a BimApp camera.
 - Whether a 3D view with a section box exports to PDF as seen on screen: the self-check asks only that the page is
   cut open.

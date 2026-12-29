@@ -22,8 +22,14 @@ its size is the size of its letters on paper. When the scale changes from 1:100 
 big; the note keeps its letters, because a reader's eye does not change size with the scale (sources.md A205: "The
 printed size of the text is defined in the Type Properties").
 
+BimApp says the same of its notes: "The text is an annotation element and is visible only in the view in which you
+place it." (A281).
+
 Notes are not in the IFC file: they describe the drawing, and IFC describes the building. The tool's IFC export
-leaves model text out as well, for now (bim/docs/ifc-map.md §8).
+leaves model text out as well, for now (bim/docs/ifc-map.md §8). BimApp can write some drawing elements to IFC on
+request: its export option *Export 2D plan view elements* is there "to include 2D elements supported by IFC export
+(notes and filled regions)." (A282). That is a choice made at export, which shows again that the notes are not part
+of the building.
 
 ## Why notes have types
 

@@ -14,15 +14,15 @@
    },
    "options": {
     "tr": [
-     "Evet, bütün planlarda",
+     "Evet, o katın bütün kat planlarında",
      "Hayır; ölçüler görünüme özgüdür",
-     "Yalnız 3B'de",
+     "Yalnız 3B görünümlerde",
      "Yalnız kilitliyse"
     ],
     "en": [
-     "Yes, in every plan",
+     "Yes, in every plan of that level",
      "No; dimensions are view-specific",
-     "Only in 3D",
+     "Only in the 3D views",
      "Only if it is locked"
     ]
    },
@@ -75,13 +75,13 @@
      "Duvarlar paralel olmalı",
      "Ölçü kilitli olmalı",
      "Duvarlar aynı tipte olmalı",
-     "Dört duvar da ortak bir noktadan geçmeli"
+     "Dördü bir noktadan geçmeli"
     ],
     "en": [
      "The walls must be parallel",
      "The dimension must be locked",
-     "They must share a type",
-     "All four must pass through a common point"
+     "The walls must share a type",
+     "They must meet at one point"
     ]
    },
    "answer": 3,
@@ -101,16 +101,16 @@
    },
    "options": {
     "tr": [
-     "Esc'ye basıp yeniden başlamak",
-     "Ölçüyü sonra silmek",
-     "Tab ile başvuru noktaları arasında dolaşmak",
-     "Duvarın tipini değiştirmek"
+     "Esc'ye basıp ölçüye en baştan yeniden başlamak",
+     "Ölçüyü sonra silip yeniden çizmek",
+     "Tab ile başvuru noktalarında dolaşmak",
+     "Duvarın tipini daha incesiyle değiştirmek"
     ],
     "en": [
-     "Press Esc and start again",
-     "Delete the dimension afterwards",
-     "Press Tab to cycle through the reference points",
-     "Change the wall's type"
+     "Press Esc and start the dimension again from the wall",
+     "Delete the dimension and redraw it after",
+     "Press Tab to cycle the reference points",
+     "Change the wall's type to a thinner one"
     ]
    },
    "answer": 2,
@@ -130,16 +130,16 @@
    },
    "options": {
     "tr": [
-     "R",
+     "R harfi (yarıçap)",
      "Bir çap simgesi",
-     "EQ",
-     "Hiçbir şey"
+     "EQ yazısı",
+     "Hiçbir şey eklenmez"
     ],
     "en": [
-     "R",
+     "The letter R (radius)",
      "A diameter symbol",
-     "EQ",
-     "Nothing"
+     "The text EQ",
+     "Nothing at all is added"
     ]
    },
    "answer": 1,
@@ -159,16 +159,16 @@
    },
    "options": {
     "tr": [
-     "Değere tıklayıp değiştiremezsiniz; önce kilidi açmalısınız",
-     "Yeni bir değer yazarsınız",
-     "Ölçü silinir",
-     "Kapı kayar"
+     "Değiştiremezsiniz; önce kilidi açın",
+     "Yeni bir değer yazarsınız, kapı kayar",
+     "Ölçü kilidiyle birlikte silinir",
+     "Kilit korunsun diye kapı kayar"
     ],
     "en": [
-     "You cannot click the value to change it; unlock it first",
-     "You type a new value",
-     "The dimension is deleted",
-     "The door moves"
+     "You cannot change it there; unlock it first",
+     "You type a new value and the door moves",
+     "The dimension is deleted with its lock",
+     "The door moves to keep the lock"
     ]
    },
    "answer": 0,
@@ -190,14 +190,14 @@
     "tr": [
      "Eşitlik kısıtı uygulanmış",
      "Ölçü başka bir görünümde",
-     "Ölçü kilitli",
-     "Eşitlik kısıtı uygulanmamış"
+     "Ölçü ayrıca kilitlenmiş",
+     "Eşitlik kısıtı kapalı"
     ],
     "en": [
      "The equality constraint is applied",
      "The dimension is in another view",
-     "The dimension is locked",
-     "The equality constraint is not applied"
+     "The dimension is locked as well",
+     "The equality constraint is off"
     ]
    },
    "answer": 3,
@@ -217,9 +217,9 @@
    },
    "options": {
     "tr": [
-     "Yalnız o duvar kayar, eşitlik bozulur",
+     "Yalnız o duvar kayar ve eşitlik bozulur",
      "Kısıt kendiliğinden silinir",
-     "Bütün duvarlar sabit bir aralıkla birlikte kayar",
+     "Bütün duvarlar eşit aralıkla birlikte kayar",
      "Hata verir ve hiçbir şey kaymaz"
     ],
     "en": [
@@ -247,14 +247,14 @@
    "options": {
     "tr": [
      "Ölçüyle birlikte kendiliğinden silinir",
-     "Bir uyarı kısıtın silinmediğini söyler; Unconstrain onu kaldırır",
-     "Başka bir görünüme taşınır",
-     "Kilit açılır ama ölçü kalır"
+     "Uyarı: Unconstrain demezseniz kalır",
+     "Duvarların başka bir görünümüne taşınır",
+     "Kilit açılır ama ölçü yerinde kalır"
     ],
     "en": [
      "It is deleted with the dimension",
-     "A warning says the constraint is not deleted; Unconstrain removes it",
-     "It moves to another view",
+     "A warning: it stays unless you Unconstrain",
+     "It moves to another view of the walls",
      "The lock opens but the dimension stays"
     ]
    },
@@ -276,15 +276,15 @@
    "options": {
     "tr": [
      "Bir; yeni kısıt eklenmez",
-     "İki",
-     "Sıfır; çatışırlar",
-     "Dört"
+     "İki, her ölçü için bir",
+     "Sıfır; iki kilit çatışır",
+     "Dört, her ölçü için iki"
     ],
     "en": [
-     "One; no additional constraint is created",
-     "Two",
-     "None; they conflict",
-     "Four"
+     "One; no new constraint is made",
+     "Two, one for each of the dimensions",
+     "None; the two locks conflict",
+     "Four, two per dimension"
     ]
    },
    "answer": 0,
@@ -305,14 +305,14 @@
    "options": {
     "tr": [
      "Her ölçünün örnek özelliklerinde",
-     "Duvar tipinde",
-     "Görünüm şablonunda",
-     "Ölçü tipinin Tick Mark özelliğinde"
+     "Duvarların tipinde",
+     "Görünüme uygulanan görünüm şablonunda",
+     "Ölçü tipinin Tick Mark'ında"
     ],
     "en": [
      "In each dimension's instance properties",
      "In the wall type",
-     "In the view template",
+     "In the view template applied to the view",
      "In the dimension type's Tick Mark"
     ]
    },
@@ -334,15 +334,15 @@
    "options": {
     "tr": [
      "Ölçü çizgisinin ok ucunun ötesindeki uzantısını",
-     "Yazının boyunu",
+     "Ölçü yazısının boyunu",
      "Uzatma çizgisinin ok ucunun ötesindeki uzantısını",
-     "Kilidin rengini"
+     "Ölçünün kilidinin rengini"
     ],
     "en": [
      "The dimension line's extension beyond the tick",
-     "The text size",
-     "The witness line's extension beyond the tick mark",
-     "The lock's colour"
+     "The size of the dimension text",
+     "The witness line's extension beyond the tick",
+     "The colour of the dimension's lock"
     ]
    },
    "answer": 2,
@@ -362,16 +362,16 @@
    },
    "options": {
     "tr": [
-     "Var olan ölçü tipinin Text Size'ını büyütmek",
-     "Ölçü tipini çoğaltıp kopyanın Text Size'ını büyütmek ve o ölçülere atamak",
-     "Görünümün ölçeğini küçültmek",
-     "Ölçüleri patlatıp yazıya çevirmek"
+     "Projede var olan ölçü tipinin Text Size'ını büyütmek",
+     "Tipi çoğaltıp Text Size'ı büyütmek, o ölçülere atamak",
+     "Yalnız o ayrıntı için görünümün ölçeğini küçültmek",
+     "Ölçüleri patlatıp tek tek yazıya çevirmek"
     ],
     "en": [
      "Raise the existing dimension type's Text Size",
-     "Duplicate the dimension type, raise the copy's Text Size, and assign it to those dimensions",
-     "Make the view's scale smaller",
-     "Turn the dimensions into text"
+     "Duplicate the type, raise its Text Size, assign it",
+     "Make the view's scale smaller for that detail",
+     "Explode the dimensions and turn them into text"
     ]
    },
    "answer": 1,
@@ -391,16 +391,16 @@
    },
    "options": {
     "tr": [
-     "Equality Text (ölçü tipinde)",
-     "Tick Mark",
+     "Equality Text (tip)",
+     "Tick Mark (tip)",
      "Dimension String Type",
-     "Leader Type"
+     "Leader Type (tip)"
     ],
     "en": [
-     "Equality Text (in the dimension type)",
-     "Tick Mark",
+     "Equality Text (type)",
+     "Tick Mark (type)",
      "Dimension String Type",
-     "Leader Type"
+     "Leader Type (type)"
     ]
    },
    "answer": 0,
@@ -420,15 +420,15 @@
    },
    "options": {
     "tr": [
-     "Align",
+     "Align, sonra kilit",
      "Unconstrain",
-     "Tag All",
+     "Tag All Not Tagged",
      "Edit Witness Lines"
     ],
     "en": [
-     "Align",
+     "Align, then lock",
      "Unconstrain",
-     "Tag All",
+     "Tag All Not Tagged",
      "Edit Witness Lines"
     ]
    },
@@ -450,15 +450,15 @@
    "options": {
     "tr": [
      "Ölçüyü silip yeniden koymak zorundasınız",
-     "Duvarın konum çizgisini değiştirmek",
-     "Uzatma çizgisinin denetimine sol tıklayıp başvuru noktasını değiştirmek",
-     "Ölçüyü kilitlemek"
+     "Duvarın konum çizgisini iç yüzüne almak",
+     "Uzatma çizgisinin denetimine tıklamak",
+     "Ölçüyü kilitleyip sonra duvarı sürüklemek"
     ],
     "en": [
-     "You must delete and redo the dimension",
-     "Change the wall's location line",
-     "Left-click the witness line's control to change its reference point",
-     "Lock the dimension"
+     "Delete the dimension and place it again",
+     "Change the wall's location line to the face",
+     "Click the witness line's control",
+     "Lock the dimension, then drag the wall"
     ]
    },
    "answer": 2,
@@ -478,16 +478,16 @@
    },
    "options": {
     "tr": [
-     "Ortadaki duvarı silmek",
-     "O uzatma çizgisinin denetimine sağ tıklayıp Delete Witness Line",
-     "Ölçünün tipini değiştirmek",
-     "Ölçüyü 3B'de açmak"
+     "Ortadaki duvarı modelden silmek",
+     "Denetimine sağ tık, Delete Witness Line",
+     "Ölçünün tipini iki başvurulu tiple değiştirmek",
+     "Ölçüyü bir 3B görünümde açıp orada düzenlemek"
     ],
     "en": [
-     "Delete the middle wall",
-     "Right-click that witness line's control and choose Delete Witness Line",
-     "Change the dimension's type",
-     "Open the dimension in 3D"
+     "Delete the middle wall from the model",
+     "Right-click its control, Delete Witness Line",
+     "Change the dimension's type to two references",
+     "Open the dimension in a 3D view and edit it there"
     ]
    },
    "answer": 1,
@@ -507,16 +507,16 @@
    },
    "options": {
     "tr": [
-     "Move Witness Line (denetime sağ tık)",
+     "Move Witness Line (denetimden)",
      "Move aracıyla ölçüyü taşımak",
-     "Copy",
-     "Mirror"
+     "Ölçüyü öteki duvara kopyalamak",
+     "Ölçüyü duvara göre aynalamak"
     ],
     "en": [
-     "Move Witness Line (right-click its control)",
+     "Move Witness Line, from its control",
      "Move the dimension with the Move tool",
-     "Copy",
-     "Mirror"
+     "Copy the dimension to the other wall",
+     "Mirror the dimension about the wall"
     ]
    },
    "answer": 0,
@@ -537,14 +537,14 @@
    "options": {
     "tr": [
      "Model Line",
-     "Grid",
-     "Wall",
+     "Grid çizgisi",
+     "Wall çizgisi",
      "Detail Line"
     ],
     "en": [
      "Model Line",
-     "Grid",
-     "Wall",
+     "Grid line",
+     "Wall line",
      "Detail Line"
     ]
    },
@@ -565,16 +565,16 @@
    },
    "options": {
     "tr": [
-     "Evet, Area alanıyla",
-     "Yalnız maskeliyse",
-     "Hayır; alan salt okunurdur, listelenemez ve etiketlenemez",
-     "Yalnız çizim görünümündeyse"
+     "Evet, taralı alanın Area alanıyla",
+     "Yalnız alan maskeleme bölgesiyse",
+     "Hayır; alanı salt okunur, listelenmez",
+     "Yalnız bir çizim görünümündeyse"
     ],
     "en": [
-     "Yes, with the Area field",
-     "Only if it masks",
-     "No; the area is read-only and cannot be scheduled or tagged",
-     "Only in a drafting view"
+     "Yes, with the Area field of the region",
+     "Only if the region is a masking one",
+     "No; its area is read-only, not scheduled",
+     "Only if it is in a drafting view"
     ]
    },
    "answer": 2,
@@ -594,16 +594,16 @@
    },
    "options": {
     "tr": [
-     "Kâğıtta aynı boyda kalır",
-     "Modelle ölçeklenir: kâğıtta iki kat büyük görünür",
-     "Görünmez olur",
-     "Bir yazıya dönüşür"
+     "Yazı gibi kâğıtta aynı boyda kalır",
+     "Modelle ölçeklenir: iki kat büyür",
+     "Daha büyük ölçekte görünmez olur",
+     "Kâğıtta bir yazı notuna dönüşür"
     ],
     "en": [
-     "It keeps its size on paper",
-     "It scales with the model: twice as big on paper",
-     "It disappears",
-     "It turns into text"
+     "It keeps its size on paper, like text",
+     "It scales with the model: twice as big",
+     "It disappears at the larger scale",
+     "It turns into a text note on paper"
     ]
    },
    "answer": 1,
@@ -626,13 +626,13 @@
      "Küçültürsünüz",
      "Büyütürsünüz",
      "Sıfır yaparsınız",
-     "Genişliği değiştirirsiniz, oran değişmez"
+     "Bırakıp genişliği değiştirirsiniz"
     ],
     "en": [
      "Make it smaller",
      "Make it larger",
      "Set it to zero",
-     "Change the width; the ratio does not matter"
+     "Leave it; change the width"
     ]
    },
    "answer": 0,
@@ -652,16 +652,16 @@
    },
    "options": {
     "tr": [
-     "Detail Line; açık olabilir",
-     "Text; kutulu olmalı",
-     "Insulation; düz olmalı",
-     "Masking Region; çizimi kapalı ilmekler olmalı"
+     "Detail Line; çizimi açık olabilir",
+     "Text; bir kutu içinde konmalı",
+     "Insulation; düz bir hat olmalıdır",
+     "Masking Region; kapalı ilmekler"
     ],
     "en": [
-     "Detail Line; it may be open",
-     "Text; it must have a box",
-     "Insulation; it must be straight",
-     "Masking Region; its sketch must be closed loops"
+     "Detail Line; its sketch may be open",
+     "Text; it must be placed in a box",
+     "Insulation; it must be a straight run",
+     "Masking Region; closed loops only"
     ]
    },
    "answer": 3,
@@ -676,27 +676,27 @@
    "id": "L12-24",
    "objective": "3.3.b",
    "q": {
-    "tr": "Senaryo: Altı duvarlık bir dizide 5–6 arası 1 m kilitli. 1–5 ölçüsünü 5. duvar seçiliyken 12 m'den 14 m'ye yazıyorsunuz. 6. duvar 1. duvardan kaç m uzakta olur?",
-    "en": "Scenario: in a row of six walls, the 5–6 distance is locked at 1 m. With wall 5 selected you type the 1–5 dimension from 12 m to 14 m. How far is wall 6 from wall 1 then?"
+    "tr": "Senaryo: 1. ve 2. duvar arasında 3 m'lik kalıcı bir ölçü var; ölçü kilitli değil. 2. duvarı seçip ölçünün değerine tıklıyor ve 4 m yazıyorsunuz. Ne olur?",
+    "en": "Scenario: a permanent dimension of 3 m runs between walls 1 and 2; it is not locked. You select wall 2, click the dimension's value and type 4 m. What happens?"
    },
    "options": {
     "tr": [
-     "13 m",
-     "14 m",
-     "15 m",
-     "12 m"
+     "2. duvar 1 m öteye kayar; 1. duvar yerinde kalır",
+     "1. duvar kayar; seçili duvar dayanaktır, o yerinde kalır",
+     "İki duvar da 50'şer cm açılır",
+     "Yalnız ölçünün yazısı 4 m olur; hiçbir şey kaymaz"
     ],
     "en": [
-     "13 m",
-     "14 m",
-     "15 m",
-     "12 m"
+     "Wall 2 moves 1 m away; wall 1 stays put",
+     "Wall 1 moves; the selected wall is the anchor",
+     "Both walls move 50 cm apart each",
+     "Only the text reads 4 m; nothing in the model moves"
     ]
    },
-   "answer": 2,
+   "answer": 0,
    "why": {
-    "tr": "Yazılan değer seçili elemanı (5. duvarı) kaydırır (Change a Dimension Value); kilit 5 ile 6 arasındaki uzaklığın değişmesini önler (About Locking Permanent Dimensions); 14 + 1 = 15 m (dersin akıl yürütmesi).",
-    "en": "The typed value moves the selected element, wall 5 (Change a Dimension Value); the lock prevents any change to the 5–6 distance (About Locking Permanent Dimensions): 14 + 1 = 15 m (the lesson's reasoning)."
+    "tr": "Change a Dimension Value: ölçünün başvurduğu bir elemanı seçersiniz; yeni değeri yazınca eleman yeni ölçüyü sağlamak için kayar. Seçili olan 2. duvardır.",
+    "en": "Change a Dimension Value: select an element that the dimension references; after you type the new value, the element moves to satisfy the new dimension requirement. The selected element is wall 2."
    },
    "source": "sources.md#A228",
    "map": "behaviour-map.md §20",
@@ -711,16 +711,16 @@
    },
    "options": {
     "tr": [
-     "İkisi de",
+     "İkisi de büyür",
      "Yalnız yalıtım",
-     "Yalnız not",
+     "Yalnız yazı notu",
      "Hiçbiri"
     ],
     "en": [
-     "Both",
+     "Both of them grow",
      "Only the insulation",
-     "Only the note",
-     "Neither"
+     "Only the text note",
+     "Neither of them"
     ]
    },
    "answer": 1,

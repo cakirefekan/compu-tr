@@ -34,7 +34,8 @@ help's name (sources.md A201–A216), empty where no page was opened for it.
 | leaders | I | each: one or two segments; side left/right; attach top/middle/bottom; its points | *Left/Right Attachment*; *One Segment*, *Two Segments* (*Curved*: not in the tool) |
 
 A note's size on screen and in the PDF is its type's **size** on paper at the view's scale: at 1:50 the model is drawn
-twice as big as at 1:100, the letters are not.
+twice as big as at 1:100, the letters are not. A note belongs to the view it is written in and is drawn nowhere else,
+in BimApp too: "Like dimensions, text notes are view-specific annotation objects." (A283).
 
 ## Model text (system family "Model text")
 
@@ -50,7 +51,7 @@ A model element on a level: drawn in that level's plans and in 3D; not in sectio
 | Tag family | Shows | Of | In BimApp |
 |---|---|---|---|
 | Door tag (type Mark) | **Mark** (I) | doors | a door tag shows *Mark* |
-| Window tag (type Mark) | **Mark** (I) (our rule) | windows | a window tag shows *Type Mark* |
+| Window tag (type Mark) | **Mark** (I) (our rule) | windows | a window tag shows *Type Mark*; for sequential numbers it is changed "from Type Mark to Mark" (A280) |
 | Room tag (type Name and number) | **Name** and **Number** (I); **Show area** (T) adds the area | rooms | room number, name, computed area, volume |
 | Wall, column, component tag | Mark | walls, columns, components | (not opened) |
 

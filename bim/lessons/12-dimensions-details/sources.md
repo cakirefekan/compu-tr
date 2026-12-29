@@ -50,6 +50,10 @@ Lessons 11, 12 and 13 share one numbering (from A201); a page keeps its number i
 | A249 | Create a Drafting View | https://example.invalid/removed-link | "provide details that are not part of the building model." | View tab › Create › Drafting View; Name, Scale |
 | A250 | Workflow: Detailing | https://example.invalid/removed-link | "items typically too small or too numerous to model" | why details are drawn; detail views and drafting views |
 | A251 | Constraints | https://example.invalid/removed-link | "Constraints build intelligence into the model" | locked dimensions and alignments as constraints; "a series of walls are equally spaced" |
+| A290 | Move Text for Dimensions (opened 2026-12-29) | https://example.invalid/removed-link | "drag the text to a new location." / "Click Reset Dimension Text Position." | BimApp dimension text handle; in this tool since O-T, without a leader (reference) |
+| A291 | About Equality Constraints (opened 2026-12-29) | https://example.invalid/removed-link | (one wall moved) "all walls move together at a fixed distance." | EQ after it is set (explanation) |
+| A292 | Anchor Elements Referenced in Multi-Segmented Dimensions (opened 2026-12-29) | https://example.invalid/removed-link | "The element that is anchored remains stationary while you move other elements" | the EQ anchor (explanation; not in this tool) |
+| A293 | IFC Export Setup Options (opened 2026-12-29) | https://example.invalid/removed-link | Export 2D plan view elements: "include 2D elements supported by IFC export (notes and filled regions)." | filled regions reach BimApp IFC only with that option (README); dimensions are not named |
 
 ## B. Exam objectives
 
@@ -74,7 +78,7 @@ BASE = https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema
 ## D. UNVERIFIED (not taught as fact, not an error in the checker)
 
 - Which referenced walls move when EQ is turned on (the pages say the references are equalised and stay equal; they
-  do not say which ones move). The mirror task locks the overall dimension first, so the two end walls stay.
+  do not say which ones move; searched again on 2026-12-29, A291 and A292 cover only moves after EQ is set). The mirror task locks the overall dimension first, so the two end walls stay.
 - That a wall locked to another follows it when the other is moved by a typed value: the lesson reasons it from "preventing any change to the distance" (A229); the checker sees the result.
 - Whether a radial or diameter dimension can take an arc or a circle drawn with detail lines (the pages say "an arc"
   and "a circle or arc"): the mirror task tries it and the self-check notes what happened.

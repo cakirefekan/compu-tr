@@ -419,7 +419,7 @@ registerAnnot("tag", (p, ev, eff, el, ctx) => {
   const lines = [];
   if (host.category === "room") {
     lines.push([say(v.name, ctx.lang), v.number].filter(x => x !== undefined && x !== "").join(" "));
-    if (tv.showArea !== false) { const r = ev.room(host.id); lines.push(r && r.enclosed ? show(r.area / 1e4, "cm", ctx.lang, 2) + " m²" : t("ui.notEnclosed", {}, ctx.lang)); }
+    if (tv.showArea !== false) { const r = ev.room(host.id); lines.push(r && r.redundant ? t("ui.redundantRoom", {}, ctx.lang) : r && r.enclosed ? show(r.area / 1e4, "cm", ctx.lang, 2) + " m²" : t("ui.notEnclosed", {}, ctx.lang)); }
   } else lines.push(keys.map(k => String(v[k] ?? "")).join(" "));
   return [{ el: el.id, layer: "anno", text: { at: el.geom.at, lines, size: tv.size || 2.5, rot: tv.orientation === "vertical" ? 90 : 0, anchor: "middle", valign: "middle" }, cls: "tag " + host.category + "-tag", host: host.id }];
 });

@@ -18,8 +18,8 @@ Short recipes. Why it works this way is in 4-explanation.md, every parameter in 
    editor**: **Duplicate**, give it a new name, **OK** (names are unique in a family).
 2. **Layers** tab: **Add a layer**, **Up** / **Down**, a function, material and thickness on each row; keep the core
    layers together.
-3. **Apply**. Duplicating does not change the selected element's type; to change it, tick **Give the new type to the
-   selected elements** in the editor, or choose the new type in the element's **Type** selector.
+3. **Apply**. If elements of the family were selected, they get the new type: **Give the new type to the selected
+   elements** comes ticked after **Duplicate**. To keep their type, clear it before **Apply**.
 
 If it does not save: every layer other than a membrane is at least 0.4 cm, a membrane exactly 0 cm, the core is not
 empty and its layers are thicker than 0; the function order may not rise from the core towards the faces.
@@ -31,7 +31,7 @@ empty and its layers are thicker than 0; the function order may not rise from th
 - **A few, to another value:** duplicate the type, change the value in the new type, select those elements and
   change their type to the new one.
 
-A value in the **Type parameters** block cannot be changed per element; that limit is deliberate.
+A value in the **Type parameters** block cannot be changed per element (why: 4-explanation.md).
 
 ## Add a reference level without a plan
 

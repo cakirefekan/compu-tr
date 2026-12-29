@@ -51,6 +51,26 @@ Height = elevation of the upper level + top offset − (elevation of the bottom 
 Snaps while picking points: grid crossings and ends, wall ends and middles, then 5 cm steps; horizontal and vertical
 from the last point.
 
+Joined walls: **Move** keeps the joins of the walls joined to the moved ones (an L-joined end goes with the moved
+end, a T-joined end stretches along its own line); tick **Disjoin** on the options bar and they stay where they were.
+A selected wall's middle control (the diamond) drags it; while an end is joined to an unselected wall it goes only at
+right angles to itself and the joined ends follow; hold Shift to drag it freely. Dragging a wall's end leaves the
+unselected walls joined to it. Disjoin starts off: our choice, as the page does not say.
+
+> **In BimApp this is called…** *Move Elements by Dragging*: when a selected wall has an end joined to an unselected
+> wall, movement is constrained "to keep the joined end from extending or shrinking"; to drag freely, "press and hold
+> Shift while dragging the element." Dragging a shared end (*Drag Wall End*): "Unselected elements that are part of a
+> join detach from the join" when it is moved. *Move* has a *Disjoin* option: "Click Disjoin to break the association
+> between the selection and other elements before moving." Undo: "the keyboard shortcut Ctrl+Z to undo actions one at
+> a time." While an element is being placed, "Press the Spacebar to rotate the element clockwise in 90 degree
+> increments." The tool follows the dragging rules, Shift, the end drag, Disjoin and Ctrl+Z as above; the Spacebar's
+> 90° turn while placing is not built (a tap flips a selected wall, door or window).
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+
 ## In IFC
 
 | Tool | IFC4 (sources.md C) |

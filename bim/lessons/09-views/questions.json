@@ -14,15 +14,15 @@
    },
    "options": {
     "tr": [
-     "Önce eski planı silmek",
-     "Yeni bir kat eklemek",
-     "Olmaz; bir katın tek planı olur",
+     "Önce katın eski kat planını silmek",
+     "Aynı yükseklikte ikinci bir yeni kat eklemek",
+     "Olmaz; bir katın her zaman yalnız bir planı olur",
      "Do not duplicate existing views'ı kaldırmak"
     ],
     "en": [
-     "Delete the old plan first",
-     "Add a new level",
-     "It cannot be done; a level has one plan",
+     "Delete the level's old floor plan view first",
+     "Add a new level at the same height as the old one",
+     "Nothing; a level has one plan only",
      "Clear Do not duplicate existing views"
     ]
    },
@@ -43,7 +43,7 @@
    },
    "options": {
     "tr": [
-     "Yandan",
+     "Yandan, yatay olarak",
      "Kameranın baktığı yöne",
      "Kesme düzleminden yukarı",
      "Kesme düzleminden aşağı"
@@ -72,16 +72,16 @@
    },
    "options": {
     "tr": [
-     "Bir pafta",
+     "Planların konacağı bir pafta",
      "Plan yapılacak bir ya da daha çok kat",
-     "Bir kesit çizgisi",
-     "Bir kamera"
+     "Boyunca kesilecek bir kesit çizgisi",
+     "Bir kamera ve hedefi"
     ],
     "en": [
-     "A sheet",
+     "A sheet to place the new plans on",
      "One or more levels to make plans for",
-     "A section line",
-     "A camera"
+     "A section line to cut the plans along",
+     "A camera and its target point"
     ]
    },
    "answer": 1,
@@ -102,15 +102,15 @@
    "options": {
     "tr": [
      "Hiçbir şey; ölçek görünümündür",
-     "O da 1:50 olur",
-     "Silinir",
-     "Kat ölçeklenir"
+     "O da 1:50 yapılır",
+     "Kopya olduğu için silinir",
+     "Katın kendisi 1:50 ölçeklenir"
     ],
     "en": [
-     "Nothing; the scale belongs to the view",
-     "It becomes 1:50 too",
-     "It is deleted",
-     "The level is scaled"
+     "Nothing; the scale is the view's",
+     "It is set to 1:50 as well",
+     "It is deleted, being a copy",
+     "The level itself is scaled 1:50"
     ]
    },
    "answer": 0,
@@ -132,14 +132,14 @@
     "tr": [
      "Yalnız 3B görünümde",
      "Yalnız bir listede",
-     "Yalnız çizim görünümünde",
-     "Plan, kesit, görünüş ya da ayrıntı görünümünde"
+     "Yalnız bir çizim görünümünde",
+     "Plan, kesit, görünüş, ayrıntı"
     ],
     "en": [
-     "Only a 3D view",
-     "Only a schedule",
-     "Only a drafting view",
-     "A plan, section, elevation or detail view"
+     "Only in a 3D view of the model",
+     "Only in a schedule of views",
+     "Only in a drafting view",
+     "Plan, section, elevation, detail"
     ]
    },
    "answer": 3,
@@ -159,16 +159,16 @@
    },
    "options": {
     "tr": [
-     "Duvar kalınlıkları",
-     "Hiçbir şey",
-     "Kesit görünümünün derinliği",
-     "Kat yükseklikleri"
+     "Duvarların kalınlığı",
+     "Görünümde hiçbir şey",
+     "Kesitin derinliği",
+     "Katların yükseklikleri"
     ],
     "en": [
-     "The wall thicknesses",
-     "Nothing",
-     "The section view's depth",
-     "The level heights"
+     "The walls' thicknesses",
+     "Nothing in the view",
+     "The section's depth",
+     "The levels' heights"
     ]
    },
    "answer": 2,
@@ -188,16 +188,16 @@
    },
    "options": {
     "tr": [
-     "Her duvar için bir",
+     "Her dış duvar için bir tane",
      "4: kuzey, güney, doğu, batı",
-     "Hiç",
-     "1"
+     "Siz eklemedikçe hiç yok",
+     "1, proje güneyine bakan"
     ],
     "en": [
-     "One per wall",
+     "One per exterior wall",
      "4: north, south, east, west",
-     "None",
-     "1"
+     "None until you add one",
+     "1, facing the project south"
     ]
    },
    "answer": 1,
@@ -218,15 +218,15 @@
    "options": {
     "tr": [
      "İmleci gezdirirken Tab'a basmak",
-     "Shift'e basmak",
+     "Tıklarken Shift'i basılı tutmak",
      "Görünümü silip yeniden yapmak",
-     "Esc"
+     "Esc'e basıp yeniden tıklamak"
     ],
     "en": [
      "Press Tab while moving the cursor",
-     "Press Shift",
-     "Delete and remake the view",
-     "Press Esc"
+     "Hold Shift down while you click",
+     "Delete the view and make it again",
+     "Press Esc, then click once more"
     ]
    },
    "answer": 0,
@@ -247,15 +247,15 @@
    "options": {
     "tr": [
      "Kalır, üst görünümsüz",
-     "Bir plana dönüşür",
+     "Bir plan görünümüne dönüşür",
      "Kesit silinemez",
      "O da silinir"
     ],
     "en": [
      "It stays, without a parent",
-     "It turns into a plan",
+     "It turns into a plan view",
      "The section cannot be deleted",
-     "It is deleted too"
+     "It is deleted as well"
     ]
    },
    "answer": 3,
@@ -275,16 +275,16 @@
    },
    "options": {
     "tr": [
-     "Bir çizim görünümü",
-     "Bir 3B görünüm",
-     "Bir kat planı (üst görünümün türü)",
-     "Bir ayrıntı görünümü"
+     "O alanın bir çizim görünümü",
+     "Kutuya kırpılmış bir 3B görünüm",
+     "Üstü gibi bir kat planı",
+     "O alanın bir ayrıntı görünümü"
     ],
     "en": [
-     "A drafting view",
-     "A 3D view",
-     "A floor plan (the parent's view type)",
-     "A detail view"
+     "A drafting view of the area",
+     "A 3D view cropped to the box",
+     "A floor plan, as its parent",
+     "A detail view of the area"
     ]
    },
    "answer": 2,
@@ -304,16 +304,16 @@
    },
    "options": {
     "tr": [
-     "Hiçbiri; her zaman yeni görünüm yapar",
-     "Project Browser'daki bir ayrıntı ya da çizim görünümü",
-     "Yalnız 3B görünümler",
-     "Yalnız listeler"
+     "Hiçbiri; her zaman kendine yeni görünüm yapar",
+     "Project Browser'daki ayrıntı ya da çizim görünümü",
+     "Yalnız aynı modelin 3B görünümleri",
+     "Yalnız paftalara konmuş listeler"
     ],
     "en": [
-     "None; it always makes a new view",
-     "A detail or drafting view listed in the Project Browser",
-     "Only 3D views",
-     "Only schedules"
+     "None; it always makes a new view of its own",
+     "A detail or drafting view in the browser",
+     "Only 3D views of the same model",
+     "Only schedules placed on sheets"
     ]
    },
    "answer": 1,
@@ -334,15 +334,15 @@
    "options": {
     "tr": [
      "Bir çizim görünümü",
-     "Bir plan",
-     "Bir kesit",
-     "Bir görünüş"
+     "Bir kat planı görünümü",
+     "Bir kesit görünümü",
+     "Bir görünüş görünümü"
     ],
     "en": [
      "A drafting view",
-     "A plan",
-     "A section",
-     "An elevation"
+     "A floor plan view",
+     "A section view",
+     "An elevation view"
     ]
    },
    "answer": 0,
@@ -362,16 +362,16 @@
    },
    "options": {
     "tr": [
-     "Modelin bir kesiti",
-     "Bütün model, 3B",
-     "Yalnız listeler",
-     "Modele bağlı olmayan, görünüme özgü ayrıntılar"
+     "Modelin bir kattan alınmış yatay kesiti, plan gibi",
+     "Bütün model, ayrı bir 3B görünüm olarak gösterilir",
+     "Yalnız modelin liste görünümleri",
+     "Modelden bağımsız, görünüme özgü ayrıntılar"
     ],
     "en": [
-     "A cut through the model",
-     "The whole model in 3D",
-     "Only schedules",
-     "Unassociated, view-specific details, not part of the model"
+     "A cut through the model at one level, as a plan",
+     "The whole model, shown in its own 3D view",
+     "Only the schedules of the model",
+     "View-specific details, not of the model"
     ]
    },
    "answer": 3,
@@ -394,7 +394,7 @@
      "Bir kamera ve bir hedef",
      "Bir kesit çizgisi",
      "Bir ad ve bir ölçek",
-     "Bir kat ve bir kesme yüksekliği"
+     "Bir kat ve bir kesme kotu"
     ],
     "en": [
      "A camera and a target",
@@ -420,16 +420,16 @@
    },
    "options": {
     "tr": [
-     "Hiçbir şeyle; boş kalır",
-     "Annotate sekmesinin ayrıntı araçlarıyla (çizgi, tarama, yazı…)",
-     "Duvar aracıyla",
-     "Kolon aracıyla"
+     "Hiçbir şeyle; çizim görünümü hep boş kalır",
+     "Annotate'in ayrıntı araçlarıyla: çizgi, yazı",
+     "Kat planındaki gibi Duvar aracıyla duvar çizerek",
+     "Kat planındaki gibi Kolon aracıyla kolon koyarak"
     ],
     "en": [
-     "Nothing; it stays empty",
-     "The Annotate tab's detailing tools (lines, regions, text…)",
-     "The Wall tool",
-     "The Column tool"
+     "Nothing; a drafting view stays empty",
+     "Annotate's detailing tools: lines, text",
+     "The Wall tool, as in a floor plan of the model",
+     "The Column tool, as in a floor plan of the model"
     ]
    },
    "answer": 1,
@@ -449,16 +449,16 @@
    },
    "options": {
     "tr": [
-     "Değişmez; çizim görünümü modele bağlı değildir",
+     "Değişmez; modele bağlı değildir",
      "Duvarla birlikte taşınır",
-     "Silinir",
-     "Kırmızı olur"
+     "Bir uyarıyla silinir",
+     "Yeniden çizilene dek kırmızı olur"
     ],
     "en": [
-     "Nothing; a drafting view is not tied to the model",
-     "It moves with the wall",
-     "It is deleted",
-     "It turns red"
+     "Nothing; it is not tied to the model",
+     "It moves with the wall in the model",
+     "It is deleted after a warning",
+     "It turns red until it is redrawn"
     ]
    },
    "answer": 0,
@@ -478,16 +478,16 @@
    },
    "options": {
     "tr": [
-     "File menüsünde",
-     "Kesit aracıyla",
-     "Bir planda",
-     "Properties paletinde, Extents altında"
+     "File menüsünde, Options altında",
+     "3B görünümde Kesit aracıyla",
+     "Bir planda kutu çizerek",
+     "Properties'te, Extents altında"
     ],
     "en": [
-     "In the File menu",
-     "With the Section tool",
-     "In a plan",
-     "On the Properties palette, under Extents"
+     "In the File menu, under Options",
+     "With the Section tool, in the 3D view",
+     "In a plan, by drawing a box",
+     "In Properties, under Extents"
     ]
    },
    "answer": 3,
@@ -507,16 +507,16 @@
    },
    "options": {
     "tr": [
-     "Bir kesit görünümü yapar",
-     "Katları gizler",
-     "3B görünümün görünen kısmını kırpar",
-     "Modeli siler"
+     "Yeni bir kesit görünümü yapar",
+     "Görünümdeki katları gizler",
+     "3B görünümü kırpar",
+     "Dışında kalan modeli siler"
     ],
     "en": [
-     "It makes a section view",
-     "It hides levels",
-     "It clips the viewable portion of a 3D view",
-     "It deletes the model"
+     "It makes a new section view",
+     "It hides the levels in the view",
+     "It clips what a 3D view shows",
+     "It deletes the model outside it"
     ]
    },
    "answer": 2,
@@ -536,16 +536,16 @@
    },
    "options": {
     "tr": [
-     "Olmaz",
-     "Kutuyu seçip sürükleme denetimlerini kullanarak",
-     "Yeniden çizerek",
-     "Ölçeği değiştirerek"
+     "Kutu küçültülemez",
+     "Seçip denetimlerini sürükleyerek",
+     "Silip daha küçük olarak yeniden çizerek",
+     "3B görünümün ölçeğini değiştirerek"
     ],
     "en": [
-     "It cannot be done",
-     "Select it and use its drag controls",
-     "Draw it again",
-     "Change the scale"
+     "It cannot be made smaller once made",
+     "Select it and drag its controls",
+     "Delete it and draw it again smaller",
+     "Change the scale of the 3D view"
     ]
    },
    "answer": 1,
@@ -565,16 +565,16 @@
    },
    "options": {
     "tr": [
-     "Hiçbir şey; kutu o görünümün özelliğidir",
-     "Onlar da kesilir",
-     "Silinirler",
+     "Hiçbir şey; kutu o görünümündür",
+     "Onlar da kutuyla birlikte kesilir",
+     "Bir uyarıyla silinirler",
      "Kat yükseklikleri değişir"
     ],
     "en": [
-     "Nothing; the box is that view's property",
-     "They are cut too",
-     "They are deleted",
-     "The level heights change"
+     "Nothing; the box is that view's own",
+     "They are cut by the box too",
+     "They are deleted with a warning",
+     "The heights of the levels change"
     ]
    },
    "answer": 0,
@@ -595,14 +595,14 @@
    "options": {
     "tr": [
      "Önce hedefi, sonra kamerayı",
-     "Kutunun iki köşesini",
-     "Bir kesit çizgisini",
+     "Bir kutunun karşılıklı iki köşesini",
+     "Bir kesit çizgisinin başını ve sonunu",
      "Önce kamerayı, sonra hedefi"
     ],
     "en": [
      "First the target, then the camera",
-     "Two corners of a box",
-     "A section line",
+     "Two opposite corners of a box",
+     "The start and end of a section line",
      "First the camera, then the target"
     ]
    },
@@ -623,16 +623,16 @@
    },
    "options": {
     "tr": [
-     "Kesit kutusunu açmak",
-     "Görünüşü kullanmak",
+     "Önce kesit kutusunu açmak",
+     "Bunun yerine bir görünüş kullanmak",
      "Options Bar'da Perspective'i kaldırmak",
-     "Ölçeği 1:1 yapmak"
+     "Görünümün ölçeğini 1:1 yapmak"
     ],
     "en": [
-     "Turn on the section box",
-     "Use an elevation",
+     "Turn on the section box first",
+     "Use an elevation view instead of it",
      "Clear Perspective on the Options Bar",
-     "Set the scale to 1:1"
+     "Set the view's scale to 1:1 exactly"
     ]
    },
    "answer": 2,
@@ -655,7 +655,7 @@
      "Ad vermez; siz yazmalısınız",
      "3D View1, 3D View2, …",
      "Camera A, Camera B",
-     "Kat adıyla"
+     "Bulunduğu katın adıyla"
     ],
     "en": [
      "It does not; you must type one",
@@ -681,16 +681,16 @@
    },
    "options": {
     "tr": [
-     "Bir plan, kesit ya da görünüşte",
-     "Yalnız 3B görünümde",
-     "Bir listede",
-     "Çizim görünümünde"
+     "Plan, kesit ya da görünüşte",
+     "Yalnız modelin 3B görünümünde",
+     "Görünümlerin bir listesinde",
+     "Alanın bir çizim görünümünde"
     ],
     "en": [
-     "A plan, section or elevation view",
-     "Only a 3D view",
-     "A schedule",
-     "A drafting view"
+     "A plan, section or elevation",
+     "Only a 3D view of the model",
+     "A schedule of the views",
+     "A drafting view of the area"
     ]
    },
    "answer": 0,
@@ -719,7 +719,7 @@
      "Half of it is drawn",
      "It is drawn whole",
      "It is drawn in red",
-     "It is not drawn at all"
+     "It is not drawn"
     ]
    },
    "answer": 3,
@@ -739,16 +739,16 @@
    },
    "options": {
     "tr": [
-     "Yalnız katları",
-     "Hiçbir şeyi; yalnız çizer",
-     "Model ve ayrıntı elemanlarını (ör. ayrıntı çizgileri)",
-     "Yalnız etiketleri"
+     "Yalnız içinde görünen katları",
+     "Hiçbir şeyi; yalnız kutu çizer",
+     "Model ve ayrıntı elemanlarını",
+     "Yalnız etiketleri, modeli asla"
     ],
     "en": [
-     "Only levels",
+     "Only the levels shown in it",
      "Nothing; it only draws a box",
-     "Model elements and detail elements (such as detail lines)",
-     "Only tags"
+     "Model and detail elements",
+     "Only the tags, never the model"
     ]
    },
    "answer": 2,
@@ -768,16 +768,16 @@
    },
    "options": {
     "tr": [
-     "Hiçbirinde",
-     "Bağlı görünümlerde ve çerçeve görünümlerinde",
+     "Hiçbir görünümde",
+     "Bağlı ve çerçeve görünümlerinde",
      "Ana (primary) görünümlerde",
-     "Perspektif 3B görünümlerde"
+     "Yalnız perspektif 3B görünümlerde"
     ],
     "en": [
-     "None",
-     "Dependent views and callout views",
-     "Primary views",
-     "Perspective 3D views"
+     "None of the views",
+     "Dependent and callout views",
+     "Primary views, not their copies",
+     "Perspective 3D views only"
     ]
    },
    "answer": 1,
@@ -826,16 +826,16 @@
    },
    "options": {
     "tr": [
-     "Evet, hepsi",
-     "Yalnız ölçüler",
-     "Yalnız etiketler",
-     "Hayır; açıklama ve ayrıntı elemanları olmadan kopyalanır"
+     "Evet, hepsi kopyalanır",
+     "Yalnız ölçüler kopyalanır",
+     "Yalnız etiketler kopyalanır",
+     "Hayır; onlarsız kopyalanır"
     ],
     "en": [
-     "Yes, all of them",
-     "Only the dimensions",
-     "Only the tags",
-     "No; it is copied without the annotation and detailing items"
+     "Yes, all of them come along",
+     "Only the dimensions come",
+     "Only the tags come along",
+     "No; it comes without them"
     ]
    },
    "answer": 3,
@@ -858,13 +858,13 @@
      "Duplicate",
      "Copy to Clipboard",
      "Duplicate with Detailing",
-     "Duplicate as Dependent"
+     "Duplicate as a Dependent"
     ],
     "en": [
      "Duplicate",
      "Copy to Clipboard",
      "Duplicate with Detailing",
-     "Duplicate as Dependent"
+     "Duplicate as a Dependent"
     ]
    },
    "answer": 2,
@@ -884,16 +884,16 @@
    },
    "options": {
     "tr": [
-     "Bağımsız olur",
-     "O da değişir: eşzamanlı kalır",
-     "Değişmez",
-     "Silinir"
+     "Bağımsız bir görünüm olur",
+     "O da değişir; eşzamanlıdır",
+     "Hiçbir biçimde değişmez",
+     "Bir uyarıyla silinir"
     ],
     "en": [
-     "It becomes independent",
-     "It changes too: they stay synchronous",
-     "It does not change",
-     "It is deleted"
+     "It becomes an independent view",
+     "It changes too; they stay in step",
+     "It does not change at all",
+     "It is deleted with a warning"
     ]
    },
    "answer": 1,
@@ -913,16 +913,16 @@
    },
    "options": {
     "tr": [
-     "Project Browser'da görünüm adına sağ tıklayıp Duplicate View",
-     "File › Export",
-     "Modify › Copy",
-     "Properties › Scale"
+     "Project Browser'da sağ tık, Duplicate View",
+     "File › Export, görünümün adı altında",
+     "Modify › Copy, görünüm seçiliyken",
+     "Properties › Scale, görünümün sınırlarında"
     ],
     "en": [
-     "Right-click the view title in the Project Browser, Duplicate View",
-     "File › Export",
-     "Modify › Copy",
-     "Properties › Scale"
+     "Project Browser: right-click it, Duplicate View",
+     "File › Export, under the name of the view",
+     "Modify › Copy, with the view title selected",
+     "Properties › Scale, under the extents of the view"
     ]
    },
    "answer": 0,
@@ -943,16 +943,16 @@
    },
    "options": {
     "tr": [
-     "İki yalın kopya yapıp kırpmak",
-     "Planı ölçeklemek",
-     "Bir çizim görünümüne yeniden çizmek",
-     "İki bağlı görünüm yapıp her birini bir yarıya kırpmak"
+     "İki yalın kopya yapıp her birini bir yarıya kırpmak",
+     "Planı sığana dek küçük ölçeklemek",
+     "Planı iki çizim görünümüne yeniden çizmek",
+     "İki bağlı görünüm yapıp her birini yarıya kırpmak"
     ],
     "en": [
-     "Make two plain duplicates and crop them",
-     "Scale the plan",
-     "Redraw it in a drafting view",
-     "Make two dependent views and crop each to one half"
+     "Make two plain duplicates and crop each to a half",
+     "Scale the plan down until it fits",
+     "Redraw the plan in two drafting views",
+     "Make two dependent views, each cropped to a half"
     ]
    },
    "answer": 3,
@@ -973,16 +973,16 @@
    },
    "options": {
     "tr": [
-     "Planı çoğaltmak",
-     "3B görünümde kesit kutusu",
-     "Bir çizim görünümüne çizip plandan bir başvuru çerçevesiyle göstermek",
-     "Planda bir ayrıntı çerçevesi yapıp duvarları modellemek"
+     "Planı bütün ayrıntılarıyla çoğaltmak",
+     "Parapetin 3B görünümünde bir kesit kutusu",
+     "Bir çizim görünümü ve ona başvuru çerçevesi",
+     "Planda ayrıntı çerçevesi; duvarlar modellenir"
     ],
     "en": [
-     "Duplicate the plan",
-     "A section box in 3D",
-     "Draw it in a drafting view and point to it from the plan with a reference callout",
-     "Make a detail callout in the plan and model the walls"
+     "Duplicate the plan with all its detailing",
+     "A section box in a 3D view of the parapet",
+     "A drafting view, shown by a reference callout",
+     "A detail callout in the plan, modelling the walls"
     ]
    },
    "answer": 2,

@@ -79,6 +79,8 @@ export function renderProperties(root, { editType }) {
   }
   kids.push(iblock);
   if (cat === "wall") kids.push(attachments(p, els));
+  // (O-T, behaviour-map §34 T4) a chain of short straight walls on one circle (an older file's arc) made one arc wall
+  if (cat === "wall" && els.length >= 2) kids.push(h("div", { class: "actions" }, h("button", { type: "button", class: "btn small", "data-act": "join-arc", title: t("ui.joinArcHint"), onclick: () => attempt(q => M.joinArc(q, els.map(x => x.id)), { select: [els[0].id] }) }, t("ui.joinArc"))));
   if (els.length === 1) { const sh = shapeBlock(p, e0); if (sh) kids.push(sh); }
   kids.push(actions(els));
   // ---- errors and warnings
@@ -110,7 +112,20 @@ function attachments(p, walls) {
         mixed ? h("option", { value: "__mixed", selected: true, disabled: true }, "—") : null,
         h("option", { value: "", selected: !mixed && !cur[0] }, t("ui.none")), list.map(x => h("option", { value: x.id, selected: !mixed && x.id === cur[0] }, hostName(p, x)))));
   };
-  return h("section", { class: "block", "data-block": "attach" }, h("h3", {}, t("ui.attach")), pick("top", ["roof", "floor", "ceiling"]), pick("base", ["floor"]));
+  // (O-T, behaviour-map §34 U49) more hosts for the top: the ones it has (each detached alone), one more added, all detached
+  const more = [];
+  const tops = walls.map(w => M.topHosts(w)), same = tops.every(x => JSON.stringify(x) === JSON.stringify(tops[0]));
+  if (same && tops[0].length) {
+    for (const id of tops[0].slice(1)) { const x = M.element(p, id); if (x) more.push(h("div", { class: "row", "data-attach-also": id }, h("span", { class: "lbl" }, t("ui.attachAlso")), h("span", { class: "quiet" }, hostName(p, x)),
+      h("button", { type: "button", class: "btn small ghost", "data-act": "detach-one", onclick: () => attempt(q => walls.reduce((r, w) => M.detach(r, w.id, "top", id), q)) }, t("ui.detach")))); }
+    const rest = p.elements.filter(e => ["roof", "floor", "ceiling"].includes(e.category) && !tops[0].includes(e.id));
+    if (rest.length) more.push(h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.attachAdd")),
+      h("select", { "data-key": "attach-top-add", onchange: (e) => { const v = e.target.value; if (v) attempt(q => walls.reduce((r, w) => M.attach(r, w.id, "top", v, { add: true }), q)); } },
+        h("option", { value: "", selected: true }, "—"), rest.map(x => h("option", { value: x.id }, hostName(p, x))))));
+  }
+  const any = walls.some(w => M.topHosts(w).length || w.geom.attachBase);
+  if (any) more.push(h("div", { class: "actions" }, h("button", { type: "button", class: "btn small", "data-act": "detach-all", onclick: () => attempt(q => walls.reduce((r, w) => M.detach(M.detach(r, w.id, "top"), w.id, "base"), q)) }, t("ui.detachAll"))));
+  return h("section", { class: "block", "data-block": "attach" }, h("h3", {}, t("ui.attach")), pick("top", ["roof", "floor", "ceiling"]), ...more, pick("base", ["floor"]));
 }
 function hostName(p, x) {
   const v = S.ev.values(x.id) || {}, lv = v.level || v.baseLevel, L = lv && M.element(p, lv);
@@ -127,6 +142,9 @@ function shapeBlock(p, el) {
   const xy = (q, i, set) => [h("td", {}, num("x" + i, q[0], (v) => set([v, q[1]]))), h("td", {}, num("y" + i, q[1], (v) => set([q[0], v])))];
   if (["wall", "stair", "ramp", "separation", "grid"].includes(c)) {
     for (const k of ["a", "b"]) rows.push(h("tr", { "data-point": k }, h("th", {}, t(k === "a" ? "ui.shape.a" : "ui.shape.b")), xy(g[k], k === "a" ? 0 : 1, (q) => attempt(r => M.reshape(r, el.id, { [k]: q })))));
+    // (O-T) a wall's arc: the bulge, the arc's middle's distance from the chord (left of a → b positive; 0: straight)
+    if (c === "wall") rows.push(h("tr", { "data-point": "bulge" }, h("th", { title: t("ui.shape.bulgeHint") }, t("ui.shape.bulge")),
+      h("td", { colspan: 2 }, field(p, { kind: "length", key: "bulge" }, g.bulge || 0, { onSet: (v) => attempt(r => M.reshape(r, el.id, { bulge: v })), onBad: () => notify(t("ui.badValue", { what: t("ui.shape.bulge") }), "error") }))));
     return block(h("table", { class: "shape" }, head(["", "x", "y"]), rows));
   }
   // a door, window or wall opening: its centre's distance from its wall's start, along the wall

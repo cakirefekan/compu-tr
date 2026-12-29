@@ -34,15 +34,21 @@ sorular (questions.json) yazılımsız cevaplanır.
 
 1. **Proje, seviyeler, duvarlar, döşeme.** Ders 02'nin ayna görevindeki gibi: metrik bir şablon, ±0,00 ve +3,00'te
    seviyeler, dikdörtgen aracıyla ±0,00'dan +3,00'e çizilen dört temel duvar, ±0,00'da duvarlar seçilerek bir döşeme.
+   Döşemede, seçmeden önce Options Bar'da *Extend into wall (to core)*'u seçin: "select Extend into wall (to core)
+   to measure the offset from the wall\'s core." (Bizim okumamız, sayfada
+   yok: kaçıklık 0 iken döşemenin kenarları duvarların çekirdek yüzlerine oturmalıdır.) Denetleyici yalnız döşemeyi
+   sayar, iki kenar da kabul edilir.
    Place a Wall: https://example.invalid/removed-link
    Create a Floor: https://example.invalid/removed-link
 
 2. **İzdüşüm çatısı.** Bir kat planı açın (sayfa "a floor plan view or a reflected ceiling plan view" ister). *Roof by
    Footprint* (Architecture sekmesi, Build paneli, *Roof* açılır listesi). *Pick Walls* ile, seçmeden önce
    *Overhang*'i 500 mm yapın ve *Extend to wall core*'u boş bırakın; dört duvarı kapalı bir döngü oluşturacak biçimde
-   seçin. ±0,00 duvarlarının +3,00 planında seçilebildiği sayfada yok: seçilemiyorsa ±0,00 planında çalışın; orada
+   seçin. (Vendor öğreticisi eğimi Options Bar'da da verir: "On the Options Bar, for Overhang, enter 600, and
+   select Defines slope."; seçmeden önce orada işaretleyin, 3. adım kısa çizgilerde kaldırır.) ±0,00 duvarlarının +3,00 planında seçilebildiği sayfada yok: seçilemiyorsa ±0,00 planında çalışın; orada
    BimApp çatıyı daha yüksek bir seviyeye taşımayı önerir: +3,00'ü kabul edin.
    Create a Roof by Footprint: https://example.invalid/removed-link
+   Part 5: Create a Roof: https://example.invalid/removed-link
 
 3. **Beşik kenarları.** Hâlâ çizim kipinde sınır çizgilerini tek tek seçin. Properties paletinde *Defines Roof
    Slope* iki uzun çizgide seçili olsun; iki kısa (6 m'lik) çizgide işaretini kaldırın. Sonra *Finish Edit Mode* ve bir 3B görünüş

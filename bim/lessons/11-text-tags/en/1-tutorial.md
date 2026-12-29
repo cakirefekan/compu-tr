@@ -59,7 +59,7 @@ it a width, and from then on it wraps.
 1. With the note selected, press **Edit type**. The **Type editor** shows the **Text** family's type with its **Text
    size (mm)** (2.5), its **Text font**, **Bold**, **Italic**, **Underline**, **Width factor**, **Background** and
    **Show border**.
-2. **Duplicate**, name `L11-NOTE 3.5`, leave **Give the new type to the selected elements** clear, **OK**. Set
+2. **Duplicate**, name `L11-NOTE 3.5`, **OK**. **Give the new type to the selected elements** comes ticked: clear it. Set
    **Text size (mm)** to `3.5` and **Text font** to **serif**. **Apply**.
 3. Back in the drawing, the note still uses the old type. In the note's **Type** selector choose `L11-NOTE 3.5`: the
    note grows and changes its letters. That is assigning a type.
@@ -140,6 +140,12 @@ Undo.
 
 In this tool a window tag shows the window's **Mark** (our rule, bim/docs/behaviour-map.md §19); in BimApp it shows
 *Type Mark* (A216 in sources.md).
+
+> **In BimApp this is called…** To number doors and windows one by one, BimApp page on sequential tags says "The tags
+> automatically number based on the Mark parameter for doors and windows." and, for windows only, "On the Properties
+> Palette, change the tag from Type Mark to Mark." So a BimApp window tag starts on *Type Mark* and is switched to
+> *Mark*; here it shows **Mark** from the start.
+> https://example.invalid/removed-link
 
 ## 7. Numbers typed into the tags
 

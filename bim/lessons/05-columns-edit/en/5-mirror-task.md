@@ -61,10 +61,11 @@ access to BimApp, skip this task: the questions (questions.json) are answered wi
    Rotate Elements: https://example.invalid/removed-link
 
 7. **Move, then undo.** Select the column on A/2, *Move*, click a start point, move to the right and type 1 m,
-   Enter. See it leave the crossing; then undo the move. (Try *Constrain*: the movement stays horizontal or vertical
+   Enter. See it leave the crossing; then undo the move (Ctrl+Z). (Try *Constrain*: the movement stays horizontal or vertical
    to the element.) Then select grid 3 and move it 1 m to the right: the columns on it follow it, because
    *Moves With Grids* is selected ("Columns move when grid lines are moved."). Undo that move too.
    Move Elements with the Move Tool: https://example.invalid/removed-link
+   Undo an Action: https://example.invalid/removed-link
    Architectural Column Instance Properties: https://example.invalid/removed-link
 
 8. **System or loadable (not checked: an IFC file does not show it).** In the Project Browser, open *Families*: the

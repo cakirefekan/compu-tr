@@ -30,3 +30,15 @@ minutes: 10
 Retler (aracın iletisiyle): kullanılmış pafta numarası; zaten bir paftada olan görünüm; paftada bir 3B görünüm (araçta
 henüz yok; BimApp koyabilir, A311); ikinci antet; verilmiş bir revizyonu değiştirmek, silmek ya da yeni bir buluta
 vermek; son revizyonu silmek; 3B görünümde bulut.
+
+BimApp, 29 Aralık 2026'da doğrulandı (sources.md A340–A345):
+
+- Bağlı bir görünüm paftaya yerleştirilebilir, burada da BimApp de: bağlılar "crop the view into smaller segments so
+  you can place them on sheets." için vardır (A345).
+- Bir revizyon bulutu paftanın kendisine çizilebilir, burada da BimApp de: "Add a revision cloud to the sheet.";
+  revizyon "if the revision cloud is placed in the view, or on the sheet." listelenir (A342).
+- *Pan Active View* bir görünümü kendi görünüm çerçevesi içinde kaydırır: "Pan the view within its viewport"; "The
+  crop region for the view does not move." (A343). Bu araçta yok: burada görünüm çerçevesi bütün olarak taşınır,
+  değişen kırpma modeli kâğıtta yerinde tutar.
+- BimApp görünüm çerçevesi tiplerinde *Preserve Title Position* de vardır: "Preserves overrides to the viewport
+  title size and position when changed to another view."; "The default state is Un-checked" (A344). Bu araçta yok.

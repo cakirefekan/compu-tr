@@ -53,6 +53,16 @@ line is shorter than the stair's run**, **The stair has no height**.
 Messages: **The ramp is steeper than allowed: {slope} > {max}** (an error), **A landing is needed for this rise** (a
 warning), **The ramp has no height**. A ramp is sketched as a run (two clicks) or by its boundary (the start edge's two corners, then the far edge: a straight rectangle). Ramp landings are not built in this tool.
 
+> **In BimApp this is called…** BimApp ramps can have landings: the *Run* tool makes "straight runs, straight runs
+> with landings, and spiral ramps", and the type's *Maximum Incline Length* "the maximum amount of
+> consecutive rise in a ramp before a landing is required." Here that limit only warns (**A landing is needed for this
+> rise**). For more control, BimApp says to "sketch the run of the ramp using the Boundary and Riser tools"; its pages
+> give no steps for them, so the lessons do not teach them. A stair landing between two runs is made with *Landing* ›
+> *Pick Two Runs* in BimApp; in this tool it is **Landing after tread** on one run.
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+
 ## Railing
 
 | Parameter | Scope | Default | Meaning | In BimApp |

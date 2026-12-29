@@ -96,7 +96,9 @@ geri alın.
 > Katmanlar duvar tipinin *Structure* özelliğindedir (*Edit* ile *Edit Assembly* penceresi açılır); orada katman
 > eklenir, yukarı aşağı taşınır, işlevi, malzemesi ve kalınlığı verilir. Çekirdek iki *Core Boundary* satırının
 > arasındaki katmanlardır. BimApp kuralları: çekirdekteki bir katmanın kalınlığı sıfırdan büyük olmalı, zar katmanı
-> kalınlık almaz, diğer katmanlar 4 mm'den ince olamaz.
+> kalınlık almaz, diğer katmanlar 4 mm'den ince olamaz. BimApp *Duplicate*'ten sonra "the new type is assigned to
+> the selected element" (yeni tip seçili elemana verilir); bu araç da öyle yapar: ailenin elemanları seçiliyse **Yeni
+> tipi seçili elemanlara ver** işaretli gelir; tiplerini korumak için işareti kaldırabilirsiniz.
 > https://example.invalid/removed-link
 > https://example.invalid/removed-link
 > https://example.invalid/removed-link

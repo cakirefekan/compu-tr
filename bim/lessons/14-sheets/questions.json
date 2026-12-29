@@ -23,7 +23,7 @@
      "It shows on both sheets, each with its own title",
      "It leaves A101 and moves to A102, keeping its crop and title",
      "It cannot: a view goes on one sheet only; duplicate it",
-     "Only if the two sheets use different scales"
+     "Only if the two sheets use different scales and title blocks"
     ]
    },
    "answer": 2,
@@ -45,13 +45,13 @@
     "tr": [
      "Evet: aynı liste birkaç paftada bulunabilir",
      "Hayır: bir görünüm gibi tek paftaya konur",
-     "Yalnız listeyi A101 için çoğalttıktan sonra",
+     "Yalnız listeyi her pafta için ayrı ayrı çoğalttıktan sonra",
      "Yalnız aynı antet tipini kullanan paftalarda"
     ],
     "en": [
      "Yes: the same schedule can be on several sheets",
      "No: like a view, it goes on one sheet only",
-     "Only after you duplicate the schedule for A101",
+     "Only after you duplicate the schedule once for each sheet",
      "Only on sheets that use the same title block type"
     ]
    },
@@ -162,13 +162,13 @@
      "Evet: liste ile paftada iki öge olur, bu yüzden başlık çıkar",
      "Hayır: liste görünüm sayılmaz; tek görünümde başlık çıkmaz",
      "Yalnız PDF'te çıkar, ekranda hiç çıkmaz",
-     "Yalnız görünüm paftada etkinken çıkar"
+     "Yalnız görünüm paftada etkinleştirilip içinde çalışılırken çıkar"
     ],
     "en": [
      "Yes: with the schedule the sheet holds two items, so it shows",
      "No: a schedule is not a view, so one view shows no title",
      "Only in the PDF, never on the screen",
-     "Only while the view is activated on the sheet"
+     "Only while the view is activated on the sheet for editing"
     ]
    },
    "answer": 1,
@@ -217,13 +217,13 @@
    },
    "options": {
     "tr": [
-     "Paftada, antetin üstüne çizilmiş olarak",
+     "Paftada, antetin ve görünüm penceresinin üstüne çizilmiş olarak",
      "Hiçbir yerde: etkinliği kaldırmak eklenenleri siler",
      "Plan görünümünde, bu yüzden paftada da onun içinde",
      "Yalnız PDF'te, görünümlerde değil"
     ],
     "en": [
-     "On the sheet, drawn over the title block",
+     "On the sheet, drawn over the title block and the viewport",
      "Nowhere: deactivating the view deletes what was added",
      "In the plan view, and so inside it on the sheet",
      "Only in the PDF, not in the tool's views"
@@ -284,7 +284,7 @@
     "en": [
      "The new value: Drawn By is shared by all sheets",
      "Its own Drawn By: the value is sheet-specific",
-     "Nothing until you open A102 and save again",
+     "Nothing until you open A102 and save the project again",
      "The text \"As indicated\", as for the scale"
     ]
    },
@@ -342,7 +342,7 @@
     ],
     "en": [
      "Delete the sheet and make it again on A1",
-     "Set the paper to A1 in Print Setup only",
+     "Set the paper to A1 in Print Setup only; the sheet stays as it is",
      "Pick the A1 title block in the Type Selector",
      "Place the views again on a new sheet made with an A1 title block"
     ]
@@ -602,7 +602,7 @@
    },
    "options": {
     "tr": [
-     "Hiçbir şey: paftada yazılan değer orada kalır",
+     "Hiçbir şey: paftada yazılan değer yalnız orada kalır, ötekiler etkilenmez",
      "O da değişir: proje bilgisi bütün paftalardadır",
      "Yalnız Project Information açılıp onaylanınca değişir",
      "A102 yeni değeri alıp almayacağını sorar"

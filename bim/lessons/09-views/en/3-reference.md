@@ -29,7 +29,14 @@ column is the BimApp 2026 help page (sources.md).
 | Camera (**3D**, "3D 1", …) | **Camera** in a plan, two clicks | from the eye to the target | perspective on; eye 160 cm above the level (our rule) | A125, A126 |
 
 Names (our words): a plan is named after its level, a second one " (2)"; a ceiling plan "<level> (ceiling)";
-"Section 1", "Elevation 1", "Detail 1", "3D 1". BimApp own naming of sections and callouts was not verified.
+"Section 1", "Elevation 1", "Detail 1", "3D 1". BimApp names a new camera view "3D View1, 3D View2, and so on" (A154);
+its naming of sections and callouts was not verified.
+
+Section box: in this tool its corners are typed (**Box, low corner**, **Box, high corner**), or the box is dragged in
+the 3D view by the control on each of its six faces (a face moves along its own axis). It is not shown in other views.
+In BimApp you "Select the section box and use the drag controls to modify the extents" in the 3D view, and it can be
+shown in another view: "right-click the 3D view name, and click Show Section Box." (A152). A BimApp camera's field of
+view is changed on its crop: "Drag the handles to vary the field of view (FOV)." (A153).
 
 ## Crop
 
@@ -49,7 +56,15 @@ Names (our words): a plan is named after its level, a second one " (2)"; a ceili
 | **Duplicate (with annotation)** | settings and every annotation of the view | independent | Duplicate with Detailing |
 | **Dependent copy** (named "Level 0 - 1") | a view linked to its primary | settings and annotation shared; own name and crop (our rule) | Duplicate as Dependent |
 
-Refused (our rules): a dependent of a dependent; a dependent of a drafting or 3D view.
+Refused (our rules): a dependent of a dependent; a dependent of a drafting or 3D view. BimApp refuses the first too:
+"You cannot create a dependent view from another dependent view." (A151).
+
+What a dependent keeps of its own. Here: its name and its crop; everything else is the primary's. In BimApp (A150) the
+primary and its dependents stay in step on, among others, View Scale, Detail Level, Visibility settings, Visual
+Style, Underlay, Phase, View Template and View Range, while "The following properties can vary between the primary
+view and dependent views:" Orientation, Identity Data properties (not View Template), Extent properties (not View
+Range or Associated Level), Scope Box, project and shared parameters. So in BimApp a dependent can also have its own
+*Title on Sheet*; here it cannot. A dependent can be placed on a sheet, here as in BimApp (lesson 14).
 
 ## Deleting
 

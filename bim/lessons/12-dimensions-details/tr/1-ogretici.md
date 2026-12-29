@@ -128,7 +128,9 @@ Eşitlik açılınca hangi duvarların kaydığı ve bir kısıtı bozacak bir t
 4. **Uzatma çizgileri ▸ taşı**: 4. duvardaki uzatma çizgisine, sonra 5. duvara tıklayın: 1050.
 5. Yine **Uzatma çizgileri ▸ taşı**: 2. duvardaki uzatma çizgisine tıklayın, 2. duvarın üstüne gelip sol yüzü
    parlayana dek Tab'a basın, tıklayın: başvuru duvarın ekseninden yüzüne geçer ve değer duvar kalınlığının yarısı
-   (11,5 cm) kadar değişir.
+   (11,5 cm) kadar değişir. (Sonrası için daha kısa yol: ölçü seçiliyken her uzatma çizgisinin ortasında bir daire
+   vardır; tıklamak duvar başvurusunu eksen → iç yüz → dış yüz çevirir, sürüklemek başka bir başvuruya bırakır. Her
+   değerin altındaki kare yazıyı taşır; **Ölçü yazılarını yerine koy** geri koyar.)
 
 > **BimApp bunun adı…** uzatma çizgilerini (witness lines) düzenlemek: *Edit Witness Lines*, "Click the element for
 > which you want to add a new witness line"; bir başvuruyu kaldırmak için "delete their witness lines"; *Move Witness

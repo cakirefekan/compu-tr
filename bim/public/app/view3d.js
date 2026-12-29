@@ -1,7 +1,9 @@
 // The 3D view of the evaluated model (p1-spec.md §8): every element's solids, coloured by their material, edges
 // drawn thin, the selection in the accent colour, the current level as a faint plane. Left drag turns, right or
 // middle drag (or shift + left) pans, the wheel zooms; a click without a drag picks an element. Z up, cm.
-//   createView(el, {onPick(id | null, add), onCamera(eye)}) -> {update(p, ev, levelId, sel, eff, temp), fit(), ok, renderer}
+//   createView(el, {onPick(id | null, add), onCamera(eye), onBox(box3d)}) -> {update(p, ev, levelId, sel, eff, temp), fit(), ok, renderer}
+// (O-T, behaviour-map §34 T2) a section box that is on has a drag control on each of its six faces: dragged, the face
+// moves along its own axis (never past the opposite face less 10 cm) and onBox writes the new box back.
 // P2a (p2a-spec.md §4.4): the 3D view's properties: its style (wireframe: edges only; hidden: white faces and edges;
 // shaded: P1's look; consistent: flat material colours, no light), its section box (six clipping planes and the box
 // drawn), its camera (a camera view looks from its eye at its target, in perspective or not; turning it moves the eye
@@ -15,7 +17,7 @@ import { measure } from "./annot/text.js";
 const ACCENT = 0x2f7d6d, EDGE = 0x3a3f44;
 const FALLBACK = { wall: "#d9d4c7", floor: "#bdb8ae", ceiling: "#efece6", roof: "#9c7e62", door: "#b48a5a", window: "#9cc7d8", column: "#b8b5ad", component: "#b48a5a", stair: "#b8b5ad", ramp: "#b8b5ad", railing: "#7c858c" };
 
-export function createView(el, { onPick, onCamera } = {}) {
+export function createView(el, { onPick, onCamera, onBox } = {}) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
   catch (e) { el.dataset.nogl = "1"; return { ok: false, update() { }, fit() { } }; }
@@ -51,9 +53,29 @@ export function createView(el, { onPick, onCamera } = {}) {
   const dom = renderer.domElement; let drag = null;
   dom.addEventListener("contextmenu", (e) => e.preventDefault());
   let touched = false;   // the view follows the model (fit) until the visitor turns or zooms it
-  dom.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, moved: false, pan: e.button !== 0 || e.shiftKey, add: e.shiftKey || e.ctrlKey || e.metaKey }; dom.setPointerCapture(e.pointerId); });
+  const ray = (e) => { const r = dom.getBoundingClientRect(), c = new THREE.Raycaster(); c.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera); return c; };
+  const toScreen = (v) => { const r = dom.getBoundingClientRect(), q = v.clone().project(camera); return [(q.x + 1) / 2 * r.width, (1 - q.y) / 2 * r.height]; };
+  dom.addEventListener("pointerdown", (e) => {
+    // a section box control under the pointer: its face is dragged along its axis
+    const hit = e.button === 0 && boxHandles.length ? ray(e).intersectObjects(boxHandles, false)[0] : null;
+    if (hit && b3now) {
+      const { axis, end } = hit.object.userData, c = hit.object.position.clone(), d = new THREE.Vector3(); d.setComponent(axis, 1);
+      const s0 = toScreen(c), s1 = toScreen(c.clone().addScaledVector(d, 100)), sv = [s1[0] - s0[0], s1[1] - s0[1]], sl = Math.hypot(...sv) || 1;
+      drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false, box: { axis, end, sv, sl, from: b3now[end][axis] } };
+      dom.setPointerCapture(e.pointerId); return;
+    }
+    drag = { x: e.clientX, y: e.clientY, moved: false, pan: e.button !== 0 || e.shiftKey, add: e.shiftKey || e.ctrlKey || e.metaKey }; dom.setPointerCapture(e.pointerId);
+  });
+  // the box while one of its faces is dragged: the face's new place along its axis (cm, whole), kept 10 cm from the other
+  const dragged = (e) => {
+    const B = drag.box, mv = [e.clientX - drag.x0, e.clientY - drag.y0], along = (mv[0] * B.sv[0] + mv[1] * B.sv[1]) / B.sl, cm = along / B.sl * 100;
+    const out = { ...b3now, lo: b3now.lo.slice(), hi: b3now.hi.slice() }, v = Math.round(B.from + cm);
+    out[B.end][B.axis] = B.end === "lo" ? Math.min(v, b3now.hi[B.axis] - 10) : Math.max(v, b3now.lo[B.axis] + 10);
+    return out;
+  };
   dom.addEventListener("pointermove", (e) => {
     if (!drag) return;
+    if (drag.box) { if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 2) drag.moved = true; if (drag.moved) { drag.preview = dragged(e); showBox(drag.preview); dirty(); } return; }
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) { drag.moved = true; touched = true; }
     if (!drag.moved) return;
     drag.x = e.clientX; drag.y = e.clientY;
@@ -65,6 +87,7 @@ export function createView(el, { onPick, onCamera } = {}) {
     place();
   });
   dom.addEventListener("pointerup", (e) => {
+    if (drag && drag.box) { const b = drag.moved ? dragged(e) : null; drag = null; if (b && onBox) onBox(b); else if (b3now) { showBox(b3now); dirty(); } return; }
     if (drag && drag.moved && cam && onCamera) onCamera([camera.position.x, camera.position.y, camera.position.z].map(x => Math.round(x * 10) / 10));
     if (drag && !drag.moved && onPick) {
       const r = dom.getBoundingClientRect(), ray = new THREE.Raycaster();
@@ -93,19 +116,32 @@ export function createView(el, { onPick, onCamera } = {}) {
     tris.forEach((tr, i) => tr.forEach((k, j) => { const q = mesh.v[k]; pos.set([q[0], q[1], q[2]], i * 9 + j * 3); }));
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.computeVertexNormals(); return g;
   }
-  let boxLines = null;
+  let boxLines = null, boxHandles = [], b3now = null;
+  const handleMat = new THREE.MeshBasicMaterial({ color: ACCENT, depthTest: false, transparent: true, opacity: 0.85 });
+  // the box's edges and its six face controls (small squares facing out, drawn over the model)
+  function showBox(b3) {
+    if (boxLines) { scene.remove(boxLines); boxLines.geometry.dispose(); boxLines = null; }
+    for (const m of boxHandles) { scene.remove(m); m.geometry.dispose(); } boxHandles = [];
+    if (!b3) return;
+    const c = [0, 1, 2].map(k => (b3.lo[k] + b3.hi[k]) / 2), size = Math.max(8, Math.min(60, Math.max(...[0, 1, 2].map(k => b3.hi[k] - b3.lo[k])) / 25));
+    const g = new THREE.BoxGeometry(b3.hi[0] - b3.lo[0], b3.hi[1] - b3.lo[1], b3.hi[2] - b3.lo[2]); boxLines = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: ACCENT })); boxLines.position.set(...c); g.dispose(); scene.add(boxLines);
+    for (const axis of [0, 1, 2]) for (const end of ["lo", "hi"]) {
+      const dims = [size, size, size]; dims[axis] = size / 4;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(...dims), handleMat), at = c.slice(); at[axis] = b3[end][axis];
+      m.position.set(...at); m.renderOrder = 10; m.userData = { boxHandle: true, axis, end }; scene.add(m); boxHandles.push(m);
+    }
+  }
   function update(p, ev, levelId, sel = [], eff = null, temp = null) {
     for (const o of [...world.children]) { world.remove(o); o.geometry && o.geometry.dispose(); }
     // the view's style, section box and camera
     const nstyle = (eff && eff.style) || "shaded", b3 = eff && eff.box3d && eff.box3d.on ? eff.box3d : null;
     const nclip = b3 ? [new THREE.Plane(new THREE.Vector3(1, 0, 0), -b3.lo[0]), new THREE.Plane(new THREE.Vector3(-1, 0, 0), b3.hi[0]), new THREE.Plane(new THREE.Vector3(0, 1, 0), -b3.lo[1]), new THREE.Plane(new THREE.Vector3(0, -1, 0), b3.hi[1]), new THREE.Plane(new THREE.Vector3(0, 0, 1), -b3.lo[2]), new THREE.Plane(new THREE.Vector3(0, 0, -1), b3.hi[2])] : [];
     if (nstyle !== style || nclip.length !== clip.length || JSON.stringify(nclip) !== JSON.stringify(clip)) { mats.clear(); style = nstyle; clip = nclip; edgeMat = new THREE.LineBasicMaterial({ color: EDGE, transparent: true, opacity: style === "wireframe" ? 0.9 : 0.55, clippingPlanes: clip }); }
-    if (boxLines) { scene.remove(boxLines); boxLines.geometry.dispose(); boxLines = null; }
-    if (b3) { const g = new THREE.BoxGeometry(b3.hi[0] - b3.lo[0], b3.hi[1] - b3.lo[1], b3.hi[2] - b3.lo[2]); boxLines = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: ACCENT })); boxLines.position.set((b3.lo[0] + b3.hi[0]) / 2, (b3.lo[1] + b3.hi[1]) / 2, (b3.lo[2] + b3.hi[2]) / 2); g.dispose(); scene.add(boxLines); }
+    b3now = b3; showBox(b3);
     const ncam = eff && eff.camera ? eff.camera : null;
     camera = ncam && ncam.persp === false ? ortho : persp; el.dataset.projection = camera === ortho ? "parallel" : "perspective";
     if (JSON.stringify(ncam) !== JSON.stringify(cam)) { cam = ncam; if (cam) { orbit.target.set(...cam.target); const d = [cam.eye[0] - cam.target[0], cam.eye[1] - cam.target[1], cam.eye[2] - cam.target[2]]; orbit.r = Math.hypot(...d); orbit.az = Math.atan2(d[1], d[0]); orbit.el = Math.asin(d[2] / (orbit.r || 1)); touched = true; place(); } }
-    el.dataset.style = style; el.dataset.box = b3 ? "on" : "off"; el.dataset.camera = cam ? "on" : "off";
+    el.dataset.style = style; el.dataset.box = b3 ? "on" : "off"; el.dataset.boxHandles = String(boxHandles.length); el.dataset.camera = cam ? "on" : "off";
     const chosen = new Set(sel), lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
     for (const e of p.elements) {
       const g = ev.geom(e.id); if (!g.solids || !g.solids.length) continue;
@@ -173,5 +209,7 @@ export function createView(el, { onPick, onCamera } = {}) {
     place();
   }
   resize(); place();
-  return { ok: true, update, select, fit, renderer, scene, world, get camera() { return camera; }, orbit, render: () => renderer.render(scene, camera) };
+  // (for the browser checks: where a section box control is on the screen, client pixels)
+  const handleAt = (axis, end) => { const m = boxHandles.find(x => x.userData.axis === axis && x.userData.end === end); if (!m) return null; const r = dom.getBoundingClientRect(), q = toScreen(m.position); return { x: r.left + q[0], y: r.top + q[1] }; };
+  return { ok: true, update, select, fit, renderer, scene, world, get camera() { return camera; }, orbit, handleAt, render: () => renderer.render(scene, camera) };
 }

@@ -29,6 +29,16 @@ export function refsOf(p, ev, viewId) {
       switch (e.category) {
         case "wall": {
           const f = ev.faces(id), F = g.frame; if (!f || !F) break;
+          if (f.arcs) {
+            // (O-T) an arc wall's faces, centre and location line are arcs (radial and diameter dimensions take them)
+            const A = (k) => { const x = f.arcs[k]; return { arc: { c: x.c, r: x.r, a0: x.a0, a1: x.a1 < x.a0 ? x.a1 + 360 : x.a1 } }; };
+            add({ el: id, kind: "face", side: "ext" }, A("ext")); add({ el: id, kind: "face", side: "int" }, A("int"));
+            add({ el: id, kind: "core", side: "ext" }, A("coreExt")); add({ el: id, kind: "core", side: "int" }, A("coreInt"));
+            add({ el: id, kind: "center" }, A("center")); add({ el: id, kind: "axis" }, A("axis"));
+            add({ el: id, kind: "end", side: "a" }, { line: [F.at(0, 0), F.at(0, F.W)] });
+            add({ el: id, kind: "end", side: "b" }, { line: [F.at(F.L, 0), F.at(F.L, F.W)] });
+            break;
+          }
           add({ el: id, kind: "face", side: "ext" }, { line: f.ext });
           add({ el: id, kind: "face", side: "int" }, { line: f.int });
           add({ el: id, kind: "core", side: "ext" }, { line: f.coreExt });
@@ -64,9 +74,12 @@ export function refsOf(p, ev, viewId) {
         if (q && G.segDist(q, e.geom.a, e.geom.b) < 0.5) { const u = fr.toView([q[0], q[1], 0])[0]; add({ el: e.id, kind: "grid" }, { line: [[u, s.z0], [u, s.z1]] }); }
       } else if (e.category === "wall") {
         const f = ev.faces(e.id); if (!f) continue;
-        for (const [kind, side, L] of [["face", "ext", f.ext], ["face", "int", f.int], ["core", "ext", f.coreExt], ["core", "int", f.coreInt]]) {
-          const x = G.segX(s.a, s.b, L[0], L[1]); if (!x) continue;
-          const q = G.lerp(s.a, s.b, x.s), u = fr.toView([q[0], q[1], 0])[0];
+        const P = f.polys || {};
+        for (const [kind, side, L, poly] of [["face", "ext", f.ext, P.ext], ["face", "int", f.int, P.int], ["core", "ext", f.coreExt, P.coreExt], ["core", "int", f.coreInt, P.coreInt]]) {
+          // (an arc wall's face by its pieces: the first crossing along the section line)
+          const segs = poly ? poly.slice(1).map((q, i) => [poly[i], q]) : [L];
+          const hits = segs.map(([a, b]) => G.segX(s.a, s.b, a, b)).filter(Boolean).sort((x, y) => x.s - y.s); if (!hits.length) continue;
+          const q = G.lerp(s.a, s.b, hits[0].s), u = fr.toView([q[0], q[1], 0])[0];
           add({ el: e.id, kind, side }, { line: [[u, g.zb], [u, g.zmax]] });
         }
       } else if ((e.category === "floor" || e.category === "ceiling") && g.plan && g.plan.outline) {
@@ -98,7 +111,13 @@ export function resolve(p, ev, viewId, ref) {
 function distTo(q, geo) {
   if (geo.point) return G.dist(q, geo.point);
   if (geo.line) return segPoint(q, geo.line);
-  if (geo.arc) return Math.abs(G.dist(q, geo.arc.c) - geo.arc.r);
+  if (geo.arc) {
+    // (within the arc's angles: the distance to its circle; outside them, to the nearer end)
+    const A = geo.arc, ang = Math.atan2(q[1] - A.c[1], q[0] - A.c[0]) * 180 / Math.PI, k = (((ang - A.a0) % 360) + 360) % 360;
+    if (A.a1 - A.a0 >= 360 - 1e-9 || k <= A.a1 - A.a0 + 1e-9) return Math.abs(G.dist(q, A.c) - A.r);
+    const end = (a) => [A.c[0] + A.r * Math.cos(a * Math.PI / 180), A.c[1] + A.r * Math.sin(a * Math.PI / 180)];
+    return Math.min(G.dist(q, end(A.a0)), G.dist(q, end(A.a1)));
+  }
   return Infinity;
 }
 // points come before lines at the same distance (a centre over the face it sits on)

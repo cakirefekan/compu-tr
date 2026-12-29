@@ -45,6 +45,9 @@ A drafting view holds those as lines only (A123), and a reference callout points
 ## Crop and duplicates: one drawing, several sheets
 
 A big plan does not fit one sheet. Cropping limits what a view draws; dependent views split one plan into parts that
-keep the same settings and notes, so changing the scale once changes every part (A130). A plain duplicate starts a new
+keep the same settings and notes, so changing the scale once changes every part (A130). That is what they are for:
+BimApp page names the case of a large floor plate, to "crop the view into smaller segments so you can place them on
+sheets." (A150). One dependent cannot be split again (A151): the parts all hang from one primary, so there is one
+place where the shared settings live. A plain duplicate starts a new
 drawing from the same settings; a duplicate with annotation starts one with the same notes. After that they go their
 own ways.

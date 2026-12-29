@@ -25,6 +25,12 @@ page makes. The last column is the BimApp 2026 help row (sources.md).
 | **View range** | Top, Cut plane, Bottom, View depth: each a level and an offset | top = next level + 0, cut 120 cm, bottom 0, depth = bottom (our offsets; depth = bottom as A114) | View Range, A114 |
 | **Template** | a template or none | none | View Template, A132, A142 |
 
+Detail level and compound elements: at coarse, walls, floors and roofs draw only their outline with the coarse fill;
+at medium and fine they draw their layers, the same at both. BimApp does the same: at Medium or Fine "the layers of the compound element are represented." and "At Coarse detail level, only the
+boundaries of the compound element display." (A160).
+
+Underlay and selection: BimApp has an option for it: with *Select Underlay Elements* on, you are "able to select elements contained in an underlay." (A161); this tool has no such option.
+
 ## Overrides (Visibility and graphics…, In this view)
 
 | Override | For | Stored in a template? |
@@ -55,7 +61,7 @@ Which wins (our subset of BimApp ten-step list): element override > category ove
 | **Make a template from this view** (tree menu; **Make a template from it** in the view's properties) | a template with the view's values, every Include ticked (our rule) | Create Template from Current View, A144 |
 | **View template** › **Apply once** | the included values copied once; no link | apply, A142 |
 | **View template** › **Assign** | linked: included properties greyed in the view and follow the template | assign, A143 |
-| Include (per property) | cleared: the template does not set it; the view keeps its own | A144 |
+| Include (per property) | cleared: the template does not set it; the view keeps its own | A144, A162 ("These view properties will not be overridden when you apply the view template.") |
 
 A template's properties (ours): scale, detail level, display model, style, view range, underlay orientation, far clip,
 category overrides. Element overrides are never in a template (A137).

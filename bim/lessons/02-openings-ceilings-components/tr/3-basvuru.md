@@ -83,12 +83,22 @@ ve **Çokgen** çizdirir.
 uzunlukta kenar ya da alan var". Yakalama: duvar uçları ve ortaları, aks kesişimleri, çizimin kendi noktaları, son
 noktadan yatay ve dikey, sonra 5 cm.
 
-Yaylar: çizgi, çokgen ve korkuluk çizimlerinde Yay kutusu (bitiş, sonra yayın geçtiği nokta ya da yazılan yarıçap);
-en çok 15°'lik düz parçalar olarak tutulur. Çizgi seç: seçilen aks, duvar, ayırma ve döşeme çizgilerinden, her biri
+Yaylar: çizgi, çokgen ve korkuluk çizimlerinde Yay kutusu (bitiş, sonra yayın geçtiği nokta ya da yazılan yarıçap).
+Yay ile çizilen duvar, konum çizgisi gerçek bir yay olan tek duvardır (özelliklerinde **Yay (sehim)**: ortanın kirişten
+uzaklığı, 0 düz); döşeme, tavan, çatı ve korkuluk çizimleri yayı en çok 15°'lik düz parçalarla tutar. Kırp/uzat,
+ötele, hizala ve duvarlardan çatı yay duvarı reddeder. Çizgi seç: seçilen aks, duvar, ayırma ve döşeme çizgilerinden, her biri
 bir sonrakini kesen bir sınır. Tuşlar: Shift çizgiyi yatay ya da dikey tutar; Tab yakındaki yakalama noktaları
 arasında gezer (Shift+Tab geri), Seç ve Duvarlardan kiplerinde duvar zincirleri arasında; Esc çizimi bırakır, ikinci
 Esc aracı kapatır. Bu araçta yok: daireler, 3B'de kenar seçme ve Alt ya da PageUp'a bir iş (hiçbir yardım sayfası
 BimApp çizerken ne yaptıklarını söylemiyor).
+
+> **BimApp bunun adı…** BimApp duvarları "arced layouts" biçiminde de çizer ve sayfaları "a straight or curved wall"
+> der; bunu bir yay üstünde tek bir eğri duvar diye okuyoruz (bunu tek cümlede söyleyen bir sayfa yok). Burada da yay duvarı tek duvardır; uzunluğu yayın uzunluğudur. Bir
+> asma tavan *Modify | Place Ceiling* sekmesinde *Sketch
+> Ceiling* ile çizilir: "sketch a closed loop that defines the ceiling boundary", sonra *Finish Edit Mode*.
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
 
 ## IFC4'te
 

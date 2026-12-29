@@ -14,16 +14,16 @@
    },
    "options": {
     "tr": [
-     "Duvarların gerçek boyu",
-     "Kat yükseklikleri",
-     "Bütün görünümlerin ölçeği",
-     "Görünümün paftada nasıl göründüğünün ölçeği; model değişmez"
+     "Duvarların gerçek boyu, modelde yarıya iner",
+     "Kat yükseklikleri, yeni ölçeğe uyar",
+     "O katın bütün görünümlerinin ölçeği",
+     "Paftadaki ölçeği; model değişmez"
     ],
     "en": [
-     "The walls' real length",
-     "The level heights",
-     "The scale of every view",
-     "The scale of the view as it appears on the sheet; the model does not change"
+     "The walls' real length, halved in the model",
+     "The level heights, to suit the new scale",
+     "The scale of every view of that level",
+     "Its scale on the sheet; the model stays"
     ]
    },
    "answer": 3,
@@ -72,16 +72,16 @@
    },
    "options": {
     "tr": [
-     "Yalnız Include işaretliyse",
-     "Hayır; eleman geçersiz kılmaları şablonlarda saklanmaz",
-     "Evet",
-     "Yalnız aynı katta"
+     "Yalnız onun için Include işaretliyse",
+     "Hayır; eleman ayarları saklanmaz",
+     "Evet, öteki ayarlarla birlikte",
+     "Yalnız aynı kattaki görünümlerde, öteki katlarda değil"
     ],
     "en": [
-     "Only if Include is ticked",
-     "No; individual element overrides are not stored in view templates",
-     "Yes",
-     "Only on the same level"
+     "Only if Include is ticked for it in the template",
+     "No; element overrides are not kept",
+     "Yes, with the other overrides",
+     "Only in views of the same level as the source"
     ]
    },
    "answer": 1,
@@ -101,14 +101,14 @@
    },
    "options": {
     "tr": [
-     "Evet; geçici gizleme baskıyı etkilemez",
-     "Hayır",
+     "Evet; baskıyı etkilemez",
+     "Hayır; kâğıtta da gizlidir",
      "Yalnız PDF'te gizlidirler",
      "Yarım tonda basılırlar"
     ],
     "en": [
-     "Yes; Temporary Hide/Isolate does not affect printing",
-     "No",
+     "Yes; it does not affect printing",
+     "No; hidden is hidden on paper",
      "They are hidden only in PDF",
      "They print in halftone"
     ]
@@ -130,16 +130,16 @@
    },
    "options": {
     "tr": [
-     "Projeyi kaydetmek yeter",
-     "Reset Temporary Hide/Isolate",
-     "Olmaz",
+     "Onu korumak için kaydetmek yeter",
+     "Reset Temporary Hide/Isolate, sonra kaydet",
+     "Olmaz; her zaman kaybolur",
      "Apply Hide/Isolate to View ile kalıcı yapmak"
     ],
     "en": [
-     "Saving the project is enough",
-     "Reset Temporary Hide/Isolate",
-     "It cannot be done",
-     "Make it permanent with Apply Hide/Isolate to View"
+     "Saving the project is enough to keep it",
+     "Reset Temporary Hide/Isolate, then save",
+     "It cannot be done; it is always lost",
+     "Apply Hide/Isolate to View"
     ]
    },
    "answer": 3,
@@ -160,15 +160,15 @@
    "options": {
     "tr": [
      "Yalnız gizlenenler, siyah",
-     "Değişmez",
-     "Gizlenenler renkli, görünenler yarım tonda",
-     "Her şey yarım tonda"
+     "Hiçbir biçimde değişmez",
+     "Gizlenenler renkli, öteki yarım ton",
+     "Her şey yarım ton, hiçbiri renkli değil"
     ],
     "en": [
-     "Only hidden elements, in black",
-     "It does not change",
-     "Hidden elements in colour, visible ones in halftone",
-     "Everything in halftone"
+     "Only the hidden elements, in black",
+     "It does not change at all",
+     "Hidden ones in colour, the rest halftone",
+     "Everything in halftone, nothing in colour"
     ]
    },
    "answer": 2,
@@ -188,16 +188,16 @@
    },
    "options": {
     "tr": [
-     "Silinir",
+     "Bir uyarı çıkar ve silinir",
      "Yeni ölçeği kendiliğinden alır",
-     "Eski ölçekte kalır",
-     "Şablondan kopar"
+     "Önceki ölçeğinde kalmaya devam eder",
+     "Şablonla arasındaki bağ hemen kopar"
     ],
     "en": [
-     "It is deleted",
-     "It takes the new scale automatically",
-     "It keeps the old scale",
-     "It is unlinked from the template"
+     "It is deleted with a warning",
+     "It takes the new scale by itself",
+     "It keeps the old scale it had before",
+     "It is unlinked from the template at once"
     ]
    },
    "answer": 1,
@@ -217,16 +217,16 @@
    },
    "options": {
     "tr": [
-     "Değişmez; uygulama değerleri bir kez kopyalar",
-     "Şablonu izler",
-     "Silinir",
-     "Yarım tona döner"
+     "Değişmez; uygulama bir kez kopyalar",
+     "Şablondaki değişikliği izler",
+     "Bir uyarıyla silinir",
+     "Yeniden uygulanana dek yarım tona döner"
     ],
     "en": [
-     "Nothing; applying copies the values once",
-     "It follows the template",
-     "It is deleted",
-     "It turns halftone"
+     "Nothing; apply copies values once",
+     "It follows the template's change",
+     "It is deleted with a warning",
+     "It turns halftone until applied again"
     ]
    },
    "answer": 0,
@@ -246,15 +246,15 @@
    },
    "options": {
     "tr": [
-     "Şablonunkine döner",
-     "Sıfırlanır",
-     "Gizlenir",
-     "Değişmez; görünüm kendininkini tutar"
+     "Şablonun aralığını alır",
+     "Varsayılan değere sıfırlanır",
+     "Görünümde gizlenir",
+     "Değişmez; kendininkini tutar"
     ],
     "en": [
-     "It takes the template's",
-     "It is reset",
-     "It is hidden",
+     "It takes the template's range",
+     "It is reset to the default",
+     "It is hidden in the view",
      "Nothing; the view keeps its own"
     ]
    },
@@ -275,16 +275,16 @@
    },
    "options": {
     "tr": [
-     "Görünmezler",
+     "Hiç görünmezler",
      "Olağan, düzenlenebilir",
      "Gri, devre dışı",
-     "Kırmızı"
+     "Kırmızı, kilitli"
     ],
     "en": [
      "They are not shown",
      "Normal, editable",
      "In gray, disabled",
-     "In red"
+     "In red, locked"
     ]
    },
    "answer": 2,
@@ -304,16 +304,16 @@
    },
    "options": {
     "tr": [
-     "Reveal Hidden Elements",
-     "Temporary View Properties › Enable Temporary View Properties",
-     "Şablonu silmek",
-     "Temporary Hide/Isolate"
+     "Reveal Hidden Elements açıp ölçeği değiştirmek",
+     "Enable Temporary View Properties",
+     "Şablonu silip sonra ölçeği vermek",
+     "Görünümde Temporary Hide/Isolate"
     ],
     "en": [
-     "Reveal Hidden Elements",
-     "Temporary View Properties › Enable Temporary View Properties",
-     "Delete the template",
-     "Temporary Hide/Isolate"
+     "Reveal Hidden Elements, then change the scale",
+     "Enable Temporary View Properties",
+     "Delete the template, then set the scale",
+     "Temporary Hide/Isolate on the view"
     ]
    },
    "answer": 1,
@@ -333,16 +333,16 @@
    },
    "options": {
     "tr": [
-     "Bir ayrıntı düzeyi",
-     "Görünürlük",
-     "Yarım ton",
-     "Çizgi rengi"
+     "Ayrıntı düzeyi",
+     "Görünürlüğü",
+     "Yarım tonu",
+     "Çizgi rengini"
     ],
     "en": [
      "A detail level",
-     "Visibility",
-     "Halftone",
-     "Line colour"
+     "The visibility",
+     "The halftone",
+     "A line colour"
     ]
    },
    "answer": 0,
@@ -391,16 +391,16 @@
    },
    "options": {
     "tr": [
-     "En üst kat",
-     "Boş kalır",
-     "Kendiliğinden tabanın bir üst katı",
-     "Tabanla aynı kat"
+     "Projenin en üstteki katı, hangisi olursa",
+     "Siz bir kat seçene dek boş kalır",
+     "Kendiliğinden tabanın bir üstü",
+     "Tabanla aynı kat olur"
     ],
     "en": [
      "The top level of the project",
-     "It stays empty",
-     "Automatically one level above the Base Level",
-     "The same level as the base"
+     "It stays empty until you pick one from the list",
+     "One level above the base, by itself",
+     "The same level as the base level itself"
     ]
    },
    "answer": 2,
@@ -450,15 +450,15 @@
    "options": {
     "tr": [
      "Plan görünümünün Properties paletinde",
-     "Kat seviyesinin tip özelliklerinde",
-     "Export ayarlarında",
-     "Visibility/Graphics'te"
+     "Kat seviyesinin tip özellikleri penceresinde",
+     "Projenin dışa aktarma ayarlarında",
+     "Visibility/Graphics'in Underlay sekmesinde"
     ],
     "en": [
-     "In the plan view's Properties palette",
-     "In the level's type properties",
-     "In the export settings",
-     "In Visibility/Graphics"
+     "The plan view's Properties palette",
+     "The level's type properties dialog box",
+     "The export settings of the whole project",
+     "Visibility/Graphics, Underlay tab"
     ]
    },
    "answer": 0,
@@ -480,14 +480,14 @@
     "tr": [
      "Yalnız Cut Plane",
      "Base Level ve Top Level",
-     "Far Clip ve Crop",
-     "Top, Cut Plane ve Bottom"
+     "Far Clip ve kırpma",
+     "Top, Cut Plane, Bottom"
     ],
     "en": [
      "Only the Cut Plane",
      "Base Level and Top Level",
-     "Far Clip and Crop",
-     "Top, Cut Plane and Bottom"
+     "Far Clip and the Crop",
+     "Top, Cut Plane, Bottom"
     ]
    },
    "answer": 3,
@@ -508,7 +508,7 @@
    "options": {
     "tr": [
      "Top'ın 1 m altında",
-     "Bir alt katta",
+     "Bir alt katın üstünde",
      "Bottom ile çakışık",
      "Cut Plane ile çakışık"
     ],
@@ -536,16 +536,16 @@
    },
    "options": {
     "tr": [
-     "Beyond çizgisiyle",
-     "Kesilmez; 2 m'den kısa duvarlar kesilmez",
-     "Kesik",
-     "Hiç çizilmez"
+     "Beyond çizgi stiliyle, açık bir renkte",
+     "Kesilmez: 2 m altı duvarlar kesilmez",
+     "Kesik, düzlemin geçtiği her duvar gibi",
+     "Planda hiçbir biçimde çizilmez"
     ],
     "en": [
      "With the Beyond line style",
-     "Not cut; walls shorter than 2 m are not cut",
-     "Cut",
-     "Not drawn at all"
+     "Not cut: walls under 2 m are not",
+     "Cut, like every wall the plane crosses",
+     "Not drawn at all in the floor plan"
     ]
    },
    "answer": 1,
@@ -565,16 +565,16 @@
    },
    "options": {
     "tr": [
-     "<Beyond> çizgi stiliyle, kategoriden bağımsız",
+     "<Beyond> stiliyle, kategori ne olursa",
      "Kategorinin kesit çizgi kalınlığıyla",
-     "Çizilmezler",
-     "Kırmızı"
+     "Hiç çizilmezler",
+     "Bir uyarı olarak kırmızı"
     ],
     "en": [
-     "The <Beyond> line style, regardless of category",
+     "<Beyond>, whatever the category",
      "The category's cut line weight",
-     "They are not drawn",
-     "In red"
+     "They are not drawn at all",
+     "In red, as a warning"
     ]
    },
    "answer": 0,
@@ -595,16 +595,16 @@
    },
    "options": {
     "tr": [
-     "Hayır",
-     "Yalnız kesitte",
+     "Hayır; görünüm aralığı dışında",
+     "Yalnız içinden geçen bir kesitte",
      "Yalnız View Depth Bottom'dan alçaksa",
-     "Evet; döşemeler Bottom'un 1,22 m altına kadar düzeltilmiş aralıkla çizilir"
+     "Evet; döşemelere 1,22 m daha tanınır"
     ],
     "en": [
-     "No",
-     "Only in a section",
+     "No; it is outside the view range",
+     "Only in a section through it",
      "Only if View Depth is below Bottom",
-     "Yes; floors use an adjusted range down to 1.22 m below Bottom"
+     "Yes; floors get 1.22 m more below"
     ]
    },
    "answer": 3,
@@ -625,16 +625,16 @@
    },
    "options": {
     "tr": [
-     "Şablonu bir kez uygulamak ve kırmızı duvarı şablona koymak",
-     "Geçici gizle/ayır",
-     "Ölçek, ayrıntı ve kategori görünürlüğünü dahil eden, View Range'i dahil etmeyen bir şablon atamak; kırmızı duvar için o planda eleman geçersiz kılması",
-     "Her planı elle ayarlamak"
+     "Şablonu bir kez uygulamak ve kırmızı duvarı şablonun içine koymak",
+     "Her planda geçici gizle/ayır, sonra basmak",
+     "View Range'siz bir şablon atamak; kırmızı duvarı o planda geçersiz kılmak",
+     "Her planı elle ayarlayıp kırmızı duvarın rengini ötekilere kopyalamak"
     ],
     "en": [
-     "Apply a template once and put the red wall in the template",
-     "Temporary hide/isolate",
-     "Assign a template that includes scale, detail and category visibility but not View Range; an element override for the red wall in that plan",
-     "Set each plan by hand"
+     "Apply a template once and put the red wall into the template itself",
+     "Temporary hide/isolate in each plan, then print",
+     "Assign a template that leaves out View Range; override the red wall",
+     "Set each plan by hand and copy the red wall's colour to the others"
     ]
    },
    "answer": 2,

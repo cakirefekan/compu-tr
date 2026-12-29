@@ -16,13 +16,13 @@
     "tr": [
      "Bir kez tıklayarak",
      "Tıklayıp bir kutu sürükleyerek",
-     "Önce bir model yazısı koyarak",
+     "Önce bir model yazısı koyup sonra düzenleyerek",
      "Bir etiket koyup yazısını değiştirerek"
     ],
     "en": [
      "With one click",
      "By clicking and dragging a box",
-     "By placing model text first",
+     "By placing model text first, then editing it",
      "By placing a tag and changing its text"
     ]
    },
@@ -43,14 +43,14 @@
    },
    "options": {
     "tr": [
-     "Not satır kıran nota döner",
-     "Not silinir",
-     "Hiçbir şey; tek tıklı notların kutusu yoktur",
+     "Not satır kıran bir nota döner",
+     "Not o anda görünümden tümüyle silinir",
+     "Hiçbir şey; tek tıklı notun kutusu yok",
      "Harfler küçülür"
     ],
     "en": [
      "The note becomes a wrapping note",
-     "The note is deleted",
+     "The note is deleted from the view",
      "Nothing; one-click notes have no box",
      "The letters get smaller"
     ]
@@ -102,7 +102,7 @@
    "options": {
     "tr": [
      "Kutusu geniş bir yazı notu",
-     "Bir oda etiketi",
+     "Bir oda (mahal) etiketi",
      "Model yazısı (Model Text)",
      "Bir ayrıntı çizgisi"
     ],
@@ -130,16 +130,16 @@
    },
    "options": {
     "tr": [
-     "Notu silip yeniden yazmak",
+     "Notu silip o tiple yeniden yazmak",
      "Notu seçip Type Selector'da o tipi seçmek",
-     "Tipi çoğaltmak",
-     "Görünümün ölçeğini değiştirmek"
+     "Notun şimdiki tipini çoğaltıp adını değiştirmek",
+     "Notun bulunduğu görünümün ölçeğini değiştirmek"
     ],
     "en": [
-     "Delete the note and write it again",
-     "Select the note and pick that type in the Type Selector",
-     "Duplicate the type",
-     "Change the view's scale"
+     "Delete the note and write it again with that type",
+     "Select it and pick the type in the Type Selector",
+     "Duplicate the note's current type and rename it",
+     "Change the scale of the view the note is in"
     ]
    },
    "answer": 1,
@@ -160,14 +160,14 @@
    "options": {
     "tr": [
      "Yeni 'NOT 3.5' tipinde",
-     "Eski tipinde; yeni tipi elle atamalısınız",
-     "Tipsiz kalır",
+     "Atanana dek eski tipinde",
+     "Şimdilik hiç tipsiz",
      "Projenin varsayılan tipinde"
     ],
     "en": [
      "The new type 'NOTE 3.5'",
-     "Its old type; you must assign the new one by hand",
-     "No type",
+     "Its old type, until assigned",
+     "No type at all for now",
      "The project's default type"
     ]
    },
@@ -189,9 +189,9 @@
    "options": {
     "tr": [
      "Her notun yazısını tek tek kalın yapmak",
-     "Hepsine ok eklemek",
+     "Hepsine birer ok eklemek",
      "Hepsini aynı ölçekte yazmak",
-     "Hepsine aynı yazı tipini (text type) atamak"
+     "Hepsine aynı yazı tipini atamak"
     ],
     "en": [
      "Make each note's text bold one by one",
@@ -217,16 +217,16 @@
    },
    "options": {
     "tr": [
-     "Değişmezler",
+     "Hiçbiri değişmez, eski boyda kalır",
      "Silinirler",
      "Onlar da 4 mm olur",
-     "Yalnız etkin görünümdekiler değişir"
+     "Yalnız bu görünümdekiler"
     ],
     "en": [
-     "They do not change",
+     "They do not change at all",
      "They are deleted",
      "They become 4 mm too",
-     "Only those in the active view change"
+     "Only those in this view change"
     ]
    },
    "answer": 2,
@@ -246,16 +246,16 @@
    },
    "options": {
     "tr": [
-     "Var olan tipin Text Size'ını büyütmek",
-     "Tipi çoğaltıp kopyanın Text Size'ını değiştirmek ve o notlara atamak",
-     "Görünüm ölçeğini 1:50 yapmak",
-     "Notları Ctrl+B ile kalın yapmak"
+     "Bütün notların kullandığı tipin Text Size'ını büyütmek",
+     "Tipi çoğaltıp Text Size'ı büyütmek, o notlara atamak",
+     "Yalnız o notlar için görünüm ölçeğini 1:50 yapmak",
+     "O notları düzenleyicide Ctrl+B ile kalın yapmak"
     ],
     "en": [
-     "Raise the Text Size of the existing type",
-     "Duplicate the type, change the copy's Text Size, and assign it to those notes",
-     "Set the view scale to 1:50",
-     "Make the notes bold with Ctrl+B"
+     "Raise the Text Size of the type all the notes use",
+     "Duplicate the type, enlarge its Text Size, assign it",
+     "Set the view's scale to 1:50 for those notes only",
+     "Make those notes bold with Ctrl+B in the editor"
     ]
    },
    "answer": 1,
@@ -275,16 +275,16 @@
    },
    "options": {
     "tr": [
-     "Harflerin basılı (kâğıttaki) boyunu",
-     "Modeldeki gerçek boyu",
+     "Harflerin kâğıttaki boyunu",
+     "Harflerin modeldeki gerçek boyunu",
      "Notun kutusunun genişliğini",
-     "Okun uzunluğunu"
+     "Notun okunun uzunluğunu"
     ],
     "en": [
      "The printed size of the letters",
-     "The real size in the model",
-     "The width of the note's box",
-     "The length of the leader"
+     "The real size of them in the model",
+     "The width of the note's own box",
+     "The length of the note's leader"
     ]
    },
    "answer": 0,
@@ -311,8 +311,8 @@
     ],
     "en": [
      "Smaller",
-     "In the same proportion",
-     "They disappear",
+     "Unchanged",
+     "Hidden",
      "Larger"
     ]
    },
@@ -334,15 +334,15 @@
    "options": {
     "tr": [
      "Her yönde küçülürler",
-     "Kısalırlar; genişlikleri aynı kalır",
-     "Daralırlar; yükseklikleri aynı kalır",
-     "Eğik olurlar"
+     "Kısalırlar; genişlikleri kalır",
+     "Daralırlar; yükseklikleri kalır",
+     "Aynı boyda eğik olurlar"
     ],
     "en": [
      "They shrink in every direction",
      "They get shorter; their width stays",
-     "They get narrower; their height stays",
-     "They become italic"
+     "They get narrower; height stays",
+     "They turn italic, at the same size"
     ]
    },
    "answer": 2,
@@ -365,13 +365,13 @@
      "No Leader",
      "Two Segments",
      "One Segment",
-     "Arc Leaders kapalı"
+     "Arc Leaders"
     ],
     "en": [
      "No Leader",
      "Two Segments",
      "One Segment",
-     "Arc Leaders off"
+     "Arc Leaders"
     ]
    },
    "answer": 1,
@@ -391,16 +391,16 @@
    },
    "options": {
     "tr": [
-     "Notu seçip Leader panelinden bir ok biçimi seçmek",
+     "Notu seçip Leader panelinden bir ok seçmek",
      "Notu silip oklu olarak yeniden koymak",
-     "Bir ayrıntı çizgisi çizmek",
-     "Notun tipini çoğaltmak"
+     "Nottan kapıya bir ayrıntı çizgisi çizmek",
+     "Notun tipini oklu olarak çoğaltmak"
     ],
     "en": [
-     "Select the note and pick a leader style on the Leader panel",
+     "Select it and pick a leader on the Leader panel",
      "Delete it and place it again with a leader",
-     "Draw a detail line",
-     "Duplicate the note's type"
+     "Draw a detail line from it to the door",
+     "Duplicate the note's type with a leader"
     ]
    },
    "answer": 0,
@@ -420,16 +420,16 @@
    },
    "options": {
     "tr": [
-     "Line Weight",
-     "Horizontal Align ve Vertical Align",
+     "Yazı tipinin Line Weight'i",
+     "Horizontal Align, Vertical Align",
      "Leader/Border Offset",
-     "Left Attachment ve Right Attachment"
+     "Left ve Right Attachment"
     ],
     "en": [
-     "Line Weight",
-     "Horizontal Align and Vertical Align",
+     "Line Weight of the text type",
+     "Horizontal Align, Vertical Align",
      "Leader/Border Offset",
-     "Left Attachment and Right Attachment"
+     "Left and Right Attachment"
     ]
    },
    "answer": 3,
@@ -450,15 +450,15 @@
    "options": {
     "tr": [
      "Notun örnek özelliklerinde",
-     "Görünüm özelliklerinde",
-     "Yazı tipinin tip özelliklerinde (Leader Arrowhead)",
-     "Etiket ailesinde"
+     "Görünümün özelliklerinde, ölçeğe göre",
+     "Yazı tipinde (Leader Arrowhead)",
+     "Her etiket için etiket ailesinde"
     ],
     "en": [
      "In the note's instance properties",
-     "In the view's properties",
-     "In the text type's properties (Leader Arrowhead)",
-     "In the tag family"
+     "In the view's properties, by scale",
+     "In the text type (Leader Arrowhead)",
+     "In the tag family, for each tag"
     ]
    },
    "answer": 2,
@@ -480,7 +480,7 @@
     "tr": [
      "Vertical Align: Middle",
      "Horizontal Align: Center",
-     "Keep Readable",
+     "Keep Readable: açık",
      "Width Factor: 0,5"
     ],
     "en": [
@@ -536,16 +536,16 @@
    },
    "options": {
     "tr": [
-     "Hayır, notlar tek tek hizalanır",
-     "Yalnız oksuzlarsa",
-     "Yalnız aynı tipteyseler",
-     "Evet: notları seçip Text panelinden bir hizalama seçeneği seçmek"
+     "Hayır; notlar tek tek hizalanır",
+     "Yalnız hiçbirinin oku yoksa",
+     "Yalnız hepsi aynı tipteyse",
+     "Evet: seçip Text panelinden"
     ],
     "en": [
-     "No, notes are aligned one at a time",
-     "Only if they have no leader",
-     "Only if they share a type",
-     "Yes: select them and choose an alignment option on the Text panel"
+     "No; notes are aligned one at a time",
+     "Only if none of them has a leader",
+     "Only if they all share one type",
+     "Yes: select them, then Text panel"
     ]
    },
    "answer": 3,
@@ -566,15 +566,15 @@
    "options": {
     "tr": [
      "Tag panelinde",
-     "Font panelinde",
+     "Font panelinde, yazı tipinin yanında",
      "Paragraph panelinde",
-     "View sekmesinde"
+     "View sekmesinin panelinde"
     ],
     "en": [
      "On the Tag panel",
-     "On the Font panel",
+     "On the Font panel, next to the font",
      "On the Paragraph panel",
-     "On the View tab"
+     "On the View tab's panel"
     ]
    },
    "answer": 2,
@@ -594,16 +594,16 @@
    },
    "options": {
     "tr": [
-     "Hiçbir şey; BimApp etiketi kendisi çizer",
-     "Bir mobilya etiketi ailesini yüklemek",
+     "Hiçbir şey; BimApp etiketi kendi çizer",
+     "Bir mobilya etiketi ailesi yüklemek",
      "Mobilyaları bir listeye koymak",
-     "Görünümü 3B yapmak"
+     "Görünümü bir 3B görünüm yapmak"
     ],
     "en": [
      "Nothing; BimApp draws a tag itself",
      "Load a furniture tag family",
      "Put the furniture in a schedule",
-     "Make the view 3D"
+     "Make the view a 3D view"
     ]
    },
    "answer": 1,
@@ -623,16 +623,16 @@
    },
    "options": {
     "tr": [
-     "Etiketi seçip Ara çubuğuna (Spacebar) basmak",
+     "Etiketi seçip Spacebar'a basmak",
      "Etiketi silip yeniden koymak",
-     "Görünümü döndürmek",
-     "Etiket ailesini düzenlemek"
+     "Bütün görünümü 90° döndürmek",
+     "Etiket ailesinin yönünü düzenlemek"
     ],
     "en": [
      "Select the tag and press Spacebar",
-     "Delete and place it again",
-     "Rotate the view",
-     "Edit the tag family"
+     "Delete it and place it again",
+     "Rotate the whole view by 90°",
+     "Edit the tag family's orientation"
     ]
    },
    "answer": 0,
@@ -683,13 +683,13 @@
     "tr": [
      "Kapının tip adını",
      "Kapının genişliğini",
-     "Kapının Mark özelliğini",
+     "Kapının Mark'ını",
      "Odanın numarasını"
     ],
     "en": [
      "The door's type name",
-     "The door's width",
-     "The door's Mark property",
+     "The door's width, in cm",
+     "The door's Mark",
      "The room's number"
     ]
    },
@@ -710,16 +710,16 @@
    },
    "options": {
     "tr": [
-     "Yalnız son yerleştirilen eleman",
-     "Görünümdeki, henüz etiketi olmayan bütün elemanlar (seçilen kategorilerde)",
+     "Yalnız en son yerleştirilen eleman",
+     "Görünümde etiketsiz elemanlar, seçilen kategoriler",
      "Projedeki bütün elemanlar, bütün görünümlerde",
-     "Hiçbir şey; önce seçmek gerekir"
+     "Hiçbir şey; önce eleman seçmek gerekir"
     ],
     "en": [
-     "Only the last element placed",
-     "All elements in the view not already tagged (of the chosen categories)",
+     "Only the element placed last",
+     "Untagged elements in the view, chosen categories",
      "Every element of the project, in every view",
-     "Nothing; you must select first"
+     "Nothing; you must select elements first"
     ]
    },
    "answer": 1,
@@ -741,13 +741,13 @@
     "tr": [
      "Birden çok etiket kategorisi seçmek",
      "İki kez çalıştırmak zorundasınız",
-     "Önce bir liste yapmak",
+     "Önce onların bir listesini yapmak",
      "Ok uzunluğunu sıfır yapmak"
     ],
     "en": [
      "Select several tag categories",
-     "You must run it twice",
-     "Make a schedule first",
+     "You must run it twice, once each",
+     "Make a schedule of them first",
      "Set the leader length to zero"
     ]
    },
@@ -769,13 +769,13 @@
    "options": {
     "tr": [
      "All objects in current view",
-     "Leader Length",
+     "Leader Length sıfır",
      "Include elements from linked files",
      "Only selected objects in current view"
     ],
     "en": [
      "All objects in current view",
-     "Leader Length",
+     "Leader Length set to zero",
      "Include elements from linked files",
      "Only selected objects in current view"
     ]
@@ -826,16 +826,16 @@
    },
    "options": {
     "tr": [
-     "Mahal de silinir",
-     "Mahal kalır; mahal ve etiketi ayrı ama ilişkili bileşenlerdir",
-     "Mahal adı silinir",
-     "Mahal sınırsız olur"
+     "Mahal de etiketiyle birlikte silinir",
+     "Kalır; mahal ve etiket ayrı bileşenler",
+     "Mahalin adı da etiketle birlikte silinir",
+     "Mahal sınırsız (unbounded) bir mahal olur"
     ],
     "en": [
-     "The room is deleted too",
-     "The room stays; rooms and room tags are separate but related",
-     "The room's name is erased",
-     "The room becomes unbounded"
+     "The room is deleted along with its tag",
+     "It stays; room and tag are separate",
+     "The room's name is erased with the tag",
+     "The room becomes an unbounded room"
     ]
    },
    "answer": 1,
@@ -856,13 +856,13 @@
    "options": {
     "tr": [
      "Yalnız biri",
-     "İkisi de",
+     "İkisi birden",
      "Hiçbiri; uyarı çıkar",
      "Görünümdeki bütün mahaller"
     ],
     "en": [
      "Only one",
-     "Both",
+     "Both of them",
      "None; a warning appears",
      "All rooms in the view"
     ]
@@ -884,16 +884,16 @@
    },
    "options": {
     "tr": [
-     "Yalnız mahal adını",
-     "Duvar tiplerini",
-     "Yalnız kapı numaralarını",
-     "Mahal numarası, adı, hesaplanan alan ve hacim gibi değerleri"
+     "Yalnız mahalin adını",
+     "Duvarlarının tiplerini",
+     "Yalnız kapılarının numaralarını",
+     "Numara, ad, alan ve hacim gibi"
     ],
     "en": [
-     "Only the room name",
-     "Wall types",
-     "Only door numbers",
-     "Values such as room number, name, computed area and volume"
+     "Only the name of the room",
+     "The types of its walls",
+     "Only the numbers of its doors",
+     "Number, name, area, volume"
     ]
    },
    "answer": 3,
@@ -913,16 +913,16 @@
    },
    "options": {
     "tr": [
-     "Mahalı silip yeniden koymak",
-     "Mahal ayırma çizgisi çizmek",
-     "Tag Room ile mahallin içine tıklamak",
-     "Bir yazı notu yazmak"
+     "Mahali silip yeniden koymak",
+     "İçine mahal ayırma çizgisi çizmek",
+     "Tag Room ile mahalin içine tıklamak",
+     "Adıyla bir yazı notu yazmak"
     ],
     "en": [
-     "Delete and replace the room",
-     "Draw a room separation line",
+     "Delete the room and place it again",
+     "Draw a room separation line in it",
      "Use Tag Room and click in the room",
-     "Write a text note"
+     "Write a text note with its name"
     ]
    },
    "answer": 2,
@@ -942,16 +942,16 @@
    },
    "options": {
     "tr": [
-     "Yalnız etikette",
+     "Yalnız etikette, yazı olarak",
      "Kapının Mark parametresinde",
-     "Kapı tipinde",
-     "Görünümde"
+     "Kapı tipinin Type Mark'ında",
+     "Görünümde, bir ayar olarak"
     ],
     "en": [
-     "In the tag only",
+     "In the tag only, as text",
      "In the door's Mark parameter",
-     "In the door type",
-     "In the view"
+     "In the door type's Type Mark",
+     "In the view, as an override"
     ]
    },
    "answer": 1,
@@ -972,15 +972,15 @@
    "options": {
     "tr": [
      "Uyarır ama kullanmanıza izin verir",
-     "Reddeder",
-     "Öteki kapıyı yeniden numaralar",
-     "Etiketi siler"
+     "Reddeder, eskisini korur",
+     "Öteki kapıyı boş bir numarayla değiştirir",
+     "Öteki kapının etiketini siler"
     ],
     "en": [
-     "Warns you but lets you continue using it",
-     "Refuses it",
-     "Renumbers the other door",
-     "Deletes the tag"
+     "Warns you, but lets you keep it",
+     "Refuses it and keeps the old one",
+     "Renumbers the other door to a free one",
+     "Deletes the tag of the other door"
     ]
    },
    "answer": 0,
@@ -1000,16 +1000,16 @@
    },
    "options": {
     "tr": [
-     "Aile düzenleyici açılır",
-     "Hiçbir şey",
-     "Etiket silinir",
-     "Change Parameter Values penceresi açılır"
+     "Etiket için aile düzenleyici açılır",
+     "Hiçbir şey; etiket seçili kalır",
+     "Etiket, label'ıyla silinir",
+     "Change Parameter Values açılır"
     ],
     "en": [
-     "The Family Editor opens",
-     "Nothing",
-     "The tag is deleted",
-     "The Change Parameter Values dialog opens"
+     "The Family Editor opens for the tag",
+     "Nothing; the tag stays selected",
+     "The tag is deleted with its label",
+     "Change Parameter Values opens"
     ]
    },
    "answer": 3,
@@ -1029,16 +1029,16 @@
    },
    "options": {
     "tr": [
-     "Reddedilir",
-     "Öteki mahal 102 olur",
-     "Uyarılır ama kullanmanıza izin verilir",
-     "Mahal silinir"
+     "Bir hata iletisiyle hemen reddedilir",
+     "Öteki mahal 102 diye numaralanır",
+     "Uyarılır ama kullanabilirsiniz",
+     "Mahal hemen silinir"
     ],
     "en": [
-     "It is refused",
-     "The other room becomes 102",
-     "You are warned but allowed to continue using it",
-     "The room is deleted"
+     "It is refused with an error message",
+     "The other room is renumbered 102",
+     "You are warned but may keep it",
+     "The room is deleted at once"
     ]
    },
    "answer": 2,
@@ -1058,16 +1058,16 @@
    },
    "options": {
     "tr": [
-     "1, çünkü en küçük değer",
-     "4, kullanılmamış en yüksek sıradaki sayı",
+     "1, çünkü kullanılan en küçük değer",
+     "4, kullanılmamış en yüksek sıradaki",
      "2, çünkü ikinci kapının eski numarası boşaldı",
-     "3"
+     "3, çünkü plandaki kapı sayısı"
     ],
     "en": [
-     "1, the smallest value",
+     "1, the smallest value in use",
      "4, the next highest unused number",
-     "2, because the second door's old number is free",
-     "3"
+     "2, since the second door's old number is free",
+     "3, the count of doors plus none"
     ]
    },
    "answer": 1,
@@ -1088,16 +1088,16 @@
    },
    "options": {
     "tr": [
-     "Hiçbir şey; Text Size basılı boydur ve ölçekten bağımsız kalır",
-     "Bütün notlar için yeni bir tip, Text Size yarı",
-     "Notları iki kat büyütmek",
-     "Notları model yazısına çevirmek"
+     "Hiçbir şey; Text Size her ölçekte basılı boydur",
+     "Bütün notlar için Text Size'ı yarı olan yeni tip",
+     "Notları tiplerinde iki kat büyütmek",
+     "Önce notları model yazısına çevirmek"
     ],
     "en": [
-     "Nothing; Text Size is the printed size and stays the same at any scale",
-     "A new type for all notes with half the Text Size",
-     "Make the notes twice as big",
-     "Turn the notes into model text"
+     "Nothing; Text Size is the printed size at any scale",
+     "Make a new type for all notes with half the Text Size",
+     "Make the notes twice as big in their type",
+     "Turn the notes into model text first"
     ]
    },
    "answer": 0,

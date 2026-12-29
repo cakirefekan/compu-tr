@@ -45,14 +45,14 @@ mirror task does it; *(nc)* marks a mirror step that is not checked because an I
 | 1.2.b level, facing, sill/head | 01 | 01: sizes (warning) | 4 (01) |
 | 1.2.c wall openings and shafts | 02 §3–4 | 02: one empty opening voiding a wall, its size, the shaft (all warnings) | 9 (02, 01) |
 | 1.3.a floors | 01, 02 §2 | 01, 02, 03: IfcSlab | 4 (01) |
-| 1.3.b ceilings, automatic or sketched | 02 §5 | 02: one IfcCovering (error); CEILING, lower face 260 cm (warnings) | 7 (02) |
+| 1.3.b ceilings, automatic or sketched | 02 §5 | 02: one IfcCovering (error); CEILING, lower face 260 cm (warnings); step 5 a sketched ceiling (*Sketch Ceiling*) *(nc)* | 7 (02) |
 | 1.3.c footprint roofs, slope edges, overhang | 03 §2–3 | 03: one IfcRoof (error); GABLE_ROOF, PitchAngle 30° (warnings) | 9 (03) |
-| 1.3.d sketch tools and keys | 01 (pick walls, chain), 02 §1–2 (rectangle, polygon), **02 §8 (arcs, Shift, Tab, Esc, Space, Keys)**, 03 §2–3 (pick walls, to core, Shape block) | 02 step 8 *(nc)*: arc with a typed radius, Shift, Tab, Esc; 03: picked walls | 9 (02, 03) |
+| 1.3.d sketch tools and keys | 01 (pick walls, chain), 02 §1–2 (rectangle, polygon), **02 §8 (arcs, Shift, Tab, Esc, Space, Keys)**, 03 §2–3 (pick walls, to core, Shape block) | 02 step 8 *(nc)*: arc with a typed radius, Shift, Tab, Esc; 01 step 5 *(nc)*: Pick Lines (a grid on a wall); 03 step 1 *(nc)*: Extend into wall (to core); 03: picked walls | 9 (02, 03) |
 | 1.4 place a component | 02 §6 | 02: two IfcFurniture, one on each storey (error) | 6 (02) |
 | 1.5.a grid lines | 01 | 01, 05: grid axes (warning) | 4 (01) |
 | 1.5.b rename a grid | 01, 05 | 01, 05 (warning) | 4 (01) |
 | 1.5.c columns on a grid | 05 | 05: 6 columns of L05-COL, spacing, section, height, turn; step 7 Moves With Grids *(nc)* | 5 (05) |
-| 1.6.a straight stairs, runs and landings | 06 §2–3 | 06: one stair, 17 risers, its rise | 7 (06) |
+| 1.6.a straight stairs, runs and landings | 06 §2–3 | 06: one stair, 17 risers, its rise; step 4 a landing by Pick Two Runs *(nc)* | 7 (06) |
 | 1.6.b ramps by a run or a boundary | 06 §4 (run), **06 §4.5 (boundary)** | 06: one ramp, its rise; step 5 looks at where a boundary is edited *(nc)* | 8 (06) |
 | 1.6.c railings: sketch, on a stair/ramp, edit the path | 06 §5–7 | 06: 5 railings of L06-RAIL, their height | 7 (06) |
 | 1.7.a place a room, tagged or not | 01 | 01: rooms, names, areas | 4 (01) |
@@ -179,9 +179,18 @@ exam's format, length or time, nor that it is taken in the software (not confirm
   hand-written, its PDF and the capstone's PDF were written by the tool, the capstone's IFC and TXT are the tool's export.
   The PDF reader handles page trees, inherited MediaBoxes, /Rotate, compressed object streams and incremental updates,
   but has not met a real export. The pilot's first exports become fixtures (with lesson 04's pilot).
-- **The length cue in lessons 01–13**: in the older banks the right option is often the longest (facts review P4).
-  The exam's shuffle removes the position cue for every lesson; the length cue is held down only for lesson 14 so far.
-  Rewriting the older distractors is P3 work, question by question against each lesson's sources.
+- **The length cue in lessons 01–14: closed (O-Q, then the integration's facts review, 2026-12-29).** The options
+  were rewritten question by question against each lesson's sources, in both languages. The review found that a
+  strict "longest" let exact ties through and that the cue had moved to "second longest"; 103 more distractors (43
+  questions in lessons 03 and 06–14, TR and EN) were lengthened (each still plainly wrong, no new claim about BimApp), and
+  `bim/tests/length-cue.test.mjs` now counts a tie against the bank and caps, per bank and language: the right option
+  clearly longest (over 1.15 × the next) at 10 %, longest or tied at 40 %, among the two longest at 60 %, second
+  longest at 40 %, shortest or tied at 40 % (random four options: 25 %, 50 % for the two longest). Lessons 01–03 stored
+  most answers in positions 0 and 1; their options are now reordered (the same in both languages) and the test also
+  caps any one stored position at 40 % of a bank.
+- **Lesson 01's near-duplicate questions: closed (O-Q).** Twelve were replaced by distinct questions about behaviour,
+  each from a 2026 page opened again (L01-35, -36, -37, -41, -42, -44, -50, -53, -58, -60, -61, -63); every objective
+  keeps at least 4 counted questions. L12-24 and L13-13 no longer rest on unverified behaviour (U55, U54).
 - **Exam readiness beyond the objectives** (CERTU audit; both pages opened again on 2026-12-29): the objectives PDF
   (B301) says a certificate has "approximately 150 hours of instruction and hands-on experience"; CertBody
   BimApp page (https://example.invalid/removed-link)
@@ -189,11 +198,40 @@ exam's format, length or time, nor that it is taken in the software (not confirm
   questions". The path's tutorials and mirror tasks add up to about 25 hours; the banks are multiple-choice only.
   Navigating BimApp interface, a stated prerequisite, is assumed, not practised. These are the course's limits, said
   here plainly; they are not objectives of the list.
-- **Sub-clauses taught in the tool but not practised in BimApp** (CERTU audit): 1.3.d Alt and PageUp stay UNVERIFIED and
-  are not taught; 1.3.d Pick lines and Extend into wall, 1.3.b a sketched ceiling, 1.6.a a landing drawn from two runs and
-  1.6.b a ramp by its boundary have no BimApp mirror step of their own; lesson 01's questions for 1.1.a, 1.1.b, 1.2.b,
-  1.3.a, 1.5.b, 1.7.a, 1.7.c, 2.1.a and 2.1.b include near-duplicates. These belong to lessons 01–06 and wait for the
-  pilot's revision of them (with lesson 04).
+- **Sub-clauses taught in the tool but not practised in BimApp** (CERTU audit; revised 2026-12-29): 1.3.d Alt and PageUp
+  stay UNVERIFIED (searched again: the only 2026 meaning of Alt found is the ribbon keytips) and are not taught; 1.6.b a
+  ramp by its boundary has no BimApp mirror step, because no 2026 page gives the Boundary and Riser steps (the mirror
+  task only finds where a ramp's boundary is edited). Now practised in BimApp, as steps the checker does not see:
+  1.3.d Pick Lines (01 step 5) and Extend into wall (03 step 1), 1.3.b a sketched ceiling (02 step 5), 1.6.a a landing
+  by Pick Two Runs (06 step 4), each with its quote in the lesson's sources.md. **Still open**: 1.6.b (no 2026 page
+  gives the steps) and Alt/PageUp (no page says what they do).
+- **Diataxis (P1 facts item P12): closed for lessons 01–07 (O-L).** Stale and explanatory lines were taken out of the
+  how-to pages of 01, 03 and 07; new BimApp facts went into the reference and explanation pages.
+- **BimApp facts settled on 2026-12-29** (bim/docs/verify-2026-12-29.md) and now in the lessons, with what the tool does
+  differently: a level's deletion (01), Duplicate giving the new type to the selection (01), a layer's priority apart
+  from its function in 2026 (01), curved walls (02), several attach hosts (03), dragging joined walls (05), ramp
+  landings (06), Redundant Room (07), Trim/Extend by a box and remembered Modify settings (08), dependent views,
+  section box handles, camera names (09), detail levels, underlay selection, template Include (10), view-specific
+  notes, window tags and Type Mark, 2D elements in IFC (11), witness lines, dimension text, EQ anchors (12), schedule
+  filters (13), clouds on sheets, sheet lists, Zoom 100 %, Pan Active View, Preserve Title Position (14). Since O-T the
+  tool matches BimApp in several of them, and the lessons now say so: Duplicate gives the new type to the selection
+  (01, 07, 11, 14), a wall drawn as an arc is one curved wall (02), a wall's top attaches to several hosts (03), joined
+  walls follow a moved or dragged wall and Move has Disjoin (05), a redundant room has no area (07), Trim/Extend
+  multiple takes a box (08), the section box has drag controls (09), witness lines cycle and move by their control and
+  a dimension's text is dragged and reset (12).
+- **Still UNVERIFIED** (bim/docs/verify-2026-12-29.md part B, searched again; not taught as fact, not built on, not an
+  error in a checker): Alt and PageUp while sketching, the direction of a typed Rotate angle, whether array Number
+  counts the original, Mirror Copy's default, the metric Joint Gap range, Tab in Align, how a ramp landing is drawn and
+  the ramp Boundary/Riser steps, PDF text kept as text, a zoom in the PDF setup, the default revision sequences and
+  per-scheme counting, the default sheet number and name, whether the Views dialog lists placed views, a viewport's
+  detail number, project-information placeholders, the scale-to-detail-level table, view range defaults, the camera's
+  eye height, default view names, Then-by levels, the full list of filter operators, whether a cell edit writes the
+  element's parameter, tags editing type parameters, the default room tag, which references move when EQ is first
+  clicked, a locked wall following a typed move, radial dimensions on detail arcs, formula function case, hosted
+  elements deleted with their wall, Moves With Grids' default, and what BimApp writes to IFC (sheets, revisions,
+  dimensions, tags, element forms). The ones marked "needs BimApp" there wait for the pilot's exports.
+- **Needs the student pilot or a real BimApp export, so still open**: real exports as checker fixtures (and the IFC
+  forms BimApp writes), lesson 04, the hours spent in BimApp, and the exam's performance-based format.
 
 ## Checking a mirror task
 
@@ -223,9 +261,31 @@ From lessons 02–03 (author A) and 05–07 (author B), after the merge of P1b:
 | B2 columns did not follow their grids | **closed**: **Moves with grids** on columns (on by default) |
 | B3 materials could not be duplicated or renamed | **closed**: ⧉ duplicate, ✎ rename and a colour in the project tree's Materials |
 | B4 no instance material | **closed**: a loadable family's material parameter can be made an instance parameter (type editor, family tab) |
-| B5 two rooms in one region gave no warning | **closed**: "Another room is in the same enclosed region" on both (the tool's own rule) |
-| B6 ramps from a boundary with riser lines and landings | **partly**: a ramp by its boundary (straight rectangle) since P1b; BimApp Boundary and Riser tools and ramp landings are not built, and their steps are not on Vendor page |
+| B5 two rooms in one region gave no warning | **closed**: "Another room is in the same enclosed region" on both. BimApp gives the area to one room and shows the others as "Redundant Room" (07 sources.md A61); since O-T the tool does too (the first placed keeps the area, the other shows "Redundant room" and has no area quantities in the IFC) |
+| B6 ramps from a boundary with riser lines and landings | **partly**: a ramp by its boundary (straight rectangle) since P1b; BimApp Boundary and Riser tools and ramp landings are not built, and their steps are not on Vendor page (searched again 2026-12-29; that BimApp ramps can have landings is now verified, 06 sources.md A70) |
 
-Still not in the tool: true curved walls (arcs are kept as straight pieces of at most 15°), a joined wall's end
-following when another wall's end is dragged (BimApp behaviour UNVERIFIED), level editing in 3D (sections and
-elevations came with P2a), and any job for Alt or PageUp (no Vendor page says what they do while sketching).
+Closed by O-T (2026-12-29, each behaviour checked again on its 2026 page; bim/docs/p2b-spec.md §16): true curved
+walls (one wall on an arc, in the model, plan, sections, 3D and IFC, where its axis is an IfcTrimmedCurve on an
+IfcCircle; 02 A18); a joined wall following a moved or dragged wall, with Shift and Disjoin (05 A66–A68); several
+attach hosts for a wall's top (03 A13); Duplicate giving the new type to the selection (01 A74); the section box's
+drag controls (09 A152); Trim/Extend multiple by a box (08 A146); dragging a dimension's text and cycling or dragging
+a witness line (12 A290, A239); a redundant room (07 A61).
+
+Still not in the tool, and why: an arc wall's 3D body and IFC profile are faceted at 3° (the model keeps the arc);
+Trim/Extend, Offset, Align and roofs from walls refuse an arc wall; old files keep their arcs as chains of straight
+walls until **Make one arc wall** joins them (no automatic migration: a chain may be meant straight); arcs in floor,
+ceiling, roof and railing sketches stay straight pieces of at most 15°; the base of a wall takes one floor; no leader
+to a moved dimension text; a shared end of several selected walls is not dragged together; level editing in 3D (not
+sensible here: levels are dragged in sections and elevations and typed in Levels and grids, and no 2026 page asks for
+it); ramp landings and the Boundary/Riser steps, Alt and PageUp, the typed Rotate angle's direction (all still
+UNVERIFIED, so not built); the window tag shows Mark (BimApp starts on Type Mark; lesson 11 says ours is our rule);
+the optional rows of the verify table (deleting a level with its elements, a per-layer priority, Preserve Title
+Position, a select-underlay toggle, Space while placing an element (Rotate During Placement), remembered Modify options, the IFC door OperationType, log/ln/exp
+in formulas, which would change 3d.compu.tr's shared core).
+
+After the integration's code review (2026-12-29; our rules in bim/docs/p2b-spec.md §16): a dimension to a straight
+wall later made an arc no longer stops the plan from drawing (it gives no value until the wall is straight again); an
+arc wall dragged or following a join keeps its turn and its doors keep their share of its length; the Move tool
+keeping joins moves a wall next to a pinned one (the pinned wall keeps its place); an arc wall turns at most 270°; its
+move control sits on the arc; one floor or ceiling over part of a wall attaches only that part, as BimApp page says
+("only the overlapped part will attach to the floor").

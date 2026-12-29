@@ -146,8 +146,9 @@ task's checker looks for exactly these (4-explanation.md).
 **Save** this room first. Then **New**: an empty project for practice.
 
 1. Choose **Wall**, the **Line** mode, and tick **Arc**. Click (0, 0), then (400, 0): the arc's start and end. Move
-   the pointer up: the preview bends toward it. Click (200, 100): the arc passes through that point. The tool makes a
-   curved wall as a chain of short straight walls, none turning more than 15°.
+   the pointer up: the preview bends toward it. Click (200, 100): the arc passes through that point. The wall is one
+   wall whose location line is an arc: select it later and its properties show **Arc (bulge)**, with a handle at the
+   arc's middle in the plan.
 2. **Arc** stays ticked, so the next piece is an arc too. Click (400, 400) as its end, then type `300` and press
    Enter: an arc of radius 300 cm, bulging toward the pointer. (A radius under half the chord gives no arc; the status
    line says so.)

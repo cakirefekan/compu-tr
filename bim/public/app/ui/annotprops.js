@@ -67,7 +67,9 @@ export function annotBlock(els) {
     if (lin) kids.push(row(t("ui.a.eq"), h("input", { type: "checkbox", "data-key": "dim-eq", checked: !!g.eq, disabled: g.refs.length < 3, onchange: (e) => attempt(q => A.setEq(q, S.ev, el.id, e.target.checked), { select: [el.id] }) })));
     kids.push(h("h4", {}, t("ui.a.witnesses")));
     g.refs.forEach((r, i) => kids.push(h("div", { class: "row", "data-witness": i }, h("span", { class: "lbl" }, String(i + 1)), h("span", { class: "quiet" }, describeRef(p, r, lang())),
+      h("button", { type: "button", class: "btn small ghost", "data-act": "cycle-witness", title: t("ui.a.cycleWitnessHint"), onclick: () => attempt(q => A.cycleWitness(q, S.ev, el.id, i), { select: [el.id] }) }, t("ui.a.cycleWitness")),
       h("button", { type: "button", class: "btn small ghost", "data-act": "remove-witness", onclick: () => attempt(q => A.removeWitness(q, el.id, i), { select: [el.id] }) }, t("ui.a.remove")))));
+    if (g.textOff) kids.push(h("div", { class: "actions" }, h("button", { type: "button", class: "btn small", "data-act": "reset-dim-text", onclick: () => attempt(q => A.resetDimText(q, el.id), { select: [el.id] }) }, t("ui.a.resetDimText"))));
   }
   if (!kids.length) return null;
   return h("section", { class: "block annot-block", "data-block": "annot" }, h("h3", {}, t("ui.a.block." + el.category)), kids);

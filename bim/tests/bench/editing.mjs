@@ -2,7 +2,7 @@
 // The editing and sketching that P1's objectives name and that the first round left out (p1b), through the
 // interface: points dragged in the plan (a wall's end onto a grid crossing, a floor's corner onto a grid line, a
 // point added to a railing's path from an edge's middle, a roof's corner, a grid's end), Shift forcing horizontal
-// while drawing, a start-end-radius arc (curved wall by a point, a floor edge by a typed radius), Tab (a wall's
+// while drawing, a start-end-radius arc (one arc wall by a point, a floor edge by a typed radius), Tab (a wall's
 // chain selected; snap points stepped through), pick lines (a floor from four grid lines), a ramp by its boundary,
 // a room placed without its tag, Space flipping the selected wall, and the keys listed in their dialog.
 import { check, sleep } from "./kit.mjs";
@@ -43,7 +43,7 @@ await check("editing", async ({ run, send, ok, shot, click, at, st, tool, mode, 
   await tool("select");
   await run(`bimTest.select(["${walls[0]}"])`); await sleep(50);
   const W0 = await el(walls[0]);
-  ok((await run(`document.querySelectorAll("#plan-svg .handle").length`)) === 2, "a selected wall shows its two end handles");
+  ok((await run(`document.querySelectorAll("#plan-svg .handle:not(.move)").length`)) === 2 && (await run(`document.querySelectorAll("#plan-svg .handle.move").length`)) === 1, "a selected wall shows its two end handles (and its move control, O-T)");
   await drag(W0.geom.b, [996, 604]);
   const W0b = await el(walls[0]);
   ok(near(W0b.geom.b, [1000, 600]), "a wall's end dragged onto a grid crossing snaps to it", JSON.stringify(W0b.geom.b));
@@ -75,7 +75,9 @@ await check("editing", async ({ run, send, ok, shot, click, at, st, tool, mode, 
   const arcWalls = (await ids("wall")).slice(before);
   const ends = [];
   for (const id of arcWalls) ends.push((await el(id)).geom.b);
-  ok(arcWalls.length >= 6 && ends.every(q => Math.abs(Math.hypot(q[0] - 1200, q[1] - 200) - 200) < 0.01), "a curved wall: straight pieces, every joint on the circle (r 2 m)", arcWalls.length);
+  // (O-T, behaviour-map §34 T4: one true arc wall, its middle on the circle; before, a chain of straight pieces)
+  const AW = arcWalls.length === 1 ? await el(arcWalls[0]) : null, mid = AW && await run(`(() => { const g = bimTest.ev().geom(${JSON.stringify(arcWalls[0])}).frame; return g.loc(g.L / 2); })()`);
+  ok(AW && Math.abs(Math.abs(AW.geom.bulge) - 200) < 0.01 && Math.abs(Math.hypot(mid[0] - 1200, mid[1] - 200) - 200) < 0.01, "a curved wall: one arc wall on the circle (r 2 m)", arcWalls.length);
   ok(near(ends.at(-1), [1200, 400]), "the arc ends on its end point");
   await press("Escape", "Escape", 27); await press("Escape", "Escape", 27);
   // a floor in polygon mode: two lines, then an arc with a typed radius (2.5 m) closing back to the start

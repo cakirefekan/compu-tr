@@ -29,5 +29,6 @@ the explanation. Prerequisite: lesson 01 (walls, layers, rooms).
 - A loadable family's material parameter can be made an instance parameter in the type editor's family tab (its
   scope column), as a family's author chooses "Instance or Type" in BimApp (sources.md A55). Each element then has its
   own material; the geometry uses it and the IFC writes it on the element.
-- Two rooms in one enclosed region (after a separation line is deleted, say) now each carry a warning (the tool's
-  own rule; what BimApp does is UNVERIFIED, sources.md D).
+- Two rooms in one enclosed region (after a separation line is deleted, say) now each carry a warning. BimApp gives
+  the area to one room and shows the others as "Redundant Room" (sources.md A61, verified on 2026-12-29); since O-T
+  the tool does the same (the first placed keeps the area, the other shows "Redundant room").

@@ -61,10 +61,11 @@ markasıdır. BimApp erişiminiz yoksa bu görevi atlayın: sorular (questions.j
    Rotate Elements: https://example.invalid/removed-link
 
 7. **Taşı, sonra geri al.** A/2'deki kolonu seçin, *Move*, bir başlangıç noktasına tıklayın, sağa gidip 1 m yazın,
-   Enter. Kesişimden ayrıldığını görün; sonra taşımayı geri alın. (*Constrain*'i deneyin: hareket elemana yatay ya
+   Enter. Kesişimden ayrıldığını görün; sonra taşımayı geri alın (Ctrl+Z). (*Constrain*'i deneyin: hareket elemana yatay ya
    da düşey kalır.) Sonra 3 aksını seçip 1 m sağa taşıyın: üstündeki kolonlar onunla gelir, çünkü *Moves With Grids*
    işaretlidir (aks çizgileri taşınınca kolonlar da taşınır). Bu taşımayı da geri alın.
    Move Elements with the Move Tool: https://example.invalid/removed-link
+   Undo an Action: https://example.invalid/removed-link
    Architectural Column Instance Properties: https://example.invalid/removed-link
 
 8. **Sistem mi, yüklenebilir mi (denetlenmez: IFC dosyası bunu göstermez).** Project Browser'da *Families*'i açın:

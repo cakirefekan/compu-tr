@@ -75,7 +75,8 @@ $("#plan-svg").addEventListener("pointerdown", (e) => {
   if (twice && M.element(project(), id)?.category === "tag") setTimeout(() => openTagEdit(id));
 }, true);
 const view = createView($("#view3d"), { onPick: (id, add) => { if (!id) { if (!add) select([]); return; } select(add ? (S.sel.includes(id) ? S.sel.filter(x => x !== id) : [...S.sel, id]) : [id]); },
-  onCamera: (eye) => { const v = S.view3d && VM.view(project(), S.view3d); if (v && v.camera) attempt(q => VM.setView(q, v.id, { camera: { ...v.camera, eye } })); } });
+  onCamera: (eye) => { const v = S.view3d && VM.view(project(), S.view3d); if (v && v.camera) attempt(q => VM.setView(q, v.id, { camera: { ...v.camera, eye } })); },
+  onBox: (box3d) => { const v = S.view3d && VM.view(project(), S.view3d); if (v && v.box3d) attempt(q => VM.setView(q, v.id, { box3d: { ...v.box3d, lo: box3d.lo, hi: box3d.hi } })); } });
 let hintText = "", where = null;
 const tools = createTools(plan, { setHint: (text, q) => { hintText = text; where = q; status(); }, openTagAll: () => openTagAll() });
 const editType = (typeId) => openTypeEditor(typeId);
@@ -135,6 +136,7 @@ function toolOptions(p) {
     case "offset": out.push(num("dist", "ui.o.dist", "len"), box("copy", "ui.o.copy"), box("chain", "ui.o.chain")); break;
     case "align": out.push(box("lock", "ui.o.lock")); break;
     case "mirror": out.push(box("mirrorCopy", "ui.o.copy")); break;
+    case "move": out.push(box("disjoin", "ui.o.disjoin")); break;
     case "splitgap": out.push(num("gap", "ui.o.gap", "len")); break;
     case "array": out.push(num("count", "ui.o.count"), h("div", { class: "seg" }, ["second", "last"].map(m => h("button", { type: "button", class: o.moveTo === m ? "on" : "", "data-moveto": m, onclick: () => { o.moveTo = m; toolbar(); } }, t("ui.o.moveTo." + m)))));
       if (modeOf("array") === "radial") out.push(num("angle", "ui.o.angle", "°")); break;

@@ -18,6 +18,7 @@ import { registerLinear } from "../modify.js";
 import { TAG_LIBS, byLibId } from "../library.js";
 import { parseValue, formatValue } from "../params.js";
 import { labelSpot } from "../../core/plan2d.js";
+import { readable } from "./text.js";
 import { show } from "../../core/units.js";
 import { t, say } from "../i18n.js";
 import { resolver, measure, axisFor, same } from "./dims.js";
@@ -99,7 +100,7 @@ export function labelPoint(p, ev, viewId, host, { centre = false } = {}) {
     // (in a plan, out of the wall on the side its outer face looks to, 5 mm on paper beyond it)
     const F = g.frame, k = g.cuts[0];
     q = F.at((k.t0 + k.t1) / 2, plan && !centre ? -eff.scale * 0.5 : F.W / 2); z = (k.z0 + k.z1) / 2;
-  } else if (el.category === "wall") { q = G.lerp(el.geom.a, el.geom.b, 0.5); z = ((g.zb || 0) + (g.zmax || 0)) / 2; }
+  } else if (el.category === "wall") { q = g.frame && g.frame.arc ? g.frame.loc(g.frame.L / 2) : G.lerp(el.geom.a, el.geom.b, 0.5); z = ((g.zb || 0) + (g.zmax || 0)) / 2; }
   else if (el.geom.at) { q = el.geom.at; z = ((g.z0 || 0) + (g.z1 || g.z0 || 0)) / 2; }
   else if (el.geom.point) q = el.geom.point;
   if (!q) fail("NO_POINT");
@@ -159,7 +160,7 @@ export function tagLines(p, ev, tagId, lang) {
   if (host.category === "room") {
     // (name and number on one line, as P1's room label showed them; the area below)
     const out = [[say(v.name, lang) || "", String(v.number ?? "")].filter(s => s !== "").join(" ")].filter(Boolean);
-    if (tv.showArea) { const r = ev.room(host.id); out.push(r && r.enclosed ? show(r.area / 1e4, "cm", lang, 2) + " m²" : t("ui.notEnclosed", {}, lang)); }
+    if (tv.showArea) { const r = ev.room(host.id); out.push(r && r.redundant ? t("ui.redundantRoom", {}, lang) : r && r.enclosed ? show(r.area / 1e4, "cm", lang, 2) + " m²" : t("ui.notEnclosed", {}, lang)); }
     return out.length ? out : ["?"];
   }
   const s = keys.map(word).join(" ").trim();
@@ -197,6 +198,7 @@ export function addDimension(p, ev, { view, kind = "aligned", refs = [], at, axi
   if (geos.some(x => !x)) fail("NO_REF");
   if (need === 1 && !geos[0].arc) fail("DIM_ARC");
   if (kind === "angular" && !(geos[0].line && geos[1].line)) fail("DIM_LINES");
+  if ((kind === "aligned" || kind === "linear") && geos.some(x => x.arc)) fail("DIM_NOT_ARC");   // (an arc: radial or diameter)
   let ty; [p, ty] = typeFor(p, type, "dimension", "sys.dimension");
   const geom = { view: hv, kind, refs: refs.map(r => clone(r)), at: pt(at), eq: false, locks: [] };
   if (kind === "linear") geom.axis = axis === "h" || axis === "v" ? axis : axisFor(geos, at);
@@ -276,7 +278,9 @@ function syncRefs(p, dimId, refs) {
   if (refs.length < 3) cs = cs.filter(c => !(c.dim === dimId && c.kind === "eq"));
   p = { ...p, constraints: cs };
   void old;
-  return putEl(p, withLocks(p, { ...d, geom: { ...d.geom, refs } }));
+  // (texts moved away keep their offsets while the string has as many segments; otherwise they go back in place)
+  const geom = { ...d.geom, refs }; if (geom.textOff && refs.length !== old.length) delete geom.textOff;
+  return putEl(p, withLocks(p, { ...d, geom }));
 }
 // witness lines (behaviour-map §20): one added at a new reference (in its place along the string), one deleted (a
 // dimension left with fewer than two references goes), one moved to another reference
@@ -302,6 +306,48 @@ export function moveWitness(p, ev, dimId, i, ref) {
   const refs = g.refs.map((r, j) => (j === i ? clone(ref) : r)), probe = { ...d, geom: { ...g, refs } }, r = measure(p, ev, probe);
   if (!r.ok) fail(r.parallel === false ? "NOT_PARALLEL" : "NO_REF");
   return syncRefs(p, dimId, g.kind === "aligned" || g.kind === "linear" ? sortByPlace(refs, r.s) : refs);
+}
+
+// (O-T, behaviour-map §34 U21) a click on a witness line's control: a wall reference steps from the centre line to
+// the interior face to the exterior face and back ("toggles the reference point among the centerline, the interior
+// face, and the exterior face", the help page behaviour-map §34 cites). Other references
+// have nothing to step to (NO_CYCLE). The dimension keeps its place; the string is sorted again.
+export const WITNESS_CYCLE = [{ kind: "center" }, { kind: "face", side: "int" }, { kind: "face", side: "ext" }];
+export function cycleWitness(p, ev, dimId, i) {
+  const d = elOf(p, dimId, "dimension"), g = d.geom, r = g.refs[i];
+  if (!r) fail("NO_REF");
+  const el = M.element(p, r.el);
+  const k = WITNESS_CYCLE.findIndex(c => c.kind === r.kind && (c.side ?? null) === (r.side ?? null));
+  if (!el || el.category !== "wall" || k < 0) fail("NO_CYCLE");
+  // (the next one the string takes: a reference already in the string is stepped over)
+  for (let step = 1; step < WITNESS_CYCLE.length; step++) {
+    const c = WITNESS_CYCLE[(k + step) % WITNESS_CYCLE.length], ref = { el: r.el, ...c };
+    if (g.refs.some((x, j) => j !== i && same(x, ref))) continue;
+    try { return moveWitness(p, ev, dimId, i, ref); } catch (e) { if (e.code !== "REF_TAKEN" && e.code !== "DIM_ZERO") throw e; }
+  }
+  fail("NO_CYCLE");
+}
+// (O-T, §34 T1) a segment's value text dragged away from its place, and every text of the string put back ("Reset
+// Dimension Text Position"): geom.textOff[i] is the text's offset in the view (cm), null where it is in its place
+export function moveDimText(p, dimId, seg, off) {
+  const d = elOf(p, dimId, "dimension"), g = d.geom, n = g.kind === "aligned" || g.kind === "linear" ? g.refs.length - 1 : 1;
+  if (!Number.isInteger(seg) || seg < 0 || seg >= n) fail("NO_SEGMENT", { i: seg });
+  if (!isPt(off)) fail("NO_POINT");
+  const list = Array.from({ length: n }, (_, j) => (g.textOff && g.textOff[j]) || null);
+  list[seg] = Math.hypot(off[0], off[1]) < 1e-6 ? null : pt(off);
+  const geom = { ...g, textOff: list }; if (list.every(x => !x)) delete geom.textOff;
+  return putEl(p, { ...d, geom });
+}
+export function resetDimText(p, dimId) {
+  const d = elOf(p, dimId, "dimension"); if (!d.geom.textOff) return p;
+  const geom = { ...d.geom }; delete geom.textOff; return putEl(p, { ...d, geom });
+}
+// where a segment's text sits (view cm) before its own offset; mm: a paper millimetre in view cm
+export function dimTextPlace(r, i, mm) {
+  if (r.kind === "radial" || r.kind === "diameter") return G.add(G.lerp(r.c, r.tip, 0.55), G.mul(G.left(r.u), mm(0.8)));
+  if (r.kind === "angular") return null;
+  const ang = readable(Math.atan2(r.m[1], r.m[0]) * 180 / Math.PI, true), up = G.left([Math.cos(ang * Math.PI / 180), Math.sin(ang * Math.PI / 180)]);
+  return G.add(G.lerp(r.feet[i], r.feet[i + 1], 0.5), G.mul(up, mm(0.6)));
 }
 
 // ---------- detail items (3.5) ----------
@@ -349,7 +395,7 @@ export function addInsulation(p, { view, type, a, b, width, bulge } = {}) {
 const reshapeAt = (p, el, sh) => { if (!isPt(sh.at)) fail("NO_POINT"); return putEl(p, { ...el, geom: { ...el.geom, at: pt(sh.at) } }); };
 M.registerReshape("text", (p, el, sh) => setTextBox(p, el.id, sh));
 M.registerReshape("tag", (p, el, sh) => { const g = { ...el.geom }; for (const k of ["at", "elbow", "end"]) if (sh[k] !== undefined) { if (!isPt(sh[k])) fail("NO_POINT"); g[k] = pt(sh[k]); } return putEl(p, { ...el, geom: g }); });
-M.registerReshape("dimension", reshapeAt);
+M.registerReshape("dimension", (p, el, sh) => (sh.textOff ? moveDimText(p, el.id, sh.textOff.i, sh.textOff.off) : reshapeAt(p, el, sh)));
 M.registerReshape("modeltext", reshapeAt);
 M.registerReshape("detailline", (p, el, sh) => {
   if (el.geom.c) { const c = sh.c ?? el.geom.c, r = sh.r ?? el.geom.r; if (!isPt(c) || !(r > 0)) fail("TOO_SHORT"); return putEl(p, { ...el, geom: { ...el.geom, c: pt(c), r } }); }

@@ -53,8 +53,13 @@ BimApp, constraints are "non-view specific elements" (A234) and a conflict cause
 |---|---|---|
 | add a reference | **Witness lines** › **Add** | *Edit Witness Lines* (A238) |
 | remove a reference | **Witness lines** › **Delete** | *Delete Witness Line* (A240) |
-| another element | **Witness lines** › **Move** | *Move Witness Line* (A239) |
-| centre or face of a wall | Tab on the witness line | left-click the control (A239) |
+| another element | **Witness lines** › **Move**, or drag the circle in the middle of the witness line onto another reference | *Move Witness Line*; drag the control (A239) |
+| centre or face of a wall | Tab on the witness line while moving it, or click its circle: centre → interior face → exterior face (**cycle** in the properties too) | left-click the control (A239) |
+| the text's place | drag the square under a segment's text; **Reset dimension text position** in the properties; no leader is drawn | drag the handle below the text; *Reset Dimension Text Position* (A290) |
+
+In BimApp (A239, a 2026 page): "Drag the witness line to the element to be referenced."; a left click on a wall's
+witness line control "toggles the reference point among the centerline, the interior face, and the exterior face".
+Dimension text (A290): with the blue handle below the text, "drag the text to a new location."; to put it back, "Click Reset Dimension Text Position."
 
 ## Detail items (all belong to one view)
 

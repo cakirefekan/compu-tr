@@ -44,15 +44,15 @@
    "options": {
     "tr": [
      "Tek elemana kırp/uzat: önce duvarlar, sonra sınır",
-     "Hizala, kilitle",
-     "Köşeye kırp/uzat, altı kez",
-     "Çok elemana kırp/uzat: önce sınır, sonra duvarlar"
+     "Kilitli hizalama, her seferinde bir duvar",
+     "Köşeye kırp/uzat, altı kez arka arkaya",
+     "Çok elemana: önce sınır, sonra duvarlar"
     ],
     "en": [
      "Trim/extend single: the walls first, then the boundary",
-     "Align with lock",
-     "Trim/extend to corner, six times",
-     "Trim/extend multiple: the boundary first, then the walls"
+     "Align with lock, one wall at a time, six times",
+     "Trim/extend to corner, six times over",
+     "Multiple: the boundary first, then the walls"
     ]
    },
    "answer": 3,
@@ -72,16 +72,16 @@
    },
    "options": {
     "tr": [
-     "Hiçbiri; kutu yalnız seçer",
+     "Hiçbiri; kutu yalnız duvarları seçer",
      "Kutunun başladığı yandaki parçalar",
-     "Kutunun bittiği yandakiler",
-     "Her duvarın uzun parçası"
+     "Kutunun bittiği yandaki parçalar",
+     "Kutu ne olursa olsun uzun parçalar"
     ],
     "en": [
-     "None; the box only selects",
-     "The parts on the side where the box was started",
+     "None; the box only selects the walls",
+     "The parts on the side where the box began",
      "The parts on the side where the box ended",
-     "Each wall's longer part"
+     "Each wall's longer part, whatever the box"
     ]
    },
    "answer": 1,
@@ -102,15 +102,15 @@
    "options": {
     "tr": [
      "Duvarı sınıra kadar uzatır",
-     "Hata verir; yalnız kırpar",
-     "Sınırı duvara kadar uzatır",
-     "Duvarı siler"
+     "Hata verir; bu kip yalnız kırpar",
+     "Sınırı duvara kadar uzatır, duvar kalır",
+     "Kısa kalan duvarı siler"
     ],
     "en": [
      "Extends the wall up to the boundary",
-     "Refuses; it only trims",
+     "Refuses; the mode only trims walls",
      "Extends the boundary to the wall",
-     "Deletes the wall"
+     "Deletes the wall that falls short"
     ]
    },
    "answer": 0,
@@ -130,16 +130,16 @@
    },
    "options": {
     "tr": [
-     "Taşınacak eleman",
-     "Silinecek eleman",
-     "Fark etmez",
-     "Başvuru: ötekilerin hizalanacağı eleman"
+     "Yerinden taşımak istediğiniz eleman",
+     "Silmek istediğiniz eleman",
+     "Hangisinin önce geldiği fark etmez",
+     "Ötekilerin hizalanacağı başvuru"
     ],
     "en": [
-     "The element to move",
-     "The element to delete",
-     "It does not matter",
-     "The reference: the element others are aligned to"
+     "The element you want to move",
+     "The element you want to delete afterwards",
+     "It does not matter which comes first",
+     "The reference to align others to"
     ]
    },
    "answer": 3,
@@ -159,16 +159,16 @@
    },
    "options": {
     "tr": [
-     "Silinir",
-     "Kilit yalnız hizalama sırasında geçerlidir",
-     "Hizalı kalır, aksla gider",
-     "Yerinde kalır"
+     "Kilitle birlikte silinir",
+     "Kilit yalnız hizalama sırasında geçerliydi",
+     "Hizalı kalır, aksla birlikte gider",
+     "Yerinde kalır, kilit çözülür"
     ],
     "en": [
-     "It is deleted",
-     "The lock only applies during the align",
+     "It is deleted with the lock",
+     "The lock applied only during the align",
      "It stays aligned and goes with the grid",
-     "It stays where it is"
+     "It stays where it is, unlocked"
     ]
    },
    "answer": 2,
@@ -191,13 +191,13 @@
      "Hiçbir şey; uçlar hizalanmaz",
      "Duvar uzar ya da kısalır",
      "Duvar bütünüyle yana kayar",
-     "Duvar döner"
+     "Duvar ortasının çevresinde döner"
     ],
     "en": [
      "Nothing; ends cannot be aligned",
      "The wall gets longer or shorter",
      "The whole wall slides sideways",
-     "The wall turns"
+     "The wall turns about its centre"
     ]
    },
    "answer": 1,
@@ -219,7 +219,7 @@
     "tr": [
      "İmlecin durduğu yan",
      "Değerin işareti (artı ya da eksi)",
-     "Duvarın dış yüzü",
+     "Duvarın dış yüzü, her zaman",
      "Her zaman sağ"
     ],
     "en": [
@@ -248,13 +248,13 @@
     "tr": [
      "Lock",
      "Multiple",
-     "Hiçbirini; öteleme hep kopyalar",
+     "Hiçbiri",
      "Copy"
     ],
     "en": [
      "Lock",
      "Multiple",
-     "Nothing; offset always copies",
+     "Nothing",
      "Copy"
     ]
    },
@@ -275,16 +275,16 @@
    },
    "options": {
     "tr": [
-     "Yalnız bir aks",
-     "Bir oda",
-     "İmlecin tuttuğu bir çizgi ya da reference plane",
-     "Boş bir yer"
+     "Yalnız bir aks çizgisi, başka bir şey değil",
+     "Bir odanın sınır çizgisi",
+     "İmlecin tuttuğu çizgi ya da reference plane",
+     "Görünümdeki herhangi bir boş yer"
     ],
     "en": [
-     "Only a grid",
-     "A room",
-     "A line or reference plane the cursor can snap to",
-     "An empty place"
+     "Only a grid line, nothing else",
+     "The boundary line of a room",
+     "A line or reference plane",
+     "Any empty place in the view"
     ]
    },
    "answer": 2,
@@ -304,16 +304,16 @@
    },
    "options": {
     "tr": [
-     "Önce bir duvar çizersiniz",
-     "Mirror - Draw Axis ile geçici bir eksen çizersiniz",
-     "Aynalayamazsınız",
-     "Kopyalayıp döndürürsünüz"
+     "Önce eksen boyunca bir duvar çizip onu seçersiniz",
+     "Mirror - Draw Axis ile geçici eksen çizersiniz",
+     "Çizgi olmadan hiç aynalayamazsınız",
+     "Bunun yerine önce kopyalayıp sonra döndürürsünüz"
     ],
     "en": [
-     "Draw a wall first",
-     "Use Mirror - Draw Axis to sketch a temporary axis",
-     "You cannot mirror",
-     "Copy and rotate"
+     "Draw a wall along the axis first, then pick it",
+     "Use Mirror - Draw Axis for a temporary axis",
+     "You cannot mirror at all without a line",
+     "Copy and then rotate the elements instead"
     ]
    },
    "answer": 1,
@@ -334,9 +334,9 @@
    "options": {
     "tr": [
      "Copy seçeneğini kaldırırsınız",
-     "Lock'u seçersiniz",
+     "Lock seçeneğini seçersiniz",
      "Önce elemanları silersiniz",
-     "Eksen iki kez çizilir"
+     "Ekseni iki kez çizersiniz"
     ],
     "en": [
      "Clear the Copy option",
@@ -363,13 +363,13 @@
    "options": {
     "tr": [
      "30°",
-     "60° fazla: 90°",
+     "90° (60° fazla)",
      "0°",
      "−30° (330°)"
     ],
     "en": [
      "30°",
-     "60° more: 90°",
+     "90° (60° more)",
      "0°",
      "−30° (330°)"
     ]
@@ -392,15 +392,15 @@
    "options": {
     "tr": [
      "Bir grup olarak bağlı iki duvar",
-     "Bir duvar ve bir kapı",
-     "Aralarında aralık olan iki bağımsız duvar",
-     "Bir boşluklu tek duvar"
+     "Bir duvar ve aralıkta bir kapı",
+     "Arasında aralık olan iki ayrı duvar",
+     "İçinde boşluk açılmış tek duvar"
     ],
     "en": [
-     "Two walls linked as a group",
-     "A wall and a door",
-     "Two independent walls with a gap between them",
-     "One wall with an opening"
+     "Two walls linked together as a group",
+     "A wall and a door in the gap",
+     "Two independent walls with a gap",
+     "One wall with an opening cut in it"
     ]
    },
    "answer": 2,
@@ -420,16 +420,16 @@
    },
    "options": {
     "tr": [
-     "Sınır yok",
+     "Hiç sınır yok",
      "1/16\" ile 1' arası",
      "0 ile 10 m arası",
-     "Yalnız 1 cm"
+     "Yalnız 1 cm, sabit"
     ],
     "en": [
-     "No limit",
+     "No limit at all",
      "From 1/16\" to 1'",
      "From 0 to 10 m",
-     "Only 1 cm"
+     "Only 1 cm, fixed"
     ]
    },
    "answer": 1,
@@ -450,15 +450,15 @@
    "options": {
     "tr": [
      "Seçilen bir noktada keser",
-     "Katmanlarına ayırır",
+     "Duvarı katmanlarına ayırır",
      "Ortadan ikiye katlar",
-     "Tipini ikiye böler"
+     "Tipini iki ayrı tipe böler"
     ],
     "en": [
      "Cuts it at a selected point",
-     "Separates its layers",
-     "Folds it in half",
-     "Divides its type into two"
+     "Separates it into its layers",
+     "Folds it in half at the middle",
+     "Divides its type into two types"
     ]
    },
    "answer": 0,
@@ -478,16 +478,16 @@
    },
    "options": {
     "tr": [
-     "O da değişir",
-     "Silinir",
-     "Yeniden birleşirler",
-     "Hiçbir şey; ayrı bir duvardır"
+     "O da yükseklik değiştirir",
+     "Hemen silinir",
+     "Yarılar yeniden birleşir",
+     "Hiçbir şey; ayrı duvardır"
     ],
     "en": [
-     "It changes too",
-     "It is deleted",
-     "They join again",
-     "Nothing; it is a separate wall"
+     "It changes height too",
+     "It is deleted at once",
+     "The halves join again",
+     "Nothing; it is separate"
     ]
    },
    "answer": 3,
@@ -507,9 +507,9 @@
    },
    "options": {
     "tr": [
-     "İlk üyenin taşınması",
+     "İlk üyenin taşınacağı uzaklık",
      "Kolonların genişliği",
-     "Ardışık iki üye arasındaki aralık",
+     "Ardışık iki üye arası aralık",
      "Dizinin bütün açıklığı"
     ],
     "en": [
@@ -566,15 +566,15 @@
    "options": {
     "tr": [
      "Gruplanmamış kopyalar",
-     "Bir grup",
-     "Tek bir eleman",
-     "Hiçbir şey"
+     "Kopyalardan bir grup",
+     "Tek bir birleşik eleman",
+     "Gruplanana dek hiçbir şey"
     ],
     "en": [
      "Copies that are not grouped",
-     "A group",
-     "A single element",
-     "Nothing"
+     "A group of all the copies",
+     "A single merged element",
+     "Nothing until it is grouped"
     ]
    },
    "answer": 0,
@@ -596,13 +596,13 @@
     "tr": [
      "Kolonların tipini",
      "Görünümün ölçeğini",
-     "Bir referans çizgisi",
+     "İçlerinden geçen bir referans çizgisini",
      "Dönme merkezinin yerini"
     ],
     "en": [
-     "The columns' type",
-     "The view's scale",
-     "A reference line",
+     "The type of the columns",
+     "The scale of the view",
+     "A reference line through them",
      "Where the centre of rotation is"
     ]
    },
@@ -652,16 +652,16 @@
    },
    "options": {
     "tr": [
-     "Kat yükseklikleri ölçeklenir",
-     "Olmaz: seçimdeki bütün duvarların taban katı aynı olmalı",
-     "İkisi de ölçeklenir",
-     "Yalnız üstteki ölçeklenir"
+     "Kat yükseklikleri de ölçeklenir",
+     "Olmaz: duvarların taban katı aynı olmalı",
+     "İkisi de ilk tıklamaya göre ölçeklenir",
+     "Yalnız üstteki duvar ölçeklenir"
     ],
     "en": [
-     "The level heights are scaled",
-     "It cannot: all walls in the selection must have the same base level",
-     "Both are scaled",
-     "Only the upper one is scaled"
+     "The level heights are scaled as well",
+     "It cannot: the walls need one base level",
+     "Both are scaled about the first click made",
+     "Only the upper wall is scaled, with a warning"
     ]
    },
    "answer": 1,
@@ -682,15 +682,15 @@
    "options": {
     "tr": [
      "Duvarlar ve çizgiler",
-     "Kapılar",
-     "Mobilya",
-     "Kat seviyeleri"
+     "Duvardaki kapılar",
+     "Mobilya parçaları",
+     "Seviyeler ve akslar"
     ],
     "en": [
      "Walls and lines",
-     "Doors",
-     "Furniture",
-     "Levels"
+     "Doors in walls",
+     "Furniture items",
+     "Levels and grids"
     ]
    },
    "answer": 0,
@@ -710,16 +710,16 @@
    },
    "options": {
     "tr": [
-     "Çarpanı",
-     "Bitiş noktasını",
-     "Hiçbir şey",
-     "Merkezi: yerinde kalan nokta"
+     "Ölçek çarpanını",
+     "Ölçeklemenin bitiş noktasını",
+     "Hiçbir şey; yalnız başlatır",
+     "Yerinde kalan merkezi"
     ],
     "en": [
-     "The factor",
-     "The end point",
-     "Nothing",
-     "The origin: the point that stays"
+     "The scale factor",
+     "The end point of the scale",
+     "Nothing; it only starts",
+     "The origin, which stays put"
     ]
    },
    "answer": 3,
@@ -739,16 +739,16 @@
    },
    "options": {
     "tr": [
-     "Sessizce reddeder",
-     "Sabitlemeyi kaldırıp taşır",
-     "Elemanın sabitlendiği konusunda uyarır",
-     "Hemen siler"
+     "Hiçbir şey demeden reddeder",
+     "Sabitlemeyi kaldırıp duvarı taşır",
+     "Elemanın sabitlendiğini söyleyip uyarır",
+     "Sabitlemesiyle birlikte hemen siler"
     ],
     "en": [
-     "Refuses silently",
-     "Unpins and moves it",
-     "Warns you that the element is pinned",
-     "Deletes it at once"
+     "It refuses without a word",
+     "It unpins the wall and moves it",
+     "It warns that the element is pinned",
+     "It deletes it at once, pin and all"
     ]
    },
    "answer": 2,
@@ -770,14 +770,14 @@
     "tr": [
      "Kat yükseltilemez",
      "Katla birlikte taşınır",
-     "Yerinde kalır",
-     "Silinir"
+     "Olduğu yerde kalır",
+     "Bir uyarıyla silinir"
     ],
     "en": [
      "The level cannot be raised",
      "It moves with the level",
      "It stays where it is",
-     "It is deleted"
+     "It is deleted with a warning"
     ]
    },
    "answer": 1,
@@ -800,13 +800,13 @@
      "Aligned to Selected Levels",
      "Aligned to Same Place",
      "Aligned to Current View",
-     "Sıradan Paste, üç kez"
+     "Sıradan Paste, üç kez arka arkaya"
     ],
     "en": [
      "Aligned to Selected Levels",
      "Aligned to Same Place",
      "Aligned to Current View",
-     "Plain Paste, three times"
+     "Plain Paste, three times over"
     ]
    },
    "answer": 0,
@@ -826,15 +826,15 @@
    },
    "options": {
     "tr": [
-     "Bir kat planında",
-     "3B görünümde",
-     "Bir listede",
-     "Bir görünüş (elevation) görünümünde"
+     "Seviyenin bir kat planında",
+     "Modelin 3B görünümünde",
+     "Elemanların bir listesinde",
+     "Bir görünüş (elevation)"
     ],
     "en": [
-     "A floor plan",
-     "A 3D view",
-     "A schedule",
+     "A floor plan of the level",
+     "A 3D view of the model",
+     "A schedule of the elements",
      "An elevation view"
     ]
    },
@@ -856,16 +856,16 @@
    },
    "options": {
     "tr": [
-     "Aynala, eksen seç",
-     "Ölçekle, çarpan 2",
-     "Ötele: sayısal 180 cm (orta çizgiden orta çizgiye), Copy, doğru yan; sonra uçları kırp/uzat",
-     "Yeni bir duvar çizip gözle yerleştirmek"
+     "Duvarı kendi orta çizgisine göre aynalamak",
+     "Duvarı orta çizgisine göre 2 çarpanıyla ölçeklemek",
+     "Copy ile 180 cm ötelemek, doğru yan; uçları kırp/uzat",
+     "Yeni bir duvarı gözle yerleştirip sonra ölçülendirmek"
     ],
     "en": [
-     "Mirror with a picked axis",
-     "Scale by 2",
-     "Offset: numerical 180 cm (centre line to centre line), Copy, the right side; then trim/extend the ends",
-     "Draw a new wall and place it by eye"
+     "Mirror the wall about its own centre line",
+     "Scale the wall by 2 about its centre line",
+     "Offset 180 cm with Copy, the right side; trim the ends",
+     "Draw a new wall and place it by eye, then dimension it"
     ]
    },
    "answer": 2,
@@ -886,16 +886,16 @@
    },
    "options": {
     "tr": [
-     "Hiçbir şey yapılamaz",
-     "Sabitlemeyi kaldırıp kolonları yeniden dizersiniz (ya da sabit kolonu başlangıç bırakıp ötekileri taşırsınız)",
-     "Sabit kolonu sürüklersiniz",
-     "Ölçekle, çarpan 3,5"
+     "Bir kolon sabitlenince artık hiçbir şey yapılamaz",
+     "Sabitlemeyi kaldırıp yeniden dizmek ya da ötekileri taşımak",
+     "Sabit kolonu 0,5 m öteye sürükleyip bırakmak",
+     "Diziyi ilk kolonun çevresinde 3,5 çarpanıyla ölçeklemek"
     ],
     "en": [
-     "Nothing can be done",
-     "Unpin and array again (or keep the pinned one as the start and move the others)",
-     "Drag the pinned column",
-     "Scale by 3.5"
+     "Nothing can be done once a column is pinned",
+     "Unpin and array again, or move the others",
+     "Drag the pinned column 0.5 m away",
+     "Scale the array by 3.5 about the first"
     ]
    },
    "answer": 1,

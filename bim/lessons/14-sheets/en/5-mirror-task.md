@@ -53,7 +53,8 @@ task; the questions are answered without the software.
    Revision to 1 (A330, A331); Annotate tab › Tag › Tag By Category on it (A332). Then tick Issued for revision 1. (A328)
    On A102, Revisions on Sheets › Edit: tick revision 2. (A334)
 8. **Sheet list.** View tab › Create › Schedules › Sheet List (A322), fields Sheet Number, Sheet Name, Drawn By,
-   Current Revision. File tab › Export › Reports › Schedule (A218): one header row, tab delimiter. Save as
+   Current Revision. "A sheet list is a schedule of the sheets in a project." (A340), so it is exported as any
+   schedule: open it, File tab › Export › Reports › Schedule (A218): one header row, tab delimiter. Save as
    `L14-sheets.txt`.
 9. **PDF.** File tab › Export › PDF; select both sheets; "Combine selected views and sheets into a single PDF file"
    (A335). The export setup "controls the Size, Orientation, Appearance, Output Processing, naming rules, and Options"
@@ -68,7 +69,9 @@ each file.
 - **L14-sheets.txt** (errors): both rows found by their numbers A101 and A102; their names; their Drawn By values.
   Warnings: a Current Revision column (1 for A101, 2 for A102), headings found by their words.
 - **L14-sheets.pdf**: two pages (an error otherwise); each page A3 landscape, 420 × 297 mm ± 2 mm (a warning: the page
-  size BimApp writes for a title block, and whether Zoom 100 % keeps the scale, are UNVERIFIED, sources.md D).
+  size BimApp writes for a title block is UNVERIFIED, sources.md D). Zoom 100 % in printing keeps the views' scales
+  (A341: "print the views using the scales listed in the view properties.", from a
+  help video recorded in BimApp 2017); whether the PDF export setup has a zoom stays unverified.
 
 ## Self-check list (against the PDF)
 

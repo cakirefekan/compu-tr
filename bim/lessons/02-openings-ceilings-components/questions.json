@@ -14,19 +14,19 @@
    },
    "options": {
     "tr": [
+     "Duvarı geçen bir şaft",
      "Duvar boşluğu (Wall Opening)",
-     "Şaft",
-     "Kapı",
+     "Kanadı olmayan bir kapı",
      "Döşemenin sınırını düzenlemek"
     ],
     "en": [
+     "A shaft through the wall",
      "Wall opening (Wall Opening)",
-     "Shaft",
-     "Door",
+     "A door with no panel",
      "Editing the floor's boundary"
     ]
    },
-   "answer": 0,
+   "answer": 1,
    "why": {
     "tr": "Duvar boşluğu duvarda dikdörtgen bir delik keser ve o duvara aittir; içini hiçbir şey doldurmaz.",
     "en": "A wall opening cuts a rectangular hole in a wall and belongs to that wall; nothing fills it."
@@ -43,19 +43,19 @@
    },
    "options": {
     "tr": [
-     "Yalnız bir kat planı",
-     "Barındıran duvarın göründüğü bir görünüş ya da kesit",
-     "Bir liste (schedule)",
-     "Bir pafta"
+     "Duvarın göründüğü bir görünüş ya da kesit",
+     "Yalnız duvarın seviyesinin kat planı",
+     "Satır satır bir duvar listesi",
+     "Duvarın planı konmuş bir pafta"
     ],
     "en": [
-     "Only a floor plan",
-     "An elevation or section where the host wall shows",
-     "A schedule",
-     "A sheet"
+     "An elevation or section showing the wall",
+     "Only a floor plan of the wall's level",
+     "A wall schedule, row by row",
+     "A sheet with the wall's plan on it"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Yardım sayfası duvara erişilen bir görünüş ya da kesit açmayı söyler.",
     "en": "The help page says to open an elevation or section where you can reach the wall."
@@ -74,17 +74,17 @@
     "tr": [
      "Düz duvarda dikdörtgen boşluk",
      "Eğri duvarda dikdörtgen boşluk",
-     "Yuvarlak boşluk",
-     "Görünüşte çizilen dikdörtgen boşluk"
+     "Görünüşte çizilen dikdörtgen",
+     "Yuvarlak bir boşluk"
     ],
     "en": [
-     "A rectangular opening in a straight wall",
-     "A rectangular opening in a curved wall",
-     "A round opening",
-     "A rectangular opening drawn in an elevation"
+     "A rectangle in a straight wall",
+     "A rectangle in a curved wall",
+     "A rectangle drawn in an elevation",
+     "A round opening"
     ]
    },
-   "answer": 2,
+   "answer": 3,
    "why": {
     "tr": "Araç dikdörtgen boşluk keser; yuvarlak ya da çokgen boşluk için duvarın profili düzenlenir.",
     "en": "The tool cuts rectangular openings; round or polygonal ones need the wall's profile edited."
@@ -102,18 +102,18 @@
    "options": {
     "tr": [
      "Yalnız çizildiği katın döşemesini",
-     "Altıyla üstü arasındaki döşemeleri, tavanları ve çatıları",
-     "Yalnız döşemeleri, tavanları değil",
-     "Her döşeme tek tek düzenlenene kadar hiçbir şeyi"
+     "Yalnız döşemeleri, tavanları asla",
+     "Geçtiği döşemeleri, tavanları ve çatıları",
+     "Her döşeme elle düzenlenene dek hiçbirini"
     ],
     "en": [
-     "Only the floor of the level where it was sketched",
-     "The floors, ceilings and roofs between its base and top",
-     "Only floors, not ceilings",
-     "Nothing until each floor is edited"
+     "Only the floor of the level it was sketched on",
+     "Only the floors, never the ceilings",
+     "The floors, ceilings and roofs it passes",
+     "Nothing until each floor is edited by hand"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Şaft çatıların, döşemelerin, tavanların yüzlerini aynı anda keser, alt ve üst kısıtı arasında.",
     "en": "A shaft cuts through roofs, floors and ceilings at once, between its base and top constraints."
@@ -130,15 +130,15 @@
    },
    "options": {
     "tr": [
-     "En alt seviye",
-     "Kat 1, etkin plan görünümünün seviyesi",
-     "En üst seviye",
-     "Boş; elle verilmeli"
+     "Projenin en alt seviyesi",
+     "Kat 1, etkin planın seviyesi",
+     "Projenin en üst seviyesi",
+     "Boş; elle verilmesi gerekir"
     ],
     "en": [
-     "The lowest level",
-     "Level 1, the level of the active plan view",
-     "The highest level",
+     "The lowest level of the project",
+     "Level 1, the active plan's level",
+     "The highest level of the project",
      "Empty; it must be set by hand"
     ]
    },
@@ -159,19 +159,19 @@
    },
    "options": {
     "tr": [
+     "Delik Kat 1'de de kayar",
      "Kat 1'deki delik yerinde kalır",
-     "Delik Kat 1'de de taşınır",
      "Kat 1'de ikinci bir delik açılır",
-     "Şaft ikiye bölünür"
+     "Şaft Kat 2'de ikiye bölünür"
     ],
     "en": [
-     "The hole on Level 1 stays where it was",
      "The hole moves on Level 1 too",
+     "The hole on Level 1 stays where it was",
      "A second hole is cut on Level 1",
-     "The shaft splits in two"
+     "The shaft splits in two at Level 2"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Şaft tek bir elemandır: bir katta taşınınca bütün katlarda taşınır.",
     "en": "A shaft is one element: moved on any level, it moves on all levels."
@@ -188,19 +188,19 @@
    },
    "options": {
     "tr": [
-     "Evet, her zaman",
-     "Hayır: döşemenin gövdesi şaftın yüksekliğiyle örtüşmüyor, yalnız değiyor",
-     "Yalnız döşeme mahali sınırlıyorsa",
-     "Yalnız 3B görünümde"
+     "Evet, şaftın kaçıklıkları ne olursa olsun",
+     "Yalnız 3B görünümde, planlarda asla",
+     "Yalnız döşeme mahal sınırlayan olarak ayarlıysa",
+     "Hayır: döşeme şaftın yüksekliğine yalnız değer"
     ],
     "en": [
-     "Yes, always",
-     "No: the floor's body does not overlap the shaft's height, it only touches it",
-     "Only if the floor bounds rooms",
-     "Only in the 3D view"
+     "Yes, always, whatever the shaft's offsets",
+     "Only in the 3D view, never in the plans",
+     "Only if the floor is set to bound rooms",
+     "No: the floor only touches the shaft's height"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Şaft gövdesi kendi yüksekliğiyle örtüşen elemanları keser; araç yeni şaftı bu yüzden 50 cm aşağıdan başlatır.",
     "en": "A shaft cuts elements whose body overlaps its height; that is why the tool starts a new shaft 50 cm lower."
@@ -217,19 +217,19 @@
    },
    "options": {
     "tr": [
-     "Tıklanan noktanın çevresinde kapalı döngü yapan duvarlardan",
-     "Mahal ayırma çizgilerinden",
-     "Mahal elemanının alanından",
-     "Alttaki döşemenin sınırından"
+     "Oradaki mahal elemanının hesaplanan alanından",
+     "Çevresindeki mahal ayırma (separation) çizgilerinden",
+     "Tıklanan yeri kapalı döngüyle saran duvarlardan",
+     "Altındaki döşemenin çizilmiş sınırından"
     ],
     "en": [
-     "From the walls that form a closed loop around the clicked point",
-     "From room separation lines",
-     "From the room element's area",
-     "From the boundary of the floor below"
+     "From the area of the room element there",
+     "From the room separation lines around it",
+     "From the walls closing a loop around the click",
+     "From the boundary of the floor below it"
     ]
    },
-   "answer": 0,
+   "answer": 2,
    "why": {
     "tr": "Kapalı döngü yapan duvarların içine tıklayınca araç tavanı o sınırların içine koyar.",
     "en": "Clicking inside walls that form a closed loop places the ceiling within those boundaries."
@@ -247,15 +247,15 @@
    "options": {
     "tr": [
      "Tavan yalnız o yarıyı kaplar",
-     "Tavan duvarlarla kapalı bütün alanı kaplar",
-     "Hata verir",
-     "İki tavan yapılır"
+     "Duvarlı alanın tümünü kaplar",
+     "Hata verir, hiçbir şey yapılmaz",
+     "Her mahale bir tane, iki tavan yapılır"
     ],
     "en": [
      "The ceiling covers only that half",
-     "The ceiling covers the whole space closed by walls",
-     "An error appears",
-     "Two ceilings are made"
+     "It covers the whole walled space",
+     "An error appears and nothing is made",
+     "Two ceilings are made, one per room"
     ]
    },
    "answer": 1,
@@ -276,15 +276,15 @@
    "options": {
     "tr": [
      "Height Offset From Level",
-     "Base Offset",
-     "Sill Height",
-     "Elevation"
+     "Base Offset from Level",
+     "Sill Height above Level",
+     "Elevation at Bottom"
     ],
     "en": [
      "Height Offset From Level",
-     "Base Offset",
-     "Sill Height",
-     "Elevation"
+     "Base Offset from Level",
+     "Sill Height above Level",
+     "Elevation at Bottom"
     ]
    },
    "answer": 0,
@@ -304,19 +304,19 @@
    },
    "options": {
     "tr": [
-     "Evet, örnek özelliğidir",
-     "Hayır: hesaplanır, salt okunurdur",
-     "Yalnız tip özelliklerinde",
-     "Yalnız bir listede"
+     "Evet, bir örnek özelliğidir",
+     "Yalnız bir tavan listesinde",
+     "Yalnız tavanın tip özelliklerinde",
+     "Hayır: hesaplanır, salt okunur"
     ],
     "en": [
      "Yes, it is an instance property",
-     "No: it is computed and read-only",
-     "Only in the type properties",
-     "Only in a schedule"
+     "Only in a schedule of ceilings",
+     "Only in the ceiling's type properties",
+     "No: it is computed and read-only"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Tavanın Area ve Perimeter değerleri hesaplanır ve salt okunurdur.",
     "en": "A ceiling's Area and Perimeter are computed and read-only."
@@ -333,19 +333,19 @@
    },
    "options": {
     "tr": [
-     "Kendiliğinden tavan",
-     "Sınırı kapalı bir döngü olarak çizilen tavan (Sketch Ceiling)",
+     "Mahale tıklanan kendiliğinden tavan",
      "Önce mahal ayırma çizgisi, sonra kendiliğinden tavan",
-     "Döşeme aracı"
+     "Sınırı kapalı döngüyle çizilen tavan",
+     "Ters çevrilmiş döşemeyle döşeme aracı"
     ],
     "en": [
-     "The automatic ceiling",
-     "A ceiling whose boundary is sketched as a closed loop (Sketch Ceiling)",
-     "A room separation line first, then the automatic ceiling",
-     "The floor tool"
+     "The automatic ceiling, clicked in the room",
+     "A room separation line, then the automatic ceiling",
+     "A ceiling with a sketched closed boundary",
+     "The floor tool, with the floor upside down"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Kendiliğinden tavan duvardan duvara gider ve ayırma çizgilerini yok sayar; kısmi tavan çizilir.",
     "en": "The automatic ceiling goes wall to wall and ignores separation lines; a partial ceiling is sketched."
@@ -362,19 +362,19 @@
    },
    "options": {
     "tr": [
+     "Mahalin bir görünüşü",
      "Yansıtılmış tavan planı",
-     "Görünüş",
-     "Kesit",
+     "Mahalden geçen bir kesit",
      "Çizim görünümü (drafting)"
     ],
     "en": [
+     "An elevation of the room",
      "A reflected ceiling plan",
-     "An elevation",
-     "A section",
-     "A drafting view"
+     "A section through the room",
+     "A drafting view of the plan"
     ]
    },
-   "answer": 0,
+   "answer": 1,
    "why": {
     "tr": "Tavan aracı yansıtılmış tavan planı görünüşünde kullanılır.",
     "en": "The Ceiling tool is used in a reflected ceiling plan view."
@@ -393,14 +393,14 @@
     "tr": [
      "Aileyi yüklersiniz (Load Family)",
      "Duvar aracıyla bir kutu çizersiniz",
-     "Masa yapılamaz",
+     "Masa hiç yapılamaz",
      "Bir döşemenin tipini değiştirirsiniz"
     ],
     "en": [
      "Load the family (Load Family)",
      "Draw a box with the wall tool",
-     "A table cannot be made",
-     "Change a floor's type"
+     "A table cannot be made at all",
+     "Change the type of a floor"
     ]
    },
    "answer": 0,
@@ -420,19 +420,19 @@
    },
    "options": {
     "tr": [
-     "Ara çubuğu (Spacebar)",
-     "Tab",
-     "Shift",
-     "Esc"
+     "Çıkış tuşu (Esc)",
+     "Sekme tuşu (Tab)",
+     "Üst karakter (Shift)",
+     "Ara çubuğu (Spacebar)"
     ],
     "en": [
-     "Spacebar",
-     "Tab",
-     "Shift",
-     "Esc"
+     "Esc key",
+     "Tab key",
+     "Shift key",
+     "Spacebar"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "Ara çubuğu önizlemeyi kullanılabilir yerleşim seçenekleri arasında döndürür.",
     "en": "The Spacebar rotates the preview through its positioning options."
@@ -450,18 +450,18 @@
    "options": {
     "tr": [
      "Yalnız seçili masa",
-     "İki masa da",
      "Hiçbiri; yalnız yeni masalar",
+     "Tipteki iki masa da",
      "Projedeki bütün mobilyalar"
     ],
     "en": [
      "Only the selected table",
-     "Both tables",
      "Neither; only new tables",
+     "Both tables of the type",
      "All furniture in the project"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Tip özellikleri o tipin bütün örneklerine uygulanır.",
     "en": "Type properties apply to all instances of that type."
@@ -478,16 +478,16 @@
    },
    "options": {
     "tr": [
-     "Hayır, donatılar hiçbir şeyi izlemez",
-     "Evet: yakındaki bir duvar taşınınca onunla taşınacağı belirtilebilir",
-     "Yalnız kapı olursa",
-     "Yalnız aynı tipteyse"
+     "Hayır; donatılar başka hiçbir elemanı izlemez",
+     "Evet: yakındaki bir duvarla taşınması belirtilebilir",
+     "Yalnız duvarın barındırdığı bir kapı ya da pencereyse",
+     "Yalnız donatı duvarla aynı tipte tanımlandıysa"
     ],
     "en": [
-     "No, components follow nothing",
-     "Yes: it can be set to move when a nearby wall moves",
-     "Only if it is a door",
-     "Only if it is of the same type"
+     "No; components never follow other elements",
+     "Yes: it can be set to move with a nearby wall",
+     "Only if it is a door hosted by the wall",
+     "Only if it is of the same type as the wall"
     ]
    },
    "answer": 1,
@@ -536,19 +536,19 @@
    },
    "options": {
     "tr": [
-     "Yalnız çizgi",
-     "Dikdörtgen, çokgen, daire, elips ve yay",
-     "Yalnız dikdörtgen",
-     "Yalnız duvar seçme"
+     "Yalnız çizgi, her seferde bir parça",
+     "Çizginin yanında yalnız duvar seçme",
+     "Çizginin yanında yalnız dikdörtgen",
+     "Dikdörtgen, çokgen, daire, elips ve yay"
     ],
     "en": [
-     "Only a line",
-     "Rectangular, polygonal, circular, elliptical and arced",
-     "Only a rectangle",
-     "Only picking walls"
+     "Only a line, one segment at a time",
+     "Only picking walls, beside the line",
+     "Only a rectangle, beside the line",
+     "Rectangle, polygon, circle, ellipse, arc"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Draw panelindeki öteki araçlar dikdörtgen, çokgen, daire, elips ya da yay düzenleri çizdirir.",
     "en": "The Draw panel's other tools sketch rectangular, polygonal, circular, elliptical or arced layouts."
@@ -565,16 +565,16 @@
    },
    "options": {
     "tr": [
-     "Düz çizgiler",
-     "Yaylar",
-     "Kapalı döngüler (daireler, çokgenler) ve köşe yuvarlamaları",
-     "Seçilen duvarlar"
+     "Art arda çizilen düz çizgilerde",
+     "Art arda çizilen yaylarda",
+     "Kapalı döngülerde ve yuvarlamalarda",
+     "Art arda seçilen duvarlarda"
     ],
     "en": [
-     "Straight lines",
-     "Arcs",
-     "Closed loops (circles, polygons) and fillets",
-     "Picked walls"
+     "Straight lines drawn one after another",
+     "Arcs drawn one after another",
+     "Closed loops and fillets",
+     "Walls picked one after another"
     ]
    },
    "answer": 2,
@@ -594,19 +594,19 @@
    },
    "options": {
     "tr": [
+     "Duvarı öbür yüzüne çevirir",
      "Çizime kısıtlar uygular",
-     "Duvarı çevirir",
      "Zincirler arasında geçer",
-     "Çizimi bitirir"
+     "Çizimi bitirip kipten çıkar"
     ],
     "en": [
+     "It flips the wall to its other face",
      "It applies constraints to what you draw",
-     "It flips the wall",
-     "It toggles between chains",
-     "It finishes the sketch"
+     "It toggles between the available chains",
+     "It finishes the sketch and leaves the mode"
     ]
    },
-   "answer": 0,
+   "answer": 1,
    "why": {
     "tr": "Çizerken Shift'e basarak kısıtlar kullanılabilir.",
     "en": "You can use constraints while sketching by pressing Shift as you draw."
@@ -623,16 +623,16 @@
    },
    "options": {
     "tr": [
-     "Kullanılabilir zincirler arasında geçmek",
-     "Seçimi iptal etmek",
-     "Ölçü yazmak",
-     "Görünüşe geçmek"
+     "Zincirler arasında geçmek",
+     "O ana kadarki seçimi iptal etmek",
+     "Çizgi için bir ölçü yazmak",
+     "Bir görünüş görünümüne geçmek"
     ],
     "en": [
      "Toggling to the available chains",
-     "Cancelling the selection",
-     "Typing a dimension",
-     "Switching to an elevation"
+     "Cancelling the selection so far",
+     "Typing a dimension for the line",
+     "Switching to an elevation view"
     ]
    },
    "answer": 0,
@@ -653,19 +653,19 @@
    },
    "options": {
     "tr": [
-     "Her döşemede ayrı bir boşluk; kaydırma yalnız o katta",
-     "Tek şaft, alt ve üst kısıtı binayı kapsayacak; kaydırınca bütün katlarda kayar",
-     "Duvar boşlukları; kaydırma olmaz",
-     "Döşemelerin sınırlarını tek tek düzenlemek; kaydırma elle"
+     "Her döşemede ayrı bir boşluk; kaydırma yalnız o katta olur",
+     "Her döşemenin sınırını düzenlemek; kaydırma her katta elle",
+     "Şaft duvarlarında duvar boşlukları; kaydırma yapılamaz",
+     "Binayı kapsayan tek şaft; kaydırınca bütün katlarda kayar"
     ],
     "en": [
      "A separate opening in each floor; the shift affects only that level",
-     "One shaft whose base and top span the building; shifted, it moves on all levels",
-     "Wall openings; no shift possible",
-     "Editing each floor's boundary; the shift by hand"
+     "Editing each floor's boundary; the shift is redone on each by hand",
+     "Wall openings in the shaft walls; the shift is not possible",
+     "One shaft spanning the building; shifted, it moves on all levels"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Şaft altıyla üstü arasındaki döşemeleri ve tavanları keser ve bir katta taşınınca hepsinde taşınır.",
     "en": "A shaft cuts the floors and ceilings between its base and top, and moved on one level it moves on all."
@@ -683,19 +683,19 @@
    },
    "options": {
     "tr": [
-     "Her yarıya kendiliğinden tavanla tıklayıp yükseklikleri vermek",
-     "İki tavanı çizerek (sınırları ayırma çizgisi boyunca) yapıp yüksekliklerini ayrı vermek",
-     "Tek tavan yapıp iki yükseklik vermek",
-     "Ayırma çizgisini duvar yapmak zorunlu"
+     "Her yarıya kendiliğinden tavanla tıklayıp yükseklik vermek",
+     "Tek tavan yapıp özelliklerinde iki yükseklik vermek",
+     "Çizgi boyunca iki tavan çizip ayrı yükseklik vermek",
+     "Önce ayırma çizgisini duvar yapmak; bu zorunludur"
     ],
     "en": [
      "Click each half with the automatic ceiling and set the heights",
-     "Sketch two ceilings (their boundaries along the separation line) and give each its height",
-     "Make one ceiling with two heights",
-     "The separation line must become a wall"
+     "Make one ceiling and give it two heights in its properties",
+     "Sketch two ceilings along the line, each with its height",
+     "First turn the separation line into a wall, it is required"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Kendiliğinden tavan ayırma çizgisini yok sayıp bütün alanı kaplar; iki ayrı tavan çizilir, yükseklik her tavanın örnek özelliğidir.",
     "en": "The automatic ceiling ignores the separation line and covers the whole space; two ceilings are sketched, and height is each ceiling's instance property."
@@ -713,16 +713,16 @@
    },
    "options": {
     "tr": [
-     "Masa sayılır, kategori önemsiz",
-     "Masa varsayılan eşlemeyle IfcBuildingElementProxy olur ve sayılmaz",
-     "Masa dışa aktarılmaz, hata verir",
-     "Masa IfcCovering olur"
+     "Masa yine sayılır; kategorinin hiç önemi yoktur",
+     "Varsayılanla IfcBuildingElementProxy olur, sayılmaz",
+     "Masa hiç dışa aktarılmaz ve bir hata iletisi çıkar",
+     "Masa IfcCovering olur ve bir kaplama olarak sayılır"
     ],
     "en": [
      "The table is counted; the category does not matter",
-     "With the default mapping the table becomes an IfcBuildingElementProxy and is not counted",
-     "The table is not exported and an error appears",
-     "The table becomes an IfcCovering"
+     "By default it becomes an IfcBuildingElementProxy, not counted",
+     "The table is not exported at all and an error appears",
+     "The table becomes an IfcCovering and is counted as one"
     ]
    },
    "answer": 1,

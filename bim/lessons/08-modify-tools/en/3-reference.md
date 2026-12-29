@@ -48,8 +48,12 @@ Linear elements: walls (their location line), room separation lines, grids, stra
 ## Rules
 
 - Trim/extend works on the infinite lines of the elements: an end moves to the crossing; the part clicked is kept
-  (A101). BimApp also trims several elements picked by a box, keeping the parts on the side where the box
-  started (A101); this tool takes them one click at a time. A trimmed or extended wall's doors and windows keep
+  (A101). BimApp also trims several elements picked by a box ("Draw a selection box around the elements to trim or
+  extend."): drawn from right to left, "the elements do not have to be contained in the box to be selected"; from
+  left to right only the elements inside it are taken; the parts on the side "where you click to begin the selection,
+  are retained" (A146). This tool does the same with **Trim/Extend ▸ multiple**: after the boundary, click the elements one by one, or
+  drag a box from an empty spot (left to right: those inside; right to left: those it touches; the side where the box
+  starts is kept). Arc walls are refused. A trimmed or extended wall's doors and windows keep
   their place in the plan (our rule).
 - Align: the target moves along the reference's normal; a wall end extends or shortens the wall, a wall line moves it
   (A102).

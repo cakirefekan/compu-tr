@@ -161,12 +161,22 @@ export function ifc(p, ev, { date = new Date(), lang = "tr" } = {}) {
 
   // ---- walls and what they host
   const wallIds = new Map(), wallPlace = new Map();
+  // the circle in the wall's own frame (x along the tangent at a, no RefDirection: the circle's u runs counter-
+  // clockwise, IfcAxis2Placement2D's default axes and IfcCircle's C + R((cos u)x + (sin u)y)); trimmed by the two
+  // end points, with SenseAgreement .T. for a counter-clockwise arc and .F. for a clockwise one
+  function arcAxis(F, whole) {
+    const A = F.arc, c = local2(A.c, whole, F.u), b = local2(F.loc(F.L), whole, F.u);
+    const circle = E(`IFCCIRCLE(${E(`IFCAXIS2PLACEMENT2D(${pt2(c)},$)`)},${N(m(A.R))})`);
+    return E(`IFCTRIMMEDCURVE(${circle},(${pt2([0, 0])}),(${pt2(b)}),${A.dir > 0 ? ".T." : ".F."},.CARTESIAN.)`);
+  }
   for (const e of Mo.elementsOf(p, "wall")) {
     const g = ev.geom(e.id), v = ev.values(e.id); if (!g.body) continue;
     const home = storeyOf(v.baseConstraint), F = g.frame, o = [F.a[0], F.a[1], g.zb - home.z], pl = place(home.place, o, F.u);
     const whole = [F.a[0], F.a[1], g.zb], outline = g.plan.outline.map(q => local2(q, whole, F.u));
     let rep;
-    if (g.flat) rep = shapeAxis([extrusion(outline, [], 0, g.zmax - g.zb)], "SweptSolid", poly([[0, 0], [F.L, 0]], false));
+    // (O-T, behaviour-map §34 T4) an arc wall's axis is one IfcTrimmedCurve on an IfcCircle, its tangent at the start
+    // along the wall's x axis (the IfcWall page, ifc-map.md §9); its body's profile follows the arcs in pieces
+    if (g.flat) rep = shapeAxis([extrusion(outline, [], 0, g.zmax - g.zb)], "SweptSolid", F.arc ? arcAxis(F, whole) : poly([[0, 0], [F.L, 0]], false));
     else { const un = wallBody(F, g.layers, g.ends, { zb: g.zb, top: g.top }, []); const ids = un.layers.map(l => faceSet(toLocal(l.mesh, whole, F.u))).filter(Boolean); rep = E(`IFCPRODUCTDEFINITIONSHAPE($,$,(${E(`IFCSHAPEREPRESENTATION(${bodyCtx},'Body','Tessellation',${L(ids)})`)}))`); }
     const id = occurrence(e, "IFCWALL", home, pl, rep, ".STANDARD.");
     wallIds.set(e.id, id); wallPlace.set(e.id, { pl, whole, F });
@@ -179,8 +189,16 @@ export function ifc(p, ev, { date = new Date(), lang = "tr" } = {}) {
     const c = g.cuts[0], F = w.F, hostFlip = Mo.element(p, e.geom.host).geom.flip ? -1 : 1;
     // the opening: the cut's box, a hair deeper than the wall on both faces
     const y0 = hostFlip * (F.e + 1), y1 = hostFlip * (F.e - F.W - 1);
-    const prof = E(`IFCRECTANGLEPROFILEDEF(.AREA.,$,${once(`IFCAXIS2PLACEMENT2D(${pt2([(c.t0 + c.t1) / 2, (y0 + y1) / 2])},$)`)},${N(m(c.t1 - c.t0))},${N(m(Math.abs(y1 - y0)))})`);
-    const solid = E(`IFCEXTRUDEDAREASOLID(${prof},${axes([0, 0, c.z0 - w.whole[2]])},${dir([0, 0, 1])},${N(m(c.z1 - c.z0))})`);
+    let solid;
+    if (F.arc) {
+      // (in an arc wall: a straight box at the cut's middle, turned along the arc's tangent there)
+      const tm = (c.t0 + c.t1) / 2, q = local2(F.loc(tm), w.whole, F.u), tg = local2(G.add(w.whole, F.uAt(tm)), w.whole, F.u);
+      const prof = E(`IFCRECTANGLEPROFILEDEF(.AREA.,$,${once(`IFCAXIS2PLACEMENT2D(${pt2([0, (y0 + y1) / 2])},$)`)},${N(m(c.t1 - c.t0))},${N(m(Math.abs(y1 - y0)))})`);
+      solid = E(`IFCEXTRUDEDAREASOLID(${prof},${axes([q[0], q[1], c.z0 - w.whole[2]], tg)},${dir([0, 0, 1])},${N(m(c.z1 - c.z0))})`);
+    } else {
+      const prof = E(`IFCRECTANGLEPROFILEDEF(.AREA.,$,${once(`IFCAXIS2PLACEMENT2D(${pt2([(c.t0 + c.t1) / 2, (y0 + y1) / 2])},$)`)},${N(m(c.t1 - c.t0))},${N(m(Math.abs(y1 - y0)))})`);
+      solid = E(`IFCEXTRUDEDAREASOLID(${prof},${axes([0, 0, c.z0 - w.whole[2]])},${dir([0, 0, 1])},${N(m(c.z1 - c.z0))})`);
+    }
     const opl = place(w.pl), hole = opening(e.id + ":void", wallIds.get(e.geom.host), opl, solid);
     if (e.category === "opening") continue;
     const home = storeyOf(v.level), pl = place(opl), rep = meshShape(g.solids.map(s => toLocal(s.mesh, w.whole, F.u)));
@@ -247,7 +265,7 @@ export function ifc(p, ev, { date = new Date(), lang = "tr" } = {}) {
     home.spaces.push(id); spaceOf.set(e.id, { id, r, level: v.level });
     defines(e.id + ":std", [id], pset(e.id + ":std", "Pset_SpaceCommon", [single("Reference", ID(v.number)), single("IsExternal", B(false))] /* (NetPlannedArea is a programme area; the measured one is Qto_SpaceBaseQuantities.NetFloorArea) */));
     defines(e.id + ":ours", [id], pset(e.id + ":ours", "compu_Parameters", ours(Mo.familyOf(p, e), v, "instance")));
-    if (r.enclosed) {
+    if (r.enclosed && !r.redundant) {   // (a redundant room's area is the other room's: not written twice)
       const q = (k, n, x) => E(`IFCQUANTITY${k}('${n}',$,$,${N(x)},$)`);
       E(`IFCRELDEFINESBYPROPERTIES(${gid(e.id + ":qto:rel")},$,$,$,(${id}),${E(`IFCELEMENTQUANTITY(${gid(e.id + ":qto")},$,'Qto_SpaceBaseQuantities',$,$,${L([q("LENGTH", "Height", m(r.z1 - r.z0)), q("AREA", "NetFloorArea", r.area / 1e4), q("VOLUME", "NetVolume", r.volume / 1e6), q("LENGTH", "NetPerimeter", m(r.perimeter))])})`)})`);
     }

@@ -3,7 +3,7 @@ lesson: 01-levels-types
 kind: mirror-task
 lang: en
 title: "Mirror task: the same house shell in BimApp, then IFC4"
-objectives: [2.1.a, 2.1.b, 1.5.a, 1.5.b, 1.1.a, 1.1.b, 2.4.a, 2.4.c, 1.3.a, 1.2.a, 1.2.b, 1.7.a, 1.7.b]
+objectives: [2.1.a, 2.1.b, 1.5.a, 1.5.b, 1.1.a, 1.1.b, 2.4.a, 2.4.c, 1.3.a, 1.2.a, 1.2.b, 1.7.a, 1.7.b, 1.3.d]
 minutes: 75
 tool: BimApp
 checker: bim/public/app/check/ifccheck.js (MIRROR_01)
@@ -59,7 +59,8 @@ The insulation starts at 5 cm and goes to 8 cm in step 10, as in the tutorial.
    property, *Edit* opens the layer editor; make the layers, exterior to interior, 3 cm plaster, **5 cm** insulation,
    19 cm brick (between the core boundaries), 2 cm plaster, and give each a function and a material. The type's
    *Width* should be 29 cm. Try making a layer 2 mm: BimApp does not accept a layer (other than a membrane) thinner
-   than 4 mm.
+   than 4 mm. After *Duplicate*, BimApp gives the new type to the selected element ("the new type is assigned to the
+   selected element"): look at the Type Selector.
    Create a New Family Type in a Project: https://example.invalid/removed-link
    Wall Type Properties: https://example.invalid/removed-link
    Open the Edit Assembly Dialog for Compound Walls: https://example.invalid/removed-link
@@ -73,6 +74,11 @@ The insulation starts at 5 cm and goes to 8 cm in step 10, as in the tutorial.
    default." So clockwise walls have their exterior layers outside; the Spacebar flips a wall's interior/exterior
    orientation while you draw. Select a wall and look at its properties: *Top Offset* is enabled while *Top
    Constraint* is a level.
+   *Pick Lines* (optional, not checked): choose the *Grid* tool and, on the *Draw* panel, *Pick Lines*, "to snap the grid to an
+   existing line, such as a wall." Click one wall and look where the grid lies. The walls of this model sit on the
+   grids, so the new grid may land on an old one: zoom in. The page does not say which line of the wall the grid
+   takes; that is for you to see, not something this lesson teaches. Then undo it: "use the keyboard shortcut Ctrl+Z to undo actions one at a time." The model keeps its four grids.
+   Undo an Action: https://example.invalid/removed-link
    Place a Wall: https://example.invalid/removed-link
    Wall Instance Properties: https://example.invalid/removed-link
    About the Wall Location Line: https://example.invalid/removed-link

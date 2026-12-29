@@ -60,6 +60,10 @@ the questions (questions.json) are answered without the software.
 5. **Ceiling.** Open the reflected ceiling plan of ±0.00. Choose the ceiling tool: the automatic ceiling is the
    default; click inside the room. In the Properties palette set *Height Offset From Level* to 260 cm. Look in 3D: the
    shaft cuts the ceiling too.
+   Then the sketched way (practice, not checked): open the reflected ceiling plan of +3.00, choose the ceiling tool
+   and, on the *Modify | Place Ceiling* tab, *Sketch Ceiling*. With the rectangle tool of the *Draw* panel "sketch a
+   closed loop that defines the ceiling boundary", about 2 × 2 m, and *Finish Edit Mode*. Select it and read its
+   *Area*; then delete it, so that the file has one ceiling.
    Create a Ceiling: https://example.invalid/removed-link
    Ceiling Instance Properties: https://example.invalid/removed-link
 

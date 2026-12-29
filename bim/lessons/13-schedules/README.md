@@ -14,7 +14,7 @@ learn.compu.tr'nin BIM yolunun bir dersi (Diátaxis). A lesson of the BIM path o
 Objectives: 3.4.a (door and window schedules), 3.4.b (fields, filters, sorting/grouping, itemize or not), 3.4.c (enter
 and change data in a schedule). Prerequisite: lesson 01 (doors, windows, types); lesson 11 exported a first schedule.
 
-- **sources.md**: rows A2, A215, A218–A220, A252–A257; B2; UNVERIFIED (D).
+- **sources.md**: rows A2, A215, A218–A220, A252–A257, A270; B2; UNVERIFIED (D).
 - **expect.json** (`MIRROR_13` of bim/public/app/check/checks-p2a-b.js), **check.mjs** (`node check.mjs file.txt
   [tr|en]`), **fixtures/mirror-13-doors-pass.txt**, **fixtures/mirror-13-windows-pass.txt** (hand-written: no schedule
   exported by BimApp has been checked yet; bim/tests/lesson-p2a-b-checks.test.mjs derives failing variants from them).

@@ -18,8 +18,8 @@ Kısa tarifler. Neden böyle olduğu 4-aciklama.md'de, bütün parametreler 3-ba
    düzenleyici**'de: **Çoğalt**, yeni bir ad, **Tamam** (aile içinde ad tektir).
 2. **Katmanlar** sekmesi: **Katman ekle**, **Yukarı** / **Aşağı**, her satıra işlev, malzeme, kalınlık; çekirdek
    katmanları bitişik olsun.
-3. **Uygula**. Çoğaltmak seçili elemanın tipini değiştirmez; değiştirmek istiyorsanız düzenleyicideki **Yeni tipi
-   seçili elemanlara ver** kutusunu açın ya da elemanın **Tip** seçicisinden yeni tipi seçin.
+3. **Uygula**. Ailenin elemanları seçiliyse yeni tipi alırlar: **Çoğalt**'tan sonra **Yeni tipi seçili elemanlara
+   ver** işaretli gelir. Tiplerini korumak için **Uygula**'dan önce işareti kaldırın.
 
 Kaydedilmezse: zar dışındaki her katman en az 0,4 cm, zar tam 0 cm, çekirdek boş değil ve çekirdek katmanları 0'dan
 kalın olmalı; işlev sırası çekirdekten yüzlere doğru yükselmemeli.
@@ -31,7 +31,7 @@ kalın olmalı; işlev sırası çekirdekten yüzlere doğru yükselmemeli.
 - **Birkaçı, başka bir değerle:** tipi çoğaltın, değeri yeni tipte değiştirin, o elemanları seçip tiplerini yeni tipe
   çevirin.
 
-Bir değer **Tip parametreleri** bloğundaysa örnek başına değiştirilemez; bu bilinçli bir sınırdır.
+Bir değer **Tip parametreleri** bloğundaysa örnek başına değiştirilemez (nedeni: 4-aciklama.md).
 
 ## Planı olmayan bir referans seviyesi eklemek
 

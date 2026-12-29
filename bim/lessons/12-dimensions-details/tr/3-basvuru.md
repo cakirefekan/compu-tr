@@ -53,8 +53,13 @@ kuralımız). BimApp kısıtlar "non-view specific elements"tir (A234) ve bir ç
 |---|---|---|
 | başvuru eklemek | **Uzatma çizgileri** › **Ekle** | *Edit Witness Lines* (A238) |
 | başvuru kaldırmak | **Uzatma çizgileri** › **Sil** | *Delete Witness Line* (A240) |
-| başka bir eleman | **Uzatma çizgileri** › **Taşı** | *Move Witness Line* (A239) |
-| duvarın ekseni ya da yüzü | uzatma çizgisi taşınırken Tab | denetime sol tık (A239) |
+| başka bir eleman | **Uzatma çizgileri** › **Taşı** ya da uzatma çizgisinin ortasındaki daireyi başka bir başvuruya sürükleyin | *Move Witness Line*; denetimi sürüklemek (A239) |
+| duvarın ekseni ya da yüzü | uzatma çizgisi taşınırken Tab ya da dairesine tıklamak: eksen → iç yüz → dış yüz (özelliklerde **çevir** de) | denetime sol tık (A239) |
+| yazının yeri | bir parçanın yazısının altındaki kareyi sürükleyin; özelliklerde **Ölçü yazılarını yerine koy**; gösterge çizgisi çizilmez | yazının altındaki tutamağı sürükleyin; *Reset Dimension Text Position* (A290) |
+
+BimApp (A239, 2026 sayfası): "Drag the witness line to the element to be referenced."; bir duvarın uzatma çizgisi
+denetimine sol tık "toggles the reference point among the centerline, the interior face, and the exterior face"
+(eksen, iç yüz ve dış yüz arasında geçer). Ölçü yazısı (A290): yazının altındaki mavi tutamakla "drag the text to a new location."; geri koymak için "Click Reset Dimension Text Position."
 
 ## Ayrıntı öğeleri (hepsi bir görünüme aittir)
 

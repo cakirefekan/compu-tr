@@ -68,7 +68,7 @@ test("options are shown shuffled, the same way for the same seed; topics are not
 });
 
 test("lesson 14's right answers are not given away by their length", () => {
-  // (the facts review's cue: the right option the longest; lessons 01-13 are older and not held to this yet)
+  // (the facts review's cue: the right option the longest; every bank, lessons 01-13 too, is held to this in length-cue.test.mjs)
   const l14 = BANK.questions.filter(x => x.lesson === "14-sheets");
   for (const lang of ["en", "tr"]) {
     const clear = l14.filter(x => { const o = x.options[lang], a = o[x.answer].length; return a > 1.15 * Math.max(...o.filter((_, i) => i !== x.answer).map(s => s.length)); });

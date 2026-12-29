@@ -48,8 +48,12 @@ korkuluklar (ilk ya da son parça), yalıtım.
 ## Kurallar
 
 - Kırp/uzat elemanların sonsuz çizgileri üzerinde çalışır: bir uç kesişme noktasına gider; tıklanan parça kalır
-  (A101). BimApp birden çok elemanı bir kutuyla da kırpar ve kutunun başladığı yandaki parçaları bırakır (A101);
-  bu araç onları tek tek tıklayarak alır. Kırpılan ya da uzatılan bir duvarın kapı ve pencereleri plandaki yerlerinde
+  (A101). BimApp birden çok elemanı bir kutuyla da kırpar ("Draw a selection box around the elements to trim or
+  extend."): sağdan sola çizilen kutuda "the elements do not have to be contained in the box to be selected" (eleman
+  kutunun içinde olmasa da seçilir); soldan sağa yalnız kutunun içindekiler alınır; "where you click to begin the
+  selection, are retained" (kutuya başlanan yandaki parçalar kalır) (A146). Bu araç da **Kırp/Uzat ▸ çok** ile böyle yapar: sınırdan sonra ögelere tek tek tıklayın ya da boş bir
+  yerden kutu çekin (soldan sağa: içindekiler; sağdan sola: değdikleri; kutunun başladığı taraf kalır). Yay duvarlar
+  reddedilir. Kırpılan ya da uzatılan bir duvarın kapı ve pencereleri plandaki yerlerinde
   kalır (bizim kuralımız).
 - Hizala: hedef, başvurunun dikmesi boyunca kayar; bir duvar ucu duvarı uzatır ya da kısaltır, bir duvar çizgisi onu
   taşır (A102).

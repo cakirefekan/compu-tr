@@ -38,6 +38,10 @@ all three.
 | A218 | Export a Schedule | https://example.invalid/removed-link | "One row: only the bottom column header exports." | File › Export › Reports › Schedule; Field delimiter tabs, spaces, commas, semi-colons; Text qualifier single or double quote or none; group headers, footers, blank lines; saved as delimited text |
 | A219 | Create a Schedule or Quantity | https://example.invalid/removed-link | "Select a component from the category list." | View tab › Create › Schedules › Schedule/Quantities; Schedule building components; then Schedule Properties |
 | A220 | Select Fields for a Schedule | https://example.invalid/removed-link | "shows the order in which they appear in the schedule." | Available Fields to Scheduled Fields (the fields of the two schedules the mirror task exports) |
+| A280 | Create Sequential Tags for Doors or Windows (opened 2026-12-29) | https://example.invalid/removed-link | "The tags automatically number based on the Mark parameter for doors and windows." / "change the tag from Type Mark to Mark." | door tags number by Mark; a window tag starts on Type Mark and is switched (tutorial §6, reference) |
+| A281 | Model Versus Annotation Elements - Essential Skill (opened 2026-12-29) | https://example.invalid/removed-link | "visible only in the view in which you place it." | a text note belongs to its view (explanation) |
+| A282 | IFC Export Setup Options (opened 2026-12-29) | https://example.invalid/removed-link | Export 2D plan view elements: "include 2D elements supported by IFC export (notes and filled regions)." | BimApp writes notes to IFC only when asked (explanation, README); whether it writes tags, dimensions or sheets is not on the page |
+| A283 | Video: Add Notes (Getting Started tutorial, opened 2026-12-29) | https://example.invalid/removed-link | "Like dimensions, text notes are view-specific annotation objects." | text notes are view-specific (reference; part D bullet settled) |
 
 ## B. Exam objectives
 
@@ -55,7 +59,7 @@ None: the lesson's exports are a PDF and two schedule text files. Annotation is 
 - BimApp list of fonts beyond "The default font is Arial" (A204).
 - The names of BimApp default text types and door tag families: the mirror task says "a text type" and "a door tag",
   and has the student duplicate and name the text type.
-- Whether a text note is called view-specific on a 2026 page (dimensions and detail lines are: lesson 12, A221, A242).
+- (Settled on 2026-12-29, A283 and A281: text notes are view-specific on 2026 pages.)
 - That the default room tag's number (or name) is an editable label: the page says only "if a parameter in the tag's
   label is editable" (A213). The mirror task says what to do if clicking the tag does not let you type.
 - Which work plane model text takes in a floor plan: the page says to set the work plane first (A207); the mirror task

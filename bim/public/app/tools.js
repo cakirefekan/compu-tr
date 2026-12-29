@@ -22,6 +22,7 @@ import { S, project, attempt, notify, select, emit } from "./ui/state.js";
 import { t } from "./i18n.js";
 import { parseLength } from "../core/units.js";
 import { arcThrough, arcByRadius, loopFromLines, constrainOrtho } from "./sketch.js";
+import { pathOf, arcMid, bulgeThrough } from "./geom/arc.js";
 import * as VM from "./views/model.js";
 import * as X from "./modify.js";
 import { effective } from "./views/effective.js";
@@ -88,7 +89,7 @@ export function registerHandles(fn) { HANDLES.push(fn); }
 const onSheet = () => !!(S.sheet && !S.active);
 export function createTools(plan, { setHint, openTagAll }) {
   let pts = [], hover = null, typed = "", picked = new Set(), last = null, inside = false;   // inside: the pointer is over the plan (Tab belongs to the page otherwise)
-  let arcEnd = null, lines = [], chainHover = null, single = false, cycle = 0, cycleKey = "", drag = null, shiftHeld = false;
+  let arcEnd = null, lines = [], chainHover = null, single = false, cycle = 0, cycleKey = "", drag = null, shiftHeld = false, boxDrag = null;
   const svg = plan.svg;
   const reset = () => { pts = []; typed = ""; picked = new Set(); arcEnd = null; lines = []; chainHover = null; single = false; pick2 = null; AT.cancel(); draw(); };
   const AT = createAnnot(plan, { typeToPlace, openTagAll: () => openTagAll && openTagAll(), last: () => last });
@@ -112,7 +113,7 @@ export function createTools(plan, { setHint, openTagAll }) {
       if (e.id === exclude) continue;
       const g = e.geom || {}, v = V(e.id);
       switch (e.category) {
-        case "wall": { const eg = ev.geom(e.id); if (!eg.plan.outline || v.baseConstraint !== S.level && !(eg.zb <= z + 120 && z + 120 < eg.zmax)) break; cand.push(g.a, g.b, G.lerp(g.a, g.b, 0.5)); break; }
+        case "wall": { const eg = ev.geom(e.id); if (!eg.plan.outline || v.baseConstraint !== S.level && !(eg.zb <= z + 120 && z + 120 < eg.zmax)) break; cand.push(g.a, g.b, arcMid(g.a, g.b, g.bulge)); break; }
         case "floor": case "ceiling": if (v.level === S.level && g.loop) cand.push(...g.loop); break;
         case "roof": if (v.baseLevel === S.level && g.edges) cand.push(...g.edges.map(x => x.a)); break;
         case "railing": if (v.level === S.level && g.path) cand.push(...g.path); break;
@@ -161,8 +162,9 @@ export function createTools(plan, { setHint, openTagAll }) {
     const p = project(), ev = S.ev, z = M.elevationOf(p, S.level), zc = z + 120; let best = null;
     for (const w of M.elementsOf(p, "wall")) {
       const g = ev.geom(w.id); if (!g.plan.outline || !((g.zb <= zc && zc < g.zmax) || (below && reachesUp(g, z)))) continue;
-      if (!G.inside(q, g.plan.outline) && G.segDist(q, w.geom.a, w.geom.b) > g.frame.W / 2 + plan.px(6)) continue;
-      const d = G.segDist(q, w.geom.a, w.geom.b); if (!best || d < best.d) best = { w, d, t: G.dot(G.sub(q, w.geom.a), g.frame.u), F: g.frame };
+      const nr = g.frame.near(q);
+      if (!G.inside(q, g.plan.outline) && nr.d > g.frame.W / 2 + plan.px(6)) continue;
+      const d = nr.d; if (!best || d < best.d) best = { w, d, t: w.geom.bulge ? nr.t : G.dot(G.sub(q, w.geom.a), g.frame.u), F: g.frame };
     }
     return best;
   }
@@ -267,7 +269,9 @@ export function createTools(plan, { setHint, openTagAll }) {
     arcEnd = null;
     if (tool === "wall") {
       const type = typeToPlace(p, "wall"), up = above(p, lv), values = { ...(up ? { topConstraint: up.id } : {}), ...(S.locationLine && S.locationLine !== "wallCenter" ? { locationLine: S.locationLine } : {}) }, made = [];
-      const ok = attempt(r => { let a = pts.at(-1), id; for (const b of list) { [r, id] = M.addWall(r, { type, a, b, level: lv, values }); made.push(id); a = b; } return r; }, { select: made });
+      // (O-T, behaviour-map §34 T4) one true arc wall from the last point to the arc's end
+      const a0 = pts.at(-1), b0 = list.at(-1), bulge = list.length > 1 ? bulgeThrough(a0, b0, list[0]) : null;
+      const ok = attempt(r => { let id; [r, id] = M.addWall(r, { type, a: a0, b: b0, level: lv, values, bulge: bulge || 0 }); made.push(id); return r; }, { select: made });
       if (!ok) return;
       const B = list.at(-1);
       if (G.dist(B, pts[0]) < 1 && pts.length > 1) pts = []; else pts.push(...list);
@@ -389,7 +393,8 @@ export function createTools(plan, { setHint, openTagAll }) {
         if (!S.sel.length) { notify(t("ui.hint.needSelection"), "error"); return; }
         if (!pts.length) { pts = [q]; break; }
         const a = pts[0]; pts = [];
-        if (tool === "move") attempt(r => M.move(r, S.sel, G.sub(q, a)));
+        // (O-T, behaviour-map §34 U30: without Disjoin, moved walls keep their joins with the walls left in place)
+        if (tool === "move") attempt(r => (opt().disjoin ? M.move(r, S.sel, G.sub(q, a)) : M.moveJoined(r, S.sel, G.sub(q, a))));
         else if (tool === "copy") attempt(r => M.copy(r, S.sel, G.sub(q, a)), (out) => ({ select: out[1] }));
         else { const deg = Math.round(Math.atan2(q[1] - a[1], q[0] - a[0]) * 180 / Math.PI / 5) * 5; if (deg) attempt(r => M.rotate(r, S.sel, a, deg)); }
         break;
@@ -401,6 +406,11 @@ export function createTools(plan, { setHint, openTagAll }) {
   const opt = () => (S.opts = S.opts || { dist: 200, copy: false, chain: false, mirrorCopy: true, gap: 2, count: 3, moveTo: "second", angle: 360, factor: 2, pasteLevels: [], pasteViews: [], lock: false });
   // the linear element nearest a point of the active view (walls, separation lines, grids, two-point railings, and
   // the view's own detail lines)
+  // (O-T) the linear elements the active view shows, as linearAt takes them (for Trim/Extend multiple's box)
+  function linearIds() {
+    const p = project(), host = VM.annotHost(p, S.view);
+    return p.elements.filter(e => { const L = X.linearOf(e); if (!L || !L.get(e)) return false; if (e.geom.view ? e.geom.view !== host : !planLike()) return false; return !!e.geom.view || e.category === "grid" || onLevel(e); }).map(e => e.id);
+  }
   function linearAt(q) {
     const p = project(), tol = plan.px(8), host = VM.annotHost(p, S.view); let best = null;
     for (const e of p.elements) {
@@ -549,7 +559,13 @@ export function createTools(plan, { setHint, openTagAll }) {
     }
     // a level in a section or an elevation: dragged up or down, it sets the level's elevation (§3.7)
     if (c === "level") { const e = effOf(); if (!e || !e.section) return []; const fr = plan.drawing && plan.drawing(); const u1 = fr ? fr.extent[2] : 0; return [{ q: [u1, el.values.elevation], ref: [u1 - 100, el.values.elevation], shape: (q) => ({ elevation: Math.round(q[1]) }) }]; }
-    if (["wall", "stair", "ramp", "separation", "grid"].includes(c)) return [{ q: g.a, ref: g.b, shape: (q) => ({ a: q }) }, { q: g.b, ref: g.a, shape: (q) => ({ b: q }) }];
+    // (O-T, behaviour-map §34 U30) a wall also has a control in its middle that drags the whole wall (M.dragWall:
+    // at right angles to itself while an end is joined to a wall left in place; Shift held frees it)
+    // (an arc wall: the middle of its arc is a handle too, dragged it sets the bulge; the move control sits on the arc,
+    // a quarter of its length from the start, so it is on the wall and apart from the bulge handle)
+    if (c === "wall") return [{ q: g.a, ref: g.b, shape: (q) => ({ a: q }) }, { q: g.b, ref: g.a, shape: (q) => ({ b: q }) }, { q: g.bulge ? (() => { const P = pathOf(g); return P.at(P.L / 4); })() : G.lerp(g.a, g.b, 0.5), wallMove: true },
+      ...(g.bulge ? [{ q: arcMid(g.a, g.b, g.bulge), mid: true, shape: (q) => ({ bulge: bulgeThrough(g.a, g.b, q) || 0 }) }] : [])];
+    if (["stair", "ramp", "separation", "grid"].includes(c)) return [{ q: g.a, ref: g.b, shape: (q) => ({ a: q }) }, { q: g.b, ref: g.a, shape: (q) => ({ b: q }) }];
     if (c === "column" || c === "component") return [{ q: g.at, shape: (q) => ({ at: q }) }];
     if (c === "room") return [{ q: g.point, shape: (q) => ({ point: q }) }];
     if (c === "railing" && g.host) return [];
@@ -584,6 +600,7 @@ export function createTools(plan, { setHint, openTagAll }) {
     if (g.edges && el.category === "roof") return { d: ring(g.edges.map(x => x.a)) };
     if (el.category === "floor" || el.category === "ceiling" || el.category === "opening") return { d: ring(g.loop) };
     if (g.path) return { d: line(g.path) };
+    if (g.a && g.b && el.category === "wall" && g.bulge) { const P = pathOf(g), n = Math.max(2, Math.ceil(P.L / 20)); return { d: line(Array.from({ length: n + 1 }, (_, i) => P.at(P.L * i / n))) }; }
     if (g.a && g.b) return { d: line([g.a, g.b]) };
     return null;
   }
@@ -631,21 +648,28 @@ export function createTools(plan, { setHint, openTagAll }) {
     // the selected element's handles, and the shape being dragged
     const el = selectedOne();
     if (el) {
-      if (drag && drag.q) { const sl = shapeLines(el, drag.h.shape(drag.q)); if (sl) nodes.push(s("path", { d: sl.d, class: "sketch", "data-preview": "drag" })); dot(drag.q, drag.kind === "point" || drag.kind === "online" ? "snap hit" : "snap"); }
+      if (drag && drag.q && drag.h.wallMove) {
+        // (the dragged wall and the neighbours that follow it, as the kernel would leave them)
+        try { const q = M.dragWall(project(), el.id, G.sub(drag.q, drag.h.q), { free: drag.free }), before = project();
+          for (const w of M.elementsOf(q, "wall")) { const o = M.element(before, w.id); if (o && (o.geom.a !== w.geom.a || o.geom.b !== w.geom.b)) { const sl = shapeLines(w, {}); if (sl) nodes.push(s("path", { d: sl.d, class: "sketch", "data-preview": "drag" })); } } } catch { /* refused: nothing drawn */ }
+      }
+      if (drag && drag.q) { const sl = drag.h.shape ? shapeLines(el, drag.h.shape(drag.q)) : null; if (sl) nodes.push(s("path", { d: sl.d, class: "sketch", "data-preview": "drag" })); dot(drag.q, drag.kind === "point" || drag.kind === "online" ? "snap hit" : "snap"); }
       const r = plan.px(4.5);
       handles(el).forEach((hd, i) => {
         if (drag && drag.i === i) return;
-        nodes.push(hd.mid ? s("circle", { cx: hd.q[0], cy: -hd.q[1], r, class: "handle mid", "data-handle": i })
-          : s("rect", { x: hd.q[0] - r, y: -hd.q[1] - r, width: 2 * r, height: 2 * r, class: "handle", "data-handle": i }));
+        nodes.push(hd.mid ? s("circle", { cx: hd.q[0], cy: -hd.q[1], r, class: "handle mid" + (hd.witness !== undefined ? " witness" : ""), "data-handle": i })
+          : hd.wallMove ? s("path", { d: `M${hd.q[0] - r * 1.4} ${-hd.q[1]}L${hd.q[0]} ${-hd.q[1] - r * 1.4}L${hd.q[0] + r * 1.4} ${-hd.q[1]}L${hd.q[0]} ${-hd.q[1] + r * 1.4}Z`, class: "handle move", "data-handle": i, "data-move-handle": "1" })
+          : s("rect", { x: hd.q[0] - r, y: -hd.q[1] - r, width: 2 * r, height: 2 * r, class: "handle" + (hd.text !== undefined ? " text" : ""), "data-handle": i }));
       });
     }
+    if (boxDrag && boxDrag.moved) { const a = boxDrag.start, b = boxDrag.q; nodes.push(s("path", { d: ring([a, [b[0], a[1]], b, [a[0], b[1]]]), class: "sketch" + (b[0] > a[0] ? "" : " crossing"), "data-preview": "trimbox" })); }
     if (AT.owns(tool)) nodes.push(...AT.preview(tool, mode, hover));
     plan.preview(nodes);
     let step = pts.length || pick2 ? "next" : "first";
     let text = AT.owns(tool) ? AT.hint(tool, mode) : t(`hint.${tool}${mode ? "." + mode : ""}.${step}`, {});
     if (tool === "ramp" && mode === "boundary" && pts.length === 2) text = t("hint.ramp.boundary.third");
     if (arcing) text = t(arcEnd ? "hint.arc.through" : "hint.arc.end");
-    if (tool === "select" && el && handles(el).length) text = t("hint.select.handles");
+    if (tool === "select" && el && handles(el).length) text = t(el.category === "wall" ? "hint.select.wall" : el.category === "dimension" ? "hint.select.dim" : "hint.select.handles");
     const extra = [];
     if (hover && hover.choices > 1 && tool !== "select") extra.push(t("ui.tabSnaps", { n: hover.choices }));
     setHint(text + (extra.length ? "   " + extra.join("  ") : "") + (typed ? "   " + t("ui.typed", { value: typed }) : ""), drag ? drag.q : hover && hover.q);
@@ -654,9 +678,10 @@ export function createTools(plan, { setHint, openTagAll }) {
   svg.addEventListener("pointermove", (e) => {
     inside = true;
     const raw = plan.toModel(e.clientX, e.clientY);
+    if (boxDrag) { boxDrag.q = raw; boxDrag.moved = boxDrag.moved || G.dist(raw, boxDrag.start) > plan.px(4); last = raw; draw(); return; }
     if (drag) {
       const sn = snap(raw, false, { exclude: drag.id, ref: drag.h.ref, shift: e.shiftKey || shiftHeld });
-      drag.q = sn.q; drag.kind = sn.kind; drag.moved = drag.moved || G.dist(raw, drag.start) > plan.px(2); last = raw; draw(); return;
+      drag.q = sn.q; drag.kind = sn.kind; drag.free = e.shiftKey || shiftHeld; drag.moved = drag.moved || G.dist(raw, drag.start) > plan.px(2); last = raw; draw(); return;
     }
     const onWall = S.tool === "door" || S.tool === "window" || S.tool === "opening";
     const ref = S.arc && arcEnd ? null : pts.at(-1);
@@ -679,15 +704,33 @@ export function createTools(plan, { setHint, openTagAll }) {
       try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
       draw(); return;
     }
+    // (O-T, behaviour-map §34 T3) Trim/Extend multiple, once the boundary is picked: a press away from any linear
+    // element starts a selection box
+    if (S.tool === "trim" && modeOf("trim") === "multiple" && pick2 && pick2.boundary && !linearAt(raw)) {
+      boxDrag = { start: raw, q: raw, moved: false };
+      try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
+      return;
+    }
     const shift = e.shiftKey || shiftHeld, ref = S.arc && arcEnd ? null : pts.at(-1);
     const sn = ["select", "room", "door", "window", "opening", ...NO_SNAP].includes(S.tool) ? { q: raw } : snap(raw, false, { ref, shift: S.tool === "select" ? false : shift });
     hover = sn; typed = "";
     click(sn.q, { id: idAt(e), raw, shiftKey: e.shiftKey, metaKey: e.metaKey, ctrlKey: e.ctrlKey });
   });
   svg.addEventListener("pointerup", () => {
+    if (boxDrag) {
+      const b = boxDrag; boxDrag = null;
+      // left to right: only what lies wholly in the box; right to left: everything it touches; the side where the
+      // box started is kept
+      if (b.moved) attempt(r => X.trimExtend(r, S.ev, { mode: "multiple", boundary: pick2.boundary, box: [b.start, b.q], start: b.start, inside: b.q[0] > b.start[0], among: linearIds() }));
+      else notify(t("ui.hint.needLinear"), "error");
+      draw(); return;
+    }
     if (!drag) return;
     const d = drag; drag = null;
     const el = M.element(project(), d.id);
+    // (a control that is clicked or dropped, not reshaped: a dimension's witness line, O-T)
+    if (el && d.h.wallMove) { if (d.moved && d.q) attempt(r => M.dragWall(r, d.id, G.sub(d.q, d.h.q), { free: d.free })); draw(); return; }
+    if (el && (d.h.click || d.h.drop)) { if (!d.moved && d.h.click) d.h.click(); else if (d.moved && d.q && d.h.drop) d.h.drop([d.q[0], d.q[1]]); draw(); return; }
     if (el && d.moved && d.q && (d.h.mid || G.dist(d.q, d.h.q) > 0.01)) {
       const sh = d.h.shape([d.q[0], d.q[1]]);
       if (el.category === "level") attempt(r => M.setParamMoving(r, d.id, "elevation", sh.elevation));
@@ -708,6 +751,7 @@ export function createTools(plan, { setHint, openTagAll }) {
     if (e.key === "Shift") { shiftHeld = true; return false; }
     if (e.key === "Tab") return tab(e);
     if (S.tool === "select") { if (e.key === "Escape" && (chainHover || drag)) { chainHover = null; drag = null; draw(); return true; } return false; }
+    if (e.key === "Escape" && boxDrag) { boxDrag = null; draw(); return true; }
     if (e.key === "Escape") { if (arcEnd) { arcEnd = null; draw(); } else if (pts.length || picked.size || typed || lines.length || pick2 || AT.busy()) reset(); else setTool("select"); return true; }
     if (e.key === "Enter") {
       if (pts.length && S.tool === "array" && modeOf("array") === "radial") {   // the angle after the centre (Enter alone: the Angle option)

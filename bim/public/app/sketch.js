@@ -3,8 +3,8 @@
 //   arcByRadius(A, B, r, toward) the shorter arc from A to B of radius r that bulges toward the point `toward`
 //   loopFromLines(lines)         a closed boundary from picked lines: line i meets line i+1 (the last meets the first)
 //   constrainOrtho(q, ref)       q moved onto the horizontal or the vertical through ref (whichever is nearer)
-// Arcs are kept as straight pieces (at most STEP_DEG degrees each): the kernel's walls, boundaries and paths are
-// straight, so a curved wall is a chain of short straight walls (bim/README.md, not done: true curves).
+// Arcs are kept as straight pieces (at most STEP_DEG degrees each) in boundaries and paths; a wall drawn with the
+// Arc box is one true arc wall (O-T: tools.js takes the arc's bulge from these points, geom/arc.js).
 import * as G from "./geom/util.js";
 
 export const STEP_DEG = 15;

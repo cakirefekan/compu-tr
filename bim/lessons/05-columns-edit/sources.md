@@ -28,6 +28,11 @@ number.
 | A62 | Copy Elements with the Copy Tool | https://example.invalid/removed-link | "Click to place the copy or enter a value for the listening dimension." / "To place multiple copies, on the contextual tab of the Ribbon, select Multiple." | Copy, Multiple, Esc |
 | A63 | Rotate Elements | https://example.invalid/removed-link | "Click to specify the start ray of rotation." / "Specify the angle of rotation, and press Enter." | centre of rotation, start/end ray, Angle, Copy option |
 | A64 | Move Elements with the Move Tool | https://example.invalid/removed-link | "type a value for the distance to move the element, and press Enter" | Move, Constrain, Disjoin |
+| A65 | Undo an Action (opened 2026-12-29) | https://example.invalid/removed-link | "use the keyboard shortcut Ctrl+Z to undo actions one at a time." | undo in the mirror task (part D bullet settled) |
+| A66 | Move Elements by Dragging (opened 2026-12-29) | https://example.invalid/removed-link | "to keep the joined end from extending or shrinking." / "press and hold Shift while dragging the element." | dragging a wall joined to an unselected wall (reference) |
+| A67 | Move End-joined Elements (opened 2026-12-29) | https://example.invalid/removed-link | "Unselected elements that are part of a join detach from the join" | Drag Wall End (reference) |
+| A68 | Move Elements with the Move Tool (same page as A64, read again on 2026-12-29) | https://example.invalid/removed-link | "Click Disjoin to break the association between the selection and other elements before moving." | Disjoin (reference) |
+| A69 | Rotate Elements (same page as A63, read again on 2026-12-29) | https://example.invalid/removed-link | "Press the Spacebar to rotate the element clockwise in 90 degree increments." (under Rotate During Placement) | the Spacebar while placing (reference); the direction of a typed Rotate angle stays unverified |
 
 ## B. Exam objectives
 
@@ -61,7 +66,7 @@ ifccheck.js (units, storeys, types, property sets).
 - How BimApp writes a column's body, placement and rotation to IFC4 (extrusion, mapped item, profile): the checker
   reads several forms, and the turn, section and height checks are warnings.
 - Whether BimApp exports grids as IfcGrid with the bubble names as AxisTag: a warning only.
-- The keyboard shortcut for undo in BimApp: the mirror task says "undo".
+- (Settled on 2026-12-29, A65: undo is Ctrl+Z in BimApp; the mirror task names it.)
 - The direction of a typed angle in BimApp Rotate (A63, re-opened 2026-12-28, says only "Specify the angle of
   rotation, and press Enter."); the tool turns counter-clockwise for a positive angle, its own rule.
 - Whether BimApp Moves With Grids is on by default for a new column, and how a column on one grid line follows it:

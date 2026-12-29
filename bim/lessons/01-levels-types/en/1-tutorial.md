@@ -93,7 +93,9 @@ must be at least 0.4 cm. Also try taking the structure layer out of the core: th
 > Properties* dialog, a name. Layers are in the wall type's *Structure* property (*Edit* opens the *Edit Assembly*
 > dialog), where layers are inserted, moved up and down and given a function, a material and a thickness. The core is
 > the layers between the two *Core Boundary* rows. BimApp rules: a layer in the core must be thicker than zero, a
-> membrane layer takes no thickness, other layers cannot be thinner than 4 mm.
+> membrane layer takes no thickness, other layers cannot be thinner than 4 mm. After *Duplicate*, "the new type is
+> assigned to the selected element" in BimApp; this tool does the same: when elements of the family are selected,
+> **Give the new type to the selected elements** comes ticked, and you can clear it to keep their type.
 > https://example.invalid/removed-link
 > https://example.invalid/removed-link
 > https://example.invalid/removed-link

@@ -131,7 +131,9 @@ rules (bim/docs/p2a-spec.md §5.3); the Vendor pages opened for this lesson do n
 4. **Witness lines ▸ move**: click the witness line on wall 4, then click wall 5: 1050.
 5. **Witness lines ▸ move** again: click the witness line on wall 2, point at wall 2 and press Tab until its left face
    is lit, click: the reference moves from the wall's centre line to its face, and the value changes by half the
-   wall's thickness (11.5 cm).
+   wall's thickness (11.5 cm). (A shorter way, for later: with the dimension selected, each witness line has a circle
+   in its middle; a click steps a wall reference centre → interior face → exterior face, a drag drops it on another
+   reference. A square under each value drags the text; **Reset dimension text position** puts it back.)
 
 > **In BimApp this is called…** editing witness lines: *Edit Witness Lines*, "Click the element for which you want to
 > add a new witness line"; to remove a reference, "delete their witness lines"; *Move Witness Line* drags it to another

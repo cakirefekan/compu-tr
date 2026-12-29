@@ -28,7 +28,17 @@ One-off, project-specific families do not exist in this tool.
 | Name | I | the level's name | Name |
 | Elevation | I | height above ±0 | Elevation |
 | Building storey | I | a functional storey; written to IFC as a storey (IfcBuildingStorey) | Building Story |
-| Has a plan | I | has its own plan in the project tree | (Make Plan View, when adding a level) |
+| Has a plan | I | has its own floor plan and ceiling plan in the project tree | (Make Plan View, when adding a level) |
+
+Deleting a level: refused while elements are constrained to it; the message lists them. The last level cannot be
+deleted.
+
+> **In BimApp this is called…** *Make Plan View* "is enabled by default", and such a level "has an associated floor plan
+> view and a reflected ceiling plan view", as here. Deleting a level is where BimApp differs: "BimApp also deletes
+> associated views and model elements that are hosted by the level", after a warning that lists them ("You can cancel
+> the deletion request if needed."). This tool refuses instead.
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
 
 ## Grid
 
@@ -56,7 +66,14 @@ One-off, project-specific families do not exist in this tool.
 
 Layer rules: at least one core layer; core layers together and thicker than 0; a membrane exactly 0; other layers at
 least 0.4 cm; the function order (structure, substrate, thermal / air, finish 1, finish 2) does not go back from the
-core towards either face.
+core towards either face. In this tool a layer's priority is its function's place in that order.
+
+> **In BimApp this is called…** The same six functions (Structure, Substrate, Thermal/Air Layer, Membrane Layer,
+> Finish 1, Finish 2) are listed on a 2026 page; Structure is "Layer that supports the remainder of the wall, floor, or
+> roof." New in BimApp 2026: "The layer function and layer priority are no longer defined in a single setting."; the
+> priority can be changed apart from the function. This tool keeps the two tied.
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
 
 ## Floor
 
@@ -94,8 +111,9 @@ Doors and windows are hosted by a wall; they cut an opening in it and move with 
 - A type value changes **every** instance of the type; an instance value only that instance.
 - The properties panel shows type and instance in separate blocks. The type block is not edited there: **Edit type**.
 - Read-only values are computed; they cannot be typed and take no formula.
-- **Duplicate** copies every type value (layers included) under a new name; it does not switch the selected element
-  to the new type.
+- **Duplicate** copies every type value (layers included) under a new name. When elements of the family are
+  selected, **Give the new type to the selected elements** comes ticked and **Apply** gives them the new type; clear
+  it to keep their type. (As in BimApp: "the new type is assigned to the selected element", sources.md A74.)
 - A type cannot be deleted while elements use it, or when it is the family's last type.
 
 ## The formula language

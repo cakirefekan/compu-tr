@@ -8,6 +8,7 @@ import { compile, order, deps as depsOf, parse, FormulaError, RESERVED } from ".
 import { t, say, LANGS } from "./i18n.js";
 import { namesOf, typeValues, instanceValues, planOf } from "./resolve.js";
 import * as G from "./geom/util.js";
+import { pathOf, arcOf, sweepOk } from "./geom/arc.js";
 import * as VM from "./views/model.js";
 export { VM };
 
@@ -181,7 +182,7 @@ function insertsFit(p, typeId) {
   for (const e of p.elements) {
     if (e.type !== typeId || !e.geom || !e.geom.host || e.geom.t === undefined || e.geom.view) continue;
     const w = element(p, e.geom.host); if (!w || !w.geom.a) continue;
-    const L = G.dist(w.geom.a, w.geom.b), width = insertWidth(p, e);
+    const L = wallLength(w), width = insertWidth(p, e);
     if (width > L + 1e-9) fail("WALL_TOO_SHORT", { length: L, width });
   }
   return p;
@@ -437,11 +438,18 @@ function place(p, x, category, values, geom) {
   return [{ ...p, elements: [...p.elements, { id, category, family: x.fam.id, type: x.type.id, values, geom }] }, id];
 }
 function sketch(loop) { const why = G.loopProblem(loop); if (why) fail(why); return G.ccw(loop.map(q => [q[0], q[1]])); }
-export function addWall(p, { type: ty = firstType(p, "wall"), a, b, level, values = {} } = {}) {
+// (O-T, behaviour-map §34 T4) bulge: a true arc wall (geom/arc.js), the signed distance from the chord's middle to the
+// arc's middle, positive on the left of a → b; 0 or absent: straight
+export function addWall(p, { type: ty = firstType(p, "wall"), a, b, level, values = {}, bulge = 0 } = {}) {
   const x = typeFor(p, ty, ["wall"]);
   if (!pt(a) || !pt(b) || G.dist(a, b) < 1) fail("TOO_SHORT");
-  return place(p, x, "wall", { baseConstraint: levelFor(p, level), ...values }, { a: [a[0], a[1]], b: [b[0], b[1]], flip: false });
+  if (!Number.isFinite(bulge)) fail("KIND", { param: "bulge" });
+  if (!sweepOk(a, b, bulge)) fail("ARC_SWEEP");
+  return place(p, x, "wall", { baseConstraint: levelFor(p, level), ...values }, { a: [a[0], a[1]], b: [b[0], b[1]], flip: false, ...(Math.abs(bulge) >= 0.01 ? { bulge } : {}) });
 }
+// a wall's length along its location line (an arc's length for an arc wall); a door's t slid by d in the plan
+export const wallLength = (w) => pathOf(w.geom).L;
+const slideT = (w, t, d) => { if (!w.geom.bulge) return t + G.dot(d, G.unit(G.sub(w.geom.b, w.geom.a))); const P = pathOf(w.geom); return P.nearest(G.add(P.at(t), d)).t; };
 export function addFloor(p, { type: ty = firstType(p, "floor"), loop, level, values = {} } = {}) {
   const x = typeFor(p, ty, ["floor"]);
   return place(p, x, "floor", { level: levelFor(p, level), ...values }, { loop: sketch(loop) });
@@ -470,6 +478,7 @@ function roofEdges(edges) {
 // the edges of a roof over picked walls (the walls' outer finish faces, or their outer core faces with extendToCore)
 export function roofFromWalls(p, ev, { wallIds, overhang = 0, slope = 30, extendToCore = false } = {}) {
   const walls = (wallIds || []).map(id => element(p, id)); if (walls.length < 3 || walls.some(w => !w || w.category !== "wall")) fail("SKETCH_OPEN");
+  if (walls.some(w => w.geom.bulge)) fail("ARC_WALL");   // (a roof's edges are straight)
   // the walls in a chain, each one's line along the face that looks out
   const chain = [walls[0]], left_ = walls.slice(1), near = (q, w) => G.dist(q, w.geom.a) < 1 || G.dist(q, w.geom.b) < 1;
   let end = walls[0].geom.b;
@@ -482,7 +491,7 @@ export function roofFromWalls(p, ev, { wallIds, overhang = 0, slope = 30, extend
 }
 function hostFor(p, host) { const w = element(p, host); if (!w || w.category !== "wall") fail("NO_HOST", { id: host }); return w; }
 function clampT(w, width, t) {
-  const L = G.dist(w.geom.a, w.geom.b);
+  const L = wallLength(w);
   if (width > L + 1e-9) fail("WALL_TOO_SHORT", { length: L, width });
   return Math.min(Math.max(Number.isFinite(t) ? t : L / 2, width / 2), L - width / 2);
 }
@@ -606,8 +615,8 @@ function moveOnly(p, ids, d) {
     if (el.category === "level") continue;
     if (el.geom.host && el.geom.t !== undefined) {
       if (sel.has(el.geom.host)) continue;                 // it goes with its wall
-      const w = element(p, el.geom.host), u = G.unit(G.sub(w.geom.b, w.geom.a));
-      out.push({ ...el, geom: { ...el.geom, t: clampT(w, insertWidth(p, el), el.geom.t + G.dot(d, u)) } });
+      const w = element(p, el.geom.host);
+      out.push({ ...el, geom: { ...el.geom, t: clampT(w, insertWidth(p, el), slideT(w, el.geom.t, d)) } });
       continue;
     }
     if (el.geom.host && !el.geom.view) continue;           // a railing on a stair follows it (a tag moves itself)
@@ -635,10 +644,11 @@ export function copy(p, ids, d) {
   const rooms = new Set(elementsOf(p, "room").map(r => r.values.number)), grids = new Set(elementsOf(p, "grid").map(g => g.values.name));
   for (const [id, nid] of map) {
     const el = element(p, id); let values = { ...el.values }, geom;
-    if (el.geom.host && el.geom.t !== undefined && !map.has(el.geom.host)) { const w = element(p, el.geom.host), u = G.unit(G.sub(w.geom.b, w.geom.a)); geom = { ...el.geom, t: clampT(w, insertWidth(p, el), el.geom.t + G.dot(d, u)) }; }
+    if (el.geom.host && el.geom.t !== undefined && !map.has(el.geom.host)) { const w = element(p, el.geom.host); geom = { ...el.geom, t: clampT(w, insertWidth(p, el), slideT(w, el.geom.t, d)) }; }
     else if (el.geom.host && !el.geom.view) geom = { ...el.geom, host: map.get(el.geom.host) ?? el.geom.host };
     else geom = moveGeom(el, q => G.add(q, d));
     for (const k of ["attachTop", "attachBase"]) if (geom[k] && map.has(geom[k])) geom[k] = map.get(geom[k]);
+    if (geom.attachTopAlso) geom.attachTopAlso = geom.attachTopAlso.map(x => map.get(x) ?? x);
     if (el.category === "room") { let n = String(values.number); n = /\d$/.test(n) ? n : n + "1"; while (rooms.has(n)) n = nextName(n); rooms.add(n); values.number = n; }
     if (el.category === "grid") { const n = freeName(grids, nextName(values.name)); grids.add(n); values.name = n; }
     // (a copied door or window takes the next number, behaviour-map §19; other marks are emptied)
@@ -681,7 +691,12 @@ export function remove(p, ids, { unconstrain = false } = {}) {
       const left_ = dependants(p, id).filter(x => !all.has(x)); if (left_.length) fail("IN_USE", { list: left_ });
     }
   }
-  const release = (e) => { if (e.category !== "wall" || !((e.geom.attachTop && all.has(e.geom.attachTop)) || (e.geom.attachBase && all.has(e.geom.attachBase)))) return e; const g = { ...e.geom }; if (all.has(g.attachTop)) delete g.attachTop; if (all.has(g.attachBase)) delete g.attachBase; return { ...e, geom: g }; };
+  const release = (e) => {
+    if (e.category !== "wall" || !(topHosts(e).some(x => all.has(x)) || (e.geom.attachBase && all.has(e.geom.attachBase)))) return e;
+    const g = { ...e.geom }, rest = topHosts(e).filter(x => !all.has(x)); delete g.attachTop; delete g.attachTopAlso;
+    if (rest.length) g.attachTop = rest[0]; if (rest.length > 1) g.attachTopAlso = rest.slice(1);
+    if (all.has(g.attachBase)) delete g.attachBase; return { ...e, geom: g };
+  };
   const trim = (e) => {
     if (e.category !== "dimension" || !e.geom.refs.some(r => all.has(r.el))) return e;
     const keep = e.geom.refs.map((r, i) => !all.has(r.el));
@@ -707,16 +722,32 @@ export function pickNewHost(p, id, wallId, at) {
   const w = hostFor(p, wallId);
   return putElement(p, { ...el, geom: { ...el.geom, host: wallId, t: clampT(w, insertWidth(p, el), at) } });
 }
-export function attach(p, wallId, which, hostId) {
+// (O-T, behaviour-map §34 U49) a wall's top may attach to several floors, ceilings and roofs: {add: true} adds the
+// host to those it has (geom.attachTop the first, geom.attachTopAlso the others); where they overlap the wall the
+// top follows the lowest of them, elsewhere its own top constraint ("only the overlapped part will attach"). The
+// base takes one floor. detach(p, w, which) detaches them all; with a host id, that one only.
+export const topHosts = (w) => (w.geom.attachTop ? [w.geom.attachTop, ...(w.geom.attachTopAlso || [])] : []);
+export function attach(p, wallId, which, hostId, { add = false } = {}) {
   const w = element(p, wallId); if (!w || w.category !== "wall") fail("NO_ELEMENT", { id: wallId });
   const h = element(p, hostId), ok = which === "top" ? ["floor", "roof", "ceiling"] : ["floor"];
   if (which !== "top" && which !== "base") fail("KIND", { param: "which" });
   if (!h || !ok.includes(h.category)) fail("ATTACH_HOST", { id: hostId });
-  return putElement(p, { ...w, geom: { ...w.geom, [which === "top" ? "attachTop" : "attachBase"]: hostId } });
+  if (which === "top" && add && w.geom.attachTop) {
+    const list = topHosts(w); if (list.includes(hostId)) return p;
+    return putElement(p, { ...w, geom: { ...w.geom, attachTopAlso: [...(w.geom.attachTopAlso || []), hostId] } });
+  }
+  const g = { ...w.geom, [which === "top" ? "attachTop" : "attachBase"]: hostId }; if (which === "top") delete g.attachTopAlso;
+  return putElement(p, { ...w, geom: g });
 }
-export function detach(p, wallId, which) {
+export function detach(p, wallId, which, hostId) {
   const w = element(p, wallId); if (!w || w.category !== "wall") fail("NO_ELEMENT", { id: wallId });
-  const g = { ...w.geom }; delete g[which === "top" ? "attachTop" : "attachBase"];
+  const g = { ...w.geom };
+  if (which === "top" && hostId !== undefined) {
+    const rest = topHosts(w).filter(x => x !== hostId); delete g.attachTop; delete g.attachTopAlso;
+    if (rest.length) g.attachTop = rest[0]; if (rest.length > 1) g.attachTopAlso = rest.slice(1);
+    return putElement(p, { ...w, geom: g });
+  }
+  delete g[which === "top" ? "attachTop" : "attachBase"]; if (which === "top") delete g.attachTopAlso;
   return putElement(p, { ...w, geom: g });
 }
 export const isHostedElement = isHosted;
@@ -758,6 +789,134 @@ export function setRoofEdge(p, id, i, change = {}) {
   const edges = el.geom.edges.map((x, j) => (j === i ? next : x)), first = edges.find(x => x.definesSlope);
   return putElement(p, { ...el, values: first ? { ...el.values, slope: first.slope } : el.values, geom: { ...el.geom, edges } });
 }
+// ---------- O-T: straight pieces made one arc wall (behaviour-map §34 T4) ----------
+// Before the tool kept arcs, the Arc box drew a curved wall as a chain of short straight walls; a file from then
+// opens as it was. joinArc makes such a chain one true arc wall: the walls end to end in an open chain, of one type
+// with the same instance values, every corner on one circle (to ARC_TOL cm) and turning one way. The first wall
+// keeps its id and becomes the arc; the doors and windows of the others move onto it, where they were in the plan;
+// the others are deleted (a dimension to them loses that reference).
+const ARC_TOL = 0.5;
+export function joinArc(p, ids) {
+  const walls = [...new Set(ids)].map(id => element(p, id));
+  if (walls.length < 2 || walls.some(w => !w || w.category !== "wall")) fail("ARC_JOIN_CHAIN");
+  refusePinned(p, walls.map(w => w.id));
+  if (walls.some(w => w.type !== walls[0].type || JSON.stringify({ ...w.values, mark: "" }) !== JSON.stringify({ ...walls[0].values, mark: "" }) || w.geom.bulge || !!w.geom.flip !== !!walls[0].geom.flip)) fail("ARC_JOIN_MIXED");
+  // the chain, from the end that meets no other wall of the set
+  const meets = (q, w) => G.dist(q, w.geom.a) < 1 || G.dist(q, w.geom.b) < 1, ends = walls.filter(w => !walls.some(o => o !== w && meets(w.geom.a, o)));
+  if (ends.length !== 1) fail("ARC_JOIN_CHAIN");
+  const cur = ends[0];
+  const chain = [cur], pts = [cur.geom.a, cur.geom.b], rev = [false];
+  while (chain.length < walls.length) {
+    const q = pts.at(-1), nx = walls.filter(w => !chain.includes(w) && meets(q, w));
+    if (nx.length !== 1) fail("ARC_JOIN_CHAIN");
+    const w = nx[0], back = G.dist(q, w.geom.b) < 1; chain.push(w); rev.push(back); pts.push(back ? w.geom.a : w.geom.b);
+  }
+  // (one direction for the walls: a piece drawn the other way round would turn its outer face in)
+  if (rev.some(r => r !== rev[0])) fail("ARC_JOIN_MIXED");
+  const first = pts[0], last = pts.at(-1), midPt = pts[Math.floor(pts.length / 2)];
+  const bulge = bulgeOf(first, last, midPt), A = bulge === null ? null : arcOf(first, last, bulge);
+  if (!A || pts.some(q => Math.abs(G.dist(q, A.c) - A.R) > ARC_TOL)) fail("ARC_JOIN_CIRCLE");
+  if (!sweepOk(first, last, bulge)) fail("ARC_SWEEP");
+  // (the corners in order round the circle, one way)
+  const ang = pts.map(q => { let k = (Math.atan2(q[1] - A.c[1], q[0] - A.c[0]) - A.th0) * A.dir; k = ((k % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return k; });
+  ang[ang.length - 1] = A.sweep;
+  if (ang.some((k, i) => i && k <= ang[i - 1] + 1e-9)) fail("ARC_JOIN_CIRCLE");
+  const keep = chain[0], prev = p;
+  // the doors and windows: their plan places now, then onto the arc
+  const arcWall = { ...keep, geom: { ...keep.geom, a: [first[0], first[1]], b: [last[0], last[1]], bulge } }, P = pathOf(arcWall.geom), guests = [];
+  for (const w of chain) for (const h of hostedBy(p, w.id).filter(x => x.geom.t !== undefined)) guests.push({ ...h, geom: { ...h.geom, host: keep.id, t: P.nearest(pathOf(w.geom).at(h.geom.t)).t } });
+  p = putMany(p, [arcWall, ...guests]);
+  p = remove(p, chain.slice(1).map(w => w.id), { unconstrain: true });
+  return afterMove(p, prev);
+}
+function bulgeOf(a, b, q) {
+  const d = G.dist(a, b); if (d < 1) return null;
+  const s = G.crs(G.sub(b, a), G.sub(q, a)); if (Math.abs(s) / d < 1e-6) return null;
+  const ax = a[0], ay = a[1], bx = b[0], by = b[1], cx = q[0], cy = q[1], D = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+  const a2 = ax * ax + ay * ay, b2 = bx * bx + by * by, c2 = cx * cx + cy * cy;
+  const c = [(a2 * (by - cy) + b2 * (cy - ay) + c2 * (ay - by)) / D, (a2 * (cx - bx) + b2 * (ax - cx) + c2 * (bx - ax)) / D], R = G.dist(c, a);
+  const k = G.dot(G.sub(c, G.lerp(a, b, 0.5)), G.left(G.unit(G.sub(b, a))));
+  return s > 0 ? k + R : k - R;
+}
+// ---------- O-T: walls that keep their joins when they move (behaviour-map §34 U30) ----------
+// A wall dragged in the plan whose end is joined to a wall that is not selected moves only at right angles to itself
+// ("movement is constrained to a direction perpendicular to the selected wall", the help page §34 cites), so that
+// the join holds: each joined end slides along the other wall's line and an end-joined (L) wall's end follows it;
+// free (Shift held) lifts the limit: the wall moves as dragged and the L-joined ends follow it (our rule).
+// moveJoined is the Move tool without Disjoin: the moved walls' unselected neighbours keep their joins in the same
+// way (an L-joined end goes with the moved end, a T-joined end stretches along its own line to the moved wall).
+const JOIN_TOL = 1;
+function wallJoins(p, w, skip) {
+  const out = [];
+  for (const o of elementsOf(p, "wall")) {
+    if (o.id === w.id || skip.has(o.id)) continue;
+    for (const [mine, E] of [["a", w.geom.a], ["b", w.geom.b]]) {
+      if (G.dist(E, o.geom.a) < JOIN_TOL) out.push({ kind: "L", mine, other: o, end: "a" });
+      else if (G.dist(E, o.geom.b) < JOIN_TOL) out.push({ kind: "L", mine, other: o, end: "b" });
+      else if (pathOf(o.geom).nearest(E).d < JOIN_TOL) out.push({ kind: "T", mine, other: o });
+    }
+    // (the other wall's end on this wall's middle: it is joined to this one)
+    const mine = pathOf(w.geom);
+    for (const end of ["a", "b"]) { const P = o.geom[end]; if (G.dist(P, w.geom.a) >= JOIN_TOL && G.dist(P, w.geom.b) >= JOIN_TOL && mine.nearest(P).d < JOIN_TOL) out.push({ kind: "onMe", other: o, end }); }
+  }
+  return out;
+}
+// a wall whose ends become a1 and b1. A straight wall's doors and windows are kept where they are in the plan. An arc
+// wall keeps its turn (its bulge grows or shrinks with the chord, so the new arc is the old one moved, turned and
+// scaled) and its doors and windows keep their share of its length: a move carries them along (our rule)
+function wallTo(p, w, a1, b1) {
+  if (G.dist(a1, b1) < 1) fail("TOO_SHORT");
+  const g = w.geom, a0 = g.a, geom = { ...g, a: [a1[0], a1[1]], b: [b1[0], b1[1]] };
+  if (g.bulge) geom.bulge = g.bulge * G.dist(a1, b1) / G.dist(a0, g.b);
+  const nw = { ...w, geom }, hosted = hostedBy(p, w.id).filter(h => h.geom.t !== undefined);
+  let tOf;
+  if (g.bulge) { const k = pathOf(geom).L / pathOf(g).L; tOf = (t) => t * k; }
+  else { const u0 = G.unit(G.sub(g.b, a0)), u1 = G.unit(G.sub(b1, a1)); tOf = (t) => G.dot(G.sub(G.add(a0, G.mul(u0, t)), a1), u1); }
+  const guests = hosted.map(h => ({ ...h, geom: { ...h.geom, t: clampT(nw, insertWidth(p, h), tOf(h.geom.t)) } }));
+  return putMany(p, [nw, ...guests]);
+}
+const lineCross = (p0, d0, p1, d1) => { const x = G.lineX(p0, d0, p1, d1); return x && x.every(Number.isFinite) ? x : null; };
+export function dragWall(p, id, d, { free = false } = {}) {
+  const w = element(p, id); if (!w || w.category !== "wall") fail("NO_ELEMENT", { id });
+  if (!pt(d)) fail("NO_POINT");
+  const J = wallJoins(p, w, new Set([id])), ends = J.filter(j => j.kind !== "onMe");
+  refusePinned(p, [id, ...ends.map(j => j.other.id)]);
+  const u = G.unit(G.sub(w.geom.b, w.geom.a)), n = G.left(u);
+  if (w.geom.bulge) free = true;   // (an arc wall has no one direction across it: it moves as dragged, our rule)
+  const dd = ends.length && !free ? G.mul(n, G.dot(d, n)) : d;
+  if (G.len(dd) < 1e-9) return p;
+  let a1 = G.add(w.geom.a, dd), b1 = G.add(w.geom.b, dd);
+  const prev = p, follow = [];
+  for (const j of ends) {
+    const E1 = j.mine === "a" ? a1 : b1, od = G.sub(j.other.geom.b, j.other.geom.a);
+    // (held: the end slides along the other wall's line; free: it goes where it is dragged)
+    const x = !free && Math.abs(G.crs(u, G.unit(od))) > 1e-6 ? lineCross(E1, u, j.other.geom.a, od) : null, at = x || E1;
+    if (j.mine === "a") a1 = at; else b1 = at;
+    if (j.kind === "L") follow.push([j.other.id, j.end, at]);
+  }
+  p = wallTo(p, w, a1, b1);
+  for (const [oid, end, at] of follow) { const o = element(p, oid); p = wallTo(p, o, end === "a" ? at : o.geom.a, end === "b" ? at : o.geom.b); }
+  return afterMove(followGrids(prev, p), prev);
+}
+export function moveJoined(p, ids, d) {
+  const prev = p, sel = new Set(ids), before = new Map(ids.map(i => [i, element(p, i)]).filter(x => x[1] && x[1].category === "wall"));
+  // the neighbours to keep, found before the move
+  const keep = [];
+  // (a pinned neighbour stays where it is and its join is not kept: the move goes ahead as a plain move would, our
+  // rule; dragging one wall by its control still refuses a pinned neighbour, since the drag is limited by the join)
+  for (const w of before.values()) for (const j of wallJoins(p, w, sel)) if (!isPinned(j.other)) keep.push({ ...j, w });
+  p = move(p, ids, d);
+  for (const k of keep) {
+    const o = element(p, k.other.id), w1 = element(p, k.w.id); if (!o || !w1) continue;
+    if (k.kind === "L") { const E = G.add(k.w.geom[k.mine], d); p = wallTo(p, o, k.end === "a" ? E : o.geom.a, k.end === "b" ? E : o.geom.b); }
+    else if (k.kind === "onMe") {
+      // (the other wall's end on the moved wall: it stretches along its own line to the moved wall's line)
+      const P1 = pathOf(w1.geom), near = P1.nearest(G.add(o.geom[k.end], d)), od = G.sub(o.geom.b, o.geom.a), x = lineCross(o.geom[k.end], od, near.q, P1.u(near.t));
+      if (x) p = wallTo(p, o, k.end === "a" ? x : o.geom.a, k.end === "b" ? x : o.geom.b);
+    }
+  }
+  return afterMove(p, prev);
+}
 // a placed element's shape given again, checked as when it was placed; what it hosts stays on it:
 //   wall, stair, ramp, separation, grid: {a, b}; floor, ceiling, shaft: {loop}; roof: {edges} (or {loop}: the
 //   loop's points with the old edges' settings where the count is the same); sketched railing: {path};
@@ -776,6 +935,10 @@ function reshapeOne(p, id, shape = {}) {
     const a = shape.a ?? g.a, b = shape.b ?? g.b;
     if (!pt(a) || !pt(b) || G.dist(a, b) < 1) fail("TOO_SHORT");
     const out = { ...el, geom: { ...g, a: [a[0], a[1]], b: [b[0], b[1]] } };
+    // (a wall's arc: shape.bulge, 0 makes it straight)
+    if (c === "wall" && shape.bulge !== undefined) { if (!Number.isFinite(shape.bulge)) fail("KIND", { param: "bulge" }); if (Math.abs(shape.bulge) >= 0.01) out.geom.bulge = shape.bulge; else delete out.geom.bulge; }
+    // (an end dragged towards the other keeps the bulge: the arc turns more, up to MAX_SWEEP)
+    if (c === "wall" && out.geom.bulge && !sweepOk(out.geom.a, out.geom.b, out.geom.bulge)) fail("ARC_SWEEP");
     if (c !== "wall") return putElement(p, out);
     p = putElement(p, out);
     return putMany(p, hostedBy(p, id).filter(h => h.geom.t !== undefined).map(h => ({ ...h, geom: { ...h.geom, t: clampT(out, insertWidth(p, h), h.geom.t) } })));
@@ -798,7 +961,7 @@ function reshapeOne(p, id, shape = {}) {
   // a door, window or wall opening: its centre's distance from the wall's start, along the wall (kept inside it)
   if (g.host && g.t !== undefined) {
     if (!Number.isFinite(shape.t)) fail("KIND", { param: "t" });
-    const w = element(p, g.host), L = G.dist(w.geom.a, w.geom.b), wd = insertWidth(p, el);
+    const w = element(p, g.host), L = wallLength(w), wd = insertWidth(p, el);
     if (shape.t < wd / 2 - 1e-9 || shape.t > L - wd / 2 + 1e-9) fail("RANGE", { param: "t", range: "≥ " + wd / 2 + ", ≤ " + Math.round((L - wd / 2) * 100) / 100 });
     return putElement(p, { ...el, geom: { ...g, t: shape.t } });
   }

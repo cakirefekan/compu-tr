@@ -14,16 +14,16 @@
    },
    "options": {
     "tr": [
-     "Kırma çatı",
-     "Beşik çatı, kısa kenarların üstünde alınlıklarla",
-     "Tek eğimli çatı",
-     "Düz çatı"
+     "Dört yana da eğimli olan bir kırma çatı",
+     "Beşik çatı; kısa kenarlarda alınlık",
+     "Tek yöne eğimli bir çatı",
+     "İki kenarı yükseltilmiş, düz bir çatı"
     ],
     "en": [
-     "A hip roof",
-     "A gable roof, with gables over the short edges",
-     "A shed roof",
-     "A flat roof"
+     "A hip roof, sloping on all four sides",
+     "A gable roof, gables over the short edges",
+     "A shed roof, with all of it sloping one way only",
+     "A flat roof with two of its edges raised up"
     ]
    },
    "answer": 1,
@@ -44,15 +44,15 @@
    "options": {
     "tr": [
      "Tek eğimli çatı",
-     "Beşik çatı",
-     "Kırma çatı",
+     "Beşik bir çatı",
+     "Dört yana kırma çatı",
      "Çatı yapılamaz"
     ],
     "en": [
      "A shed roof",
      "A gable roof",
      "A hip roof",
-     "The roof cannot be made"
+     "No roof can be made"
     ]
    },
    "answer": 0,
@@ -72,19 +72,19 @@
    },
    "options": {
     "tr": [
-     "Her zaman",
-     "Yalnız duvarlar seçilerek (Pick Walls) yapılan çizgilerde",
-     "Yalnız düz çatıda",
-     "Yalnız ekstrüzyon çatısında"
+     "Her zaman, her sınır çizgisinde",
+     "Yalnız ekstrüzyon çatısının profilinde",
+     "Yalnız düz bir çatının sınır çizgilerinde",
+     "Yalnız Pick Walls ile yapılan çizgilerde"
     ],
     "en": [
-     "Always",
-     "Only on lines made by picking walls (Pick Walls)",
-     "Only on a flat roof",
-     "Only on an extrusion roof"
+     "Always, on every boundary line",
+     "Only on an extrusion roof's profile",
+     "Only on a flat roof's boundary lines",
+     "Only on lines made with Pick Walls"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Overhang çizginin ilişkili duvarından yatay kaçıklığıdır ve yalnız duvar seçilince kullanılır.",
     "en": "Overhang is the line's horizontal offset from its associated wall and is available only when picking walls."
@@ -101,19 +101,19 @@
    },
    "options": {
     "tr": [
-     "Duvarın dış bitmiş yüzünden",
-     "Duvarın dış çekirdek yüzünden",
+     "Duvarın dış bitmiş (sıva) yüzünden",
      "Duvarın orta çizgisinden",
+     "Duvarın dış çekirdek yüzünden",
      "Duvarın iç yüzünden"
     ],
     "en": [
      "The wall's exterior finish face",
-     "The wall's exterior core face",
      "The wall's centre line",
+     "The wall's exterior core face",
      "The wall's interior face"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Bu seçenek saçağı çatı kenarından dış çekirdek yüzüne ölçer; varsayılan dış bitmiş yüzdür.",
     "en": "The option measures the overhang from the roof edge to the exterior core face; the default is the exterior finish face."
@@ -130,16 +130,16 @@
    },
    "options": {
     "tr": [
-     "Yalnız ilk kenar değişir",
-     "Eğim veren bütün çizgiler, çizim düzenlenmeden 35° olur",
-     "Önce çizim kipine girmek gerekir",
-     "Çatı düz olur"
+     "Yalnız ilk çizilen kenarın eğimi değişir",
+     "Eğim veren bütün çizgiler 35° olur",
+     "Önce çatının çizim kipine girmek gerekir",
+     "Çatı düzenlenene dek düz olur"
     ],
     "en": [
-     "Only the first edge changes",
-     "Every slope-defining line becomes 35°, without editing the sketch",
+     "Only the first edge drawn changes its slope",
+     "Every slope-defining line becomes 35°",
      "You must enter sketch mode first",
-     "The roof becomes flat"
+     "The roof becomes flat until it is edited again"
     ]
    },
    "answer": 1,
@@ -159,19 +159,19 @@
    },
    "options": {
     "tr": [
-     "Hiçbir şey; çatı orada kalır",
-     "Bir iletişim kutusu çatıyı daha yüksek bir seviyeye taşımayı önerir",
-     "Çatı silinir",
-     "BimApp çatıyı döşemeye çevirir"
+     "Bir pencere onu üst seviyeye taşımayı önerir",
+     "Hiçbir şey; çatı en alt seviyede kalır",
+     "Bir uyarı çıkar ve çatı silinir",
+     "BimApp çatıyı o seviyede bir döşemeye çevirir"
     ],
     "en": [
-     "Nothing; the roof stays there",
-     "A dialog prompts you to move it to a higher level",
-     "The roof is deleted",
-     "BimApp turns the roof into a floor"
+     "A dialog offers to move it to a higher level",
+     "Nothing; the roof stays on the lowest level",
+     "The roof is deleted after a warning appears",
+     "BimApp turns the roof into a floor on that level"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Yardım: en alt seviyede bir iletişim kutusu çatıyı daha yüksek bir seviyeye taşımayı önerir.",
     "en": "The help: on the lowest level a dialog prompts you to move it to a higher level."
@@ -188,19 +188,19 @@
    },
    "options": {
     "tr": [
-     "Büyür",
-     "Küçülür",
-     "Değişmez: eğimli alan plan alanı ÷ cos(eğim)",
-     "Sıfır olur"
+     "İki alınlık üçgeni kadar büyür",
+     "İki kırma ucu kadar küçülür",
+     "Alınlık uçlarında sıfır olur",
+     "Değişmez: alan = plan ÷ cos(eğim)"
     ],
     "en": [
-     "It grows",
-     "It shrinks",
-     "It does not change: sloping area = plan area ÷ cos(slope)",
-     "It becomes zero"
+     "It grows by the two gable triangles",
+     "It shrinks by the two hipped ends",
+     "It becomes zero on the gable ends",
+     "Nothing: area = plan ÷ cos(slope)"
     ]
    },
-   "answer": 2,
+   "answer": 3,
    "why": {
     "tr": "Bütün yüzler aynı eğimde ve plan aynı olduğu için alan aynıdır (öğreticide 77,06 m²).",
     "en": "With every face at the same slope over the same plan, the area is the same (77.06 m² in the tutorial)."
@@ -219,17 +219,17 @@
     "tr": [
      "Bir çatı",
      "Bir tavan",
-     "Bir referans düzlemi",
-     "Bir kapı"
+     "Bir kapı",
+     "Bir referans düzlemi"
     ],
     "en": [
      "A roof",
      "A ceiling",
-     "A reference plane",
-     "A door"
+     "A door",
+     "A reference plane"
     ]
    },
-   "answer": 3,
+   "answer": 2,
    "why": {
     "tr": "Öteki eleman bir döşeme, çatı, tavan, referans düzlemi ya da üstteki/alttaki başka bir duvar olabilir.",
     "en": "The other element can be a floor, a roof, a ceiling, a reference plane, or another wall above or below."
@@ -246,16 +246,16 @@
    },
    "options": {
     "tr": [
-     "Değişmez",
-     "Yüksekliği gerektiği kadar artar, çatıyı izler",
-     "Çatıdan çözülür",
-     "Silinir"
+     "Yüksekliğini ve biçimini olduğu gibi korur",
+     "Gerektiği kadar uzar, çatıyı izler",
+     "Çatıdan kendiliğinden çözülür",
+     "Bir uyarı çıkar ve duvar hemen silinir"
     ],
     "en": [
-     "It does not change",
-     "Its height increases as needed, following the roof",
-     "It is detached from the roof",
-     "It is deleted"
+     "It keeps its height and its shape",
+     "It grows as needed, following the roof",
+     "It is detached from the roof at once, by itself",
+     "It is deleted after a warning appears on screen"
     ]
    },
    "answer": 1,
@@ -275,19 +275,19 @@
    },
    "options": {
     "tr": [
-     "Evet",
-     "Hayır: salt okunurdur; bağlama Attach Top/Base ile yapılır",
-     "Yalnız tip özelliklerinde",
-     "Yalnız bir listede"
+     "Hayır: salt okunur; Attach Top/Base",
+     "Evet; 'evet' yazınca üstü bağlanır",
+     "Yalnız duvarın tip özelliklerinde",
+     "Yalnız bir duvar listesinin hücresinde"
     ],
     "en": [
-     "Yes",
-     "No: it is read-only; attaching is done with Attach Top/Base",
-     "Only in the type properties",
-     "Only in a schedule"
+     "No: it is read-only; use Attach Top/Base",
+     "Yes; typing yes attaches the top to the roof",
+     "Only in the wall's type properties dialog",
+     "Only in a cell of a wall schedule"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Top is Attached duvarın üstünün bağlı olup olmadığını gösterir ve salt okunurdur.",
     "en": "Top is Attached indicates whether the wall top is attached and is read-only."
@@ -304,19 +304,19 @@
    },
    "options": {
     "tr": [
-     "Detach Top/Base (ya da Detach All)",
+     "İkisine Unjoin Geometry uygulamak",
      "Duvarı silip yeniden çizmek",
-     "Çatının eğimini sıfırlamak",
-     "Unjoin Geometry"
+     "Çatının eğimini sıfıra indirmek",
+     "Detach Top/Base ya da Detach All"
     ],
     "en": [
-     "Detach Top/Base (or Detach All)",
+     "Unjoin Geometry on the two",
      "Deleting and redrawing the wall",
      "Setting the roof's slope to zero",
-     "Unjoin Geometry"
+     "Detach Top/Base (or Detach All)"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "Detach Top/Base seçilen elemanlardan, Detach All hepsinden çözer.",
     "en": "Detach Top/Base detaches from the picked elements, Detach All from all of them."
@@ -333,19 +333,19 @@
    },
    "options": {
     "tr": [
-     "Sıfır yüksekliğe",
-     "Üst seviyesine ve üst kaçıklığına (bağlıyken de korunan kısıta)",
-     "Çatının mahyasına",
-     "Bir üst kata"
+     "Taban seviyesinde, sıfır yüksekliğe",
+     "Çatıya değdiği yere, çatının mahyasına",
+     "Hep korunan üst seviye ve kaçıklığına",
+     "Hiç kaçıklık olmadan bir üst seviyeye"
     ],
     "en": [
-     "To zero height",
-     "To its top level and top offset (the constraint it kept while attached)",
-     "To the roof's ridge",
-     "To the next level up"
+     "To zero height, sitting on its base level",
+     "To the roof's ridge, where it touched the roof",
+     "To its top level and offset, kept all along",
+     "To the next level up, with no offset at all"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Bağlama seviye kısıtını silmez; çözülünce duvar ona döner.",
     "en": "Attaching does not remove the level constraint; detached, the wall returns to it."
@@ -362,19 +362,19 @@
    },
    "options": {
     "tr": [
-     "Çatının, yukarıdan bakılınca eğik duvarı tümüyle örtmesi",
-     "Duvarın düşey olması",
-     "Çatının düz olması",
-     "Duvarın bir döşemeye de bağlı olması"
+     "Duvar önce düşey bir duvar yapılmalıdır",
+     "Yukarıdan bakınca çatı duvarı tümüyle örter",
+     "Çatı duvarın üstünde düz bir çatı olmalı",
+     "Duvar bir döşemeye de bağlanmalıdır"
     ],
     "en": [
-     "The roof must cover the slanted wall entirely as viewed from above",
-     "The wall must be vertical",
-     "The roof must be flat",
+     "The wall must first be made vertical",
+     "From above, the roof covers the wall fully",
+     "The roof must be flat over the wall",
      "The wall must also be attached to a floor"
     ]
    },
-   "answer": 0,
+   "answer": 1,
    "why": {
     "tr": "Eğik duvarda hedef eleman yukarıdan bakılınca duvarı tümüyle örtmelidir.",
     "en": "For a slanted wall, the target element must cover the wall entirely as viewed from above."
@@ -391,19 +391,19 @@
    },
    "options": {
     "tr": [
-     "Hiçbir şey",
-     "Var olan duvarları, çizgileri ya da kenarları seçmek (Pick)",
-     "Yalnız bir DWG almak",
-     "Yalnız sayı yazmak"
+     "Duvar, çizgi ya da kenar seçmek",
+     "Çizgi çizmekten başka hiçbir şey",
+     "Yalnız dışarıdan bir DWG çizgisi almak",
+     "Yalnız köşe sayılarını yazmak"
     ],
     "en": [
-     "Nothing",
-     "Pick existing walls, lines or edges (Pick)",
-     "Only import a DWG",
-     "Only type numbers"
+     "Pick walls, lines or edges",
+     "Nothing but draw lines",
+     "Only import a DWG outline",
+     "Only type the corner numbers"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Çizerken çizgi çizilebilir ya da bir Pick (Walls, Lines, Edges) seçeneği kullanılabilir.",
     "en": "You can either draw sketch lines or use a Pick (Walls, Lines, Edges) option when sketching."
@@ -420,19 +420,19 @@
    },
    "options": {
     "tr": [
-     "Kaçıklığı duvarın çekirdeğinden ölçer",
-     "Duvarı uzatır",
+     "Duvarın tabanını döşemeye bağlar",
+     "Duvarı döşeme kenarına uzatır",
      "Döşemeyi duvarın üstüne taşır",
-     "Duvarı döşemeye bağlar"
+     "Kaçıklığı çekirdekten ölçer"
     ],
     "en": [
-     "It measures the offset from the wall's core",
-     "It lengthens the wall",
+     "It attaches the wall's base to the floor",
+     "It lengthens the wall to the floor edge",
      "It moves the floor onto the wall's top",
-     "It attaches the wall to the floor"
+     "It measures the offset from the core"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "Duvar seçerken bu seçenek kaçıklığı duvarın çekirdeğinden ölçer.",
     "en": "When picking walls, the option measures the offset from the wall's core."
@@ -449,19 +449,19 @@
    },
    "options": {
     "tr": [
-     "Hiç etkilemez",
+     "Hiç etkilemez; Shift yaylarda işlemez",
+     "Yayı kapalı tam bir daireye çevirir",
      "Yayı 90, 180 ya da 270 dereceyle sınırlar",
-     "Yayı daireye çevirir",
-     "Yayı siler"
+     "Yayı siler ve çizimi yeniden başlatır"
     ],
     "en": [
-     "Nothing",
-     "It limits the arc to 90, 180 or 270 degrees",
-     "It turns the arc into a circle",
-     "It deletes the arc"
+     "Nothing; Shift has no effect on arcs",
+     "It turns the arc into a full circle",
+     "It limits it to 90, 180 or 270 degrees",
+     "It deletes the arc and starts again"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Shift 2 ve 3 noktalı yayları 90, 180 ya da 270 dereceyle sınırlar.",
     "en": "Shift limits 2-point and 3-point arcs to 90, 180 or 270 degrees."
@@ -478,16 +478,16 @@
    },
    "options": {
     "tr": [
-     "Yalnız o duvarın üstüne bir çatı koydu",
-     "Halkayı izleyip bütün duvarları seçti ve kapalı sınırı yaptı",
-     "Hata verdi",
-     "Her duvar için ayrı çatı yaptı"
+     "Yalnız o tek duvarın üstüne çatı koydu",
+     "Halkayı izleyip kapalı sınırı yaptı",
+     "Hata verdi: her duvara tıklamak gerekir",
+     "Her duvar için ayrı bir çatı yaptı"
     ],
     "en": [
-     "It put a roof over that wall only",
-     "It followed the ring, picked every wall and made the closed boundary",
-     "It gave an error",
-     "It made one roof per wall"
+     "It put a roof over that one wall only",
+     "It followed the ring and made the closed boundary",
+     "It gave an error: every wall must be clicked",
+     "It made one separate roof for each wall"
     ]
    },
    "answer": 1,
@@ -507,19 +507,19 @@
    },
    "options": {
     "tr": [
+     "Biçim bloğunda o köşenin x ya da y'si",
      "Çatıyı silip yeniden çizerek",
-     "Biçim bloğunda o köşenin x ya da y değeri",
-     "Tip düzenleyicide",
+     "Tip düzenleyicide, çatı tipinin altında",
      "Katlar ve akslar penceresinde"
     ],
     "en": [
-     "Delete and redraw the roof",
      "The corner's x or y in the Shape block",
-     "In the type editor",
+     "Delete the roof and draw it again",
+     "In the type editor, under the roof type",
      "In the levels and grids window"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Biçim bloğu sınırın köşelerini değiştirmeye, eklemeye ve silmeye izin verir.",
     "en": "The Shape block lets you change, add or remove the boundary's corners."
@@ -537,19 +537,19 @@
    },
    "options": {
     "tr": [
-     "Saçak 60, çekirdeğe uzatma kapalı, dört kenar eğim verir",
-     "Saçak 60, Extend into wall (to core) açık; uzun kenarlar eğim verir, kısa kenarlar vermez",
-     "Saçak 0, kısa kenarlar eğim verir",
-     "Saçak 60, hiçbir kenar eğim vermez"
+     "Saçak 60, çekirdeğe kapalı; dört kenar da eğim verir",
+     "Saçak 60, çekirdeğe açık; hiçbir kenar eğim vermez",
+     "Saçak 0, çekirdeğe açık; yalnız kısa kenarlar eğim verir",
+     "Saçak 60, çekirdeğe açık; uzun kenarlar eğim verir"
     ],
     "en": [
-     "Overhang 60, to core off, all four edges define the slope",
-     "Overhang 60, Extend into wall (to core) on; the long edges define the slope, the short ones do not",
-     "Overhang 0, the short edges define the slope",
-     "Overhang 60, no edge defines a slope"
+     "Overhang 60, to core off; all four edges define the slope",
+     "Overhang 60, to core on; no edge defines a slope",
+     "Overhang 0, to core on; only the short edges define it",
+     "Overhang 60, to core on; the long edges define it"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Ölçü çekirdekten verildiği için çekirdeğe uzatma açılır; alınlık için kısa kenarlar eğim vermez.",
     "en": "The dimension is from the core, so to-core is on; for gables the short edges do not define the slope."
@@ -567,19 +567,19 @@
    },
    "options": {
     "tr": [
-     "Duvarlar çatıyı izler; değişiklik gerekmez",
-     "Duvarlar dikdörtgen kalır, çatıya uymaz; üstlerini çatıya bağlamak gerekirdi, o zaman eğimi izlerlerdi",
-     "Çatı duvarlara uyar",
-     "Duvarlar kendiliğinden bağlanır"
+     "Duvarlar çatıyı izler; değiştirecek bir şey yoktur",
+     "Çatı eğimini duvarların üstüne uyacak biçimde ayarlar",
+     "Dikdörtgen kalır, uymazlar; üstleri çatıya bağlanmalı",
+     "Duvarlar kendiliğinden çatıya bağlanır ve onu izler"
     ],
     "en": [
-     "The walls follow the roof; nothing to change",
-     "The walls stay rectangles and no longer fit; their tops should be attached to the roof, then they follow the pitch",
-     "The roof adjusts to the walls",
-     "The walls attach by themselves"
+     "The walls follow the roof; there is nothing to change",
+     "The roof adjusts its pitch to fit the walls' tops",
+     "They stay rectangles and no longer fit; attach their tops",
+     "The walls attach themselves to the roof and follow it"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Bağlı duvarın yüksekliği çatıya göre gerektiği kadar değişir; üst kaçıklık bir sayıdır, ilişki değil.",
     "en": "An attached wall's height changes as needed with the roof; a top offset is a number, not a relation."
@@ -597,16 +597,16 @@
    },
    "options": {
     "tr": [
-     "IfcWall'ın Height miktarına",
-     "IfcRoof'un topladığı iki IfcSlab (ROOF) parçasındaki Pset_SlabCommon.PitchAngle'a",
-     "IfcBuildingStorey'nin Elevation'ına",
-     "IfcSpace'in alanına"
+     "Her alınlık IfcWall'ının Height miktarı değerine",
+     "IfcRoof'un IfcSlab (ROOF) parçalarında PitchAngle",
+     "En üstteki IfcBuildingStorey'nin Elevation değeri",
+     "Çatının hemen altındaki IfcSpace'in alanına"
     ],
     "en": [
-     "The IfcWall's Height quantity",
-     "Pset_SlabCommon.PitchAngle on the two IfcSlab (ROOF) parts aggregated by the IfcRoof",
-     "The IfcBuildingStorey's Elevation",
-     "The IfcSpace's area"
+     "The Height quantity of each gable IfcWall it has",
+     "PitchAngle on the IfcRoof's IfcSlab (ROOF) parts",
+     "The Elevation of the topmost IfcBuildingStorey",
+     "The area of the IfcSpace just under the roof"
     ]
    },
    "answer": 1,

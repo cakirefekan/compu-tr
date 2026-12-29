@@ -108,7 +108,7 @@ const CATALOGUE = {
     P("level", "level", I, "constraints", null, RO), P("upperLimit", "level", I, "constraints", null), P("limitOffset", "length", I, "constraints", 0),
     P("baseOffset", "length", I, "constraints", 0), P("name", "text", I, "identity", ""), P("number", "text", I, "identity", ""),
     P("area", "area", I, "dimensions", 0, RO), P("perimeter", "length", I, "dimensions", 0, RO),
-    P("unboundedHeight", "length", I, "dimensions", 0, RO), P("volume", "volume", I, "dimensions", 0, RO), P("enclosed", "yesno", I, "dimensions", false, RO),
+    P("unboundedHeight", "length", I, "dimensions", 0, RO), P("volume", "volume", I, "dimensions", 0, RO), P("enclosed", "yesno", I, "dimensions", false, RO), P("redundant", "yesno", I, "dimensions", false, RO),
   ],
   separation: [P("level", "level", I, "constraints", null)],
   level: [

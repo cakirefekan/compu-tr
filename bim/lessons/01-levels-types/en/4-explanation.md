@@ -45,6 +45,15 @@ the height between levels changes (when you moved Parapet to 380 in the tutorial
 A reference level without a plan serves this as well: a parapet or a railing height is a measure without a plan of its
 own.
 
+The same tie explains why deleting a level is a large act: everything constrained to it loses its datum. BimApp deletes
+the hosted elements and the level's views with it, after a warning that lists them and can be cancelled. This tool
+refuses the deletion while anything is constrained to the level and names what is: you move those elements to another
+level first, so nothing disappears by surprise. Both ways show the same idea: the elements belong to the level.
+
+> **In BimApp this is called…** *About Deleting Levels*: "BimApp also deletes associated views and model elements that
+> are hosted by the level".
+> https://example.invalid/removed-link
+
 ## Why are units so strict?
 
 The sum of two lengths is a length, their product is an area. A formula that breaks this rule was most likely thought

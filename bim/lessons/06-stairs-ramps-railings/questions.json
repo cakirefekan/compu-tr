@@ -14,16 +14,16 @@
    },
    "options": {
     "tr": [
-     "Odanın alanından",
-     "Taban ve üst seviye arasındaki yükseklikten",
-     "Merdivenin genişliğinden",
-     "Çizilen kolun uzunluğundan, yalnız"
+     "Durduğu odanın taban alanından",
+     "Taban ve üst seviye arası yükseklikten",
+     "Merdiven kolunun santimetre genişliğinden",
+     "Yalnız çizilen kolun uzunluğundan"
     ],
     "en": [
-     "The room's area",
-     "The height between the base and top levels",
-     "The stair's width",
-     "Only the drawn run's length"
+     "The area of the room it stands in",
+     "The height between base and top levels",
+     "The width of the stair's run, in cm",
+     "Only the length of the run you have drawn"
     ]
    },
    "answer": 1,
@@ -44,15 +44,15 @@
    "options": {
     "tr": [
      "Tipin en yüksek rıhtını geçebilir",
-     "18 cm'ye eşit ya da ondan küçüktür ve yalnız okunur",
+     "En çok 18 cm'dir ve salt okunur",
      "Her zaman tam 18 cm'dir",
      "Elle istenen değere yazılır"
     ],
     "en": [
      "It may exceed the type's maximum",
-     "It is equal to or less than 18 cm and read-only",
+     "At most 18 cm, and read-only",
      "It is always exactly 18 cm",
-     "It is typed in by hand"
+     "It is typed in by hand, any value"
     ]
    },
    "answer": 1,
@@ -72,16 +72,16 @@
    },
    "options": {
     "tr": [
-     "Kat seviyelerinde",
-     "Korkuluk tipinde",
-     "Merdiven tipinin özelliklerinde (Maximum Riser Height)",
-     "Her merdivenin örnek özelliklerinde"
+     "Kat seviyelerinin örnek özelliklerinde, tek tek",
+     "Merdivenin korkuluk tipinde",
+     "Merdiven tipinde: Maximum Riser Height",
+     "Her merdivenin kendi örnek özelliklerinde"
     ],
     "en": [
-     "In the levels",
-     "In the railing type",
-     "In the stair type's properties (Maximum Riser Height)",
-     "In each stair's instance properties"
+     "In the levels' instance properties, one by one",
+     "In the stair's railing type",
+     "In the stair type (Maximum Riser Height)",
+     "In each stair's instance properties, one at a time"
     ]
    },
    "answer": 2,
@@ -102,15 +102,15 @@
    "options": {
     "tr": [
      "Kollar tek kolda birleşir, sahanlıksız",
-     "Aralarına kendiliğinden bir sahanlık konur",
-     "İki ayrı merdiven olur",
-     "İkinci kol reddedilir"
+     "Aralarına kendiliğinden sahanlık konur",
+     "İki ayrı merdiven olarak kalır",
+     "İkinci kol hemen reddedilir"
     ],
     "en": [
-     "The runs merge into one run, without a landing",
-     "A landing is created between them automatically",
+     "They merge into one run, without a landing",
+     "A landing is made between them for you",
      "They become two separate stairs",
-     "The second run is refused"
+     "The second run is refused at once"
     ]
    },
    "answer": 1,
@@ -133,13 +133,13 @@
      "Kat yüksekliğinin yarısı",
      "Kolun genişliği kadar",
      "Bir basamak derinliği kadar",
-     "Her zaman 1 m"
+     "Kol ne olursa olsun 1 m"
     ],
     "en": [
      "Half the storey height",
      "The same as the run width",
-     "One tread depth",
-     "Always 1 m"
+     "One tread depth of the run",
+     "Always 1 m, whatever the run"
     ]
    },
    "answer": 1,
@@ -159,14 +159,14 @@
    },
    "options": {
     "tr": [
-     "Base Offset",
+     "Base Offset (örnek)",
      "Actual Tread Depth (örnek)",
      "Minimum Tread Depth (tip)",
      "Maximum Riser Height (tip)"
     ],
     "en": [
-     "Base Offset",
-     "Actual Tread Depth (instance)",
+     "Base Offset (instance)",
+     "Actual Tread Depth",
      "Minimum Tread Depth (type)",
      "Maximum Riser Height (type)"
     ]
@@ -188,16 +188,16 @@
    },
    "options": {
     "tr": [
-     "Rampa her 12 birim yatayda en çok 1 birim yükselebilir",
-     "Rampa en çok 12 cm yükselebilir",
+     "12 birim yatayda en çok 1 birim yükselir",
+     "Toplam en çok 12 cm yükselebilir",
      "Rampa 12 m'den uzun olamaz",
-     "Rampanın 12 sahanlığı olabilir"
+     "Üstünde en çok 12 sahanlık olabilir"
     ],
     "en": [
-     "The ramp may rise at most 1 unit for every 12 units of run",
-     "The ramp may rise at most 12 cm",
-     "The ramp may not be longer than 12 m",
-     "The ramp may have 12 landings"
+     "It rises at most 1 unit per 12 of run",
+     "It may rise at most 12 cm in all",
+     "It may not be longer than 12 m in plan",
+     "It may have up to 12 landings on it"
     ]
    },
    "answer": 0,
@@ -217,16 +217,16 @@
    },
    "options": {
     "tr": [
-     "Top Level'ı geçerli seviye, Top Offset'i daha küçük bir değer yapmak",
-     "Rampa genişliğini artırmak",
-     "Ramp Max Slope'u 1 yapmak",
-     "Rampayı merdivene çevirmek"
+     "Top Level'ı bu seviye, Top Offset'i küçük yapmak",
+     "Kısalsın diye rampanın genişliğini artırmak",
+     "Rampa tipinde Ramp Max Slope'u 1 yapmak",
+     "Rampayı 3 rıhtlı bir merdivene dönüştürmek"
     ],
     "en": [
-     "Set Top Level to the current level and Top Offset to a lower value",
-     "Make the ramp wider",
-     "Set Ramp Max Slope to 1",
-     "Turn the ramp into a stair"
+     "Set Top Level to this level, Top Offset lower",
+     "Make the ramp wider so that it gets shorter",
+     "Set Ramp Max Slope to 1 in the ramp type",
+     "Turn the ramp into a stair with 3 risers"
     ]
    },
    "answer": 0,
@@ -246,16 +246,16 @@
    },
    "options": {
     "tr": [
-     "Rampanın genişliğini",
-     "Rampa malzemesini",
-     "Korkuluk yüksekliğini",
-     "Bir sahanlık gerekmeden önceki art arda en çok yükseltiyi"
+     "Korkuluklar arasındaki rampanın net genişliğini",
+     "Rampanın malzemesini ve kalınlığını",
+     "Rampa boyunca korkuluğun kol üstünden yüksekliğini",
+     "Sahanlık gerekmeden önceki en çok yükseltiyi"
     ],
     "en": [
-     "The ramp's width",
-     "The ramp's material",
-     "The railing height",
-     "The most consecutive rise before a landing is required"
+     "The ramp's width between its two railings",
+     "The ramp's material and its slab thickness",
+     "The railing height along the ramp",
+     "The most rise before a landing is needed"
     ]
    },
    "answer": 3,
@@ -275,16 +275,16 @@
    },
    "options": {
     "tr": [
-     "Her biçim",
-     "Yalnız tek parça düz kol",
-     "Düz kollar, sahanlıklı düz kollar ve spiral rampalar",
-     "Yalnız spiral rampalar"
+     "Açık ya da kapalı her biçim",
+     "Yalnız tek parça düz kol, hiç sahanlık olmadan",
+     "Düz kol, sahanlıklı düz kol ve spiral",
+     "Bir merkez noktası çevresinde yalnız spiral"
     ],
     "en": [
-     "Any shape",
-     "A single straight run only",
-     "Straight runs, straight runs with landings, and spiral ramps",
-     "Spiral ramps only"
+     "Any shape at all, closed or open",
+     "A single straight run only, with no landing",
+     "Straight runs, with landings, and spirals",
+     "Spiral ramps only, turning around a centre point"
     ]
    },
    "answer": 2,
@@ -304,16 +304,16 @@
    },
    "options": {
     "tr": [
-     "Seviyenin özelliği",
-     "Korkuluğun özelliği",
+     "Seviyenin bir özelliği",
+     "Korkuluğun bir özelliği",
      "Örnek özelliği (Width)",
-     "Tip özelliği"
+     "Rampanın bir tip özelliği"
     ],
     "en": [
      "A property of the level",
      "A property of the railing",
      "An instance property (Width)",
-     "A type property"
+     "A type property of the ramp"
     ]
    },
    "answer": 2,
@@ -333,16 +333,16 @@
    },
    "options": {
     "tr": [
-     "Hiç korkuluk yapılmaz",
+     "Siz ayrıca eklemedikçe hiç korkuluk yapılmaz",
      "Korkuluk yalnız 3B görünümde yapılır",
      "Korkuluğu her zaman elle çizmek gerekir",
-     "Kol yapılınca korkuluk kendiliğinden yapılır"
+     "Varsayılanla kol yapılınca korkuluk yapılır"
     ],
     "en": [
-     "No railing is created",
-     "A railing is created only in 3D views",
+     "No railing is made until you add one",
+     "A railing is made only in 3D views",
      "The railing must always be sketched by hand",
-     "A railing is created automatically when the run is created"
+     "A railing is made with the run, by default"
     ]
    },
    "answer": 3,
@@ -362,16 +362,16 @@
    },
    "options": {
     "tr": [
-     "Merdiveni silip yeniden yapmak",
-     "Korkuluk tipini çoğaltmak, yalnız",
-     "Merdivenin rıht sayısını değiştirmek",
-     "Place on Stair/Ramp, sonra merdiveni barındıran olarak seçmek"
+     "Merdiveni silip korkulukla yeniden yapmak",
+     "Projede yalnız korkuluk tipini çoğaltmak",
+     "Merdivenin rıht sayısını bir kez değiştirmek",
+     "Place on Stair/Ramp, sonra merdiveni seçmek"
     ],
     "en": [
-     "Delete the stair and make it again",
-     "Only duplicate the railing type",
-     "Change the stair's number of risers",
-     "Place on Stair/Ramp, then select the stair as the host"
+     "Delete the stair and make it again with one",
+     "Only duplicate the railing type in the project",
+     "Change the stair's number of risers once",
+     "Place on Stair/Ramp, then pick the stair"
     ]
    },
    "answer": 3,
@@ -421,15 +421,15 @@
    "options": {
     "tr": [
      "Dikmelerin aralığının",
-     "Merdivenin rıhtının",
-     "Korkuluk sistemindeki en üstteki küpeştenin",
-     "En alttaki küpeştenin"
+     "Altındaki merdiven rıhtının",
+     "Sistemin en üst küpeştesinin",
+     "Sistemin en alt küpeştesinin"
     ],
     "en": [
-     "The baluster spacing",
-     "The stair's riser",
-     "The top-most rail in the railing system",
-     "The lowest rail"
+     "The spacing of the balusters",
+     "The riser of the stair under it",
+     "The top-most rail of the system",
+     "The lowest rail of the system"
     ]
    },
    "answer": 2,
@@ -478,16 +478,16 @@
    },
    "options": {
     "tr": [
-     "Yalnız duvar",
-     "Yalnız kat seviyesi",
-     "Yalnız oda",
+     "Yalnız yanındaki bir duvar",
+     "Yalnız bir seviye çizgisi",
+     "Yalnız bir odanın sınırı",
      "Döşeme, rampa ya da merdiven"
     ],
     "en": [
-     "Only a wall",
-     "Only a level",
-     "Only a room",
-     "A floor, a ramp or a stair"
+     "Only a wall beside it",
+     "Only a level line",
+     "Only a room's boundary",
+     "A floor, ramp or stair"
     ]
    },
    "answer": 3,
@@ -508,16 +508,16 @@
    },
    "options": {
     "tr": [
-     "Merdiven 300 cm'de kalır, Kat 1'in 20 cm altında",
-     "Merdiven silinir",
+     "Merdiven 300 cm'de, Kat 1'in 20 cm altında kalır",
+     "Merdiven bir uyarıyla silinir",
      "Kat 1 değiştirilemez, çünkü merdiven ona bağlı",
-     "Merdiven yine Kat 1'e ulaşır; rıhtları yeni yükseklikten yeniden hesaplanır"
+     "Yine Kat 1'e ulaşır; rıhtlar yeni yükseklikten"
     ],
     "en": [
      "The stair stays at 300 cm, 20 cm below Level 1",
-     "The stair is deleted",
-     "Level 1 cannot change, because the stair depends on it",
-     "The stair still reaches Level 1; its risers are worked out from the new height"
+     "The stair is deleted after a warning appears",
+     "Level 1 cannot change, because the stair uses it",
+     "It still reaches Level 1, risers from the new height"
     ]
    },
    "answer": 3,
@@ -538,16 +538,16 @@
    },
    "options": {
     "tr": [
-     "Bir duvar tipi olarak",
-     "Yerinde aile olarak",
-     "Merdivene barındırılmış olarak (Place on Stair/Ramp)",
-     "Seviyede serbest bir yol çizerek"
+     "Merdiven boyunca uzanan bir duvar tipi olarak",
+     "Seviyede yerinde (in-place) aile olarak",
+     "Merdivene barındırılmış (Place on Stair/Ramp)",
+     "Seviyede serbestçe çizilen bir yol olarak"
     ],
     "en": [
-     "As a wall type",
-     "As an in-place family",
+     "As a wall type running along the stair",
+     "As an in-place family on the level",
      "Hosted on the stair (Place on Stair/Ramp)",
-     "As a free path sketched on the level"
+     "As a free path sketched on the stair's level"
     ]
    },
    "answer": 2,
@@ -568,16 +568,16 @@
    },
    "options": {
     "tr": [
-     "Bir sahanlık şart, çünkü 60 cm 75 cm'den fazla",
+     "Sahanlık şart: 60 cm 75 cm'den fazla",
      "7,20 m, sahanlıksız",
-     "6,00 m",
-     "0,60 m"
+     "6,00 m, sahanlıksız",
+     "0,60 m, ortada bir sahanlık"
     ],
     "en": [
-     "A landing is required, because 60 cm is more than 75 cm",
+     "A landing is required: 60 cm is over 75 cm",
      "7.20 m, without a landing",
-     "6.00 m",
-     "0.60 m"
+     "6.00 m, without a landing",
+     "0.60 m, one landing midway"
     ]
    },
    "answer": 1,
@@ -597,16 +597,16 @@
    },
    "options": {
     "tr": [
-     "Düz kollar, sahanlıklı düz kollar ve spiral rampalar; daha fazla denetim için kolu Boundary ve Riser araçlarıyla çizmek",
+     "Düz, sahanlıklı ve spiral kollar; ya da Boundary ve Riser ile çizmek",
      "Yalnız 1/12 eğim; daha fazla denetim için merdiven aracı",
      "Yalnız tek seviye; daha fazla denetim için yerinde (in-place) aile",
-     "Hiçbir sınır yok"
+     "Hiçbir sınırı yok; Run ile her biçim çizilebilir"
     ],
     "en": [
-     "Straight runs, straight runs with landings and spiral ramps; for more control, sketch the run with the Boundary and Riser tools",
-     "A 1/12 slope only; for more control, the stair tool",
-     "One level only; for more control, an in-place family",
-     "It has no limits"
+     "Straight, landed and spiral runs; or sketch with Boundary and Riser",
+     "A 1/12 slope only; for more control, use the stair tool instead",
+     "One level only; for more control, model an in-place family",
+     "It has no limits; every shape can be drawn with the Run tool"
     ]
    },
    "answer": 0,
@@ -626,16 +626,16 @@
    },
    "options": {
     "tr": [
-     "Evet: rampa yapıldıktan sonra sınırları düzenlenebilir",
+     "Evet: sınırları düzenlenebilir",
      "Hayır: silip yeniden çizmek gerekir",
-     "Yalnız eğimi değiştirilebilir",
-     "Yalnız 3B görünüşte"
+     "Yalnız eğimi değişebilir, tipte",
+     "Yalnız 3B görünüşte, yüzler sürüklenerek"
     ],
     "en": [
-     "Yes: after creating a ramp you can edit its boundaries",
+     "Yes: its boundaries can be edited",
      "No: it must be deleted and drawn again",
-     "Only its slope can change",
-     "Only in a 3D view"
+     "Only its slope can change, in the type",
+     "Only in a 3D view, by dragging faces"
     ]
    },
    "answer": 0,

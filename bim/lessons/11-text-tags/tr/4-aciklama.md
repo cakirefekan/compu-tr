@@ -21,8 +21,13 @@ yazılırlar. Bu bir yazı notudur: yazıldığı görünüme aittir, başka hi�
 Ölçek 1:100'den 1:50'ye geçince duvarlar iki kat büyük çizilir; not harflerini korur, çünkü okuyanın gözü ölçekle boy
 değiştirmez (sources.md A205: "The printed size of the text is defined in the Type Properties").
 
+BimApp de notları için aynısını söyler: "The text is an annotation element and is visible only in the view in which
+you place it." (A281).
+
 Notlar IFC dosyasında yoktur: çizimi anlatırlar, IFC ise yapıyı anlatır. Aracın IFC dışa aktarması model yazısını da
-şimdilik dışarıda bırakır (bim/docs/ifc-map.md §8).
+şimdilik dışarıda bırakır (bim/docs/ifc-map.md §8). BimApp bazı çizim ögelerini istenirse IFC'ye yazabilir: dışa aktarma
+seçeneği *Export 2D plan view elements* "to include 2D elements supported by IFC export (notes and filled regions)."
+içindir (A282). Bu, dışa aktarırken verilen bir karardır; notların yapının parçası olmadığını yine gösterir.
 
 ## Notların neden tipleri vardır
 

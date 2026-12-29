@@ -100,7 +100,9 @@ registerAnnot("dimension", (p, ev, eff, el, ctx) => {
   const r = measure(p, ev, el); if (!r.ok) return [];
   const tv = ctx.values(el.id) || {}, mm = ctx.mm, w = tv.weight || 2, ts = tv.textSize || 2.5, out = [], id = el.id;
   const label = (val) => dimText(p, ev, id, val, ctx.lang);
-  const txt = (at, s, rot) => out.push({ el: id, text: { at, lines: [s], size: ts, rot, anchor: "middle", valign: "bottom" }, cls: "dim-text" });
+  // (a segment's text dragged away from its place keeps its offset, geom.textOff, until reset)
+  const offs = el.geom.textOff || [], moved = (q, i) => (offs[i] ? G.add(q, offs[i]) : q);
+  const txt = (at, s, rot, i = 0) => out.push({ el: id, text: { at: moved(at, i), lines: [s], size: ts, rot, anchor: "middle", valign: "bottom" }, cls: "dim-text", ...(offs[i] ? { seg: i } : {}) });
   if (r.kind === "radial" || r.kind === "diameter") {
     out.push({ el: id, d: line([r.from, r.tip]), stroke: INK, w, cls: "dim-line" });
     out.push(...head(id, r.tip, r.c, mm(2.5), "arrow", INK));
@@ -132,7 +134,7 @@ registerAnnot("dimension", (p, ev, eff, el, ctx) => {
   const locks = el.geom.locks || [];
   for (let i = 0; i + 1 < n; i++) {
     const mid = G.lerp(feet[i], feet[i + 1], 0.5);
-    txt(G.add(mid, G.mul(up, mm(0.6))), el.geom.eq ? (tv.eqText || "EQ") : label(r.values[i]), ang);
+    txt(G.add(mid, G.mul(up, mm(0.6))), el.geom.eq ? (tv.eqText || "EQ") : label(r.values[i]), ang, i);
     if (locks[i]) out.push(...lockMark(id, G.sub(mid, G.mul(up, mm(1.2))), mm(1.6)));
   }
   return out;

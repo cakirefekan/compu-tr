@@ -54,7 +54,8 @@ yoksa bu görevi atlayın; sorular yazılımsız cevaplanır.
    bulut; Revision'ı 1 (A330, A331); üstüne Annotate sekmesi › Tag › Tag By Category (A332). Sonra 1. revizyonda Issued'ı
    işaretleyin. (A328) A102'de Revisions on Sheets › Edit: 2. revizyonu işaretleyin. (A334)
 8. **Pafta listesi.** View sekmesi › Create › Schedules › Sheet List (A322); alanlar Sheet Number, Sheet Name, Drawn By,
-   Current Revision. File sekmesi › Export › Reports › Schedule (A218): tek başlık satırı, sekme ayırıcı.
+   Current Revision. "A sheet list is a schedule of the sheets in a project." (A340); bu yüzden her liste gibi dışa
+   aktarılır: açın, File sekmesi › Export › Reports › Schedule (A218): tek başlık satırı, sekme ayırıcı.
    `L14-sheets.txt` olarak kaydedin.
 9. **PDF.** File sekmesi › Export › PDF; iki paftayı seçin; "Combine selected views and sheets into a single PDF file"
    (A335). Dışa aktarma ayarı "controls the Size, Orientation, Appearance, Output Processing, naming rules, and
@@ -69,7 +70,9 @@ Denetim sayfasını açın (bim.compu.tr/app/check/?lesson=14) ya da her dosya i
 - **L14-sheets.txt** (hata): iki satır, numaralarıyla (A101, A102) bulunur; adları; Drawn By değerleri. Uyarı: Current
   Revision sütunu (A101 için 1, A102 için 2), başlıkların sözcükleriyle bulunması.
 - **L14-sheets.pdf**: iki sayfa (yoksa hata); her sayfa A3 yatay, 420 × 297 mm ± 2 mm (uyarı: BimApp bir antet için
-  yazdığı sayfa boyu ve Zoom %100'ün ölçeği koruyup korumadığı DOĞRULANMADI, sources.md D).
+  yazdığı sayfa boyu DOĞRULANMADI, sources.md D). Basmada Zoom %100 görünümlerin ölçeklerini korur (A341: "print the
+  views using the scales listed in the view properties.", BimApp 2017'de kaydedilmiş
+  bir yardım videosundan); PDF dışa aktarma ayarında bir yakınlaştırma olup olmadığı doğrulanmadı.
 
 ## PDF'e bakarak öz denetim listesi
 

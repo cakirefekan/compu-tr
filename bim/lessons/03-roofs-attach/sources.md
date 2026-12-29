@@ -21,10 +21,12 @@ yeniden kullanılır. Alıntılar kısadır ve sayfanın kendi sözleridir.
 | A5 | Wall Instance Properties | https://example.invalid/removed-link | Top is Attached: "Indicates whether the wall top is attached to another model component" / Base Is Attached: "such as a floor (read-only)" | the read-only flags |
 | A6 | About Sketching Elements | https://example.invalid/removed-link | "use a Pick (Walls, Lines, Edges) option when sketching" / "Tip: You can use Tab to toggle to available chains." / "by pressing Shift as you draw" / "Limits 2-point and 3-point arcs to 90, 180, or 270 degrees." | picking, chains, Shift and arcs (1.3.d) |
 | A7 | Default Mappings of BimApp Categories to IFC Classes | https://example.invalid/removed-link | row "OST_Roofs · IfcRoof" | the class the checker requires. **Opened in the 2027 help** (the /2026/ address returned 404), as in lesson 02 A6 |
-| A8 | Create a Floor | https://example.invalid/removed-link | "When you are using Pick Walls, select Extend into wall (to core) to measure the offset from the wall's core." | the same option on floors (1.3.d); the mirror task's floor |
+| A8 | Create a Floor | https://example.invalid/removed-link | "select Extend into wall (to core) to measure the offset from the wall\'s core." | the same option on floors (1.3.d); the mirror task's floor |
 | A9 | Place a Wall (lesson 01, A7) | https://example.invalid/removed-link | "sketch rectangular, polygonal, circular, elliptical or arced layouts" (opened again for lesson 02) | the walls of the mirror task |
 | A10 | Export a Model to IFC (lesson 01, A33) | https://example.invalid/removed-link | "These setups cannot be modified or deleted" | File > Export > IFC |
 | A11 | IFC Export Setup Options (lesson 01, A34) | https://example.invalid/removed-link | "Select this option to include the IFC common property sets." | export options (PitchAngle is in a common property set) |
+| A12 | Part 5: Create a Roof (a Getting Started tutorial; opened 2026-12-29) | https://example.invalid/removed-link | "On the Options Bar, for Overhang, enter 600, and select Defines slope." | Defines slope is on the Options Bar while picking walls (mirror step 2; part D bullet 3 settled) |
+| A13 | Attach Walls to Other Elements (same page as A4, read again on 2026-12-29) | https://example.invalid/removed-link | "Select the elements to which the wall will attach." / "only the overlapped part will attach to the floor." / Detach All | one BimApp wall can attach to several elements, only where it overlaps them; ours too for the top since O-T, the base takes one floor (reference, explanation; part D bullet 4 settled) |
 
 ## B. Exam objectives
 
@@ -55,7 +57,7 @@ lesson: the reading is a best effort and gives a warning when it finds nothing.
 |---|---|---|
 | T1 | Roof from walls: edges on the walls' outer finish faces (811.5 / −11.5 for 23 cm walls centred on 0..800 × 0..600), or the outer core faces with *extend into the wall* (809.5 / −9.5); the overhang per edge; the roof's base is its eave line at the walls' top. | model.js `roofFromWalls`, tools.js |
 | T2 | The tutorial's numbers: roof area 77.06 m² (hip and gable alike); gable walls attached 18.00 → 23.94 m² (top about 486 cm); slope 35° → 25.42 m²; an attached eaves wall rises to about 312 cm (24.99 m²); a base attached to a floor raised 15 cm: 22.80 m². | lesson-a-kernel.test.mjs |
-| T3 | A wall's top attaches to a floor, ceiling or roof, its base to a floor; detaching returns it to its level constraints; one wall at a time in the interface. | model.js `attach`, `detach`; ui/properties.js |
+| T3 | A wall's top attaches to a floor, ceiling or roof, its base to a floor; detaching returns it to its level constraints; several selected walls attach together; since O-T the top can take several hosts (each detached alone, or Detach all), the lower one where two overlap. | model.js `attach`, `detach`; ui/properties.js |
 
 ## D. UNVERIFIED (not taught as fact, not an error in the checker)
 
@@ -64,6 +66,8 @@ lesson: the reading is a best effort and gives a warning when it finds nothing.
   wall heights are read from whatever the body is, with a warning when they cannot be read.
 - Where BimApp roof base sits relative to a picked wall (the plate) by default, hence the gable walls' exact height
   in BimApp: the checker accepts 400–560 cm.
-- Whether the *Defines slope* option is on BimApp Options Bar while picking walls (not on a page we opened; the
-  mirror task sets it per line in the Properties palette, A1, A2).
-- How BimApp resolves a wall attached to several elements; ours takes one host for the top and one for the base.
+- (Settled on 2026-12-29, A12: *Defines slope* is on the Options Bar while picking walls; the mirror task names it
+  and still checks it per line in the Properties palette, A1, A2.)
+- (Settled on 2026-12-29, A13: a BimApp wall attaches to several elements, only the overlapped part; since O-T ours
+  takes several hosts for the top and one for the base. Which face it follows where two hosts overlap is not on the
+  page; the tool takes the lower one as its own rule.)

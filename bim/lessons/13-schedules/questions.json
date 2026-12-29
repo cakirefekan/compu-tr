@@ -14,16 +14,16 @@
    },
    "options": {
     "tr": [
-     "Elle güncellemelisiniz",
-     "Kendiliğinden güncellenir: o kapı listeden çıkar",
-     "Liste silinir",
-     "Bir uyarı çıkar ve kapı listede kalır"
+     "Sonradan onu elle güncellemeniz gerekir",
+     "Kendiliğinden güncellenir; kapı çıkar",
+     "Liste kapıyla birlikte silinir",
+     "Bir uyarı çıkar; kapı listede kalmaya devam eder"
     ],
     "en": [
-     "You must update it by hand",
-     "It updates by itself: the door leaves the schedule",
-     "The schedule is deleted",
-     "A warning appears and the door stays listed"
+     "You must update it by hand afterwards",
+     "It updates itself; the door leaves it",
+     "The schedule is deleted along with the door",
+     "A warning appears; the door stays listed"
     ]
    },
    "answer": 1,
@@ -43,16 +43,16 @@
    },
    "options": {
     "tr": [
-     "Kategori listesinden kapıları ve Schedule building components'ı",
-     "Schedule keys",
-     "Bir görünüm şablonu",
-     "Bir pafta"
+     "Kapılar, Schedule building components ile",
+     "Schedule keys, sonra kategori listesinden kapılar",
+     "Kapılar için bir görünüm şablonu, sonra kategori",
+     "Konacağı bir pafta, sonra kapı kategorisi"
     ],
     "en": [
-     "The doors from the category list, and Schedule building components",
-     "Schedule keys",
-     "A view template",
-     "A sheet"
+     "Doors, with Schedule building components",
+     "Schedule keys, then doors from the category list",
+     "A view template for doors, then the category",
+     "A sheet to place it on, then the door category"
     ]
    },
    "answer": 0,
@@ -72,16 +72,16 @@
    },
    "options": {
     "tr": [
-     "Alfabetik sıra",
-     "Kategori",
+     "Adların alfabetik sırası",
+     "Kategorinin kendi sabit sırası",
      "Parametrelerin oluşturulma sırası",
-     "Scheduled Fields listesindeki sıra"
+     "Scheduled Fields'taki sırası"
     ],
     "en": [
-     "Alphabetical order",
-     "The category",
+     "The alphabetical order of names",
+     "The category's own fixed order of fields",
      "The order parameters were created",
-     "The order in the Scheduled Fields list"
+     "Their order in Scheduled Fields"
     ]
    },
    "answer": 3,
@@ -101,16 +101,16 @@
    },
    "options": {
     "tr": [
-     "IFC",
-     "DWG",
+     "IFC dosyası",
+     "DWG dosyası",
      "Sınırlandırılmış metin",
-     "Yalnız PDF"
+     "Yalnız sayfa sayfa PDF"
     ],
     "en": [
-     "IFC",
-     "DWG",
+     "IFC file",
+     "DWG file",
      "Delimited text",
-     "PDF only"
+     "PDF, page by page"
     ]
    },
    "answer": 2,
@@ -132,14 +132,14 @@
     "tr": [
      "Level 3'teki ya da 900'den geniş kapılar",
      "Hem Level 3'te hem 900'den geniş kapılar",
-     "Bütün kapılar",
-     "Yalnız ilk süzgeçtekiler"
+     "Bütün kapılar; süzgeç yalnız sıralar",
+     "Yalnız ilk süzgeçteki kapılar"
     ],
     "en": [
      "Doors on Level 3 or wider than 900",
-     "Doors both on Level 3 and wider than 900",
-     "All doors",
-     "Only those of the first filter"
+     "Doors on Level 3 and wider than 900",
+     "All doors; filters only sort them",
+     "Only the doors of the first filter"
     ]
    },
    "answer": 1,
@@ -159,16 +159,16 @@
    },
    "options": {
     "tr": [
-     "Eşleşmezler: süzgeçler büyük-küçük harfe duyarlıdır",
-     "Eşleşirler",
-     "BimApp uyarır ve düzeltir",
-     "Süzgeç yok sayılır"
+     "Eşleşmez: süzgeçler harfe duyarlıdır",
+     "Eşleşirler; süzgeçte harf önemsizdir",
+     "BimApp uyarır ve harfi düzeltir",
+     "Süzgeç o alan için yok sayılır"
     ],
     "en": [
-     "They do not match: filters are case sensitive",
-     "They match",
-     "BimApp warns and corrects it",
-     "The filter is ignored"
+     "No match: filters are case sensitive",
+     "They match; case is ignored in filters",
+     "BimApp warns and corrects the case",
+     "The filter is ignored for that field"
     ]
    },
    "answer": 0,
@@ -190,13 +190,13 @@
     "tr": [
      "Her eleman için bir",
      "Her tip için bir",
-     "Hiç",
+     "Hiç satır yok",
      "Tek satır"
     ],
     "en": [
      "One per element",
      "One per type",
-     "None",
+     "None at all",
      "One row"
     ]
    },
@@ -217,16 +217,16 @@
    },
    "options": {
     "tr": [
-     "Mümkün değil",
-     "Başka bir liste yapmak",
-     "Alanı ekleyip Formatting sekmesinde gizlemek",
-     "Level'ı süzgeçsiz bırakmak"
+     "Tek bir listede mümkün değil",
+     "Level'sız başka bir liste yapmak",
+     "Alanı ekleyip Formatting'de gizlemek",
+     "Level'ı süzgeçlerin dışında bırakmak"
     ],
     "en": [
-     "It is not possible",
-     "Make another schedule",
-     "Add the field, then hide it on the Formatting tab",
-     "Leave Level unfiltered"
+     "It is not possible in one schedule",
+     "Make another schedule without Level",
+     "Add the field, hide it on Formatting",
+     "Leave Level out of the filters"
     ]
    },
    "answer": 2,
@@ -276,14 +276,14 @@
    "options": {
     "tr": [
      "Footer: Title, count, and totals",
-     "Header",
-     "Blank Line",
+     "Grubun adı üstte olacak biçimde Header",
+     "Gruplar arasında bir Blank Line",
      "Itemize every instance"
     ],
     "en": [
      "Footer: Title, count, and totals",
-     "Header",
-     "Blank Line",
+     "Header, with the group's title above",
+     "Blank Line between the groups",
      "Itemize every instance"
     ]
    },
@@ -305,15 +305,15 @@
    "options": {
     "tr": [
      "Listeyi silip yeniden yaparak",
-     "Yalnız Properties paletinden",
-     "Listeyi dışa aktarıp hesap tablosunda",
-     "Hücreye tıklayıp yazarak ya da listeden bir değer seçerek"
+     "Yalnız her birinin Properties paletinden",
+     "Dışa aktarıp bir hesap tablosunda düzenleyerek",
+     "Tıklayıp yazarak ya da listeden seçerek"
     ],
     "en": [
-     "Delete and remake the schedule",
-     "Only in the Properties palette",
-     "Export it and edit in a spreadsheet",
-     "Click in it and type, or pick a value from a list"
+     "Delete the schedule and make it again",
+     "Only in the Properties palette of each",
+     "Export it and edit it in a spreadsheet",
+     "Click in it and type, or pick from a list"
     ]
    },
    "answer": 3,
@@ -333,15 +333,15 @@
    },
    "options": {
     "tr": [
-     "Yalnız o satırdaki",
-     "Yalnız görünür olanlar",
-     "O tipin projedeki bütün örnekleri",
+     "Yalnız o satırdaki kapı",
+     "Yalnız listede görünenler",
+     "O tipin bütün örnekleri",
      "Hiçbiri; liste salt okunurdur"
     ],
     "en": [
-     "Only that row's",
-     "Only the visible ones",
-     "Every instance of that type in the project",
+     "Only the door on that row",
+     "Only those visible in the schedule",
+     "Every instance of that type",
      "None; schedules are read-only"
     ]
    },
@@ -357,29 +357,29 @@
    "id": "L13-13",
    "objective": "3.4.c",
    "q": {
-    "tr": "Bir kapı listesinde bir kapının Mark'ını başka bir kapınınkiyle aynı yapıyorsunuz. BimApp ne yapar?",
-    "en": "In a door schedule you give a door the same Mark as another door. What does BimApp do?"
+    "tr": "Bir listenin metin hücresinde yazıyı iki satıra bölmek istiyorsunuz. Ne yaparsınız?",
+    "en": "You want the text in a schedule's text cell to run on two lines. What do you do?"
    },
    "options": {
     "tr": [
-     "Reddeder",
-     "Uyarır ama sürdürmenize izin verir",
-     "Öteki kapıyı yeniden numaralar",
-     "Satırları birleştirir"
+     "Enter'a basarım",
+     "Shift+Enter'a basarım",
+     "Ctrl+Enter'a basarım",
+     "Hücreyi ikiye bölerim"
     ],
     "en": [
-     "Refuses it",
-     "Warns you but lets you continue",
-     "Renumbers the other door",
-     "Merges the rows"
+     "Press Enter",
+     "Press Shift+Enter",
+     "Press Ctrl+Enter",
+     "Split the cell in two"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Mark başka bir kapının kullandığı bir değere çevrilirse BimApp uyarır ama kullanmanıza izin verir (Door Instance Properties). Hücreden yazılan değerin aynı parametre olduğu dersin akıl yürütmesidir.",
-    "en": "If you change Mark to a value already used by another door, BimApp warns you but allows it (Door Instance Properties); that a value typed in the cell is that same parameter is the lesson's reasoning."
+    "tr": "Modify a Schedule: bir metin hücresine satır başı girmek için Shift+Enter'a basılır; satır başları liste paftaya konunca görünür.",
+    "en": "Modify a Schedule: to enter carriage returns in a text cell, press Shift+Enter; carriage returns display when you place the schedule on a sheet."
    },
-   "source": "sources.md#A215",
+   "source": "sources.md#A255",
    "map": "behaviour-map.md §21"
   },
   {
@@ -392,14 +392,14 @@
    "options": {
     "tr": [
      "Highlight in Model",
-     "Tag All",
-     "Export",
+     "Tag All Not Tagged",
+     "Listeyi dışa aktarma",
      "Itemize every instance"
     ],
     "en": [
      "Highlight in Model",
-     "Tag All",
-     "Export",
+     "Tag All Not Tagged",
+     "Export the schedule",
      "Itemize every instance"
     ]
    },
@@ -450,16 +450,16 @@
    },
    "options": {
     "tr": [
-     "Hayır, gizliydiler",
-     "Yalnız aynı görünümdekiler",
-     "Evet: tip değişiklikleri projedeki bütün örneklere yayılır",
-     "Liste bunu reddeder"
+     "Hayır; süzgeç onları bu tip değişikliğinden de korur",
+     "Yalnız aynı görünümde görünen örnekler değişikliği alır",
+     "Evet: tip değişikliği bütün örneklere yayılır",
+     "Liste bu değişikliği reddeder"
     ],
     "en": [
-     "No, they were hidden",
-     "Only those in the same view",
-     "Yes: type changes propagate to all instances in the project",
-     "The schedule refuses"
+     "No; the filter hid them from the change",
+     "Only those shown in the same view as the schedule",
+     "Yes: type changes reach every instance",
+     "The schedule refuses the change"
     ]
    },
    "answer": 2,

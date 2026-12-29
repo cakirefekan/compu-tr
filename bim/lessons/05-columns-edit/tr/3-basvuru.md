@@ -51,6 +51,27 @@ Yükseklik = tavan seviyesinin kotu + üst kaçıklık − (taban seviyesinin ko
 Nokta seçerken yakalananlar: aks kesişimleri ve uçları, duvar uçları ve ortaları, sonra 5 cm adımlar; son noktadan
 yatay ve düşey.
 
+Birleşik duvarlar: **Taşı**, taşınan duvarlara birleşik duvarların birleşimlerini korur (L birleşimli uç taşınan uçla
+gider, T birleşimli uç kendi doğrultusunda uzar); seçenek çubuğunda **Ayır**'ı işaretlerseniz yerlerinde kalırlar.
+Seçili duvarın ortasındaki baklava onu sürükler; bir ucu seçilmemiş bir duvara birleşikken yalnız kendine dik yönde
+gider, birleşik uçlar onu izler; serbest sürüklemek için Shift'i basılı tutun. Duvarın ucunu sürüklemek, ona birleşik
+seçilmemiş duvarları bırakır. Ayır kapalı başlar: sayfa söylemediği için bizim seçimimiz.
+
+> **BimApp bunun adı…** *Move Elements by Dragging*: seçili bir duvarın ucu seçili olmayan bir duvara birleşikse
+> hareket kısıtlanır, "to keep the joined end from extending or shrinking" (birleşik uç uzamasın, kısalmasın diye);
+> serbest sürüklemek için "press and hold Shift while dragging the element." Ortak bir ucu sürüklerken (*Drag Wall
+> End*): "Unselected elements that are part of a join detach from the join" (taşınınca). *Move*'da *Disjoin*
+> seçeneği vardır: "Click Disjoin to break the association between the selection and other elements before moving."
+> Geri alma: "the keyboard shortcut Ctrl+Z to undo actions one at a time." Bir eleman yerleştirilirken "Press the
+> Spacebar to rotate the element clockwise in 90 degree increments." Araç sürükleme kurallarını, Shift'i, uç sürüklemeyi,
+> Ayır'ı ve Ctrl+Z'yi yukarıdaki gibi izler; yerleştirirken Boşluk tuşuyla 90° döndürme yapılmadı
+> (bir dokunuş seçili duvarı, kapıyı ya da pencereyi çevirir).
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
+
 ## IFC'de
 
 | Araç | IFC4 (sources.md C) |

@@ -72,7 +72,7 @@
  "1.3.d": [
   "slabs-roofs.test.mjs#pickWalls",
   "slabs-roofs.test.mjs#floors and ceilings",
-  "bench/editing.mjs#a curved wall: straight pieces, every joint on the circle (r 2 m)",
+  "bench/editing.mjs#a curved wall: one arc wall on the circle (r 2 m)",
   "bench/editing.mjs#a floor with an arc edge of a typed radius",
   "bench/editing.mjs#a floor from picked grid lines: 10 × 6 m",
   "bench/editing.mjs#Tab on a wall highlights its chain of four",

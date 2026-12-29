@@ -21,11 +21,13 @@ elemanları değişir. Yalnız bazıları için: önce tipi **Çoğalt**'ın ve 
 
 Seçin › **Tipi düzenle** › **Tip parametreleri** › **Malzeme** (pencerede **Cam malzemesi** ve **Kasa malzemesi**) ›
 **Uygula**. Yalnız bu elemanı değiştirmek için: tipi çoğaltın, malzemeyi orada değiştirin, sonra elemanın **Tip**
-seçicisinde yeni tipi seçin (ya da **Yeni tipi seçili elemanlara ver**'i işaretleyin).
+seçicisinde yeni tipi seçin (eleman seçiliyken **Çoğalt**'tan sonra **Yeni tipi seçili elemanlara ver** işaretli gelir,
+**Uygula** bunu sizin yerinize yapar).
 
 ## Projenin hangi malzemeleri olduğunu görün
 
-Proje ağacındaki **Malzemeler** listesi. Bu araçta liste sabittir (README'ye bakın).
+Proje ağacındaki **Malzemeler** listesi. Yeni bir tane için oradaki benzer bir malzemeyi çoğaltın (⧉, **Malzemeyi çoğalt**)
+ve yeniden adlandırın (✎).
 
 ## Bir mahali duvarsız bölün
 
@@ -39,8 +41,8 @@ hesaplanır; adları ve numaraları kalır.
 
 ## İki mahali yeniden birleştirin
 
-Ayırma çizgisini seçin › **Sil**. İki mahal de artık bütün alanı kaplar ve alan iki kez sayılır; her mahal
-"Bu kapalı alanda başka bir mahal de var" diye uyarır: iki mahalden birini silin.
+Ayırma çizgisini seçin › **Sil**. İki mahal artık tek bir alandadır: önce yerleştirilen alanı tutar, öteki
+**Fazla mahal** gösterir ve her biri "Bu kapalı alanda başka bir mahal de var" diye uyarır: iki mahalden birini silin.
 
 > **BimApp bunun adı…** *Apply a Material by Element Parameter* (örnek, tip ya da *Edit Assembly*'de bir katman);
 > *Material Browser*; *Room Separation Line*.

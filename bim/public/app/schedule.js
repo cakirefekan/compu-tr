@@ -143,7 +143,9 @@ export function rows(p, ev, id, { lang } = {}) {
   }
   const shown = s.fields.filter(f => !f.hidden);
   const editable = (k, ids) => { if (srcRows) return !!defs.get(k) && !defs.get(k).readOnly && ids.length === 1; if (PSEUDO.includes(k)) return false; return ids.every(eid => { const d = M.defOf(M.familyOf(p, M.element(p, eid)), k); return d && !d.readOnly && !d.formula; }); };
-  const itemRow = (it) => ({ kind: "item", ids: it.ids, cells: shown.map(f => ({ key: f.key, value: it.raw[f.key], text: text(f.key, it.raw[f.key]), editable: editable(f.key, it.ids) })) });
+  // (O-T, behaviour-map §34 U64) a redundant room's area cell says so (its area is another room's, counted once)
+  const redundant = (it, k) => s.category === "room" && k === "area" && it.ids.length === 1 && (ev.values(it.ids[0]) || {}).redundant === true;
+  const itemRow = (it) => ({ kind: "item", ids: it.ids, cells: shown.map(f => ({ key: f.key, value: it.raw[f.key], text: redundant(it, f.key) ? t("ui.redundantRoom", {}, lang) : text(f.key, it.raw[f.key]), editable: editable(f.key, it.ids) })) });
   const sums = (group) => {
     const ids = group.flatMap(g => g.ids);
     return shown.map(f => {

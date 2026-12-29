@@ -88,7 +88,7 @@ yazın; **Tamam**. Bu değerler projenindir, bir paftanın değil: her antet ayn
 2. Başlıktaki tutamağı biraz aşağı ve sağa sürükleyin; çizginin ucundaki tutamağı sağa sürükleyin: çizgi uzar.
 3. **A102**'yi açın, kesitin penceresini seçin ve **Tip** listesinden **Yalnız başlık** deyin: çizgi gider.
    **Başlıksız**: başlık gider. Yeniden **Başlık ve çizgi**.
-4. **Tipi düzenle**, **Çoğalt** (bir ad, **Tamam**), **Başlığı göster**'i **birden çok görünüm varsa** yapın, **Yeni tipi seçili elemanlara ver**'i işaretleyin, **Uygula**. A102'de tek görünüm
+4. **Tipi düzenle**, **Çoğalt** (bir ad, **Tamam**), **Başlığı göster**'i **birden çok görünüm varsa** yapın, **Yeni tipi seçili elemanlara ver** işaretli kalsın, **Uygula**. A102'de tek görünüm
    penceresi var (paftadaki bir liste görünüm penceresi değildir), başlık gizlenir. Kesiti yeniden **Başlık ve
    çizgi** yapın.
 

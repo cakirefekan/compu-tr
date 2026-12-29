@@ -28,7 +28,17 @@ araçta yoktur.
 | Ad | Ö | seviyenin adı | Name |
 | Kot | Ö | ±0'a göre yükseklik | Elevation |
 | Bina katı | Ö | işlevsel bir kat mı; IFC'de kat (IfcBuildingStorey) olarak yazılır | Building Story |
-| Planı var | Ö | proje ağacında kendi planı var mı | (Make Plan View, seviye eklenirken) |
+| Planı var | Ö | proje ağacında kendi kat planı ve tavan planı var mı | (Make Plan View, seviye eklenirken) |
+
+Seviye silmek: seviyeye bağlı eleman varken reddedilir; ileti onları sayar ("Kullanılıyor: …"). Son seviye
+silinemez.
+
+> **BimApp bunun adı…** *Make Plan View* "is enabled by default" ve böyle bir seviyenin "has an associated floor plan
+> view and a reflected ceiling plan view": burada da öyle. Seviye silmekte BimApp ayrılır: "BimApp also deletes
+> associated views and model elements that are hosted by the level"; önce onları sayan bir uyarı gelir ("You can
+> cancel the deletion request if needed."). Bu araç ise reddeder.
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
 
 ## Aks
 
@@ -56,7 +66,14 @@ araçta yoktur.
 
 Katman kuralları: en az bir çekirdek katmanı; çekirdek katmanları bitişik ve 0'dan kalın; zar (membran) tam 0; diğer
 katmanlar en az 0,4 cm; işlev sırası (taşıyıcı, alt yapı, ısı / hava, kaplama 1, kaplama 2) çekirdekten her iki yüze doğru
-geriye gitmez.
+geriye gitmez. Bu araçta bir katmanın önceliği, işlevinin bu sıradaki yeridir.
+
+> **BimApp bunun adı…** Aynı altı işlev (Structure, Substrate, Thermal/Air Layer, Membrane Layer, Finish 1,
+> Finish 2) 2026 tarihli bir sayfada listelenir; Structure "Layer that supports the remainder of the wall, floor, or
+> roof." BimApp 2026'da yeni: "The layer function and layer priority are no longer defined in a single setting."; öncelik
+> işlevden ayrı değiştirilebilir. Bu araç ikisini bağlı tutar.
+> https://example.invalid/removed-link
+> https://example.invalid/removed-link
 
 ## Döşeme
 
@@ -94,8 +111,9 @@ Kapı ve pencere bir duvara barınır; duvarda boşluk açar, duvarla birlikte t
 - Tip değeri tipteki **bütün** örnekleri değiştirir; örnek değeri yalnız o örneği.
 - Özellikler panelinde tip ve örnek ayrı bloklardadır. Tip bloğu orada değiştirilmez: **Tipi düzenle**.
 - Salt okunur değerler hesaplanır; elle yazılamaz, formül de alamaz.
-- **Çoğalt** bütün tip değerlerini (katmanlar dahil) yeni bir ada kopyalar; seçili elemanı kendiliğinden yeni tipe
-  geçirmez.
+- **Çoğalt** bütün tip değerlerini (katmanlar dahil) yeni bir ada kopyalar. Ailenin elemanları seçiliyse **Yeni tipi
+  seçili elemanlara ver** işaretli gelir ve **Uygula** onlara yeni tipi verir; tiplerini korumak için işareti
+  kaldırın. (BimApp gibi: "the new type is assigned to the selected element", sources.md A74.)
 - Bir tip, kullanan eleman varken ya da ailenin son tipiyken silinemez.
 
 ## Formül dili

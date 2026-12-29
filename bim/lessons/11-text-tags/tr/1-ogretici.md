@@ -58,7 +58,7 @@ verir ve o andan sonra not satır kırar.
 1. Not seçiliyken **Tipi düzenle**'ye basın. **Tip düzenleyici** **Yazı** ailesinin tipini **Yazı boyu (mm)**'yu
    (2,5), **Yazı tipi**, **Kalın**, **Eğik**, **Altı çizili**, **Genişlik katsayısı**, **Arka plan** ve **Çerçeve**
    ile gösterir.
-2. **Çoğalt**, ad `L11-NOTE 3.5`, **Yeni tipi seçili elemanlara ver** boş kalsın, **Tamam**. **Yazı boyu (mm)**'yu `3,5`,
+2. **Çoğalt**, ad `L11-NOTE 3.5`, **Tamam**. **Yeni tipi seçili elemanlara ver** işaretli gelir: işareti kaldırın. **Yazı boyu (mm)**'yu `3,5`,
    **Yazı tipi**'ni **tırnaklı** yapın. **Uygula**.
 3. Çizime dönün: not hâlâ eski tipi kullanıyor. Notun **Tip** seçicisinde `L11-NOTE 3.5`'i seçin: not büyür, harfleri
    değişir. Tip atamak budur.
@@ -142,6 +142,12 @@ Geri alın.
 
 Bu araçta pencere etiketi pencerenin **İşaret**'ini gösterir (bizim kuralımız, bim/docs/behaviour-map.md §19);
 BimApp *Type Mark*'ı gösterir (sources.md A216).
+
+> **BimApp bunun adı…** Kapıları ve pencereleri tek tek numaralamak için BimApp sıralı etiket sayfası "The tags
+> automatically number based on the Mark parameter for doors and windows." der ve yalnız pencereler için "On the
+> Properties Palette, change the tag from Type Mark to Mark." Yani BimApp pencere etiketi *Type Mark* ile başlar ve
+> *Mark*'a çevrilir; burada baştan **İşaret**'i gösterir.
+> https://example.invalid/removed-link
 
 ## 7. Etiketlere yazılan numaralar
 

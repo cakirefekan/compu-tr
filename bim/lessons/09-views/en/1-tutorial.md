@@ -96,8 +96,8 @@ view's settings changes only that view.
 
 1. Open **3D**. With nothing selected, tick **Section box** in the view's properties: a box appears around the model.
 2. Below it, the box's two corners are numbers: set the third value (the height) of **Box, high corner** to 150 cm
-   above Level 0: the model is cut there, and you look into the rooms from above. (In this tool the box is set by its
-   corners' numbers; it has no drag handles in the 3D view.) The box belongs to this view: other views do not change.
+   above Level 0: the model is cut there, and you look into the rooms from above. (The box can also be dragged by the small
+   square control on each of its six faces in the 3D view; here the typed value is enough.) The box belongs to this view: other views do not change.
 
 > **In BimApp this is called…** the *Section Box*: "On the Properties palette, under Extents, select the Section Box
 > option."; "use a section box to clip the viewable portion of a 3D view." Its drag controls resize it.

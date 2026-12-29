@@ -168,9 +168,10 @@ rampa, etiketsiz mahal) sonra, iki gözden geçirme ve derslerin bulduğu araç 
 
 Bilerek yapılmayanlar ve eksikler:
 
-- Yay düz parçalarla tutulur (en çok 15°): kavisli duvar kısa düz duvarlardan bir zincirdir, gerçek eğri duvar yok
-  (IFC'de de düz duvarlar). Sürüklenen duvar ucu, ona bağlı duvarın ucunu sürüklemez (BimApp davranışı
-  doğrulanmadı). Rampa sınırı yalnız düz bir dikdörtgendir; rampa sahanlığı yok. Alt ve PageUp'ın BimApp işi
+- Yay döşeme, tavan, çatı sınırlarında ve korkuluk yolunda düz parçalarla tutulur (en çok 15°); duvar ise O-T'den
+  beri gerçek bir yaydır (aşağıda, "Araç boşlukları"). Sürüklenen duvar ucu, ona bağlı seçilmemiş duvarı bırakır
+  (BimApp de böyle, `docs/p2b-spec.md` §16); ortak ucu birlikte sürüklemek için birden çok seçili duvarın ucu
+  sürüklenmez. Rampa sınırı yalnız düz bir dikdörtgendir; rampa sahanlığı yok. Alt ve PageUp'ın BimApp işi
   birincil bir sayfada bulunamadı (UNVERIFIED, `docs/behaviour-map.md` §10); araçta işleri yok. Kat seviyeleri
   yalnız "Katlar ve akslar" penceresinde düzenlenir (kesit ve görünüşte düzenleme P2 ile).
 - Döndür'ün yazılan açısının yönü ve Akslarla taşınır'ın başlangıç değeri aracın kendi kuralıdır (BimApp sayfası
@@ -282,6 +283,40 @@ public/app/check/checks-p2b.js ders 14'ün ve 15'in denetleyicisi (pafta listesi
   (Delete tuşu gibi); sıradaki pafta numarası en büyük numaradan gelir. Arayüz okunamayan saklı projeyi silmez
   (`compu-bim:autosave:unreadable` olarak ayırır ve söyler) ve dosya kurallarını tutmayan bir projeyi son iyi kaydın
   üstüne yazmaz.
+
+## Araç boşlukları (O-T; 29 Aralık 2026 doğrulamasından sonra, yayımlanmadı)
+
+Doğrulama tablosundaki (`docs/verify-2026-12-29.md`, o-verify dalı) araç değişiklikleri; kaynaklar, alıntılar ve
+yapılmayanlar `docs/p2b-spec.md` §16'da. Çekirdek testleri `tests/tool-gaps.test.mjs`, tarayıcı denetimi
+`tests/bench/tool-gaps.mjs` (kendi sunucusu 8505).
+
+- **Gerçek yay duvar**: "Yay" kutusuyla çizilen duvar tek bir duvardır, konum çizgisi yaydır (`geom.bulge`: kirişin
+  ortasından yayın ortasına işaretli uzaklık, a → b'nin solu artı; `geom/arc.js`). Uzunluk yayın uzunluğudur;
+  yüzler eksene paraleldir; gövde 3°'lik parçalardan, plan çizgisi yay boyunca noktalardan; birleşimler ucun
+  teğetiyle kesilir; kapı ve pencere yay boyunca yerleşir; yüzleri yarıçap ve çap ölçüsüne başvurudur; böl yayı
+  ikiye böler; taşı, döndür, aynala, ölçekle yayı korur; özelliklerde "Yay (sehim)" alanı (0: düz), planda yayın
+  ortasındaki tutamak. IFC'de ekseni bir IfcCircle üstünde IfcTrimmedCurve'dür. Kırp/uzat, ötele, hizala yay duvarı
+  reddeder (ARC_WALL); duvarlardan çatı da. Eski dosyalar olduğu gibi açılır (yaylar düz parça zinciri kalır);
+  "Tek yay duvar yap" (birden çok duvar seçiliyken özelliklerde) bir çember üstündeki zinciri tek yay duvar yapar.
+- **Bağlı duvarı sürükleme**: seçili duvarın ortasındaki baklava duvarı taşır; ucu seçilmemiş bir duvara bağlıysa
+  yalnız kendine dik yönde gider, bağlı uçlar onu izler; Shift kısıtı kaldırır. Taşı aracında "Ayır" (kapalıyken
+  bağlı duvarlar izler, açıkken yerinde kalır).
+- **Kırp/uzat çoklu, kutuyla**: sınırdan sonra boş bir yerden kutu çekilir; soldan sağa yalnız içindekiler, sağdan
+  sola değdikleri; kutunun başladığı taraf kalır.
+- **Ölçü**: uzatma çizgisinin ortasındaki daireye tıklamak duvar başvurusunu eksen → iç yüz → dış yüz çevirir;
+  daireyi sürüklemek başka bir başvuruya taşır; yazının altındaki kare yazıyı taşır, özelliklerde "Ölçü yazılarını
+  yerine koy".
+- **3B kesit kutusu**: altı yüzünde tutamak; sürüklenen yüz kendi ekseninde gider.
+- **Duvarın üstü birden çok ögeye bağlı**: "Üstü bir ögeye daha bağla", tek tek ayır, "Hepsini ayır"; her ögenin
+  altında kalan parça ona, örtüştükleri yerde en alçağa (bizim kuralımız), hiçbiri yoksa kendi üst sınırına.
+- **Fazla mahal**: aynı kapalı alandaki ikinci mahalin alanı, çevresi, hacmi 0'dır; etiketi ve listedeki alan
+  hücresi "Fazla mahal" der; liste toplamı alanı bir kez sayar; IFC'ye alan miktarları yazılmaz.
+- **Çoğalt** (tip düzenleyici): yeni tip seçili elemanlara verilir (kutu işaretli gelir; kaldırılabilir).
+
+Yapılmayanlar: pencere etiketi Mark gösterir (BimApp Type Mark ile başlar; ders 11 bunu bizim kuralımız olarak
+söyler); kat seviyesi 3B'de düzenlenmez (kesit ve görünüşte sürüklenir); ölçü yazısı taşınınca gösterge çizgisi
+çizilmez; duvar tabanı tek döşemeye bağlanır; yay duvarı kırpma/uzatma, öteleme, hizalama yok; doğrulanmamış
+davranışlar (Alt/PageUp, Döndür açısının yönü, rampa sahanlığının çizimi vb.) yapılmadı.
 
 P2b tarayıcı denetimleri (kendi php sunucuları; ya da bir adres verin). Deneme sınavının denetimi `lessons/`'ı sunan
 bir sunucu ister:

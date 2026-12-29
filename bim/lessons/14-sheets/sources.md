@@ -55,6 +55,12 @@ Lesson 14 (P2b) numbers its pages from A301; a page of an earlier lesson keeps i
 | A337 | Print Setup Dialog | https://example.invalid/removed-link | "zoom to a percentage of the original size" | Zoom in print setup |
 | A338 | About Printing Views and Sheets | https://example.invalid/removed-link | "What You See Is What You Get" | what a print shows |
 | A339 | Best Practices: Printing | https://example.invalid/removed-link | "You can include multiple views at different scales on the same sheet." | printing to scale with a title block |
+| A340 | About Schedules (opened 2026-12-29) | https://example.invalid/removed-link | "A sheet list is a schedule of the sheets in a project." | a sheet list is a schedule, so it exports like one (with A218, "Open a schedule view."; mirror step 8) |
+| A341 | Video: Printing (a 2026 help page; the video was recorded in BimApp 2017, opened 2026-12-29) | https://example.invalid/removed-link | "print the views using the scales listed in the view properties." / "be sure the paper size matches the size of the titleblock." | Zoom 100 % keeps the scales in printing (mirror task, what the checker looks at) |
+| A342 | Video: Understand Revision Workflow (opened 2026-12-29) | https://example.invalid/removed-link | "Add a revision cloud to the sheet." / "if the revision cloud is placed in the view, or on the sheet." | clouds on the sheet itself (reference) |
+| A343 | Modify a View on a Sheet (same page as A315, read again on 2026-12-29) | https://example.invalid/removed-link | "Pan the view within its viewport" / "The crop region for the view does not move." | Pan Active View (reference; not in the tool) |
+| A344 | Viewport Type Properties (same page as A321, read again on 2026-12-29) | https://example.invalid/removed-link | "Preserves overrides to the viewport title size and position when changed to another view." / "The default state is Un-checked" | Preserve Title Position (reference; not in the tool) |
+| A345 | About Dependent Views (lesson 09's A150, opened 2026-12-29) | https://example.invalid/removed-link | "crop the view into smaller segments so you can place them on sheets." | dependent views on sheets (reference) |
 | A218 | Export a Schedule (lesson 11's A218, opened again) | https://example.invalid/removed-link | "Send schedule data to a delimited text file" | File tab › Export › Reports › Schedule (the sheet list) |
 
 ## B. Exam objectives
@@ -70,14 +76,13 @@ Not used: sheets, title blocks and revisions are not written to the tool's IFC (
 ## D. UNVERIFIED (not taught as fact, not an error in the checker)
 
 - The default number and name of a new sheet (A302 says only that BimApp assigns them).
-- Whether Zoom at 100% in print setup keeps the views at their true scale (A337 offers a percentage and says no more),
-  and whether the PDF export setup offers a zoom at all (A335 names none): the mirror task asks for 100 % only if a
+- (Settled on 2026-12-29, A341: Zoom 100 % prints the views at their scales; the page is a video recorded in BimApp
+  2017.) Whether the PDF export setup offers a zoom at all (A335 names none): the mirror task asks for 100 % only if a
   zoom is offered, and the checker only warns about page sizes.
 - Whether BimApp PDF keeps text as text, and the page size it writes for a title block.
 - The characters of the default alphanumeric revision sequence.
-- Whether revision clouds can be sketched on a sheet itself (A330 says all views except 3D; the tool allows it, our
-  rule, not taught as BimApp).
-- Whether the Views dialog lists views already placed; whether dependent views can be placed.
-- Whether a sheet list exports through Export › Reports › Schedule like other schedules (A218 is about schedules; the
-  checker reads any delimited text and is lenient with headings).
+- (Settled on 2026-12-29: clouds on the sheet itself, A342; dependent views on sheets, A345; a sheet list is a schedule
+  and exports like one, A340 with A218. The checker stays lenient with the sheet list's headings until a real export
+  shows them.)
+- Whether the Views dialog lists views already placed.
 - The exact layout of BimApp default title blocks: not described and not copied; the tool's title block is its own.

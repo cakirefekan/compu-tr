@@ -48,7 +48,7 @@ seviyesi** ve **Alt kaçıklık**'ı verin.
 ## Bir duvarı çatıya (ya da döşemeye, asma tavana) ulaştırmak
 
 Duvarı seçin › **Bağlantı** › **Üstü şuna bağlı** › çatı. Çözmek için: **—**. Alt yalnız bir döşemeye bağlanır
-(**Altı şuna bağlı**). Bir seferde bir duvar.
+(**Altı şuna bağlı**). Seçilen birkaç duvar birlikte bağlanır.
 
 > **BimApp bunun adı…** *Roof by Footprint*, *Defines Roof Slope*, *Overhang*, *Extend into wall (to core)*,
 > *Attach Top/Base* ve *Detach Top/Base*.

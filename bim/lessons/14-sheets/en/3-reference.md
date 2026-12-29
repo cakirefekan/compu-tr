@@ -30,3 +30,15 @@ minutes: 10
 Refusals (with the tool's message): a used sheet number; a view already on a sheet; a 3D view on a sheet (not yet in
 the tool; BimApp can, A311); a second title block; an issued revision changed, deleted or given to a new cloud; the last
 revision deleted; a cloud in a 3D view.
+
+BimApp, verified on 2026-12-29 (sources.md A340–A345):
+
+- A dependent view can be placed on a sheet, here as in BimApp: dependents exist to "crop the view into smaller segments
+  so you can place them on sheets." (A345).
+- A revision cloud may be drawn on the sheet itself, here as in BimApp: "Add a revision cloud to the sheet."; the
+  revision is listed "if the revision cloud is placed in the view, or on the sheet." (A342).
+- *Pan Active View* moves a view inside its viewport: "Pan the view within its viewport"; "The crop region for the view
+  does not move." (A343). Not in this tool: here a viewport is moved as a whole, and a changed crop keeps the model
+  where it is on the paper.
+- Viewport types in BimApp also have *Preserve Title Position*: "Preserves overrides to the viewport title size and
+  position when changed to another view."; "The default state is Un-checked" (A344). Not in this tool.

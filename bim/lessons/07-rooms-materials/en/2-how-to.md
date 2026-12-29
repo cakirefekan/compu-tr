@@ -21,11 +21,13 @@ the type changes. For only some of them: **Duplicate** the type first and give t
 
 Select it › **Edit type** › **Type parameters** › **Material** (a window has **Glass material** and **Frame
 material**) › **Apply**. To change only this element: duplicate the type, change the material there, then choose the
-new type in the element's **Type** selector (or tick **Give the new type to the selected elements**).
+new type in the element's **Type** selector (with the element selected, **Give the new type to the selected elements**
+comes ticked after **Duplicate**, and **Apply** does it for you).
 
 ## See which materials the project has
 
-The project tree's **Materials** list. The list is fixed in this tool (see the README).
+The project tree's **Materials** list. To add one, duplicate a similar material there (⧉, **Duplicate the material**) and
+rename it (✎).
 
 ## Split a room without a wall
 
@@ -39,8 +41,9 @@ again; their names and numbers stay.
 
 ## Join two rooms again
 
-Select the separation line › **Delete**. Both rooms then cover the whole space, and its area is counted twice; each
-room warns "Another room is in the same enclosed region": delete one of the two rooms.
+Select the separation line › **Delete**. Both rooms then lie in one space: the one placed first keeps the area,
+the other shows **Redundant room**, and each warns "Another room is in the same enclosed region": delete one of the
+two rooms.
 
 > **In BimApp this is called…** *Apply a Material by Element Parameter* (instance, type, or a layer in *Edit
 > Assembly*); the *Material Browser*; *Room Separation Line*.

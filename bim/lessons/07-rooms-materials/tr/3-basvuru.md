@@ -55,6 +55,15 @@ eksenlerinde, çizgi x = 600'de ve duvarlar 23 cm (her yana 11,5 cm) iken:
 | Salon | 600 − 11,5 = 588,5 cm | 600 − 23 = 577 cm | 33,96 m² |
 | Mutfak | 1000 − 11,5 − 600 = 388,5 cm | 577 cm | 22,42 m² |
 
+Bir kapalı alanda iki mahal: ikisi de "Bu kapalı alanda başka bir mahal de var" uyarısını taşır. Önce yerleştirilen
+mahal alanı tutar; öteki fazla mahaldir: alanı, çevresi ve hacmi 0'dır, etiketi ve listedeki alan hücresi **Fazla
+mahal** der; böylece liste toplamı alanı bir kez sayar, IFC de ona alan miktarı yazmaz. (Alanı hangi mahalin tuttuğu
+bizim kuralımız: sayfa yalnız "one room" der.)
+
+> **BimApp bunun adı…** *Multiple Rooms Are in the Same Enclosed Region*: "The correct area and perimeter will be assigned to one room", and "the others will display “Redundant Room.”" (alan ve çevre bir mahale verilir, ötekiler
+> "Redundant Room" gösterir). BimApp alanı bir kez sayar; bu araç da öyle.
+> https://example.invalid/removed-link
+
 ## IFC'de
 
 | Araç | IFC4 (sources.md C) |

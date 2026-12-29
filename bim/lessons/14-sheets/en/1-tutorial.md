@@ -90,7 +90,7 @@ address** `İzmir`; **OK**. These values belong to the project, not to a sheet: 
    gets longer.
 3. Open **A102**, select the section's viewport and choose **Title only** in the **Type** list: the line goes. Choose
    **No title**: the title goes. Back to **Title with line**.
-4. **Edit type**, **Duplicate** (a name, **OK**), set **Show title** to **when multiple viewports**, tick **Give the new type to the selected elements**, **Apply**. A102 has one viewport
+4. **Edit type**, **Duplicate** (a name, **OK**), set **Show title** to **when multiple viewports**, leave **Give the new type to the selected elements** ticked, **Apply**. A102 has one viewport
    (a schedule on a sheet is not a viewport), so the title hides. Set the section back to **Title with line**.
 
 > **In BimApp this is called…** Title on Sheet ("enter the view title to display on the sheet"), the title's controls

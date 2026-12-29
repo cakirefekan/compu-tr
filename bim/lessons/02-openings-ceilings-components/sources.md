@@ -30,6 +30,9 @@ onun sources.md'sinde) ve burada yalnız yeniden kullanılır. Alıntılar kısa
 | A14 | Sketch a Start-End-Radius Arc | https://example.invalid/removed-link | "Move the cursor and click to specify the length of the chord." / "Type a value for the radius and press Enter." | the arc in tutorial step 8 and mirror step 8 (opened 2026-12-28, after the P1 reviews) |
 | A15 | Snaps Dialog | https://example.invalid/removed-link | Shift: "Forces horizontal and vertical constraints." / Tab: "Cycles through the available snap options." | Shift and Tab while sketching |
 | A16 | About Reserved Keys | https://example.invalid/removed-link | Esc: "(Pressing Esc twice cancels an editor or tool.)" / Spacebar: "Flip a selected element, changing its orientation." | Esc, Spacebar; the page has Alt only in Alt+F4 and Alt+Backspace, and no PageUp |
+| A17 | Create a Ceiling (same page as A3, opened again on 2026-12-29) | https://example.invalid/removed-link | section "Sketch ceiling boundaries": Modify|Place Ceiling tab, Ceiling panel, Sketch Ceiling / "sketch a closed loop that defines the ceiling boundary." / "On the ribbon, click" Finish Edit Mode | the sketched ceiling in mirror step 5 (objective 1.3.b, practised in BimApp, not checked) |
+| A18 | Cut a Rectangular Opening in a Wall (same page as A1) and Place a Wall (same page as A8), read again on 2026-12-29 | https://example.invalid/removed-link | "cut rectangular openings in a straight or curved wall" / Place a Wall: "arced layouts" | BimApp has curved walls; since O-T this tool's arc wall is one wall on a true arc too (3-reference) |
+| A19 | About Sloped Surfaces (opened 2026-12-29 by the verification pass, bim/docs/verify-2026-12-29.md U48) | https://example.invalid/removed-link | "For roofs, ceilings, and soffits, slope-related properties are measured from the bottom face." | a partial answer to which face a ceiling's offset measures (part D) |
 
 ## B. Exam objectives
 
@@ -70,7 +73,8 @@ documentation does (the checker counts from 0).
 - Whether a BimApp shaft cuts a floor whose top face is exactly at the shaft's base, or a floor whose top face is at
   its top constraint. The mirror task asks the student to look in 3D and raise the top if needed.
 - Which face of a BimApp ceiling *Height Offset From Level* measures to (the page says only "offset relative to the
-  specified level"). The checker's ceiling height is a warning.
+  specified level"). A19 says slope-related properties of ceilings are measured from the bottom face, which points
+  the same way but is not said of the offset. The checker's ceiling height stays a warning.
 - What Alt and PageUp do while sketching in BimApp (the CERTU objectives name them; A16 lists Alt only in Alt+F4 and
   Alt+Backspace, and no PageUp; no page we found says more). The lessons do not teach them, and the tool gives them
   no job.

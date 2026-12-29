@@ -72,19 +72,19 @@
    },
    "options": {
     "tr": [
-     "Tipin yapısını değiştirmek",
-     "Tipi çoğaltıp yeni tipte yalıtımı değiştirmek ve 3 duvarı yeni tipe çevirmek",
+     "Tipin yapısında yalıtımı değiştirmek; diğer 9 duvar eski katmanı korur",
+     "Üç duvarı silip aynı tiple yeniden çizmek",
      "Üç duvarın örnek özelliklerinde katman kalınlığını değiştirmek",
-     "Üç duvarı silip yeniden çizmek"
+     "Tipi çoğaltıp yalıtımı kalınlaştırmak, 3 duvara yeni tipi vermek"
     ],
     "en": [
-     "Change the type's structure",
-     "Duplicate the type, change the insulation in the new type, and switch the 3 walls to it",
+     "Change the insulation in the type's structure; the other 9 walls keep the old layer",
+     "Delete the three walls and draw them again with the same type",
      "Change the layer thickness in the three walls' instance properties",
-     "Delete the three walls and draw them again"
+     "Duplicate the type, thicken its insulation, give the 3 walls the new type"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Katmanlar bir tip özelliğidir (Structure); tipi değiştirmek 12 duvarı da değiştirir, bu yüzden yeni bir tip gerekir.",
     "en": "Layers are a type property (Structure); changing the type changes all 12 walls, so a new type is needed."
@@ -102,18 +102,18 @@
    "options": {
     "tr": [
      "Rename",
-     "Duplicate",
      "Load",
-     "Preview"
+     "Duplicate",
+     "Edit Type"
     ],
     "en": [
      "Rename",
-     "Duplicate",
      "Load",
-     "Preview"
+     "Duplicate",
+     "Edit Type"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Yeni tip: eleman seçilir, Edit Type, Type Properties'te Duplicate, bir ad.",
     "en": "A new type: select an element, Edit Type, Duplicate in Type Properties, a name."
@@ -130,15 +130,15 @@
    },
    "options": {
     "tr": [
-     "Seviye eklenmez",
-     "Seviye kat olmayan bir referans seviyesi sayılır",
-     "Seviyenin kotu sıfır olur",
+     "Plan yapılana kadar seviye eklenmez",
+     "Kat olmayan bir referans seviyesidir",
+     "Seviyenin kotu sıfıra çekilir",
      "Seviye yalnız 3B görünümde görünür"
     ],
     "en": [
-     "The level is not added",
-     "The level counts as a non-story, reference level",
-     "The level's elevation becomes zero",
+     "The level is not added until a plan is made",
+     "It is a non-story, reference level",
+     "The level's elevation is set to zero",
      "The level shows only in 3D views"
     ]
    },
@@ -159,16 +159,16 @@
    },
    "options": {
     "tr": [
-     "Açık: seviyenin plan görünümleri yapılır",
-     "Kapalı: plan elle yapılır",
-     "Yalnız ilk seviyede açık",
-     "Proje birimine bağlı"
+     "Açık: seviyenin planları yapılır",
+     "Kapalı: planlar elle yapılır",
+     "Yalnız eklenen ilk seviyede açık",
+     "Projenin birimlerine bağlıdır"
     ],
     "en": [
      "On: the level's plan views are made",
-     "Off: the plan is made by hand",
-     "On only for the first level",
-     "It depends on the project units"
+     "Off: the plan views are made by hand",
+     "On only for the first level added",
+     "It depends on the project's units"
     ]
    },
    "answer": 0,
@@ -188,19 +188,19 @@
    },
    "options": {
     "tr": [
-     "Elevation",
+     "Top Offset",
      "Computation Height",
      "Building Story",
-     "Top Offset"
+     "Elevation"
     ],
     "en": [
-     "Elevation",
+     "Top Offset",
      "Computation Height",
      "Building Story",
-     "Top Offset"
+     "Elevation"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "Level Instance Properties: Elevation, seviyenin düşey yüksekliğidir.",
     "en": "Level Instance Properties: Elevation is the level's vertical height."
@@ -217,19 +217,19 @@
    },
    "options": {
     "tr": [
-     "Her zaman",
-     "Yalnız Top Constraint bir seviyeyken",
+     "Her zaman, Top Constraint ne olursa olsun",
      "Yalnız Top Constraint Unconnected iken",
+     "Top Constraint bir seviyeyken",
      "Yalnız duvar bir çatıya bağlıyken"
     ],
     "en": [
-     "Always",
-     "Only when Top Constraint is set to a level",
+     "Always, whatever the Top Constraint",
      "Only when Top Constraint is Unconnected",
+     "When Top Constraint is set to a level",
      "Only when the wall is attached to a roof"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Wall Instance Properties: Top Offset yalnız üst kısıt bir seviyeyken açıktır.",
     "en": "Wall Instance Properties: Top Offset is enabled only when the Top Constraint is a level."
@@ -247,15 +247,15 @@
    "options": {
     "tr": [
      "Üstteki seviyenin kotu",
-     "Unconnected Height, tabandan yukarı ölçülür",
-     "Duvar tipinin Width değeri",
-     "Odanın Upper Limit değeri"
+     "Unconnected Height, tabandan yukarı",
+     "Tipte verilen duvar genişliği (Width)",
+     "Sınırladığı odanın Upper Limit değeri"
     ],
     "en": [
      "The elevation of the level above",
-     "Unconnected Height, measured up from its base",
-     "The wall type's Width",
-     "The room's Upper Limit"
+     "Unconnected Height, up from its base",
+     "The wall type's Width, set in the type",
+     "The Upper Limit of the room it bounds"
     ]
    },
    "answer": 1,
@@ -275,19 +275,19 @@
    },
    "options": {
     "tr": [
-     "Core Centerline",
-     "Finish Face: Exterior",
      "Wall Centerline",
+     "Finish Face: Exterior",
+     "Core Centerline",
      "Core Face: Interior"
     ],
     "en": [
-     "Core Centerline",
-     "Finish Face: Exterior",
      "Wall Centerline",
+     "Finish Face: Exterior",
+     "Core Centerline",
      "Core Face: Interior"
     ]
    },
-   "answer": 2,
+   "answer": 0,
    "why": {
     "tr": "About the Wall Location Line: altı seçenekten varsayılanı Wall Centerline'dır.",
     "en": "About the Wall Location Line: of the six options, Wall Centerline is the default."
@@ -304,19 +304,19 @@
    },
    "options": {
     "tr": [
-     "Konum çizgisi",
+     "En yakın aks",
      "Her zaman çekirdeğin ortası",
      "Her zaman dış bitiş yüzü",
-     "En yakın aks"
+     "Konum çizgisi"
     ],
     "en": [
-     "Its location line",
+     "The nearest grid line",
      "Always the core centre",
      "Always the exterior finish face",
-     "The nearest grid line"
+     "Its location line"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "Ters çevirmede konum çizgisi duvarın döndüğü eksendir.",
     "en": "When flipping, the location line is the axis around which the wall flips."
@@ -362,19 +362,19 @@
    },
    "options": {
     "tr": [
-     "Sıfır; zar katmanına kalınlık verilemez",
-     "En az 4 mm",
-     "En az 1 cm",
-     "Herhangi bir değer"
+     "Öteki katmanlar gibi en az 4 mm",
+     "Hiç: zara kalınlık verilemez",
+     "Çekirdek katmanları gibi en az 1 cm",
+     "Tipin gerektirdiği her değer"
     ],
     "en": [
-     "Zero; a membrane layer takes no thickness",
-     "At least 4 mm",
-     "At least 1 cm",
-     "Any value"
+     "At least 4 mm, like other layers",
+     "None: it takes no thickness",
+     "At least 1 cm, like the core layers",
+     "Any value the type needs"
     ]
    },
-   "answer": 0,
+   "answer": 1,
    "why": {
     "tr": "Rules for Assigning Layers: zar katmanına kalınlık uygulanamaz.",
     "en": "Rules for Assigning Layers: you cannot apply a thickness to a membrane layer."
@@ -391,19 +391,19 @@
    },
    "options": {
     "tr": [
+     "Kalınlığı 0'dan büyük olmalı",
      "Kalınlığı sıfır olabilir",
-     "Kalınlığı sıfırdan büyük olmalıdır",
-     "Zar olmalıdır",
-     "Malzemesi olmamalıdır"
+     "Bir zar katmanı olmalıdır",
+     "Malzemesi boş bırakılmalıdır"
     ],
     "en": [
+     "Its thickness must be over 0",
      "Its thickness may be zero",
-     "Its thickness must be greater than 0",
-     "It must be a membrane",
-     "It must have no material"
+     "It must be a membrane layer",
+     "It must have no material set"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Çekirdekteki bir katmanın kalınlığı sıfırdan büyük olmalıdır.",
     "en": "A layer in the core must have a thickness greater than 0."
@@ -421,18 +421,18 @@
    "options": {
     "tr": [
      "1 mm",
-     "4 mm",
+     "Alt sınır yok",
      "10 mm",
-     "Alt sınır yok"
+     "4 mm"
     ],
     "en": [
      "1 mm",
-     "4 mm",
+     "There is no lower limit",
      "10 mm",
-     "There is no lower limit"
+     "4 mm"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Zar dışındaki katmanlar 4 mm'den (1/8\") ince olamaz.",
     "en": "Non-membrane layers cannot be thinner than 4 mm (1/8\")."
@@ -449,19 +449,19 @@
    },
    "options": {
     "tr": [
-     "Duvarın örnek özelliklerine",
-     "Tipin Structure özelliğinin Edit'i ile açılan katman düzenleyicisine",
-     "Project Units'e",
-     "Level özelliklerine"
+     "Duvarın örnek özelliklerindeki Material (malzeme) alanına",
+     "Project Units'te, her katmanın malzeme ayarına",
+     "Tipin Structure özelliğinin Edit'iyle katman düzenleyiciye",
+     "O seviyedeki duvarlar için seviyenin özelliklerine"
     ],
     "en": [
-     "The wall's instance properties",
-     "The layer editor opened with Edit on the type's Structure property",
-     "Project Units",
-     "The level's properties"
+     "The Material field in the wall's instance properties",
+     "Project Units, under the material of each layer",
+     "The layer editor, from Edit on the type's Structure",
+     "The level's properties, for walls on that level"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Edit Layers in a Compound Structure: katmanların kalınlığı, malzemesi ve işlevi orada verilir.",
     "en": "Edit Layers in a Compound Structure: the layers' thickness, material and function are set there."
@@ -480,13 +480,13 @@
     "tr": [
      "Önce duvarda bir boşluk çizersiniz",
      "Hiçbir şey; boşluk kendiliğinden açılır",
-     "Duvarı ikiye bölersiniz",
+     "Duvarı kapının yerinde ikiye bölersiniz",
      "Kapıyı duvarın yüzüne bağlarsınız"
     ],
     "en": [
      "You first sketch an opening in the wall",
-     "Nothing; the opening is cut automatically",
-     "You split the wall in two",
+     "Nothing; the opening is cut for you",
+     "You split the wall in two at the door",
      "You attach the door to the wall's face"
     ]
    },
@@ -507,19 +507,19 @@
    },
    "options": {
     "tr": [
-     "Kapının tipini değiştirir",
      "Menteşe tarafını (hand) çevirir",
+     "Kapının tipini değiştirir",
      "Kapıyı bir sonraki duvara taşır",
      "Kapıyı etiketler"
     ],
     "en": [
-     "Changes the door's type",
      "Flips the hand (hinge side)",
+     "Changes the door's type",
      "Moves the door to the next wall",
      "Tags the door"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Place a Door: planda boşluk tuşu menteşe tarafını çevirir; açılış yönü imlecin duvarın hangi yüzüne yakın olduğuna göredir.",
     "en": "Place a Door: in plan the Spacebar flips the hinge side; the facing follows which face of the wall the cursor is near."
@@ -536,19 +536,19 @@
    },
    "options": {
     "tr": [
-     "Duvarın üstüne",
-     "Pencerenin yerleştirildiği seviyeye",
-     "Projenin ±0'ına, her zaman",
-     "Tavana"
+     "Duvarın üst kenarına göre",
+     "Pencerenin üstündeki tavana göre",
+     "Her zaman projenin ±0'ına göre",
+     "Yerleştirildiği seviyeye göre"
     ],
     "en": [
-     "The top of the wall",
-     "The level on which the window is placed",
+     "The top of the wall that hosts it",
+     "The ceiling above the window",
      "The project's ±0, always",
-     "The ceiling"
+     "The level the window is placed on"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Window Instance Properties: denizlik yüksekliği yerleştirildiği seviyeye göredir.",
     "en": "Window Instance Properties: the sill height is relative to the level it is placed on."
@@ -565,19 +565,19 @@
    },
    "options": {
     "tr": [
-     "Kapalı bir döngü olmalı",
-     "Yalnız duvarlardan seçilmeli",
      "Dikdörtgen olmalı",
+     "Yalnız duvarlardan seçilmeli",
+     "Kapalı bir döngü olmalı",
      "En az altı kenarı olmalı"
     ],
     "en": [
-     "It must be a closed loop",
-     "It must be picked from walls only",
      "It must be a rectangle",
+     "It must be picked from walls only",
+     "It must be a closed loop",
      "It must have at least six edges"
     ]
    },
-   "answer": 0,
+   "answer": 2,
    "why": {
     "tr": "Create a Floor: döşeme sınırı kapalı bir döngü (profil) olmalıdır.",
     "en": "Create a Floor: the floor boundary must be a closed loop (profile)."
@@ -623,19 +623,19 @@
    },
    "options": {
     "tr": [
-     "Döşemenin alt yüzünün",
      "Döşemenin üst yüzünün",
+     "Döşemenin alt yüzünün",
      "Çekirdeğin ortasının",
      "Odanın üst sınırının"
     ],
     "en": [
-     "The floor's bottom face",
      "The top of the floor",
+     "The floor's bottom face",
      "The middle of the core",
      "The room's upper limit"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Floor Instance Properties: seviyeye göre döşemenin üstünün kotunu verir.",
     "en": "Floor Instance Properties: it specifies the elevation of the top of the floor relative to the level."
@@ -652,19 +652,19 @@
    },
    "options": {
     "tr": [
-     "Elle yazılır",
-     "Oda sınırlayan elemanlardan hesaplanır ve salt okunurdur",
-     "Döşemenin alanına eşittir",
-     "Yalnız oda etiketlenince hesaplanır"
+     "Oda yerleştirilirken elle yazılır",
+     "Yalnız oda etiketlenince hesaplanır",
+     "Odanın altındaki döşemenin alanından kopyalanır",
+     "Sınırlayan elemanlardan hesaplanır; salt okunur"
     ],
     "en": [
-     "It is typed in",
-     "It is computed from the room-bounding elements and is read-only",
-     "It equals the floor's area",
-     "It is computed only once the room is tagged"
+     "It is typed in by hand when the room is placed",
+     "It is computed only once the room is tagged",
+     "It is copied from the area of the floor below the room",
+     "It is computed from the bounding elements; read-only"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Room Instance Properties: Area, oda sınırlayan elemanlardan hesaplanan net alandır, salt okunurdur.",
     "en": "Room Instance Properties: Area is the net area computed from the room-bounding elements, read-only."
@@ -681,19 +681,19 @@
    },
    "options": {
     "tr": [
-     "Duvar oda sınırının parçası olmaz",
-     "Duvar silinir",
      "Duvar odayı ikiye böler",
-     "Odanın numarası değişir"
+     "Duvar plan görünüşlerinde gizlenir",
+     "Duvar oda sınırının parçası olmaz",
+     "Odanın numarası yeniden verilir"
     ],
     "en": [
+     "The wall splits the room in two parts",
+     "The wall is hidden in every plan view",
      "The wall is not part of a room boundary",
-     "The wall is deleted",
-     "The wall splits the room in two",
-     "The room's number changes"
+     "The room is given a new number at once"
     ]
    },
-   "answer": 0,
+   "answer": 2,
    "why": {
     "tr": "Wall Instance Properties: seçili değilse duvar oda sınırının parçası değildir.",
     "en": "Wall Instance Properties: if cleared, the wall is not part of a room boundary."
@@ -710,19 +710,19 @@
    },
    "options": {
     "tr": [
-     "Oda ayırma çizgisi (room separation line)",
-     "Aks",
-     "Seviye",
-     "Bir metin notu"
+     "İçinden geçen bir aks",
+     "Oda ayırma çizgisi",
+     "Odanın üstündeki seviye",
+     "Odadaki bir metin notu"
     ],
     "en": [
+     "A grid line through it",
      "A room separation line",
-     "A grid line",
-     "A level",
-     "A text note"
+     "A level above the room",
+     "A text note in the room"
     ]
    },
-   "answer": 0,
+   "answer": 1,
    "why": {
     "tr": "About Room-Bounding Elements: duvarlar, döşemeler, tavanlar, çatılar, mimari kolonlar ve oda ayırma çizgileri varsayılan olarak oda sınırlar.",
     "en": "About Room-Bounding Elements: walls, floors, ceilings, roofs, architectural columns and room separation lines bound rooms by default."
@@ -739,19 +739,19 @@
    },
    "options": {
     "tr": [
+     "Numaraya tıklayıp yenisini yazarak",
      "Aksı silip yeniden çizerek",
-     "Numaraya tıklayıp yeni değeri yazarak",
-     "Project Units'ten",
-     "BimApp numarayı değiştirtmez"
+     "Project Units'te aks biçiminden",
+     "Aks çizildikten sonra değiştirilemez"
     ],
     "en": [
+     "Click the number and type a new one",
      "Delete the grid and draw it again",
-     "Click the number and type the new value",
-     "In Project Units",
-     "BimApp does not let you change it"
+     "In Project Units, under grid format",
+     "It cannot be changed once it is drawn"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Add Grids: BimApp aksları kendiliğinden numaralar; numarayı değiştirmek için numaraya tıklanır.",
     "en": "Add Grids: BimApp numbers each grid automatically; to change the number, click the number."
@@ -768,19 +768,19 @@
    },
    "options": {
     "tr": [
-     "Insert",
+     "Annotate",
      "Manage",
      "View",
-     "Annotate"
+     "Insert"
     ],
     "en": [
-     "Insert",
+     "Annotate",
      "Manage",
      "View",
-     "Annotate"
+     "Insert"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "Load Families: Insert sekmesi › Load from Library paneli › Load Family.",
     "en": "Load Families: Insert tab › Load from Library panel › Load Family."
@@ -797,19 +797,19 @@
    },
    "options": {
     "tr": [
-     "Yüklenebilir aile; RFA dosyasından yüklenir",
-     "Sistem ailesi; BimApp önceden tanımlıdır, dış dosyadan yüklenmez",
+     "Yüklenebilir aile; bir RFA dosyasından yüklenir",
      "Yerinde (in-place) aile; her projede yeniden çizilir",
-     "Bir şablon dosyasından içe aktarılan blok"
+     "Sistem ailesi; önceden tanımlıdır, dosyadan yüklenmez",
+     "Her seferinde şablon dosyasından alınan bir blok"
     ],
     "en": [
      "A loadable family, loaded from an RFA file",
-     "A system family; predefined in BimApp, not loaded from external files",
      "An in-place family, drawn again in every project",
-     "A block imported from a template file"
+     "A system family, predefined, not loaded from files",
+     "A block imported from a template file each time"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "About the Different Kinds of Families: sistem aileleri BimApp önceden tanımlıdır ve dış dosyalardan yüklenmez.",
     "en": "About the Different Kinds of Families: system families are predefined in BimApp and are not loaded from external files."
@@ -826,19 +826,19 @@
    },
    "options": {
     "tr": [
-     "Sistem ailesi",
-     "Yüklenebilir aile",
+     "Bir sistem ailesi",
      "Yerinde (in-place) aile",
-     "Bir tip parametresi"
+     "Yüklenebilir bir aile",
+     "Paylaşılan tip parametresi"
     ],
     "en": [
      "A system family",
-     "A loadable family",
      "An in-place family",
-     "A type parameter"
+     "A loadable family",
+     "A shared type parameter"
     ]
    },
-   "answer": 2,
+   "answer": 1,
    "why": {
     "tr": "In-place aileler projeye özgü, benzersiz bileşenler içindir.",
     "en": "In-place families are for a unique component specific to the current project."
@@ -855,19 +855,19 @@
    },
    "options": {
     "tr": [
-     "Formül çalışır, büyük-küçük harf önemsizdir",
-     "Ad eşleşmez: formüllerde parametre adları büyük-küçük harfe duyarlıdır",
-     "BimApp adı kendiliğinden düzeltir",
-     "Formül metin olarak kaydedilir"
+     "Ad eşleşmez: adlar büyük-küçük harfe duyarlıdır",
+     "Formül çalışır; adlarda büyük-küçük harf önemsizdir",
+     "BimApp adı kendiliğinden Width diye düzeltir",
+     "Formül metin olarak saklanır, hesaplanmaz"
     ],
     "en": [
-     "The formula works; case does not matter",
-     "The name does not match: parameter names in formulas are case sensitive",
-     "BimApp corrects the name by itself",
-     "The formula is saved as text"
+     "The name does not match: names are case sensitive",
+     "The formula works; case does not matter in names",
+     "BimApp corrects the name to Width by itself",
+     "The formula is kept as text and not evaluated"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Valid Formula Syntax: formüllerde parametre adları büyük-küçük harfe duyarlıdır.",
     "en": "Valid Formula Syntax: parameter names in formulas are case sensitive."
@@ -884,19 +884,19 @@
    },
    "options": {
     "tr": [
-     "Evet",
-     "Hayır: iki uzunluğun toplamı uzunluktur; toplamada sonuç da aynı birim türünde olmalıdır",
-     "Yalnız Width bir tip parametresiyse",
-     "Yalnız birim cm ise"
+     "Evet; iki uzunluğun toplamı her parametreye yazılır",
+     "Yalnız projenin uzunluk birimi santimetreyse",
+     "Yalnız Width ailenin bir tip parametresiyse",
+     "Hayır: iki uzunluğun toplamı alan değil, uzunluktur"
     ],
     "en": [
-     "Yes",
-     "No: the sum of two lengths is a length; in an addition the result has the same unit type too",
-     "Only if Width is a type parameter",
-     "Only if the unit is cm"
+     "Yes; a sum of two lengths may fill any parameter",
+     "Only if the project's length unit is centimetres",
+     "Only if Width is a type parameter of the family",
+     "No: two lengths add up to a length, not an area"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Troubleshooting: Formulas for Dimensions: toplamada iki girdi ve sonuç aynı birim türünde olmalıdır.",
     "en": "Troubleshooting: Formulas for Dimensions: for addition, both inputs and the result must have the same unit type."
@@ -913,19 +913,19 @@
    },
    "options": {
     "tr": [
-     "Formülü reddeder; birim yazmak gerekmez",
-     "Formül tutsun diye birimini tahmin eder; her sabite birim yazmak önerilir",
-     "Sabiti her zaman milimetre sayar",
+     "Formülü reddeder; birim yazmaya hiç gerek yoktur",
+     "Sabiti her zaman milimetre sayar; öneri yoktur",
+     "Birimi tahmin eder; her sabite birim yazmak önerilir",
      "Sabiti her zaman proje birimi sayar; öneri yoktur"
     ],
     "en": [
-     "It rejects the formula; units are never needed",
-     "It guesses the unit so the formula agrees; writing a unit on every constant is advised",
-     "It always takes the constant as millimetres",
-     "It always takes it in project units; there is no advice"
+     "It rejects the formula; units need never be written",
+     "It always reads the constant as millimetres; no advice",
+     "It guesses the unit; a unit on each constant is advised",
+     "It always reads it in project units; there is no advice"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "BimApp birimsiz sayının birimini tahmin eder; en iyi uygulama her sabite birim yazmaktır. (bim.compu.tr tahmin etmez, reddeder.)",
     "en": "BimApp guesses the unit of the number; the best practice is to specify units for each constant. (bim.compu.tr does not guess; it rejects it.)"
@@ -942,16 +942,16 @@
    },
    "options": {
     "tr": [
-     "Çalışır",
-     "Çalışmaz: <= ve >= uygulanmamıştır; koşul < ya da > ile yeniden yazılır",
-     "Yalnız IF içinde çalışır",
-     "Yalnız tip parametrelerinde çalışır"
+     "Her formülde yazıldığı gibi sorunsuz çalışır",
+     "Çalışmaz: >= uygulanmamıştır; < ya da > kullanılır",
+     "Yalnız bir IF ifadesinin içinde çalışır",
+     "Yalnız ailenin tip parametrelerinde çalışır"
     ],
     "en": [
-     "It works",
-     "It does not: <= and >= are not implemented; the condition is rewritten with < or >",
-     "It works only inside IF",
-     "It works only on type parameters"
+     "It works as written, in any formula",
+     "It does not: >= is not implemented; use < or >",
+     "It works only inside an IF statement",
+     "It works only on the family's type parameters"
     ]
    },
    "answer": 1,
@@ -995,27 +995,27 @@
    "id": "L01-35",
    "objective": "1.1.a",
    "q": {
-    "tr": "Bir duvarı ters çevirdiğinizde (Boşluk tuşu ya da çevirme oku) duvar hangi çizginin çevresinde döner?",
-    "en": "When you flip a wall (Spacebar or the flip control), about which line does it turn?"
+    "tr": "Var olan bir duvarın Location Line değerini Wall Centerline'dan Finish Face: Exterior'a çeviriyorsunuz. Duvara ne olur?",
+    "en": "You change an existing wall's Location Line from Wall Centerline to Finish Face: Exterior. What happens to the wall?"
    },
    "options": {
     "tr": [
-     "Konum çizgisinin",
-     "Her zaman dış bitiş yüzünün",
-     "Her zaman iç bitiş yüzünün",
-     "İlk katmanın ortasının"
+     "Yeni konum çizgisinin çevresinde ters çevrilir",
+     "Dış yüzü eski eksene gelecek biçimde kayar",
+     "Tipi yeni konum çizgisine uygun bir tiple değişir",
+     "Yerinde kalır; yalnız konum çizgisi değişir"
     ],
     "en": [
-     "Its location line",
-     "Always its exterior finish face",
-     "Always its interior finish face",
-     "The middle of its first layer"
+     "It is flipped about the new location line",
+     "It shifts so its exterior face sits on the old axis",
+     "Its type is swapped for one that suits the new line",
+     "It stays put; only its location line changes"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
-    "tr": "About the Wall Location Line: konum çizgisi duvarın çevresinde döndüğü eksendir.",
-    "en": "About the Wall Location Line: the location line is the axis around which the wall flips."
+    "tr": "About the Wall Location Line: var olan bir duvarın Location Line değerini değiştirmek duvarın konumunu değiştirmez.",
+    "en": "About the Wall Location Line: changing the Location Line of an existing wall does not change the wall's position."
    },
    "source": "sources.md#A9",
    "map": "behaviour-map.md §4"
@@ -1024,27 +1024,27 @@
    "id": "L01-36",
    "objective": "1.1.b",
    "q": {
-    "tr": "Bir duvarın Top Offset özelliği ne zaman değiştirilebilir?",
-    "en": "When can a wall's Top Offset be changed?"
+    "tr": "Bir duvarın Base Constraint'i Level 1, Base Offset'i 50 cm. Duvarın tabanı nerededir?",
+    "en": "A wall's Base Constraint is Level 1 and its Base Offset is 50 cm. Where is the bottom of the wall?"
    },
    "options": {
     "tr": [
-     "Her zaman",
-     "Yalnız Top Constraint bir seviyeye bağlıyken",
-     "Yalnız Top Constraint Unconnected iken",
-     "Yalnız taşıyıcı duvarlarda"
+     "Level 1'de; Base Offset yalnız üstü taşır",
+     "Level 1'in 50 cm altında",
+     "Level 1'in 50 cm üstünde",
+     "Seviye ne olursa olsun projenin sıfırının 50 cm üstünde"
     ],
     "en": [
-     "Always",
-     "Only when the Top Constraint is set to a level",
-     "Only when the Top Constraint is Unconnected",
-     "Only on structural walls"
+     "On Level 1; Base Offset moves only the top",
+     "50 cm below Level 1",
+     "50 cm above Level 1",
+     "50 cm above the project's zero, whatever the level"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
-    "tr": "Wall Instance Properties: Top Offset yalnız Top Constraint bir seviyeye bağlıyken etkindir.",
-    "en": "Wall Instance Properties: Top Offset is enabled only when the Top Constraint is set to a level."
+    "tr": "Wall Instance Properties: Base Offset duvarın alt bağından (Base Constraint) yüksekliğidir; yalnız Base Constraint bir seviyeyken kullanılabilir.",
+    "en": "Wall Instance Properties: Base Offset is the wall's height from its base constraint; it is available only when the Base Constraint is set to a level."
    },
    "source": "sources.md#A8",
    "map": "behaviour-map.md §4"
@@ -1053,27 +1053,27 @@
    "id": "L01-37",
    "objective": "1.1.b",
    "q": {
-    "tr": "Top Constraint'i Unconnected olan bir duvarın Unconnected Height'i nereden ölçülür?",
-    "en": "A wall's Top Constraint is Unconnected. From where is its Unconnected Height measured?"
+    "tr": "Bir duvarın tabanı bir döşemeye bağlı (attached). Base is Attached özelliğiyle ne yapabilirsiniz?",
+    "en": "A wall's base is attached to a floor. What can you do with its Base is Attached property?"
    },
    "options": {
     "tr": [
-     "Projenin sıfır noktasından",
-     "Bir üst seviyeden aşağı doğru",
-     "Duvarın tabanından yukarı doğru",
-     "Döşemenin üst yüzünden"
+     "İşareti kaldırıp duvarı döşemeden ayırırsınız",
+     "Hiçbir şey: bağlı olup olmadığını gösterir, salt okunur",
+     "Bağlanacak başka bir döşemenin adını yazarsınız",
+     "Tabanın döşemenin ne kadar altında duracağını verirsiniz"
     ],
     "en": [
-     "From the project's zero",
-     "Downwards from the level above",
-     "Upwards from the wall's base",
-     "From the floor's top face"
+     "Clear it to detach the wall from the floor",
+     "Nothing: it only shows the attachment and is read-only",
+     "Type the name of another floor to attach to",
+     "Set how far below the floor the base should sit"
     ]
    },
-   "answer": 2,
+   "answer": 1,
    "why": {
-    "tr": "Wall Instance Properties: Unconnected Height duvarın tabanından yukarı doğru ölçülür.",
-    "en": "Wall Instance Properties: Unconnected Height is measured upwards from the wall's base."
+    "tr": "Wall Instance Properties: Base is Attached, duvarın tabanının döşeme gibi başka bir model elemanına bağlı olup olmadığını gösterir (salt okunur).",
+    "en": "Wall Instance Properties: Base is Attached indicates whether the wall's base is attached to another model component, such as a floor (read-only)."
    },
    "source": "sources.md#A8",
    "map": "behaviour-map.md §4"
@@ -1087,19 +1087,19 @@
    },
    "options": {
     "tr": [
-     "Kapıyı yerleştirip sonra ölçülerini elle değiştiririm",
-     "Type Selector'ın açılır listesinden başka bir tip seçerim",
-     "Önce yeni bir duvar tipi yaparım",
+     "Type Selector'ın listesinden başka bir tip seçerim",
+     "Kapıyı yerleştirip ölçülerini elle değiştiririm",
+     "Önce yeni bir duvar tipi yapar, sonra kapıyı koyarım",
      "Kapıyı yerleştirip Edit Type'ta tipin adını değiştiririm"
     ],
     "en": [
+     "Pick another type in the Type Selector's list",
      "Place the door, then change its sizes by hand",
-     "Choose another type from the Type Selector's drop-down",
-     "Make a new wall type first",
+     "Make a new wall type first, then place the door",
      "Place the door and rename its type in Edit Type"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Place a Door: gösterilenden başka bir tip için açılır listeden başka bir tip seçilir.",
     "en": "Place a Door: to place another door type, select a different type from the drop-down."
@@ -1117,18 +1117,18 @@
    "options": {
     "tr": [
      "Pencereyi silip yenisini yerleştirmek",
-     "Pencereyi seçip Type Selector'dan başka bir tip seçmek",
-     "Duvarın tipini değiştirmek",
-     "Pencerenin ailesini yeniden yüklemek"
+     "Pencerenin ailesini projeye yeniden yüklemek",
+     "Pencerenin bulunduğu duvarın tipini değiştirmek",
+     "Seçip Type Selector'dan başka tip seçmek"
     ],
     "en": [
      "Delete the window and place a new one",
-     "Select the window and choose another type in the Type Selector",
-     "Change the wall's type",
-     "Load the window's family again"
+     "Load the window's family into the project again",
+     "Change the type of the wall that hosts it",
+     "Select it and pick a type in the Type Selector"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Properties Palette: yerleştirilmiş elemanların tipi Type Selector ile değiştirilir.",
     "en": "Properties Palette: you can change the type of elements already placed, using the Type Selector."
@@ -1145,19 +1145,19 @@
    },
    "options": {
     "tr": [
-     "Mode panelindeki Load Family ile, Doors klasöründen bir aile dosyası açarak",
-     "Bir duvar tipini çoğaltarak",
-     "Kapıyı In-Place olarak modelleyerek",
-     "Projeyi yeniden açarak"
+     "Kapıyı tek seferlik yerinde (in-place) modelleyerek",
+     "Bir duvar tipini çoğaltıp kapının adını vererek",
+     "Mode panelindeki Load Family ile, Doors klasöründen",
+     "Listeyi tazelemek için projeyi kapatıp yeniden açarak"
     ],
     "en": [
-     "With Load Family on the Mode panel, opening a family file from the Doors folder",
-     "By duplicating a wall type",
-     "By modelling the door in place",
-     "By opening the project again"
+     "Model the door in place as a one-off family",
+     "Duplicate a wall type and name it as the door",
+     "Load Family on the Mode panel, from the Doors folder",
+     "Close and reopen the project to refresh the list"
     ]
    },
-   "answer": 0,
+   "answer": 2,
    "why": {
     "tr": "Place a Door: başka kapı tipleri için Place Door sekmesi > Mode paneli > Load Family.",
     "en": "Place a Door: to load more door types, Place Door tab > Mode panel > Load Family."
@@ -1169,58 +1169,58 @@
    "id": "L01-41",
    "objective": "1.2.a",
    "q": {
-    "tr": "Bir duvara kapı yerleştirdiğinizde duvara ne olur?",
-    "en": "You place a door in a wall. What happens to the wall?"
+    "tr": "Kapı aracıyla bir kapı yerleştirmek için hangi görünümleri açabilirsiniz?",
+    "en": "In which views can you open the Door tool and place a door?"
    },
    "options": {
     "tr": [
-     "Hiçbir şey; boşluğu ayrıca açmanız gerekir",
-     "Kapı için duvarda kendiliğinden bir boşluk açılır",
-     "Duvar iki ayrı duvara bölünür",
-     "Duvarın tipi değişir"
+     "Yalnız duvarın katının kat planı",
+     "Plan, kesit, görünüş ya da 3B görünüm",
+     "Yalnız duvarın göründüğü bir görünüş",
+     "Yalnız duvarın bütünüyle göründüğü 3B görünüm"
     ],
     "en": [
-     "Nothing; you must cut the opening yourself",
-     "An opening is cut into the wall for the door automatically",
-     "The wall is split into two walls",
-     "The wall's type changes"
+     "Only a floor plan of the wall's level",
+     "A plan, section, elevation or 3D view",
+     "Only an elevation showing the wall",
+     "Only a 3D view, where the whole wall shows"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Doors: kapı için duvarda kendiliğinden bir boşluk açılır.",
-    "en": "Doors: an opening is automatically cut into the wall to accommodate the door."
+    "tr": "Place a Door: bir plan, kesit, görünüş ya da 3B görünüm açılır, sonra Door aracı seçilir.",
+    "en": "Place a Door: open a plan, section, elevation, or 3D view, then start the Door tool."
    },
-   "source": "sources.md#A17",
+   "source": "sources.md#A71",
    "map": "behaviour-map.md §5"
   },
   {
    "id": "L01-42",
    "objective": "1.2.b",
    "q": {
-    "tr": "Planda bir kapıyı yerleştirirken Boşluk tuşuna basarsınız. Ne olur?",
-    "en": "While placing a door in a plan view you press the Spacebar. What happens?"
+    "tr": "Yerleştirilmiş bir pencerenin Head Height değerini 10 cm artırıyorsunuz. Pencerenin boyutu ne olur?",
+    "en": "You raise a placed window's Head Height by 10 cm. What happens to the window's size?"
    },
    "options": {
     "tr": [
-     "Kapının menteşe yanı (eli) soldan sağa döner",
-     "Kapı bir üst seviyeye taşınır",
-     "Kapının tipi değişir",
-     "Yerleştirme iptal edilir"
+     "Değişmez; pencere 10 cm yukarıda durur",
+     "10 cm uzar; denizlik yerinde kalır",
+     "Tipteki her pencerenin yüksekliği 10 cm artar",
+     "Denizlik 10 cm iner; üst kenar yerinde kalır"
     ],
     "en": [
-     "The door's hand flips from left to right",
-     "The door moves to the level above",
-     "The door's type changes",
-     "Placing is cancelled"
+     "It stays the same; the window sits 10 cm higher",
+     "It grows 10 cm taller; the sill stays put",
+     "Every window of the type gets 10 cm taller",
+     "The sill drops 10 cm; the head stays put"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Place a Door: planda Boşluk tuşu kapının elini soldan sağa çevirir.",
-    "en": "Place a Door: in plan, press the Spacebar to flip the door hand from left to right."
+    "tr": "Window Instance Properties: Head Height, örneğin üst kenarının yerleştirildiği seviyeye göre yüksekliğidir; bu değeri değiştirmek örneğin boyutunu değiştirmez.",
+    "en": "Window Instance Properties: Head Height is the height of the top of the instance in relation to its level; changing this value does not change the instance size."
    },
-   "source": "sources.md#A71",
+   "source": "sources.md#A20",
    "map": "behaviour-map.md §5"
   },
   {
@@ -1232,19 +1232,19 @@
    },
    "options": {
     "tr": [
-     "İmleci duvarın iç ya da dış kenarına yaklaştırarak",
-     "Sill Height'i değiştirerek",
-     "Duvarın konum çizgisini değiştirerek",
-     "Yalnız yerleştirdikten sonra seçilebilir"
+     "Yalnız yerleştirdikten sonra seçilebilir",
+     "Tıklamadan önce Sill Height değerini değiştirerek",
+     "Önce duvarın konum çizgisini başka yüze alarak",
+     "İmleci duvarın iç ya da dış kenarına yaklaştırarak"
     ],
     "en": [
-     "By moving the cursor closer to the inner or outer wall edge",
-     "By changing the Sill Height",
-     "By changing the wall's location line",
-     "Only after placing it"
+     "It can be chosen only after it is placed",
+     "Change the Sill Height before clicking to place",
+     "Change the wall's location line before placing",
+     "Move the cursor near the inner or outer wall edge"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "Place a Door: yüz için imleç duvarın iç ya da dış kenarına yaklaştırılır.",
     "en": "Place a Door: move the cursor closer to the inner or outer wall edge to set the facing."
@@ -1256,27 +1256,27 @@
    "id": "L01-44",
    "objective": "1.3.a",
    "q": {
-    "tr": "Döşeme çiziminde sınır çizgileri bir köşede birleşmiyor (açık kalıyor). Ne olur?",
-    "en": "In a floor sketch the boundary lines do not meet at one corner (the sketch is open). What happens?"
+    "tr": "Döşemeyi çizerken bir merdiven için içinde bir delik istiyorsunuz. Ne çizersiniz?",
+    "en": "While sketching a floor, you want a hole in it for a stair. What do you sketch?"
    },
    "options": {
     "tr": [
-     "Döşeme yine yapılır, açık köşe kendiliğinden kapanır",
-     "Döşeme yapılamaz: sınır kapalı bir döngü olmalıdır",
-     "Döşeme yalnız 3B görünüşte görünür",
-     "Döşeme bir tavana dönüşür"
+     "Hiçbir şey; delik yalnız döşeme bittikten sonra açılır",
+     "Deliğin başladığı yerde döşemeyi kesen açık bir çizgi",
+     "Deliğin yerinde ikinci bir kapalı döngü",
+     "Deliğin çevresine bir oda ayırma çizgisi"
     ],
     "en": [
-     "The floor is made anyway; the open corner closes by itself",
-     "The floor cannot be made: the boundary must be a closed loop",
-     "The floor shows only in 3D",
-     "The floor becomes a ceiling"
+     "Nothing; a hole can be cut only after the floor is done",
+     "An open line across the floor where the hole starts",
+     "A second closed loop where the hole goes",
+     "A room separation line around the hole"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
-    "tr": "Create a Floor: döşeme sınırı kapalı bir döngü (profil) olmalıdır.",
-    "en": "Create a Floor: the floor boundary must be a closed loop (profile)."
+    "tr": "Create a Floor: döşemede bir boşluk için, boşluğun olacağı yerde başka bir kapalı döngü çizebilirsiniz.",
+    "en": "Create a Floor: to create an opening in the floor, you can sketch another closed loop where you want the opening to appear."
    },
    "source": "sources.md#A15",
    "map": "behaviour-map.md §4"
@@ -1290,19 +1290,19 @@
    },
    "options": {
     "tr": [
-     "Architecture sekmesi > Datum paneli",
      "View sekmesi > Create paneli",
+     "Architecture sekmesi > Datum paneli",
      "Insert sekmesi > Load from Library paneli",
      "Manage sekmesi > Settings paneli"
     ],
     "en": [
-     "Architecture tab > Datum panel",
      "View tab > Create panel",
+     "Architecture tab > Datum panel",
      "Insert tab > Load from Library panel",
      "Manage tab > Settings panel"
     ]
    },
-   "answer": 0,
+   "answer": 1,
    "why": {
     "tr": "Add Grids: Architecture (ya da Structure) sekmesi > Datum paneli > Grid.",
     "en": "Add Grids: Architecture (or Structure) tab > Datum panel > Grid."
@@ -1319,16 +1319,16 @@
    },
    "options": {
     "tr": [
-     "Aksı bir duvar gibi var olan bir çizgiye oturtur",
-     "Aksların adlarını sıralar",
-     "Aksı bütün seviyelerden gizler",
-     "Aksı eğri yapar"
+     "Aksı duvar gibi var olan bir çizgiye oturtur",
+     "Aksların adlarını seçildikleri sıraya dizer",
+     "Aksı bu seviye dışındaki bütün seviyelerde gizler",
+     "Aksı seçilen noktalardan geçen bir eğri yapar"
     ],
     "en": [
-     "It snaps the grid to an existing line, such as a wall",
-     "It sorts the grids' names",
-     "It hides the grid on every level",
-     "It makes the grid curved"
+     "Snaps the grid to an existing line, such as a wall",
+     "Sorts the grids' names in the order they are picked",
+     "Hides the grid on every level but the current one",
+     "Turns the grid into a curve through picked points"
     ]
    },
    "answer": 0,
@@ -1348,19 +1348,19 @@
    },
    "options": {
     "tr": [
-     "Multi-Segment",
+     "Offset çizgisi",
      "Pick Lines",
-     "Chain",
-     "Offset"
+     "Chain kipi",
+     "Multi-Segment"
     ],
     "en": [
-     "Multi-Segment",
+     "Offset lines",
      "Pick Lines",
-     "Chain",
-     "Offset"
+     "Chain mode",
+     "Multi-Segment"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "Add Grids: birden çok parça gereken akslar Multi-Segment ile çizilir.",
     "en": "Add Grids: Multi-Segment sketches grids requiring more than one segment."
@@ -1377,19 +1377,19 @@
    },
    "options": {
     "tr": [
-     "Yalnız o aks değişir",
-     "Hizalı bütün akslar onunla birlikte hareket eder",
-     "Akslar silinir",
-     "Aksların numaraları değişir"
+     "Yalnız o aksın boyu değişir",
+     "Kilit kopar; ötekiler yerinde kalır",
+     "Hizalı bütün akslar onunla kayar",
+     "Akslar sırayla yeniden numaralanır"
     ],
     "en": [
-     "Only that grid changes",
+     "Only that grid changes length",
+     "The lock breaks; the others stay put",
      "All aligned grid lines move with it",
-     "The grids are deleted",
-     "The grids' numbers change"
+     "The grids are numbered again in order"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Add Grids: aks uçları taşınırsa hizalı bütün aks çizgileri onunla birlikte hareket eder.",
     "en": "Add Grids: if you move the grid extents, all aligned grid lines move with it."
@@ -1406,16 +1406,16 @@
    },
    "options": {
     "tr": [
-     "Her birine elle yazmanız gerekir",
-     "Program her aksı kendiliğinden numaralar",
+     "Her birini elle yazmanız gerekir",
+     "Program her aksı kendisi numaralar",
      "Numara yoktur; yalnız harf kullanılır",
-     "Seviyenin adı verilir"
+     "Akslar seviyenin adını alır"
     ],
     "en": [
-     "You must type each one",
-     "The program numbers each grid automatically",
-     "There are no numbers; only letters",
-     "They take the level's name"
+     "You must type each one yourself",
+     "The program numbers each grid itself",
+     "There are no numbers, only letters",
+     "They take the name of the level"
     ]
    },
    "answer": 1,
@@ -1430,27 +1430,27 @@
    "id": "L01-50",
    "objective": "1.5.b",
    "q": {
-    "tr": "Bir aksın balonundaki değeri nasıl değiştirirsiniz?",
-    "en": "How do you change the value in a grid's bubble?"
+    "tr": "Balonundaki numaraya tıklamaktan başka, bir aksın değerini nerede değiştirebilirsiniz?",
+    "en": "Besides clicking the number in its bubble, where can you change a grid's value?"
    },
    "options": {
     "tr": [
-     "Numaraya tıklar, yeni değeri yazar, ENTER'a basarım",
-     "Aksı silip yeniden çizerim",
-     "Yalnız Project Browser'dan değiştirilebilir",
-     "Aks tipini çoğaltırım"
+     "Aksın Name örnek özelliğinde",
+     "Aks tipinin Type Properties penceresinde",
+     "Project Units'te, aks numaralarının biçiminde",
+     "Hiçbir yerde; tek yol balondur"
     ],
     "en": [
-     "Click the number, enter the new value, press ENTER",
-     "Delete the grid and draw it again",
-     "It can be changed only in the Project Browser",
-     "Duplicate the grid type"
+     "In the grid's Name instance property",
+     "In the grid type's Type Properties dialog",
+     "In Project Units, under the format of grid numbers",
+     "Nowhere; the bubble is the only way"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Add Grids: numaraya tıklanır, yeni değer yazılır ve ENTER'a basılır.",
-    "en": "Add Grids: click the number, enter the new value, and press ENTER."
+    "tr": "Add Grids sayfasının ilgili konuları: aks değeri doğrudan aks başında ya da Name örnek özelliğinde değiştirilir; Name tek bir aks çizgisinin özelliğidir.",
+    "en": "Add Grids, related topics: change the grid value directly in the grid header or in the Name instance property; Name is a property of an individual grid line."
    },
    "source": "sources.md#A69",
    "map": "behaviour-map.md §9"
@@ -1465,18 +1465,18 @@
    "options": {
     "tr": [
      "1, 2, 3 diye devam eder",
-     "Harfle uygun biçimde sürer (B, C…)",
-     "Hepsi A olur",
-     "Numarasız kalır"
+     "Hiç numarasız bırakılırlar",
+     "Hepsine aynı A harfi verilir",
+     "B, C diye harfle devam eder"
     ],
     "en": [
-     "They go on 1, 2, 3",
-     "They follow with letters (B, C…)",
-     "They are all A",
-     "They have no number"
+     "They go on as 1, 2, 3",
+     "They are left without a number",
+     "They are all given the letter A",
+     "They follow with B, C and so on"
     ]
    },
-   "answer": 1,
+   "answer": 3,
    "why": {
     "tr": "Add Grids: ilk aks bir harfe çevrilirse sonraki akslar uygun biçimde güncellenir.",
     "en": "Add Grids: if you change the first grid number to a letter, the following grid lines update appropriately."
@@ -1493,19 +1493,19 @@
    },
    "options": {
     "tr": [
-     "Tag on Placement",
-     "Upper Limit",
      "Room Bounding",
-     "Area Scheme"
+     "Upper Limit Offset",
+     "Tag on Placement",
+     "Area Scheme Tag"
     ],
     "en": [
-     "Tag on Placement",
-     "Upper Limit",
      "Room Bounding",
-     "Area Scheme"
+     "Upper Limit Offset",
+     "Tag on Placement",
+     "Area Scheme Tag"
     ]
    },
-   "answer": 0,
+   "answer": 2,
    "why": {
     "tr": "Create a Room: Tag on Placement yerleştirirken etiketi de koyar.",
     "en": "Create a Room: Tag on Placement tags the room as it is placed."
@@ -1517,29 +1517,29 @@
    "id": "L01-53",
    "objective": "1.7.a",
    "q": {
-    "tr": "Bir mahalin Area değeri nasıl bulunur?",
-    "en": "How is a room's Area found?"
+    "tr": "Henüz tam kapanmamış bir yere bir mahal yerleştiriyor, sonra eksik duvarları çiziyorsunuz. Mahale ne olur?",
+    "en": "You place a room in a space that is not fully enclosed yet, then draw the missing walls. What does the room do?"
    },
    "options": {
     "tr": [
-     "Elle yazılır",
-     "Mahali sınırlayan elemanlardan hesaplanır; salt okunurdur",
-     "Seviyenin yüksekliğinden hesaplanır",
-     "Döşemenin alanından kopyalanır"
+     "Yeniden yerleştirilene kadar ilk biçimini korur",
+     "Yeni sınırlara kadar genişler",
+     "Silinir; yeniden yerleştirilmesi gerekir",
+     "Her duvar için bir mahale bölünür"
     ],
     "en": [
-     "It is typed by hand",
-     "It is computed from the room-bounding elements; read-only",
-     "It is worked out from the level's height",
-     "It is copied from the floor's area"
+     "It keeps its first shape until placed again",
+     "It expands to the new boundaries",
+     "It is deleted and must be placed again",
+     "It splits into one room per new wall"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Room Instance Properties: Area, mahali sınırlayan elemanlardan hesaplanan net alandır; salt okunurdur.",
-    "en": "Room Instance Properties: Area is the net area computed from the room-bounding elements, a read-only value."
+    "tr": "Create a Room: mahal tam sınırlanmamış bir yere de yerleştirilebilir; sınırlayan elemanlar eklenince mahal sınırlara kadar genişler.",
+    "en": "Create a Room: a room can be placed in a space that is not entirely bounded; when you add bounding elements, the room expands to the boundaries."
    },
-   "source": "sources.md#A22",
+   "source": "sources.md#A21",
    "map": "behaviour-map.md §6"
   },
   {
@@ -1551,19 +1551,19 @@
    },
    "options": {
     "tr": [
+     "Her mahalin numarası tek olmalıdır",
      "Sorun yok; numaralar tekrar edebilir",
-     "Numara projedeki her mahal için tek olmalıdır",
-     "Yalnız aynı seviyedekiler aynı olamaz",
-     "Numara yalnız harften oluşmalıdır"
+     "Yalnız aynı seviyedekiler farklı olmalı",
+     "Numara yalnız harflerden oluşmalıdır"
     ],
     "en": [
-     "Nothing; numbers may repeat",
-     "The number must be unique for each room in the project",
-     "Only rooms on the same level may not share it",
-     "The number must be letters only"
+     "Each room's number must be unique",
+     "Nothing; room numbers may repeat",
+     "Only rooms on one level must differ",
+     "The number must be made of letters"
     ]
    },
-   "answer": 1,
+   "answer": 0,
    "why": {
     "tr": "Room Instance Properties: Number projedeki her mahal için tek olmalıdır.",
     "en": "Room Instance Properties: the Number must be unique for each room in a project."
@@ -1580,19 +1580,19 @@
    },
    "options": {
     "tr": [
-     "Name",
+     "Occupancy",
      "Number",
      "Comments",
-     "Occupancy"
+     "Name"
     ],
     "en": [
-     "Name",
+     "Occupancy",
      "Number",
      "Comments",
-     "Occupancy"
+     "Name"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "Room Instance Properties: Name, Conference Room ya da Kitchen gibi mahal adıdır.",
     "en": "Room Instance Properties: Name is the room name, such as Conference Room or Kitchen."
@@ -1609,19 +1609,19 @@
    },
    "options": {
     "tr": [
-     "Sıfırlanır",
-     "Değişmez: alan sınırlayan elemanlardan hesaplanır",
-     "Eski adıyla saklanır",
-     "Elle yeniden yazılmalıdır"
+     "Yeniden hesaplanana dek sıfırlanır",
+     "Eski adın altında da ayrıca saklanır",
+     "Değişmez; alan sınırlardan hesaplanır",
+     "Elle yeniden yazılması gerekir"
     ],
     "en": [
-     "It is reset to zero",
-     "It does not change: it is computed from the bounding elements",
-     "It is kept under the old name",
-     "It must be typed again"
+     "It is reset to zero until it is computed again",
+     "It is kept under the old name as well",
+     "It does not change; it comes from the bounds",
+     "It must be typed in again by hand"
     ]
    },
-   "answer": 1,
+   "answer": 2,
    "why": {
     "tr": "Room Instance Properties: Area sınırlayan elemanlardan hesaplanır ve salt okunurdur; ad onu etkilemez (sayfanın iki tanımından bizim çıkarımımız).",
     "en": "Room Instance Properties: Area is computed from the bounding elements and is read-only; the name does not enter it (our reading of the page's two definitions)."
@@ -1638,19 +1638,19 @@
    },
    "options": {
     "tr": [
-     "Örnek (instance) özellikleri: her mahalin kendi değeri",
      "Tip özellikleri: aynı tipteki bütün mahallerde aynı",
-     "Proje bilgisi",
-     "Seviyenin özellikleri"
+     "Örnek özellikleri: her mahalin kendi değeri",
+     "Bütün modelin paylaştığı proje bilgisi",
+     "Mahalin yerleştirildiği seviyenin özellikleri"
     ],
     "en": [
-     "Instance properties: each room has its own",
      "Type properties: the same for every room of a type",
-     "Project information",
-     "Properties of the level"
+     "Instance properties: each room has its own",
+     "Project information, shared by the whole model",
+     "Properties of the level the room is placed on"
     ]
    },
-   "answer": 0,
+   "answer": 1,
    "why": {
     "tr": "Room Instance Properties sayfası Name ve Number'ı örnek özellikleri arasında sayar.",
     "en": "The Room Instance Properties page lists Name and Number among the room's instance properties."
@@ -1662,27 +1662,27 @@
    "id": "L01-58",
    "objective": "1.7.c",
    "q": {
-    "tr": "Bir duvarın Room Bounding kutusu işaretli. Bu ne demektir?",
-    "en": "A wall's Room Bounding box is checked. What does it mean?"
+    "tr": "Duvar aracı açık, henüz bir duvar çizilmedi. Properties'te Room Bounding'i değiştirebilir misiniz?",
+    "en": "The Wall tool is active and no wall is drawn yet. Can you change Room Bounding in Properties?"
    },
    "options": {
     "tr": [
-     "Duvar bir mahal sınırının parçasıdır",
-     "Duvar yalnız 3B'de görünür",
-     "Duvar bir üst seviyeye bağlıdır",
-     "Duvar taşıyıcıdır"
+     "Hayır; duvar çizilene dek salt okunurdur, sonra değişir",
+     "Evet; değişiklik o tipteki bütün duvarlara uygulanır",
+     "Evet; ama yalnız çizmeden önce, sonra hiç değişmez",
+     "Hayır; Room Bounding projede bir kez, Project Units'te verilir"
     ],
     "en": [
-     "The wall is part of a room boundary",
-     "The wall shows only in 3D",
-     "The wall is attached to the level above",
-     "The wall is structural"
+     "No; it is read-only until the wall is drawn, then it can change",
+     "Yes; the change applies to every wall of that type",
+     "Yes; but only before drawing, never afterwards",
+     "No; Room Bounding is set once per project, in Project Units"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Wall Instance Properties: işaretliyse duvar bir mahal sınırının parçasıdır.",
-    "en": "Wall Instance Properties: if selected, the wall is part of a room boundary."
+    "tr": "Wall Instance Properties: bu özellik duvar yapılmadan önce salt okunurdur; duvarı çizdikten sonra seçip değiştirebilirsiniz.",
+    "en": "Wall Instance Properties: this property is read-only before creating a wall; after you draw the wall, you can select it and modify this property."
    },
    "source": "sources.md#A8",
    "map": "behaviour-map.md §6"
@@ -1696,19 +1696,19 @@
    },
    "options": {
     "tr": [
-     "Kolonun mahali sınırladığını belirtmek: Room Bounding özelliğini açmak",
-     "Kolonu bir duvara dönüştürmek",
-     "Mahali silip yeniden yerleştirmek",
-     "Seviyenin yüksekliğini değiştirmek"
+     "Kolonun durduğu seviyenin yüksekliğini değiştirmek",
+     "Kolonu aynı boyda bir duvara dönüştürmek",
+     "Mahali silip kolonun çevresine yeniden koymak",
+     "Kolonun Room Bounding özelliğini açmak"
     ],
     "en": [
-     "Specify that the column is room-bounding: turn on its Room Bounding",
-     "Turn the column into a wall",
-     "Delete the room and place it again",
-     "Change the level's height"
+     "Change the height of the level it stands on",
+     "Turn the column into a wall of the same size",
+     "Delete the room and place it again around it",
+     "Turn on the column's Room Bounding property"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
     "tr": "About Room-Bounding Elements: elemanın mahali sınırladığı belirtilmelidir.",
     "en": "About Room-Bounding Elements: you must specify that the element is room-bounding."
@@ -1720,27 +1720,27 @@
    "id": "L01-60",
    "objective": "2.1.a",
    "q": {
-    "tr": "Yeni bir seviye eklerken Make Plan View seçeneği başlangıçta nasıldır?",
-    "en": "When you add a level, how is the Make Plan View option at first?"
+    "tr": "Make Plan View açıkken bir seviye ekliyorsunuz. Seviye hangi görünüşleri alır?",
+    "en": "You add a level with Make Plan View on. Which views does the level get?"
    },
    "options": {
     "tr": [
-     "Açık: her seviye bir kat planı alır",
-     "Kapalı: planı elle yapmanız gerekir",
-     "Yalnız ilk seviye için açıktır",
-     "Bu seçenek yoktur"
+     "Yalnız bir kat planı",
+     "Kat planı, tavan planı ve bir 3B görünüş",
+     "Bir kat planı ve bir tavan planı",
+     "Siz yapana dek hiçbir görünüş"
     ],
     "en": [
-     "On: each level gets a floor plan",
-     "Off: you must make the plan yourself",
-     "On only for the first level",
-     "There is no such option"
+     "Only a floor plan",
+     "A floor plan, a ceiling plan and a 3D view",
+     "A floor plan and a reflected ceiling plan",
+     "No view until you make one yourself"
     ]
    },
-   "answer": 0,
+   "answer": 2,
    "why": {
-    "tr": "Add Levels: Make Plan View başlangıçta açıktır.",
-    "en": "Add Levels: Make Plan View is enabled by default."
+    "tr": "Add Levels: (Make Plan View açıkken) eklenen her seviye bir kat seviyesidir; ona bağlı bir kat planı ve bir yansıtılmış tavan planı vardır.",
+    "en": "Add Levels: (with Make Plan View on) each level you create is a story level with an associated floor plan view and a reflected ceiling plan view."
    },
    "source": "sources.md#A73",
    "map": "behaviour-map.md §4"
@@ -1749,27 +1749,27 @@
    "id": "L01-61",
    "objective": "2.1.a",
    "q": {
-    "tr": "Make Plan View kapalı eklenen bir seviye ne olur?",
-    "en": "A level is added with Make Plan View cleared. What is it?"
+    "tr": "Yeni seviyenin yalnız kat planı olsun, tavan planı olmasın istiyorsunuz. Seviyeyi eklerken neyi kullanırsınız?",
+    "en": "You want the new level to get a floor plan but no ceiling plan. What do you use while adding it?"
    },
    "options": {
     "tr": [
-     "Kat olmayan bir başvuru seviyesi: planı yoktur ama duvarlar onu alt ya da üst bağ olarak kullanabilir",
-     "Silinir",
-     "Yalnız 3B'de görünen bir kattır",
-     "Bir aks olur"
+     "Make Plan View'u kapatmak; yalnız tavan planı atlanır",
+     "Options Bar'daki Plan View Types",
+     "Seviyenin özelliklerindeki Building Story",
+     "Seviyeyi bir plan görünüşünde yeniden eklemek"
     ],
     "en": [
-     "A non-story reference level: no plan view, but walls can use it as a base or top constraint",
-     "It is deleted",
-     "A storey seen only in 3D",
-     "It becomes a grid"
+     "Clear Make Plan View; only the ceiling plan is skipped",
+     "Plan View Types on the Options Bar",
+     "Building Story in the level's properties",
+     "Add the level again from a plan view"
     ]
    },
-   "answer": 0,
+   "answer": 1,
    "why": {
-    "tr": "Add Levels: işaret kaldırılırsa seviye kat olmayan bir başvuru seviyesidir; duvarlar ve seviyeye bağlı elemanlar onu alt ya da üst bağ olarak kullanabilir.",
-    "en": "Add Levels: cleared, the level is a non-story or reference level; walls and other level-based elements can use reference levels as their top or base constraint."
+    "tr": "Add Levels: Options Bar'da Plan View Types'a tıklarsanız yalnız o pencerede belirttiğiniz görünüş tiplerini yaptırabilirsiniz. Make Plan View'u kapatmak hiçbir plan yaptırmaz.",
+    "en": "Add Levels: with Plan View Types on the Options Bar you can create only the view types you specify. Clearing Make Plan View creates no plan view at all."
    },
    "source": "sources.md#A73",
    "map": "behaviour-map.md §4"
@@ -1783,16 +1783,16 @@
    },
    "options": {
     "tr": [
-     "İlgili plan görünüşlerini de yeniden adlandırmak isteyip istemediğinizi",
-     "Seviyenin yüksekliğini",
-     "Duvarları silmek isteyip istemediğinizi",
-     "Hiçbir şey sormaz"
+     "Plan görünüşlerinin de adının değişip değişmeyeceğini",
+     "Seviyenin yeni yüksekliğini",
+     "Üstündeki duvarları silmek isteyip istemediğinizi",
+     "Hiçbir şey sormaz; yalnız ad değişir"
     ],
     "en": [
-     "Whether to rename the corresponding plan views as well",
-     "The level's height",
-     "Whether to delete the walls",
-     "Nothing"
+     "Whether to rename its plan views too",
+     "The new height of the level",
+     "Whether to delete the walls on it",
+     "Nothing; the name just changes"
     ]
    },
    "answer": 0,
@@ -1807,53 +1807,53 @@
    "id": "L01-63",
    "objective": "2.1.b",
    "q": {
-    "tr": "Bir seviyenin yüksekliğini hangi özelliği verir?",
-    "en": "Which property gives a level's height?"
+    "tr": "Bir görünüş (elevation) görünüşünde, Properties paletini açmadan bir seviyenin yüksekliğini nasıl değiştirirsiniz?",
+    "en": "In an elevation view, how do you change a level's height without the Properties palette?"
    },
    "options": {
     "tr": [
-     "Elevation",
-     "Building Story",
-     "Computation Height",
-     "Top Offset"
+     "Seviyenin Top Offset değerini değiştirerek",
+     "Seviyenin adını bir plan görünüşüne sürükleyerek",
+     "Project Browser'da seviyenin adını değiştirerek",
+     "Seviyenin yükseklik değerine tıklayıp yenisini yazarak"
     ],
     "en": [
-     "Elevation",
-     "Building Story",
-     "Computation Height",
-     "Top Offset"
+     "Change the Top Offset of the level line",
+     "Drag the level's name into one of its plan views",
+     "Rename the level in the Project Browser",
+     "Click the level's height value and type a new one"
     ]
    },
-   "answer": 0,
+   "answer": 3,
    "why": {
-    "tr": "Level Instance Properties: Elevation seviyenin düşey yüksekliğidir.",
-    "en": "Level Instance Properties: Elevation is the vertical height of the level."
+    "tr": "Add Levels: seviyenin yüksekliğini ölçüsüne (yükseklik değerine) tıklayarak da değiştirebilirsiniz.",
+    "en": "Add Levels: you can also change the height of the level by clicking the dimension (its height value)."
    },
-   "source": "sources.md#A5",
+   "source": "sources.md#A73",
    "map": "behaviour-map.md §4"
   },
   {
    "id": "L01-64",
    "objective": "2.1.b",
    "q": {
-    "tr": "Seviye çizgileri hangi görünüşlerde eklenir ve orada düzenlenir?",
-    "en": "In which views are level lines added and edited there?"
+    "tr": "Seviye çizgilerini hangi tür görünümde ekler ve düzenlersiniz?",
+    "en": "In which kind of view do you add level lines and edit them?"
    },
    "options": {
     "tr": [
+     "Yalnız modelin bir 3B görünüşünde",
+     "Yalnız her seviyenin kendi kat planlarında",
      "Kesit ya da görünüş (elevation) görünüşlerinde",
-     "Yalnız kat planlarında",
-     "Yalnız 3B görünüşte",
-     "Listelerde (schedule)"
+     "Bir seviye listesinde, satır satır"
     ],
     "en": [
-     "In a section or elevation view",
-     "Only in floor plans",
-     "Only in a 3D view",
-     "In schedules"
+     "Only in a 3D view of the model",
+     "Only in floor plans of each level",
+     "In a section or an elevation view",
+     "In a level schedule, row by row"
     ]
    },
-   "answer": 0,
+   "answer": 2,
    "why": {
     "tr": "Add Levels: seviye eklemek için kesit ya da görünüş açılır.",
     "en": "Add Levels: open the section or elevation view to add levels to."

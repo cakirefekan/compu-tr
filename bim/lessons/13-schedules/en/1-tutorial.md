@@ -20,14 +20,14 @@ You need: a browser tab with bim.compu.tr. Time: about 40 minutes.
 
 ## 1. Two storeys of walls
 
-1. **New**. **Project name** `L13 Schedules`, **Length unit** **cm**. The project has **Level 0** and **Level 1**.
+1. **File menu** › **New project**; then **File menu** › **Project information…**: **Project name** `L13 Schedules`, **Length unit** **cm**, **OK**. The project has **Level 0** and **Level 1**.
 2. In the **Level 0** plan: **Wall**, the **Rectangle** mode, **Basic wall: Brick 19 + plaster 2+2**; click (0, 0),
    then (1000, 600).
 3. In the **Level 1** plan, the same rectangle.
 
 ## 2. Four types
 
-In the project tree, under **Door**, press **…** next to **80 × 210 cm** of **Single door**: **Duplicate**, name
+In the Project panel, under **Families and types** › **Door**, press **…** next to **80 × 210 cm** of **Single door**: **Duplicate**, name
 `L13-D80`. Next to **90 × 210 cm**: **Duplicate**, `L13-D90`. Under **Window**, **Fixed window**: **120 × 150 cm**
 → `L13-W120`, **60 × 60 cm** → `L13-W60`.
 
@@ -41,9 +41,9 @@ In the project tree, under **Door**, press **…** next to **80 × 210 cm** of *
 
 ## 4. A door schedule
 
-1. In the project tree, **Schedules** › **New schedule…**, **Category** **Door**, **Name** `L13 Doors`, **OK**. It
+1. In the Project panel, **Schedules** › **New schedule…**, **Category** **Door**, **Name** `L13 Doors`, **OK**. It
    opens in a panel over the views: one row per door, seven rows, with the fields **Mark**, **Family and type**, **Width**, **Height**, **Level**.
-2. **Properties…** opens the schedule's settings above the table; every change shows at once. Under **Fields**, remove
+2. **Edit schedule…** opens the schedule's settings above the table; every change shows at once. Under **Fields**, remove
    **Mark** and **Height** (×); pick **Count** in the list and press **Add**. Order them with ↑ and ↓: **Family and
    type**, **Width**, **Count**, **Level**. Every row's **Count** is 1: each row is one door.
 
@@ -78,7 +78,7 @@ Rows that are collapsed show a value only where all their doors agree: **Width**
 
 ## 7. A window schedule you type into
 
-1. **Schedules** › **New schedule…**, **Category** **Window**, **Name** `L13 Windows`, **OK**. In **Properties…**,
+1. **Schedules** › **New schedule…**, **Category** **Window**, **Name** `L13 Windows`, **OK**. In **Edit schedule…**,
    under **Fields**, keep **Mark** and **Family and type** only. Under **Sort / group** sort by **Mark**. Four rows: 1,
    2, 3, 4.
 2. Click the **Mark** cell that reads 1 and type `W-01`, Enter. Then `W-02`, `W-03`, `W-04` for the others. Read-only

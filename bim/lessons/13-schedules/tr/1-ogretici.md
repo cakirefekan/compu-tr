@@ -20,14 +20,14 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 40 dak
 
 ## 1. İki katlık duvar
 
-1. **Yeni**. **Proje adı** `L13 Listeler`, **Uzunluk birimi** **cm**. Projede **Kat 0** ve **Kat 1** vardır.
+1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L13 Listeler`, **Uzunluk birimi** **cm**, **Tamam**. Projede **Kat 0** ve **Kat 1** vardır.
 2. **Kat 0** planında: **Duvar**, **Dikdörtgen** kipi, **Duvar: Tuğla 19 + sıva 2+2**; (0, 0)'a, sonra
    (1000, 600)'e tıklayın.
 3. **Kat 1** planında aynı dikdörtgen.
 
 ## 2. Dört tip
 
-Proje ağacında **Kapı** altında **Tek kanatlı kapı**'nın **80 × 210 cm**'sinin yanındaki **…**: **Çoğalt**, ad
+Proje panelinde **Aileler ve tipler** › **Kapı** altında **Tek kanatlı kapı**'nın **80 × 210 cm**'sinin yanındaki **…**: **Çoğalt**, ad
 `L13-D80`. **90 × 210 cm**'nin yanında: **Çoğalt**, `L13-D90`. **Pencere** altında **Sabit pencere**: **120 × 150
 cm** → `L13-W120`, **60 × 60 cm** → `L13-W60`.
 
@@ -41,10 +41,10 @@ cm** → `L13-W120`, **60 × 60 cm** → `L13-W60`.
 
 ## 4. Bir kapı listesi
 
-1. Proje ağacında **Listeler** › **Yeni liste…**, **Kategori** **Kapı**, **Ad** `L13 Kapılar`, **Tamam**. Görünümlerin
+1. Proje panelinde **Listeler** › **Yeni liste…**, **Kategori** **Kapı**, **Ad** `L13 Kapılar`, **Tamam**. Görünümlerin
    üstünde bir panelde açılır: her kapıya bir satır, yedi satır; alanlar **İşaret**, **Aile ve tip**, **Genişlik**,
    **Yükseklik**, **Kat**.
-2. **Özellikler…** listenin ayarlarını tablonun üstünde açar; her değişiklik hemen görünür. **Alanlar** altında
+2. **Listeyi düzenle…** listenin ayarlarını tablonun üstünde açar; her değişiklik hemen görünür. **Alanlar** altında
    **İşaret**'i ve **Yükseklik**'i çıkarın (×); listeden **Adet**'i seçip **Ekle**'ye basın. ↑ ve ↓ ile sırayı
    **Aile ve tip**, **Genişlik**, **Adet**, **Kat** yapın. Her satırın **Adet**'i 1'dir: her satır bir kapıdır.
 
@@ -78,7 +78,7 @@ yüzden görünür.
 
 ## 7. İçine yazdığınız bir pencere listesi
 
-1. **Listeler** › **Yeni liste…**, **Kategori** **Pencere**, **Ad** `L13 Pencereler`, **Tamam**. **Özellikler…**'de
+1. **Listeler** › **Yeni liste…**, **Kategori** **Pencere**, **Ad** `L13 Pencereler`, **Tamam**. **Listeyi düzenle…**'de
    **Alanlar** altında yalnız **İşaret** ve **Aile ve tip** kalsın. **Sırala / grupla**'da **İşaret**'e göre
    sıralayın. Dört satır: 1, 2, 3, 4.
 2. 1 yazan **İşaret** hücresine tıklayıp `W-01` yazın, Enter. Ötekiler için `W-02`, `W-03`, `W-04`. Salt okunur

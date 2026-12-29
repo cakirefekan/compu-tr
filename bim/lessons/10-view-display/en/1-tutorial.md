@@ -23,12 +23,12 @@ kept them). Time: about 50 minutes.
    texts keep their paper size, so the walls look bigger and the notes smaller next to them.
 2. Set **Detail level** to **coarse**: each wall is drawn as one filled outline, with no layers. **medium** and
    **fine** draw the layers (fine also hatches the structure layers in sections).
-3. Set **Style** to **wireframe**, then **shaded**, then back to **hidden line**. In a plan the difference is small;
+3. Set **Drawing style** to **wireframe**, then **shaded**, then back to **hidden line**. In a plan the difference is small;
    open **Section 1** (lesson 09) and try again: wireframe draws every edge, even those behind a wall.
 
 ## 2. Hide and halftone in this view only (K11.a)
 
-1. Open **Visibility and graphics…** from the view's properties. In the row **Door**, clear **Visible**: the door is
+1. Open **Visibility and lines…** from the view chip (the drawing's top left). In the row **Door**, clear **Visible**: the door is
    gone from **Level 0**, and only from it. Open **Level 0 (2)**: the door is there.
 2. Tick **Visible** again. Select the window; in the block **In this view**, choose **Halftone**: the window is drawn
    pale in this view.
@@ -36,7 +36,7 @@ kept them). Time: about 50 minutes.
 
 ## 3. Temporary hide and isolate, and reveal (K11.a)
 
-1. Select a wall. In the view strip, **Temporary hide/isolate** › **Isolate category**: only walls are drawn, and the
+1. Select a wall. In the view chip, **Temporary hide/isolate** › **Isolate category**: only walls are drawn, and the
    drawing gets a coloured frame with a label: the view is in a temporary state.
 2. **Temporary hide/isolate** › **Reset temporary state**: everything is back. A temporary state is not saved: it is gone when you open
    the project again, and the PDF export ignores it.
@@ -45,8 +45,8 @@ kept them). Time: about 50 minutes.
 
 ## 4. A view template (K11.a)
 
-1. In **Level 0**: scale 1:50, detail level fine (from step 1). Its menu in the tree (**…**) › **Make a template from this
-   view**, name `L10 Plan 1:50`. In the view's properties, **Templates…** opens the template editor: one row per
+1. In **Level 0**: scale 1:50, detail level fine (from step 1). Its menu in the Project panel (**…**) › **Make a template from this
+   view**, name `L10 Plan 1:50`. In the view's properties (**All view settings…**), **Templates…** opens the template editor: one row per
    property, with an **Include** box on each. Clear **Include** on **View range**: the template will not touch view
    ranges.
 2. Open **Level 1**, and in its properties, under **View template**, set **Assign** to `L10 Plan 1:50`. Its scale and detail level
@@ -80,7 +80,7 @@ kept them). Time: about 50 minutes.
 
 ## 7. Export
 
-**PDF**: tick **Level 0**, **Level 0 (2)** and **Level 1**, **Download PDF**. The PDF shows what the views show, without temporary
+**File menu** › **Download views as PDF…**: tick **Level 0**, **Level 0 (2)** and **Level 1**, **Download PDF**. The PDF shows what the views show, without temporary
 states.
 
 Open the PDF and check it:

@@ -28,9 +28,9 @@ gives):
 
 ## The tool and this lesson
 
-("Section 1" and the like are the names the tool gives a new view; … is the view's menu button in the tree.)
+("Section 1" and the like are the names the tool gives a new view; … is the view's menu button in the Project panel.)
 
-- The views' interface is on the tool: the tree by kind, view tabs, the view strip, the view tools (Section, Elevation,
+- The views' interface is on the tool: the Project panel by kind, view tabs, the view chip, the view tools (Section, Elevation,
   Callout, Camera), New plan…, New drafting view…, the view menu (duplicates, templates), the view properties and the
   PDF dialog. bim/tests/bench/lessons-p2a-tutorials.mjs follows this tutorial's main steps through the interface.
 - The tool's rules this lesson relies on: a section's depth is dragged with the round handle on the far edge of its

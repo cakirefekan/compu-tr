@@ -23,7 +23,7 @@ Kısa tarifler. Kurallar 3-basvuru.md'de, nedenleri 4-aciklama.md'de.
 
 ## Duvarsız bir çatı çizmek
 
-Oturacağı seviyenin planında **Çatı** › **Dikdörtgen** ya da **Çokgen**; sonra **Örnek parametreleri**'nde **Taban
+Oturacağı seviyenin planında **Çatı** › **Dikdörtgen** ya da **Çokgen**; sonra **Bu elemanın değerleri**'nde **Taban
 seviyesi** ve **Alt kaçıklık**'ı verin.
 
 ## Beşik, tek eğimli ya da düz çatı yapmak
@@ -38,8 +38,8 @@ seviyesi** ve **Alt kaçıklık**'ı verin.
 
 ## Eğimi değiştirmek
 
-- Eğim veren bütün kenarlar birden: çatının **Örnek parametreleri**'ndeki **Eğim**.
-- Tek kenar: **Biçim** bloğunda onun **Eğim**'i.
+- Eğim veren bütün kenarlar birden: çatının **Bu elemanın değerleri**'ndeki **Eğim**.
+- Tek kenar: **Biçim** grubunda onun **Eğim**'i.
 
 ## Tek kenarın saçağını değiştirmek
 

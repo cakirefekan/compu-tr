@@ -15,12 +15,12 @@ Recipes for the tool. Why: 4-explanation.md. Every property:
 
 ## Change a view's scale, detail level or style
 
-Nothing selected › the view's properties › **Scale**, **Detail level**, **Style**. The view strip under the tabs has
+Nothing selected › Properties › **Scale**, **Detail level**; **Drawing style** under **All view settings…**. The view chip (the drawing's top left) has
 the same three.
 
 ## Hide a category in one view
 
-**Visibility and graphics…** › the category's row › clear **Visible**.
+**Visibility and lines…** › the category's row › clear **Visible**.
 
 ## Draw one element differently in one view
 
@@ -36,7 +36,7 @@ Select an element of it › **Temporary hide/isolate** › **Isolate category** 
 
 ## Give several views the same settings, and keep them the same
 
-Make the settings in one view › tree menu › **Make a template from this view** › **Templates…** › clear **Include** on
+Make the settings in one view › Project panel menu › **Make a template from this view** › **Templates…** › clear **Include** on
 what the template must not set › in each view: **View template** › **Assign**. To copy the values once without a link:
 **View template** › **Apply once**.
 

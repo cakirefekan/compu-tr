@@ -17,7 +17,7 @@ tool: bim.compu.tr
 | Kind | In this tool | Loaded? |
 |---|---|---|
 | System family | wall, floor, ceiling, roof, stair, ramp, railing, level, grid, room, room separation, opening | never: in every project |
-| Loadable family | door, window, column, component | from **Library (load)**, once per project |
+| Loadable family | door, window, column, component | from **Load from library…**, once per project |
 | In-place family | — (not in this tool) | — |
 
 ## Rectangular column

@@ -21,23 +21,23 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dak
 
 ## 1. Bir ev, bir kesit, bir kapı listesi
 
-1. **Yeni**. **Proje adı** `L14 Paftalar`.
+1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L14 Paftalar`, **Tamam**.
 2. **Kat 0** planında: **Duvar ▸ Dikdörtgen**; (0, 0), sonra (1000, 600) noktasına tıklayın. **Kapı**: alt duvara
    x ≈ 300'de bir, x ≈ 700'de bir.
-3. **Kesit**: (500, -200), sonra (500, 800): evi kesen bir kesit.
-4. Proje ağacında **Listeler** › **Yeni liste…**, **Kategori** **Kapı**, **Tamam**. Panelini kapatın.
+3. **Kesit**: (500, -200), sonra (500, 800): evi kesen bir kesit. Kendi sekmesinde açılır; **Kat 0** sekmesine dönün.
+4. Proje panelinde **Listeler** › **Yeni liste…**, **Kategori** **Kapı**, **Tamam**. Panelini kapatın.
 
 ## 2. Proje bilgileri: bütün paftalar için bir kez
 
-**Proje bilgileri** (üst çubuk). **İşveren** `Ege Yapı`, **Proje numarası** `2026-14`, **Proje adresi** `İzmir`
+**Dosya menüsü** › **Proje bilgileri…**. **İşveren** `Ege Yapı`, **Proje numarası** `2026-14`, **Proje adresi** `İzmir`
 yazın; **Tamam**. Bu değerler projenindir, bir paftanın değil: her antet aynısını gösterir.
 
 ## 3. İki pafta
 
-1. **Yeni pafta** (üst çubuk). Listede antet tipleri var; **A3 yatay** kalsın. **Pafta numarası** `A101`, **Pafta
+1. **Yeni pafta** (**Pafta ve liste** işinin sol rayında). **Antet** listesinde **A3 yatay** kalsın; **İçine konacak görünüm**'ü **Yok (sonra Görünüm koy…)** yapın. **Pafta numarası** `A101`, **Pafta
    adı** `Zemin kat planı`; **Yap**. Pafta bir sekmede açılır: antetli kağıt; antetin sağ sütununda yazdığınız
    işveren, proje numarası ve adres.
-2. Yine **Yeni pafta**: **A3 yatay**, `A102`, `Kesit ve kapılar`, **Yap**. Ağaçta **Paftalar** ikisini de listeler.
+2. Yine **Yeni pafta**: **A3 yatay**, **Yok (sonra Görünüm koy…)**, `A102`, `Kesit ve kapılar`, **Yap**. Proje panelinde **Paftalar** ikisini de listeler.
 
 ## 4. Paftanın bilgileri: paftada ya da özelliklerde
 
@@ -49,7 +49,7 @@ yazın; **Tamam**. Bu değerler projenindir, bir paftanın değil: her antet ayn
 
 ## 5. Paftalardaki görünümler
 
-1. **A101**'i açın. Ağaçtan **Kat 0**'ı paftanın üstüne sürükleyin: görünüm penceresi bıraktığınız yere konur; altında
+1. **A101**'i açın. Proje panelinden **Kat 0**'ı paftanın üstüne sürükleyin: görünüm penceresi bıraktığınız yere konur; altında
    görünüm başlığı (ayrıntı numarası, ad, ölçek) ve uzatma çizgisi vardır.
 2. **A102**'yi açın. **Görünüm koy…**: **Kat 0** soluktur ve *A101 paftasında* der; her görünüm yalnız bir paftaya
    konur. Kesiti seçin; kutusu imleçle gelir; yerleştirmek için tıklayın.
@@ -66,27 +66,27 @@ yazın; **Tamam**. Bu değerler projenindir, bir paftanın değil: her antet ayn
 
 ## 7. Görünüm başlığı ve uzatma çizgisi
 
-1. Planın penceresi seçiliyken **Paftadaki başlık** `ZEMİN KAT` yazın. Pafta bunu gösterir; görünüm ağaçta **Kat 0**
+1. Planın penceresi seçiliyken **Paftadaki başlık** `ZEMİN KAT` yazın. Pafta bunu gösterir; görünüm Proje panelinde **Kat 0**
    adını korur.
 2. Başlıktaki tutamağı biraz aşağı ve sağa sürükleyin; çizginin ucundaki tutamağı sağa sürükleyin: çizgi uzar.
 3. **A102**'yi açın, kesitin penceresini seçin ve **Tip** listesinden **Yalnız başlık** deyin: çizgi gider.
    **Başlıksız**: başlık gider. Yeniden **Başlık ve çizgi**.
-4. **Tipi düzenle**, **Çoğalt** (bir ad, **Tamam**), **Başlığı göster**'i **birden çok görünüm varsa** yapın, **Yeni tipi seçili elemanlara ver** işaretli kalsın, **Uygula**. A102'de tek görünüm
+4. **Tipi düzenle…**, **Çoğalt** (bir ad, **Tamam**), **Başlığı göster**'i **birden çok görünüm varsa** yapın, **Yeni tipi seçili elemanlara ver** işaretli kalsın, **Uygula**. A102'de tek görünüm
    penceresi var (paftadaki bir liste görünüm penceresi değildir), başlık gizlenir. Kesiti yeniden **Başlık ve
    çizgi** yapın.
 
-## 8. Paftadaki görünümü etkinleştirmek
+## 8. Paftadaki görünümü yerinde düzenlemek
 
-1. **A101**'de planın penceresinin içine çift tıklayın. Pafta **Etkin: Kat 0** der; antet ve gerisi soluklaşır, araç
-   şeridi planınkidir.
-2. **Yazı**, odaya tıklayın: bir not `Salon` (önce şeritte yazın). Not görünümündür: **Kat 0** sekmesini açın, orada.
-3. Pencerenin dışına çift tıklayın (ya da **Etkinliği kaldır**, ya da Esc): pafta geri gelir.
+1. **A101**'de planın penceresinin içine çift tıklayın. Pafta **Yerinde düzenleniyor: Kat 0** der; antet ve gerisi soluklaşır, soldaki
+   ray planınkidir; görünüm çipinin yanında **Düzenlemeyi bitir** düğmesi durur.
+2. Üstte **Not ve ölçü** işine geçin (2), **Yazı**, odaya tıklayın: bir not `Salon` (önce araç seçeneklerinde yazın). Not görünümündür: **Kat 0** sekmesini açın, orada.
+3. Pencerenin dışına çift tıklayın (ya da **Düzenlemeyi bitir**, ya da Esc): pafta geri gelir.
 
 ## 9. Bulutu ve etiketiyle bir revizyon
 
-1. **Revizyonlar** (üst çubuk): projede zaten bir revizyon var. **Açıklama** `Ruhsat` ve bir **Tarih** yazın.
+1. **Dosya menüsü** › **Revizyonlar…**: projede zaten bir revizyon var. **Açıklama** `Ruhsat` ve bir **Tarih** yazın.
    **Revizyon ekle**: ikinci satır, **Açıklama** `Uygulama`.
-2. **Kat 0**'ı açın. **Revizyon bulutu ▸ Dikdörtgen**: soldaki kapının çevresinde iki köşeye tıklayın (Boşluk yayları
+2. **Kat 0**'ı açın. **Tümü** (0) › **Pafta ve revizyon** › **Revizyon bulutu**, araç seçeneklerinde **Revizyon bulutu ▸ Dikdörtgen**: soldaki kapının çevresinde iki köşeye tıklayın (Boşluk yayları
    çevirir). Bulut son revizyonu alır; özelliklerinde **Revizyon** 1'i seçin.
 3. **Etiket** ve buluta tıklayın: etiket 1 gösterir.
 4. **Revizyonlar**: 1. satırda **Verildi**'yi işaretleyin. Satırı kilitlenir; bulut artık taşınmaz, silinmez.
@@ -96,9 +96,9 @@ yazın; **Tamam**. Bu değerler projenindir, bir paftanın değil: her antet ayn
 
 ## 10. Bir pafta listesi ve tek PDF
 
-1. Ağaçta **Yeni pafta listesi**: Pafta numarası ve Pafta adı, her paftaya bir satır. **Özellikler…**, **Çizen** ve
+1. Proje panelinde **Yeni pafta listesi**: Pafta numarası ve Pafta adı, her paftaya bir satır. **Listeyi düzenle…**, **Çizen** ve
    **Son revizyon** alanlarını ekleyin. **TXT olarak ver**.
-2. Bir paftada **PDF…**: **Hepsini seç**, **Tek dosya**, **PDF ver**. Her sayfa A3'tür; plan kağıtta 1:100'dür.
+2. Bir paftada soldaki **PDF indir**: **Hepsini seç**, **Tek dosya**, **PDF indir**. Her sayfa A3'tür; plan kağıtta 1:100'dür.
 
 3. Ders dosyası denetimini (`app/check/?lesson=14`) açın ve önce metin dosyasını, sonra PDF'i üzerine bırakın. Pafta
    numaralarını ve adlarını, her paftadaki Çizen'i ve son revizyonları okur; PDF'in sayfalarını ve kâğıtlarını sayar.

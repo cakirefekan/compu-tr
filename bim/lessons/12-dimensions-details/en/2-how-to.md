@@ -47,7 +47,7 @@ Select › Delete › the tool asks › **OK** removes the dimension and its con
 
 ## Change how dimensions look
 
-Select one › **Edit type** › **Duplicate** › change **Tick mark**, **Line weight**, **Witness line extension (mm)**,
+Select one › **Edit type…** › **Duplicate** › change **Tick mark**, **Line weight**, **Witness line extension (mm)**,
 **Text size (mm)**, **Text font**, **Decimal places**, **Units** › **Apply** › give the type to other dimensions in **Type**.
 
 ## Change a dimension's references
@@ -60,4 +60,4 @@ or one of its faces.
 
 In a drafting view (or any 2D view): **Detail line** (a line style type), **Filled region** (a closed loop; a pattern
 type), **Masking region** (a closed loop that hides what is under it), **Detail component** (a loaded 2D family; point
-or line based), **Insulation** (two points, **Width** and **Bulge 1/x** in the strip).
+or line based), **Insulation** (two points, **Width** and **Bulge 1/x** in the tool options).

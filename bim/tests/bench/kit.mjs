@@ -2,8 +2,9 @@
 // (3d/tests/bench/chrome.mjs) on the tool, with a fresh localStorage, and prints the tally. The address is the first
 // argument (node ... smoke.mjs http://localhost:PORT [folder for pictures]); without one a php server of its own is
 // started on PORT (default 8272; ports 8270-8289 are this repository's) and stopped at the end.
-// k: {run, send, ok, shot, until, mouse, click, at (a click on the plan at model cm), key, type (into a field,
-// then Enter), tool, mode, ids(category), val(id, key), st(), box, errors}
+// k: {run, send, ok, shot, until, mouse, click (opens the closed menu, tab or All tools sheet holding it first), at
+// (a click on the plan at model cm), key, type (into a field,
+// then Enter), tool, mode, ids(category), val(id, key), st(), box, errors, pip(on) (the 3D window)}
 import { page, sleep } from "../../../3d/tests/bench/chrome.mjs";
 import { spawn } from "node:child_process";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -40,7 +41,15 @@ export async function check(name, work, { port = 8272 } = {}) {
         await sleep(60);
       };
       const box = (sel) => run(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el || !el.getClientRects().length) return null; el.scrollIntoView({ block: "nearest", inline: "nearest" }); const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-      const click = async (sel) => { const b = await box(sel); if (!b) throw new Error("not on the page: " + sel); await mouse(b.x, b.y); await sleep(60); };
+      // (a button in a closed menu, a hidden panel tab or the All tools sheet: the menu, tab or sheet is opened first by
+      // a click on its opener, data-opener in index.html; a tool not on the work's rail is found in All tools)
+      const hiddenOpener = (sel) => run(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return ${JSON.stringify(/data-tool=|data-cmd=/.test(sel) ? '[data-act="all"]' : "")} || null; for (let n = el, out = null; ; n = n.parentElement) { if (!n || n === document.body) return out; if (n.dataset && n.dataset.opener && !n.getClientRects().length) out = n.dataset.opener; } })()`);
+      const click = async (sel) => {
+        let b = await box(sel);
+        for (let i = 0; !b && i < 4; i++) { const o = await hiddenOpener(sel); if (!o) break; const ob = await box(o); if (!ob) break; await mouse(ob.x, ob.y); await sleep(120); b = await box(sel); }
+        if (!b) throw new Error("not on the page: " + sel);
+        await mouse(b.x, b.y); await sleep(60);
+      };
       const at = async (x, y, opts) => { const q = await run(`bimTest.plan.toScreen([${x}, ${y}])`); await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: q.x, y: q.y }); await sleep(20); await mouse(q.x, q.y, opts); };
       const key = async (k, modifiers = 0) => {
         const codes = { Enter: 13, Escape: 27, Delete: 46, Backspace: 8 }, code = k.length === 1 ? (/\d/.test(k) ? "Digit" + k : "Key" + k.toUpperCase()) : k;
@@ -51,6 +60,8 @@ export async function check(name, work, { port = 8272 } = {}) {
       const type = async (sel, text) => { await click(sel); await run(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); el.focus(); el.select && el.select(); })()`); await send("Input.insertText", { text }); await key("Enter"); await sleep(120); };
       const st = () => run(`(() => { const { S, project } = bimTest, p = project(); return { n: p.elements.length, sel: S.sel.slice(), level: S.level, tool: S.tool, past: S.h.past.length, future: S.h.future.length, lang: document.documentElement.lang }; })()`);
       const tool = (id) => click(`[data-tool="${id}"]`);
+      // the 3D window beside the plan (P1's "Plan / Both / 3D" switch became the 3D window: tasarim.md §2)
+      const pip = async (on) => { if ((await run("!!bimTest.S.pip")) !== on) await click(on ? "#pip-btn" : "#pip-close"); await sleep(80); };
       const mode = (m) => click(`[data-mode="${m}"]`);
       const ids = (cat) => run(`bimTest.project().elements.filter(e => e.category === "${cat}").map(e => e.id)`);
       const val = (id, k) => run(`bimTest.ev().values(${JSON.stringify(id)})[${JSON.stringify(k)}]`);
@@ -60,7 +71,9 @@ export async function check(name, work, { port = 8272 } = {}) {
       await run(`localStorage.clear()`);
       await send("Page.navigate", { url: base + "/?lang=tr" });
       ok(await until(`document.documentElement.dataset.ready === "1"`), "the tool starts");
-      await work({ run, send, ok, shot, until, mouse, click, at, key, type, st, tool, mode, ids, val, box, errors, mod, base });
+      // (the start card of a first visit: smoke.mjs checks it; the other checks start with it closed)
+      if (await box(`[data-act="card-close"]`)) { await click(`[data-act="card-close"]`); await sleep(60); }
+      await work({ run, send, ok, shot, until, mouse, click, at, key, type, st, tool, mode, ids, val, box, errors, mod, base, pip });
       ok(!names(await run("document.documentElement.outerHTML + document.title")), "no other program's name on the page");
       ok(errors.length === 0, "no console errors", errors.slice(0, 3).join(" | "));
     });

@@ -429,7 +429,7 @@
    "id": "L06-16",
    "objective": "K06.c",
    "q": {
-    "tr": "Merdivene bağlı bir korkuluk seçiyorsunuz. Örnek parametrelerinde ne yoktur?",
+    "tr": "Merdivene bağlı bir korkuluk seçiyorsunuz. Bu elemanın değerlerinde ne yoktur?",
     "en": "You select a railing hosted on a stair. What is missing from its instance parameters?"
    },
    "options": {

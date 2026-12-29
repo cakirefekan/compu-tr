@@ -350,21 +350,21 @@
    },
    "options": {
     "tr": [
-     "Göstergesiz",
-     "Gösterge çizgisi ▸ iki parça",
-     "Gösterge çizgisi ▸ tek parça",
-     "Eğri bir gösterge çizgisi, iki yayla"
+     "Ok çizgisiz",
+     "Oklu not ▸ iki parça",
+     "Oklu not ▸ tek parça",
+     "Eğri bir ok çizgisi, iki yayla"
     ],
     "en": [
      "No leader",
-     "Leader ▸ two segments",
-     "Leader ▸ one segment",
+     "Leader note ▸ two segments",
+     "Leader note ▸ one segment",
      "A curved leader"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "İki parçalı gösterge bir kez döner: önce dirseğe, sonra uca tıklarsınız.",
+    "tr": "İki parçalı ok çizgisi bir kez döner: önce dirseğe, sonra uca tıklarsınız.",
     "en": "A two-segment leader turns once: you click the elbow, then the end."
    },
    "map": "behaviour-map.md §18"
@@ -378,13 +378,13 @@
    },
    "options": {
     "tr": [
-     "Notu seçip Gösterge çizgisi ▸ tek parça seçmek",
+     "Notu seçip Oklu not ▸ tek parça seçmek",
      "Notu silip oklu olarak yeniden koymak",
      "Nottan kapıya bir ayrıntı çizgisi çizmek",
      "Notun tipini oklu olarak çoğaltmak"
     ],
     "en": [
-     "Select it and choose Leader ▸ one segment",
+     "Select it and choose Leader note ▸ one segment",
      "Delete it and place it again with a leader",
      "Draw a detail line from it to the door",
      "Duplicate the note's type with a leader"
@@ -392,8 +392,8 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Seçili bir nota Gösterge çizgisi ▸ tek parça ya da iki parça ile gösterge eklenir.",
-    "en": "A leader is added to a selected note with Leader ▸ one segment or two segments."
+    "tr": "Seçili bir nota Oklu not ▸ tek parça ya da iki parça ile ok çizgisi eklenir.",
+    "en": "A leader is added to a selected note with Leader note ▸ one segment or two segments."
    },
    "map": "behaviour-map.md §18"
   },
@@ -401,7 +401,7 @@
    "id": "L11-15",
    "objective": "K13.d",
    "q": {
-    "tr": "Bu araçta göstergenin notun hangi yanından çıkacağını ne belirler?",
+    "tr": "Bu araçta ok çizgisinin notun hangi yanından çıkacağını ne belirler?",
     "en": "In this tool, what decides which side of the note a leader leaves from?"
    },
    "options": {
@@ -420,7 +420,7 @@
    },
    "answer": 3,
    "why": {
-    "tr": "Gösterge yazının ortasından, ucunun bulunduğu yandan çıkar.",
+    "tr": "Ok çizgisi yazının ortasından, ucunun bulunduğu yandan çıkar.",
     "en": "A leader leaves from the middle of the text, on the side where its end is."
    },
    "map": "behaviour-map.md §18"
@@ -448,7 +448,7 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Göstergenin ok ucu (ok, nokta, yok) yazı tipinin bir tip değeridir.",
+    "tr": "Ok çizgisinin ucu (ok, nokta, yok) yazı tipinin bir tip değeridir.",
     "en": "The leader's arrowhead (arrow, dot, none) is a type value of the text type."
    },
    "map": "behaviour-map.md §18"
@@ -625,14 +625,14 @@
    "id": "L11-23",
    "objective": "K14.a",
    "q": {
-    "tr": "Göstergeli bir etiket koyarken göstergenin ucunun elemanda kalmasını istiyorsunuz. Hangi seçenek?",
+    "tr": "Ok çizgili bir etiket koyarken ok çizgisinin ucunun elemanda kalmasını istiyorsunuz. Hangi seçenek?",
     "en": "When you place a tag with a leader, you want the leader's end to stay on the element. Which option?"
    },
    "options": {
     "tr": [
      "serbest uç",
      "yatay",
-     "Göstergesiz",
+     "Ok çizgisiz",
      "bağlı uç"
     ],
     "en": [
@@ -743,7 +743,7 @@
    "options": {
     "tr": [
      "Görünümün hepsi",
-     "Sıfır gösterge uzunluğu",
+     "Sıfır ok çizgisi uzunluğu",
      "Mahal kategorisi işaretli",
      "Yalnız seçili ögeler"
     ],
@@ -773,13 +773,13 @@
      "Panoya alıp yapıştırmak",
      "Mahal etiketi, her mahal için tek tek",
      "Tavan planında Hepsini etiketle",
-     "Bir mahal ayırma çizgisi"
+     "Bir mahal sınırı"
     ],
     "en": [
      "Copy to clipboard, then paste",
      "Room tag, one room at a time",
      "Tag all in the ceiling plan",
-     "A room separation line"
+     "A room boundary"
     ]
    },
    "answer": 2,
@@ -883,13 +883,13 @@
    "options": {
     "tr": [
      "Mahali silip yerine yeniden koymak",
-     "İçine bir mahal ayırma çizgisi çizmek",
+     "Ortasından bir mahal sınırı çizmek",
      "Mahal etiketi ile içine tıklamak",
      "Adıyla bir yazı notu yazmak"
     ],
     "en": [
      "Delete the room and place it again",
-     "Draw a room separation line in it",
+     "Draw a room boundary in it",
      "Use Room tag and click in the room",
      "Write a text note with its name"
     ]

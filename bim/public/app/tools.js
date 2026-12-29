@@ -18,7 +18,7 @@ import * as M from "./model.js";
 import * as G from "./geom/util.js";
 import { s } from "./ui/dom.js";
 import { P, ring, line } from "./views/pane.js";
-import { S, project, attempt, notify, select, emit } from "./ui/state.js";
+import { S, project, attempt, notify, select, emit, openView } from "./ui/state.js";
 import { t } from "./i18n.js";
 import { parseLength } from "../core/units.js";
 import { arcThrough, arcByRadius, loopFromLines, constrainOrtho } from "./sketch.js";
@@ -434,7 +434,9 @@ export function createTools(plan, { setHint, openTagAll }) {
       case "section": {
         if (!pts.length) { pts = [q]; return; }
         const a = pts[0]; pts = [];
-        attempt(r => VM.addSection(r, { a, b: q }), (out) => { notify(t("ui.v.made", { name: VM.view(out[0], out[1]).name })); return { select: [] }; });
+        // (the new section opens in its tab, fitted, and the Select tool comes back: tip.section, tasarim.md task 4)
+        const made = attempt(r => VM.addSection(r, { a, b: q }), (out) => { notify(t("ui.v.made", { name: VM.view(out[0], out[1]).name })); return { select: [] }; });
+        if (made) { setTool("select"); openView(made[1]); }
         return;
       }
       case "elevation": {

@@ -21,7 +21,7 @@ TR/EN parity stay. bim/tests/lesson-coverage.test.mjs prints the counts.
 | 03-roofs-attach | a roof from walls made gable, walls attached to it and to a floor | K01.c, K03.c, K03.d |
 | 05-columns-edit | a column family loaded, columns on grids, copy, rotate, move | K05.c, K08.a, K12.a, K12.b |
 | 06-stairs-ramps-railings | a straight stair, a ramp (by its run and by its boundary), railings | K06.a, K06.b, K06.c |
-| 07-rooms-materials | room separation lines, a wall layer's material, a door's material | K07.d, K12.b, K12.d |
+| 07-rooms-materials | room boundaries, a wall layer's material, a door's material | K07.d, K12.b, K12.d |
 | 08-modify-tools (P2a) | trim/extend, align, offset, mirror, split, arrays, scale, pin, paste aligned | K08.b–K08.h |
 | 09-views (P2a) | plans, ceiling plans, sections, elevations, callouts, drafting, 3D, cameras, crop, duplicates | K10.a–K10.h |
 | 10-view-display (P2a) | scale, detail, style, visibility, temporary hide/isolate, templates, underlay, view range | K11.a–K11.c |
@@ -69,15 +69,15 @@ From lessons 02–03 (author A) and 05–07 (author B):
 
 | Gap | Status |
 |---|---|
-| A1 an automatic ceiling stopped at room separation lines | **closed**: the ceiling's loop uses walls only (evaluate.js `wallBoundaryAt`); rooms still stop at the lines |
+| A1 an automatic ceiling stopped at room boundaries | **closed**: the ceiling's loop uses walls only (evaluate.js `wallBoundaryAt`); rooms still stop at the lines |
 | A2 arcs, Shift, Tab chains | **closed** in P1b (start-end-radius arc, Shift, Tab, pick lines); taught in lesson 02 §8 |
-| A3 attach several walls at once | **closed**: the Attachment block works on a selection of walls |
+| A3 attach several walls at once | **closed**: the attachments (Constraints group) works on a selection of walls |
 | A4 attachment lists showed internal ids ("Roof e57") | **closed**: entries read "Roof: Family: Type (Level)" |
 | A5 walls of the level below not pickable in the upper plan (From walls) | **closed**: drawn faintly and pickable in the floor and roof From walls mode |
 | A6 a wall opening's place along its wall could not be typed | **closed**: **Along the wall** in the Shape block (doors and windows too); lesson 02 step 3 uses it |
 | B1 Rotate took no typed angle | **closed**: digits and Enter after the centre, counter-clockwise (the tool's rule) |
 | B2 columns did not follow their grids | **closed**: **Moves with grids** on columns (on by default) |
-| B3 materials could not be duplicated or renamed | **closed**: ⧉ duplicate, ✎ rename and a colour in the project tree's Materials |
+| B3 materials could not be duplicated or renamed | **closed**: ⧉ duplicate, ✎ rename and a colour in the Project panel's Materials |
 | B4 no instance material | **closed**: a loadable family's material parameter can be made an instance parameter (type editor, family tab) |
 | B5 two rooms in one region gave no warning | **closed**: "Another room is in the same enclosed region"; the first placed keeps the area, the other shows "Redundant room" and has no area quantities in the IFC |
 | B6 ramps from a boundary with riser lines and landings | **partly**: a ramp by its boundary (straight rectangle); boundary/riser sketching and ramp landings are not built |

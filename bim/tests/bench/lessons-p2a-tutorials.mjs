@@ -21,17 +21,18 @@ import { checkSchedule, TASK_13 } from "../../public/app/check/checks-p2a-b.js";
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`;
 const typeId = (cat, name) => `(() => { for (const f of bimTest.project().families) if (f.category === "${cat}") for (const t of f.types) if (t.name === ${JSON.stringify(name)}) return t.id; return null; })()`;
 
-await check("lessons-p2a-tutorials", async ({ run, ok, shot, click, at, key, type, st, tool, mode, ids, val, box, mouse, send }) => {
+await check("lessons-p2a-tutorials", async ({ pip, run, ok, shot, click, at, key, type, st, tool, mode, ids, val, box, mouse, send }) => {
   const S = (js) => run(`(() => { const { S, VM, M, project } = bimTest, p = project(); return ${js}; })()`);
   const view = async (cx, cy, k) => { await run(`(() => { const v = bimTest.plan.view; v.cx = ${cx}; v.cy = ${cy}; v.k = ${k}; bimTest.plan.redraw(); })()`); await sleep(30); };
-  const label = (sel) => run(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? e.textContent.trim() : null; })()`);
+  // (a rail or All tools button: its name, without its digit and description)
+  const label = (sel) => run(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); return e ? (e.querySelector(".nm") || e).textContent.trim() : null; })()`);
   const word = async (sel, w, what) => ok((await label(sel)) === w, what + ": the button reads " + w, await label(sel));
   const g = (id) => S(`M.element(p, "${id}").geom`);
   await run(`window.prompt = (q, d) => d; window.confirm = () => true;`);
   await run(`bimTest.switchLang("en")`); await sleep(200);
-  const only2d = async () => { await click(`[data-view="plan"]`); await sleep(80); };
-  const both = async () => { await click(`[data-view="both"]`); await sleep(80); };
-  const fresh = async (name) => { await click("#new"); await sleep(100); await type(`#props input[data-key="projectName"]`, name); await run(set(`#props select[data-key="unit"]`, "cm")); await sleep(50); };
+  const only2d = async () => { await pip(false); await sleep(80); };
+  const both = async () => { await pip(true); await sleep(80); };
+  const fresh = async (name) => { await click("#new"); await sleep(100); await click("#info-btn"); await sleep(100); await run(set(`#sheetdlg input[data-key="info-projectName"]`, name)); await run(set(`#sheetdlg select[data-key="info-unit"]`, "cm")); await click(`#sheetdlg [data-act="info-ok"]`); await sleep(80); };
   const errorsOf = (r) => r.results.filter(x => !x.ok && x.severity === "error").map(x => x.id);
 
   // ================= lesson 08 =================
@@ -50,7 +51,7 @@ await check("lessons-p2a-tutorials", async ({ run, ok, shot, click, at, key, typ
   const wall = async (a, b) => { await tool("wall"); await mode("line"); await run(set(`select[data-key="placeType"]`, wt)); await sleep(30); await at(...a); await at(...b); await key("Escape"); const w = (await ids("wall")).at(-1); return w; };
   // §2 trim/extend to a corner
   const bottom = await wall([50, 0], [950, 0]), right = await wall([1000, 50], [1000, 550]), top = await wall([950, 600], [50, 600]), left = await wall([0, 550], [0, 50]);
-  await word(`[data-tool="trim"]`, "Trim/Extend", "08 §2");
+  await click(`[data-act="all"]`); await word(`#allsheet [data-tool="trim"]`, "Trim/Extend", "08 §2");
   await tool("trim"); await mode("corner");
   for (const [a, b] of [[[500, 0], [1000, 300]], [[1000, 300], [500, 600]], [[500, 600], [0, 300]], [[0, 300], [500, 0]]]) { await at(...a); await at(...b); }
   const corner = (await g(bottom)).b, c2 = (await g(right)).a;
@@ -103,7 +104,7 @@ await check("lessons-p2a-tutorials", async ({ run, ok, shot, click, at, key, typ
   await tool("select"); await run(`bimTest.select(["${sc}"])`); await tool("scale"); await type(`#tool-options input[data-key="opt-factor"]`, "2"); await at(200, 900);
   ok(Math.abs((await g(sc)).b[0] - 800) < 0.01, "08 §8: Scale by 2 about the start: the wall runs to x = 800");
   // §9 pin
-  await tool("select"); await run(`bimTest.select(["${left}"])`); await word(`[data-tool="pin"]`, "Pin / Unpin", "08 §9"); await tool("pin");
+  await tool("select"); await run(`bimTest.select(["${left}"])`); await click(`[data-act="all"]`); await word(`#allsheet [data-tool="pin"]`, "Pin / Unpin", "08 §9"); await tool("pin");
   ok(await S(`!!M.element(p, "${left}").pinned`), "08 §9: Pin / Unpin pins the wall");
   // §10 copy to clipboard, paste aligned to Level 1
   await tool("select"); await run(`bimTest.select(["${inner}", "${copy}"])`); await tool("clip");
@@ -128,9 +129,11 @@ await check("lessons-p2a-tutorials", async ({ run, ok, shot, click, at, key, typ
   await click(`#tree [data-open-view="${second}"]`); await sleep(80);
   ok((await S(`S.view`)) === second, "09 §8 (review P4): a single click on Level 0 (2) in the tree opens Level 0 (2)");
   await click(`#tree [data-open-view="${first}"]`); await sleep(80); await view(100, 300, 0.3);
-  await tool("section"); await at(400, -200); await at(400, 800); await tool("select");
+  await tool("section"); await at(400, -200); await at(400, 800);
   const sec = await S(`p.views.find(v => v.kind === "section").id`);
-  ok((await S(`VM.view(p, "${sec}").name`)) === "Section 1", "09 §3: Section 1");
+  ok((await S(`VM.view(p, "${sec}").name`)) === "Section 1" && (await S(`S.view`)) === sec && (await S(`S.tool`)) === "select", "09 §3: Section 1, open in its tab, Select back");
+  // (§3.2: back to the Level 0 tab, at the zoom the steps were written for)
+  await click(`#view-tabs [data-tab="${first}"] .tab-name`); await sleep(80); await view(100, 300, 0.3);
   // click its line, then drag the round depth handle (the far edge) to x = -100
   await at(400, 300);
   const hs = await run(`[...document.querySelectorAll("#plan-svg [data-handle]")].length`);
@@ -161,7 +164,7 @@ await check("lessons-p2a-tutorials", async ({ run, ok, shot, click, at, key, typ
 
   // ================= lesson 10 =================
   await click(`#tree [data-open-view="${first}"]`); await sleep(80);
-  await word(`[data-act="vg-p"]`, "Visibility and graphics…", "10 §2");
+  await word(`[data-act="vg-p"]`, "Visibility and lines…", "10 §2");
   const w0 = (await ids("wall"))[0];
   await run(`bimTest.select(["${w0}"])`); await sleep(60);
   const inView = await run(`[...document.querySelectorAll("#props button")].map(b => b.textContent.trim())`);
@@ -232,7 +235,7 @@ await check("lessons-p2a-tutorials", async ({ run, ok, shot, click, at, key, typ
   await word(`[data-act="new-schedule"]`, "New schedule…", "13 §4");
   await click(`[data-act="new-schedule"]`); await run(`(() => { const i = document.querySelector('#annot input[data-key="new-sch-name"]'); i.value = "L13 Doors"; i.dispatchEvent(new Event("input", { bubbles: true })); })()`);
   await click(`#annot [data-act="new-sch-ok"]`); await sleep(120);
-  await word(`[data-act="sch-props"]`, "Properties…", "13 §4");
+  await word(`[data-act="sch-props"]`, "Edit schedule…", "13 §4");
   const sid = await S(`p.schedules[0].id`);
   await run(`(() => { const { SC, project, commit } = bimTest; commit(SC.setSchedule(project(), "${sid}", { fields: [{ key: "familyType" }, { key: "width" }, { key: "count" }, { key: "level" }], sort: [{ key: "familyType" }], itemize: false })); })()`); await sleep(100);
   await word(`[data-act="sch-txt"]`, "Export TXT", "13 §8"); await click(`[data-act="sch-txt"]`); await sleep(100);

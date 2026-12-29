@@ -87,7 +87,7 @@ await check("tools", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   ok((await run(`bimTest.project().elements.find(e => e.id === "${sk}").geom.path[1][1]`)) === 400, "the new point moved (y 4 m)", await run(`JSON.stringify(bimTest.project().elements.find(e => e.id === "${sk}").geom.path)`));
   // ---- a floor from the walls, extended to their core
   await tool("floor"); await mode("walls");
-  await run(`(() => { const c = document.querySelector('#tool-options input[data-key="toCore"]'); c.click(); })()`);
+  await run(`(() => { const c = document.querySelector('#menu-opt input[data-key="toCore"]'); c.click(); })()`);
   await at(400, 0);
   const floors2 = await ids("floor");
   ok(floors2.length === 2, "a floor from the walls");

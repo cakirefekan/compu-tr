@@ -4,12 +4,12 @@
 // with the objective's id (bim/tests/coverage.json points here). The rest are mapped to those three files.
 import { check, sleep } from "./kit.mjs";
 
-await check("objectives", async ({ run, send, ok, shot, click, at, st, tool, mode, ids, val, type }) => {
+await check("objectives", async ({ pip, run, send, ok, shot, click, at, st, tool, mode, ids, val, type, key }) => {
   const el = (id) => run(`JSON.parse(JSON.stringify(bimTest.project().elements.find(e => e.id === ${JSON.stringify(id)})))`);
   const view = async (cx, cy, k) => { await run(`(() => { const v = bimTest.plan.view; v.cx = ${cx}; v.cy = ${cy}; v.k = ${k}; bimTest.plan.redraw(); })()`); await sleep(30); };
   const choose = (sel, value) => run(`(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); return s.value; })()`);
   const tick = (sel) => run(`(() => { const c = document.querySelector(${JSON.stringify(sel)}); c.click(); return c.checked; })()`);
-  await click(`[data-view="plan"]`); await sleep(100);
+  await pip(false); await sleep(100);
   await view(300, 200, 0.6);
   const [L0, L1] = await run(`bimTest.M.levels(bimTest.project()).map(l => l.id)`);
 
@@ -38,7 +38,11 @@ await check("objectives", async ({ run, send, ok, shot, click, at, st, tool, mod
 
   // ---- K01.a the location line chosen before drawing; K01.b base and top constraints in the properties
   await tool("wall"); await mode("rect");
-  await choose(`#tool-options select[data-key="placeLocationLine"]`, "finishExterior");
+  // (the location line is in the tool options' More menu: tasarim.md §2)
+  await click("#opt-more"); await sleep(80);
+  ok(await run(`!!document.querySelector('#menu-opt select[data-key="placeLocationLine"]').getClientRects().length`), "K01.a: the wall's More menu holds the location line");
+  await choose(`#menu-opt select[data-key="placeLocationLine"]`, "finishExterior");
+  await key("Escape"); await sleep(60);
   await at(0, 0); await at(600, 400);
   const walls = await ids("wall");
   ok(walls.length === 4 && (await val(walls[0], "locationLine")) === "finishExterior", "K01.a: walls drawn on the grid crossings with the location line chosen first (Finish face: exterior)");

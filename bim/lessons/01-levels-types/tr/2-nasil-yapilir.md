@@ -14,7 +14,7 @@ Kısa tarifler. Neden böyle olduğu 4-aciklama.md'de, bütün parametreler 3-ba
 
 ## Katmanlı yeni bir duvar tipi yapmak
 
-1. Proje ağacında benzer bir duvar tipinin yanındaki **…**'ya basın (ya da bir duvarı seçip **Tipi düzenle**). **Tip
+1. Proje panelinde **Aileler ve tipler** › **Duvar** altında benzer bir duvar tipinin yanındaki **…**'ya basın (ya da bir duvarı seçip **Tipi düzenle…**). **Tip
    düzenleyici**'de: **Çoğalt**, yeni bir ad, **Tamam** (aile içinde ad tektir).
 2. **Katmanlar** sekmesi: **Katman ekle**, **Yukarı** / **Aşağı**, her satıra işlev, malzeme, kalınlık; çekirdek
    katmanları bitişik olsun.
@@ -26,12 +26,12 @@ kalın olmalı; işlev sırası çekirdekten yüzlere doğru yükselmemeli.
 
 ## Bir tipin bütün elemanlarını mı, yalnız birini mi değiştirmek
 
-- **Hepsi:** elemanı seçin › **Tipi düzenle** › değeri değiştirin. Altta "Değişecek eleman: N" yazar.
-- **Yalnız biri:** elemanı seçin › **Örnek parametreleri**'nde değiştirin.
+- **Hepsi:** elemanı seçin › **Tipi düzenle…** › değeri değiştirin. Altta "Değişecek eleman: N" yazar.
+- **Yalnız biri:** elemanı seçin › **Bu elemanın değerleri**'nde değiştirin.
 - **Birkaçı, başka bir değerle:** tipi çoğaltın, değeri yeni tipte değiştirin, o elemanları seçip tiplerini yeni tipe
   çevirin.
 
-Bir değer **Tip parametreleri** bloğundaysa örnek başına değiştirilemez (nedeni: 4-aciklama.md).
+Bir değer **Tipin değerleri** bloğundaysa örnek başına değiştirilemez (nedeni: 4-aciklama.md).
 
 ## Planı olmayan bir referans seviyesi eklemek
 
@@ -54,6 +54,6 @@ Aksı seçin › **Ad**. Ad projede tektir. Bundan sonra çizilen aks bu adın d
 
 ## Bir aileye formüllü bir parametre eklemek
 
-Yüklenebilir bir ailede (kapı, pencere, kolon, donatı): **Tipi düzenle** › **Aile parametreleri ve formüller** ›
+Yüklenebilir bir ailede (kapı, pencere, kolon, bileşen): **Tipi düzenle…** › **Aile parametreleri ve formüller** ›
 **Yeni aile parametresi**: **Parametre** (ad), **Tür**, **Tip / örnek**, **Formül**, **Ekle**; sonra **Uygula**. Tip formülü yalnız tip parametrelerini kullanabilir; örnek
 formülü ikisini de. Sabitlere birim yazın (`10 cm`), ondalık için nokta kullanın.

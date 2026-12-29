@@ -8,7 +8,7 @@
 import { check, sleep } from "./kit.mjs";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`;
-await check("tool-gaps", async ({ run, send, ok, shot, click, at, key, st, tool, mode, ids }) => {
+await check("tool-gaps", async ({ pip, run, send, ok, shot, click, at, key, st, tool, mode, ids }) => {
   const S = (js) => run(`(() => { const { S, VM, M, A, project } = bimTest, p = project(); return ${js}; })()`);
   const g = (id) => S(`JSON.parse(JSON.stringify(M.element(p, "${id}").geom))`);
   const view = async (cx, cy, k) => { await run(`(() => { const v = bimTest.plan.view; v.cx = ${cx}; v.cy = ${cy}; v.k = ${k}; bimTest.plan.redraw(); })()`); await sleep(30); };
@@ -25,7 +25,7 @@ await check("tool-gaps", async ({ run, send, ok, shot, click, at, key, st, tool,
   const drag = async (a, b, modifiers) => dragPx(await scr(a), await scr(b), modifiers);
   const handlePx = (sel) => run(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   await run(`window.confirm = () => true;`);
-  await click(`[data-view="plan"]`); await sleep(80);
+  await pip(false); await sleep(80);
   await view(250, 200, 0.6);
 
   // ---- a room of four walls (clockwise from the bottom left)
@@ -134,17 +134,17 @@ await check("tool-gaps", async ({ run, send, ok, shot, click, at, key, st, tool,
   ok((await run(`document.querySelector('#plan-svg').textContent.includes("Fazla mahal")`)), "the second room's tag shows Redundant room");
 
   // ---- a true arc wall drawn with the Arc box, its middle dragged, a door placed on it
-  await click(`[data-view="plan"]`); await sleep(120);
+  await pip(false); await sleep(120);
   await view(300, -700, 0.6);
   await tool("wall"); await mode("line");
-  await run(`(() => { const c = document.querySelector('#tool-options input[data-key="arc"]'); if (!c.checked) c.click(); })()`); await sleep(60);
+  await run(`(() => { const c = document.querySelector('#menu-opt input[data-key="arc"]'); if (!c.checked) c.click(); })()`); await sleep(60);
   const nw0 = (await ids("wall")).length;
   await at(0, -600); await at(600, -600); await at(300, -900); await key("Escape"); await key("Escape");
   const arcW = (await ids("wall")).filter((_, i) => i >= nw0);
   const ag = arcW.length === 1 ? await g(arcW[0]) : null;
   ok(arcW.length === 1 && ag && Math.abs(ag.bulge + 300) < 1, "the Arc box draws one wall whose location line is an arc", JSON.stringify(ag));
   ok(Math.abs((await S(`S.ev.values(${JSON.stringify(arcW[0])}).length`)) - Math.PI * 300) < 1, "its length is the arc's (π · 3 m)");
-  await run(`(() => { const c = document.querySelector('#tool-options input[data-key="arc"]'); if (c && c.checked) c.click(); })()`);
+  await run(`(() => { const c = document.querySelector('#menu-opt input[data-key="arc"]'); if (c && c.checked) c.click(); })()`);
   await tool("select"); await run(`bimTest.select([${JSON.stringify(arcW[0])}])`); await sleep(120);
   ok((await run(`document.querySelectorAll('#plan-svg [data-id="${arcW[0]}"] path, #plan-svg path[data-id="${arcW[0]}"]').length`)) > 0, "the arc wall is drawn in the plan");
   const midH = await run(`(() => { const hs = [...document.querySelectorAll('#plan-svg .handle.mid')]; if (!hs.length) return null; const r = hs[0].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
@@ -156,7 +156,7 @@ await check("tool-gaps", async ({ run, send, ok, shot, click, at, key, st, tool,
   await shot("arc");
 
   // ---- the 3D view's section box: a face control dragged
-  await click(`[data-view="both"]`); await sleep(150);
+  await pip(true); await sleep(150);
   await run(`(() => { const c = document.querySelector('#props input[data-key="box3d-on"]'); if (c && !c.checked) c.click(); })()`); await sleep(200);
   if (!(await S(`VM.view(p, S.view3d) && VM.view(p, S.view3d).box3d.on`))) { await run(`(() => { const { VM, project, commit, S } = bimTest; const v = VM.view(project(), S.view3d); commit(VM.setView(project(), v.id, { box3d: { ...v.box3d, on: true } })); })()`); await sleep(200); }
   await run(`(() => { const { VM, project, commit, S } = bimTest; const v = VM.view(project(), S.view3d); commit(VM.setView(project(), v.id, { box3d: { on: true, lo: [-100, -300, -50], hi: [700, 600, 350] } })); })()`); await sleep(250);

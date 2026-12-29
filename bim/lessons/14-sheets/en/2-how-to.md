@@ -12,12 +12,12 @@ tool: bim.compu.tr
 
 ## Make a sheet
 
-**New sheet** (top bar) or **New sheet…** in the tree under **Sheets**. Pick a title block type (or
+**New sheet** (on the left rail of the **Sheets and schedules** work) or **New sheet…** in the Project panel under **Sheets**. Pick a title block type (or
 **None (no title block)**), a number and a name, **Make**. A number used twice is refused.
 
 ## Put a view on a sheet
 
-Open the sheet; drag the view from the tree onto it, or **Place view…**, pick it, click.
+Open the sheet; drag the view from the Project panel onto it, or **Place view…**, pick it, click.
 A view already on a sheet is refused, with the sheet's number: duplicate the view first. A schedule: **Place
 schedule…** (it may go on several sheets).
 
@@ -34,12 +34,12 @@ Drag the handle in the middle of the box; **Pin** in its properties.
 
 **Title on sheet** in the viewport's properties (empty: the view's name). Drag the title by
 its handle; drag the line's end to lengthen it. The **Type** list: **Title with line**, **Title only**, **No title**;
-**Edit type** for weight, colour, pattern and **Show title**.
+**Edit type…** for weight, colour, pattern and **Show title**.
 
 ## Work on the view from the sheet
 
-Double-click inside the viewport (or **Activate view**). Everything else goes
-halftone; the view's tools work in place. Double-click outside, **Deactivate view** or Esc to come back.
+Double-click inside the viewport (or **Edit view in place**). Everything else goes
+halftone; the view's tools work in place. Double-click outside, **Finish editing** (beside the view chip) or Esc to come back.
 
 ## Fill in the title block
 
@@ -60,11 +60,11 @@ without a cloud.
 
 ## List the sheets
 
-**New sheet list** in the tree; **Properties…** for fields; clear **Appears in sheet list** in a
+**New sheet list** in the Project panel; **Edit schedule…** for fields; clear **Appears in sheet list** in a
 sheet's properties to leave it out; **Export TXT**.
 
 ## Print to PDF
 
-On a sheet, **PDF…**: tick the sheets (**Check all**), save the choice as a set with **Save as…**,
-**One file** or **Separate files** (a zip, each named number-name), **Export PDF**.
+On a sheet, **Download PDF** on the left rail: tick the sheets (**Check all**), save the choice as a set with **Save as…**,
+**One file** or **Separate files** (a zip, each named number-name), **Download PDF**.
 

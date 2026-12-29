@@ -43,7 +43,7 @@ two roofs".
 | | |
 |---|---|
 | Edges | along the walls' outer finish faces, or their outer core faces with **Extend into the wall, to its core** |
-| Overhang | the toolbar's value, on every edge; then per edge in the Shape block |
+| Overhang | the value in the tool options under the drawing, on every edge; then per edge in the Shape block |
 | Height | the walls' top: their top level and top offset, or their base plus free height |
 | Walls | a closed ring; clicked once, the ring is followed (each end meeting exactly one other wall) |
 

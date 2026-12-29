@@ -14,7 +14,7 @@ Kısa tarifler. Neden böyle çalıştığı 4-aciklama.md'de, her parametre 3-b
 
 ## Kitaplıktan bir aile yükleyin
 
-Proje ağacı › **Kitaplık (yükle)** › ailenin satırı › **+**. Tipleri **Aileler ve tipler** altında belirir; satır
+Proje paneli › **Aileler ve tipler** › **Kitaplıktan yükle…** › ailenin satırı › **+**. Tipleri **Aileler ve tipler** altında belirir; satır
 kitaplık listesinden çıkar (bir aile bir kez yüklenir). Hiç kolon ailesi yüklü değilken **Kolon**'u seçmek
 **Dikdörtgen kolon**'u sizin yerinize yükler.
 
@@ -25,7 +25,7 @@ seviyesi, **Tavan seviyesi** bir üstteki seviyedir.
 
 ## Bir üst seviyenin altında biten kolon
 
-Seçin › **Örnek parametreleri** › **Üst kaçıklık** (daha aşağıda bitsin diye eksi) ya da başka bir **Tavan seviyesi**.
+Seçin › **Bu elemanın değerleri** › **Üst kaçıklık** (daha aşağıda bitsin diye eksi) ya da başka bir **Tavan seviyesi**.
 
 ## Mahali sınırlamayan kolon
 
@@ -45,9 +45,9 @@ akstaki aynı kesişime tıklayın.
 
 Seçin › **Döndür** › merkeze tıklayın › bir yöne tıklayın: açı doğudan, 5° adımlarla ölçülür (kuzey 90°). Ya da
 merkezden sonra bir açı yazıp Enter'a basın: seçim o kadar saat yönünün tersine döner. Kolon ve
-donatıların **Dönüş**'ü de onunla değişir.
+bileşenlerin **Dönüş**'ü de onunla değişir.
 
 ## Yazılan uzaklıkla taşıyın ya da geri koyun
 
 Seçin › **Taşı** › bir başlangıç noktasına tıklayın › yönü gösterin › uzaklığı yazın › Enter. Yanlış bir taşıma:
-**Geri al** (Ctrl+Z). Tam bir yer: **Biçim** bloğunda yazın (**Yer**, x ve y).
+**Geri al** (Ctrl+Z). Tam bir yer: **Biçim** grubunda yazın (**Yer**, x ve y).

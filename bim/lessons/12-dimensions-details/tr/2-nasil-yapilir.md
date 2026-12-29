@@ -47,7 +47,7 @@ Seçin › Delete › araç sorar › **Tamam** ölçüyü ve kısıtını kald�
 
 ## Ölçülerin görünüşünü değiştirin
 
-Birini seçin › **Tipi düzenle** › **Çoğalt** › **Çentik**, **Çizgi kalınlığı**, **Uzatma çizgisi taşması (mm)**,
+Birini seçin › **Tipi düzenle…** › **Çoğalt** › **Çentik**, **Çizgi kalınlığı**, **Uzatma çizgisi taşması (mm)**,
 **Yazı boyu (mm)**, **Yazı tipi**, **Ondalık basamak**, **Birim** › **Uygula** › tipi öteki ölçülere **Tip**'te verin.
 
 ## Bir ölçünün başvurularını değiştirin
@@ -59,5 +59,5 @@ Tab, bir duvarın eksenini ya da yüzlerinden birini seçer.
 ## Bir ayrıntı çizin
 
 Bir çizim görünümünde (ya da herhangi bir 2B görünümde): **Çizgi** (bir çizgi biçimi tipi), **Taralı alan** (kapalı
-bir ilmek; bir tarama tipi), **Örtü** (altındakini gizleyen kapalı bir ilmek), **Ayrıntı bileşeni** (yüklenmiş bir 2B
-aile; noktaya ya da çizgiye dayalı), **Yalıtım** (iki nokta; şeritte **Genişlik** ve **Kabarma 1/x**).
+bir ilmek; bir tarama tipi), **Örtü alanı** (altındakini gizleyen kapalı bir ilmek), **Ayrıntı bileşeni** (yüklenmiş bir 2B
+aile; noktaya ya da çizgiye dayalı), **Yalıtım** (iki nokta; araç seçeneklerinde **Genişlik** ve **Kabarma 1/x**).

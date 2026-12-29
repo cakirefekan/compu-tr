@@ -57,16 +57,18 @@ export function annotBlock(els) {
       if (!lin) { kids.push(row(t("ui.a.value"), h("span", { "data-dim-value": i }, A.dimText(p, S.ev, el.id, x, lang())))); return; }
       const a = g.refs[i], b = g.refs[i + 1], locked = (g.locks || [])[i];
       const mover = h("select", { "data-key": "dim-move-" + i }, [b, a].map(r => h("option", { value: r.el }, describeRef(p, r, lang()))));
-      kids.push(h("div", { class: "row dim-seg", "data-seg": i },
+      // (a segment: its value and the lock on one line, the element that moves under it)
+      kids.push(h("div", { class: "dim-seg", "data-seg": i },
         h("span", { class: "lbl" }, t("ui.a.segment", { n: i + 1 })),
         h("input", { type: "text", class: "short", "data-key": "dim-value-" + i, value: show(x, U, lang()), disabled: locked || g.eq,
           onchange: (e) => { const v = parseLength(e.target.value, U); if (!(v > 0)) { notify(t("ui.badValue", { what: t("ui.a.value") }), "error"); return; } attempt(q => A.setDimensionValue(q, S.ev, el.id, i, v, mover.value), { select: [el.id] }); } }),
-        h("span", { class: "unit" }, U), mover,
-        h("label", { class: "inline" }, h("input", { type: "checkbox", "data-key": "dim-lock-" + i, checked: !!locked, onchange: (e) => attempt(q => A.setLock(q, S.ev, el.id, i, e.target.checked), { select: [el.id] }) }), t("ui.a.lock"))));
+        h("span", { class: "unit" }, U),
+        h("label", { class: "inline" }, h("input", { type: "checkbox", "data-key": "dim-lock-" + i, checked: !!locked, onchange: (e) => attempt(q => A.setLock(q, S.ev, el.id, i, e.target.checked), { select: [el.id] }) }), t("ui.a.lock")),
+        h("label", { class: "mover" }, h("span", { class: "quiet" }, t("ui.a.mover")), mover)));
     });
     if (lin) kids.push(row(t("ui.a.eq"), h("input", { type: "checkbox", "data-key": "dim-eq", checked: !!g.eq, disabled: g.refs.length < 3, onchange: (e) => attempt(q => A.setEq(q, S.ev, el.id, e.target.checked), { select: [el.id] }) })));
     kids.push(h("h4", {}, t("ui.a.witnesses")));
-    g.refs.forEach((r, i) => kids.push(h("div", { class: "row", "data-witness": i }, h("span", { class: "lbl" }, String(i + 1)), h("span", { class: "quiet" }, describeRef(p, r, lang())),
+    g.refs.forEach((r, i) => kids.push(h("div", { class: "witness", "data-witness": i }, h("span", { class: "n" }, String(i + 1)), h("span", { class: "quiet", title: describeRef(p, r, lang()) }, describeRef(p, r, lang())),
       h("button", { type: "button", class: "btn small ghost", "data-act": "cycle-witness", title: t("ui.a.cycleWitnessHint"), onclick: () => attempt(q => A.cycleWitness(q, S.ev, el.id, i), { select: [el.id] }) }, t("ui.a.cycleWitness")),
       h("button", { type: "button", class: "btn small ghost", "data-act": "remove-witness", onclick: () => attempt(q => A.removeWitness(q, el.id, i), { select: [el.id] }) }, t("ui.a.remove")))));
     if (g.textOff) kids.push(h("div", { class: "actions" }, h("button", { type: "button", class: "btn small", "data-act": "reset-dim-text", onclick: () => attempt(q => A.resetDimText(q, el.id), { select: [el.id] }) }, t("ui.a.resetDimText"))));

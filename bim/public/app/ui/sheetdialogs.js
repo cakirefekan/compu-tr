@@ -1,5 +1,5 @@
 // The sheets' dialogs (p2b-spec.md §5–§7, §11), in our own words and layout: New sheet (a title block type or none,
-// number, name), Place view (the views that can be placed; those on a sheet and 3D views greyed with the reason),
+// number, name, and the view to put on it, placed left of the title block's column), Place view (the views that can be placed; those on a sheet and 3D views greyed with the reason),
 // Place schedule, Project information, Revisions (the table, numbering by project or by sheet, arc length) and the
 // PDF of sheets (check all / none, saved sheet sets, one file or separate files).
 import { h, download } from "./dom.js";
@@ -13,6 +13,7 @@ import { sheetsPdfFile, sheetsPdfFiles } from "../sheets/export.js";
 import { zip, fileSlug } from "../../core/zip.js";
 import { S, project, attempt, notify, message, openSheet } from "./state.js";
 import { startPlacing } from "./sheets.js";
+import { evaluate } from "../evaluate.js";
 import { t, say, lang } from "../i18n.js";
 
 const dlg = () => document.getElementById("sheetdlg");
@@ -31,11 +32,23 @@ export function openNewSheet() {
   const p = project(), fams = p.families.filter(f => f.category === "titleblock");
   const tbs = fams.flatMap(f => f.types.map(ty => ({ id: ty.id, text: say(f.name) + ": " + say(ty.name), size: M.typeValuesOf(p, ty.id) })));
   const a3 = tbs.find(x => M.type(p, x.id).name === "type.tb.A3") || tbs[0];
-  const list = h("select", { "data-key": "new-sheet-tb", size: Math.min(9, tbs.length + 1) }, tbs.map(x => h("option", { value: x.id, selected: x === a3 }, `${x.text} (${x.size.paperW} × ${x.size.paperH} mm)`)), h("option", { value: "" }, t("ui.sh.none")));
-  const num = h("input", { type: "text", "data-key": "new-sheet-number", value: SM.nextNumber(p) }), name = h("input", { type: "text", "data-key": "new-sheet-name", value: t("sheet.unnamed") });
-  shell(t("ui.sh.newSheet"), [row(t("cat.titleblock"), list), row(t("tb.f.number"), num), row(t("tb.f.name"), name)],
+  // (the title block: one line each, its paper size in mm; tasarim.md §6.10: the view to put on it, so a sheet with
+  // a plan is one dialog)
+  const list = h("select", { "data-key": "new-sheet-tb" }, tbs.map(x => h("option", { value: x.id, selected: x === a3 }, `${x.text} · ${x.size.paperW} × ${x.size.paperH} mm`)), h("option", { value: "" }, t("ui.sh.none")));
+  const free = VM.views(p).filter(v => SM.placeable(v) && !v.template && !SM.sheetOf(p, v.id));
+  const cur = free.find(v => v.id === S.view) || free.find(v => v.kind === "plan");
+  const place = h("select", { "data-key": "new-sheet-view" }, h("option", { value: "" }, t("ctx.sh.placeNone")), free.map(v => h("option", { value: v.id, selected: cur && v.id === cur.id }, v.name + " · " + t("ui.v.kind." + v.kind))));
+  const num = h("input", { type: "text", "data-key": "new-sheet-number", value: SM.nextNumber(p) }), name = h("input", { type: "text", "data-key": "new-sheet-name", value: cur ? cur.name : t("sheet.unnamed") });
+  place.addEventListener("change", () => { const v = free.find(x => x.id === place.value); if (v && (name.value === t("sheet.unnamed") || free.some(x => x.name === name.value))) name.value = v.name; });
+  shell(t("ui.sh.newSheet"), [row(t("cat.titleblock"), list), h("p", { class: "note" }, t("ctx.sh.tbNote")), row(t("tb.f.number"), num), row(t("tb.f.name"), name), row(t("ctx.sh.place"), place)],
     h("button", { type: "button", class: "btn primary", "data-act": "new-sheet-ok", onclick: () => {
-      const out = attempt(q => SM.addSheet(q, { number: num.value, name: name.value, titleblockType: list.value || null, lang: lang() }));
+      const view = place.value;
+      const out = attempt(q => {
+        let r, id; [r, id] = SM.addSheet(q, { number: num.value, name: name.value, titleblockType: list.value || null, lang: lang() });
+        // the view in the drawing area left of the title block's column
+        if (view) { const paper = SM.paperOf(r, id); [r] = SM.placeView(r, evaluate(r), { sheet: id, view, at: [Math.round(paper[0] * (list.value ? 0.44 : 0.5)), Math.round(paper[1] * 0.5)] }); }
+        return [r, id];
+      });
       if (out) { dlg().close(); openSheet(out[1]); }
     } }, t("ui.nv.make")));
 }
@@ -56,8 +69,16 @@ export function openPlaceSchedule() {
 export function openProjectInfo() {
   const p = project(), I = INFO.info(p), inputs = {};
   const keys = ["projectName", "projectNumber", "clientName", "projectAddress", "projectStatus", "projectIssueDate", "buildingName", "author", "organizationName", "organizationDescription"];
-  shell(t("ui.sh.projectInfo"), [h("p", { class: "quiet" }, t("ui.sh.projectInfoNote")), ...keys.map(k => row(t("tb.f." + k), inputs[k] = h("input", { type: "text", "data-key": "info-" + k, value: I[k] || "" })))],
-    h("button", { type: "button", class: "btn primary", "data-act": "info-ok", onclick: () => { const patch = {}; for (const k of keys) if (inputs[k].value !== (I[k] || "")) patch[k] = inputs[k].value; if (attempt(q => INFO.setInfo(q, patch)) !== null) dlg().close(); } }, t("ui.sh.ok")));
+  // (the length unit too: tasarim.md §4, the project's name and unit moved here from the properties)
+  const unit = h("select", { "data-key": "info-unit" }, ["m", "cm", "mm"].map(u => h("option", { value: u, selected: p.units.length === u }, u)));
+  const rows = keys.map(k => row(t("tb.f." + k), inputs[k] = h("input", { type: "text", "data-key": "info-" + k, value: I[k] || "" })));
+  rows.splice(1, 0, row(t("ui.props.unit"), unit));
+  shell(t("ui.sh.projectInfo"), [h("p", { class: "quiet" }, t("ui.sh.projectInfoNote")), ...rows],
+    h("button", { type: "button", class: "btn primary", "data-act": "info-ok", onclick: () => {
+      const patch = {}; for (const k of keys) if (inputs[k].value !== (I[k] || "")) patch[k] = inputs[k].value;
+      const u = unit.value;
+      if (attempt(q => { const r = Object.keys(patch).length ? INFO.setInfo(q, patch) : q; return u !== r.units.length ? { ...r, units: { ...r.units, length: u } } : r; }) !== null) dlg().close();
+    } }, t("ui.sh.ok")));
 }
 export function openRevisions() {
   const draw = () => {

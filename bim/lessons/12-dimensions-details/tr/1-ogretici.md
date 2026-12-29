@@ -21,8 +21,8 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dak
 
 ## 1. Altı duvar
 
-1. **Yeni**. **Proje adı** `L12 Ölçüler`, **Uzunluk birimi** **cm**. **Kat 0** planını gösterin.
-2. Proje ağacında **Duvar** altında **Tuğla 19 + sıva 2+2**'nin yanındaki **…** düğmesine basın. **Çoğalt**, ad
+1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L12 Ölçüler`, **Uzunluk birimi** **cm**, **Tamam**. **Kat 0** planını gösterin.
+2. Proje panelinde **Aileler ve tipler** › **Duvar** altında **Tuğla 19 + sıva 2+2**'nin yanındaki **…** düğmesine basın. **Çoğalt**, ad
    `L12-WALL`, **Tamam**.
 3. **Duvar**'ı, **Çizgi** kipini, **Duvar: L12-WALL** tipini seçin. y = 0'dan y = 600'e altı duvarı tek tek
    çizin (her birinden sonra Esc): x = 0, 300, 600, 900, 1200 ve 1300'de. Onları soldan 1'den 6'ya numaralayın.
@@ -74,7 +74,7 @@ Eşitlik açılınca hangi duvarların kaydığı ve bir kısıtı bozacak bir t
 
 ## 6. Kendi ölçü tipiniz
 
-1. 1500 ölçüsünü seçip **Tipi düzenle**'ye basın. **Ölçü** ailesinin tipi **Çentik** (**ok**, **eğik çizgi**,
+1. 1500 ölçüsünü seçip **Tipi düzenle…**'ye basın. **Ölçü** ailesinin tipi **Çentik** (**ok**, **eğik çizgi**,
    **nokta**), **Çizgi kalınlığı**, **Uzatma çizgisi taşması (mm)**, **Yazı boyu (mm)**, **Yazı tipi**,
    **Ondalık basamak** ve **Birim** gösterir.
 2. **Çoğalt**, ad `L12-DIM`, **Tamam**. **Çentik**'i **eğik çizgi**, **Yazı boyu (mm)**'yu `3` yapın. **Uygula**.
@@ -104,13 +104,13 @@ Bu araçta bir uzatma çizgisi iki tıklamayla taşınır ve başvuruyu Tab seç
    yüzleri.
 3. **Taralı alan ▸ Dikdörtgen**, **Çapraz tarama** tipi: (2, 0)'dan (21, 100)'e bir dikdörtgen. Çapraz taramayla
    dolar: tuğla. Seçin: **Alan**'ı 0,19 m², salt okunur.
-4. **Yalıtım**: şeritte **Genişlik** `10`; (35, 0)'a, sonra (35, 100)'e tıklayın. Bir sıra ilmek görünür. Seçip
+4. **Yalıtım**: araç seçeneklerinde **Genişlik** `10`; (35, 0)'a, sonra (35, 100)'e tıklayın. Bir sıra ilmek görünür. Seçip
    **Kabarma oranı (1/x)**'i `2` yapın: ilmekler yuvarlaklaşır.
 5. **Ayrıntı bileşeni**, **Kesme çizgisi: 20 cm** tipi: (-10, 100)'e, sonra (50, 100)'e tıklayın: ayrıntının üstü
    kesik gösterilir.
 6. **Örtü ▸ Dikdörtgen**: (24, 40)'tan (34, 60)'a bir dikdörtgen. Altındakini (yalıtımın bir parçasını) gizler, kendi
    çerçevesi yoktur. Bir not için yer: içine **Yazı ▸ tıkla**, `Buhar kesici`, (34, 50)'ye tek parça bir
-   **Gösterge çizgisi** ile.
+   **Ok çizgisi** ile.
 7. Görünümün ölçeğini 1:5 yapın: çizgiler, tarama ve kesik çizgisi modelle büyür; yazı kâğıttaki boyunu korur.
 
 ## 9. Bir kısıt kazayla silinmez
@@ -120,8 +120,8 @@ Bu araçta bir uzatma çizgisi iki tıklamayla taşınır ve başvuruyu Tab seç
 
 ## 10. Kaydedin, IFC ve PDF
 
-**Kaydet** ve **IFC indir**: altı duvar dosyada 0, 350, 700, 1050, 1400 ve 1500 cm'dedir. Ölçüler ve ayrıntı öğeleri
-yoktur: görünümlerine aittirler (bim/docs/ifc-map.md §8). Plan etkinken **PDF**; sonra çizim görünümü için de aynısı.
+**Dosya menüsü** › **Dosyaya kaydet** ve **Dosya menüsü** › **IFC indir**: altı duvar dosyada 0, 350, 700, 1050, 1400 ve 1500 cm'dedir. Ölçüler ve ayrıntı öğeleri
+yoktur: görünümlerine aittirler (bim/docs/ifc-map.md §8). Plan etkinken **Dosya menüsü** › **Görünümleri PDF indir…**; sonra çizim görünümü için de aynısı.
 
 Ders dosyası denetimini (`app/check/?lesson=12`) açın ve IFC dosyasını üzerine bırakın: ölçülerinizin belirlediği
 duvar yerlerini (yazılan 14 m, kilitli 100 cm, eşit açıklıklar) ölçer. Kırmızı bir satır yeniden yapılacak adımı

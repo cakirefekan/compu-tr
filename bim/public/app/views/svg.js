@@ -54,9 +54,11 @@ export function toNodes(d, { px = 1, accent = "#2f7d6d" } = {}) {
       const y0 = T.valign === "top" ? size * 0.8 : T.valign === "middle" ? size * 0.35 - (n - 1) * H / 2 : -(n - 1) * H;
       const x = T.at[0], y = -T.at[1];
       const tr = `scale(1,-1)${T.rot ? ` rotate(${-T.rot} ${x} ${y})` : ""}${shapeText(T, x, y)}`;
-      const node = mk("text", { class: cls, "clip-path": clipOf(it.clip), x, y: y + y0, "font-size": size, "text-anchor": T.anchor || "start", transform: tr, fill: it.revealed ? "#b8452e" : it.stroke || "#2b2f33", opacity: op < 1 ? op : undefined, "font-weight": T.bold ? "bold" : undefined, "font-family": FAMILY[T.font] || undefined },
+      // (the clip sits on a group round the text: on the text itself it would be read in the text's flipped space and
+      // miss it, so a room tag inside a sheet's viewport was clipped away)
+      const node = mk("text", { class: cls, x, y: y + y0, "font-size": size, "text-anchor": T.anchor || "start", transform: tr, fill: it.revealed ? "#b8452e" : it.stroke || "#2b2f33", opacity: op < 1 ? op : undefined, "font-weight": T.bold ? "bold" : undefined, "font-family": FAMILY[T.font] || undefined },
         T.lines.map((s, i) => mk("tspan", { x, dy: i ? H : 0 }, [document.createTextNode(String(s))])));
-      g.append(node);
+      g.append(it.clip ? mk("g", { "clip-path": clipOf(it.clip) }, [node]) : node);
       continue;
     }
     if (!it.d) continue;

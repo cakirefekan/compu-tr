@@ -211,13 +211,13 @@
    "options": {
     "tr": [
      "Oradaki mahal elemanının alanından",
-     "Çevresindeki bütün mahal ayırma çizgilerinden",
+     "Çevresindeki bütün mahal mahal sınırlarınden",
      "Tıklanan noktayı saran duvar halkasından",
      "Altındaki döşemenin sınırından"
     ],
     "en": [
      "From the area of the room element there",
-     "From the room separation lines around it",
+     "From the room boundaries around it",
      "From the ring of walls around the click",
      "From the boundary of the floor below it"
     ]
@@ -233,8 +233,8 @@
    "id": "L02-09",
    "objective": "K03.b",
    "q": {
-    "tr": "Duvarlarla kapalı bir alan bir mahal ayırma çizgisiyle iki mahale bölünmüş. Bir yarıya Mahalden (tıkla) ile tıklıyorsunuz. Ne olur?",
-    "en": "A space closed by walls is split into two rooms by a room separation line. You click in one half with From a room (click). What happens?"
+    "tr": "Duvarlarla kapalı bir alan bir mahal sınırıyle iki mahale bölünmüş. Bir yarıya Mahalden (tıkla) ile tıklıyorsunuz. Ne olur?",
+    "en": "A space closed by walls is split into two rooms by a room boundary. You click in one half with From a room (click). What happens?"
    },
    "options": {
     "tr": [
@@ -252,8 +252,8 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Aracın kuralı: kendiliğinden bulunan tavan mahal ayırma çizgilerini yok sayar.",
-    "en": "The tool's rule: a ceiling found by a click ignores room separation lines."
+    "tr": "Aracın kuralı: kendiliğinden bulunan tavan mahal mahal sınırlarıni yok sayar.",
+    "en": "The tool's rule: a ceiling found by a click ignores room boundaries."
    },
    "map": "behaviour-map.md §6"
   },
@@ -323,21 +323,21 @@
    "options": {
     "tr": [
      "Mahalden (tıkla), mahalin içine tıklayarak",
-     "Önce ayırma çizgisi, sonra Mahalden (tıkla)",
+     "Önce mahal sınırı, sonra Mahalden (tıkla)",
      "Dikdörtgen ya da Çokgen ile çizilen bir tavan",
      "Döşeme aracıyla, döşemeyi baş aşağı çevirerek"
     ],
     "en": [
      "From a room (click), clicked in the room",
-     "A separation line, then From a room (click)",
+     "A room boundary, then From a room (click)",
      "A ceiling sketched with Rectangle or Polygon",
      "The floor tool, with the floor turned upside down"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Kendiliğinden bulunan tavan duvardan duvara gider ve ayırma çizgilerini yok sayar; kısmi tavan çizilir.",
-    "en": "A ceiling found by a click goes wall to wall and ignores separation lines; a partial ceiling is sketched."
+    "tr": "Kendiliğinden bulunan tavan duvardan duvara gider ve mahal sınırlarıni yok sayar; kısmi tavan çizilir.",
+    "en": "A ceiling found by a click goes wall to wall and ignores room boundaries; a partial ceiling is sketched."
    },
    "map": "behaviour-map.md §4"
   },
@@ -373,18 +373,18 @@
    "id": "L02-14",
    "objective": "K04",
    "q": {
-    "tr": "Donatı yerleştirirken Tip seçicide yalnız masa var; bir kutu istiyorsunuz. Ne yaparsınız?",
+    "tr": "Bileşen yerleştirirken Tip seçicide yalnız masa var; bir kutu istiyorsunuz. Ne yaparsınız?",
     "en": "Placing a component, the Type selector shows only the table; you want a box. What do you do?"
    },
    "options": {
     "tr": [
-     "Kitaplık (yükle)'den Kutu'yu yüklemek",
+     "Kitaplıktan yükle…'den Kutu'yu yüklemek",
      "Duvar aracıyla dört duvardan bir kutu çizmek",
      "Kutu bu araçta hiçbir yolla yapılamaz",
      "Bir döşemenin tipini değiştirmek"
     ],
     "en": [
-     "Load Component: Box from Library (load)",
+     "Load Component: Box from Load from library…",
      "Draw a box from four walls with the Wall tool",
      "A box cannot be made in this tool at all",
      "Change the type of a floor"
@@ -392,7 +392,7 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Donatılar yüklenebilir ailelerdir; kitaplıktan yüklenen aile Aileler ve tipler'e geçer ve Tip seçicide görünür.",
+    "tr": "Bileşenlar yüklenebilir ailelerdir; kitaplıktan yüklenen aile Aileler ve tipler'e geçer ve Tip seçicide görünür.",
     "en": "Components are loadable families; a family loaded from the library moves into Families and types and shows in the Type selector."
    },
    "map": "behaviour-map.md §1"
@@ -476,7 +476,7 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Donatı bir seviyeye serbestçe konur; kapı ve pencerenin tersine bir duvara barınmaz.",
+    "tr": "Bileşen bir seviyeye serbestçe konur; kapı ve pencerenin tersine bir duvara barınmaz.",
     "en": "A component is placed freely on a level; unlike a door or window it is not hosted by a wall."
    },
    "map": "behaviour-map.md §1"
@@ -485,7 +485,7 @@
    "id": "L02-18",
    "objective": "K04",
    "q": {
-    "tr": "Araç bir masa ya da kutu donatısını IFC4'e hangi sınıfla yazar?",
+    "tr": "Araç bir masa ya da kutu bileşensını IFC4'e hangi sınıfla yazar?",
     "en": "Which IFC4 class does the tool write a table or box component as?"
    },
    "options": {
@@ -655,27 +655,27 @@
    "objective": "K03.b",
    "kind": "scenario",
    "q": {
-    "tr": "Senaryo: bir ofiste duvarlarla kapalı bir alan, alan listesi için bir mahal ayırma çizgisiyle 'Toplantı' ve 'Bekleme' diye ayrılmış. Toplantı tarafında 270 cm'de, bekleme tarafında 300 cm'de asma tavan istenir. Ne yaparsınız?",
-    "en": "Scenario: in an office a space closed by walls is divided into 'Meeting' and 'Waiting' by a room separation line, for the area schedule. A ceiling at 270 cm is wanted on the meeting side, 300 cm on the waiting side. What do you do?"
+    "tr": "Senaryo: bir ofiste duvarlarla kapalı bir alan, alan listesi için bir mahal sınırıyle 'Toplantı' ve 'Bekleme' diye ayrılmış. Toplantı tarafında 270 cm'de, bekleme tarafında 300 cm'de asma tavan istenir. Ne yaparsınız?",
+    "en": "Scenario: in an office a space closed by walls is divided into 'Meeting' and 'Waiting' by a room boundary, for the area schedule. A ceiling at 270 cm is wanted on the meeting side, 300 cm on the waiting side. What do you do?"
    },
    "options": {
     "tr": [
      "Her yarıya Mahalden (tıkla) ile tıklayıp yükseklik vermek",
      "Tek tavan yapıp özelliklerinde iki yükseklik vermek",
      "Çizgi boyunca iki tavan çizip ayrı yükseklik vermek",
-     "Önce ayırma çizgisini duvar yapmak; bu zorunludur"
+     "Önce mahal sınırını duvar yapmak; bu zorunludur"
     ],
     "en": [
      "Click each half with From a room (click) and set the heights",
      "Make one ceiling and give it two heights in its properties",
      "Sketch two ceilings along the line, each with its height",
-     "First turn the separation line into a wall, it is required"
+     "First turn the room boundary into a wall, it is required"
     ]
    },
    "answer": 2,
    "why": {
-    "tr": "Tıkla bulunan tavan ayırma çizgisini yok sayıp bütün alanı kaplar; iki ayrı tavan çizilir, yükseklik her tavanın örnek değeridir.",
-    "en": "A ceiling found by a click ignores the separation line and covers the whole space; two ceilings are sketched, and height is each ceiling's instance value."
+    "tr": "Tıkla bulunan tavan mahal sınırını yok sayıp bütün alanı kaplar; iki ayrı tavan çizilir, yükseklik her tavanın örnek değeridir.",
+    "en": "A ceiling found by a click ignores the room boundary and covers the whole space; two ceilings are sketched, and height is each ceiling's instance value."
    },
    "map": "behaviour-map.md §4"
   },
@@ -703,7 +703,7 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Dosyayı okuyan program elemanın ne olduğunu IFC sınıfından anlar; doğru sınıf (IfcFurniture) bu yüzden önemlidir. Araç donatıları IfcFurniture yazar.",
+    "tr": "Dosyayı okuyan program elemanın ne olduğunu IFC sınıfından anlar; doğru sınıf (IfcFurniture) bu yüzden önemlidir. Araç bileşenları IfcFurniture yazar.",
     "en": "A program reading the file knows what an element is from its IFC class, so the right class (IfcFurniture) matters. The tool writes components as IfcFurniture."
    },
    "map": "ifc-map.md §2"

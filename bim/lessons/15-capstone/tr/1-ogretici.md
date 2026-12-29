@@ -22,7 +22,7 @@ Her adım daha önceki bir derste yaptığınız bir adımdır; her biri o dersi
 bir adım açık değilse söylediği dersi açın ve önce orada yapın. Acele etmeden çalışın; amaç, bir kattan basılmış bir
 paftaya bütün zincirin birlikte durduğunu görmektir.
 
-Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: aralarla yaklaşık 3 saat (her aradan önce **Kaydet**).
+Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: aralarla yaklaşık 3 saat (her aradan önce **Dosya menüsü** › **Dosyaya kaydet**).
 
 ## Hedef
 
@@ -46,17 +46,17 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: aralarla yaklaş�
 
 ## Modelleme
 
-1. **Proje, katlar (K09.a).** **Yeni**; hiçbir şey seçili değilken **Proje adı** `L15 Ev`, **Uzunluk birimi** **cm**.
+1. **Proje, katlar (K09.a).** **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L15 Ev`, **Uzunluk birimi** **cm**, **Tamam**.
    **Katlar ve akslar**: projede 0'da Kat 0 ve 300'de Kat 1 vardır. Ders 01, adım 1–2.
 2. **Akslar (K05.a, K05.b).** **Kat 0** planında **Aks**: x = 0 ve x = 800'de iki dikey aks, y = 0 ve y = 600'de iki
    yatay aks. Yatayları **Ad**'larında `A` (y = 0) ve `B` (y = 600) yapın. Ders 01, adım 3.
-3. **Duvar tipi (K12.c).** Proje ağacında **Duvar** altında **Tuğla 19 + sıva 2+2**'nin yanındaki **…**'ya basın:
+3. **Duvar tipi (K12.c).** Proje panelinde **Aileler ve tipler** › **Duvar** altında **Tuğla 19 + sıva 2+2**'nin yanındaki **…**'ya basın:
    **Çoğalt**, ad `L15-EXT`, **Tamam**, **Uygula** (katmanları kalsın). Ders 01, adım 4.
 4. **Duvarlar (K01.a, K01.b).** **Duvar**, **Çizgi** kipi, **Duvar: L15-EXT**. Aks kesişimlerine A/1 → B/1 → B/2 → A/2
    → A/1 diye tıklayın. Bir duvarı seçin: **Konum çizgisi** duvar ortası, **Alt seviye** Kat 0, **Üst seviye** Kat 1.
    Ders 01, adım 5.
 5. **Döşeme (K03.a, K03.d).** **Döşeme**, **Duvarlardan** kipi: duvarlardan birine tıklayın. Ders 01, adım 6.
-6. **Kapılar ve pencere (K12.a, K02.a, K02.b).** Proje ağacında **Kapı** altında **Tek kanatlı kapı**'nın **90 × 210
+6. **Kapılar ve pencere (K12.a, K02.a, K02.b).** Proje panelinde **Aileler ve tipler** › **Kapı** altında **Tek kanatlı kapı**'nın **90 × 210
    cm**'sinin yanındaki **…**: **Çoğalt**, `L15-D90`. **80 × 210 cm**'nin yanındaki: **Çoğalt**, `L15-D80`. **Kapı**'yı
    seçin: güney duvarına (A aksı) x = 400 yakınına bir `L15-D90`, kuzey duvarına (B aksı) x = 200 yakınına bir
    `L15-D80`. **Pencere**, **Sabit pencere: 120 × 150 cm**, doğu duvarına (2 aksı); örnek parametrelerinde **Denizlik
@@ -65,45 +65,45 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: aralarla yaklaş�
    Ders 01, adım 8.
 8. **Asma tavan (K03.b).** **Kat 0** planında **Asma tavan**, **Mahalden (tıkla)** kipi, **Asma tavan: Asma 2**;
    mahalin içine tıklayın. Seçin: **Seviyeden yükseklik** 260. Ders 02, adım 5.
-9. **Mobilya (K04).** **Donatı**, **Masa: 160 × 80 cm**, mahalin içine tıklayın. Proje ağacında **Kitaplık (yükle)**
-   altında **Donatı: Kutu**'ya tıklayın; **Kat 1** planına bir **Kutu: 60 × 60 cm** koyun. Ders 02, adım 6.
+9. **Mobilya (K04).** **Bileşen**, **Masa: 160 × 80 cm**, mahalin içine tıklayın. Proje panelinde **Aileler ve tipler** › **Kitaplıktan yükle…**
+   altında **Bileşen: Kutu**'ya tıklayın; **Kat 1** planına bir **Kutu: 60 × 60 cm** koyun. Ders 02, adım 6.
 10. **Çatı (K03.c, K03.d).** **Kat 0** planında **Çatı**, **Duvarlardan** kipi, **Çatı: Ahşap 20**; planın üstünde
-    **Eğim** 30 ve **Saçak** 50; bir duvara tıklayın. Çatıyı seçip **Biçim** bloğunda iki kısa kenarda (doğu ve batı)
+    **Eğim** 30 ve **Saçak** 50; bir duvara tıklayın. Çatıyı seçip **Biçim** grubunda iki kısa kenarda (doğu ve batı)
     **Eğim verir**'i kaldırın. **3B**'de: beşik çatı. Ders 03, adım 2–3.
-11. **Bağlama (K01.c).** Doğu ve batı duvarlarını seçin; **Bağlantı** bloğunda **Üstü şuna bağlı**'yı çatı yapın.
+11. **Bağlama (K01.c).** Doğu ve batı duvarlarını seçin; **Bağlantılar** grubunda **Üstü şuna bağlı**'yı çatı yapın.
     Kuzey ve güney duvarları 300 cm'de kalır. Ders 03, adım 4.
 
 ## Gösterim
 
-12. **Bir kesit (K10.b).** **Kat 0** planında **Kesit**: (400, −200)'e, sonra (400, 800)'e tıklayın. **Kesit 1**'i
-    açın: çatı kesilir, beşik duvarları ona kadar yükselir. Ders 09, adım 3.
+12. **Bir kesit (K10.b).** **Kat 0** planında **Kesit**: (400, −200)'e, sonra (400, 800)'e tıklayın. **Kesit 1**
+    kendi sekmesinde açılır: çatı kesilir, beşik duvarları ona kadar yükselir. Ders 09, adım 3.
 13. **Kırpma ve ölçek (K10.g, K11.a).** **Kat 0**'ı açın. Hiçbir şey seçili değilken **Ölçek**'in 1:100 olduğuna bakın.
-    Görünüm şeridinde **Kırpma** ve **Çerçeve**'yi işaretleyin; kutunun kenarına tıklayıp köşelerini, evi biraz payla
+    Görünüm çipinde **Kırpma** ve **Çerçeve**'yi işaretleyin; kutunun kenarına tıklayıp köşelerini, evi biraz payla
     çevreleyene dek içeri sürükleyin. Ders 09, adım 8; ders 10, adım 1.
 
 ## Belgeleme
 
-14. **Bir not, etiketler, numaralar (K13.a, K14.a, K14.c, K14.d).** **Kat 0**'da: **Yazı ▸ tıkla**, şeritteki
+14. **Bir not, etiketler, numaralar (K13.a, K14.a, K14.c, K14.d).** **Kat 0**'da: **Yazı ▸ tıkla**, araç seçeneklerindeki (çizimin altında)
     **Metin** kutusuna `L15 NOT` yazın ve evin içine tıklayın. **Etiket**, her kapıya tıklayın. **Mahal etiketi**,
     mahalin içine tıklayın. Güney kapısının etiketine çift tıklayın: **Etiketteki değerler**, **İşaret** `D-01`,
     **Tamam**; kuzey kapısınınkine: `D-02`. Ders 11, adım 2, 4, 6 ve 7.
 15. **Bir ölçü (K15.a).** **Ölçü ▸ hizalı**: 1 aksına, sonra 2 aksına tıklayın ve çizgiyi evin altına koyun. 800
     okunur; yeni bir değer yazmayın. Ders 12, adım 2.
 16. **Kapı listesi (K16.a, K16.b).** **Listeler** › **Yeni liste…**, **Kategori** **Kapı**, **Ad** `L15 Kapılar`,
-    **Tamam**. **Özellikler…**: **Alanlar** altında yalnız **İşaret** ve **Aile ve tip** kalsın; **Sırala / grupla**'da
+    **Tamam**. **Listeyi düzenle…**: **Alanlar** altında yalnız **İşaret** ve **Aile ve tip** kalsın; **Sırala / grupla**'da
     **Sıralama ekle**, **sırala** **İşaret**; **Her örneği ayrı satırda göster** işaretli kalsın. İki satır: D-01
     L15-D90, D-02 L15-D80. Ders 13, adım 4 ve 6.
 17. **Paftalar ve antet (K18.a, K18.b).** **Proje bilgileri**: **İşveren** `L15 İşveren`, **Proje numarası**
-    `L15-001`, **Tamam**. **Yeni pafta**: **A3 yatay**, **Pafta numarası** `A101`, **Pafta adı** `Zemin kat`, **Yap**;
-    sonra `A102`, `Kesit`. **A101**'de ağaçtan **Kat 0**'ı paftaya sürükleyin ve **Liste koy…** ile `L15 Kapılar`'ı
+    `L15-001`, **Tamam**. **Yeni pafta**: **A3 yatay**, **İçine konacak görünüm** **Yok (sonra Görünüm koy…)**, **Pafta numarası** `A101`, **Pafta adı** `Zemin kat`, **Yap**;
+    sonra `A102`, `Kesit`. **A101**'de Proje panelinden **Kat 0**'ı paftaya sürükleyin ve **Liste koy…** ile `L15 Kapılar`'ı
     koyun; planın görünüm penceresini seçip **Paftadaki başlık**'a `L15 PLAN` yazın. **A102**'de **Görünüm koy…**
     **Kesit 1**. Her paftada **Çizen** alanına çift tıklayıp baş harflerinizi yazın. Ders 14, adım 2–5 ve 7.
 
 ## Dışa aktarma ve denetim
 
-18. **IFC4.** **Kaydet**, sonra **IFC indir**. Ders 01, adım 12.
+18. **IFC4.** **Dosya menüsü** › **Dosyaya kaydet**, sonra **Dosya menüsü** › **IFC indir**. Ders 01, adım 12.
 19. **Metin olarak liste.** `L15 Kapılar`'ı açıp **TXT olarak ver**'e basın. Ders 13, adım 8.
-20. **Tek PDF olarak paftalar.** Bir paftada **PDF…**: **Hepsini seç**, **Tek dosya**, **PDF ver**. Ders 14, adım 10.
+20. **Tek PDF olarak paftalar.** Bir paftada soldaki **PDF indir**: **Hepsini seç**, **Tek dosya**, **PDF indir**. Ders 14, adım 10.
 21. **Denetim.** Ders dosyası denetimini (`app/check/?lesson=15`) açın ve üç dosyayı sırayla üzerine bırakın.
     Denetimi dosyaya göre seçer. Uyarılar (!) geçmenizi durdurmaz; kırmızı bir satır neye yeniden bakacağınızı söyler.
     Dosyalar bilgisayarınızdan çıkmaz. Sonra PDF açıkken aşağıdaki listeyi gözden geçirin.

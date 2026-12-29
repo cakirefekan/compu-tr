@@ -106,7 +106,7 @@ export const LOADABLE = [
     { name: "type.box.60x60", values: { width: 60, depth: 60, height: 60, material: "timber" } },
   ] },
   // P2a (A): tag families (p2a-spec.md §2.3); label: the parameter keys a tag shows (engineer B extends them)
-  { libId: "tag.room", category: "tag", template: "tag", name: "fam.tag.room", label: ["name", "number"], types: [{ name: "type.tag.room", values: { showArea: true } }] },
+  { libId: "tag.room", category: "tag", template: "tag", name: "fam.tag.room", label: ["name", "number"], types: [{ name: "type.tag.room", values: { showArea: true, size: 3.5 } }] },   // (3.5 mm: a room's name read at a plan's scale on screen, tasarim.md §6)
   { libId: "tag.door", category: "tag", template: "tag", name: "fam.tag.door", label: ["mark"], types: [{ name: "type.tag.door", values: {} }] },
   { libId: "tag.window", category: "tag", template: "tag", name: "fam.tag.window", label: ["mark"], types: [{ name: "type.tag.window", values: {} }] },
   // P2a (B): tags of other categories (label "type": the element's type name), a round column for radial and diameter

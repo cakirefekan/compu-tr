@@ -26,7 +26,7 @@ araçta yoktur.
 | Ad | Ö | seviyenin adı |
 | Kot | Ö | ±0'a göre yükseklik |
 | Bina katı | Ö | işlevsel bir kat mı; IFC'de kat (IfcBuildingStorey) olarak yazılır |
-| Planı var | Ö | proje ağacında kendi kat planı ve tavan planı var mı |
+| Planı var | Ö | Proje panelinde kendi kat planı ve tavan planı var mı |
 
 Seviye silmek: seviyeye bağlı eleman varken reddedilir; ileti onları sayar ("Kullanılıyor: …"). Son seviye
 silinemez.
@@ -93,7 +93,7 @@ Kapı ve pencere bir duvara barınır; duvarda boşluk açar, duvarla birlikte t
 ## Kapsam kuralları
 
 - Tip değeri tipteki **bütün** örnekleri değiştirir; örnek değeri yalnız o örneği.
-- Özellikler panelinde tip ve örnek ayrı bloklardadır. Tip bloğu orada değiştirilmez: **Tipi düzenle**.
+- Özellikler panelinde tip ve örnek ayrı bloklardadır. Tip bloğu orada değiştirilmez: **Tipi düzenle…**.
 - Salt okunur değerler hesaplanır; elle yazılamaz, formül de alamaz.
 - **Çoğalt** bütün tip değerlerini (katmanlar dahil) yeni bir ada kopyalar. Ailenin elemanları seçiliyse **Yeni tipi
   seçili elemanlara ver** işaretli gelir ve **Uygula** onlara yeni tipi verir; tiplerini korumak için işareti

@@ -21,13 +21,17 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 60 dak
 
 ## 1. Proje, akslar, bir duvar tipi
 
-1. **Yeni**. Hiçbir şey seçili değilken **Proje adı**'nı `L08 Duzenleme`, **Uzunluk birimi**'ni **cm** yapın.
+1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L08 Duzenleme`, **Uzunluk birimi** **cm**, **Tamam**.
 2. **Kat 0** planında **Aks**'ı seçin; x = 0, 500 ve 1000'de üç düşey aks (y = −100'den y = 700'e) ve y = 0 ile
    y = 600'de iki yatay aks (x = −100'den x = 1100'e) çizin. Yatayların adını `A` ve `B` yapın (ders 05, adım 1).
-3. Proje ağacında **Aileler ve tipler**, **Duvar** altında duvar tipinin yanındaki **…**'ye basın: **Tip
+3. Proje panelinde **Aileler ve tipler** › **Duvar** altında duvar tipinin yanındaki **…**'ye basın: **Tip
    düzenleyici**, **Çoğalt**, ad `L08-WALL`, **Tamam**, **Uygula**.
 4. Bu dersin bütün duvarları için **Duvar**'ı ve **Duvar: L08-WALL** tipini seçin. **Konum çizgisi** duvar
    ortasıdır; aşağıdaki konumlar orta çizgilerdir.
+
+Bu dersin düzenleme araçları nerede: bir şey seçiliyken çizimin altındaki seçim çubuğunda (**Taşı**, **Kopyala**,
+**Döndür**, **Aynala**, **Hizala**, **Kırp/Uzat**, **Böl**; seyrek olanlar ve çubuğa sığmayanlar onun **Diğer**
+menüsünde). Hiçbir şey seçili değilken hepsi **Tümü** › **Değiştir**'dedir (0 tuşu); **Komut ara** (Ctrl K) adıyla bulur.
 
 ## 2. Köşeye kırp/uzat (K08.b)
 
@@ -59,7 +63,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 60 dak
 
 ## 5. Bir kanadı aynalayın (K08.d)
 
-1. Proje ağacında **Dikdörtgen kolon**'un bir tipini `L08-MIR` adıyla çoğaltın (ders 05, adım 3).
+1. Proje panelinde **Aileler ve tipler** › **Kolon** altında **Dikdörtgen kolon**'un bir tipini `L08-MIR` adıyla çoğaltın (ders 05, adım 3).
 2. (1250, 150)'ye bir `L08-MIR` kolonu koyun ve **Dönüş**'ünü 30° yapın.
 3. Binadan uzakta, kendi başına, (1100, 100)'den (1400, 100)'e bir kol duvarı çizin.
 4. Kolonu ve kol duvarını seçin. **Aynala ▸ eksen çiz**'i seçin. Kopyala açık kalsın. (1100, 300)'e, sonra
@@ -114,7 +118,7 @@ y = 300'de çizgi yok; bu yüzden bir eksen çizdiniz.
 
 ## 11. Kaydedin ve IFC4 indirin
 
-**Kaydet**, sonra **IFC indir**. Ders dosyası denetimini (`app/check/?lesson=08`) açın ve dosyayı üzerine bırakın: köşeleri,
+**Dosya menüsü** › **Dosyaya kaydet**, sonra **Dosya menüsü** › **IFC indir**. Ders dosyası denetimini (`app/check/?lesson=08`) açın ve dosyayı üzerine bırakın: köşeleri,
 iç duvarları, aynalanan kanadı, aralığı, dizileri, ölçeklenen duvarı ve Kat 1'deki duvarları ölçer. Her satır yeşil
 olmalı; kırmızı bir satır yeniden yapılacak adımı söyler. Dosya bilgisayarınızdan çıkmaz.
 

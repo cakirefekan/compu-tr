@@ -19,7 +19,7 @@ minutes: 10
 | Boy | görünümün kırpması (tutamaklar ya da kağıtta mm olarak genişlik ve yükseklik) ve ölçeği |
 | Görünüm başlığı | ayrıntı numarası, Paftadaki başlık (ya da görünümün adı), ölçek; uzatma çizgisi |
 | Görünüm penceresi tipi | Başlık (standart / yok), Başlığı göster (evet / hayır / birden çok görünüm varsa), Uzatma çizgisi, Çizgi kalınlığı, Renk, Çizgi deseni |
-| Görünümü etkinleştir | görünümü paftadan düzenlemek; gerisi soluk |
+| Görünümü yerinde düzenle | görünümü paftadan düzenlemek; gerisi soluk |
 | Revizyon | Sıra, Numaralama (sayı / harf / yok), Tarih, Açıklama, Verildi, Kime, Veren, Göster |
 | Revizyon bulutu | çizilen bir halkanın çevresinde yaylar; 2B görünümlerde ve paftalarda; her birinin bir revizyonu |
 | Revizyon etiketi | bulutun revizyon numarası (projeye göre; öyle ayarlandıysa paftalarda paftaya göre) |

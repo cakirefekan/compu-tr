@@ -5,13 +5,13 @@
 import { check, sleep } from "./kit.mjs";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`;
-await check("modify", async ({ run, ok, shot, click, at, key, type, st, tool, mode, ids }) => {
+await check("modify", async ({ pip, run, ok, shot, click, at, key, type, st, tool, mode, ids }) => {
   const S = (js) => run(`(() => { const { S, VM, M, project } = bimTest, p = project(); return ${js}; })()`);
   const g = (id) => S(`JSON.parse(JSON.stringify(M.element(p, "${id}").geom))`);
   const view = async (cx, cy, k) => { await run(`(() => { const v = bimTest.plan.view; v.cx = ${cx}; v.cy = ${cy}; v.k = ${k}; bimTest.plan.redraw(); })()`); await sleep(30); };
   const near = (a, b, t = 0.5) => Math.abs(a[0] - b[0]) < t && Math.abs(a[1] - b[1]) < t;
   await run(`window.confirm = () => false;`);
-  await click(`[data-view="plan"]`); await sleep(80);
+  await pip(false); await sleep(80);
   await view(400, 200, 0.5);
   // two walls that do not meet, a grid
   await tool("wall"); await mode("line"); await at(0, 0); await at(400, 0); await key("Escape");

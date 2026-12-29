@@ -15,7 +15,7 @@ annotation group of every 2D view.
 
 ## Place a note that wraps, or one that does not
 
-**Text** › type the words in the strip's **Text** box › **Text ▸ box** and click two corners for a note that wraps at
+**Text** › type the words in the tool options' **Text** box › **Text ▸ box** and click two corners for a note that wraps at
 the box's width, or **Text ▸ click** and click once for a note that does not wrap.
 
 ## Resize or turn a note
@@ -25,13 +25,13 @@ properties (degrees, counter-clockwise). **Keep readable** keeps it from reading
 
 ## Give some notes another font or size
 
-Select one › **Edit type** › **Duplicate**, a name that says what it is (`NOTE 3.5 serif`) › change **Text size (mm)** (on
+Select one › **Edit type…** › **Duplicate**, a name that says what it is (`NOTE 3.5 serif`) › change **Text size (mm)** (on
 paper) and **Text font** › **Apply** › select the notes › choose the new type in **Type**.
 
 ## Point a note at something
 
-Select the note › **Leader ▸ one segment** (click the end) or **Leader ▸ two segments** (click the elbow, then the
-end). It leaves from the middle of the text, on the side the end is. Or set **Leader** in the strip before
+Select the note › **Leader note ▸ one segment** (click the end) or **Leader note ▸ two segments** (click the elbow, then the
+end). It leaves from the middle of the text, on the side the end is. Or set **Leader** in the tool options before
 placing a note. To remove one: **delete** on its row (**Leader 1**, …) in the note's properties.
 
 ## Align the text

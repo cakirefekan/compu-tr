@@ -8,7 +8,7 @@
 import { check, sleep } from "./kit.mjs";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); s.dispatchEvent(new Event("input", { bubbles: true })); })()`;
-await check("annot", async ({ run, ok, shot, click, at, key, type, st, tool, mode, ids, send }) => {
+await check("annot", async ({ pip, run, ok, shot, click, at, key, type, st, tool, mode, ids, send }) => {
   const S = (js) => run(`(() => { const { S, VM, M, A, project, ev } = bimTest, p = project(); return ${js}; })()`);
   const view = async (cx, cy, k) => { await run(`(() => { const v = bimTest.plan.view; v.cx = ${cx}; v.cy = ${cy}; v.k = ${k}; bimTest.plan.redraw(); })()`); await sleep(30); };
   const el = (id) => S(`JSON.parse(JSON.stringify(M.element(p, "${id}")))`);
@@ -21,7 +21,7 @@ await check("annot", async ({ run, ok, shot, click, at, key, type, st, tool, mod
     await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: b.x, y: b.y, button: "left", buttons: 0, clickCount: 1 }); await sleep(120);
   };
   await run(`window.prompt = (q, d) => d; window.confirm = () => true;`);
-  await click(`[data-view="plan"]`); await sleep(80);
+  await pip(false); await sleep(80);
   await view(300, 200, 0.6);
   // walls round a 6 x 4 m room, a door, a window, a room (without its tag: tags come later)
   await tool("wall"); await mode("rect"); await at(0, 0); await at(600, 400);

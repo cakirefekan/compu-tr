@@ -15,12 +15,12 @@ Araç için tarifler. Nedeni: 4-aciklama.md. Her özellik:
 
 ## Bir görünümün ölçeğini, ayrıntı düzeyini ya da biçemini değiştirmek
 
-Hiçbir şey seçili değil › görünümün özellikleri › **Ölçek**, **Ayrıntı düzeyi**, **Biçem**. Sekmelerin altındaki
-görünüm şeridinde aynı üçü vardır.
+Hiçbir şey seçili değil › Özellikler › **Ölçek**, **Ayrıntı düzeyi**; **Çizim biçimi** **Tüm görünüm ayarları…** altında. Çizimin sol üstündeki
+görünüm çipinde aynı üçü vardır.
 
 ## Bir kategoriyi bir görünümde gizlemek
 
-**Görünürlük ve grafik…** › kategorinin satırı › **Görünür**'ü kaldırın.
+**Görünürlük ve çizgiler…** › kategorinin satırı › **Görünür**'ü kaldırın.
 
 ## Bir elemanı bir görünümde başka çizmek
 

@@ -70,13 +70,13 @@
    },
    "options": {
     "tr": [
-     "Çatı tipinin Tip parametrelerinde",
+     "Çatı tipinin Tipin değerlerinde",
      "Biçim bloğunda, o kenarın satırında",
      "Yalnız Katlar ve akslar penceresinde",
      "Hiçbir yerde; çatı yapılınca sabittir"
     ],
     "en": [
-     "In the roof type's Type parameters",
+     "In the roof type's The type's values",
      "In the Shape block, on that edge's row",
      "Only in the Levels and grids window",
      "Nowhere; it is fixed once the roof is made"

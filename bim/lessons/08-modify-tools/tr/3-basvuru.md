@@ -14,7 +14,7 @@ Aracın düzenleme grubu (p2a-spec §6, §11). Her satır aracın kuralıdır.
 
 ## Hangi araç hangi elemanları alır
 
-Doğrusal elemanlar: duvarlar (konum çizgileri), mahal ayırma çizgileri, akslar, düz ayrıntı çizgileri, çizilmiş
+Doğrusal elemanlar: duvarlar (konum çizgileri), mahal sınırları, akslar, düz ayrıntı çizgileri, çizilmiş
 korkuluklar (ilk ya da son parça), yalıtım.
 
 | Araç | Alır | Reddeder |

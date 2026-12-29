@@ -22,7 +22,7 @@ Kararların ayrıntısı kullanıcının çalışma kopyasındaki plan dosyasın
 ```
 bim/
   public/                 yayımlanacak site (Cloudflare Workers static assets, kendi Worker'ı: compu-bim)
-    index.html            araç (P1 arayüzü); core/'un kopyasının yüklendiğine de bakar (<html data-core="ok 0.1.0">)
+    index.html            araç (Arayüz bölümü); core/'un kopyasının yüklendiğine de bakar (<html data-core="ok 0.1.0">)
     _headers              3d.compu.tr'nin başlıkları, ayrıca noindex (henüz herkese açık değil)
     core/                 compu.tr core'un kopyası (deponun kökündeki core/; elle değiştirilmez: node scripts/sync-core.mjs)
   wrangler.jsonc          compu-bim, rotasız (YAYIMLANMAZ: bim.compu.tr/* rotası ilk sürümle eklenir)
@@ -65,17 +65,37 @@ public/app/
 public/vendor/three/      three.js 0.188 (core/mesh.js üçgenleme için ister), lisansıyla; public/licenses/
 ```
 
-Arayüz aşağıda (P1 arayüzü). Çekirdekte bilerek yapılmayanlar
+Arayüz aşağıda (Arayüz bölümü). Çekirdekte bilerek yapılmayanlar
 ve P1 dışı olanlar `docs/p1-spec.md` §12'dedir; bu adımda verilen kararlar `docs/ifc-map.md` §7'de.
 
 Testler: `for t in bim/tests/*.test.mjs; do node $t; done` (`lib.mjs` ortak yardımcı ve örnek projedir;
 `coverage.json` her P1 hedefini onu sınayan testlere bağlar).
 
-## P1 arayüzü
+## Arayüz
 
-`public/index.html` aracın kendisidir (yer tutucunun çekirdek denetimi `<html data-core>` yerinde kaldı). Düzen özgündür:
-üstte proje, geri al/yinele, yeni/aç/kaydet, IFC indir, katlar ve akslar, görünüm (plan, ikisi, 3B), TR/EN, lisanslar;
-solda proje ağacı; ortada araç şeridi, plan ve 3B görünüm yan yana; sağda özellikler. Simge yok, sözcükler var.
+`public/index.html` aracın kendisidir (yer tutucunun çekirdek denetimi `<html data-core>` yerinde kaldı). Düzen özgündür
+ve onaylı tasarıma göre kuruldu (bim yeşili; renk ve ölçüler `ui/style.css` başındaki jetonlarda). Simge az, sözcük çok:
+
+- **Üst çubuk**: proje adı (tıklayınca **Dosya menüsü**: yeni, aç, kaydet, PDF'ler, IFC, Proje bilgileri…, Katlar ve
+  akslar…, Revizyonlar…), saklama durumu, geri al/yinele; ortada **iş seçici** (1 Model · 2 Not ve ölçü · 3 Pafta ve
+  liste); sağda **Komut ara** (Ctrl K), **?** Yardım, TR/EN, panel düğmesi. Arama kutusu dar pencerede daralır, 760 px
+  altında simgeye döner, dil Yardım'a geçer.
+- **Sol ray**: işin araçları rakamlarıyla (1–9), en altta **Tümü** (0): her komut, gruplu, bir satır açıklamayla,
+  değiştir araçlarının harfleri ve eski adlarıyla (karartılmış arka planın üstünde). 620 px altında ray yerine alt çubuk.
+- **Sekmeler** açık görünümler (plan, kesit, 3B, pafta) ve **＋ Görünüm**; çizimin sol üstünde **görünüm çipi** (ad ·
+  ölçek ▾): kutusu "Bu görünüm" başlığıyla etiketli satırlar (Ölçek, Ayrıntı düzeyi, Çizim biçimi), Gizlileri göster,
+  Geçici gizle/ayır; **İleri**: Görünürlük ve çizgiler…, Görünüm aralığı…, Altlık, Kırpma (Kırp, Çerçeve), Görünüm
+  şablonu…, Tüm görünüm ayarları…, her biri bir satır açıklamayla. Yanında **Sığdır** (F); paftadaki görünüm yerinde
+  düzenlenirken adı ve **Düzenlemeyi bitir** çipin yanında durur. Sağ üstte **3B penceresi**.
+- **Alt yuva** (çizimin altında, yüzer): araç açıkken **araç seçenekleri** (adı, konacak tip, çizim biçimi, sık
+  değerler; **Diğer ▾**: konum çizgisi, yay, çekirdeğe; "Enter bitir · Esc bırak"), seçim varken **seçim çubuğu**.
+  İkisi de kutusuna sığmazsa kendini ölçer ve sığmayanları Diğer'e taşır (`ui/shell.js foldBar`; her dil ve genişlikte).
+- **Sağ panel**: Özellikler | Proje; 1100 px altında çekmece (pencere bu eşiği geçince kendini ayarlar), 620 px altında
+  alttan yaprak.
+- **Durum satırı**: sıradaki adım (Ders 01'den başlayınca dersin adımı), bildirim, uzunluk kutusu, imlecin yeri (dilin
+  sayı biçimiyle).
+- **Yol gösterme**: ilk açılışta başlangıç kartı (odak "Ders 01 ile başla"da), rehberli tur, kısayollar. Klavye: menüler
+  ok tuşlarıyla gezilir, Esc menüyü kapatıp odağı açan düğmeye verir; alanlarda ve çizimde odak yeşil çerçeveyle görünür.
 
 ```
 public/app/
@@ -95,16 +115,36 @@ public/app/
                           ve yakalama noktaları, Boşluk çevirir; "Tuşlar" penceresi hepsini listeler
   sketch.js               çizim araçlarının saf parçaları: yay, çizgilerden sınır, Shift kısıtı (node'da sınanır)
   ui/state.js             geçmiş (değişmez projeler), değerlendirme, kat, seçim, araç; çekirdeğin hatalarını dile çevirir
-  ui/main.js              kabuk: üst çubuk, kısayollar (Ctrl+Z, Ctrl+Shift+Z, Delete, Esc), tarayıcıda saklama
+  ui/main.js              kabuk: parçaları bağlar; kısayollar (Ctrl+Z, Ctrl+Shift+Z, Delete, Esc, 1–9, 0, Ctrl K, ?, F),
+                          tarayıcıda saklama; tek 3B görünüm: 3B sekmesinde çizim alanını doldurur, 3B penceresinde
+                          planın yanında durur, görünmezken çizilmez
+  ui/shell.js             üst çubuk (proje adı › Dosya menüsü, Saklandı, işler: Model · Not ve ölçü · Pafta ve liste,
+                          Komut ara, Yardım), sol ray (rakamlı 9 araç, Tümü), dar ekranda alt çubuk, menüler, Tümü
+                          yaprağı, komut arama, başlangıç kartı, tur; seçim çubuğu ve denetçi için onRender, onKey,
+                          updateSlot, setPanel
+  ui/commands.js          her komutun tek listesi (ray, Tümü ve arama okur): register, provide, search, RAIL
+  ui/sample.js            Örnek ev: çekirdekle kurulan iki katlı küçük ev, kesiti ve A101 paftası
                           (localStorage "compu-bim:autosave", değişiklikten 1 sn sonra), dil ("compu-bim:lang", ?lang=en)
-  ui/properties.js        özellikler: tip seçici; "Tip parametreleri" (yalnız gösterilir, kaç elemanın paylaştığı) ve
-                          "Örnek parametreleri" (burada değişir) ayrı bloklar; formül değerinde ƒ; uyarılar; duvarın
-                          üstünü/altını bağlama; çoklu seçimde ortak örnek parametreleri, farklı değer "—"
+  ui/selbar.js            seçim çubuğu (çizimin altında, seçim varken): ne seçili, Tip, Taşı T · Kopyala K · Döndür D ·
+                          Aynala A · Hizala H · Kırp/Uzat U · Böl B (EN kendi baş harfleri), Diğer (seyrek araçlar,
+                          geçici gizle/ayır, etiketle, tipi düzenle), Özellikler, Sil; sığmayan araçlar sondan başlayarak
+                          (Böl, Kırp/Uzat, Hizala, Aynala, Döndür, ad, Kopyala, Taşı) ölçülerek Diğer'e iner
+  ui/properties.js        özellikler: kategori, tip ve kat; tip seçici; "Bu elemanın değerleri" (burada değişir): en çok
+                          5 temel alan açık, gerisi ne tuttuğunu söyleyen kapalı gruplar (duvarın bağlantıları ve biçim
+                          de); "Tipin değerleri" (yalnız gösterilir, kaç elemanın paylaştığı) "Tüm alanlar (N)" altında,
+                          Tipi düzenle; formül değerinde ƒ; uyarılar; çoklu seçimde ortak değerler, farklı değer "—"
+  ui/viewprops.js         seçim yokken: ne yapılacağını söyleyen satır, görünümün ölçeği ve ayrıntısı, kapalı "Tüm görünüm
+                          ayarları" (proje adı ve birim Dosya › Proje bilgileri'nde); 3B görünümün grubu yalnız 3B
+                          görünürken (sekmesinde ya da 3B penceresinde)
+  ui/views.js             sekmeler ve görünüm çipinin kutusu (renderStrip); plan ilk açılışta görünüş işaretleri
+                          dışarıda bırakılarak modele sığdırılır (en az 12 × 8 m; boş planda oda boyu bir alan)
   ui/typeeditor.js        tip düzenleyici (taslak üzerinde; Uygula tek geri alma adımı): Çoğalt, Yeniden adlandır, Sil;
                           tip değerleri; katmanlar (canlı denetim, kesit çizimi); yüklenebilir ailelerde aile
                           parametreleri ve formüller, hatanın yeri işaretli
   ui/levels.js            kat seviyeleri ve akslar
-  ui/browser.js           proje ağacı: kat planları, kategori › aile › tip (sayılarıyla), kitaplık, malzemeler
+  ui/browser.js           Proje paneli: kat planları, kesitler, 3B açık; Diğer görünümler, Paftalar, Listeler, Görünüm
+                          şablonları; kapalı ve "ileri": Aileler ve tipler (kategori › aile › tip, sayılarıyla; kitaplık),
+                          Malzemeler; altta Katlar ve akslar…, Proje bilgileri…
   ui/fields.js ui/dom.js  alanlar (birim ve dil), küçük DOM yardımcıları
 ```
 
@@ -256,7 +296,8 @@ public/app/sheets/
   list.js        pafta listesi (schedule.js'in "sheet" kaynağı)
   export.js      paftaların PDF'i: tek dosya ya da her paftaya bir dosya (numara-ad.pdf), gerçek ölçek
 public/app/ui/sheets.js        sekmedeki pafta, şerit, özellikler, tutamaklar, yerinde etiket, etkinleştirme
-public/app/ui/sheetdialogs.js  Yeni pafta, Görünüm koy, Liste koy, Proje bilgileri, Revizyonlar, paftaların PDF'i
+public/app/ui/sheetdialogs.js  Yeni pafta (antet tek satırda kâğıt boyuyla; "İçine konacak görünüm"), Görünüm koy, Liste koy,
+                               Proje bilgileri (proje adı ve uzunluk birimi de), Revizyonlar, paftaların PDF'i
 public/app/check/checks-p2b.js ders 14'ün ve 15'in denetleyicisi (pafta listesi metni; PDF'in sayfaları: sayfa
                                ağacı, kalıtılan MediaBox, /Rotate, sıkıştırılmış nesne akışları, artımlı güncellemeler;
                                bitirme projesinin IFC'si ve listesi); denetim sayfasında 14 ve 15
@@ -307,9 +348,14 @@ Doğrulama turundaki araç değişiklikleri; aracın kuralları ve yapılmayanla
   hücresi "Fazla mahal" der; liste toplamı alanı bir kez sayar; IFC'ye alan miktarları yazılmaz.
 - **Çoğalt** (tip düzenleyici): yeni tip seçili elemanlara verilir (kutu işaretli gelir; kaldırılabilir).
 
-Yapılmayanlar: pencere etiketi Mark gösterir (bizim kuralımız; ders 11 böyle söyler); kat seviyesi 3B'de düzenlenmez (kesit ve görünüşte sürüklenir); ölçü yazısı taşınınca gösterge çizgisi
+Yapılmayanlar: pencere etiketi Mark gösterir (bizim kuralımız; ders 11 böyle söyler); kat seviyesi 3B'de düzenlenmez (kesit ve görünüşte sürüklenir); ölçü yazısı taşınınca ok çizgisi
 çizilmez; duvar tabanı tek döşemeye bağlanır; yay duvarı kırpma/uzatma, öteleme, hizalama yok; doğrulanmamış
 davranışlar (Alt/PageUp, Döndür açısının yönü, rampa sahanlığının çizimi vb.) yapılmadı.
+
+Arayüzün denetimleri (tasarim.md): `tests/bench/shell.mjs` kabuğu (başlangıç kartı, rakamlar, Tümü, arama, menüler,
+işler, 3B penceresi, beş genişlikte düzen), `tests/bench/context.mjs` seçime bağlı parçaları (seçim çubuğu ve harf
+tuşları, altı genişlikte ve iki dilde çubuk sığar, sığmayan araçlar Diğer'de, çizim yerinde kalır; gruplu özellikler; seçim yokken görünüm; Proje bilgileri'nde ad ve
+birim; Proje paneli; Yeni pafta'da İçine konacak görünüm; PDF listesi; mahal etiketinin boyu) sınar.
 
 P2b tarayıcı denetimleri (kendi php sunucuları; ya da bir adres verin). Gizli deneme sınavının denetimi `lessons/`'ı
 sunan bir sunucu ister:

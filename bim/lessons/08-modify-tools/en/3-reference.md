@@ -14,7 +14,7 @@ The tool's modify group (p2a-spec §6, §11). Every row is the tool's rule.
 
 ## Which elements each tool takes
 
-Linear elements: walls (their location line), room separation lines, grids, straight detail lines, sketched railings
+Linear elements: walls (their location line), room boundaries, grids, straight detail lines, sketched railings
 (first or last segment), insulation.
 
 | Tool | Takes | Refuses |

@@ -19,7 +19,7 @@ yüzden birçok eleman üzerinde birden güvenlidirler ve denetleyici sonucu öl
 
 ## Bir duvarın çizgisi
 
-Kırp/uzat, hizala ve ötele bir çizgi üzerinde çalışır: duvarın konum çizgisi, bir aks, bir ayırma çizgisi. Köşeye
+Kırp/uzat, hizala ve ötele bir çizgi üzerinde çalışır: duvarın konum çizgisi, bir aks, bir mahal sınırı. Köşeye
 kırpmak iki çizgi hakkında bir sorudur: nerede kesişirler? Kalacak yandaki uç o noktaya gider. Tıkladığınız parçanın
 önemi bundandır: kesişen iki duvar dört kol yapar ve araç hangi ikisini istediğinizi bilemez.
 

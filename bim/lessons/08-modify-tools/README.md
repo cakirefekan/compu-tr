@@ -33,7 +33,7 @@ gives):
 ## The tool and this lesson
 
 - The modify group is on the interface (tools Trim/Extend, Align, Offset, Mirror, Split, Split with gap, Array, Scale,
-  Pin / Unpin, Copy to clipboard, Paste aligned, with their modes and options in the tool strip). The browser check
+  Pin / Unpin, Copy to clipboard, Paste aligned, with their modes and options in the tool options under the drawing). The browser check
   bim/tests/bench/lessons-p2a-tutorials.mjs follows this tutorial's steps through the interface and exports its IFC,
   which passes this lesson's checker; bim/tests/lesson-p2a-a-kernel.test.mjs builds the same model with the kernel.
 - The tool's rules this lesson relies on: **Trim/Extend ▸ multiple** takes the elements one click at a time or by a

@@ -12,7 +12,7 @@ tool: bim.compu.tr
 
 In this lesson you build a 10 × 6 metre box whose walls are plastered outside and finished with gypsum board inside:
 one layer of the wall type gets another material. Inside it you make a living room and a kitchen with no wall between
-them, only a room separation line. Last, a door of its own type gets a timber material.
+them, only a room boundary. Last, a door of its own type gets a timber material.
 
 Keep to the same sizes: at the end you export the model, and the lesson file check reads the rooms' areas and the
 materials.
@@ -21,13 +21,13 @@ You need: a browser tab with bim.compu.tr. Time: about 40 minutes.
 
 ## 1. A new project
 
-**New**. **Project name** `L07 Rooms`, **Length unit** **cm**. Show the **Level 0** plan. Under **Materials** at the
-bottom of the project tree you see the project's materials: **Concrete**, **Brick**, **Plaster**, **Gypsum board**,
+**File menu** › **New project**; then **File menu** › **Project information…**: **Project name** `L07 Rooms`, **Length unit** **cm**, **OK**. Show the **Level 0** plan. Under **Materials** at the
+bottom of the Project panel you see the project's materials: **Concrete**, **Brick**, **Plaster**, **Gypsum board**,
 **Timber** and others.
 
 ## 2. One layer, another material
 
-1. In the project tree, under **Wall**, press **…** next to **Brick 19 + plaster 2+2**. In the **Type editor**:
+1. In the Project panel, under **Families and types** › **Wall**, press **…** next to **Brick 19 + plaster 2+2**. In the **Type editor**:
    **Duplicate**, name `L07-WALL`, **OK**.
 2. On the **Layers** tab the rows go from the exterior to the interior: **Finish 1** **Plaster** 2 cm,
    **Structure** **Brick** 19 cm (the core), **Finish 1** **Plaster** 2 cm.
@@ -42,31 +42,31 @@ part of it; for a layered wall, each layer is a part.
 1. Choose **Wall**, the **Rectangle** mode, type **Basic wall: L07-WALL**.
 2. Click (0, 0), then (1000, 600). Four walls go round clockwise, so their exterior side faces out and the gypsum
    board is inside.
-3. Select a wall: its **Type parameters** show the layer table with **Gypsum board** last.
+3. Select a wall: its **The type's values** show the layer table with **Gypsum board** last.
 
-## 4. One room, then a separation line
+## 4. One room, then a room boundary
 
 1. Choose **Room** and click inside at (300, 300). Set **Name** to `Living`; **Number** is `1`. **Area** reads about
    56.37 m²: (1000 − 23) × (600 − 23) cm.
-2. Choose **Separation line**. Click (600, 0), then (600, 600). A dashed line crosses the room from wall to wall.
+2. Choose **Room boundary**. Click (600, 0), then (600, 600). A dashed line crosses the room from wall to wall.
 3. Select the room again: **Area** is now about **33.96 m²**: (600 − 11.5) × 577 cm. The room shrank to the line
-   because a room separation line bounds rooms like a wall does, though it is not a wall and has no thickness.
+   because a room boundary bounds rooms like a wall does, though it is not a wall and has no thickness.
 4. Choose **Room** and click at (800, 300). The new room's **Number** is `2` by itself; set its **Name** to
    `Kitchen`. Its **Area**: about **22.42 m²**, (988.5 − 600) × 577 cm. The two rooms add up to the first one.
 
 ## 5. Move the line, and take it back
 
-1. Select the separation line and choose **Move**. Click (600, 300), move to the left, type `50`, Enter.
+1. Select the room boundary and choose **Move** in the selection bar under the drawing. Click (600, 300), move to the left, type `50`, Enter.
 2. Both rooms change at once: **Living** about 31.07 m², **Kitchen** about 25.30 m². Their numbers and names stay.
 3. **Undo** (Ctrl+Z): the line is back at 6 m and the areas are 33.96 and 22.42 m² again.
 
 The line has no type parameters to speak of and only a **Level**: it is a plan line on one level, and it bounds the
-rooms of that level only. Its end points are in the **Shape** block (**Start**, **End**), if you prefer to type them.
+rooms of that level only. Its end points are in the **Shape** group (**Start**, **End**), if you prefer to type them.
 
 ## 6. A door of timber
 
 1. Under **Door**, press **…** next to **90 × 210 cm** of **Single door**. **Duplicate**, name `L07-DOOR`, **OK**.
-2. On **Type parameters**, set **Material** to **Timber**. **Apply**.
+2. On **The type's values**, set **Material** to **Timber**. **Apply**.
 3. Choose **Door**, type **Single door: L07-DOOR**, and click on the upper wall (y = 600) near x = 300, in the living
    room. Look at it in **3D**: frame and leaf are timber.
 
@@ -76,8 +76,8 @@ element another material, give it another type.
 
 ## 7. Save and export IFC4
 
-**Save**, **Download IFC**. In the IFC file the wall type's layer set lists Plaster, Brick and Gypsum board; the door
-type carries Timber; the two rooms carry their areas. The separation line itself is not written: the rooms' areas are
+**File menu** › **Save to file**, **File menu** › **Download IFC**. In the IFC file the wall type's layer set lists Plaster, Brick and Gypsum board; the door
+type carries Timber; the two rooms carry their areas. The room boundary itself is not written: the rooms' areas are
 what it changed. Drop the file on the lesson file check page (`app/check/?lesson=07`): it reads the two rooms' areas
 (the line at 6 m), the interior layer's Gypsum board and the door's Timber, and lists what does not match yet. The
 file does not leave your computer.
@@ -86,6 +86,6 @@ file does not leave your computer.
 
 - A material can be the whole element's (a door) or one part's (a layer of a wall).
 - Both are type values here: changing them changes every element of the type.
-- A room separation line bounds rooms where there is no wall; moving it changes both rooms at once.
+- A room boundary bounds rooms where there is no wall; moving it changes both rooms at once.
 
 Next: recipes (2-how-to.md), the parameters (3-reference.md) and why (4-explanation.md).

@@ -15,7 +15,7 @@ açıklama grubundadır.
 
 ## Satır kıran ya da kırmayan bir not koyun
 
-**Yazı** › sözcükleri şeritteki **Metin** kutusuna yazın › kutunun genişliğinde satır kıran bir not için **Yazı ▸ kutu**
+**Yazı** › sözcükleri araç seçeneklerindeki (çizimin altında) **Metin** kutusuna yazın › kutunun genişliğinde satır kıran bir not için **Yazı ▸ kutu**
 ve iki köşeye tıklayın; satır kırmayan bir not için **Yazı ▸ tıkla** ve bir kez tıklayın.
 
 ## Bir notu büyütün, küçültün ya da döndürün
@@ -25,14 +25,13 @@ yazın (derece, saat yönünün tersine). **Okunur tut** baş aşağı okunması
 
 ## Bazı notlara başka bir yazı tipi ya da boy verin
 
-Birini seçin › **Tipi düzenle** › **Çoğalt**, ne olduğunu söyleyen bir ad (`NOT 3.5 serif`) › **Yazı boyu (mm)** (kâğıtta) ve
+Birini seçin › **Tipi düzenle…** › **Çoğalt**, ne olduğunu söyleyen bir ad (`NOT 3.5 serif`) › **Yazı boyu (mm)** (kâğıtta) ve
 **Yazı tipi**'ni değiştirin › **Uygula** › notları seçin › **Tip**'te yeni tipi seçin.
 
 ## Bir notu bir şeye yöneltin
 
-Notu seçin › **Gösterge ▸ tek parça** (uca tıklayın) ya da **Gösterge ▸ iki parça** (dirseğe, sonra uca tıklayın).
-Yazının ortasından, ucun olduğu yandan çıkar. Ya da bir notu koymadan önce şeritte **Gösterge
-çizgisi**'ni seçin. Kaldırmak için: notun özelliklerinde o satırda (**Gösterge 1**, …) **sil**.
+Notu seçin › **Oklu not ▸ tek parça** (uca tıklayın) ya da **Oklu not ▸ iki parça** (dirseğe, sonra uca tıklayın).
+Yazının ortasından, ucun olduğu yandan çıkar. Ya da bir notu koymadan önce araç seçeneklerinde **Ok çizgisi**'ni seçin. Kaldırmak için: notun özelliklerinde o satırda (**Ok çizgisi 1**, …) **sil**.
 
 ## Yazıyı hizalayın
 
@@ -45,7 +44,7 @@ yazı onun çevresinde yer değiştirir.
 
 ## Bir elemanı, ya da etiketi olmayanların hepsini etiketleyin
 
-Biri: **Etiket** › **yatay** ya da **düşey**, **Gösterge çizgisi** ya da değil (**bağlı uç** ya da **serbest uç**) ›
+Biri: **Etiket** › **yatay** ya da **düşey**, **Ok çizgisi** ya da değil (**bağlı uç** ya da **serbest uç**) ›
 elemana tıklayın. Hepsi: **Hepsini etiketle** › kategorileri işaretleyin › **Yalnız seçili ögeler** ya da değil
 (o zaman görünümün hepsi) › **Tamam**. Bu görünümde zaten etiketi olan elemanlara dokunulmaz. Etiket ailesi
 yüklenmemiş bir kategori etiketlenemez: önce pencerede **etiketi yükle**.

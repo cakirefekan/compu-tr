@@ -59,7 +59,7 @@ Constraints are not view-specific: a lock made in one view holds in every view.
 
 ## Detail items (all belong to one view)
 
-| Item | Type parameters | Instance |
+| Item | The type's values | Instance |
 |---|---|---|
 | Detail line | weight, dash, colour (types Thin, Medium, Wide, Dashed) | a line, an arc or a circle |
 | Filled region | pattern (solid, diagonal, cross, dots, none), masking, weight, colour | closed loops; area (read-only) |

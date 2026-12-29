@@ -21,7 +21,7 @@ You need: a browser tab with bim.compu.tr. Time: about 50 minutes.
 
 ## 1. The house
 
-1. **New**. Set **Project name** to `L03 Gable` and **Length unit** to **cm**.
+1. **File menu** › **New project**; then **File menu** › **Project information…**: **Project name** `L03 Gable`, **Length unit** **cm**, **OK**.
 2. In the **Level 0** plan choose **Wall**, **Rectangle**, the type **Basic wall: Brick 19 + plaster 2+2** (23 cm), and
    click (0, 0) and (800, 600). Four walls, from **Level 0** to **Level 1** (300 cm).
 3. **Floor**, **From walls**, type **Floor: RC 15 + screed**; click a wall.
@@ -38,14 +38,14 @@ You need: a browser tab with bim.compu.tr. Time: about 50 minutes.
    plan is 923 × 723 cm (the walls' outer faces, 823 × 623, plus 50 cm all round), and 66.73 m² ÷ cos 30° = 77.06 m².
 
 Try where the overhang is measured from: **Undo** (Ctrl+Z) the roof, tick **Extend into the wall, to its core**, and
-click a wall again. In the roof's **Shape** block the corners are now at 809.5 and −9.5 instead of 811.5 and −11.5:
+click a wall again. In the roof's **Shape** group the corners are now at 809.5 and −9.5 instead of 811.5 and −11.5:
 the edges start from the walls' core (the brick), 2 cm of plaster further in, and the 50 cm overhang is measured from
 there. **Undo**,
 clear the box, and click a wall once more.
 
 ## 3. From hip to gable: edges that do not slope
 
-1. Select the roof and open its **Shape** block. Each row is a corner, and under it the edge that starts there:
+1. Select the roof and open its **Shape** group. Each row is a corner, and under it the edge that starts there:
    **Defines slope**, **Slope**, **Overhang**.
 2. Find the two short edges, the 6 m ones on the east and west: the edge that starts at the corner (811.5, −11.5) and
    the one that starts at (−11.5, 611.5). Clear **Defines slope** on both.
@@ -54,19 +54,19 @@ clear the box, and click a wall once more.
    still slopes at 30°, over the same plan.
 
 Each edge has its own slope and overhang. Try one: give the south edge (starting at (−11.5, −11.5)) a **Slope** of 45
-and look at the roof, then set it back to 30. The roof's own **Slope** in its **Instance parameters** sets every
+and look at the roof, then set it back to 30. The roof's own **Slope** in its **This element's values** sets every
 slope-defining edge at once.
 
 ## 4. Walls up to the roof: attach the top
 
 Under each gable there is now an open triangle: the east and west walls stop at 300 cm.
 
-1. Select the east wall (the one along x = 800). Under its parameters there is an **Attachment** block.
+1. Select the east wall (the one along x = 800). In **This element's values**, open the **Constraints** group: at its bottom are the **Attachment** rows.
 2. In **Top attached to** choose the roof (the only entry that starts with **Roof**). The wall rises and its top
-   follows the underside of the roof: in **3D** the triangle is closed. In **Instance parameters**, **Top attached**
+   follows the underside of the roof: in **3D** the triangle is closed. In **This element's values**, **Top attached**
    reads yes, and **Area** went from 18.00 to about **23.94 m²**.
 3. Do the same with the west wall. (Several walls can be attached at once: select them with Shift and choose
-   the roof once in the **Attachment** block.)
+   the roof once in the **Constraints** group.)
 4. The north and south walls stay at 300 cm (24.00 m²). Attach the north wall's top to the roof too and look: it rises
    to about 312 cm (24.99 m²). The roof starts at 300 cm at its eave, 61.5 cm outside the wall's centre line, and
    climbs from there, so above the wall its underside is a little higher. Set the north wall's **Top attached to**
@@ -90,7 +90,7 @@ A wall's top attaches to a floor, a ceiling or a roof above it; its base to a fl
 
 ## 6. Save and export IFC4
 
-**Save**, then **Download IFC**. In the file: the roof as an IfcRoof of form GABLE_ROOF, made of two roof slabs
+**File menu** › **Save to file**, then **File menu** › **Download IFC**. In the file: the roof as an IfcRoof of form GABLE_ROOF, made of two roof slabs
 (IfcSlab, ROOF) each with its PitchAngle of 30°; the gable walls taller than the eaves walls, with their real shape.
 Drop the file on the lesson file check page (`app/check/?lesson=03`): it reads these and the walls' heights, and lists
 what does not match yet (4-explanation.md). The file does not leave your computer.

@@ -20,7 +20,7 @@ minutes.
 
 ## 1. The views a project already has
 
-1. **Open** lesson 01's file. In the project tree, the views are listed by kind: **Floor plans** (Level 0, Level 1),
+1. Open lesson 01's file with **File menu** › **Open from file…**. In the Project panel, the views are listed by kind: **Floor plans** (Level 0, Level 1),
    **Ceiling plans** (Level 0 (ceiling), Level 1 (ceiling)), **Elevations** (North, South, East, West) and **3D**.
    The level Parapet has no plans: you cleared **Has a plan** for it in lesson 01.
 2. Click a view to open it as a tab above the drawing. With nothing selected, the properties panel shows the view's
@@ -39,10 +39,11 @@ view's settings changes only that view.
 ## 3. A section and an elevation (K10.b)
 
 1. In **Level 0**, choose **Section**. Click (400, −200), then (400, 800): a section line across the house, looking
-   to the left of the line (towards grid 1). **Section 1** appears under **Sections**.
-2. Click the section line to select it: its two ends and its depth (a round handle on the far edge of its box) can be
+   to the left of the line (towards grid 1). **Section 1** appears under **Sections**; it opens in its own tab, and the
+   **Select** tool comes back.
+2. Go back to the **Level 0** tab. Click the section line to select it: its two ends and its depth (a round handle on the far edge of its box) can be
    dragged. Drag the depth handle to x = −100: the section now sees as far as the wall on grid 1 (or type its depth,
-   **Far clip offset**, in the section's own properties). Double-click the section head to open it. Levels and grids are drawn across it; the
+   **Far clip offset**, in the section's own properties). Click the **Section 1** tab to open it again (or double-click the section head). Levels and grids are drawn across it; the
    walls the line passes through are cut, the wall beyond is seen.
 3. Back in **Level 0**, choose **Elevation**, click at (400, −300), outside the wall on grid A, then click once north of
    that point: the arrow points to the second click. **Elevation 1** appears under **Elevations**; open it: the wall on grid A with its door,
@@ -79,16 +80,16 @@ view's settings changes only that view.
 
 ## 8. Crop a plan (K10.g)
 
-1. Open **Level 0 (2)**. In the view strip under the tabs, tick **Crop** and **Region**: a box is drawn around the
+1. Open **Level 0 (2)**. In the view chip (the drawing's top left), tick **Crop** and **Region**: a box is drawn around the
    whole drawing.
 2. Click the box's edge to select it: its corners are handles. Drag a right-hand corner left until the right edge is
    at x = 400: only the left half of the house is drawn. Walls are cut off at the box.
-3. With nothing selected, tick **Annotation crop** in the view's properties: a second, slightly larger box. A tag or a note that the annotation crop touches is not
+3. With nothing selected, open **All view settings…** in Properties and tick **Annotation crop**: a second, slightly larger box. A tag or a note that the annotation crop touches is not
    drawn at all, not half drawn.
 
 ## 9. Duplicate a view three ways (K10.h)
 
-1. In the tree, open the small menu (**…**) of **Level 0**: **Duplicate (view only)**. **Level 0 (3)** has the model and the
+1. In the Project panel, open the small menu (**…**) of **Level 0**: **Duplicate (view only)**. **Level 0 (3)** has the model and the
    view's settings, but no annotation: no room tag.
 2. **Duplicate (with annotation)**: **Level 0 (4)** has the room tag too. Move the tag in **Level 0 (4)**: the tag in
    **Level 0** does not move. The two views are independent from now on.
@@ -98,7 +99,7 @@ view's settings changes only that view.
 
 ## 10. Export the views as PDF
 
-**PDF** in the top bar, tick **Level 0**, **Level 0 (ceiling)**, **Section 1**, **Elevation 1**, **Detail 1**,
+**Download views as PDF…** in the **File menu**: tick **Level 0**, **Level 0 (ceiling)**, **Section 1**, **Elevation 1**, **Detail 1**,
 **Parapet detail**, **Level 0 (2)** and **Level 0 - 1**, then **Download PDF**: one page per view, each at its scale, with the
 view's name and scale at the bottom left. 3D views are not written to the PDF in this tool (p2a-spec §4.7).
 

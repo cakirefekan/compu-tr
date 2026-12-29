@@ -19,7 +19,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi ve ders 01'de kaydettiği
 
 ## 1. Projenin zaten olan görünümleri
 
-1. Ders 01'in dosyasını **Aç**ın. Proje ağacında görünümler türlerine göre listelenir: **Kat planları** (Kat 0,
+1. Ders 01'in dosyasını **Dosya menüsü** › **Dosyadan aç…** ile açın. Proje panelinde görünümler türlerine göre listelenir: **Kat planları** (Kat 0,
    Kat 1), **Tavan planları** (Kat 0 (tavan), Kat 1 (tavan)), **Görünüşler** (Kuzey, Güney, Doğu, Batı) ve **3B**.
    Parapet kat seviyesinin planı yoktur: ders 01'de onun **Planı var** kutusunu kaldırmıştınız.
 2. Bir görünüme tıklayın: çizimin üstünde bir sekme olarak açılır. Hiçbir şey seçili değilken özellikler paneli
@@ -38,10 +38,11 @@ ayarlarını değiştirmek yalnız o görünümü.
 ## 3. Bir kesit ve bir görünüş (K10.b)
 
 1. **Kat 0**'da **Kesit**'i seçin. (400, −200)'e, sonra (400, 800)'e tıklayın: evin ortasından geçen, çizginin
-   soluna (1 aksına doğru) bakan bir kesit çizgisi. **Kesitler** altında **Kesit 1** belirir.
-2. Kesit çizgisine tıklayıp seçin: iki ucu ve derinliği (kutusunun uzak kenarındaki yuvarlak tutamak)
+   soluna (1 aksına doğru) bakan bir kesit çizgisi. **Kesitler** altında **Kesit 1** belirir; kendi sekmesinde açılır ve
+   **Seç** aracı geri gelir.
+2. **Kat 0** sekmesine dönün. Kesit çizgisine tıklayıp seçin: iki ucu ve derinliği (kutusunun uzak kenarındaki yuvarlak tutamak)
    sürüklenebilir. Derinlik tutamağını x = −100'e sürükleyin: kesit artık 1 aksındaki duvara kadar görür (ya da
-   derinliği, **Uzak kırpma uzaklığı**'nı, kesitin kendi özelliklerine yazın). Açmak için kesit başına çift tıklayın. Kat seviyeleri ve akslar üzerinde çizilidir;
+   derinliği, **Uzak kırpma uzaklığı**'nı, kesitin kendi özelliklerine yazın). Yeniden açmak için **Kesit 1** sekmesine tıklayın (ya da kesit başına çift tıklayın). Kat seviyeleri ve akslar üzerinde çizilidir;
    çizginin geçtiği duvarlar kesilir, ötedeki duvar görünür.
 3. **Kat 0**'a dönüp **Görünüş**'ü seçin, (400, −300)'e, A aksındaki duvarın dışına tıklayın, sonra o noktanın bir
    kez kuzeyine tıklayın: ok ikinci tıklamayı gösterir. **Görünüşler** altında **Görünüş 1** belirir; açın: A aksındaki duvar kapısıyla, karşıdan, kesilmeden.
@@ -80,16 +81,16 @@ ayarlarını değiştirmek yalnız o görünümü.
 
 ## 8. Bir planı kırpın (K10.g)
 
-1. **Kat 0 (2)**'yi açın. Sekmelerin altındaki görünüm şeridinde **Kırp** ve **Çerçeve** kutularını işaretleyin:
+1. **Kat 0 (2)**'yi açın. Çizimin sol üstündeki görünüm çipinde **Kırp** ve **Çerçeve** kutularını işaretleyin:
    bütün çizimin çevresine bir kutu çizilir.
 2. Kutunun kenarına tıklayıp seçin: köşeleri tutamaktır. Sağdaki bir köşeyi, sağ kenar x = 400'e gelene dek sola
    sürükleyin: evin yalnız sol yarısı çizilir. Duvarlar kutuda kesilir.
-3. Hiçbir şey seçili değilken görünümün özelliklerinde **Not kırpması**'nı işaretleyin: biraz daha büyük ikinci bir kutu. Açıklama kırpmasının değdiği bir etiket ya
+3. Hiçbir şey seçili değilken Özellikler'de **Tüm görünüm ayarları…**'nı açıp **Not kırpması**'nı işaretleyin: biraz daha büyük ikinci bir kutu. Açıklama kırpmasının değdiği bir etiket ya
    da not hiç çizilmez, yarım çizilmez.
 
 ## 9. Bir görünümü üç yoldan çoğaltın (K10.h)
 
-1. Ağaçta **Kat 0**'ın küçük menüsünü (**…**) açın: **Kopyala (yalnız görünüm)**. **Kat 0 (3)**'te model ve görünümün ayarları vardır,
+1. Proje panelinde **Kat 0**'ın küçük menüsünü (**…**) açın: **Kopyala (yalnız görünüm)**. **Kat 0 (3)**'te model ve görünümün ayarları vardır,
    açıklama yoktur: mahal etiketi yok.
 2. **Kopyala (notlarıyla)**: **Kat 0 (4)**'te mahal etiketi de vardır. **Kat 0 (4)**'teki etiketi taşıyın:
    **Kat 0**'daki etiket taşınmaz. İki görünüm bundan sonra bağımsızdır.
@@ -99,7 +100,7 @@ ayarlarını değiştirmek yalnız o görünümü.
 
 ## 10. Görünümleri PDF olarak dışa aktarın
 
-Üst çubukta **PDF**, **Kat 0**, **Kat 0 (tavan)**, **Kesit 1**, **Görünüş 1**, **Ayrıntı 1**, **Parapet ayrıntısı**,
+**Dosya menüsü** › **Görünümleri PDF indir…**: **Kat 0**, **Kat 0 (tavan)**, **Kesit 1**, **Görünüş 1**, **Ayrıntı 1**, **Parapet ayrıntısı**,
 **Kat 0 (2)** ve **Kat 0 - 1**'i işaretleyin, **PDF indir**'e basın: her görünüm için bir sayfa, her biri kendi ölçeğinde, sol
 altta görünümün adı ve ölçeğiyle. 3B görünümler bu araçta PDF'e yazılmaz (p2a-spec §4.7).
 

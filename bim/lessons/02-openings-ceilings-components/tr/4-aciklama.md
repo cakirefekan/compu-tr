@@ -29,7 +29,7 @@ ne olursa olsun delik yerinde kalmalıysa şafttır.
 ## Asma tavan neden mahallere değil duvarlara bakar?
 
 Asma tavan duvarlar arasında asılıdır: duvardan duvara yapılır. Kendiliğinden bulunan asma tavan bu yüzden
-tıkladığınız noktanın çevresindeki kapalı duvar halkasını arar, başka bir şeyi değil. Mahal ayırma çizgisi, alan
+tıkladığınız noktanın çevresindeki kapalı duvar halkasını arar, başka bir şeyi değil. Mahal sınırı, alan
 listeleri için bir alanı iki mahale bölen, kâğıt üstündeki bir çizgidir; orada asma tavanı asacak bir duvar yoktur, bu
 yüzden asma tavan onu yok sayar.
 
@@ -38,7 +38,7 @@ Asma tavan duvardan duvara değilse (bir sarkma, odanın yarısını örten bir 
 Asma tavanın yüksekliği **alt yüzüne** ölçülür: altında duran kişinin gördüğü ve yansıtılmış tavan planının gösterdiği
 yüz. Döşeme aynı nedenle, yukarıdan bakılarak, üst yüzüne ölçülür.
 
-## Mobilya neden bir donatıdır?
+## Mobilya neden bir bileşendir?
 
 Masa getirilen bütün bir şeydir, yerinde yapılmaz. Barındırılmaz (bir duvarı kesmez, izlemez) ve katmanlardan yapılan
 bir sistem ailesi değildir: kapılar ve pencereler gibi yüklenebilir bir ailedir, boyutu tipindedir. Yeri kendinedir:

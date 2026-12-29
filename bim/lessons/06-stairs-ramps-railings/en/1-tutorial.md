@@ -21,7 +21,7 @@ You need: a browser tab with bim.compu.tr. Time: about 50 minutes.
 
 ## 1. A new project
 
-**New**. Set **Project name** to `L06 Stair` and **Length unit** to **cm**. **Level 0** is at ±0, **Level 1** at
+**File menu** › **New project**; then **File menu** › **Project information…**: **Project name** `L06 Stair`, **Length unit** **cm**, **OK**. **Level 0** is at ±0, **Level 1** at
 +300 cm. Show the **Level 0** plan.
 
 ## 2. A straight stair
@@ -29,7 +29,7 @@ You need: a browser tab with bim.compu.tr. Time: about 50 minutes.
 1. Choose **Stair**; the **Type** selector shows **Straight stair: Concrete**.
 2. Click the stair's bottom end at (0, 0). Move the pointer straight up, type `448`, Enter. The stair is placed along
    that line, climbing in the direction you drew.
-3. Select it and read its **Instance parameters**: **Bottom level** **Level 0**, **Upper level** **Level 1**, so
+3. Select it and read its **This element's values**: **Bottom level** **Level 0**, **Upper level** **Level 1**, so
    **Height** is 300 cm (worked out, not typed). **Number of risers** is 17 and **Riser height** 17.65 cm:
    300 / 18 is 16.7, and the tool takes the next whole number of risers so that no riser is higher than the type's
    **Highest riser** (18 cm). **Tread depth** is 28 cm, **Width** 120 cm.
@@ -48,7 +48,7 @@ Now break it on purpose:
 1. Set **Landing after tread** to `8`. The stair now has two runs with a landing between them, as long as the stair is
    wide (120 cm). The **Warnings** block says **The drawn line is shorter than the stair's run**: the run is now
    16 × 28 + 120 = 568 cm.
-2. In the **Shape** block, set the **End** y to `568`. The warning goes.
+2. In the **Shape** group, set the **End** y to `568`. The warning goes.
 3. The lesson's stair has no landing: set **Landing after tread** back to `0` and the **End** y back to `448`.
 
 ## 4. A ramp, too steep first
@@ -68,8 +68,8 @@ Now break it on purpose:
 
 ## 5. A railing type
 
-1. In the project tree, under **Railing**, press **…** next to **Steel 100**. **Duplicate**, name `L06-RAIL`, **OK**.
-2. On **Type parameters**, **Railing height** is 100 cm, **Post spacing** 12 cm, **Rail size** 5 cm. Keep them;
+1. In the Project panel, under **Families and types** › **Railing**, press **…** next to **Steel 100**. **Duplicate**, name `L06-RAIL`, **OK**.
+2. On **The type's values**, **Railing height** is 100 cm, **Post spacing** 12 cm, **Rail size** 5 cm. Keep them;
    **Apply**.
 
 ## 6. Railings on the stair and on the ramp
@@ -78,21 +78,21 @@ Now break it on purpose:
 2. Click the left half of the stair: a railing runs along its left side and climbs with it. Click the right half: the
    second railing.
 3. Do the same on the ramp: one click on each half. (The mode is called **On a stair** but takes ramps too.)
-4. Select one of them: its **Instance parameters** have no path to edit. A railing on a stair belongs to the stair:
+4. Select one of them: its **This element's values** have no path to edit. A railing on a stair belongs to the stair:
    move the stair and it follows; delete the stair and it goes too.
 
 ## 7. A railing drawn by hand, then changed
 
 1. Show the **Level 1** plan. Choose **Railing**, the **Line** mode.
 2. Click (−60, 448), (−60, 600), (60, 600), then Enter: a guard around the top of the stair, on Level 1.
-3. Select it. The **Shape** block lists the path's three points. Change point 3's x from 60 to `160`: the last
+3. Select it. The **Shape** group lists the path's three points. Change point 3's x from 60 to `160`: the last
    segment gets longer.
 4. Press **+** on row 1 (**Add a point after this one**): a point appears half way between points 1 and 2. Remove it
    again with **×** (**Remove the point**).
 
 ## 8. Save and export IFC4
 
-**Save**, then **Download IFC**. The stair carries its number of risers, riser height and tread depth in IFC's stair
+**File menu** › **Save to file**, then **File menu** › **Download IFC**. The stair carries its number of risers, riser height and tread depth in IFC's stair
 property set; the five railings carry their height. Drop the file on the lesson file check page
 (`app/check/?lesson=06`): it reads the stair (17 risers, its rise), the ramp's rise and the five railings of L06-RAIL
 with their height, and lists what does not match yet. The file does not leave your computer.

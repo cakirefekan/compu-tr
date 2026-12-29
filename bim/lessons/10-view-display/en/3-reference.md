@@ -18,7 +18,7 @@ The tool's view display (p2a-spec §2.1, §2.2, §3.3, §3.4). Every row is the 
 |---|---|---|
 | **Scale** | 1:1 to 1:5000 | 1:100 (detail callouts 1:20) |
 | **Detail level** | coarse, medium, fine | from the scale: 1:200 and smaller coarse, 1:50–1:199 medium, larger fine |
-| **Style** | wireframe, hidden line, shaded, consistent colours | hidden line |
+| **Drawing style** | wireframe, hidden line, shaded, consistent colours | hidden line |
 | Display model | normal, halftone, none | normal |
 | **Underlay** | base level (or none), top level, orientation look down / look up | none |
 | **View range** | Top, Cut plane, Bottom, View depth: each a level and an offset | top = next level + 0, cut 120 cm, bottom 0, depth = bottom |
@@ -30,7 +30,7 @@ at medium and fine they draw their layers, the same at both.
 Underlay: the base level's plan (or, looking up, its ceiling plan) drawn pale and without its notes, for reference while
 you draw on the view's own level.
 
-## Overrides (Visibility and graphics…, In this view)
+## Overrides (Visibility and lines…, In this view)
 
 | Override | For | Stored in a template? |
 |---|---|---|
@@ -57,7 +57,7 @@ Which wins: element override > category override > the defaults.
 
 | Action | Effect |
 |---|---|
-| **Make a template from this view** (tree menu; **Make a template from it** in the view's properties) | a template with the view's values, every Include ticked |
+| **Make a template from this view** (Project panel menu; **Make a template from it** in the view's properties) | a template with the view's values, every Include ticked |
 | **View template** › **Apply once** | the included values copied once; no link |
 | **View template** › **Assign** | linked: included properties greyed in the view and follow the template |
 | Include (per property) | cleared: the template does not set it; the view keeps its own |

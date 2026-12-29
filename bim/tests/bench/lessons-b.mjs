@@ -14,7 +14,7 @@ const typeId = (cat, name) => `(() => { for (const f of bimTest.project().famili
 
 await check("lessons-b", async ({ run, ok, shot, click, at, key, type, st, tool, mode, ids, val, box, mod }) => {
   const errorsOf = (r) => r.results.filter(x => !x.ok && x.severity === "error").map(x => x.id);
-  const fresh = async (name) => { await click("#new"); await sleep(100); await type(`#props input[data-key="projectName"]`, name); await run(set(`#props select[data-key="unit"]`, "cm")); await sleep(50); };
+  const fresh = async (name) => { await click("#new"); await sleep(100); await click("#info-btn"); await sleep(100); await run(set(`#sheetdlg input[data-key="info-projectName"]`, name)); await run(set(`#sheetdlg select[data-key="info-unit"]`, "cm")); await click(`#sheetdlg [data-act="info-ok"]`); await sleep(80); };
   const duplicateFromTree = async (cat, typeName, newName) => {
     const id = await run(typeId(cat, typeName));
     if (!(await box(`[data-cat="${cat}"] [data-type="${id}"]`))) await click(`[data-cat="${cat}"] .cat-row`);
@@ -39,6 +39,7 @@ await check("lessons-b", async ({ run, ok, shot, click, at, key, type, st, tool,
   await type(`[data-block="instance"] input[data-key="name"]`, "A");
   await tool("grid"); await at(-100, 600); await at(1100, 600);
   ok(JSON.stringify(await run(`bimTest.project().elements.filter(e => e.category === "grid").map(e => e.values.name)`)) === '["1","2","3","A","B"]', "05 §1: grids 1, 2, 3, A, B");
+  await click(`[data-ptab="tree"]`); await click(`#tree summary[data-tsum="families"]`); await sleep(80);
   ok(!!(await box(`[data-lib="column.rect"]`)), "05 §2: the library lists the column family");
   await click(`[data-lib="column.rect"]`);
   ok(!(await box(`[data-lib="column.rect"]`)) && (await run(`bimTest.project().families.some(f => f.category === "column")`)), "05 §2: loaded, it leaves the library list");

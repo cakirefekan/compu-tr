@@ -24,12 +24,12 @@ görünümleriyle). Süre: yaklaşık 50 dakika.
    ve yazılar kâğıt üzerindeki boylarını korur; duvarlar büyür, notlar onların yanında küçülür.
 2. **Ayrıntı düzeyi**'ni **kaba** yapın: her duvar katmansız, tek bir dolu dış çizgi olarak çizilir. **orta** ve
    **ince** katmanları çizer (ince, kesitlerde taşıyıcı katmanları da tarar).
-3. **Biçem**'i önce **tel kafes**, sonra **gölgeli**, sonra yeniden **gizli çizgi** yapın. Planda fark azdır; ders
+3. **Çizim biçimi**'ni önce **tel kafes**, sonra **gölgeli**, sonra yeniden **gizli çizgi** yapın. Planda fark azdır; ders
    09'un **Kesit 1**'ini açıp yeniden deneyin: tel kafes bir duvarın arkasındakiler de dahil her kenarı çizer.
 
 ## 2. Yalnız bu görünümde gizlemek ve yarım ton (K11.a)
 
-1. Görünüm özelliklerinden **Görünürlük ve grafik…**'i açın. **Kapı** satırında **Görünür**'ü kaldırın: kapı
+1. Görünüm çipinden (çizimin sol üstü) **Görünürlük ve çizgiler…**'i açın. **Kapı** satırında **Görünür**'ü kaldırın: kapı
    **Kat 0**'dan, yalnız ondan kalkar. **Kat 0 (2)**'yi açın: kapı orada.
 2. **Görünür**'ü yeniden işaretleyin. Pencereyi seçin; **Bu görünümde** bloğunda **Soluk**'u seçin: pencere bu
    görünümde soluk çizilir.
@@ -38,7 +38,7 @@ görünümleriyle). Süre: yaklaşık 50 dakika.
 
 ## 3. Geçici gizle ve ayır; gizlileri göster (K11.a)
 
-1. Bir duvar seçin. Görünüm şeridinde **Geçici gizle/ayır** › **Kategoriyi ayır**: yalnız duvarlar çizilir ve çizimin
+1. Bir duvar seçin. Görünüm çipinde **Geçici gizle/ayır** › **Kategoriyi ayır**: yalnız duvarlar çizilir ve çizimin
    çevresine bir etiketle renkli bir çerçeve gelir: görünüm geçici bir durumdadır.
 2. **Geçici gizle/ayır** › **Geçici durumu sıfırla**: her şey geri gelir. Geçici durum kaydedilmez: projeyi yeniden açınca gitmiştir
    ve PDF dışa aktarma onu yok sayar.
@@ -47,8 +47,8 @@ görünümleriyle). Süre: yaklaşık 50 dakika.
 
 ## 4. Bir görünüm şablonu (K11.a)
 
-1. **Kat 0**'da: ölçek 1:50, ayrıntı düzeyi ince (adım 1'den). Ağaçtaki menüsü (**…**) › **Bu görünümden şablon
-   yap**, ad `L10 Plan 1:50`. Görünümün özelliklerinde **Şablonlar…** şablon düzenleyiciyi açar: her özellik için bir
+1. **Kat 0**'da: ölçek 1:50, ayrıntı düzeyi ince (adım 1'den). Proje panelindeki menüsü (**…**) › **Bu görünümden şablon
+   yap**, ad `L10 Plan 1:50`. Görünümün özelliklerinde (**Tüm görünüm ayarları…**) **Şablonlar…** şablon düzenleyiciyi açar: her özellik için bir
    satır, her satırda bir **Dahil** kutusu. **Görünüm aralığı**'nda **Dahil**'i kaldırın: şablon görünüm aralıklarına dokunmayacak.
 2. **Kat 1**'i açın, özelliklerinde **Görünüm şablonu** altında **Ata**'yı `L10 Plan 1:50` yapın. Ölçeği ve ayrıntı düzeyi 1:50 ve ince
    olur, griye döner ve "şablondan" diye işaretlenir: görünümde değiştirilemez.
@@ -82,7 +82,7 @@ görünümleriyle). Süre: yaklaşık 50 dakika.
 
 ## 7. Dışa aktarma
 
-**PDF**: **Kat 0**, **Kat 0 (2)** ve **Kat 1**'i işaretleyin, **PDF indir**. PDF görünümlerin gösterdiğini, geçici durumlar olmadan
+**Dosya menüsü** › **Görünümleri PDF indir…**: **Kat 0**, **Kat 0 (2)** ve **Kat 1**'i işaretleyin, **PDF indir**. PDF görünümlerin gösterdiğini, geçici durumlar olmadan
 gösterir.
 
 PDF'i açın ve denetleyin:

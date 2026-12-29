@@ -18,7 +18,7 @@ Aracın görünüm gösterimi (p2a-spec §2.1, §2.2, §3.3, §3.4). Her satır 
 |---|---|---|
 | **Ölçek** | 1:1'den 1:5000'e | 1:100 (ayrıntı çerçeveleri 1:20) |
 | **Ayrıntı düzeyi** | kaba, orta, ince | ölçekten: 1:200 ve daha küçüğü kaba, 1:50–1:199 orta, daha büyüğü ince |
-| **Biçem** | tel kafes, gizli çizgi, gölgeli, düz renk | gizli çizgi |
+| **Çizim biçimi** | tel kafes, gizli çizgi, gölgeli, düz renk | gizli çizgi |
 | Model gösterimi | olağan, yarım ton, yok | olağan |
 | **Altlık** | taban kat (ya da yok), üst kat, yön aşağı bak / yukarı bak | yok |
 | **Görünüm aralığı** | Üst, Kesme düzlemi, Alt, Görüş derinliği: her biri bir kat ve bir kaçıklık | üst = sonraki kat + 0, kesme 120 cm, alt 0, derinlik = alt |
@@ -30,7 +30,7 @@ dolguyla çizer; orta ve ince düzeyde katmanlarını çizer, ikisinde aynı.
 Altlık: taban katın planı (yukarı bakarken tavan planı), soluk ve notları olmadan, görünümün kendi katında çizerken
 başvuru için çizilir.
 
-## Geçersiz kılmalar (Görünürlük ve grafik…, Bu görünümde)
+## Geçersiz kılmalar (Görünürlük ve çizgiler…, Bu görünümde)
 
 | Geçersiz kılma | Kime | Şablonda saklanır mı? |
 |---|---|---|

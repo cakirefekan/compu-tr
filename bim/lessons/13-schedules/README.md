@@ -30,7 +30,7 @@ gives):
 
 ## The tool and this lesson
 
-- Schedules are on the interface (Schedules and New schedule… in the tree, a panel over the views with Properties…,
+- Schedules are on the interface (Schedules and New schedule… in the Project panel, a panel over the views with Properties…,
   Show in model, Export TXT and Export CSV). bim/tests/lesson-p2a-b-tool.test.mjs builds this tutorial's model, exports
   the tool's own two schedules as text and runs them through this lesson's checker (`checkScheduleLesson`), in TR and
   EN; bim/tests/bench/schedules.mjs checks the panel in a browser.

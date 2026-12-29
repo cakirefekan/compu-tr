@@ -6,11 +6,11 @@
 import { check, sleep } from "./kit.mjs";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`;
-await check("views", async ({ run, ok, shot, click, at, key, type, st, tool, mode, ids, mouse, send, box }) => {
+await check("views", async ({ pip, run, ok, shot, click, at, key, type, st, tool, mode, ids, mouse, send, box }) => {
   const S = (js) => run(`(() => { const { S, VM, project } = bimTest, p = project(); return ${js}; })()`);
   const view = async (cx, cy, k) => { await run(`(() => { const v = bimTest.plan.view; v.cx = ${cx}; v.cy = ${cy}; v.k = ${k}; bimTest.plan.redraw(); })()`); await sleep(30); };
   await run(`window.prompt = (q, d) => d; window.confirm = () => true;`);
-  await click(`[data-view="plan"]`); await sleep(80);
+  await pip(false); await sleep(80);
   await view(250, 200, 0.6);
   // a box of four walls to look at
   await tool("wall"); await mode("rect"); await at(0, 0); await at(500, 400);
@@ -29,7 +29,10 @@ await check("views", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   await click(`[data-act="new-plan"]`);
   await click(`#newview [data-act="new-plan-ok"]`); await sleep(100);
   ok((await S(`VM.view(p, S.view).kind`)) === "plan" && /\(2\)$/.test(await S(`VM.view(p, S.view).name`)), "K10.a: a second floor plan of the level");
-  ok(!!(await box(`[data-view-group="ceiling"]`)), "K10.a: the tree lists ceiling plans");
+  // (seen, not only in the page: the Project panel shown and Other views opened by a click)
+  await click(`[data-ptab="tree"]`); await sleep(60);
+  if (!(await run(`document.querySelector('#tree [data-tsec="other"]').open`))) { await click(`#tree [data-tsec="other"] > summary`); await sleep(80); }
+  ok(!!(await run(`!!document.querySelector('#tree [data-tsec="other"] [data-view-group="ceiling"]')?.getClientRects().length`)), "K10.a: the tree lists ceiling plans (under Other views), seen");
 
   // ---- K10.b a section and an elevation
   await click(`[data-level="${await S(`bimTest.M.levels(p)[0].id`)}"]`); await sleep(80);
@@ -37,6 +40,8 @@ await check("views", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   await tool("section"); await at(-100, 200); await at(600, 200);
   const sec = await S(`p.views.find(v => v.kind === "section").id`);
   ok(!!sec, "K10.b: a section drawn in the plan");
+  ok((await S(`S.view`)) === sec && (await S(`S.tool`)) === "select", "K10.b: the section opens in its tab and Select comes back");
+  await click(`[data-level="${await S(`bimTest.M.levels(p)[0].id`)}"]`); await sleep(80);
   ok(await run(`!!document.querySelector('#plan-svg [data-id="${sec}"].marker')`), "K10.b: its line is in the plan");
   await tool("select");
   await click(`[data-open-view="${sec}"]`); await sleep(150);
@@ -77,14 +82,14 @@ await check("views", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   ok((await S(`S.view`)) === det && (await run(`document.querySelectorAll('#plan-svg .ly-cut path').length`)) > 0, "K10.c: the detail callout opens as a plan of its box");
 
   // ---- K10.e the default 3D view with a section box
-  await click(`[data-view="both"]`); await sleep(80);
+  await pip(true); await sleep(80);
   await run(`(() => { const c = document.querySelector('#props input[data-key="box3d-on"]'); c.click(); })()`); await sleep(100);
   await type(`#props input[data-key="box3d-hi2"]`, "1,5");
   ok((await S(`VM.view(p, S.view3d).box3d.on`)) && (await S(`VM.view(p, S.view3d).box3d.hi[2]`)) === 150 && (await run(`document.querySelector("#view3d").dataset.box`)) === "on", "K10.e: the default 3D view gets a section box, its top at 1.5 m");
   await shot("box");
 
-  // ---- K10.f a camera
-  await click(`[data-view="plan"]`); await sleep(80);
+  // ---- K10.f a camera (the 3D window stays open: the camera's view is drawn there)
+  await pip(true); await sleep(80);
   await click(`[data-level="${await S(`bimTest.M.levels(p)[0].id`)}"]`); await sleep(80);
   await view(250, 200, 0.4);
   await tool("camera"); await at(-400, -400); await at(250, 200);

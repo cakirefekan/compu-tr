@@ -53,12 +53,12 @@ Bir elemanı iki ayrı biçimde kaydıracak bir değişiklik reddedilir ve hiçb
 | başvuru kaldırmak | **Uzatma çizgileri** › **Sil** |
 | başka bir eleman | **Uzatma çizgileri** › **Taşı** ya da uzatma çizgisinin ortasındaki daireyi başka bir başvuruya sürükleyin |
 | duvarın ekseni ya da yüzü | uzatma çizgisi taşınırken Tab ya da dairesine tıklamak: eksen → iç yüz → dış yüz (özelliklerde **çevir** de) |
-| yazının yeri | bir parçanın yazısının altındaki kareyi sürükleyin; özelliklerde **Ölçü yazılarını yerine koy**; gösterge çizgisi çizilmez |
+| yazının yeri | bir parçanın yazısının altındaki kareyi sürükleyin; özelliklerde **Ölçü yazılarını yerine koy**; ok çizgisi çizilmez |
 
 
 ## Ayrıntı öğeleri (hepsi bir görünüme aittir)
 
-| Öğe | Tip parametreleri | Örnek |
+| Öğe | Tipin değerleri | Örnek |
 |---|---|---|
 | Çizgi | weight, dash, renk (tipler İnce, Orta, Kalın, Kesikli) | bir doğru, yay ya da daire |
 | Taralı alan | desen (dolu, diyagonal, çapraz, nokta, yok), masking, weight, renk | kapalı ilmekler; alan (salt okunur) |

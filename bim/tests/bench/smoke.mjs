@@ -13,9 +13,9 @@
 import { check } from "./kit.mjs";
 import { stepProblems, parseStep } from "../step.mjs";
 
-await check("smoke", async ({ run, ok, shot, click, at, key, type, st, tool, mode, ids, val, box, mod }) => {
+await check("smoke", async ({ pip, run, ok, shot, click, at, key, type, st, tool, mode, ids, val, box, mod }) => {
   ok(await run(`document.documentElement.dataset.core`) === "ok " + "0.1.0" || (await run(`document.documentElement.dataset.core`)).startsWith("ok "), "its core check", await run(`document.documentElement.dataset.core`));
-  ok(await run(`document.querySelector('[data-tool="wall"]').textContent`) === "Duvar", "Turkish by default");
+  ok(await run(`document.querySelector('[data-tool="wall"] .nm').textContent`) === "Duvar", "Turkish by default");
   ok(await run(`!!document.querySelector("#view3d canvas")`), "a 3D view");
   const [L0, L1] = await run(`bimTest.M.levels(bimTest.project()).map(l => l.id)`);
 
@@ -91,6 +91,7 @@ await check("smoke", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   await click(`#type-editor [data-act="apply"]`);
   const widths = await run(`bimTest.project().elements.filter(e => e.type === "${typeId}").map(e => bimTest.ev().values(e.id).width)`);
   ok(widths.every(w => Math.abs(w - (width0 + 6)) < 1e-6), "every wall of the type is 6 cm thicker", JSON.stringify(widths));
+  await pip(true);   // (the 3D view is drawn while it is seen: here in the 3D window)
   const thick3d = await run(`(() => { let lo = Infinity, hi = -Infinity; for (const m of bimTest.view.world.children) if (m.isMesh && m.userData.id === "${host}") { const a = m.geometry.attributes.position.array; for (let i = 1; i < a.length; i += 3) { lo = Math.min(lo, a[i]); hi = Math.max(hi, a[i]); } } return hi - lo; })()`);
   ok(Math.abs(thick3d - (width0 + 6)) < 0.5, "and so is it in the 3D view", thick3d);
   ok((await run(`document.querySelector('[data-block="type"] [data-share]').dataset.share`)) === "8", "the type block says 8 elements share it");
@@ -150,7 +151,7 @@ await check("smoke", async ({ run, ok, shot, click, at, key, type, st, tool, mod
   const before = await st();
   await click(`[data-lang="en"]`);
   const after = await st();
-  ok(after.lang === "en" && (await run(`document.querySelector('[data-tool="wall"]').textContent`)) === "Wall", "English");
+  ok(after.lang === "en" && (await run(`document.querySelector('[data-tool="wall"] .nm').textContent`)) === "Wall", "English");
   ok(JSON.stringify({ ...before, lang: 0 }) === JSON.stringify({ ...after, lang: 0 }), "the project, selection, level, tool and history are kept", JSON.stringify(after));
   ok((await run(`document.querySelector('[data-block="instance"] [data-key="area"] .lbl').textContent`)) === "Area", "the parameter labels are English");
   ok((await run(`document.querySelector('[data-block="instance"] [data-key="area"] input').value`)) === want.toFixed(2), "with a decimal point");

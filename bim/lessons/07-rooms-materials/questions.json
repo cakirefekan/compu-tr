@@ -17,19 +17,19 @@
      "Mahali sınırlar'ı kapalı bir duvar",
      "Bir döşeme",
      "Bir kat seviyesi",
-     "Ayırma çizgisi"
+     "Mahal sınırı"
     ],
     "en": [
      "A wall with Bounds rooms cleared",
      "A floor",
      "A level",
-     "Separation line"
+     "Room boundary"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Sınırın yerinde mahal sınırlayan bir eleman yoksa bir mahal ayırma çizgisi çizilir: gövdesi olmayan bir sınır.",
-    "en": "Where no room-bounding element stands at the boundary, a room separation line is drawn: a boundary without a body."
+    "tr": "Sınırın yerinde mahal sınırlayan bir eleman yoksa bir mahal sınırı çizilir: gövdesi olmayan bir sınır.",
+    "en": "Where no room-bounding element stands at the boundary, a room boundary is drawn: a boundary without a body."
    },
    "map": "behaviour-map.md §6"
   },
@@ -37,8 +37,8 @@
    "id": "L07-02",
    "objective": "K07.d",
    "q": {
-    "tr": "Alanda zaten bir mahal varken içinden geçen bir ayırma çizgisi çiziyorsunuz. Mahale ne olur?",
-    "en": "A room already exists in the space and you draw a separation line across it. What happens to the room?"
+    "tr": "Alanda zaten bir mahal varken içinden geçen bir mahal sınırı çiziyorsunuz. Mahale ne olur?",
+    "en": "A room already exists in the space and you draw a room boundary across it. What happens to the room?"
    },
    "options": {
     "tr": [
@@ -65,8 +65,8 @@
    "id": "L07-03",
    "objective": "K07.d",
    "q": {
-    "tr": "Araç bir mahal ayırma çizgisini IFC dosyasına nasıl yazar?",
-    "en": "How does the tool write a room separation line to the IFC file?"
+    "tr": "Araç bir mahal sınırıni IFC dosyasına nasıl yazar?",
+    "en": "How does the tool write a room boundary to the IFC file?"
    },
    "options": {
     "tr": [
@@ -98,13 +98,13 @@
    },
    "options": {
     "tr": [
-     "Açıklık boyunca bir ayırma çizgisi",
+     "Açıklık boyunca bir mahal sınırı",
      "İki mahal arasındaki duvarları silmek",
      "Ayrı kalsınlar diye mahalleri yeniden numaralamak",
      "Açıklığa projeye özgü bir aile koymak"
     ],
     "en": [
-     "A separation line across the gap",
+     "A room boundary across the gap",
      "Delete the walls between the two rooms",
      "Renumber the rooms so they stay apart",
      "Put a one-off family into the gap"
@@ -112,8 +112,8 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Ayırma çizgisi sınırı duvarın olmadığı yerde kapatır; iki mahal ayrı alanlarını alır.",
-    "en": "A separation line closes the boundary where there is no wall; the two rooms get their own areas."
+    "tr": "Mahal sınırı sınırı duvarın olmadığı yerde kapatır; iki mahal ayrı alanlarını alır.",
+    "en": "A room boundary closes the boundary where there is no wall; the two rooms get their own areas."
    },
    "map": "behaviour-map.md §6"
   },
@@ -121,8 +121,8 @@
    "id": "L07-05",
    "objective": "K07.d",
    "q": {
-    "tr": "Bir mahal ayırma çizgisi alan hesabında nasıl davranır?",
-    "en": "How does a room separation line behave when areas are worked out?"
+    "tr": "Bir mahal sınırı alan hesabında nasıl davranır?",
+    "en": "How does a room boundary behave when areas are worked out?"
    },
    "options": {
     "tr": [
@@ -149,18 +149,18 @@
    "id": "L07-06",
    "objective": "K07.d",
    "q": {
-    "tr": "Araçta bir mahal ayırma çizgisi nasıl çizilir?",
-    "en": "In the tool, how is a room separation line drawn?"
+    "tr": "Araçta bir mahal sınırı nasıl çizilir?",
+    "en": "In the tool, how is a room boundary drawn?"
    },
    "options": {
     "tr": [
-     "Ayırma çizgisi aracıyla, iki tıkla",
+     "Mahal sınırı aracıyla, iki tıkla",
      "Bir duvar çizip kalınlığını sıfır yaparak",
      "Mahal aracında bir köşe ekleyerek",
      "Katlar ve akslar penceresinde bir satırla"
     ],
     "en": [
-     "With the Separation line tool, two clicks",
+     "With the Room boundary tool, two clicks",
      "Draw a wall, then set its thickness to zero",
      "Add a corner with the Room tool",
      "With a row in the Levels and grids window"
@@ -168,8 +168,8 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Ayırma çizgisi planın seviyesinde iki tıkla çizilir; uçları Biçim bloğunda Başlangıç ve Bitiş olarak yazılabilir.",
-    "en": "A separation line is drawn on the plan's level with two clicks; its ends can be typed in the Shape block as Start and End."
+    "tr": "Mahal sınırı planın seviyesinde iki tıkla çizilir; uçları Biçim bloğunda Başlangıç ve Bitiş olarak yazılabilir.",
+    "en": "A room boundary is drawn on the plan's level with two clicks; its ends can be typed in the Shape block as Start and End."
    },
    "map": "behaviour-map.md §6"
   },
@@ -182,13 +182,13 @@
    },
    "options": {
     "tr": [
-     "Seçili duvarın Örnek parametreleri'nde",
+     "Seçili duvarın Bu elemanın değerleri'nde",
      "Duvar kategorisinin genel bir ayarında",
      "O yandaki mahalin kendi özelliklerinde",
      "Tip düzenleyicide, Katmanlar'da"
     ],
     "en": [
-     "In the selected wall's Instance parameters",
+     "In the selected wall's This element's values",
      "In a general setting of the wall category",
      "In the properties of the room on that side",
      "In the Type editor's Layers, on that row"
@@ -280,8 +280,8 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Proje ağacının Malzemeler bölümünde bir malzeme çoğaltılır (yeni, tek bir ad), yeniden adlandırılır ve rengi değiştirilir.",
-    "en": "Under Materials in the project tree a material is duplicated (a new, unique name), renamed and given another colour."
+    "tr": "Proje panelinin Malzemeler bölümünde bir malzeme çoğaltılır (yeni, tek bir ad), yeniden adlandırılır ve rengi değiştirilir.",
+    "en": "Under Materials in the Project panel a material is duplicated (a new, unique name), renamed and given another colour."
    },
    "map": "behaviour-map.md §7"
   },
@@ -322,22 +322,22 @@
    },
    "options": {
     "tr": [
-     "Kapıyı seçip Örnek parametreleri'nde",
-     "Tip düzenleyicinin Tip parametreleri'nde",
+     "Kapıyı seçip Bu elemanın değerleri'nde",
+     "Tip düzenleyicinin Tipin değerleri'nde",
      "Bir duvar tipinin Katmanlar tablosunda",
      "Proje özelliklerinde, bütün kapılar için"
     ],
     "en": [
-     "Select the door: its Instance parameters",
-     "In the Type editor's Type parameters",
+     "Select the door: its This element's values",
+     "In the Type editor's The type's values",
      "In a wall type's Layers table",
      "In the project's properties, for all doors"
     ]
    },
    "answer": 0,
    "why": {
-    "tr": "Örnek parametresi seçili elemanın Örnek parametreleri bloğundadır; her kapı kendi malzemesini taşır, gövde ve IFC onu kullanır.",
-    "en": "An instance parameter is in the selected element's Instance parameters block; each door carries its own material, used by its body and the IFC."
+    "tr": "Örnek parametresi seçili elemanın Bu elemanın değerleri bloğundadır; her kapı kendi malzemesini taşır, gövde ve IFC onu kullanır.",
+    "en": "An instance parameter is in the selected element's This element's values block; each door carries its own material, used by its body and the IFC."
    },
    "map": "behaviour-map.md §7"
   },
@@ -375,20 +375,20 @@
    "objective": "K07.d",
    "scenario": true,
    "q": {
-    "tr": "Senaryo: açık planlı 10 × 6 m'lik bir alanı 6 m'den salon ve mutfak olarak ikiye ayırdınız. Sonra ayırma çizgisini 50 cm sola taşıyorsunuz. Ne olur?",
-    "en": "Scenario: you split an open 10 × 6 m space at 6 m into a living room and a kitchen. Then you move the separation line 50 cm to the left. What happens?"
+    "tr": "Senaryo: açık planlı 10 × 6 m'lik bir alanı 6 m'den salon ve mutfak olarak ikiye ayırdınız. Sonra mahal sınırını 50 cm sola taşıyorsunuz. Ne olur?",
+    "en": "Scenario: you split an open 10 × 6 m space at 6 m into a living room and a kitchen. Then you move the room boundary 50 cm to the left. What happens?"
    },
    "options": {
     "tr": [
      "Yalnız salonun alanı değişir",
      "İki mahal de silinir, yeniden yerleştirilmeli",
-     "Hiçbir şey; ayırma çizgisi taşınamaz",
+     "Hiçbir şey; mahal sınırı taşınamaz",
      "İki alan da değişir; ad ve numara kalır"
     ],
     "en": [
      "Only the living room's area changes",
      "Both rooms are deleted and must be placed again",
-     "Nothing; a separation line cannot be moved",
+     "Nothing; a room boundary cannot be moved",
      "Both areas change; names and numbers stay"
     ]
    },

@@ -19,8 +19,8 @@ Araç için tarifler. Nedeni: 4-aciklama.md. Her özellik:
 
 ## Bir kesit
 
-Bir planda (ya da kesitte, görünüşte): **Kesit** › başa tıklayın › sona tıklayın. Derinlik için çizgiye tıklayıp
-kutusunun uzak kenarındaki yuvarlak tutamağı sürükleyin. Açmak için başına çift tıklayın.
+Bir planda (ya da kesitte, görünüşte): **Kesit** › başa tıklayın › sona tıklayın: kesit kendi sekmesinde açılır. Derinlik
+için plana dönüp çizgiye tıklayın, kutusunun uzak kenarındaki yuvarlak tutamağı sürükleyin. Yeniden açmak için sekmesine ya da başına çift tıklayın.
 
 ## Bir görünüş
 
@@ -50,7 +50,7 @@ Bir planda: **Kamera** › göze tıklayın › hedefe tıklayın. Dik izdüşü
 
 ## Bir görünümün yalnız bir parçasını göstermek
 
-Görünüm şeridi › **Kırp** ve **Çerçeve** › kutunun kenarına tıklayın › köşelerini sürükleyin. Bir payın dışındaki
+Görünüm çipi › **Kırp** ve **Çerçeve** › kutunun kenarına tıklayın › köşelerini sürükleyin. Bir payın dışındaki
 notları düşürmek için **Not kırpması** (görünüm özellikleri).
 
 ## Bir görünümü kopyalamak
@@ -60,4 +60,4 @@ Ağaç › görünümün menüsü › **Kopyala (yalnız görünüm)** (notsuz),
 
 ## Görünümleri basmak
 
-**PDF** › görünümleri işaretleyin › **PDF indir**.
+**Dosya menüsü** › **Görünümleri PDF indir…** › görünümleri işaretleyin › **PDF indir**.

@@ -6,13 +6,13 @@
 import { check, sleep } from "./kit.mjs";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); s.dispatchEvent(new Event("input", { bubbles: true })); })()`;
-await check("schedules", async ({ run, ok, shot, click, at, key, type, tool, mode, ids }) => {
+await check("schedules", async ({ pip, run, ok, shot, click, at, key, type, tool, mode, ids }) => {
   const S = (js) => run(`(() => { const { S, VM, M, SC, project, ev } = bimTest, p = project(); return ${js}; })()`);
   const view = async (cx, cy, k) => { await run(`(() => { const v = bimTest.plan.view; v.cx = ${cx}; v.cy = ${cy}; v.k = ${k}; bimTest.plan.redraw(); })()`); await sleep(30); };
   const cells = () => run(`[...document.querySelectorAll('#schedule table.sch tbody tr')].map(tr => [...tr.children].map(td => td.querySelector("input") ? td.querySelector("input").value : td.textContent))`);
   const heads = () => run(`[...document.querySelectorAll('#schedule table.sch thead th')].map(th => th.textContent)`);
   await run(`window.prompt = (q, d) => d; window.confirm = () => true;`);
-  await click(`[data-view="plan"]`); await sleep(80);
+  await pip(false); await sleep(80);
   await view(400, 300, 0.5);
   // walls, four doors of two types, three windows
   await tool("wall"); await mode("rect"); await at(0, 0); await at(800, 600);

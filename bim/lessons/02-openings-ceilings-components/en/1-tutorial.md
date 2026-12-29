@@ -21,7 +21,7 @@ You need: a browser tab with bim.compu.tr. Lesson 01 helps but is not required. 
 
 ## 1. The room: four walls with one rectangle
 
-1. **New**. With nothing selected, set **Project name** to `L02 Room` and **Length unit** to **cm**.
+1. **File menu** › **New project**; then **File menu** › **Project information…**: **Project name** `L02 Room`, **Length unit** **cm**, **OK**.
 2. In the **Level 0** plan choose **Wall**, the **Rectangle** mode and the type **Basic wall: Brick 19 + plaster
    2+2** (23 cm). Click (0, 0), then the opposite corner (800, 600). The status bar shows where the pointer is; clicks
    snap to 5 cm.
@@ -43,10 +43,10 @@ You now have a floor at ±0 and one at +300, both of them in the way of the shaf
 
 ## 3. A hole in a wall
 
-1. Back to the **Level 0** plan. Choose **Opening** in the tool strip and move over the south wall (the one along
+1. Back to the **Level 0** plan. Choose **Opening** in **All** (at the bottom of the left rail) and move over the south wall (the one along
    y = 0): an outline shows where the hole will go. Click near (200, 0).
-2. The opening is selected. In its **Instance parameters** set **Width** to 100, **Height** to 120 and **Sill height**
-   to 90. Look at it in **3D**: a hole from 90 to 210 cm. Its place along the wall is in the **Shape** block:
+2. The opening is selected. In its **This element's values** set **Width** to 100, **Height** to 120 and **Sill height**
+   to 90. Look at it in **3D**: a hole from 90 to 210 cm. Its place along the wall is in the **Shape** group:
    set **Along the wall** (its centre's distance from the wall's start) to `200`.
 3. Select the south wall: its **Area** went from 24.00 to **22.80 m²**. The opening is hosted by the wall; it cuts the
    wall and nothing fills it.
@@ -58,7 +58,7 @@ Break it on purpose: set the opening's **Height** to 250. The warning says "The 
 
 1. In the **Level 0** plan choose **Shaft**, the **Rectangle** mode, and click (500, 400) and (600, 500): a 1 × 1 m
    shaft.
-2. The shaft is selected. Read its **Instance parameters**: **Base level** **Level 0**, **Base offset** −50, **Top
+2. The shaft is selected. Read its **This element's values**: **Base level** **Level 0**, **Base offset** −50, **Top
    level** **Level 1**, **Top offset** 0. It reaches from 50 cm under ±0 up to +300.
 3. Select the two floors one after the other: the lower one's **Area** is now about 50.27 m², the upper one's 47.00
    m². One shaft cut both, because both lie between its base and its top.
@@ -82,9 +82,9 @@ Find the limits:
 4. Set the shaft's **Top offset** to −50 (top at +250): the ceiling is whole again (44.83 m²), and so is the upper
    floor. Set it back to 0: both are cut again.
 
-An automatic ceiling looks only at walls. Try it: choose **Separation line** and draw a line across the room from
+An automatic ceiling looks only at walls. Try it: choose **Room boundary** and draw a line across the room from
 (400, 0) to (400, 600); then select the ceiling, **Delete** it, and place it again with **From a room (click)**,
-clicking left of the line. The ceiling still fills the whole room: a room separation line divides rooms, not ceilings. Delete the separation line.
+clicking left of the line. The ceiling still fills the whole room: a room boundary divides rooms, not ceilings. Delete the room boundary.
 
 The other way is a sketch: the same **Ceiling** tool with **Rectangle** or **Polygon**, for a ceiling that covers only
 part of a room (3-reference.md).
@@ -93,20 +93,20 @@ part of a room (3-reference.md).
 
 1. In the **Level 0** plan choose **Component**. The first time, the tool loads the **Table** family from its library
    by itself; the **Type** selector shows **Table: 160 × 80 cm**. Click (300, 300).
-2. In the table's **Instance parameters** set **Rotation** to 90. **Level** is **Level 0**, **Offset** 0: the table
+2. In the table's **This element's values** set **Rotation** to 90. **Level** is **Level 0**, **Offset** 0: the table
    stands on the level.
-3. Load a second family: in the project tree, under **Library (load)**, click **Component: Box**. It moves up into
+3. Load a second family: in the Project panel, under **Families and types** › **Load from library…**, click **Component: Box**. It moves up into
    **Families and types**.
 4. Click **Level 1** under **Floor plans**, choose **Component**, the type **Box: 60 × 60 cm**, and click (200, 200).
    The box stands on Level 1 (**Level** **Level 1**).
 5. Try **Offset**: 40 lifts the box 40 cm above its level (see it in **3D**). Set it back to 0.
 
-A component is a loadable family placed freely on a level; nothing hosts it. Its size is in its type (**Type
-parameters**: **Width**, **Depth**, **Height**), its place in its instance (**Level**, **Offset**, **Rotation**).
+A component is a loadable family placed freely on a level; nothing hosts it. Its size is in its type (**The type's
+values**: **Width**, **Depth**, **Height**), its place in its instance (**Level**, **Offset**, **Rotation**).
 
 ## 7. Save and export IFC4
 
-**Save**, then **Download IFC**. In the IFC4 file: the opening as an IfcOpeningElement that voids the south wall and
+**File menu** › **Save to file**, then **File menu** › **Download IFC**. In the IFC4 file: the opening as an IfcOpeningElement that voids the south wall and
 is filled by nothing; the shaft as one IfcOpeningElement for each element it cuts (two floors and the ceiling); the
 ceiling as an IfcCovering of kind CEILING; the table and the box as IfcFurniture, each in its own storey. Drop the file on
 the lesson file check page (`app/check/?lesson=02`): it looks for exactly these and lists what does not match yet
@@ -114,7 +114,7 @@ the lesson file check page (`app/check/?lesson=02`): it looks for exactly these 
 
 ## 8. Practice: arcs and keys (a new project, not exported)
 
-**Save** this room first. Then **New**: an empty project for practice.
+**File menu** › **Save to file** this room first. Then **New project**: an empty project for practice.
 
 1. Choose **Wall**, the **Line** mode, and tick **Arc**. Click (0, 0), then (400, 0): the arc's start and end. Move
    the pointer up: the preview bends toward it. Click (200, 100): the arc passes through that point. The wall is one
@@ -130,7 +130,7 @@ the lesson file check page (`app/check/?lesson=02`): it looks for exactly these 
 5. Choose **Select**, point at one of the curved walls and press Tab: the walls joined to it are highlighted as a
    chain. Click: all of them are selected. Press Esc.
 6. Select one straight wall and tap the Space bar: it flips about its location line.
-7. Press **Keys** to see every key the tool uses. Alt and PageUp have no job in this tool.
+7. Press **Help** › **Shortcuts** to see every key the tool uses. Alt and PageUp have no job in this tool.
 
 ## What you learned
 

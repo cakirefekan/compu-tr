@@ -7,7 +7,7 @@
 // a room placed without its tag, Space flipping the selected wall, and the keys listed in their dialog.
 import { check, sleep } from "./kit.mjs";
 
-await check("editing", async ({ run, send, ok, shot, click, at, st, tool, mode, ids, val, mod }) => {
+await check("editing", async ({ pip, run, send, ok, shot, click, at, st, tool, mode, ids, val, mod }) => {
   const el = (id) => run(`JSON.parse(JSON.stringify(bimTest.project().elements.find(e => e.id === ${JSON.stringify(id)})))`);
   const scr = (x, y) => run(`bimTest.plan.toScreen([${x}, ${y}])`);
   const move = async (x, y, modifiers = 0, buttons = 0) => { const q = await scr(x, y); await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: q.x, y: q.y, modifiers, buttons }); await sleep(30); };
@@ -28,7 +28,7 @@ await check("editing", async ({ run, send, ok, shot, click, at, st, tool, mode, 
   const view = async (cx, cy, k) => { await run(`(() => { const v = bimTest.plan.view; v.cx = ${cx}; v.cy = ${cy}; v.k = ${k}; bimTest.plan.redraw(); })()`); await sleep(30); };
   const near = (a, b, tol = 0.01) => Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol;
 
-  await click(`[data-view="plan"]`); await sleep(100);
+  await pip(false); await sleep(100);
   await view(500, 300, 0.4);
   // ---- grids A (x = 0), B (x = 1000), 1 (y = 0), 2 (y = 600); walls round 0..800 x 0..500 (rectangle)
   await tool("grid");
@@ -66,7 +66,7 @@ await check("editing", async ({ run, send, ok, shot, click, at, st, tool, mode, 
   await view(1600, 200, 0.4);
   // ---- a start-end-radius arc: a curved wall (start, end, a point it passes through)
   await tool("wall"); await mode("line");
-  await run(`(() => { const c = document.querySelector('#tool-options input[data-key="arc"]'); c.click(); })()`);
+  await run(`(() => { const c = document.querySelector('#menu-opt input[data-key="arc"]'); c.click(); })()`);
   ok(await run(`bimTest.S.arc === true`), "the Arc box is on the wall tool");
   const before = (await ids("wall")).length;
   await at(1200, 0); await at(1200, 400);
@@ -82,13 +82,13 @@ await check("editing", async ({ run, send, ok, shot, click, at, st, tool, mode, 
   await press("Escape", "Escape", 27); await press("Escape", "Escape", 27);
   // a floor in polygon mode: two lines, then an arc with a typed radius (2.5 m) closing back to the start
   await tool("floor"); await mode("poly");
-  await run(`(() => { const c = document.querySelector('#tool-options input[data-key="arc"]'); if (!c.checked) c.click(); c.click(); })()`);
+  await run(`(() => { const c = document.querySelector('#menu-opt input[data-key="arc"]'); if (!c.checked) c.click(); c.click(); })()`);
   await at(1600, 0); await at(2000, 0); await at(2000, 400);
-  await run(`(() => { const c = document.querySelector('#tool-options input[data-key="arc"]'); c.click(); })()`);
+  await run(`(() => { const c = document.querySelector('#menu-opt input[data-key="arc"]'); c.click(); })()`);
   await at(1600, 400);
   await move(1750, 550);
   await typeKeys("2.5"); await press("Enter", "Enter", 13, 0, "\r");
-  await run(`(() => { const c = document.querySelector('#tool-options input[data-key="arc"]'); c.click(); })()`);
+  await run(`(() => { const c = document.querySelector('#menu-opt input[data-key="arc"]'); c.click(); })()`);
   await press("Enter", "Enter", 13, 0, "\r");
   const fl = (await ids("floor"))[0];
   const F = fl ? await el(fl) : null;

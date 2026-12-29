@@ -29,9 +29,8 @@ gives):
 ## The tool and this lesson
 
 - View display is on the interface: view properties (scale, detail level, style, crop, view range, underlay, far clip,
-  view template), the view strip (scale, detail, style, crop, temporary hide/isolate, show hidden), Visibility and
-  graphics…, the "In this view" block, the template editor (Templates…) with Include. bim/tests/bench/lessons-p2a-tutorials.mjs
+  view template), the view chip (scale, detail, style, crop, temporary hide/isolate, show hidden), Visibility and lines…, the "In this view" block, the template editor (Templates…) with Include. bim/tests/bench/lessons-p2a-tutorials.mjs
   follows this tutorial's main steps.
-- Where the lesson follows the tool: a template is made from the tree's view menu or the view's properties and edited in
+- Where the lesson follows the tool: a template is made from the Project panel's view menu or the view's properties and edited in
   Templates…; it is assigned or applied once from the view's View template rows.
 - The PDF does not show temporary states (the tool's rule, behaviour-map.md §17).

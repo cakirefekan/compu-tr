@@ -39,7 +39,7 @@ a few more types; the gain is that a schedule of types tells you every material 
 
 A room is defined by where people are, not by what stands around them. Usually walls draw that line. But a living room
 and a kitchen in one open space are still two rooms: they have different names, uses, finishes, perhaps different
-requirements. The room separation line is the tool for that: a boundary without a body. A dining area within a living room is
+requirements. The room boundary is the tool for that: a boundary without a body. A dining area within a living room is
 another example.
 
 Because it has no thickness, the line splits the space exactly: the two rooms add up to the room there was before.
@@ -48,6 +48,6 @@ because it has no body, IFC has nothing to write for it in this tool: what it ch
 
 ## Why a line and not a thin wall
 
-A "wall" of zero thickness would be counted as a wall: in quantities, in IFC, in a model checker. A separation line
+A "wall" of zero thickness would be counted as a wall: in quantities, in IFC, in a model checker. A room boundary
 does none of that. It bounds rooms and nothing else, which is why it has no **Bounds rooms** switch: bounding rooms is
 all it does.

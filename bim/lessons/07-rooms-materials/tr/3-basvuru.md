@@ -2,13 +2,13 @@
 lesson: 07-rooms-materials
 kind: reference
 lang: tr
-title: "Başvuru: malzeme parametreleri, katmanlar, mahal ayırma çizgileri"
+title: "Başvuru: malzeme parametreleri, katmanlar, mahal sınırları"
 objectives: [K12.d, K07.d, K12.b]
 minutes: 10
 tool: bim.compu.tr
 ---
 
-# Başvuru: malzeme parametreleri, katmanlar, mahal ayırma çizgileri
+# Başvuru: malzeme parametreleri, katmanlar, mahal sınırları
 
 (T) tip, (Ö) örnek.
 
@@ -19,10 +19,10 @@ tool: bim.compu.tr
 | duvar, döşeme, asma tavan, çatı | tipin **Katmanlar**'ında her katmanın malzemesi | T |
 | kapı | Malzeme (kasa ve kanat) | T |
 | pencere | Cam malzemesi, Kasa malzemesi | T |
-| kolon, donatı | Malzeme | T |
+| kolon, bileşen | Malzeme | T |
 | merdiven, rampa, korkuluk | Malzeme | T |
 
-Hazır malzeme parametreleri ilk olarak tip parametresidir. Yüklenebilir bir ailede (kapı, pencere, kolon, donatı)
+Hazır malzeme parametreleri ilk olarak tip parametresidir. Yüklenebilir bir ailede (kapı, pencere, kolon, bileşen)
 malzeme parametresinin **Tip / örnek**'i **Aile parametreleri ve formüller** sekmesinde örneğe çevrilebilir: o zaman
 her elemanın kendi malzemesi olur, gövde ve IFC onu kullanır. **Malzeme** türünde yeni bir aile parametresi ise yalnız
 bir değer taşır (IFC'ye `compu_Parameters` içinde yazılır): gövdenin malzemesini ya da IFC malzemesini değiştirmez.
@@ -30,17 +30,17 @@ bir değer taşır (IFC'ye `compu_Parameters` içinde yazılır): gövdenin malz
 ## Projenin malzemeleri
 
 Beton, Tuğla, Sıva, Şap, Ahşap, Cam, Çelik, Yalıtım, Alçı levha (her biri bir renkle). Yüklenebilir bir aile
-yüklenirken malzemelerini getirir; projede zaten olan bir malzeme yeniden kullanılır. Proje ağacının
+yüklenirken malzemelerini getirir; projede zaten olan bir malzeme yeniden kullanılır. Proje panelinin
 **Malzemeler** bölümünde bir malzeme çoğaltılabilir (yeni, tek bir ad ve aynı renk), yeniden adlandırılabilir ve başka
 bir renk alabilir.
 
-## Mahal ayırma çizgisi
+## Mahal sınırı
 
 | | |
 |---|---|
-| Nasıl yapılır | **Ayırma çizgisi**: iki tıklama |
+| Nasıl yapılır | **Mahal sınırı**: iki tıklama |
 | Parametreler | **Seviye** (Ö): planın seviyesi |
-| Biçim | **Biçim** bloğunda **Başlangıç**, **Bitiş** (x, y) |
+| Biçim | **Biçim** grubunda **Başlangıç**, **Bitiş** (x, y) |
 | Sınırlar | kendi seviyesindeki mahalleri, her zaman (**Mahali sınırlar** anahtarı yoktur) |
 | Plan | kesik bir çizgi |
 | IFC | yazılmaz; etkisini mahallerin alanları taşır |
@@ -48,7 +48,7 @@ bir renk alabilir.
 ## Mahaller ve aldıkları alan
 
 Mahalin sınırı, noktasının çevresindeki, mahali sınırlayan duvarların bitmiş yüzlerinden, mahali sınırlayan
-kolonların dış çizgilerinden ve kendi seviyesindeki ayırma çizgilerinden oluşan en küçük kapalı döngüdür. Duvarlar
+kolonların dış çizgilerinden ve kendi seviyesindeki mahal sınırlarından oluşan en küçük kapalı döngüdür. Duvarlar
 eksenlerinde, çizgi x = 600'de ve duvarlar 23 cm (her yana 11,5 cm) iken:
 
 | Mahal | Genişlik | Derinlik | Alan |

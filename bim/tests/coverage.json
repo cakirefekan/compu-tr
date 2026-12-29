@@ -160,7 +160,8 @@
   "bench/tools.mjs#moved 50 cm",
   "bench/tools.mjs#copied",
   "bench/tools.mjs#rotated 90°",
-  "bench/close.mjs#Rotate: 45 typed after the centre turns the column 45°"
+  "bench/close.mjs#Rotate: 45 typed after the centre turns the column 45°",
+  "bench/context.mjs#T: Move, and the tool's options take the slot"
  ],
  "K09.a": [
   "model.test.mjs#grids and levels",
@@ -188,7 +189,8 @@
   "model.test.mjs#typeEditAllInstances",
   "cycles.test.mjs#order is stable and values follow",
   "bench/smoke.mjs#a type duplicated with its name",
-  "bench/smoke.mjs#every wall of the type is 6 cm thicker"
+  "bench/smoke.mjs#every wall of the type is 6 cm thicker",
+  "bench/context.mjs#the bar's Type changes the wall's type"
  ],
  "K12.d": [
   "model.test.mjs#materials",
@@ -541,7 +543,8 @@
   "sheets-review.test.mjs#P2: sheet parts are not copied",
   "sheets-review.test.mjs#P1: removing a placed schedule keeps the file valid",
   "bench/sheets.mjs#review P2: Ctrl+C on a viewport: nothing copied, a notice says why",
-  "bench/sheets.mjs#review P1: after a reload the kept project opens with its sheets"
+  "bench/sheets.mjs#review P1: after a reload the kept project opens with its sheets",
+  "bench/context.mjs#New sheet › View to put on it: the sheet opens with that view on the paper"
  ],
  "K18.b": [
   "titleblock.test.mjs#labelValue for sheet and project fields; a project field on every sheet",

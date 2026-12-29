@@ -21,7 +21,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dak
 
 ## 1. Ev
 
-1. **Yeni**. **Proje adı**'nı `L03 Beşik`, **Uzunluk birimi**'ni **cm** yapın.
+1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L03 Beşik`, **Uzunluk birimi** **cm**, **Tamam**.
 2. **Kat 0** planında **Duvar**'ı, **Dikdörtgen**'i, **Duvar: Tuğla 19 + sıva 2+2** tipini (23 cm) seçip (0, 0) ile
    (800, 600)'e tıklayın. **Kat 0**'dan **Kat 1**'e (300 cm) dört duvar.
 3. **Döşeme**, **Duvarlardan**, **Döşeme: Betonarme 15 + şap** tipi; bir duvara tıklayın.
@@ -37,13 +37,13 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dak
    923 × 723 cm (duvarların dış yüzleri, 823 × 623, artı her yanda 50 cm), ve 66,73 m² ÷ cos 30° = 77,06 m².
 
 Saçağın nereden ölçüldüğünü deneyin: çatıyı **Geri al** (Ctrl+Z), **Duvarın çekirdeğine kadar uzat**'ı işaretleyin ve
-yine bir duvara tıklayın. Çatının **Biçim** bloğunda köşeler artık 811,5 ve −11,5 yerine 809,5 ve −9,5'te: kenarlar
+yine bir duvara tıklayın. Çatının **Biçim** grubunda köşeler artık 811,5 ve −11,5 yerine 809,5 ve −9,5'te: kenarlar
 duvarların çekirdeğinden (tuğla), 2 cm'lik sıvanın içinden başlar ve 50 cm'lik saçak oradan ölçülür. **Geri al**,
 kutuyu boşaltın ve bir duvara bir kez daha tıklayın.
 
 ## 3. Kırmadan beşiğe: eğim vermeyen kenarlar
 
-1. Çatıyı seçip **Biçim** bloğunu açın. Her satır bir köşedir; altında oradan başlayan kenar vardır: **Eğim verir**,
+1. Çatıyı seçip **Biçim** grubunu açın. Her satır bir köşedir; altında oradan başlayan kenar vardır: **Eğim verir**,
    **Eğim**, **Saçak**.
 2. İki kısa kenarı, doğudaki ve batıdaki 6 m'lik kenarları bulun: (811,5, −11,5) köşesinden başlayan ve (−11,5, 611,5)
    köşesinden başlayan kenar. İkisinde de **Eğim verir**'i kaldırın.
@@ -52,18 +52,18 @@ kutuyu boşaltın ve bir duvara bir kez daha tıklayın.
    eğimli.
 
 Her kenarın kendi eğimi ve saçağı vardır. Birini deneyin: güney kenarına ((−11,5, −11,5)'ten başlayan) 45 **Eğim**
-verip çatıya bakın, sonra 30'a geri alın. Çatının **Örnek parametreleri**'ndeki kendi **Eğim**'i, eğim veren bütün
+verip çatıya bakın, sonra 30'a geri alın. Çatının **Bu elemanın değerleri**'ndeki kendi **Eğim**'i, eğim veren bütün
 kenarları birden ayarlar.
 
 ## 4. Çatıya kadar duvarlar: üstü bağlamak
 
 Her alınlığın altında artık açık bir üçgen var: doğu ve batı duvarları 300 cm'de duruyor.
 
-1. Doğu duvarını (x = 800 boyunca) seçin. Parametrelerinin altında bir **Bağlantı** bloğu vardır.
+1. Doğu duvarını (x = 800 boyunca) seçin. **Bu elemanın değerleri**'nde **Bağlantılar** grubunu açın: en altında **Bağlantı** satırları vardır.
 2. **Üstü şuna bağlı**'da çatıyı seçin (**Çatı** ile başlayan tek seçenek). Duvar yükselir ve üstü çatının alt yüzünü
-   izler: **3B**'de üçgen kapandı. **Örnek parametreleri**'nde **Üstü bağlı** evet der, **Alan** 18,00'den yaklaşık
+   izler: **3B**'de üçgen kapandı. **Bu elemanın değerleri**'nde **Üstü bağlı** evet der, **Alan** 18,00'den yaklaşık
    **23,94 m²**'ye çıktı.
-3. Aynısını batı duvarıyla yapın. (Birkaç duvar bir kerede bağlanabilir: Shift ile seçip **Bağlantı** bloğunda çatıyı
+3. Aynısını batı duvarıyla yapın. (Birkaç duvar bir kerede bağlanabilir: Shift ile seçip **Bağlantılar** grubunda çatıyı
    bir kez seçin.)
 4. Kuzey ve güney duvarları 300 cm'de kalır (24,00 m²). Kuzey duvarının üstünü de çatıya bağlayıp bakın: yaklaşık
    312 cm'ye çıkar (24,99 m²). Çatı saçak ucunda, duvarın orta çizgisinin 61,5 cm dışında 300 cm'den başlar ve oradan
@@ -88,7 +88,7 @@ reddedilir ("Duvar yalnız bir döşemeye, tavana ya da çatıya bağlanır").
 
 ## 6. Kaydet ve IFC4 dışa aktar
 
-**Kaydet**, sonra **IFC indir**. Dosyada: çatı, biçimi GABLE_ROOF olan bir IfcRoof, iki çatı parçasından (IfcSlab,
+**Dosya menüsü** › **Dosyaya kaydet**, sonra **Dosya menüsü** › **IFC indir**. Dosyada: çatı, biçimi GABLE_ROOF olan bir IfcRoof, iki çatı parçasından (IfcSlab,
 ROOF) oluşur, her birinin PitchAngle'ı 30°; alınlık duvarları saçak duvarlarından yüksek, gerçek biçimleriyle. Dosyayı
 ders dosyası denetimi sayfasına bırakın (`app/check/?lesson=03`): bunları ve duvarların yüksekliklerini okur, henüz
 uyuşmayanları listeler (4-aciklama.md). Dosya bilgisayarınızdan çıkmaz.

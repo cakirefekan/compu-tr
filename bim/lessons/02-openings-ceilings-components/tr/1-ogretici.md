@@ -20,7 +20,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Ders 01 işe yarar ama �
 
 ## 1. Oda: tek dikdörtgenle dört duvar
 
-1. **Yeni**. Hiçbir şey seçili değilken **Proje adı**'nı `L02 Oda`, **Uzunluk birimi**'ni **cm** yapın.
+1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L02 Oda`, **Uzunluk birimi** **cm**, **Tamam**.
 2. **Kat 0** planında **Duvar**'ı, **Dikdörtgen** kipini ve **Duvar: Tuğla 19 + sıva 2+2** tipini (23 cm) seçin.
    (0, 0)'a, sonra karşı köşeye (800, 600) tıklayın. Alttaki durum çubuğu imlecin yerini gösterir; tıklamalar 5 cm'ye
    yakalanır.
@@ -43,10 +43,10 @@ Artık ±0'da ve +300'de birer döşeme var; ikisi de gelecek şaftın yolunda.
 
 ## 3. Duvarda bir boşluk
 
-1. **Kat 0** planına dönün. Araç şeridinde **Boşluk**'u seçip güney duvarının (y = 0 boyunca uzanan) üstüne gelin:
+1. **Kat 0** planına dönün. **Tümü**'nde (sol rayın en altı) **Boşluk**'u seçip güney duvarının (y = 0 boyunca uzanan) üstüne gelin:
    boşluğun yerini bir çerçeve gösterir. (200, 0) dolayına tıklayın.
-2. Boşluk seçili. **Örnek parametreleri**'nde **Genişlik**'i 100, **Yükseklik**'i 120, **Denizlik yüksekliği**'ni 90
-   yapın. **3B**'de bakın: 90 ile 210 cm arasında bir delik. Duvar boyunca yeri **Biçim** bloğundadır:
+2. Boşluk seçili. **Bu elemanın değerleri**'nde **Genişlik**'i 100, **Yükseklik**'i 120, **Denizlik yüksekliği**'ni 90
+   yapın. **3B**'de bakın: 90 ile 210 cm arasında bir delik. Duvar boyunca yeri **Biçim** grubundadır:
    **Duvar boyunca**'yı (ortasının duvarın başlangıcından uzaklığı) `200` yapın.
 3. Güney duvarını seçin: **Alan**'ı 24,00'ten **22,80 m²**'ye indi. Boşluğu duvar barındırır; boşluk duvarı keser ve
    içini hiçbir şey doldurmaz.
@@ -58,7 +58,7 @@ duvar 300 cm). 120'ye geri alın.
 
 1. **Kat 0** planında **Şaft**'ı, **Dikdörtgen** kipini seçip (500, 400) ile (600, 500)'e tıklayın: 1 × 1 m'lik bir
    şaft.
-2. Şaft seçili. **Örnek parametreleri**'ni okuyun: **Alt seviye** **Kat 0**, **Alt kaçıklık** −50, **Üst seviye**
+2. Şaft seçili. **Bu elemanın değerleri**'ni okuyun: **Alt seviye** **Kat 0**, **Alt kaçıklık** −50, **Üst seviye**
    **Kat 1**, **Üst kaçıklık** 0. Şaft ±0'ın 50 cm altından +300'e kadar uzanır.
 3. İki döşemeyi sırayla seçin: alttakinin **Alan**'ı şimdi yaklaşık 50,27 m², üsttekinin 47,00 m². Tek şaft ikisini de
    kesti, çünkü ikisi de onun altıyla üstü arasında.
@@ -80,33 +80,33 @@ Sınırları bulun:
 4. Şaftın **Üst kaçıklık**'ını −50 yapın (üstü +250'de): asma tavan yeniden bütün (44,83 m²), üst döşeme de. 0'a geri
    alın: ikisi yine kesilir.
 
-Kendiliğinden bulunan asma tavan yalnız duvarlara bakar. Deneyin: **Ayırma çizgisi**'ni seçip odayı (400, 0)'dan
+Kendiliğinden bulunan asma tavan yalnız duvarlara bakar. Deneyin: **Mahal sınırı**'nı seçip odayı (400, 0)'dan
 (400, 600)'e bir çizgiyle bölün; sonra asma tavanı seçip **Sil**'in ve **Mahalden (tıkla)** ile, çizginin solunda bir
-yere tıklayarak yeniden koyun. Asma tavan yine bütün odayı kaplar: mahal ayırma çizgisi mahalleri böler, asma
-tavanları değil. Ayırma çizgisini silin.
+yere tıklayarak yeniden koyun. Asma tavan yine bütün odayı kaplar: mahal sınırı mahalleri böler, asma
+tavanları değil. Mahal sınırını silin.
 
 Öteki yol çizimdir: aynı **Asma tavan** aracı **Dikdörtgen** ya da **Çokgen** ile, odanın yalnız bir bölümünü örten
 asma tavan için (3-basvuru.md).
 
-## 6. Mobilya: iki donatı
+## 6. Mobilya: iki bileşen
 
-1. **Kat 0** planında **Donatı**'yı seçin. İlk seferde araç **Masa** ailesini kitaplığından kendisi yükler; **Tip**
+1. **Kat 0** planında **Bileşen**'i seçin. İlk seferde araç **Masa** ailesini kitaplığından kendisi yükler; **Tip**
    seçicisi **Masa: 160 × 80 cm**'yi gösterir. (300, 300)'e tıklayın.
-2. Masanın **Örnek parametreleri**'nde **Dönüş**'ü 90 yapın. **Seviye** **Kat 0**, **Kaçıklık** 0: masa seviyenin
+2. Masanın **Bu elemanın değerleri**'nde **Dönüş**'ü 90 yapın. **Seviye** **Kat 0**, **Kaçıklık** 0: masa seviyenin
    üstünde durur.
-3. İkinci bir aile yükleyin: proje ağacında **Kitaplık (yükle)** altında **Donatı: Kutu**'ya tıklayın. Aile yukarıya,
+3. İkinci bir aile yükleyin: Proje panelinde **Aileler ve tipler** › **Kitaplıktan yükle…** altında **Bileşen: Kutu**'ya tıklayın. Aile yukarıya,
    **Aileler ve tipler**'e geçer.
-4. **Kat planları** altında **Kat 1**'e tıklayın, **Donatı**'yı ve **Kutu: 60 × 60 cm** tipini seçip (200, 200)'e
+4. **Kat planları** altında **Kat 1**'e tıklayın, **Bileşen**'i ve **Kutu: 60 × 60 cm** tipini seçip (200, 200)'e
    tıklayın. Kutu Kat 1'in üstünde durur (**Seviye** **Kat 1**).
 5. **Kaçıklık**'ı deneyin: 40, kutuyu seviyesinin 40 cm üstüne kaldırır (**3B**'de bakın). 0'a geri alın.
 
-Donatı, bir seviyeye serbestçe yerleştirilen yüklenebilir bir ailedir; onu hiçbir şey barındırmaz. Boyutu tipindedir
-(**Tip parametreleri**: **Genişlik**, **Derinlik**, **Yükseklik**), yeri örneğindedir (**Seviye**, **Kaçıklık**,
+Bileşen, bir seviyeye serbestçe yerleştirilen yüklenebilir bir ailedir; onu hiçbir şey barındırmaz. Boyutu tipindedir
+(**Tipin değerleri**: **Genişlik**, **Derinlik**, **Yükseklik**), yeri örneğindedir (**Seviye**, **Kaçıklık**,
 **Dönüş**).
 
 ## 7. Kaydet ve IFC4 dışa aktar
 
-**Kaydet**, sonra **IFC indir**. IFC4 dosyasında: boşluk, güney duvarını oyan ve içini hiçbir şeyin doldurmadığı bir
+**Dosya menüsü** › **Dosyaya kaydet**, sonra **Dosya menüsü** › **IFC indir**. IFC4 dosyasında: boşluk, güney duvarını oyan ve içini hiçbir şeyin doldurmadığı bir
 IfcOpeningElement; şaft, kestiği her eleman için bir IfcOpeningElement (iki döşeme ve asma tavan); asma tavan, türü
 CEILING olan bir IfcCovering; masa ve kutu, her biri kendi katında birer IfcFurniture. Dosyayı ders
 dosyası denetimi sayfasına bırakın (`app/check/?lesson=02`): tam bunlara bakar ve henüz uyuşmayanları listeler
@@ -114,7 +114,7 @@ dosyası denetimi sayfasına bırakın (`app/check/?lesson=02`): tam bunlara bak
 
 ## 8. Alıştırma: yaylar ve tuşlar (yeni bir proje, dışa aktarılmaz)
 
-Önce bu odayı **Kaydet**. Sonra **Yeni**: alıştırma için boş bir proje.
+Önce bu odayı **Dosya menüsü** › **Dosyaya kaydet**. Sonra **Yeni proje**: alıştırma için boş bir proje.
 
 1. **Duvar**'ı, **Çizgi** kipini seçin ve **Yay**'ı işaretleyin. (0, 0)'a, sonra (400, 0)'a tıklayın: yayın başı ve
    sonu. İmleci yukarı götürün: önizleme ona doğru bükülür. (200, 100)'e tıklayın: yay o noktadan geçer. Duvar,
@@ -130,7 +130,7 @@ dosyası denetimi sayfasına bırakın (`app/check/?lesson=02`): tam bunlara bak
 5. **Seç**'i seçin, eğri duvarlardan birinin üstüne gelip Tab'a basın: ona bağlı duvarlar bir zincir olarak
    vurgulanır. Tıklayın: hepsi seçilir. Esc'e basın.
 6. Düz bir duvar seçip Boşluk tuşuna bir kez basın: duvar konum çizgisinin çevresinde döner.
-7. **Tuşlar**'a basıp aracın kullandığı bütün tuşları görün. Alt ve PageUp'ın bu araçta işi yoktur.
+7. **Yardım** › **Kısayollar**'a basıp aracın kullandığı bütün tuşları görün. Alt ve PageUp'ın bu araçta işi yoktur.
 
 ## Ne öğrendiniz
 
@@ -138,7 +138,7 @@ dosyası denetimi sayfasına bırakın (`app/check/?lesson=02`): tam bunlara bak
 - Şaftı hiçbir şey barındırmaz: altıyla üstü arasındaki her döşemeyi, asma tavanı ve çatıyı keser, yalnız onları.
 - Kendiliğinden bulunan asma tavan sınırını bir noktanın çevresindeki duvarlardan alır; çizilen asma tavan çizdiğiniz
   çizgilerden.
-- Donatı bir seviyeye serbestçe yerleşir; tipi boyutunu, örneği seviyesini, kaçıklığını ve dönüşünü taşır.
+- Bileşen bir seviyeye serbestçe yerleşir; tipi boyutunu, örneği seviyesini, kaçıklığını ve dönüşünü taşır.
 - Dikdörtgen, çokgen, yay ve duvar seçme çizim araçlarıdır; Shift çizgiyi yatay ya da dikey tutar, Tab yakalama
   noktaları ve zincirler arasında gezer, Esc çizimi bırakır.
 

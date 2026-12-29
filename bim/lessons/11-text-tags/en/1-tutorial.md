@@ -21,7 +21,7 @@ You need: a browser tab with bim.compu.tr. Time: about 45 minutes.
 
 ## 1. The office
 
-1. **New**. **Project name** `L11 Office`, **Length unit** **cm**. Show the **Level 0** plan.
+1. **File menu** › **New project**; then **File menu** › **Project information…**: **Project name** `L11 Office`, **Length unit** **cm**, **OK**. Show the **Level 0** plan.
 2. Choose **Wall**, the **Rectangle** mode, type **Basic wall: Brick 19 + plaster 2+2**. Click (0, 0), then
    (1000, 600).
 3. Still in **Wall**, the **Line** mode: click (600, 0), then (600, 600). An interior wall splits the box.
@@ -37,7 +37,7 @@ step 6.
 
 ## 2. A general note in a box
 
-1. Choose **Text ▸ box** (the annotation tools, next to the model tools). In the strip's **Text** box type
+1. Choose **Text ▸ box** (the annotation tools, next to the model tools). In the tool options' **Text** box type
    `All dimensions in cm. Check on site before ordering doors.`
 2. Click (50, 750), then (450, 700): the box between the two clicks sets the note's width. The words wrap at the
    box's right edge.
@@ -49,7 +49,7 @@ it a width, and from then on it wraps.
 
 ## 3. A text type of your own
 
-1. With the note selected, press **Edit type**. The **Type editor** shows the **Text** family's type with its **Text
+1. With the note selected, press **Edit type…**. The **Type editor** shows the **Text** family's type with its **Text
    size (mm)** (2.5), its **Text font**, **Bold**, **Italic**, **Underline**, **Width factor**, **Background** and
    **Show border**.
 2. **Duplicate**, name `L11-NOTE 3.5`, **OK**. **Give the new type to the selected elements** comes ticked: clear it. Set
@@ -64,12 +64,12 @@ you make another type, so that all notes of one kind stay alike.
 
 ## 4. A note with a leader, aligned and turned
 
-1. Choose **Text ▸ click** and the type `L11-NOTE 3.5` in the strip. Type `Main entrance` in the strip's **Text** box
+1. Choose **Text ▸ click** and the type `L11-NOTE 3.5` in the tool options. Type `Main entrance` in the tool options' **Text** box
    and click once at (300, -150).
-2. With the note selected, choose **Leader ▸ one segment** and click on the door at (300, 0). An arrow now points from
+2. With the note selected, choose **Leader note ▸ one segment** and click on the door at (300, 0). An arrow now points from
    the note to the door. It leaves the note on the side the door is on, from the middle of the text; the
    note's properties list it as **Leader 1**.
-3. Add a second note, `Store entrance`, with a two-segment leader: choose **Text ▸ click**, set **Leader** in the strip
+3. Add a second note, `Store entrance`, with a two-segment leader: choose **Text ▸ click**, set **Leader** in the tool options
    to **two segments**, type the words, then click the arrow's end on the door at (800, 0), the elbow at
    (750, -100), and last the note's place at (800, -150).
 4. Select the first note: set **Horizontal align** to **center**, then **Vertical align** to **bottom**. The text moves
@@ -81,14 +81,14 @@ The tool has no curved leaders (bim/docs/p2a-spec.md §14).
 
 ## 5. A sign on the wall: model text
 
-1. Choose **Model text** (plans only). Type `OFFICE` in the strip's **Text** box and click at (300, 20), just inside
+1. Choose **Model text** (plans only). Type `OFFICE` in the tool options' **Text** box and click at (300, 20), just inside
    the lower wall, in the **Level 0** plan: it stands on that level.
 2. Look at **3D**: the letters stand in the model with a small depth. A text note is not there: notes belong to the
    one view they were written in.
 
 ## 6. Tags: one door, all the doors, the rooms
 
-1. Choose **Tag**. In the strip: **horizontal**, **Leader** ticked, **attached end**. Click the door at (320, 0), beside the end of the note's leader: a
+1. Choose **Tag**. In the tool options: **horizontal**, **Leader** ticked, **attached end**. Click the door at (320, 0), beside the end of the note's leader: a
    **Door tag: Mark** shows **1** just above it, with a leader to the door. It shows the door's **Mark**.
 2. Choose **Tag all**. In its dialog (**Tag all not tagged**) tick **Door** and **Window** under **Categories**, clear
    **Room** and leave **Only the selected elements** clear (all of the view), **Leader** clear, **OK**. The two other doors get tags (**2**, **3**); the first is not tagged twice.
@@ -119,16 +119,16 @@ mark is a label people choose, so a repeated one only warns.
 
 ## 8. Save and make a PDF
 
-**Save**. With the **Level 0** plan active, press **PDF**, keep **Level 0** ticked and press **Download PDF**: the plan
-with its notes, tags and leaders is written to a PDF file. The IFC file (**Download IFC**) does not carry notes or tags: they belong to the drawing, not to the building
+**File menu** › **Save to file**. With the **Level 0** plan active, **File menu** › **Download views as PDF…**, keep **Level 0** ticked and press **Download PDF**: the plan
+with its notes, tags and leaders is written to a PDF file. The IFC file (**File menu** › **Download IFC**) does not carry notes or tags: they belong to the drawing, not to the building
 (bim/docs/ifc-map.md §8). The door marks and room numbers are in the IFC, because they are the elements' own values.
 
 ## 9. Check the numbers (optional)
 
 The door marks and room numbers can be checked from two schedules (lesson 13 teaches schedules in full):
 
-1. In the project tree, **Schedules** › **New schedule…**, **Category** **Door**, **Name** `L11 Doors`, **OK**. In
-   **Properties…**, under **Fields**, remove every field but **Mark** (×). Press **Export TXT**.
+1. In the Project panel, **Schedules** › **New schedule…**, **Category** **Door**, **Name** `L11 Doors`, **OK**. In
+   **Edit schedule…**, under **Fields**, remove every field but **Mark** (×). Press **Export TXT**.
 2. The same for the rooms: **Category** **Room**, **Name** `L11 Rooms`, fields **Number** and **Name** only, **Export
    TXT**.
 3. Open the lesson file check (`app/check/?lesson=11`) and drop each file on it. It reads D-01, D-02, D-03 and the

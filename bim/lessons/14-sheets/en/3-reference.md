@@ -19,7 +19,7 @@ minutes: 10
 | Size | the view's crop (handles, or width and height in paper mm) and its scale |
 | View title | detail number, Title on sheet (or the view's name), scale; extension line |
 | Viewport type | Title (standard / none), Show title (yes / no / when multiple viewports), Extension line, Line weight, Colour, Line pattern |
-| Activate view | edit the view from the sheet; the rest halftone |
+| Edit view in place | edit the view from the sheet; the rest halftone |
 | Revision | Sequence (the order), Numbering (numeric / alphanumeric / none), Date, Description, Issued, Issued to, Issued by, Show |
 | Revision cloud | arcs round a sketched loop; in 2D views and on sheets; one revision each |
 | Revision tag | shows the cloud's revision number (per project; per sheet on sheets when so set) |

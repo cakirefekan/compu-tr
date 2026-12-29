@@ -14,7 +14,7 @@ Short recipes. Why it works this way is in 4-explanation.md, every parameter in 
 
 ## Make a new layered wall type
 
-1. In the project tree press **…** next to a similar wall type (or select a wall, **Edit type**). In the **Type
+1. In the Project panel, under **Families and types** › **Wall**, press **…** next to a similar wall type (or select a wall, **Edit type…**). In the **Type
    editor**: **Duplicate**, give it a new name, **OK** (names are unique in a family).
 2. **Layers** tab: **Add a layer**, **Up** / **Down**, a function, material and thickness on each row; keep the core
    layers together.
@@ -26,12 +26,12 @@ empty and its layers are thicker than 0; the function order may not rise from th
 
 ## Change all elements of a type, or only one
 
-- **All:** select an element › **Edit type** › change the value. At the bottom it says "Elements that will change: N".
-- **Only one:** select the element › change it in **Instance parameters**.
+- **All:** select an element › **Edit type…** › change the value. At the bottom it says "Elements that will change: N".
+- **Only one:** select the element › change it in **This element's values**.
 - **A few, to another value:** duplicate the type, change the value in the new type, select those elements and
   change their type to the new one.
 
-A value in the **Type parameters** block cannot be changed per element (why: 4-explanation.md).
+A value in the **The type's values** block cannot be changed per element (why: 4-explanation.md).
 
 ## Add a reference level without a plan
 
@@ -54,6 +54,6 @@ Select the grid › **Name**. Names are unique in the project. The next grid dra
 
 ## Add a parameter with a formula to a family
 
-In a loadable family (door, window, column, component): **Edit type** › **Family parameters and formulas** › **A new
+In a loadable family (door, window, column, component): **Edit type…** › **Family parameters and formulas** › **A new
 family parameter**: **Parameter** (the name), **Kind**, **Type / instance**, **Formula**, **Add**; then **Apply**. A type formula may use only type parameters; an instance formula may use
 both. Write units on constants (`10 cm`) and use a decimal point.

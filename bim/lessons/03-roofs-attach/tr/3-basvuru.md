@@ -43,7 +43,7 @@ bölün".
 | | |
 |---|---|
 | Kenarlar | duvarların dış bitmiş yüzleri boyunca, ya da **Duvarın çekirdeğine kadar uzat** ile dış çekirdek yüzleri boyunca |
-| Saçak | araç çubuğundaki değer, her kenarda; sonra Biçim bloğunda kenar kenar |
+| Saçak | çizimin altındaki araç seçeneklerinin değeri, her kenarda; sonra Biçim bloğunda kenar kenar |
 | Yükseklik | duvarların üstü: üst seviyeleri ve üst kaçıklıkları, ya da altları artı serbest yükseklikleri |
 | Duvarlar | kapalı bir halka; bir kez tıklanınca halka izlenir (her uç tam bir başka duvarla buluşur) |
 

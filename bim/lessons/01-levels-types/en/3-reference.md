@@ -27,7 +27,7 @@ One-off, project-specific families do not exist in this tool.
 | Name | I | the level's name |
 | Elevation | I | height above ±0 |
 | Building storey | I | a functional storey; written to IFC as a storey (IfcBuildingStorey) |
-| Has a plan | I | has its own floor plan and ceiling plan in the project tree |
+| Has a plan | I | has its own floor plan and ceiling plan in the Project panel |
 
 Deleting a level: refused while elements are constrained to it; the message lists them. The last level cannot be
 deleted.
@@ -94,7 +94,7 @@ Doors and windows are hosted by a wall; they cut an opening in it and move with 
 ## Scope rules
 
 - A type value changes **every** instance of the type; an instance value only that instance.
-- The properties panel shows type and instance in separate blocks. The type block is not edited there: **Edit type**.
+- The properties panel shows type and instance in separate blocks. The type block is not edited there: **Edit type…**.
 - Read-only values are computed; they cannot be typed and take no formula.
 - **Duplicate** copies every type value (layers included) under a new name. When elements of the family are
   selected, **Give the new type to the selected elements** comes ticked and **Apply** gives them the new type; clear

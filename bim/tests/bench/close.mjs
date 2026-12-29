@@ -10,7 +10,7 @@ import { LESSONS } from "../../public/app/check/lessons.js";
 import { check, sleep } from "./kit.mjs";
 import { names } from "../brand-words.mjs";
 
-await check("close", async ({ run, send, ok, shot, click, at, key, type, st, tool, mode, ids, val, base }) => {
+await check("close", async ({ pip, run, send, ok, shot, click, at, key, type, st, tool, mode, ids, val, base }) => {
   const el = (id) => run(`JSON.parse(JSON.stringify(bimTest.project().elements.find(e => e.id === ${JSON.stringify(id)})))`);
   const scr = (x, y) => run(`bimTest.plan.toScreen([${x}, ${y}])`);
   const move = async (x, y) => { const q = await scr(x, y); await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: q.x, y: q.y }); await sleep(40); };
@@ -24,7 +24,7 @@ await check("close", async ({ run, send, ok, shot, click, at, key, type, st, too
   const issues = () => run(`[...document.querySelectorAll("#props .issue")].map(x => x.textContent).join(" | ")`);
   const levels = await run(`bimTest.M.levels(bimTest.project()).map(l => l.id)`);
 
-  await click(`[data-view="plan"]`); await sleep(100);
+  await pip(false); await sleep(100);
   await view(400, 300, 0.45);
   // ---- a box of four walls, 0..800 x 0..600, and a separation line at x = 400
   await tool("wall"); await mode("rect"); await at(0, 0); await at(800, 600);

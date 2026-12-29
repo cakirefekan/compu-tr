@@ -38,7 +38,7 @@ yüzünün her birindeki tutamakla sürüklenir (yüz kendi ekseninde gider). Ba
 | Özellik | Anlamı | Varsayılan |
 |---|---|---|
 | **Kırpma** | model ve ayrıntı elemanları kutuda kesilir | planlarda kapalı; kesit, görünüş ve çerçevelerde açık |
-| **Kırpma çerçevesi görünsün** (şerit: **Çerçeve**) | kutu çizilir; kenarına tıklanınca köşeleri sürüklenebilir | Kırpma gibi |
+| **Kırpma çerçevesi görünsün** (görünüm çipi: **Çerçeve**) | kutu çizilir; kenarına tıklanınca köşeleri sürüklenebilir | Kırpma gibi |
 | **Not kırpması** | bir pay büyük ikinci kutu; değdiği not çizilmez | ana görünümlerde kapalı, bağlılarda ve çerçevelerde açık |
 
 Perspektif kameraların açıklama kırpması yoktur.

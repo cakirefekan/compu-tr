@@ -24,7 +24,7 @@ If it says "The sketch is not a closed loop", the walls do not close a ring: loo
 ## Sketch a roof without walls
 
 **Roof** › **Rectangle** or **Polygon** in the plan of the level it sits on; then set **Bottom level** and **Base
-offset** in its **Instance parameters**.
+offset** in its **This element's values**.
 
 ## Make a gable, a shed or a flat roof
 
@@ -39,8 +39,8 @@ make two roofs.
 
 ## Change the pitch
 
-- All slope-defining edges at once: the roof's **Slope** in **Instance parameters**.
-- One edge: its **Slope** in the **Shape** block.
+- All slope-defining edges at once: the roof's **Slope** in **This element's values**.
+- One edge: its **Slope** in the **Shape** group.
 
 ## Change the overhang of one edge
 

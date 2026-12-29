@@ -7,12 +7,12 @@ import { check, sleep } from "./kit.mjs";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`;
 const tick = (sel) => `(() => { const c = document.querySelector(${JSON.stringify(sel)}); c.click(); })()`;
-await check("display", async ({ run, ok, shot, click, at, type, st, tool, mode, ids }) => {
+await check("display", async ({ pip, run, ok, shot, click, at, type, st, tool, mode, ids }) => {
   const S = (js) => run(`(() => { const { S, VM, project } = bimTest, p = project(); return ${js}; })()`);
   const view = async (cx, cy, k) => { await run(`(() => { const v = bimTest.plan.view; v.cx = ${cx}; v.cy = ${cy}; v.k = ${k}; bimTest.plan.redraw(); })()`); await sleep(30); };
   const drawn = (id) => run(`!!document.querySelector('#plan-svg [data-id="${id}"]')`);
   await run(`window.prompt = (q, d) => "Plan 1:50"; window.confirm = () => true;`);
-  await click(`[data-view="plan"]`); await sleep(80);
+  await pip(false); await sleep(80);
   await view(250, 200, 0.6);
   await tool("wall"); await mode("rect"); await at(0, 0); await at(500, 400);
   await tool("wall"); await mode("line"); await at(100, 100); await at(300, 100);

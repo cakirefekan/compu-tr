@@ -11,7 +11,7 @@ minutes: 10
 
 Bir pafta çizim taşımaz: görünüm gösterir. A101'deki plan, bir pencereden (görünüm penceresi) bakılan Kat 0
 görünümünün kendisidir. Bu yüzden boyu görünümün kırpması ve ölçeğidir; ona bir **Paftadaki başlık** vermedikçe başlığı
-görünümün adıdır; görünüm etkinken eklenen not görünüme aittir. Bir görünüm yalnız bir paftaya konur; modelin aynı
+görünümün adıdır; görünüm yerinde düzenlenirken eklenen not görünüme aittir. Bir görünüm yalnız bir paftaya konur; modelin aynı
 bölümünü iki kez göstermek için görünümü çoğaltırsınız. Liste başkadır: modelden okunan bir tablodur
 ve aynı tablo birçok paftada gösterilebilir.
 

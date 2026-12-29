@@ -39,7 +39,7 @@ tip listesinin binadaki her malzemeyi söylemesi.
 
 Mahali, çevresinde ne durduğu değil insanların nerede olduğu tanımlar. Çoğunlukla o çizgiyi duvarlar çizer. Ama tek
 bir açık alandaki salon ve mutfak yine iki mahaldir: adları, kullanımları, kaplamaları, belki gereksinimleri farklıdır.
-Mahal ayırma çizgisi bunun aracıdır: gövdesi olmayan bir sınır. Bir salonun içindeki yemek bölümü de bir örnektir.
+Mahal sınırı bunun aracıdır: gövdesi olmayan bir sınır. Bir salonun içindeki yemek bölümü de bir örnektir.
 
 Kalınlığı olmadığı için çizgi alanı tam böler: iki mahal öncekini tamamlar. Bir eleman olduğu için onu taşımak iki
 mahali birden değiştirir ve mahaller adlarını ve numaralarını korur. Gövdesi olmadığı için de bu araçta IFC'ye
@@ -47,6 +47,6 @@ yazılacak bir şeyi yoktur: değiştirdiği, mahallerin alanlarındadır.
 
 ## Neden ince bir duvar değil de çizgi
 
-Sıfır kalınlıkta bir "duvar" duvar olarak sayılırdı: metrajda, IFC'de, bir model denetleyicisinde. Ayırma çizgisi
+Sıfır kalınlıkta bir "duvar" duvar olarak sayılırdı: metrajda, IFC'de, bir model denetleyicisinde. Mahal sınırı
 bunların hiçbirini yapmaz. Mahalleri sınırlar, başka bir şey yapmaz; bu yüzden **Mahali sınırlar** anahtarı yoktur:
 yaptığı tek şey mahalleri sınırlamaktır.

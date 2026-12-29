@@ -8,14 +8,14 @@
 import { check, sleep } from "./kit.mjs";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`;
-await check("lessons-p2b", async ({ run, send, ok, shot, click, at, key, type, tool, mode, mouse, until, base }) => {
+await check("lessons-p2b", async ({ pip, run, send, ok, shot, click, at, key, type, tool, mode, mouse, until, base }) => {
   const S = (js) => run(`(() => { const { S, VM, M, SM, RV, TB, INFO, SC, project, ev } = bimTest, p = project(); return ${js}; })()`);
   const scr = (q) => run(`bimTest.plan.toScreen([${q[0]}, ${q[1]}])`);
   const dbl = async (q) => { const A = await scr(q); await mouse(A.x, A.y); await mouse(A.x, A.y); await sleep(200); };
   const field = (key) => S(`(() => { const tb = SM.titleblockOf(p, S.sheet), L = TB.layout(M.typeValuesOf(p, tb.type), M.familyOf(p, tb).libraryId), f = L.fields.find(x => x.key === ${JSON.stringify(key)}); return [(f.box[0] + f.box[2]) / 2, (f.box[1] + f.box[3]) / 2]; })()`);
   const zoom = () => run(`(() => { const v = bimTest.plan.view; v.cx = 500; v.cy = 300; v.k = 0.45; bimTest.plan.redraw(); })()`);
   await run(`window.prompt = (q, d) => d; window.confirm = () => true;`);
-  await click(`[data-view="plan"]`); await sleep(80);
+  await pip(false); await sleep(80);
   // §1 a house, a section, a door schedule
   await run(`(() => { const { project, commit } = bimTest; commit({ ...project(), name: "L14 Paftalar" }); })()`);
   await zoom();
@@ -32,8 +32,8 @@ await check("lessons-p2b", async ({ run, send, ok, shot, click, at, key, type, t
   await click(`[data-act="info-ok"]`); await sleep(150);
   // §3 two sheets
   for (const [n, name] of [["A101", "Zemin kat planı"], ["A102", "Kesit ve kapılar"]]) {
-    await click(`#new-sheet`); await sleep(150);
-    await run(set(`#sheetdlg input[data-key="new-sheet-number"]`, n)); await run(set(`#sheetdlg input[data-key="new-sheet-name"]`, name));
+    await click(`[data-cmd="sheet.new"]`); await sleep(150);
+    await run(set(`#sheetdlg input[data-key="new-sheet-number"]`, n)); await run(set(`#sheetdlg input[data-key="new-sheet-name"]`, name)); await run(set(`#sheetdlg select[data-key="new-sheet-view"]`, "")); 
     await click(`[data-act="new-sheet-ok"]`); await sleep(200);
   }
   const [a, b] = await S(`SM.sheets(p).map(s => s.id)`);

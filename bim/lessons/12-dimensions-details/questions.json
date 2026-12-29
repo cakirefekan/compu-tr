@@ -520,20 +520,20 @@
     "tr": [
      "İnce bir duvar",
      "Bir aks çizgisi",
-     "Bir mahal ayırma çizgisi",
+     "Bir mahal sınırı",
      "Çizgi (ayrıntı çizgisi)"
     ],
     "en": [
      "A thin wall",
      "A grid line",
-     "A room separation line",
+     "A room boundary",
      "Detail line"
     ]
    },
    "answer": 3,
    "why": {
-    "tr": "Ayrıntı çizgileri bir görünüme aittir ve modelin parçası değildir; duvarlar, akslar ve ayırma çizgileri model elemanıdır.",
-    "en": "Detail lines belong to one view and are not part of the model; walls, grids and separation lines are model elements."
+    "tr": "Ayrıntı çizgileri bir görünüme aittir ve modelin parçası değildir; duvarlar, akslar ve mahal sınırları model elemanıdır.",
+    "en": "Detail lines belong to one view and are not part of the model; walls, grids and room boundaries are model elements."
    },
    "map": "behaviour-map.md §22"
   },

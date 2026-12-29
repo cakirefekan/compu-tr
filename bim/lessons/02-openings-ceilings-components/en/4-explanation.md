@@ -29,7 +29,7 @@ opening; if the hole should stay where it is whatever happens to the floors, it 
 ## Why a ceiling looks at walls and not at rooms
 
 A suspended ceiling hangs between walls: it is built from wall to wall. That is why the automatic ceiling looks for
-the closed ring of walls around the point you click, and nothing else. A room separation line is a line on paper that
+the closed ring of walls around the point you click, and nothing else. A room boundary is a line on paper that
 splits one space into two rooms for area schedules; there is no wall there to hang a ceiling from, so the ceiling
 ignores it.
 

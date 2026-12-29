@@ -14,7 +14,7 @@ Short recipes. Why it works this way is in 4-explanation.md, every parameter in 
 
 ## Load a family from the library
 
-Project tree › **Library (load)** › the family's line › **+**. Its types appear under **Families and types**; the
+Project panel › **Families and types** › **Load from library…** › the family's line › **+**. Its types appear under **Families and types**; the
 line leaves the library list (a family is loaded once). Choosing **Column** with no column family loaded loads
 **Rectangular column** for you.
 
@@ -25,7 +25,7 @@ is the plan's level, its **Upper level** the level above.
 
 ## A column that stops below the next level
 
-Select it › **Instance parameters** › **Top offset** (negative to stop lower), or another **Upper level**.
+Select it › **This element's values** › **Top offset** (negative to stop lower), or another **Upper level**.
 
 ## A column that does not bound rooms
 
@@ -49,4 +49,4 @@ is 90°). Or, after the centre, type an angle and press Enter: the selection tur
 ## Move by a typed distance, or put it back
 
 Select › **Move** › click a start point › point the direction › type the distance › Enter. A wrong move: **Undo**
-(Ctrl+Z). An exact position: type it in the **Shape** block (**Location**, x and y).
+(Ctrl+Z). An exact position: type it in the **Shape** group (**Location**, x and y).

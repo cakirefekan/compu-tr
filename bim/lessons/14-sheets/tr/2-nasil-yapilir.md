@@ -12,12 +12,12 @@ tool: bim.compu.tr
 
 ## Pafta yapmak
 
-**Yeni pafta** (üst çubuk) ya da ağaçta **Paftalar** altında **Yeni pafta…**. Bir antet tipi (ya da
+**Yeni pafta** (**Pafta ve liste** işinin sol rayında) ya da Proje panelinde **Paftalar** altında **Yeni pafta…**. Bir antet tipi (ya da
 **Yok (antetsiz)**), bir numara ve bir ad seçin, **Yap**. İki kez kullanılan numara reddedilir.
 
 ## Paftaya görünüm koymak
 
-Paftayı açın; görünümü ağaçtan üstüne sürükleyin ya da **Görünüm koy…**, seçin, tıklayın.
+Paftayı açın; görünümü Proje panelinden üstüne sürükleyin ya da **Görünüm koy…**, seçin, tıklayın.
 Zaten bir paftada olan görünüm, o paftanın numarasıyla reddedilir: önce görünümü çoğaltın. Liste: **Liste koy…** (birkaç
 paftaya konabilir).
 
@@ -35,12 +35,12 @@ Kutunun ortasındaki tutamağı sürükleyin; özelliklerinde **Sabitle**.
 
 Pencerenin özelliklerinde **Paftadaki başlık** (boş: görünümün adı). Başlığı
 tutamağından sürükleyin; uzatmak için çizginin ucunu sürükleyin. **Tip** listesi: **Başlık ve çizgi**, **Yalnız
-başlık**, **Başlıksız**; kalınlık, renk, desen ve **Başlığı göster** için **Tipi düzenle**.
+başlık**, **Başlıksız**; kalınlık, renk, desen ve **Başlığı göster** için **Tipi düzenle…**.
 
 ## Görünümde paftadan çalışmak
 
-Pencerenin içine çift tıklayın (ya da **Görünümü etkinleştir**). Gerisi soluklaşır;
-görünümün araçları yerinde çalışır. Geri dönmek için dışarı çift tıklayın, **Etkinliği kaldır** ya da Esc.
+Pencerenin içine çift tıklayın (ya da **Görünümü yerinde düzenle**). Gerisi soluklaşır;
+görünümün araçları yerinde çalışır. Geri dönmek için dışarı çift tıklayın, **Düzenlemeyi bitir** (görünüm çipinin yanında) ya da Esc.
 
 ## Anteti doldurmak
 
@@ -61,11 +61,11 @@ Bir görünümde ya da paftada **Revizyon bulutu** çizin, **Etiket**leyin; bulu
 
 ## Paftaları listelemek
 
-Ağaçta **Yeni pafta listesi**; alanlar için **Özellikler…**; bir paftayı dışarıda bırakmak
+Proje panelinde **Yeni pafta listesi**; alanlar için **Listeyi düzenle…**; bir paftayı dışarıda bırakmak
 için özelliklerinde **Pafta listesinde görünür**'ü kaldırın; **TXT olarak ver**.
 
 ## PDF almak
 
-Bir paftada **PDF…**: paftaları işaretleyin (**Hepsini seç**), seçimi **Farklı kaydet…** ile takım
-olarak saklayın, **Tek dosya** ya da **Ayrı dosyalar** (bir zip, her biri numara-ad adlı), **PDF ver**.
+Bir paftada soldaki **PDF indir**: paftaları işaretleyin (**Hepsini seç**), seçimi **Farklı kaydet…** ile takım
+olarak saklayın, **Tek dosya** ya da **Ayrı dosyalar** (bir zip, her biri numara-ad adlı), **PDF indir**.
 

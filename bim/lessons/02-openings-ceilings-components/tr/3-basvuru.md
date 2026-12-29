@@ -2,13 +2,13 @@
 lesson: 02-openings-ceilings-components
 kind: reference
 lang: tr
-title: "Başvuru: duvar boşlukları, şaftlar, asma tavanlar, donatılar, çizim araçları"
+title: "Başvuru: duvar boşlukları, şaftlar, asma tavanlar, bileşenler, çizim araçları"
 objectives: [K02.c, K03.b, K04, K03.d]
 minutes: 15
 tool: bim.compu.tr
 ---
 
-# Başvuru: duvar boşlukları, şaftlar, asma tavanlar, donatılar, çizim araçları
+# Başvuru: duvar boşlukları, şaftlar, asma tavanlar, bileşenler, çizim araçları
 
 (T) tip, (Ö) örnek, (H) hesaplanır, yazılmaz. Uzunluklar cm, alanlar m².
 
@@ -55,7 +55,7 @@ geçen şaft o elemanı kesmez ("Şaft elemanın kenarına değiyor; o elemanı 
 Yerleştirme: **Mahalden (tıkla)** noktanın çevresindeki kapalı duvar halkasını bulur (yalnız duvarlar); **Dikdörtgen**
 ve **Çokgen** çizdirir.
 
-## Donatı
+## Bileşen
 
 *Masa* ve *Kutu* yüklenebilir aileleri (kitaplık). Barındırılmaz.
 
@@ -97,4 +97,4 @@ Esc aracı kapatır. Bu araçta yok: daireler, 3B'de kenar seçme ve Alt ya da P
 | Duvar boşluğu | IfcOpeningElement (OPENING) + duvara IfcRelVoidsElement; IfcRelFillsElement yok |
 | Şaft | kestiği her döşeme, asma tavan ya da çatı parçası için bir IfcOpeningElement + IfcRelVoidsElement |
 | Asma tavan | IfcCovering, PredefinedType CEILING |
-| Donatı | IfcFurniture (Masa: TABLE; Kutu: NOTDEFINED), seviyesinin katında |
+| Bileşen | IfcFurniture (Masa: TABLE; Kutu: NOTDEFINED), seviyesinin katında |

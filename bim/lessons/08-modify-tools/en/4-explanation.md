@@ -19,7 +19,7 @@ are safe on many elements at once, and why the checker can measure the result.
 
 ## The line of a wall
 
-Trim/extend, align and offset all work on a line: the wall's location line, a grid, a separation line. Trimming to a
+Trim/extend, align and offset all work on a line: the wall's location line, a grid, a room boundary. Trimming to a
 corner is a question about two lines: where do they cross? The end on the side you keep moves to that point. This is
 why the part you click matters: two crossing walls make four arms, and the tool cannot guess which
 two you want.

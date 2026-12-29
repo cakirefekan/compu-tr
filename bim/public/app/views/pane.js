@@ -1,12 +1,14 @@
 // A 2D view on screen (p2a-spec.md §8.3): the active view's drawing (render.js through svg.js), panned with the
 // middle or right button (or Space held), zoomed with the wheel at the cursor; each view keeps its own zoom.
 // Replaces P1's plan.js createPlan: P1's tools work on it unchanged, since in plans view coordinates are model x, y.
-//   createPane(svg) -> Pane {show(p, ev, viewId, {sel, temp, lang}), toView(cx, cy) -> [u, v], toModel (the same),
+//   createPane(svg, {inset}) -> Pane {show(p, ev, viewId, {sel, temp, lang}), toView(cx, cy) -> [u, v], toModel (the same),
 //     toScreen([u, v]) -> {x, y}, px(n) -> cm, preview(items | nodes), hit(cx, cy) -> id | null, addSnaps(provider),
 //     snapPoints(p, ev, viewId), fit(), on("pick" | "dblpick" | "viewchange", fn), redraw(), view, svg, drawing()}
 //   P2b: show(..., {drawing, under, key}): drawing() gives the Drawing to show instead of the view's (a sheet, in paper
 //   mm); under() gives Items drawn below it, unpicked (an activated view's sheet); key names the zoom kept (default:
 //   the view id); setZoom(key, {cx, cy, k}) sets a key's zoom before it is shown.
+//   inset: screen pixels at the pane's bottom that fit() leaves free (the slot floating under the drawing: the tool's
+//   options or the selection bar), so a fitted drawing is not covered and does not move when the slot comes and goes.
 //   preview takes render.js Items (drawn in view coordinates) or SVG nodes already in the pane's flipped space
 //   (P1's tools: x, -y); P, ring and line make such nodes' path data.
 import { drawing as drawView } from "./render.js";
@@ -17,7 +19,7 @@ export const P = (q) => `${+q[0].toFixed(3)},${+(-q[1]).toFixed(3)}`;
 export const ring = (l) => (l && l.length ? "M" + l.map(P).join("L") + "Z" : "");
 export const line = (l) => (l && l.length ? "M" + l.map(P).join("L") : "");
 
-export function createPane(svg) {
+export function createPane(svg, { inset = 0 } = {}) {
   const views = new Map();                              // viewId -> {cx, cy, k}; k: screen pixels per cm
   let view = { cx: 400, cy: 300, k: 0.8 }, last = null, current = null;
   const content = document.createElementNS(NS, "g"), prev = document.createElementNS(NS, "g");
@@ -26,6 +28,8 @@ export function createPane(svg) {
   const listeners = { pick: [], dblpick: [], viewchange: [] }, snaps = [];
   const emit = (e, ...a) => { for (const fn of listeners[e] || []) fn(...a); };
   const size = () => [svg.clientWidth || 600, svg.clientHeight || 400];
+  // (a view fitted while the pane had no size yet, hidden or not laid out, is fitted again when it gets one)
+  let refit = false;
   function frameView() {
     const [w, h] = size(), W = w / view.k, H = h / view.k;
     svg.setAttribute("viewBox", `${view.cx - W / 2} ${-view.cy - H / 2} ${W} ${H}`);
@@ -57,9 +61,11 @@ export function createPane(svg) {
   }
   const redraw = () => draw();
   function fit() {
-    const e = d ? d.extent : [-200, -200, 1000, 800], gap = d && d.sheetId ? 30 : 300;
-    const [w, h] = size(), W = e[2] - e[0] + gap, H = e[3] - e[1] + gap;
-    view.cx = (e[0] + e[2]) / 2; view.cy = (e[1] + e[3]) / 2; view.k = Math.min(w / W, h / H, 4);
+    const e = d ? d.fit || d.extent : [-200, -200, 1000, 800], gap = d && d.sheetId ? 30 : 300;
+    const [w, h0] = size(), low = h0 > 3 * inset ? inset : 0, h = h0 - low, W = e[2] - e[0] + gap, H = e[3] - e[1] + gap;
+    refit = !svg.clientWidth || !svg.clientHeight;
+    if (!(W > 0 && H > 0 && Number.isFinite(W + H))) { draw(); return; }
+    view.k = Math.min(w / W, h / H, 4); view.cx = (e[0] + e[2]) / 2; view.cy = (e[1] + e[3]) / 2 - low / 2 / view.k;
     draw(); emit("viewchange", view);
   }
   svg.addEventListener("wheel", (e) => {
@@ -76,7 +82,7 @@ export function createPane(svg) {
   svg.addEventListener("contextmenu", (e) => e.preventDefault());
   svg.addEventListener("dblclick", (e) => { const id = hit(e.clientX, e.clientY, e.target); if (id) emit("dblpick", id, e); });
   svg.addEventListener("click", (e) => { const id = hit(e.clientX, e.clientY, e.target); emit("pick", id, e); });
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => draw()).observe(svg);
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => { if (refit && svg.clientWidth && svg.clientHeight) fit(); else draw(); }).observe(svg);
   function hit(cx, cy, target) {
     const t = target || document.elementFromPoint(cx, cy), el = t && t.closest && t.closest("[data-id]");
     return el && svg.contains(el) ? el.dataset.id : null;

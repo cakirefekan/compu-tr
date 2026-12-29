@@ -16,8 +16,8 @@ tool: bim.compu.tr
 
 | Tür | Bu araçta | Yüklenir mi? |
 |---|---|---|
-| Sistem ailesi | duvar, döşeme, asma tavan, çatı, merdiven, rampa, korkuluk, kat seviyesi, aks, mahal, mahal ayırma çizgisi, boşluk | hayır: her projede vardır |
-| Yüklenebilir aile | kapı, pencere, kolon, donatı | **Kitaplık (yükle)**'den, projeye bir kez |
+| Sistem ailesi | duvar, döşeme, asma tavan, çatı, merdiven, rampa, korkuluk, kat seviyesi, aks, mahal, mahal sınırı, boşluk | hayır: her projede vardır |
+| Yüklenebilir aile | kapı, pencere, kolon, bileşen | **Kitaplıktan yükle…**'den, projeye bir kez |
 | Yerinde aile | — (bu araçta yok) | — |
 
 ## Dikdörtgen kolon
@@ -42,7 +42,7 @@ Yükseklik = tavan seviyesinin kotu + üst kaçıklık − (taban seviyesinin ko
 | | Taşı | Kopyala | Döndür |
 |---|---|---|---|
 | Girdi | başlangıç noktası, hedef nokta ya da yazılan uzaklık | başlangıç noktası, hedef nokta ya da yazılan uzaklık | merkez, sonra bir yön (doğudan 5° adımlarla) ya da yazılan açı ve Enter (saat yönünün tersine) |
-| Değiştirir | yeri | yeni elemanlar yapar; kopyalar seçili olur | yeri; kolon ve donatılarda **Dönüş** |
+| Değiştirir | yeri | yeni elemanlar yapar; kopyalar seçili olur | yeri; kolon ve bileşenlerde **Dönüş** |
 | Korur | tipi, öteki bütün değerleri | tipi, değerleri (işaretler boşalır; mahallere yeni numara, akslara yeni ad) | tipi, öteki bütün değerleri |
 | Barındırılan elemanlar (kapı, pencere) | duvarlarıyla gider; yalnız başına taşınınca duvar boyunca kayar | duvarlarıyla kopyalanır | duvarlarıyla döner |
 | Kat seviyeleri | taşınmaz | kopyalanmaz | döndürülmez |

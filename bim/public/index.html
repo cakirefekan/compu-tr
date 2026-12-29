@@ -10,56 +10,87 @@
      (core/, node scripts/sync-core.mjs) loads, with the modules that need no vendor files; the result is on
      <html data-core> (bim/tests/core-sync.test.mjs reads its list). The tool itself is app/ui/main.js. -->
 </head>
-<body data-view="both">
-<header class="top">
-  <div class="brand"><strong>bim</strong><span>.compu.tr</span></div>
-  <div class="project" id="project-name"></div>
-  <div class="group">
-    <button type="button" class="btn ghost" id="undo" data-t-title="ui.undo">↶</button>
-    <button type="button" class="btn ghost" id="redo" data-t-title="ui.redo">↷</button>
-  </div>
-  <div class="group">
-    <button type="button" class="btn ghost" id="new" data-t="ui.new"></button>
-    <button type="button" class="btn ghost" id="open" data-t="ui.open"></button>
-    <button type="button" class="btn ghost" id="save" data-t="ui.save"></button>
-    <button type="button" class="btn" id="ifc" data-t="ui.ifc"></button>
-    <button type="button" class="btn ghost" id="pdf" data-t="ui.pdf"></button>
-    <input type="file" id="open-file" accept=".json,application/json" hidden>
-  </div>
-  <div class="group">
-    <button type="button" class="btn ghost" id="new-sheet" data-t="ui.sh.newSheetBtn"></button>
-    <button type="button" class="btn ghost" id="revisions-btn" data-t="ui.sh.revisions"></button>
-    <button type="button" class="btn ghost" id="info-btn" data-t="ui.sh.projectInfo"></button>
-  </div>
-  <div class="group">
-    <button type="button" class="btn ghost" id="levels-btn" data-t="ui.levelsGrids"></button>
-    <button type="button" class="btn ghost" id="keys-btn" data-t="ui.keys"></button>
-  </div>
-  <div class="grow"></div>
-  <div class="group seg" role="group" data-t-title="ui.viewChoice">
-    <button type="button" data-view="plan" aria-pressed="false" data-t="ui.view.plan"></button>
-    <button type="button" data-view="both" aria-pressed="true" data-t="ui.view.both"></button>
-    <button type="button" data-view="3d" aria-pressed="false" data-t="ui.view.3d"></button>
-  </div>
-  <div class="group seg" role="group" data-t-title="ui.language">
-    <button type="button" data-lang="tr" aria-pressed="true">TR</button>
-    <button type="button" data-lang="en" aria-pressed="false">EN</button>
-  </div>
-  <a class="licences" href="/licenses/" data-t="ui.licences"></a>
+<body>
+<div class="app" id="app">
+<header class="bar">
+  <span class="brand"><b>bim</b><span class="dom">.compu.tr</span></span>
+  <button type="button" class="b proj" id="file-btn" data-pop="menu-file" aria-haspopup="menu" aria-expanded="false" data-t-title="shell.file.title"><span id="project-name"></span> <i class="car">▾</i></button>
+  <span class="saved" id="saved" data-state="ok"><i class="dot"></i><span id="saved-text"></span></span>
+  <button type="button" class="b ic" id="undo" data-t-title="ui.undo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+  <button type="button" class="b ic" id="redo" data-t-title="ui.redo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+  <span class="sp"></span>
+  <nav class="works" id="works" role="tablist" data-t-title="shell.work">
+    <button type="button" role="tab" data-work="model" aria-selected="true"><b>1</b><span data-t="shell.work.model"></span></button>
+    <button type="button" role="tab" data-work="not" aria-selected="false"><b>2</b><span><span data-t="shell.work.not"></span><span class="long" data-t="shell.work.notLong"></span></span></button>
+    <button type="button" role="tab" data-work="pafta" aria-selected="false"><b>3</b><span><span data-t="shell.work.pafta"></span><span class="long" data-t="shell.work.paftaLong"></span></span></button>
+  </nav>
+  <span class="sp"></span>
+  <button type="button" class="b search" id="search-btn" data-t-title="shell.search.title"><span class="mag" aria-hidden="true">⌕</span><span class="lbl" data-t="shell.search"></span><kbd id="search-kbd">Ctrl K</kbd></button>
+  <button type="button" class="b ic" id="help-btn" data-pop="menu-help" aria-haspopup="menu" aria-expanded="false" data-t-title="shell.help">?</button>
+  <button type="button" class="b ic lang" id="lang-btn" data-t-title="ui.language"></button>
+  <button type="button" class="b ic" id="panel-btn" data-t-title="shell.panel" aria-pressed="true"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/></svg></button>
 </header>
-<div class="body">
-  <aside class="tree" id="tree"></aside>
-  <main class="work">
-    <div class="toolstrip"><div id="tools" class="tools"></div><div id="tool-options" class="tool-options"></div></div>
-    <div class="view-bar"><div class="view-tabs" id="view-tabs"></div><div class="view-strip" id="view-strip"></div></div>
-    <div class="views">
-      <section class="pane plan-pane"><div class="pane-title" id="view2d-name"></div><div class="temp-label"></div><svg id="plan-svg" class="plan" tabindex="0"></svg>
-        <button type="button" class="btn ghost small fit" id="fit" data-t="ui.fit"></button></section>
-      <section class="pane view-pane"><div class="pane-title" id="view3d-name"></div><div id="view3d" class="view3d"></div></section>
+<div class="main">
+  <nav class="rail" id="tools" data-t-title="shell.tools"></nav>
+  <section class="work">
+    <div class="vtabs"><div class="tablist" id="view-tabs" role="tablist"></div>
+      <button type="button" class="chip add" id="views-btn" data-pop="menu-views" aria-haspopup="menu" aria-expanded="false" data-t-title="shell.views.title">＋ <span data-t="shell.views"></span></button></div>
+    <div class="canvas plan-pane" id="canvas">
+      <div class="cv" id="cv"><svg id="plan-svg" class="plan" tabindex="0"></svg></div>
+      <div class="temp-label"></div>
+      <div class="tl"><button type="button" class="chip vchip" id="view-chip" data-pop="pop-view" aria-haspopup="dialog" aria-expanded="false" data-t-title="shell.chip.title"><b id="view2d-name"></b><span id="view-chip-sub"></span> <i class="car">▾</i></button>
+        <button type="button" class="chip" id="fit" data-t="ui.fit" data-t-title="shell.fit.title"></button>
+        <span class="active-slot" id="active-slot" hidden></span></div>
+      <button type="button" class="chip tr" id="pip-btn" aria-pressed="false" data-t="shell.pip" data-t-title="shell.pip.title"></button>
+      <div class="pip" id="pip" hidden><div class="piph"><span id="view3d-name"></span><button type="button" class="x" id="pip-big" data-t-title="shell.pip.big">⤢</button><button type="button" class="x" id="pip-close" data-t-title="ui.close">×</button></div><div class="pipb" id="pip-body"></div></div>
+      <div id="view3d" class="view3d"></div>
+      <div class="slot" id="slot"><div class="bubble" id="tool-options" role="toolbar"></div><div class="bubble" id="selbar" role="toolbar" hidden></div></div>
     </div>
-    <footer class="status" id="status" aria-live="polite"></footer>
-  </main>
-  <aside class="props" id="props"></aside>
+  </section>
+  <aside class="panel" id="panel" data-opener="#panel-btn">
+    <div class="ptabs" role="tablist"><button type="button" role="tab" data-ptab="props" aria-selected="true" data-t="shell.ptab.props"></button><button type="button" role="tab" data-ptab="tree" aria-selected="false" data-t="shell.ptab.tree"></button><button type="button" class="x pclose" id="panel-close" data-t-title="ui.close">×</button></div>
+    <div class="pbody"><div id="props" class="props" data-opener='[data-ptab="props"]'></div><div id="tree" class="tree" data-opener='[data-ptab="tree"]' hidden></div></div>
+  </aside>
+</div>
+<footer class="status" id="status" aria-live="polite"></footer>
+<nav class="bottom" id="bottom" data-t-title="shell.tools"></nav>
+<input type="file" id="open-file" accept=".json,application/json" hidden>
+<!-- the menus: kept in the page (their buttons answer .click() when closed), shown by ui/shell.js -->
+<div class="pop pmenu" id="menu-file" role="menu" data-opener="#file-btn" hidden>
+  <button type="button" class="mi" role="menuitem" id="new" data-cmd="file.new"><span data-t="shell.file.new"></span><kbd></kbd></button>
+  <button type="button" class="mi" role="menuitem" id="open" data-cmd="file.open"><span data-t="shell.file.open"></span><kbd>Ctrl O</kbd></button>
+  <button type="button" class="mi" role="menuitem" id="save" data-cmd="file.save"><span data-t="shell.file.save"></span><kbd>Ctrl S</kbd></button>
+  <hr>
+  <button type="button" class="mi" role="menuitem" id="pdf-sheets" data-cmd="file.sheetPdf"><span data-t="shell.file.sheetPdf"></span><kbd>Ctrl P</kbd></button>
+  <button type="button" class="mi" role="menuitem" id="pdf" data-cmd="file.viewPdf"><span data-t="shell.file.viewPdf"></span><kbd></kbd></button>
+  <button type="button" class="mi" role="menuitem" id="ifc" data-cmd="file.ifc"><span data-t="ui.ifc"></span><kbd></kbd></button>
+  <hr>
+  <button type="button" class="mi" role="menuitem" id="info-btn" data-cmd="file.info"><span data-t="shell.file.info"></span><kbd></kbd></button>
+  <button type="button" class="mi" role="menuitem" id="levels-btn" data-cmd="file.levels"><span data-t="shell.file.levels"></span><kbd></kbd></button>
+  <button type="button" class="mi" role="menuitem" id="revisions-btn" data-cmd="file.revisions"><span data-t="shell.file.revisions"></span><kbd></kbd></button>
+</div>
+<div class="pop pmenu" id="menu-help" role="menu" data-opener="#help-btn" hidden>
+  <button type="button" class="mi" role="menuitem" id="keys-btn" data-cmd="help.keys"><span data-t="shell.help.keys"></span><kbd>?</kbd></button>
+  <button type="button" class="mi" role="menuitem" data-cmd="help.search"><span data-t="shell.search"></span><kbd>Ctrl K</kbd></button>
+  <button type="button" class="mi" role="menuitem" data-cmd="help.tour"><span data-t="shell.help.tour"></span><kbd></kbd></button>
+  <hr>
+  <button type="button" class="mi" role="menuitem" data-cmd="help.lessons"><span data-t="shell.help.lessons"></span><kbd></kbd></button>
+  <button type="button" class="mi" role="menuitem" data-cmd="help.sample"><span data-t="shell.help.sample"></span><kbd></kbd></button>
+  <button type="button" class="mi" role="menuitem" data-cmd="help.card"><span data-t="shell.help.card"></span><kbd></kbd></button>
+  <hr>
+  <div class="mi lang-row"><span data-t="ui.language"></span><span class="segm"><button type="button" data-lang="tr" aria-pressed="true">Türkçe</button><button type="button" data-lang="en" aria-pressed="false">English</button></span></div>
+  <a class="mi" role="menuitem" href="/licenses/" id="licences-link" data-cmd="help.licences"><span data-t="ui.licences"></span><kbd></kbd></a>
+</div>
+<div class="pop pmenu" id="menu-views" role="menu" data-opener="#views-btn" hidden></div>
+<div class="pop chip-pop" id="pop-view" role="dialog" data-opener="#view-chip" hidden><div class="view-strip" id="view-strip"></div></div>
+<div class="pop pmenu" id="menu-more" role="menu" hidden></div>
+<div class="pop pmenu opt-menu" id="menu-opt" role="menu" data-opener="#opt-more" hidden></div>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="allsheet" role="dialog" data-opener='[data-act="all"]' hidden></div>
+<div class="pal" id="palette" role="dialog" hidden><input type="text" id="palette-q" autocomplete="off" spellcheck="false"><ul id="palette-list" role="listbox"></ul></div>
+<div class="card" id="card" role="dialog" hidden></div>
+<div class="tourtip" id="tour" role="dialog" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
 </div>
 <dialog id="type-editor" class="modal wide"></dialog>
 <dialog id="levels" class="modal"></dialog>
@@ -70,6 +101,7 @@
 <dialog id="annot" class="modal"></dialog>
 <dialog id="schedule" class="sch-dialog"></dialog>
 <dialog id="sheetdlg" class="modal"></dialog>
+<dialog id="lessons" class="modal"></dialog>
 <script type="module">
 const want = ["units", "zip", "plan2d", "dxf", "dxfout", "roofplan", "mp4"];
 try {

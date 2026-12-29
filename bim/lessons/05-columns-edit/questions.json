@@ -28,8 +28,8 @@
    },
    "answer": 1,
    "why": {
-    "tr": "Kolon yüklenebilir bir ailedir; Kitaplık (yükle)'den yüklendikten sonra tipi yerleştirilebilir.",
-    "en": "A column is a loadable family; once loaded from Library (load), its type can be placed."
+    "tr": "Kolon yüklenebilir bir ailedir; Kitaplıktan yükle…'den yüklendikten sonra tipi yerleştirilebilir.",
+    "en": "A column is a loadable family; once loaded from Load from library…, its type can be placed."
    },
    "map": "behaviour-map.md §1"
   },
@@ -42,13 +42,13 @@
    },
    "options": {
     "tr": [
-     "Proje ağacında, kategorisinin altında",
+     "Proje panelinde, kategorisinin altında",
      "Diskteki kitaplık klasöründe",
      "Yüklenince yalnız 3B görünümde",
      "Hiçbir yerde; yerleştirilince görünür"
     ],
     "en": [
-     "In the project tree, under its category",
+     "In the Project panel, under its category",
      "In the library folder on disk",
      "Only in the 3D view, once loaded",
      "Nowhere; they appear when placed"
@@ -56,8 +56,8 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Yüklenen aile Kitaplık (yükle) listesinden çıkar ve Aileler ve tipler altında, kategorisinin altında görünür.",
-    "en": "The loaded family leaves the Library (load) list and shows under Families and types, under its category."
+    "tr": "Yüklenen aile Kitaplıktan yükle… listesinden çıkar ve Aileler ve tipler altında, kategorisinin altında görünür.",
+    "en": "The loaded family leaves the Load from library… list and shows under Families and types, under its category."
    },
    "map": "behaviour-map.md §1"
   },
@@ -112,8 +112,8 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Aile bir kez yüklenir; yerleştirilen her kolon onun bir tipinin örneğidir (proje ağacı tipin yanında sayıyı gösterir).",
-    "en": "The family is loaded once; each placed column is an instance of one of its types (the project tree shows the count next to the type)."
+    "tr": "Aile bir kez yüklenir; yerleştirilen her kolon onun bir tipinin örneğidir (Proje paneli tipin yanında sayıyı gösterir).",
+    "en": "The family is loaded once; each placed column is an instance of one of its types (the Project panel shows the count next to the type)."
    },
    "map": "behaviour-map.md §1"
   },

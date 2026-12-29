@@ -21,7 +21,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dak
 
 ## 1. Yeni proje
 
-**Yeni**. **Proje adı**'nı `L06 Merdiven`, **Uzunluk birimi**'ni **cm** yapın. **Kat 0** ±0'da, **Kat 1** +300
+**Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L06 Merdiven`, **Uzunluk birimi** **cm**, **Tamam**. **Kat 0** ±0'da, **Kat 1** +300
 cm'dedir. **Kat 0** planını gösterin.
 
 ## 2. Düz bir merdiven
@@ -29,7 +29,7 @@ cm'dedir. **Kat 0** planını gösterin.
 1. **Merdiven**'i seçin; **Tip** seçici **Düz merdiven: Beton** gösterir.
 2. Merdivenin alt ucuna, (0, 0)'a tıklayın. İmleci dümdüz yukarı götürün, `448` yazın, Enter. Merdiven bu çizgi
    boyunca, çizdiğiniz yöne çıkarak yerleşir.
-3. Seçin ve **Örnek parametreleri**'ni okuyun: **Taban seviyesi** **Kat 0**, **Tavan seviyesi** **Kat 1**; bu yüzden
+3. Seçin ve **Bu elemanın değerleri**'ni okuyun: **Taban seviyesi** **Kat 0**, **Tavan seviyesi** **Kat 1**; bu yüzden
    **Yükseklik** 300 cm'dir (hesaplanır, yazılmaz). **Rıht sayısı** 17, **Rıht yüksekliği** 17,65 cm'dir:
    300 / 18 = 16,7; araç, hiçbir rıht tipin **En yüksek rıht** değerinden (18 cm) yüksek olmasın diye bir sonraki tam
    sayıyı alır. **Basamak genişliği** 28 cm, **Genişlik** 120 cm'dir.
@@ -48,7 +48,7 @@ cm'dedir. **Kat 0** planını gösterin.
 1. **Sahanlık şu basamaktan sonra**'yı `8` yapın. Merdivenin artık arasında bir sahanlık olan iki kolu var; sahanlık
    merdivenin genişliği kadar (120 cm) uzundur. **Uyarılar** bloğunda **Çizilen çizgi merdivenin kolundan kısa**
    yazar: kol artık 16 × 28 + 120 = 568 cm.
-2. **Biçim** bloğunda **Bitiş** y'yi `568` yapın. Uyarı kalkar.
+2. **Biçim** grubunda **Bitiş** y'yi `568` yapın. Uyarı kalkar.
 3. Dersin merdiveninde sahanlık yok: **Sahanlık şu basamaktan sonra**'yı yeniden `0`, **Bitiş** y'yi yeniden
    `448` yapın.
 
@@ -69,9 +69,9 @@ cm'dedir. **Kat 0** planını gösterin.
 
 ## 5. Bir korkuluk tipi
 
-1. Proje ağacında **Korkuluk** altında **Çelik 100**'ün yanındaki **…** düğmesine basın. **Çoğalt**, ad `L06-RAIL`,
+1. Proje panelinde **Aileler ve tipler** › **Korkuluk** altında **Çelik 100**'ün yanındaki **…** düğmesine basın. **Çoğalt**, ad `L06-RAIL`,
    **Tamam**.
-2. **Tip parametreleri**'nde **Korkuluk yüksekliği** 100 cm, **Dikme aralığı** 12 cm, **Küpeşte kesiti** 5 cm'dir.
+2. **Tipin değerleri**'nde **Korkuluk yüksekliği** 100 cm, **Dikme aralığı** 12 cm, **Küpeşte kesiti** 5 cm'dir.
    Olduğu gibi bırakın; **Uygula**.
 
 ## 6. Merdivende ve rampada korkuluklar
@@ -80,20 +80,20 @@ cm'dedir. **Kat 0** planını gösterin.
 2. Merdivenin sol yarısına tıklayın: sol yanı boyunca bir korkuluk uzanır ve onunla birlikte çıkar. Sağ yarısına
    tıklayın: ikinci korkuluk.
 3. Rampada da aynısını yapın: her yarısına bir tıklama. (Kipin adı **Merdivende**, ama rampaları da alır.)
-4. Birini seçin: **Örnek parametreleri**'nde düzenlenecek bir yol yok. Merdivendeki korkuluk merdivene aittir:
+4. Birini seçin: **Bu elemanın değerleri**'nde düzenlenecek bir yol yok. Merdivendeki korkuluk merdivene aittir:
    merdiveni taşıyın, ardından gelir; merdiveni silin, o da gider.
 
 ## 7. Elle çizilen bir korkuluk, sonra değişiklik
 
 1. **Kat 1** planını gösterin. **Korkuluk**'u, **Çizgi** kipini seçin.
 2. (−60, 448), (−60, 600), (60, 600)'e tıklayın, sonra Enter: Kat 1'de merdivenin üst ucunu çeviren bir korkuluk.
-3. Seçin. **Biçim** bloğu yolun üç noktasını listeler. 3. noktanın x'ini 60'tan `160`'a çıkarın: son parça uzar.
+3. Seçin. **Biçim** grubu yolun üç noktasını listeler. 3. noktanın x'ini 60'tan `160`'a çıkarın: son parça uzar.
 4. 1. satırda **+** düğmesine basın (**Bu noktadan sonra bir nokta ekle**): 1. ve 2. noktaların ortasında bir nokta
    belirir. **×** (**Noktayı sil**) ile yeniden kaldırın.
 
 ## 8. Kaydedin ve IFC4 indirin
 
-**Kaydet**, sonra **IFC indir**. Merdiven rıht sayısını, rıht yüksekliğini ve basamak genişliğini IFC'nin merdiven
+**Dosya menüsü** › **Dosyaya kaydet**, sonra **Dosya menüsü** › **IFC indir**. Merdiven rıht sayısını, rıht yüksekliğini ve basamak genişliğini IFC'nin merdiven
 özellik kümesinde taşır; beş korkuluk yüksekliklerini taşır. Dosyayı ders dosyası denetimi
 sayfasına bırakın (`app/check/?lesson=06`): merdiveni (17 rıht, yükseltisi), rampanın yükseltisini ve L06-RAIL tipindeki
 beş korkuluğu yükseklikleriyle okur, henüz uyuşmayanları listeler. Dosya bilgisayarınızdan çıkmaz.

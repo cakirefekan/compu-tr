@@ -687,21 +687,21 @@
    "options": {
     "tr": [
      "İçinden geçen bir aks",
-     "Bir mahal ayırma çizgisi",
+     "Bir mahal sınırı",
      "Mahalin üstündeki seviye",
      "Mahaldeki bir yazı"
     ],
     "en": [
      "A grid line through it",
-     "A room separation line",
+     "A room boundary",
      "A level above the room",
      "A text note in the room"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Duvar, döşeme, tavan, çatı ve kolonların Mahali sınırlar kutusu vardır; mahal ayırma çizgisi her zaman sınırlar.",
-    "en": "Walls, floors, ceilings, roofs and columns have a Bounds rooms box; a room separation line always bounds."
+    "tr": "Duvar, döşeme, tavan, çatı ve kolonların Mahali sınırlar kutusu vardır; mahal sınırı her zaman sınırlar.",
+    "en": "Walls, floors, ceilings, roofs and columns have a Bounds rooms box; a room boundary always bounds."
    },
    "map": "behaviour-map.md §6"
   },
@@ -743,21 +743,21 @@
    "options": {
     "tr": [
      "Katlar ve akslar penceresindeki listenin altından",
-     "Proje ağacındaki Kitaplık (yükle) bölümünden",
+     "Proje panelindeki Kitaplıktan yükle… bölümünden",
      "Tip düzenleyicideki Çoğalt düğmesiyle, kopyalayarak",
      "Proje özelliklerindeki Uzunluk biriminden"
     ],
     "en": [
      "The Levels and grids window",
-     "Library (load) in the project tree",
+     "Load from library… in the Project panel",
      "The Type editor's Duplicate button",
      "Length unit in the project's properties"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "Yüklenebilir aileler aracın kitaplığından gelir; proje ağacının Kitaplık (yükle) bölümü onları projeye alır.",
-    "en": "Loadable families come from the tool's library; Library (load) in the project tree brings them into the project."
+    "tr": "Yüklenebilir aileler aracın kitaplığından gelir; Proje panelinin Kitaplıktan yükle… bölümü onları projeye alır.",
+    "en": "Loadable families come from the tool's library; Load from library… in the Project panel brings them into the project."
    },
    "map": "behaviour-map.md §1"
   },
@@ -1108,13 +1108,13 @@
     "tr": [
      "Kapıyı projeye özgü bir aile olarak çizmek",
      "Bir duvar tipini çoğaltıp kapının adını vermek",
-     "Proje ağacında Kitaplık (yükle)'den yüklemek",
+     "Proje panelinde Kitaplıktan yükle…'den yüklemek",
      "Projeyi kapatıp açarak listeyi yenilemek"
     ],
     "en": [
      "Model the door in place as a one-off family",
      "Duplicate a wall type and give it the door's name",
-     "Load it from Library (load) in the project tree",
+     "Load it from Load from library… in the Project panel",
      "Close and reopen the project to refresh the list"
     ]
    },
@@ -1137,13 +1137,13 @@
      "Planda boş bir yere; duvar sonra seçilir",
      "Plandaki bir duvarın üstüne",
      "Yalnız bir görünüşte duvarın yüzüne",
-     "Proje ağacında duvarın adına"
+     "Proje panelinde duvarın adına"
     ],
     "en": [
      "On an empty spot in the plan; the wall comes later",
      "On a wall in the plan",
      "Only on the wall's face in an elevation",
-     "On the wall's name in the project tree"
+     "On the wall's name in the Project panel"
     ]
    },
    "answer": 1,
@@ -1582,22 +1582,22 @@
    },
    "options": {
     "tr": [
-     "Tip parametreleri: bir tipin her mahalinde aynı",
-     "Örnek parametreleri: her mahalin kendi değeri",
+     "Tipin değerleri: bir tipin her mahalinde aynı",
+     "Bu elemanın değerleri: her mahalin kendi değeri",
      "Proje bilgisi: bütün model için ortak",
      "Mahalin yerleştirildiği seviyenin değerleri"
     ],
     "en": [
-     "Type parameters: the same for every room of a type",
-     "Instance parameters: each room has its own",
+     "The type's values: the same for every room of a type",
+     "This element's values: each room has its own",
      "Project information, shared by the whole model",
      "Values of the level the room is placed on"
     ]
    },
    "answer": 1,
    "why": {
-    "tr": "İkisi de özellikler panelinin Örnek parametreleri bloğundadır: her mahal kendi adını ve numarasını taşır.",
-    "en": "Both are in the Instance parameters block of the properties panel: each room carries its own name and number."
+    "tr": "İkisi de özellikler panelinin Bu elemanın değerleri bloğundadır: her mahal kendi adını ve numarasını taşır.",
+    "en": "Both are in the This element's values block of the properties panel: each room carries its own name and number."
    },
    "map": "behaviour-map.md §2"
   },
@@ -1680,8 +1680,8 @@
    },
    "answer": 2,
    "why": {
-    "tr": "Planı var: seviyenin proje ağacında kendi kat planı ve tavan planı vardır.",
-    "en": "Has a plan: the level has its own floor plan and ceiling plan in the project tree."
+    "tr": "Planı var: seviyenin Proje panelinde kendi kat planı ve tavan planı vardır.",
+    "en": "Has a plan: the level has its own floor plan and ceiling plan in the Project panel."
    },
    "map": "behaviour-map.md §4"
   },
@@ -1752,13 +1752,13 @@
     "tr": [
      "O seviyedeki bir duvarın Üst kaçıklık'ında",
      "Planı yukarı ya da aşağı sürükleyerek",
-     "Proje ağacında adını değiştirerek",
+     "Proje panelinde adını değiştirerek",
      "Katlar ve akslar'da Kot alanında"
     ],
     "en": [
      "In a wall's Top offset, on that level",
      "By dragging the plan up or down",
-     "By renaming it in the project tree",
+     "By renaming it in the Project panel",
      "In Levels and grids, its Elevation"
     ]
    },

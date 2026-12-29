@@ -2,13 +2,13 @@
 lesson: 07-rooms-materials
 kind: reference
 lang: en
-title: "Reference: material parameters, layers, room separation lines"
+title: "Reference: material parameters, layers, room boundaries"
 objectives: [K12.d, K07.d, K12.b]
 minutes: 10
 tool: bim.compu.tr
 ---
 
-# Reference: material parameters, layers, room separation lines
+# Reference: material parameters, layers, room boundaries
 
 (T) type, (I) instance.
 
@@ -32,16 +32,16 @@ the IFC material.
 
 Concrete, Brick, Plaster, Screed, Timber, Glass, Steel, Insulation, Gypsum board (each with a colour). A loadable
 family brings its materials with it when loaded; a material already in the project is reused. Under **Materials** in
-the project tree a material can be duplicated (a new, unique name and the same colour), renamed and given another
+the Project panel a material can be duplicated (a new, unique name and the same colour), renamed and given another
 colour.
 
-## Room separation line
+## Room boundary
 
 | | |
 |---|---|
-| Made with | **Separation line**: two clicks |
+| Made with | **Room boundary**: two clicks |
 | Parameters | **Level** (I): the plan's level |
-| Shape | **Start**, **End** (x, y) in the **Shape** block |
+| Shape | **Start**, **End** (x, y) in the **Shape** group |
 | Bounds | the rooms on its level, always (it has no **Bounds rooms** switch) |
 | Plan | a dashed line |
 | IFC | not written; the rooms' areas carry its effect |
@@ -49,7 +49,7 @@ colour.
 ## Rooms and the area they get
 
 The room's boundary is the smallest closed loop around its point made of the room-bounding walls' finish faces,
-room-bounding columns' outlines and separation lines on its level. With walls on their centre lines, the line at
+room-bounding columns' outlines and room boundaries on its level. With walls on their centre lines, the line at
 x = 600 and walls 23 cm thick (11.5 cm each side):
 
 | Room | Width | Depth | Area |

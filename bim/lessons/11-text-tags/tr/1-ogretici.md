@@ -21,7 +21,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 45 dak
 
 ## 1. Ofis
 
-1. **Yeni**. **Proje adı** `L11 Ofis`, **Uzunluk birimi** **cm**. **Kat 0** planını gösterin.
+1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L11 Ofis`, **Uzunluk birimi** **cm**, **Tamam**. **Kat 0** planını gösterin.
 2. **Duvar**'ı, **Dikdörtgen** kipini, **Duvar: Tuğla 19 + sıva 2+2** tipini seçin. (0, 0)'a, sonra
    (1000, 600)'e tıklayın.
 3. Hâlâ **Duvar**'da, **Çizgi** kipi: (600, 0)'a, sonra (600, 600)'e tıklayın. Bir iç duvar kutuyu böler.
@@ -36,7 +36,7 @@ Mahallerin planda şimdi etiketi yok: bir mahallin etiketi ayrı bir şeydir, 6.
 
 ## 2. Kutu içinde genel bir not
 
-1. **Yazı ▸ kutu**'yu seçin (açıklama araçları, model araçlarının yanında). Şeritteki **Metin** kutusuna
+1. **Yazı ▸ kutu**'yu seçin (açıklama araçları, model araçlarının yanında). Araç seçeneklerindeki **Metin** kutusuna
    `Bütün ölçüler cm. Kapıları sipariş etmeden önce yerinde ölçün.` yazın.
 2. (50, 750)'ye, sonra (450, 700)'e tıklayın: iki tıklamanın arasındaki kutu notun genişliğini verir. Sözcükler
    kutunun sağ kenarında alt satıra geçer.
@@ -48,7 +48,7 @@ verir ve o andan sonra not satır kırar.
 
 ## 3. Kendi yazı tipiniz
 
-1. Not seçiliyken **Tipi düzenle**'ye basın. **Tip düzenleyici** **Yazı** ailesinin tipini **Yazı boyu (mm)**'yu
+1. Not seçiliyken **Tipi düzenle…**'ye basın. **Tip düzenleyici** **Yazı** ailesinin tipini **Yazı boyu (mm)**'yu
    (2,5), **Yazı tipi**, **Kalın**, **Eğik**, **Altı çizili**, **Genişlik katsayısı**, **Arka plan** ve **Çerçeve**
    ile gösterir.
 2. **Çoğalt**, ad `L11-NOTE 3.5`, **Tamam**. **Yeni tipi seçili elemanlara ver** işaretli gelir: işareti kaldırın. **Yazı boyu (mm)**'yu `3,5`,
@@ -63,12 +63,12 @@ tip yaparsınız; böylece bir türden bütün notlar birbirine benzer kalır.
 
 ## 4. Oklu, hizalı ve döndürülmüş bir not
 
-1. **Yazı ▸ tıkla**'yı ve şeritte `L11-NOTE 3.5` tipini seçin. Şeritteki **Metin** kutusuna `Ana giriş` yazın ve
+1. **Yazı ▸ tıkla**'yı ve araç seçeneklerinde `L11-NOTE 3.5` tipini seçin. Araç seçeneklerindeki **Metin** kutusuna `Ana giriş` yazın ve
    (300, -150)'ye bir kez tıklayın.
-2. Not seçiliyken **Gösterge ▸ tek parça**'yı seçin ve (300, 0)'daki kapıya tıklayın. Bir ok şimdi nottan kapıyı
+2. Not seçiliyken **Oklu not ▸ tek parça**'yı seçin ve (300, 0)'daki kapıya tıklayın. Bir ok şimdi nottan kapıyı
    gösterir. Notun kapı hangi yandaysa o yanından, yazının ortasından çıkar; notun özellikleri onu
-   **Gösterge 1** olarak listeler.
-3. İki parçalı oklu ikinci bir not, `Depo girişi`: **Yazı ▸ tıkla**'yı seçin, şeritte **Gösterge çizgisi**'ni
+   **Ok çizgisi 1** olarak listeler.
+3. İki parçalı oklu ikinci bir not, `Depo girişi`: **Yazı ▸ tıkla**'yı seçin, araç seçeneklerinde **Ok çizgisi**'ni
    **iki parça** yapın, yazıyı yazın, sonra okun ucuna (800, 0)'daki kapıda, dirseğe (750, -100)'de ve en son notun
    yerine (800, -150)'de tıklayın.
 4. İlk notu seçin: **Yatay hizalama**'yı **orta**, sonra **Düşey hizalama**'yı **alt** yapın. Yazı kendi noktası
@@ -80,18 +80,18 @@ Araçta eğri ok yoktur (bim/docs/p2a-spec.md §14).
 
 ## 5. Duvarda bir tabela: model yazısı
 
-1. **Model yazısı**'nı seçin (yalnız planlarda). Şeritteki **Metin** kutusuna `OFİS` yazın ve **Kat 0** planında alt
+1. **Model yazısı**'nı seçin (yalnız planlarda). Araç seçeneklerindeki **Metin** kutusuna `OFİS` yazın ve **Kat 0** planında alt
    duvarın hemen içinde (300, 20)'ye tıklayın: yazı o kat seviyesinde durur.
 2. **3B**'ye bakın: harfler modelde küçük bir derinlikle durur. Bir yazı notu orada yoktur: notlar, yazıldıkları tek
    görünüme aittir.
 
 ## 6. Etiketler: bir kapı, bütün kapılar, mahaller
 
-1. **Etiket**'i seçin. Şeritte: **yatay**, **Gösterge çizgisi** işaretli, **bağlı uç**. kapıya, notun göstergesinin ucunun yanında (320, 0)'da tıklayın:
-   hemen üstünde, kapıya göstergesiyle, bir **Kapı etiketi: İşaret** **1** gösterir: kapının **İşaret**'ini gösterir.
+1. **Etiket**'i seçin. Araç seçeneklerinde: **yatay**, **Ok çizgisi** işaretli, **bağlı uç**. kapıya, notun ok çizgisinin ucunun yanında (320, 0)'da tıklayın:
+   hemen üstünde, kapıya ok çizgisiyle, bir **Kapı etiketi: İşaret** **1** gösterir: kapının **İşaret**'ini gösterir.
 2. **Hepsini etiketle**'yi seçin. Penceresinde (**Etiketlenmemiş hepsini etiketle**) **Kategoriler** altında **Kapı** ve
    **Pencere**'yi işaretleyin, **Mahal**'i kaldırın, **Yalnız seçili ögeler**'i boş bırakın (görünümün hepsi),
-   **Gösterge çizgisi** kapalı, **Tamam**. Öteki iki kapı etiket alır (**2**, **3**); ilki
+   **Ok çizgisi** kapalı, **Tamam**. Öteki iki kapı etiket alır (**2**, **3**); ilki
    ikinci kez etiketlenmez.
 3. **Mahal etiketi**'ni seçin; Ofis'e, sonra Depo'ya tıklayın. Her etiket mahallin adını ve numarasını gösterir.
 4. Ofis'in mahal etiketini seçip **Tip**'ine bakın: **Mahal etiketi: Ad ve numara**. **Alanı göster** işaretlidir, bu yüzden
@@ -120,17 +120,17 @@ olmaz. Kapı işareti insanların seçtiği bir addır; bu yüzden yinelenen bir
 
 ## 8. Kaydedin ve bir PDF yapın
 
-**Kaydet**. **Kat 0** planı etkinken **PDF**'ye basın, **Kat 0** işaretli kalsın, **PDF indir**: notları,
+**Dosya menüsü** › **Dosyaya kaydet**. **Kat 0** planı etkinken **Dosya menüsü** › **Görünümleri PDF indir…**, **Kat 0** işaretli kalsın, **PDF indir**: notları,
 etiketleri ve oklarıyla plan bir PDF dosyasına yazılır.
-IFC dosyası (**IFC indir**) notları ve etiketleri taşımaz: onlar yapıya değil çizime aittir (bim/docs/ifc-map.md §8).
+IFC dosyası (**Dosya menüsü** › **IFC indir**) notları ve etiketleri taşımaz: onlar yapıya değil çizime aittir (bim/docs/ifc-map.md §8).
 Kapı işaretleri ve mahal numaraları IFC'dedir, çünkü elemanların kendi değerleridir.
 
 ## 9. Numaraları denetleyin (isteğe bağlı)
 
 Kapı işaretleri ve mahal numaraları iki listeden denetlenebilir (listeleri ders 13 bütünüyle öğretir):
 
-1. Proje ağacında **Listeler** › **Yeni liste…**, **Kategori** **Kapı**, **Ad** `L11 Kapılar`, **Tamam**.
-   **Özellikler…**'de **Alanlar** altında **İşaret** dışındaki bütün alanları çıkarın (×). **TXT olarak ver**'e basın.
+1. Proje panelinde **Listeler** › **Yeni liste…**, **Kategori** **Kapı**, **Ad** `L11 Kapılar`, **Tamam**.
+   **Listeyi düzenle…**'de **Alanlar** altında **İşaret** dışındaki bütün alanları çıkarın (×). **TXT olarak ver**'e basın.
 2. Mahaller için de aynısı: **Kategori** **Mahal**, **Ad** `L11 Mahaller`, yalnız **Numara** ve **Ad** alanları, **TXT
    olarak ver**.
 3. Ders dosyası denetimini (`app/check/?lesson=11`) açın ve her dosyayı üzerine bırakın. D-01, D-02, D-03'ü ve 101 Ofis,

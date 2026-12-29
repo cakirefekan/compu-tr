@@ -21,14 +21,19 @@ You need: a browser tab with bim.compu.tr. Time: about 60 minutes.
 
 ## 1. Project, grids, a wall type
 
-1. **New**. With nothing selected, set **Project name** to `L08 Modify` and **Length unit** to **cm**.
+1. **File menu** › **New project**; then **File menu** › **Project information…**: **Project name** `L08 Modify`, **Length unit** **cm**, **OK**.
 2. In the **Level 0** plan, choose **Grid** and draw three vertical grids at x = 0, 500 and 1000 (from y = −100 to
    y = 700) and two horizontal ones at y = 0 and y = 600 (from x = −100 to x = 1100). Name the horizontal ones `A`
    and `B` (lesson 05, step 1).
-3. In the project tree, under **Families and types**, **Wall**, press **…** next to the basic wall's type: **Type
+3. In the Project panel, under **Families and types** › **Wall**, press **…** next to the basic wall's type: **Type
    editor**, **Duplicate**, name `L08-WALL`, **OK**, **Apply**.
 4. Choose **Wall** and the type **Basic wall: L08-WALL** for every wall of this lesson. Its **Location line** is the
    wall centre, so the positions below are centre lines.
+
+Where this lesson's modify tools are: while something is selected, in the selection bar under the drawing (**Move**,
+**Copy**, **Rotate**, **Mirror**, **Align**, **Trim/Extend**, **Split**; the rare ones and those the bar has no room for
+in its **More** menu). With nothing selected they are all in **All** › **Modify** (the 0 key); **Find a command**
+(Ctrl K) finds them by name.
 
 ## 2. Trim/extend to a corner (K08.b)
 
@@ -60,7 +65,7 @@ You need: a browser tab with bim.compu.tr. Time: about 60 minutes.
 
 ## 5. Mirror a wing (K08.d)
 
-1. In the project tree, duplicate a column type of **Rectangular column** as `L08-MIR` (lesson 05, step 3).
+1. In the Project panel, under **Families and types** › **Column**, duplicate a type of **Rectangular column** as `L08-MIR` (lesson 05, step 3).
 2. Place one `L08-MIR` column at (1250, 150) and set its **Rotation** to 30°.
 3. Draw an arm wall from (1100, 100) to (1400, 100), on its own, away from the building.
 4. Select the column and the arm wall. Choose **Mirror ▸ draw axis**. Keep copy on. Click (1100, 300), then
@@ -116,7 +121,7 @@ no line on y = 300, which is why you drew one.
 
 ## 11. Save and export IFC4
 
-**Save**, then **Download IFC**. Open the lesson file check (`app/check/?lesson=08`) and drop the file on it: it measures
+**File menu** › **Save to file**, then **File menu** › **Download IFC**. Open the lesson file check (`app/check/?lesson=08`) and drop the file on it: it measures
 the corners, the inner walls, the mirrored wing, the gap, the arrays, the scaled wall and the walls on Level 1. Every
 line should be green; a red line names the step to do again. The file does not leave your computer.
 

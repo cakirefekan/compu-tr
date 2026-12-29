@@ -19,6 +19,7 @@ import { registerHandles } from "../tools.js";
 const SCALES = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];   // (as ui/views.js)
 import { ring } from "../views/pane.js";
 import { t, say, lang } from "../i18n.js";
+import { grp } from "./properties.js";
 
 let pane = null, placing = null, hover = null, editor = null;
 const onSheet = () => !!(S.sheet && !S.active);
@@ -142,14 +143,16 @@ export function escape() { if (S.active && S.tool === "select" && !S.sel.length)
 
 // ---------- the strip ----------
 const btn = (act, word, fn, extra = {}) => h("button", { type: "button", class: "btn small" + (extra.on ? " on" : ""), "data-act": act, disabled: extra.disabled, title: extra.title, onclick: fn }, t(word));
+// while a view on a sheet is edited in place: its name and "Finish editing", beside the view chip (always seen)
+export function activeBar(root) {
+  const p = project(), v = S.sheet && S.active && VM.view(p, S.view);
+  root.hidden = !v;
+  if (!v) { if (root.childElementCount) root.replaceChildren(); return; }
+  root.replaceChildren(h("span", { class: "active-label", "data-active": S.active }, t("ui.sh.activeLabel", { view: v.name })), h("button", { type: "button", class: "chip pri", "data-act": "deactivate", title: "Esc", onclick: () => deactivate() }, t("ui.sh.deactivate")));
+}
 export function sheetStrip(root, D) {
   const p = project(), sh = SM.sheet(p, S.sheet); if (!sh) { root.replaceChildren(); return; }
   const one = S.sel.length === 1 ? M.element(p, S.sel[0]) : null;
-  if (S.active) {
-    const v = VM.view(p, S.view);
-    root.prepend(h("span", { class: "active-label", "data-active": S.active }, t("ui.sh.activeLabel", { view: v ? v.name : "" })), btn("deactivate", "ui.sh.deactivate", () => deactivate()));
-    return;
-  }
   root.replaceChildren(...[
     btn("place-view", "ui.sh.placeView", () => D.placeView()), btn("place-schedule", "ui.sh.placeSchedule", () => D.placeSchedule()),
     SM.titleblockOf(p, S.sheet) ? null : btn("place-titleblock", "ui.sh.placeTitleblock", () => { const out = attempt(q => { let ty; [q, ty] = SM.titleblockType(q, "type.tb.A3"); return SM.placeTitleblock(q, S.sheet, ty); }); void out; }),
@@ -164,26 +167,29 @@ const text = (key, value, on, ro) => h("input", { type: "text", "data-key": key,
 export function sheetProps(root, D) {
   const p = project(), sh = SM.sheet(p, S.sheet); if (!sh) { root.replaceChildren(); return; }
   const set = (patch) => attempt(q => SM.setSheet(q, sh.id, patch));
-  const kids = [h("h2", {}, t("cat.sheet") + " " + sh.number)];
+  // (tasarim.md §2: a lead line; the sheet's number, name and paper; Title block information…, Download PDF; the
+  // title block's other values and the revisions on the sheet in closed groups)
+  const kids = [h("p", { class: "lead" }, t("ctx.sh.lead")), h("h3", { class: "cap" }, t("cat.sheet") + " " + sh.number)];
   kids.push(row(t("tb.f.number"), text("sheet-number", sh.number, (v) => set({ number: v })), "sheet-number"), row(t("tb.f.name"), text("sheet-name", sh.name, (v) => set({ name: v })), "sheet-name"));
-  for (const k of ["drawnBy", "checkedBy", "designedBy", "approvedBy", "issueDate"]) kids.push(row(t("tb.f." + k), text("sheet-" + k, sh.values[k], (v) => set({ [k]: v })), "sheet-" + k));
-  kids.push(row(t("tb.f.scale"), text("sheet-scale", SM.sheetScale(p, S.ev, sh.id), () => {}, true), "sheet-scale"),
-    row(t("ui.sh.scaleOverride"), text("sheet-scaleOverride", sh.values.scaleOverride, (v) => set({ scaleOverride: v })), "sheet-scaleOverride"));
-  const cr = RV.currentRevision(p, S.ev, sh.id);
-  kids.push(row(t("tb.f.currentRevision"), text("sheet-currentRevision", cr ? cr.number || String(cr.seq) : "", () => {}, true), "sheet-currentRevision"));
-  kids.push(row(t("ui.sh.inList"), h("input", { type: "checkbox", "data-key": "sheet-inList", checked: sh.inList, onchange: (e) => set({ inList: e.target.checked }) }), "sheet-inList"));
   // the title block: a type of the loaded title block families, or none
   const fams = p.families.filter(f => f.category === "titleblock"), tb = SM.titleblockOf(p, sh.id);
   kids.push(row(t("cat.titleblock"), h("select", { "data-key": "sheet-titleblock", onchange: (e) => attempt(q => SM.setTitleblock(q, sh.id, e.target.value || null)) },
     h("option", { value: "", selected: !tb }, t("ui.sh.none")), fams.flatMap(f => f.types.map(ty => h("option", { value: ty.id, selected: tb && tb.type === ty.id }, say(f.name) + ": " + say(ty.name))))), "sheet-titleblock"));
+  kids.push(h("div", { class: "actions sheet-acts" }, btn("project-info-props", "shell.cmd.info", () => D.projectInfo()), h("button", { type: "button", class: "btn primary", "data-act": "sheet-pdf-props", onclick: () => D.sheetPdf() }, t("shell.cmd.sheetPdf"))));
+  const vals = [];
+  for (const k of ["drawnBy", "checkedBy", "designedBy", "approvedBy", "issueDate"]) vals.push(row(t("tb.f." + k), text("sheet-" + k, sh.values[k], (v) => set({ [k]: v })), "sheet-" + k));
+  vals.push(row(t("tb.f.scale"), text("sheet-scale", SM.sheetScale(p, S.ev, sh.id), () => {}, true), "sheet-scale"),
+    row(t("ui.sh.scaleOverride"), text("sheet-scaleOverride", sh.values.scaleOverride, (v) => set({ scaleOverride: v })), "sheet-scaleOverride"));
+  const cr = RV.currentRevision(p, S.ev, sh.id);
+  vals.push(row(t("tb.f.currentRevision"), text("sheet-currentRevision", cr ? cr.number || String(cr.seq) : "", () => {}, true), "sheet-currentRevision"));
+  vals.push(row(t("ui.sh.inList"), h("input", { type: "checkbox", "data-key": "sheet-inList", checked: sh.inList, onchange: (e) => set({ inList: e.target.checked }) }), "sheet-inList"));
+  kids.push(grp("sheet-values", t("ctx.sh.values"), t("ctx.sh.valuesSub"), vals));
   // revisions on the sheet: those of its clouds ticked and greyed (behaviour-map §31)
-  const auto = new Set(RV.sheetRevisions(p, S.ev, sh.id).filter(r => r.auto).map(r => r.id));
-  kids.push(h("section", { class: "block", "data-block": "sheet-revisions" }, h("h3", {}, t("ui.sh.revisionsOnSheet")),
-    RV.revisions(p).map(r => h("label", { class: "row check-row" }, h("input", { type: "checkbox", "data-rev": r.id, checked: auto.has(r.id) || sh.revisions.includes(r.id), disabled: auto.has(r.id),
+  const auto = new Set(RV.sheetRevisions(p, S.ev, sh.id).filter(r => r.auto).map(r => r.id)), rs = RV.revisions(p);
+  kids.push(h("div", { "data-block": "sheet-revisions" }, grp("sheet-revs", t("ui.sh.revisionsOnSheet"), String(rs.length),
+    rs.map(r => h("label", { class: "row check-row" }, h("input", { type: "checkbox", "data-rev": r.id, checked: auto.has(r.id) || sh.revisions.includes(r.id), disabled: auto.has(r.id),
       onchange: (e) => set({ revisions: e.target.checked ? [...sh.revisions, r.id] : sh.revisions.filter(x => x !== r.id) }) }),
-    h("span", {}, `${RV.sequenceOf(p, r.id)} · ${RV.revisionNumber(p, r.id) || "—"} · ${r.description || t("ui.sh.noDescription")}${r.date ? " · " + r.date : ""}`)))));
-  kids.push(h("div", { class: "actions" }, btn("project-info-props", "ui.sh.projectInfo", () => D.projectInfo())));
-  kids.push(h("p", { class: "quiet" }, t("ui.sh.propsHint")));
+    h("span", {}, `${RV.sequenceOf(p, r.id)} · ${RV.revisionNumber(p, r.id) || "—"} · ${r.description || t("ui.sh.noDescription")}${r.date ? " · " + r.date : ""}`))))));
   root.replaceChildren(...kids);
 }
 

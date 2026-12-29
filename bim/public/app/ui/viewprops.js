@@ -1,5 +1,6 @@
-// The active view's properties, in the right panel when nothing is selected (p2a-spec.md §11): the project's name and
-// unit (as P1), then the view: name, scale, detail level, display model, style, view range (four rows: level and
+// The active view's properties, in the right panel when nothing is selected (p2a-spec.md §11; tasarim.md §2): a line
+// that says what to do (click something), the view's scale and detail level, then "All view settings" (closed) with
+// the view: name, scale, detail level, display model, style, view range (four rows: level and
 // offset), underlay, crop, far clip; the 3D view in the 3D pane: style, section box, camera; the view template (name,
 // assign, apply, make one from this view). Rows a template controls are greyed "from template". A "Temporary
 // properties" switch sends changes of the view's scale, detail level and style to the session only.
@@ -12,21 +13,26 @@ import { effective } from "../views/effective.js";
 import { S, project, attempt, notify, setTemp, tempOf, openView, select } from "./state.js";
 import { t, say } from "../i18n.js";
 import { field } from "./fields.js";
+import { grp } from "./properties.js";
 
 const LEN = (key) => ({ kind: "length", key });
 const NUM = (key) => ({ kind: "integer", key });
 const row = (label, ctl, { key, ro, why } = {}) => h("label", { class: "row" + (ro ? " ro" : ""), "data-key": key, title: why || null }, h("span", { class: "lbl" }, label), ctl, why ? h("span", { class: "quiet small" }, why) : null);
 const sel = (key, list, cur, on, dis) => h("select", { "data-key": key, disabled: dis, onchange: (e) => on(e.target.value) }, list.map(([v, txt]) => h("option", { value: v ?? "", selected: (v ?? "") === (cur ?? "") }, txt)));
 export function renderViewProps(root, { openVG, openTemplates }) {
-  const p = project(), kids = [];
-  kids.push(h("h2", {}, t("ui.props.project")));
-  kids.push(h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.props.projectName")),
-    h("input", { type: "text", value: p.name, "data-key": "projectName", onchange: (e) => { const v = e.target.value.trim(); if (v) attempt(q => ({ ...q, name: v })); } })));
-  kids.push(h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.props.unit")),
-    h("select", { "data-key": "unit", onchange: (e) => attempt(q => ({ ...q, units: { ...q.units, length: e.target.value } })) }, ["m", "cm", "mm"].map(u => h("option", { value: u, selected: p.units.length === u }, u)))));
-  if (S.view && VM.view(p, S.view)) kids.push(viewBlock(p, S.view, { openVG, openTemplates }));
-  if (S.view3d && VM.view(p, S.view3d)) kids.push(block3d(p, S.view3d));
-  kids.push(h("p", { class: "quiet" }, t("ui.props.nothing")));
+  const p = project(), kids = [h("p", { class: "lead" }, t("ctx.p.lead"))];
+  const v2 = !S.is3d && S.view && VM.view(p, S.view), v3 = S.view3d && VM.view(p, S.view3d);
+  // the view in front: its scale and detail level at hand; every other setting under All view settings
+  if (v2) {
+    const e = effective(p, S.view, tempOf(S.view)), ctl = e.controlled, dep = e.dependent;
+    kids.push(h("h3", { class: "cap" }, t("ctx.p.thisView", { name: v2.name })));
+    if (e.drawAs !== "3d") kids.push(row(t("ui.v.scale"), h("span", { class: "with-unit" }, h("span", { class: "unit" }, "1:"),
+      field(p, NUM("view-scale-q"), e.scale, { readOnly: ctl.has("scale") || dep, onSet: (x) => attempt(q => VM.setView(q, S.view, { scale: x })), onBad: () => notify(t("ui.badValue", { what: t("ui.v.scale") }), "error") })), { key: "scale-q", ro: ctl.has("scale") || dep }));
+    kids.push(row(t("ui.v.detail"), sel("view-detail-q", VM.DETAILS.map(d => [d, t("ui.v.detail." + d)]), e.detail, (x) => attempt(q => VM.setView(q, S.view, { detail: x })), ctl.has("detail") || dep), { key: "detail-q", ro: ctl.has("detail") || dep }));
+    kids.push(grp("view-all", t("shell.chip.all").replace(/…$/, ""), t("ctx.p.viewAllSub"), [viewBlock(p, S.view, { openVG, openTemplates })]));
+  }
+  if (v3 && (S.is3d || S.pip)) kids.push(S.is3d ? h("div", {}, h("h3", { class: "cap" }, t("ctx.p.thisView", { name: v3.name })), block3d(p, S.view3d)) : grp("view-3d", t("ui.v.view3d") + ": " + v3.name, t("ctx.p.view3dSub"), [block3d(p, S.view3d)]));
+  kids.push(h("p", { class: "note" }, t("ctx.p.projectMoved")));
   root.replaceChildren(...kids);
 }
 function viewBlock(p, id, { openVG, openTemplates }) {

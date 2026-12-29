@@ -21,8 +21,8 @@ You need: a browser tab with bim.compu.tr. Time: about 50 minutes.
 
 ## 1. Six walls
 
-1. **New**. **Project name** `L12 Dimensions`, **Length unit** **cm**. Show the **Level 0** plan.
-2. In the project tree, under **Wall**, press **…** next to **Brick 19 + plaster 2+2**. **Duplicate**, name
+1. **File menu** › **New project**; then **File menu** › **Project information…**: **Project name** `L12 Dimensions`, **Length unit** **cm**, **OK**. Show the **Level 0** plan.
+2. In the Project panel, under **Families and types** › **Wall**, press **…** next to **Brick 19 + plaster 2+2**. **Duplicate**, name
    `L12-WALL`, **OK**.
 3. Choose **Wall**, the **Line** mode, type **Basic wall: L12-WALL**. Draw six walls from y = 0 to y = 600, one at a
    time (Esc after each): at x = 0, 300, 600, 900, 1200 and 1300. Number them in your head 1 to 6 from the left.
@@ -77,7 +77,7 @@ rules (bim/docs/p2a-spec.md §5.3).
 
 ## 6. A dimension type of your own
 
-1. Select the 1500 dimension and press **Edit type**. The **Dimension** family's type shows **Tick mark** (**arrow**,
+1. Select the 1500 dimension and press **Edit type…**. The **Dimension** family's type shows **Tick mark** (**arrow**,
    **slash**, **dot**), **Line weight**, **Witness line extension (mm)**, **Text size (mm)**, **Text font**,
    **Decimal places** and **Units**.
 2. **Duplicate**, name `L12-DIM`, **OK**. Set **Tick mark** to **slash** and **Text size (mm)** to `3`. **Apply**.
@@ -108,7 +108,7 @@ In this tool a witness line is moved by two clicks, and Tab chooses the referenc
    (23, 100): the faces of the wall.
 3. **Filled region ▸ Rectangle**, type **Diagonal hatch**: a rectangle (2, 0) to (21, 100). It fills with diagonal
    hatching: the brick. Select it: its **Area** reads 0.19 m², read-only.
-4. **Insulation**: in the strip, **Width** `10`; click (35, 0), then (35, 100). A row of loops appears. Select it and
+4. **Insulation**: in the tool options, **Width** `10`; click (35, 0), then (35, 100). A row of loops appears. Select it and
    set **Bulge to width ratio (1/x)** to `2`: the loops get rounder.
 5. **Detail component**, type **Break line: 20 cm**: click (-10, 100), then (50, 100): the top of the detail is cut
    off.
@@ -125,8 +125,8 @@ behind unseen.
 
 ## 10. Save, IFC and PDF
 
-**Save** and **Download IFC**: the six walls are in the file at 0, 350, 700, 1050, 1400 and 1500 cm. Dimensions and
-detail items are not: they belong to their views (bim/docs/ifc-map.md §8). With the plan active, **PDF**; then the same
+**File menu** › **Save to file** and **File menu** › **Download IFC**: the six walls are in the file at 0, 350, 700, 1050, 1400 and 1500 cm. Dimensions and
+detail items are not: they belong to their views (bim/docs/ifc-map.md §8). With the plan active, **File menu** › **Download views as PDF…**; then the same
 for the drafting view.
 
 Open the lesson file check (`app/check/?lesson=12`) and drop the IFC file on it: it measures the walls' positions,

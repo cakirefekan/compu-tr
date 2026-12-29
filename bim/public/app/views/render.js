@@ -1,6 +1,7 @@
 // A view drawn from the evaluated model as a display list (p2a-spec.md §4). Pure: no DOM, runs in node; svg.js turns
 // a Drawing into SVG nodes (screen) or an SVG string in paper mm (PDF).
-//   drawing(p, ev, viewId, {temp, lang, sel, forExport}) -> Drawing {viewId, frame, scale, extent, crop: {model, annot},
+//   drawing(p, ev, viewId, {temp, lang, sel, forExport}) -> Drawing {viewId, frame, scale, extent, fit (a plan's
+//     extent without its elevation markers, or null), crop: {model, annot},
 //     items: Item[], eff}
 //   registerAnnot(category, drawer)  drawer(p, ev, eff, el, ctx) -> Item[] (engineer B's annot/draw.js registers its
 //     categories at import; a minimal room/door/window tag drawer is registered here until then)
@@ -92,7 +93,16 @@ export function drawing(p, ev, viewId, { temp = null, lang = uiLang(), sel = [],
     if (annot) out.push({ el: viewId, layer: "crop", d: rectPath(annot), stroke: MARK, w: 1, dash: "dot", cls: "annot-crop" });
   }
   const extent = model ? model.slice() : extentOfItems(out);
-  return { viewId, frame, scale: eff.scale, extent, crop: { model, annot }, items: out, eff };
+  // (what a plan is fitted to: the model and its notes without the elevation markers that stand far round it; an
+  // empty plan: a room-sized area at the markers' middle, so the first walls are drawn at a readable size)
+  let fit = null;
+  if (!model && (as === "plan" || as === "ceiling")) {
+    const body = out.filter(it => it.layer !== "marker" && it.layer !== "crop");
+    // (never smaller than 12 × 8 m round what there is: a lone stair on an upper level is not blown up to fill the pane)
+    if (body.length) { const b = extentOfItems(body), c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], hw = Math.max(600, (b[2] - b[0]) / 2), hh = Math.max(400, (b[3] - b[1]) / 2); fit = [c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh]; }
+    else { const c = [(extent[0] + extent[2]) / 2, (extent[1] + extent[3]) / 2], hw = Math.min(1200, (extent[2] - extent[0]) / 2), hh = Math.min(800, (extent[3] - extent[1]) / 2); fit = [c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh]; }
+  }
+  return { viewId, frame, scale: eff.scale, extent, fit, crop: { model, annot }, items: out, eff };
 }
 const insideBox = (b, box) => !!b && b[0] >= box[0] - 1e-6 && b[1] >= box[1] - 1e-6 && b[2] <= box[2] + 1e-6 && b[3] <= box[3] + 1e-6;
 // an item's box in view coordinates; a text's from an estimate of 0.6 of its size per letter (B's annot/text.js has

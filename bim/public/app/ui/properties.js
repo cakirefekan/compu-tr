@@ -1,8 +1,12 @@
-// The properties panel (p1-spec.md §8): the selection's category, family and type (with a type selector), then two
-// separate blocks: "Type parameters" (shown, changed only in the type editor, with how many elements share the
-// type) and "Instance parameters" (changed here), each grouped. A value given by a formula carries an ƒ and shows
-// its formula; worked-out values are greyed. The element's errors and warnings at the bottom. Several elements of
-// one category: their common instance parameters, a value that differs shown as "—".
+// The properties panel (p1-spec.md §8, regrouped by tasarim.md §2): the selection's category with its type and level,
+// the type selector, then "This element's values" (changed here): the category's basic fields open (at most five),
+// the rest in closed groups whose summary names what they hold ("Constraints · base offset, top offset, …"), a wall's
+// attachments and the shape of one element in groups too; then "The type's values" (shown, changed only in the type
+// editor, with how many elements share the type) closed under "All fields (N)", and Edit type…. A value given by a
+// formula carries an ƒ and shows its formula; worked-out values are greyed. The element's errors and warnings at
+// the bottom. Several elements of one category: their common values, a value that differs shown as "—". A group the
+// user opened stays open while the panel is drawn again; a closed group's body names its summary as data-opener
+// (the browser checks open it before they click inside).
 import { h } from "./dom.js";
 import * as M from "../model.js";
 import { GROUPS, LAYERED } from "../params.js";
@@ -12,75 +16,101 @@ import { field, show, showU, labelOf, famName, typeName, formulaText, fullTypeNa
 import { removeAsk } from "./annotprops.js";
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// the type selector's choices: the family's types (a system family: the types of its category's system families)
+export function typeChoices(p, els) {
+  const fam = M.familyOf(p, els[0]); if (!fam) return [];
+  return p.families.filter(f => f.id === fam.id || (fam.kind === "system" && f.kind === "system" && f.template === fam.template)).flatMap(f => f.types.map(ty => ({ ty, f })));
+}
+export const typeLabel = (ty) => typeName(ty);
+// the first fields of a category, shown open (tasarim.md §2: five basic fields; the rest in groups that name what
+// they hold). A category not listed: its first instance fields.
+const BASIC = {
+  wall: ["length", "baseConstraint", "topConstraint", "unconnectedHeight", "locationLine"],
+  floor: ["level", "heightOffset", "area"], ceiling: ["level", "heightOffset", "area"], roof: ["baseLevel", "baseOffset", "slope", "area"],
+  door: ["level", "sillHeight", "headHeight", "mark"], window: ["level", "sillHeight", "headHeight", "mark"], opening: ["width", "height", "sillHeight", "baseConstraint", "topConstraint"],
+  column: ["baseLevel", "topLevel", "baseOffset", "topOffset", "rotation"], component: ["level", "offset", "rotation", "mark"],
+  stair: ["baseLevel", "topLevel", "width", "desiredRisers", "actualTreadDepth"], ramp: ["baseLevel", "topLevel", "width", "slope", "length"],
+  railing: ["level", "offset"], room: ["name", "number", "area", "level", "upperLimit"], level: ["name", "elevation"], grid: ["name"],
+  text: ["text", "hAlign", "vAlign", "rotation"],
+};
+// the groups the user opened stay open while the panel is drawn again
+const openGroups = new Set();
+export const openGroup = (key) => { openGroups.add(key); };
+export const grp = (key, summary, more, body, { count } = {}) => {
+  const d = h("details", { class: "grp-d", "data-grp": key, open: openGroups.has(key), ontoggle: () => { if (d.open) openGroups.add(key); else openGroups.delete(key); } },
+    h("summary", { "data-sum": key }, summary, count !== undefined ? h("span", { class: "n" }, String(count)) : null, more ? h("small", {}, more) : null),
+    h("div", { class: "grp-body", "data-opener": `#props summary[data-sum="${key}"]` }, body));
+  return d;
+};
 export function renderProperties(root, { editType }) {
   const p = project(), ev = S.ev, els = S.sel.map(id => M.element(p, id)).filter(Boolean);
   const kids = [];
-  if (!els.length) {
-    kids.push(h("h2", {}, t("ui.props.project")));
-    kids.push(h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.props.projectName")),
-      h("input", { type: "text", value: p.name, "data-key": "projectName", onchange: (e) => { const v = e.target.value.trim(); if (v) attempt(q => ({ ...q, name: v })); } })));
-    kids.push(h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.props.unit")),
-      h("select", { "data-key": "unit", onchange: (e) => attempt(q => ({ ...q, units: { ...q.units, length: e.target.value } })) }, ["m", "cm", "mm"].map(u => h("option", { value: u, selected: p.units.length === u }, u)))));
-    kids.push(h("p", { class: "quiet" }, t("ui.props.nothing")));
-    root.replaceChildren(...kids); return;
-  }
+  if (!els.length) { root.replaceChildren(h("p", { class: "lead" }, t("ctx.p.lead"))); return; }
   const cats = new Set(els.map(e => e.category));
   if (cats.size > 1) {
-    kids.push(h("h2", {}, t("ui.props.mixed", { n: els.length })));
+    kids.push(h("div", { class: "props-head" }, h("div", { class: "cat" }, t("ui.props.mixed", { n: els.length }))));
     kids.push(actions(els));
     root.replaceChildren(...kids); return;
   }
   const e0 = els[0], fam = M.familyOf(p, e0), cat = e0.category, types = new Set(els.map(e => e.type));
+  const lvId = (ev.values(e0.id) || {}).level || (ev.values(e0.id) || {}).baseConstraint || (ev.values(e0.id) || {}).baseLevel, lv = lvId && M.element(p, lvId);
   kids.push(h("div", { class: "props-head" },
     h("div", { class: "cat" }, t("cat." + cat) + (els.length > 1 ? " × " + els.length : "")),
-    h("div", { class: "fam quiet" }, famName(fam) + " · " + t("familyKind." + fam.kind))));
-  // the type selector: the family's types (a system family: the types of its category's system families)
-  const choices = p.families.filter(f => f.id === fam.id || (fam.kind === "system" && f.kind === "system" && f.template === fam.template)).flatMap(f => f.types.map(ty => ({ ty, f })));
+    h("div", { class: "fam quiet" }, [types.size === 1 && M.type(p, e0.type) ? typeName(M.type(p, e0.type)) : null, lv && lv.category === "level" ? say(lv.values.name) : null, famName(fam) + " · " + t("familyKind." + fam.kind)].filter(Boolean).join(" · "))));
+  const choices = typeChoices(p, els);
   if (choices.length > 1 || cat !== "level") kids.push(h("label", { class: "row type-select" }, h("span", { class: "lbl" }, t("ui.props.type")),
     h("select", { "data-key": "type", onchange: (e) => attempt(q => els.reduce((r, el) => M.changeType(r, el.id, e.target.value), q)) },
       types.size > 1 ? h("option", { value: "", selected: true, disabled: true }, "—") : null,
       choices.map(({ ty }) => h("option", { value: ty.id, selected: types.size === 1 && ty.id === e0.type }, typeName(ty))))));
 
-  // ---- type parameters
+  // ---- this element's values: the basic fields open, then each group closed, naming what it holds
+  const instDefs = fam.params.filter(d => d.scope === "instance" && els.every(el => M.defOf(M.familyOf(p, el), d.key)));
+  const rowOf = (d) => {
+    const vals = els.map(el => (ev.values(el.id) || {})[d.key]), mixed = !vals.every(v => same(v, vals[0]));
+    const ro = d.readOnly || !!d.formula || (cat === "wall" && d.key === "unconnectedHeight" && els.some(el => el.values.topConstraint));
+    const input = d.formula ? h("span", { class: "val", title: t("ui.props.formula", { f: formulaText(fam, d) }) }, h("b", { class: "fx" }, "ƒ "), showU(p, d, vals[0]))
+      : field(p, d, vals[0], { mixed, readOnly: ro, onBad: () => notify(t("ui.badValue", { what: labelOf(d) }), "error"),
+        onSet: (v) => attempt(q => els.reduce((r, el) => M.setParamMoving(r, el.id, d.key, v), q)) });
+    return h("label", { class: "row" + (ro ? " ro" : "") + (d.formula ? " formula" : ""), "data-key": d.key }, h("span", { class: "lbl" }, labelOf(d)), input);
+  };
+  const want = BASIC[cat] || instDefs.filter(d => !d.readOnly).slice(0, 5).map(d => d.key);
+  const basic = want.map(k => instDefs.find(d => d.key === k)).filter(Boolean).slice(0, 5);
+  const rest = instDefs.filter(d => !basic.includes(d));
+  // (the caption only over values: a dimension or a tag has none here, its own block follows)
+  const iblock = h("section", { class: "block inst-block", "data-block": "instance" }, instDefs.length ? h("h3", { class: "cap" }, t("ui.props.instanceParams")) : null, basic.map(rowOf));
+  for (const g of GROUPS) {
+    const ds = rest.filter(d => d.group === g), att = g === "constraints" && cat === "wall"; if (!ds.length && !att) continue;
+    const names = [...ds.slice(0, 3).map(d => labelOf(d).toLocaleLowerCase(document.documentElement.lang)), ...(att ? [t("ui.attach").toLocaleLowerCase(document.documentElement.lang)] : [])].join(", ") + (ds.length > 3 ? "…" : "");
+    // (a wall's attachments to floors, ceilings and roofs sit with its constraints)
+    iblock.append(grp("i-" + g, t("group." + g), names, [...ds.map(rowOf), att ? attachments(p, els) : null], { count: ds.length }));
+  }
+  kids.push(iblock);
+  // (O-T, behaviour-map §34 T4) a chain of short straight walls on one circle (an older file's arc) made one arc wall
+  if (cat === "wall" && els.length >= 2) kids.push(h("div", { class: "actions" }, h("button", { type: "button", class: "btn small", "data-act": "join-arc", title: t("ui.joinArcHint"), onclick: () => attempt(q => M.joinArc(q, els.map(x => x.id)), { select: [els[0].id] }) }, t("ui.joinArc"))));
+
+  // ---- the type's values: how many share it, the values (changed in the type editor), Edit type…
   const typeDefs = fam.params.filter(d => d.scope === "type");
-  const tblock = h("section", { class: "block type-block", "data-block": "type" }, h("h3", {}, t("ui.props.typeParams")));
+  const tblock = h("section", { class: "block type-block", "data-block": "type" }, h("h3", { class: "cap" }, t("ui.props.typeParams")));
   if (types.size === 1) {
     const ty = M.type(p, e0.type), tv = ev.typeValues(ty.id), n = M.instancesOf(p, ty.id).length;
-    tblock.append(h("p", { class: "share quiet", "data-share": n }, t("ui.props.shared", { n })));
+    tblock.append(h("p", { class: "share note", "data-share": n }, t("ui.props.shared", { n })));
+    const body = [];
     for (const g of GROUPS) {
       const ds = typeDefs.filter(d => d.group === g); if (!ds.length) continue;
-      tblock.append(h("h4", {}, t("group." + g)));
-      for (const d of ds) tblock.append(h("div", { class: "row ro" + (d.formula ? " formula" : ""), "data-key": d.key },
+      body.push(h("h4", {}, t("group." + g)));
+      for (const d of ds) body.push(h("div", { class: "row ro" + (d.formula ? " formula" : ""), "data-key": d.key },
         h("span", { class: "lbl" }, labelOf(d)), h("span", { class: "val", title: d.formula ? t("ui.props.formula", { f: formulaText(fam, d) }) : null }, d.formula ? h("b", { class: "fx" }, "ƒ ") : null, showU(p, d, tv[d.key]))));
     }
     if (LAYERED.has(fam.template) && ty.layers) {
-      tblock.append(h("h4", {}, t("ui.layers")));
-      tblock.append(h("table", { class: "layers-mini" }, ty.layers.map(l => h("tr", { class: l.core ? "core" : "" },
+      body.push(h("h4", {}, t("ui.layers")));
+      body.push(h("table", { class: "layers-mini" }, ty.layers.map(l => h("tr", { class: l.core ? "core" : "" },
         h("td", {}, t("layer." + l.function)), h("td", {}, say(M.material(p, l.material)?.name || "")), h("td", { class: "num" }, showU(p, { kind: "length" }, l.thickness))))));
     }
-    tblock.append(h("button", { type: "button", class: "btn", "data-act": "edit-type", onclick: () => editType(ty.id) }, t("ui.props.editType")));
+    const nT = typeDefs.length + (LAYERED.has(fam.template) && ty.layers ? 1 : 0);
+    if (body.length) tblock.append(grp("type", t("ctx.p.allFields", { n: nT }), typeDefs.slice(0, 3).map(d => labelOf(d).toLocaleLowerCase(document.documentElement.lang)).join(", ") + (typeDefs.length > 3 ? "…" : ""), body));
+    tblock.append(h("button", { type: "button", class: "btn line", "data-act": "edit-type", title: t("shell.d.editType"), onclick: () => editType(ty.id) }, t("ui.props.editType")));
   } else tblock.append(h("p", { class: "quiet" }, t("ui.props.typesDiffer")));
   kids.push(tblock);
-
-  // ---- instance parameters
-  const instDefs = fam.params.filter(d => d.scope === "instance" && els.every(el => M.defOf(M.familyOf(p, el), d.key)));
-  const iblock = h("section", { class: "block inst-block", "data-block": "instance" }, h("h3", {}, t("ui.props.instanceParams")));
-  for (const g of GROUPS) {
-    const ds = instDefs.filter(d => d.group === g); if (!ds.length) continue;
-    iblock.append(h("h4", {}, t("group." + g)));
-    for (const d of ds) {
-      const vals = els.map(el => (ev.values(el.id) || {})[d.key]), mixed = !vals.every(v => same(v, vals[0]));
-      const ro = d.readOnly || !!d.formula || (cat === "wall" && d.key === "unconnectedHeight" && els.some(el => el.values.topConstraint));
-      const input = d.formula ? h("span", { class: "val", title: t("ui.props.formula", { f: formulaText(fam, d) }) }, h("b", { class: "fx" }, "ƒ "), showU(p, d, vals[0]))
-        : field(p, d, vals[0], { mixed, readOnly: ro, onBad: () => notify(t("ui.badValue", { what: labelOf(d) }), "error"),
-          onSet: (v) => attempt(q => els.reduce((r, el) => M.setParamMoving(r, el.id, d.key, v), q)) });
-      iblock.append(h("label", { class: "row" + (ro ? " ro" : "") + (d.formula ? " formula" : ""), "data-key": d.key }, h("span", { class: "lbl" }, labelOf(d)), input));
-    }
-  }
-  kids.push(iblock);
-  if (cat === "wall") kids.push(attachments(p, els));
-  // (O-T, behaviour-map §34 T4) a chain of short straight walls on one circle (an older file's arc) made one arc wall
-  if (cat === "wall" && els.length >= 2) kids.push(h("div", { class: "actions" }, h("button", { type: "button", class: "btn small", "data-act": "join-arc", title: t("ui.joinArcHint"), onclick: () => attempt(q => M.joinArc(q, els.map(x => x.id)), { select: [els[0].id] }) }, t("ui.joinArc"))));
   if (els.length === 1) { const sh = shapeBlock(p, e0); if (sh) kids.push(sh); }
   kids.push(actions(els));
   // ---- errors and warnings
@@ -125,7 +155,7 @@ function attachments(p, walls) {
   }
   const any = walls.some(w => M.topHosts(w).length || w.geom.attachBase);
   if (any) more.push(h("div", { class: "actions" }, h("button", { type: "button", class: "btn small", "data-act": "detach-all", onclick: () => attempt(q => walls.reduce((r, w) => M.detach(M.detach(r, w.id, "top"), w.id, "base"), q)) }, t("ui.detachAll"))));
-  return h("section", { class: "block", "data-block": "attach" }, h("h3", {}, t("ui.attach")), pick("top", ["roof", "floor", "ceiling"]), ...more, pick("base", ["floor"]));
+  return h("div", { class: "attach", "data-block": "attach" }, h("h4", {}, t("ui.attach")), pick("top", ["roof", "floor", "ceiling"]), ...more, pick("base", ["floor"]));
 }
 function hostName(p, x) {
   const v = S.ev.values(x.id) || {}, lv = v.level || v.baseLevel, L = lv && M.element(p, lv);
@@ -181,4 +211,4 @@ function shapeBlock(p, el) {
   return block(h("p", { class: "quiet" }, t(g.edges ? "ui.shape.edgesNote" : closed ? "ui.shape.loopNote" : "ui.shape.pathNote")), h("table", { class: "shape" }, head(cols), rows));
 }
 const head = (cols) => h("tr", {}, cols.map(x => h("th", {}, x)));
-const block = (...kids) => h("section", { class: "block", "data-block": "shape" }, h("h3", {}, t("ui.shape")), kids);
+const block = (...kids) => h("div", { class: "shape-wrap", "data-block": "shape" }, grp("shape", t("ui.shape"), t("ctx.p.shapeSub"), kids));

@@ -11,25 +11,25 @@ tool: bim.compu.tr
 # How to: make, set up, edit and export a schedule
 
 Short recipes; why in 4-explanation.md, every field and option in 3-reference.md. A schedule opens in a panel
-over the views; its **Properties…** show above the table, and every change shows at once.
+over the views; its **Edit schedule…** show above the table, and every change shows at once.
 
 ## Make a door or window schedule
 
-Project tree › **Schedules** › **New schedule…** › the category (**Door**, **Window**, **Room**, …) › a **Name** › **OK**.
+Project panel › **Schedules** › **New schedule…** › the category (**Door**, **Window**, **Room**, …) › a **Name** › **OK**.
 
 ## Choose and order the columns
 
-The schedule's **Properties…** › **Fields** › pick a field in the list › **Add**; × removes one, ↑ and ↓ order them; a
+The schedule's **Edit schedule…** › **Fields** › pick a field in the list › **Add**; × removes one, ↑ and ↓ order them; a
 heading of your own if you like.
 
 ## Show only some elements
 
-**Properties…** › **Filter** › **Add a filter** › field, operator, value; up to 8 rows, all must hold. Text compares case-sensitively. To
+**Edit schedule…** › **Filter** › **Add a filter** › field, operator, value; up to 8 rows, all must hold. Text compares case-sensitively. To
 filter on a field you do not want to see, add it and hide it.
 
 ## Sort, and put a heading or a count per group
 
-**Properties…** › **Sort / group** › **Add a sort level**, up to four, each **ascending** or **descending**, with
+**Edit schedule…** › **Sort / group** › **Add a sort level**, up to four, each **ascending** or **descending**, with
 **header**, **footer** (title, count, totals) and **blank line**.
 
 ## One row per type instead of one row per element

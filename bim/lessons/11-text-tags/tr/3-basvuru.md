@@ -30,7 +30,7 @@ tool: bim.compu.tr
 | düşey hizalama | Ö | üst, orta, alt |
 | dönme | Ö | derece |
 | okunur tut | Ö | varsayılan evet |
-| gösterge çizgileri | Ö | her biri: tek ya da iki parça; yan sol/sağ; bağlantı üst/orta/alt; noktaları |
+| ok çizgileri | Ö | her biri: tek ya da iki parça; yan sol/sağ; bağlantı üst/orta/alt; noktaları |
 
 Bir notun ekrandaki ve PDF'teki boyu, tipinin kâğıttaki **boyut**'unun görünümün ölçeğindeki karşılığıdır: 1:50'de model
 1:100'dekinin iki katı büyük çizilir, harfler büyümez. Not yazıldığı görünüme aittir, başka yerde çizilmez:
@@ -52,9 +52,9 @@ Bir seviyedeki model elemanı: o seviyenin planlarında ve 3B'de çizilir; kesit
 | Kapı etiketi (tip İşaret) | **İşaret** (Ö) | kapılar |
 | Pencere etiketi (tip İşaret) | **İşaret** (Ö) | pencereler |
 | Mahal etiketi (tip Ad ve numara) | **Ad** ve **Numara** (Ö); **Alanı göster** (T) alanı ekler | mahaller |
-| Duvar, kolon, donatı etiketi | İşaret | duvarlar, kolonlar, donatılar |
+| Duvar, kolon, bileşen etiketi | İşaret | duvarlar, kolonlar, bileşenler |
 
-Etiket örneği: **Yön** (yatay, düşey), **Gösterge çizgisi** (evet/hayır), **ok ucu** (bağlı, serbest). Yeni bir proje kapı, pencere ve
+Etiket örneği: **Yön** (yatay, düşey), **Ok çizgisi** (evet/hayır), **ok ucu** (bağlı, serbest). Yeni bir proje kapı, pencere ve
 mahal etiketlerini yükler. Bir elemanı silmek etiketlerini de siler.
 
 ## Numaralar

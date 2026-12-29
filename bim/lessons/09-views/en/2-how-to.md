@@ -19,8 +19,8 @@ Recipes for the tool. Why: 4-explanation.md. Every property:
 
 ## A section
 
-In a plan (or a section or elevation): **Section** › click the start › click the end. Click the line, then drag the round handle on the far edge
-of its box for the depth. Double-click the head to open it.
+In a plan (or a section or elevation): **Section** › click the start › click the end: the section opens in its own tab. For the depth go back to the
+plan, click the line, then drag the round handle on the far edge of its box. Its tab, or a double click on the head, opens it again.
 
 ## An elevation
 
@@ -49,7 +49,7 @@ In a plan: **Camera** › click the eye › click the target. Clear **Perspectiv
 
 ## Show only part of a view
 
-View strip › **Crop** and **Region** › click the box's edge › drag its corners. **Annotation crop** (view properties) to
+View chip › **Crop** and **Region** › click the box's edge › drag its corners. **Annotation crop** (view properties) to
 drop notes outside a margin.
 
 ## Copy a view
@@ -59,4 +59,4 @@ Tree › the view's menu › **Duplicate (view only)** (no notes), **Duplicate (
 
 ## Print views
 
-**PDF** › tick the views › **Download PDF**.
+**File menu** › **Download views as PDF…** › tick the views › **Download PDF**.

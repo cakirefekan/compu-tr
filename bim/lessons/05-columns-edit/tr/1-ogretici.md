@@ -21,7 +21,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 45 dak
 
 ## 1. Yeni proje ve akslar
 
-1. **Yeni**. Hiçbir şey seçili değilken **Proje adı**'nı `L05 Kolonlar`, **Uzunluk birimi**'ni **cm** yapın. Projede
+1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L05 Kolonlar`, **Uzunluk birimi** **cm**, **Tamam**. Projede
    **Kat 0** (±0) ve **Kat 1** (+300 cm) vardır.
 2. **Kat planları** altında **Kat 0**'a tıklayın, **Aks**'ı seçin ve her biri y = −100'den y = 700'e üç düşey aks
    çizin: x = 0, x = 500 ve x = 1000'de. Araç onlara **1**, **2**, **3** der.
@@ -35,7 +35,7 @@ Bu, ders 01'deki aks çizme yoludur; bir adım belirsizse oradaki nasıl yapıl�
 Kapılar ve pencereler yeni projeyle geldi. Kolonlar gelmedi: onlar **yüklenebilir** bir ailedir, bir proje
 isteyinceye kadar aracın kitaplığında durur.
 
-1. Proje ağacında **Kitaplık (yükle)** altına bakın: **Kolon: Dikdörtgen kolon** satırının sonunda bir **+** var.
+1. Proje panelinde **Aileler ve tipler** › **Kitaplıktan yükle…** altına bakın: **Kolon: Dikdörtgen kolon** satırının sonunda bir **+** var.
    Tıklayın.
 2. Satır kitaplık listesinden çıkar. **Aileler ve tipler** altında yeni bir kategori, **Kolon**, belirir: ailesi
    **Dikdörtgen kolon**, iki tipi **40 × 40 cm** ve **30 × 30 cm**.
@@ -46,29 +46,29 @@ kat seviyesi sistem aileleridir: her projede vardır, hiç yüklenmez. Kolon ail
 ## 3. Kendi kolon tipiniz
 
 1. **Kolon** altında **40 × 40 cm**'nin yanındaki **…** düğmesine basın: **Tip düzenleyici** açılır.
-2. **Çoğalt**, **Yeni tipin adı** olarak `L05-COL` yazın, **Tamam**. **Tip parametreleri**'nde **Genişlik** ve
+2. **Çoğalt**, **Yeni tipin adı** olarak `L05-COL` yazın, **Tamam**. **Tipin değerleri**'nde **Genişlik** ve
    **Derinlik** 40 cm, **Malzeme** **Beton**'dur. Olduğu gibi bırakın; **Uygula**.
 
 Tipin adı dile bağlı kalmasın diye bir koddur; dosya denetimi bu adı arar.
 
 ## 4. İlk kolon
 
-1. Araç şeridinde **Kolon**'u, planın üstündeki **Tip** seçicide **Dikdörtgen kolon: L05-COL**'u seçin.
+1. **Tümü**'nde (sol rayın en altı) **Kolon**'u, çizimin altındaki araç seçeneklerinde **Tip** seçicide **Dikdörtgen kolon: L05-COL**'u seçin.
 2. İmleci **A** ve **1** akslarının kesişimine getirin: nokta kesişime yakalanır. Tıklayın. Orada bir kolon durur.
-3. Seçin ve **Örnek parametreleri**'ni okuyun: **Taban seviyesi** **Kat 0** (onu yerleştirdiğiniz plan), **Tavan
+3. Seçin ve **Bu elemanın değerleri**'ni okuyun: **Taban seviyesi** **Kat 0** (onu yerleştirdiğiniz plan), **Tavan
    seviyesi** **Kat 1**, iki kaçıklık da 0; kolon 300 cm yüksekliğindedir. **Mahali sınırlar** işaretlidir: siz
    kaldırmadıkça kolon mahali sınırlar. **Dönüş** 0°'dir.
 
 ## 5. Kopyala: birinden beş kolon
 
-1. A/1'deki kolon seçiliyken **Kopyala**'yı seçin. Başlangıç noktası olarak A/1 kesişimine tıklayın.
+1. A/1'deki kolon seçiliyken çizimin altındaki seçim çubuğunda **Kopyala**'yı seçin. Başlangıç noktası olarak A/1 kesişimine tıklayın.
 2. İmleci sağa (A aksı boyunca) götürün, `500` yazın, Enter. A/2'de bir kopya durur ve artık seçili olan kopyadır.
 3. A/2 kesişimine tıklayın, sağa götürün, `500` yazın, Enter: A/3'te üçüncü kolon. (Her kopya bir öncekinden devam
    eder; sürdürebilirsiniz.)
 4. **Seç**'i seçin. A/1'deki kolona, sonra Shift basılıyken A/2 ve A/3'tekilere tıklayın: üçü seçilidir.
 5. Yeniden **Kopyala**: A/1 kesişimine, sonra B/1 kesişimine tıklayın. B aksında üç yeni kolon durur.
 
-Proje ağacında sayın: **L05-COL** **6** gösterir. Her kopyanın tipi ve örnek değerleri aslınınkiyle aynıdır;
+Proje panelinde sayın: **L05-COL** **6** gösterir. Her kopyanın tipi ve örnek değerleri aslınınkiyle aynıdır;
 yalnız yeri farklıdır.
 
 ## 6. Bir kolonu döndürün
@@ -82,7 +82,7 @@ yalnız yeri farklıdır.
 ## 7. Taşıyın ve geri alın
 
 1. A/2'deki kolonu seçin ve **Taşı**'yı seçin. Başlangıç noktası olarak A/2 kesişimine tıklayın.
-2. İmleci sağa götürün, `100` yazın, Enter. Kolon artık akstan 1 m uzakta: **Biçim** bloğunda **Yer** x = 600.
+2. İmleci sağa götürün, `100` yazın, Enter. Kolon artık akstan 1 m uzakta: **Biçim** grubunda **Yer** x = 600.
 3. Aks düzeni bunu istemiyor: **Geri al** (Ctrl+Z). Kolon A/2'ye, x = 500'e döner.
 
 Taşı, kopyala ve döndür, yer dışında (döndürde bir de **Dönüş** dışında) hiçbir tip ya da örnek değerini
@@ -90,8 +90,8 @@ değiştirmez. Bu yüzden birçok elemanda birden güvenle kullanılırlar.
 
 ## 8. Kaydedin ve IFC4 indirin
 
-1. **Kaydet**: proje bir `.json` dosyası olarak iner.
-2. **IFC indir**: altı kolon tipleriyle IFC kolonu olarak, akslar adlarıyla yazılır.
+1. **Dosya menüsü** › **Dosyaya kaydet**: proje bir `.json` dosyası olarak iner.
+2. **Dosya menüsü** › **IFC indir**: altı kolon tipleriyle IFC kolonu olarak, akslar adlarıyla yazılır.
 3. Dosyayı ders dosyası denetimi sayfasına bırakın (`app/check/?lesson=05`). Sayfa L05-COL tipindeki altı kolonu,
    aralarındaki 5 m ve 6 m'yi, kesitlerini ve yüksekliklerini, 45° dönen kolonu okur ve henüz uyuşmayanları listeler.
    7. adımda taşıdığınız kolonu geri almadıysanız bunu söyler. Dosya bilgisayarınızdan çıkmaz.

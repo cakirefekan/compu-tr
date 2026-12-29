@@ -11,7 +11,7 @@ minutes: 10
 
 A sheet does not hold drawings: it shows views. The plan on A101 is the Level 0 view itself, through a window (a
 viewport). This is why its size is the view's crop and scale, why its title is the view's name unless you give it a
-**Title on sheet**, and why a note added with the view activated belongs to the view. One view goes on one sheet only;
+**Title on sheet**, and why a note added while the view is edited in place belongs to the view. One view goes on one sheet only;
 to show the same part of the model twice you duplicate the view. A schedule is different: it is a
 table read from the model, and the same table may be shown on many sheets.
 

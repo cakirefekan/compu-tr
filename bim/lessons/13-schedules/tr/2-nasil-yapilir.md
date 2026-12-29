@@ -11,25 +11,25 @@ tool: bim.compu.tr
 # Nasıl yapılır: bir liste yapmak, kurmak, düzenlemek ve dışa aktarmak
 
 Kısa tarifler; neden 4-aciklama.md'de, her alan ve seçenek 3-basvuru.md'de. Bir liste görünümlerin üstünde
-bir panelde açılır; **Özellikler…** tablonun üstünde durur ve her değişiklik hemen görünür.
+bir panelde açılır; **Listeyi düzenle…** tablonun üstünde durur ve her değişiklik hemen görünür.
 
 ## Bir kapı ya da pencere listesi yapın
 
-Proje ağacı › **Listeler** › **Yeni liste…** › kategori (**Kapı**, **Pencere**, **Mahal**, …) › bir **Ad** › **Tamam**.
+Proje paneli › **Listeler** › **Yeni liste…** › kategori (**Kapı**, **Pencere**, **Mahal**, …) › bir **Ad** › **Tamam**.
 
 ## Sütunları seçin ve sıralayın
 
-Listenin **Özellikler…**'i › **Alanlar** › listeden bir alan seçin › **Ekle**; × birini çıkarır, ↑ ve ↓ sıralar;
+Listenin **Listeyi düzenle…**'i › **Alanlar** › listeden bir alan seçin › **Ekle**; × birini çıkarır, ↑ ve ↓ sıralar;
 isterseniz kendi başlığınız.
 
 ## Yalnız bazı elemanları gösterin
 
-**Özellikler…** › **Süzgeç** › **Süzgeç ekle** › alan, işleç, değer; en çok 8 satır, hepsi sağlanmalı. Metin büyük-küçük harfe duyarlı
+**Listeyi düzenle…** › **Süzgeç** › **Süzgeç ekle** › alan, işleç, değer; en çok 8 satır, hepsi sağlanmalı. Metin büyük-küçük harfe duyarlı
 karşılaştırılır. Görmek istemediğiniz bir alanla süzmek için onu ekleyip gizleyin.
 
 ## Sıralayın, her gruba bir başlık ya da adet koyun
 
-**Özellikler…** › **Sırala / grupla** › **Sıralama ekle**, en çok dört, her biri **artan** ya da **azalan**;
+**Listeyi düzenle…** › **Sırala / grupla** › **Sıralama ekle**, en çok dört, her biri **artan** ya da **azalan**;
 **başlık**, **alt satır** (başlık, adet, toplamlar) ve **boş satır** ile.
 
 ## Her eleman için değil, her tip için bir satır

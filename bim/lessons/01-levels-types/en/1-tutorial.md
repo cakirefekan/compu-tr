@@ -21,8 +21,8 @@ You need: a browser tab with bim.compu.tr. Time: about an hour.
 
 ## 1. A new project and its units
 
-1. In the top bar, **New** opens a new project. With nothing selected, the properties panel on the right shows the
-   project: set **Project name** to `L01 House`.
+1. In the **File menu** (click the project name at the top), **New project** opens a new project. In the same menu,
+   **Project information…**: set **Project name** to `L01 House`.
 2. Set **Length unit** to **cm**. The unit changes only how values are shown and typed; the tool stores sizes the
    same way inside.
 
@@ -30,16 +30,16 @@ A new project comes with two levels: **Level 0** (±0) and **Level 1** (+300 cm)
 
 ## 2. Levels: one more, without a plan
 
-1. Open **Levels and grids** in the top bar (or **Manage** next to the **Views** heading of the project tree on the left).
+1. Open **Levels and grids…** in the **File menu** (click the project name at the top; or **Levels and grids…** at the bottom of the Project panel).
 2. Read the **Elevation** of **Level 0** and **Level 1**: 0 and 300.
 3. **Add a level**. A new row appears; in it set **Name** to `Parapet` and **Elevation** to `360`, and **clear** the
    **Building storey** and **Has a plan** boxes. This is a reference level: elements can be constrained to it, but it
    has no plan of its own and is not written to IFC as a storey. **Close**.
-4. Check that **Parapet** is not in the project tree's **Floor plans** list.
+4. Check that **Parapet** is not in the Project panel's **Floor plans** list.
 
 ## 3. Grids
 
-1. Click **Level 0** under **Floor plans** to show its plan. Choose **Grid** in the tool strip. (The status bar at
+1. Click **Level 0** under **Floor plans** to show its plan. Choose **Grid**: in **All** at the bottom of the left rail (or the 0 key), in the **Model** group. (The status bar at
    the bottom shows where the pointer is; clicks snap to 5 cm.)
 2. Draw a vertical grid from (0, −100) to (0, 700). The tool names it **1**.
 3. Draw the second vertical grid from (800, −100) to (800, 700): the tool calls it **2** by itself.
@@ -55,7 +55,7 @@ Grids show on every plan.
 Prepare the type before drawing walls. A type is a named variation of a family; all walls of one type share the
 type's values.
 
-1. In the project tree, under **Families and types**, open **Wall**: the family **Basic wall** has the type **Brick
+1. In the Project panel, under **Families and types**, open **Wall**: the family **Basic wall** has the type **Brick
    19 + plaster 2+2**. Press the **…** button next to it: the **Type editor** opens.
 2. **Duplicate**, type `L01-EXT` as **The new type's name**, **OK**. (It is a code so that the name does not depend
    on the language; the file check looks for this name.)
@@ -69,7 +69,7 @@ type's values.
    | 3 | Structure | Brick | 19 cm | ✓ |
    | 4 | Finish 1 | Plaster | 2 cm | |
 
-4. Below the table, **Total thickness** reads 29 cm; on the **Type parameters** tab, **Width** is 29 cm and cannot
+4. Below the table, **Total thickness** reads 29 cm; on the **The type's values** tab, **Width** is 29 cm and cannot
    be typed: it is the sum of the layers.
 5. **Apply**.
 
@@ -81,15 +81,15 @@ must be at least 0.4 cm. Also try taking the structure layer out of the core: th
 
 ## 5. Walls
 
-1. In the **Level 0** plan, choose **Wall** in the tool strip, the **Line** mode, and **Basic wall: L01-EXT** in the
-   **Type** selector above the plan. A new wall gets the plan's level as its **Base level** and the level above
+1. In the **Level 0** plan, choose **Wall** on the left rail, the **Line** mode, and **Basic wall: L01-EXT** in the
+   **Type** selector of the tool options under the drawing. A new wall gets the plan's level as its **Base level** and the level above
    (Level 1) as its **Top level**; its **Location line** is *Wall centre*.
 2. Click the grid crossings **clockwise** as you see them in the plan: A/1 → B/1 → B/2 → A/2 → A/1. Each click starts
    the next wall from the last point; clicking the first point again closes the chain. That makes four walls; the
    corners join. Why clockwise: the tool puts a wall's exterior side on the left of the direction you draw it, so
    walls drawn clockwise have their exterior layers (the 3 cm plaster and the insulation) outside.
-3. Select a wall. The properties panel shows two separate blocks: **Type parameters** (not changed here; it says
-   "Elements of this type: 4") and **Instance parameters** (this wall only). **Free height** is 300 cm and cannot be
+3. Select a wall. The properties panel shows two separate blocks: **The type's values** (not changed here; it says
+   "Elements of this type: 4") and **This element's values** (this wall only). **Free height** is 300 cm and cannot be
    typed, because the top level is set: the height follows from Level 1's elevation.
 
 Try the location line: select a wall and set **Location line** to *Outer finish face*. The drawn line stays where it
@@ -107,8 +107,8 @@ is and the wall shifts around it. Then set it back to *Wall centre*.
 1. Choose **Door**, type **Single door: 90 × 210 cm**. Move over the wall on grid A: the door's outline shows in the
    wall. Click near the middle: the door cuts an opening in the wall. Change the swing with **Flip facing** and **Flip
    hand**.
-2. For the window, the type first: in the project tree, under **Window**, press **…** next to the type **120 × 150
-   cm** of the family **Fixed window**. **Duplicate**, name `120 × 120`, **OK**; on **Type parameters** set
+2. For the window, the type first: in the Project panel, under **Families and types** › **Window**, press **…** next to the type **120 × 150
+   cm** of the family **Fixed window**. **Duplicate**, name `120 × 120`, **OK**; on **The type's values** set
    **Height** to 120 cm; **Apply**.
 3. Choose **Window**, type **Fixed window: 120 × 120**, and place it in the wall on grid 2. In its instance
    parameters set **Sill height** to 90 cm. **Head height** cannot be typed: 90 + 120 = 210 cm, the same as the top of
@@ -127,7 +127,7 @@ is and the wall shifts around it. Then set it back to *Wall centre*.
 
 ## 9. Change a type parameter: four walls at once
 
-1. Select a wall, **Edit type** (at the bottom of its **Type parameters** block).
+1. Select a wall, **Edit type…** (at the bottom of its **The type's values** block).
 2. On **Layers**, raise the insulation layer **from 5 cm to 8 cm**. At the bottom of the editor it says **Elements
    that will change: 4**.
 3. **Apply**. All four walls get thicker at once (Width 32 cm); the door and window stay where they are.
@@ -139,7 +139,7 @@ A type's value changes **every** instance of that type. That is the most importa
 ## 10. Change an instance: one wall only
 
 1. Select the wall on grid B.
-2. In **Instance parameters** set **Top level** to **Parapet**. Only this wall rises to 360 cm; the other three
+2. In **This element's values** set **Top level** to **Parapet**. Only this wall rises to 360 cm; the other three
    stay at 300 cm. The type did not change: all four walls are still **L01-EXT**.
 3. Now set **Parapet**'s **Elevation** to 380 in **Levels and grids**: that wall rises with it. Set it back to 360.
 
@@ -150,7 +150,7 @@ to a level changes when the level changes.
 
 Formulas live in a family's parameters. Add a parameter to the window family that computes the window's opening area.
 
-1. In the project tree, under **Window**, press **…** next to a type of **Fixed window**; in the **Type editor** open
+1. In the Project panel, under **Families and types** › **Window**, press **…** next to a type of **Fixed window**; in the **Type editor** open
    the **Family parameters and formulas** tab.
 2. Under **A new family parameter**: **Parameter** `Opening Area`, **Kind** **Area**, **Type / instance** **Type**.
 3. First write a wrong **Formula** on purpose: `Width + Height`, and press **Add**. The editor refuses it with "The
@@ -159,15 +159,15 @@ Formulas live in a family's parameters. Add a parameter to the window family tha
    added to an area. This tool never **guesses** the unit of a bare number; write units on constants (like `10 cm`).
    Here no constant is needed at all.
 5. The right one: `Width * Height`, **Add**, then **Apply**.
-6. In the window's **Type parameters**, **Opening Area** shows **1.44 m²** with an ƒ mark. Look at the **120 × 150
+6. In the window's **The type's values**, **Opening Area** shows **1.44 m²** with an ƒ mark. Look at the **120 × 150
    cm** type: 1.80 m². The formula is in the family, so it works for every type of the family.
 
 Formulas use a decimal point (`1.5 m`), because the comma separates a function's arguments.
 
 ## 12. Save and export IFC4
 
-1. **Save**: the project downloads as a `.json` file.
-2. **Download IFC**: the model downloads as IFC4. The storeys (Level 0, Level 1), the wall type with its layers, the four
+1. **File menu** › **Save to file**: the project downloads as a `.json` file.
+2. **File menu** › **Download IFC**: the model downloads as IFC4. The storeys (Level 0, Level 1), the wall type with its layers, the four
    walls, the door and window with their openings and the room's area are in the file.
 3. Check the file: open the lesson file check page (`app/check/?lesson=01` on bim.compu.tr) and drop the `.ifc` file
    on it. It reads the storeys, the wall type L01-EXT and its layers (3, 8, 19, 2 cm), the four walls and their heights

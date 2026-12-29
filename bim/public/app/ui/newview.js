@@ -10,23 +10,27 @@ import { fileSlug } from "../../core/zip.js";
 
 const dlg = () => document.getElementById("newview");
 export const isOpen = () => dlg().open;
+// (the fields in the dialog's padded body; a value the tool refuses is said in the dialog too, not only behind it)
+const err = () => dlg().querySelector(".dlg-err");
+const tryMake = (fn) => { const out = attempt(fn), e = err(); if (e) { e.hidden = !!out; e.textContent = out ? "" : (S.notice && S.notice.text) || ""; } return out; };
+const scaleBox = (sc) => h("span", { class: "with-unit" }, h("span", { class: "unit" }, "1:"), sc);
 const shell = (title, body, ok) => {
   dlg().replaceChildren(h("form", { method: "dialog", onsubmit: (e) => e.preventDefault() },
     h("header", {}, h("h2", {}, title), h("button", { type: "button", class: "btn ghost close", "aria-label": t("ui.close"), onclick: () => dlg().close() }, "×")),
-    body, h("footer", {}, h("span", { class: "grow" }), h("button", { type: "button", class: "btn", onclick: () => dlg().close() }, t("ui.cancel")), ok)));
+    h("div", { class: "dlg-body" }, body, h("p", { class: "dlg-err", role: "alert", hidden: true })), h("footer", {}, h("span", { class: "grow" }), h("button", { type: "button", class: "btn", onclick: () => dlg().close() }, t("ui.cancel")), ok)));
   if (!dlg().open) dlg().showModal();
 };
 export function openNewPlan(kind = "plan") {
   const p = project(), lv = h("select", { "data-key": "new-level" }, M.levels(p).map(l => h("option", { value: l.id, selected: l.id === S.level }, say(l.values.name))));
   const k = h("select", { "data-key": "new-kind" }, [["plan", t("ui.v.kind.plan")], ["ceiling", t("ui.v.kind.ceiling")]].map(([v, x]) => h("option", { value: v, selected: v === kind }, x)));
   const sc = h("input", { type: "text", class: "short", "data-key": "new-scale", value: "100" });
-  shell(t("ui.nv.plan"), [h("label", { class: "row" }, h("span", { class: "lbl" }, t("cat.level")), lv), h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.nv.kind")), k), h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.v.scale")), h("span", {}, "1:", sc))],
-    h("button", { type: "button", class: "btn primary", "data-act": "new-plan-ok", onclick: () => { const out = attempt(q => VM.addPlan(q, { level: lv.value, kind: k.value, scale: Number(sc.value) })); if (out) { dlg().close(); openView(out[1]); } } }, t("ui.nv.make")));
+  shell(t("ui.nv.plan"), [h("label", { class: "row" }, h("span", { class: "lbl" }, t("cat.level")), lv), h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.nv.kind")), k), h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.v.scale")), scaleBox(sc))],
+    h("button", { type: "button", class: "btn primary", "data-act": "new-plan-ok", onclick: () => { const out = tryMake(q => VM.addPlan(q, { level: lv.value, kind: k.value, scale: Number(sc.value) })); if (out) { dlg().close(); openView(out[1]); } } }, t("ui.nv.make")));
 }
 export function openNewDrafting() {
   const name = h("input", { type: "text", "data-key": "new-name", value: "" }), sc = h("input", { type: "text", class: "short", "data-key": "new-scale", value: "10" });
-  shell(t("ui.nv.drafting"), [h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.v.name")), name), h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.v.scale")), h("span", {}, "1:", sc))],
-    h("button", { type: "button", class: "btn primary", "data-act": "new-drafting-ok", onclick: () => { const out = attempt(q => VM.addDrafting(q, { name: name.value, scale: Number(sc.value) })); if (out) { dlg().close(); openView(out[1]); } } }, t("ui.nv.make")));
+  shell(t("ui.nv.drafting"), [h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.v.name")), name), h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.v.scale")), scaleBox(sc))],
+    h("button", { type: "button", class: "btn primary", "data-act": "new-drafting-ok", onclick: () => { const out = tryMake(q => VM.addDrafting(q, { name: name.value, scale: Number(sc.value) })); if (out) { dlg().close(); openView(out[1]); } } }, t("ui.nv.make")));
   setTimeout(() => name.focus());
 }
 export function openPdf() {
@@ -35,7 +39,7 @@ export function openPdf() {
   shell(t("ui.pdf.title"), [h("p", { class: "quiet" }, t("ui.pdf.note")), h("div", { class: "pdf-list" }, boxes)],
     h("button", { type: "button", class: "btn primary", "data-act": "pdf-ok", onclick: async () => {
       const ids = list.filter((v, i) => boxes[i].querySelector("input").checked).map(v => v.id);
-      if (!ids.length) { notify(t("ui.pdf.none"), "error"); return; }
+      if (!ids.length) { notify(t("ui.pdf.none"), "error"); const e = err(); if (e) { e.hidden = false; e.textContent = t("ui.pdf.none"); } return; }
       try {
         const bytes = await viewsPdf(project(), S.ev, ids, { lang: lang() });
         download(fileSlug(p.name, "proje") + ".pdf", bytes, "application/pdf");

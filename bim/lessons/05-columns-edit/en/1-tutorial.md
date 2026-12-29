@@ -21,7 +21,7 @@ You need: a browser tab with bim.compu.tr. Time: about 45 minutes.
 
 ## 1. A new project and the grid
 
-1. **New**. With nothing selected, set **Project name** to `L05 Columns` and **Length unit** to **cm**. The project
+1. **File menu** › **New project**; then **File menu** › **Project information…**: **Project name** `L05 Columns`, **Length unit** **cm**, **OK**. The project
    has **Level 0** (±0) and **Level 1** (+300 cm).
 2. Click **Level 0** under **Floor plans**, choose **Grid** and draw three vertical grids, each from y = −100 to
    y = 700: at x = 0, x = 500 and x = 1000. The tool names them **1**, **2**, **3**.
@@ -35,7 +35,7 @@ That is lesson 01's way of drawing grids; if a step is unclear, its how-to has t
 Doors and windows came with the new project. Columns did not: they are a **loadable** family, kept in the tool's
 library until a project needs them.
 
-1. In the project tree, look under **Library (load)**: the line **Column: Rectangular column** has a **+** at its end.
+1. In the Project panel, look under **Families and types** › **Load from library…**: the line **Column: Rectangular column** has a **+** at its end.
    Click it.
 2. The line leaves the library list. Under **Families and types** a new category, **Column**, appears with the family
    **Rectangular column** and two types: **40 × 40 cm** and **30 × 30 cm**.
@@ -47,23 +47,23 @@ wall, a floor, a level are system families: every project has them, you never lo
 ## 3. Your own column type
 
 1. Under **Column**, press **…** next to **40 × 40 cm**: the **Type editor** opens.
-2. **Duplicate**, type `L05-COL` as **The new type's name**, **OK**. On **Type parameters**, **Width** and **Depth**
+2. **Duplicate**, type `L05-COL` as **The new type's name**, **OK**. On **The type's values**, **Width** and **Depth**
    are 40 cm and **Material** is **Concrete**. Leave them; **Apply**.
 
 The type's name is a code so that it does not depend on the language; the file check looks for this name.
 
 ## 4. The first column
 
-1. Choose **Column** in the tool strip and **Rectangular column: L05-COL** in the **Type** selector above the plan.
+1. Choose **Column** in **All** (at the bottom of the left rail) and **Rectangular column: L05-COL** in the **Type** selector of the tool options under the drawing.
 2. Move the pointer over the crossing of grids **A** and **1**: the point snaps to the crossing. Click. One column
    stands there.
-3. Select it and read its **Instance parameters**: **Bottom level** is **Level 0** (the plan you placed it in),
+3. Select it and read its **This element's values**: **Bottom level** is **Level 0** (the plan you placed it in),
    **Upper level** is **Level 1**, both offsets 0, so the column is 300 cm high. **Bounds rooms** is ticked: a column
    is room-bounding unless you clear it. **Rotation** is 0°.
 
 ## 5. Copy: five columns from one
 
-1. With the column at A/1 selected, choose **Copy**. Click the A/1 crossing as the start point.
+1. With the column at A/1 selected, choose **Copy** in the selection bar under the drawing. Click the A/1 crossing as the start point.
 2. Move the pointer to the right (along grid A) and type `500`, then Enter. A copy stands at A/2, and the copy is now
    the selection.
 3. Click the A/2 crossing, move to the right, type `500`, Enter: a third column at A/3. (Each copy carries on from
@@ -71,7 +71,7 @@ The type's name is a code so that it does not depend on the language; the file c
 4. Choose **Select**. Click the column at A/1, then the ones at A/2 and A/3 with Shift held: three are selected.
 5. **Copy** again: click the A/1 crossing, then the B/1 crossing. Three new columns stand on grid B.
 
-Count them in the project tree: **L05-COL** shows **6**. Every copy has the same type and the same instance values
+Count them in the Project panel: **L05-COL** shows **6**. Every copy has the same type and the same instance values
 as its original; only its position differs.
 
 ## 6. Rotate one column
@@ -85,7 +85,7 @@ as its original; only its position differs.
 ## 7. Move, and take it back
 
 1. Select the column at A/2 and choose **Move**. Click the A/2 crossing as the start point.
-2. Move the pointer to the right, type `100`, Enter. The column now stands 1 m off the grid: its **Shape** block shows
+2. Move the pointer to the right, type `100`, Enter. The column now stands 1 m off the grid: its **Shape** group shows
    **Location** x = 600.
 3. That is not what the grid wants: **Undo** (Ctrl+Z). The column is back at A/2, x = 500.
 
@@ -94,8 +94,8 @@ Move, copy and rotate never change a type or an instance value other than the po
 
 ## 8. Save and export IFC4
 
-1. **Save**: the project downloads as a `.json` file.
-2. **Download IFC**: the six columns are written as IFC columns with their type, and the grid lines with their names.
+1. **File menu** › **Save to file**: the project downloads as a `.json` file.
+2. **File menu** › **Download IFC**: the six columns are written as IFC columns with their type, and the grid lines with their names.
 3. Drop the file on the lesson file check page (`app/check/?lesson=05`). It reads the six columns of L05-COL, the
    5 m and 6 m between them, their section and height and the one turned by 45°, and lists what does not match yet.
    If you kept the column moved in step 7, the check says so. The file does not leave your computer.

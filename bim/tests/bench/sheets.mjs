@@ -10,7 +10,7 @@
 import { check, sleep } from "./kit.mjs";
 
 const set = (sel, value) => `(() => { const s = document.querySelector(${JSON.stringify(sel)}); s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event("change", { bubbles: true })); })()`;
-await check("sheets", async ({ run, send, ok, shot, click, at, key, tool, mode, mouse, until }) => {
+await check("sheets", async ({ pip, run, send, ok, shot, click, at, key, tool, mode, mouse, until }) => {
   // (a promise's value, through the page: the evaluation here does not wait for promises)
   const runAsync = async (code) => { await run(`window.__r = undefined; (${code}).then(r => { window.__r = JSON.stringify(r); }, e => { window.__r = JSON.stringify({ error: String(e) }); })`); await until(`window.__r !== undefined`); return JSON.parse(await run(`window.__r`)); };
   const S = (js) => run(`(() => { const { S, VM, M, SM, RV, SC, project, ev } = bimTest, p = project(); return ${js}; })()`);
@@ -27,21 +27,21 @@ await check("sheets", async ({ run, send, ok, shot, click, at, key, tool, mode, 
   const box = (vp) => S(`SM.viewportBox(p, ev(), ${JSON.stringify(vp)})`);
   const near = (a, b, tol = 0.6) => Math.abs(a - b) <= tol;
   await run(`window.prompt = (q, d) => d; window.confirm = () => true;`);
-  await click(`[data-view="plan"]`); await sleep(80);
+  await pip(false); await sleep(80);
   await run(`(() => { const v = bimTest.plan.view; v.cx = 400; v.cy = 300; v.k = 0.5; bimTest.plan.redraw(); })()`);
   await tool("wall"); await mode("rect"); await at(0, 0); await at(800, 600);
   await tool("door"); await at(300, 0); await tool("select");
   const plan0 = await S(`S.view`), plan1 = await S(`VM.views(p).find(v => v.kind === "plan" && v.level !== VM.view(p, S.view).level).id`);
 
   // ---- sheets: with a title block, and with None
-  await click(`#new-sheet`); await sleep(150);
-  await run(set(`#sheetdlg input[data-key="new-sheet-name"]`, "Zemin kat planı")); 
+  await click(`[data-cmd="sheet.new"]`); await sleep(150);
+  await run(set(`#sheetdlg input[data-key="new-sheet-name"]`, "Zemin kat planı")); await run(set(`#sheetdlg select[data-key="new-sheet-view"]`, "")); 
   await click(`[data-act="new-sheet-ok"]`); await sleep(200);
   const a = await S(`S.sheet`);
   ok(!!a && (await S(`SM.sheet(p, S.sheet).number`)) === "A101" && (await S(`!!SM.titleblockOf(p, S.sheet)`)), "K18.a: a new sheet A101 with the A3 title block, open in a tab");
   ok(await run(`!!document.querySelector('#view-tabs [data-tab="${a}"]') && !!document.querySelector('#tree [data-open-sheet="${a}"]')`), "K18.a: the sheet in the tabs and in the tree (Sheets)");
   await click(`[data-act="new-sheet"]`); await sleep(150);
-  await run(set(`#sheetdlg select[data-key="new-sheet-tb"]`, "")); await run(set(`#sheetdlg input[data-key="new-sheet-name"]`, "Üst kat"));
+  await run(set(`#sheetdlg select[data-key="new-sheet-tb"]`, "")); await run(set(`#sheetdlg input[data-key="new-sheet-name"]`, "Üst kat")); await run(set(`#sheetdlg select[data-key="new-sheet-view"]`, "")); 
   await click(`[data-act="new-sheet-ok"]`); await sleep(200);
   const b = await S(`S.sheet`);
   ok(b !== a && (await S(`SM.sheet(p, S.sheet).number`)) === "A102" && !(await S(`SM.titleblockOf(p, S.sheet)`)), "K18.a: a sheet with None (no title block): A102");
@@ -133,7 +133,7 @@ await check("sheets", async ({ run, send, ok, shot, click, at, key, tool, mode, 
   await run(`bimTest.select([])`); await sleep(80);
   await dbl(c);
   ok((await S(`S.active`)) === vp && (await S(`S.view`)) === plan0, "K18.a iii: a double click inside the viewport activates the view");
-  ok(await run(`document.body.dataset.sheet === "active" && /Etkin/.test(document.getElementById("view-strip").textContent)`), "K18.a iii: the sheet says which view is active");
+  ok(await run(`(() => { const s = document.getElementById("active-slot"), b = s.querySelector('[data-act="deactivate"]'); return document.body.dataset.sheet === "active" && /Yerinde düzenleniyor/.test(s.textContent) && s.getClientRects().length > 0 && !!b && b.getClientRects().length > 0; })()`), "K18.a iii: the sheet says which view is active, beside the view chip, with Finish editing (visible)");
   ok(await run(`document.querySelectorAll('#plan-svg .pl-content .half').length > 3`), "K18.a iii: the title block and the rest of the sheet in halftone");
   await run(`bimTest.S.annot = { ...(bimTest.S.annot || {}), text: "Yeni not" }`);
   await tool("text"); await at(400, 300); await tool("select");

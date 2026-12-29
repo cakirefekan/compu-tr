@@ -14,7 +14,7 @@ The tool's views (p2a-spec §2.1, §3). Every row is the tool's rule.
 
 ## Kinds of view
 
-| Kind (tree group) | Made by | Looks | Defaults |
+| Kind (Project panel group) | Made by | Looks | Defaults |
 |---|---|---|---|
 | Floor plan (**Floor plans**) | a new level with a plan; **New plan…** | down from the cut height | 1:100; cut 120 cm; crop off |
 | Ceiling plan (**Ceiling plans**) | the same | up from the cut height | as the plan; drawn in the plan's layout |
@@ -37,7 +37,7 @@ the 3D view by the control on each of its six faces (a face moves along its own 
 | Property | Meaning | Default |
 |---|---|---|
 | **Crop** | model and detail elements are cut at the box | plans off; sections, elevations, callouts on |
-| **Show crop region** (strip: **Region**) | the box is drawn; clicked on its edge, its corners can be dragged | as Crop |
+| **Show crop region** (view chip: **Region**) | the box is drawn; clicked on its edge, its corners can be dragged | as Crop |
 | **Annotation crop** | a second box, a margin larger; a note it touches is not drawn | off in primary views, on in dependents and callouts |
 
 3D cameras in perspective have no annotation crop.

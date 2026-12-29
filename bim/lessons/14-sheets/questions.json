@@ -93,8 +93,8 @@
    "id": "L14-04",
    "objective": "K18.a",
    "q": {
-    "tr": "Görünümün proje ağacındaki adı \"Kat 0\" kalsın, paftada \"ZEMİN KAT\" yazsın istiyorsunuz. Hangi özellik?",
-    "en": "You want the view to keep the name \"Level 0\" in the project tree but read \"GROUND FLOOR\" on the sheet. Which property?"
+    "tr": "Görünümün Proje panelindeki adı \"Kat 0\" kalsın, paftada \"ZEMİN KAT\" yazsın istiyorsunuz. Hangi özellik?",
+    "en": "You want the view to keep the name \"Level 0\" in the Project panel but read \"GROUND FLOOR\" on the sheet. Which property?"
    },
    "options": {
     "tr": [
@@ -113,7 +113,7 @@
    "answer": 3,
    "why": {
     "tr": "Paftadaki başlık paftanın gösterdiğidir; görünümü yeniden adlandırmak ağaçtaki adını da değiştirirdi.",
-    "en": "Title on sheet is what the sheet shows; renaming the view would change its name in the tree too."
+    "en": "Title on sheet is what the sheet shows; renaming the view would change its name in the Project panel too."
    },
    "map": "behaviour-map.md §28"
   },
@@ -157,13 +157,13 @@
      "Evet: liste ile paftada iki öge olur, bu yüzden başlık çıkar",
      "Hayır: liste görünüm sayılmaz; tek görünümde başlık çıkmaz",
      "Yalnız PDF'te çıkar, ekranda hiç çıkmaz",
-     "Yalnız görünüm paftada etkinleştirilip içinde çalışılırken çıkar"
+     "Yalnız görünüm paftada yerinde düzenlenirken çıkar"
     ],
     "en": [
      "Yes: with the schedule the sheet holds two items, so it shows",
      "No: a schedule is not a view, so one view shows no title",
      "Only in the PDF, never on the screen",
-     "Only while the view is activated on the sheet for editing"
+     "Only while the view is edited in place on the sheet"
     ]
    },
    "answer": 1,
@@ -177,8 +177,8 @@
    "id": "L14-07",
    "objective": "K18.a",
    "q": {
-    "tr": "Paftadaki bir görünümü etkinleştirdiniz. Ne görürsünüz?",
-    "en": "You activated a view on a sheet. What do you see?"
+    "tr": "Paftadaki bir görünümü yerinde düzenlemeye başladınız (Görünümü yerinde düzenle). Ne görürsünüz?",
+    "en": "You began editing a view in place on a sheet (Edit view in place). What do you see?"
    },
    "options": {
     "tr": [
@@ -493,8 +493,8 @@
    "id": "L14-18",
    "objective": "K18.a",
    "q": {
-    "tr": "Bir görünümü proje ağacından sürüklemenin dışında, açık bir paftaya başka nasıl koyarsınız?",
-    "en": "Besides dragging a view from the project tree, how else can you put a view on an open sheet?"
+    "tr": "Bir görünümü Proje panelinden sürüklemenin dışında, açık bir paftaya başka nasıl koyarsınız?",
+    "en": "Besides dragging a view from the Project panel, how else can you put a view on an open sheet?"
    },
    "options": {
     "tr": [
@@ -521,8 +521,8 @@
    "id": "L14-19",
    "objective": "K18.a",
    "q": {
-    "tr": "Paftada etkinleştirdiğiniz görünümde işiniz bitti. Etkinliğini nasıl kaldırırsınız?",
-    "en": "You have finished working in a view you activated on a sheet. How do you deactivate it?"
+    "tr": "Paftada yerinde düzenlediğiniz görünümde işiniz bitti. Düzenlemeyi nasıl bitirirsiniz?",
+    "en": "You have finished editing a view in place on a sheet. How do you finish editing?"
    },
    "options": {
     "tr": [

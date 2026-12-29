@@ -16,7 +16,7 @@ Short recipes. Why it works this way is in 4-explanation.md, every parameter in 
 
 **Stair** › click the bottom end › point the climbing direction › type the run (treads × tread depth) › Enter. The
 treads are one fewer than the risers. If the line is too short the stair says **The drawn line is shorter than the
-stair's run**; lengthen it in the **Shape** block (**End**).
+stair's run**; lengthen it in the **Shape** group (**End**).
 
 ## Choose how many risers
 
@@ -54,4 +54,4 @@ A railing on a stair has no path of its own: change the stair instead.
 
 ## Change every railing's height at once
 
-Select one › **Edit type** › **Railing height** › **Apply**. All railings of that type change.
+Select one › **Edit type…** › **Railing height** › **Apply**. All railings of that type change.

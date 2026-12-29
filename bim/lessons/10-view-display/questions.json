@@ -317,8 +317,8 @@
    "id": "L10-12",
    "objective": "K11.a",
    "q": {
-    "tr": "Görünürlük ve grafik…'te bir model kategorisi için hangisi ayarlanabilir, bir açıklama kategorisi için ayarlanamaz?",
-    "en": "In Visibility and graphics…, which can be set for a model category but not for an annotation category?"
+    "tr": "Görünürlük ve çizgiler…'te bir model kategorisi için hangisi ayarlanabilir, bir açıklama kategorisi için ayarlanamaz?",
+    "en": "In Visibility and lines…, which can be set for a model category but not for an annotation category?"
    },
    "options": {
     "tr": [
@@ -437,13 +437,13 @@
      "Plan görünümünün kendi özelliklerinde",
      "Kat seviyesinin tip özellikleri penceresinde",
      "Projenin dışa aktarma ayarlarında",
-     "Görünürlük ve grafik…'te, bir kategori olarak"
+     "Görünürlük ve çizgiler…'te, bir kategori olarak"
     ],
     "en": [
      "The plan view's own properties",
      "The level's type properties dialog box",
      "The export settings of the whole project",
-     "Visibility and graphics…, as a category"
+     "Visibility and lines…, as a category"
     ]
    },
    "answer": 0,

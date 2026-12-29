@@ -296,13 +296,13 @@
    "options": {
     "tr": [
      "Hiçbiri; her zaman kendine yeni görünüm yapar",
-     "Proje ağacındaki bir ayrıntı ya da çizim görünümü",
+     "Proje panelindeki bir ayrıntı ya da çizim görünümü",
      "Aynı modelin 3B görünümleri",
      "Yalnız paftalara konmuş listeler"
     ],
     "en": [
      "None; it always makes a new view of its own",
-     "A detail or drafting view in the project tree",
+     "A detail or drafting view in the Project panel",
      "3D views of the same model",
      "Only schedules placed on sheets"
     ]
@@ -884,13 +884,13 @@
    },
    "options": {
     "tr": [
-     "Proje ağacında görünümün … menüsü",
+     "Proje panelinde görünümün … menüsü",
      "PDF indir, görünümün adı altında",
      "Görünüm seçiliyken Panoya al",
      "Görünümün özelliklerinde, ölçeğin altında"
     ],
     "en": [
-     "The project tree: the view's … menu",
+     "The Project panel: the view's … menu",
      "Download PDF, under the name of the view",
      "Copy to clipboard, with the view selected",
      "The view's properties, under its scale"
@@ -898,8 +898,8 @@
    },
    "answer": 0,
    "why": {
-    "tr": "Proje ağacında görünümün yanındaki küçük menü (…) üç kopyalamayı tutar.",
-    "en": "The small menu (…) next to a view in the project tree holds the three duplicates."
+    "tr": "Proje panelinde görünümün yanındaki küçük menü (…) üç kopyalamayı tutar.",
+    "en": "The small menu (…) next to a view in the Project panel holds the three duplicates."
    },
    "map": "behaviour-map.md §16"
   },

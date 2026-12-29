@@ -54,4 +54,4 @@ Seçin › **Biçim**: bir noktanın x'ini ya da y'sini değiştirin, **+** (**B
 
 ## Bütün korkulukların yüksekliğini birden değiştirin
 
-Birini seçin › **Tipi düzenle** › **Korkuluk yüksekliği** › **Uygula**. O tipteki bütün korkuluklar değişir.
+Birini seçin › **Tipi düzenle…** › **Korkuluk yüksekliği** › **Uygula**. O tipteki bütün korkuluklar değişir.

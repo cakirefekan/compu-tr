@@ -2,7 +2,10 @@
 // plan is shown, the selection and the tool. Every change goes through commit(); listeners draw again.
 // P2a (p2a-spec.md §8.5): S.view is the active 2D view, S.view3d the 3D view in the 3D pane, S.open the open view
 // tabs, S.temp[viewId] the session's temporary hide/isolate, reveal and view properties (never saved), S.clip the
-// clipboard; S.layout is P1's "2D / both / 3D" choice. S.level follows the active view (a plan's level).
+// clipboard. S.level follows the active view (a plan's level).
+// The shell (ui/shell.js): S.is3d is true while a 3D view's tab is the active one (S.view3d fills the drawing area; S.view
+// stays the last 2D view, the one the 3D window sits beside); S.work is the work chosen in the top bar (model, not,
+// pafta).
 import * as M from "../model.js";
 import * as VM from "../views/model.js";
 import { effective } from "../views/effective.js";
@@ -14,7 +17,7 @@ import { FormulaError } from "../formula.js";
 // P2b (p2b-spec.md §8.5): S.sheet is the sheet of the active tab (null when a view's tab is active); S.active the
 // activated viewport (null when none): while one is active S.view is its view, so P2a's tools work on it unchanged;
 // S.open holds view ids and sheet ids ("sh…").
-export const S = { h: null, ev: null, level: null, sel: [], tool: "select", mode: {}, place: {}, notice: null, layout: "both", view: null, view3d: null, open: [], temp: {}, clip: null, sheet: null, active: null };
+export const S = { h: null, ev: null, level: null, sel: [], tool: "select", mode: {}, place: {}, notice: null, view: null, view3d: null, is3d: false, work: "model", open: [], temp: {}, clip: null, sheet: null, active: null };
 const isSheet = (p, id) => typeof id === "string" && /^sh\d+$/.test(id) && (p.sheets || []).some(x => x.id === id);
 const vpLive = (p, id) => { const e = M.element(p, id); return e && e.category === "viewport" && e.geom.sheet === S.sheet ? e : null; };
 const listeners = new Set();
@@ -24,7 +27,7 @@ export function emit(what = "all") { for (const fn of listeners) fn(what); }
 
 // a new project, an opened one, or the one kept from the last visit
 export function load(p) {
-  S.h = H.start(p); S.ev = evaluate(p); S.sel = []; S.temp = {}; S.open = []; S.view = null; S.view3d = null; S.sheet = null; S.active = null;
+  S.h = H.start(p); S.ev = evaluate(p); S.sel = []; S.temp = {}; S.open = []; S.view = null; S.view3d = null; S.is3d = false; S.sheet = null; S.active = null;
   const ls = M.levels(p).filter(l => l.values.makePlan !== false);
   S.level = (ls[0] || M.levels(p)[0]).id;
   settleViews(p);
@@ -45,32 +48,33 @@ function settleViews(p) {
   if (S.active) S.view = vpLive(p, S.active).geom.placed;
   for (const id of Object.keys(S.temp)) if (!VM.view(p, id)) delete S.temp[id];
   if (!VM.view(p, S.view) || VM.view(p, S.view).kind === "3d") S.view = (VM.views(p).find(v => v.kind === "plan" && v.level === S.level && !v.primary) || VM.views(p).find(v => v.kind !== "3d") || {}).id || null;
-  if (!VM.view(p, S.view3d)) S.view3d = (VM.views(p).find(v => v.kind === "3d") || {}).id || null;
-  if (S.view && !S.open.includes(S.view) && !S.sheet) S.open.push(S.view);
+  if (!VM.view(p, S.view3d)) { S.view3d = (VM.views(p).find(v => v.kind === "3d") || {}).id || null; S.is3d = false; }
+  if (S.is3d && (!S.view3d || !S.open.includes(S.view3d))) S.is3d = false;
+  if (S.view && !S.open.includes(S.view) && !S.sheet && !S.is3d) S.open.push(S.view);
   syncLevel(p);
 }
 function syncLevel(p) { const e = S.view && effective(p, S.view); if (e && e.level && M.element(p, e.level)) S.level = e.level; }
 // a new or opened project as one step of undo: the session's view state starts again (behaviour-map §17)
 export function replace(p) {
-  S.temp = {}; S.open = []; S.view = null; S.view3d = null; S.sheet = null; S.active = null;
+  S.temp = {}; S.open = []; S.view = null; S.view3d = null; S.is3d = false; S.sheet = null; S.active = null;
   const ls = M.levels(p).filter(l => l.values.makePlan !== false); S.level = (ls[0] || M.levels(p)[0]).id;
   return commit(p, { select: [] }) || (settleViews(p), emit(), true);
 }
-// a view opened (made active; a 3D view goes to the 3D pane)
+// a view opened in a tab and made active (a 3D view fills the drawing area; the 2D view stays S.view)
 export function openView(id) {
   const p = project(), v = VM.view(p, id); if (!v) return;
-  if (v.kind === "3d") { S.view3d = id; emit("view"); return; }
-  S.sheet = null; S.active = null;
+  if (v.kind === "3d") { S.view3d = id; S.is3d = true; S.sheet = null; S.active = null; if (!S.open.includes(id)) S.open.push(id); emit("view"); return; }
+  S.sheet = null; S.active = null; S.is3d = false;
   S.view = id; if (!S.open.includes(id)) S.open.push(id);
   syncLevel(p); S.sel = []; emit("view");
 }
 export function closeView(id) {
   S.open = S.open.filter(x => x !== id);
   const p = project();
-  if (S.sheet === id || (!S.sheet && S.view === id)) {
-    S.sheet = null; S.active = null;
-    const last = S.open.at(-1);
-    if (last && isSheet(p, last)) S.sheet = last; else S.view = last || null;
+  if (S.sheet === id || (S.is3d && S.view3d === id) || (!S.sheet && !S.is3d && S.view === id)) {
+    S.sheet = null; S.active = null; S.is3d = false;
+    const last = S.open.at(-1), lv = last && VM.view(p, last);
+    if (last && isSheet(p, last)) S.sheet = last; else if (lv && lv.kind === "3d") { S.view3d = last; S.is3d = true; } else S.view = last || null;
     settleViews(p);
   }
   emit("view");
@@ -79,7 +83,7 @@ export function closeView(id) {
 // deactivated (behaviour-map §29)
 export function openSheet(id) {
   const p = project(); if (!isSheet(p, id)) return;
-  S.sheet = id; S.active = null; if (!S.open.includes(id)) S.open.push(id);
+  S.sheet = id; S.active = null; S.is3d = false; if (!S.open.includes(id)) S.open.push(id);
   S.sel = []; S.tool = "select"; emit("view");
 }
 export function activate(vpId) {

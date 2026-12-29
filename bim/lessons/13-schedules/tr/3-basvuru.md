@@ -18,7 +18,7 @@ Araçtaki adlar şartnamenindir (bim/docs/p2a-spec.md §2.4, §7).
 |---|---|
 | Kapı, Pencere | İşaret, Aile ve tip, Genişlik, Yükseklik, Seviye |
 | Mahal | Numara, Ad, Alan, Seviye |
-| Duvar, Döşeme, Asma tavan, Çatı, Kolon, Donatı, Merdiven, Rampa, Korkuluk | (seçin) |
+| Duvar, Döşeme, Asma tavan, Çatı, Kolon, Bileşen, Merdiven, Rampa, Korkuluk | (seçin) |
 
 Her kategorinin alanları: yerleşik parametreleri (örnek ve tip) ile **Aile**, **Tip**, **Aile ve tip**, **Seviye**,
 **Adet**.

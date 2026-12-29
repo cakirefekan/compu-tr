@@ -99,7 +99,22 @@ export function drawing(p, ev, viewId, { temp = null, lang = uiLang(), sel = [],
   if (!model && (as === "plan" || as === "ceiling")) {
     const body = out.filter(it => it.layer !== "marker" && it.layer !== "crop");
     // (never smaller than 12 × 8 m round what there is: a lone stair on an upper level is not blown up to fill the pane)
-    if (body.length) { const b = extentOfItems(body), c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], hw = Math.max(600, (b[2] - b[0]) / 2), hh = Math.max(400, (b[3] - b[1]) / 2); fit = [c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh]; }
+    if (body.length) {
+      const b = extentOfItems(body), c = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], hw = Math.max(600, (b[2] - b[0]) / 2), hh = Math.max(400, (b[3] - b[1]) / 2); fit = [c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh];
+      // (a marker standing close to the model is taken in on its own side, so it is not cut at the pane's edge; one
+      // that stands far, more than a third of the box beyond it, stays out and the model keeps a readable size)
+      const W0 = fit[2] - fit[0], H0 = fit[3] - fit[1], f2 = fit.slice();
+      for (const it of out) {
+        if (it.layer !== "marker") continue;
+        const m = extentOfItems([it]);
+        if (!m || !m.every(Number.isFinite)) continue;
+        if (m[0] < f2[0] && fit[0] - m[0] <= W0 / 3) f2[0] = m[0];
+        if (m[2] > f2[2] && m[2] - fit[2] <= W0 / 3) f2[2] = m[2];
+        if (m[1] < f2[1] && fit[1] - m[1] <= H0 / 3) f2[1] = m[1];
+        if (m[3] > f2[3] && m[3] - fit[3] <= H0 / 3) f2[3] = m[3];
+      }
+      fit = f2;
+    }
     else { const c = [(extent[0] + extent[2]) / 2, (extent[1] + extent[3]) / 2], hw = Math.min(1200, (extent[2] - extent[0]) / 2), hh = Math.min(800, (extent[3] - extent[1]) / 2); fit = [c[0] - hw, c[1] - hh, c[0] + hw, c[1] + hh]; }
   }
   return { viewId, frame, scale: eff.scale, extent, fit, crop: { model, annot }, items: out, eff };

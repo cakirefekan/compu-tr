@@ -7,14 +7,17 @@
 import { h } from "./dom.js";
 import * as M from "../model.js";
 import * as VM from "../views/model.js";
-import { S, project, attempt, select, openView } from "./state.js";
+import { S, project, attempt, select, openView, openSheet } from "./state.js";
+import * as SM from "../sheets/model.js";
 import { t, say } from "../i18n.js";
 import { famName, typeName } from "./fields.js";
 import * as SC from "../schedule.js";
 
 const SHOWN = ["wall", "floor", "ceiling", "roof", "door", "window", "opening", "column", "component", "stair", "ramp", "railing", "room", "separation", "grid",
   // P2a (B): annotation families (their types are duplicated, renamed and edited in the type editor, 3.1.c, 3.3.c)
-  "text", "tag", "dimension", "detailline", "region", "detail", "insulation", "modeltext"];
+  "text", "tag", "dimension", "detailline", "region", "detail", "insulation", "modeltext",
+  // P2b: title blocks, viewport types (their titles), revision clouds
+  "titleblock", "viewport", "revcloud"];
 const open = new Set(["wall"]);
 let naming = null;   // a material being named: {id, dup, text}
 const GROUP_OF = (v) => (v.kind === "callout" ? (v.subtype === "detail" ? "detail" : null) : v.kind === "section" && v.subtype === "detail" ? "detail" : v.kind);
@@ -32,7 +35,8 @@ export function renderBrowser(root, { editType, openLevels, views = {} }) {
     const lvl = v.kind === "plan" && !v.primary ? M.element(p, v.level) : null;
     const on = v.id === S.view || v.id === S.view3d;
     const row = h("li", { class: "view-item", "data-view-item": v.id },
-      h("button", { type: "button", class: "lvl" + (on ? " on" : "") + (depth ? " dep" : ""), "data-open-view": v.id, ...(lvl ? { "data-level": lvl.id } : {}), onclick: () => (views.open || openView)(v.id), ondblclick: () => (views.open || openView)(v.id) },
+      // (P2b: a view is dragged from here onto the open sheet)
+      h("button", { type: "button", class: "lvl" + (on ? " on" : "") + (depth ? " dep" : ""), "data-open-view": v.id, draggable: SM.placeable(v) ? "true" : null, ondragstart: (e) => { e.dataTransfer.setData("text/x-bim-view", v.id); e.dataTransfer.effectAllowed = "copy"; }, ...(lvl ? { "data-level": lvl.id } : {}), onclick: () => (views.open || openView)(v.id), ondblclick: () => (views.open || openView)(v.id) },
         h("span", {}, v.name), lvl ? h("span", { class: "quiet" }, (lvl.values.elevation / 100).toLocaleString(document.documentElement.lang, { minimumFractionDigits: 2 }) + " m") : v.template ? h("span", { class: "quiet" }, "◦") : null),
       h("button", { type: "button", class: "btn ghost small more", "data-view-menu": v.id, title: t("ui.tree.viewMenu"), onclick: () => { menuFor = menuFor === v.id ? null : v.id; again(); } }, "…"));
     if (menuFor === v.id) row.append(viewMenu(p, v, again));
@@ -42,9 +46,23 @@ export function renderBrowser(root, { editType, openLevels, views = {} }) {
     const list = all.filter(v => !v.primary && groupOf(v) === g); if (!list.length) continue;
     kids.push(h("h4", { "data-view-group": g }, t("ui.tree.group." + g)), h("ul", { class: "levels views-list" }, list.flatMap(v => entry(v))));
   }
+  // P2b: the sheets ("A101 - name"), each with its placed views and schedules; New sheet…
+  kids.push(h("div", { class: "tree-head" }, h("h4", { "data-view-group": "sheets" }, t("ui.tree.sheets")),
+    h("button", { type: "button", class: "btn ghost small", "data-act": "new-sheet", onclick: () => views.newSheet && views.newSheet() }, t("ui.tree.newSheet"))));
+  const shs = SM.sheets(p);
+  if (shs.length) kids.push(h("ul", { class: "levels views-list sheets-list" }, shs.flatMap(sh => {
+    const placed = SM.viewportsOf(p, sh.id).map(vp => VM.view(p, vp.geom.placed)).filter(Boolean), scheds = SM.schedulesOn(p, sh.id).map(e => SC.schedule(p, e.geom.schedule)).filter(Boolean);
+    return [h("li", { class: "view-item", "data-sheet-item": sh.id },
+      h("button", { type: "button", class: "lvl" + (S.sheet === sh.id ? " on" : ""), "data-open-sheet": sh.id, onclick: () => openSheet(sh.id) }, h("span", {}, sh.number + " - " + sh.name)),
+      h("button", { type: "button", class: "btn ghost small more", "data-act": "rename-sheet", title: t("ui.tree.act.rename"), onclick: () => { const n = prompt(t("ui.sh.renameNumber"), sh.number); if (n === null) return; const m = prompt(t("ui.sh.renameName"), sh.name); if (m === null) return; attempt(q => SM.setSheet(q, sh.id, { number: n, name: m })); } }, "✎"),
+      h("button", { type: "button", class: "btn ghost small more", "data-act": "delete-sheet", title: t("ui.tree.act.delete"), onclick: () => { if (confirm(t("ui.sh.deleteAsk", { name: sh.number + " - " + sh.name }))) attempt(q => SM.removeSheet(q, sh.id)); } }, "×")),
+      ...placed.map(v => h("li", { class: "view-item sub" }, h("button", { type: "button", class: "lvl dep", "data-sheet-view": v.id, onclick: () => (views.open || openView)(v.id) }, h("span", {}, v.name)))),
+      ...scheds.map(x => h("li", { class: "view-item sub" }, h("button", { type: "button", class: "lvl dep", "data-sheet-schedule": x.id, onclick: () => views.openSchedule && views.openSchedule(x.id) }, h("span", {}, x.name))))];
+  })));
   // P2a (B): the schedules, each opened, renamed or deleted here; New schedule…
   kids.push(h("div", { class: "tree-head" }, h("h4", { "data-view-group": "schedules" }, t("ui.tree.schedules")),
-    h("button", { type: "button", class: "btn ghost small", "data-act": "new-schedule", onclick: () => views.newSchedule && views.newSchedule() }, t("ui.tree.newSchedule"))));
+    h("button", { type: "button", class: "btn ghost small", "data-act": "new-schedule", onclick: () => views.newSchedule && views.newSchedule() }, t("ui.tree.newSchedule")),
+    h("button", { type: "button", class: "btn ghost small", "data-act": "new-sheet-list", onclick: () => { const out = attempt(q => SC.addSchedule(q, { category: "sheet" })); if (out && views.openSchedule) views.openSchedule(out[1]); } }, t("ui.tree.newSheetList"))));
   const sch = SC.schedules(p);
   if (sch.length) kids.push(h("ul", { class: "levels views-list" }, sch.map(x => h("li", { class: "view-item", "data-schedule-item": x.id },
     h("button", { type: "button", class: "lvl" + (views.openSchedule && views.currentSchedule && views.currentSchedule() === x.id ? " on" : ""), "data-open-schedule": x.id, onclick: () => views.openSchedule && views.openSchedule(x.id) }, h("span", {}, x.name), h("span", { class: "quiet" }, t("cat." + x.category))),
@@ -93,8 +111,10 @@ function viewMenu(p, v, again) {
   const close = () => { menuFor = null; again(); };
   const act = (key, fn, extra = {}) => h("button", { type: "button", "data-view-act": key, ...extra, onclick: () => { fn(); close(); } }, t("ui.tree.act." + key));
   const tpls = VM.templates(p);
+  const on = SM.sheetOf(p, v.id);
   return h("div", { class: "view-menu menu-list" },
     act("open", () => openView(v.id)),
+    on ? act("openSheet", () => openSheet(on)) : null,
     ...["plain", "detailing", "dependent"].map(m => act("dup." + m, () => { const out = attempt(q => VM.duplicateView(q, v.id, m)); if (out) openView(out[1]); })),
     act("rename", () => { const n = prompt(t("ui.tree.renameAsk"), v.name); if (n) attempt(q => VM.renameView(q, v.id, n)); }),
     act("delete", () => { if (confirm(t("ui.v.deleteAsk", { name: v.name }))) attempt(q => VM.removeView(q, v.id)); }),

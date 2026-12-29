@@ -1,6 +1,7 @@
 // node bim/tests/lesson-checkpage.test.mjs: the browser check page (public/app/check/index.html) offers every lesson
-// whose mirror task ends in a file the checker reads (P1 lessons; a P2a mirror task whose front matter lists an "ifc" or
-// "txt" export with "check: auto"; a PDF or self-checked export is not on this page), with the same expectations as the lesson's expect.json and the same checker as its check.mjs;
+// whose mirror task ends in a file the checker reads (P1 lessons; a later mirror task whose front matter lists an "ifc"
+// or "txt" export with "check: auto"; a lesson whose only checked export is a PDF or a self-check list is not on this
+// page, though the PDFs of lessons 14 and 15 are checked on it beside their text files), with the same expectations as the lesson's expect.json and the same checker as its check.mjs;
 // each lesson's passing fixture passes on the page's checker; the page names no other program.
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, existsSync } from "node:fs";

@@ -266,7 +266,9 @@ export function setView(p, id, patch = {}) {
   const ctl = controlledFields(p, v), next = { ...v };
   for (const [k, x] of Object.entries(patch)) {
     if (k === "id" || k === "kind" || k === "primary" || k === "parent") fail("VIEW_FIELD", { field: k });
-    if (v.primary && k !== "name" && k !== "crop") fail("DEPENDENT", { field: k });
+    if (v.primary && k !== "name" && k !== "crop" && k !== "titleOnSheet") fail("DEPENDENT", { field: k });
+    // (P2b: the title a view shows on a sheet; "" = its name, behaviour-map §28)
+    if (k === "titleOnSheet") { if (typeof x !== "string") fail("VIEW_FIELD", { field: k }); if (x.trim()) next.titleOnSheet = x.trim(); else delete next.titleOnSheet; continue; }
     if (k === "template" && x !== v.template) { p = assignTemplate(p, [id], x); Object.assign(next, view(p, id)); continue; }
     // a controlled field may be written only with the value it has (an underlay's levels stay the view's own)
     if (ctl.has(k)) {
@@ -290,7 +292,9 @@ export function removeView(p, id) {
   const v = view(p, id); if (!v) fail("NO_VIEW", { id });
   const gone = new Set([id]);
   for (let grew = true; grew;) { grew = false; for (const x of list(p)) if (!gone.has(x.id) && ((x.parent && gone.has(x.parent)) || (x.primary && gone.has(x.primary)))) { gone.add(x.id); grew = true; } }
-  const dead = new Set(p.elements.filter(e => e.geom && e.geom.view && gone.has(e.geom.view)).map(e => e.id));
+  // (P2b: a removed view's viewport goes too; the sheet stays)
+  const dead = new Set(p.elements.filter(e => e.geom && ((e.geom.view && gone.has(e.geom.view)) || (e.geom.placed && gone.has(e.geom.placed)))).map(e => e.id));
+  M.checkRemovable(p, [...dead]);   // (P2b: an issued revision's cloud is locked, as for the Delete key: review P6)
   const views_ = list(p).filter(x => !gone.has(x.id)).map(x => (x.refCallouts && x.refCallouts.some(r => gone.has(r.target)) ? { ...x, refCallouts: x.refCallouts.filter(r => !gone.has(r.target)) } : x));
   const constraints = (p.constraints || []).filter(c => !gone.has(c.view) && !(c.dim && dead.has(c.dim)));
   return { ...p, views: views_, elements: p.elements.filter(e => !dead.has(e.id)), constraints };

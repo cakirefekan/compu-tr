@@ -55,10 +55,10 @@ const FALLBACK = { wall: "#d9d4c7", floor: "#bdb8ae", ceiling: "#efece6", roof: 
 const colorOf = (p, e, sd) => { const m = sd && sd.material && M.material(p, sd.material); return m ? m.color : FALLBACK[e.category] || "#cccccc"; };
 
 // ---------- the drawing ----------
-export function drawing(p, ev, viewId, { temp = null, lang = uiLang(), sel = [], forExport = false } = {}) {
+export function drawing(p, ev, viewId, { temp = null, lang = uiLang(), sel = [], forExport = false, forSheet = false } = {}) {
   const eff = effective(p, viewId, temp); if (!eff) return null;
   const frame = frameOf(p, eff), chosen = new Set(sel), items = [];
-  const ctx = { p, ev, eff, frame, temp, lang, chosen, scale: eff.scale, mm: (x) => x * eff.scale / 10 };
+  const ctx = { p, ev, eff, frame, temp, lang, chosen, scale: eff.scale, mm: (x) => x * eff.scale / 10, forSheet };
   const vis = new Map();
   ctx.vis = (el) => { if (!vis.has(el.id)) vis.set(el.id, visibility(p, ev, eff, el, temp)); return vis.get(el.id); };
   const as = eff.drawAs;
@@ -87,7 +87,7 @@ export function drawing(p, ev, viewId, { temp = null, lang = uiLang(), sel = [],
     if (eff.crop.annotation) { const g = ctx.mm(eff.crop.pad || 0); annot = [model[0] - g, model[1] - g, model[2] + g, model[3] + g]; }
   }
   let out = annot ? items.filter(it => it.layer !== "anno" || insideBox(itemBox(it, ctx), annot)) : items;
-  if (eff.crop && eff.crop.on && eff.crop.visible && eff.crop.box && !forExport) {
+  if (eff.crop && eff.crop.on && eff.crop.visible && eff.crop.box && !forExport && !forSheet) {
     out.push({ el: viewId, layer: "crop", d: rectPath(eff.crop.box), stroke: MARK, w: 2, dash: "dash", cls: "crop-box" });
     if (annot) out.push({ el: viewId, layer: "crop", d: rectPath(annot), stroke: MARK, w: 1, dash: "dot", cls: "annot-crop" });
   }
@@ -335,9 +335,18 @@ function datumItems(ctx) {
 }
 
 // ---------- markers of other views (p2a-spec.md §3.6, our own graphics) ----------
+// (P2b, p2b-spec.md §4.1) on a sheet: only the markers of views placed on a sheet, each naming its detail number and
+// sheet number ("1 / A101", our view-reference format); elsewhere every marker with the view's name
+export function placedRef(p, viewId) {
+  const vp = p.elements.find(e => e.category === "viewport" && e.geom && e.geom.placed === viewId); if (!vp) return null;
+  const sh = (p.sheets || []).find(s => s.id === vp.geom.sheet); return sh ? `${(vp.values && vp.values.detailNumber) || "?"} / ${sh.number}` : null;
+}
 function markerItems(ctx) {
   const { p, eff } = ctx, out = [], as = eff.drawAs, me = eff.annotHost;
+  const name = (v) => (ctx.forSheet ? placedRef(p, v.id) : v.name);
   const label = (at, text, valign = "middle") => ({ at, lines: [text], size: 2.5, rot: 0, anchor: "middle", valign });
+  const raw = out.push.bind(out);
+  out.push = (...its) => raw(...its.filter(it => !ctx.forSheet || !VM.view(p, it.el) || placedRef(p, it.el)).map(it => (it.text && ctx.forSheet && VM.view(p, it.el) ? { ...it, text: { ...it.text, lines: [name(VM.view(p, it.el))] } } : it)));
   if (as === "plan" || as === "ceiling") {
     // section lines and elevation marks, while the other view's height range meets this view's range (behaviour-map §13)
     const R = rangeOf(p, eff), lo = Math.min(R.bottom, R.depth, R.cut), hi = Math.max(R.top, R.cut, R.depth);

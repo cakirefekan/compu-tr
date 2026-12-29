@@ -9,7 +9,7 @@ import { h, download } from "./dom.js";
 import * as M from "../model.js";
 import * as VM from "../views/model.js";
 import * as SC from "../schedule.js";
-import { S, project, attempt, notify, select, openView, setLevel } from "./state.js";
+import { S, project, attempt, notify, select, openView, setLevel, openSheet } from "./state.js";
 import { fileSlug } from "../../core/zip.js";
 import { t, lang } from "../i18n.js";
 
@@ -43,7 +43,7 @@ function render() {
     if (r.kind === "blank") return h("tr", { class: "blank" }, h("td", { colspan: n }, " "));
     if (r.kind === "header") return h("tr", { class: "group-head", "data-row": ri }, h("td", { colspan: n }, r.cells[0].text));
     const on = r.ids.length && r.ids.every(id => S.sel.includes(id));
-    return h("tr", { class: r.kind + (on ? " on" : ""), "data-row": ri, "data-ids": r.ids.join(" "), onclick: (e) => { if (e.target.tagName !== "INPUT") select(r.ids); } },
+    return h("tr", { class: r.kind + (on ? " on" : ""), "data-row": ri, "data-ids": r.ids.join(" "), onclick: (e) => { if (e.target.tagName === "INPUT") return; if (/^sh\d+$/.test(r.ids[0] || "")) { pickedSheet = r.ids[0]; return; } select(r.ids); } },
       r.cells.map((c, ci) => {
         if (r.kind !== "item" || !c.editable) return h("td", { class: (r.kind === "item" ? "ro" : "") + (typeof c.value === "number" ? " num" : ""), "data-cell": ci }, c.text);
         let was = c.text;
@@ -97,7 +97,10 @@ function exportAs(kind) {
   notify(t("ui.sch.exported", { name: s.name }));
 }
 // a plan that shows the selected rows' elements, with them selected
+// (P2b: a sheet list's row picked: Show in model opens the sheet)
+let pickedSheet = null;
 function showInModel() {
+  if (pickedSheet && SC.schedule(project(), openId)?.category === "sheet") { openSheet(pickedSheet); return; }
   const p = project(), ids = S.sel.filter(id => M.element(p, id));
   if (!ids.length) { notify(t("ui.sch.pickRow"), "error"); return; }
   const v = S.ev.values(ids[0]) || {}, lv = v.level || v.baseConstraint || v.baseLevel;

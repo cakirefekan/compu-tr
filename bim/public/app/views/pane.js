@@ -4,6 +4,9 @@
 //   createPane(svg) -> Pane {show(p, ev, viewId, {sel, temp, lang}), toView(cx, cy) -> [u, v], toModel (the same),
 //     toScreen([u, v]) -> {x, y}, px(n) -> cm, preview(items | nodes), hit(cx, cy) -> id | null, addSnaps(provider),
 //     snapPoints(p, ev, viewId), fit(), on("pick" | "dblpick" | "viewchange", fn), redraw(), view, svg, drawing()}
+//   P2b: show(..., {drawing, under, key}): drawing() gives the Drawing to show instead of the view's (a sheet, in paper
+//   mm); under() gives Items drawn below it, unpicked (an activated view's sheet); key names the zoom kept (default:
+//   the view id); setZoom(key, {cx, cy, k}) sets a key's zoom before it is shown.
 //   preview takes render.js Items (drawn in view coordinates) or SVG nodes already in the pane's flipped space
 //   (P1's tools: x, -y); P, ring and line make such nodes' path data.
 import { drawing as drawView } from "./render.js";
@@ -31,27 +34,31 @@ export function createPane(svg) {
   const toScreen = (q) => { const r = svg.getBoundingClientRect(), [w, h] = size(); return { x: r.left + w / 2 + (q[0] - view.cx) * view.k, y: r.top + h / 2 - (q[1] - view.cy) * view.k }; };
   const px = (n) => n / view.k;
   function show(p, ev, viewId, opts = {}) {
-    if (viewId !== current) {
+    const key = opts.key || viewId;
+    if (key !== current) {
       if (current) views.set(current, view);
-      const had = views.get(viewId);
-      view = had || { cx: 400, cy: 300, k: 0.8 };
-      const fresh = !had; current = viewId; last = { p, ev, viewId, opts };
+      const had = views.get(key);
+      view = had ? { ...had } : { cx: 400, cy: 300, k: 0.8 };
+      const fresh = !had; current = key; last = { p, ev, viewId, opts };
       draw(); if (fresh) fit(); return;
     }
     last = { p, ev, viewId, opts }; draw();
   }
+  const setZoom = (key, z) => { views.set(key, { ...z }); if (key === current) { view = { ...z }; draw(); } };
   let d = null;
   function draw() {
     if (!last) return;
     frameView();
-    d = last.viewId ? drawView(last.p, last.ev, last.viewId, { sel: last.opts.sel || [], temp: last.opts.temp || null, lang: last.opts.lang }) : null;
-    content.replaceChildren(...(d ? toNodes(d, { px: view.k }) : []));
+    d = last.opts.drawing ? last.opts.drawing() : last.viewId ? drawView(last.p, last.ev, last.viewId, { sel: last.opts.sel || [], temp: last.opts.temp || null, lang: last.opts.lang }) : null;
+    const under = d && last.opts.under ? last.opts.under() : null;
+    content.replaceChildren(...(under ? toNodes({ viewId: "under", items: under, crop: { model: null }, scale: d.scale, frame: { drawAs: "sheet" } }, { px: view.k }) : []), ...(d ? toNodes(d, { px: view.k }) : []));
     svg.dataset.view = last.viewId || "";
+    svg.dataset.sheet = d && d.sheetId ? d.sheetId : "";
   }
   const redraw = () => draw();
   function fit() {
-    const e = d ? d.extent : [-200, -200, 1000, 800];
-    const [w, h] = size(), W = e[2] - e[0] + 300, H = e[3] - e[1] + 300;
+    const e = d ? d.extent : [-200, -200, 1000, 800], gap = d && d.sheetId ? 30 : 300;
+    const [w, h] = size(), W = e[2] - e[0] + gap, H = e[3] - e[1] + gap;
     view.cx = (e[0] + e[2]) / 2; view.cy = (e[1] + e[3]) / 2; view.k = Math.min(w / W, h / H, 4);
     draw(); emit("viewchange", view);
   }
@@ -84,7 +91,7 @@ export function createPane(svg) {
   const snapPoints = (p, ev, viewId) => snaps.flatMap(fn => fn(p, ev, viewId) || []);
   const on = (ev, fn) => { (listeners[ev] = listeners[ev] || []).push(fn); };
   return {
-    show, toView, toModel: toView, toScreen, px, preview, hit, addSnaps, snapPoints, fit, on, redraw, svg,
+    show, toView, toModel: toView, toScreen, px, preview, hit, addSnaps, snapPoints, fit, on, redraw, svg, setZoom, key: () => current,
     get view() { return view; }, drawing: () => d, viewId: () => current,
     render: (p, ev, viewId, sel = []) => show(p, ev, viewId, { sel }),
   };

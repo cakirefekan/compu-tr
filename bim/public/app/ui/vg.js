@@ -5,7 +5,7 @@
 import { h } from "./dom.js";
 import * as M from "../model.js";
 import * as VM from "../views/model.js";
-import { effective, ANNOTATION } from "../views/effective.js";
+import { effective, ANNOTATION, SHEET_CATS } from "../views/effective.js";
 import { S, project, attempt } from "./state.js";
 import { t } from "../i18n.js";
 
@@ -15,7 +15,7 @@ export function openVG(list = null) { els = list && list.length ? list.slice() :
 export const isOpen = () => dlg().open;
 export function refresh() { if (dlg().open) render(); }
 const MODEL = M.CATEGORIES.filter(c => c !== "level" && !ANNOTATION.has(c));
-const ANNOT = ["tag", ...[...ANNOTATION].filter(c => c !== "tag")];
+const ANNOT = ["tag", ...[...ANNOTATION].filter(c => c !== "tag" && !SHEET_CATS.has(c))];
 function render() {
   const p = project(); if (!S.view || !VM.view(p, S.view)) { dlg().close(); return; }
   const e = effective(p, S.view), host = e.dependent ? e.annotHost : S.view, v = VM.view(p, host);

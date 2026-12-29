@@ -52,6 +52,8 @@ export const GROUPS = [["select"], ["wall", "door", "window", "opening"], ["floo
 const MODEL_TOOLS = new Set(GROUPS.slice(1, 7).flat());
 export function toolsFor(drawAs) {
   if (drawAs === "plan") return GROUPS;
+  // (P2b) a sheet: select, revision clouds and their tags (ui/sheets.js has the sheet's own commands in the strip)
+  if (drawAs === "sheet") return [["select"], ["revcloud", "tag"]];
   const keep = (id) => {
     if (ANNOT_TOOLS[id]) return id !== "modeltext" && drawAs !== "3d";   // (B: every 2D view; model text in plans)
     if (drawAs === "ceiling") return !MODEL_TOOLS.has(id) || ["ceiling", "grid", "move", "copy", "rotate"].includes(id);
@@ -80,6 +82,10 @@ export function typeToPlace(p, cat) {
 export const arcAllowed = (tool, mode) => (tool === "wall" && mode === "line") || (tool === "railing" && mode === "line") || mode === "poly";
 const above = (p, levelId) => { const z = M.elevationOf(p, levelId); return M.levels(p).find(l => l.values.elevation > z + 1e-9) || null; };
 
+// (P2b) handles of other categories (ui/sheets.js: a viewport's box, its title and extension line): fn(el) -> handles | null
+const HANDLES = [];
+export function registerHandles(fn) { HANDLES.push(fn); }
+const onSheet = () => !!(S.sheet && !S.active);
 export function createTools(plan, { setHint, openTagAll }) {
   let pts = [], hover = null, typed = "", picked = new Set(), last = null, inside = false;   // inside: the pointer is over the plan (Tab belongs to the page otherwise)
   let arcEnd = null, lines = [], chainHover = null, single = false, cycle = 0, cycleKey = "", drag = null, shiftHeld = false;
@@ -122,6 +128,8 @@ export function createTools(plan, { setHint, openTagAll }) {
   }
   function snap(raw, free = false, { exclude = null, ref = pts.at(-1), shift = shiftHeld } = {}) {
     const p = project(), tol = plan.px(10);
+    // (on a sheet: paper millimetres, no model points; whole millimetres)
+    if (onSheet()) { const q = free ? raw : [Math.round(raw[0]), Math.round(raw[1])]; return shift && ref && !free ? { q: constrainOrtho(q, ref), kind: "ortho" } : { q, kind: "step" }; }
     const near = [...pointsOn(p, exclude), ...pts].map(c => ({ c, d: G.dist(c, raw) })).filter(x => x.d < tol).sort((a, b) => a.d - b.d);
     // (unique points; the cycle restarts when the nearest point changes)
     const uniq = []; for (const x of near) if (!uniq.some(u => G.dist(u.c, x.c) < 0.01)) uniq.push(x);
@@ -527,6 +535,7 @@ export function createTools(plan, { setHint, openTagAll }) {
   // ---- the selected element's handles: [{q, ref (Shift and snapping reference), mid (adds a point), shape(q)}]
   function handles(el) {
     const g = el.geom || {}, c = el.category, out = [];
+    for (const fn of HANDLES) { const x = fn(el); if (x) return x; }
     const ah = AT.handles(el); if (ah) return ah;   // (B: annotation elements)
     if (c === "sectionmark") {
       // (the far edge: the line's middle moved by the depth towards where it looks; dragged, it sets the depth)

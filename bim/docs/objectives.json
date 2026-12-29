@@ -6,6 +6,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Wall tool with the six location-line options; walls are the first element of the kernel."
  },
  {
@@ -15,6 +16,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Base constraint/offset, top constraint/offset or unconnected height are wall instance parameters resolved against levels."
  },
  {
@@ -24,6 +26,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Attach the top (or base) of one or several selected walls to a floor, ceiling or roof; the wall's top follows that element's lower face along its length. Detach restores the constraint."
  },
  {
@@ -33,6 +36,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Door and window families with several types; the type is chosen before placing and can be swapped after."
  },
  {
@@ -42,6 +46,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Hosted door/window: level from the host wall, sill height instance parameter, head height = sill + height (read-only formula), flip hand/facing."
  },
  {
@@ -51,6 +56,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Rectangular wall opening (hosted, cuts its wall) and a shaft opening (sketch + base/top level, cuts floors, ceilings and roofs it crosses)."
  },
  {
@@ -60,6 +66,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Floor = closed boundary sketch + level + height offset; layered floor types."
  },
  {
@@ -69,6 +76,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Sketched ceiling, and automatic ceiling from the closed wall loop around a clicked point (the rooms' loop finder without separation lines, which an automatic ceiling ignores)."
  },
  {
@@ -78,6 +86,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Footprint roof: boundary edges each with defines-slope, slope and overhang, set per edge after placing (Shape block); planes intersected into a hip/gable/shed roof. Extrusion roofs out."
  },
  {
@@ -87,6 +96,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Line, rectangle, polygon, a start-end-radius arc (the Arc box in line, polygon and railing sketches: start, end, then a point it passes through or a typed radius; kept as straight pieces of at most 15°), pick lines (grid, wall, separation and slab lines; line i meets line i+1), pick walls with chain, boundary-loop validation, extend into wall (to core). Keys (CertBody names Escape, Shift, Alt, Tab, PageUp): Esc, Shift (horizontal/vertical), Tab (chain; snap points) and Space (flip) as Vendor help describes them; what Alt and PageUp do in BimApp was not found on a primary page (UNVERIFIED), so the tool gives them no job and its Keys dialog says so. Boundary points are also dragged in the plan."
  },
  {
@@ -96,6 +106,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Free-standing loadable families (furniture, generic box) placed on a level with offset and rotation."
  },
  {
@@ -105,6 +116,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Straight grid lines in plan, shown on every level; ends dragged in the plan (or typed in the Shape block), moved with Move."
  },
  {
@@ -114,6 +126,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Grid name is editable; the next grid continues the pattern (1,2,3 / A,B,C); names unique."
  },
  {
@@ -123,6 +136,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Minimal: an architectural column loadable family (rectangular, base/top level) placed at a point or at grid intersections; Moves with grids (on by default) keeps it on the grids it stands on."
  },
  {
@@ -132,6 +146,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Straight-run stair by base/top level, desired risers, tread depth, width; one optional mid landing. Other shapes out."
  },
  {
@@ -141,6 +156,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Straight ramp run between two levels with max slope (1/x) check, sketched as a run (two clicks) or by its boundary (start edge, then the far edge: a straight rectangular boundary only)."
  },
  {
@@ -150,6 +166,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Railing as a path (sketched polyline on a level, or generated on a side of a stair/ramp and following its slope); a sketched path's points are dragged in the plan (the circle in a segment's middle adds a point) or edited, added or removed in the Shape block."
  },
  {
@@ -159,6 +176,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Room placed by a point inside a closed loop of room-bounding elements and separation lines; 'Tag on placement' (on by default) and a Tag yes/no instance parameter show or hide the plan label with name, number and area (full tags are P2)."
  },
  {
@@ -168,6 +186,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Room name and number are instance parameters; number unique per project."
  },
  {
@@ -177,6 +196,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Room Bounding yes/no instance parameter on walls, floors, ceilings, roofs, columns; rooms recompute."
  },
  {
@@ -186,6 +206,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Room separation line element (plan-only line on a level) that bounds rooms."
  },
  {
@@ -195,6 +216,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Basic edit operations on selected elements in plan (Rotate by a clicked direction or a typed angle); hosted elements move with their host."
  },
  {
@@ -204,6 +226,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Trim/Extend in the tool strip: to a corner, to one element, to several (also by a box); on the elements' lines, the part on the clicked side kept."
  },
  {
@@ -213,6 +236,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Align (a face, line or centre onto a reference; a wall end extends) and Offset (a typed distance to the clicked side, with Copy and Chain)."
  },
  {
@@ -222,6 +246,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Mirror the selection about a picked line or grid, or a drawn axis; walls keep their exterior outside, door hands flip."
  },
  {
@@ -231,6 +256,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Split and Split with gap (0.16 to 30.48 cm) for walls, separation and detail lines; inserts go to the part that holds them."
  },
  {
@@ -240,6 +266,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Linear and radial arrays of the selection, the count including the original, the step to the second or spread to the last."
  },
  {
@@ -249,6 +276,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Scale walls, separation and detail lines about a base point by a typed factor; thicknesses kept."
  },
  {
@@ -258,6 +286,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Pin and unpin (pinned elements refuse move, rotate, reshape and delete); copy to the clipboard and paste aligned to levels, the same place, the current or chosen views, or a picked level."
  },
  {
@@ -267,6 +296,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Level manager: add level (name, elevation) with a 'make plan view' choice; non-story levels have no plan view but can be constraints."
  },
  {
@@ -276,6 +306,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Minimal: edit name and elevation in the level manager (Levels and grids); dependent elements follow. P1 has no level list in the 3D view; editing in section/elevation views waits for P2 views."
  },
  {
@@ -285,6 +316,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Views are objects of the project: a floor and a ceiling plan per level, new ones from the tree, with their own view range."
  },
  {
@@ -294,6 +326,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Section and elevation tools draw their line or mark in a plan; the views slice and project the model and open in tabs."
  },
  {
@@ -303,6 +336,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Detail and view callouts drawn in a view open as their own views; reference callouts point to drafting views and detail views."
  },
  {
@@ -312,6 +346,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Drafting views made from the tree hold only annotation and detail items."
  },
  {
@@ -321,6 +356,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "The default 3D view and its section box (six clipping planes) set in the properties."
  },
  {
@@ -330,6 +366,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "A camera placed in a plan makes a 3D view that looks from its eye at its target."
  },
  {
@@ -339,6 +376,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Crop region on/visible from the view strip, its corners dragged or typed; the annotation crop drops notes that leave it."
  },
  {
@@ -348,6 +386,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Duplicate plain, with annotation, or as a dependent view (its own crop, the primary's properties and annotations)."
  },
  {
@@ -357,6 +396,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Scale, detail level, display and style per view; visibility and graphics by category and element; temporary hide/isolate, show hidden; view templates applied or assigned; temporary view properties."
  },
  {
@@ -366,6 +406,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "An underlay level in a plan, drawn in halftone, looking down or up."
  },
  {
@@ -375,6 +416,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "The view range (top, cut plane, bottom, view depth) per plan, with the 2 m wall rule and the floors' adjusted range."
  },
  {
@@ -384,6 +426,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "A built-in family library (JSON); loading copies a family and its types into the project."
  },
  {
@@ -393,6 +436,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Partial: system families (wall, floor, roof, ceiling, stair, ramp, railing, level, grid) and loadable ones (door, window, column, component) are distinct in the kernel; in-place families are explained in the lesson only."
  },
  {
@@ -402,6 +446,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Type editor: duplicate, rename, edit type parameters and wall/floor/roof/ceiling layers; all instances update."
  },
  {
@@ -411,6 +456,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": true,
   "inP2a": false,
+  "inP2b": false,
   "why": "Material parameters (type, or instance when a loadable family's author makes them so) and layer materials, from the project's materials, which can be duplicated, renamed and recoloured."
  },
  {
@@ -420,6 +466,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Text notes placed by one click or a box (the box sets the width; a width makes a note wrap), moved, widened and turned by their handles or typed values; model text on a level, drawn in its plans at model size and standing in 3D."
  },
  {
@@ -429,6 +476,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Text types are types of the system family Text: chosen in the tool strip before placing, or changed for placed notes in the properties."
  },
  {
@@ -438,6 +486,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "A text type duplicated, renamed and changed (font, size in mm on paper, bold, italic, underline, width factor, background, border, arrowhead, colour) in the type editor; every note of the type follows."
  },
  {
@@ -447,6 +496,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Leaders of one or two segments placed with a note or added to a selected note, from its left or right side; removed in the properties."
  },
  {
@@ -456,6 +506,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Horizontal (left, centre, right) and vertical (top, middle, bottom) alignment as the note's instance parameters; Keep readable never shows a note upside down."
  },
  {
@@ -465,6 +516,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Tag by category: a click on a door, window, room, wall, column or component tags it with its category's loaded tag family (none loaded: refused), horizontal or vertical, with an optional leader (attached or free end)."
  },
  {
@@ -474,6 +526,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Tag all not tagged: a dialog with the categories (an unloaded tag family can be loaded there), all elements drawn in the view or only the selected, leader and its length, orientation."
  },
  {
@@ -483,6 +536,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Room tags placed by clicking in a room (one room tagged); a room tag shows the room's name and number and, by its type, the area."
  },
  {
@@ -492,6 +546,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "A double click on a tag (or its properties) edits the values it shows: a door's mark or a room's number written into the element; a type value asks first with the count of elements that change."
  },
  {
@@ -501,6 +556,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Aligned, linear (horizontal or vertical), angular, radial and diameter dimensions placed by clicking references (wall faces, centres, cores, grids, levels in sections, detail lines, arcs of round columns and detail circles); a segment's value typed moves the element chosen."
  },
  {
@@ -510,6 +566,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Locks per segment and EQ per string kept by a small propagation solver that runs after every move (move, rotate, drag, modify tools, typed values); a change that would break them is refused; a dimension holding them is deleted only after confirming Unconstrain."
  },
  {
@@ -519,6 +576,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Dimension types (tick mark arrow/slash/dot, line weight, witness line extension, text size, font, units and decimal places, equality text) chosen, duplicated and edited in the type editor."
  },
  {
@@ -528,6 +586,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Witness lines added to a selected dimension, moved to another reference, or deleted (with the tool or in the properties); deleting a referenced element removes its witness line."
  },
  {
@@ -537,6 +596,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Schedules of doors, windows, rooms, walls and the other model categories made from the New schedule dialog, opened from the tree in a panel beside the model, exported as tab-delimited TXT or CSV."
  },
  {
@@ -546,6 +606,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Schedule properties: fields (add, order, heading, hide), up to 8 filters (all must hold, case sensitive), up to 4 sort levels with header, footer (count and totals) and blank line, Itemize every instance, grand totals."
  },
  {
@@ -555,6 +616,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Cells of writable parameters are edited in the schedule: an instance value goes to each element of the row, a type value to every element of the type (asked first); read-only cells are greyed; the schedule follows every change of the model."
  },
  {
@@ -564,6 +626,7 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": true,
+  "inP2b": false,
   "why": "Detail lines (line styles as types; straight, circle, arc), filled regions (patterns, read-only area), masking regions, 2D detail components at model size (point- and line-based) and insulation (width, bulge), all owned by their view, in drafting views and callouts too."
  },
  {
@@ -573,7 +636,9 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": false,
-  "why": "P2b."
+  "inP2b": true,
+  "why": "P2b: sheets with our title blocks; a view placed on a sheet from the project tree (drag) or the Place view list (one sheet per view, schedules on many); the viewport resized by its crop handles or typed size in paper mm, its scale changed on the sheet; Title on sheet, the title and the extension line dragged, viewport types (title, show title, extension line); the view activated by a double click or the button and deactivated by a double click outside or Esc.",
+  "certbody": "Place and adjust a view on a sheet (i. Change the size of the view; ii. Adjust view title and extension line; iii. Activate/deactivate a view)"
  },
  {
   "id": "3.6.b",
@@ -582,6 +647,8 @@
   "source": "https://example.invalid/removed-link",
   "inP1": false,
   "inP2a": false,
-  "why": "P2b."
+  "inP2b": true,
+  "why": "P2b: title block fields bound to sheet parameters (number, name, drawn by, checked by, designed by, approved by, sheet issue date; scale and current revision worked out) or to project information (one value on every sheet), filled by a double click on the sheet, in the sheet's properties or in the Project information dialog; the revision table from revisions, clouds and Revisions on sheet.",
+  "certbody": "Enter information on a title block"
  }
 ]

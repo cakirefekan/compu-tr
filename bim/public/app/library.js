@@ -67,9 +67,20 @@ export const SYSTEM = [
   { libId: "sys.masking", category: "region", template: "region", name: "fam.masking", types: [{ name: "type.region.masking", values: { pattern: "none", masking: true, weight: 1 } }] },
   { libId: "sys.insulation", category: "insulation", template: "insulation", name: "fam.insulation", types: [{ name: "type.insulation", values: {} }] },
   { libId: "sys.modeltext", category: "modeltext", template: "modeltext", name: "fam.modeltext", types: [{ name: "type.modeltext.30", values: { textHeight: 30, depth: 5 } }] },
+  // P2b (p2b-spec.md §2.2): viewports (three types: their titles), schedules placed on sheets, revision clouds. Not
+  // in a new project: installed on first use (SHEET_SYSTEM, model.js ensureFamily)
+  { libId: "sys.viewport", category: "viewport", template: "viewport", name: "fam.viewport", types: [
+    { name: "type.viewport.titleLine", values: {} },
+    { name: "type.viewport.titleOnly", values: { extLine: false } },
+    { name: "type.viewport.noTitle", values: { title: "none", extLine: false } },
+  ] },
+  { libId: "sys.schedview", category: "schedview", template: "schedview", name: "fam.schedview", types: [{ name: "type.schedview", values: {} }] },
+  { libId: "sys.revcloud", category: "revcloud", template: "revcloud", name: "fam.revcloud", types: [{ name: "type.revcloud", values: {} }] },
 ].map(f => ({ ...f, kind: "system" }));
 // the annotation system families a new project carries (and an older one gets on first use)
 export const ANNOT_SYSTEM = ["sys.text", "sys.dimension", "sys.detailline", "sys.region", "sys.masking", "sys.insulation", "sys.modeltext"];
+// (P2b) the sheet system families: installed on first use only, so that a new project's ids stay as P2a made them
+export const SHEET_SYSTEM = ["sys.viewport", "sys.schedview", "sys.revcloud"];
 
 // loadable families: in the library, copied into a project by loadFamily
 export const LOADABLE = [
@@ -114,10 +125,25 @@ export const LOADABLE = [
   { libId: "detail.stud", category: "detail", template: "detail.point", name: "fam.detail.stud", shape: [[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]], [[-0.5, -0.5], [0.5, 0.5]], [[-0.5, 0.5], [0.5, -0.5]]], types: [{ name: "type.detail.stud", values: { width: 5, depth: 10 } }] },
   { libId: "detail.blocking", category: "detail", template: "detail.point", name: "fam.detail.blocking", shape: [[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]], [[-0.5, 0.5], [0.5, -0.5]]], types: [{ name: "type.detail.blocking", values: { width: 5, depth: 15 } }] },
   { libId: "detail.concrete", category: "detail", template: "detail.point", name: "fam.detail.concrete", shape: [[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5], [-0.5, -0.5]], [[-0.3, -0.2], [-0.25, -0.15]], [[0.1, 0.25], [0.15, 0.2]], [[0.2, -0.3], [0.28, -0.3]]], types: [{ name: "type.detail.concrete", values: { width: 30, depth: 15 } }] },
+  // P2b (p2b-spec.md §2.2, §4.2): our title blocks, one type per paper size (mm; landscape unless named), and a plain
+  // border without fields; the revision tag (its label: the cloud's revision number)
+  { libId: "titleblock.std", category: "titleblock", template: "titleblock", name: "fam.titleblock.std", types: [
+    { name: "type.tb.A0", values: { paperW: 1189, paperH: 841, revisionRows: 8 } },
+    { name: "type.tb.A1", values: { paperW: 841, paperH: 594, revisionRows: 8 } },
+    { name: "type.tb.A2", values: { paperW: 594, paperH: 420 } },
+    { name: "type.tb.A3", values: { paperW: 420, paperH: 297 } },
+    { name: "type.tb.A4", values: { paperW: 297, paperH: 210, revisionRows: 4 } },
+    { name: "type.tb.A4p", values: { paperW: 210, paperH: 297, revisionRows: 3 } },
+  ] },
+  { libId: "titleblock.plain", category: "titleblock", template: "titleblock", name: "fam.titleblock.plain", types: [
+    { name: "type.tb.A3", values: { paperW: 420, paperH: 297, revisionRows: 0 } },
+    { name: "type.tb.A1", values: { paperW: 841, paperH: 594, revisionRows: 0 } },
+  ] },
+  { libId: "tag.revcloud", category: "tag", template: "tag", name: "fam.tag.revcloud", label: ["revisionNumber"], types: [{ name: "type.tag.revcloud", values: {} }] },
 ].map(f => ({ ...f, kind: "loadable" }));
 
 // the tag family of each taggable category (p2a-spec.md §5.2)
-export const TAG_LIBS = { room: "tag.room", door: "tag.door", window: "tag.window", wall: "tag.wall", column: "tag.column", component: "tag.component" };
+export const TAG_LIBS = { room: "tag.room", door: "tag.door", window: "tag.window", wall: "tag.wall", column: "tag.column", component: "tag.component", revcloud: "tag.revcloud" };
 export const byLibId = (id) => SYSTEM.find(f => f.libId === id) || LOADABLE.find(f => f.libId === id) || null;
 // the furniture kind IFC is told (ifc-map.md §2): IfcFurnitureTypeEnum
 export const FURNITURE = { "component.table": "TABLE", "component.box": "NOTDEFINED" };

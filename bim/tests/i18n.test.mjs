@@ -11,7 +11,7 @@ const { CATEGORIES } = await import("../public/app/model.js");
 const I = await import("../public/app/i18n.js");
 const Tools = await import("../public/app/tools.js");
 const app = new URL("../public/app/", import.meta.url);
-const files = [...readdirSync(app).filter(f => f.endsWith(".js")), ...readdirSync(new URL("geom/", app)).map(f => "geom/" + f), ...readdirSync(new URL("views/", app)).map(f => "views/" + f), ...readdirSync(new URL("annot/", app)).map(f => "annot/" + f)];
+const files = [...readdirSync(app).filter(f => f.endsWith(".js")), ...readdirSync(new URL("geom/", app)).map(f => "geom/" + f), ...readdirSync(new URL("views/", app)).map(f => "views/" + f), ...readdirSync(new URL("annot/", app)).map(f => "annot/" + f), ...readdirSync(new URL("sheets/", app)).map(f => "sheets/" + f)];
 const code = files.map(f => readFileSync(new URL(f, app), "utf8")).join("\n"), modelCode = readFileSync(new URL("model.js", app), "utf8"), formulaCode = readFileSync(new URL("../core/formula.js", app), "utf8");  // (app/formula.js re-exports the core's)
 
 test("both languages", () => {
@@ -55,7 +55,7 @@ test("labels unique per template", () => {
 });
 test("the interface's strings", () => {
   // every key the interface asks for (app/ui, plan.js, tools.js, view3d.js, index.html), and each tool's name, modes and hints
-  const ui = ["ui/main.js", "ui/state.js", "ui/fields.js", "ui/properties.js", "ui/typeeditor.js", "ui/levels.js", "ui/browser.js", "ui/views.js", "ui/viewprops.js", "ui/vg.js", "ui/templates.js", "ui/newview.js", "views/pane.js", "views/export.js", "tools.js", "view3d.js", "annot-tools.js", "ui/annotprops.js", "ui/schedule.js"].map(f => readFileSync(new URL(f, app), "utf8")).join("\n")
+  const ui = ["ui/main.js", "ui/state.js", "ui/fields.js", "ui/properties.js", "ui/typeeditor.js", "ui/levels.js", "ui/browser.js", "ui/views.js", "ui/viewprops.js", "ui/vg.js", "ui/templates.js", "ui/newview.js", "views/pane.js", "views/export.js", "tools.js", "view3d.js", "annot-tools.js", "ui/sheets.js", "ui/sheetdialogs.js", "ui/annotprops.js", "ui/schedule.js"].map(f => readFileSync(new URL(f, app), "utf8")).join("\n")
     + readFileSync(new URL("../index.html", app), "utf8");
   const want = new Set();
   for (const m of ui.matchAll(/\bt\("([a-zA-Z0-9_.]+)"/g)) if (!m[1].endsWith(".")) want.add(m[1]);

@@ -9,7 +9,7 @@
 import * as M from "../model.js";
 import * as VM from "../views/model.js";
 import { effective } from "../views/effective.js";
-import { toJSON, fromJSON } from "../project-file.js";
+import { toJSON, fromJSON, validate } from "../project-file.js";
 import { ifc } from "../ifc.js";
 import { fileSlug } from "../../core/zip.js";
 import { parseLength, show as showLen } from "../../core/units.js";
@@ -38,6 +38,12 @@ import * as A from "../annot/model.js";
 import { annotBlock, openTagAll, openTagEdit, removeAsk, isOpen as annotOpen } from "./annotprops.js";
 import { openSchedule, openNewSchedule, refresh as refreshSchedule, current as currentSchedule } from "./schedule.js";
 import * as SC from "../schedule.js";
+// P2b: sheets (their modules register the revision cloud, the sheet list and a viewport's reshaping at import), the
+// sheet in the pane, its strip, properties and dialogs
+import { SM, RV, TB, INFO, EX, titleGeometry } from "../sheets/index.js";
+import { installSheets, paneOptions, sheetProps, sheetSelBlock, escape as sheetEscape, editing as labelEditing, isPlacing, sheetTabName } from "./sheets.js";
+import { openNewSheet, openPlaceView, openPlaceSchedule, openProjectInfo, openRevisions, openSheetPdf, isOpen as sheetDlgOpen } from "./sheetdialogs.js";
+import { openSheet, activate, deactivate } from "./state.js";
 
 const SAVE = "compu-bim:autosave", LANG = "compu-bim:lang";
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
@@ -48,8 +54,11 @@ setLang(LANGS.includes(asked) ? asked : store.get(LANG) || "tr");
 document.documentElement.lang = lang();
 
 // ---- the project: the one kept, or a new one
-let first;
-try { const kept = store.get(SAVE); first = kept ? fromJSON(kept) : null; } catch { first = null; }
+// (a kept project that cannot be read is not dropped: it is copied apart before the new project's autosave writes
+// over SAVE, and the student is told; review P1)
+let first, unreadable = false;
+try { const kept = store.get(SAVE); first = kept ? fromJSON(kept) : null; }
+catch { first = null; unreadable = true; const kept = store.get(SAVE); if (kept) store.set(SAVE + ":unreadable", kept); }
 load(first || M.createProject({ lang: lang() }));
 
 // ---- the parts
@@ -79,7 +88,7 @@ function texts() {
 }
 function toolbar() {
   const p = project(), bar = $("#tools"), eff = S.view && effective(p, S.view);
-  const groups = toolsFor(eff ? eff.drawAs : "plan");
+  const groups = toolsFor(S.sheet && !S.active ? "sheet" : eff ? eff.drawAs : "plan");
   if (!groups.flat().includes(S.tool)) S.tool = "select";
   bar.replaceChildren(...groups.map(g => h("div", { class: "tool-group" }, g.map(id => h("button", { type: "button", class: "tool" + (S.tool === id ? " on" : ""), "data-tool": id, "aria-pressed": String(S.tool === id), onclick: () => tools.setTool(id) }, t("tool." + id))))));
   const opts = $("#tool-options"), T = TOOLS[S.tool], kids = [];
@@ -157,7 +166,12 @@ function status() {
 let saveTimer = null;
 function autosave() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => { if (!store.set(SAVE, toJSON(project()))) notify(t("ui.saveFailed"), "error"); }, 1000);
+  // (a project that would not open again is not written over the last one that would: review P1)
+  saveTimer = setTimeout(() => {
+    const text = toJSON(project()), bad = validate(JSON.parse(text));
+    if (bad.length) { notify(t("ui.saveInvalid", { why: bad[0].join(": ") }), "error"); return; }
+    if (!store.set(SAVE, text)) notify(t("ui.saveFailed"), "error");
+  }, 1000);
 }
 function render(what = "all") {
   const p = project();
@@ -167,14 +181,17 @@ function render(what = "all") {
   if (what === "view") toolbar();
   renderBrowser($("#tree"), { editType, openLevels, views: viewActions });
   renderTabs($("#view-tabs"));
-  renderStrip($("#view-strip"), { openVG, openTemplates });
-  plan.show(p, S.ev, S.view, { sel: S.sel, temp: tempOf(), lang: lang() });
+  renderStrip($("#view-strip"), { openVG, openTemplates, sheets: sheetDialogs });
+  plan.show(p, S.ev, S.sheet && !S.active ? S.sheet : S.view, { sel: S.sel, temp: tempOf(), lang: lang(), ...paneOptions(p) });
   tempFrame($(".plan-pane"));
   const v3 = S.view3d && effective(p, S.view3d);
   if (what === "sel" && view.select) view.select(S.sel); else view.update(p, S.ev, S.level, S.sel, v3, S.temp[S.view3d]);
   $("#view3d-name").textContent = v3 ? v3.name : "";
-  $("#view2d-name").textContent = S.view ? (VM.view(p, S.view) || {}).name || "" : "";
-  if (S.sel.length) { renderProperties($("#props"), { editType }); const a = annotBlock(S.sel.map(id => M.element(p, id)).filter(Boolean)); if (a) $("#props").append(a); const b = inViewBlock(); if (b) $("#props").append(b); }
+  $("#view2d-name").textContent = S.sheet && !S.active ? sheetTabName(p, S.sheet) : S.view ? (VM.view(p, S.view) || {}).name || "" : "";
+  document.body.dataset.sheet = S.sheet ? (S.active ? "active" : "on") : "";
+  const onSheet = S.sheet && !S.active;
+  if (S.sel.length) { renderProperties($("#props"), { editType }); const els = S.sel.map(id => M.element(p, id)).filter(Boolean); const sb = sheetSelBlock(els); if (sb) $("#props").append(sb); const a = annotBlock(els); if (a) $("#props").append(a); const b = !onSheet && inViewBlock(); if (b) $("#props").append(b); }
+  else if (onSheet) sheetProps($("#props"), sheetDialogs);
   else renderViewProps($("#props"), { openVG, openTemplates });
   if (vgOpen()) refreshVG();
   if (tplOpen()) refreshTpl();
@@ -204,7 +221,13 @@ function openKeys() {
 }
 $("#keys-btn").onclick = () => openKeys();
 $("#fit").onclick = () => { plan.fit(); view.fit(); };
-$("#pdf").onclick = () => openPdf();
+$("#pdf").onclick = () => (S.sheet ? openSheetPdf() : openPdf());
+// P2b: sheets in the top bar
+const sheetDialogs = { placeView: openPlaceView, placeSchedule: openPlaceSchedule, projectInfo: openProjectInfo, revisions: openRevisions, sheetPdf: openSheetPdf, newSheet: openNewSheet };
+$("#new-sheet").onclick = () => openNewSheet();
+$("#revisions-btn").onclick = () => openRevisions();
+$("#info-btn").onclick = () => openProjectInfo();
+installSheets(plan);
 const picker = $("#open-file");
 $("#open").onclick = () => picker.click();
 async function openText(text) {
@@ -218,7 +241,7 @@ for (const b of document.querySelectorAll("[data-lang]")) b.onclick = () => swit
 function switchLang(l) { setLang(l); store.set(LANG, l); document.documentElement.lang = l; render("lang"); }
 for (const b of document.querySelectorAll("[data-view]")) b.onclick = () => { S.layout = document.body.dataset.view = b.dataset.view; for (const x of document.querySelectorAll("[data-view]")) x.setAttribute("aria-pressed", String(x === b)); };
 // the tree's view menu (ui/browser.js)
-const viewActions = { open: openView, newPlan: () => openNewPlan(), newDrafting: openNewDrafting, templates: () => openTemplates(),
+const viewActions = { open: openView, newPlan: () => openNewPlan(), newDrafting: openNewDrafting, templates: () => openTemplates(), newSheet: () => openNewSheet(),
   openSchedule: (id) => { openSchedule(id); render("view"); }, newSchedule: () => openNewSchedule(() => render("view")), currentSchedule };
 S.extentOf = (id) => drawing(project(), S.ev, id).extent;
 S.openVGEls = (els) => openVG(els);
@@ -226,14 +249,14 @@ S.openVGEls = (els) => openVG(els);
 // ---- keys
 window.addEventListener("keydown", (e) => {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable;
-  if (typeEditorOpen() || levelsOpen() || vgOpen() || tplOpen() || newOpen() || annotOpen()) return;
+  if (typeEditorOpen() || levelsOpen() || vgOpen() || tplOpen() || newOpen() || annotOpen() || sheetDlgOpen() || labelEditing()) return;
   const mod = e.metaKey || e.ctrlKey;
   if (mod && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if (mod && e.key.toLowerCase() === "y" && !typing) { e.preventDefault(); redo(); return; }
   if (typing) return;
   if (e.key === " " && e.target.tagName !== "BUTTON") { if (!e.repeat) { $("#plan-svg").dataset.space = "1"; spaceUsed = false; } e.preventDefault(); return; }
   if (tools.key(e)) { e.preventDefault(); return; }
-  if (e.key === "Escape") { select([]); return; }
+  if (e.key === "Escape") { if (isPlacing() || sheetEscape()) return; select([]); return; }
   if (mod && e.key.toLowerCase() === "c" && S.sel.length) { e.preventDefault(); tools.setTool("clip"); return; }
   if ((e.key === "Delete" || e.key === "Backspace") && S.sel.length) {
     e.preventDefault();
@@ -251,6 +274,8 @@ window.addEventListener("keyup", (e) => {
   if (e.key !== " " || !$("#plan-svg").dataset.space) return;
   delete $("#plan-svg").dataset.space;
   if (spaceUsed || typeEditorOpen() || levelsOpen() || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
+  // (P2b) while a revision cloud is sketched, Space flips its arcs (behaviour-map §31)
+  if (S.tool === "revcloud") { S.cloudFlip = !S.cloudFlip; notify(t(S.cloudFlip ? "ui.sh.flipOn" : "ui.sh.flipOff")); return; }
   // a tap: flip the selected element (a wall about its location line; a door or window: its facing)
   const one = S.sel.length === 1 ? M.element(project(), S.sel[0]) : null;
   if (one && one.category === "wall") attempt(q => M.flip(q, one.id));
@@ -258,6 +283,7 @@ window.addEventListener("keyup", (e) => {
 });
 
 render("load");
+if (unreadable) notify(t("ui.keptUnreadable"), "error");
 document.documentElement.dataset.ready = "1";
 // for the browser checks (bim/tests/bench): the state and the parts, read-only use
-window.bimTest = { A, SC, S, M, VM, project, plan, view, tools, select, openView, commit, ev: () => S.ev, lastDownload: () => lastDownload, switchLang, typeName: (id) => fullTypeName(project(), id), say };
+window.bimTest = { A, SC, SM, RV, TB, INFO, EX, titleGeometry, openSheet, activate, deactivate, S, M, VM, project, plan, view, tools, select, openView, commit, ev: () => S.ev, lastDownload: () => lastDownload, switchLang, typeName: (id) => fullTypeName(project(), id), say };

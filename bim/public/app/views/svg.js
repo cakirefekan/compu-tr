@@ -12,7 +12,9 @@ import { ModelError } from "../model.js";
 const LAYERS = ["underlay", "fill", "beyond", "proj", "cut", "over", "datum", "detail", "anno", "marker", "crop"];
 // in plans the grids lie under the model, as P1 drew them (and a click on a column at a grid crossing picks the column)
 const PLAN_LAYERS = ["underlay", "fill", "datum", "beyond", "proj", "cut", "over", "detail", "anno", "marker", "crop"];
-const layersOf = (d) => (d.eff && (d.eff.drawAs === "plan" || d.eff.drawAs === "ceiling") ? PLAN_LAYERS : LAYERS);
+// (P2b) a sheet's layers: the paper, the title block, then the views' layers, the view titles, the selection
+const SHEET_LAYERS = ["sheet", "tb", "underlay", "fill", "beyond", "proj", "cut", "over", "datum", "detail", "anno", "marker", "vptitle", "crop", "sel"];
+const layersOf = (d) => (d.frame && d.frame.drawAs === "sheet" ? SHEET_LAYERS : d.eff && (d.eff.drawAs === "plan" || d.eff.drawAs === "ceiling") ? PLAN_LAYERS : LAYERS);
 const CLIPPED = new Set(["underlay", "fill", "beyond", "proj", "cut", "over", "datum", "detail"]);
 const SCREEN_DASH = { dash: "6 4", dot: "1.5 3", dashdot: "10 3 2 3" };
 const PAPER_DASH = { dash: "2 1.2", dot: "0.4 0.8", dashdot: "4 1 0.6 1" };
@@ -30,6 +32,8 @@ export function toNodes(d, { px = 1, accent = "#2f7d6d" } = {}) {
   const mk = (tag, attrs = {}, kids = []) => { const n = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) if (v !== undefined && v !== null && v !== false) n.setAttribute(k, v); for (const c of kids) n.append(c); return n; };
   const root = mk("g", { class: "vw", transform: "scale(1,-1)" }), clipId = "vwclip-" + d.viewId;
   if (d.crop.model) { const b = d.crop.model; root.append(mk("clipPath", { id: clipId }, [mk("rect", { x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1] })])); }
+  // (P2b) an item's own clip box (a viewport's box on a sheet): one clip path per distinct box
+  const clips = new Map(), clipOf = (b) => { if (!b) return undefined; const k = b.map(x => +x.toFixed(3)).join(","); if (!clips.has(k)) { const cid = `${clipId}-${clips.size}`; clips.set(k, cid); root.append(mk("clipPath", { id: cid }, [mk("rect", { x: b[0], y: b[1], width: b[2] - b[0], height: b[3] - b[1] })])); } return `url(#${clips.get(k)})`; };
   const groups = new Map();
   for (const l of layersOf(d)) { const g = mk("g", { class: "ly ly-" + l, ...(d.crop.model && CLIPPED.has(l) ? { "clip-path": `url(#${clipId})` } : {}) }); groups.set(l, g); root.append(g); }
   // consecutive items of one element in a layer share a group that carries the element's id (what a click picks)
@@ -50,18 +54,18 @@ export function toNodes(d, { px = 1, accent = "#2f7d6d" } = {}) {
       const y0 = T.valign === "top" ? size * 0.8 : T.valign === "middle" ? size * 0.35 - (n - 1) * H / 2 : -(n - 1) * H;
       const x = T.at[0], y = -T.at[1];
       const tr = `scale(1,-1)${T.rot ? ` rotate(${-T.rot} ${x} ${y})` : ""}${shapeText(T, x, y)}`;
-      const node = mk("text", { class: cls, x, y: y + y0, "font-size": size, "text-anchor": T.anchor || "start", transform: tr, fill: it.revealed ? "#b8452e" : it.stroke || "#2b2f33", opacity: op < 1 ? op : undefined, "font-weight": T.bold ? "bold" : undefined, "font-family": FAMILY[T.font] || undefined },
+      const node = mk("text", { class: cls, "clip-path": clipOf(it.clip), x, y: y + y0, "font-size": size, "text-anchor": T.anchor || "start", transform: tr, fill: it.revealed ? "#b8452e" : it.stroke || "#2b2f33", opacity: op < 1 ? op : undefined, "font-weight": T.bold ? "bold" : undefined, "font-family": FAMILY[T.font] || undefined },
         T.lines.map((s, i) => mk("tspan", { x, dy: i ? H : 0 }, [document.createTextNode(String(s))])));
       g.append(node);
       continue;
     }
     if (!it.d) continue;
     const stroke = it.revealed ? "#b8452e" : it.stroke, fill = it.fill || "none";
-    const node = mk("path", { class: cls, d: it.d, fill, stroke: stroke || "none", "stroke-width": stroke ? screenWidth(it.w) : undefined, "vector-effect": "non-scaling-stroke",
+    const node = mk("path", { class: cls, "clip-path": clipOf(it.clip), d: it.d, fill, stroke: stroke || "none", "stroke-width": stroke ? screenWidth(it.w) : undefined, "vector-effect": "non-scaling-stroke",
       "stroke-dasharray": it.dash && it.dash !== "solid" ? SCREEN_DASH[it.dash] : undefined, "fill-rule": it.evenodd ? "evenodd" : undefined, opacity: op < 1 ? op : undefined, "stroke-linejoin": "round" });
     g.append(node);
     // thin open lines get a wide transparent stroke to be picked by
-    if (fill === "none" && stroke && it.layer !== "underlay") g.append(mk("path", { class: "hit-wide", d: it.d, fill: "none", stroke: "transparent", "stroke-width": 10, "vector-effect": "non-scaling-stroke" }));
+    if (fill === "none" && stroke && it.layer !== "underlay" && !it.noHit) g.append(mk("path", { class: "hit-wide", "clip-path": clipOf(it.clip), d: it.d, fill: "none", stroke: "transparent", "stroke-width": 10, "vector-effect": "non-scaling-stroke" }));
   }
   void px; void accent;
   return [root];
@@ -96,7 +100,7 @@ export function toSvgString(d, { title = "", lang = "tr", scaleWord = "Ölçek" 
   if (clipped) parts.push(`<clipPath id="crop"><rect x="${r3(cm[0][0])}" y="${r3(cm[0][1])}" width="${r3(cm[1][0] - cm[0][0])}" height="${r3(cm[1][1] - cm[0][1])}"/></clipPath>`);
   let open = null;
   for (const it of order(d.items, layersOf(d))) {
-    if (it.layer === "crop") continue;
+    if (it.layer === "crop" || it.screenOnly) continue;
     const want = clipped && CLIPPED.has(it.layer) ? "c" : "n";
     if (want !== open) { if (open) parts.push("</g>"); parts.push(want === "c" ? `<g clip-path="url(#crop)" class="${it.layer}">` : `<g class="${it.layer}">`); open = want; }
     const op = (it.halftone ? 0.45 : 1) * (it.alpha ?? 1), opa = op < 1 ? ` opacity="${r3(op)}"` : "";
@@ -117,4 +121,36 @@ export function toSvgString(d, { title = "", lang = "tr", scaleWord = "Ölçek" 
   void lang;
   const svg = `<svg xmlns="${NS}" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">${parts.join("")}</svg>`;
   return { svg, paper: name, size: [W, H] };
+}
+
+// ---------- (P2b) a sheet on paper (p2b-spec.md §4.4) ----------
+// sheetSvgString(drawing, {W, H}) -> {svg, paper, size}: the drawing is in paper mm already (sheets/render.js), y up;
+// written 1 unit = 1 mm, y down, no margin and no footer (the title block carries the information); width and height
+// in mm, so core/pdf.js writes the page at the paper's size (true scale). Each item's clip box becomes a clip path.
+export function sheetSvgString(d, { W, H } = {}) {
+  W = W ?? d.extent[2]; H = H ?? d.extent[3];
+  const f = (q) => [q[0], H - q[1]], parts = [], clips = new Map(), defs = [];
+  const dash = (x) => (x && x !== "solid" ? ` stroke-dasharray="${PAPER_DASH[x]}"` : "");
+  const clipOf = (b) => { const k = b.map(r3).join(","); if (!clips.has(k)) { const id = "c" + clips.size; clips.set(k, id); defs.push(`<clipPath id="${id}"><rect x="${r3(b[0])}" y="${r3(H - b[3])}" width="${r3(b[2] - b[0])}" height="${r3(b[3] - b[1])}"/></clipPath>`); } return clips.get(k); };
+  let open = null;
+  for (const it of d.items.slice().sort((a, b) => SHEET_LAYERS.indexOf(a.layer || "proj") - SHEET_LAYERS.indexOf(b.layer || "proj"))) {
+    if (it.layer === "crop" || it.layer === "sel" || it.screenOnly) continue;
+    const want = it.clip ? clipOf(it.clip) : "";
+    if (want !== open) { if (open !== null) parts.push("</g>"); parts.push(want ? `<g clip-path="url(#${want})">` : "<g>"); open = want; }
+    const op = (it.halftone ? 0.45 : 1) * (it.alpha ?? 1), opa = op < 1 ? ` opacity="${r3(op)}"` : "";
+    if (it.text) {
+      const T = it.text, size = T.size, q = f(T.at), n = T.lines.length, Hh = size * 1.2;
+      const y0 = T.valign === "top" ? size * 0.8 : T.valign === "middle" ? size * 0.35 - (n - 1) * Hh / 2 : -(n - 1) * Hh;
+      const tf = `${T.rot ? `rotate(${-T.rot} ${r3(q[0])} ${r3(q[1])})` : ""}${shapeText(T, r3(q[0]), r3(q[1]))}`, rot = tf ? ` transform="${tf.trim()}"` : "";
+      for (const [i, line] of T.lines.entries()) if (String(line) !== "") parts.push(`<text x="${r3(q[0])}" y="${r3(q[1] + y0 + i * Hh)}" font-size="${size}" font-family="Liberation Sans, Arial, sans-serif" text-anchor="${T.anchor || "start"}"${T.bold ? ' font-weight="bold"' : ""} fill="${it.stroke || "#2b2f33"}"${opa}${rot}>${esc(line)}</text>`);
+      continue;
+    }
+    if (!it.d) continue;
+    const stroke = it.stroke ? ` stroke="${it.stroke}" stroke-width="${WEIGHTS[Math.max(1, Math.min(8, it.w || 1)) - 1]}" stroke-linejoin="round"${dash(it.dash)}` : ` stroke="none"`;
+    parts.push(`<path d="${mapPath(it.d, f, 1)}" fill="${it.fill || "none"}"${it.evenodd ? ' fill-rule="evenodd"' : ""}${stroke}${opa}/>`);
+  }
+  if (open !== null) parts.push("</g>");
+  const svg = `<svg xmlns="${NS}" width="${r3(W)}mm" height="${r3(H)}mm" viewBox="0 0 ${r3(W)} ${r3(H)}">${defs.length ? "<defs>" + defs.join("") + "</defs>" : ""}${parts.join("")}</svg>`;
+  // (paper: not one of core/pdf.js's names, so the page takes the SVG's own width and height in mm)
+  return { svg, paper: `${r3(W)}x${r3(H)}`, size: [W, H] };
 }

@@ -12,7 +12,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const { S } = await import("../public/app/strings.js");
-const LESSONS = (process.env.LESSONS || "08-modify-tools,09-views,10-view-display,11-text-tags,12-dimensions-details,13-schedules").split(",");
+const LESSONS = (process.env.LESSONS || "08-modify-tools,09-views,10-view-display,11-text-tags,12-dimensions-details,13-schedules,14-sheets").split(",");
 const norm = (x) => x.replace(/\s+/g, " ").trim();
 const FILES = { en: ["en/1-tutorial.md", "en/2-how-to.md"], tr: ["tr/1-ogretici.md", "tr/2-nasil-yapilir.md"] };
 const bad = [];

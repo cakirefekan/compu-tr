@@ -11,6 +11,10 @@ import * as VM from "./model.js";
 import * as M from "../model.js";
 
 export const ANNOTATION = new Set(["text", "tag", "dimension", "detailline", "region", "detail", "insulation"]);
+// (P2b) sheet categories: title blocks, viewports and placed schedules live on sheets (geom.sheet), never in a view;
+// revision clouds are annotations of a view or of a sheet
+export const SHEET_CATS = new Set(["titleblock", "viewport", "schedview"]);
+ANNOTATION.add("revcloud"); for (const c of SHEET_CATS) ANNOTATION.add(c);
 export const DETAIL_ITEMS = new Set(["detailline", "region", "detail", "insulation"]);
 export const isAnnotation = (el) => ANNOTATION.has(el.category);
 export function effective(p, viewId, temp) {

@@ -82,8 +82,9 @@ solda proje ağacı; ortada araç şeridi, plan ve 3B görünüm yan yana; sağd
 
 ```
 public/app/
-  plan.js                 bir katın planı (SVG): 120 cm'de kesit, katmanlı duvarlar, kapı açılımları, mahal etiketi (ad,
-                          numara, alan), akslar balonlarıyla, ayırma çizgileri, merdiven basamakları ve yönü, şaftlar
+  views/pane.js           2B pafta görünümü (P1'de plan.js idi; P2a'da views/pane.js ve views/render.js onun yerini aldı):
+                          bir katın planı ve her 2B görünüm SVG olarak; 120 cm'de kesit, katmanlı duvarlar, kapı
+                          açılımları, mahal etiketi, akslar, ayırma çizgileri, merdivenler, şaftlar
   view3d.js               three.js ile 3B: döndür (sol), kaydır (sağ/orta ya da Shift), yakınlaştır (tekerlek), tıkla-seç
   tools.js                araçlar: seç; duvar (çizgi zinciri, dikdörtgen); kapı, pencere, boşluk (duvara tıkla); döşeme,
                           asma tavan, çatı, şaft (dikdörtgen, çokgen, duvarlardan, mahalden); merdiven, rampa, korkuluk
@@ -232,6 +233,63 @@ P2a tarayıcı denetimleri (yukarıdaki P1 denetimlerine ek):
 ```
 for b in views display modify annot schedules lessons-p2a-a lessons-p2a-b lessons-p2a-tutorials; do node --experimental-websocket bim/tests/bench/$b.mjs http://localhost:PORT; done
 node bim/tests/gen-widths.mjs                   # yalnız vendor/liberation değişince: annot/widths.js yeniden yazılır
+```
+
+## P2b: paftalar, antetler, görünüm pencereleri, revizyonlar, PDF (yayımlanmadı)
+
+Ayrıntı: `docs/p2b-spec.md` (§15 uygulamada şartnameden ayrılan noktalar); davranış eşlemesi `docs/behaviour-map.md`
+§25–§33; IFC'ye yazılmayanlar `docs/ifc-map.md` §9. Sınav hedeflerinden 3.6.a ve 3.6.b P2b'dedir (`inP2b`); bununla
+**65 hedefin hepsi** araçta yapılır, hepsinin bir dersi, ayna görevi ve en az dört sorusu vardır ("CERTU-ready").
+Bunu **tek bir test** söyler: `tests/objectives.test.mjs`'in CERTU-ready bölümü her hedef için bir çekirdek testi ve bir
+tarayıcı denetimi (`tests/coverage.json`), bir öğretici, bir ayna görevi ve en az dört soru ister (ders yanı
+`tests/lesson-bar.mjs`'te; `tests/lesson-coverage.test.mjs` de onu kullanır; 04 klasörü sayılmaz).
+
+```
+public/app/sheets/
+  model.js       paftalar (numara, ad, pafta değerleri, pafta listesinde görünür, paftadaki revizyonlar), antet
+                 yerleştirme ve değiştirme, görünüm pencereleri (bir görünüm tek paftada; listeler birçok paftada),
+                 kırpma ve ölçekle boy, görünüm başlığı, ayrıntı numarası, pafta takımları
+  frame.js       görünüm penceresinin dönüşümü: görünümün cm'si <-> kağıdın mm'si
+  render.js      sheetDrawing: kağıt mm'sinde pafta (her görünüm kendi çizimi, kutusuyla kırpılmış; görünüm başlıkları;
+                 paftadaki listeler, bulutlar, etiketler); sheetUnderlay: etkin görünümün altında soluk pafta
+  titleblock.js  bizim antet tasarımımız (veri olarak yerleşim), alan altındaki etiket, antetin çizimi, revizyon tablosu
+  info.js        proje bilgileri; antet alanlarının değerleri (pafta ya da proje alanı; Ölçek ve Son revizyon hesaplanır)
+  revisions.js   revizyonlar (sıra, numaralama, verilmiş kilidi), revizyon bulutları ve etiketleri
+  clouds.js      bulutun yayları
+  list.js        pafta listesi (schedule.js'in "sheet" kaynağı)
+  export.js      paftaların PDF'i: tek dosya ya da her paftaya bir dosya (numara-ad.pdf), gerçek ölçek
+public/app/ui/sheets.js        sekmedeki pafta, şerit, özellikler, tutamaklar, yerinde etiket, etkinleştirme
+public/app/ui/sheetdialogs.js  Yeni pafta, Görünüm koy, Liste koy, Proje bilgileri, Revizyonlar, paftaların PDF'i
+public/app/check/checks-p2b.js ders 14'ün ve 15'in denetleyicisi (pafta listesi metni; PDF'in sayfaları: sayfa
+                               ağacı, kalıtılan MediaBox, /Rotate, sıkıştırılmış nesne akışları, artımlı güncellemeler;
+                               bitirme projesinin IFC'si ve listesi); denetim sayfasında 14 ve 15
+```
+
+- Proje dosyası sürüm 3 (`project-file.js`, sürüm 2'den ve 1'den taşıma: paftasız, boş proje bilgileri, tek revizyon).
+- `core/` değişmedi (PDF `core/pdf.js sheetsPdf` ile; sayfa boyu SVG'nin mm genişlik ve yüksekliğinden), dolayısıyla
+  `3d/` de değişmedi.
+- Ders 14 (`lessons/14-sheets/`): öğretici, nasıl yapılır, başvuru, açıklama, ayna görevi (pafta listesi TXT ve tek PDF
+  denetleyiciyle; görünüm penceresinin ayrıntıları öz-denetim listesiyle), 22 soru (11'i 3.6.a, 5'i 3.6.b; 6'sı P2b
+  satırının konularında, `topic` işaretli, hedefe sayılmaz). Ders 15 (`lessons/15-capstone/`): BimApp baştan sona bir
+  ev, üç dosya (IFC4, kapı listesi, PDF) denetleyiciyle.
+- Deneme sınavı (`lessons/exam/`, `lessons/build-exam.mjs` bütün soru dosyalarından üretir): kısa 33, tam 65, uzun 130
+  soru, süreli ya da süresiz; her turda seçenekler karışık sırada. Soruları BimApp andığı için ders malzemesidir ve
+  `public/`'te değildir (marka kuralı; `tests/brand.test.mjs` artık hiçbir klasörü dışarıda bırakmaz).
+- Kod incelemesinin düzeltmeleri (`tests/sheets-review.test.mjs`): paftaya konmuş bir liste silinince paftadaki kopyası
+  da gider; görünüm pencereleri, antetler ve paftadaki listeler kopyalanmaz (`SHEET_PART_COPY`); yeni projenin sayacı
+  P2a'daki gibidir (varsayılan revizyon `r0`); verilmiş bir revizyonun numarası değişmez (sıra, silme ya da numaralama
+  onu değiştirecekse reddedilir); verilmiş bir revizyonun bulutunu götürecek pafta ya da görünüm silme reddedilir
+  (Delete tuşu gibi); sıradaki pafta numarası en büyük numaradan gelir. Arayüz okunamayan saklı projeyi silmez
+  (`compu-bim:autosave:unreadable` olarak ayırır ve söyler) ve dosya kurallarını tutmayan bir projeyi son iyi kaydın
+  üstüne yazmaz.
+
+P2b tarayıcı denetimleri (kendi php sunucuları; ya da bir adres verin). Deneme sınavının denetimi `lessons/`'ı sunan
+bir sunucu ister:
+
+```
+for b in sheets titleblocks lessons-p2b checkpage-p2b; do node --experimental-websocket bim/tests/bench/$b.mjs http://localhost:PORT; done
+php -S localhost:PORT2 -t bim/lessons &          # deneme sınavı
+node --experimental-websocket bim/tests/bench/exam.mjs http://localhost:PORT2
 ```
 
 ## Yerelde

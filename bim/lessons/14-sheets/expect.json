@@ -1,0 +1,56 @@
+{
+ "lesson": "14-sheets",
+ "sheetList": {
+  "title": {
+   "tr": "L14 pafta listesi",
+   "en": "L14 sheet list"
+  },
+  "sheets": [
+   {
+    "number": "A101",
+    "name": [
+     "Ground floor plan",
+     "Zemin kat planı"
+    ],
+    "drawnBy": "L14-A",
+    "currentRevision": "1"
+   },
+   {
+    "number": "A102",
+    "name": [
+     "Section and doors",
+     "Kesit ve kapılar"
+    ],
+    "drawnBy": "L14-B",
+    "currentRevision": "2"
+   }
+  ],
+  "hints": {
+   "rows": {
+    "tr": "İki pafta olmalı: A101 ve A102. Her paftada Appears In Sheet List açık mı?",
+    "en": "There should be two sheets: A101 and A102. Is Appears In Sheet List ticked on each sheet?"
+   },
+   "values": {
+    "tr": "Pafta adlarını ve Drawn By (çizen) değerlerini görevin tablosundaki gibi yazın.",
+    "en": "Type the sheet names and Drawn By values as in the task's table."
+   },
+   "revision": {
+    "tr": "Revizyon 1'in bulutu plan görünümünde (A101) olmalı; revizyon 2 A102'de Revisions on Sheets ile işaretlenir.",
+    "en": "Revision 1's cloud belongs in the plan (A101); revision 2 is ticked on A102 in Revisions on Sheets."
+   }
+  }
+ },
+ "pdf": {
+  "title": {
+   "tr": "L14 paftaları (PDF)",
+   "en": "L14 sheets (PDF)"
+  },
+  "pages": 2,
+  "size": [
+   420,
+   297
+  ],
+  "paper": "A3",
+  "tolerance": 2
+ }
+}

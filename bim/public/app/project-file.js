@@ -4,13 +4,16 @@
 //   migrate(obj) -> obj at VERSION; validate(obj) -> [[path, why], ...] (empty: fine)
 // Version 2 (P2a, p2a-spec.md §10): views, view templates, schedules and constraints; room tags are elements; doors
 // and windows carry marks. A version-1 file is migrated (MIGRATIONS[1]), then validated.
+// Version 3 (P2b, p2b-spec.md §10): sheets, project information, revisions and their settings, saved sheet sets; title
+// blocks, viewports, placed schedules and revision clouds are elements. A version-2 file gets them empty (one
+// revision); a version-1 file goes through both steps.
 import * as M from "./model.js";
 import { CATEGORIES, layersProblem, formulaProblems } from "./model.js";
 import { TEMPLATES, validValue, inRange, KINDS, LAYERED } from "./params.js";
 import * as VM from "./views/model.js";
 import { evaluate } from "./evaluate.js";
 
-export const VERSION = 2;
+export const VERSION = 3;
 export const FORMAT = "compu-bim";
 export class FileError extends Error {
   constructor(code, args = {}) { super(code + (args.path ? " at " + args.path + ": " + args.why : "")); this.name = "FileError"; this.code = code; this.key = "err.file." + code; this.args = args; }
@@ -57,6 +60,7 @@ export const MIGRATIONS = {
     return { ...p, version: 2 };
   },
 };
+MIGRATIONS[2] = (o) => M.withSheetData({ ...o, next: Number.isInteger(o.next) ? o.next : 1 });
 const strip = (o, key) => { const c = { ...o }; delete c[key]; return c; };
 export function migrate(obj) {
   let o = obj;
@@ -139,10 +143,11 @@ export function validate(o) {
   });
   for (const [path, id] of levelRefs) if (els.get(id)?.category !== "level") bad(path, "no such level");
   if (o.version >= 2) validateViews(o, els, bad, seen);
+  if (o.version >= 3) validateSheets(o, els, bad, seen);
   return out;
 }
 // P2a (p2a-spec.md §10): views, templates, schedules, annotation elements, constraints
-const SCHEDULE_CATS = ["door", "window", "room", "wall", "floor", "ceiling", "roof", "column", "component", "stair", "ramp", "railing"];
+const SCHEDULE_CATS = ["door", "window", "room", "wall", "floor", "ceiling", "roof", "column", "component", "stair", "ramp", "railing", "sheet"];
 function validateViews(o, els, bad, seen) {
   for (const k of ["views", "templates", "schedules", "constraints"]) if (!Array.isArray(o[k])) { bad(k, "not a list"); return; }
   const views = new Map(), tpls = new Map();
@@ -200,5 +205,56 @@ function validateViews(o, els, bad, seen) {
     if (!c || !["lock", "eq", "align"].includes(c.kind)) { bad(at + ".kind", "unknown"); return; }
     if (c.dim !== undefined && els.get(c.dim)?.category !== "dimension") bad(at + ".dim", "no such dimension");
     for (const [j, r] of (c.refs || []).entries()) if (!r || !els.has(r.el)) bad(`${at}.refs[${j}]`, "no such element");
+  });
+}
+
+// P2b (p2b-spec.md §10): sheets, project information, revisions, sheet sets, and the sheet elements' references
+const SHEET_VALUES = ["drawnBy", "checkedBy", "designedBy", "approvedBy", "issueDate", "scaleOverride"];
+const PLACEABLE = ["plan", "ceiling", "section", "elevation", "callout", "drafting"];
+function validateSheets(o, els, bad, seen) {
+  for (const k of ["sheets", "revisions", "sheetSets"]) if (!Array.isArray(o[k])) { bad(k, "not a list"); return; }
+  if (!o.info || typeof o.info !== "object") bad("info", "missing");
+  else for (const [k, x] of Object.entries(o.info)) { if (!M.INFO_KEYS.includes(k)) bad("info." + k, "unknown"); else if (typeof x !== "string") bad("info." + k, "not text"); }
+  const rs = o.revisionSettings;
+  if (!rs || !["project", "sheet"].includes(rs.by) || !(Number.isFinite(rs.arcLength) && rs.arcLength >= 1 && rs.arcLength <= 50)) bad("revisionSettings", "not settings");
+  const revs = new Set();
+  if (!o.revisions.length) bad("revisions", "none (one at least)");
+  o.revisions.forEach((r, i) => {
+    const at = `revisions[${i}]`; seen(at + ".id", r && r.id); if (!r) return; revs.add(r.id);
+    if (!["numeric", "alpha", "none"].includes(r.numbering) || !["cloudtag", "tag", "none"].includes(r.show) || typeof r.issued !== "boolean" || ["date", "description", "issuedTo", "issuedBy"].some(k => typeof r[k] !== "string")) bad(at, "not a revision");
+    for (const k of Object.keys(r)) if (!["id", "numbering", "show", "issued", "date", "description", "issuedTo", "issuedBy"].includes(k)) bad(at + "." + k, "unknown");
+  });
+  const sheets = new Set(), numbers = new Set();
+  o.sheets.forEach((s, i) => {
+    const at = `sheets[${i}]`;
+    if (!s || typeof s.id !== "string" || !/^sh\d+$/.test(s.id)) { bad(at + ".id", "not a sheet id"); return; }
+    seen(at + ".id", s.id); sheets.add(s.id);
+    if (typeof s.number !== "string" || !s.number.trim()) bad(at + ".number", "missing"); else if (numbers.has(s.number)) bad(at + ".number", "used twice: " + s.number); else numbers.add(s.number);
+    if (typeof s.name !== "string" || !s.name.trim()) bad(at + ".name", "missing");
+    if (!s.values || typeof s.values !== "object" || Object.entries(s.values).some(([k, x]) => !SHEET_VALUES.includes(k) || typeof x !== "string")) bad(at + ".values", "not sheet values");
+    if (typeof s.inList !== "boolean") bad(at + ".inList", "not yes/no");
+    if (!Array.isArray(s.revisions) || s.revisions.some(r => !revs.has(r))) bad(at + ".revisions", "no such revision");
+    if (s.paper !== null && !(Array.isArray(s.paper) && s.paper.length === 2 && s.paper.every(x => Number.isFinite(x) && x > 0))) bad(at + ".paper", "not a paper");
+  });
+  o.sheetSets.forEach((x, i) => { seen(`sheetSets[${i}].id`, x && x.id); if (!x || typeof x.name !== "string" || !Array.isArray(x.sheets) || x.sheets.some(s => !sheets.has(s))) bad(`sheetSets[${i}]`, "not a sheet set"); });
+  const views = new Map((o.views || []).map(v => [v.id, v])), tbs = new Set(), placed = new Set(), schedules = new Set((o.schedules || []).map(s => s.id));
+  o.elements.forEach((e, i) => {
+    const g = e.geom || {}, at = `elements[${i}].geom`;
+    if (g.sheet !== undefined && !sheets.has(g.sheet)) bad(at + ".sheet", "no such sheet");
+    if (["titleblock", "viewport", "schedview"].includes(e.category) && !sheets.has(g.sheet)) bad(at + ".sheet", "missing");
+    if (e.category === "titleblock") { if (tbs.has(g.sheet)) bad(at + ".sheet", "a second title block"); tbs.add(g.sheet); }
+    if (e.category === "viewport") {
+      const v = views.get(g.placed);
+      if (!v || !PLACEABLE.includes(v.kind)) bad(at + ".placed", "no view that can be placed");
+      else if (placed.has(g.placed)) bad(at + ".placed", "a view on a sheet twice"); else placed.add(g.placed);
+      if (!isPt(g.at) || !isPt(g.titleAt) || !(Number.isFinite(g.titleLen) && g.titleLen >= 0)) bad(at, "not a viewport");
+    }
+    if (e.category === "schedview" && (!schedules.has(g.schedule) || !isPt(g.at))) bad(at + ".schedule", "no such schedule");
+    if (e.category === "revcloud") {
+      if (!revs.has(e.values && e.values.revision)) bad(`elements[${i}].values.revision`, "no such revision");
+      if (!Array.isArray(g.loops) || !g.loops.length || g.loops.some(l => !Array.isArray(l) || l.length < 3 || !l.every(isPt))) bad(at + ".loops", "not loops");
+      if (g.view === undefined && g.sheet === undefined) bad(at, "no view or sheet");
+    }
+    if (e.category === "tag" && g.sheet !== undefined && !els.has(g.host)) bad(at + ".host", "no such element");
   });
 }

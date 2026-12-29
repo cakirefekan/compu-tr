@@ -14,6 +14,10 @@ import { plan as roomPlan } from "./geom/rooms.js";
 import { instanceValues, typeValues } from "./resolve.js";
 
 const EMPTY = { solids: [], plan: {}, cuts: [], bbox: null };
+// (P2b) values a category works out from the rest of the project (a revision cloud's revision number, date and issue:
+// sheets/revisions.js registers): fn(p, el, values) -> the values to add
+const DERIVED = new Map();
+export function registerDerived(category, fn) { DERIVED.set(category, fn); }
 export function evaluate(p, prev) {
   if (prev && prev.project === p) return prev;
   const vals = new Map(), geoms = new Map(), rooms = new Map(), faces = new Map(), issues = [];
@@ -30,6 +34,7 @@ export function evaluate(p, prev) {
     const r = instanceValues(fam, ty, e); vals.set(e.id, { ...r.values });
     for (const i of r.issues) issue(e.id, i.severity, i.key, i.args);
   }
+  for (const e of p.elements) { const fn = DERIVED.get(e.category); if (fn && vals.has(e.id)) Object.assign(vals.get(e.id), fn(p, e, vals.get(e.id))); }
   const V = (id) => vals.get(id);
   const fam = (e) => Mo.familyOf(p, e);
 

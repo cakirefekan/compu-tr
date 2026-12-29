@@ -19,6 +19,7 @@ import { refsAt, describe as describeRef } from "./views/refs.js";
 import { layout, corners, readable } from "./annot/text.js";
 import { t, lang } from "./i18n.js";
 import { parseLength, show } from "../core/units.js";
+import * as RV from "./sheets/revisions.js";
 
 export const ANNOT_TOOLS = {
   text: { cat: "text", modes: ["note", "box"], sys: "sys.text" }, leader: { modes: ["one", "two"] },
@@ -28,8 +29,10 @@ export const ANNOT_TOOLS = {
   dline: { cat: "detailline", modes: ["line", "circle", "arc"], sys: "sys.detailline" },
   region: { cat: "region", modes: ["rect", "poly"], sys: "sys.region" }, masking: { modes: ["rect", "poly"], sys: "sys.masking" },
   detailcomp: { cat: "detail", lib: "detail.break" }, insulation: { sys: "sys.insulation" }, modeltext: { cat: "modeltext", sys: "sys.modeltext" },
+  // P2b: revision clouds (rectangle or polygon; Space flips the arcs of the cloud being drawn), in 2D views and on sheets
+  revcloud: { modes: ["rect", "poly"], sys: "sys.revcloud" },
 };
-export const ANNOT_GROUP = ["text", "leader", "tag", "tagall", "roomtag", "dim", "witness", "dline", "region", "masking", "detailcomp", "insulation", "modeltext"];
+export const ANNOT_GROUP = ["text", "leader", "tag", "tagall", "roomtag", "dim", "witness", "dline", "region", "masking", "detailcomp", "insulation", "modeltext", "revcloud"];
 const opts = () => (S.annot = S.annot || { text: "", leader: "none", orientation: "horizontal", tagLeader: false, leaderEnd: "attached", rotation: 0, insWidth: 10, bulge: 3, mtext: "" });
 const pt2 = (q) => [Math.round(q[0] * 1e4) / 1e4, Math.round(q[1] * 1e4) / 1e4];
 
@@ -46,6 +49,7 @@ export function createAnnot(pane, hooks = {}) {
     cancel();
     const T = ANNOT_TOOLS[tool]; if (!T) return;
     if (T.sys && !project().families.some(f => f.libraryId === T.sys)) attempt(q => M.ensureFamily(q, T.sys)[0]);
+    if (tool === "revcloud" && !project().families.some(f => f.libraryId === "tag.revcloud")) attempt(q => M.ensureFamily(q, "tag.revcloud")[0]);
     if (tool === "tagall") { hooks.openTagAll && hooks.openTagAll(); return; }
     if (tool === "leader" && !selected("text")) notify(t("ui.a.needText"));
     if (tool === "witness" && !selected("dimension")) notify(t("ui.a.needDim"));
@@ -87,6 +91,8 @@ export function createAnnot(pane, hooks = {}) {
       case "tag": {
         const id = e.id, el = id && M.element(p, id);
         if (!el || !A.TAGGABLE.includes(el.category)) { notify(t("ui.a.needTaggable"), "error"); return; }
+        // (P2b: a revision tag on a sheet, for a cloud drawn on it)
+        if (S.sheet && !S.active) { attempt(r => RV.addSheetTag(r, { sheet: S.sheet, host: el.id, at: [q[0] + 4, q[1] + 4] }), (out) => ({ select: [out[1]] })); return; }
         const values = { orientation: o.orientation, leader: !!o.tagLeader, leaderEnd: o.leaderEnd };
         let at;
         try { at = A.labelPoint(p, ev, view(), el.id); } catch { at = q; }
@@ -129,7 +135,7 @@ export function createAnnot(pane, hooks = {}) {
           attempt(r => A.addDetailLine(r, { view: view(), type, c, r: G.dist(c, a), a0, a1 }), (out) => ({ select: [out[1]] })); }
         return;
       }
-      case "region": case "masking": {
+      case "revcloud": case "region": case "masking": {
         if (mode === "rect") { if (!pts.length) { pts = [q]; return; } const a = pts[0]; pts = []; return placeRegion(tool, [[a[0], a[1]], [q[0], a[1]], [q[0], q[1]], [a[0], q[1]]]); }
         if (pts.length >= 3 && G.dist(q, pts[0]) < pane.px(10)) return placeRegion(tool, pts.slice());
         pts.push(q); return;
@@ -152,6 +158,11 @@ export function createAnnot(pane, hooks = {}) {
   }
   function placeRegion(tool, loop) {
     pts = [];
+    if (tool === "revcloud") {
+      const where = S.sheet && !S.active ? { sheet: S.sheet } : { view: view() };
+      attempt(r => RV.addCloud(r, { ...where, loops: [loop], flip: !!S.cloudFlip }), (out) => ({ select: [out[1]] }));
+      S.cloudFlip = false; return;
+    }
     const type = tool === "region" ? typeOf("region") : undefined;
     attempt(r => A.addRegion(r, { view: view(), type, loops: [loop], masking: tool === "masking" }), (out) => ({ select: [out[1]] }));
   }
@@ -166,7 +177,7 @@ export function createAnnot(pane, hooks = {}) {
   }
   function finish(tool, mode) {
     if (tool === "dim" && refs.length >= 2 && hooks.last && hooks.last()) return placeDim(mode, hooks.last());
-    if ((tool === "region" || tool === "masking") && mode === "poly" && pts.length >= 3) return placeRegion(tool, pts.slice());
+    if ((tool === "region" || tool === "masking" || tool === "revcloud") && mode === "poly" && pts.length >= 3) return placeRegion(tool, pts.slice());
     cancel();
   }
   function tab(raw) {
@@ -188,7 +199,7 @@ export function createAnnot(pane, hooks = {}) {
       else out.push(s("path", { d: line([pts.at(-1), q]), class: "sketch" }));
       pts.forEach(x => dot(x));
     }
-    if ((tool === "region" || tool === "masking") && pts.length) {
+    if ((tool === "region" || tool === "masking" || tool === "revcloud") && pts.length) {
       out.push(s("path", { d: mode === "rect" ? ring([[pts[0][0], pts[0][1]], [q[0], pts[0][1]], [q[0], q[1]], [pts[0][0], q[1]]]) : line([...pts, q, pts[0]]), class: "sketch" }));
       pts.forEach(x => dot(x));
     }

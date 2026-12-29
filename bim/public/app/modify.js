@@ -348,6 +348,7 @@ export function unpin(p, ids) { for (const id of ids) el(p, id); return { ...p, 
 // a JSON copy of the elements (with what they host), their source level and view
 export function clip(p, ids, viewId) {
   if (!ids || !ids.length) fail("NOTHING");
+  if (ids.some(id => M.SHEET_PARTS.has(M.element(p, id)?.category))) fail("SHEET_PART_COPY");   // (review P2)
   const set = new Set(ids);
   for (const e of p.elements) if (e.geom && e.geom.host && set.has(e.geom.host) && !e.geom.view) set.add(e.id);
   const els = p.elements.filter(e => set.has(e.id) && e.category !== "level");
@@ -364,6 +365,7 @@ const levelAt = (p, z) => M.levels(p).find(l => Math.abs(l.values.elevation - z)
 // new copies of clipboard elements, with new ids, hosts and attachments mapped among them, room numbers, grid names
 // and marks made free (as M.copy)
 function insertCopies(p, list, map) {
+  list = list.filter(e => !M.SHEET_PARTS.has(e.category));   // (a clipboard made before P2b's rule: review P2)
   const ids = new Map();
   for (const e of list) { let nid; [p, nid] = take(p, "e"); ids.set(e.id, nid); }
   const rooms = new Set(M.elementsOf(p, "room").map(r => String(r.values.number))), out = [];

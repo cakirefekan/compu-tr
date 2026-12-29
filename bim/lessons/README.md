@@ -1,4 +1,4 @@
-# The BIM path's lessons (P1, P2a)
+# The BIM path's lessons (P1, P2a, P2b)
 
 Lessons for learn.compu.tr's BIM path, in Turkish and English, each in the Diátaxis parts (tutorial in bim.compu.tr,
 how-to, reference, explanation), a mirror task in BimApp that ends in an IFC4 export checked by the tool's checker,
@@ -21,6 +21,8 @@ and is not taught.
 | 11-text-tags (P2a) | text notes and types, leaders, alignment, model text, tags, Tag all, room tags, numbers in tags | 3.1.a–3.1.e, 3.2.a–3.2.d |
 | 12-dimensions-details (P2a) | five kinds of dimension, locks, EQ, dimension types, witness lines, detail items | 3.3.a–3.3.d, 3.5 |
 | 13-schedules (P2a) | door and window schedules, fields, filter, sort/group, itemize, totals, data typed in cells | 3.4.a–3.4.c |
+| 14-sheets (P2b) | sheets, title blocks and project information, views placed and adjusted (size, title, extension line, viewport types, activation), revisions with clouds and tags, a sheet list, one PDF | 3.6.a, 3.6.b |
+| 15-capstone (P2b) | one small house end to end in BimApp, from levels to a sheet set: IFC4, a schedule and a PDF checked | practice across the three domains (28 objectives named) |
 
 **There is no lesson 04.** The numbers were given before writing, to two authors working in parallel (01–03 and
 05–07). A pilot student takes them in the order 01, 02, 03, 05, 06, 07. They are not renumbered yet because the
@@ -135,13 +137,71 @@ and EQ in its properties, Properties… of a schedule applied at once, several t
 array's angle typed after its centre. The Turkish word for a view is "görünüm" and for an elevation "görünüş"
 (strings.js, settled in P2a).
 
+## P2b's done bar ("CERTU-ready"), and where each objective stands
+
+The bar (bim/docs/p2b-spec.md, the team plan's P2b row): 3.6.a and 3.6.b can be done in the tool's interface (a kernel
+test and a browser check each in bim/tests/coverage.json), each has a tutorial, a mirror task and at least four
+questions; and then every one of the 65 objectives of bim/docs/objectives.json is green. **One test asserts the whole
+bar**: the CERTU-ready part of bim/tests/objectives.test.mjs requires, for each of the 65, a kernel test and a browser
+check (coverage.json), a tutorial, a mirror task and at least four questions (bim/tests/lesson-bar.mjs, which
+bim/tests/lesson-coverage.test.mjs uses too). Lesson 04 does not exist: a folder 04-… is not counted, so no objective is
+green through it. It holds.
+
+| Objective | Tutorial | Mirror task: export, check | Questions | Tool: kernel, browser |
+|---|---|---|---|---|
+| 3.6.a place and adjust a view on a sheet (i. size, ii. title and extension line, iii. activate/deactivate) | 14 §5–§8 | 14 steps 3–6 (drag from the Project Browser and Place View; crop or Size Crop; Title on Sheet, the line, a viewport type without the line; Activate View, a note, deactivate): sheet list TXT, **checker**; sheets PDF, **checker** (2 pages, A3: a warning) and the self-check list | 11 | sheets-model, sheets-frame, sheets-render, sheets-pdf.test, bench sheets |
+| 3.6.b enter information on a title block | 14 §2, §4 | 14 steps 1–2 (Project Information; Drawn By typed on the sheet's placeholder text on A101 and in the Properties palette on A102): sheet list TXT, **checker** (numbers, names, Drawn By; Current Revision a warning); PDF self-check (both Drawn By values, the project fields on both sheets) | 5 | titleblock, revisions, sheetlist.test, lesson-p2b-tool.test, bench titleblocks |
+
+Lesson 14 has 22 questions: 11 for 3.6.a, 5 for 3.6.b, and 6 on the plan's P2b row (the sheet's Scale, changing the
+title block, revisions, the sheet list, PDF export) marked with a `topic`; those are not counted for an objective and the
+practice exam does not draw them (facts review P8). Its options are written so that the right one is not the longest
+(bim/tests/exam.test.mjs caps it). bim/tests/bench/lessons-p2b.mjs follows the tutorial's main steps through the
+interface and runs the tool's own sheet list and PDF through the check page.
+
+**The capstone (15)** is one house done end to end in real BimApp: each step names the earlier mirror-task step it
+repeats, so it teaches nothing new and carries no Vendor link of its own. It ends in three files the existing checkers
+read through one entry point (checks-p2b.js `checkLessonP2b`: ifccheck.js `checkLesson` with lessons 02's and 03's
+checks, checks-p2a-b.js `checkSchedule`, `checkSheetPdf`). Its IFC and TXT fixtures are the tool's own export of the
+house (bim/tests/lesson-capstone.test.mjs); they hold because a new project's ids did not move in P2b (the default
+revision is `r0`, outside the id counter).
+
+**The practice exam** (bim/lessons/exam/, built by bim/lessons/build-exam.mjs from every questions.json) draws a timed
+or untimed round: one question per objective (65), two (130), or half the objectives with each domain in proportion to
+its number of objectives (33). Each round shows every question's options in its own shuffled order (seeded), so the
+stored position of the right answer is no cue. It is lesson material and lives with the lessons, not under bim/public:
+its questions name the other program, and nothing on the tool's site may (brand rule; bim/tests/brand.test.mjs now has
+no exception). It is a knowledge check of what the lessons teach, not the exam: the page says so, and does not claim the
+exam's format, length or time, nor that it is taken in the software (not confirmed, team/bimapp-plan.md §1).
+
+### Open after P2b (known, not hidden)
+
+- **No file exported by the other program has been run through the checkers yet**: lesson 14's sheet list TXT is
+  hand-written, its PDF and the capstone's PDF were written by the tool, the capstone's IFC and TXT are the tool's export.
+  The PDF reader handles page trees, inherited MediaBoxes, /Rotate, compressed object streams and incremental updates,
+  but has not met a real export. The pilot's first exports become fixtures (with lesson 04's pilot).
+- **The length cue in lessons 01–13**: in the older banks the right option is often the longest (facts review P4).
+  The exam's shuffle removes the position cue for every lesson; the length cue is held down only for lesson 14 so far.
+  Rewriting the older distractors is P3 work, question by question against each lesson's sources.
+- **Exam readiness beyond the objectives** (CERTU audit; both pages opened again on 2026-12-29): the objectives PDF
+  (B301) says a certificate has "approximately 150 hours of instruction and hands-on experience"; CertBody
+  BimApp page (https://example.invalid/removed-link)
+  recommends 50 hours of hands-on experience and says the exam "includes multiple-choice and performance-based
+  questions". The path's tutorials and mirror tasks add up to about 25 hours; the banks are multiple-choice only.
+  Navigating BimApp interface, a stated prerequisite, is assumed, not practised. These are the course's limits, said
+  here plainly; they are not objectives of the list.
+- **Sub-clauses taught in the tool but not practised in BimApp** (CERTU audit): 1.3.d Alt and PageUp stay UNVERIFIED and
+  are not taught; 1.3.d Pick lines and Extend into wall, 1.3.b a sketched ceiling, 1.6.a a landing drawn from two runs and
+  1.6.b a ramp by its boundary have no BimApp mirror step of their own; lesson 01's questions for 1.1.a, 1.1.b, 1.2.b,
+  1.3.a, 1.5.b, 1.7.a, 1.7.c, 2.1.a and 2.1.b include near-duplicates. These belong to lessons 01–06 and wait for the
+  pilot's revision of them (with lesson 04).
+
 ## Checking a mirror task
 
 In the browser: bim/public/app/check/index.html (on bim.compu.tr, `app/check/?lesson=NN`). The student chooses the
-lesson and drops the IFC file (or, for lessons 11 and 13, a schedule's text file); the file does not leave the computer. The page's lesson list and expectations are in
+lesson and drops the IFC file (or, for lessons 11 and 13, a schedule's text file; for 14 the sheet list's text or the sheets' PDF; for 15 any of its three files); the file does not leave the computer. The page's lesson list and expectations are in
 app/check/lessons.js and must equal each lesson's expect.json (bim/tests/lesson-checkpage.test.mjs). In node, from a
 clone: `node bim/lessons/NN-…/check.mjs file.ifc [tr|en]`. Both run the same functions (ifccheck.js `checkMirror`,
-`checkLesson`; checks-b.js `checkLessonB`; checks-p2a-a.js `checkLessonP2aA`; checks-p2a-b.js `checkLessonP2aB`). Errors fail the task; warnings (!) do not.
+`checkLesson`; checks-b.js `checkLessonB`; checks-p2a-a.js `checkLessonP2aA`; checks-p2a-b.js `checkLessonP2aB`; checks-p2b.js `checkLessonP2b`, which answers a PDF with a Promise). Errors fail the task; warnings (!) do not.
 
 No IFC file exported by BimApp has been run through the checks yet. What depends on how BimApp writes IFC (wall
 openings, shafts, roof form and pitch, railings per host, stair property sets, door materials) is a warning; the

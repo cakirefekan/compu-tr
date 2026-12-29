@@ -8,7 +8,7 @@ const code = (fn) => { try { fn(); } catch (e) { return e.code; } return null; }
 
 test("createProject", () => {
   const p = M.createProject({ name: "", lang: "en", guid: "g" });
-  assert.equal(p.format, "compu-bim"); assert.equal(p.version, 2); assert.equal(p.name, "Untitled project");
+  assert.equal(p.format, "compu-bim"); assert.equal(p.version, 3);   // (P2b: version 3) assert.equal(p.name, "Untitled project");
   assert.deepEqual(M.levels(p).map(l => [l.values.name, l.values.elevation]), [["Level 0", 0], ["Level 1", 300]]);
   assert.equal(M.levels(M.createProject({ guid: "g" }))[0].values.name, "Kat 0");
   for (const c of ["wall", "floor", "ceiling", "roof", "stair", "ramp", "railing", "level", "grid", "room", "separation", "opening"]) assert.ok(p.families.some(f => f.category === c && f.kind === "system"), c);

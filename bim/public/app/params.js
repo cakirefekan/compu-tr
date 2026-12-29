@@ -155,12 +155,29 @@ const CATALOGUE = {
     P("diameter", "length", T, "dimensions", 30, PF), P("material", "material", T, "materials", null),
   ],
 };
+// P2b (p2b-spec.md §2.2): sheet categories. Title block sizes are paper mm and read only (a size is a type); a
+// viewport's type sets its title and extension line; a revision cloud names its revision (an id) and shows the
+// revision's number, date and issue (worked out, read only)
+CATALOGUE.titleblock = [
+  P("paperW", "number", T, "dimensions", 420, { gt: 0, readOnly: true }), P("paperH", "number", T, "dimensions", 297, { gt: 0, readOnly: true }),
+  P("margin", "number", T, "dimensions", 10, { ge: 0, le: 40 }), P("revisionRows", "integer", T, "other", 6, { ge: 0, le: 12 }), P("logoText", "text", T, "other", ""),
+];
+CATALOGUE.viewport = [
+  P("title", "choice", T, "other", "standard", { options: ["standard", "none"] }), P("showTitle", "choice", T, "other", "always", { options: ["always", "never", "multiple"] }),
+  P("extLine", "yesno", T, "other", true), P("weight", "integer", T, "other", 3, { ge: 1, le: 8 }), P("color", "text", T, "other", "#2b2f33"),
+  P("dash", "choice", T, "other", "solid", { options: ["solid", "dash", "dot"] }), P("detailNumber", "text", I, "identity", ""),
+];
+CATALOGUE.schedview = [P("textSize", "number", T, "dimensions", 2.5, POS), P("rowHeight", "number", T, "dimensions", 6, POS)];
+CATALOGUE.revcloud = [
+  P("weight", "integer", T, "other", 4, { ge: 1, le: 8 }), P("color", "text", T, "other", "#2b2f33"), P("revision", "text", I, "identity", "", RO),
+  P("revisionNumber", "text", I, "identity", "", RO), P("revisionDate", "text", I, "identity", "", RO), P("issuedTo", "text", I, "identity", "", RO), P("issuedBy", "text", I, "identity", "", RO),
+];
 CATALOGUE["window.fixed"] = CATALOGUE.window; CATALOGUE["window.casement"] = CATALOGUE.window;
 CATALOGUE["component.box"] = CATALOGUE.component; CATALOGUE["component.table"] = CATALOGUE.component;
 delete CATALOGUE.window; delete CATALOGUE.component;
 // (identity parameters on everything but levels and grids, which have their own name)
 // (annotation templates have none either: P2a, B)
-const NO_IDENTITY = new Set(["level", "grid", "tag", "text", "dimension", "detailline", "region", "insulation", "modeltext"]);
+const NO_IDENTITY = new Set(["level", "grid", "tag", "text", "dimension", "detailline", "region", "insulation", "modeltext", "titleblock", "viewport", "schedview"]);
 for (const k of Object.keys(CATALOGUE)) if (!NO_IDENTITY.has(k)) CATALOGUE[k] = [...CATALOGUE[k], ...identity()];
 
 export const TEMPLATES = Object.keys(CATALOGUE);

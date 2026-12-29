@@ -524,5 +524,7 @@ const W = {
   "ui.sch.thenBy": ["sonra", "then by"], "ui.sch.sortBy": ["sırala", "sort by"], "ui.sch.deleteAsk": ["{name} silinsin mi?", "Delete {name}?"],
   "ui.tree.schedules": ["Listeler", "Schedules"], "ui.tree.newSchedule": ["Yeni liste…", "New schedule…"],
 };
+import { P2B } from "./strings-p2b.js";
+Object.assign(W, P2B);
 export const S = { tr: {}, en: {} };
 for (const [k, [tr, en]] of Object.entries(W)) { S.tr[k] = tr; S.en[k] = en; }

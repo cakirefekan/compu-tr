@@ -21,7 +21,7 @@ function v1() {
 
 test("a version-1 file migrates", () => {
   const { o, ids } = v1(), p = PF.fromJSON(JSON.stringify(o));
-  assert.equal(p.version, 2);
+  assert.equal(p.version, 3);   // (P2b: through both migrations, file-v3.test.mjs)
   const kinds = VM.views(p).map(v => v.kind);
   assert.equal(kinds.filter(k => k === "plan").length, 2, "a floor plan for each level that makes plans");
   assert.equal(kinds.filter(k => k === "ceiling").length, 2);

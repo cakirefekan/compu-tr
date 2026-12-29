@@ -1,0 +1,656 @@
+{
+ "lesson": "14-sheets",
+ "note": {
+  "tr": "Sorular davranışa dayanır ve yazılımsız cevaplanır. Her sorunun kaynağı sources.md'deki satırdır (29 Aralık 2026'da açılan Vendor sayfası); 'map' ilgili behaviour-map.md bölümüdür. 'Senaryo' ile başlayan sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about behaviour and are answered without the software. Each question's source is its row in sources.md (an Vendor page opened on 29 December 2026); 'map' is the related section of behaviour-map.md. Questions beginning 'Scenario' test several ideas together."
+ },
+ "questions": [
+  {
+   "id": "L14-01",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Zemin kat planını A101'e koydunuz. Aynı görünümü A102'ye de sürüklemek istiyorsunuz. Ne olur?",
+    "en": "You placed the ground floor plan on A101. You want to drag the same view onto A102 too. What happens?"
+   },
+   "options": {
+    "tr": [
+     "İki paftada da görünür, her birinde kendi başlığıyla",
+     "A101'den kalkıp kırpması ve başlığıyla A102'ye geçer",
+     "Olmaz: görünüm tek paftaya konur; onu çoğaltırsınız",
+     "Yalnız iki pafta farklı ölçekteyse olur"
+    ],
+    "en": [
+     "It shows on both sheets, each with its own title",
+     "It leaves A101 and moves to A102, keeping its crop and title",
+     "It cannot: a view goes on one sheet only; duplicate it",
+     "Only if the two sheets use different scales"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Add Views to a Sheet: \"Each view can be placed on one sheet only.\" İki paftada göstermek için görünümü çoğaltırsınız.",
+    "en": "Add Views to a Sheet: \"Each view can be placed on one sheet only.\" To show it on two sheets, duplicate the view."
+   },
+   "source": "sources.md#A311",
+   "map": "behaviour-map.md §27"
+  },
+  {
+   "id": "L14-02",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Kapı listesini hem A101'e hem A102'ye koymak istiyorsunuz. Olur mu?",
+    "en": "You want the door schedule on both A101 and A102. Is that possible?"
+   },
+   "options": {
+    "tr": [
+     "Evet: aynı liste birkaç paftada bulunabilir",
+     "Hayır: bir görünüm gibi tek paftaya konur",
+     "Yalnız listeyi A101 için çoğalttıktan sonra",
+     "Yalnız aynı antet tipini kullanan paftalarda"
+    ],
+    "en": [
+     "Yes: the same schedule can be on several sheets",
+     "No: like a view, it goes on one sheet only",
+     "Only after you duplicate the schedule for A101",
+     "Only on sheets that use the same title block type"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Schedules on Sheets: \"The same schedule can reside on multiple sheets.\"",
+    "en": "Schedules on Sheets: \"The same schedule can reside on multiple sheets.\""
+   },
+   "source": "sources.md#A312",
+   "map": "behaviour-map.md §27"
+  },
+  {
+   "id": "L14-03",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Paftadaki bir planın kağıtta daha az yer kaplamasını, ölçeği değişmeden istiyorsunuz. Ne yaparsınız?",
+    "en": "You want a plan to take less room on the sheet without changing its scale. What do you do?"
+   },
+   "options": {
+    "tr": [
+     "Görünüm penceresini köşesinden sürükleyip küçültürüz",
+     "Daha büyük bir antet seçeriz, görünüm onun üstünde küçük kalır",
+     "Kırpma bölgesini tutamaklarla ya da Size Crop ile küçültürüz",
+     "Görünümü daha küçük bir ayrıntı numarasıyla yeniden koyarız"
+    ],
+    "en": [
+     "Drag the viewport's corner to scale it down",
+     "Pick a bigger title block, so that the view looks smaller on it",
+     "Make the crop region smaller, by its controls or Size Crop",
+     "Place the view again with a smaller detail number"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Kırpma bölgesinin tutamakları sürüklenir (\"Drag the blue arrow controls to the desired size.\") ya da Size Crop ile kağıtta genişlik ve yükseklik verilir.",
+    "en": "The crop region's controls are dragged (\"Drag the blue arrow controls to the desired size.\") or Size Crop sets the width and height in paper space."
+   },
+   "source": "sources.md#A316; sources.md#A317",
+   "map": "behaviour-map.md §28"
+  },
+  {
+   "id": "L14-04",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Görünümün proje ağacındaki adı \"Kat 0\" kalsın, paftada \"ZEMİN KAT\" yazsın istiyorsunuz. Hangi özellik?",
+    "en": "You want the view to keep the name \"Level 0\" in the Project Browser but read \"GROUND FLOOR\" on the sheet. Which property?"
+   },
+   "options": {
+    "tr": [
+     "View Name",
+     "Sheet Name",
+     "Detail Number",
+     "Title on Sheet"
+    ],
+    "en": [
+     "View Name",
+     "Sheet Name",
+     "Detail Number",
+     "Title on Sheet"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Modify a View Title on a Sheet: Title on Sheet için \"enter the view title to display on the sheet\"; görünümün adını değiştirmek ağaçtaki adı da değiştirir.",
+    "en": "Modify a View Title on a Sheet: for Title on Sheet, \"enter the view title to display on the sheet\"; renaming the view changes its name in the browser too."
+   },
+   "source": "sources.md#A319",
+   "map": "behaviour-map.md §28"
+  },
+  {
+   "id": "L14-05",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Bir görünüm başlığının altındaki yatay çizgiyi uzatmak istiyorsunuz. Nasıl?",
+    "en": "You want to lengthen the horizontal line under a view title. How?"
+   },
+   "options": {
+    "tr": [
+     "Görünüm penceresini seçip çizginin tutamağını sürükleriz",
+     "Viewport type'ı daha uzun çizgili olarak çoğaltırız",
+     "Altındaki çizgi uzayana dek görünümün ölçeğini büyütürüz",
+     "Antet ailesini düzenleyip yeniden yükleriz"
+    ],
+    "en": [
+     "Select the viewport and drag the line's control",
+     "Duplicate the viewport type with a longer line",
+     "Raise the view's scale until the line under it grows longer",
+     "Edit the title block family and reload it"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Modify a View Title on a Sheet: \"Drag the controls to shorten or lengthen the horizontal line.\"",
+    "en": "Modify a View Title on a Sheet: \"Drag the controls to shorten or lengthen the horizontal line.\""
+   },
+   "source": "sources.md#A319",
+   "map": "behaviour-map.md §28"
+  },
+  {
+   "id": "L14-06",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Bir viewport type'ta Show Title \"When multiple viewports\" seçili. Paftada bu tipte tek görünüm penceresi ve bir liste var. Başlık görünür mü?",
+    "en": "A viewport type has Show Title set to \"When multiple viewports\". The sheet holds one viewport of it and a schedule. Does the title show?"
+   },
+   "options": {
+    "tr": [
+     "Evet: liste ile paftada iki öge olur, bu yüzden başlık çıkar",
+     "Hayır: liste görünüm sayılmaz; tek görünümde başlık çıkmaz",
+     "Yalnız PDF'te çıkar, ekranda hiç çıkmaz",
+     "Yalnız görünüm paftada etkinken çıkar"
+    ],
+    "en": [
+     "Yes: with the schedule the sheet holds two items, so it shows",
+     "No: a schedule is not a view, so one view shows no title",
+     "Only in the PDF, never on the screen",
+     "Only while the view is activated on the sheet"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Viewport Type Properties: \"Display view titles only when a sheet contains multiple views.\" About Viewports: viewport'lar listelere uygulanmaz.",
+    "en": "Viewport Type Properties: \"Display view titles only when a sheet contains multiple views.\" About Viewports: viewports \"do not apply to schedules\"."
+   },
+   "source": "sources.md#A321; sources.md#A314",
+   "map": "behaviour-map.md §28"
+  },
+  {
+   "id": "L14-07",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Paftadaki bir görünümü etkinleştirdiniz. Ne görürsünüz?",
+    "en": "You activated a view on a sheet. What do you see?"
+   },
+   "options": {
+    "tr": [
+     "Görünüm kendi sekmesinde açılır, pafta kapanır",
+     "Paftanın geri kalanı soluklaşır; görünüm normal gösterilir",
+     "Paftadaki bütün görünümler aynı anda düzenlenebilir olur",
+     "Etkinlik kalkana dek antet gizlenir"
+    ],
+    "en": [
+     "The view opens in a tab of its own and the sheet closes",
+     "The rest of the sheet goes halftone; the view shows normally",
+     "Every view on the sheet becomes editable at the same time",
+     "The title block is hidden until you deactivate the view"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Modify a View on a Sheet: \"BimApp displays the sheet title block and its contents in halftone.\"",
+    "en": "Modify a View on a Sheet: \"BimApp displays the sheet title block and its contents in halftone.\""
+   },
+   "source": "sources.md#A315",
+   "map": "behaviour-map.md §29"
+  },
+  {
+   "id": "L14-08",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Senaryo: Plan etkinken bir yazı notu eklediniz, sonra görünümün dışına çift tıkladınız. Not nerededir?",
+    "en": "Scenario: with the plan active you added a text note, then double-clicked outside the view. Where is the note?"
+   },
+   "options": {
+    "tr": [
+     "Paftada, antetin üstüne çizilmiş olarak",
+     "Hiçbir yerde: etkinliği kaldırmak eklenenleri siler",
+     "Plan görünümünde, bu yüzden paftada da onun içinde",
+     "Yalnız PDF'te, görünümlerde değil"
+    ],
+    "en": [
+     "On the sheet, drawn over the title block",
+     "Nowhere: deactivating the view deletes what was added",
+     "In the plan view, and so inside it on the sheet",
+     "Only in the PDF, not in the tool's views"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Etkinleştirilen görünümde yapılan değişiklikler görünümündür (About Viewports: görünüm etkinleşir ve model paftadan değiştirilir); dışarı çift tıklamak etkinliği kaldırır.",
+    "en": "Changes made in an activated view belong to the view (About Viewports: \"you can activate the view and modify the building model from the sheet\"); a double click outside deactivates it."
+   },
+   "source": "sources.md#A314; sources.md#A315",
+   "map": "behaviour-map.md §29",
+   "scenario": true
+  },
+  {
+   "id": "L14-09",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "İşverenin adı bütün paftaların antetlerinde aynı olmalı. Nereye yazarsınız?",
+    "en": "The client's name must be the same in every sheet's title block. Where do you type it?"
+   },
+   "options": {
+    "tr": [
+     "Her paftanın Properties paletine, ayrı ayrı",
+     "Project Information'a: bütün paftalar onu gösterir",
+     "Antet ailesine, etiketinin varsayılanı olarak",
+     "Pafta listesine, işveren için bir sütuna"
+    ],
+    "en": [
+     "In each sheet's Properties palette, one by one",
+     "In Project Information: every sheet then shows it",
+     "In the title block family, as the default of its label",
+     "In the sheet list, in a column for the client"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Enter Project-Specific Information: \"Project-specific information is data that remains the same on all sheets of a project.\"",
+    "en": "Enter Project-Specific Information: \"Project-specific information is data that remains the same on all sheets of a project.\""
+   },
+   "source": "sources.md#A307; sources.md#A308",
+   "map": "behaviour-map.md §26"
+  },
+  {
+   "id": "L14-10",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "A101'in Drawn By değerini değiştirdiniz. A102'nin anteti ne gösterir?",
+    "en": "You changed A101's Drawn By. What does A102's title block show?"
+   },
+   "options": {
+    "tr": [
+     "Yeni değeri: Drawn By bütün paftalarda ortaktır",
+     "Kendi Drawn By değerini: bu, paftaya özgüdür",
+     "A102 açılıp yeniden kaydedilene dek hiçbir şey",
+     "Ölçekteki gibi \"As indicated\" yazısını"
+    ],
+    "en": [
+     "The new value: Drawn By is shared by all sheets",
+     "Its own Drawn By: the value is sheet-specific",
+     "Nothing until you open A102 and save again",
+     "The text \"As indicated\", as for the scale"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Add Custom Fields: paftaya özgü bilgi her paftada farklıdır; Enter Sheet-Specific Information: \"such as the sheet name and number, designer, and reviewer\".",
+    "en": "Add Custom Fields: sheet-specific information differs for each sheet; Enter Sheet-Specific Information: \"such as the sheet name and number, designer, and reviewer\"."
+   },
+   "source": "sources.md#A306; sources.md#A309",
+   "map": "behaviour-map.md §26"
+  },
+  {
+   "id": "L14-11",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "Bir paftada 1:100 ve 1:50 iki görünüm var. Antetin Scale alanı ne gösterir?",
+    "en": "A sheet holds two views, at 1:100 and 1:50. What does the title block's Scale show?"
+   },
+   "options": {
+    "tr": [
+     "1:100, küçük ölçek",
+     "1:50, büyük ölçek",
+     "Bir ölçek yazana dek boş",
+     "As indicated"
+    ],
+    "en": [
+     "1:100, the smaller scale",
+     "1:50, the larger scale",
+     "Nothing until you type a scale",
+     "As indicated"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Sheet Instance Properties: farklı ölçekte görünümler varken \"this parameter shows the value 'As indicated'\".",
+    "en": "Sheet Instance Properties: with views at different scales \"this parameter shows the value 'As indicated'\"."
+   },
+   "source": "sources.md#A303",
+   "map": "behaviour-map.md §25",
+   "topic": "sheet parameters"
+  },
+  {
+   "id": "L14-12",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "Paftadaki anteti A3'ten A1'e değiştirmek istiyorsunuz; görünümler yerinde kalsın. Nasıl?",
+    "en": "You want the sheet's title block to go from A3 to A1, with the views staying where they are. How?"
+   },
+   "options": {
+    "tr": [
+     "Paftayı silip A1 olarak yeniden yaparız",
+     "Yalnız Print Setup'ta kağıdı A1 yaparız",
+     "Type Selector'dan A1 anteti seçeriz",
+     "Görünümleri A1 antetli yeni bir paftaya yeniden koyarız"
+    ],
+    "en": [
+     "Delete the sheet and make it again on A1",
+     "Set the paper to A1 in Print Setup only",
+     "Pick the A1 title block in the Type Selector",
+     "Place the views again on a new sheet made with an A1 title block"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Change the Title Block Used on a Sheet: \"select the desired title block from the Type Selector\".",
+    "en": "Change the Title Block Used on a Sheet: \"select the desired title block from the Type Selector\"."
+   },
+   "source": "sources.md#A310",
+   "map": "behaviour-map.md §26",
+   "topic": "title block"
+  },
+  {
+   "id": "L14-13",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "1. revizyonu Issued yaptınız. Sonra açıklamasını değiştirmeye çalışıyorsunuz. Ne olur?",
+    "en": "You marked revision 1 Issued. Then you try to change its description. What happens?"
+   },
+   "options": {
+    "tr": [
+     "Değişir, bulutları da onunla güncellenir",
+     "Önce Issued kaldırılana dek değiştiremezsiniz",
+     "Yerine kendiliğinden yeni bir revizyon eklenir",
+     "Revizyon bulutlarıyla birlikte silinir"
+    ],
+    "en": [
+     "It changes, and its clouds update with it",
+     "You cannot until you clear Issued first",
+     "A new revision is added in its place by itself",
+     "The revision is deleted along with its clouds"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Issue a Revision: \"you can no longer change information for that revision\"; değiştirmek için önce Issued kaldırılır.",
+    "en": "Issue a Revision: \"you can no longer change information for that revision\"; to change it, clear Issued first."
+   },
+   "source": "sources.md#A328",
+   "map": "behaviour-map.md §31",
+   "topic": "revisions"
+  },
+  {
+   "id": "L14-14",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "Senaryo: A102'de hiç bulut yok, ama antetinin revizyon tablosunda 2. revizyon görünsün istiyorsunuz. Ne yaparsınız?",
+    "en": "Scenario: A102 has no clouds, but you want revision 2 in its title block's revision schedule. What do you do?"
+   },
+   "options": {
+    "tr": [
+     "A102'nin bir yerine boş bir bulut çizeriz",
+     "2. revizyonu A102 alsın diye yeniden numaralarız",
+     "A102'nin Revisions on Sheets listesinde 2'yi işaretleriz",
+     "A102'de 2. revizyonun bulutu olmadıkça bu yapılamaz"
+    ],
+    "en": [
+     "Draw an empty cloud somewhere on A102",
+     "Renumber revision 2 so A102 picks it up",
+     "Tick revision 2 in A102's Revisions on Sheets",
+     "It cannot be done as long as A102 has no cloud of revision 2"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Specify the Revisions to Include: paftanın Revisions on Sheets listesinde revizyonlar işaretlenir; bulutlarınki kendiliğinden seçilidir: \"automatically selected, and they are read-only\".",
+    "en": "Specify the Revisions to Include: revisions are ticked in the sheet's Revisions on Sheets; those of clouds are \"automatically selected, and they are read-only\"."
+   },
+   "source": "sources.md#A334",
+   "map": "behaviour-map.md §31",
+   "topic": "revisions",
+   "scenario": true
+  },
+  {
+   "id": "L14-15",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "İki paftayı tek bir PDF dosyası olarak vermek istiyorsunuz. PDF Export'ta hangi seçenek?",
+    "en": "You want to export both sheets as one PDF file. Which option in PDF export?"
+   },
+   "options": {
+    "tr": [
+     "Create Separate Files, sonra pafta numarasıyla adlandır",
+     "Visible portion of current window",
+     "Fit to page",
+     "Combine selected views and sheets into a single PDF file"
+    ],
+    "en": [
+     "Create Separate Files, then name them by sheet number",
+     "Visible portion of current window",
+     "Fit to page",
+     "Combine selected views and sheets into a single PDF file"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Export a PDF File: \"Combine selected views and sheets into a single PDF file\".",
+    "en": "Export a PDF File: \"Combine selected views and sheets into a single PDF file\"."
+   },
+   "source": "sources.md#A335",
+   "map": "behaviour-map.md §32",
+   "topic": "printing"
+  },
+  {
+   "id": "L14-16",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "Bir paftanın pafta listesinde görünmemesini istiyorsunuz. Ne yaparsınız?",
+    "en": "You want a sheet left out of the sheet list. What do you do?"
+   },
+   "options": {
+    "tr": [
+     "Pafta listesine süzgeç ekleriz; bunun başka yolu yoktur",
+     "Paftayı silip listeyi yeniden yaparız",
+     "Paftanın özelliklerinde Appears In Sheet List'i kaldırırız",
+     "Listenin atlaması için pafta numarasını boşaltırız"
+    ],
+    "en": [
+     "Add a filter to the sheet list; there is no other way to do it",
+     "Delete the sheet, then make the list again",
+     "Clear Appears In Sheet List in the sheet's properties",
+     "Empty the sheet's number so the list skips it"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Omit Sheets from a Sheet List: Appears In Sheet List kaldırılır; \"This option is selected for all sheets by default.\"",
+    "en": "Omit Sheets from a Sheet List: clear Appears In Sheet List; \"This option is selected for all sheets by default.\""
+   },
+   "source": "sources.md#A323",
+   "map": "behaviour-map.md §30",
+   "topic": "sheet list"
+  },
+  {
+   "id": "L14-17",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Bir viewport type'ta Show Extension Line işaretli, Show Title No. Bu tipte bir görünüm penceresi paftada ne gösterir?",
+    "en": "A viewport type has Show Extension Line ticked and Show Title set to No. What does a viewport of that type show on the sheet?"
+   },
+   "options": {
+    "tr": [
+     "Üstünde başlık olmayan tek bir çizgi",
+     "Ne başlık ne de uzatma çizgisi",
+     "Yes seçilmiş gibi başlık ve çizgisi",
+     "Adsız, yalnız ayrıntı numarası"
+    ],
+    "en": [
+     "A line alone, with no title above it",
+     "Neither a title nor its extension line",
+     "The title and its line, as if it were Yes",
+     "Only the detail number, without the name"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Viewport Type Properties: \"The extension line displays only if the view title displays.\" Başlık yoksa çizgi de yoktur.",
+    "en": "Viewport Type Properties: \"The extension line displays only if the view title displays.\""
+   },
+   "source": "sources.md#A321",
+   "map": "behaviour-map.md §28"
+  },
+  {
+   "id": "L14-18",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Bir görünümü Project Browser'dan sürüklemenin dışında, açık bir paftaya başka nasıl koyarsınız?",
+    "en": "Besides dragging a view from the Project Browser, how else can you put a view on an open sheet?"
+   },
+   "options": {
+    "tr": [
+     "Place View: Views penceresinde seçip paftaya tıklarız",
+     "Görünümün sekmesini Ctrl+C ile kopyalayıp paftaya yapıştırırız",
+     "Görünümün özelliklerine paftanın numarasını yazarız",
+     "Paftayı görünümün kendi sekmesine sürükleriz"
+    ],
+    "en": [
+     "Place View: pick it in the Views dialog, then click on the sheet",
+     "Copy the view's tab with Ctrl+C and paste it into the sheet",
+     "Type the sheet's number into the view's properties",
+     "Drag the sheet onto the view's own tab"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Add Views to a Sheet: \"In the Views dialog, select a view, and click Add View to Sheet\"; sonra tıklayıp görünüm penceresini yerleştirirsiniz.",
+    "en": "Add Views to a Sheet: \"In the Views dialog, select a view, and click Add View to Sheet\"; then click to place the viewport."
+   },
+   "source": "sources.md#A311",
+   "map": "behaviour-map.md §27"
+  },
+  {
+   "id": "L14-19",
+   "objective": "3.6.a",
+   "q": {
+    "tr": "Paftada etkinleştirdiğiniz görünümde işiniz bitti. Etkinliğini nasıl kaldırırsınız?",
+    "en": "You have finished working in a view you activated on a sheet. How do you deactivate it?"
+   },
+   "options": {
+    "tr": [
+     "Paftanın sekmesini kapatıp yeniden açarız",
+     "Görünüm penceresini silip görünümü yeniden koyarız",
+     "Değişmesin diye görünüm penceresini sabitleriz",
+     "Paftada görünümün dışına çift tıklarız"
+    ],
+    "en": [
+     "Close the sheet's tab and open the sheet again",
+     "Delete the viewport and place the view again",
+     "Pin the viewport so that it cannot change",
+     "Double-click outside of the view on the sheet"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Modify a View on a Sheet: etkinliği kaldırmak için \"double-click outside of the view\".",
+    "en": "Modify a View on a Sheet: to deactivate, \"double-click outside of the view\"."
+   },
+   "source": "sources.md#A315",
+   "map": "behaviour-map.md §29"
+  },
+  {
+   "id": "L14-20",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "Yardım sayfası Drawn By gibi paftaya özgü bilgiyi girmenin hangi iki yolunu verir?",
+    "en": "Which are the two ways the help gives to enter sheet-specific information such as Drawn By?"
+   },
+   "options": {
+    "tr": [
+     "Project Information ya da antet ailesindeki etiketlerin varsayılanları",
+     "Paftaya bir yazı notu ya da antete bir etiket",
+     "Antetteki yer tutucu yazısı ya da paftanın Properties paleti",
+     "Pafta listesinin hücreleri ya da görünümün özellikleri"
+    ],
+    "en": [
+     "Project Information, or the title block family's label defaults",
+     "A text note on the sheet, or a tag on the title block",
+     "Its placeholder text in the title block, or the sheet's Properties",
+     "The sheet list's cells, or the view's properties"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Enter Sheet-Specific Information in a Title Block: \"Click on the placeholder text for sheet-specific information\" ya da \"On the Properties palette for the sheet\" değiştirilir.",
+    "en": "Enter Sheet-Specific Information in a Title Block: \"Click on the placeholder text for sheet-specific information\", or change it \"On the Properties palette for the sheet\"."
+   },
+   "source": "sources.md#A309",
+   "map": "behaviour-map.md §26"
+  },
+  {
+   "id": "L14-21",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "A101'in antetinde işveren adının yer tutucu yazısına tıklayıp yeni bir ad yazıyorsunuz. A102'de ne olur?",
+    "en": "You click the client name's placeholder text in A101's title block and type a new name. What happens on A102?"
+   },
+   "options": {
+    "tr": [
+     "Hiçbir şey: paftada yazılan değer orada kalır",
+     "O da değişir: proje bilgisi bütün paftalardadır",
+     "Yalnız Project Information açılıp onaylanınca değişir",
+     "A102 yeni değeri alıp almayacağını sorar"
+    ],
+    "en": [
+     "Nothing: a value typed on a sheet stays on it",
+     "It updates too: project information is on all sheets",
+     "It updates only after you open and confirm Project Information",
+     "A102 asks whether to take the new value or not"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Enter Project-Specific Information for Title Blocks: \"Click on the placeholder text for project-specific information\"; \"BimApp updates all sheets in the project with the new information.\"",
+    "en": "Enter Project-Specific Information for Title Blocks: \"Click on the placeholder text for project-specific information\"; \"BimApp updates all sheets in the project with the new information.\""
+   },
+   "source": "sources.md#A307",
+   "map": "behaviour-map.md §26"
+  },
+  {
+   "id": "L14-22",
+   "objective": "3.6.b",
+   "q": {
+    "tr": "Senaryo: A102'de paftanın özelliklerinde Drawn By L14-B yazıyor, işveren adını Project Information'a giriyorsunuz. Sonra A101'i açıyorsunuz. Ne görürsünüz?",
+    "en": "Scenario: on A102 you type Drawn By L14-B in the sheet's properties and the client name in Project Information. Then you open A101. What do you see?"
+   },
+   "options": {
+    "tr": [
+     "İki değeri de, çünkü antetteki her alan ortaktır",
+     "Hiçbirini, A101'e de yazana dek",
+     "Drawn By altında L14-B'yi, ama işveren adını değil",
+     "İşveren adını; Drawn By ise A101'in kendisinindir"
+    ],
+    "en": [
+     "Both values, since every field in a title block is shared",
+     "Neither value, until you type them on A101 as well",
+     "L14-B under Drawn By, but not the client's name",
+     "The client's name, but A101 keeps its own Drawn By"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Proje bilgisi \"remains the same on all sheets of a project\" (A307); Drawn By paftaya özgüdür (A309).",
+    "en": "Project-specific information \"remains the same on all sheets of a project\" (A307); Drawn By is sheet-specific (A309)."
+   },
+   "source": "sources.md#A307; sources.md#A309",
+   "map": "behaviour-map.md §26",
+   "scenario": true
+  }
+ ]
+}

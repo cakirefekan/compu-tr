@@ -21,7 +21,13 @@ import { t, say } from "./i18n.js";
 
 const fail = (code, args) => { throw new M.ModelError(code, args); };
 const take = (p, prefix) => [{ ...p, next: p.next + 1 }, prefix + p.next];
-export const CATEGORIES = ["door", "window", "room", "wall", "floor", "ceiling", "roof", "column", "component", "stair", "ramp", "railing"];
+export const CATEGORIES = ["door", "window", "room", "wall", "floor", "ceiling", "roof", "column", "component", "stair", "ramp", "railing", "sheet"];
+// (P2b, p2b-spec.md §2.6) a category whose rows are not elements (the sheet list): registerSource(category, {fields(p,
+// lang) -> [{key, label, kind, readOnly}], rows(p, ev, lang) -> [{id, values}], set(p, ev, ids, key, text) -> p,
+// sort: [keys]}) (sheets/list.js registers "sheet")
+const SOURCES = new Map();
+export function registerSource(category, src) { SOURCES.set(category, src); }
+export const sourceOf = (category) => SOURCES.get(category) || null;
 export const OPS = ["eq", "ne", "gt", "lt", "contains", "begins"];
 export const PSEUDO = ["family", "type", "familyType", "level", "count"];
 const MAX_FILTERS = 8, MAX_SORT = 4, MIXED = "—";
@@ -41,6 +47,8 @@ function defsOf(p, category) {
 }
 const levelKey = (d) => d.has("level") ? "level" : d.has("baseConstraint") ? "baseConstraint" : d.has("baseLevel") ? "baseLevel" : null;
 export function fieldsOf(p, category, lang) {
+  const src = SOURCES.get(category);
+  if (src) return [...src.fields(p, lang).map(f => ({ ...f, scope: "instance" })), { key: "count", label: t("ui.sch.f.count", {}, lang), scope: "pseudo", kind: "integer", readOnly: true }];
   const defs = defsOf(p, category), out = [];
   for (const d of defs.values()) if (d.kind !== "level") out.push({ key: d.key, label: d.builtin ? t("param." + d.key, {}, lang) : d.name, scope: d.scope, kind: d.kind, readOnly: !!(d.readOnly || d.formula) });
   for (const k of PSEUDO) out.push({ key: k, label: t("ui.sch.f." + k, {}, lang), scope: "pseudo", kind: k === "count" ? "integer" : k === "level" ? "level" : "text", readOnly: true });
@@ -62,8 +70,9 @@ function check(p, s) {
 }
 export function addSchedule(p, { category, name, fields, lang } = {}) {
   if (!CATEGORIES.includes(category)) fail("KIND", { param: "category" });
-  const keys = fields || DEFAULT_FIELDS[category] || ["familyType", "level", "count"];
-  const s = { name: name ? String(name).trim() : freeName(p, t("sch.default", { cat: t("cat." + category, {}, lang) }, lang)), category, fields: keys.map(k => (typeof k === "string" ? { key: k } : { ...k })), filters: [], sort: [], itemize: true, grandTotals: false };
+  const keys = fields || DEFAULT_FIELDS[category] || (SOURCES.get(category) && SOURCES.get(category).defaults) || ["familyType", "level", "count"];
+  const src = SOURCES.get(category);
+  const s = { name: name ? String(name).trim() : freeName(p, src && src.name ? src.name(lang) : t("sch.default", { cat: t("cat." + category, {}, lang) }, lang)), category, fields: keys.map(k => (typeof k === "string" ? { key: k } : { ...k })), filters: [], sort: src && src.sort ? src.sort.map(key => ({ key, desc: false, header: false, footer: false, blank: false })) : [], itemize: true, grandTotals: false };
   let id; [p, id] = take(p, "s");
   check(p, { ...s, id });
   return [{ ...p, schedules: [...list(p), { id, ...s }] }, id];
@@ -78,7 +87,11 @@ export function setSchedule(p, id, patch = {}) {
   return { ...p, schedules: list(p).map(x => (x.id === id ? next : x)) };
 }
 export const renameSchedule = (p, id, name) => setSchedule(p, id, { name: String(name ?? "").trim() });
-export function removeSchedule(p, id) { if (!schedule(p, id)) fail("NO_SCHEDULE", { id }); return { ...p, schedules: list(p).filter(s => s.id !== id) }; }
+// (P2b) a removed schedule takes its placed schedules on sheets with it, as removeView takes its viewports (review P1)
+export function removeSchedule(p, id) {
+  if (!schedule(p, id)) fail("NO_SCHEDULE", { id });
+  return { ...p, schedules: list(p).filter(s => s.id !== id), elements: p.elements.filter(e => !(e.category === "schedview" && e.geom && e.geom.schedule === id)) };
+}
 
 // ---------- the rows ----------
 const NUMERIC = new Set(["length", "area", "volume", "angle", "number", "integer"]);
@@ -86,9 +99,11 @@ const TOTALS = new Set(["length", "area", "volume"]);
 const coll = new Intl.Collator("tr", { numeric: true, sensitivity: "variant" });
 export function rows(p, ev, id, { lang } = {}) {
   const s = schedule(p, id); if (!s) fail("NO_SCHEDULE", { id });
-  const defs = defsOf(p, s.category), F = new Map(fieldsOf(p, s.category, lang).map(f => [f.key, f])), lk = levelKey(defs);
+  const src = SOURCES.get(s.category), srcRows = src ? new Map(src.rows(p, ev, lang).map(r => [r.id, r])) : null;
+  const defs = src ? new Map(fieldsOf(p, s.category, lang).map(f => [f.key, { key: f.key, kind: f.kind, readOnly: f.readOnly }])) : defsOf(p, s.category), F = new Map(fieldsOf(p, s.category, lang).map(f => [f.key, f])), lk = src ? null : levelKey(defs);
   const unit = p.units.length;
   const raw = (e, k) => {
+    if (srcRows) return k === "count" ? 1 : srcRows.get(e.id).values[k] ?? "";
     const v = ev.values(e.id) || {}, fam = M.familyOf(p, e), ty = M.typeOf(p, e);
     switch (k) {
       case "family": return fam ? say(fam.name, lang) : "";
@@ -99,10 +114,10 @@ export function rows(p, ev, id, { lang } = {}) {
     }
     return v[k];
   };
-  const defOf = (k) => (PSEUDO.includes(k) ? (k === "level" ? { kind: "level" } : k === "count" ? { kind: "integer" } : { kind: "text" }) : defs.get(k));
+  const defOf = (k) => (srcRows ? defs.get(k) || { kind: "text" } : PSEUDO.includes(k) ? (k === "level" ? { kind: "level" } : k === "count" ? { kind: "integer" } : { kind: "text" }) : defs.get(k));
   const text = (k, x) => (x === MIXED ? MIXED : x === undefined || x === null ? "" : formatValue(defOf(k) || { kind: "text" }, x, { unit, lang, nameOf: (lid) => (lid ? M.nameOf(p, lid, lang) : ""), word: (w) => t(w, {}, lang) }));
   const keys = [...new Set([...s.fields.map(f => f.key), ...s.filters.map(f => f.key), ...s.sort.map(o => o.key)])];
-  let items = M.elementsOf(p, s.category).map(e => ({ ids: [e.id], raw: Object.fromEntries(keys.map(k => [k, raw(e, k)])) }));
+  let items = (srcRows ? [...srcRows.values()] : M.elementsOf(p, s.category)).map(e => ({ ids: [e.id], raw: Object.fromEntries(keys.map(k => [k, raw(e, k)])) }));
   // filters: numbers by value (typed in the project's units), the rest by the text shown, case sensitive
   for (const f of s.filters) {
     const d = defOf(f.key) || { kind: "text" }, num = NUMERIC.has(d.kind), want = num ? parseValue(d, f.value, { unit }) : f.value;
@@ -127,7 +142,7 @@ export function rows(p, ev, id, { lang } = {}) {
     items = out;
   }
   const shown = s.fields.filter(f => !f.hidden);
-  const editable = (k, ids) => { if (PSEUDO.includes(k)) return false; return ids.every(eid => { const d = M.defOf(M.familyOf(p, M.element(p, eid)), k); return d && !d.readOnly && !d.formula; }); };
+  const editable = (k, ids) => { if (srcRows) return !!defs.get(k) && !defs.get(k).readOnly && ids.length === 1; if (PSEUDO.includes(k)) return false; return ids.every(eid => { const d = M.defOf(M.familyOf(p, M.element(p, eid)), k); return d && !d.readOnly && !d.formula; }); };
   const itemRow = (it) => ({ kind: "item", ids: it.ids, cells: shown.map(f => ({ key: f.key, value: it.raw[f.key], text: text(f.key, it.raw[f.key]), editable: editable(f.key, it.ids) })) });
   const sums = (group) => {
     const ids = group.flatMap(g => g.ids);
@@ -162,6 +177,7 @@ export function rows(p, ev, id, { lang } = {}) {
 export function setCell(p, ev, id, rowIds, key, text) {
   const s = schedule(p, id); if (!s) fail("NO_SCHEDULE", { id });
   if (!rowIds || !rowIds.length) fail("NOTHING");
+  if (SOURCES.has(s.category)) return SOURCES.get(s.category).set(p, ev, rowIds, key, text);
   if (PSEUDO.includes(key)) fail("READ_ONLY", { param: key });
   const els = rowIds.map(eid => { const e = M.element(p, eid); if (!e) fail("NO_ELEMENT", { id: eid }); return e; });
   const def = M.defOf(M.familyOf(p, els[0]), key); if (!def) fail("UNKNOWN_PARAM", { param: key });

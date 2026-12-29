@@ -187,3 +187,18 @@ tasks (behaviour-map.md §24). Reasons, from the pages:
 What the checker reads for P2a: IFC4 for the modify-tool mirror tasks (counts, positions, lengths and gaps of walls and
 columns, storeys of pasted elements), and delimited text from schedule exports (headings, rows, order, counts and
 values), behaviour-map §24 and p2a-spec §9.
+
+## 9. Sheets, title blocks, project information and revisions (P2b)
+
+Read on 2026-12-28 under BASE (IFC4 ADD2 TC1). Decision first: **P2b writes no sheets, viewports, title blocks,
+revisions or revision clouds into the IFC export, and the IfcProject line is unchanged.** Sheets are documentation, which
+the tool exports as PDF (and the sheet list as delimited text), as in §8. What the pages offer, for a later step:
+
+| Topic | IFC4 | Page | What it says, and what we do |
+|---|---|---|---|
+| A document's metadata | IfcDocumentInformation | ifcexternalreferenceresource/lexical/ifcdocumentinformation.htm | "captures "metadata" of an external document"; "The actual content of the document is not defined in this specification". Attributes include Identification, Name, Description, Location (a URI), Revision ("Document revision designation."), CreationTime, LastRevisionTime, ElectronicFormat (a MIME type), Status. A sheet set exported as a PDF could be described by one, pointing at the file. **Not written in P2b** (no reader of ours or of the other program was checked against it). |
+| Its status | IfcDocumentStatusEnum | ifcexternalreferenceresource/lexical/ifcdocumentstatusenum.htm | DRAFT, FINALDRAFT, FINAL, REVISION ("Document has undergone revision."), NOTDEFINED. Noted only. |
+| A reference to it | IfcDocumentReference, IfcRelAssociatesDocument | ifcexternalreferenceresource/lexical/ifcdocumentreference.htm, ifckernel/lexical/ifcrelassociatesdocument.htm | "a reference to the location of a document"; the relationship "handles the assignment of a document information ... to objects occurrences". Noted only. |
+| Project information | IfcProject (IfcContext attributes) | ifckernel/lexical/ifccontext.htm | IfcContext has ObjectType, LongName ("Long name for the context as used for reference purposes."), Phase ("Current project phase, or life-cycle phase of this project."), RepresentationContexts, UnitsInContext. The writer keeps `IFCPROJECT(guid,$,name,$,$,name,$,(contexts),units)` (§7): our Project information's project name is the project's name (one value, p2b-spec §2.4); client, number, address, status and the other fields are **not written** (no property set for them was read on a page; a choice, not a claim). |
+| Sheets, viewports, title blocks, revision clouds | none found | | The pages opened name no entity for a drawing sheet, a viewport, a title block or a revision cloud; as in §8 we do not claim that IFC4 has none. |
+| What the other program writes | | | Whether it writes sheets, revisions or project information into IFC is **UNVERIFIED** (no page opened); the P2b mirror task does not export IFC. |

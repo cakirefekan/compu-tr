@@ -11,7 +11,12 @@ import { evaluate } from "../evaluate.js";
 import { t, say, label } from "../i18n.js";
 import { FormulaError } from "../formula.js";
 
-export const S = { h: null, ev: null, level: null, sel: [], tool: "select", mode: {}, place: {}, notice: null, layout: "both", view: null, view3d: null, open: [], temp: {}, clip: null };
+// P2b (p2b-spec.md §8.5): S.sheet is the sheet of the active tab (null when a view's tab is active); S.active the
+// activated viewport (null when none): while one is active S.view is its view, so P2a's tools work on it unchanged;
+// S.open holds view ids and sheet ids ("sh…").
+export const S = { h: null, ev: null, level: null, sel: [], tool: "select", mode: {}, place: {}, notice: null, layout: "both", view: null, view3d: null, open: [], temp: {}, clip: null, sheet: null, active: null };
+const isSheet = (p, id) => typeof id === "string" && /^sh\d+$/.test(id) && (p.sheets || []).some(x => x.id === id);
+const vpLive = (p, id) => { const e = M.element(p, id); return e && e.category === "viewport" && e.geom.sheet === S.sheet ? e : null; };
 const listeners = new Set();
 export const on = (fn) => listeners.add(fn);
 export const project = () => S.h.present;
@@ -19,7 +24,7 @@ export function emit(what = "all") { for (const fn of listeners) fn(what); }
 
 // a new project, an opened one, or the one kept from the last visit
 export function load(p) {
-  S.h = H.start(p); S.ev = evaluate(p); S.sel = []; S.temp = {}; S.open = []; S.view = null; S.view3d = null;
+  S.h = H.start(p); S.ev = evaluate(p); S.sel = []; S.temp = {}; S.open = []; S.view = null; S.view3d = null; S.sheet = null; S.active = null;
   const ls = M.levels(p).filter(l => l.values.makePlan !== false);
   S.level = (ls[0] || M.levels(p)[0]).id;
   settleViews(p);
@@ -34,17 +39,20 @@ function settle() {
 }
 // the open views that still exist; an active 2D view (a plan of S.level when there is one) and a 3D view
 function settleViews(p) {
-  S.open = S.open.filter(id => VM.view(p, id));
+  S.open = S.open.filter(id => VM.view(p, id) || isSheet(p, id));
+  if (S.sheet && !isSheet(p, S.sheet)) { S.sheet = null; S.active = null; }
+  if (S.active && !vpLive(p, S.active)) S.active = null;
+  if (S.active) S.view = vpLive(p, S.active).geom.placed;
   for (const id of Object.keys(S.temp)) if (!VM.view(p, id)) delete S.temp[id];
   if (!VM.view(p, S.view) || VM.view(p, S.view).kind === "3d") S.view = (VM.views(p).find(v => v.kind === "plan" && v.level === S.level && !v.primary) || VM.views(p).find(v => v.kind !== "3d") || {}).id || null;
   if (!VM.view(p, S.view3d)) S.view3d = (VM.views(p).find(v => v.kind === "3d") || {}).id || null;
-  if (S.view && !S.open.includes(S.view)) S.open.push(S.view);
+  if (S.view && !S.open.includes(S.view) && !S.sheet) S.open.push(S.view);
   syncLevel(p);
 }
 function syncLevel(p) { const e = S.view && effective(p, S.view); if (e && e.level && M.element(p, e.level)) S.level = e.level; }
 // a new or opened project as one step of undo: the session's view state starts again (behaviour-map §17)
 export function replace(p) {
-  S.temp = {}; S.open = []; S.view = null; S.view3d = null;
+  S.temp = {}; S.open = []; S.view = null; S.view3d = null; S.sheet = null; S.active = null;
   const ls = M.levels(p).filter(l => l.values.makePlan !== false); S.level = (ls[0] || M.levels(p)[0]).id;
   return commit(p, { select: [] }) || (settleViews(p), emit(), true);
 }
@@ -52,14 +60,34 @@ export function replace(p) {
 export function openView(id) {
   const p = project(), v = VM.view(p, id); if (!v) return;
   if (v.kind === "3d") { S.view3d = id; emit("view"); return; }
+  S.sheet = null; S.active = null;
   S.view = id; if (!S.open.includes(id)) S.open.push(id);
   syncLevel(p); S.sel = []; emit("view");
 }
 export function closeView(id) {
   S.open = S.open.filter(x => x !== id);
-  if (S.view === id) { S.view = S.open.at(-1) || null; settleViews(project()); }
+  const p = project();
+  if (S.sheet === id || (!S.sheet && S.view === id)) {
+    S.sheet = null; S.active = null;
+    const last = S.open.at(-1);
+    if (last && isSheet(p, last)) S.sheet = last; else S.view = last || null;
+    settleViews(p);
+  }
   emit("view");
 }
+// (P2b) a sheet opened in a tab; a viewport activated (its view edited in place, the rest of the sheet halftone) and
+// deactivated (behaviour-map §29)
+export function openSheet(id) {
+  const p = project(); if (!isSheet(p, id)) return;
+  S.sheet = id; S.active = null; if (!S.open.includes(id)) S.open.push(id);
+  S.sel = []; S.tool = "select"; emit("view");
+}
+export function activate(vpId) {
+  const p = project(), vp = M.element(p, vpId); if (!vp || vp.category !== "viewport") return;
+  if (S.sheet !== vp.geom.sheet) openSheet(vp.geom.sheet);
+  S.active = vpId; S.view = vp.geom.placed; S.sel = []; S.tool = "select"; syncLevel(p); emit("view");
+}
+export function deactivate() { if (!S.active) return; const was = S.active; S.active = null; S.sel = [was]; S.tool = "select"; emit("view"); }
 // the session's temporary state of a view: {hide: {cats, els}, isolate: {cats, els}, reveal, props}
 export const tempOf = (id = S.view) => S.temp[id] || null;
 export function setTemp(id, t) { if (t && (t.hide?.cats?.length || t.hide?.els?.length || t.isolate?.cats?.length || t.isolate?.els?.length || t.reveal || t.tempMode || (t.props && Object.keys(t.props).length))) S.temp[id] = t; else delete S.temp[id]; emit("view"); }

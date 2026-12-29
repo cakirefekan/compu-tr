@@ -27,6 +27,11 @@
     <input type="file" id="open-file" accept=".json,application/json" hidden>
   </div>
   <div class="group">
+    <button type="button" class="btn ghost" id="new-sheet" data-t="ui.sh.newSheetBtn"></button>
+    <button type="button" class="btn ghost" id="revisions-btn" data-t="ui.sh.revisions"></button>
+    <button type="button" class="btn ghost" id="info-btn" data-t="ui.sh.projectInfo"></button>
+  </div>
+  <div class="group">
     <button type="button" class="btn ghost" id="levels-btn" data-t="ui.levelsGrids"></button>
     <button type="button" class="btn ghost" id="keys-btn" data-t="ui.keys"></button>
   </div>
@@ -64,6 +69,7 @@
 <dialog id="newview" class="modal"></dialog>
 <dialog id="annot" class="modal"></dialog>
 <dialog id="schedule" class="sch-dialog"></dialog>
+<dialog id="sheetdlg" class="modal"></dialog>
 <script type="module">
 const want = ["units", "zip", "plan2d", "dxf", "dxfout", "roofplan", "mp4"];
 try {

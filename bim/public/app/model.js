@@ -3,7 +3,7 @@
 // An operation that creates something returns [project, id]. Invalid input throws ModelError {code, key, args} and
 // changes nothing. Lengths cm, angles degrees, z up.
 import { defsFor, validValue, inRange, rangeText, LAYERED, LAYER_FUNCTIONS, USER_KINDS, GROUPS, DIM, defaultOf } from "./params.js";
-import { SYSTEM, LOADABLE, MATERIALS, byLibId, ANNOT_SYSTEM } from "./library.js";
+import { SYSTEM, LOADABLE, MATERIALS, byLibId, ANNOT_SYSTEM, SHEET_SYSTEM } from "./library.js";
 import { compile, order, deps as depsOf, parse, FormulaError, RESERVED } from "./formula.js";
 import { t, say, LANGS } from "./i18n.js";
 import { namesOf, typeValues, instanceValues, planOf } from "./resolve.js";
@@ -17,7 +17,9 @@ export class ModelError extends Error {
 const fail = (code, args) => { throw new ModelError(code, args); };
 export const CATEGORIES = ["wall", "floor", "roof", "ceiling", "door", "window", "opening", "column", "component", "stair", "ramp", "railing", "room", "separation", "level", "grid", "tag",
   // P2a (B): annotation categories (view-owned) and model text (p2a-spec.md §2.3)
-  "text", "dimension", "detailline", "region", "detail", "insulation", "modeltext"];
+  "text", "dimension", "detailline", "region", "detail", "insulation", "modeltext",
+  // P2b: sheet categories (p2b-spec.md §2.2): a sheet's title block, viewports and placed schedules; revision clouds
+  "titleblock", "viewport", "schedview", "revcloud"];
 const HOSTED = new Set(["door", "window"]);
 const isHosted = (el) => HOSTED.has(el.category) || (el.category === "opening" && el.geom && el.geom.host);
 
@@ -82,10 +84,10 @@ function install(p, lib) {
 }
 export function createProject({ name = "", lang = "tr", guid = uuid(), date = new Date() } = {}) {
   const when = date.toISOString();
-  let p = { format: "compu-bim", version: 2, guid, name: name || t("project.untitled", {}, lang), created: when, modified: when, units: { length: "m", digits: 2 }, materials: [], families: [], elements: [], next: 1,
+  let p = { format: "compu-bim", version: 3, guid, name: name || t("project.untitled", {}, lang), created: when, modified: when, units: { length: "m", digits: 2 }, materials: [], families: [], elements: [], next: 1,
     views: [], templates: [], schedules: [], constraints: [] };
   for (const m of MATERIALS) { let id; [p, id] = take(p, "m"); p = { ...p, materials: [...p.materials, { id, name: m.name, color: m.color, libKey: m.key }] }; }
-  for (const lib of SYSTEM) if (!ANNOT_SYSTEM.includes(lib.libId)) [p] = install(p, lib);
+  for (const lib of SYSTEM) if (!ANNOT_SYSTEM.includes(lib.libId) && !SHEET_SYSTEM.includes(lib.libId)) [p] = install(p, lib);
   for (const lib of ["door.single", "window.fixed"]) [p] = loadFamily(p, lib);
   [p] = addLevel(p, { name: t("level.default", { n: 0 }, lang), elevation: 0, lang, views: false });
   [p] = addLevel(p, { name: t("level.default", { n: 1 }, lang), elevation: 300, lang, views: false });
@@ -97,7 +99,18 @@ export function createProject({ name = "", lang = "tr", guid = uuid(), date = ne
   // so that the ids of everything above stay as P1 and engineer A made them
   for (const lib of ANNOT_SYSTEM) [p] = ensureFamily(p, lib);
   for (const lib of ["tag.door", "tag.window", "tag.room"]) [p] = loadFamily(p, lib);
-  return p;
+  // P2b (p2b-spec.md §2.8): no sheets yet, empty project information, the one revision every project has
+  return withSheetData(p);
+}
+// the P2b parts of a project (a new one, or one migrated from version 2): sheets, project information, revisions
+// (one, the "existing (default) revision row", behaviour-map §31), the revision settings and saved sheet sets
+export const INFO_KEYS = ["organizationName", "organizationDescription", "buildingName", "author", "projectIssueDate", "projectStatus", "clientName", "projectAddress", "projectNumber"];
+export const revisionDefaults = () => ({ numbering: "numeric", date: "", description: "", issuedTo: "", issuedBy: "", issued: false, show: "cloudtag" });
+// The default revision's id is "r0", outside the counter (ids taken from it start at 1): so a new project's counter,
+// and with it the id and IFC GlobalId of every element made later, stay as they were before P2b.
+export const DEFAULT_REVISION_ID = "r0";
+export function withSheetData(p) {
+  return { ...p, version: 3, sheets: [], info: Object.fromEntries(INFO_KEYS.map(k => [k, ""])), revisions: [{ id: DEFAULT_REVISION_ID, ...revisionDefaults() }], revisionSettings: { by: "project", arcLength: 6 }, sheetSets: [] };
 }
 // a family of the library in the project: loaded (loadable) or installed (a system family a project made before it
 // lacks, P2a): [p, familyId]
@@ -612,7 +625,11 @@ function rotateOnly(p, ids, center, deg) {
   }
   return putMany(p, out);
 }
+// (P2b) the parts of a sheet that are never copied (review P2): a viewport would show its view twice (one view, one
+// sheet), a title block would make a second one on its sheet, a placed schedule twice on one sheet is refused
+export const SHEET_PARTS = new Set(["viewport", "titleblock", "schedview"]);
 export function copy(p, ids, d) {
+  if (ids.some(id => SHEET_PARTS.has(element(p, id)?.category))) fail("SHEET_PART_COPY");
   const all = withGuests(p, ids, false), map = new Map(), made = [];
   for (const id of all) if (element(p, id)?.category !== "level") { let nid; [p, nid] = take(p, "e"); map.set(id, nid); }
   const rooms = new Set(elementsOf(p, "room").map(r => r.values.number)), grids = new Set(elementsOf(p, "grid").map(g => g.values.name));
@@ -635,8 +652,14 @@ export function copy(p, ids, d) {
   return [{ ...p, elements: [...p.elements, ...made] }, ids.map(id => map.get(id)).filter(Boolean)];
 }
 export const unlockedDim = (g) => ({ ...g, locks: (g.locks || []).map(() => false), eq: false });
+// (P2b) checks before a removal (sheets/revisions.js: a revision cloud of an issued revision is locked): fn(p, ids)
+const BEFORE_REMOVE = [];
+export function registerBeforeRemove(fn) { if (!BEFORE_REMOVE.includes(fn)) BEFORE_REMOVE.push(fn); }
+// the same checks for removals that take elements with them (a sheet, a view: review P6)
+export function checkRemovable(p, ids) { for (const fn of BEFORE_REMOVE) fn(p, ids); }
 export function remove(p, ids, { unconstrain = false } = {}) {
   refusePinned(p, ids);
+  for (const fn of BEFORE_REMOVE) fn(p, ids);
   const all = withGuests(p, ids);
   // P2a (B, p2a-spec.md §5.3): a dimension that carries a lock or an equality is removed only with its constraints
   // (unconstrain); dimensions lose the witness lines of removed elements and go when fewer than they need are left;

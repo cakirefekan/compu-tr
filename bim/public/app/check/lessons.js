@@ -5,6 +5,8 @@ import { checkMirror, checkLesson } from "./ifccheck.js";
 import { checkLessonB } from "./checks-b.js";
 import { checkLessonP2aA } from "./checks-p2a-a.js";
 import { checkLessonP2aB, MIRRORS_P2A_B, LESSONS_P2A_B } from "./checks-p2a-b.js";
+import { checkLessonP2b, MIRRORS_P2B, LESSONS_P2B, isPdf } from "./checks-p2b.js";
+export { isPdf };
 
 export const EXPECT = {
  "02-openings-ceilings-components": {
@@ -237,6 +239,8 @@ export const EXPECT = {
 };
 // lessons 11-13: their expect.json equals the checker's MIRROR_1n (bim/tests/lesson-p2a-b-checks.test.mjs)
 Object.assign(EXPECT, JSON.parse(JSON.stringify(MIRRORS_P2A_B)));
+// lessons 14 and 15: their expect.json equals the checker's MIRROR_14, MIRROR_15 (bim/tests/lesson-p2b-checks.test.mjs)
+Object.assign(EXPECT, JSON.parse(JSON.stringify(MIRRORS_P2B)));
 const B = (id) => (text) => checkLessonB(text, EXPECT[id]);
 export const LESSONS = [
   { id: "01-levels-types", n: "01", name: { tr: "Kotlar, akslar ve tipler", en: "Levels, grids and types" }, check: (text) => checkMirror(text) },
@@ -248,5 +252,8 @@ export const LESSONS = [
   { id: "08-modify-tools", n: "08", name: { tr: "Düzenleme araçları", en: "Modify tools" }, check: (text) => checkLessonP2aA(text, EXPECT["08-modify-tools"]) },
   // lessons 11-13 (checks-p2a-b.js): a schedule text file (11, 13) or an IFC file (12); accept is what the file input takes
   ...LESSONS_P2A_B.map(l => ({ ...l, check: (text) => checkLessonP2aB(text, EXPECT[l.id]) })),
+  // lessons 14 and 15 (checks-p2b.js): text (a sheet list, a schedule, an IFC file) is checked at once; PDF bytes give a
+  // Promise (the page awaits it)
+  ...LESSONS_P2B.map(l => ({ ...l, check: (input) => checkLessonP2b(input, EXPECT[l.id]) })),
 ];
 export const lessonById = (id) => LESSONS.find(l => l.id === id || l.n === id) || null;

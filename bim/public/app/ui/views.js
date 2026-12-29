@@ -5,22 +5,32 @@ import { h } from "./dom.js";
 import * as M from "../model.js";
 import * as VM from "../views/model.js";
 import { effective } from "../views/effective.js";
-import { S, project, attempt, openView, closeView, setTemp, tempOf, notify } from "./state.js";
+import { S, project, attempt, openView, closeView, setTemp, tempOf, notify, openSheet } from "./state.js";
+import { sheetStrip, sheetTabName } from "./sheets.js";
 import { t } from "../i18n.js";
 
 export const SCALES = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];
 export function renderTabs(root) {
-  const p = project();
+  const p = project(), cur = S.sheet || S.view;
   root.replaceChildren(...S.open.map(id => {
+    // (P2b) a sheet's tab: "A101 - name"; while a view on it is active, the view's name after it
+    if (/^sh\d+$/.test(id)) {
+      const name = sheetTabName(p, id); if (!name) return null;
+      const act = id === S.sheet && S.active ? (VM.view(p, S.view) || {}).name : null;
+      return h("div", { class: "tab sheet-tab" + (id === cur ? " on" : "") + (act ? " activated" : ""), "data-tab": id },
+        h("button", { type: "button", class: "tab-name", onclick: () => openSheet(id) }, name, act ? h("span", { class: "tab-active" }, " · " + t("ui.sh.activeLabel", { view: act })) : null),
+        h("button", { type: "button", class: "tab-x", title: t("ui.v.closeTab"), "aria-label": t("ui.v.closeTab"), onclick: () => closeView(id) }, "×"));
+    }
     const v = VM.view(p, id); if (!v) return null;
-    return h("div", { class: "tab" + (id === S.view ? " on" : ""), "data-tab": id },
+    return h("div", { class: "tab" + (id === cur ? " on" : ""), "data-tab": id },
       h("button", { type: "button", class: "tab-name", onclick: () => openView(id) }, v.name),
       h("button", { type: "button", class: "tab-x", title: t("ui.v.closeTab"), "aria-label": t("ui.v.closeTab"), onclick: () => closeView(id) }, "×"));
   }).filter(Boolean));
 }
 // the strip of the active view; a field a template controls is greyed and says so
-export function renderStrip(root, { openVG }) {
+export function renderStrip(root, { openVG, sheets }) {
   const p = project(), v = S.view && VM.view(p, S.view);
+  if (S.sheet && !S.active) { sheetStrip(root, sheets); return; }
   if (!v) { root.replaceChildren(); return; }
   const tmp = tempOf(), e = effective(p, S.view, tmp), ctl = e.controlled, dep = e.dependent;
   const locked = (k) => ctl.has(k) || dep;
@@ -57,6 +67,7 @@ export function renderStrip(root, { openVG }) {
   if (T.reveal && sel.length) kids.push(h("button", { type: "button", class: "btn small", "data-act": "unhide", onclick: () => attempt(q => VM.unhide(q, e.dependent ? e.annotHost : S.view, { els: sel })) }, t("ui.v.unhideEl")));
   kids.push(h("button", { type: "button", class: "btn small ghost", "data-act": "vg", onclick: () => openVG() }, t("ui.v.vgShort")));
   root.replaceChildren(...kids);
+  if (S.active) sheetStrip(root, sheets);
   void notify;
 }
 // the crop with one setting changed; turning it on in a plan without a box takes the drawing's extent (§3.5)

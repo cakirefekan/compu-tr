@@ -5,11 +5,17 @@
   1. Data controller and legal ground for the site's visitors: [VERİ SORUMLUSU], [HUKUKİ SEBEP] (checklist 5.1, 5.2).
   2. Whether a cookie banner is needed for the browser storage, and whether 5809 art. 51/3 applies (5.9).
   3. Hosting request logs: whether this short notice is enough, how long they are kept, and whether they are a
-     transfer abroad under KVKK art. 9 (5.9). The period and place of the logs are UNVERIFIED.
+     transfer abroad under KVKK art. 9 (5.9). Only the IP address is verified (checklist 3.9); the other data fields,
+     the period and the place of the logs are UNVERIFIED.
   4. Registry (VERBIS) duty and retention period [SÜRE] (5.3).
   5. How a visitor applies: [İLETİŞİM] and the application methods (5.7).
   6. The descriptive use of the IFC and openBIM names (5.10).
   7. Whether the "no warranty" wording holds (not in the checklist yet).
+  8. Whether KVKK applies here as the notice assumes (5.2).
+  9. The purpose of processing (delivering the pages; keeping the site working and secure) and the purpose of the
+     transfer to the host: the controller decides and the lawyer checks them (not in the checklist).
+  10. Who owns the student's models and downloaded files. The page says nothing about it; add a clause if wanted
+     (not in the checklist).
   Before publishing, the owner checks: what the hosting provider really records, and that it sets no cookie and adds
   no script of its own. Fill every [PLACEHOLDER] in both languages.
 -->
@@ -24,10 +30,11 @@
 <link rel="stylesheet" href="/sartlar/sartlar.css">
 </head>
 <body>
-<nav class="top"><a href="/">← Back to the tool</a><a href="/sartlar/" hreflang="tr" lang="tr">Türkçe</a></nav>
+<nav class="top"><a href="/?lang=en">← Back to the tool</a><a href="/sartlar/" hreflang="tr" lang="tr">Türkçe</a></nav>
 <main>
 <h1>Terms and privacy</h1>
-<p>In short: no account, nothing is sent to us, your work stays in this browser.</p>
+<p>In short: no account; your work and files are not sent to us and stay in this browser. For the request data created
+when you open a page, see <a href="#barindirma">the hosting section</a>.</p>
 <p class="draft">DRAFT. A lawyer has not read this text yet and it is not legal advice. The parts in square brackets will be filled in before publication.</p>
 <ol class="toc">
 <li><a href="#arac">What this tool is</a></li>
@@ -46,13 +53,13 @@
 <h2>What this tool is</h2>
 <p>A tool for learning BIM that runs in your browser. You learn the basics, such as walls, doors, levels, sheets and
 IFC, by trying them.</p>
-<p>Your models and the files you download (project file, IFC, PDF) are yours. The files are made in your own browser.</p>
+<p>The files you download (project file, IFC, PDF) are made in your own browser.</p>
 </section>
 
 <section id="hesap">
 <h2>No account, no cookies</h2>
 <p>You do not sign up or enter a password. The tool itself uses no cookies.</p>
-<p>Nothing is sent to us; your work stays only in this browser. If you download a file and give it to someone, that
+<p>Your work and files are not sent to us; your work stays only in this browser. If you download a file and give it to someone, that
 file is wherever you shared it.</p>
 </section>
 
@@ -63,14 +70,15 @@ file is wherever you shared it.</p>
 <dt><code>compu-bim:autosave</code></dt><dd>The project you are working on. It is saved by itself after each change.</dd>
 <dt><code>compu-bim:autosave:unreadable</code></dt><dd>A copy set aside if the saved project cannot be opened, so it is not lost.</dd>
 <dt><code>compu-bim:lang</code></dt><dd>The language you chose.</dd>
-<dt><code>compu-bim:card</code></dt><dd>That you have already seen the start card.</dd>
+<dt><code>compu-bim:card</code></dt><dd>A note that you have already seen the start card.</dd>
 <dt><code>compu-bim-pilot-taslak</code></dt><dd>Only if you fill in the pilot feedback form: a draft of your answers.</dd>
 </dl>
-<p>Names you write in the project information are also in the project file. Look before you share it.</p>
+<p>Names you write in the project and sheet information are kept in the project file and can appear in the title blocks
+of PDF sheets. The project name also goes into the IFC file and the names of downloaded files. Look before you share a file.</p>
 <h3>How to delete it</h3>
 <ul>
-<li><b>In the tool:</b> File menu or Help (?) › <b>Delete saved work</b>. It asks first and deletes the first four
-entries. If the tool is open in other tabs, close them first.</li>
+<li><b>In the tool:</b> File menu or Help (?) › <b>Delete saved work</b>. It asks first, deletes the first four
+entries and puts an empty project on screen. If the tool is open in other tabs, close them first.</li>
 <li><b>In the pilot form:</b> the <b>Delete my data</b> button deletes the form's draft.</li>
 <li><b>In the browser:</b> clear this site's data in the settings. All five entries go.</li>
 </ul>
@@ -80,21 +88,22 @@ entries. If the tool is open in other tabs, close them first.</li>
 <section id="barindirma">
 <h2>What the hosting provider sees</h2>
 <p>As with any website, when you open a page the hosting provider ([BARINDIRMA SAĞLAYICISI]) receives ordinary request
-data: your IP address, the time and the address requested.</p>
+data; your IP address is one of them. What else is recorded will be checked against the provider's own document and
+written here before publication.</p>
 <p>Your drawings and files are not sent with these requests.</p>
 <p>How long these records are kept: [SÜRE].</p>
 </section>
 
 <section id="kisisel">
 <h2>Personal data (draft notice)</h2>
-<p>This part is for visitors of the site (Turkish Law no. 6698, KVKK, Art. 10). The Turkish text of the law governs.</p>
+<p>This part is for visitors of the site and is a draft prepared under Art. 10 of Turkish Law no. 6698 (KVKK). The Turkish text of the law governs.</p>
 <dl>
 <dt>Data controller</dt><dd>[VERİ SORUMLUSU], [İLETİŞİM]</dd>
 <dt>Which data</dt><dd>The request data above.</dd>
 <dt>Purpose</dt><dd>To deliver the pages to you; to keep the site working and secure.</dd>
 <dt>How it is collected</dt><dd>By automatic means, when you open a page.</dd>
 <dt>Legal ground</dt><dd>[HUKUKİ SEBEP]</dd>
-<dt>Who receives it</dt><dd>[BARINDIRMA SAĞLAYICISI], which hosts the site. Whether data goes abroad will be written here before publication.</dd>
+<dt>Who receives it</dt><dd>[BARINDIRMA SAĞLAYICISI], which hosts the site, in order to host the pages and deliver them to you. Whether data goes abroad will be written here before publication.</dd>
 <dt>How long it is kept</dt><dd>[SÜRE]</dd>
 </dl>
 <h3>Your rights (Art. 11)</h3>
@@ -109,10 +118,9 @@ data: your IP address, the time and the address requested.</p>
 <li>ask to be compensated if unlawful processing harms you.</li>
 </ul>
 <h3>How to apply</h3>
-<p>In writing or by the other methods the Board sets: [İLETİŞİM]. A request is answered within thirty days at the
+<p>In writing or by the other methods set by the Personal Data Protection Board (the Board): [İLETİŞİM]. A request is answered within thirty days at the
 latest, as a rule free of charge. If it costs something extra, the fee in the Board's tariff may be charged.</p>
-<p>If your request is refused, the answer is not enough or none comes in time, you may complain to the Personal Data
-Protection Board: within thirty days of learning the answer, and in any case within sixty days of your request.</p>
+<p>If your request is refused, the answer is not enough or none comes in time, you may complain to the Board: within thirty days of learning the answer, and in any case within sixty days of your request.</p>
 </section>
 
 <section id="lisanslar">

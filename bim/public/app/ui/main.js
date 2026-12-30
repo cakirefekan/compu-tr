@@ -240,20 +240,24 @@ let saveTimer = null, holdSave = false;
 function autosave() {
   if (holdSave) return;
   clearTimeout(saveTimer); saved("busy");
-  // (a project that would not open again is not written over the last one that would: review P1)
-  saveTimer = setTimeout(() => {
-    const text = toJSON(project()), bad = validate(JSON.parse(text));
-    if (bad.length) { saved("bad"); notify(t("ui.saveInvalid", { why: bad[0].join(": ") }), "error"); return; }
-    if (!store.set(SAVE, text)) { saved("bad"); notify(t("ui.saveFailed"), "error"); return; }
-    saved("ok");
-  }, 1000);
+  saveTimer = setTimeout(saveNow, 1000);
 }
+function saveNow() {
+  saveTimer = null;
+  // (a project that would not open again is not written over the last one that would: review P1)
+  const text = toJSON(project()), bad = validate(JSON.parse(text));
+  if (bad.length) { saved("bad"); notify(t("ui.saveInvalid", { why: bad[0].join(": ") }), "error"); return; }
+  if (!store.set(SAVE, text)) { saved("bad"); notify(t("ui.saveFailed"), "error"); return; }
+  saved("ok");
+}
+// (leaving the page within that second, by the terms or licences link say, still keeps the last change)
+addEventListener("pagehide", () => { if (saveTimer !== null) { clearTimeout(saveTimer); saveNow(); } });
 // Delete saved work: asked first; the open project gives way to an empty one (no undo back to it) and nothing is
 // written again until the next change
 function clearStored() {
   if (!confirm(t("shell.store.ask"))) return;
   closeCard();
-  clearTimeout(saveTimer);
+  clearTimeout(saveTimer); saveTimer = null;
   holdSave = true;
   S.clip = null; load(M.createProject({ lang: lang() }));
   holdSave = false;

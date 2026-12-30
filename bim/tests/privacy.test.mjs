@@ -21,13 +21,14 @@ for (const [l, html] of Object.entries(pages)) {
   for (const [, h] of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) {
     if (h.startsWith("#")) { assert.ok(html.includes(`id="${h.slice(1)}"`), l + ": the anchor " + h); continue; }
     assert.ok(h.startsWith("/"), l + ": a path of this site: " + h);
-    assert.ok(existsSync(join(pub, h.endsWith("/") ? h + "index.html" : h)), l + ": no file for " + h);
+    assert.ok(existsSync(join(pub, h.split("?")[0].replace(/\/$/, "/index.html"))), l + ": no file for " + h);
   }
   for (const p of ["[VERİ SORUMLUSU]", "[İLETİŞİM]", "[BARINDIRMA SAĞLAYICISI]", "[YÜRÜRLÜK TARİHİ]", "[SÜRE]", "[HUKUKİ SEBEP]"]) assert.ok(html.includes(p), l + ": " + p);
   assert.ok(html.indexOf("DRAFT FOR A LAWYER") < html.indexOf("<html"), l + ": the lawyer's note on top");
   assert.ok(html.includes('<p class="draft">'), l + ": says it is a draft");
   assert.ok(!names(html), l + ": no other program's name");
 }
+assert.ok(pages.tr.includes('href="/?lang=tr"') && pages.en.includes('href="/?lang=en"'), "back to the tool in the page's language");
 assert.ok(pages.tr.includes('href="/sartlar/en/"') && pages.en.includes('href="/sartlar/"'), "each language links the other");
 const ids = (s) => [...s.matchAll(/<section id="([^"]+)"/g)].map(m => m[1]);
 assert.deepEqual(ids(pages.en), ids(pages.tr), "the same sections in both languages");

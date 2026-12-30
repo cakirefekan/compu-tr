@@ -15,9 +15,9 @@ await check("privacy", async ({ run, ok, click, send, ws, until, base, shot }) =
 
   await run(`localStorage.clear()`);
   await send("Page.navigate", { url: base + "/?lang=tr" }); await ready();
-  const note = "Hiçbir şey bize gönderilmez; çalışmanız yalnızca bu tarayıcıda kalır.";
+  const note = "Çalışmanız ve dosyalarınız bize gönderilmez; çalışmanız yalnızca bu tarayıcıda kalır.";
   ok(await has(`document.getElementById("card").textContent.includes(${JSON.stringify(note)})`), "the start card says so");
-  ok(await has(`document.getElementById("saved").title.includes("Hiçbir şey bize gönderilmez")`), "the save state's tooltip says so");
+  ok(await has(`document.getElementById("saved").title.includes("Çalışmanız bize gönderilmez")`), "the save state's tooltip says so");
   await shot("card");
   await click(`[data-act="card-close"]`);
   await click("#help-btn");
@@ -40,6 +40,14 @@ await check("privacy", async ({ run, ok, click, send, ws, until, base, shot }) =
   await send("Page.navigate", { url: base + "/?lang=en" }); await ready();
   ok(await has(`document.querySelector("#menu-help [data-terms]").getAttribute("href") === "/sartlar/en/"`), "in English the link is the English page");
   await send("Page.navigate", { url: base + "/?lang=tr" }); await ready();
+
+  // ---- a change is kept even when the page is left at once
+  await run(`localStorage.removeItem("compu-bim:autosave")`);
+  await click("#help-btn"); await click(`#menu-help [data-cmd="help.sample"]`);
+  await click("#help-btn"); await click(`#menu-help [data-terms]`);
+  ok(await until(`location.pathname === "/sartlar/" && document.readyState === "complete"`), "left for the terms page");
+  ok(await has(`(JSON.parse(localStorage.getItem("compu-bim:autosave") || "{}").elements || []).some(e => e.category === "wall")`), "the sample house was kept");
+  await click(`a[href="/?lang=tr"]`); await ready();
 
   // ---- Delete saved work
   await click("#help-btn"); await click(`#menu-help [data-cmd="help.sample"]`); await sleep(1400);

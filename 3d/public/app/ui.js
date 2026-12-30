@@ -2284,7 +2284,7 @@ export function createUI(root, opts) {
     prepare(rules).then(() => { if (rules === mine) runChecks(); }, () => { });
   }
   function state() {
-    return { scene: ed.scene, unit: taskUnit, selected: ed.mode === "object" ? ed.selectedObjects().map(o => o.name) : [], view: ed.view, views: ed.views, exported: ed.exported };
+    return { scene: ed.scene, unit: taskUnit, selected: ed.mode === "object" ? ed.selectedObjects().map(o => o.name) : [], view: ed.view, views: ed.views, exported: ed.exported, section: ed.sectionInfo() };
   }
   // after every change; the result shows when it is right, or after "Check" (then it follows the scene)
   function runChecks(force) {
@@ -2302,6 +2302,8 @@ export function createUI(root, opts) {
     return r;
   }
   $(".c3-checkbtn").addEventListener("click", () => runChecks(true));
+  // a section moved or taken away is no change to the scene: the rules about it are checked again by themselves
+  ed.on("section", () => { if (rules.some(r => r.fn === "section")) runChecks(); });
 
   // first state
   ed.setNav(opts.nav || (!opts.embed && localStore("nav")) || "easy");

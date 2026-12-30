@@ -640,7 +640,22 @@ faces(Kutu) = 6</pre>
   kontroller dersin birimindedir (okur birimi değiştirse de). Eşler `"type"` ve paylaşılan mesh'ler
   için `"defs"`; kendi deliği olan bir eş kendi mesh'ini taşır. `"north"`: kuzey açısı, `"guides"`:
   yardımcı çizgiler ve akslar. İmar kontrolleri: `taks()`, `kaks()`, `hmax()`, `cekme()`,
-  `brut(kat = "1. Kat")`, `netarea(Mahal "Salon")`, `taban()`.
+  `brut(kat = "1. Kat")`, `netarea(Mahal "Salon")`, `taban()`. `hmax()` binanın en yüksek noktasını (mahya) okur;
+  derste ve çerçevede parselin panelindeki bina yüksekliği ve "uyuyor / aşıyor" da onu (tam araç ve denetim panelinde
+  yönetmeliğin yüksekliği: son tavan döşemesinin üstü).
+- Parselin paneline girilen sınırlar (`recipe.params`, girildiği gibi): `limit(taks) = 0,20`, `limit(kaks) = 0,30`,
+  `limit(hmax) = 9,5` (dersin biriminde), `limit(front) = 5`, `limit(side) = 3`, `limit(rear) = 3`, `limit(kot) = 0,45`
+  (`sınır(...)`, `ön` / `yan` / `arka`, `emsal`, `yükseklik` de olur); iki parselde `limit(taks, Parsel "Ada 12") = 0,20`.
+  Girilmemiş sınır kuralı geçirmez ("girilmedi"); yeni parselin genel çekme değerleri de parselde bir çekme
+  yazılana kadar girilmiş sayılmaz; parsel üç çekme için tek işaret tutar, biri yazılınca (ya da genel değerler
+  onaylanınca) üçü de girilmiş sayılır. `taks() <= parsel` sınır yokken yine geçer ("parselde sınır yok").
+- Kesit (Kesit aracı, kesit çubuğu): `section = y` yönü (`x` | `y` | `plan` yatay kesit | `oblique` eğik | `none` yok;
+  `kesit = ...` de olur; yatay kesit `z`, `h`, `yatay` diye de yazılır), `section(y) = 1 ± 0,05` çubuğun gösterdiği
+  konum (dersin biriminde; sınırın kendisi geçer). `section(plan) = 1,2` yatay kesitin kestiği katın döşemesinden
+  yüksekliğidir (okur o kattayken çubuktaki `h`; kat yoksa z = 0'dan), okur nerede olursa olsun. Plan görünümünün kendi
+  kesiti sayılmaz: plan açıkken arkasında tutulan kesit okunur. Kesit yoksa ya da başka yöndeyse geçmez; kesit taşınınca kendiliğinden yeniden
+  bakılır, sonuç `compu3d:check` ile gider. Varsayılan tolerans: oranlarda 0,005, uzunluklarda 0,01; tolerans da
+  virgülle yazılabilir (`tests/checks-section-limit.test.mjs`, `tests/bench/lessonrules.mjs`).
 - "3d.compu.tr'de aç" sahneyi okurun bıraktığı haliyle, görevle birlikte bağlantının içinde taşır
   (`#x=`, deflate-raw + base64url); kendini yalıtan sayfalarda (COOP) da çalışır.
 - Sayfada en fazla 2 çerçeve yüklü kalır, ekrandakiler de (tarayıcılar aynı anda az sayıda 3B görünüme izin verir;
@@ -777,6 +792,7 @@ node --experimental-websocket 3d/tests/bench/recut.mjs http://localhost:8095   #
 node --experimental-websocket 3d/tests/bench/pdfcheck.mjs /tmp/pdfcheck   # örnek PDF: poppler, gs, Chrome ile piksel karşılaştırma
 node --experimental-websocket 3d/tests/bench/tourcheck.mjs http://localhost:8095   # tanıtım turu: dört boy, TR/EN, açık/koyu, %60 uzun sözde dil, rtl
 node --experimental-websocket 3d/tests/bench/langcheck.mjs http://localhost:8095 /tmp/langcheck   # dil değişince okurun yeri kalıyor mu
+node --experimental-websocket 3d/tests/bench/lessonrules.mjs http://localhost:8095   # kesit ve parsel sınırı kuralları, compu3d:check yoluyla
 node --experimental-websocket 3d/tests/bench/memory.mjs http://localhost:8095   # bellek: araç, ders çerçevesi, altı çerçeveli sayfa
 node --experimental-websocket 3d/tests/bench/glloss.mjs http://localhost:8095   # çizim bağlamı kaybolunca: yeniden çizim, yenileme, çerçeve
 node --experimental-websocket 3d/tests/bench/formulas.mjs http://localhost:8095   # öznitelikler ve formüller: panel, ölçekleme, geri al, dosya, dil

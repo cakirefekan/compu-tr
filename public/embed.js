@@ -16,6 +16,8 @@
  *  With code among the files (.c, .h, .sh, .java) an editor stands above the terminal and Run types
  *  "gcc ... -o prog && ./prog" (or "sh script.sh") into it; data-run: another command for Run,
  *  data-editor="false": no editor.
+ *  A list of the terminal's files (name and size, read only, kept up to date after each command;
+ *  hidden files are not in it) stands at its right, or above it in a narrow frame; data-files="false": none.
  *  data-explain="true" on a Java or C code block (not a terminal): every part of the code explains itself in a tooltip
  *  (on hover, or on tap with a finger), for readers who are new to Java.
  *  data-program="knock=/apps/knock.wasm image=apps/image.wasm" on a terminal block: compiled programs
@@ -108,6 +110,7 @@
       p.editor = el.getAttribute("data-editor") !== "false";
       p.access = access;
       p.ai = el.getAttribute("data-ai") === "true";
+      if (el.getAttribute("data-files") === "false") p.fileList = false;
       p.programs = programsOf(el.getAttribute("data-program") || "");
       p.task = el.getAttribute("data-task") || "";
       p.steps = steps;

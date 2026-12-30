@@ -1,0 +1,152 @@
+<!doctype html>
+<!--
+  DRAFT FOR A LAWYER. Not legal advice. Nothing below is settled; do not publish before these are answered.
+  (Numbers: the pilot legal checklist, section 5, kept outside the repository.)
+  1. Data controller and legal ground for the site's visitors: [VERİ SORUMLUSU], [HUKUKİ SEBEP] (checklist 5.1, 5.2).
+  2. Whether a cookie banner is needed for the browser storage, and whether 5809 art. 51/3 applies (5.9).
+  3. Hosting request logs: whether this short notice is enough, how long they are kept, and whether they are a
+     transfer abroad under KVKK art. 9 (5.9). The period and place of the logs are UNVERIFIED.
+  4. Registry (VERBIS) duty and retention period [SÜRE] (5.3).
+  5. How a visitor applies: [İLETİŞİM] and the application methods (5.7).
+  6. The descriptive use of the IFC and openBIM names (5.10).
+  7. Whether the "no warranty" wording holds (not in the checklist yet).
+  Before publishing, the owner checks: what the hosting provider really records, and that it sets no cookie and adds
+  no script of its own. Fill every [PLACEHOLDER] in both languages.
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>Kullanım şartları ve gizlilik · bim.compu.tr</title>
+<link rel="stylesheet" href="/sartlar/sartlar.css">
+</head>
+<body>
+<nav class="top"><a href="/">← Araca dön</a><a href="/sartlar/en/" hreflang="en" lang="en">English</a></nav>
+<main>
+<h1>Kullanım şartları ve gizlilik</h1>
+<p>Kısaca: hesap yok, hiçbir şey bize gönderilmez, çalışmanız bu tarayıcıda kalır.</p>
+<p class="draft">TASLAK. Bu metni henüz bir avukat okumadı ve hukuki görüş değildir. Köşeli parantezli yerler yayından önce doldurulacaktır.</p>
+<ol class="toc">
+<li><a href="#arac">Bu araç nedir</a></li>
+<li><a href="#hesap">Hesap yok, çerez yok</a></li>
+<li><a href="#tarayici">Tarayıcınızda ne kalır</a></li>
+<li><a href="#barindirma">Barındırma sağlayıcısı ne görür</a></li>
+<li><a href="#kisisel">Kişisel veriler (taslak aydınlatma metni)</a></li>
+<li><a href="#lisanslar">Açık lisanslar ve emeği geçenler</a></li>
+<li><a href="#markalar">Markalar</a></li>
+<li><a href="#garanti">Öğrenme içindir, garanti yoktur</a></li>
+<li><a href="#degisiklik">Değişiklikler ve yürürlük</a></li>
+<li><a href="#iletisim">İletişim</a></li>
+</ol>
+
+<section id="arac">
+<h2>Bu araç nedir</h2>
+<p>BIM öğrenmek için yapılmış, tarayıcıda çalışan bir araçtır. Duvar, kapı, kat, pafta ve IFC gibi temel işleri
+deneyerek öğrenirsiniz.</p>
+<p>Modelleriniz ve indirdiğiniz dosyalar (proje dosyası, IFC, PDF) sizindir. Dosyalar kendi tarayıcınızda üretilir.</p>
+</section>
+
+<section id="hesap">
+<h2>Hesap yok, çerez yok</h2>
+<p>Üye olmazsınız, parola girmezsiniz. Aracın kendisi çerez kullanmaz.</p>
+<p>Hiçbir şey bize gönderilmez; çalışmanız yalnızca bu tarayıcıda kalır. Bir dosyayı indirip başkasına verirseniz o
+dosya artık sizin paylaştığınız yerdedir.</p>
+</section>
+
+<section id="tarayici">
+<h2>Tarayıcınızda ne kalır</h2>
+<p>Araç, tarayıcınızın yerel deposuna (localStorage) şunları yazar:</p>
+<dl>
+<dt><code>compu-bim:autosave</code></dt><dd>Üzerinde çalıştığınız proje. Her değişiklikten sonra kendiliğinden kaydedilir.</dd>
+<dt><code>compu-bim:autosave:unreadable</code></dt><dd>Kayıtlı proje açılamazsa, kaybolmasın diye ayrılan kopyası.</dd>
+<dt><code>compu-bim:lang</code></dt><dd>Seçtiğiniz dil.</dd>
+<dt><code>compu-bim:card</code></dt><dd>Başlangıç kartını daha önce gördüğünüz bilgisi.</dd>
+<dt><code>compu-bim-pilot-taslak</code></dt><dd>Yalnızca pilot geri bildirim formunu doldurursanız: formdaki yanıtlarınızın taslağı.</dd>
+</dl>
+<p>Proje bilgisine yazdığınız adlar proje dosyasında da durur. Dosyayı paylaşmadan önce bakın.</p>
+<h3>Nasıl silinir</h3>
+<ul>
+<li><b>Araçta:</b> Dosya menüsü ya da Yardım (?) › <b>Kayıtlı çalışmayı sil</b>. Onay ister; ilk dört kaydı siler.
+Araç başka sekmelerde açıksa önce onları kapatın.</li>
+<li><b>Pilot formunda:</b> <b>Verilerimi sil</b> düğmesi form taslağını siler.</li>
+<li><b>Tarayıcıda:</b> ayarlardan bu sitenin verilerini silin. Beş kayıt da gider.</li>
+</ul>
+<p>Silmeden önce saklamak isterseniz Dosya › Dosyaya kaydet'i kullanın.</p>
+</section>
+
+<section id="barindirma">
+<h2>Barındırma sağlayıcısı ne görür</h2>
+<p>Her web sitesinde olduğu gibi, sayfayı açtığınızda barındırma sağlayıcısına ([BARINDIRMA SAĞLAYICISI]) sıradan
+istek bilgileri ulaşır: IP adresiniz, zaman ve istenen adres.</p>
+<p>Çizimleriniz ve dosyalarınız bu isteklerle gönderilmez.</p>
+<p>Bu kayıtların tutulma süresi: [SÜRE].</p>
+</section>
+
+<section id="kisisel">
+<h2>Kişisel veriler (taslak aydınlatma metni)</h2>
+<p>Bu bölüm siteyi ziyaret edenler içindir (6698 sayılı Kanun, m.10).</p>
+<dl>
+<dt>Veri sorumlusu</dt><dd>[VERİ SORUMLUSU], [İLETİŞİM]</dd>
+<dt>Hangi veri</dt><dd>Yukarıdaki istek bilgileri.</dd>
+<dt>Amaç</dt><dd>Sayfaları size ulaştırmak; sitenin çalışmasını ve güvenliğini sağlamak.</dd>
+<dt>Nasıl toplanır</dt><dd>Otomatik yollarla, sayfayı açtığınızda.</dd>
+<dt>Hukuki sebep</dt><dd>[HUKUKİ SEBEP]</dd>
+<dt>Kime aktarılır</dt><dd>Barındırma hizmeti veren [BARINDIRMA SAĞLAYICISI]. Yurt dışına aktarım olup olmadığı yayından önce yazılacaktır.</dd>
+<dt>Saklama süresi</dt><dd>[SÜRE]</dd>
+</dl>
+<h3>Haklarınız (m.11)</h3>
+<p>Veri sorumlusuna başvurarak kendinizle ilgili:</p>
+<ul>
+<li>verinizin işlenip işlenmediğini öğrenebilir, işlenmişse bilgi isteyebilirsiniz;</li>
+<li>işlenme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenebilirsiniz;</li>
+<li>yurt içinde ya da yurt dışında aktarıldığı üçüncü kişileri bilebilirsiniz;</li>
+<li>eksik ya da yanlışsa düzeltilmesini, m.7'deki şartlarla silinmesini ya da yok edilmesini isteyebilirsiniz;</li>
+<li>düzeltme ve silmenin, verinin aktarıldığı kişilere bildirilmesini isteyebilirsiniz;</li>
+<li>yalnızca otomatik analizle aleyhinize çıkan bir sonuca itiraz edebilirsiniz;</li>
+<li>kanuna aykırı işleme yüzünden zarara uğrarsanız giderilmesini isteyebilirsiniz.</li>
+</ul>
+<h3>Nasıl başvurulur</h3>
+<p>Yazılı olarak ya da Kurulun belirlediği diğer yöntemlerle: [İLETİŞİM]. Başvuru en geç otuz gün içinde, kural olarak
+ücretsiz sonuçlandırılır. İşlem ayrıca bir maliyet gerektirirse Kurulun tarifesindeki ücret alınabilir.</p>
+<p>Başvurunuz reddedilir, yanıt yetersiz kalır ya da süresinde yanıt gelmezse Kişisel Verileri Koruma Kuruluna şikâyet
+edebilirsiniz: yanıtı öğrendiğiniz günden itibaren otuz, her durumda başvurudan itibaren altmış gün içinde.</p>
+</section>
+
+<section id="lisanslar">
+<h2>Açık lisanslar ve emeği geçenler</h2>
+<p>Araç açık kaynaktır. Kullandığı kod ve yazı tipleri, lisans metinleri ve depodaki açık deneme dosyalarının
+lisansları <a href="/licenses/">Lisanslar ve kaynak kodu</a> sayfasındadır.</p>
+<p>O deneme dosyaları yalnızca testler için depoda durur; araçla birlikte gönderilmez.</p>
+</section>
+
+<section id="markalar">
+<h2>Markalar</h2>
+<p>buildingSMART, IFC ve openBIM, buildingSMART'ın adları ve markalarıdır. Burada yalnızca bir dosya biçimini ve bir
+çalışma yaklaşımını anlatmak için geçerler.</p>
+<p>Bu araç buildingSMART'ın bir ürünü değildir; onun onayını ya da sertifikasını taşımaz.</p>
+</section>
+
+<section id="garanti">
+<h2>Öğrenme içindir, garanti yoktur</h2>
+<p>Araç olduğu gibi sunulur. Hatasız ya da kesintisiz çalışacağına dair söz vermiyoruz.</p>
+<p>Ürettiğiniz dosyalar bir öğrenme aracında yapılmıştır. Uygulama, yapım ya da resmi başvuru için kullanmadan önce
+bir uzmana denetletin.</p>
+<p>Önemli çalışmanızı dosyaya da kaydedin: tarayıcı verileri silinirse kayıt geri gelmez.</p>
+</section>
+
+<section id="degisiklik">
+<h2>Değişiklikler ve yürürlük</h2>
+<p>Araç değiştikçe bu sayfa da güncellenir.</p>
+<p>Yürürlük tarihi: [YÜRÜRLÜK TARİHİ]</p>
+</section>
+
+<section id="iletisim">
+<h2>İletişim</h2>
+<p>Sorularınız ve başvurularınız için: [İLETİŞİM]</p>
+</section>
+</main>
+</body>
+</html>

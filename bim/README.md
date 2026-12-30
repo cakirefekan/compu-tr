@@ -166,6 +166,7 @@ node --experimental-websocket bim/tests/bench/editing.mjs [http://localhost:PORT
 node --experimental-websocket bim/tests/bench/objectives.mjs [http://localhost:PORT] [resim klasörü]
 node --experimental-websocket bim/tests/bench/lessons-b.mjs [http://localhost:PORT] [resim klasörü]
 node --experimental-websocket bim/tests/bench/close.mjs [http://localhost:PORT] [resim klasörü]
+node --experimental-websocket bim/tests/bench/privacy.mjs [http://localhost:PORT] [resim klasörü]   # şartlar ve gizlilik (public/sartlar), Kayıtlı çalışmayı sil
 ```
 
 `smoke.mjs` arayüzden iki katlı küçük bir model kurar, duvar tipinin kalınlığını değiştirip bütün örneklerin

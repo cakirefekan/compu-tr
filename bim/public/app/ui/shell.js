@@ -14,13 +14,15 @@
 // closed menu through it before they click inside).
 import { h, $, $$ } from "./dom.js";
 import { S } from "./state.js";
-import { t } from "../i18n.js";
+import { t, lang } from "../i18n.js";
 import { withTerm } from "../terms.js";
 import { TOOLS } from "../tools.js";
 import { GROUPS, RAIL, register, byId, commands, search, labelOf, text, run } from "./commands.js";
 
 let C = null;
-const CARD = "compu-bim:card";
+export const CARD = "compu-bim:card";
+// the terms and privacy page in the tool's language
+export const termsHref = () => (lang() === "en" ? "/sartlar/en/" : "/sartlar/");
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 const app = () => $("#app");
 export const narrow = () => innerWidth <= 1100;
@@ -191,7 +193,7 @@ export function openCard() {
       way("", "blank", t("shell.card.blank"), t("shell.card.blank.sub"), () => run("help.blank")),
       way("", "levels", t("shell.card.levels"), t("shell.card.levels.sub"), () => run("file.levels"))),
     h("div", { class: "foot" }, h("span", {}, t("shell.card.first") + " ", h("button", { type: "button", class: "link", "data-act": "card-tour", onclick: go(startTour) }, t("shell.card.tour"))),
-      h("span", {}, h("button", { type: "button", class: "link", onclick: go(() => run("help.keys")) }, t("shell.help.keys")), " · ", h("a", { href: "/licenses/" }, t("ui.licences")))));
+      h("span", {}, h("button", { type: "button", class: "link", onclick: go(() => run("help.keys")) }, t("shell.help.keys")), " · ", h("a", { href: "/licenses/" }, t("ui.licences")), " · ", h("a", { href: termsHref(), "data-terms": "" }, t("shell.terms")))));
   card.hidden = false;
   store.set(CARD, "seen");
   card.querySelector(".ways .first").focus({ preventScroll: true });

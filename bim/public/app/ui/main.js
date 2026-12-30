@@ -51,7 +51,7 @@ import { openStates } from "./statesdialog.js";
 import { openCapstone } from "./capstone.js";
 import { openSheet, activate, deactivate } from "./state.js";
 // the shell (tasarim.md)
-import { installShell, renderShell, updateSlot, renderHooks, keyHooks, openPop, closePops, anyPop, setWork, openAll, closeAll, openPalette, closePalette, paletteOpen, openCard, closeCard, cardOpen, firstVisit, startTour, tourOpen, endTour, toast, railItems, setPanel, narrow } from "./shell.js";
+import { installShell, renderShell, updateSlot, renderHooks, keyHooks, openPop, closePops, anyPop, setWork, openAll, closeAll, openPalette, closePalette, paletteOpen, openCard, closeCard, cardOpen, firstVisit, startTour, tourOpen, endTour, toast, railItems, setPanel, narrow, CARD, termsHref } from "./shell.js";
 import { register, provide, run, RAIL, commands } from "./commands.js";
 import { sampleHouse } from "./sample.js";
 import { installSelbar, LETTERS } from "./selbar.js";
@@ -61,6 +61,8 @@ import { openIfcView, openThisProject, chooseFile as chooseIfc, installIfcView, 
 import { openPortfolio, isOpen as portfolioOpen, current as portfolioCurrent, addText as portfolioAdd, make as portfolioMake } from "./portfolio.js";
 
 const SAVE = "compu-bim:autosave", LANG = "compu-bim:lang";
+// every key the tool writes, for "Delete saved work" (the pilot form keeps its own draft and its own delete button)
+const STORED = [SAVE, SAVE + ":unreadable", LANG, CARD];
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
 
 // ---- the language
@@ -108,6 +110,7 @@ function texts() {
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll("[data-t-title]")) { el.title = t(el.dataset.tTitle); el.setAttribute("aria-label", el.title); }
   for (const b of document.querySelectorAll("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang()));
+  for (const a of document.querySelectorAll("[data-terms]")) a.href = termsHref();
   $("#lang-btn").textContent = lang().toUpperCase();
   if (/Mac|iPhone|iPad/.test(navigator.platform)) $("#search-kbd").textContent = "⌘K";
 }
@@ -230,11 +233,12 @@ function status() {
 // the save state in the top bar: saving…, saved, not saved
 function saved(state) {
   const el = $("#saved"); el.dataset.state = state;
-  $("#saved-text").textContent = t(state === "busy" ? "shell.saving" : state === "bad" ? "shell.notSaved" : "shell.saved");
+  $("#saved-text").textContent = t(state === "busy" ? "shell.saving" : state === "bad" ? "shell.notSaved" : state === "gone" ? "shell.store.gone" : "shell.saved");
   el.title = t("shell.saved.title");
 }
-let saveTimer = null;
+let saveTimer = null, holdSave = false;
 function autosave() {
+  if (holdSave) return;
   clearTimeout(saveTimer); saved("busy");
   // (a project that would not open again is not written over the last one that would: review P1)
   saveTimer = setTimeout(() => {
@@ -243,6 +247,19 @@ function autosave() {
     if (!store.set(SAVE, text)) { saved("bad"); notify(t("ui.saveFailed"), "error"); return; }
     saved("ok");
   }, 1000);
+}
+// Delete saved work: asked first; the open project gives way to an empty one (no undo back to it) and nothing is
+// written again until the next change
+function clearStored() {
+  if (!confirm(t("shell.store.ask"))) return;
+  closeCard();
+  clearTimeout(saveTimer);
+  holdSave = true;
+  S.clip = null; load(M.createProject({ lang: lang() }));
+  holdSave = false;
+  for (const k of STORED) try { localStorage.removeItem(k); } catch { /* storage off: nothing was kept */ }
+  saved("gone");
+  notify(t("shell.store.done"));
 }
 // ---- the 3D view: in the drawing area while a 3D tab is active, else in the 3D window when it is open, else not drawn
 S.pip = false;
@@ -359,6 +376,7 @@ C("file.portfolio", "file", "pf.cmd", () => openPortfolio(), { desc: "pf.cmd.des
 C("file.info", "file", "shell.file.info", () => openProjectInfo(), { desc: "shell.d.file.info", where: "shell.where.file", old: ["ui.sh.projectInfo"] });
 C("file.levels", "file", "shell.file.levels", () => openLevels(), { desc: "shell.d.file.levels", where: "shell.where.file", old: ["ui.levelsGrids"] });
 C("file.revisions", "file", "shell.file.revisions", () => openRevisions(), { desc: "shell.d.file.revisions", where: "shell.where.file", old: ["ui.sh.revisions"] });
+C("file.clearStored", "file", "shell.store.clear", () => clearStored(), { desc: "shell.d.store.clear", where: "shell.where.file", old: ["gizlilik", "privacy", "localStorage"] });
 C("file.lang", "file", "shell.file.lang", () => switchLang(lang() === "tr" ? "en" : "tr"), { desc: "shell.d.file.lang", where: "shell.where.top", old: ["language", "dil"] });
 // views
 const dupView = () => { const out = attempt(q => VM.duplicateView(q, S.view, "plain")); if (out) openView(out[1]); };
@@ -404,6 +422,7 @@ C("help.lessons", "help", "shell.help.lessons", () => openLessons(), { where: "s
 C("help.capstone", "help", "shell.cmd.capstone", () => openCapstone(), { where: "shell.where.help", desc: "shell.d.capstone", old: ["bitirme", "capstone", "brif", "brief", "rubrik", "rubric", "teslim", "deliverable", "kanıt", "evidence"] });
 C("help.card", "help", "shell.help.card", () => openCard(), { where: "shell.where.help", desc: "shell.d.card" });
 C("help.licences", "help", "ui.licences", () => { location.href = "/licenses/"; }, { desc: "shell.d.help.licences", where: "shell.where.help" });
+C("help.terms", "help", "shell.terms", () => { location.href = termsHref(); }, { desc: "shell.d.terms", where: "shell.where.help", old: ["gizlilik", "privacy", "KVKK"] });
 // (lesson 01: its project, then its first step in the status line until the project changes; review P15)
 C("help.lesson01", "help", "shell.card.l01", () => { const q = M.createProject({ name: t("shell.l01.name"), lang: lang() }); replace({ ...q, units: { ...q.units, length: "cm" } }); fitAll(); notify(t("shell.l01.done")); lessonStep = "shell.l01.step"; status(); openLevels(); }, { where: "shell.where.help", desc: "shell.card.l01.sub" });
 C("help.blank", "help", "shell.card.blank", () => { replace(M.createProject({ lang: lang() })); fitAll(); useTool("wall"); }, { where: "shell.where.help", desc: "shell.card.blank.sub", hiddenInAll: true });

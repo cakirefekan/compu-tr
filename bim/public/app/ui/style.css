@@ -179,6 +179,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 .pmenu .mi:disabled { color: var(--muted2); cursor: default; }
 .pmenu .mi > span:first-child { flex: 1; } .pmenu .mi small { display: block; color: var(--muted); font-size: 12px; }
 .pmenu .mh { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 8px 4px; }
+.pmenu .menu-note { margin: 0; padding: 4px 8px; font-size: 12px; color: var(--muted); max-width: 260px; }
 .pmenu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 .pmenu .mi.on { color: var(--accent-ink); font-weight: 600; }
 .lang-row .segm { display: inline-flex; }

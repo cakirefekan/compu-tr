@@ -8,8 +8,11 @@ import { uniqueName, pointsOf, storeyOf, withAll, worldMesh } from "./scene.js";
 import * as M from "../core/mesh.js";
 import * as AR from "./areas.js";
 import { fileSlug } from "../core/zip.js";
+import * as I from "./i18n-live.js";
 
 export const css = true;
+// it follows a change of the language in place (i18n-live.js, docs/live-language.md)
+export const live = true;
 export const WORDS = {
   tr: {
     title: "Listeler", tip: "Mahal, kapı ve pencere listeleri, metraj: modelden okunur, CSV olarak iner.", tabs: "Listeler",
@@ -96,18 +99,20 @@ export function areaCSV(t, lang = "tr") {
 }
 
 export function mount(ctx) {
-  const { ed, ui, esc, dock } = ctx, w = WORDS[ui] || WORDS.tr, low = (x) => String(x).toLocaleLowerCase(ui);
+  // (the words of the language now: ctx.ui and w read it when they are drawn)
+  const { ed, esc, dock } = ctx, w = I.live(WORDS), low = (x) => String(x).toLocaleLowerCase(ctx.ui);
   let el = null, tab = "rooms", storey = "", query = "", wide = false, now = null, stale = true, turn = 0, timer = 0, busyTimer = 0, failed = false;
   const open = new Set(["concrete"]), $ = (q) => el.querySelector(q), shownNow = () => el && dock.current === "lists";
 
   // ---------- the panel ----------
   function build(body) {
     el = body; el.classList.add("c3-lst");
-    el.innerHTML = `<div class="c3-lst-tabs" role="tablist" aria-label="${esc(w.tabs)}">${TABS.map(t => `<button type="button" role="tab" id="c3-lst-t-${t}" data-lst-tab="${t}" aria-controls="c3-lst-table">${esc(w["t_" + t])}</button>`).join("")}</div>
-      <div class="c3-lst-find"><select data-lst="storey" aria-label="${esc(w.storey)}"></select><input data-lst="find" type="search" placeholder="${esc(w.search)}" aria-label="${esc(w.search_in)}"><button type="button" class="c3-mini" data-lst="wide" aria-pressed="false">${esc(w.wide)}</button></div>
+    // (marked: the words are put in again when the language changes, i18n-live.js)
+    el.innerHTML = `<div class="c3-lst-tabs" role="tablist" aria-label="${esc(w.tabs)}" data-t-aria="lists:tabs">${TABS.map(t => `<button type="button" role="tab" id="c3-lst-t-${t}" data-lst-tab="${t}" aria-controls="c3-lst-table" data-t="lists:t_${t}">${esc(w["t_" + t])}</button>`).join("")}</div>
+      <div class="c3-lst-find"><select data-lst="storey" aria-label="${esc(w.storey)}" data-t-aria="lists:storey"></select><input data-lst="find" type="search" placeholder="${esc(w.search)}" aria-label="${esc(w.search_in)}" data-t-placeholder="lists:search" data-t-aria="lists:search_in"><button type="button" class="c3-mini" data-lst="wide" aria-pressed="false">${esc(w.wide)}</button></div>
       <p class="c3-lst-say" role="status" hidden></p>
       <div class="c3-lst-more"><div class="c3-lst-scroll" id="c3-lst-table" role="tabpanel" tabindex="-1"></div><button type="button" class="c3-lst-side" data-lst="side" hidden></button></div>
-      <div class="c3-lst-out"><button type="button" class="c3-lst-go" data-lst="csv" data-tipraw="${esc(w.csv_tip)}">${esc(w.csv)}</button><button type="button" class="c3-mini" data-lst="copy" data-tipraw="${esc(w.copy_tip)}">${esc(w.copy)}</button><button type="button" class="c3-mini" data-lst="sheet" data-tipraw="${esc(w.sheet_tip)}" hidden>${esc(w.sheet)}</button></div>`;
+      <div class="c3-lst-out"><button type="button" class="c3-lst-go" data-lst="csv" data-tipraw="${esc(w.csv_tip)}" data-t="lists:csv" data-t-tipraw="lists:csv_tip">${esc(w.csv)}</button><button type="button" class="c3-mini" data-lst="copy" data-tipraw="${esc(w.copy_tip)}" data-t="lists:copy" data-t-tipraw="lists:copy_tip">${esc(w.copy)}</button><button type="button" class="c3-mini" data-lst="sheet" data-tipraw="${esc(w.sheet_tip)}" data-t="lists:sheet" data-t-tipraw="lists:sheet_tip" hidden>${esc(w.sheet)}</button></div>`;
     el.addEventListener("click", onClick); el.addEventListener("keydown", onKey); el.addEventListener("change", onChange);
     $(".c3-lst-scroll").addEventListener("scroll", sideways, { passive: true }); new ResizeObserver(sideways).observe($(".c3-lst-scroll"));
     $("[data-lst=find]").addEventListener("input", (e) => { query = e.target.value.trim(); draw(); });
@@ -119,7 +124,8 @@ export function mount(ctx) {
     const box = $(".c3-lst-scroll"), end = box.getBoundingClientRect().right, n = [...box.querySelectorAll("thead th")].filter(h => h.getBoundingClientRect().right > end + 4).length, b = $("[data-lst=side]");
     $(".c3-lst-more").classList.toggle("more", n > 0); b.hidden = !n; b.textContent = w.side.replace("{n}", n) + " →";
   }
-  const say = (text, bad) => { const p = $(".c3-lst-say"); p.hidden = !text; p.textContent = text || ""; p.classList.toggle("bad", !!bad); };
+  let said = "";
+  const say = (k, bad) => { said = k || ""; const p = $(".c3-lst-say"); p.hidden = !k; p.textContent = k ? w[k] : ""; p.classList.toggle("bad", !!bad); };
   const typing = () => { const a = document.activeElement; return !!a && el.contains(a) && a.matches("[data-lst-edit]") && a.value !== a.defaultValue; };
   function later(ms = 200) { stale = true; if (!shownNow()) return; clearTimeout(timer); timer = setTimeout(refresh, ms); }
   async function refresh() {
@@ -127,11 +133,11 @@ export function mount(ctx) {
     if (ed.dragging || ed.settling || typing()) { clearTimeout(timer); timer = setTimeout(refresh, 250); return; }
     stale = false; const mine = ++turn, id = tab;
     // (only a wait worth telling is told: the first reading of the quantities, which loads the geometry engine)
-    clearTimeout(busyTimer); busyTimer = setTimeout(() => { if (mine === turn) say(w.busy); }, 150);
-    let t = null; failed = false;
-    try { if (id === "areas") t = await areaTable(ed.scene, ui); else { if (id !== "quantities") S.keepMarks(ed, ui); stale = false; [t] = await S.tables(ed.scene, ui, { only: [id] }); } } catch (e) { console.error("lists", e); failed = true; }
+    clearTimeout(busyTimer); busyTimer = setTimeout(() => { if (mine === turn) say("busy"); }, 150);
+    let t = null; failed = false; const L = ctx.ui;
+    try { if (id === "areas") t = await areaTable(ed.scene, L); else { if (id !== "quantities") S.keepMarks(ed, L); stale = false; [t] = await S.tables(ed.scene, L, { only: [id] }); } if (t) t.lang = L; } catch (e) { console.error("lists", e); failed = true; }
     if (mine !== turn) return;
-    clearTimeout(busyTimer); say(failed ? w.failed : "", failed);
+    clearTimeout(busyTimer); say(failed ? "failed" : "", failed);
     now = t; draw();
     // (changed while it was being read: once more)
     if (stale) later();
@@ -145,7 +151,7 @@ export function mount(ctx) {
     for (const b of el.querySelectorAll("[data-lst-tab]")) { const on = b.dataset.lstTab === tab; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on) $(".c3-lst-scroll").setAttribute("aria-labelledby", b.id); }
     const sts = ed.scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0)), sel = $("[data-lst=storey]");
     if (!sts.some(s => s.id === storey)) storey = "";
-    sel.innerHTML = `<option value="">${esc(S.WORDS[ui].all)}</option>` + sts.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""); sel.value = storey; sel.hidden = sts.length < 2 || tab === "areas";
+    sel.innerHTML = `<option value="">${esc(S.WORDS[ctx.ui].all)}</option>` + sts.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""); sel.value = storey; sel.hidden = sts.length < 2 || tab === "areas";
     $("[data-lst=sheet]").hidden = !dock.has("sheets");
     // (the area table is the whole building's: nothing to search; it widens like the others)
     $("[data-lst=find]").hidden = tab === "areas";
@@ -202,7 +208,7 @@ export function mount(ctx) {
   }
   // the elevations all at one scale: 2,40 m is 52 px
   const picture = (d) => (d ? `<svg viewBox="-14 -4 ${d.w + 28} ${d.h + 8}" width="${Math.round((d.w + 28) * 0.21)}" height="${Math.round((d.h + 8) * 0.21)}" aria-hidden="true">${d.body}</svg>` : "");
-  const amount = (list) => [...new Set(list.map(r => r.unit))].map(u => { const same = list.filter(r => r.unit === u), q = same.reduce((a, r) => a + r.values[2], 0), whole = same.every(r => Number.isInteger(r.values[2])) && !/^m/.test(u); return (same.some(r => r.approx) ? "≈ " : "") + (whole ? String(q) : S.fmt(q, ui)) + " " + u; }).join(" · ");
+  const amount = (list) => [...new Set(list.map(r => r.unit))].map(u => { const same = list.filter(r => r.unit === u), q = same.reduce((a, r) => a + r.values[2], 0), whole = same.every(r => Number.isInteger(r.values[2])) && !/^m/.test(u); return (same.some(r => r.approx) ? "≈ " : "") + (whole ? String(q) : S.fmt(q, ctx.ui)) + " " + u; }).join(" · ");
   function metraj() {
     const trades = [...new Set(now.rows.map(r => r.trade))], cols = now.cols;
     let body = "";
@@ -287,7 +293,7 @@ export function mount(ctx) {
       const o = ed.scene.objects.find(x => x.id === r.ids[0]); if (!v || !o || v === o.name) { t.value = t.defaultValue; return; }
       t.defaultValue = t.value; ed.edit(o.id, (x) => { x.name = uniqueName(ed.scene.objects.filter(y => y !== x), v.slice(0, 60)); }); return;
     }
-    const why = t.dataset.lstEdit === "no" ? S.setRoomMark(ed, r.ids[0], v, ui) : S.setMark(ed, r.key, v, ui);
+    const why = t.dataset.lstEdit === "no" ? S.setRoomMark(ed, r.ids[0], v, ctx.ui) : S.setMark(ed, r.key, v, ctx.ui);
     if (why) { ctx.toast(w[why], true); t.value = t.defaultValue; return; }
     t.defaultValue = t.value; ctx.drawProps(true); later(0);
   }
@@ -295,13 +301,13 @@ export function mount(ctx) {
     wide = on; const b = $("[data-lst=wide]"); b.setAttribute("aria-pressed", String(on)); b.textContent = on ? w.narrow : w.wide;
     el.closest(".c3-dock").classList.toggle("c3-lst-wide", on && shownNow());
   }
-  const fileName = () => (slug(ed.scene.doc?.project?.name || ctx.project?.current?.name) || ctx.fileBase()) + "_" + FILES[ui][tab] + ".csv";
-  function save() { if (!now) return; const f = fileName(); ctx.download(new Blob([now.id === "areas" ? areaCSV(now, ui) : S.toCSV(now, ui, { storeyId: storey || null })], { type: "text/csv;charset=utf-8" }), f); say2(f); }
+  const fileName = () => (slug(ed.scene.doc?.project?.name || ctx.project?.current?.name) || ctx.fileBase()) + "_" + FILES[now?.lang || ctx.ui][tab] + ".csv";
+  function save() { if (!now) return; const f = fileName(); const L = now.lang || ctx.ui; ctx.download(new Blob([now.id === "areas" ? areaCSV(now, L) : S.toCSV(now, L, { storeyId: storey || null })], { type: "text/csv;charset=utf-8" }), f); say2(f); }
   // a file went out: said, with its name (the shell's toast; neutral)
-  const say2 = (f) => { const t = (ui === "en" ? "Downloaded: " : "İndirildi: ") + f; if (/tone/.test(String(ctx.toast))) ctx.toast(t, { tone: "ok" }); else ctx.toast(t); };
+  const say2 = (f) => { const t = (ctx.ui === "en" ? "Downloaded: " : "İndirildi: ") + f; if (/tone/.test(String(ctx.toast))) ctx.toast(t, { tone: "ok" }); else ctx.toast(t); };
   async function copy() {
     if (!now) return;
-    const text = now.id === "areas" ? areaCSV(now, ui).replace(/^\ufeff/, "").replace(ui === "en" ? /,/g : /;/g, "\t") : S.toText(now, ui, { sep: "\t", storeyId: storey || null });
+    const L = now.lang || ctx.ui, text = now.id === "areas" ? areaCSV(now, L).replace(/^\ufeff/, "").replace(L === "en" ? /,/g : /;/g, "\t") : S.toText(now, L, { sep: "\t", storeyId: storey || null });
     try { await navigator.clipboard.writeText(text); ctx.toast(w.copied); }
     catch {
       // (without the clipboard's permission: a hidden field, the old way)
@@ -310,7 +316,7 @@ export function mount(ctx) {
     }
   }
   async function toSheet() {
-    try { S.keepMarks(ed, ui); const m = await import("./sheets.js"); await m.addSheet(ctx, { type: "table", ref: tab }); ctx.toast(w.sheeted); }
+    try { S.keepMarks(ed, ctx.ui); const m = await import("./sheets.js"); await m.addSheet(ctx, { type: "table", ref: tab }); ctx.toast(w.sheeted); }
     catch (e) { console.error("lists: sheet", e); ctx.toast(w.sheet_no, true); }
   }
 
@@ -323,14 +329,26 @@ export function mount(ctx) {
   ctx.lists = { open: show };
   // (over a reload of the page: the list that was open, its storey)
   ctx.keep?.("lists", { get: () => ({ tab, storey }), set(x) { if (TABS.includes(x?.tab)) tab = x.tab; if (typeof x?.storey === "string" && (!x.storey || ed.scene.objects.some(o => o.id === x.storey))) storey = x.storey; } });
+  // ---------- the language changed (i18n-live.js) ----------
+  // The marked words go in again; the tables are read again in the new words (their cells carry them) and drawn
+  // with what they keep: the tab, the storey, the search, the open trades, the scroll, the row with the focus. A
+  // field being typed in keeps its row as after any change: the table waits until it is left.
+  I.addTable("lists", WORDS);
+  ctx.onLang?.(() => {
+    dock.retitle("lists", { title: w.title, tip: w.tip });
+    if (!el) return;
+    I.apply(el); $("[data-lst=wide]").textContent = wide ? w.narrow : w.wide; sideways();
+    if (said) say(said, said === "failed");
+    if (shownNow()) { drawTabs(); later(0); } else stale = true;
+  }, { order: I.ORDER.panel });
   ctx.root.addEventListener("click", (e) => { const b = e.target.closest("[data-lst-open]"); if (b) show(b.dataset.lstOpen || tab); });
-  for (const t of TABS) ctx.commands.push({ id: "lists_" + t, title: w.cmd.replace("{t}", w["t_" + t]), group: w.group, when: () => !ctx.lesson, run: () => show(t) });
+  for (const t of TABS) ctx.commands.push({ id: "lists_" + t, get title() { return w.cmd.replace("{t}", w["t_" + t]); }, get group() { return w.group; }, when: () => !ctx.lesson, run: () => show(t) });
 
   // ---------- the mark of the door, window or room that is selected ----------
   ctx.sections.push({
     when: (o) => !!o && !!KIND[o.kind] && !ctx.lesson && !isHidden(ed.scene, o),
     html(o) {
-      const all = S.marks(ed.scene, ui), m = all.get(o.id); if (!m) return "";
+      const all = S.marks(ed.scene, ctx.ui), m = all.get(o.id); if (!m) return "";
       const n = o.kind === "room" ? 0 : [...all.values()].filter(x => x === m).length;
       return `<p class="c3-lst-mark"><span>${esc(o.kind === "room" ? w.no : w.mark)}</span><b>${esc(m)}</b>${n > 1 ? `<small>${esc(w.same.replace("{n}", n))}</small>` : ""}<button type="button" class="c3-mini" data-lst-open="${KIND[o.kind]}">${esc(w.in_list)}</button></p>`;
     },

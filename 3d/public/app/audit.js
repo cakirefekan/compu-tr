@@ -14,10 +14,13 @@ import * as SC from "./scene.js";
 import * as K from "./kinds.js";
 import { fileSlug } from "../core/zip.js";
 import { say } from "./context.js";
+import * as I from "./i18n-live.js";
 // the check list's PDF: "iki-katli-ev_denetim-listesi.pdf"
 export const listFile = (project, printed) => `${fileSlug(project)}_${fileSlug(printed, "liste")}.pdf`;
 
 export const css = true;
+// it follows a change of the language in place (i18n-live.js, docs/live-language.md)
+export const live = true;
 export const WORDS = {
   tr: {
     title: "Denetim", tip: "Projeyi imar, mahal, merdiven, kapı, korkuluk ve taşıyıcı kurallarına göre denetler; satıra tıklayınca eleman modelde gösterilir.",
@@ -61,9 +64,10 @@ const MARK = { engel: '<path d="M8 1.5h0l6.5 6.5L8 14.5 1.5 8z"/><path class="k"
 const mark = (l) => `<svg class="c3-aud-m" data-l="${l}" viewBox="0 0 16 16" aria-hidden="true">${MARK[l]}</svg>`;
 
 export function mount(ctx) {
-  const { ed, esc, ui, dock } = ctx, w = WORDS[ui] || WORDS.tr, qw = Q.WORDS[ui] || Q.WORDS.tr;
+  // (the words of the language now: ctx.ui and these read it when they are drawn)
+  const { ed, esc, dock } = ctx, w = I.live(WORDS), qw = I.live(Q.WORDS);
   const by = (id) => ed.scene.objects.find(o => o.id === id), plotOf = () => ed.scene.objects.find(o => o.kind === "parcel" && o.recipe);
-  const m2 = (cm2) => ctx.areaText(cm2), m = (cm) => { const x = (cm / 100).toFixed(2); return (ui === "tr" ? x.replace(".", ",") : x) + " m"; }, nr = (x) => U.show(x, "cm", ui, 2);
+  const m2 = (cm2) => ctx.areaText(cm2), m = (cm) => { const x = (cm / 100).toFixed(2); return (ctx.ui === "tr" ? x.replace(".", ",") : x) + " m"; }, nr = (x) => U.show(x, "cm", ctx.ui, 2);
   let printing = false, last = null, body = null, storey = "", group = "", level = "", timer = 0, lastRun = 0, asking = null, at = "";
   const doc = () => { const d = ed.scene.doc?.audit; return d && typeof d === "object" && !Array.isArray(d) ? d : {}; };
   const accepted = () => (Array.isArray(doc().accepted) ? doc().accepted.filter(x => x && typeof x === "object" && typeof x.rule === "string") : []);
@@ -85,7 +89,7 @@ export function mount(ctx) {
     try { await ed.cutReady?.(); } catch { }
     if (ed.dragging) { later(); return; }   // (a drag began while the engine loaded)
     let structure = null; try { structure = ed.checkStructure(true); } catch (e) { console.error("audit: structure", e); }
-    last = Q.check(ed.scene, { lang: ui, structure }); lastRun = performance.now();
+    last = Q.check(ed.scene, { lang: ctx.ui, structure }); last.lang = ctx.ui; lastRun = performance.now();
     for (const f of last.failed) console.error("audit: rule " + f.rule, f.error);
     // (nothing against a rule and nothing to look at: a tick, which the shell shows when it knows the tone)
     const c = last.counts; dock.badge("audit", c.engel ? String(c.engel) : c.uyari ? String(c.uyari) : last.frame && !c.veri ? "✓" : "", c.engel ? "bad" : c.uyari ? "warn" : "ok");
@@ -125,23 +129,23 @@ export function mount(ctx) {
   function imarHtml(im) {
     if (!im) return "";
     const p = by(im.parcelId)?.recipe?.params || {}, unit = ed.unit, outline = AR.parcelOutline(by(im.parcelId)).pts;
-    const field = (k, ph) => `<input data-lim="${k}" type="text" inputmode="decimal" aria-label="${esc(ctx.s["p_" + k])}" placeholder="${esc(ph)}" value="${p[k] == null || p[k] === "" || (k !== "kot" && !(p[k] > 0)) ? "" : k === "taks" || k === "kaks" ? nr(p[k]) : U.show(p[k], unit, ui)}">${k === "hmax" || k === "kot" ? `<small>${esc(unit)}</small>` : ""}`;
+    const field = (k, ph) => `<input data-lim="${k}" type="text" inputmode="decimal" aria-label="${esc(ctx.s["p_" + k])}" placeholder="${esc(ph)}" value="${p[k] == null || p[k] === "" || (k !== "kot" && !(p[k] > 0)) ? "" : k === "taks" || k === "kaks" ? nr(p[k]) : U.show(p[k], unit, ctx.ui)}">${k === "hmax" || k === "kot" ? `<small>${esc(unit)}</small>` : ""}`;
     // the setbacks typed here like TAKS above: the same values of the plot as Proje › İmar durumu (0 is a value)
-    const setback = (k) => `<input data-lim="${k}" type="text" inputmode="decimal" aria-label="${esc(ctx.s["p_" + k] || w[k])}" value="${U.show(Math.max(0, Number(p[k]) || 0), unit, ui)}"><small>${esc(unit)}</small>`;
+    const setback = (k) => `<input data-lim="${k}" type="text" inputmode="decimal" aria-label="${esc(ctx.s["p_" + k] || w[k])}" value="${U.show(Math.max(0, Number(p[k]) || 0), unit, ctx.ui)}"><small>${esc(unit)}</small>`;
     const line = (label, v, k, st) => `<tr><td>${label}</td><td>${v}</td><td>${k ? field(k, w.im_none) : ""}</td><td class="${good[st] || ""}">${sign[st] || ""}</td></tr>`;
     const rest = im.bare ? `<small>${esc(w.im_bare)}</small>` : im.limits.kaks != null && im.state.kaks === "ok" ? `<small>${esc(fill(w.im_left, { a: m2(im.limits.kaks * im.parcelArea - im.gross) }))}</small>` : "";
     // the mark comes from the row's own two figures; eaves and balconies, which may pass the line, are written beside
     const edge = (e) => {
       const past = im.crosses.filter(x => x.edge === e.i), v = e.body ?? e.measured, st = past.some(x => !x.projection) || (v != null && v < e.need - 0.5) ? "bad" : past.some(x => !x.allowed) ? "warn" : v == null ? "none" : "ok";
-      return `<tr data-tipraw="${esc(v == null ? "" : fill(w.near, { n: e.bodyBy || e.by }))}"><td>${esc(w[e.side])} <small>${esc(AR.FACING[ui === "en" ? "en" : "tr"][AR.edgeFacing(outline, e.i, ed.north)])}</small></td><td>${setback(e.side)}</td><td>${v == null ? "" : m(v)}${v != null && e.measured < v - 0.5 ? ` <small>${esc(fill(w.im_eaves, { m: m(e.measured) }))}</small>` : ""}</td><td class="${good[st]}">${sign[st]}</td></tr>`;
+      return `<tr data-tipraw="${esc(v == null ? "" : fill(w.near, { n: e.bodyBy || e.by }))}"><td>${esc(w[e.side])} <small>${esc(AR.FACING[ctx.ui === "en" ? "en" : "tr"][AR.edgeFacing(outline, e.i, ed.north)])}</small></td><td>${setback(e.side)}</td><td>${v == null ? "" : m(v)}${v != null && e.measured < v - 0.5 ? ` <small>${esc(fill(w.im_eaves, { m: m(e.measured) }))}</small>` : ""}</td><td class="${good[st]}">${sign[st]}</td></tr>`;
     };
     // (folded: its verdict and its three figures in one line, so that what was found is the first thing seen)
     const worst = last.rows.filter(r => r.group === "imar").map(r => r.level), v = ["engel", "uyari", "veri"].find(l => worst.includes(l));
-    const of = (a, b) => (b == null ? a : a + " / " + b), hm = (cm) => m(cm).replace(/ m$/, ""), f2 = (x) => { const t = x.toFixed(2); return ui === "en" ? t : t.replace(".", ","); };
+    const of = (a, b) => (b == null ? a : a + " / " + b), hm = (cm) => m(cm).replace(/ m$/, ""), f2 = (x) => { const t = x.toFixed(2); return ctx.ui === "en" ? t : t.replace(".", ","); };
     return `<details class="c3-aud-im"><summary>${v ? mark(v) : `<b class="c3-good">✓</b>`} ${esc(qw.g_imar)} <small>${esc(w.im_taks)} ${of(f2(im.taks), im.limits.taks != null ? f2(im.limits.taks) : null)} · ${esc(w.im_kaks)} ${of(f2(im.kaks), im.limits.kaks != null ? f2(im.limits.kaks) : null)} · H ${im.limits.hmax != null ? of(hm(im.heightSlab), m(im.limits.hmax)) : m(im.heightSlab)}</small></summary><p class="c3-muted"><button type="button" class="c3-aud-plot" data-aud="plot" data-tipraw="${esc(w.plot_go)}">${esc(by(im.parcelId).name)} · ${m2(im.parcelArea)}</button></p><table class="c3-table">
       <tr><th></th><th>${esc(w.col_have)}</th><th>${esc(w.col_may)}</th><th></th></tr>
       ${line(`${esc(w.im_taks)} <small>${esc(w.im_foot)} ${m2(im.footprint)}</small>`, nr(im.taks), "taks", im.state.taks)}${line(esc(w.im_kaks) + " " + rest, nr(im.kaks), "kaks", im.state.kaks)}
-      ${line(esc(w.im_h), m(im.heightSlab), "hmax", im.state.hmax)}<tr><td>${esc(w.im_kot)}</td><td></td><td>${field("kot", U.show(im.kot, unit, ui))}</td><td></td></tr>
+      ${line(esc(w.im_h), m(im.heightSlab), "hmax", im.state.hmax)}<tr><td>${esc(w.im_kot)}</td><td></td><td>${field("kot", U.show(im.kot, unit, ctx.ui))}</td><td></td></tr>
       ${im.ridge == null ? "" : line(esc(w.im_ridge), m(im.ridge), "", im.ridge > 500.5 ? "bad" : "ok")}${line(esc(w.im_top), m(im.height + im.level - im.kot), "", "")}</table>
       <table class="c3-table"><tr><th colspan="4">${esc(w.im_edges)}</th></tr>${im.sides.map(edge).join("")}</table>
       ${im.all.length ? `<table class="c3-table"><tr><th colspan="3">${esc(w.im_storeys)}</th></tr>${im.all.map(x => `<tr data-tipraw="${esc(w["why_" + x.why])}"><td><button type="button" class="c3-aud-st" data-aud="storey" data-id="${esc(x.id)}">${esc(x.name)}</button></td><td>${m2(x.area)}</td><td>${esc(x.counted ? w.counted : w.not_counted)}</td></tr>`).join("")}</table>` : ""}
@@ -166,7 +170,7 @@ export function mount(ctx) {
       ${!last.frame && (!group || group === "structure") ? `<p class="c3-aud-say">${esc(w.no_frame)}</p>` : ""}${!bad && last.frame ? `<p class="c3-aud-say${c.veri || c.kept ? "" : " c3-good"}">${esc(fill(c.veri ? w.ok_but : w.ok, { n: last.ran.length, v: c.veri }))}</p>` : ""}
       ${rows.length ? `<ul class="c3-aud-list">${rows.map(r => rowHtml(r)).join("")}</ul>` : last.rows.length ? `<p class="c3-muted">${esc(w.none_here)}</p>` : ""}
       ${last.accepted.length ? `<details class="c3-aud-acc"><summary>${esc(fill(w.accepted, { n: last.accepted.length }))}</summary><ul class="c3-aud-list">${last.accepted.map(r => rowHtml(r, true)).join("")}</ul></details>` : ""}
-      <details class="c3-aud-rules"><summary>${esc(fill(w.rules, { n: last.ran.length }))}</summary>${Q.GROUPS.map(g => `<h4>${esc(qw["g_" + g])}</h4><ul>${Q.RULES.filter(r => r.group === g).map(r => { const n = last.rows.filter(x => x.rule === r.id).length; return `<li><span>${esc(qw[r.id])}</span> <small>${esc([Q.sourceText(r, ui) === qw.s_own ? "" : Q.sourceText(r, ui), r.verified ? "" : w.unsettled].filter(Boolean).join(" · "))}</small><small class="c3-aud-res">${esc(!last.ran.includes(r.id) ? w.r_none : n ? fill(w.r_rows, { n }) : w.r_ok)}</small></li>`; }).join("")}</ul>`).join("")}</details>
+      <details class="c3-aud-rules"><summary>${esc(fill(w.rules, { n: last.ran.length }))}</summary>${Q.GROUPS.map(g => `<h4>${esc(qw["g_" + g])}</h4><ul>${Q.RULES.filter(r => r.group === g).map(r => { const n = last.rows.filter(x => x.rule === r.id).length; return `<li><span>${esc(qw[r.id])}</span> <small>${esc([Q.sourceText(r, ctx.ui) === qw.s_own ? "" : Q.sourceText(r, ctx.ui), r.verified ? "" : w.unsettled].filter(Boolean).join(" · "))}</small><small class="c3-aud-res">${esc(!last.ran.includes(r.id) ? w.r_none : n ? fill(w.r_rows, { n }) : w.r_ok)}</small></li>`; }).join("")}</ul>`).join("")}</details>
       <p class="c3-muted c3-aud-looked" aria-live="polite">${esc(fill(w.looked, { n: last.ran.length, v: c.veri }))}</p>
       <p class="c3-muted c3-aud-end">${esc(w.foot)}</p>`;
     for (const d of body.querySelectorAll("details")) if (shut.has(d.className)) d.open = shut.get(d.className);
@@ -207,9 +211,9 @@ export function mount(ctx) {
       for (let i = plans.length - 1; i >= 0; i--) if (plans[i].r.err && plans[i].r.err !== "run") plans.splice(i, 1);
       const short = plans.filter(x => x.r.err === "run");
       if (short.length) {
-        const m = (cm) => U.show(Math.ceil(cm - 1e-6), ed.unit, ui, ed.unit === "m" ? 2 : undefined) + " " + ed.unit, x = short[0].r;
+        const m = (cm) => U.show(Math.ceil(cm - 1e-6), ed.unit, ctx.ui, ed.unit === "m" ? 2 : undefined) + " " + ed.unit, x = short[0].r;
         const hits = ed.stairHits ? ed.stairHits(short[0].id, { risers: x.risers, run: x.need }) : [];
-        say(ctx, fill(w.stairs_short, { n: f.risers, have: m(x.have), need: m(x.need) }) + (hits.length ? " " + fill(w.stairs_clash, { w: hits.join(", ") }) : ""), { tone: "warn", action: { label: hits.length ? w.stairs_anyway : w.stairs_grow, run: () => { set(plans); ctx.toast(fill(w.stairs_done, { n: f.risers })); run(); } } });
+        say(ctx, () => fill(w.stairs_short, { n: f.risers, have: m(x.have), need: m(x.need) }) + (hits.length ? " " + fill(w.stairs_clash, { w: hits.join(", ") }) : ""), { tone: "warn", action: { label: () => (hits.length ? w.stairs_anyway : w.stairs_grow), run: () => { set(plans); ctx.toast(fill(w.stairs_done, { n: f.risers })); run(); } } });
         return;
       }
       set(plans); ctx.toast(fill(w.stairs_kept, { n: f.risers }));
@@ -283,8 +287,11 @@ export function mount(ctx) {
   // the list as a PDF file made here (pdf.js): what was found, where, by which rule and source
   // (the same list goes into the hand-in folder: exchange.js asks ctx.audit.pdfBytes)
   async function pdfBytes() {
-    if (!last) await run();
+    // (the list in the language now: a check made in the other one is made again first)
+    if (!last || last.lang !== ctx.ui) await run();
     if (!last) return null;
+    // (and it ends in that language, whatever happens meanwhile)
+    const ui = last.lang, w = WORDS[ui] || WORDS.tr;
     const p = ed.scene.doc?.project || {}, date = new Date().toLocaleDateString(ui === "tr" ? "tr-TR" : "en-GB"), name = String(p.name || "").trim() || w.unnamed;
     const row = (r) => [w[r.level], [{ text: title(r), b: true }, place(r) ? "\n" + place(r) : ""], `${qw[r.rule]}: ${r.text}` + (r.note != null ? `\n${w.accept}: ${r.note || w.no_note}` : ""), r.source + (r.verified ? "" : "\n" + w.unsettled)];
     const head = [w.col_level, w.col_item, w.col_rule, w.col_source], widths = [12, 26, 44, 18];
@@ -318,9 +325,21 @@ export function mount(ctx) {
   ctx.keep?.("audit", { get: () => ({ storey, group, level }), set(x) { for (const [k, v] of Object.entries(x || {})) if (typeof v === "string") { if (k === "storey") storey = !v || ed.scene.objects.some(o => o.id === v) ? v : ""; if (k === "group") group = v; if (k === "level") level = v; } } });
   ctx.busy?.push(() => (printing ? w.pdf : ""));
   ctx.audit = { counts: () => last && { ...last.counts }, rows: () => (last ? last.rows : []), open: () => dock.open("audit"), pdfBytes: async () => (await pdfBytes())?.bytes || null };
-  ctx.commands.push({ id: "audit", title: w.title, group: w.group, when: () => !ctx.lesson, run: () => dock.open("audit") });
+  ctx.commands.push({ id: "audit", get title() { return w.title; }, get group() { return w.group; }, when: () => !ctx.lesson, run: () => dock.open("audit") });
   // the building panel's place for a check (its own, or one another module leaves empty)
-  dock.on(() => { for (const x of ctx.root.querySelectorAll('[data-slot="check"]:empty')) { x.innerHTML = `<button type="button" class="c3-mini">${esc(w.open_check)}</button>`; x.firstChild.addEventListener("click", () => { level = ""; group = "structure"; dock.open("audit"); }); } });
+  const slots = () => { for (const x of ctx.root.querySelectorAll('[data-slot="check"]:empty')) { x.innerHTML = `<button type="button" class="c3-mini" data-t="audit:open_check">${esc(w.open_check)}</button>`; x.firstChild.addEventListener("click", () => { level = ""; group = "structure"; dock.open("audit"); }); } };
+  dock.on(slots);
+  // ---------- the language changed (i18n-live.js) ----------
+  // The panel's name and the building panel's button again; the check made again in the new words (its rows carry
+  // their text) and drawn with all it keeps: the filters, the row shown, the open folds, the scroll, the focus. With
+  // the panel closed it is checked again soon, as after a change (the badge is a number).
+  I.addTable("audit", WORDS);
+  ctx.onLang?.(() => {
+    dock.retitle("audit", { title: w.title, tip: w.tip });
+    slots();
+    if (!last) return;
+    if (body && isOpen()) run(); else later();
+  }, { order: I.ORDER.panel });
   // (another project: the old one's count goes at once, and the new one is checked soon, not in five seconds)
   for (const e of ["change", "load", "doc"]) ed.on(e, () => { if (e === "load") { last = null; at = storey = group = level = ""; asking = null; dock.badge("audit", ""); draw(); clearTimeout(timer); timer = 0; lastRun = 0; } later(); });
   ed.on("lesson", (on) => { if (!on) later(); });

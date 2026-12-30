@@ -5,7 +5,9 @@
 // one frame 700 px tall (a two-storey house with sized walls, windows and a door); a page of six such frames scrolled
 // through twice and back. It prints, for each: the JS heap after a forced GC, the WebGL drawing buffer (its size, MSAA
 // or not, and its bytes as estimated: glmeter.js), the textures, buffers and renderbuffers made and not deleted, the
-// WebAssembly memory, the undo steps, the frames loaded, and the resident memory of Chrome's processes (ps).
+// WebAssembly memory, the undo steps, the frames loaded, and the resident memory of Chrome's processes (ps). Where the
+// page changes its language in place (i18n-live.js), also the house after --langs=10 changes there and back, with the
+// callbacks held, the elements and the listeners (none may grow: langcheck.mjs asserts it).
 // Numbers only: nothing is asserted (the context-loss check is glloss.mjs).
 import { readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -13,7 +15,7 @@ import { page, sleep } from "./chrome.mjs";
 
 const arg = (k, d) => { const a = process.argv.find(x => x.startsWith("--" + k + "=")); return a ? a.slice(k.length + 3) : d; };
 const base = (process.argv.slice(2).find(a => /^http/.test(a)) || "http://localhost:8095").replace(/\/$/, "");
-const DPR = Number(arg("dpr", 2)), EDITS = Number(arg("edits", 10)), JSON_OUT = arg("json", "");
+const DPR = Number(arg("dpr", 2)), EDITS = Number(arg("edits", 10)), LANGS = Number(arg("langs", 10)), JSON_OUT = arg("json", "");
 const METER = readFileSync(new URL("./glmeter.js", import.meta.url), "utf8");
 const NOTOUR = `try { localStorage.setItem("compu3d:tour", "1"); } catch (e) {}`;
 const rows = [];
@@ -56,6 +58,18 @@ await page(async ({ run, send, pid }) => {
   for (let i = 0; i < EDITS; i++) await run(`await (async () => { const st = ed.scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0))[0]; ed.setStorey(st.id, { height: ${i % 2 ? 300 : 320} }); await settle(); })()`);
   await sleep(1000);
   await tool(`tool: +${EDITS} storey heights`);
+  // (compu3d:langlive: for an older page that still reloaded while a module could not follow; ignored now)
+  if (LANGS > 0 && await run(`!!(compu3dTest.I && compu3dTest.app.ctx.setLang)`)) {
+    const els = () => run(`({ subs: compu3dTest.I.subscribers(), els: document.getElementsByTagName("*").length })`);
+    await run(`localStorage.setItem("compu3d:langlive", "1"); true`);
+    const e0 = await els(), d0 = await send("Memory.getDOMCounters").catch(() => ({}));
+    let ms = 0; for (let i = 0; i < LANGS; i++) { ms = Math.max(ms, (await run(`compu3dTest.app.ctx.setLang("${["en", "tr"][i % 2]}"); compu3dTest.lastLang`)).ms); await sleep(50); }
+    if (LANGS % 2) await run(`compu3dTest.app.ctx.setLang("tr"); true`);
+    await sleep(500); await run(`localStorage.removeItem("compu3d:langlive"); true`);
+    const e1 = await els(), d1 = await send("Memory.getDOMCounters").catch(() => ({}));
+    await tool(`tool: +${LANGS} language changes`);
+    say("  (the changes)", { slowestMs: Math.round(ms), callbacks: e0.subs + " -> " + e1.subs, elements: e0.els + " -> " + e1.els, listeners: d0.jsEventListeners + " -> " + d1.jsEventListeners });
+  }
 
   // ---- a lesson's scene (as the lesson "Ölçü değişir" has: two storeys of four sized walls, three windows, a door)
   const lesson = await run(`await (async () => {

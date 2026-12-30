@@ -11,13 +11,16 @@
 //     in the full tool get neither.
 //  3. The "?" menu and the command search (Cmd/Ctrl+K: "tur", "tutorial", "tanıtım") open it; keys do not reach
 //     the tool behind it; Tab stays in the card; a resize to a phone moves it to the phone's controls; the theme;
-//     a reload comes back to the same step; the language chosen on its first card reloads and comes back in that
-//     language; reduced motion; the UI as it was; the example house from its last card; the contrast of its words.
+//     a reload comes back to the same step; reduced motion; the UI as it was; the example house from its last card;
+//     the contrast of its words. The language chosen on its first card changes in place (i18n-live.js): no reload (a
+//     mark on window and performance.timeOrigin survive), the tour still open at its step in that language, no word
+//     of the old language left (stale.mjs), the choice kept as the settings keep it.
 // Screenshots: DIR (default: the system's temp folder / tourcheck). Exit 1 when something failed.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { page, sleep } from "./chrome.mjs";
+import { STALE, split } from "./stale.mjs";
 
 const args = process.argv.slice(2), base = args.find(a => /^http/.test(a)) || "http://localhost:8095";
 const out = args.includes("--out") ? args[args.indexOf("--out") + 1] : join(tmpdir(), "tourcheck"); mkdirSync(out, { recursive: true });
@@ -283,18 +286,25 @@ async function ways() {
     ok(!(await run(`sessionStorage.getItem("compu3d:tour-resume")`)), "the resume is used up");
     await run(`location.reload(); 0`); await sleep(4000);
     ok(!(await run(`!!document.querySelector(".c3-tour")`)), "a reload after closing: no tour");
-    // the language from the first card: a reload, back in English at the same step (an address without ?ui=,
-    // which would win over the choice)
+    // the language from the first card: in place, no reload, the tour where it was, no old word left (an address
+    // without ?ui=, which would win over the choice)
     await run(`localStorage.setItem("compu3d:lang", "tr"); 0`); await T.go(`${base}/`, 3500);
     await run(`compu3dTest.app.ctx.tour.start(); 0`); await T.waitTour();
     ok((await T.state()).lang === "tr", "in Turkish first");
-    // (a select's own popup cannot be driven in a headless page: focused by Tab, its value set, its change fired)
+    const mk = `(() => { window.__c3mark = window.__c3mark || Math.random(); return { mark: window.__c3mark, origin: performance.timeOrigin }; })()`, k0 = await run(mk);
     await run(`(() => { const s = document.querySelector("[data-tour-lang]"); s.focus(); s.value = "en"; s.dispatchEvent(new Event("change", { bubbles: true })); })(); 0`);
-    await sleep(5000);
-    const s2 = await T.state();
-    ok(s2 && s2.step === "welcome" && s2.lang === "en" && /Welcome/.test(s2.title), `the language changed and the tour came back: ${JSON.stringify(s2)}`);
+    await sleep(1500);
+    const k1 = await run(mk), s3 = await T.state(), l3 = await run(`compu3dTest.lastLang`);
+    ok(k1.mark === k0.mark && k1.origin === k0.origin && l3 && l3.lang === "en" && l3.ms < 300, `in place: the tour's language changed with no reload, in ${l3 ? Math.round(l3.ms) : "?"} ms`);
+    ok(!(await run(`compu3dTest.I.pending()`)).length, "in place: no module waiting", (await run(`compu3dTest.I.pending()`)).join());
+    ok(s3 && s3.step === "welcome" && s3.lang === "en" && /Welcome/.test(s3.title), `in place: the tour still open at its step, in English: ${JSON.stringify(s3)}`);
     ok(await run(`localStorage.getItem("compu3d:lang")`) === "en", "the language kept as the settings keep it");
-    await T.shot("lang-reload-en");
+    await T.shot("lang-inplace-en");
+    { const r = JSON.parse(await run(`await (${STALE("tr", "en")}).then(x => JSON.stringify(x))`)), { stale, waiting } = split(r.found, await run(`compu3dTest.I.pending()`));
+      ok(!stale.length, "in place, the tour open: no word of the old language left: " + stale.slice(0, 4).map(f => f.text + " [" + (f.dom || f.owner) + "]").join(" | "));
+      if (waiting.length) notes.push("in place, the tour open: still in the old language, modules not yet live: " + [...new Set(waiting.map(f => f.dom || f.owner))].join(", ")); }
+    await T.key("Escape");
+    await run(`sessionStorage.removeItem("compu3d:tour-resume"); 0`);
     // the last card: the example house
     await run(`compu3dTest.app.ctx.tour.start("help"); 0`); await T.waitTour();
     await T.click('.c3-tour-card [data-tour-do="example"]'); await sleep(5000);

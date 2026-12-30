@@ -9,8 +9,12 @@
 //   Esc work in it. Never in a lesson (nor in /embed/, where the feature modules do not load).
 //   say(ctx, text, {tone, action}) -> a toast in the words of the shell: with its action when the shell can show one
 import { clipText, keyLabel } from "./palette.js";
+import * as I from "./i18n-live.js";
 
 export const css = true;
+// it follows a change of the language in place: an open menu is built again where it stands (its submenu and the
+// focus kept), its toasts and commands follow (docs/live-language.md)
+export const live = true;
 export const WORDS = {
   tr: {
     menu: "Nesne menüsü", copy: "Kopyala", paste: "Yapıştır", paste_here: "Buraya yapıştır", cut: "Kes", dup: "Çoğalt", copy_to: "Başka kata kopyala", move_to: "Başka kata taşı",
@@ -36,7 +40,7 @@ export function say(ctx, text, o = {}) {
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "");
 
 export function mount(ctx) {
-  const { ed, ui, esc, root } = ctx, w = WORDS[ui === "en" ? "en" : "tr"], view = ed.canvas;
+  const { ed, esc, root } = ctx, w = I.live(WORDS), view = ed.canvas;
   if (ctx.opts?.embed) return;
   const mod = isMac ? "⌘" : "Ctrl+";
   let board = null, menu = null, at = null;
@@ -46,7 +50,7 @@ export function mount(ctx) {
   const here = () => { const o = obj(ed.inside); if (!o) return null; if (o.kind === "storey") return o; let p = o; for (let g = 0; p && p.kind !== "storey" && g < 100; g++) p = obj(p.parent); return p || null; };
   const some = () => ed.selection.length > 0;
   const count = (n) => (n === 1 ? (obj(ed.selection[0]?.id)?.name || w.things.replace("{n}", 1)) : w.things.replace("{n}", n));
-  const undoAction = { label: w.undo, run: () => ed.undo() };
+  const undoAction = { label: () => w.undo, run: () => ed.undo() };
 
   function copy(cut) {
     if (!some() || (cut && !ctx.allowed("delete"))) return false;
@@ -56,20 +60,21 @@ export function mount(ctx) {
     try { const t = clipText(ed.scene, ed.selection.map(x => x.id)); if (t) navigator.clipboard?.writeText(t).catch(() => {}); } catch { /* no clipboard: the page keeps it */ }
     const n = c.tops.length, name = n === 1 ? obj(c.tops[0])?.name || "" : w.things.replace("{n}", n);
     if (cut) ed.deleteSelection();
-    say(ctx, (cut ? w.cutd : w.copied).replace("{n}", () => name).replace("Ctrl+V", () => keyLabel("Ctrl+V")), { tone: "ok" });
+    say(ctx, () => (cut ? w.cutd : w.copied).replace("{n}", () => (n === 1 ? name : w.things.replace("{n}", n))).replace("Ctrl+V", () => keyLabel("Ctrl+V")), { tone: "ok" });
     return true;
   }
   function paste(atPointer) {
-    if (!board) { say(ctx, w.nothing, { tone: "warn" }); return true; }
+    if (!board) { say(ctx, () => w.nothing, { tone: "warn" }); return true; }
     const r = ed.paste(board, { at: atPointer && at ? ed.floorAt(at.x, at.y) : null });
-    if (r && r.n) { const st = here(); say(ctx, w.pasted.replace("{n}", () => count(r.n)).replace("{s}", () => (st ? w.into.replace("{s}", st.name) : "")), { tone: "ok", action: undoAction }); }
+    if (r && r.n) { const st = here(), what = count(r.n), one = r.n === 1; say(ctx, () => w.pasted.replace("{n}", () => (one ? what : w.things.replace("{n}", r.n))).replace("{s}", () => (st ? w.into.replace("{s}", st.name) : "")), { tone: "ok", action: undoAction }); }
     return true;
   }
   function toStorey(id, move) {
     if (!ed.copyToStorey || !some()) return;
     const st = obj(id), r = ed.copyToStorey(ed.selection.map(x => x.id), id, { move });
-    if (r && r.n) say(ctx, (ed.copyToStorey.said && !move ? ed.copyToStorey.said : w.pasted.replace("{n}", () => count(r.n)).replace("{s}", () => w.into.replace("{s}", st.name))), { tone: "ok", action: undoAction });
-    else if (typeof r === "string") say(ctx, ctx.s[r] || r, { tone: "warn" });
+    // (the editor's own sentence is said in the words of the moment; the rest follows a change of the language)
+    if (r && r.n) { const what = count(r.n), one = r.n === 1, said = ed.copyToStorey.said && !move ? ed.copyToStorey.said : ""; say(ctx, said || (() => w.pasted.replace("{n}", () => (one ? what : w.things.replace("{n}", r.n))).replace("{s}", () => w.into.replace("{s}", st.name))), { tone: "ok", action: undoAction }); }
+    else if (typeof r === "string") say(ctx, () => ctx.s[r] || r, { tone: "warn" });
   }
   function showProps() {
     if (root.classList.contains("c3-nopanel")) { root.classList.remove("c3-nopanel"); ed.resize(); }
@@ -110,6 +115,21 @@ export function mount(ctx) {
     if (back) view.focus({ preventScroll: true });
   }
   const outside = (e) => { if (menu && !e.target.closest?.(".c3-ctx")) close(false); };
+  // the language changed with the menu open: built again where it stood, about the same things, its submenu open
+  // again and the focus on the same line
+  let menuAt = null;
+  function relabel() {
+    if (!menu || !menuAt) return;
+    const a = document.activeElement, inSub = a && a.closest?.(".c3-ctx") && a.closest(".c3-ctx") !== menu, fi = a && a.closest?.(".c3-ctx") ? a.dataset.i : null;
+    const ex = menu.querySelector('[aria-expanded="true"]')?.dataset.i;
+    for (const m of root.querySelectorAll(".c3-ctx")) m.remove();
+    menu = build(items(menuAt.thing), menuAt.x, menuAt.y, null);
+    let sub = null;
+    if (ex != null) { const b = menu.querySelector(`[data-i="${ex}"]`); if (b) { menu.openSub(b, false); sub = [...root.querySelectorAll(".c3-ctx")].find(m => m !== menu) || null; } }
+    const there = inSub ? sub : menu, f = fi != null && there ? there.querySelector(`[data-i="${fi}"]:not([disabled])`) : null;
+    (f || menu.querySelector("button:not([disabled])"))?.focus({ preventScroll: true });
+  }
+  ctx.onLang(relabel, { order: I.ORDER.panel });
   function build(list, x, y, parent) {
     const m = document.createElement("div"); m.className = "c3-ctx"; m.setAttribute("role", "menu"); m.setAttribute("aria-label", w.menu); m.tabIndex = -1;
     m.innerHTML = list.map((it, i) => it === "-" ? `<hr role="separator">` : `<button type="button" role="menuitem" data-i="${i}"${it.off ? " disabled aria-disabled=\"true\"" : ""}${it.sub ? ` aria-haspopup="menu" aria-expanded="false"` : ""} class="${it.bad ? "bad" : ""}"><span>${esc(it.label)}</span>${it.sub ? "<kbd>▸</kbd>" : it.key ? `<kbd>${esc(it.key)}</kbd>` : ""}</button>`).join("");
@@ -117,6 +137,7 @@ export function mount(ctx) {
     const rr = root.getBoundingClientRect();
     m.style.left = Math.max(4, Math.min(x - rr.left, rr.width - m.offsetWidth - 4)) + "px";
     m.style.top = Math.max(4, Math.min(y - rr.top, rr.height - m.offsetHeight - 4)) + "px";
+    m.openSub = (b, focus) => openSub(b, focus);
     const btns = () => [...m.querySelectorAll("button:not([disabled])")];
     let sub = null;
     const closeSub = () => { if (sub) { sub.remove(); sub = null; m.querySelector('[aria-expanded="true"]')?.setAttribute("aria-expanded", "false"); } };
@@ -155,8 +176,8 @@ export function mount(ctx) {
     let id = viaKey ? null : ed.pickAt(x, y); if (id && ["terrain", "parcel"].includes(obj(id)?.kind)) id = null;
     if (id && !ed.selection.some(s => s.id === id || ed.topOf(s.id)?.id === id)) ed.select([id]);
     else if (!id && !viaKey && ed.selection.length) ed.select([]);
-    at = { x, y };
-    menu = build(items(some()), x, y, null);
+    at = { x, y }; menuAt = { x, y, thing: some() };
+    menu = build(items(menuAt.thing), x, y, null);
     document.addEventListener("pointerdown", outside, true);
     menu.querySelector("button:not([disabled])")?.focus({ preventScroll: true });
   }
@@ -195,11 +216,11 @@ export function mount(ctx) {
     return false;
   });
   ctx.commands.push(
-    { id: "ctx_copy", title: w.cmd_copy, group: w.group, key: mod + "C", when: () => some() && !off(), run: () => copy(false) },
-    { id: "ctx_cut", title: w.cmd_cut, group: w.group, key: mod + "X", when: () => some() && !off() && ctx.allowed("delete"), run: () => copy(true) },
-    { id: "ctx_paste", title: w.cmd_paste, group: w.group, key: mod + "V", when: () => !!board && !off(), run: () => paste(false) },
-    { id: "ctx_paste_at", title: w.cmd_paste_at, group: w.group, key: "⇧" + mod + "V", when: () => !!board && !off(), run: () => paste(true) },
-    { id: "ctx_menu", title: w.cmd_menu, group: w.group, key: "Shift+F10", when: () => !off(), run: () => { const r = view.getBoundingClientRect(); open(r.left + r.width / 2, r.top + r.height / 2, true); } },
+    { id: "ctx_copy", get title() { return w.cmd_copy; }, get group() { return w.group; }, key: mod + "C", when: () => some() && !off(), run: () => copy(false) },
+    { id: "ctx_cut", get title() { return w.cmd_cut; }, get group() { return w.group; }, key: mod + "X", when: () => some() && !off() && ctx.allowed("delete"), run: () => copy(true) },
+    { id: "ctx_paste", get title() { return w.cmd_paste; }, get group() { return w.group; }, key: mod + "V", when: () => !!board && !off(), run: () => paste(false) },
+    { id: "ctx_paste_at", get title() { return w.cmd_paste_at; }, get group() { return w.group; }, key: "⇧" + mod + "V", when: () => !!board && !off(), run: () => paste(true) },
+    { id: "ctx_menu", get title() { return w.cmd_menu; }, get group() { return w.group; }, key: "Shift+F10", when: () => !off(), run: () => { const r = view.getBoundingClientRect(); open(r.left + r.width / 2, r.top + r.height / 2, true); } },
   );
   // one command per storey, to copy and to move the selection there
   const storeyCmds = [];
@@ -207,7 +228,7 @@ export function mount(ctx) {
     for (const c of storeyCmds.splice(0)) { const i = ctx.commands.indexOf(c); if (i >= 0) ctx.commands.splice(i, 1); }
     if (!ed.copyToStorey) return;
     for (const st of storeys()) for (const move of [false, true]) {
-      const c = { id: (move ? "ctx_move_to_" : "ctx_copy_to_") + st.id, title: (move ? w.cmd_move_to : w.cmd_copy_to).replace("{s}", st.name), group: w.group, when: () => some() && !off() && here()?.id !== st.id, run: () => toStorey(st.id, move) };
+      const c = { id: (move ? "ctx_move_to_" : "ctx_copy_to_") + st.id, get title() { return (move ? w.cmd_move_to : w.cmd_copy_to).replace("{s}", () => st.name); }, get group() { return w.group; }, when: () => some() && !off() && here()?.id !== st.id, run: () => toStorey(st.id, move) };
       storeyCmds.push(c); ctx.commands.push(c);
     }
   }

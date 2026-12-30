@@ -7,8 +7,12 @@ import { isScale } from "./make.js";
 import * as R from "./recipes.js";
 import * as AR from "./areas.js";
 import { keyLabel } from "./palette.js";
+import * as I from "./i18n-live.js";
 
 export const css = true;
+// it follows a change of the language in place (i18n-live.js): what it shows is drawn again in the new words, the
+// project, the open section, the field being typed and the open dialog as they were (docs/live-language.md)
+export const live = true;
 export const WORDS = {
   tr: {
     title: "Proje", tip: "Proje: bilgileri, akslar, bu tarayıcıdaki projeleriniz ve önceki sürümler. Ctrl+O",
@@ -78,14 +82,39 @@ const MAX = 120;
 // it is first opened. draw is called again when the panel is, and when another project is loaded
 export const SECTIONS = [];
 
+// The words of what is drawn already put in again, from the same thing drawn anew (html), node by node: the text and
+// the attributes that carry words. The elements stay (a field keeps what is typed in it, its caret and the focus; a
+// <details> stays open). values: a text field without the focus takes the new value too (a number written the other
+// language's way: 2,5 / 2.5); skip: a selector of the parts drawn by something else, passed over in both.
+// -> false when the two are not the same shape (then it must be drawn again)
+const WORDY = ["placeholder", "aria-label", "title", "data-tipraw", "label"];
+export function morph(box, html, { values = true, skip = "" } = {}) {
+  const t = document.createElement("template"); t.innerHTML = html;
+  const nodes = (r) => {
+    const l = [], w = document.createTreeWalker(r, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: (n) => (skip && n.nodeType === 1 && n.matches(skip) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    for (let n = w.nextNode(); n; n = w.nextNode()) l.push(n);
+    return l;
+  };
+  const a = nodes(box), b = nodes(t.content);
+  if (a.length !== b.length || a.some((n, i) => n.nodeName !== b[i].nodeName)) return false;
+  a.forEach((n, i) => {
+    const m = b[i];
+    if (n.nodeType === 3) { if (n.nodeValue !== m.nodeValue) n.nodeValue = m.nodeValue; return; }
+    for (const k of WORDY) { const v = m.getAttribute(k); if (v == null) { if (n.hasAttribute(k)) n.removeAttribute(k); } else if (n.getAttribute(k) !== v) n.setAttribute(k, v); }
+    if (values && n.tagName === "INPUT" && n.type !== "checkbox" && n !== document.activeElement && m.hasAttribute("value") && n.value !== m.getAttribute("value")) n.value = m.getAttribute("value");
+  });
+  return true;
+}
+
 export function mount(ctx) {
-  const { ed, ui, root, view, esc, icon, dock } = ctx, w = WORDS[ui], P = ctx.project;
+  const { ed, root, view, esc, icon, dock } = ctx, w = I.live(WORDS), P = ctx.project;
   // (the keys in a sentence as this computer writes them: ⌘O on a Mac, Ctrl+O elsewhere)
   const keysIn = (t) => String(t || "").replace(/Ctrl\+[A-Z]/g, (k) => keyLabel(k));
   if (!P) return;
+  I.addTable("project", WORDS);
   const el = (tag, cls, html = "") => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
   const mini = (k, label, more = "") => `<button type="button" class="c3-mini" data-prj="${k}"${more}>${esc(label)}</button>`;
-  const when = (t, long) => new Date(t).toLocaleString(ui === "tr" ? "tr-TR" : "en-GB", long ? { day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
+  const when = (t, long) => new Date(t).toLocaleString(ctx.ui === "tr" ? "tr-TR" : "en-GB", long ? { day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric", hour: "2-digit", minute: "2-digit" } : { hour: "2-digit", minute: "2-digit" });
   const facts = () => (ed.scene.doc && ed.scene.doc.project) || {};
   const picture = (p) => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.thumb || "") ? `<img src="${p.thumb}" alt="">` : `<i>${icon("roof")}</i>`);
   const isEmpty = () => ed.scene.objects.every(isScale) && !(ed.scene.guides || []).length;
@@ -120,7 +149,7 @@ export function mount(ctx) {
 
   // ---------- the strip ----------
   const strip = el("section", "c3-prj-strip"); strip.hidden = true; strip.setAttribute("role", "status"); root.querySelector(".c3-bar").after(strip);
-  let shown = "", keptFor = "";
+  let shown = "", keptFor = "", relang = false;
   function drawStrip() {
     const has = !!now.home, back = mini("home", has ? w.go_home : w.start_own), lesson = now.lesson ? mini("leave", w.leave_lesson) : "";
     let tone = "", text = "", btns = "";
@@ -132,10 +161,10 @@ export function mount(ctx) {
     const n = now.note, note = n ? `<p class="c3-prj-note"><span>${esc(Object.entries(n.vars || {}).reduce((s, [k, v]) => s.replace("{" + k + "}", v), w["n_" + n.key] || ""))}</span>${mini("dismiss", w.close)}</p>` : "";
     const html = (text ? `<p data-tone="${tone}"><span>${esc(text)}</span>${btns}</p>` : "") + note;
     if (html === shown) return;
-    const had = strip.contains(document.activeElement);
+    const had = strip.contains(document.activeElement), hadK = had && relang && document.activeElement.dataset.prj;
     shown = html; strip.innerHTML = html;
     if (strip.hidden !== !html) { strip.hidden = !html; ed.resize(); }
-    if (had) (strip.querySelector("button") || ed.canvas).focus({ preventScroll: true });
+    if (had) ((hadK && strip.querySelector(`[data-prj="${hadK}"]`)) || strip.querySelector("button") || ed.canvas).focus({ preventScroll: true });
   }
   strip.addEventListener("click", (e) => {
     const k = e.target.closest("[data-prj]")?.dataset.prj; if (!k) return;
@@ -149,25 +178,28 @@ export function mount(ctx) {
   });
 
   // ---------- a small dialog (the browser's own: it keeps the focus and gives it back) ----------
-  function dialog(html, act) {
-    const d = el("dialog", "c3-prj-dlg", html); root.append(d);
+  // (html: a function, called again when the language changes while it is open; then: what follows a drawing)
+  const dialogs = new Set();
+  function dialog(html, act, then) {
+    const d = el("dialog", "c3-prj-dlg", html()); root.append(d);
     d.addEventListener("keydown", (e) => e.stopPropagation());
     d.addEventListener("click", (e) => { const b = e.target.closest("[data-dlg]"); if (e.target === d) d.close(); if (b) { d.close(); if (b.dataset.dlg) act(b.dataset.dlg); } });
-    d.addEventListener("close", () => d.remove());
-    d.showModal(); return d;
+    d.addEventListener("close", () => { dialogs.delete(d); d.remove(); });
+    d.redraw = () => { const f = d.contains(document.activeElement) ? document.activeElement.dataset.dlg : null; d.innerHTML = html(); then?.(d); if (f != null) d.querySelector(`[data-dlg="${CSS.escape(f)}"]`)?.focus({ preventScroll: true }); };
+    dialogs.add(d); d.showModal(); then?.(d); return d;
   }
   ctx.shareBox = (kind, url) => {
-    const big = kind === "big", d = dialog(`<h2>${esc(big ? w.big_t : w.copy_t)}</h2><p>${esc(big ? w.big_n : w.copy_n)}</p>${big ? "" : `<input readonly value="${esc(url)}" aria-label="${esc(w.copy_t)}">`}
-      <p class="c3-prj-dlgb"><button type="button" class="c3-mini" data-dlg="">${esc(w.close)}</button>${big ? `<button type="button" class="c3-checkbtn" data-dlg="save" autofocus>${esc(w.save_file)}</button>` : ""}</p>`, saveFile);
-    if (!big) d.querySelector("input").select();
+    const big = kind === "big";
+    dialog(() => `<h2>${esc(big ? w.big_t : w.copy_t)}</h2><p>${esc(big ? w.big_n : w.copy_n)}</p>${big ? "" : `<input readonly value="${esc(url)}" aria-label="${esc(w.copy_t)}">`}
+      <p class="c3-prj-dlgb"><button type="button" class="c3-mini" data-dlg="">${esc(w.close)}</button>${big ? `<button type="button" class="c3-checkbtn" data-dlg="save" autofocus>${esc(w.save_file)}</button>` : ""}</p>`, saveFile, big ? null : (d) => d.querySelector("input").select());
   };
 
   // ---------- the panel ----------
   let body = null;
   const own = [
-    { id: "info", title: w.s_info, order: 20, open: true, draw: drawInfo },
-    { id: "mine", title: w.s_mine, order: 40, open: true, draw: drawMine },
-    { id: "versions", title: w.s_versions, order: 50, draw: drawVersions },
+    { id: "info", get title() { return w.s_info; }, order: 20, open: true, draw: drawInfo },
+    { id: "mine", get title() { return w.s_mine; }, order: 40, open: true, draw: drawMine },
+    { id: "versions", get title() { return w.s_versions; }, order: 50, draw: drawVersions },
   ];
   const all = () => [...own, ...SECTIONS].sort((a, b) => a.order - b.order);
   const part = (id) => body && body.querySelector(`[data-sec="${id}"]`);
@@ -181,11 +213,13 @@ export function mount(ctx) {
         d.open = s.id === "setup" ? isEmpty() : !!s.open; b.append(d); s.mount?.(d.lastElementChild);
         d.addEventListener("toggle", () => { if (d.open) s.draw?.(d.lastElementChild); });
       }
-      b.append(el("p", "c3-muted", esc(w.here_only) + " " + mini("save", w.save_file)));
+      b.append(el("p", "c3-muted c3-prj-foot", footHtml()));
     },
     onOpen: () => { drawPanel(); drawCard(); }, onClose: () => setTimeout(drawCard),
   });
-  function drawPanel() { if (body && dock.current === "project") for (const s of all()) if (part(s.id).open) s.draw?.(part(s.id).lastElementChild); }
+  const footHtml = () => esc(w.here_only) + " " + mini("save", w.save_file);
+  // (again: the language changed, every open section drawn in the new words, not only what it says)
+  function drawPanel(again) { if (body && dock.current === "project") for (const s of all()) if (part(s.id).open) s.draw?.(part(s.id).lastElementChild, again); }
   // (field: one of the facts to fill in, the first of them still empty)
   function openAt(id, fields) {
     dock.open("project"); const d = part(id); if (!d || dock.current !== "project") return;
@@ -200,14 +234,14 @@ export function mount(ctx) {
   function valueOf(k) {
     const p = facts();
     if (k === "-unit") return ed.unit;
-    if (k === "-north") return ed.northGiven ? U.show(ed.north, "cm", ui, 1) : "";
+    if (k === "-north") return ed.northGiven ? U.show(ed.north, "cm", ctx.ui, 1) : "";
     if (k === "name") return now.kind === "fresh" && !p.name ? "" : now.name;
     if (k.startsWith("-")) {
       const q = plotObj()?.recipe.params || {}, x = q[k.slice(1)];
       if (k === "-lift") return !!(ed.scene.doc?.audit?.lift);
       if (k === "-frontEdge") return x == null ? "" : String([].concat(x)[0]);
       if (x == null || x === "") return "";
-      return k === "-taks" || k === "-kaks" ? U.show(x, "cm", ui, 2) : k === "-floors" ? String(x) : U.show(x, ed.unit, ui);
+      return k === "-taks" || k === "-kaks" ? U.show(x, "cm", ctx.ui, 2) : k === "-floors" ? String(x) : U.show(x, ed.unit, ctx.ui);
     }
     return typeof p[k] === "string" ? p[k] : "";
   }
@@ -220,16 +254,19 @@ export function mount(ctx) {
     const f = (k) => `<label class="c3-row"><span>${esc(lab(k))}${len(k) ? ` <small>${esc(ed.unit)}</small>` : ""}</span><input data-f="${k}" inputmode="decimal" autocomplete="off" value="${esc(valueOf(k))}" placeholder="${esc(k === "-kot" ? w.kot_ph : ["-front", "-side", "-rear"].includes(k) ? "" : w.lim_none)}"${k === "-kot" ? ` data-tipraw="${esc(ctx.s.p_kot_tip)}"` : ""}></label>`;
     const fe = [].concat(q.frontEdge ?? [])[0];
     return `<label class="c3-row"><span>${esc(w.tapu)} <small>m²</small></span><input data-f="tapu" inputmode="decimal" autocomplete="off" value="${esc(facts().tapu || "")}"></label>
-      <p class="c3-prj-plot"><span>${esc(w.plot_area)}</span><b>${esc(ctx.areaText(area * 1e4))}</b></p>${diff > 1 ? `<p class="c3-prj-warn" role="status">${esc(w.plot_diff.replace("{p}", U.show(diff, "cm", ui, 1)))}</p>` : ""}
+      <p class="c3-prj-plot"><span>${esc(w.plot_area)}</span><b>${esc(ctx.areaText(area * 1e4))}</b></p>${diff > 1 ? `<p class="c3-prj-warn" role="status">${esc(w.plot_diff.replace("{p}", U.show(diff, "cm", ctx.ui, 1)))}</p>` : ""}
       ${IMAR.map(r => `<div class="${r.length === 3 ? "c3-prj-three" : r.length === 2 ? "c3-prj-two" : ""}">${r.map(f).join("")}</div>`).join("")}
-      <label class="c3-row"><span>${esc(w.front_edge)}</span><select data-f="-frontEdge"><option value="">${esc(w.fe_none)}</option>${pts.map((a, i) => { const b = pts[(i + 1) % pts.length]; return `<option value="${i}"${fe === i ? " selected" : ""}>${esc(ctx.s.edge_n.replace("{n}", i + 1).replace("{w}", AR.FACING[ui === "en" ? "en" : "tr"][AR.edgeFacing(pts, i, ed.north)]))} · ${U.show(Math.hypot(b[0] - a[0], b[1] - a[1]), ed.unit, ui)} ${esc(ed.unit)}</option>`; }).join("")}</select></label>${lift()}`;
+      <label class="c3-row"><span>${esc(w.front_edge)}</span><select data-f="-frontEdge"><option value="">${esc(w.fe_none)}</option>${pts.map((a, i) => { const b = pts[(i + 1) % pts.length]; return `<option value="${i}"${fe === i ? " selected" : ""}>${esc(ctx.s.edge_n.replace("{n}", i + 1).replace("{w}", AR.FACING[ctx.ui === "en" ? "en" : "tr"][AR.edgeFacing(pts, i, ed.north)]))} · ${U.show(Math.hypot(b[0] - a[0], b[1] - a[1]), ed.unit, ctx.ui)} ${esc(ed.unit)}</option>`; }).join("")}</select></label>${lift()}`;
   }
   const lift = () => `<label class="c3-check"><input type="checkbox" data-f="-lift"${ed.scene.doc?.audit?.lift ? " checked" : ""}> ${esc(w.lift)}</label>`;
-  function drawInfo(box) {
+  function drawInfo(box, again) {
     // (already there: only what it says is written again. A field left with Tab is saved before the next has the focus,
-    // and a new set of fields would take that focus away. The zoning block is drawn again when the plot comes or goes)
+    // and a new set of fields would take that focus away. The zoning block is drawn again when the plot comes or goes,
+    // and when the language changes: then the field being typed keeps its text, the caret and the focus)
     const plot = plotObj()?.id || "";
-    if (box.querySelector("[data-f]") && box.dataset.plot === plot) {
+    // (the language: the words put in place, the fields themselves left alone, with what is typed in them and the focus)
+    if (again && box.querySelector("[data-f]") && box.dataset.plot === plot && morph(box, infoHtml(box))) return;
+    if (box.querySelector("[data-f]") && box.dataset.plot === plot && !again) {
       for (const x of box.querySelectorAll("[data-f]")) {
         if (x === document.activeElement) continue;
         const k = x.dataset.f, v = valueOf(k);
@@ -239,12 +276,15 @@ export function mount(ctx) {
       const c = box.querySelector(".c3-prj-filled"); if (c) c.textContent = w.filled.replace("{a}", filled()).replace("{b}", FIELDS.flat().length);
       return;
     }
-    const was = box.querySelector(".c3-prj-more")?.open;
     box.dataset.plot = plot;
+    box.innerHTML = infoHtml(box);
+  }
+  function infoHtml(box) {
+    const was = box.querySelector(".c3-prj-more")?.open;
     const p = facts(), f = (k) => `<label class="c3-row"><span>${esc(w[k])}</span>${k === "stage" ? `<select data-f="stage"><option value="">${esc(w.stage_none)}</option>${STAGES.map(x => `<option value="${x}"${p.stage === x ? " selected" : ""}>${esc(w["stage_" + x])}</option>`).join("")}</select>`
       : `<input data-f="${k}" maxlength="${MAX}" autocomplete="off" value="${esc(valueOf(k))}"${k === "name" ? ` placeholder="${esc(now.name)}"` : ""}>`}</label>`;
     const rows = (l) => l.map(r => (r.length > 2 ? `<div class="c3-prj-three">${r.map(f).join("")}</div>` : r.length > 1 ? `<div class="c3-prj-two">${r.map(f).join("")}</div>` : f(r[0]))).join("");
-    box.innerHTML = rows(TOP)
+    return rows(TOP)
       + `<section class="c3-prj-imar" data-imar><h4>${esc(w.imar_t)}</h4><p class="c3-muted">${esc(w.imar_n)}</p>${imarHtml()}</section>`
       + `<details class="c3-prj-more"${was ? " open" : ""}><summary>${esc(w.more_t)} <small class="c3-prj-filled">${esc(w.filled.replace("{a}", filled()).replace("{b}", FIELDS.flat().length))}</small></summary>${rows(MORE)}`
       + `<p class="c3-muted">${esc(w.info_note)}</p><div class="c3-prj-two"><label class="c3-row"><span>${esc(w.unit)}</span><select data-f="-unit">${["m", "cm", "mm"].map(u => `<option${ed.unit === u ? " selected" : ""}>${u}</option>`).join("")}</select></label>
@@ -261,7 +301,7 @@ export function mount(ctx) {
     else if (raw) {
       v = f === "taks" || f === "kaks" ? U.parseNumber(raw) : f === "floors" ? U.parseNumber(raw) : U.parseLength(raw, ed.unit);
       const ok = v != null && (f === "kot" || (["front", "side", "rear"].includes(f) ? v >= 0 : v > 0)) && (f !== "taks" || v <= 1) && (f !== "floors" || v % 1 === 0);
-      if (!ok) { ctx.toast(ctx.s.bad_value || (ui === "tr" ? "Bu değer kullanılamadı." : "That value cannot be used."), true); el.value = valueOf(k); return; }
+      if (!ok) { ctx.toast(ctx.s.bad_value || (ctx.ui === "tr" ? "Bu değer kullanılamadı." : "That value cannot be used."), true); el.value = valueOf(k); return; }
     } else if (["front", "side", "rear"].includes(f)) { el.value = valueOf(k); return; }
     const patch = { [f]: v, ...(["front", "side", "rear"].includes(f) ? { assumed: null } : {}) };
     if (Object.entries(patch).every(([a, b]) => (q[a] ?? null) === b)) { el.value = valueOf(k); return; }
@@ -285,13 +325,19 @@ export function mount(ctx) {
     factsWas = p; if (stepped && !mine && ks.length) ctx.toast(w.undone.replace("{k}", ks.map(x => w[x]).join(", ")));
     P.refresh(); if (isOpen("info")) drawInfo(part("info").lastElementChild);
   });
+  const rowSmall = (p) => `${p.id === now.id ? `<em>${esc(w.open_now)}</em> · ` : ""}${esc(when(p.updated, true))} · ${esc(U.one(w.n_objects.replace("{n}", p.count)))}`;
+  const rowBtns = (p) => `${p.id === now.id ? "" : mini("open", w.open, ` aria-label="${esc(w.open + ": " + p.name)}"`)}${mini("duplicate", w.duplicate)}${mini("rename", w.rename)}${mini("remove", w.remove)}`;
   async function drawMine(box) {
     const list = await P.list().catch(() => []);
-    if (box.querySelector("input")) return;    // (a name is being typed)
+    // (a name is being typed: that row stays as it is, the others' words are put in again)
+    if (box.querySelector("input")) {
+      for (const p of list) { const li = box.querySelector(`[data-id="${CSS.escape(p.id)}"]`); if (!li || li.querySelector("input")) continue; li.querySelector("small").innerHTML = rowSmall(p); li.querySelector("div > span").innerHTML = rowBtns(p); }
+      return;
+    }
     const at = box.contains(document.activeElement) && document.activeElement.closest("[data-id]"), key = at && [at.dataset.id, document.activeElement.dataset.prj];
     box.innerHTML = list.length ? `<ul class="c3-prj-list">${list.map(p => { const here = p.id === now.id; return `<li data-id="${esc(p.id)}"${here ? ' class="here"' : ""}><button type="button" class="c3-prj-pic" data-prj="open" tabindex="-1" aria-hidden="true">${picture(p)}</button>
-      <div><b title="${esc(p.name)}">${esc(p.name)}</b><small>${here ? `<em>${esc(w.open_now)}</em> · ` : ""}${esc(when(p.updated, true))} · ${esc(U.one(w.n_objects.replace("{n}", p.count)))}</small>
-      <span>${here ? "" : mini("open", w.open, ` aria-label="${esc(w.open + ": " + p.name)}"`)}${mini("duplicate", w.duplicate)}${mini("rename", w.rename)}${mini("remove", w.remove)}</span></div></li>`; }).join("")}</ul>` : `<p class="c3-muted">${esc(w.none_yet)}</p>`;
+      <div><b title="${esc(p.name)}">${esc(p.name)}</b><small>${rowSmall(p)}</small>
+      <span>${rowBtns(p)}</span></div></li>`; }).join("")}</ul>` : `<p class="c3-muted">${esc(w.none_yet)}</p>`;
     if (key) box.querySelector(`[data-id="${CSS.escape(key[0])}"] [data-prj="${key[1]}"]`)?.focus({ preventScroll: true });
   }
   async function drawVersions(box) {
@@ -304,7 +350,7 @@ export function mount(ctx) {
     const k = e.target.dataset?.f; if (!k || !body?.contains(e.target)) return;
     if (k === "-unit") ed.setUnit(e.target.value);
     else if (/^-(taks|kaks|hmax|floors|front|side|rear|kot|frontEdge|lift)$/.test(k)) setImar(k, e.target);
-    else if (k === "-north") { const v = e.target.value.trim() ? U.parseNumber(e.target.value) : null; if (v != null || !e.target.value.trim()) ed.setNorth(v); e.target.value = ed.northGiven ? U.show(ed.north, "cm", ui, 1) : ""; }
+    else if (k === "-north") { const v = e.target.value.trim() ? U.parseNumber(e.target.value) : null; if (v != null || !e.target.value.trim()) ed.setNorth(v); e.target.value = ed.northGiven ? U.show(ed.north, "cm", ctx.ui, 1) : ""; }
     else setFact(k, e.target.value);
   });
   root.addEventListener("click", (e) => {
@@ -318,7 +364,7 @@ export function mount(ctx) {
     if (k === "rename") renameRow(li, id);
     if (k === "remove") {
       const name = li.querySelector("b").textContent;
-      dialog(`<p>${esc(w.remove_ask.replace("{n}", name))}</p><p class="c3-prj-dlgb"><button type="button" class="c3-mini" data-dlg="" autofocus>${esc(w.cancel)}</button><button type="button" class="c3-mini c3-danger" data-dlg="yes">${esc(w.remove)}</button></p>`,
+      dialog(() => `<p>${esc(w.remove_ask.replace("{n}", name))}</p><p class="c3-prj-dlgb"><button type="button" class="c3-mini" data-dlg="" autofocus>${esc(w.cancel)}</button><button type="button" class="c3-mini c3-danger" data-dlg="yes">${esc(w.remove)}</button></p>`,
         async () => { if (!await P.remove(id)) ctx.toast(w.remove_open, true); else if (isOpen("mine")) { await drawMine(part("mine").lastElementChild); part("mine").querySelector("summary").focus({ preventScroll: true }); } });
     }
   });
@@ -344,7 +390,12 @@ export function mount(ctx) {
       <div class="c3-prj-ways">${one("setup", "structure")}${one("blank", "wall")}${one("draw", "import")}${one("example", "roof")}</div>
       ${list.length ? `<h3>${esc(w.card_recent)}</h3><div class="c3-prj-recent">${list.map(p => `<button type="button" data-card="open" data-id="${esc(p.id)}">${picture(p)}<b>${esc(p.name)}</b><small>${esc(when(p.updated, true))}</small></button>`).join("")}</div>` : ""}
       <p>${esc(w.card_free)} · <a href="/licenses/" target="_blank" rel="noopener">${esc(w.card_lic)}</a></p>`;
-    if (html !== cardDrawn) { cardDrawn = html; card.innerHTML = html; }
+    if (html !== cardDrawn) {
+      // (the language changed while it was shown: the focus stays on the same choice)
+      const f = relang && card.contains(document.activeElement) ? document.activeElement : null, fk = f && f.dataset.card ? `[data-card="${f.dataset.card}"]` + (f.dataset.id ? `[data-id="${CSS.escape(f.dataset.id)}"]` : "") : "";
+      cardDrawn = html; card.innerHTML = html;
+      if (fk) card.querySelector(fk)?.focus({ preventScroll: true });
+    }
     const came = card.hidden; card.hidden = false;
     // (the keyboard starts at its first choice, unless the reader is already somewhere)
     if (came && [document.body, ed.canvas, null].includes(document.activeElement)) card.querySelector("[data-card=setup]").focus({ preventScroll: true });
@@ -372,8 +423,8 @@ export function mount(ctx) {
     if (k === "o") { if (ctx.lesson) root.querySelector('[data-act="open_json"]').click(); else openAt("mine"); return true; }
     return false;
   });
-  const cmd = (id, title, run, key) => ctx.commands.push({ id: "project." + id, title, group: w.group, key, when: () => !ctx.lesson, run });
-  cmd("new", w.c_new, () => { dock.close(); P.create(); }); cmd("open", w.c_open, () => openAt("mine"), "Ctrl+O"); cmd("save", w.c_save, saveFile, "Ctrl+S"); cmd("info", w.c_info, () => openAt("info"));
+  const cmd = (id, title, run, key) => ctx.commands.push({ id: "project." + id, get title() { return w[title]; }, get group() { return w.group; }, key, when: () => !ctx.lesson, run });
+  cmd("new", "c_new", () => { dock.close(); P.create(); }); cmd("open", "c_open", () => openAt("mine"), "Ctrl+O"); cmd("save", "c_save", saveFile, "Ctrl+S"); cmd("info", "c_info", () => openAt("info"));
   let listTimer = 0;
   P.onState((x) => {
     const was = now; now = x;
@@ -383,4 +434,21 @@ export function mount(ctx) {
     clearTimeout(listTimer); listTimer = setTimeout(() => { for (const [id, f] of [["mine", drawMine], ["versions", drawVersions]]) if (isOpen(id)) f(part(id).lastElementChild); }, 250);
   });
   drawCard();   // (the project may have been there before this module was)
+
+  // ---------- the language changed in place: all of it in the new words, nothing else touched ----------
+  // (relang: while it is drawn again for that, the focus is kept on the same button of the strip and of the card)
+  ctx.onLang(() => {
+    now = P.current;   // (an untitled project's name is the word of the language: not the reader's yet)
+    dock.retitle("project", { title: w.title, tip: keysIn(w.tip) });
+    nameB.dataset.tipraw = w.rename_tip; nameIn.setAttribute("aria-label", w.name);
+    relang = true; try { drawBar(); drawStrip(); } finally { relang = false; }
+    card.setAttribute("aria-label", w.card_t);
+    if (!card.hidden) { relang = true; drawCard().finally(() => { relang = false; }); }
+    if (body) {
+      for (const s of all()) { const h = part(s.id)?.querySelector("summary h3"); if (h) h.textContent = s.title; }
+      const f = body.querySelector(".c3-prj-foot"); if (f) f.innerHTML = footHtml();
+      drawPanel(true);
+    }
+    for (const d of dialogs) d.redraw();
+  }, { order: I.ORDER.panel });
 }

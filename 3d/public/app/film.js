@@ -9,6 +9,7 @@
 //   plan(...), frameAt(...), codecsFor(W, H), bitrateFor(W, H) are pure (tests/film.test.mjs)
 import { mp4 } from "../core/mp4.js";
 import { fileSlug } from "../core/zip.js";
+import * as I from "./i18n-live.js";
 
 export const WORDS = {
   tr: {
@@ -33,6 +34,10 @@ export const WORDS = {
   },
 };
 const fill = (t, o) => String(t).replace(/\{(\w+)\}/g, (_, k) => (o[k] ?? ""));
+// The dialog follows a change of the language in place (i18n-live.js); a video being made ends in the language it
+// began in (makeFilm reads its words once).
+I.addTable("film", WORDS);
+I.markLive("film");
 
 export const FPS = 30;
 export const SIZES = [
@@ -176,7 +181,8 @@ export async function makeFilm(ctx, { w: W, h: H, per = 2.5, orbit = true, caps 
   const N = ed.phaseList().length, p = plan({ phases: N, per }), total = p.frames;
   const project = String(ed.scene.doc?.project?.name || ctx.opts?.title || "").trim() || "3d.compu.tr";
   const cardInfo = { project, sub: Wd.card, date: new Date().toLocaleDateString(ui === "en" ? "en-GB" : "tr-TR", { day: "numeric", month: "long", year: "numeric" }), phases: fill(Wd.phases, { n: N }), by: String(by || "").trim().slice(0, 120) };
-  const capOf = (n) => ({ n, N, name: (ctx.phaseLabel(n) || "").replace(/^\d+\.\s*/, ""), why: ctx.phaseWhy ? ctx.phaseWhy(n) : "" });
+  // (the captions read once: a change of the language while it is made does not reach the film)
+  const caps0 = Array.from({ length: N }, (_, k) => ({ n: k + 1, N, name: (ctx.phaseLabel(k + 1) || "").replace(/^\d+\.\s*/, ""), why: ctx.phaseWhy ? ctx.phaseWhy(k + 1) : "" })), capOf = (n) => caps0[n - 1] || { n, N, name: "", why: "" };
   // the frame's canvas (the picture, the last phase's picture for the cross-fade, the captions), one ImageData reused
   const mk = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; };
   const out = mk(), g = out.getContext("2d", { alpha: false }), prev = mk(), gp = prev.getContext("2d", { alpha: false }), img = g.createImageData(W, H), row = W * 4;
@@ -252,7 +258,9 @@ function remembered() {
 }
 function remember(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch { /* not kept */ } }
 export function open(ctx, from) {
-  const { ed, ui, root, esc } = ctx, Wd = WORDS[ui === "en" ? "en" : "tr"], w = (k, o = {}) => esc(fill(Wd[k], o));
+  // (the words of the language now: read when they are put in)
+  const { ed, root, esc } = ctx, Wd = I.live(WORDS), w = (k, o = {}) => esc(fill(Wd[k], o)), t = (k) => `<span data-t="film:${k}">${w(k)}</span>`;
+  const secOf = (x) => fill(Wd.sec, { n: String(x).replace(".", ctx.ui === "en" ? "." : ",") });
   if (running) { ctx.toast(Wd.busy, true); return null; }
   if (!ctx.busy?.includes(filmBusy)) ctx.busy?.push(filmBusy);
   if (!ed.scene.objects.some(o => ["column", "beam", "slab", "wall", "foundation", "roof"].includes(o.kind) && o.mesh?.v?.length)) { ctx.toast(Wd.empty, true); return null; }
@@ -263,14 +271,14 @@ export function open(ctx, from) {
   const shade = document.createElement("div");
   shade.className = "c3-film-shade";
   shade.innerHTML = `<div class="c3-film" role="dialog" aria-modal="true" aria-labelledby="c3-film-h">
-    <h2 id="c3-film-h">${w("title")}</h2>
-    <p class="c3-muted">${w("intro")}</p>
+    <h2 id="c3-film-h" data-t="film:title">${w("title")}</h2>
+    <p class="c3-muted" data-t="film:intro">${w("intro")}</p>
     <div class="c3-film-set">
-      <label>${w("size")}<select data-f="size">${SIZES.map(x => `<option value="${x.id}"${x.id === pick.size ? " selected" : ""}${x.big ? " hidden disabled" : ""}>${w(x.word)}</option>`).join("")}</select></label>
-      <label>${w("per")}<select data-f="per">${PERS.map(x => `<option value="${x}"${x === pick.per ? " selected" : ""}>${w("sec", { n: String(x).replace(".", ui === "en" ? "." : ",") })}</option>`).join("")}</select></label>
-      <label class="c3-film-ck"><input type="checkbox" data-f="orbit"${pick.orbit ? " checked" : ""}>${w("orbit")}</label>
-      <label class="c3-film-ck"><input type="checkbox" data-f="caps"${pick.caps ? " checked" : ""}>${w("caps")}</label>
-      <label>${w("by")}<input type="text" data-f="by" maxlength="120" autocomplete="off" placeholder="${w("by_ph")}" value="${esc(pick.by)}"></label>
+      <label>${t("size")}<select data-f="size">${SIZES.map(x => `<option value="${x.id}"${x.id === pick.size ? " selected" : ""}${x.big ? " hidden disabled" : ""} data-t="film:${x.word}">${w(x.word)}</option>`).join("")}</select></label>
+      <label>${t("per")}<select data-f="per">${PERS.map(x => `<option value="${x}"${x === pick.per ? " selected" : ""}>${esc(secOf(x))}</option>`).join("")}</select></label>
+      <label class="c3-film-ck"><input type="checkbox" data-f="orbit"${pick.orbit ? " checked" : ""}>${t("orbit")}</label>
+      <label class="c3-film-ck"><input type="checkbox" data-f="caps"${pick.caps ? " checked" : ""}>${t("caps")}</label>
+      <label>${t("by")}<input type="text" data-f="by" maxlength="120" autocomplete="off" placeholder="${w("by_ph")}" data-t-placeholder="film:by_ph" value="${esc(pick.by)}"></label>
     </div>
     <p class="c3-film-est" data-f="est" aria-live="polite">${w("probing")}</p>
     <div class="c3-film-run" data-f="run" hidden>
@@ -278,7 +286,7 @@ export function open(ctx, from) {
       <progress max="1" value="0"></progress>
       <small data-f="left"></small>
     </div>
-    <div class="c3-film-btns"><button type="button" class="c3-film-go" data-f="go" disabled>${w("go")}</button><button type="button" data-f="close">${w("cancel")}</button></div>
+    <div class="c3-film-btns"><button type="button" class="c3-film-go" data-f="go" disabled data-t="film:go">${w("go")}</button><button type="button" data-f="close">${w("cancel")}</button></div>
   </div>`;
   root.appendChild(shade);
   const box = shade.querySelector(".c3-film"), $ = (k) => box.querySelector(`[data-f="${k}"]`);
@@ -288,7 +296,7 @@ export function open(ctx, from) {
   function estimate() {
     const z = sizeOf(), c = configs[z.id], p = plan({ phases: ed.phaseList().length, per: Number($("per").value) });
     if (configs.none) { $("est").textContent = Wd.none; $("est").classList.add("c3-bad"); $("go").disabled = true; return; }
-    $("est").textContent = c ? fill(Wd.est, { len: (Math.round(p.seconds * 10) / 10).toLocaleString(ui === "en" ? "en" : "tr"), w: z.w, h: z.h, codec: codecName(c.codec) }) : Wd.probing;
+    $("est").textContent = c ? fill(Wd.est, { len: (Math.round(p.seconds * 10) / 10).toLocaleString(ctx.ui === "en" ? "en" : "tr"), w: z.w, h: z.h, codec: codecName(c.codec) }) : Wd.probing;
     $("go").disabled = !c;
   }
   // which sizes the encoder takes (4K shown only where it does)
@@ -302,8 +310,24 @@ export function open(ctx, from) {
     estimate();
   })();
   box.addEventListener("change", estimate);
+  // ---------- the language changed: the dialog's words again, all it holds kept (the choices, the focus, the
+  // progress); the film being made goes on in its own language
+  let shownAt = null;
+  const said = () => {
+    if (!shownAt) return;
+    const x = shownAt;
+    $("what").textContent = fill(Wd.working, { p: x.finishing ? Wd.finishing : x.n ? `${x.n} / ${x.N} · ${(ctx.phaseLabel(x.n) || "").replace(/^\d+\.\s*/, "")}` : Wd.opening });
+    $("left").textContent = x.left == null || x.finishing ? "" : fill(Wd.left, { t: secText(x.left / 1000) });
+  };
+  const offLang = I.onLangChange(() => {
+    I.apply(box);
+    box.querySelectorAll('[data-f="per"] option').forEach(o => { o.textContent = secOf(Number(o.value)); });
+    $("close").textContent = running && running === ac ? Wd.stop : Wd.cancel;
+    estimate(); said();
+  }, { order: I.ORDER.panel, el: shade });
   function close() {
     if (gone) return; gone = true;
+    offLang();
     if (ac) ac.abort();
     shade.remove(); document.removeEventListener("focusin", keepIn, true);
     (back && back.isConnected && back.offsetParent !== null ? back : ed.canvas).focus({ preventScroll: true });
@@ -338,13 +362,12 @@ export function open(ctx, from) {
         onProgress(x) {
           const now = performance.now(); if (now - painted < 80 && x.i < x.total) return; painted = now;
           bar.value = x.i / x.total;
-          $("what").textContent = fill(Wd.working, { p: x.finishing ? Wd.finishing : x.n ? `${x.n} / ${x.N} · ${x.phase}` : Wd.opening });
-          $("left").textContent = x.left == null || x.finishing ? "" : fill(Wd.left, { t: secText(x.left / 1000) });
+          shownAt = x; said();
         },
       });
       if (ac.signal.aborted) throw stopped();
       ctx.download(r.blob, r.name);
-      ctx.toast(fill(Wd.done, { f: r.name, mb: (r.bytes / 1e6).toLocaleString(ui === "en" ? "en" : "tr", { maximumFractionDigits: 1 }), len: (Math.round(r.seconds * 10) / 10).toLocaleString(ui === "en" ? "en" : "tr") }));
+      ctx.toast(() => fill(Wd.done, { f: r.name, mb: (r.bytes / 1e6).toLocaleString(ctx.ui === "en" ? "en" : "tr", { maximumFractionDigits: 1 }), len: (Math.round(r.seconds * 10) / 10).toLocaleString(ctx.ui === "en" ? "en" : "tr") }));
       ctx.reportExport?.("mp4");
       console.info(`film: ${r.frames} frames, ${r.codec}, ${Math.round(r.ms)} ms, ${r.bytes} bytes`);
     } catch (e) {

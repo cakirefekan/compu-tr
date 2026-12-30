@@ -261,13 +261,20 @@ export function createEditor(el, opts = {}) {
   function draw() {
     // (a film being made draws into a picture of its own: the screen keeps its last picture meanwhile)
     if (filming || released) return;
+    // (the language changed in place: a line or a wall being drawn says its length and angle, and fills the typed-value
+    // field, in the new words now, not at the pointer's next move)
+    if (labelLang !== opts.ui && drawing && drawing.cur) { try { drawMove(); } catch (e) { console.error("language", e); } }
     readyToDraw(el.clientWidth || 1, el.clientHeight || 1);
     renderer.render(world, camera);
     // (the notes and the north arrow in dark ink on the pale sky, in the dark theme too)
     el.classList.toggle("c3-sky", !!world.background);
+    // (the language changed in place, i18n-live.js: a measure left on the view says its distance in the new words;
+    // the other labels are written at every picture, or at the pointer's next move)
+    if (labelLang !== opts.ui) { labelLang = opts.ui; if (measure && measure.cur && measured && !mlabel.hidden && !labelAt) setMeasureLine(measured[0], measured[1]); }
     placeLabels();
     drawNorth();
   }
+  let labelLang = opts.ui, measured = null;
   // what every picture of the view needs first: the lines' widths for its size (w x h), near and far, the sky, the shadows
   function readyToDraw(w, h) {
     for (const m of [zoneLine.material, plotLine.material, planSym.material, planAbove.material, planHalo.material, guideLines.material, selEdges.material, hoverEdges.material, objEdges.material, badEdges.material, flashEdges.material, guide.material, sketch.material, inferLine.material, ctrlLine.material]) m.resolution.set(w, h);
@@ -4053,7 +4060,7 @@ export function createEditor(el, opts = {}) {
   function setMeasureLine(a, b) {
     setSegs(guide, [...a, ...b]);
     guide.visible = true;
-    measure.cur = b;
+    measure.cur = b; measured = [a, b];
     mlabel.hidden = false;
     mlabel.textContent = t("measure_d").replace("{d}", len(M.len(M.sub(b, a))));
     invalidate();

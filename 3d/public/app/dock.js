@@ -7,8 +7,11 @@
 //   dock.badge(id, "3", "bad" | "warn" | "ok" | "")   ("ok" with "✓": a step that is done)
 //   dock.steps()      [{id, n, title, tip, badge, tone, open}] in their order: the narrow "Adımlar ▾" menu lists them;
 //   dock.onSteps(f)   f() when a step is added or its badge changes
+//   dock.retitle(id, {title, tip})   a panel's words put in again (the language changed: i18n-live.js); the shell's own
+//                     name for it (names) still wins. dock.setCloseLabel(word): the panels' close button
 // The route reads as numbered steps: 1 Proje › 2 Taşıyıcı › ...; names: a step's title and tip given by the shell
-// (the word for a step whose module calls it otherwise: out is "Teslim").
+// (the word for a step whose module calls it otherwise: out is "Teslim"); a name may be a function () => {title, tip},
+// read each time (the language now).
 // Ids and orders: project 10, frame 30, audit 50, lists 60, sheets 70, out 80.
 // Keys: opening puts the focus on the panel's heading; Escape inside shuts it and gives the focus back. A
 // field or a list that has its own use for Escape or the arrows calls preventDefault and stopPropagation.
@@ -17,11 +20,12 @@
 export function createDock(root, { resize, esc, closeLabel, names = {} }) {
   const route = root.querySelector(".c3-route"), box = root.querySelector(".c3-dock"), panels = new Map(), heard = [], stepsHeard = [];
   let current = "", opener = null, folded = false;   // folded: the class the dock put on root, or false
+  const named = (id) => { const n = names[id]; return typeof n === "function" ? n() : n || null; };
   const button = (id) => route?.querySelector(`[data-dock="${id}"]`);
   const tell = () => heard.forEach(f => f(current));
   function add(p) {
     if (!route || panels.has(p.id)) return;
-    if (names[p.id]) p = { ...p, ...names[p.id] };
+    if (named(p.id)) p = { ...p, ...named(p.id) };
     const el = document.createElement("div");
     el.className = "c3-dockpanel"; el.dataset.panel = p.id; el.hidden = true; el.setAttribute("role", "region"); el.setAttribute("aria-label", p.title);
     el.innerHTML = `<header><h2 tabindex="-1">${esc(p.title)}</h2><button type="button" class="c3-mini" data-dockclose aria-label="${esc(closeLabel)}" data-tipraw="${esc(closeLabel)}">✕</button></header><div class="c3-dockbody"></div>`;
@@ -63,6 +67,15 @@ export function createDock(root, { resize, esc, closeLabel, names = {} }) {
     else if (!on && folded) { root.classList.remove(folded); folded = false; }
   }
   const toggle = (id) => (current === id ? close() : open(id));
+  // its words again: the panel's heading and name, the route's button and its tooltip (its badge and number stay)
+  function retitle(id, w = {}) {
+    const p = panels.get(id); if (!p) return;
+    Object.assign(p, w, named(id) || {});
+    p.el.setAttribute("aria-label", p.title); p.el.querySelector("h2").textContent = p.title;
+    const b = button(id); if (b) { b.dataset.tipraw = p.tip || p.title; b.querySelector("span").textContent = p.title; }
+    stepsHeard.forEach(f => f());
+  }
+  function setCloseLabel(w) { closeLabel = w; box?.querySelectorAll("[data-dockclose]").forEach(b => { b.setAttribute("aria-label", w); b.dataset.tipraw = w; }); }
   function badge(id, text, tone = "") { const i = button(id)?.querySelector(".c3-badge"); if (i) { i.textContent = text || ""; i.hidden = !text; i.dataset.tone = tone; stepsHeard.forEach(f => f()); } }
   const steps = () => [...(route?.querySelectorAll("[data-dock]") || [])].map((b, i) => { const g = b.querySelector(".c3-badge"); return { id: b.dataset.dock, n: i + 1, title: b.querySelector("span").textContent, tip: b.dataset.tipraw || "", badge: g.hidden ? "" : g.textContent, tone: g.dataset.tone || "", open: b.dataset.dock === current }; });
   const onEscape = (e) => { if (e.key === "Escape" && !e.defaultPrevented && current) { close(); e.preventDefault(); e.stopPropagation(); } };
@@ -70,5 +83,5 @@ export function createDock(root, { resize, esc, closeLabel, names = {} }) {
   route?.addEventListener("keydown", onEscape);
   box?.addEventListener("click", (e) => { if (e.target.closest("[data-dockclose]")) close(); });
   box?.addEventListener("keydown", onEscape);
-  return { add, has: (id) => panels.has(id), open, close, toggle, badge, steps, onSteps: (f) => stepsHeard.push(f), on: (f) => heard.push(f), get current() { return current; } };
+  return { add, has: (id) => panels.has(id), open, close, toggle, badge, steps, retitle, setCloseLabel, onSteps: (f) => stepsHeard.push(f), on: (f) => heard.push(f), get current() { return current; } };
 }

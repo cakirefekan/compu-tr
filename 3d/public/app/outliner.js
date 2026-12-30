@@ -13,8 +13,12 @@ import { CATS, classify } from "./classify.js";
 import { KINDS, kindOf, label } from "./kinds.js";
 import * as SC from "./scene.js";
 import * as U from "../core/units.js";
+import * as I from "./i18n-live.js";
 
 export const css = true;
+// it follows a change of the language in place: the rows are drawn again in the new words, with the branches
+// unfolded, the scroll, the active row, the search and a name being typed as they were (docs/live-language.md)
+export const live = true;
 export const WORDS = {
   tr: {
     site: "Arazi ve çevre", building: "Bina geneli", search: "Ağaçta ara: pencere 1. kat", search_tip: "Ada, türe, kategoriye, kata ya da numaraya göre arar; bütün sözcükler tutmalı. Kısayol: /", clear: "Aramayı temizle",
@@ -122,9 +126,10 @@ const ROW = 26;
 // a count pressed with Shift: its things with those selected already; with Cmd or Ctrl also away again, when all were in
 export const withThese = (cur, ids, out) => (out && ids.every(id => cur.includes(id)) ? cur.filter(id => !ids.includes(id)) : [...new Set([...cur, ...ids])]);
 export function mount(ctx) {
-  const { ed, ui, esc, icon, root } = ctx, w = WORDS[ui], box = root.querySelector(".c3-treebox"); if (!box) return;
-  const head = document.createElement("div"); head.className = "c3-olfind"; head.innerHTML = `<div>${icon("search")}<input type="search" autocomplete="off" spellcheck="false" placeholder="${esc(w.search)}" aria-label="${esc(w.search)}" data-tipraw="${esc(w.search_tip)}"></div><p hidden></p>`;
-  const el = document.createElement("div"); el.className = "c3-ol"; el.tabIndex = 0; el.setAttribute("role", "tree"); el.setAttribute("aria-label", w.tree); el.setAttribute("aria-multiselectable", "true");
+  const { ed, esc, icon, root } = ctx, w = I.live(WORDS), box = root.querySelector(".c3-treebox"); if (!box) return;
+  I.addTable("outliner", WORDS);
+  const head = document.createElement("div"); head.className = "c3-olfind"; head.innerHTML = `<div>${icon("search")}<input type="search" autocomplete="off" spellcheck="false" placeholder="${esc(w.search)}" aria-label="${esc(w.search)}" data-tipraw="${esc(w.search_tip)}" data-t-placeholder="outliner:search" data-t-aria="outliner:search" data-t-tipraw="outliner:search_tip"></div><p hidden></p>`;
+  const el = document.createElement("div"); el.className = "c3-ol"; el.tabIndex = 0; el.setAttribute("role", "tree"); el.setAttribute("aria-label", w.tree); el.dataset.tAria = "outliner:tree"; el.setAttribute("aria-multiselectable", "true");
   el.innerHTML = "<div></div>";
   box.append(head, el); box.classList.add("c3-hasol");
   const find = head.querySelector("input"), bar = head.querySelector("p"), pad = el.firstElementChild;
@@ -132,13 +137,13 @@ export function mount(ctx) {
   const open = new Set(), shownFor = new Set(), seen = new Set();
   let tree = null, rows = [], active = "", anchor = "", queued = false, renaming = null, mine = false, results = null;
   const obj = (id) => ed.scene.objects.find(o => o.id === id);
-  const fresh = () => { if (!tree) { tree = treeOf(ed.scene, ui); const by = new Map(ed.scene.objects.map(o => [o.id, o])); tree.up = (id) => { const o = by.get(id), p = o && by.get(o.parent); return p && plainGroup(p) ? p.id : tree.kinds.get(id)?.under || ""; }; } return tree; };
+  const fresh = () => { if (!tree) { tree = treeOf(ed.scene, ctx.ui); const by = new Map(ed.scene.objects.map(o => [o.id, o])); tree.up = (id) => { const o = by.get(id), p = o && by.get(o.parent); return p && plainGroup(p) ? p.id : tree.kinds.get(id)?.under || ""; }; } return tree; };
   function layout() {
     fresh();
     // a storey is open when it first comes; so are the categories of a small scene without storeys (a lesson's two boxes)
     for (const r of tree.roots) if (!seen.has(r.key)) { seen.add(r.key); if (r.type === "storey" || (r.type === "cat" && ed.scene.objects.length <= 60)) open.add(r.key); }
     const words = find.value.trim();
-    results = words ? searchOf(ed.scene, words, ui, tree.kinds) : null;
+    results = words ? searchOf(ed.scene, words, ctx.ui, tree.kinds) : null;
     rows = results ? results.map(o => ({ key: "?" + o.id, type: "thing", o, id: o.id, depth: 0, name: o.name, ids: [o.id], has: false, kids: [], place: tree.kinds.get(o.id).storeyId })) : rowsOf(tree, new Set([...open, ...shownFor]));
     if (active && !rows.some(r => r.key === active)) { const up = active.split("/"); while (up.length && !rows.some(r => r.key === up.join("/"))) up.pop(); active = up.join("/"); }
     if (!active && rows.length) active = rows[0].key;
@@ -159,7 +164,7 @@ export function mount(ctx) {
       + b("eye", hidden, w.show, w.hide) + b("lock", locked, w.unlock, w.lock) + `</div>`;
   }
   // a storey's row: its level and its height, "+3,00 · 3,00 m"
-  const storeyText = (o) => { const h = o.height || 300; return ctx.kotText(o.elevation || 0) + " · " + (ed.unit === "m" ? (h / 100).toLocaleString(ui === "en" ? "en" : "tr", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : U.show(h, ed.unit, ui)) + " " + ed.unit; };
+  const storeyText = (o) => { const h = o.height || 300; return ctx.kotText(o.elevation || 0) + " · " + (ed.unit === "m" ? (h / 100).toLocaleString(ctx.ui === "en" ? "en" : "tr", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : U.show(h, ed.unit, ctx.ui)) + " " + ed.unit; };
   let drawn = "";
   function paint() {
     if (!el.clientHeight) return;
@@ -295,11 +300,14 @@ export function mount(ctx) {
     return false;
   });
   const some = () => ed.selection.length > 0 && ed.mode === "object";
-  ctx.commands.push({ id: "ol_search", title: w.cmd_search, group: w.group_nav, key: "/", run: () => search() },
-    { id: "ol_rename", title: w.cmd_rename, group: w.group_nav, key: "F2", when: () => some() && ed.selection.length === 1, run: renameSel },
-    { id: "ol_lock", title: w.cmd_lock, group: w.group_nav, key: "Shift+L", when: some, run: lockSel });
+  ctx.commands.push({ id: "ol_search", get title() { return w.cmd_search; }, get group() { return w.group_nav; }, key: "/", run: () => search() },
+    { id: "ol_rename", get title() { return w.cmd_rename; }, get group() { return w.group_nav; }, key: "F2", when: () => some() && ed.selection.length === 1, run: renameSel },
+    { id: "ol_lock", get title() { return w.cmd_lock; }, get group() { return w.group_nav; }, key: "Shift+L", when: some, run: lockSel });
   // ---------- following the scene ----------
   ed.on("change", () => { tree = null; soon(); });
+  // (the language changed: the kinds' names in the tree, the rows' words; at once, not at the next frame. The marked
+  // words of the search field are put in by i18n-live.js. A row whose name is being typed is left as it is: paint())
+  ctx.onLang(() => { tree = null; drawn = ""; bar.dataset.now = ""; draw(); }, { order: I.ORDER.panel, el: box });
   ed.on("load", () => { tree = null; find.value = ""; open.clear(); shownFor.clear(); seen.clear(); active = ""; soon(); });
   // chosen in the view: the way to its row unfolds (one thing's; of many, the first one's)
   let last = "";

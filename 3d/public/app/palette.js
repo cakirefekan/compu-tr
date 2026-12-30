@@ -12,8 +12,11 @@ import { KEYMAPS, LEARN, devHost } from "./strings.js";
 import * as SC from "./scene.js";
 import { plain } from "./outliner.js";
 import * as ZIP from "../core/zip.js";
+import * as I from "./i18n-live.js";
 
 export const css = true;
+// it follows a change of the language in place (i18n-live.js, docs/live-language.md)
+export const live = true;
 export const WORDS = {
   tr: {
     title: "Komut ara", ph: "Araç, komut, görünüm ya da kütüphane öğesi", none: "Bulunamadı", sheet: "Klavye kısayolları", sheet_ph: "Kısayollarda ara", pdf: "PDF indir", pdf_failed: "PDF yazılamadı.", close: "Kapat", map: "Tuş düzeni: {n}", map_default: "compu.tr", map_blender: "Blender", no_key: "tuşu yok",
@@ -99,19 +102,20 @@ export function fromClip(text, scene, storeyId = "") {
 }
 
 export function mount(ctx) {
-  const { ed, ui, s, tips, esc, root, dock } = ctx, w = WORDS[ui], mac = /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent), CMD = mac ? "Cmd" : "Ctrl";
+  // (the words of the language now: ctx.ui, ctx.s, ctx.tips and w read it when they are drawn)
+  const { ed, esc, root, dock } = ctx, w = I.live(WORDS), mac = /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent), CMD = mac ? "Cmd" : "Ctrl";
   const map = () => { let m = ""; try { m = localStorage.getItem("compu3d:keys") || ""; } catch { /* no store: the usual keys */ } return m === "blender" ? "blender" : "default"; };
-  const NAMES = { " ": ui === "tr" ? "Boşluk" : "Space", Delete: ui === "tr" ? "Delete ya da ⌫" : "Delete or ⌫" };
-  const keyOf = (act, m = KEYMAPS[map()]) => { const k = m[act]; return !k ? "" : NAMES[k] || (k.length === 1 ? (k !== k.toLowerCase() ? "Shift+" : "") + k.toLocaleUpperCase("en") : k); };
+  const NAMES = () => ({ " ": ctx.ui === "tr" ? "Boşluk" : "Space", Delete: ctx.ui === "tr" ? "Delete ya da ⌫" : "Delete or ⌫" });
+  const keyOf = (act, m = KEYMAPS[map()]) => { const k = m[act]; return !k ? "" : NAMES()[k] || (k.length === 1 ? (k !== k.toLowerCase() ? "Shift+" : "") + k.toLocaleUpperCase("en") : k); };
   const press = (sel) => () => { const b = root.querySelector(sel); if (b) b.click(); };
-  const short = (k) => tips[k][0].replace(/ \(.*\)$/, "");
+  const short = (k) => ctx.tips[k][0].replace(/ \(.*\)$/, "");
   // (the context menu's copy and paste, when it is there, are the ones listed: not twice)
   const hasCtxClip = () => ctx.commands.some(c => c.id === "ctx_copy");
-  const acts = (sel) => [...root.querySelectorAll(sel)].map(b => b.dataset.act).filter((a, i, l) => a && tips[a] && l.indexOf(a) === i && ctx.allowed(a));
+  const acts = (sel) => [...root.querySelectorAll(sel)].map(b => b.dataset.act).filter((a, i, l) => a && ctx.tips[a] && l.indexOf(a) === i && ctx.allowed(a));
 
   // ---------- what there is to do ----------
   function commands() {
-    const out = [], add = (group, title, run, o = {}) => out.push({ group, title, run, ...o }), full = !ctx.lesson;
+    const out = [], add = (group, title, run, o = {}) => out.push({ group, title, run, ...o }), full = !ctx.lesson, { ui, s, tips } = ctx;
     const toView = (f) => () => { f(); ed.canvas.focus({ preventScroll: true }); };
     if (full || ctx.allowed("structure")) for (const [k, t] of [["found:pad", s.st_found + ": " + s.found_pad], ["found:strip", s.st_found + ": " + s.found_strip], ["found:raft", s.st_found + ": " + s.found_raft], ["bars", s.st_bars_show], ["ground", s.st_ground_do], ["beams", s.st_beams_do], ["slab", s.st_slab_do], ["stair", s.st_stair_do], ["walls", s.st_walls_do], ["lintels", s.st_lintels_do], ["layers", s.st_layers_do], ["suggest", s.st_suggest_do], ["watch", s.tl_watch], ["video", s.tl_video_cmd]]) add(w.g_frame, t, toView(() => ctx.runStep(k)));
     for (const a of acts(".c3-tools .c3-tool")) add(w.g_tool, short(a), a === "library" ? press('[data-act="library"]') : toView(() => ed.setTool(a)), { key: keyOf(a), more: tips[a][0] });
@@ -153,7 +157,7 @@ export function mount(ctx) {
     draw();
   }
   function draw() {
-    const inp = box.querySelector("input"), el = box.querySelector("#c3pallist"); shown = rank(list, inp.value, ui).slice(0, 60); at = Math.max(0, Math.min(at, shown.length - 1));
+    const inp = box.querySelector("input"), el = box.querySelector("#c3pallist"); shown = rank(list, inp.value, ctx.ui).slice(0, 60); at = Math.max(0, Math.min(at, shown.length - 1));
     el.innerHTML = shown.length ? shown.map((c, i) => `<div role="option" id="c3pal${i}" data-i="${i}" aria-selected="${i === at}"><span>${esc(c.title)}</span><small>${esc(c.group || "")}</small>${c.key ? `<kbd>${esc(keyLabel(c.key))}</kbd>` : ""}</div>`).join("") : `<p class="c3-muted">${esc(w.none)}</p>`;
     if (shown.length) { inp.setAttribute("aria-activedescendant", "c3pal" + at); el.children[at].scrollIntoView({ block: "nearest" }); } else inp.removeAttribute("aria-activedescendant");
   }
@@ -177,7 +181,7 @@ export function mount(ctx) {
 
   // ---------- the shortcut sheet ----------
   function rows() {
-    const m = KEYMAPS[map()], tool = acts(".c3-tools .c3-tool"), act = acts(".c3-tools .c3-shape, .c3-tools .c3-action"), key = (a) => (a === "duplicate" ? [keyOf(a, m), CMD + "+D"].filter(Boolean).join("  ") : keyOf(a, m) || (a === "assembly" ? CMD + "+G" : ""));
+    const s = ctx.s, m = KEYMAPS[map()], tool = acts(".c3-tools .c3-tool"), act = acts(".c3-tools .c3-shape, .c3-tools .c3-action"), key = (a) => (a === "duplicate" ? [keyOf(a, m), CMD + "+D"].filter(Boolean).join("  ") : keyOf(a, m) || (a === "assembly" ? CMD + "+G" : ""));
     const line = (a) => [short(a), key(a)];
     return [
       [w.g_tool, tool.map(line)], [w.g_action, act.map(line).filter(x => x[1])],
@@ -192,21 +196,23 @@ export function mount(ctx) {
     box.classList.add("c3-palsheet");
     show(`<header><h2>${esc(w.sheet)}</h2><small class="c3-muted">${esc(w.map.replace("{n}", w["map_" + map()]))}</small><button type="button" class="c3-mini" data-pal="pdf">${esc(w.pdf)}</button><button type="button" class="c3-mini" data-pal="close" aria-label="${esc(w.close)}">✕</button></header>
       <input type="search" autocomplete="off" spellcheck="false" placeholder="${esc(w.sheet_ph)}" aria-label="${esc(w.sheet_ph)}">
-      <div class="c3-palcols" tabindex="0" role="region" aria-label="${esc(w.sheet)}">${labelled().map(([g, l]) => `<section><h3>${esc(g)}</h3><dl>${l.map(([t, k]) => `<div data-find="${esc(plain(t + " " + k + " " + g, ui))}"><dt>${esc(t)}</dt><dd>${k ? `<kbd>${esc(k)}</kbd>` : `<small role="img" aria-label="${esc(w.no_key)}">–</small>`}</dd></div>`).join("")}</dl></section>`).join("")}<p class="c3-muted" hidden>${esc(w.none)}</p></div>`, w.sheet);
+      <div class="c3-palcols" tabindex="0" role="region" aria-label="${esc(w.sheet)}">${labelled().map(([g, l]) => `<section><h3>${esc(g)}</h3><dl>${l.map(([t, k]) => `<div data-find="${esc(plain(t + " " + k + " " + g, ctx.ui))}"><dt>${esc(t)}</dt><dd>${k ? `<kbd>${esc(k)}</kbd>` : `<small role="img" aria-label="${esc(w.no_key)}">–</small>`}</dd></div>`).join("")}</dl></section>`).join("")}<p class="c3-muted" hidden>${esc(w.none)}</p></div>`, w.sheet);
   }
   function filterSheet(text) {
-    const l = plain(text, ui).split(/\s+/).filter(Boolean); let any = false;
+    const l = plain(text, ctx.ui).split(/\s+/).filter(Boolean); let any = false;
     box.querySelectorAll("section").forEach(x => { let on = false; x.querySelectorAll("[data-find]").forEach(r => { r.hidden = !l.every(q => r.dataset.find.includes(q)); on ||= !r.hidden; }); x.hidden = !on; any ||= on; });
     box.querySelector(".c3-palcols > p").hidden = any;
   }
   // the sheet as a PDF file made here (pdf.js): a table a group, every command with its key
   async function pdf(btn) {
     if (btn?.disabled) return; if (btn) btn.disabled = true;
+    // (the file is made in the language it was asked in, whatever happens meanwhile)
+    const ui = ctx.ui, W = WORDS[ui] || WORDS.tr, blocks = [{ h: 1, text: W.sheet }, { small: W.map.replace("{n}", W["map_" + map()]) }];
+    for (const [g, l] of labelled()) blocks.push({ h: 3, text: g }, { table: { rows: l.map(([t, k]) => [t, k || "–"]), widths: [3, 1] } });
     try {
-      const P = await import("./pdf.js"), blocks = [{ h: 1, text: w.sheet }, { small: w.map.replace("{n}", w["map_" + map()]) }];
-      for (const [g, l] of labelled()) blocks.push({ h: 3, text: g }, { table: { rows: l.map(([t, k]) => [t, k || "–"]), widths: [3, 1] } });
-      const f = (ZIP.fileSlug ? ZIP.fileSlug(`3d-compu-tr-${w.sheet}`) : ZIP.safeName(`3d-compu-tr-${w.sheet}`)) + ".pdf", bytes = await P.docPdf({ title: w.sheet + " · 3d.compu.tr", lang: ui, blocks }, { footer: `${w.sheet} · 3d.compu.tr` });
-      ctx.download(new Blob([bytes], { type: "application/pdf" }), f); ctx.toast(s.exported.replace("{f}", f) + P.lostNote(ui));
+      const P = await import("./pdf.js");
+      const f = (ZIP.fileSlug ? ZIP.fileSlug(`3d-compu-tr-${W.sheet}`) : ZIP.safeName(`3d-compu-tr-${W.sheet}`)) + ".pdf", bytes = await P.docPdf({ title: W.sheet + " · 3d.compu.tr", lang: ui, blocks }, { footer: `${W.sheet} · 3d.compu.tr` });
+      ctx.download(new Blob([bytes], { type: "application/pdf" }), f); ctx.toast(ctx.s.exported.replace("{f}", f) + P.lostNote(ui));
     } catch (e) { console.error(e); ctx.toast(w.pdf_failed, true); }
     finally { if (btn) btn.disabled = false; }
   }
@@ -231,6 +237,26 @@ export function mount(ctx) {
   const free = (e) => { const t = e.target.closest ? e.target : document.activeElement; return !t?.closest?.("input, select, textarea, [contenteditable]") && !t?.closest?.(".c3-dock") && !String(document.getSelection() || "") && box.hidden && ctx.allowed("duplicate"); };
   document.addEventListener("copy", (e) => { if (!free(e) || !ids().length) return; last = clipText(ed.scene, ids()); if (!last) return; e.clipboardData.setData("text/plain", last); e.preventDefault(); said(); });
   document.addEventListener("paste", (e) => { if (!free(e) || ed.drawing || ed.dragging) return; if (paste(e.clipboardData.getData("text/plain"))) e.preventDefault(); });
+
+  // ---------- the language changed (i18n-live.js) ----------
+  // The box open stays open in the new words: the search, the row it was on (palette) or the filter and the scroll
+  // (the shortcut sheet) and the focus are kept; where it gives the focus back to on closing is kept too.
+  ctx.onLang?.(() => {
+    if (box.hidden) return;
+    const inp = box.querySelector("input"), text = inp ? inp.value : "", act = document.activeElement, focus = act && box.contains(act) ? (act.dataset.pal ? `[data-pal="${act.dataset.pal}"]` : act.matches("input") ? "input" : act.classList.contains("c3-palcols") ? ".c3-palcols" : "") : "";
+    if (box.classList.contains("c3-palsheet")) {
+      const top = box.querySelector(".c3-palcols")?.scrollTop || 0;
+      sheet(); const i = box.querySelector("input"); i.value = text; if (text) filterSheet(text);
+      box.querySelector(".c3-palcols").scrollTop = top;
+    } else {
+      const keep = at; list = commands();
+      show(`<input type="search" role="combobox" aria-expanded="true" aria-controls="c3pallist" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${esc(w.ph)}" aria-label="${esc(w.title)}"><div id="c3pallist" role="listbox" aria-label="${esc(w.title)}"></div><p class="c3-palfoot"><span>${esc(w.foot)} <kbd>${mac ? "⌘K" : "Ctrl+K"}</kbd></span><span>${esc(w.foot_keys)}</span></p>`, w.title);
+      box.querySelector("input").value = text; at = keep; draw();
+    }
+    if (focus) box.querySelector(focus)?.focus({ preventScroll: true });
+    else if (act && !box.contains(act)) act.focus?.({ preventScroll: true });
+    // (after the modules: the panels' names it lists are theirs, put in again at ORDER.panel)
+  }, { order: I.ORDER.panel + 5 });
 
   ctx.palette = { open: palette, sheet }; ctx.keyLabel = (k) => keyLabel(k);
   ctx.keys.push((e, inField) => {

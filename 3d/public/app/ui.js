@@ -4,6 +4,7 @@
 import { createEditor } from "./editor.js";
 import { DOOR_OPTIONS, LIB_GROUPS, paramsOf, shownSizes } from "./library.js";
 import { S, TIPS, HINTS, TOUCH, KEYMAPS, LEARN, devHost } from "./strings.js";
+import * as I from "./i18n-live.js";
 import * as M from "../core/mesh.js";
 import * as SC from "./scene.js";
 import * as X from "./export.js";
@@ -184,7 +185,12 @@ const fmt = (x) => String(Math.round(x * 1000) / 1000);
 
 // root: an empty element; opts: {ui: "tr"|"en", embed, onChange, onCheck, links: {open}}
 export function createUI(root, opts) {
-  const ui = opts.ui, s = S[ui], tips = TIPS[ui], hints = HINTS[ui], touch = TOUCH[ui];
+  // (let: the language changes in place, i18n-live.js; these follow it before anything is drawn again, and every
+  // function here reads them when it draws. What was drawn already is drawn again in relabel(), at the end)
+  let ui = opts.ui, s = S[ui], tips = TIPS[ui], hints = HINTS[ui], touch = TOUCH[ui];
+  I.addTable("s", S); I.addTable("tips", (k, L) => TIPS[L][k]); I.addTable("tool", (k, L) => TIPS[L][k] && TIPS[L][k][0].replace(/ \(.*\)$/, ""));
+  I.addTable("ui", (k, L) => UIW[k]?.(L));
+  const offLang = [I.onLangChange((v) => { ui = v; s = S[ui]; tips = TIPS[ui]; hints = HINTS[ui]; touch = TOUCH[ui]; }, { order: I.ORDER.state })];
   const t = (k) => s[k] ?? k;
   let keymap = KEYMAPS[localStore("keys") === "blender" ? "blender" : "default"];
   const keyName = (k) => ({ " ": ui === "tr" ? "Boşluk tuşu" : "Space", Delete: ui === "tr" ? "Sil" : "Delete", Home: "Home", Tab: "Tab", Numpad1: "Num 1", Numpad3: "Num 3", Numpad7: "Num 7", Numpad5: "Num 5" }[k] || (k.length === 1 ? k.toUpperCase() : k)) + (k === "D" ? " (Shift)" : "");
@@ -201,81 +207,83 @@ export function createUI(root, opts) {
   //   data-old     the download buttons and Pafta as they were: always in a lesson and in a frame; in the full
   //                tool only while no dock "out" / "sheets" is there to take their place (showOld)
   const mac = /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent), cmdK = mac ? "⌘K" : "Ctrl+K";
+  // words made of words (data-t="ui:..."): the marked elements below whose word is not one of strings.js as it stands
+  const UIW = { tools: (L) => (L === "tr" ? "Araçlar" : "Tools"), close: (L) => (L === "tr" ? "Kapat" : "Close"), search: (L) => S[L].help_search + " (" + cmdK + ")", draw_more: (L) => S[L].draw_more + " ▸" };
   root.innerHTML = `
   <header class="c3-bar">
-    ${opts.embed ? "" : `<a class="c3-brand" href="/" data-tipraw="${esc(s.brand_title)}"><span class="c3-logo">${markSVG("3d", { size: 20 })}</span><b>compu<span>.tr</span></b></a>`}
+    ${opts.embed ? "" : `<a class="c3-brand" href="/" data-tipraw="${esc(s.brand_title)}" data-t-tipraw="brand_title"><span class="c3-logo">${markSVG("3d", { size: 20 })}</span><b>compu<span>.tr</span></b></a>`}
     <div class="c3-group">${btn("undo")}${btn("redo")}</div>
-    ${opts.embed ? "" : `<div class="c3-project"></div><button type="button" class="c3-b c3-filebtn" data-act="filemenu" data-tour="file" data-tipraw="${esc(s.file_menu)}" aria-label="${esc(s.file_menu)}" aria-haspopup="menu" aria-expanded="false">${icon("caret")}</button>
+    ${opts.embed ? "" : `<div class="c3-project"></div><button type="button" class="c3-b c3-filebtn" data-act="filemenu" data-tour="file" data-tipraw="${esc(s.file_menu)}" aria-label="${esc(s.file_menu)}" data-t-tipraw="file_menu" data-t-aria="file_menu" aria-haspopup="menu" aria-expanded="false">${icon("caret")}</button>
     <div class="c3-group c3-files">${btn("new")}${btn("open_json")}${btn("save_json")}${btn("share")}</div>`}
     <div class="c3-group" data-old="out">${btn("export_stl", "STL")}${opts.embed ? "" : btn("export_glb", "glTF")}${opts.embed ? "" : btn("export_obj", "OBJ")}</div>
     <span class="c3-sp"></span>
-    ${opts.embed ? "" : `<nav class="c3-route" data-tour="route" aria-label="${esc(s.steps_label)}"></nav><button type="button" class="c3-b c3-stepsbtn" data-act="stepsmenu" data-tour="route-menu" aria-haspopup="menu" aria-expanded="false"><span>${esc(s.steps_btn)}</span><i class="c3-badge" hidden></i>${icon("caret")}</button><span class="c3-sp"></span>
-    <button type="button" class="c3-search" data-act="search" data-tipraw="${esc(s.help_search + " (" + cmdK + ")")}" aria-label="${esc(s.help_search + " (" + cmdK + ")")}">${icon("search")}<span>${esc(s.search_ph)}</span><kbd>${esc(cmdK)}</kbd></button>`}
-    <div class="c3-group"><span class="c3-old" data-old="sheets">${btn("sheet", s.sheet)}</span>${opts.embed ? "" : `<button type="button" class="c3-b c3-helpbtn" data-act="helpmenu" data-tour="help" data-tipraw="${esc(s.help)}" aria-label="${esc(s.help)}" aria-haspopup="menu" aria-expanded="false">${icon("help")}</button>`}${btn("settings")}${btn("panel")}</div>
+    ${opts.embed ? "" : `<nav class="c3-route" data-tour="route" aria-label="${esc(s.steps_label)}" data-t-aria="steps_label"></nav><button type="button" class="c3-b c3-stepsbtn" data-act="stepsmenu" data-tour="route-menu" aria-haspopup="menu" aria-expanded="false"><span data-t="steps_btn">${esc(s.steps_btn)}</span><i class="c3-badge" hidden></i>${icon("caret")}</button><span class="c3-sp"></span>
+    <button type="button" class="c3-search" data-act="search" data-tipraw="${esc(s.help_search + " (" + cmdK + ")")}" aria-label="${esc(s.help_search + " (" + cmdK + ")")}" data-t-tipraw="ui:search" data-t-aria="ui:search">${icon("search")}<span data-t="search_ph">${esc(s.search_ph)}</span><kbd>${esc(cmdK)}</kbd></button>`}
+    <div class="c3-group"><span class="c3-old" data-old="sheets">${btn("sheet", s.sheet, "", "sheet")}</span>${opts.embed ? "" : `<button type="button" class="c3-b c3-helpbtn" data-act="helpmenu" data-tour="help" data-tipraw="${esc(s.help)}" aria-label="${esc(s.help)}" data-t-tipraw="help" data-t-aria="help" aria-haspopup="menu" aria-expanded="false">${icon("help")}</button>`}${btn("settings")}${btn("panel")}</div>
     ${opts.embed ? openBadge() : ""}
   </header>
   <section class="c3-task" hidden>
     <p class="c3-task-text"></p>
-    <button type="button" class="c3-restart" data-tip="restart" hidden>${icon("undo")}<span>${esc(s.restart)}</span></button>
-    <button type="button" class="c3-checkbtn" data-tip="check">${icon("check")}<span>${esc(s.check)}</span></button>
+    <button type="button" class="c3-restart" data-tip="restart" hidden>${icon("undo")}<span data-t="restart">${esc(s.restart)}</span></button>
+    <button type="button" class="c3-checkbtn" data-tip="check">${icon("check")}<span data-t="check">${esc(s.check)}</span></button>
     <div class="c3-result" role="status" aria-live="polite"></div>
   </section>
   <div class="c3-main">
-    <nav class="c3-tools" data-tour="tools" aria-label="${ui === "tr" ? "Araçlar" : "Tools"}">
-      ${opts.embed ? "" : `<span class="c3-setcap" aria-hidden="true">${esc(s.tools_cap)}</span>`}<select class="c3-set" data-tip="toolset" aria-label="${esc(s.toolset)}">${Object.keys(TOOLSETS).map(k => `<option value="${k}">${esc(s["set_" + k])}</option>`).join("")}</select>
-      ${TOOL_GROUPS.map(g => g.map(k => btn(k, tips[k][0].replace(/ \(.*\)$/, ""), "tool")).join("")).join("<hr>")}
-      <hr>${SHAPES.map(k => btn(k, tips[k][0], "shape")).join("")}
-      <hr>${ACTIONS.map(k => btn(k, tips[k][0], "action")).join("")}
-      ${opts.embed ? "" : `<button type="button" class="c3-b c3-drawbtn" data-act="draw" data-tipraw="${esc(s.draw_more_tip)}" aria-label="${esc(s.draw_more_tip)}" aria-haspopup="menu" aria-expanded="false" hidden>${icon("draw")}<span>${esc(s.draw_more)} ▸</span></button>
-      <span class="c3-railmore" aria-hidden="true" title="${esc(s.rail_more)}">⌄</span>`}
+    <nav class="c3-tools" data-tour="tools" aria-label="${esc(UIW.tools(ui))}" data-t-aria="ui:tools">
+      ${opts.embed ? "" : `<span class="c3-setcap" aria-hidden="true" data-t="tools_cap">${esc(s.tools_cap)}</span>`}<select class="c3-set" data-tip="toolset" aria-label="${esc(s.toolset)}" data-t-aria="toolset">${Object.keys(TOOLSETS).map(k => `<option value="${k}" data-t="set_${k}">${esc(s["set_" + k])}</option>`).join("")}</select>
+      ${TOOL_GROUPS.map(g => g.map(k => btn(k, tips[k][0].replace(/ \(.*\)$/, ""), "tool", k === "extrude" ? "" : "tool:" + k)).join("")).join("<hr>")}
+      <hr>${SHAPES.map(k => btn(k, tips[k][0], "shape", "tips:" + k)).join("")}
+      <hr>${ACTIONS.map(k => btn(k, tips[k][0], "action", "tips:" + k)).join("")}
+      ${opts.embed ? "" : `<button type="button" class="c3-b c3-drawbtn" data-act="draw" data-tipraw="${esc(s.draw_more_tip)}" aria-label="${esc(s.draw_more_tip)}" data-t-tipraw="draw_more_tip" data-t-aria="draw_more_tip" aria-haspopup="menu" aria-expanded="false" hidden>${icon("draw")}<span data-t="ui:draw_more">${esc(s.draw_more)} ▸</span></button>
+      <span class="c3-railmore" aria-hidden="true" title="${esc(s.rail_more)}" data-t-title="rail_more">⌄</span>`}
     </nav>
     ${opts.embed ? "" : `<section class="c3-dock" hidden></section>`}
     <div class="c3-view">
-      <div class="c3-vtop"><div class="c3-modes" role="radiogroup">${["object", "face", "edge", "vertex"].map(m => `<button type="button" role="radio" data-mode="${m}" data-tip="mode_${m}">${esc(s["mode_" + m])}</button>`).join("")}</div>
-      <div class="c3-views" data-tour="views"><select class="c3-wallview" data-tip="wallview" aria-label="${esc(s.wv_label)}">${["finished", "plaster", "raw"].map(v => `<option value="${v}">${esc(s["wv_" + v])}</option>`).join("")}</select>${["plan", "top", "front", "right", "persp"].map(v => `<button type="button" data-view="${v}" data-tip="view_${v}">${esc(s["view_" + v])}</button>`).join("")}${opts.embed ? "" : `<span class="c3-stchips" data-tour="storeys" role="group" aria-label="${esc(s.chips_label)}" hidden></span>`}${btn("frame")}${btn("grid", "", "gridbtn")}</div>${opts.embed ? "" : `<div class="c3-storeyrow" data-tour="storeys" hidden></div>`}</div>
-      ${opts.embed ? "" : `<div class="c3-selbar" role="toolbar" aria-label="${esc(s.sb_label)}" hidden><span class="c3-selname"></span><span class="c3-selbtns"></span></div>`}
-      <div class="c3-secbar" role="toolbar" aria-label="${esc(s.sec_label)}" hidden>
+      <div class="c3-vtop"><div class="c3-modes" role="radiogroup">${["object", "face", "edge", "vertex"].map(m => `<button type="button" role="radio" data-mode="${m}" data-tip="mode_${m}" data-t="mode_${m}">${esc(s["mode_" + m])}</button>`).join("")}</div>
+      <div class="c3-views" data-tour="views"><select class="c3-wallview" data-tip="wallview" aria-label="${esc(s.wv_label)}" data-t-aria="wv_label">${["finished", "plaster", "raw"].map(v => `<option value="${v}" data-t="wv_${v}">${esc(s["wv_" + v])}</option>`).join("")}</select>${["plan", "top", "front", "right", "persp"].map(v => `<button type="button" data-view="${v}" data-tip="view_${v}" data-t="view_${v}">${esc(s["view_" + v])}</button>`).join("")}${opts.embed ? "" : `<span class="c3-stchips" data-tour="storeys" role="group" aria-label="${esc(s.chips_label)}" data-t-aria="chips_label" hidden></span>`}${btn("frame")}${btn("grid", "", "gridbtn")}</div>${opts.embed ? "" : `<div class="c3-storeyrow" data-tour="storeys" hidden></div>`}</div>
+      ${opts.embed ? "" : `<div class="c3-selbar" role="toolbar" aria-label="${esc(s.sb_label)}" data-t-aria="sb_label" hidden><span class="c3-selname"></span><span class="c3-selbtns"></span></div>`}
+      <div class="c3-secbar" role="toolbar" aria-label="${esc(s.sec_label)}" data-t-aria="sec_label" hidden>
         <span class="c3-seclabel">${icon("section")}<span>${esc(s.sec_cut)}</span></span>
-        ${opts.embed ? "" : `<button type="button" data-sec="vert" data-tipraw="${esc(s.sec_vert_tip)}" aria-pressed="false" hidden>${esc(s.sec_vert)}</button>`}
+        ${opts.embed ? "" : `<button type="button" data-sec="vert" data-tipraw="${esc(s.sec_vert_tip)}" data-t-tipraw="sec_vert_tip" data-t="sec_vert" aria-pressed="false" hidden>${esc(s.sec_vert)}</button>`}
         <span class="c3-secaxes">${["x", "y", "z"].map(a => `<button type="button" data-sec="axis" data-axis="${a}" data-tip="sec_${a}">${a === "z" ? "Plan" : a.toUpperCase()}</button>`).join("")}</span>
-        <button type="button" data-sec="minus" data-tip="sec_minus" aria-label="${esc(tips.sec_minus[0])}">−</button>
-        <label class="c3-secpos" data-tip="sec_pos"><span class="c3-secvar">x</span><input type="text" inputmode="decimal" data-sec="pos" aria-label="${esc(s.sec_label)}"><span class="c3-secunit"></span></label>
-        <button type="button" data-sec="plus" data-tip="sec_plus" aria-label="${esc(tips.sec_plus[0])}">+</button>
-        <input type="range" data-sec="range" aria-label="${esc(s.sec_label)}">
-        <button type="button" data-sec="flip" data-tip="sec_flip" aria-label="${esc(tips.sec_flip[0])}">⇄</button>
-        <button type="button" data-sec="look" data-tip="sec_look" aria-label="${esc(tips.sec_look[0])}">${icon("eye")}</button>
-        <button type="button" data-sec="off" data-tip="section_off" aria-label="${esc(tips.section_off[0])}"${opts.embed ? "" : ` class="c3-secoff"`}>${opts.embed ? "✕" : esc(s.sec_close)}</button>
+        <button type="button" data-sec="minus" data-tip="sec_minus" aria-label="${esc(tips.sec_minus[0])}" data-t-aria="tips:sec_minus">−</button>
+        <label class="c3-secpos" data-tip="sec_pos"><span class="c3-secvar">x</span><input type="text" inputmode="decimal" data-sec="pos" aria-label="${esc(s.sec_label)}" data-t-aria="sec_label"><span class="c3-secunit"></span></label>
+        <button type="button" data-sec="plus" data-tip="sec_plus" aria-label="${esc(tips.sec_plus[0])}" data-t-aria="tips:sec_plus">+</button>
+        <input type="range" data-sec="range" aria-label="${esc(s.sec_label)}" data-t-aria="sec_label">
+        <button type="button" data-sec="flip" data-tip="sec_flip" aria-label="${esc(tips.sec_flip[0])}" data-t-aria="tips:sec_flip">⇄</button>
+        <button type="button" data-sec="look" data-tip="sec_look" aria-label="${esc(tips.sec_look[0])}" data-t-aria="tips:sec_look">${icon("eye")}</button>
+        <button type="button" data-sec="off" data-tip="section_off" aria-label="${esc(tips.section_off[0])}" data-t-aria="tips:section_off"${opts.embed ? "" : ` class="c3-secoff" data-t="sec_close"`}>${opts.embed ? "✕" : esc(s.sec_close)}</button>
       </div>
       ${opts.embed ? "" : `<div class="c3-toolline" hidden><p></p><div></div></div><div class="c3-keycard" role="status" hidden></div>`}
       <div class="c3-toast" role="status" aria-live="polite" hidden></div>
     </div>
     <aside class="c3-panel" data-tour="panel">
-      <section class="c3-treebox"><h2>${esc(s.tree)} <button type="button" class="c3-mini c3-addstorey" data-tip="addstorey">${esc(s.add_storey)}</button></h2>
-        <nav class="c3-crumbs" aria-label="${esc(s.place)}"></nav><ul class="c3-list"></ul></section>
-      ${opts.embed ? "" : `<div class="c3-split" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(s.split)}" data-tipraw="${esc(s.split_tip)}"></div>`}
-      <section class="c3-propbox"><h2>${esc(s.props)}</h2>${opts.embed ? "" : `<header class="c3-prophead" hidden></header>`}<div class="c3-props"></div></section>
+      <section class="c3-treebox"><h2>${esc(s.tree)} <button type="button" class="c3-mini c3-addstorey" data-tip="addstorey" data-t="add_storey">${esc(s.add_storey)}</button></h2>
+        <nav class="c3-crumbs" aria-label="${esc(s.place)}" data-t-aria="place"></nav><ul class="c3-list"></ul></section>
+      ${opts.embed ? "" : `<div class="c3-split" role="separator" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(s.split)}" data-tipraw="${esc(s.split_tip)}" data-t-aria="split" data-t-tipraw="split_tip"></div>`}
+      <section class="c3-propbox"><h2 data-t="props">${esc(s.props)}</h2>${opts.embed ? "" : `<header class="c3-prophead" hidden></header>`}<div class="c3-props"></div></section>
     </aside>
-    ${opts.embed ? "" : `<div class="c3-stepsheet" role="group" aria-label="${esc(s.nb_steps)}"></div>`}
+    ${opts.embed ? "" : `<div class="c3-stepsheet" role="group" aria-label="${esc(s.nb_steps)}" data-t-aria="nb_steps"></div>`}
   </div>
-  ${opts.embed ? "" : `<nav class="c3-narrow" aria-label="${esc(s.nb_label)}">${["tools", "tree", "props", "steps"].map(k => `<button type="button" data-sheet="${k}" data-tour="nb-${k}" aria-pressed="false">${icon({ tools: "wall", tree: "assembly", props: "panel", steps: "sheet" }[k])}<span>${esc(s["nb_" + k])}</span></button>`).join("")}</nav>`}
+  ${opts.embed ? "" : `<nav class="c3-narrow" aria-label="${esc(s.nb_label)}" data-t-aria="nb_label">${["tools", "tree", "props", "steps"].map(k => `<button type="button" data-sheet="${k}" data-tour="nb-${k}" aria-pressed="false">${icon({ tools: "wall", tree: "assembly", props: "panel", steps: "sheet" }[k])}<span data-t="nb_${k}">${esc(s["nb_" + k])}</span></button>`).join("")}</nav>`}
   <footer class="c3-status">
     ${opts.embed ? "" : `<span class="c3-selchip" role="status" hidden></span>`}<span class="c3-hint"></span>
-    <label class="c3-valuebox" data-tip="value"><span>${esc(s.value)}</span><input class="c3-value" aria-label="${esc(s.value)}" placeholder="${esc(s.value)}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
-    <button type="button" class="c3-snap" data-tip="snap" aria-label="${esc(tips.snap[0])}" aria-pressed="true">${icon("snap")}</button>
-    <select class="c3-step" data-tip="snapstep" aria-label="${esc(s.grid)}"></select>
+    <label class="c3-valuebox" data-tip="value"><span data-t="value">${esc(s.value)}</span><input class="c3-value" aria-label="${esc(s.value)}" placeholder="${esc(s.value)}" data-t-aria="value" data-t-placeholder="value" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+    <button type="button" class="c3-snap" data-tip="snap" aria-label="${esc(tips.snap[0])}" data-t-aria="tips:snap" aria-pressed="true">${icon("snap")}</button>
+    <select class="c3-step" data-tip="snapstep" aria-label="${esc(s.grid)}" data-t-aria="grid"></select>
   </footer>
   ${opts.embed ? `<div class="c3-foot" hidden></div>` : ""}
   <div class="c3-tip" role="tooltip" hidden></div>
   <div class="c3-menu" hidden></div>
-  <div class="c3-lib" hidden role="dialog" aria-label="${esc(s.library)}"></div>
+  <div class="c3-lib" hidden role="dialog" aria-label="${esc(s.library)}" data-t-aria="library"></div>
   <input class="c3-file" type="file" accept=".json,application/json,.dxf,image/png,image/jpeg,image/webp" hidden>`;
   // "compu.tr'de aç": the compu.tr badge, the same in every embed (the IDE's too); only where it
   // goes (3d.compu.tr) and its tooltip say which tool opens. Narrow: a strip at the bottom (below).
+  function openWords() { const [before, after] = s.open.split("{brand}"), long = (x) => (x ? `<span class="c3-long">${esc(x)}</span>` : ""); return `${long(before)}<b>compu<span>.tr</span></b>${long(after)}`; }
   function openBadge() {
-    const [before, after] = s.open.split("{brand}"), long = (x) => (x ? `<span class="c3-long">${esc(x)}</span>` : "");
     return `<a class="c3-open" target="_blank" rel="noopener" data-tip="open" aria-label="${esc(s.open_title)}" href="/">`
       + markSVG("compu", { size: 15 })
-      + `<span>${long(before)}<b>compu<span>.tr</span></b>${long(after)}</span></a>`;
+      + `<span>${openWords()}</span></a>`;
   }
   // A narrow frame (420 px or less, as the IDE's embeds): the badge leaves the top bar for a slim strip
   // at the bottom, with its full text. The same element moves, so its link and tooltip stay.
@@ -287,8 +295,9 @@ export function createUI(root, opts) {
     mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place);
     place();
   }
-  function btn(k, label, cls) {
-    return `<button type="button" class="c3-b${cls ? " c3-" + cls : ""}" data-act="${k}" data-tip="${k}" aria-label="${esc(tips[k]?.[0] || k)}">${icon(k)}${label ? `<span>${esc(label)}</span>` : ""}</button>`;
+  // (spec: the word of its label, data-t: "" for a label that is not a word, STL, or one set elsewhere)
+  function btn(k, label, cls, spec = "") {
+    return `<button type="button" class="c3-b${cls ? " c3-" + cls : ""}" data-act="${k}" data-tip="${k}" aria-label="${esc(tips[k]?.[0] || k)}"${tips[k] ? ` data-t-aria="tips:${k}"` : ""}>${icon(k)}${label ? `<span${spec ? ` data-t="${spec}"` : ""}>${esc(label)}</span>` : ""}</button>`;
   }
   const $ = (q) => root.querySelector(q), $$ = (q) => [...root.querySelectorAll(q)];
   const view = $(".c3-view");
@@ -298,7 +307,7 @@ export function createUI(root, opts) {
   { const b = $(".c3-brand"); if (b) animate(b.querySelector("svg"), { hover: b }); }
 
   let ed, ctx = null;
-  try { ed = createEditor(view, { t, ui, framed: !!opts.embed }); }
+  try { ed = createEditor(view, { t, get ui() { return ui; }, framed: !!opts.embed }); }
   catch (e) { view.innerHTML = `<p class="c3-fail">${esc(s.gl_fail)}</p>`; throw e; }
 
   // ---------- what the feature modules get and add (features.js): ctx ----------
@@ -331,14 +340,18 @@ export function createUI(root, opts) {
   // tour {label(), start(step)} (tour.js: the first visit's tour, in the "?" menu); setLang(v): the language, as the settings change it
   const keepers = new Map();
   const extra = { sections: [], keys: [], commands: [], keep: (id, k) => keepers.set(id, k), busy: [] };
-  const dock = createDock(root, { resize: () => ed.resize(), esc, closeLabel: ui === "tr" ? "Kapat" : "Close", names: { out: { title: s.step_out, tip: s.step_out_tip } } });
+  const dock = createDock(root, { resize: () => ed.resize(), esc, closeLabel: UIW.close(ui), names: { out: () => ({ title: s.step_out, tip: s.step_out_tip }) } });
+  // the wall tool's own options stand in the panel (not while a wall is being drawn); a language redraw keeps
+  // what the panel showed before it, so a switch mid-drawing does not swap them for the summary
+  let keepWall = null;
+  const wallPanel = () => ed.tool === "wall" && (keepWall ?? !ed.drawing);
   // (undefined: several things, or faces: no sections)
   const extraFor = () => { const sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : []; return !sel.length ? null : sel.length === 1 && (ed.mode === "object" || !ed.selection.length) ? ed.scene.objects.find(x => x.id === sel[0].id) : undefined; };
   // a module's fault stays its own: said in the console, the rest of the panel and the other keys go on
   const guarded = (f) => { try { return f(); } catch (e) { console.error(e); return undefined; } };
   function drawExtra() {
     // (the wall tool with nothing selected: the panel is its options alone)
-    const o = extraFor(); if (o === undefined || (o === null && ed.tool === "wall" && !ed.drawing)) return;
+    const o = extraFor(); if (o === undefined || (o === null && wallPanel())) return;
     // (with nothing selected the full tool's panel is a summary to read: a section with fields waits for its own place)
     const readOnly = o === null && shell();
     extra.sections.forEach((x, i) => { const html = guarded(() => (x.when(o, ed) ? x.html(o) : "")); if (html && !(readOnly && /<(input|select|textarea)\b/.test(html))) props.insertAdjacentHTML("beforeend", `<div class="c3-xsec" data-xsec="${i}">${html}</div>`); });
@@ -426,15 +439,19 @@ export function createUI(root, opts) {
   // "warn" (yellow: a notice, not a failure) or "bad" (red: only what did not happen); action {label, run}: a button
   // in it, which keeps it at least 6 s and can be reached with Tab. A pointer or the focus on it holds it.
   const toastEl = $(".c3-toast");
-  let toastTimer = 0, coatsAt = 0, steps = 0, toastMs = 3200;
+  // (text and an action's label may be functions () => words: then the toast follows a change of the language;
+  // one of plain words is put away then, as it would be read in the other language)
+  let toastTimer = 0, coatsAt = 0, steps = 0, toastMs = 3200, toastSays = null;
+  const toastText = (x) => { const v = typeof x === "function" ? x() : x; return ui === "en" ? U.one(v) : v; };
   function toast(text, o) {
     const op = typeof o === "object" && o ? o : { tone: o ? "bad" : "ok" }, tone = op.tone === "bad" || op.tone === "warn" ? op.tone : "ok";
     toastEl.textContent = "";
-    const t0 = document.createElement("span"); t0.textContent = ui === "en" ? U.one(text) : text; toastEl.append(t0);
+    const t0 = document.createElement("span"); t0.textContent = toastText(text); toastEl.append(t0);
     // (one action, or a choice of two: actions [{label, run}])
     const acts = (op.actions || [op.action]).filter(a => a && a.label && typeof a.run === "function").slice(0, 2);
+    toastSays = typeof text === "function" ? { text, acts } : null;
     for (const a of acts) {
-      const b = document.createElement("button"); b.type = "button"; b.className = "c3-toastbtn"; b.textContent = a.label;
+      const b = document.createElement("button"); b.type = "button"; b.className = "c3-toastbtn"; b.textContent = typeof a.label === "function" ? a.label() : a.label;
       b.addEventListener("click", () => { toastEl.hidden = true; clearTimeout(toastTimer); try { a.run(); } catch (e) { console.error(e); } });
       toastEl.append(b);
     }
@@ -599,7 +616,7 @@ export function createUI(root, opts) {
     let from = null;
     const back = () => { if (from?.offsetParent) from.focus({ preventScroll: true }); else ed.canvas.focus({ preventScroll: true }); };
     const p = {
-      el, act, back, keep: false,
+      el, act, back, keep: false, get from() { return from; },
       open(b) {
         popups.forEach(q => q !== p && q.close());
         from = b || $(`[data-act="${act}"]`); from?.setAttribute("aria-expanded", "true");
@@ -713,7 +730,7 @@ export function createUI(root, opts) {
   });
   // opening: a file of one's own, or one of the example projects (whole scenes to look round and take apart)
   const openMenu = document.createElement("div");
-  openMenu.className = "c3-menu c3-openmenu"; openMenu.hidden = true; openMenu.setAttribute("role", "dialog"); openMenu.setAttribute("aria-label", tips.open_json[0]); root.appendChild(openMenu);
+  openMenu.className = "c3-menu c3-openmenu"; openMenu.hidden = true; openMenu.setAttribute("role", "dialog"); openMenu.setAttribute("aria-label", tips.open_json[0]); openMenu.dataset.tAria = "tips:open_json"; root.appendChild(openMenu);
   const openPop = popup(openMenu, "open_json");
   function toggleOpen(b) {
     if (!openMenu.hidden) { openPop.close(true); return; }
@@ -748,7 +765,7 @@ export function createUI(root, opts) {
     const low = el.getBoundingClientRect().bottom - rr.bottom + 8; if (low > 0) el.style.top = Math.max(4, parseFloat(el.style.top) - low) + "px";
     el.hidden = true;
   }
-  const menuEl = (cls, label) => { const m = document.createElement("div"); m.className = "c3-menu c3-pmenu " + cls; m.hidden = true; m.setAttribute("role", "menu"); m.setAttribute("aria-label", label); root.appendChild(m); return m; };
+  const menuEl = (cls, label, spec) => { const m = document.createElement("div"); m.className = "c3-menu c3-pmenu " + cls; m.hidden = true; m.setAttribute("role", "menu"); m.setAttribute("aria-label", label); if (spec) m.dataset.tAria = spec; root.appendChild(m); return m; };
   // the arrows walk through a menu's items; Home and End go to its ends
   const walkMenu = (m) => m.addEventListener("keydown", (e) => {
     const l = [...m.querySelectorAll("button:not(:disabled), a[href]")].filter(x => x.offsetParent), i = l.indexOf(document.activeElement), d = { ArrowDown: 1, ArrowUp: -1 }[e.key];
@@ -757,7 +774,7 @@ export function createUI(root, opts) {
   });
   const actKeyLabel = (k) => { const x = keymap[k]; return x ? keyName(x) : ""; };
   // the drawing tools, out of the rail's way until asked for: each with its name and its key
-  const drawMenu = menuEl("c3-drawmenu", s.draw_more), drawPop = popup(drawMenu, "draw"); walkMenu(drawMenu);
+  const drawMenu = menuEl("c3-drawmenu", s.draw_more, "draw_more"), drawPop = popup(drawMenu, "draw"); walkMenu(drawMenu);
   function toggleDraw(b) {
     if (!drawMenu.hidden) { drawPop.close(true); return; }
     const on = ed.tool === "place" && ed.placing ? ed.placing.type : ed.tool;
@@ -765,7 +782,7 @@ export function createUI(root, opts) {
     hang(drawMenu, b, true); drawPop.open(b);
   }
   // the project's file: one menu next to its name, in place of four icons without words
-  const fileMenu = menuEl("c3-filemenu", s.file_menu), filePop = popup(fileMenu, "filemenu"); walkMenu(fileMenu);
+  const fileMenu = menuEl("c3-filemenu", s.file_menu, "file_menu"), filePop = popup(fileMenu, "filemenu"); walkMenu(fileMenu);
   function toggleFile(b) {
     if (!fileMenu.hidden) { filePop.close(true); return; }
     const it = (attr, ic, label, more = "") => `<button type="button" role="menuitem" ${attr}>${icon(ic)}<span>${esc(label)}</span>${more}</button>`;
@@ -777,7 +794,7 @@ export function createUI(root, opts) {
   // a file downloaded is said, with its name (the save state beside the project's name is the browser's own)
   function saveToFile() { if (!ctx.project?.saveFile) return; ctx.project.saveFile(); toast(s.downloaded.replace("{f}", () => fileBase() + ".json")); }
   // help: the shortcut sheet, the command search, the example, the lessons
-  const helpMenu = menuEl("c3-helpmenu", s.help), helpPop = popup(helpMenu, "helpmenu"); walkMenu(helpMenu);
+  const helpMenu = menuEl("c3-helpmenu", s.help, "help"), helpPop = popup(helpMenu, "helpmenu"); walkMenu(helpMenu);
   function toggleHelp(b) {
     if (!helpMenu.hidden) { helpPop.close(true); return; }
     helpMenu.innerHTML = `<button type="button" role="menuitem" data-help="keys">${icon("help")}<span>${esc(s.help_keys)}</span><kbd>?</kbd></button>
@@ -799,7 +816,7 @@ export function createUI(root, opts) {
     else if (k === "tour") ctx.tour?.start();   // (tour.js)
   });
   // the steps folded into one menu (under 1100 px), each with its number and its badge
-  const stepsMenu = menuEl("c3-stepmenu", s.steps_label), stepsPop = popup(stepsMenu, "stepsmenu"); walkMenu(stepsMenu);
+  const stepsMenu = menuEl("c3-stepmenu", s.steps_label, "steps_label"), stepsPop = popup(stepsMenu, "stepsmenu"); walkMenu(stepsMenu);
   function toggleStepsMenu(b) {
     if (!stepsMenu.hidden) { stepsPop.close(true); return; }
     stepsMenu.innerHTML = dock.steps().map(x => `<button type="button" role="menuitem" data-dockgo="${esc(x.id)}" class="${x.open ? "on" : ""}"><i class="c3-stepno">${x.n}</i><span><b>${esc(x.title)}</b><small>${esc(x.tip)}</small></span>${x.badge ? `<i class="c3-badge" data-tone="${esc(x.tone)}">${esc(x.badge)}</i>` : ""}</button>`).join("");
@@ -833,7 +850,7 @@ export function createUI(root, opts) {
   // "Başka kata ▾": into another storey, copied or moved (the editor's copyToStorey; not there yet: said so)
   const toStoreyBtn = () => (storeysAll().length > 1 ? `<button type="button" class="c3-sbtn" data-act="tostorey" aria-haspopup="menu" aria-expanded="false" data-tipraw="${esc(ed.copyToStorey ? s.sb_other_tip : s.sb_soon)}"${ed.copyToStorey ? "" : " disabled"}>${icon("storey_to")}<span>${esc(s.sb_other)} ▾</span></button>` : "");
   const storeysAll = () => ed.scene.objects.filter(o => o.kind === "storey").sort((a, b) => (a.elevation || 0) - (b.elevation || 0));
-  const toMenu = menuEl("c3-tomenu", s.sb_other), toPop = popup(toMenu, "tostorey"); walkMenu(toMenu);
+  const toMenu = menuEl("c3-tomenu", s.sb_other, "sb_other"), toPop = popup(toMenu, "tostorey"); walkMenu(toMenu);
   function toggleToStorey(b) {
     if (!toMenu.hidden) { toPop.close(true); return; }
     const here = new Set(objsOf().map(o => (SC.storeyOf(ed.scene, o) || {}).id)), list = storeysAll().reverse().filter(st => !(here.size === 1 && here.has(st.id)));
@@ -1007,7 +1024,7 @@ export function createUI(root, opts) {
   // to it), the speed, the camera's slow turn on or off, and the phase's caption. It plays from the dug
   // pit to the finished building, the camera turning slowly round it; touching the view pauses it.
   const tl = document.createElement("div");
-  tl.className = "c3-timeline"; tl.hidden = true; tl.setAttribute("role", "toolbar"); tl.setAttribute("aria-label", s.tl_label);
+  tl.className = "c3-timeline"; tl.hidden = true; tl.setAttribute("role", "toolbar"); tl.setAttribute("aria-label", s.tl_label); tl.dataset.tAria = "tl_label";
   view.appendChild(tl);
   const svgI = (d) => `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
   const IC = { play: svgI("M4 2.5v11l9-5.5z"), pause: svgI("M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"), prev: svgI("M3 2.5h2v11H3zM14 2.5v11L6 8z"), next: svgI("M11 2.5h2v11h-2zM2 2.5v11L10 8z"), orbit: `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><ellipse cx="8" cy="9" rx="6.5" ry="3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5 3.5h6v5H5z" fill="currentColor"/><path d="M12.2 5.4l2.6 2.4-3.4.9z" fill="currentColor"/></svg>`, close: svgI("M3.4 2 2 3.4 6.6 8 2 12.6 3.4 14 8 9.4l4.6 4.6 1.4-1.4L9.4 8 14 3.4 12.6 2 8 6.6z"), video: svgI("M1.5 4h9v8h-9zM11.5 6.8l3-2v6.4l-3-2z") };
@@ -1128,7 +1145,7 @@ export function createUI(root, opts) {
   // style guides: how a plan and a building are made in one approach (modern, brutalist, gothic,
   // Ottoman classical...), with the steps in this tool and what a teacher checks; downloaded as a PDF
   const styleBox = document.createElement("div");
-  styleBox.className = "c3-stylebox"; styleBox.hidden = true; styleBox.setAttribute("role", "dialog"); styleBox.setAttribute("aria-label", s.sg_title); root.appendChild(styleBox);
+  styleBox.className = "c3-stylebox"; styleBox.hidden = true; styleBox.setAttribute("role", "dialog"); styleBox.setAttribute("aria-label", s.sg_title); styleBox.dataset.tAria = "sg_title"; root.appendChild(styleBox);
   const stylePop = popup(styleBox, "style");
   let STYLES = [], styleId = localStore("style");
   const SEC = ["principles", "plan", "structure", "massing", "facade", "materials", "roof", "numbers", "in_tool", "checks", "avoid"];
@@ -1608,7 +1625,7 @@ export function createUI(root, opts) {
     drawProps0();
     if (!(toolFirst() && ed.selection.length && !opts.embed && !isLesson())) drawExtra();
     if (placeFields()) props.insertAdjacentHTML("afterbegin", placeOptsHtml());
-    if (ed.tool === "wall" && !ed.drawing) {
+    if (wallPanel()) {
       // (in the full tool: what the next wall will be; the wall just drawn shows after Esc or a click with Seç)
       const w = ed.wallOpts, next = !opts.embed && !isLesson();
       props.insertAdjacentHTML("afterbegin", `<div class="c3-wallopts"><h3 class="c3-sub${next ? " c3-nexthead" : ""}">${esc(next ? s.next_wall : s.wall_opts)}</h3>
@@ -1619,7 +1636,7 @@ export function createUI(root, opts) {
     }
   }
   // a tool whose own settings stand in the panel: the wall tool, a door, a window, a column, a stair
-  const toolFirst = () => !!placeFields() || (ed.tool === "wall" && !ed.drawing);
+  const toolFirst = () => !!placeFields() || (wallPanel());
   // a door, a window or a column before it is placed: its sizes (and a door's leaf, hinge and swing)
   const PLACE_FIELDS = { door: ["width", "height", "leaf", "hinge", "swing"], window: ["width", "height", "sill", "panes"], column: ["width", "depth"], stairs: ["shape", "width"] };
   const placeFields = () => (ed.tool === "column" ? PLACE_FIELDS.column : ed.tool === "place" && ed.placing ? PLACE_FIELDS[ed.placing.type] : null);
@@ -1774,7 +1791,7 @@ export function createUI(root, opts) {
   const driven = (o, k) => !!(o.attrs && o.attrs.drive && o.attrs.drive[k]);
   function drawProps0() {
     const sc = ed.scene, sel = ed.selection.length ? ed.selection : storeyIn() ? [{ id: ed.inside }] : [];
-    if (((ed.tool === "wall" && !ed.drawing) || placeFields()) && !ed.selection.length) {
+    if (((wallPanel()) || placeFields()) && !ed.selection.length) {
       props.innerHTML = "";
       return;
     }
@@ -2293,7 +2310,7 @@ export function createUI(root, opts) {
   ed.setMode("object");
   drawList(); drawProps();
   $('[data-act="undo"]').disabled = $('[data-act="redo"]').disabled = true;
-  ctx = { ed, ui, s, tips, root, view, opts, dock, ...extra, toast, esc, icon, shapeNames, fileBase, drawProps, showProps, freeView, drawList, areaText, volText, kotText, sizeText, download: X.download, runStep, phaseLabel, allowed, reportExport, get lesson() { return isLesson(); }, ready: false };
+  ctx = { ed, get ui() { return ui; }, get s() { return s; }, get tips() { return tips; }, lang: I.lang, onLang: (fn, o) => I.onLangChange(fn, o), root, view, opts, dock, ...extra, toast, esc, icon, shapeNames, fileBase, drawProps, showProps, freeView, drawList, areaText, volText, kotText, sizeText, download: X.download, runStep, phaseLabel, allowed, reportExport, get lesson() { return isLesson(); }, ready: false };
   // (project.js: the first page's card)
   ctx.openExample = openExample; ctx.examples = EXAMPLES; ctx.phaseWhy = tlWhy;
   // the building's film for the others (the hand-in panel lists its video), a property's field, a storey's plan
@@ -2303,8 +2320,8 @@ export function createUI(root, opts) {
   // (the same way back as the settings: when the switch does not happen, the stored choice goes back to this page's)
   ctx.setLang = (v, back) => { localStore("lang", v); opts.onLang?.(v, () => { localStore("lang", ui); back?.(); }); };
   if (!opts.embed) {
-    extra.commands.push({ id: "film", title: s.film_cmd, group: tips.structure[0], more: "video film yapım inşaat şantiye construction build", when: () => !isLesson(), run: () => runStep("watch") },
-      { id: "film_video", title: s.film_video, group: tips.structure[0], more: "video film mp4 indir download yapım", when: () => !isLesson(), run: () => openFilm(null) });
+    extra.commands.push({ id: "film", get title() { return s.film_cmd; }, get group() { return tips.structure[0]; }, more: "video film yapım inşaat şantiye construction build", when: () => !isLesson(), run: () => runStep("watch") },
+      { id: "film_video", get title() { return s.film_video; }, get group() { return tips.structure[0]; }, more: "video film mp4 indir download yapım", when: () => !isLesson(), run: () => openFilm(null) });
     // the summary with nothing selected follows the check's count
     dock.onSteps(() => { if (!ed.selection.length && !storeyIn()) drawProps(true); });
   }
@@ -2313,8 +2330,8 @@ export function createUI(root, opts) {
   // the film's button on the view bar, after the panels views.js puts there
   function placeFilm() {
     const bar = $(".c3-views"); if (!bar || bar.querySelector("[data-film]")) return;
-    const b = document.createElement("button"); b.type = "button"; b.className = "c3-vwbtn c3-filmbtn"; b.dataset.film = "1"; b.dataset.tipraw = s.film_tip; b.setAttribute("aria-label", s.film_btn);
-    b.innerHTML = icon("film") + `<span>${esc(s.film_btn)}</span>`; b.addEventListener("click", () => runStep("watch"));
+    const b = document.createElement("button"); b.type = "button"; b.className = "c3-vwbtn c3-filmbtn"; b.dataset.film = "1"; b.dataset.tipraw = s.film_tip; b.setAttribute("aria-label", s.film_btn); b.dataset.tTipraw = "film_tip"; b.dataset.tAria = "film_btn";
+    b.innerHTML = icon("film") + `<span data-t="film_btn">${esc(s.film_btn)}</span>`; b.addEventListener("click", () => runStep("watch"));
     bar.insertBefore(b, bar.querySelector('[data-act="frame"]')); fitChips();
   }
   // when they are in: the old buttons for the docks that are not there, and the properties with the new sections
@@ -2354,6 +2371,62 @@ export function createUI(root, opts) {
     const sc = st.scroll || {}, put = () => { for (const [k, sel] of [["dock", ".c3-dockpanel:not([hidden]) .c3-dockbody"], ["tree", ".c3-treebox"], ["ol", ".c3-ol"], ["props", ".c3-propbox"]]) { const el = $(sel); if (el && sc[k] > 0) el.scrollTop = sc[k]; } };
     requestAnimationFrame(() => requestAnimationFrame(put)); setTimeout(put, 400);
   }
+  // ---------- the language changed in place (main.js, i18n-live.js): the shell's words, all it has drawn ----------
+  // What it holds stays as it is: the scene, the selection, the tool, the camera, the open panel and menu, the undo
+  // steps. The marked elements take their words again (data-t, I.apply); what was drawn from words is drawn again by
+  // the same functions that drew it; an open menu is filled again in its place, the focus where it was (the language
+  // <select> of the settings). The modules (features.js) follow by their own onLang, after this (ORDER.panel).
+  const TOGGLES = { settings: toggleMenu, library: toggleLibrary, open_json: toggleOpen, draw: toggleDraw, filemenu: toggleFile, helpmenu: toggleHelp, stepsmenu: toggleStepsMenu, tostorey: toggleToStorey, structure: toggleStructure, style: toggleStyle, sheet: toggleSheet };
+  const FOCUS_KEYS = ["set", "act", "item", "help", "dockgo", "sg", "sset", "sview", "ts", "st", "example", "openfile", "openmine"];
+  const focusKey = (el) => { const k = el && FOCUS_KEYS.find(x => el.dataset?.[x] != null); return k ? `[data-${k.replace(/[A-Z]/g, c => "-" + c.toLowerCase())}="${CSS.escape(el.dataset[k])}"]` : ""; };
+  async function refill(p) {
+    const f = TOGGLES[p.act], b = p.from; if (!f || !b || !b.isConnected) { p.close(); return; }
+    const had = p.el.contains(document.activeElement) ? focusKey(document.activeElement) : "", keep = p.keep, find = p.el.querySelector("input[type=search]")?.value || "", top = p.el.scrollTop;
+    p.close(); await f(b); p.keep = keep;
+    if (find) { const i = p.el.querySelector("input[type=search]"); if (i) { i.value = find; i.dispatchEvent(new Event("input", { bubbles: true })); } }
+    p.el.scrollTop = top;
+    if (had) p.el.querySelector(had)?.focus({ preventScroll: true });
+  }
+  function tlRelabel() {
+    const n = tlAt(), speed = tl.querySelector("[data-tl-speed]")?.value, had = tl.contains(document.activeElement) ? focusKey(document.activeElement) || (document.activeElement.dataset.tl ? `[data-tl="${document.activeElement.dataset.tl}"]` : "") : "";
+    tlBuild();
+    const N = tlCount(); tl.querySelector("[data-tl-range]").value = n; if (speed) tl.querySelector("[data-tl-speed]").value = speed;
+    tl.querySelectorAll("[data-tl-go]").forEach(b => b.classList.toggle("on", Number(b.dataset.tlGo) <= n));
+    const cap = tl.querySelector(".c3-tl-cap"); cap.querySelector("b").textContent = n + " / " + N; cap.querySelector("span").textContent = tlCaption(n).replace(/^\d+\.\s*/, ""); cap.querySelector("small").textContent = tlWhy(n);
+    const pb = tl.querySelector(".c3-tl-play"); pb.innerHTML = tlPlaying ? IC.pause : IC.play; pb.dataset.tipraw = tlPlaying ? s.tl_pause : n >= N ? s.tl_replay : s.tl_play;
+    if (had) tl.querySelector(had)?.focus({ preventScroll: true });
+  }
+  function relabel() {
+    const step = (f) => { try { f(); } catch (e) { console.error("language", e); } };
+    hideTip();
+    step(() => I.apply(root));
+    step(() => { const h = $(".c3-treebox > h2"); if (h && h.firstChild && h.firstChild.nodeType === 3) h.firstChild.nodeValue = s.tree + " "; });
+    step(() => { const x = $('.c3-tools [data-act="extrude"] span'); if (x) x.textContent = lessonTools && !lessonTools.includes("extend") ? s.extrude_lesson : tips.extrude[0].replace(/ \(.*\)$/, ""); });
+    step(() => { dock.setCloseLabel(UIW.close(ui)); if (!opts.embed) { dock.retitle("frame", { title: tips.structure[0], tip: tips.structure[1] }); dock.retitle("out"); } });
+    // (a toast of plain words would stay in the language it was said in: it goes; one of words that follow stays)
+    step(() => {
+      if (toastEl.hidden) return;
+      if (!toastSays) { toastEl.hidden = true; clearTimeout(toastTimer); return; }
+      toastEl.querySelector("span").textContent = toastText(toastSays.text);
+      toastEl.querySelectorAll(".c3-toastbtn").forEach((b, i) => { const l = toastSays.acts[i]?.label; b.textContent = typeof l === "function" ? l() : l; });
+    });
+    // (the "open in compu.tr" badge of a frame: its words in place, the same element, wherever it sits)
+    step(() => { const a = $(".c3-open"); if (!a) return; a.setAttribute("aria-label", s.open_title); const w = a.querySelector(":scope > span"); if (w) w.innerHTML = openWords(); });
+    step(() => setHint(hintNow));
+    step(drawSteps); step(showSecBar); step(drawList); step(() => { keepWall = ed.drawing ? !!props.querySelector(".c3-wallopts") : null; try { drawProps(); } finally { keepWall = null; } }); step(drawChips); step(stepsBadge);
+    step(() => { if (root.dataset.sheet === "steps") toggleSheetOf("steps"); });
+    step(() => {
+      if (!stDock) return;
+      const open = [...stDock.querySelectorAll("details")].map(d => d.open), top = stDock.scrollTop;
+      stDock.innerHTML = stDockHtml(); stDock.querySelectorAll("details").forEach((d, i) => { d.open = !!open[i]; }); stDock.scrollTop = top;
+      stState();
+    });
+    step(() => { if (!tl.hidden) tlRelabel(); });
+    step(() => runChecks());
+    for (const p of popups) if (!p.el.hidden) refill(p).catch(e => console.error("language", e));
+    step(() => ed.invalidate());
+  }
+  offLang.push(I.onLangChange(relabel, { order: I.ORDER.shell }));
   return { ed, ctx, setTask, setStart, runChecks, limitTools, toast, state, shapeNames, drawSteps, keepState, restoreState, busyJobs: () => extra.busy.map(f => { try { return f() || ""; } catch { return ""; } }).filter(Boolean), setOpenLink(href) { const a = $(".c3-open"); if (a) a.href = href; },
     get checked() { return shown; }, set checked(v) { shown = !!v; } };
 }

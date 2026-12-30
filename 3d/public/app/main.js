@@ -15,13 +15,17 @@ import { personObj } from "./make.js";
 import { download } from "./export.js";
 import * as KP from "./keep.js";
 import * as M from "../core/mesh.js";
+import * as I from "./i18n-live.js";
 
 const q = new URLSearchParams(location.search);
 const embed = location.pathname.startsWith("/embed");
 const frameId = q.get("id");
 const pick = (x) => (x === "tr" || x === "en" ? x : null);
-const ui = pick(q.get("ui")) || (!embed && pick(localStore("lang"))) || ((navigator.languages || [navigator.language || "tr"]).some(l => /^tr\b/i.test(l)) ? "tr" : "en");
+// (let: the language changes in place, i18n-live.js; ui follows it before anything is drawn again)
+let ui = pick(q.get("ui")) || (!embed && pick(localStore("lang"))) || ((navigator.languages || [navigator.language || "tr"]).some(l => /^tr\b/i.test(l)) ? "tr" : "en");
 document.documentElement.lang = ui;
+I.initLang(ui);
+I.onLangChange((v) => { ui = v; }, { order: I.ORDER.state });
 // the reader's place before this tab was reloaded for another language (keep.js); never in a frame in a page
 const tabStore = (() => { try { return embed ? null : sessionStorage; } catch { return null; } })();
 const kept = tabStore ? KP.take(tabStore) : null;
@@ -58,7 +62,7 @@ app = createUI(document.getElementById("app"), {
 applyTheme(pick2(q.get("theme")) || (!embed && localStore("theme")) || "auto");
 const ed = app.ed;
 // local testing only: the page's scripts can reach the editor
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.compu3dTest = { app, ed };
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.compu3dTest = { app, ed, I, lastLang: null };
 const names = app.shapeNames();
 
 // ---------- after a change: save, check, the link ----------
@@ -95,10 +99,21 @@ async function share() {
   catch { app.ctx.shareBox?.("copy", url); }
 }
 
-// ---------- another language: the words are read once, so the page is reloaded; the reader's place is kept ----------
-// A video or a PDF being made is asked about first; the project is saved first (waited for), or put aside as a
-// closing tab's is; the lock is let go for the page that comes. A ?ui= in the address would win over the choice:
-// the address is changed to it. Nothing would be lost, or the reader says to: else the menu goes back.
+// ---------- another language: changed in place, nothing reloaded (i18n-live.js) ----------
+// The choice is kept; a ?ui= in the address would win over it at the next start: the address is changed to it. The
+// words on the page are put in again and every part draws itself again, all it holds staying as it is (a video or a
+// PDF being made goes on, in the language it was begun in). The time it took is kept for the checks (lastLang).
+// Every module follows a change (docs/live-language.md); one that does not yet (I.pending(), a module of features.js
+// without `live`) is named in the console and keeps its old words until it is drawn again: the page is not reloaded.
+let lastLang = null;
+function liveLang(v) {
+  localStore("lang", v);
+  if (q.has("ui")) { const u = new URL(location.href); u.searchParams.set("ui", v); history.replaceState(history.state, "", u); }
+  lastLang = { ...I.setLang(v, { root: document.getElementById("app") }), lang: v, at: Date.now() };
+  if (window.compu3dTest) window.compu3dTest.lastLang = lastLang;
+}
+// The reload, kept only for a 3D view that was lost (again), never for a language: the project is saved first
+// (waited for), or put aside as a closing tab's is; the lock is let go for the page that comes. Nothing would be lost, or the reader says to: else the menu goes back.
 const sigOf = (j) => { const t = JSON.stringify(j.objects); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return t.length.toString(36) + h.toString(36); };
 let switching = false, wanted = "";
 // again: the same language, the page reloaded with the reader's place kept all the same (a 3D view that was lost)
@@ -107,16 +122,15 @@ async function switchLang(v, back, again = false) {
   // this page has: no reload at all)
   if (switching) { wanted = v; return; }
   if (v === ui && !again) { back(); return; }
+  if (!again) { const w = I.pending(); if (w.length) console.warn("language: not yet in place: " + w.join(", ")); liveLang(v); return; }
   if (embed || !session) { localStore("lang", v); location.reload(); return; }
-  const jobs = app.busyJobs();
-  if (jobs.length && !again && !confirm(ui === "tr" ? "Bir video ya da PDF hâlâ hazırlanıyor. Dil şimdi değişirse durur ve inmez. Yine de değiştirilsin mi?" : "A video or a PDF is still being made. Changing the language now stops it and nothing is downloaded. Change it anyway?")) { back(); return; }
   switching = true; wanted = v;
   let go = true;
   try {
     ed.endRun();
     const r = await session.beforeReload(4000, () => again || wanted !== ui);
     if (r === null) { go = false; localStore("lang", ui); return; }
-    if (!r) { go = false; back(); app.toast(ui === "tr" ? "Son değişiklikler kaydedilemedi; dil değişmedi. Projeyi dosya olarak indirip yeniden deneyin." : "The last changes could not be saved, so the language was not changed. Download the project as a file and try again.", true); return; }
+    if (!r) { go = false; back(); app.toast(ui === "tr" ? "Son değişiklikler kaydedilemedi; sayfa yenilenmedi. Projeyi dosya olarak indirip yeniden deneyin." : "The last changes could not be saved, so the page was not reloaded. Download the project as a file and try again.", true); return; }
     v = wanted;
     localStore("lang", v);
     const cur = session.current;
@@ -197,7 +211,8 @@ const linkIn = (h) => (h.match(/^#x=([A-Za-z0-9_-]+)/) || [])[1] || "";
 if (!embed) {
   session = app.ctx.project = SS.createSession({
     ed, store: ST.lateStore(), payload, use, blank: () => ({ scene: STARTER() }),
-    words: ui === "tr" ? { untitled: "Adsız proje", mine: "Projem", copy: "(kopya)", shared: "Paylaşılan model" } : { untitled: "Untitled project", mine: "My project", copy: "(copy)", shared: "Shared model" },
+    // (read when used: the language now)
+    words: { get untitled() { return ui === "tr" ? "Adsız proje" : "Untitled project"; }, get mine() { return ui === "tr" ? "Projem" : "My project"; }, get copy() { return ui === "tr" ? "(kopya)" : "(copy)"; }, get shared() { return ui === "tr" ? "Paylaşılan model" : "Shared model"; } },
     dropLesson() { project = { ...project, task: "", check: "", title: "", tools: null, nav: "", start: null }; app.limitTools(null); app.setTask("", "", null); app.setStart(null); },
     download: (blob) => download(blob, app.ctx.fileBase() + ".json"),
     askLost: () => confirm(ui === "tr" ? "Bu projedeki son değişiklikler kaydedilemedi. Dosya olarak indirilip devam edilsin mi?" : "The last changes of this project could not be saved. Download them as a file and go on?"),
@@ -215,13 +230,13 @@ if (!embed) {
 let glWait = 0, glSaid = false;
 ed.on("gl", ({ lost }) => {
   clearTimeout(glWait);
-  if (!lost) { if (glSaid) app.toast(ui === "tr" ? "3B görünüm geri geldi." : "The 3D view is back.", { tone: "ok" }); glSaid = false; return; }
+  if (!lost) { if (glSaid) app.toast(() => (ui === "tr" ? "3B görünüm geri geldi." : "The 3D view is back."), { tone: "ok" }); glSaid = false; return; }
   glWait = setTimeout(() => {
     if (!ed.glLost) return;
     if (embed) { tell({ type: "compu3d:lost" }); return; }
     glSaid = true;
-    app.toast(ui === "tr" ? "Tarayıcı 3B görünümü durdurdu (bilgisayarın belleği azalmış olabilir). Projeniz yerinde." : "The browser stopped the 3D view (the computer may be short of memory). Your project is safe.",
-      { tone: "warn", ms: 600000, action: { label: ui === "tr" ? "Görünümü yeniden yükle" : "Reload the view", run: () => switchLang(ui, () => { }, true) } });
+    app.toast(() => (ui === "tr" ? "Tarayıcı 3B görünümü durdurdu (bilgisayarın belleği azalmış olabilir). Projeniz yerinde." : "The browser stopped the 3D view (the computer may be short of memory). Your project is safe."),
+      { tone: "warn", ms: 600000, action: { label: () => (ui === "tr" ? "Görünümü yeniden yükle" : "Reload the view"), run: () => switchLang(ui, () => { }, true) } });
   }, embed ? 2000 : 3000);
 });
 // a frame removed from its page: its view goes at once too (if the page did not ask first)

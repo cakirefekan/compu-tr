@@ -32,7 +32,8 @@ boş sayfadan teslim klasörüne kadar hazırlanır: kurulum, model, denetim, li
       strings.js          Türkçe ve İngilizce metinler, ipuçları, kısayol haritaları (yeni modüller sözcüklerini kendileri taşır)
       features.js         tam aracın büyük parçalarının listesi; dock.js panellerin yeri
       store.js, session.js, project.js   projeler (IndexedDB), sekmenin projesi, Proje paneli ve başlangıç kartı
-      keep.js             dil değişince sayfa yenilenirken okurun yeri (sekmenin sessionStorage'ında tek kayıt)
+      i18n-live.js        dilin sayfa yenilenmeden değişmesi: canlı tablolar, data-t işaretleri, sıralı geri çağrılar (docs/live-language.md)
+      keep.js             sayfa yenilenirken okurun yeri (sekmenin sessionStorage'ında tek kayıt): yalnız 3B görünüm kaybında
       setup.js, bay.js, make.js          Yeni bina kur, Aks sistemi; bir aks aralığını değiştirmek; kat, kolon, parsel, aks yapımı
       outliner.js, views.js, palette.js  ağaç; görünümler ve süzgeç; komut arama
       tour.js, tour-words.js             ilk ziyaretin tanıtım turu; onun sözcükleri, her dil için bir tablo
@@ -161,8 +162,8 @@ tek biçimde yazılır (`palette.js` `keyLabel`, `ctx.keyLabel`): Mac'te ⌘ ⇧
   ("?" menüsünden açıldıysa "?" düğmesine). Açıkken tuşlar araca gitmez (W duvar başlatmaz); karartılmış sayfaya ya da
   ışıktaki düğmeye basmak bir şey değiştirmez, kart hafifçe sallanır ve İleri düğmesi belirginleşir. `role="dialog"`,
   `aria-modal`, adım "Adım 3 / 7" olarak okunur (oklarla geçilen adım bir `aria-live` satırıyla da okunur); hareketi azalt tercihinde ışık kaymaz. İlk kartta dil seçilir: sayfa
-  dil değişiminde yeniden yüklenir ve tur aynı adımda, yeni dilde sürer (sessionStorage `compu3d:tour-resume`, yalnız
-  turun anahtarı; açıkken sayfa yenilenirse de aynı adıma döner, başka bir adrese gidilip gelinirse dönmez).
+  yenilenmez, tur aynı adımda yeni dilde sürer. Açıkken sayfa yenilenirse aynı adıma döner (sessionStorage
+  `compu3d:tour-resume`, yalnız turun anahtarı), başka bir adrese gidilip gelinirse dönmez.
   - Turun dili: bütün yazılar `app/tour-words.js` içinde, dil koduyla (sayfanın `<html lang>`'ı) anahtarlanmış tek
     bir tablodadır; her dilde aynı anahtarlar (`tests/tour.test.mjs` denetler). Tur yalnız aracın konuştuğu bir dilde
     gösterilir: `<html lang>`'ı `main.js` seçer (bugün `tr` ya da `en`), ilk karttaki dil listesi `strings.js`'in
@@ -577,8 +578,15 @@ kapanan sekmenin duvarları bir sonraki açılışta iyileşir.
 
 ## Dil değişince
 
-Arayüzün sözcükleri sayfa açılırken bir kez okunur; Ayarlar'da dil değişince sayfa yenilenir. Yenilemeden hemen
-önce okurun yeri bu sekmenin sessionStorage'ına tek bir kayıt olarak yazılır (`keep.js`: sürüm numarası, projenin
+Ayarlar'da ya da turun ilk kartında dil (TR / EN) değişince görünen her yazı hemen öbür dile geçer; sayfa yenilenmez
+(`app/i18n-live.js`, `docs/live-language.md`). Sahne, seçim, açık panel, menü ve pencereler, kullanılan araç, kamera,
+geri alma geçmişi, turun yeri ve sayfadaki çerçeveler olduğu gibi kalır; yazılmakta olan bir alan yazısını, imlecini
+ve odağını korur. Sahnedeki adlar ve proje adı okurun verisidir, çevrilmez. Süren bir video, PDF ya da teslim
+klasörü durmaz, sorulmaz ve başladığı dilde biter; ilerleme satırı yeni dilde görünür. Örnek evde değişim 10–50 ms
+sürer; değişim dinleyici, eleman ya da bellek bırakmaz (`tests/bench/langcheck.mjs`, `tests/bench/memory.mjs`).
+
+Sayfanın yenilendiği tek durum 3B görünümün kaybolmasıdır ("Görünümü yeniden yükle", aşağıda "Bellek"). O zaman
+okurun yeri bu sekmenin sessionStorage'ına tek bir kayıt olarak yazılır (`keep.js`: sürüm numarası, projenin
 kimliği, zamanı), yenilemeden sonra proje açılınca geri konur ve kayıt silinir. Geri gelenler: kamera ve görünüm
 (Plan Plan olarak kalır), içinde olunan kat, kesit ve yazılan yeri, duvar görünüşü (Bitmiş / Sıvalı / Kaba), yapım
 aşaması ve zaman çizelgesi, görünüm süzgeci, ızgara, seçim ve seçim kipi, etkin araç, açık panel (Listeler'in sekmesi
@@ -590,23 +598,16 @@ yinele geçmişi (en çok 50'şer adım; adımlar açık sahneden farkıyla yaz�
   sahnedeki kimliğiyle, bir biçim (mesh) ve bir resim bütün adımlar için bir kez yazılır, geri okunurken bir kez
   kurulur ve adımlar arasında paylaşılır (editörün kendi adımları da öyle paylaşır). Örnek evde 60 adımla (1576
   nesne) yazma yaklaşık 50 ms, okuma yaklaşık 20 ms ölçüldü; önceki yolla bu ikisi birkaç saniyeydi.
-- Kaydetme sürerken dil bir daha seçilirse sonuncusu geçerlidir; sayfanın kendi diline geri dönülürse sayfa hiç
-  yenilenmez, kilit bırakılmaz.
 - Kayıt yalnız aynı projeye geri konur (boş sayfada ve paylaşılan bağlantıda türüne göre) ve 30 saniyeden eskiyse
   kullanılmaz; sahne yazıldığı andakiyle aynı değilse geçmiş geri konmaz. Gömülü çerçeve (/embed/) ve ders sayfaları
   dilini sayfadan alır: kaydı ne yazar ne okur.
 - Yenilemeden önce proje kaydedilir (beklenir, en çok 4 saniye); kaydedilemeyen değişiklik kapanan bir sekmeninki gibi
   localStorage'a ayrılır ve açılışta üstüne konur. Kilit hemen bırakılır, yeni sayfa geri alır: "başka sekmede açık"
-  uyarısı, "sayfadan çıkılsın mı?" sorusu çıkmaz. Hiçbir yere yazılamıyorsa dil değişmez, okura söylenir.
-- Video ya da PDF hazırlanırken dil değiştirilirse önce sorulur; "hayır" denirse dil ve iş olduğu gibi kalır.
+  uyarısı, "sayfadan çıkılsın mı?" sorusu çıkmaz. Hiçbir yere yazılamıyorsa sayfa yenilenmez, okura söylenir.
 - Adres çubuğunda `?ui=en` varsa o, saklanan seçimi geçer. Ayarlar'dan başka dil seçilince adresteki `ui` de yeni
   dile çevrilir (kopyalanan adres görülen dili açar).
-- Yanıp sönme: tema, sayfanın ilk boyamasından önce `index.html`'deki küçük betikle konur (koyu temada beyaz ara
-  görüntü yok); yeni sayfa okurun yeri geri konana kadar yalnız tema zemini olarak görünür, ara bir görünüm görünmez.
-  Yerel denemede (headless Chrome, örnek ev) değişiklikten yerine dönmeye 1,4–1,5 saniye, zeminin göründüğü süre
-  yaklaşık yarım saniye ölçüldü; 60 adımlık geçmişle (1576 nesne) yaklaşık 1,9 saniye (önceki yolla 9–10 saniyeydi),
-  eski sayfanın donduğu süre yaklaşık 0,1 saniye. Bu sürenin çoğu büyümüş sahnenin açılmasıdır: aynı sahnede
-  geçmişsiz yeni sayfa yaklaşık 1,9, geçmişle 2,0–2,3 saniyede hazırdı. Sınama: `tests/keep.test.mjs` ve `tests/bench/langcheck.mjs`.
+- Sınama: `tests/i18n-live.test.mjs`, `tests/keep.test.mjs`, `tests/bench/langcheck.mjs` (her panel, menü ve pencere
+  açıkken değişim; eski dilden söz kalmaz, durum korunur, sayfa yenilenmez) ve `tests/bench/tourcheck.mjs`.
 
 ## Gömmek
 
@@ -743,7 +744,7 @@ yanında açık bir 3d.compu.tr sekmesi yaklaşık 2,2 GB tutuyordu. Ölçülenl
   WEBGL_lose_context; `pagehide`'da da).
 - Çizim bağlamı (WebGL context) kaybolursa (bellek azalınca tarayıcı geri alır): three.js geri ister, gelince görünüm
   kendiliğinden yeniden çizilir (gölgeler de). 3 saniyede gelmezse araç "Görünümü yeniden yükle" düğmeli bir uyarı
-  gösterir: sayfa, dil değişince olduğu gibi, okurun yeri ve geri alma adımlarıyla yenilenir. Çerçeve 2 saniyede
+  gösterir: sayfa okurun yeri ve geri alma adımlarıyla yenilenir ("Dil değişince" bölümündeki kayıtla). Çerçeve 2 saniyede
   gelmezse sayfasına söyler (`compu3d:lost`); embed.js onu okurun işiyle kaldırır, yerine resmi ve "Sahneyi yükle"
   düğmesi gelir, kaydırınca kendiliğinden yüklenmez. Sınama: `tests/bench/glloss.mjs` (Chrome); WKWebView'de de, aynı
   kökenden gömülen bir çerçeveyle: geri verilince yerinde kalıp çizer, hiç gelmezse kaldırılır, düğme okurun işiyle yükler.

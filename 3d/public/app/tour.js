@@ -12,15 +12,19 @@
 //   Targets: data-tour="..." on the controls (ui.js, project.js), never their text or place. A step whose
 //   control is hidden at this size uses its narrow one (the phone's bottom tabs), or is left out. A step's words
 //   may need a control to be there (need: the storey buttons), else it says how they come.
-//   A reload while it is open (the language changed) comes back to the same step: sessionStorage
-//   compu3d:tour-resume {step, at}, its own key.
+//   The language changed while it is open (its first card, the settings): the card is drawn again at the same step in
+//   the new words, the focus where it was (i18n-live.js, no reload). A reload while it is open comes back to the same
+//   step: sessionStorage compu3d:tour-resume {step, at}, its own key (written for the language only when the change
+//   reloads the page after all).
 // It changes nothing in the tool: it opens no panel, only points (a press on the dimmed page nudges the card); on
 // closing the focus goes back where it was, and a tour skipped says where it can be found again.
 import { TOUR } from "./tour-words.js";
 import { S } from "./strings.js";
+import * as I from "./i18n-live.js";
 
 export const WORDS = TOUR;
 export const css = true;
+export const live = true;
 const ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M9 21h6M12 5h6.5l2 2.5-2 2.5H12M12 12H5.5l-2 2.5 2 2.5H12"/></svg>`;
 const SEEN = "compu3d:tour", RESUME = "compu3d:tour-resume", RESUME_MS = 120000;
 
@@ -307,10 +311,14 @@ export function mount(ctx) {
   }
   function onChange(e) {
     const s = e.target.closest("[data-tour-lang]"); if (!s || s.value === lang()) return;
-    // the language changes with a reload: the tour comes back at this step
+    // the language changes in place: the card is drawn again by onLang below. Should the change reload the page after
+    // all (main.js: a part that cannot follow yet), the tour comes back at this step: the mark is written first, and
+    // taken away again once the language has changed with the page still here
+    const v = s.value;
     try { ss?.setItem(RESUME, JSON.stringify({ step: steps[at]?.id || "welcome", at: Date.now(), why: "lang" })); } catch { /* none */ }
     // (no switch after all: the picker and the resume mark go back)
-    if (ctx.setLang) ctx.setLang(s.value, () => { s.value = lang(); try { ss?.removeItem(RESUME); } catch { /* none */ } });
+    if (ctx.setLang) ctx.setLang(v, () => { if (s.isConnected) s.value = lang(); try { ss?.removeItem(RESUME); } catch { /* none */ } });
+    if (lang() === v) try { ss?.removeItem(RESUME); } catch { /* none */ }
   }
   // a reload by some other way while it is open (the settings' language): back at this step too
   win.addEventListener("pagehide", () => { if (isOpen() && !ss?.getItem(RESUME)) try { ss?.setItem(RESUME, JSON.stringify({ step: steps[at]?.id || "welcome", at: Date.now(), why: "hide" })); } catch { /* none */ } });
@@ -329,8 +337,19 @@ export function mount(ctx) {
   }
   function hideChip(taken) { if (!chip) return; chip.remove(); chip = null; if (taken && ls) markSeen(ls); }
 
+  // ---------- the language changed in place: the same step in the new words, the focus kept ----------
+  I.onLangChange(() => {
+    if (chip) { const g = chip.querySelector('[data-chip="go"]'); g.title = w("chip_tip"); g.querySelector("span").textContent = w("chip"); chip.querySelector('[data-chip="x"]').setAttribute("aria-label", w("chip_close")); }
+    if (!box) return;
+    const a = doc.activeElement, onSel = !!a?.closest?.("[data-tour-lang]"), onBtn = card.contains(a) ? a.dataset?.tourDo || "" : "", cur = steps[at]?.id;
+    steps = plan(); const i = steps.findIndex(x => x.id === cur); at = i < 0 ? Math.min(at, steps.length - 1) : i;
+    draw(true);
+    const back1 = onSel ? inner.querySelector("[data-tour-lang]") : onBtn ? inner.querySelector(`[data-tour-do="${onBtn}"]`) : null;
+    back1?.focus({ preventScroll: true });
+  }, { order: I.ORDER.panel });
+
   // ---------- the menu, the command search ----------
-  ctx.commands.push({ id: "tour", title: w("label"), group: ctx.s?.help || w("label"), more: w("more"), when: () => !ctx.lesson, run: () => win.setTimeout(() => start("welcome", null, true), 60) });
+  ctx.commands.push({ id: "tour", get title() { return w("label"); }, get group() { return ctx.s?.help || w("label"); }, get more() { return w("more"); }, when: () => !ctx.lesson, run: () => win.setTimeout(() => start("welcome", null, true), 60) });
   // (opened from a menu: the focus goes back to the menu's button afterwards, not to the item that is gone)
   let menuBtn = null;
   root.addEventListener("click", (e) => { const b = e.target.closest?.("[aria-haspopup][aria-expanded]"); if (b) menuBtn = b; }, true);

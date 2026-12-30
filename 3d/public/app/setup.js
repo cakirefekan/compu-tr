@@ -4,9 +4,13 @@ import * as U from "../core/units.js";
 import { storeyObj, columnObj, parcelObj, axisGuide, nextAxisName, AXIS_NAME } from "./make.js";
 import { MAX_OBJECTS, newId } from "./scene.js";
 import * as R from "./recipes.js";
-import { SECTIONS } from "./project.js";
+import { SECTIONS, morph } from "./project.js";
+import * as I from "./i18n-live.js";
 
 export const css = true;
+// it follows a change of the language in place: its two sections of the Proje panel are drawn again by project.js
+// (draw(el, again)), the numbers typed and the focus kept (docs/live-language.md)
+export const live = true;
 export const WORDS = {
   tr: {
     t: "Yeni bina kur", intro: "Tek adımda kurulur, tek geri almayla kalkar. Sonra her şeyi tek tek değiştirebilirsiniz.", storeys: "Kat sayısı", height: "Kat yüksekliği", basement: "Bodrum kat", x: "Aks aralıkları, soldan sağa (1, 2, 3)", y: "Aks aralıkları, önden arkaya (A, B, C)", sp_tip: "Aralıkları ; ile ayırın: 5; 5 üç aks demektir.", size: "Bina, akstan aksa: {w} x {d} {u}",
@@ -130,19 +134,27 @@ export function leftBehind(scene, dir, moved) {
 }
 
 export function mount(ctx) {
-  const { ed, ui, s: S, esc } = ctx, w = WORDS[ui], names = { ground: S.storey_ground, storey: S.storey_n, basement: S.storey_basement, column: ui === "tr" ? "Kolon" : "Column", parcel: ui === "tr" ? "Parsel" : "Plot", slab: WORDS[ui].slab };
-  const show = (cm) => U.show(cm, ed.unit, ui), drawn = () => ed.scene.objects.some(o => !(o.data && o.data.scale)) || (ed.scene.guides || []).length > 0;
+  const { ed, esc } = ctx, w = I.live(WORDS);
+  // (the names of what it makes, in the language of the moment they are made: they are the reader's data after that)
+  const names = () => { const S = ctx.s, tr = ctx.ui === "tr"; return { ground: S.storey_ground, storey: S.storey_n, basement: S.storey_basement, column: tr ? "Kolon" : "Column", parcel: tr ? "Parsel" : "Plot", slab: w.slab }; };
+  const show = (cm) => U.show(cm, ed.unit, ctx.ui), drawn = () => ed.scene.objects.some(o => !(o.data && o.data.scale)) || (ed.scene.guides || []).length > 0;
   // ---------- Yeni bina kur ----------
   let form = null, spec = { ...START };
   const LEN = ["height", "cw", "cd", "pw", "pd", "front", "side", "rear", "hmax"], LISTS = ["x", "y"], OPEN = ["taks", "kaks", "hmax", "floors"];
-  const text = (k) => { const v = spec[k]; return v == null ? "" : IDS.includes(k) ? String(v) : LISTS.includes(k) ? v.map(show).join("; ") : LEN.includes(k) ? show(v) : U.show(v, "cm", ui); };
-  function drawForm(el) {
+  const text = (k) => { const v = spec[k]; return v == null ? "" : IDS.includes(k) ? String(v) : LISTS.includes(k) ? v.map(show).join("; ") : LEN.includes(k) ? show(v) : U.show(v, "cm", ctx.ui); };
+  // (again: the language changed; what is being typed stays as typed, with the caret and the focus)
+  function drawForm(el, again) {
+    if (again && form === el && el.querySelector("[data-s]") && morph(el, formHtml(), { values: !faults(spec), skip: ".c3-set2-say, .c3-set2-size, .c3-set2-fig, .c3-set2-go" })) { refresh(); return; }
     form = el;
+    el.innerHTML = formHtml();
+    refresh();
+  }
+  function formHtml() {
     const f = (k, more = "") => `<label class="c3-row"><span>${esc(w[k])}${LEN.includes(k) || LISTS.includes(k) ? ` <small>${esc(ed.unit)}</small>` : ""}</span><input data-s="${k}" type="text" inputmode="${LISTS.includes(k) ? "text" : "decimal"}" autocomplete="off" value="${esc(text(k))}"${OPEN.includes(k) ? ` placeholder="${esc(w.empty)}"` : ""}${more}></label>`;
     const id = (k) => `<input data-s="${k}" type="text" autocomplete="off" maxlength="40" value="${esc(spec[k] || "")}" placeholder="${esc(w.optional)}" aria-label="${esc(w[k])}">`;
     const tick = (k, note) => `<label class="c3-check"><input data-s="${k}" type="checkbox"${(k === "noplot" ? !spec.plot : spec[k]) ? " checked" : ""}> ${esc(w[k])}${note ? ` <small class="c3-muted">${esc(note)}</small>` : ""}</label>`;
     // the plot and its zoning first (open: a permit begins there), then the storeys and the grid; the button stays in sight
-    el.innerHTML = `<p class="c3-muted">${esc(w.intro)}</p>
+    return `<p class="c3-muted">${esc(w.intro)}</p>
       <fieldset class="c3-set2-blk"><legend>${esc(w.b_plot)}</legend>${tick("noplot")}
         <div data-if="plot"><div class="c3-prj-two">${f("pw")}${f("pd")}</div><div class="c3-row c3-setup-ids"><span>${esc(w.adaparsel)}</span><div>${id("ada")}${id("parsel")}</div></div><div class="c3-set2-three">${f("front")}${f("side")}${f("rear")}${f("taks")}${f("kaks")}${f("hmax")}</div><div class="c3-prj-two">${f("floors")}</div><p class="c3-muted c3-set2-note">${esc(w.b_plot_n)}</p></div></fieldset>
       <fieldset class="c3-set2-blk"><legend>${esc(w.b_grid)}</legend>
@@ -151,7 +163,6 @@ export function mount(ctx) {
         ${tick("columns")}<div class="c3-prj-two" data-if="columns">${f("cw")}${f("cd")}</div>${tick("slabs", w.slabs_n)}
         <figure class="c3-set2-fig"></figure></fieldset>
       <div class="c3-set2-foot"><p class="c3-set2-say" role="status"></p><button type="button" class="c3-set2-go" data-set2="go"></button></div>`;
-    refresh();
   }
   function refresh() {
     const bad = faults(spec), told = bad ? [bad] : warnings(spec), busy = drawn();
@@ -178,7 +189,7 @@ export function mount(ctx) {
     // (never over a drawing: a project of its own then)
     if (drawn() && !await ctx.project.create()) return;
     // (the setbacks seen in the form and accepted with Kur are the reader's: the checks do not call them general values)
-    const { objects, guides, enter } = setupObjects({ ...spec, typed: true }, names);
+    const { objects, guides, enter } = setupObjects({ ...spec, typed: true }, names());
     // (the block and plot numbers go to Proje bilgileri, in the same undo step)
     ed.oneStep(() => { ed.addObjects(objects, { guides, enter }); const p = factsWith(spec, ed.scene.doc?.project); if (p) ed.setDoc("project", p); });
     // the panel goes: the plan is what comes next (the grid is in Proje › Aks sistemi); the building is framed in the
@@ -191,7 +202,7 @@ export function mount(ctx) {
     ed.canvas.focus({ preventScroll: true });
   }
   SECTIONS.push({
-    id: "setup", title: w.t, order: 10, mount(el) {
+    id: "setup", get title() { return w.t; }, order: 10, mount(el) {
       el.classList.add("c3-set2");
       el.addEventListener("input", (e) => { if (e.target.dataset.s) read(e.target); });
       el.addEventListener("change", (e) => { const k = e.target.dataset.s; if (k && e.target.type !== "checkbox" && !faults(spec)) e.target.value = text(k); });
@@ -203,7 +214,7 @@ export function mount(ctx) {
       el.addEventListener("click", (e) => { if (e.target.closest('[data-set2="go"]')) build(); });
     }, draw: drawForm,
   });
-  ctx.commands.push({ id: "project.setup", title: w.t, group: ui === "tr" ? "Proje" : "Project", when: () => !ctx.lesson, run: () => ctx.openProject?.("setup") });
+  ctx.commands.push({ id: "project.setup", get title() { return w.t; }, get group() { return ctx.ui === "tr" ? "Proje" : "Project"; }, when: () => !ctx.lesson, run: () => ctx.openProject?.("setup") });
 
   // ---------- Aks sistemi: in the panel, and in the properties when nothing is selected ----------
   // along: the building goes with the grid line (else only the line moves, and what stood on it is counted)
@@ -243,13 +254,16 @@ export function mount(ctx) {
     if (k === "pick") { const ids = behind(); if (ed.inside) ed.enter(""); ed.select(ids); }
   }
   // drawn again with the focus on the same field: a change here, and an undo, come back through the scene
-  function drawGrid(el) {
+  // (again: the language changed: a field being typed keeps what is typed in it)
+  function drawGrid(el, again) {
     axBox = el; const a = document.activeElement, had = el.contains(a) && a.dataset.x && `[data-x="${a.dataset.x}"]` + ["i", "k", "dir"].filter(k => a.dataset[k] != null).map(k => `[data-${k}="${a.dataset[k]}"]`).join("");
     const html = gridHtml(); if (el._was === html) return;
+    // (a field with the focus is not taken away: that would commit it)
+    if (again && had && morph(el, html)) { el._was = html; return; }
     el._was = html; el.innerHTML = html; if (had) el.querySelector(had)?.focus({ preventScroll: true });
   }
   SECTIONS.push({
-    id: "axes", title: w.ax, order: 30, open: true, mount(el) {
+    id: "axes", get title() { return w.ax; }, order: 30, open: true, mount(el) {
       el.classList.add("c3-set2");
       el.addEventListener("change", (e) => { if (e.target.dataset.x) { gridChange(e.target); el._was = ""; drawGrid(el); } });
       el.addEventListener("click", (e) => { const b = e.target.closest("button[data-x]"); if (b) gridClick(b); });

@@ -15,8 +15,10 @@ import * as M from "../core/mesh.js";
 import { classify } from "./classify.js";
 import { fileSlug } from "../core/zip.js";
 import { say } from "./context.js";
+import * as I from "./i18n-live.js";
 
 export const css = true;
+export const live = true;
 export const WORDS = {
   tr: {
     title: "Teslim", tip: "İndir ve teslim et: pafta, DXF, IFC, klasör, video",
@@ -97,7 +99,10 @@ const stopped = () => Object.assign(new Error("stopped"), { name: "AbortError" }
 const optional = (f) => import(`./${f}.js`).catch(() => null);
 
 export function mount(ctx) {
-  const { ed, ui, esc, dock } = ctx, W = WORDS[ui === "en" ? "en" : "tr"], w = (k, o = {}) => esc(fill(W[k], o));
+  // W: the panel's words in the language now. A job keeps the language it began in (L, V = WORDS[L]) to its end: the
+  // files it writes are in one language, whatever is chosen meanwhile
+  const { ed, esc, dock } = ctx, W = I.live(WORDS), w = (k, o = {}) => esc(fill(W[k], o)), wordsOf = (L) => WORDS[L === "en" ? "en" : "tr"];
+  I.addTable("out", WORDS);
   const pick = { rebar: false, furniture: true, site: true, visible: false }, off = new Set();      // off: the sheets not ticked
   let el = null, busy = null, sheetsMod;
   ctx.busy?.push(() => (busy ? W.working : ""));
@@ -108,34 +113,36 @@ export function mount(ctx) {
 
   // ---- the sheets: the set made in Pafta (those whose storey, section or view is still there), else a plan of each storey
   const drawn = (x) => x && x.type !== "view" && x.type !== "table";
-  function sheetList(scene) {
-    const l = sheetsMod?.buildSheets && scene.doc?.sheets?.list;
-    if (Array.isArray(l) && l.some(drawn)) return l.filter(x => x && x.on !== false && (!sheetsMod.refOf || sheetsMod.refOf(scene, x))).map(x => ({ id: String(x.id), no: String(x.no || ""), title: String((sheetsMod.titleOf ? sheetsMod.titleOf(scene, x, ui) : x.title) || x.no || ""), drawn: drawn(x) }));
+  function sheetList(scene, L = ctx.ui) {
+    const l = sheetsMod?.buildSheets && scene.doc?.sheets?.list, V = wordsOf(L);
+    if (Array.isArray(l) && l.some(drawn)) return l.filter(x => x && x.on !== false && (!sheetsMod.refOf || sheetsMod.refOf(scene, x))).map(x => ({ id: String(x.id), no: String(x.no || ""), title: String((sheetsMod.titleOf ? sheetsMod.titleOf(scene, x, L) : x.title) || x.no || ""), drawn: drawn(x) }));
     const st = scene.objects.filter(o => o.kind === "storey" && !o.hidden).sort((a, b) => (a.elevation || 0) - (b.elevation || 0));
     if (!st.length && !scene.objects.some(o => o.mesh.f.length && !["terrain", "parcel", "underlay", "plant"].includes(o.kind))) return [];
-    return (st.length ? st : [null]).map((s, i) => ({ id: s ? s.id : "whole", storey: s, own: true, no: String(i + 1).padStart(2, "0"), title: s ? fill(W.s_plan, { s: s.name }) : W.s_whole, drawn: true }));
+    return (st.length ? st : [null]).map((s, i) => ({ id: s ? s.id : "whole", storey: s, own: true, no: String(i + 1).padStart(2, "0"), title: s ? fill(V.s_plan, { s: s.name }) : V.s_whole, drawn: true }));
   }
   const madeSet = (scene) => sheetList(scene).some(x => !x.own);
-  async function makeSheets(scene, list, run) {
-    if (list.length && !list[0].own) return sheetsMod.buildSheets(ctx, list.map(x => x.id), { signal: run.signal, onProgress: (k, n) => run.say(n ? k / n : k) });
+  async function makeSheets(scene, list, run, L) {
+    if (list.length && !list[0].own) return sheetsMod.buildSheets(ctx, list.map(x => x.id), { signal: run.signal, lang: L, onProgress: (k, n) => run.say(n ? k / n : k) });
     const PS = await import("./plansvg.js"), AR = await import("./areas.js"), out = [];
     // the building alone: no garden round it, no footings under it
     const { ids } = outgoing(scene, { site: false }), hiddenIds = new Set(scene.objects.filter(o => !ids.has(o.id) || o.kind === "foundation").map(o => o.id));
     for (const [i, x] of list.entries()) {
       await run.tick(i / list.length);
       const rooms = scene.objects.filter(o => o.kind === "room" && o.mesh.v.length && ids.has(o.id) && (!x.storey || SC.storeyOf(scene, o)?.id === x.id)).map(o => { const b = M.bounds(SC.worldPoints(o)); return { name: o.name, area: AR.roomArea(o) / 1e4, at: [(b.lo[0] + b.hi[0]) / 2, (b.lo[1] + b.hi[1]) / 2] }; });
-      out.push({ id: x.id, no: x.no, title: x.title, scale: 100, paper: "A3", svg: PS.planSVG(scene, { storeyId: x.storey ? x.id : null, scale: 100, paper: "A3", title: name(), lang: ui, rooms, hiddenIds, sheetNo: x.no }) });
+      out.push({ id: x.id, no: x.no, title: x.title, scale: 100, paper: "A3", svg: PS.planSVG(scene, { storeyId: x.storey ? x.id : null, scale: 100, paper: "A3", title: name(), lang: L, rooms, hiddenIds, sheetNo: x.no }) });
     }
     return out;
   }
 
   // ---- a job: its progress, its stop; what it makes is handed over only at its end
+  // label: the job's name, or a function that says it in the language now (the bar follows a change of language)
+  const said = (label) => (typeof label === "function" ? label() : label);
   async function job(label, make) {
     if (busy) { ctx.toast(W.still, true); return; }
-    const ac = new AbortController(), bar = el.querySelector(".c3-out-run"), t0 = Date.now(), from = document.activeElement; let k = 0;
+    const ac = new AbortController(), bar = el.querySelector(".c3-out-run"), t0 = Date.now(), from = document.activeElement, L = ctx.ui, V = wordsOf(L); let k = 0;
     // shown after a moment: what is ready at once needs no bar
-    const paint = () => { const on = Date.now() - t0 > 400; if (on && bar.hidden) { bar.hidden = false; bar.querySelector("b").textContent = `${W.working}: ${label}`; } bar.querySelector("progress").value = k; };
-    busy = { signal: ac.signal, say(x) { k = Math.max(0, Math.min(1, x)); if (ac.signal.aborted) throw stopped(); }, async tick(x) { this.say(x); paint(); await new Promise(r => setTimeout(r, 0)); if (ac.signal.aborted) throw stopped(); }, part(a, b) { const all = this; return { ...all, say: (x) => all.say(a + (b - a) * x), tick: (x) => all.tick(a + (b - a) * x) }; } };
+    const paint = () => { const on = Date.now() - t0 > 400; if (on && bar.hidden) { bar.hidden = false; bar.querySelector("b").textContent = `${W.working}: ${said(label)}`; } bar.querySelector("progress").value = k; };
+    busy = { signal: ac.signal, label, say(x) { k = Math.max(0, Math.min(1, x)); if (ac.signal.aborted) throw stopped(); }, async tick(x) { this.say(x); paint(); await new Promise(r => setTimeout(r, 0)); if (ac.signal.aborted) throw stopped(); }, part(a, b) { const all = this; return { ...all, say: (x) => all.say(a + (b - a) * x), tick: (x) => all.tick(a + (b - a) * x) }; } };
     const stop = () => { ac.abort(); }, timer = setInterval(paint, 200); bar.querySelector("button").onclick = stop;
     el.setAttribute("aria-busy", "true");
     try {
@@ -143,13 +150,13 @@ export function mount(ctx) {
       for (let i = 0; ed.settling && i < 100; i++) { await new Promise(r => setTimeout(r, 50)); if (ac.signal.aborted) throw stopped(); }
       await ed.cutReady?.();
       sheetsMod = sheetsMod === undefined ? await optional("sheets") : sheetsMod;
-      const sch = await optional("schedule"); try { sch?.keepMarks?.(ed, ui); } catch (e) { console.warn(e); }
-      const scene = SC.cloneScene(ed.scene), marks = (() => { try { return sch?.marks?.(scene, ui) || null; } catch { return null; } })();
-      const file = await make(scene, busy, { marks, sch });
+      const sch = await optional("schedule"); try { sch?.keepMarks?.(ed, L); } catch (e) { console.warn(e); }
+      const scene = SC.cloneScene(ed.scene), marks = (() => { try { return sch?.marks?.(scene, L) || null; } catch { return null; } })();
+      const file = await make(scene, busy, { marks, sch, L, V });
       if (ac.signal.aborted) throw stopped();
       if (file) { ctx.download(file.blob, file.name); say(ctx, [fill(W.done, { f: file.name }), file.note].filter(Boolean).join(" "), { tone: file.bad ? "warn" : "ok" }); ctx.reportExport(file.kind); }
     } catch (e) {
-      if (e.name === "AbortError") ctx.toast(W.stopped); else { console.error(e); ctx.toast(fill(W.failed, { f: label }), true); }
+      if (e.name === "AbortError") ctx.toast(W.stopped); else { console.error(e); ctx.toast(fill(W.failed, { f: said(label) }), true); }
     } finally {
       clearInterval(timer); busy = null; const here = bar.contains(document.activeElement); bar.hidden = true; el.removeAttribute("aria-busy");
       if (here) (from?.isConnected && !bar.contains(from) ? from : el.querySelector("button"))?.focus({ preventScroll: true });
@@ -158,24 +165,24 @@ export function mount(ctx) {
   const text = (s, type) => new Blob([s], { type });
   const empty = () => { ctx.toast(ctx.s.empty_scene, true); return null; };
 
-  async function dxfs(scene, run, list) {
-    const [{ svgToDXF }, frame, sheets] = [await import("../core/dxfout.js"), await optional("sheetframe"), await makeSheets(scene, list, run.part(0, 0.8))], out = [];
-    for (const [i, x] of sheets.entries()) { await run.tick(0.8 + 0.2 * i / sheets.length); out.push({ sheet: x, dxf: svgToDXF(x.svg, { lang: ui, roles: frame?.ROLES || null }) }); }
+  async function dxfs(scene, run, list, L) {
+    const [{ svgToDXF }, frame, sheets] = [await import("../core/dxfout.js"), await optional("sheetframe"), await makeSheets(scene, list, run.part(0, 0.8), L)], out = [];
+    for (const [i, x] of sheets.entries()) { await run.tick(0.8 + 0.2 * i / sheets.length); out.push({ sheet: x, dxf: svgToDXF(x.svg, { lang: L, roles: frame?.ROLES || null }) }); }
     return out;
   }
-  async function ifcOf(scene, run, marks, opts) { const { ifc } = await import("./ifc.js"), o = opts || chosen(scene); return ifc(scene, { ids: o.ids, floor: o.floor, lang: ui, marks, title: name(), tick: (k) => run.tick(k) }); }
-  async function treeOf(scene, marks, opts) { const X = await import("./export.js"), o = opts || chosen(scene); return { X, o, tree: X.modelTree(scene, o.ids, { lang: ui, name: name(), marks, floor: o.floor }) }; }
+  async function ifcOf(scene, run, marks, opts, L) { const { ifc } = await import("./ifc.js"), o = opts || chosen(scene); return ifc(scene, { ids: o.ids, floor: o.floor, lang: L, marks, title: name(), tick: (k) => run.tick(k) }); }
+  async function treeOf(scene, marks, opts, L) { const X = await import("./export.js"), o = opts || chosen(scene); return { X, o, tree: X.modelTree(scene, o.ids, { lang: L, name: name(), marks, floor: o.floor }) }; }
   const zipped = async (files) => new Blob([(await import("../core/zip.js")).zip(files)], { type: "application/zip" });
 
   const MAKE = {
-    dxf: () => job("DXF", async (scene, run) => {
-      const list = sheetList(scene).filter(x => x.drawn && !off.has(x.id)); if (!list.length) { ctx.toast(W.dxf_none, true); return null; }
-      const all = await dxfs(scene, run, list), file = (x) => sheetFile(base(), x.sheet) + ".dxf";
+    dxf: () => job("DXF", async (scene, run, { L }) => {
+      const list = sheetList(scene, L).filter(x => x.drawn && !off.has(x.id)); if (!list.length) { ctx.toast(W.dxf_none, true); return null; }
+      const all = await dxfs(scene, run, list, L), file = (x) => sheetFile(base(), x.sheet) + ".dxf";
       return all.length === 1 ? { kind: "dxf", name: file(all[0]), blob: text(all[0].dxf, "image/vnd.dxf") } : { kind: "dxf", name: base() + "_dxf.zip", blob: await zipped(all.map(x => ({ name: file(x), data: x.dxf }))) };
     }),
-    ifc: () => job("IFC", async (scene, run, { marks }) => (chosen(scene).things ? { kind: "ifc", name: base() + ".ifc", blob: text(await ifcOf(scene, run, marks), "application/x-step") } : empty())),
-    glb: () => job("glTF", async (scene, run, { marks }) => { await run.tick(0.1); const { X, o, tree } = await treeOf(scene, marks); return o.things ? { kind: "glb", name: base() + ".glb", blob: await X.glb(tree) } : empty(); }),
-    obj: () => job("OBJ", async (scene, run, { marks }) => { await run.tick(0.1); const { X, o, tree } = await treeOf(scene, marks); if (!o.things) return empty(); const f = X.obj(tree, base()); return { kind: "obj", name: base() + "_obj.zip", blob: await zipped([{ name: base() + ".obj", data: f.obj }, { name: base() + ".mtl", data: f.mtl }]) }; }),
+    ifc: () => job("IFC", async (scene, run, { marks, L }) => (chosen(scene).things ? { kind: "ifc", name: base() + ".ifc", blob: text(await ifcOf(scene, run, marks, null, L), "application/x-step") } : empty())),
+    glb: () => job("glTF", async (scene, run, { marks, L }) => { await run.tick(0.1); const { X, o, tree } = await treeOf(scene, marks, null, L); return o.things ? { kind: "glb", name: base() + ".glb", blob: await X.glb(tree) } : empty(); }),
+    obj: () => job("OBJ", async (scene, run, { marks, L }) => { await run.tick(0.1); const { X, o, tree } = await treeOf(scene, marks, null, L); if (!o.things) return empty(); const f = X.obj(tree, base()); return { kind: "obj", name: base() + "_obj.zip", blob: await zipped([{ name: base() + ".obj", data: f.obj }, { name: base() + ".mtl", data: f.mtl }]) }; }),
     stl: () => job("STL", async (scene, run) => {
       await run.tick(0.1); const X = await import("./export.js"), { ids, things } = chosen(scene); if (!things) return empty();
       const { closed, open } = X.closedOnly(scene.objects.filter(o => ids.has(o.id) && o.kind !== "room")); if (!closed.length) { ctx.toast(W.stl_none, true); return null; }
@@ -185,51 +192,54 @@ export function mount(ctx) {
     json: () => { if (ctx.project?.saveFile) { ctx.project.saveFile(); return; } ctx.download(text(JSON.stringify(SC.toJSON(ed.scene), null, 1), "application/json"), base() + ".json"); say(ctx, fill(W.done, { f: base() + ".json" }), { tone: "ok" }); },
     // the construction video: the shell's film dialog (ui.js ctx.film), when it is there
     video: () => ctx.film?.video?.(),
-    zip: () => job(W.folder, folder),
+    zip: () => job(() => W.folder, folder),
   };
   // everything for the hand-in: always the finished building, whatever the boxes for the model files say
-  async function folder(scene, run, { marks, sch }) {
+  async function folder(scene, run, { marks, sch, L, V }) {
     const o = outgoing(scene, {}); if (!o.things) return empty();
     const files = [], missed = [], b = base(), step = async (what, f) => { try { await f(); } catch (e) { if (e.name === "AbortError") throw e; console.error(e); missed.push(what); } };
-    const list = sheetList(scene); let made = [];
-    await step(W.ck_sheets, async () => {
-      made = await makeSheets(scene, list, run.part(0, 0.5)); const { svgToDXF } = await import("../core/dxfout.js"), frame = await optional("sheetframe"), lines = new Set(list.filter(x => x.drawn).map(x => x.id));
-      for (const x of made) files.push({ name: `${W.d_sheets}/${sheetFile(b, x)}.svg`, data: x.svg });
-      for (const [i, x] of made.entries()) if (lines.has(String(x.id))) { await run.tick(0.5 + 0.1 * i / made.length); files.push({ name: `${W.d_dxf}/${sheetFile(b, x)}.dxf`, data: svgToDXF(x.svg, { lang: ui, roles: frame?.ROLES || null }) }); }
+    const list = sheetList(scene, L); let made = [];
+    await step(V.ck_sheets, async () => {
+      made = await makeSheets(scene, list, run.part(0, 0.5), L); const { svgToDXF } = await import("../core/dxfout.js"), frame = await optional("sheetframe"), lines = new Set(list.filter(x => x.drawn).map(x => x.id));
+      for (const x of made) files.push({ name: `${V.d_sheets}/${sheetFile(b, x)}.svg`, data: x.svg });
+      for (const [i, x] of made.entries()) if (lines.has(String(x.id))) { await run.tick(0.5 + 0.1 * i / made.length); files.push({ name: `${V.d_dxf}/${sheetFile(b, x)}.dxf`, data: svgToDXF(x.svg, { lang: L, roles: frame?.ROLES || null }) }); }
     });
     // the sheets once more as one PDF, beside their SVGs (the hatches as lines: sheets.js; without it, pdf.js alone)
     if (made.length) await step("PDF", async () => {
-      const o = { title: [name(), W.ck_sheets].filter(Boolean).join(" · "), lang: ui, author: project().architect || "", signal: run.signal, onProgress: (i, n) => run.say(0.6 + 0.02 * i / n) };
+      const o = { title: [name(), V.ck_sheets].filter(Boolean).join(" · "), lang: L, author: project().architect || "", signal: run.signal, onProgress: (i, n) => run.say(0.6 + 0.02 * i / n) };
       const bytes = sheetsMod?.sheetsToPdf ? await sheetsMod.sheetsToPdf(made, o) : await (await import("./pdf.js")).sheetsPdf(made, o);
-      files.splice(files.filter(f => f.name.startsWith(W.d_sheets + "/")).length, 0, { name: `${W.d_sheets}/${b}_${W.pdf_file}.pdf`, data: bytes });
+      files.splice(files.filter(f => f.name.startsWith(V.d_sheets + "/")).length, 0, { name: `${V.d_sheets}/${b}_${V.pdf_file}.pdf`, data: bytes });
     });
-    if (sch?.tables && sch.toCSV) await step("CSV", async () => { await run.tick(0.62); for (const t of await sch.tables(scene, ui)) if (t.rows.length) files.push({ name: `${W.d_lists}/${b}_${slug(t.title, t.id)}.csv`, data: sch.toCSV(t, ui) }); });
+    if (sch?.tables && sch.toCSV) await step("CSV", async () => { await run.tick(0.62); for (const t of await sch.tables(scene, L)) if (t.rows.length) files.push({ name: `${V.d_lists}/${b}_${slug(t.title, t.id)}.csv`, data: sch.toCSV(t, L) }); });
     // the area / FAR table (lists.js) and the check report (audit.js), as the municipality asks for them
-    await step(W.area_file, async () => { const L = await optional("lists"); if (!L?.areaTable) return; const t = await L.areaTable(scene, ui); if (t.rows.length) files.push({ name: `${W.d_lists}/${W.area_file}.csv`, data: L.areaCSV(t, ui) }); });
-    if (ctx.audit?.pdfBytes) await step(W.ck_audit, async () => { await run.tick(0.66); const bytes = await ctx.audit.pdfBytes(); if (bytes) files.push({ name: `${W.d_audit}/${W.audit_file}.pdf`, data: bytes }); });
-    await step("IFC", async () => { files.push({ name: `${W.d_model}/${b}.ifc`, data: await ifcOf(scene, run.part(0.7, 0.85), marks, o) }); });
-    await step("GLB", async () => { await run.tick(0.86); const { X, tree } = await treeOf(scene, marks, o); files.push({ name: `${W.d_model}/${b}.glb`, data: new Uint8Array(await (await X.glb(tree)).arrayBuffer()) }); });
+    await step(V.area_file, async () => { const L = await optional("lists"); if (!L?.areaTable) return; const t = await L.areaTable(scene, L); if (t.rows.length) files.push({ name: `${V.d_lists}/${V.area_file}.csv`, data: L.areaCSV(t, L) }); });
+    if (ctx.audit?.pdfBytes) await step(V.ck_audit, async () => { await run.tick(0.66); const bytes = await ctx.audit.pdfBytes(); if (bytes) files.push({ name: `${V.d_audit}/${V.audit_file}.pdf`, data: bytes }); });
+    await step("IFC", async () => { files.push({ name: `${V.d_model}/${b}.ifc`, data: await ifcOf(scene, run.part(0.7, 0.85), marks, o, L) }); });
+    await step("GLB", async () => { await run.tick(0.86); const { X, tree } = await treeOf(scene, marks, o, L); files.push({ name: `${V.d_model}/${b}.glb`, data: new Uint8Array(await (await X.glb(tree)).arrayBuffer()) }); });
     await run.tick(0.95);
     files.push({ name: b + ".json", data: JSON.stringify(SC.toJSON(scene)) });
-    const p = project(), day = new Date().toLocaleDateString(ui === "en" ? "en-GB" : "tr-TR"), { engel: n, kept = 0 } = ctx.audit?.counts?.() || {};
-    files.push({ name: W.readme, data: readmeText(W, files.map(f => f.name), { project: name(), plot: [p.ada, p.parsel].filter(Boolean).join(" / "), date: day, audit: n == null ? n : n + (kept ? ` (${fill(W.audit_kept, { n: kept })})` : ""), missed }) });
+    const p = project(), day = new Date().toLocaleDateString(L === "en" ? "en-GB" : "tr-TR"), { engel: n, kept = 0 } = ctx.audit?.counts?.() || {};
+    files.push({ name: V.readme, data: readmeText(W, files.map(f => f.name), { project: name(), plot: [p.ada, p.parsel].filter(Boolean).join(" / "), date: day, audit: n == null ? n : n + (kept ? ` (${fill(V.audit_kept, { n: kept })})` : ""), missed }) });
     await run.tick(0.98);
     // (one folder inside, so that opening it does not scatter the files)
-    return { kind: "zip", name: `${b}_${ui === "en" ? "hand-in" : "teslim"}.zip`, blob: await zipped(files.map(f => ({ ...f, name: b + "/" + f.name }))), note: missed.length ? fill(W.missed, { l: missed.join(", ") }) : "", bad: missed.length > 0 };
+    return { kind: "zip", name: `${b}_${L === "en" ? "hand-in" : "teslim"}.zip`, blob: await zipped(files.map(f => ({ ...f, name: b + "/" + f.name }))), note: missed.length ? fill(V.missed, { l: missed.join(", ") }) : "", bad: missed.length > 0 };
   }
 
   // ---- the panel
-  const row = (k, title, says, more = "") => `<section class="c3-out-row"><div><h3>${title}</h3><p class="c3-muted">${says}</p></div><button type="button" class="c3-mini" data-out="${k}" aria-label="${w("get_f", { f: title })}">${w("get")}</button>${more}</section>`;
-  const check = (k, tip = "") => `<label class="c3-out-ck"><input type="checkbox" data-opt="${k}"${pick[k] ? " checked" : ""}><span>${w(k)}${tip ? ` <small class="c3-muted">${tip}</small>` : ""}</span></label>`;
+  // (the fixed words marked, data-t="out:key": i18n-live.js puts them in again; those made of two, by relabel)
+  const T = (k) => ` data-t="out:${k}"`, getLabel = (k, title) => fill(W.get_f, { f: title in WORDS.tr ? W[title] : title });
+  const legend = () => `${W.model}: ${W.in_model.toLocaleLowerCase(ctx.ui)}`;
+  const row = (k, title, says, more = "") => `<section class="c3-out-row"><div><h3${title in WORDS.tr ? T(title) : ""}>${title in WORDS.tr ? w(title) : title}</h3><p class="c3-muted"${T(says)}>${w(says)}</p></div><button type="button" class="c3-mini" data-out="${k}" data-f="${title}" aria-label="${esc(getLabel(k, title))}"${T("get")}>${w("get")}</button>${more}</section>`;
+  const check = (k, tip = "") => `<label class="c3-out-ck"><input type="checkbox" data-opt="${k}"${pick[k] ? " checked" : ""}><span><span${T(k)}>${w(k)}</span>${tip ? ` <small class="c3-muted"${T(tip)}>${w(tip)}</small>` : ""}</span></label>`;
   function build(box) {
     el = box; box.classList.add("c3-out");
-    box.innerHTML = `<section class="c3-out-folder"><h3>${w("folder")}</h3><p class="c3-muted">${w("folder_d")}</p><div class="c3-out-what" role="status"></div><h4>${w("ck")}</h4><ul class="c3-out-list"></ul><button type="button" class="c3-out-main" data-out="zip">${w("folder_b")}</button><p class="c3-muted" data-pdf hidden>${w("pdf")}</p></section>
-      <section class="c3-out-video" data-video hidden><div><h3>${w("v_t")}</h3><p class="c3-muted">${w("v_d")}</p></div><button type="button" class="c3-out-main c3-out-second" data-out="video">${w("v_b")}</button></section>
-      <details class="c3-out-other"><summary><b>${w("other")}</b> <small class="c3-muted">${w("other_d")}</small></summary>
-      ${row("dxf", "DXF", w("dxf_d"), `<details class="c3-out-more"><summary></summary><div class="c3-out-sheets"></div></details>`)}
-      <fieldset class="c3-out-opts"><legend>${w("model")}: ${w("in_model").toLocaleLowerCase(ui)}</legend>${check("furniture")}${check("site")}${check("rebar")}${check("visible", w("visible_d"))}</fieldset>
-      ${row("ifc", "IFC", w("ifc_d"), `<p class="c3-muted c3-out-more">${w("ifc_more")}</p>`)}${row("glb", "glTF", w("glb_d"))}${row("obj", "OBJ", w("obj_d"))}${row("stl", "STL", w("stl_d"))}${row("json", w("json"), w("json_d"))}</details>
-      <div class="c3-out-run" hidden><b role="status"></b><progress max="1" value="0"></progress><button type="button" class="c3-mini">${w("stop")}</button></div>`;
+    box.innerHTML = `<section class="c3-out-folder"><h3${T("folder")}>${w("folder")}</h3><p class="c3-muted"${T("folder_d")}>${w("folder_d")}</p><div class="c3-out-what" role="status"></div><h4${T("ck")}>${w("ck")}</h4><ul class="c3-out-list"></ul><button type="button" class="c3-out-main" data-out="zip"${T("folder_b")}>${w("folder_b")}</button><p class="c3-muted" data-pdf hidden${T("pdf")}>${w("pdf")}</p></section>
+      <section class="c3-out-video" data-video hidden><div><h3${T("v_t")}>${w("v_t")}</h3><p class="c3-muted"${T("v_d")}>${w("v_d")}</p></div><button type="button" class="c3-out-main c3-out-second" data-out="video"${T("v_b")}>${w("v_b")}</button></section>
+      <details class="c3-out-other"><summary><b${T("other")}>${w("other")}</b> <small class="c3-muted"${T("other_d")}>${w("other_d")}</small></summary>
+      ${row("dxf", "DXF", "dxf_d", `<details class="c3-out-more"><summary></summary><div class="c3-out-sheets"></div></details>`)}
+      <fieldset class="c3-out-opts"><legend>${esc(legend())}</legend>${check("furniture")}${check("site")}${check("rebar")}${check("visible", "visible_d")}</fieldset>
+      ${row("ifc", "IFC", "ifc_d", `<p class="c3-muted c3-out-more"${T("ifc_more")}>${w("ifc_more")}</p>`)}${row("glb", "glTF", "glb_d")}${row("obj", "OBJ", "obj_d")}${row("stl", "STL", "stl_d")}${row("json", "json", "json_d")}</details>
+      <div class="c3-out-run" hidden><b role="status"></b><progress max="1" value="0"></progress><button type="button" class="c3-mini"${T("stop")}>${w("stop")}</button></div>`;
     box.addEventListener("click", (e) => { const b = e.target.closest("[data-out]"), go = e.target.closest("[data-go]"); if (b) MAKE[b.dataset.out](); else if (e.target.closest("[data-finished]")) { ctx.film.finished(); draw(); } else if (go) { if (go.dataset.go === "project" && ctx.openProject) ctx.openProject("info", go.dataset.f.split(",")); else dock.open(go.dataset.go); } });
     box.addEventListener("change", (e) => {
       const { opt, sheet, every } = e.target.dataset, on = e.target.checked;
@@ -264,6 +274,20 @@ export function mount(ctx) {
   let timer = 0; const later = () => { clearTimeout(timer); if (el && dock.current === "out") timer = setTimeout(() => (ed.dragging || busy ? later() : draw()), 250); };
   for (const ev of ["change", "phase", "wallview", "doc", "load", "filter"]) ed.on(ev, later);
   dock.add({ id: "out", order: 80, title: W.title, tip: W.tip, mount: build, onOpen: () => draw() });
-  ctx.commands.push({ id: "out_video", title: W.v_t, group: W.title, when: () => !!ctx.film?.video, run: () => ctx.film.video() });
-  for (const [k, t] of [["zip", W.folder], ["dxf", "DXF"], ["ifc", "IFC"], ["glb", "glTF"], ["obj", "OBJ"], ["stl", "STL"]]) ctx.commands.push({ id: "out_" + k, title: fill(W.get_f, { f: t }), group: W.title, run: () => { dock.open("out"); MAKE[k](); } });
+  // ---- the language changed: the panel's words put in again, what it says drawn again; a job goes on in its own
+  // (its bar says what it does in the new words)
+  const relabel = () => {
+    if (!el) return;
+    I.apply(el);
+    el.querySelector(".c3-out-opts legend").textContent = legend();
+    for (const b of el.querySelectorAll(".c3-out-row > [data-out][data-f]")) b.setAttribute("aria-label", getLabel(b.dataset.out, b.dataset.f));
+    const bar = el.querySelector(".c3-out-run"); if (busy && !bar.hidden) bar.querySelector("b").textContent = `${W.working}: ${said(busy.label)}`;
+    // (the sheets' ticks are drawn again: the focus stays on the one it was on)
+    const at = document.activeElement, f = el.contains(at) ? (at.dataset.sheet != null ? `[data-sheet="${CSS.escape(at.dataset.sheet)}"]` : at.dataset.every != null ? "[data-every]" : "") : "";
+    draw();
+    if (f) el.querySelector(f)?.focus({ preventScroll: true });
+  };
+  ctx.onLang(() => { dock.retitle("out", { title: W.title, tip: W.tip }); relabel(); }, { order: I.ORDER.panel });
+  ctx.commands.push({ id: "out_video", get title() { return W.v_t; }, get group() { return W.title; }, when: () => !!ctx.film?.video, run: () => ctx.film.video() });
+  for (const [k, t] of [["zip", () => W.folder], ["dxf", () => "DXF"], ["ifc", () => "IFC"], ["glb", () => "glTF"], ["obj", () => "OBJ"], ["stl", () => "STL"]]) ctx.commands.push({ id: "out_" + k, get title() { return fill(W.get_f, { f: t() }); }, get group() { return W.title; }, run: () => { dock.open("out"); MAKE[k](); } });
 }

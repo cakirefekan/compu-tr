@@ -7,8 +7,12 @@
 import { CATS, classify } from "./classify.js";
 import * as SC from "./scene.js";
 import * as U from "../core/units.js";
+import * as I from "./i18n-live.js";
 
 export const css = true;
+// it follows a change of the language in place: the two buttons, an open panel (a name being typed kept), the chips
+// (docs/live-language.md)
+export const live = true;
 export const MAX_VIEWS = 40;
 export const WORDS = {
   tr: {
@@ -50,12 +54,15 @@ export function filterText(f, scene, w, ui, present = Object.keys(CATS)) {
 }
 
 export function mount(ctx) {
-  const { ed, ui, s, esc, icon, root } = ctx, w = WORDS[ui], bar = root.querySelector(".c3-views"), top = root.querySelector(".c3-vtop"); if (!bar) return;
-  const L = ui === "en" ? "en" : "tr", obj = (id) => ed.scene.objects.find(o => o.id === id);
-  const button = (k, label, tip, ic) => { const b = document.createElement("button"); b.type = "button"; b.className = "c3-vwbtn"; b.dataset.vw = k; b.dataset.tipraw = tip; b.setAttribute("aria-label", label); b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false"); b.innerHTML = icon(ic) + `<span>${esc(label)}</span>`; bar.insertBefore(b, bar.querySelector('[data-act="frame"]')); return b; };
-  const pop = (k, label) => { const p = document.createElement("div"); p.className = "c3-vwpop"; p.dataset.vwpop = k; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", label); root.append(p); return p; };
-  const pops = { show: { b: button("show", w.show, w.show_tip, "filter"), p: pop("show", w.show), draw: drawShow }, views: { b: button("views", w.views, w.views_tip, "camera"), p: pop("views", w.views), draw: drawViews } };
-  const chips = document.createElement("div"); chips.className = "c3-vwchips"; chips.setAttribute("role", "group"); chips.setAttribute("aria-label", w.chips); top.append(chips);
+  const { ed, esc, icon, root } = ctx, w = I.live(WORDS), bar = root.querySelector(".c3-views"), top = root.querySelector(".c3-vtop"); if (!bar) return;
+  I.addTable("views", WORDS);
+  const obj = (id) => ed.scene.objects.find(o => o.id === id);
+  let L = ctx.ui === "en" ? "en" : "tr";
+  // (label, tip: keys of WORDS; their words put in again by i18n-live.js when the language changes)
+  const button = (k, label, tip, ic) => { const b = document.createElement("button"); b.type = "button"; b.className = "c3-vwbtn"; b.dataset.vw = k; b.dataset.tipraw = w[tip]; b.dataset.tTipraw = "views:" + tip; b.setAttribute("aria-label", w[label]); b.dataset.tAria = "views:" + label; b.setAttribute("aria-haspopup", "dialog"); b.setAttribute("aria-expanded", "false"); b.innerHTML = icon(ic) + `<span data-t="views:${label}">${esc(w[label])}</span>`; bar.insertBefore(b, bar.querySelector('[data-act="frame"]')); return b; };
+  const pop = (k, label) => { const p = document.createElement("div"); p.className = "c3-vwpop"; p.dataset.vwpop = k; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", w[label]); p.dataset.tAria = "views:" + label; root.append(p); return p; };
+  const pops = { show: { b: button("show", "show", "show_tip", "filter"), p: pop("show", "show"), draw: drawShow }, views: { b: button("views", "views", "views_tip", "camera"), p: pop("views", "views"), draw: drawViews } };
+  const chips = document.createElement("div"); chips.className = "c3-vwchips"; chips.setAttribute("role", "group"); chips.setAttribute("aria-label", w.chips); chips.dataset.tAria = "views:chips"; top.append(chips);
 
   // ---------- the two panels ----------
   let current = "", menuOf = "", naming = "", maquette = false;
@@ -161,17 +168,19 @@ export function mount(ctx) {
   const named = (inp) => { const id = inp.closest("[data-vwid]").dataset.vwid, n = inp.value.trim().slice(0, 60); if (naming !== id) return; naming = ""; if (n && n !== views().find(v => v.id === id)?.name) put(views().map(v => (v.id === id ? { ...v, name: n } : v))); };
   pops.views.p.addEventListener("keydown", (e) => { if (e.key !== "Enter" || !e.target.matches("input")) return; const id = e.target.closest("[data-vwid]").dataset.vwid; named(e.target); drawViews(); pops.views.p.querySelector(`[data-vwid="${CSS.escape(id)}"] [data-v="go"]`)?.focus(); e.preventDefault(); e.stopPropagation(); });
   // (left with the mouse: the press that took the focus away is let through first)
-  pops.views.p.addEventListener("focusout", (e) => { if (e.target.matches("input") && naming) { named(e.target); setTimeout(drawViews, 150); } });
+  // (not when it is only drawn again in the other language: a browser may say the field lost the focus then)
+  let relabeling = false;
+  pops.views.p.addEventListener("focusout", (e) => { if (e.target.matches("input") && naming && !relabeling) { named(e.target); setTimeout(drawViews, 150); } });
 
   // ---------- the chips ----------
   let now = [], queued = false;
   function state() {
     const out = [], N = ed.phaseList().length, f = ed.viewFilter, here = obj(ed.inside), hid = hiddenOnes().length, i = ed.section && !ed.planLock && ed.sectionInfo();
     if (ed.phase < N) out.push({ k: "phase", t: w.phase.replace("{n}", ed.phase).replace("{m}", N), go: () => ctx.dock.open("frame"), off: () => ed.setPhase(99) });
-    if (ed.wallView !== "finished") out.push({ k: "wall", t: s["wv_" + ed.wallView], go: () => root.querySelector(".c3-wallview").focus(), off: () => { const x = root.querySelector(".c3-wallview"); x.value = "finished"; x.dispatchEvent(new Event("change", { bubbles: true })); } });
+    if (ed.wallView !== "finished") out.push({ k: "wall", t: ctx.s["wv_" + ed.wallView], go: () => root.querySelector(".c3-wallview").focus(), off: () => { const x = root.querySelector(".c3-wallview"); x.value = "finished"; x.dispatchEvent(new Event("change", { bubbles: true })); } });
     if (maquette) out.push({ k: "maquette", t: w.maquette, go: () => root.querySelector('[data-act="settings"]')?.click(), off: () => ed.setMaquette(false) });
-    if (i) out.push({ k: "section", t: w.section.replace("{a}", i.axis === "z" ? "Plan" : (i.axis || "").toUpperCase()).replace("{p}", U.show(i.pos, ed.unit, ui)), go: () => { const x = root.querySelector('[data-sec="pos"]'); x.focus(); x.select(); }, off: () => (ed.clearSection ? ed.clearSection() : ed.setSection(null)) });
-    if (f) out.push({ k: "filter", t: filterText(f, ed.scene, w, ui, present()), go: () => { if (current !== "show") open("show"); }, off: () => ed.setViewFilter(null) });
+    if (i) out.push({ k: "section", t: w.section.replace("{a}", i.axis === "z" ? "Plan" : (i.axis || "").toUpperCase()).replace("{p}", U.show(i.pos, ed.unit, ctx.ui)), go: () => { const x = root.querySelector('[data-sec="pos"]'); x.focus(); x.select(); }, off: () => (ed.clearSection ? ed.clearSection() : ed.setSection(null)) });
+    if (f) out.push({ k: "filter", t: filterText(f, ed.scene, w, ctx.ui, present()), go: () => { if (current !== "show") open("show"); }, off: () => ed.setViewFilter(null) });
     // (what is hidden, by name when it is one or two things; brought back with a word, not a cross that reads as delete)
     if (hid) { const l = hiddenOnes(), t = w.hidden_named.replace("{n}", () => (l.length <= 2 ? l.map(o => o.name).join(", ") : w.things.replace("{n}", l.length))); out.push({ k: "hidden", t, offText: w.show_back, offTip: w.show_back_tip.replace("{n}", () => t), go: () => { if (current !== "show") open("show"); }, off: () => ed.setHiddenMany(hiddenOnes().map(o => o.id), false) }); }
     if (here) out.push({ k: "inside", t: w.inside.replace("{n}", () => here.name), go: () => ctx.outliner?.reveal(here.id), off: () => ed.enter("") });
@@ -183,8 +192,10 @@ export function mount(ctx) {
     now = next;
     pops.show.b.classList.toggle("on", !!ed.viewFilter);
     if (chips.dataset.now === html) return;
-    const had = chips.contains(document.activeElement); chips.innerHTML = html; chips.dataset.now = html;
-    if (had) (chips.querySelector('[data-v="off"]') || ed.canvas).focus({ preventScroll: true });
+    const a = chips.contains(document.activeElement) && document.activeElement, at = a && a.closest("[data-n]") && `[data-n="${a.closest("[data-n]").dataset.n}"] [data-v="${a.dataset.v}"]`;
+    chips.innerHTML = html; chips.dataset.now = html;
+    // (drawn again for the words of the other language: the focus stays on the same chip's button)
+    if (a) ((relabeling && at && chips.querySelector(at)) || chips.querySelector('[data-v="off"]') || ed.canvas).focus({ preventScroll: true });
   }
   chips.addEventListener("click", (e) => { const b = e.target.closest("[data-v]"), c = b && now[Number(b.parentElement.dataset.n)]; if (!c) return; if (b.dataset.v === "off") { c.off(); drawChips(); if (e.detail) ed.canvas.focus({ preventScroll: true }); } else c.go(); });
   const soon = () => { if (!queued) { queued = true; requestAnimationFrame(() => { drawChips(); drawShow(); }); } };
@@ -203,8 +214,19 @@ export function mount(ctx) {
     return true;
   });
   const some = () => ed.selection.length > 0 && ed.mode === "object";
-  ctx.commands.push({ id: "vw_hide", title: w.cmd_hide, group: w.group, key: "H", when: some, run: hideSel }, { id: "vw_only", title: w.cmd_only, group: w.group, key: "Shift+H", when: some, run: only },
-    { id: "vw_all", title: w.cmd_all, group: w.group, key: "Alt+H", run: showAll }, { id: "vw_show", title: w.show + ": " + w.cats.toLocaleLowerCase(ui) + ", " + w.storeys.toLocaleLowerCase(ui), group: w.group, when: () => !ctx.lesson, run: () => open("show") },
-    { id: "vw_save", title: w.save, group: w.group, when: () => !ctx.lesson, run: () => { open("views"); save(); } });
+  ctx.commands.push({ id: "vw_hide", get title() { return w.cmd_hide; }, get group() { return w.group; }, key: "H", when: some, run: hideSel }, { id: "vw_only", get title() { return w.cmd_only; }, get group() { return w.group; }, key: "Shift+H", when: some, run: only },
+    { id: "vw_all", get title() { return w.cmd_all; }, get group() { return w.group; }, key: "Alt+H", run: showAll }, { id: "vw_show", get title() { return w.show + ": " + w.cats.toLocaleLowerCase(ctx.ui) + ", " + w.storeys.toLocaleLowerCase(ctx.ui); }, get group() { return w.group; }, when: () => !ctx.lesson, run: () => open("show") },
+    { id: "vw_save", get title() { return w.save; }, get group() { return w.group; }, when: () => !ctx.lesson, run: () => { open("views"); save(); } });
+  // the language changed in place: the buttons' marked words are put in by i18n-live.js; the open panel, its focus,
+  // and a view's name being typed (with its caret) stay; the chips at once
+  ctx.onLang(() => {
+    L = ctx.ui === "en" ? "en" : "tr";
+    relabeling = true; try { drawChips(); } finally { relabeling = false; }
+    drawShow();
+    const inp = naming && pops.views.p.querySelector("input"), typed = inp ? [inp.value, inp.selectionStart, inp.selectionEnd, document.activeElement === inp] : null;
+    relabeling = true; try { drawViews(); } finally { relabeling = false; }
+    const i2 = typed && pops.views.p.querySelector("input");
+    if (i2) { i2.value = typed[0]; if (typed[3]) { i2.focus({ preventScroll: true }); try { i2.setSelectionRange(typed[1], typed[2]); } catch { /* not now */ } } }
+  }, { order: I.ORDER.panel, el: bar });
   soon();
 }

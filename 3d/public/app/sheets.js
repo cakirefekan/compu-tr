@@ -17,8 +17,10 @@ import * as U from "../core/units.js";
 import { PAPERS, SCALES } from "./sheetframe.js";
 import { say as sayToast } from "./context.js";
 import { fileSlug } from "../core/zip.js";
+import * as I from "./i18n-live.js";
 
 export const css = true;
+export const live = true;
 export const WORDS = {
   tr: {
     title: "Pafta", docTitle: "Paftalar", tip: "Vaziyet, planlar, çatı, kesitler ve cepheler: numaralı bir takım, tek PDF.",
@@ -166,8 +168,8 @@ async function allTables(scene, lang, S) {
   return out;
 }
 const hiddenOf = (scene) => { const by = new Map(scene.objects.map(o => [o.id, o])); return new Set(scene.objects.filter(o => { for (let p = o, i = 0; p && i < 50; p = by.get(p.parent), i++) if (p.hidden || (p.host && by.get(p.host)?.hidden)) return true; return false; }).map(o => o.id)); };
-async function draw(ctx, sh, { signal, onProgress, tables } = {}) {
-  const { ed, ui: lang } = ctx, scene = { ...ed.scene, objects: ed.scene.objects.slice() }, project = scene.doc?.project || null; let warn = [];
+async function draw(ctx, sh, { signal, onProgress, tables, lang = ctx.ui } = {}) {
+  const { ed } = ctx, scene = { ...ed.scene, objects: ed.scene.objects.slice() }, project = scene.doc?.project || null; let warn = [];
   const S = await lists(), title = titleOf(scene, sh, lang, tables), ref = refOf(scene, sh, tables), pace = { signal, onProgress };
   let marks = null; try { marks = S?.marks?.(scene) || null; } catch { }
   const o = { scale: sh.scale, paper: sh.paper, lang, title: project?.name || ctx.opts?.title || "", sheetTitle: title, sheetNo: sh.no, hiddenIds: hiddenOf(scene), marks, onWarn: (l) => { warn = l || []; }, trees: !!sh.opts?.trees, furniture: sh.opts?.furniture !== false };
@@ -184,13 +186,14 @@ async function draw(ctx, sh, { signal, onProgress, tables } = {}) {
   if (signal?.aborted) throw new DOMException("aborted", "AbortError");
   return { svg, warn, title, scale: ["view", "table"].includes(sh.type) ? 0 : sh.scale };
 }
-export async function buildSheets(ctx, ids = null, { signal, onProgress } = {}) {
+// lang: the language the drawings are made in (the language now when not given), kept to the end of the run
+export async function buildSheets(ctx, ids = null, { signal, onProgress, lang = ctx.ui } = {}) {
   const S = await lists(); try { S?.keepMarks?.(ctx.ed); } catch { }
-  let tables = null; try { tables = await allTables(ctx.ed.scene, ctx.ui, S); } catch { }
+  let tables = null; try { tables = await allTables(ctx.ed.scene, lang, S); } catch { }
   const want = setOf(ctx.ed.scene).list.filter(x => (ids ? ids.includes(x.id) : x.on !== false) && refOf(ctx.ed.scene, x, tables)), out = [];
   for (const [i, sh] of want.entries()) {
-    onProgress?.(i, want.length, titleOf(ctx.ed.scene, sh, ctx.ui, tables));
-    const r = await draw(ctx, sh, { signal, tables });
+    onProgress?.(i, want.length, titleOf(ctx.ed.scene, sh, lang, tables));
+    const r = await draw(ctx, sh, { signal, tables, lang });
     if (r.svg) out.push({ id: sh.id, no: sh.no, title: r.title, scale: r.scale, paper: sh.paper, svg: r.svg });
     await EV.breath();
   }
@@ -220,11 +223,13 @@ export function saveSection(ctx, { p, n }) {
 
 // ---------- the panel and the sheet on the screen ----------
 export function mount(ctx) {
-  const { ed, ui: lang, esc, dock, toast, view, root } = ctx, W = WORDS[lang === "en" ? "en" : "tr"], fill = (s, o) => U.one(s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? ""));
-  let body = null, open = "", tables = null, version = 0, busy = "", job = null, redrawT = 0, checkT = 0, checking = null, renaming = "";
+  // (the words in the language now: W reads it each time, ctx.ui too; a run that is going on keeps the one it began in)
+  const { ed, esc, dock, toast, view, root } = ctx, W = I.live(WORDS), fill = (s, o) => U.one(s.replace(/\{(\w+)\}/g, (_, k) => o[k] ?? ""));
+  I.addTable("sht", WORDS);
+  let body = null, open = "", tables = null, version = 0, busy = "", job = null, redrawT = 0, checkT = 0, checking = null, renaming = "", tablesLang = "";
   const drawn = new Map(), fits = new Map();         // id -> {key, svg, warn}; id -> {key, warn}
-  const scene = () => ed.scene, set = () => setOf(scene()), one = (id) => set().list.find(x => x.id === id), name = (sh) => titleOf(scene(), sh, lang, tables);
-  const keyOf = (sh) => version + JSON.stringify([sh.type, sh.ref, sh.scale, sh.paper, sh.no, sh.title, sh.opts || 0]);
+  const scene = () => ed.scene, set = () => setOf(scene()), one = (id) => set().list.find(x => x.id === id), name = (sh) => titleOf(scene(), sh, ctx.ui, tables);
+  const keyOf = (sh) => version + ctx.ui + JSON.stringify([sh.type, sh.ref, sh.scale, sh.paper, sh.no, sh.title, sh.opts || 0]);
   // what decides whether a drawing fits: the building's size and the sheet's own settings
   const fitKey = (sh) => { const b = PS.buildingBox(scene()), pl = scene().objects.find(o => o.kind === "parcel"); return JSON.stringify([sh.type, sh.ref, sh.scale, sh.paper, b && [...b.lo, ...b.hi].map(Math.round), pl && sh.type === "site" && pl.recipe?.params?.outline, sh.type === "table" ? version : 0]); };
   const change = (f) => { const s = set(); f(s); return save(ctx, s); };
@@ -232,9 +237,10 @@ export function mount(ctx) {
   const note = (id, r, sh) => { drawn.set(id, { key: keyOf(sh), ...r }); fits.set(id, { key: fitKey(sh), warn: (r.warn || []).find(x => x.type === "fit") || null }); };
 
   // ---- the sheet, in the view's place
-  const stage = document.createElement("section"); stage.className = "c3-sht-stage"; stage.hidden = true; stage.setAttribute("aria-label", W.page);
-  const b = (act, label, tip, cls = "") => `<button type="button" class="c3-sht-b ${cls}" data-sht="${act}"${tip ? ` aria-label="${esc(tip)}" data-tipraw="${esc(tip)}"` : ""}>${label}</button>`;
-  stage.innerHTML = `<header>${b("back", esc(W.back), "", "main")}<span class="c3-sht-nav">${b("prev", "‹", W.prev)}<b class="c3-sht-name" aria-live="polite"></b>${b("next", "›", W.next)}</span><span class="c3-sht-zoom">${b("pdf", esc(W.stage_pdf), W.one_pdf_tip)}${b("in3d", esc(W.in3d))}${b("out", "−", W.zoomOut)}${b("fit", "%", W.fit)}${b("in", "+", W.zoomIn)}</span></header>
+  // (its fixed words marked: i18n-live.js puts them in again; label: a word of WORDS, or a sign)
+  const stage = document.createElement("section"); stage.className = "c3-sht-stage"; stage.hidden = true; stage.setAttribute("aria-label", W.page); stage.dataset.tAria = "sht:page";
+  const b = (act, label, tip, cls = "") => `<button type="button" class="c3-sht-b ${cls}" data-sht="${act}"${tip ? ` aria-label="${esc(W[tip])}" data-tipraw="${esc(W[tip])}" data-t-aria="sht:${tip}" data-t-tipraw="sht:${tip}"` : ""}${label in WORDS.tr ? ` data-t="sht:${label}">${esc(W[label])}` : `>${label}`}</button>`;
+  stage.innerHTML = `<header>${b("back", "back", "", "main")}<span class="c3-sht-nav">${b("prev", "‹", "prev")}<b class="c3-sht-name" aria-live="polite"></b>${b("next", "›", "next")}</span><span class="c3-sht-zoom">${b("pdf", "stage_pdf", "one_pdf_tip")}${b("in3d", "in3d")}${b("out", "−", "zoomOut")}${b("fit", "%", "fit")}${b("in", "+", "zoomIn")}</span></header>
     <div class="c3-sht-line" role="status"></div><div class="c3-sht-desk" tabindex="0" role="img"><div class="c3-sht-page"></div></div>`;
   view.append(stage);
   const desk = stage.querySelector(".c3-sht-desk"), page = stage.querySelector(".c3-sht-page"), line = stage.querySelector(".c3-sht-line"), paperRoot = page.attachShadow({ mode: "open" });
@@ -300,7 +306,7 @@ export function mount(ctx) {
   // ---- the panel
   const opt = (v, on, l = v) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(l)}</option>`;
   function addMenu(s) {
-    const sc = scene(), has = (t, r = "") => s.list.some(x => x.type === t && (x.ref || "") === r), grp = (l, items) => (items.length ? `<optgroup label="${esc(l)}">${items.map(([t, r, n]) => opt(t + ":" + r, false, n)).join("")}</optgroup>` : ""), n = (t, r) => titleOf(sc, { type: t, ref: r }, lang, tables), of = (t, refs) => refs.filter(r => !has(t, r)).map(r => [t, r, n(t, r)]);
+    const sc = scene(), has = (t, r = "") => s.list.some(x => x.type === t && (x.ref || "") === r), grp = (l, items) => (items.length ? `<optgroup label="${esc(l)}">${items.map(([t, r, n]) => opt(t + ":" + r, false, n)).join("")}</optgroup>` : ""), n = (t, r) => titleOf(sc, { type: t, ref: r }, ctx.ui, tables), of = (t, refs) => refs.filter(r => !has(t, r)).map(r => [t, r, n(t, r)]);
     const h = grp(W.addPlan, of("plan", PS.storeysOf(sc).map(x => x.id))) + grp(W.addSection, of("section", PS.sectionsOf(sc).map(x => x.id))) + grp(W.addElevation, of("elevation", DIRS)) + grp(W.addOther, [...of("site", [""]), ...of("roof", [""])]) + grp(W.addView, viewsOf(sc).filter(v => !has("view", v.id)).map(v => ["view", v.id, v.name || v.id])) + grp(W.addTable, list(tables).filter(t => !has("table", t.id)).map(t => ["table", t.id, t.title]));
     return h ? `<select class="c3-sht-add" data-sht="add" aria-label="${esc(W.add)}"><option value="">${esc(W.add)}</option>${h}</select>` : "";
   }
@@ -322,14 +328,14 @@ export function mount(ctx) {
   let menuOf = "";
   function singleMenu() {
     const sc = scene(), sts = PS.storeysOf(sc), secs = PS.sectionsOf(sc);
-    const items = [...sts.map(st => opt("plan:" + st.id, false, fill(W.single_plan, { s: st.name || W.storey }))), opt("site:", false, W.site), ...secs.map(x => opt("section:" + x.id, false, titleOf(sc, { type: "section", ref: x.id }, lang, tables)))];
+    const items = [...sts.map(st => opt("plan:" + st.id, false, fill(W.single_plan, { s: st.name || W.storey }))), opt("site:", false, W.site), ...secs.map(x => opt("section:" + x.id, false, titleOf(sc, { type: "section", ref: x.id }, ctx.ui, tables)))];
     return `<select class="c3-sht-add c3-sht-single" data-sht="single" aria-label="${esc(W.single_tip)}" data-tipraw="${esc(W.single_tip)}"><option value="">${esc(W.single)}</option>${items.join("")}</select>`;
   }
   async function onePdf(id) {
     if (busy) return; const sh = one(id); if (!sh) return;
-    say(W.printing + "…"); rows();
+    const lang = ctx.ui; say(() => W.printing + "…"); rows();
     try {
-      const l = await buildSheets(ctx, [id]); if (!l.length) { toast(W.failed, true); return; }
+      const l = await buildSheets(ctx, [id], { lang }); if (!l.length) { toast(W.failed, true); return; }
       const pr = scene().doc?.project || {}, f = fileOf(l[0]) + ".pdf";
       const bytes = await sheetsToPdf(l, { title: [pr.name || ctx.opts?.title || "", l[0].title].filter(Boolean).join(" · "), lang, author: pr.architect || "" });
       ctx.download(new Blob([bytes], { type: "application/pdf" }), f); sayToast(ctx, fill(W.done, { f }), { tone: "ok" }); ctx.reportExport("pdf");
@@ -340,12 +346,12 @@ export function mount(ctx) {
     if (!body || dock.current !== "sheets") return;
     const s = set(), at = document.activeElement, li = body.contains(at) ? at.closest("[data-id]")?.dataset.id : "", act = body.contains(at) ? at.dataset.sht : "", sel = act === "title" || act === "letter" ? [at.value, at.selectionStart, at.selectionEnd] : null, top = body.scrollTop;
     const n = s.list.filter(x => x.on !== false && refOf(scene(), x, tables)).length, dxfN = s.list.filter(x => x.on !== false && refOf(scene(), x, tables) && !["view", "table"].includes(x.type)).length, solid = scene().objects.some(o => o.mesh?.f.length && !o.hidden), hid = scene().objects.filter(o => o.hidden && !NO_COUNT.has(o.kind)).length, stops = ctx.audit?.counts?.()?.engel || 0;
-    body.innerHTML = !s.list.length ? `<p>${esc(solid ? W.intro : W.empty)}</p>${solid ? `<div class="c3-sht-start"><button type="button" class="c3-sht-main" data-sht="make"${busy ? " disabled" : ""}>${esc(W.make)}</button>${singleMenu()}</div><p class="c3-muted">${esc(W.makeTip)}</p>` : ""}<p class="c3-sht-busy" role="status">${esc(busy)}</p>`
+    body.innerHTML = !s.list.length ? `<p>${esc(solid ? W.intro : W.empty)}</p>${solid ? `<div class="c3-sht-start"><button type="button" class="c3-sht-main" data-sht="make"${busy ? " disabled" : ""}>${esc(W.make)}</button>${singleMenu()}</div><p class="c3-muted">${esc(W.makeTip)}</p>` : ""}<p class="c3-sht-busy" role="status">${esc(busyText())}</p>`
       : `${withoutPlan(scene()).map(st => `<p class="c3-sht-note" data-st="${esc(st.id)}">${esc(fill(W.noPlan, { s: st.name || W.storey }))} <button type="button" class="c3-sht-fix" data-sht="addplan">${esc(W.addIt)}</button> <button type="button" class="c3-sht-link" data-sht="skip">${esc(W.skip)}</button></p>`).join("")}
       <div class="c3-sht-top"><label class="c3-check"><input type="checkbox" data-sht="all"${n === s.list.length ? " checked" : ""}> ${esc(W.all)}</label><label>${esc(W.prefix)} <input type="text" class="c3-sht-letter" data-sht="prefix" maxlength="6" value="${esc(s.prefix)}"></label></div>
       <div class="c3-sht-every${n ? "" : " off"}" role="group" aria-label="${esc(W.allTip)}"><b>${esc(W.ticked)}</b>${n ? every(s, "scale", s.list.filter(x => x.on !== false && HOUSE.has(x.type)), SCALES, W.allScale, W.allScaleTip, v => "1/" + v) + every(s, "paper", s.list.filter(x => x.on !== false), PAPER_NAMES, W.allPaper, W.allTip, v => v) : `<label>${esc(W.scale)} <select disabled aria-label="${esc(W.allScale)}"><option>–</option></select></label><label>${esc(W.paper)} <select disabled aria-label="${esc(W.allPaper)}"><option>–</option></select></label>`}</div>
       <ol class="c3-sht-list">${s.list.map(row).join("")}</ol>${addMenu(s)}
-      <div class="c3-sht-go"><button type="button" class="c3-sht-main" data-sht="pdf" data-tipraw="${esc(W.pdfTip)}"${busy || !n ? " disabled" : ""}>${esc(fill(W.pdf, { n }))}</button><p class="c3-sht-busy" role="status">${esc(busy)}</p>${making ? `<button type="button" class="c3-sht-link" data-sht="stop">${esc(W.stop)}</button>` : ""}</div>
+      <div class="c3-sht-go"><button type="button" class="c3-sht-main" data-sht="pdf" data-tipraw="${esc(W.pdfTip)}"${busy || !n ? " disabled" : ""}>${esc(fill(W.pdf, { n }))}</button><p class="c3-sht-busy" role="status">${esc(busyText())}</p>${making ? `<button type="button" class="c3-sht-link" data-sht="stop">${esc(W.stop)}</button>` : ""}</div>
       <div class="c3-sht-out"><details${other ? " open" : ""}><summary>${esc(W.other)}</summary><div class="c3-sht-more">${["svg", "png150", "png300"].map(k => `<button type="button" class="c3-sht-b" data-sht="${k}"${busy || !n ? " disabled" : ""}>${esc(W[k])}</button>`).join("")}</div></details>
       ${stops ? `<button type="button" class="c3-sht-link bad" data-sht="audit">${esc(fill(W.audit, { n: stops }))}</button>` : ""}${hid ? `<p class="c3-muted">${esc(fill(W.hidden, { n: hid }))}</p>` : ""}${dxfN < n ? `<p class="c3-muted">${esc(fill(W.dxf_note, { n: dxfN }))}</p>` : ""}<p class="c3-muted">${esc(W.pdfTip)}</p><button type="button" class="c3-sht-link" data-sht="again">${esc(W.again)}</button></div>`;
     body.scrollTop = top;
@@ -355,7 +361,9 @@ export function mount(ctx) {
   }
   let other = false;
   const mark = () => rows();
-  const say = (t) => { busy = t; const p = body?.querySelector(".c3-sht-busy"); if (p) p.textContent = t; };
+  // busy: what is being made, said in the language now (a function: read again when the language changes)
+  const busyText = () => (typeof busy === "function" ? busy() : busy);
+  const say = (t) => { busy = t; const p = body?.querySelector(".c3-sht-busy"); if (p) p.textContent = busyText(); };
   // which drawings do not fit: tried in quiet moments, one after another, each kept for when it is opened
   function check() {
     clearTimeout(checkT);
@@ -373,32 +381,33 @@ export function mount(ctx) {
   const backTo = (sel) => { if (document.activeElement === document.body && dock.current === "sheets") body.querySelector(sel)?.focus({ preventScroll: true }); };
   async function make(renew) {
     const sc = scene(); if (!sc.objects.some(o => o.mesh?.f.length)) return;
-    say(W.making + "…"); rows();
+    const lang = ctx.ui; say(() => W.making + "…"); rows();
     try {
-      const S = await lists(); try { tables = await allTables(sc, lang, S); S?.keepMarks?.(ed); } catch (e) { console.error(e); }
+      const S = await lists(); try { tables = await allTables(sc, lang, S); tablesLang = lang; S?.keepMarks?.(ed); } catch (e) { console.error(e); }
       const old = set(), s = defaultSet(scene(), { tables: list(tables).filter(t => t.rows?.length) }); if (renew) s.prefix = old.prefix;
-      const need = async (sh, scale) => { say(`${W.making}… ${s.list.indexOf(sh) + 1}/${s.list.length}`); await EV.breath(); const g = (await draw(ctx, { ...sh, scale, paper: "A3" }, { tables, onProgress: () => { } })).warn.find(x => x.type === "fit"); return g ? g.suggest?.paper || null : "A3"; };
+      const need = async (sh, scale) => { const k = s.list.indexOf(sh) + 1; say(() => `${W.making}… ${k}/${s.list.length}`); await EV.breath(); const g = (await draw(ctx, { ...sh, scale, paper: "A3" }, { tables, lang, onProgress: () => { } })).warn.find(x => x.type === "fit"); return g ? g.suggest?.paper || null : "A3"; };
       for (const l of [s.list.filter(x => HOUSE.has(x.type)), s.list.filter(x => x.type === "site")]) if (l.length) { const c = await chooseScale(l, need, l[0].type === "site" ? 200 : 50); for (const sh of l) Object.assign(sh, c); }
       // (the sections by the document's own name from now on: one kept later must not push these out)
       if (!list(scene().doc?.sections).length && PS.sectionsOf(scene()).length) ed.setDoc("sections", ownSections(scene()));
-      save(ctx, numbered(s)); if (renew) toast(W.againDone, { tone: "ok", action: { label: W.undo + (ctx.keyLabel ? " (" + ctx.keyLabel("Ctrl+Z") + ")" : ""), run: () => ed.undo() } });
+      save(ctx, numbered(s)); if (renew) toast(() => W.againDone, { tone: "ok", action: { label: () => W.undo + (ctx.keyLabel ? " (" + ctx.keyLabel("Ctrl+Z") + ")" : ""), run: () => ed.undo() } });
     } finally { busy = ""; rows(); backTo(".c3-sht-t"); }
   }
   // ---- out: one PDF, files
   const fileOf = (sh) => fileName(scene().doc?.project?.name || ctx.opts?.title || "", sh);
-  async function collect() { return await buildSheets(ctx, null, { onProgress: (i, n, t) => say(`${W.printing}… ${i + 1}/${n}: ${t}`) }); }
+  const progress = (i, n, t) => say(() => `${W.printing}… ${i + 1}/${n}: ${t}`);
+  async function collect(lang) { return await buildSheets(ctx, null, { lang, onProgress: progress }); }
   // the file's name: the project's, as the zip names it (no letters a system refuses)
-  const pdfFile = () => (slug(scene().doc?.project?.name || ctx.opts?.title || "") || (lang === "en" ? "project" : "proje")) + (lang === "en" ? "_sheets.pdf" : "_paftalar.pdf");
+  const pdfFile = (lang) => (slug(scene().doc?.project?.name || ctx.opts?.title || "") || (lang === "en" ? "project" : "proje")) + (lang === "en" ? "_sheets.pdf" : "_paftalar.pdf");
   let making = null;
   async function pdf() {
     if (busy) return;
-    const run = making = new AbortController(), t0 = performance.now(); say(W.printing + "…"); rows();
+    const run = making = new AbortController(), t0 = performance.now(), lang = ctx.ui; say(() => W.printing + "…"); rows();
     try {
-      const l = await buildSheets(ctx, null, { signal: run.signal, onProgress: (i, n, t) => say(`${W.printing}… ${i + 1}/${n}: ${t}`) }); if (!l.length) { toast(W.none, true); return; }
-      const pr = scene().doc?.project || {}, f = pdfFile();
-      const bytes = await sheetsToPdf(l, { title: [pr.name || ctx.opts?.title || "", W.docTitle].filter(Boolean).join(" · "), lang, author: pr.architect || "", signal: run.signal, onProgress: (i, n) => say(`${W.writing}… ${Math.min(i + 1, n)}/${n}`) });
+      const l = await buildSheets(ctx, null, { signal: run.signal, lang, onProgress: progress }); if (!l.length) { toast(W.none, true); return; }
+      const pr = scene().doc?.project || {}, f = pdfFile(lang);
+      const bytes = await sheetsToPdf(l, { title: [pr.name || ctx.opts?.title || "", WORDS[lang].docTitle].filter(Boolean).join(" · "), lang, author: pr.architect || "", signal: run.signal, onProgress: (i, n) => say(() => `${W.writing}… ${Math.min(i + 1, n)}/${n}`) });
       if (run.signal.aborted) throw new DOMException("aborted", "AbortError");
-      ctx.download(new Blob([bytes], { type: "application/pdf" }), f); sayToast(ctx, fill(W.done, { f }) + (await import("./pdf.js")).lostNote(lang), { tone: "ok" }); ctx.reportExport("pdf");
+      ctx.download(new Blob([bytes], { type: "application/pdf" }), f); sayToast(ctx, fill(W.done, { f }) + (await import("./pdf.js")).lostNote(ctx.ui), { tone: "ok" }); ctx.reportExport("pdf");
       console.info(`pdf: ${l.length} sheets, ${bytes.length} bytes, ${Math.round(performance.now() - t0)} ms`);
     } catch (e) { if (e?.name === "AbortError") toast(W.stopped); else { console.error(e); toast(W.failed, true); } }
     finally { if (making === run) making = null; busy = ""; rows(); backTo('[data-sht="pdf"]'); }
@@ -411,9 +420,9 @@ export function mount(ctx) {
     });
   }
   async function files(kind) {
-    if (busy) return; const dpi = kind === "png300" ? 300 : 150; say(W.printing + "…"); rows();
+    if (busy) return; const dpi = kind === "png300" ? 300 : 150, lang = ctx.ui; say(() => W.printing + "…"); rows();
     try {
-      const l = await collect(); if (!l.length) { toast(W.none, true); return; }
+      const l = await collect(lang); if (!l.length) { toast(W.none, true); return; }
       for (const sh of l) {
         const f = fileOf(sh) + (kind === "svg" ? ".svg" : ".png");
         ctx.download(kind === "svg" ? new Blob([sh.svg], { type: "image/svg+xml" }) : await toPNG(sh, dpi), f); toast(fill(W.done, { f }));
@@ -426,7 +435,7 @@ export function mount(ctx) {
   const moveBy = (id, k) => change(s => { const i = s.list.findIndex(x => x.id === id), j = Math.max(0, Math.min(s.list.length - 1, i + k)); if (i < 0 || i === j) return; const [x] = s.list.splice(i, 1); s.list.splice(j, 0, x); });
   function remove(id) { const sh = one(id), l = set().list, i = l.findIndex(x => x.id === id); if (open === id) hide(); change(s => { s.list = s.list.filter(x => x.id !== id); if (sh?.type === "plan" && sh.ref && scene().objects.some(o => o.id === sh.ref)) s.skip = [...s.skip, sh.ref]; }); const near = l[i + 1] || l[i - 1]; if (near) [...body.querySelectorAll("[data-id]")].find(x => x.dataset.id === near.id)?.querySelector(".c3-sht-t")?.focus({ preventScroll: true }); }
   const rename = (id) => { renaming = id; rows(); const i = body.querySelector(".c3-sht-in"); i?.focus(); i?.select(); };
-  function endRename(keep) { const i = body.querySelector(".c3-sht-in"), id = renaming; if (!id) return; renaming = ""; const sh = one(id), v = i?.value.trim() || "", own = sh && titleOf(scene(), { ...sh, title: "" }, lang, tables); if (keep && sh && v !== name(sh)) patch(id, { title: v === own ? "" : v.slice(0, 80) }); rows(); [...body.querySelectorAll("[data-id]")].find(x => x.dataset.id === id)?.querySelector(".c3-sht-t")?.focus({ preventScroll: true }); }
+  function endRename(keep) { const i = body.querySelector(".c3-sht-in"), id = renaming; if (!id) return; renaming = ""; const sh = one(id), v = i?.value.trim() || "", own = sh && titleOf(scene(), { ...sh, title: "" }, ctx.ui, tables); if (keep && sh && v !== name(sh)) patch(id, { title: v === own ? "" : v.slice(0, 80) }); rows(); [...body.querySelectorAll("[data-id]")].find(x => x.dataset.id === id)?.querySelector(".c3-sht-t")?.focus({ preventScroll: true }); }
 
   let dragging = false;
   function wire() {
@@ -492,7 +501,7 @@ export function mount(ctx) {
   }
   dock.add({
     id: "sheets", order: 70, title: W.title, tip: W.tip,
-    mount(el) { body = el; body.classList.add("c3-sht"); wire(); lists().then(async S => { try { tables = await allTables(scene(), lang, S); rows(); } catch (e) { console.error(e); } }); },
+    mount(el) { body = el; body.classList.add("c3-sht"); wire(); lists().then(async S => { try { const lang = ctx.ui; tables = await allTables(scene(), lang, S); tablesLang = lang; rows(); } catch (e) { console.error(e); } }); },
     onOpen: () => setTimeout(rows, 0), onClose: () => { checking?.abort(); if (renaming) renaming = ""; hide(); },
   });
 
@@ -509,12 +518,26 @@ export function mount(ctx) {
   // ---- "Kesit olarak sakla": in the section's own bar, for an upright cut
   const bar = root.querySelector(".c3-secbar");
   if (bar) {
-    const k = document.createElement("button"); k.type = "button"; k.className = "c3-sht-keep"; k.textContent = W.keep; k.dataset.tipraw = W.keepTip;
+    const k = document.createElement("button"); k.type = "button"; k.className = "c3-sht-keep"; k.textContent = W.keep; k.dataset.tipraw = W.keepTip; k.dataset.t = "sht:keep"; k.dataset.tTipraw = "sht:keepTip";
     bar.insertBefore(k, bar.querySelector('[data-sec="off"]'));
     const follow = () => { const i = ed.sectionInfo(); k.hidden = !i || i.plan || Math.abs(i.n[2]) > 0.3 || ctx.lesson; };
     k.addEventListener("click", () => { const i = ed.sectionInfo(), p = ed.sectionPlane?.()?.p; if (!i) return; const n = saveSection(ctx, { p: p || [0, 0], n: i.n }); if (n) toast(fill(W.kept, { n })); });
     ed.on("section", follow); ed.on("lesson", follow); follow();
   }
+  // ---- the language changed: the same panel and the same sheet open, in the new words; the drawing is made again
+  // (keyOf has the language). The lists' titles are words too: read again, then the panel drawn once more.
+  let langRun = 0;
+  ctx.onLang(() => {
+    I.apply(stage); const kb = root.querySelector(".c3-sht-keep"); if (kb) I.apply(kb);
+    dock.retitle("sheets", { title: W.title, tip: W.tip });
+    const p = body?.querySelector(".c3-sht-busy"); if (p) p.textContent = busyText();
+    if (open) show(open, true); else rows();
+    const lang = ctx.ui, mine = ++langRun;
+    if (tables && tablesLang !== lang) lists().then(S => allTables(scene(), lang, S)).then(t => {
+      if (mine !== langRun || ctx.ui !== lang) return; tables = t; tablesLang = lang;
+      if (open && one(open)?.type === "table") show(open, true); else rows();
+    }).catch(e => console.error(e));
+  }, { order: I.ORDER.panel, el: stage });
   // (over a reload of the page: the sheet that was open; anything the panel is making: asked first)
   ctx.keep?.("sheets", { get: () => ({ open }), set(x) {
     const id = x && typeof x.open === "string" ? x.open : ""; if (!id || !one(id)) return;
@@ -522,6 +545,6 @@ export function mount(ctx) {
     let n = 0; const go = () => { if (open || ++n > 40) return; if (dock.current === "sheets" && tables) { if (one(id)) show(id); } else setTimeout(go, 100); };
     setTimeout(go, 0);
   } });
-  ctx.busy?.push(() => busy);
-  ctx.commands.push({ id: "sheets", title: W.title + ": " + W.make, group: W.title, run: () => { dock.open("sheets"); if (!set().list.length) make(); } });
+  ctx.busy?.push(() => busyText());
+  ctx.commands.push({ id: "sheets", get title() { return W.title + ": " + W.make; }, get group() { return W.title; }, run: () => { dock.open("sheets"); if (!set().list.length) make(); } });
 }

@@ -488,7 +488,7 @@ function takeCarried(files) {
   state = fresh();
   if (start.editor) openTab(active in state.files ? active : start.active);
   updateOpenLink();
-  if (term) { term.reset(); if (start.cmd) term.prefill(start.cmd); }
+  if (term) { term.reset(); if (start.cmd) term.prefill(start.cmd); listSeen = null; renderList(); }
 }
 fromHash().then((p) => {
   if (p) show(p);

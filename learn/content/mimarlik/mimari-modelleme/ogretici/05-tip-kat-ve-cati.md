@@ -40,4 +40,4 @@ height(*) >= 6.5
 - Bir katı üste kopyalamak tip kat yapar: kopyalar eştir, birlikte değişir.
 - Çatı seçili bir mahalin, döşemenin ya da kapalı bir duvar halkasının üstüne konur.
 
-Bu evi bir parsele oturtmak, ne kadar inşaat alanı yapılabileceğini hesaplamak için [TAKS ve KAKS](~/aciklama/taks-ve-kaks) açıklamasını okuyun.
+Sonraki öğreticide bu evi bir parsele oturtacak, ne kadar inşaat alanı yapılabileceğini aracın hesabından okuyacaksınız.

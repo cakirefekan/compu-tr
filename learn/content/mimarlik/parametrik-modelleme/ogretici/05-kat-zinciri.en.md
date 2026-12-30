@@ -45,4 +45,4 @@ area(Stairs) = 4.6 ± 0.02
 - The chain changes only what is tied: the upper storey's walls are tied to their own storey.
 - A change can break a rule; the tool reports it, the decision is yours.
 
-This is where the parametric behaviour the tool has today ends. When 3d.compu.tr can work sizes out from one another with formulas and hold named project parameters, this path will go on with a new course.
+This is where the parametric behaviour the lesson frames can teach ends. Working sizes out from one another with formulas is in the full tool, in a group's or library item's **Attributes**; when it comes to the lesson frames, this path will go on with a new course.

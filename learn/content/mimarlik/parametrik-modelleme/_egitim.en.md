@@ -7,4 +7,4 @@ This course goes on from the two-storey house you made in the architectural mode
 
 Do the tutorials in order: each starts with the house the one before left. If you did not finish the one before, the scene opens with that tutorial done right. The unit is the metre.
 
-Today 3d.compu.tr cannot work one size out from another with a formula, or define named project parameters; when it can, this course will get new parts.
+In the full 3d.compu.tr a selected group or library item can be given **attributes** with formulas; the lesson frames do not have that panel, so this course does not go into formulas.

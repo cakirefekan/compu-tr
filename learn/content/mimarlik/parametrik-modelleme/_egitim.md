@@ -10,4 +10,4 @@ Bu eğitim, mimari modelleme eğitiminde yaptığınız iki katlı evden devam e
 
 Öğreticileri sırayla yapın: her biri bir öncekinin bıraktığı evle başlar. Bir öncekini bitirmediyseniz sahne, o öğreticinin doğru bitmiş haliyle açılır. Birim metredir.
 
-Bugün 3d.compu.tr'de ölçüleri birbirinden formülle hesaplatmak ya da adlandırılmış proje parametreleri tanımlamak yoktur; bunlar geldiğinde bu eğitime yeni bölümler eklenecek.
+3d.compu.tr'nin tam aracında seçili bir gruba ya da kütüphane öğesine formüllü **öznitelikler** eklenebilir; ders çerçevelerinde bu panel yoktur, bu yüzden bu eğitim formüllere girmez.

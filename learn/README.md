@@ -129,8 +129,8 @@ birleşimleriyle üretilir, her sahne iki dilde nesne adlarıyla yazılır. Mima
 odadan geçer (eksenlerden 6 m × 4 m, 25 cm dış duvar, 2,8 m): bir ölçüyü değiştirmek derslerin sayılarını ve
 denetimlerini de değiştirmek demektir; betik kütle hacimlerini yazar.
 
-Parametrik modelleme eğitiminin hazır sahneleri (`site/sahneler/p-ev*.tr.json`) canlı araçta elle yapılmış derslerin
-sonlarıdır: her biri bir öğreticinin doğru bitmiş hali, araçtan alınmış haliyle. İngilizceleri
+Mimari modellemenin son öğreticisi (parsel) ve parametrik modelleme eğitimi `site/sahneler/p-ev*.tr.json` hazır sahneleriyle
+açılır (`p-ev` beşinci öğreticinin sonu). Bunlar canlı araçta elle yapılmış derslerin sonlarıdır: her biri bir öğreticinin doğru bitmiş hali, araçtan alınmış haliyle. İngilizceleri
 `node learn/scripts/scene-en.mjs` yazar (nesne adları aracın İngilizce adlarıyla).
 
 Üstünde bir araç olan (3B sahne, editör ya da terminal) bir ders geniş ekranda (64rem ve üstü) iki sütundur:

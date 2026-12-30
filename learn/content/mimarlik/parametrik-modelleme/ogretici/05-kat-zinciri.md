@@ -44,4 +44,4 @@ area(Merdiven) = 4.6 ± 0.02
 - Zincir yalnız bağlı olanları değiştirir: üst katın duvarları kendi katına bağlıdır.
 - Bir değişiklik bir kuralı bozabilir; araç raporlar, karar sizindir.
 
-Burada araçtaki parametrik davranışların bugün öğretilebilenleri bitiyor. Ölçüleri birbirinden formülle hesaplatmak ve adlandırılmış proje parametreleri 3d.compu.tr'ye geldiğinde bu yol yeni bir eğitimle sürecek.
+Burada ders çerçevelerinde öğretilebilen parametrik davranışlar bitiyor. Ölçüleri birbirinden formülle hesaplatmak tam araçta, bir grubun ya da kütüphane öğesinin **Öznitelikler** bölümünde vardır; ders çerçevelerine geldiğinde bu yol yeni bir eğitimle sürecek.

@@ -170,10 +170,13 @@
       var urls = bar ? bar.getAttribute("data-tutorials").split(" ").filter(Boolean) : [];
       var any = urls.some(function (u) { return store.pages[u]; });
       var next = urls.filter(function (u) { return !store.pages[u]; })[0];
-      if (!a.dataset.first) a.dataset.first = a.textContent;
-      if (!any) { a.textContent = a.dataset.first; a.href = urls[0] || a.href; return; }
+      if (!a.dataset.first) { a.dataset.first = a.textContent; a.dataset.firstHref = a.getAttribute("href"); }
+      // progress is kept by the Turkish addresses; the button goes to the page in this page's language,
+      // the address the course's list of tutorials links to
+      var hrefOf = function (u) { var l = u && document.querySelector("a[data-progress='" + u + "']"); return (l && l.getAttribute("href")) || a.dataset.firstHref; };
+      if (!any) { a.textContent = a.dataset.first; a.href = a.dataset.firstHref; return; }
       var link = next && document.querySelector("a[data-progress='" + next + "'] .t");
-      a.href = next || urls[0];
+      a.href = next ? hrefOf(next) : a.dataset.firstHref;
       a.textContent = next ? L.goOn + (link ? ": " + link.textContent : "") : L.review;
     });
   }

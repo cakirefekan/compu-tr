@@ -35,12 +35,26 @@ header.top .wrap { display: flex; align-items: center; gap: 1.5rem; padding-top:
 .main-nav { display: flex; gap: 1.25rem; margin-left: auto; font-size: .95rem; }
 .main-nav a { color: var(--fg-2); text-decoration: none; }
 .main-nav a:hover { color: var(--accent); }
+.lang-switch { font: 600 .78rem/1 var(--mono); letter-spacing: .03em; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 7px; padding: .38rem .55rem; }
+.lang-switch:hover { color: var(--accent); border-color: var(--accent); }
+.carried { margin: 1.2rem 0 -.6rem; font-size: .88rem; color: var(--k-how); }
+.carried::before { content: "↪ "; }
+.untranslated { margin: 0 0 1.2rem; padding: .6rem .9rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: .92rem; }
 
 .crumbs { font-size: .88rem; color: var(--muted); padding: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem; }
 .crumbs a { color: var(--muted); text-decoration: none; }
 .crumbs a:hover { color: var(--accent); }
 .crumbs .sep { opacity: .5; }
 
+/* the course's menu on the left can be hidden (html.nav-hidden, kept in this browser) */
+.crumb-row { display: flex; align-items: flex-end; gap: .6rem; }
+.crumb-row .crumbs { flex: 1; }
+.nav-toggle { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+.nav-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.nav-hidden .nav-toggle { color: var(--accent); }
+.nav-hidden .cols.has-aside { grid-template-columns: minmax(0, 1fr); }
+.nav-hidden .cols.has-aside.has-toc { grid-template-columns: minmax(0, 1fr) 12rem; }
+.nav-hidden .side { display: none; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding: 1.5rem 0 3rem; }
 .cols.has-aside { grid-template-columns: 15rem minmax(0, 1fr); }
 .cols.has-aside.has-toc { grid-template-columns: 15rem minmax(0, 1fr) 12rem; }
@@ -160,8 +174,31 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 .foot a { color: var(--muted); text-decoration: none; }
 .foot a:hover { color: var(--accent); }
 
-@media (max-width: 70rem) { .cols.has-aside.has-toc { grid-template-columns: 15rem minmax(0, 1fr); } .toc { display: none; } }
+/* a lesson with a tool on it, 3D or the IDE (body.staged): on a wide screen the steps on the left, the scene on the
+   right, kept in view while the steps scroll (the frame's own height gives way to the screen's) */
+@media (min-width: 64rem) {
+  .staged .wrap { max-width: 120rem; }
+  .staged main, .staged .prose { max-width: none; }
+  .duo { display: grid; grid-template-columns: minmax(19rem, 27rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2rem; }
+  .duo-pre { grid-column: 1; grid-row: 1; min-width: 0; }
+  .duo-post { grid-column: 1; grid-row: 2; min-width: 0; }
+  .duo-stage { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: .75rem; align-self: start; margin: 1.2rem 0; }
+  .duo-stage .carried { margin: 0 0 .4rem; }
+  .duo-stage .compu3d-frame, .duo-stage .compu3d-placeholder, .duo-stage .computr-frame, .duo-stage .computr-placeholder { height: calc(100vh - 1.5rem) !important; margin: 0 !important; }
+  .duo-stage:has(.carried) .compu3d-frame, .duo-stage:has(.carried) .compu3d-placeholder, .duo-stage:has(.carried) .computr-frame, .duo-stage:has(.carried) .computr-placeholder { height: calc(100vh - 3.4rem) !important; }
+  .staged .lesson > header, .staged .done-box, .staged .pager { max-width: 50rem; }
+}
+/* below 90rem the course's list goes under the page, so the scene keeps its width */
+@media (min-width: 64rem) and (max-width: 90rem) {
+  .staged .nav-toggle { display: none; }
+  .nav-hidden .staged .side { display: block; }
+  .staged .cols.has-aside { grid-template-columns: minmax(0, 1fr); }
+  .staged .side { position: static; max-height: none; order: 2; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+}
+@media (max-width: 70rem) { .cols.has-aside.has-toc { grid-template-columns: 15rem minmax(0, 1fr); } .nav-hidden .cols.has-aside.has-toc { grid-template-columns: minmax(0, 1fr); } .toc { display: none; } }
 @media (max-width: 50rem) {
+  .nav-toggle { display: none; }
+  .nav-hidden .side { display: block; }
   .cols.has-aside, .cols.has-aside.has-toc { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; max-height: none; order: 2; border-top: 1px solid var(--line); padding-top: 1.2rem; }
   .quadrants { grid-template-columns: minmax(0, 1fr); }

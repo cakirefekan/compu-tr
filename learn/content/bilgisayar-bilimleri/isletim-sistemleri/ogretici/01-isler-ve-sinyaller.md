@@ -9,7 +9,7 @@ Bu öğreticide bir programı arka plana atacak, çalışan işleri listeleyecek
 
 Komutun sonuna `&` koymak, kabuğa "bitmesini bekleme" der. **Başlatın** düğmesine basın.
 
-:::terminal data-editor="false"
+:::terminal data-editor="false" data-files="false"
 ```step Başlatın
 sleep 300 &
 ```

@@ -12,7 +12,7 @@ summary: The tools in this course's scenes, the box's panel and the tasks' check
 | **Union** | | Makes the selected solids one; the result takes the name of the one selected first. |
 | **Difference** | | Carves the others out of the one selected first; the others disappear. |
 | **Intersection** | | Keeps only what the selected solids have in common. |
-| **Section** | X | Cuts the model with a plane; it changes only how it looks. More: [Take a section](~/nasil/kesit-almak). |
+| **Section** | X | Cuts the model with a plane; it changes how the model looks, not the model, but checks can read its direction and place. More: [Take a section](~/nasil/kesit-almak). |
 | **Delete** | Delete | Deletes the selected object. |
 
 Union, Difference and Intersection need at least two selected objects and work with **closed solids**: watertight solids where every edge is shared by two faces. Boxes are always closed.
@@ -39,3 +39,5 @@ This course's tasks use these checks:
 | `made(Block) = difference` | The last boolean operation that made the solid: `union` or `difference`. |
 | `volume(Block) = 540 ± 1` | The volume, in the cube of the scene's unit. |
 | `size(Block) = 17 x 8 x 6` | The overall sizes, x × y × z. |
+| `section = y` | Which way the open section runs: `x`, `y`, `plan` or `none` (no section). |
+| `section(y) = 1 ± 0.05` | Where the section is: the coordinate the section bar shows. |

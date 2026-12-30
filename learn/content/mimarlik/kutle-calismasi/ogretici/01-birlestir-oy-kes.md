@@ -38,19 +38,6 @@ Avlu bloğun tam ortasından geçer, altından ve üstünden 1 m taşar. Kesen k
 
 Ağaçta önce **Blok**'a, sonra Shift ile **Avlu**'ya tıklayın ve **Çıkar**'a basın. Sıra önemlidir: ilk seçilenden ötekiler çıkarılır. Avlu kaybolur; yerinde bloğu baştan aşağı delen bir boşluk kalır. Panel *hacim 540 m³ · Çıkarma* ve *Kapalı gövde* yazar: gövde hâlâ su geçirmez bir katıdır.
 
-:::compu3d data-title="Kütle" data-height="700" data-tools="box union difference intersection section select delete"
-12 × 8 × 6 m'lik Blok'u 6 × 4 × 3 m'lik Kanat'la (konumu 8, 2, 0) birleştirin; ortasından 4 × 4 × 8 m'lik Avlu'yu (konumu 0, 0, -1) çıkarın.
-```json
-{"unit":"m","objects":[]}
-```
-```check
-count = 1
-closed(Blok) = evet
-made(Blok) = difference
-volume(Blok) = 540 ± 1
-size(Blok) = 17 x 8 x 6
-```
-:::
 
 ## Kesitle içine bakın
 
@@ -61,7 +48,23 @@ Dışarıdan avlunun yalnız ağzı görünür. İçini görmek için gövdeyi k
 3. Sahneyi biraz döndürün. Kesilen yüzler griyle dolar: 6 m'lik bloğun duvarları, ortada 4 m genişliğinde avlu boşluğu, sağda 3 m'lik kanat.
 4. Çubuktaki **⇄** düzlemin öbür tarafını gösterir; göz düğmesi kesite dik, düz bakar. **×** kesiti kapatır.
 
-Kesit, modele dokunmaz: yalnız nasıl göründüğünü değiştirir. Bu yüzden görevin denetimi gövdeye bakar, kesite bakmaz. Kesitin mimari çizimdeki yeri [Plan, kesit ve görünüş](/mimarlik/mimari-modelleme/aciklama/plan-kesit-gorunus) açıklamasında.
+:::compu3d data-title="Kütle" data-height="700" data-tools="box union difference intersection section select delete"
+12 × 8 × 6 m'lik Blok'u 6 × 4 × 3 m'lik Kanat'la (konumu 8, 2, 0) birleştirin; ortasından 4 × 4 × 8 m'lik Avlu'yu (konumu 0, 0, -1) çıkarın; sonra gövdeyi y = 1 m'den kesin.
+```json
+{"unit":"m","objects":[]}
+```
+```check
+count = 1
+closed(Blok) = evet
+made(Blok) = difference
+volume(Blok) = 540 ± 1
+size(Blok) = 17 x 8 x 6
+section = y
+section(y) = 1 ± 0,05
+```
+:::
+
+Kesit, modele dokunmaz: yalnız nasıl göründüğünü değiştirir. Görevin denetimi gövdeye ve kesitin yerine birlikte bakar; kesit y = 1 m'deyken **Kontrol et**'e basın. Kesiti kapatırsanız denetim düşer. Kesitin mimari çizimdeki yeri [Plan, kesit ve görünüş](/mimarlik/mimari-modelleme/aciklama/plan-kesit-gorunus) açıklamasında.
 
 ## Deneyin
 

@@ -64,9 +64,12 @@ Starting at the walls' south-west outer corner, draw a 14 m × 15 m plot; enter 
 count(Plot) = 1
 width(Plot) = 14
 depth(Plot) = 15
-taks() <= 0.20
-kaks() <= 0.30
-hmax() <= 9.5
+limit(taks) = 0.20
+limit(kaks) = 0.30
+limit(hmax) = 9.5
+taks() <= parsel
+kaks() <= parsel
+hmax() <= parsel
 cekme() = yes
 ```
 :::

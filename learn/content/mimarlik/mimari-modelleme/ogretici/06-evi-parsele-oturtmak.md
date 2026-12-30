@@ -63,9 +63,12 @@ Duvarların güneybatı dış köşesinden başlayarak 14 m × 15 m'lik bir pars
 count(Parsel) = 1
 width(Parsel) = 14
 depth(Parsel) = 15
-taks() <= 0,20
-kaks() <= 0,30
-hmax() <= 9,5
+limit(taks) = 0,20
+limit(kaks) = 0,30
+limit(hmax) = 9,5
+taks() <= parsel
+kaks() <= parsel
+hmax() <= parsel
 cekme() = evet
 ```
 :::

@@ -12,4 +12,4 @@ This recipe opens a section plane to see inside the model without changing it.
 5. **⇄** shows the other side of the same plane. The eye button looks square at the section, flat: the section drawing shows with its notes.
 6. **×**, or a click on empty space, closes the section.
 
-A section changes only how the model looks; it does not touch objects, sizes or checks. When the scene is saved the last section is kept too, and it comes back when the scene opens again.
+A section changes only how the model looks; it does not touch objects or sizes. A lesson's check can read its direction and place (`section = y`, `section(y) = 1`). When the scene is saved the last section is kept too, and it comes back when the scene opens again.

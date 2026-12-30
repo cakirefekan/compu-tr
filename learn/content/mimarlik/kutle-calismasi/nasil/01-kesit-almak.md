@@ -11,4 +11,4 @@ Bu tarif, modeli değiştirmeden içini görmek için bir kesit düzlemi açmay�
 5. **⇄** aynı düzlemin öbür tarafını gösterir. Göz düğmesi kesite dik, düz bakar: kesit çizimi notlarıyla görünür.
 6. **×** ya da boş bir yere tıklamak kesiti kapatır.
 
-Kesit yalnız görünüşü değiştirir; nesnelere, ölçülere ve denetimlere dokunmaz. Sahne kaydedilirken son kesit de saklanır ve sahne yeniden açılınca geri gelir.
+Kesit yalnız görünüşü değiştirir; nesnelere ve ölçülere dokunmaz. Bir dersin denetimi kesitin yönünü ve yerini okuyabilir (`section = y`, `section(y) = 1`). Sahne kaydedilirken son kesit de saklanır ve sahne yeniden açılınca geri gelir.

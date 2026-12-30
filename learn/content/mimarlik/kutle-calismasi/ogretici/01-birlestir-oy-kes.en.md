@@ -39,19 +39,6 @@ The courtyard runs through the middle of the block and stands out 1 m below and 
 
 In the outline, click **Block** first, then **Courtyard** with Shift, and press **Difference**. The order matters: the others are taken from the one selected first. The courtyard box disappears; in its place a void runs through the block from top to bottom. The panel says *volume 540 m³ · Difference* and *Closed solid*: the solid is still watertight.
 
-:::compu3d data-title="Mass" data-height="700" data-tools="box union difference intersection section select delete"
-Join the 12 × 8 × 6 m Block with the 6 × 4 × 3 m Wing (at 8, 2, 0); take the 4 × 4 × 8 m Courtyard (at 0, 0, -1) out of its middle.
-```json
-{"unit":"m","objects":[]}
-```
-```check
-count = 1
-closed(Block) = yes
-made(Block) = difference
-volume(Block) = 540 ± 1
-size(Block) = 17 x 8 x 6
-```
-:::
 
 ## Look inside with a section
 
@@ -62,7 +49,23 @@ From outside, only the courtyard's mouth shows. To see inside, cut the solid.
 3. Turn the view a little. The cut faces fill in grey: the 6 m block's walls, the 4 m wide courtyard in the middle, the 3 m wing on the right.
 4. **⇄** in the bar shows the other side of the plane; the eye button looks square at the section, flat. **×** closes the section.
 
-A section does not touch the model: it only changes how it looks. That is why the task's check looks at the solid, not at the section. Where a section stands in architectural drawing is in the explanation [Plan, section and elevation](/mimarlik/mimari-modelleme/aciklama/plan-kesit-gorunus).
+:::compu3d data-title="Mass" data-height="700" data-tools="box union difference intersection section select delete"
+Join the 12 × 8 × 6 m Block with the 6 × 4 × 3 m Wing (at 8, 2, 0); take the 4 × 4 × 8 m Courtyard (at 0, 0, -1) out of its middle; then cut the solid at y = 1 m.
+```json
+{"unit":"m","objects":[]}
+```
+```check
+count = 1
+closed(Block) = yes
+made(Block) = difference
+volume(Block) = 540 ± 1
+size(Block) = 17 x 8 x 6
+section = y
+section(y) = 1 ± 0.05
+```
+:::
+
+A section does not touch the model: it only changes how it looks. The task's check looks at the solid and at where the section is; press **Check** while the section is at y = 1 m. If you close the section, the check fails. Where a section stands in architectural drawing is in the explanation [Plan, section and elevation](/mimarlik/mimari-modelleme/aciklama/plan-kesit-gorunus).
 
 ## Try it
 

@@ -68,6 +68,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
 
 /* the top bar */
 .bar { height: var(--h-bar); flex: none; display: flex; align-items: center; gap: 4px; padding: 0 8px; background: var(--panel); border-bottom: 1px solid var(--line); min-width: 0; }
+.beta { font-size: 11px; line-height: 1; padding: 3px 6px; margin-right: 6px; border-radius: 999px; color: var(--muted2); border: 1px solid currentColor; white-space: nowrap; }
 .brand { font-size: 15px; padding: 0 6px 0 4px; letter-spacing: -.01em; white-space: nowrap; } .brand .dom { color: var(--muted2); }
 .proj { font-weight: 600; font-size: 14px; max-width: 220px; min-width: 0; } .proj > span { overflow: hidden; text-overflow: ellipsis; }
 .saved { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); padding: 0 6px; white-space: nowrap; }
@@ -514,6 +515,7 @@ body[data-sheet="on"] .plan, body[data-sheet="active"] .plan { background: #e9e7
    panel and menus from the bottom, the card at the bottom; under 560 px high the status line goes */
 @media (max-width: 1365px) { .saved span { display: none; } .search kbd { display: none; } .bubble .b kbd { display: none; } }
 @media (max-width: 1100px) {
+  .beta { display: none; }
   .works .long { display: none; }
   .brand .dom { display: none; }
   .panel { position: absolute; right: 0; top: 0; bottom: 0; z-index: 12; box-shadow: var(--sh2); display: none; }

@@ -1,6 +1,5 @@
 // bim.compu.tr on Cloudflare Workers: the static files of public/ (no Worker code), like 3d/wrangler.jsonc.
-// NOT DEPLOYED YET: bim/ is a skeleton (bim/README.md). Do not run wrangler deploy here until the tool has a first
-// public version and the zone has its DNS record (AAAA 100::, proxied) for bim.compu.tr.
+// First public (trial) version 30.12.2026. Deploy from this folder: wrangler deploy.
 // A zone route, not a custom domain, for the same reason as 3d.compu.tr: every compu.tr site shares the zone's
 // certificate (compu.tr, *.compu.tr), so a browser that reuses one site's connection for another is not refused (421).
 // public/core/ is a copy of the repository's core/ (node scripts/sync-core.mjs from the root): run it before a deploy.
@@ -8,8 +7,9 @@
   "name": "compu-bim",
   "compatibility_date": "2026-12-22",
   "workers_dev": false,
-  // No route yet, on purpose: a hand-run deploy of the placeholder must not claim bim.compu.tr. With the first public
-  // version add: "routes": [ { "pattern": "bim.compu.tr/*", "zone_name": "compu.tr" } ],
+  "routes": [
+    { "pattern": "bim.compu.tr/*", "zone_name": "compu.tr" }
+  ],
   "assets": {
     "directory": "./public"
   }

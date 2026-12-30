@@ -561,6 +561,7 @@ const W = {
   "shell.search.ph": ["Bir komut yazın: duvar, pdf, kesit…", "Type a command: wall, pdf, section…"], "shell.search.none": ["Bu adla bir komut yok", "No command by that name"],
   "shell.help": ["Yardım: kısayollar, tur, dersler, örnek", "Help: shortcuts, tour, lessons, sample"], "shell.panel": ["Özellikler ve proje paneli", "Properties and project panel"],
   "shell.tools": ["Araçlar", "Tools"], "shell.ptab.props": ["Özellikler", "Properties"], "shell.ptab.tree": ["Proje", "Project"],
+  "shell.beta": ["deneme", "trial"], "shell.beta.title": ["Deneme sürümü: hatalar ve eksikler olabilir", "Trial version: expect bugs and gaps"],
   "shell.saved": ["Saklandı", "Saved"], "shell.saving": ["Saklanıyor…", "Saving…"], "shell.notSaved": ["Saklanamadı", "Not saved"],
   "shell.saved.title": ["Her değişiklik bir saniye içinde bu tarayıcıda saklanır. Çalışmanız bize gönderilmez.", "Every change is kept in this browser within a second. Your work is not sent to us."],
   "shell.store.note": ["Çalışmanız ve dosyalarınız bize gönderilmez; çalışmanız yalnızca bu tarayıcıda kalır.", "Your work and files are not sent to us; your work stays only in this browser."],

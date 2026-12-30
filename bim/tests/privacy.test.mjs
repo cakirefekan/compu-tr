@@ -23,7 +23,9 @@ for (const [l, html] of Object.entries(pages)) {
     assert.ok(h.startsWith("/"), l + ": a path of this site: " + h);
     assert.ok(existsSync(join(pub, h.split("?")[0].replace(/\/$/, "/index.html"))), l + ": no file for " + h);
   }
-  for (const p of ["[İLETİŞİM]", "[BARINDIRMA SAĞLAYICISI]", "[YÜRÜRLÜK TARİHİ]"]) assert.ok(html.includes(p), l + ": " + p);
+  // contact, host and effective date filled in by the owner on publishing (30.12.2026)
+  for (const p of ["merhaba@compu.tr", "Cloudflare", "30.12.2026"]) assert.ok(html.includes(p), l + ": " + p);
+  for (const p of ["[İLETİŞİM]", "[BARINDIRMA SAĞLAYICISI]", "[YÜRÜRLÜK TARİHİ]"]) assert.ok(!html.includes(p), l + ": filled " + p);
   // the no-data stance: nothing is collected, so no data controller notice and no placeholders for one
   for (const p of ["[VERİ SORUMLUSU]", "[HUKUKİ SEBEP]", "[SÜRE]", "[RAPORU OKUYANLAR]", "[KATILIMCI KODU]", "id=\"kisisel\"", "pilot"]) assert.ok(!html.includes(p), l + ": no " + p);
   assert.ok(/data controller/.test(html.slice(0, html.indexOf("<html"))), l + ": the open question for a lawyer stays in the note");

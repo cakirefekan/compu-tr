@@ -174,7 +174,7 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 .foot a { color: var(--muted); text-decoration: none; }
 .foot a:hover { color: var(--accent); }
 
-/* a lesson with 3D scenes (body.staged): on a wide screen the steps on the left, the scene on the
+/* a lesson with a tool on it, 3D or the IDE (body.staged): on a wide screen the steps on the left, the scene on the
    right, kept in view while the steps scroll (the frame's own height gives way to the screen's) */
 @media (min-width: 64rem) {
   .staged .wrap { max-width: 120rem; }
@@ -184,8 +184,8 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
   .duo-post { grid-column: 1; grid-row: 2; min-width: 0; }
   .duo-stage { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: .75rem; align-self: start; margin: 1.2rem 0; }
   .duo-stage .carried { margin: 0 0 .4rem; }
-  .duo-stage .compu3d-frame, .duo-stage .compu3d-placeholder { height: calc(100vh - 1.5rem) !important; margin: 0 !important; }
-  .duo-stage:has(.carried) .compu3d-frame, .duo-stage:has(.carried) .compu3d-placeholder { height: calc(100vh - 3.4rem) !important; }
+  .duo-stage .compu3d-frame, .duo-stage .compu3d-placeholder, .duo-stage .computr-frame, .duo-stage .computr-placeholder { height: calc(100vh - 1.5rem) !important; margin: 0 !important; }
+  .duo-stage:has(.carried) .compu3d-frame, .duo-stage:has(.carried) .compu3d-placeholder, .duo-stage:has(.carried) .computr-frame, .duo-stage:has(.carried) .computr-placeholder { height: calc(100vh - 3.4rem) !important; }
   .staged .lesson > header, .staged .done-box, .staged .pager { max-width: 50rem; }
 }
 /* below 90rem the course's list goes under the page, so the scene keeps its width */

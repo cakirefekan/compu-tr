@@ -264,12 +264,12 @@ function courseCard(c, lang, { withField = false } = {}) {
 }
 
 // ------------------------------------------------------------------------------------------- pages
-// A lesson with 3D scenes is laid out in two columns on a wide screen: the steps on the left, the
-// scene beside them, kept in view while they scroll. Each scene takes the text from the first h2 after
+// A lesson with a tool on it (a 3D scene, an editor or a terminal) is laid out in two columns on a wide
+// screen: the steps on the left, the tool beside them, kept in view while they scroll. Each scene takes the text from the first h2 after
 // the scene before it (or the page's start) to the next one's; the text after it stays after it, so a
 // narrow screen keeps the page's order.
 export function stageOf(html) {
-  const blocks = [...html.matchAll(/<div class="compu3d"[\s\S]*?<\/div>/g)];
+  const blocks = [...html.matchAll(/<div class="(?:compu3d|computr)"[\s\S]*?<\/div>|<pre class="computr"[\s\S]*?<\/pre>/g)];
   if (!blocks.length) return html;
   const starts = blocks.map((m, i) => {
     if (!i) return 0;
@@ -390,7 +390,7 @@ ${usedBy.length ? `<p class="requires">${s.after}: ${usedBy.map((x) => `<a href=
             const pt = T(p, lang), r = md(pt.body, c, lang, toLang, lastExercise);
             const prev = list[i - 1], next = list[i + 1];
             const toc = r.headings.filter((h) => h.level === 2);
-            const tutorial = k.key === "ogretici", staged = /class="compu3d"/.test(r.html);
+            const tutorial = k.key === "ogretici", staged = /class="(compu3d|computr)"/.test(r.html);
             const body = `${note(p)}<article class="lesson kind-${k.key}" data-page="${p.urls.tr}"${tutorial ? ` data-tutorial` : ""}${langAttr(p)}>
 <header><p class="meta">${kindTag(k, lang)}${pt.time ? `<span class="time">${esc(pt.time)}</span>` : ""}${tutorial ? `<span class="step">${i + 1} / ${list.length}</span>` : ""}</p>
 <h1>${esc(pt.title)}</h1>${pt.summary ? `<p class="lede">${esc(pt.summary)}</p>` : ""}</header>

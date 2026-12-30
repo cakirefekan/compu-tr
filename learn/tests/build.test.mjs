@@ -182,4 +182,6 @@ test("3D scenes stand beside their steps, each with the text from the h2 after t
     ["<h2>B</h2><p>b</p>", b("b"), "<h2>C</h2><p>son</p>"],
   ]);
   assert.equal(stageOf("<p>yok</p>"), "<p>yok</p>");
+  const ide = stageOf(`<p>a</p><pre class="computr" data-lang="java"><code>x</code></pre><h2>T</h2><div class="computr" data-mode="terminal"><pre data-expect>y</pre></div>`);
+  assert.equal((ide.match(/class="duo"/g) || []).length, 2);
 });

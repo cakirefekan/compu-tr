@@ -10,6 +10,7 @@ Bu öğreticide terminale ilk komutlarınızı yazacaksınız. Sonunda bir dosya
 Aşağıdaki terminalde istemde `ls` yazılı. **Enter**'a basın.
 
 :::terminal data-cmd="ls"
+Klasördeki dosyaları ls ile listeleyin.
 ```text alisveris.txt
 ekmek
 süt
@@ -20,9 +21,12 @@ domates
 ```text notlar.txt
 Cuma günü pazara gidilecek.
 ```
+```expect
+alisveris.txt  notlar.txt
+```
 :::
 
-`ls`, bulunduğunuz klasördeki dosyaları listeler. İki dosya görmelisiniz: `alisveris.txt` ve `notlar.txt`.
+`ls`, bulunduğunuz klasördeki dosyaları listeler. İki dosya görmelisiniz: `alisveris.txt` ve `notlar.txt`. Terminal "✓ Doğru!" der.
 
 ## Bir dosyanın içine bakın
 
@@ -57,7 +61,7 @@ cat alisveris.txt
 
 > **İpucu:** satır saymanın komutu `wc` (word count), satırlar için `-l` seçeneğiyle: `wc -l alisveris.txt`.
 
-Doğru çıktıyı gördüğünüzde terminal "✓ Doğru!" der ve bu öğretici tamamlanmış sayılır.
+Doğru çıktıyı gördüğünüzde terminal yine "✓ Doğru!" der. İki alıştırma da çözülünce bu öğretici tamamlanmış sayılır.
 
 ## Ne öğrendiniz
 

@@ -11,6 +11,7 @@ In this tutorial you will type your first commands into a terminal. By the end y
 In the terminal below, `ls` is already typed at the prompt. Press **Enter**.
 
 :::terminal data-cmd="ls"
+List the files in the folder with ls.
 ```text shopping.txt
 bread
 milk
@@ -21,9 +22,12 @@ tomatoes
 ```text notes.txt
 Going to the market on Friday.
 ```
+```expect
+notes.txt  shopping.txt
+```
 :::
 
-`ls` lists the files in the folder you are in. You should see two files: `shopping.txt` and `notes.txt`.
+`ls` lists the files in the folder you are in. You should see two files, `notes.txt` and `shopping.txt`, and the terminal says "✓ Correct!".
 
 ## Look inside a file
 
@@ -58,7 +62,7 @@ cat shopping.txt
 
 > **Tip:** the command for counting is `wc` (word count), with the `-l` option for lines: `wc -l shopping.txt`.
 
-When you see the right output the terminal says "✓ Correct!" and this tutorial counts as done.
+When you see the right output the terminal says "✓ Correct!" again. Once both exercises are solved, this tutorial counts as done.
 
 ## What you learned
 

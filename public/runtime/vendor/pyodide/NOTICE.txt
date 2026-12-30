@@ -1,0 +1,14 @@
+Pyodide 314.0.8 (pyodide.mjs, pyodide.asm.mjs, pyodide.asm.wasm, python_stdlib.zip, pyodide-lock.json),
+from the official npm package pyodide@314.0.8 (https://www.npmjs.com/package/pyodide; tarball SHA-256
+9a52704e0ae5b07aaacb8e4fed9f1658e8024694a078695ea45ac79dee4cefcb), unchanged.
+
+Pyodide: Mozilla Public License 2.0 (/licenses/pyodide-MPL-2.0.txt), source https://github.com/pyodide/pyodide.
+It carries CPython 3.14.2 and its standard library: PSF License 2.0 (/licenses/python-PSF-2.0.txt),
+source https://github.com/python/cpython.
+
+Packages: Pyodide's own packages (numpy, pandas, scipy, matplotlib, ...: every one pyodide-lock.json lists,
+but their "-tests" files) are served from packages/, which is not in git: scripts/fetch-pyodide.py takes
+them out of Pyodide's release archive (https://github.com/pyodide/pyodide/releases/tag/314.0.8, SHA-256
+checked against the one GitHub publishes) at each deploy, and checks each against the SHA-256 in
+pyodide-lock.json. A program loads one when it imports it. Each package is under its own license, whose
+text is in its wheel's .dist-info folder (the shared libraries: in their zip files).

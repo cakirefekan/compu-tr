@@ -332,6 +332,12 @@ faces(Kutu) = 6</pre>
   için `"defs"`; kendi deliği olan bir eş kendi mesh'ini taşır. `"north"`: kuzey açısı, `"guides"`:
   yardımcı çizgiler ve akslar. İmar kontrolleri: `taks()`, `kaks()`, `hmax()`, `cekme()`,
   `brut(kat = "1. Kat")`, `netarea(Mekan "Salon")`, `taban()`.
+- Adım adım ders, okurun kendi sahnesiyle: `data-from="previous"` (sayfada önceki blok) ya da
+  `data-from="#kimlik"`. O bloğun görevi tutunca bu blok kendi sahnesi yerine okurun oradaki sahnesiyle
+  başlar; okur burada bir şey değiştirdiyse dokunulmaz, "Baştan al" taşınan sahneye döner. `compu3d:check`
+  olayının `detail.scene`'i sahneyi sayfaya da verir (sonraki ziyaret için saklamak üzere). Taşınan
+  sahnede nesnelerin adı okurunkidir: böyle bir bloğun kontrolleri adla değil türle ya da `*` ile
+  yazılır (`count(Duvar)`, `volume(*)`). Yerel deneme: `__tests/tasima.html` (8096'da).
 - "3d.compu.tr'de aç" sahneyi okurun bıraktığı haliyle, görevle birlikte bağlantının içinde taşır
   (`#x=`, deflate-raw + base64url); kendini yalıtan sayfalarda (COOP) da çalışır.
 - Sayfada en fazla 3 çerçeve yüklü kalır (tarayıcılar aynı anda az sayıda 3B görünüme izin verir).

@@ -28,7 +28,12 @@
  *  An exercise: data-task="..." (the task's text) and, among the <pre>s, data-step="label" (a button
  *  that runs the command in it), data-expect (the output a command should print) or
  *  data-expect-file="name" (what that file should hold). The page gets computr:check {ok: true}
- *  through the "computr:check" event on the block when it is right.
+ *  through the "computr:check" event on the block when it is right ({ok: true, files}: the files as
+ *  the reader had them, without the hidden ones).
+ *  Exercises in steps, on the reader's own files: data-from="previous" (the block before it) or
+ *  data-from="#id" on a terminal block. When that block's exercise is done, this one starts with the
+ *  reader's files from there (over its own files of the same name; its hidden files stay its own),
+ *  unless the reader has already worked in this one. Reset then brings back the carried files.
  *  The code stays in the page (readable without JavaScript, by search engines and screen readers);
  *  the editor is a frame of compu.tr placed before it. For code added later: window.computr.scan().
  *  A page with many blocks keeps only those near the screen loaded: one far away gives way to a box
@@ -169,7 +174,7 @@
       : (ui === "tr" ? "Kod düzenleyici: " : "Code editor: ") + Object.keys(project.files).join(", ");
     var box = document.createElement("div");
     box.className = "computr-box";
-    var f = frames[id] = { id: id, el: el, box: box, project: project, base: base, height: base, term: term, ui: ui, title: title,
+    var f = frames[id] = { id: id, el: el, box: box, project: project, base: base, height: base, term: term, ui: ui, title: title, from: term ? el.getAttribute("data-from") || "" : "",
       src: ORIGIN + (term ? "/embed/terminal?" : "/embed/?") + params, frame: null, status: "out", ready: false, busy: false,
       saved: null, near: false, seen: false, lastSeen: 0, req: 0, quietUntil: 0, running: false, consoleOpen: false, strip: 0,
       keep: !virtual || (el.hasAttribute("data-keep") && el.getAttribute("data-keep") !== "false"),
@@ -380,6 +385,38 @@
     // the reader left a frame (a click in the page): it may go now
     window.addEventListener("focus", function () { setTimeout(plan, 0); });
   }
+  // the block a terminal takes the reader's files from (data-from): "previous", or a selector
+  function sourceOf(f) {
+    if (!f.from) return null;
+    var best = null, id;
+    if (f.from === "previous") {
+      for (id in frames) {
+        var g = frames[id];
+        if (g === f || !(g.el.compareDocumentPosition(f.el) & 4)) continue;   // g before f
+        if (!best || (best.el.compareDocumentPosition(g.el) & 4)) best = g;
+      }
+      return best;
+    }
+    var el = null;
+    try { el = document.querySelector(f.from); } catch (e) { return null; }
+    for (id in frames) if (frames[id].el === el) return frames[id];
+    return null;
+  }
+  // an exercise done with these files: the terminals that follow it start with them
+  function carry(src, files) {
+    for (var id in frames) {
+      var g = frames[id];
+      if (g === src || sourceOf(g) !== src) continue;
+      if (g.frame && g.ready) { g.frame.contentWindow.postMessage({ type: "computr:carry", files: files }, ORIGIN); continue; }
+      if (g.saved && g.saved.touched) continue;
+      var own = g.project.files, merged = {}, name;
+      for (name in own) merged[name] = own[name];
+      for (name in files) if (typeof files[name] === "string" && g.project.hidden.indexOf(name) < 0) merged[name] = files[name];
+      g.project.files = merged;
+      g.saved = null;
+      if (!g.frame) { g.box.innerHTML = ""; g.box.appendChild(placeholder(g)); }
+    }
+  }
   function scan(root) {
     var list = (root || document).querySelectorAll("pre.computr, div.computr");
     for (var i = 0; i < list.length; i++) {
@@ -422,16 +459,17 @@
       f.req = 0; f.status = "live";
       if (e.data.busy) { f.busy = true; return; }
       // files null: the frame had nothing yet (what was kept before stays)
-      if (e.data.files && typeof e.data.files === "object") f.saved = { files: e.data.files, active: e.data.active, output: Array.isArray(e.data.output) ? e.data.output : [] };
+      if (e.data.files && typeof e.data.files === "object") f.saved = { files: e.data.files, active: e.data.active, output: Array.isArray(e.data.output) ? e.data.output : [], touched: !!e.data.touched };
       if (document.activeElement === frame) return;   // the reader came back to it meanwhile
       unload(f);
       plan();
     }
     // an exercise is done: the page may listen on the block (el.addEventListener("computr:check", ...))
     else if (e.data.type === "computr:check") {
-      var ev;
-      try { ev = new CustomEvent("computr:check", { bubbles: true, detail: { ok: !!e.data.ok } }); } catch (x) { ev = null; }
+      var files = e.data.ok && e.data.files && typeof e.data.files === "object" ? e.data.files : null, ev;
+      try { ev = new CustomEvent("computr:check", { bubbles: true, detail: { ok: !!e.data.ok, files: files } }); } catch (x) { ev = null; }
       if (ev) f.el.dispatchEvent(ev);
+      if (files) carry(f, files);
     }
   });
   window.computr = { scan: scan, mount: mount, live: function () { var n = 0; for (var id in frames) if (frames[id].frame) n++; return n; } };

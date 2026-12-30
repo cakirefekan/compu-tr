@@ -49,7 +49,7 @@ export const ready = new Promise((resolve) => {
 const COREUTILS = ["sleep", "base64", "basename", "cat", "comm", "cp", "cut", "date", "dirname", "expand", "expr", "factor",
   "fmt", "fold", "head", "join", "ls", "mkdir", "mv", "nl", "numfmt", "od", "paste", "printenv", "realpath", "rm", "rmdir",
   "seq", "shuf", "sort", "split", "tac", "tail", "tee", "touch", "tr", "tsort", "unexpand", "uniq", "wc", "yes"];
-const COMPILERS = ["javac", "java", "gcc", "cc", "clang"];
+const COMPILERS = ["javac", "java", "gcc", "cc", "clang", "python3", "python"];
 // small language models in the browser (app/ai/): run on the page, loaded when first used
 const PAGE_COMMANDS = ["computrai"];
 // the other tools (vendor/tools, scripts/build-tools.sh): name -> [wasm file, words before the arguments]
@@ -1005,6 +1005,7 @@ export function createTerminal(root, host) {
     const name = argv[0], args = argv.slice(1);
     if (name === "javac") return counted(javac(args, io, s));
     if (name === "java") return counted(java(args, io, s));
+    if (name === "python3" || name === "python") return counted(python(args, io, s));
     if (name === "gcc" || name === "cc" || name === "clang") return counted(gcc(args, io, s, name));
     if (name === "computrai") return counted(computrai(args, io, s));
     if (name === "curl" && host.serve) return counted(curl(args, io, s));
@@ -1556,18 +1557,47 @@ export function createTerminal(root, host) {
       if (v instanceof Uint8Array && !fs.dirs.has(a)) { makeDirs(parentOf(a)); writeFile(a, v); }
     }
   }
+  // python3 [file | -c code | -m module | -] [args]: CPython (runtime/py-worker.js), with the files the
+  // shell sees, as a Java program has them. No file and a terminal: the interactive interpreter.
+  async function python(args, io, s) {
+    let i = 0;
+    for (; i < args.length && args[i].startsWith("-") && args[i] !== "-"; i++) {
+      const a = args[i];
+      if (a === "-V" || a === "--version") { await s.out(io, `Python ${await cancellable(s, P.startCompiler("py"))}\n`); return 0; }
+      if (a === "-h" || a === "--help") { await s.out(io, "usage: python3 [-c cmd | -m mod | file | -] [arg] ...\n"); return 0; }
+      if (a.startsWith("-c") || a.startsWith("-m")) {
+        const joined = a.length > 2, x = joined ? a.slice(2) : args[i + 1], rest = args.slice(i + (joined ? 1 : 2));
+        if (x === undefined) { await s.err(io, `Argument expected for the ${a} option\nusage: python3 [-c cmd | -m mod | file | -] [arg] ...\n`); return 2; }
+        return runEngine("py", a[1] === "c" ? { mode: "code", text: x } : { mode: "module", target: x }, rest, io, s);
+      }
+      // -u, -B, -q, ...: nothing to do here
+      if (!/^-[uBqEsIOb]+$/.test(a)) { await s.err(io, `unknown option ${a}\nusage: python3 [-c cmd | -m mod | file | -] [arg] ...\n`); return 2; }
+    }
+    if (args[i] === undefined || args[i] === "-") {
+      if (!io[0] || io[0].tty) return runEngine("py", { mode: "repl" }, args.slice(i + 1), io, s);
+      const text = dec.decode(await readAll(io[0]));
+      return runEngine("py", { mode: "file", target: args[i] ?? "", text }, args.slice(i + 1), { ...io, 0: null }, s);
+    }
+    return runEngine("py", { mode: "file", target: args[i] }, args.slice(i + 1), io, s);
+  }
   function runEngine(lang, wasm, args, io, s) {
     return new Promise((resolve) => {
       let done = false;
       const out = io[1] || { write() { } }, err = io[2] || { write() { } };
       let chain = Promise.resolve();
       // a Java program cannot be paused: while its job is stopped, its output waits and it gets no input
-      let held = null, feeding = false;
+      let held = null, feeding = false, told = false;
       const emit = (text, kind) => { chain = chain.then(() => (kind === "err" ? err : out).write(enc.encode(text))).catch(() => { h.stop(); }); };
       const h = P.run(lang, wasm, {
         // ai: false (an embed whose author did not turn computrai on): no HttpClient to compu.tr AI either
         args, limitSec: 86400, locale: host.locale(), ai: host.ai !== false,
-        ...(lang === "java" ? { files: javaFiles(s.cwd), onFiles: applyJavaFiles } : {}),
+        ...(lang === "java" || lang === "py" ? { files: javaFiles(s.cwd), onFiles: applyJavaFiles } : {}),
+        ...(lang === "py" ? { maxChars: 20_000_000,
+          // libraries loading; a figure cannot show in a terminal: said once, where the reader sees it
+          onPackages: (names) => { if (err.tty) emit(t("py_loading", { names: names.join(", ") }) + "\n", "err"); },
+          onPackagesFailed: ({ names, offline, message }) => emit(((offline || !navigator.onLine)
+            ? t("py_pkg_offline", { names: names.join(", ") }) : t("py_pkg_failed", { names: names.join(", "), msg: message })) + "\n", "err"),
+          onImage: () => { if (!told) { told = true; emit(t("py_term_plot") + "\n", "err"); } } } : {}),
         onText: (text, kind) => { if (held) held.push([text, kind]); else emit(text, kind); },
         // input: one read of the program's stdin each time it waits for some
         onWaiting: (on) => { if (on && !feeding) feed(); },
@@ -1598,12 +1628,15 @@ export function createTerminal(root, host) {
         if (r.status === "crash") {
           const e = String(r.error || "");
           await chain;
-          await err.write(enc.encode((last === "\n" || !err.tty ? "" : "\n") + (r.trap ? t("term_trap_" + (r.trap in TRAPS ? r.trap : "other"), { msg: e }) : `Exception in thread "main" ${e}`) + "\n"));
+          await err.write(enc.encode((last === "\n" || !err.tty ? "" : "\n") + (r.trap ? t("term_trap_" + (r.trap in TRAPS ? r.trap : "other"), { msg: e }) : lang === "py" ? e : `Exception in thread "main" ${e}`) + "\n"));
           const hint = !r.trap && err.tty ? host.explain(e) : "";
           if (hint) write(hint + "\n", "note");
           finish(r.exitCode || 1);
         } else if (r.status === "stopped") { if (!done) finish(130); }
-        else finish(r.exitCode ?? 0);
+        else {
+          if (r.missing && err.tty) { await chain; write(t("py_missing", { name: r.missing }) + "\n", "note"); }
+          finish(r.exitCode ?? 0);
+        }
       });
     });
   }

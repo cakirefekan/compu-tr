@@ -13,8 +13,8 @@
   if (go) { document.documentElement.style.visibility = "hidden"; l.replace("https://ide.compu.tr/" + l.search + l.hash); }
 })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>compu.tr - tarayıcıda kod ve 3B modelleme</title>
-<meta name="description" content="Kurulum gerektirmeyen, tarayıcıda çalışan iki öğrenme aracı: Java ve C geliştirme ortamı, öğretmek için 3B modelleme.">
+<title>compu.tr - tarayıcıda kod, 3B modelleme ve dersler</title>
+<meta name="description" content="Kurulum gerektirmeyen, tarayıcıda çalışan öğrenme araçları: Java ve C geliştirme ortamı, öğretmek için 3B modelleme ve bu araçlarla yaparak öğrenilen dersler.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="alternate" hreflang="tr" href="https://compu.tr/?lang=tr">
@@ -113,6 +113,22 @@ header.top { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 0; 
   background: var(--card); border: 1px solid var(--line); border-radius: 8px; color: var(--fg-2); font: 600 11.5px/1.2 var(--mono); }
 .v-3d .tag svg { position: static; width: 14px; height: 14px; fill: none; stroke: #2f9e55; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
+/* learn.compu.tr: a wide card under the two tools; its visual is a course page drawn here, the four
+   kinds of pages (Diátaxis) with the reader's progress */
+.product.wide { grid-column: 1 / -1; flex-direction: row; }
+.product.wide .visual { flex: 0 0 42%; height: auto; min-height: 17rem; border-bottom: 0; border-right: 1px solid var(--line); }
+.v-learn { background: var(--bg-2); padding: 1.4rem 1.5rem; display: flex; flex-direction: column; gap: .75rem; }
+.v-learn .crumb { font: 600 11px/1 var(--mono); color: var(--muted); }
+.v-learn .title { display: flex; align-items: center; gap: .7rem; font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
+.v-learn .lvl { font: 600 10.5px/1 var(--mono); color: #2f9e55; background: var(--card); border: 1px solid var(--line); padding: .25rem .4rem; border-radius: 5px; }
+.v-learn .prog { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.v-learn .prog i { display: block; width: 50%; height: 100%; background: #2f9e55; }
+.v-learn .quads { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; flex: 1; }
+.v-learn .q { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--qc); border-radius: 9px; padding: .55rem .7rem; font-size: 12px; line-height: 1.5; color: var(--fg-2); }
+.v-learn .q b { display: block; font-size: 12.5px; color: var(--fg); margin-bottom: .15rem; }
+.v-learn .q .done { color: #2f9e55; font-weight: 700; }
+.v-learn .q1 { --qc: var(--accent); } .v-learn .q2 { --qc: #2f9e55; } .v-learn .q3 { --qc: #8a5cc4; } .v-learn .q4 { --qc: #c4762c; }
+
 .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; padding: 2.25rem 0 3rem; border-top: 1px solid var(--line); }
 .notes h3 { font-size: 1rem; margin: 0 0 .35rem; letter-spacing: -.01em; }
 .notes p { margin: 0; color: var(--muted); font-size: .95rem; }
@@ -122,6 +138,8 @@ header.top { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 0; 
 
 @media (max-width: 52rem) {
   .products, .notes { grid-template-columns: minmax(0, 1fr); }
+  .product.wide { flex-direction: column; }
+  .product.wide .visual { flex: none; height: auto; min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); }
   .hero { padding: 2rem 0 2rem; flex-direction: column-reverse; align-items: flex-start; gap: 1.5rem; }
   .hero .logo { margin-left: 0; }
   .hero .logo .cmark { width: 4.5rem; }
@@ -223,6 +241,33 @@ header.top { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 0; 
       </div>
     </div>
   </article>
+  <article class="product wide" aria-labelledby="p-learn">
+    <div class="visual v-learn" aria-hidden="true">
+      <span class="crumb"><span lang="tr">Bilgisayar bilimleri / Komut satırı</span><span lang="en">Computer science / The command line</span></span>
+      <span class="title"><span lang="tr">Komut satırı</span><span lang="en">The command line</span><span class="lvl"><span lang="tr">Başlangıç</span><span lang="en">Beginner</span></span></span>
+      <span class="prog"><i></i></span>
+      <div class="quads">
+        <div class="q q1"><b><span lang="tr">Öğreticiler</span><span lang="en">Tutorials</span></b><span lang="tr">1. İlk komutlar</span><span lang="en">1. First commands</span> <span class="done">✓</span><br><span lang="tr">2. Komutları borularla birleştirmek</span><span lang="en">2. Joining commands with pipes</span></div>
+        <div class="q q2"><b><span lang="tr">Nasıl yapılır</span><span lang="en">How-to guides</span></b><span lang="tr">Kelime içeren satırları bulmak</span><span lang="en">Find lines with a word</span></div>
+        <div class="q q3"><b><span lang="tr">Başvuru</span><span lang="en">Reference</span></b><span lang="tr">Temel komutlar</span><span lang="en">Basic commands</span></div>
+        <div class="q q4"><b><span lang="tr">Açıklamalar</span><span lang="en">Explanation</span></b><span lang="tr">Boru nedir?</span><span lang="en">What is a pipe?</span></div>
+      </div>
+    </div>
+    <div class="body">
+      <p class="kicker"><svg class="cmark" width="18" height="18" viewBox="0 0 32 32" aria-hidden="true" data-mark="learn"><rect width="32" height="32" rx="7" fill="#1f44c4"/><g data-still><polygon points="9.49,9.49 22.51,9.49 22.51,22.51 9.49,22.51" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/></g><path data-morph d="" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" style="display:none"/></svg>learn.compu.tr</p>
+      <h2 id="p-learn"><span lang="tr">Bu araçlarla, yaparak öğrenin</span><span lang="en">Learn by doing, with these tools</span></h2>
+      <p class="lead"><span lang="tr">Bilgisayar bilimlerinden mimarlığa, kendi hızınızda izlenen dersler. Kodu ve modeli dersin içinde yazarsınız; alıştırmalar kendi kendini denetler.</span><span lang="en">Self-paced lessons, from computer science to architecture. You write the code and build the model inside the lesson; the exercises check themselves.</span></p>
+      <ul>
+        <li><span lang="tr">Her eğitimde öğreticiler, nasıl yapılır tarifleri, başvuru ve açıklamalar</span><span lang="en">Every course has tutorials, how-to guides, reference and explanation</span></li>
+        <li><span lang="tr">Başlangıçtan ileri düzeye eğitimler ve alanlar arası yollar</span><span lang="en">Courses from beginner to advanced, and paths across fields</span></li>
+        <li><span lang="tr">Hesap yok: ilerlemeniz tarayıcınızda saklanır</span><span lang="en">No account: your progress is kept in your browser</span></li>
+      </ul>
+      <div class="actions">
+        <a class="btn" lang="tr" href="https://learn.compu.tr/">Derslere başla<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="btn" lang="en" href="https://learn.compu.tr/en/">Start learning<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+        <a class="link" lang="tr" href="https://learn.compu.tr/nasil-kullanilir/">Dersler nasıl düzenlendi</a><a class="link" lang="en" href="https://learn.compu.tr/en/how-to-use/">How the lessons are organised</a>
+      </div>
+    </div>
+  </article>
 </div>
 
 <section class="notes">
@@ -245,6 +290,7 @@ header.top { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 0; 
   <span>compu.tr</span>
   <a href="https://ide.compu.tr/"><span lang="tr">Kod ortamı</span><span lang="en">Code editor</span></a>
   <a href="https://3d.compu.tr/"><span lang="tr">3B modelleme</span><span lang="en">3D modelling</span></a>
+  <a lang="tr" href="https://learn.compu.tr/">Dersler</a><a lang="en" href="https://learn.compu.tr/en/">Lessons</a>
   <a href="https://ide.compu.tr/yerlestir/"><span lang="tr">Yerleştirme</span><span lang="en">Embedding</span></a>
   <a href="https://ide.compu.tr/licenses/"><span lang="tr">Lisanslar ve kaynak kod</span><span lang="en">Licenses and source code</span></a>
 </footer>
@@ -253,9 +299,9 @@ header.top { display: flex; align-items: center; gap: 1rem; padding: 1.25rem 0; 
 <script>
 (function () {
   var d = document.documentElement;
-  var titles = { tr: "compu.tr - tarayıcıda kod ve 3B modelleme", en: "compu.tr - code and 3D modelling in the browser" };
-  var descs = { tr: "Kurulum gerektirmeyen, tarayıcıda çalışan iki öğrenme aracı: Java ve C geliştirme ortamı, öğretmek için 3B modelleme.",
-                en: "Two learning tools that run in the browser with nothing to install: a Java and C development environment, and 3D modelling made for teaching." };
+  var titles = { tr: "compu.tr - tarayıcıda kod, 3B modelleme ve dersler", en: "compu.tr - code, 3D modelling and lessons in the browser" };
+  var descs = { tr: "Kurulum gerektirmeyen, tarayıcıda çalışan öğrenme araçları: Java ve C geliştirme ortamı, öğretmek için 3B modelleme ve bu araçlarla yaparak öğrenilen dersler.",
+                en: "Learning tools that run in the browser with nothing to install: a Java and C development environment, 3D modelling made for teaching, and lessons you learn by doing with them." };
   function show(l) {
     d.lang = l;
     document.title = titles[l];

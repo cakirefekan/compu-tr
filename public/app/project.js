@@ -3,15 +3,19 @@
 //        TeaVM to WebAssembly; a small launcher in the main class's package starts main with the
 //        console input. Java 25 compact source files (`void main() { ... }` with no class) work.
 //        module-info.java is shown but not compiled (the in-browser compiler has no module system).
+//  Python: CPython 3.14 (Pyodide) runs the files as they are; building one is a syntax check.
 //  C:    every .c file is compiled and linked by xcc (wasm); .h files are there for #include.
 import * as J from "/runtime/engine.js";
 import * as C from "/runtime/c-engine.js";
 import * as S from "/runtime/sql-engine.js";
+import * as Py from "/runtime/py-engine.js";
+import { pyMains, pickPyMain } from "./python.js";
 import { SIZE, stdinWriter } from "/runtime/stdin-channel.js";
 
 export const LANGS = {
   java: { name: "Java", ext: [".java"], engine: J },
   c: { name: "C", ext: [".c", ".h"], engine: C },
+  py: { name: "Python", ext: [".py"], engine: Py },
 };
 // The Java versions a project can be compiled for: javac compiles at that language level and sees
 // the library API of that version (compile-worker.js, classlib/tools/ReleaseApi.java). Before 25
@@ -21,7 +25,7 @@ const LATEST = 25;
 const releaseOf = (opts) => (JAVA_RELEASES.includes(opts?.release) ? opts.release : LATEST);
 // Java 8 is compiled at language level 9 (compile-worker.js): its messages say 8
 const releaseText = (message, release) => (release === 8 ? String(message).replace(/-source 9\b/g, "-source 8") : message);
-export const langOfPath = (p) => (/\.java$/i.test(p) ? "java" : /\.[ch]$/i.test(p) ? "c" : null);
+export const langOfPath = (p) => (/\.java$/i.test(p) ? "java" : /\.[ch]$/i.test(p) ? "c" : /\.py$/i.test(p) ? "py" : null);
 
 const stem = (path) => path.slice(path.lastIndexOf("/") + 1).replace(/\.[^.]+$/, "");
 const masked = (code) => J.codeMask(code || "");
@@ -252,6 +256,16 @@ async function buildC(files, t) {
   return out;
 }
 
+// ---------- Python ----------
+// The program is the file itself: {mode: "file", target} (py-worker.js), run in the project's files
+// (run()'s files). Only the main file is checked first; an error in an imported one shows when the
+// import runs, as in any Python.
+async function buildPy(files, main) {
+  const diagnostics = (await Py.check(files[main.path], main.path)).filter(d => d.severity === "error")
+    .map(d => ({ file: main.path, line: d.line, message: d.message }));
+  return { ok: !diagnostics.length, wasm: { mode: "file", target: main.path }, diagnostics, notes: [] };
+}
+
 // ---------- shared ----------
 
 export function startCompiler(lang) { return lang === "sql" ? S.start() : LANGS[lang].engine.startCompiler(); }
@@ -269,13 +283,14 @@ export function startCompiler(lang) { return lang === "sql" ? S.start() : LANGS[
 // (truncated: true). signal (an AbortSignal) and timeoutMs end the worker; the next run starts a new one.
 export const runSql = (opts) => S.run(opts);
 // opts: {release} for Java (one of JAVA_RELEASES; none is the latest)
-export function mains(lang, files, opts) { return lang === "c" ? cMains(files) : javaMains(files, releaseOf(opts)); }
+export function mains(lang, files, opts) { return lang === "c" ? cMains(files) : lang === "py" ? pyMains(files) : javaMains(files, releaseOf(opts)); }
 // the main to run: the open file's, else the first (by path)
 export function pickMain(lang, files, openPath, opts) {
+  if (lang === "py") return pickPyMain(files, openPath);
   const all = mains(lang, files, opts).sort((a, b) => a.path.localeCompare(b.path));
   return all.find(m => m.path === openPath) || all[0] || null;
 }
-export function build(lang, files, main, t, opts) { return lang === "c" ? buildC(files, t) : buildJava(files, main, releaseOf(opts)); }
+export function build(lang, files, main, t, opts) { return lang === "c" ? buildC(files, t) : lang === "py" ? buildPy(files, main) : buildJava(files, main, releaseOf(opts)); }
 // Real console input needs a SharedArrayBuffer, which the browser gives only to a cross-origin
 // isolated page (COOP + COEP headers, see public/_headers).
 export const interactive = () => typeof SharedArrayBuffer === "function" && self.crossOriginIsolated === true;
@@ -305,15 +320,19 @@ export function browserLocale() {
 // args: the program's command-line arguments (String[] args, argv after the program's name).
 // ai: false where the page has computrai off (an embed without data-ai): HttpClient finds nothing at
 // compu.tr AI's address either (app/ai/http.js), so an exercise stays no answer machine.
-// files (Java): {cwd: "/okul", entries: [[absPath, Uint8Array]], dirs: [absPath]}: the program's file
+// Python (lang "py"): wasm is what to run ({mode, target, text}, see py-worker.js); maxChars: how much
+// it may print; onPackages(names): libraries loading before it starts; onImage(png, ratio): a figure
+// plt.show() showed, a PNG drawn at ratio times the size it is shown at; onPackagesFailed({names,
+// offline, message}): they could not load (offline: no connection, and not kept from an earlier use). A result's missing names a library the program imports and this Python does not have.
+// files (Java, Python): {cwd: "/okul", entries: [[absPath, Uint8Array]], dirs: [absPath]}: the program's file
 // system (java.io.File, FileReader, java.nio.file.Files; the fs-files classlib module), a copy the
 // program reads and writes while it runs. What it changes comes to onFiles(changed) as it closes or
 // flushes a stream and when it ends: changed is [[absPath, Uint8Array | null | "dir"]] (null: removed,
 // "dir": a folder made). The result also has changed: all of them, the last state of each path (a
 // stopped or timed-out program: what it had closed or flushed). Without files the program has an
 // empty in-memory file system.
-export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdin, replay = false, seed, clockBase, args = [], ai = true, files = null, onFiles } = {}) {
-  const w = new Worker(lang === "c" ? "/runtime/c-run-worker.js" : "/runtime/run-worker.js", { type: "module" });
+export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdin, replay = false, seed, clockBase, args = [], ai = true, files = null, onFiles, maxChars, onPackages, onPackagesFailed, onImage } = {}) {
+  const w = lang === "py" ? Py.take() : new Worker(lang === "c" ? "/runtime/c-run-worker.js" : "/runtime/run-worker.js", { type: "module" });
   const buffer = interactive() && !replay ? new SharedArrayBuffer(SIZE) : null;
   const writer = buffer ? stdinWriter(buffer) : null;
   let finish, timer, waiting = false, ended = false, exc = null, queued = [];
@@ -353,12 +372,18 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdi
     finish = (r) => { if (done) return; done = true; clearTimeout(timer); waiting = false; httpStop.abort(); w.terminate(); if (files) r.changed = [...fsChanged]; resolve(r); };
     w.onmessage = (ev) => {
       const { t, line, partial } = ev.data;
+      if (t.startsWith("py-")) return;                 // py-engine.js's
+      // Python: libraries loading (their time is not the program's), a figure from plt.show()
+      if (t === "pkg") { pause(); onPackages?.(ev.data.names); return; }
+      if (t === "pkg-done") { arm(); return; }
+      if (t === "pkg-failed") { onPackagesFailed?.(ev.data); return; }
+      if (t === "image") { onImage?.(ev.data.png, ev.data.ratio || 1); return; }
       if (t === "stdin") { pause(); waiting = true; onWaiting?.(true); deliver(); return; }
       if (t === "http") { http(ev.data.req, ev.data.buffer); return; }
       if (t === "files") { for (const [p, d] of ev.data.changed) fsChanged.set(p, d); onFiles?.(ev.data.changed); return; }
       if (t === "need-input") { finish({ status: "need-input" }); return; }
       if (t === "done") { finish(exc ? { status: "crash", error: exc } : { status: "done" }); return; }
-      if (t === "exit") { finish(exc ? { status: "crash", error: exc, exitCode: +line } : { status: "done", exitCode: +line }); return; }
+      if (t === "exit") { finish(exc ? { status: "crash", error: exc, exitCode: +line } : { status: "done", exitCode: +line, ...(ev.data.missing ? { missing: ev.data.missing } : {}) }); return; }
       if (t === "exc") { finish({ status: "crash", error: exc || line, trap: ev.data.kind }); return; }
       if (t === "err" && line.startsWith("##RUN-EXC## ")) { exc = line.slice(12); return; }
       onText?.(partial ? line : line + "\n", t === "err" ? "err" : "out");
@@ -367,7 +392,8 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdi
   });
   arm();
   const given = buffer ? {} : { replay, seed, clockBase };
-  w.postMessage(lang === "c" ? { wasm, args, stdin: buffer ? "" : stdin || "", stdinBuffer: buffer, ...given }
+  if (lang === "py") w.postMessage({ t: "run", prog: wasm, args, files, maxChars, stdinBuffer: buffer, stdin: stdin || "", ...given });
+  else w.postMessage(lang === "c" ? { wasm, args, stdin: buffer ? "" : stdin || "", stdinBuffer: buffer, ...given }
     : { wasm, args, stdinBuffer: buffer, locale: locale || "", ...(buffer ? {} : { stdinText: stdin ?? null }), ...given, files: lang === "c" ? null : files });
   return {
     promise,
@@ -378,5 +404,6 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdi
 }
 export async function check(lang, files, path, t, opts) {
   if (lang === "c") { await C.startCompiler(); return C.diagnose(files, path, t); }
+  if (lang === "py") return Py.check(files[path] || "", path);
   return checkJava(files, path, releaseOf(opts));
 }

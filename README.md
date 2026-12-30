@@ -1,11 +1,12 @@
 # compu.tr
 
-Tarayıcıda çalışan hafif bir Java ve C IDE'si. Kurulum yok, hesap yok, sunucu yok: kod
+Tarayıcıda çalışan hafif bir Java, C, Python ve SQL IDE'si. Kurulum yok, hesap yok, sunucu yok: kod
 öğrencinin kendi tarayıcısında derlenir ve çalışır; site çevrimdışı da açılır. Hedef, Eclipse
 kurmakta zorlanan öğrencilere gerçek bir geliştirme ortamı vermek.
 
 IDE https://ide.compu.tr adresindedir. https://compu.tr, IDE'yi ve 3B modelleme aracını
-(https://3d.compu.tr, `3d/`) tanıtan açılış sayfasıdır (`home/`). IDE'nin compu.tr'de olduğu
+(https://3d.compu.tr, `3d/`) tanıtan açılış sayfasıdır (`home/`). https://learn.compu.tr (`learn/`) bu
+araçlarla, Diátaxis'e göre düzenlenmiş, birden çok alanı kapsayan kendi kendine öğrenme sitesidir. IDE'nin compu.tr'de olduğu
 dönemden kalan bağlantılar (`compu.tr/?lang=java#p=...`, `compu.tr/embed.js`, `compu.tr/embed/...`)
 çalışmaya devam eder: açılış sayfası onları aynı sorgu ve hash ile ide.compu.tr'ye götürür.
 
@@ -14,11 +15,19 @@ dönemden kalan bağlantılar (`compu.tr/?lang=java#p=...`, `compu.tr/embed.js`,
 ```
 public/                 yayımlanan site (statik; Cloudflare Workers static assets)
   index.html, app/      IDE arayüzü (app/project.js: projeyi derleme ve çalıştırma)
+  app/notebook.js       Jupyter defterleri (.ipynb, nbformat 4): hücreler, çıktılar (grafik, HTML tablo, Markdown);
+                        Markdown: app/vendor/marked, HTML'in temizlenmesi: app/vendor/dompurify
   runtime/              tarayıcıdaki derleyiciler ve çalıştırıcılar (worker'lar)
     engine.js           Java: derleyici worker'ı, çalıştırma
     c-engine.js         C: derleyici worker'ı, çalıştırma
+    py-engine.js        Python: hazır bekleyen yorumlayıcı worker'ı, sözdizimi denetimi
+    py-worker.js        Python: CPython 3.14 (Pyodide) ile çalıştırma; girdi, dosyalar, asyncio, time.sleep;
+                        Jupyter defterlerinin çekirdeği (IPython, hücreler arasında kalır; py-engine.js kernel())
     stdin-channel.js    konsol girdisi kanalı (SharedArrayBuffer + Atomics.wait)
     vendor/teavm/       OpenJDK 25 javac + TeaVM (Java -> WebAssembly) ve sınıf kütüphanesi
+    vendor/pyodide/     Pyodide 314.0.8 (CPython 3.14 ve standart kütüphanesi; npm paketinden değiştirilmeden)
+      packages/         Pyodide'in ~290 paketi (numpy, pandas, matplotlib...; ~340 MB): git'te değil, yayımlamada
+                        scripts/fetch-pyodide.py indirir ve SHA-256'larını denetler; program import edince yüklenir
     vendor/xcc/         xcc C derleyicisi (WebAssembly) ve libc
     vendor/editor/      CodeMirror 6 editörü (editor/ klasöründen üretilir)
   sw.js                 dosyaları tarayıcıda saklar: sonraki ziyaretler yerel kopyadan, çevrimdışı da açılır
@@ -27,12 +36,14 @@ classlib/               TeaVM'in Java sınıf kütüphanesine eklenen modüller 
 editor/                 editörün kaynağı (IDE benzeri tamamlama dahil)
 scripts/dev-router.php  yerel önizleme (gerekli güvenlik başlıklarıyla)
 home/                   compu.tr: açılış sayfası, kendi Worker'ı (home/wrangler.jsonc)
-  public/index.html     iki ürünü tanıtır; eski IDE bağlantılarını ide.compu.tr'ye götürür
+  public/index.html     IDE'yi, 3d'yi ve learn'ü tanıtır; eski IDE bağlantılarını ide.compu.tr'ye götürür
   public/embed.js       eski adresi kullanan sayfalar için: ide.compu.tr/embed.js'i aynı ayarlarla yükler
   public/embed/         eski <iframe> gömmelerini ide.compu.tr'deki aynı çerçeveye götürür
   public/sw.js          IDE'nin compu.tr'de sakladığı eski kopyayı siler
   scripts/dev-router.php  yerel önizleme (php -S localhost:8097 home/scripts/dev-router.php)
 3d/                     3d.compu.tr: 3B modelleme aracı, kendi Worker'ı (3d/README.md)
+learn/                  learn.compu.tr: dersler (Markdown -> statik site), kendi Worker'ı (learn/README.md)
+brand/                  compu.tr işareti; node brand/sync.mjs kopyalarını ve sitelerin simgelerini yazar
 ```
 
 Yayımlama sırası:
@@ -43,6 +54,7 @@ Yayımlama sırası:
 2. IDE: bu klasörde `npx --yes wrangler@4 deploy` (ide.compu.tr).
 3. `3d/` (açılış sayfası ona bağlantı veriyor).
 4. `home/`: compu.tr açılış sayfasına geçer; eski bağlantılar ide.compu.tr'ye gider.
+5. `learn/` (IDE'nin ve 3d'nin gömmelerini kullanır): önce zone'a learn.compu.tr DNS kaydı.
 
 ### Java nasıl çalışıyor
 
@@ -142,6 +154,11 @@ elma</pre>
   çerçeve "✓ Doğru!" der ve blokta `computr:check` olayı (`detail.ok`) tetiklenir. Rehber:
   `/yerlestir/?mode=terminal`. iframe ile yalnızca dosyalar ve hazır komut taşınır.
 - Yerel deneme: `tests/terminal-exercise.html` (aynı kaynak, izole sayfa) ve `tests/embed-host-terminal.html` (`http://127.0.0.1:<port>/__tests/embed-host-terminal.html`).
+- Adım adım alıştırma, okurun kendi dosyalarıyla: terminal bloğunda `data-from="previous"` (sayfada önceki blok)
+  ya da `data-from="#kimlik"`. O bloğun alıştırması doğru çözülünce bu terminal okurun oradaki dosyalarıyla
+  başlar (aynı adlı kendi dosyalarının yerine; gizli dosyaları kendisinindir); okur burada bir dosyayı
+  değiştirdiyse ya da komut çalıştırdıysa dokunulmaz, "Sıfırla" taşınan dosyalara döner. `computr:check`
+  olayının `detail.files`'ı dosyaları sayfaya da verir. Yerel deneme: `tests/terminal-carry.html`.
 
 ## Sınıf kütüphanesi modülleri (`classlib/`)
 
@@ -240,6 +257,11 @@ istisna 1 ile bitirir.
 
 `/__tests/` yalnızca geliştirme sunucusunda vardır, yayına girmez.
 
+Jupyter defterlerinin dosya biçimi (`public/app/nbformat.js`): `node tests/notebook-format.test.mjs`. Jupyter'in kendisinin
+çalıştırıp kaydettiği bir defteri (`tests/notebook/jupyter.ipynb`, `tests/notebook/make-fixture.py` üretir) okuyup yazar: bayt
+bayt aynı çıkmalı, bir düzenleme yalnızca kendi satırlarını değiştirmeli. Bilgisayarda Jupyter varsa (ya da `NBFORMAT_PYTHON`
+onun Python'unu gösteriyorsa) yazılan her dosya Jupyter'in kendi şemasıyla da denetlenir (`nbformat.validate`).
+
 ## Yol haritası
 
 Sıra, öğrencilerin en çok karşılaşacağı eksiklere göredir.
@@ -305,6 +327,7 @@ Yapılamayanlar (TeaVM'in önceden derleme mimarisi): çalışma anında sınıf
 - Yerel ayar verisi (`public/runtime/data/locale/`): Unicode CLDR, JDK 25'in taşıdığı haliyle;
   Unicode License v3.
 - TeaVM: Apache-2.0. xcc: MIT. CodeMirror: MIT.
+- Pyodide (`public/runtime/vendor/pyodide/`): MPL-2.0; içindeki CPython 3.14 ve standart kütüphanesi: PSF License 2.0.
 - Terminal komutları (`public/app/vendor/coreutils/`): uutils coreutils 0.13.0, MIT; içindeki Rust
   paketleri MIT, Apache-2.0, Unicode-3.0 ve benzeri izin veren lisanslarla (liste `NOTICE.txt`'te).
   `scripts/build-coreutils.sh` ile yeniden derlenir.

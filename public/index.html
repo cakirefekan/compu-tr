@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>compu.tr - tarayıcıda Java ve C</title>
-<meta name="description" content="Kurulum gerektirmeyen, tarayıcıda çalışan Java ve C geliştirme ortamı: kodunuz kendi tarayıcınızda derlenir ve çalışır.">
+<title>compu.tr - tarayıcıda Java, C ve Python</title>
+<meta name="description" content="Kurulum gerektirmeyen, tarayıcıda çalışan Java, C, Python ve SQL geliştirme ortamı: kodunuz kendi tarayıcınızda derlenir ve çalışır.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="/app/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/app/ide.css">
@@ -24,6 +24,15 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
 <link rel="modulepreload" href="/app/strings.js">
 <link rel="modulepreload" href="/app/files.js">
 <link rel="modulepreload" href="/app/ws-ring.js">
+<link rel="modulepreload" href="/app/notebook.js">
+<link rel="modulepreload" href="/app/nbformat.js">
+<link rel="modulepreload" href="/app/vendor/dompurify/purify.es.mjs">
+<link rel="modulepreload" href="/app/vendor/marked/marked.esm.js">
+<link rel="modulepreload" href="/runtime/py-engine.js">
+<link rel="modulepreload" href="/runtime/stdin-channel.js">
+<link rel="modulepreload" href="/runtime/vendor/editor/editor.js">
+<link rel="modulepreload" href="/runtime/vendor/editor/editor-chunk.js">
+<link rel="modulepreload" href="/app/python.js">
 <link rel="modulepreload" href="/app/sql-ws.js">
 <link rel="modulepreload" href="/app/seq.js">
 <link rel="modulepreload" href="/app/calls.js">
@@ -36,15 +45,13 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
 <link rel="modulepreload" href="/app/javalib.js">
 <link rel="modulepreload" href="/app/flow.js">
 <link rel="modulepreload" href="/app/examples.js">
+<link rel="modulepreload" href="/app/examples-py.js">
 <link rel="modulepreload" href="/app/examples-sql.js">
 <link rel="modulepreload" href="/app/examples-c.js">
 <link rel="modulepreload" href="/app/tour.js">
 <link rel="modulepreload" href="/app/mark.js">
 <link rel="modulepreload" href="/runtime/zip.js">
-<link rel="modulepreload" href="/runtime/vendor/editor/editor.js">
-<link rel="modulepreload" href="/runtime/vendor/editor/editor-chunk.js">
 <link rel="modulepreload" href="/app/project.js">
-<link rel="modulepreload" href="/runtime/stdin-channel.js">
 <link rel="modulepreload" href="/runtime/sql-engine.js">
 <link rel="modulepreload" href="/runtime/c-engine.js">
 <!-- /modulepreload -->
@@ -56,7 +63,7 @@ try { var d = document.documentElement, g = function (k) { return localStorage.g
   </button>
   <a class="brand" href="https://compu.tr/" aria-label="compu.tr"><svg class="cmark brand-mark" width="20" height="20" viewBox="0 0 32 32" aria-hidden="true" data-mark="ide"><rect width="32" height="32" rx="7" fill="#1f44c4"/><g data-still><polygon points="16.00,9.10 23.97,22.90 8.03,22.90" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/></g><path data-morph d="" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" style="display:none"/></svg><span class="brand-name">compu<span class="brand-tld">.tr</span></span></a>
   <div class="seg ws" role="radiogroup" data-i18n-aria-label="ws_label">
-    <button data-ws="java" role="radio" data-i18n-title="ws_java_title">Java</button><button data-ws="c" role="radio" data-i18n-title="ws_c_title">C</button><button data-ws="sql" role="radio" data-i18n-title="ws_sql_title">SQL</button>
+    <button data-ws="java" role="radio" data-i18n-title="ws_java_title">Java</button><button data-ws="c" role="radio" data-i18n-title="ws_c_title">C</button><button data-ws="py" role="radio" data-i18n-title="ws_py_title">Python</button><button data-ws="sql" role="radio" data-i18n-title="ws_sql_title">SQL</button>
   </div>
   <nav id="menubar" class="menubar" role="menubar"></nav>
   <span class="grow"></span>

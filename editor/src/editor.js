@@ -2,7 +2,7 @@
 // from the parser while typing, compiler errors pushed in by the page, IDE-like completion
 // (completions.js), search, and Esc-then-Tab to leave the editor. Built into vendor/editor/editor.js
 // (see ../README.md).
-import { EditorState, Compartment } from "@codemirror/state";
+import { EditorState, Compartment, Prec } from "@codemirror/state";
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars, rectangularSelection } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { indentOnInput, bracketMatching, foldGutter, foldKeymap, syntaxHighlighting, syntaxTree, ensureSyntaxTree, indentUnit, language } from "@codemirror/language";
@@ -94,13 +94,14 @@ const theme = EditorView.theme({
 // indent: spaces per level (2, 4, 8...) or "tab" (a tab per level, shown 4 wide); setIndent changes it
 const indentExt = (i) => (i === "tab" ? [indentUnit.of("\t"), EditorState.tabSize.of(4)]
   : [indentUnit.of(" ".repeat(Math.max(1, Math.min(8, +i || 4)))), EditorState.tabSize.of(Math.max(1, Math.min(8, +i || 4)))]);
-// the web's and data files' languages (any project may hold them: a page and its json, a README): colours,
+// Python's, and the web's and data files' languages (any project may hold them: a page and its json, a README): colours,
 // their own completion (tags and attributes, CSS properties, JavaScript names), folding. Their support is a
 // chunk of its own (web-langs.js), loaded when the first such file opens: a Java or C student never loads it.
-const WEB_NAMES = ["html", "css", "js", "ts", "json", "md", "xml", "yaml"];
+const WEB_NAMES = ["py", "html", "css", "js", "ts", "json", "md", "xml", "yaml"];
 let WEB = null, webLoading = null;
 const loadWeb = () => (webLoading ||= import("./web-langs.js").then((m) => { WEB = m.WEB; return WEB; }));
-// the languages whose parse marks syntax errors (HTML and Markdown are forgiving by design: no marks)
+// the languages whose parse marks syntax errors (HTML and Markdown are forgiving by design: no marks;
+// Python: its own compiler marks them)
 const MARKS = new Set(["java", "c", "sql", "css", "js", "ts", "json", "xml", "yaml"]);
 export const WEB_LANGS = WEB_NAMES;
 export function createEditor(parent, opts = {}) {
@@ -136,10 +137,13 @@ export function createEditor(parent, opts = {}) {
     state: EditorState.create({
       doc: opts.doc || "",
       extensions: [
-        lineNumbers(), highlightActiveLineGutter(), highlightSpecialChars(), history(), foldGutter(), drawSelection(),
+        // opts.gutters === false: no line numbers, folds or lint gutter (a notebook's cells)
+        ...(opts.gutters === false ? [] : [lineNumbers(), highlightActiveLineGutter(), foldGutter()]), highlightSpecialChars(), history(), drawSelection(),
         EditorState.allowMultipleSelections.of(true), indentOnInput(), indentConf.of(indentExt(opts.indent ?? 4)),
         syntaxHighlighting(classHighlighter), bracketMatching(), closeBrackets(), rectangularSelection(),
-        highlightActiveLine(), highlightSelectionMatches(), lintGutter(),
+        ...(opts.gutters === false ? [] : [highlightActiveLine()]), highlightSelectionMatches(), ...(opts.gutters === false ? [] : [lintGutter()]),
+        // opts.keys: [{key, run}] before every other binding (a notebook cell's Shift-Enter)
+        ...(opts.keys ? [Prec.highest(keymap.of(opts.keys))] : []),
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, ...lintKeymap, indentWithTab,
           ...(opts.onFormat ? [{ key: "Shift-Alt-f", run: () => { opts.onFormat(); return true; } }] : [])]),
         langConf.of(langExt(lang)), theme,

@@ -1,21 +1,22 @@
 <!doctype html>
 <!--
   DRAFT FOR A LAWYER. Not legal advice. Nothing below is settled; do not publish before these are answered.
-  (Numbers: the pilot legal checklist, section 5, kept outside the repository.)
-  1. Data controller and legal ground for the site's visitors: [VERİ SORUMLUSU], [HUKUKİ SEBEP] (checklist 5.1, 5.2).
-  2. Whether a cookie banner is needed for the browser storage, and whether 5809 art. 51/3 applies (5.9).
-  3. Hosting request logs: whether this short notice is enough, how long they are kept, and whether they are a
-     transfer abroad under KVKK art. 9 (5.9). Only the IP address is verified (checklist 3.9); the other data fields,
-     the period and the place of the logs are UNVERIFIED.
-  4. Registry (VERBIS) duty and retention period [SÜRE] (5.3).
-  5. How a visitor applies: [İLETİŞİM] and the application methods (5.7).
-  6. The descriptive use of the IFC and openBIM names (5.10).
-  7. Whether the "no warranty" wording holds (not in the checklist yet).
-  8. Whether KVKK applies here as the notice assumes (5.2).
-  9. The purpose of processing (delivering the pages; keeping the site working and secure) and the purpose of the
-     transfer to the host: the controller decides and the lawyer checks them (not in the checklist).
-  10. Who owns the student's models and downloaded files. The page says nothing about it; add a clause if wanted
-     (not in the checklist).
+  The owner's decision (2026-12-30): the site collects no information from its users. No account, no form, no
+  analytics, no files received. The questions for a lawyer that concern this page are below; the one full list, with
+  the same numbers, is the legal checklist kept outside the repository (its "remaining questions").
+  1. OPEN: the hosting provider receives ordinary request data (the IP address is verified; the other fields, the
+     period and the place of the logs are UNVERIFIED). Does that make the site owner a data controller under KVKK for
+     those logs? If so, is the short note in "What the hosting provider sees" enough, or is a full Art. 10 notice
+     (controller, legal ground, retention, rights) needed, and are the logs a transfer abroad under Art. 9? Should the
+     page also say what the owner does or does not do with those logs (the owner decides; nothing is promised now)?
+     (An earlier draft of such a notice was written before the no-data decision; it is the terms page as it stood
+     before the commit "collect no information from users". A commit hash is not given here: it changes if the
+     history is rewritten.)
+  2. Whether the browser storage note is enough without a banner, and whether 5809 art. 51/3 applies.
+  4. The descriptive use of the IFC and openBIM names, and the short quotes from the IFC documents.
+  5. Whether the "no warranty" wording holds.
+  6. Who owns the student's models and downloaded files. The page says nothing about it; add a clause if wanted.
+  (Question 3 does not concern this page.)
   Before publishing, the owner checks: what the hosting provider really records, and that it sets no cookie and adds
   no script of its own. Fill every [PLACEHOLDER] in both languages.
 -->
@@ -33,15 +34,14 @@
 <nav class="top"><a href="/?lang=tr">← Araca dön</a><a href="/sartlar/en/" hreflang="en" lang="en">English</a></nav>
 <main>
 <h1>Kullanım şartları ve gizlilik</h1>
-<p>Kısaca: hesap yok; çalışmanız ve dosyalarınız bize gönderilmez, bu tarayıcıda kalır. Sayfayı açarken oluşan istek
-bilgileri için <a href="#barindirma">barındırma bölümüne</a> bakın.</p>
+<p>Kısaca: hesap yok, çerez yok, sizden hiçbir bilgi toplamıyoruz; çalışmanız ve dosyalarınız bize gönderilmez,
+bu tarayıcıda kalır. Sayfayı açarken oluşan istek bilgileri için <a href="#barindirma">barındırma bölümüne</a> bakın.</p>
 <p class="draft">TASLAK. Bu metni henüz bir avukat okumadı ve hukuki görüş değildir. Köşeli parantezli yerler yayından önce doldurulacaktır.</p>
 <ol class="toc">
 <li><a href="#arac">Bu araç nedir</a></li>
 <li><a href="#hesap">Hesap yok, çerez yok</a></li>
 <li><a href="#tarayici">Tarayıcınızda ne kalır</a></li>
 <li><a href="#barindirma">Barındırma sağlayıcısı ne görür</a></li>
-<li><a href="#kisisel">Kişisel veriler (taslak aydınlatma metni)</a></li>
 <li><a href="#lisanslar">Açık lisanslar ve emeği geçenler</a></li>
 <li><a href="#markalar">Markalar</a></li>
 <li><a href="#garanti">Öğrenme içindir, garanti yoktur</a></li>
@@ -59,6 +59,8 @@ deneyerek öğrenirsiniz.</p>
 <section id="hesap">
 <h2>Hesap yok, çerez yok</h2>
 <p>Üye olmazsınız, parola girmezsiniz. Aracın kendisi çerez kullanmaz.</p>
+<p>Sizden hiçbir bilgi toplamıyoruz: form, anket, ziyaretçi sayacı ya da izleme aracı yoktur ve size ait bir dosya
+almayız.</p>
 <p>Çalışmanız ve dosyalarınız bize gönderilmez; çalışmanız yalnızca bu tarayıcıda kalır. Bir dosyayı indirip başkasına verirseniz o
 dosya artık sizin paylaştığınız yerdedir.</p>
 </section>
@@ -71,16 +73,14 @@ dosya artık sizin paylaştığınız yerdedir.</p>
 <dt><code>compu-bim:autosave:unreadable</code></dt><dd>Kayıtlı proje açılamazsa, kaybolmasın diye ayrılan kopyası.</dd>
 <dt><code>compu-bim:lang</code></dt><dd>Seçtiğiniz dil.</dd>
 <dt><code>compu-bim:card</code></dt><dd>Başlangıç kartını daha önce gördüğünüzü belirten kayıt.</dd>
-<dt><code>compu-bim-pilot-taslak</code></dt><dd>Yalnızca pilot geri bildirim formunu doldurursanız: formdaki yanıtlarınızın taslağı.</dd>
 </dl>
 <p>Proje ve pafta bilgisine yazdığınız adlar proje dosyasında durur ve PDF paftalarının antetinde görünebilir. Proje
 adı IFC dosyasına ve indirilen dosyaların adına da geçer. Bir dosyayı paylaşmadan önce bakın.</p>
 <h3>Nasıl silinir</h3>
 <ul>
-<li><b>Araçta:</b> Dosya menüsü ya da Yardım (?) › <b>Kayıtlı çalışmayı sil</b>. Onay ister; ilk dört kaydı siler ve ekrana boş bir proje getirir.
+<li><b>Araçta:</b> Dosya menüsü ya da Yardım (?) › <b>Kayıtlı çalışmayı sil</b>. Onay ister; bu dört kaydı siler ve ekrana boş bir proje getirir.
 Araç başka sekmelerde açıksa önce onları kapatın.</li>
-<li><b>Pilot formunda:</b> <b>Verilerimi sil</b> düğmesi form taslağını siler.</li>
-<li><b>Tarayıcıda:</b> ayarlardan bu sitenin verilerini silin. Beş kayıt da gider.</li>
+<li><b>Tarayıcıda:</b> ayarlardan bu sitenin verilerini silin. Dört kayıt da gider.</li>
 </ul>
 <p>Silmeden önce saklamak isterseniz Dosya › Dosyaya kaydet'i kullanın.</p>
 </section>
@@ -88,40 +88,9 @@ Araç başka sekmelerde açıksa önce onları kapatın.</li>
 <section id="barindirma">
 <h2>Barındırma sağlayıcısı ne görür</h2>
 <p>Her web sitesinde olduğu gibi, sayfayı açtığınızda barındırma sağlayıcısına ([BARINDIRMA SAĞLAYICISI]) sıradan
-istek bilgileri ulaşır; bunlardan biri IP adresinizdir. Başka hangi bilgilerin kaydedildiği yayından önce sağlayıcının
-belgesinden doğrulanıp buraya yazılacaktır.</p>
+istek bilgileri ulaşır; bunlardan biri IP adresinizdir. Sağlayıcının başka hangi bilgileri kaydettiği, bunları ne
+kadar süre ve nerede tuttuğu yayından önce sağlayıcının belgesinden doğrulanıp buraya yazılacaktır.</p>
 <p>Çizimleriniz ve dosyalarınız bu isteklerle gönderilmez.</p>
-<p>Bu kayıtların tutulma süresi: [SÜRE].</p>
-</section>
-
-<section id="kisisel">
-<h2>Kişisel veriler (taslak aydınlatma metni)</h2>
-<p>Bu bölüm siteyi ziyaret edenler içindir ve 6698 sayılı Kanun'un 10. maddesine göre hazırlanan bir taslaktır.</p>
-<dl>
-<dt>Veri sorumlusu</dt><dd>[VERİ SORUMLUSU], [İLETİŞİM]</dd>
-<dt>Hangi veri</dt><dd>Yukarıdaki istek bilgileri.</dd>
-<dt>Amaç</dt><dd>Sayfaları size ulaştırmak; sitenin çalışmasını ve güvenliğini sağlamak.</dd>
-<dt>Nasıl toplanır</dt><dd>Otomatik yollarla, sayfayı açtığınızda.</dd>
-<dt>Hukuki sebep</dt><dd>[HUKUKİ SEBEP]</dd>
-<dt>Kime aktarılır</dt><dd>Barındırma hizmeti veren [BARINDIRMA SAĞLAYICISI]; sayfaları barındırmak ve size ulaştırmak amacıyla. Yurt dışına aktarım olup olmadığı yayından önce yazılacaktır.</dd>
-<dt>Saklama süresi</dt><dd>[SÜRE]</dd>
-</dl>
-<h3>Haklarınız (m.11)</h3>
-<p>Veri sorumlusuna başvurarak kendinizle ilgili:</p>
-<ul>
-<li>verinizin işlenip işlenmediğini öğrenebilir, işlenmişse bilgi isteyebilirsiniz;</li>
-<li>işlenme amacını ve amaca uygun kullanılıp kullanılmadığını öğrenebilirsiniz;</li>
-<li>yurt içinde ya da yurt dışında aktarıldığı üçüncü kişileri bilebilirsiniz;</li>
-<li>eksik ya da yanlışsa düzeltilmesini, m.7'deki şartlarla silinmesini ya da yok edilmesini isteyebilirsiniz;</li>
-<li>düzeltme ve silmenin, verinin aktarıldığı kişilere bildirilmesini isteyebilirsiniz;</li>
-<li>yalnızca otomatik analizle aleyhinize çıkan bir sonuca itiraz edebilirsiniz;</li>
-<li>kanuna aykırı işleme yüzünden zarara uğrarsanız giderilmesini isteyebilirsiniz.</li>
-</ul>
-<h3>Nasıl başvurulur</h3>
-<p>Yazılı olarak ya da Kişisel Verileri Koruma Kurulunun (Kurul) belirlediği diğer yöntemlerle: [İLETİŞİM]. Başvuru en geç otuz gün içinde, kural olarak
-ücretsiz sonuçlandırılır. İşlem ayrıca bir maliyet gerektirirse Kurulun tarifesindeki ücret alınabilir.</p>
-<p>Başvurunuz reddedilir, yanıt yetersiz kalır ya da süresinde yanıt gelmezse Kurula şikâyet
-edebilirsiniz: yanıtı öğrendiğiniz günden itibaren otuz, her durumda başvurudan itibaren altmış gün içinde.</p>
 </section>
 
 <section id="lisanslar">
@@ -154,7 +123,7 @@ bir uzmana denetletin.</p>
 
 <section id="iletisim">
 <h2>İletişim</h2>
-<p>Sorularınız ve başvurularınız için: [İLETİŞİM]</p>
+<p>Sorularınız için: [İLETİŞİM]</p>
 </section>
 </main>
 </body>

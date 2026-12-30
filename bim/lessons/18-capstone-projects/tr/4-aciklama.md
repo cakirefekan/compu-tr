@@ -50,7 +50,8 @@ insanlar bakar. Otomatik kanıtı olan bir ölçütte 2 ve 3 düzeyleri ancak o 
 
 Hiçbir yol düzeyleri bir sonuca bağlamaz: bu ders bir kural vermez. Bir sonuç gereken eğitmen kuralını değerlendirmeden
 önce yazar ve öğrenciye söyler. Hangi yolun kullanılacağı öğrencinin ya da dersin seçimidir. Aynı işe iki değerlendiricinin uyguladığı bir rubrik
-satırların çoğunda aynı düzeyi vermeli; bunun için bir pilot gerekir ve bu rubrik henüz pilottan geçmedi.
+satırların çoğunda aynı düzeyi vermeli. Bu rubrikte bu henüz ölçülmedi; ölçülecekse öğrenci işleri üzerinde değil, elle
+yapılmış örnek projeler üzerinde ölçülür.
 
 ## Değişiklik geçmişi
 
@@ -61,7 +62,7 @@ geçmişin sekiz ölçütten yalnız biri olması bu yüzdendir.
 ## Varsayılan olarak gizlilik
 
 Her şey öğrencinin bilgisayarında çalışır. Hiçbir şey yüklenmez; denetim sayfası dosyaları tarayıcıda okur. Öğrenci
-yazmadıkça hiçbir kişi alanı dolmaz: Çizen baş harfler ya da bir katılımcı kodu olabilir; briflerin işverenleri ve
+yazmadıkça hiçbir kişi alanı dolmaz: Çizen baş harfler ya da uydurma bir etiket olabilir; briflerin işverenleri ve
 adresleri uydurmadır. Portfolyoda (Dosya › Portfolyo, ders 25) kapaktaki kişisel alanları (ad, okul, iletişim) ve
 onlarla yapılmış dosyaları tek eylemde silen bir düğme vardır; antetlerin ve proje bilgilerinin kişi alanlarını ise
 varsayılan olarak işaretli ayrı bir kutu boşaltır. İkisi birlikte, dışa aktarmadan önce bütün kişi alanlarını boşaltan

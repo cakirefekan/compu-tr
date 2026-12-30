@@ -61,7 +61,7 @@ import { openIfcView, openThisProject, chooseFile as chooseIfc, installIfcView, 
 import { openPortfolio, isOpen as portfolioOpen, current as portfolioCurrent, addText as portfolioAdd, make as portfolioMake } from "./portfolio.js";
 
 const SAVE = "compu-bim:autosave", LANG = "compu-bim:lang";
-// every key the tool writes, for "Delete saved work" (the pilot form keeps its own draft and its own delete button)
+// every key the tool writes, for "Delete saved work"
 const STORED = [SAVE, SAVE + ":unreadable", LANG, CARD];
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
 

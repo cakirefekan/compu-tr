@@ -2,7 +2,7 @@
 // bim/tests/objectives.test.mjs: for every objective of docs/objectives.json (our curriculum), the lessons whose
 // tutorial names it in its front matter, and how many questions are tied to it; and the problems found on the way
 // (TR and EN front matter that differ, unknown objectives, a question's source that is not a section of our docs).
-// Lesson 04 does not exist yet (it waits for the student pilot, bim/lessons/README.md): a folder 04-… is not counted,
+// Lesson 04 does not exist yet (it waits for the try-out session, bim/lessons/README.md): a folder 04-… is not counted,
 // so its objectives are green only when another lesson covers them. Questions marked with a topic are not counted.
 // A question's source is optional; when it is given it names a section of docs/behaviour-map.md or docs/ifc-map.md, or
 // a row of a lesson's sources.md while that file is still there (where our rules came from is kept outside the repo).

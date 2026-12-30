@@ -72,7 +72,7 @@ door and do not export again, the check says the text "does not match the projec
 
 1. Two sheets (lesson 14): `A101` Ground floor plan (with Ground floor's plan on it) and `A102` Section (with a
    section or an elevation on it).
-2. Fill Drawn by on every sheet. You need not write your name: your initials or a participant code (e.g. `P1`) will
+2. Fill Drawn by on every sheet. You need not write your name: your initials or a made-up label (e.g. `P1`) will
    do. Write no personal information.
 3. **Project information…**: Project number `B1-2027`, Client name and Project address from the brief (the brief's
    made-up values: no real person or place).

@@ -23,7 +23,10 @@ for (const [l, html] of Object.entries(pages)) {
     assert.ok(h.startsWith("/"), l + ": a path of this site: " + h);
     assert.ok(existsSync(join(pub, h.split("?")[0].replace(/\/$/, "/index.html"))), l + ": no file for " + h);
   }
-  for (const p of ["[VERİ SORUMLUSU]", "[İLETİŞİM]", "[BARINDIRMA SAĞLAYICISI]", "[YÜRÜRLÜK TARİHİ]", "[SÜRE]", "[HUKUKİ SEBEP]"]) assert.ok(html.includes(p), l + ": " + p);
+  for (const p of ["[İLETİŞİM]", "[BARINDIRMA SAĞLAYICISI]", "[YÜRÜRLÜK TARİHİ]"]) assert.ok(html.includes(p), l + ": " + p);
+  // the no-data stance: nothing is collected, so no data controller notice and no placeholders for one
+  for (const p of ["[VERİ SORUMLUSU]", "[HUKUKİ SEBEP]", "[SÜRE]", "[RAPORU OKUYANLAR]", "[KATILIMCI KODU]", "id=\"kisisel\"", "pilot"]) assert.ok(!html.includes(p), l + ": no " + p);
+  assert.ok(/data controller/.test(html.slice(0, html.indexOf("<html"))), l + ": the open question for a lawyer stays in the note");
   assert.ok(html.indexOf("DRAFT FOR A LAWYER") < html.indexOf("<html"), l + ": the lawyer's note on top");
   assert.ok(html.includes('<p class="draft">'), l + ": says it is a draft");
   assert.ok(!names(html), l + ": no other program's name");
@@ -53,10 +56,10 @@ for (const [f, s] of src) {
     keys.add(key + (x[3] || ""));
   }
 }
-assert.ok(keys.size >= 5 && keys.has("compu-bim:autosave:unreadable") && keys.has("compu-bim-pilot-taslak"), "the keys are found: " + [...keys].join(", "));
+assert.ok(keys.size === 4 && keys.has("compu-bim:autosave:unreadable"), "the keys are found: " + [...keys].join(", "));
 for (const k of keys) for (const [l, html] of Object.entries(pages)) assert.ok(html.includes(`<code>${k}</code>`), `${l}: the page names ${k}`);
 for (const [l, html] of Object.entries(pages)) for (const [, k] of html.matchAll(/<code>(compu-bim[^<]*)<\/code>/g)) assert.ok(keys.has(k), `${l}: a key the code does not use: ${k}`);
-// Delete saved work: the tool's keys, not the pilot form's draft
+// Delete saved work: every key of the tool
 const list = src.get("app/ui/main.js").match(/const STORED = \[([^\]]*)\]/)[1].split(",").map(a => { const [n, suf] = a.trim().split(/\s*\+\s*/); return consts[n] + (suf ? JSON.parse(suf) : ""); });
-assert.deepEqual(list.sort(), [...keys].filter(k => k !== "compu-bim-pilot-taslak").sort(), "STORED is every key of the tool");
+assert.deepEqual(list.sort(), [...keys].sort(), "STORED is every key of the tool");
 console.log(`privacy.test.mjs: ok (${keys.size} keys)`);

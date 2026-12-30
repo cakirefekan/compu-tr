@@ -51,7 +51,7 @@ Bitirme projesi için kısa tarifler. Her adım aracındır; brifler başvuru sa
 
 ## Kişisel veriyi dışarıda tutmak
 
-- Çizen ve Kontrol eden: baş harfler ya da bir katılımcı kodu, tam ad değil.
+- Çizen ve Kontrol eden: baş harfler ya da uydurma bir etiket, tam ad değil.
 - İşveren ve Proje adresi: brifin uydurma değerleri.
 - Araç hiçbir yere bir şey göndermez; paketi kime vereceğinize siz karar verirsiniz.
 

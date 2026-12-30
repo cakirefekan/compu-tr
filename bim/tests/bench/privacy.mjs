@@ -27,7 +27,7 @@ await check("privacy", async ({ run, ok, click, send, ws, until, base, shot }) =
   urls.length = 0;
   await click(`#menu-help [data-terms]`);
   ok(await until(`location.pathname === "/sartlar/" && document.readyState === "complete"`), "the link opens the page");
-  ok(await has(`document.querySelectorAll("main section").length === 10 && document.styleSheets[0].cssRules.length > 5`), "its ten sections, styled");
+  ok(await has(`document.querySelectorAll("main section").length === 9 && document.styleSheets[0].cssRules.length > 5`), "its nine sections, styled");
   await shot("page-tr");
   await click(`a[hreflang="en"]`);
   ok(await until(`location.pathname === "/sartlar/en/" && document.documentElement.lang === "en"`), "the English page");
@@ -51,7 +51,7 @@ await check("privacy", async ({ run, ok, click, send, ws, until, base, shot }) =
 
   // ---- Delete saved work
   await click("#help-btn"); await click(`#menu-help [data-cmd="help.sample"]`); await sleep(1400);
-  await run(`(() => { localStorage.setItem("compu-bim:lang", "tr"); localStorage.setItem("compu-bim:autosave:unreadable", "x"); localStorage.setItem("compu-bim-pilot-taslak", "p"); localStorage.setItem("other-thing", "o"); })()`);
+  await run(`(() => { localStorage.setItem("compu-bim:lang", "tr"); localStorage.setItem("compu-bim:autosave:unreadable", "x"); localStorage.setItem("other-thing", "o"); })()`);
   const before = await keys();
   const walls = () => run(`bimTest.project().elements.filter(e => e.category === "wall").length`);
   const had = await walls();
@@ -61,7 +61,7 @@ await check("privacy", async ({ run, ok, click, send, ws, until, base, shot }) =
   ok(JSON.stringify(await keys()) === JSON.stringify(before) && (await walls()) === had && had > 0, "No: nothing changes");
   await run(`window.answer = true`);
   await click("#file-btn"); await click(`#menu-file [data-cmd="file.clearStored"]`); await sleep(1500);
-  ok(JSON.stringify(await keys()) === JSON.stringify(["compu-bim-pilot-taslak", "other-thing"]), "Yes: only the tool's keys are gone, and stay gone", JSON.stringify(await keys()));
+  ok(JSON.stringify(await keys()) === JSON.stringify(["other-thing"]), "Yes: only the tool's keys are gone, and stay gone", JSON.stringify(await keys()));
   ok((await walls()) === 0 && await has(`bimTest.S.h.past.length === 0`), "an empty project, no undo back to the old one");
   ok(await has(`document.getElementById("saved").dataset.state === "gone"`), "the save state says it is deleted");
   await shot("deleted");

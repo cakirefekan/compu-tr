@@ -185,7 +185,7 @@ istediklerini (aşağıda) ve denetim sayfasının ders seçimini sınar.
 P1'in "bitti" çizgisi aşıldı: her P1 hedefi araçta yapılır (`tests/objectives.test.mjs`, `tests/coverage.json`: her
 hedef bir çekirdek testine ve bir tarayıcı denetimine bağlı) ve her birinin bir öğreticisi ve en az dört sorusu var
 (`tests/lesson-coverage.test.mjs`). Dersler: `lessons/` (01, 02, 03, 05, 06, 07; 04 yok, nedeni ve bütün kapsama
-tablosu `lessons/README.md`'de). 3–5 öğrenciyle pilot başlayabilir. IFC yazıcıları dosyaya yazdıklarında ayrıldığı
+tablosu `lessons/README.md`'de). Öğrencilerle kayıtsız bir deneme oturumu yapılabilir (aşağıda, "Deneme oturumu"). IFC yazıcıları dosyaya yazdıklarında ayrıldığı
 için, böyle bir seçime bağlı denetimler uyarıdır.
 
 Önceki turlardan (çekirdek, arayüz, ilk ders, p1b'nin sürükleme, yay, çizgi seçme, Shift/Tab/Esc/Boşluk, sınırla
@@ -216,7 +216,7 @@ Bilerek yapılmayanlar ve eksikler:
   (`docs/behaviour-map.md` §10). Kat seviyeleri
   yalnız "Katlar ve akslar" penceresinde düzenlenir (kesit ve görünüşte düzenleme P2 ile).
 - Döndür'ün yazılan açısının yönü ve Akslarla taşınır'ın başlangıç değeri aracın kendi kuralıdır.
-- Ders numaralarında 04 yok; yeniden numaralama pilottan sonraya bırakıldı (`lessons/README.md`).
+- Ders numaralarında 04 yok; yeniden numaralama deneme oturumundan sonraya bırakıldı (`lessons/README.md`).
 - Tam liste: `docs/p1-spec.md` §12.
 
 Bütün denetimler (kendi sunucularınızla; 8095'i kullanmayın):
@@ -492,31 +492,15 @@ Amaçlar K21.p, K21.q, K21.r (`inL3`); bitirme projesi (ders 18) K21.a, K21.b, K
 yalnız bilgi (K21.c, K21.r); bitiş çubuğu 77 amacın hepsini kapsar. Gizli deneme sınavı düzey 1'in ve düzey 3'ün
 amaçlarını çekmez (65 amaç, 354 soru; `lessons/build-exam.mjs` yeniden üretir, değişmedi).
 
-## Pilot (yayımlanmadı)
+## Deneme oturumu (kayıtsız)
 
-Beş kişiye kadar, yalnızca 18 yaş ve üstü öğrencilerle, yalnızca bu araçla yapılan bir deneme: derslerin gerçek
-süresi, takılınan yerler, ders dosyası denetiminin doğru karar verip vermediği. Hukuki metinler taslaktır; bir avukat
-okumadan pilot başlamaz (sorular `pilot/aydinlatma-ve-riza.md` sonunda).
+Kullanıcının kararı (30.12.2026): kullanıcılardan hiçbir bilgi toplanmaz. Form, anket, katılımcı kodu, öğrenci dosyası,
+içe aktarma, kişi hakkında eğitmen kaydı ve analiz yoktur. Araç çalışmayı yalnızca kullanıcının tarayıcısında
+(localStorage) tutar ve hiçbir şey göndermez.
 
-- **Form** (`public/pilot/`): araçtan bağlantı yok, adresi eğitmen rehberindedir. Önce 18 yaş sorusu, sonra
-  aydınlatma metni ("okudum, bilgi edindim"), ayrı ve isteğe bağlı alıntı rızası; sonra her ders için saatler,
-  takılınan yerler, denetim sonucu, zorluk, soru puanı. Hiçbir istek yapmaz (içerik politikası her bağlantıyı
-  yasaklar); taslak tek bir localStorage kaydındadır, açılışta "Sizin mi?" diye sorar. Tek çıktısı öğrencinin
-  kaydettiği zip'tir; aracın dosyalarının kişi alanlarını ve proje adını temizler. Yerel bir sunucu ister
-  (`file://` ile boş kalır).
-- **Öğrenciye:** `pilot/ogrenci-yonergesi.md`, `pilot/student-brief.en.md`. **Eğitmene:** `pilot/egitmen-rehberi.md`
-  (oturumlar, sunma, elden teslim, silme, rapor şablonu). **Metinler:** `pilot/aydinlatma-ve-riza.md`,
-  `pilot/notice-and-consent.en.md`; maddeler `pilot/legal-requirements.json`.
-- **Eğitmenin bilgisayarında:** `node scripts/pilot-form-copy.mjs --out <depo dışı> --set "[…]=…" [--core-consent]`
-  yer tutucuları yalnızca kopyada doldurur; `node scripts/pilot-import.mjs --out <depo dışı> <zip'ler>` zip'leri okur,
-  dosyaları yeniden temizler, kişisel görünen dosyayı bekletir, ders denetimlerini çalıştırır ve `ozet.md` yazar;
-  `--delete Ö3` bir kodu siler ve özeti onsuz yeniden yazar. İkisi de depo içine ve bir git çalışma ağacına yazmayı
-  reddeder: öğrenci dosyası depoya hiç girmez. Gizli deneme sınavı pilotta kullanılmaz.
-
-```
-for t in bim/tests/pilot-*.test.mjs; do node $t; done
-node --experimental-websocket bim/tests/bench/pilot.mjs http://localhost:PORT     # php -S localhost:PORT -t bim/public
-```
+Deneme yalnızca kayıtsız bir oturumdur: öğrenciler herkese açık aracı ve dersleri kullanır, eğitmen izler ve konuşur.
+Hiçbir kişi hakkında bir şey yazılmaz; araç hakkında genel gözlemler kişisiz not edilebilir; dosya toplanmaz. Eğitmene:
+`pilot/egitmen-rehberi.md`; öğrenciye: `pilot/ogrenci-yonergesi.md`, `pilot/student-brief.en.md`.
 
 ## Yerelde
 

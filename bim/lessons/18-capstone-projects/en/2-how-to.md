@@ -51,7 +51,7 @@ Short recipes for the capstone. Each step is the tool's; the briefs are on the r
 
 ## Keep personal data out
 
-- Drawn by and Checked by: initials or a participant code, not a full name.
+- Drawn by and Checked by: initials or a made-up label, not a full name.
 - Client name and Project address: the brief's made-up values.
 - The tool sends nothing anywhere; you decide who gets the package.
 

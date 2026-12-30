@@ -35,7 +35,7 @@ test("K21.c: the honest limit: a capstone shows competence in this tool and open
 });
 
 test("K21.c: the rubric file: eight criteria, four levels with anchors, automatic evidence equal to the checker's, a reviewer's part, three routes and a defence", () => {
-  assert.equal(rubric.lesson, "18-capstone-projects"); assert.ok(rubric.note.tr && rubric.note.en && /not piloted/i.test(rubric.note.en));
+  assert.equal(rubric.lesson, "18-capstone-projects"); assert.ok(rubric.note.tr && rubric.note.en && /agreement not measured/i.test(rubric.note.en) && /not on students' work/.test(rubric.note.en) && /öğrenci işleri üzerinde değil/.test(rubric.note.tr));
   assert.deepEqual(rubric.levels.map(l => l.level), [0, 1, 2, 3]); for (const l of rubric.levels) assert.ok(l.name.tr && l.name.en);
   const ids = rubric.criteria.map(c => c.id);
   assert.deepEqual(ids, ["brief", "model", "information", "documentation", "exchange", "history", "package", "decisions"]);
@@ -102,7 +102,7 @@ test("IDS comes later; the package is not the ISO 21597-1 format; links are few 
 });
 
 test("privacy: the lesson asks for no personal data and says nothing is uploaded", () => {
-  for (const [f, words] of [[EN.tutorial, ["participant code", "Write no personal information", "uploads nothing", "do not leave your computer"]], [TR.tutorial, ["katılımcı kodu", "Kişisel bilgi yazmayın", "hiçbir şey yüklemez", "bilgisayarınızdan çıkmaz"]],
+  for (const [f, words] of [[EN.tutorial, ["made-up label", "Write no personal information", "uploads nothing", "do not leave your computer"]], [TR.tutorial, ["uydurma bir etiket", "Kişisel bilgi yazmayın", "hiçbir şey yüklemez", "bilgisayarınızdan çıkmaz"]],
     [EN.explanation, ["Nothing is uploaded", "clears all personal fields"]], [TR.explanation, ["Hiçbir şey yüklenmez", "bütün kişi alanlarını boşaltan"]]]) {
     const t = flat(read(f)); for (const w of words) assert.ok(t.includes(w), f + ": " + w);
   }

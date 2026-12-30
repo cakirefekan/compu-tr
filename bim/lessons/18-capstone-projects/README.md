@@ -26,7 +26,8 @@ honest limit.
   (`auto`, the check ids of `EVIDENCE`) and what a reviewer judges; `levelRule`: on a criterion with automatic evidence
   levels 2 and 3 need it to hold, and work that fits two anchors gets the lower; three routes (automatic evidence only,
   peer review, scoring the decisions from the portfolio's reflection and the revisions, instructor review with a short
-  defence of three to five questions). No rule combines the levels into a result. Not piloted.
+  defence of three to five questions). No rule combines the levels into a result. Agreement between reviewers not measured (if it is, on hand-made
+  sample projects, not on students' work).
 - **What the check ties to the project**: the IFC must be the delivered project's own export (`ifc:project`, the
   IfcProject's GlobalId from the project's GUID; `ifc:levels`), the sheets' PDF its sheets (`pdf:project`: the title
   and the page labels), the portfolio page the tool's (`portfolio:made`) and on its own (`portfolio:offline`: nothing

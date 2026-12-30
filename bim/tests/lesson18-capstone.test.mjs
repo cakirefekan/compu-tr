@@ -77,7 +77,10 @@ await test("K21.a: broken documentation fails: schedules, sheets and the views o
   breaks("18-1", p => SC.removeSchedule(p, refs["18-1en"].schedules.door), "schedule:door");
   breaks("18-2", p => SM.removeSheet(p, SM.sheets(p).find(s => s.number === "A102").id), "sheet:A102");
   breaks("18-2", p => SM.setSheet(p, SM.sheets(p).find(s => s.number === "A201").id, { number: "A203" }), "sheet:A201");
-  breaks("18-2", p => SM.setSheet(p, SM.sheets(p)[0].id, { checkedBy: "" }), "sheets:checkedBy");
+  const by = breaks("18-2", p => SM.setSheet(p, SM.sheets(p)[0].id, { checkedBy: "" }), "sheets:checkedBy").results.find(x => x.id === "sheets:checkedBy").msg;
+  // the hint asks for initials or a made-up label, never a participant code (no information is collected: 30.12.2026)
+  assert.match(by.en, /initials or a made-up label/); assert.match(by.tr, /uydurma bir etiket/);
+  assert.doesNotMatch(by.en + by.tr, /participant|katılımcı/i);
   breaks("18-3", p => { const s = SM.sheets(p).find(x => x.number === "A001"); return { ...p, elements: p.elements.filter(e => !(e.category === "schedview" && e.geom.sheet === s.id)) }; }, "sheet:A001");
   breaks("18-3", p => SM.setSheet(p, SM.sheets(p).find(s => s.number === "A103").id, { issueDate: "" }), "sheets:issueDate");
 });

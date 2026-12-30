@@ -1,8 +1,8 @@
 {
  "lesson": "18-capstone-projects",
  "note": {
-  "tr": "Bitirme projelerinin rubriği (kendi metnimiz). Otomatik kanıt not vermez: 'auto' bir ölçütün kanıtı olan denetim kimlikleridir (checks-capstone.js EVIDENCE); 'reviewer' yalnız bir insanın baktığı şeydir. Pilottan geçmedi: iki değerlendiricinin uyuşması henüz ölçülmedi.",
-  "en": "The capstone projects' rubric (our own text). The automatic evidence does not grade: 'auto' lists the check ids that are a criterion's evidence (checks-capstone.js EVIDENCE); 'reviewer' is what only a person judges. Not piloted: the agreement of two reviewers has not been measured yet."
+  "tr": "Bitirme projelerinin rubriği (kendi metnimiz). Otomatik kanıt not vermez: 'auto' bir ölçütün kanıtı olan denetim kimlikleridir (checks-capstone.js EVIDENCE); 'reviewer' yalnız bir insanın baktığı şeydir. Uyuşması ölçülmedi: iki değerlendiricinin aynı düzeyi verip vermediği henüz ölçülmedi; ölçülecekse öğrenci işleri üzerinde değil, elle yapılmış örnek projeler üzerinde ölçülür.",
+  "en": "The capstone projects' rubric (our own text). The automatic evidence does not grade: 'auto' lists the check ids that are a criterion's evidence (checks-capstone.js EVIDENCE); 'reviewer' is what only a person judges. Agreement not measured: whether two reviewers give the same level has not been measured yet; if it is, it is measured on hand-made sample projects, not on students' work."
  },
  "levels": [
   {

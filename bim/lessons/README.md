@@ -130,7 +130,8 @@ move control sits on the arc; one floor or ceiling over part of a wall attaches 
 ## Open (known, not hidden)
 
 - **Only hand-written fixtures and the tool's own exports have been run through the checkers**, and they pass. The PDF reader handles page trees, inherited MediaBoxes, /Rotate, compressed object streams and
-  incremental updates. Keep real files students drop on the check page as new fixtures when they show a gap.
-- **Lesson 04** (numbering, above) and the hours a student spends on the path are left for a student pilot.
+  incremental updates. When a gap shows, make a new fixture by hand in the tool; files of students are never kept.
+- **Lesson 04** (numbering, above) and the hours the path takes are left for an unrecorded try-out session
+  (general observations about the tool only; nothing is recorded about any person: `bim/pilot/egitmen-rehberi.md`).
 - **Domain labels** (Modeling, Display, Documentation) are single words the exam's domain shares use; rename them in
   one change if they should differ.

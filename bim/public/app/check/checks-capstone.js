@@ -292,8 +292,8 @@ export function checkProject(p, brief) {
   }
   for (const key of brief.sheets.fields) {
     const miss = sheets.filter(s => !filled(s.values && s.values[key])).map(s => s.number);
-    add("sheets:" + key, !miss.length && sheets.length > 0, "error", miss.length ? `${L("tr", key)} alanı boş paftalar: ${list(miss)}.` + (key.endsWith("By") ? " Baş harfler yerine bir katılımcı kodu (ör. Ö1) da yazabilirsiniz." : "") : sheets.length ? `Her paftada ${L("tr", key)} dolu.` : "Pafta yok.",
-      miss.length ? `Sheets with ${L("en", key)} empty: ${list(miss)}.` + (key.endsWith("By") ? " A participant code (e.g. P1) will do instead of initials." : "") : sheets.length ? `${L("en", key)} is filled on every sheet.` : "No sheets.");
+    add("sheets:" + key, !miss.length && sheets.length > 0, "error", miss.length ? `${L("tr", key)} alanı boş paftalar: ${list(miss)}.` + (key.endsWith("By") ? " Adınızı yazmak zorunda değilsiniz: baş harfleriniz ya da uydurma bir etiket (ör. Ö1) yeterlidir." : "") : sheets.length ? `Her paftada ${L("tr", key)} dolu.` : "Pafta yok.",
+      miss.length ? `Sheets with ${L("en", key)} empty: ${list(miss)}.` + (key.endsWith("By") ? " You need not write your name: your initials or a made-up label (e.g. P1) will do." : "") : sheets.length ? `${L("en", key)} is filled on every sheet.` : "No sheets.");
   }
   // project information
   const inf = INFO.info(p), missInfo = brief.info.filter(k => !filled(inf[k]));

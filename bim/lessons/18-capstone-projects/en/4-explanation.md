@@ -53,7 +53,8 @@ it, and work that fits two anchors gets the lower one.
 
 No route combines the levels into a result: this lesson gives no rule. An instructor who needs a result writes the
 rule down before the review and tells the student. Which route is used is the student's or the course's choice. A rubric used by two reviewers on the same work should
-give the same level on most rows; that needs a pilot, and this one has not had one yet.
+give the same level on most rows. For this rubric that has not been measured yet; if it is, it is measured on hand-made
+sample projects, not on students' work.
 
 ## The change history
 
@@ -64,7 +65,7 @@ adds a defence, and why the history is one criterion among eight.
 ## Privacy by default
 
 Everything runs on the student's computer. Nothing is uploaded; the check page reads the files in the browser. No
-personal field is filled unless the student types it: Drawn by can be initials or a participant code, and the
+personal field is filled unless the student types it: Drawn by can be initials or a made-up label, and the
 briefs' clients and addresses are made up. The portfolio (File › Portfolio, lesson 25) has a button that clears the
 cover's personal fields (name, school, contact) and the files made with them in one action; the people fields of the
 title blocks and the project information are emptied by a separate box, ticked by default. Together they are the

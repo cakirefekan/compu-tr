@@ -1,21 +1,22 @@
 <!doctype html>
 <!--
   DRAFT FOR A LAWYER. Not legal advice. Nothing below is settled; do not publish before these are answered.
-  (Numbers: the pilot legal checklist, section 5, kept outside the repository.)
-  1. Data controller and legal ground for the site's visitors: [VERİ SORUMLUSU], [HUKUKİ SEBEP] (checklist 5.1, 5.2).
-  2. Whether a cookie banner is needed for the browser storage, and whether 5809 art. 51/3 applies (5.9).
-  3. Hosting request logs: whether this short notice is enough, how long they are kept, and whether they are a
-     transfer abroad under KVKK art. 9 (5.9). Only the IP address is verified (checklist 3.9); the other data fields,
-     the period and the place of the logs are UNVERIFIED.
-  4. Registry (VERBIS) duty and retention period [SÜRE] (5.3).
-  5. How a visitor applies: [İLETİŞİM] and the application methods (5.7).
-  6. The descriptive use of the IFC and openBIM names (5.10).
-  7. Whether the "no warranty" wording holds (not in the checklist yet).
-  8. Whether KVKK applies here as the notice assumes (5.2).
-  9. The purpose of processing (delivering the pages; keeping the site working and secure) and the purpose of the
-     transfer to the host: the controller decides and the lawyer checks them (not in the checklist).
-  10. Who owns the student's models and downloaded files. The page says nothing about it; add a clause if wanted
-     (not in the checklist).
+  The owner's decision (2026-12-30): the site collects no information from its users. No account, no form, no
+  analytics, no files received. The questions for a lawyer that concern this page are below; the one full list, with
+  the same numbers, is the legal checklist kept outside the repository (its "remaining questions").
+  1. OPEN: the hosting provider receives ordinary request data (the IP address is verified; the other fields, the
+     period and the place of the logs are UNVERIFIED). Does that make the site owner a data controller under KVKK for
+     those logs? If so, is the short note in "What the hosting provider sees" enough, or is a full Art. 10 notice
+     (controller, legal ground, retention, rights) needed, and are the logs a transfer abroad under Art. 9? Should the
+     page also say what the owner does or does not do with those logs (the owner decides; nothing is promised now)?
+     (An earlier draft of such a notice was written before the no-data decision; it is the terms page as it stood
+     before the commit "collect no information from users". A commit hash is not given here: it changes if the
+     history is rewritten.)
+  2. Whether the browser storage note is enough without a banner, and whether 5809 art. 51/3 applies.
+  4. The descriptive use of the IFC and openBIM names, and the short quotes from the IFC documents.
+  5. Whether the "no warranty" wording holds.
+  6. Who owns the student's models and downloaded files. The page says nothing about it; add a clause if wanted.
+  (Question 3 does not concern this page.)
   Before publishing, the owner checks: what the hosting provider really records, and that it sets no cookie and adds
   no script of its own. Fill every [PLACEHOLDER] in both languages.
 -->
@@ -33,15 +34,14 @@
 <nav class="top"><a href="/?lang=en">← Back to the tool</a><a href="/sartlar/" hreflang="tr" lang="tr">Türkçe</a></nav>
 <main>
 <h1>Terms and privacy</h1>
-<p>In short: no account; your work and files are not sent to us and stay in this browser. For the request data created
-when you open a page, see <a href="#barindirma">the hosting section</a>.</p>
+<p>In short: no account, no cookies, we collect no information from you; your work and files are not sent to us and
+stay in this browser. For the request data created when you open a page, see <a href="#barindirma">the hosting section</a>.</p>
 <p class="draft">DRAFT. A lawyer has not read this text yet and it is not legal advice. The parts in square brackets will be filled in before publication.</p>
 <ol class="toc">
 <li><a href="#arac">What this tool is</a></li>
 <li><a href="#hesap">No account, no cookies</a></li>
 <li><a href="#tarayici">What stays in your browser</a></li>
 <li><a href="#barindirma">What the hosting provider sees</a></li>
-<li><a href="#kisisel">Personal data (draft notice)</a></li>
 <li><a href="#lisanslar">Open licences and credits</a></li>
 <li><a href="#markalar">Trademarks</a></li>
 <li><a href="#garanti">For learning, with no warranty</a></li>
@@ -59,6 +59,8 @@ IFC, by trying them.</p>
 <section id="hesap">
 <h2>No account, no cookies</h2>
 <p>You do not sign up or enter a password. The tool itself uses no cookies.</p>
+<p>We collect no information from you: there is no form, survey, visitor counter or tracking tool, and we do not
+receive any file of yours.</p>
 <p>Your work and files are not sent to us; your work stays only in this browser. If you download a file and give it to someone, that
 file is wherever you shared it.</p>
 </section>
@@ -71,16 +73,14 @@ file is wherever you shared it.</p>
 <dt><code>compu-bim:autosave:unreadable</code></dt><dd>A copy set aside if the saved project cannot be opened, so it is not lost.</dd>
 <dt><code>compu-bim:lang</code></dt><dd>The language you chose.</dd>
 <dt><code>compu-bim:card</code></dt><dd>A note that you have already seen the start card.</dd>
-<dt><code>compu-bim-pilot-taslak</code></dt><dd>Only if you fill in the pilot feedback form: a draft of your answers.</dd>
 </dl>
 <p>Names you write in the project and sheet information are kept in the project file and can appear in the title blocks
 of PDF sheets. The project name also goes into the IFC file and the names of downloaded files. Look before you share a file.</p>
 <h3>How to delete it</h3>
 <ul>
-<li><b>In the tool:</b> File menu or Help (?) › <b>Delete saved work</b>. It asks first, deletes the first four
+<li><b>In the tool:</b> File menu or Help (?) › <b>Delete saved work</b>. It asks first, deletes these four
 entries and puts an empty project on screen. If the tool is open in other tabs, close them first.</li>
-<li><b>In the pilot form:</b> the <b>Delete my data</b> button deletes the form's draft.</li>
-<li><b>In the browser:</b> clear this site's data in the settings. All five entries go.</li>
+<li><b>In the browser:</b> clear this site's data in the settings. All four entries go.</li>
 </ul>
 <p>To keep your work first, use File › Save to file.</p>
 </section>
@@ -88,39 +88,9 @@ entries and puts an empty project on screen. If the tool is open in other tabs, 
 <section id="barindirma">
 <h2>What the hosting provider sees</h2>
 <p>As with any website, when you open a page the hosting provider ([BARINDIRMA SAĞLAYICISI]) receives ordinary request
-data; your IP address is one of them. What else is recorded will be checked against the provider's own document and
-written here before publication.</p>
+data; your IP address is one of them. What else the provider records, for how long and where it keeps it, will be
+checked against the provider's own document and written here before publication.</p>
 <p>Your drawings and files are not sent with these requests.</p>
-<p>How long these records are kept: [SÜRE].</p>
-</section>
-
-<section id="kisisel">
-<h2>Personal data (draft notice)</h2>
-<p>This part is for visitors of the site and is a draft prepared under Art. 10 of Turkish Law no. 6698 (KVKK). The Turkish text of the law governs.</p>
-<dl>
-<dt>Data controller</dt><dd>[VERİ SORUMLUSU], [İLETİŞİM]</dd>
-<dt>Which data</dt><dd>The request data above.</dd>
-<dt>Purpose</dt><dd>To deliver the pages to you; to keep the site working and secure.</dd>
-<dt>How it is collected</dt><dd>By automatic means, when you open a page.</dd>
-<dt>Legal ground</dt><dd>[HUKUKİ SEBEP]</dd>
-<dt>Who receives it</dt><dd>[BARINDIRMA SAĞLAYICISI], which hosts the site, in order to host the pages and deliver them to you. Whether data goes abroad will be written here before publication.</dd>
-<dt>How long it is kept</dt><dd>[SÜRE]</dd>
-</dl>
-<h3>Your rights (Art. 11)</h3>
-<p>By applying to the data controller you may, about yourself:</p>
-<ul>
-<li>learn whether your data is processed and, if it is, ask for information;</li>
-<li>learn the purpose and whether the data is used in line with it;</li>
-<li>know the third parties it was transferred to, in Turkey or abroad;</li>
-<li>ask for it to be corrected if incomplete or wrong, and erased or destroyed under the terms of Art. 7;</li>
-<li>ask for those corrections and erasures to be told to whoever received the data;</li>
-<li>object to a result against you that comes from analysis by automated systems alone;</li>
-<li>ask to be compensated if unlawful processing harms you.</li>
-</ul>
-<h3>How to apply</h3>
-<p>In writing or by the other methods set by the Personal Data Protection Board (the Board): [İLETİŞİM]. A request is answered within thirty days at the
-latest, as a rule free of charge. If it costs something extra, the fee in the Board's tariff may be charged.</p>
-<p>If your request is refused, the answer is not enough or none comes in time, you may complain to the Board: within thirty days of learning the answer, and in any case within sixty days of your request.</p>
 </section>
 
 <section id="lisanslar">
@@ -153,7 +123,7 @@ construction or an official application.</p>
 
 <section id="iletisim">
 <h2>Contact</h2>
-<p>For questions and requests: [İLETİŞİM]</p>
+<p>For questions: [İLETİŞİM]</p>
 </section>
 </main>
 </body>

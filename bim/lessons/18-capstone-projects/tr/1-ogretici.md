@@ -71,7 +71,7 @@ kapı ekleyip metni yenilemezseniz denetim "projenin şimdiki listesiyle uyuşmu
 
 1. İki pafta (*sheet*) (ders 14): `A101` Zemin kat planı (Zemin kat'ın planı üstünde) ve `A102` Kesit (bir kesit ya
    da bir görünüş üstünde).
-2. Her paftada Çizen alanını doldurun. Adınızı yazmak zorunda değilsiniz: baş harfleriniz ya da bir katılımcı kodu
+2. Her paftada Çizen alanını doldurun. Adınızı yazmak zorunda değilsiniz: baş harfleriniz ya da uydurma bir etiket
    (ör. `Ö1`) yeterlidir. Kişisel bilgi yazmayın.
 3. **Proje bilgileri…**: Proje numarası `B1-2027`, İşveren ve Proje adresi briften (brifin uydurma değerleri: gerçek
    bir kişi ya da yer değil).

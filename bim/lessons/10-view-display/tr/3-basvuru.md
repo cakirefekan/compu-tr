@@ -4,6 +4,7 @@ kind: reference
 lang: tr
 title: "Başvuru: görünüm özellikleri, geçersiz kılmalar, şablonlar, altlık, görünüm aralığı"
 objectives: [K11.a, K11.b, K11.c]
+terms: [view-scale, detail-level, visual-style, visibility, temporary-hide, halftone, view-template, underlay, view-range, cut-plane]
 minutes: 10
 tool: bim.compu.tr
 ---

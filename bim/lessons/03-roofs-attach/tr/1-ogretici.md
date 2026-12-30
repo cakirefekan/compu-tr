@@ -4,15 +4,16 @@ kind: tutorial
 lang: tr
 title: "Beşik çatı ve ona kadar yükselen duvarlar"
 objectives: [K03.c, K01.c, K03.d]
+terms: [roof, slope, overhang, attach, core, constraints]
 minutes: 50
 tool: bim.compu.tr
 ---
 
 # Beşik çatı ve ona kadar yükselen duvarlar
 
-Bu derste 8 × 6 m'lik küçük bir eve çatı koyacaksınız: önce duvarlardan yapılan kırma bir çatı, sonra iki kenarına
-eğim vermemesini söyleyerek onu beşik çatıya çevireceksiniz. Alınlıkların altındaki duvarlar 300 cm'de durur ve bir
-üçgen açık kalır; üstlerini çatıya bağlarsınız, çatıya kadar yükselirler ve eğim değişince onu izlerler. Sonunda bir
+Bu derste 8 × 6 m'lik küçük bir eve çatı (*roof*) koyacaksınız: önce duvarlardan yapılan kırma bir çatı, sonra iki kenarına
+eğim (*slope*) vermemesini söyleyerek onu beşik çatıya çevireceksiniz. Alınlıkların altındaki duvarlar 300 cm'de durur ve bir
+üçgen açık kalır; üstlerini çatıya bağlarsınız (*attach*), çatıya kadar yükselirler ve eğim değişince onu izlerler. Sonunda bir
 duvarın altını bir döşemeye bağlarsınız.
 
 Ölçülere uyun: en sonda evi dışa aktaracaksınız ve ders dosyası denetimi IFC dosyasını bu ölçülerle karşılaştırır.
@@ -30,7 +31,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dak
 
 1. **Kat 0** planında kalın: çatı duvarlar seçilerek yapılır ve duvarlar üstünde durdukları seviyenin planında
    görünür. **Çatı**'yı, **Duvarlardan** kipini ve **Çatı: Ahşap 20** tipini seçin.
-2. Planın üstünde **Eğim**'i 30, **Saçak**'ı 50 yapın; **Duvarın çekirdeğine kadar uzat** kutusunu boş bırakın.
+2. Planın üstünde **Eğim**'i 30, **Saçak**'ı (*overhang*) 50 yapın; **Duvarın çekirdeğine kadar uzat** kutusunu boş bırakın.
 3. Duvarlardan birine tıklayın. Araç kapalı duvar halkasını izler ve çatıyı duvarların üstüne oturtur: çatıyı seçip
    okuyun: **Taban seviyesi** **Kat 1**, **Alt kaçıklık** 0, **Eğim** 30°.
 4. **3B**'de bakın: dört eğimli yüz, kırma bir çatı. **Alan**'ı yaklaşık 77,06 m²'dir, eğimli alan: çatının planı
@@ -59,7 +60,7 @@ kenarları birden ayarlar.
 
 Her alınlığın altında artık açık bir üçgen var: doğu ve batı duvarları 300 cm'de duruyor.
 
-1. Doğu duvarını (x = 800 boyunca) seçin. **Bu elemanın değerleri**'nde **Bağlantılar** grubunu açın: en altında **Bağlantı** satırları vardır.
+1. Doğu duvarını (x = 800 boyunca) seçin. **Bu elemanın değerleri**'nde **Bağlantılar** (*constraints*) grubunu açın: en altında **Bağlantı** satırları vardır.
 2. **Üstü şuna bağlı**'da çatıyı seçin (**Çatı** ile başlayan tek seçenek). Duvar yükselir ve üstü çatının alt yüzünü
    izler: **3B**'de üçgen kapandı. **Bu elemanın değerleri**'nde **Üstü bağlı** evet der, **Alan** 18,00'den yaklaşık
    **23,94 m²**'ye çıktı.
@@ -97,7 +98,7 @@ uyuşmayanları listeler (4-aciklama.md). Dosya bilgisayarınızdan çıkmaz.
 
 - İzdüşüm çatısı kapalı bir kenar döngüsüdür; her kenar eğim verip vermeyeceğine, hangi açıyla, hangi saçakla
   olacağına karar verir. Karşılıklı iki eğimli kenar beşik, biri tek eğimli, hepsi kırma çatı yapar.
-- Duvarlardan yapılınca kenarlar duvarların dış yüzlerine, *çekirdeğe kadar uzat* ile çekirdek yüzlerine oturur;
+- Duvarlardan yapılınca kenarlar duvarların dış yüzlerine, *çekirdeğe kadar uzat* ile çekirdek (*core*) yüzlerine oturur;
   saçak oradan ölçülür.
 - Üstü bir çatıya bağlanan duvar çatının alt yüzünü izler ve izlemeyi sürdürür; çözülünce seviye kısıtına döner.
 - Bir duvarın altı bir döşemeye bağlanabilir.

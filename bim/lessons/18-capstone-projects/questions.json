@@ -1,0 +1,417 @@
+{
+ "lesson": "18-capstone-projects",
+ "note": {
+  "tr": "Sorular dersin kurallarına ve aracın bitirme denetimine dayanır (check/checks-capstone.js, rubric.json); yazılımsız cevaplanır. 'Senaryo' ile başlayan sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about the lesson's rules and the tool's capstone check (check/checks-capstone.js, rubric.json); they are answered without the software. Questions beginning 'Scenario' test several ideas together."
+ },
+ "questions": [
+  {
+   "id": "L18-01",
+   "objective": "K21.a",
+   "q": {
+    "tr": "Proje 1'in denetimi, adı 'Oda' olduğu hâlde 02 numaralı mahali kendi adı verilmemiş mahaller arasında sayıyor. Neden?",
+    "en": "Project 1's check counts room 02 as having no name of its own although its name is 'Room'. Why?"
+   },
+   "options": {
+    "tr": [
+     "Varsayılan ad kendi adı sayılmaz",
+     "Mahalin alanı brifteki en küçük değerin altında",
+     "Mahal listesinde Ad alanı bulunmuyor",
+     "Mahalin numarası yalnız iki haneli"
+    ],
+    "en": [
+     "The default name is not a name of its own",
+     "The room's area is below the brief's minimum for it",
+     "The room schedule has no Name field",
+     "The room's number has only two digits"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Denetim varsayılan adı ('Oda' / 'Room') boş ad gibi sayar; brif her mahale kendi adını verdirir. Alan ayrı bir denetimdir, liste alanları da öyle.",
+    "en": "The check treats the default name ('Oda' / 'Room') like an empty one; the brief wants every room named. The area is a separate check, and so are the schedule's fields."
+   }
+  },
+  {
+   "id": "L18-02",
+   "objective": "K21.a",
+   "q": {
+    "tr": "Kapı listesinin metnini verdikten sonra bir kapı daha eklediniz. Paket denetimi ne der?",
+    "en": "You exported the door schedule's text, then added one more door. What does the package check say?"
+   },
+   "options": {
+    "tr": [
+     "Kapı metni listeyle uyuşmuyor",
+     "Kapıların işaretleri artık birbirini tekrarlıyor",
+     "IFC dosyasındaki kapı sayısı yanlış görünüyor",
+     "Proje dosyası artık hiç okunamıyor"
+    ],
+    "en": [
+     "The door text does not match the schedule",
+     "The doors' marks now repeat one another",
+     "The door count in the IFC file is shown as wrong",
+     "The project file can no longer be read at all"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Metin, son proje dosyasındaki listenin başlıkları ve satır sayısıyla karşılaştırılır; yeni kapı bir satır ekler. Metni son modelden yeniden alın.",
+    "en": "The text is compared with the headings and the number of rows of the schedule in the delivered project file; the new door adds a row. Export the text again from the final model."
+   }
+  },
+  {
+   "id": "L18-03",
+   "objective": "K21.a",
+   "q": {
+    "tr": "Proje 2'de birinci kattaki bir yatak odasına 201 numarasını verdiniz. Hangi denetim tutmaz?",
+    "en": "In Project 2 you numbered a bedroom on the first floor 201. Which check fails?"
+   },
+   "options": {
+    "en": [
+     "At least three rooms on every storey",
+     "The storey rule of the room numbers",
+     "The rooms' total area",
+     "The sheet numbers' order"
+    ],
+    "tr": [
+     "Her katta en az üç mahal olması",
+     "Mahal numaralarının kat kuralı",
+     "Toplam mahal alanı",
+     "Pafta numaraları"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Kat kuralında üç hanenin ilki katın sırasıdır: birinci katta 1..; 201 ikinci kata aittir. Proje 2'de toplam alan denetimi yok.",
+    "en": "In the storey rule the first of three digits is the storey's index: 1.. on the first floor; 201 belongs to the second. Project 2 has no total area check."
+   }
+  },
+  {
+   "id": "L18-04",
+   "objective": "K21.a",
+   "q": {
+    "tr": "Senaryo: Proje 3'te kapı tiplerinden birinde Yangın dayanımı boş, öteki her şey tamam. Paket denetimi ne gösterir?",
+    "en": "Scenario: in Project 3 one door type has Fire rating empty and everything else holds. What does the package check show?"
+   },
+   "options": {
+    "tr": [
+     "Bir uyarı; kanıt yine de tamam sayılır",
+     "Yalnız kapı listesinin metninde bir hata",
+     "Tipin adıyla bir hata; kanıt eksik",
+     "Hata yok; o alana bir değerlendirici bakar"
+    ],
+    "en": [
+     "A warning; the evidence still counts as complete",
+     "An error in the door schedule's text only",
+     "An error naming the type; no full evidence",
+     "No error; that field is for the reviewer alone"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Brif 3 kullanılan her kapı tipinde Yangın dayanımını ister; boş bir tip bu tipin adıyla bir hatadır ve hata olan bir paketin kanıtı tamam değildir.",
+    "en": "Brief 3 asks for Fire rating on every door type in use; an empty type is an error that names the type, and a package with an error is not complete evidence."
+   },
+   "scenario": true
+  },
+  {
+   "id": "L18-05",
+   "objective": "K21.a",
+   "q": {
+    "tr": "Paket klasöründe üç proje dosyası var: proje.json, kayit-1.json, kayit-2.json. Denetim hangisini teslim dosyası sayar?",
+    "en": "The package folder holds three project files: project.json, save-1.json, save-2.json. Which does the check take as the delivered file?"
+   },
+   "options": {
+    "tr": [
+     "Adı proje.json olan dosyayı",
+     "Değiştirilme tarihi en yeni olan dosyayı",
+     "En çok adım atılmış olan dosyayı",
+     "Klasörde ilk sırada duran dosyayı"
+    ],
+    "en": [
+     "The file that is named project.json",
+     "The file with the latest modified date",
+     "The one with the most steps taken in it",
+     "The file that comes first in the folder"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Denetim dosyaları adlarından değil içeriklerinden tanır: aynı projenin dosyalarından en çok adım atılmış olan teslim dosyasıdır, ötekiler ara kayıtlardır.",
+    "en": "The check knows files by content, not name: of the same project's files the one with the most steps is the delivered file; the others are interim saves."
+   }
+  },
+  {
+   "id": "L18-06",
+   "objective": "K21.b",
+   "q": {
+    "tr": "Brif 1 en az bir ara kayıt istiyor. Hangisi ara kayıt sayılır?",
+    "en": "Brief 1 asks for at least one interim save. Which counts as one?"
+   },
+   "options": {
+    "tr": [
+     "Teslim dosyasının yeni adla kaydedilmiş bir kopyası",
+     "Aynı projenin daha az adımlı eski bir dosyası",
+     "Başka bir projenin aynı günkü bir dosyası",
+     "Paftaların daha önce alınmış bir PDF'i"
+    ],
+    "en": [
+     "A copy of the delivered file saved under a new name",
+     "An earlier file of the same project, fewer steps",
+     "A file of another project saved the same day",
+     "An older PDF of the sheets taken before"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Ara kayıt aynı proje kimliğini taşır ve teslim dosyasından daha az adım atılmış olmalıdır; bir kopya aynı adım sayısındadır, başka proje başka kimliktedir.",
+    "en": "An interim save carries the same project GUID and fewer steps than the delivered file; a copy has the same number of steps, another project another GUID."
+   }
+  },
+  {
+   "id": "L18-07",
+   "objective": "K21.b",
+   "q": {
+    "tr": "Bir revizyonun açıklaması 'Mutfak büyüdü', tarihi boş. Geçmiş denetimi bu revizyonu sayar mı?",
+    "en": "A revision is described 'Kitchen enlarged' and has no date. Does the history check count it?"
+   },
+   "options": {
+    "tr": [
+     "Evet; açıklama tek başına yeterli olur",
+     "Evet, Verildi işaretlenmişse sayılır",
+     "Hayır; YYYY-AA-GG biçiminde tarih de gerekir",
+     "Hayır; bulutu olmayan revizyon sayılmaz"
+    ],
+    "en": [
+     "Yes; a description is enough on its own",
+     "Yes, as long as Issued is ticked on it",
+     "No; a date in YYYY-MM-DD is needed as well",
+     "No; a revision with no cloud is not counted"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Sayılan revizyonda hem açıklama hem geçerli bir tarih vardır. Bulutlar ve Verildi ayrı denetimlerdir.",
+    "en": "A counted revision has a description and a valid date. Clouds and Issued are separate checks."
+   }
+  },
+  {
+   "id": "L18-08",
+   "objective": "K21.b",
+   "q": {
+    "tr": "Proje 2'de değişikliği gösteren bulutu çizmek istiyorsunuz ama tek revizyonunuz verilmiş (Verildi): işveren onu bu hâliyle aldı. İşverenin aldığını yeniden yazmadan ne yaparsınız?",
+    "en": "In Project 2 you want to draw the cloud showing a change, but your only revision is issued: the client received it as it is. Without rewriting what the client received, what do you do?"
+   },
+   "options": {
+    "tr": [
+     "Verildi'yi kaldırıp bulutu ona çizmek",
+     "Yeni bir revizyon ekleyip bulutu ona vermek",
+     "Bulutu paftaya değil 3B görünüme çizmek",
+     "Revizyonu silip aynısını yeniden yapmak"
+    ],
+    "en": [
+     "Clear Issued and draw the cloud on it",
+     "Add a new revision; give the cloud to it",
+     "Draw the cloud in a 3D view, not on a sheet",
+     "Delete the revision and make the same again"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Verilmiş bir revizyon kilitlidir ve ona bulut verilemez. Araç Verildi'nin kaldırılmasına izin verir, ama bu, işverenin aldığı revizyonu sonradan değiştirir ve geçmişte gizler. Sonraki değişiklik yeni, henüz verilmemiş bir revizyonun bulutuyla gösterilir (ders 14). 3B görünümde bulut olmaz.",
+    "en": "An issued revision is locked and takes no clouds. The tool lets you clear Issued, but that changes, after the fact, the revision the client received and hides it in the history. The next change is shown with a cloud of a new revision not issued yet (lesson 14). There are no clouds in 3D views."
+   }
+  },
+  {
+   "id": "L18-09",
+   "objective": "K21.b",
+   "q": {
+    "tr": "Proje 3 kayıtta yayımlanmış bir pafta istiyor. A101 devam eden çalışma durumunda. En kısa doğru yol hangisi?",
+    "en": "Project 3 wants a published sheet in the journal. A101 is work in progress. What is the shortest correct way?"
+   },
+   "options": {
+    "tr": [
+     "Paylaşmak, sonra yayımlamak: iki giriş",
+     "A101'i doğrudan yayımlamak: tek bir giriş",
+     "Kayda kendi elinizle bir giriş yazmak",
+     "A101'in revizyonunu Verildi olarak işaretlemek"
+    ],
+    "en": [
+     "Share, then publish: two entries",
+     "Publish A101 straight away: a single entry",
+     "Write an entry into the journal by hand",
+     "Tick Issued on the revision of sheet A101"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Devam eden çalışma doğrudan yayımlanamaz; önce paylaşılır (ders 17). Her geçiş tarih ve notla bir giriş yazar; kayıt elle düzenlenmez; revizyonun Verildi'si pafta durumu değildir.",
+    "en": "Work in progress is never published straight away; it is shared first (lesson 17). Each move writes an entry with a date and a note; the journal is not edited by hand; a revision's Issued is not a sheet state."
+   }
+  },
+  {
+   "id": "L18-10",
+   "objective": "K21.b",
+   "q": {
+    "tr": "Senaryo: bir öğrencinin geçmişi kusursuz: tarihli üç revizyon, üç ara kayıt, kayıtta üç giriş. Eğitmen yine de kısa bir savunma istiyor. Neden?",
+    "en": "Scenario: a student's history is flawless: three dated revisions, three interim saves, three journal entries. The instructor still asks for a short defence. Why?"
+   },
+   "options": {
+    "tr": [
+     "Geçmiş kanıttır, ispat değil; uydurulabilir",
+     "Denetim ara kayıtları hiç okuyamaz",
+     "Revizyonların sayısı brifin istediğinden fazla",
+     "Savunma yalnız geçmişi eksik olanlar içindir"
+    ],
+    "en": [
+     "A history is evidence, not proof; it can be made up",
+     "The check cannot read interim saves at all",
+     "There are more revisions than the brief asks for",
+     "A defence is only for those with a missing history"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Geçmiş işin zamanla yapıldığını gösterir ama uydurulabilir; savunma işi yapanın kararlarını anlatabildiğini gösterir. Denetim ara kayıtları okur.",
+    "en": "A history shows the work grew over time but can be made up; the defence shows the author can explain the decisions. The check does read interim saves."
+   },
+   "scenario": true
+  },
+  {
+   "id": "L18-11",
+   "objective": "K21.c",
+   "q": {
+    "tr": "Paket denetimi 'Otomatik kanıt tamam' diyor. Bu ne demektir?",
+    "en": "The package check says 'Automatic evidence complete'. What does that mean?"
+   },
+   "options": {
+    "tr": [
+     "İş en yüksek düzeyde puanlandı demektir",
+     "Ölçülebilenler tutuyor; nitelik ayrı",
+     "Öğrenci bu yolla bir sertifika kazanmıştır",
+     "Artık akran değerlendirmesine gerek kalmaz"
+    ],
+    "en": [
+     "The work was scored at the very top level",
+     "The measurable rows hold; quality is apart",
+     "The student has earned a certificate this way",
+     "There is no longer any need for a peer review"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Denetim kanıt toplar, not vermez: rozet ölçülebilen satırların tuttuğunu söyler. Yol bir sertifika değildir; değerlendirme yolu ayrı bir seçimdir.",
+    "en": "The check collects evidence and does not grade: the badge says the measurable rows hold. The path is not a certificate; the assessment route is a separate choice."
+   }
+  },
+  {
+   "id": "L18-12",
+   "objective": "K21.c",
+   "q": {
+    "tr": "Rubriğin hangi ölçütünün otomatik kanıtı yoktur?",
+    "en": "Which criterion of the rubric has no automatic evidence?"
+   },
+   "options": {
+    "tr": [
+     "Alışveriş (IFC)",
+     "Geçmiş",
+     "Kararlar",
+     "Belgeleme"
+    ],
+    "en": [
+     "Exchange (IFC)",
+     "History",
+     "Decisions",
+     "Documentation"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Kararlar ölçütü öğrencinin anlatmasına, eğitmen yolunda savunmaya bakar; araç bunu ölçemez. Brif ölçütünün de otomatik kanıtı yoktur; öteki altısının vardır.",
+    "en": "The decisions criterion looks at the student's account, on the instructor route the defence; the tool cannot measure it. The brief criterion has none either; the other six do."
+   }
+  },
+  {
+   "id": "L18-13",
+   "objective": "K21.c",
+   "q": {
+    "tr": "Kendi kendine öğrenen ve kimseye paket vermeyen bir öğrenci hangi değerlendirme yolunu kullanır?",
+    "en": "A student learning alone, giving the package to no one, uses which route?"
+   },
+   "options": {
+    "tr": [
+     "Kısa savunmalı eğitmen değerlendirmesi",
+     "Bir arkadaşıyla akran değerlendirmesi",
+     "Yalnız otomatik kanıt ve kendi okuması",
+     "Paketi bir sunucuya yükleyip puan almak"
+    ],
+    "en": [
+     "Instructor review with a short defence",
+     "Peer review with a friend from the course",
+     "Automatic evidence and a self-reading",
+     "Upload the package to a server for a score"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Yalnız otomatik yol kendi kendine öğrenen içindir; sonuç bir rozettir. Araç hiçbir şey yüklemez; akran ve eğitmen yolları bir başkasını ister.",
+    "en": "The automatic route is for someone learning alone; it ends in a badge. The tool uploads nothing; the peer and instructor routes need another person."
+   }
+  },
+  {
+   "id": "L18-14",
+   "objective": "K21.c",
+   "q": {
+    "tr": "Eğitmen yolundaki kısa savunma ne içindir?",
+    "en": "What is the short defence on the instructor route for?"
+   },
+   "options": {
+    "tr": [
+     "Otomatik denetimin yerini almak için",
+     "Kararları anlatabildiğini görmek",
+     "Öğrencinin yazılım bilgisini sınamak için",
+     "Paketteki eksik dosyaları tamamlamak için"
+    ],
+    "en": [
+     "To take the place of the automatic check",
+     "To see the author explain the decisions",
+     "To test the student's knowledge of the software",
+     "To make up for files missing from the package"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Üç ile beş kısa soru, işi yapanın bir kapının neden orada olduğunu ve bir revizyonda neyin değiştiğini söyleyebildiğini gösterir; otomatik kanıt ayrıca durur.",
+    "en": "Three to five short questions show the author can say why a door is where it is and what changed in a revision; the automatic evidence stands beside it."
+   }
+  },
+  {
+   "id": "L18-15",
+   "objective": "K21.c",
+   "q": {
+    "tr": "Senaryo: bir arkadaşınız 'Dört bitirme projesini bitirdim, artık BIM uzmanıyım' diyor. Dersin dürüst notuna göre ne dersiniz?",
+    "en": "Scenario: a friend says 'I finished the four capstones, now I am a BIM expert'. Going by the lesson's honest note, what do you say?"
+   },
+   "options": {
+    "tr": [
+     "Doğru; dört proje uzmanlık için yeterlidir",
+     "Doğru, eğitmen yolundan geçtiyse öyledir",
+     "Yeterliği gösterir; uzmanlık pratikle gelir",
+     "Yanlış; bitirme projesi hiçbir şey göstermez"
+    ],
+    "en": [
+     "True; four projects are enough for full expertise",
+     "True, as long as it took the instructor route",
+     "It shows competence; expertise needs practice",
+     "False; a capstone does not show anything at all"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Bitirme projesi yeterliğin kanıtıdır, uzmanlığın yerini tutmaz: gerçek projeler, ekip, sözleşme ve ulusal ekler tarayıcıda öğretilemez. Yine de bir şey gösterir.",
+    "en": "A capstone is evidence of competence and does not replace expertise: real projects, teams, contracts and national annexes cannot be taught in a browser. It still shows something."
+   },
+   "scenario": true
+  }
+ ]
+}

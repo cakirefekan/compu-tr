@@ -4,6 +4,7 @@ kind: reference
 lang: tr
 title: "Başvuru: ölçü türleri, kısıtlar, ölçü tipleri, uzatma çizgileri, ayrıntı öğeleri"
 objectives: [K15.a, K15.b, K15.c, K15.d, K17]
+terms: [dimension, dimension-type, witness-line, equality, dimension-lock, detail-line, filled-region, masking-region, detail-component, insulation]
 minutes: 10
 tool: bim.compu.tr
 ---

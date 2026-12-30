@@ -1,0 +1,416 @@
+{
+ "lesson": "16-openbim-ifc",
+ "note": {
+  "tr": "Sorular aracın davranışına ve genel IFC kavramlarına dayanır ve yazılımsız cevaplanır. 'Senaryo' ile başlayan sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about the tool's behaviour and general IFC ideas, and are answered without the software. Questions beginning 'Scenario' test several ideas together."
+ },
+ "questions": [
+  {
+   "id": "L16-01",
+   "objective": "K19.a",
+   "q": {
+    "tr": "Bir IFC dosyasının hangi sürümle yazıldığını nereden okursunuz?",
+    "en": "Where do you read which version an IFC file was written in?"
+   },
+   "options": {
+    "tr": [
+     "Dosya adının sonundaki uzantıdan (.ifc4 gibi)",
+     "Dosyadaki duvar ve kapıların sayısından",
+     "Başlıktaki FILE_SCHEMA satırından",
+     "Projenin uzunluk biriminden"
+    ],
+    "en": [
+     "From the extension at the end of the file name (like .ifc4)",
+     "From the number of walls and doors in the file",
+     "From the FILE_SCHEMA line in the header",
+     "From the project's length unit"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Sürüm dosyanın başındaki başlıkta, FILE_SCHEMA'da yazar (IFC2X3, IFC4, IFC4X3_ADD2). Uzantı her sürümde .ifc'dir.",
+    "en": "The version is written in the header at the start of the file, in FILE_SCHEMA (IFC2X3, IFC4, IFC4X3_ADD2). The extension is .ifc for every version."
+   }
+  },
+  {
+   "id": "L16-02",
+   "objective": "K19.a",
+   "q": {
+    "tr": "İnceleyicinin üst satırı \"IFC 4.3 (IFC4X3_ADD2)\" diyor. Bu ne demektir?",
+    "en": "The inspector's top line says \"IFC 4.3 (IFC4X3_ADD2)\". What does it mean?"
+   },
+   "options": {
+    "tr": [
+     "IFC 4.3 ADD2 şemasına göre yazılmış",
+     "Dosya aracımızın kendi dışa aktarımıdır",
+     "Dosyada 4 kat ve 3 mahal var",
+     "Dosya IFC4'e çevrilerek açıldı"
+    ],
+    "en": [
+     "Written to the IFC 4.3 ADD2 schema",
+     "The file is our tool's own export",
+     "The file holds 4 storeys and 3 spaces",
+     "The file was converted to IFC4 to be opened"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "IFC4X3_ADD2, IFC 4.3.2.0'ın FILE_SCHEMA adıdır. Aracımız IFC4 yazar; inceleyici dosyayı çevirmeden okur.",
+    "en": "IFC4X3_ADD2 is the FILE_SCHEMA name of IFC 4.3.2.0. Our tool writes IFC4; the inspector reads the file without converting it."
+   }
+  },
+  {
+   "id": "L16-03",
+   "objective": "K19.a",
+   "q": {
+    "tr": "Kendi dosyanızın Yapı ağacında bir duvarın üstünde sırasıyla neler vardır?",
+    "en": "In your own file's Structure tree, what is above a wall, in order?"
+   },
+   "options": {
+    "tr": [
+     "Malzeme, tip, özellik seti",
+     "Kat, bina, arazi, proje",
+     "Boşluk, kapı, pencere",
+     "Bina, proje, kat, arazi"
+    ],
+    "en": [
+     "Material, type, property set",
+     "Storey, building, site, project",
+     "Opening, door, window",
+     "Building, project, storey, then site"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Ağaç projeden iner: proje › arazi › bina › kat; duvar katın içindedir. Tip ve malzeme ağaçta değil, elemanın verisindedir.",
+    "en": "The tree goes down from the project: project › site › building › storey; the wall is in the storey. Type and material are not in the tree but in the element's data."
+   }
+  },
+  {
+   "id": "L16-04",
+   "objective": "K19.a",
+   "q": {
+    "tr": "Sayılar sekmesinde IfcRelAggregates'in de bir sayısı var. Neden?",
+    "en": "The Counts tab gives a count for IfcRelAggregates as well. Why?"
+   },
+   "options": {
+    "tr": [
+     "Dosyayı yazan program bir hata yapmıştır",
+     "İnceleyici her satırı bir kez daha sayar",
+     "İlişkiler de GlobalId'li kayıtlardır",
+     "Birleşme yalnız IFC 4.3'te sayılır"
+    ],
+    "en": [
+     "The program that wrote the file made a mistake",
+     "The inspector counts every line twice",
+     "Relationships are records with a GlobalId too",
+     "Aggregation is counted in IFC 4.3 alone"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "IFC'de ilişkiler de (birleşme, içerme, tip, özellik) kendi GlobalId'si olan kayıtlardır; Sayılar GlobalId'li her türü sayar.",
+    "en": "In IFC, relationships (aggregation, containment, type, properties) are records with their own GlobalId too; Counts lists every kind with a GlobalId."
+   }
+  },
+  {
+   "id": "L16-05",
+   "objective": "K19.a",
+   "q": {
+    "tr": "Senaryo: bir meslektaşınız size \"bizim IFC'mizi açamıyorsun, o IFC2x3\" diyor. Aracın inceleyicisi için bu ne demektir?",
+    "en": "Scenario: a colleague tells you \"you can't open our IFC, it is IFC2x3\". What does that mean for the tool's inspector?"
+   },
+   "options": {
+    "tr": [
+     "Dosyayı önce IFC4'e çevirmeniz gerekir",
+     "IFC2x3'ü de okur; şemayı başlıktan alır",
+     "Dosya açılır ama ağaç boş görünür",
+     "IFC2x3 bir IFC sürümü değil, bir programın biçimidir"
+    ],
+    "en": [
+     "You must convert the file to IFC4 first",
+     "It reads IFC2x3 too, by the header",
+     "The file opens but the tree shows empty",
+     "IFC2x3 is not an IFC version but one program's format"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "İnceleyici IFC2x3, IFC4 ve IFC 4.3'ü okur; hangisi olduğunu FILE_SCHEMA söyler. IFC2x3, IFC'nin daha eski bir sürümüdür.",
+    "en": "The inspector reads IFC2x3, IFC4 and IFC 4.3; FILE_SCHEMA says which. IFC2x3 is an older version of IFC."
+   },
+   "scenario": true
+  },
+  {
+   "id": "L16-06",
+   "objective": "K19.b",
+   "q": {
+    "tr": "Bir duvarın GlobalId'si nasıl görünür?",
+    "en": "What does a wall's GlobalId look like?"
+   },
+   "options": {
+    "tr": [
+     "Duvarın adı ve kat numarası, örneğin \"Duvar-K0-3\"",
+     "Dosyadaki satır numarası, örneğin #145",
+     "Rakam, harf, _ ve $ ile 22 karakterlik kod",
+     "Duvarın tipinin adı, örneğin \"Tuğla 19\""
+    ],
+    "en": [
+     "The wall's name and storey number, for example \"Wall-L0-3\"",
+     "Its line number in the file, for example #145",
+     "A 22-character code of digits, letters, _ and $",
+     "The name of the wall's type, for example \"Brick 19\""
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "GlobalId, 128 bitlik bir kimliğin 22 karakterlik yazılışıdır (rakam, büyük ve küçük harf, _ ve $). #145 yalnız o dosyadaki satır numarasıdır.",
+    "en": "A GlobalId is a 128-bit identifier written in 22 characters (digits, capital and small letters, _ and $). #145 is only the line number in that file."
+   }
+  },
+  {
+   "id": "L16-07",
+   "objective": "K19.b",
+   "q": {
+    "tr": "Duvarın Özellik setleri altında Pset_WallCommon'un yanında \"tipten\" yazıyor. Bu ne demektir?",
+    "en": "Under the wall's Property sets, Pset_WallCommon says \"from the type\". What does that mean?"
+   },
+   "options": {
+    "tr": [
+     "Set tipe bağlı; o tipteki duvarlar paylaşır",
+     "Set bu duvara özgüdür, öbür duvarlarda bulunmaz",
+     "Set boştur; değerleri tipe yazılmayı bekler",
+     "Set inceleyicinin tahminidir, dosyada yoktur"
+    ],
+    "en": [
+     "Tied to the type; its walls share it",
+     "The set is this wall's own and is not on the other walls",
+     "The set is empty; its values wait to be written to the type",
+     "The set is the inspector's guess and is not in the file"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Tipe bağlı bir özellik seti o tipin bütün örneklerince paylaşılır; inceleyici onu \"tipten\" diye işaretler.",
+    "en": "A property set tied to a type is shared by all occurrences of that type; the inspector marks it \"from the type\"."
+   }
+  },
+  {
+   "id": "L16-08",
+   "objective": "K19.b",
+   "q": {
+    "tr": "Kendi dosyanızda duvarın Miktarlar bölümü \"Miktar seti yok.\" diyor, örnek dosyada ise Qto_WallBaseQuantities var. Neden?",
+    "en": "In your own file the wall's Quantities say \"No quantity sets.\", while the sample file has Qto_WallBaseQuantities. Why?"
+   },
+   "options": {
+    "tr": [
+     "Sizin duvarlarınızın boyu yoktur",
+     "Örnek dosya IFC 4.3 olduğu için miktar zorunludur",
+     "İnceleyici IFC4 dosyalarında miktar setlerini okumaz",
+     "Hangi setlerin yazılacağını dosyayı yazan seçer"
+    ],
+    "en": [
+     "Your walls have no length",
+     "The sample is IFC 4.3, so quantities are compulsory",
+     "The inspector does not read quantity sets in IFC4 files",
+     "The writer of the file chooses which sets to write"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Hangi özellik ve miktar setlerinin yazılacağı yazan programa ve ayarına bağlıdır. Aracımız mahallere miktar yazar, duvarlara yazmaz; inceleyici ikisini de okur.",
+    "en": "Which property and quantity sets are written depends on the writing program and its settings. Our tool writes quantities for rooms, not for walls; the inspector reads both."
+   }
+  },
+  {
+   "id": "L16-09",
+   "objective": "K19.b",
+   "q": {
+    "tr": "Bir kapının hangi kata ait olduğunu inceleyicide nereden okursunuz?",
+    "en": "Where in the inspector do you read which storey a door belongs to?"
+   },
+   "options": {
+    "tr": [
+     "Tip satırındaki addan",
+     "Bulunduğu yer satırından",
+     "Öznitelikler içindeki Name değerinden",
+     "Malzeme ve katman satırından"
+    ],
+    "en": [
+     "From the Type row",
+     "From the Contained in row",
+     "From the Name value under Attributes",
+     "From the Material and layer row"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Kat, içerme ilişkisiyle (IfcRelContainedInSpatialStructure) bağlanır; inceleyici onu Bulunduğu yer satırında gösterir.",
+    "en": "The storey is linked by the containment relationship (IfcRelContainedInSpatialStructure); the inspector shows it in the Contained in row."
+   }
+  },
+  {
+   "id": "L16-10",
+   "objective": "K19.b",
+   "q": {
+    "tr": "Bir duvarın 3B'de satırı \"kısmen çizildi · Boşlukları oyulmadan çizildi\" diyor. Bu ne demektir?",
+    "en": "A wall's In 3D row says \"partly drawn · Drawn without its openings cut out\". What does it mean?"
+   },
+   "options": {
+    "tr": [
+     "Dosyada bu duvarın şekli bozuktur",
+     "Duvar yanlış kata konmuştur",
+     "Duvar çizildi; boşlukları oyulmadı",
+     "Boşluklar tahmin edilerek çizildi"
+    ],
+    "en": [
+     "The wall's shape in the file is broken",
+     "The wall was put on the wrong storey",
+     "The wall is drawn; its openings are not cut",
+     "The openings were drawn where they were guessed to be"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "İnceleyici boşlukları duvardan oymaz ve bunu söyler. Tahmin etmez: okuyamadığını ya da yapmadığını adıyla yazar.",
+    "en": "The inspector does not cut openings out of a wall, and says so. It does not guess: what it cannot read or does not do, it names."
+   }
+  },
+  {
+   "id": "L16-11",
+   "objective": "K19.c",
+   "q": {
+    "tr": "Modele bir kapı ekleyip IFC'yi yeniden verdiniz. Önceki dosyadaki duvarların GlobalId'leri ne olur?",
+    "en": "You added a door to the model and exported the IFC again. What happens to the walls' GlobalIds from the earlier file?"
+   },
+   "options": {
+    "tr": [
+     "Aynı kalır; yeni kapıya yenisi verilir",
+     "Baştan yeniden üretilir, sıraları da değişir",
+     "Yalnız kapının konduğu duvarınki değişir",
+     "Hepsi kapının GlobalId'sini alır"
+    ],
+    "en": [
+     "They stay; the new door gets its own",
+     "They are made again from scratch, in a new order",
+     "Only the door's host wall gets a new one",
+     "They all take the door's GlobalId"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Aracımız GlobalId'yi projenin ve elemanın kimliğinden üretir; aynı eleman her dışa aktarımda aynı GlobalId'yi alır, yeni eleman yeni bir tane.",
+    "en": "Our tool makes the GlobalId from the project's and the element's identity; the same element gets the same GlobalId in each export, a new element a new one."
+   }
+  },
+  {
+   "id": "L16-12",
+   "objective": "K19.c",
+   "q": {
+    "tr": "GlobalId'nin bir dışa aktarımdan ötekine değişmemesi neden önemlidir?",
+    "en": "Why does it matter that a GlobalId does not change from one export to the next?"
+   },
+   "options": {
+    "tr": [
+     "Dosya böylece daha küçük ve hızlı olur",
+     "Böylece dosya başka bir programda da açılabilir",
+     "Kat yükseklikleri ve kotlar böylece korunur",
+     "Bir notu sonraki dosyada aynı elemana bağlamak için"
+    ],
+    "en": [
+     "The file gets smaller and faster that way",
+     "That way the file can be opened in other programs too",
+     "That way the storey heights and levels are kept",
+     "To tie a note to the same element in the next file"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Bir eleman için yazılan not, bildirilen sorun ya da yapılan karşılaştırma bir sonraki dosyada aynı elemanı bulabilmelidir; kalıcı kimlik bunu sağlar.",
+    "en": "A note written, an issue reported or a comparison made for an element must find the same element in the next file; a lasting identity makes that possible."
+   }
+  },
+  {
+   "id": "L16-13",
+   "objective": "K19.c",
+   "q": {
+    "tr": "İnceleyici bir duvar için \"Bu GlobalId açık projede de var.\" diyor. Projede seç'e basarsanız ne olur?",
+    "en": "The inspector says \"This GlobalId is in the open project too.\" for a wall. What happens if you press Select in the project?"
+   },
+   "options": {
+    "tr": [
+     "Dosyadaki duvar projeye ikinci bir duvar olarak eklenir",
+     "Projedeki duvar dosyadaki değerlerle güncellenir",
+     "O duvar planda seçilir; proje değişmez",
+     "İnceleyici dosyayı projenin üstüne kaydeder"
+    ],
+    "en": [
+     "The file's wall is added to the project as a second wall",
+     "The project's wall is updated from the file's values",
+     "That wall is selected; the project stays as it is",
+     "The inspector saves the file over the project"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "İnceleyici salt okunurdur: Projede seç yalnız seçimi değiştirir, geri alma geçmişine adım yazmaz.",
+    "en": "The inspector is read-only: Select in the project changes the selection, and writes no undo step."
+   }
+  },
+  {
+   "id": "L16-14",
+   "objective": "K19.c",
+   "q": {
+    "tr": "Örnek dosyanın birimi milimetre, sizinki metre. Aynı 4 m'lik duvar iki dosyada nasıl yazılır?",
+    "en": "The sample file's unit is the millimetre, yours the metre. How is the same 4 m wall written in the two files?"
+   },
+   "options": {
+    "tr": [
+     "İkisinde de 4 olarak; birim yazılmaz",
+     "Birinde 4000, ötekinde 4; birim dosyadan okunur",
+     "İkisinde de 4000 olarak; IFC hep milimetre kullanır",
+     "Birim farklıysa dosya açılmaz"
+    ],
+    "en": [
+     "As 4 in both; no unit is written",
+     "4000 in one and 4 in the other; each states its unit",
+     "As 4000 in both, because IFC always uses millimetres",
+     "A file with another unit does not open"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Her dosya projenin birim atamasında kendi birimini söyler; sayılar o birimdedir. İnceleyici Dosya sekmesinde birimleri gösterir.",
+    "en": "Each file states its own unit in the project's unit assignment; the numbers are in that unit. The inspector shows the units in the File tab."
+   }
+  },
+  {
+   "id": "L16-15",
+   "objective": "K19.c",
+   "q": {
+    "tr": "Senaryo: başka bir ekipten gelen bir dosyada alt satır \"40 çizildi · 3 kısmen · 2 çizilmedi\" diyor. En doğru yorum hangisi?",
+    "en": "Scenario: in a file from another team the bottom line says \"40 drawn · 3 partly · 2 not drawn\". Which reading is the most accurate?"
+   },
+   "options": {
+    "tr": [
+     "Dosya bozuktur; ekipten yenisini istemelisiniz",
+     "Çizilmeyen 2 eleman dosyada yoktur",
+     "İnceleyici o şekilleri yaklaşık olarak çizmiştir",
+     "Verisi okunur; şekillerini bu okuyucu çizemedi"
+    ],
+    "en": [
+     "The file is broken, and you should ask the team for a new one",
+     "The 2 elements not drawn are missing from the file",
+     "The inspector drew those shapes approximately",
+     "Their data is read; this reader could not draw their shapes"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Çizilmeyen eleman dosyada vardır; ağaçta, sayılarda ve özellikleriyle görünür. Yalnız şeklini bu okuyucu okuyamamıştır; Eksik çizilenler ve 3B'de satırı nedenini söyler.",
+    "en": "An element not drawn is in the file; it shows in the tree, the counts and with its properties. Only its shape could not be read by this reader; Not fully drawn and the In 3D row give the reason."
+   },
+   "scenario": true
+  }
+ ]
+}

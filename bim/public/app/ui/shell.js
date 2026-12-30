@@ -15,6 +15,7 @@
 import { h, $, $$ } from "./dom.js";
 import { S } from "./state.js";
 import { t } from "../i18n.js";
+import { withTerm } from "../terms.js";
 import { TOOLS } from "../tools.js";
 import { GROUPS, RAIL, register, byId, commands, search, labelOf, text, run } from "./commands.js";
 
@@ -96,7 +97,7 @@ export function railItems() {
 function railButton(r, { small = true } = {}) {
   const off = r.tool ? !C.offered().has(r.tool) : r.cmd && r.cmd.enabled ? !r.cmd.enabled() : false;
   const name = r.tool ? t("tool." + r.tool) : r.cmd.rail ? t(r.cmd.rail) : labelOf(r.cmd), desc = r.tool ? t("tip." + r.tool) : text(r.cmd.desc);
-  const attrs = { type: "button", class: "t" + (r.pri ? " pri" : ""), disabled: off, title: `${name} (${r.key}): ${desc}`, "aria-keyshortcuts": r.key.length === 1 ? r.key : null };
+  const attrs = { type: "button", class: "t" + (r.pri ? " pri" : ""), disabled: off, title: withTerm(`${name} (${r.key}): ${desc}`, r.tool ? "tool." + r.tool : r.cmd.rail || r.cmd.label), "aria-keyshortcuts": r.key.length === 1 ? r.key : null };
   if (r.tool) Object.assign(attrs, { "data-tool": r.tool, "aria-pressed": String(S.tool === r.tool), onclick: () => C.useTool(r.tool) });
   else Object.assign(attrs, { "data-cmd": r.cmd.id, onclick: () => run(r.cmd) });
   const lw = Math.max(...String(name).split(/[\s/-]+/).map(w => w.length)) > 8;   // (a long word: a size smaller, never cut)
@@ -142,7 +143,7 @@ function fillAll(grid, filter) {
 }
 function allButton(c) {
   const off = c.tool ? !C.offered().has(c.tool) : c.enabled ? !c.enabled() : false;
-  const attrs = { type: "button", class: (c.adv ? "adv" : "") + (c.tool && S.tool === c.tool ? " on" : ""), disabled: off, title: whereOf(c), onclick: () => { closeAll(); run(c); } };
+  const attrs = { type: "button", class: (c.adv ? "adv" : "") + (c.tool && S.tool === c.tool ? " on" : ""), disabled: off, title: withTerm(whereOf(c), c.label), onclick: () => { closeAll(); run(c); } };
   if (c.tool) attrs["data-tool"] = c.tool; else attrs["data-cmd"] = c.id;
   const was = c.former ? t(c.former) : "", d = [text(c.desc), was && was !== labelOf(c) ? t("shell.formerly", { name: was }) : ""].filter(Boolean).join(" · ");
   return h("button", attrs, h("span", {}, h("span", { class: "nm" }, labelOf(c)), d ? h("small", {}, d) : null), c.adv ? h("em", {}, t("shell.adv")) : null, c.key ? h("kbd", {}, c.key) : null);

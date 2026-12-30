@@ -12,6 +12,7 @@ import * as X from "../modify.js";
 import { effective } from "../views/effective.js";
 import { S, project, attempt, notify, setTemp, tempOf, openView, select } from "./state.js";
 import { t, say } from "../i18n.js";
+import { termHint } from "../terms.js";
 import { field } from "./fields.js";
 import { grp } from "./properties.js";
 
@@ -45,7 +46,7 @@ function viewBlock(p, id, { openVG, openTemplates }) {
     if (temporary && Object.keys(patch).every(k => ["scale", "detail", "style", "display"].includes(k))) { setTemp(id, { ...(tmp || {}), props: { ...((tmp && tmp.props) || {}), ...patch } }); return; }
     attempt(q => VM.setView(q, id, patch));
   };
-  const kids = [h("h3", {}, t("ui.v.view")), h("p", { class: "quiet", "data-kind": v.kind }, t("ui.v.kind." + v.kind) + (dep ? " · " + t("ui.v.dependentOf", { name: VM.view(p, v.primary).name }) : ""))];
+  const kids = [h("h3", {}, t("ui.v.view")), h("p", { class: "quiet", "data-kind": v.kind, title: termHint("ui.v.kind." + v.kind) || null }, t("ui.v.kind." + v.kind) + (dep ? " · " + t("ui.v.dependentOf", { name: VM.view(p, v.primary).name }) : ""))];
   kids.push(row(t("ui.v.name"), h("input", { type: "text", "data-key": "view-name", value: v.name, onchange: (ev) => attempt(q => VM.renameView(q, id, ev.target.value)) }), { key: "name" }));
   kids.push(h("label", { class: "row" }, h("span", { class: "lbl" }, t("ui.v.tempProps")),
     h("input", { type: "checkbox", "data-key": "temp-props", checked: temporary, onchange: (ev) => setTemp(id, { ...(tmp || {}), tempMode: ev.target.checked || undefined, props: ev.target.checked ? (tmp && tmp.props) : undefined }) })));

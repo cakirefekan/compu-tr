@@ -4,6 +4,7 @@ kind: explanation
 lang: en
 title: "Why one model has many views"
 objectives: [K10.a, K10.b, K10.c, K10.d, K10.e, K10.f, K10.g, K10.h]
+terms: [floor-plan, ceiling-plan, section, elevation, callout, drafting-view, view-3d, camera, section-box, crop-region, duplicate-view]
 minutes: 10
 tool: bim.compu.tr
 ---

@@ -4,6 +4,7 @@ kind: reference
 lang: en
 title: "Reference: material parameters, layers, room boundaries"
 objectives: [K12.d, K07.d, K12.b]
+terms: [room, room-separation, area, material, layer]
 minutes: 10
 tool: bim.compu.tr
 ---

@@ -4,6 +4,7 @@ kind: explanation
 lang: en
 title: "Why a dimension can be a rule, and why a detail is drawn rather than modelled"
 objectives: [K15.a, K15.b, K15.d, K17]
+terms: [dimension, dimension-type, witness-line, equality, dimension-lock, detail-line, filled-region, masking-region, detail-component, insulation]
 minutes: 10
 tool: bim.compu.tr
 ---

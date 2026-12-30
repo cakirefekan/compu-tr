@@ -4,6 +4,7 @@ kind: explanation
 lang: en
 title: "Why types and instances? How do they look in IFC?"
 objectives: [K12.b, K12.c, K09.a, K01.b]
+terms: [level, level-elevation, grid, project-information, family, type, instance, type-parameter, instance-parameter, wall, wall-type, layer, location-line, floor, door, window, room, formula, material, duplicate-type]
 minutes: 15
 tool: bim.compu.tr
 ---

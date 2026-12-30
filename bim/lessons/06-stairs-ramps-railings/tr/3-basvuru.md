@@ -4,6 +4,7 @@ kind: reference
 lang: tr
 title: "Başvuru: merdiven, rampa ve korkuluk parametreleri ve kuralları"
 objectives: [K06.a, K06.b, K06.c]
+terms: [stair, stair-run, landing, riser, tread, ramp, railing, sketch]
 minutes: 10
 tool: bim.compu.tr
 ---

@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "Two sheets: views placed and adjusted, a title block filled in, a revision, one PDF"
 objectives: [K18.a, K18.b]
+terms: [sheet, title-block, viewport, view-title, revision, revision-cloud, sheet-list, project-information]
 minutes: 50
 tool: bim.compu.tr
 ---

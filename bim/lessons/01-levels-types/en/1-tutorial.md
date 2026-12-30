@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "Levels, grids and types: a small two-level house shell"
 objectives: [K09.a, K09.b, K05.a, K05.b, K01.a, K01.b, K12.c, K03.a, K03.d, K02.a, K02.b, K07.a, K07.b, K07.c]
+terms: [level, level-elevation, grid, project-information, family, type, instance, type-parameter, instance-parameter, wall, wall-type, layer, location-line, floor, door, window, room, formula, material, duplicate-type]
 minutes: 60
 tool: bim.compu.tr
 ---

@@ -4,6 +4,7 @@ kind: how-to
 lang: en
 title: "Sheets: how to…"
 objectives: [K18.a, K18.b]
+terms: [sheet, title-block, viewport, view-title, revision, revision-cloud, sheet-list, project-information]
 minutes: 10
 tool: bim.compu.tr
 ---

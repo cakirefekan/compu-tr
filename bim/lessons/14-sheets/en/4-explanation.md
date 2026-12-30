@@ -4,6 +4,7 @@ kind: explanation
 lang: en
 title: "Why a sheet is a view of views"
 objectives: [K18.a, K18.b]
+terms: [sheet, title-block, viewport, view-title, revision, revision-cloud, sheet-list, project-information]
 minutes: 10
 ---
 

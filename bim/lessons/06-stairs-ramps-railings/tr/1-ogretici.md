@@ -4,15 +4,16 @@ kind: tutorial
 lang: tr
 title: "Bir merdiven, bir rampa ve korkulukları"
 objectives: [K06.a, K06.b, K06.c]
+terms: [stair, stair-run, landing, riser, tread, ramp, railing, sketch]
 minutes: 50
 tool: bim.compu.tr
 ---
 
 # Bir merdiven, bir rampa ve korkulukları
 
-Bu derste bir kattan ötekine düz bir merdiven yerleştiriyor, rıhtlarının nasıl hesaplandığına bakıyor, ona bir
-sahanlık verip yeniden kaldırıyorsunuz; sonra yarım metre yükselen ve araç önce fazla dik diye reddettiği bir rampa;
-sonra korkuluklar: ikisi merdivende, ikisi rampada, biri üst katta elle çizilip sonradan değiştirilen.
+Bu derste bir kattan ötekine düz bir merdiven (*stair*) yerleştiriyor, rıhtlarının (*riser*) nasıl hesaplandığına bakıyor, ona bir
+sahanlık (*landing*) verip yeniden kaldırıyorsunuz; sonra yarım metre yükselen ve araç önce fazla dik diye reddettiği bir rampa (*ramp*);
+sonra korkuluklar (*railing*): ikisi merdivende, ikisi rampada, biri üst katta elle çizilip sonradan değiştirilen.
 
 Ölçülere uyun: en sonda modeli dışa aktaracaksınız ve ders dosyası denetimi bu merdiveni, rampayı ve korkulukları
 arar.
@@ -32,8 +33,8 @@ cm'dedir. **Kat 0** planını gösterin.
 3. Seçin ve **Bu elemanın değerleri**'ni okuyun: **Taban seviyesi** **Kat 0**, **Tavan seviyesi** **Kat 1**; bu yüzden
    **Yükseklik** 300 cm'dir (hesaplanır, yazılmaz). **Rıht sayısı** 17, **Rıht yüksekliği** 17,65 cm'dir:
    300 / 18 = 16,7; araç, hiçbir rıht tipin **En yüksek rıht** değerinden (18 cm) yüksek olmasın diye bir sonraki tam
-   sayıyı alır. **Basamak genişliği** 28 cm, **Genişlik** 120 cm'dir.
-4. Kolu sayın: 17 rıht 16 basamak eder (Kat 1'in döşemesi son basamaktır), 16 × 28 = 448 cm. 448'i bu yüzden
+   sayıyı alır. **Basamak genişliği** (*tread*) 28 cm, **Genişlik** 120 cm'dir.
+4. Kolu (*run*) sayın: 17 rıht 16 basamak eder (Kat 1'in döşemesi son basamaktır), 16 × 28 = 448 cm. 448'i bu yüzden
    çizdiniz.
 
 Şimdi bilerek bozun:
@@ -62,7 +63,7 @@ cm'dedir. **Kat 0** planını gösterin.
    sınırda izinli; uyarı kalkar. **Uzunluk** 600 cm okur.
 4. Tipin **Sahanlıksız en çok yükselti** değeri 75 cm'dir: bundan çok yükselen bir rampa sahanlık gerektiği
    uyarısını alır.
-5. Aynı rampa, sınırıyla. **Rampa**'yı ve **Sınır çiz** kipini seçin. (600, 0) ve (720, 0)'a tıklayın: bu başlangıç
+5. Aynı rampa, sınırıyla. **Rampa**'yı ve **Sınır çiz** (*sketch*) kipini seçin. (600, 0) ve (720, 0)'a tıklayın: bu başlangıç
    kenarıdır, rampanın alt ucu, 120 cm genişlik. Sonra karşı kenara, y = 600'de herhangi bir yere tıklayın: ikinci bir
    rampa, 120 cm geniş ve 600 cm uzun, ilkinin biçiminde. Seçip **Genişlik** ve **Uzunluk** değerlerini karşılaştırın.
    Sonra **Geri al** (Ctrl+Z): dersin modelinde tek rampa var. (Aracın sınırı her zaman düz bir dikdörtgendir.)

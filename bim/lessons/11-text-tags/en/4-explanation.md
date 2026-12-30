@@ -4,6 +4,7 @@ kind: explanation
 lang: en
 title: "Why a note belongs to a view, and why a tag only shows a value"
 objectives: [K13.a, K13.c, K14.a, K14.c, K14.d]
+terms: [text-note, text-type, leader, model-text, tag, tag-all, room-tag, mark]
 minutes: 10
 tool: bim.compu.tr
 ---

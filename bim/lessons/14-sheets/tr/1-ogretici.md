@@ -4,15 +4,16 @@ kind: tutorial
 lang: tr
 title: "İki pafta: yerleştirilip ayarlanan görünümler, doldurulan antet, bir revizyon, tek PDF"
 objectives: [K18.a, K18.b]
+terms: [sheet, title-block, viewport, view-title, revision, revision-cloud, sheet-list, project-information]
 minutes: 50
 tool: bim.compu.tr
 ---
 
 # İki pafta: yerleştirilip ayarlanan görünümler, doldurulan antet, bir revizyon, tek PDF
 
-Bu derste küçük bir evi iki A3 paftaya koyarsınız. Birinci paftaya zemin kat planı gelir: kırpmasıyla doğru boya
-getirilir, kendi başlığını alır; ikinciye bir kesit ve kapı listesi. Anteti bir kez bütün proje için, bir kez de her
-pafta için doldurursunuz; bir bulutla bir revizyon ekler, bir pafta listesi yapar ve iki paftayı tek PDF olarak
+Bu derste küçük bir evi iki A3 paftaya (*sheet*) koyarsınız. Birinci paftaya zemin kat planı gelir: kırpmasıyla doğru boya
+getirilir, kendi başlığını (*view title*) alır; ikinciye bir kesit ve kapı listesi. Anteti (*title block*) bir kez bütün proje için, bir kez de her
+pafta için doldurursunuz; bir bulutla (*revision cloud*) bir revizyon (*revision*) ekler, bir pafta listesi (*sheet list*) yapar ve iki paftayı tek PDF olarak
 verirsiniz.
 
 Numaralara, adlara ve değerlere uyun: sonunda ders dosyası denetimi (adım 10) pafta listesini ve PDF'i okur.
@@ -21,7 +22,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 50 dak
 
 ## 1. Bir ev, bir kesit, bir kapı listesi
 
-1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…**: **Proje adı** `L14 Paftalar`, **Tamam**.
+1. **Dosya menüsü** › **Yeni proje**; sonra **Dosya menüsü** › **Proje bilgileri…** (*project information*): **Proje adı** `L14 Paftalar`, **Tamam**.
 2. **Kat 0** planında: **Duvar ▸ Dikdörtgen**; (0, 0), sonra (1000, 600) noktasına tıklayın. **Kapı**: alt duvara
    x ≈ 300'de bir, x ≈ 700'de bir.
 3. **Kesit**: (500, -200), sonra (500, 800): evi kesen bir kesit. Kendi sekmesinde açılır; **Kat 0** sekmesine dönün.
@@ -49,7 +50,7 @@ yazın; **Tamam**. Bu değerler projenindir, bir paftanın değil: her antet ayn
 
 ## 5. Paftalardaki görünümler
 
-1. **A101**'i açın. Proje panelinden **Kat 0**'ı paftanın üstüne sürükleyin: görünüm penceresi bıraktığınız yere konur; altında
+1. **A101**'i açın. Proje panelinden **Kat 0**'ı paftanın üstüne sürükleyin: görünüm penceresi (*viewport*) bıraktığınız yere konur; altında
    görünüm başlığı (ayrıntı numarası, ad, ölçek) ve uzatma çizgisi vardır.
 2. **A102**'yi açın. **Görünüm koy…**: **Kat 0** soluktur ve *A101 paftasında* der; her görünüm yalnız bir paftaya
    konur. Kesiti seçin; kutusu imleçle gelir; yerleştirmek için tıklayın.

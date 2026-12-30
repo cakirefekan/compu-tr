@@ -1,0 +1,417 @@
+{
+ "lesson": "25-portfolio",
+ "note": {
+  "tr": "Sorular dersin kendi sözlerimizle anlattığı portfolyo kurallarına ve aracın davranışına dayanır; yazılımsız cevaplanır. 'Senaryo' ile başlayan sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about the portfolio rules the lesson explains in our own words and how the tool behaves; they are answered without the software. Questions beginning 'Scenario' test several ideas together."
+ },
+ "questions": [
+  {
+   "id": "L25-01",
+   "objective": "K21.p",
+   "q": {
+    "tr": "Portfolyo HTML dosyası internet kapalıyken neden bütün görüntülerini gösterir?",
+    "en": "Why does the portfolio's HTML file show all its pictures with the internet switched off?"
+   },
+   "options": {
+    "tr": [
+     "Tarayıcı onları ilk açılışta indirip sakladı",
+     "Görüntüler dosyanın içinde data: adresidir",
+     "Yanındaki zip dosyasından okunurlar her seferinde",
+     "Araç onları yanına gizli bir klasöre yazdı"
+    ],
+    "en": [
+     "The browser downloaded and stored them the first time",
+     "They are inside the file as data: addresses",
+     "They are read from the zip that sits next to the file",
+     "The tool wrote them into a hidden folder beside it"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Her görüntü (paftalar ve görünümler SVG, 3B görüntü JPEG) HTML'in içine data: adresi olarak yazılır; dosya başka hiçbir şey istemez.",
+    "en": "Every picture (sheets and views as SVG, the 3D picture as JPEG) is written into the HTML as a data: address; the file asks for nothing else."
+   }
+  },
+  {
+   "id": "L25-02",
+   "objective": "K21.p",
+   "q": {
+    "tr": "Bir 3B görünüm portfolyoya nasıl girer?",
+    "en": "How does a 3D view get into the portfolio?"
+   },
+   "options": {
+    "tr": [
+     "Okuyucunun döndürebileceği bir model dosyası olarak",
+     "Aracı açan bir bağlantı olarak",
+     "Portfolyo yapılırken alınan bir görüntü olarak",
+     "Ondan çizilmiş kesitler olarak"
+    ],
+    "en": [
+     "As a model file that the reader can turn around",
+     "As a link that opens the tool",
+     "As a picture taken when the portfolio is made",
+     "As a set of sections drawn from it"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Araç 3B görünümü ekran dışında çizer ve bir görüntüsünü alır; kameralı görünüm kamerasını korur.",
+    "en": "The tool draws the 3D view off screen and keeps a picture of it; a camera view keeps its camera."
+   }
+  },
+  {
+   "id": "L25-03",
+   "objective": "K21.p",
+   "q": {
+    "tr": "Zip'te HTML ve PDF'in yanında hangi açık dosyalar bulunur?",
+    "en": "Besides the HTML and the PDF, which open files does the zip hold?"
+   },
+   "options": {
+    "tr": [
+     "IFC dosyası, paftaların PDF'i, listelerin metni",
+     "Proje dosyası ve tarayıcının kendi saklama kaydı",
+     "Her 3B görüntünün tam boy kopyası",
+     "Bir içindekiler listesi, başka değil"
+    ],
+    "en": [
+     "The IFC file, the sheets' PDF, the schedules as text",
+     "The project file and the browser's own storage record",
+     "Full-size copies of every 3D picture",
+     "A list of contents and nothing more"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Zip, okuyucunun kendi araçlarıyla açabileceği dosyaları taşır: IFC, paftaların PDF'i ve sekmeyle ayrılmış metin olarak listeler; bir içindekiler listesi de vardır.",
+    "en": "The zip carries files the reader can open with their own tools: the IFC, the sheets' PDF and the schedules as tab-separated text; there is a list of contents too."
+   }
+  },
+  {
+   "id": "L25-04",
+   "objective": "K21.p",
+   "q": {
+    "tr": "Portfolyo dosyalarından biri 25 MB'ı geçtiğinde araç ne yapar?",
+    "en": "What does the tool do when one of the portfolio's files is above 25 MB?"
+   },
+   "options": {
+    "tr": [
+     "Dosyayı yapmayı tümüyle reddeder",
+     "Görüntülerin hepsini kendisi küçültür",
+     "Yapar ve sizi uyarır",
+     "Dosyayı daha küçük parçalara böler"
+    ],
+    "en": [
+     "It refuses to make the file at all",
+     "It shrinks every picture by itself",
+     "It makes it and warns you",
+     "It splits the file into smaller parts"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "25 MB aracın kendi uyarı sınırıdır; dosya yine yapılır, uyarı daha az görünüm ya da görüntü seçmeyi önerir.",
+    "en": "25 MB is the tool's own warning limit; the file is still made, and the warning suggests fewer views or pictures."
+   }
+  },
+  {
+   "id": "L25-05",
+   "objective": "K21.p",
+   "q": {
+    "tr": "Senaryo: Aynı projeden, aynı seçimlerle ve aynı tarihte iki kez portfolyo yapıyorsunuz. Sonuç ne olur?",
+    "en": "Scenario: you make a portfolio twice from the same project, with the same choices and the same date. What happens?"
+   },
+   "options": {
+    "tr": [
+     "Bayt bayt aynı dosyalar",
+     "Her seferinde yeni kimlikli PDF'ler",
+     "Aynı HTML ama farklı bir zip dosyası",
+     "Birincinin üstüne yazılmış ikinci portfolyo"
+    ],
+    "en": [
+     "Files that are the same, byte for byte",
+     "PDFs with a new identifier each time",
+     "The same HTML but a different zip file",
+     "A second portfolio written over the first"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Aynı girdi ve tarih aynı baytları verir; PDF'in kimliği bile rastgele değil, içeriğinden çıkarılır.",
+    "en": "The same input and date give the same bytes; even the PDF's identifier is worked out from its content, not drawn at random."
+   },
+   "scenario": true
+  },
+  {
+   "id": "L25-06",
+   "objective": "K21.q",
+   "q": {
+    "tr": "Portfolyo penceresi ilk açıldığında ad, okul ve iletişim alanlarında ne yazar?",
+    "en": "When the Portfolio dialog first opens, what is in the name, school and contact fields?"
+   },
+   "options": {
+    "tr": [
+     "Proje bilgilerindeki yazarın adı ve okulu",
+     "Tarayıcının son kez hatırladığı değerler",
+     "Hiçbir şey: boşturlar",
+     "Antetteki çizenin adı ve iletişimi"
+    ],
+    "en": [
+     "The author's name from the project information",
+     "The last values the browser remembered",
+     "Nothing: they are empty",
+     "The drawn-by name and contact from the title block"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Kişisel alanlar varsayılan olarak boştur ve tarayıcıda saklanmaz; yalnız siz yazarsanız görünürler.",
+    "en": "The personal fields are empty by default and are not kept in the browser; they show only if you type them."
+   }
+  },
+  {
+   "id": "L25-07",
+   "objective": "K21.q",
+   "q": {
+    "tr": "Kişisel alanları temizle düğmesi ne yapar?",
+    "en": "What does Clear the personal fields do?"
+   },
+   "options": {
+    "tr": [
+     "Antetleri projeden tümüyle siler",
+     "Ad, okul ve iletişimi bir kerede boşaltır",
+     "Portfolyo dosyalarını bilgisayarın diskinden siler",
+     "Değerlendirme metnini boşaltır"
+    ],
+    "en": [
+     "Deletes the title blocks from the project",
+     "Empties name, school and contact at once",
+     "Deletes the portfolio files from the disk",
+     "Empties the reflection text"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Tek bir işlem üç kişisel alanı birden boşaltır; proje ve değerlendirme olduğu gibi kalır.",
+    "en": "One action empties the three personal fields at once; the project and the reflection stay as they were."
+   }
+  },
+  {
+   "id": "L25-08",
+   "objective": "K21.q",
+   "q": {
+    "tr": "Antetlerdeki kişi alanlarını boşaltma kutusu işaretliyken hangisi portfolyoya girmez?",
+    "en": "With the box that empties the title blocks' people fields ticked, which one stays out of the portfolio?"
+   },
+   "options": {
+    "tr": [
+     "Paftanın numarası",
+     "Projenin kendi adı",
+     "Revizyonun açıklaması",
+     "Kontrol edenin adı"
+    ],
+    "en": [
+     "The number of the sheet",
+     "The name of the project",
+     "The revision's description",
+     "Who checked the sheet"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Kişi alanları (çizen, kontrol eden, tasarlayan, onaylayan, yazar, müşteri, adres, kurum, revizyonu veren ve alan) boşaltılır; numara, ad ve açıklama kalır.",
+    "en": "People fields (drawn, checked, designed, approved by; author, client, address, organisation; revision issued by and to) are emptied; number, name and description stay."
+   }
+  },
+  {
+   "id": "L25-09",
+   "objective": "K21.q",
+   "q": {
+    "tr": "Portfolyo yapılırken veriniz nereye gider?",
+    "en": "Where does your data go while the portfolio is made?"
+   },
+   "options": {
+    "tr": [
+     "Bir sunucuda birleşir, sonra size döner",
+     "Yapılan portfolyoları sayan bir sayaca",
+     "Eğitmenin klasörüne bir kopya olarak",
+     "Hiçbir yere: dosyalar bu bilgisayarda oluşur"
+    ],
+    "en": [
+     "To a server that joins them, then back to you",
+     "To a counter of portfolios made",
+     "A copy goes to the teacher's folder",
+     "Nowhere: the files are made on this computer"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Portfolyo tarayıcıda, sizin bilgisayarınızda yapılır; hiçbir şey yüklenmez, hiçbir şey sayılmaz.",
+    "en": "The portfolio is made in the browser, on your computer; nothing is uploaded and nothing is counted."
+   }
+  },
+  {
+   "id": "L25-10",
+   "objective": "K21.q",
+   "q": {
+    "tr": "Senaryo: Bir arkadaşınız antette adının kalmasını istemiyor, siz de kapakta okulunuzu göstermek istiyorsunuz. Ne yaparsınız?",
+    "en": "Scenario: a friend does not want their name left in a title block, and you want your school on the cover. What do you do?"
+   },
+   "options": {
+    "tr": [
+     "Kutuyu kaldırır, okulu antete yazarım",
+     "Kutuyu işaretli bırakır, okulu Okul alanına yazarım",
+     "Kutuyu kaldırır, arkadaşın adını elle silerim",
+     "Okulu değerlendirme metnine yazarım"
+    ],
+    "en": [
+     "Untick the box; type the school in the title block",
+     "Keep the box ticked; type the school in School",
+     "Untick the box; delete the friend's name by hand",
+     "Put the school in the reflection text"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Kutu işaretliyken antetlerin kişi alanları boşalır; Okul alanına yazdığınız yalnız kapakta görünür.",
+    "en": "With the box ticked the title blocks' people fields are emptied; what you type in School shows on the cover only."
+   },
+   "scenario": true
+  },
+  {
+   "id": "L25-11",
+   "objective": "K21.r",
+   "q": {
+    "tr": "Portfolyonun kapağındaki not ne der?",
+    "en": "What does the note on the portfolio's cover say?"
+   },
+   "options": {
+    "tr": [
+     "Bir eğitim aracında yapıldığını",
+     "Sizi bir sertifikaya hazırladığını",
+     "Bir standarda göre onaylandığını",
+     "Bir uzmanın denetlediğini"
+    ],
+    "en": [
+     "That it was made in a learning tool",
+     "That it prepares you for a certificate",
+     "That it was approved against a standard",
+     "That an expert checked it"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Kapak dürüsttür: iş tarayıcıda çalışan bir eğitim aracında yapıldı; bir sertifika değildir.",
+    "en": "The cover is honest: the work was made in a learning tool that runs in the browser; it is not a certificate."
+   }
+  },
+  {
+   "id": "L25-12",
+   "objective": "K21.r",
+   "q": {
+    "tr": "Değişiklik geçmişinin özeti neden kanıt sayılır?",
+    "en": "Why does the summary of the change history count as evidence?"
+   },
+   "options": {
+    "tr": [
+     "Çizimin renklerini değiştirmeyi kolaylaştırır",
+     "Portfolyo dosyasını küçültür",
+     "İşi değişirken gösterir",
+     "Modeli başka bir biçime çevirir"
+    ],
+    "en": [
+     "It makes the drawing's colours easier to change",
+     "It makes the portfolio file smaller",
+     "It shows the work as it changed",
+     "It turns the model into another format"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Adımlar, girilen revizyonlar ve paftaların durum kaydı işin nasıl geliştiğini gösterir; bitmiş bir çizim bunu göstermez.",
+    "en": "The steps, the revisions entered and the sheets' journal show how the work grew; a finished drawing does not."
+   }
+  },
+  {
+   "id": "L25-13",
+   "objective": "K21.r",
+   "q": {
+    "tr": "Bitirme görevinin denetimi portfolyoda ne verir?",
+    "en": "What does the capstone brief's check give in the portfolio?"
+   },
+   "options": {
+    "tr": [
+     "Yüz üzerinden bir not ve bir düzey",
+     "Neyin geçip neyin henüz geçmediğinin kanıtı",
+     "Görev için IDS ile yazılmış bir rapor",
+     "Aracın işin ne kadar iyi olduğuna dair yargısı"
+    ],
+    "en": [
+     "A mark out of a hundred and a level",
+     "Evidence of what passes and what does not yet",
+     "A report written in IDS for the brief",
+     "A judgement on how good the work is, by the tool"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Denetim aracın kendi denetimleriyle kanıt toplar, not vermez; niteliği bir kişi rubrikle değerlendirir. IDS ile denetim sonra gelecek.",
+    "en": "The check collects evidence with the tool's own checks and gives no mark; a person judges quality with a rubric. Checking with IDS comes later."
+   }
+  },
+  {
+   "id": "L25-14",
+   "objective": "K21.r",
+   "q": {
+    "tr": "IFC dosyası portfolyoda neden işe yarar?",
+    "en": "Why is the IFC file useful in a portfolio?"
+   },
+   "options": {
+    "tr": [
+     "BIM verisini paylaşmak için açık uluslararası bir standarttır",
+     "Portfolyodaki her görüntünün daha küçük bir kopyasıdır",
+     "Kişisel alanları kimse okuyamasın diye şifreler",
+     "Bütün portfolyoyu bir sertifikaya çevirir"
+    ],
+    "en": [
+     "It is an open international standard for sharing BIM data",
+     "It is a smaller copy of every picture in the portfolio",
+     "It encrypts the personal fields so nobody can read them",
+     "It turns the whole portfolio into a certificate"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Okuyucu modeli bu aracı hiç kullanmadan kendi araçlarıyla okuyabilir; görüntüler rötuşlanabilir, dosyalar açılır.",
+    "en": "The reader can read the model with their own tools without ever using this tool; pictures can be retouched, files can be opened."
+   }
+  },
+  {
+   "id": "L25-15",
+   "objective": "K21.r",
+   "q": {
+    "tr": "Senaryo: Bir işveren portfolyonuzu görünce sizi deneyimli bir uzman sanıyor. Dürüst cevap hangisidir?",
+    "en": "Scenario: an employer sees your portfolio and takes you for an experienced expert. Which answer is honest?"
+   },
+   "options": {
+    "tr": [
+     "Portfolyo şimdiden uzman olduğumu kanıtlar",
+     "Bu aracın verdiği düzey uzmanlıkla aynıdır",
+     "Bir temel ve kanıtı; uzmanlık yıllar ister",
+     "Görevin denetimi geçti, demek ki uzmanım"
+    ],
+    "en": [
+     "The portfolio proves that I am already an expert",
+     "The level this tool gives is the same as expertise",
+     "A foundation and its evidence; expertise takes years",
+     "The brief's check passed, so I am an expert"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Yol temel ve kanıt verir, uzmanlığın yerini tutmaz; ekip, sözleşme ve sorumluluk tarayıcıda öğretilemez.",
+    "en": "The path gives a foundation and its evidence, not expertise; team work, contracts and responsibility cannot be taught in a browser."
+   },
+   "scenario": true
+  }
+ ]
+}

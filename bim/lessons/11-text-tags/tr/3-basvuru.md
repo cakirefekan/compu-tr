@@ -4,6 +4,7 @@ kind: reference
 lang: tr
 title: "Başvuru: yazı, yazı tipleri, oklar, model yazısı, etiketler"
 objectives: [K13.a, K13.b, K13.c, K13.d, K13.e, K14.a, K14.b, K14.c, K14.d]
+terms: [text-note, text-type, leader, model-text, tag, tag-all, room-tag, mark]
 minutes: 10
 tool: bim.compu.tr
 ---

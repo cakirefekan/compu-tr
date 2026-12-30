@@ -4,6 +4,7 @@ kind: tutorial
 lang: tr
 title: "Görünümler: planlar, tavan planları, kesitler, görünüşler, ayrıntılar, çizim, 3B, kameralar, kırpma, kopyalar"
 objectives: [K10.a, K10.b, K10.c, K10.d, K10.e, K10.f, K10.g, K10.h]
+terms: [floor-plan, ceiling-plan, section, elevation, callout, drafting-view, view-3d, camera, section-box, crop-region, duplicate-view]
 minutes: 60
 tool: bim.compu.tr
 ---
@@ -11,16 +12,16 @@ tool: bim.compu.tr
 # Görünümler: planlar, tavan planları, kesitler, görünüşler, ayrıntılar, çizim, 3B, kameralar, kırpma, kopyalar
 
 Model tektir; çizimleri çoktur. Bu derste ders 01'in evine aracın her görünüm türünden bakıyorsunuz: kat ve tavan
-planları, bir kesit ve bir görünüş, bir ayrıntı çerçevesi, bir çizim görünümü ve ona bir başvuru, kesit kutulu 3B
-görünüm, bir kamera, kırpılmış bir plan ve üç tür kopya. Sonunda görünümleri tek bir PDF olarak dışa aktarıyorsunuz.
+planları, bir kesit (*section*) ve bir görünüş (*elevation*), bir ayrıntı çerçevesi (*callout*), bir çizim görünümü (*drafting view*) ve ona bir başvuru, kesit kutulu (*section box*) 3B
+görünüm (*3D view*), bir kamera (*camera*), kırpılmış (*crop region*) bir plan ve üç tür kopya. Sonunda görünümleri tek bir PDF olarak dışa aktarıyorsunuz.
 
 Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi ve ders 01'de kaydettiğiniz proje (`L01 House`). Süre: yaklaşık
 60 dakika.
 
 ## 1. Projenin zaten olan görünümleri
 
-1. Ders 01'in dosyasını **Dosya menüsü** › **Dosyadan aç…** ile açın. Proje panelinde görünümler türlerine göre listelenir: **Kat planları** (Kat 0,
-   Kat 1), **Tavan planları** (Kat 0 (tavan), Kat 1 (tavan)), **Görünüşler** (Kuzey, Güney, Doğu, Batı) ve **3B**.
+1. Ders 01'in dosyasını **Dosya menüsü** › **Dosyadan aç…** ile açın. Proje panelinde görünümler türlerine göre listelenir: **Kat planları** (*floor plan*) (Kat 0,
+   Kat 1), **Tavan planları** (*reflected ceiling plan*) (Kat 0 (tavan), Kat 1 (tavan)), **Görünüşler** (Kuzey, Güney, Doğu, Batı) ve **3B**.
    Parapet kat seviyesinin planı yoktur: ders 01'de onun **Planı var** kutusunu kaldırmıştınız.
 2. Bir görünüme tıklayın: çizimin üstünde bir sekme olarak açılır. Hiçbir şey seçili değilken özellikler paneli
    görünümün kendi özelliklerini gösterir: ölçeği (1:100), ayrıntı düzeyi, biçemi ve planlarda görünüm aralığı.
@@ -127,4 +128,4 @@ PDF'i açın ve denetleyin:
 - Çizim görünümünde model yoktur.
 - Kesit kutusu 3B görünümü keser; kamera bir göz noktasından bir hedefe bakar.
 - Kırpma bir görünümün çizdiğini sınırlar; açıklama kırpması notları parça parça değil bütün olarak düşürür.
-- Çoğalt bir görünümü notsuz, notlarıyla ya da üst görünümünü izleyen bir bağlı olarak kopyalar.
+- Çoğalt (*duplicate view*) bir görünümü notsuz, notlarıyla ya da üst görünümünü izleyen bir bağlı olarak kopyalar.

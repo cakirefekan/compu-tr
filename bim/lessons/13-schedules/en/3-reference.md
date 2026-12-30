@@ -4,6 +4,7 @@ kind: reference
 lang: en
 title: "Reference: schedule fields, filters, sorting and grouping, editing, export"
 objectives: [K16.a, K16.b, K16.c]
+terms: [schedule, field, filter, sort-group, itemize, grand-total, cell]
 minutes: 10
 tool: bim.compu.tr
 ---

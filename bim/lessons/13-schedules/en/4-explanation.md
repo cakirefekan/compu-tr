@@ -4,6 +4,7 @@ kind: explanation
 lang: en
 title: "Why a schedule is a view of the model, not a table you keep"
 objectives: [K16.a, K16.b, K16.c]
+terms: [schedule, field, filter, sort-group, itemize, grand-total, cell]
 minutes: 10
 tool: bim.compu.tr
 ---

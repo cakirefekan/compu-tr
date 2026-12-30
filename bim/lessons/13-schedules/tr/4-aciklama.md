@@ -4,6 +4,7 @@ kind: explanation
 lang: tr
 title: "Bir liste neden tuttuğunuz bir tablo değil, modelin bir görünüşüdür"
 objectives: [K16.a, K16.b, K16.c]
+terms: [schedule, field, filter, sort-group, itemize, grand-total, cell]
 minutes: 10
 tool: bim.compu.tr
 ---

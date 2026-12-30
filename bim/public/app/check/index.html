@@ -27,13 +27,17 @@
 <label class="pick-lesson"><span id="lessonLbl"></span> <select id="lesson"></select></label>
 <label class="drop" id="drop"><span id="pick"></span><br><input type="file" id="file" accept=".ifc"></label>
 <p id="head"></p>
+<p id="evidence" class="note"></p>
 <ul id="out"></ul>
 <p class="note" id="note"></p>
 <script type="module">
 import { LESSONS, lessonById, isPdf } from "./lessons.js";
+import { evidence } from "./checks-capstone.js";
 const S = {
-  tr: { title: "Ders dosyası denetimi", lessonLbl: "Ders:", lesson: "Ders", intro: "Dersi seçin; dersin görevinde araçtan dışa aktardığınız dosyayı (IFC4, bir listenin metin dosyası ya da paftaların PDF'i) seçin ya da buraya bırakın.", pick: "Bir dosya seçin (.ifc, .txt ya da .pdf)", note: "Dosya bilgisayarınızdan çıkmaz: denetim bu sayfada, tarayıcınızda çalışır. Uyarılar (!) görevi geçmenize engel değildir.", ok: "Model görevle uyuşuyor.", bad: "Bazı şeyler henüz uyuşmuyor:", other: "EN" },
-  en: { title: "Lesson file check", lessonLbl: "Lesson:", lesson: "Lesson", intro: "Choose the lesson, then choose or drop the file you exported from the tool in its task (IFC4, a schedule's text file, or the sheets' PDF).", pick: "Choose a file (.ifc, .txt or .pdf)", note: "The file does not leave your computer: the check runs on this page, in your browser. Warnings (!) do not stop you passing the task.", ok: "The model matches the task.", bad: "Some things do not match yet:", other: "TR" },
+  tr: { title: "Ders dosyası denetimi", lessonLbl: "Ders:", lesson: "Ders", intro: "Dersi seçin; dersin görevinde araçtan dışa aktardığınız dosyayı (IFC4, bir listenin metin dosyası ya da paftaların PDF'i) seçin ya da buraya bırakın.", pick: "Bir dosya seçin (.ifc, .txt ya da .pdf)", note: "Dosya bilgisayarınızdan çıkmaz: denetim bu sayfada, tarayıcınızda çalışır. Uyarılar (!) görevi geçmenize engel değildir.", ok: "Model görevle uyuşuyor.", bad: "Bazı şeyler henüz uyuşmuyor:", other: "EN",
+    introMulti: "Bitirme projesi: teslim paketinin bütün dosyalarını birlikte seçin ya da bırakın (proje dosyası ve ara kayıtlar .json, IFC4, paftaların PDF'i, listelerin metinleri, portfolyo sayfası .html).", pickMulti: "Paketin dosyalarını seçin (birden çok dosya)", evidence: "Otomatik kanıt tamam. Bu bir not değildir: rubriğin değerlendiricinin baktığı satırları ayrıca okunur.", noEvidence: "Otomatik kanıt henüz tamam değil." },
+  en: { title: "Lesson file check", lessonLbl: "Lesson:", lesson: "Lesson", intro: "Choose the lesson, then choose or drop the file you exported from the tool in its task (IFC4, a schedule's text file, or the sheets' PDF).", pick: "Choose a file (.ifc, .txt or .pdf)", note: "The file does not leave your computer: the check runs on this page, in your browser. Warnings (!) do not stop you passing the task.", ok: "The model matches the task.", bad: "Some things do not match yet:", other: "TR",
+    introMulti: "Capstone: choose or drop all the files of the delivery package together (the project file and interim saves .json, IFC4, the sheets' PDF, the schedules' texts, the portfolio page .html).", pickMulti: "Choose the package's files (several files)", evidence: "Automatic evidence complete. This is not a grade: the rubric's rows a reviewer judges are read separately.", noEvidence: "Automatic evidence not complete yet." },
 };
 const q = new URLSearchParams(location.search);
 let lang = q.get("lang") === "en" ? "en" : "tr", lesson = lessonById(q.get("lesson") || "") || LESSONS[0], last = null, text = null;
@@ -42,14 +46,18 @@ function show() {
   const s = S[lang];
   document.documentElement.lang = lang;
   for (const k of ["title", "intro", "pick", "note", "lessonLbl"]) $(k).textContent = s[k];
+  if (lesson.multi) { $("intro").textContent = s.introMulti; $("pick").textContent = s.pickMulti; }
   $("lang").textContent = s.other;
   $("file").accept = lesson.accept || ".ifc";
+  $("file").multiple = !!lesson.multi;
   $("lesson").replaceChildren(...LESSONS.map(l => { const o = document.createElement("option"); o.value = l.id; o.textContent = s.lesson + " " + l.n + ": " + l.name[lang]; o.selected = l === lesson; return o; }));
   document.title = s.title + " · " + s.lesson + " " + lesson.n + " · bim.compu.tr";
   $("out").replaceChildren();
-  $("head").textContent = "";
+  $("head").textContent = ""; $("evidence").textContent = "";
   if (!last) return;
   $("head").textContent = last.ok ? s.ok : s.bad;
+  // (lesson 18: the route "automatic evidence only" ends in a badge, never in a grade)
+  if (lesson.multi) { const e = evidence(last); $("evidence").textContent = e.complete ? s.evidence : s.noEvidence; $("evidence").dataset.complete = e.complete ? "1" : "0"; }
   for (const r of last.results) { const li = document.createElement("li"); li.className = r.severity; li.dataset.check = r.id; li.textContent = r.msg[lang]; $("out").append(li); }
 }
 // text is the file's text, or its bytes when it is a PDF; a lesson's check may answer with a Promise (a PDF)
@@ -58,23 +66,27 @@ let turn = 0;
 function check() {
   if (text == null) return last;
   const mine = ++turn;
-  let r; try { r = lesson.check(text); } catch (e) { r = failed(e); }
+  let r; try { r = Array.isArray(text) ? lesson.checkFiles(text) : lesson.check(text); } catch (e) { r = failed(e); }
   if (r && typeof r.then === "function") return r.then((x) => x, failed).then((x) => { if (mine === turn) { last = x; show(); } return x; });
   last = r; show(); return last;
 }
 async function run(f) { const b = new Uint8Array(await f.arrayBuffer()); text = isPdf(b) ? b : new TextDecoder("utf-8").decode(b); return check(); }
+// several files (lesson 18's package): read here, checked together; nothing is sent anywhere
+async function runAll(fs) { text = await Promise.all([...fs].map(async f => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) }))); return check(); }
 $("lang").onclick = () => { lang = lang === "tr" ? "en" : "tr"; show(); };
-$("lesson").onchange = (e) => { lesson = lessonById(e.target.value) || LESSONS[0]; last = null; check(); show(); };
-$("file").onchange = (e) => e.target.files[0] && run(e.target.files[0]);
+$("lesson").onchange = (e) => { const was = lesson; lesson = lessonById(e.target.value) || LESSONS[0]; last = null; if (!!was.multi !== !!lesson.multi) text = null; check(); show(); };
+$("file").onchange = (e) => e.target.files.length && (lesson.multi ? runAll(e.target.files) : run(e.target.files[0]));
 const d = $("drop");
 d.ondragover = (e) => { e.preventDefault(); d.classList.add("on"); };
 d.ondragleave = () => d.classList.remove("on");
-d.ondrop = (e) => { e.preventDefault(); d.classList.remove("on"); const f = e.dataTransfer.files[0]; if (f) run(f); };
+d.ondrop = (e) => { e.preventDefault(); d.classList.remove("on"); const fs = e.dataTransfer.files; if (fs.length) lesson.multi ? runAll(fs) : run(fs[0]); };
 show();
 // for the browser check (bim/tests/bench/checkpage.mjs): check a text as if it were dropped
 window.checkText = (t) => { text = t; return check(); };
 // the same for a file's bytes (a PDF): a Promise of the result
 window.checkBytes = async (b) => { const u = Uint8Array.from(b); text = isPdf(u) ? u : new TextDecoder("utf-8").decode(u); return await check(); };
+// lesson 18: a package, [{name, bytes: [numbers]}], as if its files were dropped together
+window.checkFiles = async (list) => { text = list.map(f => ({ name: f.name, bytes: Uint8Array.from(f.bytes) })); return await check(); };
 document.documentElement.dataset.ready = "1";
 </script>
 </body>

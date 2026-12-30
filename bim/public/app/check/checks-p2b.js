@@ -261,5 +261,5 @@ export function checkLessonP2b(input, expect) {
 // the check page's entries for these lessons (lessons.js adds them to its list): accept, the files the page takes
 export const LESSONS_P2B = [
   { id: "14-sheets", n: "14", accept: ".txt,.csv,.pdf", name: { tr: "Paftalar (pafta listesi TXT ve PDF)", en: "Sheets (sheet list TXT and PDF)" } },
-  { id: "15-capstone", n: "15", accept: ".ifc,.txt,.csv,.pdf", name: { tr: "Bitirme projesi (IFC, TXT, PDF)", en: "Capstone (IFC, TXT, PDF)" } },
+  { id: "15-capstone", n: "15", accept: ".ifc,.txt,.csv,.pdf", name: { tr: "Düzey 1 son görevi (IFC, TXT, PDF)", en: "Level 1 final task (IFC, TXT, PDF)" } },
 ];

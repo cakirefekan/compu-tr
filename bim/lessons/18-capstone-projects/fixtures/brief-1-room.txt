@@ -1,0 +1,4 @@
+"Number"	"Name"	"Area"
+"01"	"Living room"	"45.34 m²"
+"02"	"Bedroom"	"14.71 m²"
+"03"	"Bathroom"	"14.71 m²"

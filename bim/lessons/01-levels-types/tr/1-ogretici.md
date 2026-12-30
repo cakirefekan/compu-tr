@@ -4,16 +4,17 @@ kind: tutorial
 lang: tr
 title: "Kotlar, akslar ve tipler: iki seviyeli küçük bir ev kabuğu"
 objectives: [K09.a, K09.b, K05.a, K05.b, K01.a, K01.b, K12.c, K03.a, K03.d, K02.a, K02.b, K07.a, K07.b, K07.c]
+terms: [level, level-elevation, grid, project-information, family, type, instance, type-parameter, instance-parameter, wall, wall-type, layer, location-line, floor, door, window, room, formula, material, duplicate-type]
 minutes: 60
 tool: bim.compu.tr
 ---
 
 # Kotlar, akslar ve tipler: iki seviyeli küçük bir ev kabuğu
 
-Bu derste bim.compu.tr'de 8 × 6 metrelik, tek odalı küçük bir ev kabuğu kuracaksınız: iki kat seviyesi, dört aks,
-katmanlı bir dış duvar tipi, dört duvar, bir döşeme, bir kapı, bir pencere ve bir oda. Sonra **bir tipi** değiştirip
-dört duvarın birden değiştiğini, **bir örneği** değiştirip yalnız bir duvarın değiştiğini göreceksiniz. En sonda bir
-formül yazacaksınız.
+Bu derste bim.compu.tr'de 8 × 6 metrelik, tek odalı küçük bir ev kabuğu kuracaksınız: iki kat seviyesi (*level*), dört aks (*grid line*),
+katmanlı (*layer*) bir dış duvar tipi (*wall type*), dört duvar (*wall*), bir döşeme (*floor*), bir kapı (*door*), bir pencere (*window*) ve bir oda. Sonra **bir tipi** (*type*) değiştirip
+dört duvarın birden değiştiğini, **bir örneği** (*instance*) değiştirip yalnız bir duvarın değiştiğini göreceksiniz. En sonda bir
+formül (*formula*) yazacaksınız.
 
 Ders boyunca aynı ölçüleri kullanın: en sonda modeli dışa aktaracaksınız ve ders dosyası denetimi dosyayı bu
 ölçülerle karşılaştırır.
@@ -23,7 +24,7 @@ Gereken: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık bir saat.
 ## 1. Yeni proje ve birimler
 
 1. **Dosya menüsü**'nde (üstte proje adına tıklayın) **Yeni proje** ile yeni bir proje açın. Aynı menüde
-   **Proje bilgileri…**: **Proje adı**'nı `L01 Ev` yapın.
+   **Proje bilgileri…** (*project information*): **Proje adı**'nı `L01 Ev` yapın.
 2. **Uzunluk birimi**'ni **cm** yapın. Birim yalnız gösterimi ve giriş biçimini değiştirir; araç ölçüleri içeride hep
    aynı biçimde saklar.
 
@@ -33,7 +34,7 @@ Yeni bir projede iki seviye hazır gelir: **Kat 0** (±0) ve **Kat 1** (+300 cm)
 
 1. **Dosya menüsü**'nde (üstte proje adına tıklayın) **Katlar ve akslar…**'ı açın (ya da Proje panelinin altındaki
    **Katlar ve akslar…**'ı).
-2. **Kat 0** ve **Kat 1**'in **Kot**'larını okuyun: 0 ve 300.
+2. **Kat 0** ve **Kat 1**'in **Kot**'larını (*elevation*) okuyun: 0 ve 300.
 3. **Kat seviyesi ekle**. Yeni bir satır çıkar; onda **Ad**'ı `Parapet`, **Kot**'u `360` yapın, **Bina katı** ve
    **Planı var** kutularını **kapatın**. Bu bir referans seviyesidir: elemanlar ona bağlanabilir, ama kendi kat planı
    yoktur ve IFC'ye kat olarak yazılmaz. **Kapat**.
@@ -54,17 +55,17 @@ Akslar bütün planlarda görünür.
 
 ## 4. Bir duvar tipi: çoğaltmak ve katmanlar
 
-Duvar çizmeden önce tipini hazırlayın. Tip, bir ailenin adlandırılmış bir çeşididir; aynı tipteki bütün duvarlar
-tipin değerlerini paylaşır.
+Duvar çizmeden önce tipini hazırlayın. Tip, bir ailenin (*family*) adlandırılmış bir çeşididir; aynı tipteki bütün duvarlar
+tipin değerlerini (*type parameter*) paylaşır.
 
 1. Proje panelinde **Aileler ve tipler** altında **Duvar**'ı açın: **Duvar** ailesinin **Tuğla 19 + sıva 2+2** tipi
    vardır. Yanındaki **…** düğmesine basın: **Tip düzenleyici** açılır.
-2. **Çoğalt**, **Yeni tipin adı** olarak `L01-EXT` yazın, **Tamam**. (Ad dile bağlı olmasın diye bir koddur; dosya
+2. **Çoğalt** (*duplicate type*), **Yeni tipin adı** olarak `L01-EXT` yazın, **Tamam**. (Ad dile bağlı olmasın diye bir koddur; dosya
    denetimi bu adı arar.)
 3. **Katmanlar** sekmesinde katman tablosunu dıştan içe şöyle yapın (ilk sıva katmanını değiştirin, yalıtım için
    **Katman ekle** ve onu **Yukarı** / **Aşağı** ile yerine taşıyın):
 
-   | # | İşlev | Malzeme | Kalınlık | Çekirdek |
+   | # | İşlev | Malzeme (*material*) | Kalınlık | Çekirdek |
    |---|---|---|---|---|
    | 1 | Kaplama 2 | Sıva | 3 cm | |
    | 2 | Isı / hava | Yalıtım | 5 cm | |
@@ -86,13 +87,13 @@ geri alın.
 
 1. **Kat 0** planında sol raydan **Duvar**'ı, **Çizgi** kipini ve çizimin altındaki araç seçeneklerinde **Tip** seçicide **Duvar:
    L01-EXT**'i seçin. Yeni duvarın **Alt seviye**'si planın seviyesi, **Üst seviye**'si bir üstteki seviyedir (Kat 1);
-   **Konum çizgisi** *Duvar ortası*'dır.
+   **Konum çizgisi** (*location line*) *Duvar ortası*'dır.
 2. Aks kesişimlerine planda gördüğünüz gibi **saat yönünde** tıklayın: A/1 → B/1 → B/2 → A/2 → A/1. Her tıklama
    sonraki duvarı son noktadan başlatır; ilk noktaya yeniden tıklamak zinciri kapatır. Dört duvar olur; köşeler
    birleşir. Neden saat yönü: araç duvarın dış yüzünü çizdiğiniz yönün soluna koyar; saat yönünde çizilen duvarların
    dış katmanları (3 cm sıva ve yalıtım) dışarıda kalır.
 3. Bir duvarı seçin. Özellikler panelinde iki ayrı blok görürsünüz: **Tipin değerleri** (burada değişmez; "Bu tipte
-   eleman: 4" yazar) ve **Bu elemanın değerleri** (yalnız bu duvar). **Serbest yükseklik** 300 cm'dir ve yazılamaz,
+   eleman: 4" yazar) ve **Bu elemanın değerleri** (*instance parameter*) (yalnız bu duvar). **Serbest yükseklik** 300 cm'dir ve yazılamaz,
    çünkü üst seviye verilmiştir: yükseklik Kat 1'in kotundan çıkar.
 
 Konum çizgisini değiştirip görün: bir duvarı seçip **Konum çizgisi**'ni *Dış bitmiş yüz* yapın. Çizilen çizgi yerinde
@@ -119,7 +120,7 @@ kalır, duvar ona göre kayar. Sonra *Duvar ortası*'na geri alın.
 
 ## 8. Oda
 
-1. Odayı yerleştirmek için sol raydan **Mahal**'i seçin, duvarların içine tıklayın. Mahal, çevresindeki onu
+1. Odayı yerleştirmek için sol raydan **Mahal**'i (*room*) seçin, duvarların içine tıklayın. Mahal, çevresindeki onu
    sınırlayan elemanlardan (burada dört duvar) kendi sınırını bulur.
 2. **Ad**'ı `Salon` yapın; **Numara** zaten `1`'dir.
 3. **Alan**'ı okuyun: yaklaşık **44,02 m²**. Duvarlar akslara ortalarından oturduğu için iç bitmiş yüzleri arası

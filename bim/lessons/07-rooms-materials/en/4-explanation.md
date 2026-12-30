@@ -4,6 +4,7 @@ kind: explanation
 lang: en
 title: "Why a material sits on a type, and why a room can end at a line"
 objectives: [K12.d, K07.d, K12.b]
+terms: [room, room-separation, area, material, layer]
 minutes: 10
 tool: bim.compu.tr
 ---

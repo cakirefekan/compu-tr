@@ -13,12 +13,14 @@ import * as SM from "../sheets/model.js";
 import * as RV from "../sheets/revisions.js";
 import * as TB from "../sheets/titleblock.js";
 import * as INFO from "../sheets/info.js";
+import * as ST from "../sheets/states.js";
 import { sheetDrawing, sheetUnderlay, titleGeometry } from "../sheets/render.js";
 import { S, project, attempt, notify, select, emit, openView, openSheet, activate, deactivate } from "./state.js";
 import { registerHandles } from "../tools.js";
 const SCALES = [1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000];   // (as ui/views.js)
 import { ring } from "../views/pane.js";
 import { t, say, lang } from "../i18n.js";
+import { termHint } from "../terms.js";
 import { grp } from "./properties.js";
 
 let pane = null, placing = null, hover = null, editor = null;
@@ -169,13 +171,17 @@ export function sheetProps(root, D) {
   const set = (patch) => attempt(q => SM.setSheet(q, sh.id, patch));
   // (tasarim.md §2: a lead line; the sheet's number, name and paper; Title block information…, Download PDF; the
   // title block's other values and the revisions on the sheet in closed groups)
-  const kids = [h("p", { class: "lead" }, t("ctx.sh.lead")), h("h3", { class: "cap" }, t("cat.sheet") + " " + sh.number)];
+  const kids = [h("p", { class: "lead" }, t("ctx.sh.lead")), h("h3", { class: "cap", title: termHint("cat.sheet") || null }, t("cat.sheet") + " " + sh.number)];
   kids.push(row(t("tb.f.number"), text("sheet-number", sh.number, (v) => set({ number: v })), "sheet-number"), row(t("tb.f.name"), text("sheet-name", sh.name, (v) => set({ name: v })), "sheet-name"));
   // the title block: a type of the loaded title block families, or none
   const fams = p.families.filter(f => f.category === "titleblock"), tb = SM.titleblockOf(p, sh.id);
   kids.push(row(t("cat.titleblock"), h("select", { "data-key": "sheet-titleblock", onchange: (e) => attempt(q => SM.setTitleblock(q, sh.id, e.target.value || null)) },
     h("option", { value: "", selected: !tb }, t("ui.sh.none")), fams.flatMap(f => f.types.map(ty => h("option", { value: ty.id, selected: tb && tb.type === ty.id }, say(f.name) + ": " + say(ty.name))))), "sheet-titleblock"));
   kids.push(h("div", { class: "actions sheet-acts" }, btn("project-info-props", "shell.cmd.info", () => D.projectInfo()), h("button", { type: "button", class: "btn primary", "data-act": "sheet-pdf-props", onclick: () => D.sheetPdf() }, t("shell.cmd.sheetPdf"))));
+  // (lesson 17: the sheet's information container state, read only here; moves in the Sheet states dialog)
+  const st = ST.stateOf(p, sh.id);
+  kids.push(row(t("ui.st.inProps"), h("span", { class: "st-chip st-" + st, "data-key": "sheet-state-value" }, t("st." + st)), "sheet-state"),
+    h("div", { class: "actions" }, btn("sheet-states-props", "ui.st.open", () => D.states())));
   const vals = [];
   for (const k of ["drawnBy", "checkedBy", "designedBy", "approvedBy", "issueDate"]) vals.push(row(t("tb.f." + k), text("sheet-" + k, sh.values[k], (v) => set({ [k]: v })), "sheet-" + k));
   vals.push(row(t("tb.f.scale"), text("sheet-scale", SM.sheetScale(p, S.ev, sh.id), () => {}, true), "sheet-scale"),
@@ -202,7 +208,7 @@ export function sheetSelBlock(els) {
     const v = VM.view(p, e.geom.placed), b = SM.viewportBox(p, S.ev, e.id), pinned = !!e.pinned;
     const sc = VM.source(p, v).scale, opts = SCALES.includes(sc) ? SCALES : [...SCALES, sc].sort((x, y) => x - y);
     const mm = (k, val, on) => h("input", { type: "text", class: "short", "data-key": k, value: String(Math.round(val * 10) / 10).replace(".", lang() === "tr" ? "," : "."), onchange: (ev) => { const x = Number(ev.target.value.replace(",", ".")); if (Number.isFinite(x) && x > 0) on(x); else notify(t("ui.badValue", { what: t("ui.sh.cropW") }), "error"); } });
-    return h("section", { class: "block", "data-block": "viewport" }, h("h3", {}, t("ui.sh.viewOnSheet")),
+    return h("section", { class: "block", "data-block": "viewport" }, h("h3", { title: termHint("cat.viewport") || null }, t("ui.sh.viewOnSheet")),
       row(t("ui.v.name"), text("vp-view-name", v.name, (x) => attempt(q => VM.renameView(q, v.id, x))), "vp-view-name"),
       row(t("ui.sh.titleOnSheet"), text("vp-title-on-sheet", v.titleOnSheet || "", (x) => attempt(q => SM.setTitleOnSheet(q, v.id, x))), "vp-title-on-sheet"),
       row(t("param.detailNumber"), text("vp-detail", e.values.detailNumber, (x) => attempt(q => SM.setDetailNumber(q, e.id, x))), "vp-detail"),
@@ -216,7 +222,7 @@ export function sheetSelBlock(els) {
   }
   if (e.category === "revcloud") {
     const r = RV.revision(p, e.values.revision), locked = !!(r && r.issued);
-    return h("section", { class: "block", "data-block": "revcloud" }, h("h3", {}, t("cat.revcloud")),
+    return h("section", { class: "block", "data-block": "revcloud" }, h("h3", { title: termHint("cat.revcloud") || null }, t("cat.revcloud")),
       row(t("param.revision"), h("select", { "data-key": "cloud-revision", disabled: locked, onchange: (ev) => attempt(q => RV.setCloudRevision(q, e.id, ev.target.value)) },
         RV.revisions(p).map(x => h("option", { value: x.id, selected: x.id === e.values.revision, disabled: x.issued && x.id !== e.values.revision }, `${RV.sequenceOf(p, x.id)} · ${RV.revisionNumber(p, x.id) || "—"} ${x.description || ""}`))), "cloud-revision"),
       locked ? h("p", { class: "quiet" }, t("err.model.ISSUED_LOCKED")) : null);

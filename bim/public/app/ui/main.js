@@ -44,15 +44,21 @@ import { openSchedule, openNewSchedule, refresh as refreshSchedule, current as c
 import * as SC from "../schedule.js";
 // P2b: sheets (their modules register the revision cloud, the sheet list and a viewport's reshaping at import), the
 // sheet in the pane, its strip, properties and dialogs
-import { SM, RV, TB, INFO, EX, titleGeometry } from "../sheets/index.js";
+import { SM, RV, TB, INFO, EX, ST as STATES, titleGeometry } from "../sheets/index.js";
 import { installSheets, paneOptions, sheetProps, sheetSelBlock, escape as sheetEscape, editing as labelEditing, isPlacing, sheetTabName, activeBar } from "./sheets.js";
 import { openNewSheet, openPlaceView, openPlaceSchedule, openProjectInfo, openRevisions, openSheetPdf, isOpen as sheetDlgOpen } from "./sheetdialogs.js";
+import { openStates } from "./statesdialog.js";
+import { openCapstone } from "./capstone.js";
 import { openSheet, activate, deactivate } from "./state.js";
 // the shell (tasarim.md)
 import { installShell, renderShell, updateSlot, renderHooks, keyHooks, openPop, closePops, anyPop, setWork, openAll, closeAll, openPalette, closePalette, paletteOpen, openCard, closeCard, cardOpen, firstVisit, startTour, tourOpen, endTour, toast, railItems, setPanel, narrow } from "./shell.js";
 import { register, provide, run, RAIL, commands } from "./commands.js";
 import { sampleHouse } from "./sample.js";
 import { installSelbar, LETTERS } from "./selbar.js";
+// lesson 16: the IFC inspector (read-only; its own dialog and 3D view)
+import { openIfcView, openThisProject, chooseFile as chooseIfc, installIfcView, isOpen as ifcViewOpen, refresh as refreshIfcView, current as ifcViewCurrent } from "./ifcview.js";
+// lesson 25: the portfolio (its own dialog; made on this computer, nothing sent)
+import { openPortfolio, isOpen as portfolioOpen, current as portfolioCurrent, addText as portfolioAdd, make as portfolioMake } from "./portfolio.js";
 
 const SAVE = "compu-bim:autosave", LANG = "compu-bim:lang";
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } } };
@@ -314,7 +320,7 @@ function allSettings(block = "view") {
 on(render);
 
 // ---- the commands (ui/commands.js): every tool, every menu item; the rail, All tools and the search run them
-const sheetDialogs = { placeView: openPlaceView, placeSchedule: openPlaceSchedule, projectInfo: openProjectInfo, revisions: openRevisions, sheetPdf: openSheetPdf, newSheet: openNewSheet };
+const sheetDialogs = { placeView: openPlaceView, placeSchedule: openPlaceSchedule, projectInfo: openProjectInfo, revisions: openRevisions, sheetPdf: openSheetPdf, newSheet: openNewSheet, states: openStates };
 const TOOL_GROUP = {
   model: ["select", "wall", "door", "window", "floor", "roof", "room", "section", "dim", "opening", "shaft", "ceiling", "stair", "ramp", "railing", "column", "grid", "component", "separation"],
   mod: ["move", "copy", "rotate", "mirror", "align", "trim", "split", "offset", "splitgap", "array", "scale", "pin", "clip", "paste"],
@@ -347,6 +353,9 @@ C("file.save", "file", "shell.file.save", () => { const p = project(); download(
 C("file.sheetPdf", "file", "shell.file.sheetPdf", () => openSheetPdf(), { desc: "shell.d.sheetPdf", where: "shell.where.file", key: "Ctrl P", rail: "shell.cmd.sheetPdf", old: ["ui.pdf", "ui.sh.pdf", "shell.cmd.sheetPdf"], enabled: hasSheets });
 C("file.viewPdf", "file", "shell.file.viewPdf", () => openPdf(), { desc: "shell.d.viewPdf", where: "shell.where.file", old: ["ui.pdf"] });
 C("file.ifc", "file", "ui.ifc", () => { const p = project(); try { download(fileSlug(p.name, "proje") + ".ifc", ifc(p, S.ev, { lang: lang() }), "application/x-step"); notify(t("ui.ifcDone")); } catch (e) { notify(message(e), "error"); } }, { desc: "shell.d.file.ifc", where: "shell.where.file" });
+C("file.inspectIfc", "file", "ifcv.cmd", () => { openIfcView(); chooseIfc(); }, { desc: "ifcv.cmd.desc", where: "shell.where.file", old: ["shell.file.inspectIfc", "IFC aç", "IFC görüntüle", "open IFC", "IFC viewer"] });
+C("file.inspectThisIfc", "file", "ifcv.cmd.this", () => openThisProject(), { desc: "ifcv.cmd.thisDesc", where: "shell.where.file", adv: true });
+C("file.portfolio", "file", "pf.cmd", () => openPortfolio(), { desc: "pf.cmd.desc", where: "shell.where.file", old: ["portfolyo", "portfolio", "sunum", "presentation", "özgeçmiş", "CV"] });
 C("file.info", "file", "shell.file.info", () => openProjectInfo(), { desc: "shell.d.file.info", where: "shell.where.file", old: ["ui.sh.projectInfo"] });
 C("file.levels", "file", "shell.file.levels", () => openLevels(), { desc: "shell.d.file.levels", where: "shell.where.file", old: ["ui.levelsGrids"] });
 C("file.revisions", "file", "shell.file.revisions", () => openRevisions(), { desc: "shell.d.file.revisions", where: "shell.where.file", old: ["ui.sh.revisions"] });
@@ -376,6 +385,8 @@ C("sheet.placeView", "sheet", "shell.cmd.placeView", () => (sheetOn() ? openPlac
 C("sheet.placeSchedule", "sheet", "shell.cmd.placeSchedule", () => (sheetOn() ? openPlaceSchedule() : toast(t("shell.noSheet"))), { desc: "shell.d.placeSchedule", old: ["ui.sh.placeSchedule"], enabled: sheetOn });
 C("sheet.info", "sheet", "shell.cmd.info", () => openProjectInfo(), { desc: "shell.d.info", old: ["ui.sh.projectInfo"] });
 C("sheet.revisions", "sheet", "shell.file.revisions", () => openRevisions(), { desc: "shell.d.sheet.revisions", where: "shell.where.file", adv: true, hiddenInAll: false });
+// (lesson 17: each sheet's information container state and the journal of moves)
+C("sheet.states", "sheet", "shell.cmd.states", () => openStates(), { desc: "shell.d.states", adv: true, old: ["WIP", "CDE", "ortak veri ortamı", "common data environment", "arşiv", "archive", "st.published", "st.shared"], enabled: hasSheets });
 C("sheet.activate", "sheet", "shell.cmd.activate", () => { const one = S.sel.length === 1 ? M.element(project(), S.sel[0]) : null; if (one && one.category === "viewport") activate(one.id); }, { desc: "shell.d.sheet.activate", adv: true, old: ["shell.old.activate", "etkinleştir"], former: "shell.old.activate", enabled: () => sheetOn() && S.sel.length === 1 && M.element(project(), S.sel[0])?.category === "viewport" });
 // families and types
 const typeOfSel = () => { const p = project(), e = S.sel.length === 1 ? M.element(p, S.sel[0]) : null; return e && e.type ? e.type : (p.families.find(f => f.category === "wall")?.types[0] || {}).id; };
@@ -389,6 +400,8 @@ C("help.keys", "help", "shell.help.keys", () => openKeys(), { desc: "shell.d.key
 C("help.search", "help", "shell.search", () => openPalette(), { where: "shell.where.top", key: "Ctrl K", hiddenInAll: true });
 C("help.tour", "help", "shell.help.tour", () => startTour(), { where: "shell.where.help", desc: "shell.d.tour" });
 C("help.lessons", "help", "shell.help.lessons", () => openLessons(), { where: "shell.where.help", desc: "shell.d.lessons" });
+// (lesson 18: the open project against a capstone brief's requirement list)
+C("help.capstone", "help", "shell.cmd.capstone", () => openCapstone(), { where: "shell.where.help", desc: "shell.d.capstone", old: ["bitirme", "capstone", "brif", "brief", "rubrik", "rubric", "teslim", "deliverable", "kanıt", "evidence"] });
 C("help.card", "help", "shell.help.card", () => openCard(), { where: "shell.where.help", desc: "shell.d.card" });
 C("help.licences", "help", "ui.licences", () => { location.href = "/licenses/"; }, { desc: "shell.d.help.licences", where: "shell.where.help" });
 // (lesson 01: its project, then its first step in the status line until the project changes; review P15)
@@ -446,7 +459,7 @@ function openKeys() {
 }
 // the lessons, by number and title; the check page for the lesson files
 function openLessons() {
-  const d = $("#lessons"), nums = ["01", "02", "03", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15"];
+  const d = $("#lessons"), nums = ["01", "02", "03", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "25"];
   d.replaceChildren(h("form", { method: "dialog" }, h("header", {}, h("h2", {}, t("shell.lessons.title")), h("button", { class: "btn ghost close", value: "close", "aria-label": t("ui.close") }, "×")),
     h("ol", { class: "lesson-list" }, nums.map(n => h("li", { value: Number(n), "data-lesson": n }, t("shell.lesson." + n)))),
     h("footer", {}, h("span", { class: "quiet" }, t("shell.lessons.note")), h("a", { href: "./app/check/", "data-act": "lesson-check" }, t("shell.lessons.check")))));
@@ -460,9 +473,11 @@ async function openText(text) {
 }
 picker.onchange = async () => { const f = picker.files[0]; picker.value = ""; if (f) openText(await f.text()); };
 window.addEventListener("dragover", (e) => { if ([...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
-window.addEventListener("drop", async (e) => { const f = e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openText(await f.text()); });
+// (an IFC file dropped on the tool opens in the inspector; a project file opens as the project)
+window.addEventListener("drop", async (e) => { const f = e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); const text = await f.text(); if (/\.ifc$/i.test(f.name) || /^\s*ISO-10303-21/.test(text)) openIfcView({ text, name: f.name }); else openText(text); });
+installIfcView();
 for (const b of document.querySelectorAll("[data-lang]")) b.onclick = () => switchLang(b.dataset.lang);
-function switchLang(l) { setLang(l); store.set(LANG, l); document.documentElement.lang = l; render("lang"); }
+function switchLang(l) { setLang(l); store.set(LANG, l); document.documentElement.lang = l; render("lang"); refreshIfcView(); }
 // the tree's view menu (ui/browser.js)
 const viewActions = { info: () => run("file.info"), open: openView, newPlan: () => openNewPlan(), newDrafting: openNewDrafting, templates: () => openTemplates(), newSheet: () => openNewSheet(),
   openSchedule: (id) => { openSchedule(id); render("view"); }, newSchedule: () => openNewSchedule(() => render("view")), currentSchedule };
@@ -470,7 +485,7 @@ S.extentOf = (id) => drawing(project(), S.ev, id).extent;
 S.openVGEls = (els) => openVG(els);
 
 // ---- keys
-const dialogOpen = () => typeEditorOpen() || levelsOpen() || vgOpen() || tplOpen() || newOpen() || annotOpen() || sheetDlgOpen() || labelEditing() || $("#keys").open || $("#lessons").open;
+const dialogOpen = () => typeEditorOpen() || levelsOpen() || vgOpen() || tplOpen() || newOpen() || annotOpen() || sheetDlgOpen() || labelEditing() || $("#keys").open || $("#lessons").open || ifcViewOpen() || portfolioOpen();
 window.addEventListener("keydown", (e) => {
   const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable;
   if (dialogOpen()) return;
@@ -532,4 +547,4 @@ if (unreadable) notify(t("ui.keptUnreadable"), "error");
 if (firstVisit() && project().elements.every(e => e.category === "level")) openCard();
 document.documentElement.dataset.ready = "1";
 // for the browser checks (bim/tests/bench): the state and the parts, read-only use
-window.bimTest = { A, SC, SM, RV, TB, INFO, EX, titleGeometry, openSheet, activate, deactivate, S, M, VM, project, plan, view, tools, select, openView, commit, ev: () => S.ev, lastDownload: () => lastDownload, switchLang, typeName: (id) => fullTypeName(project(), id), say, run, setWork, commands };
+window.bimTest = { ifcView: { open: openIfcView, current: ifcViewCurrent, openThisProject, isOpen: ifcViewOpen }, portfolio: { open: openPortfolio, isOpen: portfolioOpen, current: portfolioCurrent, add: portfolioAdd, make: portfolioMake }, A, SC, SM, RV, TB, INFO, EX, ST: STATES, titleGeometry, openSheet, activate, deactivate, S, M, VM, project, plan, view, tools, select, openView, commit, ev: () => S.ev, lastDownload: () => lastDownload, switchLang, typeName: (id) => fullTypeName(project(), id), say, run, setWork, commands };

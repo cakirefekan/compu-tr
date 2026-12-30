@@ -13,7 +13,9 @@ import { names } from "./brand-words.mjs";
 const here = (p) => new URL(p, import.meta.url);
 const { BANK } = await import("../lessons/exam/bank.js");
 const E = await import("../lessons/exam/exam.js");
-const obj = JSON.parse(readFileSync(here("../docs/objectives.json"), "utf8"));
+// (the hidden exam keeps the 65 objectives of P1, P2a and P2b; level 1's completion, lessons 16-17, and level 3, lessons 18 and 25, are not in it:
+// build-exam.mjs)
+const obj = JSON.parse(readFileSync(here("../docs/objectives.json"), "utf8")).filter(o => !o.inL1 && !o.inL3);
 
 test("the bank is up to date with the lessons", () => {
   execFileSync(process.execPath, [fileURLToPath(here("../lessons/build-exam.mjs")), "--check"], { stdio: "pipe" });

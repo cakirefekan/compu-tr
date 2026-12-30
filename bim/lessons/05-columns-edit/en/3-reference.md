@@ -4,6 +4,7 @@ kind: reference
 lang: en
 title: "Reference: column parameters, family kinds, move/copy/rotate rules"
 objectives: [K05.c, K08.a, K12.a, K12.b]
+terms: [column, loadable-family, library, grid, move, copy, rotate, type-editor, room-bounding]
 minutes: 10
 tool: bim.compu.tr
 ---

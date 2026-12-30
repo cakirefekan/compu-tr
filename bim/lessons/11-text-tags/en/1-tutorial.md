@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "Notes, door numbers and room tags on a plan"
 objectives: [K13.a, K13.b, K13.c, K13.d, K13.e, K14.a, K14.b, K14.c, K14.d]
+terms: [text-note, text-type, leader, model-text, tag, tag-all, room-tag, mark]
 minutes: 45
 tool: bim.compu.tr
 ---

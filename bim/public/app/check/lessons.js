@@ -6,6 +6,7 @@ import { checkLessonB } from "./checks-b.js";
 import { checkLessonP2aA } from "./checks-p2a-a.js";
 import { checkLessonP2aB, TASKS_P2A_B, LESSONS_P2A_B } from "./checks-p2a-b.js";
 import { checkLessonP2b, TASKS_P2B, LESSONS_P2B, isPdf } from "./checks-p2b.js";
+import { checkDeliverables, BRIEFS, CAPSTONE_LESSONS } from "./checks-capstone.js";
 export { isPdf };
 
 export const EXPECT = {
@@ -255,5 +256,9 @@ export const LESSONS = [
   // lessons 14 and 15 (checks-p2b.js): text (a sheet list, a schedule, an IFC file) is checked at once; PDF bytes give a
   // Promise (the page awaits it)
   ...LESSONS_P2B.map(l => ({ ...l, check: (input) => checkLessonP2b(input, EXPECT[l.id]) })),
+  // lesson 18 (checks-capstone.js): one entry per brief; the page takes several files at once (multi) and checks the
+  // whole package (checkFiles: [{name, bytes}] -> Promise); one file alone is checked as a package of one
+  ...CAPSTONE_LESSONS.map(l => ({ ...l, checkFiles: (files) => checkDeliverables(files, BRIEFS[l.brief]), check: (input) => checkDeliverables([{ name: "", ...(typeof input === "string" ? { text: input } : { bytes: input }) }], BRIEFS[l.brief]) })),
 ];
-export const lessonById = (id) => LESSONS.find(l => l.id === id || l.n === id) || null;
+// ?lesson= the id, the number (01 … 15, 18.1 … 18.4); a lesson folder or number with several entries (18) gives its first
+export const lessonById = (id) => LESSONS.find(l => l.id === id || l.n === id) || LESSONS.find(l => l.id.split(":")[0] === id || l.n.split(".")[0] === id) || null;

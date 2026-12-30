@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "Dimensions that hold a design, and a wall detail"
 objectives: [K15.a, K15.b, K15.c, K15.d, K17]
+terms: [dimension, dimension-type, witness-line, equality, dimension-lock, detail-line, filled-region, masking-region, detail-component, insulation]
 minutes: 50
 tool: bim.compu.tr
 ---

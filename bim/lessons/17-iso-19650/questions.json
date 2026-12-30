@@ -1,0 +1,471 @@
+{
+ "lesson": "17-iso-19650",
+ "note": {
+  "tr": "Sorular dersin kendi sözlerimizle anlattığı kavramlara ve aracın kurallarına dayanır; yazılımsız cevaplanır. Bu bir giriştir, standardın kendisi değil. 'Senaryo' ile başlayan sorular birkaç kavramı bir arada sınar.",
+  "en": "The questions are about the ideas the lesson explains in our own words and the tool's rules; they are answered without the software. This is an introduction, not the standard. Questions beginning 'Scenario' test several ideas together."
+ },
+ "questions": [
+  {
+   "id": "L17-01",
+   "objective": "K20.a",
+   "q": {
+    "tr": "Bir firma, serinin bir bina tasarlanıp yapılırken bilgi yönetimini uygulayan bölümünü arıyor. Hangisi?",
+    "en": "A firm needs the part of the series that applies information management while a building is designed and built. Which part?"
+   },
+   "options": {
+    "tr": [
+     "ISO 19650-2, teslim evresi",
+     "ISO 19650-3, işletme evresi",
+     "ISO 19650-4, bilgi alışverişi",
+     "ISO 19650-1, kavramlar"
+    ],
+    "en": [
+     "ISO 19650-2, delivery phase",
+     "ISO 19650-3, operational phase",
+     "ISO 19650-4, information exchange",
+     "ISO 19650-1, concepts"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "2. bölüm varlıkların teslim evresi (tasarım ve yapım) hakkındadır; 3. bölüm işletme evresi, 4. bölüm bilgi alışverişi, 1. bölüm kavramlar ve ilkeler hakkında.",
+    "en": "Part 2 is about the delivery phase of the assets (design and construction); part 3 about the operational phase, part 4 about information exchange, part 1 about concepts and principles."
+   }
+  },
+  {
+   "id": "L17-02",
+   "objective": "K20.a",
+   "q": {
+    "tr": "Serinin 5. bölümü neyle ilgilidir?",
+    "en": "Part 5 of the series is about…"
+   },
+   "options": {
+    "tr": [
+     "hassas bilgiyi güvenliği gözeterek ele almak",
+     "varlığın sağlık ve güvenlik bilgisi",
+     "taraflar arasında bilgi alışverişi",
+     "varlık kullanılırken gereken bilgi"
+    ],
+    "en": [
+     "handling sensitive information with security in mind",
+     "health and safety information for the asset",
+     "exchanging information between the parties",
+     "information while the asset is in use"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "5. bölüm bilgi yönetimine güvenlik odaklı yaklaşımdır; sağlık ve güvenlik bilgisi 6. bölüm, bilgi alışverişi 4. bölüm, işletme evresi 3. bölümdür.",
+    "en": "Part 5 is the security-minded approach to information management; health and safety information is part 6, information exchange part 4, the operational phase part 3."
+   }
+  },
+  {
+   "id": "L17-03",
+   "objective": "K20.a",
+   "q": {
+    "tr": "ISO kataloğunun Aralık 2026'da gösterdiğine göre baskılar hakkında hangisi doğru?",
+    "en": "Which statement about the editions is right, as the ISO catalogue showed them in December 2026?"
+   },
+   "options": {
+    "tr": [
+     "1. ve 2. bölüm 2018 baskısı; yenileri taslakta",
+     "1. bölüm 2025'te geri çekildi, yerini 6. bölüm aldı",
+     "Altı bölümün hepsi 2018'de birlikte yayımlandı",
+     "4. bölüm henüz yayımlanmamış bir taslak"
+    ],
+    "en": [
+     "Parts 1 and 2: 2018 editions; new ones in draft",
+     "Part 1 was withdrawn in 2025 and replaced by part 6",
+     "The six parts were all published together in 2018",
+     "Part 4 is a draft that has not been published"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Katalog ISO 19650-1:2018 ve -2:2018'i, 1–3. bölümlerin yeni baskılarını da taslak (DIS) olarak listeler; 4. bölüm 2022, 6. bölüm 2025 tarihlidir.",
+    "en": "The catalogue lists ISO 19650-1:2018 and -2:2018 with new editions of parts 1 to 3 as drafts (DIS); part 4 is from 2022, part 6 from 2025."
+   }
+  },
+  {
+   "id": "L17-04",
+   "objective": "K20.a",
+   "q": {
+    "tr": "Bir meslektaşınız S2 gibi durum kodlarının her ülke için uluslararası standardın parçası olduğunu söylüyor. Dersin izlediği İngiltere rehberi ne diyordu?",
+    "en": "A colleague says status codes such as S2 are part of the international standard for every country. What did the UK guidance the lesson follows say?"
+   },
+   "options": {
+    "tr": [
+     "İngiltere'nin 2. bölüme ulusal ekinden gelirler",
+     "1. bölüm onları her ülke için aynı biçimde tanımlar",
+     "ISO 7817-1 onları bilgi ihtiyacı düzeyiyle birlikte koyar",
+     "2025'te 6. bölüm gelince çıkarıldılar"
+    ],
+    "en": [
+     "They come from the UK national annex to part 2",
+     "Part 1 defines them the same way for every country",
+     "ISO 7817-1 sets them with the level of information need",
+     "They were taken out when part 6 came in 2025"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Rehber durum kodlarını ISO 19650-2'nin ulusal ekindeki bir tabloda gösterir: İngiltere'nin uygulamasıdır. Ders onları öğretmez.",
+    "en": "The guidance shows the status codes in a table of the ISO 19650-2 National Annex: UK practice. The lesson does not teach them."
+   }
+  },
+  {
+   "id": "L17-05",
+   "objective": "K20.a",
+   "q": {
+    "tr": "Senaryo: Türkiye'deki bir işveren dosyalarınız için \"ISO 19650 adlandırma kuralına\" uymanızı istiyor. Önce ne yaparsınız?",
+    "en": "Scenario: a client in Turkey asks you to follow \"the ISO 19650 naming convention\" for your files. What do you do first?"
+   },
+   "options": {
+    "tr": [
+     "İngiltere ekinin kurallarını kullanırım: uluslararası olanlar onlar",
+     "Projenin gereksinimlerini isterim: kural orada konur",
+     "Aracın paftalar ve dosyalar için adlandırma kuralını kullanırım",
+     "Hiçbir şey adlandırmam: seri adlandırma kuralına izin vermez"
+    ],
+    "en": [
+     "Use the UK annex's rules: they are the international ones",
+     "Ask for the project's requirements: the rule is set there",
+     "Use the tool's naming rule for the sheets and the files",
+     "Name nothing: the series does not allow naming rules"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Rehberde adlandırma ve kodlar İngiltere ulusal ekinden gelir; bir projenin kaplarını nasıl adlandıracağı kendi gereksinimlerindedir. Türkiye'deki uygulama doğrulanmadı ve aracın adlandırma kuralı yok.",
+    "en": "In the guidance, naming and codes come from the UK national annex; how a project names its containers is in its own requirements. Turkish practice is not verified, and the tool has no naming rule."
+   },
+   "scenario": true
+  },
+  {
+   "id": "L17-06",
+   "objective": "K20.b",
+   "q": {
+    "tr": "Kurumsal bilgi gereksinimlerini (OIR) kim yazar?",
+    "en": "Who writes the organizational information requirements (OIR)?"
+   },
+   "options": {
+    "tr": [
+     "Baş atanan taraf",
+     "Her atanan taraf",
+     "Atayan taraf",
+     "Görev ekibi"
+    ],
+    "en": [
+     "The lead appointed party",
+     "Each appointed party",
+     "The appointing party",
+     "The task team"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "OIR'ı atayan taraf, örneğin işveren ya da varlığın sahibi yazar; başlangıç noktasıdır.",
+    "en": "OIR are created by the appointing party, for example the client or the asset owner; they are the starting point."
+   }
+  },
+  {
+   "id": "L17-07",
+   "objective": "K20.b",
+   "q": {
+    "tr": "OIR, AIR ve PIR birlikte nedir?",
+    "en": "OIR, AIR and PIR together are…"
+   },
+   "options": {
+    "tr": [
+     "yayımlanmadan önceki üç durum",
+     "bir teslim ekibinin üyeleri",
+     "İngiltere ulusal ekinin kodları",
+     "EIR'ın dayandığı girdiler"
+    ],
+    "en": [
+     "the three states before published",
+     "the members of a delivery team",
+     "the codes of the UK national annex",
+     "what the EIR is built on"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Rehber, üçünün birlikte atama düzeyindeki gereksinimlerin, yani EIR'ın girdilerini tanımladığını söyler.",
+    "en": "The guidance says that together they define the inputs for appointment level requirements, the EIR."
+   }
+  },
+  {
+   "id": "L17-08",
+   "objective": "K20.b",
+   "q": {
+    "tr": "Baş atanan taraf olan ana yüklenici bir çelik alt yüklenicisi atıyor. Alt yüklenicinin aldığı EIR'ı kim yazar?",
+    "en": "A main contractor, the lead appointed party, appoints a steel subcontractor. Who writes the EIR that the subcontractor receives?"
+   },
+   "options": {
+    "tr": [
+     "İşveren, doğrudan alt yükleniciye gönderir",
+     "Alt yüklenici, kendi işi için yazar",
+     "Kimse: EIR yalnız işveren içindir",
+     "Ana yüklenici, baş atanan taraf olarak"
+    ],
+    "en": [
+     "The client, sent straight to the subcontractor",
+     "The subcontractor, for its own work",
+     "No one: EIR are for the client only",
+     "The main contractor, as lead appointed party"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Atayan taraf her baş atanan taraf için EIR yazar; baş atanan taraf da kendi atanan tarafları için, burada alt yüklenici için.",
+    "en": "The appointing party writes EIR for each lead appointed party; a lead appointed party writes EIR for its appointed parties, here the subcontractor."
+   }
+  },
+  {
+   "id": "L17-09",
+   "objective": "K20.b",
+   "q": {
+    "tr": "Bilgi ihtiyacı düzeyi neyi anlatır?",
+    "en": "What does the level of information need describe?"
+   },
+   "options": {
+    "tr": [
+     "Bir modelin binanın hangi katına ulaştığını",
+     "Bir amaç için ne kadar, ne ayrıntıda, ne nitelikte",
+     "Her modele uyan, 1'den 7'ye giden tek bir sayıyı",
+     "Bilgiyi hangi tarafların açabileceğini"
+    ],
+    "en": [
+     "Which level of the building a model has reached",
+     "How much, how detailed and how good for a purpose",
+     "A single number from 1 to 7 that suits every model",
+     "Which parties may open the information"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Bir amacın gerektirdiği bilginin niteliği, miktarı ve ayrıntısı için bir çerçevedir: ne fazla ne eksik (ISO 7817-1:2024 bu konudadır; ders yalnız adını anar).",
+    "en": "It is a framework for the quality, quantity and granularity of information a purpose needs: no more, no less (ISO 7817-1:2024 is about it; the lesson names it only)."
+   }
+  },
+  {
+   "id": "L17-10",
+   "objective": "K20.b",
+   "q": {
+    "tr": "Rehbere göre bir projede kaç takım proje bilgi gereksinimi (PIR) olur?",
+    "en": "How many sets of project information requirements (PIR) does a project have, as the guidance says?"
+   },
+   "options": {
+    "tr": [
+     "Her atanan taraf için bir takım",
+     "Her bilgi alışverişi için bir takım",
+     "Bütün proje için bir takım",
+     "Çizilen her pafta için bir takım"
+    ],
+    "en": [
+     "One set per appointed party",
+     "One set per information exchange",
+     "One set for the whole project",
+     "One set per sheet that is drawn"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Rehber, proje başına yalnız bir takım PIR olduğunu söyler; EIR ise her atama ve alışveriş için yapılır.",
+    "en": "The guidance says there is only one set of PIR per project; EIR are made per appointment and exchange."
+   }
+  },
+  {
+   "id": "L17-11",
+   "objective": "K20.b",
+   "q": {
+    "tr": "Senaryo: bir tasarım bürosunu işveren atamış; büro da atadığı danışmanların bilgisini koordine ediyor. Rolü nedir?",
+    "en": "Scenario: a design firm is appointed by the client and coordinates the information of the consultants it appoints. What is its role?"
+   },
+   "options": {
+    "tr": [
+     "Baş atanan taraf",
+     "Atayan taraf",
+     "Atanan taraf",
+     "Bir görev ekibinin üyesi"
+    ],
+    "en": [
+     "Lead appointed party",
+     "Appointing party",
+     "Appointed party",
+     "A member of a task team"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Atayan taraf onu atamıştır ve teslim ekibi ile işveren arasındaki bilgiyi koordine eder: baş atanan taraftır. Danışmanlar atanan taraflardır.",
+    "en": "It is appointed by the appointing party and coordinates information between its delivery team and the client: a lead appointed party. The consultants are appointed parties."
+   },
+   "scenario": true
+  },
+  {
+   "id": "L17-12",
+   "objective": "K20.c",
+   "q": {
+    "tr": "Araçta yeni yaptığınız bir pafta devam eden çalışmadır. Paftaların durumu penceresi onun için hangi geçişi sunar?",
+    "en": "In the tool, a sheet you have just made is work in progress. Which move does the Sheet states dialog offer for it?"
+   },
+   "options": {
+    "tr": [
+     "Yayımla",
+     "Bitir",
+     "Paylaş",
+     "Çalışmaya geri al"
+    ],
+    "en": [
+     "Publish",
+     "End",
+     "Share",
+     "Back to work in progress"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Devam eden çalışma önce paylaşılır; doğrudan yayımlanmaz (aracın kuralı, rehberdeki durum sırasına göre).",
+    "en": "Work in progress is shared first; it is never published straight away (the tool's rule, after the guidance's order of states)."
+   }
+  },
+  {
+   "id": "L17-13",
+   "objective": "K20.c",
+   "q": {
+    "tr": "Bir tarih yazıyor, Not kutusunu boş bırakıyor ve Paylaş'a tıklıyorsunuz. Ne olur?",
+    "en": "You type a date, leave the Note box empty and click Share. What happens?"
+   },
+   "options": {
+    "tr": [
+     "Pafta boş bir notla paylaşılır",
+     "Geçiş kabul edilmez; hiçbir şey değişmez",
+     "Kayda notsuz bir satır eklenir",
+     "Notun yerine bugünün tarihi yazılır"
+    ],
+    "en": [
+     "The sheet is shared with a blank note",
+     "The move is refused; nothing changes",
+     "An entry without a note is added",
+     "Today's date is used as the note"
+    ]
+   },
+   "answer": 1,
+   "why": {
+    "tr": "Her geçiş bir not (ve gerçek bir tarih) ister; kabul edilmeyen bir geçiş kayıt dahil hiçbir şeyi değiştirmez.",
+    "en": "Every move needs a note (and a real date); a refusal changes nothing, the journal included."
+   }
+  },
+  {
+   "id": "L17-14",
+   "objective": "K20.c",
+   "q": {
+    "tr": "A101'i paylaştınız, sonra numarasını A201 yaptınız. Kaydın ilk satırı ne gösterir?",
+    "en": "You shared A101, then changed its number to A201. What does the journal's first entry show?"
+   },
+   "options": {
+    "tr": [
+     "A201, paftanın şimdiki numarası",
+     "İki numarayı yan yana",
+     "A101, o anki numarayı",
+     "Hiçbir şey: satır silindi"
+    ],
+    "en": [
+     "A201, the sheet's number now",
+     "Both numbers side by side",
+     "A101, the number at that moment",
+     "Nothing: the entry was removed"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Bir satır, paftanın geçiş anındaki numarasını ve adını saklar; araç bir satırı hiç değiştirmez.",
+    "en": "An entry keeps the sheet's number and name as they were when the move was made; the tool never edits an entry."
+   }
+  },
+  {
+   "id": "L17-15",
+   "objective": "K20.c",
+   "q": {
+    "tr": "Rehberin ortak veri ortamı şemasında arşiv nedir?",
+    "en": "In the guidance's picture of the common data environment, what is the archive?"
+   },
+   "options": {
+    "tr": [
+     "Her geçişin kaydı, bir denetim izi",
+     "Başka adla yayımlanan durum",
+     "Artık kimsenin kullanmadığı paftaların klasörü",
+     "Öteki ekiplerin devam eden çalışması"
+    ],
+    "en": [
+     "A journal of every move, an audit trail",
+     "The published state under another name",
+     "The folder of sheets nobody uses now",
+     "Other teams' work in progress"
+    ]
+   },
+   "answer": 0,
+   "why": {
+    "tr": "Rehber arşivi, her kabın nasıl geliştiğinin denetim izini veren bilgi işlemleri kaydı olarak anlatır.",
+    "en": "The guidance describes the archive as a journal of information transactions that gives an audit trail of how each container developed."
+   }
+  },
+  {
+   "id": "L17-16",
+   "objective": "K20.c",
+   "q": {
+    "tr": "Senaryo: A101'i yorum için paylaştınız ve yorumlar geldi. Rehberdeki durum sırası ne yapmanızı ister?",
+    "en": "Scenario: you shared A101 for comment and the comments came back. What does the guidance's order of states have you do?"
+   },
+   "options": {
+    "tr": [
+     "Paylaşılan kopyayı yerinde değiştirip paylaşılmış tutmak",
+     "Önce yayımlamak, sonra yayımlanan kopyayı düzeltmek",
+     "Silip yeni numaralı bir pafta başlatmak",
+     "Devam eden çalışmada işlemek, sonra yeniden paylaşmak"
+    ],
+    "en": [
+     "Change the shared copy in place and keep it shared",
+     "Publish it first, then correct the published copy",
+     "Delete it and start a sheet with a new number",
+     "Work it in as work in progress, then share again"
+    ]
+   },
+   "answer": 3,
+   "why": {
+    "tr": "Yorumlardan sonra bilgi, yeniden paylaşılmadan önce devam eden çalışmada güncellenir; yayımlanmadan önce birkaç tur atabilir.",
+    "en": "After comments the information is updated as work in progress before it is shared again; it may go round several times before it is published."
+   },
+   "scenario": true
+  },
+  {
+   "id": "L17-17",
+   "objective": "K20.c",
+   "q": {
+    "tr": "Öğretici neden paylaşmadan ve yayımlamadan hemen sonra bir PDF indirmenizi ister?",
+    "en": "Why does the tutorial have you download a PDF right after sharing and after publishing?"
+   },
+   "options": {
+    "tr": [
+     "PDF, aracın paftayı işverene gönderme yoludur",
+     "Yayımlanan bir pafta sonra yeniden basılamaz",
+     "Durum bir etikettir; sabit kopya PDF'tir",
+     "Kayıt o PDF'i proje dosyasında saklar"
+    ],
+    "en": [
+     "The PDF is how the tool sends the sheet to the client",
+     "A published sheet cannot be printed again later",
+     "The state is a label; the PDF is the fixed copy",
+     "The journal stores that PDF in the project file"
+    ]
+   },
+   "answer": 2,
+   "why": {
+    "tr": "Durum paftayı kilitlemez: pafta her durumda düzenlenebilir kalır; o anın kopyası PDF'tir. Araç hiçbir yere bir şey göndermez.",
+    "en": "The state does not lock the sheet: it stays editable in every state, so the copy of that moment is the PDF. The tool sends nothing anywhere."
+   }
+  }
+ ]
+}

@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "Columns on a grid: load, place, copy, rotate, move"
 objectives: [K12.a, K12.b, K05.c, K08.a]
+terms: [column, loadable-family, library, grid, move, copy, rotate, type-editor, room-bounding]
 minutes: 45
 tool: bim.compu.tr
 ---

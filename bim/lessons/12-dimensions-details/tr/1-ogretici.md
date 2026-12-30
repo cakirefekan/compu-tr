@@ -4,16 +4,17 @@ kind: tutorial
 lang: tr
 title: "Bir tasarımı tutan ölçüler ve bir duvar ayrıntısı"
 objectives: [K15.a, K15.b, K15.c, K15.d, K17]
+terms: [dimension, dimension-type, witness-line, equality, dimension-lock, detail-line, filled-region, masking-region, detail-component, insulation]
 minutes: 50
 tool: bim.compu.tr
 ---
 
 # Bir tasarımı tutan ölçüler ve bir duvar ayrıntısı
 
-Bu derste ölçüler ölçmekten fazlasını yapıyor. Altı paralel duvar çiziyor, bir aralığı kilitliyor, bir duvar
-kaysın diye başka bir aralığı yazıyor ve dört açıklığı eşitliyorsunuz. Her türden ölçüyü koyuyor, kendi ölçü tipinizi
-yapıyor ve bir ölçünün uzatma çizgilerini değiştiriyorsunuz. Son olarak çizgiler, taralı bir alan, bir örtü alanı, bir
-ayrıntı bileşeni ve yalıtımla bir duvar ayrıntısı çiziyorsunuz.
+Bu derste ölçüler ölçmekten fazlasını yapıyor. Altı paralel duvar çiziyor, bir aralığı kilitliyor (*dimension lock*), bir duvar
+kaysın diye başka bir aralığı yazıyor ve dört açıklığı eşitliyorsunuz (*equality constraint*). Her türden ölçüyü (*dimension*) koyuyor, kendi ölçü tipinizi (*dimension type*)
+yapıyor ve bir ölçünün uzatma çizgilerini (*witness line*) değiştiriyorsunuz. Son olarak çizgiler (*detail line*), taralı bir alan (*filled region*), bir örtü alanı (*masking region*), bir
+ayrıntı bileşeni (*detail component*) ve yalıtımla (*insulation*) bir duvar ayrıntısı çiziyorsunuz.
 
 Ölçülere uyun: sonunda ders dosyası denetimi (adım 10) duvarların yerlerini ölçer.
 

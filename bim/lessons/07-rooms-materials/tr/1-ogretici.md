@@ -4,6 +4,7 @@ kind: tutorial
 lang: tr
 title: "Aralarında duvar olmayan iki mahal, ve malzemeler"
 objectives: [K12.d, K07.d, K12.b]
+terms: [room, room-separation, area, material, layer]
 minutes: 40
 tool: bim.compu.tr
 ---
@@ -11,10 +12,10 @@ tool: bim.compu.tr
 # Aralarında duvar olmayan iki mahal, ve malzemeler
 
 Bu derste duvarları dışta sıvalı, içte alçı levha kaplı 10 × 6 metrelik bir kutu kuruyorsunuz: duvar tipinin bir
-katmanı başka bir malzeme alıyor. İçinde, aralarında duvar değil yalnız bir mahal sınırı olan bir salon ve
+katmanı (*layer*) başka bir malzeme (*material*) alıyor. İçinde, aralarında duvar değil yalnız bir mahal sınırı (*room boundary line*) olan bir salon ve
 bir mutfak yapıyorsunuz. Son olarak kendi tipindeki bir kapı ahşap malzeme alıyor.
 
-Ölçülere uyun: en sonda modeli dışa aktaracaksınız ve ders dosyası denetimi mahallerin alanlarını ve malzemeleri okur.
+Ölçülere uyun: en sonda modeli dışa aktaracaksınız ve ders dosyası denetimi mahallerin (*room*) alanlarını (*area*) ve malzemeleri okur.
 
 Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 40 dakika.
 

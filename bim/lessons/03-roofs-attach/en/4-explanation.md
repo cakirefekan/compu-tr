@@ -4,6 +4,7 @@ kind: explanation
 lang: en
 title: "Why a roof is described by its edges, and why walls are attached to it"
 objectives: [K03.c, K01.c]
+terms: [roof, slope, overhang, attach, core, constraints]
 minutes: 15
 tool: bim.compu.tr
 ---

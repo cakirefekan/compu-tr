@@ -4,14 +4,15 @@ kind: tutorial
 lang: tr
 title: "Modelin doldurduğu bir kapı listesi ve bir pencere listesi"
 objectives: [K16.a, K16.b, K16.c]
+terms: [schedule, field, filter, sort-group, itemize, grand-total, cell]
 minutes: 40
 tool: bim.compu.tr
 ---
 
 # Modelin doldurduğu bir kapı listesi ve bir pencere listesi
 
-Bu derste dört tipte kapı ve pencereli küçük, iki katlı bir ev ve onların iki listesini yapıyorsunuz. Kapı listesi
-zemin kattaki kapıları tipe göre sayar; pencere listesi her pencereyi sıralar ve pencereleri ona yazarak
+Bu derste dört tipte kapı ve pencereli küçük, iki katlı bir ev ve onların iki listesini (*schedule*) yapıyorsunuz. Kapı listesi
+zemin kattaki kapıları tipe göre sayar; pencere listesi her pencereyi sıralar (*sorting/grouping*) ve pencereleri ona yazarak
 numaralarsınız. Sonra ikisini de metin dosyası olarak dışa aktarıyorsunuz.
 
 Tiplere ve sayılara uyun: sonunda ders dosyası denetimi (adım 8) iki dosyayı okur.
@@ -42,7 +43,7 @@ cm** → `L13-W120`, **60 × 60 cm** → `L13-W60`.
 ## 4. Bir kapı listesi
 
 1. Proje panelinde **Listeler** › **Yeni liste…**, **Kategori** **Kapı**, **Ad** `L13 Kapılar`, **Tamam**. Görünümlerin
-   üstünde bir panelde açılır: her kapıya bir satır, yedi satır; alanlar **İşaret**, **Aile ve tip**, **Genişlik**,
+   üstünde bir panelde açılır: her kapıya bir satır, yedi satır; alanlar (*field*) **İşaret**, **Aile ve tip**, **Genişlik**,
    **Yükseklik**, **Kat**.
 2. **Listeyi düzenle…** listenin ayarlarını tablonun üstünde açar; her değişiklik hemen görünür. **Alanlar** altında
    **İşaret**'i ve **Yükseklik**'i çıkarın (×); listeden **Adet**'i seçip **Ekle**'ye basın. ↑ ve ↓ ile sırayı
@@ -53,7 +54,7 @@ al**: yine yedi.
 
 ## 5. Yalnız zemin kat
 
-1. **Süzgeç** altında **Süzgeç ekle**: **Kat**, **eşittir**, `Kat 0`. Beş satır: Kat 1'in iki kapısı listeden
+1. **Süzgeç** (*filter*) altında **Süzgeç ekle**: **Kat**, **eşittir**, `Kat 0`. Beş satır: Kat 1'in iki kapısı listeden
    gitti (modelden değil).
 2. Yerine küçük "k" ile `kat 0` yazın: araç hiç satır göstermez, çünkü metin süzgeçleri büyük-küçük harfe
    duyarlıdır. `Kat 0`'ı geri koyun.
@@ -63,7 +64,7 @@ Aracın sunduğu işleçler (eşittir, eşit değildir, büyüktür, küçüktü
 ## 6. Sıralı, gruplu, sayılmış
 
 1. **Sırala / grupla** altında **Sıralama ekle**: **sırala** **Aile ve tip**, **artan**. L13-D80 kapıları önce gelir.
-2. **Her örneği ayrı satırda göster**'i kaldırın. İki satır:
+2. **Her örneği ayrı satırda göster**'i (*itemize*) kaldırın. İki satır:
 
    | Aile ve tip | Genişlik | Adet | Seviye |
    |---|---|---|---|
@@ -71,7 +72,7 @@ Aracın sunduğu işleçler (eşittir, eşit değildir, büyüktür, küçüktü
    | Tek kanatlı kapı: L13-D90 | 90 | 3 | Kat 0 |
 
 3. Ayrı satır kapalıyken sıralamayı kaldırın (sıralama anahtarı yok): tek satır, adet 5. Sıralamayı geri koyun.
-4. **Genel toplam**'ı işaretleyin: son bir satır 5 kapıyı sayar. Yeniden kaldırın.
+4. **Genel toplam**'ı (*grand total*) işaretleyin: son bir satır 5 kapıyı sayar. Yeniden kaldırın.
 
 Birleşmiş satırlar bir değeri yalnız bütün kapıları uyuştuğunda gösterir: **Genişlik** her tipte tek değerdir, bu
 yüzden görünür.
@@ -81,7 +82,7 @@ yüzden görünür.
 1. **Listeler** › **Yeni liste…**, **Kategori** **Pencere**, **Ad** `L13 Pencereler`, **Tamam**. **Listeyi düzenle…**'de
    **Alanlar** altında yalnız **İşaret** ve **Aile ve tip** kalsın. **Sırala / grupla**'da **İşaret**'e göre
    sıralayın. Dört satır: 1, 2, 3, 4.
-2. 1 yazan **İşaret** hücresine tıklayıp `W-01` yazın, Enter. Ötekiler için `W-02`, `W-03`, `W-04`. Salt okunur
+2. 1 yazan **İşaret** hücresine (*cell*) tıklayıp `W-01` yazın, Enter. Ötekiler için `W-02`, `W-03`, `W-04`. Salt okunur
    (gri) hücrelere yazılamaz.
 3. W-03 satırına tıklayıp **Modelde göster**: Kat 0 planı o pencere seçili açılır; **İşaret**'i W-03'tür.
    Liste pencereyi değiştirdi.

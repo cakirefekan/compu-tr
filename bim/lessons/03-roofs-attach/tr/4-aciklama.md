@@ -4,6 +4,7 @@ kind: explanation
 lang: tr
 title: "Çatı neden kenarlarıyla anlatılır, duvarlar ona neden bağlanır?"
 objectives: [K03.c, K01.c]
+terms: [roof, slope, overhang, attach, core, constraints]
 minutes: 15
 tool: bim.compu.tr
 ---

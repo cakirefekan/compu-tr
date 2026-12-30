@@ -4,6 +4,7 @@ kind: how-to
 lang: tr
 title: "Nasıl yapılır: aile yükle, kolon yerleştir, kopyala, döndür, taşı"
 objectives: [K12.a, K05.c, K08.a]
+terms: [column, loadable-family, library, grid, move, copy, rotate, type-editor, room-bounding]
 minutes: 10
 tool: bim.compu.tr
 ---

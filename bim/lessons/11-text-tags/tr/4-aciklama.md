@@ -4,6 +4,7 @@ kind: explanation
 lang: tr
 title: "Bir not neden bir görünüme aittir, bir etiket neden yalnız bir değer gösterir"
 objectives: [K13.a, K13.c, K14.a, K14.c, K14.d]
+terms: [text-note, text-type, leader, model-text, tag, tag-all, room-tag, mark]
 minutes: 10
 tool: bim.compu.tr
 ---

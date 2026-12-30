@@ -1,0 +1,425 @@
+{
+ "lesson": "18-capstone-projects",
+ "note": {
+  "tr": "Bitirme projelerinin rubriği (kendi metnimiz). Otomatik kanıt not vermez: 'auto' bir ölçütün kanıtı olan denetim kimlikleridir (checks-capstone.js EVIDENCE); 'reviewer' yalnız bir insanın baktığı şeydir. Pilottan geçmedi: iki değerlendiricinin uyuşması henüz ölçülmedi.",
+  "en": "The capstone projects' rubric (our own text). The automatic evidence does not grade: 'auto' lists the check ids that are a criterion's evidence (checks-capstone.js EVIDENCE); 'reviewer' is what only a person judges. Not piloted: the agreement of two reviewers has not been measured yet."
+ },
+ "levels": [
+  {
+   "level": 0,
+   "name": {
+    "tr": "Yok",
+    "en": "Missing"
+   }
+  },
+  {
+   "level": 1,
+   "name": {
+    "tr": "Başlangıç",
+    "en": "Beginning"
+   }
+  },
+  {
+   "level": 2,
+   "name": {
+    "tr": "Yeterli",
+    "en": "Meets the brief"
+   }
+  },
+  {
+   "level": 3,
+   "name": {
+    "tr": "Yargı gösteriyor",
+    "en": "Shows judgement"
+   }
+  }
+ ],
+ "levelRule": {
+  "tr": "Otomatik kanıtı olan ölçütlerde (model, bilgi, belgeleme, alışveriş, geçmiş, paket) 2 ve 3 düzeyleri ancak o ölçütün otomatik kanıtı tutuyorsa verilir; tutmuyorsa düzey en çok 1'dir. Her çapa bir öncekinin koşulunu içerir. Bir iş iki çapaya birden uyuyorsa düşük olan verilir.",
+  "en": "On the criteria with automatic evidence (model, information, documentation, exchange, history, package), levels 2 and 3 are given only when that criterion's automatic evidence holds; when it does not, the level is at most 1. Each anchor includes the condition of the one before it. When work fits two anchors at once, the lower one is given."
+ },
+ "criteria": [
+  {
+   "id": "brief",
+   "name": {
+    "tr": "Brif",
+    "en": "Brief"
+   },
+   "what": {
+    "tr": "Gereksinim tablosu ve bilgi gereksinimleri sayfası okundu ve işe çevrildi (Proje 4'te: brif öğrencinindir ve tutarlıdır).",
+    "en": "The requirement list and the information requirements page were read and turned into work (in Project 4: the student's own brief, and consistent)."
+   },
+   "auto": [],
+   "reviewer": {
+    "tr": "Her gereksinimin işte bir karşılığı var mı; fazlası ya da eksiği var mı; Proje 4'te brifin dört bölümü yazılmış ve denetlenebilir mi.",
+    "en": "Does every requirement have its answer in the work; is anything more or less than asked; in Project 4, are the brief's four parts written and checkable."
+   },
+   "anchors": {
+    "0": {
+     "tr": "İş başka bir brife cevap veriyor ya da gereksinim tablosundan hiçbir satır karşılanmamış.",
+     "en": "The work answers another brief, or no row of the requirement list is met."
+    },
+    "1": {
+     "tr": "Gereksinimlerin bir kısmı karşılanmış, ama en az biri karşılanmamış.",
+     "en": "Some requirements are met, but at least one is not."
+    },
+    "2": {
+     "tr": "Her gereksinim karşılanmış; bilgi gereksinimleri sayfasının en az bir satırı işte görülmüyor.",
+     "en": "Every requirement is met; at least one row of the information requirements page does not show in the work."
+    },
+    "3": {
+     "tr": "Her gereksinim ve bilgi gereksinimleri sayfasının her satırı işte görülüyor; brifin istemediği, işi bulandıran bir şey eklenmemiş.",
+     "en": "Every requirement and every row of the information requirements page shows in the work; nothing the brief did not ask for clutters it."
+    }
+   }
+  },
+  {
+   "id": "model",
+   "name": {
+    "tr": "Model",
+    "en": "Model"
+   },
+   "what": {
+    "tr": "Katlar, duvarlar, döşemeler, çatı, merdivenler brifteki gibi; modelde hata yok.",
+    "en": "Levels, walls, floors, roof and stairs as in the brief; no errors in the model."
+   },
+   "auto": [
+    "level:",
+    "levels",
+    "walls",
+    "walltype",
+    "floors",
+    "roofs",
+    "stairs",
+    "railings",
+    "model:errors"
+   ],
+   "reviewer": {
+    "tr": "Duvarlar birleşiyor mu, merdiven katları gerçekten bağlıyor mu, tipler amacına uygun mu.",
+    "en": "Do the walls join, does the stair really connect the storeys, do the types suit their purpose."
+   },
+   "anchors": {
+    "0": {
+     "tr": "Model yok ya da açılmıyor.",
+     "en": "No model, or it does not open."
+    },
+    "1": {
+     "tr": "Model açılıyor ama ölçütün otomatik kanıtı tutmuyor: bir kat yanlış, bir sayı eksik ya da modelde hata var.",
+     "en": "The model opens but the criterion's automatic evidence does not hold: a wrong level, a count short, or errors in the model."
+    },
+    "2": {
+     "tr": "Otomatik kanıt tutuyor; değerlendirici en az bir kusur buluyor: bir birleşim, katları bağlamayan bir merdiven, yanlış kattaki bir öğe ya da amacına uymayan bir tip.",
+     "en": "The automatic evidence holds; the reviewer finds at least one flaw: a join, a stair that does not connect the storeys, an element on the wrong level, or a type that does not suit its purpose."
+    },
+    "3": {
+     "tr": "Otomatik kanıt tutuyor ve değerlendirici bu kusurlardan hiçbirini bulmuyor.",
+     "en": "The automatic evidence holds and the reviewer finds none of these flaws."
+    }
+   }
+  },
+  {
+   "id": "information",
+   "name": {
+    "tr": "Bilgi",
+    "en": "Information"
+   },
+   "what": {
+    "tr": "Mahallerin adları, numaraları ve alanları; kapı ve pencere işaretleri; istenen parametreler ve proje bilgileri dolu.",
+    "en": "Rooms' names, numbers and areas; door and window marks; the required parameters and project information filled."
+   },
+   "auto": [
+    "rooms",
+    "room:",
+    "doors",
+    "windows",
+    "info"
+   ],
+   "reviewer": {
+    "tr": "Adlar ve numaralar bir düzen izliyor mu; değerler gerçek bir okuyucuya bir şey söylüyor mu.",
+    "en": "Do names and numbers follow an order; do the values tell a real reader something."
+   },
+   "anchors": {
+    "0": {
+     "tr": "Mahal yok ya da kapı ve pencerelerin hiçbirinde işaret yok.",
+     "en": "No rooms, or no door or window carries a mark."
+    },
+    "1": {
+     "tr": "Mahaller ve işaretler var ama otomatik kanıt tutmuyor: adı, numarası ya da alanı olmayan bir mahal, boş ya da tekrarlanan bir işaret, boş bir istenen parametre ya da proje bilgisi.",
+     "en": "Rooms and marks are there but the automatic evidence does not hold: a room without a name, number or area, an empty or repeated mark, a required parameter or project information field empty."
+    },
+    "2": {
+     "tr": "Otomatik kanıt tutuyor; adlar ve numaralar en az bir yerde düzeni bozuyor ya da bir değer okuyucuya bir şey söylemiyor.",
+     "en": "The automatic evidence holds; names and numbers break the order in at least one place, or a value tells a reader nothing."
+    },
+    "3": {
+     "tr": "Otomatik kanıt tutuyor; düzen her yerde korunmuş; bir yapımcı listeleri olduğu gibi kullanabilir.",
+     "en": "The automatic evidence holds; the order is kept everywhere; a builder could use the schedules as they are."
+    }
+   }
+  },
+  {
+   "id": "documentation",
+   "name": {
+    "tr": "Belgeleme",
+    "en": "Documentation"
+   },
+   "what": {
+    "tr": "İstenen listeler ve paftalar, paftaların üstündekiler, Çizen ve öteki alanlar, PDF ve listelerin metinleri.",
+    "en": "The required schedules and sheets, what is on the sheets, Drawn by and the other fields, the PDF and the schedules' texts."
+   },
+   "auto": [
+    "schedule:",
+    "sheets",
+    "sheet:",
+    "pdf:",
+    "txt:"
+   ],
+   "reviewer": {
+    "tr": "Paftalar okunaklı mı: ölçek, kırpma, başlıklar, notlar, ölçüler; bir pafta takımı olarak tutarlı mı.",
+    "en": "Are the sheets legible: scale, crop, titles, notes, dimensions; are they consistent as a set."
+   },
+   "anchors": {
+    "0": {
+     "tr": "Pafta ya da liste yok.",
+     "en": "No sheets or no schedules."
+    },
+    "1": {
+     "tr": "Paftalar ve listeler var ama otomatik kanıt tutmuyor: boş bir pafta, eksik bir görünüm ya da liste, boş bir alan, eksik ya da başka projenin PDF'i, uyuşmayan bir liste metni.",
+     "en": "Sheets and schedules are there but the automatic evidence does not hold: an empty sheet, a view or schedule missing, an empty field, a PDF missing or of another project, a schedule text that does not match."
+    },
+    "2": {
+     "tr": "Otomatik kanıt tutuyor; en az bir pafta zor okunuyor (ölçek, kırpma, başlıklar, notlar, ölçüler) ya da takım kendi içinde tutarsız.",
+     "en": "The automatic evidence holds; at least one sheet is hard to read (scale, crop, titles, notes, dimensions), or the set is inconsistent."
+    },
+    "3": {
+     "tr": "Otomatik kanıt tutuyor; her pafta okunaklı, takım tutarlı, listeler paftalarla uyuşuyor.",
+     "en": "The automatic evidence holds; every sheet is legible, the set is consistent, the schedules agree with the sheets."
+    }
+   }
+  },
+  {
+   "id": "exchange",
+   "name": {
+    "tr": "Alışveriş",
+    "en": "Exchange"
+   },
+   "what": {
+    "tr": "IFC4 dışa aktarımı: yapı katları, alanlı mahaller, işaretli kapı ve pencereler, merdivenler.",
+    "en": "The IFC4 export: building storeys, spaces with areas, tagged doors and windows, stairs."
+   },
+   "auto": [
+    "ifc:"
+   ],
+   "reviewer": {
+    "tr": "Öğrenci IFC'yi ders 16'daki gibi okuyup içini anlatabiliyor mu (bir GlobalId, bir özellik seti).",
+    "en": "Can the student read the IFC as in lesson 16 and explain what is in it (a GlobalId, a property set)."
+   },
+   "anchors": {
+    "0": {
+     "tr": "IFC yok.",
+     "en": "No IFC."
+    },
+    "1": {
+     "tr": "IFC var ama otomatik kanıt tutmuyor: okunmuyor, bu projenin değil ya da katlar, mahaller ya da işaretler eksik.",
+     "en": "An IFC is there but the automatic evidence does not hold: it does not read, it is not this project's, or storeys, spaces or tags are missing."
+    },
+    "2": {
+     "tr": "Otomatik kanıt tutuyor; öğrenci IFC inceleyicide bir GlobalId'yi ve bir özellik setini gösterip anlatamıyor.",
+     "en": "The automatic evidence holds; the student cannot show and explain a GlobalId and a property set in the IFC inspector."
+    },
+    "3": {
+     "tr": "Otomatik kanıt tutuyor ve öğrenci IFC inceleyicide bir GlobalId'yi ve bir özellik setini gösterip anlatıyor.",
+     "en": "The automatic evidence holds and the student shows and explains a GlobalId and a property set in the IFC inspector."
+    }
+   }
+  },
+  {
+   "id": "history",
+   "name": {
+    "tr": "Geçmiş",
+    "en": "History"
+   },
+   "what": {
+    "tr": "Açıklamalı ve tarihli revizyonlar, verilmiş revizyonlar, bulutlar, pafta geçişleri kaydı, ara kayıtlar.",
+    "en": "Dated revisions with descriptions, issued revisions, clouds, the journal of sheet moves, interim saves."
+   },
+   "auto": [
+    "history:"
+   ],
+   "reviewer": {
+    "tr": "Geçmiş işin gerçek akışına uyuyor mu; revizyon açıklamaları neyin neden değiştiğini söylüyor mu. Denetim bir ara kaydın ne kadar anlamlı olduğunu bilemez: işin en başında, neredeyse boş bir projeden alınmış bir kayıt da sayılır; buna değerlendirici bakar.",
+    "en": "Does the history fit the real course of the work; do the revisions' descriptions say what changed and why. The check cannot tell how meaningful an interim save is: a save of a nearly empty project at the very start counts too; the reviewer looks at that."
+   },
+   "anchors": {
+    "0": {
+     "tr": "Açıklamalı ve tarihli hiçbir revizyon ve hiçbir ara kayıt yok.",
+     "en": "No revision with a description and a date, and no interim save."
+    },
+    "1": {
+     "tr": "Geçmiş var ama otomatik kanıt tutmuyor: istenenden az revizyon, verilmiş revizyon, bulut, kayıt ya da ara kayıt; tarihi ya da açıklaması olmayan bir revizyon. Bunlardan biri yeter.",
+     "en": "Some history is there but the automatic evidence does not hold: fewer revisions, issued revisions, clouds, journal entries or interim saves than asked, or a revision without a date or a description. Any one of these is enough."
+    },
+    "2": {
+     "tr": "Otomatik kanıt tutuyor; en az bir revizyon açıklaması neyin neden değiştiğini söylemiyor ya da geçmiş işin akışına uymuyor (ör. bütün ara kayıtlar işin en başında, neredeyse boş bir projeden).",
+     "en": "The automatic evidence holds; at least one revision's description does not say what changed and why, or the history does not fit the course of the work (e.g. all interim saves at the very start, of a nearly empty project)."
+    },
+    "3": {
+     "tr": "Otomatik kanıt tutuyor; her revizyon neyin neden değiştiğini söylüyor; ara kayıtlar ve pafta geçişleri işin akışını izliyor.",
+     "en": "The automatic evidence holds; every revision says what changed and why; the interim saves and the sheet moves follow the course of the work."
+    }
+   }
+  },
+  {
+   "id": "package",
+   "name": {
+    "tr": "Paket",
+    "en": "Package"
+   },
+   "what": {
+    "tr": "Teslim paketinin bütün dosyaları; portfolyo sayfası aracın yaptığı sayfa ve çevrimdışı; öğrencinin seçmediği kişisel veri yok (buna değerlendirici bakar, denetim bakmaz).",
+    "en": "Every file of the delivery package; the portfolio page is the one the tool made, and offline; no personal data the student did not choose to give (a reviewer judges this, the check does not)."
+   },
+   "auto": [
+    "deliver:",
+    "project:read",
+    "portfolio:"
+   ],
+   "reviewer": {
+    "tr": "Paket bir başkasının açıp anlayacağı gibi düzenli mi; portfolyo sayfası işi dürüstçe anlatıyor mu; sayfada ve dosyalarda öğrencinin seçmediği bir ad, okul ya da iletişim bilgisi var mı.",
+    "en": "Is the package tidy enough for someone else to open and understand; does the portfolio page present the work honestly; is there a name, school or contact the student did not choose to give, in the page or the files."
+   },
+   "anchors": {
+    "0": {
+     "tr": "Paket yok ya da içinde proje dosyası yok.",
+     "en": "No package, or no project file in it."
+    },
+    "1": {
+     "tr": "Proje dosyası var ama otomatik kanıt tutmuyor: bir teslim dosyası eksik, portfolyo sayfası yok, aracın yaptığı sayfa değil ya da çevrimdışı açılmıyor.",
+     "en": "The project file is there but the automatic evidence does not hold: a deliverable is missing, or the portfolio page is missing, is not one the tool made, or does not open offline."
+    },
+    "2": {
+     "tr": "Otomatik kanıt tutuyor; değerlendirici en az birini buluyor: dosyalar bir başkası için zor bulunuyor, portfolyo işi ya da sınırlarını dürüstçe anlatmıyor, ya da öğrencinin seçmediği kişisel veri var.",
+     "en": "The automatic evidence holds; the reviewer finds at least one of: the files are hard for someone else to find, the portfolio does not present the work or its limits honestly, or there is personal data the student did not choose to give."
+    },
+    "3": {
+     "tr": "Otomatik kanıt tutuyor; paket düzenli, portfolyo işi ve sınırlarını dürüstçe anlatıyor, öğrencinin seçmediği kişisel veri yok.",
+     "en": "The automatic evidence holds; the package is tidy, the portfolio presents the work and its limits honestly, and there is no personal data the student did not choose to give."
+    }
+   }
+  },
+  {
+   "id": "decisions",
+   "name": {
+    "tr": "Kararlar",
+    "en": "Decisions"
+   },
+   "what": {
+    "tr": "Öğrencinin kararları ve onları anlatması: eğitmen yolunda kısa savunmadan, akran yolunda portfolyodaki değerlendirmeden ve revizyon açıklamalarından.",
+    "en": "The student's decisions and how they explain them: from the short defence on the instructor route, from the portfolio's reflection and the revisions' descriptions on the peer route."
+   },
+   "auto": [],
+   "reviewer": {
+    "tr": "Öğrenci bir kararı, bir değişikliği ve otomatik denetimin göstermediği bir şeyi kendi sözleriyle anlatabiliyor mu.",
+    "en": "Can the student explain a decision, a change and something the automatic check does not show, in their own words."
+   },
+   "anchors": {
+    "0": {
+     "tr": "Öğrenci işini anlatamıyor (savunmada cevap yok; akran yolunda portfolyoda değerlendirme yok).",
+     "en": "The student cannot explain the work (no answer in the defence; on the peer route, no reflection in the portfolio)."
+    },
+    "1": {
+     "tr": "Anlatım, adı geçen her karar için yalnız ne yapıldığını söylüyor, nedenini değil.",
+     "en": "For every decision named, the account says only what was done, not why."
+    },
+    "2": {
+     "tr": "Adı geçen kararların bazılarının gerekçesi var, en az birinin yok.",
+     "en": "Some of the decisions named have a reason; at least one has none."
+    },
+    "3": {
+     "tr": "Adı geçen her kararın gerekçesi var ve öğrenci neyi başka türlü yapacağını da söylüyor.",
+     "en": "Every decision named has its reason, and the student also says what they would do differently."
+    }
+   }
+  }
+ ],
+ "routes": [
+  {
+   "id": "auto",
+   "name": {
+    "tr": "Yalnız otomatik kanıt",
+    "en": "Automatic evidence only"
+   },
+   "who": {
+    "tr": "öğrencinin kendisi",
+    "en": "the student alone"
+   },
+   "result": {
+    "tr": "'Kanıt tamam' rozeti; not değil. Öğrenci değerlendirici satırlarını kendi işine uygular.",
+    "en": "The badge 'evidence complete', not a grade. The student applies the reviewer rows to their own work."
+   },
+   "criteria": "auto"
+  },
+  {
+   "id": "peer",
+   "name": {
+    "tr": "Akran değerlendirmesi",
+    "en": "Peer review"
+   },
+   "who": {
+    "tr": "başka bir öğrenci",
+    "en": "another student"
+   },
+   "result": {
+    "tr": "Her ölçüt için bir düzey ve bir cümle; otomatik kanıt ortaktır. Savunma yoktur: kararlar ölçütü portfolyodaki değerlendirmeden ve revizyon açıklamalarından puanlanır. Düzeyler bir sonuca bağlanmaz.",
+    "en": "A level and a sentence for each criterion; the automatic evidence is shared. There is no defence: the decisions criterion is scored from the portfolio's reflection and the revisions' descriptions. The levels are not combined into a result."
+   },
+   "criteria": "all"
+  },
+  {
+   "id": "instructor",
+   "name": {
+    "tr": "Kısa savunmalı eğitmen değerlendirmesi",
+    "en": "Instructor review with a short defence"
+   },
+   "who": {
+    "tr": "eğitmen",
+    "en": "the instructor"
+   },
+   "result": {
+    "tr": "Her ölçüt için bir düzey; kararlar ölçütü savunmadan puanlanır. Bu ders düzeyleri bir sonuca bağlayan bir kural vermez; bir sonuç gereken eğitmen kuralını değerlendirmeden önce yazar ve öğrenciye söyler.",
+    "en": "A level for each criterion; the decisions criterion is scored from the defence. This lesson gives no rule that combines the levels into a result; an instructor who needs a result writes the rule down before the review and tells the student."
+   },
+   "criteria": "all",
+   "defence": {
+    "min": 3,
+    "max": 5,
+    "questions": [
+     {
+      "tr": "Karşılanması en zor gereksinim hangisiydi, nasıl karşıladınız?",
+      "en": "Which requirement was the hardest to meet, and how did you meet it?"
+     },
+     {
+      "tr": "Şimdi başka türlü vereceğiniz bir karar ve nedeni.",
+      "en": "One decision you would make differently now, and why."
+     },
+     {
+      "tr": "Bir revizyonu gösterin: ne değişti, neden?",
+      "en": "Point at one revision and say what changed and why."
+     },
+     {
+      "tr": "Otomatik denetimin işiniz hakkında göstermediği şey.",
+      "en": "What the automatic check does not show about your work."
+     },
+     {
+      "tr": "Modelinizdeki hangi bilgiyi bir yapımcı önce kullanır, hangi dosyada?",
+      "en": "Which information in your model a builder would use first, and in which file."
+     }
+    ]
+   }
+  }
+ ],
+ "limit": {
+  "tr": "Bitirme projesi bu araçta ve açık BIM kavramlarında yeterliği gösterir; uzmanlık gerçek projelerde pratikle gelir. Bu yol bir sertifika değildir.",
+  "en": "A capstone shows competence in this tool and in open BIM ideas; expertise comes with practice on real projects. This path is not a certificate."
+ }
+}

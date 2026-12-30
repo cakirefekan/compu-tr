@@ -556,3 +556,74 @@ body[data-sheet="on"] .plan, body[data-sheet="active"] .plan { background: #e9e7
 }
 @media (max-height: 560px) { .status { display: none; } }
 @media (pointer: coarse) { .b, .chip, .vtab { min-height: 40px; } }
+
+/* lesson 16: the IFC inspector (ui/ifcview.js): tree | 3D | values, read-only */
+.ifcv-dialog { width: min(1280px, 96vw); height: min(860px, 92vh); }
+.ifcv-dialog form.ifcv { height: 100%; max-height: none; }
+.ifcv-file { font-size: 13px; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ifcv-file b { color: var(--text); font-weight: 600; }
+.ifcv-empty { padding: 32px 24px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; border: 2px dashed var(--line2); margin: 16px; border-radius: var(--r5); }
+.ifcv-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(220px, 300px) 1fr minmax(260px, 340px); }
+.ifcv-left, .ifcv-right { overflow: auto; padding: 10px 12px; min-width: 0; }
+.ifcv-left { border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.ifcv-right { border-left: 1px solid var(--line); }
+.ifcv-mid { position: relative; min-width: 0; min-height: 260px; }
+.ifcv-3d, .ifcv-gl { position: absolute; inset: 0; }
+.ifcv-bar { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; gap: 6px; align-items: center; pointer-events: none; }
+.ifcv-bar > * { pointer-events: auto; }
+.ifcv-tree, .ifcv-tree ul { list-style: none; margin: 0; padding: 0; }
+.ifcv-tree ul { padding-left: 14px; }
+.ifcv-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.ifcv-row .tw { width: 18px; flex: none; border: 0; background: none; color: var(--muted); padding: 0; font-size: 12px; }
+.ifcv-row .nm { border: 0; background: none; text-align: left; padding: 2px 4px; border-radius: var(--r1); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; flex: 1; }
+.ifcv-row .nm:hover { background: var(--hover); }
+.ifcv-row small, .ifcv-set small, .lnk small { color: var(--muted2); font-size: 11px; margin-left: 6px; }
+.ifcv-tree li.on > .ifcv-row .nm { background: var(--accent-soft); color: var(--accent-ink); }
+.ifcv-st { font-size: 10px; color: var(--warn); flex: none; }
+.ifcv-st.none { color: var(--bad); }
+.ifcv-filter { display: flex; gap: 6px; align-items: center; justify-content: space-between; margin: 0; font-size: 12px; color: var(--muted); }
+.ifcv-counts { border-collapse: collapse; width: 100%; font-size: 12px; }
+.ifcv-counts tr { cursor: pointer; } .ifcv-counts tr:hover { background: var(--hover); }
+.ifcv-counts td { padding: 2px 4px; border-bottom: 1px solid var(--line); } .ifcv-counts td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.ifcv-kv { border-collapse: collapse; width: 100%; font-size: 12px; margin: 2px 0 6px; }
+.ifcv-kv th { text-align: left; font-weight: 500; color: var(--muted); padding: 2px 8px 2px 0; vertical-align: top; width: 40%; overflow-wrap: anywhere; }
+.ifcv-kv td { padding: 2px 0; overflow-wrap: anywhere; }
+.ifcv-kv.attrs th { width: 45%; }
+.ifcv-right h3 { margin: 2px 0; font-size: 15px; overflow-wrap: anywhere; }
+.ifcv-right code { font-size: 12px; }
+.ifcv-set { margin: 0 0 4px; } .ifcv-set summary { cursor: pointer; font-size: 12px; font-weight: 600; padding: 2px 0; }
+.ifcv-own { background: var(--accent-soft); color: var(--accent-ink); padding: 6px 8px; border-radius: var(--r1); font-size: 12px; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.lnk { border: 0; background: none; padding: 0; color: var(--accent-ink); text-align: left; cursor: pointer; font-size: 12px; text-decoration: underline; text-decoration-color: var(--line2); }
+.ifcv-left .dlg-err { margin: 0; }
+@media (max-width: 900px) {
+  .ifcv-dialog { width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
+  .ifcv-body { grid-template-columns: 1fr; grid-template-rows: minmax(140px, 30%) minmax(220px, 1fr) minmax(160px, 35%); }
+  .ifcv-left, .ifcv-right { border: 0; border-bottom: 1px solid var(--line); }
+}
+.ifcv-left > .seg { align-self: flex-start; }
+
+/* lesson 17: sheet states (calm: a quiet chip, the move's date and note in one line) */
+.st-move { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 8px; }
+.st-chip { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; border: 1px solid var(--line2); color: var(--ink2); }
+.st-chip.st-shared, .st-table td.st-shared { color: var(--ink); }
+.st-chip.st-published, .st-table td.st-published { color: var(--accent, var(--ink)); font-weight: 600; }
+.st-journal td { font-size: 12px; }
+/* lesson 25: the Portfolio dialog */
+#portfolio .dlg-body { max-height: 72vh; }
+.pf-entry { border: 1px solid var(--line); border-radius: var(--r3); background: #fff; padding: 8px 12px; margin: 4px 0; }
+.pf-head { display: flex; align-items: center; gap: 10px; } .pf-head .pdf-row { flex: 1; }
+.pf-body { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 2px 24px; }
+.pf-group { display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: center; } .pf-group h4 { flex-basis: 100%; margin: 6px 0 0; }
+.pf-refl { display: flex; flex-direction: column; gap: 2px; } .pf-refl .lbl { color: var(--ink2); }
+.pf-refl textarea { border: 1px solid var(--line2); border-radius: var(--r1); padding: 4px 6px; font-size: 13px; resize: vertical; }
+.pf-privacy { background: var(--accent-soft); border-radius: var(--r2); padding: 6px 10px; color: var(--accent-ink); }
+.pf-result { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); }
+.pf-over { flex-basis: 100%; color: var(--warn); }
+/* lesson 18's Capstone check dialog (ui/capstone.js) */
+.cap-pick { display: flex; align-items: end; gap: 8px; margin: 4px 0 8px; } .cap-pick .row { flex: 1; }
+.cap-list { list-style: none; margin: 0 0 8px; padding: 0; max-height: 46vh; overflow-y: auto; font-size: 12px; }
+.cap-list li { padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.cap-list li::before { display: inline-block; width: 1.2em; }
+.cap-list .cap-ok::before { content: "✓"; color: var(--accent); } .cap-list .cap-error { color: var(--err); } .cap-list .cap-error::before { content: "✗"; }
+.cap-list .cap-warning { color: var(--warn); } .cap-list .cap-warning::before { content: "!"; }
+.cap-evidence { padding: 6px 8px; border-radius: var(--r1); background: var(--paper); } .cap-evidence[data-complete="1"] { background: var(--accent-soft); color: var(--accent-ink); }

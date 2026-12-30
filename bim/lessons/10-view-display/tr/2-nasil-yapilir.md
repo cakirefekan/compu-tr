@@ -4,6 +4,7 @@ kind: how-to
 lang: tr
 title: "Nasıl yapılır: görünüm gösterimi, görünümde gizleme, şablonlar, altlık ve görünüm aralığı"
 objectives: [K11.a, K11.b, K11.c]
+terms: [view-scale, detail-level, visual-style, visibility, temporary-hide, halftone, view-template, underlay, view-range, cut-plane]
 minutes: 10
 tool: bim.compu.tr
 ---

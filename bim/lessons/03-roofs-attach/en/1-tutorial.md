@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "A gable roof, and walls that rise to meet it"
 objectives: [K03.c, K01.c, K03.d]
+terms: [roof, slope, overhang, attach, core, constraints]
 minutes: 50
 tool: bim.compu.tr
 ---

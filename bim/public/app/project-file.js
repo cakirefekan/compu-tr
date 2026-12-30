@@ -4,13 +4,14 @@
 //   migrate(obj) -> obj at VERSION; validate(obj) -> [[path, why], ...] (empty: fine)
 // Version 2 (P2a, p2a-spec.md §10): views, view templates, schedules and constraints; room tags are elements; doors
 // and windows carry marks. A version-1 file is migrated (MIGRATIONS[1]), then validated.
-// Version 3 (P2b, p2b-spec.md §10): sheets, project information, revisions and their settings, saved sheet sets; title
+// Version 3 (P2b, p2b-spec.md §10; lesson 17 adds two optional parts, a sheet's state and the journal): sheets, project information, revisions and their settings, saved sheet sets; title
 // blocks, viewports, placed schedules and revision clouds are elements. A version-2 file gets them empty (one
 // revision); a version-1 file goes through both steps.
 import * as M from "./model.js";
 import { CATEGORIES, layersProblem, formulaProblems } from "./model.js";
 import { TEMPLATES, validValue, inRange, KINDS, LAYERED } from "./params.js";
 import * as VM from "./views/model.js";
+import * as ST from "./sheets/states.js";
 import { evaluate } from "./evaluate.js";
 
 export const VERSION = 3;
@@ -236,8 +237,19 @@ function validateSheets(o, els, bad, seen) {
     if (!s.values || typeof s.values !== "object" || Object.entries(s.values).some(([k, x]) => !SHEET_VALUES.includes(k) || typeof x !== "string")) bad(at + ".values", "not sheet values");
     if (typeof s.inList !== "boolean") bad(at + ".inList", "not yes/no");
     if (!Array.isArray(s.revisions) || s.revisions.some(r => !revs.has(r))) bad(at + ".revisions", "no such revision");
+    if (s.state !== undefined && !["wip", "shared", "published"].includes(s.state)) bad(at + ".state", "not a state");
     if (s.paper !== null && !(Array.isArray(s.paper) && s.paper.length === 2 && s.paper.every(x => Number.isFinite(x) && x > 0))) bad(at + ".paper", "not a paper");
   });
+  // (lesson 17: the journal of sheet state moves, sheets/states.js; optional, oldest first, numbered 1, 2, 3 …)
+  if (o.journal !== undefined) {
+    if (!Array.isArray(o.journal)) bad("journal", "not a list");
+    else o.journal.forEach((j, i) => {
+      // (as moveSheet writes them: a real date, a move the rules allow, a note of 1 to NOTE_MAX characters)
+      const ok = j && j.seq === i + 1 && typeof j.sheet === "string" && typeof j.number === "string" && typeof j.name === "string" && ST.STATES.includes(j.from) && (ST.MOVES[j.to] ? ST.MOVES[j.from].includes(j.to) : false) && ST.isDate(j.date) && typeof j.note === "string" && j.note.trim() === j.note && j.note.length > 0 && j.note.length <= ST.NOTE_MAX;
+      if (!ok) bad(`journal[${i}]`, "not a journal entry");
+      else for (const k of Object.keys(j)) if (!["seq", "sheet", "number", "name", "from", "to", "date", "note"].includes(k)) bad(`journal[${i}].${k}`, "unknown");
+    });
+  }
   o.sheetSets.forEach((x, i) => { seen(`sheetSets[${i}].id`, x && x.id); if (!x || typeof x.name !== "string" || !Array.isArray(x.sheets) || x.sheets.some(s => !sheets.has(s))) bad(`sheetSets[${i}]`, "not a sheet set"); });
   const views = new Map((o.views || []).map(v => [v.id, v])), tbs = new Set(), placed = new Set(), schedules = new Set((o.schedules || []).map(s => s.id));
   o.elements.forEach((e, i) => {

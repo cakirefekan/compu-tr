@@ -4,6 +4,7 @@ kind: how-to
 lang: en
 title: "How to: types, levels, grids, formulas"
 objectives: [K12.c, K09.a, K09.b, K05.b, K01.b, K02.a]
+terms: [level, level-elevation, grid, project-information, family, type, instance, type-parameter, instance-parameter, wall, wall-type, layer, location-line, floor, door, window, room, formula, material, duplicate-type]
 minutes: 15
 tool: bim.compu.tr
 ---

@@ -1,7 +1,11 @@
-# Ders 15 / Lesson 15: bitirme projesi / capstone
+# Ders 15 / Lesson 15: düzey 1 son görevi / level 1 final task
 
-learn.compu.tr'nin BIM yolunun son ödevi: küçük bir evi bim.compu.tr'de baştan sona yapmak. The BIM path's last
-assignment: one small house, done end to end in bim.compu.tr.
+learn.compu.tr'nin BIM yolunda düzey 1'in son görevi: küçük bir evi bim.compu.tr'de baştan sona yapmak. Level 1's
+final task on the BIM path: one small house, done end to end in bim.compu.tr.
+
+Until level 3 this lesson was called the capstone. Its folder, ids, fixtures and checker keep the name `15-capstone`
+(the ids are in question ids, fixtures and the checker); what the student reads now calls it the level 1 final task.
+The capstone projects of level 3 are lesson 18 (bim/lessons/18-capstone-projects), which builds on this house.
 
 | | TR | EN | |
 |---|---|---|---|

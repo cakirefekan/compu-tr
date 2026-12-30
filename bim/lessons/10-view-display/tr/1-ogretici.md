@@ -4,15 +4,16 @@ kind: tutorial
 lang: tr
 title: "Görünüm gösterimi: ölçek, ayrıntı, biçem, gizleme, şablonlar, altlık, görünüm aralığı"
 objectives: [K11.a, K11.b, K11.c]
+terms: [view-scale, detail-level, visual-style, visibility, temporary-hide, halftone, view-template, underlay, view-range, cut-plane]
 minutes: 50
 tool: bim.compu.tr
 ---
 
 # Görünüm gösterimi: ölçek, ayrıntı, biçem, gizleme, şablonlar, altlık, görünüm aralığı
 
-Ders 09 görünümler yaptı; bu ders onların nasıl çizileceğini ayarlıyor. Bir planın ölçeğini, ayrıntı düzeyini ve
-biçemini değiştiriyor, şeyleri yalnız bir görünümde gizleyip yarım tona alıyor, geçici gizleme ve ayırmayı deniyor,
-gizlenenleri gösteriyor, bir görünüm şablonu yapıp atıyor, alttaki katı altlık olarak gösteriyor ve bir planın kesme
+Ders 09 görünümler yaptı; bu ders onların nasıl çizileceğini ayarlıyor. Bir planın ölçeğini (*view scale*), ayrıntı düzeyini (*detail level*) ve
+biçemini değiştiriyor, şeyleri yalnız bir görünümde gizleyip yarım tona (*halftone*) alıyor, geçici gizleme (*hide/isolate*) ve ayırmayı deniyor,
+gizlenenleri gösteriyor, bir görünüm şablonu (*view template*) yapıp atıyor, alttaki katı altlık (*underlay*) olarak gösteriyor ve bir planın kesme
 düzlemini taşıyorsunuz.
 
 Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi ve ders 01'in projesi (`L01 House`; sakladıysanız ders 09'un
@@ -24,12 +25,12 @@ görünümleriyle). Süre: yaklaşık 50 dakika.
    ve yazılar kâğıt üzerindeki boylarını korur; duvarlar büyür, notlar onların yanında küçülür.
 2. **Ayrıntı düzeyi**'ni **kaba** yapın: her duvar katmansız, tek bir dolu dış çizgi olarak çizilir. **orta** ve
    **ince** katmanları çizer (ince, kesitlerde taşıyıcı katmanları da tarar).
-3. **Çizim biçimi**'ni önce **tel kafes**, sonra **gölgeli**, sonra yeniden **gizli çizgi** yapın. Planda fark azdır; ders
+3. **Çizim biçimi**'ni (*visual style*) önce **tel kafes**, sonra **gölgeli**, sonra yeniden **gizli çizgi** yapın. Planda fark azdır; ders
    09'un **Kesit 1**'ini açıp yeniden deneyin: tel kafes bir duvarın arkasındakiler de dahil her kenarı çizer.
 
 ## 2. Yalnız bu görünümde gizlemek ve yarım ton (K11.a)
 
-1. Görünüm çipinden (çizimin sol üstü) **Görünürlük ve çizgiler…**'i açın. **Kapı** satırında **Görünür**'ü kaldırın: kapı
+1. Görünüm çipinden (çizimin sol üstü) **Görünürlük ve çizgiler…**'i (*visibility settings*) açın. **Kapı** satırında **Görünür**'ü kaldırın: kapı
    **Kat 0**'dan, yalnız ondan kalkar. **Kat 0 (2)**'yi açın: kapı orada.
 2. **Görünür**'ü yeniden işaretleyin. Pencereyi seçin; **Bu görünümde** bloğunda **Soluk**'u seçin: pencere bu
    görünümde soluk çizilir.
@@ -49,7 +50,7 @@ görünümleriyle). Süre: yaklaşık 50 dakika.
 
 1. **Kat 0**'da: ölçek 1:50, ayrıntı düzeyi ince (adım 1'den). Proje panelindeki menüsü (**…**) › **Bu görünümden şablon
    yap**, ad `L10 Plan 1:50`. Görünümün özelliklerinde (**Tüm görünüm ayarları…**) **Şablonlar…** şablon düzenleyiciyi açar: her özellik için bir
-   satır, her satırda bir **Dahil** kutusu. **Görünüm aralığı**'nda **Dahil**'i kaldırın: şablon görünüm aralıklarına dokunmayacak.
+   satır, her satırda bir **Dahil** kutusu. **Görünüm aralığı**'nda (*view range*) **Dahil**'i kaldırın: şablon görünüm aralıklarına dokunmayacak.
 2. **Kat 1**'i açın, özelliklerinde **Görünüm şablonu** altında **Ata**'yı `L10 Plan 1:50` yapın. Ölçeği ve ayrıntı düzeyi 1:50 ve ince
    olur, griye döner ve "şablondan" diye işaretlenir: görünümde değiştirilemez.
 3. Şablon düzenleyicide ölçeği 1:100 yapın. **Kat 1** kendiliğinden izler: bağlıdır.
@@ -70,7 +71,7 @@ görünümleriyle). Süre: yaklaşık 50 dakika.
 
 ## 6. Görünüm aralığı (K11.c)
 
-1. **Kat 0 (2)**'yi açın. Özelliklerinde **Görünüm aralığı**: **Üst** Kat 1 + 0, **Kesme düzlemi** 120 cm, **Alt**
+1. **Kat 0 (2)**'yi açın. Özelliklerinde **Görünüm aralığı**: **Üst** Kat 1 + 0, **Kesme düzlemi** (*cut plane*) 120 cm, **Alt**
    Kat 0 + 0, **Görüş derinliği** Kat 0 + 0.
 2. **Kesme düzlemi**'ni 80 cm yapın. Pencere (denizlik 90 cm) artık kesilmez: 2 aksındaki duvar penceresiz, bütün
    çizilir. Yeniden 120 cm yapın.

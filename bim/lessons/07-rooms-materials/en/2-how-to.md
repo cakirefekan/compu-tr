@@ -4,6 +4,7 @@ kind: how-to
 lang: en
 title: "How to: materials of elements and layers, room boundaries"
 objectives: [K12.d, K07.d]
+terms: [room, room-separation, area, material, layer]
 minutes: 10
 tool: bim.compu.tr
 ---

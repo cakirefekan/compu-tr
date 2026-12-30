@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "A stair, a ramp and their railings"
 objectives: [K06.a, K06.b, K06.c]
+terms: [stair, stair-run, landing, riser, tread, ramp, railing, sketch]
 minutes: 50
 tool: bim.compu.tr
 ---

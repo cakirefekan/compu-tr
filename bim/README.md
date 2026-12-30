@@ -44,10 +44,13 @@ de kullanmaz. Yer tutucu sayfa yalnız vendor istemeyen modülleri yükler.
 `public/app/` altında, DOM'suz ve node'da çalışan çekirdek (ayrıntı: `docs/p1-spec.md`; davranış eşlemesi
 `docs/behaviour-map.md`, IFC eşlemesi `docs/ifc-map.md`, öğretim programı `docs/objectives.json`):
 
-> `objectives.json` bizim öğretim programımızdır: 65 hedef, kendi kimliklerimizle ve kendi sözlerimizle (TR ve EN).
-> Kimlik düzeni: `K` + iki haneli konu (K01–K18) + bir konunun birden çok hedefi varsa `.` ve bir harf (`K01.a`); tek
+> `objectives.json` bizim öğretim programımızdır: 68 hedef (P1, P2a, P2b'nin 65'i ve düzey 1'in ders 16'yla gelen 3'ü,
+> `inL1`), kendi kimliklerimizle ve kendi sözlerimizle (TR ve EN).
+> Kimlik düzeni: `K` + iki haneli konu (K01–K19) + bir konunun birden çok hedefi varsa `.` ve bir harf (`K01.a`); tek
 > hedefli konu harfsizdir (`K04`, `K17`). Her hedefin konusu (`topic`, `topicTr`), alanı (`domain`: Modeling, Display,
 > Documentation) ve hangi aşamada yapıldığı (`inP1`, `inP2a`, `inP2b`) yazılıdır.
+> Düzey 1'in tamamlanması (ders 16–17) için hedefler `inL1` taşır (K20.a–c, ders 17); yalnız bilgi olan hedefler
+> (`concept`: araç yapmaz) dersin metninin testine bağlanır, tarayıcı denetimi yoktur. Gizli deneme sınavı 65 hedefte kalır.
 
 ```
 public/app/
@@ -311,7 +314,7 @@ public/app/check/checks-p2b.js ders 14'ün ve 15'in denetleyicisi (pafta listesi
   sayılmaz). Ders 15 (`lessons/15-capstone/`): baştan sona bir ev, üç dosya (IFC4, kapı listesi, PDF) denetleyiciyle.
 - Deneme sınavı (`lessons/exam/`, `lessons/build-exam.mjs` bütün soru dosyalarından üretir) **kullanıcının kararıyla
   gizlidir**: dosyaları ve testleri durur, hiçbir yerden bağlantı verilmez, `public/`'te değildir ve hiçbir yayım onu
-  sunmaz. Kısa 33, tam 65, uzun 130 soru, süreli ya da süresiz; her turda seçenekler karışık sırada.
+  sunmaz. Sınav P1, P2a ve P2b'nin 65 hedefini kapsar (düzey 1'in `inL1` hedefleri çekilmez). Kısa 33, tam 65, uzun 130 soru, süreli ya da süresiz; her turda seçenekler karışık sırada.
 - Kod incelemesinin düzeltmeleri (`tests/sheets-review.test.mjs`): paftaya konmuş bir liste silinince paftadaki kopyası
   da gider; görünüm pencereleri, antetler ve paftadaki listeler kopyalanmaz (`SHEET_PART_COPY`); yeni projenin sayacı
   P2a'daki gibidir (varsayılan revizyon `r0`); verilmiş bir revizyonun numarası değişmez (sıra, silme ya da numaralama
@@ -319,6 +322,35 @@ public/app/check/checks-p2b.js ders 14'ün ve 15'in denetleyicisi (pafta listesi
   (Delete tuşu gibi); sıradaki pafta numarası en büyük numaradan gelir. Arayüz okunamayan saklı projeyi silmez
   (`compu-bim:autosave:unreadable` olarak ayırır ve söyler) ve dosya kurallarını tutmayan bir projeyi son iyi kaydın
   üstüne yazmaz.
+
+## Ders 17: paftaların durumu ve kayıt (yayımlanmadı)
+
+ISO 19650'ye giriş dersinin (bim/lessons/17-iso-19650) araçtaki hafif alıştırması; standardın kendisi değil.
+`sheets/states.js`: her paftanın bilgi kabı durumu (devam eden çalışma, paylaşıldı, yayımlandı) ve projenin geçiş kaydı
+(arşiv); geçişler, tarih ve not kuralı `docs/behaviour-map.md` §35'te. Arayüz: paftanın özelliklerinde "Bilgi kabı
+durumu" ve "Durum ve kayıt…", Tümü › Pafta ve revizyon › "Paftaların durumu" (`ui/statesdialog.js`). İki parça da
+3. sürüm dosyada isteğe bağlıdır. Çekirdek testleri `tests/lesson17-states.test.mjs`, tarayıcı denetimi
+`tests/bench/states.mjs` (kendi sunucusu 8287). Adlandırma kuralı eklenmedi: kaynak rehberde ulusal ekten gelir.
+Dosya açılırken kayıt, `moveSheet`'in yazdığı kadar sıkı denetlenir (gözden geçirmeden sonra): gerçek bir tarih
+(`isDate`), kuralların izin verdiği bir geçiş, 1–200 karakterlik (`NOTE_MAX`) bir not. Yardım › Dersler 16 ve 17'yi
+de listeler.
+
+## Ders 18: bitirme projeleri (düzey 3, yayımlanmadı)
+
+Bitirme projeleri dersi (bim/lessons/18-capstone-projects): zorluğu artan dört brif (tek katlı ev; merdivenli iki katlı
+ev ve pafta takımı; bilgi gereksinimleri tablosuyla üç katlı küçük ofis bloğu; serbest brif), rubrik (`rubric.json`:
+sekiz ölçüt, dört düzey, çapalar, otomatik kanıt ve değerlendiricinin payı, üç değerlendirme yolu, kısa savunma).
+`app/check/checks-capstone.js`: brifler (`BRIEFS`) ve denetim; açık proje (`checkProject`), kaydedilmiş proje dosyası,
+IFC4, paftaların PDF'i, listelerin metinleri, ara kayıtlar (aynı proje kimliği, daha az adım), portfolyo sayfası
+(ağdan bir şey yüklemiyor) ve bütün paket (`checkDeliverables`); `evidence` rubriğin otomatik kanıtıdır, not değil.
+Arayüz: Yardım › "Bitirme projesi denetimi" (`ui/capstone.js`, sözcükleri `strings-capstone.js`); paket ders dosyası
+denetimi sayfasında birlikte denetlenir (`app/check/?lesson=18.1` … `18.4`, birden çok dosya). Hiçbir şey gönderilmez.
+Hedefler K21.a, K21.b ve K21.c (yalnız bilgi), `inL3`. Çekirdek testleri `tests/lesson18-capstone.test.mjs` (her brifin
+çekirdekle kurulan örnek çözümü, `tests/capstone-ref.mjs`, geçer; bozulmuş türevleri doğru yerden kalır),
+`tests/lesson18-text.test.mjs`, `tests/lesson18-tool.test.mjs`; tarayıcı denetimi `tests/bench/capstone.mjs` (kendi
+sunucusu 9104). IDS denetimi düzey 2'dedir ve henüz yok. Ders 15'in adı "Düzey 1 son görevi" oldu (klasörü ve
+kimlikleri aynı). Deneme sınavı düzey 3'ün hedeflerini de çekmez. Denetimin raporu portfolyoda da gösterilir (aşağıda,
+Düzey 3: Portfolyo ve ders 25).
 
 ## Araç boşlukları (O-T; 29 Aralık 2026 doğrulamasından sonra, yayımlanmadı)
 
@@ -356,6 +388,9 @@ Arayüzün denetimleri (tasarim.md): `tests/bench/shell.mjs` kabuğu (başlangı
 işler, 3B penceresi, beş genişlikte düzen), `tests/bench/context.mjs` seçime bağlı parçaları (seçim çubuğu ve harf
 tuşları, altı genişlikte ve iki dilde çubuk sığar, sığmayan araçlar Diğer'de, çizim yerinde kalır; gruplu özellikler; seçim yokken görünüm; Proje bilgileri'nde ad ve
 birim; Proje paneli; Yeni pafta'da İçine konacak görünüm; PDF listesi; mahal etiketinin boyu) sınar.
+`tests/bench/terms.mjs` meslekteki İngilizce terimleri (Türkçe arayüzde aracın ipucunda ve özellik başlıklarının
+açıklamasında; `public/app/terms.js`, `lessons/terms.json`'dan) sınar; terms.json değişince
+`node bim/tests/gen-terms.mjs` `public/app/terms-data.js`'i yeniden yazar (`tests/terms.test.mjs` aynı olduğunu denetler).
 
 P2b tarayıcı denetimleri (kendi php sunucuları; ya da bir adres verin). Gizli deneme sınavının denetimi `lessons/`'ı
 sunan bir sunucu ister:
@@ -364,6 +399,122 @@ sunan bir sunucu ister:
 for b in sheets titleblocks lessons-p2b checkpage-p2b; do node --experimental-websocket bim/tests/bench/$b.mjs http://localhost:PORT; done
 php -S localhost:PORT2 -t bim/lessons &          # deneme sınavı
 node --experimental-websocket bim/tests/bench/exam.mjs http://localhost:PORT2
+```
+
+## Düzey 1: IFC inceleyici ve ders 16 (yayımlanmadı)
+
+Bir IFC dosyasını (IFC2X3, IFC4, IFC4X3; FILE_SCHEMA'ya göre) **salt okunur** açan inceleyici: **Dosya menüsü** ›
+**IFC dosyası aç ve incele…**, komut **IFC incele** (Tümü'nde ve aramada), dosyayı araca bırakmak; inceleyicide **Bu
+projenin IFC'si** projeyi indirmeden açar. Proje değişmez (geri alma adımı yazılmaz); seçim **Projede seç** ile değişir.
+
+```
+public/app/ifcview/read.js   inspect(text): şema ve başlık, GlobalId'li varlıkların sayıları, mekânsal ağaç (birleşme,
+                             yuvalama, içerme), bir varlığın öznitelikleri (adı bilinmeyen sıra numarayla), tipi,
+                             malzemeleri, özellik ve miktar setleri (kendi ve tipin), bulunduğu yer, boşluk ve dolgular;
+                             STEP okuyucusu check/ifccheck.js readStep
+public/app/ifcview/geom.js   shapes(file): Body gösterimleri üçgen olarak (metre): yerleştirme zinciri, çekilmiş katı
+                             (dikdörtgen, daire, serbest profil; çoklu çizgi ve indeksli eğri, üç noktalı yay), üçgen ve
+                             çokgen yüz setleri (PnIndex), yüzlü katı, eşlenmiş öğe; boolean sonucunda ilk işlenen çizilir
+                             ve kesmenin yapılmadığı söylenir, boşluklar oyulmaz (söylenir); okunamayan her şey adıyla
+                             "çizilmedi"; renkler yüzey stilinden. Okunamayan ya da kendine dönen bir yerleştirme
+                             ürünü tahmin edilen bir yere (başlangıç noktasına) koymaz: ürün "çizilmedi" olur, nedeni
+                             paylaşan her üründe söylenir. Kendini tutan eşlenmiş öğe izlenmez ("döngü"); dosya başına
+                             öğe ve üçgen bütçesi var ("sınır"), küçük bir dosya okuyucuyu donduramaz. Dönüşüm işlecinin
+                             Axis2'si okunur (aynalayabilir); eksen varsayılanları IFC'nin IfcFirstProjAxis ve
+                             IfcSecondProjAxis'i gibi. main: ilk sığdırma, modelden uzakta duran işaret nesneleri
+                             (vekil, açıklama, coğrafi öğe) olmadan; "Tümünü göster" hepsini sığdırır
+public/app/ui/ifcview.js     diyalog: Yapı | Sayılar | Dosya, kendi 3B görünümü (seçim, Sığdır, Tümünü göster,
+                             Seçilene git, Eksik çizilenler), sağda seçilenin verisi; kendi IFC'mizde GlobalId'si
+                             projede olan eleman; UTF-8 okunamayan bayt ham 8 bitlik Latin metni olarak okunur
+public/app/strings-ifcview.js  sözleri (TR, EN)
+tests/ifcview.test.mjs       örnek dosyalarda: hepsi okunur, sayılar sabit, ağaç, ayrıntılar, geometri, tur (GlobalId'ler
+                             dışa aktarımdan dışa aktarıma), IFC2X3 ve IDS testlerinin bütün IFC'leri, bozuk dosya, 2 MB < 5 sn
+tests/bench/ifcview.mjs      K19.a–c arayüzden (kendi sunucusu 9003)
+tests/fixtures/openbim/      açık örnek dosyalar (buildingSMART; CC BY 4.0, CC BY-SA 4.0, CC BY-ND 4.0; README orada)
+```
+
+Ölçülen: 2 MB'lık bir IFC (1200 duvar) node'da okunup çizilmeye hazır hâle ~0,2 sn'de, tarayıcıda ~0,1 sn'de gelir.
+Öğretim programının K19.a–c hedefleri (`inL1`) ders 16'dadır (`lessons/16-openbim-ifc/`): öğretici, nasıl yapılır,
+başvuru, açıklama, 15 soru. Yapılmayanlar: boşlukların oyulması, boolean kesmeler, süpürülmüş ve eğri yüzeyli
+katılar, IfcCompositeCurve ve IfcTrimmedCurve profilleri, IfcLinearPlacement (hepsi "çizilmedi"/"kısmen" diye
+listelenir); IFC 4.3 yazma (araç IFC4 yazar).
+
+```
+node --experimental-websocket bim/tests/bench/ifcview.mjs http://localhost:PORT
+```
+
+## Düzey 3: Portfolyo ve ders 25 (yayımlanmadı)
+
+**Dosya menüsü** › **Portfolyo** (Tümü'nde ve aramada da): bu tarayıcıdaki proje ve dosyadan eklenen projeler; her
+birinde paftalar (görüntü ve PDF), görünümler (plan, kesit; 3B görünümün bir görüntüsü), listeler, özetiyle IFC
+(sayılar, katlar), bir bitirme görevinin denetimi, değişiklik geçmişinin özeti (bu oturumun geri alma adımları,
+revizyonlar, paftaların durum kaydı) ve kısa bir değerlendirme seçilir. Çıktı: çevrimdışı tek bir HTML (stil içinde,
+görüntüler data: adresi, betik ve başka sitenin adresi yok), aynı içerikte bir PDF (`core/pdf.js` sheetsPdf) ve
+isteğe bağlı bir zip (`core/zip.js`: IFC, paftaların PDF'i, listelerin metni). Kapakta dürüst not: "Bir eğitim aracında
+yapıldı". Paftalar ve görünümler base64 değil, metin olarak data: adresidir (dörtte bir küçük); zip yapılınca IFC ve
+paftaların PDF'i sayfada ikinci kez taşınmaz, sayfa onların zip'teki yerini söyler. 25 MB'ın üstünde uyarı, çizilenlerin
+toplamı 50 MB'ı geçince portfolyo hiç yapılmaz (HTML, PDF ve zip birleştirilmeden durur; ikisi de bizim kuralımız).
+Sayfada ve PDF'te yön denetim karakterleri (U+202A-U+202E, U+2066-U+2069) kaldırılır. Sayfanın başında
+`<meta name="generator" content="bim.compu.tr portfolio">` vardır: ders 18'in denetimi aracın sayfasını bundan tanır.
+
+**Gizlilik varsayılandır:** hiçbir şey yüklenmez, hiçbir şey sayılmaz; ad, okul, iletişim boş başlar, yalnız sayfa
+açıkken tutulur (tarayıcı deposuna yazılmaz), **Kişisel alanları temizle** üçünü birden boşaltır, kutuyu yeniden
+işaretler ve onlarla yapılmış dosyaları da bırakır (indirme düğmeleri gider); antetlerin kişi
+alanları (çizen, kontrol eden, tasarlayan, onaylayan, yazar, müşteri, adres, kurum, revizyonu veren ve alan) öğrenci
+işareti kaldırmadıkça boşaltılır; PDF'in yazarı boştur. Bitirme görevinin denetimi aracın kendi denetimleriyle ve düz
+bir gereksinim listesiyle yapılır (ders 15'in görevi ve ders 18'in dört brifi; `registerBrief` ile yenisi eklenir); IDS
+ile denetim sonra gelecek.
+
+**Bitirme denetimi portfolyoda:** bir proje için bir brif seçilince portfolyo o brifin denetim raporunu gösterir (HTML
+ve PDF): düz sözcüklerle gereksinim listesi (denetçinin kendi brifinden yazılır), denetim başına bir satır, rubriğin
+ölçüte göre otomatik kanıtı (model, bilgi, belgeler, değişim, geçmiş, paket) ve ara kayıtlarla portfolyo sayfasının
+kendisinin ders dosyası denetimi sayfasında denetlendiğini söyleyen not; not verilmez. Ders 18'in denetimi önce
+Yardım › Bitirme projesi denetimi'nde çalıştırılmışsa portfolyo o projeyi aynı brifle başlatır. Denetim, kişi alanları
+boşaltılmadan önceki projeye bakar (brif onların dolu olmasını ister), ama rapor bir alanın dolu olup olmadığını söyler,
+içeriğini yazmaz: portfolyoya ad girmez; rapor bunu da bir satırla söyler (paftalar, IFC ve PDF o alanları boş
+gösterir). Seçimler projeye aittir: başka bir proje açılınca (başka GUID) varsayılanlarına döner, önceki projenin
+değerlendirmesi taşınmaz. Portfolyonun yaptığı HTML, paketin portfolyo sayfası olarak ders dosyası
+denetiminden geçer (`tests/bench/portfolio-capstone.mjs`).
+
+```
+public/app/portfolio/collect.js  bir projenin portfolyodaki payı; PEOPLE, peopleIn, withoutPeople; ifcSummary
+public/app/portfolio/briefs.js   bitirme görevleri (gereksinim listesi + aracın denetimleri); ders 15, ders 18'in brifleri
+public/app/portfolio/html.js     tek, kendi içinde HTML      portfolio/pages.js  PDF'in sayfaları (SVG, mm)
+public/app/portfolio/index.js    buildPortfolio(...) -> {html, pdf, zip, files, over}; aynı girdi ve tarih aynı baytlar
+public/app/ui/portfolio.js       pencere; 3B görüntü ekran dışında çizilir (JPEG)
+tests/portfolio.test.mjs         çekirdek (K21.p, K21.q)   tests/bench/portfolio.mjs  arayüz; HTML açılırken 0 ağ isteği
+tests/lesson25-text.test.mjs     K21.r (yalnız bilgi)      lessons/25-portfolio       ders 25
+tests/portfolio-capstone.test.mjs  portfolyoda bitirme raporu (K21.a, K21.q)   tests/bench/portfolio-capstone.mjs  arayüz
+```
+
+Amaçlar K21.p, K21.q, K21.r (`inL3`); bitirme projesi (ders 18) K21.a, K21.b, K21.c. Düzey 3'te altı amaç var, ikisi
+yalnız bilgi (K21.c, K21.r); bitiş çubuğu 77 amacın hepsini kapsar. Gizli deneme sınavı düzey 1'in ve düzey 3'ün
+amaçlarını çekmez (65 amaç, 354 soru; `lessons/build-exam.mjs` yeniden üretir, değişmedi).
+
+## Pilot (yayımlanmadı)
+
+Beş kişiye kadar, yalnızca 18 yaş ve üstü öğrencilerle, yalnızca bu araçla yapılan bir deneme: derslerin gerçek
+süresi, takılınan yerler, ders dosyası denetiminin doğru karar verip vermediği. Hukuki metinler taslaktır; bir avukat
+okumadan pilot başlamaz (sorular `pilot/aydinlatma-ve-riza.md` sonunda).
+
+- **Form** (`public/pilot/`): araçtan bağlantı yok, adresi eğitmen rehberindedir. Önce 18 yaş sorusu, sonra
+  aydınlatma metni ("okudum, bilgi edindim"), ayrı ve isteğe bağlı alıntı rızası; sonra her ders için saatler,
+  takılınan yerler, denetim sonucu, zorluk, soru puanı. Hiçbir istek yapmaz (içerik politikası her bağlantıyı
+  yasaklar); taslak tek bir localStorage kaydındadır, açılışta "Sizin mi?" diye sorar. Tek çıktısı öğrencinin
+  kaydettiği zip'tir; aracın dosyalarının kişi alanlarını ve proje adını temizler. Yerel bir sunucu ister
+  (`file://` ile boş kalır).
+- **Öğrenciye:** `pilot/ogrenci-yonergesi.md`, `pilot/student-brief.en.md`. **Eğitmene:** `pilot/egitmen-rehberi.md`
+  (oturumlar, sunma, elden teslim, silme, rapor şablonu). **Metinler:** `pilot/aydinlatma-ve-riza.md`,
+  `pilot/notice-and-consent.en.md`; maddeler `pilot/legal-requirements.json`.
+- **Eğitmenin bilgisayarında:** `node scripts/pilot-form-copy.mjs --out <depo dışı> --set "[…]=…" [--core-consent]`
+  yer tutucuları yalnızca kopyada doldurur; `node scripts/pilot-import.mjs --out <depo dışı> <zip'ler>` zip'leri okur,
+  dosyaları yeniden temizler, kişisel görünen dosyayı bekletir, ders denetimlerini çalıştırır ve `ozet.md` yazar;
+  `--delete Ö3` bir kodu siler ve özeti onsuz yeniden yazar. İkisi de depo içine ve bir git çalışma ağacına yazmayı
+  reddeder: öğrenci dosyası depoya hiç girmez. Gizli deneme sınavı pilotta kullanılmaz.
+
+```
+for t in bim/tests/pilot-*.test.mjs; do node $t; done
+node --experimental-websocket bim/tests/bench/pilot.mjs http://localhost:PORT     # php -S localhost:PORT -t bim/public
 ```
 
 ## Yerelde

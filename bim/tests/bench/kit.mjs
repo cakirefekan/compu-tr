@@ -4,7 +4,8 @@
 // started on PORT (default 8272; ports 8270-8289 are this repository's) and stopped at the end.
 // k: {run, send, ok, shot, until, mouse, click (opens the closed menu, tab or All tools sheet holding it first), at
 // (a click on the plan at model cm), key, type (into a field,
-// then Enter), tool, mode, ids(category), val(id, key), st(), box, errors, pip(on) (the 3D window)}
+// then Enter), tool, mode, ids(category), val(id, key), st(), box, errors, pip(on) (the 3D window), ws (the DevTools
+// socket, for a check that listens to the page's events: portfolio.mjs counts network requests)}
 import { page, sleep } from "../../../3d/tests/bench/chrome.mjs";
 import { spawn } from "node:child_process";
 import { writeFileSync, mkdirSync } from "node:fs";
@@ -73,7 +74,7 @@ export async function check(name, work, { port = 8272 } = {}) {
       ok(await until(`document.documentElement.dataset.ready === "1"`), "the tool starts");
       // (the start card of a first visit: smoke.mjs checks it; the other checks start with it closed)
       if (await box(`[data-act="card-close"]`)) { await click(`[data-act="card-close"]`); await sleep(60); }
-      await work({ run, send, ok, shot, until, mouse, click, at, key, type, st, tool, mode, ids, val, box, errors, mod, base, pip });
+      await work({ run, send, ok, shot, until, mouse, click, at, key, type, st, tool, mode, ids, val, box, errors, mod, base, pip, ws });
       ok(!names(await run("document.documentElement.outerHTML + document.title")), "no other program's name on the page");
       ok(errors.length === 0, "no console errors", errors.slice(0, 3).join(" | "));
     });

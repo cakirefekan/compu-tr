@@ -4,6 +4,7 @@ kind: explanation
 lang: tr
 title: "Neden bir delik duvarın, öteki binanın?"
 objectives: [K02.c, K03.b, K04]
+terms: [opening, shaft, ceiling, component, base-constraint, top-constraint, offset, host, sill-height]
 minutes: 15
 tool: bim.compu.tr
 ---

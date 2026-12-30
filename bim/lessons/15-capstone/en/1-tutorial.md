@@ -2,8 +2,9 @@
 lesson: 15-capstone
 kind: tutorial
 lang: en
-title: "Capstone: one small house from levels to a sheet set, checked as IFC4, a schedule and a PDF"
+title: "Level 1 final task: one small house from levels to a sheet set, checked as IFC4, a schedule and a PDF"
 objectives: [K09.a, K05.a, K05.b, K12.c, K01.a, K01.b, K03.a, K03.d, K12.a, K02.a, K02.b, K07.a, K03.b, K04, K03.c, K01.c, K10.b, K10.g, K11.a, K13.a, K14.a, K14.c, K14.d, K15.a, K16.a, K16.b, K18.a, K18.b]
+terms: [grid, wall, floor, roof, door, window, room, section, schedule, sheet, dimension, ifc]
 minutes: 180
 tool: bim.compu.tr
 export: [ifc, txt, pdf]
@@ -11,7 +12,7 @@ check: [auto, auto, auto]
 checker: bim/public/app/check/checks-p2b.js (TASK_15)
 ---
 
-# Capstone: one small house from levels to a sheet set, checked as IFC4, a schedule and a PDF
+# Level 1 final task: one small house from levels to a sheet set, checked as IFC4, a schedule and a PDF
 
 One house, done once from start to finish: levels and grids, walls, a floor, doors and a window, a room, a ceiling,
 furniture, a gable roof with its walls attached (modelling); a section, a crop and a scale (display); a note, tags and

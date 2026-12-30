@@ -4,6 +4,7 @@ kind: reference
 lang: en
 title: "Reference: parameters, scope, the formula language"
 objectives: [K01.a, K01.b, K02.b, K03.a, K07.a, K07.c, K09.a, K12.b, K12.c]
+terms: [level, level-elevation, grid, project-information, family, type, instance, type-parameter, instance-parameter, wall, wall-type, layer, location-line, floor, door, window, room, formula, material, duplicate-type]
 minutes: 20
 tool: bim.compu.tr
 ---

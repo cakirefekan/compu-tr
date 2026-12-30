@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- The pilot's feedback form (bim/pilot/egitmen-rehberi.md). Not linked from the tool: the instructor's guide gives
+     its address. It makes no network request: this policy lets it load only its own files (and ../core/zip.js) and
+     forbids every connection. bim/tests/pilot-offline.test.mjs scans its files; bim/tests/bench/pilot.mjs watches the
+     browser. Its draft is one localStorage entry, compu-bim-pilot-taslak (form.js). It needs an http address
+     (a local server: bim/pilot/egitmen-rehberi.md §2); opened as a file, the browser blocks its module scripts. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Pilot geri bildirim formu · bim.compu.tr</title>
+<link rel="stylesheet" href="pilot.css">
+</head>
+<body>
+<header class="top">
+  <span class="brand"><b>bim</b><span class="dom">.compu.tr</span></span>
+  <strong id="t-pageTitle"></strong>
+  <span class="grow"></span>
+  <span class="quiet small" id="dirty"></span>
+  <button class="btn ghost danger" id="wipe" type="button"></button>
+  <button class="btn" id="lang" type="button">EN</button>
+</header>
+<main>
+  <p class="lead" id="t-lead"></p>
+
+  <section id="s-draft" class="card" hidden>
+    <h2 id="t-draftAsk"></h2>
+    <p><button class="btn primary" type="button" id="draft-mine"></button> <button class="btn" type="button" id="draft-not"></button></p>
+  </section>
+
+  <section id="s-age" class="card" hidden>
+    <h2 id="t-ageQ"></h2>
+    <p><button class="btn primary" type="button" id="age-yes"></button> <button class="btn" type="button" id="age-no"></button></p>
+  </section>
+
+  <section id="s-minor" class="card" hidden>
+    <p id="t-minor"></p>
+    <p><button class="btn ghost" type="button" id="age-back"></button></p>
+  </section>
+
+  <section id="s-notice" class="card" hidden>
+    <h2 id="n-title"></h2>
+    <p class="draft" id="n-draft"></p>
+    <div id="n-body"></div>
+    <label class="check strong"><input type="checkbox" id="ack"> <span id="n-ack"></span></label>
+  </section>
+
+  <section id="s-consent" class="card" hidden>
+    <h2 id="c-title"></h2>
+    <div id="c-intro"></div>
+    <label class="check" id="c-core-box" hidden><input type="checkbox" id="c-core"> <span id="c-core-t"></span></label>
+    <label class="check"><input type="checkbox" id="c-quotes"> <span id="c-quotes-t"></span></label>
+  </section>
+
+  <div id="s-form" hidden>
+    <section class="card">
+      <p class="ok" id="restored" hidden></p>
+      <p class="note" id="stopped" hidden></p>
+      <h2 id="t-codeH"></h2>
+      <p><input type="text" id="code" autocomplete="off" spellcheck="false" maxlength="4" size="5"> <span class="quiet" id="t-codeHelp"></span></p>
+      <p class="bad" id="code-bad" hidden></p>
+      <h3 id="t-draftH"></h3>
+      <p class="quiet" id="t-draftOn"></p>
+    </section>
+
+    <section class="card">
+      <h2 id="t-lessonsH"></h2>
+      <p class="quiet" id="t-order"></p>
+      <div id="lessons"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="t-generalH"></h2>
+      <p class="quiet" id="t-generalHelp"></p>
+      <p class="free-warn"></p>
+      <textarea id="general" rows="4"></textarea>
+    </section>
+
+    <section class="card">
+      <h2 id="t-saveH"></h2>
+      <p id="t-previewH"></p>
+      <ul id="preview" class="preview"></ul>
+      <p><button class="btn primary" type="button" id="save"></button></p>
+      <p class="quiet" id="t-saveHelp"></p>
+      <div id="after-save" class="note" hidden><p id="t-afterSave"></p><p><button class="btn danger" type="button" id="after-wipe"></button></p></div>
+    </section>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <p class="quiet small" id="t-brief"></p>
+</main>
+<script type="module" src="pilot.js"></script>
+</body>
+</html>

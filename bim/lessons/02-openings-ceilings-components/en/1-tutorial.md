@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "Openings, a shaft, a ceiling and furniture: fitting out one room"
 objectives: [K02.c, K03.b, K04, K03.d]
+terms: [opening, shaft, ceiling, component, base-constraint, top-constraint, offset, host, sill-height]
 minutes: 50
 tool: bim.compu.tr
 ---

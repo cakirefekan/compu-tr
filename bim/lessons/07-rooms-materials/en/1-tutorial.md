@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "Two rooms without a wall between them, and materials"
 objectives: [K12.d, K07.d, K12.b]
+terms: [room, room-separation, area, material, layer]
 minutes: 40
 tool: bim.compu.tr
 ---

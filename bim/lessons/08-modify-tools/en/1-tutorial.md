@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "Modify tools: trim, align, offset, mirror, split, array, scale, pin, paste aligned"
 objectives: [K08.b, K08.c, K08.d, K08.e, K08.f, K08.g, K08.h]
+terms: [trim-extend, align, offset-tool, mirror, split, array, scale-tool, pin, paste-in-place]
 minutes: 60
 tool: bim.compu.tr
 ---

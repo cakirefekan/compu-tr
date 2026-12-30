@@ -12,6 +12,7 @@ import * as A from "../annot/model.js";
 import { S, project, attempt, notify, select } from "./state.js";
 import { describe as describeRef } from "../views/refs.js";
 import { t, say, lang } from "../i18n.js";
+import { termHint } from "../terms.js";
 import { show, parseLength } from "../../core/units.js";
 import { TAG_LIBS } from "../library.js";
 
@@ -74,7 +75,7 @@ export function annotBlock(els) {
     if (g.textOff) kids.push(h("div", { class: "actions" }, h("button", { type: "button", class: "btn small", "data-act": "reset-dim-text", onclick: () => attempt(q => A.resetDimText(q, el.id), { select: [el.id] }) }, t("ui.a.resetDimText"))));
   }
   if (!kids.length) return null;
-  return h("section", { class: "block annot-block", "data-block": "annot" }, h("h3", {}, t("ui.a.block." + el.category)), kids);
+  return h("section", { class: "block annot-block", "data-block": "annot" }, h("h3", { title: termHint("cat." + el.category) || null }, t("ui.a.block." + el.category)), kids);
 }
 
 // ---- dialogs

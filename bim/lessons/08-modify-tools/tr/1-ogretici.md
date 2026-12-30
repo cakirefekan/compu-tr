@@ -4,6 +4,7 @@ kind: tutorial
 lang: tr
 title: "Düzenleme araçları: kırp, hizala, ötele, aynala, böl, dizi, ölçekle, sabitle, hizalı yapıştır"
 objectives: [K08.b, K08.c, K08.d, K08.e, K08.f, K08.g, K08.h]
+terms: [trim-extend, align, offset-tool, mirror, split, array, scale-tool, pin, paste-in-place]
 minutes: 60
 tool: bim.compu.tr
 ---
@@ -11,8 +12,8 @@ tool: bim.compu.tr
 # Düzenleme araçları: kırp, hizala, ötele, aynala, böl, dizi, ölçekle, sabitle, hizalı yapıştır
 
 Bu derste kabaca çizilmiş duvarlardan başlıyor ve onları düzenleme araçlarıyla bitiriyorsunuz: köşelerine kırpılan
-duvarlar, bir aksa hizalanıp belli bir uzaklığa kopyalanan bir duvar, aynalanan bir kanat, bölünen duvarlar, bir
-doğru ve bir çember üzerine dizilen kolonlar, ölçeklenen bir duvar, sabitlenen bir duvar ve üst kata yapıştırılan iki
+duvarlar, bir aksa hizalanıp (*align*) belli bir uzaklığa kopyalanan bir duvar, aynalanan (*mirror*) bir kanat, bölünen (*split*) duvarlar, bir
+doğru ve bir çember üzerine dizilen (*array*) kolonlar, ölçeklenen (*scale*) bir duvar, sabitlenen (*pin*) bir duvar ve üst kata yapıştırılan (*paste in place*) iki
 duvar. Önce ders 05 (taşı, kopyala, döndür) gelir.
 
 Ölçülere uyun: sonunda modeli dışa aktarırsınız ve ders dosyası denetimi (adım 11) onu ölçer.
@@ -30,7 +31,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 60 dak
    ortasıdır; aşağıdaki konumlar orta çizgilerdir.
 
 Bu dersin düzenleme araçları nerede: bir şey seçiliyken çizimin altındaki seçim çubuğunda (**Taşı**, **Kopyala**,
-**Döndür**, **Aynala**, **Hizala**, **Kırp/Uzat**, **Böl**; seyrek olanlar ve çubuğa sığmayanlar onun **Diğer**
+**Döndür**, **Aynala**, **Hizala**, **Kırp/Uzat** (*trim/extend*), **Böl**; seyrek olanlar ve çubuğa sığmayanlar onun **Diğer**
 menüsünde). Hiçbir şey seçili değilken hepsi **Tümü** › **Değiştir**'dedir (0 tuşu); **Komut ara** (Ctrl K) adıyla bulur.
 
 ## 2. Köşeye kırp/uzat (K08.b)
@@ -53,7 +54,7 @@ menüsünde). Hiçbir şey seçili değilken hepsi **Tümü** › **Değiştir**
 
 ## 4. Ötelenmiş bir kopya, sonra iki duvarı uzatın (K08.c, K08.b)
 
-1. İç duvarı seçin, **Ötele**'yi seçin. Araç seçeneklerinde **Uzaklık**'ı `200` yapın, **Kopya**'yı işaretleyin.
+1. İç duvarı seçin, **Ötele**'yi (*offset*) seçin. Araç seçeneklerinde **Uzaklık**'ı `200` yapın, **Kopya**'yı işaretleyin.
    Duvara, orta çizgisinin hemen sağından tıklayın: tıkladığınız yan, kopyanın gideceği yandır. x = 700'de, y = 150'den
    y = 450'ye bir kopya durur.
 2. **Kırp/Uzat ▸ çok**'u seçin. Üst duvara tıklayın: o sınırdır. Sonra iç duvara ve kopyaya, her birinin alt

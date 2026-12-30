@@ -4,15 +4,16 @@ kind: tutorial
 lang: tr
 title: "Bir planda notlar, kapı numaraları ve mahal etiketleri"
 objectives: [K13.a, K13.b, K13.c, K13.d, K13.e, K14.a, K14.b, K14.c, K14.d]
+terms: [text-note, text-type, leader, model-text, tag, tag-all, room-tag, mark]
 minutes: 45
 tool: bim.compu.tr
 ---
 
 # Bir planda notlar, kapı numaraları ve mahal etiketleri
 
-Bu derste bir çizime yazı koyuyorsunuz. İki mahalli, üç kapılı küçük bir ofis kuruyor; sonra bir kutu içinde genel
+Bu derste bir çizime yazı (*text note*) koyuyorsunuz. İki mahalli, üç kapılı küçük bir ofis kuruyor; sonra bir kutu içinde genel
 bir not, bir kapıyı gösteren oklu kısa bir not ve duvarda modelin parçası olan bir tabela yazıyorsunuz. Kendi yazı
-tipinizi yapıyorsunuz. Ardından kapıları ve mahalleri etiketliyor, bir kapının ve bir mahallin numarasını etiketine
+tipinizi yapıyorsunuz. Ardından kapıları ve mahalleri etiketliyor (*tag*), bir kapının ve bir mahallin numarasını etiketine
 yazarak değiştiriyorsunuz.
 
 Adlara ve numaralara uyun: adım 9 kapı ve mahal numaralarını denetler.
@@ -27,12 +28,12 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: yaklaşık 45 dak
 3. Hâlâ **Duvar**'da, **Çizgi** kipi: (600, 0)'a, sonra (600, 600)'e tıklayın. Bir iç duvar kutuyu böler.
 4. **Kapı**'yı, **Tek kanatlı kapı: 90 × 210 cm** tipini seçin. Alt duvarda x = 300 dolayına, iç duvarda y = 300
    dolayına ve alt duvarda x = 800 dolayına tıklayın. Üç kapı.
-5. Kapıları sırayla seçip özelliklerdeki **İşaret**'e bakın: **1**, **2**, **3**. Araç kapıları, tipleri ne olursa
+5. Kapıları sırayla seçip özelliklerdeki **İşaret**'e (*mark*) bakın: **1**, **2**, **3**. Araç kapıları, tipleri ne olursa
    olsun, yerleştirildikleri sırayla numaralar.
 6. **Mahal**'i seçin. **Yerleştirirken etiketle**'yi kaldırın. Sol bölüme tıklayın: **Ad** `Ofis`, **Numara** `1`.
    Sağ bölüme tıklayın: **Ad** `Depo`; **Numara**'sı kendiliğinden `2`.
 
-Mahallerin planda şimdi etiketi yok: bir mahallin etiketi ayrı bir şeydir, 6. adımda koyduğunuz mahal etiketi.
+Mahallerin planda şimdi etiketi yok: bir mahallin etiketi ayrı bir şeydir, 6. adımda koyduğunuz mahal etiketi (*room tag*).
 
 ## 2. Kutu içinde genel bir not
 
@@ -49,7 +50,7 @@ verir ve o andan sonra not satır kırar.
 ## 3. Kendi yazı tipiniz
 
 1. Not seçiliyken **Tipi düzenle…**'ye basın. **Tip düzenleyici** **Yazı** ailesinin tipini **Yazı boyu (mm)**'yu
-   (2,5), **Yazı tipi**, **Kalın**, **Eğik**, **Altı çizili**, **Genişlik katsayısı**, **Arka plan** ve **Çerçeve**
+   (2,5), **Yazı tipi** (*text type*), **Kalın**, **Eğik**, **Altı çizili**, **Genişlik katsayısı**, **Arka plan** ve **Çerçeve**
    ile gösterir.
 2. **Çoğalt**, ad `L11-NOTE 3.5`, **Tamam**. **Yeni tipi seçili elemanlara ver** işaretli gelir: işareti kaldırın. **Yazı boyu (mm)**'yu `3,5`,
    **Yazı tipi**'ni **tırnaklı** yapın. **Uygula**.
@@ -67,7 +68,7 @@ tip yaparsınız; böylece bir türden bütün notlar birbirine benzer kalır.
    (300, -150)'ye bir kez tıklayın.
 2. Not seçiliyken **Oklu not ▸ tek parça**'yı seçin ve (300, 0)'daki kapıya tıklayın. Bir ok şimdi nottan kapıyı
    gösterir. Notun kapı hangi yandaysa o yanından, yazının ortasından çıkar; notun özellikleri onu
-   **Ok çizgisi 1** olarak listeler.
+   **Ok çizgisi 1** (*leader*) olarak listeler.
 3. İki parçalı oklu ikinci bir not, `Depo girişi`: **Yazı ▸ tıkla**'yı seçin, araç seçeneklerinde **Ok çizgisi**'ni
    **iki parça** yapın, yazıyı yazın, sonra okun ucuna (800, 0)'daki kapıda, dirseğe (750, -100)'de ve en son notun
    yerine (800, -150)'de tıklayın.
@@ -80,7 +81,7 @@ Araçta eğri ok yoktur (bim/docs/p2a-spec.md §14).
 
 ## 5. Duvarda bir tabela: model yazısı
 
-1. **Model yazısı**'nı seçin (yalnız planlarda). Araç seçeneklerindeki **Metin** kutusuna `OFİS` yazın ve **Kat 0** planında alt
+1. **Model yazısı**'nı (*model text*) seçin (yalnız planlarda). Araç seçeneklerindeki **Metin** kutusuna `OFİS` yazın ve **Kat 0** planında alt
    duvarın hemen içinde (300, 20)'ye tıklayın: yazı o kat seviyesinde durur.
 2. **3B**'ye bakın: harfler modelde küçük bir derinlikle durur. Bir yazı notu orada yoktur: notlar, yazıldıkları tek
    görünüme aittir.
@@ -89,7 +90,7 @@ Araçta eğri ok yoktur (bim/docs/p2a-spec.md §14).
 
 1. **Etiket**'i seçin. Araç seçeneklerinde: **yatay**, **Ok çizgisi** işaretli, **bağlı uç**. kapıya, notun ok çizgisinin ucunun yanında (320, 0)'da tıklayın:
    hemen üstünde, kapıya ok çizgisiyle, bir **Kapı etiketi: İşaret** **1** gösterir: kapının **İşaret**'ini gösterir.
-2. **Hepsini etiketle**'yi seçin. Penceresinde (**Etiketlenmemiş hepsini etiketle**) **Kategoriler** altında **Kapı** ve
+2. **Hepsini etiketle**'yi (*tag all*) seçin. Penceresinde (**Etiketlenmemiş hepsini etiketle**) **Kategoriler** altında **Kapı** ve
    **Pencere**'yi işaretleyin, **Mahal**'i kaldırın, **Yalnız seçili ögeler**'i boş bırakın (görünümün hepsi),
    **Ok çizgisi** kapalı, **Tamam**. Öteki iki kapı etiket alır (**2**, **3**); ilki
    ikinci kez etiketlenmez.

@@ -4,6 +4,7 @@ kind: reference
 lang: en
 title: "Sheets, title blocks, viewports, revisions: reference"
 objectives: [K18.a, K18.b]
+terms: [sheet, title-block, viewport, view-title, revision, revision-cloud, sheet-list, project-information]
 minutes: 10
 ---
 

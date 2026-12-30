@@ -4,6 +4,7 @@ kind: how-to
 lang: tr
 title: "Nasıl yapılır: elemanların ve katmanların malzemesi, mahal sınırları"
 objectives: [K12.d, K07.d]
+terms: [room, room-separation, area, material, layer]
 minutes: 10
 tool: bim.compu.tr
 ---

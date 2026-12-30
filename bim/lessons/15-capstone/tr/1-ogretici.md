@@ -2,8 +2,9 @@
 lesson: 15-capstone
 kind: tutorial
 lang: tr
-title: "Bitirme projesi: katlardan pafta takımına küçük bir ev, IFC4, bir liste ve bir PDF olarak denetlenir"
+title: "Düzey 1 son görevi: katlardan pafta takımına küçük bir ev, IFC4, bir liste ve bir PDF olarak denetlenir"
 objectives: [K09.a, K05.a, K05.b, K12.c, K01.a, K01.b, K03.a, K03.d, K12.a, K02.a, K02.b, K07.a, K03.b, K04, K03.c, K01.c, K10.b, K10.g, K11.a, K13.a, K14.a, K14.c, K14.d, K15.a, K16.a, K16.b, K18.a, K18.b]
+terms: [grid, wall, floor, roof, door, window, room, section, schedule, sheet, dimension, ifc]
 minutes: 180
 tool: bim.compu.tr
 export: [ifc, txt, pdf]
@@ -11,11 +12,11 @@ check: [auto, auto, auto]
 checker: bim/public/app/check/checks-p2b.js (TASK_15)
 ---
 
-# Bitirme projesi: katlardan pafta takımına küçük bir ev, IFC4, bir liste ve bir PDF olarak denetlenir
+# Düzey 1 son görevi: katlardan pafta takımına küçük bir ev, IFC4, bir liste ve bir PDF olarak denetlenir
 
-Bir ev, baştan sona bir kez: katlar ve akslar, duvarlar, bir döşeme, kapılar ve bir pencere, bir mahal, bir asma tavan,
-mobilya, duvarları bağlanmış bir beşik çatı (modelleme); bir kesit, bir kırpma ve bir ölçek (gösterim); bir not,
-etiketler ve numaralar, bir ölçü, bir kapı listesi, anteti doldurulmuş iki pafta (belgeleme). Sonunda üç dosya dışa
+Bir ev, baştan sona bir kez: katlar ve akslar (*grid line*), duvarlar (*wall*), bir döşeme (*floor*), kapılar (*door*) ve bir pencere (*window*), bir mahal (*room*), bir asma tavan,
+mobilya, duvarları bağlanmış bir beşik çatı (*roof*) (modelleme); bir kesit (*section*), bir kırpma ve bir ölçek (gösterim); bir not,
+etiketler ve numaralar, bir ölçü (*dimension*), bir kapı listesi (*schedule*), anteti doldurulmuş iki pafta (*sheet*) (belgeleme). Sonunda üç dosya dışa
 aktarırsınız ve ders dosyası denetimi üçünü de okur.
 
 Her adım daha önceki bir derste yaptığınız bir adımdır; her biri o dersi ve adımını söyler. Burada yeni bir şey yok:
@@ -42,7 +43,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Süre: aralarla yaklaş�
 | Görünümler | 1:100'de, eve kırpılmış Kat 0 planı; evin içinden bir kesit; planda `L15 NOT` notu ve 1 aksından 2 aksına hizalı bir ölçü |
 | Liste | `L15 Kapılar`: İşaret ve Aile ve tip, her örnek ayrı satırda, İşaret'e göre sıralı |
 | Paftalar | `A101` "Zemin kat" (plan ve kapı listesi) ve `A102` "Kesit" (kesit), A3 yatay; İşveren `L15 İşveren`, Proje numarası `L15-001`; ikisinde de Çizen sizin baş harfleriniz |
-| Dışa aktarmalar | IFC4 modeli, metin olarak kapı listesi, tek PDF olarak iki pafta |
+| Dışa aktarmalar | IFC4 (*Industry Foundation Classes*) modeli, metin olarak kapı listesi, tek PDF olarak iki pafta |
 
 ## Modelleme
 

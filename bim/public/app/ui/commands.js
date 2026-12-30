@@ -5,8 +5,10 @@
 // register(cmd) adds one (or replaces one with the same id); provide(fn) adds a list made when the search opens (the
 // open views and sheets). search(q) ranks them: Turkish letters and case folded ("kopya" finds "Kopyala", "dosemе"
 // finds "Döşeme"), a word's start before its middle, the description and the former names too.
+// The English term of the trade (app/terms.js) is found too, as a description is: "wall" finds Duvar.
 //   RAIL[work]: the rail of each work, tool ids or "cmd:<id>"; GROUPS: the sheet's groups in order.
 import { t } from "../i18n.js";
+import { termOf } from "../terms.js";
 
 export const GROUPS = ["model", "mod", "views", "vset", "not", "list", "sheet", "fam", "file", "help"];
 export const WORKS = ["model", "not", "pafta"];
@@ -39,7 +41,7 @@ export function search(q, { limit = 80 } = {}) {
   if (!words.length) return all.filter(c => !c.dynamic).slice(0, limit);
   const scored = [];
   for (const c of all) {
-    const name = fold(labelOf(c)), more = fold([text(c.desc), ...(c.old || []).map(o => (/^[a-z]+\.[a-zA-Z.]+$/.test(o) ? t(o) : o))].join(" "));
+    const name = fold(labelOf(c)), more = fold([text(c.desc), termOf(c.label)?.en || "", ...(c.old || []).map(o => (/^[a-z]+\.[a-zA-Z.]+$/.test(o) ? t(o) : o))].join(" "));
     let score = 0;
     for (const w of words) {
       const at = name.indexOf(w);

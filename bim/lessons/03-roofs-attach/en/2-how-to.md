@@ -4,6 +4,7 @@ kind: how-to
 lang: en
 title: "How to: footprint roofs, gables and sheds, attached walls"
 objectives: [K03.c, K01.c, K03.d]
+terms: [roof, slope, overhang, attach, core, constraints]
 minutes: 15
 tool: bim.compu.tr
 ---

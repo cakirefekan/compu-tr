@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "View display: scale, detail, style, hiding, templates, underlay, view range"
 objectives: [K11.a, K11.b, K11.c]
+terms: [view-scale, detail-level, visual-style, visibility, temporary-hide, halftone, view-template, underlay, view-range, cut-plane]
 minutes: 50
 tool: bim.compu.tr
 ---

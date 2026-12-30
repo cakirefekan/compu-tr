@@ -4,15 +4,16 @@ kind: tutorial
 lang: tr
 title: "Akslarda kolonlar: yükle, yerleştir, kopyala, döndür, taşı"
 objectives: [K12.a, K12.b, K05.c, K08.a]
+terms: [column, loadable-family, library, grid, move, copy, rotate, type-editor, room-bounding]
 minutes: 45
 tool: bim.compu.tr
 ---
 
 # Akslarda kolonlar: yükle, yerleştir, kopyala, döndür, taşı
 
-Bu derste 10 × 6 metrelik küçük bir taşıyıcı aks düzeni kuruyorsunuz, kitaplıktan bir kolon ailesi yüklüyor, kendi
+Bu derste 10 × 6 metrelik küçük bir taşıyıcı aks (*grid line*) düzeni kuruyorsunuz, kitaplıktan (*library*) bir kolon (*column*) ailesi yüklüyor, kendi
 kolon tipinizi yapıyor ve altı kolonu aks kesişimlerine oturtuyorsunuz. Elle yalnız bir kolon yerleştiriyorsunuz:
-öteki beşi kopyadır. Sonra bir kolonu 45° döndürüyor, birini taşımayı deniyorsunuz.
+öteki beşi kopyadır. Sonra bir kolonu 45° döndürüyor (*rotate*), birini taşımayı (*move*) deniyorsunuz.
 
 Ölçülere baştan sona uyun: en sonda modeli dışa aktaracaksınız ve ders dosyası denetimi dosyayı bu ölçülerle
 karşılaştırır.
@@ -32,7 +33,7 @@ Bu, ders 01'deki aks çizme yoludur; bir adım belirsizse oradaki nasıl yapıl�
 
 ## 2. Bir kolon ailesi yükleyin
 
-Kapılar ve pencereler yeni projeyle geldi. Kolonlar gelmedi: onlar **yüklenebilir** bir ailedir, bir proje
+Kapılar ve pencereler yeni projeyle geldi. Kolonlar gelmedi: onlar **yüklenebilir** (*loadable family*) bir ailedir, bir proje
 isteyinceye kadar aracın kitaplığında durur.
 
 1. Proje panelinde **Aileler ve tipler** › **Kitaplıktan yükle…** altına bakın: **Kolon: Dikdörtgen kolon** satırının sonunda bir **+** var.
@@ -45,7 +46,7 @@ kat seviyesi sistem aileleridir: her projede vardır, hiç yüklenmez. Kolon ail
 
 ## 3. Kendi kolon tipiniz
 
-1. **Kolon** altında **40 × 40 cm**'nin yanındaki **…** düğmesine basın: **Tip düzenleyici** açılır.
+1. **Kolon** altında **40 × 40 cm**'nin yanındaki **…** düğmesine basın: **Tip düzenleyici** (*type editor*) açılır.
 2. **Çoğalt**, **Yeni tipin adı** olarak `L05-COL` yazın, **Tamam**. **Tipin değerleri**'nde **Genişlik** ve
    **Derinlik** 40 cm, **Malzeme** **Beton**'dur. Olduğu gibi bırakın; **Uygula**.
 
@@ -56,12 +57,12 @@ Tipin adı dile bağlı kalmasın diye bir koddur; dosya denetimi bu adı arar.
 1. **Tümü**'nde (sol rayın en altı) **Kolon**'u, çizimin altındaki araç seçeneklerinde **Tip** seçicide **Dikdörtgen kolon: L05-COL**'u seçin.
 2. İmleci **A** ve **1** akslarının kesişimine getirin: nokta kesişime yakalanır. Tıklayın. Orada bir kolon durur.
 3. Seçin ve **Bu elemanın değerleri**'ni okuyun: **Taban seviyesi** **Kat 0** (onu yerleştirdiğiniz plan), **Tavan
-   seviyesi** **Kat 1**, iki kaçıklık da 0; kolon 300 cm yüksekliğindedir. **Mahali sınırlar** işaretlidir: siz
+   seviyesi** **Kat 1**, iki kaçıklık da 0; kolon 300 cm yüksekliğindedir. **Mahali sınırlar** (*room bounding*) işaretlidir: siz
    kaldırmadıkça kolon mahali sınırlar. **Dönüş** 0°'dir.
 
 ## 5. Kopyala: birinden beş kolon
 
-1. A/1'deki kolon seçiliyken çizimin altındaki seçim çubuğunda **Kopyala**'yı seçin. Başlangıç noktası olarak A/1 kesişimine tıklayın.
+1. A/1'deki kolon seçiliyken çizimin altındaki seçim çubuğunda **Kopyala**'yı (*copy*) seçin. Başlangıç noktası olarak A/1 kesişimine tıklayın.
 2. İmleci sağa (A aksı boyunca) götürün, `500` yazın, Enter. A/2'de bir kopya durur ve artık seçili olan kopyadır.
 3. A/2 kesişimine tıklayın, sağa götürün, `500` yazın, Enter: A/3'te üçüncü kolon. (Her kopya bir öncekinden devam
    eder; sürdürebilirsiniz.)

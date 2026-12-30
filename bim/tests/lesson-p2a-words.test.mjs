@@ -1,4 +1,4 @@
-// node bim/tests/lesson-p2a-words.test.mjs: the P2a lessons (08–13) name the tool's buttons with the tool's own words.
+// node bim/tests/lesson-p2a-words.test.mjs: the P2a lessons (08–13), 14, 16, 17, 18 and 25 name the tool's buttons with the tool's own words.
 // Every bold word of a tutorial and a how-to (both languages; notes in boxes, lines that start
 // with ">", left out) is one of:
 //   - a word the tool shows (public/app/strings.js in that language), or the start of one ("Show crop region" for a
@@ -12,7 +12,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const { S } = await import("../public/app/strings.js");
-const LESSONS = (process.env.LESSONS || "08-modify-tools,09-views,10-view-display,11-text-tags,12-dimensions-details,13-schedules,14-sheets").split(",");
+const LESSONS = (process.env.LESSONS || "08-modify-tools,09-views,10-view-display,11-text-tags,12-dimensions-details,13-schedules,14-sheets,16-openbim-ifc,17-iso-19650,18-capstone-projects,25-portfolio").split(",");
 const norm = (x) => x.replace(/\s+/g, " ").trim();
 const FILES = { en: ["en/1-tutorial.md", "en/2-how-to.md"], tr: ["tr/1-ogretici.md", "tr/2-nasil-yapilir.md"] };
 const bad = [];

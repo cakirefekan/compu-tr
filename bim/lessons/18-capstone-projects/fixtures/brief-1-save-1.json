@@ -1,0 +1,3423 @@
+{
+ "constraints": [],
+ "created": "1970-01-01T00:00:00.000Z",
+ "elements": [
+  {
+   "category": "level",
+   "family": "f26",
+   "geom": {},
+   "id": "e44",
+   "type": "t27",
+   "values": {
+    "buildingStory": true,
+    "computationHeight": 0,
+    "elevation": 0,
+    "makePlan": true,
+    "name": "Ground floor"
+   }
+  },
+  {
+   "category": "level",
+   "family": "f26",
+   "geom": {},
+   "id": "e45",
+   "type": "t27",
+   "values": {
+    "buildingStory": true,
+    "computationHeight": 0,
+    "elevation": 300,
+    "makePlan": true,
+    "name": "Roof"
+   }
+  },
+  {
+   "category": "wall",
+   "family": "f10",
+   "geom": {
+    "a": [
+     0,
+     0
+    ],
+    "b": [
+     0,
+     800
+    ],
+    "flip": false
+   },
+   "id": "e85",
+   "type": "t84",
+   "values": {
+    "baseConstraint": "e44",
+    "topConstraint": "e45"
+   }
+  },
+  {
+   "category": "wall",
+   "family": "f10",
+   "geom": {
+    "a": [
+     0,
+     800
+    ],
+    "b": [
+     1000,
+     800
+    ],
+    "flip": false
+   },
+   "id": "e86",
+   "type": "t84",
+   "values": {
+    "baseConstraint": "e44",
+    "topConstraint": "e45"
+   }
+  },
+  {
+   "category": "wall",
+   "family": "f10",
+   "geom": {
+    "a": [
+     1000,
+     800
+    ],
+    "b": [
+     1000,
+     0
+    ],
+    "flip": false
+   },
+   "id": "e87",
+   "type": "t84",
+   "values": {
+    "baseConstraint": "e44",
+    "topConstraint": "e45"
+   }
+  },
+  {
+   "category": "wall",
+   "family": "f10",
+   "geom": {
+    "a": [
+     1000,
+     0
+    ],
+    "b": [
+     0,
+     0
+    ],
+    "flip": false
+   },
+   "id": "e88",
+   "type": "t84",
+   "values": {
+    "baseConstraint": "e44",
+    "topConstraint": "e45"
+   }
+  },
+  {
+   "category": "wall",
+   "family": "f10",
+   "geom": {
+    "a": [
+     600,
+     0
+    ],
+    "b": [
+     600,
+     800
+    ],
+    "flip": false
+   },
+   "id": "e89",
+   "type": "t13",
+   "values": {
+    "baseConstraint": "e44",
+    "topConstraint": "e45"
+   }
+  },
+  {
+   "category": "wall",
+   "family": "f10",
+   "geom": {
+    "a": [
+     600,
+     400
+    ],
+    "b": [
+     1000,
+     400
+    ],
+    "flip": false
+   },
+   "id": "e90",
+   "type": "t13",
+   "values": {
+    "baseConstraint": "e44",
+    "topConstraint": "e45"
+   }
+  },
+  {
+   "category": "floor",
+   "family": "f14",
+   "geom": {
+    "loop": [
+     [
+      1011.5,
+      -11.5
+     ],
+     [
+      1011.5,
+      811.5
+     ],
+     [
+      -11.5,
+      811.5
+     ],
+     [
+      -11.5,
+      -11.5
+     ]
+    ]
+   },
+   "id": "e91",
+   "type": "t15",
+   "values": {
+    "level": "e44"
+   }
+  },
+  {
+   "category": "room",
+   "family": "f30",
+   "geom": {
+    "point": [
+     300,
+     400
+    ]
+   },
+   "id": "e92",
+   "type": "t31",
+   "values": {
+    "level": "e44",
+    "limitOffset": 0,
+    "name": "Living room",
+    "number": "01",
+    "upperLimit": "e45"
+   }
+  },
+  {
+   "category": "room",
+   "family": "f30",
+   "geom": {
+    "point": [
+     800,
+     600
+    ]
+   },
+   "id": "e93",
+   "type": "t31",
+   "values": {
+    "level": "e44",
+    "limitOffset": 0,
+    "name": "Bedroom",
+    "number": "02",
+    "upperLimit": "e45"
+   }
+  },
+  {
+   "category": "room",
+   "family": "f30",
+   "geom": {
+    "point": [
+     800,
+     200
+    ]
+   },
+   "id": "e94",
+   "type": "t31",
+   "values": {
+    "level": "e44",
+    "limitOffset": 0,
+    "name": "Bathroom",
+    "number": "03",
+    "upperLimit": "e45"
+   }
+  },
+  {
+   "category": "door",
+   "family": "f38",
+   "geom": {
+    "host": "e88",
+    "t": 700
+   },
+   "id": "e95",
+   "type": "t40",
+   "values": {
+    "mark": "D-01"
+   }
+  },
+  {
+   "category": "door",
+   "family": "f38",
+   "geom": {
+    "host": "e89",
+    "t": 600
+   },
+   "id": "e96",
+   "type": "t40",
+   "values": {
+    "mark": "D-02"
+   }
+  },
+  {
+   "category": "door",
+   "family": "f38",
+   "geom": {
+    "host": "e89",
+    "t": 200
+   },
+   "id": "e97",
+   "type": "t40",
+   "values": {
+    "mark": "D-03"
+   }
+  },
+  {
+   "category": "window",
+   "family": "f41",
+   "geom": {
+    "host": "e85",
+    "t": 400
+   },
+   "id": "e98",
+   "type": "t43",
+   "values": {
+    "mark": "W-01"
+   }
+  },
+  {
+   "category": "window",
+   "family": "f41",
+   "geom": {
+    "host": "e86",
+    "t": 800
+   },
+   "id": "e99",
+   "type": "t43",
+   "values": {
+    "mark": "W-02"
+   }
+  },
+  {
+   "category": "window",
+   "family": "f41",
+   "geom": {
+    "host": "e87",
+    "t": 600
+   },
+   "id": "e100",
+   "type": "t43",
+   "values": {
+    "mark": "W-03"
+   }
+  }
+ ],
+ "families": [
+  {
+   "category": "wall",
+   "id": "f10",
+   "kind": "system",
+   "libraryId": "sys.wall",
+   "name": "fam.wall.basic",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "baseConstraint",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "baseOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "topConstraint",
+     "kind": "level",
+     "nullable": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "topOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 300,
+     "group": "constraints",
+     "gt": 0,
+     "key": "unconnectedHeight",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "wallCenter",
+     "group": "constraints",
+     "key": "locationLine",
+     "kind": "choice",
+     "options": [
+      "wallCenter",
+      "coreCenter",
+      "finishExterior",
+      "finishInterior",
+      "coreExterior",
+      "coreInterior"
+     ],
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": true,
+     "group": "constraints",
+     "key": "roomBounding",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "constraints",
+     "key": "topAttached",
+     "kind": "yesno",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "constraints",
+     "key": "baseAttached",
+     "kind": "yesno",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "length",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "area",
+     "kind": "area",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "volume",
+     "kind": "volume",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "construction",
+     "key": "width",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "exterior",
+     "group": "construction",
+     "key": "function",
+     "kind": "choice",
+     "options": [
+      "exterior",
+      "interior"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "construction",
+     "key": "structural",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "fireRating",
+     "kind": "text",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "wall",
+   "types": [
+    {
+     "id": "t11",
+     "layers": [
+      {
+       "core": true,
+       "function": "structure",
+       "material": "m2",
+       "thickness": 19
+      }
+     ],
+     "name": "type.wall.brick19",
+     "values": {
+      "function": "exterior",
+      "structural": true
+     }
+    },
+    {
+     "id": "t12",
+     "layers": [
+      {
+       "core": false,
+       "function": "finish1",
+       "material": "m3",
+       "thickness": 2
+      },
+      {
+       "core": true,
+       "function": "structure",
+       "material": "m2",
+       "thickness": 19
+      },
+      {
+       "core": false,
+       "function": "finish1",
+       "material": "m3",
+       "thickness": 2
+      }
+     ],
+     "name": "type.wall.brick19plaster",
+     "values": {
+      "function": "exterior",
+      "structural": true
+     }
+    },
+    {
+     "id": "t84",
+     "layers": [
+      {
+       "core": false,
+       "function": "finish1",
+       "material": "m3",
+       "thickness": 2
+      },
+      {
+       "core": true,
+       "function": "structure",
+       "material": "m2",
+       "thickness": 19
+      },
+      {
+       "core": false,
+       "function": "finish1",
+       "material": "m3",
+       "thickness": 2
+      }
+     ],
+     "name": "B1-DIS",
+     "values": {
+      "function": "exterior",
+      "structural": true
+     }
+    },
+    {
+     "id": "t13",
+     "layers": [
+      {
+       "core": false,
+       "function": "finish1",
+       "material": "m9",
+       "thickness": 1.25
+      },
+      {
+       "core": true,
+       "function": "thermal",
+       "material": "m8",
+       "thickness": 7.5
+      },
+      {
+       "core": false,
+       "function": "finish1",
+       "material": "m9",
+       "thickness": 1.25
+      }
+     ],
+     "name": "type.wall.partition10",
+     "values": {
+      "function": "interior"
+     }
+    }
+   ]
+  },
+  {
+   "category": "floor",
+   "id": "f14",
+   "kind": "system",
+   "libraryId": "sys.floor",
+   "name": "fam.floor",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "level",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "heightOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": true,
+     "group": "constraints",
+     "key": "roomBounding",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "area",
+     "kind": "area",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "perimeter",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "volume",
+     "kind": "volume",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "construction",
+     "key": "thickness",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "construction",
+     "key": "structural",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "fireRating",
+     "kind": "text",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "floor",
+   "types": [
+    {
+     "id": "t15",
+     "layers": [
+      {
+       "core": false,
+       "function": "finish1",
+       "material": "m4",
+       "thickness": 5
+      },
+      {
+       "core": true,
+       "function": "structure",
+       "material": "m1",
+       "thickness": 15
+      }
+     ],
+     "name": "type.floor.rc15",
+     "values": {
+      "structural": true
+     }
+    }
+   ]
+  },
+  {
+   "category": "ceiling",
+   "id": "f16",
+   "kind": "system",
+   "libraryId": "sys.ceiling",
+   "name": "fam.ceiling",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "level",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 260,
+     "group": "constraints",
+     "key": "heightOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": true,
+     "group": "constraints",
+     "key": "roomBounding",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "area",
+     "kind": "area",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "perimeter",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "construction",
+     "key": "thickness",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "ceiling",
+   "types": [
+    {
+     "id": "t17",
+     "layers": [
+      {
+       "core": true,
+       "function": "finish1",
+       "material": "m9",
+       "thickness": 2
+      }
+     ],
+     "name": "type.ceiling.suspended2",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "roof",
+   "id": "f18",
+   "kind": "system",
+   "libraryId": "sys.roof",
+   "name": "fam.roof",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "baseLevel",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "baseOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 30,
+     "ge": 0,
+     "group": "dimensions",
+     "key": "slope",
+     "kind": "angle",
+     "lt": 90,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": true,
+     "group": "constraints",
+     "key": "roomBounding",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "area",
+     "kind": "area",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "volume",
+     "kind": "volume",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "construction",
+     "key": "thickness",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "fireRating",
+     "kind": "text",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "roof",
+   "types": [
+    {
+     "id": "t19",
+     "layers": [
+      {
+       "core": true,
+       "function": "structure",
+       "material": "m5",
+       "thickness": 20
+      }
+     ],
+     "name": "type.roof.timber20",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "stair",
+   "id": "f20",
+   "kind": "system",
+   "libraryId": "sys.stair",
+   "name": "fam.stair",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "baseLevel",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "baseOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "topLevel",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "topOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 120,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "width",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "ge": 1,
+     "group": "dimensions",
+     "key": "desiredRisers",
+     "kind": "integer",
+     "nullable": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "actualRiserHeight",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 28,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "actualTreadDepth",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "height",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "ge": 0,
+     "group": "dimensions",
+     "key": "landingAfter",
+     "kind": "integer",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 18,
+     "group": "construction",
+     "gt": 0,
+     "key": "maxRiserHeight",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 28,
+     "group": "construction",
+     "gt": 0,
+     "key": "minTreadDepth",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "materials",
+     "key": "material",
+     "kind": "material",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "stair.straight",
+   "types": [
+    {
+     "id": "t21",
+     "name": "type.stair.concrete",
+     "values": {
+      "material": "m1"
+     }
+    }
+   ]
+  },
+  {
+   "category": "ramp",
+   "id": "f22",
+   "kind": "system",
+   "libraryId": "sys.ramp",
+   "name": "fam.ramp",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "baseLevel",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "baseOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "topLevel",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "topOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 120,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "width",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "slope",
+     "kind": "number",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "length",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 12,
+     "group": "construction",
+     "gt": 0,
+     "key": "maxSlopeInverse",
+     "kind": "number",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 75,
+     "group": "construction",
+     "gt": 0,
+     "key": "maxInclineLength",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 15,
+     "group": "construction",
+     "gt": 0,
+     "key": "thickness",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "materials",
+     "key": "material",
+     "kind": "material",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "ramp.straight",
+   "types": [
+    {
+     "id": "t23",
+     "name": "type.ramp.concrete",
+     "values": {
+      "material": "m1"
+     }
+    }
+   ]
+  },
+  {
+   "category": "railing",
+   "id": "f24",
+   "kind": "system",
+   "libraryId": "sys.railing",
+   "name": "fam.railing",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "level",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "offset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 100,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "railingHeight",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 12,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "balusterSpacing",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 5,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "railDiameter",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "materials",
+     "key": "material",
+     "kind": "material",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "railing.simple",
+   "types": [
+    {
+     "id": "t25",
+     "name": "type.railing.steel100",
+     "values": {
+      "material": "m7",
+      "railingHeight": 100
+     }
+    }
+   ]
+  },
+  {
+   "category": "level",
+   "id": "f26",
+   "kind": "system",
+   "libraryId": "sys.level",
+   "name": "fam.level",
+   "params": [
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "name",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "elevation",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": true,
+     "group": "constraints",
+     "key": "buildingStory",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": true,
+     "group": "other",
+     "key": "makePlan",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "ge": 0,
+     "group": "constraints",
+     "key": "computationHeight",
+     "kind": "length",
+     "scope": "instance"
+    }
+   ],
+   "template": "level",
+   "types": [
+    {
+     "id": "t27",
+     "name": "type.level.head",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "grid",
+   "id": "f28",
+   "kind": "system",
+   "libraryId": "sys.grid",
+   "name": "fam.grid",
+   "params": [
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "name",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "bubbleStart",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": true,
+     "group": "other",
+     "key": "bubbleEnd",
+     "kind": "yesno",
+     "scope": "instance"
+    }
+   ],
+   "template": "grid",
+   "types": [
+    {
+     "id": "t29",
+     "name": "type.grid.bubble",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "room",
+   "id": "f30",
+   "kind": "system",
+   "libraryId": "sys.room",
+   "name": "fam.room",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "level",
+     "kind": "level",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "upperLimit",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "limitOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "baseOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "name",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "number",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "area",
+     "kind": "area",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "perimeter",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "unboundedHeight",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "volume",
+     "kind": "volume",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "dimensions",
+     "key": "enclosed",
+     "kind": "yesno",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "dimensions",
+     "key": "redundant",
+     "kind": "yesno",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "room",
+   "types": [
+    {
+     "id": "t31",
+     "name": "type.room",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "separation",
+   "id": "f32",
+   "kind": "system",
+   "libraryId": "sys.separation",
+   "name": "fam.separation",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "level",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "separation",
+   "types": [
+    {
+     "id": "t33",
+     "name": "type.separation",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "opening",
+   "id": "f34",
+   "kind": "system",
+   "libraryId": "sys.opening.wall",
+   "name": "fam.opening.wall",
+   "params": [
+    {
+     "builtin": true,
+     "default": 90,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "width",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 210,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "height",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "sillHeight",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "opening.wall",
+   "types": [
+    {
+     "id": "t35",
+     "name": "type.opening.wall",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "opening",
+   "id": "f36",
+   "kind": "system",
+   "libraryId": "sys.opening.shaft",
+   "name": "fam.opening.shaft",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "baseConstraint",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "baseOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "topConstraint",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "topOffset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "opening.shaft",
+   "types": [
+    {
+     "id": "t37",
+     "name": "type.opening.shaft",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "door",
+   "id": "f38",
+   "kind": "loadable",
+   "libraryId": "door.single",
+   "name": "fam.door.single",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "level",
+     "kind": "level",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "formulaOk": true,
+     "group": "constraints",
+     "key": "sillHeight",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "headHeight",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "construction",
+     "key": "flipFacing",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "construction",
+     "key": "flipHand",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 90,
+     "formulaOk": true,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "width",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 210,
+     "formulaOk": true,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "height",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 5,
+     "formulaOk": true,
+     "ge": 0,
+     "group": "dimensions",
+     "key": "frameWidth",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 10,
+     "formulaOk": true,
+     "ge": 0,
+     "group": "dimensions",
+     "key": "frameDepth",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "materials",
+     "key": "material",
+     "kind": "material",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "fireRating",
+     "kind": "text",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "accessible",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "door.single",
+   "types": [
+    {
+     "id": "t39",
+     "name": "type.door.80x210",
+     "values": {
+      "height": 210,
+      "material": "m5",
+      "width": 80
+     }
+    },
+    {
+     "id": "t40",
+     "name": "type.door.90x210",
+     "values": {
+      "height": 210,
+      "material": "m5",
+      "width": 90
+     }
+    }
+   ]
+  },
+  {
+   "category": "window",
+   "id": "f41",
+   "kind": "loadable",
+   "libraryId": "window.fixed",
+   "name": "fam.window.fixed",
+   "params": [
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "level",
+     "kind": "level",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 90,
+     "formulaOk": true,
+     "group": "constraints",
+     "key": "sillHeight",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "headHeight",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "construction",
+     "key": "flipFacing",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 100,
+     "formulaOk": true,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "width",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 150,
+     "formulaOk": true,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "height",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 5,
+     "formulaOk": true,
+     "ge": 0,
+     "group": "dimensions",
+     "key": "frameWidth",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 7,
+     "formulaOk": true,
+     "ge": 0,
+     "group": "dimensions",
+     "key": "frameDepth",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "materials",
+     "key": "glassMaterial",
+     "kind": "material",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "materials",
+     "key": "frameMaterial",
+     "kind": "material",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "fireRating",
+     "kind": "text",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "mark",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "comments",
+     "kind": "text",
+     "scope": "instance"
+    }
+   ],
+   "template": "window.fixed",
+   "types": [
+    {
+     "id": "t42",
+     "name": "type.window.60x60",
+     "values": {
+      "frameMaterial": "m5",
+      "glassMaterial": "m6",
+      "height": 60,
+      "width": 60
+     }
+    },
+    {
+     "id": "t43",
+     "name": "type.window.120x150",
+     "values": {
+      "frameMaterial": "m5",
+      "glassMaterial": "m6",
+      "height": 150,
+      "width": 120
+     }
+    }
+   ]
+  },
+  {
+   "category": "text",
+   "id": "f55",
+   "kind": "system",
+   "libraryId": "sys.text",
+   "name": "fam.text",
+   "params": [
+    {
+     "builtin": true,
+     "default": "sans",
+     "group": "other",
+     "key": "font",
+     "kind": "choice",
+     "options": [
+      "sans",
+      "serif",
+      "mono"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 2.5,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "size",
+     "kind": "number",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "bold",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "italic",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "underline",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 1,
+     "ge": 0.1,
+     "group": "dimensions",
+     "key": "widthFactor",
+     "kind": "number",
+     "le": 10,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "transparent",
+     "group": "other",
+     "key": "background",
+     "kind": "choice",
+     "options": [
+      "opaque",
+      "transparent"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "border",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "arrow",
+     "group": "other",
+     "key": "arrow",
+     "kind": "choice",
+     "options": [
+      "arrow",
+      "dot",
+      "none"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "#2b2f33",
+     "group": "other",
+     "key": "color",
+     "kind": "text",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "text",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "left",
+     "group": "other",
+     "key": "hAlign",
+     "kind": "choice",
+     "options": [
+      "left",
+      "center",
+      "right"
+     ],
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "top",
+     "group": "other",
+     "key": "vAlign",
+     "kind": "choice",
+     "options": [
+      "top",
+      "middle",
+      "bottom"
+     ],
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": true,
+     "group": "other",
+     "key": "keepReadable",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "rotation",
+     "kind": "angle",
+     "scope": "instance"
+    }
+   ],
+   "template": "text",
+   "types": [
+    {
+     "id": "t56",
+     "name": "type.text.25",
+     "values": {
+      "size": 2.5
+     }
+    },
+    {
+     "id": "t57",
+     "name": "type.text.35",
+     "values": {
+      "size": 3.5
+     }
+    },
+    {
+     "id": "t58",
+     "name": "type.text.5b",
+     "values": {
+      "bold": true,
+      "size": 5
+     }
+    }
+   ]
+  },
+  {
+   "category": "dimension",
+   "id": "f59",
+   "kind": "system",
+   "libraryId": "sys.dimension",
+   "name": "fam.dimension",
+   "params": [
+    {
+     "builtin": true,
+     "default": "slash",
+     "group": "other",
+     "key": "tick",
+     "kind": "choice",
+     "options": [
+      "arrow",
+      "slash",
+      "dot"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 2,
+     "ge": 1,
+     "group": "other",
+     "key": "weight",
+     "kind": "integer",
+     "le": 8,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 2,
+     "ge": 0,
+     "group": "dimensions",
+     "key": "extension",
+     "kind": "number",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 2.5,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "textSize",
+     "kind": "number",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "sans",
+     "group": "other",
+     "key": "font",
+     "kind": "choice",
+     "options": [
+      "sans",
+      "serif",
+      "mono"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "ge": 0,
+     "group": "other",
+     "key": "digits",
+     "kind": "integer",
+     "le": 3,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "project",
+     "group": "other",
+     "key": "unit",
+     "kind": "choice",
+     "options": [
+      "project",
+      "m",
+      "cm",
+      "mm"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "EQ",
+     "group": "other",
+     "key": "eqText",
+     "kind": "text",
+     "scope": "type"
+    }
+   ],
+   "template": "dimension",
+   "types": [
+    {
+     "id": "t60",
+     "name": "type.dim.slash",
+     "values": {
+      "tick": "slash"
+     }
+    },
+    {
+     "id": "t61",
+     "name": "type.dim.arrow",
+     "values": {
+      "digits": 1,
+      "tick": "arrow",
+      "unit": "cm"
+     }
+    }
+   ]
+  },
+  {
+   "category": "detailline",
+   "id": "f62",
+   "kind": "system",
+   "libraryId": "sys.detailline",
+   "name": "fam.detailline",
+   "params": [
+    {
+     "builtin": true,
+     "default": 1,
+     "ge": 1,
+     "group": "other",
+     "key": "weight",
+     "kind": "integer",
+     "le": 8,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "solid",
+     "group": "other",
+     "key": "dash",
+     "kind": "choice",
+     "options": [
+      "solid",
+      "dash",
+      "dot"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "#2b2f33",
+     "group": "other",
+     "key": "color",
+     "kind": "text",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "length",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    }
+   ],
+   "template": "detailline",
+   "types": [
+    {
+     "id": "t63",
+     "name": "type.line.thin",
+     "values": {
+      "weight": 1
+     }
+    },
+    {
+     "id": "t64",
+     "name": "type.line.medium",
+     "values": {
+      "weight": 3
+     }
+    },
+    {
+     "id": "t65",
+     "name": "type.line.wide",
+     "values": {
+      "weight": 6
+     }
+    },
+    {
+     "id": "t66",
+     "name": "type.line.dashed",
+     "values": {
+      "dash": "dash",
+      "weight": 2
+     }
+    }
+   ]
+  },
+  {
+   "category": "region",
+   "id": "f67",
+   "kind": "system",
+   "libraryId": "sys.region",
+   "name": "fam.region",
+   "params": [
+    {
+     "builtin": true,
+     "default": "diagonal",
+     "group": "other",
+     "key": "pattern",
+     "kind": "choice",
+     "options": [
+      "solid",
+      "diagonal",
+      "cross",
+      "dots",
+      "none"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "masking",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 2,
+     "ge": 1,
+     "group": "other",
+     "key": "weight",
+     "kind": "integer",
+     "le": 8,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "#2b2f33",
+     "group": "other",
+     "key": "color",
+     "kind": "text",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "area",
+     "kind": "area",
+     "readOnly": true,
+     "scope": "instance"
+    }
+   ],
+   "template": "region",
+   "types": [
+    {
+     "id": "t68",
+     "name": "type.region.solid",
+     "values": {
+      "color": "#9a9a9a",
+      "pattern": "solid"
+     }
+    },
+    {
+     "id": "t69",
+     "name": "type.region.diagonal",
+     "values": {
+      "pattern": "diagonal"
+     }
+    },
+    {
+     "id": "t70",
+     "name": "type.region.cross",
+     "values": {
+      "pattern": "cross"
+     }
+    },
+    {
+     "id": "t71",
+     "name": "type.region.dots",
+     "values": {
+      "pattern": "dots"
+     }
+    }
+   ]
+  },
+  {
+   "category": "region",
+   "id": "f72",
+   "kind": "system",
+   "libraryId": "sys.masking",
+   "name": "fam.masking",
+   "params": [
+    {
+     "builtin": true,
+     "default": "diagonal",
+     "group": "other",
+     "key": "pattern",
+     "kind": "choice",
+     "options": [
+      "solid",
+      "diagonal",
+      "cross",
+      "dots",
+      "none"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "masking",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 2,
+     "ge": 1,
+     "group": "other",
+     "key": "weight",
+     "kind": "integer",
+     "le": 8,
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "#2b2f33",
+     "group": "other",
+     "key": "color",
+     "kind": "text",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "area",
+     "kind": "area",
+     "readOnly": true,
+     "scope": "instance"
+    }
+   ],
+   "template": "region",
+   "types": [
+    {
+     "id": "t73",
+     "name": "type.region.masking",
+     "values": {
+      "masking": true,
+      "pattern": "none",
+      "weight": 1
+     }
+    }
+   ]
+  },
+  {
+   "category": "insulation",
+   "id": "f74",
+   "kind": "system",
+   "libraryId": "sys.insulation",
+   "name": "fam.insulation",
+   "params": [
+    {
+     "builtin": true,
+     "default": 10,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "width",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 3,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "bulge",
+     "kind": "number",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "dimensions",
+     "key": "length",
+     "kind": "length",
+     "readOnly": true,
+     "scope": "instance"
+    }
+   ],
+   "template": "insulation",
+   "types": [
+    {
+     "id": "t75",
+     "name": "type.insulation",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "modeltext",
+   "id": "f76",
+   "kind": "system",
+   "libraryId": "sys.modeltext",
+   "name": "fam.modeltext",
+   "params": [
+    {
+     "builtin": true,
+     "default": "sans",
+     "group": "other",
+     "key": "font",
+     "kind": "choice",
+     "options": [
+      "sans",
+      "serif",
+      "mono"
+     ],
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 30,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "textHeight",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": 5,
+     "group": "dimensions",
+     "gt": 0,
+     "key": "depth",
+     "kind": "length",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "",
+     "group": "identity",
+     "key": "text",
+     "kind": "text",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": null,
+     "group": "constraints",
+     "key": "level",
+     "kind": "level",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "offset",
+     "kind": "length",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": 0,
+     "group": "constraints",
+     "key": "rotation",
+     "kind": "angle",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "left",
+     "group": "other",
+     "key": "hAlign",
+     "kind": "choice",
+     "options": [
+      "left",
+      "center",
+      "right"
+     ],
+     "scope": "instance"
+    }
+   ],
+   "template": "modeltext",
+   "types": [
+    {
+     "id": "t77",
+     "name": "type.modeltext.30",
+     "values": {
+      "depth": 5,
+      "textHeight": 30
+     }
+    }
+   ]
+  },
+  {
+   "category": "tag",
+   "id": "f78",
+   "kind": "loadable",
+   "label": [
+    "mark"
+   ],
+   "libraryId": "tag.door",
+   "name": "fam.tag.door",
+   "params": [
+    {
+     "builtin": true,
+     "default": 2.5,
+     "group": "other",
+     "gt": 0,
+     "key": "size",
+     "kind": "number",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "showArea",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "horizontal",
+     "group": "other",
+     "key": "orientation",
+     "kind": "choice",
+     "options": [
+      "horizontal",
+      "vertical"
+     ],
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "leader",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "attached",
+     "group": "other",
+     "key": "leaderEnd",
+     "kind": "choice",
+     "options": [
+      "attached",
+      "free"
+     ],
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "none",
+     "group": "other",
+     "key": "arrow",
+     "kind": "choice",
+     "options": [
+      "arrow",
+      "dot",
+      "none"
+     ],
+     "scope": "type"
+    }
+   ],
+   "template": "tag",
+   "types": [
+    {
+     "id": "t79",
+     "name": "type.tag.door",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "tag",
+   "id": "f80",
+   "kind": "loadable",
+   "label": [
+    "mark"
+   ],
+   "libraryId": "tag.window",
+   "name": "fam.tag.window",
+   "params": [
+    {
+     "builtin": true,
+     "default": 2.5,
+     "group": "other",
+     "gt": 0,
+     "key": "size",
+     "kind": "number",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "showArea",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "horizontal",
+     "group": "other",
+     "key": "orientation",
+     "kind": "choice",
+     "options": [
+      "horizontal",
+      "vertical"
+     ],
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "leader",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "attached",
+     "group": "other",
+     "key": "leaderEnd",
+     "kind": "choice",
+     "options": [
+      "attached",
+      "free"
+     ],
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "none",
+     "group": "other",
+     "key": "arrow",
+     "kind": "choice",
+     "options": [
+      "arrow",
+      "dot",
+      "none"
+     ],
+     "scope": "type"
+    }
+   ],
+   "template": "tag",
+   "types": [
+    {
+     "id": "t81",
+     "name": "type.tag.window",
+     "values": {}
+    }
+   ]
+  },
+  {
+   "category": "tag",
+   "id": "f82",
+   "kind": "loadable",
+   "label": [
+    "name",
+    "number"
+   ],
+   "libraryId": "tag.room",
+   "name": "fam.tag.room",
+   "params": [
+    {
+     "builtin": true,
+     "default": 2.5,
+     "group": "other",
+     "gt": 0,
+     "key": "size",
+     "kind": "number",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "showArea",
+     "kind": "yesno",
+     "scope": "type"
+    },
+    {
+     "builtin": true,
+     "default": "horizontal",
+     "group": "other",
+     "key": "orientation",
+     "kind": "choice",
+     "options": [
+      "horizontal",
+      "vertical"
+     ],
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": false,
+     "group": "other",
+     "key": "leader",
+     "kind": "yesno",
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "attached",
+     "group": "other",
+     "key": "leaderEnd",
+     "kind": "choice",
+     "options": [
+      "attached",
+      "free"
+     ],
+     "scope": "instance"
+    },
+    {
+     "builtin": true,
+     "default": "none",
+     "group": "other",
+     "key": "arrow",
+     "kind": "choice",
+     "options": [
+      "arrow",
+      "dot",
+      "none"
+     ],
+     "scope": "type"
+    }
+   ],
+   "template": "tag",
+   "types": [
+    {
+     "id": "t83",
+     "name": "type.tag.room",
+     "values": {
+      "showArea": true,
+      "size": 3.5
+     }
+    }
+   ]
+  }
+ ],
+ "format": "compu-bim",
+ "guid": "capstone-18-1",
+ "info": {
+  "author": "",
+  "buildingName": "",
+  "clientName": "",
+  "organizationDescription": "",
+  "organizationName": "",
+  "projectAddress": "",
+  "projectIssueDate": "",
+  "projectNumber": "",
+  "projectStatus": ""
+ },
+ "materials": [
+  {
+   "color": "#b8b5ad",
+   "id": "m1",
+   "libKey": "concrete",
+   "name": "mat.concrete"
+  },
+  {
+   "color": "#b5653f",
+   "id": "m2",
+   "libKey": "brick",
+   "name": "mat.brick"
+  },
+  {
+   "color": "#e8e2d6",
+   "id": "m3",
+   "libKey": "plaster",
+   "name": "mat.plaster"
+  },
+  {
+   "color": "#a8a49c",
+   "id": "m4",
+   "libKey": "screed",
+   "name": "mat.screed"
+  },
+  {
+   "color": "#b48a5a",
+   "id": "m5",
+   "libKey": "timber",
+   "name": "mat.timber"
+  },
+  {
+   "color": "#9cc7d8",
+   "id": "m6",
+   "libKey": "glass",
+   "name": "mat.glass"
+  },
+  {
+   "color": "#7c858c",
+   "id": "m7",
+   "libKey": "steel",
+   "name": "mat.steel"
+  },
+  {
+   "color": "#e9d36b",
+   "id": "m8",
+   "libKey": "insulation",
+   "name": "mat.insulation"
+  },
+  {
+   "color": "#f1efe9",
+   "id": "m9",
+   "libKey": "gypsum",
+   "name": "mat.gypsum"
+  }
+ ],
+ "modified": "1970-01-01T00:00:00.000Z",
+ "name": "Capstone 18-1",
+ "next": 101,
+ "revisionSettings": {
+  "arcLength": 6,
+  "by": "project"
+ },
+ "revisions": [
+  {
+   "date": "",
+   "description": "",
+   "id": "r0",
+   "issued": false,
+   "issuedBy": "",
+   "issuedTo": "",
+   "numbering": "numeric",
+   "show": "cloudtag"
+  }
+ ],
+ "schedules": [],
+ "sheetSets": [],
+ "sheets": [],
+ "templates": [],
+ "units": {
+  "digits": 2,
+  "length": "cm"
+ },
+ "version": 3,
+ "views": [
+  {
+   "crop": {
+    "annotation": false,
+    "box": null,
+    "on": false,
+    "pad": 10,
+    "visible": false
+   },
+   "detail": "medium",
+   "display": "normal",
+   "id": "v46",
+   "kind": "plan",
+   "level": "e44",
+   "name": "Level 0",
+   "overrides": {
+    "cat": {},
+    "el": {}
+   },
+   "range": {
+    "bottom": {
+     "level": null,
+     "offset": 0
+    },
+    "cut": {
+     "level": null,
+     "offset": 120
+    },
+    "depth": {
+     "level": null,
+     "offset": 0
+    },
+    "top": {
+     "level": "e45",
+     "offset": 0
+    }
+   },
+   "refCallouts": [],
+   "scale": 100,
+   "style": "hidden",
+   "subtype": "floor",
+   "template": null,
+   "underlay": {
+    "base": null,
+    "orient": "down",
+    "top": null
+   }
+  },
+  {
+   "crop": {
+    "annotation": false,
+    "box": null,
+    "on": false,
+    "pad": 10,
+    "visible": false
+   },
+   "detail": "medium",
+   "display": "normal",
+   "id": "v47",
+   "kind": "ceiling",
+   "level": "e44",
+   "name": "Level 0 (ceiling)",
+   "overrides": {
+    "cat": {},
+    "el": {}
+   },
+   "range": {
+    "bottom": {
+     "level": null,
+     "offset": 0
+    },
+    "cut": {
+     "level": null,
+     "offset": 120
+    },
+    "depth": {
+     "level": "e45",
+     "offset": 0
+    },
+    "top": {
+     "level": "e45",
+     "offset": 0
+    }
+   },
+   "refCallouts": [],
+   "scale": 100,
+   "style": "hidden",
+   "subtype": "ceiling",
+   "template": null,
+   "underlay": {
+    "base": null,
+    "orient": "up",
+    "top": null
+   }
+  },
+  {
+   "crop": {
+    "annotation": false,
+    "box": null,
+    "on": false,
+    "pad": 10,
+    "visible": false
+   },
+   "detail": "medium",
+   "display": "normal",
+   "id": "v48",
+   "kind": "plan",
+   "level": "e45",
+   "name": "Level 1",
+   "overrides": {
+    "cat": {},
+    "el": {}
+   },
+   "range": {
+    "bottom": {
+     "level": null,
+     "offset": 0
+    },
+    "cut": {
+     "level": null,
+     "offset": 120
+    },
+    "depth": {
+     "level": null,
+     "offset": 0
+    },
+    "top": {
+     "level": null,
+     "offset": 300
+    }
+   },
+   "refCallouts": [],
+   "scale": 100,
+   "style": "hidden",
+   "subtype": "floor",
+   "template": null,
+   "underlay": {
+    "base": null,
+    "orient": "down",
+    "top": null
+   }
+  },
+  {
+   "crop": {
+    "annotation": false,
+    "box": null,
+    "on": false,
+    "pad": 10,
+    "visible": false
+   },
+   "detail": "medium",
+   "display": "normal",
+   "id": "v49",
+   "kind": "ceiling",
+   "level": "e45",
+   "name": "Level 1 (ceiling)",
+   "overrides": {
+    "cat": {},
+    "el": {}
+   },
+   "range": {
+    "bottom": {
+     "level": null,
+     "offset": 0
+    },
+    "cut": {
+     "level": null,
+     "offset": 120
+    },
+    "depth": {
+     "level": null,
+     "offset": 300
+    },
+    "top": {
+     "level": null,
+     "offset": 300
+    }
+   },
+   "refCallouts": [],
+   "scale": 100,
+   "style": "hidden",
+   "subtype": "ceiling",
+   "template": null,
+   "underlay": {
+    "base": null,
+    "orient": "up",
+    "top": null
+   }
+  },
+  {
+   "crop": {
+    "annotation": false,
+    "box": null,
+    "on": true,
+    "pad": 10,
+    "visible": true
+   },
+   "detail": "medium",
+   "display": "normal",
+   "farClip": "clipLine",
+   "id": "v50",
+   "kind": "elevation",
+   "name": "North",
+   "overrides": {
+    "cat": {},
+    "el": {}
+   },
+   "refCallouts": [],
+   "scale": 100,
+   "section": {
+    "a": [
+     1300,
+     1300
+    ],
+    "at": [
+     500,
+     1300
+    ],
+    "auto": true,
+    "b": [
+     -300,
+     1300
+    ],
+    "dir": -90,
+    "far": 1900,
+    "fit": true,
+    "look": 1,
+    "z0": null,
+    "z1": null
+   },
+   "style": "hidden",
+   "subtype": "exterior",
+   "template": null
+  },
+  {
+   "crop": {
+    "annotation": false,
+    "box": null,
+    "on": true,
+    "pad": 10,
+    "visible": true
+   },
+   "detail": "medium",
+   "display": "normal",
+   "farClip": "clipLine",
+   "id": "v51",
+   "kind": "elevation",
+   "name": "South",
+   "overrides": {
+    "cat": {},
+    "el": {}
+   },
+   "refCallouts": [],
+   "scale": 100,
+   "section": {
+    "a": [
+     -300,
+     -299.99999999999994
+    ],
+    "at": [
+     500,
+     -300
+    ],
+    "auto": true,
+    "b": [
+     1300,
+     -300.00000000000006
+    ],
+    "dir": 90,
+    "far": 1900,
+    "fit": true,
+    "look": 1,
+    "z0": null,
+    "z1": null
+   },
+   "style": "hidden",
+   "subtype": "exterior",
+   "template": null
+  },
+  {
+   "crop": {
+    "annotation": false,
+    "box": null,
+    "on": true,
+    "pad": 10,
+    "visible": true
+   },
+   "detail": "medium",
+   "display": "normal",
+   "farClip": "clipLine",
+   "id": "v52",
+   "kind": "elevation",
+   "name": "East",
+   "overrides": {
+    "cat": {},
+    "el": {}
+   },
+   "refCallouts": [],
+   "scale": 100,
+   "section": {
+    "a": [
+     1300,
+     -300
+    ],
+    "at": [
+     1300,
+     500
+    ],
+    "auto": true,
+    "b": [
+     1300,
+     1300
+    ],
+    "dir": 180,
+    "far": 1900,
+    "fit": true,
+    "look": 1,
+    "z0": null,
+    "z1": null
+   },
+   "style": "hidden",
+   "subtype": "exterior",
+   "template": null
+  },
+  {
+   "crop": {
+    "annotation": false,
+    "box": null,
+    "on": true,
+    "pad": 10,
+    "visible": true
+   },
+   "detail": "medium",
+   "display": "normal",
+   "farClip": "clipLine",
+   "id": "v53",
+   "kind": "elevation",
+   "name": "West",
+   "overrides": {
+    "cat": {},
+    "el": {}
+   },
+   "refCallouts": [],
+   "scale": 100,
+   "section": {
+    "a": [
+     -300,
+     1300
+    ],
+    "at": [
+     -300,
+     500
+    ],
+    "auto": true,
+    "b": [
+     -300,
+     -300
+    ],
+    "dir": 0,
+    "far": 1900,
+    "fit": true,
+    "look": 1,
+    "z0": null,
+    "z1": null
+   },
+   "style": "hidden",
+   "subtype": "exterior",
+   "template": null
+  },
+  {
+   "box3d": {
+    "hi": [
+     1500,
+     1500,
+     1000
+    ],
+    "lo": [
+     -500,
+     -500,
+     -100
+    ],
+    "on": false
+   },
+   "crop": {
+    "annotation": false,
+    "box": null,
+    "on": false,
+    "pad": 10,
+    "visible": false
+   },
+   "detail": "medium",
+   "display": "normal",
+   "id": "v54",
+   "kind": "3d",
+   "name": "3D",
+   "overrides": {
+    "cat": {},
+    "el": {}
+   },
+   "refCallouts": [],
+   "scale": 100,
+   "style": "shaded",
+   "subtype": "default",
+   "template": null
+  }
+ ]
+}

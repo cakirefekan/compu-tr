@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "A door schedule and a window schedule that the model fills in"
 objectives: [K16.a, K16.b, K16.c]
+terms: [schedule, field, filter, sort-group, itemize, grand-total, cell]
 minutes: 40
 tool: bim.compu.tr
 ---

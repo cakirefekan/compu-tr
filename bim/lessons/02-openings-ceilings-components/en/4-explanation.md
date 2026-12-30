@@ -4,6 +4,7 @@ kind: explanation
 lang: en
 title: "Why does one hole belong to a wall and another to the building?"
 objectives: [K02.c, K03.b, K04]
+terms: [opening, shaft, ceiling, component, base-constraint, top-constraint, offset, host, sill-height]
 minutes: 15
 tool: bim.compu.tr
 ---

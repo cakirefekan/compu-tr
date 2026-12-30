@@ -1,16 +1,17 @@
-# The BIM path's lessons (P1, P2a, P2b)
+# The BIM path's lessons (P1, P2a, P2b; level 1 from lesson 16; level 3 in lessons 18 and 25)
 
 Lessons for learn.compu.tr's BIM path, in Turkish and English. Each lesson has the Diátaxis parts: a tutorial done in
-bim.compu.tr, a how-to, a reference and an explanation, and questions answered without the software. Lesson 15, the
-capstone, is one tutorial that repeats earlier steps on one house. The lessons teach the tool and general BIM ideas;
-the curriculum's objectives, ids and wording are ours (bim/docs/objectives.json, ids K01.a … K18.b). Every statement
+bim.compu.tr, a how-to, a reference and an explanation, and questions answered without the software. Lesson 15, level 1's
+final task (formerly called the capstone), is one tutorial that repeats earlier steps on one house; lessons 18 and 25
+hold level 3: the capstone projects and the portfolio (which shows a brief's check report when a brief is chosen). The lessons teach the tool and general BIM ideas;
+the curriculum's objectives, ids and wording are ours (bim/docs/objectives.json, ids K01.a … K21.r; level 1 is K19 and K20, level 3 is K21). Every statement
 about the tool is the tool's rule (bim/docs/behaviour-map.md, bim/docs/ifc-map.md and the specs).
 
-**Hidden by the user's choice (2026-12-29):** the practice exam (bim/lessons/exam/) keeps its files and tests, but
-nothing links to it and no deploy serves it (it is not under bim/public; both wrangler configs serve `./public` only).
+**Hidden by the user's choice (2026-12-29):** the practice exam (bim/lessons/exam/; the 65 objectives of P1, P2a and
+P2b, not level 1's) keeps its files and tests, but nothing links to it and no deploy serves it (it is not under bim/public; both wrangler configs serve `./public` only).
 
 **The done bar (bim/tests/objectives.test.mjs with bim/tests/lesson-bar.mjs):** every objective of
-bim/docs/objectives.json has a kernel test and a browser check (bim/tests/coverage.json), a tutorial whose front matter
+bim/docs/objectives.json has a kernel test and a browser check (bim/tests/coverage.json; an objective of knowledge only, `"concept": true`, has a test of its lesson's text and no browser check), a tutorial whose front matter
 names it, and at least four counted questions; the length and position cue tests (bim/tests/length-cue.test.mjs) and
 TR/EN parity stay. bim/tests/lesson-coverage.test.mjs prints the counts.
 
@@ -29,12 +30,33 @@ TR/EN parity stay. bim/tests/lesson-coverage.test.mjs prints the counts.
 | 12-dimensions-details (P2a) | five kinds of dimension, locks, EQ, dimension types, witness lines, detail items | K15.a–K15.d, K17 |
 | 13-schedules (P2a) | door and window schedules, fields, filter, sort/group, itemize, totals, data typed in cells | K16.a–K16.c |
 | 14-sheets (P2b) | sheets, title blocks and project information, views placed and adjusted (size, title, extension line, viewport types, activation), revisions with clouds and tags, a sheet list, one PDF | K18.a, K18.b |
-| 15-capstone (P2b) | one small house end to end in the tool, from levels to a sheet set: IFC4, a schedule and a PDF checked | practice across the three domains (28 objectives named) |
+| 15-capstone (P2b; level 1's final task, formerly "capstone") | one small house end to end in the tool, from levels to a sheet set: IFC4, a schedule and a PDF checked | practice across the three domains (28 objectives named) |
+| 16-openbim-ifc (level 1) | openBIM and IFC: the student's own IFC and a buildingSMART sample (IFC 4.3) read in the tool's IFC inspector: schema, spatial tree, counts, a wall's GlobalId, type, material, property sets; GlobalIds kept from export to export; ends in a self-check list | K19.a, K19.b, K19.c |
+| 17-iso-19650 (level 1) | an introduction to ISO 19650 in our own words (the parts, roles, information requirements, the level of information need, the common data environment); a sheet moved through work in progress, shared and published, with the journal | K20.a, K20.b (knowledge only), K20.c |
+| 18-capstone-projects (level 3) | capstone projects: four briefs of rising difficulty (a single-storey house; a two-storey house with a stair and a sheet set; a small office block with schedules, revisions and an information requirements table; a free brief), each with a requirement list the tool's capstone check reads (check/checks-capstone.js: the open project in the tool, or the whole delivery package on the check page), the change history (revisions, the journal, interim saves), a rubric with three routes of assessment (rubric.json) and the honest limit | K21.a, K21.b, K21.c (knowledge only) |
+| 25-portfolio (level 3) | a portfolio from chosen projects (File › Portfolio): sheets, views, schedules, the IFC with its summary, a brief's check report (lesson 15's task or a lesson 18 brief, with the rubric's automatic evidence by criterion), the change history and a reflection, as one offline HTML file, a PDF and a zip of the open files; personal data kept out by default | K21.p, K21.q, K21.r (knowledge only) |
 
 **There is no lesson 04.** The numbers were given before writing, to two authors working in parallel (01–03 and
 05–07); a student takes them in the order 01, 02, 03, 05, 06, 07. They are not renumbered yet because the numbers are
 also in the question ids (L05-…), the type codes students type (L05-COL, L06-RAIL, L07-WALL), the fixtures and the
 checker; renumbering is left for later, in one change. A folder 04-… is not counted by the done bar.
+
+## English terms (terms.json)
+
+bim/lessons/terms.json is the path's glossary: for each concept the tool's Turkish word, the plain English term of the
+trade (a general word, never a program's own menu name), the IFC class where there is one (IfcWall,
+IfcBuildingStorey, IfcSpace …), a one-line meaning in each language in our own words, the strings.js keys the tool
+shows it under, and a source (the IFC name, the tool's English word as a strings.js key, a part of the UK guidance on ISO 19650 for lesson 17's terms, or DOĞRULANMADI). Every page
+of a lesson names its terms in the front matter (`terms: [ids]`, the same list on every page and in both languages, at
+least three). The Turkish tutorial writes the English word after the term's first use: "duvar tipi (*wall type*)";
+the English pages already use the words. In the Turkish interface the tool shows the English term in the hover hint
+of its tools and in the tooltip of the properties panel's titles (app/terms.js, from app/terms-data.js, which
+`node bim/tests/gen-terms.mjs` writes from terms.json). bim/tests/terms.test.mjs and bim/tests/bench/terms.mjs check
+all of it; a new lesson needs its `terms:` too. The Turkish words want a professional's review (the roadmap's risk).
+After the review of 2026-12-30: terms marked `review: true` have as their English only the word of the tool's English
+interface; that the trade generally uses it is not shown by a primary source, so they want a professional's review
+too before release. `ifcPredefined` gives an IFC class's predefined type (floor: IfcSlab FLOOR, landing: IfcSlab
+LANDING, ceiling: IfcCovering CEILING) and `ifcWord` the IFC documentation's own word (instance: occurrence).
 
 ## Questions
 
@@ -53,7 +75,8 @@ model, a schedule's text file, the sheet list's text or the sheets' PDF; for 15 
 the page; the file does not leave the computer. In node, from a clone: `node bim/lessons/NN-…/check.mjs file [tr|en]`.
 Both run the same functions (ifccheck.js `checkTask`, `checkLesson`; checks-b.js `checkLessonB`; checks-p2a-a.js
 `checkLessonP2aA`; checks-p2a-b.js `checkLessonP2aB`; checks-p2b.js `checkLessonP2b`, which answers a PDF with a
-Promise). Errors fail the check; warnings (!) do not. The page's expectations are in app/check/lessons.js; lessons 08
+Promise). Lesson 18 has one entry per brief (`?lesson=18.1` … `18.4`) and takes the whole delivery package at once (several
+files; checks-capstone.js `checkDeliverables`, a Promise); in the tool, **Capstone check** checks the open project. Errors fail the check; warnings (!) do not. The page's expectations are in app/check/lessons.js; lessons 08
 and 11–15 take theirs from the checkers' `TASK_NN` constants (bim/tests/lesson-checkpage.test.mjs and the lessons'
 check tests keep page, checker and check.mjs the same). The checkers read any IFC4 file; the tool's own exports pass
 (lesson-p2a-a-kernel, lesson-p2a-b-tool, lesson-p2b-tool and lesson-capstone tests).

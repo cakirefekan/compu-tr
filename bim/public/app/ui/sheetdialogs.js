@@ -26,6 +26,7 @@ const shell = (title, body, ok, cls = "") => {
   if (!dlg().open) dlg().showModal();
 };
 const row = (label, ctl) => h("label", { class: "row" }, h("span", { class: "lbl" }, label), ctl);
+export { shell as dialogShell, row as dialogRow };   // (lesson 17's Sheet states dialog, ui/statesdialog.js)
 
 export function openNewSheet() {
   attempt(q => SM.ensureTitleblocks(q));

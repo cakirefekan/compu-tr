@@ -18,6 +18,8 @@ const W = {
   "group.constraints": ["Bağlantılar", "Constraints"], "group.dimensions": ["Ölçüler", "Dimensions"], "group.construction": ["Yapım", "Construction"],
   "group.materials": ["Malzemeler", "Materials"], "group.identity": ["Kimlik", "Identity"], "group.other": ["Diğer", "Other"],
   "scope.type": ["Tip", "Type"], "scope.instance": ["Örnek", "Instance"],
+  // (the English term of the trade beside a tool or a group, in the Turkish interface only: app/terms.js)
+  "term.hint": ["İngilizcesi: {en}", "In English: {en}"],
   "kind.length": ["Uzunluk", "Length"], "kind.area": ["Alan", "Area"], "kind.volume": ["Hacim", "Volume"], "kind.angle": ["Açı", "Angle"],
   "kind.number": ["Sayı", "Number"], "kind.integer": ["Tam sayı", "Integer"], "kind.yesno": ["Evet/hayır", "Yes/no"], "kind.text": ["Metin", "Text"],
   "kind.material": ["Malzeme", "Material"], "kind.level": ["Kat seviyesi", "Level"], "kind.choice": ["Seçim", "Choice"],
@@ -660,7 +662,7 @@ const W = {
   "shell.lesson.06": ["Merdiven, rampa, korkuluk", "Stair, ramp, railings"], "shell.lesson.07": ["Mahaller ve malzemeler", "Rooms and materials"],
   "shell.lesson.08": ["Düzenleme araçları", "Modify tools"], "shell.lesson.09": ["Görünümler", "Views"], "shell.lesson.10": ["Görünüm gösterimi", "View display"],
   "shell.lesson.11": ["Notlar, etiketler, mahal etiketleri", "Text, tags, room tags"], "shell.lesson.12": ["Ölçüler ve bir duvar ayrıntısı", "Dimensions and a wall detail"],
-  "shell.lesson.13": ["Listeler", "Schedules"], "shell.lesson.14": ["Paftalar, antet, revizyon, PDF", "Sheets, title block, revision, PDF"], "shell.lesson.15": ["Bitirme projesi", "Capstone"],
+  "shell.lesson.13": ["Listeler", "Schedules"], "shell.lesson.14": ["Paftalar, antet, revizyon, PDF", "Sheets, title block, revision, PDF"], "shell.lesson.15": ["Düzey 1 son görevi: küçük ev", "Level 1 final task: a small house"], "shell.lesson.16": ["openBIM ve IFC", "openBIM and IFC"], "shell.lesson.17": ["ISO 19650'ye giriş", "An introduction to ISO 19650"],
   "shell.tour.next": ["İleri", "Next"], "shell.tour.done": ["Bitir", "Done"], "shell.tour.skip": ["Geç", "Skip"], "shell.tour.of": ["{i} / {n}", "{i} / {n}"],
   "shell.tour.rail": ["Araçlar", "Tools"], "shell.tour.rail.t": ["Seçtiğiniz işin araçları; her birinin rakam tuşu var. En alttaki Tümü her aracı gösterir.", "The tools of the work you chose; each has a digit key. All, at the bottom, shows every tool."],
   "shell.tour.works": ["İşler", "Works"], "shell.tour.works.t": ["Model, Not ve ölçü, Pafta ve liste: sol sütun seçtiğiniz işe göre değişir.", "Model, Notes and dimensions, Sheets and schedules: the left rail follows the work you choose."],
@@ -719,6 +721,10 @@ const W = {
   "ctx.sh.lead": ["Paftaya bir görünüm koymak için soldan Görünüm koy…; antetteki bir yazıyı değiştirmek için üstüne çift tıklayın.", "To put a view on the sheet: Place view… on the left; to change a text of the title block, double-click it."],
 };
 import { P2B } from "./strings-p2b.js";
-Object.assign(W, P2B);
+import { IFCV } from "./strings-ifcview.js";
+import { ISO } from "./strings-iso.js";
+import { PF } from "./strings-portfolio.js";
+import { CAP } from "./strings-capstone.js";
+Object.assign(W, P2B, IFCV, ISO, PF, CAP);
 export const S = { tr: {}, en: {} };
 for (const [k, [tr, en]] of Object.entries(W)) { S.tr[k] = tr; S.en[k] = en; }

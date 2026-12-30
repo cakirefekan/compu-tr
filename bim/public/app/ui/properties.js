@@ -12,6 +12,7 @@ import * as M from "../model.js";
 import { GROUPS, LAYERED } from "../params.js";
 import { S, project, attempt, notify, select, describe } from "./state.js";
 import { t, say } from "../i18n.js";
+import { termHint } from "../terms.js";
 import { field, show, showU, labelOf, famName, typeName, formulaText, fullTypeName } from "./fields.js";
 import { removeAsk } from "./annotprops.js";
 
@@ -36,9 +37,9 @@ const BASIC = {
 // the groups the user opened stay open while the panel is drawn again
 const openGroups = new Set();
 export const openGroup = (key) => { openGroups.add(key); };
-export const grp = (key, summary, more, body, { count } = {}) => {
+export const grp = (key, summary, more, body, { count, title } = {}) => {
   const d = h("details", { class: "grp-d", "data-grp": key, open: openGroups.has(key), ontoggle: () => { if (d.open) openGroups.add(key); else openGroups.delete(key); } },
-    h("summary", { "data-sum": key }, summary, count !== undefined ? h("span", { class: "n" }, String(count)) : null, more ? h("small", {}, more) : null),
+    h("summary", { "data-sum": key, title: title || null }, summary, count !== undefined ? h("span", { class: "n" }, String(count)) : null, more ? h("small", {}, more) : null),
     h("div", { class: "grp-body", "data-opener": `#props summary[data-sum="${key}"]` }, body));
   return d;
 };
@@ -55,7 +56,7 @@ export function renderProperties(root, { editType }) {
   const e0 = els[0], fam = M.familyOf(p, e0), cat = e0.category, types = new Set(els.map(e => e.type));
   const lvId = (ev.values(e0.id) || {}).level || (ev.values(e0.id) || {}).baseConstraint || (ev.values(e0.id) || {}).baseLevel, lv = lvId && M.element(p, lvId);
   kids.push(h("div", { class: "props-head" },
-    h("div", { class: "cat" }, t("cat." + cat) + (els.length > 1 ? " × " + els.length : "")),
+    h("div", { class: "cat", title: termHint("cat." + cat, { ifc: true }) || null }, t("cat." + cat) + (els.length > 1 ? " × " + els.length : "")),
     h("div", { class: "fam quiet" }, [types.size === 1 && M.type(p, e0.type) ? typeName(M.type(p, e0.type)) : null, lv && lv.category === "level" ? say(lv.values.name) : null, famName(fam) + " · " + t("familyKind." + fam.kind)].filter(Boolean).join(" · "))));
   const choices = typeChoices(p, els);
   if (choices.length > 1 || cat !== "level") kids.push(h("label", { class: "row type-select" }, h("span", { class: "lbl" }, t("ui.props.type")),
@@ -77,12 +78,12 @@ export function renderProperties(root, { editType }) {
   const basic = want.map(k => instDefs.find(d => d.key === k)).filter(Boolean).slice(0, 5);
   const rest = instDefs.filter(d => !basic.includes(d));
   // (the caption only over values: a dimension or a tag has none here, its own block follows)
-  const iblock = h("section", { class: "block inst-block", "data-block": "instance" }, instDefs.length ? h("h3", { class: "cap" }, t("ui.props.instanceParams")) : null, basic.map(rowOf));
+  const iblock = h("section", { class: "block inst-block", "data-block": "instance" }, instDefs.length ? h("h3", { class: "cap", title: termHint("ui.props.instanceParams") || null }, t("ui.props.instanceParams")) : null, basic.map(rowOf));
   for (const g of GROUPS) {
     const ds = rest.filter(d => d.group === g), att = g === "constraints" && cat === "wall"; if (!ds.length && !att) continue;
     const names = [...ds.slice(0, 3).map(d => labelOf(d).toLocaleLowerCase(document.documentElement.lang)), ...(att ? [t("ui.attach").toLocaleLowerCase(document.documentElement.lang)] : [])].join(", ") + (ds.length > 3 ? "…" : "");
     // (a wall's attachments to floors, ceilings and roofs sit with its constraints)
-    iblock.append(grp("i-" + g, t("group." + g), names, [...ds.map(rowOf), att ? attachments(p, els) : null], { count: ds.length }));
+    iblock.append(grp("i-" + g, t("group." + g), names, [...ds.map(rowOf), att ? attachments(p, els) : null], { count: ds.length, title: termHint("group." + g) }));
   }
   kids.push(iblock);
   // (O-T, behaviour-map §34 T4) a chain of short straight walls on one circle (an older file's arc) made one arc wall
@@ -90,19 +91,19 @@ export function renderProperties(root, { editType }) {
 
   // ---- the type's values: how many share it, the values (changed in the type editor), Edit type…
   const typeDefs = fam.params.filter(d => d.scope === "type");
-  const tblock = h("section", { class: "block type-block", "data-block": "type" }, h("h3", { class: "cap" }, t("ui.props.typeParams")));
+  const tblock = h("section", { class: "block type-block", "data-block": "type" }, h("h3", { class: "cap", title: termHint("ui.props.typeParams") || null }, t("ui.props.typeParams")));
   if (types.size === 1) {
     const ty = M.type(p, e0.type), tv = ev.typeValues(ty.id), n = M.instancesOf(p, ty.id).length;
     tblock.append(h("p", { class: "share note", "data-share": n }, t("ui.props.shared", { n })));
     const body = [];
     for (const g of GROUPS) {
       const ds = typeDefs.filter(d => d.group === g); if (!ds.length) continue;
-      body.push(h("h4", {}, t("group." + g)));
+      body.push(h("h4", { title: termHint("group." + g) || null }, t("group." + g)));
       for (const d of ds) body.push(h("div", { class: "row ro" + (d.formula ? " formula" : ""), "data-key": d.key },
         h("span", { class: "lbl" }, labelOf(d)), h("span", { class: "val", title: d.formula ? t("ui.props.formula", { f: formulaText(fam, d) }) : null }, d.formula ? h("b", { class: "fx" }, "ƒ ") : null, showU(p, d, tv[d.key]))));
     }
     if (LAYERED.has(fam.template) && ty.layers) {
-      body.push(h("h4", {}, t("ui.layers")));
+      body.push(h("h4", { title: termHint("ui.layers") || null }, t("ui.layers")));
       body.push(h("table", { class: "layers-mini" }, ty.layers.map(l => h("tr", { class: l.core ? "core" : "" },
         h("td", {}, t("layer." + l.function)), h("td", {}, say(M.material(p, l.material)?.name || "")), h("td", { class: "num" }, showU(p, { kind: "length" }, l.thickness))))));
     }

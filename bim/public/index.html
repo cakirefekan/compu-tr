@@ -64,6 +64,8 @@
   <button type="button" class="mi" role="menuitem" id="pdf-sheets" data-cmd="file.sheetPdf"><span data-t="shell.file.sheetPdf"></span><kbd>Ctrl P</kbd></button>
   <button type="button" class="mi" role="menuitem" id="pdf" data-cmd="file.viewPdf"><span data-t="shell.file.viewPdf"></span><kbd></kbd></button>
   <button type="button" class="mi" role="menuitem" id="ifc" data-cmd="file.ifc"><span data-t="ui.ifc"></span><kbd></kbd></button>
+  <button type="button" class="mi" role="menuitem" id="ifc-inspect" data-cmd="file.inspectIfc"><span data-t="shell.file.inspectIfc"></span><kbd></kbd></button>
+  <button type="button" class="mi" role="menuitem" id="portfolio-btn" data-cmd="file.portfolio"><span data-t="pf.cmd"></span><kbd></kbd></button>
   <hr>
   <button type="button" class="mi" role="menuitem" id="info-btn" data-cmd="file.info"><span data-t="shell.file.info"></span><kbd></kbd></button>
   <button type="button" class="mi" role="menuitem" id="levels-btn" data-cmd="file.levels"><span data-t="shell.file.levels"></span><kbd></kbd></button>
@@ -102,6 +104,8 @@
 <dialog id="schedule" class="sch-dialog"></dialog>
 <dialog id="sheetdlg" class="modal"></dialog>
 <dialog id="lessons" class="modal"></dialog>
+<dialog id="ifcview" class="modal ifcv-dialog"></dialog>
+<dialog id="portfolio" class="modal wide"></dialog>
 <script type="module">
 const want = ["units", "zip", "plan2d", "dxf", "dxfout", "roofplan", "mp4"];
 try {

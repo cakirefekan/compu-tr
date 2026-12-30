@@ -4,14 +4,15 @@ kind: tutorial
 lang: tr
 title: "Boşluklar, şaft, asma tavan ve mobilya: bir odayı donatmak"
 objectives: [K02.c, K03.b, K04, K03.d]
+terms: [opening, shaft, ceiling, component, base-constraint, top-constraint, offset, host, sill-height]
 minutes: 50
 tool: bim.compu.tr
 ---
 
 # Boşluklar, şaft, asma tavan ve mobilya: bir odayı donatmak
 
-Bu derste iki katlı, 8 × 6 m'lik yalın bir odayı donatacaksınız: duvarda bir boşluk (servis penceresi), iki döşemeyi
-ve asma tavanı delip geçen bir şaft, duvarlardan kendiliğinden bulunan bir asma tavan ve iki mobilya. Yol boyunca
+Bu derste iki katlı, 8 × 6 m'lik yalın bir odayı donatacaksınız: duvarda bir boşluk (*opening*) (servis penceresi), iki döşemeyi
+ve asma tavanı (*ceiling*) delip geçen bir şaft (*shaft opening*), duvarlardan kendiliğinden bulunan bir asma tavan ve iki mobilya. Yol boyunca
 hangi elemanın neyi, nereye kadar kestiğini göreceksiniz.
 
 Ölçülere uyun: en sonda odayı dışa aktaracaksınız ve ders dosyası denetimi IFC dosyasında bu elemanları arar.
@@ -24,7 +25,7 @@ Gerekenler: bim.compu.tr açık bir tarayıcı sekmesi. Ders 01 işe yarar ama �
 2. **Kat 0** planında **Duvar**'ı, **Dikdörtgen** kipini ve **Duvar: Tuğla 19 + sıva 2+2** tipini (23 cm) seçin.
    (0, 0)'a, sonra karşı köşeye (800, 600) tıklayın. Alttaki durum çubuğu imlecin yerini gösterir; tıklamalar 5 cm'ye
    yakalanır.
-3. Dört duvar birden çıkar. Araç onları saat yönünde çizer, böylece dış yüzleri dışa bakar; her biri **Üst seviye**
+3. Dört duvar birden çıkar. Araç onları saat yönünde çizer, böylece dış yüzleri dışa bakar; her biri **Üst seviye** (*top level*)
    olarak **Kat 1**'i alır.
 
 Dikdörtgen çizim araçlarından biridir; kullanacağınız ötekiler çizgi zinciri (**Çizgi**) ve kapalı **Çokgen**'dir.
@@ -45,10 +46,10 @@ Artık ±0'da ve +300'de birer döşeme var; ikisi de gelecek şaftın yolunda.
 
 1. **Kat 0** planına dönün. **Tümü**'nde (sol rayın en altı) **Boşluk**'u seçip güney duvarının (y = 0 boyunca uzanan) üstüne gelin:
    boşluğun yerini bir çerçeve gösterir. (200, 0) dolayına tıklayın.
-2. Boşluk seçili. **Bu elemanın değerleri**'nde **Genişlik**'i 100, **Yükseklik**'i 120, **Denizlik yüksekliği**'ni 90
+2. Boşluk seçili. **Bu elemanın değerleri**'nde **Genişlik**'i 100, **Yükseklik**'i 120, **Denizlik yüksekliği**'ni (*sill height*) 90
    yapın. **3B**'de bakın: 90 ile 210 cm arasında bir delik. Duvar boyunca yeri **Biçim** grubundadır:
    **Duvar boyunca**'yı (ortasının duvarın başlangıcından uzaklığı) `200` yapın.
-3. Güney duvarını seçin: **Alan**'ı 24,00'ten **22,80 m²**'ye indi. Boşluğu duvar barındırır; boşluk duvarı keser ve
+3. Güney duvarını seçin: **Alan**'ı 24,00'ten **22,80 m²**'ye indi. Boşluğu duvar barındırır (*host*); boşluk duvarı keser ve
    içini hiçbir şey doldurmaz.
 
 Bilerek bozun: boşluğun **Yükseklik**'ini 250 yapın. Uyarı "Boşluk duvarın dışına taşıyor" der (90 + 250 = 340 cm,
@@ -58,7 +59,7 @@ duvar 300 cm). 120'ye geri alın.
 
 1. **Kat 0** planında **Şaft**'ı, **Dikdörtgen** kipini seçip (500, 400) ile (600, 500)'e tıklayın: 1 × 1 m'lik bir
    şaft.
-2. Şaft seçili. **Bu elemanın değerleri**'ni okuyun: **Alt seviye** **Kat 0**, **Alt kaçıklık** −50, **Üst seviye**
+2. Şaft seçili. **Bu elemanın değerleri**'ni okuyun: **Alt seviye** (*base level*) **Kat 0**, **Alt kaçıklık** (*offset*) −50, **Üst seviye**
    **Kat 1**, **Üst kaçıklık** 0. Şaft ±0'ın 50 cm altından +300'e kadar uzanır.
 3. İki döşemeyi sırayla seçin: alttakinin **Alan**'ı şimdi yaklaşık 50,27 m², üsttekinin 47,00 m². Tek şaft ikisini de
    kesti, çünkü ikisi de onun altıyla üstü arasında.
@@ -90,7 +91,7 @@ asma tavan için (3-basvuru.md).
 
 ## 6. Mobilya: iki bileşen
 
-1. **Kat 0** planında **Bileşen**'i seçin. İlk seferde araç **Masa** ailesini kitaplığından kendisi yükler; **Tip**
+1. **Kat 0** planında **Bileşen**'i (*component*) seçin. İlk seferde araç **Masa** ailesini kitaplığından kendisi yükler; **Tip**
    seçicisi **Masa: 160 × 80 cm**'yi gösterir. (300, 300)'e tıklayın.
 2. Masanın **Bu elemanın değerleri**'nde **Dönüş**'ü 90 yapın. **Seviye** **Kat 0**, **Kaçıklık** 0: masa seviyenin
    üstünde durur.

@@ -4,6 +4,7 @@ kind: explanation
 lang: tr
 title: "Neden yeniden çizmek yerine düzenlemek?"
 objectives: [K08.b, K08.c, K08.d, K08.e, K08.f, K08.g, K08.h]
+terms: [trim-extend, align, offset-tool, mirror, split, array, scale-tool, pin, paste-in-place]
 minutes: 10
 tool: bim.compu.tr
 ---

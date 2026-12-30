@@ -4,6 +4,7 @@ kind: tutorial
 lang: en
 title: "Views: plans, ceiling plans, sections, elevations, callouts, drafting, 3D, cameras, crop, duplicates"
 objectives: [K10.a, K10.b, K10.c, K10.d, K10.e, K10.f, K10.g, K10.h]
+terms: [floor-plan, ceiling-plan, section, elevation, callout, drafting-view, view-3d, camera, section-box, crop-region, duplicate-view]
 minutes: 60
 tool: bim.compu.tr
 ---

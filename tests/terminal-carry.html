@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Terminal alıştırmaları: çalışmayı taşımak (data-from)</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<!-- An isolated page on the terminal's own origin (http://localhost:<port>/__tests/terminal-carry.html).
+     The second block starts with the reader's files from the first once its exercise is done. -->
+<h1>Çalışmayı taşımak</h1>
+<p>1. Sayıları sıralayıp sirali.txt'ye yazın.</p>
+<div class="computr" data-mode="terminal" data-task="Sayıları küçükten büyüğe sıralayıp sirali.txt dosyasına yazın." id="bir">
+<pre data-file="sayilar.txt">30
+4
+100
+7
+</pre>
+<pre data-step="Sırala ve yaz">sort -n sayilar.txt > sirali.txt</pre>
+<pre data-expect-file="sirali.txt">4
+7
+30
+100
+</pre>
+</div>
+<p>2. Sizin sirali.txt'niz burada: en büyük sayıyı yazdırın.</p>
+<div class="computr" data-mode="terminal" data-from="previous" data-cmd="ls" data-task="sirali.txt'deki en büyük sayıyı yazdırın." id="iki">
+<pre data-step="Son satır">tail -n 1 sirali.txt</pre>
+<pre data-expect>100
+</pre>
+</div>
+<p id="sonuc">Henüz çözülmedi.</p>
+<script>
+  document.addEventListener("computr:check", function (e) {
+    document.getElementById("sonuc").textContent = "Çözüldü: " + e.target.id + " (dosyalar: " + Object.keys(e.detail.files || {}).join(", ") + ")";
+  });
+</script>
+<script src="/embed.js" async></script>
+</body>
+</html>

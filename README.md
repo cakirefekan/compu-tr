@@ -154,6 +154,11 @@ elma</pre>
   çerçeve "✓ Doğru!" der ve blokta `computr:check` olayı (`detail.ok`) tetiklenir. Rehber:
   `/yerlestir/?mode=terminal`. iframe ile yalnızca dosyalar ve hazır komut taşınır.
 - Yerel deneme: `tests/terminal-exercise.html` (aynı kaynak, izole sayfa) ve `tests/embed-host-terminal.html` (`http://127.0.0.1:<port>/__tests/embed-host-terminal.html`).
+- Adım adım alıştırma, okurun kendi dosyalarıyla: terminal bloğunda `data-from="previous"` (sayfada önceki blok)
+  ya da `data-from="#kimlik"`. O bloğun alıştırması doğru çözülünce bu terminal okurun oradaki dosyalarıyla
+  başlar (aynı adlı kendi dosyalarının yerine; gizli dosyaları kendisinindir); okur burada bir dosyayı
+  değiştirdiyse ya da komut çalıştırdıysa dokunulmaz, "Sıfırla" taşınan dosyalara döner. `computr:check`
+  olayının `detail.files`'ı dosyaları sayfaya da verir. Yerel deneme: `tests/terminal-carry.html`.
 
 ## Sınıf kütüphanesi modülleri (`classlib/`)
 

@@ -3,8 +3,9 @@
 // it gets its scene and task from the page around it (postMessage), says when the task is done,
 // and gives its scene back when the page unloads it (at most a few frames stay loaded).
 // Frame messages, all with the frame's id:
-//   frame -> page: compu3d:ready, compu3d:check {ok}, compu3d:busy {busy}, compu3d:state {n, state, thumb}
-//   page -> frame: compu3d:project {project: {scene, task, check, title, tools}, state?}, compu3d:state-request {n}
+//   frame -> page: compu3d:ready, compu3d:check {ok, scene (when ok)}, compu3d:busy {busy}, compu3d:state {n, state, thumb}
+//   page -> frame: compu3d:project {project: {scene, task, check, title, tools}, state?}, compu3d:state-request {n},
+//                  compu3d:carry {scene} (the reader's scene from an earlier step: taken while this one is untouched)
 import { createUI, localStore } from "./ui.js";
 import * as SC from "./scene.js";
 import * as M from "./mesh.js";
@@ -34,7 +35,8 @@ app = createUI(document.getElementById("app"), {
   ui, embed,
   get title() { return project.title; },
   onChange: (why) => { changed(why); },
-  onCheck: (ok) => tell({ type: "compu3d:check", ok }),
+  // a task done: the scene goes with it, for the page's next step (embed.js data-from)
+  onCheck: (ok) => tell(ok ? { type: "compu3d:check", ok, scene: SC.toJSON(app.ed.scene) } : { type: "compu3d:check", ok }),
   onShare: share,
   onTheme: (v) => applyTheme(v),
   onLang: () => location.reload(),
@@ -131,6 +133,11 @@ window.addEventListener("message", (e) => {
   if (!embed || e.source !== parent || !e.data || typeof e.data !== "object") return;
   const d = e.data;
   if (d.type === "compu3d:project" && d.project) use(d.project, d.state || null);
+  // an earlier step's scene: this step starts from it, if the reader has not changed anything here yet
+  else if (d.type === "compu3d:carry" && d.scene && typeof d.scene === "object") {
+    if (ed.historyJSON().undo.length) return;
+    use({ ...project, scene: d.scene, start: d.scene });
+  }
   else if (d.type === "compu3d:state-request") {
     if (ed.dragging) { tell({ type: "compu3d:state", n: d.n, busy: true }); return; }
     let thumb = null;

@@ -59,13 +59,17 @@ const E = {
     loading: "Yükleniyor…", welcome: "compu.tr terminali. Komutlar için help yazın.", files: "Dosyalar: {list}",
     programs: "Programlar: {list}", program_missing: "{name} programı yüklenemedi.",
     off: "Bu tarayıcı, terminali başka bir sitenin içinde çalıştıramıyor. compu.tr'de açabilirsiniz:",
-    frame: "Terminal" },
+    frame: "Terminal",
+    list: "Dosyalar", list_title: "Dosya listesini gösterin ya da gizleyin", list_label: "Terminalin klasöründeki dosyalar (yalnızca görüntüleme)",
+    list_empty: "Klasör boş", list_program: "çalıştırılabilir dosya", list_binary: "metin olmayan dosya" },
   en: { task: "Task", right: "✓ Correct!", expect_show: "Expected result", expect_file: "File {name}:", step_title: "Run in the terminal: {cmd}", title: "Terminal", run_title: "Run in the terminal (Ctrl+Enter): {cmd}", editor: "Code editor", reset: "Reset", reset_title: "Bring the files and the terminal back as they were",
     open: "Open in {brand}", open_title: "Open these files in ide.compu.tr with its terminal: an IDE that runs in your browser, with nothing to install",
     loading: "Loading…", welcome: "compu.tr terminal. Type help for the commands.", files: "Files: {list}",
     programs: "Programs: {list}", program_missing: "The program {name} could not be loaded.",
     off: "This browser cannot run the terminal inside another site. You can open it in compu.tr:",
-    frame: "Terminal" },
+    frame: "Terminal",
+    list: "Files", list_title: "Show or hide the file list", list_label: "The files in the terminal's folder (view only)",
+    list_empty: "The folder is empty", list_program: "executable file", list_binary: "not a text file" },
 }[ui];
 const t = (k, v) => (k in E ? E[k].replace(/\{(\w+)\}/g, (m, n) => (v && n in v ? v[n] : m)) : uiT(k, v));
 
@@ -108,7 +112,8 @@ function clean(p) {
   const ef = p.expectFile && F.cleanPath(p.expectFile.name) && typeof p.expectFile.text === "string" ? { name: F.cleanPath(p.expectFile.name), text: p.expectFile.text.slice(0, 20000) } : null;
   return { name: String(p.name || "").slice(0, 80), lang, files, hidden, access, ai: p.ai === true || q.get("ai") === "1", cmd: line(p.cmd || q.get("cmd")), run: line(p.run), editor, active,
     task: text(p.task, 600), steps, expect: text(p.expect, 20000), expectFile: ef,
-    release: P.JAVA_RELEASES.includes(Number(p.release)) ? Number(p.release) : null };
+    release: P.JAVA_RELEASES.includes(Number(p.release)) ? Number(p.release) : null,
+    fileList: p.fileList !== false && q.get("files") !== "0" };
 }
 const fresh = () => ({ files: { ...start.files }, dirs: [], modes: {} });
 const isSource = (path) => /\.(c|h|sh|java)$/i.test(path);
@@ -159,6 +164,7 @@ async function show(p, saved) {
   updateOpenLink();
   showTask();
   if (start.editor) showCode();
+  showList();
   if (!P.interactive()) { offline(); return; }
   const M = await import("/app/terminal.js");
   await M.ready;
@@ -183,6 +189,7 @@ async function show(p, saved) {
       if (start.editor && (active in set || del.includes(active))) openTab(active in state.files ? active : shown.find(isSource) || shown[0] || null);
       else if (start.editor && del.length) renderTabs();
       clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 300);
+      scheduleList();
     },
     release: () => start.release || 25,
     t: (k, v) => uiT(k, v),
@@ -203,6 +210,7 @@ async function show(p, saved) {
   });
   if (start.cmd) term.prefill(start.cmd);
   if (lock.locked) term.setLocked(true);
+  renderList();
   $("resetBtn").disabled = false;
   if (start.editor && (start.run || runCommand())) { $("runBtn").hidden = false; $("runBtn").disabled = false; }
 }
@@ -225,6 +233,7 @@ function offline() {
   box.append(p, go);
   $("term").replaceChildren(box);
   $("resetBtn").hidden = true;
+  $("filesBtn").hidden = true; $("flist").hidden = true;   // no terminal, no files of its own
   updateOpenLink();
 }
 
@@ -236,6 +245,7 @@ $("resetBtn").onclick = () => {
   solved = false; setCheck();
   term.reset();
   if (start.cmd) term.prefill(start.cmd);
+  listSeen = null; renderList();
   term.focus();
 };
 
@@ -293,6 +303,7 @@ let touched = false;          // the reader has edited a file here (or run a com
 function edited() {
   touched = true;
   clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 500);
+  scheduleList(400);
   $("runBtn").title = t("run_title", { cmd: runCommand() });
 }
 async function runIt() {
@@ -306,6 +317,79 @@ $("runBtn").onclick = runIt;
 addEventListener("keydown", (e) => {
   if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !$("runBtn").hidden) { e.preventDefault(); runIt(); }
 });
+
+// ---------- the file list: what ls -R would show, read only ----------
+// A column at the terminal's right (a strip above it in a narrow frame) with every file and folder
+// of the terminal's folder and its size, the terminal's own files too (gcc's program); kept up to
+// date after each command; the names are not links: cat and ls are for that. Hidden files are not
+// in it, nor dot files (as ls). "Dosyalar" in the bar folds it away. fileList: false (embed.js
+// data-files="false", files=0 in the address): no list.
+let listOpen = true, listTimer = 0;
+let listSeen = null;        // path -> what it was at the last render (a new or changed one is marked)
+function showList() {
+  if (!start.fileList) return;
+  $("filesBtn").hidden = false;
+  $("filesText").textContent = t("list");
+  $("filesBtn").title = t("list_title");
+  $("fhead").textContent = t("list");
+  $("flist").setAttribute("aria-label", t("list_label"));
+  $("flist").hidden = !listOpen;
+}
+$("filesBtn").onclick = () => {
+  listOpen = !listOpen;
+  $("flist").hidden = !listOpen;
+  $("filesBtn").setAttribute("aria-expanded", String(listOpen));
+};
+const scheduleList = (ms = 60) => { clearTimeout(listTimer); listTimer = setTimeout(renderList, ms); };
+const sizeText = (n) => (n < 1024 ? `${n} B` : n < 1 << 20 ? `${(n / 1024).toLocaleString(ui, { maximumFractionDigits: 1 })} KB` : `${(n / 1048576).toLocaleString(ui, { maximumFractionDigits: 1 })} MB`);
+function renderList() {
+  if (!term || !start?.fileList || !term.listing) return;
+  const { files, dirs } = term.listing();
+  const dot = (path) => path.split("/").some(x => x.startsWith("."));
+  const entries = new Map();     // path -> {dir, size, exe}
+  for (const d of dirs) if (!dot(d)) entries.set(d, { dir: true });
+  for (const f of files) if (!dot(f.path)) entries.set(f.path, { dir: false, size: f.size, exe: f.exe });
+  // folders first at each level, then the files, by name
+  const key = (path) => path.split("/").map((x, i, all) => (i < all.length - 1 || entries.get(path).dir ? "0" : "1") + x).join("\0");
+  const paths = [...entries.keys()].sort((a, b) => (key(a) < key(b) ? -1 : 1));
+  const seen = new Map(), fresh = [];
+  const box = $("fitems");
+  box.textContent = "";
+  for (const path of paths) {
+    const e = entries.get(path), slash = path.lastIndexOf("/");
+    const text = !e.dir && typeof state.files[path] === "string" ? state.files[path] : null;
+    const sig = e.dir ? "d" : text !== null ? "t" + text : "b" + e.size;
+    seen.set(path, sig);
+    const li = document.createElement("li");
+    li.className = e.dir ? "dir" : e.exe ? "exe" : "";
+    if (e.dir && paths.some(x => x.startsWith(path + "/"))) li.classList.add("parent");
+    const depth = path.split("/").length - 1;
+    if (depth) li.style.setProperty("--depth", String(depth));
+    const n = document.createElement("span");
+    n.className = "n";
+    if (slash > 0) { const pre = document.createElement("span"); pre.className = "pre"; pre.textContent = path.slice(0, slash + 1); n.append(pre); }
+    n.append(path.slice(slash + 1) + (e.dir ? "/" : e.exe ? "*" : ""));
+    li.append(n);
+    if (!e.dir) { const sz = document.createElement("span"); sz.className = "s"; sz.textContent = sizeText(e.size); li.append(sz); }
+    // the first lines of a text file on hover (cat shows it all)
+    li.title = e.dir ? path + "/" : text !== null
+      ? path + "\n\n" + text.split("\n").slice(0, 6).map(l => (l.length > 80 ? l.slice(0, 79) + "…" : l)).join("\n") + (text.split("\n").length > 6 ? "\n…" : "")
+      : `${path} (${t(e.exe ? "list_program" : "list_binary")})`;
+    if (listSeen && listSeen.get(path) !== sig) { li.classList.add("new"); fresh.push(li); }
+    box.append(li);
+  }
+  if (!paths.length) { const li = document.createElement("li"); li.className = "empty"; li.textContent = t("list_empty"); box.append(li); }
+  listSeen = seen;
+  const count = files.filter(f => !dot(f.path)).length;
+  $("fcount").textContent = String(count);
+  if (fresh.length) {
+    // into view inside the list only (scrollIntoView would scroll the page around the frame too)
+    const r = fresh[0].getBoundingClientRect(), bx = box.getBoundingClientRect();
+    if (r.top < bx.top || r.bottom > bx.bottom) box.scrollTop += r.top - bx.top - 8;
+    if (r.left < bx.left || r.right > bx.right) box.scrollLeft += r.left - bx.left - 8;
+    requestAnimationFrame(() => requestAnimationFrame(() => { for (const li of fresh) li.classList.add("fade"); }));
+  }
+}
 
 // ---------- an exercise: task, steps, check ----------
 let solved = false;

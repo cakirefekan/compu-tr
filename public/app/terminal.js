@@ -2043,6 +2043,13 @@ export function createTerminal(root, host) {
     // the project's database files changed outside (app/ide.js: a Run of the SQL workspace)
     syncBins: () => { if (!busy) syncBins(); },
     refresh: () => { applyLook(); refit(); },
+    // what ls -R would show from "/" (an embed's file list): {files: [{path, size, exe}], dirs: [path]},
+    // the terminal's own files too (programs, gcc's output), never the hidden or restricted ones
+    listing: () => {
+      if (!busy) try { syncIn(); } catch { /* the last mirror */ }
+      const files = [...fs.files].filter(([a]) => !isRestricted(a)).map(([a, f]) => ({ path: proj(a), size: f.data.length, exe: (modeOf(a) & 0o111) !== 0 }));
+      return { files, dirs: [...fs.dirs.keys()].filter(d => d !== "/").map(proj) };
+    },
     setScreenReader: (on) => { xt.options.screenReaderMode = !!on; },
   };
 }

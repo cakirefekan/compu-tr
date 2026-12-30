@@ -106,6 +106,9 @@ Merhaba, compu!
   komuttan sonra dosyada olması gereken.
 - `:::terminal` satırına yazılanlar bloğun öznitelikleridir: `data-cmd="ls"` (istemde hazır komut),
   `data-run`, `data-editor="false"` (kök README'deki "Başka sitelere yerleştirme").
+- Terminalin sağında (dar çerçevede üstünde) salt okunur bir dosya listesi durur: klasördeki dosyalar ve boyutları,
+  her komuttan sonra güncellenir; gizli dosyalar görünmez. Dosyası olmayan bir terminalde `data-files="false"`
+  ile kapatın ("İşler ve sinyaller" öyle).
 - Birden çok dosyalı bir Java projesi: `:::editor java`, içinde ` ```java com/ornek/Main.java ` blokları.
 
 3B alıştırma (3d.compu.tr; denetimler `3d/README.md`'de, "Gömmek"):

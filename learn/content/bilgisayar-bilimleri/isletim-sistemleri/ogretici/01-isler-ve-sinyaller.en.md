@@ -10,7 +10,7 @@ In this tutorial you will send a program to the background, list the running job
 
 A `&` at the end of a command tells the shell "don't wait for it to finish". Press the **Start** button.
 
-:::terminal data-editor="false"
+:::terminal data-editor="false" data-files="false"
 ```step Start
 sleep 300 &
 ```

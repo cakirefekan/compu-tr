@@ -11,8 +11,9 @@ import { SIZE, stdinWriter } from "./stdin-channel.js";
 
 export const LANG_NAME = "Python";
 
-let spare = null, seq = 0;   // spare: {w, ready: Promise<version>}
+let spare = null, typeWorker = null, mypyLoaded = false, seq = 0;   // spare: {w, ready}; typeWorker: persistent mypy worker
 const checks = new Map();    // id -> {msg, resolve, reject}
+const mypyAsks = new Map();  // id -> resolve
 const lastText = new Map();  // path -> the last check's message: a new worker checks them again, which
                              // loads their libraries ahead of the next run
 
@@ -86,7 +87,7 @@ function spawn() {
     w.addEventListener("message", ({ data: m }) => {
       if (m.t === "py-ready") resolve(m.version);
       else if (m.t === "py-failed") fail(m.message);
-      else if (m.t === "py-checked") { const c = checks.get(m.id); checks.delete(m.id); c?.resolve(m.list); }
+      else if (m.t === "py-checked") { const c = checks.get(m.id); checks.delete(m.id); c?.resolve({ list: m.list, hasTypes: m.hasTypes }); }
       else if (m.t === "completed" || m.t === "completed-doc" || m.t === "answered") answered(m);
     });
     w.addEventListener("error", (e) => fail(e.message || "Python stopped"));
@@ -97,11 +98,72 @@ function spawn() {
 
 export function startCompiler() { return (spare ??= spawn()).ready; }
 
-export function check(text, path) {
+function spawnTypeWorker() {
+  const w = new Worker(new URL("./py-worker.js", import.meta.url), { type: "module" });
+  const me = { w };
+  w.addEventListener("message", ({ data: m }) => {
+    if (m.t === "py-mypy") {
+      mypyLoaded = true;
+      const done = mypyAsks.get(m.id);
+      mypyAsks.delete(m.id);
+      done?.(Array.isArray(m.list) ? m.list : []);
+    } else if (m.t === "py-failed") {
+      if (typeWorker === me) typeWorker = null;
+      for (const [id, done] of mypyAsks) { mypyAsks.delete(id); done([]); }
+      w.terminate();
+    }
+  });
+  w.addEventListener("error", () => {
+    if (typeWorker === me) typeWorker = null;
+    for (const [id, done] of mypyAsks) { mypyAsks.delete(id); done([]); }
+    w.terminate();
+  });
+  return me;
+}
+
+function mypyCheck(path, pyFiles) {
+  typeWorker ??= spawnTypeWorker();
+  const id = ++seq;
+  const timeoutMs = mypyLoaded ? 8000 : 20000;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => { if (mypyAsks.delete(id)) resolve([]); }, timeoutMs);
+    mypyAsks.set(id, (list) => { clearTimeout(timer); resolve(list); });
+    typeWorker.w.postMessage({ t: "mypy", id, path, files: pyFiles });
+  });
+}
+
+function mergeDiags(base, extra) {
+  const out = [...base];
+  const seen = new Set(base.map((d) => `${d.line}\0${d.message}`));
+  for (const d of extra) {
+    const k = `${d.line}\0${d.message}`;
+    if (!seen.has(k)) { seen.add(k); out.push(d); }
+  }
+  return out;
+}
+
+export function check(text, path, opts = {}) {
   spare ??= spawn();
-  const id = ++seq, msg = { t: "check", id, path, text };
+  const syntaxOnly = Boolean(opts && opts.syntaxOnly);
+  const pyFiles = opts && opts.files
+    ? Object.fromEntries(Object.entries(opts.files).filter(([p, v]) => /\.py$/i.test(p) && typeof v === "string"))
+    : { [path]: text };
+  if (!(path in pyFiles)) pyFiles[path] = text;
+  const id = ++seq, msg = { t: "check", id, path, text, files: syntaxOnly ? undefined : pyFiles, syntaxOnly };
   lastText.set(path, msg);
-  return new Promise((resolve, reject) => { checks.set(id, { msg, resolve, reject }); spare.w.postMessage(msg); });
+  return new Promise((resolve, reject) => {
+    checks.set(id, {
+      msg,
+      resolve: (res) => {
+        const list = Array.isArray(res) ? res : (res?.list || []);
+        const hasTypes = !Array.isArray(res) && Boolean(res?.hasTypes);
+        if (syntaxOnly || !hasTypes) { resolve(list); return; }
+        mypyCheck(path, pyFiles).then((mypyList) => resolve(mergeDiags(list, mypyList)), () => resolve(list));
+      },
+      reject,
+    });
+    spare.w.postMessage(msg);
+  });
 }
 
 export function take() {

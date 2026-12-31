@@ -69,7 +69,7 @@ def wanted(source, dirs):
                     pass
     return sorted(names)
 
-def check(source, path):
+def check(source, path, files_map=None, syntax_only=False):
     found = []
     with warnings.catch_warnings(record=True) as seen:
         warnings.simplefilter("always")
@@ -81,7 +81,652 @@ def check(source, path):
             found.append([1, f"{type(e).__name__}: {e}", "error"])
     for w in seen:
         found.append([w.lineno or 1, f"{w.category.__name__}: {w.message}", "warning"])
-    return found
+    if syntax_only or any(sev == "error" for _, _, sev in found):
+        return [found, False]
+    import ast
+    try:
+        tree = ast.parse(source, filename=path)
+    except Exception:
+        return [found, False]
+    has_types = _has_type_annotations(tree, ast)
+    try:
+        found.extend(_static_check(tree, path, files_map, ast))
+    except Exception:
+        pass
+    return [found, has_types]
+
+def _has_type_annotations(tree, ast):
+    for node in ast.walk(tree):
+        if isinstance(node, ast.AnnAssign):
+            return True
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.returns is not None:
+                return True
+            args = node.args
+            all_args = list(args.posonlyargs) + list(args.args) + list(args.kwonlyargs)
+            if args.vararg:
+                all_args.append(args.vararg)
+            if args.kwarg:
+                all_args.append(args.kwarg)
+            if any(a.annotation is not None for a in all_args):
+                return True
+    return False
+
+def _func_sig(node):
+    args = node.args
+    total_pos = len(args.posonlyargs) + len(args.args)
+    min_pos = total_pos - len(args.defaults)
+    pos_names = [a.arg for a in args.posonlyargs] + [a.arg for a in args.args]
+    kw_names = [a.arg for a in args.kwonlyargs]
+    kw_required = {a.arg for a, d in zip(args.kwonlyargs, args.kw_defaults) if d is None}
+    return (min_pos, total_pos, pos_names, set(args.posonlyargs and [a.arg for a in args.posonlyargs]), set(kw_names), kw_required, args.vararg is not None, args.kwarg is not None)
+
+def _check_call_sig(name, node, sig):
+    min_pos, max_pos, pos_names, posonly_names, kw_names, kw_required, has_vararg, has_kwarg = sig
+    if any(isinstance(a, __import__("ast").Starred) for a in node.args) or any(k.arg is None for k in node.keywords):
+        return None
+    npos = len(node.args)
+    if not has_vararg and npos > max_pos:
+        return f"TypeError: {name}() takes at most {max_pos} positional argument(s), got {npos}"
+    kw_args = [k.arg for k in node.keywords]
+    filled = set()
+    for i in range(min(npos, max_pos)):
+        filled.add(pos_names[i])
+    allowed_kw = (set(pos_names) - posonly_names) | kw_names
+    for kw in kw_args:
+        if kw in filled:
+            return f"TypeError: {name}() got multiple values for argument '{kw}'"
+        if kw not in allowed_kw and not has_kwarg:
+            return f"TypeError: {name}() got an unexpected keyword argument '{kw}'"
+        filled.add(kw)
+    missing_pos = [pos_names[i] for i in range(min_pos) if pos_names[i] not in filled]
+    if missing_pos:
+        return f"TypeError: {name}() missing required argument(s): {', '.join(missing_pos)}"
+    missing_kw = [k for k in sorted(kw_required) if k not in filled]
+    if missing_kw:
+        return f"TypeError: {name}() missing required keyword-only argument(s): {', '.join(missing_kw)}"
+    return None
+
+def _static_check(tree, path, files_map, ast):
+    issues = []
+    seen_issues = set()
+    def add(line, msg, sev):
+        key = (line or 1, msg, sev)
+        if key not in seen_issues:
+            seen_issues.add(key)
+            issues.append([line or 1, msg, sev])
+
+    BUILTIN_NAMES = set(dir(builtins)) | {
+        "__name__", "__file__", "__doc__", "__package__", "__spec__",
+        "__builtins__", "__annotations__", "__loader__", "__cached__",
+    }
+    BUILTIN_ARITY = {
+        "len": (1, 1), "abs": (1, 1), "isinstance": (2, 2), "issubclass": (2, 2),
+        "enumerate": (1, 2), "range": (1, 3), "ord": (1, 1), "chr": (1, 1),
+    }
+    future_annotations = any(
+        isinstance(n, ast.ImportFrom) and n.module == "__future__" and any(a.name == "annotations" for a in n.names)
+        for n in tree.body
+    )
+
+    # Top-level function signatures in this file and sibling .py files
+    local_sigs = {}
+    for n in tree.body:
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            local_sigs[n.name] = _func_sig(n)
+
+    sibling_sigs = {}
+    if files_map:
+        for p, text in files_map.items():
+            if p == path or not isinstance(text, str) or not p.endswith(".py"):
+                continue
+            mod = os.path.splitext(os.path.basename(p))[0]
+            try:
+                st = ast.parse(text, filename=p)
+            except Exception:
+                continue
+            msigs = {}
+            for n in st.body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    msigs[n.name] = _func_sig(n)
+            sibling_sigs[mod] = msigs
+
+    imported_sigs = {}
+    for n in tree.body:
+        if isinstance(n, ast.ImportFrom) and n.module and not n.level:
+            top = n.module.split(".")[-1]
+            msigs = sibling_sigs.get(top)
+            if msigs:
+                for a in n.names:
+                    if a.name in msigs:
+                        imported_sigs[a.asname or a.name] = msigs[a.name]
+
+    def target_names(t):
+        out = []
+        if isinstance(t, ast.Name):
+            out.append(t.id)
+        elif isinstance(t, (ast.Tuple, ast.List)):
+            for e in t.elts:
+                out.extend(target_names(e))
+        elif isinstance(t, ast.Starred):
+            out.extend(target_names(t.value))
+        return out
+
+    def pattern_names(pat):
+        out = []
+        if isinstance(pat, ast.MatchAs):
+            if pat.name:
+                out.append(pat.name)
+            if pat.pattern:
+                out.extend(pattern_names(pat.pattern))
+        elif isinstance(pat, ast.MatchStar):
+            if pat.name:
+                out.append(pat.name)
+        elif isinstance(pat, ast.MatchMapping):
+            if pat.rest:
+                out.append(pat.rest)
+            for p in pat.patterns:
+                out.extend(pattern_names(p))
+        elif isinstance(pat, ast.MatchSequence):
+            for p in pat.patterns:
+                out.extend(pattern_names(p))
+        elif isinstance(pat, ast.MatchClass):
+            for p in pat.patterns:
+                out.extend(pattern_names(p))
+            for p in pat.kwd_patterns:
+                out.extend(pattern_names(p))
+        elif isinstance(pat, ast.MatchOr):
+            for p in pat.patterns:
+                out.extend(pattern_names(p))
+        return out
+
+    def expr_type_tag(node):
+        if isinstance(node, ast.Dict):
+            return "dict"
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id in ("dict", "OrderedDict", "defaultdict", "Counter"):
+                return "dict"
+            if isinstance(node.func, ast.Attribute) and node.func.attr in ("OrderedDict", "defaultdict", "Counter"):
+                return "dict"
+        return None
+
+    def collect_scope_info(stmts, is_module=False, is_class=False):
+        bound = set()
+        globals_decl = set()
+        nonlocals_decl = set()
+        has_star = False
+        has_dynamic = False
+
+        def scan_expr_walrus(expr):
+            if expr is None:
+                return
+            for sub in ast.walk(expr):
+                if isinstance(sub, ast.NamedExpr) and isinstance(sub.target, ast.Name):
+                    bound.add(sub.target.id)
+                elif isinstance(sub, ast.Call) and isinstance(sub.func, ast.Name) and sub.func.id in ("exec", "eval", "globals", "locals", "vars"):
+                    nonlocal has_dynamic
+                    has_dynamic = True
+
+        def walk_stmt(s):
+            nonlocal has_star, has_dynamic
+            if isinstance(s, ast.Global):
+                globals_decl.update(s.names)
+            elif isinstance(s, ast.Nonlocal):
+                nonlocals_decl.update(s.names)
+            elif isinstance(s, ast.Import):
+                for a in s.names:
+                    bound.add(a.asname or a.name.split(".")[0])
+            elif isinstance(s, ast.ImportFrom):
+                for a in s.names:
+                    if a.name == "*":
+                        has_star = True
+                    else:
+                        bound.add(a.asname or a.name)
+            elif isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                bound.add(s.name)
+                for d in s.decorator_list:
+                    scan_expr_walrus(d)
+                if isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    for d in s.args.defaults:
+                        scan_expr_walrus(d)
+                    for d in s.args.kw_defaults:
+                        scan_expr_walrus(d)
+            elif isinstance(s, ast.Assign):
+                for t in s.targets:
+                    bound.update(target_names(t))
+                scan_expr_walrus(s.value)
+            elif isinstance(s, ast.AnnAssign):
+                if isinstance(s.target, ast.Name) and s.value is not None:
+                    bound.add(s.target.id)
+                elif isinstance(s.target, ast.Name) and (is_module or is_class):
+                    pass
+                scan_expr_walrus(s.value)
+            elif isinstance(s, ast.AugAssign):
+                bound.update(target_names(s.target))
+                scan_expr_walrus(s.value)
+            elif isinstance(s, (ast.For, ast.AsyncFor)):
+                bound.update(target_names(s.target))
+                scan_expr_walrus(s.iter)
+                for c in s.body + s.orelse:
+                    walk_stmt(c)
+            elif isinstance(s, (ast.With, ast.AsyncWith)):
+                for item in s.items:
+                    scan_expr_walrus(item.context_expr)
+                    if item.optional_vars is not None:
+                        bound.update(target_names(item.optional_vars))
+                for c in s.body:
+                    walk_stmt(c)
+            elif isinstance(s, ast.ExceptHandler):
+                if s.name:
+                    bound.add(s.name)
+                for c in s.body:
+                    walk_stmt(c)
+            elif isinstance(s, ast.If):
+                scan_expr_walrus(s.test)
+                for c in s.body + s.orelse:
+                    walk_stmt(c)
+            elif isinstance(s, ast.While):
+                scan_expr_walrus(s.test)
+                for c in s.body + s.orelse:
+                    walk_stmt(c)
+            elif isinstance(s, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+                for c in s.body + s.orelse + s.finalbody:
+                    walk_stmt(c)
+                for h in s.handlers:
+                    walk_stmt(h)
+            elif isinstance(s, ast.Match):
+                scan_expr_walrus(s.subject)
+                for case in s.cases:
+                    bound.update(pattern_names(case.pattern))
+                    scan_expr_walrus(case.guard)
+                    for c in case.body:
+                        walk_stmt(c)
+            elif isinstance(s, ast.Delete):
+                for t in s.targets:
+                    if isinstance(t, ast.Name):
+                        bound.add(t.id)
+            elif hasattr(ast, "TypeAlias") and isinstance(s, ast.TypeAlias):
+                bound.add(s.name.id)
+            elif isinstance(s, ast.Expr):
+                scan_expr_walrus(s.value)
+            elif isinstance(s, ast.Return):
+                scan_expr_walrus(s.value)
+            elif isinstance(s, ast.Assert):
+                scan_expr_walrus(s.test)
+                scan_expr_walrus(s.msg)
+            elif isinstance(s, ast.Raise):
+                scan_expr_walrus(s.exc)
+                scan_expr_walrus(s.cause)
+
+        for st in stmts:
+            walk_stmt(st)
+        if not is_module:
+            bound -= globals_decl
+            bound -= nonlocals_decl
+        return bound, globals_decl, nonlocals_decl, has_star, has_dynamic
+
+    def check_stmts(stmts, scope_stack, allow_undef, type_tags, is_module=False, is_class=False, local_only=None, assigned=None, in_func=False, is_body_root=False):
+        for idx, s in enumerate(stmts):
+            if idx > 0 and isinstance(stmts[idx - 1], (ast.Return, ast.Raise, ast.Break, ast.Continue)):
+                add(s.lineno, "Unreachable code after " + type(stmts[idx - 1]).__name__.lower(), "warning")
+                break
+        for idx, s in enumerate(stmts):
+            is_doc = (is_body_root and idx == 0 and isinstance(s, ast.Expr) and isinstance(s.value, ast.Constant) and isinstance(s.value.value, str))
+            if isinstance(s, ast.Expr) and not is_doc:
+                v = s.value
+                if isinstance(v, ast.Compare):
+                    if any(isinstance(op, ast.Eq) for op in v.ops):
+                        add(s.lineno, "Comparison result is unused (did you mean '='?)", "warning")
+                    else:
+                        add(s.lineno, "Comparison expression has no effect", "warning")
+                elif isinstance(v, (ast.BinOp, ast.UnaryOp, ast.BoolOp, ast.IfExp, ast.List, ast.Tuple, ast.Set, ast.Dict)):
+                    add(s.lineno, "Expression has no effect", "warning")
+            check_stmt(s, scope_stack, allow_undef, type_tags, is_module=is_module, is_class=is_class, local_only=local_only, assigned=assigned, in_func=in_func)
+
+    def lookup_defined(name, scope_stack):
+        if name in BUILTIN_NAMES:
+            return True
+        return any(name in sc for sc in scope_stack)
+
+    def check_expr(node, scope_stack, allow_undef, type_tags, local_only=None, assigned=None):
+        if node is None:
+            return
+        if isinstance(node, ast.Name):
+            if isinstance(node.ctx, ast.Load):
+                if allow_undef and not lookup_defined(node.id, scope_stack):
+                    add(node.lineno, f"NameError: name '{node.id}' is not defined", "error")
+                elif local_only is not None and assigned is not None and node.id in local_only and node.id not in assigned:
+                    add(node.lineno, f"UnboundLocalError: cannot access local variable '{node.id}' before assignment", "error")
+            return
+        if isinstance(node, ast.Dict):
+            seen_keys = []
+            for k in node.keys:
+                if k is not None:
+                    check_expr(k, scope_stack, allow_undef, type_tags, local_only, assigned)
+                    if isinstance(k, ast.Constant):
+                        if any(k.value == prev and type(k.value) is type(prev) or (isinstance(k.value, (int, bool)) and isinstance(prev, (int, bool)) and k.value == prev) for prev in seen_keys):
+                            add(k.lineno, f"Duplicate dictionary key {k.value!r}", "warning")
+                        else:
+                            seen_keys.append(k.value)
+            for v in node.values:
+                check_expr(v, scope_stack, allow_undef, type_tags, local_only, assigned)
+            return
+        if isinstance(node, ast.Lambda):
+            pnames = {a.arg for a in list(node.args.posonlyargs) + list(node.args.args) + list(node.args.kwonlyargs)}
+            if node.args.vararg: pnames.add(node.args.vararg.arg)
+            if node.args.kwarg: pnames.add(node.args.kwarg.arg)
+            for d in node.args.defaults:
+                check_expr(d, scope_stack, allow_undef, type_tags, local_only, assigned)
+            for d in node.args.kw_defaults:
+                if d is not None:
+                    check_expr(d, scope_stack, allow_undef, type_tags, local_only, assigned)
+            check_expr(node.body, scope_stack + [pnames], allow_undef, type_tags, None, None)
+            return
+        if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+            comp_stack = list(scope_stack)
+            comp_bound = set()
+            comp_stack.append(comp_bound)
+            for gi, gen in enumerate(node.generators):
+                src_stack = scope_stack if gi == 0 else comp_stack
+                check_expr(gen.iter, src_stack, allow_undef, type_tags, local_only if gi == 0 else None, assigned if gi == 0 else None)
+                comp_bound.update(target_names(gen.target))
+                for ife in gen.ifs:
+                    check_expr(ife, comp_stack, allow_undef, type_tags, None, None)
+            if isinstance(node, ast.DictComp):
+                check_expr(node.key, comp_stack, allow_undef, type_tags, None, None)
+                check_expr(node.value, comp_stack, allow_undef, type_tags, None, None)
+            else:
+                check_expr(node.elt, comp_stack, allow_undef, type_tags, None, None)
+            return
+        if isinstance(node, ast.Call):
+            check_expr(node.func, scope_stack, allow_undef, type_tags, local_only, assigned)
+            for a in node.args:
+                check_expr(a, scope_stack, allow_undef, type_tags, local_only, assigned)
+            for kw in node.keywords:
+                check_expr(kw.value, scope_stack, allow_undef, type_tags, local_only, assigned)
+            if isinstance(node.func, ast.Name):
+                fn = node.func.id
+                is_user = any(fn in sc for sc in scope_stack)
+                if fn in local_sigs or fn in imported_sigs:
+                    sig = local_sigs.get(fn) or imported_sigs.get(fn)
+                    # Only enforce when not shadowed inside a nested function
+                    if len(scope_stack) <= 1 or fn not in scope_stack[-1]:
+                        err = _check_call_sig(fn, node, sig)
+                        if err:
+                            add(node.lineno, err, "error")
+                elif fn in BUILTIN_ARITY and not is_user and not any(isinstance(a, ast.Starred) for a in node.args) and not node.keywords:
+                    lo, hi = BUILTIN_ARITY[fn]
+                    if len(node.args) < lo or len(node.args) > hi:
+                        expected = f"{lo}" if lo == hi else f"{lo} to {hi}"
+                        add(node.lineno, f"TypeError: {fn}() takes {expected} argument(s), got {len(node.args)}", "error")
+            elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+                var = node.func.value.id
+                attr = node.func.attr
+                if type_tags.get(var) == "dict" and attr == "pop" and not node.args and not node.keywords:
+                    add(node.lineno, f"TypeError: {var}.pop() on dict expected at least 1 argument, got 0", "error")
+            return
+        if isinstance(node, ast.NamedExpr):
+            check_expr(node.value, scope_stack, allow_undef, type_tags, local_only, assigned)
+            return
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.expr):
+                check_expr(child, scope_stack, allow_undef, type_tags, local_only, assigned)
+
+    def check_target(t, scope_stack, allow_undef, type_tags, local_only, assigned):
+        if isinstance(t, (ast.Subscript, ast.Attribute)):
+            check_expr(t, scope_stack, allow_undef, type_tags, local_only, assigned)
+        elif isinstance(t, (ast.Tuple, ast.List)):
+            for e in t.elts:
+                check_target(e, scope_stack, allow_undef, type_tags, local_only, assigned)
+        elif isinstance(t, ast.Starred):
+            check_target(t.value, scope_stack, allow_undef, type_tags, local_only, assigned)
+
+    def mark_all_bound(stmts, target_set):
+        for s in stmts:
+            if isinstance(s, ast.Assign):
+                for t in s.targets:
+                    target_set.update(target_names(t))
+            elif isinstance(s, ast.AnnAssign) and isinstance(s.target, ast.Name) and s.value is not None:
+                target_set.add(s.target.id)
+            elif isinstance(s, ast.AugAssign):
+                target_set.update(target_names(s.target))
+            elif isinstance(s, (ast.For, ast.AsyncFor)):
+                target_set.update(target_names(s.target))
+                mark_all_bound(s.body + s.orelse, target_set)
+            elif isinstance(s, (ast.With, ast.AsyncWith)):
+                for item in s.items:
+                    if item.optional_vars is not None:
+                        target_set.update(target_names(item.optional_vars))
+                mark_all_bound(s.body, target_set)
+            elif isinstance(s, ast.If):
+                mark_all_bound(s.body + s.orelse, target_set)
+            elif isinstance(s, ast.While):
+                mark_all_bound(s.body + s.orelse, target_set)
+            elif isinstance(s, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+                mark_all_bound(s.body + s.orelse + s.finalbody, target_set)
+                for h in s.handlers:
+                    if h.name:
+                        target_set.add(h.name)
+                    mark_all_bound(h.body, target_set)
+            elif isinstance(s, ast.Match):
+                for c in s.cases:
+                    target_set.update(pattern_names(c.pattern))
+                    mark_all_bound(c.body, target_set)
+
+    def check_stmt(s, scope_stack, allow_undef, type_tags, is_module=False, is_class=False, local_only=None, assigned=None, in_func=False):
+        if isinstance(s, ast.Assign):
+            check_expr(s.value, scope_stack, allow_undef, type_tags, local_only, assigned)
+            for t in s.targets:
+                check_target(t, scope_stack, allow_undef, type_tags, local_only, assigned)
+            if len(s.targets) == 1 and isinstance(s.targets[0], ast.Name):
+                tag = expr_type_tag(s.value)
+                if tag:
+                    type_tags[s.targets[0].id] = tag
+                else:
+                    type_tags.pop(s.targets[0].id, None)
+            elif len(s.targets) == 1 and isinstance(s.targets[0], (ast.Tuple, ast.List)) and isinstance(s.value, (ast.Tuple, ast.List)) and len(s.targets[0].elts) == len(s.value.elts):
+                for te, ve in zip(s.targets[0].elts, s.value.elts):
+                    if isinstance(te, ast.Name):
+                        tag = expr_type_tag(ve)
+                        if tag:
+                            type_tags[te.id] = tag
+                        else:
+                            type_tags.pop(te.id, None)
+            else:
+                for t in s.targets:
+                    for nm in target_names(t):
+                        type_tags.pop(nm, None)
+            if assigned is not None:
+                for t in s.targets:
+                    assigned.update(target_names(t))
+        elif isinstance(s, ast.AnnAssign):
+            if not future_annotations and s.annotation is not None and not is_class and not is_module:
+                check_expr(s.annotation, scope_stack, allow_undef, type_tags, None, None)
+            if s.value is not None:
+                check_expr(s.value, scope_stack, allow_undef, type_tags, local_only, assigned)
+                if isinstance(s.target, ast.Name):
+                    tag = expr_type_tag(s.value)
+                    if tag:
+                        type_tags[s.target.id] = tag
+                    else:
+                        type_tags.pop(s.target.id, None)
+                    if assigned is not None:
+                        assigned.add(s.target.id)
+            else:
+                check_target(s.target, scope_stack, allow_undef, type_tags, local_only, assigned)
+        elif isinstance(s, ast.AugAssign):
+            check_expr(s.value, scope_stack, allow_undef, type_tags, local_only, assigned)
+            if isinstance(s.target, ast.Name):
+                if allow_undef and not lookup_defined(s.target.id, scope_stack):
+                    add(s.lineno, f"NameError: name '{s.target.id}' is not defined", "error")
+                elif local_only is not None and assigned is not None and s.target.id in local_only and s.target.id not in assigned:
+                    add(s.lineno, f"UnboundLocalError: cannot access local variable '{s.target.id}' before assignment", "error")
+                if assigned is not None:
+                    assigned.add(s.target.id)
+            else:
+                check_target(s.target, scope_stack, allow_undef, type_tags, local_only, assigned)
+        elif isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            for d in s.decorator_list:
+                check_expr(d, scope_stack, allow_undef, type_tags, local_only, assigned)
+            for d in s.args.defaults:
+                check_expr(d, scope_stack, allow_undef, type_tags, local_only, assigned)
+            for d in s.args.kw_defaults:
+                if d is not None:
+                    check_expr(d, scope_stack, allow_undef, type_tags, local_only, assigned)
+            if not future_annotations:
+                tparams = {tp.name for tp in getattr(s, "type_params", [])}
+                ann_stack = scope_stack + ([tparams] if tparams else [])
+                for a in list(s.args.posonlyargs) + list(s.args.args) + list(s.args.kwonlyargs) + ([s.args.vararg] if s.args.vararg else []) + ([s.args.kwarg] if s.args.kwarg else []):
+                    if a.annotation is not None:
+                        check_expr(a.annotation, ann_stack, allow_undef, type_tags, None, None)
+                if s.returns is not None:
+                    check_expr(s.returns, ann_stack, allow_undef, type_tags, None, None)
+            if assigned is not None:
+                assigned.add(s.name)
+            pnames = {a.arg for a in list(s.args.posonlyargs) + list(s.args.args) + list(s.args.kwonlyargs)}
+            if s.args.vararg: pnames.add(s.args.vararg.arg)
+            if s.args.kwarg: pnames.add(s.args.kwarg.arg)
+            fbound, fglob, fnonl, fstar, fdyn = collect_scope_info(s.body)
+            fn_scope = fbound | pnames | {tp.name for tp in getattr(s, "type_params", [])}
+            # Pre-seed nested defs/imports only if they aren't ordinary variables
+            fn_assigned = set(pnames)
+            for st in s.body:
+                if isinstance(st, ast.Import):
+                    for a in st.names: fn_assigned.add(a.asname or a.name.split(".")[0])
+                elif isinstance(st, ast.ImportFrom):
+                    for a in st.names:
+                        if a.name != "*": fn_assigned.add(a.asname or a.name)
+                elif isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    pass
+            # Wait: nested functions can call each other, so treat functions declared in body as assigned for nested calls? Keep straight-line only for non-def locals.
+            fn_local_only = {nm for nm in fbound if nm not in pnames and nm not in fglob and nm not in fnonl}
+            fn_allow = allow_undef and not fstar and not fdyn
+            fn_tags = {}
+            check_stmts(s.body, scope_stack + [fn_scope], fn_allow, fn_tags, local_only=fn_local_only, assigned=fn_assigned, in_func=True, is_body_root=True)
+        elif isinstance(s, ast.ClassDef):
+            for d in s.decorator_list:
+                check_expr(d, scope_stack, allow_undef, type_tags, local_only, assigned)
+            for b in s.bases:
+                check_expr(b, scope_stack, allow_undef, type_tags, local_only, assigned)
+            for kw in s.keywords:
+                check_expr(kw.value, scope_stack, allow_undef, type_tags, local_only, assigned)
+            if assigned is not None:
+                assigned.add(s.name)
+            cbound, cglob, cnonl, cstar, cdyn = collect_scope_info(s.body, is_class=True)
+            cbound |= {"__class__", "__qualname__", "__module__", "__doc__", "__annotations__"}
+            cbound |= {tp.name for tp in getattr(s, "type_params", [])}
+            # Methods inside a class do NOT close over the class body scope
+            ctags = {}
+            for st in s.body:
+                if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    check_stmt(st, scope_stack, allow_undef and not cstar and not cdyn, {}, is_class=False, in_func=False)
+                else:
+                    check_stmt(st, scope_stack + [cbound], allow_undef and not cstar and not cdyn, ctags, is_class=True)
+        elif isinstance(s, ast.If):
+            check_expr(s.test, scope_stack, allow_undef, type_tags, local_only, assigned)
+            b_tags = dict(type_tags); e_tags = dict(type_tags)
+            b_ass = set(assigned) if assigned is not None else None
+            e_ass = set(assigned) if assigned is not None else None
+            check_stmts(s.body, scope_stack, allow_undef, b_tags, local_only=local_only, assigned=b_ass, in_func=in_func)
+            check_stmts(s.orelse, scope_stack, allow_undef, e_tags, local_only=local_only, assigned=e_ass, in_func=in_func)
+            if assigned is not None:
+                mark_all_bound(s.body + s.orelse, assigned)
+            for k in list(type_tags):
+                if b_tags.get(k) != type_tags.get(k) or e_tags.get(k) != type_tags.get(k):
+                    type_tags.pop(k, None)
+        elif isinstance(s, (ast.For, ast.AsyncFor)):
+            check_expr(s.iter, scope_stack, allow_undef, type_tags, local_only, assigned)
+            if assigned is not None:
+                assigned.update(target_names(s.target))
+            l_tags = dict(type_tags)
+            for nm in target_names(s.target):
+                l_tags.pop(nm, None)
+            mark_all_bound(s.body, l_tags)
+            check_stmts(s.body, scope_stack, allow_undef, l_tags, local_only=None, assigned=None, in_func=in_func)
+            check_stmts(s.orelse, scope_stack, allow_undef, l_tags, local_only=None, assigned=None, in_func=in_func)
+            if assigned is not None:
+                mark_all_bound(s.body + s.orelse, assigned)
+            for nm in target_names(s.target):
+                type_tags.pop(nm, None)
+        elif isinstance(s, ast.While):
+            check_expr(s.test, scope_stack, allow_undef, type_tags, local_only, assigned)
+            w_tags = dict(type_tags)
+            check_stmts(s.body, scope_stack, allow_undef, w_tags, local_only=None, assigned=None, in_func=in_func)
+            check_stmts(s.orelse, scope_stack, allow_undef, w_tags, local_only=None, assigned=None, in_func=in_func)
+            if assigned is not None:
+                mark_all_bound(s.body + s.orelse, assigned)
+        elif isinstance(s, (ast.With, ast.AsyncWith)):
+            for item in s.items:
+                check_expr(item.context_expr, scope_stack, allow_undef, type_tags, local_only, assigned)
+                if item.optional_vars is not None and assigned is not None:
+                    assigned.update(target_names(item.optional_vars))
+            check_stmts(s.body, scope_stack, allow_undef, dict(type_tags), local_only=local_only, assigned=assigned, in_func=in_func)
+        elif isinstance(s, (ast.Try, getattr(ast, "TryStar", ast.Try))):
+            check_stmts(s.body, scope_stack, allow_undef, dict(type_tags), local_only=None, assigned=None, in_func=in_func)
+            for h in s.handlers:
+                if h.type is not None:
+                    check_expr(h.type, scope_stack, allow_undef, type_tags, local_only, assigned)
+                check_stmts(h.body, scope_stack, allow_undef, dict(type_tags), local_only=None, assigned=None, in_func=in_func)
+            check_stmts(s.orelse, scope_stack, allow_undef, dict(type_tags), local_only=None, assigned=None, in_func=in_func)
+            check_stmts(s.finalbody, scope_stack, allow_undef, dict(type_tags), local_only=None, assigned=None, in_func=in_func)
+            if assigned is not None:
+                mark_all_bound([s], assigned)
+        elif isinstance(s, ast.Match):
+            check_expr(s.subject, scope_stack, allow_undef, type_tags, local_only, assigned)
+            for case in s.cases:
+                check_expr(case.guard, scope_stack, allow_undef, type_tags, None, None)
+                check_stmts(case.body, scope_stack, allow_undef, dict(type_tags), local_only=None, assigned=None, in_func=in_func)
+            if assigned is not None:
+                mark_all_bound([s], assigned)
+        elif isinstance(s, ast.Expr):
+            check_expr(s.value, scope_stack, allow_undef, type_tags, local_only, assigned)
+        elif isinstance(s, ast.Return):
+            check_expr(s.value, scope_stack, allow_undef, type_tags, local_only, assigned)
+        elif isinstance(s, ast.Assert):
+            check_expr(s.test, scope_stack, allow_undef, type_tags, local_only, assigned)
+            check_expr(s.msg, scope_stack, allow_undef, type_tags, local_only, assigned)
+        elif isinstance(s, ast.Raise):
+            check_expr(s.exc, scope_stack, allow_undef, type_tags, local_only, assigned)
+            check_expr(s.cause, scope_stack, allow_undef, type_tags, local_only, assigned)
+        elif isinstance(s, ast.Delete):
+            for t in s.targets:
+                check_target(t, scope_stack, allow_undef, type_tags, local_only, assigned)
+        elif isinstance(s, ast.Import) and assigned is not None:
+            for a in s.names:
+                assigned.add(a.asname or a.name.split(".")[0])
+        elif isinstance(s, ast.ImportFrom) and assigned is not None:
+            for a in s.names:
+                if a.name != "*":
+                    assigned.add(a.asname or a.name)
+
+    mbound, _, _, mstar, mdyn = collect_scope_info(tree.body, is_module=True)
+    # In module scope, names may be defined after a function body that references them,
+    # so only pass the full module bound set (no unbound-local checks at module level).
+    check_stmts(tree.body, [mbound], not mstar and not mdyn, {}, is_module=True, is_body_root=True)
+    return issues
+
+def mypy_check(abs_path, root):
+    import re
+    from mypy import api as mypy_api
+    os.environ["MYPYPATH"] = root
+    stdout, stderr, _ = mypy_api.run([
+        "--no-error-summary", "--no-color-output", "--hide-error-context",
+        "--ignore-missing-imports", "--follow-imports=silent",
+        "--cache-dir=/.computr/mypy_cache",
+        abs_path,
+    ])
+    norm = os.path.normpath(abs_path)
+    out = []
+    pat = re.compile(r"^(.*?):(\d+):(?:\d+:)?\s*(error|warning):\s*(.+)$")
+    for line in (stdout or "").splitlines():
+        m = pat.match(line)
+        if not m:
+            continue
+        f, ln, sev, msg = m.groups()
+        if os.path.normpath(f) != norm and os.path.basename(f) != os.path.basename(norm):
+            continue
+        out.append([int(ln), msg.strip(), sev])
+    return out
 
 def sleep(seconds, /):
     if hasattr(seconds, "__index__"):
@@ -639,12 +1284,40 @@ const ready = (async () => {
 })();
 ready.catch((e) => postMessage({ t: "py-failed", message: String(e?.message || e) }));
 
-function check({ id, path, text }) {
-  const r = api.get("check")(text, path);
-  const list = r.toJs(); r.destroy();
-  postMessage({ t: "py-checked", id, list: list.map(([line, message, severity]) => ({ line, message, severity })) });
+function check({ id, path, text, files, syntaxOnly }) {
+  const r = api.get("check")(text, path, files ? py.toPy(files) : undefined, Boolean(syntaxOnly));
+  const [rawList, hasTypes] = r.toJs(); r.destroy();
+  postMessage({ t: "py-checked", id, list: rawList.map(([line, message, severity]) => ({ line, message, severity })), hasTypes: Boolean(hasTypes) });
   // its libraries, ahead of a run (quietly: a failure shows when the program runs)
   load(namesIn(text, []), false).catch(() => { });
+}
+
+// ---------- optional mypy type checking (persistent typeWorker) ----------
+const MYPY_ROOT = "/.computr/mypy_src";
+let mypyPkg = null;
+const loadMypy = () => (mypyPkg ??= loadPackages(["mypy"], false).catch((e) => { mypyPkg = null; throw e; }));
+const mypyWritten = new Map();
+function writeMypyFiles(files) {
+  for (const [p, text] of Object.entries(files || {})) {
+    if (mypyWritten.get(p) === text) continue;
+    const abs = MYPY_ROOT + "/" + p;
+    py.FS.mkdirTree(abs.slice(0, abs.lastIndexOf("/")));
+    py.FS.writeFile(abs, text);
+    mypyWritten.set(p, text);
+  }
+  for (const p of [...mypyWritten.keys()]) if (!(p in (files || {}))) { try { py.FS.unlink(MYPY_ROOT + "/" + p); } catch { } mypyWritten.delete(p); }
+}
+async function runMypy({ id, path, files }) {
+  try {
+    await loadMypy();
+    writeMypyFiles(files);
+    py.FS.mkdirTree(MYPY_ROOT);
+    const r = api.get("mypy_check")(MYPY_ROOT + "/" + (path || "main.py"), MYPY_ROOT);
+    const list = r.toJs(); r.destroy();
+    postMessage({ t: "py-mypy", id, list: list.map(([line, message, severity]) => ({ line, message, severity })) });
+  } catch {
+    postMessage({ t: "py-mypy", id, list: [] });
+  }
 }
 
 // ---------- libraries ----------
@@ -859,9 +1532,11 @@ onmessage = async (ev) => {
     if (m.t === "kernel") postMessage({ t: "kernel-failed", message: String(e?.message || e) });
     if (m.t === "complete") postMessage({ t: "completed", id: m.id, error: String(e?.message || e) });
     if (m.t === "goto" || m.t === "describe" || m.t === "source") postMessage({ t: "answered", id: m.id, error: String(e?.message || e) });
+    if (m.t === "mypy") postMessage({ t: "py-mypy", id: m.id, list: [] });
     return;
   }
   if (m.t === "check") check(m);
+  else if (m.t === "mypy") await runMypy(m);
   else if (m.t === "complete") await complete(m);
   else if (m.t === "complete-doc") completeDoc(m);
   else if (m.t === "goto" || m.t === "describe") await jediAsk(m);

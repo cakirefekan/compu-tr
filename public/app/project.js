@@ -261,7 +261,7 @@ async function buildC(files, t) {
 // (run()'s files). Only the main file is checked first; an error in an imported one shows when the
 // import runs, as in any Python.
 async function buildPy(files, main) {
-  const diagnostics = (await Py.check(files[main.path], main.path)).filter(d => d.severity === "error")
+  const diagnostics = (await Py.check(files[main.path], main.path, { syntaxOnly: true })).filter(d => d.severity === "error")
     .map(d => ({ file: main.path, line: d.line, message: d.message }));
   return { ok: !diagnostics.length, wasm: { mode: "file", target: main.path }, diagnostics, notes: [] };
 }
@@ -404,6 +404,6 @@ export function run(lang, wasm, { onText, onWaiting, limitSec = 30, locale, stdi
 }
 export async function check(lang, files, path, t, opts) {
   if (lang === "c") { await C.startCompiler(); return C.diagnose(files, path, t); }
-  if (lang === "py") return Py.check(files[path] || "", path);
+  if (lang === "py") return Py.check(files[path] || "", path, { files });
   return checkJava(files, path, releaseOf(opts));
 }

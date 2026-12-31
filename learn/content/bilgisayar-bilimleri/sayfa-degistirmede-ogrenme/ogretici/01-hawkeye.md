@@ -18,12 +18,33 @@ Makalenin 3. bölümüne göre:
 
 Makaleye göre aynı komuttan gelen yüklemeler OPT altında büyük ölçüde aynı davranır: SPEC2006'da bu oran ortalama %90,4'tür. Hawkeye'ın komuta bakmasının nedeni budur.
 
-## Eğitimi yazın
+## OPTgen'i elle takip
 
-`hawkeye()`'da OPTgen ve değiştirme hazır. Eksik olan, OPTgen'in kararıyla `counter` sözlüğündeki 3 bitlik sayacı eğitmektir. `pc0`, sayfayı en son isteyen komuttur; sözlükte yoksa başlangıç değeri `4` alınır:
+`c = 2` çerçeveli küçük bir önbellekte `1, 2, 9, 1, 2, 8, 9, 1` dizisini izleyelim (`1, 2`'yi komut `1`; `9, 8`'i komut `2` istiyor; sayaçlar `4`'ten başlar):
 
-1. **OPT isabeti:** `pc0`'ın sayacını `1` artırın; üst sınır `7`.
-2. **OPT ıskası:** `pc0`'ın sayacını `1` azaltın; alt sınır `0`.
+| t | Sayfa | Komut (PC) | `occ` (adım sonrası) | Karar ve sayaç |
+|---|---|---|---|---|
+| 0 | 1 | 1 | `[0]` | ilk geliş |
+| 1 | 2 | 1 | `[0, 0]` | ilk geliş |
+| 2 | 9 | 2 | `[0, 0, 0]` | ilk geliş |
+| 3 | 1 | 1 | `[1, 1, 1, 0]` | OPT isabeti (`t=0..2` hep `< 2`) → PC 1: `5` |
+| 4 | 2 | 1 | `[1, 2, 2, 1, 0]` | OPT isabeti (`t=1..3` hep `< 2`) → PC 1: `6` |
+| 5 | 8 | 2 | `[1, 2, 2, 1, 0, 0]` | ilk geliş |
+| 6 | 9 | 2 | `[1, 2, 2, 1, 0, 0, 0]` | OPT ıskası (`t=2`'de dolu: `2`) → PC 2: `3` (düşman) |
+| 7 | 1 | 1 | `[1, 2, 2, 2, 1, 1, 1, 0]` | OPT isabeti (`t=3..6` hep `< 2`) → PC 1: `7` |
+
+İki kritik ana dikkat edin:
+
+- **`t = 3, 4`:** `t0..t-1` aralığındaki doluluklar hep `c = 2`'den küçüktür; OPT o sayfayı tutabilirdi, bu yüzden aralıktaki `occ` değerleri bir artırılır ve `pc0` sayacı yukarı eğitilir.
+- **`t = 6`:** `9`'un önceki gelişinden bu yana `occ[2] = 2` (ve `occ[1]`) dolmuştur; OPT onu tutamazdı, bu yüzden `occ` değiştirilmez ve `pc0 = 2`'nin sayacı `4`'ün altına (`3`: düşman) iner.
+
+## OPTgen ve eğitimi yazın
+
+`hawkeye()`'da pencere ve değiştirme (Tablo 1) hazır. `if start >= 0:` bloğunun içini siz yazın (`pc0` sayfayı en son isteyen komuttur; `counter`'da yoksa başlangıç değeri `4`):
+
+1. `range(start, len(occ) - 1)` aralığındaki bütün `occ[j]` değerlerinin `c`'den küçük olup olmadığına bakın (`all`).
+2. **OPT isabeti (hepsi `< c`):** aynı aralıktaki her `occ[j]` değerini `1` artırın ve `pc0`'ın sayacını `1` artırın (üst sınır `7`).
+3. **OPT ıskası (en az biri dolu):** `occ`'ye dokunmayın; `pc0`'ın sayacını `1` azaltın (alt sınır `0`).
 
 İş yükü: komut 1 altı sayfalık bir döngüyü okur; her okumasının ardından komut 2 önbelleğe sığmayan on altı sayfalık bir döngüden iki sayfa getirir. Önbellek 8 çerçeve.
 
@@ -80,12 +101,9 @@ def hawkeye(refs, pcs, c, trace=None):
             t0, pc0 = last[x]
             start = len(occ) - 1 - (t - t0)
             if start >= 0:
-                if all((occ[j] < c for j in range(start, len(occ) - 1))):
-                    for j in range(start, len(occ) - 1):
-                        occ[j] += 1
-                    pass  # TODO: OPT isabeti: son komutun sayacını bir artır (en çok 7)
-                else:
-                    pass  # TODO: OPT ıskası: son komutun sayacını bir azalt (en az 0)
+                # TODO: OPTgen aralığı (start..len(occ)-1) hep c'den küçükse occ'yi artır ve pc0 sayacını +1 eğit;
+                # değilse pc0 sayacını -1 eğit (0..7 arası, başlangıç 4)
+                pass
         last[x] = (t, pc)
         friendly = counter.get(pc, 4) >= 4
         if x in cache:

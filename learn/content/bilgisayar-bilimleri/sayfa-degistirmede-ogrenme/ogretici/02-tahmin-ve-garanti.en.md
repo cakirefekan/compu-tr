@@ -31,12 +31,27 @@ Classic **Marker** works in phases:
 
 When predictions keep failing within one chain, the algorithm falls back to randomness. That bounds the harm of bad predictions.
 
-## Write the choice
+## Trace a phase and chain by hand
 
-In `marker()`, phases, marks and chains are ready. What is missing is choosing the page `e` to evict (for now it picks from the whole cache like Blind Oracle):
+With `k = 3` frames, `H_3 = 1 + 1/2 + 1/3 ≈ 1.83`. First `0, 1, 2` are loaded with bad predictions `0 → 0` (decoy: never returns yet predicted immediate), `1 → 500`, `2 → 400`. Then `3, 1, 2` arrive:
 
-- If the chain length `chain_len[c_id]` is at most `Hk` (`<=`), pick the page in `unmarked` with the largest prediction `pred[q]` (`max` with `key`).
-- Otherwise, pick a random page from `unmarked` (`rng.choice`).
+| Step | Page | Kind | Unmarked (`unmarked`) | Chain and choice | Cache (after) |
+|---|---|---|---|---|---|
+| 1–3 | 0, 1, 2 | cold | – | all marked | `0, 1, 2` |
+| 4 | 3 | clean (new phase) | `0, 1, 2` | length `1 ≤ 1.83` → prediction evicts furthest `1` | `0, 2, 3` |
+| 5 | 1 | stale (chain of `3`) | `0, 2` | length `2 > 1.83` → random choice evicts `0` | `1, 2, 3` |
+| 6 | 2 | hit | – | `2` stayed in cache; marked | `1, 2, 3` |
+
+Without the `H_3` cutoff, step 5 would have followed the bad prediction again, kept decoy `0`, evicted `2`, and caused another fault at step 6.
+
+## Write chain tracking and choice
+
+In `marker()`, phase resets and marks are ready. In the predictive `else:` branch, write both chain tracking and victim choice (for now it picks from the whole cache like Blind Oracle):
+
+1. **Clean page (`z not in stale`):** start a new chain with `c_id = z` and `chain_len[c_id] = 1`.
+2. **Stale page (`z in stale`):** find its chain with `c_id = chain_of.get(z, z)` and increment `chain_len[c_id]` by `1` (default `0`).
+3. **Choice:** if `chain_len[c_id] <= Hk`, pick the page in `unmarked` with the largest `pred[q]` (`max` + `key`); otherwise pick `rng.choice(unmarked)`.
+4. Record the evicted page `e` as the chain's new representative with `chain_of[e] = c_id`.
 
 `ornekler.py` tests three cases at once: the classic single wrong prediction (`k = 2`), perfect predictions (`k = 5`, consistency) and adversarial predictions (`k = 5`, falling back to randomness once the chain passes `H_k`).
 
@@ -91,16 +106,10 @@ def marker(refs, k, predictions=None, mode='random', seed=1):
             if mode == 'random':
                 e = rng.choice(unmarked)
             else:
-                if z not in stale:
-                    c_id = z
-                    chain_len[c_id] = 1
-                else:
-                    c_id = chain_of.get(z, z)
-                    chain_len[c_id] = chain_len.get(c_id, 0) + 1
-                # TODO: while the chain is no longer than H_k evict the unmarked page predicted furthest,
-                # after that a random unmarked page. For now it behaves like Blind Oracle:
+                # TODO: start a chain on a clean page, extend it on a stale page;
+                # while length <= Hk evict the unmarked page predicted furthest, else a random unmarked one;
+                # update chain_of[e] = c_id. For now it behaves like Blind Oracle:
                 e = max(sorted(cache), key=lambda q: pred[q])
-                chain_of[e] = c_id
         cache.discard(e)
         cache.add(z)
         marked.add(z)

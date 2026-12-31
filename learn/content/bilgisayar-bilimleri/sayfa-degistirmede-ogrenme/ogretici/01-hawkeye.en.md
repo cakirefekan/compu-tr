@@ -19,12 +19,33 @@ Following section 3 of the paper:
 
 According to the paper, loads from the same instruction largely behave the same under OPT: 90.4% on average on SPEC2006. That is why Hawkeye looks at the instruction.
 
-## Write the training
+## Trace OPTgen by hand
 
-In `hawkeye()`, OPTgen and replacement are ready. What is missing is training the 3-bit counter in `counter` with OPTgen's decision. `pc0` is the instruction that last requested the page; if it is not yet in the dictionary, start from `4`:
+On a tiny `c = 2` cache, follow `1, 2, 9, 1, 2, 8, 9, 1` (instruction `1` requests `1, 2`; instruction `2` requests `9, 8`; counters start at `4`):
 
-1. **OPT hit:** raise `pc0`'s counter by `1`, capped at `7`.
-2. **OPT miss:** lower `pc0`'s counter by `1`, floored at `0`.
+| t | Page | Instruction (PC) | `occ` (after step) | Decision and counter |
+|---|---|---|---|---|
+| 0 | 1 | 1 | `[0]` | first seen |
+| 1 | 2 | 1 | `[0, 0]` | first seen |
+| 2 | 9 | 2 | `[0, 0, 0]` | first seen |
+| 3 | 1 | 1 | `[1, 1, 1, 0]` | OPT hit (`t=0..2` all `< 2`) → PC 1: `5` |
+| 4 | 2 | 1 | `[1, 2, 2, 1, 0]` | OPT hit (`t=1..3` all `< 2`) → PC 1: `6` |
+| 5 | 8 | 2 | `[1, 2, 2, 1, 0, 0]` | first seen |
+| 6 | 9 | 2 | `[1, 2, 2, 1, 0, 0, 0]` | OPT miss (full at `t=2`: `2`) → PC 2: `3` (averse) |
+| 7 | 1 | 1 | `[1, 2, 2, 2, 1, 1, 1, 0]` | OPT hit (`t=3..6` all `< 2`) → PC 1: `7` |
+
+Watch two moments:
+
+- **`t = 3, 4`:** Every slot in `t0..t-1` is below `c = 2`; OPT could have kept the page, so `occ` is incremented across the interval and `pc0` is trained up.
+- **`t = 6`:** Since `9`'s previous use, `occ[2] = 2` (and `occ[1]`) is already full; OPT could not have kept `9`, so `occ` stays put and `pc0 = 2`'s counter drops below `4` (`3`: averse).
+
+## Write OPTgen and the training
+
+In `hawkeye()`, the window and replacement (Table 1) are ready. Fill in the `if start >= 0:` block (`pc0` is the last instruction that requested the page; start from `4` if not yet in `counter`):
+
+1. Check whether every `occ[j]` in `range(start, len(occ) - 1)` is strictly less than `c` (`all`).
+2. **OPT hit (all `< c`):** increment each `occ[j]` in that range by `1`, and raise `pc0`'s counter by `1` (capped at `7`).
+3. **OPT miss (at least one full):** leave `occ` unchanged, and lower `pc0`'s counter by `1` (floored at `0`).
 
 The workload: instruction 1 reads a loop over six pages; after each read, instruction 2 brings two pages from a sixteen-page loop that does not fit in the cache. The cache has 8 frames.
 
@@ -81,12 +102,9 @@ def hawkeye(refs, pcs, c, trace=None):
             t0, pc0 = last[x]
             start = len(occ) - 1 - (t - t0)
             if start >= 0:
-                if all((occ[j] < c for j in range(start, len(occ) - 1))):
-                    for j in range(start, len(occ) - 1):
-                        occ[j] += 1
-                    pass  # TODO: an OPT hit: raise the last instruction's counter by one (at most 7)
-                else:
-                    pass  # TODO: an OPT miss: lower the last instruction's counter by one (at least 0)
+                # TODO: if every occ[j] in start..len(occ)-1 is < c, increment occ and raise pc0's counter;
+                # otherwise lower pc0's counter (clamped to 0..7, starting at 4)
+                pass
         last[x] = (t, pc)
         friendly = counter.get(pc, 4) >= 4
         if x in cache:

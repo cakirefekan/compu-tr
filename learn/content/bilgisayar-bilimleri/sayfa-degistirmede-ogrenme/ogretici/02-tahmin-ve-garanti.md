@@ -30,12 +30,27 @@ Klasik **Marker** evrelerle çalışır:
 
 Tahminler bir zincirde art arda yanılınca algoritma rastgeleliğe döner. Böylece kötü tahminin zararı sınırlanır.
 
-## Seçimi yazın
+## Evre ve zinciri elle takip
 
-`marker()`'da evreler, işaretler ve zincirler hazır. Eksik olan, çıkarılacak sayfa `e`'nin seçimi (şimdilik Blind Oracle gibi bütün önbellekten seçiyor):
+`k = 3` çerçevede `H_3 = 1 + 1/2 + 1/3 ≈ 1,83`. Önce `0, 1, 2` yüklenir; tahminler `0 → 0` (tuzak: bir daha gelmeyecek ama hemen gelecek deniyor), `1 → 500`, `2 → 400`. Ardından `3, 1, 2` gelir:
 
-- Zincir boyu `chain_len[c_id]`, `Hk`'yi geçmiyorsa (`<=`), `unmarked` içinden tahmini (`pred[q]`) en büyük olanı seçin (`max` ve `key`).
-- Geçtiyse `unmarked` içinden rastgele bir sayfayı seçin (`rng.choice`).
+| Adım | Sayfa | Tür | İşaretsizler (`unmarked`) | Zincir ve seçim | Önbellek (sonrası) |
+|---|---|---|---|---|---|
+| 1–3 | 0, 1, 2 | soğuk | – | hepsi işaretlenir | `0, 1, 2` |
+| 4 | 3 | temiz (yeni evre) | `0, 1, 2` | boy `1 ≤ 1,83` → tahmin en uzak `1`'i çıkarır | `0, 2, 3` |
+| 5 | 1 | bayat (`3` zinciri) | `0, 2` | boy `2 > 1,83` → rastgele seçim `0`'ı çıkarır | `1, 2, 3` |
+| 6 | 2 | isabet | – | `2` önbellekte kaldı; işaretlenir | `1, 2, 3` |
+
+`H_3` sınırı olmasaydı 5. adımda yine kötü tahmine uyulacak, tuzak `0` tutulup `2` çıkarılacak ve 6. adımda bir hata daha çıkacaktı.
+
+## Zincir takibini ve seçimi yazın
+
+`marker()`'da evre sıfırlama ve işaretler hazır. `else:` (predictive) bloğunda hem zincir takibini hem kurban seçimini siz yazın (şimdilik Blind Oracle gibi bütün önbellekten seçiyor):
+
+1. **Temiz sayfa (`z not in stale`):** `c_id = z` ile yeni bir zincir başlatın ve `chain_len[c_id] = 1` yapın.
+2. **Bayat sayfa (`z in stale`):** `c_id = chain_of.get(z, z)` ile zincirini bulun ve `chain_len[c_id]` boyunu `1` artırın (yoksa `0`'dan başlayarak).
+3. **Seçim:** `chain_len[c_id] <= Hk` ise `unmarked` içinden tahmini (`pred[q]`) en büyük olanı (`max` + `key`), değilse `rng.choice(unmarked)` seçin.
+4. Çıkarılan `e` sayfasını `chain_of[e] = c_id` ile bu zincirin yeni temsilcisi yapın.
 
 `ornekler.py` üç durumu birden sınar: tek yanlış tahminli klasik örnek (`k = 2`), kusursuz tahminli çalışma (`k = 5`, tutarlılık) ve düşmanca kötü tahminli çalışma (`k = 5`, `H_k` sınırıyla rastgeleliğe dönüş).
 
@@ -90,16 +105,10 @@ def marker(refs, k, predictions=None, mode='random', seed=1):
             if mode == 'random':
                 e = rng.choice(unmarked)
             else:
-                if z not in stale:
-                    c_id = z
-                    chain_len[c_id] = 1
-                else:
-                    c_id = chain_of.get(z, z)
-                    chain_len[c_id] = chain_len.get(c_id, 0) + 1
-                # TODO: zincir boyu H_k'yi geçmediyse işaretsizlerden (unmarked) tahmini en uzak olanı,
-                # geçtiyse rastgele bir işaretsiz sayfayı çıkar. Şimdilik Blind Oracle gibi davranıyor:
+                # TODO: temiz sayfada yeni zincir başlat, bayat sayfada zinciri uzat;
+                # zincir boyu <= Hk ise unmarked'dan tahmini en uzak olanı, değilse rastgele birini çıkar;
+                # chain_of[e] = c_id ile zincirin temsilcisini güncelle. Şimdilik Blind Oracle gibi davranıyor:
                 e = max(sorted(cache), key=lambda q: pred[q])
-                chain_of[e] = c_id
         cache.discard(e)
         cache.add(z)
         marked.add(z)

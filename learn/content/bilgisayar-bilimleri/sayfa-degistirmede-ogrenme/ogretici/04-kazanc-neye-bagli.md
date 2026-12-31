@@ -16,9 +16,36 @@ Rakip olarak öğrenmesiz ve çok basit bir algoritma alınır: Zhang ve arkada�
 
 Makaleye göre Saat, ikinci şans ve FIFO-Reinsertion aynı algoritmadır. Asıl fark, tutulan sayfanın nereye konduğudur: FIFO-Reinsertion onu kuyruğun başına taşır, SIEVE yerinde bırakır. FIFO-Reinsertion'ın ibresi de kuyruk ucunda kalır, SIEVE'inki zamanla başa doğru ilerler. Makale bunu "tembel terfi ve hızlı düşürme" diye adlandırır: yeni girenler ibreyle çabuk sınanır, popüler eski sayfalar yerinde korunur.
 
-## İbrenin döngüsünü yazın
+## SIEVE'i elle takip
 
-`sieve()`'de `queue[0]` kuyruk ucu (en eski), `queue[-1]` baştır (en yeni). `i` ibrenin yeridir. Eksik olan döngü: `visited[queue[i]]` biti `1` olduğu sürece o biti `0` yapın ve `i`'yi başa doğru bir ilerletin; `len(queue) - 1`'i geçerse kuyruk ucuna (`0`) döndürün.
+`c = 3` çerçeveli bir önbellekte `1, 2, 3, 2, 4, 5, 2, 6` dizisini izleyelim (`queue[0]` kuyruk ucu, `queue[-1]` baş; `→` ibreyi gösterir):
+
+| Adım | Başvuru | Kuyruk (kuyruk ucu → baş, `→` ibre) | Sonuç | Çıkan |
+|---|---|---|---|---|
+| 1 | 1 | `1:0` | **hata** |  |
+| 2 | 2 | `1:0 2:0` | **hata** |  |
+| 3 | 3 | `1:0 2:0 3:0` | **hata** |  |
+| 4 | 2 | `1:0 2:1 3:0` | isabet |  |
+| 5 | 4 | `→2:1 3:0 4:0` | **hata** | 1 |
+| 6 | 5 | `2:0 →4:0 5:0` | **hata** | 3 |
+| 7 | 2 | `2:1 →4:0 5:0` | isabet |  |
+| 8 | 6 | `2:1 →5:0 6:0` | **hata** | 4 |
+
+İki belirleyici ana dikkat edin:
+
+- **Adım 6 ("tembel terfi"):** `2`'nin biti `1`'den `0`'a iner ama `2` başa taşınmaz, **yerinde kalır**. `3` çıkarılır ve ibre indeks `1`'de (`4`'ün üstünde) bekler.
+- **Adım 8 ("hızlı düşürme"):** İbre `4`'ün üstünde beklediği için yeni giren `4` hemen çıkarılır; kuyruk ucundaki popüler `2` ise hiç rahatsız edilmez.
+
+## SIEVE'i yazın
+
+`sieve()`'de `queue[0]` kuyruk ucu (en eski), `queue[-1]` baştır (en yeni). `for x in refs:` döngüsünün içini siz yazın:
+
+1. **İsabet (`x in visited`):** yalnız `visited[x]` bitini `1` yapın ve geçin (sayfa yerinden oynamaz).
+2. **Iska:** hatayı sayın. Kuyruk doluysa (`len(queue) == c`):
+   - `i = 0 if hand is None else hand` ile ibreyi alın.
+   - `visited[queue[i]] == 1` olduğu sürece o biti `0` yapıp `i`'yi başa doğru bir ilerletin; `len(queue) - 1`'i geçerse `0`'a döndürün.
+   - `queue.pop(i)` ile kurbanı çıkarıp `visited`'dan silin; `hand = i if i < len(queue) else None` yapın.
+3. Yeni sayfayı `queue.append(x)` ve `visited[x] = 0` ile başa ekleyin.
 
 `ornekler.py` üç iş yükünü birkaç bellek boyutunda çalıştırır:
 
@@ -36,18 +63,9 @@ import math, random
 def sieve(refs, c):
     queue, visited, hand, faults = ([], {}, None, 0)
     for x in refs:
-        if x in visited:
-            visited[x] = 1
-            continue
-        faults += 1
-        if len(queue) == c:
-            i = 0 if hand is None else hand
-            # TODO: ibre biti 1 olan sayfanın üstündeyken bitini sıfırlasın ve başa doğru bir ilerlesin;
-            # kuyruğun başını geçerse kuyruk ucuna (0) dönsün
-            del visited[queue.pop(i)]
-            hand = i if i < len(queue) else None
-        queue.append(x)
-        visited[x] = 0
+        # TODO: isabette visited[x]=1; ıskada hata say, doluysa ibreyi hand'den başlatıp 1'leri 0 yap ve geç,
+        # ilk 0 bitliyi çıkar, hand'i güncelle; yeni sayfayı visited=0 ile başa (sona) ekle
+        pass
     return faults
 
 

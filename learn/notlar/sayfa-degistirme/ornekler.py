@@ -5,8 +5,12 @@
 import bisect, random
 from sayfa import fifo, lru, lfu, opt, clock, arc, lecar, sieve, hawkeye, marker, next_arrivals, linux2q
 
-# Eğitim 1, Öğretici 1-2: Belady anomalisini gösteren klasik dizi
+# Eğitim 1, Öğretici 1: normal döngü ve Belady anomalisi
+NORMAL = [1, 2, 3, 4] * 3
 BELADY = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+
+# Eğitim 1, Öğretici 2: tarama zayıflığını gösteren 4 çerçevelik dizi
+LRU_TARAMA = [1, 2, 3] * 2 + [10, 11, 12, 13] + [1, 2, 3]
 
 # Eğitim 1, Öğretici 3: ikinci şansın FIFO'yu geçtiği, tek bitin LRU'dan ayrıldığı dizi (3 çerçeve)
 SAAT = [1, 2, 3, 4, 2, 1, 4, 2, 5, 4]
@@ -53,11 +57,12 @@ def tablo(ad, refs, boyutlar, kurallar):
 if __name__ == "__main__":
     print("Eğitim 1 — Öğretici 1: FIFO")
     for f in (3, 4):
-        print(f"{f} çerçeve: {fifo(BELADY, f)} hata")
+        print(f"{f} çerçeve: döngü {fifo(NORMAL, f)}, Belady {fifo(BELADY, f)}")
 
     print("\nEğitim 1 — Öğretici 2: OPT ve LRU")
     for f in (3, 4):
-        print(f"{f} çerçeve: OPT {opt(BELADY, f)}, LRU {lru(BELADY, f)}")
+        print(f"Belady ({f} çerçeve): OPT {opt(BELADY, f)}, LRU {lru(BELADY, f)}")
+    print(f"Tarama (4 çerçeve): OPT {opt(LRU_TARAMA, 4)}, LRU {lru(LRU_TARAMA, 4)}")
 
     print("\nEğitim 1 — Öğretici 3: Saat")
     print(f"İkinci şans ve yaklaşım: FIFO {fifo(SAAT, 3)}, Saat {clock(SAAT, 3)}, LRU {lru(SAAT, 3)}")
@@ -95,6 +100,11 @@ if __name__ == "__main__":
     print("\nEğitim 2 — Öğretici 3: Linux iki liste")
     lrefs = list(range(1, 6)) * 4 + list(range(100, 107)) * 30
     print(f"Evre değişimi: LRU {lru(lrefs, 10)}, Linux {linux2q(lrefs, 10)}")
+    lscan, _ln = [], 100
+    for _ in range(30):
+        lscan += list(range(1, 7)) * 2 + list(range(_ln, _ln + 15))
+        _ln += 15
+    print(f"Tarama: LRU {lru(lscan, 10)}, Linux {linux2q(lscan, 10)}, ARC {arc(lscan, 10)}, OPT {opt(lscan, 10)}")
 
     print("\nEğitim 2 — Öğretici 4: Kazanç neye bağlı (SIEVE)")
     srefs, spcs, new = [], [], 1000

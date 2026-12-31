@@ -17,9 +17,36 @@ The rival is a very simple algorithm that does not learn: SIEVE, by Zhang and co
 
 According to the paper, Clock, second chance and FIFO-Reinsertion are the same algorithm. The key difference is where a page that is kept goes: FIFO-Reinsertion moves it to the head of the queue, SIEVE leaves it where it is. FIFO-Reinsertion's hand also stays at the tail, while SIEVE's moves towards the head over time. The paper calls this "lazy promotion and quick demotion": newcomers are tested by the hand soon, and popular old pages are kept in place.
 
-## Write the hand's loop
+## Trace SIEVE by hand
 
-In `sieve()`, `queue[0]` is the tail (oldest) and `queue[-1]` the head (newest). `i` is where the hand is. Write the missing loop: while `visited[queue[i]]` is `1`, clear it to `0` and advance `i` one step toward the head; past `len(queue) - 1`, wrap back to the tail (`0`).
+On a `c = 3` cache, follow `1, 2, 3, 2, 4, 5, 2, 6` (`queue[0]` is the tail, `queue[-1]` is the head; `→` marks the hand):
+
+| Step | Reference | Queue (tail → head, `→` hand) | Result | Evicted |
+|---|---|---|---|---|
+| 1 | 1 | `1:0` | **fault** |  |
+| 2 | 2 | `1:0 2:0` | **fault** |  |
+| 3 | 3 | `1:0 2:0 3:0` | **fault** |  |
+| 4 | 2 | `1:0 2:1 3:0` | hit |  |
+| 5 | 4 | `→2:1 3:0 4:0` | **fault** | 1 |
+| 6 | 5 | `2:0 →4:0 5:0` | **fault** | 3 |
+| 7 | 2 | `2:1 →4:0 5:0` | hit |  |
+| 8 | 6 | `2:1 →5:0 6:0` | **fault** | 4 |
+
+Watch two defining moments:
+
+- **Step 6 ("lazy promotion"):** `2`'s bit drops from `1` to `0`, yet `2` is not moved to the head — it **stays in place**. `3` is evicted and the hand stays at index `1` (on `4`).
+- **Step 8 ("quick demotion"):** Because the hand waited on `4`, newcomer `4` is evicted right away while popular old `2` at the tail is not even touched.
+
+## Write SIEVE
+
+In `sieve()`, `queue[0]` is the tail (oldest) and `queue[-1]` is the head (newest). Fill in the body of `for x in refs:`:
+
+1. **Hit (`x in visited`):** only set `visited[x] = 1` and continue (the page does not move).
+2. **Miss:** count a fault. When the queue is full (`len(queue) == c`):
+   - Start at `i = 0 if hand is None else hand`.
+   - While `visited[queue[i]] == 1`, clear it to `0` and advance `i` one step toward the head, wrapping to `0` past `len(queue) - 1`.
+   - Remove the victim with `queue.pop(i)` and delete it from `visited`; set `hand = i if i < len(queue) else None`.
+3. Append the new page at the head with `queue.append(x)` and `visited[x] = 0`.
 
 `ornekler.py` runs three workloads at several memory sizes:
 
@@ -37,18 +64,9 @@ import math, random
 def sieve(refs, c):
     queue, visited, hand, faults = ([], {}, None, 0)
     for x in refs:
-        if x in visited:
-            visited[x] = 1
-            continue
-        faults += 1
-        if len(queue) == c:
-            i = 0 if hand is None else hand
-            # TODO: while the hand is on a page whose bit is 1, clear the bit and move one step towards the head;
-            # past the head it goes back to the tail (0)
-            del visited[queue.pop(i)]
-            hand = i if i < len(queue) else None
-        queue.append(x)
-        visited[x] = 0
+        # TODO: on a hit set visited[x]=1; on a miss count a fault, if full scan from hand clearing 1s to 0,
+        # evict the first 0 and update hand; append the new page at the head with visited=0
+        pass
     return faults
 
 

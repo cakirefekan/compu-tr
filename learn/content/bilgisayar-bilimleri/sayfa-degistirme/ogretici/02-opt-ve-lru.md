@@ -9,15 +9,37 @@ Hangi sayfayı çıkarmak en iyisidir? Geleceği bilseydik yanıt kolay olurdu: 
 
 `sayfa.py`'de `opt()` yazılı. Hata olduğunda çerçevedeki her sayfanın bir sonraki kullanımını arar (`next_use`) ve en uzaktakini çıkarır.
 
+## Elle takip
+
+Geleceği bilemiyorsak geçmişe bakabiliriz: yakın zamanda kullanılan sayfa yine kullanılacaktır. **LRU** (least recently used), en uzun süredir kullanılmayan sayfayı çıkarır. Belady dizisinde (`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) 3 çerçeveyle LRU ve OPT'yi yan yana izleyelim:
+
+| Adım | Başvuru | LRU çerçeveler (eskiden yeniye) | LRU | OPT çerçeveler | OPT |
+|---|---|---|---|---|---|
+| 1 | 1 | 1 | **hata** | 1 | **hata** |
+| 2 | 2 | 1 2 | **hata** | 1 2 | **hata** |
+| 3 | 3 | 1 2 3 | **hata** | 1 2 3 | **hata** |
+| 4 | 4 | 2 3 4 | **hata** (çıkan: 1) | 1 2 4 | **hata** (çıkan: 3) |
+| 5 | 1 | 3 4 1 | **hata** (çıkan: 2) | 1 2 4 | isabet |
+| 6 | 2 | 4 1 2 | **hata** (çıkan: 3) | 1 2 4 | isabet |
+| 7 | 5 | 1 2 5 | **hata** (çıkan: 4) | 1 2 5 | **hata** (çıkan: 4) |
+| 8 | 1 | 2 5 1 | isabet | 1 2 5 | isabet |
+| 9 | 2 | 5 1 2 | isabet | 1 2 5 | isabet |
+| 10 | 3 | 1 2 3 | **hata** (çıkan: 5) | 2 3 5 | **hata** (çıkan: 1) |
+| 11 | 4 | 2 3 4 | **hata** (çıkan: 1) | 3 4 5 | **hata** (çıkan: 2) |
+| 12 | 5 | 3 4 5 | **hata** (çıkan: 2) | 3 4 5 | isabet |
+
+İki kritik an farkı açıklıyor:
+
+- **Adım 4:** OPT ileriye bakıp `3`'ün ancak 10. adımda gerekeceğini görür; `1` ve `2`'yi koruduğu için 5. ve 6. adımlarda iki hata kurtarır.
+- **Adım 10:** OPT bir daha hiç gerekmeyecek `1`'i çıkarıp `5`'i saklar (12. adım isabet); LRU ise en eski gördüğü `5`'i çıkarır.
+
 ## LRU'yu yazın
 
-Geleceği bilemiyorsak geçmişe bakabiliriz: yakın zamanda kullanılan sayfa yine kullanılacaktır. **LRU** (least recently used), en uzun süredir kullanılmayan sayfayı çıkarır.
+Python'un `OrderedDict`'i girişleri bir sırayla tutar. Sıranın başı en eski, sonu en yeni olsun:
 
-Python'un `OrderedDict`'i bunu kolaylaştırır: girişleri bir sırayla tutar. Sıranın başı en eski, sonu en yeni olsun:
-
-1. Sayfa sözlükteyse isabettir: `cache.move_to_end(p)` ile en yeni yapın.
-2. Değilse hatayı sayın; sözlük doluysa en eskiyi çıkarın: `cache.popitem(last=False)`.
-3. Yeni sayfayı ekleyin: `cache[p] = True`.
+1. Sayfa sözlükteyse isabettir: `move_to_end` ile en yeni uca taşıyın ve geçin.
+2. Değilse hatayı sayın; sözlük `frames` kadar doluysa `popitem(last=False)` ile en eski sayfayı çıkarın.
+3. Yeni sayfayı sözlüğün sonuna ekleyin.
 
 :::terminal data-title="LRU" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 sayfa.py'deki lru() işlevini yazın: isabette sayfayı en yeni yapın; ıskada hata sayın ve çerçeveler doluysa en uzun süredir kullanılmayanı çıkarın.
@@ -53,26 +75,31 @@ def opt(refs, frames):
 ```python ornekler.py
 from sayfa import lru, opt
 
-refs = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 for frames in (3, 4):
-    print(f"{frames} çerçeve: OPT {opt(refs, frames)}, LRU {lru(refs, frames)}")
+    print(f"Belady ({frames} çerçeve): OPT {opt(belady, frames)}, LRU {lru(belady, frames)}")
+
+tarama = [1, 2, 3] * 2 + [10, 11, 12, 13] + [1, 2, 3]
+print(f"Tarama (4 çerçeve): OPT {opt(tarama, 4)}, LRU {lru(tarama, 4)}")
 ```
 ```expect
-3 çerçeve: OPT 7, LRU 10
-4 çerçeve: OPT 6, LRU 8
+Belady (3 çerçeve): OPT 7, LRU 10
+Belady (4 çerçeve): OPT 6, LRU 8
+Tarama (4 çerçeve): OPT 7, LRU 10
 ```
 :::
 
 ## Ne gördünüz
 
-| Çerçeve | FIFO | LRU | OPT |
-|---|---|---|---|
-| 3 | 9 | 10 | 7 |
-| 4 | 10 | 8 | 6 |
+| İş yükü | Çerçeve | FIFO | LRU | OPT |
+|---|---|---|---|---|
+| Belady | 3 | 9 | 10 | 7 |
+| Belady | 4 | 10 | 8 | 6 |
+| Tarama | 4 | 10 | 10 | 7 |
 
-- Bu dizide LRU, 3 çerçevede FIFO'dan bile kötü: dizi 1, 2, 3, 4'ü döngüyle dolaşıyor ve LRU tam gerekecek olanı çıkarıyor.
-- 4 çerçevede LRU'nun hatası azaldı; FIFO'daki anomali burada yok.
-- OPT ikisinin de altında: geçmişe bakan bir kural, geleceği bilen kuralın ancak yaklaşığıdır.
+- Belady dizisinde LRU, 3 çerçevede FIFO'dan bile kötü; 4 çerçevede hatası azaldı (`10 → 8`), FIFO'daki anomali burada yok.
+- **Tarama (4 çerçeve):** Tek seferlik `10, 11, 12, 13` sayfaları sıcak `1, 2, 3`'ü önbellekten tamamen siler; LRU `10`, OPT `7` hata yapar. Bu zayıflık ARC öğreticisinde çözülecek.
+- OPT bütün testlerde en alttadır: geçmişe bakan kural, geleceği bilen kuralın ancak yaklaşığıdır.
 
 LRU'nun bir bedeli de var: her başvuruda, isabette bile, sırayı güncellemek gerekir. Sonraki öğreticide bunu ucuzlatan yaklaşımı yazacaksınız.
 

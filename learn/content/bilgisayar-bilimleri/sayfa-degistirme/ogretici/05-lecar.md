@@ -16,9 +16,26 @@ Makalenin 1. ve 2. algoritmasına göre:
 - `r = d^t`: `t`, sayfanın geçmişte geçirdiği süre. Yeni çıkarılmış bir sayfanın geri istenmesi daha büyük pişmanlıktır.
 - Makalenin değerleri: öğrenme hızı λ = 0,45, indirim d = 0,005^(1/N); N önbelleğin boyu.
 
+## Elle bir pişmanlık adımı
+
+`N = 10` çerçevede `d = 0,005^(1/10) ≈ 0,589` ve `λ = 0,45` olsun. İki ağırlık `0,50 / 0,50` başlarken bir kuralın çıkardığı sayfa `Δt` adım sonra geri istenirse ağırlıklar şöyle kayar:
+
+| Geçmişte geçen süre (`Δt`) | Ödül (`r = d^Δt`) | Çarpan (`e^(λ·r)`) | Yeni ağırlıklar (pişman olunan / öteki) |
+|---|---|---|---|
+| 1 | 0,589 | 1,303 | 0,434 / 0,566 |
+| 2 | 0,347 | 1,169 | 0,461 / 0,539 |
+| 5 | 0,071 | 1,032 | 0,492 / 0,508 |
+| 10 | 0,005 | 1,002 | 0,499 / 0,501 |
+
+Çıkarıldıktan hemen sonra (`Δt = 1`) geri istenen sayfa ağırlığı güçlü biçimde kaydırır (`0,434 / 0,566`); `Δt = 10` adım sonra dönen sayfa ise neredeyse hiç etkilemez (`0,499 / 0,501`).
+
 ## Ağırlık güncellemesini yazın
 
-`lecar()`'da pişmanlık bulunan yer hazır: `name` pişman olunan kural, `other` öteki kural, `r` ödül. Eksik olan tek satır: `w[other]` ağırlığını `lam` öğrenme hızı ve `r` ödülünün çarpımının üsteliyle (`e^(λ·r)`, Python'da `math.exp`) çarpın. Ölçekleme satırı hazır.
+`lecar()`'da pişmanlık bulunan yer hazır: `name` pişman olunan kural, `other` öteki kural, `when` sayfanın çıkarıldığı an, `t` şu anki zaman. Eksik olan üç adımı yazın:
+
+1. Geçmişte geçen süre `t - when` için ödülü `r = d ** (t - when)` olarak hesaplayın.
+2. `w[other]` ağırlığını `λ·r` çarpımının üsteliyle (`math.exp`) çarpın.
+3. İki ağırlığın (`w['lru']`, `w['lfu']`) toplamı yine `1` olacak biçimde her ikisini toplamlarına bölün.
 
 İş yükü iki evreden oluşuyor, önbellek 10 çerçeve:
 
@@ -76,9 +93,7 @@ def lecar(refs, n, lam=0.45, seed=1, trace=None):
             for name, other in (('lru', 'lfu'), ('lfu', 'lru')):
                 if q in hist[name]:
                     when, freq = hist[name].pop(q)
-                    r = d ** (t - when)
-                    # TODO: öteki politikanın ağırlığını exp(λ·r) ile çarp (Algoritma 2)
-                    w['lru'], w['lfu'] = (w['lru'] / (w['lru'] + w['lfu']), w['lfu'] / (w['lru'] + w['lfu']))
+                    # TODO: ödülü (r) hesapla, w[other]'ı exp(λ·r) ile çarp ve ağırlıkları yeniden ölçekle (toplam 1)
                     break
             if len(cache) == n:
                 action = 'lru' if rng.random() < w['lru'] else 'lfu'

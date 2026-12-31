@@ -51,19 +51,20 @@ def fifo(refs, frames):
 ```python ornekler.py
 from sayfa import fifo
 
-refs = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+normal = [1, 2, 3, 4] * 3
+belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 for frames in (3, 4):
-    print(f"{frames} frames: {fifo(refs, frames)} faults")
+    print(f"{frames} frames: loop {fifo(normal, frames)}, Belady {fifo(belady, frames)}")
 ```
 ```expect
-3 frames: 9 faults
-4 frames: 10 faults
+3 frames: loop 12, Belady 9
+4 frames: loop 4, Belady 10
 ```
 :::
 
 ## Belady's anomaly
 
-The output: 9 faults with 3 frames, 10 with 4. More frames, more faults. The table for 4 frames shows why:
+On the normal four-page loop, going from 3 frames to 4 drops faults from `12` to `4`, as expected. On the Belady string, it rises from `9` to `10`. The table for 4 frames shows why:
 
 | Reference | Frames (oldest first) | Result | Evicted |
 |---|---|---|---|
@@ -80,9 +81,15 @@ The output: 9 faults with 3 frames, 10 with 4. More frames, more faults. The tab
 | 4 | 1 2 3 4 | **fault** | 5 |
 | 5 | 2 3 4 5 | **fault** | 1 |
 
-With 4 frames, 1 and 2 are hit early, but FIFO evicts by the order pages came in, not by whether they are used; when 5 comes, the oldest, 1, goes, and 1 is needed right after. This behaviour is called **Belady's anomaly**, after Belady, Nelson and Shedler, who published it in 1969.
+Watch three moments:
 
-Describing the Multics algorithm, Corbató names FIFO as one end of a family: with a k-bit register that keeps each page's recent use, k = 0 is FIFO. FIFO is the end that keeps no use at all. In the next tutorial you will write a rule that uses it.
+- **Steps 5–6:** `1` and `2` hit early, yet FIFO never updates the arrival order.
+- **Step 7:** When `5` arrives, `1` — the earliest in — is evicted even though it was just used.
+- **Steps 8–12:** That single eviction sets off five straight faults, totaling `10` instead of `9` at 3 frames.
+
+This behaviour is called **Belady's anomaly**, after Belady, Nelson and Shedler, who published it in 1969.
+
+Describing the Multics algorithm, Corbató names FIFO as one end of a family: with a `k`-bit register recording each page's use over the last `k` intervals, `k = 0` is FIFO — the end that keeps no use information at all. In the next tutorial you will write a rule that uses it.
 
 ## What you learned
 

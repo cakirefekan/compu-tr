@@ -22,10 +22,33 @@ On every reference one of four cases happens:
 3. **Case III:** the page is in B2: T2 was too short, p shrinks; the page goes into T2.
 4. **Case IV:** the page is nowhere: the new page goes into T1; if needed, one of the lists is shortened.
 
-## Write the adaptation of p
+## Trace by hand
 
-`arc()` follows the paper's Figure 4; Case I (moving a hit to the newest end of T2) is already written. What is missing is updating the target size `p` on hits in the two ghost lists:
+On a tiny `c = 2` cache, the string `1, 2, 1, 3, 2, 1, 4, 5, 1` hits all four cases:
 
+| Step | Reference | Case | T1 | T2 | B1 | B2 | p |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | IV (new) | 1 | – | – | – | 0 |
+| 2 | 2 | IV (new) | 1 2 | – | – | – | 0 |
+| 3 | 1 | I (hit) | 2 | 1 | – | – | 0 |
+| 4 | 3 | IV (new) | 3 | 1 | 2 | – | 0 |
+| 5 | 2 | II (B1) | 3 | 2 | – | 1 | 1 |
+| 6 | 1 | III (B2) | – | 2 1 | 3 | – | 0 |
+| 7 | 4 | IV (new) | 4 | 1 | 3 | 2 | 0 |
+| 8 | 5 | IV (new) | 5 | 1 | 4 | 2 | 0 |
+| 9 | 1 | I (hit) | 5 | 1 | 4 | 2 | 0 |
+
+Watch three moments:
+
+- **Step 3:** On its second access, `1` moves out of `T1` to the newest end of `T2`.
+- **Steps 5–6:** `2` hits in `B1`, raising `p: 0 → 1`; right after, `1` hits in `B2`, pulling `p: 1 → 0`.
+- **Steps 7–9 (scan resistance):** The one-time pages `4` and `5` cycle inside `T1` without touching hot `1` in `T2`, so step 9 hits.
+
+## Write Cases I, II and III
+
+`arc()` follows Figure 4; `replace()` and Case IV are already written. Fill in the three core rules:
+
+- **Case I (`x in T1 or x in T2`):** remove the page from the list it is in and place it at the newest end of `T2` (`T2[x] = True`).
 - **Case II (`x in B1`):** T1 was too short, so `p` grows. The step is `1` if `len(B1) >= len(B2)`, otherwise `len(B2) / len(B1)`. Raise `p` by that step, capped at `c` (`min`).
 - **Case III (`x in B2`):** T2 was too short, so `p` shrinks. The step is `1` if `len(B2) >= len(B1)`, otherwise `len(B1) / len(B2)`. Lower `p` by that step, floored at `0` (`max`).
 
@@ -36,7 +59,7 @@ The workload has three parts (cache of 6 frames):
 3. Finally a new four-page hot set (40–43) alternates with five scans of ten new pages each; during the scans, `B2` hits pull `p` back down to protect the hot set.
 
 :::terminal data-title="ARC" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-In arc(), write the p updates in Case II and Case III: raise p up to c on a B1 hit, lower p down to 0 on a B2 hit.
+In arc(), write Case I (promote a hit to T2), Case II (raise p on a B1 hit) and Case III (lower p on a B2 hit).
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random
@@ -87,8 +110,8 @@ def arc(refs, c):
             B2[y] = True
     for x in refs:
         if x in T1 or x in T2:
-            (T1 if x in T1 else T2).pop(x)
-            T2[x] = True
+            # TODO: Case I (hit): remove the page from its list and place it at the newest end of T2
+            pass
             continue
         faults += 1
         if x in B1:
@@ -136,14 +159,16 @@ LRU 90, ARC 80, OPT 70
 | Rule | Faults |
 |---|---|
 | LRU | 90 |
+| ARC (Case I missing) | 90 |
 | ARC (`p` never adapted) | 86 |
 | ARC (only Case II written) | 135 |
-| ARC (Case II and III written) | 80 |
+| ARC (Cases I, II and III written) | 80 |
 | OPT | 70 |
 
-- With both updates missing, `p` stays at `0` from start to end: 86 faults.
+- With Case I missing, no page ever moves to `T2`; ARC falls back to LRU (90 faults).
+- With Cases II and III missing, `p` stays at `0` from start to end: 86 faults.
 - With only Case II written, `B1` hits push `p` up to `6`, and because `B2` hits never pull it back down, the scans wipe the hot set out of `T2`: 135 faults, worse than LRU.
-- With both rules in place, `p` rises to `6` for the six-page loops and drops back to `1` during the scans; the hot set `40..43` survives in `T2`, bringing ARC down to 80 faults (LRU 90, OPT 70).
+- With all three rules in place, `p` rises to `6` for the six-page loops and drops back to `1` during the scans; the hot set `40..43` survives in `T2`, bringing ARC down to 80 faults (LRU 90, OPT 70).
 
 ## What you learned
 

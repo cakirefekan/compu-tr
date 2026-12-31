@@ -50,19 +50,20 @@ def fifo(refs, frames):
 ```python ornekler.py
 from sayfa import fifo
 
-refs = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+normal = [1, 2, 3, 4] * 3
+belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 for frames in (3, 4):
-    print(f"{frames} çerçeve: {fifo(refs, frames)} hata")
+    print(f"{frames} çerçeve: döngü {fifo(normal, frames)}, Belady {fifo(belady, frames)}")
 ```
 ```expect
-3 çerçeve: 9 hata
-4 çerçeve: 10 hata
+3 çerçeve: döngü 12, Belady 9
+4 çerçeve: döngü 4, Belady 10
 ```
 :::
 
 ## Belady anomalisi
 
-Çıktı: 3 çerçevede 9, 4 çerçevede 10 hata. Çerçeve arttı, hata da arttı. 4 çerçevenin tablosu nedenini gösterir:
+Dört sayfalık normal döngüde beklendiği gibi çerçeve sayısı 3'ten 4'e çıkınca hata `12`'den `4`'e düşüyor. Belady dizisinde ise tersine `9`'dan `10`'a çıkıyor. 4 çerçevenin tablosu nedenini gösterir:
 
 | Başvuru | Çerçeveler (eskiden yeniye) | Sonuç | Çıkan |
 |---|---|---|---|
@@ -79,9 +80,15 @@ for frames in (3, 4):
 | 4 | 1 2 3 4 | **hata** | 5 |
 | 5 | 2 3 4 5 | **hata** | 1 |
 
-4 çerçevede 1 ve 2 erken isabet eder, ama FIFO onları kullanılıp kullanılmadıklarına bakmadan, yalnız giriş sırasına göre çıkarır; 5 geldiğinde en eski olan 1 gider, hemen ardından 1 gerekir. Bu davranışa, onu 1969'da yayımlayan Belady, Nelson ve Shedler'den dolayı **Belady anomalisi** denir.
+Üç kritik ana dikkat edin:
 
-Corbató, Multics'in algoritmasını anlatırken FIFO'yu bir uç olarak tanımlar: her sayfanın son kullanımlarını tutan k bitlik bir yazmaçta k = 0 FIFO'dur. Yani FIFO, kullanım bilgisini hiç tutmayan uçtur. Sonraki öğreticide o bilgiyi kullanan kuralı yazacaksınız.
+- **Adım 5–6:** `1` ve `2` erken isabet eder ama FIFO giriş sırasını güncellemez.
+- **Adım 7:** `5` gelince en erken giren `1`, yeni kullanılmış olmasına rağmen çıkarılır.
+- **Adım 8–12:** Bu tek çıkarma art arda beş hatayı tetikler; toplamda 3 çerçevedeki `9` yerine `10` hata çıkar.
+
+Bu davranışa, onu 1969'da yayımlayan Belady, Nelson ve Shedler'den dolayı **Belady anomalisi** denir.
+
+Corbató, Multics'in algoritmasını bir aile olarak tanımlar: her sayfanın son `k` dönemdeki kullanımını tutan `k` bitlik yazmaçta `k = 0` FIFO'dur. Yani FIFO, kullanım bilgisini hiç tutmayan uçtur. Sonraki öğreticide o bilgiyi kullanan kuralı yazacaksınız.
 
 ## Ne öğrendiniz
 

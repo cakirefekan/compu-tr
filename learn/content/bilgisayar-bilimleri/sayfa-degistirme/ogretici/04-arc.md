@@ -21,12 +21,35 @@ Her başvuruda dört durumdan biri olur:
 3. **Durum III:** sayfa B2'de: T2 kısa kalmış, p küçülür; sayfa T2'ye girer.
 4. **Durum IV:** sayfa hiçbir yerde yok: yeni sayfa T1'e girer; gerekiyorsa listelerden biri kısaltılır.
 
-## p'yi uyarlamayı yazın
+## Elle takip
 
-`arc()` makalenin 4. şeklini izler; Durum I (isabette sayfayı T2'nin en yeni ucuna taşıma) hazır. Eksik olan, hayalet listelerdeki iki isabette hedef boy `p`'nin güncellenmesi:
+`c = 2` çerçeveli küçük bir önbellekte `1, 2, 1, 3, 2, 1, 4, 5, 1` dizisi dört durumun tamamını gösterir:
 
-- **Durum II (`x in B1`):** T1 kısa kalmış, `p` büyür. Adım boyu, `len(B1) >= len(B2)` ise `1`, değilse `len(B2) / len(B1)` olur. `p` bu adım kadar artırılır, ama `c`'yi geçemez (`min`).
-- **Durum III (`x in B2`):** T2 kısa kalmış, `p` küçülür. Adım boyu, `len(B2) >= len(B1)` ise `1`, değilse `len(B1) / len(B2)` olur. `p` bu adım kadar azaltılır, ama `0`'ın altına inemez (`max`).
+| Adım | Başvuru | Durum | T1 | T2 | B1 | B2 | p |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | IV (yeni) | 1 | – | – | – | 0 |
+| 2 | 2 | IV (yeni) | 1 2 | – | – | – | 0 |
+| 3 | 1 | I (isabet) | 2 | 1 | – | – | 0 |
+| 4 | 3 | IV (yeni) | 3 | 1 | 2 | – | 0 |
+| 5 | 2 | II (B1) | 3 | 2 | – | 1 | 1 |
+| 6 | 1 | III (B2) | – | 2 1 | 3 | – | 0 |
+| 7 | 4 | IV (yeni) | 4 | 1 | 3 | 2 | 0 |
+| 8 | 5 | IV (yeni) | 5 | 1 | 4 | 2 | 0 |
+| 9 | 1 | I (isabet) | 5 | 1 | 4 | 2 | 0 |
+
+Üç kritik ana dikkat edin:
+
+- **Adım 3:** `1` ikinci kez görülünce `T1`'den `T2`'nin en yeni ucuna geçer.
+- **Adım 5–6:** `B1`'de bulunan `2`, `p`'yi `0 → 1` büyütür; hemen ardından `B2`'de bulunan `1`, `p`'yi `1 → 0` küçültür.
+- **Adım 7–9 (taramaya dayanıklılık):** Tek seferlik `4` ve `5` sayfaları `T1` içinde birbirini çıkarır; `T2`'deki sıcak `1` korunur ve 9. adımda isabet eder.
+
+## Durum I, II ve III'ü yazın
+
+`arc()` makalenin 4. şeklini izler; `replace()` ve Durum IV hazır. Eksik olan üç çekirdek kural:
+
+- **Durum I (`x in T1 or x in T2`):** isabet eden sayfayı bulunduğu listeden çıkarıp `T2`'nin en yeni ucuna (`T2[x] = True`) koyun.
+- **Durum II (`x in B1`):** T1 kısa kalmış, `p` büyür. Adım boyu `len(B1) >= len(B2)` ise `1`, değilse `len(B2) / len(B1)` olur; `p`'yi `c`'yi geçmeyecek şekilde (`min`) artırın.
+- **Durum III (`x in B2`):** T2 kısa kalmış, `p` küçülür. Adım boyu `len(B2) >= len(B1)` ise `1`, değilse `len(B1) / len(B2)` olur; `p`'yi `0`'ın altına inmeyecek şekilde (`max`) azaltın.
 
 İş yükü üç bölümden oluşur (önbellek 6 çerçeve):
 
@@ -35,7 +58,7 @@ Her başvuruda dört durumdan biri olur:
 3. Son olarak yeni bir dört sayfalık sıcak küme (40–43) ile her biri on yeni sayfadan oluşan beş tarama arka arkaya gelir; taramalarda `B2` isabetleri `p`'yi küçültüp sıcak kümeyi korur.
 
 :::terminal data-title="ARC" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-arc() işlevinde Durum II ve Durum III'teki p güncellemesini yazın: B1 isabetinde p'yi c'ye kadar artırın, B2 isabetinde 0'a kadar azaltın.
+arc() işlevinde Durum I (isabette T2'ye taşıma), Durum II (B1 isabetinde p artışı) ve Durum III'ü (B2 isabetinde p azalışı) yazın.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random
@@ -86,8 +109,8 @@ def arc(refs, c):
             B2[y] = True
     for x in refs:
         if x in T1 or x in T2:
-            (T1 if x in T1 else T2).pop(x)
-            T2[x] = True
+            # TODO: Durum I (isabet): sayfayı bulunduğu listeden çıkarıp T2'nin en yeni ucuna koy
+            pass
             continue
         faults += 1
         if x in B1:
@@ -135,14 +158,16 @@ LRU 90, ARC 80, OPT 70
 | Durum | Hata |
 |---|---|
 | LRU | 90 |
+| ARC (Durum I eksik) | 90 |
 | ARC (`p` hiç uyarlanmıyor) | 86 |
 | ARC (yalnız Durum II yazılı) | 135 |
-| ARC (Durum II ve III yazılı) | 80 |
+| ARC (Durum I, II ve III yazılı) | 80 |
 | OPT | 70 |
 
-- İki güncelleme de eksikken `p` baştan sona `0`'da kalır: 86 hata.
+- Durum I eksikken hiçbir sayfa `T2`'ye geçmez; ARC LRU'ya düşer (90 hata).
+- Durum II ve III eksikken `p` baştan sona `0`'da kalır: 86 hata.
 - Yalnız Durum II yazılırsa `B1` isabetleri `p`'yi `6`'ya çıkarır ama `B2` isabetleri geri indirmeyince taramalar `T2`'deki sıcak kümeyi siler: 135 hata, LRU'dan bile kötü.
-- İkisi birlikte yazılınca `p`, altı sayfalık döngülerde `6`'ya çıkar, taramalarda `1`'e iner; `40..43` sıcak kümesi `T2`'de korunur ve ARC 80 hataya düşer (LRU 90, OPT 70).
+- Üçü birlikte yazılınca `p`, altı sayfalık döngülerde `6`'ya çıkar, taramalarda `1`'e iner; `40..43` sıcak kümesi `T2`'de korunur ve ARC 80 hataya düşer (LRU 90, OPT 70).
 
 ## Ne öğrendiniz
 

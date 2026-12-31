@@ -17,9 +17,26 @@ Following the paper's Algorithms 1 and 2:
 - `r = d^t`: `t` is how long the page spent in the history. A page asked for soon after its eviction is a bigger regret.
 - The paper's values: learning rate λ = 0.45, discount d = 0.005^(1/N), where N is the size of the cache.
 
+## One regret step by hand
+
+With `N = 10` frames, `d = 0.005^(1/10) ≈ 0.589` and `λ = 0.45`. Starting from `0.50 / 0.50`, here is how much the weights shift if a page evicted by one rule is requested again `Δt` steps later:
+
+| Time spent in history (`Δt`) | Reward (`r = d^Δt`) | Factor (`e^(λ·r)`) | New weights (regretted / other) |
+|---|---|---|---|
+| 1 | 0.589 | 1.303 | 0.434 / 0.566 |
+| 2 | 0.347 | 1.169 | 0.461 / 0.539 |
+| 5 | 0.071 | 1.032 | 0.492 / 0.508 |
+| 10 | 0.005 | 1.002 | 0.499 / 0.501 |
+
+A page recalled right after eviction (`Δt = 1`) moves the weights sharply (`0.434 / 0.566`); one recalled `10` steps later barely moves them (`0.499 / 0.501`).
+
 ## Write the weight update
 
-In `lecar()` the place where a regret is found is ready: `name` is the rule regretted, `other` the other rule, `r` the reward. One line is missing: multiply the weight `w[other]` by the exponential of the learning rate `lam` times the reward `r` (`e^(λ·r)`, using `math.exp`). The rescaling line is there.
+In `lecar()` the place where a regret is found is ready: `name` is the rule regretted, `other` the other rule, `when` the step it was evicted and `t` the current step. Write the three missing steps:
+
+1. Compute the discounted reward `r` from `d` and the elapsed time `t - when`.
+2. Multiply `w[other]` by the exponential of `lam * r` (using `math.exp`).
+3. Renormalize `w['lru']` and `w['lfu']` by dividing both by their sum so they add up to `1`.
 
 The workload has two phases, with a cache of 10 frames:
 
@@ -77,9 +94,7 @@ def lecar(refs, n, lam=0.45, seed=1, trace=None):
             for name, other in (('lru', 'lfu'), ('lfu', 'lru')):
                 if q in hist[name]:
                     when, freq = hist[name].pop(q)
-                    r = d ** (t - when)
-                    # TODO: multiply the other policy's weight by exp(λ·r) (Algorithm 2)
-                    w['lru'], w['lfu'] = (w['lru'] / (w['lru'] + w['lfu']), w['lfu'] / (w['lru'] + w['lfu']))
+                    # TODO: compute reward r, multiply w[other] by exp(λ·r) and renormalize weights to sum to 1
                     break
             if len(cache) == n:
                 action = 'lru' if rng.random() < w['lru'] else 'lfu'

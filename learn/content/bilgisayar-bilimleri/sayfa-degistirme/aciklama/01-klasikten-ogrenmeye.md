@@ -17,7 +17,7 @@ Bu eğitimdeki algoritmaları tek bir soruyla sıraya koymak mümkün: **kurban 
 | Tahmin ve kötü tahmine karşı garanti | öğrenilmiş model ve kuramsal sınır | Predictive Marker, Guard |
 | Geleceğin kendisi | yok; yalnız çevrimdışı | OPT |
 
-Tablo aşağıdan yukarı okunduğunda bir hedef görünür: OPT'nin bildiği geleceğe yaklaşmak. Yapay zekâ destekli yaklaşımlar bu geleceği tahmin ederek LRU ile OPT arasındaki boşluğu kapatmaya çalışır.
+Tablo yukarıdan aşağı okunduğunda bir hedef görünür: OPT'nin bildiği geleceğe yaklaşmak. Yapay zekâ destekli yaklaşımlar bu geleceği tahmin ederek LRU ile OPT arasındaki boşluğu kapatmaya çalışır.
 
 ## Sabit kurallar: FIFO, Saat, LRU
 
@@ -37,7 +37,7 @@ Bu kurallar kendi geçmişlerinden bir parametre ayarlar ama yine bir insanın y
 ## Öğrenen kurallar
 
 - **LeCaR** iki sabit kuralı, LRU'yu ve LFU'yu, uzman sayar. Hangisine güveneceğini pişman olduğu çıkarmalardan çevrimiçi öğrenir.[4]
-- **Hawkeye** geçmişteki OPT kararlarını yeniden kurar ve sayfayı isteyen komuttan "bu sayfa tutulmaya değer mi" diye öğrenir.[5] LRB ve HALP aynı fikri CDN önbelleklerine taşır; ayrıntısı [Öğrenilmiş politikalar nerede?](~/aciklama/ogrenilmis-politikalar) açıklamasında.
+- **Hawkeye** geçmişteki OPT kararlarını yeniden kurar ve sayfayı isteyen komuttan "bu sayfa tutulmaya değer mi" diye öğrenir.[5] LRB ve HALP aynı fikri içerik dağıtım ağlarının (CDN) önbelleklerine taşır; ayrıntısı [Öğrenilmiş politikalar nerede?](~/aciklama/ogrenilmis-politikalar) açıklamasında.
 
 ## Kuram: tahmin ne kadar güvenilir?
 

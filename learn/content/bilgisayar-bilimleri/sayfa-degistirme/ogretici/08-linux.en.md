@@ -112,7 +112,7 @@ On this workload LRU does better (12 faults), because seven pages fit in ten fra
 
 ## Multi-generational LRU
 
-Linux's newer Multi-Gen LRU splits pages into **generations** of similar recency.[2] Aging produces young generations; eviction consumes old ones. The document describes the two as a producer-consumer model. Pages accessed several times through file descriptors are split into tiers. A feedback loop modelled after a PID controller watches refaults in the tiers to decide which type to evict.
+Linux's newer Multi-Gen LRU splits pages into **generations** of similar recency.[2] Aging produces young generations; eviction consumes old ones. The document describes the two as a producer-consumer model. Pages accessed several times through file descriptors are split into tiers. A feedback loop modelled after a PID controller watches refaults in the tiers to decide whether anonymous or file pages are evicted.
 
 ## What you learned
 

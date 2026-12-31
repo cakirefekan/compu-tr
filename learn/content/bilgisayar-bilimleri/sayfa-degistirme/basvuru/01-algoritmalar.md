@@ -1,6 +1,6 @@
 ---
 title: Algoritmalar bir bakışta
-summary: Bu eğitimdeki altı algoritmanın karar kuralı, tuttuğu bilgi ve kaynağı; terimler.
+summary: Bu eğitimdeki algoritmaların karar kuralı, tuttuğu bilgi ve kaynağı; terimler.
 ---
 ## Algoritmalar
 
@@ -35,6 +35,7 @@ Hepsi `(refs, frames)` alır ve sayfa hatası sayısını döndürür: `fifo`, `
 | **Hayalet liste** | Önbellekten çıkarılmış sayfaların yalnız adlarını tutan liste (ARC'ta B1 ve B2, LeCaR'da geçmiş). |
 | **Pişmanlık** | LeCaR'da, bir kuralın çıkardığı sayfanın geri istenmesi. |
 | **OPTgen** | Hawkeye'da, geçmiş başvurular için OPT'nin isabet ya da ıska kararını yeniden kuran parça. |
+| **Rekabet oranı** | En kötü dizide algoritmanın hata sayısının OPT'ninkine oranı. |
 | **Tutarlılık** | Öğrenme destekli bir algoritmanın tahminler kusursuzkenki oranı. |
 | **Sağlamlık** | Tahminler ne kadar kötü olursa olsun algoritmanın aşmadığı oran. Lykouris ve Vassilvitskii bu kavramlar için başka adlar kullanır. |
 | **Gölge girdi** | Linux'ta çıkan sayfanın yerine yazılan sayaç değeri. |

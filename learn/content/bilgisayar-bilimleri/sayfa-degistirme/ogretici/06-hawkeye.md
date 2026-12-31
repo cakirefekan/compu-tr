@@ -1,6 +1,6 @@
 ---
 title: Belady'yi taklit etmek, Hawkeye
-summary: Geçmişte OPT ne yapardı diye hesaplayıp, sayfayı isteyen komuttan bunu öğrenen bir önbellek: akan sayfaları tanıyıp sık kümeyi koruyun.
+summary: Geçmişte OPT ne yapardı diye hesaplayıp, sayfayı isteyen komuttan bunu öğrenen bir önbellek: bir kez kullanılıp geçen sayfaları tanıyıp sık kümeyi koruyun.
 time: 30 dk
 ---
 OPT geleceği bilmeyi ister. Jain ve Lin'in Hawkeye'ı bunu tersinden kurar: geçmiş başvurular için OPT'nin ne yapacağı, sayfa yeniden kullanıldığı anda hesaplanabilir. Hawkeye bu "geçmişteki OPT kararlarından" bir öngörücü eğitir ve yeni sayfanın tutulmaya değer olup olmadığını onunla tahmin eder.[1]
@@ -27,7 +27,7 @@ Makaleye göre aynı komuttan gelen yüklemeler OPT altında büyük ölçüde a
 
 `pc0`, sayfayı en son isteyen komut.
 
-İş yükü: komut 1 altı sayfalık bir döngüyü okur; her okuyuşunun arasında komut 2 bir daha hiç okunmayacak iki sayfa getirir. Önbellek 8 çerçeve.
+İş yükü: komut 1 altı sayfalık bir döngüyü okur; her okumasının ardından komut 2 bir daha hiç okunmayacak iki sayfa getirir. Önbellek 8 çerçeve.
 
 :::terminal data-title="Hawkeye" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 hawkeye() işlevinde öngörücünün eğitimini yazın: OPTgen bir isabet bulunca son komutun sayacını bir artırın, ıska bulunca bir azaltın.
@@ -154,7 +154,7 @@ Bu benzetim makalenin mekanizmasını izler ama küçültür:
 
 ## Mockingjay: evet-hayır yerine "ne zaman"
 
-Aynı ekibin Mockingjay'i (2022), ikili "dost/düşman" kararının yerine her satırın **yeniden kullanım mesafesini** öğrenir ve tahmini en uzak olanı çıkarır. Makale ikili sınıflamanın iki zayıflığını gösterir: küçük bir hata sınıfı tersine çevirir, aynı sınıftakiler arasında da LRU'ya dönülür. Makalenin tablosuna göre tek çekirdekte LRU'ya göre IPC kazancı Hawkeye için %4,5, Mockingjay için %5,7, Belady'nin MIN'i için %6,0'dır.[2]
+Aynı ekibin Mockingjay'i (2022), ikili "dost/düşman" kararının yerine her satırın **yeniden kullanım mesafesini** öğrenir ve tahmini en uzak olanı çıkarır. Makale ikili sınıflamanın iki zayıflığını gösterir: küçük bir hata sınıfı tersine çevirir, aynı sınıftakiler arasında da LRU'ya dönülür. Makalenin tablosuna göre tek çekirdekte LRU'ya göre IPC (saat döngüsü başına komut) kazancı Hawkeye için %4,5, Mockingjay için %5,7, Belady'nin MIN'i için %6,0'dır.[2]
 
 ## Ne öğrendiniz
 

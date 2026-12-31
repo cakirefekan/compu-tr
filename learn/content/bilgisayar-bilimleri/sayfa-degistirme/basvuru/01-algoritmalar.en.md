@@ -1,7 +1,7 @@
 ---
 title: The algorithms at a glance
 slug: algorithms
-summary: The decision rule, the information kept and the source of the six algorithms in this course; terms.
+summary: The decision rule, the information kept and the source of the algorithms in this course; terms.
 ---
 ## Algorithms
 
@@ -36,6 +36,7 @@ All take `(refs, frames)` and return the number of page faults: `fifo`, `lru`, `
 | **Ghost list** | A list that keeps only the names of pages evicted from the cache (B1 and B2 in ARC, the histories in LeCaR). |
 | **Regret** | In LeCaR, a request for a page that a rule evicted. |
 | **OPTgen** | In Hawkeye, the part that rebuilds OPT's hit or miss decision for past references. |
+| **Competitive ratio** | On the worst string, the algorithm's number of faults divided by OPT's. |
 | **Consistency** | A learning-augmented algorithm's ratio when predictions are perfect. |
 | **Robustness** | The ratio an algorithm does not exceed however bad the predictions are. Lykouris and Vassilvitskii use other names for these ideas. |
 | **Shadow entry** | In Linux, the counter value stored in the evicted page's place. |

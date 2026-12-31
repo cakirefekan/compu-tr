@@ -18,7 +18,7 @@ The algorithms in this course can be put in order by a single question: **what i
 | A prediction plus a guarantee against bad predictions | a learned model and a theoretical bound | Predictive Marker, Guard |
 | The future itself | none; offline only | OPT |
 
-Read from the bottom up, the table shows a goal: getting close to the future OPT knows. AI-assisted approaches try to close the gap between LRU and OPT by predicting that future.
+Read from top to bottom, the table shows a goal: getting close to the future OPT knows. AI-assisted approaches try to close the gap between LRU and OPT by predicting that future.
 
 ## Fixed rules: FIFO, Clock, LRU
 
@@ -38,7 +38,7 @@ These rules set a parameter from their own history but still depend on a rule wr
 ## Learning rules
 
 - **LeCaR** treats two fixed rules, LRU and LFU, as experts. It learns online which one to trust from the evictions it regrets.[4]
-- **Hawkeye** rebuilds OPT's past decisions and learns from the requesting instruction whether a page is worth keeping.[5] LRB and HALP carry the same idea to CDN caches; the details are in the explanation [Where are learned policies used?](~/aciklama/ogrenilmis-politikalar).
+- **Hawkeye** rebuilds OPT's past decisions and learns from the requesting instruction whether a page is worth keeping.[5] LRB and HALP carry the same idea to the caches of content delivery networks (CDNs); the details are in the explanation [Where are learned policies used?](~/aciklama/ogrenilmis-politikalar).
 
 ## Theory: how far can a prediction be trusted?
 

@@ -15,9 +15,9 @@ summary: Donanım önbelleklerinde, içerik dağıtım ağlarında ve büyük di
   - Model, bir sonraki isteğe kalan sürenin logaritmasını tahmin eden bir gradyan artırma (GBM) regresyonudur.
   - Özellikler: son 32 istek arası süre, 10 üstel sönümlü sayaç, boyut ve tür.
   - Çıkarmada 64 rastgele aday tahmin edilir, en uzak olanı çıkar.
-  - Altı üretim izinde, tipik bir CDN önbelleğine (Bloom süzgeçli LRU) göre WAN trafiğini ortalama %4–25 azaltır.
+  - Altı üretim izinde, tipik bir CDN önbelleğine (Bloom süzgeçli LRU) göre geniş alan ağı (WAN) trafiğini ortalama %4–25 azaltır.
 - **HALP** YouTube'un CDN'inde DRAM katmanında çalışır.[4]
-  - Bir sezgisel (pratikte LRU) kuyruk sonundan dört aday seçer.
+  - Sezgisel bir kural (pratikte LRU) kuyruğunun sonundan dört aday seçer.
   - Tek gizli katmanlı bir sinir ağı, adayları ikili karşılaştırmalarla sıralar: "ikisinden hangisi önce yeniden istenecek?"
   - Makaleye göre 2022 başından beri üretimde. Yoğun saatlerde bayt ıskasını ortalama %9,1 azaltırken %1,8 işlemci ek yükü getirir.
   - Makale Predictive Marker'ın bu tasarıma ilham verdiğini yazar.
@@ -26,7 +26,7 @@ summary: Donanım önbelleklerinde, içerik dağıtım ağlarında ve büyük di
 
 Bir dil modeli yanıt üretirken önceki her token için bir anahtar-değer (KV) çifti saklar. Bellek dolunca hangisinin atılacağı yeni bir sayfa değiştirme problemidir. Burada da OPT'den ilham alınır, ama makaleler farklı yollar seçer:
 
-- **H2O** biriken dikkat puanı yüksek "ağır vuruş" tokenlarını ve en yeni tokenları tutar, bütçeyi ikisine eşit böler.[5] Makale Belady'nin kuralının KV önbelleğine doğrudan uygulanamadığını yazar: üretim sıralıdır ve önemli bir KV'yi atmak sonraki her adımı bozabilir. Bellek kullanımını benzer doğrulukla 5–10 kat azalttığını bildirir.
+- **H2O** biriken dikkat puanı yüksek **ağır vurucu** (heavy hitter) tokenları ve en yeni tokenları tutar, bütçeyi ikisine eşit böler.[5] Makale Belady'nin kuralının KV önbelleğine doğrudan uygulanamadığını yazar: üretim sıralıdır ve önemli bir KV'yi atmak sonraki her adımı bozabilir. Bellek kullanımını benzer doğrulukla 5–10 kat azalttığını bildirir.
 - **StreamingLLM** ilk birkaç tokenın, anlamca önemsiz olsalar bile, dikkat "havuzu" (attention sink) işlevi gördüğünü gösterir.[6] İlk dört tokenı ve kayan bir pencereyi tutarak modellerin 4 milyon token ve ötesini ince ayarsız işleyebildiğini bildirir.
 - **vLLM**'in otomatik önek önbelleği, aynı öneki paylaşan isteklerin KV bloklarını yeniden kullanır. Kullanılmayan bloklar arasında LRU ile çıkarır.[7]
 - **Marconi** hibrit (dikkat ve durum uzayı katmanlı) modeller için çıkarma puanını yakınlık ile "kazandırılan hesap / kapladığı bellek" toplamı olarak tanımlar. α = 0'da LRU'ya döner.[8]
@@ -35,10 +35,10 @@ Bir dil modeli yanıt üretirken önceki her token için bir anahtar-değer (KV)
 
 Linux'un bugünkü düzeni kendini ayarlayan kurallardır: iki liste, gölge girdiler, çok kuşaklı LRU. Öğrenilmiş kurban seçimi çekirdeğe yeni yeni yaklaşıyor:
 
-- **cache_ext** (SOSP 2025), uygulamaların çekirdeği değiştirmeden Linux sayfa önbelleğine kendi çıkarma politikalarını eBPF ile kurmasını sağlar.[9]
+- **cache_ext** (SOSP 2025), uygulamaların çekirdeği değiştirmeden Linux sayfa önbelleğine kendi çıkarma politikalarını eBPF ile (çekirdekte denetlenerek çalıştırılan küçük programlar) kurmasını sağlar.[9]
 - **LearnedCache**, bunun üzerinde iş yüküne göre eğitilen küçük bir algılayıcıyla (perceptron) adayların yakında yeniden kullanılıp kullanılmayacağını tahmin eden, tek yazarlı bir ön baskıdır (2026).[10]
 
-Gecikme bütçesi önemli bir engeldir. Yukarıdaki örneklerde bir tahmin mikrosaniyeler sürer: LRB'de 64 aday için 30 µs, HALP'te bir karşılaştırma 720 ns. Bir sayfa hatasının yolunda her erişimde çalışan kural bundan da ucuz olmak zorundadır.
+Gecikme bütçesi önemli bir engeldir. Yukarıdaki örneklerde bir tahmin mikrosaniyeler sürer: LRB'de 64 aday için 30 µs, HALP'te bir karşılaştırma 720 ns. Çekirdekte her sayfa erişiminde ya da her sayfa hatasında çalışacak bir kural için bu, küçümsenmeyecek bir ek yüktür.
 
 ## Kaynaklar
 

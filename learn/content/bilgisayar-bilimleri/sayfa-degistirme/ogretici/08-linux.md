@@ -9,7 +9,7 @@ Gerçek bir çekirdek bu eğitimdeki algoritmaların hiçbirini olduğu gibi kul
 
 Yoruma göre:
 
-- Her düğümde dosya sayfaları için iki saat listesi vardır: **etkin olmayan** (inactive) ve **etkin** (active).
+- Her bellek düğümünde (NUMA düğümü) dosya sayfaları için iki saat listesi vardır: **etkin olmayan** (inactive) ve **etkin** (active).
 - Yeni sayfa etkin olmayan listenin başından girer; geri kazanım o listenin sonundan yapılır.
 - Etkin olmayan listedeyken birden çok erişilen sayfa etkin listeye geçer.
 - Etkin liste fazla büyürse sonundaki sayfalar etkin olmayan listeye iner.
@@ -23,7 +23,7 @@ Bir kez okunup bırakılan sayfalar etkin olmayan listede kalır ve oradan çık
 - Her çıkarma ve her etkinleştirme bir sayacı bir artırır (`nonresident_age`).
 - Çıkan sayfanın boşalan yerine sayacın o anki değeri (E) yazılır: **gölge girdi**.
 - Sayfa geri gelince sayaç R ise, aradaki fark **geri dönüş mesafesi**dir: R − E.
-- Bu mesafe etkin listenin boyunu geçmiyorsa sayfa, bütün yer kendisine verilseydi önbellekte kalabilirdi. Linux onu hemen etkin listeye alır. Yorumun dosya sayfaları için yazdığı koşul (anon terimleri olmadan): R − E ≤ etkin liste.
+- Bu mesafe etkin listenin boyunu geçmiyorsa sayfa, etkin listenin yeri kendisine verilseydi önbellekte kalabilirdi. Linux onu hemen etkin listeye alır. Yorumun dosya sayfaları için yazdığı koşul (anonim sayfa terimleri olmadan): R − E ≤ etkin liste.
 
 ## Kuralı yazın
 
@@ -105,13 +105,13 @@ Bu iş yükünde LRU daha iyi (12 hata), çünkü yedi sayfa on çerçeveye sı�
 
 ## Modelin sınırları
 
-- Yalnız dosya sayfaları var; çekirdeğin koşulundaki anon sayfa terimleri yok.
+- Yalnız dosya sayfaları var; çekirdeğin koşulundaki anonim sayfa (bir dosyaya bağlı olmayan, örneğin yığın ve öbek belleği) terimleri yok.
 - "Fazla büyük" için bir eşik yorumda verilmiyor; burada etkin liste en çok 5 sayfa.
 - Saat yerine sıralı listeler kullanılıyor; gölge girdiler hiç silinmiyor.
 
 ## Çok kuşaklı LRU
 
-Linux'un daha yeni Multi-Gen LRU'su, sayfaları benzer yakınlıktaki **kuşaklara** ayırır.[2] Yaşlandırma (aging) genç kuşaklar üretir; çıkarma (eviction) yaşlı kuşakları tüketir. Belge ikisini bir üretici-tüketici modeli olarak anlatır. Dosya tanımlayıcısıyla birçok kez erişilen sayfalar katmanlara ayrılır. PID denetleyicisine benzer bir geri besleme döngüsü, katmanlardaki geri dönüşleri izleyerek hangi türün çıkarılacağına karar verir.
+Linux'un daha yeni Multi-Gen LRU'su, sayfaları benzer yakınlıktaki **kuşaklara** ayırır.[2] Yaşlandırma (aging) genç kuşaklar üretir; çıkarma (eviction) yaşlı kuşakları tüketir. Belge ikisini bir üretici-tüketici modeli olarak anlatır. Dosya tanımlayıcısıyla birçok kez erişilen sayfalar katmanlara ayrılır. PID denetleyicisine benzer bir geri besleme döngüsü, katmanlardaki geri dönüşleri izleyerek anonim sayfaların mı dosya sayfalarının mı çıkarılacağına karar verir.
 
 ## Ne öğrendiniz
 

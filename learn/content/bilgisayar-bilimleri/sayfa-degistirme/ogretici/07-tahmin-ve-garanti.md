@@ -9,7 +9,9 @@ Bir öğrenilmiş model bir sayfanın ne zaman geri geleceğini tahmin edebiliyo
 
 Makaledeki örnek, iki çerçeveli bir önbellek: önbellekte a ve b var, c geliyor, sonra b ve c sırayla gelip gidiyor. Tahminler tek bir yer dışında doğru: a için "hemen geri gelecek" deniyor, oysa a hiç gelmeyecek.
 
-Tahmini en uzak olanı çıkaran kural (makalenin deneylerinde **Blind Oracle**) a'yı hiç çıkarmaz; b ile c birbirini sonsuza kadar çıkarır. OPT bir hata yapar, kör kural dizi boyunca her seferinde. Makalenin deyişiyle ortalama hata küçük olduğu halde oran sınırsızdır.
+Tahmini en uzak olanı çıkaran kural (makalenin deneylerinde **Blind Oracle**) a'yı hiç çıkarmaz; b ile c birbirini sonsuza kadar çıkarır. OPT ilk iki zorunlu hatadan sonra yalnız bir kez hata yapar; kör kural ise b ile c'nin her gelişinde. Makalenin deyişiyle ortalama hata küçük olduğu halde oran sınırsızdır.
+
+Buradaki **oran**, rekabet oranıdır: en kötü dizide algoritmanın hata sayısının OPT'ninkine oranı (rastgele seçim yapan algoritmalarda beklenen hata sayısı). Oran 2 ise algoritma hiçbir dizide OPT'nin iki katından çok hata yapmaz.
 
 ## Marker ve Predictive Marker
 
@@ -143,7 +145,7 @@ Yeni çalışmalar bu dengeyi iyileştirir. Örneğin Guard, kusursuz tahminde 1
 
 ## Deneylerde
 
-Makalenin deneyleri BrightKite ve CitiBike verileri üzerindedir. Tahminci olarak yayımlanmış bir tekrar tüketim modeli (PLECO) kullanılır. BrightKite'ta oranlar: Blind Oracle 2,049; LRU 1,280; Marker 1,310; Predictive Marker 1,266. Makale bu deneylerde rastgeleliğe geçişi kapattığını ayrıca belirtir.
+Makalenin deneyleri BrightKite ve CitiBike verileri üzerindedir. Tahmin modeli olarak yayımlanmış bir tekrar tüketim modeli (PLECO) kullanılır. BrightKite'ta oranlar: Blind Oracle 2,049; LRU 1,280; Marker 1,310; Predictive Marker 1,266. Makale bu deneylerde rastgeleliğe geçişi kapattığını ayrıca belirtir.
 
 Rastgele gürültüyle yaptığımız bir deneme de bir şey gösterdi. Zipf'e benzer bir iş yükünde tahminlere bağımsız gürültü eklediğimizde Blind Oracle'ın ortalaması Predictive Marker'dan iyi kaldı: σ = 0'da 1,00'e karşı 1,44, σ = 10'da 1,34'e karşı 1,60. Predictive Marker'ın değeri ortalamada değil garantide: yukarıdaki örnek gibi bir dizide çökmez.
 

@@ -10,7 +10,9 @@ If a learned model can predict when a page will come back, the cache can act lik
 
 The paper's example is a cache of two frames: a and b are in the cache, c arrives, then b and c come and go in turn. The predictions are right except in one place: a is said to "come back at once", while a never comes back.
 
-The rule that evicts the page predicted furthest (**Blind Oracle** in the paper's experiments) never evicts a; b and c evict each other forever. OPT makes one fault, the blind rule one at every step. In the paper's words, the ratio is unbounded even though the average error is small.
+The rule that evicts the page predicted furthest (**Blind Oracle** in the paper's experiments) never evicts a; b and c evict each other forever. After its first two compulsory faults OPT makes only one; the blind rule makes one every time b or c comes. In the paper's words, the ratio is unbounded even though the average error is small.
+
+The **ratio** here is the competitive ratio: on the worst string, the algorithm's number of faults divided by OPT's (for an algorithm that chooses at random, its expected number of faults). A ratio of 2 means the algorithm never makes more than twice OPT's faults on any string.
 
 ## Marker and Predictive Marker
 

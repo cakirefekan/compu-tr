@@ -16,7 +16,7 @@ A learned model helps in choosing a victim only if its prediction is fast enough
   - The model is a gradient boosting (GBM) regression predicting the log of the time to the next request.
   - Features: the last 32 inter-request times, 10 exponentially decayed counters, size and type.
   - On eviction 64 random candidates are predicted and the furthest is evicted.
-  - On six production traces it reduces WAN traffic by 4–25% on average against a typical CDN cache (LRU with a Bloom filter).
+  - On six production traces it reduces wide-area network (WAN) traffic by 4–25% on average against a typical CDN cache (LRU with a Bloom filter).
 - **HALP** runs in the DRAM tier of YouTube's CDN.[4]
   - A heuristic (in practice LRU) picks four candidates from the tail of its queue.
   - A neural network with one hidden layer ranks them by pairwise comparisons: "which of the two will be requested again first?"
@@ -36,10 +36,10 @@ While a language model generates an answer, it stores a key-value (KV) pair for 
 
 Linux's current scheme is self-tuning rules: two lists, shadow entries, multi-generational LRU. Learned victim selection is only now coming near the kernel:
 
-- **cache_ext** (SOSP 2025) lets applications install their own eviction policies in the Linux page cache with eBPF, without changing the kernel.[9]
+- **cache_ext** (SOSP 2025) lets applications install their own eviction policies in the Linux page cache with eBPF (small programs the kernel verifies and runs), without changing the kernel.[9]
 - **LearnedCache** is a single-author preprint (2026) that, on top of it, predicts whether candidates will be reused soon with a small perceptron trained per workload.[10]
 
-The latency budget is a major obstacle. In the examples above a prediction takes microseconds: 30 µs for 64 candidates in LRB, 720 ns for one comparison in HALP. On the path of a page fault, the rule that runs on every access has to be cheaper still.
+The latency budget is a major obstacle. In the examples above a prediction takes microseconds: 30 µs for 64 candidates in LRB, 720 ns for one comparison in HALP. For a rule that would run in the kernel on every page access or every page fault, that is no small overhead.
 
 ## Sources
 

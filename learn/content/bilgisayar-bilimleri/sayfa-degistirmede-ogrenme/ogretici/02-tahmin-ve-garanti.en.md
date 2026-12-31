@@ -4,36 +4,42 @@ slug: prediction-and-guarantee
 summary: A cache that follows predictions blindly breaks on a single wrong one; Predictive Marker uses predictions but bounds the worst case.
 time: 30 min
 ---
-If a learned model can predict when a page will come back, the cache can act like OPT and evict the one predicted furthest. But what if the prediction is wrong? Lykouris and Vassilvitskii take up this question in theory: an algorithm that benefits from good predictions and keeps the best known guarantee when they are bad.[1]
+## Why blind prediction breaks on a single error
 
-## Why blind prediction breaks
+If an ML model tells you "when will each page return?", acting like OPT and evicting the furthest-predicted page sounds ideal. But what if the model gets **just one prediction** badly wrong?
 
-The paper's example is a cache of two frames: a and b are in the cache, c arrives, then b and c come and go in turn. The predictions are right except in one place: a is said to "come back at once", while a never comes back.
+Picture a `2`-frame cache holding `a` and `b`. Now `c` arrives, and the program loops `b, c, b, c, b, c...` forever. Every prediction is **perfect** except one: `a` is predicted to "return immediately", when in reality it will never return.
 
-The rule that evicts the page predicted furthest (**Blind Oracle** in the paper's experiments) never evicts a; b and c evict each other forever. After its first two compulsory faults OPT makes only one; the blind rule makes one every time b or c comes. In the paper's words, the ratio is unbounded even though the average error is small.
+A rule that obeys predictions blindly (**Blind Oracle**) clings to `a` forever; `b` and `c` keep evicting each other in the one remaining slot (`403` faults!). OPT drops `a` and makes only **`3`** faults.
 
-The **ratio** here is the competitive ratio: on the worst string, the algorithm's number of faults divided by OPT's (for an algorithm that chooses at random, its expected number of faults). A ratio of 2 means the algorithm never makes more than twice OPT's faults on any string.
+> **What is the competitive ratio?** On the worst possible string, it is the algorithm's faults divided by OPT's. A ratio of `2` guarantees the algorithm never makes more than twice OPT's faults. For Blind Oracle, that ratio is **unbounded** (`403 / 3` grows forever).
 
-## Marker and Predictive Marker
+Lykouris and Vassilvitskii (2018) ask: *"Can we win like OPT when predictions are good, yet never blow up when predictions are bad?"*
 
-Classic **Marker** works in phases:
+## First, the base game: Marker (phases and stickers)
 
-- At the start of a phase all pages are unmarked.
-- A requested page is marked.
-- On a miss a random unmarked page is evicted.
-- When all pages are marked and a new miss comes, a new phase starts and the marks are cleared.
+Classic **Marker** runs in **phases** (rounds):
 
-**Predictive Marker** puts the prediction in place of the random choice, but with a limit:
+- At the start of a phase, no page has a sticker (**unmarked**).
+- Whenever a page is used, it gets a sticker (**marked**) and cannot be evicted for the rest of the phase.
+- On a miss, a victim is chosen at random **only from unmarked** pages.
+- When every page is marked and a new miss arrives, a **new phase** starts: pages from the old phase are recorded as **`stale`**, and all stickers are wiped clean.
 
-- When a page that was not in the previous phase (a **clean** page) arrives, a new chain starts; the unmarked page predicted furthest is evicted.
-- A page evicted in this phase that comes back (a **stale** page) lengthens its chain by one. If the chain is no longer than H_k, the prediction is used again; otherwise a random unmarked page is evicted.
-- H_k = 1 + 1/2 + … + 1/k, where k is the number of frames.
+Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get stickers, decoy `a` is left unmarked and evicted!
 
-When predictions keep failing within one chain, the algorithm falls back to randomness. That bounds the harm of bad predictions.
+## Domino-chain analogy: Predictive Marker
+
+**Predictive Marker** replaces the random choice with the prediction — but only up to a **domino-chain** limit:
+
+- **Clean page (`z not in stale`):** a brand new page that was not in the previous phase. A fresh domino chain starts (length **`1`**).
+- **Stale page (`z in stale`):** a page evicted earlier in this phase just returned! The eviction chain grew one step longer (**`+1`**).
+- **Why `H_k = 1 + 1/2 + … + 1/k`?** With `k` frames, a chain trusts the oracle only up to length `H_k` (`1.83` for `k = 3`, `2.28` for `k = 5`). Once a chain crosses `H_k`, it says *"predictions keep failing in this chain — switch to random!"* and evicts a **random** unmarked page.
+
+> In math, the harmonic number `H_k` matches the expected cost of classic random Marker. Switching to random at that threshold caps the worst-case damage at `4H_k` no matter how adversarial the predictions are.
 
 ## Trace a phase and chain by hand
 
-With `k = 3` frames, `H_3 = 1 + 1/2 + 1/3 ≈ 1.83`. First `0, 1, 2` are loaded with bad predictions `0 → 0` (decoy: never returns yet predicted immediate), `1 → 500`, `2 → 400`. Then `3, 1, 2` arrive:
+With `k = 3` frames, `H_3 = 1 + 1/2 + 1/3 ≈ 1.83`. First `0, 1, 2` are loaded with bad predictions `0 → 0` (decoy: never returns yet predicted immediate), `1 → 500`, `2 → 400`. Then `3, 1, 2` arrive. Watch the chain length grow `1 → 2` past `H_3 = 1.83` across steps 4–5:
 
 :::stepper marker
 refs: 0, 1, 2, 3, 1, 2
@@ -52,21 +58,69 @@ Without the `H_3` cutoff, step 5 would have followed the bad prediction again, k
 
 ## Write chain tracking and choice
 
-In `marker()`, phase resets and marks are ready. In the predictive `else:` branch, write both chain tracking and victim choice (for now it picks from the whole cache like Blind Oracle):
+> **Note:** Two handy Python expressions used here:
+> - **`max(unmarked, key=lambda q: pred[q])`** inspects `pred[q]` for every page `q` in `unmarked` and returns the page predicted **furthest away**.
+> - **`chain_of.get(z, z)`** returns the chain ID (`c_id`) that `z` belongs to, or `z` itself if not recorded yet.
 
-1. **Clean page (`z not in stale`):** start a new chain ID (`c_id`) keyed by `z` and set its length in `chain_len` to `1`.
-2. **Stale page (`z in stale`):** look up its chain in `chain_of` (falling back to `z`) and increment its count in `chain_len` by `1` (starting from `0` if absent).
-3. **Choice:** if `chain_len[c_id] <= Hk`, pick the page in `unmarked` with the largest `pred[q]` (`max` + `key`); otherwise pick `rng.choice(unmarked)`.
-4. Record the evicted page `e` in `chain_of` as the chain's new representative.
+`marker()` sits right at the top; phase resets and marks are ready. `opt()` and `next_arrivals()` wait at the bottom. Replace the single Blind Oracle line in the predictive `else:` branch with these four steps:
 
-`ornekler.py` tests three cases at once: the classic single wrong prediction (`k = 2`), perfect predictions (`k = 5`, consistency) and adversarial predictions (`k = 5`, falling back to randomness once the chain passes `H_k`).
+1. **Clean page (`z not in stale`):** start a new chain `c_id = z` and set `chain_len[c_id] = 1`.
+2. **Stale page (`z in stale`):** find its chain with `c_id = chain_of.get(z, z)` and extend it: `chain_len[c_id] = chain_len.get(c_id, 0) + 1`.
+3. **Choice (only among `unmarked`!):** if `chain_len[c_id] <= Hk`, pick `max(unmarked, key=lambda q: pred[q])`; otherwise pick `rng.choice(unmarked)`.
+4. Record the evicted page `e` as the chain's new representative: `chain_of[e] = c_id`.
+
+`ornekler.py` tests three cases at once: the classic single wrong prediction (`k = 2`), perfect predictions (`k = 5`, consistency), and adversarial predictions (`k = 5`, falling back to randomness once the chain passes `H_k`).
 
 :::terminal data-title="Predictive Marker" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In marker(), write Predictive Marker's chain tracking and victim choice: start a chain on a clean page, extend it on a stale page; while its length is at most H_k evict by prediction among unmarked pages, otherwise pick a random unmarked page.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math, random
+import math
+import random
 
+
+def marker(refs, k, predictions=None, mode='random', seed=1):
+    rng = random.Random(seed)
+    Hk = sum(1 / j for j in range(1, k + 1))   # random-fallback cutoff (1 + 1/2 + ... + 1/k)
+    cache = set()        # pages currently in cache
+    marked = set()       # pages used (protected) in this phase
+    stale = set()        # pages present at the end of the previous phase
+    pred = {}            # page -> predicted next arrival time
+    chain_len = {}       # chain id -> length of this eviction chain
+    chain_of = {}        # evicted page -> chain id it belongs to
+    faults = 0           # total page faults
+
+    for i, z in enumerate(refs):
+        if predictions is not None:
+            pred[z] = predictions[i]
+        if z in cache:
+            marked.add(z)
+            continue
+        faults += 1
+        if len(cache) < k:
+            cache.add(z)
+            marked.add(z)
+            continue
+        if mode == 'blind':
+            e = max(sorted(cache), key=lambda q: pred[q])
+        else:
+            # Pre-written: start a new phase when every page is marked
+            if len(marked) == k:
+                marked, stale, chain_len, chain_of = (set(), set(cache), {}, {})
+            unmarked = sorted(cache - marked)
+            if mode == 'random':
+                e = rng.choice(unmarked)
+            else:
+                # TODO: start a chain on a clean page, extend it on a stale page;
+                # while length <= Hk evict the unmarked page predicted furthest, else a random unmarked one;
+                # update chain_of[e] = c_id. For now it behaves like Blind Oracle:
+                e = max(sorted(cache), key=lambda q: pred[q])
+        cache.discard(e)
+        cache.add(z)
+        marked.add(z)
+    return faults
+
+
+# --- Comparison helpers (no need to edit) ---
 
 def opt(refs, frames):
     cache, faults = (set(), 0)
@@ -83,42 +137,6 @@ def opt(refs, frames):
                 return math.inf
             cache.discard(max(sorted(cache), key=next_use))
         cache.add(p)
-    return faults
-
-
-def marker(refs, k, predictions=None, mode='random', seed=1):
-    rng = random.Random(seed)
-    Hk = sum((1 / j for j in range(1, k + 1)))
-    cache, marked, stale = (set(), set(), set())
-    pred, chain_len, chain_of = ({}, {}, {})
-    faults = 0
-    for i, z in enumerate(refs):
-        if predictions is not None:
-            pred[z] = predictions[i]
-        if z in cache:
-            marked.add(z)
-            continue
-        faults += 1
-        if len(cache) < k:
-            cache.add(z)
-            marked.add(z)
-            continue
-        if mode == 'blind':
-            e = max(sorted(cache), key=lambda q: pred[q])
-        else:
-            if len(marked) == k:
-                marked, stale, chain_len, chain_of = (set(), set(cache), {}, {})
-            unmarked = sorted(cache - marked)
-            if mode == 'random':
-                e = rng.choice(unmarked)
-            else:
-                # TODO: start a chain on a clean page, extend it on a stale page;
-                # while length <= Hk evict the unmarked page predicted furthest, else a random unmarked one;
-                # update chain_of[e] = c_id. For now it behaves like Blind Oracle:
-                e = max(sorted(cache), key=lambda q: pred[q])
-        cache.discard(e)
-        cache.add(z)
-        marked.add(z)
     return faults
 
 
@@ -180,31 +198,31 @@ chain_of[e] = c_id
 
 ## What you saw
 
-- **One wrong prediction (`k = 2`):** Blind Oracle makes 403 faults, while OPT makes 3 and Predictive Marker 4. Keeping marked pages in the cache prevents `a` from staying forever.
-- **Good predictions (`k = 5`):** With exact predictions, Predictive Marker matches OPT (45 faults), whereas random Marker makes 93.
-- **Bad predictions (`k = 5`):** Without the `H_5 ≈ 2.28` cutoff, always following the prediction among unmarked pages makes 205 faults. Falling back to randomness pulls it down to 156.
+- **One wrong prediction (`k = 2`):** Blind Oracle makes `403` faults, while OPT makes `3` and Predictive Marker `4`. Keeping marked pages in the cache prevents `a` from staying forever.
+- **Good predictions (`k = 5`):** With exact predictions, Predictive Marker matches OPT (`45` faults), whereas random Marker makes `93`.
+- **Bad predictions (`k = 5`):** Without the `H_5 ≈ 2.28` cutoff, always following the prediction among unmarked pages makes `205` faults. Falling back to randomness pulls it down to `156`.
 
 ## The proven bounds
 
 From the paper (η the total absolute error of the predictions, OPT the best number of faults, k frames):
 
-- With perfect predictions Predictive Marker's ratio is 2.
-- For the ℓ1 error the ratio is at most min(2 + 2√(4·η/OPT + 1), 4H_k).
-- So as predictions get worse the ratio grows slowly, but never beyond 4H_k. Classic Marker's ratio is 2H_k − 1.
+- With perfect predictions Predictive Marker's ratio is `2`.
+- For the ℓ1 error the ratio is at most `min(2 + 2√(4·η/OPT + 1), 4H_k)`.
+- So as predictions get worse the ratio grows slowly, but never beyond `4H_k`. Classic Marker's ratio is `2H_k − 1`.
 
-Newer work improves this balance. For example, Guard proposes a framework that keeps ratio 1 with perfect predictions and bounds the worst case by 2H_(k−1) + 2.[2]
+Newer work improves this balance. For example, Guard proposes a framework that keeps ratio `1` with perfect predictions and bounds the worst case by `2H_(k−1) + 2`.[2]
 
 ## In experiments
 
-The paper's experiments use BrightKite and CitiBike data, with a published repeat-consumption model (PLECO) as the predictor. On BrightKite the ratios are: Blind Oracle 2.049; LRU 1.280; Marker 1.310; Predictive Marker 1.266. The paper notes that in these experiments it turned the switch to random evictions off.
+The paper's experiments use BrightKite and CitiBike data, with a published repeat-consumption model (PLECO) as the predictor. On BrightKite the ratios are: Blind Oracle `2.049`; LRU `1.280`; Marker `1.310`; Predictive Marker `1.266`. The paper notes that in these experiments it turned the switch to random evictions off.
 
-A run with random noise of our own showed something too. On a Zipf-like workload with independent noise added to the predictions, Blind Oracle's average stayed better than Predictive Marker's: 1.00 against 1.44 at σ = 0, 1.34 against 1.60 at σ = 10. Predictive Marker's value is in the guarantee, not the average: it does not break on a string like the one above.
+A run with random noise of our own showed something too. On a Zipf-like workload with independent noise added to the predictions, Blind Oracle's average stayed better than Predictive Marker's: `1.00` against `1.44` at `σ = 0`, `1.34` against `1.60` at `σ = 10`. Predictive Marker's value is in the guarantee, not the average: it does not break on a string like the one above.
 
 ## What you learned
 
 - Following predictions blindly can be unboundedly bad on a single wrong prediction.
-- Predictive Marker uses the prediction only among unmarked pages and only along a bounded chain.
-- Learning-augmented algorithms are judged by two measures: the ratio with perfect predictions (consistency) and the ratio however bad the predictions are (robustness).
+- Predictive Marker uses predictions only among unmarked pages and only while the domino chain is at most `H_k`; beyond that it falls back to random.
+- Learning-augmented algorithms are judged by two measures: the ratio with perfect predictions (**consistency**) and the ratio however bad the predictions are (**robustness**).
 
 ## Sources
 

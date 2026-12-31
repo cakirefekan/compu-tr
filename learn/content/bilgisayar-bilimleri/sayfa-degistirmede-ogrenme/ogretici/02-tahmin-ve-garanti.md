@@ -3,36 +3,42 @@ title: Tahmin ve garanti, Predictive Marker
 summary: Tahmine körü körüne uyan önbellek tek bir yanlış tahminle çöker; Predictive Marker tahmini kullanır ama en kötü durumu sınırlar.
 time: 30 dk
 ---
-Bir öğrenilmiş model bir sayfanın ne zaman geri geleceğini tahmin edebiliyorsa, önbellek OPT gibi davranıp tahmini en uzak olanı çıkarabilir. Peki tahmin yanlışsa? Lykouris ve Vassilvitskii bu soruyu kuramsal olarak ele alır: tahmin iyiyken ondan yararlanan, kötüyken de bilinen en iyi garantiyi koruyan bir algoritma.[1]
+## Kör tahmin neden tek hatada çöker?
 
-## Kör tahmin neden çöker
+Bir yapay zekâ modeli size "her sayfa bir sonraki kez ne zaman gelecek?" sorusunun tahminini veriyorsa, OPT gibi en uzak tahmini atmak çok cazip gelir. Peki model **tek bir yerde** fena yanılırsa?
 
-Makaledeki örnek, iki çerçeveli bir önbellek: önbellekte a ve b var, c geliyor, sonra b ve c sırayla gelip gidiyor. Tahminler tek bir yer dışında doğru: a için "hemen geri gelecek" deniyor, oysa a hiç gelmeyecek.
+İki çerçeveli bir önbellek düşünün. İçeride `a` ve `b` var; `c` geliyor, ardından program sonsuza kadar `b, c, b, c, b, c...` diye gidip geliyor. Tahminler tek bir hata dışında **kusursuz**: `a` için "hemen geri gelecek" denmiş, oysa `a` bir daha hiç gelmeyecek.
 
-Tahmini en uzak olanı çıkaran kural (makalenin deneylerinde **Blind Oracle**) a'yı hiç çıkarmaz; b ile c birbirini sonsuza kadar çıkarır. OPT ilk iki zorunlu hatadan sonra yalnız bir kez hata yapar; kör kural ise b ile c'nin her gelişinde. Makalenin deyişiyle ortalama hata küçük olduğu halde oran sınırsızdır.
+Tahmine körü körüne uyan kural (**Blind Oracle**), `a`'yı sonsuza dek saklar; `b` ile `c` tek boş çerçevede birbirini çıkarıp durur (`403` hata!). Oysa OPT `a`'yı atıp yalnız **`3`** hata yapar.
 
-Buradaki **oran**, rekabet oranıdır: en kötü dizide algoritmanın hata sayısının OPT'ninkine oranı (rastgele seçim yapan algoritmalarda beklenen hata sayısı). Oran 2 ise algoritma hiçbir dizide OPT'nin iki katından çok hata yapmaz.
+> **Rekabet oranı nedir?** Bir algoritmanın en kötü dizide yaptığı hata sayısının OPT'ye oranıdır. Oran `2` ise algoritma hiçbir dizide OPT'nin `2` katından fazla hata yapmaz. Blind Oracle'da bu oran **sınırsızdır** (`403 / 3` büyüyüp gider).
 
-## Marker ve Predictive Marker
+Lykouris ve Vassilvitskii (2018) şu soruyu çözer: *"Tahmin iyiyken OPT gibi kazanalım, ama tahmin kötüyken de felakete sürüklenmeyelim!"*
 
-Klasik **Marker** evrelerle çalışır:
+## Önce temel oyun: Marker (evre ve etiketler)
 
-- Evrenin başında bütün sayfalar işaretsizdir.
-- İstenen sayfa işaretlenir.
-- Iskada işaretsiz sayfalardan rastgele biri çıkar.
-- Bütün sayfalar işaretliyken yeni bir ıska olursa yeni evre başlar ve işaretler silinir.
+Klasik **Marker** belleği **evre** (tur) halinde yönetir:
 
-**Predictive Marker** rastgele seçimin yerine tahmini koyar, ama bir sınırla:
+- Turun başında hiçbir sayfada etiket yoktur (**işaretsiz**).
+- Bir sayfa kullanıldıkça ona bir **etiket** yapıştırılır (**işaretli**). O turda bir daha çıkarılamaz!
+- Hata olduğunda kurban yalnız **işaretsiz** sayfalardan rastgele seçilir.
+- Bütün sayfalar etiketliyken yeni bir hata olursa **yeni tur** başlar: önceki turdaki sayfalar artık **`stale`** (önceki turdan kalanlar) diye not edilir ve bütün etiketler silinir.
 
-- Önceki evrede olmayan bir sayfa (**temiz** sayfa) gelince yeni bir zincir başlar; işaretsizlerden tahmini en uzak olan çıkar.
-- Bu evrede çıkarılıp geri gelen bir sayfa (**bayat** sayfa) zincirini bir uzatır. Zincirin boyu H_k'yi geçmediyse yine tahmine göre, geçtiyse rastgele bir işaretsiz sayfa çıkar.
-- H_k = 1 + 1/2 + … + 1/k; k çerçeve sayısı.
+Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` etiketlenir etiketlenmez tuzak `a` korumasız kalır ve atılır!
 
-Tahminler bir zincirde art arda yanılınca algoritma rastgeleliğe döner. Böylece kötü tahminin zararı sınırlanır.
+## Domino zinciri benzetmesi: Predictive Marker
+
+**Predictive Marker**, işaretsizlerden kurban seçerken rastgele yerine tahmini kullanır — ama bir **domino zinciri** sayacıyla:
+
+- **Temiz sayfa (`z not in stale`):** Önceki turda hiç olmayan yepyeni bir sayfa geldi. Yeni bir domino zinciri başlar (boy = **`1`**).
+- **Bayat sayfa (`z in stale`):** Bu turda çıkarıldığı için geri dönen bir sayfa geldi! Demek ki önceki çıkarma zinciri bir adım daha uzattı (boy **`+1`**).
+- **Neden `H_k = 1 + 1/2 + … + 1/k`?** `k` çerçeveli önbellekte bir zincir en fazla `H_k` adım boyunca tahmine güvenir (`k = 3` için `1,83`, `k = 5` için `2,28`). Zincir bu sınırı aşarsa: *"Bu zincirde tahminler art arda yanılıyor, artık şansa dön!"* diyerek **rastgele** bir işaretsiz sayfa seçer.
+
+> Matematikte `H_k` harmonik sayısı, klasik rastgele Marker'ın beklenen hata sınırının tam karşılığıdır. Bu eşikte rastgeleliğe geçmek, kötü tahminin verdiği zararı her zaman en kötü `4H_k` oranında kilitler.
 
 ## Evre ve zinciri elle takip
 
-`k = 3` çerçevede `H_3 = 1 + 1/2 + 1/3 ≈ 1,83`. Önce `0, 1, 2` yüklenir; tahminler `0 → 0` (tuzak: bir daha gelmeyecek ama hemen gelecek deniyor), `1 → 500`, `2 → 400`. Ardından `3, 1, 2` gelir:
+`k = 3` çerçevede `H_3 = 1 + 1/2 + 1/3 ≈ 1,83`. Önce `0, 1, 2` yüklenir; tahminler `0 → 0` (tuzak: bir daha gelmeyecek ama hemen gelecek deniyor), `1 → 500`, `2 → 400`. Ardından `3, 1, 2` gelir. Adım 4 ve 5'te zincirin boyunun nasıl `1 → 2` olup `H_3 = 1,83`'ü aştığına dikkat edin:
 
 :::stepper marker
 refs: 0, 1, 2, 3, 1, 2
@@ -51,21 +57,69 @@ frames: 3
 
 ## Zincir takibini ve seçimi yazın
 
-`marker()`'da evre sıfırlama ve işaretler hazır. `else:` (predictive) bloğunda hem zincir takibini hem kurban seçimini siz yazın (şimdilik Blind Oracle gibi bütün önbellekten seçiyor):
+> **Not:** Kullanacağınız iki kısa Python ifadesi:
+> - **`max(unmarked, key=lambda q: pred[q])`** → `unmarked` listesindeki her sayfa `q` için `pred[q]` değerine bakar ve tahmini **en büyük** (en uzak) olan sayfayı döndürür.
+> - **`chain_of.get(z, z)`** → `z` sayfası bir zincirin temsilcisiyse o zincirin kimliğini (`c_id`), değilse kendi adını döndürür.
 
-1. **Temiz sayfa (`z not in stale`):** `z`'nin kendisiyle yeni bir zincir kimliği (`c_id`) başlatın ve `chain_len` sözlüğünde boyunu `1` yapın.
-2. **Bayat sayfa (`z in stale`):** `chain_of` sözlüğünden bu sayfanın ait olduğu zinciri bulun (yoksa kendisini alın) ve `chain_len` içindeki boyunu `1` artırın (yoksa `0`'dan başlayarak).
-3. **Seçim:** `chain_len[c_id] <= Hk` ise `unmarked` içinden tahmini (`pred[q]`) en büyük olanı (`max` + `key`), değilse `rng.choice(unmarked)` seçin.
-4. Çıkarılan `e` sayfasını `chain_of` sözlüğünde bu zincirin yeni temsilcisi olarak kaydedin.
+`marker()` en üstte duruyor; evre sıfırlama ve işaretleme hazır. `opt()` ve `next_arrivals()` en altta. `else:` (predictive) bloğunun içinde şimdilik Blind Oracle gibi davranan tek satırı silip şu dört adımı yazın:
 
-`ornekler.py` üç durumu birden sınar: tek yanlış tahminli klasik örnek (`k = 2`), kusursuz tahminli çalışma (`k = 5`, tutarlılık) ve düşmanca kötü tahminli çalışma (`k = 5`, `H_k` sınırıyla rastgeleliğe dönüş).
+1. **Temiz sayfa (`z not in stale`):** `c_id = z` ile yeni zincir başlatın, `chain_len[c_id] = 1` yapın.
+2. **Bayat sayfa (`z in stale`):** `c_id = chain_of.get(z, z)` ile zinciri bulun ve `chain_len[c_id] = chain_len.get(c_id, 0) + 1` ile boyunu `1` uzatın.
+3. **Seçim (yalnız `unmarked` içinden!):** `chain_len[c_id] <= Hk` ise `max(unmarked, key=lambda q: pred[q])`, değilse `rng.choice(unmarked)`.
+4. Çıkarılan `e` sayfasını bu zincirin yeni temsilcisi yapın: `chain_of[e] = c_id`.
+
+`ornekler.py` üç durumu birden sınar: tek yanlış tahmin (`k = 2`), kusursuz tahmin (`k = 5`, tutarlılık) ve düşmanca kötü tahmin (`k = 5`, `H_k` ile rastgeleliğe dönüş).
 
 :::terminal data-title="Predictive Marker" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 marker() işlevinde Predictive Marker'ın zincir takibini ve kurban seçimini yazın: temiz sayfada yeni zincir başlatın, bayat sayfada zinciri uzatın; boy H_k'yi geçmediyse tahmine göre, geçtiyse rastgele işaretsiz bir sayfa çıkarın.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math, random
+import math
+import random
 
+
+def marker(refs, k, predictions=None, mode='random', seed=1):
+    rng = random.Random(seed)
+    Hk = sum(1 / j for j in range(1, k + 1))   # rastgeleliğe dönüş eşiği (1 + 1/2 + ... + 1/k)
+    cache = set()        # önbellekteki sayfalar
+    marked = set()       # bu evrede kullanılan (korunan) sayfalar
+    stale = set()        # önceki evrede önbellekte olan sayfalar
+    pred = {}            # sayfa -> tahmin edilen sonraki geliş zamanı
+    chain_len = {}       # zincir kimliği -> o zincirin uzunluğu
+    chain_of = {}        # çıkarılan sayfa -> ait olduğu zincir kimliği
+    faults = 0           # toplam sayfa hatası
+
+    for i, z in enumerate(refs):
+        if predictions is not None:
+            pred[z] = predictions[i]
+        if z in cache:
+            marked.add(z)
+            continue
+        faults += 1
+        if len(cache) < k:
+            cache.add(z)
+            marked.add(z)
+            continue
+        if mode == 'blind':
+            e = max(sorted(cache), key=lambda q: pred[q])
+        else:
+            # Hazır: bütün sayfalar işaretliyse yeni evre başlat
+            if len(marked) == k:
+                marked, stale, chain_len, chain_of = (set(), set(cache), {}, {})
+            unmarked = sorted(cache - marked)
+            if mode == 'random':
+                e = rng.choice(unmarked)
+            else:
+                # TODO: temiz sayfada yeni zincir başlat, bayat sayfada zinciri uzat;
+                # zincir boyu <= Hk ise unmarked'dan tahmini en uzak olanı, değilse rastgele birini çıkar;
+                # chain_of[e] = c_id ile zincirin temsilcisini güncelle. Şimdilik Blind Oracle gibi davranıyor:
+                e = max(sorted(cache), key=lambda q: pred[q])
+        cache.discard(e)
+        cache.add(z)
+        marked.add(z)
+    return faults
+
+
+# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def opt(refs, frames):
     cache, faults = (set(), 0)
@@ -82,42 +136,6 @@ def opt(refs, frames):
                 return math.inf
             cache.discard(max(sorted(cache), key=next_use))
         cache.add(p)
-    return faults
-
-
-def marker(refs, k, predictions=None, mode='random', seed=1):
-    rng = random.Random(seed)
-    Hk = sum((1 / j for j in range(1, k + 1)))
-    cache, marked, stale = (set(), set(), set())
-    pred, chain_len, chain_of = ({}, {}, {})
-    faults = 0
-    for i, z in enumerate(refs):
-        if predictions is not None:
-            pred[z] = predictions[i]
-        if z in cache:
-            marked.add(z)
-            continue
-        faults += 1
-        if len(cache) < k:
-            cache.add(z)
-            marked.add(z)
-            continue
-        if mode == 'blind':
-            e = max(sorted(cache), key=lambda q: pred[q])
-        else:
-            if len(marked) == k:
-                marked, stale, chain_len, chain_of = (set(), set(cache), {}, {})
-            unmarked = sorted(cache - marked)
-            if mode == 'random':
-                e = rng.choice(unmarked)
-            else:
-                # TODO: temiz sayfada yeni zincir başlat, bayat sayfada zinciri uzat;
-                # zincir boyu <= Hk ise unmarked'dan tahmini en uzak olanı, değilse rastgele birini çıkar;
-                # chain_of[e] = c_id ile zincirin temsilcisini güncelle. Şimdilik Blind Oracle gibi davranıyor:
-                e = max(sorted(cache), key=lambda q: pred[q])
-        cache.discard(e)
-        cache.add(z)
-        marked.add(z)
     return faults
 
 
@@ -179,31 +197,31 @@ chain_of[e] = c_id
 
 ## Ne gördünüz
 
-- **Tek yanlış tahmin (`k = 2`):** Blind Oracle 403 hata yaparken OPT 3, Predictive Marker 4 hata yapar. İşaretli sayfanın o evrede çıkarılmaması a'nın sonsuza kadar kalmasını önler.
-- **Doğru tahmin (`k = 5`):** Tahminler kusursuzken Predictive Marker OPT'yi yakalar (45 hata); rastgele seçen klasik Marker 93 hata yapar.
-- **Kötü tahmin (`k = 5`):** `H_5 ≈ 2,28` sınırı konmadan hep işaretsizlerden tahmine göre seçilirse 205 hata çıkar. Zincir uzayınca rastgeleliğe geçmek hatayı 156'ya çeker.
+- **Tek yanlış tahmin (`k = 2`):** Blind Oracle `403` hata yaparken OPT `3`, Predictive Marker `4` hata yapar. İşaretli sayfanın o evrede çıkarılmaması `a`'nın sonsuza kadar kalmasını önler.
+- **Doğru tahmin (`k = 5`):** Tahminler kusursuzken Predictive Marker OPT'yi yakalar (`45` hata); rastgele seçen klasik Marker `93` hata yapar.
+- **Kötü tahmin (`k = 5`):** `H_5 ≈ 2,28` sınırı konmadan hep işaretsizlerden tahmine göre seçilirse `205` hata çıkar. Zincir uzayınca rastgeleliğe geçmek hatayı `156`'ya çeker.
 
 ## Kanıtlanan sınırlar
 
 Makaleden (η tahminlerin toplam mutlak hatası, OPT en iyi hata sayısı, k çerçeve):
 
-- Tahminler kusursuzsa Predictive Marker'ın oranı 2'dir.
-- ℓ1 hatası için oran en çok min(2 + 2√(4·η/OPT + 1), 4H_k)'dir.
-- Yani tahmin kötüleştikçe oran yavaşça artar ama hiçbir zaman 4H_k'yi geçmez. Klasik Marker'ın oranı 2H_k − 1'dir.
+- Tahminler kusursuzsa Predictive Marker'ın oranı `2`'dir.
+- ℓ1 hatası için oran en çok `min(2 + 2√(4·η/OPT + 1), 4H_k)`'dir.
+- Yani tahmin kötüleştikçe oran yavaşça artar ama hiçbir zaman `4H_k`'yi geçmez. Klasik Marker'ın oranı `2H_k − 1`'dir.
 
-Yeni çalışmalar bu dengeyi iyileştirir. Örneğin Guard, kusursuz tahminde 1 oranını koruyup en kötü durumu 2H_(k−1) + 2'ye bağlayan bir çerçeve önerir.[2]
+Yeni çalışmalar bu dengeyi iyileştirir. Örneğin Guard, kusursuz tahminde `1` oranını koruyup en kötü durumu `2H_(k−1) + 2`'ye bağlayan bir çerçeve önerir.[2]
 
 ## Deneylerde
 
-Makalenin deneyleri BrightKite ve CitiBike verileri üzerindedir. Tahmin modeli olarak yayımlanmış bir tekrar tüketim modeli (PLECO) kullanılır. BrightKite'ta oranlar: Blind Oracle 2,049; LRU 1,280; Marker 1,310; Predictive Marker 1,266. Makale bu deneylerde rastgeleliğe geçişi kapattığını ayrıca belirtir.
+Makalenin deneyleri BrightKite ve CitiBike verileri üzerindedir. Tahmin modeli olarak yayımlanmış bir tekrar tüketim modeli (PLECO) kullanılır. BrightKite'ta oranlar: Blind Oracle `2,049`; LRU `1,280`; Marker `1,310`; Predictive Marker `1,266`. Makale bu deneylerde rastgeleliğe geçişi kapattığını ayrıca belirtir.
 
-Rastgele gürültüyle yaptığımız bir deneme de bir şey gösterdi. Zipf'e benzer bir iş yükünde tahminlere bağımsız gürültü eklediğimizde Blind Oracle'ın ortalaması Predictive Marker'dan iyi kaldı: σ = 0'da 1,00'e karşı 1,44, σ = 10'da 1,34'e karşı 1,60. Predictive Marker'ın değeri ortalamada değil garantide: yukarıdaki örnek gibi bir dizide çökmez.
+Rastgele gürültüyle yaptığımız bir deneme de bir şey gösterdi. Zipf'e benzer bir iş yükünde tahminlere bağımsız gürültü eklediğimizde Blind Oracle'ın ortalaması Predictive Marker'dan iyi kaldı: `σ = 0`'da `1,00`'e karşı `1,44`, `σ = 10`'da `1,34`'e karşı `1,60`. Predictive Marker'ın değeri ortalamada değil garantide: yukarıdaki örnek gibi bir dizide çökmez.
 
 ## Ne öğrendiniz
 
 - Tahmine körü körüne uymak, tek bir yanlış tahminde sınırsız kötü olabilir.
-- Predictive Marker tahmini yalnız işaretsiz sayfalar arasında ve sınırlı bir zincir boyunca kullanır.
-- Öğrenme destekli algoritmalar iki ölçüyle değerlendirilir: tahmin kusursuzken oran (tutarlılık) ve tahmin ne kadar kötü olursa olsun oran (sağlamlık).
+- Predictive Marker tahmini yalnız işaretsiz sayfalar arasında ve domino zinciri `H_k`'yi geçmediği sürece kullanır; geçince rastgeleliğe döner.
+- Öğrenme destekli algoritmalar iki ölçüyle değerlendirilir: tahmin kusursuzken oran (**tutarlılık**) ve tahmin ne kadar kötü olursa olsun oran (**sağlamlık**).
 
 ## Kaynaklar
 

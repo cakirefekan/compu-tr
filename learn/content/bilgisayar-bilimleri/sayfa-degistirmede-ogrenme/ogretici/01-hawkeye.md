@@ -3,24 +3,48 @@ title: Belady'yi taklit etmek, Hawkeye
 summary: Geçmişte OPT ne yapardı diye hesaplayıp, sayfayı isteyen komuttan bunu öğrenen bir önbellek: bir kez kullanılıp geçen sayfaları tanıyıp sık kümeyi koruyun.
 time: 30 dk
 ---
-OPT geleceği bilmeyi ister. Jain ve Lin'in Hawkeye'ı bunu tersinden kurar: geçmiş başvurular için OPT'nin ne yapacağı, sayfa yeniden kullanıldığı anda hesaplanabilir. Hawkeye bu "geçmişteki OPT kararlarından" bir öngörücü eğitir ve yeni sayfanın tutulmaya değer olup olmadığını onunla tahmin eder.[1]
+## Geleceği göremeyiz ama geçmişe not verebiliriz
 
-## Üç parça
+OPT'nin mükemmel olduğunu biliyoruz ama bir sorunu var: *geleceği bilmeyi* ister. Jain ve Lin'in 2016'da önerdiği **Hawkeye** parlak bir ters dönüş yapar:
 
-Hawkeye üç parçadan oluşur:
+> Bir sayfa **tekrar istendiği anda**, geçmişte onun iki gelişi arasında OPT'nin o sayfayı tutup tutmayacağını artık *kesin olarak* hesaplayabiliriz!
 
-- **OPTgen:** geçmişte, önbelleğin 8 katı uzunluğunda bir pencere tutar. Bir sayfa yeniden istenince, onun önceki kullanımından bu yana geçen sürenin her anında önbellekte kaç sayfanın "yaşadığına" bakar. Hiçbir anda önbellek dolu değilse OPT bu sayfayı tutardı: **OPT isabeti**. Dolu bir an varsa OPT onu tutamazdı: **ıska**.
-- **Öngörücü:** sayfayı isteyen komutun (işlemcide yükleme komutunun adresi, PC) 3 bitlik bir sayacıdır. OPT isabetinde son komut olumlu, ıskada olumsuz eğitilir. Sayacın en yüksek biti 1 ise o komutun sayfaları **dost**, değilse **düşman** sayılır.
-- **Değiştirme (RRIP):** her satırın 0 ile 7 arasında bir yaşı vardır.
-  - Düşman sayfa 7 yaşıyla girer: ilk çıkacaklardandır.
-  - Dost sayfa 0 yaşıyla girer ve öteki dost satırlar bir yaşlanır.
-  - Çıkarılacak sayfa önce 7 yaşındakilerden, yoksa en yaşlı dosttan seçilir.
+Yani Hawkeye geleceği tahmin etmeye çalışmak yerine, **geçmişe bakarak bir cevap anahtarı** (eğitim etiketi) üretir. Sonra da şunu öğrenir: *"Bu sayfayı isteyen kod satırı (komut) genellikle tutulmaya değer sayfalar mı getiriyor, yoksa tek seferlik çöp mü?"*
 
-Makaleye göre aynı komuttan gelen yüklemeler OPT altında büyük ölçüde aynı davranır: SPEC2006'da bu oran ortalama %90,4'tür. Hawkeye'ın komuta bakmasının nedeni budur.
+## Önce zihin modeli: üç basit parça
+
+### 1. OPTgen ve `occ` (doluluk zaman çizelgesi)
+
+Hawkeye geçmişte önbelleğin `8` katı uzunluğunda bir zaman şeridi tutar: **`occ`**. Bu diziyi bir **sinema salonu rezervasyon defteri** gibi düşünün:
+
+- `occ[j]`, geçmişteki **`j` anında** OPT'nin tutmaya söz verdiği sayfa sayısını tutar (`0` ile `c` arasında).
+- Yeni bir zaman adımı geldiğinde `occ`'nin sonuna `0` eklenir (pencere `W = 8 * c`'yi aşarsa en eski kayıt soldan silinir).
+- Şimdi bir `x` sayfası **tekrar istendiğinde** (önceki gelişi `t0`, şimdiki an `t`), `t0` ile `t - 1` arasındaki her ana bakarız:
+  - **Hiçbir anda salon dolmamışsa** (hepsi `< c`): OPT `x`'i o süre boyunca bellekte tutabilirdi! Bu bir **OPT isabeti**dir. `t0..t-1` aralığındaki her `occ[j]` değerini `1` artırırız (artık o koltuk `x` için ayrılmıştır).
+  - **En az bir anda salon zaten doluysa** (`occ[j] == c`): OPT `x`'i tutamazdı! Bu bir **OPT ıskası**dır; `occ`'ye dokunmayız.
+
+**`start = len(occ) - 1 - (t - t0)` ne demek?** `occ` kayan bir pencere olduğu için dizinin *son elemanı* (`len(occ) - 1`) şimdiki an `t`'ye karşılık gelir. `t - t0` adım sola gidersek önceki kullanım `t0`'ın `occ` içindeki indeksini buluruz. `start < 0` ise `t0` pencereden çoktan çıkmış demektir.
+
+### 2. Öngörücü (komut başına `0..7` güven sayacı)
+
+Aynı döngüdeki komutlar genellikle tekrar eden sayfalar, tarama yapan komutlar ise tek seferlik sayfalar getirir (SPEC2006'da aynı komutun OPT kararı ortalama **%90,4** oranında tutarlıdır). Hawkeye bu yüzden her **komut (`pc`)** için `0..7` arası bir sayaç tutar; herkes **`4`** ile (nötr sınırda) başlar:
+
+- **`4, 5, 6, 7` → dost (*friendly*):** Bu komutun sayfalarını saklamaya değer.
+- **`0, 1, 2, 3` → düşman (*averse*):** Bu komutun sayfalarını ilk fırsatta at.
+
+`x` yeniden kullanıldığında ödülü ya da cezayı **`pc0`'a** (o sayfayı en son getirmiş olan komuta) yazarız: OPT isabeti `+1` (en çok `7`), OPT ıskası `-1` (en az `0`).
+
+### 3. Yerleştirme ve çıkarma (RRIP, `0..7` yaş)
+
+Bellekteki her sayfanın `0` (çok genç) ile `7` (kovulmaya hazır) arasında bir yaşı vardır:
+
+- **Düşman** sayfa **`7` yaşıyla** girer → ilk kurban olur.
+- **Dost** sayfa **`0` yaşıyla** girer; öteki dost sayfalar bir yaşlanır.
+- Yer gerekince önce `7` yaşlılardan biri atılır; hiç `7` yoksa en yaşlı dost seçilir. *(Bu bölüm kodda hazır.)*
 
 ## OPTgen'i elle takip
 
-`c = 2` çerçeveli küçük bir önbellekte `1, 2, 9, 1, 2, 8, 9, 1` dizisini izleyelim (`1, 2`'yi komut `1`; `9, 8`'i komut `2` istiyor; sayaçlar `4`'ten başlar):
+`c = 2` çerçeveli küçük bir önbellekte `1, 2, 9, 1, 2, 8, 9, 1` dizisini izleyelim. Komut `1` sıcak `1, 2` sayfalarını, komut `2` ise arada geçen `9, 8` sayfalarını istiyor; tüm sayaçlar **`4`** ile başlıyor. Adım adım ilerlerken özellikle `t = 3, 4` ve `t = 6`'da `occ` çubuklarının nasıl değiştiğine bakın:
 
 :::stepper hawkeye
 refs: 1, 2, 9, 1, 2, 8, 9, 1
@@ -41,25 +65,75 @@ frames: 2
 
 İki kritik ana dikkat edin:
 
-- **`t = 3, 4`:** `t0..t-1` aralığındaki doluluklar hep `c = 2`'den küçüktür; OPT o sayfayı tutabilirdi, bu yüzden aralıktaki `occ` değerleri bir artırılır ve `pc0` sayacı yukarı eğitilir.
-- **`t = 6`:** `9`'un önceki gelişinden bu yana `occ[2] = 2` (ve `occ[1]`) dolmuştur; OPT onu tutamazdı, bu yüzden `occ` değiştirilmez ve `pc0 = 2`'nin sayacı `4`'ün altına (`3`: düşman) iner.
+- **`t = 3, 4`:** `t0..t-1` aralığındaki doluluklar hep `c = 2`'den küçüktür; OPT o sayfayı tutabilirdi, bu yüzden aralıktaki `occ` değerleri `1` artırılır ve `pc0` sayacı yukarı eğitilir.
+- **`t = 6`:** `9`'un önceki gelişinden bu yana `occ[2] = 2` (ve `occ[1]`) dolmuştur; OPT onu tutamazdı, bu yüzden `occ` değiştirilmez ve `pc0 = 2`'nin sayacı `4`'ün altına (**`3`: düşman**) iner.
 
 ## OPTgen ve eğitimi yazın
 
-`hawkeye()`'da pencere ve RRIP değiştirme kısmı hazır. `occ`'nin sonu şimdiki zaman `t`'yi temsil ettiği için `t - t0` adım geri giderek `t0` anının dizideki yeri (`start`) bulunur. `if start >= 0:` bloğunun içini siz yazın (`pc0` sayfayı en son isteyen komuttur; `counter`'da yoksa başlangıç değeri `4`):
+> **Not:** Burada kullanacağınız iki kısa Python özelliği:
+> - **`all(occ[j] < c for j in range(start, len(occ) - 1))`** → aralıktaki **bütün** doluluklar `c`'den küçükse `True`, en az biri doluysa `False` döner.
+> - **`counter.get(pc0, 4)`** → `pc0` sözlükte varsa değerini, henüz hiç görülmemişse varsayılan **`4`** değerini verir.
+
+`hawkeye()` en üstte duruyor; RRIP değiştirme bölümü hazır, `lru()` ve `opt()` en altta. `if start >= 0:` bloğunun içini siz yazın:
 
 1. `range(start, len(occ) - 1)` aralığındaki bütün `occ[j]` değerlerinin `c`'den küçük olup olmadığına bakın (`all`).
-2. **OPT isabeti (hepsi `< c`):** aynı aralıktaki her `occ[j]` değerini `1` artırın ve `pc0`'ın sayacını `1` artırın (üst sınır `7`).
-3. **OPT ıskası (en az biri dolu):** `occ`'ye dokunmayın; `pc0`'ın sayacını `1` azaltın (alt sınır `0`).
+2. **OPT isabeti (hepsi `< c`):** aynı aralıktaki her `occ[j]` değerini `1` artırın ve `counter[pc0]`'ı `1` artırın (üst sınır `7`: `min(7, ...)`).
+3. **OPT ıskası (en az biri dolu):** `occ`'ye dokunmayın; `counter[pc0]`'ı `1` azaltın (alt sınır `0`: `max(0, ...)`).
 
-İş yükü: komut 1 altı sayfalık bir döngüyü okur; her okumasının ardından komut 2 önbelleğe sığmayan on altı sayfalık bir döngüden iki sayfa getirir. Önbellek 8 çerçeve.
+İş yükü (`c = 8` çerçeve): komut `1`, `6` sayfalık bir döngüyü okur; her okumasının ardından komut `2`, önbelleğe sığmayan `16` sayfalık bir döngüden iki sayfa getirir.
 
 :::terminal data-title="Hawkeye" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 hawkeye() işlevinde OPTgen denetimini ve öngörücü eğitimini yazın: aralıktaki doluluklar c'den küçükse occ'yi artırıp pc0 sayacını +1, değilse -1 eğitin.
 ```python sayfa.py
 from collections import OrderedDict, deque
-import math, random
+import math
 
+
+def hawkeye(refs, pcs, c, trace=None):
+    W = 8 * c                # geçmiş pencere uzunluğu (önbelleğin 8 katı)
+    occ = deque()            # doluluk zaman çizelgesi (rezervasyon defteri)
+    last = {}                # sayfa -> (son geliş zamanı t0, son isteyen komut pc0)
+    counter = {}             # komut (pc) -> 0..7 güven sayacı (başlangıç 4)
+    cache = OrderedDict()    # önbellek: sayfa -> [RRIP yaşı 0..7, pc]
+    faults = 0               # toplam sayfa hatası
+
+    for t, (x, pc) in enumerate(zip(refs, pcs)):
+        occ.append(0)
+        if len(occ) > W:
+            occ.popleft()
+        if x in last:
+            t0, pc0 = last[x]
+            start = len(occ) - 1 - (t - t0)
+            if start >= 0:
+                # TODO: OPTgen aralığı (start..len(occ)-1) hep c'den küçükse occ'yi artır ve pc0 sayacını +1 eğit;
+                # değilse pc0 sayacını -1 eğit (0..7 arası, başlangıç 4)
+                pass
+        last[x] = (t, pc)
+
+        # Hazır: RRIP yerleştirme ve çıkarma (düşman -> yaş 7, dost -> yaş 0)
+        friendly = counter.get(pc, 4) >= 4
+        if x in cache:
+            cache[x] = [0 if friendly else 7, pc]
+        else:
+            faults += 1
+            if len(cache) == c:
+                victim = next((k for k, v in cache.items() if v[0] == 7), None)
+                if victim is None:
+                    victim = max(cache, key=lambda k: cache[k][0])
+                    vpc = cache[victim][1]
+                    counter[vpc] = max(0, counter.get(vpc, 4) - 1)
+                del cache[victim]
+            if friendly:
+                for v in cache.values():
+                    if v[0] < 6:
+                        v[0] += 1
+            cache[x] = [0 if friendly else 7, pc]
+        if trace is not None:
+            trace.append(dict(counter))
+    return faults
+
+
+# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -90,58 +164,18 @@ def opt(refs, frames):
             cache.discard(max(sorted(cache), key=next_use))
         cache.add(p)
     return faults
-
-
-def hawkeye(refs, pcs, c, trace=None):
-    W = 8 * c
-    occ = deque()
-    last = {}
-    counter = {}
-    cache = OrderedDict()
-    faults = 0
-    for t, (x, pc) in enumerate(zip(refs, pcs)):
-        occ.append(0)
-        if len(occ) > W:
-            occ.popleft()
-        if x in last:
-            t0, pc0 = last[x]
-            start = len(occ) - 1 - (t - t0)
-            if start >= 0:
-                # TODO: OPTgen aralığı (start..len(occ)-1) hep c'den küçükse occ'yi artır ve pc0 sayacını +1 eğit;
-                # değilse pc0 sayacını -1 eğit (0..7 arası, başlangıç 4)
-                pass
-        last[x] = (t, pc)
-        friendly = counter.get(pc, 4) >= 4
-        if x in cache:
-            cache[x] = [0 if friendly else 7, pc]
-        else:
-            faults += 1
-            if len(cache) == c:
-                victim = next((k for k, v in cache.items() if v[0] == 7), None)
-                if victim is None:
-                    victim = max(cache, key=lambda k: cache[k][0])
-                    vpc = cache[victim][1]
-                    counter[vpc] = max(0, counter.get(vpc, 4) - 1)
-                del cache[victim]
-            if friendly:
-                for v in cache.values():
-                    if v[0] < 6:
-                        v[0] += 1
-            cache[x] = [0 if friendly else 7, pc]
-        if trace is not None:
-            trace.append(dict(counter))
-    return faults
 ```
 ```python ornekler.py
 from sayfa import lru, opt, hawkeye
 
 refs, pcs = [], []
 for i in range(600):
-    refs.append(i % 6 + 1)          # komut 1: altı sayfalık bir döngü
+    refs.append(i % 6 + 1)                     # komut 1: 6 sayfalık sıcak döngü
     pcs.append(1)
     for k in range(2):
-        refs.append(100 + (2 * i + k) % 16)  # komut 2: sığmayan on altı sayfalık döngü
+        refs.append(100 + (2 * i + k) % 16)    # komut 2: önbelleğe sığmayan 16 sayfalık döngü
         pcs.append(2)
+
 print(f"LRU {lru(refs, 8)}, Hawkeye {hawkeye(refs, pcs, 8)}, OPT {opt(refs, 8)}")
 ```
 ```expect
@@ -153,7 +187,7 @@ LRU 1800, Hawkeye 1212, OPT 1127
 :::
 
 :::hint İpucu 2
-İsabet dalında aynı `range(...)` üzerinde her `occ[j]`'yi `1` artırın ve `counter[pc0]`'ı `min(7, counter.get(pc0, 4) + 1)` yapın. `else:` dalında `occ`'ye dokunmadan `max(0, counter.get(pc0, 4) - 1)` yapın.
+İsabet dalında aynı `range(...)` üzerinde her `occ[j]`'yi `1` artırın ve `counter[pc0] = min(7, counter.get(pc0, 4) + 1)` yapın. `else:` dalında `occ`'ye dokunmadan `counter[pc0] = max(0, counter.get(pc0, 4) - 1)` yapın.
 :::
 
 :::hint Çözüm
@@ -178,10 +212,10 @@ else:
 | Hawkeye | 1212 |
 | OPT | 1127 |
 
-- Döngü ve araya giren sayfalar birlikte 8 çerçeveye sığmadığı için LRU ve ARC her başvuruda hata yapar (1800).
-- OPTgen eğitimi olmadan yalnız çıkarma sırasındaki azaltma çalışır; iki komutun da sayacı 0'a (düşman / RRIP 7) iner ve Hawkeye onları ayırt edemez (1793 hata).
-- Yalnız OPT isabeti yazılırsa komut 2'nin sığmayan döngüsü ıska eğitimi almaz (1332 hata).
-- İki dal birlikte yazılınca komut 1 OPT isabetleri alıp dost kalır (sayaç 7), komut 2'nin sayfaları OPT ıskalarıyla düşman olur (sayaç 0); Hawkeye 1212 hataya iner. OPT ikinci döngünün bir bölümünü de tutarak 1127 hata yapar.
+- Döngü ve araya giren sayfalar birlikte 8 çerçeveye sığmadığı için LRU ve ARC her başvuruda hata yapar (`1800`).
+- OPTgen eğitimi olmadan yalnız çıkarma sırasındaki azaltma çalışır; iki komutun da sayacı `0`'a (düşman / RRIP `7`) iner ve Hawkeye onları ayırt edemez (`1793` hata).
+- Yalnız OPT isabeti yazılırsa komut `2`'nin sığmayan döngüsü ıska eğitimi almaz (`1332` hata).
+- İki dal birlikte yazılınca komut `1` OPT isabetleri alıp dost kalır (sayaç `7`), komut `2`'nin sayfaları OPT ıskalarıyla düşman olur (sayaç `0`); Hawkeye `1212` hataya iner. OPT ikinci döngünün bir bölümünü de tutarak `1127` hata yapar.
 
 Makalenin kendi sonuçları SPEC2006 üzerindedir: tek çekirdekte LRU'ya göre ıska %17,0 azalır ve %8,4 hızlanma elde edilir. OPTgen, OPT'nin geçmiş kararlarını %99 doğrulukla kurar; öngörücü OPT'nin gelecek kararlarını %81 doğrulukla tahmin eder.
 
@@ -199,9 +233,9 @@ Aynı ekibin Mockingjay'i (2022), ikili "dost/düşman" kararının yerine her s
 
 ## Ne öğrendiniz
 
-- OPT'nin geçmişteki kararı, sayfa yeniden kullanıldığında hesaplanabilir; bu bir öğrenme etiketidir.
-- Hawkeye bu etiketlerden, sayfayı isteyen komut başına bir sayaç öğrenir.
-- Dost ve düşman tahmini, satırın hangi yaşla gireceğini belirler; düşmanlar önce çıkar.
+- OPT'nin geçmişteki kararı, sayfa yeniden kullanıldığında `occ` (doluluk zaman çizelgesi) ile hesaplanabilir; bu bir öğrenme etiketidir.
+- Hawkeye bu etiketlerden, sayfayı isteyen komut (`pc`) başına bir `0..7` sayacı öğrenir.
+- Dost (`≥ 4`) ve düşman (`< 4`) tahmini, satırın hangi yaşla gireceğini belirler; düşmanlar önce çıkar.
 
 ## Kaynaklar
 

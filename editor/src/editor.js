@@ -3,7 +3,7 @@
 // (completions.js), search, and Esc-then-Tab to leave the editor. Built into vendor/editor/editor.js
 // (see ../README.md).
 import { EditorState, Compartment, Prec } from "@codemirror/state";
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars, rectangularSelection } from "@codemirror/view";
+import { EditorView, hoverTooltip, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars, rectangularSelection } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { indentOnInput, bracketMatching, foldGutter, foldKeymap, syntaxHighlighting, syntaxTree, ensureSyntaxTree, indentUnit, language } from "@codemirror/language";
 import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
@@ -88,6 +88,9 @@ const theme = EditorView.theme({
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "var(--ed-sel) !important" },
   ".cm-tooltip": { backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)", border: "1px solid var(--ed-line)" },
   ".cm-tooltip-lint": { maxWidth: "36rem", whiteSpace: "pre-wrap" },
+  ".cm-py-doc": { whiteSpace: "pre-wrap", maxHeight: "18rem", overflowY: "auto", fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace", fontSize: "12px", lineHeight: "1.45" },
+  ".cm-tooltip.cm-completionInfo": { maxWidth: "44rem" },
+  ".cm-tooltip-hover .cm-py-doc": { maxWidth: "44rem", padding: "6px 9px" },
   ".cm-panels": { backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)" },
 });
 
@@ -98,8 +101,64 @@ const indentExt = (i) => (i === "tab" ? [indentUnit.of("\t"), EditorState.tabSiz
 // their own completion (tags and attributes, CSS properties, JavaScript names), folding. Their support is a
 // chunk of its own (web-langs.js), loaded when the first such file opens: a Java or C student never loads it.
 const WEB_NAMES = ["py", "html", "css", "js", "ts", "json", "md", "xml", "yaml"];
-let WEB = null, webLoading = null;
-const loadWeb = () => (webLoading ||= import("./web-langs.js").then((m) => { WEB = m.WEB; return WEB; }));
+let WEB = null, webLoading = null, pyFallback = null;
+const loadWeb = () => (webLoading ||= import("./web-langs.js").then((m) => { WEB = m.WEB; pyFallback = m.pyFallback; return WEB; }));
+
+// Python: completion from Python itself (opts.complete: jedi for a script, the notebook's kernel for a
+// cell), asked when a word starts, after a dot, or with Ctrl+Space; while the reader goes on typing the
+// same word the list is filtered here. When Python has nothing to give (it loads, or runs a program) the
+// names of the file, the built-ins and the keywords (pyFallback).
+const PY_TYPES = { module: "namespace", class: "class", function: "function", instance: "variable", statement: "variable",
+  param: "variable", keyword: "keyword", property: "property", path: "text", magic: "keyword" };
+const PY_WORD = /[\w\u00a1-\uffff]*$/;
+function pyDoc(text) {
+  const box = document.createElement("div");
+  box.className = "cm-py-doc";
+  box.textContent = text;
+  return box;
+}
+// Python: what the name under the pointer is (opts.hover: its signature or type, and its documentation)
+function pyHover(hover) {
+  return hoverTooltip(async (view, pos, side) => {
+    const line = view.state.doc.lineAt(pos), text = line.text, at = pos - line.from;
+    const word = /[\w\u00a1-\uffff]/;
+    let a = at, b = at;
+    while (a > 0 && word.test(text[a - 1])) a--;
+    while (b < text.length && word.test(text[b])) b++;
+    if (a === b || (a === at && side < 0) || (b === at && side > 0) || /^\d/.test(text.slice(a, b))) return null;
+    const name = syntaxTree(view.state).resolveInner(line.from + a, 1).name;
+    if (name === "Comment" || name === "String" || name === "FormatString") return null;
+    let info = null;
+    try { info = await hover(view.state.doc.toString(), line.from + a); } catch { info = null; }
+    if (!info) return null;
+    return { pos: line.from + a, end: line.from + b, above: true, create: () => ({ dom: pyDoc(info) }) };
+  }, { hoverTime: 450 });
+}
+function pyCompletion(complete) {
+  return async (ctx) => {
+    const word = ctx.matchBefore(PY_WORD);
+    const from = word ? word.from : ctx.pos;
+    const before = ctx.state.sliceDoc(from - 1, from);
+    const node = syntaxTree(ctx.state).resolveInner(ctx.pos, -1).name;
+    const quiet = node === "Comment" || node === "String" || node === "FormatString";
+    if (!ctx.explicit && (quiet || (from === ctx.pos && before !== "."))) return null;
+    // a number's decimal point (1.) is no attribute
+    if (!ctx.explicit && from === ctx.pos && /\d/.test(ctx.state.sliceDoc(from - 2, from - 1)) && !/[\w]/.test(ctx.state.sliceDoc(from - 3, from - 2))) return null;
+    const fallback = () => (quiet ? null : pyFallback?.(ctx) ?? null);
+    let r = null;
+    try { r = await complete(ctx.state.doc.toString(), ctx.pos, ctx.explicit); } catch { r = null; }
+    if (ctx.aborted) return null;
+    if (!r || !r.items.length) return fallback();
+    const prefix = ctx.state.sliceDoc(r.start, ctx.pos);
+    const options = r.items.map(([label, type, detail], i) => ({
+      label, type: PY_TYPES[type] || "variable", detail: detail || undefined,
+      boost: label.startsWith("__") ? -2 : label.startsWith("_") ? -1 : 0,
+      info: r.doc ? () => r.doc(i).then((text) => (text ? pyDoc(text) : null)) : undefined,
+    }));
+    // the same list while the word grows; a new one when it shrinks below what was asked for
+    return { from: r.start, options, validFor: (text) => text.startsWith(prefix) && /^[\w\u00a1-\uffff]*$/.test(text.slice(prefix.length)) };
+  };
+}
 // the languages whose parse marks syntax errors (HTML and Markdown are forgiving by design: no marks;
 // Python: its own compiler marks them)
 const MARKS = new Set(["java", "c", "sql", "css", "js", "ts", "json", "xml", "yaml"]);
@@ -110,8 +169,14 @@ export function createEditor(parent, opts = {}) {
   let compilerDiags = [], syntaxDiags = [], timer = null, silent = false;
   // opts.getFiles(): {fileName: text} of all the lab's files (what the other files declare);
   // opts.libraryUrls: {java, c}: the compilers' class library / headers, read for completion
+  // opts.complete(text, pos, explicit) (Python): -> Promise<{start, items: [[label, type, detail]], doc(i)} | null>
+  // opts.hover(text, pos) (Python): -> Promise<text | null>: what the name starting at pos is
+  // opts.readOnly: shown, not edited (a library's source)
   const langExt = (l) => {
     if (WEB_NAMES.includes(l)) {
+      if (WEB && l === "py" && (opts.complete || opts.hover)) return [WEB.py(),
+        ...(opts.hover ? [pyHover(opts.hover)] : []),
+        autocompletion(opts.complete ? { override: [pyCompletion(opts.complete)], activateOnTyping: true, maxRenderedOptions: 80 } : { activateOnTyping: true, maxRenderedOptions: 80 })];
       if (WEB) return [WEB[l](), autocompletion({ activateOnTyping: true, maxRenderedOptions: 80 })];
       // not loaded yet: plain text now, the language once its chunk is here (if the file still has it)
       loadWeb().then(() => { if (lang === l) { view.dispatch({ effects: langConf.reconfigure(langExt(l)) }); schedule(50); } }, () => { });
@@ -147,6 +212,7 @@ export function createEditor(parent, opts = {}) {
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, ...lintKeymap, indentWithTab,
           ...(opts.onFormat ? [{ key: "Shift-Alt-f", run: () => { opts.onFormat(); return true; } }] : [])]),
         langConf.of(langExt(lang)), theme,
+        ...(opts.readOnly ? [EditorState.readOnly.of(true)] : []),
         EditorView.contentAttributes.of({ "aria-label": opts.ariaLabel || "Code editor", spellcheck: "false", autocapitalize: "off", autocorrect: "off" }),
         EditorView.updateListener.of((u) => {
           if (!u.docChanged) return;

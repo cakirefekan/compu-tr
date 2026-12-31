@@ -47,6 +47,7 @@ import { makePageLock } from "/app/page-lock.js";
 import { stripOpenButton } from "/app/embed-strip.js";
 import { packPrograms } from "/app/handoff.js";
 import { animate } from "/app/mark.js";
+import { makeAssist } from "/app/embed-assist.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -179,6 +180,9 @@ async function show(p, saved) {
   if (saved && typeof saved === "object") {
     for (const [path, text] of Object.entries(saved.files || {})) if (path in state.files && !start.hidden.has(path) && typeof text === "string") state.files[path] = text;
     if (saved.active in state.files && !start.hidden.has(saved.active)) active = saved.active;
+    // the reader had worked here (a draft, or before the frame was unloaded): files carried in later
+    // (data-from) do not replace theirs
+    if (saved.touched) touched = true;
   }
   updateOpenLink();
   showTask();
@@ -203,12 +207,15 @@ async function show(p, saved) {
       for (const [path, text] of Object.entries(set)) state.files[path] = text;
       for (const path of del) delete state.files[path];
       state.dirs = [...dirs];
+      // a command changed the code (sed -i, rm, cp): the compiler's marks are checked again
+      if (start.editor && [...Object.keys(set), ...del].some(f => CODE.test(f))) assist.forget();
       // a command changed or removed the file in the editor (sed -i, rm): the editor follows
       const shown = Object.keys(start.files).filter(f => f in state.files && !start.hidden.has(f));
       if (start.editor && (active in set || del.includes(active))) openTab(active in state.files ? active : shown.find(isSource) || shown[0] || null);
       else if (start.editor && del.length) renderTabs();
       clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 300);
       scheduleList();
+      if ([...Object.keys(set), ...del].some(f => f in start.files && !start.hidden.has(f))) saveDraft();
     },
     release: () => start.release || 25,
     t: (k, v) => uiT(k, v),
@@ -221,7 +228,7 @@ async function show(p, saved) {
     setModes: (m) => { state.modes = m; },
     history: false,
     welcome,
-    onStart: () => { if (!used) { used = true; tell({ type: "computr:busy", busy: true }); } },
+    onStart: () => { assist.warm(); if (!used) { used = true; tell({ type: "computr:busy", busy: true }); } },
     onRun: (on) => { running = on; tell({ type: "computr:running", running: on }); if (on) lock.set(false); },
     onCommand: (r) => check(r.output, r.line),
     // inside someone else's page: smaller limits than the IDE's (a fork bomb stays small)
@@ -259,11 +266,12 @@ function offline() {
 $("resetBtn").onclick = () => {
   if (!term) return;
   state = fresh();
+  clearTimeout(draftTimer); tell({ type: "computr:draft", files: null });   // the draft is forgotten
   updateOpenLink();
+  assist.forget();
   if (start.editor) openTab(start.active);
   solved = false; setCheck();
   clearDiff();
-  tell({ type: "computr:draft", files: null });
   term.reset();
   if (start.cmd) term.prefill(start.cmd);
   listSeen = null; renderList();
@@ -275,7 +283,6 @@ let active = null;          // the file in the editor
 let cm = null;              // the code editor (CodeMirror), made for the first .c / .h / .java / .py tab
 let todoCursor = -1;
 let autoJumpedTodo = false;
-let draftTimer = 0;
 function findTodos(text) {
   const out = [];
   const lines = String(text || "").split("\n");
@@ -392,9 +399,13 @@ async function openTab(path, maybeJumpTodo = false) {
         libraryUrls: { c: "/runtime/vendor/xcc/sysroot.bin", java: "/runtime/vendor/teavm/compile-classlib-teavm.bin" },
         labels: { syntax: uiT("syntax"), syntaxSource: uiT("src_syntax"), compilerSource: uiT("src_compiler") },
         ariaLabel: t("editor"),
-        onChange: (value) => { if (active && CODE.test(active)) { state.files[active] = value; edited(); } },
+        // the IDE's help: jedi for Python, the compiler's marks, go to definition (embed-assist.js)
+        complete: assist.complete, hover: assist.hover,
+        onChange: (value) => { if (active && CODE.test(active)) { state.files[active] = value; edited(); assist.edited(active); } },
       });
+      assist.attach($("ed"), () => cm?.view);
     } else if (cm.getValue() !== text) cm.setValue(text, language);
+    assist.shown(path, cm);
     $("ed").hidden = false; $("txt").hidden = true;
   } else {
     if ($("txt").value !== text) $("txt").value = text;
@@ -408,12 +419,24 @@ async function openTab(path, maybeJumpTodo = false) {
 }
 $("txt").addEventListener("input", () => { if (active) { state.files[active] = $("txt").value; edited(); } });
 $("txt").addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "    "); } });
+// the IDE's help while writing; hidden files are read (imports, headers), never opened
+const assist = makeAssist({
+  ui, files: () => state.files, hidden: () => start.hidden, release: () => start.release || 25, active: () => active,
+  open: async (path, line) => {
+    if (path !== active) { await openTab(path); updateOpenLink(); }
+    if (!cm || active !== path) return;
+    const doc = cm.view.state.doc, ln = doc.line(Math.max(1, Math.min(line || 1, doc.lines)));
+    const lead = ln.text.length - ln.text.trimStart().length;
+    cm.view.dispatch({ selection: { anchor: ln.from + lead }, scrollIntoView: true });
+    cm.focus();
+  },
+});
 let touched = false;          // the reader has edited a file here (or run a command: used)
 function edited() {
   touched = true;
   updateTodoBtn();
+  saveDraft();
   clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 500);
-  clearTimeout(draftTimer); draftTimer = setTimeout(() => { if (start) tell({ type: "computr:draft", files: visibleFiles() }); }, 600);
   scheduleList(400);
   $("runBtn").title = t("run_title", { cmd: runCommand() });
 }
@@ -655,6 +678,22 @@ function visibleFiles() {
   for (const [path, text] of Object.entries(state.files)) if (!start.hidden.has(path)) files[path] = text;
   return files;
 }
+// the draft: the page's files with a tab as the reader has them, kept by the page (embed.js) in its
+// browser's localStorage a moment after each change; files: null once they are as the page gave them
+let draftTimer = 0;
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    const files = {};
+    let changed = false;
+    for (const path of Object.keys(start.files)) {
+      if (start.hidden.has(path) || !(path in state.files)) continue;
+      files[path] = state.files[path];
+      if (state.files[path] !== start.files[path]) changed = true;
+    }
+    tell({ type: "computr:draft", files: changed ? files : null, active });
+  }, 500);
+}
 // an earlier step's files (embed.js data-from): this terminal starts with them, if the reader has not
 // worked here yet; they become what Reset brings back
 function takeCarried(files) {
@@ -664,6 +703,7 @@ function takeCarried(files) {
     if (c && typeof text === "string" && !start.hidden.has(c)) start.files[c] = text;
   }
   state = fresh();
+  assist.forget();
   if (start.editor) openTab(active in state.files ? active : start.active);
   updateOpenLink();
   if (term) { term.reset(); if (start.cmd) term.prefill(start.cmd); listSeen = null; renderList(); }

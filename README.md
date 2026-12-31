@@ -23,6 +23,10 @@ public/                 yayımlanan site (statik; Cloudflare Workers static asse
     py-engine.js        Python: hazır bekleyen yorumlayıcı worker'ı, sözdizimi denetimi
     py-worker.js        Python: CPython 3.14 (Pyodide) ile çalıştırma; girdi, dosyalar, asyncio, time.sleep;
                         Jupyter defterlerinin çekirdeği (IPython, hücreler arasında kalır; py-engine.js kernel())
+                        Kod tamamlama: betikte jedi (projenin .py dosyaları, yüklü paketler), defterde IPython'un
+                        tamamlayıcısı (hücrelerin oluşturduğu nesneler; çekirdek yokken ya da meşgulken jedi)
+                        Tanıma gitme ve üzerine gelince açıklama (jedi): projenin dosyaları, kütüphanelerin kaynağı
+                        salt okunur bir sekmede (standart kütüphane, numpy, pandas...)
     stdin-channel.js    konsol girdisi kanalı (SharedArrayBuffer + Atomics.wait)
     vendor/teavm/       OpenJDK 25 javac + TeaVM (Java -> WebAssembly) ve sınıf kütüphanesi
     vendor/pyodide/     Pyodide 314.0.8 (CPython 3.14 ve standart kütüphanesi; npm paketinden değiştirilmeden)
@@ -127,6 +131,17 @@ compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yer
   `ls` onu görmez, kabuk `< veri.txt`'yi programın kendisine açtırır. İçeriği yazdıran bir komuta (`cat`,
   `sort`) ya da `./*`'a izin vermek içeriği gösterir. Yerel deneme: `tests/embed-hidden.html`.
 - Başlıklar `public/_headers`'ta: yalnızca `/embed/` başka sitelerde gösterilebilir.
+- Yazarken IDE'nin yardımı (`public/app/embed-assist.js`, iki gömmede de): her düzenlemeden kısa süre
+  sonra derleyici denetimi ve hata işaretleri (Java, C, Python); Ctrl/Cmd+tık, F3 ya da F12 ile tanıma
+  gitme (gömmenin kendi dosyalarında; gizli bir dosyadaki tanım açılmaz, C'de görünen başlıktaki
+  bildirime gidilir); Python'da jedi ile tamamlama ve fareyle üstüne gelince tanım. Python ve derleyici
+  ilk düzenlemeyle, çalıştırmayla ya da tanıma gitmeyle yüklenir, sayfa açılışında değil. Yerel deneme:
+  `tests/embed-assist.html`.
+- Taslaklar: okurun gömmede yazdığı kod (sekmesi olan dosyalar; gizli dosyalar asla) her düzenlemeden
+  kısa süre sonra çerçeveden `computr:draft` iletisiyle sayfaya gelir; `public/embed.js` onu okurun kendi
+  tarayıcısında, sayfanın localStorage'ında tutar (anahtar: sayfa yolu + bloğun sırası + dosya adları).
+  Sayfa yeniden açılınca geri gelir; "Sıfırla" (Java/C gömmesinde kod değişince görünür) taslağı siler.
+  Taslak `data-from` ile taşınan koda üstün gelir. Hiçbir sunucuya gönderilmez.
 
 Terminal de konabilir (kabuk, coreutils, sed/awk/grep/find, gcc; borular, işler, sinyaller):
 

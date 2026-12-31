@@ -24,6 +24,7 @@ import { makeT as engineT, explainException } from "/runtime/i18n.js";
 import { makePageLock } from "/app/page-lock.js";
 import { stripOpenButton } from "/app/embed-strip.js";
 import { animate } from "/app/mark.js";
+import { makeAssist } from "/app/embed-assist.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -34,10 +35,12 @@ const uiT = makeUiT(ui);
 const E = {
   tr: { output: "Çıktı", open: "{brand}'de aç", open_title: "Bu kodu ide.compu.tr'de açın: kurulum gerektirmeyen, tarayıcıda çalışan Java ve C geliştirme ortamı",
     close: "Konsolu kapat", input: "Program girdisi", input_ph: "Girdiyi yazıp Enter'a basın", compiling: "Derleniyor…", running: "Çalışıyor…", waiting: "Girdi bekleniyor",
-    loading: "Yükleniyor…", empty: "Gösterilecek kod yok.", run_title: "Çalıştır (Ctrl+Enter)", files: "Dosyalar", editor: "Kod düzenleyici" },
+    loading: "Yükleniyor…", empty: "Gösterilecek kod yok.", run_title: "Çalıştır (Ctrl+Enter)", files: "Dosyalar", editor: "Kod düzenleyici",
+    reset: "Sıfırla", reset_title: "Kodu sayfadaki ilk haline döndürün (bu tarayıcıda saklanan taslak silinir)" },
   en: { output: "Output", open: "Open in {brand}", open_title: "Open this code in ide.compu.tr: a Java and C IDE that runs in your browser, with nothing to install",
     close: "Close the console", input: "Program input", input_ph: "Type input and press Enter", compiling: "Compiling…", running: "Running…", waiting: "Waiting for input",
-    loading: "Loading…", empty: "There is no code to show.", run_title: "Run (Ctrl+Enter)", files: "Files", editor: "Code editor" },
+    loading: "Loading…", empty: "There is no code to show.", run_title: "Run (Ctrl+Enter)", files: "Files", editor: "Code editor",
+    reset: "Reset", reset_title: "Bring the code back as the page gave it (the draft kept in this browser is removed)" },
 }[ui];
 const t = (k, v) => (k in E ? E[k] : uiT(k, v));
 const LIMIT_SEC = 30;
@@ -51,6 +54,7 @@ $("consoleTitle").textContent = t("output");
 $("closeBtn").setAttribute("aria-label", t("close")); $("closeBtn").title = t("close");
 $("stdin").placeholder = t("input_ph"); $("stdin").setAttribute("aria-label", t("input"));
 $("tabs").setAttribute("aria-label", t("files"));
+$("resetText").textContent = t("reset"); $("resetBtn").title = t("reset_title");
 $("openBtn").title = t("open_title");
 $("openText").innerHTML = t("open").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
   .replace("{brand}", '<b>compu<span>.tr</span></b>').replace(/^([^<]+)/, '<span class="long">$1</span>').replace(/(<\/b>)([^<]+)$/, '$1<span class="long">$2</span>');
@@ -59,6 +63,20 @@ $("loading").textContent = t("loading");
 animate($("openBtn").querySelector("svg"), { once: true, hover: $("openBtn") });
 
 let project = null, ed = null;
+// the IDE's help while writing: the compiler's marks, go to definition (embed-assist.js); hidden
+// files are compiled with the code, never opened
+const assist = makeAssist({
+  ui, files: () => project.files, hidden: () => project.hidden, release: () => (project.lang === "java" ? project.release || 25 : null),
+  active: () => project.active,
+  open: (path, line) => {
+    if (!(path in project.files) || project.hidden.has(path)) return;
+    select(path);
+    const doc = ed.view.state.doc, ln = doc.line(Math.max(1, Math.min(line || 1, doc.lines)));
+    const lead = ln.text.length - ln.text.trimStart().length;
+    ed.view.dispatch({ selection: { anchor: ln.from + lead }, scrollIntoView: true });
+    ed.focus();
+  },
+});
 const tell = (msg) => { if (frameId && parent !== window) parent.postMessage({ ...msg, id: frameId }, "*"); };
 
 // ---------- the project ----------
@@ -72,7 +90,7 @@ function clean(p) {
   let hidden = new Set((Array.isArray(p.hidden) ? p.hidden : []).map(F.cleanPath).filter(x => x && x in files));
   if (hidden.size >= paths.length) hidden = new Set();
   const shown = paths.filter(x => !hidden.has(x));
-  return { name: String(p.name || "").slice(0, 80), lang, files, hidden, active: shown.includes(p.active) ? p.active : shown[0], release: P.JAVA_RELEASES.includes(release) ? release : null };
+  return { name: String(p.name || "").slice(0, 80), lang, files, initial: { ...files }, hidden, active: shown.includes(p.active) ? p.active : shown[0], release: P.JAVA_RELEASES.includes(release) ? release : null };
 }
 const opts = () => (project.lang === "java" && project.release ? { release: project.release } : undefined);
 const libraryUrls = () => (project.lang === "java" && project.release ? { ...LIBRARY, java: `/runtime/vendor/teavm/compile-classlib-teavm-${project.release}.bin` } : LIBRARY);
@@ -98,12 +116,42 @@ function show(p, saved) {
     labels: { syntax: uiT("syntax"), syntaxSource: uiT("src_syntax"), compilerSource: uiT("src_compiler") },
     ariaLabel: `${t("editor")}: ${project.active}`,
     explain: q.get("explain") === "1" ? ui : null,   // data-explain="true": tooltips that explain every part of the code
-    onChange: (text) => { project.files[project.active] = text; linkStale(); },
+    onChange: (text) => { project.files[project.active] = text; linkStale(); assist.edited(project.active); saveDraft(); },
   });
+  $("resetBtn").hidden = !changed();
+  assist.shown(project.active, ed);
+  assist.attach($("ed"), () => ed?.view);
   renderTabs();
   P.startCompiler(project.lang).then(() => { $("runBtn").disabled = false; }, () => { $("runBtn").disabled = false; });
   updateOpenLink();
 }
+// ---------- the draft and Reset ----------
+// The files with a tab as the reader has them: the page (embed.js) keeps them in its browser's
+// localStorage a moment after each change, and gives them back when the page opens again. Reset
+// brings the page's code back and the draft is forgotten (files: null).
+const changed = () => Object.keys(project.files).some(p => !project.hidden.has(p) && project.files[p] !== project.initial[p]);
+let draftTimer = 0;
+function saveDraft() {
+  $("resetBtn").hidden = !changed();
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    const files = {};
+    for (const p of Object.keys(project.files)) if (!project.hidden.has(p)) files[p] = project.files[p];
+    tell({ type: "computr:draft", files: changed() ? files : null, active: project.active });
+  }, 500);
+}
+$("resetBtn").onclick = () => {
+  if (!project || !ed) return;
+  for (const p of Object.keys(project.initial)) project.files[p] = project.initial[p];
+  ed.setValue(project.files[project.active], project.lang);
+  assist.forget();
+  assist.shown(project.active, ed);
+  clearTimeout(draftTimer);
+  tell({ type: "computr:draft", files: null });
+  $("resetBtn").hidden = true;
+  linkStale();
+  ed.focus();
+};
 function renderTabs() {
   const tabs = $("tabs");
   tabs.textContent = "";
@@ -119,6 +167,7 @@ function select(path) {
   if (path === project.active) return;
   project.active = path;
   ed.setValue(project.files[path], project.lang);
+  assist.shown(path, ed);
   renderTabs();
   linkStale();
 }
@@ -250,6 +299,7 @@ addEventListener("keydown", (e) => {
 });
 
 async function start() {
+  assist.warm();
   const lang = project.lang, files = { ...project.files };
   const me = { handle: null, stopped: false, interactive: P.interactive(),
     stop() { this.stopped = true; this.handle?.stop(); if (lineWaiter) { const w = lineWaiter; lineWaiter = null; w(null); } } };

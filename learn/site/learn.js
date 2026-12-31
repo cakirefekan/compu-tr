@@ -15,7 +15,6 @@
     goOn: "Continue", review: "Review from the start", tutorials: function (n, m) { return n + " / " + m + " tutorials"; },
     carried: "This step starts from your own work in the step before.",
     carriedPage: "This step starts from your own work in the tutorial before.",
-    draftLoaded: "Saved draft restored.",
     nextDone: "Completed!", nextGo: "Next",
     revealClosed: "Open after solving: What you saw", revealOpen: "What you saw",
     themeLight: "Switch to light theme", themeDark: "Switch to dark theme"
@@ -27,7 +26,6 @@
     goOn: "Devam et", review: "Baştan gözden geçir", tutorials: function (n, m) { return n + " / " + m + " öğretici"; },
     carried: "Bu adım, önceki adımdaki kendi çalışmanızla başlıyor.",
     carriedPage: "Bu adım, önceki öğreticideki kendi çalışmanızla başlıyor.",
-    draftLoaded: "Kaydedilmiş taslak yüklendi.",
     nextDone: "Tamamlandı!", nextGo: "Sonraki",
     revealClosed: "Alıştırmayı çözdükten sonra açın: Ne gördünüz?", revealOpen: "Ne gördünüz",
     themeLight: "Açık temaya geç", themeDark: "Koyu temaya geç"
@@ -135,27 +133,7 @@
       pre.textContent = files[name];
     }
   }
-  var DRAFTS = "learn:drafts";
-  var drafts = (function () { try { return JSON.parse(localStorage.getItem(DRAFTS) || "{}") || {}; } catch (e) { return {}; } })();
-  function saveDrafts() {
-    try { localStorage.setItem(DRAFTS, JSON.stringify(drafts)); }
-    catch (e) {
-      var mine = {};
-      for (var k in drafts) if (page && k.indexOf(page + "#") === 0) mine[k] = drafts[k];
-      drafts = mine;
-      try { localStorage.setItem(DRAFTS, JSON.stringify(drafts)); } catch (x) { }
-    }
-  }
   if (page) blocks.forEach(function (el, i) {
-    var dkey = page + "#" + i;
-    if (!is3d(el) && drafts[dkey] && typeof drafts[dkey] === "object") {
-      putFiles(el, drafts[dkey]);
-      var dn = document.createElement("p");
-      dn.className = "draft-note";
-      dn.textContent = L.draftLoaded;
-      el.parentNode.insertBefore(dn, el);
-      return;
-    }
     var key = sourceKey(el, i), w = key && work[key];
     if (!w) return;
     if (is3d(el) && w.scene) putScene(el, w.scene);
@@ -207,21 +185,6 @@
     document.body.appendChild(toast);
   }
 
-  function onDraft(e) {
-    if (!page || !e.detail) return;
-    var el = e.target && e.target.closest && e.target.closest("[data-exercise]");
-    if (!el) return;
-    var dkey = page + "#" + el.getAttribute("data-exercise");
-    if (e.detail.files) drafts[dkey] = e.detail.files;
-    else {
-      delete drafts[dkey];
-      var dn = el.parentNode && el.parentNode.querySelector(".draft-note");
-      if (dn) dn.remove();
-    }
-    saveDrafts();
-  }
-  document.addEventListener("computr:draft", onDraft);
-
   function solved() { return (page && store.ex[page]) || []; }
   function onCheck(e) {
     if (!page || !e.detail || !e.detail.ok) return;
@@ -229,9 +192,6 @@
     if (!el) return;
     var i = Number(el.getAttribute("data-exercise")), list = solved(), wasDone = !!store.pages[page];
     if (e.detail.scene || e.detail.files) keep(page + "#" + i, e.detail.scene ? { scene: e.detail.scene } : { files: e.detail.files });
-    delete drafts[page + "#" + i]; saveDrafts();
-    var dn = el.parentNode && el.parentNode.querySelector(".draft-note");
-    if (dn) dn.remove();
     if (list.indexOf(i) < 0) list.push(i);
     store.ex[page] = list;
     if (list.length >= blocks.length) {
@@ -258,7 +218,6 @@
   if (reset) reset.addEventListener("click", function () {
     if (!confirm(L.confirmReset)) return;
     store = { pages: {}, ex: {} };
-    drafts = {}; saveDrafts();
     save();
     paint();
     reset.textContent = L.deleted;

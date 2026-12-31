@@ -4,6 +4,8 @@
 //   startCompiler()          loads Python ahead of the first run
 //   check(text, path)        the file's syntax errors and warnings: [{line, message, severity}]
 //   take()                   the waiting worker, for project.js run()
+//   complete({text, pos, path, files})  completions at pos (jedi, in the waiting worker): see below
+//   goto(...), describe(...), source(path)  where a name is defined, what it is, a library's file (jedi)
 //   kernel(opts)             a notebook's kernel: IPython, kept between cells (below)
 import { SIZE, stdinWriter } from "./stdin-channel.js";
 
@@ -13,6 +15,63 @@ let spare = null, seq = 0;   // spare: {w, ready: Promise<version>}
 const checks = new Map();    // id -> {msg, resolve, reject}
 const lastText = new Map();  // path -> the last check's message: a new worker checks them again, which
                              // loads their libraries ahead of the next run
+
+// ---------- completion ----------
+// The page counts in UTF-16 units, Python in code points
+const toPoints = (text, pos) => { let n = 0; for (let i = 0; i < pos; i++) { const c = text.charCodeAt(i); if (c < 0xdc00 || c > 0xdfff) n++; } return n; };
+const toUnits = (text, points) => { let i = 0; for (let n = 0; i < text.length && n < points; n++) i += text.codePointAt(i) > 0xffff ? 2 : 1; return i; };
+const asks = new Map();      // id -> {resolve, w, text}
+let warm = false;            // the editor has asked for completions: a new waiting worker loads jedi ahead
+// an answer: {start (UTF-16), items: [[text, type, detail]], doc(index) -> Promise<text>}
+function answered(m) {
+  const a = asks.get(m.id);
+  if (!a) return;
+  asks.delete(m.id);
+  if (m.t === "completed-doc") { a.resolve(m.text || ""); return; }
+  if (m.t === "answered") { a.resolve(m.error ? null : m.value); return; }
+  if (m.error) { a.resolve(null); return; }
+  a.resolve({
+    start: toUnits(a.text, m.start), items: m.items,
+    doc: (index) => ask(a.w, { t: "complete-doc", token: m.token, index }, null, 4000).then((x) => x || ""),
+  });
+}
+// a question to a worker: its answer, or null when none comes in time
+function ask(w, msg, text, ms) {
+  const id = ++seq;
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => { if (asks.delete(id)) resolve(null); }, ms);
+    asks.set(id, { w, text, resolve: (x) => { clearTimeout(timer); resolve(x); } });
+    w.postMessage({ ...msg, id });
+  });
+}
+// The script's completions at pos (an offset in text), from jedi: what the code, the project's other
+// .py files (files: {path: text}, path the file's own) and the libraries loaded so far define.
+// null when there are none to give (Python is loading, or busy).
+export function complete({ text, pos, path, files }) {
+  spare ??= spawn();
+  warm = true;
+  return ask(spare.w, { t: "complete", text, pos: toPoints(text, pos), path, files }, text, 8000);
+}
+
+// Where the name at pos is defined, from jedi: [{path, line, name, full, type}] (path: the worker's;
+// the script's own files are under PROJECT_ROOT), or null. A library's file can be read with source(path).
+export const PROJECT_ROOT = "/.computr/complete";
+export async function goto({ text, pos, path, files }) {
+  spare ??= spawn();
+  // the reader asked for it: the first one may wait for Python, jedi and the libraries to load (seconds)
+  const r = await ask(spare.w, { t: "goto", text, pos: toPoints(text, pos), path, files }, text, 30000);
+  try { return r ? JSON.parse(r) : null; } catch { return null; }
+}
+// What the name at pos is (its signature, or its type, and its documentation), as text; null or "" if nothing
+export function describe({ text, pos, path, files }) {
+  spare ??= spawn();
+  return ask(spare.w, { t: "describe", text, pos: toPoints(text, pos), path, files }, text, 6000);
+}
+// a library's file, as goto() named it: its text, or null
+export function source(path) {
+  spare ??= spawn();
+  return ask(spare.w, { t: "source", path }, null, 20000);
+}
 
 function spawn() {
   const w = new Worker(new URL("./py-worker.js", import.meta.url), { type: "module" });
@@ -28,6 +87,7 @@ function spawn() {
       if (m.t === "py-ready") resolve(m.version);
       else if (m.t === "py-failed") fail(m.message);
       else if (m.t === "py-checked") { const c = checks.get(m.id); checks.delete(m.id); c?.resolve(m.list); }
+      else if (m.t === "completed" || m.t === "completed-doc" || m.t === "answered") answered(m);
     });
     w.addEventListener("error", (e) => fail(e.message || "Python stopped"));
   });
@@ -50,6 +110,9 @@ export function take() {
   // checks this worker had not answered go to the next one
   for (const c of checks.values()) spare.w.postMessage(c.msg);
   for (const msg of lastText.values()) if (![...checks.values()].some(c => c.msg === msg)) spare.w.postMessage(msg);
+  // completions it had not given are not wanted any more (the editor asks again as the reader types)
+  for (const [id, a] of asks) if (a.w === w) { asks.delete(id); a.resolve(null); }
+  if (warm) spare.w.postMessage({ t: "warm" });
   return w;
 }
 
@@ -61,12 +124,12 @@ export function take() {
 // gives the project's files then); onOutput(output) gets each nbformat
 // output as it comes; onInput() says the cell waits for a line (send it with input(text)).
 // interrupt() stops the running cell (KeyboardInterrupt) and drops the ones waiting; shutdown() ends the
-// worker. onStatus("starting" | "idle" | "busy" | "dead", detail).
+// worker. onStatus("starting" | "idle" | "busy" | "dead", detail). complete(text, pos): IPython's completions.
 export function kernel({ files, lang, onStatus, onFiles } = {}) {
   const w = take();
   const stop = new Int32Array(new SharedArrayBuffer(4));
   const stdinBuffer = new SharedArrayBuffer(SIZE), writer = stdinWriter(stdinBuffer);
-  let dead = false, current = null, waitingInput = false, seq = 0, queue = [];
+  let dead = false, current = null, waitingInput = false, seq = 0, queue = [], up = false;
   const status = (s, detail) => { try { onStatus?.(s, detail); } catch (e) { console.error(e); } };
   status("starting");
   let readyResolve, readyReject;
@@ -82,7 +145,7 @@ export function kernel({ files, lang, onStatus, onFiles } = {}) {
     status("dead", message);
   };
   w.addEventListener("message", ({ data: m }) => {
-    if (m.t === "kernel-ready") { readyResolve(m.version); status("idle", m.version); return; }
+    if (m.t === "kernel-ready") { up = true; readyResolve(m.version); status("idle", m.version); return; }
     if (m.t === "kernel-failed") { die(m.message); return; }
     if (m.t === "files") { onFiles?.(m.changed); return; }
     const job = current;
@@ -137,5 +200,11 @@ export function kernel({ files, lang, onStatus, onFiles } = {}) {
       if (waitingInput) { waitingInput = false; writer.end(); }
     },
     shutdown() { die("shut down"); },
+    // the completions IPython gives at pos in a cell's code, from the objects the cells made: as
+    // complete() above; null while it starts or runs a cell (it would answer only after the cell)
+    complete(text, pos) {
+      if (dead || current || queue.length || !up) return Promise.resolve(null);
+      return ask(w, { t: "complete", kernel: true, text, pos: toPoints(text, pos) }, text, 4000);
+    },
   };
 }

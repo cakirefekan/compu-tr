@@ -19,6 +19,7 @@ import * as F from "./files.js";
 import * as S from "./sql-ws.js";
 import { pyOutline, resolvePy } from "./python.js";
 import { isNotebook, notebookView, notebookOutline, emptyNotebook, shutdownParked } from "./notebook.js";
+import { complete as completePy, goto as gotoPy, describe as describePy, source as pySourceOf, PROJECT_ROOT as PY_ROOT } from "/runtime/py-engine.js";
 import { wsRing } from "./ws-ring.js";
 import { serve as serveOnizle } from "./serve.js";
 let ring = null;   // the workspace picker as a 3D ring (ws-ring.js); null until the header is wired
@@ -96,7 +97,10 @@ const VIEW_TABS = {
   [UML_TAB]: { letter: "U", name: "uml_tab" }, [FLOW_TAB]: { letter: "A", name: "flow_tab" },
   [SEQ_TAB]: { letter: "S", name: "seq_tab" }, [CALLS_TAB]: { letter: "Ç", name: "calls_tab" }, [PKG_TAB]: { letter: "P", name: "pkg_tab" },
 };
-const isViewTab = (p) => isLibTab(p) || !!VIEW_TABS[p];
+// a Python library's file, read-only (go to definition on numpy.mean): "pylib:" + its path in Python
+const isPyLibTab = (p) => typeof p === "string" && p.startsWith("pylib:");
+const pyLibName = (p) => p.slice(6).replace(/^\/lib\/python3\.\d+\/site-packages\//, "").replace(/^\/lib\/python\d+\.zip\//, "");
+const isViewTab = (p) => isLibTab(p) || isPyLibTab(p) || !!VIEW_TABS[p];
 const libTabName = (p) => p.slice(p.lastIndexOf("/") + 1).replace(/\$/g, ".");
 const isCode = (p, lang) => (lang === "c" ? /\.[ch]$/.test(p) : lang === "py" ? /\.py$/i.test(p) : lang === "sql" ? /\.sql$/i.test(p) : /\.java$/.test(p));
 // the SQL workspace has no main and no compiler of project.js: its runs are app/sql-ws.js's
@@ -1015,9 +1019,9 @@ function renderTabs() {
   const tabs = $("tabs");
   tabs.replaceChildren();
   for (const path of project.open) {
-    const tab = el("div", { class: "tab" + (path === project.active ? " active" : "") + (hasErr(path) ? " err" : "") + (isViewTab(path) ? " libtab" : ""), role: "tab", tabindex: "0", title: isLibTab(path) ? path.slice(4).replace(/[/$]/g, ".") : VIEW_TABS[path] ? t(VIEW_TABS[path].name) : path, "aria-selected": String(path === project.active) },
-      isLibTab(path) ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "J" }) : VIEW_TABS[path] ? el("span", { class: "ficon lib", "aria-hidden": "true", text: VIEW_TABS[path].letter }) : ficon(path),
-      el("span", { class: "name", text: isLibTab(path) ? libTabName(path) + ".class" : VIEW_TABS[path] ? t(VIEW_TABS[path].name) : baseName(path) }),
+    const tab = el("div", { class: "tab" + (path === project.active ? " active" : "") + (hasErr(path) ? " err" : "") + (isViewTab(path) ? " libtab" : ""), role: "tab", tabindex: "0", title: isLibTab(path) ? path.slice(4).replace(/[/$]/g, ".") : isPyLibTab(path) ? pyLibName(path) : VIEW_TABS[path] ? t(VIEW_TABS[path].name) : path, "aria-selected": String(path === project.active) },
+      isLibTab(path) ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "J" }) : isPyLibTab(path) ? el("span", { class: "ficon lib", "aria-hidden": "true", text: "P" }) : VIEW_TABS[path] ? el("span", { class: "ficon lib", "aria-hidden": "true", text: VIEW_TABS[path].letter }) : ficon(path),
+      el("span", { class: "name", text: isLibTab(path) ? libTabName(path) + ".class" : isPyLibTab(path) ? pyLibName(path).split("/").slice(/__init__\.pyi?$/.test(path) ? -2 : -1).join("/") : VIEW_TABS[path] ? t(VIEW_TABS[path].name) : baseName(path) }),
       el("button", { class: "x", title: t("close_tab"), "aria-label": t("close_tab"), onclick: (e) => { e.stopPropagation(); closeTab(path); } }, svg(ICON.x)));
     tab.addEventListener("click", () => openFile(path));
     tab.addEventListener("auxclick", (e) => { if (e.button === 1) closeTab(path); });
@@ -1036,6 +1040,7 @@ const WEB_FORMAT = new Set(["html", "css", "js", "json", "md", "yaml"]);
 
 function makeEditor(path) {
   if (isLibTab(path)) return makeClassView(path);
+  if (isPyLibTab(path)) return makePyLibView(path);
   if (path === UML_TAB) return makeUmlView();
   if (path === FLOW_TAB) return makeFlowView();
   if (path === SEQ_TAB) return makeSeqView();
@@ -1062,6 +1067,9 @@ function makeEditor(path) {
   const ed = createEditor(pane, {
     doc: project.files[path] ?? "", language: lang,
     getFiles: () => project.files, libraryUrls: libraryUrls(),
+    // Python: jedi reads this file and the project's other .py files
+    complete: lang === "py" && isPython() ? (text, pos) => completePy({ text, pos, path, files: pySources() }) : undefined,
+    hover: lang === "py" && isPython() ? (text, pos) => describePy({ text, pos, path, files: pySources() }) : undefined,
     labels: { syntax: t("syntax"), syntaxSource: t("src_syntax"), compilerSource: t("src_compiler") },
     ariaLabel: `${t("editor_label")}: ${path}`,
     onChange: (text) => onEdit(path, text),
@@ -1281,6 +1289,13 @@ function makeNotebook(path) {
     path, text: project.files[path] ?? "", t, ui, indent: indent === "tab" ? "tab" : +indent, kernelKey: project.id + "\n" + path,
     onChange: (text) => { if (project === of && project.files[path] !== undefined) onEdit(path, text); },
     getFiles: () => (project === of ? pyFiles() : null),
+    // before the kernel has run the cells: jedi, reading the cells above and the project's .py files
+    complete: (text, pos) => completePy({ text, pos, path: path.replace(/\.ipynb$/i, ".py"), files: project === of ? pySources() : {} }),
+    // what a name is, and where it is defined (jedi, from the code cells above): a library's file opens read-only
+    hover: (text, pos) => describePy({ text, pos, path: path.replace(/\.ipynb$/i, ".py"), files: project === of ? pySources() : {} }),
+    goto: (text, pos) => gotoPy({ text, pos, path: path.replace(/\.ipynb$/i, ".py"), files: project === of ? pySources() : {} }),
+    pyRoot: PY_ROOT, ownPath: path.replace(/\.ipynb$/i, ".py"),
+    openTarget: (target) => { if (project === of) openPyTarget(target); },
     onFiles: (changed) => applyPyFiles(of, changed),
     toast,
   });
@@ -2162,7 +2177,13 @@ async function goToDefinition(path, pos) {
   if (!project || isSql() || pos == null || isLibTab(path) || project.files[path] === undefined) return;
   let r = null;
   if (ws === "c") r = resolveC(shownFiles(), path, pos);
-  else if (isPython()) r = resolvePy(shownFiles(), path, pos);
+  else if (isPython()) {
+    // jedi: the project's files and the libraries (numpy, the standard library); else the outline's guess
+    const found = await gotoPy({ text: project.files[path], pos, path, files: pySources() }).catch(() => null);
+    const target = found?.find((g) => g.path);
+    if (target && openPyTarget(target)) return;
+    r = resolvePy(shownFiles(), path, pos);
+  }
   else {
     let lib = null;
     try { lib = await library(releaseOf(project) || 25); } catch { lib = null; }
@@ -2176,6 +2197,44 @@ async function goToDefinition(path, pos) {
     openLibTab(r.cls, r.member || null);
     if (r.member?.gap) toast(t("gap_member", { name: r.member.name === "<init>" ? libTabName("x/" + r.cls) : r.member.name, v: releaseOf(project) || 25 }));
   }
+}
+// a place jedi found: a file of the project opens at it; a library's file opens read-only. false: nowhere to go
+const pyLibLines = new Map();   // library tab -> the line to show
+function openPyTarget(target) {
+  const own = PY_ROOT + "/";
+  if (target.path.startsWith(own)) {
+    const rel = target.path.slice(own.length);
+    if (project.files[rel] === undefined) return false;
+    gotoLocation(rel, target.line);
+    return true;
+  }
+  const tab = "pylib:" + target.path;
+  pyLibLines.set(tab, target.line);
+  const ed = editors.get(tab);
+  openFile(tab);
+  ed?.goto(target.line);
+  return true;
+}
+function makePyLibView(path) {
+  const pane = el("div", { class: "ed-pane" });
+  $("editors").append(pane);
+  const ed = createEditor(pane, { doc: t("py_src_loading"), language: "py", readOnly: true, indent: 4, ariaLabel: pyLibName(path),
+    labels: { syntax: t("syntax"), syntaxSource: t("src_syntax"), compilerSource: t("src_compiler") } });
+  let loaded = false;
+  const goto = (line) => {
+    if (!loaded || !(line > 0)) return;
+    const doc = ed.view.state.doc, ln = doc.line(Math.max(1, Math.min(line, doc.lines)));
+    ed.view.dispatch({ selection: { anchor: ln.from, head: ln.to }, effects: ed.view.constructor.scrollIntoView(ln.from, { y: "center" }) });
+  };
+  pySourceOf(path.slice(6)).then((text) => {
+    ed.setValue(text ?? t("py_src_missing"));
+    loaded = text != null;
+    goto(pyLibLines.get(path));
+  });
+  return {
+    pane, lang: null, view: ed.view, getValue: () => "", focus: ed.focus, goto, pos: () => null,
+    setDiags() { }, errorCount: () => 0, destroy: () => pane.remove(), refresh() { },
+  };
 }
 function openLibTab(internal, member) {
   const path = "jdk:" + internal;
@@ -2971,6 +3030,8 @@ async function runProject(override = null) {
 // in the terminal; what it writes, removes or makes comes back to the project when it waits for input
 // and when it ends.
 const pyRoot = () => "/" + (homeLayout().byId.get(project.id) || "project");
+// the project's .py files, for completion: {path: text}
+const pySources = () => Object.fromEntries(Object.entries(project?.files || {}).filter(([p, x]) => /\.py$/i.test(p) && typeof x === "string"));
 function pyFiles() {
   const cwd = pyRoot(), enc = new TextEncoder();
   return {

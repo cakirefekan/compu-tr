@@ -1,6 +1,6 @@
 # Sayfa değiştirme algoritmaları: learn eğitimi planı (taslak, 2026-12-31)
 
-Bu not yayımlanmaz. Eğitim henüz kurulmadı.
+Bu not yayımlanmaz. Eğitim kuruldu: `learn/content/bilgisayar-bilimleri/sayfa-degistirme/` (2026-12-31).
 
 **Kaynağın kaynağı.** Konu, kullanıcının daha önceki bir literatür çalışmasından geliyor. O çalışmanın doğrulanmış
 literatür haritası ve kaynak PDF'leri yalnız okundu; hiçbir şey değiştirilmedi.

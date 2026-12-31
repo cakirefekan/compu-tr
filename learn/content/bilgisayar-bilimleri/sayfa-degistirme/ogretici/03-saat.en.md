@@ -27,7 +27,7 @@ while bits[hand]:
 
 In the loop, clear the bit and move the hand on by one (`(hand + 1) % frames`). When the loop ends, the hand is on a page whose bit is 0; the rest of the code evicts it.
 
-:::terminal data-title="Clock" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="Clock" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In clock(), write the hand's loop: while the hand is on a page whose bit is 1, clear the bit and move on.
 ```python sayfa.py
 from collections import OrderedDict, deque

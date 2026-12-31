@@ -26,7 +26,7 @@ while bits[hand]:
 
 Döngünün içinde biti sıfırlayın ve ibreyi bir ilerletin (`(hand + 1) % frames`). Döngü bitince ibre biti 0 olan sayfanın üstündedir; kodun geri kalanı onu çıkarır.
 
-:::terminal data-title="Saat" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="Saat" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 clock() işlevinde ibrenin döngüsünü yazın: ibre biti 1 olan sayfanın üstündeyken bitini sıfırlasın ve ilerlesin.
 ```python sayfa.py
 from collections import OrderedDict, deque

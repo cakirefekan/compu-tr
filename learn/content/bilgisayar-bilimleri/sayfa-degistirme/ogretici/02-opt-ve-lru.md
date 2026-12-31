@@ -19,7 +19,7 @@ Python'un `OrderedDict`'i bunu kolaylaştırır: girişleri bir sırayla tutar. 
 2. Değilse hatayı sayın; sözlük doluysa en eskiyi çıkarın: `cache.popitem(last=False)`.
 3. Yeni sayfayı ekleyin: `cache[p] = True`.
 
-:::terminal data-title="LRU" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="LRU" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 sayfa.py'deki lru() işlevini yazın: isabette sayfayı en yeni yapın; ıskada hata sayın ve çerçeveler doluysa en uzun süredir kullanılmayanı çıkarın.
 ```python sayfa.py
 from collections import OrderedDict, deque
@@ -27,8 +27,10 @@ import math, random
 
 
 def lru(refs, frames):
-    # TODO: isabette sayfayı en yeni yap; ıskada hata say, çerçeveler doluysa en eski kullanılanı çıkar
-    return 0
+    cache, faults = (OrderedDict(), 0)
+    # TODO: her p için: isabette en yeni yap; ıskada hata say, doluysa en eski kullanılanı çıkar, yeniyi ekle
+    pass
+    return faults
 
 
 def opt(refs, frames):

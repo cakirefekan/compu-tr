@@ -28,7 +28,7 @@ On every reference one of four cases happens:
 
 The workload: a hot set of four pages (1, 2, 3, 4) is read three times, then 12 new pages are scanned once, then the hot set is read three times again. The cache has 6 frames.
 
-:::terminal data-title="ARC" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="ARC" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In arc(), write Case I: take the page that was hit out of its list and put it at the newest end of T2.
 ```python sayfa.py
 from collections import OrderedDict, deque

@@ -27,7 +27,7 @@ Her başvuruda dört durumdan biri olur:
 
 İş yükü: dört sayfalık sıcak bir küme (1, 2, 3, 4) üç kez okunur, sonra 12 yeni sayfa bir kez taranır, sonra sıcak küme yine üç kez okunur. Önbellek 6 çerçeve.
 
-:::terminal data-title="ARC" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="ARC" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 arc() işlevinde Durum I'i yazın: isabet eden sayfayı bulunduğu listeden çıkarıp T2'nin en yeni ucuna koyun.
 ```python sayfa.py
 from collections import OrderedDict, deque

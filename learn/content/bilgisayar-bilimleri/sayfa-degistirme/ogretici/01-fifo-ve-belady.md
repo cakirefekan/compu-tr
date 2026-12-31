@@ -34,7 +34,7 @@ Dokuz hata. Şimdi aynı diziyi 4 çerçeveyle düşünün: daha çok yer var, h
 2. Yoksa hatayı sayın. Kuyruk doluysa baştakini çıkarın (`queue.popleft()`) ve kümeden silin.
 3. Yeni sayfayı kuyruğun sonuna ve kümeye ekleyin.
 
-:::terminal data-title="FIFO" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="FIFO" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 sayfa.py'deki fifo() işlevini tamamlayın: sayfa çerçevelerde yoksa hata sayın; çerçeveler doluysa ilk gireni çıkarın.
 ```python sayfa.py
 from collections import OrderedDict, deque
@@ -42,8 +42,10 @@ import math, random
 
 
 def fifo(refs, frames):
-    # TODO: sayfa çerçevelerde yoksa hata say; çerçeveler doluysa ilk gireni çıkar
-    return 0
+    queue, inside, faults = (deque(), set(), 0)
+    # TODO: her p için: çerçevelerde yoksa hata say; kuyruk doluysa baştakini çıkar; yeniyi ekle
+    pass
+    return faults
 ```
 ```python ornekler.py
 from sayfa import fifo

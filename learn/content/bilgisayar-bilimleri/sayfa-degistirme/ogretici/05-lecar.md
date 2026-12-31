@@ -25,7 +25,7 @@ Makalenin 1. ve 2. algoritmasına göre:
 - **Evre 1, LFU'ya uygun:** altı sık sayfa, her birinin arasında bir kez okunan bir sayfa. Sık sayfa 12 başvuruda bir döner; 12 > 10 olduğu için LRU onu dönmeden çıkarır, LFU tutar.
 - **Evre 2, LRU'ya uygun:** sekiz sayfalık bir pencere dört kez okunur, sonra yenisine geçilir. LFU eski sık sayfaları tutup pencereye yer bırakmaz, LRU pencereyi tutar.
 
-:::terminal data-title="LeCaR" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="LeCaR" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 lecar() işlevinde ağırlık güncellemesini yazın: pişmanlık olunca öteki politikanın ağırlığını exp(λ·r) ile çarpın.
 ```python sayfa.py
 from collections import OrderedDict, deque

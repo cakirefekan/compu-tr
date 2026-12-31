@@ -29,7 +29,7 @@ For a long string, write it to a file and read it: for `dizi.txt` with one page 
 
 LeCaR's result depends on the seed; when comparing, try a few seeds: `lecar(r, 10, seed=s)`.
 
-:::terminal data-title="Try"
+:::terminal data-title="Try" data-height="560"
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random

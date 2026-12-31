@@ -20,7 +20,7 @@ Python's `OrderedDict` makes this easy: it keeps its entries in an order. Let th
 2. If not, count the fault; if the dictionary is full, evict the oldest: `cache.popitem(last=False)`.
 3. Add the new page: `cache[p] = True`.
 
-:::terminal data-title="LRU" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="LRU" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 Write lru() in sayfa.py: on a hit make the page the newest; on a miss count a fault and, when the frames are full, evict the least recently used.
 ```python sayfa.py
 from collections import OrderedDict, deque
@@ -28,8 +28,10 @@ import math, random
 
 
 def lru(refs, frames):
-    # TODO: on a hit make the page the newest; on a miss count a fault and, when full, evict the least recently used
-    return 0
+    cache, faults = (OrderedDict(), 0)
+    # TODO: for each p: on a hit make it the newest; on a miss count a fault, evict the least recently used if full, add the new one
+    pass
+    return faults
 
 
 def opt(refs, frames):

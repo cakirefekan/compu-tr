@@ -26,7 +26,7 @@ The workload has two phases, with a cache of 10 frames:
 - **Phase 1, good for LFU:** six frequent pages, each followed by a page read once. A frequent page comes back every 12 references; as 12 > 10, LRU evicts it before it returns, LFU keeps it.
 - **Phase 2, good for LRU:** a window of eight pages is read four times, then the next window comes. LFU keeps the old frequent pages and leaves no room for the window; LRU keeps the window.
 
-:::terminal data-title="LeCaR" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="LeCaR" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In lecar(), write the weight update: on a regret, multiply the other policy's weight by exp(λ·r).
 ```python sayfa.py
 from collections import OrderedDict, deque

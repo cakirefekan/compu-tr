@@ -35,7 +35,7 @@ Nine faults. Now think of the same string with 4 frames: there is more room, so 
 2. If not, count the fault. If the queue is full, take the front one out (`queue.popleft()`) and remove it from the set.
 3. Add the new page at the end of the queue and to the set.
 
-:::terminal data-title="FIFO" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+:::terminal data-title="FIFO" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 Complete fifo() in sayfa.py: count a fault when the page is not in a frame; when the frames are full, evict the first one that came in.
 ```python sayfa.py
 from collections import OrderedDict, deque
@@ -43,8 +43,10 @@ import math, random
 
 
 def fifo(refs, frames):
-    # TODO: count a fault when the page is not in a frame; when the frames are full, evict the first one in
-    return 0
+    queue, inside, faults = (deque(), set(), 0)
+    # TODO: for each p: if it is not in a frame count a fault; if the queue is full evict the front one; add the new one
+    pass
+    return faults
 ```
 ```python ornekler.py
 from sayfa import fifo

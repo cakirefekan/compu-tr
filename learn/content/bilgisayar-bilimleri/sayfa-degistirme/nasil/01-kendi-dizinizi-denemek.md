@@ -28,7 +28,7 @@ Uzun bir dizi için diziyi bir dosyaya yazıp okuyabilirsiniz: her satırda bir 
 
 LeCaR'ın sonucu tohuma göre değişir; karşılaştırırken birkaç tohum deneyin: `lecar(r, 10, seed=s)`.
 
-:::terminal data-title="Deneme"
+:::terminal data-title="Deneme" data-height="560"
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random

@@ -3,7 +3,7 @@ title: Linux'ta iki liste ve geri dönüş mesafesi
 summary: Linux'un dosya sayfaları için tuttuğu etkin ve etkin olmayan listeleri, çıkan sayfanın gölge girdisini ve geri dönüş mesafesini kendiniz kurun.
 time: 25 dk
 ---
-Gerçek bir çekirdek bu eğitimdeki algoritmaların hiçbirini olduğu gibi kullanmaz. Linux'un `mm/workingset.c` dosyasının başındaki yorum, dosya sayfaları için nasıl karar verdiğini anlatır. Bu öğreticide onun sadeleştirilmiş bir modelini kuracaksınız.[1]
+Gerçek bir çekirdek önceki eğitimdeki algoritmaların hiçbirini olduğu gibi kullanmaz. Linux'un `mm/workingset.c` dosyasının başındaki yorum, dosya sayfaları için nasıl karar verdiğini anlatır. Bu öğreticide onun sadeleştirilmiş bir modelini kuracaksınız.[1]
 
 ## İki liste
 

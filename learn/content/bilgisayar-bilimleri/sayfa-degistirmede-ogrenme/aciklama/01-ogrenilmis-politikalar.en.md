@@ -3,7 +3,7 @@ title: Where are learned policies used?
 slug: learned-policies
 summary: Learned and heuristic eviction policies in hardware caches, content delivery networks and the KV cache of large language models.
 ---
-A learned model helps in choosing a victim only if its prediction is fast enough and accurate enough. This page sums up the three places where this course's sources show learned policies at work. The numbers are the papers' own measurements, each taken on a different setup; they cannot be compared with each other directly.
+A learned model helps in choosing a victim only if its prediction is fast enough and accurate enough. This page sums up the three places where the sources of this course and the previous one show learned policies at work. The numbers are the papers' own measurements, each taken on a different setup; they cannot be compared with each other directly.
 
 ## Hardware caches: Hawkeye and Mockingjay
 

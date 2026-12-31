@@ -4,7 +4,7 @@ slug: linux
 summary: Build the active and inactive lists Linux keeps for file pages, the evicted page's shadow entry and the refault distance.
 time: 25 min
 ---
-A real kernel uses none of this course's algorithms as they are. The comment at the top of Linux's `mm/workingset.c` describes how it decides for file pages. In this tutorial you will build a simplified model of it.[1]
+A real kernel uses none of the previous course's algorithms as they are. The comment at the top of Linux's `mm/workingset.c` describes how it decides for file pages. In this tutorial you will build a simplified model of it.[1]
 
 ## Two lists
 

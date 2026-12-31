@@ -3,7 +3,7 @@ title: Kazanç neye bağlı? Bellek boyutu ve rakip
 summary: Aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir öğrenmesiz rakibe karşı çalıştırın; tek bir sayının neden yanılttığını görün.
 time: 30 dk
 ---
-Önceki öğreticilerdeki her deney tek bir iş yükünde ve tek bir bellek boyutundaydı. İş yükleri de o öğreticinin algoritmasının üstün geldiği durumu göstermek için seçilmişti. Hawkeye'ın 1800 yerine 1210 hatası ya da LeCaR'ın 810 hatası bu yüzden yalnız o koşulda geçerlidir. Bu öğreticide aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir rakibe karşı çalıştıracaksınız.
+Bu iki eğitimin önceki öğreticilerindeki her deney tek bir iş yükünde ve tek bir bellek boyutundaydı. İş yükleri de o öğreticinin algoritmasının üstün geldiği durumu göstermek için seçilmişti. Hawkeye'ın 1800 yerine 1210 hatası ya da LeCaR'ın 810 hatası bu yüzden yalnız o koşulda geçerlidir. Bu öğreticide aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir rakibe karşı çalıştıracaksınız.
 
 ## Güçlü rakip: SIEVE
 
@@ -29,7 +29,7 @@ while visited[queue[i]] == 1:
 `ornekler.py` üç iş yükünü birkaç bellek boyutunda çalıştırır:
 
 - **Döngü ve akış:** Hawkeye öğreticisindeki yük, 200 tur.
-- **İki evre:** LeCaR öğreticisindeki yük.
+- **İki evre:** [Sayfa değiştirme algoritmaları](/bilgisayar-bilimleri/sayfa-degistirme) eğitimindeki [LeCaR öğreticisinin](/bilgisayar-bilimleri/sayfa-degistirme/ogretici/lecar) yükü.
 - **Zipf:** 500 sayfa; birkaç sayfa çok sık, çoğu seyrek istenir. Makaleye göre web önbelleği yükleri genellikle böyle bir dağılım izler; önceki çalışmalarda ölçülen üsler 0,55 ile 1,5 arasındadır (§2). Burada üs 0,8.
 
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
@@ -233,7 +233,7 @@ for i in range(200):
 tablo("Döngü ve akış", refs, (4, 8, 16, 18),
       [("LRU", lru), ("SIEVE", sieve), ("Hawkeye", lambda r, c: hawkeye(r, pcs, c)), ("OPT", opt)])
 
-# 2. İki evre (LeCaR öğreticisindeki yük)
+# 2. İki evre (önceki eğitimdeki LeCaR öğreticisinin yükü)
 hot = list(range(1, 7))
 refs, new = hot * 3, 10000
 for i in range(60 * 6):
@@ -274,7 +274,7 @@ Zipf
 
 **Bellek boyutu.** Döngü ve akışta Hawkeye 8 ve 16 çerçevede OPT'ye birkaç hata kalacak kadar yaklaşır; LRU ve SIEVE 600'de kalır. 18 çerçevede ise hepsi 406 hata yapar: döngü ile araya giren sayfalar birlikte sığar ve öğrenecek bir şey kalmaz. 4 çerçevede döngü bile sığmaz; Hawkeye'ın kazancı küçülür (554'e karşı 600) ve OPT'den uzaklaşır.
 
-**Rakip.** İki evrede 10 çerçevede LeCaR LRU'yu geçer (810'a karşı 961). Ama öğrenmesiz ARC ikisini de geçer: 613. 20 ve 40 çerçevede LRU, LeCaR'dan iyidir. LeCaR öğreticisindeki "LRU'dan da LFU'dan da az" sonucu doğrudur. Yine de rakip ARC olunca ya da bellek büyüyünce sonuç tersine döner.
+**Rakip.** İki evrede 10 çerçevede LeCaR LRU'yu geçer (810'a karşı 961). Ama öğrenmesiz ARC ikisini de geçer: 613. 20 ve 40 çerçevede LRU, LeCaR'dan iyidir. Önceki eğitimdeki LeCaR öğreticisinin "LRU'dan da LFU'dan da az" sonucu doğrudur. Yine de rakip ARC olunca ya da bellek büyüyünce sonuç tersine döner.
 
 **İş yükü.** SIEVE, Zipf'te 10 ve 50 çerçevede en az hatayı yapar, öteki iki yükte ise en çok. 100 çerçevede LeCaR, ARC ve SIEVE arasındaki fark yaklaşık %1'dir (1354, 1364, 1369). Hiçbiri üç yükte birden en iyi değildir.
 

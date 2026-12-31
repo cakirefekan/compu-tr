@@ -4,7 +4,7 @@ slug: what-the-gain-depends-on
 summary: Run the same algorithms on three workloads, at several memory sizes and against a strong rival that does not learn; see why a single number misleads.
 time: 30 min
 ---
-Every experiment in the earlier tutorials used one workload and one memory size. The workloads were also chosen to show the case where that tutorial's algorithm wins. That is why Hawkeye's 1210 faults instead of 1800, or LeCaR's 810, hold only under that condition. In this tutorial you will run the same algorithms on three workloads, at several memory sizes and against a strong rival.
+Every experiment in the earlier tutorials of these two courses used one workload and one memory size. The workloads were also chosen to show the case where that tutorial's algorithm wins. That is why Hawkeye's 1210 faults instead of 1800, or LeCaR's 810, hold only under that condition. In this tutorial you will run the same algorithms on three workloads, at several memory sizes and against a strong rival.
 
 ## A strong rival: SIEVE
 
@@ -30,7 +30,7 @@ while visited[queue[i]] == 1:
 `ornekler.py` runs three workloads at several memory sizes:
 
 - **Loop and stream:** the Hawkeye tutorial's workload, 200 rounds.
-- **Two phases:** the LeCaR tutorial's workload.
+- **Two phases:** the workload of the [LeCaR tutorial](/bilgisayar-bilimleri/sayfa-degistirme/ogretici/lecar) in the [Page replacement algorithms](/bilgisayar-bilimleri/sayfa-degistirme) course.
 - **Zipf:** 500 pages; a few are requested very often, most rarely. According to the paper, web cache workloads usually follow such a distribution; earlier studies measured exponents between 0.55 and 1.5 (§2). Here the exponent is 0.8.
 
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
@@ -234,7 +234,7 @@ for i in range(200):
 table("Loop and stream", refs, (4, 8, 16, 18),
       [("LRU", lru), ("SIEVE", sieve), ("Hawkeye", lambda r, c: hawkeye(r, pcs, c)), ("OPT", opt)])
 
-# 2. Two phases (the LeCaR tutorial's workload)
+# 2. Two phases (the workload of the previous course's LeCaR tutorial)
 hot = list(range(1, 7))
 refs, new = hot * 3, 10000
 for i in range(60 * 6):
@@ -275,7 +275,7 @@ Zipf
 
 **Memory size.** In loop and stream, Hawkeye comes within a few faults of OPT at 8 and 16 frames; LRU and SIEVE stay at 600. At 18 frames, though, all of them make 406 faults: the loop and the pages in between fit together and there is nothing left to learn. At 4 frames not even the loop fits; Hawkeye's gain shrinks (554 against 600) and it moves away from OPT.
 
-**The rival.** In two phases at 10 frames LeCaR beats LRU (810 against 961). But ARC, which does not learn, beats both: 613. At 20 and 40 frames LRU does better than LeCaR. The LeCaR tutorial's result, "fewer than both LRU and LFU", is true. Still, once the rival is ARC or memory grows, the result turns around.
+**The rival.** In two phases at 10 frames LeCaR beats LRU (810 against 961). But ARC, which does not learn, beats both: 613. At 20 and 40 frames LRU does better than LeCaR. The result of the previous course's LeCaR tutorial, "fewer than both LRU and LFU", is true. Still, once the rival is ARC or memory grows, the result turns around.
 
 **The workload.** On Zipf, SIEVE makes the fewest faults at 10 and 50 frames, and on the other two workloads the most. At 100 frames the difference between LeCaR, ARC and SIEVE is about 1% (1354, 1364, 1369). None of them is best on all three workloads.
 

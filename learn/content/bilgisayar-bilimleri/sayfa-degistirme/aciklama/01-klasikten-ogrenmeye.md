@@ -2,7 +2,7 @@
 title: Kurban seçimi hangi bilgiye dayanıyor?
 summary: Sayfa değiştirme algoritmalarını tek bir soruyla okumak: çıkarılacak sayfayı seçen bilgi nedir ve o bilgiyi kim üretir?
 ---
-Bu eğitimdeki algoritmaları tek bir soruyla sıraya koymak mümkün: **kurban seçimi hangi bilgiye dayanıyor ve bu bilgiyi kim üretiyor?** Her yeni yaklaşım, kararı daha zengin bir bilgiye dayandırır; bunun bedeli de hep bir yerden ödenir.
+Bu eğitimdeki ve devamı olan [Sayfa değiştirmede öğrenme](/bilgisayar-bilimleri/sayfa-degistirmede-ogrenme) eğitimindeki algoritmaları tek bir soruyla sıraya koymak mümkün: **kurban seçimi hangi bilgiye dayanıyor ve bu bilgiyi kim üretiyor?** Her yeni yaklaşım, kararı daha zengin bir bilgiye dayandırır; bunun bedeli de hep bir yerden ödenir.
 
 ## Eksen
 
@@ -37,7 +37,7 @@ Bu kurallar kendi geçmişlerinden bir parametre ayarlar ama yine bir insanın y
 ## Öğrenen kurallar
 
 - **LeCaR** iki sabit kuralı, LRU'yu ve LFU'yu, uzman sayar. Hangisine güveneceğini pişman olduğu çıkarmalardan çevrimiçi öğrenir.[4]
-- **Hawkeye** geçmişteki OPT kararlarını yeniden kurar ve sayfayı isteyen komuttan "bu sayfa tutulmaya değer mi" diye öğrenir.[5] LRB ve HALP aynı fikri içerik dağıtım ağlarının (CDN) önbelleklerine taşır; ayrıntısı [Öğrenilmiş politikalar nerede?](~/aciklama/ogrenilmis-politikalar) açıklamasında.
+- **Hawkeye** geçmişteki OPT kararlarını yeniden kurar ve sayfayı isteyen komuttan "bu sayfa tutulmaya değer mi" diye öğrenir.[5] LRB ve HALP aynı fikri içerik dağıtım ağlarının (CDN) önbelleklerine taşır; ayrıntısı [Öğrenilmiş politikalar nerede?](/bilgisayar-bilimleri/sayfa-degistirmede-ogrenme/aciklama/ogrenilmis-politikalar) açıklamasında.
 
 ## Kuram: tahmin ne kadar güvenilir?
 
@@ -48,7 +48,7 @@ Tahmine dayanan bir kural tahmin kadar iyidir. Lykouris ve Vassilvitskii, tahmin
 Eksenin her basamağı bir bedel getirir:
 
 - **Maliyet:** LRU'nun sıra güncellemesi, ARC'ın hayalet listeleri, öğrenilmiş modellerin eğitimi ve tahmini.
-- **Gecikme bütçesi:** bir tahmin, bir sayfa hatasını beklemekten daha uzun sürmemelidir. Bu eğitimdeki makaleler öğrenilmiş kurban seçimini donanım önbelleklerinde (Hawkeye) ve CDN'lerde (LRB, HALP) gösterir. Linux'un bugünkü sayfa değiştirmesi ise kendini ayarlayan kurallara dayanır.
+- **Gecikme bütçesi:** bir tahmin, bir sayfa hatasını beklemekten daha uzun sürmemelidir. Bu iki eğitimdeki makaleler öğrenilmiş kurban seçimini donanım önbelleklerinde (Hawkeye) ve CDN'lerde (LRB, HALP) gösterir. Linux'un bugünkü sayfa değiştirmesi ise kendini ayarlayan kurallara dayanır.
 - **Garanti:** tahmin kötüleşince ne olacağı. Predictive Marker gibi algoritmalar bunu kuramsal bir sınırla bağlar.
 
 ## Kaynaklar

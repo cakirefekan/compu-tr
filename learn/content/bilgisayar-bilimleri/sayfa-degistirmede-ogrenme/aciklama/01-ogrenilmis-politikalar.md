@@ -2,7 +2,7 @@
 title: Öğrenilmiş politikalar nerede?
 summary: Donanım önbelleklerinde, içerik dağıtım ağlarında ve büyük dil modellerinin KV önbelleğinde öğrenilmiş ve sezgisel çıkarma politikaları.
 ---
-Öğrenilmiş bir model kurban seçiminde ancak tahmini yeterince hızlı ve yeterince doğruysa işe yarar. Bu sayfa, bu eğitimin kaynaklarında öğrenilmiş politikaların gösterildiği üç yeri özetler. Sayılar makalelerin kendi ölçümleridir ve her biri farklı bir düzenekte alınmıştır; birbiriyle doğrudan karşılaştırılamaz.
+Öğrenilmiş bir model kurban seçiminde ancak tahmini yeterince hızlı ve yeterince doğruysa işe yarar. Bu sayfa, bu eğitimin ve öncekinin kaynaklarında öğrenilmiş politikaların gösterildiği üç yeri özetler. Sayılar makalelerin kendi ölçümleridir ve her biri farklı bir düzenekte alınmıştır; birbiriyle doğrudan karşılaştırılamaz.
 
 ## Donanım önbellekleri: Hawkeye ve Mockingjay
 

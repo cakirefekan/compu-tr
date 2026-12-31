@@ -3,7 +3,7 @@ title: What information does the eviction rest on?
 slug: what-information-decides
 summary: Reading page replacement algorithms through one question: what information chooses the page to evict, and who produces that information?
 ---
-The algorithms in this course can be put in order by a single question: **what information does the choice of the victim rest on, and who produces that information?** Each new approach bases the decision on richer information; and the price is always paid somewhere.
+The algorithms in this course and in the one that follows it, [Learning in page replacement](/bilgisayar-bilimleri/sayfa-degistirmede-ogrenme), can be put in order by a single question: **what information does the choice of the victim rest on, and who produces that information?** Each new approach bases the decision on richer information; and the price is always paid somewhere.
 
 ## The axis
 
@@ -38,7 +38,7 @@ These rules set a parameter from their own history but still depend on a rule wr
 ## Learning rules
 
 - **LeCaR** treats two fixed rules, LRU and LFU, as experts. It learns online which one to trust from the evictions it regrets.[4]
-- **Hawkeye** rebuilds OPT's past decisions and learns from the requesting instruction whether a page is worth keeping.[5] LRB and HALP carry the same idea to the caches of content delivery networks (CDNs); the details are in the explanation [Where are learned policies used?](~/aciklama/ogrenilmis-politikalar).
+- **Hawkeye** rebuilds OPT's past decisions and learns from the requesting instruction whether a page is worth keeping.[5] LRB and HALP carry the same idea to the caches of content delivery networks (CDNs); the details are in the explanation [Where are learned policies used?](/bilgisayar-bilimleri/sayfa-degistirmede-ogrenme/aciklama/ogrenilmis-politikalar).
 
 ## Theory: how far can a prediction be trusted?
 
@@ -49,7 +49,7 @@ A rule based on predictions is as good as its predictions. Lykouris and Vassilvi
 Each step on the axis brings a price:
 
 - **Cost:** LRU's order updates, ARC's ghost lists, the training and inference of learned models.
-- **Latency budget:** a prediction must not take longer than waiting for a page fault. The papers in this course show learned victim selection in hardware caches (Hawkeye) and in CDNs (LRB, HALP). Linux's page replacement today rests on self-tuning rules.
+- **Latency budget:** a prediction must not take longer than waiting for a page fault. The papers in these two courses show learned victim selection in hardware caches (Hawkeye) and in CDNs (LRB, HALP). Linux's page replacement today rests on self-tuning rules.
 - **Guarantee:** what happens when predictions get worse. Algorithms like Predictive Marker bound it with a theoretical limit.
 
 ## Sources

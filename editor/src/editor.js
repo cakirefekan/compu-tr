@@ -3,7 +3,7 @@
 // (completions.js), search, and Esc-then-Tab to leave the editor. Built into vendor/editor/editor.js
 // (see ../README.md).
 import { EditorState, Compartment, Prec } from "@codemirror/state";
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars, rectangularSelection } from "@codemirror/view";
+import { EditorView, hoverTooltip, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, highlightSpecialChars, rectangularSelection } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { indentOnInput, bracketMatching, foldGutter, foldKeymap, syntaxHighlighting, syntaxTree, ensureSyntaxTree, indentUnit, language } from "@codemirror/language";
 import { autocompletion, completionKeymap, closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
@@ -90,6 +90,7 @@ const theme = EditorView.theme({
   ".cm-tooltip-lint": { maxWidth: "36rem", whiteSpace: "pre-wrap" },
   ".cm-py-doc": { whiteSpace: "pre-wrap", maxHeight: "18rem", overflowY: "auto", fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace", fontSize: "12px", lineHeight: "1.45" },
   ".cm-tooltip.cm-completionInfo": { maxWidth: "44rem" },
+  ".cm-tooltip-hover .cm-py-doc": { maxWidth: "44rem", padding: "6px 9px" },
   ".cm-panels": { backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)" },
 });
 
@@ -115,6 +116,23 @@ function pyDoc(text) {
   box.className = "cm-py-doc";
   box.textContent = text;
   return box;
+}
+// Python: what the name under the pointer is (opts.hover: its signature or type, and its documentation)
+function pyHover(hover) {
+  return hoverTooltip(async (view, pos, side) => {
+    const line = view.state.doc.lineAt(pos), text = line.text, at = pos - line.from;
+    const word = /[\w\u00a1-\uffff]/;
+    let a = at, b = at;
+    while (a > 0 && word.test(text[a - 1])) a--;
+    while (b < text.length && word.test(text[b])) b++;
+    if (a === b || (a === at && side < 0) || (b === at && side > 0) || /^\d/.test(text.slice(a, b))) return null;
+    const name = syntaxTree(view.state).resolveInner(line.from + a, 1).name;
+    if (name === "Comment" || name === "String" || name === "FormatString") return null;
+    let info = null;
+    try { info = await hover(view.state.doc.toString(), line.from + a); } catch { info = null; }
+    if (!info) return null;
+    return { pos: line.from + a, end: line.from + b, above: true, create: () => ({ dom: pyDoc(info) }) };
+  }, { hoverTime: 450 });
 }
 function pyCompletion(complete) {
   return async (ctx) => {
@@ -152,9 +170,13 @@ export function createEditor(parent, opts = {}) {
   // opts.getFiles(): {fileName: text} of all the lab's files (what the other files declare);
   // opts.libraryUrls: {java, c}: the compilers' class library / headers, read for completion
   // opts.complete(text, pos, explicit) (Python): -> Promise<{start, items: [[label, type, detail]], doc(i)} | null>
+  // opts.hover(text, pos) (Python): -> Promise<text | null>: what the name starting at pos is
+  // opts.readOnly: shown, not edited (a library's source)
   const langExt = (l) => {
     if (WEB_NAMES.includes(l)) {
-      if (WEB && l === "py" && opts.complete) return [WEB.py(), autocompletion({ override: [pyCompletion(opts.complete)], activateOnTyping: true, maxRenderedOptions: 80 })];
+      if (WEB && l === "py" && (opts.complete || opts.hover)) return [WEB.py(),
+        ...(opts.hover ? [pyHover(opts.hover)] : []),
+        autocompletion(opts.complete ? { override: [pyCompletion(opts.complete)], activateOnTyping: true, maxRenderedOptions: 80 } : { activateOnTyping: true, maxRenderedOptions: 80 })];
       if (WEB) return [WEB[l](), autocompletion({ activateOnTyping: true, maxRenderedOptions: 80 })];
       // not loaded yet: plain text now, the language once its chunk is here (if the file still has it)
       loadWeb().then(() => { if (lang === l) { view.dispatch({ effects: langConf.reconfigure(langExt(l)) }); schedule(50); } }, () => { });
@@ -190,6 +212,7 @@ export function createEditor(parent, opts = {}) {
         keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, ...completionKeymap, ...lintKeymap, indentWithTab,
           ...(opts.onFormat ? [{ key: "Shift-Alt-f", run: () => { opts.onFormat(); return true; } }] : [])]),
         langConf.of(langExt(lang)), theme,
+        ...(opts.readOnly ? [EditorState.readOnly.of(true)] : []),
         EditorView.contentAttributes.of({ "aria-label": opts.ariaLabel || "Code editor", spellcheck: "false", autocapitalize: "off", autocorrect: "off" }),
         EditorView.updateListener.of((u) => {
           if (!u.docChanged) return;

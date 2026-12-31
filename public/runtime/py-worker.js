@@ -25,7 +25,8 @@
 //        {t: "stdin"}, {t: "files", changed}, {t: "pkg" | "pkg-done" | "pkg-failed", id, ...} as above
 //        {t: "exec-done", id, ok, count, missing}
 // Either one answers completions too (a waiting worker with jedi, a kernel with IPython's completer):
-// {t: "complete", ...}, {t: "complete-doc", ...} (see "completion" below).
+// {t: "complete", ...}, {t: "complete-doc", ...} (see "completion" below). A waiting worker also finds where
+// a name is defined and what it is ({t: "goto" | "describe"}), and reads a library's file ({t: "source"}).
 // Libraries: Pyodide's packages (about 290: numpy, pandas, scipy, matplotlib, scikit-learn...; its
 // pyodide-lock.json lists them; vendor/pyodide/packages/, which scripts/fetch-pyodide.py fills at deploy)
 // load when the program, or a module of the project it imports, imports them; each is checked against
@@ -327,6 +328,114 @@ def complete_script(source, offset, path, root):
     start = offset - (len(found[0].name) - len(found[0].complete)) if found else offset
     token = _remember([("jedi", c) for c in found])
     return [token, start, [[c.name, c.type, ""] for c in found]]
+
+# Go to definition and what a name is (hover), from jedi: the answers are JSON
+def _script(source, path, root):
+    import jedi
+    project = jedi.Project(root, added_sys_path=[os.path.dirname(path)])
+    return jedi.Script(source, path=path, project=project, environment=jedi.InterpreterEnvironment())
+
+def _at(source, offset):
+    before = source[:offset]
+    return before.count("\n") + 1, offset - (before.rfind("\n") + 1)
+
+def goto_script(source, offset, path, root):
+    import json
+    script, (line, column) = _script(source, path, root), _at(source, offset)
+    found = script.goto(line, column, follow_imports=True, follow_builtin_imports=True)
+    if not any(n.module_path for n in found):
+        found = script.infer(line, column) or found
+    # a function written in C (numpy.array): its stub (.pyi) is what there is to read
+    if not any(n.module_path for n in found):
+        found = script.goto(line, column, follow_imports=True, prefer_stubs=True) or found
+    # else where it is imported from (numpy/__init__.py's line that brings array in)
+    if not any(n.module_path for n in found):
+        found = script.goto(line, column) or found
+    found = [_assigned(script, source, n) for n in found[:5]]
+    return json.dumps([{"path": str(n.module_path) if n.module_path else "", "line": n.line or 0, "name": n.name,
+                        "full": n.full_name or n.name, "type": n.type} for n in found])
+
+# jedi counts x[k] = v and x.a = v as definitions of x: the assignment of x before it is the one to show
+def _assigned(script, source, n):
+    import re
+    if n.type != "statement" or not n.line or str(n.module_path) != str(script.path):
+        return n
+    lines = source.splitlines()
+    item = lambda d: d.line <= len(lines) and re.match(re.escape(d.name) + r"\s*[\[.]", lines[d.line - 1][d.column:])
+    if not item(n):
+        return n
+    try:
+        scope = n.parent().full_name
+        earlier = [d for d in script.get_names(all_scopes=True, definitions=True)
+                   if d.name == n.name and d.line and d.line <= n.line and d.parent().full_name == scope and not item(d)]
+    except Exception:
+        return n
+    return earlier[-1] if earlier else n
+
+# what a loaded module's object is, read from the object (only modules already imported: nothing runs)
+def _live(full_name):
+    import inspect
+    parts = (full_name or "").split(".")
+    for i in range(len(parts) - 1, 0, -1):
+        module = sys.modules.get(".".join(parts[:i]))
+        if module is None:
+            continue
+        obj = module
+        try:
+            for name in parts[i:]:
+                obj = inspect.getattr_static(obj, name)
+        except AttributeError:
+            return ""
+        if inspect.ismodule(obj):
+            return ""
+        doc = (inspect.getdoc(obj) or "").strip()
+        # a C function's documentation starts with its signature
+        if doc.startswith(parts[-1] + "("):
+            head = ""
+        else:
+            try:
+                head = parts[-1] + str(inspect.signature(obj))
+            except (TypeError, ValueError):
+                head = full_name
+        return ((head + "\n\n" if head else "") + doc).strip()[:4000]
+    return ""
+
+# a file goto() named: the standard library is in a zip (/lib/python314.zip/json/__init__.py)
+def read_source(path):
+    if ".zip/" in path:
+        import zipfile
+        archive, _, inner = path.partition(".zip/")
+        with zipfile.ZipFile(archive + ".zip") as z:
+            return z.read(inner).decode("utf-8", "replace")
+    with open(path, encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+def describe_script(source, offset, path, root):
+    script, (line, column) = _script(source, path, root), _at(source, offset)
+    named = script.goto(line, column)
+    inferred = script.infer(line, column)
+    target = inferred[0] if inferred else (named[0] if named else None)
+    # a function written in C (numpy.array) shows as a module: the object itself says what it is
+    if target is not None and target.type == "module":
+        text = _live(target.full_name)
+        if text:
+            return text
+    if target is None:
+        return ""
+    a_value = bool(named) and named[0].type in ("statement", "param")
+    signatures = target.get_signatures()
+    if signatures and not (a_value and target.type == "instance"):
+        head = "\n".join(s.to_string() for s in signatures[:3])
+    elif a_value:
+        kinds = sorted({n.name for n in inferred})
+        head = named[0].name + (": " + " | ".join(kinds) if kinds else "")
+    elif target.type in ("module", "class"):
+        head = f"{target.type} {target.full_name or target.name}"
+    else:
+        head = target.full_name or target.name
+    # a variable: its type is enough (the whole documentation of list or int would be noise)
+    doc = "" if a_value else target.docstring(raw=True).strip()
+    return (head + ("\n\n" + doc if doc else ""))[:4000]
 
 def kernel_complete(code, offset):
     import re
@@ -707,6 +816,35 @@ async function complete(m) {
     postMessage({ t: "completed", id: m.id, error: String(e?.message || e).split("\n").filter(Boolean).slice(-1)[0] || "?" });
   }
 }
+// {t: "goto" | "describe", id, text, pos, path, files} -> {t: "answered", id, value} (goto: JSON of
+//   [{path, line, name, full, type}]; describe: text) | {t: "answered", id, error}
+// {t: "source", id, path}: a library's file (its package loads first if it is not here) -> {t: "answered", id, value}
+async function jediAsk(m) {
+  try {
+    await loadJedi();
+    await load(namesIn(m.text, []), false).catch(() => { });
+    if (busy) throw new Error("busy");
+    writeCompleteFiles(m.files);
+    py.FS.mkdirTree(COMPLETE_ROOT);
+    const value = api.get(m.t === "goto" ? "goto_script" : "describe_script")(m.text, m.pos, COMPLETE_ROOT + "/" + (m.path || "main.py"), COMPLETE_ROOT);
+    postMessage({ t: "answered", id: m.id, value });
+  } catch (e) {
+    postMessage({ t: "answered", id: m.id, error: String(e?.message || e).split("\n").filter(Boolean).slice(-1)[0] || "?" });
+  }
+}
+async function source(m) {
+  const read = () => api.get("read_source")(m.path);
+  try { postMessage({ t: "answered", id: m.id, value: read() }); return; } catch { }
+  try {
+    // jedi's own stubs (typeshed), or a package not loaded in this worker yet
+    if (/\/site-packages\/jedi\//.test(m.path)) await loadJedi();
+    const top = /\/site-packages\/([^/]+)/.exec(m.path)?.[1]?.replace(/\.py$/, "");
+    if (top) await load([top], false);
+    postMessage({ t: "answered", id: m.id, value: read() });
+  } catch (e) {
+    postMessage({ t: "answered", id: m.id, error: String(e?.message || e) });
+  }
+}
 function completeDoc(m) {
   let text = "";
   try { text = api.get("completion_doc")(m.token, m.index); } catch { }
@@ -720,11 +858,14 @@ onmessage = async (ev) => {
     if (m.t === "run") postMessage({ t: "exc", line: "Python: " + (e?.message || e) });
     if (m.t === "kernel") postMessage({ t: "kernel-failed", message: String(e?.message || e) });
     if (m.t === "complete") postMessage({ t: "completed", id: m.id, error: String(e?.message || e) });
+    if (m.t === "goto" || m.t === "describe" || m.t === "source") postMessage({ t: "answered", id: m.id, error: String(e?.message || e) });
     return;
   }
   if (m.t === "check") check(m);
   else if (m.t === "complete") await complete(m);
   else if (m.t === "complete-doc") completeDoc(m);
+  else if (m.t === "goto" || m.t === "describe") await jediAsk(m);
+  else if (m.t === "source") await source(m);
   else if (m.t === "warm") loadJedi().catch(() => { });
   else if (m.t === "run") await run(m);
   else if (m.t === "kernel") { await kernelStart(m); kernelUp = true; }

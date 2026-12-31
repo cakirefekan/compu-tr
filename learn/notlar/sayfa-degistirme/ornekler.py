@@ -8,8 +8,8 @@ from sayfa import fifo, lru, lfu, opt, clock, arc, lecar, sieve, hawkeye, marker
 # Eğitim 1, Öğretici 1-2: Belady anomalisini gösteren klasik dizi
 BELADY = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 
-# Eğitim 1, Öğretici 3: Saat'in FIFO'dan iyi, LRU kadar iyi olduğu kısa bir dizi (3 çerçeve)
-SAAT = [1, 1, 2, 3, 4, 2, 1, 2]
+# Eğitim 1, Öğretici 3: ikinci şansın FIFO'yu geçtiği, tek bitin LRU'dan ayrıldığı dizi (3 çerçeve)
+SAAT = [1, 2, 3, 4, 2, 1, 4, 2, 5, 4]
 
 # Eğitim 1, Öğretici 4: B1 ve B2 isabetleriyle p'yi 0 -> 6 -> 1 oynatan üç evreli ARC yükü (6 çerçeve)
 ARC_HOT = [40, 41, 42, 43]
@@ -60,7 +60,9 @@ if __name__ == "__main__":
         print(f"{f} çerçeve: OPT {opt(BELADY, f)}, LRU {lru(BELADY, f)}")
 
     print("\nEğitim 1 — Öğretici 3: Saat")
-    print(f"FIFO {fifo(SAAT, 3)}, Saat {clock(SAAT, 3)}, LRU {lru(SAAT, 3)}")
+    print(f"İkinci şans ve yaklaşım: FIFO {fifo(SAAT, 3)}, Saat {clock(SAAT, 3)}, LRU {lru(SAAT, 3)}")
+    for f in (3, 4):
+        print(f"Belady ({f} çerçeve): FIFO {fifo(BELADY, f)}, Saat {clock(BELADY, f)}, LRU {lru(BELADY, f)}")
 
     print("\nEğitim 1 — Öğretici 4: ARC ve uyarlama")
     print(f"LRU {lru(ARC_ISYUKU, 6)}, ARC {arc(ARC_ISYUKU, 6)}, OPT {opt(ARC_ISYUKU, 6)}")

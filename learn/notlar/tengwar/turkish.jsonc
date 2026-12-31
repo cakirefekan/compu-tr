@@ -24,10 +24,10 @@
 // -----------------------------------------------------------------------------
 
 {
-  "name": "Türkçe (taslak)",
+  "name": "Türkçe (yazımsal)",
   "languageCode": "tr",
 
-  "info": "compu.tr taslak kipi v0.2: Türkçe yazımı harf harf izler. Ünlüler önceki ünsüzün üstünde; ö çift eğik çizgi, ü iki nokta, ı yanta işareti; şapkalı ünlü uzun taşıyıcıda; ğ unque.",
+  "info": "compu.tr, taslak v0.2: Türkçe yazımı harf harf izler. Ünlüler önceki ünsüzün üstünde; ö çift eğik çizgi, ü iki nokta, ı yanta işareti; şapkalı ünlü uzun taşıyıcıda; ğ unque.",
 
   "normalizeVowels": false,
 

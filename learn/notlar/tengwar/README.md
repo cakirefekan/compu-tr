@@ -1,4 +1,4 @@
-# Türkçe Tengwar kipi, taslak v0.1
+# Türkçe (yazımsal) Tengwar kipi, taslak v0.2
 
 Kararlar ve kaynakları: [../tengwar-turkce-kip.md](../tengwar-turkce-kip.md). Bu klasör yayımlanmaz.
 
@@ -15,7 +15,7 @@ Kararlar ve kaynakları: [../tengwar-turkce-kip.md](../tengwar-turkce-kip.md). B
 
 1. tecendil.com'u masaüstü tarayıcıda açın.
 2. `turkish.jsonc` dosyasını pencereye sürükleyin.
-3. Mode menüsünde **Türkçe (taslak)** belirir. Tecendil kipte bir yanlış görürse uyarı gösterir.
+3. Mode menüsünde **Türkçe (yazımsal)** belirir. Tecendil kipte bir yanlış görürse uyarı gösterir.
 4. Sözcükleri yazıp çıktıyı `sinama.tsv`'nin üçüncü sütunuyla karşılaştırın.
 
 2026-12-31'de kullanıcı v0.1'i Tecendil'e yükledi:

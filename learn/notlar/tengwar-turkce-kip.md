@@ -131,6 +131,17 @@ hâlâ, hikâye, kâğıt, rüzgâr.
   web'e gömmek için uygun değil sayılmalı.
 - **Ek E doğrudan okunmadığı için** harflerin ses değerleri topluluk kiplerinin uzlaşımına dayanıyor.
 
+## Adlar (kullanıcının kararı, 2026-12-31)
+
+| Ne | Türkçe | İngilizce |
+|---|---|---|
+| Eğitim | Türkçeyi Tengwar ile yazmak | Writing Turkish in Tengwar |
+| Kip | Türkçe (yazımsal) | Turkish (orthographic) |
+| Alan | Yazı sistemleri | Writing systems |
+
+Tolkien ve Yüzüklerin Efendisi adları eğitimin, kipin ve alanın başlığına girmez; yazının kaynağını anlatan
+metinde anılabilir. Kip yayına girerken v1.0 olur.
+
 ## Sonraki adım (önerilen)
 
 1. Yapıldı: [tengwar/turkish.jsonc](tengwar/turkish.jsonc), 200 sözcüklük [tengwar/sinama.tsv](tengwar/sinama.tsv) ve

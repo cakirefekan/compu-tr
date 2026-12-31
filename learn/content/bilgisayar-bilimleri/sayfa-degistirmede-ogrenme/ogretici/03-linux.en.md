@@ -4,31 +4,32 @@ slug: linux
 summary: Trace and build the active and inactive lists Linux keeps for file pages, the evicted page's shadow entry and the refault distance.
 time: 25 min
 ---
-A real kernel uses none of the previous course's algorithms as they are. The comment at the top of Linux's `mm/workingset.c` describes how it decides for file pages. In this tutorial you will trace a simplified model of it by hand, then build it.[1]
+## How does a real kernel decide?
 
-## Two lists
+A real operating system kernel uses none of the earlier algorithms verbatim. Linux's `mm/workingset.c` manages file pages (documents, code files read from disk, etc.) with **two separate lists**:
 
-The Linux kernel manages file pages with these rules:
+- **`inactive` (waiting room):** Every newly loaded file page enters here first. When memory fills up, victims are reclaimed from here.
+- **`active` (VIP room):** A page hit a **second time** while waiting in `inactive` has proven its worth and gets promoted here. If `active` grows too big (`> active_max`), its oldest pages step down into `inactive`.
 
-- Per node, two clock lists are kept for file pages: the **inactive** and the **active** list.
-- A new page enters at the newest end of the inactive list; reclaim scans from its oldest end.
-- A page accessed multiple times on the inactive list is promoted to the active list.
-- When the active list grows too big, pages at its tail are demoted to the inactive list.
+On its own this resists scans: one-time pages are born and die in `inactive`, while frequently used pages stay safe in `active`.
 
-Pages read once and left stay in the inactive list and leave from there; frequently used ones are protected in the active list. This gives a scan resistance like ARC's two lists.
+## The catch and Linux's fix: shadow entries and the `age` counter
 
-## Shadow entry and refault distance
+There is one blind spot: if a program switches to a **new working set** that does not fit inside `inactive`, its pages get evicted before their second access and can **never reach `active`**.
 
-The two lists have a problem: if a new working set does not fit in the inactive list, its pages leave before their second access and never reach the active list. Linux solves this so:
+Linux solves this with a clever ticket system:
 
-- Every eviction and every activation raises a counter by one (`nonresident_age`).
-- In the evicted page's empty slot, the counter's current value (E) is stored: a **shadow entry**.
-- When the page comes back and the counter is R, the difference is the **refault distance**: R − E.
-- If this distance is no more than the active list's size, the page could have stayed in the cache had all the room been given to it. Linux activates it at once. The activation condition for file pages (without the anon terms): R − E ≤ the active list.
+1. **`age` (`nonresident_age`) — a "churn counter", not wall-clock seconds:**
+   Why not measure seconds? A computer might sit idle for 10 seconds; what actually matters is **"how much memory pressure happened while this page was gone?"** So Linux bumps `age` by `1` on every **eviction** and every **promotion to `active`**.
+2. **Shadow entry (`shadow[victim] = age`):**
+   When a page is evicted, its data leaves RAM, but its name and the current `age` value (`E`) stay recorded in `shadow` (much like ARC's ghost lists!).
+3. **Refault distance (`R - E <= len(active)`):**
+   When that evicted page returns and the counter is now `R`, the difference **`R - E`** tells you how many evictions/promotions occurred while it was gone.
+   - **Concrete example:** Suppose `active` holds `2` pages, page `3` returns, and **`R - E = 2`**. Only `2` pages worth of churn happened while `3` was away → *"If `active`'s space had been given to `3`, it would never have been evicted!"* Seeing that, Linux sends `3` straight into **`active`**.
 
 ## Trace by hand
 
-On a tiny `c = 4`, `active_max = 2` cache, follow `1, 2, 1, 2, 3, 4, 5, 3, 4, 5`:
+On a tiny `c = 4`, `active_max = 2` cache, follow `1, 2, 1, 2, 3, 4, 5, 3, 4, 5`. Watch steps 8–10 closely to see `3` and `5` jump straight into `active` when their distance is `2 ≤ len(active)`:
 
 :::stepper linux
 refs: 1, 2, 1, 2, 3, 4, 5, 3, 4, 5
@@ -50,18 +51,51 @@ At step 8 (`3`) and step 10 (`5`), the distance is `2 ≤ len(active)`, so both 
 
 ## Write the miss branch and rebalancing
 
-In `linux2q()`, the `active` and `inactive` hit paths are ready (in `OrderedDict`, the end is newest and the front is oldest). Fill in the miss (`else:`) branch and the active-list rebalancing:
+> **Note:** Both `inactive` and `active` are `OrderedDict` objects (**front is oldest, back is newest**):
+> - `inactive.popitem(last=False)` removes and returns the oldest entry as `(victim, _)`.
+> - `shadow.pop(p)` returns `p`'s shadow value (`E`) and removes it from `shadow`. (Always guard with `p in shadow and ...`: short-circuiting ensures `.pop(p)` runs only when `p` exists!)
 
-1. **If full (`len(inactive) + len(active) == c`):** evict the oldest from `inactive` if non-empty, otherwise from `active` (`popitem(last=False)`); record `shadow[victim] = age` and increment `age` by `1`.
-2. **Shadow check:** if `p` is in `shadow`, read and remove `E` with `.pop(p)`. If `age - E <= len(active)`, place `p` straight into `active` and increment `age` by `1`; otherwise place it in `inactive`.
+`linux2q()` now sits right at the top; the comparison helpers (`lru`, `opt`, `arc`) wait at the bottom. The `active` and `inactive` hit paths are ready. Fill in the miss (`else:`) branch and `active_max` rebalancing:
+
+1. **If full (`len(inactive) + len(active) == c`):** evict the oldest from `inactive` if non-empty, otherwise from `active` (`popitem(last=False)`); record `shadow[victim] = age` and increment `age`.
+2. **Shadow check:** if `p in shadow and age - shadow.pop(p) <= len(active)`, insert `active[p] = True` and increment `age`; otherwise insert `inactive[p] = True`.
 3. **Rebalance:** while `len(active) > active_max`, pop the oldest from `active` and append it to `inactive`.
 
 :::terminal data-title="Linux" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In linux2q(), write the miss branch (eviction, shadow entry, refault distance rule) and the active_max rebalancing.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math, random
+from collections import OrderedDict
+import math
 
+
+def linux2q(refs, c, active_max=None):
+    if active_max is None:
+        active_max = c // 2
+    inactive = OrderedDict()   # waiting list: front is oldest, back is newest
+    active = OrderedDict()     # hot/active list: front is oldest, back is newest
+    shadow = {}                # shadow log: evicted page -> age at eviction (E)
+    age = 0                    # eviction & promotion counter (memory pressure)
+    faults = 0                 # total page faults
+
+    for p in refs:
+        if p in active:
+            # Pre-written: active hit — move to newest end
+            active.move_to_end(p)
+            continue
+        if p in inactive:
+            # Pre-written: inactive hit — promote to active and bump age
+            del inactive[p]
+            active[p] = True
+            age += 1
+        else:
+            faults += 1
+            # TODO: if full evict and store shadow entry; if refault distance <= len(active) put p in active else inactive;
+            # then while len(active) > active_max demote the oldest from active to inactive
+            pass
+    return faults
+
+
+# --- Comparison helpers (no need to edit) ---
 
 def lru(refs, frames):
     cache, faults = OrderedDict(), 0
@@ -88,67 +122,45 @@ def opt(refs, frames):
                     if refs[j] == q:
                         return j
                 return math.inf
-            cache.discard(max(sorted(cache), key=next_use))   # eşitlikte küçük numara: sonuç her seferinde aynı
+            cache.discard(max(sorted(cache), key=next_use))
         cache.add(p)
     return faults
 
 
 def arc(refs, c):
-    T1, T2, B1, B2 = OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict()   # sonda MRU, başta LRU
+    T1, T2, B1, B2 = OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict()
     p, faults = 0.0, 0
 
     def replace(x):
-        nonlocal T1, T2
         if T1 and (len(T1) > p or (x in B2 and len(T1) == p)):
             y, _ = T1.popitem(last=False); B1[y] = True
         else:
             y, _ = T2.popitem(last=False); B2[y] = True
 
     for x in refs:
-        if x in T1 or x in T2:                                   # Durum I: isabet
+        if x in T1 or x in T2:
             (T1 if x in T1 else T2).pop(x); T2[x] = True
             continue
         faults += 1
-        if x in B1:                                              # Durum II
+        if x in B1:
             p = min(p + (1 if len(B1) >= len(B2) else len(B2) / len(B1)), c)
             replace(x); B1.pop(x); T2[x] = True
-        elif x in B2:                                            # Durum III
+        elif x in B2:
             p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
             replace(x); B2.pop(x); T2[x] = True
-        else:                                                    # Durum IV
-            if len(T1) + len(B1) == c:                           # A
+        else:
+            if len(T1) + len(B1) == c:
                 if len(T1) < c:
                     B1.popitem(last=False); replace(x)
                 else:
                     T1.popitem(last=False)
-            elif len(T1) + len(B1) < c:                          # B
+            elif len(T1) + len(B1) < c:
                 total = len(T1) + len(T2) + len(B1) + len(B2)
                 if total >= c:
                     if total == 2 * c:
                         B2.popitem(last=False)
                     replace(x)
             T1[x] = True
-    return faults
-
-
-def linux2q(refs, c, active_max=None):
-    if active_max is None:
-        active_max = c // 2
-    inactive, active, shadow = (OrderedDict(), OrderedDict(), {})
-    age, faults = (0, 0)
-    for p in refs:
-        if p in active:
-            active.move_to_end(p)
-            continue
-        if p in inactive:
-            del inactive[p]
-            active[p] = True
-            age += 1
-        else:
-            faults += 1
-            # TODO: if full evict and store shadow entry; if refault distance <= len(active) put p in active else inactive;
-            # then while len(active) > active_max demote the oldest from active to inactive
-            pass
     return faults
 ```
 ```python ornekler.py
@@ -197,13 +209,13 @@ while len(active) > active_max:
 
 ## What you saw
 
-- **Phase change:** Without the rule, the seven new pages do not fit in the inactive list's five slots (215 faults). With it, returning pages with a short distance move straight into `active` and push out old `1–5`: **19 faults**. LRU does better here (`12`), because seven pages fit in ten frames.
-- **Scan:** Where the two lists shine is on scans. With a six-page hot set interrupted by 15 one-time pages, LRU makes **630** faults, Linux's two lists **485**, ARC and OPT **456**.
+- **Phase change:** Without the rule, the seven new pages do not fit in the inactive list's five slots (`215` faults). With it, returning pages with a short distance move straight into `active` and push out old `1–5`: **`19` faults**. LRU does better here (`12`), because seven pages fit in ten frames.
+- **Scan:** Where the two lists shine is on scans. With a six-page hot set interrupted by `15` one-time pages, LRU makes **`630`** faults, Linux's two lists **`485`**, ARC and OPT **`456`**.
 
 ## Limits of the model
 
 - Only file pages; the anon terms of the kernel's condition are left out.
-- The comment gives no threshold for "too big"; here the active list holds at most 5 pages.
+- The comment gives no threshold for "too big"; here the active list holds at most `5` pages.
 - Ordered lists stand in for clocks; shadow entries are never removed.
 
 ## Multi-generational LRU
@@ -212,9 +224,9 @@ Linux's newer Multi-Gen LRU splits pages into **generations** of similar recency
 
 ## What you learned
 
-- Linux keeps file pages in two lists, active and inactive; a second access moves a page to the active list.
-- In the evicted page's place a counter value, the shadow entry, is stored.
-- If the refault distance is no more than the active list, the page is activated at once; so a new working set does not get stuck, and scans cost far fewer faults than LRU.
+- Linux keeps file pages in two lists, `inactive` and `active`; a second access moves a page to `active`.
+- `age` counts evictions/promotions (memory pressure) instead of seconds; the evicted page's shadow entry (`E`) is saved in its place.
+- If the refault distance (`R - E`) is at most `len(active)`, the page activates immediately so new working sets do not get stuck and scans cost far fewer faults than LRU.
 
 ## Sources
 

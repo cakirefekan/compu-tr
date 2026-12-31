@@ -2,20 +2,22 @@
 title: Öğrenilmiş politikalar nerede?
 summary: Donanım önbelleklerinde, içerik dağıtım ağlarında ve büyük dil modellerinin KV önbelleğinde öğrenilmiş ve sezgisel çıkarma politikaları.
 ---
-Öğrenilmiş bir model kurban seçiminde ancak tahmini yeterince hızlı ve yeterince doğruysa işe yarar. Bu sayfa, bu eğitimin ve öncekinin kaynaklarında öğrenilmiş politikaların gösterildiği üç yeri özetler. Sayılar makalelerin kendi ölçümleridir ve her biri farklı bir düzenekte alınmıştır; birbiriyle doğrudan karşılaştırılamaz.
+> **Not:** Bu sayfa bir **ileri okuma haritasıdır**; derslerdeki algoritmaların gerçek dünyada (donanım, CDN, yapay zekâ ve Linux çekirdeği) nerede karşımıza çıktığını özetler. Sayılar makalelerin kendi ölçümleridir ve her biri farklı bir düzenekte alınmıştır; birbiriyle doğrudan karşılaştırılamaz.
+
+Öğrenilmiş bir model kurban seçiminde ancak tahmini yeterince hızlı ve yeterince doğruysa işe yarar.
 
 ## Donanım önbellekleri: Hawkeye ve Mockingjay
 
 - **Hawkeye** son düzey önbellekte geçmiş OPT kararlarını yeniden kurar ve komut başına bir sayaçla "dost/düşman" öğrenir.[1] SPEC2006'da LRU'ya göre ıskayı %17,0 azaltır. Bütçesi 16 yollu 2 MB'lık bir önbellek için yaklaşık 28 KB'tır. Ayrıntı: [Belady'yi taklit etmek, Hawkeye](~/ogretici/hawkeye).
-- **Mockingjay** evet-hayır yerine yeniden kullanım mesafesini öğrenir ve tahmini en uzak olanı çıkarır. Tek çekirdekte LRU'ya göre IPC kazancı %5,7'dir; Belady'nin MIN'i %6,0'dır.[2]
+- **Mockingjay** evet-hayır yerine yeniden kullanım mesafesini öğrenir ve tahmini en uzak olanı çıkarır. Tek çekirdekte LRU'ya göre IPC (saat döngüsü başına komut sayısı) kazancı %5,7'dir; Belady'nin MIN'i %6,0'dır.[2]
 
 ## İçerik dağıtım ağları: LRB ve HALP
 
 - **LRB** (Learning Relaxed Belady), OPT'yi birebir değil gevşetilmiş biçimde taklit eder. Bir sonraki isteği belli bir eşiğin, "Belady sınırı"nın ötesinde olan herhangi bir nesneyi çıkarmak yeterlidir.[3]
-  - Model, bir sonraki isteğe kalan sürenin logaritmasını tahmin eden bir gradyan artırma (GBM) regresyonudur.
+  - Model, bir sonraki isteğe kalan sürenin logaritmasını tahmin eden bir gradyan artırma (GBM — çok sayıda küçük karar ağacını birleştiren model) regresyonudur.
   - Özellikler: son 32 istek arası süre, 10 üstel sönümlü sayaç, boyut ve tür.
   - Çıkarmada 64 rastgele aday tahmin edilir, en uzak olanı çıkar.
-  - Altı üretim izinde, tipik bir CDN önbelleğine (Bloom süzgeçli LRU) göre geniş alan ağı (WAN) trafiğini ortalama %4–25 azaltır.
+  - Altı üretim izinde, tipik bir CDN önbelleğine (Bloom süzgeçli LRU — "bu nesne daha önce görüldü mü?" diye az bellekle bakan hızlı süzgeç) göre geniş alan ağı (WAN) trafiğini ortalama %4–25 azaltır.
 - **HALP** YouTube'un CDN'inde DRAM katmanında çalışır.[4]
   - Sezgisel bir kural (pratikte LRU) kuyruğunun sonundan dört aday seçer.
   - Tek gizli katmanlı bir sinir ağı, adayları ikili karşılaştırmalarla sıralar: "ikisinden hangisi önce yeniden istenecek?"
@@ -27,7 +29,7 @@ summary: Donanım önbelleklerinde, içerik dağıtım ağlarında ve büyük di
 Bir dil modeli yanıt üretirken önceki her token için bir anahtar-değer (KV) çifti saklar. Bellek dolunca hangisinin atılacağı yeni bir sayfa değiştirme problemidir. Burada da OPT'den ilham alınır, ama makaleler farklı yollar seçer:
 
 - **H2O** biriken dikkat puanı yüksek **ağır vurucu** (heavy hitter) tokenları ve en yeni tokenları tutar, bütçeyi ikisine eşit böler.[5] Makale Belady'nin kuralının KV önbelleğine doğrudan uygulanamadığını yazar: üretim sıralıdır ve önemli bir KV'yi atmak sonraki her adımı bozabilir. Bellek kullanımını benzer doğrulukla 5–10 kat azalttığını bildirir.
-- **StreamingLLM** ilk birkaç tokenın, anlamca önemsiz olsalar bile, dikkat "havuzu" (attention sink) işlevi gördüğünü gösterir.[6] İlk dört tokenı ve kayan bir pencereyi tutarak modellerin 4 milyon token ve ötesini ince ayarsız işleyebildiğini bildirir.
+- **StreamingLLM** ilk birkaç tokenın, anlamca önemsiz olsalar bile, dikkat "havuzu" (*attention sink* — modelin boşta kalan dikkat ağırlığını park ettiği sabit çıpa) işlevi gördüğünü gösterir.[6] İlk dört tokenı ve kayan bir pencereyi tutarak modellerin 4 milyon token ve ötesini ince ayarsız işleyebildiğini bildirir.
 - **vLLM**'in otomatik önek önbelleği, aynı öneki paylaşan isteklerin KV bloklarını yeniden kullanır. Kullanılmayan bloklar arasında LRU ile çıkarır.[7]
 - **Marconi** hibrit (dikkat ve durum uzayı katmanlı) modeller için çıkarma puanını yakınlık ile "kazandırılan hesap / kapladığı bellek" toplamı olarak tanımlar. α = 0'da LRU'ya döner.[8]
 
@@ -36,7 +38,7 @@ Bir dil modeli yanıt üretirken önceki her token için bir anahtar-değer (KV)
 Linux'un bugünkü düzeni kendini ayarlayan kurallardır: iki liste, gölge girdiler, çok kuşaklı LRU. Öğrenilmiş kurban seçimi çekirdeğe yeni yeni yaklaşıyor:
 
 - **cache_ext** (SOSP 2025), uygulamaların çekirdeği değiştirmeden Linux sayfa önbelleğine kendi çıkarma politikalarını eBPF ile (çekirdekte denetlenerek çalıştırılan küçük programlar) kurmasını sağlar.[9]
-- **LearnedCache**, bunun üzerinde iş yüküne göre eğitilen küçük bir algılayıcıyla (perceptron) adayların yakında yeniden kullanılıp kullanılmayacağını tahmin eden, tek yazarlı bir ön baskıdır (2026).[10]
+- **LearnedCache**, bunun üzerinde iş yüküne göre eğitilen küçük bir algılayıcıyla (*perceptron* — en basit tek katmanlı doğrusal sınıflandırıcı) adayların yakında yeniden kullanılıp kullanılmayacağını tahmin eden, tek yazarlı bir ön baskıdır (2026).[10]
 
 Gecikme bütçesi önemli bir engeldir. Yukarıdaki örneklerde bir tahmin mikrosaniyeler sürer: LRB'de 64 aday için 30 µs, HALP'te bir karşılaştırma 720 ns. Çekirdekte her sayfa erişiminde ya da her sayfa hatasında çalışacak bir kural için bu, küçümsenmeyecek bir ek yüktür.
 

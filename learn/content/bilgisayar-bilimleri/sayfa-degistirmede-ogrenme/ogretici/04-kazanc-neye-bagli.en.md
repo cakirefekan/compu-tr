@@ -4,29 +4,34 @@ slug: what-the-gain-depends-on
 summary: Run the same algorithms on three workloads, at several memory sizes and against a strong rival that does not learn; see why a single number misleads.
 time: 30 min
 ---
-Every experiment in the earlier tutorials of these two courses used one workload and one memory size. The workloads were also chosen to show the case where that tutorial's algorithm wins. That is why Hawkeye's 1212 faults instead of 1800, or LeCaR's 810, hold only under that condition. In this tutorial you will run the same algorithms on three workloads, at several memory sizes and against a strong rival.
+Every experiment in the earlier tutorials of these two courses used one workload and one memory size, chosen to highlight the case where that tutorial's algorithm shines. Hawkeye's `1212` instead of `1800`, or LeCaR's `810`, hold only under that condition. In this tutorial you will run the same algorithms on three workloads, at several memory sizes and against a **strong rival that does not learn**.
 
 ## A strong rival: SIEVE
 
-The rival is a very simple algorithm that does not learn: SIEVE, by Zhang and colleagues (2024).[1] SIEVE works as follows:
+The rival is remarkably simple and does not learn: **SIEVE**, by Zhang and colleagues (2024).[1] To avoid any head/tail confusion, picture the queue left to right:
 
-- The pages are in a single FIFO queue: a new page always goes in at the **head**, and the oldest page is at the **tail**. Every page has a "visited" bit.
-- On a hit only the bit is set to 1; the page does not move.
-- On a miss the **hand** walks from the tail towards the head. It clears the bit of a page whose bit is 1 and passes it, and evicts the first page whose bit is 0. Past the head, the hand goes back to the tail.
-- After an eviction the hand stays where it is; the next miss carries on from there.
+```text
+[ oldest: queue[0]  ...  newest: queue[-1] ]
+   ← exit door              entry door ←
+```
 
-According to the paper, Clock, second chance and FIFO-Reinsertion are the same algorithm. The key difference is where a page that is kept goes: FIFO-Reinsertion moves it to the head of the queue, SIEVE leaves it where it is. FIFO-Reinsertion's hand also stays at the tail, while SIEVE's moves towards the head over time. The paper calls this "lazy promotion and quick demotion": newcomers are tested by the hand soon, and popular old pages are kept in place.
+- **Insert:** A new page always enters at the **right end** (`queue.append(x)`) with visited bit **`0`**.
+- **Hit:** Only set its visited bit to **`1`**; **the page never moves!**
+- **Miss (victim search):** A **hand** (`hand`) walks from left (`0`) toward the right.
+  - If a page's bit is `1`, clear it to `0` and step past (another chance).
+  - Evict the **first** page whose bit is `0` (`queue.pop(i)`). Past the right end, wrap back to the left (`0`).
+- **How it differs from Clock:** After evicting, the hand **stays where it is**; because newcomers sit on the right, the hand reaches them quickly and drops one-time pages fast (**quick demotion**). Popular old pages stay put on the left without ever being moved (**lazy promotion**).
 
 ## Trace SIEVE by hand
 
-On a `c = 3` cache, follow `1, 2, 3, 2, 4, 5, 2, 6` (`queue[0]` is the tail, `queue[-1]` is the head; `→` marks the hand):
+On a `c = 3` cache, follow `1, 2, 3, 2, 4, 5, 2, 6` (`queue[0]` is left/oldest, `queue[-1]` is right/newest; `→` marks the hand). Watch steps 6 and 8: `2` stays put while newcomer `4` gets evicted right away:
 
 :::stepper sieve
 refs: 1, 2, 3, 2, 4, 5, 2, 6
 frames: 3
 :::
 
-| Step | Reference | Queue (tail → head, `→` hand) | Result | Evicted |
+| Step | Reference | Queue (left/oldest → right/newest, `→` hand) | Result | Evicted |
 |---|---|---|---|---|
 | 1 | 1 | `1:0` | **fault** |  |
 | 2 | 2 | `1:0 2:0` | **fault** |  |
@@ -39,41 +44,52 @@ frames: 3
 
 Watch two defining moments:
 
-- **Step 6 ("lazy promotion"):** `2`'s bit drops from `1` to `0`, yet `2` is not moved to the head — it **stays in place**. `3` is evicted and the hand stays at index `1` (on `4`).
-- **Step 8 ("quick demotion"):** Because the hand waited on `4`, newcomer `4` is evicted right away while popular old `2` at the tail is not even touched.
+- **Step 6 ("lazy promotion"):** `2`'s bit drops from `1` to `0`, yet `2` is not moved to the right — it **stays in place**. `3` is evicted and the hand stays at index `1` (on `4`).
+- **Step 8 ("quick demotion"):** Because the hand waited on `4`, newcomer `4` is evicted right away while popular old `2` on the left is never touched.
 
 ## Write SIEVE
 
-In `sieve()`, `queue[0]` is the tail (oldest) and `queue[-1]` is the head (newest). Fill in the body of `for x in refs:`:
+> **Note:** `queue.pop(i)` deletes the element at index `i` and shifts everything to its right one spot left. So after popping:
+> - If `i < len(queue)`, the hand automatically points at the next page (`hand = i`).
+> - If `i == len(queue)` (we removed the rightmost element), wrap back with `hand = None` (so the next miss starts at `0`).
 
-1. **Hit (`x in visited`):** only set `visited[x] = 1` and continue (the page does not move).
-2. **Miss:** count a fault. When the queue is full (`len(queue) == c`):
+`sieve()` sits right at the top; `lru`, `opt`, `arc`, `lecar`, and `hawkeye` wait below the divider. Fill in the body of `for x in refs:`:
+
+1. **Hit (`x in visited`):** only set `visited[x] = 1` and `continue`.
+2. **Miss (`faults += 1`):** when the queue is full (`len(queue) == c`):
    - Start at `i = 0 if hand is None else hand`.
-   - While `visited[queue[i]] == 1`, clear it to `0` and advance `i` one step toward the head, wrapping to `0` past `len(queue) - 1`.
-   - Remove the victim with `queue.pop(i)` and delete it from `visited`; set `hand = i if i < len(queue) else None`.
-3. Append the new page at the head with `queue.append(x)` and `visited[x] = 0`.
+   - While `visited[queue[i]] == 1`, clear it to `0` and step right, wrapping past `len(queue) - 1` back to `0`.
+   - Delete the victim with `del visited[queue.pop(i)]`, and set `hand = i if i < len(queue) else None`.
+3. Append the new page at the right end: `queue.append(x)` and `visited[x] = 0`.
 
 `ornekler.py` runs three workloads at several memory sizes:
 
-- **Loop and stream:** a six-page loop with one-time pages in between, 200 rounds.
+- **Loop and stream:** a six-page loop with one-time pages in between, `200` rounds.
 - **Two phases:** the workload of the [LeCaR tutorial](/bilgisayar-bilimleri/sayfa-degistirme/ogretici/lecar) in the [Page replacement algorithms](/bilgisayar-bilimleri/sayfa-degistirme) course.
-- **Zipf:** 500 pages; a few are requested very often, most rarely. According to the paper, web cache workloads usually follow such a distribution; earlier studies measured exponents between 0.55 and 1.5. Here the exponent is 0.8.
+- **Zipf:** `500` pages; a few are requested very often, most rarely (like web cache workloads, exponent `0.8`).
 
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-Complete the loop in sieve(): set the visited bit to 1 on a hit; on a miss when full walk from hand clearing 1s to 0, evict the first 0-bit page, update hand, and append the new page at the head.
+Complete the loop in sieve(): set the visited bit to 1 on a hit; on a miss when full walk from hand clearing 1s to 0, evict the first 0-bit page, update hand, and append the new page at the right end.
 ```python sayfa.py
 from collections import OrderedDict, deque
-import math, random
+import math
+import random
 
 
 def sieve(refs, c):
-    queue, visited, hand, faults = ([], {}, None, 0)
+    queue = []       # left (0) is oldest, right (-1) is newest
+    visited = {}     # page -> visited bit (0 or 1)
+    hand = None      # hand index (None starts at 0)
+    faults = 0       # total page faults
+
     for x in refs:
         # TODO: on a hit set visited[x]=1; on a miss count a fault, if full scan from hand clearing 1s to 0,
-        # evict the first 0 and update hand; append the new page at the head with visited=0
+        # evict the first 0 and update hand; append the new page at the right end with visited=0
         pass
     return faults
 
+
+# --- Comparison helpers (no need to edit) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -111,7 +127,6 @@ def arc(refs, c):
     p, faults = (0.0, 0)
 
     def replace(x):
-        nonlocal T1, T2
         if T1 and (len(T1) > p or (x in B2 and len(T1) == p)):
             y, _ = T1.popitem(last=False)
             B1[y] = True
@@ -315,11 +330,11 @@ visited[x] = 0
 
 ## What you saw
 
-**Memory size.** In loop and stream, Hawkeye comes within a few faults of OPT at 8 and 16 frames; LRU and SIEVE stay at 600. At 18 frames, though, all of them make 406 faults: the loop and the pages in between fit together and there is nothing left to learn. At 4 frames not even the loop fits; Hawkeye's gain shrinks (554 against 600) and it moves away from OPT.
+**Memory size.** In loop and stream, Hawkeye comes within a few faults of OPT at `8` and `16` frames; LRU and SIEVE stay at `600`. At `18` frames, though, all of them make `406` faults: the loop and the pages in between fit together and there is nothing left to learn. At `4` frames not even the loop fits; Hawkeye's gain shrinks (`554` against `600`) and it moves away from OPT.
 
-**The rival.** In two phases at 10 frames LeCaR beats LRU (810 against 961). But ARC, which does not learn, beats both: 613. At 20 and 40 frames LRU does better than LeCaR. The result of the previous course's LeCaR tutorial, "fewer than both LRU and LFU", is true. Still, once the rival is ARC or memory grows, the result turns around.
+**The rival.** In two phases at `10` frames LeCaR beats LRU (`810` against `961`). But ARC, which does not learn, beats both: **`613`**. At `20` and `40` frames LRU does better than LeCaR. The result of the previous course's LeCaR tutorial, "fewer than both LRU and LFU", is true. Still, once the rival is ARC or memory grows, the result turns around.
 
-**The workload.** On Zipf, SIEVE makes the fewest faults at 10 and 50 frames, and on the other two workloads the most. At 100 frames the difference between LeCaR, ARC and SIEVE is about 1% (1354, 1364, 1369). None of them is best on all three workloads.
+**The workload.** On Zipf, SIEVE makes the fewest faults at `10` and `50` frames, and on the other two workloads the most. At `100` frames the difference between LeCaR, ARC and SIEVE is about 1% (`1354`, `1364`, `1369`). None of them is best on all three workloads.
 
 ## The same pattern in the papers
 
@@ -327,7 +342,7 @@ The SIEVE paper writes down its own limits as well:[1]
 
 - **Size:** Compared with the learned LRB, LRB does better at small cache sizes (1% and 2% of the trace), SIEVE at larger ones. The authors' conjecture: in a large cache most objects have few requests, and not enough features build up for a learned model.
 - **Workload:** SIEVE is not scan-resistant. In block cache workloads, where scans are frequent, its miss ratio is sometimes higher than LRU's. This is what you saw in the two phases and loop workloads above.
-- **Average:** On 1559 traces from 7 sources, the mean miss ratio reduction from FIFO is 0.1883 for SIEVE, 0.1798 for ARC and 0.1774 for LIRS. For CACHEUS and LHD, which the paper counts among the algorithms that use machine learning, it is 0.1718 and 0.1551.
+- **Average:** On `1559` traces from `7` sources, the mean miss ratio reduction from FIFO is `0.1883` for SIEVE, `0.1798` for ARC and `0.1774` for LIRS. For CACHEUS and LHD, which the paper counts among the algorithms that use machine learning, it is `0.1718` and `0.1551`.
 
 These numbers too are measured by SIEVE's own authors. Like any paper's numbers for its own method, they should be read with the traces and sizes they were taken on.
 
@@ -341,7 +356,7 @@ These numbers too are measured by SIEVE's own authors. Like any paper's numbers 
 
 ## Try it
 
-- In the two phases table, run LeCaR with another seed: write `("LeCaR", lambda r, c: lecar(r, c, seed=2))` instead of `("LeCaR", lecar)`. At 10 frames, does the result get closer to ARC?
+- In the two phases table, run LeCaR with another seed: write `("LeCaR", lambda r, c: lecar(r, c, seed=2))` instead of `("LeCaR", lecar)`. At `10` frames, does the result get closer to ARC?
 - On Zipf, change the exponent `0.8` to `1.0`: a few pages are requested even more often. Does the order change?
 
 ## What you learned

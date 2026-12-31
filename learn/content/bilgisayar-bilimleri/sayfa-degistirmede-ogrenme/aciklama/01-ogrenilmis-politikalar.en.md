@@ -3,20 +3,22 @@ title: Where are learned policies used?
 slug: learned-policies
 summary: Learned and heuristic eviction policies in hardware caches, content delivery networks and the KV cache of large language models.
 ---
-A learned model helps in choosing a victim only if its prediction is fast enough and accurate enough. This page sums up the three places where the sources of this course and the previous one show learned policies at work. The numbers are the papers' own measurements, each taken on a different setup; they cannot be compared with each other directly.
+> **Note:** This page is a **further-reading map** summarizing where the ideas from these courses appear in the real world (hardware, CDNs, LLMs, and the Linux kernel). The numbers are the papers' own measurements, each taken on a different setup; they cannot be compared directly.
+
+A learned model helps in choosing a victim only if its prediction is fast enough and accurate enough.
 
 ## Hardware caches: Hawkeye and Mockingjay
 
 - **Hawkeye** rebuilds past OPT decisions in the last-level cache and learns "friendly/averse" with a counter per instruction.[1] On SPEC2006 it cuts misses by 17.0% against LRU. Its budget is about 28 KB for a 16-way 2 MB cache. Details: [Mimicking Belady, Hawkeye](~/ogretici/hawkeye).
-- **Mockingjay** learns the reuse distance instead of yes or no and evicts the one predicted furthest. Its single-core IPC gain over LRU is 5.7%; Belady's MIN is 6.0%.[2]
+- **Mockingjay** learns the reuse distance instead of yes or no and evicts the one predicted furthest. Its single-core IPC (instructions per cycle) gain over LRU is 5.7%; Belady's MIN is 6.0%.[2]
 
 ## Content delivery networks: LRB and HALP
 
 - **LRB** (Learning Relaxed Belady) mimics OPT not exactly but in a relaxed form: it is enough to evict any object whose next request is beyond a threshold, the "Belady boundary".[3]
-  - The model is a gradient boosting (GBM) regression predicting the log of the time to the next request.
+  - The model is a gradient boosting (GBM — an ensemble of small decision trees) regression predicting the log of the time to the next request.
   - Features: the last 32 inter-request times, 10 exponentially decayed counters, size and type.
   - On eviction 64 random candidates are predicted and the furthest is evicted.
-  - On six production traces it reduces wide-area network (WAN) traffic by 4–25% on average against a typical CDN cache (LRU with a Bloom filter).
+  - On six production traces it reduces wide-area network (WAN) traffic by 4–25% on average against a typical CDN cache (LRU with a Bloom filter — a tiny probabilistic filter tracking seen objects).
 - **HALP** runs in the DRAM tier of YouTube's CDN.[4]
   - A heuristic (in practice LRU) picks four candidates from the tail of its queue.
   - A neural network with one hidden layer ranks them by pairwise comparisons: "which of the two will be requested again first?"
@@ -28,7 +30,7 @@ A learned model helps in choosing a victim only if its prediction is fast enough
 While a language model generates an answer, it stores a key-value (KV) pair for every earlier token. Which one to drop when memory is full is a new page replacement problem. Here too OPT is the inspiration, but the papers choose different paths:
 
 - **H2O** keeps the "heavy hitter" tokens with high accumulated attention scores and the most recent tokens, splitting the budget evenly between them.[5] The paper writes that Belady's rule cannot be applied to the KV cache directly: generation is sequential, and dropping an important KV can spoil every later step. It reports a 5–10× smaller memory footprint at comparable accuracy.
-- **StreamingLLM** shows that the first few tokens act as an attention "sink", even when they are not important in meaning.[6] By keeping the first four tokens and a sliding window, it reports that models handle 4 million tokens and more without fine-tuning.
+- **StreamingLLM** shows that the first few tokens act as an attention "sink" (a fixed anchor where the model parks spare attention weight), even when they are not important in meaning.[6] By keeping the first four tokens and a sliding window, it reports that models handle 4 million tokens and more without fine-tuning.
 - **vLLM**'s automatic prefix caching reuses the KV blocks of requests sharing a prefix. Among unused blocks it evicts with LRU.[7]
 - **Marconi**, for hybrid models (with attention and state-space layers), defines its eviction score as recency plus "compute saved per memory taken". With α = 0 it falls back to LRU.[8]
 
@@ -37,7 +39,7 @@ While a language model generates an answer, it stores a key-value (KV) pair for 
 Linux's current scheme is self-tuning rules: two lists, shadow entries, multi-generational LRU. Learned victim selection is only now coming near the kernel:
 
 - **cache_ext** (SOSP 2025) lets applications install their own eviction policies in the Linux page cache with eBPF (small programs the kernel verifies and runs), without changing the kernel.[9]
-- **LearnedCache** is a single-author preprint (2026) that, on top of it, predicts whether candidates will be reused soon with a small perceptron trained per workload.[10]
+- **LearnedCache** is a single-author preprint (2026) that, on top of it, predicts whether candidates will be reused soon with a small perceptron (the simplest single-layer linear classifier) trained per workload.[10]
 
 The latency budget is a major obstacle. In the examples above a prediction takes microseconds: 30 µs for 64 candidates in LRB, 720 ns for one comparison in HALP. For a rule that would run in the kernel on every page access or every page fault, that is no small overhead.
 

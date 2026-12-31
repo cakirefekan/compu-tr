@@ -3,31 +3,32 @@ title: Linux'ta iki liste ve geri dönüş mesafesi
 summary: Linux'un dosya sayfaları için tuttuğu etkin ve etkin olmayan listeleri, çıkan sayfanın gölge girdisini ve geri dönüş mesafesini kendiniz kurun.
 time: 25 dk
 ---
-Gerçek bir çekirdek önceki eğitimdeki algoritmaların hiçbirini olduğu gibi kullanmaz. Linux'un `mm/workingset.c` dosyasının başındaki yorum, dosya sayfaları için nasıl karar verdiğini anlatır. Bu öğreticide onun sadeleştirilmiş bir modelini önce elle takip edecek, sonra kuracaksınız.[1]
+## Gerçek bir çekirdek nasıl karar verir?
 
-## İki liste
+Gerçek bir işletim sistemi çekirdeği, önceki derslerdeki algoritmaların hiçbirini olduğu gibi kullanmaz. Linux'un `mm/workingset.c` dosyası dosya sayfalarını (diskten okunmuş belgeler, kod dosyaları vb.) **iki ayrı liste** ile yönetir:
 
-Linux çekirdeği dosya sayfalarını şu kurallarla yönetir:
+- **`inactive` (etkin olmayan — bekleme odası):** Yeni gelen her dosya sayfası önce buraya girer. Bellek dolunca kurbanlar da buradan çıkarılır.
+- **`active` (etkin — VIP odası):** `inactive`'de beklerken **ikinci kez** istenen sayfa işe yaradığını kanıtlamış sayılır ve buraya terfi eder. `active` fazla büyürse (`> active_max`) en eski sayfaları `inactive`'e iner.
 
-- Her bellek düğümünde (NUMA düğümü) dosya sayfaları için iki saat listesi vardır: **etkin olmayan** (inactive) ve **etkin** (active).
-- Yeni sayfa etkin olmayan listenin en yeni ucundan girer; geri kazanım en eski ucundan yapılır.
-- Etkin olmayan listedeyken birden çok erişilen sayfa etkin listeye geçer.
-- Etkin liste fazla büyürse sonundaki sayfalar etkin olmayan listeye iner.
+Bu yapı tek başına bile taramalara dayanıklıdır: tek seferlik sayfalar `inactive`'de doğar ve orada ölür; sık kullanılanlar `active`'de korunur.
 
-Bir kez okunup bırakılan sayfalar etkin olmayan listede kalır ve oradan çıkar; sık kullanılanlar etkin listede korunur. Bu, ARC'ın iki listesine benzer bir taramaya dayanıklılık sağlar.
+## Sorun ve Linux'un çözümü: gölge girdi ve `age` sayacı
 
-## Gölge girdi ve geri dönüş mesafesi
+Bu iki listenin tek bir kör noktası var: program **yeni bir çalışma kümesine** geçtiğinde bu küme `inactive` listesine sığmazsa, sayfalar ikinci kez istenemeden çıkarılır ve `active`'e **hiç çıkamaz**.
 
-İki listenin bir sorunu var: yeni bir çalışma kümesi etkin olmayan listeye sığmazsa, sayfaları ikinci kez erişilemeden çıkar ve etkin listeye hiç geçemez. Linux bunu şöyle çözer:
+Linux bunu dahiyane bir fiş sistemiyle çözer:
 
-- Her çıkarma ve her etkinleştirme bir sayacı bir artırır (`nonresident_age`).
-- Çıkan sayfanın boşalan yerine sayacın o anki değeri (E) yazılır: **gölge girdi**.
-- Sayfa geri gelince sayaç R ise, aradaki fark **geri dönüş mesafesi**dir: R − E.
-- Bu mesafe etkin listenin boyunu geçmiyorsa sayfa, etkin listenin yeri kendisine verilseydi önbellekte kalabilirdi. Linux onu hemen etkin listeye alır. Dosya sayfaları için etkinleştirme koşulu (anonim sayfa terimleri olmadan): R − E ≤ etkin liste.
+1. **`age` (`nonresident_age`) — duvar saati değil, "hareket sayacı":**
+   Neden saniye ölçmüyoruz? Çünkü bir sistem 10 saniye boyunca hiçbir şey yapmayabilir; oysa önemli olan geçen süre değil, **"bu sayfa yokken belleğe ne kadar baskı bindi?"** sorusudur. Bu yüzden Linux her **çıkarmada** ve her **`active`'e terfide** `age` sayacını `1` artırır.
+2. **Gölge girdi (`shadow[victim] = age`):**
+   Bir sayfa bellekten atıldığında kendisi gider ama adı ve o anki `age` değeri (`E`) `shadow` defterine yazılır (ARC'ın hayalet listesine benzer!).
+3. **Geri dönüş mesafesi (`R - E <= len(active)`):**
+   Atılan sayfa ileride geri geldiğinde sayacın yeni değeri `R` olsun. Aradaki fark **`R - E`**, *"bu sayfa yokken `R - E` kez çıkarma/terfi yaşandı"* demektir.
+   - **Somut örnek:** `active` listesinde `2` sayfa varken sayfa `3` geri geldi ve **`R - E = 2`** çıktı. Yani `3` yokken sadece `2` sayfa kadar hareket oldu → *"Eğer `active`'deki yeri `3`'e vermiş olsaydık, `3` hiç çıkmayacaktı!"* Linux bunu görür ve `3`'ü doğrudan **`active`** listesine alır.
 
 ## Elle takip
 
-`c = 4`, `active_max = 2` olan küçük bir önbellekte `1, 2, 1, 2, 3, 4, 5, 3, 4, 5` dizisini izleyelim:
+`c = 4`, `active_max = 2` olan küçük bir önbellekte `1, 2, 1, 2, 3, 4, 5, 3, 4, 5` dizisini izleyelim. Özellikle 8–10. adımlarda `3` ve `5`'in mesafesinin `2 ≤ len(active)` çıktığında nasıl doğrudan `active`'e sıçradığına bakın:
 
 :::stepper linux
 refs: 1, 2, 1, 2, 3, 4, 5, 3, 4, 5
@@ -49,18 +50,51 @@ Adım 8'de `3` ve adım 10'da `5`, mesafe `2 ≤ len(active)` olduğu için doğ
 
 ## Iska dalını ve dengelemeyi yazın
 
-`linux2q()`'da `active` ve `inactive` isabetleri hazır (`OrderedDict`'te son en yeni, baş en eski uçtur). Eksik olan ıska (`else:`) dalı ve etkin liste dengelemesi:
+> **Not:** `linux2q()` içinde `inactive` ve `active` birer `OrderedDict`'tir (**baş en eski, son en yeni**):
+> - `inactive.popitem(last=False)` → en eski elemanı `(victim, _)` olarak çıkarıp döndürür.
+> - `shadow.pop(p)` → `p`'nin gölge değerini (`E`) döndürür ve sözlükten siler. (Dikkat: önce `p in shadow` kontrolü yapın; `and` soldan sağa çalıştığı için `p` yoksa `shadow.pop(p)` hiç çağrılmaz!)
 
-1. **Bellek doluysa (`len(inactive) + len(active) == c`):** `inactive` doluysa en eskisini (`popitem(last=False)`), değilse `active`'in en eskisini çıkarın; `shadow[victim] = age` yazıp `age`'i `1` artırın.
-2. **Gölge girdi denetimi:** `p` sayfası `shadow`'daysa gölge değerini (`E`) `.pop(p)` ile okuyup silin. `age - E <= len(active)` ise sayfayı doğrudan `active`'e koyup `age`'i `1` artırın; değilse `inactive`'e koyun.
-3. **Etkin liste dengelemesi:** `len(active) > active_max` olduğu sürece `active`'in en eskisini çıkarıp `inactive`'in sonuna ekleyin.
+`linux2q()` artık dosyanın **en üstünde** duruyor; karşılaştırma yardımcıları (`lru`, `opt`, `arc`) en altta. `active` ve `inactive` isabetleri hazır. Eksik olan ıska (`else:`) dalı ve `active_max` dengelemesi:
+
+1. **Bellek doluysa (`len(inactive) + len(active) == c`):** `inactive` doluysa en eskisini, değilse `active`'in en eskisini çıkarın (`popitem(last=False)`); `shadow[victim] = age` yazıp `age += 1` yapın.
+2. **Gölge girdi denetimi:** `p in shadow and age - shadow.pop(p) <= len(active)` doğruysa sayfayı doğrudan `active[p] = True` ile `active`'e koyup `age += 1` yapın; değilse `inactive[p] = True` ile `inactive`'e koyun.
+3. **Etkin liste dengelemesi:** `while len(active) > active_max:` olduğu sürece `active`'in en eskisini çıkarıp `inactive`'in sonuna ekleyin.
 
 :::terminal data-title="Linux" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 linux2q() işlevinde ıska dalını (çıkarma, gölge girdi, geri dönüş mesafesi kuralı) ve active_max dengelemesini yazın.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math, random
+from collections import OrderedDict
+import math
 
+
+def linux2q(refs, c, active_max=None):
+    if active_max is None:
+        active_max = c // 2
+    inactive = OrderedDict()   # bekleme listesi: baş en eski, son en yeni
+    active = OrderedDict()     # sıcak/etkin liste: baş en eski, son en yeni
+    shadow = {}                # gölge defter: çıkarılan sayfa -> çıkarma anındaki age (E)
+    age = 0                    # çıkarma ve terfi sayacı (bellek baskısı)
+    faults = 0                 # toplam sayfa hatası
+
+    for p in refs:
+        if p in active:
+            # Hazır: active isabeti — en yeni uca taşı
+            active.move_to_end(p)
+            continue
+        if p in inactive:
+            # Hazır: inactive isabeti — active'e terfi ettir ve age artır
+            del inactive[p]
+            active[p] = True
+            age += 1
+        else:
+            faults += 1
+            # TODO: doluysa çıkar ve gölge girdi yaz; p'nin geri dönüş mesafesi <= len(active) ise active'e, değilse inactive'e koy;
+            # sonra len(active) > active_max olduğu sürece active'in en eskisini inactive'e indir
+            pass
+    return faults
+
+
+# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def lru(refs, frames):
     cache, faults = OrderedDict(), 0
@@ -87,67 +121,45 @@ def opt(refs, frames):
                     if refs[j] == q:
                         return j
                 return math.inf
-            cache.discard(max(sorted(cache), key=next_use))   # eşitlikte küçük numara: sonuç her seferinde aynı
+            cache.discard(max(sorted(cache), key=next_use))
         cache.add(p)
     return faults
 
 
 def arc(refs, c):
-    T1, T2, B1, B2 = OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict()   # sonda MRU, başta LRU
+    T1, T2, B1, B2 = OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict()
     p, faults = 0.0, 0
 
     def replace(x):
-        nonlocal T1, T2
         if T1 and (len(T1) > p or (x in B2 and len(T1) == p)):
             y, _ = T1.popitem(last=False); B1[y] = True
         else:
             y, _ = T2.popitem(last=False); B2[y] = True
 
     for x in refs:
-        if x in T1 or x in T2:                                   # Durum I: isabet
+        if x in T1 or x in T2:
             (T1 if x in T1 else T2).pop(x); T2[x] = True
             continue
         faults += 1
-        if x in B1:                                              # Durum II
+        if x in B1:
             p = min(p + (1 if len(B1) >= len(B2) else len(B2) / len(B1)), c)
             replace(x); B1.pop(x); T2[x] = True
-        elif x in B2:                                            # Durum III
+        elif x in B2:
             p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
             replace(x); B2.pop(x); T2[x] = True
-        else:                                                    # Durum IV
-            if len(T1) + len(B1) == c:                           # A
+        else:
+            if len(T1) + len(B1) == c:
                 if len(T1) < c:
                     B1.popitem(last=False); replace(x)
                 else:
                     T1.popitem(last=False)
-            elif len(T1) + len(B1) < c:                          # B
+            elif len(T1) + len(B1) < c:
                 total = len(T1) + len(T2) + len(B1) + len(B2)
                 if total >= c:
                     if total == 2 * c:
                         B2.popitem(last=False)
                     replace(x)
             T1[x] = True
-    return faults
-
-
-def linux2q(refs, c, active_max=None):
-    if active_max is None:
-        active_max = c // 2
-    inactive, active, shadow = (OrderedDict(), OrderedDict(), {})
-    age, faults = (0, 0)
-    for p in refs:
-        if p in active:
-            active.move_to_end(p)
-            continue
-        if p in inactive:
-            del inactive[p]
-            active[p] = True
-            age += 1
-        else:
-            faults += 1
-            # TODO: doluysa çıkar ve gölge girdi yaz; p'nin geri dönüş mesafesi <= len(active) ise active'e, değilse inactive'e koy;
-            # sonra len(active) > active_max olduğu sürece active'in en eskisini inactive'e indir
-            pass
     return faults
 ```
 ```python ornekler.py
@@ -196,13 +208,13 @@ while len(active) > active_max:
 
 ## Ne gördünüz
 
-- **Evre değişimi:** Kural eksikken yedi yeni sayfa etkin olmayan listenin beş yerine sığmaz (215 hata). Kuralla geri dönüş mesafesi kısa çıkan sayfalar doğrudan `active`'e geçer ve eski `1–5`'i iter: **19 hata**. LRU burada daha iyi (`12`), çünkü yedi sayfa on çerçeveye sığar.
-- **Tarama:** İki listenin kazancı taramalardadır. Altı sayfalık sıcak küme ile araya giren 15 tek seferlik sayfa arasında LRU **630**, Linux'un iki listesi **485**, ARC ve OPT **456** hata yapar.
+- **Evre değişimi:** Kural eksikken yedi yeni sayfa etkin olmayan listenin beş yerine sığmaz (`215` hata). Kuralla geri dönüş mesafesi kısa çıkan sayfalar doğrudan `active`'e geçer ve eski `1–5`'i iter: **`19` hata**. LRU burada daha iyi (`12`), çünkü yedi sayfa on çerçeveye sığar.
+- **Tarama:** İki listenin kazancı taramalardadır. Altı sayfalık sıcak küme ile araya giren `15` tek seferlik sayfa arasında LRU **`630`**, Linux'un iki listesi **`485`**, ARC ve OPT **`456`** hata yapar.
 
 ## Modelin sınırları
 
 - Yalnız dosya sayfaları var; çekirdeğin koşulundaki anonim sayfa (bir dosyaya bağlı olmayan, örneğin yığın ve öbek belleği) terimleri yok.
-- "Fazla büyük" için bir eşik yorumda verilmiyor; burada etkin liste en çok 5 sayfa.
+- "Fazla büyük" için bir eşik yorumda verilmiyor; burada etkin liste en çok `5` sayfa.
 - Saat yerine sıralı listeler kullanılıyor; gölge girdiler hiç silinmiyor.
 
 ## Çok kuşaklı LRU
@@ -211,9 +223,9 @@ Linux'un daha yeni Multi-Gen LRU'su, sayfaları benzer yakınlıktaki **kuşakla
 
 ## Ne öğrendiniz
 
-- Linux dosya sayfalarını etkin ve etkin olmayan iki listede tutar; ikinci erişim sayfayı etkin listeye taşır.
-- Çıkan sayfanın yerine bir sayaç değeri, gölge girdi, yazılır.
-- Geri dönüş mesafesi etkin listeyi geçmiyorsa sayfa hemen etkinleşir; böylece yeni bir çalışma kümesi takılıp kalmaz ve taramalarda LRU'dan belirgin biçimde az hata yapılır.
+- Linux dosya sayfalarını `inactive` ve `active` iki listede tutar; ikinci erişim sayfayı `active` listesine taşır.
+- `age` duvar saati yerine çıkarma/terfi sayısını sayarak bellek baskısını ölçer; çıkan sayfanın yerine gölge girdi (`E`) yazılır.
+- Geri dönüş mesafesi (`R - E`) `len(active)`'i geçmiyorsa sayfa hemen etkinleşir; böylece yeni bir çalışma kümesi takılıp kalmaz ve taramalarda LRU'dan belirgin biçimde az hata yapılır.
 
 ## Kaynaklar
 

@@ -3,29 +3,34 @@ title: Kazanç neye bağlı? Bellek boyutu ve rakip
 summary: Aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir öğrenmesiz rakibe karşı çalıştırın; tek bir sayının neden yanılttığını görün.
 time: 30 dk
 ---
-Bu iki eğitimin önceki öğreticilerindeki her deney tek bir iş yükünde ve tek bir bellek boyutundaydı. İş yükleri de o öğreticinin algoritmasının üstün geldiği durumu göstermek için seçilmişti. Hawkeye'ın 1800 yerine 1212 hatası ya da LeCaR'ın 810 hatası bu yüzden yalnız o koşulda geçerlidir. Bu öğreticide aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir rakibe karşı çalıştıracaksınız.
+Bu iki eğitimin önceki öğreticilerindeki her deney tek bir iş yükünde ve tek bir bellek boyutundaydı. Üstelik iş yükleri, o öğreticinin algoritmasının parladığı durumu göstermek için seçilmişti. Hawkeye'ın `1800` yerine `1212` hatası ya da LeCaR'ın `810` hatası yalnız o koşulda geçerlidir. Bu öğreticide aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve **güçlü bir öğrenmesiz rakibe** karşı çalıştıracaksınız.
 
 ## Güçlü rakip: SIEVE
 
-Rakip olarak öğrenmesiz ve çok basit bir algoritma alınır: Zhang ve arkadaşlarının SIEVE'i (2024).[1] SIEVE şöyle çalışır:
+Rakip olarak öğrenmesiz ve şaşırtıcı derecede basit bir algoritma alınır: Zhang ve arkadaşlarının **SIEVE**'i (2024).[1] Karışmaması için listeyi baştan soldan sağa sabit bir resimle kuralım:
 
-- Sayfalar tek bir FIFO kuyruğundadır: yeni sayfa hep **başa** girer, en eski sayfa **kuyruk ucundadır**. Her sayfanın bir "ziyaret edildi" biti vardır.
-- İsabette yalnız bit 1 olur; sayfa yerinden oynamaz.
-- Iskada **ibre** kuyruk ucundan başa doğru yürür. Biti 1 olan sayfanın bitini sıfırlayıp geçer, biti 0 olan ilk sayfayı çıkarır. İbre başı geçerse kuyruk ucuna döner.
-- Çıkarmadan sonra ibre kaldığı yerden sürer; bir sonraki ıskada oradan devam eder.
+```text
+[ en eski: queue[0]  ...  en yeni: queue[-1] ]
+   ← çıkış kapısı             giriş kapısı ←
+```
 
-Makaleye göre Saat, ikinci şans ve FIFO-Reinsertion aynı algoritmadır. Asıl fark, tutulan sayfanın nereye konduğudur: FIFO-Reinsertion onu kuyruğun başına taşır, SIEVE yerinde bırakır. FIFO-Reinsertion'ın ibresi de kuyruk ucunda kalır, SIEVE'inki zamanla başa doğru ilerler. Makale bunu "tembel terfi ve hızlı düşürme" diye adlandırır: yeni girenler ibreyle çabuk sınanır, popüler eski sayfalar yerinde korunur.
+- **Giriş:** Yeni sayfa hep **sağ uca** (`queue.append(x)`) girer, ziyaret biti **`0`** başlar.
+- **İsabet:** Sayfanın yalnız ziyaret biti **`1`** yapılır; **yerinden hiç kıpırdamaz!**
+- **Iska (kurban arama):** Bir **ibre (`hand`)** soldan (`0`) sağa doğru yürür.
+  - Biti `1` olan sayfanın bitini `0` yapıp geçer (bir şans daha).
+  - Biti `0` olan **ilk** sayfayı listeden çıkarır (`queue.pop(i)`). İbre sağ ucu geçerse tekrar en sola (`0`) döner.
+- **Saat'ten asıl farkı:** Çıkarmadan sonra ibre **kaldığı yerde bekler**; yeni gelen sayfalar sağ tarafta olduğu için ibre onlara çabuk ulaşır ve tek seferlik sayfaları hemen eler (**hızlı düşürme**). Sevilen eski sayfalar ise hiç başa taşınmadan yerinde kalıp korunur (**tembel terfi**).
 
 ## SIEVE'i elle takip
 
-`c = 3` çerçeveli bir önbellekte `1, 2, 3, 2, 4, 5, 2, 6` dizisini izleyelim (`queue[0]` kuyruk ucu, `queue[-1]` baş; `→` ibreyi gösterir):
+`c = 3` çerçeveli bir önbellekte `1, 2, 3, 2, 4, 5, 2, 6` dizisini izleyelim (`queue[0]` sol/en eski, `queue[-1]` sağ/en yeni; `→` ibreyi gösterir). Adım 6 ve 8'de `2`'nin nasıl yerinde kalıp yeni `4`'ün hemen elendiğine bakın:
 
 :::stepper sieve
 refs: 1, 2, 3, 2, 4, 5, 2, 6
 frames: 3
 :::
 
-| Adım | Başvuru | Kuyruk (kuyruk ucu → baş, `→` ibre) | Sonuç | Çıkan |
+| Adım | Başvuru | Kuyruk (sol/en eski → sağ/en yeni, `→` ibre) | Sonuç | Çıkan |
 |---|---|---|---|---|
 | 1 | 1 | `1:0` | **hata** |  |
 | 2 | 2 | `1:0 2:0` | **hata** |  |
@@ -38,41 +43,52 @@ frames: 3
 
 İki belirleyici ana dikkat edin:
 
-- **Adım 6 ("tembel terfi"):** `2`'nin biti `1`'den `0`'a iner ama `2` başa taşınmaz, **yerinde kalır**. `3` çıkarılır ve ibre indeks `1`'de (`4`'ün üstünde) bekler.
-- **Adım 8 ("hızlı düşürme"):** İbre `4`'ün üstünde beklediği için yeni giren `4` hemen çıkarılır; kuyruk ucundaki popüler `2` ise hiç rahatsız edilmez.
+- **Adım 6 ("tembel terfi"):** `2`'nin biti `1`'den `0`'a iner ama `2` sağ uca taşınmaz, **yerinde kalır**. `3` çıkarılır ve ibre indeks `1`'de (`4`'ün üstünde) bekler.
+- **Adım 8 ("hızlı düşürme"):** İbre `4`'ün üstünde beklediği için yeni giren `4` hemen çıkarılır; soldaki popüler `2` ise hiç rahatsız edilmez.
 
 ## SIEVE'i yazın
 
-`sieve()`'de `queue[0]` kuyruk ucu (en eski), `queue[-1]` baştır (en yeni). `for x in refs:` döngüsünün içini siz yazın:
+> **Not:** `queue.pop(i)` listedeki `i`. elemanı siler ve sağındaki elemanları bir sola kaydırır. Bu yüzden çıkarmadan sonra:
+> - `i < len(queue)` ise ibre (`hand`) otomatik olarak bir sonraki sayfanın üstünde durur (`hand = i`).
+> - `i == len(queue)` ise (sağ uçtaki son eleman silindiyse) ibre başa dönmelidir (`hand = None`, sonraki ıskada `0` olur).
 
-1. **İsabet (`x in visited`):** yalnız `visited[x]` bitini `1` yapın ve geçin (sayfa yerinden oynamaz).
-2. **Iska:** hatayı sayın. Kuyruk doluysa (`len(queue) == c`):
+`sieve()` en üstte duruyor; karşılaştırma için kullanılan `lru`, `opt`, `arc`, `lecar` ve `hawkeye` dosyanın en altında. `for x in refs:` döngüsünün içini siz yazın:
+
+1. **İsabet (`x in visited`):** yalnız `visited[x] = 1` yapın ve geçin (`continue`).
+2. **Iska (`faults += 1`):** kuyruk doluysa (`len(queue) == c`):
    - `i = 0 if hand is None else hand` ile ibreyi alın.
-   - `visited[queue[i]] == 1` olduğu sürece o biti `0` yapıp `i`'yi başa doğru bir ilerletin; `len(queue) - 1`'i geçerse `0`'a döndürün.
-   - `queue.pop(i)` ile kurbanı çıkarıp `visited`'dan silin; `hand = i if i < len(queue) else None` yapın.
-3. Yeni sayfayı `queue.append(x)` ve `visited[x] = 0` ile başa ekleyin.
+   - `while visited[queue[i]] == 1:` olduğu sürece biti `0` yapıp `i`'yi bir sağa ilerletin; `len(queue) - 1`'i geçerse `0`'a döndürün.
+   - `del visited[queue.pop(i)]` ile kurbanı çıkarıp `hand = i if i < len(queue) else None` yapın.
+3. Yeni sayfayı sağ uca ekleyin: `queue.append(x)` ve `visited[x] = 0`.
 
 `ornekler.py` üç iş yükünü birkaç bellek boyutunda çalıştırır:
 
-- **Döngü ve akış:** altı sayfalık döngü ve araya giren tek seferlik sayfalar, 200 tur.
+- **Döngü ve akış:** altı sayfalık döngü ve araya giren tek seferlik sayfalar, `200` tur.
 - **İki evre:** [Sayfa değiştirme algoritmaları](/bilgisayar-bilimleri/sayfa-degistirme) eğitimindeki [LeCaR öğreticisinin](/bilgisayar-bilimleri/sayfa-degistirme/ogretici/lecar) yükü.
-- **Zipf:** 500 sayfa; birkaç sayfa çok sık, çoğu seyrek istenir. Makaleye göre web önbelleği yükleri genellikle böyle bir dağılım izler; önceki çalışmalarda ölçülen üsler 0,55 ile 1,5 arasındadır. Burada üs 0,8.
+- **Zipf:** `500` sayfa; birkaç sayfa çok sık, çoğu seyrek istenir (web önbelleği yüklerine benzer, üs `0,8`).
 
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-sieve() işlevinin döngüsünü tamamlayın: isabette ziyaret bitini 1 yapın; ıskada bellek doluysa ibreyi hand'den yürüterek 1 bitlileri sıfırlayıp geçin, ilk 0 bitli sayfayı çıkarıp hand'i güncelleyin ve yeni sayfayı başa ekleyin.
+sieve() işlevinin döngüsünü tamamlayın: isabette ziyaret bitini 1 yapın; ıskada bellek doluysa ibreyi hand'den yürüterek 1 bitlileri sıfırlayıp geçin, ilk 0 bitli sayfayı çıkarıp hand'i güncelleyin ve yeni sayfayı sağ uca ekleyin.
 ```python sayfa.py
 from collections import OrderedDict, deque
-import math, random
+import math
+import random
 
 
 def sieve(refs, c):
-    queue, visited, hand, faults = ([], {}, None, 0)
+    queue = []       # sol (0) en eski, sağ (-1) en yeni sayfa
+    visited = {}     # sayfa -> ziyaret biti (0 veya 1)
+    hand = None      # ibrenin indeksi (None ise 0'dan başlar)
+    faults = 0       # toplam sayfa hatası
+
     for x in refs:
         # TODO: isabette visited[x]=1; ıskada hata say, doluysa ibreyi hand'den başlatıp 1'leri 0 yap ve geç,
-        # ilk 0 bitliyi çıkar, hand'i güncelle; yeni sayfayı visited=0 ile başa (sona) ekle
+        # ilk 0 bitliyi çıkar, hand'i güncelle; yeni sayfayı visited=0 ile sağ uca (sona) ekle
         pass
     return faults
 
+
+# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -110,7 +126,6 @@ def arc(refs, c):
     p, faults = (0.0, 0)
 
     def replace(x):
-        nonlocal T1, T2
         if T1 and (len(T1) > p or (x in B2 and len(T1) == p)):
             y, _ = T1.popitem(last=False)
             B1[y] = True
@@ -314,11 +329,11 @@ visited[x] = 0
 
 ## Ne gördünüz
 
-**Bellek boyutu.** Döngü ve akışta Hawkeye 8 ve 16 çerçevede OPT'ye birkaç hata kalacak kadar yaklaşır; LRU ve SIEVE 600'de kalır. 18 çerçevede ise hepsi 406 hata yapar: döngü ile araya giren sayfalar birlikte sığar ve öğrenecek bir şey kalmaz. 4 çerçevede döngü bile sığmaz; Hawkeye'ın kazancı küçülür (554'e karşı 600) ve OPT'den uzaklaşır.
+**Bellek boyutu.** Döngü ve akışta Hawkeye `8` ve `16` çerçevede OPT'ye birkaç hata kalacak kadar yaklaşır; LRU ve SIEVE `600`'de kalır. `18` çerçevede ise hepsi `406` hata yapar: döngü ile araya giren sayfalar birlikte sığar ve öğrenecek bir şey kalmaz. `4` çerçevede döngü bile sığmaz; Hawkeye'ın kazancı küçülür (`554`'e karşı `600`) ve OPT'den uzaklaşır.
 
-**Rakip.** İki evrede 10 çerçevede LeCaR LRU'yu geçer (810'a karşı 961). Ama öğrenmesiz ARC ikisini de geçer: 613. 20 ve 40 çerçevede LRU, LeCaR'dan iyidir. Önceki eğitimdeki LeCaR öğreticisinin "LRU'dan da LFU'dan da az" sonucu doğrudur. Yine de rakip ARC olunca ya da bellek büyüyünce sonuç tersine döner.
+**Rakip.** İki evrede `10` çerçevede LeCaR LRU'yu geçer (`810`'a karşı `961`). Ama öğrenmesiz ARC ikisini de geçer: **`613`**. `20` ve `40` çerçevede LRU, LeCaR'dan iyidir. Önceki eğitimdeki LeCaR öğreticisinin "LRU'dan da LFU'dan da az" sonucu doğrudur. Yine de rakip ARC olunca ya da bellek büyüyünce sonuç tersine döner.
 
-**İş yükü.** SIEVE, Zipf'te 10 ve 50 çerçevede en az hatayı yapar, öteki iki yükte ise en çok. 100 çerçevede LeCaR, ARC ve SIEVE arasındaki fark yaklaşık %1'dir (1354, 1364, 1369). Hiçbiri üç yükte birden en iyi değildir.
+**İş yükü.** SIEVE, Zipf'te `10` ve `50` çerçevede en az hatayı yapar, öteki iki yükte ise en çok. `100` çerçevede LeCaR, ARC ve SIEVE arasındaki fark yaklaşık %1'dir (`1354`, `1364`, `1369`). Hiçbiri üç yükte birden en iyi değildir.
 
 ## Makalelerde aynı desen
 
@@ -326,7 +341,7 @@ SIEVE makalesi kendi sınırlarını da yazar:[1]
 
 - **Boyut:** Öğrenilmiş LRB ile karşılaştırmada, LRB küçük önbellekte (izin %1 ve %2'si) daha iyidir, SIEVE büyük boyutlarda. Yazarların tahmini: büyük önbellekte nesnelerin çoğunun az isteği vardır ve öğrenilmiş model için yeterli özellik birikmez.
 - **İş yükü:** SIEVE taramaya dayanıklı değildir. Taramaların sık görüldüğü blok önbelleği yüklerinde ıska oranı kimi zaman LRU'dan yüksektir. Yukarıdaki iki evre ve döngü yüklerinde gördüğünüz budur.
-- **Ortalama:** 7 kaynaktan 1559 izde, FIFO'ya göre ortalama ıska oranı azalması SIEVE için 0,1883, ARC için 0,1798, LIRS için 0,1774'tür. Makalenin makine öğrenmesi kullanan algoritmalar arasında saydığı CACHEUS için 0,1718, LHD için 0,1551'dir.
+- **Ortalama:** `7` kaynaktan `1559` izde, FIFO'ya göre ortalama ıska oranı azalması SIEVE için `0,1883`, ARC için `0,1798`, LIRS için `0,1774`'tür. Makalenin makine öğrenmesi kullanan algoritmalar arasında saydığı CACHEUS için `0,1718`, LHD için `0,1551`'dir.
 
 Bu sayılar da SIEVE'in kendi yazarlarının ölçümüdür. Başka bir makalenin kendi yöntemi için verdiği sayılar gibi, hangi izlerde ve hangi boyutlarda alındığıyla birlikte okunmalıdır.
 
@@ -340,7 +355,7 @@ Bu sayılar da SIEVE'in kendi yazarlarının ölçümüdür. Başka bir makaleni
 
 ## Deneyin
 
-- İki evre tablosunda LeCaR'ı başka bir tohumla çalıştırın: `("LeCaR", lecar)` yerine `("LeCaR", lambda r, c: lecar(r, c, seed=2))` yazın. 10 çerçevede sonuç ARC'a yaklaşıyor mu?
+- İki evre tablosunda LeCaR'ı başka bir tohumla çalıştırın: `("LeCaR", lecar)` yerine `("LeCaR", lambda r, c: lecar(r, c, seed=2))` yazın. `10` çerçevede sonuç ARC'a yaklaşıyor mu?
 - Zipf'te `0.8` üssünü `1.0` yapın: az sayıda sayfa daha da sık istenir. Sıralama değişiyor mu?
 
 ## Ne öğrendiniz

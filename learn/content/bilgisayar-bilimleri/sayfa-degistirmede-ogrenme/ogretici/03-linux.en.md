@@ -164,6 +164,30 @@ Phase change: LRU 12, Linux 19
 Scan: LRU 630, Linux 485, ARC 456, OPT 456
 ```
 :::
+:::hint Hint 1
+If full, evict with `inactive.popitem(last=False)` if `inactive` is non-empty (else from `active`), store `shadow[victim] = age`, and increment `age`.
+:::
+
+:::hint Hint 2
+If `p in shadow and age - shadow.pop(p) <= len(active):`, insert `active[p] = True` and increment `age`; otherwise insert `inactive[p] = True`. Finally demote from `active` to `inactive` while `len(active) > active_max`.
+:::
+
+:::hint Solution
+```python
+if len(inactive) + len(active) == c:
+    victim, _ = inactive.popitem(last=False) if inactive else active.popitem(last=False)
+    shadow[victim] = age
+    age += 1
+if p in shadow and age - shadow.pop(p) <= len(active):
+    active[p] = True
+    age += 1
+else:
+    inactive[p] = True
+while len(active) > active_max:
+    q, _ = active.popitem(last=False)
+    inactive[q] = True
+```
+:::
 
 ## What you saw
 

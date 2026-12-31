@@ -104,6 +104,32 @@ Belady (3 çerçeve): FIFO 9, Saat 9, LRU 10
 Belady (4 çerçeve): FIFO 10, Saat 10, LRU 8
 ```
 :::
+:::hint İpucu 1
+Önce `if p in where:` ile isabeti yakalayın: `bits[where[p]] = 1` yapıp `continue` edin. Iskada `faults += 1` yapmayı ve boş çerçeve (`None in slots`) durumunu unutmayın.
+:::
+
+:::hint İpucu 2
+Bellek doluysa `while bits[hand]:` döngüsünde `bits[hand] = 0` (`==` değil `=`) ve `hand = (hand + 1) % frames` yapın. Döngü bitince `i = hand`, `del where[slots[i]]`, `hand = (hand + 1) % frames`; en sonda `slots[i], bits[i], where[p] = p, 1, i`.
+:::
+
+:::hint Çözüm
+```python
+if p in where:
+    bits[where[p]] = 1
+    continue
+faults += 1
+if None in slots:
+    i = slots.index(None)
+else:
+    while bits[hand]:
+        bits[hand] = 0
+        hand = (hand + 1) % frames
+    i = hand
+    del where[slots[i]]
+    hand = (hand + 1) % frames
+slots[i], bits[i], where[p] = (p, 1, i)
+```
+:::
 
 ## Ne gördünüz
 

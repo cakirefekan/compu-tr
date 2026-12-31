@@ -130,6 +130,21 @@ LRU 961, LFU 1326, LeCaR 810
 w_lru evre 1 sonunda 0.01, evre 2 sonunda 0.94
 ```
 :::
+:::hint İpucu 1
+Geçmişte geçen süre `t - when` olduğuna göre ödül `d` üssü bu süredir. Öteki kuralın anahtarı hazır: `other`.
+:::
+
+:::hint İpucu 2
+Önce `w[other] *= math.exp(lam * r)` yapın; ardından toplamı `w['lru'] + w['lfu']` olarak alıp iki ağırlığı da bu toplama bölerek yeniden ölçekleyin.
+:::
+
+:::hint Çözüm
+```python
+r = d ** (t - when)
+w[other] *= math.exp(lam * r)
+w['lru'], w['lfu'] = (w['lru'] / (w['lru'] + w['lfu']), w['lfu'] / (w['lru'] + w['lfu']))
+```
+:::
 
 ## Ne gördünüz
 

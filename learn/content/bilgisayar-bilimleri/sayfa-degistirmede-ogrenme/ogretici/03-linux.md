@@ -163,6 +163,30 @@ Evre değişimi: LRU 12, Linux 19
 Tarama: LRU 630, Linux 485, ARC 456, OPT 456
 ```
 :::
+:::hint İpucu 1
+Bellek doluysa `inactive` dolu olduğu sürece `inactive.popitem(last=False)`, değilse `active.popitem(last=False)` ile kurbanı çıkarıp `shadow[victim] = age` yazın ve `age += 1` yapın.
+:::
+
+:::hint İpucu 2
+`if p in shadow and age - shadow.pop(p) <= len(active):` doğruysa `active[p] = True` ve `age += 1`; değilse `inactive[p] = True`. En sonda `while len(active) > active_max:` döngüsüyle `active`'in en eskisini `inactive`'e indirin.
+:::
+
+:::hint Çözüm
+```python
+if len(inactive) + len(active) == c:
+    victim, _ = inactive.popitem(last=False) if inactive else active.popitem(last=False)
+    shadow[victim] = age
+    age += 1
+if p in shadow and age - shadow.pop(p) <= len(active):
+    active[p] = True
+    age += 1
+else:
+    inactive[p] = True
+while len(active) > active_max:
+    q, _ = active.popitem(last=False)
+    inactive[q] = True
+```
+:::
 
 ## Ne gördünüz
 

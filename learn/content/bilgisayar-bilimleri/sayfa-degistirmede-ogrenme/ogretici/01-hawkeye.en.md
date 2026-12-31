@@ -143,6 +143,24 @@ print(f"LRU {lru(refs, 8)}, Hawkeye {hawkeye(refs, pcs, 8)}, OPT {opt(refs, 8)}"
 LRU 1800, Hawkeye 1212, OPT 1127
 ```
 :::
+:::hint Hint 1
+If `all(occ[j] < c for j in range(start, len(occ) - 1))` is true, the cache was never full in that interval: it is an OPT hit.
+:::
+
+:::hint Hint 2
+In the hit branch, increment each `occ[j]` in that same `range(...)` by `1` and update `counter[pc0] = min(7, counter.get(pc0, 4) + 1)`. In `else:`, leave `occ` unchanged and set `max(0, counter.get(pc0, 4) - 1)`.
+:::
+
+:::hint Solution
+```python
+if all((occ[j] < c for j in range(start, len(occ) - 1))):
+    for j in range(start, len(occ) - 1):
+        occ[j] += 1
+    counter[pc0] = min(7, counter.get(pc0, 4) + 1)
+else:
+    counter[pc0] = max(0, counter.get(pc0, 4) - 1)
+```
+:::
 
 ## What you saw
 

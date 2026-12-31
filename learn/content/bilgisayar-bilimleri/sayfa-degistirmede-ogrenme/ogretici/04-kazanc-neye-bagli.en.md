@@ -282,6 +282,31 @@ Zipf
   100 frames: LRU 1556, ARC 1364, SIEVE 1369, LeCaR 1354
 ```
 :::
+:::hint Hint 1
+On a hit (`x in visited`), only set `visited[x] = 1` and `continue`; the page does not move in the queue.
+:::
+
+:::hint Hint 2
+On a miss, increment `faults`. If `len(queue) == c`, start `i = 0 if hand is None else hand`; inside `while visited[queue[i]] == 1:` clear the bit and wrap `i = i + 1 if i + 1 < len(queue) else 0`. Delete the victim via `del visited[queue.pop(i)]`, set `hand = i if i < len(queue) else None`, then `queue.append(x)` and `visited[x] = 0`.
+:::
+
+:::hint Solution
+```python
+if x in visited:
+    visited[x] = 1
+    continue
+faults += 1
+if len(queue) == c:
+    i = 0 if hand is None else hand
+    while visited[queue[i]] == 1:
+        visited[queue[i]] = 0
+        i = i + 1 if i + 1 < len(queue) else 0
+    del visited[queue.pop(i)]
+    hand = i if i < len(queue) else None
+queue.append(x)
+visited[x] = 0
+```
+:::
 
 ## What you saw
 

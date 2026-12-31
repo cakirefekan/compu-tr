@@ -152,6 +152,27 @@ print(f"LRU {lru(refs, 6)}, ARC {arc(refs, 6)}, OPT {opt(refs, 6)}")
 LRU 90, ARC 80, OPT 70
 ```
 :::
+:::hint İpucu 1
+Durum I'de sayfa `T1` veya `T2`'dedir: bulunduğu listeden `.pop(x)` ile çıkarıp `T2[x] = True` ile `T2`'nin en yeni ucuna ekleyin.
+:::
+
+:::hint İpucu 2
+Durum II (`x in B1`): `p`'yi `min(p + step, c)` ile büyütün (`step`: `len(B1) >= len(B2)` ise `1`, değilse `len(B2) / len(B1)`). Durum III (`x in B2`): simetrik olarak `max(p - step, 0)` ile küçültün.
+:::
+
+:::hint Çözüm
+```python
+# Durum I:
+(T1 if x in T1 else T2).pop(x)
+T2[x] = True
+
+# Durum II (if x in B1:):
+p = min(p + (1 if len(B1) >= len(B2) else len(B2) / len(B1)), c)
+
+# Durum III (elif x in B2:):
+p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
+```
+:::
 
 ## Ne gördünüz
 

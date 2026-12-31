@@ -153,6 +153,27 @@ print(f"LRU {lru(refs, 6)}, ARC {arc(refs, 6)}, OPT {opt(refs, 6)}")
 LRU 90, ARC 80, OPT 70
 ```
 :::
+:::hint Hint 1
+In Case I the page is in either `T1` or `T2`: pop it from whichever list holds it and insert `T2[x] = True` at the newest end of `T2`.
+:::
+
+:::hint Hint 2
+Case II (`x in B1`): raise `p` with `min(p + step, c)` where `step` is `1` if `len(B1) >= len(B2)` else `len(B2) / len(B1)`. Case III (`x in B2`): lower symmetrically with `max(p - step, 0)`.
+:::
+
+:::hint Solution
+```python
+# Case I:
+(T1 if x in T1 else T2).pop(x)
+T2[x] = True
+
+# Case II (if x in B1:):
+p = min(p + (1 if len(B1) >= len(B2) else len(B2) / len(B1)), c)
+
+# Case III (elif x in B2:):
+p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
+```
+:::
 
 ## What you saw
 

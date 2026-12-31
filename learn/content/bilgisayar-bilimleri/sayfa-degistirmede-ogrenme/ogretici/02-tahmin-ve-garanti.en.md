@@ -148,6 +148,29 @@ Good predictions (k=5): OPT 45, Marker 93, Predictive Marker 45
 Bad predictions (k=5): OPT 45, Blind Oracle 202, Predictive Marker 156
 ```
 :::
+:::hint Hint 1
+A clean page (`z not in stale`) starts a new chain; a stale page finds its chain via `chain_of.get(z, z)` and increments its count in `chain_len`.
+:::
+
+:::hint Hint 2
+Evict **only from `unmarked`** (not the whole `cache`!): if `chain_len[c_id] <= Hk` pick `max(unmarked, key=lambda q: pred[q])`, else `rng.choice(unmarked)`. Finally record `chain_of[e] = c_id`.
+:::
+
+:::hint Solution
+```python
+if z not in stale:
+    c_id = z
+    chain_len[c_id] = 1
+else:
+    c_id = chain_of.get(z, z)
+    chain_len[c_id] = chain_len.get(c_id, 0) + 1
+if chain_len[c_id] <= Hk:
+    e = max(unmarked, key=lambda q: pred[q])
+else:
+    e = rng.choice(unmarked)
+chain_of[e] = c_id
+```
+:::
 
 ## What you saw
 

@@ -281,6 +281,31 @@ Zipf
   100 çerçeve: LRU 1556, ARC 1364, SIEVE 1369, LeCaR 1354
 ```
 :::
+:::hint İpucu 1
+İsabette (`x in visited`) sadece `visited[x] = 1` yapıp `continue` edin; sayfa kuyrukta yerinden oynamaz.
+:::
+
+:::hint İpucu 2
+Iskada `faults += 1`. `len(queue) == c` ise `i = 0 if hand is None else hand` ile başlayın; `while visited[queue[i]] == 1:` içinde biti sıfırlayıp `i = i + 1 if i + 1 < len(queue) else 0` yapın. Kurbanı `del visited[queue.pop(i)]` ile silip `hand = i if i < len(queue) else None` güncelleyin; sonda `queue.append(x)` ve `visited[x] = 0`.
+:::
+
+:::hint Çözüm
+```python
+if x in visited:
+    visited[x] = 1
+    continue
+faults += 1
+if len(queue) == c:
+    i = 0 if hand is None else hand
+    while visited[queue[i]] == 1:
+        visited[queue[i]] = 0
+        i = i + 1 if i + 1 < len(queue) else 0
+    del visited[queue.pop(i)]
+    hand = i if i < len(queue) else None
+queue.append(x)
+visited[x] = 0
+```
+:::
 
 ## Ne gördünüz
 

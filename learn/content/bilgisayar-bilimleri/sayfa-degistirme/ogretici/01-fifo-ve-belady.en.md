@@ -61,6 +61,26 @@ for frames in (3, 4):
 4 frames: loop 4, Belady 10
 ```
 :::
+:::hint Hint 1
+For each `p`, skip hits first with `if p in inside: continue`. Otherwise count a fault and make room if full.
+:::
+
+:::hint Hint 2
+When `len(queue) == frames`, remove the evicted page returned by `queue.popleft()` from `inside` using `inside.discard(...)`; then append `p` to `queue` and add it to `inside`.
+:::
+
+:::hint Solution
+```python
+for p in refs:
+    if p in inside:
+        continue
+    faults += 1
+    if len(queue) == frames:
+        inside.discard(queue.popleft())
+    queue.append(p)
+    inside.add(p)
+```
+:::
 
 ## Belady's anomaly
 

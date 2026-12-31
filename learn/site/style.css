@@ -180,6 +180,18 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 .foot a { color: var(--muted); text-decoration: none; }
 .foot a:hover { color: var(--accent); }
 
+/* progressive hints (:::hint) */
+.hint { margin: .55rem 0; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
+.hint > summary { cursor: pointer; padding: .5rem .85rem; font-size: .9rem; font-weight: 600; color: var(--fg-2); list-style: none; display: flex; align-items: center; gap: .45rem; }
+.hint > summary::-webkit-details-marker { display: none; }
+.hint > summary::before { content: "▸"; color: var(--k-how); transition: transform .15s; }
+.hint.hint-sol > summary::before { color: var(--k-exp); }
+.hint[open] > summary { border-bottom: 1px solid var(--line); color: var(--fg); }
+.hint[open] > summary::before { transform: rotate(90deg); }
+.hint-body { padding: .35rem .85rem .55rem; font-size: .92rem; }
+.hint-body p { margin: .4rem 0; }
+.hint-body pre.code { margin: .5rem 0; font-size: 12.5px; padding: .7rem .85rem; }
+
 /* spoiler guard on "Ne gördünüz" / "What you saw" */
 .reveal { margin: .4rem 0 1.2rem; border: 1px dashed var(--line); border-radius: 10px; background: var(--card); }
 .reveal > summary { cursor: pointer; padding: .65rem .9rem; font-size: .92rem; font-weight: 550; color: var(--muted); list-style: none; display: flex; align-items: center; gap: .45rem; }

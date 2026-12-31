@@ -131,6 +131,21 @@ LRU 961, LFU 1326, LeCaR 810
 w_lru at the end of phase 1 0.01, of phase 2 0.94
 ```
 :::
+:::hint Hint 1
+With elapsed time `t - when`, the reward is `d` raised to that power. The other rule's key is already in `other`.
+:::
+
+:::hint Hint 2
+Multiply `w[other] *= math.exp(lam * r)`; then divide both `w['lru']` and `w['lfu']` by their sum `w['lru'] + w['lfu']` so they add up to `1`.
+:::
+
+:::hint Solution
+```python
+r = d ** (t - when)
+w[other] *= math.exp(lam * r)
+w['lru'], w['lfu'] = (w['lru'] / (w['lru'] + w['lfu']), w['lfu'] / (w['lru'] + w['lfu']))
+```
+:::
 
 ## What you saw
 

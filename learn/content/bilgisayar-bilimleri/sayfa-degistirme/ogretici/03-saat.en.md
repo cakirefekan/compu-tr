@@ -105,6 +105,32 @@ Belady (3 frames): FIFO 9, Clock 9, LRU 10
 Belady (4 frames): FIFO 10, Clock 10, LRU 8
 ```
 :::
+:::hint Hint 1
+Handle hits first with `if p in where:`: set `bits[where[p]] = 1` and `continue`. On a miss, remember `faults += 1` and handle free slots (`None in slots`).
+:::
+
+:::hint Hint 2
+When full, loop `while bits[hand]:` setting `bits[hand] = 0` (assignment `=`, not `==`) and `hand = (hand + 1) % frames`. Then `i = hand`, `del where[slots[i]]`, `hand = (hand + 1) % frames`; finally `slots[i], bits[i], where[p] = (p, 1, i)`.
+:::
+
+:::hint Solution
+```python
+if p in where:
+    bits[where[p]] = 1
+    continue
+faults += 1
+if None in slots:
+    i = slots.index(None)
+else:
+    while bits[hand]:
+        bits[hand] = 0
+        hand = (hand + 1) % frames
+    i = hand
+    del where[slots[i]]
+    hand = (hand + 1) % frames
+slots[i], bits[i], where[p] = (p, 1, i)
+```
+:::
 
 ## What you saw
 

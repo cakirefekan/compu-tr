@@ -60,6 +60,26 @@ for frames in (3, 4):
 4 çerçeve: döngü 4, Belady 10
 ```
 :::
+:::hint İpucu 1
+Her `p` için önce `if p in inside:` ile isabeti atlayın (`continue`). Yoksa hatayı sayıp yer açmanız gerekir.
+:::
+
+:::hint İpucu 2
+`len(queue) == frames` ise `queue.popleft()` ile çıkan sayfayı alıp `inside.discard(...)` ile kümeden silin; sonra yeni sayfayı hem `queue.append(p)` hem `inside.add(p)` ile ekleyin.
+:::
+
+:::hint Çözüm
+```python
+for p in refs:
+    if p in inside:
+        continue
+    faults += 1
+    if len(queue) == frames:
+        inside.discard(queue.popleft())
+    queue.append(p)
+    inside.add(p)
+```
+:::
 
 ## Belady anomalisi
 

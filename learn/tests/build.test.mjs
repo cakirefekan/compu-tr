@@ -50,6 +50,13 @@ test("a single-file editor fence", () => {
   assert.equal(html, '<pre class="computr" data-lang="java" data-title="X"><code>class A {}</code></pre>');
 });
 
+test(":::hint: progressive hints and solutions with nested markdown", () => {
+  const { html } = markdown(":::hint İpucu 1\nDöngüyü kontrol edin.\n:::\n\n:::hint Çözüm\n```python\nx = 1\n```\n:::");
+  assert.match(html, /<details class="hint"><summary>İpucu 1<\/summary><div class="hint-body">\n<p>Döngüyü kontrol edin.<\/p>\n<\/div><\/details>/);
+  assert.match(html, /<details class="hint hint-sol"><summary>Çözüm<\/summary>/);
+  assert.match(html, /<pre class="code" data-lang="python"><code>x = 1<\/code><\/pre>/);
+});
+
 test("raw HTML blocks pass through, blank lines inside included", () => {
   const src = '<div class="computr" data-mode="terminal">\n<pre data-file="a.txt">1\n\n2</pre>\n</div>\n\nsonra';
   const { html } = markdown(src);

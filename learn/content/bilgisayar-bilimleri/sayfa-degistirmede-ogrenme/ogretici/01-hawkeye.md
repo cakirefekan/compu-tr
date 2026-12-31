@@ -142,6 +142,24 @@ print(f"LRU {lru(refs, 8)}, Hawkeye {hawkeye(refs, pcs, 8)}, OPT {opt(refs, 8)}"
 LRU 1800, Hawkeye 1212, OPT 1127
 ```
 :::
+:::hint İpucu 1
+`all(occ[j] < c for j in range(start, len(occ) - 1))` doğruysa geçmişte hiçbir anda önbellek dolmamıştır: bu bir OPT isabetidir.
+:::
+
+:::hint İpucu 2
+İsabet dalında aynı `range(...)` üzerinde her `occ[j]`'yi `1` artırın ve `counter[pc0]`'ı `min(7, counter.get(pc0, 4) + 1)` yapın. `else:` dalında `occ`'ye dokunmadan `max(0, counter.get(pc0, 4) - 1)` yapın.
+:::
+
+:::hint Çözüm
+```python
+if all((occ[j] < c for j in range(start, len(occ) - 1))):
+    for j in range(start, len(occ) - 1):
+        occ[j] += 1
+    counter[pc0] = min(7, counter.get(pc0, 4) + 1)
+else:
+    counter[pc0] = max(0, counter.get(pc0, 4) - 1)
+```
+:::
 
 ## Ne gördünüz
 

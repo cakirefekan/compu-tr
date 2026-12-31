@@ -161,11 +161,18 @@ export function markdown(md) {
     const line = lines[i], t = line.trim();
     if (!t) { i++; continue; }
     let m;
-    if ((m = /^:::(terminal|editor|compu3d)\b\s*(.*)$/.exec(t))) {
+    if ((m = /^:::(terminal|editor|compu3d|hint)\b\s*(.*)$/.exec(t))) {
       let j = i + 1;
       while (j < lines.length && lines[j].trim() !== ":::") j++;
       if (j >= lines.length) throw new Error(`:::${m[1]} kapanmadı (tek başına ::: satırı)`);
-      out.push(container(m[1], m[2].trim(), lines.slice(i + 1, j)));
+      if (m[1] === "hint") {
+        const label = m[2].trim() || "İpucu";
+        const isSol = /^(çözüm|solution|tam çözüm|full solution)\b/i.test(label);
+        const inner = markdown(lines.slice(i + 1, j).join("\n")).html;
+        out.push(`<details class="hint${isSol ? " hint-sol" : ""}"><summary>${inline(label)}</summary><div class="hint-body">\n${inner}\n</div></details>`);
+      } else {
+        out.push(container(m[1], m[2].trim(), lines.slice(i + 1, j)));
+      }
       i = j + 1;
       continue;
     }

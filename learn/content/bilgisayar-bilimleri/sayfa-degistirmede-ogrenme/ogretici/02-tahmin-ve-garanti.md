@@ -147,6 +147,29 @@ Doğru tahmin (k=5): OPT 45, Marker 93, Predictive Marker 45
 Kötü tahmin (k=5): OPT 45, Blind Oracle 202, Predictive Marker 156
 ```
 :::
+:::hint İpucu 1
+Temiz sayfada (`z not in stale`) yeni bir zincir başlar; bayat sayfada mevcut zincir `chain_of.get(z, z)` ile bulunup `chain_len` içinde `1` uzatılır.
+:::
+
+:::hint İpucu 2
+Seçim **yalnız `unmarked`** listesinden yapılır (bütün `cache`'ten değil!): `chain_len[c_id] <= Hk` ise `max(unmarked, key=lambda q: pred[q])`, değilse `rng.choice(unmarked)`. En sonda çıkarılan `e` için `chain_of[e] = c_id`.
+:::
+
+:::hint Çözüm
+```python
+if z not in stale:
+    c_id = z
+    chain_len[c_id] = 1
+else:
+    c_id = chain_of.get(z, z)
+    chain_len[c_id] = chain_len.get(c_id, 0) + 1
+if chain_len[c_id] <= Hk:
+    e = max(unmarked, key=lambda q: pred[q])
+else:
+    e = rng.choice(unmarked)
+chain_of[e] = c_id
+```
+:::
 
 ## Ne gördünüz
 

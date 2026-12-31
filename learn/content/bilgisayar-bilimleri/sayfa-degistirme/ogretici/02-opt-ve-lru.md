@@ -88,6 +88,26 @@ Belady (4 çerçeve): OPT 6, LRU 8
 Tarama (4 çerçeve): OPT 7, LRU 10
 ```
 :::
+:::hint İpucu 1
+`p in cache` ise isabettir: `cache`'te sırayı yenileyip (`move_to_end`) `continue` ile sonraki başvuruya geçin.
+:::
+
+:::hint İpucu 2
+Iska olduğunda `faults += 1`. `len(cache) == frames` ise `cache.popitem(last=False)` ile baştaki (en eski) sayfayı silin; ardından `cache[p] = True` ile yeni sayfayı sona ekleyin.
+:::
+
+:::hint Çözüm
+```python
+for p in refs:
+    if p in cache:
+        cache.move_to_end(p)
+        continue
+    faults += 1
+    if len(cache) == frames:
+        cache.popitem(last=False)
+    cache[p] = True
+```
+:::
 
 ## Ne gördünüz
 

@@ -56,6 +56,8 @@ const ui = q.get("ui") === "en" || q.get("ui") === "tr" ? q.get("ui")
 const uiT = makeUiT(ui);
 const E = {
   tr: { task: "Görev", right: "✓ Doğru!", expect_show: "Beklenen sonuç", expect_file: "{name} dosyası:", step_title: "Terminalde çalıştır: {cmd}", title: "Terminal", run_title: "Terminalde çalıştır (Ctrl+Enter): {cmd}", editor: "Kod düzenleyici", reset: "Sıfırla", reset_title: "Dosyaları ve terminali ilk hallerine döndürün",
+    todo_btn: "TODO", todo_title: "Sonraki TODO satırına git",
+    matched: "{k} / {n} satır eşleşti", diff_exp: "beklenen", diff_got: "sizinki", diff_missing: "(çıktı yok)",
     open: "{brand}'de aç", open_title: "Bu dosyaları ide.compu.tr'de terminaliyle açın: kurulum gerektirmeyen, tarayıcıda çalışan geliştirme ortamı",
     loading: "Yükleniyor…", welcome: "compu.tr terminali. Komutlar için help yazın.", files: "Dosyalar: {list}",
     programs: "Programlar: {list}", program_missing: "{name} programı yüklenemedi.",
@@ -64,6 +66,8 @@ const E = {
     list: "Dosyalar", list_title: "Dosya listesini gösterin ya da gizleyin", list_label: "Terminalin klasöründeki dosyalar (yalnızca görüntüleme)",
     list_empty: "Klasör boş", list_program: "çalıştırılabilir dosya", list_binary: "metin olmayan dosya" },
   en: { task: "Task", right: "✓ Correct!", expect_show: "Expected result", expect_file: "File {name}:", step_title: "Run in the terminal: {cmd}", title: "Terminal", run_title: "Run in the terminal (Ctrl+Enter): {cmd}", editor: "Code editor", reset: "Reset", reset_title: "Bring the files and the terminal back as they were",
+    todo_btn: "TODO", todo_title: "Jump to next TODO line",
+    matched: "{k} / {n} lines matched", diff_exp: "expected", diff_got: "yours", diff_missing: "(no output)",
     open: "Open in {brand}", open_title: "Open these files in ide.compu.tr with its terminal: an IDE that runs in your browser, with nothing to install",
     loading: "Loading…", welcome: "compu.tr terminal. Type help for the commands.", files: "Files: {list}",
     programs: "Programs: {list}", program_missing: "The program {name} could not be loaded.",
@@ -77,6 +81,7 @@ const t = (k, v) => (k in E ? E[k].replace(/\{(\w+)\}/g, (m, n) => (v && n in v 
 document.documentElement.lang = ui;
 if (frameId) document.body.classList.add("framed");
 $("titleText").textContent = t("title");
+$("todoText").textContent = t("todo_btn"); $("todoBtn").title = t("todo_title");
 $("resetText").textContent = t("reset"); $("resetBtn").title = t("reset_title");
 $("openBtn").title = t("open_title");
 $("openText").innerHTML = E.open.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
@@ -177,7 +182,7 @@ async function show(p, saved) {
   }
   updateOpenLink();
   showTask();
-  if (start.editor) showCode();
+  if (start.editor) showCode(Boolean(saved));
   showList();
   if (!P.interactive()) { offline(); return; }
   const M = await import("/app/terminal.js");
@@ -218,7 +223,7 @@ async function show(p, saved) {
     welcome,
     onStart: () => { if (!used) { used = true; tell({ type: "computr:busy", busy: true }); } },
     onRun: (on) => { running = on; tell({ type: "computr:running", running: on }); if (on) lock.set(false); },
-    onCommand: (r) => check(r.output),
+    onCommand: (r) => check(r.output, r.line),
     // inside someone else's page: smaller limits than the IDE's (a fork bomb stays small)
     limits: { procs: 32, totalBytes: 512 << 20 },
   });
@@ -257,6 +262,8 @@ $("resetBtn").onclick = () => {
   updateOpenLink();
   if (start.editor) openTab(start.active);
   solved = false; setCheck();
+  clearDiff();
+  tell({ type: "computr:draft", files: null });
   term.reset();
   if (start.cmd) term.prefill(start.cmd);
   listSeen = null; renderList();
@@ -266,12 +273,94 @@ $("resetBtn").onclick = () => {
 // ---------- the code above the terminal ----------
 let active = null;          // the file in the editor
 let cm = null;              // the code editor (CodeMirror), made for the first .c / .h / .java / .py tab
-function showCode() {
+let todoCursor = -1;
+let autoJumpedTodo = false;
+let draftTimer = 0;
+function findTodos(text) {
+  const out = [];
+  const lines = String(text || "").split("\n");
+  for (let i = 0; i < lines.length; i++) if (/(?:#|\/\/)\s*TODO\b/i.test(lines[i])) out.push(i + 1);
+  return out;
+}
+function updateTodoBtn() {
+  const text = active ? (state?.files?.[active] ?? "") : "";
+  const list = findTodos(text);
+  $("todoBtn").hidden = !list.length;
+  $("todoText").textContent = list.length > 1 ? `${t("todo_btn")} (${list.length})` : t("todo_btn");
+}
+function jumpTodo(cycle = false) {
+  if (!active) return;
+  const text = state?.files?.[active] ?? "";
+  const list = findTodos(text);
+  if (!list.length) return;
+  todoCursor = cycle ? (todoCursor + 1) % list.length : 0;
+  const lineNo = list[todoCursor];
+  if (cm && !$("ed").hidden && cm.view) {
+    const doc = cm.view.state.doc;
+    if (lineNo <= doc.lines) {
+      const ln = doc.line(lineNo);
+      cm.view.dispatch({ selection: { anchor: ln.from }, scrollIntoView: true });
+      cm.focus();
+    }
+  } else if (!$("txt").hidden) {
+    const ta = $("txt"), lines = ta.value.split("\n");
+    const pos = lines.slice(0, lineNo - 1).reduce((s, l) => s + l.length + 1, 0);
+    ta.focus();
+    ta.setSelectionRange(pos, pos);
+    ta.scrollTop = Math.max(0, (lineNo - 4) * 19);
+  }
+}
+$("todoBtn").onclick = () => jumpTodo(true);
+
+// draggable horizontal split between code editor and terminal
+const SPLIT_KEY = "computr:term-h";
+function clampTermH(px) { return Math.round(Math.max(90, Math.min(Math.max(180, innerHeight - 180), px))); }
+function applyTermH(px, save = false) {
+  const h = clampTermH(px);
+  document.documentElement.style.setProperty("--term-h", h + "px");
+  if (save) try { localStorage.setItem(SPLIT_KEY, String(h)); } catch { }
+  window.dispatchEvent(new Event("resize"));
+}
+function initSplit() {
+  const bar = $("splitH");
+  if (!bar) return;
+  bar.hidden = false;
+  try { const saved = Number(localStorage.getItem(SPLIT_KEY)); if (saved >= 90) applyTermH(saved, false); } catch { }
+  if (bar.dataset.wired) return;
+  bar.dataset.wired = "1";
+  let startY = 0, startH = 230, dragging = false;
+  bar.addEventListener("pointerdown", (e) => {
+    dragging = true; startY = e.clientY; startH = $("termWrap").getBoundingClientRect().height;
+    bar.classList.add("dragging"); document.body.classList.add("dragging-split");
+    bar.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  bar.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    applyTermH(startH + (startY - e.clientY), false);
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false; bar.classList.remove("dragging"); document.body.classList.remove("dragging-split");
+    applyTermH($("termWrap").getBoundingClientRect().height, true);
+  };
+  bar.addEventListener("pointerup", end);
+  bar.addEventListener("pointercancel", end);
+  bar.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      applyTermH($("termWrap").getBoundingClientRect().height + (e.key === "ArrowUp" ? 24 : -24), true);
+    }
+  });
+}
+
+function showCode(hasSaved = false) {
   document.body.classList.add("with-code");
   $("code").hidden = false; $("title").hidden = true; $("tabs").hidden = false;
   $("tabs").setAttribute("aria-label", t("editor"));
   $("runText").textContent = uiT("run");
-  openTab(active);
+  initSplit();
+  openTab(active, !hasSaved);
 }
 function renderTabs() {
   const tabs = $("tabs");
@@ -286,10 +375,11 @@ function renderTabs() {
   }
   $("runBtn").title = t("run_title", { cmd: runCommand() });
 }
-async function openTab(path) {
+async function openTab(path, maybeJumpTodo = false) {
   active = path;
+  todoCursor = -1;
   renderTabs();
-  if (!path) { $("ed").hidden = true; $("txt").hidden = true; return; }
+  if (!path) { $("ed").hidden = true; $("txt").hidden = true; updateTodoBtn(); return; }
   const text = state.files[path] ?? "";
   if (CODE.test(path)) {
     const language = codeLang(path);
@@ -310,13 +400,20 @@ async function openTab(path) {
     if ($("txt").value !== text) $("txt").value = text;
     $("txt").hidden = false; $("ed").hidden = true;
   }
+  updateTodoBtn();
+  if (maybeJumpTodo && !autoJumpedTodo && findTodos(text).length) {
+    autoJumpedTodo = true;
+    requestAnimationFrame(() => jumpTodo(false));
+  }
 }
 $("txt").addEventListener("input", () => { if (active) { state.files[active] = $("txt").value; edited(); } });
 $("txt").addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "    "); } });
 let touched = false;          // the reader has edited a file here (or run a command: used)
 function edited() {
   touched = true;
+  updateTodoBtn();
   clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 500);
+  clearTimeout(draftTimer); draftTimer = setTimeout(() => { if (start) tell({ type: "computr:draft", files: visibleFiles() }); }, 600);
   scheduleList(400);
   $("runBtn").title = t("run_title", { cmd: runCommand() });
 }
@@ -440,17 +537,78 @@ $("expectBtn").onclick = () => {
 function setCheck() {
   $("check").textContent = solved ? t("right") : "";
   $("check").classList.toggle("ok", solved);
+  if (solved) $("check").classList.remove("miss");
+}
+function clearDiff() {
+  const box = $("diff");
+  if (!box) return;
+  box.hidden = true;
+  box.textContent = "";
+  $("check").classList.remove("miss");
+  if (!solved) $("check").textContent = "";
+}
+// skip diff noise for inspection-only commands unless the exercise itself runs them
+function isInspectCmd(line) {
+  const cmd = String(line || "").trim();
+  if (!cmd) return true;
+  const own = String(start?.cmd || start?.run || "").trim();
+  const m = /^(\w+)/.exec(cmd);
+  if (m && own && new RegExp("^" + m[1] + "\\b", "i").test(own)) return false;
+  return /^(ls|ll|cat|head|tail|pwd|cd|clear|help|which|wc|stat|file|grep)\b/i.test(cmd) || /^echo\s*$/i.test(cmd);
+}
+function showDiff(expText, gotText) {
+  const box = $("diff");
+  if (!box) return;
+  const expLines = plain(expText).split("\n");
+  const gotPlain = plain(gotText);
+  const gotLines = gotPlain ? gotPlain.split("\n") : [];
+  let matched = 0;
+  box.textContent = "";
+  for (let i = 0; i < expLines.length; i++) {
+    const exp = expLines[i], got = i < gotLines.length ? gotLines[i] : null;
+    if (got === exp) {
+      matched++;
+      const row = document.createElement("div");
+      row.className = "d-ok";
+      row.textContent = "✓ " + exp;
+      box.append(row);
+    } else {
+      const row = document.createElement("div");
+      row.className = "d-bad";
+      const s1 = document.createElement("span"), c1 = document.createElement("code");
+      s1.textContent = `✗ ${t("diff_exp")}: `; c1.textContent = exp; s1.append(c1);
+      const s2 = document.createElement("span"), c2 = document.createElement("code");
+      s2.textContent = `   ${t("diff_got")}: `; c2.textContent = got !== null ? got : t("diff_missing");
+      if (got === null) c2.className = "d-miss-lbl";
+      s2.append(c2);
+      row.append(s1, s2);
+      box.append(row);
+    }
+  }
+  for (let i = expLines.length; i < Math.min(gotLines.length, expLines.length + 3); i++) {
+    const row = document.createElement("div"), c = document.createElement("code");
+    row.className = "d-extra"; row.textContent = "+ "; c.textContent = gotLines[i]; row.append(c);
+    box.append(row);
+  }
+  $("check").textContent = "✗ " + t("matched", { k: matched, n: expLines.length });
+  $("check").classList.remove("ok");
+  $("check").classList.add("miss");
+  box.hidden = false;
 }
 // the same text, as a reader would see it: no colours, no spaces at the ends of lines, no empty
 // lines at the start or the end
 const plain = (x) => x.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").replace(/\r/g, "").split("\n").map(l => l.trim()).join("\n").replace(/^\n+|\n+$/g, "");
-function check(output) {
+function check(output, line) {
   if (solved || !start || (start.expect === null && !start.expectFile)) return;
   let ok = true;
   if (start.expect !== null) ok = output !== null && plain(output) === plain(start.expect);
   if (ok && start.expectFile) { const f = state.files[start.expectFile.name]; ok = f !== undefined && plain(f) === plain(start.expectFile.text); }
-  if (!ok) return;
+  if (!ok) {
+    if (start.expect !== null && output !== null && line && !isInspectCmd(line)) showDiff(start.expect, output);
+    return;
+  }
   solved = true;
+  clearDiff();
   setCheck();
   // the files as the reader has them (not the hidden ones): the page's next step may start with them
   tell({ type: "computr:check", ok: true, files: visibleFiles() });
@@ -476,6 +634,12 @@ addEventListener("message", (e) => {
   if (e.data.type === "computr:page-busy") { lock.set(e.data.other && !running); return; }
   if (e.data.type === "computr:stop") { term?.stop(); return; }
   if (e.data.type === "computr:carry") { takeCarried(e.data.files); return; }
+  if (e.data.type === "computr:theme") {
+    const th = e.data.theme;
+    if (th === "light" || th === "dark") document.documentElement.dataset.theme = th;
+    else delete document.documentElement.dataset.theme;
+    return;
+  }
   if (e.data.type !== "computr:project" || start || received) return;
   received = true;
   takePrograms(e.data.programs);

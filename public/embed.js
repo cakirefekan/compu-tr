@@ -156,7 +156,7 @@
     for (var name in project.files) {
       if (project.hidden.indexOf(name) >= 0) continue;   // no tab: no room for it
       lines = Math.max(lines, project.files[name].split("\n").length);
-      if (/\.(c|h|sh|java)$/i.test(name)) code = true;
+      if (/\.(c|h|sh|java|py)$/i.test(name)) code = true;
     }
     // a terminal with code: the editor (as tall as the code, within limits) above the terminal
     var withCode = term && code && project.editor;
@@ -464,6 +464,12 @@
       unload(f);
       plan();
     }
+    // a draft edited in the terminal (before the exercise is solved)
+    else if (e.data.type === "computr:draft") {
+      var dev;
+      try { dev = new CustomEvent("computr:draft", { bubbles: true, detail: { files: e.data.files && typeof e.data.files === "object" ? e.data.files : null } }); } catch (x) { dev = null; }
+      if (dev) f.el.dispatchEvent(dev);
+    }
     // an exercise is done: the page may listen on the block (el.addEventListener("computr:check", ...))
     else if (e.data.type === "computr:check") {
       var files = e.data.ok && e.data.files && typeof e.data.files === "object" ? e.data.files : null, ev;
@@ -472,7 +478,15 @@
       if (files) carry(f, files);
     }
   });
-  window.computr = { scan: scan, mount: mount, live: function () { var n = 0; for (var id in frames) if (frames[id].frame) n++; return n; } };
+  function setTheme(theme) {
+    var th = theme === "light" || theme === "dark" ? theme : "";
+    for (var id in frames) {
+      var f = frames[id];
+      f.src = f.src.replace(/&theme=(?:light|dark)/g, "") + (th ? "&theme=" + th : "");
+      if (f.frame && f.ready && f.frame.contentWindow) f.frame.contentWindow.postMessage({ type: "computr:theme", theme: th }, ORIGIN);
+    }
+  }
+  window.computr = { scan: scan, mount: mount, setTheme: setTheme, live: function () { var n = 0; for (var id in frames) if (frames[id].frame) n++; return n; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { scan(); });
   else scan();
 })();

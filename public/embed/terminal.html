@@ -15,6 +15,7 @@ try { var th = new URLSearchParams(location.search).get("theme"); if (th === "li
   <span class="title" id="title"><span class="ico" aria-hidden="true">&gt;_</span><span id="titleText">Terminal</span></span>
   <div class="tabs" id="tabs" role="tablist" hidden></div>
   <span class="sp"></span>
+  <button class="act" id="todoBtn" type="button" hidden><span class="ico" aria-hidden="true">→</span><span id="todoText">TODO</span></button>
   <button class="act run" id="runBtn" type="button" hidden disabled><span class="ico" aria-hidden="true">▶</span><span id="runText">Çalıştır</span></button>
   <button class="act fbtn" id="filesBtn" type="button" aria-controls="flist" aria-expanded="true" hidden><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 3.5h5l1.5 1.5h6.5v8h-13z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg><span class="ftext" id="filesText">Dosyalar</span><span class="fcount" id="fcount"></span></button>
   <button class="act" id="resetBtn" type="button" disabled><span class="ico" aria-hidden="true">↺</span><span id="resetText">Sıfırla</span></button>
@@ -24,8 +25,10 @@ try { var th = new URLSearchParams(location.search).get("theme"); if (th === "li
   <p class="task-text" id="taskText" hidden></p>
   <div class="task-row"><div class="steps" id="steps"></div><span class="sp"></span><button class="act" id="expectBtn" type="button" aria-expanded="false" hidden></button><span class="check" id="check" role="status" aria-live="polite"></span></div>
   <pre class="expect" id="expect" hidden></pre>
+  <div class="diff" id="diff" hidden></div>
 </div>
 <div class="code" id="code" hidden><div id="ed"></div><textarea id="txt" class="txt" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea></div>
+<div class="split-h" id="splitH" role="separator" aria-orientation="horizontal" tabindex="0" hidden></div>
 <div class="term-wrap" id="termWrap">
   <div class="term" id="term"><p class="loading" id="loading">…</p></div>
   <aside class="flist" id="flist" hidden><p class="fhead" id="fhead">Dosyalar</p><ul class="fitems" id="fitems" role="list"></ul></aside>

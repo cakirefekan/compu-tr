@@ -80,6 +80,11 @@ test("the real content builds, with every link resolved", () => {
     assert.ok(existsSync(join(out, "sahneler/ev-oda.tr.json")) && existsSync(join(out, "sahneler/ev-oda.en.json")));
     // the pages are isolated, so that the embedded terminals run in every browser
     assert.match(readFileSync(join(out, "_headers"), "utf8"), /Cross-Origin-Embedder-Policy: require-corp/);
+    // theme toggle and learning path progress bar
+    assert.match(room, /data-theme-toggle/);
+    const pathPage = readFileSync(join(out, "yollar/sayfa-degistirme/index.html"), "utf8");
+    assert.match(pathPage, /data-path-progress/);
+    assert.match(pathPage, /data-tutorials="[^"]*fifo-ve-belady/);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });
 

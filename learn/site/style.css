@@ -37,8 +37,12 @@ header.top .wrap { display: flex; align-items: center; gap: 1.5rem; padding-top:
 .main-nav a:hover { color: var(--accent); }
 .lang-switch { font: 600 .78rem/1 var(--mono); letter-spacing: .03em; color: var(--muted); text-decoration: none; border: 1px solid var(--line); border-radius: 7px; padding: .38rem .55rem; }
 .lang-switch:hover { color: var(--accent); border-color: var(--accent); }
-.carried { margin: 1.2rem 0 -.6rem; font-size: .88rem; color: var(--k-how); }
+.theme-toggle { display: inline-grid; place-items: center; width: 1.95rem; height: 1.95rem; padding: 0; font: 15px/1 system-ui, sans-serif; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 7px; cursor: pointer; }
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.carried, .draft-note { margin: 1.2rem 0 -.6rem; font-size: .88rem; color: var(--k-how); }
 .carried::before { content: "↪ "; }
+.draft-note { color: var(--accent); }
+.draft-note::before { content: "✎ "; }
 .untranslated { margin: 0 0 1.2rem; padding: .6rem .9rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: .92rem; }
 
 .crumbs { font-size: .88rem; color: var(--muted); padding: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .35rem; }
@@ -78,8 +82,8 @@ h2.section { font-size: 1.15rem; text-transform: none; color: var(--fg-2); margi
 .prose blockquote.note-dikkat, .prose blockquote.note-uyari { border-color: var(--k-exp); }
 .prose blockquote.note-not { border-color: var(--accent); }
 .table { overflow-x: auto; margin: 1rem 0; }
-.prose table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-.prose th, .prose td { border-bottom: 1px solid var(--line); padding: .45rem .7rem; text-align: left; vertical-align: top; }
+.prose table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.prose th, .prose td { border-bottom: 1px solid var(--line); padding: .42rem .58rem; text-align: left; vertical-align: top; }
 .prose th { color: var(--fg); font-weight: 600; background: var(--bg-2); }
 /* the embeds take the column's width */
 .prose .computr, .prose .compu3d, .prose iframe { margin: 1.2rem 0; }
@@ -165,6 +169,8 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 .source { font-size: .8rem; color: var(--muted); }
 .source code { font: .9em var(--mono); }
 
+.path-progress { display: flex; align-items: center; gap: .75rem; margin: -.4rem 0 1.2rem; font-size: .9rem; color: var(--muted); }
+.path-progress[hidden] { display: none; }
 .path-steps { list-style: none; padding: 0; margin: 1.5rem 0; display: grid; gap: .8rem; counter-reset: c; max-width: 42rem; }
 .path-steps li { counter-increment: c; display: grid; grid-template-columns: 2rem 1fr; align-items: start; }
 .path-steps li::before { content: counter(c); font: 700 1rem/2.6rem var(--mono); color: var(--muted); }
@@ -174,18 +180,41 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 .foot a { color: var(--muted); text-decoration: none; }
 .foot a:hover { color: var(--accent); }
 
+/* spoiler guard on "Ne gördünüz" / "What you saw" */
+.reveal { margin: .4rem 0 1.2rem; border: 1px dashed var(--line); border-radius: 10px; background: var(--card); }
+.reveal > summary { cursor: pointer; padding: .65rem .9rem; font-size: .92rem; font-weight: 550; color: var(--muted); list-style: none; display: flex; align-items: center; gap: .45rem; }
+.reveal > summary::-webkit-details-marker { display: none; }
+.reveal > summary::before { content: "▸"; color: var(--accent); transition: transform .15s; }
+.reveal[open] > summary { color: var(--fg); border-bottom: 1px solid var(--line); }
+.reveal[open] > summary::before { transform: rotate(90deg); }
+.reveal-body { padding: .35rem .95rem .65rem; }
+
+/* floating toast shown when a tutorial is just completed */
+.next-toast { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 900; display: flex; align-items: center; gap: .75rem; max-width: calc(100vw - 2.5rem); padding: .7rem .85rem .7rem 1rem; background: var(--card); border: 1px solid var(--ok); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+.next-toast .nt-msg { font-weight: 600; color: var(--ok); white-space: nowrap; }
+.next-toast .btn { padding: .45rem .85rem; font-size: .9rem; }
+.next-toast .nt-x { width: 1.7rem; height: 1.7rem; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.next-toast .nt-x:hover { background: var(--bg-2); color: var(--fg); }
+
 /* a lesson with a tool on it, 3D or the IDE (body.staged): on a wide screen the steps on the left, the scene on the
    right, kept in view while the steps scroll (the frame's own height gives way to the screen's) */
+.duo-sep { display: none; }
 @media (min-width: 64rem) {
   .staged .wrap { max-width: 120rem; }
   .staged main, .staged .prose { max-width: none; }
-  .duo { display: grid; grid-template-columns: minmax(19rem, 27rem) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2rem; }
+  .duo { position: relative; display: grid; grid-template-columns: minmax(21rem, var(--duo-left, 31rem)) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 2rem; }
   .duo-pre { grid-column: 1; grid-row: 1; min-width: 0; }
   .duo-post { grid-column: 1; grid-row: 2; min-width: 0; }
   .duo-stage { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: .75rem; align-self: start; margin: 1.2rem 0; }
-  .duo-stage .carried { margin: 0 0 .4rem; }
+  .duo-sep { display: block; position: absolute; top: 0; bottom: 0; left: var(--duo-sep-x, 31.65rem); width: 12px; cursor: col-resize; z-index: 20; touch-action: none; }
+  .duo-sep::before { content: ""; position: absolute; top: 1.5rem; bottom: 1.5rem; left: 5px; width: 2px; border-radius: 99px; background: transparent; transition: background .15s; }
+  .duo-sep:hover::before, body.duo-dragging .duo-sep::before { background: var(--accent); }
+  body.duo-dragging { cursor: col-resize; user-select: none; }
+  body.duo-dragging::after { content: ""; position: fixed; inset: 0; z-index: 9999; cursor: col-resize; }
+  .duo-stage .carried, .duo-stage .draft-note { margin: 0 0 .4rem; }
   .duo-stage .compu3d-frame, .duo-stage .compu3d-placeholder, .duo-stage .computr-frame, .duo-stage .computr-placeholder { height: calc(100vh - 1.5rem) !important; margin: 0 !important; }
-  .duo-stage:has(.carried) .compu3d-frame, .duo-stage:has(.carried) .compu3d-placeholder, .duo-stage:has(.carried) .computr-frame, .duo-stage:has(.carried) .computr-placeholder { height: calc(100vh - 3.4rem) !important; }
+  .duo-stage:has(.carried) .compu3d-frame, .duo-stage:has(.carried) .compu3d-placeholder, .duo-stage:has(.carried) .computr-frame, .duo-stage:has(.carried) .computr-placeholder,
+  .duo-stage:has(.draft-note) .compu3d-frame, .duo-stage:has(.draft-note) .compu3d-placeholder, .duo-stage:has(.draft-note) .computr-frame, .duo-stage:has(.draft-note) .computr-placeholder { height: calc(100vh - 3.4rem) !important; }
   .staged .lesson > header, .staged .done-box, .staged .pager { max-width: 50rem; }
 }
 /* below 90rem the course's list goes under the page, so the scene keeps its width */

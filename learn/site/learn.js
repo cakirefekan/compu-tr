@@ -14,7 +14,11 @@
     unmark: "Unmark", markAnyway: "Mark as done anyway", markDone: "Mark as done",
     goOn: "Continue", review: "Review from the start", tutorials: function (n, m) { return n + " / " + m + " tutorials"; },
     carried: "This step starts from your own work in the step before.",
-    carriedPage: "This step starts from your own work in the tutorial before."
+    carriedPage: "This step starts from your own work in the tutorial before.",
+    draftLoaded: "Saved draft restored.",
+    nextDone: "Completed!", nextGo: "Next",
+    revealClosed: "Open after solving: What you saw", revealOpen: "What you saw",
+    themeLight: "Switch to light theme", themeDark: "Switch to dark theme"
   } : {
     confirmReset: "Bu tarayıcıdaki bütün ilerleme silinsin mi?", deleted: "Silindi",
     done: "Bu öğreticiyi tamamladınız.", solved: function (k, n) { return "Alıştırmalar: " + k + " / " + n + " çözüldü."; },
@@ -22,12 +26,44 @@
     unmark: "İşareti kaldır", markAnyway: "Yine de tamamladım", markDone: "Tamamladım",
     goOn: "Devam et", review: "Baştan gözden geçir", tutorials: function (n, m) { return n + " / " + m + " öğretici"; },
     carried: "Bu adım, önceki adımdaki kendi çalışmanızla başlıyor.",
-    carriedPage: "Bu adım, önceki öğreticideki kendi çalışmanızla başlıyor."
+    carriedPage: "Bu adım, önceki öğreticideki kendi çalışmanızla başlıyor.",
+    draftLoaded: "Kaydedilmiş taslak yüklendi.",
+    nextDone: "Tamamlandı!", nextGo: "Sonraki",
+    revealClosed: "Alıştırmayı çözdükten sonra açın: Ne gördünüz?", revealOpen: "Ne gördünüz",
+    themeLight: "Açık temaya geç", themeDark: "Koyu temaya geç"
   };
   // the language switch: the choice is kept (shared with compu.tr and the IDE)
   Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (a) {
     a.addEventListener("click", function () { try { localStorage.setItem("computr:ui-lang", a.getAttribute("data-set-lang")); } catch (e) { } });
   });
+  // theme toggle (shared with compu.tr and the IDE via computr:theme)
+  var themeBtn = document.querySelector("[data-theme-toggle]");
+  function currentTheme() {
+    var d = document.documentElement.dataset.theme;
+    if (d === "light" || d === "dark") return d;
+    return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  function paintTheme() {
+    if (!themeBtn) return;
+    var dark = currentTheme() === "dark";
+    themeBtn.textContent = dark ? "☀" : "☾";
+    var label = dark ? L.themeLight : L.themeDark;
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.title = label;
+  }
+  if (themeBtn) {
+    paintTheme();
+    themeBtn.addEventListener("click", function () {
+      var next = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("computr:theme", next); } catch (e) { }
+      paintTheme();
+      if (window.computr && window.computr.setTheme) window.computr.setTheme(next);
+      Array.prototype.forEach.call(document.querySelectorAll("iframe.computr-frame"), function (fr) {
+        try { if (fr.contentWindow) fr.contentWindow.postMessage({ type: "computr:theme", theme: next }, "*"); } catch (e) { }
+      });
+    });
+  }
   // the course's menu: hidden or shown, kept in this browser
   var navBtn = document.querySelector("[data-nav-toggle]");
   function paintNav() {
@@ -99,7 +135,27 @@
       pre.textContent = files[name];
     }
   }
+  var DRAFTS = "learn:drafts";
+  var drafts = (function () { try { return JSON.parse(localStorage.getItem(DRAFTS) || "{}") || {}; } catch (e) { return {}; } })();
+  function saveDrafts() {
+    try { localStorage.setItem(DRAFTS, JSON.stringify(drafts)); }
+    catch (e) {
+      var mine = {};
+      for (var k in drafts) if (page && k.indexOf(page + "#") === 0) mine[k] = drafts[k];
+      drafts = mine;
+      try { localStorage.setItem(DRAFTS, JSON.stringify(drafts)); } catch (x) { }
+    }
+  }
   if (page) blocks.forEach(function (el, i) {
+    var dkey = page + "#" + i;
+    if (!is3d(el) && drafts[dkey] && typeof drafts[dkey] === "object") {
+      putFiles(el, drafts[dkey]);
+      var dn = document.createElement("p");
+      dn.className = "draft-note";
+      dn.textContent = L.draftLoaded;
+      el.parentNode.insertBefore(dn, el);
+      return;
+    }
     var key = sourceKey(el, i), w = key && work[key];
     if (!w) return;
     if (is3d(el) && w.scene) putScene(el, w.scene);
@@ -111,16 +167,78 @@
     el.parentNode.insertBefore(note, el);
   });
 
+  // spoiler guard on "## Ne gördünüz" / "## What you saw" when the page has exercises
+  var revealEl = null;
+  if (page && blocks.length) {
+    Array.prototype.forEach.call(document.querySelectorAll(".lesson h2"), function (h) {
+      if (revealEl) return;
+      var txt = (h.textContent || "").trim();
+      if (!/^(Ne gördünüz|What you saw)$/i.test(txt)) return;
+      var parent = h.parentNode, nodes = [], cur = h.nextSibling;
+      while (cur && !(cur.nodeType === 1 && cur.tagName === "H2")) { nodes.push(cur); cur = cur.nextSibling; }
+      if (!nodes.length) return;
+      var det = document.createElement("details"), sum = document.createElement("summary"), body = document.createElement("div");
+      det.className = "reveal"; body.className = "reveal-body";
+      var done = !!store.pages[page];
+      det.open = done;
+      sum.textContent = done ? L.revealOpen : L.revealClosed;
+      det.addEventListener("toggle", function () { sum.textContent = det.open ? L.revealOpen : L.revealClosed; });
+      nodes.forEach(function (n) { body.appendChild(n); });
+      det.appendChild(sum); det.appendChild(body);
+      parent.insertBefore(det, cur);
+      revealEl = det;
+    });
+  }
+
+  function showNextToast() {
+    if (document.querySelector(".next-toast")) return;
+    var next = document.querySelector(".pager .next");
+    if (!next) return;
+    var titleEl = next.cloneNode(true), sp = titleEl.querySelector("span");
+    if (sp) sp.remove();
+    var toast = document.createElement("div");
+    toast.className = "next-toast"; toast.setAttribute("role", "status");
+    var msg = document.createElement("span"); msg.className = "nt-msg"; msg.textContent = "✓ " + L.nextDone;
+    var go = document.createElement("a"); go.className = "btn"; go.href = next.getAttribute("href");
+    go.textContent = L.nextGo + ": " + titleEl.textContent.trim() + " →";
+    var x = document.createElement("button"); x.type = "button"; x.className = "nt-x"; x.textContent = "×"; x.setAttribute("aria-label", "Close");
+    x.onclick = function () { toast.remove(); };
+    toast.appendChild(msg); toast.appendChild(go); toast.appendChild(x);
+    document.body.appendChild(toast);
+  }
+
+  function onDraft(e) {
+    if (!page || !e.detail) return;
+    var el = e.target && e.target.closest && e.target.closest("[data-exercise]");
+    if (!el) return;
+    var dkey = page + "#" + el.getAttribute("data-exercise");
+    if (e.detail.files) drafts[dkey] = e.detail.files;
+    else {
+      delete drafts[dkey];
+      var dn = el.parentNode && el.parentNode.querySelector(".draft-note");
+      if (dn) dn.remove();
+    }
+    saveDrafts();
+  }
+  document.addEventListener("computr:draft", onDraft);
+
   function solved() { return (page && store.ex[page]) || []; }
   function onCheck(e) {
     if (!page || !e.detail || !e.detail.ok) return;
     var el = e.target && e.target.closest && e.target.closest("[data-exercise]");
     if (!el) return;
-    var i = Number(el.getAttribute("data-exercise")), list = solved();
+    var i = Number(el.getAttribute("data-exercise")), list = solved(), wasDone = !!store.pages[page];
     if (e.detail.scene || e.detail.files) keep(page + "#" + i, e.detail.scene ? { scene: e.detail.scene } : { files: e.detail.files });
+    delete drafts[page + "#" + i]; saveDrafts();
+    var dn = el.parentNode && el.parentNode.querySelector(".draft-note");
+    if (dn) dn.remove();
     if (list.indexOf(i) < 0) list.push(i);
     store.ex[page] = list;
-    if (list.length >= blocks.length) store.pages[page] = true;
+    if (list.length >= blocks.length) {
+      store.pages[page] = true;
+      if (revealEl) revealEl.open = true;
+      if (!wasDone) showNextToast();
+    }
     save();
     paint();
   }
@@ -140,9 +258,48 @@
   if (reset) reset.addEventListener("click", function () {
     if (!confirm(L.confirmReset)) return;
     store = { pages: {}, ex: {} };
+    drafts = {}; saveDrafts();
     save();
     paint();
     reset.textContent = L.deleted;
+  });
+
+  // draggable split between lesson prose and embedded tool (.duo)
+  var DUO_KEY = "learn:duo-left";
+  function applyDuoWidth(px, persist) {
+    var minW = 300, maxW = Math.round(window.innerWidth * 0.58);
+    var w = Math.max(minW, Math.min(maxW, Math.round(px)));
+    document.documentElement.style.setProperty("--duo-left", w + "px");
+    document.documentElement.style.setProperty("--duo-sep-x", (w + 10) + "px");
+    if (persist) try { localStorage.setItem(DUO_KEY, String(w)); } catch (e) { }
+  }
+  try { var savedDuo = Number(localStorage.getItem(DUO_KEY)); if (savedDuo >= 300) applyDuoWidth(savedDuo, false); } catch (e) { }
+  Array.prototype.forEach.call(document.querySelectorAll(".duo"), function (duo) {
+    var sep = document.createElement("div");
+    sep.className = "duo-sep"; sep.setAttribute("role", "separator"); sep.setAttribute("aria-orientation", "vertical");
+    duo.appendChild(sep);
+    var dragging = false;
+    sep.addEventListener("pointerdown", function (e) {
+      dragging = true; document.body.classList.add("duo-dragging"); sep.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    sep.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var rect = duo.getBoundingClientRect();
+      applyDuoWidth(e.clientX - rect.left, false);
+    });
+    var end = function (e) {
+      if (!dragging) return;
+      dragging = false; document.body.classList.remove("duo-dragging");
+      var rect = duo.getBoundingClientRect();
+      applyDuoWidth(e.clientX - rect.left, true);
+    };
+    sep.addEventListener("pointerup", end);
+    sep.addEventListener("pointercancel", end);
+    sep.addEventListener("dblclick", function () {
+      document.documentElement.style.removeProperty("--duo-left");
+      document.documentElement.style.removeProperty("--duo-sep-x");
+      try { localStorage.removeItem(DUO_KEY); } catch (e) { }
+    });
   });
 
   function paint() {
@@ -155,7 +312,7 @@
       box.querySelector("[data-done-text]").textContent = done ? L.done : n ? L.solved(k, n) : L.mark;
       box.querySelector("[data-mark-done]").textContent = done ? L.unmark : n && k < n ? L.markAnyway : L.markDone;
     }
-    // a course's bar: how many of its tutorials are done (the course cards and the course page)
+    // a course's bar: how many of its tutorials are done (the course cards, path cards and course page)
     Array.prototype.forEach.call(document.querySelectorAll("[data-tutorials]"), function (bar) {
       var urls = bar.getAttribute("data-tutorials").split(" ").filter(Boolean);
       if (!urls.length) return;
@@ -163,6 +320,8 @@
       bar.hidden = n === 0;
       bar.firstChild.style.width = Math.round(100 * n / urls.length) + "%";
       bar.title = L.tutorials(n, urls.length);
+      var pp = bar.closest && bar.closest("[data-path-progress]");
+      if (pp) { pp.hidden = n === 0; var c = pp.querySelector("[data-path-count]"); if (c) c.textContent = L.tutorials(n, urls.length); }
     });
     // a course's start button: once a tutorial is done, it goes on with the first one not done
     Array.prototype.forEach.call(document.querySelectorAll("[data-start]"), function (a) {

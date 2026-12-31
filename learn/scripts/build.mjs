@@ -59,7 +59,7 @@ const TOOLS = { ide: { tr: "Java/C editörü", en: "Java/C editor" }, terminal: 
 const S = {
   tr: {
     siteTitle: "learn.compu.tr · tarayıcıda, kurulumsuz öğrenin", fields: "Alanlar", paths: "Yollar", howToUse: "Nasıl kullanılır", here: "Konum", site: "Site",
-    foot: "learn.compu.tr: compu.tr'nin araçlarıyla, tarayıcıda öğrenin.", ide: "IDE", d3: "3B", otherLang: "English", otherShort: "EN",
+    foot: "learn.compu.tr: compu.tr'nin araçlarıyla, tarayıcıda öğrenin.", ide: "IDE", d3: "3B", otherLang: "English", otherShort: "EN", theme: "Temayı değiştir",
     heroTitle: "Tarayıcıda, kurulumsuz, yaparak öğrenin.",
     heroText: "Her ders gerçek bir araçla gelir: Java ve C editörü, Unix terminali, 3B modelleme. Kodu ve modeli sayfada yazar, kurarsınız; alıştırmalar kendi kendini denetler.",
     homeDesc: "Bilgisayar bilimlerinden mimarlığa: tarayıcıda çalışan editör, terminal ve 3B araçla, kurulumsuz ve kendi hızınızda öğrenin.",
@@ -80,7 +80,7 @@ const S = {
   },
   en: {
     siteTitle: "learn.compu.tr · learn in the browser, nothing to install", fields: "Fields", paths: "Paths", howToUse: "How to use", here: "You are here", site: "Site",
-    foot: "learn.compu.tr: learn in the browser, with compu.tr's tools.", ide: "IDE", d3: "3D", otherLang: "Türkçe", otherShort: "TR",
+    foot: "learn.compu.tr: learn in the browser, with compu.tr's tools.", ide: "IDE", d3: "3D", otherLang: "Türkçe", otherShort: "TR", theme: "Switch theme",
     heroTitle: "Learn by doing, in the browser, with nothing to install.",
     heroText: "Every lesson comes with a real tool: a Java and C editor, a Unix terminal, 3D modelling. You write the code and build the model on the page; the exercises check themselves.",
     homeDesc: "From computer science to architecture: learn at your own pace with an editor, a terminal and a 3D tool that run in the browser.",
@@ -210,6 +210,7 @@ ${head}</head>
 <header class="top"><div class="wrap">
   <a class="brand" href="${home(lang)}" aria-label="learn.compu.tr">${mark}<span>learn<span class="tld">.compu.tr</span></span></a>
   <nav class="main-nav" aria-label="${s.site}"><a href="${home(lang)}#alanlar">${s.fields}</a>${hasPaths ? `<a href="${home(lang)}#yollar">${s.paths}</a>` : ""}<a href="${howUrl[lang]}">${s.howToUse}</a></nav>
+  <button class="theme-toggle" type="button" data-theme-toggle aria-label="${s.theme}" title="${s.theme}">◐</button>
   <a class="lang-switch" href="${urls[other]}" hreflang="${other}" lang="${other}" data-set-lang="${other}" title="${s.otherLang}">${s.otherShort}</a>
 </div></header>
 <div class="wrap page">
@@ -246,6 +247,7 @@ function courseNav(course, current, lang) {
 // how many of a course's tutorials the reader has done (learn.js fills it in). Progress is kept by the
 // Turkish address, so that it is one in both languages.
 const bar = (c, cls = "") => `<span class="bar${cls ? " " + cls : ""}" data-tutorials="${c.kinds.ogretici.map((p) => p.urls.tr).join(" ")}" hidden><i></i></span>`;
+const pathTutorials = (p) => p.courses.flatMap((c) => c.kinds.ogretici.map((pg) => pg.urls.tr)).join(" ");
 
 function pageList(list, lang, { numbered = false } = {}) {
   return `<ol class="pages${numbered ? " numbered" : ""}">` + list.map((p) => { const t = T(p, lang); return `<li><a href="${p.urls[lang]}" data-progress="${p.urls.tr}"><span class="t">${esc(t.title)}</span>`
@@ -347,7 +349,8 @@ export function render(model) {
         + `</div></section>`
         + (model.paths.length ? `<section id="yollar"><h2 class="section">${s.paths}</h2><p class="lede">${s.pathsLede}</p><div class="grid">`
           + model.paths.map((p) => { const t = T(p, lang); return `<a class="card path" href="${p.urls[lang]}"><span class="meta">${levelTag(p.level, lang)}</span><span class="t">${esc(t.title)}</span>${t.summary ? `<span class="s">${esc(t.summary)}</span>` : ""}`
-            + `<span class="foot-meta">${s.nCourses(p.courses.length)} · ${[...new Set(p.courses.map((c) => T(c.field, lang).title))].join(", ")}</span></a>`; }).join("") + `</div></section>` : "")
+            + `<span class="foot-meta">${s.nCourses(p.courses.length)} · ${[...new Set(p.courses.map((c) => T(c.field, lang).title))].join(", ")}</span>`
+            + `<span class="bar" data-tutorials="${pathTutorials(p)}" hidden><i></i></span></a>`; }).join("") + `</div></section>` : "")
         + kindsExplainer }));
 
     put(howUrl[lang], layout({ lang, urls: howUrl, title: s.howTitle, crumbs: [root, [s.howTitle]],
@@ -407,9 +410,11 @@ ${tutorial ? `<div class="done-box" data-done-box hidden><p data-done-text></p><
     }
 
     for (const p of model.paths) {
-      const t = T(p, lang), r = md(t.body, null, lang, toLang);
+      const t = T(p, lang), r = md(t.body, null, lang, toLang), pt = pathTutorials(p);
       put(p.urls[lang], layout({ lang, urls: p.urls, title: t.title, description: t.summary, crumbs: [root, [s.paths, `${home(lang)}#yollar`], [t.title]], embeds: embedsOf(r.html),
-        body: `${note(p)}<div${langAttr(p)}><p class="meta">${levelTag(p.level, lang)}</p><h1>${esc(t.title)}</h1>${t.summary ? `<p class="lede">${esc(t.summary)}</p>` : ""}<div class="prose">${r.html}</div></div>
+        body: `${note(p)}<div${langAttr(p)}><p class="meta">${levelTag(p.level, lang)}</p><h1>${esc(t.title)}</h1>${t.summary ? `<p class="lede">${esc(t.summary)}</p>` : ""}`
+          + `<p class="path-progress" data-path-progress hidden><span class="bar wide" data-tutorials="${pt}"><i></i></span><span data-path-count></span></p>`
+          + `<div class="prose">${r.html}</div></div>
 <ol class="path-steps">${p.courses.map((c) => `<li>${courseCard(c, lang, { withField: true })}</li>`).join("")}</ol>` }));
     }
   }

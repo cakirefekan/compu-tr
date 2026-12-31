@@ -18,7 +18,7 @@ Makalenin 1. ve 2. algoritmasına göre:
 
 ## Ağırlık güncellemesini yazın
 
-`lecar()`'da pişmanlık bulunan yer hazır: `name` pişman olunan kural, `other` öteki kural, `r` ödül. Eksik olan tek satır: öteki kuralın ağırlığını `math.exp(lam * r)` ile çarpın. Ölçekleme satırı hazır.
+`lecar()`'da pişmanlık bulunan yer hazır: `name` pişman olunan kural, `other` öteki kural, `r` ödül. Eksik olan tek satır: `w[other]` ağırlığını `lam` öğrenme hızı ve `r` ödülünün çarpımının üsteliyle (`e^(λ·r)`, Python'da `math.exp`) çarpın. Ölçekleme satırı hazır.
 
 İş yükü iki evreden oluşuyor, önbellek 10 çerçeve:
 

@@ -22,14 +22,21 @@ On every reference one of four cases happens:
 3. **Case III:** the page is in B2: T2 was too short, p shrinks; the page goes into T2.
 4. **Case IV:** the page is nowhere: the new page goes into T1; if needed, one of the lists is shortened.
 
-## Write Case I
+## Write the adaptation of p
 
-`arc()` follows the paper's Figure 4 line by line. The two lines of Case I are missing: take the page out of the list it is in (`T1` or `T2`), then put it at the newest end of T2 with `T2[x] = True`. The lists are `OrderedDict`s; their ends are the newest.
+`arc()` follows the paper's Figure 4; Case I (moving a hit to the newest end of T2) is already written. What is missing is updating the target size `p` on hits in the two ghost lists:
 
-The workload: a hot set of four pages (1, 2, 3, 4) is read three times, then 12 new pages are scanned once, then the hot set is read three times again. The cache has 6 frames.
+- **Case II (`x in B1`):** T1 was too short, so `p` grows. The step is `1` if `len(B1) >= len(B2)`, otherwise `len(B2) / len(B1)`. Raise `p` by that step, capped at `c` (`min`).
+- **Case III (`x in B2`):** T2 was too short, so `p` shrinks. The step is `1` if `len(B2) >= len(B1)`, otherwise `len(B1) / len(B2)`. Lower `p` by that step, floored at `0` (`max`).
+
+The workload has three parts (cache of 6 frames):
+
+1. A hot set of four pages (1–4) is read three times (settles in `T2`).
+2. Then two different six-page loops (20–25 and 30–35) are read three times each; they hit `B1` and push `p` up.
+3. Finally a new four-page hot set (40–43) alternates with five scans of ten new pages each; during the scans, `B2` hits pull `p` back down to protect the hot set.
 
 :::terminal data-title="ARC" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-In arc(), write Case I: take the page that was hit out of its list and put it at the newest end of T2.
+In arc(), write the p updates in Case II and Case III: raise p up to c on a B1 hit, lower p down to 0 on a B2 hit.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random
@@ -80,17 +87,17 @@ def arc(refs, c):
             B2[y] = True
     for x in refs:
         if x in T1 or x in T2:
-            # TODO: Case I (a hit): take the page out of its list and put it at the newest end of T2
-            pass
+            (T1 if x in T1 else T2).pop(x)
+            T2[x] = True
             continue
         faults += 1
         if x in B1:
-            p = min(p + (1 if len(B1) >= len(B2) else len(B2) / len(B1)), c)
+            # TODO: Case II (B1 hit): raise p up to c
             replace(x)
             B1.pop(x)
             T2[x] = True
         elif x in B2:
-            p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
+            # TODO: Case III (B2 hit): lower p down to 0
             replace(x)
             B2.pop(x)
             T2[x] = True
@@ -113,20 +120,30 @@ def arc(refs, c):
 ```python ornekler.py
 from sayfa import lru, opt, arc
 
-hot = [1, 2, 3, 4]
-refs = hot * 3 + list(range(100, 112)) + hot * 3
+hot = [40, 41, 42, 43]
+refs = [1, 2, 3, 4] * 3 + list(range(20, 26)) * 3 + list(range(30, 36)) * 3 + hot * 3
+for s in range(1, 6):
+    refs += list(range(s * 100, s * 100 + 10)) + hot * 3
 print(f"LRU {lru(refs, 6)}, ARC {arc(refs, 6)}, OPT {opt(refs, 6)}")
 ```
 ```expect
-LRU 20, ARC 16, OPT 16
+LRU 90, ARC 80, OPT 70
 ```
 :::
 
 ## What you saw
 
-With Case I missing, ARC's result is the same as LRU's, 20 faults: no page moves to T2, and the scan wipes the hot set out of T1. With Case I written, ARC comes down to 16 faults; on this workload OPT also makes 16.
+| Rule | Faults |
+|---|---|
+| LRU | 90 |
+| ARC (`p` never adapted) | 86 |
+| ARC (only Case II written) | 135 |
+| ARC (Case II and III written) | 80 |
+| OPT | 70 |
 
-The difference comes from the hot pages moving to T2 when they are read a second time. The scan's pages are read only once, so they stay in T1 and evict one another; the hot set in T2 stays where it is. LRU has a single order, and the scan renews it from end to end.
+- With both updates missing, `p` stays at `0` from start to end: 86 faults.
+- With only Case II written, `B1` hits push `p` up to `6`, and because `B2` hits never pull it back down, the scans wipe the hot set out of `T2`: 135 faults, worse than LRU.
+- With both rules in place, `p` rises to `6` for the six-page loops and drops back to `1` during the scans; the hot set `40..43` survives in `T2`, bringing ARC down to 80 faults (LRU 90, OPT 70).
 
 ## What you learned
 

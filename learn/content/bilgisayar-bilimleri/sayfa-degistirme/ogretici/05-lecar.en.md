@@ -19,7 +19,7 @@ Following the paper's Algorithms 1 and 2:
 
 ## Write the weight update
 
-In `lecar()` the place where a regret is found is ready: `name` is the rule regretted, `other` the other rule, `r` the reward. One line is missing: multiply the other rule's weight by `math.exp(lam * r)`. The rescaling line is there.
+In `lecar()` the place where a regret is found is ready: `name` is the rule regretted, `other` the other rule, `r` the reward. One line is missing: multiply the weight `w[other]` by the exponential of the learning rate `lam` times the reward `r` (`e^(λ·r)`, using `math.exp`). The rescaling line is there.
 
 The workload has two phases, with a cache of 10 frames:
 

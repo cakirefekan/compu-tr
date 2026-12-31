@@ -21,14 +21,21 @@ Her başvuruda dört durumdan biri olur:
 3. **Durum III:** sayfa B2'de: T2 kısa kalmış, p küçülür; sayfa T2'ye girer.
 4. **Durum IV:** sayfa hiçbir yerde yok: yeni sayfa T1'e girer; gerekiyorsa listelerden biri kısaltılır.
 
-## Durum I'i yazın
+## p'yi uyarlamayı yazın
 
-`arc()` makalenin 4. şeklini birebir izler. Eksik olan Durum I'in iki satırı: sayfayı bulunduğu listeden (`T1` ya da `T2`) çıkarın, sonra `T2[x] = True` ile T2'nin en yeni ucuna koyun. Listeler `OrderedDict`; sonları en yeni.
+`arc()` makalenin 4. şeklini izler; Durum I (isabette sayfayı T2'nin en yeni ucuna taşıma) hazır. Eksik olan, hayalet listelerdeki iki isabette hedef boy `p`'nin güncellenmesi:
 
-İş yükü: dört sayfalık sıcak bir küme (1, 2, 3, 4) üç kez okunur, sonra 12 yeni sayfa bir kez taranır, sonra sıcak küme yine üç kez okunur. Önbellek 6 çerçeve.
+- **Durum II (`x in B1`):** T1 kısa kalmış, `p` büyür. Adım boyu, `len(B1) >= len(B2)` ise `1`, değilse `len(B2) / len(B1)` olur. `p` bu adım kadar artırılır, ama `c`'yi geçemez (`min`).
+- **Durum III (`x in B2`):** T2 kısa kalmış, `p` küçülür. Adım boyu, `len(B2) >= len(B1)` ise `1`, değilse `len(B1) / len(B2)` olur. `p` bu adım kadar azaltılır, ama `0`'ın altına inemez (`max`).
+
+İş yükü üç bölümden oluşur (önbellek 6 çerçeve):
+
+1. Dört sayfalık bir sıcak küme (1–4) üç kez okunur (`T2`'ye yerleşir).
+2. Ardından iki farklı altı sayfalık döngü (20–25 ve 30–35) üçer kez okunur; bunlar `B1`'de isabet edip `p`'yi büyütür.
+3. Son olarak yeni bir dört sayfalık sıcak küme (40–43) ile her biri on yeni sayfadan oluşan beş tarama arka arkaya gelir; taramalarda `B2` isabetleri `p`'yi küçültüp sıcak kümeyi korur.
 
 :::terminal data-title="ARC" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-arc() işlevinde Durum I'i yazın: isabet eden sayfayı bulunduğu listeden çıkarıp T2'nin en yeni ucuna koyun.
+arc() işlevinde Durum II ve Durum III'teki p güncellemesini yazın: B1 isabetinde p'yi c'ye kadar artırın, B2 isabetinde 0'a kadar azaltın.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random
@@ -79,17 +86,17 @@ def arc(refs, c):
             B2[y] = True
     for x in refs:
         if x in T1 or x in T2:
-            # TODO: Durum I (isabet): sayfayı bulunduğu listeden çıkarıp T2'nin en yeni ucuna koy
-            pass
+            (T1 if x in T1 else T2).pop(x)
+            T2[x] = True
             continue
         faults += 1
         if x in B1:
-            p = min(p + (1 if len(B1) >= len(B2) else len(B2) / len(B1)), c)
+            # TODO: Durum II (B1 isabeti): p'yi c'yi geçmeyecek şekilde artır
             replace(x)
             B1.pop(x)
             T2[x] = True
         elif x in B2:
-            p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
+            # TODO: Durum III (B2 isabeti): p'yi 0'ın altına inmeyecek şekilde azalt
             replace(x)
             B2.pop(x)
             T2[x] = True
@@ -112,20 +119,30 @@ def arc(refs, c):
 ```python ornekler.py
 from sayfa import lru, opt, arc
 
-hot = [1, 2, 3, 4]
-refs = hot * 3 + list(range(100, 112)) + hot * 3
+hot = [40, 41, 42, 43]
+refs = [1, 2, 3, 4] * 3 + list(range(20, 26)) * 3 + list(range(30, 36)) * 3 + hot * 3
+for s in range(1, 6):
+    refs += list(range(s * 100, s * 100 + 10)) + hot * 3
 print(f"LRU {lru(refs, 6)}, ARC {arc(refs, 6)}, OPT {opt(refs, 6)}")
 ```
 ```expect
-LRU 20, ARC 16, OPT 16
+LRU 90, ARC 80, OPT 70
 ```
 :::
 
 ## Ne gördünüz
 
-Durum I eksikken ARC'ın sonucu LRU'nunkiyle aynıdır, 20 hata: hiçbir sayfa T2'ye geçmez, tarama sıcak kümeyi T1'den siler. Durum I'i yazınca ARC 16 hataya iner; bu iş yükünde OPT de 16 hata yapar.
+| Durum | Hata |
+|---|---|
+| LRU | 90 |
+| ARC (`p` hiç uyarlanmıyor) | 86 |
+| ARC (yalnız Durum II yazılı) | 135 |
+| ARC (Durum II ve III yazılı) | 80 |
+| OPT | 70 |
 
-Fark şuradan gelir: sıcak sayfalar ikinci okunuşta T2'ye geçer. Taramanın sayfaları yalnız bir kez okunduğu için T1'de kalır ve birbirlerini çıkarır; T2'deki sıcak küme yerinde durur. LRU'da ise tek bir sıra vardır ve tarama onu baştan sona yeniler.
+- İki güncelleme de eksikken `p` baştan sona `0`'da kalır: 86 hata.
+- Yalnız Durum II yazılırsa `B1` isabetleri `p`'yi `6`'ya çıkarır ama `B2` isabetleri geri indirmeyince taramalar `T2`'deki sıcak kümeyi siler: 135 hata, LRU'dan bile kötü.
+- İkisi birlikte yazılınca `p`, altı sayfalık döngülerde `6`'ya çıkar, taramalarda `1`'e iner; `40..43` sıcak kümesi `T2`'de korunur ve ARC 80 hataya düşer (LRU 90, OPT 70).
 
 ## Ne öğrendiniz
 

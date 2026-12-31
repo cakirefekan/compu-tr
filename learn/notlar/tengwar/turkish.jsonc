@@ -1,0 +1,126 @@
+// -----------------------------------------------------------------------------
+//
+// TURKISH MODE (orthographic, tehtar) — DRAFT v0.2, compu.tr, 2026-12-31
+//
+// Follows Turkish spelling one to one: every letter has one transcription, so a
+// text can be read back letter by letter. Decisions and their sources are in
+// learn/notlar/tengwar-turkce-kip.md. In short:
+//
+// - Vowel tehtar go on the PRECEDING consonant (Quenya type, tehtarFollow:
+//   false): 45% of Turkish word tokens end in a vowel, and this placement needs
+//   carriers for 11% of vowels against 20% the other way (measured on a 50k
+//   word frequency list).
+// - a e i o u as in the Hungarian and Quenya modes; ö = double acute and
+//   ü = two dots above as in the Hungarian and German modes; ı = yanta above as
+//   Romanian writes î/â (the same sound).
+// - â î û (circumflex) = the vowel's tehta on the long carrier, whatever the
+//   circumflex marks in that word.
+// - ğ = unque (written letter, not dropped).
+// - r = rómen everywhere, as in the Hungarian mode.
+// - Doubled consonants: bar below; nn and mm: tilde above (Hungarian mode).
+//   n before t d ç c k g and m before p b: tilde above the next consonant.
+// - q, w, x (foreign words) become k, v, ks.
+//
+// -----------------------------------------------------------------------------
+
+{
+  "name": "Türkçe (taslak)",
+  "languageCode": "tr",
+
+  "info": "compu.tr taslak kipi v0.2: Türkçe yazımı harf harf izler. Ünlüler önceki ünsüzün üstünde; ö çift eğik çizgi, ü iki nokta, ı yanta işareti; şapkalı ünlü uzun taşıyıcıda; ğ unque.",
+
+  "normalizeVowels": false,
+
+  "tehtarFollow": false,
+
+  "preprocess": {
+    // Turkish dotted and dotless I: lower-case them the Turkish way first
+    "I": "ı",
+    "İ": "i",
+    "qu": "kv",
+    "q": "k",
+    "w": "v",
+    "x": "ks"
+  },
+
+  "map": {
+    //
+    // VOWELS
+    // a e i o u are Tecendil's own: a three dots, e acute, i dot, o right curl,
+    // u left curl. It also splits aa, öö and üü by itself (second vowel on a
+    // short carrier), so they have no rule here (Tecendil's check, v0.1).
+    //
+    "ı": "[yanta-above]",
+    "ö": "[double-acute]",
+    "ü": "[double-dot-above]",
+
+    // circumflex: the tehta on the long carrier
+    "â": "{aara}[triple-dot-above]",
+    "î": "{aara}[dot-above]",
+    "û": "{aara}[left-curl]",
+
+    // the same vowel twice (saat, kooperatif): the second on a short carrier,
+    // so that they are not read as one long vowel
+    "ee": "[acute]{telco}[acute]",
+    "ıı": "[yanta-above]{telco}[yanta-above]",
+    "ii": "[dot-above]{telco}[dot-above]",
+    "oo": "[right-curl]{telco}[right-curl]",
+    "uu": "[left-curl]{telco}[left-curl]",
+
+    //
+    // CONSONANTS
+    //
+    "t": "{tinco}",
+    "p": "{parma}",
+    "ç": "{calma}",
+    "k": "{quesse}",
+    "d": "{ando}",
+    "b": "{umbar}",
+    "c": "{anga}",
+    "g": "{ungwe}",
+    "f": "{formen}",
+    "ş": "{harma}",
+    "v": "{ampa}",
+    "j": "{anca}",
+    "ğ": "{unque}",
+    "n": "{nuumen}",
+    "m": "{malta}",
+    "y": "{anna}",
+    "r": "{roomen}",
+    "l": "{lambe}",
+    "s": "{silme}",
+    "z": "{esse}",
+    "h": "{hyarmen}",
+
+    // doubled consonants
+    "tt": "{tinco}[bar-below]",
+    "pp": "{parma}[bar-below]",
+    "çç": "{calma}[bar-below]",
+    "kk": "{quesse}[bar-below]",
+    "dd": "{ando}[bar-below]",
+    "bb": "{umbar}[bar-below]",
+    "cc": "{anga}[bar-below]",
+    "gg": "{ungwe}[bar-below]",
+    "ff": "{formen}[bar-below]",
+    "şş": "{harma}[bar-below]",
+    "vv": "{ampa}[bar-below]",
+    "yy": "{anna}[bar-below]",
+    "rr": "{roomen}[bar-below]",
+    "ll": "{lambe}[bar-below]",
+    "ss": "{silme}[bar-below]",
+    "zz": "{esse}[bar-below]",
+    "hh": "{hyarmen}[bar-below]",
+    "nn": "{nuumen}[tilde-above]",
+    "mm": "{malta}[tilde-above]",
+
+    // a nasal before a consonant made in the same place: tilde above it
+    "nt": "{tinco}[tilde-above]",
+    "nd": "{ando}[tilde-above]",
+    "nç": "{calma}[tilde-above]",
+    "nc": "{anga}[tilde-above]",
+    "nk": "{quesse}[tilde-above]",
+    "ng": "{ungwe}[tilde-above]",
+    "mp": "{parma}[tilde-above]",
+    "mb": "{umbar}[tilde-above]"
+  }
+}

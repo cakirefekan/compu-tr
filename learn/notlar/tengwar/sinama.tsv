@@ -1,0 +1,201 @@
+# sözcük	neyi sınıyor	beklenen (Literal Tengwar)
+bir	sık	{umbar}[dot-above]{roomen}
+bu	sık	{umbar}[left-curl]
+ne	sık	{nuumen}[acute]
+ve	sık	{ampa}[acute]
+için	sık	{telco}[dot-above]{calma}[dot-above]{nuumen}
+mi	sık	{malta}[dot-above]
+de	sık	{ando}[acute]
+ben	sık	{umbar}[acute]{nuumen}
+çok	sık	{calma}[right-curl]{quesse}
+ama	sık	{telco}[triple-dot-above]{malta}[triple-dot-above]
+evet	sık	{telco}[acute]{ampa}[acute]{tinco}
+var	sık	{ampa}[triple-dot-above]{roomen}
+da	sık	{ando}[triple-dot-above]
+mı	sık	{malta}[yanta-above]
+değil	sık	{ando}[acute]{unque}[dot-above]{lambe}
+şey	sık	{harma}[acute]{anna}
+hayır	sık	{hyarmen}[triple-dot-above]{anna}[yanta-above]{roomen}
+daha	sık	{ando}[triple-dot-above]{hyarmen}[triple-dot-above]
+sen	sık	{silme}[acute]{nuumen}
+kadar	sık	{quesse}[triple-dot-above]{ando}[triple-dot-above]{roomen}
+bana	sık	{umbar}[triple-dot-above]{nuumen}[triple-dot-above]
+gibi	sık	{ungwe}[dot-above]{umbar}[dot-above]
+yok	sık	{anna}[right-curl]{quesse}
+bunu	sık	{umbar}[left-curl]{nuumen}[left-curl]
+onu	sık	{telco}[right-curl]{nuumen}[left-curl]
+iyi	sık	{telco}[dot-above]{anna}[dot-above]
+tamam	sık	{tinco}[triple-dot-above]{malta}[triple-dot-above]{malta}
+beni	sık	{umbar}[acute]{nuumen}[dot-above]
+seni	sık	{silme}[acute]{nuumen}[dot-above]
+her	sık	{hyarmen}[acute]{roomen}
+benim	sık	{umbar}[acute]{nuumen}[dot-above]{malta}
+sana	sık	{silme}[triple-dot-above]{nuumen}[triple-dot-above]
+ki	sık	{quesse}[dot-above]
+ya	sık	{anna}[triple-dot-above]
+neden	sık	{nuumen}[acute]{ando}[acute]{nuumen}
+zaman	sık	{esse}[triple-dot-above]{malta}[triple-dot-above]{nuumen}
+sadece	sık	{silme}[triple-dot-above]{ando}[acute]{anga}[acute]
+senin	sık	{silme}[acute]{nuumen}[dot-above]{nuumen}
+burada	sık	{umbar}[left-curl]{roomen}[triple-dot-above]{ando}[triple-dot-above]
+olduğunu	sık	{telco}[right-curl]{lambe}{ando}[left-curl]{unque}[left-curl]{nuumen}[left-curl]
+eğer	ğ iki ünlü arası	{telco}[acute]{unque}[acute]{roomen}
+değilim	ğ iki ünlü arası	{ando}[acute]{unque}[dot-above]{lambe}[dot-above]{malta}
+olduğu	ğ iki ünlü arası	{telco}[right-curl]{lambe}{ando}[left-curl]{unque}[left-curl]
+diğer	ğ iki ünlü arası	{ando}[dot-above]{unque}[acute]{roomen}
+değildi	ğ iki ünlü arası	{ando}[acute]{unque}[dot-above]{lambe}{ando}[dot-above]
+değilsin	ğ iki ünlü arası	{ando}[acute]{unque}[dot-above]{lambe}{silme}[dot-above]{nuumen}
+olduğumu	ğ iki ünlü arası	{telco}[right-curl]{lambe}{ando}[left-curl]{unque}[left-curl]{malta}[left-curl]
+istediğim	ğ iki ünlü arası	{telco}[dot-above]{silme}{tinco}[acute]{ando}[dot-above]{unque}[dot-above]{malta}
+olmadığını	ğ iki ünlü arası	{telco}[right-curl]{lambe}{malta}[triple-dot-above]{ando}[yanta-above]{unque}[yanta-above]{nuumen}[yanta-above]
+olduğuna	ğ iki ünlü arası	{telco}[right-curl]{lambe}{ando}[left-curl]{unque}[left-curl]{nuumen}[triple-dot-above]
+olacağım	ğ iki ünlü arası	{telco}[right-curl]{lambe}[triple-dot-above]{anga}[triple-dot-above]{unque}[yanta-above]{malta}
+bebeğim	ğ iki ünlü arası	{umbar}[acute]{umbar}[acute]{unque}[dot-above]{malta}
+yaptığını	ğ iki ünlü arası	{anna}[triple-dot-above]{parma}{tinco}[yanta-above]{unque}[yanta-above]{nuumen}[yanta-above]
+çocuğu	ğ iki ünlü arası	{calma}[right-curl]{anga}[left-curl]{unque}[left-curl]
+doğru	ğ ünsüz önü	{ando}[right-curl]{unque}{roomen}[left-curl]
+oğlum	ğ ünsüz önü	{telco}[right-curl]{unque}{lambe}[left-curl]{malta}
+eğlenceli	ğ ünsüz önü	{telco}[acute]{unque}{lambe}[acute]{anga}[tilde-above][acute]{lambe}[dot-above]
+rağmen	ğ ünsüz önü	{roomen}[triple-dot-above]{unque}{malta}[acute]{nuumen}
+bağlı	ğ ünsüz önü	{umbar}[triple-dot-above]{unque}{lambe}[yanta-above]
+öğrenmek	ğ ünsüz önü	{telco}[double-acute]{unque}{roomen}[acute]{nuumen}{malta}[acute]{quesse}
+oğlu	ğ ünsüz önü	{telco}[right-curl]{unque}{lambe}[left-curl]
+sağlam	ğ ünsüz önü	{silme}[triple-dot-above]{unque}{lambe}[triple-dot-above]{malta}
+iğrenç	ğ ünsüz önü	{telco}[dot-above]{unque}{roomen}[acute]{calma}[tilde-above]
+teğmen	ğ ünsüz önü	{tinco}[acute]{unque}{malta}[acute]{nuumen}
+sağ	ğ sözcük sonu	{silme}[triple-dot-above]{unque}
+yağ	ğ sözcük sonu	{anna}[triple-dot-above]{unque}
+bağ	ğ sözcük sonu	{umbar}[triple-dot-above]{unque}
+dağ	ğ sözcük sonu	{ando}[triple-dot-above]{unque}
+ağ	ğ sözcük sonu	{telco}[triple-dot-above]{unque}
+çiğ	ğ sözcük sonu	{calma}[dot-above]{unque}
+hâlâ	şapka	{hyarmen}{aara}[triple-dot-above]{lambe}{aara}[triple-dot-above]
+pekâlâ	şapka	{parma}[acute]{quesse}{aara}[triple-dot-above]{lambe}{aara}[triple-dot-above]
+hâlde	şapka	{hyarmen}{aara}[triple-dot-above]{lambe}{ando}[acute]
+hikâye	şapka	{hyarmen}[dot-above]{quesse}{aara}[triple-dot-above]{anna}[acute]
+âşık	şapka	{aara}[triple-dot-above]{harma}[yanta-above]{quesse}
+herhâlde	şapka	{hyarmen}[acute]{roomen}{hyarmen}{aara}[triple-dot-above]{lambe}{ando}[acute]
+imkânsız	şapka	{telco}[dot-above]{malta}{quesse}{aara}[triple-dot-above]{nuumen}{silme}[yanta-above]{esse}
+lâzım	şapka	{lambe}{aara}[triple-dot-above]{esse}[yanta-above]{malta}
+hâle	şapka	{hyarmen}{aara}[triple-dot-above]{lambe}[acute]
+dâhil	şapka	{ando}{aara}[triple-dot-above]{hyarmen}[dot-above]{lambe}
+hâline	şapka	{hyarmen}{aara}[triple-dot-above]{lambe}[dot-above]{nuumen}[acute]
+rüzgâr	şapka	{roomen}[double-dot-above]{esse}{ungwe}{aara}[triple-dot-above]{roomen}
+hâkim	şapka	{hyarmen}{aara}[triple-dot-above]{quesse}[dot-above]{malta}
+kâğıt	şapka	{quesse}{aara}[triple-dot-above]{unque}[yanta-above]{tinco}
+teşekkürler	ikiz ünsüz	{tinco}[acute]{harma}[acute]{quesse}[bar-below][double-dot-above]{roomen}{lambe}[acute]{roomen}
+teşekkür	ikiz ünsüz	{tinco}[acute]{harma}[acute]{quesse}[bar-below][double-dot-above]{roomen}
+hakkında	ikiz ünsüz	{hyarmen}[triple-dot-above]{quesse}[bar-below][yanta-above]{ando}[tilde-above][triple-dot-above]
+elbette	ikiz ünsüz	{telco}[acute]{lambe}{umbar}[acute]{tinco}[bar-below][acute]
+etti	ikiz ünsüz	{telco}[acute]{tinco}[bar-below][dot-above]
+gitti	ikiz ünsüz	{ungwe}[dot-above]{tinco}[bar-below][dot-above]
+dikkat	ikiz ünsüz	{ando}[dot-above]{quesse}[bar-below][triple-dot-above]{tinco}
+ettim	ikiz ünsüz	{telco}[acute]{tinco}[bar-below][dot-above]{malta}
+bitti	ikiz ünsüz	{umbar}[dot-above]{tinco}[bar-below][dot-above]
+ciddi	ikiz ünsüz	{anga}[dot-above]{ando}[bar-below][dot-above]
+hayatta	ikiz ünsüz	{hyarmen}[triple-dot-above]{anna}[triple-dot-above]{tinco}[bar-below][triple-dot-above]
+hatta	ikiz ünsüz	{hyarmen}[triple-dot-above]{tinco}[bar-below][triple-dot-above]
+hissediyorum	ikiz ünsüz	{hyarmen}[dot-above]{silme}[bar-below][acute]{ando}[dot-above]{anna}[right-curl]{roomen}[left-curl]{malta}
+belli	ikiz ünsüz	{umbar}[acute]{lambe}[bar-below][dot-above]
+anne	nn/mm	{telco}[triple-dot-above]{nuumen}[tilde-above][acute]
+annem	nn/mm	{telco}[triple-dot-above]{nuumen}[tilde-above][acute]{malta}
+mükemmel	nn/mm	{malta}[double-dot-above]{quesse}[acute]{malta}[tilde-above][acute]{lambe}
+annen	nn/mm	{telco}[triple-dot-above]{nuumen}[tilde-above][acute]{nuumen}
+annesi	nn/mm	{telco}[triple-dot-above]{nuumen}[tilde-above][acute]{silme}[dot-above]
+danny	nn/mm	{ando}[triple-dot-above]{nuumen}[tilde-above]{anna}
+önce	genizsil	{telco}[double-acute]{anga}[tilde-above][acute]
+çünkü	genizsil	{calma}[double-dot-above]{quesse}[tilde-above][double-dot-above]
+efendim	genizsil	{telco}[acute]{formen}[acute]{ando}[tilde-above][dot-above]{malta}
+kendi	genizsil	{quesse}[acute]{ando}[tilde-above][dot-above]
+aslında	genizsil	{telco}[triple-dot-above]{silme}{lambe}[yanta-above]{ando}[tilde-above][triple-dot-above]
+içinde	genizsil	{telco}[dot-above]{calma}[dot-above]{ando}[tilde-above][acute]
+bence	genizsil	{umbar}[acute]{anga}[tilde-above][acute]
+kendini	genizsil	{quesse}[acute]{ando}[tilde-above][dot-above]{nuumen}[dot-above]
+benden	genizsil	{umbar}[acute]{ando}[tilde-above][acute]{nuumen}
+anda	genizsil	{telco}[triple-dot-above]{ando}[tilde-above][triple-dot-above]
+zorunda	genizsil	{esse}[right-curl]{roomen}[left-curl]{ando}[tilde-above][triple-dot-above]
+bundan	genizsil	{umbar}[left-curl]{ando}[tilde-above][triple-dot-above]{nuumen}
+senden	genizsil	{silme}[acute]{ando}[tilde-above][acute]{nuumen}
+kontrol	genizsil	{quesse}[right-curl]{tinco}[tilde-above]{roomen}[right-curl]{lambe}
+ondan	genizsil	{telco}[right-curl]{ando}[tilde-above][triple-dot-above]{nuumen}
+sanki	genizsil	{silme}[triple-dot-above]{quesse}[tilde-above][dot-above]
+tabii	aynı ünlü yan yana	{tinco}[triple-dot-above]{umbar}[dot-above]{telco}[dot-above]
+saat	aynı ünlü yan yana	{silme}[triple-dot-above]{telco}[triple-dot-above]{tinco}
+ee	aynı ünlü yan yana	{telco}[acute]{telco}[acute]
+lee	aynı ünlü yan yana	{lambe}[acute]{telco}[acute]
+saatte	aynı ünlü yan yana	{silme}[triple-dot-above]{telco}[triple-dot-above]{tinco}[bar-below][acute]
+maalesef	aynı ünlü yan yana	{malta}[triple-dot-above]{telco}[triple-dot-above]{lambe}[acute]{silme}[acute]{formen}
+eee	aynı ünlü yan yana	{telco}[acute]{telco}[acute]{telco}[acute]
+müsaade	aynı ünlü yan yana	{malta}[double-dot-above]{silme}[triple-dot-above]{telco}[triple-dot-above]{ando}[acute]
+ait	farklı ünlü yan yana	{telco}[triple-dot-above]{telco}[dot-above]{tinco}
+dair	farklı ünlü yan yana	{ando}[triple-dot-above]{telco}[dot-above]{roomen}
+aile	farklı ünlü yan yana	{telco}[triple-dot-above]{telco}[dot-above]{lambe}[acute]
+charlie	farklı ünlü yan yana	{anga}{hyarmen}[triple-dot-above]{roomen}{lambe}[dot-above]{telco}[acute]
+michael	farklı ünlü yan yana	{malta}[dot-above]{anga}{hyarmen}[triple-dot-above]{telco}[acute]{lambe}
+noel	farklı ünlü yan yana	{nuumen}[right-curl]{telco}[acute]{lambe}
+george	farklı ünlü yan yana	{ungwe}[acute]{telco}[right-curl]{roomen}{ungwe}[acute]
+joe	farklı ünlü yan yana	{anca}[right-curl]{telco}[acute]
+en	ünlüyle başlar	{telco}[acute]{nuumen}
+öyle	ünlüyle başlar	{telco}[double-acute]{anna}{lambe}[acute]
+oldu	ünlüyle başlar	{telco}[right-curl]{lambe}{ando}[left-curl]
+ona	ünlüyle başlar	{telco}[right-curl]{nuumen}[triple-dot-above]
+onun	ünlüyle başlar	{telco}[right-curl]{nuumen}[left-curl]{nuumen}
+artık	ünlüyle başlar	{telco}[triple-dot-above]{roomen}{tinco}[yanta-above]{quesse}
+istiyorum	ünlüyle başlar	{telco}[dot-above]{silme}{tinco}[dot-above]{anna}[right-curl]{roomen}[left-curl]{malta}
+olarak	ünlüyle başlar	{telco}[right-curl]{lambe}[triple-dot-above]{roomen}[triple-dot-above]{quesse}
+olan	ünlüyle başlar	{telco}[right-curl]{lambe}[triple-dot-above]{nuumen}
+olur	ünlüyle başlar	{telco}[right-curl]{lambe}[left-curl]{roomen}
+in	ünlüyle başlar	{telco}[dot-above]{nuumen}
+olacak	ünlüyle başlar	{telco}[right-curl]{lambe}[triple-dot-above]{anga}[triple-dot-above]{quesse}
+adam	ünlüyle başlar	{telco}[triple-dot-above]{ando}[triple-dot-above]{malta}
+ile	ünlüyle başlar	{telco}[dot-above]{lambe}[acute]
+sonra	ünlüyle biter	{silme}[right-curl]{nuumen}{roomen}[triple-dot-above]
+şimdi	ünlüyle biter	{harma}[dot-above]{malta}{ando}[dot-above]
+mu	ünlüyle biter	{malta}[left-curl]
+şu	ünlüyle biter	{harma}[left-curl]
+hadi	ünlüyle biter	{hyarmen}[triple-dot-above]{ando}[dot-above]
+yani	ünlüyle biter	{anna}[triple-dot-above]{nuumen}[dot-above]
+böyle	ünlüyle biter	{umbar}[double-acute]{anna}{lambe}[acute]
+bile	ünlüyle biter	{umbar}[dot-above]{lambe}[acute]
+peki	ünlüyle biter	{parma}[acute]{quesse}[dot-above]
+geri	ünlüyle biter	{ungwe}[acute]{roomen}[dot-above]
+büyük	ı/ö/ü	{umbar}[double-dot-above]{anna}[double-dot-above]{quesse}
+sanırım	ı/ö/ü	{silme}[triple-dot-above]{nuumen}[yanta-above]{roomen}[yanta-above]{malta}
+kötü	ı/ö/ü	{quesse}[double-acute]{tinco}[double-dot-above]
+bütün	ı/ö/ü	{umbar}[double-dot-above]{tinco}[double-dot-above]{nuumen}
+üzgünüm	ı/ö/ü	{telco}[double-dot-above]{esse}{ungwe}[double-dot-above]{nuumen}[double-dot-above]{malta}
+küçük	ı/ö/ü	{quesse}[double-dot-above]{calma}[double-dot-above]{quesse}
+özür	ı/ö/ü	{telco}[double-acute]{esse}[double-dot-above]{roomen}
+mısın	ı/ö/ü	{malta}[yanta-above]{silme}[yanta-above]{nuumen}
+dışarı	ı/ö/ü	{ando}[yanta-above]{harma}[triple-dot-above]{roomen}[yanta-above]
+gördüm	ı/ö/ü	{ungwe}[double-acute]{roomen}{ando}[double-dot-above]{malta}
+görüşürüz	ı/ö/ü	{ungwe}[double-acute]{roomen}[double-dot-above]{harma}[double-dot-above]{roomen}[double-dot-above]{esse}
+gördün	ı/ö/ü	{ungwe}[double-acute]{roomen}{ando}[double-dot-above]{nuumen}
+öldü	ı/ö/ü	{telco}[double-acute]{lambe}{ando}[double-dot-above]
+görünüyor	ı/ö/ü	{ungwe}[double-acute]{roomen}[double-dot-above]{nuumen}[double-dot-above]{anna}[right-curl]{roomen}
+yüzünden	ı/ö/ü	{anna}[double-dot-above]{esse}[double-dot-above]{ando}[tilde-above][acute]{nuumen}
+yardımcı	ı/ö/ü	{anna}[triple-dot-above]{roomen}{ando}[yanta-above]{malta}{anga}[yanta-above]
+hiç	j/f/h/v	{hyarmen}[dot-above]{calma}
+lütfen	j/f/h/v	{lambe}[double-dot-above]{tinco}{formen}[acute]{nuumen}
+hiçbir	j/f/h/v	{hyarmen}[dot-above]{calma}{umbar}[dot-above]{roomen}
+hey	j/f/h/v	{hyarmen}[acute]{anna}
+fazla	j/f/h/v	{formen}[triple-dot-above]{esse}{lambe}[triple-dot-above]
+merhaba	j/f/h/v	{malta}[acute]{roomen}{hyarmen}[triple-dot-above]{umbar}[triple-dot-above]
+harika	j/f/h/v	{hyarmen}[triple-dot-above]{roomen}[dot-above]{quesse}[triple-dot-above]
+hemen	j/f/h/v	{hyarmen}[acute]{malta}[acute]{nuumen}
+devam	j/f/h/v	{ando}[acute]{ampa}[triple-dot-above]{malta}
+İstanbul	büyük İ	{telco}[dot-above]{silme}{tinco}[triple-dot-above]{nuumen}{umbar}[left-curl]{lambe}
+Iğdır	büyük I ve ğ	{telco}[yanta-above]{unque}{ando}[yanta-above]{roomen}
+IŞIK	büyük harf	{telco}[yanta-above]{harma}[yanta-above]{quesse}
+Ankara'da	kesme işareti	{telco}[triple-dot-above]{quesse}[tilde-above][triple-dot-above]{roomen}[triple-dot-above]'{ando}[triple-dot-above]
+taxi	yabancı x	{tinco}[triple-dot-above]{quesse}{silme}[dot-above]
+show	yabancı w	{silme}{hyarmen}[right-curl]{ampa}
+e	tek ünlü	{telco}[acute]
+o	tek ünlü	{telco}[right-curl]
+ağaç	ğ iki ünlü arası	{telco}[triple-dot-above]{unque}[triple-dot-above]{calma}
+öğretmen	ğ ünsüz önü	{telco}[double-acute]{unque}{roomen}[acute]{tinco}{malta}[acute]{nuumen}
+nasıl	sık	{nuumen}[triple-dot-above]{silme}[yanta-above]{lambe}
+misin	sık	{malta}[dot-above]{silme}[dot-above]{nuumen}
+biraz	sık	{umbar}[dot-above]{roomen}[triple-dot-above]{esse}
+güzel	sık	{ungwe}[double-dot-above]{esse}[acute]{lambe}
+musun	sık	{malta}[left-curl]{silme}[left-curl]{nuumen}

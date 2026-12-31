@@ -1528,8 +1528,11 @@ export function createTerminal(root, host) {
   // files up to JAVA_DB_CAP in all. What it writes, removes or makes comes back here and goes to the
   // projects with the line's other changes; a write to a hidden or restricted file is dropped.
   const JAVA_DB_CAP = 8 << 20;
-  function javaFiles(cwd) {
+  // withHidden: Python's, with the hidden .py files too (an exercise's helpers or tests: importable,
+  // as gcc and javac take the hidden sources in; ls and cat still do not see them)
+  function javaFiles(cwd, withHidden = false) {
     const entries = [];
+    if (withHidden) for (const [p, text] of Object.entries(hiddenSources(/\.py$/i))) if (!fs.files.has("/" + p)) entries.push(["/" + p, enc.encode(text)]);
     let db = 0;
     for (const [a, f] of fs.files) {
       if (isClass(f.data) || isWasm(f.data)) continue;
@@ -1591,7 +1594,7 @@ export function createTerminal(root, host) {
       const h = P.run(lang, wasm, {
         // ai: false (an embed whose author did not turn computrai on): no HttpClient to compu.tr AI either
         args, limitSec: 86400, locale: host.locale(), ai: host.ai !== false,
-        ...(lang === "java" || lang === "py" ? { files: javaFiles(s.cwd), onFiles: applyJavaFiles } : {}),
+        ...(lang === "java" || lang === "py" ? { files: javaFiles(s.cwd, lang === "py"), onFiles: applyJavaFiles } : {}),
         ...(lang === "py" ? { maxChars: 20_000_000,
           // libraries loading; a figure cannot show in a terminal: said once, where the reader sees it
           onPackages: (names) => { if (err.tty) emit(t("py_loading", { names: names.join(", ") }) + "\n", "err"); },

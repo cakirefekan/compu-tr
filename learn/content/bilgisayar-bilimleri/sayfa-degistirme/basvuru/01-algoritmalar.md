@@ -16,11 +16,12 @@ summary: Bu eğitimdeki algoritmaların karar kuralı, tuttuğu bilgi ve kaynağ
 | **Hawkeye** | Önce düşman (RRIP 7) satırı, yoksa en yaşlı dostu | Geçmiş OPT kararları (OPTgen), komut başına 3 bitlik sayaç, satır başına RRIP | Dosta 0, düşmana 7 yaşı verir | Jain ve Lin 2016, §3, Tablo 1 |
 | **Blind Oracle** | Tahmini en uzak olanı | Her sayfa için bir sonraki geliş tahmini | Tahmini günceller | Lykouris ve Vassilvitskii 2018, §3.1 |
 | **Predictive Marker** | İşaretsizlerden tahmini en uzak olanı; zincir H_k'yi geçince rastgele bir işaretsizi | Evre, işaretler, zincirler, tahminler | Sayfayı işaretler | Lykouris ve Vassilvitskii 2018, Algoritma 1 |
+| **SIEVE** | İbrenin önüne gelen ilk biti 0 sayfayı; ibre kuyruk ucundan başa yürür, çıkarmadan sonra yerinde kalır | Tek FIFO kuyruğu, sayfa başına ziyaret biti, ibre | Biti 1 yapar; sayfa yerinden oynamaz | Zhang vd. 2024, Algoritma 1 |
 | **Linux iki liste** | Etkin olmayan listenin sonundakini | Etkin ve etkin olmayan liste, gölge girdiler, sayaç | Etkin olmayanda ikinci erişimde etkin listeye taşır | `mm/workingset.c` başlık yorumu |
 
 ## sayfa.py'deki işlevler
 
-Hepsi `(refs, frames)` alır ve sayfa hatası sayısını döndürür: `fifo`, `lru`, `lfu`, `opt`, `clock`, `arc`, `linux2q`. `hawkeye(refs, pcs, c)` her başvurunun komutunu da alır. `marker(refs, k, predictions, mode)` `random`, `blind` ve `predictive` kiplerinde çalışır; `next_arrivals(refs)` doğru tahminleri verir. `lecar(refs, n, lam=0.45, seed=1, trace=None)` ayrıca öğrenme hızını, rastgelelik tohumunu ve her adımdaki `w_lru`'nun yazılacağı bir listeyi alır.
+Hepsi `(refs, frames)` alır ve sayfa hatası sayısını döndürür: `fifo`, `lru`, `lfu`, `opt`, `clock`, `arc`, `sieve`, `linux2q`. `hawkeye(refs, pcs, c)` her başvurunun komutunu da alır. `marker(refs, k, predictions, mode)` `random`, `blind` ve `predictive` kiplerinde çalışır; `next_arrivals(refs)` doğru tahminleri verir. `lecar(refs, n, lam=0.45, seed=1, trace=None)` ayrıca öğrenme hızını, rastgelelik tohumunu ve her adımdaki `w_lru`'nun yazılacağı bir listeyi alır.
 
 ## Terimler
 

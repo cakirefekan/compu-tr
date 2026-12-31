@@ -181,6 +181,32 @@ def lecar(refs, n, lam=0.45, seed=1, trace=None):
     return faults
 
 
+def sieve(refs, c):
+    """SIEVE, Zhang vd. 2024 (NSDI), Algoritma 1.
+
+    Tek bir FIFO kuyruğu (baş en yeni, kuyruk en eski), sayfa başına bir "ziyaret edildi" biti ve bir ibre.
+    İsabette yalnız bit 1 olur. Iskada ibre kuyruk ucundan başa doğru yürür: biti 1 olanın bitini
+    sıfırlayıp geçer, biti 0 olan ilk sayfayı çıkarır. İbre çıkarmadan sonra kaldığı yerden sürer;
+    yeni sayfa hep başa girer.
+    """
+    queue, visited, hand, faults = [], {}, None, 0    # queue[0] kuyruk ucu (en eski), queue[-1] baş (en yeni)
+    for x in refs:
+        if x in visited:
+            visited[x] = 1
+            continue
+        faults += 1
+        if len(queue) == c:
+            i = 0 if hand is None else hand
+            while visited[queue[i]] == 1:
+                visited[queue[i]] = 0
+                i = i + 1 if i + 1 < len(queue) else 0
+            del visited[queue.pop(i)]
+            hand = i if i < len(queue) else None
+        queue.append(x)
+        visited[x] = 0
+    return faults
+
+
 if __name__ == "__main__":
     belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
     print("Belady dizisi:", belady)

@@ -34,6 +34,12 @@ Tahminler bir zincirde art arda yanılınca algoritma rastgeleliğe döner. Böy
 
 `k = 3` çerçevede `H_3 = 1 + 1/2 + 1/3 ≈ 1,83`. Önce `0, 1, 2` yüklenir; tahminler `0 → 0` (tuzak: bir daha gelmeyecek ama hemen gelecek deniyor), `1 → 500`, `2 → 400`. Ardından `3, 1, 2` gelir:
 
+:::stepper marker
+refs: 0, 1, 2, 3, 1, 2
+preds: 0, 500, 400, 0, 500, 400
+frames: 3
+:::
+
 | Adım | Sayfa | Tür | İşaretsizler (`unmarked`) | Zincir ve seçim | Önbellek (sonrası) |
 |---|---|---|---|---|---|
 | 1–3 | 0, 1, 2 | soğuk | – | hepsi işaretlenir | `0, 1, 2` |

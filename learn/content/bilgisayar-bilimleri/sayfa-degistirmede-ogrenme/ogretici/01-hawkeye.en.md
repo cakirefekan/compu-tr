@@ -23,6 +23,12 @@ According to the paper, loads from the same instruction largely behave the same 
 
 On a tiny `c = 2` cache, follow `1, 2, 9, 1, 2, 8, 9, 1` (instruction `1` requests `1, 2`; instruction `2` requests `9, 8`; counters start at `4`):
 
+:::stepper hawkeye
+refs: 1, 2, 9, 1, 2, 8, 9, 1
+pcs: 1, 1, 2, 1, 1, 2, 2, 1
+frames: 2
+:::
+
 | t | Page | Instruction (PC) | `occ` (after step) | Decision and counter |
 |---|---|---|---|---|
 | 0 | 1 | 1 | `[0]` | first seen |

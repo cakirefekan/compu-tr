@@ -30,6 +30,12 @@ The two lists have a problem: if a new working set does not fit in the inactive 
 
 On a tiny `c = 4`, `active_max = 2` cache, follow `1, 2, 1, 2, 3, 4, 5, 3, 4, 5`:
 
+:::stepper linux
+refs: 1, 2, 1, 2, 3, 4, 5, 3, 4, 5
+frames: 4
+active: 2
+:::
+
 | Step | Reference | `inactive` | `active` | `shadow` (`page:E`) | `age` | What happened |
 |---|---|---|---|---|---|---|
 | 1–2 | 1, 2 | `1 2` | – | – | 0 | cold load |

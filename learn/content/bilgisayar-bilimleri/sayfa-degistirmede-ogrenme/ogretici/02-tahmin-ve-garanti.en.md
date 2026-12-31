@@ -35,6 +35,12 @@ When predictions keep failing within one chain, the algorithm falls back to rand
 
 With `k = 3` frames, `H_3 = 1 + 1/2 + 1/3 ≈ 1.83`. First `0, 1, 2` are loaded with bad predictions `0 → 0` (decoy: never returns yet predicted immediate), `1 → 500`, `2 → 400`. Then `3, 1, 2` arrive:
 
+:::stepper marker
+refs: 0, 1, 2, 3, 1, 2
+preds: 0, 500, 400, 0, 500, 400
+frames: 3
+:::
+
 | Step | Page | Kind | Unmarked (`unmarked`) | Chain and choice | Cache (after) |
 |---|---|---|---|---|---|
 | 1–3 | 0, 1, 2 | cold | – | all marked | `0, 1, 2` |

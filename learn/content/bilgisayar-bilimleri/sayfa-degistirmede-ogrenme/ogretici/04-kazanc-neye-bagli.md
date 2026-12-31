@@ -20,6 +20,11 @@ Makaleye göre Saat, ikinci şans ve FIFO-Reinsertion aynı algoritmadır. Asıl
 
 `c = 3` çerçeveli bir önbellekte `1, 2, 3, 2, 4, 5, 2, 6` dizisini izleyelim (`queue[0]` kuyruk ucu, `queue[-1]` baş; `→` ibreyi gösterir):
 
+:::stepper sieve
+refs: 1, 2, 3, 2, 4, 5, 2, 6
+frames: 3
+:::
+
 | Adım | Başvuru | Kuyruk (kuyruk ucu → baş, `→` ibre) | Sonuç | Çıkan |
 |---|---|---|---|---|
 | 1 | 1 | `1:0` | **hata** |  |

@@ -226,7 +226,7 @@ ${toc ? `<nav class="toc" aria-label="${s.onPage}">${toc}</nav>\n` : ""}</div>
   <a href="https://compu.tr">compu.tr</a><a href="${ORIGINS.ide}">${s.ide}</a><a href="${ORIGINS["3d"]}">${s.d3}</a><a href="https://diataxis.fr">Diátaxis</a>
 </div></footer>
 <script src="/learn.js"></script>
-${embeds.ide ? `<script src="${ORIGINS.ide}/embed.js" async></script>\n` : ""}${embeds["3d"] ? `<script src="${ORIGINS["3d"]}/embed.js" async></script>\n` : ""}</body>
+${embeds.stepper ? `<script src="/stepper.js" defer></script>\n` : ""}${embeds.ide ? `<script src="${ORIGINS.ide}/embed.js" async></script>\n` : ""}${embeds["3d"] ? `<script src="${ORIGINS["3d"]}/embed.js" async></script>\n` : ""}</body>
 </html>
 `;
 }
@@ -309,7 +309,7 @@ function md(text, course, lang, toLang, lastExercise) {
   r.html = r.html.replace(/href="(\/[^"#]*)(#[^"]*)?"/g, (all, p, h) => { const u = toLang(p, lang); return u ? `href="${u}${h || ""}"` : all; });
   return r;
 }
-const embedsOf = (html) => ({ ide: /class="computr"/.test(html), "3d": /class="compu3d"/.test(html) });
+const embedsOf = (html) => ({ ide: /class="computr"/.test(html), "3d": /class="compu3d"/.test(html), stepper: /class="stepper"/.test(html) });
 
 export function render(model) {
   const out = new Map();

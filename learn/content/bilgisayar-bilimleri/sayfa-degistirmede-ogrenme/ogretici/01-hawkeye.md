@@ -22,6 +22,12 @@ Makaleye göre aynı komuttan gelen yüklemeler OPT altında büyük ölçüde a
 
 `c = 2` çerçeveli küçük bir önbellekte `1, 2, 9, 1, 2, 8, 9, 1` dizisini izleyelim (`1, 2`'yi komut `1`; `9, 8`'i komut `2` istiyor; sayaçlar `4`'ten başlar):
 
+:::stepper hawkeye
+refs: 1, 2, 9, 1, 2, 8, 9, 1
+pcs: 1, 1, 2, 1, 1, 2, 2, 1
+frames: 2
+:::
+
 | t | Sayfa | Komut (PC) | `occ` (adım sonrası) | Karar ve sayaç |
 |---|---|---|---|---|
 | 0 | 1 | 1 | `[0]` | ilk geliş |

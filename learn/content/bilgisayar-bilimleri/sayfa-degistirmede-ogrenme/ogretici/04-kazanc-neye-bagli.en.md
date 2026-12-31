@@ -21,6 +21,11 @@ According to the paper, Clock, second chance and FIFO-Reinsertion are the same a
 
 On a `c = 3` cache, follow `1, 2, 3, 2, 4, 5, 2, 6` (`queue[0]` is the tail, `queue[-1]` is the head; `→` marks the hand):
 
+:::stepper sieve
+refs: 1, 2, 3, 2, 4, 5, 2, 6
+frames: 3
+:::
+
 | Step | Reference | Queue (tail → head, `→` hand) | Result | Evicted |
 |---|---|---|---|---|
 | 1 | 1 | `1:0` | **fault** |  |

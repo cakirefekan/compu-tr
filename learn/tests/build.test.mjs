@@ -57,6 +57,11 @@ test(":::hint: progressive hints and solutions with nested markdown", () => {
   assert.match(html, /<pre class="code" data-lang="python"><code>x = 1<\/code><\/pre>/);
 });
 
+test(":::stepper: interactive visualizer emits data attributes and loads stepper.js only when used", () => {
+  const { html } = markdown(":::stepper clock\nrefs: 1, 2, 3\nframes: 3\n:::");
+  assert.equal(html, '<div class="stepper" data-algo="clock" data-refs="1, 2, 3" data-frames="3"></div>');
+});
+
 test("raw HTML blocks pass through, blank lines inside included", () => {
   const src = '<div class="computr" data-mode="terminal">\n<pre data-file="a.txt">1\n\n2</pre>\n</div>\n\nsonra';
   const { html } = markdown(src);

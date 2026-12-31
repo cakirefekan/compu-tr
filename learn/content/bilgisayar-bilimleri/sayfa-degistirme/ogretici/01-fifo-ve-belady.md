@@ -9,6 +9,11 @@ Bellek, **çerçeve** denen eşit parçalara bölünür; her çerçeve bir sayfa
 
 Başvuru dizisi 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 ve 3 çerçeve olsun. FIFO'da çerçeveler bir kuyruktur: yeni sayfa sona girer, çıkan hep baştakidir.
 
+:::stepper fifo
+refs: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5
+frames: 3
+:::
+
 | Başvuru | Çerçeveler (eskiden yeniye) | Sonuç | Çıkan |
 |---|---|---|---|
 | 1 | 1 | **hata** |  |

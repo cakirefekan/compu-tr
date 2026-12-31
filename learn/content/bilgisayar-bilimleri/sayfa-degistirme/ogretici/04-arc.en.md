@@ -26,6 +26,11 @@ On every reference one of four cases happens:
 
 On a tiny `c = 2` cache, the string `1, 2, 1, 3, 2, 1, 4, 5, 1` hits all four cases:
 
+:::stepper arc
+refs: 1, 2, 1, 3, 2, 1, 4, 5, 1
+frames: 2
+:::
+
 | Step | Reference | Case | T1 | T2 | B1 | B2 | p |
 |---|---|---|---|---|---|---|---|
 | 1 | 1 | IV (new) | 1 | – | – | – | 0 |

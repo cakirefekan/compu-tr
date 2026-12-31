@@ -29,6 +29,12 @@ Bir kez okunup bırakılan sayfalar etkin olmayan listede kalır ve oradan çık
 
 `c = 4`, `active_max = 2` olan küçük bir önbellekte `1, 2, 1, 2, 3, 4, 5, 3, 4, 5` dizisini izleyelim:
 
+:::stepper linux
+refs: 1, 2, 1, 2, 3, 4, 5, 3, 4, 5
+frames: 4
+active: 2
+:::
+
 | Adım | Başvuru | `inactive` | `active` | `shadow` (`sayfa:E`) | `age` | Ne oldu? |
 |---|---|---|---|---|---|---|
 | 1–2 | 1, 2 | `1 2` | – | – | 0 | soğuk yükleme |

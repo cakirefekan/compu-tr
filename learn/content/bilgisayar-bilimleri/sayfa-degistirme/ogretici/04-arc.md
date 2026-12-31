@@ -25,6 +25,11 @@ Her başvuruda dört durumdan biri olur:
 
 `c = 2` çerçeveli küçük bir önbellekte `1, 2, 1, 3, 2, 1, 4, 5, 1` dizisi dört durumun tamamını gösterir:
 
+:::stepper arc
+refs: 1, 2, 1, 3, 2, 1, 4, 5, 1
+frames: 2
+:::
+
 | Adım | Başvuru | Durum | T1 | T2 | B1 | B2 | p |
 |---|---|---|---|---|---|---|---|
 | 1 | 1 | IV (yeni) | 1 | – | – | – | 0 |

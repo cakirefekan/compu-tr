@@ -21,6 +21,11 @@ LeCaR works by these rules:
 
 With `N = 10` frames, `d = 0.005^(1/10) ≈ 0.589` and `λ = 0.45`. Starting from `0.50 / 0.50`, here is how much the weights shift if a page evicted by one rule is requested again `Δt` steps later:
 
+:::stepper lecar
+frames: 10
+lam: 0.45
+:::
+
 | Time spent in history (`Δt`) | Reward (`r = d^Δt`) | Factor (`e^(λ·r)`) | New weights (regretted / other) |
 |---|---|---|---|
 | 1 | 0.589 | 1.303 | 0.434 / 0.566 |

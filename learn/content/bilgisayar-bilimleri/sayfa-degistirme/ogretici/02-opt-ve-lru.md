@@ -13,6 +13,11 @@ Hangi sayfayı çıkarmak en iyisidir? Geleceği bilseydik yanıt kolay olurdu: 
 
 Geleceği bilemiyorsak geçmişe bakabiliriz: yakın zamanda kullanılan sayfa yine kullanılacaktır. **LRU** (least recently used), en uzun süredir kullanılmayan sayfayı çıkarır. Belady dizisinde (`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) 3 çerçeveyle LRU ve OPT'yi yan yana izleyelim:
 
+:::stepper opt-lru
+refs: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5
+frames: 3
+:::
+
 | Adım | Başvuru | LRU çerçeveler (eskiden yeniye) | LRU | OPT çerçeveler | OPT |
 |---|---|---|---|---|---|
 | 1 | 1 | 1 | **hata** | 1 | **hata** |

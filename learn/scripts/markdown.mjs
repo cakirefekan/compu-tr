@@ -161,7 +161,7 @@ export function markdown(md) {
     const line = lines[i], t = line.trim();
     if (!t) { i++; continue; }
     let m;
-    if ((m = /^:::(terminal|editor|compu3d|hint)\b\s*(.*)$/.exec(t))) {
+    if ((m = /^:::(terminal|editor|compu3d|hint|stepper)\b\s*(.*)$/.exec(t))) {
       let j = i + 1;
       while (j < lines.length && lines[j].trim() !== ":::") j++;
       if (j >= lines.length) throw new Error(`:::${m[1]} kapanmadı (tek başına ::: satırı)`);
@@ -170,6 +170,16 @@ export function markdown(md) {
         const isSol = /^(çözüm|solution|tam çözüm|full solution)\b/i.test(label);
         const inner = markdown(lines.slice(i + 1, j).join("\n")).html;
         out.push(`<details class="hint${isSol ? " hint-sol" : ""}"><summary>${inline(label)}</summary><div class="hint-body">\n${inner}\n</div></details>`);
+      } else if (m[1] === "stepper") {
+        const head = m[2].trim();
+        const algo = (/^([\w-]+)/.exec(head) || [, ""])[1];
+        if (!algo) throw new Error(":::stepper içinde algoritma adı yok");
+        const attrs = [`data-algo="${escapeHTML(algo)}"`];
+        for (const row of lines.slice(i + 1, j)) {
+          const kv = /^([A-Za-z_][\w-]*)\s*:\s*(.*)$/.exec(row.trim());
+          if (kv) attrs.push(`data-${escapeHTML(kv[1])}="${escapeHTML(kv[2].trim())}"`);
+        }
+        out.push(`<div class="stepper" ${attrs.join(" ")}></div>`);
       } else {
         out.push(container(m[1], m[2].trim(), lines.slice(i + 1, j)));
       }

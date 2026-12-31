@@ -14,6 +14,11 @@ Which page is best to evict? If we knew the future the answer would be easy: the
 
 If we cannot know the future, we can look at the past: a page used recently will be used again. **LRU** (least recently used) evicts the page that has gone unused the longest. Follow LRU and OPT side by side on the Belady string (`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) with 3 frames:
 
+:::stepper opt-lru
+refs: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5
+frames: 3
+:::
+
 | Step | Reference | LRU frames (oldest first) | LRU | OPT frames | OPT |
 |---|---|---|---|---|---|
 | 1 | 1 | 1 | **fault** | 1 | **fault** |

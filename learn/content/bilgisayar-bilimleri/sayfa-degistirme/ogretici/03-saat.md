@@ -19,6 +19,11 @@ Corbató'nun anlattığı düzen:
 
 Başvuru dizisi `1, 2, 3, 4, 2, 1, 4, 2, 5, 4` ve 3 çerçeve olsun. Tabloda her çerçeve `sayfa:bit` olarak yazılır; `→` işareti o adımdan **sonra** ibrenin durduğu çerçeveyi gösterir:
 
+:::stepper clock
+refs: 1, 2, 3, 4, 2, 1, 4, 2, 5, 4
+frames: 3
+:::
+
 | Adım | Başvuru | Çerçeveler (`sayfa:bit`, `→` ibre) | Sonuç | Çıkan |
 |---|---|---|---|---|
 | 1 | 1 | →1:1 – – | **hata** |  |

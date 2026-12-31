@@ -10,6 +10,11 @@ Memory is divided into equal pieces called **frames**; each frame holds one page
 
 Let the reference string be 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 with 3 frames. In FIFO the frames are a queue: a new page goes in at the end, and the one evicted is always at the front.
 
+:::stepper fifo
+refs: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5
+frames: 3
+:::
+
 | Reference | Frames (oldest first) | Result | Evicted |
 |---|---|---|---|
 | 1 | 1 | **fault** |  |

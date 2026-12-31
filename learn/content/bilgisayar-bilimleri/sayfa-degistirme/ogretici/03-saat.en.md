@@ -20,6 +20,11 @@ A hit changes no list, only sets a bit to `1`; that is how it avoids LRU's work 
 
 Let the reference string be `1, 2, 3, 4, 2, 1, 4, 2, 5, 4` with 3 frames. Each frame is written as `page:bit`; `→` marks where the hand points **after** that step:
 
+:::stepper clock
+refs: 1, 2, 3, 4, 2, 1, 4, 2, 5, 4
+frames: 3
+:::
+
 | Step | Reference | Frames (`page:bit`, `→` hand) | Result | Evicted |
 |---|---|---|---|---|
 | 1 | 1 | →1:1 – – | **fault** |  |

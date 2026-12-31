@@ -20,6 +20,11 @@ LeCaR şu kurallarla çalışır:
 
 `N = 10` çerçevede `d = 0,005^(1/10) ≈ 0,589` ve `λ = 0,45` olsun. İki ağırlık `0,50 / 0,50` başlarken bir kuralın çıkardığı sayfa `Δt` adım sonra geri istenirse ağırlıklar şöyle kayar:
 
+:::stepper lecar
+frames: 10
+lam: 0.45
+:::
+
 | Geçmişte geçen süre (`Δt`) | Ödül (`r = d^Δt`) | Çarpan (`e^(λ·r)`) | Yeni ağırlıklar (pişman olunan / öteki) |
 |---|---|---|---|
 | 1 | 0,589 | 1,303 | 0,434 / 0,566 |

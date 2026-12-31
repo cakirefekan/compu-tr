@@ -24,6 +24,8 @@
 //          update_display_data, execute_result, error, clear_output)
 //        {t: "stdin"}, {t: "files", changed}, {t: "pkg" | "pkg-done" | "pkg-failed", id, ...} as above
 //        {t: "exec-done", id, ok, count, missing}
+// Either one answers completions too (a waiting worker with jedi, a kernel with IPython's completer):
+// {t: "complete", ...}, {t: "complete-doc", ...} (see "completion" below).
 // Libraries: Pyodide's packages (about 290: numpy, pandas, scipy, matplotlib, scikit-learn...; its
 // pyodide-lock.json lists them; vendor/pyodide/packages/, which scripts/fetch-pyodide.py fills at deploy)
 // load when the program, or a module of the project it imports, imports them; each is checked against
@@ -302,6 +304,59 @@ def kernel_source(code):
     except Exception:
         return code
 
+# ---------- completion ----------
+# A script: jedi reads its text and the project's .py files (/.computr/complete: the page writes them
+# there, never a program's folder). A notebook: IPython's completer, which knows the objects the cells
+# made (it asks jedi too). Positions are code points. A completion's documentation is asked for when it is
+# shown: (token, index) of the last list.
+completions_token, completions_last = 0, []
+
+def _remember(items):
+    global completions_token, completions_last
+    completions_token += 1
+    completions_last = items
+    return completions_token
+
+def complete_script(source, offset, path, root):
+    import jedi
+    before = source[:offset]
+    line, column = before.count("\n") + 1, offset - (before.rfind("\n") + 1)
+    project = jedi.Project(root, added_sys_path=[os.path.dirname(path)])
+    script = jedi.Script(source, path=path, project=project, environment=jedi.InterpreterEnvironment())
+    found = script.complete(line, column)[:500]
+    start = offset - (len(found[0].name) - len(found[0].complete)) if found else offset
+    token = _remember([("jedi", c) for c in found])
+    return [token, start, [[c.name, c.type, ""] for c in found]]
+
+def kernel_complete(code, offset):
+    import re
+    from IPython.core.completer import provisionalcompleter, rectify_completions
+    with provisionalcompleter():
+        found = list(rectify_completions(code, kernel.Completer.completions(code, offset)))[:500]
+    start = found[0].start if found else offset
+    # what is written before them (np.linalg.), to look a name up for its documentation
+    head = re.search(r"[\w.]*$", code[:start]).group()
+    token = _remember([("ipython", head + c.text) for c in found])
+    return [token, start, [[c.text, c.type or "", c.signature or ""] for c in found]]
+
+def completion_doc(token, index):
+    if token != completions_token or not 0 <= index < len(completions_last):
+        return ""
+    kind, c = completions_last[index]
+    try:
+        if kind == "jedi":
+            return c.docstring()[:6000]
+        info = kernel.object_inspect(c)
+        if not info.get("found"):
+            return ""
+        head = info.get("definition") or info.get("init_definition") or ""
+        doc = info.get("docstring") or info.get("init_docstring") or info.get("class_docstring") or ""
+        import re
+        text = re.sub(r"\x1b\[[\d;]*m", "", (head.strip() + "\n\n" + doc.strip()).strip())
+        return text[:6000]
+    except Exception:
+        return ""
+
 def kernel_run(code, cell_id):
     result = kernel.run_cell(code, store_history=True, cell_id=cell_id)
     error = result.error_before_exec or result.error_in_exec
@@ -563,7 +618,8 @@ async function kernelStart(m) {
   py.setStdout(writer("out")); py.setStderr(writer("err")); py.setStdin(inputFrom({ stdinBuffer: m.stdinBuffer }));
   maxChars = 2_000_000;
   try {
-    await loadPackages(["ipython", "matplotlib-inline"], false);
+    // jedi before IPython: its completer uses jedi only if it finds it when it is imported
+    await loadPackages(["ipython", "matplotlib-inline", "jedi"], false);
     const version = api.get("kernel_start")(kernelCwd, m.lang === "en" ? "en" : "tr");
     postMessage({ t: "kernel-ready", version: `Python ${py.runPython("import sys; sys.version.split()[0]")}, IPython ${version}` });
   } catch (e) {
@@ -609,15 +665,68 @@ async function kernelExec(m) {
   }
 }
 
+// ---------- completion ----------
+// {t: "complete", id, text, pos, path, files, kernel}: pos and the answer's start are code points
+//   files: {path: text} of the project's .py files (a script's; not a kernel's: it has the project)
+//   -> {t: "completed", id, token, start, items: [[text, type, detail]]} | {t: "completed", id, error}
+// {t: "complete-doc", id, token, index} -> {t: "completed-doc", id, text}
+// {t: "warm"}: jedi loads ahead (the editor has asked this tab's Python for completions before)
+const COMPLETE_ROOT = "/.computr/complete";
+let jedi = null, busy = false, kernelUp = false;
+const loadJedi = () => (jedi ??= loadPackages(["jedi"], false).catch((e) => { jedi = null; throw e; }));
+const written = new Map();
+function writeCompleteFiles(files) {
+  for (const [p, text] of Object.entries(files || {})) {
+    if (written.get(p) === text) continue;
+    const abs = COMPLETE_ROOT + "/" + p;
+    py.FS.mkdirTree(abs.slice(0, abs.lastIndexOf("/")));
+    py.FS.writeFile(abs, text);
+    written.set(p, text);
+  }
+  for (const p of [...written.keys()]) if (!(p in (files || {}))) { try { py.FS.unlink(COMPLETE_ROOT + "/" + p); } catch { } written.delete(p); }
+}
+async function complete(m) {
+  try {
+    let r;
+    if (m.kernel) {
+      if (!kernelUp) throw new Error("no kernel");
+      r = api.get("kernel_complete")(m.text, m.pos);
+    } else {
+      await loadJedi();
+      // what the code imports, so that jedi reads it (quietly: a failure shows when the program runs)
+      await load(namesIn(m.text, []), false).catch(() => { });
+      // a program took this worker meanwhile: its files and its time are its own
+      if (busy) throw new Error("busy");
+      writeCompleteFiles(m.files);
+      py.FS.mkdirTree(COMPLETE_ROOT);
+      r = api.get("complete_script")(m.text, m.pos, COMPLETE_ROOT + "/" + (m.path || "main.py"), COMPLETE_ROOT);
+    }
+    const [token, start, items] = r.toJs(); r.destroy();
+    postMessage({ t: "completed", id: m.id, token, start, items });
+  } catch (e) {
+    postMessage({ t: "completed", id: m.id, error: String(e?.message || e).split("\n").filter(Boolean).slice(-1)[0] || "?" });
+  }
+}
+function completeDoc(m) {
+  let text = "";
+  try { text = api.get("completion_doc")(m.token, m.index); } catch { }
+  postMessage({ t: "completed-doc", id: m.id, text });
+}
+
 onmessage = async (ev) => {
   const m = ev.data;
+  if (m.t === "run" || m.t === "kernel") busy = true;
   try { await ready; } catch (e) {
     if (m.t === "run") postMessage({ t: "exc", line: "Python: " + (e?.message || e) });
     if (m.t === "kernel") postMessage({ t: "kernel-failed", message: String(e?.message || e) });
+    if (m.t === "complete") postMessage({ t: "completed", id: m.id, error: String(e?.message || e) });
     return;
   }
   if (m.t === "check") check(m);
+  else if (m.t === "complete") await complete(m);
+  else if (m.t === "complete-doc") completeDoc(m);
+  else if (m.t === "warm") loadJedi().catch(() => { });
   else if (m.t === "run") await run(m);
-  else if (m.t === "kernel") await kernelStart(m);
+  else if (m.t === "kernel") { await kernelStart(m); kernelUp = true; }
   else if (m.t === "exec") await kernelExec(m);
 };

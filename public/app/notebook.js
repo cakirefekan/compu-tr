@@ -236,7 +236,8 @@ const ICONS = {
 };
 const svgIcon = (d) => { const s = document.createElement("span"); s.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`; return s.firstChild; };
 
-// opts: {path, text, t, ui, indent, libraryUrls, onChange(text), getFiles(), onFiles(changed), toast(text, bad)}
+// opts: {path, text, t, ui, indent, libraryUrls, onChange(text), getFiles(), onFiles(changed), toast(text, bad),
+//   complete(text, pos): jedi's completions (py-engine.js complete), for cells the kernel has not seen}
 export function notebookView(pane, opts) {
   const { t } = opts;
   const el = (tag, props = {}, ...kids) => {
@@ -374,11 +375,26 @@ export function notebookView(pane, opts) {
     const ed = createEditor(host, {
       doc: cell.source, language: cell.type === "code" ? "py" : "md", gutters: false, keys: keys(cell), indent,
       libraryUrls: opts.libraryUrls,
+      complete: cell.type === "code" ? (text, pos) => completeIn(cell, text, pos) : undefined,
       labels: { syntax: t("syntax"), syntaxSource: t("src_syntax"), compilerSource: t("src_compiler") },
       ariaLabel: `${cell.type === "code" ? t("nb_code_cell") : t("nb_md_cell")} ${index(cell) + 1}`,
       onChange: (text) => { cell.source = text; changed(); },
     });
     return ed;
+  }
+  // Completion in a code cell: the kernel's (IPython: the objects the cells made) when it is up and
+  // waiting; else, or when it knows nothing there, jedi's from the code cells above and this one (their
+  // magics and ! commands left out)
+  async function completeIn(cell, text, pos) {
+    if (k && !k.dead) {
+      const r = await k.complete(text, pos).catch(() => null);
+      if (r?.items.length) return r;
+    }
+    const plain = (src) => (/^\s*%%/.test(src) ? "" : src.replace(/^[ \t]*[%!].*$/gm, ""));
+    const above = nb.cells.slice(0, index(cell)).filter((c) => c.type === "code").map((c) => plain(c.source)).filter((x) => x.trim()).join("\n\n");
+    const head = above ? above + "\n\n" : "";
+    const r = await opts.complete?.(head + text, head.length + pos);
+    return r && r.start >= head.length ? { ...r, start: r.start - head.length } : null;
   }
   // a Markdown cell: shown as text, or edited
   function render(cell) {

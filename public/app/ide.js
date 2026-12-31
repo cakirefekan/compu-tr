@@ -19,6 +19,7 @@ import * as F from "./files.js";
 import * as S from "./sql-ws.js";
 import { pyOutline, resolvePy } from "./python.js";
 import { isNotebook, notebookView, notebookOutline, emptyNotebook, shutdownParked } from "./notebook.js";
+import { complete as completePy } from "/runtime/py-engine.js";
 import { wsRing } from "./ws-ring.js";
 import { serve as serveOnizle } from "./serve.js";
 let ring = null;   // the workspace picker as a 3D ring (ws-ring.js); null until the header is wired
@@ -1062,6 +1063,8 @@ function makeEditor(path) {
   const ed = createEditor(pane, {
     doc: project.files[path] ?? "", language: lang,
     getFiles: () => project.files, libraryUrls: libraryUrls(),
+    // Python: jedi reads this file and the project's other .py files
+    complete: lang === "py" && isPython() ? (text, pos) => completePy({ text, pos, path, files: pySources() }) : undefined,
     labels: { syntax: t("syntax"), syntaxSource: t("src_syntax"), compilerSource: t("src_compiler") },
     ariaLabel: `${t("editor_label")}: ${path}`,
     onChange: (text) => onEdit(path, text),
@@ -1281,6 +1284,8 @@ function makeNotebook(path) {
     path, text: project.files[path] ?? "", t, ui, indent: indent === "tab" ? "tab" : +indent, kernelKey: project.id + "\n" + path,
     onChange: (text) => { if (project === of && project.files[path] !== undefined) onEdit(path, text); },
     getFiles: () => (project === of ? pyFiles() : null),
+    // before the kernel has run the cells: jedi, reading the cells above and the project's .py files
+    complete: (text, pos) => completePy({ text, pos, path: path.replace(/\.ipynb$/i, ".py"), files: project === of ? pySources() : {} }),
     onFiles: (changed) => applyPyFiles(of, changed),
     toast,
   });
@@ -2971,6 +2976,8 @@ async function runProject(override = null) {
 // in the terminal; what it writes, removes or makes comes back to the project when it waits for input
 // and when it ends.
 const pyRoot = () => "/" + (homeLayout().byId.get(project.id) || "project");
+// the project's .py files, for completion: {path: text}
+const pySources = () => Object.fromEntries(Object.entries(project?.files || {}).filter(([p, x]) => /\.py$/i.test(p) && typeof x === "string"));
 function pyFiles() {
   const cwd = pyRoot(), enc = new TextEncoder();
   return {

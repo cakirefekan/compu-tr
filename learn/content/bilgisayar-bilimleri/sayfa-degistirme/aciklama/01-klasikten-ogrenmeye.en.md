@@ -1,45 +1,63 @@
 ---
-title: From classic to learning
-slug: from-classic-to-learning
-summary: Each new page replacement algorithm was born as an answer to a question the one before it left open.
+title: What information does the eviction rest on?
+slug: what-information-decides
+summary: Reading page replacement algorithms through one question: what information chooses the page to evict, and who produces that information?
 ---
-The history of page replacement can be read as a chain of questions. Each algorithm answers a case the one before could not handle; but every answer comes with a cost.
+The algorithms in this course can be put in order by a single question: **what information does the choice of the victim rest on, and who produces that information?** Each new approach bases the decision on richer information; and the price is always paid somewhere.
 
-## The yardstick: OPT
+## The axis
 
-The rule that evicts the page used furthest in the future gives the fewest faults on a reference string. A real system does not know the future, so the rule cannot be applied. Its value lies elsewhere: it lets us measure an algorithm by how close it gets to OPT. Every tutorial in this course gives its results next to OPT's.
+| Information the decision rests on | Who produces it | Example |
+|---|---|---|
+| Order of arrival | a fixed rule | FIFO |
+| A single use bit per page | a fixed rule | Clock (Corbató's k = 1) |
+| The full recency order | a fixed rule | LRU |
+| Recency and frequency, a history of evicted pages | a self-tuning rule | ARC, Linux's two lists |
+| Which of two rules is doing better | online learning | LeCaR |
+| A prediction of the future | a learned model | Hawkeye, LRB, HALP |
+| A prediction plus a guarantee against bad predictions | a learned model and a theoretical bound | Predictive Marker, Guard |
+| The future itself | none; offline only | OPT |
 
-## FIFO: the simplest rule, but blind
+Read from the bottom up, the table shows a goal: getting close to the future OPT knows. AI-assisted approaches try to close the gap between LRU and OPT by predicting that future.
 
-Evicting the first page in needs no use information at all. The cost is that it cannot tell a used page from an unused one. Belady's anomaly, where adding frames can raise the faults, is the most striking result of this.
+## Fixed rules: FIFO, Clock, LRU
 
-## LRU: the past as a guess of the future
+These rules learn nothing; a rule written by a person makes the decision.
 
-Assuming that a page used recently will be used again works well for most programs. The cost is twofold. The order has to be updated on every reference. Many pages read once, as in a scan, wipe out the frequently used ones.
+- **FIFO** looks only at the order of arrival. Its price is Belady's anomaly, where adding frames can raise the faults.
+- **LRU** looks at recency. It updates the order on every reference, and many pages read once, a scan for instance, wipe out the frequently used ones.
+- **Clock** is the algorithm used in Multics; with a single bit per page it approximates LRU cheaply. Corbató shows that one end of the same family is FIFO and the other is LRU.[1]
 
-## Clock: the same idea, cheaper
+## Self-tuning rules: ARC and Linux
 
-The algorithm used in Multics approximates LRU with a use bit for every page and a hand going round a circular list. On a hit only a bit changes. Corbató shows that one end of the same family is FIFO and the other is LRU. Clock solves LRU's cost; it does not solve the scan.
+These rules set a parameter from their own history but still depend on a rule written by a person.
 
-## ARC: recency or frequency?
+- **ARC** splits pages into those seen once and those seen twice. It keeps the names of the pages it evicted and from that "ghost" history sets the balance between the two lists by itself.[2]
+- **Linux** keeps file pages in an active and an inactive list. The evicted page's shadow entry lets it compute the refault distance and decide whether to activate the page at once.[3]
 
-Looking only at recency loses to a scan; looking only at frequency loses to a changing working set. ARC splits pages into two lists, those seen once and those seen twice. It also keeps the names of the pages it evicted, and from that "ghost" history it sets the balance between the two lists by itself. It leaves no parameter to tune.
+## Learning rules
 
-## LeCaR: which rule to trust?
+- **LeCaR** treats two fixed rules, LRU and LFU, as experts. It learns online which one to trust from the evictions it regrets.[4]
+- **Hawkeye** rebuilds OPT's past decisions and learns from the requesting instruction whether a page is worth keeping.[5] LRB and HALP carry the same idea to CDN caches; the details are in the explanation [Where are learned policies used?](~/aciklama/ogrenilmis-politikalar).
 
-ARC sets the balance with a rule of its own. LeCaR treats LRU and LFU as two experts and learns which to trust from the evictions it regrets. It does this with regret minimization, a machine learning technique. The cost is randomness: on the same workload the result changes from run to run.
+## Theory: how far can a prediction be trusted?
 
-## In real systems
+A rule based on predictions is as good as its predictions. Lykouris and Vassilvitskii show that a rule following predictions blindly can be unboundedly bad on a single wrong prediction. Their Predictive Marker guarantees a ratio of 2 with perfect predictions and at most 4H_k however bad they are.[6] Newer work, such as Guard, tries to improve both ends together.[7]
 
-Simplified forms of these algorithms appear in real kernels too:
+## The prices
 
-- The comment at the top of Linux's `mm/workingset.c` says it keeps two clock lists for file pages, the inactive and the active list. Pages accessed multiple times on the inactive list are promoted to the active list.
-- Linux's multi-generational LRU (Multi-Gen LRU) is described in its documentation as an alternative LRU implementation that improves page reclaim under memory pressure.
+Each step on the axis brings a price:
 
-These are not exactly the algorithms of this course; but they answer the same question: which page should go?
+- **Cost:** LRU's order updates, ARC's ghost lists, the training and inference of learned models.
+- **Latency budget:** a prediction must not take longer than waiting for a page fault. The papers in this course show learned victim selection in hardware caches (Hawkeye) and in CDNs (LRB, HALP). Linux's page replacement today rests on self-tuning rules.
+- **Guarantee:** what happens when predictions get worse. Algorithms like Predictive Marker bound it with a theoretical limit.
 
 ## Sources
 
-- F. J. Corbató, "A Paging Experiment with the Multics System", "The Multics Paging Algorithm"; [Multicians copy](https://multicians.org/paging-experiment.pdf).
-- N. Megiddo, D. S. Modha, "ARC: A Self-Tuning, Low Overhead Replacement Cache", USENIX FAST '03; [USENIX PDF](https://www.usenix.org/legacy/events/fast03/tech/full_papers/megiddo/megiddo.pdf).
-- G. Vietri et al., "Driving Cache Replacement with ML-based LeCaR", USENIX HotStorage '18; [USENIX PDF](https://files.usenix.org/s3fs-public/cdn/hotstorage18-paper-vietri.pdf).
+- [1] Corbató, F. J., "A Paging Experiment with the Multics System", chapter 19; [Multicians copy](https://multicians.org/paging-experiment.pdf).
+- [2] Megiddo, N., Modha, D. S., "ARC: A Self-Tuning, Low Overhead Replacement Cache", USENIX FAST '03 ([PDF](https://www.usenix.org/legacy/events/fast03/tech/full_papers/megiddo/megiddo.pdf)).
+- [3] Linux, header comment of `mm/workingset.c` ([source](https://raw.githubusercontent.com/torvalds/linux/master/mm/workingset.c)).
+- [4] Vietri, G. et al., "Driving Cache Replacement with ML-based LeCaR", USENIX HotStorage '18 ([PDF](https://files.usenix.org/s3fs-public/cdn/hotstorage18-paper-vietri.pdf)).
+- [5] Jain, A., Lin, C., "Back to the Future: Leveraging Belady's Algorithm for Improved Cache Replacement", ISCA 2016.
+- [6] Lykouris, T., Vassilvitskii, S., "Competitive Caching with Machine Learned Advice", ICML 2018 ([arXiv 1802.05399](https://arxiv.org/abs/1802.05399)).
+- [7] Chen, P. et al., "Robustifying Learning-Augmented Caching Efficiently without Compromising 1-Consistency" (Guard), NeurIPS 2025 ([arXiv 2507.16242](https://arxiv.org/abs/2507.16242)).

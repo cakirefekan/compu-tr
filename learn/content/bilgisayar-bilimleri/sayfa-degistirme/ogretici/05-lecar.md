@@ -33,7 +33,7 @@ LeCaR şu kurallarla çalışır:
 
 `lecar()`'da pişmanlık bulunan yer hazır: `name` pişman olunan kural, `other` öteki kural, `when` sayfanın çıkarıldığı an, `t` şu anki zaman. Eksik olan üç adımı yazın:
 
-1. Geçmişte geçen süre `t - when` için ödülü `r = d ** (t - when)` olarak hesaplayın.
+1. Geçmişte geçen süre `t - when` ve indirim faktörü `d` ile ödülü (`r`) hesaplayın.
 2. `w[other]` ağırlığını `λ·r` çarpımının üsteliyle (`math.exp`) çarpın.
 3. İki ağırlığın (`w['lru']`, `w['lfu']`) toplamı yine `1` olacak biçimde her ikisini toplamlarına bölün.
 
@@ -43,7 +43,7 @@ LeCaR şu kurallarla çalışır:
 - **Evre 2, LRU'ya uygun:** sekiz sayfalık bir pencere dört kez okunur, sonra yenisine geçilir. LFU eski sık sayfaları tutup pencereye yer bırakmaz, LRU pencereyi tutar.
 
 :::terminal data-title="LeCaR" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-lecar() işlevinde ağırlık güncellemesini yazın: pişmanlık olunca öteki politikanın ağırlığını exp(λ·r) ile çarpın.
+lecar() işlevinde pişmanlık güncellemesini yazın: ödülü (r) hesaplayın, öteki politikanın ağırlığını exp(λ·r) ile çarpın ve ağırlıkları toplamı 1 olacak şekilde yeniden ölçekleyin.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random

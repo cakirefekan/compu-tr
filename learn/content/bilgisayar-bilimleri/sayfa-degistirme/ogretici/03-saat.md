@@ -40,7 +40,7 @@ Başvuru dizisi `1, 2, 3, 4, 2, 1, 4, 2, 5, 4` ve 3 çerçeve olsun. Tabloda her
 
 ## Saat'i yazın
 
-`clock()`'ta `slots` çerçeveleri, `bits` kullanım bitlerini, `hand` ibrenin yerini, `where` ise her sayfanın hangi çerçevede olduğunu (`sayfa -> indeks`) tutar. `for p in refs:` döngüsünün içini siz yazın:
+`clock()`'ta `slots` çerçeveleri, `bits` kullanım bitlerini, `hand` ibrenin yerini, `where` ise her sayfanın hangi çerçevede olduğunu (`sayfa -> indeks`) tutar. `where` gerçek sistemdeki sayfa tablosu gibi davranır; böylece isabette `slots`'u baştan sona taramadan `O(1)` sürede doğrudan çerçevenin bitine ulaşırız. `for p in refs:` döngüsünün içini siz yazın:
 
 1. **İsabet (`p in where`):** sayfanın kullanım bitini (`bits[where[p]]`) `1` yapın ve geçin.
 2. **Iska — boş yer varsa (`None in slots`):** ilk boş indeksi (`slots.index(None)`) seçin.

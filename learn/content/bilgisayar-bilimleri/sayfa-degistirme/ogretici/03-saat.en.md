@@ -41,7 +41,7 @@ Watch three moments:
 
 ## Write Clock
 
-In `clock()`, `slots` holds the frames, `bits` the use bits, `hand` the hand's position and `where` maps each loaded page to its frame index. Fill in the body of `for p in refs:`:
+In `clock()`, `slots` holds the frames, `bits` the use bits, `hand` the hand's position and `where` maps each loaded page to its frame index. `where` acts like a real system's page table, so a hit reaches the frame's bit in `O(1)` time without scanning `slots`. Fill in the body of `for p in refs:`:
 
 1. **Hit (`p in where`):** set the page's use bit (`bits[where[p]]`) to `1` and continue.
 2. **Miss — free slot (`None in slots`):** pick the first empty index (`slots.index(None)`).

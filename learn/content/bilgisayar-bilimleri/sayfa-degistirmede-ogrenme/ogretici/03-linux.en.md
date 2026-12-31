@@ -11,7 +11,7 @@ A real kernel uses none of the previous course's algorithms as they are. The com
 The Linux kernel manages file pages with these rules:
 
 - Per node, two clock lists are kept for file pages: the **inactive** and the **active** list.
-- A new page enters at the head of the inactive list; reclaim scans from that list's tail.
+- A new page enters at the newest end of the inactive list; reclaim scans from its oldest end.
 - A page accessed multiple times on the inactive list is promoted to the active list.
 - When the active list grows too big, pages at its tail are demoted to the inactive list.
 
@@ -24,7 +24,7 @@ The two lists have a problem: if a new working set does not fit in the inactive 
 - Every eviction and every activation raises a counter by one (`nonresident_age`).
 - In the evicted page's empty slot, the counter's current value (E) is stored: a **shadow entry**.
 - When the page comes back and the counter is R, the difference is the **refault distance**: R − E.
-- If this distance is no more than the active list's size, the page could have stayed in the cache had all the room been given to it. Linux activates it at once. The condition the comment gives for file pages (without the anon terms): R − E ≤ the active list.
+- If this distance is no more than the active list's size, the page could have stayed in the cache had all the room been given to it. Linux activates it at once. The activation condition for file pages (without the anon terms): R − E ≤ the active list.
 
 ## Trace by hand
 
@@ -44,7 +44,7 @@ At step 8 (`3`) and step 10 (`5`), the distance is `2 ≤ len(active)`, so both 
 
 ## Write the miss branch and rebalancing
 
-In `linux2q()`, the `active` and `inactive` hit paths are ready. Fill in the miss (`else:`) branch and the active-list rebalancing:
+In `linux2q()`, the `active` and `inactive` hit paths are ready (in `OrderedDict`, the end is newest and the front is oldest). Fill in the miss (`else:`) branch and the active-list rebalancing:
 
 1. **If full (`len(inactive) + len(active) == c`):** evict the oldest from `inactive` if non-empty, otherwise from `active` (`popitem(last=False)`); record `shadow[victim] = age` and increment `age` by `1`.
 2. **Shadow check:** if `p` is in `shadow`, read and remove `E` with `.pop(p)`. If `age - E <= len(active)`, place `p` straight into `active` and increment `age` by `1`; otherwise place it in `inactive`.
@@ -58,7 +58,6 @@ import math, random
 
 
 def lru(refs, frames):
-    """En uzun süredir kullanılmayanı çıkar."""
     cache, faults = OrderedDict(), 0
     for p in refs:
         if p in cache:
@@ -72,7 +71,6 @@ def lru(refs, frames):
 
 
 def opt(refs, frames):
-    """Gelecekte en geç kullanılacak olanı çıkar (gelecek bilinirse en az hata)."""
     cache, faults = set(), 0
     for i, p in enumerate(refs):
         if p in cache:
@@ -90,7 +88,6 @@ def opt(refs, frames):
 
 
 def arc(refs, c):
-    """ARC(c), Megiddo ve Modha 2003, Şekil 4."""
     T1, T2, B1, B2 = OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict()   # sonda MRU, başta LRU
     p, faults = 0.0, 0
 

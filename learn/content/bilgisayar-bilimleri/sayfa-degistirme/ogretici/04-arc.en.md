@@ -46,7 +46,7 @@ Watch three moments:
 
 ## Write Cases I, II and III
 
-In `arc()`, `replace()` and Case IV are already written. Fill in the three core rules:
+In `arc()`, `replace()` and Case IV are already written. When `T1` is non-empty and exceeds `p` (or `len(T1) == p` if `x` came from `B2`), `replace(x)` evicts the oldest page from `T1` to `B1`; otherwise it evicts the oldest from `T2` to `B2`. Fill in the three core rules:
 
 - **Case I (`x in T1 or x in T2`):** remove the page from the list it is in and place it at the newest end of `T2` (`T2[x] = True`).
 - **Case II (`x in B1`):** T1 was too short, so `p` grows. The step is `1` if `len(B1) >= len(B2)`, otherwise `len(B2) / len(B1)`. Raise `p` by that step, capped at `c` (`min`).

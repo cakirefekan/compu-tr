@@ -10,7 +10,7 @@ Gerçek bir çekirdek önceki eğitimdeki algoritmaların hiçbirini olduğu gib
 Linux çekirdeği dosya sayfalarını şu kurallarla yönetir:
 
 - Her bellek düğümünde (NUMA düğümü) dosya sayfaları için iki saat listesi vardır: **etkin olmayan** (inactive) ve **etkin** (active).
-- Yeni sayfa etkin olmayan listenin başından girer; geri kazanım o listenin sonundan yapılır.
+- Yeni sayfa etkin olmayan listenin en yeni ucundan girer; geri kazanım en eski ucundan yapılır.
 - Etkin olmayan listedeyken birden çok erişilen sayfa etkin listeye geçer.
 - Etkin liste fazla büyürse sonundaki sayfalar etkin olmayan listeye iner.
 
@@ -23,7 +23,7 @@ Bir kez okunup bırakılan sayfalar etkin olmayan listede kalır ve oradan çık
 - Her çıkarma ve her etkinleştirme bir sayacı bir artırır (`nonresident_age`).
 - Çıkan sayfanın boşalan yerine sayacın o anki değeri (E) yazılır: **gölge girdi**.
 - Sayfa geri gelince sayaç R ise, aradaki fark **geri dönüş mesafesi**dir: R − E.
-- Bu mesafe etkin listenin boyunu geçmiyorsa sayfa, etkin listenin yeri kendisine verilseydi önbellekte kalabilirdi. Linux onu hemen etkin listeye alır. Yorumun dosya sayfaları için yazdığı koşul (anonim sayfa terimleri olmadan): R − E ≤ etkin liste.
+- Bu mesafe etkin listenin boyunu geçmiyorsa sayfa, etkin listenin yeri kendisine verilseydi önbellekte kalabilirdi. Linux onu hemen etkin listeye alır. Dosya sayfaları için etkinleştirme koşulu (anonim sayfa terimleri olmadan): R − E ≤ etkin liste.
 
 ## Elle takip
 
@@ -43,7 +43,7 @@ Adım 8'de `3` ve adım 10'da `5`, mesafe `2 ≤ len(active)` olduğu için doğ
 
 ## Iska dalını ve dengelemeyi yazın
 
-`linux2q()`'da `active` ve `inactive` isabetleri hazır. Eksik olan ıska (`else:`) dalı ve etkin liste dengelemesi:
+`linux2q()`'da `active` ve `inactive` isabetleri hazır (`OrderedDict`'te son en yeni, baş en eski uçtur). Eksik olan ıska (`else:`) dalı ve etkin liste dengelemesi:
 
 1. **Bellek doluysa (`len(inactive) + len(active) == c`):** `inactive` doluysa en eskisini (`popitem(last=False)`), değilse `active`'in en eskisini çıkarın; `shadow[victim] = age` yazıp `age`'i `1` artırın.
 2. **Gölge girdi denetimi:** `p` sayfası `shadow`'daysa gölge değerini (`E`) `.pop(p)` ile okuyup silin. `age - E <= len(active)` ise sayfayı doğrudan `active`'e koyup `age`'i `1` artırın; değilse `inactive`'e koyun.
@@ -57,7 +57,6 @@ import math, random
 
 
 def lru(refs, frames):
-    """En uzun süredir kullanılmayanı çıkar."""
     cache, faults = OrderedDict(), 0
     for p in refs:
         if p in cache:
@@ -71,7 +70,6 @@ def lru(refs, frames):
 
 
 def opt(refs, frames):
-    """Gelecekte en geç kullanılacak olanı çıkar (gelecek bilinirse en az hata)."""
     cache, faults = set(), 0
     for i, p in enumerate(refs):
         if p in cache:
@@ -89,7 +87,6 @@ def opt(refs, frames):
 
 
 def arc(refs, c):
-    """ARC(c), Megiddo ve Modha 2003, Şekil 4."""
     T1, T2, B1, B2 = OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict()   # sonda MRU, başta LRU
     p, faults = 0.0, 0
 

@@ -45,7 +45,7 @@ Her başvuruda dört durumdan biri olur:
 
 ## Durum I, II ve III'ü yazın
 
-`arc()` içinde `replace()` ve Durum IV hazır. Eksik olan üç çekirdek kural:
+`arc()` içinde `replace()` ve Durum IV hazır. `replace(x)`, `T1` boş değilse ve boyu `p`'yi aşıyorsa (ya da `x`, `B2`'den geldiğinde `len(T1) == p` ise) `T1`'in en eskisini `B1`'e, değilse `T2`'nin en eskisini `B2`'ye çıkarır. Eksik olan üç çekirdek kural:
 
 - **Durum I (`x in T1 or x in T2`):** isabet eden sayfayı bulunduğu listeden çıkarıp `T2`'nin en yeni ucuna (`T2[x] = True`) koyun.
 - **Durum II (`x in B1`):** T1 kısa kalmış, `p` büyür. Adım boyu `len(B1) >= len(B2)` ise `1`, değilse `len(B2) / len(B1)` olur; `p`'yi `c`'yi geçmeyecek şekilde (`min`) artırın.

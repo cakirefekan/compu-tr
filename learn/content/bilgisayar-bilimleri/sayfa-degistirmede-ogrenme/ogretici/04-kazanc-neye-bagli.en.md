@@ -55,7 +55,7 @@ In `sieve()`, `queue[0]` is the tail (oldest) and `queue[-1]` is the head (newes
 - **Zipf:** 500 pages; a few are requested very often, most rarely. According to the paper, web cache workloads usually follow such a distribution; earlier studies measured exponents between 0.55 and 1.5. Here the exponent is 0.8.
 
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-In sieve(), write the hand's loop: while the hand is on a page whose bit is 1, clear the bit and move towards the head; past the head, go back to the tail.
+Complete the loop in sieve(): set the visited bit to 1 on a hit; on a miss when full walk from hand clearing 1s to 0, evict the first 0-bit page, update hand, and append the new page at the head.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random

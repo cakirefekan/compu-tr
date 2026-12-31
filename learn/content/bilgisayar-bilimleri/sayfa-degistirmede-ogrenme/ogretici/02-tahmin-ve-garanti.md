@@ -47,15 +47,15 @@ Tahminler bir zincirde art arda yanılınca algoritma rastgeleliğe döner. Böy
 
 `marker()`'da evre sıfırlama ve işaretler hazır. `else:` (predictive) bloğunda hem zincir takibini hem kurban seçimini siz yazın (şimdilik Blind Oracle gibi bütün önbellekten seçiyor):
 
-1. **Temiz sayfa (`z not in stale`):** `c_id = z` ile yeni bir zincir başlatın ve `chain_len[c_id] = 1` yapın.
-2. **Bayat sayfa (`z in stale`):** `c_id = chain_of.get(z, z)` ile zincirini bulun ve `chain_len[c_id]` boyunu `1` artırın (yoksa `0`'dan başlayarak).
+1. **Temiz sayfa (`z not in stale`):** `z`'nin kendisiyle yeni bir zincir kimliği (`c_id`) başlatın ve `chain_len` sözlüğünde boyunu `1` yapın.
+2. **Bayat sayfa (`z in stale`):** `chain_of` sözlüğünden bu sayfanın ait olduğu zinciri bulun (yoksa kendisini alın) ve `chain_len` içindeki boyunu `1` artırın (yoksa `0`'dan başlayarak).
 3. **Seçim:** `chain_len[c_id] <= Hk` ise `unmarked` içinden tahmini (`pred[q]`) en büyük olanı (`max` + `key`), değilse `rng.choice(unmarked)` seçin.
-4. Çıkarılan `e` sayfasını `chain_of[e] = c_id` ile bu zincirin yeni temsilcisi yapın.
+4. Çıkarılan `e` sayfasını `chain_of` sözlüğünde bu zincirin yeni temsilcisi olarak kaydedin.
 
 `ornekler.py` üç durumu birden sınar: tek yanlış tahminli klasik örnek (`k = 2`), kusursuz tahminli çalışma (`k = 5`, tutarlılık) ve düşmanca kötü tahminli çalışma (`k = 5`, `H_k` sınırıyla rastgeleliğe dönüş).
 
 :::terminal data-title="Predictive Marker" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-marker() işlevinde Predictive Marker'ın seçimini yazın: zincir boyu H_k'yi geçmediyse işaretsizlerden tahmini en uzak olanı, geçtiyse rastgele bir işaretsiz sayfayı çıkarın.
+marker() işlevinde Predictive Marker'ın zincir takibini ve kurban seçimini yazın: temiz sayfada yeni zincir başlatın, bayat sayfada zinciri uzatın; boy H_k'yi geçmediyse tahmine göre, geçtiyse rastgele işaretsiz bir sayfa çıkarın.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random

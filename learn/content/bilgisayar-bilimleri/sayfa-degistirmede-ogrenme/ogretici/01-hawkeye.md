@@ -40,7 +40,7 @@ Makaleye göre aynı komuttan gelen yüklemeler OPT altında büyük ölçüde a
 
 ## OPTgen ve eğitimi yazın
 
-`hawkeye()`'da pencere ve RRIP değiştirme kısmı hazır. `if start >= 0:` bloğunun içini siz yazın (`pc0` sayfayı en son isteyen komuttur; `counter`'da yoksa başlangıç değeri `4`):
+`hawkeye()`'da pencere ve RRIP değiştirme kısmı hazır. `occ`'nin sonu şimdiki zaman `t`'yi temsil ettiği için `t - t0` adım geri giderek `t0` anının dizideki yeri (`start`) bulunur. `if start >= 0:` bloğunun içini siz yazın (`pc0` sayfayı en son isteyen komuttur; `counter`'da yoksa başlangıç değeri `4`):
 
 1. `range(start, len(occ) - 1)` aralığındaki bütün `occ[j]` değerlerinin `c`'den küçük olup olmadığına bakın (`all`).
 2. **OPT isabeti (hepsi `< c`):** aynı aralıktaki her `occ[j]` değerini `1` artırın ve `pc0`'ın sayacını `1` artırın (üst sınır `7`).
@@ -49,7 +49,7 @@ Makaleye göre aynı komuttan gelen yüklemeler OPT altında büyük ölçüde a
 İş yükü: komut 1 altı sayfalık bir döngüyü okur; her okumasının ardından komut 2 önbelleğe sığmayan on altı sayfalık bir döngüden iki sayfa getirir. Önbellek 8 çerçeve.
 
 :::terminal data-title="Hawkeye" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-hawkeye() işlevinde öngörücünün eğitimini yazın: OPTgen bir isabet bulunca son komutun sayacını bir artırın, ıska bulunca bir azaltın.
+hawkeye() işlevinde OPTgen denetimini ve öngörücü eğitimini yazın: aralıktaki doluluklar c'den küçükse occ'yi artırıp pc0 sayacını +1, değilse -1 eğitin.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random

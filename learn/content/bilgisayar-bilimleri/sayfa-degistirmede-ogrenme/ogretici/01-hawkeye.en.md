@@ -41,7 +41,7 @@ Watch two moments:
 
 ## Write OPTgen and the training
 
-In `hawkeye()`, the window and RRIP replacement are ready. Fill in the `if start >= 0:` block (`pc0` is the last instruction that requested the page; start from `4` if not yet in `counter`):
+In `hawkeye()`, the window and RRIP replacement are ready. Because the end of `occ` represents the current step `t`, stepping back `t - t0` locates `t0`'s index (`start`). Fill in the `if start >= 0:` block (`pc0` is the last instruction that requested the page; start from `4` if not yet in `counter`):
 
 1. Check whether every `occ[j]` in `range(start, len(occ) - 1)` is strictly less than `c` (`all`).
 2. **OPT hit (all `< c`):** increment each `occ[j]` in that range by `1`, and raise `pc0`'s counter by `1` (capped at `7`).
@@ -50,7 +50,7 @@ In `hawkeye()`, the window and RRIP replacement are ready. Fill in the `if start
 The workload: instruction 1 reads a loop over six pages; after each read, instruction 2 brings two pages from a sixteen-page loop that does not fit in the cache. The cache has 8 frames.
 
 :::terminal data-title="Hawkeye" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-In hawkeye(), write the predictor's training: when OPTgen finds a hit raise the last instruction's counter by one, when it finds a miss lower it by one.
+In hawkeye(), write the OPTgen occupancy check and predictor training: if every occupancy in the interval is below c, increment occ and raise pc0's counter; otherwise lower it.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random

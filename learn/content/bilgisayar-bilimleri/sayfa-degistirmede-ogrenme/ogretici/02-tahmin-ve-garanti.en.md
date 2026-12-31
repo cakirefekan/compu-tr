@@ -48,15 +48,15 @@ Without the `H_3` cutoff, step 5 would have followed the bad prediction again, k
 
 In `marker()`, phase resets and marks are ready. In the predictive `else:` branch, write both chain tracking and victim choice (for now it picks from the whole cache like Blind Oracle):
 
-1. **Clean page (`z not in stale`):** start a new chain with `c_id = z` and `chain_len[c_id] = 1`.
-2. **Stale page (`z in stale`):** find its chain with `c_id = chain_of.get(z, z)` and increment `chain_len[c_id]` by `1` (default `0`).
+1. **Clean page (`z not in stale`):** start a new chain ID (`c_id`) keyed by `z` and set its length in `chain_len` to `1`.
+2. **Stale page (`z in stale`):** look up its chain in `chain_of` (falling back to `z`) and increment its count in `chain_len` by `1` (starting from `0` if absent).
 3. **Choice:** if `chain_len[c_id] <= Hk`, pick the page in `unmarked` with the largest `pred[q]` (`max` + `key`); otherwise pick `rng.choice(unmarked)`.
-4. Record the evicted page `e` as the chain's new representative with `chain_of[e] = c_id`.
+4. Record the evicted page `e` in `chain_of` as the chain's new representative.
 
 `ornekler.py` tests three cases at once: the classic single wrong prediction (`k = 2`), perfect predictions (`k = 5`, consistency) and adversarial predictions (`k = 5`, falling back to randomness once the chain passes `H_k`).
 
 :::terminal data-title="Predictive Marker" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-In marker(), write Predictive Marker's choice: while the chain is no longer than H_k evict the unmarked page predicted furthest, after that a random unmarked page.
+In marker(), write Predictive Marker's chain tracking and victim choice: start a chain on a clean page, extend it on a stale page; while its length is at most H_k evict by prediction among unmarked pages, otherwise pick a random unmarked page.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random

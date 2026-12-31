@@ -54,7 +54,7 @@ Makaleye göre Saat, ikinci şans ve FIFO-Reinsertion aynı algoritmadır. Asıl
 - **Zipf:** 500 sayfa; birkaç sayfa çok sık, çoğu seyrek istenir. Makaleye göre web önbelleği yükleri genellikle böyle bir dağılım izler; önceki çalışmalarda ölçülen üsler 0,55 ile 1,5 arasındadır. Burada üs 0,8.
 
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
-sieve() işlevinde ibrenin döngüsünü yazın: ibre biti 1 olan sayfanın üstündeyken bitini sıfırlasın ve başa doğru ilerlesin; başı geçerse kuyruk ucuna dönsün.
+sieve() işlevinin döngüsünü tamamlayın: isabette ziyaret bitini 1 yapın; ıskada bellek doluysa ibreyi hand'den yürüterek 1 bitlileri sıfırlayıp geçin, ilk 0 bitli sayfayı çıkarıp hand'i güncelleyin ve yeni sayfayı başa ekleyin.
 ```python sayfa.py
 from collections import OrderedDict, deque
 import math, random

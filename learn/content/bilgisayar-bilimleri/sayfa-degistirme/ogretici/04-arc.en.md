@@ -4,27 +4,53 @@ slug: arc
 summary: Two lists for pages seen once and pages seen at least twice, two histories of evicted names: see how ARC resists a scan.
 time: 30 min
 ---
-LRU has a weakness: pages read once and never again (a file read from start to end, say) fill memory and evict the pages used often. **ARC**, proposed by Megiddo and Modha in 2003, splits pages into two lists by recency and by frequency, and sets the balance between them by itself.
+## Why LRU breaks on a scan
 
-## Four lists and a target
+Picture a 4-frame cache holding four **hot** pages that your program uses constantly: `1, 2, 3, 4`. Suddenly a file is read once from start to end, bringing in `100, 101, 102, 103` — pages that will never be requested again.
 
-For a cache of c frames, ARC keeps four lists and one target size:
+Because LRU asks only "when was this page used last?" (**recency**), it treats every one-time scan page as more valuable than the hot set: `100` evicts `1`, `101` evicts `2`, `102` evicts `3`, `103` evicts `4`. When the scan finishes, memory is full of junk and every hot page is gone.
 
-- **T1:** pages seen only once recently (in the cache).
-- **T2:** pages seen at least twice recently (in the cache).
-- **B1, B2:** only the names of pages evicted from T1 and from T2 (not in the cache). They are a "ghost" history.
-- **p:** the target size of T1. When a page found in one of the ghost lists is requested, ARC reads it as "I kept that list too short" and moves p that way.
+That exposes a classic trade-off between two ideas:
+
+- **Recency:** "Used a moment ago, so it may be needed again soon." Great for loops and phase changes.
+- **Frequency:** "Used over and over, so it deserves to stay." Protects hot pages from one-time scans.
+
+Neither rule wins on every workload, and even inside one program the right mix shifts over time. **ARC**, proposed by Megiddo and Modha in 2003, keeps the two kinds of pages in separate compartments and adjusts the balance automatically.
+
+## Two compartments, a sliding wall, two ghost lists
+
+Picture a shelf that holds `c` books, split down the middle by a **sliding divider wall**. Call the wall's distance from the left **`p`** (`0 ≤ p ≤ c`):
+
+- **`T1` (left compartment, target size `p`):** pages seen only **once** recently. Every newcomer and every one-time scan page lands in this "quarantine" area first.
+- **`T2` (right compartment, target size `c - p`):** pages seen **at least twice** recently — pages that have proven their worth.
+
+**What does `p` actually do?** It is simply the position of the sliding wall between `T1` and `T2`:
+
+- **Raise `p`** → wall slides right: `T1` widens, `T2` narrows (more room for recency).
+- **Lower `p`** → wall slides left: `T1` narrows, `T2` widens (more room for frequency).
+
+How does ARC know which way to slide the wall? Think of a library's **checkout card box**: when a book leaves the shelf, the book itself leaves memory, but a tiny card remembers just its **name**. ARC keeps two such ghost lists:
+
+- **`B1` (ghost list 1):** only the names of pages evicted from `T1` (not in memory).
+- **`B2` (ghost list 2):** only the names of pages evicted from `T2` (not in memory).
+
+If a requested page is missing from RAM but its card sits in one of those boxes, ARC realizes "I evicted that too soon!":
+
+- Card in **`B1`:** `T1` was too small → slide the wall right (**`p` grows**).
+- Card in **`B2`:** `T2` was too small → slide the wall left (**`p` shrinks**).
+
+**Why is the step size `len(B2) / len(B1)`?** Instead of always nudging `p` by `1`, ARC compares the sizes of the two ghost lists. If `B1` is smaller than `B2` (`len(B1) < len(B2)`), a single hit inside the smaller list is a **stronger signal** that `T1` has been starved, so `p` jumps by `len(B2) / len(B1)` (which is `> 1`) instead of `1`, clamped so it never exceeds `c` (`min(..., c)`). A `B2` hit works symmetrically: step `len(B1) / len(B2)` if `len(B2) < len(B1)`, otherwise `1`, floored at `0` (`max(..., 0)`).
 
 On every reference one of four cases happens:
 
-1. **Case I:** the page is in T1 or T2: a hit. The page moves to the newest end of T2. A page seen a second time thus moves to the "frequent" list.
-2. **Case II:** the page is in B1: T1 was too short, p grows; the page goes into T2.
-3. **Case III:** the page is in B2: T2 was too short, p shrinks; the page goes into T2.
-4. **Case IV:** the page is nowhere: the new page goes into T1; if needed, one of the lists is shortened.
+1. **Case I (hit in `T1` or `T2`):** the page is already in RAM. Since this is at least its second use, remove it from whichever list holds it and place it at the newest end of `T2`.
+2. **Case II (ghost hit in `B1`):** missing from RAM, evicted from `T1`. Raise `p`, make room (`replace(x)`), remove from `B1`, and insert into `T2`.
+3. **Case III (ghost hit in `B2`):** missing from RAM, evicted from `T2`. Lower `p`, make room (`replace(x)`), remove from `B2`, and insert into `T2`.
+4. **Case IV (brand new page):** neither in RAM nor in either ghost list. Enter `T1` and trim old entries if needed. (Already written in the code.)
 
 ## Trace by hand
 
-On a tiny `c = 2` cache, the string `1, 2, 1, 3, 2, 1, 4, 5, 1` hits all four cases:
+On a tiny `c = 2` cache, the string `1, 2, 1, 3, 2, 1, 4, 5, 1` hits all four cases. As you step through, watch `1` get promoted from `T1` to `T2` and watch the wall `p` slide during steps 5–6:
 
 :::stepper arc
 refs: 1, 2, 1, 3, 2, 1, 4, 5, 1
@@ -46,29 +72,87 @@ frames: 2
 Watch three moments:
 
 - **Step 3:** On its second access, `1` moves out of `T1` to the newest end of `T2`.
-- **Steps 5–6:** `2` hits in `B1`, raising `p: 0 → 1`; right after, `1` hits in `B2`, pulling `p: 1 → 0`.
-- **Steps 7–9 (scan resistance):** The one-time pages `4` and `5` cycle inside `T1` without touching hot `1` in `T2`, so step 9 hits.
+- **Steps 5–6:** `2` hits in `B1`, raising `p: 0 → 1` (`len(B1) = 1 >= len(B2) = 0`, step `1`). Right after, `1` hits in `B2`, pulling `p: 1 → 0` (`len(B2) = 1 >= len(B1) = 0`, step `1`).
+- **Steps 7–9 (scan resistance):** Because `p = 0`, `T1` wants to stay empty; at step 7 `replace(4)` evicts the oldest `T2` page (`2`) to `B2` and puts `4` into `T1`. When `5` arrives at step 8, `len(T1) = 1 > p = 0`, so `4` is evicted from `T1` — hot `1` in `T2` is untouched and hits at step 9.
 
 ## Write Cases I, II and III
 
-In `arc()`, `replace()` and Case IV are already written. When `T1` is non-empty and exceeds `p` (or `len(T1) == p` if `x` came from `B2`), `replace(x)` evicts the oldest page from `T1` to `B1`; otherwise it evicts the oldest from `T2` to `B2`. Fill in the three core rules:
+> **Note:** All four lists in `sayfa.py` are `OrderedDict` objects. The **front is oldest** and the **end is newest**:
+> - `T1.pop(x)` removes `x` from the list.
+> - `T2[x] = True` inserts `x` at the **newest** end of `T2`.
+> - `T1.popitem(last=False)` removes and returns the oldest entry (used inside the pre-written `replace(x)`).
 
-- **Case I (`x in T1 or x in T2`):** remove the page from the list it is in and place it at the newest end of `T2` (`T2[x] = True`).
-- **Case II (`x in B1`):** T1 was too short, so `p` grows. The step is `1` if `len(B1) >= len(B2)`, otherwise `len(B2) / len(B1)`. Raise `p` by that step, capped at `c` (`min`).
-- **Case III (`x in B2`):** T2 was too short, so `p` shrinks. The step is `1` if `len(B2) >= len(B1)`, otherwise `len(B1) / len(B2)`. Lower `p` by that step, floored at `0` (`max`).
+`arc()` sits right at the top. `replace(x)` (choosing a victim and moving its name to a ghost list) and Case IV (inserting a brand new page) are already written; `lru()` and `opt()` wait at the bottom for comparison. Fill in the three core rules:
 
-The workload has three parts (cache of 6 frames):
+- **Case I (`x in T1 or x in T2`):** remove the page from whichever list holds it (`.pop(x)`) and place it at the newest end of `T2` (`T2[x] = True`).
+- **Case II (`x in B1`):** `T1` was too short, so `p` grows. Step is `1` if `len(B1) >= len(B2)`, otherwise `len(B2) / len(B1)`; raise `p` capped at `c` (`min(..., c)`).
+- **Case III (`x in B2`):** `T2` was too short, so `p` shrinks. Step is `1` if `len(B2) >= len(B1)`, otherwise `len(B1) / len(B2)`; lower `p` floored at `0` (`max(..., 0)`).
 
-1. A hot set of four pages (1–4) is read three times (settles in `T2`).
-2. Then two different six-page loops (20–25 and 30–35) are read three times each; they hit `B1` and push `p` up.
-3. Finally a new four-page hot set (40–43) alternates with five scans of ten new pages each; during the scans, `B2` hits pull `p` back down to protect the hot set.
+The workload has three parts (`c = 6` frames):
+
+1. A hot set of four pages (`1–4`) is read three times and settles in `T2`.
+2. Two different six-page loops (`20–25` and `30–35`) are read three times each; they hit `B1` and push `p` up.
+3. A new four-page hot set (`40–43`) alternates with five scans of ten new pages each; during the scans, `B2` hits pull `p` back down to protect the hot set.
 
 :::terminal data-title="ARC" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In arc(), write Case I (promote a hit to T2), Case II (raise p on a B1 hit) and Case III (lower p on a B2 hit).
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math, random
+from collections import OrderedDict
+import math
 
+
+def arc(refs, c):
+    T1 = OrderedDict()  # seen once recently (in cache)
+    T2 = OrderedDict()  # seen at least twice recently (in cache)
+    B1 = OrderedDict()  # names evicted from T1 (ghost)
+    B2 = OrderedDict()  # names evicted from T2 (ghost)
+    p = 0.0             # target size of T1 (sliding divider wall)
+    faults = 0          # total page faults
+
+    # Pre-written: evict one victim and record its name in B1 or B2
+    def replace(x):
+        if T1 and (len(T1) > p or (x in B2 and len(T1) == p)):
+            y, _ = T1.popitem(last=False)
+            B1[y] = True
+        else:
+            y, _ = T2.popitem(last=False)
+            B2[y] = True
+
+    for x in refs:
+        if x in T1 or x in T2:
+            # TODO: Case I (hit): remove the page from its list and place it at the newest end of T2
+            pass
+            continue
+        faults += 1
+        if x in B1:
+            # TODO: Case II (B1 hit): raise p up to c
+            replace(x)
+            B1.pop(x)
+            T2[x] = True
+        elif x in B2:
+            # TODO: Case III (B2 hit): lower p down to 0
+            replace(x)
+            B2.pop(x)
+            T2[x] = True
+        else:
+            # Pre-written: Case IV — brand new page enters T1
+            if len(T1) + len(B1) == c:
+                if len(T1) < c:
+                    B1.popitem(last=False)
+                    replace(x)
+                else:
+                    T1.popitem(last=False)
+            elif len(T1) + len(B1) < c:
+                total = len(T1) + len(T2) + len(B1) + len(B2)
+                if total >= c:
+                    if total == 2 * c:
+                        B2.popitem(last=False)
+                    replace(x)
+            T1[x] = True
+    return faults
+
+
+# --- Comparison helpers (no need to edit) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -99,59 +183,19 @@ def opt(refs, frames):
             cache.discard(max(sorted(cache), key=next_use))
         cache.add(p)
     return faults
-
-
-def arc(refs, c):
-    T1, T2, B1, B2 = (OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict())
-    p, faults = (0.0, 0)
-
-    def replace(x):
-        nonlocal T1, T2
-        if T1 and (len(T1) > p or (x in B2 and len(T1) == p)):
-            y, _ = T1.popitem(last=False)
-            B1[y] = True
-        else:
-            y, _ = T2.popitem(last=False)
-            B2[y] = True
-    for x in refs:
-        if x in T1 or x in T2:
-            # TODO: Case I (hit): remove the page from its list and place it at the newest end of T2
-            pass
-            continue
-        faults += 1
-        if x in B1:
-            # TODO: Case II (B1 hit): raise p up to c
-            replace(x)
-            B1.pop(x)
-            T2[x] = True
-        elif x in B2:
-            # TODO: Case III (B2 hit): lower p down to 0
-            replace(x)
-            B2.pop(x)
-            T2[x] = True
-        else:
-            if len(T1) + len(B1) == c:
-                if len(T1) < c:
-                    B1.popitem(last=False)
-                    replace(x)
-                else:
-                    T1.popitem(last=False)
-            elif len(T1) + len(B1) < c:
-                total = len(T1) + len(T2) + len(B1) + len(B2)
-                if total >= c:
-                    if total == 2 * c:
-                        B2.popitem(last=False)
-                    replace(x)
-            T1[x] = True
-    return faults
 ```
 ```python ornekler.py
 from sayfa import lru, opt, arc
 
+# Part 1: hot set (1-4) settles in T2
+# Part 2: two 6-page loops (20-25, 30-35) hit B1 and raise p
 hot = [40, 41, 42, 43]
 refs = [1, 2, 3, 4] * 3 + list(range(20, 26)) * 3 + list(range(30, 36)) * 3 + hot * 3
+
+# Part 3: hot set (40-43) alternates with five 10-page scans
 for s in range(1, 6):
     refs += list(range(s * 100, s * 100 + 10)) + hot * 3
+
 print(f"LRU {lru(refs, 6)}, ARC {arc(refs, 6)}, OPT {opt(refs, 6)}")
 ```
 ```expect
@@ -159,11 +203,11 @@ LRU 90, ARC 80, OPT 70
 ```
 :::
 :::hint Hint 1
-In Case I the page is in either `T1` or `T2`: pop it from whichever list holds it and insert `T2[x] = True` at the newest end of `T2`.
+In Case I the page is in either `T1` or `T2`: pop it with `(T1 if x in T1 else T2).pop(x)` and insert `T2[x] = True` at the newest end of `T2`.
 :::
 
 :::hint Hint 2
-Case II (`x in B1`): raise `p` with `min(p + step, c)` where `step` is `1` if `len(B1) >= len(B2)` else `len(B2) / len(B1)`. Case III (`x in B2`): lower symmetrically with `max(p - step, 0)`.
+Case II (`x in B1`): let `step` be `1 if len(B1) >= len(B2) else len(B2) / len(B1)` and set `p = min(p + step, c)`. Case III (`x in B2`): symmetrically let `step` be `1 if len(B2) >= len(B1) else len(B1) / len(B2)` and set `p = max(p - step, 0)`.
 :::
 
 :::hint Solution
@@ -198,9 +242,9 @@ p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
 
 ## What you learned
 
-- ARC keeps pages seen once and pages seen twice in separate lists.
-- The ghost lists, which keep the names of evicted pages, set the balance (p) between the two lists.
-- Because pages read once cannot evict the frequently used ones, ARC resists scans.
+- ARC keeps pages seen once and pages seen at least twice in separate compartments (`T1`, `T2`); `p` is the sliding wall between them.
+- Ghost lists (`B1`, `B2`) remember only the names of evicted pages to decide which way and how far to slide `p`.
+- Because one-time scan pages cannot evict frequently used ones, ARC resists scans.
 
 ## Sources
 

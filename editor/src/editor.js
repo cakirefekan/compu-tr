@@ -88,6 +88,8 @@ const theme = EditorView.theme({
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "var(--ed-sel) !important" },
   ".cm-tooltip": { backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)", border: "1px solid var(--ed-line)" },
   ".cm-tooltip-lint": { maxWidth: "36rem", whiteSpace: "pre-wrap" },
+  ".cm-py-doc": { whiteSpace: "pre-wrap", maxHeight: "18rem", overflowY: "auto", fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace", fontSize: "12px", lineHeight: "1.45" },
+  ".cm-tooltip.cm-completionInfo": { maxWidth: "44rem" },
   ".cm-panels": { backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)" },
 });
 
@@ -98,8 +100,47 @@ const indentExt = (i) => (i === "tab" ? [indentUnit.of("\t"), EditorState.tabSiz
 // their own completion (tags and attributes, CSS properties, JavaScript names), folding. Their support is a
 // chunk of its own (web-langs.js), loaded when the first such file opens: a Java or C student never loads it.
 const WEB_NAMES = ["py", "html", "css", "js", "ts", "json", "md", "xml", "yaml"];
-let WEB = null, webLoading = null;
-const loadWeb = () => (webLoading ||= import("./web-langs.js").then((m) => { WEB = m.WEB; return WEB; }));
+let WEB = null, webLoading = null, pyFallback = null;
+const loadWeb = () => (webLoading ||= import("./web-langs.js").then((m) => { WEB = m.WEB; pyFallback = m.pyFallback; return WEB; }));
+
+// Python: completion from Python itself (opts.complete: jedi for a script, the notebook's kernel for a
+// cell), asked when a word starts, after a dot, or with Ctrl+Space; while the reader goes on typing the
+// same word the list is filtered here. When Python has nothing to give (it loads, or runs a program) the
+// names of the file, the built-ins and the keywords (pyFallback).
+const PY_TYPES = { module: "namespace", class: "class", function: "function", instance: "variable", statement: "variable",
+  param: "variable", keyword: "keyword", property: "property", path: "text", magic: "keyword" };
+const PY_WORD = /[\w\u00a1-\uffff]*$/;
+function pyDoc(text) {
+  const box = document.createElement("div");
+  box.className = "cm-py-doc";
+  box.textContent = text;
+  return box;
+}
+function pyCompletion(complete) {
+  return async (ctx) => {
+    const word = ctx.matchBefore(PY_WORD);
+    const from = word ? word.from : ctx.pos;
+    const before = ctx.state.sliceDoc(from - 1, from);
+    const node = syntaxTree(ctx.state).resolveInner(ctx.pos, -1).name;
+    const quiet = node === "Comment" || node === "String" || node === "FormatString";
+    if (!ctx.explicit && (quiet || (from === ctx.pos && before !== "."))) return null;
+    // a number's decimal point (1.) is no attribute
+    if (!ctx.explicit && from === ctx.pos && /\d/.test(ctx.state.sliceDoc(from - 2, from - 1)) && !/[\w]/.test(ctx.state.sliceDoc(from - 3, from - 2))) return null;
+    const fallback = () => (quiet ? null : pyFallback?.(ctx) ?? null);
+    let r = null;
+    try { r = await complete(ctx.state.doc.toString(), ctx.pos, ctx.explicit); } catch { r = null; }
+    if (ctx.aborted) return null;
+    if (!r || !r.items.length) return fallback();
+    const prefix = ctx.state.sliceDoc(r.start, ctx.pos);
+    const options = r.items.map(([label, type, detail], i) => ({
+      label, type: PY_TYPES[type] || "variable", detail: detail || undefined,
+      boost: label.startsWith("__") ? -2 : label.startsWith("_") ? -1 : 0,
+      info: r.doc ? () => r.doc(i).then((text) => (text ? pyDoc(text) : null)) : undefined,
+    }));
+    // the same list while the word grows; a new one when it shrinks below what was asked for
+    return { from: r.start, options, validFor: (text) => text.startsWith(prefix) && /^[\w\u00a1-\uffff]*$/.test(text.slice(prefix.length)) };
+  };
+}
 // the languages whose parse marks syntax errors (HTML and Markdown are forgiving by design: no marks;
 // Python: its own compiler marks them)
 const MARKS = new Set(["java", "c", "sql", "css", "js", "ts", "json", "xml", "yaml"]);
@@ -110,8 +151,10 @@ export function createEditor(parent, opts = {}) {
   let compilerDiags = [], syntaxDiags = [], timer = null, silent = false;
   // opts.getFiles(): {fileName: text} of all the lab's files (what the other files declare);
   // opts.libraryUrls: {java, c}: the compilers' class library / headers, read for completion
+  // opts.complete(text, pos, explicit) (Python): -> Promise<{start, items: [[label, type, detail]], doc(i)} | null>
   const langExt = (l) => {
     if (WEB_NAMES.includes(l)) {
+      if (WEB && l === "py" && opts.complete) return [WEB.py(), autocompletion({ override: [pyCompletion(opts.complete)], activateOnTyping: true, maxRenderedOptions: 80 })];
       if (WEB) return [WEB[l](), autocompletion({ activateOnTyping: true, maxRenderedOptions: 80 })];
       // not loaded yet: plain text now, the language once its chunk is here (if the file still has it)
       loadWeb().then(() => { if (lang === l) { view.dispatch({ effects: langConf.reconfigure(langExt(l)) }); schedule(50); } }, () => { });

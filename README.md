@@ -23,6 +23,8 @@ public/                 yayımlanan site (statik; Cloudflare Workers static asse
     py-engine.js        Python: hazır bekleyen yorumlayıcı worker'ı, sözdizimi denetimi
     py-worker.js        Python: CPython 3.14 (Pyodide) ile çalıştırma; girdi, dosyalar, asyncio, time.sleep;
                         Jupyter defterlerinin çekirdeği (IPython, hücreler arasında kalır; py-engine.js kernel())
+                        Kod tamamlama: betikte jedi (projenin .py dosyaları, yüklü paketler), defterde IPython'un
+                        tamamlayıcısı (hücrelerin oluşturduğu nesneler; çekirdek yokken ya da meşgulken jedi)
     stdin-channel.js    konsol girdisi kanalı (SharedArrayBuffer + Atomics.wait)
     vendor/teavm/       OpenJDK 25 javac + TeaVM (Java -> WebAssembly) ve sınıf kütüphanesi
     vendor/pyodide/     Pyodide 314.0.8 (CPython 3.14 ve standart kütüphanesi; npm paketinden değiştirilmeden)

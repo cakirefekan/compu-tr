@@ -1,0 +1,169 @@
+---
+title: Mimicking Belady, Hawkeye
+slug: hawkeye
+summary: A cache that works out what OPT would have done in the past and learns it per instruction: recognise the streaming pages and protect the hot set.
+time: 30 min
+---
+OPT needs to know the future. Jain and Lin's Hawkeye builds it the other way round: what OPT would have done for a past reference can be worked out at the moment the page is used again. Hawkeye trains a predictor from these "past OPT decisions" and uses it to guess whether a new page is worth keeping.[1]
+
+## Three parts
+
+Following section 3 of the paper:
+
+- **OPTgen:** keeps a history window 8 times the cache size. When a page is requested again, it looks at how many pages were "live" in the cache at every moment since the page's previous use. If the cache was never full, OPT would have kept the page: an **OPT hit**. If it was full at some moment, OPT could not have kept it: a **miss**.
+- **The predictor:** a 3-bit counter per instruction that requested the page (in a processor, the address of the load instruction, the PC). On an OPT hit the last instruction is trained positively, on a miss negatively. If the counter's high bit is 1, that instruction's pages are **friendly**; otherwise **averse**.
+- **Replacement (Table 1):** every line has an age (RRIP).
+  - An averse page enters with age 7: among the first to go.
+  - A friendly page enters with age 0, and the other friendly lines age by one.
+  - The page to evict is one of age 7 first, otherwise the oldest friendly one.
+
+According to the paper, loads from the same instruction largely behave the same under OPT: 90.4% on average on SPEC2006. That is why Hawkeye looks at the instruction.
+
+## Write the training
+
+In `hawkeye()`, OPTgen and replacement are ready. What is missing is training the counter with OPTgen's decision:
+
+1. An OPT hit: `counter[pc0] = min(7, counter.get(pc0, 4) + 1)`
+2. An OPT miss: `counter[pc0] = max(0, counter.get(pc0, 4) - 1)`
+
+`pc0` is the instruction that last requested the page.
+
+The workload: instruction 1 reads a loop over six pages; between its reads, instruction 2 brings two pages that are never read again. The cache has 8 frames.
+
+:::terminal data-title="Hawkeye" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+In hawkeye(), write the predictor's training: when OPTgen finds a hit raise the last instruction's counter by one, when it finds a miss lower it by one.
+```python sayfa.py
+from collections import OrderedDict, deque
+import math, random
+
+
+def lru(refs, frames):
+    cache, faults = (OrderedDict(), 0)
+    for p in refs:
+        if p in cache:
+            cache.move_to_end(p)
+            continue
+        faults += 1
+        if len(cache) == frames:
+            cache.popitem(last=False)
+        cache[p] = True
+    return faults
+
+
+def opt(refs, frames):
+    cache, faults = (set(), 0)
+    for i, p in enumerate(refs):
+        if p in cache:
+            continue
+        faults += 1
+        if len(cache) == frames:
+
+            def next_use(q):
+                for j in range(i + 1, len(refs)):
+                    if refs[j] == q:
+                        return j
+                return math.inf
+            cache.discard(max(sorted(cache), key=next_use))
+        cache.add(p)
+    return faults
+
+
+def hawkeye(refs, pcs, c, trace=None):
+    W = 8 * c
+    occ = deque()
+    last = {}
+    counter = {}
+    cache = OrderedDict()
+    faults = 0
+    for t, (x, pc) in enumerate(zip(refs, pcs)):
+        occ.append(0)
+        if len(occ) > W:
+            occ.popleft()
+        if x in last:
+            t0, pc0 = last[x]
+            start = len(occ) - 1 - (t - t0)
+            if start >= 0:
+                if all((occ[j] < c for j in range(start, len(occ) - 1))):
+                    for j in range(start, len(occ) - 1):
+                        occ[j] += 1
+                    pass  # TODO: an OPT hit: raise the last instruction's counter by one (at most 7)
+                else:
+                    pass  # TODO: an OPT miss: lower the last instruction's counter by one (at least 0)
+        last[x] = (t, pc)
+        friendly = counter.get(pc, 4) >= 4
+        if x in cache:
+            cache[x] = [0 if friendly else 7, pc]
+        else:
+            faults += 1
+            if len(cache) == c:
+                victim = next((k for k, v in cache.items() if v[0] == 7), None)
+                if victim is None:
+                    victim = max(cache, key=lambda k: cache[k][0])
+                    vpc = cache[victim][1]
+                    counter[vpc] = max(0, counter.get(vpc, 4) - 1)
+                del cache[victim]
+            if friendly:
+                for v in cache.values():
+                    if v[0] < 6:
+                        v[0] += 1
+            cache[x] = [0 if friendly else 7, pc]
+        if trace is not None:
+            trace.append(dict(counter))
+    return faults
+```
+```python ornekler.py
+from sayfa import lru, opt, hawkeye
+
+refs, pcs, new = [], [], 1000
+for i in range(600):
+    refs.append(i % 6 + 1)          # instruction 1: a loop over six pages
+    pcs.append(1)
+    for _ in range(2):
+        refs.append(new)            # instruction 2: pages never read again
+        pcs.append(2)
+        new += 1
+print(f"LRU {lru(refs, 8)}, Hawkeye {hawkeye(refs, pcs, 8)}, OPT {opt(refs, 8)}")
+```
+```expect
+LRU 1800, Hawkeye 1210, OPT 1206
+```
+:::
+
+## What you saw
+
+| Rule | Faults |
+|---|---|
+| LRU | 1800 |
+| ARC | 1800 |
+| Hawkeye (untrained) | 1798 |
+| Hawkeye | 1210 |
+| OPT | 1206 |
+
+- A loop page comes back every 18 references; an 8-frame LRU evicts it before it returns. On this workload ARC is in the same position.
+- Untrained Hawkeye calls everything friendly and behaves like LRU.
+- Once trained, instruction 2's counter falls, its pages enter with age 7 and leave at once; the loop stays in the cache. Hawkeye gets within 4 faults of OPT.
+
+The paper's own results are on SPEC2006: on a single core, misses fall by 17.0% against LRU, with an 8.4% speedup. OPTgen rebuilds OPT's past decisions with 99% accuracy; the predictor guesses OPT's future decisions with 81% accuracy.
+
+## Limits of the simplification
+
+This simulation follows the paper's mechanism but makes it small:
+
+- There is a single set. In the paper each set has its own occupancy vector, and only 64 random sets are sampled.
+- The counters' step and starting value are not in the paper. Here they move by one and start at 4.
+- A reuse that falls outside the window is not trained.
+
+## Mockingjay: "when" instead of yes or no
+
+The same group's Mockingjay (2022) learns each line's **reuse distance** instead of a binary "friendly/averse" decision, and evicts the one predicted furthest. The paper shows two weaknesses of binary classification: a small error flips the class, and within a class it falls back to LRU. In the paper's table, the single-core IPC (instructions per cycle) gain over LRU is 4.5% for Hawkeye, 5.7% for Mockingjay and 6.0% for Belady's MIN.[2]
+
+## What you learned
+
+- OPT's decision for a past reference can be worked out when the page is used again; it is a learning label.
+- From these labels Hawkeye learns a counter per requesting instruction.
+- The friendly or averse guess decides the age a line enters with; averse lines go first.
+
+## Sources
+
+- [1] Jain, A., Lin, C., "Back to the Future: Leveraging Belady's Algorithm for Improved Cache Replacement", ISCA 2016, §3.1–3.4, Table 1, §4.2–4.3.
+- [2] Shah, I., Jain, A., Lin, C., "Effective Mimicry of Belady's MIN Policy", IEEE HPCA 2022, Table I, §I, §IV-B.

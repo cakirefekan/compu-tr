@@ -1,0 +1,312 @@
+---
+title: Kazanç neye bağlı? Bellek boyutu ve rakip
+summary: Aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir öğrenmesiz rakibe karşı çalıştırın; tek bir sayının neden yanılttığını görün.
+time: 30 dk
+---
+Bu iki eğitimin önceki öğreticilerindeki her deney tek bir iş yükünde ve tek bir bellek boyutundaydı. İş yükleri de o öğreticinin algoritmasının üstün geldiği durumu göstermek için seçilmişti. Hawkeye'ın 1800 yerine 1210 hatası ya da LeCaR'ın 810 hatası bu yüzden yalnız o koşulda geçerlidir. Bu öğreticide aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir rakibe karşı çalıştıracaksınız.
+
+## Güçlü rakip: SIEVE
+
+Rakip olarak öğrenmesiz ve çok basit bir algoritma alınır: Zhang ve arkadaşlarının SIEVE'i (2024).[1] Makalenin 1. algoritmasına göre:
+
+- Sayfalar tek bir FIFO kuyruğundadır: yeni sayfa hep **başa** girer, en eski sayfa **kuyruk ucundadır**. Her sayfanın bir "ziyaret edildi" biti vardır.
+- İsabette yalnız bit 1 olur; sayfa yerinden oynamaz.
+- Iskada **ibre** kuyruk ucundan başa doğru yürür. Biti 1 olan sayfanın bitini sıfırlayıp geçer, biti 0 olan ilk sayfayı çıkarır. İbre başı geçerse kuyruk ucuna döner.
+- Çıkarmadan sonra ibre kaldığı yerden sürer; bir sonraki ıskada oradan devam eder.
+
+Makaleye göre Saat, ikinci şans ve FIFO-Reinsertion aynı algoritmadır. Asıl fark, tutulan sayfanın nereye konduğudur: FIFO-Reinsertion onu kuyruğun başına taşır, SIEVE yerinde bırakır. FIFO-Reinsertion'ın ibresi de kuyruk ucunda kalır, SIEVE'inki zamanla başa doğru ilerler. Makale bunu "tembel terfi ve hızlı düşürme" diye adlandırır: yeni girenler ibreyle çabuk sınanır, popüler eski sayfalar yerinde korunur.
+
+## İbrenin döngüsünü yazın
+
+`sieve()`'de `queue[0]` kuyruk ucu (en eski), `queue[-1]` baştır (en yeni). `i` ibrenin yeridir. Eksik olan, ibrenin biti 1 olan sayfaları geçtiği döngü:
+
+```python
+while visited[queue[i]] == 1:
+    visited[queue[i]] = 0
+    i = i + 1 if i + 1 < len(queue) else 0
+```
+
+`ornekler.py` üç iş yükünü birkaç bellek boyutunda çalıştırır:
+
+- **Döngü ve akış:** Hawkeye öğreticisindeki yük, 200 tur.
+- **İki evre:** [Sayfa değiştirme algoritmaları](/bilgisayar-bilimleri/sayfa-degistirme) eğitimindeki [LeCaR öğreticisinin](/bilgisayar-bilimleri/sayfa-degistirme/ogretici/lecar) yükü.
+- **Zipf:** 500 sayfa; birkaç sayfa çok sık, çoğu seyrek istenir. Makaleye göre web önbelleği yükleri genellikle böyle bir dağılım izler; önceki çalışmalarda ölçülen üsler 0,55 ile 1,5 arasındadır (§2). Burada üs 0,8.
+
+:::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+sieve() işlevinde ibrenin döngüsünü yazın: ibre biti 1 olan sayfanın üstündeyken bitini sıfırlasın ve başa doğru ilerlesin; başı geçerse kuyruk ucuna dönsün.
+```python sayfa.py
+from collections import OrderedDict, deque
+import math, random
+
+
+def sieve(refs, c):
+    queue, visited, hand, faults = ([], {}, None, 0)
+    for x in refs:
+        if x in visited:
+            visited[x] = 1
+            continue
+        faults += 1
+        if len(queue) == c:
+            i = 0 if hand is None else hand
+            # TODO: ibre biti 1 olan sayfanın üstündeyken bitini sıfırlasın ve başa doğru bir ilerlesin;
+            # kuyruğun başını geçerse kuyruk ucuna (0) dönsün
+            del visited[queue.pop(i)]
+            hand = i if i < len(queue) else None
+        queue.append(x)
+        visited[x] = 0
+    return faults
+
+
+def lru(refs, frames):
+    cache, faults = (OrderedDict(), 0)
+    for p in refs:
+        if p in cache:
+            cache.move_to_end(p)
+            continue
+        faults += 1
+        if len(cache) == frames:
+            cache.popitem(last=False)
+        cache[p] = True
+    return faults
+
+
+def opt(refs, frames):
+    cache, faults = (set(), 0)
+    for i, p in enumerate(refs):
+        if p in cache:
+            continue
+        faults += 1
+        if len(cache) == frames:
+
+            def next_use(q):
+                for j in range(i + 1, len(refs)):
+                    if refs[j] == q:
+                        return j
+                return math.inf
+            cache.discard(max(sorted(cache), key=next_use))
+        cache.add(p)
+    return faults
+
+
+def arc(refs, c):
+    T1, T2, B1, B2 = (OrderedDict(), OrderedDict(), OrderedDict(), OrderedDict())
+    p, faults = (0.0, 0)
+
+    def replace(x):
+        nonlocal T1, T2
+        if T1 and (len(T1) > p or (x in B2 and len(T1) == p)):
+            y, _ = T1.popitem(last=False)
+            B1[y] = True
+        else:
+            y, _ = T2.popitem(last=False)
+            B2[y] = True
+    for x in refs:
+        if x in T1 or x in T2:
+            (T1 if x in T1 else T2).pop(x)
+            T2[x] = True
+            continue
+        faults += 1
+        if x in B1:
+            p = min(p + (1 if len(B1) >= len(B2) else len(B2) / len(B1)), c)
+            replace(x)
+            B1.pop(x)
+            T2[x] = True
+        elif x in B2:
+            p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
+            replace(x)
+            B2.pop(x)
+            T2[x] = True
+        else:
+            if len(T1) + len(B1) == c:
+                if len(T1) < c:
+                    B1.popitem(last=False)
+                    replace(x)
+                else:
+                    T1.popitem(last=False)
+            elif len(T1) + len(B1) < c:
+                total = len(T1) + len(T2) + len(B1) + len(B2)
+                if total >= c:
+                    if total == 2 * c:
+                        B2.popitem(last=False)
+                    replace(x)
+            T1[x] = True
+    return faults
+
+
+def lecar(refs, n, lam=0.45, seed=1, trace=None):
+    rng = random.Random(seed)
+    d = 0.005 ** (1 / n)
+    w = {'lru': 0.5, 'lfu': 0.5}
+    cache = OrderedDict()
+    hist = {'lru': OrderedDict(), 'lfu': OrderedDict()}
+    cap, faults = (max(1, n // 2), 0)
+    for t, q in enumerate(refs):
+        if q in cache:
+            cache[q] += 1
+            cache.move_to_end(q)
+        else:
+            faults += 1
+            freq = 0
+            for name, other in (('lru', 'lfu'), ('lfu', 'lru')):
+                if q in hist[name]:
+                    when, freq = hist[name].pop(q)
+                    r = d ** (t - when)
+                    w[other] *= math.exp(lam * r)
+                    w['lru'], w['lfu'] = (w['lru'] / (w['lru'] + w['lfu']), w['lfu'] / (w['lru'] + w['lfu']))
+                    break
+            if len(cache) == n:
+                action = 'lru' if rng.random() < w['lru'] else 'lfu'
+                if action == 'lru':
+                    victim = next(iter(cache))
+                else:
+                    victim = min(cache, key=lambda k: cache[k])
+                if len(hist[action]) >= cap:
+                    hist[action].popitem(last=False)
+                hist[action][victim] = (t, cache.pop(victim))
+            cache[q] = freq + 1
+        if trace is not None:
+            trace.append(w['lru'])
+    return faults
+
+
+def hawkeye(refs, pcs, c, trace=None):
+    W = 8 * c
+    occ = deque()
+    last = {}
+    counter = {}
+    cache = OrderedDict()
+    faults = 0
+    for t, (x, pc) in enumerate(zip(refs, pcs)):
+        occ.append(0)
+        if len(occ) > W:
+            occ.popleft()
+        if x in last:
+            t0, pc0 = last[x]
+            start = len(occ) - 1 - (t - t0)
+            if start >= 0:
+                if all((occ[j] < c for j in range(start, len(occ) - 1))):
+                    for j in range(start, len(occ) - 1):
+                        occ[j] += 1
+                    counter[pc0] = min(7, counter.get(pc0, 4) + 1)
+                else:
+                    counter[pc0] = max(0, counter.get(pc0, 4) - 1)
+        last[x] = (t, pc)
+        friendly = counter.get(pc, 4) >= 4
+        if x in cache:
+            cache[x] = [0 if friendly else 7, pc]
+        else:
+            faults += 1
+            if len(cache) == c:
+                victim = next((k for k, v in cache.items() if v[0] == 7), None)
+                if victim is None:
+                    victim = max(cache, key=lambda k: cache[k][0])
+                    vpc = cache[victim][1]
+                    counter[vpc] = max(0, counter.get(vpc, 4) - 1)
+                del cache[victim]
+            if friendly:
+                for v in cache.values():
+                    if v[0] < 6:
+                        v[0] += 1
+            cache[x] = [0 if friendly else 7, pc]
+        if trace is not None:
+            trace.append(dict(counter))
+    return faults
+```
+```python ornekler.py
+import bisect, random
+from sayfa import lru, arc, sieve, lecar, hawkeye, opt
+
+
+def tablo(ad, refs, boyutlar, kurallar):
+    print(ad)
+    for c in boyutlar:
+        satir = ", ".join(f"{isim} {f(refs, c)}" for isim, f in kurallar)
+        print(f"  {c:>3} çerçeve: {satir}")
+
+
+# 1. Döngü ve akış (Hawkeye öğreticisindeki yük, 200 tur)
+refs, pcs, new = [], [], 1000
+for i in range(200):
+    refs.append(i % 6 + 1); pcs.append(1)
+    for _ in range(2):
+        refs.append(new); pcs.append(2); new += 1
+tablo("Döngü ve akış", refs, (4, 8, 16, 18),
+      [("LRU", lru), ("SIEVE", sieve), ("Hawkeye", lambda r, c: hawkeye(r, pcs, c)), ("OPT", opt)])
+
+# 2. İki evre (önceki eğitimdeki LeCaR öğreticisinin yükü)
+hot = list(range(1, 7))
+refs, new = hot * 3, 10000
+for i in range(60 * 6):
+    refs += [hot[i % 6], new]; new += 1
+for w in range(30):
+    refs += [50000 + w * 8 + j for j in range(8)] * 4
+tablo("İki evre", refs, (10, 20, 40),
+      [("LRU", lru), ("ARC", arc), ("SIEVE", sieve), ("LeCaR", lecar)])
+
+# 3. Zipf: 500 sayfa, az sayıda sayfa çok sık istenir
+rng = random.Random(1)
+cum, s = [], 0.0
+for i in range(1, 501):
+    s += 1 / i ** 0.8
+    cum.append(s)
+refs = [bisect.bisect_left(cum, rng.random() * s) + 1 for _ in range(3000)]
+tablo("Zipf", refs, (10, 50, 100),
+      [("LRU", lru), ("ARC", arc), ("SIEVE", sieve), ("LeCaR", lecar)])
+```
+```expect
+Döngü ve akış
+    4 çerçeve: LRU 600, SIEVE 600, Hawkeye 554, OPT 502
+    8 çerçeve: LRU 600, SIEVE 600, Hawkeye 410, OPT 406
+   16 çerçeve: LRU 600, SIEVE 600, Hawkeye 408, OPT 406
+   18 çerçeve: LRU 406, SIEVE 406, Hawkeye 406, OPT 406
+İki evre
+   10 çerçeve: LRU 961, ARC 613, SIEVE 1326, LeCaR 810
+   20 çerçeve: LRU 606, ARC 613, SIEVE 1302, LeCaR 628
+   40 çerçeve: LRU 606, ARC 613, SIEVE 1230, LeCaR 620
+Zipf
+   10 çerçeve: LRU 2647, ARC 2351, SIEVE 2330, LeCaR 2624
+   50 çerçeve: LRU 1956, ARC 1741, SIEVE 1726, LeCaR 1860
+  100 çerçeve: LRU 1556, ARC 1364, SIEVE 1369, LeCaR 1354
+```
+:::
+
+## Ne gördünüz
+
+**Bellek boyutu.** Döngü ve akışta Hawkeye 8 ve 16 çerçevede OPT'ye birkaç hata kalacak kadar yaklaşır; LRU ve SIEVE 600'de kalır. 18 çerçevede ise hepsi 406 hata yapar: döngü ile araya giren sayfalar birlikte sığar ve öğrenecek bir şey kalmaz. 4 çerçevede döngü bile sığmaz; Hawkeye'ın kazancı küçülür (554'e karşı 600) ve OPT'den uzaklaşır.
+
+**Rakip.** İki evrede 10 çerçevede LeCaR LRU'yu geçer (810'a karşı 961). Ama öğrenmesiz ARC ikisini de geçer: 613. 20 ve 40 çerçevede LRU, LeCaR'dan iyidir. Önceki eğitimdeki LeCaR öğreticisinin "LRU'dan da LFU'dan da az" sonucu doğrudur. Yine de rakip ARC olunca ya da bellek büyüyünce sonuç tersine döner.
+
+**İş yükü.** SIEVE, Zipf'te 10 ve 50 çerçevede en az hatayı yapar, öteki iki yükte ise en çok. 100 çerçevede LeCaR, ARC ve SIEVE arasındaki fark yaklaşık %1'dir (1354, 1364, 1369). Hiçbiri üç yükte birden en iyi değildir.
+
+## Makalelerde aynı desen
+
+SIEVE makalesi kendi sınırlarını da yazar:[1]
+
+- **Boyut:** Öğrenilmiş LRB ile karşılaştırmada, LRB küçük önbellekte (izin %1 ve %2'si) daha iyidir, SIEVE büyük boyutlarda (§7.1). Yazarların tahmini: büyük önbellekte nesnelerin çoğunun az isteği vardır ve öğrenilmiş model için yeterli özellik birikmez.
+- **İş yükü:** SIEVE taramaya dayanıklı değildir. Taramaların sık görüldüğü blok önbelleği yüklerinde ıska oranı kimi zaman LRU'dan yüksektir (§7.2). Yukarıdaki iki evre ve döngü yüklerinde gördüğünüz budur.
+- **Ortalama:** 7 kaynaktan 1559 izde, FIFO'ya göre ortalama ıska oranı azalması SIEVE için 0,1883, ARC için 0,1798, LIRS için 0,1774'tür. Makalenin makine öğrenmesi kullanan algoritmalar arasında saydığı CACHEUS için 0,1718, LHD için 0,1551'dir (Şekil 1).
+
+Bu sayılar da SIEVE'in kendi yazarlarının ölçümüdür. Başka bir makalenin kendi yöntemi için verdiği sayılar gibi, hangi izlerde ve hangi boyutlarda alındığıyla birlikte okunmalıdır.
+
+## Bir karşılaştırmayı okurken
+
+- **Hangi bellek boyutları?** Tek bir boyut yetmez. Kazancın kapandığı boyut da gösterilmeli.
+- **Rakip kim?** LRU'ya karşı kazanç tek başına yeterli değildir. ARC, LIRS ya da SIEVE gibi güçlü öğrenmesiz rakipler de karşılaştırmada olmalı.
+- **Hangi iş yükleri?** Taramalı ve döngülü blok yükleri ile Zipf'e benzer web yükleri farklı algoritmaları öne çıkarır.
+- **Rastgelelik var mı?** LeCaR gibi rastgele seçen bir algoritmanın sonucu tohuma göre değişir; tek çalıştırma yetmez.
+- **Bedeli ne?** Tahminin süresi ve belleği hata sayısında görünmez.
+
+## Deneyin
+
+- İki evre tablosunda LeCaR'ı başka bir tohumla çalıştırın: `("LeCaR", lecar)` yerine `("LeCaR", lambda r, c: lecar(r, c, seed=2))` yazın. 10 çerçevede sonuç ARC'a yaklaşıyor mu?
+- Zipf'te `0.8` üssünü `1.0` yapın: az sayıda sayfa daha da sık istenir. Sıralama değişiyor mu?
+
+## Ne öğrendiniz
+
+- Bir algoritmanın kazancı bellek boyutuna bağlıdır; bellek yeterince büyüyünce kurallar arasındaki fark kapanır.
+- LRU'ya karşı görülen kazanç, güçlü bir öğrenmesiz rakip karşısında küçülebilir ya da tersine dönebilir.
+- Hiçbir algoritma her iş yükünde en iyi değildir; bir karşılaştırma boyutlarıyla, rakipleriyle ve iş yükleriyle birlikte okunur.
+
+## Kaynaklar
+
+- [1] Zhang, Y., Yang, J., Yue, Y., Vigfusson, Y., Rashmi, K. V., "SIEVE is Simpler than LRU: an Efficient Turn-Key Eviction Algorithm for Web Caches", USENIX NSDI '24, §2, Algoritma 1, §3.1, Şekil 1, §7.1–7.2.

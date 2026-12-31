@@ -3,7 +3,7 @@ title: Kazanç neye bağlı? Bellek boyutu ve rakip
 summary: Aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir öğrenmesiz rakibe karşı çalıştırın; tek bir sayının neden yanılttığını görün.
 time: 30 dk
 ---
-Bu iki eğitimin önceki öğreticilerindeki her deney tek bir iş yükünde ve tek bir bellek boyutundaydı. İş yükleri de o öğreticinin algoritmasının üstün geldiği durumu göstermek için seçilmişti. Hawkeye'ın 1800 yerine 1210 hatası ya da LeCaR'ın 810 hatası bu yüzden yalnız o koşulda geçerlidir. Bu öğreticide aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir rakibe karşı çalıştıracaksınız.
+Bu iki eğitimin önceki öğreticilerindeki her deney tek bir iş yükünde ve tek bir bellek boyutundaydı. İş yükleri de o öğreticinin algoritmasının üstün geldiği durumu göstermek için seçilmişti. Hawkeye'ın 1800 yerine 1212 hatası ya da LeCaR'ın 810 hatası bu yüzden yalnız o koşulda geçerlidir. Bu öğreticide aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir rakibe karşı çalıştıracaksınız.
 
 ## Güçlü rakip: SIEVE
 
@@ -18,17 +18,11 @@ Makaleye göre Saat, ikinci şans ve FIFO-Reinsertion aynı algoritmadır. Asıl
 
 ## İbrenin döngüsünü yazın
 
-`sieve()`'de `queue[0]` kuyruk ucu (en eski), `queue[-1]` baştır (en yeni). `i` ibrenin yeridir. Eksik olan, ibrenin biti 1 olan sayfaları geçtiği döngü:
-
-```python
-while visited[queue[i]] == 1:
-    visited[queue[i]] = 0
-    i = i + 1 if i + 1 < len(queue) else 0
-```
+`sieve()`'de `queue[0]` kuyruk ucu (en eski), `queue[-1]` baştır (en yeni). `i` ibrenin yeridir. Eksik olan döngü: `visited[queue[i]]` biti `1` olduğu sürece o biti `0` yapın ve `i`'yi başa doğru bir ilerletin; `len(queue) - 1`'i geçerse kuyruk ucuna (`0`) döndürün.
 
 `ornekler.py` üç iş yükünü birkaç bellek boyutunda çalıştırır:
 
-- **Döngü ve akış:** Hawkeye öğreticisindeki yük, 200 tur.
+- **Döngü ve akış:** altı sayfalık döngü ve araya giren tek seferlik sayfalar, 200 tur.
 - **İki evre:** [Sayfa değiştirme algoritmaları](/bilgisayar-bilimleri/sayfa-degistirme) eğitimindeki [LeCaR öğreticisinin](/bilgisayar-bilimleri/sayfa-degistirme/ogretici/lecar) yükü.
 - **Zipf:** 500 sayfa; birkaç sayfa çok sık, çoğu seyrek istenir. Makaleye göre web önbelleği yükleri genellikle böyle bir dağılım izler; önceki çalışmalarda ölçülen üsler 0,55 ile 1,5 arasındadır (§2). Burada üs 0,8.
 

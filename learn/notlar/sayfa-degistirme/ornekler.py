@@ -1,28 +1,25 @@
-"""Öğreticilerin başvuru dizileri ve beklenen çıktıları. Çalıştırın: python3 ornekler.py
+"""Dokuz öğreticinin başvuru dizileri ve beklenen çıktıları. Çalıştırın: python3 ornekler.py
 
-Çıktı, learn'deki alıştırmaların ```expect bloklarına girecek olan metindir. sayfa.py ile aynı klasörde durur.
+Çıktı, learn'deki alıştırmaların ```expect bloklarına giren sonuçları üretir. sayfa.py ile aynı klasörde durur.
 """
-from sayfa import fifo, lru, lfu, opt, clock, arc, lecar
+import bisect, random
+from sayfa import fifo, lru, lfu, opt, clock, arc, lecar, sieve, hawkeye, marker, next_arrivals, linux2q
 
-# Öğretici 1-2: Belady anomalisini gösteren klasik dizi
+# Eğitim 1, Öğretici 1-2: Belady anomalisini gösteren klasik dizi
 BELADY = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 
-# Öğretici 3: Saat'in FIFO'dan iyi, LRU kadar iyi olduğu kısa bir dizi (3 çerçeve)
+# Eğitim 1, Öğretici 3: Saat'in FIFO'dan iyi, LRU kadar iyi olduğu kısa bir dizi (3 çerçeve)
 SAAT = [1, 1, 2, 3, 4, 2, 1, 2]
 
-# Öğretici 4: dört sayfalık sıcak bir küme, arada bir kez okunan 12 sayfalık tarama (6 çerçeve)
-SICAK = [1, 2, 3, 4]
-TARAMA = SICAK * 3 + list(range(100, 112)) + SICAK * 3
+# Eğitim 1, Öğretici 4: B1 ve B2 isabetleriyle p'yi 0 -> 6 -> 1 oynatan üç evreli ARC yükü (6 çerçeve)
+ARC_HOT = [40, 41, 42, 43]
+ARC_ISYUKU = [1, 2, 3, 4] * 3 + list(range(20, 26)) * 3 + list(range(30, 36)) * 3 + ARC_HOT * 3
+for _s in range(1, 6):
+    ARC_ISYUKU += list(range(_s * 100, _s * 100 + 10)) + ARC_HOT * 3
 
 
 def lecar_isyuku(n=10, h=6, rounds=60, windows=30):
-    """Öğretici 5: önce LFU'ya uygun, sonra LRU'ya uygun iki evre.
-
-    Evre 1: h sık sayfa, her birinin arasında bir kez okunan bir sayfa; sık sayfa 2h başvuruda bir döner,
-    2h > n olduğu için LRU onu dönmeden çıkarır, LFU tutar.
-    Evre 2: n - 2 sayfalık pencere dört kez okunur, sonra yenisine geçilir; LFU eski sık sayfaları tutup
-    pencereye yer bırakmaz, LRU pencereyi tutar.
-    """
+    """Eğitim 1, Öğretici 5: önce LFU'ya uygun, sonra LRU'ya uygun iki evre."""
     hot = list(range(1, h + 1))
     p1, nxt = hot * 3, 10000
     for i in range(rounds * h):
@@ -34,20 +31,84 @@ def lecar_isyuku(n=10, h=6, rounds=60, windows=30):
     return p1, p2
 
 
+def hawkeye_isyuku(rounds=600):
+    """Eğitim 2, Öğretici 1: komut 1 sığan 6 sayfalık döngü, komut 2 sığmayan 16 sayfalık döngü (8 çerçeve)."""
+    refs, pcs = [], []
+    for i in range(rounds):
+        refs.append(i % 6 + 1)
+        pcs.append(1)
+        for k in range(2):
+            refs.append(100 + (2 * i + k) % 16)
+            pcs.append(2)
+    return refs, pcs
+
+
+def tablo(ad, refs, boyutlar, kurallar):
+    print(ad)
+    for c in boyutlar:
+        satir = ", ".join(f"{isim} {f(refs, c)}" for isim, f in kurallar)
+        print(f"  {c:>3} çerçeve: {satir}")
+
+
 if __name__ == "__main__":
-    print("Öğretici 1: FIFO")
+    print("Eğitim 1 — Öğretici 1: FIFO")
     for f in (3, 4):
         print(f"{f} çerçeve: {fifo(BELADY, f)} hata")
-    print("\nÖğretici 2: OPT ve LRU")
+
+    print("\nEğitim 1 — Öğretici 2: OPT ve LRU")
     for f in (3, 4):
         print(f"{f} çerçeve: OPT {opt(BELADY, f)}, LRU {lru(BELADY, f)}")
-    print("\nÖğretici 3: Saat")
+
+    print("\nEğitim 1 — Öğretici 3: Saat")
     print(f"FIFO {fifo(SAAT, 3)}, Saat {clock(SAAT, 3)}, LRU {lru(SAAT, 3)}")
-    print("\nÖğretici 4: ARC ve tarama")
-    print(f"LRU {lru(TARAMA, 6)}, ARC {arc(TARAMA, 6)}, OPT {opt(TARAMA, 6)}")
-    print("\nÖğretici 5: LeCaR")
+
+    print("\nEğitim 1 — Öğretici 4: ARC ve uyarlama")
+    print(f"LRU {lru(ARC_ISYUKU, 6)}, ARC {arc(ARC_ISYUKU, 6)}, OPT {opt(ARC_ISYUKU, 6)}")
+
+    print("\nEğitim 1 — Öğretici 5: LeCaR")
     p1, p2 = lecar_isyuku()
     trace = []
     total = lecar(p1 + p2, 10, trace=trace)
     print(f"LRU {lru(p1 + p2, 10)}, LFU {lfu(p1 + p2, 10)}, LeCaR {total}")
     print(f"w_lru evre 1 sonunda {trace[len(p1) - 1]:.2f}, evre 2 sonunda {trace[-1]:.2f}")
+
+    print("\nEğitim 2 — Öğretici 1: Hawkeye")
+    hr, hp = hawkeye_isyuku()
+    print(f"LRU {lru(hr, 8)}, Hawkeye {hawkeye(hr, hp, 8)}, OPT {opt(hr, 8)}")
+
+    print("\nEğitim 2 — Öğretici 2: Predictive Marker")
+    refs1 = ["a", "b", "c"] + ["b", "c"] * 200
+    pred1 = next_arrivals(refs1)
+    pred1[0] = 1
+    print(f"Tek yanlış (k=2): OPT {opt(refs1, 2)}, Blind Oracle {marker(refs1, 2, pred1, 'blind')}, Predictive Marker {marker(refs1, 2, pred1, 'predictive')}")
+    refs2, bad = [100, 1, 2, 3, 4], [0, 5000, 4000, 3000, 2000]
+    for r in range(1, 41):
+        refs2.append(100 + r); bad.append(0)
+        for p, pr in [(1, 5000), (2, 4000), (3, 3000), (4, 2000)]:
+            refs2.append(p); bad.append(pr)
+    good = next_arrivals(refs2)
+    print(f"Doğru tahmin (k=5): OPT {opt(refs2, 5)}, Marker {marker(refs2, 5, mode='random')}, Predictive Marker {marker(refs2, 5, good, 'predictive')}")
+    print(f"Kötü tahmin (k=5): OPT {opt(refs2, 5)}, Blind Oracle {marker(refs2, 5, bad, 'blind')}, Predictive Marker {marker(refs2, 5, bad, 'predictive')}")
+
+    print("\nEğitim 2 — Öğretici 3: Linux iki liste")
+    lrefs = list(range(1, 6)) * 4 + list(range(100, 107)) * 30
+    print(f"Evre değişimi: LRU {lru(lrefs, 10)}, Linux {linux2q(lrefs, 10)}")
+
+    print("\nEğitim 2 — Öğretici 4: Kazanç neye bağlı (SIEVE)")
+    srefs, spcs, new = [], [], 1000
+    for i in range(200):
+        srefs.append(i % 6 + 1); spcs.append(1)
+        for _ in range(2):
+            srefs.append(new); spcs.append(2); new += 1
+    tablo("Döngü ve akış", srefs, (4, 8, 16, 18),
+          [("LRU", lru), ("SIEVE", sieve), ("Hawkeye", lambda r, c: hawkeye(r, spcs, c)), ("OPT", opt)])
+    tablo("İki evre", p1 + p2, (10, 20, 40),
+          [("LRU", lru), ("ARC", arc), ("SIEVE", sieve), ("LeCaR", lecar)])
+    rng = random.Random(1)
+    cum, s = [], 0.0
+    for i in range(1, 501):
+        s += 1 / i ** 0.8
+        cum.append(s)
+    zrefs = [bisect.bisect_left(cum, rng.random() * s) + 1 for _ in range(3000)]
+    tablo("Zipf", zrefs, (10, 50, 100),
+          [("LRU", lru), ("ARC", arc), ("SIEVE", sieve), ("LeCaR", lecar)])

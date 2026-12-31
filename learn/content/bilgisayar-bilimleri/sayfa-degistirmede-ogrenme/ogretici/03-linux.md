@@ -27,11 +27,7 @@ Bir kez okunup bırakılan sayfalar etkin olmayan listede kalır ve oradan çık
 
 ## Kuralı yazın
 
-`linux2q()`'da listeler, sayaç ve gölge girdiler hazır. Eksik olan etkinleştirme koşulu:
-
-```python
-if p in shadow and age - shadow.pop(p) <= len(active):
-```
+`linux2q()`'da listeler, sayaç ve gölge girdiler hazır. Eksik olan etkinleştirme koşulu: `p` sayfası `shadow` sözlüğündeyse gölge değerini (`E`) `.pop(p)` ile okuyup silin ve güncel `age` değerinden (`R`) çıkarın. Elde edilen mesafe `len(active)` değerini geçmiyorsa (`<=`) sayfa doğrudan etkin listeye alınır.
 
 İş yükü: önce 1–5 dört kez okunur ve etkin listeye yerleşir; sonra yedi yeni sayfa 30 tur döner. Önbellek 10 çerçeve; etkin liste en çok 5.
 

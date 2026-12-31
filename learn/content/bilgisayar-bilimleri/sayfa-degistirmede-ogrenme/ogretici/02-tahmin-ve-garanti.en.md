@@ -33,14 +33,12 @@ When predictions keep failing within one chain, the algorithm falls back to rand
 
 ## Write the choice
 
-In `marker()`, phases, marks and chains are ready. The choice of the page to evict is missing. For now it picks from the whole cache, like Blind Oracle. Write:
+In `marker()`, phases, marks and chains are ready. What is missing is choosing the page `e` to evict (for now it picks from the whole cache like Blind Oracle):
 
-```python
-if chain_len[c_id] <= Hk:
-    e = max(unmarked, key=lambda q: pred[q])
-else:
-    e = rng.choice(unmarked)
-```
+- If the chain length `chain_len[c_id]` is at most `Hk` (`<=`), pick the page in `unmarked` with the largest prediction `pred[q]` (`max` with `key`).
+- Otherwise, pick a random page from `unmarked` (`rng.choice`).
+
+`ornekler.py` tests three cases at once: the classic single wrong prediction (`k = 2`), perfect predictions (`k = 5`, consistency) and adversarial predictions (`k = 5`, falling back to randomness once the chain passes `H_k`).
 
 :::terminal data-title="Predictive Marker" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In marker(), write Predictive Marker's choice: while the chain is no longer than H_k evict the unmarked page predicted furthest, after that a random unmarked page.
@@ -119,20 +117,34 @@ def next_arrivals(refs):
 ```python ornekler.py
 from sayfa import opt, marker, next_arrivals
 
-# k = 2; a and b are in the cache, c arrives; then b and c in turn, 200 times.
-refs = ["a", "b", "c"] + ["b", "c"] * 200
-pred = next_arrivals(refs)          # correct predictions
-pred[0] = 1                         # a single wrong one: "a comes back at once"
-print(f"OPT {opt(refs, 2)}, Blind Oracle {marker(refs, 2, pred, 'blind')}, Predictive Marker {marker(refs, 2, pred, 'predictive')}")
+# 1. k = 2; a single wrong prediction: "a comes back at once"
+refs1 = ["a", "b", "c"] + ["b", "c"] * 200
+pred1 = next_arrivals(refs1)
+pred1[0] = 1
+print(f"One wrong (k=2): OPT {opt(refs1, 2)}, Blind Oracle {marker(refs1, 2, pred1, 'blind')}, Predictive Marker {marker(refs1, 2, pred1, 'predictive')}")
+
+# 2-3. k = 5; 40 phases: one clean page and 1..4 in each phase
+refs2, bad = [100, 1, 2, 3, 4], [0, 5000, 4000, 3000, 2000]
+for r in range(1, 41):
+    refs2.append(100 + r); bad.append(0)
+    for p, pr in [(1, 5000), (2, 4000), (3, 3000), (4, 2000)]:
+        refs2.append(p); bad.append(pr)
+good = next_arrivals(refs2)
+print(f"Good predictions (k=5): OPT {opt(refs2, 5)}, Marker {marker(refs2, 5, mode='random')}, Predictive Marker {marker(refs2, 5, good, 'predictive')}")
+print(f"Bad predictions (k=5): OPT {opt(refs2, 5)}, Blind Oracle {marker(refs2, 5, bad, 'blind')}, Predictive Marker {marker(refs2, 5, bad, 'predictive')}")
 ```
 ```expect
-OPT 3, Blind Oracle 403, Predictive Marker 4
+One wrong (k=2): OPT 3, Blind Oracle 403, Predictive Marker 4
+Good predictions (k=5): OPT 45, Marker 93, Predictive Marker 45
+Bad predictions (k=5): OPT 45, Blind Oracle 202, Predictive Marker 156
 ```
 :::
 
 ## What you saw
 
-A single wrong prediction makes Blind Oracle fault 403 times; OPT faults 3 times, Predictive Marker 4. A marked page is not evicted in its phase, and a long chain falls back to randomness; together they keep a from staying forever.
+- **One wrong prediction (`k = 2`):** Blind Oracle makes 403 faults, while OPT makes 3 and Predictive Marker 4. Keeping marked pages in the cache prevents `a` from staying forever.
+- **Good predictions (`k = 5`):** With exact predictions, Predictive Marker matches OPT (45 faults), whereas random Marker makes 93.
+- **Bad predictions (`k = 5`):** Without the `H_5 ≈ 2.28` cutoff, always following the prediction among unmarked pages makes 205 faults. Falling back to randomness pulls it down to 156.
 
 ## The proven bounds
 

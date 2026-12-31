@@ -20,14 +20,12 @@ Makaleye göre aynı komuttan gelen yüklemeler OPT altında büyük ölçüde a
 
 ## Eğitimi yazın
 
-`hawkeye()`'da OPTgen ve değiştirme hazır. Eksik olan, OPTgen'in kararıyla sayacı eğitmek:
+`hawkeye()`'da OPTgen ve değiştirme hazır. Eksik olan, OPTgen'in kararıyla `counter` sözlüğündeki 3 bitlik sayacı eğitmektir. `pc0`, sayfayı en son isteyen komuttur; sözlükte yoksa başlangıç değeri `4` alınır:
 
-1. OPT isabeti: `counter[pc0] = min(7, counter.get(pc0, 4) + 1)`
-2. OPT ıskası: `counter[pc0] = max(0, counter.get(pc0, 4) - 1)`
+1. **OPT isabeti:** `pc0`'ın sayacını `1` artırın; üst sınır `7`.
+2. **OPT ıskası:** `pc0`'ın sayacını `1` azaltın; alt sınır `0`.
 
-`pc0`, sayfayı en son isteyen komut.
-
-İş yükü: komut 1 altı sayfalık bir döngüyü okur; her okumasının ardından komut 2 bir daha hiç okunmayacak iki sayfa getirir. Önbellek 8 çerçeve.
+İş yükü: komut 1 altı sayfalık bir döngüyü okur; her okumasının ardından komut 2 önbelleğe sığmayan on altı sayfalık bir döngüden iki sayfa getirir. Önbellek 8 çerçeve.
 
 :::terminal data-title="Hawkeye" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 hawkeye() işlevinde öngörücünün eğitimini yazın: OPTgen bir isabet bulunca son komutun sayacını bir artırın, ıska bulunca bir azaltın.
@@ -113,18 +111,17 @@ def hawkeye(refs, pcs, c, trace=None):
 ```python ornekler.py
 from sayfa import lru, opt, hawkeye
 
-refs, pcs, new = [], [], 1000
+refs, pcs = [], []
 for i in range(600):
     refs.append(i % 6 + 1)          # komut 1: altı sayfalık bir döngü
     pcs.append(1)
-    for _ in range(2):
-        refs.append(new)            # komut 2: bir daha okunmayan sayfalar
+    for k in range(2):
+        refs.append(100 + (2 * i + k) % 16)  # komut 2: sığmayan on altı sayfalık döngü
         pcs.append(2)
-        new += 1
 print(f"LRU {lru(refs, 8)}, Hawkeye {hawkeye(refs, pcs, 8)}, OPT {opt(refs, 8)}")
 ```
 ```expect
-LRU 1800, Hawkeye 1210, OPT 1206
+LRU 1800, Hawkeye 1212, OPT 1127
 ```
 :::
 
@@ -134,13 +131,15 @@ LRU 1800, Hawkeye 1210, OPT 1206
 |---|---|
 | LRU | 1800 |
 | ARC | 1800 |
-| Hawkeye (eğitimsiz) | 1798 |
-| Hawkeye | 1210 |
-| OPT | 1206 |
+| Hawkeye (eğitimsiz) | 1793 |
+| Hawkeye (yalnız OPT isabeti) | 1332 |
+| Hawkeye | 1212 |
+| OPT | 1127 |
 
-- Döngünün sayfası 18 başvuruda bir döner; 8 çerçevelik LRU onu dönmeden çıkarır. Bu iş yükünde ARC de aynı durumdadır.
-- Eğitimsiz Hawkeye her şeyi dost sayar ve LRU gibi davranır.
-- Eğitilince komut 2'nin sayacı düşer, sayfaları 7 yaşıyla girip hemen çıkar; döngü önbellekte kalır. Hawkeye OPT'ye 4 hata kalacak kadar yaklaşır.
+- Döngü ve araya giren sayfalar birlikte 8 çerçeveye sığmadığı için LRU ve ARC her başvuruda hata yapar (1800).
+- OPTgen eğitimi olmadan yalnız çıkarma sırasındaki azaltma çalışır; iki komutun da sayacı 0'a (düşman / RRIP 7) iner ve Hawkeye onları ayırt edemez (1793 hata).
+- Yalnız OPT isabeti yazılırsa komut 2'nin sığmayan döngüsü ıska eğitimi almaz (1332 hata).
+- İki dal birlikte yazılınca komut 1 OPT isabetleri alıp dost kalır (sayaç 7), komut 2'nin sayfaları OPT ıskalarıyla düşman olur (sayaç 0); Hawkeye 1212 hataya iner. OPT ikinci döngünün bir bölümünü de tutarak 1127 hata yapar.
 
 Makalenin kendi sonuçları SPEC2006 üzerindedir: tek çekirdekte LRU'ya göre ıska %17,0 azalır ve %8,4 hızlanma elde edilir. OPTgen, OPT'nin geçmiş kararlarını %99 doğrulukla kurar; öngörücü OPT'nin gelecek kararlarını %81 doğrulukla tahmin eder.
 

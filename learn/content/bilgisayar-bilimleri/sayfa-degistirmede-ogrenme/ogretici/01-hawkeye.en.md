@@ -21,14 +21,12 @@ According to the paper, loads from the same instruction largely behave the same 
 
 ## Write the training
 
-In `hawkeye()`, OPTgen and replacement are ready. What is missing is training the counter with OPTgen's decision:
+In `hawkeye()`, OPTgen and replacement are ready. What is missing is training the 3-bit counter in `counter` with OPTgen's decision. `pc0` is the instruction that last requested the page; if it is not yet in the dictionary, start from `4`:
 
-1. An OPT hit: `counter[pc0] = min(7, counter.get(pc0, 4) + 1)`
-2. An OPT miss: `counter[pc0] = max(0, counter.get(pc0, 4) - 1)`
+1. **OPT hit:** raise `pc0`'s counter by `1`, capped at `7`.
+2. **OPT miss:** lower `pc0`'s counter by `1`, floored at `0`.
 
-`pc0` is the instruction that last requested the page.
-
-The workload: instruction 1 reads a loop over six pages; between its reads, instruction 2 brings two pages that are never read again. The cache has 8 frames.
+The workload: instruction 1 reads a loop over six pages; after each read, instruction 2 brings two pages from a sixteen-page loop that does not fit in the cache. The cache has 8 frames.
 
 :::terminal data-title="Hawkeye" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In hawkeye(), write the predictor's training: when OPTgen finds a hit raise the last instruction's counter by one, when it finds a miss lower it by one.
@@ -114,18 +112,17 @@ def hawkeye(refs, pcs, c, trace=None):
 ```python ornekler.py
 from sayfa import lru, opt, hawkeye
 
-refs, pcs, new = [], [], 1000
+refs, pcs = [], []
 for i in range(600):
     refs.append(i % 6 + 1)          # instruction 1: a loop over six pages
     pcs.append(1)
-    for _ in range(2):
-        refs.append(new)            # instruction 2: pages never read again
+    for k in range(2):
+        refs.append(100 + (2 * i + k) % 16)  # instruction 2: a sixteen-page loop that does not fit
         pcs.append(2)
-        new += 1
 print(f"LRU {lru(refs, 8)}, Hawkeye {hawkeye(refs, pcs, 8)}, OPT {opt(refs, 8)}")
 ```
 ```expect
-LRU 1800, Hawkeye 1210, OPT 1206
+LRU 1800, Hawkeye 1212, OPT 1127
 ```
 :::
 
@@ -135,13 +132,15 @@ LRU 1800, Hawkeye 1210, OPT 1206
 |---|---|
 | LRU | 1800 |
 | ARC | 1800 |
-| Hawkeye (untrained) | 1798 |
-| Hawkeye | 1210 |
-| OPT | 1206 |
+| Hawkeye (untrained) | 1793 |
+| Hawkeye (OPT hit only) | 1332 |
+| Hawkeye | 1212 |
+| OPT | 1127 |
 
-- A loop page comes back every 18 references; an 8-frame LRU evicts it before it returns. On this workload ARC is in the same position.
-- Untrained Hawkeye calls everything friendly and behaves like LRU.
-- Once trained, instruction 2's counter falls, its pages enter with age 7 and leave at once; the loop stays in the cache. Hawkeye gets within 4 faults of OPT.
+- Because the loop and the intervening pages do not fit together in 8 frames, LRU and ARC fault on every reference (1800).
+- Without OPTgen training, only the eviction-time decrement runs; both instructions' counters drop to 0 (averse / RRIP 7), so Hawkeye cannot tell them apart (1793 faults).
+- With only the OPT-hit branch written, instruction 2's oversized loop never receives miss training (1332 faults).
+- With both branches written, instruction 1 gets OPT hits and stays friendly (counter 7), while instruction 2's pages get OPT misses and turn averse (counter 0); Hawkeye drops to 1212 faults. OPT keeps part of the second loop as well and makes 1127 faults.
 
 The paper's own results are on SPEC2006: on a single core, misses fall by 17.0% against LRU, with an 8.4% speedup. OPTgen rebuilds OPT's past decisions with 99% accuracy; the predictor guesses OPT's future decisions with 81% accuracy.
 

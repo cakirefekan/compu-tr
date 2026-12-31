@@ -32,14 +32,12 @@ Tahminler bir zincirde art arda yanılınca algoritma rastgeleliğe döner. Böy
 
 ## Seçimi yazın
 
-`marker()`'da evreler, işaretler ve zincirler hazır. Eksik olan çıkarılacak sayfanın seçimi. Şimdilik Blind Oracle gibi bütün önbellekten seçiyor. Şöyle yazın:
+`marker()`'da evreler, işaretler ve zincirler hazır. Eksik olan, çıkarılacak sayfa `e`'nin seçimi (şimdilik Blind Oracle gibi bütün önbellekten seçiyor):
 
-```python
-if chain_len[c_id] <= Hk:
-    e = max(unmarked, key=lambda q: pred[q])
-else:
-    e = rng.choice(unmarked)
-```
+- Zincir boyu `chain_len[c_id]`, `Hk`'yi geçmiyorsa (`<=`), `unmarked` içinden tahmini (`pred[q]`) en büyük olanı seçin (`max` ve `key`).
+- Geçtiyse `unmarked` içinden rastgele bir sayfayı seçin (`rng.choice`).
+
+`ornekler.py` üç durumu birden sınar: tek yanlış tahminli klasik örnek (`k = 2`), kusursuz tahminli çalışma (`k = 5`, tutarlılık) ve düşmanca kötü tahminli çalışma (`k = 5`, `H_k` sınırıyla rastgeleliğe dönüş).
 
 :::terminal data-title="Predictive Marker" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 marker() işlevinde Predictive Marker'ın seçimini yazın: zincir boyu H_k'yi geçmediyse işaretsizlerden tahmini en uzak olanı, geçtiyse rastgele bir işaretsiz sayfayı çıkarın.
@@ -118,20 +116,34 @@ def next_arrivals(refs):
 ```python ornekler.py
 from sayfa import opt, marker, next_arrivals
 
-# k = 2; önbellekte a ve b var, c geliyor; sonra b ve c sırayla 200 kez.
-refs = ["a", "b", "c"] + ["b", "c"] * 200
-pred = next_arrivals(refs)          # doğru tahminler
-pred[0] = 1                         # tek bir yanlış: "a hemen geri gelecek"
-print(f"OPT {opt(refs, 2)}, Blind Oracle {marker(refs, 2, pred, 'blind')}, Predictive Marker {marker(refs, 2, pred, 'predictive')}")
+# 1. k = 2; tek bir yanlış tahmin: "a hemen geri gelecek"
+refs1 = ["a", "b", "c"] + ["b", "c"] * 200
+pred1 = next_arrivals(refs1)
+pred1[0] = 1
+print(f"Tek yanlış (k=2): OPT {opt(refs1, 2)}, Blind Oracle {marker(refs1, 2, pred1, 'blind')}, Predictive Marker {marker(refs1, 2, pred1, 'predictive')}")
+
+# 2-3. k = 5; 40 evre: her evrede bir temiz sayfa ve 1..4
+refs2, bad = [100, 1, 2, 3, 4], [0, 5000, 4000, 3000, 2000]
+for r in range(1, 41):
+    refs2.append(100 + r); bad.append(0)
+    for p, pr in [(1, 5000), (2, 4000), (3, 3000), (4, 2000)]:
+        refs2.append(p); bad.append(pr)
+good = next_arrivals(refs2)
+print(f"Doğru tahmin (k=5): OPT {opt(refs2, 5)}, Marker {marker(refs2, 5, mode='random')}, Predictive Marker {marker(refs2, 5, good, 'predictive')}")
+print(f"Kötü tahmin (k=5): OPT {opt(refs2, 5)}, Blind Oracle {marker(refs2, 5, bad, 'blind')}, Predictive Marker {marker(refs2, 5, bad, 'predictive')}")
 ```
 ```expect
-OPT 3, Blind Oracle 403, Predictive Marker 4
+Tek yanlış (k=2): OPT 3, Blind Oracle 403, Predictive Marker 4
+Doğru tahmin (k=5): OPT 45, Marker 93, Predictive Marker 45
+Kötü tahmin (k=5): OPT 45, Blind Oracle 202, Predictive Marker 156
 ```
 :::
 
 ## Ne gördünüz
 
-Tek bir yanlış tahmin Blind Oracle'a 403 hata yaptırır; OPT 3, Predictive Marker 4 hata yapar. İşaretli bir sayfa o evrede çıkarılmaz ve zincir uzayınca rastgeleliğe dönülür; ikisi birlikte a'nın sonsuza kadar kalmasını önler.
+- **Tek yanlış tahmin (`k = 2`):** Blind Oracle 403 hata yaparken OPT 3, Predictive Marker 4 hata yapar. İşaretli sayfanın o evrede çıkarılmaması a'nın sonsuza kadar kalmasını önler.
+- **Doğru tahmin (`k = 5`):** Tahminler kusursuzken Predictive Marker OPT'yi yakalar (45 hata); rastgele seçen klasik Marker 93 hata yapar.
+- **Kötü tahmin (`k = 5`):** `H_5 ≈ 2,28` sınırı konmadan hep işaretsizlerden tahmine göre seçilirse 205 hata çıkar. Zincir uzayınca rastgeleliğe geçmek hatayı 156'ya çeker.
 
 ## Kanıtlanan sınırlar
 

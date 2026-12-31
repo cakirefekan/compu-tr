@@ -4,7 +4,7 @@ slug: what-the-gain-depends-on
 summary: Run the same algorithms on three workloads, at several memory sizes and against a strong rival that does not learn; see why a single number misleads.
 time: 30 min
 ---
-Every experiment in the earlier tutorials of these two courses used one workload and one memory size. The workloads were also chosen to show the case where that tutorial's algorithm wins. That is why Hawkeye's 1210 faults instead of 1800, or LeCaR's 810, hold only under that condition. In this tutorial you will run the same algorithms on three workloads, at several memory sizes and against a strong rival.
+Every experiment in the earlier tutorials of these two courses used one workload and one memory size. The workloads were also chosen to show the case where that tutorial's algorithm wins. That is why Hawkeye's 1212 faults instead of 1800, or LeCaR's 810, hold only under that condition. In this tutorial you will run the same algorithms on three workloads, at several memory sizes and against a strong rival.
 
 ## A strong rival: SIEVE
 
@@ -19,17 +19,11 @@ According to the paper, Clock, second chance and FIFO-Reinsertion are the same a
 
 ## Write the hand's loop
 
-In `sieve()`, `queue[0]` is the tail (oldest) and `queue[-1]` the head (newest). `i` is where the hand is. The loop in which the hand passes the pages whose bit is 1 is missing:
-
-```python
-while visited[queue[i]] == 1:
-    visited[queue[i]] = 0
-    i = i + 1 if i + 1 < len(queue) else 0
-```
+In `sieve()`, `queue[0]` is the tail (oldest) and `queue[-1]` the head (newest). `i` is where the hand is. Write the missing loop: while `visited[queue[i]]` is `1`, clear it to `0` and advance `i` one step toward the head; past `len(queue) - 1`, wrap back to the tail (`0`).
 
 `ornekler.py` runs three workloads at several memory sizes:
 
-- **Loop and stream:** the Hawkeye tutorial's workload, 200 rounds.
+- **Loop and stream:** a six-page loop with one-time pages in between, 200 rounds.
 - **Two phases:** the workload of the [LeCaR tutorial](/bilgisayar-bilimleri/sayfa-degistirme/ogretici/lecar) in the [Page replacement algorithms](/bilgisayar-bilimleri/sayfa-degistirme) course.
 - **Zipf:** 500 pages; a few are requested very often, most rarely. According to the paper, web cache workloads usually follow such a distribution; earlier studies measured exponents between 0.55 and 1.5 (§2). Here the exponent is 0.8.
 

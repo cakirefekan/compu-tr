@@ -28,11 +28,7 @@ The two lists have a problem: if a new working set does not fit in the inactive 
 
 ## Write the rule
 
-In `linux2q()`, the lists, the counter and the shadow entries are ready. The activation condition is missing:
-
-```python
-if p in shadow and age - shadow.pop(p) <= len(active):
-```
+In `linux2q()`, the lists, the counter and the shadow entries are ready. The activation condition is missing: if `p` is in `shadow`, read and remove its shadow value (`E`) with `.pop(p)` and subtract it from the current `age` (`R`). If that distance is no more than `len(active)` (`<=`), the page goes straight into the active list.
 
 The workload: first 1–5 are read four times and settle in the active list; then seven new pages loop 30 times. The cache has 10 frames; the active list at most 5.
 

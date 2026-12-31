@@ -1,6 +1,10 @@
 # Sayfa değiştirme algoritmaları: learn eğitimi planı (taslak, 2026-12-31)
 
-Bu not yayımlanmaz. Eğitim kuruldu: `learn/content/bilgisayar-bilimleri/sayfa-degistirme/` (2026-12-31).
+Bu not yayımlanmaz. İlk taslak 2026-12-31'de kuruldu, ardından iki eğitime bölündü ve öğrenme yoluna eklendi:
+
+- **Eğitim 1 (orta):** `learn/content/bilgisayar-bilimleri/sayfa-degistirme/` (FIFO, OPT, LRU, Saat, ARC, LeCaR)
+- **Eğitim 2 (ileri):** `learn/content/bilgisayar-bilimleri/sayfa-degistirmede-ogrenme/` (Hawkeye, Predictive Marker, Linux, SIEVE ve boyut/rakip karşılaştırması)
+- **Öğrenme yolu:** `learn/content/_yollar/sayfa-degistirme.md` (EN: `page-replacement`)
 
 **Kaynağın kaynağı.** Konu, kullanıcının daha önceki bir literatür çalışmasından geliyor. O çalışmanın doğrulanmış
 literatür haritası ve kaynak PDF'leri yalnız okundu; hiçbir şey değiştirilmedi.

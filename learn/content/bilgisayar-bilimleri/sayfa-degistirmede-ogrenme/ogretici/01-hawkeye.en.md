@@ -8,11 +8,11 @@ OPT needs to know the future. Jain and Lin's Hawkeye builds it the other way rou
 
 ## Three parts
 
-Following section 3 of the paper:
+Hawkeye has three parts:
 
 - **OPTgen:** keeps a history window 8 times the cache size. When a page is requested again, it looks at how many pages were "live" in the cache at every moment since the page's previous use. If the cache was never full, OPT would have kept the page: an **OPT hit**. If it was full at some moment, OPT could not have kept it: a **miss**.
 - **The predictor:** a 3-bit counter per instruction that requested the page (in a processor, the address of the load instruction, the PC). On an OPT hit the last instruction is trained positively, on a miss negatively. If the counter's high bit is 1, that instruction's pages are **friendly**; otherwise **averse**.
-- **Replacement (Table 1):** every line has an age (RRIP).
+- **Replacement (RRIP):** every line has an age from 0 to 7.
   - An averse page enters with age 7: among the first to go.
   - A friendly page enters with age 0, and the other friendly lines age by one.
   - The page to evict is one of age 7 first, otherwise the oldest friendly one.
@@ -41,7 +41,7 @@ Watch two moments:
 
 ## Write OPTgen and the training
 
-In `hawkeye()`, the window and replacement (Table 1) are ready. Fill in the `if start >= 0:` block (`pc0` is the last instruction that requested the page; start from `4` if not yet in `counter`):
+In `hawkeye()`, the window and RRIP replacement are ready. Fill in the `if start >= 0:` block (`pc0` is the last instruction that requested the page; start from `4` if not yet in `counter`):
 
 1. Check whether every `occ[j]` in `range(start, len(occ) - 1)` is strictly less than `c` (`all`).
 2. **OPT hit (all `< c`):** increment each `occ[j]` in that range by `1`, and raise `pc0`'s counter by `1` (capped at `7`).
@@ -172,7 +172,7 @@ This simulation follows the paper's mechanism but makes it small:
 
 ## Mockingjay: "when" instead of yes or no
 
-The same group's Mockingjay (2022) learns each line's **reuse distance** instead of a binary "friendly/averse" decision, and evicts the one predicted furthest. The paper shows two weaknesses of binary classification: a small error flips the class, and within a class it falls back to LRU. In the paper's table, the single-core IPC (instructions per cycle) gain over LRU is 4.5% for Hawkeye, 5.7% for Mockingjay and 6.0% for Belady's MIN.[2]
+The same group's Mockingjay (2022) learns each line's **reuse distance** instead of a binary "friendly/averse" decision, and evicts the one predicted furthest. The paper shows two weaknesses of binary classification: a small error flips the class, and within a class it falls back to LRU. In its measurements, the single-core IPC (instructions per cycle) gain over LRU is 4.5% for Hawkeye, 5.7% for Mockingjay and 6.0% for Belady's MIN.[2]
 
 ## What you learned
 

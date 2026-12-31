@@ -7,7 +7,7 @@ Gerçek bir çekirdek önceki eğitimdeki algoritmaların hiçbirini olduğu gib
 
 ## İki liste
 
-Yoruma göre:
+Linux çekirdeği dosya sayfalarını şu kurallarla yönetir:
 
 - Her bellek düğümünde (NUMA düğümü) dosya sayfaları için iki saat listesi vardır: **etkin olmayan** (inactive) ve **etkin** (active).
 - Yeni sayfa etkin olmayan listenin başından girer; geri kazanım o listenin sonundan yapılır.

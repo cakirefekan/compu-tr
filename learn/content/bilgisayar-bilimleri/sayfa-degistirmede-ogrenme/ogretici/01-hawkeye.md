@@ -7,11 +7,11 @@ OPT geleceği bilmeyi ister. Jain ve Lin'in Hawkeye'ı bunu tersinden kurar: ge�
 
 ## Üç parça
 
-Makalenin 3. bölümüne göre:
+Hawkeye üç parçadan oluşur:
 
 - **OPTgen:** geçmişte, önbelleğin 8 katı uzunluğunda bir pencere tutar. Bir sayfa yeniden istenince, onun önceki kullanımından bu yana geçen sürenin her anında önbellekte kaç sayfanın "yaşadığına" bakar. Hiçbir anda önbellek dolu değilse OPT bu sayfayı tutardı: **OPT isabeti**. Dolu bir an varsa OPT onu tutamazdı: **ıska**.
 - **Öngörücü:** sayfayı isteyen komutun (işlemcide yükleme komutunun adresi, PC) 3 bitlik bir sayacıdır. OPT isabetinde son komut olumlu, ıskada olumsuz eğitilir. Sayacın en yüksek biti 1 ise o komutun sayfaları **dost**, değilse **düşman** sayılır.
-- **Değiştirme (Tablo 1):** her satırın bir yaşı (RRIP) vardır.
+- **Değiştirme (RRIP):** her satırın 0 ile 7 arasında bir yaşı vardır.
   - Düşman sayfa 7 yaşıyla girer: ilk çıkacaklardandır.
   - Dost sayfa 0 yaşıyla girer ve öteki dost satırlar bir yaşlanır.
   - Çıkarılacak sayfa önce 7 yaşındakilerden, yoksa en yaşlı dosttan seçilir.
@@ -40,7 +40,7 @@ Makaleye göre aynı komuttan gelen yüklemeler OPT altında büyük ölçüde a
 
 ## OPTgen ve eğitimi yazın
 
-`hawkeye()`'da pencere ve değiştirme (Tablo 1) hazır. `if start >= 0:` bloğunun içini siz yazın (`pc0` sayfayı en son isteyen komuttur; `counter`'da yoksa başlangıç değeri `4`):
+`hawkeye()`'da pencere ve RRIP değiştirme kısmı hazır. `if start >= 0:` bloğunun içini siz yazın (`pc0` sayfayı en son isteyen komuttur; `counter`'da yoksa başlangıç değeri `4`):
 
 1. `range(start, len(occ) - 1)` aralığındaki bütün `occ[j]` değerlerinin `c`'den küçük olup olmadığına bakın (`all`).
 2. **OPT isabeti (hepsi `< c`):** aynı aralıktaki her `occ[j]` değerini `1` artırın ve `pc0`'ın sayacını `1` artırın (üst sınır `7`).
@@ -171,7 +171,7 @@ Bu benzetim makalenin mekanizmasını izler ama küçültür:
 
 ## Mockingjay: evet-hayır yerine "ne zaman"
 
-Aynı ekibin Mockingjay'i (2022), ikili "dost/düşman" kararının yerine her satırın **yeniden kullanım mesafesini** öğrenir ve tahmini en uzak olanı çıkarır. Makale ikili sınıflamanın iki zayıflığını gösterir: küçük bir hata sınıfı tersine çevirir, aynı sınıftakiler arasında da LRU'ya dönülür. Makalenin tablosuna göre tek çekirdekte LRU'ya göre IPC (saat döngüsü başına komut) kazancı Hawkeye için %4,5, Mockingjay için %5,7, Belady'nin MIN'i için %6,0'dır.[2]
+Aynı ekibin Mockingjay'i (2022), ikili "dost/düşman" kararının yerine her satırın **yeniden kullanım mesafesini** öğrenir ve tahmini en uzak olanı çıkarır. Makale ikili sınıflamanın iki zayıflığını gösterir: küçük bir hata sınıfı tersine çevirir, aynı sınıftakiler arasında da LRU'ya dönülür. Ölçümlere göre tek çekirdekte LRU'ya göre IPC (saat döngüsü başına komut) kazancı Hawkeye için %4,5, Mockingjay için %5,7, Belady'nin MIN'i için %6,0'dır.[2]
 
 ## Ne öğrendiniz
 

@@ -7,7 +7,7 @@ Bu iki eğitimin önceki öğreticilerindeki her deney tek bir iş yükünde ve 
 
 ## Güçlü rakip: SIEVE
 
-Rakip olarak öğrenmesiz ve çok basit bir algoritma alınır: Zhang ve arkadaşlarının SIEVE'i (2024).[1] Makalenin 1. algoritmasına göre:
+Rakip olarak öğrenmesiz ve çok basit bir algoritma alınır: Zhang ve arkadaşlarının SIEVE'i (2024).[1] SIEVE şöyle çalışır:
 
 - Sayfalar tek bir FIFO kuyruğundadır: yeni sayfa hep **başa** girer, en eski sayfa **kuyruk ucundadır**. Her sayfanın bir "ziyaret edildi" biti vardır.
 - İsabette yalnız bit 1 olur; sayfa yerinden oynamaz.
@@ -51,7 +51,7 @@ Makaleye göre Saat, ikinci şans ve FIFO-Reinsertion aynı algoritmadır. Asıl
 
 - **Döngü ve akış:** altı sayfalık döngü ve araya giren tek seferlik sayfalar, 200 tur.
 - **İki evre:** [Sayfa değiştirme algoritmaları](/bilgisayar-bilimleri/sayfa-degistirme) eğitimindeki [LeCaR öğreticisinin](/bilgisayar-bilimleri/sayfa-degistirme/ogretici/lecar) yükü.
-- **Zipf:** 500 sayfa; birkaç sayfa çok sık, çoğu seyrek istenir. Makaleye göre web önbelleği yükleri genellikle böyle bir dağılım izler; önceki çalışmalarda ölçülen üsler 0,55 ile 1,5 arasındadır (§2). Burada üs 0,8.
+- **Zipf:** 500 sayfa; birkaç sayfa çok sık, çoğu seyrek istenir. Makaleye göre web önbelleği yükleri genellikle böyle bir dağılım izler; önceki çalışmalarda ölçülen üsler 0,55 ile 1,5 arasındadır. Burada üs 0,8.
 
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 sieve() işlevinde ibrenin döngüsünü yazın: ibre biti 1 olan sayfanın üstündeyken bitini sıfırlasın ve başa doğru ilerlesin; başı geçerse kuyruk ucuna dönsün.
@@ -294,9 +294,9 @@ Zipf
 
 SIEVE makalesi kendi sınırlarını da yazar:[1]
 
-- **Boyut:** Öğrenilmiş LRB ile karşılaştırmada, LRB küçük önbellekte (izin %1 ve %2'si) daha iyidir, SIEVE büyük boyutlarda (§7.1). Yazarların tahmini: büyük önbellekte nesnelerin çoğunun az isteği vardır ve öğrenilmiş model için yeterli özellik birikmez.
-- **İş yükü:** SIEVE taramaya dayanıklı değildir. Taramaların sık görüldüğü blok önbelleği yüklerinde ıska oranı kimi zaman LRU'dan yüksektir (§7.2). Yukarıdaki iki evre ve döngü yüklerinde gördüğünüz budur.
-- **Ortalama:** 7 kaynaktan 1559 izde, FIFO'ya göre ortalama ıska oranı azalması SIEVE için 0,1883, ARC için 0,1798, LIRS için 0,1774'tür. Makalenin makine öğrenmesi kullanan algoritmalar arasında saydığı CACHEUS için 0,1718, LHD için 0,1551'dir (Şekil 1).
+- **Boyut:** Öğrenilmiş LRB ile karşılaştırmada, LRB küçük önbellekte (izin %1 ve %2'si) daha iyidir, SIEVE büyük boyutlarda. Yazarların tahmini: büyük önbellekte nesnelerin çoğunun az isteği vardır ve öğrenilmiş model için yeterli özellik birikmez.
+- **İş yükü:** SIEVE taramaya dayanıklı değildir. Taramaların sık görüldüğü blok önbelleği yüklerinde ıska oranı kimi zaman LRU'dan yüksektir. Yukarıdaki iki evre ve döngü yüklerinde gördüğünüz budur.
+- **Ortalama:** 7 kaynaktan 1559 izde, FIFO'ya göre ortalama ıska oranı azalması SIEVE için 0,1883, ARC için 0,1798, LIRS için 0,1774'tür. Makalenin makine öğrenmesi kullanan algoritmalar arasında saydığı CACHEUS için 0,1718, LHD için 0,1551'dir.
 
 Bu sayılar da SIEVE'in kendi yazarlarının ölçümüdür. Başka bir makalenin kendi yöntemi için verdiği sayılar gibi, hangi izlerde ve hangi boyutlarda alındığıyla birlikte okunmalıdır.
 

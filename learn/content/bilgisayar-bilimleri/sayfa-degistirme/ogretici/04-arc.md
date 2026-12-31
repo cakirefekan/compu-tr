@@ -7,7 +7,7 @@ LRU'nun bir zayıflığı var: bir kez okunup bir daha hiç kullanılmayacak say
 
 ## Dört liste ve bir hedef
 
-ARC, c çerçeveli bir önbellek için makalenin 4. şeklindeki düzeni kullanır:
+ARC, c çerçeveli bir önbellekte dört liste ve bir hedef boy tutar:
 
 - **T1:** yakın zamanda yalnız bir kez görülen sayfalar (önbellekte).
 - **T2:** yakın zamanda en az iki kez görülen sayfalar (önbellekte).
@@ -45,7 +45,7 @@ Her başvuruda dört durumdan biri olur:
 
 ## Durum I, II ve III'ü yazın
 
-`arc()` makalenin 4. şeklini izler; `replace()` ve Durum IV hazır. Eksik olan üç çekirdek kural:
+`arc()` içinde `replace()` ve Durum IV hazır. Eksik olan üç çekirdek kural:
 
 - **Durum I (`x in T1 or x in T2`):** isabet eden sayfayı bulunduğu listeden çıkarıp `T2`'nin en yeni ucuna (`T2[x] = True`) koyun.
 - **Durum II (`x in B1`):** T1 kısa kalmış, `p` büyür. Adım boyu `len(B1) >= len(B2)` ise `1`, değilse `len(B2) / len(B1)` olur; `p`'yi `c`'yi geçmeyecek şekilde (`min`) artırın.

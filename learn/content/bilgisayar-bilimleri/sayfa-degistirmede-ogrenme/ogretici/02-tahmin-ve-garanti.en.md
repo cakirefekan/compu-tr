@@ -23,7 +23,7 @@ Classic **Marker** works in phases:
 - On a miss a random unmarked page is evicted.
 - When all pages are marked and a new miss comes, a new phase starts and the marks are cleared.
 
-**Predictive Marker** puts the prediction in place of the random choice, but with a limit (Algorithm 1):
+**Predictive Marker** puts the prediction in place of the random choice, but with a limit:
 
 - When a page that was not in the previous phase (a **clean** page) arrives, a new chain starts; the unmarked page predicted furthest is evicted.
 - A page evicted in this phase that comes back (a **stale** page) lengthens its chain by one. If the chain is no longer than H_k, the prediction is used again; otherwise a random unmarked page is evicted.
@@ -160,7 +160,7 @@ Bad predictions (k=5): OPT 45, Blind Oracle 202, Predictive Marker 156
 From the paper (η the total absolute error of the predictions, OPT the best number of faults, k frames):
 
 - With perfect predictions Predictive Marker's ratio is 2.
-- For the ℓ1 error the ratio is at most min(2 + 2√(4·η/OPT + 1), 4H_k) (Corollary 1).
+- For the ℓ1 error the ratio is at most min(2 + 2√(4·η/OPT + 1), 4H_k).
 - So as predictions get worse the ratio grows slowly, but never beyond 4H_k. Classic Marker's ratio is 2H_k − 1.
 
 Newer work improves this balance. For example, Guard proposes a framework that keeps ratio 1 with perfect predictions and bounds the worst case by 2H_(k−1) + 2.[2]

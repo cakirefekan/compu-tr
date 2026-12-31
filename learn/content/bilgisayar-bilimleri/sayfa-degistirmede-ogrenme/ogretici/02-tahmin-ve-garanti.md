@@ -22,7 +22,7 @@ Klasik **Marker** evrelerle çalışır:
 - Iskada işaretsiz sayfalardan rastgele biri çıkar.
 - Bütün sayfalar işaretliyken yeni bir ıska olursa yeni evre başlar ve işaretler silinir.
 
-**Predictive Marker** rastgele seçimin yerine tahmini koyar, ama bir sınırla (Algoritma 1):
+**Predictive Marker** rastgele seçimin yerine tahmini koyar, ama bir sınırla:
 
 - Önceki evrede olmayan bir sayfa (**temiz** sayfa) gelince yeni bir zincir başlar; işaretsizlerden tahmini en uzak olan çıkar.
 - Bu evrede çıkarılıp geri gelen bir sayfa (**bayat** sayfa) zincirini bir uzatır. Zincirin boyu H_k'yi geçmediyse yine tahmine göre, geçtiyse rastgele bir işaretsiz sayfa çıkar.
@@ -159,7 +159,7 @@ Kötü tahmin (k=5): OPT 45, Blind Oracle 202, Predictive Marker 156
 Makaleden (η tahminlerin toplam mutlak hatası, OPT en iyi hata sayısı, k çerçeve):
 
 - Tahminler kusursuzsa Predictive Marker'ın oranı 2'dir.
-- ℓ1 hatası için oran en çok min(2 + 2√(4·η/OPT + 1), 4H_k)'dir (Sonuç 1).
+- ℓ1 hatası için oran en çok min(2 + 2√(4·η/OPT + 1), 4H_k)'dir.
 - Yani tahmin kötüleştikçe oran yavaşça artar ama hiçbir zaman 4H_k'yi geçmez. Klasik Marker'ın oranı 2H_k − 1'dir.
 
 Yeni çalışmalar bu dengeyi iyileştirir. Örneğin Guard, kusursuz tahminde 1 oranını koruyup en kötü durumu 2H_(k−1) + 2'ye bağlayan bir çerçeve önerir.[2]

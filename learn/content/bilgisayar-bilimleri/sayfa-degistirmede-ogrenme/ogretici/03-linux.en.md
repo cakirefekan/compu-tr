@@ -8,7 +8,7 @@ A real kernel uses none of the previous course's algorithms as they are. The com
 
 ## Two lists
 
-According to the comment:
+The Linux kernel manages file pages with these rules:
 
 - Per node, two clock lists are kept for file pages: the **inactive** and the **active** list.
 - A new page enters at the head of the inactive list; reclaim scans from that list's tail.

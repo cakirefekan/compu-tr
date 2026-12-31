@@ -7,14 +7,14 @@ Bazı iş yüklerinde LRU, bazılarında **LFU** (en az kullanılanı çıkaran 
 
 ## Nasıl çalışır
 
-Makalenin 1. ve 2. algoritmasına göre:
+LeCaR şu kurallarla çalışır:
 
 - İki ağırlık vardır, `w_lru` ve `w_lfu`; başta eşittir ve toplamları hep 1'dir.
 - Önbellek doluyken bir sayfa çıkarılacaksa LeCaR, LRU'yu `w_lru` olasılıkla, LFU'yu `w_lfu` olasılıkla seçer; seçilen kural kurbanı belirler.
 - Her kuralın bir **geçmişi** vardır: o kuralın çıkardığı sayfaların adları.
 - İstenen sayfa önbellekte yoksa ama bir geçmişte varsa, o kuralın çıkarması bir **pişmanlık**tır. O zaman öteki kuralın ağırlığı `exp(λ·r)` ile çarpılır ve ağırlıklar yeniden toplamı 1 olacak şekilde ölçeklenir.
 - `r = d^t`: `t`, sayfanın geçmişte geçirdiği süre. Yeni çıkarılmış bir sayfanın geri istenmesi daha büyük pişmanlıktır.
-- Makalenin değerleri: öğrenme hızı λ = 0,45, indirim d = 0,005^(1/N); N önbelleğin boyu.
+- Önerilen parametreler: öğrenme hızı λ = 0,45, indirim d = 0,005^(1/N); N önbelleğin boyu.
 
 ## Elle bir pişmanlık adımı
 

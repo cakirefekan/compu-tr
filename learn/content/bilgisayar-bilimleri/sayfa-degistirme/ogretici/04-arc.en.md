@@ -8,7 +8,7 @@ LRU has a weakness: pages read once and never again (a file read from start to e
 
 ## Four lists and a target
 
-For a cache of c frames, ARC uses the scheme of the paper's Figure 4:
+For a cache of c frames, ARC keeps four lists and one target size:
 
 - **T1:** pages seen only once recently (in the cache).
 - **T2:** pages seen at least twice recently (in the cache).
@@ -46,7 +46,7 @@ Watch three moments:
 
 ## Write Cases I, II and III
 
-`arc()` follows Figure 4; `replace()` and Case IV are already written. Fill in the three core rules:
+In `arc()`, `replace()` and Case IV are already written. Fill in the three core rules:
 
 - **Case I (`x in T1 or x in T2`):** remove the page from the list it is in and place it at the newest end of `T2` (`T2[x] = True`).
 - **Case II (`x in B1`):** T1 was too short, so `p` grows. The step is `1` if `len(B1) >= len(B2)`, otherwise `len(B2) / len(B1)`. Raise `p` by that step, capped at `c` (`min`).

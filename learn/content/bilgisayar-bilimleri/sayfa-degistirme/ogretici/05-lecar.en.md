@@ -8,14 +8,14 @@ On some workloads LRU does well, on others **LFU** (the rule that evicts the lea
 
 ## How it works
 
-Following the paper's Algorithms 1 and 2:
+LeCaR works by these rules:
 
 - There are two weights, `w_lru` and `w_lfu`; they start equal and always add up to 1.
 - When the cache is full and a page has to go, LeCaR picks LRU with probability `w_lru` and LFU with probability `w_lfu`; the chosen rule picks the victim.
 - Each rule has a **history**: the names of the pages it evicted.
 - When the requested page is not in the cache but is in a history, that rule's eviction was a **regret**. Then the other rule's weight is multiplied by `exp(λ·r)` and the weights are rescaled to add up to 1 again.
 - `r = d^t`: `t` is how long the page spent in the history. A page asked for soon after its eviction is a bigger regret.
-- The paper's values: learning rate λ = 0.45, discount d = 0.005^(1/N), where N is the size of the cache.
+- Recommended parameters: learning rate λ = 0.45, discount d = 0.005^(1/N), where N is the size of the cache.
 
 ## One regret step by hand
 

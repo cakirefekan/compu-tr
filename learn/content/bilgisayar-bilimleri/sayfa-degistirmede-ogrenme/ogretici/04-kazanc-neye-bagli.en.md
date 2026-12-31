@@ -8,7 +8,7 @@ Every experiment in the earlier tutorials of these two courses used one workload
 
 ## A strong rival: SIEVE
 
-The rival is a very simple algorithm that does not learn: SIEVE, by Zhang and colleagues (2024).[1] Following the paper's Algorithm 1:
+The rival is a very simple algorithm that does not learn: SIEVE, by Zhang and colleagues (2024).[1] SIEVE works as follows:
 
 - The pages are in a single FIFO queue: a new page always goes in at the **head**, and the oldest page is at the **tail**. Every page has a "visited" bit.
 - On a hit only the bit is set to 1; the page does not move.
@@ -52,7 +52,7 @@ In `sieve()`, `queue[0]` is the tail (oldest) and `queue[-1]` is the head (newes
 
 - **Loop and stream:** a six-page loop with one-time pages in between, 200 rounds.
 - **Two phases:** the workload of the [LeCaR tutorial](/bilgisayar-bilimleri/sayfa-degistirme/ogretici/lecar) in the [Page replacement algorithms](/bilgisayar-bilimleri/sayfa-degistirme) course.
-- **Zipf:** 500 pages; a few are requested very often, most rarely. According to the paper, web cache workloads usually follow such a distribution; earlier studies measured exponents between 0.55 and 1.5 (§2). Here the exponent is 0.8.
+- **Zipf:** 500 pages; a few are requested very often, most rarely. According to the paper, web cache workloads usually follow such a distribution; earlier studies measured exponents between 0.55 and 1.5. Here the exponent is 0.8.
 
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In sieve(), write the hand's loop: while the hand is on a page whose bit is 1, clear the bit and move towards the head; past the head, go back to the tail.
@@ -295,9 +295,9 @@ Zipf
 
 The SIEVE paper writes down its own limits as well:[1]
 
-- **Size:** Compared with the learned LRB, LRB does better at small cache sizes (1% and 2% of the trace), SIEVE at larger ones (§7.1). The authors' conjecture: in a large cache most objects have few requests, and not enough features build up for a learned model.
-- **Workload:** SIEVE is not scan-resistant. In block cache workloads, where scans are frequent, its miss ratio is sometimes higher than LRU's (§7.2). This is what you saw in the two phases and loop workloads above.
-- **Average:** On 1559 traces from 7 sources, the mean miss ratio reduction from FIFO is 0.1883 for SIEVE, 0.1798 for ARC and 0.1774 for LIRS. For CACHEUS and LHD, which the paper counts among the algorithms that use machine learning, it is 0.1718 and 0.1551 (Figure 1).
+- **Size:** Compared with the learned LRB, LRB does better at small cache sizes (1% and 2% of the trace), SIEVE at larger ones. The authors' conjecture: in a large cache most objects have few requests, and not enough features build up for a learned model.
+- **Workload:** SIEVE is not scan-resistant. In block cache workloads, where scans are frequent, its miss ratio is sometimes higher than LRU's. This is what you saw in the two phases and loop workloads above.
+- **Average:** On 1559 traces from 7 sources, the mean miss ratio reduction from FIFO is 0.1883 for SIEVE, 0.1798 for ARC and 0.1774 for LIRS. For CACHEUS and LHD, which the paper counts among the algorithms that use machine learning, it is 0.1718 and 0.1551.
 
 These numbers too are measured by SIEVE's own authors. Like any paper's numbers for its own method, they should be read with the traces and sizes they were taken on.
 

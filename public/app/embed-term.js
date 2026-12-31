@@ -175,6 +175,9 @@ async function show(p, saved) {
   if (saved && typeof saved === "object") {
     for (const [path, text] of Object.entries(saved.files || {})) if (path in state.files && !start.hidden.has(path) && typeof text === "string") state.files[path] = text;
     if (saved.active in state.files && !start.hidden.has(saved.active)) active = saved.active;
+    // the reader had worked here (a draft, or before the frame was unloaded): files carried in later
+    // (data-from) do not replace theirs
+    if (saved.touched) touched = true;
   }
   updateOpenLink();
   showTask();
@@ -207,6 +210,7 @@ async function show(p, saved) {
       else if (start.editor && del.length) renderTabs();
       clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 300);
       scheduleList();
+      if ([...Object.keys(set), ...del].some(f => f in start.files && !start.hidden.has(f))) saveDraft();
     },
     release: () => start.release || 25,
     t: (k, v) => uiT(k, v),
@@ -257,6 +261,7 @@ function offline() {
 $("resetBtn").onclick = () => {
   if (!term) return;
   state = fresh();
+  clearTimeout(draftTimer); tell({ type: "computr:draft", files: null });   // the draft is forgotten
   updateOpenLink();
   assist.forget();
   if (start.editor) openTab(start.active);
@@ -336,6 +341,7 @@ const assist = makeAssist({
 let touched = false;          // the reader has edited a file here (or run a command: used)
 function edited() {
   touched = true;
+  saveDraft();
   clearTimeout(linkTimer); linkTimer = setTimeout(updateOpenLink, 500);
   scheduleList(400);
   $("runBtn").title = t("run_title", { cmd: runCommand() });
@@ -510,6 +516,22 @@ function visibleFiles() {
   const files = {};
   for (const [path, text] of Object.entries(state.files)) if (!start.hidden.has(path)) files[path] = text;
   return files;
+}
+// the draft: the page's files with a tab as the reader has them, kept by the page (embed.js) in its
+// browser's localStorage a moment after each change; files: null once they are as the page gave them
+let draftTimer = 0;
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    const files = {};
+    let changed = false;
+    for (const path of Object.keys(start.files)) {
+      if (start.hidden.has(path) || !(path in state.files)) continue;
+      files[path] = state.files[path];
+      if (state.files[path] !== start.files[path]) changed = true;
+    }
+    tell({ type: "computr:draft", files: changed ? files : null, active });
+  }, 500);
 }
 // an earlier step's files (embed.js data-from): this terminal starts with them, if the reader has not
 // worked here yet; they become what Reset brings back

@@ -6,7 +6,9 @@
 <style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }</style>
 </head>
 <body>
-<!-- An isolated page on the embeds' own origin (http://localhost:<port>/__tests/embed-assist.html) with embeds whose
+<!-- Drafts: what the reader writes is kept in this browser (embed.js, localStorage) and comes back
+     after a reload; Reset forgets it; a draft wins over the files carried in with data-from.
+     An isolated page on the embeds' own origin (http://localhost:<port>/__tests/embed-assist.html) with embeds whose
      editors have the IDE's help (app/embed-assist.js): a moment after an edit, the compiler's marks;
      Ctrl/Cmd + click or F3 on a name: its definition in the embed's files (a hidden file's is not
      opened); Python: jedi's completion and what a name is on hover. Nothing heavy loads before the
@@ -36,6 +38,11 @@ if __name__ == "__main__":
     print(fifo([1, 2, 3, 1, 4, 2], 3))
 </pre>
 <pre data-expect>4
+</pre>
+</div>
+<p>Sonraki adım (data-from): önceki adımdaki <code>sayfa.py</code>'niz burada başlar; burada yazdığınız taslak, yenilemeden sonra taşınan koda üstün gelir.</p>
+<div class="computr" data-mode="terminal" data-from="previous" data-title="FIFO 2" data-run="python3 sayfa.py" id="ikinci">
+<pre data-file="sayfa.py"># önceki adımı çözünce kodunuz buraya gelir
 </pre>
 </div>
 <p>Java: iki dosya.</p>

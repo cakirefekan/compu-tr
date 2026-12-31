@@ -137,6 +137,11 @@ compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yer
   bildirime gidilir); Python'da jedi ile tamamlama ve fareyle üstüne gelince tanım. Python ve derleyici
   ilk düzenlemeyle, çalıştırmayla ya da tanıma gitmeyle yüklenir, sayfa açılışında değil. Yerel deneme:
   `tests/embed-assist.html`.
+- Taslaklar: okurun gömmede yazdığı kod (sekmesi olan dosyalar; gizli dosyalar asla) her düzenlemeden
+  kısa süre sonra çerçeveden `computr:draft` iletisiyle sayfaya gelir; `public/embed.js` onu okurun kendi
+  tarayıcısında, sayfanın localStorage'ında tutar (anahtar: sayfa yolu + bloğun sırası + dosya adları).
+  Sayfa yeniden açılınca geri gelir; "Sıfırla" (Java/C gömmesinde kod değişince görünür) taslağı siler.
+  Taslak `data-from` ile taşınan koda üstün gelir. Hiçbir sunucuya gönderilmez.
 
 Terminal de konabilir (kabuk, coreutils, sed/awk/grep/find, gcc; borular, işler, sinyaller):
 

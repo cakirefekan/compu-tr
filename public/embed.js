@@ -34,6 +34,10 @@
  *  data-from="#id" on a terminal block. When that block's exercise is done, this one starts with the
  *  reader's files from there (over its own files of the same name; its hidden files stay its own),
  *  unless the reader has already worked in this one. Reset then brings back the carried files.
+ *  Drafts: what the reader writes in a block (the files with a tab, never the hidden ones) is kept in
+ *  this browser's localStorage, under the page's address and the block's place on it, and comes back
+ *  when the page is opened again; the block's Reset (Sıfırla) forgets it. Nothing is sent anywhere.
+ *  A draft wins over files carried in with data-from.
  *  The code stays in the page (readable without JavaScript, by search engines and screen readers);
  *  the editor is a frame of compu.tr placed before it. For code added later: window.computr.scan().
  *  A page with many blocks keeps only those near the screen loaded: one far away gives way to a box
@@ -148,6 +152,35 @@
       return out;
     });
   }
+  // ---------- drafts: the reader's edits, kept in this browser (localStorage) ----------
+  // key: the page's address, the block's place among the page's blocks and its files' names (a block
+  // that now has other files does not take an old draft)
+  var DRAFT_MAX = 256 << 10;
+  function draftKey(n, project) {
+    var names = [];
+    for (var name in project.files) if (project.hidden.indexOf(name) < 0) names.push(name);
+    return "computr:draft:" + location.pathname + "#" + n + ":" + names.sort().join("|");
+  }
+  function readDraft(key, project) {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { d = null; }
+    if (!d || typeof d.files !== "object" || !d.files) return null;
+    var files = {}, any = false;
+    for (var name in d.files) {
+      if (typeof d.files[name] !== "string" || !(name in project.files) || project.hidden.indexOf(name) >= 0) continue;
+      files[name] = d.files[name]; any = true;
+    }
+    return any ? { files: files, active: typeof d.active === "string" ? d.active : null, output: [], touched: true } : null;
+  }
+  function writeDraft(f, files, active) {
+    try {
+      if (!files) { localStorage.removeItem(f.draft); return; }
+      var keep = {}, name;
+      for (name in files) if (typeof files[name] === "string" && name in f.project.files && f.project.hidden.indexOf(name) < 0) keep[name] = files[name];
+      var text = JSON.stringify({ files: keep, active: active || null, at: Date.now() });
+      if (text.length <= DRAFT_MAX) localStorage.setItem(f.draft, text);
+    } catch (e) { /* storage off or full: the draft stays in the frame only */ }
+  }
   function mount(el) {
     if (el.getAttribute("data-computr-done")) return;
     el.setAttribute("data-computr-done", "1");
@@ -180,6 +213,8 @@
       keep: !virtual || (el.hasAttribute("data-keep") && el.getAttribute("data-keep") !== "false"),
       programs: term ? fetchPrograms(project.programs) : Promise.resolve(null) };
     if (term) delete project.programs;   // the addresses stay in this page
+    f.draft = draftKey(count, project);
+    f.saved = readDraft(f.draft, project);
     el.parentNode.insertBefore(box, el);
     el.hidden = true;           // the code stays in the page, for readers without the editor
     if (box.clientWidth && box.clientWidth <= NARROW_PX) { f.strip = STRIP_PX; f.height = base + STRIP_PX; }
@@ -455,6 +490,12 @@
     else if (e.data.type === "computr:busy") { f.busy = !!e.data.busy; plan(); }
     else if (e.data.type === "computr:running") setRunning(f, !!e.data.running);
     else if (e.data.type === "computr:show-running") showRunning();
+    // the reader's files changed (files: null: as the page gave them, after Reset): kept in this browser
+    else if (e.data.type === "computr:draft") {
+      var df = e.data.files && typeof e.data.files === "object" ? e.data.files : null;
+      writeDraft(f, df, e.data.active);
+      if (!df) f.saved = null;
+    }
     else if (e.data.type === "computr:state" && e.data.n === f.req) {
       f.req = 0; f.status = "live";
       if (e.data.busy) { f.busy = true; return; }

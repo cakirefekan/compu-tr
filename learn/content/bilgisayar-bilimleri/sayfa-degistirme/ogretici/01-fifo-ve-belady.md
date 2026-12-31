@@ -1,0 +1,93 @@
+---
+title: FIFO ve Belady anomalisi
+summary: İlk gireni ilk çıkaran algoritmayı yazın; çerçeve sayısı artınca hatanın da arttığı diziyi kendiniz bulun.
+time: 20 dk
+---
+Bellek, **çerçeve** denen eşit parçalara bölünür; her çerçeve bir sayfa tutar. Program bir sayfaya başvurduğunda sayfa bir çerçevedeyse bu bir **isabet**tir; değilse **sayfa hatası** olur ve sayfa diskten getirilir. Çerçeveler doluysa önce biri boşaltılmalıdır. Bu öğreticide en basit kuralı yazacaksınız: **FIFO**, ilk gireni ilk çıkarır.
+
+## Elle bir kez
+
+Başvuru dizisi 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 ve 3 çerçeve olsun. FIFO'da çerçeveler bir kuyruktur: yeni sayfa sona girer, çıkan hep baştakidir.
+
+| Başvuru | Çerçeveler (eskiden yeniye) | Sonuç | Çıkan |
+|---|---|---|---|
+| 1 | 1 | **hata** |  |
+| 2 | 1 2 | **hata** |  |
+| 3 | 1 2 3 | **hata** |  |
+| 4 | 2 3 4 | **hata** | 1 |
+| 1 | 3 4 1 | **hata** | 2 |
+| 2 | 4 1 2 | **hata** | 3 |
+| 5 | 1 2 5 | **hata** | 4 |
+| 1 | 1 2 5 | isabet |  |
+| 2 | 1 2 5 | isabet |  |
+| 3 | 2 5 3 | **hata** | 1 |
+| 4 | 5 3 4 | **hata** | 2 |
+| 5 | 5 3 4 | isabet |  |
+
+Dokuz hata. Şimdi aynı diziyi 4 çerçeveyle düşünün: daha çok yer var, hata azalmalı, değil mi?
+
+## FIFO'yu yazın
+
+`fifo()` başvuru dizisini ve çerçeve sayısını alır, hata sayısını döndürür. Kuyruk için `deque`, "çerçevede mi?" sorusu için bir küme (`set`) hazır. Eksik olan döngü:
+
+1. Sayfa kümede varsa isabettir, geçin.
+2. Yoksa hatayı sayın. Kuyruk doluysa baştakini çıkarın (`queue.popleft()`) ve kümeden silin.
+3. Yeni sayfayı kuyruğun sonuna ve kümeye ekleyin.
+
+:::terminal data-title="FIFO" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
+sayfa.py'deki fifo() işlevini tamamlayın: sayfa çerçevelerde yoksa hata sayın; çerçeveler doluysa ilk gireni çıkarın.
+```python sayfa.py
+from collections import OrderedDict, deque
+import math, random
+
+
+def fifo(refs, frames):
+    # TODO: sayfa çerçevelerde yoksa hata say; çerçeveler doluysa ilk gireni çıkar
+    return 0
+```
+```python ornekler.py
+from sayfa import fifo
+
+refs = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+for frames in (3, 4):
+    print(f"{frames} çerçeve: {fifo(refs, frames)} hata")
+```
+```expect
+3 çerçeve: 9 hata
+4 çerçeve: 10 hata
+```
+:::
+
+## Belady anomalisi
+
+Çıktı: 3 çerçevede 9, 4 çerçevede 10 hata. Çerçeve arttı, hata da arttı. 4 çerçevenin tablosu nedenini gösterir:
+
+| Başvuru | Çerçeveler (eskiden yeniye) | Sonuç | Çıkan |
+|---|---|---|---|
+| 1 | 1 | **hata** |  |
+| 2 | 1 2 | **hata** |  |
+| 3 | 1 2 3 | **hata** |  |
+| 4 | 1 2 3 4 | **hata** |  |
+| 1 | 1 2 3 4 | isabet |  |
+| 2 | 1 2 3 4 | isabet |  |
+| 5 | 2 3 4 5 | **hata** | 1 |
+| 1 | 3 4 5 1 | **hata** | 2 |
+| 2 | 4 5 1 2 | **hata** | 3 |
+| 3 | 5 1 2 3 | **hata** | 4 |
+| 4 | 1 2 3 4 | **hata** | 5 |
+| 5 | 2 3 4 5 | **hata** | 1 |
+
+4 çerçevede 1 ve 2 erken isabet eder, ama FIFO onları kullanılıp kullanılmadıklarına bakmadan, yalnız giriş sırasına göre çıkarır; 5 geldiğinde en eski olan 1 gider, hemen ardından 1 gerekir. Bu davranışa, onu 1969'da yayımlayan Belady, Nelson ve Shedler'den dolayı **Belady anomalisi** denir.
+
+Corbató, Multics'in algoritmasını anlatırken FIFO'yu bir uç olarak tanımlar: her sayfanın son kullanımlarını tutan k bitlik bir yazmaçta k = 0 FIFO'dur. Yani FIFO, kullanım bilgisini hiç tutmayan uçtur. Sonraki öğreticide o bilgiyi kullanan kuralı yazacaksınız.
+
+## Ne öğrendiniz
+
+- Sayfa hatası, başvurulan sayfanın hiçbir çerçevede olmamasıdır; çerçeveler doluysa biri çıkarılır.
+- FIFO giriş sırasına bakar, kullanıma bakmaz.
+- FIFO'da çerçeve eklemek hatayı azaltmayabilir, artırabilir bile: Belady anomalisi.
+
+## Kaynaklar
+
+- L. A. Belady, R. A. Nelson, G. S. Shedler, Communications of the ACM 12(6), 1969.
+- F. J. Corbató, "A Paging Experiment with the Multics System", bölüm 19, s. 217–228; [Multicians kopyası](https://multicians.org/paging-experiment.pdf).

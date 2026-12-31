@@ -3,15 +3,20 @@ title: En iyi kural OPT, ve LRU
 summary: Geleceği bilen OPT'yi ölçü alın; geçmişe bakan LRU'yu yazıp ona ne kadar yaklaştığını görün.
 time: 20 dk
 ---
-Hangi sayfayı çıkarmak en iyisidir? Geleceği bilseydik yanıt kolay olurdu: **gelecekte en geç kullanılacak** (ya da hiç kullanılmayacak) sayfayı. Bu kurala **OPT** ya da Belady'nin **MIN**'i denir. Gerçek bir işletim sistemi geleceği bilmez; OPT bu yüzden kullanılmaz, ölçü olarak kullanılır: hiçbir algoritma bir dizide OPT'den az hata yapamaz.
+Önceki öğreticide FIFO'nun neden çuvalladığını gördük: bir sayfa az önce kullanılmış olsa bile, sırf *en önce girdi* diye onu dışarı attı. Peki ideal dünyada, elimizde bir **kristal küre** olsaydı kimi çıkarırdık?
 
-## OPT hazır
+Yanıt sezgiseldir: **gelecekte en geç kullanılacak** (ya da bir daha hiç kullanılmayacak) sayfayı. Bu kurala **OPT** (ya da Belady'nin **MIN**'i) denir. Gerçek bir işletim sistemi geleceği göremez; OPT bu yüzden gerçekte çalışmaz, bir **ölçü (taban sınır)** olarak kullanılır: aynı dizide hiçbir algoritma OPT'den daha az hata yapamaz.
 
-`sayfa.py`'de `opt()` yazılı. Hata olduğunda çerçevedeki her sayfanın bir sonraki kullanımını arar (`next_use`) ve en uzaktakini çıkarır.
+## Geçmişe bakmak: LRU
+
+Geleceği bilemiyorsak elimizdeki en iyi ipucu geçmiştedir: *az önce kullandığımız sayfayı büyük olasılıkla birazdan yine kullanacağız.* **LRU** (*least recently used* — en uzun süredir kullanılmayan), bu fikri doğrudan uygular:
+
+- Bir sayfaya **isabet** ettiğimizde, onu "en yeni kullanılan" olarak en öne (sıranın sonuna) taşırız.
+- Bir **hata** olduğunda ve yer gerektiğinde, en uzun süredir hiç dokunulmamış sayfayı (sıranın başındakini) çıkarırız.
 
 ## Elle takip
 
-Geleceği bilemiyorsak geçmişe bakabiliriz: yakın zamanda kullanılan sayfa yine kullanılacaktır. **LRU** (least recently used), en uzun süredir kullanılmayan sayfayı çıkarır. Belady dizisinde (`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) 3 çerçeveyle LRU ve OPT'yi yan yana izleyelim:
+Belady dizisinde (`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) `3` çerçeveyle LRU ve OPT'yi yan yana izleyelim. Özellikle 4. ve 10. adımlarda OPT'nin geleceği görerek kimi koruduğuna dikkat edin:
 
 :::stepper opt-lru
 refs: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5
@@ -35,30 +40,42 @@ frames: 3
 
 İki kritik an farkı açıklıyor:
 
-- **Adım 4:** OPT ileriye bakıp `3`'ün ancak 10. adımda gerekeceğini görür; `1` ve `2`'yi koruduğu için 5. ve 6. adımlarda iki hata kurtarır.
+- **Adım 4:** OPT ileriye bakıp `3`'ün ancak 10. adımda gerekeceğini görür; `1` ve `2`'yi koruyarak 5. ve 6. adımlarda iki hata kurtarır.
 - **Adım 10:** OPT bir daha hiç gerekmeyecek `1`'i çıkarıp `5`'i saklar (12. adım isabet); LRU ise en eski gördüğü `5`'i çıkarır.
+
+## LRU'nun kör noktası: tarama
+
+LRU'nun da önemli bir zayıflığı vardır. Örneğin `4` çerçevede sıcak `1, 2, 3` sayfalarını tekrar tekrar okurken, bir dosya taraması gibi tek seferlik `10, 11, 12, 13` sayfaları gelirse hepsi "en yeni" görünür ve sıcak sayfaları belleğin dışına iter. Aşağıdaki testteki `Tarama` satırı bunu doğrudan ölçecek (ARC öğreticisinde bu sorunu çözeceğiz).
 
 ## LRU'yu yazın
 
-Python'un `OrderedDict`'i girişleri bir sırayla tutar. Sıranın başı en eski, sonu en yeni olsun:
+> **Not:** Python'un `OrderedDict`'i (sıralı sözlük) anahtarları eklenme sırasına göre tutar ve her işlemi anında (`O(1)`) yapar. Sıranın **başı en eski**, **sonu en yeni** elemandır:
+> - `cache.move_to_end(p)` → `p`'yi olduğu yerden alıp **en yeni** uca (sona) taşır.
+> - `cache.popitem(last=False)` → `last=False` "sonu değil, **başı**" demektir; en eski sayfayı çıkarıp siler.
+> - `cache[p] = True` → yeni sayfayı sona ekler (değer olan `True` önemli değildir, yalnız anahtarların sırasını kullanıyoruz).
 
-1. Sayfa sözlükteyse isabettir: `move_to_end` ile en yeni uca taşıyın ve geçin.
-2. Değilse hatayı sayın; sözlük `frames` kadar doluysa `popitem(last=False)` ile en eski sayfayı çıkarın.
-3. Yeni sayfayı sözlüğün sonuna ekleyin.
+`lru()` en üstte duruyor; karşılaştırma için kullanılan hazır `opt()` dosyanın en altında. Eksik olan döngü:
+
+1. Sayfa sözlükteyse (`p in cache`) isabettir: `cache.move_to_end(p)` ile en yeni uca taşıyın ve geçin (`continue`).
+2. Değilse hatayı sayın (`faults += 1`); sözlük `frames` kadar doluysa `cache.popitem(last=False)` ile en eski sayfayı çıkarın.
+3. Yeni sayfayı `cache[p] = True` ile sona ekleyin.
 
 :::terminal data-title="LRU" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 sayfa.py'deki lru() işlevini yazın: isabette sayfayı en yeni yapın; ıskada hata sayın ve çerçeveler doluysa en uzun süredir kullanılmayanı çıkarın.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math, random
+from collections import OrderedDict
+import math
 
 
 def lru(refs, frames):
-    cache, faults = (OrderedDict(), 0)
+    cache = OrderedDict()   # sıralı sözlük: baş en eski, son en yeni sayfa
+    faults = 0              # toplam sayfa hatası
     # TODO: her p için: isabette en yeni yap; ıskada hata say, doluysa en eski kullanılanı çıkar, yeniyi ekle
     pass
     return faults
 
+
+# --- Karşılaştırma yardımcısı (dokunmanıza gerek yok) ---
 
 def opt(refs, frames):
     cache, faults = (set(), 0)
@@ -80,10 +97,12 @@ def opt(refs, frames):
 ```python ornekler.py
 from sayfa import lru, opt
 
+# 1. Belady dizisi (3 ve 4 çerçeve): LRU'da anomali var mı?
 belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 for frames in (3, 4):
     print(f"Belady ({frames} çerçeve): OPT {opt(belady, frames)}, LRU {lru(belady, frames)}")
 
+# 2. Tarama: sıcak 1, 2, 3'ün arasına tek seferlik 10..13 girer
 tarama = [1, 2, 3] * 2 + [10, 11, 12, 13] + [1, 2, 3]
 print(f"Tarama (4 çerçeve): OPT {opt(tarama, 4)}, LRU {lru(tarama, 4)}")
 ```
@@ -94,7 +113,7 @@ Tarama (4 çerçeve): OPT 7, LRU 10
 ```
 :::
 :::hint İpucu 1
-`p in cache` ise isabettir: `cache`'te sırayı yenileyip (`move_to_end`) `continue` ile sonraki başvuruya geçin.
+`p in cache` ise isabettir: `cache.move_to_end(p)` ile sırayı yenileyip `continue` ile sonraki başvuruya geçin.
 :::
 
 :::hint İpucu 2
@@ -126,10 +145,10 @@ for p in refs:
 - **Tarama (4 çerçeve):** Tek seferlik `10, 11, 12, 13` sayfaları sıcak `1, 2, 3`'ü önbellekten tamamen siler; LRU `10`, OPT `7` hata yapar. Bu zayıflık ARC öğreticisinde çözülecek.
 - OPT bütün testlerde en alttadır: geçmişe bakan kural, geleceği bilen kuralın ancak yaklaşığıdır.
 
-LRU'nun bir bedeli de var: her başvuruda, isabette bile, sırayı güncellemek gerekir. Sonraki öğreticide bunu ucuzlatan yaklaşımı yazacaksınız.
+LRU'nun bir bedeli de var: **her başvuruda, isabette bile**, sırayı güncellemek gerekir. Sonraki öğreticide bunu ucuzlatan yaklaşımı (Saat) yazacaksınız.
 
 ## Ne öğrendiniz
 
 - OPT gelecekte en geç kullanılacak sayfayı çıkarır; gerçekleştirilemez, ama ölçüdür.
 - LRU geçmişi geleceğin tahmini sayar ve en uzun süredir kullanılmayanı çıkarır.
-- LRU her başvuruda sırayı günceller; bu her isabette iş demektir.
+- LRU her isabette sırayı günceller (maliyetli) ve tek seferlik taramalarda sıcak sayfaları kaybeder.

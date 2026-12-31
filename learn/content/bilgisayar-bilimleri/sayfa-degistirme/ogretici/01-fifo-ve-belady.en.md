@@ -4,11 +4,16 @@ slug: fifo-and-beladys-anomaly
 summary: Write the algorithm that evicts the first page in; see for yourself the string where more frames give more faults.
 time: 20 min
 ---
-Memory is divided into equal pieces called **frames**; each frame holds one page. When a program refers to a page that is in a frame, it is a **hit**; when it is not, it is a **page fault** and the page is brought from the disk. If the frames are full, one has to be emptied first. In this tutorial you will write the simplest rule: **FIFO**, first in, first out.
+Computer memory (RAM) is divided into equal-sized slots called **frames**; each frame holds one page. When a program requests a page:
+
+- If the page is already in a frame, it is a **hit** (fast).
+- If not, it is a **page fault** and the page is fetched from disk. When all frames are full, one must be evicted first.
+
+In this tutorial you will write the simplest rule: **FIFO** (*first in, first out*). Think of a checkout line: whoever arrived first leaves first, regardless of whether they were just used again.
 
 ## Once by hand
 
-Let the reference string be 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5 with 3 frames. In FIFO the frames are a queue: a new page goes in at the end, and the one evicted is always at the front.
+Let the reference string be `1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5` with `3` frames. As you step through, watch `1` leave when `4` arrives, and `2` leave when `1` arrives:
 
 :::stepper fifo
 refs: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5
@@ -30,25 +35,32 @@ frames: 3
 | 4 | 5 3 4 | **fault** | 2 |
 | 5 | 5 3 4 | hit |  |
 
-Nine faults. Now think of the same string with 4 frames: there is more room, so there should be fewer faults, shouldn't there?
+Nine faults. Now think of the same string with `4` frames: there is more room, so there should be fewer faults — right?
 
 ## Write FIFO
 
-`fifo()` takes the reference string and the number of frames and returns the number of faults. A `deque` for the queue and a `set` for "is it in a frame?" are ready. The loop is missing:
+> **Note:** `fifo()` keeps **two structures** side by side because each one makes a different job fast:
+> - **`queue` (`deque`, double-ended queue):** keeps the *arrival order*. `queue.popleft()` removes the oldest page at the front in `O(1)` time; `queue.append(p)` adds a new page at the back.
+> - **`inside` (`set`):** answers "is this page in memory right now?" (`p in inside`) in `O(1)` time without scanning the queue.
+>
+> Whenever a page enters or leaves, update **both** (`inside.add(...)` and `inside.discard(...)`).
 
-1. If the page is in the set, it is a hit: go on.
-2. If not, count the fault. If the queue is full, take the front one out (`queue.popleft()`) and remove it from the set.
-3. Add the new page at the end of the queue and to the set.
+`fifo()` takes the reference string and the number of frames and returns the number of faults. Complete the loop:
+
+1. If the page is in `inside`, it is a hit — go on (`continue`).
+2. Otherwise count a fault (`faults += 1`). If the queue is full (`len(queue) == frames`), pop the front page (`queue.popleft()`) and remove it from `inside` (`inside.discard(...)`).
+3. Append the new page to `queue` and add it to `inside`.
 
 :::terminal data-title="FIFO" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 Complete fifo() in sayfa.py: count a fault when the page is not in a frame; when the frames are full, evict the first one that came in.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math, random
+from collections import deque
 
 
 def fifo(refs, frames):
-    queue, inside, faults = (deque(), set(), 0)
+    queue = deque()   # arrival order: front is oldest, back is newest
+    inside = set()    # pages currently in memory (fast O(1) lookup)
+    faults = 0        # total page faults
     # TODO: for each p: if it is not in a frame count a fault; if the queue is full evict the front one; add the new one
     pass
     return faults
@@ -56,8 +68,12 @@ def fifo(refs, frames):
 ```python ornekler.py
 from sayfa import fifo
 
+# 1. Normal 4-page loop: fits completely in 4 frames
 normal = [1, 2, 3, 4] * 3
+
+# 2. Belady string: a surprising reversal between 3 and 4 frames
 belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+
 for frames in (3, 4):
     print(f"{frames} frames: loop {fifo(normal, frames)}, Belady {fifo(belady, frames)}")
 ```
@@ -67,7 +83,7 @@ for frames in (3, 4):
 ```
 :::
 :::hint Hint 1
-For each `p`, skip hits first with `if p in inside: continue`. Otherwise count a fault and make room if full.
+For each `p`, skip hits first with `if p in inside: continue`. Otherwise increment `faults` and make room if full.
 :::
 
 :::hint Hint 2
@@ -89,7 +105,7 @@ for p in refs:
 
 ## Belady's anomaly
 
-On the normal four-page loop, going from 3 frames to 4 drops faults from `12` to `4`, as expected. On the Belady string, it rises from `9` to `10`. The table for 4 frames shows why:
+On the normal four-page loop, going from 3 frames to 4 drops faults from `12` to `4`, as expected. On the Belady string, it rises from **`9` to `10`**. The table for 4 frames shows why:
 
 | Reference | Frames (oldest first) | Result | Evicted |
 |---|---|---|---|
@@ -108,18 +124,16 @@ On the normal four-page loop, going from 3 frames to 4 drops faults from `12` to
 
 Watch three moments:
 
-- **Steps 5–6:** `1` and `2` hit early, yet FIFO never updates the arrival order.
+- **Steps 5–6:** `1` and `2` are reused, yet FIFO throws that signal away and never updates the arrival order.
 - **Step 7:** When `5` arrives, `1` — the earliest in — is evicted even though it was just used.
-- **Steps 8–12:** That single eviction sets off five straight faults, totaling `10` instead of `9` at 3 frames.
+- **Steps 8–12:** That single bad decision sets off five straight faults, totaling `10` instead of `9` at 3 frames.
 
-This behaviour is called **Belady's anomaly**, after Belady, Nelson and Shedler, who published it in 1969.
-
-Describing the Multics algorithm, Corbató names FIFO as one end of a family: with a `k`-bit register recording each page's use over the last `k` intervals, `k = 0` is FIFO — the end that keeps no use information at all. In the next tutorial you will write a rule that uses it.
+This surprising behaviour is called **Belady's anomaly**, after Belady, Nelson and Shedler, who published it in 1969. The root cause is simple: FIFO never looks at *when* a page was used. In the next tutorial you will write two rules that do (OPT and LRU).
 
 ## What you learned
 
 - A page fault is a reference to a page that is in no frame; when the frames are full, one is evicted.
-- FIFO looks at the order pages came in, not at how they are used.
+- FIFO keeps order in a `deque` and fast membership in a `set`; it looks at arrival order, not usage.
 - With FIFO, adding frames may not lower the faults; it can even raise them: Belady's anomaly.
 
 ## Sources

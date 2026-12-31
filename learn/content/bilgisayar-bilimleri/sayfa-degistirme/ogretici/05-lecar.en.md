@@ -4,22 +4,37 @@ slug: lecar
 summary: A cache that chooses between LRU and LFU at random and learns from the choices it regrets: see the weights turn with the workload.
 time: 30 min
 ---
-On some workloads LRU does well, on others **LFU** (the rule that evicts the least frequently used); which one does well can change over time too. **LeCaR**, proposed by Vietri and colleagues in 2018, treats the two as "experts" and learns which one to trust while it runs. In the paper's words it does this with **regret minimization**, a machine learning technique.
+## Why no single rule always wins
 
-## How it works
+So far we have seen two families: **LRU** protects recently used pages, while **LFU** (*least frequently used*) protects frequently used ones. Which one wins flips completely depending on the workload:
 
-LeCaR works by these rules:
+- **Frequent set + one-time noise:** With `10` frames, if `6` hot pages return every `12` steps (`12 > 10`), LRU evicts them before they return; **LFU** wins.
+- **Window shift (new phase):** When a program switches to a fresh `8`-page working set, LFU clings to the old hot pages' high counts and leaves no room; **LRU** wins.
 
-- There are two weights, `w_lru` and `w_lfu`; they start equal and always add up to 1.
-- When the cache is full and a page has to go, LeCaR picks LRU with probability `w_lru` and LFU with probability `w_lfu`; the chosen rule picks the victim.
-- Each rule has a **history**: the names of the pages it evicted.
-- When the requested page is not in the cache but is in a history, that rule's eviction was a **regret**. Then the other rule's weight is multiplied by `exp(λ·r)` and the weights are rescaled to add up to 1 again.
-- `r = d^t`: `t` is how long the page spent in the history. A page asked for soon after its eviction is a bigger regret.
-- Recommended parameters: learning rate λ = 0.45, discount d = 0.005^(1/N), where N is the size of the cache.
+**LeCaR**, proposed by Vietri and colleagues in 2018, refuses to commit to one rule in advance. Instead it keeps both rules side by side like **two advisors (experts)** and learns online which one to trust.
+
+## Two advisors and a regret notebook
+
+Hold this picture in your head:
+
+1. **Trust weights (`w['lru']` and `w['lfu']`):** how much you trust each advisor. Both start at `50%` (`0.5 / 0.5`) and always add up to **`1`**.
+2. **Picking a victim:** When memory is full, you flip a weighted coin: pick LRU with probability `w['lru']`, or LFU with probability `w['lfu']`.
+3. **Regret notebooks (`hist['lru']`, `hist['lfu']`):** Whenever an advisor evicts a page, write its name and eviction time (`when`) in that advisor's notebook.
+
+Now the key moment: a requested page misses RAM, but its name is sitting in **`hist['lru']`**. That proves LRU evicted it too soon — a **regret**.
+
+### The "Why?" behind the three formulas
+
+1. **Why `r = d ** (t - when)`?**
+   If a page returns **`1` step** after eviction, that was an obvious blunder; if it returns **`10` steps** later, it barely matters. `d` (`0 < d < 1`) is a discount factor (`d = 0.005 ** (1 / N)` so the regret fades down to `0.005` after `N` steps). As `t - when` grows, `r` shrinks rapidly.
+2. **Why `w[other] *= math.exp(lam * r)` (boost the *other* advisor)?**
+   Because the two weights must sum to `1`, **raising the rival's weight is the same as lowering the mistaken advisor's weight**. `exp(λ·r)` is a smooth multiplier that is always `≥ 1`: at `r = 0` it is `1` (no change), and for larger `r` it gives a stronger boost (`lam = 0.45` is the learning rate).
+3. **Why divide both weights by their sum?**
+   After multiplying `w[other]`, `w['lru'] + w['lfu']` exceeds `1` (say `0.50 + 0.65 = 1.15`). Dividing both by `1.15` (**normalization**) brings them back to valid probabilities: `0.50 / 1.15 ≈ 0.43` and `0.65 / 1.15 ≈ 0.57`.
 
 ## One regret step by hand
 
-With `N = 10` frames, `d = 0.005^(1/10) ≈ 0.589` and `λ = 0.45`. Starting from `0.50 / 0.50`, here is how much the weights shift if a page evicted by one rule is requested again `Δt` steps later:
+With `N = 10` frames, `d = 0.005^(1/10) ≈ 0.589` and `λ = 0.45`. Drag the slider to change `Δt` (how many steps after eviction the page came back) and watch how sharply the weights shift:
 
 :::stepper lecar
 frames: 10
@@ -37,23 +52,66 @@ A page recalled right after eviction (`Δt = 1`) moves the weights sharply (`0.4
 
 ## Write the weight update
 
-In `lecar()` the place where a regret is found is ready: `name` is the rule regretted, `other` the other rule, `when` the step it was evicted and `t` the current step. Write the three missing steps:
+> **Note:** In Python, exponentiation is **`**`** (`d ** (t - when)`, not `^`!). Use `math.exp(x)` for `e^x`, and keep `t - when` in parentheses.
 
-1. Compute the discounted reward `r` from `d` and the elapsed time `t - when`.
-2. Multiply `w[other]` by the exponential of `lam * r` (using `math.exp`).
+`lecar()` sits right at the top; `lru()` and `lfu()` wait at the bottom for comparison. When a regret is found, these variables are ready: `name` (the advisor that slipped), `other` (its rival), `when` (eviction time), and `t` (current step). Fill in the three lines:
+
+1. Compute the discounted reward `r` from `d` and `t - when`.
+2. Multiply `w[other]` by `math.exp(lam * r)`.
 3. Renormalize `w['lru']` and `w['lfu']` by dividing both by their sum so they add up to `1`.
 
-The workload has two phases, with a cache of 10 frames:
+The workload has two phases (`n = 10` frames):
 
-- **Phase 1, good for LFU:** six frequent pages, each followed by a page read once. A frequent page comes back every 12 references; as 12 > 10, LRU evicts it before it returns, LFU keeps it.
-- **Phase 2, good for LRU:** a window of eight pages is read four times, then the next window comes. LFU keeps the old frequent pages and leaves no room for the window; LRU keeps the window.
+- **Phase 1 (good for LFU):** `6` frequent pages (`1..6`), each followed by a page read once. Each frequent page returns every `12` steps; since `12 > 10`, LRU evicts it before it returns while LFU keeps it.
+- **Phase 2 (good for LRU):** an `8`-page window is read four times, then replaced by a new window. LFU holds onto the old frequent pages and leaves no room; LRU holds the window.
 
 :::terminal data-title="LeCaR" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In lecar(), write the regret update: compute the reward r, multiply the other policy's weight by exp(λ·r), and renormalize both weights to sum to 1.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math, random
+from collections import OrderedDict
+import math
+import random
 
+
+def lecar(refs, n, lam=0.45, seed=1, trace=None):
+    rng = random.Random(seed)                      # fixed seed for reproducible coin flips
+    d = 0.005 ** (1 / n)                           # discount factor (fades to 0.005 over N steps)
+    w = {'lru': 0.5, 'lfu': 0.5}                   # trust weights (always sum to 1)
+    cache = OrderedDict()                          # cache: page -> access frequency
+    hist = {'lru': OrderedDict(), 'lfu': OrderedDict()}  # regret notebook per advisor
+    cap = max(1, n // 2)                           # max entries per notebook
+    faults = 0                                     # total page faults
+
+    for t, q in enumerate(refs):
+        if q in cache:
+            # Pre-written: hit — bump frequency and move to newest end
+            cache[q] += 1
+            cache.move_to_end(q)
+        else:
+            faults += 1
+            freq = 0
+            for name, other in (('lru', 'lfu'), ('lfu', 'lru')):
+                if q in hist[name]:
+                    when, freq = hist[name].pop(q)
+                    # TODO: compute reward r, multiply w[other] by exp(λ·r) and renormalize weights to sum to 1
+                    break
+            # Pre-written: when full, pick an advisor by weight and record its victim
+            if len(cache) == n:
+                action = 'lru' if rng.random() < w['lru'] else 'lfu'
+                if action == 'lru':
+                    victim = next(iter(cache))
+                else:
+                    victim = min(cache, key=lambda k: cache[k])
+                if len(hist[action]) >= cap:
+                    hist[action].popitem(last=False)
+                hist[action][victim] = (t, cache.pop(victim))
+            cache[q] = freq + 1
+        if trace is not None:
+            trace.append(w['lru'])
+    return faults
+
+
+# --- Comparison helpers (no need to edit) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -80,52 +138,22 @@ def lfu(refs, frames):
             del cache[min(cache, key=lambda k: cache[k])]
         cache[p] = 1
     return faults
-
-
-def lecar(refs, n, lam=0.45, seed=1, trace=None):
-    rng = random.Random(seed)
-    d = 0.005 ** (1 / n)
-    w = {'lru': 0.5, 'lfu': 0.5}
-    cache = OrderedDict()
-    hist = {'lru': OrderedDict(), 'lfu': OrderedDict()}
-    cap, faults = (max(1, n // 2), 0)
-    for t, q in enumerate(refs):
-        if q in cache:
-            cache[q] += 1
-            cache.move_to_end(q)
-        else:
-            faults += 1
-            freq = 0
-            for name, other in (('lru', 'lfu'), ('lfu', 'lru')):
-                if q in hist[name]:
-                    when, freq = hist[name].pop(q)
-                    # TODO: compute reward r, multiply w[other] by exp(λ·r) and renormalize weights to sum to 1
-                    break
-            if len(cache) == n:
-                action = 'lru' if rng.random() < w['lru'] else 'lfu'
-                if action == 'lru':
-                    victim = next(iter(cache))
-                else:
-                    victim = min(cache, key=lambda k: cache[k])
-                if len(hist[action]) >= cap:
-                    hist[action].popitem(last=False)
-                hist[action][victim] = (t, cache.pop(victim))
-            cache[q] = freq + 1
-        if trace is not None:
-            trace.append(w['lru'])
-    return faults
 ```
 ```python ornekler.py
 from sayfa import lru, lfu, lecar
 
+# Phase 1 (good for LFU): 6 frequent pages + one-time noise in between
 hot = list(range(1, 7))
 refs, new = hot * 3, 10000
 for i in range(60 * 6):
     refs += [hot[i % 6], new]
     new += 1
 phase1 = len(refs)
+
+# Phase 2 (good for LRU): sliding 8-page windows (read 4 times each)
 for w in range(30):
     refs += [50000 + w * 8 + j for j in range(8)] * 4
+
 trace = []
 total = lecar(refs, 10, trace=trace)
 print(f"LRU {lru(refs, 10)}, LFU {lfu(refs, 10)}, LeCaR {total}")
@@ -137,7 +165,7 @@ w_lru at the end of phase 1 0.01, of phase 2 0.94
 ```
 :::
 :::hint Hint 1
-With elapsed time `t - when`, the reward is `d` raised to that power. The other rule's key is already in `other`.
+With elapsed time `t - when`, the reward is `r = d ** (t - when)`. The rival advisor's key is already in `other`.
 :::
 
 :::hint Hint 2
@@ -154,28 +182,28 @@ w['lru'], w['lfu'] = (w['lru'] / (w['lru'] + w['lfu']), w['lfu'] / (w['lru'] + w
 
 ## What you saw
 
-With the update missing, the weights stay at 0.50: LeCaR tosses a coin between the two rules and makes 1063 faults. With the update:
+With the update missing, the weights stay at `0.50`: LeCaR tosses a coin between the two rules and makes `1063` faults. With the update:
 
-- At the end of phase 1, `w_lru` is down to 0.01: the frequent pages LRU evicted were asked for again at once, and LeCaR learned to trust LFU.
-- At the end of phase 2, `w_lru` is up to 0.94: this time the window pages LFU evicted were asked for again.
-- In all, LeCaR makes 810 faults: fewer than both LRU (961) and LFU (1326).
+- At the end of phase 1, `w_lru` is down to `0.01`: the frequent pages LRU evicted were asked for again at once, and LeCaR learned to trust LFU.
+- At the end of phase 2, `w_lru` is up to `0.94`: this time the window pages LFU evicted were asked for again.
+- In all, LeCaR makes `810` faults: fewer than both LRU (`961`) and LFU (`1326`).
 
 ## Try it
 
-LeCaR chooses at random; add `seed=2` to the `lecar(refs, 10, trace=trace)` call in `ornekler.py` and run it again. The total changes: while this page was made, it varied between 768 and 1070 over five seeds. That is why comparing two algorithms on a single run can mislead.
+LeCaR chooses at random; add `seed=2` to the `lecar(refs, 10, trace=trace)` call in `ornekler.py` and run it again. The total changes: while this page was made, it varied between `768` and `1070` over five seeds. That is why comparing two algorithms on a single run can mislead.
 
 ## What the paper leaves open
 
 `lecar()` on this page follows the paper's algorithm; where the paper does not say, these choices were made:
 
-- The paper says the history holds as many entries as the cache; here each rule's history holds N/2.
+- The paper says the history holds as many entries as the cache; here each rule's history holds `N/2`.
 - In LFU, an evicted page's frequency is kept in the history and goes on from where it was if the page comes back. If it were reset, a frequent page coming back would enter with the lowest frequency, LFU would evict it again at once, and learning in phase 1 would break.
 - Among equal frequencies, the least recently used goes.
 
 ## What you learned
 
-- LeCaR treats two rules as experts and lets the one it picks at random, by their weights, choose the victim.
-- When a page a rule evicted is asked for again, the other rule's weight grows.
+- LeCaR treats LRU and LFU as experts and lets the one it picks at random, by their trust weights, choose the victim.
+- When a page an expert evicted is asked for again, the other expert's weight is multiplied by `exp(λ·d^(t-when))` and both weights are normalized back to sum `1`.
 - The weights turn as the workload changes; because of the randomness, the result changes from run to run.
 
 ## Sources

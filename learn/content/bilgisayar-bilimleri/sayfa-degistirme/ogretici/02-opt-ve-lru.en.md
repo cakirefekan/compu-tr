@@ -4,15 +4,20 @@ slug: opt-and-lru
 summary: Take OPT, which knows the future, as the yardstick; write LRU, which looks at the past, and see how close it gets.
 time: 20 min
 ---
-Which page is best to evict? If we knew the future the answer would be easy: the one that **will be used furthest in the future** (or never). This rule is called **OPT**, or Belady's **MIN**. A real operating system does not know the future, so OPT is not used as a policy but as a yardstick: on a given string, no algorithm can make fewer faults than OPT.
+In the previous tutorial we saw why FIFO fails: even if a page was just used, FIFO threw it out simply because it arrived first. In an ideal world, if we had a **crystal ball**, which page would we evict?
 
-## OPT is ready
+The intuitive answer: the page that **will be used furthest in the future** (or never again). This rule is called **OPT** (or Belady's **MIN**). A real operating system cannot see the future, so OPT is never deployed — it serves as a **yardstick (lower bound)**: no algorithm can make fewer faults than OPT on the same string.
 
-`opt()` is written in `sayfa.py`. On a fault it looks for the next use of every page in the frames (`next_use`) and evicts the furthest one.
+## Looking at the past: LRU
+
+If we cannot see the future, our best clue is the past: *a page used a moment ago will probably be used again soon.* **LRU** (*least recently used*) applies that idea directly:
+
+- On a **hit**, move the page to the "most recently used" end (the back of the order).
+- On a **fault** when frames are full, evict the page that has gone unused the longest (the front of the order).
 
 ## Trace by hand
 
-If we cannot know the future, we can look at the past: a page used recently will be used again. **LRU** (least recently used) evicts the page that has gone unused the longest. Follow LRU and OPT side by side on the Belady string (`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) with 3 frames:
+Follow LRU and OPT side by side on the Belady string (`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) with `3` frames. Watch steps 4 and 10 closely to see how OPT uses the future to decide who stays:
 
 :::stepper opt-lru
 refs: 1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5
@@ -39,27 +44,39 @@ Two moments explain the gap:
 - **Step 4:** OPT looks ahead, sees `3` will not be needed until step 10, and keeps `1` and `2`, saving two faults at steps 5 and 6.
 - **Step 10:** OPT evicts `1` (never used again) and keeps `5` for step 12; LRU evicts `5` because it looks oldest.
 
+## LRU's blind spot: scans
+
+LRU also has an important weakness. Suppose you hold hot pages `1, 2, 3` in a `4`-frame cache and a one-time scan `10, 11, 12, 13` streams past: every scan page looks "newest" and pushes the hot pages out of memory. The `Scan` line in the test below measures exactly that (and the ARC tutorial will solve it).
+
 ## Write LRU
 
-Python's `OrderedDict` keeps its entries in an order. Let the front be the oldest and the end the newest:
+> **Note:** Python's `OrderedDict` keeps keys in insertion order with `O(1)` operations. Here the **front is oldest** and the **back is newest**:
+> - `cache.move_to_end(p)` moves `p` to the **newest** end (the back).
+> - `cache.popitem(last=False)` removes the **front** (oldest) entry — `last=False` means "not the back".
+> - `cache[p] = True` inserts a new page at the back (the value `True` is just a placeholder; we only care about key order).
 
-1. If the page is in the dictionary, it is a hit: move it to the newest end with `move_to_end` and continue.
-2. If not, count the fault; if the dictionary already holds `frames` entries, evict the oldest with `popitem(last=False)`.
-3. Insert the new page at the newest end.
+`lru()` sits right at the top; the pre-written `opt()` helper waits at the bottom for comparison. Complete the loop:
+
+1. If `p in cache`, it is a hit: move it to the newest end with `cache.move_to_end(p)` and `continue`.
+2. Otherwise count a fault (`faults += 1`); if `len(cache) == frames`, evict the oldest with `cache.popitem(last=False)`.
+3. Insert the new page with `cache[p] = True`.
 
 :::terminal data-title="LRU" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 Write lru() in sayfa.py: on a hit make the page the newest; on a miss count a fault and, when the frames are full, evict the least recently used.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math, random
+from collections import OrderedDict
+import math
 
 
 def lru(refs, frames):
-    cache, faults = (OrderedDict(), 0)
+    cache = OrderedDict()   # ordered dict: front is oldest, back is newest
+    faults = 0              # total page faults
     # TODO: for each p: on a hit make it the newest; on a miss count a fault, evict the least recently used if full, add the new one
     pass
     return faults
 
+
+# --- Comparison helper (no need to edit) ---
 
 def opt(refs, frames):
     cache, faults = (set(), 0)
@@ -81,10 +98,12 @@ def opt(refs, frames):
 ```python ornekler.py
 from sayfa import lru, opt
 
+# 1. Belady string (3 and 4 frames): does LRU suffer the anomaly?
 belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 for frames in (3, 4):
     print(f"Belady ({frames} frames): OPT {opt(belady, frames)}, LRU {lru(belady, frames)}")
 
+# 2. Scan: one-time pages 10..13 interrupt hot pages 1, 2, 3
 scan = [1, 2, 3] * 2 + [10, 11, 12, 13] + [1, 2, 3]
 print(f"Scan (4 frames): OPT {opt(scan, 4)}, LRU {lru(scan, 4)}")
 ```
@@ -95,7 +114,7 @@ Scan (4 frames): OPT 7, LRU 10
 ```
 :::
 :::hint Hint 1
-If `p in cache`, it is a hit: refresh its position with `move_to_end` and `continue` to the next reference.
+If `p in cache`, it is a hit: refresh its position with `cache.move_to_end(p)` and `continue` to the next reference.
 :::
 
 :::hint Hint 2
@@ -127,10 +146,10 @@ for p in refs:
 - **Scan (4 frames):** The one-time pages `10, 11, 12, 13` wipe out the hot set `1, 2, 3`; LRU makes `10` faults against OPT's `7`. The ARC tutorial solves this weakness.
 - OPT stays below every other rule: looking at the past can only approximate knowing the future.
 
-LRU has a cost too: on every reference, even a hit, the order has to be updated. In the next tutorial you will write the approximation that makes this cheap.
+LRU has a cost too: **on every reference, even a hit**, the order has to be updated. In the next tutorial you will write the approximation that makes this cheap (Clock).
 
 ## What you learned
 
 - OPT evicts the page used furthest in the future; it cannot be built, but it is the yardstick.
 - LRU takes the past as a guess of the future and evicts the page unused the longest.
-- LRU updates the order on every reference, which means work on every hit.
+- LRU updates its order on every hit (expensive) and loses hot pages during one-time scans.

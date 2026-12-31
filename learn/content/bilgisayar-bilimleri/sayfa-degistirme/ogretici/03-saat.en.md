@@ -4,21 +4,31 @@ slug: clock
 summary: One use bit per page and a hand turning around the frames: trace Multics' second-chance algorithm by hand, write it and see where it parts ways with LRU.
 time: 25 min
 ---
-LRU updates its order on every reference. Corbató describes the algorithm built for Multics as "an approximation to LRU with the implementation simplicity and low cost of FIFO". In this tutorial you will trace **Clock** (also called **second chance**) by hand, then write it from scratch.
+## LRU's hidden cost
 
-## How it works
+LRU works well, but it has an expensive habit: **even on a hit**, it moves the page to the front of its list. A real CPU sees millions of memory accesses per second; unlinking and relinking list nodes on every access is far too costly.
 
-The setup Corbató describes:
+Corbató described a cheaper way built for Multics: never reorder a list on a hit. Instead, place a **single-bit light** (**use bit**: `0` or `1`) next to each frame and walk the frames in a **circle**. This algorithm is called **Clock** (or **second chance**).
 
-- Each page has a **use bit** in its page table; every reference to the page (including when it is first loaded) sets that bit to `1`.
-- The frames sit in a circular list; a **hand** visits them in turn.
-- When a new page needs room, the hand checks the bit of the page it points to: if `1`, it keeps the page; if `0`, it evicts it. Either way the bit is cleared and the hand advances.
+## The circle and the second chance
 
-A hit changes no list, only sets a bit to `1`; that is how it avoids LRU's work on every reference. A page with bit `1` stays for another round: it gets a second chance.
+- Each page has a **use bit**; every reference (including its initial load) sets that bit to `1`. No list is reordered!
+- The frames sit in a circular array; a **hand** (`hand`) visits the seats in turn.
+- When a new page needs room, the hand checks the bit of the seat it points to:
+  - **If `1`:** "Used recently — give it a **second chance**!" Clear the bit to `0`, keep the page, and advance the hand.
+  - **If `0`:** "Nobody wanted it during its second chance either." Evict it, place the new page there with bit `1`, and advance the hand.
+
+**How do we advance circularly?** After the last slot (`frames - 1`), the hand wraps back to `0`:
+
+```python
+hand = (hand + 1) % frames
+```
+
+When `frames = 3`, this steps `0 → 1 → 2 → 0 → 1 → ...` like a clock.
 
 ## Trace by hand
 
-Let the reference string be `1, 2, 3, 4, 2, 1, 4, 2, 5, 4` with 3 frames. Each frame is written as `page:bit`; `→` marks where the hand points **after** that step:
+Let the reference string be `1, 2, 3, 4, 2, 1, 4, 2, 5, 4` with `3` frames. Each frame is written as `page:bit`; `→` marks where the hand points **after** that step. Watch the second chance at steps 5–6 and notice how all three bits become `1` at step 8:
 
 :::stepper clock
 refs: 1, 2, 3, 4, 2, 1, 4, 2, 5, 4
@@ -44,21 +54,48 @@ Watch three moments:
 - **Steps 5–6 (second chance):** When `2` hits, the list stays put and only its bit becomes `1`. When `1` arrives, the hand gives `2` a second chance (`2:1 → 2:0`) and evicts `3`; FIFO evicted `2` here.
 - **Steps 8–10 (why *approximate* LRU?):** After step 8 all three pages have bit `1`. LRU knows `1` is oldest and evicts it at step 9; single-bit Clock forgets which of the three is older, evicts `4` at the hand, and faults again when `4` returns at step 10.
 
+## Parking-lot ledger: why keep `where` alongside `slots`?
+
+In `clock()` you will see both `slots` and `where`. Picture a **parking lot**:
+
+- **`slots` (`spot → page`):** the row of parking spots. When the hand asks "which page is parked in spot `2`?", `slots[2]` answers immediately.
+- **`where` (`page → spot`):** the ledger at the gate. When page `5` arrives and we ask "is it already parked, and if so in which spot?", `p in where` and `where[p]` answer in `O(1)` time **without walking the whole lot**.
+
+Keep both in sync: if you forget **`del where[slots[i]]`** when evicting a page, the ledger will keep pretending that evicted page is still in memory!
+
+> **Note:** `while bits[hand]:` is Python shorthand for `while bits[hand] == 1:` (`1` is truthy, `0` is falsy). When clearing a bit, be sure to use assignment **`=`** (`bits[hand] = 0`), not comparison `==`.
+
 ## Write Clock
 
-In `clock()`, `slots` holds the frames, `bits` the use bits, `hand` the hand's position and `where` maps each loaded page to its frame index. `where` acts like a real system's page table, so a hit reaches the frame's bit in `O(1)` time without scanning `slots`. Fill in the body of `for p in refs:`:
+`clock()` sits right at the top; `fifo()` and `lru()` wait at the bottom for comparison. Fill in the body of `for p in refs:`:
 
-1. **Hit (`p in where`):** set the page's use bit (`bits[where[p]]`) to `1` and continue.
-2. **Miss — free slot (`None in slots`):** pick the first empty index (`slots.index(None)`).
-3. **Miss — cache full:** while the bit at `hand` is `1`, clear it to `0` and advance `hand` circularly (`(hand + 1) % frames`). The first slot with bit `0`, `i = hand`, is the victim: delete the evicted page from `where` and advance `hand` by one.
-4. Install the new page with `slots[i]`, `bits[i] = 1` and `where[p] = i`.
+1. **Hit (`p in where`):** set `bits[where[p]] = 1` and `continue`.
+2. **Miss — count a fault (`faults += 1`) and pick a slot:**
+   - Free slot (`None in slots`): `i = slots.index(None)`.
+   - Cache full: loop `while bits[hand]:`, setting `bits[hand] = 0` and advancing `hand = (hand + 1) % frames`. Then `i = hand` is the victim: delete the evicted page from `where` (`del where[slots[i]]`) and advance `hand` by one.
+3. Place the new page: `slots[i] = p`, `bits[i] = 1`, `where[p] = i`.
 
 :::terminal data-title="Clock" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 Complete the loop in clock(): set the bit to 1 on a hit; on a miss without a free slot sweep past pages with bit 1 (clearing each to 0), evict the first page with bit 0, install the new page and advance the hand.
 ```python sayfa.py
 from collections import OrderedDict, deque
-import math, random
 
+
+def clock(refs, frames):
+    slots = [None] * frames   # parking spots: index -> page (None if empty)
+    bits = [0] * frames       # use bits: 0 or 1
+    hand = 0                  # current spot index of the hand
+    where = {}                # gate ledger: page -> index (O(1) lookup)
+    faults = 0                # total page faults
+
+    for p in refs:
+        # TODO: on a hit set the use bit to 1; on a miss count a fault, if full sweep the hand,
+        # remove the victim from where and advance the hand; place the new page with bit=1
+        pass
+    return faults
+
+
+# --- Comparison helpers (no need to edit) ---
 
 def fifo(refs, frames):
     queue, inside, faults = (deque(), set(), 0)
@@ -84,22 +121,15 @@ def lru(refs, frames):
             cache.popitem(last=False)
         cache[p] = True
     return faults
-
-
-def clock(refs, frames):
-    slots, bits, hand, where, faults = ([None] * frames, [0] * frames, 0, {}, 0)
-    for p in refs:
-        # TODO: on a hit set the use bit to 1; on a miss count a fault, if full sweep the hand,
-        # remove the victim from where and advance the hand; place the new page with bit=1
-        pass
-    return faults
 ```
 ```python ornekler.py
 from sayfa import fifo, lru, clock
 
+# 1. Second chance and LRU approximation test (same string traced above)
 refs = [1, 2, 3, 4, 2, 1, 4, 2, 5, 4]
 print(f"Second chance and approximation: FIFO {fifo(refs, 3)}, Clock {clock(refs, 3)}, LRU {lru(refs, 3)}")
 
+# 2. Belady string: does Clock escape the anomaly?
 belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
 for frames in (3, 4):
     print(f"Belady ({frames} frames): FIFO {fifo(belady, frames)}, Clock {clock(belady, frames)}, LRU {lru(belady, frames)}")
@@ -147,7 +177,7 @@ Corbató puts this algorithm in a family: with a `k`-bit register recording each
 ## What you learned
 
 - Clock lowers LRU's hit cost by setting a single use bit to `1` instead of reordering a list.
-- Giving pages with bit `1` a second chance lets it beat FIFO.
+- Keeping `slots` (spot → page) and `where` (page → spot) in sync gives `O(1)` hit lookup.
 - A single bit loses the recency order among pages whose bits are all `1`, so it only approximates LRU and remains open to Belady's anomaly.
 
 ## Sources

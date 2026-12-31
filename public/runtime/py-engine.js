@@ -58,7 +58,8 @@ export function complete({ text, pos, path, files }) {
 export const PROJECT_ROOT = "/.computr/complete";
 export async function goto({ text, pos, path, files }) {
   spare ??= spawn();
-  const r = await ask(spare.w, { t: "goto", text, pos: toPoints(text, pos), path, files }, text, 8000);
+  // the reader asked for it: the first one may wait for Python, jedi and the libraries to load (seconds)
+  const r = await ask(spare.w, { t: "goto", text, pos: toPoints(text, pos), path, files }, text, 30000);
   try { return r ? JSON.parse(r) : null; } catch { return null; }
 }
 // What the name at pos is (its signature, or its type, and its documentation), as text; null or "" if nothing

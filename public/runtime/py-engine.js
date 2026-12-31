@@ -5,6 +5,7 @@
 //   check(text, path)        the file's syntax errors and warnings: [{line, message, severity}]
 //   take()                   the waiting worker, for project.js run()
 //   complete({text, pos, path, files})  completions at pos (jedi, in the waiting worker): see below
+//   goto(...), describe(...), source(path)  where a name is defined, what it is, a library's file (jedi)
 //   kernel(opts)             a notebook's kernel: IPython, kept between cells (below)
 import { SIZE, stdinWriter } from "./stdin-channel.js";
 
@@ -27,6 +28,7 @@ function answered(m) {
   if (!a) return;
   asks.delete(m.id);
   if (m.t === "completed-doc") { a.resolve(m.text || ""); return; }
+  if (m.t === "answered") { a.resolve(m.error ? null : m.value); return; }
   if (m.error) { a.resolve(null); return; }
   a.resolve({
     start: toUnits(a.text, m.start), items: m.items,
@@ -51,6 +53,25 @@ export function complete({ text, pos, path, files }) {
   return ask(spare.w, { t: "complete", text, pos: toPoints(text, pos), path, files }, text, 8000);
 }
 
+// Where the name at pos is defined, from jedi: [{path, line, name, full, type}] (path: the worker's;
+// the script's own files are under PROJECT_ROOT), or null. A library's file can be read with source(path).
+export const PROJECT_ROOT = "/.computr/complete";
+export async function goto({ text, pos, path, files }) {
+  spare ??= spawn();
+  const r = await ask(spare.w, { t: "goto", text, pos: toPoints(text, pos), path, files }, text, 8000);
+  try { return r ? JSON.parse(r) : null; } catch { return null; }
+}
+// What the name at pos is (its signature, or its type, and its documentation), as text; null or "" if nothing
+export function describe({ text, pos, path, files }) {
+  spare ??= spawn();
+  return ask(spare.w, { t: "describe", text, pos: toPoints(text, pos), path, files }, text, 6000);
+}
+// a library's file, as goto() named it: its text, or null
+export function source(path) {
+  spare ??= spawn();
+  return ask(spare.w, { t: "source", path }, null, 20000);
+}
+
 function spawn() {
   const w = new Worker(new URL("./py-worker.js", import.meta.url), { type: "module" });
   const me = { w, ready: null };
@@ -65,7 +86,7 @@ function spawn() {
       if (m.t === "py-ready") resolve(m.version);
       else if (m.t === "py-failed") fail(m.message);
       else if (m.t === "py-checked") { const c = checks.get(m.id); checks.delete(m.id); c?.resolve(m.list); }
-      else if (m.t === "completed" || m.t === "completed-doc") answered(m);
+      else if (m.t === "completed" || m.t === "completed-doc" || m.t === "answered") answered(m);
     });
     w.addEventListener("error", (e) => fail(e.message || "Python stopped"));
   });

@@ -237,7 +237,9 @@ const ICONS = {
 const svgIcon = (d) => { const s = document.createElement("span"); s.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true">${d}</svg>`; return s.firstChild; };
 
 // opts: {path, text, t, ui, indent, libraryUrls, onChange(text), getFiles(), onFiles(changed), toast(text, bad),
-//   complete(text, pos): jedi's completions (py-engine.js complete), for cells the kernel has not seen}
+//   complete(text, pos): jedi's completions (py-engine.js complete), for cells the kernel has not seen;
+//   hover(text, pos), goto(text, pos): jedi's (py-engine.js describe, goto), for the cells above as one script
+//   whose file is pyRoot + "/" + ownPath; openTarget(target): a place goto found outside the notebook}
 export function notebookView(pane, opts) {
   const { t } = opts;
   const el = (tag, props = {}, ...kids) => {
@@ -324,6 +326,17 @@ export function notebookView(pane, opts) {
     btn("plus", t("nb_add_md"), t("nb_add_md_t"), () => insertAfter(nb.cells[nb.cells.length - 1], "markdown")));
   const scroller = el("div", { class: "nb-scroll" }, list, tail);
   pane.append(bar, scroller);
+  // Ctrl/Cmd + click on a name in a code cell: its definition (before the editor adds a cursor there)
+  scroller.addEventListener("mousedown", (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.button !== 0 || e.shiftKey || e.altKey) return;
+    if (!(e.target instanceof Element) || !e.target.closest(".cm-content")) return;
+    const cell = nb.cells.find((c) => c.id === e.target.closest(".nb-cell")?.dataset.id);
+    const ed = cell && cell.type === "code" && views.get(cell)?.editor;
+    const pos = ed && ed.view.posAtCoords({ x: e.clientX, y: e.clientY });
+    if (pos == null) return;
+    e.preventDefault(); e.stopPropagation();
+    gotoIn(cell, pos);
+  }, true);
   setStatus("none");
   // a kernel this notebook had in its last view (the interface's language changed): its variables stay
   const kept = opts.kernelKey && parked.get(opts.kernelKey);
@@ -356,6 +369,8 @@ export function notebookView(pane, opts) {
   const keys = (cell) => [
     { key: "Shift-Enter", run: () => { runCell(cell, { advance: true }); return true; } },
     { key: "Alt-Enter", run: () => { runCell(cell); insertAfter(cell, "code"); return true; } },
+    { key: "F3", run: (view) => { if (cell.type !== "code") return false; gotoIn(cell, view.state.selection.main.head); return true; } },
+    { key: "F12", run: (view) => { if (cell.type !== "code") return false; gotoIn(cell, view.state.selection.main.head); return true; } },
     { key: "Escape", run: () => { if (cell.type === "markdown") { render(cell); views.get(cell).root.focus(); return true; } return false; } },
     { key: "ArrowUp", run: (view) => { const s = view.state; if (s.selection.main.empty && s.doc.lineAt(s.selection.main.head).number === 1 && index(cell) > 0) { enter(nb.cells[index(cell) - 1], "end"); return true; } return false; } },
     { key: "ArrowDown", run: (view) => { const s = view.state; if (s.selection.main.empty && s.doc.lineAt(s.selection.main.head).number === s.doc.lines && index(cell) < nb.cells.length - 1) { enter(nb.cells[index(cell) + 1], "start"); return true; } return false; } },
@@ -376,6 +391,7 @@ export function notebookView(pane, opts) {
       doc: cell.source, language: cell.type === "code" ? "py" : "md", gutters: false, keys: keys(cell), indent,
       libraryUrls: opts.libraryUrls,
       complete: cell.type === "code" ? (text, pos) => completeIn(cell, text, pos) : undefined,
+      hover: cell.type === "code" && opts.hover ? (text, pos) => describeIn(cell, text, pos) : undefined,
       labels: { syntax: t("syntax"), syntaxSource: t("src_syntax"), compilerSource: t("src_compiler") },
       ariaLabel: `${cell.type === "code" ? t("nb_code_cell") : t("nb_md_cell")} ${index(cell) + 1}`,
       onChange: (text) => { cell.source = text; changed(); },
@@ -390,11 +406,60 @@ export function notebookView(pane, opts) {
       const r = await k.complete(text, pos).catch(() => null);
       if (r?.items.length) return r;
     }
-    const plain = (src) => (/^\s*%%/.test(src) ? "" : src.replace(/^[ \t]*[%!].*$/gm, ""));
-    const above = nb.cells.slice(0, index(cell)).filter((c) => c.type === "code").map((c) => plain(c.source)).filter((x) => x.trim()).join("\n\n");
-    const head = above ? above + "\n\n" : "";
+    const { head } = asScript(cell);
     const r = await opts.complete?.(head + text, head.length + pos);
     return r && r.start >= head.length ? { ...r, start: r.start - head.length } : null;
+  }
+  // The code cells above a cell as one script for jedi (their magics and ! commands left as empty lines),
+  // and the line where each cell starts in it (the cell itself starts where head ends)
+  function asScript(cell) {
+    const plain = (src) => (/^\s*%%/.test(src) ? src.replace(/[^\n]/g, "") : src.replace(/^[ \t]*[%!].*$/gm, ""));
+    let head = "", line = 1;
+    const starts = [];
+    for (const c of nb.cells.slice(0, index(cell))) {
+      if (c.type !== "code") continue;
+      const src = plain(c.source);
+      starts.push({ cell: c, line });
+      head += src + "\n\n";
+      line += src.split("\n").length + 1;
+    }
+    starts.push({ cell, line });
+    return { head, starts };
+  }
+  // what the name at pos in a cell is (hover)
+  async function describeIn(cell, text, pos) {
+    const { head } = asScript(cell);
+    return (await opts.hover?.(head + text, head.length + pos)) || null;
+  }
+  // Ctrl/Cmd + click, F3: a name defined in a cell above opens there; a library's or a project file's opens
+  async function gotoIn(cell, pos) {
+    const v = views.get(cell);
+    const text = v?.editor?.getValue();
+    if (text == null || !opts.goto) return;
+    const { head, starts } = asScript(cell);
+    const found = await opts.goto(head + text, head.length + pos).catch(() => null);
+    const target = found?.find((g) => g.path);
+    if (!target) {
+      const line = v.editor.view.state.doc.lineAt(pos), at = pos - line.from;
+      const name = (/[\w\u00a1-\uffff]*$/.exec(line.text.slice(0, at))?.[0] || "") + (/^[\w\u00a1-\uffff]*/.exec(line.text.slice(at))?.[0] || "");
+      if (name) opts.toast?.(t("def_not_found", { name }), true);
+      return;
+    }
+    if (target.path === opts.pyRoot + "/" + opts.ownPath) {
+      const at = starts.filter((s) => s.line <= target.line).pop();
+      if (at) showLine(at.cell, target.line - at.line + 1);
+      return;
+    }
+    opts.openTarget?.(target);
+  }
+  function showLine(cell, lineNo) {
+    const v = views.get(cell);
+    if (!v?.editor) return;
+    setActive(cell);
+    const doc = v.editor.view.state.doc, ln = doc.line(Math.max(1, Math.min(lineNo, doc.lines)));
+    v.editor.view.dispatch({ selection: { anchor: ln.from, head: ln.to }, scrollIntoView: true });
+    v.root.scrollIntoView({ block: "center" });
+    v.editor.focus();
   }
   // a Markdown cell: shown as text, or edited
   function render(cell) {

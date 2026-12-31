@@ -25,6 +25,8 @@ public/                 yayımlanan site (statik; Cloudflare Workers static asse
                         Jupyter defterlerinin çekirdeği (IPython, hücreler arasında kalır; py-engine.js kernel())
                         Kod tamamlama: betikte jedi (projenin .py dosyaları, yüklü paketler), defterde IPython'un
                         tamamlayıcısı (hücrelerin oluşturduğu nesneler; çekirdek yokken ya da meşgulken jedi)
+                        Tanıma gitme ve üzerine gelince açıklama (jedi): projenin dosyaları, kütüphanelerin kaynağı
+                        salt okunur bir sekmede (standart kütüphane, numpy, pandas...)
     stdin-channel.js    konsol girdisi kanalı (SharedArrayBuffer + Atomics.wait)
     vendor/teavm/       OpenJDK 25 javac + TeaVM (Java -> WebAssembly) ve sınıf kütüphanesi
     vendor/pyodide/     Pyodide 314.0.8 (CPython 3.14 ve standart kütüphanesi; npm paketinden değiştirilmeden)

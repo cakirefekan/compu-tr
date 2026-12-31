@@ -126,7 +126,7 @@ public class Main {
 armut
 elma&lt;/pre&gt;
 &lt;/div&gt;</pre>
-<p>Dosyalar arasında kod varsa (<code>.c</code>, <code>.h</code>, <code>.sh</code>) terminalin üstünde bir editör durur ve <b>Çalıştır</b>, kodu terminalde derleyip çalıştırır (<code>gcc main.c -o main &amp;&amp; ./main</code> ya da <code>sh betik.sh</code>).</p>
+<p>Dosyalar arasında kod varsa (<code>.c</code>, <code>.h</code>, <code>.py</code>, <code>.sh</code>) terminalin üstünde bir editör durur ve <b>Çalıştır</b>, kodu terminalde derleyip çalıştırır (<code>gcc main.c -o main &amp;&amp; ./main</code>, <code>python3 main.py</code> ya da <code>sh betik.sh</code>). Python'da <code>if __name__ == "__main__":</code> satırı olan dosya çalışır (açık sekmede böyle bir satır varsa o dosya); hiçbir dosyada yoksa açık sekmedeki dosya çalışır. Başka bir dosyayı çalıştırmak için <code>data-run="python3 ornekler.py"</code> kullanılır.</p>
 <p>Alıştırma yapmak için bir görev, adım düğmeleri ve beklenen sonuç ekleyin. Okurun bir komutu doğru sonucu verince terminal <b>✓ Doğru!</b> der ve sayfanıza <code>computr:check</code> olayını gönderir:</p>
 <pre class="code">&lt;div class="computr" data-mode="terminal" data-task="Sayıları sıralayıp sirali.txt dosyasına yazın."&gt;
   &lt;pre data-file="sayilar.txt"&gt;30
@@ -222,7 +222,7 @@ public class Main {
 pear
 apple&lt;/pre&gt;
 &lt;/div&gt;</pre>
-<p>With code among the files (<code>.c</code>, <code>.h</code>, <code>.sh</code>) an editor stands above the terminal, and <b>Run</b> builds and runs the code in the terminal (<code>gcc main.c -o main &amp;&amp; ./main</code> or <code>sh script.sh</code>).</p>
+<p>With code among the files (<code>.c</code>, <code>.h</code>, <code>.py</code>, <code>.sh</code>) an editor stands above the terminal, and <b>Run</b> builds and runs the code in the terminal (<code>gcc main.c -o main &amp;&amp; ./main</code>, <code>python3 main.py</code> or <code>sh script.sh</code>). In Python, Run runs the file with an <code>if __name__ == "__main__":</code> line (the open tab's file if it has one); if no file has one, it runs the open tab's file. To run another file, use <code>data-run="python3 examples.py"</code>.</p>
 <p>For an exercise, add a task, step buttons and the expected result. When one of the reader's commands gets it right, the terminal says <b>✓ Correct!</b> and your page gets a <code>computr:check</code> event:</p>
 <pre class="code">&lt;div class="computr" data-mode="terminal" data-ui="en" data-task="Sort the numbers into sorted.txt."&gt;
   &lt;pre data-file="numbers.txt"&gt;30

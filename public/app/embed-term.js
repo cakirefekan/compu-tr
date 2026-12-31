@@ -7,11 +7,12 @@
 // was made by /embed.js (data-mode="terminal"), from the page around it (postMessage).
 //  Options in the address: ui=tr|en, theme=light|dark, cmd= (a command written at the prompt, not
 //  run), ai=1 (the computrai command on; off by default), id= (set by embed.js).
-// With code among the files (.c, .h, .sh, .java), an editor stands above the terminal (unless the
+// With code among the files (.c, .h, .sh, .java, .py), an editor stands above the terminal (unless the
 // page says editor: false) and Run types its command into the terminal: the page's run, else
-// "gcc <the tab's program and the .c files with no main> -o <name> && ./<name>", or "sh <script>".
+// "gcc <the tab's program and the .c files with no main> -o <name> && ./<name>", "python3 <the
+// program: the tab's, or the file with if __name__ == "__main__">", or "sh <script>".
 // hidden: files with no tab and not in the terminal's folder (helpers, a test's main): only gcc,
-// javac and java take them in, so Run's command does not name them.
+// javac, java and python3 (import) take them in, so Run's command does not name them.
 // An exercise: task (its text), steps ([{label, cmd}]: buttons that run a command), expect (the
 // output a command line should print) and expectFile ({name, text}: what a file should hold). After
 // each command the result is checked; once it is right, the frame says so and tells the page
@@ -96,7 +97,7 @@ function clean(p) {
   for (const [path, text] of Object.entries(p.files || {})) { const c = F.cleanPath(path); if (c && typeof text === "string") files[c] = text; }
   // no language given: the files', else the programs' (all Java: java), else c
   const progs = Object.values(programs);
-  const lang = p.lang === "java" || p.lang === "c" ? p.lang : F.langOfFiles(files) || (progs.length && progs.every(b => wasmKind(b) === "java") ? "java" : "c");
+  const lang = p.lang === "java" || p.lang === "c" || p.lang === "py" ? p.lang : F.langOfFiles(files) || (progs.length && progs.every(b => wasmKind(b) === "java") ? "java" : "c");
   const line = (x) => String(x || "").replace(/[\r\n]+/g, " ").slice(0, 500);
   const all = Object.keys(files);
   let hidden = new Set((Array.isArray(p.hidden) ? p.hidden : []).map(F.cleanPath).filter(x => x && x in files));
@@ -116,7 +117,12 @@ function clean(p) {
     fileList: p.fileList !== false && q.get("files") !== "0" };
 }
 const fresh = () => ({ files: { ...start.files }, dirs: [], modes: {} });
-const isSource = (path) => /\.(c|h|sh|java)$/i.test(path);
+const isSource = (path) => /\.(c|h|sh|java|py)$/i.test(path);
+// the files the code editor (CodeMirror) shows, and its language for one
+const CODE = /\.(c|h|java|py)$/i;
+const codeLang = (path) => (/\.java$/i.test(path) ? "java" : /\.py$/i.test(path) ? "py" : "c");
+// a Python file that runs as the program: if __name__ == "__main__"
+const pyMain = (text) => /^if\s+__name__\s*==\s*["']__main__["']\s*:/m.test(text);
 const quote = (x) => (/^[\w./+-]+$/.test(x) ? x : `'${x.replace(/'/g, "'\\''")}'`);
 const hasMain = (text) => /\bmain\s*\(/.test(text);
 // what Run types: the page's own command, else the script in the editor, else a C program built
@@ -124,6 +130,14 @@ const hasMain = (text) => /\bmain\s*\(/.test(text);
 function runCommand() {
   if (start.run) return start.run;
   if (/\.sh$/i.test(active || "") && active in state.files) return `sh ${quote(active)}`;
+  // Python: the tab's file if it is the program, else the one that is (if __name__ == "__main__"),
+  // else the tab's
+  const pys = Object.keys(state.files).filter(f => /\.py$/i.test(f) && !start.hidden.has(f)).sort();
+  if (pys.length && (/\.py$/i.test(active || "") || !Object.keys(state.files).some(f => /\.c$/i.test(f) && !start.hidden.has(f)))) {
+    const tab = pys.includes(active) ? active : null;
+    const main = tab && pyMain(state.files[tab]) ? tab : pys.find(f => pyMain(state.files[f])) || tab || pys[0];
+    return `python3 ${quote(main)}`;
+  }
   // the files in view (gcc takes the hidden ones in itself: helpers, or a test's main)
   const files = state.files, cs = Object.keys(files).filter(f => /\.c$/i.test(f) && !start.hidden.has(f)).sort();
   if (cs.length) {
@@ -251,7 +265,7 @@ $("resetBtn").onclick = () => {
 
 // ---------- the code above the terminal ----------
 let active = null;          // the file in the editor
-let cm = null;              // the code editor (CodeMirror), made for the first .c / .h / .java tab
+let cm = null;              // the code editor (CodeMirror), made for the first .c / .h / .java / .py tab
 function showCode() {
   document.body.classList.add("with-code");
   $("code").hidden = false; $("title").hidden = true; $("tabs").hidden = false;
@@ -277,8 +291,8 @@ async function openTab(path) {
   renderTabs();
   if (!path) { $("ed").hidden = true; $("txt").hidden = true; return; }
   const text = state.files[path] ?? "";
-  if (/\.(c|h|java)$/i.test(path)) {
-    const language = /\.java$/i.test(path) ? "java" : "c";
+  if (CODE.test(path)) {
+    const language = codeLang(path);
     if (!cm) {
       const { createEditor } = await import("/runtime/vendor/editor/editor.js");
       if (active !== path) return;
@@ -288,7 +302,7 @@ async function openTab(path) {
         libraryUrls: { c: "/runtime/vendor/xcc/sysroot.bin", java: "/runtime/vendor/teavm/compile-classlib-teavm.bin" },
         labels: { syntax: uiT("syntax"), syntaxSource: uiT("src_syntax"), compilerSource: uiT("src_compiler") },
         ariaLabel: t("editor"),
-        onChange: (value) => { if (active && /\.(c|h|java)$/i.test(active)) { state.files[active] = value; edited(); } },
+        onChange: (value) => { if (active && CODE.test(active)) { state.files[active] = value; edited(); } },
       });
     } else if (cm.getValue() !== text) cm.setValue(text, language);
     $("ed").hidden = false; $("txt").hidden = true;

@@ -13,8 +13,8 @@
  *  A terminal over the files instead (a shell, coreutils, sed / awk / grep / find, gcc):
  *  <div class="computr" data-mode="terminal" data-cmd="sort notlar.txt | uniq -c"><pre data-file="notlar.txt">...</pre></div>
  *  (data-cmd: a command written at the prompt, not run; a terminal with no files is fine too).
- *  With code among the files (.c, .h, .sh, .java) an editor stands above the terminal and Run types
- *  "gcc ... -o prog && ./prog" (or "sh script.sh") into it; data-run: another command for Run,
+ *  With code among the files (.c, .h, .sh, .java, .py) an editor stands above the terminal and Run types
+ *  "gcc ... -o prog && ./prog" (or "python3 prog.py", "sh script.sh") into it; data-run: another command for Run,
  *  data-editor="false": no editor.
  *  A list of the terminal's files (name and size, read only, kept up to date after each command;
  *  hidden files are not in it) stands at its right, or above it in a narrow frame; data-files="false": none.

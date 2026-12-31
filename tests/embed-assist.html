@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gömülü düzenleyicide IDE yardımı (denetim, tamamlama, tanıma gitme)</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }</style>
+</head>
+<body>
+<!-- An isolated page on the embeds' own origin (http://localhost:<port>/__tests/embed-assist.html) with embeds whose
+     editors have the IDE's help (app/embed-assist.js): a moment after an edit, the compiler's marks;
+     Ctrl/Cmd + click or F3 on a name: its definition in the embed's files (a hidden file's is not
+     opened); Python: jedi's completion and what a name is on hover. Nothing heavy loads before the
+     first edit or run. -->
+<h1>Gömülü düzenleyicide IDE yardımı</h1>
+<p>Python alıştırması: <code>sayfa.py</code>'yi tamamlayın; gizli <code>ornekler.py</code> onu içe aktarır.</p>
+<div class="computr" data-mode="terminal" data-title="FIFO" data-run="python3 ornekler.py" data-task="fifo işlevini tamamlayın: sayfa hatalarının sayısını döndürsün.">
+<pre data-file="sayfa.py">def yardimci(x):
+    return x + 1
+
+
+def fifo(istekler, cerceve):
+    """İsteklerin FIFO ile kaç sayfa hatası verdiğini döndürür."""
+    hata = 0
+    bellek = []
+    for s in istekler:
+        if s not in bellek:
+            hata = yardimci(hata)
+            bellek.append(s)
+            if len(bellek) > cerceve:
+                bellek.pop(0)
+    return hata
+</pre>
+<pre data-file="ornekler.py" data-hidden>from sayfa import fifo
+
+if __name__ == "__main__":
+    print(fifo([1, 2, 3, 1, 4, 2], 3))
+</pre>
+<pre data-expect>4
+</pre>
+</div>
+<p>Java: iki dosya.</p>
+<div class="computr" data-lang="java">
+<pre data-file="Main.java">public class Main {
+    public static void main(String[] args) {
+        Point p = new Point(1, 2);
+        System.out.println(p.sum());
+    }
+}
+</pre>
+<pre data-file="Point.java">public class Point {
+    int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+    int sum() { return x + y; }
+}
+</pre>
+</div>
+<p>C: gizli bir yardımcıyla.</p>
+<div class="computr" data-lang="c">
+<pre data-file="main.c">#include &lt;stdio.h&gt;
+#include "util.h"
+
+static int twice(int x) { return 2 * x; }
+
+int main(void) {
+    printf("%d\n", twice(add(1, 2)));
+    return 0;
+}
+</pre>
+<pre data-file="util.h">int add(int a, int b);
+</pre>
+<pre data-file="util.c" data-hidden>#include "util.h"
+int add(int a, int b) { return a + b; }
+</pre>
+</div>
+<p id="sonuc">Henüz çözülmedi.</p>
+<script>
+  document.addEventListener("computr:check", function (e) {
+    document.getElementById("sonuc").textContent = "Çözüldü: " + (e.target.getAttribute("data-title") || e.target.id || "alıştırma");
+  });
+</script>
+<script src="/embed.js" async></script>
+</body>
+</html>

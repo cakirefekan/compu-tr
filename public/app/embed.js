@@ -24,6 +24,7 @@ import { makeT as engineT, explainException } from "/runtime/i18n.js";
 import { makePageLock } from "/app/page-lock.js";
 import { stripOpenButton } from "/app/embed-strip.js";
 import { animate } from "/app/mark.js";
+import { makeAssist } from "/app/embed-assist.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -59,6 +60,20 @@ $("loading").textContent = t("loading");
 animate($("openBtn").querySelector("svg"), { once: true, hover: $("openBtn") });
 
 let project = null, ed = null;
+// the IDE's help while writing: the compiler's marks, go to definition (embed-assist.js); hidden
+// files are compiled with the code, never opened
+const assist = makeAssist({
+  ui, files: () => project.files, hidden: () => project.hidden, release: () => (project.lang === "java" ? project.release || 25 : null),
+  active: () => project.active,
+  open: (path, line) => {
+    if (!(path in project.files) || project.hidden.has(path)) return;
+    select(path);
+    const doc = ed.view.state.doc, ln = doc.line(Math.max(1, Math.min(line || 1, doc.lines)));
+    const lead = ln.text.length - ln.text.trimStart().length;
+    ed.view.dispatch({ selection: { anchor: ln.from + lead }, scrollIntoView: true });
+    ed.focus();
+  },
+});
 const tell = (msg) => { if (frameId && parent !== window) parent.postMessage({ ...msg, id: frameId }, "*"); };
 
 // ---------- the project ----------
@@ -98,8 +113,10 @@ function show(p, saved) {
     labels: { syntax: uiT("syntax"), syntaxSource: uiT("src_syntax"), compilerSource: uiT("src_compiler") },
     ariaLabel: `${t("editor")}: ${project.active}`,
     explain: q.get("explain") === "1" ? ui : null,   // data-explain="true": tooltips that explain every part of the code
-    onChange: (text) => { project.files[project.active] = text; linkStale(); },
+    onChange: (text) => { project.files[project.active] = text; linkStale(); assist.edited(project.active); },
   });
+  assist.shown(project.active, ed);
+  assist.attach($("ed"), () => ed?.view);
   renderTabs();
   P.startCompiler(project.lang).then(() => { $("runBtn").disabled = false; }, () => { $("runBtn").disabled = false; });
   updateOpenLink();
@@ -119,6 +136,7 @@ function select(path) {
   if (path === project.active) return;
   project.active = path;
   ed.setValue(project.files[path], project.lang);
+  assist.shown(path, ed);
   renderTabs();
   linkStale();
 }
@@ -250,6 +268,7 @@ addEventListener("keydown", (e) => {
 });
 
 async function start() {
+  assist.warm();
   const lang = project.lang, files = { ...project.files };
   const me = { handle: null, stopped: false, interactive: P.interactive(),
     stop() { this.stopped = true; this.handle?.stop(); if (lineWaiter) { const w = lineWaiter; lineWaiter = null; w(null); } } };

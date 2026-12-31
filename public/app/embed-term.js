@@ -47,6 +47,7 @@ import { makePageLock } from "/app/page-lock.js";
 import { stripOpenButton } from "/app/embed-strip.js";
 import { packPrograms } from "/app/handoff.js";
 import { animate } from "/app/mark.js";
+import { makeAssist } from "/app/embed-assist.js";
 
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -198,6 +199,8 @@ async function show(p, saved) {
       for (const [path, text] of Object.entries(set)) state.files[path] = text;
       for (const path of del) delete state.files[path];
       state.dirs = [...dirs];
+      // a command changed the code (sed -i, rm, cp): the compiler's marks are checked again
+      if (start.editor && [...Object.keys(set), ...del].some(f => CODE.test(f))) assist.forget();
       // a command changed or removed the file in the editor (sed -i, rm): the editor follows
       const shown = Object.keys(start.files).filter(f => f in state.files && !start.hidden.has(f));
       if (start.editor && (active in set || del.includes(active))) openTab(active in state.files ? active : shown.find(isSource) || shown[0] || null);
@@ -216,7 +219,7 @@ async function show(p, saved) {
     setModes: (m) => { state.modes = m; },
     history: false,
     welcome,
-    onStart: () => { if (!used) { used = true; tell({ type: "computr:busy", busy: true }); } },
+    onStart: () => { assist.warm(); if (!used) { used = true; tell({ type: "computr:busy", busy: true }); } },
     onRun: (on) => { running = on; tell({ type: "computr:running", running: on }); if (on) lock.set(false); },
     onCommand: (r) => check(r.output),
     // inside someone else's page: smaller limits than the IDE's (a fork bomb stays small)
@@ -255,6 +258,7 @@ $("resetBtn").onclick = () => {
   if (!term) return;
   state = fresh();
   updateOpenLink();
+  assist.forget();
   if (start.editor) openTab(start.active);
   solved = false; setCheck();
   term.reset();
@@ -302,9 +306,13 @@ async function openTab(path) {
         libraryUrls: { c: "/runtime/vendor/xcc/sysroot.bin", java: "/runtime/vendor/teavm/compile-classlib-teavm.bin" },
         labels: { syntax: uiT("syntax"), syntaxSource: uiT("src_syntax"), compilerSource: uiT("src_compiler") },
         ariaLabel: t("editor"),
-        onChange: (value) => { if (active && CODE.test(active)) { state.files[active] = value; edited(); } },
+        // the IDE's help: jedi for Python, the compiler's marks, go to definition (embed-assist.js)
+        complete: assist.complete, hover: assist.hover,
+        onChange: (value) => { if (active && CODE.test(active)) { state.files[active] = value; edited(); assist.edited(active); } },
       });
+      assist.attach($("ed"), () => cm?.view);
     } else if (cm.getValue() !== text) cm.setValue(text, language);
+    assist.shown(path, cm);
     $("ed").hidden = false; $("txt").hidden = true;
   } else {
     if ($("txt").value !== text) $("txt").value = text;
@@ -313,6 +321,18 @@ async function openTab(path) {
 }
 $("txt").addEventListener("input", () => { if (active) { state.files[active] = $("txt").value; edited(); } });
 $("txt").addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); document.execCommand("insertText", false, "    "); } });
+// the IDE's help while writing; hidden files are read (imports, headers), never opened
+const assist = makeAssist({
+  ui, files: () => state.files, hidden: () => start.hidden, release: () => start.release || 25, active: () => active,
+  open: async (path, line) => {
+    if (path !== active) { await openTab(path); updateOpenLink(); }
+    if (!cm || active !== path) return;
+    const doc = cm.view.state.doc, ln = doc.line(Math.max(1, Math.min(line || 1, doc.lines)));
+    const lead = ln.text.length - ln.text.trimStart().length;
+    cm.view.dispatch({ selection: { anchor: ln.from + lead }, scrollIntoView: true });
+    cm.focus();
+  },
+});
 let touched = false;          // the reader has edited a file here (or run a command: used)
 function edited() {
   touched = true;
@@ -500,6 +520,7 @@ function takeCarried(files) {
     if (c && typeof text === "string" && !start.hidden.has(c)) start.files[c] = text;
   }
   state = fresh();
+  assist.forget();
   if (start.editor) openTab(active in state.files ? active : start.active);
   updateOpenLink();
   if (term) { term.reset(); if (start.cmd) term.prefill(start.cmd); listSeen = null; renderList(); }

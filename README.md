@@ -131,6 +131,12 @@ compu.tr editörü başka sitelere de konabilir (rehber ve kod üreticisi: `/yer
   `ls` onu görmez, kabuk `< veri.txt`'yi programın kendisine açtırır. İçeriği yazdıran bir komuta (`cat`,
   `sort`) ya da `./*`'a izin vermek içeriği gösterir. Yerel deneme: `tests/embed-hidden.html`.
 - Başlıklar `public/_headers`'ta: yalnızca `/embed/` başka sitelerde gösterilebilir.
+- Yazarken IDE'nin yardımı (`public/app/embed-assist.js`, iki gömmede de): her düzenlemeden kısa süre
+  sonra derleyici denetimi ve hata işaretleri (Java, C, Python); Ctrl/Cmd+tık, F3 ya da F12 ile tanıma
+  gitme (gömmenin kendi dosyalarında; gizli bir dosyadaki tanım açılmaz, C'de görünen başlıktaki
+  bildirime gidilir); Python'da jedi ile tamamlama ve fareyle üstüne gelince tanım. Python ve derleyici
+  ilk düzenlemeyle, çalıştırmayla ya da tanıma gitmeyle yüklenir, sayfa açılışında değil. Yerel deneme:
+  `tests/embed-assist.html`.
 
 Terminal de konabilir (kabuk, coreutils, sed/awk/grep/find, gcc; borular, işler, sinyaller):
 

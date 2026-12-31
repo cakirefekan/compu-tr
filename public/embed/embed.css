@@ -85,6 +85,8 @@ button { font: inherit; color: inherit; }
 #ed .cm-editor { height: 100%; }
 #ed .cm-editor.cm-focused { outline: none; }
 #ed .cm-scroller { font-family: var(--code-font) !important; }
+/* Ctrl/Cmd held: a name can be followed to its definition (embed-assist.js) */
+#ed.linking .cm-content { cursor: pointer; }
 .console { display: flex; flex-direction: column; height: 42%; min-height: 90px; border-top: 1px solid var(--rule); background: var(--bg); }
 .console[hidden] { display: none; }
 .chead { display: flex; align-items: center; gap: .5rem; height: 28px; padding: 0 .3rem 0 .75rem; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 12px; }

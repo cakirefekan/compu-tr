@@ -23,7 +23,15 @@ Yani Hawkeye geleceği tahmin etmeye çalışmak yerine, **geçmişe bakarak bir
   - **Hiçbir anda salon dolmamışsa** (hepsi `< c`): OPT `x`'i o süre boyunca bellekte tutabilirdi! Bu bir **OPT isabeti**dir. `t0..t-1` aralığındaki her `occ[j]` değerini `1` artırırız (artık o koltuk `x` için ayrılmıştır).
   - **En az bir anda salon zaten doluysa** (`occ[j] == c`): OPT `x`'i tutamazdı! Bu bir **OPT ıskası**dır; `occ`'ye dokunmayız.
 
-**`start = len(occ) - 1 - (t - t0)` ne demek?** `occ` kayan bir pencere olduğu için dizinin *son elemanı* (`len(occ) - 1`) şimdiki an `t`'ye karşılık gelir. `t - t0` adım sola gidersek önceki kullanım `t0`'ın `occ` içindeki indeksini buluruz. `start < 0` ise `t0` pencereden çoktan çıkmış demektir.
+**`start = len(occ) - 1 - (t - t0)` ne demek?** Eski kayıtlar soldan silindiği için `t0` anı artık `occ[t0]` konumunda değildir; onu en sağdan (şimdiki andan) geri sayarak buluruz. Şu an **`t = 10`** ve `occ`'de son **`5`** adım (`len(occ) = 5`) var diyelim:
+
+```text
+indeks:  0     1     2     3     4
+zaman : t=6   t=7   t=8   t=9   t=10 (şimdi)
+```
+
+- Sayfa **`t0 = 8`**'de (2 adım önce) geldiyse: `4 - 2 = 2` → `occ[2]` (`t=8`).
+- Sayfa **`t0 = 3`**'te (7 adım önce) geldiyse: `4 - 7 = -3 < 0` → listeden çoktan silinmiş!
 
 :::check Hızlı kontrol
 q: `c = 2` çerçeveli önbellekte `[t0, t - 1]` aralığındaki doluluklar `[1, 2, 1]` ise bu bir OPT isabeti midir?

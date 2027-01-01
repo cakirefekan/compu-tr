@@ -24,7 +24,15 @@ For a `c`-frame cache, Hawkeye keeps a history timeline `8` times the cache size
   - **If the cache was never full** (every slot `< c`): OPT could have kept `x` the whole time! That is an **OPT hit**. We add `1` to every `occ[j]` in `t0..t-1` (reserving that seat for `x`).
   - **If at least one moment was already full** (`occ[j] == c`): OPT could not have kept `x`! That is an **OPT miss**; we leave `occ` untouched.
 
-**What is `start = len(occ) - 1 - (t - t0)`?** Because `occ` is a sliding window, its *last element* (`len(occ) - 1`) is current time `t`. Stepping `t - t0` positions left lands on previous visit `t0`. If `start < 0`, `t0` has fallen off the window.
+**What is `start = len(occ) - 1 - (t - t0)`?** Because old entries drop off the left, past step `t0` is no longer at `occ[t0]`; we count backward from the rightmost slot (now). Suppose it is **`t = 10`** and `occ` holds the last **`5`** steps (`len(occ) = 5`):
+
+```text
+index:  0     1     2     3     4
+time : t=6   t=7   t=8   t=9   t=10 (now)
+```
+
+- If the page last arrived at **`t0 = 8`** (2 steps ago): `4 - 2 = 2` → `occ[2]` (`t=8`).
+- If it last arrived at **`t0 = 3`** (7 steps ago): `4 - 7 = -3 < 0` → already evicted from the window!
 
 :::check Quick check
 q: With `c = 2` frames, if the occupancies in `[t0, t - 1]` are `[1, 2, 1]`, is that an OPT hit?

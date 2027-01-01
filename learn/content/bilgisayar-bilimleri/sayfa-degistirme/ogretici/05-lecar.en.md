@@ -18,7 +18,14 @@ In the previous tutorial, **ARC** balanced recency and frequency by splitting on
 Hold this picture in your head:
 
 1. **Trust weights (`w['lru']` and `w['lfu']`):** how much you trust each advisor. Both start at `50%` (`0.5 / 0.5`) and always add up to **`1`**.
-2. **Picking a victim:** When memory is full, you flip a weighted coin: pick LRU with probability `w['lru']`, or LFU with probability `w['lfu']` (for example, when `w['lru'] = 0.70`, roughly 7 out of 10 evictions use LRU and 3 use LFU, implemented in code as `rng.random() < w['lru']`).
+2. **Picking a victim:** When memory is full, you flip a weighted coin: `rng.random()` draws a random decimal between `0.0` and `1.0`, and compares it against `w['lru']` (`rng.random() < w['lru']`).
+
+```text
+0.0 ──────────────────── 0.70 ───────── 1.0
+  pick LRU (70%)               LFU (30%)
+```
+
+   If the draw falls below `0.70` (say `0.42 < 0.70`), **LRU** picks the victim; otherwise (say `0.85 ≥ 0.70`), **LFU** does.
 3. **Regret notebooks (`hist['lru']`, `hist['lfu']`):** Whenever an advisor evicts a page, write its name and eviction time (`when`) in that advisor's notebook.
 
 Now the key moment: a requested page misses RAM, but its name is sitting in **`hist['lru']`**. That proves LRU evicted it too soon — a **regret**.
@@ -48,7 +55,9 @@ Now the key moment: a requested page misses RAM, but its name is sitting in **`h
 ### The "Why?" behind the design
 
 1. **Why choose *at random* instead of always picking the larger weight?**
-   If we deterministically picked LRU 100% of the time whenever `w['lru'] > w['lfu']` (even at `0.51` vs `0.49`), a single accidental miss would flip the decision abruptly and the trailing advisor would never be tried (**exploration** would stop). Flipping a weighted coin blends both experts smoothly and lets both be tested occasionally. The natural trade-off is that different random draws on the same trace yield different fault counts — which is why the experiment uses a fixed `seed` and a single run is never conclusive.
+   - **Proportional mixing (not all-or-nothing):** Real workloads are rarely pure LRU or pure LFU — they might need a 70% LRU / 30% LFU blend. Always picking the larger weight only ever runs 100% LRU or 100% LFU; it cannot express a blend. With weighted coin flips, `w['lru'] = 0.70` means ~7 of 10 evictions use LRU and ~3 use LFU.
+   - **Avoiding the `0.51 / 0.49` cliff:** When the two weights are nearly tied, a tiny nudge makes a hard rule snap 100% to the other advisor; probabilistic selection shifts smoothly from 51% to 49%.
+   - **The trade-off and `seed`:** Because evictions rely on random draws, different runs on the same trace yield different fault counts. In chart 2 below, click **`🎲 Re-roll`** to watch the fault count shift across seeds while the curve still swings toward LFU in Phase 1 and LRU in Phase 2. Passing `seed=1` simply keeps the experiment repeatable.
 2. **Why `r = d ** (t - when)` and `d = 0.005 ** (1 / N)`?**
    If a page returns **`1` step** after eviction, that was an obvious blunder; if it returns **`N` steps** later (an entire cache-worth of time), it barely matters. `d` is a **forgetting factor** (`0 < d < 1`) that shrinks the score on every step away. To make the score drop to **`0.005`** (0.5% — practically zero) after `N` steps, we solve `d^N = 0.005` and get `d = 0.005 ** (1 / N)` (for `N = 10`, `d ≈ 0.59`: `1` step gives `0.59`, `2` steps `0.59² ≈ 0.35`, `10` steps `0.59¹⁰ = 0.005`).
 3. **Why `w[other] *= math.exp(lam * r)` (boost the *other* advisor)?**
@@ -58,7 +67,7 @@ Now the key moment: a requested page misses RAM, but its name is sitting in **`h
 
 ## One regret step by hand
 
-With `N = 10` frames, `d = 0.005^(1/10) ≈ 0.589` and `λ = 0.45`. Drag the slider to change `Δt` (how many steps after eviction the page came back) and watch how sharply the weights shift:
+With `N = 10` frames, `d = 0.005^(1/10) ≈ 0.589` and `λ = 0.45`. Drag the slider to change `Δt` (how many steps after eviction the page came back) and watch how sharply the weights shift. In panel 2, click **`🎲 Re-roll`** to see how different random seeds shift the curve and fault count on the exact same workload:
 
 :::stepper lecar
 frames: 10

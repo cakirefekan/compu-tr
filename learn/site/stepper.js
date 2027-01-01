@@ -32,7 +32,7 @@
     decayTitle: "1. Decay curve r(Δt) = d^Δt",
     trajTitle: "2. Two-phase weight trajectory (N=6)",
     phase1: "Phase 1: LFU-friendly", phase2: "Phase 2: LRU-friendly",
-    stepLabel: "Step t", faultsShort: "faults",
+    stepLabel: "Step t", faultsShort: "faults", reroll: "Re-roll",
     arcT1: "T1 (recency)", arcT2: "T2 (frequency)",
     arcB1: "← B1 (ghost from T1)", arcB2: "B2 (ghost from T2) →",
     rripLabel: "Cache (RRIP 0..7)", rripHint: "0=keep · 7=evict first",
@@ -75,7 +75,7 @@
     decayTitle: "1. Unutma eğrisi r(Δt) = d^Δt",
     trajTitle: "2. İki evreli ağırlık gidişatı (N=6)",
     phase1: "Evre 1: LFU dostu", phase2: "Evre 2: LRU dostu",
-    stepLabel: "Adım t", faultsShort: "hata",
+    stepLabel: "Adım t", faultsShort: "hata", reroll: "Yeni kura",
     arcT1: "T1 (yeni)", arcT2: "T2 (sık)",
     arcB1: "← B1 (T1 hayaletleri)", arcB2: "B2 (T2 hayaletleri) →",
     rripLabel: "Önbellek (RRIP 0..7)", rripHint: "0=tut · 7=ilk çıkar",
@@ -401,7 +401,7 @@
     return b;
   }
 
-  function simLecarTwoPhase(lam) {
+  function simLecarTwoPhase(lam, seedNum) {
     var n = 6, cap = Math.max(1, Math.floor(n / 2)), d = Math.pow(0.005, 1 / n);
     var refs = [], i, nextNew = 100;
     // Phase 1 (0..59): LFU-friendly hot set (1..4) interleaved with one-time stream
@@ -413,7 +413,7 @@
         for (var j = 0; j < 5; j++) refs.push(base + j);
       }
     }
-    var seed = 17;
+    var seed = ((seedNum || 1) * 2654435761 + 17) >>> 0;
     function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
     // LRU & LFU baselines
     var lruQ = [], lruF = 0, lruCum = [];
@@ -514,7 +514,13 @@
 
     // Panel 2: Live 2-Phase Weight Trajectory w_lru(t)
     var p2 = el("div", "st-lecar-panel");
-    p2.appendChild(el("div", "st-box-lbl", T.trajTitle));
+    var p2Head = el("div", "st-box-lbl");
+    p2Head.appendChild(el("span", "", T.trajTitle));
+    var seedNum = 1;
+    var seedBtn = el("button", "st-btn st-seed-btn", "🎲 " + T.reroll + " (seed=1)");
+    seedBtn.type = "button";
+    p2Head.appendChild(seedBtn);
+    p2.appendChild(p2Head);
     var svg2 = svgEl("svg", { viewBox: "0 0 360 118", class: "st-svg-chart" });
     p2.appendChild(svg2);
     var rowT = el("div", "st-slider");
@@ -528,7 +534,7 @@
     grid.appendChild(p1); grid.appendChild(p2);
     host.appendChild(grid);
 
-    var sim = simLecarTwoPhase(initLam);
+    var sim = simLecarTwoPhase(initLam, seedNum);
 
     function paintDecay() {
       var n = Number(rngN.value), lam = Number(rngLam.value);
@@ -600,13 +606,19 @@
       svg2.appendChild(svgEl("line", { x1: headX, y1: Top, x2: headX, y2: Bot, class: "st-crosshair" }));
       svg2.appendChild(svgEl("circle", { cx: headX, cy: Bot - wNow * H, r: 4, class: "st-dot-main" }));
       svg2.appendChild(svgEl("circle", { cx: headX, cy: Bot - (1 - wNow) * H, r: 3.5, class: "st-dot-alt" }));
-      info2.textContent = "t=" + step + " · w['lru']=" + wNow.toFixed(2) + " / w['lfu']=" + (1 - wNow).toFixed(2)
+      info2.textContent = "seed=" + seedNum + " · t=" + step + " · w['lru']=" + wNow.toFixed(2) + " / w['lfu']=" + (1 - wNow).toFixed(2)
         + " · " + T.faultsShort + ": LeCaR " + sim.lecarCum[step - 1] + " / LRU " + sim.lruCum[step - 1] + " / LFU " + sim.lfuCum[step - 1];
     }
 
+    seedBtn.addEventListener("click", function () {
+      seedNum = (seedNum % 8) + 1;
+      seedBtn.textContent = "🎲 " + T.reroll + " (seed=" + seedNum + ")";
+      sim = simLecarTwoPhase(Number(rngLam.value), seedNum);
+      paintTraj();
+    });
     rngDt.addEventListener("input", paintDecay);
     rngN.addEventListener("input", paintDecay);
-    rngLam.addEventListener("input", function () { sim = simLecarTwoPhase(Number(rngLam.value)); paintDecay(); paintTraj(); });
+    rngLam.addEventListener("input", function () { sim = simLecarTwoPhase(Number(rngLam.value), seedNum); paintDecay(); paintTraj(); });
     rngT.addEventListener("input", paintTraj);
     paintDecay();
     paintTraj();

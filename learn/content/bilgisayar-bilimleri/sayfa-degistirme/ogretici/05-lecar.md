@@ -17,7 +17,14 @@ Vietri ve arkadaşlarının 2018'de önerdiği **LeCaR**, "hangisini seçmeliyim
 Zihninizde şu resmi kurun:
 
 1. **Güven ağırlıkları (`w['lru']` ve `w['lfu']`):** İki danışmana duyduğunuz güven yüzdesi. İkisi de `%50` (`0.5 / 0.5`) ile başlar ve toplamları **her zaman `1`** kalır.
-2. **Kurban seçimi:** Bellek dolduğunda yazı tura atarsınız — ama hileli bir parayla: LRU'yu `w['lru']` olasılıkla, LFU'yu `w['lfu']` olasılıkla seçersiniz (örneğin `w['lru'] = 0.70` ise yaklaşık 10 çıkarmadan 7'sinde LRU, 3'ünde LFU seçilir; bu rastgele karar kodda `rng.random() < w['lru']` ile alınır).
+2. **Kurban seçimi:** Bellek dolduğunda yazı tura atarsınız — ama hileli bir parayla: `rng.random()` her seferinde `0.0` ile `1.0` arasında rastgele bir ondalık sayı üretir ve bu sayı `w['lru']` eşiğiyle karşılaştırılır (`rng.random() < w['lru']`).
+
+```text
+0.0 ──────────────────── 0.70 ───────── 1.0
+  LRU seçilir (%70)            LFU (%30)
+```
+
+   Sayı `0.70`'in altına düşerse (örneğin `0.42 < 0.70`) **LRU**, üstüne çıkarsa (örneğin `0.85 ≥ 0.70`) **LFU** seçilir.
 3. **Pişmanlık defterleri (`hist['lru']`, `hist['lfu']`):** Her danışmanın kovduğu sayfaların adını ve kovulma zamanını (`when`) ayrı bir deftere not edersiniz.
 
 Şimdi sihirli an: bir sayfa istendiğinde RAM'de yoksa ama **`hist['lru']` defterindeyse**, LRU'nun onu erken kovduğu ortaya çıkar — buna **pişmanlık** denir.
@@ -47,7 +54,9 @@ Zihninizde şu resmi kurun:
 ### Tasarımın "Neden?"i
 
 1. **Neden hep büyük ağırlıklı danışmanı değil de *rastgele* seçiyoruz?**
-   Eğer `w['lru'] > w['lfu']` iken kesin olarak %100 LRU'yu seçseydik (`0.51`'e `0.49` gibi küçük bir farkta bile), tek bir tesadüfi hata kararı sertçe öteki uca savurur ve azınlıktaki danışman hiç denenmezdi (**keşif** dururdu). Ağırlıklar oranında hileli para atmak yumuşak bir karışım sağlar ve iki danışmanın da ara sıra sınanmasına izin verir. Bunun doğal bedeli şudur: aynı dizide farklı rastgele çekilişler farklı hata sayıları verir — bu yüzden deneyde sabit bir `seed` kullanılır ve tek bir çalıştırmaya bakarak kesin yargıya varılmaz.
+   - **Aradaki karışımı kurabilmek (ya hep ya hiç değil):** Gerçek programlar çoğu zaman ne saf LRU ne saf LFU'dur — örneğin %70 LRU + %30 LFU karışımı gerekebilir. "Büyük ağırlıklı olan kazansın" kuralı ya %100 LRU ya %100 LFU seçer; aradaki oranı hiç üretemez. Olasılıksal seçimde `w['lru'] = 0.70` iken 10 çıkarmadan ~7'si LRU, ~3'ü LFU olur.
+   - **`0.51 / 0.49` uçurumunu önlemek:** İki danışmana güven neredeyse eşitken küçük bir oynama kesin kuralda davranışı bir anda %100 öteki uca fırlatır; rastgele seçimde %51'den %49'a yumuşak geçer.
+   - **Doğal bedeli ve `seed`:** Kurban seçimi kura ile yapıldığı için aynı dizide farklı çalıştırmalar farklı hata sayıları üretir. Aşağıdaki 2. grafikte **`🎲 Yeni kura`** düğmesine basarak aynı dizide hata sayısının nasıl oynadığını — ama eğrinin her seferinde Evre 1'de LFU'ya, Evre 2'de LRU'ya döndüğünü — doğrudan görebilirsiniz. Kodda `seed=1` vermemizin tek nedeni bu deneyin tekrarlanabilir olmasıdır.
 2. **Neden `r = d ** (t - when)` ve `d = 0.005 ** (1 / N)`?**
    Sayfa kovulduktan **`1` adım sonra** geri istenirse bu bariz, büyük bir hatadır; **`N` adım sonra** (belleğin tamamı kadar süre geçince) geri istenirse neredeyse önemsizdir. `d`, her geçen adımda puanı küçülten **unutma katsayısıdır** (`0 < d < 1`). `N` adım sonra puanın **`0.005`**'e (%0,5 — pratikte sıfır) düşmesini istediğimiz için `d^N = 0.005` denklemini çözeriz ve `d = 0.005 ** (1 / N)` buluruz (`N = 10` için `d ≈ 0.59`: `1` adımda `0.59`, `2` adımda `0.59² ≈ 0.35`, `10` adımda `0.59¹⁰ = 0.005`).
 3. **Neden `w[other] *= math.exp(lam * r)` (pişman olanı değil *ötekini* büyütmek)?**
@@ -57,7 +66,7 @@ Zihninizde şu resmi kurun:
 
 ## Elle bir pişmanlık adımı
 
-`N = 10` çerçevede `d = 0,005^(1/10) ≈ 0,589` ve `λ = 0,45` olsun. İki ağırlık `0,50 / 0,50` başlarken kaydırıcıyla `Δt` (kovulduktan kaç adım sonra geri istendiği) değerini değiştirip ağırlıkların nasıl tepki verdiğini görün:
+`N = 10` çerçevede `d = 0,005^(1/10) ≈ 0,589` ve `λ = 0,45` olsun. İki ağırlık `0,50 / 0,50` başlarken kaydırıcıyla `Δt` (kovulduktan kaç adım sonra geri istendiği) değerini değiştirip ağırlıkların nasıl tepki verdiğini görün. İkinci paneldeki **`🎲 Yeni kura`** düğmesiyle de aynı iş yükünde farklı rastgele çekilişlerin (`seed`) eğriyi ve hata sayısını nasıl oynattığını deneyebilirsiniz:
 
 :::stepper lecar
 frames: 10

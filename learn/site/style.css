@@ -300,6 +300,7 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 .st-lecar-panel { display: flex; flex-direction: column; gap: .42rem; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); min-width: 0; }
 .st-lecar-panel .st-slider { font-size: .78rem; gap: .45rem; }
 .st-lecar-panel .st-note { font-size: .78rem; padding: .36rem .5rem; }
+.st-seed-btn { height: 22px; padding: 0 .45rem; font-size: 11px; }
 /* Hawkeye bracket & RRIP badges */
 .st-bracket { height: 18px; display: flex; align-items: center; }
 .st-bracket-bar { font: 700 9.5px/1 var(--mono); padding: .16rem .4rem; border-radius: 5px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 2px solid currentColor; }

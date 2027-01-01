@@ -68,17 +68,16 @@ LRU also has an important weakness. Suppose you hold hot pages `1, 2, 3` in a `4
 > - `cache.popitem(last=False)` removes the **front** (oldest) entry — `last=False` means "not the back".
 > - `cache[p] = True` inserts a new page at the back (the value `True` is just a placeholder; we only care about key order).
 
-`lru()` sits right at the top; the pre-written `opt()` helper waits at the bottom for comparison. Complete the loop:
+Complete the loop inside `lru()` (the comparison helper `opt()` lives in hidden `yardimcilar.py`):
 
-1. If `p in cache`, it is a hit: move it to the newest end with `cache.move_to_end(p)` and `continue`.
-2. Otherwise count a fault (`faults += 1`); if `len(cache) == frames`, evict the oldest with `cache.popitem(last=False)`.
-3. Insert the new page with `cache[p] = True`.
+1. If the requested page is already in memory, move it to the **most recently used** end without counting a fault.
+2. Otherwise increment the fault count; if memory is full, evict the **least recently used** (oldest) page.
+3. Add the new page at the newest end.
 
 :::terminal data-title="LRU" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 Write lru() in sayfa.py: on a hit make the page the newest; on a miss count a fault and, when the frames are full, evict the least recently used.
 ```python sayfa.py
 from collections import OrderedDict
-import math
 
 
 def lru(refs, frames):
@@ -87,9 +86,10 @@ def lru(refs, frames):
     # TODO: for each p: on a hit make it the newest; on a miss count a fault, evict the least recently used if full, add the new one
     pass
     return faults
+```
+```python yardimcilar.py hidden
+import math
 
-
-# --- Comparison helper (no need to edit) ---
 
 def opt(refs, frames):
     cache, faults = (set(), 0)
@@ -98,7 +98,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -108,8 +107,33 @@ def opt(refs, frames):
         cache.add(p)
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import lru
+
+tests = [
+    ("Cold load [1,2,3], 3 frames", [1, 2, 3], 3, 3, "Every new page is a fault."),
+    ("Hit refresh [1,2,1,3,1], 2 frames", [1, 2, 1, 3, 1], 2, 3, "Page 1 must move to the newest end on a hit; getting 4 means FIFO-like behavior."),
+    ("Eviction order [1,2,3,2,4,1], 3 frames", [1, 2, 3, 2, 4, 1], 3, 5, "Pop the oldest (front) entry, not the newest (back)."),
+    ("Belady 3 frames", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 3, 10, "Verify the least recently used page is evicted."),
+    ("Belady 4 frames", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 4, 8, "In LRU, 4 frames must beat 3 frames."),
+]
+ok = True
+for name, refs, frames, exp, hint in tests:
+    got = lru(refs, frames)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: expected {exp}, got {got} — {hint}")
+        ok = False
+if ok:
+    print("\nAll tiny-trace tests passed! Now click 'Run' for the full benchmark.")
+```
+```step Test tiny trace
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, opt
+from sayfa import lru
+from yardimcilar import opt
 
 # 1. Belady string (3 and 4 frames): does LRU suffer the anomaly?
 belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
@@ -160,6 +184,10 @@ for p in refs:
 - OPT stays below every other rule: looking at the past can only approximate knowing the future.
 
 LRU has a cost too: **on every reference, even a hit**, the order has to be updated. In the next tutorial you will write the approximation that makes this cheap (Clock).
+
+## Try it
+
+With `4` frames, construct a `10`-reference sequence where **LRU faults 100% (`10/10`)** while **OPT faults at most `5`** times, and verify it in `ornekler.py`.
 
 ## What you learned
 

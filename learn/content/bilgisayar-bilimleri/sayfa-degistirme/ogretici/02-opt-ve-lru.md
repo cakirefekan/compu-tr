@@ -67,17 +67,16 @@ LRU'nun da önemli bir zayıflığı vardır. Örneğin `4` çerçevede sıcak `
 > - `cache.popitem(last=False)` → `last=False` "sonu değil, **başı**" demektir; en eski sayfayı çıkarıp siler.
 > - `cache[p] = True` → yeni sayfayı sona ekler (değer olan `True` önemli değildir, yalnız anahtarların sırasını kullanıyoruz).
 
-`lru()` en üstte duruyor; karşılaştırma için kullanılan hazır `opt()` dosyanın en altında. Eksik olan döngü:
+`lru()` işlevindeki eksik döngünün yapması gerekenler (karşılaştırma yardımcısı `opt()` gizli `yardimcilar.py` dosyasındadır):
 
-1. Sayfa sözlükteyse (`p in cache`) isabettir: `cache.move_to_end(p)` ile en yeni uca taşıyın ve geçin (`continue`).
-2. Değilse hatayı sayın (`faults += 1`); sözlük `frames` kadar doluysa `cache.popitem(last=False)` ile en eski sayfayı çıkarın.
-3. Yeni sayfayı `cache[p] = True` ile sona ekleyin.
+1. İstenen sayfa bellekteyse hata saymadan onu **en yeni kullanılan** uca taşıyın.
+2. Bellekte yoksa hatayı artırın; bellek doluysa **en uzun süredir kullanılmayan** (en eski) sayfayı çıkarın.
+3. Yeni sayfayı önbelleğin en yeni ucuna ekleyin.
 
 :::terminal data-title="LRU" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 sayfa.py'deki lru() işlevini yazın: isabette sayfayı en yeni yapın; ıskada hata sayın ve çerçeveler doluysa en uzun süredir kullanılmayanı çıkarın.
 ```python sayfa.py
 from collections import OrderedDict
-import math
 
 
 def lru(refs, frames):
@@ -86,9 +85,10 @@ def lru(refs, frames):
     # TODO: her p için: isabette en yeni yap; ıskada hata say, doluysa en eski kullanılanı çıkar, yeniyi ekle
     pass
     return faults
+```
+```python yardimcilar.py hidden
+import math
 
-
-# --- Karşılaştırma yardımcısı (dokunmanıza gerek yok) ---
 
 def opt(refs, frames):
     cache, faults = (set(), 0)
@@ -97,7 +97,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -107,8 +106,33 @@ def opt(refs, frames):
         cache.add(p)
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import lru
+
+tests = [
+    ("Soğuk yükleme [1,2,3], 3 çerçeve", [1, 2, 3], 3, 3, "Her yeni sayfa bir hatadır."),
+    ("İsabette yenileme [1,2,1,3,1], 2 çerçeve", [1, 2, 1, 3, 1], 2, 3, "İsabet olan 1 en yeni uca taşınmalı (move_to_end); 4 geliyorsa FIFO gibi davranıyor."),
+    ("Çıkarma sırası [1,2,3,2,4,1], 3 çerçeve", [1, 2, 3, 2, 4, 1], 3, 5, "Dolu bellekte sondaki değil baştaki (en eski) sayfa çıkmalı."),
+    ("Belady 3 çerçeve", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 3, 10, "En uzun süredir kullanılmayan sayfanın çıktığını denetleyin."),
+    ("Belady 4 çerçeve", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 4, 8, "LRU'da 4 çerçeve 3 çerçeveden iyi olmalıdır."),
+]
+ok = True
+for name, refs, frames, exp, hint in tests:
+    got = lru(refs, frames)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: beklenen {exp}, gelen {got} — {hint}")
+        ok = False
+if ok:
+    print("\nTüm küçük iz testleri geçti! Şimdi 'Çalıştır' ile tam deneyi sınayın.")
+```
+```step Küçük izi sına
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, opt
+from sayfa import lru
+from yardimcilar import opt
 
 # 1. Belady dizisi (3 ve 4 çerçeve): LRU'da anomali var mı?
 belady = [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
@@ -159,6 +183,10 @@ for p in refs:
 - OPT bütün testlerde en alttadır: geçmişe bakan kural, geleceği bilen kuralın ancak yaklaşığıdır.
 
 LRU'nun bir bedeli de var: **her başvuruda, isabette bile**, sırayı güncellemek gerekir. Sonraki öğreticide bunu ucuzlatan yaklaşımı (Saat) yazacaksınız.
+
+## Deneyin
+
+`4` çerçevede **LRU'nun %100 hata** yaptığı (`10` başvuruda `10` hata), ama **OPT'nin en fazla `5` hata** yaptığı bir `dizi` kurup `ornekler.py`'de sınayın. (İpucu: `5` sayfalık bir döngü LRU'yu nasıl kilitler?)
 
 ## Ne öğrendiniz
 

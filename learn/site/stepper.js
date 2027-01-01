@@ -22,6 +22,11 @@
     emptyQueue: "empty",
     occFree: "< c (fits)", occIn: "[t0..t-1] checked", occFull: "= c (full)",
     predShort: "pred",
+    predictBtn: "Predict", predictAsk: "Next request", predictOk: "Correct!", predictNo: "Not quite — actual:",
+    predictScore: function (k, n) { return "🎯 " + k + " / " + n; },
+    hitChoice: "Hit", missLoad: "Miss (empty slot)",
+    evictChoice: function (p) { return "Evict " + p; },
+    bothHit: "Both hit", optOnly: "Only OPT hits", lruOnly: "Only LRU hits", bothMiss: "Both miss",
     stepOf: function (i, n) { return i + " / " + n; },
     frameBtn: function (c) { return c + " frames"; },
   } : {
@@ -41,6 +46,11 @@
     emptyQueue: "boş",
     occFree: "< c (sığar)", occIn: "[t0..t-1] aralık", occFull: "= c (dolu)",
     predShort: "tahmin",
+    predictBtn: "Tahmin et", predictAsk: "Sıradaki başvuru", predictOk: "Doğru!", predictNo: "Yanlış — gerçek sonuç:",
+    predictScore: function (k, n) { return "🎯 " + k + " / " + n; },
+    hitChoice: "İsabet", missLoad: "Hata (boş yere)",
+    evictChoice: function (p) { return "Çıkar: " + p; },
+    bothHit: "İkisi de isabet", optOnly: "Yalnız OPT isabet", lruOnly: "Yalnız LRU isabet", bothMiss: "İkisi de hata",
     stepOf: function (i, n) { return i + " / " + n; },
     frameBtn: function (c) { return c + " çerçeve"; },
   };
@@ -374,42 +384,49 @@
     var top = el("div", "st-top");
     var titleEl = el("span", "st-title", algo.toUpperCase());
     var countEl = el("span", "st-count");
+    var scoreEl = el("span", "st-score"); scoreEl.hidden = true;
     var metaEl = el("span", "st-meta");
-    top.appendChild(titleEl); top.appendChild(countEl); top.appendChild(metaEl);
+    top.appendChild(titleEl); top.appendChild(countEl); top.appendChild(scoreEl); top.appendChild(metaEl);
 
     var controls = el("div", "st-controls");
     var bReset = el("button", "st-btn", "⏮"); bReset.type = "button"; bReset.title = T.reset;
     var bPrev = el("button", "st-btn", "◀ " + T.prev); bPrev.type = "button";
     var bNext = el("button", "st-btn", T.next + " ▶"); bNext.type = "button";
     var bPlay = el("button", "st-btn", "⏵ " + T.play); bPlay.type = "button";
-    controls.appendChild(bReset); controls.appendChild(bPrev); controls.appendChild(bNext); controls.appendChild(bPlay);
+    var bPredict = el("button", "st-btn st-pred-toggle", "🎯 " + T.predictBtn); bPredict.type = "button";
+    controls.appendChild(bReset); controls.appendChild(bPrev); controls.appendChild(bNext); controls.appendChild(bPlay); controls.appendChild(bPredict);
 
+    var rIn = null, fIn = null;
     if (algo === "fifo") {
       [3, 4].forEach(function (c) {
         var fb = el("button", "st-btn" + (c === frames ? " active" : ""), T.frameBtn(c));
         fb.type = "button";
         fb.onclick = function () {
           stopPlay(); frames = c;
+          if (fIn) fIn.value = String(c);
           controls.querySelectorAll("[data-fbtn]").forEach(function (x) { x.classList.toggle("active", Number(x.dataset.fbtn) === c); });
+          awaitingNext = false; lastFeedback = null;
           compute(); paint();
         };
         fb.dataset.fbtn = String(c);
         controls.appendChild(fb);
       });
-    } else if (algo === "clock" || algo === "arc" || algo === "linux" || algo === "sieve" || algo === "opt-lru") {
+    }
+    if (algo === "fifo" || algo === "clock" || algo === "arc" || algo === "linux" || algo === "sieve" || algo === "opt-lru") {
       var custom = el("div", "st-custom");
       custom.appendChild(el("span", "", T.refsLabel));
-      var rIn = el("input", "st-refs-in"); rIn.type = "text"; rIn.value = refs.join(" "); rIn.setAttribute("aria-label", T.refsLabel);
+      rIn = el("input", "st-refs-in"); rIn.type = "text"; rIn.value = refs.join(" "); rIn.setAttribute("aria-label", T.refsLabel);
       custom.appendChild(rIn);
       custom.appendChild(el("span", "", T.framesLabel));
-      var fIn = el("input", "st-num-in"); fIn.type = "number"; fIn.min = "1"; fIn.max = "8"; fIn.value = String(frames); fIn.setAttribute("aria-label", T.framesLabel);
+      fIn = el("input", "st-num-in"); fIn.type = "number"; fIn.min = "1"; fIn.max = "8"; fIn.value = String(frames); fIn.setAttribute("aria-label", T.framesLabel);
       custom.appendChild(fIn);
       var go = el("button", "st-btn", T.apply); go.type = "button";
       go.onclick = function () {
         var nr = parseRefs(rIn.value);
         if (!nr.length) return;
         stopPlay(); refs = nr.slice(0, 24); frames = Math.max(1, Math.min(8, Number(fIn.value) || frames));
-        idx = 0; compute(); buildStrip(); paint();
+        if (algo === "fifo") controls.querySelectorAll("[data-fbtn]").forEach(function (x) { x.classList.toggle("active", Number(x.dataset.fbtn) === frames); });
+        idx = 0; awaitingNext = false; lastFeedback = null; compute(); buildStrip(); paint();
       };
       custom.appendChild(go);
       controls.appendChild(custom);
@@ -417,17 +434,96 @@
 
     var strip = el("div", "st-strip");
     var stage = el("div", "st-stage");
+    var predBox = el("div", "st-predict"); predBox.hidden = true;
     var note = el("p", "st-note");
 
     host.textContent = "";
-    host.appendChild(top); host.appendChild(controls); host.appendChild(strip); host.appendChild(stage); host.appendChild(note);
+    host.appendChild(top); host.appendChild(controls); host.appendChild(strip); host.appendChild(stage); host.appendChild(predBox); host.appendChild(note);
+
+    var predictMode = false, awaitingNext = false, pCorrect = 0, pTotal = 0, lastFeedback = null;
+
+    function residentOf(s) {
+      if (algo === "fifo") return s.queue.slice();
+      if (algo === "clock") return s.slots.filter(function (x) { return x !== null; });
+      if (algo === "sieve") return s.queue.map(function (it) { return it.page; });
+      if (algo === "linux") return s.inactive.concat(s.active);
+      if (algo === "marker") return s.cache.slice();
+      return [];
+    }
+
+    function renderPredict() {
+      predBox.textContent = "";
+      if (lastFeedback) {
+        predBox.hidden = false;
+        predBox.appendChild(el("div", "st-fb " + (lastFeedback.ok ? "ok" : "bad"), lastFeedback.text));
+      }
+      if (!predictMode || !awaitingNext || idx >= data.steps.length - 1) {
+        if (!lastFeedback) predBox.hidden = true;
+        return;
+      }
+      predBox.hidden = false;
+      var cur = data.steps[idx], nxt = data.steps[idx + 1];
+      var askTxt = T.predictAsk + ": x = " + nxt.ref + (algo === "hawkeye" ? " · PC " + nxt.pc : "");
+      predBox.appendChild(el("div", "st-pred-head", askTxt));
+      var btns = el("div", "st-pred-btns");
+      var options = [], correctKey = "", correctLabel = "";
+      if (algo === "arc") {
+        ["I", "II", "III", "IV"].forEach(function (k) { options.push({ key: k, label: T.caseNames[k] }); });
+        correctKey = nxt.kase; correctLabel = T.caseNames[nxt.kase];
+      } else if (algo === "hawkeye") {
+        options = [
+          { key: "hit", label: T.optHit },
+          { key: "miss", label: T.optMiss },
+          { key: "first", label: T.first }
+        ];
+        correctKey = nxt.status;
+        correctLabel = nxt.status === "hit" ? T.optHit : nxt.status === "miss" ? T.optMiss : T.first;
+      } else if (algo === "opt-lru") {
+        options = [
+          { key: "bothHit", label: T.bothHit },
+          { key: "optOnly", label: T.optOnly },
+          { key: "lruOnly", label: T.lruOnly },
+          { key: "bothMiss", label: T.bothMiss }
+        ];
+        correctKey = nxt.optHit && nxt.lruHit ? "bothHit" : nxt.optHit ? "optOnly" : nxt.lruHit ? "lruOnly" : "bothMiss";
+        correctLabel = T[correctKey];
+      } else {
+        var res = residentOf(cur);
+        options.push({ key: "hit", label: T.hitChoice });
+        if (res.length < frames) {
+          options.push({ key: "miss", label: T.missLoad });
+          correctKey = nxt.hit ? "hit" : "miss";
+          correctLabel = nxt.hit ? T.hitChoice : T.missLoad;
+        } else {
+          res.forEach(function (pg) { options.push({ key: "ev:" + pg, label: T.evictChoice(pg) }); });
+          correctKey = nxt.hit ? "hit" : ("ev:" + nxt.evicted);
+          correctLabel = nxt.hit ? T.hitChoice : T.evictChoice(nxt.evicted);
+        }
+      }
+      options.forEach(function (opt) {
+        var btn = el("button", "st-pred-btn", opt.label);
+        btn.type = "button";
+        btn.onclick = function () {
+          var ok = opt.key === correctKey;
+          pTotal++; if (ok) pCorrect++;
+          scoreEl.hidden = false;
+          scoreEl.textContent = T.predictScore(pCorrect, pTotal);
+          lastFeedback = { ok: ok, text: ok ? "✓ " + T.predictOk + " (" + correctLabel + ")" : "✗ " + T.predictNo + " " + correctLabel };
+          awaitingNext = false;
+          idx++;
+          paint();
+        };
+        btns.appendChild(btn);
+      });
+      predBox.appendChild(btns);
+    }
 
     function buildStrip() {
       strip.textContent = "";
       refs.forEach(function (r, i) {
         var ch = el("button", "st-chip", String(r));
         ch.type = "button";
-        ch.onclick = function () { stopPlay(); idx = i; paint(); };
+        ch.onclick = function () { stopPlay(); idx = i; awaitingNext = false; lastFeedback = null; paint(); };
         strip.appendChild(ch);
       });
     }
@@ -438,8 +534,17 @@
       bPlay.textContent = "⏵ " + T.play;
       bPlay.classList.remove("active");
     }
+    bPredict.onclick = function () {
+      stopPlay();
+      predictMode = !predictMode;
+      bPredict.classList.toggle("active", predictMode);
+      lastFeedback = null;
+      awaitingNext = predictMode && idx < data.steps.length - 1;
+      renderPredict();
+    };
     bPlay.onclick = function () {
       if (timer) { stopPlay(); return; }
+      if (predictMode) { predictMode = false; bPredict.classList.remove("active"); awaitingNext = false; lastFeedback = null; }
       if (idx >= data.steps.length - 1) idx = -1;
       bPlay.textContent = "⏸ " + T.pause;
       bPlay.classList.add("active");
@@ -448,9 +553,19 @@
         else stopPlay();
       }, 900);
     };
-    bReset.onclick = function () { stopPlay(); idx = 0; paint(); };
-    bPrev.onclick = function () { stopPlay(); if (idx > 0) { idx--; paint(); } };
-    bNext.onclick = function () { stopPlay(); if (idx < data.steps.length - 1) { idx++; paint(); } };
+    bReset.onclick = function () { stopPlay(); idx = 0; awaitingNext = false; lastFeedback = null; paint(); };
+    bPrev.onclick = function () { stopPlay(); if (idx > 0) { idx--; awaitingNext = false; lastFeedback = null; paint(); } };
+    bNext.onclick = function () {
+      stopPlay();
+      if (idx >= data.steps.length - 1) return;
+      if (predictMode) {
+        lastFeedback = null;
+        awaitingNext = true;
+        renderPredict();
+        return;
+      }
+      idx++; paint();
+    };
 
     function setNote(pillCls, pillText, rest) {
       note.textContent = "";
@@ -565,6 +680,7 @@
         if (s.cleared.length) sd += " · 1→0: [" + s.cleared.join(", ") + "]";
         setNote(s.hit ? "hit" : "fault", s.hit ? T.hit : T.fault, sd);
       }
+      renderPredict();
     }
     paint();
   }

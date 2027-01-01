@@ -79,20 +79,15 @@ frames: 3
 
 ## Saat'i yazın
 
-`clock()` en üstte duruyor; karşılaştırma için kullanılan `fifo()` ve `lru()` en altta. `for p in refs:` döngüsünün içini siz yazın:
+`clock()` işlevindeki döngünün yapması gerekenler (karşılaştırma yardımcıları `fifo()` ve `lru()` gizli `yardimcilar.py` dosyasındadır):
 
-1. **İsabet (`p in where`):** sayfanın kullanım bitini (`bits[where[p]] = 1`) yapın ve geçin (`continue`).
-2. **Iska — hata say (`faults += 1`) ve yer bul:**
-   - Boş yer varsa (`None in slots`): ilk boş indeksi (`i = slots.index(None)`) seçin.
-   - Bellek doluysa: `while bits[hand]:` içinde `bits[hand] = 0` yapıp ibreyi ilerletin (`hand = (hand + 1) % frames`). Döngü bitince `i = hand` kurbandır: eski sayfayı defterden silin (`del where[slots[i]]`) ve ibreyi bir adım ilerletin.
-3. Yeni sayfayı yerleştirin: `slots[i] = p`, `bits[i] = 1`, `where[p] = i`.
+1. **İsabet:** Sayfa zaten bir koltuktaysa kullanım bitini `1` yapıp hata saymadan devam edin.
+2. **Iska ve boş koltuk:** Hata sayısını artırın. Boş koltuk varsa ilk boş yere geçin; yoksa ibreyi dairesel döndürerek `bit = 1` olanlara `0` verip geçin, ilk `0` bulduğunuz koltuktaki eski sayfayı defterden (`where`) silip ibreyi bir adım daha ilerletin.
+3. **Yerleştirme:** Seçilen koltuğa yeni sayfayı `bit = 1` ile yazıp `where` defterini güncelleyin.
 
 :::terminal data-title="Saat" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 clock() işlevinin döngüsünü tamamlayın: isabette biti 1 yapın; ıskada boş yer yoksa ibreyle biti 1 olanları sıfırlayıp geçin, ilk 0 bitli sayfayı çıkarıp yenisini yerleştirin ve ibreyi ilerletin.
 ```python sayfa.py
-from collections import OrderedDict, deque
-
-
 def clock(refs, frames):
     slots = [None] * frames   # park yerleri: indeks -> sayfa (boşsa None)
     bits = [0] * frames       # kullanım bitleri: 0 veya 1
@@ -105,9 +100,10 @@ def clock(refs, frames):
         # eski sayfayı where'den sil ve ibreyi ilerlet; yeni sayfayı bit=1 ile yerleştir
         pass
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict, deque
 
-
-# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def fifo(refs, frames):
     queue, inside, faults = (deque(), set(), 0)
@@ -134,8 +130,32 @@ def lru(refs, frames):
         cache[p] = True
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import clock
+
+tests = [
+    ("Soğuk yükleme [1,2,3], 3 çerçeve", [1, 2, 3], 3, 3, "Boş koltuklara yerleştirirken hata sayın."),
+    ("Dairesel dönüş ve where temizliği [1,2,3,4,1], 3 çerçeve", [1, 2, 3, 4, 1], 3, 5, "Eski sayfa where'den silinmeli ve ibre % frames ile dönmeli."),
+    ("İkinci şans (elle takip dizisi), 3 çerçeve", [1, 2, 3, 4, 2, 1, 4, 2, 5, 4], 3, 7, "İsabette bits[where[p]] = 1 yapılıyor mu? ('==' değil '=') 8 çıkıyorsa ikinci şans verilmiyor."),
+    ("Belady 4 çerçeve", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 4, 10, "İbrenin kurbanı çıkardıktan sonra bir adım ilerlediğini denetleyin."),
+]
+ok = True
+for name, refs, frames, exp, hint in tests:
+    got = clock(refs, frames)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: beklenen {exp}, gelen {got} — {hint}")
+        ok = False
+if ok:
+    print("\nTüm küçük iz testleri geçti! Şimdi 'Çalıştır' ile tam deneyi sınayın.")
+```
+```step Küçük izi sına
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import fifo, lru, clock
+from sayfa import clock
+from yardimcilar import fifo, lru
 
 # 1. İkinci şans ve LRU'ya yaklaşım testi (elle takip ettiğimiz dizi)
 refs = [1, 2, 3, 4, 2, 1, 4, 2, 5, 4]
@@ -185,6 +205,10 @@ slots[i], bits[i], where[p] = (p, 1, i)
 - **Belady dizisinde (`9 → 10`):** 1. ve 2. öğreticiden tanıdık bu dizide LRU `10 → 8` düşerken **Saat de FIFO gibi Belady anomalisi yaşıyor (`9 → 10`)**. Tek bitlik Saat tam bir yığın sırası tutmadığı için çerçeve eklemek daha az hatayı garanti etmez.
 
 Corbató bu algoritmayı bir aile olarak tanımlar: her sayfa için son `k` dönemin kullanımını tutan `k` bitlik bir yazmaçta `k = 0`, kullanım bilgisini hiç tutmayan FIFO'dur; `k = 1`, Multics'in kullandığı ve burada yazdığınız Saat'tir; `k` büyüdükçe algoritma LRU'ya yaklaşır ama her sayfa için daha çok bit ve tarama gerekir.
+
+## Deneyin
+
+`3` çerçevede **Saat'in FIFO'dan en az `2` hata daha az** yaptığı bir dizi kurup `ornekler.py`'de deneyin. Ardından `4` çerçeveyle karşılaştırıp Saat'in `bit = 1` kuralı sayesinde hangi sayfayı kurtardığını izleyin.
 
 ## Ne öğrendiniz
 

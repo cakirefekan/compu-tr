@@ -73,11 +73,11 @@ lam: 0.45
 
 > **Not:** Python'da üs alma operatörü **`**`**'dir (`d ** (t - when)` — `^` değil!). `e^x` hesabı için `math.exp(x)` kullanılır. Parantezlere dikkat edin: `t - when` parantez içinde olmalı.
 
-`lecar()` en üstte duruyor; karşılaştırma için kullanılan `lru()` ve `lfu()` dosyanın en altında. Pişmanlık yakalandığı anda değişkenler hazır: `name` hata yapan danışman, `other` öteki danışman, `when` sayfanın çıkarıldığı an, `t` şu anki adım. Eksik olan üç satır:
+`lecar()` içinde pişmanlık yakalandığında `name` (hata yapan), `other` (rakip), `when` (çıkarılma adımı) ve `t` (şimdiki adım) hazır; karşılaştırma yardımcıları (`lru()` ve `lfu()`) gizli `yardimcilar.py` dosyasındadır. Eksik olan üç davranış:
 
-1. Geçmişte geçen süre `t - when` ve unutma katsayısı `d` ile pişmanlık puanını (`r`) hesaplayın.
-2. `w[other]` ağırlığını `math.exp(lam * r)` ile çarpın.
-3. İki ağırlığın (`w['lru']`, `w['lfu']`) toplamı yine `1` olacak biçimde her ikisini toplamlarına bölün.
+1. Geçen süre (`t - when`) ve unutma katsayısı `d` ile pişmanlık puanını (`r`) hesaplayın.
+2. Rakip danışmanın ağırlığını `r` ve öğrenme hızı `lam` ile üstel biçimde büyütün.
+3. İki ağırlık toplamı yine **`1`** olacak şekilde ikisini de güncel toplamlarına bölerek ölçekleyin (dikkat: iki satırda ayrı ayrı bölerseniz ilk satır toplamı değiştirir!).
 
 İş yükü iki evreden oluşur (`n = 10` çerçeve):
 
@@ -128,9 +128,10 @@ def lecar(refs, n, lam=0.45, seed=1, trace=None):
         if trace is not None:
             trace.append(w['lru'])
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict
 
-
-# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -158,8 +159,60 @@ def lfu(refs, frames):
         cache[p] = 1
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import lecar
+
+ok = True
+tiny = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2]
+tr = []
+lecar(tiny, 4, seed=1, trace=tr)
+
+if not tr:
+    print("✗ trace boş döndü — lecar() sonundaki trace.append satırını silmeyin.")
+    ok = False
+else:
+    if any(not (0 < v < 1) for v in tr):
+        print("✗ Ağırlık değişmezi bozuldu: w['lru'] (0, 1) aralığının dışına çıktı — normalleştirmeyi kontrol edin.")
+        ok = False
+    elif abs(tr[5] - 0.5) < 1e-6:
+        print(f"✗ İlk pişmanlıkta (t=5) ağırlık değişmedi (hala {tr[5]:.4f}) — r ve w[other] güncellemesini kontrol edin.")
+        ok = False
+    elif abs(tr[5] - 0.47012) > 0.002:
+        print(f"✗ İlk pişmanlıkta (t=5) beklenen w_lru ≈ 0.4701, gelen {tr[5]:.4f} — 't - when' parantezine veya tek seferde normalleştirmeye bakın.")
+        ok = False
+    else:
+        print(f"✓ İlk pişmanlık (t=5): w_lru = {tr[5]:.4f}")
+
+# Evre uyarlanması
+hot = list(range(1, 7))
+refs, new = hot * 3, 10000
+for i in range(60 * 6):
+    refs += [hot[i % 6], new]
+    new += 1
+p1 = len(refs)
+for w in range(30):
+    refs += [50000 + w * 8 + j for j in range(8)] * 4
+full_tr = []
+lecar(refs, 10, trace=full_tr)
+if full_tr[p1 - 1] < 0.15:
+    print(f"✓ Evre 1 (LFU'ya dönüş): w_lru = {full_tr[p1 - 1]:.2f}")
+else:
+    print(f"✗ Evre 1 sonunda w_lru < 0.15 bekleniyordu, gelen {full_tr[p1 - 1]:.2f}")
+    ok = False
+if full_tr[-1] > 0.80:
+    print(f"✓ Evre 2 (LRU'ya dönüş): w_lru = {full_tr[-1]:.2f}")
+else:
+    print(f"✗ Evre 2 sonunda w_lru > 0.80 bekleniyordu, gelen {full_tr[-1]:.2f}")
+    ok = False
+if ok:
+    print("\nTüm küçük iz testleri geçti! Şimdi 'Çalıştır' ile tam deneyi sınayın.")
+```
+```step Küçük izi sına
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, lfu, lecar
+from sayfa import lecar
+from yardimcilar import lru, lfu
 
 # Evre 1 (LFU'ya uygun): 6 sık sayfa + araya tek seferlik sayfalar
 hot = list(range(1, 7))

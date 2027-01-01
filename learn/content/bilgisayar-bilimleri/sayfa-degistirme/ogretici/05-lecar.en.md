@@ -74,11 +74,11 @@ A page recalled right after eviction (`Δt = 1`) moves the weights sharply (`0.4
 
 > **Note:** In Python, exponentiation is **`**`** (`d ** (t - when)`, not `^`!). Use `math.exp(x)` for `e^x`, and keep `t - when` in parentheses.
 
-`lecar()` sits right at the top; `lru()` and `lfu()` wait at the bottom for comparison. When a regret is found, these variables are ready: `name` (the advisor that slipped), `other` (its rival), `when` (eviction time), and `t` (current step). Fill in the three lines:
+When a regret fires inside `lecar()`, `name` (the advisor that slipped), `other` (its rival), `when` (eviction step), and `t` (current step) are ready; comparison helpers (`lru()` and `lfu()`) live in hidden `yardimcilar.py`. Complete the three steps:
 
-1. Compute the regret score `r` from the forgetting factor `d` and steps away `t - when`.
-2. Multiply `w[other]` by `math.exp(lam * r)`.
-3. Renormalize `w['lru']` and `w['lfu']` by dividing both by their sum so they add up to `1`.
+1. Compute the regret score `r` from the elapsed time (`t - when`) and forgetting factor `d`.
+2. Boost the rival advisor's weight exponentially using `r` and learning rate `lam`.
+3. Renormalize both weights so their sum returns to **`1`** (be careful: dividing on two separate lines mutates the sum before the second division!).
 
 The workload has two phases (`n = 10` frames):
 
@@ -129,9 +129,10 @@ def lecar(refs, n, lam=0.45, seed=1, trace=None):
         if trace is not None:
             trace.append(w['lru'])
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict
 
-
-# --- Comparison helpers (no need to edit) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -159,8 +160,60 @@ def lfu(refs, frames):
         cache[p] = 1
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import lecar
+
+ok = True
+tiny = [1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 1, 2]
+tr = []
+lecar(tiny, 4, seed=1, trace=tr)
+
+if not tr:
+    print("✗ trace came back empty — keep trace.append at the end of lecar().")
+    ok = False
+else:
+    if any(not (0 < v < 1) for v in tr):
+        print("✗ Weight invariant broken: w['lru'] left (0, 1) — check normalization.")
+        ok = False
+    elif abs(tr[5] - 0.5) < 1e-6:
+        print(f"✗ First regret (t=5) did not shift weights (still {tr[5]:.4f}) — check r and w[other] update.")
+        ok = False
+    elif abs(tr[5] - 0.47012) > 0.002:
+        print(f"✗ First regret (t=5) expected w_lru ≈ 0.4701, got {tr[5]:.4f} — check parentheses around (t - when) and simultaneous normalization.")
+        ok = False
+    else:
+        print(f"✓ First regret (t=5): w_lru = {tr[5]:.4f}")
+
+# Phase adaptation
+hot = list(range(1, 7))
+refs, new = hot * 3, 10000
+for i in range(60 * 6):
+    refs += [hot[i % 6], new]
+    new += 1
+p1 = len(refs)
+for w in range(30):
+    refs += [50000 + w * 8 + j for j in range(8)] * 4
+full_tr = []
+lecar(refs, 10, trace=full_tr)
+if full_tr[p1 - 1] < 0.15:
+    print(f"✓ Phase 1 (shifted to LFU): w_lru = {full_tr[p1 - 1]:.2f}")
+else:
+    print(f"✗ Expected w_lru < 0.15 after Phase 1, got {full_tr[p1 - 1]:.2f}")
+    ok = False
+if full_tr[-1] > 0.80:
+    print(f"✓ Phase 2 (shifted to LRU): w_lru = {full_tr[-1]:.2f}")
+else:
+    print(f"✗ Expected w_lru > 0.80 after Phase 2, got {full_tr[-1]:.2f}")
+    ok = False
+if ok:
+    print("\nAll tiny-trace tests passed! Now click 'Run' for the full benchmark.")
+```
+```step Test tiny trace
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, lfu, lecar
+from sayfa import lecar
+from yardimcilar import lru, lfu
 
 # Phase 1 (good for LFU): 6 frequent pages + one-time noise in between
 hot = list(range(1, 7))

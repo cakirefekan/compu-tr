@@ -56,11 +56,11 @@ Dokuz hata. Şimdi aynı diziyi `4` çerçeveyle düşünün: daha çok yer var,
 >
 > Bir sayfa çıktığında veya eklendiğinde **ikisini birlikte** güncel tutmalıyız (`inside.discard(...)` ve `inside.add(...)`).
 
-`fifo()` başvuru dizisini ve çerçeve sayısını alır, hata sayısını döndürür. Eksik olan döngü:
+`fifo()` başvuru dizisini ve çerçeve sayısını alır, toplam sayfa hatasını döndürür. Eksik olan döngünün yapması gerekenler:
 
-1. Sayfa `inside` kümesinde varsa isabettir, geçin (`continue`).
-2. Yoksa hatayı sayın (`faults += 1`). Kuyruk doluysa (`len(queue) == frames`) baştakini çıkarın (`queue.popleft()`) ve `inside`'dan silin (`inside.discard(...)`).
-3. Yeni sayfayı `queue`'nun sonuna ve `inside` kümesine ekleyin.
+1. İstenen sayfa zaten bellekteyse hata saymadan devam edin.
+2. Bellekte yoksa hatayı artırın; bellek doluysa **ilk giren** sayfayı kuyruktan ve üyelik kümesinden birlikte çıkarın.
+3. Yeni sayfayı kuyruğun en yeni ucuna ve üyelik kümesine birlikte ekleyin.
 
 :::terminal data-title="FIFO" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 sayfa.py'deki fifo() işlevini tamamlayın: sayfa çerçevelerde yoksa hata sayın; çerçeveler doluysa ilk gireni çıkarın.
@@ -75,6 +75,30 @@ def fifo(refs, frames):
     # TODO: her p için: çerçevelerde yoksa hata say; kuyruk doluysa baştakini çıkar; yeniyi ekle
     pass
     return faults
+```
+```python kontrol.py hidden
+from sayfa import fifo
+
+tests = [
+    ("Soğuk yükleme [1,2,3], 3 çerçeve", [1, 2, 3], 3, 3, "Her yeni sayfa bir sayfa hatasıdır."),
+    ("İsabette hata sayma [1,2,1,2], 2 çerçeve", [1, 2, 1, 2], 2, 2, "Bellekte zaten olan sayfa (inside) hata sayılmamalı."),
+    ("İlk giren çıkar [1,2,3,1,4], 3 çerçeve", [1, 2, 3, 1, 4], 3, 4, "4 gelince 1 çıkmalı; queue ve inside birlikte güncellenmeli."),
+    ("Belady 3 çerçeve", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 3, 9, "Kuyruk sırasını ve dolu kontrolünü gözden geçirin."),
+    ("Belady 4 çerçeve", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 4, 10, "FIFO isabette sırayı değiştirmez."),
+]
+ok = True
+for name, refs, frames, exp, hint in tests:
+    got = fifo(refs, frames)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: beklenen {exp}, gelen {got} — {hint}")
+        ok = False
+if ok:
+    print("\nTüm küçük iz testleri geçti! Şimdi 'Çalıştır' ile tam deneyi sınayın.")
+```
+```step Küçük izi sına
+python3 kontrol.py
 ```
 ```python ornekler.py
 from sayfa import fifo
@@ -140,6 +164,10 @@ Dört sayfalık normal döngüde beklendiği gibi çerçeve sayısı 3'ten 4'e �
 - **Adım 8–12:** Bu tek yanlış karar art arda beş hatayı tetikler; toplamda 3 çerçevedeki `9` yerine `10` hata çıkar.
 
 Bu şaşırtıcı davranışa, onu 1969'da yayımlayan Belady, Nelson ve Shedler'den dolayı **Belady anomalisi** denir. Sorunun kökü basittir: FIFO sayfaların *ne zaman kullanıldığına* hiç bakmaz. Sonraki öğreticide kullanım bilgisini kullanan iki kuralı (OPT ve LRU) yazacaksınız.
+
+## Deneyin
+
+Örnektekilerden farklı, `10–14` başvuruluk kendi **Belady dizinizi** bulun: `ornekler.py` içine yeni bir `dizi = [...]` ekleyip `fifo(dizi, 4) > fifo(dizi, 3)` veren bir sıra yakalamaya çalışın. İpucu: `3` çerçevenin döngüyle senkron tuttuğu bir sayfayı `4` çerçeve tam kritik anda dışarı atsın.
 
 ## Ne öğrendiniz
 

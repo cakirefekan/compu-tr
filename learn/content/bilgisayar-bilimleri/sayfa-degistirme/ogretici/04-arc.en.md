@@ -96,11 +96,11 @@ Watch three moments:
 > - `T2[x] = True` inserts `x` at the **newest** end of `T2`.
 > - `T1.popitem(last=False)` removes and returns the oldest entry (used inside the pre-written `replace(x)`).
 
-`arc()` sits right at the top. `replace(x)` (choosing a victim and moving its name to a ghost list) and Case IV (inserting a brand new page) are already written; `lru()` and `opt()` wait at the bottom for comparison. Fill in the three core rules:
+Inside `arc()`, `replace(x)` and Case IV are pre-written; comparison helpers (`lru()` and `opt()`) live in hidden `yardimcilar.py`. Fill in the three core rules:
 
-1. **Case I (`x in T1 or x in T2`):** remove the page from whichever list holds it (`.pop(x)`) and place it at the newest end of `T2` (`T2[x] = True`).
-2. **Case II (`x in B1`):** `T1` was too short, so `p` grows. Step is `1` if `len(B1) >= len(B2)`, otherwise `len(B2) / len(B1)`; raise `p` capped at `c` (`min(..., c)`).
-3. **Case III (`x in B2`):** `T2` was too short, so `p` shrinks. Step is `1` if `len(B2) >= len(B1)`, otherwise `len(B1) / len(B2)`; lower `p` floored at `0` (`max(..., 0)`).
+1. **Case I (hit in `T1` or `T2`):** Remove the page from whichever list holds it and promote it to the newest end of `T2`.
+2. **Case II (ghost hit in `B1`):** `T1` was too short. Compute the ratio-weighted step and raise `p` without exceeding `c`.
+3. **Case III (ghost hit in `B2`):** `T2` was too short. Compute the symmetric step and lower `p` without dropping below `0`.
 
 The workload has three parts (`c = 6` frames):
 
@@ -164,9 +164,11 @@ def arc(refs, c):
                     replace(x)
             T1[x] = True
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict
+import math
 
-
-# --- Comparison helpers (no need to edit) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -188,7 +190,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -198,8 +199,32 @@ def opt(refs, frames):
         cache.add(p)
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import arc
+
+tests = [
+    ("Case I (promote hit to T2) [1,2,1,3,1], c=2", [1, 2, 1, 3, 1], 2, 3, "Remove the hit page from T1 and insert it at the newest end of T2."),
+    ("Hand-traced string (Cases I+II+III), c=2", [1, 2, 1, 3, 2, 1, 4, 5, 1], 2, 7, "Raise p on B1 hits and lower p on B2 hits."),
+    ("B1 growth [1,2,3]*3, c=2", [1, 2, 3, 1, 2, 3, 1, 2, 3], 2, 9, "Check the Case II step formula and min(..., c) cap."),
+    ("B2 scan protection [1,2,1,2,3,4,1,5,6,1], c=2", [1, 2, 1, 2, 3, 4, 1, 5, 6, 1], 2, 7, "Case III should lower p and protect hot page 1 in T2."),
+]
+ok = True
+for name, refs, c, exp, hint in tests:
+    got = arc(refs, c)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: expected {exp}, got {got} — {hint}")
+        ok = False
+if ok:
+    print("\nAll tiny-trace tests passed! Now click 'Run' for the full benchmark.")
+```
+```step Test tiny trace
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, opt, arc
+from sayfa import arc
+from yardimcilar import lru, opt
 
 # Part 1: hot set (1-4) settles in T2
 # Part 2: two 6-page loops (20-25, 30-35) hit B1 and raise p
@@ -253,6 +278,10 @@ p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
 - With Cases II and III missing, `p` stays at `0` from start to end: 86 faults.
 - With only Case II written, `B1` hits push `p` up to `6`, and because `B2` hits never pull it back down, the scans wipe the hot set out of `T2`: 135 faults, worse than LRU.
 - With all three rules in place, `p` rises to `6` for the six-page loops and drops back to `1` during the scans; the hot set `40..43` survives in `T2`, bringing ARC down to 80 faults (LRU 90, OPT 70).
+
+## Try it
+
+Temporarily comment out **the `p` decrease in Case III** inside `arc()` and run `ornekler.py`: watch faults jump from `80` to `135` without `B2` feedback (then uncomment it again!).
 
 ## What you learned
 

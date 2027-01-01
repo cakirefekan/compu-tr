@@ -95,11 +95,11 @@ frames: 2
 > - `T2[x] = True` → `x` sayfasını `T2`'nin **en yeni** ucuna ekler.
 > - `T1.popitem(last=False)` → en eski elemanı çıkarıp döndürür (bunu hazır `replace(x)` içinde göreceksiniz).
 
-`arc()` en üstte duruyor. `replace(x)` (kurban seçip ilgili hayalet deftere taşıma) ve Durum IV (yeni sayfa ekleme) hazır; karşılaştırma için kullanılan `lru()` ve `opt()` dosyanın en altında. Sizin yazacağınız üç çekirdek kural:
+`arc()` içinde `replace(x)` ve Durum IV hazır; karşılaştırma yardımcıları (`lru()` ve `opt()`) gizli `yardimcilar.py` dosyasındadır. Sizin yazacağınız üç çekirdek kural:
 
-1. **Durum I (`x in T1 or x in T2`):** isabet eden sayfayı bulunduğu listeden `.pop(x)` ile çıkarıp `T2`'nin en yeni ucuna (`T2[x] = True`) koyun.
-2. **Durum II (`x in B1`):** T1 kısa kalmış, `p` büyür. Adım boyu `len(B1) >= len(B2)` ise `1`, değilse `len(B2) / len(B1)`; `p`'yi `min(..., c)` ile artırın.
-3. **Durum III (`x in B2`):** T2 kısa kalmış, `p` küçülür. Adım boyu `len(B2) >= len(B1)` ise `1`, değilse `len(B1) / len(B2)`; `p`'yi `max(..., 0)` ile azaltın.
+1. **Durum I (isabet — `T1` ya da `T2`):** İkinci kez görülen sayfayı bulunduğu listeden çıkarıp `T2`'nin en yeni ucuna taşıyın.
+2. **Durum II (hayalet `B1` isabeti):** `T1` küçük kalmıştır. İki hayalet defterin oranına göre adım boyunu hesaplayıp `p`'yi `c`'yi geçmeyecek biçimde büyütün.
+3. **Durum III (hayalet `B2` isabeti):** `T2` küçük kalmıştır. Simetrik adım boyunu hesaplayıp `p`'yi `0`'ın altına düşmeyecek biçimde küçültün.
 
 İş yükü üç bölümden oluşur (`c = 6` çerçeve):
 
@@ -163,9 +163,11 @@ def arc(refs, c):
                     replace(x)
             T1[x] = True
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict
+import math
 
-
-# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -187,7 +189,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -197,8 +198,32 @@ def opt(refs, frames):
         cache.add(p)
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import arc
+
+tests = [
+    ("Durum I (isabette T2'ye taşıma) [1,2,1,3,1], c=2", [1, 2, 1, 3, 1], 2, 3, "İsabet olan 1 T1'den çıkarılıp T2'nin en yeni ucuna konmalı."),
+    ("Elle takip dizisi (Durum I+II+III), c=2", [1, 2, 1, 3, 2, 1, 4, 5, 1], 2, 7, "B1 isabetinde p artmalı, B2 isabetinde p azalmalı."),
+    ("B1 büyümesi [1,2,3]*3, c=2", [1, 2, 3, 1, 2, 3, 1, 2, 3], 2, 9, "Durum II adım boyu ve min(..., c) sınırını kontrol edin."),
+    ("B2 tarama koruması [1,2,1,2,3,4,1,5,6,1], c=2", [1, 2, 1, 2, 3, 4, 1, 5, 6, 1], 2, 7, "Durum III p'yi küçültüp sıcak 1'i T2'de korumalı."),
+]
+ok = True
+for name, refs, c, exp, hint in tests:
+    got = arc(refs, c)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: beklenen {exp}, gelen {got} — {hint}")
+        ok = False
+if ok:
+    print("\nTüm küçük iz testleri geçti! Şimdi 'Çalıştır' ile tam deneyi sınayın.")
+```
+```step Küçük izi sına
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, opt, arc
+from sayfa import arc
+from yardimcilar import lru, opt
 
 # 1. Bölüm: sıcak küme (1-4) T2'ye yerleşir
 # 2. Bölüm: 6 sayfalık iki döngü (20-25, 30-35) B1 isabetiyle p'yi büyütür
@@ -252,6 +277,10 @@ p = max(p - (1 if len(B2) >= len(B1) else len(B1) / len(B2)), 0)
 - Durum II ve III eksikken `p` baştan sona `0`'da kalır: 86 hata.
 - Yalnız Durum II yazılırsa `B1` isabetleri `p`'yi `6`'ya çıkarır ama `B2` isabetleri geri indirmeyince taramalar `T2`'deki sıcak kümeyi siler: 135 hata, LRU'dan bile kötü.
 - Üçü birlikte yazılınca `p`, altı sayfalık döngülerde `6`'ya çıkar, taramalarda `1`'e iner; `40..43` sıcak kümesi `T2`'de korunur ve ARC 80 hataya düşer (LRU 90, OPT 70).
+
+## Deneyin
+
+`arc()` içinde geçici olarak **Durum III'teki `p` azaltmasını** yorum satırına alıp `ornekler.py`'yi çalıştırın: yalnız `B1` büyümesinin hatayı `80`'den `135`'e nasıl fırlattığını kendiniz görün (sonra geri açmayı unutmayın!).
 
 ## Ne öğrendiniz
 

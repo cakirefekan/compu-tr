@@ -57,11 +57,11 @@ Nine faults. Now think of the same string with `4` frames: there is more room, s
 >
 > Whenever a page enters or leaves, update **both** (`inside.add(...)` and `inside.discard(...)`).
 
-`fifo()` takes the reference string and the number of frames and returns the number of faults. Complete the loop:
+`fifo()` takes the reference string and the number of frames and returns the total fault count. Complete the loop so that:
 
-1. If the page is in `inside`, it is a hit — go on (`continue`).
-2. Otherwise count a fault (`faults += 1`). If the queue is full (`len(queue) == frames`), pop the front page (`queue.popleft()`) and remove it from `inside` (`inside.discard(...)`).
-3. Append the new page to `queue` and add it to `inside`.
+1. If the requested page is already in memory, skip it without counting a fault.
+2. Otherwise increment the fault count; if memory is full, remove the **oldest** page from both the queue and the membership set.
+3. Add the new page to both the newest end of the queue and the membership set.
 
 :::terminal data-title="FIFO" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 Complete fifo() in sayfa.py: count a fault when the page is not in a frame; when the frames are full, evict the first one that came in.
@@ -76,6 +76,30 @@ def fifo(refs, frames):
     # TODO: for each p: if it is not in a frame count a fault; if the queue is full evict the front one; add the new one
     pass
     return faults
+```
+```python kontrol.py hidden
+from sayfa import fifo
+
+tests = [
+    ("Cold load [1,2,3], 3 frames", [1, 2, 3], 3, 3, "Every brand-new page is a fault."),
+    ("Hit skips fault [1,2,1,2], 2 frames", [1, 2, 1, 2], 2, 2, "A page already in memory (inside) must not count as a fault."),
+    ("Oldest evicted [1,2,3,1,4], 3 frames", [1, 2, 3, 1, 4], 3, 4, "When 4 arrives, 1 leaves; keep queue and inside in sync."),
+    ("Belady 3 frames", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 3, 9, "Check queue ordering and the full-cache condition."),
+    ("Belady 4 frames", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 4, 10, "FIFO never reorders on a hit."),
+]
+ok = True
+for name, refs, frames, exp, hint in tests:
+    got = fifo(refs, frames)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: expected {exp}, got {got} — {hint}")
+        ok = False
+if ok:
+    print("\nAll tiny-trace tests passed! Now click 'Run' for the full benchmark.")
+```
+```step Test tiny trace
+python3 kontrol.py
 ```
 ```python ornekler.py
 from sayfa import fifo
@@ -141,6 +165,10 @@ Watch three moments:
 - **Steps 8–12:** That single bad decision sets off five straight faults, totaling `10` instead of `9` at 3 frames.
 
 This surprising behaviour is called **Belady's anomaly**, after Belady, Nelson and Shedler, who published it in 1969. The root cause is simple: FIFO never looks at *when* a page was used. In the next tutorial you will write two rules that do (OPT and LRU).
+
+## Try it
+
+Find your own **Belady string** (different from the example, `10–14` references long): add `dizi = [...]` to `ornekler.py` and try to achieve `fifo(dizi, 4) > fifo(dizi, 3)`.
 
 ## What you learned
 

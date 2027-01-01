@@ -618,16 +618,63 @@ function showDiff(expText, gotText) {
   $("check").classList.add("miss");
   box.hidden = false;
 }
+// skip diff noise for auxiliary step buttons (e.g. python3 kontrol.py)
+function isAuxStepCmd(line) {
+  const c = plain(line || "");
+  const own = plain(start?.run || start?.cmd || "");
+  if (!c || (own && c === own)) return false;
+  return Array.isArray(start?.steps) && start.steps.some((st) => plain(st.cmd || "") === c);
+}
+function pythonErrorHint(errLine, isEn) {
+  if (/KeyError:/.test(errLine)) return isEn ? "Key not in dict — check membership (in) or .get() before indexing/popping." : "Anahtar sözlükte yok — erişmeden/silmeden önce in veya .get() ile kontrol edin.";
+  if (/IndexError:/.test(errLine)) return isEn ? "List index out of bounds — check loop range or % frames wraparound." : "Liste indeksi sınır dışı — döngü aralığını veya % frames dairesel dönüşü kontrol edin.";
+  if (/UnboundLocalError:/.test(errLine)) return isEn ? "Variable read before assignment in this function." : "Değişken bu işlev içinde değer atanmadan okunmuş.";
+  if (/NameError:/.test(errLine)) return isEn ? "Undefined variable name — check spelling." : "Tanımsız değişken adı — yazımını kontrol edin.";
+  if (/ZeroDivisionError:/.test(errLine)) return isEn ? "Division by zero — guard empty list lengths before dividing." : "Sıfıra bölme — bölmeden önce liste uzunluğunun sıfır olmadığını denetleyin.";
+  if (/SyntaxError:|IndentationError:/.test(errLine)) return isEn ? "Syntax or indentation error — check colons, parentheses, and 4-space indents." : "Sözdizimi veya girinti hatası — iki nokta, parantez ve 4 boşluklu girintileri kontrol edin.";
+  return "";
+}
+function isPyTraceback(text) {
+  return /Traceback \(most recent call last\):/.test(text) ||
+    /^(SyntaxError|IndentationError|NameError|TypeError|KeyError|IndexError|ValueError|ZeroDivisionError|UnboundLocalError):/m.test(plain(text));
+}
+function showPyError(gotText) {
+  const box = $("diff");
+  if (!box) return;
+  const lines = plain(gotText).split("\n").filter(Boolean);
+  const errLine = lines[lines.length - 1] || "Error";
+  const isEn = document.documentElement.lang === "en";
+  const hint = pythonErrorHint(errLine, isEn);
+  box.textContent = "";
+  const r1 = document.createElement("div"); r1.className = "d-bad";
+  const c1 = document.createElement("code"); c1.textContent = errLine;
+  r1.append(document.createTextNode("✗ "), c1);
+  box.append(r1);
+  if (hint) {
+    const r2 = document.createElement("div"); r2.className = "d-extra";
+    r2.textContent = "💡 " + hint;
+    box.append(r2);
+  }
+  $("check").textContent = "✗ " + (isEn ? "Runtime error" : "Çalıştırma hatası");
+  $("check").classList.remove("ok");
+  $("check").classList.add("miss");
+  box.hidden = false;
+}
 // the same text, as a reader would see it: no colours, no spaces at the ends of lines, no empty
 // lines at the start or the end
 const plain = (x) => x.replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "").replace(/\r/g, "").split("\n").map(l => l.trim()).join("\n").replace(/^\n+|\n+$/g, "");
 function check(output, line) {
   if (solved || !start || (start.expect === null && !start.expectFile)) return;
+  if (isAuxStepCmd(line)) { clearDiff(); return; }
   let ok = true;
   if (start.expect !== null) ok = output !== null && plain(output) === plain(start.expect);
   if (ok && start.expectFile) { const f = state.files[start.expectFile.name]; ok = f !== undefined && plain(f) === plain(start.expectFile.text); }
   if (!ok) {
-    if (start.expect !== null && output !== null && line && !isInspectCmd(line)) showDiff(start.expect, output);
+    if (start.expect !== null && output !== null && line && !isInspectCmd(line)) {
+      if (isPyTraceback(output)) showPyError(output);
+      else showDiff(start.expect, output);
+      tell({ type: "computr:check", ok: false });
+    }
     return;
   }
   solved = true;

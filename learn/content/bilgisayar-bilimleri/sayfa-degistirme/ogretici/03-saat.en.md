@@ -80,20 +80,15 @@ Keep both in sync: if you forget **`del where[slots[i]]`** when evicting a page,
 
 ## Write Clock
 
-`clock()` sits right at the top; `fifo()` and `lru()` wait at the bottom for comparison. Fill in the body of `for p in refs:`:
+Complete the loop inside `clock()` (comparison helpers `fifo()` and `lru()` live in hidden `yardimcilar.py`):
 
-1. **Hit (`p in where`):** set `bits[where[p]] = 1` and `continue`.
-2. **Miss — count a fault (`faults += 1`) and pick a slot:**
-   - Free slot (`None in slots`): `i = slots.index(None)`.
-   - Cache full: loop `while bits[hand]:`, setting `bits[hand] = 0` and advancing `hand = (hand + 1) % frames`. Then `i = hand` is the victim: delete the evicted page from `where` (`del where[slots[i]]`) and advance `hand` by one.
-3. Place the new page: `slots[i] = p`, `bits[i] = 1`, `where[p] = i`.
+1. **Hit:** If the page already sits in a slot, refresh its use bit to `1` and continue without counting a fault.
+2. **Miss & room selection:** Increment faults. Pick the first empty slot if one exists; otherwise sweep the hand circularly, clearing `bit = 1` entries to `0` until finding the first `0`, delete the evicted page from `where`, and advance the hand one more step.
+3. **Install:** Place the new page with `bit = 1` in the chosen slot and update `where`.
 
 :::terminal data-title="Clock" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 Complete the loop in clock(): set the bit to 1 on a hit; on a miss without a free slot sweep past pages with bit 1 (clearing each to 0), evict the first page with bit 0, install the new page and advance the hand.
 ```python sayfa.py
-from collections import OrderedDict, deque
-
-
 def clock(refs, frames):
     slots = [None] * frames   # parking spots: index -> page (None if empty)
     bits = [0] * frames       # use bits: 0 or 1
@@ -106,9 +101,10 @@ def clock(refs, frames):
         # remove the victim from where and advance the hand; place the new page with bit=1
         pass
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict, deque
 
-
-# --- Comparison helpers (no need to edit) ---
 
 def fifo(refs, frames):
     queue, inside, faults = (deque(), set(), 0)
@@ -135,8 +131,32 @@ def lru(refs, frames):
         cache[p] = True
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import clock
+
+tests = [
+    ("Cold load [1,2,3], 3 frames", [1, 2, 3], 3, 3, "Count a fault when filling empty slots."),
+    ("Wraparound & where cleanup [1,2,3,4,1], 3 frames", [1, 2, 3, 4, 1], 3, 5, "Delete the evicted page from where and wrap hand with % frames."),
+    ("Second chance (hand-traced string), 3 frames", [1, 2, 3, 4, 2, 1, 4, 2, 5, 4], 3, 7, "On a hit set bits[where[p]] = 1 ('=' not '=='); getting 8 means second chance is missing."),
+    ("Belady 4 frames", [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5], 4, 10, "Make sure the hand advances one step after evicting the victim."),
+]
+ok = True
+for name, refs, frames, exp, hint in tests:
+    got = clock(refs, frames)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: expected {exp}, got {got} — {hint}")
+        ok = False
+if ok:
+    print("\nAll tiny-trace tests passed! Now click 'Run' for the full benchmark.")
+```
+```step Test tiny trace
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import fifo, lru, clock
+from sayfa import clock
+from yardimcilar import fifo, lru
 
 # 1. Second chance and LRU approximation test (same string traced above)
 refs = [1, 2, 3, 4, 2, 1, 4, 2, 5, 4]
@@ -186,6 +206,10 @@ slots[i], bits[i], where[p] = (p, 1, i)
 - **On the Belady string (`9 → 10`):** On the familiar string from tutorials 1 and 2, LRU drops from `10` to `8` while **Clock suffers Belady's anomaly just like FIFO (`9 → 10`)**. Because a single bit does not maintain a full stack order, adding frames does not guarantee fewer faults.
 
 Corbató puts this algorithm in a family: with a `k`-bit register recording each page's use over the last `k` intervals, `k = 0` is FIFO (no use information at all); `k = 1` is the Clock you wrote here, used in Multics; larger `k` moves closer to LRU at the cost of more bits and scanning per page.
+
+## Try it
+
+Build a sequence for `3` frames where **Clock makes at least `2` fewer faults than FIFO**, and test it in `ornekler.py`.
 
 ## What you learned
 

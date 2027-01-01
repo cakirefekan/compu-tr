@@ -26,7 +26,10 @@
     focusIde: "Expand workspace", showLesson: "Show lesson",
     checklistTitle: "Coding checklist",
     phaseIdea: "Idea", phaseModel: "Model", phaseTrace: "Trace", phaseCode: "Code", phasePost: "Results",
-    goCode: "Open IDE →", nextToResults: "View Results & Try It →"
+    goCode: "Open IDE →", nextToResults: "View Results & Try It →",
+    solGuard: "Try running your code at least once before opening the solution.",
+    solOpenAnyway: "Show solution anyway",
+    tierIndep: "★ Solved independently", tierGuided: "Solved with solution"
   } : {
     confirmReset: "Bu tarayıcıdaki bütün ilerleme silinsin mi?", deleted: "Silindi",
     done: "Bu öğreticiyi tamamladınız.", solved: function (k, n) { return "Alıştırmalar: " + k + " / " + n + " çözüldü."; },
@@ -46,7 +49,10 @@
     focusIde: "Çalışma alanını büyüt", showLesson: "Dersi göster",
     checklistTitle: "Kodlama adımları",
     phaseIdea: "Fikir", phaseModel: "Model", phaseTrace: "İzle", phaseCode: "Kodla", phasePost: "Sonuç",
-    goCode: "Kodla →", nextToResults: "Sonuç ve Deneyin'e geç →"
+    goCode: "Kodla →", nextToResults: "Sonuç ve Deneyin'e geç →",
+    solGuard: "Çözümü açmadan önce kodunuzu en az 1 kez çalıştırmanız önerilir.",
+    solOpenAnyway: "Yine de çözümü göster",
+    tierIndep: "★ Bağımsız çözüldü", tierGuided: "Çözüm yardımıyla çözüldü"
   };
   // the language switch: the choice is kept (shared with compu.tr and the IDE)
   Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (a) {
@@ -97,7 +103,12 @@
     });
   }
   var store = (function () {
-    try { var s = JSON.parse(localStorage.getItem(KEY) || "{}"); return { pages: s.pages || {}, ex: s.ex || {} }; } catch (e) { return { pages: {}, ex: {} }; }
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || "{}");
+      return { pages: s.pages || {}, ex: s.ex || {}, attempts: s.attempts || {}, peeked: s.peeked || {}, tiers: s.tiers || {} };
+    } catch (e) {
+      return { pages: {}, ex: {}, attempts: {}, peeked: {}, tiers: {} };
+    }
   })();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { } }
 
@@ -968,9 +979,51 @@
     document.body.appendChild(toast);
   }
 
+  // Gentle friction on :::hint Çözüm / Solution before the learner runs their code once
+  if (page && blocks.length) {
+    Array.prototype.forEach.call(document.querySelectorAll(".lesson details.hint.hint-sol"), function (det) {
+      var body = det.querySelector(".hint-body");
+      if (!body) return;
+      det.addEventListener("toggle", function () {
+        if (!det.open || store.pages[page]) return;
+        if ((store.attempts[page] || 0) === 0 && !det.dataset.unlocked) {
+          body.hidden = true;
+          if (!det.querySelector(".sol-guard")) {
+            var guard = document.createElement("div");
+            guard.className = "sol-guard";
+            var p = document.createElement("p");
+            p.textContent = L.solGuard;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn ghost sol-reveal-btn";
+            btn.textContent = L.solOpenAnyway;
+            btn.addEventListener("click", function () {
+              det.dataset.unlocked = "1";
+              guard.remove();
+              body.hidden = false;
+              store.peeked[page] = true;
+              save();
+            });
+            guard.appendChild(p);
+            guard.appendChild(btn);
+            det.appendChild(guard);
+          }
+        } else {
+          store.peeked[page] = true;
+          save();
+        }
+      });
+    });
+  }
+
   function solved() { return (page && store.ex[page]) || []; }
   function onCheck(e) {
-    if (!page || !e.detail || !e.detail.ok) return;
+    if (!page || !e.detail) return;
+    if (!e.detail.ok) {
+      store.attempts[page] = (store.attempts[page] || 0) + 1;
+      save();
+      return;
+    }
     var el = e.target && e.target.closest && e.target.closest("[data-exercise]");
     if (!el) return;
     var i = Number(el.getAttribute("data-exercise")), list = solved(), wasDone = !!store.pages[page];
@@ -979,6 +1032,7 @@
     store.ex[page] = list;
     if (list.length >= blocks.length) {
       store.pages[page] = true;
+      if (!store.tiers[page]) store.tiers[page] = store.peeked[page] ? "guided" : "independent";
       if (revealEl) revealEl.open = true;
       if (postTabBtn) postTabBtn.classList.add("is-ready");
       if (!wasDone) showNextToast();
@@ -1052,7 +1106,17 @@
     if (box) {
       var done = !!store.pages[page], n = blocks.length, k = solved().length;
       box.classList.toggle("is-done", done);
-      box.querySelector("[data-done-text]").textContent = done ? L.done : n ? L.solved(k, n) : L.mark;
+      var dtEl = box.querySelector("[data-done-text]");
+      dtEl.textContent = done ? L.done : n ? L.solved(k, n) : L.mark;
+      var oldTier = box.querySelector(".tier-badge");
+      if (oldTier) oldTier.remove();
+      if (done && store.tiers[page]) {
+        var tb = document.createElement("span");
+        tb.className = "tier-badge tier-" + store.tiers[page];
+        tb.textContent = store.tiers[page] === "independent" ? L.tierIndep : L.tierGuided;
+        dtEl.appendChild(document.createTextNode(" "));
+        dtEl.appendChild(tb);
+      }
       box.querySelector("[data-mark-done]").textContent = done ? L.unmark : n && k < n ? L.markAnyway : L.markDone;
     }
     // a course's bar: how many of its tutorials are done (the course cards, path cards and course page)
@@ -1086,7 +1150,7 @@
   // another tab of the site may change the progress
   window.addEventListener("storage", function (e) {
     if (e.key !== KEY) return;
-    try { var s = JSON.parse(e.newValue || "{}"); store = { pages: s.pages || {}, ex: s.ex || {} }; } catch (x) { }
+    try { var s = JSON.parse(e.newValue || "{}"); store = { pages: s.pages || {}, ex: s.ex || {}, attempts: s.attempts || {}, peeked: s.peeked || {}, tiers: s.tiers || {} }; } catch (x) { }
     paint();
   });
 })();

@@ -182,9 +182,25 @@
     });
   }
 
-  // 2. Compact 2-column symbol glossary cards (.sym-card / .sym-grid)
+  // 2. Parse symbol glossary cards (.sym-card / .sym-grid) + build symMap for inline hover tooltips
   var pageSymGrid = null;
   var symTitle = "";
+  var symCards = [];
+  var symMap = {};
+  var symMultiKeys = [];
+  var duoBarHasSym = false;
+  function registerSymToken(tok, entry) {
+    if (!tok) return;
+    var norm = tok.replace(/\u2212/g, "-");
+    if (!symMap[tok]) symMap[tok] = entry;
+    if (norm !== tok && !symMap[norm]) symMap[norm] = entry;
+    if (/\s/.test(tok)) {
+      if (symMultiKeys.indexOf(tok) < 0) symMultiKeys.push(tok);
+      if (norm !== tok && symMultiKeys.indexOf(norm) < 0) symMultiKeys.push(norm);
+    }
+    var idxMatch = /^([A-Za-z_][A-Za-z0-9_]*)\[[^\]]+\]$/.exec(norm);
+    if (idxMatch && !symMap[idxMatch[1]]) symMap[idxMatch[1]] = entry;
+  }
   Array.prototype.forEach.call(document.querySelectorAll(".lesson .prose h3"), function (h) {
     var txt = (h.textContent || "").trim();
     if (!/^(Semboller ve değişkenler|Symbols and variables)$/i.test(txt)) return;
@@ -222,6 +238,10 @@
           if (v) { dd.firstChild.nodeValue = v; break; }
           dd.removeChild(dd.firstChild);
         }
+        var entry = { keyHtml: dt.innerHTML, defHtml: dd.innerHTML };
+        Array.prototype.forEach.call(dt.querySelectorAll("code"), function (codeEl) {
+          registerSymToken((codeEl.textContent || "").trim(), entry);
+        });
         dl.appendChild(dt);
         dl.appendChild(dd);
       } else {
@@ -237,8 +257,165 @@
     if (intro) { intro.classList.add("sym-intro"); card.appendChild(intro); }
     card.appendChild(dl);
     ul.parentNode.removeChild(ul);
+    symCards.push(card);
     if (!pageSymGrid) { pageSymGrid = dl; symTitle = txt; }
   });
+
+  // 2b. Inline hover/focus/tap symbol tooltips (.sym-ref & .sym-tip)
+  if (Object.keys(symMap).length > 0) {
+    (function setupSymTooltips() {
+      function matchSymbols(raw) {
+        var s = String(raw || "").trim();
+        if (!s || s.length > 60) return [];
+        var norm = s.replace(/\u2212/g, "-");
+        if (Object.prototype.hasOwnProperty.call(symMap, s)) return [symMap[s]];
+        if (Object.prototype.hasOwnProperty.call(symMap, norm)) return [symMap[norm]];
+        var found = [];
+        function addEntry(entry) {
+          if (!entry || found.length >= 6) return;
+          if (found.indexOf(entry) < 0) found.push(entry);
+        }
+        for (var i = 0; i < symMultiKeys.length; i++) {
+          var mk = symMultiKeys[i];
+          if (s.indexOf(mk) >= 0 || norm.indexOf(mk) >= 0) addEntry(symMap[mk]);
+        }
+        var stripped = norm.replace(/'[^']*'|"[^"]*"/g, " ");
+        var re = /(^|[^A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*|[λΔ])(?![A-Za-z0-9_])/g;
+        var m;
+        while ((m = re.exec(stripped)) && found.length < 6) {
+          var tok = m[2];
+          if (Object.prototype.hasOwnProperty.call(symMap, tok)) addEntry(symMap[tok]);
+        }
+        return found;
+      }
+
+      var tagged = 0;
+      Array.prototype.forEach.call(document.querySelectorAll(".lesson .prose code"), function (codeEl) {
+        if (codeEl.closest("pre, .sym-card, .sym-pop, .stepper")) return;
+        var matches = matchSymbols(codeEl.textContent || "");
+        if (!matches.length) return;
+        codeEl.classList.add("sym-ref");
+        codeEl._symMatches = matches;
+        if (!codeEl.closest("a, button, summary")) codeEl.setAttribute("tabindex", "0");
+        tagged++;
+      });
+      if (!tagged) return;
+
+      var tip = document.createElement("div");
+      tip.className = "sym-tip";
+      tip.setAttribute("role", "tooltip");
+      tip.hidden = true;
+      document.body.appendChild(tip);
+
+      var activeAnchor = null, pinned = false, hideTimer = null;
+
+      function clearHide() {
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      }
+      function hideTip() {
+        clearHide();
+        tip.hidden = true;
+        tip.style.visibility = "";
+        if (activeAnchor) {
+          activeAnchor.classList.remove("sym-active");
+          activeAnchor = null;
+        }
+        pinned = false;
+      }
+      function scheduleHide() {
+        if (pinned) return;
+        clearHide();
+        hideTimer = setTimeout(hideTip, 120);
+      }
+      function positionTip(el) {
+        var rect = el.getBoundingClientRect();
+        var vw = window.innerWidth, vh = window.innerHeight;
+        var tipW = tip.offsetWidth, tipH = tip.offsetHeight;
+        var top = rect.top - tipH - 8;
+        if (top < 12) top = rect.bottom + 8;
+        if (top + tipH > vh - 12) top = Math.max(12, vh - tipH - 12);
+        var left = rect.left + (rect.width / 2) - (tipW / 2);
+        left = Math.max(12, Math.min(vw - tipW - 12, left));
+        tip.style.top = Math.round(top) + "px";
+        tip.style.left = Math.round(left) + "px";
+      }
+      function showTip(el, isPin) {
+        clearHide();
+        if (activeAnchor && activeAnchor !== el) activeAnchor.classList.remove("sym-active");
+        activeAnchor = el;
+        if (isPin) pinned = true;
+        el.classList.add("sym-active");
+        var dl = document.createElement("dl");
+        dl.className = "sym-tip-list";
+        el._symMatches.forEach(function (entry) {
+          var dt = document.createElement("dt");
+          dt.className = "sym-k";
+          dt.innerHTML = entry.keyHtml;
+          var dd = document.createElement("dd");
+          dd.className = "sym-v";
+          dd.innerHTML = entry.defHtml;
+          dl.appendChild(dt);
+          dl.appendChild(dd);
+        });
+        tip.innerHTML = "";
+        tip.appendChild(dl);
+        tip.style.visibility = "hidden";
+        tip.hidden = false;
+        positionTip(el);
+        tip.style.visibility = "visible";
+      }
+
+      var proseEls = document.querySelectorAll(".lesson .prose");
+      Array.prototype.forEach.call(proseEls, function (prose) {
+        prose.addEventListener("mouseover", function (e) {
+          var ref = e.target.closest && e.target.closest("code.sym-ref");
+          if (!ref || !ref._symMatches) return;
+          if (pinned && activeAnchor !== ref) return;
+          showTip(ref, false);
+        });
+        prose.addEventListener("mouseout", function (e) {
+          var ref = e.target.closest && e.target.closest("code.sym-ref");
+          if (!ref) return;
+          var rel = e.relatedTarget;
+          if (rel && (ref.contains(rel) || tip.contains(rel))) return;
+          scheduleHide();
+        });
+        prose.addEventListener("focusin", function (e) {
+          var ref = e.target.closest && e.target.closest("code.sym-ref");
+          if (!ref || !ref._symMatches) return;
+          showTip(ref, false);
+        });
+        prose.addEventListener("focusout", function (e) {
+          var ref = e.target.closest && e.target.closest("code.sym-ref");
+          if (!ref) return;
+          var rel = e.relatedTarget;
+          if (rel && tip.contains(rel)) return;
+          scheduleHide();
+        });
+        prose.addEventListener("click", function (e) {
+          var ref = e.target.closest && e.target.closest("code.sym-ref");
+          if (!ref || !ref._symMatches) return;
+          if (ref.closest("a, button, summary")) return;
+          e.stopPropagation();
+          if (pinned && activeAnchor === ref) hideTip();
+          else showTip(ref, true);
+        });
+      });
+
+      tip.addEventListener("mouseenter", clearHide);
+      tip.addEventListener("mouseleave", scheduleHide);
+      document.addEventListener("click", function (e) {
+        if (tip.hidden) return;
+        if (tip.contains(e.target) || (e.target.closest && e.target.closest("code.sym-ref"))) return;
+        hideTip();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !tip.hidden) hideTip();
+      });
+      window.addEventListener("scroll", function () { if (!tip.hidden) hideTip(); }, { passive: true });
+      window.addEventListener("resize", function () { if (!tip.hidden) hideTip(); });
+    })();
+  }
 
   // 3. Collapse duplicate static trace tables immediately after .stepper
   Array.prototype.forEach.call(document.querySelectorAll(".lesson .stepper"), function (st) {
@@ -438,6 +615,7 @@
 
       var symBtn = null, symPop = null;
       if (pageSymGrid) {
+        duoBarHasSym = true;
         symBtn = document.createElement("button");
         symBtn.type = "button";
         symBtn.className = "duo-act duo-sym-btn";
@@ -652,6 +830,28 @@
         if (h && h.length > 1) openHash(h);
       });
     })(duoList[0]);
+  }
+
+  // Hide inline symbol cards when Σ Semboller popover is available; collapse otherwise
+  if (symCards.length) {
+    symCards.forEach(function (card) {
+      if (duoBarHasSym) {
+        card.hidden = true;
+      } else {
+        var det = document.createElement("details");
+        det.className = "deep-dive sym-collapse";
+        var sum = document.createElement("summary");
+        var head = card.querySelector(".sym-head");
+        sum.textContent = (head && head.textContent.trim()) || symTitle || L.symbols;
+        if (head) head.parentNode.removeChild(head);
+        var body = document.createElement("div");
+        body.className = "deep-dive-body";
+        card.parentNode.insertBefore(det, card);
+        body.appendChild(card);
+        det.appendChild(sum);
+        det.appendChild(body);
+      }
+    });
   }
 
   function showNextToast() {

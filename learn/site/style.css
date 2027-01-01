@@ -264,6 +264,16 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 
 /* compact symbol glossary card + popover */
 .sym-card { margin: .85rem 0; padding: .68rem .82rem; border: 1px solid var(--line); border-radius: 11px; background: var(--card); }
+.sym-card[hidden] { display: none; }
+.sym-collapse .sym-card { margin: .25rem 0 0; padding: 0; border: 0; background: transparent; }
+.prose code.sym-ref { text-decoration: underline dotted color-mix(in srgb, var(--accent) 70%, transparent); text-underline-offset: 2px; cursor: help; transition: background .12s, color .12s; }
+.prose code.sym-ref:hover, .prose code.sym-ref:focus-visible, .prose code.sym-ref.sym-active { background: var(--accent-bg); color: var(--accent); text-decoration-color: var(--accent); outline: none; }
+.sym-tip { position: fixed; z-index: 950; max-width: min(24rem, calc(100vw - 24px)); padding: .55rem .72rem; background: var(--card); color: var(--fg); border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 10px; box-shadow: 0 10px 28px rgba(0, 0, 0, .22); font-size: .83rem; line-height: 1.44; }
+.sym-tip[hidden] { display: none; }
+.sym-tip-list { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .32rem .6rem; margin: 0; align-items: baseline; }
+.sym-tip-list .sym-k { font-weight: 650; color: var(--fg); white-space: nowrap; }
+.sym-tip-list .sym-k code, .sym-tip-list .sym-v code { font: .88em var(--mono); background: var(--inline-code); padding: .08em .32em; border-radius: 4px; }
+.sym-tip-list .sym-v { margin: 0; color: var(--fg-2); min-width: 0; }
 .sym-card .sym-head { margin: 0 0 .45rem !important; padding: 0 !important; border: 0 !important; font: 600 .74rem/1.2 var(--mono) !important; text-transform: uppercase; letter-spacing: .04em; color: var(--accent) !important; }
 .sym-card .sym-intro { margin: 0 0 .48rem; font-size: .84rem; color: var(--muted); }
 .sym-grid { display: grid; grid-template-columns: minmax(4.5rem, 34%) minmax(0, 1fr); gap: .36rem .72rem; margin: 0; align-items: baseline; }

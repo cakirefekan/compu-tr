@@ -1,6 +1,6 @@
 ---
 title: Algoritmalar bir bakışta
-summary: Bu eğitimdeki algoritmaların karar kuralı, tuttuğu bilgi ve kaynağı; terimler.
+summary: Bu eğitimdeki algoritmaların karar kuralı, tuttuğu bilgi, kaynakları ve temel terimler.
 ---
 Klasik algoritmalar (FIFO, OPT, LRU, LFU, Saat, ARC, LeCaR) ve temel terimler için: [Sayfa değiştirme algoritmaları, Algoritmalar bir bakışta](/bilgisayar-bilimleri/sayfa-degistirme/basvuru/algoritmalar).
 
@@ -22,10 +22,10 @@ Klasik algoritmalar (FIFO, OPT, LRU, LFU, Saat, ARC, LeCaR) ve temel terimler i�
 
 | Terim | Anlamı |
 |---|---|
-| **OPTgen** | Hawkeye'da, geçmiş başvurular için OPT'nin isabet ya da ıska kararını yeniden kuran parça. |
-| **Rekabet oranı** | En kötü dizide algoritmanın hata sayısının OPT'ninkine oranı. |
-| **Tutarlılık** | Öğrenme destekli bir algoritmanın tahminler kusursuzkenki oranı. |
-| **Sağlamlık** | Tahminler ne kadar kötü olursa olsun algoritmanın aşmadığı oran. Lykouris ve Vassilvitskii bu kavramlar için başka adlar kullanır. |
+| **OPTgen** | Hawkeye'da, geçmiş başvurular için OPT'nin "isabet mi ıska mı?" kararını geriye dönük hesaplayan bileşen. |
+| **Rekabet oranı** | En kötü başvuru dizisinde algoritmanın hata sayısının OPT'ninkine oranı. |
+| **Tutarlılık** | Öğrenme destekli bir algoritmanın tahminler kusursuzken verdiği rekabet oranı. |
+| **Sağlamlık** | Tahminler ne kadar kötü olursa olsun algoritmanın aşmadığı en kötü rekabet oranı (Lykouris ve Vassilvitskii bu kavramları farklı adlandırır). |
 | **Gölge girdi** | Linux'ta çıkan sayfanın yerine yazılan sayaç değeri. |
 | **Geri dönüş mesafesi** | Sayfanın çıkışı ile geri gelişi arasındaki çıkarma ve etkinleştirme sayısı (R − E). |
 | **KV önbelleği** | Bir dil modelinin önceki tokenlar için sakladığı anahtar-değer çiftleri. |

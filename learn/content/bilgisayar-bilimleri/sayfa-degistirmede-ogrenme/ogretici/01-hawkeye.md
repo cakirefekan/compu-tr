@@ -1,6 +1,6 @@
 ---
 title: Belady'yi taklit etmek, Hawkeye
-summary: Geçmişte OPT ne yapardı diye hesaplayıp, sayfayı isteyen komuttan bunu öğrenen bir önbellek: bir kez kullanılıp geçen sayfaları tanıyıp sık kümeyi koruyun.
+summary: Geçmişte OPT'nin ne yapacağını geriye dönük hesaplayıp sayfayı isteyen komuttan öğrenen bir önbellek kurun: tek seferlik sayfaları ayırt edip sık kullanılan kümeyi koruyun.
 time: 30 dk
 ---
 ## Geleceği göremeyiz ama geçmişe not verebiliriz
@@ -278,9 +278,9 @@ Bu benzetim makalenin mekanizmasını izler ama küçültür:
 - Sayaçların adımı ve başlangıç değeri makalede yok. Burada bir artıp bir azalıyor, 4'ten başlıyor.
 - Pencere dışına düşen yeniden kullanım eğitilmiyor.
 
-## Mockingjay: evet-hayır yerine "ne zaman"
+## Mockingjay: "dost/düşman" yerine "ne zaman?"
 
-Aynı ekibin Mockingjay'i (2022), ikili "dost/düşman" kararının yerine her satırın **yeniden kullanım mesafesini** öğrenir ve tahmini en uzak olanı çıkarır. Makale ikili sınıflamanın iki zayıflığını gösterir: küçük bir hata sınıfı tersine çevirir, aynı sınıftakiler arasında da LRU'ya dönülür. Ölçümlere göre tek çekirdekte LRU'ya göre IPC (saat döngüsü başına komut) kazancı Hawkeye için %4,5, Mockingjay için %5,7, Belady'nin MIN'i için %6,0'dır.[2]
+Aynı ekibin **Mockingjay**'i (2022), ikili "dost/düşman" kararı yerine her satırın **yeniden kullanım mesafesini** tahmin edip en uzak olanı çıkarır. Makale ikili sınıflandırmanın iki zayıflığına işaret eder: küçük bir hata sınıfı tamamen tersine çevirir ve aynı sınıftaki satırlar arasında yeniden LRU'ya düşülür. Ölçümlere göre tek çekirdekte LRU'ya kıyasla IPC (saat döngüsü başına komut sayısı) kazancı Hawkeye için %4,5, Mockingjay için %5,7, Belady'nin MIN'i için %6,0'dır.[2]
 
 ## Deneyin
 

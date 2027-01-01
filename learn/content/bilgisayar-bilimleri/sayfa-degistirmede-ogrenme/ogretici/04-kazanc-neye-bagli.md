@@ -1,13 +1,13 @@
 ---
 title: Kazanç neye bağlı? Bellek boyutu ve rakip
-summary: Aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve güçlü bir öğrenmesiz rakibe karşı çalıştırın; tek bir sayının neden yanılttığını görün.
+summary: Aynı algoritmaları üç farklı iş yükünde, birden çok bellek boyutunda ve öğrenme kullanmayan güçlü bir rakibe (SIEVE) karşı sınayın; tek bir sayının neden yanılttığını görün.
 time: 30 dk
 ---
-Bu iki eğitimin önceki öğreticilerindeki her deney tek bir iş yükünde ve tek bir bellek boyutundaydı. Üstelik iş yükleri, o öğreticinin algoritmasının parladığı durumu göstermek için seçilmişti. Hawkeye'ın `1800` yerine `1212` hatası ya da LeCaR'ın `810` hatası yalnız o koşulda geçerlidir. Bu öğreticide aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve **güçlü bir öğrenmesiz rakibe** karşı çalıştıracaksınız.
+Bu iki eğitimin önceki öğreticilerindeki her deney tek bir iş yükünde ve tek bir bellek boyutundaydı. Üstelik iş yükleri, o öğreticinin algoritmasının parladığı durumu göstermek için seçilmişti. Hawkeye'ın `1800` yerine `1212` hatası ya da LeCaR'ın `810` hatası yalnız o koşulda geçerlidir. Bu öğreticide aynı algoritmaları üç iş yükünde, birkaç bellek boyutunda ve **öğrenme kullanmayan güçlü bir rakibe** karşı çalıştıracaksınız.
 
 ## Güçlü rakip: SIEVE
 
-Rakip olarak öğrenmesiz ve şaşırtıcı derecede basit bir algoritma alınır: Zhang ve arkadaşlarının **SIEVE**'i (2024).[1] Karışmaması için listeyi baştan soldan sağa sabit bir resimle kuralım:
+Rakip olarak öğrenme kullanmayan, şaşırtıcı derecede basit bir algoritma seçelim: Zhang ve arkadaşlarının **SIEVE**'i (2024).[1] Karışmaması için listeyi baştan soldan sağa sabit bir resimle kuralım:
 
 ```text
 [ en eski: queue[0]  ...  en yeni: queue[-1] ]
@@ -366,24 +366,24 @@ visited[x] = 0
 
 **Bellek boyutu.** Döngü ve akışta Hawkeye `8` ve `16` çerçevede OPT'ye birkaç hata kalacak kadar yaklaşır; LRU ve SIEVE `600`'de kalır. `18` çerçevede ise hepsi `406` hata yapar: döngü ile araya giren sayfalar birlikte sığar ve öğrenecek bir şey kalmaz. `4` çerçevede döngü bile sığmaz; Hawkeye'ın kazancı küçülür (`554`'e karşı `600`) ve OPT'den uzaklaşır.
 
-**Rakip.** İki evrede `10` çerçevede LeCaR LRU'yu geçer (`810`'a karşı `961`). Ama öğrenmesiz ARC ikisini de geçer: **`613`**. `20` ve `40` çerçevede LRU, LeCaR'dan iyidir. Önceki eğitimdeki LeCaR öğreticisinin "LRU'dan da LFU'dan da az" sonucu doğrudur. Yine de rakip ARC olunca ya da bellek büyüyünce sonuç tersine döner.
+**Rakip.** İki evrede `10` çerçevede LeCaR LRU'yu geçer (`810`'a karşı `961`). Ama öğrenme kullanmayan ARC ikisini de geçer: **`613`**. `20` ve `40` çerçevede LRU, LeCaR'dan iyidir. Önceki eğitimdeki LeCaR öğreticisinin "LRU'dan da LFU'dan da az" sonucu doğrudur. Yine de rakip ARC olunca ya da bellek büyüyünce sonuç tersine döner.
 
 **İş yükü.** SIEVE, Zipf'te `10` ve `50` çerçevede en az hatayı yapar, öteki iki yükte ise en çok. `100` çerçevede LeCaR, ARC ve SIEVE arasındaki fark yaklaşık %1'dir (`1354`, `1364`, `1369`). Hiçbiri üç yükte birden en iyi değildir.
 
-## Makalelerde aynı desen
+## Makalelerde de aynı tablo
 
-SIEVE makalesi kendi sınırlarını da yazar:[1]
+SIEVE makalesi kendi sınırlarını açıkça yazar:[1]
 
-- **Boyut:** Öğrenilmiş LRB ile karşılaştırmada, LRB küçük önbellekte (izin %1 ve %2'si) daha iyidir, SIEVE büyük boyutlarda. Yazarların tahmini: büyük önbellekte nesnelerin çoğunun az isteği vardır ve öğrenilmiş model için yeterli özellik birikmez.
-- **İş yükü:** SIEVE taramaya dayanıklı değildir. Taramaların sık görüldüğü blok önbelleği yüklerinde ıska oranı kimi zaman LRU'dan yüksektir. Yukarıdaki iki evre ve döngü yüklerinde gördüğünüz budur.
+- **Boyut:** Öğrenilmiş LRB ile karşılaştırıldığında, LRB küçük önbelleklerde (izin %1 ve %2'si) önde gelir; bellek büyüdükçe SIEVE öne geçer. Yazarlara göre büyük önbelleklerde nesnelerin çoğu çok az istek alır ve öğrenen modelin besleneceği yeterli özellik birikmez.
+- **İş yükü:** SIEVE taramaya dayanıklı değildir. Taramaların sık görüldüğü blok önbelleği yüklerinde ıska oranı kimi zaman LRU'dan yüksektir. Yukarıdaki iki evre ve döngü yüklerinde gördüğünüz durum tam olarak budur.
 - **Ortalama:** `7` kaynaktan `1559` izde, FIFO'ya göre ortalama ıska oranı azalması SIEVE için `0,1883`, ARC için `0,1798`, LIRS için `0,1774`'tür. Makalenin makine öğrenmesi kullanan algoritmalar arasında saydığı CACHEUS için `0,1718`, LHD için `0,1551`'dir.
 
-Bu sayılar da SIEVE'in kendi yazarlarının ölçümüdür. Başka bir makalenin kendi yöntemi için verdiği sayılar gibi, hangi izlerde ve hangi boyutlarda alındığıyla birlikte okunmalıdır.
+Unutmayın: bu sayılar da SIEVE yazarlarının kendi ölçümleridir. Başka her makalede olduğu gibi hangi izlerde ve hangi bellek boyutlarında alındığıyla birlikte değerlendirilmelidir.
 
 ## Bir karşılaştırmayı okurken
 
 - **Hangi bellek boyutları?** Tek bir boyut yetmez. Kazancın kapandığı boyut da gösterilmeli.
-- **Rakip kim?** LRU'ya karşı kazanç tek başına yeterli değildir. ARC, LIRS ya da SIEVE gibi güçlü öğrenmesiz rakipler de karşılaştırmada olmalı.
+- **Rakip kim?** LRU'ya karşı kazanç tek başına yeterli değildir. ARC, LIRS ya da SIEVE gibi öğrenme kullanmayan güçlü rakipler de karşılaştırmada olmalı.
 - **Hangi iş yükleri?** Taramalı ve döngülü blok yükleri ile Zipf'e benzer web yükleri farklı algoritmaları öne çıkarır.
 - **Rastgelelik var mı?** LeCaR gibi rastgele seçen bir algoritmanın sonucu tohuma göre değişir; tek çalıştırma yetmez.
 - **Bedeli ne?** Tahminin süresi ve belleği hata sayısında görünmez.
@@ -396,7 +396,7 @@ Bu sayılar da SIEVE'in kendi yazarlarının ölçümüdür. Başka bir makaleni
 ## Ne öğrendiniz
 
 - Bir algoritmanın kazancı bellek boyutuna bağlıdır; bellek yeterince büyüyünce kurallar arasındaki fark kapanır.
-- LRU'ya karşı görülen kazanç, güçlü bir öğrenmesiz rakip karşısında küçülebilir ya da tersine dönebilir.
+- LRU'ya karşı görülen kazanç, öğrenme kullanmayan güçlü bir rakip karşısında küçülebilir ya da tersine dönebilir.
 - Hiçbir algoritma her iş yükünde en iyi değildir; bir karşılaştırma boyutlarıyla, rakipleriyle ve iş yükleriyle birlikte okunur.
 
 ## Kaynaklar

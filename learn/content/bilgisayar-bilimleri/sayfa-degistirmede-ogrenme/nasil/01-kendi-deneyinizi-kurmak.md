@@ -1,8 +1,8 @@
 ---
 title: Kendi deneyinizi kurmak
-summary: Hawkeye, Predictive Marker, Linux'un iki listesi ve SIEVE'i kendi dizinizle, komut izinizle ve tahmininizle çalıştırmak.
+summary: Hawkeye, Predictive Marker, Linux'un iki listesi ve SIEVE'i kendi diziniz, komut iziniz ve tahminlerinizle nasıl çalıştırırsınız?
 ---
-Bu tarif, iki eğitimdeki bütün algoritmaları kendi deneyinizle çalıştırmayı anlatır. Aşağıdaki terminalde `sayfa.py`'nin tamamı var; komutları oraya yazın ya da düğmelere basın.
+Bu rehber, iki eğitimdeki tüm algoritmaları kendi verilerinizle nasıl sınayacağınızı gösterir. Aşağıdaki terminalde `sayfa.py`'nin tamamı hazır; komutları elle yazabilir ya da düğmelere basabilirsiniz.
 
 1. Komut iziyle (`pcs`) Hawkeye'ı LRU ve OPT'ye karşı çalıştırın:
 

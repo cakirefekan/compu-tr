@@ -1,6 +1,6 @@
 ---
 title: Linux'ta iki liste ve geri dönüş mesafesi
-summary: Linux'un dosya sayfaları için tuttuğu etkin ve etkin olmayan listeleri, çıkan sayfanın gölge girdisini ve geri dönüş mesafesini kendiniz kurun.
+summary: Linux çekirdeğinin dosya sayfalarını yönetmek için kullandığı etkin ve etkin olmayan listeleri, gölge girdileri ve geri dönüş mesafesi kuralını kendiniz kurun.
 time: 25 dk
 ---
 ## Gerçek bir çekirdek nasıl karar verir?
@@ -264,7 +264,7 @@ Bellek doluysa `inactive` dolu olduğu sürece `inactive.popitem(last=False)`, d
 
 ## Çok kuşaklı LRU
 
-Linux'un daha yeni Multi-Gen LRU'su, sayfaları benzer yakınlıktaki **kuşaklara** ayırır.[2] Yaşlandırma (aging) genç kuşaklar üretir; çıkarma (eviction) yaşlı kuşakları tüketir. Belge ikisini bir üretici-tüketici modeli olarak anlatır. Dosya tanımlayıcısıyla birçok kez erişilen sayfalar katmanlara ayrılır. PID denetleyicisine benzer bir geri besleme döngüsü, katmanlardaki geri dönüşleri izleyerek anonim sayfaların mı dosya sayfalarının mı çıkarılacağına karar verir.
+Linux'un daha yeni **Multi-Gen LRU** yaklaşımı, sayfaları benzer yakınlıktaki **kuşaklara** ayırır.[2] Belge bu yapıyı bir üretici-tüketici modeli olarak anlatır: yaşlandırma (*aging*) genç kuşaklar üretir, çıkarma (*eviction*) ise yaşlı kuşakları tüketir. Dosya tanımlayıcısı üzerinden sık erişilen sayfalar katmanlara ayrılır; PID denetleyicisine benzeyen bir geri besleme döngüsü bu katmanlardaki geri dönüşleri izleyerek anonim sayfaların mı dosya sayfalarının mı çıkarılacağına karar verir.
 
 ## Deneyin
 

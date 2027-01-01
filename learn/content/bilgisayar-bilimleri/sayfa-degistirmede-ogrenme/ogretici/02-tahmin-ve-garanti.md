@@ -271,11 +271,11 @@ Makaleden (η tahminlerin toplam mutlak hatası, OPT en iyi hata sayısı, k çe
 
 Yeni çalışmalar bu dengeyi iyileştirir. Örneğin Guard, kusursuz tahminde `1` oranını koruyup en kötü durumu `2H_(k−1) + 2`'ye bağlayan bir çerçeve önerir.[2]
 
-## Deneylerde
+## Gerçek verilerle deneyler
 
-Makalenin deneyleri BrightKite ve CitiBike verileri üzerindedir. Tahmin modeli olarak yayımlanmış bir tekrar tüketim modeli (PLECO) kullanılır. BrightKite'ta oranlar: Blind Oracle `2,049`; LRU `1,280`; Marker `1,310`; Predictive Marker `1,266`. Makale bu deneylerde rastgeleliğe geçişi kapattığını ayrıca belirtir.
+Makalenin deneyleri BrightKite ve CitiBike verileri üzerinde yapılır ve tahmin için yayımlanmış bir tekrar tüketim modeli (PLECO) kullanılır. BrightKite'ta oranlar şöyledir: Blind Oracle `2,049`; LRU `1,280`; Marker `1,310`; Predictive Marker `1,266`. Makale bu deneylerde rastgeleliğe geçişin kapalı tutulduğunu ayrıca not eder.
 
-Rastgele gürültüyle yaptığımız bir deneme de bir şey gösterdi. Zipf'e benzer bir iş yükünde tahminlere bağımsız gürültü eklediğimizde Blind Oracle'ın ortalaması Predictive Marker'dan iyi kaldı: `σ = 0`'da `1,00`'e karşı `1,44`, `σ = 10`'da `1,34`'e karşı `1,60`. Predictive Marker'ın değeri ortalamada değil garantide: yukarıdaki örnek gibi bir dizide çökmez.
+Zipf'e benzer bir iş yükünde tahminlere bağımsız rastgele gürültü eklediğimizde ise ortalamada Blind Oracle, Predictive Marker'ın önünde kaldı: `σ = 0`'da `1,00`'e karşı `1,44`, `σ = 10`'da `1,34`'e karşı `1,60`. Yani Predictive Marker'ın asıl gücü ortalamada değil garantide yatar: yukarıdaki gibi tuzak bir dizide asla çökmez.
 
 ## Deneyin
 

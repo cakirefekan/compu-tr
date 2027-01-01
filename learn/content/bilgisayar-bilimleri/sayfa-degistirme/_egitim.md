@@ -1,6 +1,6 @@
 ---
 title: Sayfa değiştirme algoritmaları
-summary: Bellek dolunca hangi sayfa gitmeli? FIFO'dan LRU'ya, ARC'tan öğrenen LeCaR'a, her birini yazıp çalıştırarak.
+summary: Bellek dolunca hangi sayfa çıkarılmalı? FIFO'dan LRU'ya, ARC'tan öğrenen LeCaR'a kadar her algoritmayı yazıp çalıştırarak öğrenin.
 level: orta
 tools: [terminal]
 order: 11
@@ -9,4 +9,4 @@ Bir programın kullandığı sayfaların hepsi belleğe sığmaz. Bellek doluyke
 
 Alıştırmalar sayfadaki terminalde Python 3 ile çalışır. Her öğreticide `sayfa.py`'de bir işlevin bir parçası eksiktir; onu tamamlayıp `python3 ornekler.py` çalıştırırsınız, terminal çıktıyı beklenen sonuçla karşılaştırır. Python okuyabildiğinizi varsayar; ileri bir Python bilgisi gerekmez.
 
-Devamı ileri düzeydeki [Sayfa değiştirmede öğrenme](/bilgisayar-bilimleri/sayfa-degistirmede-ogrenme) eğitimidir: Hawkeye, Predictive Marker, Linux'un iki listesi ve kazancın neye bağlı olduğu.
+Bir sonraki adım ileri düzeydeki [Sayfa değiştirmede öğrenme](/bilgisayar-bilimleri/sayfa-degistirmede-ogrenme) eğitimidir: Hawkeye, Predictive Marker, Linux'un iki listesi ve kazancı belirleyen koşullar.

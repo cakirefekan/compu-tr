@@ -82,6 +82,9 @@ const theme = EditorView.theme({
   "&": { height: "100%", fontSize: "13px", backgroundColor: "var(--ed-bg)", color: "var(--ed-fg)" },
   ".cm-scroller": { fontFamily: "ui-monospace, 'SF Mono', Menlo, Consolas, monospace", lineHeight: "1.55" },
   ".cm-content": { caretColor: "var(--ed-fg)" },
+  // drawSelection() draws its own cursor (the native caret is hidden): the base theme's is black, unseen
+  // on a dark background
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--ed-fg)" },
   ".cm-gutters": { backgroundColor: "var(--ed-bg)", color: "var(--ed-muted)", border: "none" },
   ".cm-activeLine": { backgroundColor: "var(--ed-active)" },
   ".cm-activeLineGutter": { backgroundColor: "var(--ed-active)" },

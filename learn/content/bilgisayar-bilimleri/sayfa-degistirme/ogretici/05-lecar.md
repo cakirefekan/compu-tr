@@ -25,7 +25,11 @@ Zihninizde şu resmi kurun:
 ### Semboller ve değişkenler
 
 - **`w`:** İki danışmana duyulan güven olasılıklarını tutan sözlük (`w['lru']` ve `w['lfu']`); ikisi de `0.5` ile başlar ve her adımda toplamları `1` kalır.
+- **`w['lru']` (`w_lru`):** LRU danışmanına duyulan güven ağırlığı (`0..1`; `0.5` ile başlar). Yükseldikçe önbellek kurban seçerken daha sık LRU'yu dinler (`w['lru'] + w['lfu'] = 1`).
+- **`w['lfu']`:** LFU danışmanına duyulan güven ağırlığı (`0..1`; `0.5` ile başlar). Sık tekrarlanan küçük kümelerde büyüyerek önbelleği LFU'ya kaydırır.
 - **`hist`:** Her danışmanın çıkardığı sayfaları ve çıkarılma adımını (`(when, freq)`) saklayan pişmanlık defterleri (`hist['lru']`, `hist['lfu']`).
+- **`hist['lru']`:** LRU danışmanının bellekten çıkardığı sayfaların pişmanlık defteri. İstenen bir sayfa burada bulunursa LRU'nun onu erken attığı anlaşılır ve `w['lfu']` büyütülür.
+- **`hist['lfu']`:** LFU danışmanının bellekten çıkardığı sayfaların pişmanlık defteri. İstenen bir sayfa burada bulunursa LFU'nun onu erken attığı anlaşılır ve `w['lru']` büyütülür.
 - **`t`:** Başvuru dizisindeki şimdiki adım numarası (`0, 1, 2, ...`).
 - **`when`:** Geri istenen sayfanın bir danışman tarafından bellekten çıkarıldığı geçmiş adım numarası.
 - **`Δt`:** Sayfanın çıkarıldıktan sonra bellek dışında geçirdiği adım sayısı (`t - when`); ne kadar küçükse çıkarılma kararı o kadar büyük bir hataydı.
@@ -36,6 +40,7 @@ Zihninizde şu resmi kurun:
 - **`name`:** Pişmanlık defterinde geri dönen sayfayı yakaladığımız, yani hatalı çıkarma yapan danışmanın adı (`'lru'` veya `'lfu'`).
 - **`other`:** Hatayı yapmayan rakip danışmanın adı (`name == 'lru'` ise `'lfu'`, tersiyse `'lru'`); güncellemede `w[other]` büyütülür.
 - **`cap`:** Her pişmanlık defterinin (`hist['lru']`, `hist['lfu']`) en fazla tutabileceği kayıt sayısı (`max(1, n // 2)`).
+- **`math.exp(x)`:** `e^x` üstel işlevi. `x = λ·r ≥ 0` olduğundan sonucu her zaman `≥ 1`'dir; pişmanlık büyükse rakip danışmanın ağırlığını güçlü biçimde büyütür.
 
 ### Üç formülün "Neden?"i
 

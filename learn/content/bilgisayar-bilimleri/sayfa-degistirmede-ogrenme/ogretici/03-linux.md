@@ -40,6 +40,7 @@ Linux bunu dahiyane bir fiş sistemiyle çözer:
 - **`R`:** Sayfanın belleğe geri döndüğü şimdiki andaki güncel `age` değeri.
 - **`R − E`:** Geri dönüş mesafesi — sayfa yokken yaşanan çıkarma/terfi sayısı. `R − E ≤ len(active)` ise sayfa erken atılmıştır ve doğrudan `active`'e alınır.
 - **`OrderedDict`:** Hem `inactive` hem `active` listelerinde baş/son sırasını koruyup `O(1)` sürede arama, taşıma ve `popitem(last=False)` çıkarma sağlayan Python sözlüğü.
+- **`popitem(last=False)`:** `inactive` veya `active` listesindeki en eski (baştaki) sayfayı `O(1)` sürede çıkarıp `(sayfa, True)` çifti olarak döndürür.
 
 ## Elle takip
 

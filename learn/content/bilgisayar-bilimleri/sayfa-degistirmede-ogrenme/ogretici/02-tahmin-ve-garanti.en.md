@@ -51,6 +51,8 @@ Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get 
 - **`chain_len`:** dict tracking how many steps each chain (`c_id`) has grown so far; follow the predictor while `≤ Hk`, fall back to random once past it.
 - **`chain_of`:** dict recording which domino chain each evicted page `e` belongs to (`chain_of[e] = c_id`) so the chain resumes if `e` returns.
 - **`σ`:** standard deviation (noise level) of synthetic prediction error; `σ = 0` is a perfect oracle, while larger `σ` degrades predictions.
+- **`cache`:** set of up to `k` pages currently resident in RAM; when full, an `unmarked` victim is evicted from here.
+- **`η`:** total prediction error accumulated over the reference string; `η = 0` is a perfect oracle, and as `η` grows the guarantee approaches the `4H_k` cap.
 
 ## Trace a phase and chain by hand
 

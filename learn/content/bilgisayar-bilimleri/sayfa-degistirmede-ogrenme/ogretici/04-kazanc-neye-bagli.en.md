@@ -27,6 +27,8 @@ The rival is remarkably simple and does not learn: **SIEVE**, by Zhang and colle
 - **`c`:** total number of frames in the cache; SIEVE starts searching for a victim when `len(queue) == c`.
 - **`refs`:** list of page numbers requested in order (the reference string).
 - **`queue`:** list keeping loaded pages in arrival order — `queue[0]` is left (oldest), `queue[-1]` is right (newest). SIEVE never reorders pages on a hit.
+- **`queue[0]`:** left end of `queue` — the oldest resident page. When the hand restarts (`hand is None`), victim scanning begins here.
+- **`queue[-1]`:** right end of `queue` — the newest page in memory (`queue.append(x)` appends new arrivals here).
 - **`visited`:** dict holding each page's visited bit (`0` or `1`); hits set it to `1`, the hand clears `1` to `0` as it sweeps, and the first `0` is evicted.
 - **`hand`:** current index of the SIEVE hand (`0..len(queue) - 1`). When `None`, the next miss restarts scanning from the left end (`0`).
 - **`i`:** temporary index inspected by the hand while searching for a victim; skips pages with visited bit `1` and stops at the first `0`.

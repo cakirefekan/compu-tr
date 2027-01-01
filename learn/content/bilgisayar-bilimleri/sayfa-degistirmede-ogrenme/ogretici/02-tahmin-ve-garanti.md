@@ -50,6 +50,8 @@ Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` et
 - **`chain_len`:** Her zincir kimliğinin (`c_id`) şu ana dek kaç adım uzadığını tutan sözlük; `≤ Hk` iken tahmine uyulur, aşınca rastgele seçime geçilir.
 - **`chain_of`:** Çıkarılan her kurban sayfanın (`e`) hangi domino zincirinin halkası olduğunu kaydeden sözlük (`chain_of[e] = c_id`); o sayfa geri dönerse zincir buradan sürer.
 - **`σ`:** Sentetik tahmin hatasının standart sapması (gürültü düzeyi); `σ = 0` kusursuz kâhin, büyük `σ` giderek bozulan tahmin demektir.
+- **`cache`:** Şu an RAM'de tutulan en fazla `k` sayfanın kümesi; yeni bir sayfa gelip bellek dolduğunda buradan bir `unmarked` kurban çıkarılır.
+- **`η`:** Öngörücünün başvuru dizisi boyunca yaptığı toplam tahmin hatası; `η = 0` kusursuz kâhin demektir, büyüdükçe garanti sınırı `4H_k` tavanına yaklaşır.
 
 ## Evre ve zinciri elle takip
 

@@ -26,7 +26,11 @@ Now the key moment: a requested page misses RAM, but its name is sitting in **`h
 ### Symbols and variables
 
 - **`w`:** dict holding trust probabilities for the two advisors (`w['lru']` and `w['lfu']`); both start at `0.5` and always sum to `1`.
+- **`w['lru']` (`w_lru`):** trust weight placed on the LRU advisor (`0..1`; starts at `0.5`). As it rises, the cache consults LRU more often (`w['lru'] + w['lfu'] = 1`).
+- **`w['lfu']`:** trust weight placed on the LFU advisor (`0..1`; starts at `0.5`). Grows on small hot working sets, shifting evictions toward LFU.
 - **`hist`:** regret notebooks (`hist['lru']`, `hist['lfu']`) recording pages each advisor evicted together with `(when, freq)`.
+- **`hist['lru']`:** regret notebook of pages evicted by LRU. Finding a requested page here reveals LRU evicted it too early and boosts `w['lfu']`.
+- **`hist['lfu']`:** regret notebook of pages evicted by LFU. Finding a requested page here reveals LFU evicted it too early and boosts `w['lru']`.
 - **`t`:** current step number in the reference string (`0, 1, 2, ...`).
 - **`when`:** past step number at which an advisor evicted the returning page.
 - **`Δt`:** how many steps the page spent outside RAM after eviction (`t - when`); smaller means a much costlier mistake.
@@ -37,6 +41,7 @@ Now the key moment: a requested page misses RAM, but its name is sitting in **`h
 - **`name`:** the advisor whose regret notebook caught the returning page (`'lru'` or `'lfu'`), i.e., the one that slipped.
 - **`other`:** the rival advisor that did not slip (`'lfu'` if `name == 'lru'`, else `'lru'`); the update boosts `w[other]`.
 - **`cap`:** maximum number of entries held in each regret notebook (`max(1, n // 2)`).
+- **`math.exp(x)`:** exponential function `e^x`. Since `x = λ·r ≥ 0`, its result is always `≥ 1`, boosting the rival advisor's weight more strongly on larger regrets.
 
 ### The "Why?" behind the three formulas
 

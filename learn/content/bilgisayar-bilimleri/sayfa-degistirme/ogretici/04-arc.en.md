@@ -50,6 +50,8 @@ If a requested page is missing from RAM but its card sits in one of those boxes,
 - **`x`:** the page number requested by the program at the current step.
 - **`step`:** how much `p` shifts on a ghost hit: the ratio of the larger rival ghost list to the hit list (`≥ 1`), or `1` otherwise.
 - **`replace(x)`:** helper that frees one frame when full; evicts from `T1` (into `B1`) if `len(T1)` exceeds `p`, otherwise from `T2` (into `B2`).
+- **`OrderedDict`:** Python ordered dictionary backing `T1`, `T2`, `B1`, and `B2`, giving `O(1)` lookup, removal (`pop`), and oldest-item eviction (`popitem(last=False)`).
+- **`popitem(last=False)`:** pops and returns the oldest (leftmost) entry of an `OrderedDict` in `O(1)` time.
 
 **Why is the step size `len(B2) / len(B1)`?** Instead of always nudging `p` by `1`, ARC compares the sizes of the two ghost lists. If `B1` is smaller than `B2` (`len(B1) < len(B2)`), a single hit inside the smaller list is a **stronger signal** that `T1` has been starved, so `p` jumps by `len(B2) / len(B1)` (which is `> 1`) instead of `1`, clamped so it never exceeds `c` (`min(..., c)`). A `B2` hit works symmetrically: step `len(B1) / len(B2)` if `len(B2) < len(B1)`, otherwise `1`, floored at `0` (`max(..., 0)`).
 

@@ -41,6 +41,7 @@ Linux solves this with a clever ticket system:
 - **`R`:** the current `age` value when the page returns (refaults) into memory.
 - **`R − E`:** refault distance — how many evictions/promotions happened while the page was gone. If `R − E ≤ len(active)`, it goes straight to `active`.
 - **`OrderedDict`:** Python dictionary maintaining front/back order for both `inactive` and `active`, giving `O(1)` lookup, reordering, and `popitem(last=False)`.
+- **`popitem(last=False)`:** pops and returns the oldest (front) entry of `inactive` or `active` in `O(1)` time as a `(page, True)` pair.
 
 ## Trace by hand
 

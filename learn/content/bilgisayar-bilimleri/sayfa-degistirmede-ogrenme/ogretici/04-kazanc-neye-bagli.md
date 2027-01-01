@@ -26,6 +26,8 @@ Rakip olarak öğrenmesiz ve şaşırtıcı derecede basit bir algoritma alını
 - **`c`:** Önbellekteki toplam çerçeve sayısı; `len(queue) == c` olduğunda SIEVE kurban aramaya başlar.
 - **`refs`:** Programın sırayla istediği sayfa numaralarının listesi (başvuru dizisi).
 - **`queue`:** Bellekteki sayfaları giriş sırasına göre tutan liste — `queue[0]` sol uç (en eski), `queue[-1]` sağ uç (en yeni). SIEVE isabette sayfanın sırasını değiştirmez.
+- **`queue[0]`:** Kuyruğun sol ucu — bellekteki en eski sayfa. İbre yeni tura başlarken (`hand is None`) kurban aramaya buradan başlar.
+- **`queue[-1]`:** Kuyruğun sağ ucu — belleğe en son giren en yeni sayfa (`queue.append(x)` yeni sayfaları buraya ekler).
 - **`visited`:** Her sayfanın ziyaret bitini (`0` veya `1`) tutan sözlük; isabette `1` yapılır, ibre üzerinden geçerken `1`'i `0`'a indirir, `0` bulursa çıkarır.
 - **`hand`:** SIEVE ibresinin o an baktığı indeks (`0..len(queue) - 1`). `None` ise bir sonraki ıskada tarama en soldan (`0`'dan) başlar.
 - **`i`:** Kurban aranırken ibrenin o an kontrol ettiği geçici konum indeksi; ziyaret biti `1` olanları geçip ilk `0` bulduğu yerde durur.

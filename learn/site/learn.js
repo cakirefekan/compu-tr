@@ -194,14 +194,24 @@
     var norm = tok.replace(/\u2212/g, "-");
     if (!symMap[tok]) symMap[tok] = entry;
     if (norm !== tok && !symMap[norm]) symMap[norm] = entry;
-    if (/[\s=(]/.test(tok)) {
+    if (/[\s=(\[.]/.test(tok)) {
       if (symMultiKeys.indexOf(tok) < 0) symMultiKeys.push(tok);
       if (norm !== tok && symMultiKeys.indexOf(norm) < 0) symMultiKeys.push(norm);
     }
-    var idxMatch = /^([A-Za-z_][A-Za-z0-9_]*)\[[^\]]+\]$/.exec(norm);
+    if (/^[A-Za-z_]\w*\s*-\s*[A-Za-z_]\w*$/.test(norm)) {
+      var compact = norm.replace(/\s+/g, "");
+      if (compact !== norm) {
+        if (!symMap[compact]) symMap[compact] = entry;
+        if (symMultiKeys.indexOf(compact) < 0) symMultiKeys.push(compact);
+      }
+    }
+    var idxMatch = /^([A-Za-z_][A-Za-z0-9_]*)\[([A-Za-z_][A-Za-z0-9_]*)\]$/.exec(norm);
     if (idxMatch && !symMap[idxMatch[1]]) symMap[idxMatch[1]] = entry;
-    var fnMatch = /^([A-Za-z_][A-Za-z0-9_]+)\([^)]*\)$/.exec(norm);
-    if (fnMatch && !symMap[fnMatch[1]]) symMap[fnMatch[1]] = entry;
+    var fnMatch = /^([A-Za-z_][A-Za-z0-9_.]*[A-Za-z0-9_])\([^)]*\)$/.exec(norm);
+    if (fnMatch) {
+      if (!symMap[fnMatch[1]]) symMap[fnMatch[1]] = entry;
+      if (/\./.test(fnMatch[1]) && symMultiKeys.indexOf(fnMatch[1]) < 0) symMultiKeys.push(fnMatch[1]);
+    }
   }
   Array.prototype.forEach.call(document.querySelectorAll(".lesson .prose h3"), function (h) {
     var txt = (h.textContent || "").trim();
@@ -266,9 +276,11 @@
   // 2b. Inline hover/focus/tap symbol tooltips (.sym-ref & .sym-tip)
   if (Object.keys(symMap).length > 0) {
     (function setupSymTooltips() {
+      symMultiKeys.sort(function (a, b) { return b.length - a.length; });
       function matchSymbols(raw) {
         var s = String(raw || "").trim();
         if (!s || s.length > 60) return [];
+        if (/^[A-Za-z0-9_.\-\/]+\.(?:py|c|h|js|mjs|json|md|txt|html|css)$/i.test(s) || /^[\w.-]+\/[\w./-]+$/.test(s)) return [];
         var norm = s.replace(/\u2212/g, "-");
         if (Object.prototype.hasOwnProperty.call(symMap, s)) return [symMap[s]];
         if (Object.prototype.hasOwnProperty.call(symMap, norm)) return [symMap[norm]];
@@ -277,15 +289,31 @@
           if (!entry || found.length >= 6) return;
           if (found.indexOf(entry) < 0) found.push(entry);
         }
-        for (var i = 0; i < symMultiKeys.length; i++) {
+        var work = norm;
+        for (var i = 0; i < symMultiKeys.length && found.length < 6; i++) {
           var mk = symMultiKeys[i];
-          if (s.indexOf(mk) >= 0 || norm.indexOf(mk) >= 0) addEntry(symMap[mk]);
+          var pos = 0;
+          var needLeft = /^[A-Za-z0-9_]/.test(mk);
+          var needRight = /[A-Za-z0-9_]$/.test(mk);
+          while (pos <= work.length - mk.length && found.length < 6) {
+            var idx = work.indexOf(mk, pos);
+            if (idx < 0) break;
+            var end = idx + mk.length;
+            var okLeft = !needLeft || idx === 0 || !/[A-Za-z0-9_]/.test(work.charAt(idx - 1));
+            var okRight = !needRight || end === work.length || !/[A-Za-z0-9_]/.test(work.charAt(end));
+            if (okLeft && okRight) {
+              addEntry(symMap[mk]);
+              work = work.slice(0, idx) + Array(mk.length + 1).join(" ") + work.slice(end);
+            }
+            pos = end;
+          }
         }
-        var stripped = norm.replace(/'[^']*'|"[^"]*"/g, " ");
-        var re = /(^|[^A-Za-z0-9_Δλσ])(Δ[A-Za-z0-9_]+|[A-Za-z_][A-Za-z0-9_]*|[λΔσ])(?![A-Za-z0-9_])/g;
+        var stripped = work.replace(/'[^']*'|"[^"]*"/g, " ");
+        var re = /(^|[^A-Za-z_Δλση])(Δ[A-Za-z0-9_]+|[A-Za-z_][A-Za-z0-9_]*|[λΔση])(?![A-Za-z0-9_])/g;
         var m;
         while ((m = re.exec(stripped)) && found.length < 6) {
           var tok = m[2];
+          if (tok.length === 1 && /\d$/.test(m[1])) continue;
           if (Object.prototype.hasOwnProperty.call(symMap, tok)) addEntry(symMap[tok]);
         }
         return found;

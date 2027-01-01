@@ -24,13 +24,15 @@ The rival is remarkably simple and does not learn: **SIEVE**, by Zhang and colle
 
 ### Symbols and variables
 
-- **`c`:** number of frames in the cache.
-- **`queue`:** list holding pages in order (`queue[0]` left/oldest, `queue[-1]` right/newest).
-- **`visited`:** visited bit for each page (`0` or `1`).
-- **`hand`:** current index of the hand (`None` starts at `0` on the next miss).
-- **`i`:** index currently inspected by the hand while scanning for a victim.
-- **`x`:** the page requested at the current step.
-- **`faults`:** total page faults.
+- **`c`:** total number of frames in the cache; SIEVE starts searching for a victim when `len(queue) == c`.
+- **`refs`:** list of page numbers requested in order (the reference string).
+- **`queue`:** list keeping loaded pages in arrival order — `queue[0]` is left (oldest), `queue[-1]` is right (newest). SIEVE never reorders pages on a hit.
+- **`visited`:** dict holding each page's visited bit (`0` or `1`); hits set it to `1`, the hand clears `1` to `0` as it sweeps, and the first `0` is evicted.
+- **`hand`:** current index of the SIEVE hand (`0..len(queue) - 1`). When `None`, the next miss restarts scanning from the left end (`0`).
+- **`i`:** temporary index inspected by the hand while searching for a victim; skips pages with visited bit `1` and stops at the first `0`.
+- **`x`:** the page number requested by the program at the current step.
+- **`faults`:** total number of misses (page faults); `faults / len(refs)` gives the miss ratio.
+- **`None`:** sentinel meaning the hand is unset or walked past the end of `queue`, so the next eviction restarts from the oldest end (`0`).
 
 ## Trace SIEVE by hand
 

@@ -13,12 +13,15 @@ In this tutorial you will write the simplest rule: **FIFO** (*first in, first ou
 
 ### Symbols and variables
 
-- **`refs`:** list of requested page numbers in order (reference string).
-- **`frames`:** number of memory frames (maximum pages held at once).
-- **`p`:** the page requested at the current step.
-- **`queue`:** queue keeping arrival order (left oldest, right newest).
-- **`inside`:** set of pages currently in memory (for fast membership lookup).
-- **`faults`:** total page faults.
+- **`refs`:** list of page numbers requested in order (e.g., `[1, 2, 3, 1, 4]`); the algorithm walks through this sequence one step at a time.
+- **`frames`:** number of frames (slots) in RAM — the maximum number of pages memory can hold simultaneously.
+- **`p`:** the page number requested by the program on the current step of the loop.
+- **`queue`:** double-ended queue (`deque`) preserving arrival order: the left end (`popleft()`) is oldest and evicted first, the right end (`append()`) is newest.
+- **`inside`:** set of pages currently loaded in memory (`set`). Kept in sync with `queue` so `p in inside` runs in `O(1)` without scanning the queue.
+- **`faults`:** total number of misses (steps where the requested page was not in memory); the main score used to compare policies.
+- **`deque`:** Python's double-ended queue (`collections.deque`) supporting `O(1)` insertion (`append`) and removal (`popleft`) at both ends.
+- **`set`:** Python's unordered collection supporting membership tests (`in`), `add`, and `discard` in average `O(1)` time.
+- **`O(1)`:** constant-time complexity — the operation takes the same time regardless of whether memory holds tens or thousands of frames.
 
 ## Once by hand
 

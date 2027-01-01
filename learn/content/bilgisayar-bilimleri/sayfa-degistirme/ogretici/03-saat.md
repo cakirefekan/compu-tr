@@ -19,12 +19,16 @@ Corbató, Multics işletim sistemi için bu işi ucuzlatan bir yol anlattı: lis
 
 ### Semboller ve değişkenler
 
-- **`frames`:** Çerçeve (koltuk) sayısı.
-- **`slots`:** Her koltukta hangi sayfanın oturduğunu tutan liste (`yer → sayfa`, boşsa `None`).
-- **`bits`:** Her koltuğun kullanım biti (`0` veya `1`).
-- **`hand`:** İbrenin o an baktığı koltuk indeksi (`0`..`frames - 1`).
-- **`where`:** Her sayfanın hangi koltukta olduğunu tutan sözlük (`sayfa → yer`).
-- **`faults`:** Toplam sayfa hatası sayısı.
+- **`frames`:** Saat çemberindeki koltuk (çerçeve) sayısı; indeksler `0`'dan `frames - 1`'e kadar dairesel döner.
+- **`slots`:** Her koltukta hangi sayfanın oturduğunu tutan `frames` uzunluğundaki liste (`koltuk indeksi → sayfa`; boş koltuklar `None`).
+- **`bits`:** Her koltuğun ikinci şans (kullanım) biti (`0` veya `1`). Sayfa kullanılınca `1` olur; ibre geçerken `1`'i `0`'a indirip geçer, `0` bulunca o koltuğu boşaltır.
+- **`hand`:** Saat ibresinin o an gösterdiği koltuk indeksi (`0..frames - 1`). Her adımda `(hand + 1) % frames` ile dairesel ilerler.
+- **`where`:** Hangi sayfanın kaç numaralı koltukta oturduğunu tutan ters sözlük (`sayfa → koltuk indeksi`); isabet kontrolünü `slots`'u taramadan `O(1)` sürede yapar.
+- **`p`:** O adımda programın istediği sayfa numarası.
+- **`i`:** Yeni sayfanın yerleştirileceği hedef koltuk indeksi (önce boş koltuk varsa onun yeri, yoksa ibrenin kurban seçtiği koltuk).
+- **`faults`:** İstenen sayfanın bellekte bulunamadığı toplam adım (ıska) sayısı.
+- **`None`:** Python'da "boş değer"; burada henüz hiçbir sayfanın oturmadığı boş bir çerçeveyi işaretler.
+- **`O(1)`:** Sabit zaman — `p in where` ve `bits[where[p]] = 1` işlemleri çerçeve sayısı ne kadar büyük olursa olsun tek adımda biter.
 
 **Dairesel ilerleme nasıl yazılır?** İbre son koltuktan (`frames - 1`) sonra `0`'a dönmelidir. Bunu tek bir ifadeyle yaparız:
 

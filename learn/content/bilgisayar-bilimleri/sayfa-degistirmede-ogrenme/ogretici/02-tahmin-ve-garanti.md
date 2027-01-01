@@ -38,16 +38,18 @@ Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` et
 
 ### Semboller ve değişkenler
 
-- **`k`:** Önbellekteki çerçeve sayısı.
-- **`H_k`:** Harmonik eşik (`1 + 1/2 + … + 1/k`); zincir bunu geçince rastgeleliğe dönülür.
-- **`z`:** O adımda istenen sayfa.
-- **`e`:** Çıkarılmak üzere seçilen kurban sayfa.
-- **`marked` / `unmarked`:** Bu evrede kullanılmış (korunan) / henüz kullanılmamış sayfalar.
-- **`stale`:** Önceki evreden kalan sayfalar (`z not in stale` → temiz, `z in stale` → bayat).
-- **`pred[q]`:** `q` sayfasının bir sonraki geliş zamanı tahmini (büyük = daha uzak).
-- **`c_id`:** Aktif domino zincirinin kimliği.
-- **`chain_len`:** Her zincirin şu anki uzunluğu.
-- **`chain_of`:** Çıkarılan sayfanın hangi zinciri temsil ettiğini tutan sözlük.
+- **`k`:** Önbellekteki çerçeve sayısı; her evre en fazla `k` farklı sayfa işaretlenene kadar sürer.
+- **`H_k` (`Hk`):** `k`'ıncı harmonik sayı (`1 + 1/2 + … + 1/k`); bir domino zincirinin uzunluğu bunu aşarsa tahmine güven kesilir ve rastgele seçime dönülür.
+- **`z`:** O adımda programın istediği sayfa numarası.
+- **`e`:** Bellek doluyken çıkarılmak üzere seçilen kurban sayfa (`unmarked` içinden ya tahminle en uzak olan ya da rastgele seçilir).
+- **`marked`:** İçinde bulunduğumuz evrede en az bir kez istenmiş ve bu evre boyunca dokunulmaz (korunan) sayfaların kümesi.
+- **`unmarked`:** Bellekte duran ama bu evrede henüz hiç istenmemiş sayfaların listesi; kurban `e` her zaman bunların arasından seçilir.
+- **`stale`:** Bir önceki evreden miras kalan sayfaların kümesi. `z not in stale` ise `z` **temiz** (yeni) sayfadır ve yeni bir zincir başlatır; `z in stale` ise **bayat** sayfadır.
+- **`pred[q]`:** Öngörücünün `q` sayfası için ürettiği "bir sonraki geliş zamanı" tahmini — değer ne kadar büyükse sayfa o kadar uzak (çıkarılmaya o kadar aday) sayılır.
+- **`c_id`:** Şu an takip edilen aktif domino zincirinin kimliği (zinciri ilk başlatan temiz sayfanın adı).
+- **`chain_len`:** Her zincir kimliğinin (`c_id`) şu ana dek kaç adım uzadığını tutan sözlük; `≤ Hk` iken tahmine uyulur, aşınca rastgele seçime geçilir.
+- **`chain_of`:** Çıkarılan her kurban sayfanın (`e`) hangi domino zincirinin halkası olduğunu kaydeden sözlük (`chain_of[e] = c_id`); o sayfa geri dönerse zincir buradan sürer.
+- **`σ`:** Sentetik tahmin hatasının standart sapması (gürültü düzeyi); `σ = 0` kusursuz kâhin, büyük `σ` giderek bozulan tahmin demektir.
 
 ## Evre ve zinciri elle takip
 

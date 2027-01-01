@@ -25,16 +25,18 @@ Now the key moment: a requested page misses RAM, but its name is sitting in **`h
 
 ### Symbols and variables
 
-The weight update uses these short names:
-
-- **`w`:** trust weights for the two advisors (`w['lru']`, `w['lfu']`; always sum to `1`).
-- **`hist`:** regret notebooks tracking each advisor's evicted pages and eviction times.
-- **`t`:** current step number. (Because `when` is the step the page was evicted, **`t - when`** is how many steps it spent outside RAM.)
-- **`N`:** cache size (number of frames).
+- **`w`:** dict holding trust probabilities for the two advisors (`w['lru']` and `w['lfu']`); both start at `0.5` and always sum to `1`.
+- **`hist`:** regret notebooks (`hist['lru']`, `hist['lfu']`) recording pages each advisor evicted together with `(when, freq)`.
+- **`t`:** current step number in the reference string (`0, 1, 2, ...`).
+- **`when`:** past step number at which an advisor evicted the returning page.
+- **`Δt`:** how many steps the page spent outside RAM after eviction (`t - when`); smaller means a much costlier mistake.
+- **`N` (`n`):** cache capacity in frames; controls both the discount factor `d` and each regret notebook's size (`N // 2`).
 - **`d`:** discount factor (`0 < d < 1`), set to `0.005 ** (1 / N)` so a regret fades down to `0.005` after `N` steps.
-- **`r`:** regret score (**reward**): the sooner the page returns, the larger `r` is.
-- **`lam` (`λ`):** learning rate (how sharply weights react to a regret; default `0.45`).
-- **`other`:** the rival advisor that did not make the mistake (`'lfu'` if LRU slipped, `'lru'` if LFU slipped).
+- **`r`:** regret reward (`r = d ** (t - when)`): near `1` when the page returns right after eviction, near `0` when it returns much later.
+- **`lam` (`λ`):** learning rate (default `0.45`) — controls how aggressively the weights shift on a single regret.
+- **`name`:** the advisor whose regret notebook caught the returning page (`'lru'` or `'lfu'`), i.e., the one that slipped.
+- **`other`:** the rival advisor that did not slip (`'lfu'` if `name == 'lru'`, else `'lru'`); the update boosts `w[other]`.
+- **`cap`:** maximum number of entries held in each regret notebook (`max(1, n // 2)`).
 
 ### The "Why?" behind the three formulas
 

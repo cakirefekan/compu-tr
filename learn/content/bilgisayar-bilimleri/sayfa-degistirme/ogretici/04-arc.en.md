@@ -41,11 +41,15 @@ If a requested page is missing from RAM but its card sits in one of those boxes,
 
 ### Symbols and variables
 
-- **`c`:** total number of frames in the cache.
-- **`T1` / `T2`:** in-memory compartments — `T1` for pages seen once recently, `T2` for pages seen at least twice.
-- **`B1` / `B2`:** ghost lists holding only the names of pages evicted from `T1` and `T2`, respectively.
-- **`p`:** target size of `T1` (position of the sliding wall, `0 ≤ p ≤ c`).
-- **`x`:** the page requested at the current step.
+- **`c`:** total number of RAM frames in the cache (`len(T1) + len(T2) ≤ c`); `T1` and `T2` share this budget.
+- **`T1`:** in-memory list of pages seen **only once** recently (oldest left, newest right); the "recency" compartment.
+- **`T2`:** in-memory list of hot pages requested **at least twice** (oldest left, newest right); the "frequency" compartment.
+- **`B1`:** ghost log storing only the names of pages recently evicted from `T1` (uses no RAM); a hit here signals that `T1` was shrunk too far.
+- **`B2`:** ghost log storing only the names of pages recently evicted from `T2` (uses no RAM); a hit here signals that `T2` was shrunk too far.
+- **`p`:** target position of the sliding divider (`0 ≤ p ≤ c`) — the desired size of `T1`. Grows on a `B1` hit and shrinks on a `B2` hit.
+- **`x`:** the page number requested by the program at the current step.
+- **`step`:** how much `p` shifts on a ghost hit: the ratio of the larger rival ghost list to the hit list (`≥ 1`), or `1` otherwise.
+- **`replace(x)`:** helper that frees one frame when full; evicts from `T1` (into `B1`) if `len(T1)` exceeds `p`, otherwise from `T2` (into `B2`).
 
 **Why is the step size `len(B2) / len(B1)`?** Instead of always nudging `p` by `1`, ARC compares the sizes of the two ghost lists. If `B1` is smaller than `B2` (`len(B1) < len(B2)`), a single hit inside the smaller list is a **stronger signal** that `T1` has been starved, so `p` jumps by `len(B2) / len(B1)` (which is `> 1`) instead of `1`, clamped so it never exceeds `c` (`min(..., c)`). A `B2` hit works symmetrically: step `len(B1) / len(B2)` if `len(B2) < len(B1)`, otherwise `1`, floored at `0` (`max(..., 0)`).
 

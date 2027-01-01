@@ -28,14 +28,18 @@ Linux bunu dahiyane bir fiş sistemiyle çözer:
 
 ### Semboller ve değişkenler
 
-- **`c`:** Toplam çerçeve sayısı.
-- **`active_max`:** `active` listesinin üst sınırı (varsayılan `c // 2`).
-- **`inactive` / `active`:** Bekleme ve sıcak/etkin listeler (ikisinde de baş en eski, son en yeni).
-- **`age`:** Çıkarma ve `active`'e terfi sayacı (`nonresident_age`; bellek baskısı).
-- **`shadow`:** Gölge defter (`çıkarılan sayfa → çıkarma anındaki age değeri`).
-- **`victim`:** Bellek doluyken çıkarılan sayfa.
-- **`E` / `R`:** Sayfanın çıkarılma anındaki (`E`) ve geri geldiği andaki (`R`) sayaç değerleri.
-- **`R − E`:** Geri dönüş mesafesi (`≤ len(active)` ise doğrudan `active`'e alınır).
+- **`c`:** Önbellekteki toplam çerçeve sayısı (`len(inactive) + len(active) ≤ c`).
+- **`active_max`:** `active` listesinin ulaşabileceği en yüksek çerçeve sayısı (varsayılan `c // 2`); dolduğunda en eski etkin sayfa `inactive`'e düşürülür.
+- **`inactive`:** Yeni gelen veya soğumaya bırakılan sayfaların bekleme listesi (`OrderedDict`: baş en eski / ilk kurban, son en yeni).
+- **`active`:** Tekrar istenip kendini kanıtlamış sıcak sayfaların listesi (`OrderedDict`: baş en eski / düşürülecek aday, son en yeni).
+- **`age` (`nonresident_age`):** Her sayfa çıkarımında ve `active`'e her terfide `1` artan küresel sayaç; sistemdeki bellek baskısını (olay saatini) ölçer.
+- **`shadow`:** Gölge defter (`çıkarılan sayfa → çıkarılma anındaki age değeri`). Sayfa RAM'den atılsa bile kısa süreli hafıza olarak tutar (en fazla `c` kayıt).
+- **`victim`:** Bellek doluyken `inactive` başından çıkarılan kurban sayfa; adı ve o anki `age` damgası `shadow[victim]` içine yazılır.
+- **`p`:** O adımda programın istediği sayfa numarası.
+- **`E`:** Sayfanın daha önce bellekten çıkarıldığı andaki `age` damgası (`shadow.pop(p)` ile okunan eski değer).
+- **`R`:** Sayfanın belleğe geri döndüğü şimdiki andaki güncel `age` değeri.
+- **`R − E`:** Geri dönüş mesafesi — sayfa yokken yaşanan çıkarma/terfi sayısı. `R − E ≤ len(active)` ise sayfa erken atılmıştır ve doğrudan `active`'e alınır.
+- **`OrderedDict`:** Hem `inactive` hem `active` listelerinde baş/son sırasını koruyup `O(1)` sürede arama, taşıma ve `popitem(last=False)` çıkarma sağlayan Python sözlüğü.
 
 ## Elle takip
 

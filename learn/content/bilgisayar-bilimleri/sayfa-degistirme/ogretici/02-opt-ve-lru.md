@@ -16,13 +16,16 @@ Geleceği bilemiyorsak elimizdeki en iyi ipucu geçmiştedir: *az önce kulland�
 
 ### Semboller ve değişkenler
 
-- **`OPT` (`MIN`):** Gelecekte en geç kullanılacak sayfayı çıkaran ideal kural (ölçü).
-- **`LRU`:** En uzun süredir kullanılmayan sayfayı çıkaran kural.
-- **`refs`:** Başvuru dizisi (sırayla istenen sayfalar).
-- **`frames`:** Bellekteki çerçeve sayısı.
-- **`p`:** O adımda istenen sayfa.
-- **`cache`:** Bellekteki sayfaları eskiden yeniye tutan sıralı sözlük (`OrderedDict`).
-- **`faults`:** Toplam sayfa hatası sayısı.
+- **`OPT` (`MIN`):** Gelecekte en geç tekrar istenecek (ya da bir daha hiç istenmeyecek) sayfayı çıkaran ideal kural; gerçek sistemde kurulamaz ama erişilebilecek alt sınır ölçüsüdür.
+- **`LRU`:** *Least Recently Used* — en uzun süredir hiç kullanılmamış sayfayı çıkaran kural; "yakın geçmiş yakın geleceğe benzer" varsayımına dayanır.
+- **`refs`:** Programın sırayla istediği sayfa numaralarının listesi (başvuru dizisi).
+- **`frames`:** Bellekteki çerçeve sayısı — aynı anda RAM'de tutulabilecek en fazla sayfa adedi.
+- **`p`:** Döngünün o adımında istenen sayfa numarası.
+- **`cache`:** Bellekteki sayfaları kullanım sırasına göre tutan `OrderedDict`: en sol (`last=False`) en eski kullanılmış ve ilk atılacak, en sağ (`move_to_end`) en taze sayfadır.
+- **`faults`:** Toplam sayfa hatası (ıska) sayısı; ne kadar düşükse politika o kadar iyi.
+- **`OrderedDict`:** Anahtarların eklenme ve taşınma sırasını koruyan Python sözlüğü; `move_to_end(p)` ile güncelleme ve `popitem(last=False)` ile en eskiyi atma `O(1)` sürer.
+- **`last=False`:** `cache.popitem(last=False)` çağrısında sondaki (en yeni) yerine baştaki (en eski / en uzun süredir kullanılmayan) öğeyi çıkarır.
+- **`O(1)`:** Sabit zaman — `cache` boyu büyüse bile arama, en yeni uca taşıma ve en eskiyi çıkarma tek adımda tamamlanır.
 
 ## Elle takip
 

@@ -194,12 +194,14 @@
     var norm = tok.replace(/\u2212/g, "-");
     if (!symMap[tok]) symMap[tok] = entry;
     if (norm !== tok && !symMap[norm]) symMap[norm] = entry;
-    if (/\s/.test(tok)) {
+    if (/[\s=(]/.test(tok)) {
       if (symMultiKeys.indexOf(tok) < 0) symMultiKeys.push(tok);
       if (norm !== tok && symMultiKeys.indexOf(norm) < 0) symMultiKeys.push(norm);
     }
     var idxMatch = /^([A-Za-z_][A-Za-z0-9_]*)\[[^\]]+\]$/.exec(norm);
     if (idxMatch && !symMap[idxMatch[1]]) symMap[idxMatch[1]] = entry;
+    var fnMatch = /^([A-Za-z_][A-Za-z0-9_]+)\([^)]*\)$/.exec(norm);
+    if (fnMatch && !symMap[fnMatch[1]]) symMap[fnMatch[1]] = entry;
   }
   Array.prototype.forEach.call(document.querySelectorAll(".lesson .prose h3"), function (h) {
     var txt = (h.textContent || "").trim();
@@ -280,7 +282,7 @@
           if (s.indexOf(mk) >= 0 || norm.indexOf(mk) >= 0) addEntry(symMap[mk]);
         }
         var stripped = norm.replace(/'[^']*'|"[^"]*"/g, " ");
-        var re = /(^|[^A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*|[λΔ])(?![A-Za-z0-9_])/g;
+        var re = /(^|[^A-Za-z0-9_Δλσ])(Δ[A-Za-z0-9_]+|[A-Za-z_][A-Za-z0-9_]*|[λΔσ])(?![A-Za-z0-9_])/g;
         var m;
         while ((m = re.exec(stripped)) && found.length < 6) {
           var tok = m[2];

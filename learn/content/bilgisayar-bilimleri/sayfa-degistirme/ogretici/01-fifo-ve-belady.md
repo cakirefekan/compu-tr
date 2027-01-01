@@ -12,12 +12,15 @@ Bu öğreticide en basit kuralı yazacaksınız: **FIFO** (*first in, first out*
 
 ### Semboller ve değişkenler
 
-- **`refs`:** Sırayla istenen sayfa numaralarının listesi (başvuru dizisi).
-- **`frames`:** Bellekteki çerçeve sayısı (aynı anda tutulabilecek en fazla sayfa).
-- **`p`:** O adımda istenen sayfa.
-- **`queue`:** Sayfaların giriş sırasını tutan kuyruk (sol en eski, sağ en yeni).
-- **`inside`:** Şu an bellekte bulunan sayfaların kümesi (hızlı arama için).
-- **`faults`:** Toplam sayfa hatası sayısı.
+- **`refs`:** Programın sırayla istediği sayfa numaralarının listesi (ör. `[1, 2, 3, 1, 4]`); algoritma bu diziyi baştan sona tek tek işler.
+- **`frames`:** RAM'deki çerçeve (yuva) sayısı — belleğin aynı anda tutabileceği en fazla sayfa adedi.
+- **`p`:** Döngünün o adımında programın istediği sayfa numarası.
+- **`queue`:** Sayfaları belleğe giriş sırasıyla tutan çift uçlu kuyruk (`deque`): sol uç (`popleft()`) en eski ve ilk çıkacak, sağ uç (`append()`) en yeni sayfadır.
+- **`inside`:** Şu an bellekte bulunan sayfaların kümesi (`set`). `p in inside` kontrolünü kuyruğu taramadan `O(1)` sürede yapmak için `queue` ile eşzamanlı tutulur.
+- **`faults`:** İstenen sayfanın bellekte bulunamadığı (ıska) toplam adım sayısı; algoritmaların başarısını ölçen ana skor.
+- **`deque`:** Python'ın iki uçtan `O(1)` sürede ekleme (`append`) ve çıkarma (`popleft`) yapabilen kuyruk yapısı (`collections.deque`).
+- **`set`:** Python'ın sıra tutmayan ama üyelik kontrolünü (`in`), eklemeyi (`add`) ve silmeyi (`discard`) ortalama `O(1)` sürede yapan küme yapısı.
+- **`O(1)`:** Sabit zaman karmaşıklığı — bellek kaç bin çerçeve olursa olsun işlemin süresi veri büyüdükçe artmaz.
 
 ## Elle bir kez
 

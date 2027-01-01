@@ -29,14 +29,18 @@ Linux solves this with a clever ticket system:
 
 ### Symbols and variables
 
-- **`c`:** total number of frames.
-- **`active_max`:** maximum size allowed for the `active` list (default `c // 2`).
-- **`inactive` / `active`:** waiting and hot/active lists (front is oldest, back is newest).
-- **`age`:** eviction and promotion counter (`nonresident_age`; memory pressure).
-- **`shadow`:** shadow log (`evicted page → age value at eviction`).
-- **`victim`:** the page evicted when memory is full.
-- **`E` / `R`:** counter value when the page was evicted (`E`) and when it returns (`R`).
-- **`R − E`:** refault distance (`≤ len(active)` sends the page straight to `active`).
+- **`c`:** total number of frames in the cache (`len(inactive) + len(active) ≤ c`).
+- **`active_max`:** upper bound on the `active` list (default `c // 2`); when exceeded, the oldest active page is demoted back to `inactive`.
+- **`inactive`:** waiting list for newly arriving or cooling pages (`OrderedDict`: front is oldest / evicted first, back is newest).
+- **`active`:** hot list for pages that proved themselves by returning (`OrderedDict`: front is oldest / demoted first, back is newest).
+- **`age` (`nonresident_age`):** global counter incremented by `1` on every eviction and every promotion into `active`; tracks memory pressure as an event clock.
+- **`shadow`:** shadow log mapping `evicted page → age at eviction`; remembers up to `c` recently evicted pages after they leave RAM.
+- **`victim`:** the page popped from the front of `inactive` when memory is full; its name and current `age` are written into `shadow[victim]`.
+- **`p`:** the page number requested by the program at the current step.
+- **`E`:** the `age` stamp recorded when the page was previously evicted (retrieved via `shadow.pop(p)`).
+- **`R`:** the current `age` value when the page returns (refaults) into memory.
+- **`R − E`:** refault distance — how many evictions/promotions happened while the page was gone. If `R − E ≤ len(active)`, it goes straight to `active`.
+- **`OrderedDict`:** Python dictionary maintaining front/back order for both `inactive` and `active`, giving `O(1)` lookup, reordering, and `popitem(last=False)`.
 
 ## Trace by hand
 

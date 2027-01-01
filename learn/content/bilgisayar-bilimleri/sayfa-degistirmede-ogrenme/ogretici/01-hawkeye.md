@@ -44,14 +44,17 @@ Bellekteki her sayfanın `0` (çok genç) ile `7` (kovulmaya hazır) arasında b
 
 ### Semboller ve değişkenler
 
-- **`c`:** Önbellekteki çerçeve sayısı.
-- **`W`:** Geçmiş penceresinin uzunluğu (`8 * c`).
-- **`t` / `t0`:** Şimdiki adım ve sayfanın bir önceki geliş adımı.
-- **`occ`:** Doluluk zaman çizelgesi (`occ[j]`: `j` anında OPT'nin tuttuğu sayfa sayısı).
-- **`start`:** `t0` anının kayan `occ` dizisindeki indeksi (`len(occ) - 1 - (t - t0)`).
-- **`pc` / `pc0`:** Sayfayı şimdi isteyen komut / bir önceki sefer istemiş olan komut.
-- **`counter`:** Komut başına `0..7` güven sayacı (başlangıç `4`; `≥ 4` dost, `< 4` düşman).
-- **`RRIP`:** Satırın yaşı (`0` en genç, `7` ilk kovulacak).
+- **`c`:** Önbellekteki toplam çerçeve sayısı; OPTgen'in bir sayfa aralığını belleğe sığdırıp sığdıramayacağını test ettiği tavan.
+- **`W`:** OPTgen'in geriye dönük baktığı geçmiş penceresi uzunluğu (`8 * c`); bundan eski gelişler artık pencere dışındadır.
+- **`t`:** Başvuru dizisindeki şimdiki adım numarası; her yeni başvuruda `occ` dizisinin sonuna yeni bir `0` eklenir.
+- **`t0`:** Aynı sayfanın en son bir önceki kez istendiği adım numarası; OPTgen `[t0, t - 1]` aralığını inceler.
+- **`occ`:** OPTgen'in doluluk zaman çizelgesi — `occ[j]`, geçmişteki `j` adımında ideal `OPT`'nin bellekte tuttuğu sayfa sayısını gösterir (`≤ c`).
+- **`start`:** Geçmişteki `t0` adımının kayan `occ` listesindeki güncel indeksi (`len(occ) - 1 - (t - t0)`); negatifse `t0` pencere `W` dışına düşmüştür.
+- **`j`:** `range(start, len(occ) - 1)` aralığında gezen döngü indeksi; sayfanın bellekte beklemesi gereken her geçmiş adımı tek tek yoklar.
+- **`pc`:** Sayfayı **şu an** isteyen makine komutunun adresi (*program counter*); Hawkeye davranışı sayfa adresine değil komuta göre öğrenir.
+- **`pc0`:** Aynı sayfayı **bir önceki sefer** (`t0` anında) istemiş olan komutun adresi; OPTgen karar verince öngörücüde eğitilen komut budur.
+- **`counter`:** Her komut (`pc`) için `0..7` arası doygunluk güven sayacı (başlangıç `4`); `≥ 4` önbellek dostu (kalıcı), `< 4` önbellek düşmanı (geçici) tahmini verir.
+- **`RRIP`:** *Re-Reference Interval Prediction* — her önbellek satırının `0..7` arası yaşı (`0` en genç/korunan, `7` ilk çıkarılacak kurban).
 
 ## OPTgen'i elle takip
 

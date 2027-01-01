@@ -23,13 +23,15 @@ Rakip olarak öğrenmesiz ve şaşırtıcı derecede basit bir algoritma alını
 
 ### Semboller ve değişkenler
 
-- **`c`:** Önbellekteki çerçeve sayısı.
-- **`queue`:** Sayfaları sırayla tutan liste (`queue[0]` sol/en eski, `queue[-1]` sağ/en yeni).
-- **`visited`:** Her sayfanın ziyaret biti (`0` veya `1`).
-- **`hand`:** İbrenin o an durduğu indeks (`None` ise sonraki ıskada `0`'dan başlar).
-- **`i`:** Kurban aranırken ibrenin o an kontrol ettiği konum.
-- **`x`:** O adımda istenen sayfa.
-- **`faults`:** Toplam sayfa hatası sayısı.
+- **`c`:** Önbellekteki toplam çerçeve sayısı; `len(queue) == c` olduğunda SIEVE kurban aramaya başlar.
+- **`refs`:** Programın sırayla istediği sayfa numaralarının listesi (başvuru dizisi).
+- **`queue`:** Bellekteki sayfaları giriş sırasına göre tutan liste — `queue[0]` sol uç (en eski), `queue[-1]` sağ uç (en yeni). SIEVE isabette sayfanın sırasını değiştirmez.
+- **`visited`:** Her sayfanın ziyaret bitini (`0` veya `1`) tutan sözlük; isabette `1` yapılır, ibre üzerinden geçerken `1`'i `0`'a indirir, `0` bulursa çıkarır.
+- **`hand`:** SIEVE ibresinin o an baktığı indeks (`0..len(queue) - 1`). `None` ise bir sonraki ıskada tarama en soldan (`0`'dan) başlar.
+- **`i`:** Kurban aranırken ibrenin o an kontrol ettiği geçici konum indeksi; ziyaret biti `1` olanları geçip ilk `0` bulduğu yerde durur.
+- **`x`:** O adımda programın istediği sayfa numarası.
+- **`faults`:** Toplam sayfa hatası (ıska) sayısı; `faults / len(refs)` oranı ıska oranını verir.
+- **`None`:** İbrenin liste ucunu aştığını veya henüz konumlanmadığını gösterir; bir sonraki çıkarma aramasını tekrar en eski uçtan (`0`) başlatır.
 
 ## SIEVE'i elle takip
 

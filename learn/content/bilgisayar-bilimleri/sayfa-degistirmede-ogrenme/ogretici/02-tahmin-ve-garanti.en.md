@@ -39,16 +39,18 @@ Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get 
 
 ### Symbols and variables
 
-- **`k`:** number of frames in the cache.
-- **`H_k`:** harmonic cutoff (`1 + 1/2 + … + 1/k`); once a chain passes it, fall back to random.
-- **`z`:** the page requested at the current step.
-- **`e`:** the victim page chosen for eviction.
-- **`marked` / `unmarked`:** pages used (protected) / not yet used in the current phase.
-- **`stale`:** pages left over from the previous phase (`z not in stale` → clean, `z in stale` → stale).
-- **`pred[q]`:** predicted next arrival time for page `q` (larger = further away).
-- **`c_id`:** identifier of the active domino chain.
-- **`chain_len`:** current length of each chain.
-- **`chain_of`:** dict mapping each evicted page to the chain it represents.
+- **`k`:** number of frames in the cache; each phase lasts until at most `k` distinct pages have been marked.
+- **`H_k` (`Hk`):** the `k`-th harmonic number (`1 + 1/2 + … + 1/k`); once a domino chain exceeds it, trust in the predictor is dropped and eviction falls back to random.
+- **`z`:** the page number requested by the program on the current step.
+- **`e`:** the victim page chosen for eviction (picked from `unmarked` either as the predicted-furthest page or at random).
+- **`marked`:** set of pages requested at least once in the current phase and protected from eviction for the rest of the phase.
+- **`unmarked`:** list of resident pages not yet requested in the current phase; victim `e` is always drawn from this pool.
+- **`stale`:** set of pages inherited from the previous phase. `z not in stale` means `z` is **clean** (fresh) and starts a new chain; `z in stale` means it is **stale**.
+- **`pred[q]`:** predictor's estimated next arrival time for page `q` — larger means further in the future and more eligible for eviction.
+- **`c_id`:** identifier of the currently active domino chain (named after the clean page that started it).
+- **`chain_len`:** dict tracking how many steps each chain (`c_id`) has grown so far; follow the predictor while `≤ Hk`, fall back to random once past it.
+- **`chain_of`:** dict recording which domino chain each evicted page `e` belongs to (`chain_of[e] = c_id`) so the chain resumes if `e` returns.
+- **`σ`:** standard deviation (noise level) of synthetic prediction error; `σ = 0` is a perfect oracle, while larger `σ` degrades predictions.
 
 ## Trace a phase and chain by hand
 

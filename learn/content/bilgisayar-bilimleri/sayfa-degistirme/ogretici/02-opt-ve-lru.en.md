@@ -17,13 +17,16 @@ If we cannot see the future, our best clue is the past: *a page used a moment ag
 
 ### Symbols and variables
 
-- **`OPT` (`MIN`):** ideal rule that evicts the page used furthest in the future (yardstick).
-- **`LRU`:** rule that evicts the least recently used page.
-- **`refs`:** reference string (pages requested in order).
-- **`frames`:** number of memory frames.
-- **`p`:** the page requested at the current step.
-- **`cache`:** ordered dict holding cached pages from oldest to newest (`OrderedDict`).
-- **`faults`:** total page faults.
+- **`OPT` (`MIN`):** ideal rule that evicts the page needed furthest in the future (or never again); impossible to build online, so it serves as the lower-bound yardstick.
+- **`LRU`:** *Least Recently Used* — evicts the page that has gone unused for the longest time, betting that recent history mirrors the near future.
+- **`refs`:** list of page numbers requested in order (the reference string).
+- **`frames`:** number of memory frames — the maximum number of pages held in RAM at once.
+- **`p`:** the page number requested at the current step of the loop.
+- **`cache`:** `OrderedDict` storing loaded pages by recency: the left end (`last=False`) is oldest and evicted first, while the right end (`move_to_end`) is freshest.
+- **`faults`:** total page faults (misses); lower is better.
+- **`OrderedDict`:** Python dictionary that preserves insertion and move order; `move_to_end(p)` and `popitem(last=False)` both run in `O(1)` time.
+- **`last=False`:** option in `cache.popitem(last=False)` that pops from the front (oldest / least recently used) instead of the back (newest).
+- **`O(1)`:** constant time — lookup, moving to the newest end, and evicting the oldest page each take a single step regardless of `cache` size.
 
 ## Trace by hand
 

@@ -40,11 +40,15 @@ Bir sayfa istendiğinde RAM'de yoksa ama fişi bu defterlerden birindeyse, ARC "
 
 ### Semboller ve değişkenler
 
-- **`c`:** Önbellekteki toplam çerçeve sayısı.
-- **`T1` / `T2`:** Bellekteki bölmeler — `T1` son dönemde 1 kez görülenler, `T2` en az 2 kez görülenler.
-- **`B1` / `B2`:** Hayalet defterler — sırasıyla `T1` ve `T2`'den çıkarılmış sayfaların yalnız adları.
-- **`p`:** `T1`'in hedef boyu (kayar bölme duvarının konumu, `0 ≤ p ≤ c`).
-- **`x`:** O adımda istenen sayfa.
+- **`c`:** Önbellekteki toplam RAM çerçevesi sayısı (`len(T1) + len(T2) ≤ c`); `T1` ve `T2` bu toplam bütçeyi paylaşır.
+- **`T1`:** RAM'de tutulan ve yakın zamanda **yalnız bir kez** görülmüş sayfaların listesi (en eski sol, en yeni sağ); "yakınlık" bölmesi.
+- **`T2`:** RAM'de tutulan ve **en az iki kez** istenmiş sıcak sayfaların listesi (en eski sol, en yeni sağ); "sıklık" bölmesi.
+- **`B1`:** Yakın zamanda `T1`'den çıkarılmış sayfaların yalnız adlarını tutan hayalet defter (RAM harcamaz); buradaki bir isabet "`T1`'i fazla küçülttük" sinyalidir.
+- **`B2`:** Yakın zamanda `T2`'den çıkarılmış sayfaların yalnız adlarını tutan hayalet defter (RAM harcamaz); buradaki bir isabet "`T2`'yi fazla küçülttük" sinyalidir.
+- **`p`:** Kayar bölme duvarının hedef konumu (`0 ≤ p ≤ c`) — `T1` için hedeflenen çerçeve sayısı. `B1` isabetinde büyür, `B2` isabetinde küçülür.
+- **`x`:** O adımda programın istediği sayfa numarası.
+- **`step`:** Hayalet isabetinde `p`'nin kaç birim kaydırılacağı: rakip hayalet defter daha büyükse oranı kadar (`≥ 1`), aksi halde `1` adım kayar.
+- **`replace(x)`:** Bellek doluyken yeni sayfaya yer açan yardımcı işlev; `len(T1)` hedef `p`'yi aşıyorsa kurbanı `T1`'den (`B1`'e), değilse `T2`'den (`B2`'ye) çıkarır.
 
 **Adım boyu neden `len(B2) / len(B1)`?** Her pişmanlıkta `p`'yi `1` değiştirmek yerine ARC iki hayalet defterin boyunu karşılaştırır. `B1` küçülürken `B2` büyümüşse (`len(B1) < len(B2)`), küçük olan `B1`'deki tek bir isabet bile "`T1`'i gerçekten çok kısmışız" anlamına gelen **daha güçlü bir sinyaldir**. Bu yüzden `p` en az `1` değil `len(B2) / len(B1)` kadar büyür (elbette `c`'yi geçmeyecek şekilde `min(..., c)` ile sınırlandırılır). `B2` isabetinde de aynı mantık simetrik çalışır: `len(B2) < len(B1)` ise adım `len(B1) / len(B2)` olur, değilse `1` (`max(..., 0)` ile sıfırın altına inmez).
 

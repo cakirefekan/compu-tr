@@ -45,14 +45,17 @@ Every cached page carries an age from `0` (youngest) to `7` (ready to go):
 
 ### Symbols and variables
 
-- **`c`:** number of frames in the cache.
-- **`W`:** length of the history window (`8 * c`).
-- **`t` / `t0`:** current step and the page's previous visit step.
-- **`occ`:** occupancy timeline (`occ[j]`: how many pages OPT kept at step `j`).
-- **`start`:** index of `t0` inside the sliding `occ` window (`len(occ) - 1 - (t - t0)`).
-- **`pc` / `pc0`:** instruction requesting the page now / instruction that requested it last time.
-- **`counter`:** `0..7` confidence counter per instruction (starts at `4`; `≥ 4` friendly, `< 4` averse).
-- **`RRIP`:** line age (`0` youngest, `7` evicted first).
+- **`c`:** total number of frames in the cache; the ceiling OPTgen tests against when checking whether a page's interval fits in memory.
+- **`W`:** length of OPTgen's lookback history window (`8 * c`); visits older than this have fallen off the timeline.
+- **`t`:** current step number in the reference string; each new request appends a fresh `0` to `occ`.
+- **`t0`:** step number of the same page's immediately preceding visit; OPTgen inspects the interval `[t0, t - 1]`.
+- **`occ`:** OPTgen's occupancy timeline — `occ[j]` counts how many pages ideal `OPT` was already holding at past slot `j` (`≤ c`).
+- **`start`:** current index of past step `t0` inside the sliding `occ` list (`len(occ) - 1 - (t - t0)`); if negative, `t0` has aged past `W`.
+- **`j`:** loop index walking `range(start, len(occ) - 1)` to test every past step the page would have needed to stay resident.
+- **`pc`:** address of the machine instruction requesting the page **now** (*program counter*); Hawkeye learns by instruction rather than page address.
+- **`pc0`:** address of the instruction that requested the same page **last time** (at `t0`); this is the instruction trained in the predictor once OPTgen decides.
+- **`counter`:** `0..7` saturating confidence counter per instruction `pc` (starts at `4`); `≥ 4` predicts cache-friendly (keep), `< 4` predicts cache-averse (evict soon).
+- **`RRIP`:** *Re-Reference Interval Prediction* — each cache line's `0..7` age (`0` youngest/protected, `7` evicted first).
 
 ## Trace OPTgen by hand
 

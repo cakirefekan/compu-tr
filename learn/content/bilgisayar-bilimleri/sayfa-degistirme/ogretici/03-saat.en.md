@@ -20,12 +20,16 @@ Corbató described a cheaper way built for Multics: never reorder a list on a hi
 
 ### Symbols and variables
 
-- **`frames`:** number of frames (seats).
-- **`slots`:** list showing which page sits in each seat (`spot → page`, `None` if empty).
-- **`bits`:** use bit for each seat (`0` or `1`).
-- **`hand`:** current seat index the hand points to (`0`..`frames - 1`).
-- **`where`:** dict mapping each loaded page to its seat (`page → spot`).
-- **`faults`:** total page faults.
+- **`frames`:** number of seats (frames) around the clock ring; indices wrap circularly from `0` to `frames - 1`.
+- **`slots`:** list of length `frames` recording which page occupies each seat (`seat index → page`; empty seats hold `None`).
+- **`bits`:** second-chance (use) bit for each seat (`0` or `1`). Access sets it to `1`; as the hand sweeps past, it clears `1` to `0` and evicts the first `0`.
+- **`hand`:** seat index currently under the clock hand (`0..frames - 1`). Advances circularly via `(hand + 1) % frames`.
+- **`where`:** reverse dict mapping each loaded page to its seat index (`page → seat index`), enabling `O(1)` hit checks without scanning `slots`.
+- **`p`:** the page number requested by the program at the current step.
+- **`i`:** target seat index where the new page will be placed (the first empty seat if available, otherwise the victim seat chosen by the hand).
+- **`faults`:** total number of misses (steps where the requested page was not in memory).
+- **`None`:** Python's empty-value sentinel; here it marks a frame that holds no page yet.
+- **`O(1)`:** constant time — `p in where` and `bits[where[p]] = 1` finish in a single step no matter how many frames exist.
 
 **How do we advance circularly?** After the last slot (`frames - 1`), the hand wraps back to `0`:
 

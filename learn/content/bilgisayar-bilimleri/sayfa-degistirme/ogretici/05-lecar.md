@@ -24,16 +24,18 @@ Zihninizde şu resmi kurun:
 
 ### Semboller ve değişkenler
 
-Ağırlık güncellemesinde şu kısa adları kullanacağız:
-
-- **`w`:** İki danışmanın güven ağırlıkları (`w['lru']`, `w['lfu']`; toplamları hep `1`).
-- **`hist`:** Her danışmanın kovduğu sayfaları ve kovulma anlarını tutan pişmanlık defterleri.
-- **`t`:** Şimdiki adım numarası. (`when` sayfanın kovulduğu adım olduğu için **`t - when`**, sayfanın bellek dışında geçirdiği adım sayısıdır.)
-- **`N`:** Önbelleğin boyu (çerçeve sayısı).
-- **`d`:** İndirim çarpanı (`0 < d < 1`); `d = 0.005 ** (1 / N)` seçilir ki `N` adım sonra etkisi `0.005`'e kadar erisin.
-- **`r`:** Pişmanlık puanı (**ödül**): kovulma ne kadar yeniyse `r` o kadar büyüktür.
-- **`lam` (`λ`):** Öğrenme hızı (ağırlıkların pişmanlığa ne kadar sert tepki vereceği; varsayılan `0.45`).
-- **`other`:** Hatayı yapmayan rakip danışman (LRU yanıldıysa `'lfu'`, LFU yanıldıysa `'lru'`).
+- **`w`:** İki danışmana duyulan güven olasılıklarını tutan sözlük (`w['lru']` ve `w['lfu']`); ikisi de `0.5` ile başlar ve her adımda toplamları `1` kalır.
+- **`hist`:** Her danışmanın çıkardığı sayfaları ve çıkarılma adımını (`(when, freq)`) saklayan pişmanlık defterleri (`hist['lru']`, `hist['lfu']`).
+- **`t`:** Başvuru dizisindeki şimdiki adım numarası (`0, 1, 2, ...`).
+- **`when`:** Geri istenen sayfanın bir danışman tarafından bellekten çıkarıldığı geçmiş adım numarası.
+- **`Δt`:** Sayfanın çıkarıldıktan sonra bellek dışında geçirdiği adım sayısı (`t - when`); ne kadar küçükse çıkarılma kararı o kadar büyük bir hataydı.
+- **`N` (`n`):** Önbelleğin çerçeve sayısı; indirim çarpanı `d` ve pişmanlık defteri boyu (`N // 2`) buna göre ayarlanır.
+- **`d`:** İndirim çarpanı (`0 < d < 1`); `0.005 ** (1 / N)` seçilir ki sayfa `N` adım sonra dönerse pişmanlık puanı `0.005`'e kadar erisin.
+- **`r`:** Pişmanlık ödülü (`r = d ** (t - when)`): sayfa çıkarıldıktan hemen sonra geri istenirse `1`'e yakın, çok geç dönerse `0`'a yakındır.
+- **`lam` (`λ`):** Öğrenme hızı (varsayılan `0.45`) — ağırlıkların tek bir pişmanlığa ne kadar sert tepki vereceğini belirler.
+- **`name`:** Pişmanlık defterinde geri dönen sayfayı yakaladığımız, yani hatalı çıkarma yapan danışmanın adı (`'lru'` veya `'lfu'`).
+- **`other`:** Hatayı yapmayan rakip danışmanın adı (`name == 'lru'` ise `'lfu'`, tersiyse `'lru'`); güncellemede `w[other]` büyütülür.
+- **`cap`:** Her pişmanlık defterinin (`hist['lru']`, `hist['lfu']`) en fazla tutabileceği kayıt sayısı (`max(1, n // 2)`).
 
 ### Üç formülün "Neden?"i
 

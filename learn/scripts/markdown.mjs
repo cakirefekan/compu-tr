@@ -213,9 +213,10 @@ export function markdown(md) {
     if (/^>/.test(t)) {
       const q = [];
       while (i < lines.length && /^\s*>/.test(lines[i])) q.push(lines[i++].replace(/^\s*>\s?/, ""));
-      // > **Not:** ... and > **Dikkat:** ... become notes the page draws with a colour
-      const kind = /^\*\*(Not|İpucu|Dikkat|Uyarı)[:：]?\*\*/i.exec(q[0] || "");
-      const cls = kind ? ` class="note note-${slugify(kind[1])}"` : "";
+      // > **Not:** ... and > **Dikkat:** ... (and English equivalents) become notes the page draws with a colour
+      const kind = /^\*\*(Not|İpucu|Dikkat|Uyarı|Note|Tip|Caution|Warning)[:：]?\*\*/i.exec(q[0] || "");
+      const NOTE_MAP = { not: "not", note: "not", ipucu: "ipucu", tip: "ipucu", dikkat: "dikkat", uyari: "dikkat", caution: "dikkat", warning: "dikkat" };
+      const cls = kind ? ` class="note note-${NOTE_MAP[slugify(kind[1])] || slugify(kind[1])}"` : "";
       out.push(`<blockquote${cls}>\n${markdown(q.join("\n")).html}\n</blockquote>`);
       continue;
     }

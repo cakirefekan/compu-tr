@@ -202,3 +202,13 @@ test("3D scenes stand beside their steps, each with the text from the h2 after t
   const ide = stageOf(`<p>a</p><pre class="computr" data-lang="java"><code>x</code></pre><h2>T</h2><div class="computr" data-mode="terminal"><pre data-expect>y</pre></div>`);
   assert.equal((ide.match(/class="duo"/g) || []).length, 2);
 });
+
+test("blockquote callouts normalize TR and EN note classes", () => {
+  assert.match(markdown("> **Not:** test").html, /class="note note-not"/);
+  assert.match(markdown("> **Note:** test").html, /class="note note-not"/);
+  assert.match(markdown("> **Tip:** test").html, /class="note note-ipucu"/);
+  assert.match(markdown("> **İpucu:** test").html, /class="note note-ipucu"/);
+  assert.match(markdown("> **Warning:** test").html, /class="note note-dikkat"/);
+  assert.match(markdown("> **Caution:** test").html, /class="note note-dikkat"/);
+  assert.match(markdown("> **Dikkat:** test").html, /class="note note-dikkat"/);
+});

@@ -8,7 +8,7 @@ time: 25 dk
 Gerçek bir işletim sistemi çekirdeği, önceki derslerdeki algoritmaların hiçbirini olduğu gibi kullanmaz. Linux'un `mm/workingset.c` dosyası dosya sayfalarını (diskten okunmuş belgeler, kod dosyaları vb.) **iki ayrı liste** ile yönetir:
 
 - **`inactive` (etkin olmayan — bekleme odası):** Yeni gelen her dosya sayfası önce buraya girer. Bellek dolunca kurbanlar da buradan çıkarılır.
-- **`active` (etkin — VIP odası):** `inactive`'de beklerken **ikinci kez** istenen sayfa işe yaradığını kanıtlamış sayılır ve buraya terfi eder. `active` fazla büyürse (`> active_max`) en eski sayfaları `inactive`'e iner.
+- **`active` (etkin — VIP odası):** `inactive`'de beklerken **ikinci kez** istenen sayfa işe yaradığını kanıtlamış sayılır ve buraya terfi eder. `active` boyu üst sınırı olan `active_max`'ı aşarsa en eski sayfaları `inactive`'e iner.
 
 Bu yapı tek başına bile taramalara dayanıklıdır: tek seferlik sayfalar `inactive`'de doğar ve orada ölür; sık kullanılanlar `active`'de korunur.
 
@@ -21,7 +21,7 @@ Linux bunu dahiyane bir fiş sistemiyle çözer:
 1. **`age` (`nonresident_age`) — duvar saati değil, "hareket sayacı":**
    Neden saniye ölçmüyoruz? Çünkü bir sistem 10 saniye boyunca hiçbir şey yapmayabilir; oysa önemli olan geçen süre değil, **"bu sayfa yokken belleğe ne kadar baskı bindi?"** sorusudur. Bu yüzden Linux her **çıkarmada** ve her **`active`'e terfide** `age` sayacını `1` artırır.
 2. **Gölge girdi (`shadow[victim] = age`):**
-   Bir sayfa bellekten atıldığında kendisi gider ama adı ve o anki `age` değeri (`E`) `shadow` defterine yazılır (ARC'ın hayalet listesine benzer!).
+   Çıkarılan sayfa (`victim`) bellekten atıldığında kendisi gider ama adı ve o anki `age` değeri (`E`) `shadow` defterine yazılır (ARC'ın hayalet listesine benzer!).
 3. **Geri dönüş mesafesi (`R - E <= len(active)`):**
    Atılan sayfa ileride geri geldiğinde sayacın yeni değeri `R` olsun. Aradaki fark **`R - E`**, *"bu sayfa yokken `R - E` kez çıkarma/terfi yaşandı"* demektir.
    - **Somut örnek:** `active` listesinde `2` sayfa varken sayfa `3` geri geldi ve **`R - E = 2`** çıktı. Yani `3` yokken sadece `2` sayfa kadar hareket oldu → *"Eğer `active`'deki yeri `3`'e vermiş olsaydık, `3` hiç çıkmayacaktı!"* Linux bunu görür ve `3`'ü doğrudan **`active`** listesine alır.

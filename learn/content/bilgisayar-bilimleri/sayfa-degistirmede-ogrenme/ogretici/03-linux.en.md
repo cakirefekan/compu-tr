@@ -9,7 +9,7 @@ time: 25 min
 A real operating system kernel uses none of the earlier algorithms verbatim. Linux's `mm/workingset.c` manages file pages (documents, code files read from disk, etc.) with **two separate lists**:
 
 - **`inactive` (waiting room):** Every newly loaded file page enters here first. When memory fills up, victims are reclaimed from here.
-- **`active` (VIP room):** A page hit a **second time** while waiting in `inactive` has proven its worth and gets promoted here. If `active` grows too big (`> active_max`), its oldest pages step down into `inactive`.
+- **`active` (VIP room):** A page hit a **second time** while waiting in `inactive` has proven its worth and gets promoted here. If `active` exceeds its cap `active_max`, its oldest pages step down into `inactive`.
 
 On its own this resists scans: one-time pages are born and die in `inactive`, while frequently used pages stay safe in `active`.
 
@@ -22,7 +22,7 @@ Linux solves this with a clever ticket system:
 1. **`age` (`nonresident_age`) — a "churn counter", not wall-clock seconds:**
    Why not measure seconds? A computer might sit idle for 10 seconds; what actually matters is **"how much memory pressure happened while this page was gone?"** So Linux bumps `age` by `1` on every **eviction** and every **promotion to `active`**.
 2. **Shadow entry (`shadow[victim] = age`):**
-   When a page is evicted, its data leaves RAM, but its name and the current `age` value (`E`) stay recorded in `shadow` (much like ARC's ghost lists!).
+   When an evicted page (`victim`) leaves RAM, its data is gone, but its name and the current `age` value (`E`) stay recorded in `shadow` (much like ARC's ghost lists!).
 3. **Refault distance (`R - E <= len(active)`):**
    When that evicted page returns and the counter is now `R`, the difference **`R - E`** tells you how many evictions/promotions occurred while it was gone.
    - **Concrete example:** Suppose `active` holds `2` pages, page `3` returns, and **`R - E = 2`**. Only `2` pages worth of churn happened while `3` was away → *"If `active`'s space had been given to `3`, it would never have been evicted!"* Seeing that, Linux sends `3` straight into **`active`**.

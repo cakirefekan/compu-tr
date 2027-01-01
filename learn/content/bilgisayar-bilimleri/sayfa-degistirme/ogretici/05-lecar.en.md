@@ -23,12 +23,23 @@ Hold this picture in your head:
 
 Now the key moment: a requested page misses RAM, but its name is sitting in **`hist['lru']`**. That proves LRU evicted it too soon — a **regret**.
 
+### Symbols in the formulas
+
+The weight update uses these short names:
+
+- **`t`:** current step number. (Because `when` is the step the page was evicted, **`t - when`** is how many steps it spent outside RAM.)
+- **`N`:** cache size (number of frames).
+- **`d`:** discount factor (`0 < d < 1`), set to `0.005 ** (1 / N)` so a regret fades down to `0.005` after `N` steps.
+- **`r`:** regret score (**reward**): the sooner the page returns, the larger `r` is.
+- **`lam` (`λ`):** learning rate (how sharply weights react to a regret; default `0.45`).
+- **`other`:** the rival advisor that did not make the mistake (`'lfu'` if LRU slipped, `'lru'` if LFU slipped).
+
 ### The "Why?" behind the three formulas
 
 1. **Why `r = d ** (t - when)`?**
-   If a page returns **`1` step** after eviction, that was an obvious blunder; if it returns **`10` steps** later, it barely matters. `d` (`0 < d < 1`) is a discount factor (`d = 0.005 ** (1 / N)` so the regret fades down to `0.005` after `N` steps). As `t - when` grows, `r` shrinks rapidly.
+   If a page returns **`1` step** after eviction, that was an obvious blunder; if it returns **`10` steps** later, it barely matters. Because `0 < d < 1`, as `t - when` grows, `r` shrinks rapidly.
 2. **Why `w[other] *= math.exp(lam * r)` (boost the *other* advisor)?**
-   Because the two weights must sum to `1`, **raising the rival's weight is the same as lowering the mistaken advisor's weight**. `exp(λ·r)` is a smooth multiplier that is always `≥ 1`: at `r = 0` it is `1` (no change), and for larger `r` it gives a stronger boost (`lam = 0.45` is the learning rate).
+   Because the two weights must sum to `1`, **raising the rival's weight is the same as lowering the mistaken advisor's weight**. `exp(λ·r)` is a smooth multiplier that is always `≥ 1`: at `r = 0` it is `1` (no change), and for larger `r` it gives a stronger boost.
 3. **Why divide both weights by their sum?**
    After multiplying `w[other]`, `w['lru'] + w['lfu']` exceeds `1` (say `0.50 + 0.65 = 1.15`). Dividing both by `1.15` (**normalization**) brings them back to valid probabilities: `0.50 / 1.15 ≈ 0.43` and `0.65 / 1.15 ≈ 0.57`.
 

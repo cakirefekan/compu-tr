@@ -16,7 +16,7 @@ Instead of trying to see into the future, Hawkeye builds a **hindsight answer ke
 
 ### 1. OPTgen and `occ` (occupancy timeline)
 
-Hawkeye keeps a history timeline `8` times the cache size: **`occ`**. Picture it as a **cinema seat-reservation log**:
+For a `c`-frame cache, Hawkeye keeps a history timeline `8` times the cache size: **`occ`**. Picture it as a **cinema seat-reservation log**:
 
 - `occ[j]` counts how many pages OPT has already committed to keeping at past step **`j`** (between `0` and `c`).
 - Each new time step appends `0` to `occ` (if the window exceeds `W = 8 * c`, the oldest entry drops off the left).

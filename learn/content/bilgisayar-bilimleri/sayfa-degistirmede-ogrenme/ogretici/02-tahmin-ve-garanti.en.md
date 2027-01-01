@@ -29,7 +29,7 @@ Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get 
 
 ## Domino-chain analogy: Predictive Marker
 
-**Predictive Marker** replaces the random choice with the prediction — but only up to a **domino-chain** limit:
+**Predictive Marker** replaces the random choice with the prediction — but only up to a **domino-chain** limit. Call the newly requested page **`z`**:
 
 - **Clean page (`z not in stale`):** a brand new page that was not in the previous phase. A fresh domino chain starts (length **`1`**).
 - **Stale page (`z in stale`):** a page evicted earlier in this phase just returned! The eviction chain grew one step longer (**`+1`**).

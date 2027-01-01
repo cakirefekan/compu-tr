@@ -28,7 +28,7 @@ Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` et
 
 ## Domino zinciri benzetmesi: Predictive Marker
 
-**Predictive Marker**, işaretsizlerden kurban seçerken rastgele yerine tahmini kullanır — ama bir **domino zinciri** sayacıyla:
+**Predictive Marker**, işaretsizlerden kurban seçerken rastgele yerine tahmini kullanır — ama bir **domino zinciri** sayacıyla. Gelen yeni istek **`z`** sayfası olsun:
 
 - **Temiz sayfa (`z not in stale`):** Önceki turda hiç olmayan yepyeni bir sayfa geldi. Yeni bir domino zinciri başlar (boy = **`1`**).
 - **Bayat sayfa (`z in stale`):** Bu turda çıkarıldığı için geri dönen bir sayfa geldi! Demek ki önceki çıkarma zinciri bir adım daha uzattı (boy **`+1`**).

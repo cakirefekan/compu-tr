@@ -15,7 +15,7 @@ Yani Hawkeye geleceği tahmin etmeye çalışmak yerine, **geçmişe bakarak bir
 
 ### 1. OPTgen ve `occ` (doluluk zaman çizelgesi)
 
-Hawkeye geçmişte önbelleğin `8` katı uzunluğunda bir zaman şeridi tutar: **`occ`**. Bu diziyi bir **sinema salonu rezervasyon defteri** gibi düşünün:
+`c` çerçeveli bir önbellekte, Hawkeye geçmişte önbelleğin `8` katı uzunluğunda bir zaman şeridi tutar: **`occ`**. Bu diziyi bir **sinema salonu rezervasyon defteri** gibi düşünün:
 
 - `occ[j]`, geçmişteki **`j` anında** OPT'nin tutmaya söz verdiği sayfa sayısını tutar (`0` ile `c` arasında).
 - Yeni bir zaman adımı geldiğinde `occ`'nin sonuna `0` eklenir (pencere `W = 8 * c`'yi aşarsa en eski kayıt soldan silinir).

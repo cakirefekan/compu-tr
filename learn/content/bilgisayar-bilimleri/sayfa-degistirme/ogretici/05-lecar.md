@@ -22,12 +22,23 @@ Zihninizde şu resmi kurun:
 
 Şimdi sihirli an: bir sayfa istendiğinde RAM'de yoksa ama **`hist['lru']` defterindeyse**, LRU'nun onu erken kovduğu ortaya çıkar — buna **pişmanlık** denir.
 
+### Formüllerdeki semboller
+
+Ağırlık güncellemesinde şu kısa adları kullanacağız:
+
+- **`t`:** Şimdiki adım numarası. (`when` sayfanın kovulduğu adım olduğu için **`t - when`**, sayfanın bellek dışında geçirdiği adım sayısıdır.)
+- **`N`:** Önbelleğin boyu (çerçeve sayısı).
+- **`d`:** İndirim çarpanı (`0 < d < 1`); `d = 0.005 ** (1 / N)` seçilir ki `N` adım sonra etkisi `0.005`'e kadar erisin.
+- **`r`:** Pişmanlık puanı (**ödül**): kovulma ne kadar yeniyse `r` o kadar büyüktür.
+- **`lam` (`λ`):** Öğrenme hızı (ağırlıkların pişmanlığa ne kadar sert tepki vereceği; varsayılan `0.45`).
+- **`other`:** Hatayı yapmayan rakip danışman (LRU yanıldıysa `'lfu'`, LFU yanıldıysa `'lru'`).
+
 ### Üç formülün "Neden?"i
 
 1. **Neden `r = d ** (t - when)`?**
-   Sayfa kovulduktan **`1` adım sonra** geri istenirse bu bariz, büyük bir hatadır; **`10` adım sonra** geri istenirse neredeyse önemsizdir. `d` (`0 < d < 1`) indirim çarpanıdır (`d = 0.005 ** (1 / N)` seçilir ki `N` adım sonra değer `0.005`'e kadar erisin!). `t - when` büyüdükçe `r` hızla küçülür.
+   Sayfa kovulduktan **`1` adım sonra** geri istenirse bu bariz, büyük bir hatadır; **`10` adım sonra** geri istenirse neredeyse önemsizdir. `0 < d < 1` olduğu için `t - when` büyüdükçe `r` hızla küçülür.
 2. **Neden `w[other] *= math.exp(lam * r)` (pişman olanı değil *ötekini* büyütmek)?**
-   İki ağırlığın toplamı `1` olduğuna göre, **rakip danışmanın ağırlığını büyütmek = hata yapan danışmanın ağırlığını küçültmek** demektir. `exp(λ·r)` her zaman `1`'den büyük yumuşak bir çarpandır: `r = 0` ise çarpan `1` (değişiklik yok), `r` büyükse güçlü bir artış olur. (`lam = 0.45` öğrenme hızıdır.)
+   İki ağırlığın toplamı `1` olduğuna göre, **rakip danışmanın ağırlığını büyütmek = hata yapan danışmanın ağırlığını küçültmek** demektir. `exp(λ·r)` her zaman `1`'den büyük yumuşak bir çarpandır: `r = 0` ise çarpan `1` (değişiklik yok), `r` büyükse güçlü bir artış olur.
 3. **Neden iki ağırlığı toplamlarına bölüyoruz?**
    `w[other]` büyüyünce `w['lru'] + w['lfu']` artık `1`'i aşar (örneğin `0.50 + 0.65 = 1.15`). İkisini tekrar olasılık yapabilmek için her birini bu toplama böleriz (**normalleştirme**): `0.50 / 1.15 ≈ 0.43`, `0.65 / 1.15 ≈ 0.57`.
 

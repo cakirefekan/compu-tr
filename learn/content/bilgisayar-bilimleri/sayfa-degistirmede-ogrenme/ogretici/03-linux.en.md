@@ -19,6 +19,8 @@ There is one blind spot: if a program switches to a **new working set** that doe
 
 ### 1. The blind spot and event counter (`age`)
 
+Concrete blind spot: with `c = 4` frames, if `active` holds `1, 2` and a new working set `3, 4, 5` arrives, the `2`-slot `inactive` list overflows — `3` gets evicted before its second hit, so it can **never reach `active`**.
+
 Why not measure seconds? A computer might sit idle for 10 seconds; what actually matters is **"how much memory pressure happened while this page was gone?"** So instead of a wall clock, Linux keeps an event counter **`age` (`nonresident_age`)** and bumps it by `1` on every **eviction** and every **promotion to `active`**.
 
 ### 2. The shadow log (`shadow`)
@@ -29,7 +31,7 @@ When an evicted page (`victim`) leaves RAM, its data is gone, but its name and t
 
 When that evicted page returns and the counter is now `R`, the difference **`R - E`** tells you how many evictions/promotions occurred while it was gone.
 
-- **Concrete example:** Suppose `active` holds `2` pages, page `3` returns, and **`R - E = 2`**. Only `2` pages worth of churn happened while `3` was away → *"If `active`'s space had been given to `3`, it would never have been evicted!"* Seeing that, Linux sends `3` straight into **`active`**.
+- **Concrete example:** Suppose `active` holds `2` pages, page `3` was evicted at `E = 2`, and it returns at `R = 4`: **`R − E = 4 − 2 = 2 ≤ len(active) (2)`**. Only `2` pages worth of churn happened while `3` was away → *"If `active`'s space had been given to `3`, it would never have been evicted!"* Seeing that, Linux sends `3` straight into **`active`**.
 
 :::check Quick check
 q: With `2` pages in `active`, a page found in `shadow` returns with `R - E = 3`. Where does it enter?

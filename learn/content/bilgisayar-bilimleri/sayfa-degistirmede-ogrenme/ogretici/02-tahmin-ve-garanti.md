@@ -24,6 +24,11 @@ Klasik **Marker** belleği **evre** (tur) halinde yönetir:
 - Hata olduğunda kurban yalnız **işaretsiz** sayfalardan rastgele seçilir.
 - Bütün sayfalar etiketliyken yeni bir hata olursa **yeni tur** başlar: önceki turdaki sayfalar artık **`stale`** (önceki turdan kalanlar) diye not edilir ve bütün etiketler silinir.
 
+```
+[0✓, 1✓, 2✓] (hepsi etiketli) → yeni 3 gelir
+→ etiketler silinir: [0, 1, 2],  stale = {0, 1, 2}
+```
+
 Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` etiketlenir etiketlenmez tuzak `a` korumasız kalır ve atılır!
 
 ## Domino zinciri benzetmesi: Predictive Marker
@@ -34,6 +39,13 @@ Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` et
 
 - **Temiz sayfa (`z not in stale`):** Önceki turda hiç olmayan yepyeni bir sayfa geldi. Yeni bir domino zinciri başlar (boy = **`1`**).
 - **Bayat sayfa (`z in stale`):** Bu turda çıkarıldığı için geri dönen bir sayfa geldi! Demek ki önceki çıkarma zinciri bir adım daha uzattı (boy **`+1`**).
+
+Neden "domino zinciri"? Bir taşın düşmesi diğerini devirir:
+
+```
+3 (temiz) gelir, 1'i çıkarır  →  zincir "3" başlar (boy = 1)
+1 (bayat) döner, 2'yi çıkarır →  aynı zincir "3" uzar (boy = 2)
+```
 
 ### 2. Güvenlik sibobu: `H_k` eşiği
 

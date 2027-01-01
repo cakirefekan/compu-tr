@@ -53,7 +53,7 @@ why: A `B1` hit proves a page evicted from `T1` was dropped too soon, so ARC rai
 
 ### 3. Step size and the four cases
 
-**Why is the step size `len(B2) / len(B1)`?** Instead of always nudging `p` by `1`, ARC compares the sizes of the two ghost lists. If `B1` is smaller than `B2` (`len(B1) < len(B2)`), a single hit inside the smaller list is a **stronger signal** that `T1` has been starved, so `p` jumps by `len(B2) / len(B1)` (which is `> 1`) instead of `1`, clamped so it never exceeds `c` (`min(..., c)`). A `B2` hit works symmetrically: step `len(B1) / len(B2)` if `len(B2) < len(B1)`, otherwise `1`, floored at `0` (`max(..., 0)`).
+**Why is the step size `len(B2) / len(B1)`?** Instead of always nudging `p` by `1`, ARC compares the sizes of the two ghost lists. If `B1` is smaller than `B2` (`len(B1) < len(B2)`), a single hit inside the smaller list is a **stronger signal** that `T1` has been starved, so `p` jumps by `len(B2) / len(B1)` (which is `> 1`) instead of `1`, clamped so it never exceeds `c` (`min(..., c)`). For example, if `len(B1) = 2, len(B2) = 6`, a `B1` hit raises `p` by **`6 / 2 = 3`**; in the reverse case (`len(B1) = 6, len(B2) = 2`), `p` rises by only **`1`**. A `B2` hit works symmetrically: step `len(B1) / len(B2)` if `len(B2) < len(B1)`, otherwise `1`, floored at `0` (`max(..., 0)`).
 
 On every reference one of four cases happens:
 

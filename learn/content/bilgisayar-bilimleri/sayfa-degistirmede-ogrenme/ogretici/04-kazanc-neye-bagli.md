@@ -62,7 +62,7 @@ frames: 3
 
 ## SIEVE'i yazın
 
-> **Not:** `queue.pop(i)` listedeki `i`. elemanı siler ve sağındaki elemanları bir sola kaydırır. Bu yüzden çıkarmadan sonra:
+> **Not:** `queue.pop(i)` listedeki `i`. elemanı siler ve sağındaki elemanları bir sola kaydırır (ör. `[2, 3, 4]` → `queue.pop(1)` `3`'ü siler → `[2, 4]`, yani indeks `1` artık otomatik olarak `4`'ü gösterir). Bu yüzden çıkarmadan sonra:
 > - `i < len(queue)` ise ibre (`hand`) otomatik olarak bir sonraki sayfanın üstünde durur (`hand = i`).
 > - `i == len(queue)` ise (sağ uçtaki son eleman silindiyse) ibre başa dönmelidir (`hand = None`, sonraki ıskada `0` olur).
 

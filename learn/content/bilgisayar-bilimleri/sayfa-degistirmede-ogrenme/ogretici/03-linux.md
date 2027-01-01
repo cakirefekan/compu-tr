@@ -18,6 +18,8 @@ Bu iki listenin tek bir kör noktası var: program **yeni bir çalışma kümesi
 
 ### 1. Kör nokta ve hareket sayacı (`age`)
 
+Somut kör nokta: `c = 4` çerçevede `active` içinde `1, 2` otururken yeni çalışma kümesi `3, 4, 5` gelirse `2` yuvalık `inactive` taşar; `3` ikinci kez istenemeden çıkarıldığı için `active`'e **hiç çıkamaz**.
+
 Neden saniye ölçmüyoruz? Çünkü bir sistem 10 saniye boyunca hiçbir şey yapmayabilir; oysa önemli olan geçen süre değil, **"bu sayfa yokken belleğe ne kadar baskı bindi?"** sorusudur. Bu yüzden Linux duvar saati yerine bir **hareket sayacı (`age` / `nonresident_age`)** tutar ve her **çıkarmada** ile her **`active`'e terfide** `age` sayacını `1` artırır.
 
 ### 2. Gölge defter (`shadow`)
@@ -28,7 +30,7 @@ Neden saniye ölçmüyoruz? Çünkü bir sistem 10 saniye boyunca hiçbir şey y
 
 Atılan sayfa ileride geri geldiğinde sayacın yeni değeri `R` olsun. Aradaki fark **`R - E`**, *"bu sayfa yokken `R - E` kez çıkarma/terfi yaşandı"* demektir.
 
-- **Somut örnek:** `active` listesinde `2` sayfa varken sayfa `3` geri geldi ve **`R - E = 2`** çıktı. Yani `3` yokken sadece `2` sayfa kadar hareket oldu → *"Eğer `active`'deki yeri `3`'e vermiş olsaydık, `3` hiç çıkmayacaktı!"* Linux bunu görür ve `3`'ü doğrudan **`active`** listesine alır.
+- **Somut örnek:** `active` listesinde `2` sayfa varken sayfa `3`, `E = 2` ile çıkarılmış ve `R = 4` iken geri gelmiş olsun: **`R − E = 4 − 2 = 2 ≤ len(active) (2)`**. Yani `3` yokken sadece `2` sayfa kadar hareket oldu → *"Eğer `active`'deki yeri `3`'e vermiş olsaydık, `3` hiç çıkmayacaktı!"* Linux bunu görür ve `3`'ü doğrudan **`active`** listesine alır.
 
 :::check Hızlı kontrol
 q: `active` listesinde `2` sayfa varken gölge defterdeki bir sayfa geri geliyor ve `R - E = 3` çıkıyor. Nereye yerleşir?

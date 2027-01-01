@@ -63,7 +63,7 @@ Watch two defining moments:
 
 ## Write SIEVE
 
-> **Note:** `queue.pop(i)` deletes the element at index `i` and shifts everything to its right one spot left. So after popping:
+> **Note:** `queue.pop(i)` deletes the element at index `i` and shifts everything to its right one spot left (e.g., `[2, 3, 4]` → `queue.pop(1)` removes `3` → `[2, 4]`, so index `1` now automatically points to `4`). So after popping:
 > - If `i < len(queue)`, the hand automatically points at the next page (`hand = i`).
 > - If `i == len(queue)` (we removed the rightmost element), wrap back with `hand = None` (so the next miss starts at `0`).
 

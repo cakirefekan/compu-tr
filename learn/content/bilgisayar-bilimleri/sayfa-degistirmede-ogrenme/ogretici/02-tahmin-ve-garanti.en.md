@@ -25,6 +25,11 @@ Classic **Marker** runs in **phases** (rounds):
 - On a miss, a victim is chosen at random **only from unmarked** pages.
 - When every page is marked and a new miss arrives, a **new phase** starts: pages from the old phase are recorded as **`stale`**, and all stickers are wiped clean.
 
+```
+[0✓, 1✓, 2✓] (all marked) → new 3 arrives
+→ stickers clear: [0, 1, 2],  stale = {0, 1, 2}
+```
+
 Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get stickers, decoy `a` is left unmarked and evicted!
 
 ## Domino-chain analogy: Predictive Marker
@@ -35,6 +40,13 @@ Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get 
 
 - **Clean page (`z not in stale`):** a brand new page that was not in the previous phase. A fresh domino chain starts (length **`1`**).
 - **Stale page (`z in stale`):** a page evicted earlier in this phase just returned! The eviction chain grew one step longer (**`+1`**).
+
+Why call it a "domino chain"? Each eviction knocks the next page out of place:
+
+```
+3 (clean) arrives, evicts 1  →  chain "3" starts (len = 1)
+1 (stale) returns, evicts 2  →  same chain "3" grows (len = 2)
+```
 
 ### 2. The safety valve: the `H_k` threshold
 

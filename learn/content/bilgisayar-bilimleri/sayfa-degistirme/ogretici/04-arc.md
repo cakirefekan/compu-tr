@@ -52,7 +52,7 @@ why: `B1` isabeti, `T1`'den çıkarılmış bir sayfanın erken atıldığını 
 
 ### 3. Adım boyu ve dört durum
 
-**Adım boyu neden `len(B2) / len(B1)`?** Her pişmanlıkta `p`'yi `1` değiştirmek yerine ARC iki hayalet defterin boyunu karşılaştırır. `B1` küçülürken `B2` büyümüşse (`len(B1) < len(B2)`), küçük olan `B1`'deki tek bir isabet bile "`T1`'i gerçekten çok kısmışız" anlamına gelen **daha güçlü bir sinyaldir**. Bu yüzden `p` en az `1` değil `len(B2) / len(B1)` kadar büyür (elbette `c`'yi geçmeyecek şekilde `min(..., c)` ile sınırlandırılır). `B2` isabetinde de aynı mantık simetrik çalışır: `len(B2) < len(B1)` ise adım `len(B1) / len(B2)` olur, değilse `1` (`max(..., 0)` ile sıfırın altına inmez).
+**Adım boyu neden `len(B2) / len(B1)`?** Her pişmanlıkta `p`'yi `1` değiştirmek yerine ARC iki hayalet defterin boyunu karşılaştırır. `B1` küçülürken `B2` büyümüşse (`len(B1) < len(B2)`), küçük olan `B1`'deki tek bir isabet bile "`T1`'i gerçekten çok kısmışız" anlamına gelen **daha güçlü bir sinyaldir**. Bu yüzden `p` en az `1` değil `len(B2) / len(B1)` kadar büyür (elbette `c`'yi geçmeyecek şekilde `min(..., c)` ile sınırlandırılır). Örneğin `len(B1) = 2, len(B2) = 6` iken bir `B1` isabeti `p`'yi **`6 / 2 = 3`** büyütür; tersi durumda (`len(B1) = 6, len(B2) = 2`) `p` yalnız **`1`** büyür. `B2` isabetinde de aynı mantık simetrik çalışır: `len(B2) < len(B1)` ise adım `len(B1) / len(B2)` olur, değilse `1` (`max(..., 0)` ile sıfırın altına inmez).
 
 Her başvuruda dört durumdan biri gerçekleşir:
 

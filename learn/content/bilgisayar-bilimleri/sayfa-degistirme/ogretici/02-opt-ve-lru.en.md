@@ -15,6 +15,16 @@ If we cannot see the future, our best clue is the past: *a page used a moment ag
 - On a **hit**, move the page to the "most recently used" end (the back of the order).
 - On a **fault** when frames are full, evict the page that has gone unused the longest (the front of the order).
 
+### Symbols and variables
+
+- **`OPT` (`MIN`):** ideal rule that evicts the page used furthest in the future (yardstick).
+- **`LRU`:** rule that evicts the least recently used page.
+- **`refs`:** reference string (pages requested in order).
+- **`frames`:** number of memory frames.
+- **`p`:** the page requested at the current step.
+- **`cache`:** ordered dict holding cached pages from oldest to newest (`OrderedDict`).
+- **`faults`:** total page faults.
+
 ## Trace by hand
 
 Follow LRU and OPT side by side on the Belady string (`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) with `3` frames. Watch steps 4 and 10 closely to see how OPT uses the future to decide who stays:

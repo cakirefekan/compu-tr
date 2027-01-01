@@ -22,10 +22,12 @@ Zihninizde şu resmi kurun:
 
 Şimdi sihirli an: bir sayfa istendiğinde RAM'de yoksa ama **`hist['lru']` defterindeyse**, LRU'nun onu erken kovduğu ortaya çıkar — buna **pişmanlık** denir.
 
-### Formüllerdeki semboller
+### Semboller ve değişkenler
 
 Ağırlık güncellemesinde şu kısa adları kullanacağız:
 
+- **`w`:** İki danışmanın güven ağırlıkları (`w['lru']`, `w['lfu']`; toplamları hep `1`).
+- **`hist`:** Her danışmanın kovduğu sayfaları ve kovulma anlarını tutan pişmanlık defterleri.
 - **`t`:** Şimdiki adım numarası. (`when` sayfanın kovulduğu adım olduğu için **`t - when`**, sayfanın bellek dışında geçirdiği adım sayısıdır.)
 - **`N`:** Önbelleğin boyu (çerçeve sayısı).
 - **`d`:** İndirim çarpanı (`0 < d < 1`); `d = 0.005 ** (1 / N)` seçilir ki `N` adım sonra etkisi `0.005`'e kadar erisin.

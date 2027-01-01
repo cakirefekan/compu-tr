@@ -27,6 +27,17 @@ Linux solves this with a clever ticket system:
    When that evicted page returns and the counter is now `R`, the difference **`R - E`** tells you how many evictions/promotions occurred while it was gone.
    - **Concrete example:** Suppose `active` holds `2` pages, page `3` returns, and **`R - E = 2`**. Only `2` pages worth of churn happened while `3` was away → *"If `active`'s space had been given to `3`, it would never have been evicted!"* Seeing that, Linux sends `3` straight into **`active`**.
 
+### Symbols and variables
+
+- **`c`:** total number of frames.
+- **`active_max`:** maximum size allowed for the `active` list (default `c // 2`).
+- **`inactive` / `active`:** waiting and hot/active lists (front is oldest, back is newest).
+- **`age`:** eviction and promotion counter (`nonresident_age`; memory pressure).
+- **`shadow`:** shadow log (`evicted page → age value at eviction`).
+- **`victim`:** the page evicted when memory is full.
+- **`E` / `R`:** counter value when the page was evicted (`E`) and when it returns (`R`).
+- **`R − E`:** refault distance (`≤ len(active)` sends the page straight to `active`).
+
 ## Trace by hand
 
 On a tiny `c = 4`, `active_max = 2` cache, follow `1, 2, 1, 2, 3, 4, 5, 3, 4, 5`. Watch steps 8–10 closely to see `3` and `5` jump straight into `active` when their distance is `2 ≤ len(active)`:

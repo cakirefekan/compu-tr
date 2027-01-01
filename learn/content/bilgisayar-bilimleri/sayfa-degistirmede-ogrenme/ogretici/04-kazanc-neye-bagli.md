@@ -21,6 +21,16 @@ Rakip olarak öğrenmesiz ve şaşırtıcı derecede basit bir algoritma alını
   - Biti `0` olan **ilk** sayfayı listeden çıkarır (`queue.pop(i)`). İbre sağ ucu geçerse tekrar en sola (`0`) döner.
 - **Saat'ten asıl farkı:** Çıkarmadan sonra ibre **kaldığı yerde bekler**; yeni gelen sayfalar sağ tarafta olduğu için ibre onlara çabuk ulaşır ve tek seferlik sayfaları hemen eler (**hızlı düşürme**). Sevilen eski sayfalar ise hiç sağ uca (en yeniye) taşınmadan yerinde kalıp korunur (**tembel terfi**).
 
+### Semboller ve değişkenler
+
+- **`c`:** Önbellekteki çerçeve sayısı.
+- **`queue`:** Sayfaları sırayla tutan liste (`queue[0]` sol/en eski, `queue[-1]` sağ/en yeni).
+- **`visited`:** Her sayfanın ziyaret biti (`0` veya `1`).
+- **`hand`:** İbrenin o an durduğu indeks (`None` ise sonraki ıskada `0`'dan başlar).
+- **`i`:** Kurban aranırken ibrenin o an kontrol ettiği konum.
+- **`x`:** O adımda istenen sayfa.
+- **`faults`:** Toplam sayfa hatası sayısı.
+
 ## SIEVE'i elle takip
 
 `c = 3` çerçeveli bir önbellekte `1, 2, 3, 2, 4, 5, 2, 6` dizisini izleyelim (`queue[0]` sol/en eski, `queue[-1]` sağ/en yeni; `→` ibreyi gösterir). Adım 6 ve 8'de `2`'nin nasıl yerinde kalıp yeni `4`'ün hemen elendiğine bakın:

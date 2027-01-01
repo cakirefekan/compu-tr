@@ -39,6 +39,14 @@ If a requested page is missing from RAM but its card sits in one of those boxes,
 - Card in **`B1`:** `T1` was too small → slide the wall right (**`p` grows**).
 - Card in **`B2`:** `T2` was too small → slide the wall left (**`p` shrinks**).
 
+### Symbols and variables
+
+- **`c`:** total number of frames in the cache.
+- **`T1` / `T2`:** in-memory compartments — `T1` for pages seen once recently, `T2` for pages seen at least twice.
+- **`B1` / `B2`:** ghost lists holding only the names of pages evicted from `T1` and `T2`, respectively.
+- **`p`:** target size of `T1` (position of the sliding wall, `0 ≤ p ≤ c`).
+- **`x`:** the page requested at the current step.
+
 **Why is the step size `len(B2) / len(B1)`?** Instead of always nudging `p` by `1`, ARC compares the sizes of the two ghost lists. If `B1` is smaller than `B2` (`len(B1) < len(B2)`), a single hit inside the smaller list is a **stronger signal** that `T1` has been starved, so `p` jumps by `len(B2) / len(B1)` (which is `> 1`) instead of `1`, clamped so it never exceeds `c` (`min(..., c)`). A `B2` hit works symmetrically: step `len(B1) / len(B2)` if `len(B2) < len(B1)`, otherwise `1`, floored at `0` (`max(..., 0)`).
 
 On every reference one of four cases happens:

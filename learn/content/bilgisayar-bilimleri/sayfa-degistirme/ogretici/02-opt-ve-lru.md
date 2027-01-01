@@ -14,6 +14,16 @@ Geleceği bilemiyorsak elimizdeki en iyi ipucu geçmiştedir: *az önce kulland�
 - Bir sayfaya **isabet** ettiğimizde, onu "en yeni kullanılan" olarak en öne (sıranın sonuna) taşırız.
 - Bir **hata** olduğunda ve yer gerektiğinde, en uzun süredir hiç dokunulmamış sayfayı (sıranın başındakini) çıkarırız.
 
+### Semboller ve değişkenler
+
+- **`OPT` (`MIN`):** Gelecekte en geç kullanılacak sayfayı çıkaran ideal kural (ölçü).
+- **`LRU`:** En uzun süredir kullanılmayan sayfayı çıkaran kural.
+- **`refs`:** Başvuru dizisi (sırayla istenen sayfalar).
+- **`frames`:** Bellekteki çerçeve sayısı.
+- **`p`:** O adımda istenen sayfa.
+- **`cache`:** Bellekteki sayfaları eskiden yeniye tutan sıralı sözlük (`OrderedDict`).
+- **`faults`:** Toplam sayfa hatası sayısı.
+
 ## Elle takip
 
 Belady dizisinde (`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`) `3` çerçeveyle LRU ve OPT'yi yan yana izleyelim. Özellikle 4. ve 10. adımlarda OPT'nin geleceği görerek kimi koruduğuna dikkat edin:

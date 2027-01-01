@@ -42,6 +42,17 @@ Bellekteki her sayfanın `0` (çok genç) ile `7` (kovulmaya hazır) arasında b
 - **Dost** sayfa **`0` yaşıyla** girer; öteki dost sayfalar bir yaşlanır.
 - Yer gerekince önce `7` yaşlılardan biri atılır; hiç `7` yoksa en yaşlı dost seçilir. *(Bu bölüm kodda hazır.)*
 
+### Semboller ve değişkenler
+
+- **`c`:** Önbellekteki çerçeve sayısı.
+- **`W`:** Geçmiş penceresinin uzunluğu (`8 * c`).
+- **`t` / `t0`:** Şimdiki adım ve sayfanın bir önceki geliş adımı.
+- **`occ`:** Doluluk zaman çizelgesi (`occ[j]`: `j` anında OPT'nin tuttuğu sayfa sayısı).
+- **`start`:** `t0` anının kayan `occ` dizisindeki indeksi (`len(occ) - 1 - (t - t0)`).
+- **`pc` / `pc0`:** Sayfayı şimdi isteyen komut / bir önceki sefer istemiş olan komut.
+- **`counter`:** Komut başına `0..7` güven sayacı (başlangıç `4`; `≥ 4` dost, `< 4` düşman).
+- **`RRIP`:** Satırın yaşı (`0` en genç, `7` ilk kovulacak).
+
 ## OPTgen'i elle takip
 
 `c = 2` çerçeveli küçük bir önbellekte `1, 2, 9, 1, 2, 8, 9, 1` dizisini izleyelim. Komut `1` sıcak `1, 2` sayfalarını, komut `2` ise arada geçen `9, 8` sayfalarını istiyor; tüm sayaçlar **`4`** ile başlıyor. Adım adım ilerlerken özellikle `t = 3, 4` ve `t = 6`'da `occ` çubuklarının nasıl değiştiğine bakın:

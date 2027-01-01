@@ -37,6 +37,19 @@ Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get 
 
 > In math, the harmonic number `H_k` matches the expected cost of classic random Marker. Switching to random at that threshold caps the worst-case damage at `4H_k` no matter how adversarial the predictions are.
 
+### Symbols and variables
+
+- **`k`:** number of frames in the cache.
+- **`H_k`:** harmonic cutoff (`1 + 1/2 + … + 1/k`); once a chain passes it, fall back to random.
+- **`z`:** the page requested at the current step.
+- **`e`:** the victim page chosen for eviction.
+- **`marked` / `unmarked`:** pages used (protected) / not yet used in the current phase.
+- **`stale`:** pages left over from the previous phase (`z not in stale` → clean, `z in stale` → stale).
+- **`pred[q]`:** predicted next arrival time for page `q` (larger = further away).
+- **`c_id`:** identifier of the active domino chain.
+- **`chain_len`:** current length of each chain.
+- **`chain_of`:** dict mapping each evicted page to the chain it represents.
+
 ## Trace a phase and chain by hand
 
 With `k = 3` frames, `H_3 = 1 + 1/2 + 1/3 ≈ 1.83`. First `0, 1, 2` are loaded with bad predictions `0 → 0` (decoy: never returns yet predicted immediate), `1 → 500`, `2 → 400`. Then `3, 1, 2` arrive. Watch the chain length grow `1 → 2` past `H_3 = 1.83` across steps 4–5:

@@ -17,6 +17,15 @@ Corbató, Multics işletim sistemi için bu işi ucuzlatan bir yol anlattı: lis
   - **`1` ise:** "Bu sayfa yakın zamanda kullanılmış, **ikinci bir şans** ver!" Bitini `0` yapar, sayfayı korur ve bir sonraki koltuğa geçer.
   - **`0` ise:** "İkinci şansında da kimse istememiş." O sayfayı çıkarır, yeni sayfayı bit=`1` ile oraya oturtur ve ibreyi bir adım ilerletir.
 
+### Semboller ve değişkenler
+
+- **`frames`:** Çerçeve (koltuk) sayısı.
+- **`slots`:** Her koltukta hangi sayfanın oturduğunu tutan liste (`yer → sayfa`, boşsa `None`).
+- **`bits`:** Her koltuğun kullanım biti (`0` veya `1`).
+- **`hand`:** İbrenin o an baktığı koltuk indeksi (`0`..`frames - 1`).
+- **`where`:** Her sayfanın hangi koltukta olduğunu tutan sözlük (`sayfa → yer`).
+- **`faults`:** Toplam sayfa hatası sayısı.
+
 **Dairesel ilerleme nasıl yazılır?** İbre son koltuktan (`frames - 1`) sonra `0`'a dönmelidir. Bunu tek bir ifadeyle yaparız:
 
 ```python

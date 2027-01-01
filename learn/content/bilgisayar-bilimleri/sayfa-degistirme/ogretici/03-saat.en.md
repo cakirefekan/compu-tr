@@ -18,6 +18,15 @@ Corbató described a cheaper way built for Multics: never reorder a list on a hi
   - **If `1`:** "Used recently — give it a **second chance**!" Clear the bit to `0`, keep the page, and advance the hand.
   - **If `0`:** "Nobody wanted it during its second chance either." Evict it, place the new page there with bit `1`, and advance the hand.
 
+### Symbols and variables
+
+- **`frames`:** number of frames (seats).
+- **`slots`:** list showing which page sits in each seat (`spot → page`, `None` if empty).
+- **`bits`:** use bit for each seat (`0` or `1`).
+- **`hand`:** current seat index the hand points to (`0`..`frames - 1`).
+- **`where`:** dict mapping each loaded page to its seat (`page → spot`).
+- **`faults`:** total page faults.
+
 **How do we advance circularly?** After the last slot (`frames - 1`), the hand wraps back to `0`:
 
 ```python

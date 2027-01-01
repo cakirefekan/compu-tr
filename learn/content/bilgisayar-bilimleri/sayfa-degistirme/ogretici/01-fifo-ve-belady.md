@@ -10,6 +10,15 @@ Bilgisayarın belleği (RAM), **çerçeve** denen eşit boylu kutulara bölünü
 
 Bu öğreticide en basit kuralı yazacaksınız: **FIFO** (*first in, first out* — ilk giren, ilk çıkar). Bir market kasası sırası gibi: en önce gelen en önce çıkar; arada bir kez daha görülüp görülmediğine hiç bakılmaz.
 
+### Semboller ve değişkenler
+
+- **`refs`:** Sırayla istenen sayfa numaralarının listesi (başvuru dizisi).
+- **`frames`:** Bellekteki çerçeve sayısı (aynı anda tutulabilecek en fazla sayfa).
+- **`p`:** O adımda istenen sayfa.
+- **`queue`:** Sayfaların giriş sırasını tutan kuyruk (sol en eski, sağ en yeni).
+- **`inside`:** Şu an bellekte bulunan sayfaların kümesi (hızlı arama için).
+- **`faults`:** Toplam sayfa hatası sayısı.
+
 ## Elle bir kez
 
 Başvuru dizisi `1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5` ve `3` çerçeve olsun. Adım adım ilerlerken `4` geldiğinde `1`'in, `1` geldiğinde `2`'nin nasıl çıktığına bakın:

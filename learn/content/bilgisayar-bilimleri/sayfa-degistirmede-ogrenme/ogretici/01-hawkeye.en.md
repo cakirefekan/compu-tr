@@ -43,6 +43,17 @@ Every cached page carries an age from `0` (youngest) to `7` (ready to go):
 - A **friendly** page enters with age **`0`**, and other friendly pages age by `1`.
 - When full, evict an age-`7` page first; otherwise the oldest friendly one. *(Already written in the code.)*
 
+### Symbols and variables
+
+- **`c`:** number of frames in the cache.
+- **`W`:** length of the history window (`8 * c`).
+- **`t` / `t0`:** current step and the page's previous visit step.
+- **`occ`:** occupancy timeline (`occ[j]`: how many pages OPT kept at step `j`).
+- **`start`:** index of `t0` inside the sliding `occ` window (`len(occ) - 1 - (t - t0)`).
+- **`pc` / `pc0`:** instruction requesting the page now / instruction that requested it last time.
+- **`counter`:** `0..7` confidence counter per instruction (starts at `4`; `≥ 4` friendly, `< 4` averse).
+- **`RRIP`:** line age (`0` youngest, `7` evicted first).
+
 ## Trace OPTgen by hand
 
 On a tiny `c = 2` cache, follow `1, 2, 9, 1, 2, 8, 9, 1`. Instruction `1` requests hot pages `1, 2`; instruction `2` requests passing pages `9, 8`; all counters start at **`4`**. As you step through, watch the `occ` bars grow at `t = 3, 4` and refuse to grow at `t = 6`:

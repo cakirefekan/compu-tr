@@ -22,6 +22,16 @@ The rival is remarkably simple and does not learn: **SIEVE**, by Zhang and colle
   - Evict the **first** page whose bit is `0` (`queue.pop(i)`). Past the right end, wrap back to the left (`0`).
 - **How it differs from Clock:** After evicting, the hand **stays where it is**; because newcomers sit on the right, the hand reaches them quickly and drops one-time pages fast (**quick demotion**). Popular old pages stay put on the left without ever being moved (**lazy promotion**).
 
+### Symbols and variables
+
+- **`c`:** number of frames in the cache.
+- **`queue`:** list holding pages in order (`queue[0]` left/oldest, `queue[-1]` right/newest).
+- **`visited`:** visited bit for each page (`0` or `1`).
+- **`hand`:** current index of the hand (`None` starts at `0` on the next miss).
+- **`i`:** index currently inspected by the hand while scanning for a victim.
+- **`x`:** the page requested at the current step.
+- **`faults`:** total page faults.
+
 ## Trace SIEVE by hand
 
 On a `c = 3` cache, follow `1, 2, 3, 2, 4, 5, 2, 6` (`queue[0]` is left/oldest, `queue[-1]` is right/newest; `→` marks the hand). Watch steps 6 and 8: `2` stays put while newcomer `4` gets evicted right away:

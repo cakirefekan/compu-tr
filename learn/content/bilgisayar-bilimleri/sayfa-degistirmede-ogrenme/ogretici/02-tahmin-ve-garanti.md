@@ -36,6 +36,19 @@ Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` et
 
 > Matematikte `H_k` harmonik sayısı, klasik rastgele Marker'ın beklenen hata sınırının tam karşılığıdır. Bu eşikte rastgeleliğe geçmek, kötü tahminin verdiği zararı her zaman en kötü `4H_k` oranında kilitler.
 
+### Semboller ve değişkenler
+
+- **`k`:** Önbellekteki çerçeve sayısı.
+- **`H_k`:** Harmonik eşik (`1 + 1/2 + … + 1/k`); zincir bunu geçince rastgeleliğe dönülür.
+- **`z`:** O adımda istenen sayfa.
+- **`e`:** Çıkarılmak üzere seçilen kurban sayfa.
+- **`marked` / `unmarked`:** Bu evrede kullanılmış (korunan) / henüz kullanılmamış sayfalar.
+- **`stale`:** Önceki evreden kalan sayfalar (`z not in stale` → temiz, `z in stale` → bayat).
+- **`pred[q]`:** `q` sayfasının bir sonraki geliş zamanı tahmini (büyük = daha uzak).
+- **`c_id`:** Aktif domino zincirinin kimliği.
+- **`chain_len`:** Her zincirin şu anki uzunluğu.
+- **`chain_of`:** Çıkarılan sayfanın hangi zinciri temsil ettiğini tutan sözlük.
+
 ## Evre ve zinciri elle takip
 
 `k = 3` çerçevede `H_3 = 1 + 1/2 + 1/3 ≈ 1,83`. Önce `0, 1, 2` yüklenir; tahminler `0 → 0` (tuzak: bir daha gelmeyecek ama hemen gelecek deniyor), `1 → 500`, `2 → 400`. Ardından `3, 1, 2` gelir. Adım 4 ve 5'te zincirin boyunun nasıl `1 → 2` olup `H_3 = 1,83`'ü aştığına dikkat edin:

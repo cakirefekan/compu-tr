@@ -11,6 +11,15 @@ Computer memory (RAM) is divided into equal-sized slots called **frames**; each 
 
 In this tutorial you will write the simplest rule: **FIFO** (*first in, first out*). Think of a checkout line: whoever arrived first leaves first, regardless of whether they were just used again.
 
+### Symbols and variables
+
+- **`refs`:** list of requested page numbers in order (reference string).
+- **`frames`:** number of memory frames (maximum pages held at once).
+- **`p`:** the page requested at the current step.
+- **`queue`:** queue keeping arrival order (left oldest, right newest).
+- **`inside`:** set of pages currently in memory (for fast membership lookup).
+- **`faults`:** total page faults.
+
 ## Once by hand
 
 Let the reference string be `1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5` with `3` frames. As you step through, watch `1` leave when `4` arrives, and `2` leave when `1` arrives:

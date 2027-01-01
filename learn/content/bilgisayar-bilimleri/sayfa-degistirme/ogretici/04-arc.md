@@ -38,6 +38,14 @@ Bir sayfa istendiğinde RAM'de yoksa ama fişi bu defterlerden birindeyse, ARC "
 - Fiş **`B1`'deyse:** `T1` dar kalmış demektir → duvarı sağa kaydır (**`p` büyür**).
 - Fiş **`B2`'deyse:** `T2` dar kalmış demektir → duvarı sola kaydır (**`p` küçülür**).
 
+### Semboller ve değişkenler
+
+- **`c`:** Önbellekteki toplam çerçeve sayısı.
+- **`T1` / `T2`:** Bellekteki bölmeler — `T1` son dönemde 1 kez görülenler, `T2` en az 2 kez görülenler.
+- **`B1` / `B2`:** Hayalet defterler — sırasıyla `T1` ve `T2`'den çıkarılmış sayfaların yalnız adları.
+- **`p`:** `T1`'in hedef boyu (kayar bölme duvarının konumu, `0 ≤ p ≤ c`).
+- **`x`:** O adımda istenen sayfa.
+
 **Adım boyu neden `len(B2) / len(B1)`?** Her pişmanlıkta `p`'yi `1` değiştirmek yerine ARC iki hayalet defterin boyunu karşılaştırır. `B1` küçülürken `B2` büyümüşse (`len(B1) < len(B2)`), küçük olan `B1`'deki tek bir isabet bile "`T1`'i gerçekten çok kısmışız" anlamına gelen **daha güçlü bir sinyaldir**. Bu yüzden `p` en az `1` değil `len(B2) / len(B1)` kadar büyür (elbette `c`'yi geçmeyecek şekilde `min(..., c)` ile sınırlandırılır). `B2` isabetinde de aynı mantık simetrik çalışır: `len(B2) < len(B1)` ise adım `len(B1) / len(B2)` olur, değilse `1` (`max(..., 0)` ile sıfırın altına inmez).
 
 Her başvuruda dört durumdan biri gerçekleşir:

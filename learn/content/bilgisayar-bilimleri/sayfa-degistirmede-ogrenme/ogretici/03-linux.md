@@ -26,6 +26,17 @@ Linux bunu dahiyane bir fiş sistemiyle çözer:
    Atılan sayfa ileride geri geldiğinde sayacın yeni değeri `R` olsun. Aradaki fark **`R - E`**, *"bu sayfa yokken `R - E` kez çıkarma/terfi yaşandı"* demektir.
    - **Somut örnek:** `active` listesinde `2` sayfa varken sayfa `3` geri geldi ve **`R - E = 2`** çıktı. Yani `3` yokken sadece `2` sayfa kadar hareket oldu → *"Eğer `active`'deki yeri `3`'e vermiş olsaydık, `3` hiç çıkmayacaktı!"* Linux bunu görür ve `3`'ü doğrudan **`active`** listesine alır.
 
+### Semboller ve değişkenler
+
+- **`c`:** Toplam çerçeve sayısı.
+- **`active_max`:** `active` listesinin üst sınırı (varsayılan `c // 2`).
+- **`inactive` / `active`:** Bekleme ve sıcak/etkin listeler (ikisinde de baş en eski, son en yeni).
+- **`age`:** Çıkarma ve `active`'e terfi sayacı (`nonresident_age`; bellek baskısı).
+- **`shadow`:** Gölge defter (`çıkarılan sayfa → çıkarma anındaki age değeri`).
+- **`victim`:** Bellek doluyken çıkarılan sayfa.
+- **`E` / `R`:** Sayfanın çıkarılma anındaki (`E`) ve geri geldiği andaki (`R`) sayaç değerleri.
+- **`R − E`:** Geri dönüş mesafesi (`≤ len(active)` ise doğrudan `active`'e alınır).
+
 ## Elle takip
 
 `c = 4`, `active_max = 2` olan küçük bir önbellekte `1, 2, 1, 2, 3, 4, 5, 3, 4, 5` dizisini izleyelim. Özellikle 8–10. adımlarda `3` ve `5`'in mesafesinin `2 ≤ len(active)` çıktığında nasıl doğrudan `active`'e sıçradığına bakın:

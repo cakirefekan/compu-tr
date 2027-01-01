@@ -33,8 +33,8 @@ Zihninizde şu resmi kurun:
 - **`t`:** Başvuru dizisindeki şimdiki adım numarası (`0, 1, 2, ...`).
 - **`when`:** Geri istenen sayfanın bir danışman tarafından bellekten çıkarıldığı geçmiş adım numarası.
 - **`Δt`:** Sayfanın çıkarıldıktan sonra bellek dışında geçirdiği adım sayısı (`t - when`); ne kadar küçükse çıkarılma kararı o kadar büyük bir hataydı.
-- **`N` (`n`):** Önbelleğin çerçeve sayısı; indirim çarpanı `d` ve pişmanlık defteri boyu (`N // 2`) buna göre ayarlanır.
-- **`d`:** İndirim çarpanı (`0 < d < 1`); `0.005 ** (1 / N)` seçilir ki sayfa `N` adım sonra dönerse pişmanlık puanı `0.005`'e kadar erisin.
+- **`N` (`n`):** Önbelleğin çerçeve sayısı; sönümleme çarpanı `d` ve pişmanlık defteri boyu (`N // 2`) buna göre ayarlanır.
+- **`d`:** Sönümleme (zamanla azalma) çarpanı (`0 < d < 1`): sayfa bellek dışında kaldığı her adımda pişmanlık puanı bu katsayıyla çarpılıp küçülür. `0.005 ** (1 / N)` seçilir ki `N` adım sonra puan `0.005`'e kadar erisin.
 - **`r`:** Pişmanlık ödülü (`r = d ** (t - when)`): sayfa çıkarıldıktan hemen sonra geri istenirse `1`'e yakın, çok geç dönerse `0`'a yakındır.
 - **`lam` (`λ`):** Öğrenme hızı (varsayılan `0.45`) — ağırlıkların tek bir pişmanlığa ne kadar sert tepki vereceğini belirler.
 - **`name`:** Pişmanlık defterinde geri dönen sayfayı yakaladığımız, yani hatalı çıkarma yapan danışmanın adı (`'lru'` veya `'lfu'`).
@@ -75,7 +75,7 @@ lam: 0.45
 
 `lecar()` en üstte duruyor; karşılaştırma için kullanılan `lru()` ve `lfu()` dosyanın en altında. Pişmanlık yakalandığı anda değişkenler hazır: `name` hata yapan danışman, `other` öteki danışman, `when` sayfanın çıkarıldığı an, `t` şu anki adım. Eksik olan üç satır:
 
-1. Geçmişte geçen süre `t - when` ve indirim faktörü `d` ile ödülü (`r`) hesaplayın.
+1. Geçmişte geçen süre `t - when` ve sönümleme çarpanı `d` ile pişmanlık puanını (`r`) hesaplayın.
 2. `w[other]` ağırlığını `math.exp(lam * r)` ile çarpın.
 3. İki ağırlığın (`w['lru']`, `w['lfu']`) toplamı yine `1` olacak biçimde her ikisini toplamlarına bölün.
 
@@ -94,7 +94,7 @@ import random
 
 def lecar(refs, n, lam=0.45, seed=1, trace=None):
     rng = random.Random(seed)                      # rastgele seçim için sabit tohum
-    d = 0.005 ** (1 / n)                           # indirim çarpanı (N adımda 0.005'e iner)
+    d = 0.005 ** (1 / n)                           # sönümleme çarpanı (N adımda 0.005'e iner)
     w = {'lru': 0.5, 'lfu': 0.5}                   # güven ağırlıkları (toplamı hep 1)
     cache = OrderedDict()                          # önbellek: sayfa -> erişim sıklığı
     hist = {'lru': OrderedDict(), 'lfu': OrderedDict()}  # her danışmanın pişmanlık defteri

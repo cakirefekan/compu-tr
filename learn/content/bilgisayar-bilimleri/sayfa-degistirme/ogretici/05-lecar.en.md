@@ -34,8 +34,8 @@ Now the key moment: a requested page misses RAM, but its name is sitting in **`h
 - **`t`:** current step number in the reference string (`0, 1, 2, ...`).
 - **`when`:** past step number at which an advisor evicted the returning page.
 - **`Δt`:** how many steps the page spent outside RAM after eviction (`t - when`); smaller means a much costlier mistake.
-- **`N` (`n`):** cache capacity in frames; controls both the discount factor `d` and each regret notebook's size (`N // 2`).
-- **`d`:** discount factor (`0 < d < 1`), set to `0.005 ** (1 / N)` so a regret fades down to `0.005` after `N` steps.
+- **`N` (`n`):** cache capacity in frames; controls both the decay factor `d` and each regret notebook's size (`N // 2`).
+- **`d`:** decay (discount) factor (`0 < d < 1`): shrinks the regret score on every step the page spends outside RAM. Set to `0.005 ** (1 / N)` so regret fades down to `0.005` after `N` steps.
 - **`r`:** regret reward (`r = d ** (t - when)`): near `1` when the page returns right after eviction, near `0` when it returns much later.
 - **`lam` (`λ`):** learning rate (default `0.45`) — controls how aggressively the weights shift on a single regret.
 - **`name`:** the advisor whose regret notebook caught the returning page (`'lru'` or `'lfu'`), i.e., the one that slipped.
@@ -95,7 +95,7 @@ import random
 
 def lecar(refs, n, lam=0.45, seed=1, trace=None):
     rng = random.Random(seed)                      # fixed seed for reproducible coin flips
-    d = 0.005 ** (1 / n)                           # discount factor (fades to 0.005 over N steps)
+    d = 0.005 ** (1 / n)                           # decay factor (fades to 0.005 over N steps)
     w = {'lru': 0.5, 'lfu': 0.5}                   # trust weights (always sum to 1)
     cache = OrderedDict()                          # cache: page -> access frequency
     hist = {'lru': OrderedDict(), 'lfu': OrderedDict()}  # regret notebook per advisor

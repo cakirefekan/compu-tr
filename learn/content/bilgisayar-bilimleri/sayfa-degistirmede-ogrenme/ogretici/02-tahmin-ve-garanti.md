@@ -39,7 +39,7 @@ Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` et
 ### Semboller ve değişkenler
 
 - **`k`:** Önbellekteki çerçeve sayısı; her evre en fazla `k` farklı sayfa işaretlenene kadar sürer.
-- **`H_k` (`Hk`):** `k`'ıncı harmonik sayı (`1 + 1/2 + … + 1/k`); bir domino zincirinin uzunluğu bunu aşarsa tahmine güven kesilir ve rastgele seçime dönülür.
+- **`H_k` (`Hk`):** `k`'ıncı harmonik sayı (`1 + 1/2 + … + 1/k`; ör. `k = 3` için `1 + 0.5 + 0.33 ≈ 1.83`). Bir domino zinciri bu eşiği aşınca tahmine güven kesilir ve güvenli rastgele seçime dönülür.
 - **`z`:** O adımda programın istediği sayfa numarası.
 - **`e`:** Bellek doluyken çıkarılmak üzere seçilen kurban sayfa (`unmarked` içinden ya tahminle en uzak olan ya da rastgele seçilir).
 - **`marked`:** İçinde bulunduğumuz evrede en az bir kez istenmiş ve bu evre boyunca dokunulmaz (korunan) sayfaların kümesi.
@@ -49,7 +49,7 @@ Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` et
 - **`c_id`:** Şu an takip edilen aktif domino zincirinin kimliği (zinciri ilk başlatan temiz sayfanın adı).
 - **`chain_len`:** Her zincir kimliğinin (`c_id`) şu ana dek kaç adım uzadığını tutan sözlük; `≤ Hk` iken tahmine uyulur, aşınca rastgele seçime geçilir.
 - **`chain_of`:** Çıkarılan her kurban sayfanın (`e`) hangi domino zincirinin halkası olduğunu kaydeden sözlük (`chain_of[e] = c_id`); o sayfa geri dönerse zincir buradan sürer.
-- **`σ`:** Sentetik tahmin hatasının standart sapması (gürültü düzeyi); `σ = 0` kusursuz kâhin, büyük `σ` giderek bozulan tahmin demektir.
+- **`σ`:** Tahminlere eklenen rastgele hata (gürültü) şiddeti. `σ = 0` hiç şaşmayan kâhin demektir; `σ` büyüdükçe tahminler gerçek geliş zamanından daha çok sapar.
 - **`cache`:** Şu an RAM'de tutulan en fazla `k` sayfanın kümesi; yeni bir sayfa gelip bellek dolduğunda buradan bir `unmarked` kurban çıkarılır.
 - **`η`:** Öngörücünün başvuru dizisi boyunca yaptığı toplam tahmin hatası; `η = 0` kusursuz kâhin demektir, büyüdükçe garanti sınırı `4H_k` tavanına yaklaşır.
 

@@ -149,7 +149,7 @@ def arc(refs, c):
 def lecar(refs, n, lam=0.45, seed=1, trace=None):
     """LeCaR(LRU, LFU), Vietri vd. 2018, Algoritma 1 ve 2.
 
-    Makalenin verdiği değerler: öğrenme hızı λ = 0,45, sönümleme çarpanı d = 0,005^(1/N), ağırlıklar başta eşit.
+    Makalenin verdiği değerler: öğrenme hızı λ = 0,45, unutma katsayısı d = 0,005^(1/N), ağırlıklar başta eşit.
     Makalenin açık bıraktığı yerler, bu taslağın seçimi:
     - Geçmiş "önbellek kadar" girdi tutar; taslak her politikanın geçmişini N // 2 ile sınırlar.
     - Algoritma 1'de sayfa geçmişten UPDATEWEIGHT'ten önce silinir; ağırlık hangi geçmişte bulunduğuna göre

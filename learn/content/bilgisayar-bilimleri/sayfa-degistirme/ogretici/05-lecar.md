@@ -33,19 +33,19 @@ Zihninizde şu resmi kurun:
 - **`t`:** Başvuru dizisindeki şimdiki adım numarası (`0, 1, 2, ...`).
 - **`when`:** Geri istenen sayfanın bir danışman tarafından bellekten çıkarıldığı geçmiş adım numarası.
 - **`Δt`:** Sayfanın çıkarıldıktan sonra bellek dışında geçirdiği adım sayısı (`t - when`); ne kadar küçükse çıkarılma kararı o kadar büyük bir hataydı.
-- **`N` (`n`):** Önbelleğin çerçeve sayısı; sönümleme çarpanı `d` ve pişmanlık defteri boyu (`N // 2`) buna göre ayarlanır.
-- **`d`:** Sönümleme (zamanla azalma) çarpanı (`0 < d < 1`): sayfa bellek dışında kaldığı her adımda pişmanlık puanı bu katsayıyla çarpılıp küçülür. `0.005 ** (1 / N)` seçilir ki `N` adım sonra puan `0.005`'e kadar erisin.
-- **`r`:** Pişmanlık ödülü (`r = d ** (t - when)`): sayfa çıkarıldıktan hemen sonra geri istenirse `1`'e yakın, çok geç dönerse `0`'a yakındır.
-- **`lam` (`λ`):** Öğrenme hızı (varsayılan `0.45`) — ağırlıkların tek bir pişmanlığa ne kadar sert tepki vereceğini belirler.
+- **`N` (`n`):** Önbelleğin çerçeve sayısı; unutma katsayısı `d` (tam `N` adım sonra pişmanlığı sıfırlayacak şekilde) ve pişmanlık defteri boyu (`N // 2`) buna göre ayarlanır.
+- **`d`:** Unutma katsayısı (`0` ile `1` arasında bir sayı; ör. `N = 10` için `≈ 0.59`). Sayfa dışarıda kaldığı her adım pişmanlık puanı bir kez daha `d` ile çarpılır (`1` adım: `0.59`, `2` adım: `0.35`, `10` adım: `0.005` — pratikte sıfır). `N` adım sonra tam `%0,5` (`0.005`) kalsın diye `d^N = 0.005` çözülerek `d = 0.005 ** (1 / N)` bulunur.
+- **`r`:** Pişmanlık puanı (`0` ile `1` arası, `r = d ** (t - when)`). Sayfa kovulduktan `1` adım sonra geri istenirse puan yüksek (`≈ 0.59` → büyük hata), `N` adım sonra dönerse neredeyse sıfırdır (`0.005` → önemsiz).
+- **`lam` (`λ`):** Öğrenme hızı (varsayılan `0.45`): tek bir pişmanlıkta ağırlıkların ne kadar sert döneceğini ayarlar — küçükse temkinli ve yavaş, büyükse hızlı ama dalgalı öğrenir.
 - **`name`:** Pişmanlık defterinde geri dönen sayfayı yakaladığımız, yani hatalı çıkarma yapan danışmanın adı (`'lru'` veya `'lfu'`).
 - **`other`:** Hatayı yapmayan rakip danışmanın adı (`name == 'lru'` ise `'lfu'`, tersiyse `'lru'`); güncellemede `w[other]` büyütülür.
 - **`cap`:** Her pişmanlık defterinin (`hist['lru']`, `hist['lfu']`) en fazla tutabileceği kayıt sayısı (`max(1, n // 2)`).
-- **`math.exp(x)`:** `e^x` üstel işlevi. `x = λ·r ≥ 0` olduğundan sonucu her zaman `≥ 1`'dir; pişmanlık büyükse rakip danışmanın ağırlığını güçlü biçimde büyütür.
+- **`math.exp(x)`:** `e^x` üstel işlevi (`e ≈ 2.718`). Burada `x = λ·r ≥ 0` olduğu için sonuç hep `≥ 1` çıkar: `r = 0` iken `1` (değişiklik yok), `r` büyüdükçe rakip danışmanın ağırlığını yumuşakça büyüten bir çarpan üretir.
 
 ### Üç formülün "Neden?"i
 
-1. **Neden `r = d ** (t - when)`?**
-   Sayfa kovulduktan **`1` adım sonra** geri istenirse bu bariz, büyük bir hatadır; **`10` adım sonra** geri istenirse neredeyse önemsizdir. `0 < d < 1` olduğu için `t - when` büyüdükçe `r` hızla küçülür.
+1. **Neden `r = d ** (t - when)` ve `d = 0.005 ** (1 / N)`?**
+   Sayfa kovulduktan **`1` adım sonra** geri istenirse bu bariz, büyük bir hatadır; **`N` adım sonra** (belleğin tamamı kadar süre geçince) geri istenirse neredeyse önemsizdir. `d`, her geçen adımda puanı küçülten **unutma katsayısıdır** (`0 < d < 1`). `N` adım sonra puanın **`0.005`**'e (%0,5 — pratikte sıfır) düşmesini istediğimiz için `d^N = 0.005` denklemini çözeriz ve `d = 0.005 ** (1 / N)` buluruz (`N = 10` için `d ≈ 0.59`: `1` adımda `0.59`, `2` adımda `0.59² ≈ 0.35`, `10` adımda `0.59¹⁰ = 0.005`).
 2. **Neden `w[other] *= math.exp(lam * r)` (pişman olanı değil *ötekini* büyütmek)?**
    İki ağırlığın toplamı `1` olduğuna göre, **rakip danışmanın ağırlığını büyütmek = hata yapan danışmanın ağırlığını küçültmek** demektir. `exp(λ·r)` her zaman `1`'den büyük yumuşak bir çarpandır: `r = 0` ise çarpan `1` (değişiklik yok), `r` büyükse güçlü bir artış olur.
 3. **Neden iki ağırlığı toplamlarına bölüyoruz?**
@@ -75,7 +75,7 @@ lam: 0.45
 
 `lecar()` en üstte duruyor; karşılaştırma için kullanılan `lru()` ve `lfu()` dosyanın en altında. Pişmanlık yakalandığı anda değişkenler hazır: `name` hata yapan danışman, `other` öteki danışman, `when` sayfanın çıkarıldığı an, `t` şu anki adım. Eksik olan üç satır:
 
-1. Geçmişte geçen süre `t - when` ve sönümleme çarpanı `d` ile pişmanlık puanını (`r`) hesaplayın.
+1. Geçmişte geçen süre `t - when` ve unutma katsayısı `d` ile pişmanlık puanını (`r`) hesaplayın.
 2. `w[other]` ağırlığını `math.exp(lam * r)` ile çarpın.
 3. İki ağırlığın (`w['lru']`, `w['lfu']`) toplamı yine `1` olacak biçimde her ikisini toplamlarına bölün.
 
@@ -94,7 +94,7 @@ import random
 
 def lecar(refs, n, lam=0.45, seed=1, trace=None):
     rng = random.Random(seed)                      # rastgele seçim için sabit tohum
-    d = 0.005 ** (1 / n)                           # sönümleme çarpanı (N adımda 0.005'e iner)
+    d = 0.005 ** (1 / n)                           # unutma katsayısı (N adımda 0.005'e düşer)
     w = {'lru': 0.5, 'lfu': 0.5}                   # güven ağırlıkları (toplamı hep 1)
     cache = OrderedDict()                          # önbellek: sayfa -> erişim sıklığı
     hist = {'lru': OrderedDict(), 'lfu': OrderedDict()}  # her danışmanın pişmanlık defteri

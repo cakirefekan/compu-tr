@@ -54,7 +54,7 @@ Every cached page carries an age from `0` (youngest) to `7` (ready to go):
 - **`j`:** loop index walking `range(start, len(occ) - 1)` to test every past step the page would have needed to stay resident.
 - **`pc`:** address of the machine instruction requesting the page **now** (*program counter*); Hawkeye learns by instruction rather than page address.
 - **`pc0`:** address of the instruction that requested the same page **last time** (at `t0`); this is the instruction trained in the predictor once OPTgen decides.
-- **`counter`:** `0..7` saturating confidence counter per instruction `pc` (starts at `4`); `≥ 4` predicts cache-friendly (keep), `< 4` predicts cache-averse (evict soon).
+- **`counter`:** confidence score per instruction `pc`, clamped between `0` and `7` (never drops below `0` or rises above `7`), starting at `4`; `≥ 4` predicts cache-friendly (keep), `< 4` predicts cache-averse (evict soon).
 - **`RRIP`:** *Re-Reference Interval Prediction* — each cache line's `0..7` age (`0` youngest/protected, `7` evicted first).
 
 ## Trace OPTgen by hand

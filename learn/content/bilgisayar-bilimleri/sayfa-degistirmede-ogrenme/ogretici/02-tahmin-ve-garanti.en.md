@@ -40,7 +40,7 @@ Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get 
 ### Symbols and variables
 
 - **`k`:** number of frames in the cache; each phase lasts until at most `k` distinct pages have been marked.
-- **`H_k` (`Hk`):** the `k`-th harmonic number (`1 + 1/2 + … + 1/k`); once a domino chain exceeds it, trust in the predictor is dropped and eviction falls back to random.
+- **`H_k` (`Hk`):** the `k`-th harmonic number (`1 + 1/2 + … + 1/k`; e.g., `1 + 0.5 + 0.33 ≈ 1.83` for `k = 3`). Once a domino chain passes this cutoff, trust in the predictor is dropped and eviction falls back to random.
 - **`z`:** the page number requested by the program on the current step.
 - **`e`:** the victim page chosen for eviction (picked from `unmarked` either as the predicted-furthest page or at random).
 - **`marked`:** set of pages requested at least once in the current phase and protected from eviction for the rest of the phase.
@@ -50,7 +50,7 @@ Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get 
 - **`c_id`:** identifier of the currently active domino chain (named after the clean page that started it).
 - **`chain_len`:** dict tracking how many steps each chain (`c_id`) has grown so far; follow the predictor while `≤ Hk`, fall back to random once past it.
 - **`chain_of`:** dict recording which domino chain each evicted page `e` belongs to (`chain_of[e] = c_id`) so the chain resumes if `e` returns.
-- **`σ`:** standard deviation (noise level) of synthetic prediction error; `σ = 0` is a perfect oracle, while larger `σ` degrades predictions.
+- **`σ`:** strength of the random noise added to predictions. `σ = 0` is an exact oracle; larger `σ` makes predicted arrival times drift further from reality.
 - **`cache`:** set of up to `k` pages currently resident in RAM; when full, an `unmarked` victim is evicted from here.
 - **`η`:** total prediction error accumulated over the reference string; `η = 0` is a perfect oracle, and as `η` grows the guarantee approaches the `4H_k` cap.
 

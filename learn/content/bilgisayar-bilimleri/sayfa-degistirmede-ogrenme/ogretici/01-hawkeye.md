@@ -53,7 +53,7 @@ Bellekteki her sayfanın `0` (çok genç) ile `7` (kovulmaya hazır) arasında b
 - **`j`:** `range(start, len(occ) - 1)` aralığında gezen döngü indeksi; sayfanın bellekte beklemesi gereken her geçmiş adımı tek tek yoklar.
 - **`pc`:** Sayfayı **şu an** isteyen makine komutunun adresi (*program counter*); Hawkeye davranışı sayfa adresine değil komuta göre öğrenir.
 - **`pc0`:** Aynı sayfayı **bir önceki sefer** (`t0` anında) istemiş olan komutun adresi; OPTgen karar verince öngörücüde eğitilen komut budur.
-- **`counter`:** Her komut (`pc`) için `0..7` arası doygunluk güven sayacı (başlangıç `4`); `≥ 4` önbellek dostu (kalıcı), `< 4` önbellek düşmanı (geçici) tahmini verir.
+- **`counter`:** Her komut (`pc`) için `0` ile `7` arasında kilitli kalan (`0`'ın altına inmez, `7`'yi geçmez) güven puanı; `4`'ten başlar. `≥ 4` önbellek dostu (kalıcı), `< 4` önbellek düşmanı (geçici) tahmini verir.
 - **`RRIP`:** *Re-Reference Interval Prediction* — her önbellek satırının `0..7` arası yaşı (`0` en genç/korunan, `7` ilk çıkarılacak kurban).
 
 ## OPTgen'i elle takip

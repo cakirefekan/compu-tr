@@ -34,19 +34,19 @@ Now the key moment: a requested page misses RAM, but its name is sitting in **`h
 - **`t`:** current step number in the reference string (`0, 1, 2, ...`).
 - **`when`:** past step number at which an advisor evicted the returning page.
 - **`Δt`:** how many steps the page spent outside RAM after eviction (`t - when`); smaller means a much costlier mistake.
-- **`N` (`n`):** cache capacity in frames; controls both the decay factor `d` and each regret notebook's size (`N // 2`).
-- **`d`:** decay (discount) factor (`0 < d < 1`): shrinks the regret score on every step the page spends outside RAM. Set to `0.005 ** (1 / N)` so regret fades down to `0.005` after `N` steps.
-- **`r`:** regret reward (`r = d ** (t - when)`): near `1` when the page returns right after eviction, near `0` when it returns much later.
-- **`lam` (`λ`):** learning rate (default `0.45`) — controls how aggressively the weights shift on a single regret.
+- **`N` (`n`):** cache capacity in frames; determines both the forgetting factor `d` (tuned to fade regret to near zero over `N` steps) and each regret notebook's size (`N // 2`).
+- **`d`:** forgetting factor (a number between `0` and `1`; e.g., `≈ 0.59` for `N = 10`). Each step a page stays outside RAM multiplies its regret score by `d` (`1` step: `0.59`, `2` steps: `0.35`, `10` steps: `0.005` — practically zero). Solving `d^N = 0.005` (0.5% left after `N` steps) gives `d = 0.005 ** (1 / N)`.
+- **`r`:** regret score (`0` to `1`, `r = d ** (t - when)`). Returning `1` step after eviction scores high (`≈ 0.59` → major mistake); returning `N` steps later scores near zero (`0.005` → negligible).
+- **`lam` (`λ`):** learning rate (default `0.45`): controls how sharply weights shift on a single regret — small means cautious and steady, large means fast but noisier.
 - **`name`:** the advisor whose regret notebook caught the returning page (`'lru'` or `'lfu'`), i.e., the one that slipped.
 - **`other`:** the rival advisor that did not slip (`'lfu'` if `name == 'lru'`, else `'lru'`); the update boosts `w[other]`.
 - **`cap`:** maximum number of entries held in each regret notebook (`max(1, n // 2)`).
-- **`math.exp(x)`:** exponential function `e^x`. Since `x = λ·r ≥ 0`, its result is always `≥ 1`, boosting the rival advisor's weight more strongly on larger regrets.
+- **`math.exp(x)`:** exponential function `e^x` (`e ≈ 2.718`). Because `x = λ·r ≥ 0`, the result is always `≥ 1`: `1` when `r = 0` (no change), and a smoothly larger multiplier as `r` grows.
 
 ### The "Why?" behind the three formulas
 
-1. **Why `r = d ** (t - when)`?**
-   If a page returns **`1` step** after eviction, that was an obvious blunder; if it returns **`10` steps** later, it barely matters. Because `0 < d < 1`, as `t - when` grows, `r` shrinks rapidly.
+1. **Why `r = d ** (t - when)` and `d = 0.005 ** (1 / N)`?**
+   If a page returns **`1` step** after eviction, that was an obvious blunder; if it returns **`N` steps** later (an entire cache-worth of time), it barely matters. `d` is a **forgetting factor** (`0 < d < 1`) that shrinks the score on every step away. To make the score drop to **`0.005`** (0.5% — practically zero) after `N` steps, we solve `d^N = 0.005` and get `d = 0.005 ** (1 / N)` (for `N = 10`, `d ≈ 0.59`: `1` step gives `0.59`, `2` steps `0.59² ≈ 0.35`, `10` steps `0.59¹⁰ = 0.005`).
 2. **Why `w[other] *= math.exp(lam * r)` (boost the *other* advisor)?**
    Because the two weights must sum to `1`, **raising the rival's weight is the same as lowering the mistaken advisor's weight**. `exp(λ·r)` is a smooth multiplier that is always `≥ 1`: at `r = 0` it is `1` (no change), and for larger `r` it gives a stronger boost.
 3. **Why divide both weights by their sum?**
@@ -76,7 +76,7 @@ A page recalled right after eviction (`Δt = 1`) moves the weights sharply (`0.4
 
 `lecar()` sits right at the top; `lru()` and `lfu()` wait at the bottom for comparison. When a regret is found, these variables are ready: `name` (the advisor that slipped), `other` (its rival), `when` (eviction time), and `t` (current step). Fill in the three lines:
 
-1. Compute the discounted reward `r` from `d` and `t - when`.
+1. Compute the regret score `r` from the forgetting factor `d` and steps away `t - when`.
 2. Multiply `w[other]` by `math.exp(lam * r)`.
 3. Renormalize `w['lru']` and `w['lfu']` by dividing both by their sum so they add up to `1`.
 
@@ -95,7 +95,7 @@ import random
 
 def lecar(refs, n, lam=0.45, seed=1, trace=None):
     rng = random.Random(seed)                      # fixed seed for reproducible coin flips
-    d = 0.005 ** (1 / n)                           # decay factor (fades to 0.005 over N steps)
+    d = 0.005 ** (1 / n)                           # forgetting factor (fades to 0.005 over N steps)
     w = {'lru': 0.5, 'lfu': 0.5}                   # trust weights (always sum to 1)
     cache = OrderedDict()                          # cache: page -> access frequency
     hist = {'lru': OrderedDict(), 'lfu': OrderedDict()}  # regret notebook per advisor

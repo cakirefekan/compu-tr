@@ -45,7 +45,9 @@ why: Tek bir adımda bile önbellek tamamen doluysa (`occ[j] == c`), OPT o sayfa
 
 ### 2. Öngörücü (komut başına `0..7` güven sayacı)
 
-**Önce "komut (`pc`)" nedir?** Bir programdaki her bellek erişimini yapan kod satırının bir kimlik numarası vardır (*program counter*). Örneğin bir döngünün içinde şu iki satırın çalıştığını düşünün:
+**Önce şunu netleştirelim:** "Sayaç eğitmek" bir yapay sinir ağı çalıştırmak *değildir*. Her kod satırının (`pc`) **`0` ile `7` arasında basit bir karne (güven) puanı** vardır ve herkes **`4`** puanla ("şimdilik dost") başlar.
+
+Bir programdaki her bellek erişimini yapan kod satırının bir kimlik numarası vardır (*program counter*):
 
 ```text
 pc = 1:  tablo[i % 6]   → hep aynı 6 sayfayı okur (sık döner)
@@ -54,18 +56,33 @@ pc = 2:  log[i]         → her seferinde yeni bir kayıt okur (tek seferlik)
 
 Gelecekte **`log[999]`** ilk kez istendiğinde bu adresi daha önce hiç görmemişizdir; ama onu **`pc = 2`** satırının istediğini biliriz. Hawkeye bu yüzden **sayfa adresini değil, onu çağıran kod satırının huyunu** öğrenir (SPEC2006'da aynı komutun OPT kararı ortalama **%90,4** oranında tutarlıdır).
 
-Her komut (`pc`) için `0..7` arasında kilitli kalan 3 bitlik bir güven sayacı tutulur ve herkes tam ortada, **`4`** ile başlar:
-
 ```text
   0   1   2   3  |  4   5   6   7
   ─── düşman ─── | ──── dost ────
    (ilk çıkar)      (4: başlangıç)
 ```
 
-**Neden `pc` değil de `pc0` eğitilir?** `x` sayfası tekrar istendiğinde OPTgen'in yargıladığı karar şudur: *"Bu sayfayı **bir önceki gelişinde (`t0`)** bellekte tutmalı mıydık?"* O kararı tetikleyen komut `pc0`'dır (o sayfayı en son getirmiş olan satır):
+**Eğitim gelecek kararı nasıl etkiler? (3 adımlık döngü):**
 
-- **OPT isabeti** → `counter[pc0]` **`+1`** (en çok **`7`**) — *"tutmaya değer sayfa getirmiş."*
-- **OPT ıskası** → `counter[pc0]` **`-1`** (en az **`0`**) — *"gereksiz sayfa getirmiş."*
+```text
+1. İlk geliş:     pc = 2, log[0] getirir              → puan 4 (≥ 4, şimdilik dost)
+2. Geçmiş yargı:  log[0] döner ama sığmaz (OPT ıskası) → puan 4 → 3 (artık düşman!)
+3. Gelecek karar: pc = 2 yeni log[1] getirir          → puan 3 (< 4) → baştan yaş 7 (ilk çıkar)!
+```
+
+Puanın **`0..7` arasında kilitlenmesi** (`min(7, ...)` / `max(0, ...)`) de bu yüzden önemlidir: üst sınır `7` olmasa çok eski başarılar puanı yüzlere şişirirdi; oysa `7`'de kilitlendiği için bir komut huy değiştirince yalnızca 4 ıska (`7 → 6 → 5 → 4 → 3`) onu düşman tarafına çevirmeye yeter.
+
+**Neden `pc` değil de `pc0` eğitilir?** İki farklı satır aynı sayfaya erişirse yargılanan karar "bu sayfayı *önceki* gelişinde RAM'de tutmalı mıydık?" sorusudur:
+
+```text
+t = 2:  pc = 2 satırı X'i RAM'e getirir  (yargılanan karar: "X'i tutalım mı?")
+t = 10: pc = 5 satırı X'i tekrar ister   (karar şimdi belli olur → puan pc0 = 2'ye yazılır!)
+```
+
+**Sayaç tam olarak hangi iki yerde değişir?** (Adım adım izleyicide şaşırmamak için:)
+
+1. **OPTgen (sizin yazacağınız):** Sayfa tekrar döndüğünde `pc0` için **OPT isabeti → `+1`** (en çok `7`), **OPT ıskası → `-1`** (en az `0`).
+2. **Zorunlu çıkarma (RRIP kodunda hazır):** Bellek doluyken hiç `7` yaşlı düşman yoksa mecburen bir *dost* sayfa atılır; onu getiren komutun puanı **`-1`** düşer (*"dost sandık ama yer yetmedi"*).
 
 :::check Hızlı kontrol
 q: `x` sayfası daha önce `pc0 = 2` komutuyla getirilmiş, şimdi `pc = 1` komutuyla tekrar istenmişse OPTgen kararında hangi sayaç eğitilir?
@@ -114,19 +131,19 @@ frames: 2
 
 | t | Sayfa | Komut (PC) | `occ` (adım sonrası) | Karar ve sayaç |
 |---|---|---|---|---|
-| 0 | 1 | 1 | `[0]` | ilk geliş |
-| 1 | 2 | 1 | `[0, 0]` | ilk geliş |
-| 2 | 9 | 2 | `[0, 0, 0]` | ilk geliş |
-| 3 | 1 | 1 | `[1, 1, 1, 0]` | OPT isabeti (`t=0..2` hep `< 2`) → PC 1: `5` |
-| 4 | 2 | 1 | `[1, 2, 2, 1, 0]` | OPT isabeti (`t=1..3` hep `< 2`) → PC 1: `6` |
-| 5 | 8 | 2 | `[1, 2, 2, 1, 0, 0]` | ilk geliş |
-| 6 | 9 | 2 | `[1, 2, 2, 1, 0, 0, 0]` | OPT ıskası (`t=2`'de dolu: `2`) → PC 2: `3` (düşman) |
-| 7 | 1 | 1 | `[1, 2, 2, 2, 1, 1, 1, 0]` | OPT isabeti (`t=3..6` hep `< 2`) → PC 1: `7` |
+| 0 | 1 | 1 | `[0]` | ilk geliş (`PC1: 4, PC2: 4`) |
+| 1 | 2 | 1 | `[0, 0]` | ilk geliş (`PC1: 4, PC2: 4`) |
+| 2 | 9 | 2 | `[0, 0, 0]` | ilk geliş; dost `1` çıkarıldı → `PC1: 4→3` |
+| 3 | 1 | 1 | `[1, 1, 1, 0]` | OPT isabeti (`PC1: 3→4`); dost `2` çıkarıldı → `PC1: 4→3` |
+| 4 | 2 | 1 | `[1, 2, 2, 1, 0]` | OPT isabeti (`PC1: 3→4`); dost `9` çıkarıldı → `PC2: 4→3` (düşman!) |
+| 5 | 8 | 2 | `[1, 2, 2, 1, 0, 0]` | ilk geliş (`8` yaş `7` ile girer); dost `1` çıkarıldı → `PC1: 4→3` |
+| 6 | 9 | 2 | `[1, 2, 2, 1, 0, 0, 0]` | OPT ıskası (`t=2` dolu) → `PC2: 3→2`; yaş `7` olan `8` çıkarıldı (ceza yok) |
+| 7 | 1 | 1 | `[1, 2, 2, 2, 1, 1, 1, 0]` | OPT isabeti (`PC1: 3→4`, dost!); yaş `7` olan `9` çıkarıldı → **`PC1: 4, PC2: 2`** |
 
 İki kritik ana dikkat edin:
 
-- **`t = 3, 4`:** `t0..t-1` aralığındaki doluluklar hep `c = 2`'den küçüktür; OPT o sayfayı tutabilirdi, bu yüzden aralıktaki `occ` değerleri `1` artırılır ve `pc0` sayacı yukarı eğitilir.
-- **`t = 6`:** `9`'un önceki gelişinden bu yana `occ[2] = 2` (ve `occ[1]`) dolmuştur; OPT onu tutamazdı, bu yüzden `occ` değiştirilmez ve `pc0 = 2`'nin sayacı `4`'ün altına (**`3`: düşman**) iner.
+- **`t = 4 → 5`:** `PC 2`'nin puanı zorunlu çıkarmayla **`3`'e (düşman)** iner; bu yüzden `t = 5`'te yeni gelen `8` sayfası baştan **`7` yaşıyla** (ilk çıkarılacak) girer.
+- **`t = 6 → 7`:** `9`'un önceki gelişinden bu yana `occ[2] = 2` (ve `occ[1]`) dolduğu için OPT ıskası gelir (`PC 2: 3→2`). Artık yaş `7` kurbanlar (`8` ve `9`) ceza yazdırmadan çıkarıldığı için `PC 1` yeniden **`4`'e (dost)** toparlanır — sonuç `kontrol.py` ile birebir aynıdır (`{1: 4, 2: 2}`).
 
 ## OPTgen ve eğitimi yazın
 

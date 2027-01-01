@@ -46,7 +46,9 @@ why: If the cache was full at even a single moment (`occ[j] == c`), OPT could no
 
 ### 2. The predictor (`0..7` confidence counter per instruction)
 
-**First, what is an "instruction (`pc`)"?** Every line of code that reads memory has an ID (*program counter*). Picture two lines inside a loop:
+**First, let's demystify it:** "Training the counter" does *not* mean running a neural network. Each line of code (`pc`) simply carries a **`0..7` trust score** starting at **`4`** ("friendly for now").
+
+Every line of code that reads memory has an ID (*program counter*):
 
 ```text
 pc = 1:  table[i % 6]   → keeps hitting the same 6 pages (reusable)
@@ -55,18 +57,33 @@ pc = 2:  log[i]         → reads a fresh page every time (one-time)
 
 When **`log[999]`** arrives for the first time, we have never seen that page address — yet we *do* know instruction **`pc = 2`** fetched it. That is why Hawkeye learns **the habit of the code line, not the page address** (on SPEC2006, loads from the same instruction agree with OPT **90.4%** of the time on average).
 
-Each instruction (`pc`) gets a 3-bit counter clamped to `0..7`, starting right at **`4`**:
-
 ```text
   0   1   2   3  |  4   5   6   7
   ─── averse ─── | ─── friendly ──
   (evict first)     (4: start)
 ```
 
-**Why train `pc0` instead of `pc`?** When `x` returns, OPTgen is grading one past decision: *"Should we have kept this page after its **previous load (`t0`)**?"* The instruction that triggered that load is `pc0`:
+**How training steers future decisions (3-step loop):**
 
-- **OPT hit** → `counter[pc0]` **`+1`** (max **`7`**) — *"fetches pages worth keeping."*
-- **OPT miss** → `counter[pc0]` **`-1`** (min **`0`**) — *"fetches one-time pages."*
+```text
+1. First load:   pc = 2 fetches log[0]                  → score 4 (≥ 4, friendly for now)
+2. Past verdict: log[0] returns, doesn't fit (OPT miss) → score 4 → 3 (now averse!)
+3. Next load:    pc = 2 fetches unseen log[1]           → score 3 (< 4) → enters at age 7 (evict first)!
+```
+
+Clamping the score to **`0..7`** (`min(7, ...)` / `max(0, ...)`) keeps past success from building an insurmountable lead: if a line changes phase, just 4 misses (`7 → 6 → 5 → 4 → 3`) flip it to averse instead of needing hundreds.
+
+**Why train `pc0` instead of `pc`?** If two different lines touch the same page, the decision being graded is "should we have kept it after its *previous* load?":
+
+```text
+t = 2:  line pc = 2 loads X into RAM     (the decision: "should we keep X?")
+t = 10: line pc = 5 requests X again     (verdict arrives → score updates pc0 = 2!)
+```
+
+**The exact two places a counter changes** (so nothing moves mysteriously in the stepper):
+
+1. **OPTgen (what you write):** When a page returns, update `pc0` by **`+1`** (max `7`) on an OPT hit or **`-1`** (min `0`) on an OPT miss.
+2. **Forced eviction (pre-written in RRIP):** When full and no age-`7` averse page exists, a *friendly* page must be evicted; its instruction's counter drops **`-1`** (*"we treated it as friendly, yet ran out of room"*).
 
 :::check Quick check
 q: If page `x` was previously fetched by `pc0 = 2` and is now requested again by `pc = 1`, which counter does OPTgen train?
@@ -115,19 +132,19 @@ frames: 2
 
 | t | Page | Instruction (PC) | `occ` (after step) | Decision and counter |
 |---|---|---|---|---|
-| 0 | 1 | 1 | `[0]` | first seen |
-| 1 | 2 | 1 | `[0, 0]` | first seen |
-| 2 | 9 | 2 | `[0, 0, 0]` | first seen |
-| 3 | 1 | 1 | `[1, 1, 1, 0]` | OPT hit (`t=0..2` all `< 2`) → PC 1: `5` |
-| 4 | 2 | 1 | `[1, 2, 2, 1, 0]` | OPT hit (`t=1..3` all `< 2`) → PC 1: `6` |
-| 5 | 8 | 2 | `[1, 2, 2, 1, 0, 0]` | first seen |
-| 6 | 9 | 2 | `[1, 2, 2, 1, 0, 0, 0]` | OPT miss (full at `t=2`: `2`) → PC 2: `3` (averse) |
-| 7 | 1 | 1 | `[1, 2, 2, 2, 1, 1, 1, 0]` | OPT hit (`t=3..6` all `< 2`) → PC 1: `7` |
+| 0 | 1 | 1 | `[0]` | first seen (`PC1: 4, PC2: 4`) |
+| 1 | 2 | 1 | `[0, 0]` | first seen (`PC1: 4, PC2: 4`) |
+| 2 | 9 | 2 | `[0, 0, 0]` | first seen; friendly `1` evicted → `PC1: 4→3` |
+| 3 | 1 | 1 | `[1, 1, 1, 0]` | OPT hit (`PC1: 3→4`); friendly `2` evicted → `PC1: 4→3` |
+| 4 | 2 | 1 | `[1, 2, 2, 1, 0]` | OPT hit (`PC1: 3→4`); friendly `9` evicted → `PC2: 4→3` (averse!) |
+| 5 | 8 | 2 | `[1, 2, 2, 1, 0, 0]` | first seen (`8` enters at age `7`); friendly `1` evicted → `PC1: 4→3` |
+| 6 | 9 | 2 | `[1, 2, 2, 1, 0, 0, 0]` | OPT miss (`t=2` full) → `PC2: 3→2`; age-`7` `8` evicted (no penalty) |
+| 7 | 1 | 1 | `[1, 2, 2, 2, 1, 1, 1, 0]` | OPT hit (`PC1: 3→4`, friendly!); age-`7` `9` evicted → **`PC1: 4, PC2: 2`** |
 
 Watch two moments:
 
-- **`t = 3, 4`:** Every slot in `t0..t-1` is below `c = 2`; OPT could have kept the page, so `occ` is incremented across the interval and `pc0` is trained up.
-- **`t = 6`:** Since `9`'s previous use, `occ[2] = 2` (and `occ[1]`) is already full; OPT could not have kept `9`, so `occ` stays put and `pc0 = 2`'s counter drops below `4` (**`3`: averse**).
+- **`t = 4 → 5`:** A forced eviction drops `PC 2` to **`3` (averse)**, so brand-new page `8` enters directly with age **`7`** (evict first).
+- **`t = 6 → 7`:** Because `occ[2] = 2` (and `occ[1]`) is full, `9` records an OPT miss (`PC 2: 3→2`). Now that age-`7` victims (`8`, `9`) leave with zero penalty, `PC 1` recovers to **`4` (friendly)** — matching `kontrol.py` (`{1: 4, 2: 2}`).
 
 ## Write OPTgen and the training
 

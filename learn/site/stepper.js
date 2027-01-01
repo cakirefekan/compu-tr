@@ -13,6 +13,7 @@
     delay: "Delay in history (Δt)", reward: "Reward", factor: "Factor",
     regretted: "Regretted rule", other: "Other rule",
     friendly: "friendly", averse: "averse", optHit: "OPT HIT", optMiss: "OPT MISS", first: "first seen",
+    optDelta: "OPT", evictPen: "friendly evicted",
     clean: "clean", stale: "stale", marked: "marked", unmarked: "unmarked",
     chain: "chain len", predMode: "prediction", randMode: "random fallback",
     demoted: "demoted", promoted: "promoted", refaultHit: "refault ≤ active → active", refaultMiss: "refault > active → inactive",
@@ -56,6 +57,7 @@
     delay: "Geçmişte geçen süre (Δt)", reward: "Ödül", factor: "Çarpan",
     regretted: "Pişman olunan", other: "Öteki kural",
     friendly: "dost", averse: "düşman", optHit: "OPT İSABET", optMiss: "OPT ISKA", first: "ilk geliş",
+    optDelta: "OPT", evictPen: "dost çıkarıldı",
     clean: "temiz", stale: "bayat", marked: "işaretli", unmarked: "işaretsiz",
     chain: "zincir boyu", predMode: "tahmin", randMode: "rastgele",
     demoted: "inactive'e indi", promoted: "active'e geçti", refaultHit: "R−E ≤ active → active", refaultMiss: "R−E > active → inactive",
@@ -202,21 +204,25 @@
   }
 
   function traceHawkeye(refs, pcs, c) {
-    var occ = [], last = {}, counter = {}, cache = [], faults = 0, steps = [];
+    var occ = [], last = {}, counter = {}, cache = [], faults = 0, steps = [], seenPcs = [];
     for (var t = 0; t < refs.length; t++) {
       var x = refs[t], pc = pcs[t];
+      if (seenPcs.indexOf(pc) < 0) seenPcs.push(pc);
       occ.push(0);
-      var status = "first", t0 = null, pc0 = null;
+      var status = "first", t0 = null, pc0 = null, changes = [];
       if (Object.prototype.hasOwnProperty.call(last, x)) {
         t0 = last[x][0]; pc0 = last[x][1];
         var ok = true;
         for (var j = t0; j < t; j++) if (occ[j] >= c) { ok = false; break; }
+        var oldVal = counter[pc0] !== undefined ? counter[pc0] : 4;
         if (ok) {
           for (var k = t0; k < t; k++) occ[k]++;
-          counter[pc0] = Math.min(7, (counter[pc0] !== undefined ? counter[pc0] : 4) + 1);
+          counter[pc0] = Math.min(7, oldVal + 1);
+          changes.push(T.optDelta + " +1: PC " + pc0 + " (" + oldVal + "→" + counter[pc0] + ")");
           status = "hit";
         } else {
-          counter[pc0] = Math.max(0, (counter[pc0] !== undefined ? counter[pc0] : 4) - 1);
+          counter[pc0] = Math.max(0, oldVal - 1);
+          changes.push(T.optDelta + " −1: PC " + pc0 + " (" + oldVal + "→" + counter[pc0] + ")");
           status = "miss";
         }
       }
@@ -236,7 +242,9 @@
             vi = 0;
             for (var m3 = 1; m3 < cache.length; m3++) if (cache[m3].rrip > cache[vi].rrip) vi = m3;
             var vpc = cache[vi].pc;
-            counter[vpc] = Math.max(0, (counter[vpc] !== undefined ? counter[vpc] : 4) - 1);
+            var oldV = counter[vpc] !== undefined ? counter[vpc] : 4;
+            counter[vpc] = Math.max(0, oldV - 1);
+            changes.push(T.evictPen + " " + cache[vi].page + ": PC " + vpc + " (" + oldV + "→" + counter[vpc] + ")");
           }
           evicted = cache.splice(vi, 1)[0].page;
         }
@@ -247,7 +255,7 @@
       }
       steps.push({
         t: t, ref: x, pc: pc, pc0: pc0, t0: t0, status: status, hit: status === "hit",
-        occ: occ.slice(), counter: Object.assign({}, counter),
+        occ: occ.slice(), counter: Object.assign({}, counter), seenPcs: seenPcs.slice().sort(), changes: changes,
         cache: cache.map(function (it) { return { page: it.page, rrip: it.rrip, pc: it.pc }; }),
         cacheHit: cacheHit, evicted: evicted, friendly: friendly, faults: faults
       });
@@ -1116,8 +1124,9 @@
         leg.appendChild(legItem("sw-full", T.occFull));
         stage.appendChild(leg);
         var cRow = el("div", "st-row");
-        Object.keys(s.counter).sort().forEach(function (k) {
-          var val = s.counter[k];
+        var pcList = s.seenPcs && s.seenPcs.length ? s.seenPcs : Object.keys(s.counter).sort();
+        pcList.forEach(function (k) {
+          var val = s.counter[k] !== undefined ? s.counter[k] : 4;
           cRow.appendChild(slot("PC " + k + ": " + val + "/7 (" + (val >= 4 ? T.friendly : T.averse) + ")", { cls: val >= 4 ? "hit" : "" }));
         });
         if (cRow.children.length) stage.appendChild(cRow);
@@ -1130,7 +1139,8 @@
           return sl;
         })));
         var pill = s.status === "hit" ? T.optHit : s.status === "miss" ? T.optMiss : T.first;
-        setNote(s.status === "hit" ? "hit" : "fault", pill, "t=" + s.t + " · x=" + s.ref + (s.pc0 !== null ? " · pc0=" + s.pc0 : "") + (s.evicted !== null ? " · " + T.evicted + ": " + s.evicted : ""));
+        var hDetail = "t=" + s.t + " · x=" + s.ref + (s.pc0 !== null ? " · pc0=" + s.pc0 : "") + (s.evicted !== null ? " · " + T.evicted + ": " + s.evicted : "") + (s.changes && s.changes.length ? " · " + s.changes.join(" · ") : "");
+        setNote(s.status === "hit" ? "hit" : "fault", pill, hDetail);
       } else if (algo === "marker") {
         metaEl.textContent = "H_" + frames + "≈" + data.Hk.toFixed(2) + " · " + s.faults + " " + T.faults;
         stage.appendChild(box("Cache (" + frames + ")", T.marked + ": " + s.marked.length, s.cache.map(function (q) {

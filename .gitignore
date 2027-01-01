@@ -5,3 +5,5 @@ node_modules/
 public/sw-manifest.json
 # Pyodide's packages: scripts/fetch-pyodide.py fetches them at deploy (scripts/build-site.py)
 public/runtime/vendor/pyodide/packages/
+.claude/
+__pycache__/

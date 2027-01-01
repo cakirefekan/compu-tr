@@ -18,11 +18,13 @@ Instead of trying to see into the future, Hawkeye builds a **hindsight answer ke
 
 For a `c`-frame cache, Hawkeye keeps a history timeline `8` times the cache size: **`occ`**. Picture it as a **cinema seat-reservation log**:
 
-- `occ[j]` counts how many pages OPT has already committed to keeping at past step **`j`** (between `0` and `c`).
-- Each new time step appends `0` to `occ` (if the window exceeds `W = 8 * c`, the oldest entry drops off the left).
+- `occ[j]` counts how many pages OPT has already committed to keeping at past step **`j`** (between `0` and `c`). **Note:** `0` does *not* mean "RAM was empty" — it means "no returning page has claimed a seat there yet."
+- Each new time step appends `0` to `occ` (if the window exceeds `W = 8 * c`, the oldest entry drops off the left; `8×c` is a practical hardware choice giving ~99% OPTgen accuracy, not a hard math limit).
 - When page `x` **returns** (previous visit `t0`, current step `t`), we inspect every moment from `t0` to `t - 1`:
   - **If the cache was never full** (every slot `< c`): OPT could have kept `x` the whole time! That is an **OPT hit**. We add `1` to every `occ[j]` in `t0..t-1` (reserving that seat for `x`).
   - **If at least one moment was already full** (`occ[j] == c`): OPT could not have kept `x`! That is an **OPT miss**; we leave `occ` untouched.
+
+*(Because faster-returning pages reach `t` earlier and claim seats first, latecomers automatically miss — reproducing the exact Optimal rule.)*
 
 **What is `start = len(occ) - 1 - (t - t0)`?** Because old entries drop off the left, past step `t0` is no longer at `occ[t0]`; we count backward from the rightmost slot (now). Suppose it is **`t = 10`** and `occ` holds the last **`5`** steps (`len(occ) = 5`):
 
@@ -44,12 +46,27 @@ why: If the cache was full at even a single moment (`occ[j] == c`), OPT could no
 
 ### 2. The predictor (`0..7` confidence counter per instruction)
 
-Instructions in a tight loop tend to fetch reusable pages, while streaming instructions fetch one-time pages (on SPEC2006, loads from the same instruction agree with OPT **90.4%** of the time on average). So Hawkeye keeps a `0..7` counter per **instruction (`pc`)**, starting at **`4`**:
+**First, what is an "instruction (`pc`)"?** Every line of code that reads memory has an ID (*program counter*). Picture two lines inside a loop:
 
-- **`4, 5, 6, 7` → friendly:** worth keeping in cache.
-- **`0, 1, 2, 3` → averse:** evict at the first chance.
+```text
+pc = 1:  table[i % 6]   → keeps hitting the same 6 pages (reusable)
+pc = 2:  log[i]         → reads a fresh page every time (one-time)
+```
 
-When `x` returns, we reward or penalize **`pc0`** (the instruction that last requested it): OPT hit `+1` (capped at `7`), OPT miss `-1` (floored at `0`).
+When **`log[999]`** arrives for the first time, we have never seen that page address — yet we *do* know instruction **`pc = 2`** fetched it. That is why Hawkeye learns **the habit of the code line, not the page address** (on SPEC2006, loads from the same instruction agree with OPT **90.4%** of the time on average).
+
+Each instruction (`pc`) gets a 3-bit counter clamped to `0..7`, starting right at **`4`**:
+
+```text
+  0   1   2   3  |  4   5   6   7
+  ─── averse ─── | ─── friendly ──
+  (evict first)     (4: start)
+```
+
+**Why train `pc0` instead of `pc`?** When `x` returns, OPTgen is grading one past decision: *"Should we have kept this page after its **previous load (`t0`)**?"* The instruction that triggered that load is `pc0`:
+
+- **OPT hit** → `counter[pc0]` **`+1`** (max **`7`**) — *"fetches pages worth keeping."*
+- **OPT miss** → `counter[pc0]` **`-1`** (min **`0`**) — *"fetches one-time pages."*
 
 :::check Quick check
 q: If page `x` was previously fetched by `pc0 = 2` and is now requested again by `pc = 1`, which counter does OPTgen train?
@@ -61,11 +78,16 @@ why: OPTgen evaluates whether we should have kept the page after its *previous* 
 
 ### 3. Placement and eviction (RRIP, ages `0..7`)
 
-Every cached page carries an age from `0` (youngest) to `7` (ready to go):
+Every cached page carries an age from `0` (young/protected) to `7` (ready to go):
+
+```text
+  0  1  2  3  4  5  6  |  7
+  ── friendly (keep) ─ | averse (evict first)
+```
 
 - An **averse** page enters with age **`7`** → evicted first.
-- A **friendly** page enters with age **`0`**, and other friendly pages age by `1` (capped at **`6`** so `7` stays reserved for averse pages).
-- When full, evict an age-`7` page first; if none exists, evict the oldest friendly page and decrement its instruction's counter by `1`. *(Already written in the code.)*
+- A **friendly** page enters with age **`0`**, and other friendly pages age by `1` (capped at **`6`** so friendly pages never mix with averse `7`s).
+- When full, evict an age-`7` page first; if none exists, evict the oldest friendly page and decrement its instruction's counter by `1` (*"our prediction was off"*). *(Already written in the code.)*
 
 ### Symbols and variables
 

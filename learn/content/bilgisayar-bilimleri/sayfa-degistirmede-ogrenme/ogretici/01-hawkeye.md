@@ -17,11 +17,13 @@ Yani Hawkeye geleceği tahmin etmeye çalışmak yerine, **geçmişe bakarak bir
 
 `c` çerçeveli bir önbellekte, Hawkeye geçmişte önbelleğin `8` katı uzunluğunda bir zaman şeridi tutar: **`occ`**. Bu diziyi bir **sinema salonu rezervasyon defteri** gibi düşünün:
 
-- `occ[j]`, geçmişteki **`j` anında** OPT'nin tutmaya söz verdiği sayfa sayısını tutar (`0` ile `c` arasında).
-- Yeni bir zaman adımı geldiğinde `occ`'nin sonuna `0` eklenir (pencere `W = 8 * c`'yi aşarsa en eski kayıt soldan silinir).
+- `occ[j]`, geçmişteki **`j` anında** OPT'nin tutmaya söz verdiği sayfa sayısını tutar (`0` ile `c` arasında). **Dikkat:** `0` yazması "o an RAM boştu" demek *değildir*; "henüz geri döndüğünü gördüğümüz hiçbir sayfaya koltuk sözü vermedik" demektir.
+- Yeni bir zaman adımı geldiğinde `occ`'nin sonuna `0` eklenir (pencere `W = 8 * c`'yi aşarsa en eski kayıt soldan silinir; `8×c` sabit bir kural değil, donanımda az yerle %99 doğruluk veren pratik bir seçimdir).
 - Şimdi bir `x` sayfası **tekrar istendiğinde** (önceki gelişi `t0`, şimdiki an `t`), `t0` ile `t - 1` arasındaki her ana bakarız:
   - **Hiçbir anda salon dolmamışsa** (hepsi `< c`): OPT `x`'i o süre boyunca bellekte tutabilirdi! Bu bir **OPT isabeti**dir. `t0..t-1` aralığındaki her `occ[j]` değerini `1` artırırız (artık o koltuk `x` için ayrılmıştır).
   - **En az bir anda salon zaten doluysa** (`occ[j] == c`): OPT `x`'i tutamazdı! Bu bir **OPT ıskası**dır; `occ`'ye dokunmayız.
+
+*(Daha çabuk geri dönen sayfalar `t` anına önce ulaşıp koltukları ilk kaptığı için, en geç dönenler kendiliğinden ıska alır — bu da birebir Optimal kuralıdır.)*
 
 **`start = len(occ) - 1 - (t - t0)` ne demek?** Eski kayıtlar soldan silindiği için `t0` anı artık `occ[t0]` konumunda değildir; onu en sağdan (şimdiki andan) geri sayarak buluruz. Şu an **`t = 10`** ve `occ`'de son **`5`** adım (`len(occ) = 5`) var diyelim:
 
@@ -43,12 +45,27 @@ why: Tek bir adımda bile önbellek tamamen doluysa (`occ[j] == c`), OPT o sayfa
 
 ### 2. Öngörücü (komut başına `0..7` güven sayacı)
 
-Aynı döngüdeki komutlar genellikle tekrar eden sayfalar, tarama yapan komutlar ise tek seferlik sayfalar getirir (SPEC2006'da aynı komutun OPT kararı ortalama **%90,4** oranında tutarlıdır). Hawkeye bu yüzden her **komut (`pc`)** için `0..7` arası bir sayaç tutar; herkes **`4`** ile (nötr sınırda) başlar:
+**Önce "komut (`pc`)" nedir?** Bir programdaki her bellek erişimini yapan kod satırının bir kimlik numarası vardır (*program counter*). Örneğin bir döngünün içinde şu iki satırın çalıştığını düşünün:
 
-- **`4, 5, 6, 7` → dost (*friendly*):** Bu komutun sayfalarını saklamaya değer.
-- **`0, 1, 2, 3` → düşman (*averse*):** Bu komutun sayfalarını ilk fırsatta at.
+```text
+pc = 1:  tablo[i % 6]   → hep aynı 6 sayfayı okur (sık döner)
+pc = 2:  log[i]         → her seferinde yeni bir kayıt okur (tek seferlik)
+```
 
-`x` yeniden kullanıldığında ödülü ya da cezayı **`pc0`'a** (o sayfayı en son getirmiş olan komuta) yazarız: OPT isabeti `+1` (en çok `7`), OPT ıskası `-1` (en az `0`).
+Gelecekte **`log[999]`** ilk kez istendiğinde bu adresi daha önce hiç görmemişizdir; ama onu **`pc = 2`** satırının istediğini biliriz. Hawkeye bu yüzden **sayfa adresini değil, onu çağıran kod satırının huyunu** öğrenir (SPEC2006'da aynı komutun OPT kararı ortalama **%90,4** oranında tutarlıdır).
+
+Her komut (`pc`) için `0..7` arasında kilitli kalan 3 bitlik bir güven sayacı tutulur ve herkes tam ortada, **`4`** ile başlar:
+
+```text
+  0   1   2   3  |  4   5   6   7
+  ─── düşman ─── | ──── dost ────
+   (ilk çıkar)      (4: başlangıç)
+```
+
+**Neden `pc` değil de `pc0` eğitilir?** `x` sayfası tekrar istendiğinde OPTgen'in yargıladığı karar şudur: *"Bu sayfayı **bir önceki gelişinde (`t0`)** bellekte tutmalı mıydık?"* O kararı tetikleyen komut `pc0`'dır (o sayfayı en son getirmiş olan satır):
+
+- **OPT isabeti** → `counter[pc0]` **`+1`** (en çok **`7`**) — *"tutmaya değer sayfa getirmiş."*
+- **OPT ıskası** → `counter[pc0]` **`-1`** (en az **`0`**) — *"gereksiz sayfa getirmiş."*
 
 :::check Hızlı kontrol
 q: `x` sayfası daha önce `pc0 = 2` komutuyla getirilmiş, şimdi `pc = 1` komutuyla tekrar istenmişse OPTgen kararında hangi sayaç eğitilir?
@@ -60,11 +77,16 @@ why: OPTgen'in yargıladığı karar "o sayfayı *önceki* gelişinde bellekte t
 
 ### 3. Yerleştirme ve çıkarma (RRIP, `0..7` yaş)
 
-Bellekteki her sayfanın `0` (çok genç) ile `7` (kovulmaya hazır) arasında bir yaşı vardır:
+Bellekteki her sayfanın `0` (yeni/korunan) ile `7` (kovulmaya hazır) arasında bir yaşı vardır:
 
-- **Düşman** sayfa **`7` yaşıyla** girer → ilk kurban olur.
-- **Dost** sayfa **`0` yaşıyla** girer; öteki dost sayfalar bir yaşlanır (en çok **`6`**'ya kadar — `7` yalnız düşmanlara ayrılır).
-- Yer gerekince önce `7` yaşlılardan biri atılır; hiç `7` yoksa en yaşlı dost seçilir ve onu getiren komutun sayacı `-1` azaltılır. *(Bu bölüm kodda hazır.)*
+```text
+  0  1  2  3  4  5  6  |  7
+  ──── dost (kalıcı) ─ | düşman (ilk kurban)
+```
+
+- **Düşman** sayfa **`7` yaşıyla** girer → yer gerekince ilk o atılır.
+- **Dost** sayfa **`0` yaşıyla** girer; öteki dost sayfalar bir yaşlanır, ama en çok **`6`**'ya kadar (böylece dostlar asla düşmanların `7` yaşıyla karışmaz).
+- Yer gerekince önce `7` yaşlılardan biri atılır; hiç `7` yoksa en yaşlı dost seçilir ve *"tahminimiz yanılmış"* diye onu getiren komutun sayacı `-1` azaltılır. *(Bu bölüm kodda hazır.)*
 
 ### Semboller ve değişkenler
 

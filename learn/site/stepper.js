@@ -20,6 +20,8 @@
     caseNames: { I: "Case I (hit → T2)", II: "Case II (B1 → p↑)", III: "Case III (B2 → p↓)", IV: "Case IV (new → T1)" },
     fifoNames: { fifo: "FIFO", opt: "OPT", lru: "LRU" },
     emptyQueue: "empty",
+    occFree: "< c (fits)", occIn: "[t0..t-1] checked", occFull: "= c (full)",
+    predShort: "pred",
     stepOf: function (i, n) { return i + " / " + n; },
     frameBtn: function (c) { return c + " frames"; },
   } : {
@@ -37,6 +39,8 @@
     caseNames: { I: "Durum I (isabet → T2)", II: "Durum II (B1 → p↑)", III: "Durum III (B2 → p↓)", IV: "Durum IV (yeni → T1)" },
     fifoNames: { fifo: "FIFO", opt: "OPT", lru: "LRU" },
     emptyQueue: "boş",
+    occFree: "< c (sığar)", occIn: "[t0..t-1] aralık", occFull: "= c (dolu)",
+    predShort: "tahmin",
     stepOf: function (i, n) { return i + " / " + n; },
     frameBtn: function (c) { return c + " çerçeve"; },
   };
@@ -209,7 +213,8 @@
       }
       steps.push({
         ref: z, hit: hit, kind: kind, mode: mode, evicted: ev, clen: cl, Hk: Hk, faults: faults,
-        cache: Array.from(cache).sort(), marked: Array.from(marked).sort(), unmarked: unmarked
+        cache: Array.from(cache).sort(), marked: Array.from(marked).sort(), unmarked: unmarked,
+        preds: Object.assign({}, pred)
       });
     }
     return { steps: steps, faults: faults, Hk: Hk };
@@ -463,8 +468,8 @@
         ch.classList.toggle("cur", i === idx);
         ch.classList.toggle("past", i < idx);
         var st = data.steps[i];
-        ch.classList.toggle("hit", !!st.hit);
-        ch.classList.toggle("fault", !st.hit);
+        ch.classList.toggle("hit", i <= idx && !!st.hit);
+        ch.classList.toggle("fault", i <= idx && !st.hit);
       });
       stage.textContent = "";
 
@@ -502,13 +507,30 @@
       } else if (algo === "hawkeye") {
         metaEl.textContent = "PC " + s.pc + " · c=" + frames;
         var occ = el("div", "st-occ");
+        occ.appendChild(el("span", "st-occ-cap", "c = " + frames));
         s.occ.forEach(function (v, j) {
-          var col = el("div", "st-occ-col"), br = el("div", "st-occ-bar" + (v >= frames ? " full" : (s.t0 !== null && j >= s.t0 && j < s.t ? " in" : "")));
+          var isFull = v >= frames;
+          var isIn = !isFull && s.t0 !== null && j >= s.t0 && j < s.t;
+          var col = el("div", "st-occ-col"), br = el("div", "st-occ-bar" + (isFull ? " full" : (isIn ? " in" : "")));
+          col.title = "t=" + j + ": occ=" + v;
           br.style.height = Math.round(100 * Math.min(v, frames) / frames) + "%";
-          col.appendChild(br); col.appendChild(el("div", "st-occ-lbl", String(v)));
+          col.appendChild(el("div", "st-occ-val", String(v)));
+          col.appendChild(br);
+          col.appendChild(el("div", "st-occ-lbl", "t" + j));
           occ.appendChild(col);
         });
         stage.appendChild(occ);
+        var leg = el("div", "st-legend");
+        function legItem(cls, txt) {
+          var sp = el("span", "st-leg-item");
+          sp.appendChild(el("i", "st-sw " + cls));
+          sp.appendChild(document.createTextNode(txt));
+          return sp;
+        }
+        leg.appendChild(legItem("sw-free", T.occFree));
+        leg.appendChild(legItem("sw-in", T.occIn));
+        leg.appendChild(legItem("sw-full", T.occFull));
+        stage.appendChild(leg);
         var cRow = el("div", "st-row");
         Object.keys(s.counter).sort().forEach(function (k) {
           var val = s.counter[k];
@@ -520,7 +542,8 @@
       } else if (algo === "marker") {
         metaEl.textContent = "H_" + frames + "≈" + data.Hk.toFixed(2) + " · " + s.faults + " " + T.faults;
         stage.appendChild(box("Cache (" + frames + ")", T.marked + ": " + s.marked.length, s.cache.map(function (q) {
-          return slot(q, { cls: s.marked.indexOf(q) >= 0 ? "marked" : "" });
+          var pval = s.preds && s.preds[q] !== undefined ? " (" + T.predShort + "=" + s.preds[q] + ")" : "";
+          return slot(q + pval, { cls: s.marked.indexOf(q) >= 0 ? "marked" : "" });
         })));
         var mp = s.hit ? T.hit : s.kind === "cold" ? T.cold : (s.kind === "clean" ? T.clean : T.stale);
         var md = s.mode ? (T.chain + ": " + s.clen + " · " + (s.mode === "pred" ? T.predMode : T.randMode) + " · " + T.evicted + ": " + s.evicted) : "x = " + s.ref;

@@ -39,8 +39,8 @@ Aynı döngüdeki komutlar genellikle tekrar eden sayfalar, tarama yapan komutla
 Bellekteki her sayfanın `0` (çok genç) ile `7` (kovulmaya hazır) arasında bir yaşı vardır:
 
 - **Düşman** sayfa **`7` yaşıyla** girer → ilk kurban olur.
-- **Dost** sayfa **`0` yaşıyla** girer; öteki dost sayfalar bir yaşlanır.
-- Yer gerekince önce `7` yaşlılardan biri atılır; hiç `7` yoksa en yaşlı dost seçilir. *(Bu bölüm kodda hazır.)*
+- **Dost** sayfa **`0` yaşıyla** girer; öteki dost sayfalar bir yaşlanır (en çok **`6`**'ya kadar — `7` yalnız düşmanlara ayrılır).
+- Yer gerekince önce `7` yaşlılardan biri atılır; hiç `7` yoksa en yaşlı dost seçilir ve onu getiren komutun sayacı `-1` azaltılır. *(Bu bölüm kodda hazır.)*
 
 ### Semboller ve değişkenler
 

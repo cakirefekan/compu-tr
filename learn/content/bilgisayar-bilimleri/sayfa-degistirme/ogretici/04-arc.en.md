@@ -98,15 +98,15 @@ Watch three moments:
 
 `arc()` sits right at the top. `replace(x)` (choosing a victim and moving its name to a ghost list) and Case IV (inserting a brand new page) are already written; `lru()` and `opt()` wait at the bottom for comparison. Fill in the three core rules:
 
-- **Case I (`x in T1 or x in T2`):** remove the page from whichever list holds it (`.pop(x)`) and place it at the newest end of `T2` (`T2[x] = True`).
-- **Case II (`x in B1`):** `T1` was too short, so `p` grows. Step is `1` if `len(B1) >= len(B2)`, otherwise `len(B2) / len(B1)`; raise `p` capped at `c` (`min(..., c)`).
-- **Case III (`x in B2`):** `T2` was too short, so `p` shrinks. Step is `1` if `len(B2) >= len(B1)`, otherwise `len(B1) / len(B2)`; lower `p` floored at `0` (`max(..., 0)`).
+1. **Case I (`x in T1 or x in T2`):** remove the page from whichever list holds it (`.pop(x)`) and place it at the newest end of `T2` (`T2[x] = True`).
+2. **Case II (`x in B1`):** `T1` was too short, so `p` grows. Step is `1` if `len(B1) >= len(B2)`, otherwise `len(B2) / len(B1)`; raise `p` capped at `c` (`min(..., c)`).
+3. **Case III (`x in B2`):** `T2` was too short, so `p` shrinks. Step is `1` if `len(B2) >= len(B1)`, otherwise `len(B1) / len(B2)`; lower `p` floored at `0` (`max(..., 0)`).
 
 The workload has three parts (`c = 6` frames):
 
-1. A hot set of four pages (`1–4`) is read three times and settles in `T2`.
-2. Two different six-page loops (`20–25` and `30–35`) are read three times each; they hit `B1` and push `p` up.
-3. A new four-page hot set (`40–43`) alternates with five scans of ten new pages each; during the scans, `B2` hits pull `p` back down to protect the hot set.
+- A hot set of four pages (`1–4`) is read three times and settles in `T2`.
+- Two different six-page loops (`20–25` and `30–35`) are read three times each; they hit `B1` and push `p` up.
+- A new four-page hot set (`40–43`) alternates with five scans of ten new pages each; during the scans, `B2` hits pull `p` back down to protect the hot set.
 
 :::terminal data-title="ARC" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In arc(), write Case I (promote a hit to T2), Case II (raise p on a B1 hit) and Case III (lower p on a B2 hit).

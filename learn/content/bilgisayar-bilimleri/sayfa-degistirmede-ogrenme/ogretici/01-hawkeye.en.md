@@ -40,8 +40,8 @@ When `x` returns, we reward or penalize **`pc0`** (the instruction that last req
 Every cached page carries an age from `0` (youngest) to `7` (ready to go):
 
 - An **averse** page enters with age **`7`** → evicted first.
-- A **friendly** page enters with age **`0`**, and other friendly pages age by `1`.
-- When full, evict an age-`7` page first; otherwise the oldest friendly one. *(Already written in the code.)*
+- A **friendly** page enters with age **`0`**, and other friendly pages age by `1` (capped at **`6`** so `7` stays reserved for averse pages).
+- When full, evict an age-`7` page first; if none exists, evict the oldest friendly page and decrement its instruction's counter by `1`. *(Already written in the code.)*
 
 ### Symbols and variables
 

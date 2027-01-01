@@ -97,15 +97,15 @@ frames: 2
 
 `arc()` en üstte duruyor. `replace(x)` (kurban seçip ilgili hayalet deftere taşıma) ve Durum IV (yeni sayfa ekleme) hazır; karşılaştırma için kullanılan `lru()` ve `opt()` dosyanın en altında. Sizin yazacağınız üç çekirdek kural:
 
-- **Durum I (`x in T1 or x in T2`):** isabet eden sayfayı bulunduğu listeden `.pop(x)` ile çıkarıp `T2`'nin en yeni ucuna (`T2[x] = True`) koyun.
-- **Durum II (`x in B1`):** T1 kısa kalmış, `p` büyür. Adım boyu `len(B1) >= len(B2)` ise `1`, değilse `len(B2) / len(B1)`; `p`'yi `min(..., c)` ile artırın.
-- **Durum III (`x in B2`):** T2 kısa kalmış, `p` küçülür. Adım boyu `len(B2) >= len(B1)` ise `1`, değilse `len(B1) / len(B2)`; `p`'yi `max(..., 0)` ile azaltın.
+1. **Durum I (`x in T1 or x in T2`):** isabet eden sayfayı bulunduğu listeden `.pop(x)` ile çıkarıp `T2`'nin en yeni ucuna (`T2[x] = True`) koyun.
+2. **Durum II (`x in B1`):** T1 kısa kalmış, `p` büyür. Adım boyu `len(B1) >= len(B2)` ise `1`, değilse `len(B2) / len(B1)`; `p`'yi `min(..., c)` ile artırın.
+3. **Durum III (`x in B2`):** T2 kısa kalmış, `p` küçülür. Adım boyu `len(B2) >= len(B1)` ise `1`, değilse `len(B1) / len(B2)`; `p`'yi `max(..., 0)` ile azaltın.
 
 İş yükü üç bölümden oluşur (`c = 6` çerçeve):
 
-1. Dört sayfalık sıcak küme (`1–4`) üç kez okunur ve `T2`'ye yerleşir.
-2. İki farklı altı sayfalık döngü (`20–25` ve `30–35`) üçer kez okunur; bunlar `B1`'de isabet edip `p`'yi büyütür.
-3. Yeni bir dört sayfalık sıcak küme (`40–43`) ile her biri on yeni sayfadan oluşan beş tarama arka arkaya gelir; taramalarda `B2` isabetleri `p`'yi küçültüp sıcak kümeyi korur.
+- Dört sayfalık sıcak küme (`1–4`) üç kez okunur ve `T2`'ye yerleşir.
+- İki farklı altı sayfalık döngü (`20–25` ve `30–35`) üçer kez okunur; bunlar `B1`'de isabet edip `p`'yi büyütür.
+- Yeni bir dört sayfalık sıcak küme (`40–43`) ile her biri on yeni sayfadan oluşan beş tarama arka arkaya gelir; taramalarda `B2` isabetleri `p`'yi küçültüp sıcak kümeyi korur.
 
 :::terminal data-title="ARC" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 arc() işlevinde Durum I (isabette T2'ye taşıma), Durum II (B1 isabetinde p artışı) ve Durum III'ü (B2 isabetinde p azalışı) yazın.

@@ -34,7 +34,7 @@ Linux solves this with a clever ticket system:
 - **`inactive`:** waiting list for newly arriving or cooling pages (`OrderedDict`: front is oldest / evicted first, back is newest).
 - **`active`:** hot list for pages that proved themselves by returning (`OrderedDict`: front is oldest / demoted first, back is newest).
 - **`age` (`nonresident_age`):** global counter incremented by `1` on every eviction and every promotion into `active`; tracks memory pressure as an event clock.
-- **`shadow`:** shadow log mapping `evicted page → age at eviction`; remembers up to `c` recently evicted pages after they leave RAM.
+- **`shadow`:** shadow log mapping `evicted page → age at eviction`; remembers when evicted pages left RAM (unbounded in this simplified model).
 - **`victim`:** the page popped from the front of `inactive` when memory is full; its name and current `age` are written into `shadow[victim]`.
 - **`p`:** the page number requested by the program at the current step.
 - **`E`:** the `age` stamp recorded when the page was previously evicted (retrieved via `shadow.pop(p)`).
@@ -105,9 +105,10 @@ def linux2q(refs, c, active_max=None):
             age += 1
         else:
             faults += 1
-            # TODO: if full evict and store shadow entry; if refault distance <= len(active) put p in active else inactive;
-            # then while len(active) > active_max demote the oldest from active to inactive
+            # TODO: if full evict and store shadow[victim] = age (+ age += 1);
+            # if refault distance <= len(active) put p in active (+ age += 1), else inactive
             pass
+        # TODO: while len(active) > active_max, demote oldest from active to inactive
     return faults
 
 
@@ -208,18 +209,21 @@ If `p in shadow and age - shadow.pop(p) <= len(active):`, insert `active[p] = Tr
 
 :::hint Solution
 ```python
-if len(inactive) + len(active) == c:
-    victim, _ = inactive.popitem(last=False) if inactive else active.popitem(last=False)
-    shadow[victim] = age
-    age += 1
-if p in shadow and age - shadow.pop(p) <= len(active):
-    active[p] = True
-    age += 1
-else:
-    inactive[p] = True
-while len(active) > active_max:
-    q, _ = active.popitem(last=False)
-    inactive[q] = True
+        else:
+            faults += 1
+            if len(inactive) + len(active) == c:
+                victim, _ = inactive.popitem(last=False) if inactive else active.popitem(last=False)
+                shadow[victim] = age
+                age += 1
+            if p in shadow and age - shadow.pop(p) <= len(active):
+                active[p] = True
+                age += 1
+            else:
+                inactive[p] = True
+        # outside the else: branch (also runs after an inactive hit):
+        while len(active) > active_max:
+            q, _ = active.popitem(last=False)
+            inactive[q] = True
 ```
 :::
 

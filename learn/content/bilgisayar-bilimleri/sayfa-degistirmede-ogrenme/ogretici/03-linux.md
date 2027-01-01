@@ -33,7 +33,7 @@ Linux bunu dahiyane bir fiş sistemiyle çözer:
 - **`inactive`:** Yeni gelen veya soğumaya bırakılan sayfaların bekleme listesi (`OrderedDict`: baş en eski / ilk kurban, son en yeni).
 - **`active`:** Tekrar istenip kendini kanıtlamış sıcak sayfaların listesi (`OrderedDict`: baş en eski / düşürülecek aday, son en yeni).
 - **`age` (`nonresident_age`):** Her sayfa çıkarımında ve `active`'e her terfide `1` artan küresel sayaç; sistemdeki bellek baskısını (olay saatini) ölçer.
-- **`shadow`:** Gölge defter (`çıkarılan sayfa → çıkarılma anındaki age değeri`). Sayfa RAM'den atılsa bile kısa süreli hafıza olarak tutar (en fazla `c` kayıt).
+- **`shadow`:** Gölge defter (`çıkarılan sayfa → çıkarılma anındaki age değeri`). Sayfa RAM'den atılsa bile çıkarılma anını bu modelde bellek dışında saklar.
 - **`victim`:** Bellek doluyken `inactive` başından çıkarılan kurban sayfa; adı ve o anki `age` damgası `shadow[victim]` içine yazılır.
 - **`p`:** O adımda programın istediği sayfa numarası.
 - **`E`:** Sayfanın daha önce bellekten çıkarıldığı andaki `age` damgası (`shadow.pop(p)` ile okunan eski değer).
@@ -104,9 +104,10 @@ def linux2q(refs, c, active_max=None):
             age += 1
         else:
             faults += 1
-            # TODO: doluysa çıkar ve gölge girdi yaz; p'nin geri dönüş mesafesi <= len(active) ise active'e, değilse inactive'e koy;
-            # sonra len(active) > active_max olduğu sürece active'in en eskisini inactive'e indir
+            # TODO: doluysa çıkar ve shadow[victim] = age yaz (+ age += 1);
+            # geri dönüş mesafesi <= len(active) ise active'e (+ age += 1), değilse inactive'e koy
             pass
+        # TODO: len(active) > active_max olduğu sürece active'in en eskisini inactive'e indir
     return faults
 
 
@@ -207,18 +208,21 @@ Bellek doluysa `inactive` dolu olduğu sürece `inactive.popitem(last=False)`, d
 
 :::hint Çözüm
 ```python
-if len(inactive) + len(active) == c:
-    victim, _ = inactive.popitem(last=False) if inactive else active.popitem(last=False)
-    shadow[victim] = age
-    age += 1
-if p in shadow and age - shadow.pop(p) <= len(active):
-    active[p] = True
-    age += 1
-else:
-    inactive[p] = True
-while len(active) > active_max:
-    q, _ = active.popitem(last=False)
-    inactive[q] = True
+        else:
+            faults += 1
+            if len(inactive) + len(active) == c:
+                victim, _ = inactive.popitem(last=False) if inactive else active.popitem(last=False)
+                shadow[victim] = age
+                age += 1
+            if p in shadow and age - shadow.pop(p) <= len(active):
+                active[p] = True
+                age += 1
+            else:
+                inactive[p] = True
+        # else: bloğunun dışında (inactive isabetinde de çalışır):
+        while len(active) > active_max:
+            q, _ = active.popitem(last=False)
+            inactive[q] = True
 ```
 :::
 

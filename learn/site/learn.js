@@ -24,7 +24,9 @@
     stepTable: "Show full step table", stepTableOpen: "Hide step table",
     prevStep: "Previous", nextStep: "Next",
     focusIde: "Expand workspace", showLesson: "Show lesson",
-    checklistTitle: "Coding checklist"
+    checklistTitle: "Coding checklist",
+    phaseIdea: "Idea", phaseModel: "Model", phaseTrace: "Trace", phaseCode: "Code", phasePost: "Results",
+    goCode: "Open IDE →", nextToResults: "View Results & Try It →"
   } : {
     confirmReset: "Bu tarayıcıdaki bütün ilerleme silinsin mi?", deleted: "Silindi",
     done: "Bu öğreticiyi tamamladınız.", solved: function (k, n) { return "Alıştırmalar: " + k + " / " + n + " çözüldü."; },
@@ -42,7 +44,9 @@
     stepTable: "Tam adım tablosunu göster", stepTableOpen: "Adım tablosunu gizle",
     prevStep: "Önceki", nextStep: "Sonraki",
     focusIde: "Çalışma alanını büyüt", showLesson: "Dersi göster",
-    checklistTitle: "Kodlama adımları"
+    checklistTitle: "Kodlama adımları",
+    phaseIdea: "Fikir", phaseModel: "Model", phaseTrace: "İzle", phaseCode: "Kodla", phasePost: "Sonuç",
+    goCode: "Kodla →", nextToResults: "Sonuç ve Deneyin'e geç →"
   };
   // the language switch: the choice is kept (shared with compu.tr and the IDE)
   Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (a) {
@@ -159,13 +163,22 @@
     el.parentNode.insertBefore(note, el);
   });
 
-  // spoiler guard on "## Ne gördünüz" / "## What you saw" when the page has exercises
+  // Sync theme to embedded IDE frames as soon as they report ready
+  window.addEventListener("message", function (e) {
+    if (!e.data || e.data.type !== "computr:ready") return;
+    var theme = currentTheme();
+    Array.prototype.forEach.call(document.querySelectorAll("iframe.computr-frame"), function (fr) {
+      try { if (fr.contentWindow === e.source) fr.contentWindow.postMessage({ type: "computr:theme", theme: theme }, "*"); } catch (err) { }
+    });
+  });
+
+  // spoiler guard on "## Ne gördünüz" / "## What you saw" / "## Belady anomalisi" when the page has exercises
   var revealEl = null;
   if (page && blocks.length) {
     Array.prototype.forEach.call(document.querySelectorAll(".lesson h2"), function (h) {
       if (revealEl) return;
       var txt = (h.textContent || "").trim();
-      if (!/^(Ne gördünüz|What you saw)$/i.test(txt)) return;
+      if (!/^(Ne gördünüz|What you saw|Belady anomalisi|Belady's anomaly)$/i.test(txt)) return;
       var parent = h.parentNode, nodes = [], cur = h.nextSibling;
       while (cur && !(cur.nodeType === 1 && cur.tagName === "H2")) { nodes.push(cur); cur = cur.nextSibling; }
       if (!nodes.length) return;
@@ -320,13 +333,30 @@
       }
 
       var tagged = 0;
+      var blockSeen = [];
+      function seenInBlock(block, key) {
+        for (var bi = 0; bi < blockSeen.length; bi++) {
+          if (blockSeen[bi].el === block) {
+            if (blockSeen[bi].map[key]) return true;
+            blockSeen[bi].map[key] = true;
+            return false;
+          }
+        }
+        var m = {}; m[key] = true;
+        blockSeen.push({ el: block, map: m });
+        return false;
+      }
       Array.prototype.forEach.call(document.querySelectorAll(".lesson .prose code"), function (codeEl) {
         if (codeEl.closest("pre, .sym-card, .sym-pop, .stepper")) return;
-        var matches = matchSymbols(codeEl.textContent || "");
-        if (!matches.length) return;
+        var rawTxt = (codeEl.textContent || "").trim();
+        if (!rawTxt || rawTxt.length > 24) return;
+        var matches = matchSymbols(rawTxt);
+        if (!matches.length || matches.length > 2) return;
+        var block = codeEl.closest("p, li, td, blockquote") || codeEl.parentNode;
+        var key = matches.map(function (en) { return en.keyHtml; }).join("|");
+        if (seenInBlock(block, key)) return;
         codeEl.classList.add("sym-ref");
         codeEl._symMatches = matches;
-        if (!codeEl.closest("a, button, summary")) codeEl.setAttribute("tabindex", "0");
         tagged++;
       });
       if (!tagged) return;
@@ -337,12 +367,16 @@
       tip.hidden = true;
       document.body.appendChild(tip);
 
-      var activeAnchor = null, pinned = false, hideTimer = null;
+      var activeAnchor = null, pinned = false, hideTimer = null, showTimer = null;
 
+      function clearShow() {
+        if (showTimer) { clearTimeout(showTimer); showTimer = null; }
+      }
       function clearHide() {
         if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
       }
       function hideTip() {
+        clearShow();
         clearHide();
         tip.hidden = true;
         tip.style.visibility = "";
@@ -353,6 +387,7 @@
         pinned = false;
       }
       function scheduleHide() {
+        clearShow();
         if (pinned) return;
         clearHide();
         hideTimer = setTimeout(hideTip, 120);
@@ -401,13 +436,17 @@
           var ref = e.target.closest && e.target.closest("code.sym-ref");
           if (!ref || !ref._symMatches) return;
           if (pinned && activeAnchor !== ref) return;
-          showTip(ref, false);
+          clearHide();
+          if (activeAnchor === ref && !tip.hidden) return;
+          clearShow();
+          showTimer = setTimeout(function () { showTip(ref, false); }, 200);
         });
         prose.addEventListener("mouseout", function (e) {
           var ref = e.target.closest && e.target.closest("code.sym-ref");
           if (!ref) return;
           var rel = e.relatedTarget;
           if (rel && (ref.contains(rel) || tip.contains(rel))) return;
+          clearShow();
           scheduleHide();
         });
         prose.addEventListener("focusin", function (e) {
@@ -461,30 +500,7 @@
     det.appendChild(body);
   });
 
-  // 4. Collapse "Why?" deep-dive h3 subsections (preserving id for anchor links)
-  Array.prototype.forEach.call(document.querySelectorAll(".lesson .prose h3"), function (h) {
-    if (h.classList.contains("sym-head")) return;
-    var txt = (h.textContent || "").trim();
-    if (!/(neden\??|why\??)/i.test(txt)) return;
-    var parent = h.parentNode, nodes = [], cur = h.nextSibling;
-    while (cur) {
-      if (cur.nodeType === 1) {
-        if (cur.tagName === "H2" || cur.tagName === "H3" || cur.classList.contains("computr") || cur.classList.contains("compu3d")) break;
-      }
-      nodes.push(cur);
-      cur = cur.nextSibling;
-    }
-    if (!nodes.length) return;
-    var det = document.createElement("details"), sum = document.createElement("summary"), body = document.createElement("div");
-    det.className = "deep-dive"; body.className = "deep-dive-body";
-    if (h.id) det.id = h.id;
-    sum.innerHTML = h.innerHTML;
-    nodes.forEach(function (n) { body.appendChild(n); });
-    det.appendChild(sum);
-    det.appendChild(body);
-    parent.insertBefore(det, h);
-    parent.removeChild(h);
-  });
+  // 4. (Removed auto-collapse of "Why?" / "Neden?" h3 sections so causal explanations stay visible)
 
   // 5. Interactive coding checklist (.todo-list) persisted in localStorage
   var CHECKS_KEY = "learn:checks";
@@ -549,7 +565,7 @@
   }
 
   // 6. Single-.duo stepped/tabbed left column + sticky .duo-bar + symbols popover + focus mode
-  var postTabBtn = null;
+  var postTabBtn = null, goToPostStep = null, isAtPostStep = null;
   var duoList = document.querySelectorAll(".lesson .duo");
   if (duoList.length === 1) {
     (function setupSteppedDuo(duo) {
@@ -631,17 +647,59 @@
         if (h2) h2.setAttribute("data-step-num", (idx + 1 < 10 ? "0" : "") + (idx + 1));
       });
 
-      // Build .duo-bar
+      // Short canonical phase labels for single-row tab strip (full title remains in tooltip + H2)
+      function shortLabel(st, idx) {
+        if (st.kind === "code") return L.phaseCode;
+        if (st.kind === "post") return L.phasePost;
+        if (st.el.querySelector(".stepper")) return L.phaseTrace;
+        if (idx === 0) return L.phaseIdea;
+        if (idx === 1) return L.phaseModel;
+        var words = (st.title || "").split(/\s+/).filter(Boolean);
+        var out = words.slice(0, 2).join(" ").replace(/[:?,.;]+$/, "");
+        if (out.length > 15) out = words[0].replace(/[:?,.;]+$/, "");
+        return out || st.label;
+      }
+
+      // Build compact single-row .duo-bar
       var bar = document.createElement("div");
       bar.className = "duo-bar";
-      var barTop = document.createElement("div");
-      barTop.className = "duo-bar-top";
-      var counter = document.createElement("span");
-      counter.className = "duo-counter";
-      barTop.appendChild(counter);
+
+      var tabsEl = document.createElement("div");
+      tabsEl.className = "duo-tabs";
+      tabsEl.setAttribute("role", "tablist");
+      var codeStepIdx = -1, postStepIdx = -1;
+      var tabBtns = steps.map(function (st, idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "duo-tab" + (st.kind === "code" ? " is-code" : st.kind === "post" ? " is-post" : "");
+        b.setAttribute("role", "tab");
+        b.setAttribute("aria-selected", "false");
+        b.title = st.title;
+        var n = document.createElement("span"); n.className = "dt-n"; n.textContent = String(idx + 1);
+        var t = document.createElement("span"); t.className = "dt-t"; t.textContent = shortLabel(st, idx);
+        b.appendChild(n); b.appendChild(t);
+        if (st.kind === "code") codeStepIdx = idx;
+        if (st.kind === "post") {
+          postStepIdx = idx;
+          postTabBtn = b;
+          if (page && store.pages[page]) b.classList.add("is-ready");
+        }
+        tabsEl.appendChild(b);
+        return b;
+      });
+      bar.appendChild(tabsEl);
 
       var acts = document.createElement("div");
       acts.className = "duo-acts";
+
+      var goCodeBtn = null;
+      if (codeStepIdx >= 0) {
+        goCodeBtn = document.createElement("button");
+        goCodeBtn.type = "button";
+        goCodeBtn.className = "duo-act duo-go-code";
+        goCodeBtn.textContent = L.goCode;
+        acts.appendChild(goCodeBtn);
+      }
 
       var symBtn = null, symPop = null;
       if (pageSymGrid) {
@@ -698,30 +756,7 @@
       focusBtn.textContent = "⤢";
       acts.appendChild(focusBtn);
 
-      barTop.appendChild(acts);
-      bar.appendChild(barTop);
-
-      var tabsEl = document.createElement("div");
-      tabsEl.className = "duo-tabs";
-      tabsEl.setAttribute("role", "tablist");
-      var tabBtns = steps.map(function (st, idx) {
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "duo-tab" + (st.kind === "code" ? " is-code" : st.kind === "post" ? " is-post" : "");
-        b.setAttribute("role", "tab");
-        b.setAttribute("aria-selected", "false");
-        b.title = st.title;
-        var n = document.createElement("span"); n.className = "dt-n"; n.textContent = String(idx + 1);
-        var t = document.createElement("span"); t.className = "dt-t"; t.textContent = st.label;
-        b.appendChild(n); b.appendChild(t);
-        if (st.kind === "post") {
-          postTabBtn = b;
-          if (page && store.pages[page]) b.classList.add("is-ready");
-        }
-        tabsEl.appendChild(b);
-        return b;
-      });
-      bar.appendChild(tabsEl);
+      bar.appendChild(acts);
       if (symPop) bar.appendChild(symPop);
       duo.insertBefore(bar, pre);
 
@@ -749,10 +784,21 @@
       duo.appendChild(foot);
 
       var MODE_KEY = "learn:step-mode";
+      var POS_KEY = "learn:step-pos";
       var mode = (function () {
         try { var m = localStorage.getItem(MODE_KEY); return m === "all" ? "all" : "steps"; } catch (e) { return "steps"; }
       })();
-      var activeIdx = 0;
+      var posStore = (function () {
+        try { return JSON.parse(localStorage.getItem(POS_KEY) || "{}") || {}; } catch (e) { return {}; }
+      })();
+      var savedIdx = (page && typeof posStore[page] === "number") ? posStore[page] : 0;
+      var activeIdx = Math.max(0, Math.min(steps.length - 1, savedIdx));
+
+      function savePos(idx) {
+        if (!page) return;
+        posStore[page] = idx;
+        try { localStorage.setItem(POS_KEY, JSON.stringify(posStore)); } catch (e) { }
+      }
 
       function paintTabs(idx) {
         tabBtns.forEach(function (b, i) {
@@ -765,21 +811,24 @@
       function setStep(idx, opts) {
         idx = Math.max(0, Math.min(steps.length - 1, idx));
         activeIdx = idx;
+        savePos(idx);
         paintTabs(idx);
+        var isStudy = (mode === "steps" && steps[idx].kind !== "code" && steps[idx].kind !== "post");
+        duo.classList.toggle("duo-study", isStudy);
+        if (isStudy) duo.classList.remove("duo-focus");
         if (mode === "steps") {
           steps.forEach(function (st, i) { st.el.hidden = (i !== idx); });
           if (hintsWrap) hintsWrap.hidden = (steps[idx].kind !== "code");
-          counter.textContent = (idx + 1) + " / " + steps.length;
           foot.hidden = false;
           if (idx > 0) {
             prevBtn.hidden = false;
-            prevBtn.textContent = "← " + L.prevStep + ": " + steps[idx - 1].label;
+            prevBtn.textContent = "← " + L.prevStep + ": " + shortLabel(steps[idx - 1], idx - 1);
           } else {
             prevBtn.hidden = true;
           }
           if (idx < steps.length - 1) {
             nextBtn.hidden = false;
-            nextBtn.textContent = L.nextStep + ": " + steps[idx + 1].label + " →";
+            nextBtn.textContent = L.nextStep + ": " + shortLabel(steps[idx + 1], idx + 1) + " →";
           } else {
             nextBtn.hidden = true;
           }
@@ -790,12 +839,23 @@
         } else {
           steps.forEach(function (st) { st.el.hidden = false; });
           if (hintsWrap) hintsWrap.hidden = false;
-          counter.textContent = steps.length + " / " + steps.length;
           foot.hidden = true;
           if (opts && opts.scroll) {
             steps[idx].el.scrollIntoView({ behavior: "smooth", block: "start" });
           }
         }
+      }
+
+      if (goCodeBtn) goCodeBtn.addEventListener("click", function () { setStep(codeStepIdx, { scroll: true }); });
+      if (postStepIdx >= 0) {
+        goToPostStep = function () {
+          if (mode === "steps" && activeIdx !== postStepIdx) {
+            setStep(postStepIdx, { scroll: true });
+            return true;
+          }
+          return false;
+        };
+        isAtPostStep = function () { return mode !== "steps" || activeIdx === postStepIdx; };
       }
 
       function applyMode(newMode) {
@@ -886,15 +946,22 @@
 
   function showNextToast() {
     if (document.querySelector(".next-toast")) return;
-    var next = document.querySelector(".pager .next");
-    if (!next) return;
-    var titleEl = next.cloneNode(true), sp = titleEl.querySelector("span");
-    if (sp) sp.remove();
     var toast = document.createElement("div");
     toast.className = "next-toast"; toast.setAttribute("role", "status");
     var msg = document.createElement("span"); msg.className = "nt-msg"; msg.textContent = "✓ " + L.nextDone;
-    var go = document.createElement("a"); go.className = "btn"; go.href = next.getAttribute("href");
-    go.textContent = L.nextGo + ": " + titleEl.textContent.trim() + " →";
+    var go;
+    if (goToPostStep && isAtPostStep && !isAtPostStep()) {
+      go = document.createElement("button"); go.type = "button"; go.className = "btn";
+      go.textContent = L.nextToResults;
+      go.onclick = function () { toast.remove(); goToPostStep(); };
+    } else {
+      var next = document.querySelector(".pager .next");
+      if (!next) return;
+      var titleEl = next.cloneNode(true), sp = titleEl.querySelector("span");
+      if (sp) sp.remove();
+      go = document.createElement("a"); go.className = "btn"; go.href = next.getAttribute("href");
+      go.textContent = L.nextGo + ": " + titleEl.textContent.trim() + " →";
+    }
     var x = document.createElement("button"); x.type = "button"; x.className = "nt-x"; x.textContent = "×"; x.setAttribute("aria-label", "Close");
     x.onclick = function () { toast.remove(); };
     toast.appendChild(msg); toast.appendChild(go); toast.appendChild(x);

@@ -18,7 +18,7 @@ In the previous tutorial, **ARC** balanced recency and frequency by splitting on
 Hold this picture in your head:
 
 1. **Trust weights (`w['lru']` and `w['lfu']`):** how much you trust each advisor. Both start at `50%` (`0.5 / 0.5`) and always add up to **`1`**.
-2. **Picking a victim:** When memory is full, you flip a weighted coin: pick LRU with probability `w['lru']`, or LFU with probability `w['lfu']`.
+2. **Picking a victim:** When memory is full, you flip a weighted coin: pick LRU with probability `w['lru']`, or LFU with probability `w['lfu']` (for example, when `w['lru'] = 0.70`, roughly 7 out of 10 evictions use LRU and 3 use LFU, implemented in code as `rng.random() < w['lru']`).
 3. **Regret notebooks (`hist['lru']`, `hist['lfu']`):** Whenever an advisor evicts a page, write its name and eviction time (`when`) in that advisor's notebook.
 
 Now the key moment: a requested page misses RAM, but its name is sitting in **`hist['lru']`**. That proves LRU evicted it too soon — a **regret**.
@@ -41,15 +41,19 @@ Now the key moment: a requested page misses RAM, but its name is sitting in **`h
 - **`name`:** the advisor whose regret notebook caught the returning page (`'lru'` or `'lfu'`), i.e., the one that slipped.
 - **`other`:** the rival advisor that did not slip (`'lfu'` if `name == 'lru'`, else `'lru'`); the update boosts `w[other]`.
 - **`cap`:** maximum number of entries held in each regret notebook (`max(1, n // 2)`).
+- **`rng`:** random number generator seeded with `seed` (`random.Random(seed)`); on each eviction `rng.random()` draws a number in `0..1`, picking LRU if it is below `w['lru']`, otherwise LFU.
+- **`seed`:** initial seed for the random number generator (default `1`). Because choices are random, results vary from run to run; a fixed `seed` reproduces the exact same trace so the experiment stays repeatable.
 - **`math.exp(x)`:** exponential function `e^x` (`e ≈ 2.718`). Because `x = λ·r ≥ 0`, the result is always `≥ 1`: `1` when `r = 0` (no change), and a smoothly larger multiplier as `r` grows.
 
-### The "Why?" behind the three formulas
+### The "Why?" behind the design
 
-1. **Why `r = d ** (t - when)` and `d = 0.005 ** (1 / N)`?**
+1. **Why choose *at random* instead of always picking the larger weight?**
+   If we deterministically picked LRU 100% of the time whenever `w['lru'] > w['lfu']` (even at `0.51` vs `0.49`), a single accidental miss would flip the decision abruptly and the trailing advisor would never be tried (**exploration** would stop). Flipping a weighted coin blends both experts smoothly and lets both be tested occasionally. The natural trade-off is that different random draws on the same trace yield different fault counts — which is why the experiment uses a fixed `seed` and a single run is never conclusive.
+2. **Why `r = d ** (t - when)` and `d = 0.005 ** (1 / N)`?**
    If a page returns **`1` step** after eviction, that was an obvious blunder; if it returns **`N` steps** later (an entire cache-worth of time), it barely matters. `d` is a **forgetting factor** (`0 < d < 1`) that shrinks the score on every step away. To make the score drop to **`0.005`** (0.5% — practically zero) after `N` steps, we solve `d^N = 0.005` and get `d = 0.005 ** (1 / N)` (for `N = 10`, `d ≈ 0.59`: `1` step gives `0.59`, `2` steps `0.59² ≈ 0.35`, `10` steps `0.59¹⁰ = 0.005`).
-2. **Why `w[other] *= math.exp(lam * r)` (boost the *other* advisor)?**
+3. **Why `w[other] *= math.exp(lam * r)` (boost the *other* advisor)?**
    Because the two weights must sum to `1`, **raising the rival's weight is the same as lowering the mistaken advisor's weight**. `exp(λ·r)` is a smooth multiplier that is always `≥ 1`: at `r = 0` it is `1` (no change), and for larger `r` it gives a stronger boost.
-3. **Why divide both weights by their sum?**
+4. **Why divide both weights by their sum?**
    After multiplying `w[other]`, `w['lru'] + w['lfu']` exceeds `1` (say `0.50 + 0.65 = 1.15`). Dividing both by `1.15` (**normalization**) brings them back to valid probabilities: `0.50 / 1.15 ≈ 0.43` and `0.65 / 1.15 ≈ 0.57`.
 
 ## One regret step by hand

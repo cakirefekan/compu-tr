@@ -6,7 +6,7 @@ time: 30 min
 ---
 ## We cannot see the future, but we can grade the past
 
-We know OPT is ideal, but it has one catch: it needs to *see the future*. **Hawkeye** (Jain and Lin, 2016) flips the problem around:
+In the first course, every rule from FIFO to ARC and LeCaR looked only at the past; OPT was ideal, but it had one catch: it needs to *see the future*. **Hawkeye** (Jain and Lin, 2016) flips the problem around:
 
 > The moment a page is **requested again**, we can compute *for sure* whether OPT would have kept it between its last visit and now!
 

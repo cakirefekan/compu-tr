@@ -46,7 +46,7 @@ active: 2
 | 9 | 4 | `1 4` | `2 3` | `5:5` | 6 | `5` çıktı (`E=5`); `4` için `R−E = 6−3 = 3 > 2` → `inactive` |
 | 10 | 5 | `4 2` | `3 5` | `1:6` | 8 | `1` çıktı (`E=6`); `5` için `R−E = 7−5 = 2 ≤ 2` → `active`! `2` indi |
 
-Adım 8'de `3` ve adım 10'da `5`, mesafe `2 ≤ len(active)` olduğu için doğrudan `active`'e girer ve eski `1, 2`'yi aşağı indirir. Adım 9'da `4`'ün mesafesi `3 > 2` çıktığından `inactive`'de bekler.
+Adım 8'de `3` ve adım 10'da `5`, mesafe `2 ≤ len(active)` olduğu için doğrudan `active`'e girer ve eski `1, 2`'yi aşağı indirir. Adım 9'da `4`'ün mesafesi `3 > 2` çıktığından `inactive`'de bekler. (Tablodaki `age` sütunu adımın **sonundaki** değeri gösterir; `R − E` hesabındaki `R` ise çıkarmadan hemen sonraki, terfiden önceki ara değerdir — örneğin 8. adımda `R = 4`, adım sonu `age = 5`.)
 
 ## Iska dalını ve dengelemeyi yazın
 

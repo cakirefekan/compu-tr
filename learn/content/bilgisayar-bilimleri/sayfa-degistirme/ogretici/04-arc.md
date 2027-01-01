@@ -5,7 +5,7 @@ time: 30 dk
 ---
 ## LRU neden taramada çuvallar?
 
-Dört çerçeveli bir önbelleğiniz olduğunu düşünün. İçinde programın sürekli kullandığı **sıcak** sayfalar var: `1, 2, 3, 4`. Birden bir dosya baştan sona bir kez okunur ve `100, 101, 102, 103` sayfaları sırayla gelir. Bu sayfalar bir daha hiç istenmeyecektir.
+LRU'yu ve onun ucuz yaklaşığı Saat'i gördük; ama yakınlığa dayanan bu kuralların ortak bir kör noktası var. Dört çerçeveli bir önbelleğiniz olduğunu düşünün. İçinde programın sürekli kullandığı **sıcak** sayfalar var: `1, 2, 3, 4`. Birden bir dosya baştan sona bir kez okunur ve `100, 101, 102, 103` sayfaları sırayla gelir. Bu sayfalar bir daha hiç istenmeyecektir.
 
 LRU yalnız "en son ne zaman kullanıldı?" sorusuna (**yakınlık**) baktığı için bu tek seferlik taramanın her sayfasını sıcak sayfalardan daha değerli sanır: `100` gelir `1` gider, `101` gelir `2` gider, `102` gelir `3` gider, `103` gelir `4` gider. Tarama bittiğinde bellek tamamen çöple dolmuş, dört sıcak sayfanın tamamı silinmiştir.
 

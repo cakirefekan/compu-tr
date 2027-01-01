@@ -11,7 +11,7 @@ Klasik algoritmalar (FIFO, OPT, LRU, LFU, Saat, ARC, LeCaR) ve temel terimler i�
 | **Hawkeye** | Önce düşman (RRIP 7) satırı, yoksa en yaşlı dostu | Geçmiş OPT kararları (OPTgen), komut başına 3 bitlik sayaç, satır başına RRIP | Dosta 0, düşmana 7 yaşı verir | Jain ve Lin 2016, §3, Tablo 1 |
 | **Blind Oracle** | Tahmini en uzak olanı | Her sayfa için bir sonraki geliş tahmini | Tahmini günceller | Lykouris ve Vassilvitskii 2018, §3.1 |
 | **Predictive Marker** | İşaretsizlerden tahmini en uzak olanı; zincir H_k'yi geçince rastgele bir işaretsizi | Evre, işaretler, zincirler, tahminler | Sayfayı işaretler | Lykouris ve Vassilvitskii 2018, Algoritma 1 |
-| **SIEVE** | İbrenin önüne gelen ilk biti 0 sayfayı; ibre kuyruk ucundan başa yürür, çıkarmadan sonra yerinde kalır | Tek FIFO kuyruğu, sayfa başına ziyaret biti, ibre | Biti 1 yapar; sayfa yerinden oynamaz | Zhang vd. 2024, Algoritma 1 |
+| **SIEVE** | İbrenin önüne gelen ilk biti 0 sayfayı; ibre en eskiden (soldan) en yeniye (sağa) yürür, çıkarmadan sonra yerinde kalır | Tek FIFO kuyruğu, sayfa başına ziyaret biti, ibre | Biti 1 yapar; sayfa yerinden oynamaz | Zhang vd. 2024, Algoritma 1 |
 | **Linux iki liste** | Etkin olmayan listenin sonundakini | Etkin ve etkin olmayan liste, gölge girdiler, sayaç | Etkin olmayanda ikinci erişimde etkin listeye taşır | `mm/workingset.c` başlık yorumu |
 
 ## sayfa.py'deki işlevler

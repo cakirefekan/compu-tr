@@ -535,7 +535,7 @@
         setNote(s.hit ? "hit" : "fault", s.hit ? T.hit : T.fault, s.note + (s.demoted !== null ? " · " + s.demoted + " → inactive" : ""));
       } else if (algo === "sieve") {
         metaEl.textContent = s.faults + " / " + data.faults + " " + T.faults;
-        stage.appendChild(box(T.tail + " → " + T.head, s.hand === null ? T.hand + ": " + T.tail : T.hand + " → " + s.hand, s.queue.map(function (item, i) {
+        stage.appendChild(box(T.oldest + " → " + T.newest, s.hand === null ? T.hand + ": 0 (" + T.oldest + ")" : T.hand + " → " + s.hand, s.queue.map(function (item, i) {
           return slot(item.page, { bit: item.bit, hand: s.hand === i, cls: (s.hand === i ? "hand " : "") + (item.page === s.ref && s.hit ? "hit" : "") });
         })));
         var sd = s.evicted !== null ? T.evicted + ": " + s.evicted : s.hit ? "bit=1 (" + T.kept + ")" : T.cold;

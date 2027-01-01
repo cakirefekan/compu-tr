@@ -6,7 +6,7 @@ time: 30 min
 ---
 ## Why LRU breaks on a scan
 
-Picture a 4-frame cache holding four **hot** pages that your program uses constantly: `1, 2, 3, 4`. Suddenly a file is read once from start to end, bringing in `100, 101, 102, 103` — pages that will never be requested again.
+We have seen LRU and its cheap approximation, Clock; yet rules based only on recency share a blind spot. Picture a 4-frame cache holding four **hot** pages that your program uses constantly: `1, 2, 3, 4`. Suddenly a file is read once from start to end, bringing in `100, 101, 102, 103` — pages that will never be requested again.
 
 Because LRU asks only "when was this page used last?" (**recency**), it treats every one-time scan page as more valuable than the hot set: `100` evicts `1`, `101` evicts `2`, `102` evicts `3`, `103` evicts `4`. When the scan finishes, memory is full of junk and every hot page is gone.
 

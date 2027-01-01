@@ -5,11 +5,11 @@ time: 30 dk
 ---
 ## Kör tahmin neden tek hatada çöker?
 
-Bir yapay zekâ modeli size "her sayfa bir sonraki kez ne zaman gelecek?" sorusunun tahminini veriyorsa, OPT gibi en uzak tahmini atmak çok cazip gelir. Peki model **tek bir yerde** fena yanılırsa?
+Hawkeye'da geçmişten bir öngörücü eğitip geleceği tahmin etmeye çalıştık. Bir yapay zekâ modeli size "her sayfa bir sonraki kez ne zaman gelecek?" sorusunun tahminini veriyorsa, OPT gibi en uzak tahmini atmak çok cazip gelir. Peki model **tek bir yerde** fena yanılırsa?
 
 İki çerçeveli bir önbellek düşünün. İçeride `a` ve `b` var; `c` geliyor, ardından program sonsuza kadar `b, c, b, c, b, c...` diye gidip geliyor. Tahminler tek bir hata dışında **kusursuz**: `a` için "hemen geri gelecek" denmiş, oysa `a` bir daha hiç gelmeyecek.
 
-Tahmine körü körüne uyan kural (**Blind Oracle**), `a`'yı sonsuza dek saklar; `b` ile `c` tek boş çerçevede birbirini çıkarıp durur (`403` hata!). Oysa OPT `a`'yı atıp yalnız **`3`** hata yapar.
+Tahmine körü körüne uyan kural (**Blind Oracle**), `a`'yı sonsuza dek saklar; `b` ile `c` tek boş çerçevede birbirini çıkarıp durur. Örneğin `b, c` ikilisi `200` kez tekrarlandığında Blind Oracle **`403`** hata yapar; oysa OPT `a`'yı atıp yalnız **`3`** hata yapar.
 
 > **Rekabet oranı nedir?** Bir algoritmanın en kötü dizide yaptığı hata sayısının OPT'ye oranıdır. Oran `2` ise algoritma hiçbir dizide OPT'nin `2` katından fazla hata yapmaz. Blind Oracle'da bu oran **sınırsızdır** (`403 / 3` büyüyüp gider).
 

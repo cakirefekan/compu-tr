@@ -6,11 +6,11 @@ time: 30 min
 ---
 ## Why blind prediction breaks on a single error
 
-If an ML model tells you "when will each page return?", acting like OPT and evicting the furthest-predicted page sounds ideal. But what if the model gets **just one prediction** badly wrong?
+In Hawkeye, we trained a predictor from the past to guess the future. If an ML model tells you "when will each page return?", acting like OPT and evicting the furthest-predicted page sounds ideal. But what if the model gets **just one prediction** badly wrong?
 
 Picture a `2`-frame cache holding `a` and `b`. Now `c` arrives, and the program loops `b, c, b, c, b, c...` forever. Every prediction is **perfect** except one: `a` is predicted to "return immediately", when in reality it will never return.
 
-A rule that obeys predictions blindly (**Blind Oracle**) clings to `a` forever; `b` and `c` keep evicting each other in the one remaining slot (`403` faults!). OPT drops `a` and makes only **`3`** faults.
+A rule that obeys predictions blindly (**Blind Oracle**) clings to `a` forever; `b` and `c` keep evicting each other in the one remaining slot. For instance, if the pair `b, c` repeats `200` times, Blind Oracle makes **`403`** faults, while OPT drops `a` and makes only **`3`** faults.
 
 > **What is the competitive ratio?** On the worst possible string, it is the algorithm's faults divided by OPT's. A ratio of `2` guarantees the algorithm never makes more than twice OPT's faults. For Blind Oracle, that ratio is **unbounded** (`403 / 3` grows forever).
 

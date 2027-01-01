@@ -19,7 +19,7 @@ Rakip olarak öğrenmesiz ve şaşırtıcı derecede basit bir algoritma alını
 - **Iska (kurban arama):** Bir **ibre (`hand`)** soldan (`0`) sağa doğru yürür.
   - Biti `1` olan sayfanın bitini `0` yapıp geçer (bir şans daha).
   - Biti `0` olan **ilk** sayfayı listeden çıkarır (`queue.pop(i)`). İbre sağ ucu geçerse tekrar en sola (`0`) döner.
-- **Saat'ten asıl farkı:** Çıkarmadan sonra ibre **kaldığı yerde bekler**; yeni gelen sayfalar sağ tarafta olduğu için ibre onlara çabuk ulaşır ve tek seferlik sayfaları hemen eler (**hızlı düşürme**). Sevilen eski sayfalar ise hiç başa taşınmadan yerinde kalıp korunur (**tembel terfi**).
+- **Saat'ten asıl farkı:** Çıkarmadan sonra ibre **kaldığı yerde bekler**; yeni gelen sayfalar sağ tarafta olduğu için ibre onlara çabuk ulaşır ve tek seferlik sayfaları hemen eler (**hızlı düşürme**). Sevilen eski sayfalar ise hiç sağ uca (en yeniye) taşınmadan yerinde kalıp korunur (**tembel terfi**).
 
 ## SIEVE'i elle takip
 

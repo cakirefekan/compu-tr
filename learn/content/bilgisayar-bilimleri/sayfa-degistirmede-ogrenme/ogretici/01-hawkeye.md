@@ -5,7 +5,7 @@ time: 30 dk
 ---
 ## Geleceği göremeyiz ama geçmişe not verebiliriz
 
-OPT'nin mükemmel olduğunu biliyoruz ama bir sorunu var: *geleceği bilmeyi* ister. Jain ve Lin'in 2016'da önerdiği **Hawkeye** parlak bir ters dönüş yapar:
+İlk eğitimde FIFO'dan ARC ve LeCaR'a kadar hep geçmişe bakan kuralları gördük; OPT ise mükemmeldi ama bir sorunu vardı: *geleceği bilmeyi* ister. Jain ve Lin'in 2016'da önerdiği **Hawkeye** parlak bir ters dönüş yapar:
 
 > Bir sayfa **tekrar istendiği anda**, geçmişte onun iki gelişi arasında OPT'nin o sayfayı tutup tutmayacağını artık *kesin olarak* hesaplayabiliriz!
 

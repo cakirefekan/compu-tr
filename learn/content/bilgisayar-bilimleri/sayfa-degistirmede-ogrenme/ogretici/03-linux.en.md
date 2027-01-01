@@ -47,7 +47,7 @@ active: 2
 | 9 | 4 | `1 4` | `2 3` | `5:5` | 6 | evicted `5` (`E=5`); `4` has `R−E = 6−3 = 3 > 2` → `inactive` |
 | 10 | 5 | `4 2` | `3 5` | `1:6` | 8 | evicted `1` (`E=6`); `5` has `R−E = 7−5 = 2 ≤ 2` → `active`! `2` demoted |
 
-At step 8 (`3`) and step 10 (`5`), the distance is `2 ≤ len(active)`, so both jump straight into `active` and push old `1, 2` down. At step 9, `4`'s distance is `3 > 2`, so it waits in `inactive`.
+At step 8 (`3`) and step 10 (`5`), the distance is `2 ≤ len(active)`, so both jump straight into `active` and push old `1, 2` down. At step 9, `4`'s distance is `3 > 2`, so it waits in `inactive`. (The `age` column shows the value at the **end** of each step, after any promotion, whereas `R` in `R − E` is the intermediate value right after eviction — so step 8 checks `R = 4` and ends at `age = 5`.)
 
 ## Write the miss branch and rebalancing
 

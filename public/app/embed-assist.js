@@ -18,9 +18,52 @@ const pySources = (files) => Object.fromEntries(Object.entries(files).filter(([p
 export function makeAssist({ ui, files, hidden, release, active, open }) {
   let hot = false;                  // Python and the compiler may load
   let ed = null, edPath = null;     // the editor and the file it shows
+  let lessonSymbols = null;         // domain glossary sent from learn.compu.tr
   const diags = new Map();          // path -> the compiler's marks
   const py = () => import("/runtime/py-engine.js");
   const opts = () => (release() ? { release: release() } : undefined);
+
+  function symbolHover(text, pos) {
+    if (!lessonSymbols || typeof text !== "string" || pos == null) return null;
+    if (!/\.py$/i.test(active() || "")) return null;
+    const keys = Object.keys(lessonSymbols);
+    if (!keys.length) return null;
+    // 1. Compound keys first (e.g. w['lru'], hist['lru'], queue[0], cache.popitem(last=False))
+    const lo = Math.max(0, pos - 32), hi = Math.min(text.length, pos + 32);
+    const slice = text.slice(lo, hi);
+    const normSlice = slice.replace(/"/g, "'");
+    let bestKey = "", bestEntry = null;
+    for (const k of keys) {
+      if (!/[.\[(]/.test(k)) continue;
+      const nk = k.replace(/"/g, "'");
+      let idx = 0;
+      while ((idx = normSlice.indexOf(nk, idx)) >= 0) {
+        const start = lo + idx, end = start + nk.length;
+        if (pos >= start && pos <= end && nk.length > bestKey.length) {
+          bestKey = nk;
+          bestEntry = lessonSymbols[k];
+        }
+        idx += 1;
+      }
+    }
+    if (bestEntry && bestEntry.def) {
+      return `${bestEntry.title || bestKey}\n\n${bestEntry.def}`;
+    }
+    // 2. Plain identifier at pos
+    let a = pos, b = pos;
+    const isId = (ch) => /[A-Za-z0-9_]/.test(ch);
+    if (a < text.length && !isId(text[a]) && a > 0 && isId(text[a - 1])) a--;
+    if (a < text.length && isId(text[a])) {
+      while (a > 0 && isId(text[a - 1])) a--;
+      while (b < text.length && isId(text[b])) b++;
+      const word = text.slice(a, b);
+      const entry = Object.prototype.hasOwnProperty.call(lessonSymbols, word) ? lessonSymbols[word] : null;
+      if (entry && entry.def) {
+        return `${entry.title || word}\n\n${entry.def}`;
+      }
+    }
+    return null;
+  }
 
   // ---------- the compiler's check ----------
   let timer = 0;
@@ -120,9 +163,11 @@ export function makeAssist({ ui, files, hidden, release, active, open }) {
     hot = true;
     schedule(active(), 200);
   }
+  const askDescribe = ask("describe");
   return {
     complete: ask("complete"),
-    hover: ask("describe"),
+    hover: async (text, pos) => symbolHover(text, pos) || askDescribe(text, pos),
+    setSymbols(map) { lessonSymbols = map && typeof map === "object" ? map : null; },
     // the reader changed the file: Python and the compiler may load now, and it is checked again
     edited(path) { warm(); schedule(path); },
     warm,

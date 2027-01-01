@@ -362,6 +362,9 @@ visited[x] = 0
 
 ## What you saw
 
+:::stepper mrc
+:::
+
 **Memory size.** In loop and stream, Hawkeye comes within a few faults of OPT at `8` and `16` frames; LRU and SIEVE stay at `600`. At `18` frames, though, all of them make `406` faults: the loop and the pages in between fit together and there is nothing left to learn. At `4` frames not even the loop fits; Hawkeye's gain shrinks (`554` against `600`) and it moves away from OPT.
 
 **The rival.** In two phases at `10` frames LeCaR beats LRU (`810` against `961`). But ARC, which does not learn, beats both: **`613`**. At `20` and `40` frames LRU does better than LeCaR. The result of the previous course's LeCaR tutorial, "fewer than both LRU and LFU", is true. Still, once the rival is ARC or memory grows, the result turns around.

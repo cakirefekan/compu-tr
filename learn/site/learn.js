@@ -29,7 +29,8 @@
     goCode: "Open IDE →", nextToResults: "View Results & Try It →",
     solGuard: "Try running your code at least once before opening the solution.",
     solOpenAnyway: "Show solution anyway",
-    tierIndep: "★ Solved independently", tierGuided: "Solved with solution"
+    tierIndep: "★ Solved independently", tierGuided: "Solved with solution",
+    jumpTodo: "Go to code", jumpTodoTitle: "Focus the matching # TODO line in the editor"
   } : {
     confirmReset: "Bu tarayıcıdaki bütün ilerleme silinsin mi?", deleted: "Silindi",
     done: "Bu öğreticiyi tamamladınız.", solved: function (k, n) { return "Alıştırmalar: " + k + " / " + n + " çözüldü."; },
@@ -52,7 +53,8 @@
     goCode: "Kodla →", nextToResults: "Sonuç ve Deneyin'e geç →",
     solGuard: "Çözümü açmadan önce kodunuzu en az 1 kez çalıştırmanız önerilir.",
     solOpenAnyway: "Yine de çözümü göster",
-    tierIndep: "★ Bağımsız çözüldü", tierGuided: "Çözüm yardımıyla çözüldü"
+    tierIndep: "★ Bağımsız çözüldü", tierGuided: "Çözüm yardımıyla çözüldü",
+    jumpTodo: "Koda git", jumpTodoTitle: "Editörde ilgili # TODO satırına odaklan"
   };
   // the language switch: the choice is kept (shared with compu.tr and the IDE)
   Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (a) {
@@ -174,12 +176,39 @@
     el.parentNode.insertBefore(note, el);
   });
 
-  // Sync theme to embedded IDE frames as soon as they report ready
+  // Sync theme & lesson symbol glossary to embedded IDE frames as soon as they report ready
+  var plainSymCache = null;
+  function buildPlainSymbolMap() {
+    if (plainSymCache) return plainSymCache;
+    var out = {};
+    var scratch = document.createElement("div");
+    function txtOf(html) {
+      scratch.innerHTML = html || "";
+      return (scratch.textContent || "").replace(/\s+/g, " ").trim();
+    }
+    var keys = Object.keys(symMap);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i], entry = symMap[k];
+      if (!entry) continue;
+      out[k] = { title: txtOf(entry.keyHtml) || k, def: txtOf(entry.defHtml) };
+    }
+    plainSymCache = out;
+    return out;
+  }
+  function sendSymbolsToFrame(fr) {
+    if (!fr || !fr.contentWindow || !Object.keys(symMap).length) return;
+    try { fr.contentWindow.postMessage({ type: "computr:symbols", map: buildPlainSymbolMap() }, "*"); } catch (err) { }
+  }
   window.addEventListener("message", function (e) {
     if (!e.data || e.data.type !== "computr:ready") return;
     var theme = currentTheme();
     Array.prototype.forEach.call(document.querySelectorAll("iframe.computr-frame"), function (fr) {
-      try { if (fr.contentWindow === e.source) fr.contentWindow.postMessage({ type: "computr:theme", theme: theme }, "*"); } catch (err) { }
+      try {
+        if (fr.contentWindow === e.source) {
+          fr.contentWindow.postMessage({ type: "computr:theme", theme: theme }, "*");
+          sendSymbolsToFrame(fr);
+        }
+      } catch (err) { }
     });
   });
 
@@ -494,6 +523,7 @@
       });
       window.addEventListener("scroll", function () { if (!tip.hidden) hideTip(); }, { passive: true });
       window.addEventListener("resize", function () { if (!tip.hidden) hideTip(); });
+      Array.prototype.forEach.call(document.querySelectorAll("iframe.computr-frame"), sendSymbolsToFrame);
     })();
   }
 
@@ -549,8 +579,21 @@
         var body = document.createElement("div");
         body.className = "todo-body";
         while (li.firstChild) body.appendChild(li.firstChild);
+        var jumpBtn = document.createElement("button");
+        jumpBtn.type = "button";
+        jumpBtn.className = "todo-jump";
+        jumpBtn.textContent = "↳ " + L.jumpTodo;
+        jumpBtn.title = L.jumpTodoTitle;
+        jumpBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var fr = duo.querySelector("iframe.computr-frame");
+          if (fr && fr.contentWindow) {
+            try { fr.contentWindow.postMessage({ type: "computr:jump-todo", index: idx }, "*"); } catch (err) { }
+          }
+        });
         li.appendChild(btn);
         li.appendChild(body);
+        li.appendChild(jumpBtn);
         function paintItem(checked) {
           li.classList.toggle("is-checked", checked);
           btn.setAttribute("aria-pressed", String(checked));

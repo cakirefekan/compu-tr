@@ -317,6 +317,40 @@ function jumpTodo(cycle = false) {
     ta.scrollTop = Math.max(0, (lineNo - 4) * 19);
   }
 }
+async function jumpTodoIndex(index = 0) {
+  let target = active && findTodos(state?.files?.[active] ?? "").length ? active : null;
+  if (!target && state?.files) {
+    for (const f of Object.keys(state.files)) {
+      if (start?.hidden?.has(f)) continue;
+      if (findTodos(state.files[f]).length) { target = f; break; }
+    }
+  }
+  if (!target) return;
+  if (target !== active) {
+    await openTab(target, false);
+    updateOpenLink();
+  }
+  const text = state?.files?.[active] ?? "";
+  const list = findTodos(text);
+  if (!list.length) return;
+  todoCursor = Math.max(0, Math.min(Number(index) || 0, list.length - 1));
+  const lineNo = list[todoCursor];
+  if (cm && !$("ed").hidden && cm.view) {
+    const doc = cm.view.state.doc;
+    if (lineNo <= doc.lines) {
+      const ln = doc.line(lineNo);
+      cm.view.dispatch({ selection: { anchor: ln.from, head: ln.to }, scrollIntoView: true });
+      cm.focus();
+    }
+  } else if (!$("txt").hidden) {
+    const ta = $("txt"), lines = ta.value.split("\n");
+    const startPos = lines.slice(0, lineNo - 1).reduce((s, l) => s + l.length + 1, 0);
+    const endPos = startPos + (lines[lineNo - 1] || "").length;
+    ta.focus();
+    ta.setSelectionRange(startPos, endPos);
+    ta.scrollTop = Math.max(0, (lineNo - 4) * 19);
+  }
+}
 $("todoBtn").onclick = () => jumpTodo(true);
 
 // draggable horizontal split between code editor and terminal
@@ -704,6 +738,8 @@ addEventListener("message", (e) => {
   if (e.data.type === "computr:page-busy") { lock.set(e.data.other && !running); return; }
   if (e.data.type === "computr:stop") { term?.stop(); return; }
   if (e.data.type === "computr:carry") { takeCarried(e.data.files); return; }
+  if (e.data.type === "computr:symbols") { assist.setSymbols(e.data.map); return; }
+  if (e.data.type === "computr:jump-todo") { jumpTodoIndex(e.data.index); return; }
   if (e.data.type === "computr:theme") {
     const th = e.data.theme;
     if (th === "light" || th === "dark") document.documentElement.dataset.theme = th;

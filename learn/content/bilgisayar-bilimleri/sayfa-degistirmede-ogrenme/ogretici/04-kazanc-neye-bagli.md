@@ -361,6 +361,9 @@ visited[x] = 0
 
 ## Ne gördünüz
 
+:::stepper mrc
+:::
+
 **Bellek boyutu.** Döngü ve akışta Hawkeye `8` ve `16` çerçevede OPT'ye birkaç hata kalacak kadar yaklaşır; LRU ve SIEVE `600`'de kalır. `18` çerçevede ise hepsi `406` hata yapar: döngü ile araya giren sayfalar birlikte sığar ve öğrenecek bir şey kalmaz. `4` çerçevede döngü bile sığmaz; Hawkeye'ın kazancı küçülür (`554`'e karşı `600`) ve OPT'den uzaklaşır.
 
 **Rakip.** İki evrede `10` çerçevede LeCaR LRU'yu geçer (`810`'a karşı `961`). Ama öğrenmesiz ARC ikisini de geçer: **`613`**. `20` ve `40` çerçevede LRU, LeCaR'dan iyidir. Önceki eğitimdeki LeCaR öğreticisinin "LRU'dan da LFU'dan da az" sonucu doğrudur. Yine de rakip ARC olunca ya da bellek büyüyünce sonuç tersine döner.

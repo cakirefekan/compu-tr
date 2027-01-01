@@ -253,6 +253,93 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 .st-fb { font-size: .84rem; font-weight: 600; padding: .3rem .52rem; border-radius: 6px; }
 .st-fb.ok { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
 .st-fb.bad { background: color-mix(in srgb, var(--k-exp) 18%, transparent); color: var(--k-exp); }
+/* Faz 3 geometry-faithful SVG visualizers */
+.st-svg-chart { width: 100%; height: auto; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.st-axis { stroke: var(--line); stroke-width: 1.2; }
+.st-gridline { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3,3; opacity: .7; }
+.st-crosshair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2,2; }
+.st-svg-lbl { font: 600 9.5px/1 var(--mono); fill: var(--muted); }
+.st-svg-val { font: 700 10px/1 var(--mono); fill: var(--accent); }
+.st-curve-main { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.st-curve-alt { fill: none; stroke: var(--k-exp); stroke-width: 1.8; stroke-dasharray: 4,3; stroke-linejoin: round; }
+.st-dot-main { fill: var(--accent); stroke: var(--card); stroke-width: 1.5; }
+.st-dot-alt { fill: var(--k-exp); stroke: var(--card); stroke-width: 1.5; }
+.st-phase-bg1 { fill: color-mix(in srgb, var(--k-exp) 7%, transparent); }
+.st-phase-bg2 { fill: color-mix(in srgb, var(--accent) 7%, transparent); }
+/* Clock circular dial */
+.st-clock-wrap { display: flex; justify-content: center; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: .35rem; }
+.st-clock-svg { width: min(100%, 260px); height: auto; display: block; }
+.st-clock-ring { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4,4; }
+.st-clock-hand { stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.st-clock-tip { fill: var(--accent); }
+.st-clock-hub { fill: var(--accent-bg); stroke: var(--accent); stroke-width: 1.5; }
+.st-clock-hub-txt { font: 700 10px/1 var(--mono); fill: var(--accent); }
+.st-clock-node { fill: var(--card); stroke: var(--line); stroke-width: 1.8; transition: stroke .15s, fill .15s; }
+.st-clock-node.empty { fill: transparent; stroke-dasharray: 4,3; }
+.st-clock-node.hand { stroke: var(--accent); stroke-width: 2.5; }
+.st-clock-node.hit { stroke: var(--ok); fill: color-mix(in srgb, var(--ok) 12%, var(--card)); }
+.st-clock-page { font: 700 12px/1 var(--mono); fill: var(--fg); }
+.st-clock-bit { fill: var(--bg-2); stroke: var(--line); stroke-width: 1.2; }
+.st-clock-bit.on { fill: var(--ok); stroke: var(--ok); }
+.st-clock-bit-txt { font: 700 9px/1 var(--mono); fill: var(--muted); }
+.st-clock-bit-txt.on { fill: var(--accent-fg); }
+/* ARC unified sliding-wall shelf */
+.st-arc { display: flex; flex-direction: column; gap: .45rem; }
+.st-arc-ruler { position: relative; height: 22px; margin: 0 2px; border-bottom: 2px solid var(--line); }
+.st-arc-edge { position: absolute; bottom: 2px; font: 600 9.5px/1 var(--mono); color: var(--muted); }
+.st-arc-edge.l { left: 0; }
+.st-arc-edge.r { right: 0; }
+.st-arc-p-pin { position: absolute; bottom: -4px; width: 2px; height: 18px; background: var(--accent); transition: left .22s ease; transform: translateX(-50%); }
+.st-arc-p-badge { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 10px/1 var(--mono); padding: .16rem .38rem; border-radius: 5px; background: var(--accent); color: var(--accent-fg); }
+.st-arc-ram { display: grid; grid-template-columns: minmax(0, 1fr) 3px minmax(0, 1fr); border: 1.5px solid var(--line); border-radius: 9px; background: var(--bg); overflow: hidden; }
+.st-arc-part { padding: .48rem .58rem; display: flex; flex-direction: column; gap: .32rem; min-width: 0; }
+.st-arc-wall { background: var(--accent); }
+.st-arc-ghosts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+/* LeCaR 2-panel lab */
+.st-lecar-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: .75rem; }
+.st-lecar-panel { display: flex; flex-direction: column; gap: .42rem; padding: .55rem .65rem; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); min-width: 0; }
+.st-lecar-panel .st-slider { font-size: .78rem; gap: .45rem; }
+.st-lecar-panel .st-note { font-size: .78rem; padding: .36rem .5rem; }
+/* Hawkeye bracket & RRIP badges */
+.st-bracket { height: 18px; display: flex; align-items: center; }
+.st-bracket-bar { font: 700 9.5px/1 var(--mono); padding: .16rem .4rem; border-radius: 5px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-bottom: 2px solid currentColor; }
+.st-bracket-bar.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+.st-bracket-bar.bad { background: color-mix(in srgb, var(--k-exp) 16%, transparent); color: var(--k-exp); }
+.st-slot .b.rrip-0 { background: color-mix(in srgb, var(--ok) 20%, transparent); color: var(--ok); }
+.st-slot .b.rrip-6 { background: color-mix(in srgb, #d97706 20%, transparent); color: #b45309; }
+.st-slot .b.rrip-7 { background: color-mix(in srgb, var(--k-exp) 22%, transparent); color: var(--k-exp); }
+/* Marker domino chain & stale badge */
+.st-badge-stale { font: 700 .66em/1 var(--mono); padding: .12rem .3rem; border-radius: 4px; background: color-mix(in srgb, var(--k-exp) 18%, transparent); color: var(--k-exp); }
+.st-chain { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; padding: .42rem .6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font: 600 .8rem/1.2 var(--mono); }
+.st-chain-lbl { color: var(--muted); }
+.st-chain-seq { color: var(--fg); }
+.st-chain-pill { margin-left: auto; font-size: .72rem; padding: .16rem .42rem; border-radius: 5px; }
+.st-chain-pill.pred { background: var(--accent-bg); color: var(--accent); }
+.st-chain-pill.rand { background: color-mix(in srgb, var(--k-exp) 18%, transparent); color: var(--k-exp); }
+/* Linux age ruler */
+.st-ruler { display: flex; flex-direction: column; gap: .32rem; padding: .45rem .62rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.st-ruler-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem; font: 600 .78rem/1.2 var(--mono); }
+.st-ruler-lbl { color: var(--muted); }
+.st-ruler-res.ok { color: var(--ok); }
+.st-ruler-res.bad { color: var(--k-exp); }
+.st-ruler-bars { display: flex; flex-direction: column; gap: .24rem; }
+.st-rbar-row { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr) 2rem; align-items: center; gap: .4rem; font: 600 .72rem/1 var(--mono); }
+.st-rbar-k { color: var(--muted); }
+.st-rbar-v { text-align: right; color: var(--fg); }
+.st-rbar-tr { height: 7px; border-radius: 99px; background: var(--bg-2); overflow: hidden; }
+.st-rbar-tr > i { display: block; height: 100%; border-radius: 99px; transition: width .2s; }
+.st-rbar-tr > i.ok { background: var(--ok); }
+.st-rbar-tr > i.bad { background: var(--k-exp); }
+.st-rbar-tr > i.lim { background: var(--accent); }
+/* Capstone MRC chart */
+.st-mrc-algos { display: flex; flex-wrap: wrap; gap: .3rem; }
+.st-mrc-chip { display: inline-flex; align-items: center; gap: .32rem; padding: .22rem .5rem; border: 1px solid var(--line); border-radius: 99px; background: var(--bg); color: var(--fg); font: 600 .74rem/1 var(--mono); cursor: pointer; }
+.st-mrc-chip.off { opacity: .4; }
+.st-mrc-wrap { overflow-x: auto; }
+.st-mrc-svg { min-width: 300px; }
+.st-mrc-dot { cursor: pointer; stroke: var(--card); stroke-width: 1.5; }
+.st-mrc-dot:hover { r: 6; }
+.st-mrc-end { font: 700 9.5px/1 var(--mono); }
 .sol-guard { padding: .6rem .85rem .75rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; font-size: .88rem; color: var(--fg-2); }
 .sol-guard p { margin: 0; }
 .tier-badge { display: inline-block; font: 650 .74rem/1 var(--mono); padding: .24rem .48rem; border-radius: 6px; margin-left: .35rem; vertical-align: middle; }
@@ -328,11 +415,13 @@ ol.pages.numbered .t::before { content: counter(p) ". "; color: var(--muted); fo
 
 /* interactive coding checklist (.todo-list) */
 .prose ol.todo-list { list-style: none; padding: 0; margin: .75rem 0 1rem; display: flex; flex-direction: column; gap: .45rem; }
-.prose ol.todo-list > li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: .55rem; align-items: start; margin: 0; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; transition: border-color .15s, background .15s; }
+.prose ol.todo-list > li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: .55rem; align-items: start; margin: 0; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); cursor: pointer; transition: border-color .15s, background .15s; }
 .prose ol.todo-list > li:hover { border-color: var(--accent); }
 .todo-chk { width: 1.45rem; height: 1.45rem; padding: 0; border-radius: 6px; border: 1.5px solid var(--line); background: var(--bg); color: var(--muted); font: 700 .74rem/1 var(--mono); display: grid; place-items: center; cursor: pointer; margin-top: .08rem; transition: background .15s, border-color .15s, color .15s; }
 .todo-body { min-width: 0; }
 .todo-body > ul, .todo-body > ol { margin: .35rem 0 0; }
+.todo-jump { flex-shrink: 0; align-self: start; padding: .22rem .48rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--muted); font: 600 .72rem/1.2 var(--mono); cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s, background .15s; }
+.todo-jump:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
 .prose ol.todo-list > li.is-checked { background: color-mix(in srgb, var(--ok) 6%, var(--card)); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
 .prose ol.todo-list > li.is-checked .todo-chk { background: var(--ok); border-color: var(--ok); color: var(--accent-fg); }
 .prose ol.todo-list > li.is-checked .todo-body { opacity: .76; text-decoration: none; }

@@ -14,20 +14,59 @@ Vietri ve arkadaşlarının 2018'de önerdiği **LeCaR**, "hangisini seçmeliyim
 
 ## İki danışman ve pişmanlık defteri
 
-Zihninizde şu resmi kurun:
+Zihninizde üç küçük adım olarak kurun:
 
-1. **Güven ağırlıkları (`w['lru']` ve `w['lfu']`):** İki danışmana duyduğunuz güven yüzdesi. İkisi de `%50` (`0.5 / 0.5`) ile başlar ve toplamları **her zaman `1`** kalır.
-2. **Kurban seçimi:** Bellek dolduğunda yazı tura atarsınız — ama hileli bir parayla: `rng.random()` her seferinde `0.0` ile `1.0` arasında rastgele bir ondalık sayı üretir ve bu sayı `w['lru']` eşiğiyle karşılaştırılır (`rng.random() < w['lru']`).
+### 1. İki danışman ve rastgele seçim
+
+- **Güven ağırlıkları (`w['lru']` ve `w['lfu']`):** İki danışmana duyduğunuz güven yüzdesi. İkisi de `%50` (`0.5 / 0.5`) ile başlar ve toplamları **her zaman `1`** kalır.
+- **Kurban seçimi:** Bellek dolduğunda yazı tura atarsınız — ama hileli bir parayla: `rng.random()` her seferinde `0.0` ile `1.0` arasında rastgele bir ondalık sayı üretir ve bu sayı `w['lru']` eşiğiyle karşılaştırılır (`rng.random() < w['lru']`).
 
 ```text
 0.0 ──────────────────── 0.70 ───────── 1.0
   LRU seçilir (%70)            LFU (%30)
 ```
 
-   Sayı `0.70`'in altına düşerse (örneğin `0.42 < 0.70`) **LRU**, üstüne çıkarsa (örneğin `0.85 ≥ 0.70`) **LFU** seçilir.
-3. **Pişmanlık defterleri (`hist['lru']`, `hist['lfu']`):** Her danışmanın kovduğu sayfaların adını ve kovulma zamanını (`when`) ayrı bir deftere not edersiniz.
+Sayı `0.70`'in altına düşerse (örneğin `0.42 < 0.70`) **LRU**, üstüne çıkarsa (örneğin `0.85 ≥ 0.70`) **LFU** seçilir.
 
-Şimdi sihirli an: bir sayfa istendiğinde RAM'de yoksa ama **`hist['lru']` defterindeyse**, LRU'nun onu erken kovduğu ortaya çıkar — buna **pişmanlık** denir.
+:::check Hızlı kontrol
+q: `w['lru'] = 0.70` iken `rng.random()` **`0.82`** üretirse kurbanı kim seçer?
+- LRU
+* LFU
+- İkisi de yarı yarıya
+why: `0.82 < 0.70` yanlış (`False`) olduğundan `else` dalı çalışır ve LFU seçilir.
+:::
+
+### 2. Pişmanlık defteri ve unutma katsayısı
+
+- **Pişmanlık defterleri (`hist['lru']`, `hist['lfu']`):** Her danışmanın kovduğu sayfaların adını ve kovulma zamanını (`when`) ayrı bir deftere not edersiniz.
+- Şimdi kritik an: bir sayfa istendiğinde RAM'de yoksa ama **`hist['lru']` defterindeyse**, LRU'nun onu erken kovduğu ortaya çıkar — buna **pişmanlık** denir.
+
+**Formülün özeti:**
+
+- `r = d ** (t - when)` — sayfa kovulduktan ne kadar çabuk geri dönerse `r` o kadar büyük olur (`d = 0.005 ** (1 / N)`, `N` adımda `0.005`'e erir).
+- `w[other] *= math.exp(lam * r)` — hata yapmayan **rakip** danışmanın ağırlığı büyütülür.
+- Toplam `1` kalsın diye iki ağırlık da güncel toplamlarına bölünür.
+
+### 3. Tasarımın "Neden?"i
+
+1. **Neden hep büyük ağırlıklı danışmanı değil de *rastgele* seçiyoruz?**
+   - **Aradaki karışımı kurabilmek (ya hep ya hiç değil):** Gerçek programlar çoğu zaman ne saf LRU ne saf LFU'dur — örneğin %70 LRU + %30 LFU karışımı gerekebilir. "Büyük ağırlıklı olan kazansın" kuralı ya %100 LRU ya %100 LFU seçer; aradaki oranı hiç üretemez. Olasılıksal seçimde `w['lru'] = 0.70` iken 10 çıkarmadan ~7'si LRU, ~3'ü LFU olur.
+   - **`0.51 / 0.49` uçurumunu önlemek:** İki danışmana güven neredeyse eşitken küçük bir oynama kesin kuralda davranışı bir anda %100 öteki uca fırlatır; rastgele seçimde %51'den %49'a yumuşak geçer.
+   - **Doğal bedeli ve `seed`:** Kurban seçimi kura ile yapıldığı için aynı dizide farklı çalıştırmalar farklı hata sayıları üretir. Aşağıdaki 2. grafikte **`🎲 Yeni kura`** düğmesine basarak aynı dizide hata sayısının nasıl oynadığını — ama eğrinin her seferinde Evre 1'de LFU'ya, Evre 2'de LRU'ya döndüğünü — doğrudan görebilirsiniz. Kodda `seed=1` vermemizin tek nedeni bu deneyin tekrarlanabilir olmasıdır.
+2. **Neden `r = d ** (t - when)` ve `d = 0.005 ** (1 / N)`?**
+   Sayfa kovulduktan **`1` adım sonra** geri istenirse bu bariz, büyük bir hatadır; **`N` adım sonra** (belleğin tamamı kadar süre geçince) geri istenirse neredeyse önemsizdir. `d`, her geçen adımda puanı küçülten **unutma katsayısıdır** (`0 < d < 1`). `N` adım sonra puanın **`0.005`**'e (%0,5 — pratikte sıfır) düşmesini istediğimiz için `d^N = 0.005` denklemini çözeriz ve `d = 0.005 ** (1 / N)` buluruz (`N = 10` için `d ≈ 0.59`: `1` adımda `0.59`, `2` adımda `0.59² ≈ 0.35`, `10` adımda `0.59¹⁰ = 0.005`).
+3. **Neden `w[other] *= math.exp(lam * r)` (pişman olanı değil *ötekini* büyütmek)?**
+   İki ağırlığın toplamı `1` olduğuna göre, **rakip danışmanın ağırlığını büyütmek = hata yapan danışmanın ağırlığını küçültmek** demektir. `exp(λ·r)` her zaman `1`'den büyük yumuşak bir çarpandır: `r = 0` ise çarpan `1` (değişiklik yok), `r` büyükse güçlü bir artış olur.
+4. **Neden iki ağırlığı toplamlarına bölüyoruz?**
+   `w[other]` büyüyünce `w['lru'] + w['lfu']` artık `1`'i aşar (örneğin `0.50 + 0.65 = 1.15`). İkisini tekrar olasılık yapabilmek için her birini bu toplama böleriz (**normalleştirme**): `0.50 / 1.15 ≈ 0.43`, `0.65 / 1.15 ≈ 0.57`.
+
+:::check Hızlı kontrol
+q: Aranan sayfa `hist['lru']` defterinde yakalandığında hangi ağırlık `math.exp(lam * r)` ile çarpılır?
+* `w['lfu']` (rakip danışman)
+- `w['lru']` (hata yapan danışman)
+- İkisi de aynı sayıyla
+why: İki ağırlığın toplamı `1` tutulduğu için rakip danışmanı (`other = 'lfu'`) büyütmek, hatalı danışmanın (`name = 'lru'`) payını küçültür.
+:::
 
 ### Semboller ve değişkenler
 
@@ -50,19 +89,6 @@ Zihninizde şu resmi kurun:
 - **`rng`:** Sabit tohumla (`seed`) başlatılan rastgele sayı üreteci (`random.Random(seed)`); her çıkarmada `rng.random()` ile `0..1` arası bir sayı üretir, `w['lru']`'dan küçükse LRU, değilse LFU seçilir.
 - **`seed`:** Rastgele sayı üretecinin başlangıç tohumu (varsayılan `1`). Rastgele seçim yüzünden sonuç çalıştırmadan çalıştırmaya değişir; sabit `seed` aynı dizide her seferinde aynı sonucu üretip deneyi tekrarlanabilir kılar.
 - **`math.exp(x)`:** `e^x` üstel işlevi (`e ≈ 2.718`). Burada `x = λ·r ≥ 0` olduğu için sonuç hep `≥ 1` çıkar: `r = 0` iken `1` (değişiklik yok), `r` büyüdükçe rakip danışmanın ağırlığını yumuşakça büyüten bir çarpan üretir.
-
-### Tasarımın "Neden?"i
-
-1. **Neden hep büyük ağırlıklı danışmanı değil de *rastgele* seçiyoruz?**
-   - **Aradaki karışımı kurabilmek (ya hep ya hiç değil):** Gerçek programlar çoğu zaman ne saf LRU ne saf LFU'dur — örneğin %70 LRU + %30 LFU karışımı gerekebilir. "Büyük ağırlıklı olan kazansın" kuralı ya %100 LRU ya %100 LFU seçer; aradaki oranı hiç üretemez. Olasılıksal seçimde `w['lru'] = 0.70` iken 10 çıkarmadan ~7'si LRU, ~3'ü LFU olur.
-   - **`0.51 / 0.49` uçurumunu önlemek:** İki danışmana güven neredeyse eşitken küçük bir oynama kesin kuralda davranışı bir anda %100 öteki uca fırlatır; rastgele seçimde %51'den %49'a yumuşak geçer.
-   - **Doğal bedeli ve `seed`:** Kurban seçimi kura ile yapıldığı için aynı dizide farklı çalıştırmalar farklı hata sayıları üretir. Aşağıdaki 2. grafikte **`🎲 Yeni kura`** düğmesine basarak aynı dizide hata sayısının nasıl oynadığını — ama eğrinin her seferinde Evre 1'de LFU'ya, Evre 2'de LRU'ya döndüğünü — doğrudan görebilirsiniz. Kodda `seed=1` vermemizin tek nedeni bu deneyin tekrarlanabilir olmasıdır.
-2. **Neden `r = d ** (t - when)` ve `d = 0.005 ** (1 / N)`?**
-   Sayfa kovulduktan **`1` adım sonra** geri istenirse bu bariz, büyük bir hatadır; **`N` adım sonra** (belleğin tamamı kadar süre geçince) geri istenirse neredeyse önemsizdir. `d`, her geçen adımda puanı küçülten **unutma katsayısıdır** (`0 < d < 1`). `N` adım sonra puanın **`0.005`**'e (%0,5 — pratikte sıfır) düşmesini istediğimiz için `d^N = 0.005` denklemini çözeriz ve `d = 0.005 ** (1 / N)` buluruz (`N = 10` için `d ≈ 0.59`: `1` adımda `0.59`, `2` adımda `0.59² ≈ 0.35`, `10` adımda `0.59¹⁰ = 0.005`).
-3. **Neden `w[other] *= math.exp(lam * r)` (pişman olanı değil *ötekini* büyütmek)?**
-   İki ağırlığın toplamı `1` olduğuna göre, **rakip danışmanın ağırlığını büyütmek = hata yapan danışmanın ağırlığını küçültmek** demektir. `exp(λ·r)` her zaman `1`'den büyük yumuşak bir çarpandır: `r = 0` ise çarpan `1` (değişiklik yok), `r` büyükse güçlü bir artış olur.
-4. **Neden iki ağırlığı toplamlarına bölüyoruz?**
-   `w[other]` büyüyünce `w['lru'] + w['lfu']` artık `1`'i aşar (örneğin `0.50 + 0.65 = 1.15`). İkisini tekrar olasılık yapabilmek için her birini bu toplama böleriz (**normalleştirme**): `0.50 / 1.15 ≈ 0.43`, `0.65 / 1.15 ≈ 0.57`.
 
 ## Elle bir pişmanlık adımı
 

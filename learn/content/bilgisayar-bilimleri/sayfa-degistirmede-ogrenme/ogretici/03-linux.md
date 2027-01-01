@@ -14,17 +14,29 @@ Bu yapı tek başına bile taramalara dayanıklıdır: tek seferlik sayfalar `in
 
 ## Sorun ve Linux'un çözümü: gölge girdi ve `age` sayacı
 
-Bu iki listenin tek bir kör noktası var: program **yeni bir çalışma kümesine** geçtiğinde bu küme `inactive` listesine sığmazsa, sayfalar ikinci kez istenemeden çıkarılır ve `active`'e **hiç çıkamaz**.
+Bu iki listenin tek bir kör noktası var: program **yeni bir çalışma kümesine** geçtiğinde bu küme `inactive` listesine sığmazsa, sayfalar ikinci kez istenemeden çıkarılır ve `active`'e **hiç çıkamaz**. Linux bunu üç küçük parçayla çözer.
 
-Linux bunu dahiyane bir fiş sistemiyle çözer:
+### 1. Kör nokta ve hareket sayacı (`age`)
 
-1. **`age` (`nonresident_age`) — duvar saati değil, "hareket sayacı":**
-   Neden saniye ölçmüyoruz? Çünkü bir sistem 10 saniye boyunca hiçbir şey yapmayabilir; oysa önemli olan geçen süre değil, **"bu sayfa yokken belleğe ne kadar baskı bindi?"** sorusudur. Bu yüzden Linux her **çıkarmada** ve her **`active`'e terfide** `age` sayacını `1` artırır.
-2. **Gölge girdi (`shadow[victim] = age`):**
-   Çıkarılan sayfa (`victim`) bellekten atıldığında kendisi gider ama adı ve o anki `age` değeri (`E`) `shadow` defterine yazılır (ARC'ın hayalet listesine benzer!).
-3. **Geri dönüş mesafesi (`R - E <= len(active)`):**
-   Atılan sayfa ileride geri geldiğinde sayacın yeni değeri `R` olsun. Aradaki fark **`R - E`**, *"bu sayfa yokken `R - E` kez çıkarma/terfi yaşandı"* demektir.
-   - **Somut örnek:** `active` listesinde `2` sayfa varken sayfa `3` geri geldi ve **`R - E = 2`** çıktı. Yani `3` yokken sadece `2` sayfa kadar hareket oldu → *"Eğer `active`'deki yeri `3`'e vermiş olsaydık, `3` hiç çıkmayacaktı!"* Linux bunu görür ve `3`'ü doğrudan **`active`** listesine alır.
+Neden saniye ölçmüyoruz? Çünkü bir sistem 10 saniye boyunca hiçbir şey yapmayabilir; oysa önemli olan geçen süre değil, **"bu sayfa yokken belleğe ne kadar baskı bindi?"** sorusudur. Bu yüzden Linux duvar saati yerine bir **hareket sayacı (`age` / `nonresident_age`)** tutar ve her **çıkarmada** ile her **`active`'e terfide** `age` sayacını `1` artırır.
+
+### 2. Gölge defter (`shadow`)
+
+Çıkarılan sayfa (`victim`) bellekten atıldığında kendisi gider ama adı ve o anki `age` değeri (`E`) `shadow` defterine yazılır: `shadow[victim] = age` (ARC'ın hayalet listesine benzer!).
+
+### 3. Geri dönüş mesafesi (`R - E <= len(active)`)
+
+Atılan sayfa ileride geri geldiğinde sayacın yeni değeri `R` olsun. Aradaki fark **`R - E`**, *"bu sayfa yokken `R - E` kez çıkarma/terfi yaşandı"* demektir.
+
+- **Somut örnek:** `active` listesinde `2` sayfa varken sayfa `3` geri geldi ve **`R - E = 2`** çıktı. Yani `3` yokken sadece `2` sayfa kadar hareket oldu → *"Eğer `active`'deki yeri `3`'e vermiş olsaydık, `3` hiç çıkmayacaktı!"* Linux bunu görür ve `3`'ü doğrudan **`active`** listesine alır.
+
+:::check Hızlı kontrol
+q: `active` listesinde `2` sayfa varken gölge defterdeki bir sayfa geri geliyor ve `R - E = 3` çıkıyor. Nereye yerleşir?
+- Doğrudan `active` listesine
+* `inactive` listesine
+- Bellekten tamamen silinir
+why: `3 > len(active)` (`2`) olduğu için sayfa yeterince yakın zamanda dönmemiştir; `inactive` listesine girip kendini yeniden kanıtlaması gerekir.
+:::
 
 ### Semboller ve değişkenler
 

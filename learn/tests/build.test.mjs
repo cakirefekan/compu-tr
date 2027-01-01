@@ -212,3 +212,12 @@ test("blockquote callouts normalize TR and EN note classes", () => {
   assert.match(markdown("> **Caution:** test").html, /class="note note-dikkat"/);
   assert.match(markdown("> **Dikkat:** test").html, /class="note note-dikkat"/);
 });
+
+test(":::check renders inline quick check with correct option and rationale", () => {
+  const html = markdown(":::check Hızlı kontrol\nq: 2 + 2?\n* 4\n- 5\nwhy: Temel toplama.\n:::").html;
+  assert.match(html, /class="mcheck"/);
+  assert.match(html, /class="mc-q"[^>]*>2 \+ 2\?<\/p>/);
+  assert.match(html, /class="mc-opt" data-ok="1">4<\/button>/);
+  assert.match(html, /class="mc-opt">5<\/button>/);
+  assert.match(html, /class="mc-why" hidden>Temel toplama\.<\/p>/);
+});

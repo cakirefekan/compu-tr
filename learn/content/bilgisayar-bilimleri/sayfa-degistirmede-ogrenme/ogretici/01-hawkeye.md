@@ -25,6 +25,14 @@ Yani Hawkeye geleceği tahmin etmeye çalışmak yerine, **geçmişe bakarak bir
 
 **`start = len(occ) - 1 - (t - t0)` ne demek?** `occ` kayan bir pencere olduğu için dizinin *son elemanı* (`len(occ) - 1`) şimdiki an `t`'ye karşılık gelir. `t - t0` adım sola gidersek önceki kullanım `t0`'ın `occ` içindeki indeksini buluruz. `start < 0` ise `t0` pencereden çoktan çıkmış demektir.
 
+:::check Hızlı kontrol
+q: `c = 2` çerçeveli önbellekte `[t0, t - 1]` aralığındaki doluluklar `[1, 2, 1]` ise bu bir OPT isabeti midir?
+- Evet, ortalama doluluk 2'nin altında
+* Hayır, en az bir anda doluluk `c = 2`'ye ulaştığı için OPT ıskasıdır
+- Belirsiz, `occ`'nin ilk elemanı belirler
+why: Tek bir adımda bile önbellek tamamen doluysa (`occ[j] == c`), OPT o sayfayı aralık boyunca kesintisiz saklayamaz; `occ` güncellenmez.
+:::
+
 ### 2. Öngörücü (komut başına `0..7` güven sayacı)
 
 Aynı döngüdeki komutlar genellikle tekrar eden sayfalar, tarama yapan komutlar ise tek seferlik sayfalar getirir (SPEC2006'da aynı komutun OPT kararı ortalama **%90,4** oranında tutarlıdır). Hawkeye bu yüzden her **komut (`pc`)** için `0..7` arası bir sayaç tutar; herkes **`4`** ile (nötr sınırda) başlar:
@@ -33,6 +41,14 @@ Aynı döngüdeki komutlar genellikle tekrar eden sayfalar, tarama yapan komutla
 - **`0, 1, 2, 3` → düşman (*averse*):** Bu komutun sayfalarını ilk fırsatta at.
 
 `x` yeniden kullanıldığında ödülü ya da cezayı **`pc0`'a** (o sayfayı en son getirmiş olan komuta) yazarız: OPT isabeti `+1` (en çok `7`), OPT ıskası `-1` (en az `0`).
+
+:::check Hızlı kontrol
+q: `x` sayfası daha önce `pc0 = 2` komutuyla getirilmiş, şimdi `pc = 1` komutuyla tekrar istenmişse OPTgen kararında hangi sayaç eğitilir?
+* `counter[pc0]` (yani `2`)
+- `counter[pc]` (yani `1`)
+- İkisi birden
+why: OPTgen'in yargıladığı karar "o sayfayı *önceki* gelişinde bellekte tutmalı mıydık?" sorusudur; bu yüzden eğitilen komut `pc0`'dır.
+:::
 
 ### 3. Yerleştirme ve çıkarma (RRIP, `0..7` yaş)
 

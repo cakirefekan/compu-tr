@@ -19,7 +19,9 @@ Neither rule wins on every workload, and even inside one program the right mix s
 
 ## Two compartments, a sliding wall, two ghost lists
 
-Picture a shelf that holds `c` books, split down the middle by a **sliding divider wall**. Call the wall's distance from the left **`p`** (`0 ≤ p ≤ c`):
+Picture a shelf that holds `c` books, split down the middle by a **sliding divider wall**. Call the wall's distance from the left **`p`** (`0 ≤ p ≤ c`).
+
+### 1. Two compartments: `T1` and `T2`
 
 - **`T1` (left compartment, target size `p`):** pages seen only **once** recently. Every newcomer and every one-time scan page lands in this "quarantine" area first.
 - **`T2` (right compartment, target size `c - p`):** pages seen **at least twice** recently — pages that have proven their worth.
@@ -28,6 +30,8 @@ Picture a shelf that holds `c` books, split down the middle by a **sliding divid
 
 - **Raise `p`** → wall slides right: `T1` widens, `T2` narrows (more room for recency).
 - **Lower `p`** → wall slides left: `T1` narrows, `T2` widens (more room for frequency).
+
+### 2. Ghost lists (`B1`, `B2`)
 
 How does ARC know which way to slide the wall? Think of a library's **checkout card box**: when a book leaves the shelf, the book itself leaves memory, but a tiny card remembers just its **name**. ARC keeps two such ghost lists:
 
@@ -38,6 +42,25 @@ If a requested page is missing from RAM but its card sits in one of those boxes,
 
 - Card in **`B1`:** `T1` was too small → slide the wall right (**`p` grows**).
 - Card in **`B2`:** `T2` was too small → slide the wall left (**`p` shrinks**).
+
+:::check Quick check
+q: When a requested page misses RAM but appears in ghost list `B1`, which way does the divider `p` move?
+* `p` grows (widens `T1`)
+- `p` shrinks (widens `T2`)
+- `p` stays unchanged
+why: A `B1` hit proves a page evicted from `T1` was dropped too soon, so ARC raises `p`, the target size for `T1`.
+:::
+
+### 3. Step size and the four cases
+
+**Why is the step size `len(B2) / len(B1)`?** Instead of always nudging `p` by `1`, ARC compares the sizes of the two ghost lists. If `B1` is smaller than `B2` (`len(B1) < len(B2)`), a single hit inside the smaller list is a **stronger signal** that `T1` has been starved, so `p` jumps by `len(B2) / len(B1)` (which is `> 1`) instead of `1`, clamped so it never exceeds `c` (`min(..., c)`). A `B2` hit works symmetrically: step `len(B1) / len(B2)` if `len(B2) < len(B1)`, otherwise `1`, floored at `0` (`max(..., 0)`).
+
+On every reference one of four cases happens:
+
+1. **Case I (hit in `T1` or `T2`):** the page is already in RAM. Since this is at least its second use, remove it from whichever list holds it and place it at the newest end of `T2`.
+2. **Case II (ghost hit in `B1`):** missing from RAM, evicted from `T1`. Raise `p`, make room (`replace(x)`), remove from `B1`, and insert into `T2`.
+3. **Case III (ghost hit in `B2`):** missing from RAM, evicted from `T2`. Lower `p`, make room (`replace(x)`), remove from `B2`, and insert into `T2`.
+4. **Case IV (brand new page):** neither in RAM nor in either ghost list. Enter `T1` and trim old entries if needed. (Already written in the code.)
 
 ### Symbols and variables
 
@@ -52,15 +75,6 @@ If a requested page is missing from RAM but its card sits in one of those boxes,
 - **`replace(x)`:** helper that frees one frame when full; evicts from `T1` (into `B1`) if `len(T1)` exceeds `p`, otherwise from `T2` (into `B2`).
 - **`OrderedDict`:** Python ordered dictionary backing `T1`, `T2`, `B1`, and `B2`, giving `O(1)` lookup, removal (`pop`), and oldest-item eviction (`popitem(last=False)`).
 - **`popitem(last=False)`:** pops and returns the oldest (leftmost) entry of an `OrderedDict` in `O(1)` time.
-
-**Why is the step size `len(B2) / len(B1)`?** Instead of always nudging `p` by `1`, ARC compares the sizes of the two ghost lists. If `B1` is smaller than `B2` (`len(B1) < len(B2)`), a single hit inside the smaller list is a **stronger signal** that `T1` has been starved, so `p` jumps by `len(B2) / len(B1)` (which is `> 1`) instead of `1`, clamped so it never exceeds `c` (`min(..., c)`). A `B2` hit works symmetrically: step `len(B1) / len(B2)` if `len(B2) < len(B1)`, otherwise `1`, floored at `0` (`max(..., 0)`).
-
-On every reference one of four cases happens:
-
-1. **Case I (hit in `T1` or `T2`):** the page is already in RAM. Since this is at least its second use, remove it from whichever list holds it and place it at the newest end of `T2`.
-2. **Case II (ghost hit in `B1`):** missing from RAM, evicted from `T1`. Raise `p`, make room (`replace(x)`), remove from `B1`, and insert into `T2`.
-3. **Case III (ghost hit in `B2`):** missing from RAM, evicted from `T2`. Lower `p`, make room (`replace(x)`), remove from `B2`, and insert into `T2`.
-4. **Case IV (brand new page):** neither in RAM nor in either ghost list. Enter `T1` and trim old entries if needed. (Already written in the code.)
 
 ## Trace by hand
 

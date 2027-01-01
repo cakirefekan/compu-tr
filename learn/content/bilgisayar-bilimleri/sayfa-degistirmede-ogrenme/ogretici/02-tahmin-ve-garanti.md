@@ -28,13 +28,26 @@ Tek başına bu kural bile az önceki `a, b, c` felaketini önler: `b` ve `c` et
 
 ## Domino zinciri benzetmesi: Predictive Marker
 
-**Predictive Marker**, işaretsizlerden kurban seçerken rastgele yerine tahmini kullanır — ama bir **domino zinciri** sayacıyla. Gelen yeni istek **`z`** sayfası olsun:
+**Predictive Marker**, işaretsizlerden kurban seçerken rastgele yerine tahmini kullanır — ama bir **domino zinciri** sayacıyla. Gelen yeni istek **`z`** sayfası olsun.
+
+### 1. Temiz ve bayat sayfalar (domino zinciri)
 
 - **Temiz sayfa (`z not in stale`):** Önceki turda hiç olmayan yepyeni bir sayfa geldi. Yeni bir domino zinciri başlar (boy = **`1`**).
 - **Bayat sayfa (`z in stale`):** Bu turda çıkarıldığı için geri dönen bir sayfa geldi! Demek ki önceki çıkarma zinciri bir adım daha uzattı (boy **`+1`**).
+
+### 2. Güvenlik sibobu: `H_k` eşiği
+
 - **Neden `H_k = 1 + 1/2 + … + 1/k`?** `k` çerçeveli önbellekte bir zincir en fazla `H_k` adım boyunca tahmine güvenir (`k = 3` için `1,83`, `k = 5` için `2,28`). Zincir bu sınırı aşarsa: *"Bu zincirde tahminler art arda yanılıyor, artık şansa dön!"* diyerek **rastgele** bir işaretsiz sayfa seçer.
 
 > Matematikte `H_k` harmonik sayısı, klasik rastgele Marker'ın beklenen hata sınırının tam karşılığıdır. Bu eşikte rastgeleliğe geçmek, kötü tahminin verdiği zararı her zaman en kötü `4H_k` oranında kilitler.
+
+:::check Hızlı kontrol
+q: `k = 3` (`H_3 ≈ 1,83`) iken bir domino zincirinin boyu **`2`** olursa kurban nasıl seçilir?
+- Tahmine göre en uzak sayfa çıkarılır
+* İşaretsizlerden rastgele bir sayfa seçilir
+- İşaretli sayfalardan en eskisi çıkarılır
+why: `2 > 1,83` (`chain_len[c_id] > H_k`) olduğu için tahmin güveni kesilir ve güvenli rastgele seçime geçilir.
+:::
 
 ### Semboller ve değişkenler
 

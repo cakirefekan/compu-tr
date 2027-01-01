@@ -26,6 +26,14 @@ For a `c`-frame cache, Hawkeye keeps a history timeline `8` times the cache size
 
 **What is `start = len(occ) - 1 - (t - t0)`?** Because `occ` is a sliding window, its *last element* (`len(occ) - 1`) is current time `t`. Stepping `t - t0` positions left lands on previous visit `t0`. If `start < 0`, `t0` has fallen off the window.
 
+:::check Quick check
+q: With `c = 2` frames, if the occupancies in `[t0, t - 1]` are `[1, 2, 1]`, is that an OPT hit?
+- Yes, the average occupancy is below 2
+* No — at least one step hit `c = 2`, so it is an OPT miss
+- It depends on the first slot only
+why: If the cache was full at even a single moment (`occ[j] == c`), OPT could not keep the page continuously, so `occ` is left unchanged.
+:::
+
 ### 2. The predictor (`0..7` confidence counter per instruction)
 
 Instructions in a tight loop tend to fetch reusable pages, while streaming instructions fetch one-time pages (on SPEC2006, loads from the same instruction agree with OPT **90.4%** of the time on average). So Hawkeye keeps a `0..7` counter per **instruction (`pc`)**, starting at **`4`**:
@@ -34,6 +42,14 @@ Instructions in a tight loop tend to fetch reusable pages, while streaming instr
 - **`0, 1, 2, 3` → averse:** evict at the first chance.
 
 When `x` returns, we reward or penalize **`pc0`** (the instruction that last requested it): OPT hit `+1` (capped at `7`), OPT miss `-1` (floored at `0`).
+
+:::check Quick check
+q: If page `x` was previously fetched by `pc0 = 2` and is now requested again by `pc = 1`, which counter does OPTgen train?
+* `counter[pc0]` (instruction `2`)
+- `counter[pc]` (instruction `1`)
+- Both equally
+why: OPTgen evaluates whether we should have kept the page after its *previous* load, so it trains `pc0`.
+:::
 
 ### 3. Placement and eviction (RRIP, ages `0..7`)
 

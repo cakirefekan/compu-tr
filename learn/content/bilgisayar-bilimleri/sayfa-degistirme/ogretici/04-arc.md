@@ -18,7 +18,9 @@ Tek başına hiçbiri her iş yükünde kazanmaz; üstelik aynı program içinde
 
 ## İki bölme, bir kayar duvar, iki hayalet defter
 
-ARC'ı, `c` kitap sığan bir raf gibi düşünün. Rafın ortasında sağa sola kaydırılabilen bir **bölme duvarı** vardır. Duvarın soldan uzaklığına **`p`** diyelim (`0 ≤ p ≤ c`):
+ARC'ı, `c` kitap sığan bir raf gibi düşünün. Rafın ortasında sağa sola kaydırılabilen bir **bölme duvarı** vardır. Duvarın soldan uzaklığına **`p`** diyelim (`0 ≤ p ≤ c`).
+
+### 1. İki bölme: `T1` ve `T2`
 
 - **`T1` (sol bölme, hedef boy `p`):** Yakın zamanda yalnız **bir kez** görülmüş sayfalar burada durur. Yeni gelen her sayfa ve tek seferlik taramalar önce bu "karantina" bölmesine girer.
 - **`T2` (sağ bölme, hedef boy `c - p`):** Yakın zamanda **en az iki kez** görülmüş, yani işe yaradığını kanıtlamış sayfalar burada durur.
@@ -27,6 +29,8 @@ ARC'ı, `c` kitap sığan bir raf gibi düşünün. Rafın ortasında sağa sola
 
 - **`p` büyürse** duvar sağa kayar: `T1` genişler, `T2` daralır (yakınlığa daha çok yer).
 - **`p` küçülürse** duvar sola kayar: `T1` daralır, `T2` genişler (sıklığa daha çok yer).
+
+### 2. Hayalet defterler (`B1`, `B2`)
 
 Peki ARC duvarı ne zaman ve ne tarafa kaydıracağını nasıl bilecek? Bunu bir kütüphanenin **ödünç fiş defteri** gibi düşünün: bir kitap raftan çıkarıldığında kendisi (veri) bellekten gider ama küçük bir fişe yalnız **adı** yazılır. ARC bu iki hayalet defteri tutar:
 
@@ -37,6 +41,25 @@ Bir sayfa istendiğinde RAM'de yoksa ama fişi bu defterlerden birindeyse, ARC "
 
 - Fiş **`B1`'deyse:** `T1` dar kalmış demektir → duvarı sağa kaydır (**`p` büyür**).
 - Fiş **`B2`'deyse:** `T2` dar kalmış demektir → duvarı sola kaydır (**`p` küçülür**).
+
+:::check Hızlı kontrol
+q: İstenen bir sayfa RAM'de yok ama hayalet defter `B1`'de bulunursa duvar `p` nasıl değişir?
+* `p` büyür (`T1` genişler)
+- `p` küçülür (`T2` genişler)
+- `p` değişmez
+why: `B1` isabeti, `T1`'den çıkarılmış bir sayfanın erken atıldığını gösterir; bu yüzden `T1` için hedef boy olan `p` artırılır.
+:::
+
+### 3. Adım boyu ve dört durum
+
+**Adım boyu neden `len(B2) / len(B1)`?** Her pişmanlıkta `p`'yi `1` değiştirmek yerine ARC iki hayalet defterin boyunu karşılaştırır. `B1` küçülürken `B2` büyümüşse (`len(B1) < len(B2)`), küçük olan `B1`'deki tek bir isabet bile "`T1`'i gerçekten çok kısmışız" anlamına gelen **daha güçlü bir sinyaldir**. Bu yüzden `p` en az `1` değil `len(B2) / len(B1)` kadar büyür (elbette `c`'yi geçmeyecek şekilde `min(..., c)` ile sınırlandırılır). `B2` isabetinde de aynı mantık simetrik çalışır: `len(B2) < len(B1)` ise adım `len(B1) / len(B2)` olur, değilse `1` (`max(..., 0)` ile sıfırın altına inmez).
+
+Her başvuruda dört durumdan biri gerçekleşir:
+
+1. **Durum I (isabet — `T1` ya da `T2`'de):** Sayfa zaten RAM'de. En az ikinci kez görüldüğü için bulunduğu listeden çıkarılır ve `T2`'nin en yeni ucuna taşınır.
+2. **Durum II (hayalet isabeti — `B1`'de):** RAM'de yok ama `T1`'den çıkarılmış. `p` büyütülür, `replace(x)` ile yer açılır, sayfa `B1`'den silinip `T2`'nin en yeni ucuna konur.
+3. **Durum III (hayalet isabeti — `B2`'de):** RAM'de yok ama `T2`'den çıkarılmış. `p` küçültülür, `replace(x)` ile yer açılır, sayfa `B2`'den silinip `T2`'nin en yeni ucuna konur.
+4. **Durum IV (hiç görülmemiş yeni sayfa):** Ne RAM'de ne hayalet defterlerde var. Yeni sayfa `T1`'e girer; gerekiyorsa eski kayıtlar temizlenir. (Bu kısım kodda hazır.)
 
 ### Semboller ve değişkenler
 
@@ -51,15 +74,6 @@ Bir sayfa istendiğinde RAM'de yoksa ama fişi bu defterlerden birindeyse, ARC "
 - **`replace(x)`:** Bellek doluyken yeni sayfaya yer açan yardımcı işlev; `len(T1)` hedef `p`'yi aşıyorsa kurbanı `T1`'den (`B1`'e), değilse `T2`'den (`B2`'ye) çıkarır.
 - **`OrderedDict`:** `T1`, `T2`, `B1` ve `B2` listelerini temsil eden Python sıralı sözlüğü; `O(1)` sürede arama, silme (`pop`) ve en eski öğeyi çıkarma (`popitem(last=False)`) sağlar.
 - **`popitem(last=False)`:** Bir `OrderedDict`'in en eski (sol) ucundaki öğeyi `O(1)` sürede çıkarıp döndürür.
-
-**Adım boyu neden `len(B2) / len(B1)`?** Her pişmanlıkta `p`'yi `1` değiştirmek yerine ARC iki hayalet defterin boyunu karşılaştırır. `B1` küçülürken `B2` büyümüşse (`len(B1) < len(B2)`), küçük olan `B1`'deki tek bir isabet bile "`T1`'i gerçekten çok kısmışız" anlamına gelen **daha güçlü bir sinyaldir**. Bu yüzden `p` en az `1` değil `len(B2) / len(B1)` kadar büyür (elbette `c`'yi geçmeyecek şekilde `min(..., c)` ile sınırlandırılır). `B2` isabetinde de aynı mantık simetrik çalışır: `len(B2) < len(B1)` ise adım `len(B1) / len(B2)` olur, değilse `1` (`max(..., 0)` ile sıfırın altına inmez).
-
-Her başvuruda dört durumdan biri gerçekleşir:
-
-1. **Durum I (isabet — `T1` ya da `T2`'de):** Sayfa zaten RAM'de. En az ikinci kez görüldüğü için bulunduğu listeden çıkarılır ve `T2`'nin en yeni ucuna taşınır.
-2. **Durum II (hayalet isabeti — `B1`'de):** RAM'de yok ama `T1`'den çıkarılmış. `p` büyütülür, `replace(x)` ile yer açılır, sayfa `B1`'den silinip `T2`'nin en yeni ucuna konur.
-3. **Durum III (hayalet isabeti — `B2`'de):** RAM'de yok ama `T2`'den çıkarılmış. `p` küçültülür, `replace(x)` ile yer açılır, sayfa `B2`'den silinip `T2`'nin en yeni ucuna konur.
-4. **Durum IV (hiç görülmemiş yeni sayfa):** Ne RAM'de ne hayalet defterlerde var. Yeni sayfa `T1`'e girer; gerekiyorsa eski kayıtlar temizlenir. (Bu kısım kodda hazır.)
 
 ## Elle takip
 

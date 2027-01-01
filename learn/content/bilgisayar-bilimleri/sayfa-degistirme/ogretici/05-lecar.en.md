@@ -15,20 +15,59 @@ In the previous tutorial, **ARC** balanced recency and frequency by splitting on
 
 ## Two advisors and a regret notebook
 
-Hold this picture in your head:
+Picture this in three small steps:
 
-1. **Trust weights (`w['lru']` and `w['lfu']`):** how much you trust each advisor. Both start at `50%` (`0.5 / 0.5`) and always add up to **`1`**.
-2. **Picking a victim:** When memory is full, you flip a weighted coin: `rng.random()` draws a random decimal between `0.0` and `1.0`, and compares it against `w['lru']` (`rng.random() < w['lru']`).
+### 1. Two advisors and random choice
+
+- **Trust weights (`w['lru']` and `w['lfu']`):** how much you trust each advisor. Both start at `50%` (`0.5 / 0.5`) and always add up to **`1`**.
+- **Picking a victim:** When memory is full, you flip a weighted coin: `rng.random()` draws a random decimal between `0.0` and `1.0`, and compares it against `w['lru']` (`rng.random() < w['lru']`).
 
 ```text
 0.0 ──────────────────── 0.70 ───────── 1.0
   pick LRU (70%)               LFU (30%)
 ```
 
-   If the draw falls below `0.70` (say `0.42 < 0.70`), **LRU** picks the victim; otherwise (say `0.85 ≥ 0.70`), **LFU** does.
-3. **Regret notebooks (`hist['lru']`, `hist['lfu']`):** Whenever an advisor evicts a page, write its name and eviction time (`when`) in that advisor's notebook.
+If the draw falls below `0.70` (say `0.42 < 0.70`), **LRU** picks the victim; otherwise (say `0.85 ≥ 0.70`), **LFU** does.
 
-Now the key moment: a requested page misses RAM, but its name is sitting in **`hist['lru']`**. That proves LRU evicted it too soon — a **regret**.
+:::check Quick check
+q: When `w['lru'] = 0.70`, if `rng.random()` returns **`0.82`**, who picks the victim?
+- LRU
+* LFU
+- Both equally
+why: `0.82 < 0.70` is `False`, so the `else` branch runs and LFU picks the victim.
+:::
+
+### 2. Regret notebooks and forgetting factor
+
+- **Regret notebooks (`hist['lru']`, `hist['lfu']`):** Whenever an advisor evicts a page, write its name and eviction time (`when`) in that advisor's notebook.
+- Now the key moment: a requested page misses RAM, but its name is sitting in **`hist['lru']`**. That proves LRU evicted it too soon — a **regret**.
+
+**Formula summary:**
+
+- `r = d ** (t - when)` — the sooner the page returns after eviction, the larger `r` is (`d = 0.005 ** (1 / N)`, fading to `0.005` in `N` steps).
+- `w[other] *= math.exp(lam * r)` — the **rival** advisor that did not slip gets boosted.
+- Both weights are divided by their sum so they keep adding up to `1`.
+
+### 3. The "Why?" behind the design
+
+1. **Why choose *at random* instead of always picking the larger weight?**
+   - **Proportional mixing (not all-or-nothing):** Real workloads are rarely pure LRU or pure LFU — they might need a 70% LRU / 30% LFU blend. Always picking the larger weight only ever runs 100% LRU or 100% LFU; it cannot express a blend. With weighted coin flips, `w['lru'] = 0.70` means ~7 of 10 evictions use LRU and ~3 use LFU.
+   - **Avoiding the `0.51 / 0.49` cliff:** When the two weights are nearly tied, a tiny nudge makes a hard rule snap 100% to the other advisor; probabilistic selection shifts smoothly from 51% to 49%.
+   - **The trade-off and `seed`:** Because evictions rely on random draws, different runs on the same trace yield different fault counts. In chart 2 below, click **`🎲 Re-roll`** to watch the fault count shift across seeds while the curve still swings toward LFU in Phase 1 and LRU in Phase 2. Passing `seed=1` simply keeps the experiment repeatable.
+2. **Why `r = d ** (t - when)` and `d = 0.005 ** (1 / N)`?**
+   If a page returns **`1` step** after eviction, that was an obvious blunder; if it returns **`N` steps** later (an entire cache-worth of time), it barely matters. `d` is a **forgetting factor** (`0 < d < 1`) that shrinks the score on every step away. To make the score drop to **`0.005`** (0.5% — practically zero) after `N` steps, we solve `d^N = 0.005` and get `d = 0.005 ** (1 / N)` (for `N = 10`, `d ≈ 0.59`: `1` step gives `0.59`, `2` steps `0.59² ≈ 0.35`, `10` steps `0.59¹⁰ = 0.005`).
+3. **Why `w[other] *= math.exp(lam * r)` (boost the *other* advisor)?**
+   Because the two weights must sum to `1`, **raising the rival's weight is the same as lowering the mistaken advisor's weight**. `exp(λ·r)` is a smooth multiplier that is always `≥ 1`: at `r = 0` it is `1` (no change), and for larger `r` it gives a stronger boost.
+4. **Why divide both weights by their sum?**
+   After multiplying `w[other]`, `w['lru'] + w['lfu']` exceeds `1` (say `0.50 + 0.65 = 1.15`). Dividing both by `1.15` (**normalization**) brings them back to valid probabilities: `0.50 / 1.15 ≈ 0.43` and `0.65 / 1.15 ≈ 0.57`.
+
+:::check Quick check
+q: When a requested page is found in `hist['lru']`, which weight gets multiplied by `math.exp(lam * r)`?
+* `w['lfu']` (the rival advisor)
+- `w['lru']` (the advisor that slipped)
+- Both by the same factor
+why: Since the weights always sum to `1`, boosting the rival (`other = 'lfu'`) lowers the mistaken advisor's (`name = 'lru'`) share.
+:::
 
 ### Symbols and variables
 
@@ -51,19 +90,6 @@ Now the key moment: a requested page misses RAM, but its name is sitting in **`h
 - **`rng`:** random number generator seeded with `seed` (`random.Random(seed)`); on each eviction `rng.random()` draws a number in `0..1`, picking LRU if it is below `w['lru']`, otherwise LFU.
 - **`seed`:** initial seed for the random number generator (default `1`). Because choices are random, results vary from run to run; a fixed `seed` reproduces the exact same trace so the experiment stays repeatable.
 - **`math.exp(x)`:** exponential function `e^x` (`e ≈ 2.718`). Because `x = λ·r ≥ 0`, the result is always `≥ 1`: `1` when `r = 0` (no change), and a smoothly larger multiplier as `r` grows.
-
-### The "Why?" behind the design
-
-1. **Why choose *at random* instead of always picking the larger weight?**
-   - **Proportional mixing (not all-or-nothing):** Real workloads are rarely pure LRU or pure LFU — they might need a 70% LRU / 30% LFU blend. Always picking the larger weight only ever runs 100% LRU or 100% LFU; it cannot express a blend. With weighted coin flips, `w['lru'] = 0.70` means ~7 of 10 evictions use LRU and ~3 use LFU.
-   - **Avoiding the `0.51 / 0.49` cliff:** When the two weights are nearly tied, a tiny nudge makes a hard rule snap 100% to the other advisor; probabilistic selection shifts smoothly from 51% to 49%.
-   - **The trade-off and `seed`:** Because evictions rely on random draws, different runs on the same trace yield different fault counts. In chart 2 below, click **`🎲 Re-roll`** to watch the fault count shift across seeds while the curve still swings toward LFU in Phase 1 and LRU in Phase 2. Passing `seed=1` simply keeps the experiment repeatable.
-2. **Why `r = d ** (t - when)` and `d = 0.005 ** (1 / N)`?**
-   If a page returns **`1` step** after eviction, that was an obvious blunder; if it returns **`N` steps** later (an entire cache-worth of time), it barely matters. `d` is a **forgetting factor** (`0 < d < 1`) that shrinks the score on every step away. To make the score drop to **`0.005`** (0.5% — practically zero) after `N` steps, we solve `d^N = 0.005` and get `d = 0.005 ** (1 / N)` (for `N = 10`, `d ≈ 0.59`: `1` step gives `0.59`, `2` steps `0.59² ≈ 0.35`, `10` steps `0.59¹⁰ = 0.005`).
-3. **Why `w[other] *= math.exp(lam * r)` (boost the *other* advisor)?**
-   Because the two weights must sum to `1`, **raising the rival's weight is the same as lowering the mistaken advisor's weight**. `exp(λ·r)` is a smooth multiplier that is always `≥ 1`: at `r = 0` it is `1` (no change), and for larger `r` it gives a stronger boost.
-4. **Why divide both weights by their sum?**
-   After multiplying `w[other]`, `w['lru'] + w['lfu']` exceeds `1` (say `0.50 + 0.65 = 1.15`). Dividing both by `1.15` (**normalization**) brings them back to valid probabilities: `0.50 / 1.15 ≈ 0.43` and `0.65 / 1.15 ≈ 0.57`.
 
 ## One regret step by hand
 

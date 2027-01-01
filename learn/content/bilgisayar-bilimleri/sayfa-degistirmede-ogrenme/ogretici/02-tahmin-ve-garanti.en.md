@@ -29,13 +29,26 @@ Even on its own, that rule stops the `a, b, c` trap: the moment `b` and `c` get 
 
 ## Domino-chain analogy: Predictive Marker
 
-**Predictive Marker** replaces the random choice with the prediction — but only up to a **domino-chain** limit. Call the newly requested page **`z`**:
+**Predictive Marker** replaces the random choice with the prediction — but only up to a **domino-chain** limit. Call the newly requested page **`z`**.
+
+### 1. Clean and stale pages (the domino chain)
 
 - **Clean page (`z not in stale`):** a brand new page that was not in the previous phase. A fresh domino chain starts (length **`1`**).
 - **Stale page (`z in stale`):** a page evicted earlier in this phase just returned! The eviction chain grew one step longer (**`+1`**).
+
+### 2. The safety valve: the `H_k` threshold
+
 - **Why `H_k = 1 + 1/2 + … + 1/k`?** With `k` frames, a chain trusts the oracle only up to length `H_k` (`1.83` for `k = 3`, `2.28` for `k = 5`). Once a chain crosses `H_k`, it says *"predictions keep failing in this chain — switch to random!"* and evicts a **random** unmarked page.
 
 > In math, the harmonic number `H_k` matches the expected cost of classic random Marker. Switching to random at that threshold caps the worst-case damage at `4H_k` no matter how adversarial the predictions are.
+
+:::check Quick check
+q: With `k = 3` (`H_3 ≈ 1.83`), if a domino chain reaches length **`2`**, how is the victim chosen?
+- Evict the predicted-furthest page
+* Pick a random unmarked page
+- Evict the oldest marked page
+why: Because `2 > 1.83` (`chain_len[c_id] > H_k`), Predictive Marker stops trusting the predictor for that chain and falls back to random eviction.
+:::
 
 ### Symbols and variables
 

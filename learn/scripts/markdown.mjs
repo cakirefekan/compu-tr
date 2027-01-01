@@ -161,7 +161,7 @@ export function markdown(md) {
     const line = lines[i], t = line.trim();
     if (!t) { i++; continue; }
     let m;
-    if ((m = /^:::(terminal|editor|compu3d|hint|stepper)\b\s*(.*)$/.exec(t))) {
+    if ((m = /^:::(terminal|editor|compu3d|hint|stepper|check)\b\s*(.*)$/.exec(t))) {
       let j = i + 1;
       while (j < lines.length && lines[j].trim() !== ":::") j++;
       if (j >= lines.length) throw new Error(`:::${m[1]} kapanmadı (tek başına ::: satırı)`);
@@ -170,6 +170,19 @@ export function markdown(md) {
         const isSol = /^(çözüm|solution|tam çözüm|full solution)\b/i.test(label);
         const inner = markdown(lines.slice(i + 1, j).join("\n")).html;
         out.push(`<details class="hint${isSol ? " hint-sol" : ""}"><summary>${inline(label)}</summary><div class="hint-body">\n${inner}\n</div></details>`);
+      } else if (m[1] === "check") {
+        const label = m[2].trim() || "Hızlı kontrol";
+        let q = "", why = "";
+        const opts = [];
+        for (const row of lines.slice(i + 1, j)) {
+          const r = row.trim();
+          if (!r) continue;
+          if (/^q\s*:\s*/i.test(r)) q = r.replace(/^q\s*:\s*/i, "");
+          else if (/^why\s*:\s*/i.test(r)) why = r.replace(/^why\s*:\s*/i, "");
+          else if (/^\*\s+/.test(r)) opts.push(`<button type="button" class="mc-opt" data-ok="1">${inline(r.replace(/^\*\s+/, ""))}</button>`);
+          else if (/^-\s+/.test(r)) opts.push(`<button type="button" class="mc-opt">${inline(r.replace(/^-\s+/, ""))}</button>`);
+        }
+        out.push(`<div class="mcheck"><div class="mc-head">${inline(label)}</div>${q ? `<p class="mc-q">${inline(q)}</p>` : ""}<div class="mc-opts">${opts.join("")}</div><p class="mc-fb" hidden></p>${why ? `<p class="mc-why" hidden>${inline(why)}</p>` : ""}</div>`);
       } else if (m[1] === "stepper") {
         const head = m[2].trim();
         const algo = (/^([\w-]+)/.exec(head) || [, ""])[1];

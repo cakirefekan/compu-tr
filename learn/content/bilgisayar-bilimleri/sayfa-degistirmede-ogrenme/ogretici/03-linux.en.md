@@ -15,17 +15,29 @@ On its own this resists scans: one-time pages are born and die in `inactive`, wh
 
 ## The catch and Linux's fix: shadow entries and the `age` counter
 
-There is one blind spot: if a program switches to a **new working set** that does not fit inside `inactive`, its pages get evicted before their second access and can **never reach `active`**.
+There is one blind spot: if a program switches to a **new working set** that does not fit inside `inactive`, its pages get evicted before their second access and can **never reach `active`**. Linux fixes this with three small pieces.
 
-Linux solves this with a clever ticket system:
+### 1. The blind spot and event counter (`age`)
 
-1. **`age` (`nonresident_age`) — a "churn counter", not wall-clock seconds:**
-   Why not measure seconds? A computer might sit idle for 10 seconds; what actually matters is **"how much memory pressure happened while this page was gone?"** So Linux bumps `age` by `1` on every **eviction** and every **promotion to `active`**.
-2. **Shadow entry (`shadow[victim] = age`):**
-   When an evicted page (`victim`) leaves RAM, its data is gone, but its name and the current `age` value (`E`) stay recorded in `shadow` (much like ARC's ghost lists!).
-3. **Refault distance (`R - E <= len(active)`):**
-   When that evicted page returns and the counter is now `R`, the difference **`R - E`** tells you how many evictions/promotions occurred while it was gone.
-   - **Concrete example:** Suppose `active` holds `2` pages, page `3` returns, and **`R - E = 2`**. Only `2` pages worth of churn happened while `3` was away → *"If `active`'s space had been given to `3`, it would never have been evicted!"* Seeing that, Linux sends `3` straight into **`active`**.
+Why not measure seconds? A computer might sit idle for 10 seconds; what actually matters is **"how much memory pressure happened while this page was gone?"** So instead of a wall clock, Linux keeps an event counter **`age` (`nonresident_age`)** and bumps it by `1` on every **eviction** and every **promotion to `active`**.
+
+### 2. The shadow log (`shadow`)
+
+When an evicted page (`victim`) leaves RAM, its data is gone, but its name and the current `age` value (`E`) stay recorded in `shadow`: `shadow[victim] = age` (much like ARC's ghost lists!).
+
+### 3. Refault distance (`R - E <= len(active)`)
+
+When that evicted page returns and the counter is now `R`, the difference **`R - E`** tells you how many evictions/promotions occurred while it was gone.
+
+- **Concrete example:** Suppose `active` holds `2` pages, page `3` returns, and **`R - E = 2`**. Only `2` pages worth of churn happened while `3` was away → *"If `active`'s space had been given to `3`, it would never have been evicted!"* Seeing that, Linux sends `3` straight into **`active`**.
+
+:::check Quick check
+q: With `2` pages in `active`, a page found in `shadow` returns with `R - E = 3`. Where does it enter?
+- Directly into `active`
+* Into `inactive`
+- It is discarded immediately
+why: Because `3 > len(active)` (`2`), the page was away too long relative to `active`'s size, so it enters `inactive` to prove itself again.
+:::
 
 ### Symbols and variables
 

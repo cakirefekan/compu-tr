@@ -30,7 +30,8 @@
     solGuard: "Try running your code at least once before opening the solution.",
     solOpenAnyway: "Show solution anyway",
     tierIndep: "★ Solved independently", tierGuided: "Solved with solution",
-    jumpTodo: "Go to code", jumpTodoTitle: "Focus the matching # TODO line in the editor"
+    jumpTodo: "Go to code", jumpTodoTitle: "Focus the matching # TODO line in the editor",
+    checkOk: "Correct!", checkNo: "Not quite — the right answer is highlighted."
   } : {
     confirmReset: "Bu tarayıcıdaki bütün ilerleme silinsin mi?", deleted: "Silindi",
     done: "Bu öğreticiyi tamamladınız.", solved: function (k, n) { return "Alıştırmalar: " + k + " / " + n + " çözüldü."; },
@@ -54,7 +55,8 @@
     solGuard: "Çözümü açmadan önce kodunuzu en az 1 kez çalıştırmanız önerilir.",
     solOpenAnyway: "Yine de çözümü göster",
     tierIndep: "★ Bağımsız çözüldü", tierGuided: "Çözüm yardımıyla çözüldü",
-    jumpTodo: "Koda git", jumpTodoTitle: "Editörde ilgili # TODO satırına odaklan"
+    jumpTodo: "Koda git", jumpTodoTitle: "Editörde ilgili # TODO satırına odaklan",
+    checkOk: "Doğru!", checkNo: "Tam değil — doğru yanıt işaretlendi."
   };
   // the language switch: the choice is kept (shared with compu.tr and the IDE)
   Array.prototype.forEach.call(document.querySelectorAll("[data-set-lang]"), function (a) {
@@ -543,6 +545,29 @@
 
   // 4. (Removed auto-collapse of "Why?" / "Neden?" h3 sections so causal explanations stay visible)
 
+  // 4b. Inline active-recall quick checks (:::check / .mcheck)
+  Array.prototype.forEach.call(document.querySelectorAll(".lesson .mcheck"), function (box) {
+    var opts = Array.prototype.slice.call(box.querySelectorAll(".mc-opt"));
+    var fb = box.querySelector(".mc-fb");
+    var why = box.querySelector(".mc-why");
+    opts.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var ok = btn.getAttribute("data-ok") === "1";
+        opts.forEach(function (b) {
+          b.classList.remove("is-ok", "is-bad");
+          if (b.getAttribute("data-ok") === "1") b.classList.add("is-ok");
+        });
+        if (!ok) btn.classList.add("is-bad");
+        if (fb) {
+          fb.hidden = false;
+          fb.className = "mc-fb " + (ok ? "ok" : "bad");
+          fb.textContent = (ok ? "✓ " : "✗ ") + (ok ? L.checkOk : L.checkNo);
+        }
+        if (why) why.hidden = false;
+      });
+    });
+  });
+
   // 5. Interactive coding checklist (.todo-list) persisted in localStorage
   var CHECKS_KEY = "learn:checks";
   var checksStore = (function () {
@@ -699,6 +724,82 @@
       steps.forEach(function (st, idx) {
         var h2 = st.el.querySelector(":scope > h2");
         if (h2) h2.setAttribute("data-step-num", (idx + 1 < 10 ? "0" : "") + (idx + 1));
+      });
+
+      // Split study panes that contain 2+ direct H3 sub-sections into 1-idea micro-cards
+      steps.forEach(function (st) {
+        if (st.kind === "code" || st.kind === "post") return;
+        if (st.el.querySelector(".stepper")) return;
+        var kids = Array.prototype.slice.call(st.el.childNodes);
+        var h3Positions = [];
+        for (var ki = 0; ki < kids.length; ki++) {
+          if (kids[ki].nodeType === 1 && kids[ki].tagName === "H3") h3Positions.push(ki);
+        }
+        if (h3Positions.length < 2) return;
+        var trailingNodes = [];
+        var firstH3Pos = h3Positions[0];
+        var cards = [], labels = [];
+        for (var hi = 0; hi < h3Positions.length; hi++) {
+          var start = h3Positions[hi];
+          var end = hi + 1 < h3Positions.length ? h3Positions[hi + 1] : kids.length;
+          var h3El = kids[start];
+          var rawTitle = (h3El.textContent || "").trim().replace(/^\d+\.\s*/, "");
+          var words = rawTitle.split(/\s+/).filter(Boolean);
+          var pillLabel = words.slice(0, 3).join(" ").replace(/[:?,.;]+$/, "");
+          if (pillLabel.length > 22) pillLabel = words.slice(0, 2).join(" ").replace(/[:?,.;]+$/, "");
+          labels.push(pillLabel || rawTitle);
+          var card = document.createElement("div");
+          card.className = "micro-card";
+          card.setAttribute("data-sub-idx", String(hi));
+          for (var ci = start; ci < end; ci++) {
+            var nd = kids[ci];
+            if (nd.nodeType === 1 && nd.classList.contains("sym-card")) {
+              trailingNodes.push(nd);
+            } else {
+              card.appendChild(nd);
+            }
+          }
+          cards.push(card);
+        }
+        var bar = document.createElement("div");
+        bar.className = "micro-bar";
+        var pillsWrap = document.createElement("div");
+        pillsWrap.className = "micro-pills";
+        var btns = labels.map(function (lb, bi) {
+          var pb = document.createElement("button");
+          pb.type = "button";
+          pb.className = "micro-pill";
+          pb.textContent = (bi + 1) + " · " + lb;
+          pillsWrap.appendChild(pb);
+          return pb;
+        });
+        var countEl = document.createElement("span");
+        countEl.className = "micro-count";
+        bar.appendChild(pillsWrap);
+        bar.appendChild(countEl);
+        // Append bar, cards, and any trailing .sym-card after fixed intro nodes
+        st.el.appendChild(bar);
+        cards.forEach(function (c) { st.el.appendChild(c); });
+        trailingNodes.forEach(function (t) { st.el.appendChild(t); });
+        st.sub = {
+          cards: cards, btns: btns, labels: labels, bar: bar, countEl: countEl, idx: 0,
+          set: function (k) {
+            k = Math.max(0, Math.min(cards.length - 1, k));
+            st.sub.idx = k;
+            cards.forEach(function (c, i) { c.hidden = (i !== k); });
+            btns.forEach(function (b, i) {
+              b.classList.toggle("active", i === k);
+              b.setAttribute("aria-pressed", String(i === k));
+            });
+            countEl.textContent = (k + 1) + " / " + cards.length;
+          }
+        };
+        btns.forEach(function (b, bi) {
+          b.addEventListener("click", function () {
+            st.sub.set(bi);
+            updateFootNav(activeIdx);
+          });
+        });
       });
 
       // Short canonical phase labels for single-row tab strip (full title remains in tooltip + H2)
@@ -862,6 +963,28 @@
         });
       }
 
+      function updateFootNav(idx) {
+        var cur = steps[idx];
+        if (cur && cur.sub && cur.sub.idx > 0) {
+          prevBtn.hidden = false;
+          prevBtn.textContent = "← " + L.prevStep + ": " + cur.sub.idx + "/" + cur.sub.cards.length + " " + cur.sub.labels[cur.sub.idx - 1];
+        } else if (idx > 0) {
+          prevBtn.hidden = false;
+          prevBtn.textContent = "← " + L.prevStep + ": " + shortLabel(steps[idx - 1], idx - 1);
+        } else {
+          prevBtn.hidden = true;
+        }
+        if (cur && cur.sub && cur.sub.idx < cur.sub.cards.length - 1) {
+          nextBtn.hidden = false;
+          nextBtn.textContent = L.nextStep + ": " + (cur.sub.idx + 2) + "/" + cur.sub.cards.length + " " + cur.sub.labels[cur.sub.idx + 1] + " →";
+        } else if (idx < steps.length - 1) {
+          nextBtn.hidden = false;
+          nextBtn.textContent = L.nextStep + ": " + shortLabel(steps[idx + 1], idx + 1) + " →";
+        } else {
+          nextBtn.hidden = true;
+        }
+      }
+
       function setStep(idx, opts) {
         idx = Math.max(0, Math.min(steps.length - 1, idx));
         activeIdx = idx;
@@ -872,26 +995,28 @@
         if (isStudy) duo.classList.remove("duo-focus");
         if (mode === "steps") {
           steps.forEach(function (st, i) { st.el.hidden = (i !== idx); });
-          if (hintsWrap) hintsWrap.hidden = (steps[idx].kind !== "code");
+          var cur = steps[idx];
+          if (cur.sub) {
+            cur.sub.bar.hidden = false;
+            var wantSub = (opts && opts.sub === "last") ? cur.sub.cards.length - 1
+              : (opts && typeof opts.sub === "number") ? opts.sub : 0;
+            cur.sub.set(wantSub);
+          }
+          if (hintsWrap) hintsWrap.hidden = (cur.kind !== "code");
           foot.hidden = false;
-          if (idx > 0) {
-            prevBtn.hidden = false;
-            prevBtn.textContent = "← " + L.prevStep + ": " + shortLabel(steps[idx - 1], idx - 1);
-          } else {
-            prevBtn.hidden = true;
-          }
-          if (idx < steps.length - 1) {
-            nextBtn.hidden = false;
-            nextBtn.textContent = L.nextStep + ": " + shortLabel(steps[idx + 1], idx + 1) + " →";
-          } else {
-            nextBtn.hidden = true;
-          }
+          updateFootNav(idx);
           if (opts && opts.scroll) {
             var top = duo.getBoundingClientRect().top;
             if (top < 0) duo.scrollIntoView({ behavior: "smooth", block: "start" });
           }
         } else {
-          steps.forEach(function (st) { st.el.hidden = false; });
+          steps.forEach(function (st) {
+            st.el.hidden = false;
+            if (st.sub) {
+              st.sub.bar.hidden = true;
+              st.sub.cards.forEach(function (c) { c.hidden = false; });
+            }
+          });
           if (hintsWrap) hintsWrap.hidden = false;
           foot.hidden = true;
           if (opts && opts.scroll) {
@@ -921,10 +1046,30 @@
       }
 
       tabBtns.forEach(function (b, idx) {
-        b.addEventListener("click", function () { setStep(idx, { scroll: true }); });
+        b.addEventListener("click", function () { setStep(idx, { scroll: true, sub: 0 }); });
       });
-      prevBtn.addEventListener("click", function () { setStep(activeIdx - 1, { scroll: true }); });
-      nextBtn.addEventListener("click", function () { setStep(activeIdx + 1, { scroll: true }); });
+      prevBtn.addEventListener("click", function () {
+        var cur = steps[activeIdx];
+        if (mode === "steps" && cur && cur.sub && cur.sub.idx > 0) {
+          cur.sub.set(cur.sub.idx - 1);
+          updateFootNav(activeIdx);
+          var top = duo.getBoundingClientRect().top;
+          if (top < 0) duo.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          setStep(activeIdx - 1, { scroll: true, sub: "last" });
+        }
+      });
+      nextBtn.addEventListener("click", function () {
+        var cur = steps[activeIdx];
+        if (mode === "steps" && cur && cur.sub && cur.sub.idx < cur.sub.cards.length - 1) {
+          cur.sub.set(cur.sub.idx + 1);
+          updateFootNav(activeIdx);
+          var top = duo.getBoundingClientRect().top;
+          if (top < 0) duo.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          setStep(activeIdx + 1, { scroll: true, sub: 0 });
+        }
+      });
       modeBtn.addEventListener("click", function () { applyMode(mode === "steps" ? "all" : "steps"); });
 
       // Scroll-spy active tab in "all" mode
@@ -953,7 +1098,9 @@
         var pane = target.closest(".step-pane");
         if (pane) {
           var idx = Number(pane.getAttribute("data-step-idx"));
-          if (!isNaN(idx)) setStep(idx, { scroll: false });
+          var mc = target.closest(".micro-card");
+          var subIdx = mc ? Number(mc.getAttribute("data-sub-idx")) : 0;
+          if (!isNaN(idx)) setStep(idx, { scroll: false, sub: isNaN(subIdx) ? 0 : subIdx });
         }
         var anc = target;
         while (anc && anc !== document.body) {

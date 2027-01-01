@@ -82,7 +82,8 @@ const t = (k, v) => (k in E ? E[k].replace(/\{(\w+)\}/g, (m, n) => (v && n in v 
 document.documentElement.lang = ui;
 if (frameId) document.body.classList.add("framed");
 $("titleText").textContent = t("title");
-$("todoText").textContent = t("todo_btn"); $("todoBtn").title = t("todo_title");
+if ($("todoText")) $("todoText").textContent = t("todo_btn");
+if ($("todoBtn")) $("todoBtn").title = t("todo_title");
 $("resetText").textContent = t("reset"); $("resetBtn").title = t("reset_title");
 $("openBtn").title = t("open_title");
 $("openText").innerHTML = E.open.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]))
@@ -290,10 +291,12 @@ function findTodos(text) {
   return out;
 }
 function updateTodoBtn() {
+  const btn = $("todoBtn"), txt = $("todoText");
+  if (!btn || !txt) return;
   const text = active ? (state?.files?.[active] ?? "") : "";
   const list = findTodos(text);
-  $("todoBtn").hidden = !list.length;
-  $("todoText").textContent = list.length > 1 ? `${t("todo_btn")} (${list.length})` : t("todo_btn");
+  btn.hidden = !list.length;
+  txt.textContent = list.length > 1 ? `${t("todo_btn")} (${list.length})` : t("todo_btn");
 }
 function jumpTodo(cycle = false) {
   if (!active) return;
@@ -351,7 +354,7 @@ async function jumpTodoIndex(index = 0) {
     ta.scrollTop = Math.max(0, (lineNo - 4) * 19);
   }
 }
-$("todoBtn").onclick = () => jumpTodo(true);
+if ($("todoBtn")) $("todoBtn").onclick = () => jumpTodo(true);
 
 // draggable horizontal split between code editor and terminal
 const SPLIT_KEY = "computr:term-h";

@@ -67,14 +67,11 @@ Watch two defining moments:
 > - If `i < len(queue)`, the hand automatically points at the next page (`hand = i`).
 > - If `i == len(queue)` (we removed the rightmost element), wrap back with `hand = None` (so the next miss starts at `0`).
 
-`sieve()` sits right at the top; `lru`, `opt`, `arc`, `lecar`, and `hawkeye` wait below the divider. Fill in the body of `for x in refs:`:
+Comparison helpers (`lru`, `opt`, `arc`, `lecar`, and `hawkeye`) live in hidden `yardimcilar.py`; `sayfa.py` keeps only `sieve()`. Complete the body of `for x in refs:`:
 
-1. **Hit (`x in visited`):** only set `visited[x] = 1` and `continue`.
-2. **Miss (`faults += 1`):** when the queue is full (`len(queue) == c`):
-   - Start at `i = 0 if hand is None else hand`.
-   - While `visited[queue[i]] == 1`, clear it to `0` and step right, wrapping past `len(queue) - 1` back to `0`.
-   - Delete the victim with `del visited[queue.pop(i)]`, and set `hand = i if i < len(queue) else None`.
-3. Append the new page at the right end: `queue.append(x)` and `visited[x] = 0`.
+1. **Hit:** If the page is already in memory, set its visited bit to `1` without moving it and continue.
+2. **Miss & scan:** Increment faults. When full, scan from `hand` (`0` if `None`), clearing `visited = 1` entries to `0` and wrapping at the end; remove the first `0`-bit page from both `queue` and `visited`, and update `hand` to the new position (`None` if past the end).
+3. **Insert:** Append the new page at the newest (right) end with visited bit `0`.
 
 `ornekler.py` runs three workloads at several memory sizes:
 
@@ -85,11 +82,6 @@ Watch two defining moments:
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 Complete the loop in sieve(): set the visited bit to 1 on a hit; on a miss when full walk from hand clearing 1s to 0, evict the first 0-bit page, update hand, and append the new page at the right end.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math
-import random
-
-
 def sieve(refs, c):
     queue = []       # left (0) is oldest, right (-1) is newest
     visited = {}     # page -> visited bit (0 or 1)
@@ -101,9 +93,12 @@ def sieve(refs, c):
         # evict the first 0 and update hand; append the new page at the right end with visited=0
         pass
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict, deque
+import math
+import random
 
-
-# --- Comparison helpers (no need to edit) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -125,7 +120,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -259,9 +253,33 @@ def hawkeye(refs, pcs, c, trace=None):
             trace.append(dict(counter))
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import sieve
+
+tests = [
+    ("Cold load [1,2,3], c=3", [1, 2, 3], 3, 3, "Append each new page to the right end and count a fault."),
+    ("Hit keeps page [1,2,1,2], c=2", [1, 2, 1, 2], 2, 2, "If x in visited, only set visited[x] = 1 without counting a fault."),
+    ("Hand-traced sequence [1,2,3,2,4,5,2,6], c=3", [1, 2, 3, 2, 4, 5, 2, 6], 3, 6, "Check hand tracking and resetting to None past the right end after queue.pop(i)."),
+    ("Wraparound [1,2,3,1,2,3,4,5,1], c=3", [1, 2, 3, 1, 2, 3, 4, 5, 1], 3, 6, "Wrap i back to 0 when reaching the end of queue."),
+]
+ok = True
+for name, refs, c, exp, hint in tests:
+    got = sieve(refs, c)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: expected {exp}, got {got} — {hint}")
+        ok = False
+if ok:
+    print("\nAll tiny-trace tests passed! Now click 'Run' for the full benchmark.")
+```
+```step Test tiny trace
+python3 kontrol.py
+```
 ```python ornekler.py
 import bisect, random
-from sayfa import lru, arc, sieve, lecar, hawkeye, opt
+from sayfa import sieve
+from yardimcilar import lru, arc, lecar, hawkeye, opt
 
 
 def table(name, refs, sizes, rules):

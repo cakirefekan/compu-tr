@@ -88,11 +88,11 @@ frames: 2
 > - **`all(occ[j] < c for j in range(start, len(occ) - 1))`** → aralıktaki **bütün** doluluklar `c`'den küçükse `True`, en az biri doluysa `False` döner.
 > - **`counter.get(pc0, 4)`** → `pc0` sözlükte varsa değerini, henüz hiç görülmemişse varsayılan **`4`** değerini verir.
 
-`hawkeye()` en üstte duruyor; RRIP değiştirme bölümü hazır, `lru()` ve `opt()` en altta. `if start >= 0:` bloğunun içini siz yazın:
+`hawkeye()` içinde RRIP yerleştirme/çıkarma bölümü hazır; karşılaştırma yardımcıları (`lru()` ve `opt()`) gizli `yardimcilar.py` dosyasındadır. `if start >= 0:` bloğunda yapmanız gerekenler:
 
-1. `range(start, len(occ) - 1)` aralığındaki bütün `occ[j]` değerlerinin `c`'den küçük olup olmadığına bakın (`all`).
-2. **OPT isabeti (hepsi `< c`):** aynı aralıktaki her `occ[j]` değerini `1` artırın ve `counter[pc0]`'ı `1` artırın (üst sınır `7`: `min(7, ...)`).
-3. **OPT ıskası (en az biri dolu):** `occ`'ye dokunmayın; `counter[pc0]`'ı `1` azaltın (alt sınır `0`: `max(0, ...)`).
+1. `start` ile son adım arasındaki tüm `occ` dilimlerinin kapasite `c`'nin altında kalıp kalmadığını denetleyin.
+2. **OPT isabeti (hepsi `< c`):** aynı aralıktaki her `occ` hücresini `1` artırın ve `pc0` komutunun güven puanını `7`'yi geçmeyecek şekilde `+1` eğitin.
+3. **OPT ıskası (en az biri dolu):** `occ`'ye dokunmayın; `pc0` komutunun güven puanını `0`'ın altına inmeyecek şekilde `-1` eğitin.
 
 İş yükü (`c = 8` çerçeve): komut `1`, `6` sayfalık bir döngüyü okur; her okumasının ardından komut `2`, önbelleğe sığmayan `16` sayfalık bir döngüden iki sayfa getirir.
 
@@ -100,7 +100,6 @@ frames: 2
 hawkeye() işlevinde OPTgen denetimini ve öngörücü eğitimini yazın: aralıktaki doluluklar c'den küçükse occ'yi artırıp pc0 sayacını +1, değilse -1 eğitin.
 ```python sayfa.py
 from collections import OrderedDict, deque
-import math
 
 
 def hawkeye(refs, pcs, c, trace=None):
@@ -145,9 +144,11 @@ def hawkeye(refs, pcs, c, trace=None):
         if trace is not None:
             trace.append(dict(counter))
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict
+import math
 
-
-# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -169,7 +170,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -179,8 +179,45 @@ def opt(refs, frames):
         cache.add(p)
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import hawkeye
+
+ok = True
+# 1. Elle takip edilen küçük iz (c = 2)
+tr_s = []
+f_s = hawkeye([1, 2, 9, 1, 2, 8, 9, 1], [1, 1, 2, 1, 1, 2, 2, 1], 2, trace=tr_s)
+if f_s == 8 and tr_s[-1] == {1: 4, 2: 2}:
+    print(f"✓ Elle takip izi (c=2): hata={f_s}, sayaçlar={tr_s[-1]}")
+else:
+    print(f"✗ Elle takip izi (c=2): beklenen hata=8 ve sayaçlar={{1: 4, 2: 2}}, gelen hata={f_s}, sayaçlar={tr_s[-1]} — pc yerine pc0 eğitildiğini ve occ artışını kontrol edin.")
+    ok = False
+
+# 2. 60 turluk c = 8 mini deney + 0..7 değişmez kontrolü
+refs, pcs = [], []
+for i in range(60):
+    refs.append(i % 6 + 1); pcs.append(1)
+    for k in range(2):
+        refs.append(100 + (2 * i + k) % 16); pcs.append(2)
+tr = []
+f = hawkeye(refs, pcs, 8, trace=tr)
+out_of_bounds = any(v < 0 or v > 7 for step in tr for v in step.values())
+if out_of_bounds:
+    print("✗ Sayaç değişmezi bozuldu: bir counter değeri [0, 7] dışına çıktı (min(7, ...) / max(0, ...) ekleyin).")
+    ok = False
+elif f == 132:
+    print(f"✓ 60 turluk deney (c=8): hata={f}, PC 1={tr[-1].get(1)}, PC 2={tr[-1].get(2)}")
+else:
+    print(f"✗ 60 turluk deney (c=8): beklenen 132, gelen {f} — final sayaçlar={tr[-1]} (180 civarıysa OPTgen eğitimi hiç çalışmıyordur).")
+    ok = False
+if ok:
+    print("\nTüm küçük iz testleri geçti! Şimdi 'Çalıştır' ile tam deneyi sınayın.")
+```
+```step Küçük izi sına
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, opt, hawkeye
+from sayfa import hawkeye
+from yardimcilar import lru, opt
 
 refs, pcs = [], []
 for i in range(600):
@@ -244,6 +281,10 @@ Bu benzetim makalenin mekanizmasını izler ama küçültür:
 ## Mockingjay: evet-hayır yerine "ne zaman"
 
 Aynı ekibin Mockingjay'i (2022), ikili "dost/düşman" kararının yerine her satırın **yeniden kullanım mesafesini** öğrenir ve tahmini en uzak olanı çıkarır. Makale ikili sınıflamanın iki zayıflığını gösterir: küçük bir hata sınıfı tersine çevirir, aynı sınıftakiler arasında da LRU'ya dönülür. Ölçümlere göre tek çekirdekte LRU'ya göre IPC (saat döngüsü başına komut) kazancı Hawkeye için %4,5, Mockingjay için %5,7, Belady'nin MIN'i için %6,0'dır.[2]
+
+## Deneyin
+
+`ornekler.py` içinde komut `1`'in sıcak döngü boyunu `6`'dan **`9`'a** çıkarın (`i % 9 + 1`) ve `trace = []` geçirip son sayaca bakın. Döngü artık `8` çerçeveye sığmadığı için komut `1`'in de `OPT` ıskaları alıp **düşman (`< 4`)** tarafına düştüğünü görün!
 
 ## Ne öğrendiniz
 

@@ -71,17 +71,16 @@ At step 8 (`3`) and step 10 (`5`), the distance is `2 ≤ len(active)`, so both 
 > - `inactive.popitem(last=False)` removes and returns the oldest entry as `(victim, _)`.
 > - `shadow.pop(p)` returns `p`'s shadow value (`E`) and removes it from `shadow`. (Always guard with `p in shadow and ...`: short-circuiting ensures `.pop(p)` runs only when `p` exists!)
 
-`linux2q()` now sits right at the top; the comparison helpers (`lru`, `opt`, `arc`) wait at the bottom. The `active` and `inactive` hit paths are ready. Fill in the miss (`else:`) branch and `active_max` rebalancing:
+Inside `linux2q()`, the `active` and `inactive` hit paths are ready; comparison helpers (`lru`, `opt`, `arc`) live in hidden `yardimcilar.py`. Complete the miss branch and `active_max` rebalancing:
 
-1. **If full (`len(inactive) + len(active) == c`):** evict the oldest from `inactive` if non-empty, otherwise from `active` (`popitem(last=False)`); record `shadow[victim] = age` and increment `age`.
-2. **Shadow check:** if `p in shadow and age - shadow.pop(p) <= len(active)`, insert `active[p] = True` and increment `age`; otherwise insert `inactive[p] = True`.
-3. **Rebalance:** while `len(active) > active_max`, pop the oldest from `active` and append it to `inactive`.
+1. **Eviction when full:** Pop the oldest from `inactive` if non-empty (else from `active`); record its eviction `age` in `shadow` and increment `age` by `1`.
+2. **Shadow check & placement:** If the page is in `shadow`, compute its refault distance (`R − E`); if it does not exceed `len(active)`, place it straight into `active` and increment `age` by `1`, otherwise put it in `inactive`.
+3. **Active list rebalancing (outside `else:`):** While `active` exceeds `active_max`, demote its oldest page to the newest end of `inactive`.
 
 :::terminal data-title="Linux" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In linux2q(), write the miss branch (eviction, shadow entry, refault distance rule) and the active_max rebalancing.
 ```python sayfa.py
 from collections import OrderedDict
-import math
 
 
 def linux2q(refs, c, active_max=None):
@@ -110,9 +109,11 @@ def linux2q(refs, c, active_max=None):
             pass
         # TODO: while len(active) > active_max, demote oldest from active to inactive
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict
+import math
 
-
-# --- Comparison helpers (no need to edit) ---
 
 def lru(refs, frames):
     cache, faults = OrderedDict(), 0
@@ -180,8 +181,32 @@ def arc(refs, c):
             T1[x] = True
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import linux2q
+
+tests = [
+    ("Cold load [1,2,3,4], c=4", [1, 2, 3, 4], 4, 4, "Each new page enters inactive and counts as a fault."),
+    ("Eviction & R−E check [1,2,3,4,1,2,5,3,4], c=4", [1, 2, 3, 4, 1, 2, 5, 3, 4], 4, 7, "Check shadow[victim] = age and age - shadow.pop(p) <= len(active)."),
+    ("Active rebalancing [1,2,3,4,1,2,3,4,5,3], c=4", [1, 2, 3, 4, 1, 2, 3, 4, 5, 3], 4, 5, "When active exceeds active_max, demote oldest to inactive (keep while outside else:!)."),
+    ("Phase change, c=10", list(range(1, 6)) * 4 + list(range(100, 107)) * 30, 10, 19, "Without the shadow rule this fails at 215 faults."),
+]
+ok = True
+for name, refs, c, exp, hint in tests:
+    got = linux2q(refs, c)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: expected {exp}, got {got} — {hint}")
+        ok = False
+if ok:
+    print("\nAll tiny-trace tests passed! Now click 'Run' for the full benchmark.")
+```
+```step Test tiny trace
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, arc, opt, linux2q
+from sayfa import linux2q
+from yardimcilar import lru, arc, opt
 
 # 1. Phase change: 1-5 settle in active, then seven new pages loop 30 times.
 refs = list(range(1, 6)) * 4 + list(range(100, 107)) * 30
@@ -241,6 +266,10 @@ If `p in shadow and age - shadow.pop(p) <= len(active):`, insert `active[p] = Tr
 ## Multi-generational LRU
 
 Linux's newer Multi-Gen LRU splits pages into **generations** of similar recency.[2] Aging produces young generations; eviction consumes old ones. The document describes the two as a producer-consumer model. Pages accessed several times through file descriptors are split into tiers. A feedback loop modelled after a PID controller watches refaults in the tiers to decide whether anonymous or file pages are evicted.
+
+## Try it
+
+In `ornekler.py`, pass `active_max=2` and then `active_max=8` to `linux2q(refs, 10)` and `linux2q(scan, 10)` to see how the active-list cap shifts the balance between phase change and scans.
 
 ## What you learned
 

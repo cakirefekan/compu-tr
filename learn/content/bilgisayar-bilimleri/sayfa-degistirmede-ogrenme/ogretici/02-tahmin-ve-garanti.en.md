@@ -79,19 +79,18 @@ Without the `H_3` cutoff, step 5 would have followed the bad prediction again, k
 > - **`max(unmarked, key=lambda q: pred[q])`** inspects `pred[q]` for every page `q` in `unmarked` and returns the page predicted **furthest away**.
 > - **`chain_of.get(z, z)`** returns the chain ID (`c_id`) that `z` belongs to, or `z` itself if not recorded yet.
 
-`marker()` sits right at the top; phase resets and marks are ready. `opt()` and `next_arrivals()` wait at the bottom. Replace the single Blind Oracle line in the predictive `else:` branch with these four steps:
+Inside `marker()`, phase resets and marking are ready; comparison helpers (`opt()` and `next_arrivals()`) live in hidden `yardimcilar.py`. Replace the single Blind Oracle line inside the predictive `else:` branch with these four behaviors:
 
-1. **Clean page (`z not in stale`):** start a new chain `c_id = z` and set `chain_len[c_id] = 1`.
-2. **Stale page (`z in stale`):** find its chain with `c_id = chain_of.get(z, z)` and extend it: `chain_len[c_id] = chain_len.get(c_id, 0) + 1`.
-3. **Choice (only among `unmarked`!):** if `chain_len[c_id] <= Hk`, pick `max(unmarked, key=lambda q: pred[q])`; otherwise pick `rng.choice(unmarked)`.
-4. Record the evicted page `e` as the chain's new representative: `chain_of[e] = c_id`.
+1. **Clean page (`z not in stale`):** Start a brand-new domino chain named after the page (length `1`).
+2. **Stale page (`z in stale`):** Look up the chain that evicted it and extend that chain's length by `1`.
+3. **Victim choice (only among `unmarked`!):** While the chain length stays within `Hk`, evict the page predicted furthest away; once past `Hk`, pick a random unmarked page.
+4. **Chain link:** Record the evicted victim (`e`) as belonging to this active chain so it resumes if `e` returns.
 
 `ornekler.py` tests three cases at once: the classic single wrong prediction (`k = 2`), perfect predictions (`k = 5`, consistency), and adversarial predictions (`k = 5`, falling back to randomness once the chain passes `H_k`).
 
 :::terminal data-title="Predictive Marker" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 In marker(), write Predictive Marker's chain tracking and victim choice: start a chain on a clean page, extend it on a stale page; while its length is at most H_k evict by prediction among unmarked pages, otherwise pick a random unmarked page.
 ```python sayfa.py
-import math
 import random
 
 
@@ -135,9 +134,10 @@ def marker(refs, k, predictions=None, mode='random', seed=1):
         cache.add(z)
         marked.add(z)
     return faults
+```
+```python yardimcilar.py hidden
+import math
 
-
-# --- Comparison helpers (no need to edit) ---
 
 def opt(refs, frames):
     cache, faults = (set(), 0)
@@ -146,7 +146,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -164,8 +163,52 @@ def next_arrivals(refs):
         nxt[refs[i]] = i
     return out
 ```
+```python kontrol.py hidden
+from sayfa import marker
+from yardimcilar import next_arrivals
+
+ok = True
+# 1. Single wrong prediction (k = 2)
+r1 = ["a", "b", "c"] + ["b", "c"] * 20
+p1 = next_arrivals(r1); p1[0] = 1
+g1 = marker(r1, 2, p1, "predictive")
+if g1 == 4:
+    print(f"✓ One wrong prediction (k=2): {g1}")
+else:
+    print(f"✗ One wrong prediction (k=2): expected 4, got {g1} — evict only from unmarked (43 means it still acts like Blind Oracle).")
+    ok = False
+
+# 2. Perfect predictions (k = 3)
+rp = [1, 2, 3, 4] * 4
+pp = next_arrivals(rp)
+gp = marker(rp, 3, pp, "predictive")
+if gp == 8:
+    print(f"✓ Perfect predictions (k=3): {gp}")
+else:
+    print(f"✗ Perfect predictions (k=3): expected 8, got {gp} — when trusting advice, pick the unmarked page with largest pred[q].")
+    ok = False
+
+# 3. Adversarial predictions (k = 5, 10 phases)
+r2, bad = [100, 1, 2, 3, 4], [0, 5000, 4000, 3000, 2000]
+for rnd in range(1, 11):
+    r2.append(100 + rnd); bad.append(0)
+    for pg, pr in [(1, 5000), (2, 4000), (3, 3000), (4, 2000)]:
+        r2.append(pg); bad.append(pr)
+g2 = marker(r2, 5, bad, "predictive", seed=1)
+if g2 == 44:
+    print(f"✓ Bad predictions / H_k fallback (k=5): {g2}")
+else:
+    print(f"✗ Bad predictions (k=5): expected 44, got {g2} — check chain_len[c_id] <= Hk and chain_of[e] = c_id.")
+    ok = False
+if ok:
+    print("\nAll tiny-trace tests passed! Now click 'Run' for the full benchmark.")
+```
+```step Test tiny trace
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import opt, marker, next_arrivals
+from sayfa import marker
+from yardimcilar import opt, next_arrivals
 
 # 1. k = 2; a single wrong prediction: "a comes back at once"
 refs1 = ["a", "b", "c"] + ["b", "c"] * 200
@@ -234,6 +277,10 @@ Newer work improves this balance. For example, Guard proposes a framework that k
 The paper's experiments use BrightKite and CitiBike data, with a published repeat-consumption model (PLECO) as the predictor. On BrightKite the ratios are: Blind Oracle `2.049`; LRU `1.280`; Marker `1.310`; Predictive Marker `1.266`. The paper notes that in these experiments it turned the switch to random evictions off.
 
 A run with random noise of our own showed something too. On a Zipf-like workload with independent noise added to the predictions, Blind Oracle's average stayed better than Predictive Marker's: `1.00` against `1.44` at `σ = 0`, `1.34` against `1.60` at `σ = 10`. Predictive Marker's value is in the guarantee, not the average: it does not break on a string like the one above.
+
+## Try it
+
+Temporarily set `Hk` inside `marker()` to **`0`** (pure random Marker) and **`100`** (never falls back) and run `ornekler.py`: watch the direct trade-off between **consistency** (good advice) and **robustness** (bad advice), then restore `Hk`!
 
 ## What you learned
 

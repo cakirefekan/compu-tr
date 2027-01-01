@@ -78,19 +78,18 @@ frames: 3
 > - **`max(unmarked, key=lambda q: pred[q])`** → `unmarked` listesindeki her sayfa `q` için `pred[q]` değerine bakar ve tahmini **en büyük** (en uzak) olan sayfayı döndürür.
 > - **`chain_of.get(z, z)`** → `z` sayfası bir zincirin temsilcisiyse o zincirin kimliğini (`c_id`), değilse kendi adını döndürür.
 
-`marker()` en üstte duruyor; evre sıfırlama ve işaretleme hazır. `opt()` ve `next_arrivals()` en altta. `else:` (predictive) bloğunun içinde şimdilik Blind Oracle gibi davranan tek satırı silip şu dört adımı yazın:
+`marker()` içinde evre sıfırlama ve işaretleme hazır; karşılaştırma yardımcıları (`opt()` ve `next_arrivals()`) gizli `yardimcilar.py` dosyasındadır. Predictive `else:` bloğunda şu an Blind Oracle gibi davranan tek satırı silip şu dört davranışı yazın:
 
-1. **Temiz sayfa (`z not in stale`):** `c_id = z` ile yeni zincir başlatın, `chain_len[c_id] = 1` yapın.
-2. **Bayat sayfa (`z in stale`):** `c_id = chain_of.get(z, z)` ile zinciri bulun ve `chain_len[c_id] = chain_len.get(c_id, 0) + 1` ile boyunu `1` uzatın.
-3. **Seçim (yalnız `unmarked` içinden!):** `chain_len[c_id] <= Hk` ise `max(unmarked, key=lambda q: pred[q])`, değilse `rng.choice(unmarked)`.
-4. Çıkarılan `e` sayfasını bu zincirin yeni temsilcisi yapın: `chain_of[e] = c_id`.
+1. **Temiz sayfa (`z not in stale`):** Sayfa kendi adıyla yeni bir domino zinciri başlatır (uzunluğu `1`).
+2. **Bayat sayfa (`z in stale`):** Sayfanın daha önce çıkarıldığı zinciri bulup uzunluğunu `1` artırın.
+3. **Kurban seçimi (yalnız `unmarked` içinden!):** Zincir boyu harmonik eşiği (`Hk`) aşmıyorsa tahmini en uzak sayfayı; aşıyorsa rastgele bir `unmarked` sayfayı seçin.
+4. **Zincir kaydı:** Çıkarılan kurbanı (`e`) bu aktif zincire bağlayın ki geri dönerse zincir kaldığı yerden sürsün.
 
 `ornekler.py` üç durumu birden sınar: tek yanlış tahmin (`k = 2`), kusursuz tahmin (`k = 5`, tutarlılık) ve düşmanca kötü tahmin (`k = 5`, `H_k` ile rastgeleliğe dönüş).
 
 :::terminal data-title="Predictive Marker" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 marker() işlevinde Predictive Marker'ın zincir takibini ve kurban seçimini yazın: temiz sayfada yeni zincir başlatın, bayat sayfada zinciri uzatın; boy H_k'yi geçmediyse tahmine göre, geçtiyse rastgele işaretsiz bir sayfa çıkarın.
 ```python sayfa.py
-import math
 import random
 
 
@@ -134,9 +133,10 @@ def marker(refs, k, predictions=None, mode='random', seed=1):
         cache.add(z)
         marked.add(z)
     return faults
+```
+```python yardimcilar.py hidden
+import math
 
-
-# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def opt(refs, frames):
     cache, faults = (set(), 0)
@@ -145,7 +145,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -163,8 +162,52 @@ def next_arrivals(refs):
         nxt[refs[i]] = i
     return out
 ```
+```python kontrol.py hidden
+from sayfa import marker
+from yardimcilar import next_arrivals
+
+ok = True
+# 1. Tek yanlış tahmin (k = 2)
+r1 = ["a", "b", "c"] + ["b", "c"] * 20
+p1 = next_arrivals(r1); p1[0] = 1
+g1 = marker(r1, 2, p1, "predictive")
+if g1 == 4:
+    print(f"✓ Tek yanlış tahmin (k=2): {g1}")
+else:
+    print(f"✗ Tek yanlış tahmin (k=2): beklenen 4, gelen {g1} — seçim yalnız unmarked içinden yapılmalı (43 ise hala Blind Oracle gibi çalışıyor).")
+    ok = False
+
+# 2. Kusursuz tahmin (k = 3)
+rp = [1, 2, 3, 4] * 4
+pp = next_arrivals(rp)
+gp = marker(rp, 3, pp, "predictive")
+if gp == 8:
+    print(f"✓ Kusursuz tahmin (k=3): {gp}")
+else:
+    print(f"✗ Kusursuz tahmin (k=3): beklenen 8, gelen {gp} — tahmin kullanırken pred[q] en büyük olanı seçin.")
+    ok = False
+
+# 3. Düşmanca tahmin (k = 5, 10 evre)
+r2, bad = [100, 1, 2, 3, 4], [0, 5000, 4000, 3000, 2000]
+for rnd in range(1, 11):
+    r2.append(100 + rnd); bad.append(0)
+    for pg, pr in [(1, 5000), (2, 4000), (3, 3000), (4, 2000)]:
+        r2.append(pg); bad.append(pr)
+g2 = marker(r2, 5, bad, "predictive", seed=1)
+if g2 == 44:
+    print(f"✓ Kötü tahmin / H_k dönüşü (k=5): {g2}")
+else:
+    print(f"✗ Kötü tahmin (k=5): beklenen 44, gelen {g2} — chain_len[c_id] <= Hk eşiği ve chain_of[e] = c_id kaydını kontrol edin.")
+    ok = False
+if ok:
+    print("\nTüm küçük iz testleri geçti! Şimdi 'Çalıştır' ile tam deneyi sınayın.")
+```
+```step Küçük izi sına
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import opt, marker, next_arrivals
+from sayfa import marker
+from yardimcilar import opt, next_arrivals
 
 # 1. k = 2; tek bir yanlış tahmin: "a hemen geri gelecek"
 refs1 = ["a", "b", "c"] + ["b", "c"] * 200
@@ -233,6 +276,10 @@ Yeni çalışmalar bu dengeyi iyileştirir. Örneğin Guard, kusursuz tahminde `
 Makalenin deneyleri BrightKite ve CitiBike verileri üzerindedir. Tahmin modeli olarak yayımlanmış bir tekrar tüketim modeli (PLECO) kullanılır. BrightKite'ta oranlar: Blind Oracle `2,049`; LRU `1,280`; Marker `1,310`; Predictive Marker `1,266`. Makale bu deneylerde rastgeleliğe geçişi kapattığını ayrıca belirtir.
 
 Rastgele gürültüyle yaptığımız bir deneme de bir şey gösterdi. Zipf'e benzer bir iş yükünde tahminlere bağımsız gürültü eklediğimizde Blind Oracle'ın ortalaması Predictive Marker'dan iyi kaldı: `σ = 0`'da `1,00`'e karşı `1,44`, `σ = 10`'da `1,34`'e karşı `1,60`. Predictive Marker'ın değeri ortalamada değil garantide: yukarıdaki örnek gibi bir dizide çökmez.
+
+## Deneyin
+
+`marker()` içindeki `Hk` eşiğini geçici olarak **`0`** (hep rastgele Marker) ve **`100`** (asla vazgeçmeyen Blind Oracle) yapıp `ornekler.py`'yi çalıştırın: **doğru tahmin** (*tutarlılık*) ile **kötü tahmin** (*sağlamlık*) arasındaki takası sayılarda doğrudan görün (sonra eski hâline getirin!).
 
 ## Ne öğrendiniz
 

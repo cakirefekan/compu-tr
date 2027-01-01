@@ -66,14 +66,11 @@ frames: 3
 > - `i < len(queue)` ise ibre (`hand`) otomatik olarak bir sonraki sayfanın üstünde durur (`hand = i`).
 > - `i == len(queue)` ise (sağ uçtaki son eleman silindiyse) ibre başa dönmelidir (`hand = None`, sonraki ıskada `0` olur).
 
-`sieve()` en üstte duruyor; karşılaştırma için kullanılan `lru`, `opt`, `arc`, `lecar` ve `hawkeye` dosyanın en altında. `for x in refs:` döngüsünün içini siz yazın:
+Karşılaştırma yardımcıları (`lru`, `opt`, `arc`, `lecar` ve `hawkeye`) gizli `yardimcilar.py` dosyasındadır; `sayfa.py`'de yalnız `sieve()` duruyor. `for x in refs:` döngüsünün yapması gerekenler:
 
-1. **İsabet (`x in visited`):** yalnız `visited[x] = 1` yapın ve geçin (`continue`).
-2. **Iska (`faults += 1`):** kuyruk doluysa (`len(queue) == c`):
-   - `i = 0 if hand is None else hand` ile ibreyi alın.
-   - `while visited[queue[i]] == 1:` olduğu sürece biti `0` yapıp `i`'yi bir sağa ilerletin; `len(queue) - 1`'i geçerse `0`'a döndürün.
-   - `del visited[queue.pop(i)]` ile kurbanı çıkarıp `hand = i if i < len(queue) else None` yapın.
-3. Yeni sayfayı sağ uca ekleyin: `queue.append(x)` ve `visited[x] = 0`.
+1. **İsabet:** Sayfa zaten bellekteyse yerini değiştirmeden yalnızca ziyaret bitini `1` yapıp devam edin.
+2. **Iska ve tarama:** Hatayı artırın. Bellek doluysa ibreyi `hand` konumundan (`None` ise en soldan) başlatıp `visited = 1` olanları `0` yaparak ilerletin (sona gelince başa sarın); ilk `0` bitli sayfayı hem kuyruktan hem `visited`'tan silin ve `hand`'i yeni konuma (liste ucunu aştıysa `None`) güncelleyin.
+3. **Yerleştirme:** Yeni sayfayı kuyruğun en yeni (sağ) ucuna ziyaret biti `0` ile ekleyin.
 
 `ornekler.py` üç iş yükünü birkaç bellek boyutunda çalıştırır:
 
@@ -84,11 +81,6 @@ frames: 3
 :::terminal data-title="SIEVE" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 sieve() işlevinin döngüsünü tamamlayın: isabette ziyaret bitini 1 yapın; ıskada bellek doluysa ibreyi hand'den yürüterek 1 bitlileri sıfırlayıp geçin, ilk 0 bitli sayfayı çıkarıp hand'i güncelleyin ve yeni sayfayı sağ uca ekleyin.
 ```python sayfa.py
-from collections import OrderedDict, deque
-import math
-import random
-
-
 def sieve(refs, c):
     queue = []       # sol (0) en eski, sağ (-1) en yeni sayfa
     visited = {}     # sayfa -> ziyaret biti (0 veya 1)
@@ -100,9 +92,12 @@ def sieve(refs, c):
         # ilk 0 bitliyi çıkar, hand'i güncelle; yeni sayfayı visited=0 ile sağ uca (sona) ekle
         pass
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict, deque
+import math
+import random
 
-
-# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -124,7 +119,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -258,9 +252,33 @@ def hawkeye(refs, pcs, c, trace=None):
             trace.append(dict(counter))
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import sieve
+
+tests = [
+    ("Soğuk yükleme [1,2,3], c=3", [1, 2, 3], 3, 3, "Her yeni sayfa sağ uca eklenip hata sayılmalı."),
+    ("İsabet koruması [1,2,1,2], c=2", [1, 2, 1, 2], 2, 2, "x in visited ise hata saymadan yalnız visited[x] = 1 yapın."),
+    ("Elle takip izi [1,2,3,2,4,5,2,6], c=3", [1, 2, 3, 2, 4, 5, 2, 6], 3, 6, "hand konumunu ve queue.pop(i) sonrası None dönüşünü kontrol edin."),
+    ("Başa sarma [1,2,3,1,2,3,4,5,1], c=3", [1, 2, 3, 1, 2, 3, 4, 5, 1], 3, 6, "İbre liste sonuna ulaşınca 0'a sarmalı."),
+]
+ok = True
+for name, refs, c, exp, hint in tests:
+    got = sieve(refs, c)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: beklenen {exp}, gelen {got} — {hint}")
+        ok = False
+if ok:
+    print("\nTüm küçük iz testleri geçti! Şimdi 'Çalıştır' ile tam deneyi sınayın.")
+```
+```step Küçük izi sına
+python3 kontrol.py
+```
 ```python ornekler.py
 import bisect, random
-from sayfa import lru, arc, sieve, lecar, hawkeye, opt
+from sayfa import sieve
+from yardimcilar import lru, arc, lecar, hawkeye, opt
 
 
 def tablo(ad, refs, boyutlar, kurallar):

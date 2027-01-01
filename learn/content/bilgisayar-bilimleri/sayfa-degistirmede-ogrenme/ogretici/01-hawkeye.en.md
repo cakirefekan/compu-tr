@@ -89,11 +89,11 @@ Watch two moments:
 > - **`all(occ[j] < c for j in range(start, len(occ) - 1))`** returns `True` if **every** slot in the range is `< c`, otherwise `False`.
 > - **`counter.get(pc0, 4)`** returns `pc0`'s counter if present, or the starting default **`4`** if unseen.
 
-`hawkeye()` sits right at the top; RRIP replacement is ready, and `lru()` / `opt()` wait at the bottom. Fill in the `if start >= 0:` block:
+Inside `hawkeye()`, RRIP placement/eviction is ready; comparison helpers (`lru()` and `opt()`) live in hidden `yardimcilar.py`. Complete the `if start >= 0:` block:
 
-1. Check whether every `occ[j]` in `range(start, len(occ) - 1)` is strictly less than `c` (`all`).
-2. **OPT hit (all `< c`):** increment each `occ[j]` in that range by `1`, and raise `counter[pc0]` by `1` (capped at `7`: `min(7, ...)`).
-3. **OPT miss (at least one full):** leave `occ` unchanged, and lower `counter[pc0]` by `1` (floored at `0`: `max(0, ...)`).
+1. Check whether every `occ` slot from `start` up to (not including) the current step stays strictly below `c`.
+2. **OPT hit (all `< c`):** increment each `occ` entry in that interval by `1` and train `pc0`'s confidence score up by `1` (without exceeding `7`).
+3. **OPT miss (at least one full):** leave `occ` unchanged and train `pc0`'s confidence score down by `1` (without dropping below `0`).
 
 The workload (`c = 8` frames): instruction `1` reads a `6`-page loop; after each read, instruction `2` brings two pages from a `16`-page loop that does not fit in cache.
 
@@ -101,7 +101,6 @@ The workload (`c = 8` frames): instruction `1` reads a `6`-page loop; after each
 In hawkeye(), write the OPTgen occupancy check and predictor training: if every occupancy in the interval is below c, increment occ and raise pc0's counter; otherwise lower it.
 ```python sayfa.py
 from collections import OrderedDict, deque
-import math
 
 
 def hawkeye(refs, pcs, c, trace=None):
@@ -146,9 +145,11 @@ def hawkeye(refs, pcs, c, trace=None):
         if trace is not None:
             trace.append(dict(counter))
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict
+import math
 
-
-# --- Comparison helpers (no need to edit) ---
 
 def lru(refs, frames):
     cache, faults = (OrderedDict(), 0)
@@ -170,7 +171,6 @@ def opt(refs, frames):
             continue
         faults += 1
         if len(cache) == frames:
-
             def next_use(q):
                 for j in range(i + 1, len(refs)):
                     if refs[j] == q:
@@ -180,8 +180,45 @@ def opt(refs, frames):
         cache.add(p)
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import hawkeye
+
+ok = True
+# 1. Hand-traced tiny sequence (c = 2)
+tr_s = []
+f_s = hawkeye([1, 2, 9, 1, 2, 8, 9, 1], [1, 1, 2, 1, 1, 2, 2, 1], 2, trace=tr_s)
+if f_s == 8 and tr_s[-1] == {1: 4, 2: 2}:
+    print(f"✓ Hand-traced sequence (c=2): faults={f_s}, counters={tr_s[-1]}")
+else:
+    print(f"✗ Hand-traced sequence (c=2): expected faults=8 and counters={{1: 4, 2: 2}}, got faults={f_s}, counters={tr_s[-1]} — check pc0 training and occ increments.")
+    ok = False
+
+# 2. 60-round c = 8 mini benchmark + [0, 7] invariant check
+refs, pcs = [], []
+for i in range(60):
+    refs.append(i % 6 + 1); pcs.append(1)
+    for k in range(2):
+        refs.append(100 + (2 * i + k) % 16); pcs.append(2)
+tr = []
+f = hawkeye(refs, pcs, 8, trace=tr)
+out_of_bounds = any(v < 0 or v > 7 for step in tr for v in step.values())
+if out_of_bounds:
+    print("✗ Counter invariant broken: a counter left [0, 7] (clamp with min(7, ...) and max(0, ...)).")
+    ok = False
+elif f == 132:
+    print(f"✓ 60-round benchmark (c=8): faults={f}, PC 1={tr[-1].get(1)}, PC 2={tr[-1].get(2)}")
+else:
+    print(f"✗ 60-round benchmark (c=8): expected 132, got {f} — final counters={tr[-1]} (around 180 means OPTgen training is not running).")
+    ok = False
+if ok:
+    print("\nAll tiny-trace tests passed! Now click 'Run' for the full benchmark.")
+```
+```step Test tiny trace
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, opt, hawkeye
+from sayfa import hawkeye
+from yardimcilar import lru, opt
 
 refs, pcs = [], []
 for i in range(600):
@@ -245,6 +282,10 @@ This simulation follows the paper's mechanism but makes it small:
 ## Mockingjay: "when" instead of yes or no
 
 The same group's Mockingjay (2022) learns each line's **reuse distance** instead of a binary "friendly/averse" decision, and evicts the one predicted furthest. The paper shows two weaknesses of binary classification: a small error flips the class, and within a class it falls back to LRU. In its measurements, the single-core IPC (instructions per cycle) gain over LRU is 4.5% for Hawkeye, 5.7% for Mockingjay and 6.0% for Belady's MIN.[2]
+
+## Try it
+
+In `ornekler.py`, grow instruction `1`'s loop from `6` to **`9`** (`i % 9 + 1`), pass `trace = []`, and print the final counters: because the loop no longer fits in `8` frames, instruction `1` starts taking OPT misses and drops into the **averse (`< 4`)** side too!
 
 ## What you learned
 

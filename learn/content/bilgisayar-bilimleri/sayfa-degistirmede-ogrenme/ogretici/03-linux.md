@@ -70,17 +70,16 @@ Adım 8'de `3` ve adım 10'da `5`, mesafe `2 ≤ len(active)` olduğu için doğ
 > - `inactive.popitem(last=False)` → en eski elemanı `(victim, _)` olarak çıkarıp döndürür.
 > - `shadow.pop(p)` → `p`'nin gölge değerini (`E`) döndürür ve sözlükten siler. (Dikkat: önce `p in shadow` kontrolü yapın; `and` soldan sağa çalıştığı için `p` yoksa `shadow.pop(p)` hiç çağrılmaz!)
 
-`linux2q()` artık dosyanın **en üstünde** duruyor; karşılaştırma yardımcıları (`lru`, `opt`, `arc`) en altta. `active` ve `inactive` isabetleri hazır. Eksik olan ıska (`else:`) dalı ve `active_max` dengelemesi:
+`linux2q()` içinde `active` ve `inactive` isabetleri hazır; karşılaştırma yardımcıları (`lru`, `opt`, `arc`) gizli `yardimcilar.py` dosyasındadır. Eksik olan ıska dalı ve `active_max` dengelemesi:
 
-1. **Bellek doluysa (`len(inactive) + len(active) == c`):** `inactive` doluysa en eskisini, değilse `active`'in en eskisini çıkarın (`popitem(last=False)`); `shadow[victim] = age` yazıp `age += 1` yapın.
-2. **Gölge girdi denetimi:** `p in shadow and age - shadow.pop(p) <= len(active)` doğruysa sayfayı doğrudan `active[p] = True` ile `active`'e koyup `age += 1` yapın; değilse `inactive[p] = True` ile `inactive`'e koyun.
-3. **Etkin liste dengelemesi:** `while len(active) > active_max:` olduğu sürece `active`'in en eskisini çıkarıp `inactive`'in sonuna ekleyin.
+1. **Bellek doluyken çıkarma:** `inactive` doluysa en eskisini (boşsa `active`'in en eskisini) çıkarın; çıkarılma anındaki `age` değerini gölge deftere yazıp `age`'i `1` artırın.
+2. **Gölge defter ve yerleştirme:** Sayfa gölge defterdeyse geri dönüş mesafesini (`R − E`) hesaplayın; `len(active)`'i aşmıyorsa doğrudan `active`'e koyup `age`'i `1` artırın, aksi halde `inactive`'e koyun.
+3. **Etkin liste dengelemesi (`else:` bloğunun dışında):** `active` boyu `active_max`'ı aştığı sürece `active`'in en eski sayfasını `inactive`'in en yeni ucuna indirin.
 
 :::terminal data-title="Linux" data-height="640" data-cmd="python3 ornekler.py" data-run="python3 ornekler.py"
 linux2q() işlevinde ıska dalını (çıkarma, gölge girdi, geri dönüş mesafesi kuralı) ve active_max dengelemesini yazın.
 ```python sayfa.py
 from collections import OrderedDict
-import math
 
 
 def linux2q(refs, c, active_max=None):
@@ -109,9 +108,11 @@ def linux2q(refs, c, active_max=None):
             pass
         # TODO: len(active) > active_max olduğu sürece active'in en eskisini inactive'e indir
     return faults
+```
+```python yardimcilar.py hidden
+from collections import OrderedDict
+import math
 
-
-# --- Karşılaştırma yardımcıları (dokunmanıza gerek yok) ---
 
 def lru(refs, frames):
     cache, faults = OrderedDict(), 0
@@ -179,8 +180,32 @@ def arc(refs, c):
             T1[x] = True
     return faults
 ```
+```python kontrol.py hidden
+from sayfa import linux2q
+
+tests = [
+    ("Soğuk yükleme [1,2,3,4], c=4", [1, 2, 3, 4], 4, 4, "Her yeni sayfa inactive'e girmeli ve hata sayılmalı."),
+    ("Çıkarma ve R−E kontrolü [1,2,3,4,1,2,5,3,4], c=4", [1, 2, 3, 4, 1, 2, 5, 3, 4], 4, 7, "shadow[victim] = age ve age - shadow.pop(p) <= len(active) koşulunu denetleyin."),
+    ("Etkin liste dengelemesi [1,2,3,4,1,2,3,4,5,3], c=4", [1, 2, 3, 4, 1, 2, 3, 4, 5, 3], 4, 5, "active_max aşılınca active'in en eskisi inactive'e inmeli (while else: dışında!)."),
+    ("Evre değişimi, c=10", list(range(1, 6)) * 4 + list(range(100, 107)) * 30, 10, 19, "Gölge kuralı yoksa 215 hata çıkar."),
+]
+ok = True
+for name, refs, c, exp, hint in tests:
+    got = linux2q(refs, c)
+    if got == exp:
+        print(f"✓ {name}: {got}")
+    else:
+        print(f"✗ {name}: beklenen {exp}, gelen {got} — {hint}")
+        ok = False
+if ok:
+    print("\nTüm küçük iz testleri geçti! Şimdi 'Çalıştır' ile tam deneyi sınayın.")
+```
+```step Küçük izi sına
+python3 kontrol.py
+```
 ```python ornekler.py
-from sayfa import lru, arc, opt, linux2q
+from sayfa import linux2q
+from yardimcilar import lru, arc, opt
 
 # 1. Evre değişimi: 1-5 etkin listeye yerleşir, sonra yedi yeni sayfa 30 tur döner.
 refs = list(range(1, 6)) * 4 + list(range(100, 107)) * 30
@@ -240,6 +265,10 @@ Bellek doluysa `inactive` dolu olduğu sürece `inactive.popitem(last=False)`, d
 ## Çok kuşaklı LRU
 
 Linux'un daha yeni Multi-Gen LRU'su, sayfaları benzer yakınlıktaki **kuşaklara** ayırır.[2] Yaşlandırma (aging) genç kuşaklar üretir; çıkarma (eviction) yaşlı kuşakları tüketir. Belge ikisini bir üretici-tüketici modeli olarak anlatır. Dosya tanımlayıcısıyla birçok kez erişilen sayfalar katmanlara ayrılır. PID denetleyicisine benzer bir geri besleme döngüsü, katmanlardaki geri dönüşleri izleyerek anonim sayfaların mı dosya sayfalarının mı çıkarılacağına karar verir.
+
+## Deneyin
+
+`ornekler.py` içinde `linux2q(refs, 10)` ve `linux2q(scan, 10)` çağrılarına önce `active_max=2`, sonra `active_max=8` geçirip karşılaştırın: `active` üst sınırı büyüdükçe **evre değişimi** ile **tarama** arasındaki dengenin nasıl kaydığını görün.
 
 ## Ne öğrendiniz
 

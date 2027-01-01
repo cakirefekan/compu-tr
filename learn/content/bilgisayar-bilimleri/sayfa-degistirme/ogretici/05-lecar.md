@@ -5,7 +5,7 @@ time: 30 dk
 ---
 ## Tek bir kural neden hep kazanamaz?
 
-Şimdiye kadar iki farklı aile gördük: **LRU** yakın zamanda kullanılanı korur, **LFU** (*least frequently used*) ise en sık kullanılanı. Hangisinin daha iyi olduğu iş yüküne göre tersine döner:
+Önceki öğreticide **ARC**, yakınlık ile sıklığı tek bir önbelleği iki bölmeye ayırarak ve elle tasarlanmış kurallarla dengelemişti. LeCaR farklı bir yol izler: iki basit sabit kuralı — **LRU** (en uzun süredir kullanılmayanı çıkarır) ve **LFU** (*least frequently used* — en az sıklıkla kullanılanı çıkarır) — ayrı ayrı korur ve hangisinin daha iyi olduğunu iş yüküne bakarak öğrenir. İki kural arasındaki yarış iş yüküne göre tersine döner:
 
 - **Sık küme + araya giren çöpler:** `10` çerçevede `6` sık sayfa her `12` adımda bir dönerse (`12 > 10`), LRU sık sayfaları dönemeden atar; **LFU** kazanır.
 - **Pencere değişimi (yeni evre):** Program tamamen yeni bir `8` sayfalık kümeye geçtiğinde, LFU eski sık sayfaların yüksek sayaçlarına aşık olup yeni kümeye yer açmaz; **LRU** kazanır.

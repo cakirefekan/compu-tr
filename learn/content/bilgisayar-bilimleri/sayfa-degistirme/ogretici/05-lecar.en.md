@@ -6,7 +6,7 @@ time: 30 min
 ---
 ## Why no single rule always wins
 
-So far we have seen two families: **LRU** protects recently used pages, while **LFU** (*least frequently used*) protects frequently used ones. Which one wins flips completely depending on the workload:
+In the previous tutorial, **ARC** balanced recency and frequency by splitting one cache into two compartments with hand-crafted rules. LeCaR takes a different path: it keeps two separate fixed rules — **LRU** (evicts the least recently used) and **LFU** (*least frequently used* — evicts the least frequently used) — and learns from the workload which one to trust. Which rule wins flips completely depending on the workload:
 
 - **Frequent set + one-time noise:** With `10` frames, if `6` hot pages return every `12` steps (`12 > 10`), LRU evicts them before they return; **LFU** wins.
 - **Window shift (new phase):** When a program switches to a fresh `8`-page working set, LFU clings to the old hot pages' high counts and leaves no room; **LRU** wins.
